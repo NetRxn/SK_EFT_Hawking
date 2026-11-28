@@ -52,6 +52,18 @@
   - [x] **`conductance_quantization`** (`G = n·G₀`, n fully-open channels) + the `norm_num`-backed falsifier (**`conductance_quantization_falsifier`** `n·G₀ < G ⇒ ⊥` + concrete `two_channel_no_three_quanta` via `norm_num`/`nlinarith`) proven
 - **Shipped (`lean/SKEFTHawking/NEGFTransportCertificate.lean`):** `channelConductance` (`G=G₀·∑τ_i`), **`channelConductance_le_quantum`** (`G ≤ n·G₀` certificate bound), **`conductance_quantization`**, **`conductance_quantization_falsifier`**, `two_channel_no_three_quanta` (concrete norm_num witness), `channelConductance_eq_landauer` (bridge to the W2 conductance functional).
 
+## Zero-energy extension — chiral loading
+
+The finite-matrix Green function has an exact block inverse for a
+zero-energy denominator with block form `[[A, B], [C, 0]]`. Here the two
+hopping blocks have unit determinants and the load `A` acts on the first
+sublattice. `chiralLoaded_isUnit_det` proves invertibility,
+`chiralLoadedInv` gives the inverse, and `chiralSameSublatticeGreenZero`
+proves that the first same-sublattice Green block vanishes. All three
+declarations are in `NEGFGreenFunction.lean`. The statement is exact at
+zero energy. A quantitative transmission estimate at nonzero energy or
+temperature requires additional bounds.
+
 ## Phase status
 W1 + W2 + W3 all COMPLETE + both W2 strengthenings closed (2026-06-29). Counts after phase: 14224 thm / 1134 mod / **0 axiom / 0 sorry**; `lake build` + `lake build SKEFTHawking.ExtractDeps` clean; `validate.py` 45/45 ALL CHECKS PASSED. Two fresh-context adversarial reviews passed (core: 0 BLOCKER/0 MAJOR/3 MINOR all fixed; strengthenings: 0 BLOCKER/0 MAJOR/0 MINOR/2 NIT all fixed). Remaining phase-close item: D10 §transport first-lift staging (deferred to first content-lift per BUNDLE_LIFT_PROCEDURE).
 
