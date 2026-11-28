@@ -421,4 +421,36 @@ theorem negf_spectral_sum_rule (H : Matrix m m ℂ) (hH : H.IsHermitian) {η : �
     show (∑ k, U i k * (star U) k j) = (U * star U) i j from (Matrix.mul_apply ..).symm, hUs2]
   ring
 
+/-! ## Chiral loading at zero energy -/
+
+private theorem chiralLoaded_mul_rightInv (A B C : Matrix m m ℂ)
+    (hB : IsUnit B.det) (hC : IsUnit C.det) :
+    Matrix.fromBlocks A B C 0 * Matrix.fromBlocks 0 C⁻¹ B⁻¹ (-(B⁻¹ * A * C⁻¹)) = 1 := by
+  have hcancel : B * (-(B⁻¹ * A * C⁻¹)) = -(A * C⁻¹) := by
+    rw [Matrix.mul_neg, ← Matrix.mul_assoc, Matrix.mul_nonsing_inv_cancel_left B A hB]
+  simp only [Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, zero_add,
+    add_zero, hcancel, add_neg_cancel, Matrix.mul_nonsing_inv B hB,
+    Matrix.mul_nonsing_inv C hC, Matrix.fromBlocks_one]
+
+/-- Invertible hopping blocks give an invertible zero-energy denominator
+when the load is confined to the first sublattice. -/
+theorem chiralLoaded_isUnit_det (A B C : Matrix m m ℂ)
+    (hB : IsUnit B.det) (hC : IsUnit C.det) :
+    IsUnit (Matrix.fromBlocks A B C 0).det :=
+  Matrix.isUnit_det_of_right_inverse (chiralLoaded_mul_rightInv A B C hB hC)
+
+/-- The inverse of the loaded zero-energy denominator, in sublattice order. -/
+theorem chiralLoadedInv (A B C : Matrix m m ℂ)
+    (hB : IsUnit B.det) (hC : IsUnit C.det) :
+    (Matrix.fromBlocks A B C 0)⁻¹ =
+      Matrix.fromBlocks 0 C⁻¹ B⁻¹ (-(B⁻¹ * A * C⁻¹)) :=
+  Matrix.inv_eq_right_inv (chiralLoaded_mul_rightInv A B C hB hC)
+
+/-- The first same-sublattice Green block vanishes at zero energy for
+invertible hopping blocks and loading confined to that sublattice. -/
+theorem chiralSameSublatticeGreenZero (A B C : Matrix m m ℂ)
+    (hB : IsUnit B.det) (hC : IsUnit C.det) :
+    ((Matrix.fromBlocks A B C 0)⁻¹).toBlocks₁₁ = 0 := by
+  rw [chiralLoadedInv A B C hB hC, Matrix.toBlocks_fromBlocks₁₁]
+
 end SKEFTHawking.NEGF
