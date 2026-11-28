@@ -110728,6 +110728,33 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.NEGF.chiralLoadedInv",
+      "module": "SKEFTHawking.NEGFGreenFunction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.chiralLoaded_isUnit_det",
+      "module": "SKEFTHawking.NEGFGreenFunction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.chiralSameSublatticeGreenZero",
+      "module": "SKEFTHawking.NEGFGreenFunction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.NEGF.conductance_quantization",
       "module": "SKEFTHawking.NEGFTransportCertificate",
       "atlas_kind": "TRUE",
@@ -234673,7 +234700,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25429,
+    "theorem_nodes": 25432,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -234684,7 +234711,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25024,
+      "TRUE:PROVED": 25027,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
