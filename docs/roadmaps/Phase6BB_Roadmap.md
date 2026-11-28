@@ -2,6 +2,13 @@
 
 **Status: ✅ COMPLETE (2026-06-29).** All four waves PROVEN, kernel-pure `{propext, Classical.choice, Quot.sound}`, zero sorry, zero new axiom, imported into root `SKEFTHawking.lean`; full `lake build` + `lake build SKEFTHawking.ExtractDeps` GREEN (9501 jobs); `validate.py` 45/45 ALL CHECKS PASSED; counts + Inventory_Index refreshed. PhysLib pin user-authorized-bumped #1081→#1120 (Mathlib v4.29.1, no Mathlib bump) for the molecular `SpaceDQuantumSystem` substrate. The two deep analytic inputs of W1 (kinetic ess-s.a. via `kineticOperator.closure`; Coulomb rel-bound a<1 via Hardy) + the W2–W4 QM facts (ground states / energy decomposition / non-degeneracy / semibounded fibers) ship as TRUE, load-bearing, DISCLOSED structural hypotheses (NOT axioms); the Kato–Rellich reduction + the variational arguments are proven unconditionally. **D10 §DFT row: target for first content-lift** (on-disk `papers/D10/` scaffolding per `BUNDLE_LIFT_PROCEDURE`, deferred to first content-lift). Fresh-context adversarial review: dispatched.
 
+**Current scope for D10:** Wave 1 proves self-adjointness of the molecular Coulomb
+realization formed with the closed kinetic operator. Waves 2–4 provide conditional variational
+arguments. The application to that molecular operator remains open: connect its admissible
+states, energy and density maps to the ground-state, strict variational, and density-fiber
+hypotheses. See the [D10 discharge roadmap](D10_Discharge_Roadmap.md#d10-publication-hold)
+for the proof inventory and publication hold. The status above records the original shipment.
+
 **[Original plan below.]** The verified foundations of density-functional theory: self-adjointness of the molecular many-body Coulomb Hamiltonian (Kato–Rellich), the **Hohenberg–Kohn I** density-determines-potential uniqueness theorem, **Hohenberg–Kohn II** variational principle, and the Levy–Lieb constrained-search functional. The program's strongest *public* computational-chemistry flagship (clean whitespace — no formalized DFT foundations in any prover). Distinct phase in the `6B*` chemistry series. PhysLib's Schmüdgen-grade spectral substrate makes this **MODERATE**, not "years-scale."
 
 **Substrate (verified 2026-06-29 — PhysLib source read + lean MCP):**

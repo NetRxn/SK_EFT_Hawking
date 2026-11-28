@@ -1,16 +1,19 @@
 # Bundle D10 — Source Manifest
 
-**Auto-generated:** 2026-06-30
+**Auto-generated:** 2026-11-28
 **Tool:** `scripts/bundle_source_manifest.py`
 **Source mapping:** `docs/PAPER_DRAFT_MAPPING.md`
 **Bundle anchor list:** `docs/agents/claims-reviewer-bundle-prompts.md` §`D10`
 **Schema:** `docs/BUNDLE_DIRECTORY_SCHEMA.md`
 
-## Contributing source papers (1)
+## Contributing source papers (4)
 
 | Source paper | Bundle section | Lift action | Phase / Wave | Last source modification |
 |---|---|---|---|---|
 | `D10_initial_draft` | §1–§N | (unspecified) | (see mapping) | (missing) |
+| `_phase6BA_lean_only` | §(NEGF transport layer) | (unspecified) | (see mapping) | (missing) |
+| `_phase6BB_lean_only` | §(DFT foundations layer) | (unspecified) | (see mapping) | (missing) |
+| `_phase6BC_lean_only` | §(open-system dynamics layer) | (unspecified) | (see mapping) | (missing) |
 
 ## Coverage notes
 

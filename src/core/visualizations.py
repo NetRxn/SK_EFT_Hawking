@@ -14909,6 +14909,106 @@ def bundle_figure_typeset_pt(fig) -> float:
     return min(sizes) / fig.layout.width * _BUNDLE_TEXTWIDTH_PT
 
 
+def fig_d10_molecular_proof() -> go.Figure:
+    """Dependency diagram for the molecular Coulomb self-adjointness proof."""
+    fig = go.Figure()
+    positions = {
+        "Real Coulomb potential<br>Symmetric multiplication": (0.19, 0.84),
+        "Single-electron estimate<br>Lift and sum Coulomb terms": (0.50, 0.84),
+        "Dense shifted ranges<br>Self-adjoint kinetic closure": (0.81, 0.84),
+        "Relative bound on the<br>kinetic closure": (0.50, 0.53),
+        "Kato–Rellich theorem": (0.50, 0.29),
+        "Self-adjoint molecular Hamiltonian<br>on the closed kinetic domain": (0.50, 0.08),
+    }
+    edges = (
+        ((0.50, 0.75), (0.50, 0.62)),
+        ((0.19, 0.75), (0.41, 0.35)),
+        ((0.81, 0.75), (0.59, 0.35)),
+        ((0.50, 0.44), (0.50, 0.35)),
+        ((0.50, 0.23), (0.50, 0.16)),
+    )
+    for (start_x, start_y), (end_x, end_y) in edges:
+        fig.add_annotation(
+            x=end_x, y=end_y, ax=start_x, ay=start_y,
+            xref="x", yref="y", axref="x", ayref="y",
+            text="", showarrow=True, arrowhead=2, arrowwidth=1.5,
+            arrowcolor=COLORS["steel_blue"],
+        )
+    for label, (x, y) in positions.items():
+        fig.add_annotation(
+            x=x, y=y, text=label, showarrow=False,
+            bgcolor="white", bordercolor=COLORS["steel_blue"],
+            borderwidth=1, borderpad=7,
+        )
+    fig.update_xaxes(visible=False, range=[0, 1])
+    fig.update_yaxes(visible=False, range=[0, 1])
+    return _bundle_layout(fig, "", width=780, height=350, top=20, bottom=30)
+
+
+def fig_d10_fermi_window() -> go.Figure:
+    """Derivative of the Fermi occupation in dimensionless energy."""
+    from src.core.formulas import negf_scaled_fermi_window
+
+    energy = np.linspace(-8, 8, 321)
+    fig = go.Figure(go.Scatter(
+        x=energy, y=negf_scaled_fermi_window(energy), mode="lines",
+        line=dict(color=COLORS["steel_blue"], width=3), fill="tozeroy",
+    ))
+    fig.update_xaxes(title="Scaled energy  β(E − μ)")
+    fig.update_yaxes(title="Scaled Fermi window  −f′(E)/β", rangemode="tozero")
+    return _bundle_layout(fig, "", top=20, bottom=65)
+
+
+def fig_d10_two_channel_bound() -> go.Figure:
+    """Fully and partially open channels compared with the excluded value."""
+    from src.core.formulas import negf_normalized_channel_conductance
+
+    fraction = np.linspace(0, 1, 101)
+    conductance = negf_normalized_channel_conductance(np.column_stack(
+        (np.ones_like(fraction), fraction),
+    ))
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=fraction, y=conductance, mode="lines",
+        line=dict(color=COLORS["steel_blue"], width=3),
+        name="First channel fully open",
+    ))
+    fig.add_trace(go.Scatter(
+        x=[fraction[-1]], y=[conductance[-1]], mode="markers",
+        marker=dict(color=COLORS["steel_blue"], size=10), name="Both channels open",
+    ))
+    fig.add_trace(go.Scatter(
+        x=[fraction[-1]], y=[conductance[-1] + 1], mode="markers",
+        marker=dict(color=COLORS["carmine"], size=11, symbol="x"),
+        name="Excluded three-quantum value",
+    ))
+    fig.update_xaxes(title="Second-channel transmission  τ₂")
+    fig.update_yaxes(title="Normalized conductance  G/G₀", range=[0.8, 3.27], dtick=1)
+    return _bundle_layout(fig, "", top=20, bottom=97, legend_y=-0.20)
+
+
+def fig_d10_decay_envelope() -> go.Figure:
+    """Damped two-level population factor and its rational bounds."""
+    from src.core.formulas import readout_decay_prob, readout_decay_prob_enclosure
+
+    time = np.linspace(0, 2, 201)
+    loss_lower, loss_upper = readout_decay_prob_enclosure(time, 1)
+    fig = go.Figure()
+    for values, label, color, dash in (
+        (1 - loss_upper, "Lower bound", "amber", "dash"),
+        (1 - readout_decay_prob(time, 1), "Population factor", "steel_blue", "solid"),
+        (1 - loss_lower, "Upper bound", "amber", "dot"),
+    ):
+        fig.add_trace(go.Scatter(
+            x=time, y=values, mode="lines", name=label,
+            line=dict(color=COLORS[color], width=3, dash=dash),
+        ))
+    fig.add_vline(x=0.5, line_color=COLORS["carmine"], line_dash="dot")
+    fig.update_xaxes(title="Scaled time  γt")
+    fig.update_yaxes(title="Population factor and bounds")
+    return _bundle_layout(fig, "", top=20, bottom=97, legend_y=-0.20)
+
+
 def _d12_layout(fig, title, height=560, width=1080, legend_y=-0.30, bottom=170):
     """Deprecated alias retained for any out-of-tree caller; routes to
     `_bundle_layout` with the typeset-safe defaults rather than the old

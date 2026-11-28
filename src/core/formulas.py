@@ -11351,6 +11351,27 @@ def readout_decay_prob_enclosure(t: float, T1: float) -> tuple[float, float]:
     return (r / (1.0 + r), r)
 
 
+def negf_scaled_fermi_window(x):
+    """Evaluate the unit-mass Fermi window on x = β(E − μ), for β > 0.
+
+    The physical window is β times the returned density. Evaluating the
+    symmetric expression avoids overflow in either tail.
+
+    Lean: fermiWindow, fermiWindow_integral_eq_one (LandauerConductance.lean)
+    """
+    tail = np.exp(-np.abs(x))
+    return tail / (1.0 + tail) ** 2
+
+
+def negf_normalized_channel_conductance(transmissions):
+    """Return G/G₀ for independent channels with G₀ > 0.
+
+    Lean: channelConductance, channelConductance_le_quantum,
+          conductance_quantization (NEGFTransportCertificate.lean)
+    """
+    return np.sum(transmissions, axis=-1)
+
+
 def thermal_excited_pop(x: float) -> float:
     """
     Two-level thermal excited-state occupancy at dimensionless inverse

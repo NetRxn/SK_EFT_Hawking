@@ -1,0 +1,94 @@
+{
+  "review_date": "2026-11-28T20:43:42+00:00",
+  "figures_reviewed": 4,
+  "overall_status": "pass",
+  "reviewer": "Independent Codex figure reviewer",
+  "reviewed_sha256": {
+    "paper_draft.tex": "b3db33f14e395348c7213ed895110ae831efd6ebd3847ac1797da18fb32b87d6",
+    "paper_draft.pdf": "95dcaa6e3e62bf159454859a14ad8825e6edbe83772d14b827413eda68c7ee0e",
+    "figures/d10_fig1_molecular_proof.png": "18d330073a9258020e20455d53a9bcad594ba5bc61310c92f752d55d0a543495",
+    "figures/d10_fig2_fermi_window.png": "5656b9a2f6e092985f23374fa63cfd50f66e835aab7dbf3f824c1681f53c31cc",
+    "figures/d10_fig3_two_channel_bound.png": "44b20314ff0621c162f47ad077088f8cdf4b466a608dc41f5c6bfb08d8fc4eb5",
+    "figures/d10_fig4_decay_envelope.png": "04aa7c8aa3b810bfd449e70272835223197d4e5f45b259676de69ffd228c1d8f"
+  },
+  "figures": [
+    {
+      "name": "d10_fig1_molecular_proof",
+      "status": "pass",
+      "rendering": {
+        "status": "pass",
+        "issues": []
+      },
+      "physics": {
+        "status": "pass",
+        "issues": []
+      },
+      "style": {
+        "status": "pass",
+        "issues": []
+      },
+      "caption_match": true,
+      "pdf_page": 4,
+      "notes": "The diagram ends with the molecular operator on the closed kinetic domain. The arrows match the symmetry, kinetic-closure and relative-bound inputs."
+    },
+    {
+      "name": "d10_fig2_fermi_window",
+      "status": "pass",
+      "rendering": {
+        "status": "pass",
+        "issues": []
+      },
+      "physics": {
+        "status": "pass",
+        "issues": []
+      },
+      "style": {
+        "status": "pass",
+        "issues": []
+      },
+      "caption_match": true,
+      "pdf_page": 8,
+      "notes": "The scaled derivative is symmetric, peaks at one quarter, and has unit mass over the real line. The caption specifies that the plot shows a finite interval."
+    },
+    {
+      "name": "d10_fig3_two_channel_bound",
+      "status": "pass",
+      "rendering": {
+        "status": "pass",
+        "issues": []
+      },
+      "physics": {
+        "status": "pass",
+        "issues": []
+      },
+      "style": {
+        "status": "pass",
+        "issues": []
+      },
+      "caption_match": true,
+      "pdf_page": 8,
+      "notes": "The line shows one fully open channel and one variable channel. The two-quantum endpoint is attained and the three-quantum point is excluded for positive G0."
+    },
+    {
+      "name": "d10_fig4_decay_envelope",
+      "status": "pass",
+      "rendering": {
+        "status": "pass",
+        "issues": []
+      },
+      "physics": {
+        "status": "pass",
+        "issues": []
+      },
+      "style": {
+        "status": "pass",
+        "issues": []
+      },
+      "caption_match": true,
+      "pdf_page": 10,
+      "notes": "The population factor and both rational bounds are correctly plotted. The caption distinguishes the numerical curves from the exact certificate at scaled time one half."
+    }
+  ],
+  "summary": "All four PNGs and their placements in the compiled manuscript were inspected. Labels, legends and captions are readable and unobstructed. Scope is Stage 9 figure review.",
+  "recommendations": []
+}

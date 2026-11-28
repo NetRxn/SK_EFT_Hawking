@@ -28,7 +28,7 @@
     },
     {
       "name": "SKEFTHawking.NEGF.transmission_nonneg",
-      "claims": "§3.2 — and non-negative for positive-semidefinite broadenings, i.e. a genuine transmission probability, established without a dual-norm characterization Mathlib lacks",
+      "claims": "§3.2 — non-negativity of the transmission trace for positive-semidefinite lead broadenings",
       "declared": "2026-08-07"
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "name": "SKEFTHawking.DFT.molecularHamiltonian_essSelfAdjoint",
-      "claims": "ABSTRACT HEADLINE + §4.1 — UNCONDITIONAL essential self-adjointness of the molecular many-body Coulomb Hamiltonian. Verified: the statement takes N, m, 0 < m and the nuclei only — no analytic-hypothesis argument, no tracked Prop. Concrete operator (QuantumMechanics.SpaceDQuantumSystem.kineticOperator.closure + potentialOperator)",
+      "claims": "ABSTRACT HEADLINE + §4.1 — Self-adjointness of the molecular many-body Coulomb realization on the closed kinetic domain. Verified: the statement takes N, m, 0 < m and the nuclei only — no analytic-hypothesis argument, no tracked Prop. Concrete operator (QuantumMechanics.SpaceDQuantumSystem.kineticOperator.closure + potentialOperator)",
       "declared": "2026-08-07"
     },
     {
@@ -123,7 +123,7 @@
     },
     {
       "name": "SKEFTHawking.OpenSystems.lindblad_generator_CP",
-      "claims": "ABSTRACT + §5.1 — complete positivity of the GKSL DISSIPATOR via the PhysLib Choi route. The draft is explicit that the full generator is only conditionally completely positive",
+      "claims": "Complete positivity of the Kraus-form GKSL jump map via PhysLib. This is the gain term of the generator.",
       "declared": "2026-08-07"
     },
     {
@@ -171,14 +171,15 @@
   "title": "Kernel Purity Is Not Aboutness: Unconditional Self-Adjointness of the Molecular Coulomb Hamiltonian, and Three Formal Layers Measured by Inhabitance",
   "target_journal": "PRD | PRX Quantum | J. Chem. Phys.",
   "phase7_subphase": "6BA-BC",
-  "stage9_status": "pending",
+  "stage9_status": "green",
   "stage10_status": "pending-redo",
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": true,
-  "source_manifest_last_regen": "2026-06-30T01:41:08Z",
+  "absorption_queued": true,
+  "source_manifest_last_regen": "2026-11-28T20:26:59Z",
   "last_lift": "2026-06-30T01:41:08Z",
-  "last_stage9_review": "2026-06-30T02:00:00Z",
+  "last_stage9_review": "2026-11-28T20:43:42Z",
   "last_stage10_review": "2026-08-17T00:00:00Z",
   "last_stage13_review": "2026-06-30T02:15:00Z",
   "blockers_open": 0,
@@ -199,7 +200,8 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 9,
+  "compiled_pages": 11,
   "compile_gate_ok": true,
-  "critical_open": 0
+  "critical_open": 0,
+  "last_stage9_review_recorded_at": "2026-11-28T20:43:42Z"
 }

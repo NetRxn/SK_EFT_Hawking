@@ -1,11 +1,29 @@
 # D10 Discharge Roadmap — discharging the disclosed tracked-Props of the comp-chem / open-system substrate
 
-**Status: ACTIVE (opened 2026-06-30).** Source-of-truth for the **discharge `/goal` loop**. Motivated by the
+**Status: substrate audit pending. D10 publication is on hold (2026-11-28).** Source-of-truth for the **discharge `/goal` loop**. Motivated by the
 D10 paper's stated "natural next steps" (`papers/D10/paper_draft.tex` §Conclusion): the kernel-verified
 foundations of NEGF transport (6BA), DFT (6BB), and Lindblad/GKSL open systems (6BC) ship with a small set of
 **disclosed, load-bearing `Prop` hypotheses** (NOT axioms). This roadmap tracks discharging them so the
 headline theorems become unconditional (or documents an honest wall). A paper should not advertise next steps
 it could discharge; this loop does the discharging.
+
+## D10 publication hold
+
+The [D10 working changelog](../../papers/D10/change_log.md#2026-11-28--local-publication-checkpoint)
+records the reviewed candidate. Stage 9 is complete for that local candidate. The claims audit,
+venue choice and Stage 13 remain open. The [late-absorption protocol](../LATE_PHASE6_ABSORPTION_PROTOCOL.md)
+keeps the landed [zero-energy extension](Phase6BA_Roadmap.md#zero-energy-extension--chiral-loading)
+queued.
+
+Before redrafting, reconcile the intended DFT statements in [Phase 6BB](Phase6BB_Roadmap.md)
+with the pinned project and dependency declarations, history, and notebook evidence. Search by
+type and premises as well as theorem name. For claims about the molecular model, trace the chosen
+state space, Hamiltonian domain, energy and density maps, and the results that justify each
+variational premise. Separate semiboundedness from existence and attainment of a ground state,
+nondegeneracy, and the strict Rayleigh–Ritz inequalities. A witness used for this application
+must be tied to the claimed molecular carrier. The existing conditional results are evidence
+about the scope of this development. A general claim about classes of formalizations would
+require separate evidence.
 
 ## Non-negotiables (every wave)
 - Kernel-pure `{propext, Classical.choice, Quot.sound}`; zero new `sorry`/`axiom`/`native_decide`; no
@@ -52,18 +70,19 @@ it could discharge; this loop does the discharging.
   **The PhysLib-momentum ↔ Mathlib-Fourier bridge is the hard, from-scratch step** (no Plancherel-unitary needed —
   the dense-range route avoids it). **Risk:** at/over budget — if the bridge balloons, ship partial infra + keep
   `hkin` disclosed.
-- **Status:** ⏳ NEXT. W1 foundation done.
+- **Status:** ✅ Discharged by `kineticOperator_isSelfAdjoint_closure`.
 
-## W3 — `hrel`: Coulomb relative bound, via Hardy's inequality
+## W3 — `hrel`: Coulomb relative bound
 - **Goal:** `IsRelBounded kineticOperator.closure potentialOperator a b` with `a < 1` (the disclosed `hrel`),
   then drop `hrel`.
-- **Route:** Hardy's inequality `∫_{ℝ³} |u|²/|x|² ≤ 4 ∫ |∇u|²` ⟹ each Coulomb term `‖V_C u‖ ≤ ε‖Δu‖ + C_ε‖u‖`
+- **Original route:** Hardy's inequality `∫_{ℝ³} |u|²/|x|² ≤ 4 ∫ |∇u|²` ⟹ each Coulomb term `‖V_C u‖ ≤ ε‖Δu‖ + C_ε‖u‖`
   with `ε → 0` ⟹ `a < 1`.
 - **Substrate:** **Hardy is absent from Mathlib AND PhysLib (verified 2026-06-30)** — fully from-scratch
   (integration-by-parts on ℝ³; PhysLib v4.30.0 distributional-Laplacian fundamental-solution lemmas #1169–#1175
   MAY help the Green's-function step, behind the bump). **Highest budget risk** — if Hardy alone exceeds ~500
   LOC, ship it as its own infrastructure lemma set and keep `hrel` disclosed.
-- **Status:** ⏳ planned.
+- **Status:** ✅ Discharged by `coulomb_isRelBounded` in `CoulombRelativeBound.lean`.
+  The landed proof uses Fourier–Kato and a core-to-closure extension.
 
 ## W4 — `hreal`: CPTP semigroup, via the matrix Lie–Trotter product
 - **Goal:** `e^{tℒ}` (the vectorized propagator) is CPTP, hence realized by a Kraus channel — discharge the
@@ -74,16 +93,17 @@ it could discharge; this loop does the discharging.
 - **Substrate:** **matrix Lie–Trotter product formula is absent from Mathlib (verified 2026-06-30)** —
   from-scratch (or via `Matrix.exp` series + finite-dim limit). Finite-dimensional, so more tractable than
   W2/W3 but still real. Reuses 6BC `lindblad_generator_CP`, `MatrixMap.of_kraus_CP`, project `krausMap`/CPTP.
-- **Status:** ⏳ planned.
+- **Status:** ✅ Discharged. `LindbladCPSemigroup.lean` proves complete positivity of the
+  nonnegative-time propagator for Hermitian `H` and derives trace-distance contractivity
+  without a supplied Kraus realization.
 
 ## W5 — DFT structural semiboundedness Props (`bddBelow`, `fiber_bddBelow`)
 - **Goal:** discharge the structural `BddBelow` fields of `DensityVariational` / `LevyLiebData` from the Wave-1
   semibounded self-adjoint Hamiltonian (real spectrum bounded below).
-- **Route:** needs eigenvalue / spectral-measure theory connecting the self-adjoint `T̄ + V` (Wave-1) to a
-  ground-state energy infimum. **This is the natural trigger for the deliberate PhysLib v4.30.0 bump** (its
-  spectral-theory commits #1218/#1239) — to be done on a **clean branch, blast-radius-managed** (test
-  StatMech/QuantumInfo + the parallel public agent, as for the #1120 bump). Gate on the bump decision.
-- **Status:** ⏸ gated on the v4.30.0 bump (user sign-off).
+- **Next step:** verify which lower-bound, spectral and variational results are available for
+  the actual carrier in the current pins. The 2026-06-30 plan proposed a PhysLib v4.30.0 bump.
+  Treat that plan as historical and verify the current dependency before proposing any bump.
+- **Status:** Open. Semiboundedness is one part of the molecular-to-DFT bridge.
 
 ## W6 — Transport ↔ open-system synthesis (Markovian quantum transport) — *feature, not a discharge*
 - **Goal:** the D10 §Conclusion's "connect the transport and open-system layers" — a verified treatment linking
@@ -93,15 +113,14 @@ it could discharge; this loop does the discharging.
 ---
 
 ## Sequencing & Definition of Done
-**Order:** W2 (hkin-Fourier) → W4 (hreal-Trotter, finite-dim, likely next-tractable) → W3 (hrel-Hardy, hardest)
-→ W5 (gated on bump) → W6 (feature). Each wave independent; do the tractable ones first.
+**Order:** Reuse W1–W4. Audit W5 and the remaining Phase 6BB bridge before any new proof
+dispatch. W6 is a distinct extension.
 
 **Per-wave DoD:** the disclosed `Prop` is discharged (theorem made unconditional, or a strictly-stronger
 unconditional companion shipped) OR a documented budget-wall recorded here; module builds clean + kernel-pure
 (`lean_verify`); root imports; **the D10 paper (`papers/D10/paper_draft.tex`) updated** to state the now-stronger
 result and the supersession ledger noted; `validate.py` green.
 
-**Loop DoD (`/goal` exit):** W2 + W4 discharged (or honestly walled-and-documented) AND the D10 paper reflects
-the result AND `lake build` + ExtractDeps green AND `validate.py` prints ALL CHECKS PASSED in the transcript AND
-a fresh-context `skeft-qa:adversarial-reviewer` ran with ZERO BLOCKER ZERO MAJOR. (W3 attempted; W5 gated on the
-bump decision; W6 if budget remains.)
+**Publication acceptance:** Review the exact claims and their backing for the selected carrier,
+complete the applicable pipeline gates, and resolve the hold before absorbing queued work.
+The delivered W2–W4 results do not close the DFT application.

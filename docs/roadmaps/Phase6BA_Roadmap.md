@@ -64,6 +64,12 @@ declarations are in `NEGFGreenFunction.lean`. The statement is exact at
 zero energy. A quantitative transmission estimate at nonzero energy or
 temperature requires additional bounds.
 
+The theorem landed in [PR #209](https://github.com/NetRxn/SK_EFT_Hawking/pull/209). Its
+[D10 source mapping](../PAPER_DRAFT_MAPPING.md) is in place. Manuscript absorption is queued
+under the [D10 publication hold](D10_Discharge_Roadmap.md#d10-publication-hold).
+The finite-energy and thermal bounds have separate mathematical review and exact replay.
+Lean formalization and public manuscript intake of those bounds remain open.
+
 ## Phase status
 W1 + W2 + W3 all COMPLETE + both W2 strengthenings closed (2026-06-29). Counts after phase: 14224 thm / 1134 mod / **0 axiom / 0 sorry**; `lake build` + `lake build SKEFTHawking.ExtractDeps` clean; `validate.py` 45/45 ALL CHECKS PASSED. Two fresh-context adversarial reviews passed (core: 0 BLOCKER/0 MAJOR/3 MINOR all fixed; strengthenings: 0 BLOCKER/0 MAJOR/0 MINOR/2 NIT all fixed). Remaining phase-close item: D10 §transport first-lift staging (deferred to first content-lift per BUNDLE_LIFT_PROCEDURE).
 

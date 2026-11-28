@@ -29,24 +29,24 @@
 
 \begin{document}
 
-\title{Kernel Purity Is Not Aboutness: Unconditional Self-Adjointness of the
+\title{Kernel Purity Is Not Aboutness: Self-Adjointness of the
 Molecular Coulomb Hamiltonian, and Three Formal Layers Measured by Inhabitance}
 
 \author{John Roehm}
 
 \begin{abstract}
-We prove, machine-checked to the logical kernel and without hypotheses, that the $N$-electron
-molecular Coulomb Hamiltonian is essentially self-adjoint. The route is a Kato--Rellich development
+We prove in \Lean{} that the molecular Coulomb Hamiltonian formed with the closed kinetic
+operator is self-adjoint for $N$ electrons of positive mass and a finite set of nuclei. The proof
+uses a Kato--Rellich development
 built from scratch in the \Lean{} proof assistant: a single-electron momentum-space estimate with a
 dilation parameter, lifted to every electron--nucleus and electron--electron term by a
 measure-preserving coordinate split and a lower-integral reassembly, summed with the dilation chosen
 so the relative bound falls below $\tfrac12$, then transferred from the Schwartz core to the kinetic
 operator's closure by a graph-limit extension lemma that Mathlib does not contain and that we state
-for arbitrary unbounded operators. To our knowledge this is the first unconditional formalization of
-essential self-adjointness of a molecular many-body Coulomb Hamiltonian in any proof assistant. We
-report it alongside two further formalized layers ---
-non-equilibrium Green's-function transport and Lindblad open-system dynamics --- and one we could not
-complete, the Hohenberg--Kohn and Levy--Lieb variational theorems of density-functional theory. The
+for arbitrary unbounded operators. To our knowledge this is the first proof in a proof assistant of
+self-adjointness for this molecular many-body Coulomb realization with a derived relative bound. We compare it with formal results in non-equilibrium Green's-function transport and
+Lindblad dynamics, and with conditional statements for the Hohenberg--Kohn and Levy--Lieb
+variational principles. The
 comparison is the paper's second contribution. All four layers are kernel-pure, with axiom profile
 exactly $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$ and no
 \texttt{sorry}; three terminate in a constructed witness and one does not. We argue that this last
@@ -78,16 +78,16 @@ self-adjoint extension, hence no well-defined unitary dynamics $e^{-iHt}$ and no
 spectrum is real. Every statement about molecular energy levels presupposes that the gap has been
 closed, and the closing is Kato's theorem.
 
-Our first result is a machine-checked proof of that closure, carrying no hypotheses:
+The theorem \thm{molecularHamiltonian\_essSelfAdjoint} proves self-adjointness for the
+sum formed with the closed kinetic operator:
 \begin{equation}
-\thm{molecularHamiltonian\_essSelfAdjoint} :
-\quad \mathrm{IsSelfAdjoint}\bigl(\overline{\mathcal{T}} + \mathcal{V}\bigr),
+\mathrm{IsSelfAdjoint}\bigl(\overline{\mathcal{T}} + \mathcal{V}\bigr).
 \label{eq:apex}
 \end{equation}
-whose signature takes the electron count $N$, the mass $m$, a proof that $0<m$, and the nuclei ---
-and nothing else. There is no analytic-hypothesis argument, no tracked proposition, and no
-project-local axiom. To our knowledge it is the first unconditional formalization of essential
-self-adjointness of a molecular many-body Coulomb Hamiltonian in any proof assistant.
+The theorem takes the electron count $N$, a positive mass $m$, and the nuclei. The relative
+bound, kinetic self-adjointness, and potential symmetry are proved in the development.
+Equation~\eqref{eq:apex} uses this specified realization. Identifying it with the closure of
+a separately restricted sum would require a core argument for that restriction.
 Section~\ref{sec:molecular} is its proof, and it is the longest section here because reaching
 Eq.~\eqref{eq:apex} required building infrastructure that did not exist.
 
@@ -116,8 +116,8 @@ not. And the one that does not is the most physically celebrated of them.
 \subsection{The four layers}
 
 \begin{enumerate}
-\item \textbf{The molecular Coulomb Hamiltonian} (Sec.~\ref{sec:molecular}): unconditional essential
-self-adjointness, Eq.~\eqref{eq:apex}, via an in-tree Kato--Rellich development. A theorem about the
+\item \textbf{The molecular Coulomb Hamiltonian} (Sec.~\ref{sec:molecular}):
+self-adjointness on the closed kinetic domain, Eq.~\eqref{eq:apex}, by Kato--Rellich. A theorem about the
 operator itself, with no abstract carrier between statement and system.
 \item \textbf{The DFT variational layer} (Sec.~\ref{sec:dft-scope}): Hohenberg--Kohn uniqueness and
 the variational principle, and the Levy--Lieb constrained-search functional --- proved over abstract
@@ -139,8 +139,8 @@ from this paper's declared apex theorems.
 \subsection{Two-layer honesty}
 
 Every claim separates a \emph{verified formula layer} from a \emph{cited identification layer}. The
-kernel verifies algebra and analysis: that the Coulomb Hamiltonian is essentially self-adjoint, that
-the spectral function is positive semidefinite, that the dissipator is completely positive. It does
+kernel verifies algebra and analysis: that the molecular realization in Eq.~\eqref{eq:apex} is self-adjoint, that
+the spectral function is positive semidefinite, and that the jump map is completely positive. It does
 not certify that a given matrix is the Hamiltonian of a particular nanowire, that a given potential
 describes a particular molecule, or that a given jump operator realizes a particular bath. Those
 identifications remain with the cited physics literature, and we flag them where used rather than in
@@ -153,7 +153,7 @@ This section fixes the measuring instrument before any measurement is taken.
 
 \subsection{The purity bar}
 
-All results are \Lean{}~4 theorems checked against Mathlib (toolchain
+All results are \Lean{} theorems checked against Mathlib (toolchain
 \texttt{leanprover/lean4:v\leantoolchain}) and the PhysLib physics library, the latter supplying the
 unbounded-operator resolvent and spectral API used in Secs.~\ref{sec:molecular} and~\ref{sec:negf}
 and the completely-positive trace-preserving (CPTP) and Choi-matrix layer used in
@@ -224,6 +224,19 @@ theorem rather than a hypothesis: that $\mathcal{V}$ is symmetric; that $\overli
 self-adjoint; and that Eq.~\eqref{eq:relbound} holds for $A=\overline{\mathcal{T}}$,
 $B=\mathcal{V}$ with some $a<1$. The third is the substantial one, and the bar over $\mathcal{T}$ in
 it is the reason Sec.~\ref{sec:extend-closure} exists.
+
+The dependencies of the molecular proof are shown in Fig.~\ref{fig:molecular-proof}.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/d10_fig1_molecular_proof.png}
+\caption{Self-adjointness of the molecular Coulomb Hamiltonian on the closed kinetic domain.
+The relative bound obtained
+from the single-electron estimate is transferred from the Schwartz core to the kinetic closure.
+It joins potential symmetry and self-adjointness of the kinetic closure as inputs to the
+Kato--Rellich argument.}
+\label{fig:molecular-proof}
+\end{figure*}
 
 \subsection{Symmetry of the potential}
 
@@ -391,8 +404,8 @@ Mathlib-grade infrastructure that Mathlib happens not to carry.
 \subsection{The apex}
 
 Combining Eq.~\eqref{eq:coulomb-relbound} through Eq.~\eqref{eq:extend} with the symmetry and
-kinetic-closure inputs gives Eq.~\eqref{eq:apex}: the molecular Coulomb Hamiltonian is essentially
-self-adjoint, unconditionally. The signature carries $N$, $m$, $0<m$ and the nuclei. Nothing else.
+kinetic-closure inputs gives Eq.~\eqref{eq:apex}. This establishes self-adjointness for the
+sum on the closed kinetic domain.
 
 \section{The variational layer above it}
 \label{sec:dft-scope}
@@ -515,8 +528,9 @@ The Meir--Wingreen transmission is
 T(E) = \mathrm{tr}\bigl(\Gamma_{L}\,G^{R}\,\Gamma_{R}\,G^{A}\bigr),
 \label{eq:meir-wingreen}
 \end{equation}
-defined for arbitrary $\Gamma_{L},\Gamma_{R}$ and arbitrary $G^{R}$. Two properties make it a
-transmission probability rather than merely a trace.
+defined for arbitrary $\Gamma_{L},\Gamma_{R}$ and arbitrary $G^{R}$. We verify reality
+and non-negativity under the assumptions below. The channel bound uses a separate upper
+bound on each channel transmission.
 
 It is real whenever the broadenings are Hermitian (\thm{transmission\_isReal}); the verified
 statement is that complex conjugation fixes it, proved by moving conjugation through the trace as a
@@ -555,6 +569,17 @@ G = G_{0}\,T_{0} \qquad (\beta>0)
 \end{equation}
 (\thm{landauerConductance\_const\_transmission'}).
 
+Figure~\ref{fig:fermi-window} shows the normalized weighting in scaled energy.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/d10_fig2_fermi_window.png}
+\caption{Fermi window as a density in $x=\beta(E-\mu)$. The plotted ordinate is
+$-f'(E)/\beta$. Its integral over the full real line is one. The plot displays a finite
+interval around the chemical potential.}
+\label{fig:fermi-window}
+\end{figure*}
+
 \subsection{The falsifier}
 
 For $n$ channels with transmissions $\tau_{i}$ the channel conductance is $G_{0}\sum_{i}\tau_{i}$,
@@ -577,6 +602,17 @@ direction of refutation, and the two-channel instance makes that refutation conc
 schematic. That instance is this layer's witness in Table~\ref{tab:inhabitance}: the chain closes on
 a specific system about which a specific false statement has been ruled out.
 
+The two-channel certificate is illustrated in Fig.~\ref{fig:two-channel-bound}.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/d10_fig3_two_channel_bound.png}
+\caption{Normalized conductance for two channels with $G_0>0$. The line holds one channel
+fully open as the other varies from closed to open. The endpoint attains the certified
+upper bound. The cross marks the excluded three-quantum value.}
+\label{fig:two-channel-bound}
+\end{figure*}
+
 \section{Open-system dynamics: a chain that closes at an instance}
 \label{sec:lindblad}
 
@@ -591,13 +627,12 @@ The Markovian master equation $\dot\rho=\mathcal{L}(\rho)$ has GKSL generator
 formalized as three \texttt{LinearMap} pieces on $\mathrm{Mat}_{d}(\mathbb{C})$ so that linearity is
 automatic rather than a lemma.
 
-Complete positivity of the jump map is \thm{lindblad\_generator\_CP}. We are precise about
-provenance: we \emph{define} the jump map as PhysLib's Kraus-form map, and the theorem applies
-PhysLib's \texttt{MatrixMap.of\_kraus\_CP}, whose own proof exhibits the Choi matrix as a sum of
-rank-one positive-semidefinite blocks. This is correct use of the library, not a new proof of
-complete positivity, and a reader should not credit the Choi argument to us. We are equally explicit
-that complete positivity is asserted for the \emph{dissipator}; the full generator is only
-conditionally completely positive.
+The jump map $\rho\mapsto\sum_k L_k\rho L_k^\dagger$ has Kraus form.
+Its complete positivity follows from PhysLib's Choi result
+(\thm{lindblad\_generator\_CP}). It is the gain term of Eq.~\eqref{eq:gksl}.
+For Hermitian $H$, the propagator at nonnegative time is completely positive and trace preserving.
+Its complete positivity is established by \thm{isCompletelyPositive\_lindbladPropagatorAction},
+and trace preservation by \thm{trace\_lindbladPropagatorAction}.
 
 \subsection{Structure and trace preservation}
 
@@ -666,6 +701,18 @@ $\gamma t=\tfrac12$. Both endpoints are rational functions, so a transcendental 
 kernel-checked bound with no floating-point evaluation anywhere. This instance is the layer's witness
 in Table~\ref{tab:inhabitance}.
 
+Figure~\ref{fig:decay-envelope} shows the enclosure and the exact-arithmetic test point.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{figures/d10_fig4_decay_envelope.png}
+\caption{Excited-state population factor for the damped two-level model, with the
+certified lower and upper functions from Eq.~\eqref{eq:decay-envelope}. The dotted vertical
+line marks the operating point $\gamma t=1/2$. Curves are numerical illustrations of the
+analytic expressions.}
+\label{fig:decay-envelope}
+\end{figure*}
+
 \section{Related work and priority}
 \label{sec:related}
 
@@ -676,10 +723,10 @@ the molecular self-adjointness, transport or open-system results reported here.
 
 We make three priority claims and no others.
 
-\emph{First,} Eq.~\eqref{eq:apex}: unconditional essential self-adjointness of a molecular many-body
-Coulomb Hamiltonian. The carve-out is that Mathlib carries a substantial unbounded-operator and
-perturbation-theory development; our claim is for this specific operator via a Kato--Rellich argument
-built in-tree, and is not a claim about abstract perturbation theory.
+\emph{First,} Eq.~\eqref{eq:apex} establishes self-adjointness of the molecular Coulomb
+realization formed with the closed kinetic operator. The scope of the priority claim is this
+operator and the proof of its relative bound. The argument builds on Mathlib's unbounded-operator
+and perturbation-theory development.
 
 \emph{Second,} the transport chain of Sec.~\ref{sec:negf}, stated in terms of what is proved rather
 than what is named: the Fermi-window normalization as an improper-FTC computation, the wide-band
@@ -692,9 +739,8 @@ down.
 Sec.~\ref{sec:lindblad}. The carve-out here is essential: quantum \emph{channels} --- CPTP maps, Choi
 matrices, superoperators --- already exist in \Lean{}'s PhysLib quantum-information
 layer~\cite{leanQI2025}, in Coq's CoqQ~\cite{coqq2022} and in Isabelle/AFP~\cite{isabelleCBO}, and we
-build on that substrate rather than replacing it. Our contribution is the generator
-$\mathcal{L}=-i[H,\cdot]+\mathcal{D}$, complete positivity of $\mathcal{D}$, and the one-parameter
-semigroup above them.
+build on that substrate to formalize the generator and its one-parameter semigroup.
+Complete positivity holds for the jump map. For Hermitian $H$, it also holds for the nonnegative-time propagator.
 
 We claim nothing for density-functional theory (Sec.~\ref{sec:dft-scope}).
 
@@ -742,18 +788,17 @@ be established by reading proofs. Building it is the obvious next piece of infra
 
 Beyond the DFT gap, three limitations bound this work. Equation~\eqref{eq:negf-spectral} holds for the
 structureless self-energy of Eq.~\eqref{eq:negf-selfenergy}, not a general lead self-energy. The
-transport layer is finite-dimensional throughout, so it does not meet the unbounded-operator
-machinery of Sec.~\ref{sec:molecular} even though both sit on the same substrate. And no numerical
-transport or dynamical run backs any figure here; the quantitative claims are the rational enclosures
-of Eq.~\eqref{eq:decay-envelope} and the \texttt{norm\_num} witnesses, and nothing else.
+transport layer is finite-dimensional throughout. The plots illustrate the analytic bounds
+and exact-arithmetic witnesses. Device simulations and measurements would require physical
+parameters and contact models beyond those used here.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have proved, machine-checked and unconditionally, that the $N$-electron molecular Coulomb
-Hamiltonian is essentially self-adjoint, by a Kato--Rellich development built in-tree whose reusable
-component --- relative boundedness transferring from a core to an operator's closure --- is stated for
-arbitrary unbounded operators and is absent from Mathlib. Alongside it we have formalized NEGF
+We have proved that the $N$-electron molecular Coulomb Hamiltonian formed with the closed
+kinetic operator is self-adjoint. The Kato--Rellich argument uses a lemma that transfers relative
+boundedness from a core to the operator's closure. The lemma applies to arbitrary unbounded
+operators under the stated graph hypotheses. Alongside it we have formalized NEGF
 transport through a refutable conductance bound and Lindblad dynamics through an instantiated
 amplitude-damping model, and we have reported, as a result rather than a caveat, that our
 density-functional-theory layer is uninhabited.

@@ -1868,6 +1868,42 @@ FIGURE_REGISTRY: list[FigureSpec] = [
                        "xaxis3": "Synthesis parameter", "yaxis3": "Three-qubit word"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
+    FigureSpec(
+        name="d10_fig1_molecular_proof",
+        function="fig_d10_molecular_proof",
+        caption='Molecular Coulomb self-adjointness on the closed kinetic domain.',
+        needs_experiments=False,
+        expected_traces=0,
+        expected_axes={},
+        physics_checks=[], color_keys=['steel_blue'],
+    ),
+    FigureSpec(
+        name="d10_fig2_fermi_window",
+        function="fig_d10_fermi_window",
+        caption='Dimensionless Fermi derivative with integral one over the real axis.',
+        needs_experiments=False,
+        expected_traces=1,
+        expected_axes={'xaxis': 'Scaled energy', 'yaxis': 'Fermi window'},
+        physics_checks=[], color_keys=['steel_blue'],
+    ),
+    FigureSpec(
+        name="d10_fig3_two_channel_bound",
+        function="fig_d10_two_channel_bound",
+        caption='Two-channel conductance with one channel held fully open and the excluded third quantum.',
+        needs_experiments=False,
+        expected_traces=3,
+        expected_axes={'xaxis': 'Second-channel', 'yaxis': 'Normalized conductance'},
+        physics_checks=[], color_keys=['steel_blue', 'carmine'],
+    ),
+    FigureSpec(
+        name="d10_fig4_decay_envelope",
+        function="fig_d10_decay_envelope",
+        caption='Two-level decay with rational bounds and the certified half-time example.',
+        needs_experiments=False,
+        expected_traces=3,
+        expected_axes={'xaxis': 'Scaled time', 'yaxis': 'Population factor'},
+        physics_checks=[], color_keys=['steel_blue', 'amber', 'carmine'],
+    ),
     # ── D11 / D12 bundle figures (added 2026-07-30) ───────────────────────
     # Stage-9 round 2 identified the ROOT CAUSE of defects surviving a full
     # review round: these figures had no registry entry, no structural check
@@ -2160,6 +2196,10 @@ def generate_figures() -> dict[str, Path]:
         # which is exactly how the round-3 'wiring fix' turned a silent skip
         # into an equally-unobserved hard crash.
         fig_d8_alphabet_dimension_map, fig_d8_length_comparison,
+        fig_d10_molecular_proof,
+        fig_d10_fermi_window,
+        fig_d10_two_channel_bound,
+        fig_d10_decay_envelope,
         fig_d11_phononic_band_gap, fig_d11_pt_exceptional_point,
         fig_d11_haldane_chern, fig_d11_effective_medium,
         fig_d12_poisson_floor_vs_folklore, fig_d12_enbw_matched_filter,
@@ -2338,6 +2378,10 @@ def generate_figures() -> dict[str, Path]:
         # silently SKIP. Stage-9 round 3 caught that; these are the wiring.
         "fig_d8_alphabet_dimension_map": fig_d8_alphabet_dimension_map,
         "fig_d8_length_comparison": fig_d8_length_comparison,
+        "fig_d10_molecular_proof": fig_d10_molecular_proof,
+        "fig_d10_fermi_window": fig_d10_fermi_window,
+        "fig_d10_two_channel_bound": fig_d10_two_channel_bound,
+        "fig_d10_decay_envelope": fig_d10_decay_envelope,
         "fig_d11_phononic_band_gap": fig_d11_phononic_band_gap,
         "fig_d11_pt_exceptional_point": fig_d11_pt_exceptional_point,
         "fig_d11_haldane_chern": fig_d11_haldane_chern,
@@ -2557,6 +2601,10 @@ def run_structural_checks() -> list[CheckIssue]:
         # which is exactly how the round-3 'wiring fix' turned a silent skip
         # into an equally-unobserved hard crash.
         fig_d8_alphabet_dimension_map, fig_d8_length_comparison,
+        fig_d10_molecular_proof,
+        fig_d10_fermi_window,
+        fig_d10_two_channel_bound,
+        fig_d10_decay_envelope,
         fig_d11_phononic_band_gap, fig_d11_pt_exceptional_point,
         fig_d11_haldane_chern, fig_d11_effective_medium,
         fig_d12_poisson_floor_vs_folklore, fig_d12_enbw_matched_filter,
@@ -2732,6 +2780,10 @@ def run_structural_checks() -> list[CheckIssue]:
         # silently SKIP. Stage-9 round 3 caught that; these are the wiring.
         "fig_d8_alphabet_dimension_map": fig_d8_alphabet_dimension_map,
         "fig_d8_length_comparison": fig_d8_length_comparison,
+        "fig_d10_molecular_proof": fig_d10_molecular_proof,
+        "fig_d10_fermi_window": fig_d10_fermi_window,
+        "fig_d10_two_channel_bound": fig_d10_two_channel_bound,
+        "fig_d10_decay_envelope": fig_d10_decay_envelope,
         "fig_d11_phononic_band_gap": fig_d11_phononic_band_gap,
         "fig_d11_pt_exceptional_point": fig_d11_pt_exceptional_point,
         "fig_d11_haldane_chern": fig_d11_haldane_chern,

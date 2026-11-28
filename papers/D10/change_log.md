@@ -18,3 +18,16 @@ _Initial bookkeeping created 2026-06-30T01:38:56Z by `scripts/bundle_source_mani
 - **Stage 13 (adversarial review):** 0 BLOCKER, 4 MAJOR, 2 MINOR — pass criterion (0 BLOCKER) met. All 4 MAJOR fixed and recorded in `docs/review_finding_supersessions.json` (`review:2026-06-30:D10-stage13:M1..M4`): M1/M2 citation-author corrections (CoqQ → Strub/Liu; Lean Stein → Meiburg/Lessa/Soldati); M3 §2 disclosed-hypothesis scoping (now consistent with §6); M4 abstract qualifies the conditional DFT self-adjointness apex. MINOR m1 (Gate-10 Kato–Rellich Mathlib scope check) confirmed + recorded.
 - **§13 exit:** dashboard + heatmap regenerated (D10 → 🟢 GREEN); `validate.py --check bundle_consistency --check bundle_source_freshness` PASS. Two registry/tooling two-digit-bundle gaps fixed en route (`bundle_migration._DEST_BUNDLE_RE`; `bundle_readiness.{bundle_order,tier_map}`) — these also unblock the future D11 lift.
 - **Status:** **draft-GREEN, reviewed clean.** The draft is a tight 4pp synthesis; expansion toward the ~40pp target + figures (conductance staircase, three-layer architecture, decay envelope) is future work, not review-blocking. First content-lift of the D10 bundle. Phase 7 (D10 first-lift).
+
+## 2026-11-28 — Local publication checkpoint
+
+- The D10 candidate adds four independently reviewed figures on molecular self-adjointness,
+  Fermi-window normalization, the two-channel bound, and the damped population factor.
+  The [Stage 9 report](figures/figure_review_report.json) pins the reviewed outputs.
+- The draft reflects the actual self-adjoint molecular realization, the complete positivity
+  of the Lindblad jump map and propagator under their respective hypotheses, and the distinction
+  between non-negativity of the transmission trace and the separate channel bound.
+- Publication is on hold pending the scientific claim audit and the remaining publication
+  gates. The landed zero-energy result remains queued. The finite-window evidence is separate.
+  The [discharge roadmap](../../docs/roadmaps/D10_Discharge_Roadmap.md#d10-publication-hold)
+  records the unresolved application and the work needed before restarting the manuscript.
