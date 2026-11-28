@@ -62,6 +62,18 @@ essentially unchanged. The replay certifies this distinction for the
 stated ideal admittance and 50 Ω terminations.
 [Receiver comparison and exact replay](phase6cd_circuit/README.md)
 
+**Guard the sparse estimate with a second loading.**
+For the same fixed-admittance model, a 2500 Ω reflection in each
+wiring supplements the 68 adjacent entries acquired at 50 Ω.
+The resulting 70-entry receiver certifies the endpoint ratio to 5%
+for one bounded directed bypass or reciprocal bridge per wiring.
+The reflection permits a calibrated true complex residual of
+$2\times10^{-6}$, compared with $10^{-8}$ for the 82-entry
+single-load guard. Each matched control shifts the true ratio by
+more than 13% and is detected by the higher-load reflection. The
+measurement assumes the admittance stays fixed at both loads.
+[Guarded receiver and exact replay](phase6cd_circuit/GuardedReceiver.md)
+
 ## Sequencing
 W1 (EP/JNF primitive) → W2 (PT + order) → W3 (skin/proximity). Independent of 6CA/6CB/6CC/6CE; one of the two fast materials phases (with 6CB).
 
