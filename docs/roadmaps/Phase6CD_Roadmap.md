@@ -49,6 +49,19 @@
   - [x] `NonHermitianWinding.lean` builds clean — 0 sorry, kernel-pure, no new axiom
   - [x] `ep_proximity_enclosure` (`norm_num`-backed) proven; (optional) skin-effect / winding
 
+## Circuit-scale observation check
+
+Two mirrored ideal nonreciprocal SSH chains have the same open spectra
+and opposite centered point-gap winding. At the held-out 18-node drive,
+both raw endpoint scattering amplitudes fall below the declared floor.
+Full-matrix inversion has a verified entry-error budget for the
+reconstructed contrast. A nearest-neighbor estimate needs 68 adjacent
+entries and admits a larger error budget. A tiny reactive end link can
+change the true endpoint ratio while leaving all adjacent measurements
+essentially unchanged. The replay certifies this distinction for the
+stated ideal admittance and 50 Ω terminations.
+[Receiver comparison and exact replay](phase6cd_circuit/README.md)
+
 ## Sequencing
 W1 (EP/JNF primitive) → W2 (PT + order) → W3 (skin/proximity). Independent of 6CA/6CB/6CC/6CE; one of the two fast materials phases (with 6CB).
 
