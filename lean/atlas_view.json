@@ -143098,7 +143098,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 27
+      "frontier_impact": 28
     },
     {
       "fqn": "SKEFTHawking.QuantumNetwork.psdSqrt_posSemidef",
@@ -145902,6 +145902,15 @@
     {
       "fqn": "SKEFTHawking.QuantumNetwork.trace_posPart_eq_half_traceNorm",
       "module": "SKEFTHawking.QuantumNetwork.DiamondSDPDuality",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.trace_psdSqrt_sub_sq_le_traceNorm_sub",
+      "module": "SKEFTHawking.QuantumNetwork.FidelityBounds",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -234700,7 +234709,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25432,
+    "theorem_nodes": 25433,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -234711,7 +234720,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25027,
+      "TRUE:PROVED": 25028,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
