@@ -158,7 +158,7 @@ theorem checkMatchingPairRows_excludesThree {contract : Contract} {project : Nat
     excludesThrough contract 3 = true :=
   excludesThrough_three_of_pair_agreement hshort (matchingPairRows_agreement_of_check h)
 
-/-- Matching and star receipts together exclude every admitted fault of cost at most four
+/-- Matching and star receipts together exclude every admitted logical fault of cost at most four
 once all faults of cost at most two have been excluded. -/
 theorem checkMatchingPairRows_and_star_excludeFour {contract : Contract}
     {project : Nat → Nat} {receipt : List Signature}
