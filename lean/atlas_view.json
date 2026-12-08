@@ -205927,7 +205927,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.BlochLowerBandFrame.gapped",
@@ -206029,6 +206029,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.argSum_mem_Ioc_of_phaseBranchAccepts",
+      "module": "SKEFTHawking.TopologicalBand.PlaquettePhaseBranch",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.arg_cell_A",
       "module": "SKEFTHawking.TopologicalBand.ArgSectors",
       "atlas_kind": "TRUE",
@@ -206110,6 +206119,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.arg_mul_eq_add_of_phaseBranchAccepts",
+      "module": "SKEFTHawking.TopologicalBand.PlaquettePhaseBranch",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.arg_mul_eq_principal_add",
       "module": "SKEFTHawking.TopologicalBand.PrincipalBranch",
       "atlas_kind": "TRUE",
@@ -206146,6 +206164,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.arg_spherePlaquetteTrace_eq_sum_of_phaseBranchAccepts",
+      "module": "SKEFTHawking.TopologicalBand.PlaquettePhaseBranch",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.arg_trace_sphereProjector_triangle",
       "module": "SKEFTHawking.TopologicalBand.BlochProjectorPhase",
       "atlas_kind": "TRUE",
@@ -206161,7 +206188,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.arg_trace_spinorProjector_triangles_mul",
@@ -206306,6 +206333,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.complexPhaseBranchAccepts_rat",
+      "module": "SKEFTHawking.TopologicalBand.PlaquettePhaseBranch",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.conj_coe_circle",
@@ -206524,6 +206560,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.phaseBranch_factors_ne_zero",
+      "module": "SKEFTHawking.TopologicalBand.PlaquettePhaseBranch",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.phase_coe_circle",
       "module": "SKEFTHawking.TopologicalBand.BlochFrame",
       "atlas_kind": "TRUE",
@@ -206539,7 +206584,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.plaquetteArg_eq_principal_rawCurl",
@@ -206549,6 +206594,24 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.plaquetteArg_linkOfFrame_eq_arg_trace",
+      "module": "SKEFTHawking.TopologicalBand.FHSProjectorPhase",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.plaquetteArg_linkOfFrame_eq_triangle_sum",
+      "module": "SKEFTHawking.TopologicalBand.FHSProjectorPhase",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.plaquetteBranch_Uwit",
@@ -206562,6 +206625,15 @@
     {
       "fqn": "SKEFTHawking.TopologicalBand.plaquette_gaugeTransform",
       "module": "SKEFTHawking.TopologicalBand.FHSLatticeGauge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.plaquette_linkOfFrame_eq_phase_trace",
+      "module": "SKEFTHawking.TopologicalBand.FHSProjectorPhase",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -206629,7 +206701,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.spherePlaquetteTrace_ne_zero_of_phaseBranchAccepts",
+      "module": "SKEFTHawking.TopologicalBand.PlaquettePhaseBranch",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.sphereProjector_diagonal_pos",
@@ -206746,7 +206827,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.trace_spinorProjector_boundary",
@@ -206755,7 +206836,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.trace_spinorProjector_pair",
@@ -235015,7 +235096,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25467,
+    "theorem_nodes": 25476,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -235026,7 +235107,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25062,
+      "TRUE:PROVED": 25071,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
