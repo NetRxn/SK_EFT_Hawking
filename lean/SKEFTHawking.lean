@@ -501,6 +501,17 @@ import SKEFTHawking.SoftTheorems.NoiseFloorPrediction
 import SKEFTHawking.DoubleCopy.PetrovD
 import SKEFTHawking.DoubleCopy.SingleCopy
 import SKEFTHawking.DoubleCopy.WeylSpinor
+import SKEFTHawking.DoubleCopy.AcousticMaxwell
+import SKEFTHawking.DoubleCopy.AcousticMaxwellAlignment
+import SKEFTHawking.DoubleCopy.AcousticMaxwellSmoothness
+import SKEFTHawking.DoubleCopy.AcousticCoframeTransfer
+import SKEFTHawking.DoubleCopy.AcousticCartanCurvature
+import SKEFTHawking.DoubleCopy.AcousticChartFrame
+import SKEFTHawking.DoubleCopy.AcousticCartanDerivatives
+import SKEFTHawking.DoubleCopy.AcousticCartanTetrad
+import SKEFTHawking.DoubleCopy.AcousticChartLeviCivita
+import SKEFTHawking.DoubleCopy.AcousticTetradMaxwell
+import SKEFTHawking.DoubleCopy.AcousticPetrovOperator
 import SKEFTHawking.DoubleCopy.BCJNoGo
 import SKEFTHawking.DoubleCopy.PolaritonCrossBridge
 import SKEFTHawking.Schellekens.SpinBordism
