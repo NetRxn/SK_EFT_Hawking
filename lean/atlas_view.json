@@ -59968,6 +59968,780 @@
       "frontier_impact": 6
     },
     {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Admissible.perm_sublist",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.anchored_star_checks_anchor_coverage",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.anchored_star_rejects_logical",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.chain_exact_three",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.chain_with_joint_exact_two",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.detector_agreement_violation_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.disconnected_nonminimum_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.duplicate_signatures_grouped",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.equal_signatures_at_distinct_locations",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.forged_grouping_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.forged_signatures_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.forged_source_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.incompatible_alternatives_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.invalid_record_references_refused",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.joint_alternatives_exclusive",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.joint_pauli_respects_cx_order",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.matching_check_rejects_missing_row",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.matching_check_rejects_mixed_projection",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.matching_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.raw_malformed_gates_refused",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.raw_malformed_lookbacks_refused",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.raw_malformed_repeats_refused",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.raw_numeric_boundaries_admitted",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.raw_numeric_overflows_refused",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.raw_repeat_and_target_order",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.raw_sample_joint_signature",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.readout_inventory_requires_every_source",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.readout_targets_one_record_and_includes_xor",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.resets_clear_frame_and_basis_selects_component",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.single_qubit_alphabets_exact",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.star_check_accepts_benign",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.star_check_rejects_conflicting_alias",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.star_check_rejects_logical",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.star_control",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.unmatched_occurrences_refused",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.wrong_joint_payload_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Calibration.zero_detector_logical_rejected",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.Contract.uniqueSources",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.FourVertexGraph.matching_or_star_of_allCuts",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.QubitPair.distinct",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.disjoint",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.disjoint_union",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.firstNonzero",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.firstSubset",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.isStar",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.remainder",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.secondNonzero",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.secondSubset",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.thirdNonzero",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.StarMaskPartition.zero_detector_xor",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.agreement_of_checkSortedSignatures",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.cheaper_of_disjoint_partition",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkDistance_complete",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkDistance_sound",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 6
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkGrouping_sound",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkMatchingPairRows_and_star_excludeFour",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkMatchingPairRows_excludesThree",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkSourceInventory_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkStarBranch_sound",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkStarSignatures_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.checkStarSignatures_of_anchored",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_four_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_four_of_matching_and_star_check",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 5
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_three_of_pair_agreement",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.excludesThrough_two_of_agreement",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.groupedSignatures_perm",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.grouped_scan_sound",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.lookbackParity_eq_some_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.lookbackParity_has_value_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.matchesSourceOccurrence_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.matchingPairRows_agreement_of_check",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.mem_boundedSelections_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.mem_sourceContract_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.mem_sourceOccurrences_iff",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.minimum_four_allCuts",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.minimum_four_matching_or_star",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.no_logical_matching_four",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.parity_append",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.parity_perm",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.runSingleFault_source",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultForward",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.same_location_refused",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.sourceOccurrences_unique",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.starMaskPartition_of_isStar",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.starMaskPartition_of_zero_parity",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FaultTolerance.CircuitFaultDistance.stimSubsetSignature_source",
+      "module": "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.FaultTolerance.ExRec.M_one_le",
       "module": "SKEFTHawking.FaultTolerance.ExRec",
       "atlas_kind": "TRUE",
@@ -235438,7 +236212,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25514,
+    "theorem_nodes": 25600,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -235449,7 +236223,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25109,
+      "TRUE:PROVED": 25195,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
