@@ -8,9 +8,12 @@ comment. The accepted instructions are R, RX, CX, M, MX, TICK, DETECTOR,
 OBSERVABLE_INCLUDE, X_ERROR, Z_ERROR, DEPOLARIZE1 and DEPOLARIZE2. Noise
 channels require the literal `(0.001)`, and M/MX accept it for noisy readout
 or take no argument for noiseless readout. DETECTOR has no coordinate argument.
-Qubit and observable indices are unsigned decimal integers. Record targets
-have the form `rec[-n]` with a positive decimal n beginning with a nonzero digit.
-REPEAT accepts counts from 1 to 1000 and expands its balanced block in place.
+Qubit indices are unsigned decimal integers from 0 through 16,777,215, the
+24-bit target limit. Record targets have the form `rec[-n]` with a positive
+decimal n beginning with a nonzero digit, at most 16,777,215 and within the
+previously recorded measurements. The frozen observable subset admits unsigned
+decimal indices 0 through 9. REPEAT accepts counts from 1 to 1000 and expands
+its balanced block in place.
 -/
 
 namespace SKEFTHawking.FaultTolerance.CircuitFaultDistance
@@ -21,10 +24,13 @@ inductive StimSubsetProblem
   | missingTargets
   | extraTargets (head : String)
   | invalidQubit (token : String)
+  | qubitExceedsTargetEncoding (qubit : Nat)
   | incompletePair
   | repeatedPairTarget (qubit : Nat)
   | invalidLookback (token : String)
+  | lookbackExceedsTargetEncoding (lookback : Nat)
   | outOfRangeLookback (lookback recordCount : Nat)
+  | observableOutsideSubset (index : Nat)
   | invalidRepeat
   | unexpectedClose
   | unclosedRepeat
@@ -52,10 +58,12 @@ private def parseNonemptyTargets {α : Type} (parse : List Char → Except StimS
     (tokens : List (List Char)) : Except StimSubsetProblem (List α) :=
   if tokens.isEmpty then .error .missingTargets else tokens.mapM parse
 
+private def maxEncodedTarget : Nat := 16777215
+
 private def parseQubits : List (List Char) → Except StimSubsetProblem (List Nat) :=
   parseNonemptyTargets fun token =>
     match decimal token with
-    | some n => .ok n
+    | some n => if n ≤ maxEncodedTarget then .ok n else .error (.qubitExceedsTargetEncoding n)
     | none => .error (.invalidQubit (String.ofList token))
 
 private def parsePairs : List Nat → Except StimSubsetProblem (List QubitPair)
@@ -72,7 +80,9 @@ private def parseLookbacks : List (List Char) → Except StimSubsetProblem (List
     let number := (enclosedDigits "rec[-" ']' token).bind fun digits =>
       if digits.head? == some '0' then none else decimal digits
     match number with
-    | some (n + 1) => .ok (n + 1)
+    | some (n + 1) =>
+      if n + 1 ≤ maxEncodedTarget then .ok (n + 1)
+      else .error (.lookbackExceedsTargetEncoding (n + 1))
     | _ => .error (.invalidLookback (String.ofList token))
 
 private def parseInstruction (head : List Char) (targets : List (List Char)) :
@@ -96,7 +106,9 @@ private def parseInstruction (head : List Char) (targets : List (List Char)) :
     let base := String.ofList (head.takeWhile (· != '('))
     if base == "OBSERVABLE_INCLUDE" then
       match (enclosedDigits "OBSERVABLE_INCLUDE(" ')' head).bind decimal with
-      | some index => pure (.observableInclude index (← parseLookbacks targets))
+      | some index =>
+        if index ≤ 9 then pure (.observableInclude index (← parseLookbacks targets))
+        else .error (.observableOutsideSubset index)
       | none => .error (.invalidArgument name)
     else if ["M", "MX", "X_ERROR", "Z_ERROR", "DEPOLARIZE1", "DEPOLARIZE2"].contains base then
       .error (.invalidArgument name)
@@ -273,6 +285,23 @@ theorem raw_malformed_lookbacks_refused :
       .error ⟨2, .invalidLookback "rec[-01]"⟩ ∧
     stimSubsetSignature "REPEAT 2 {\nDETECTOR rec[-1]\nM 4\n}" sampleJointFault =
       .error ⟨2, .outOfRangeLookback 1 0⟩ := by
+  decide +kernel
+
+theorem raw_numeric_boundaries_admitted :
+    parseStimSubset "M 16777215\nOBSERVABLE_INCLUDE(0) rec[-1]\nOBSERVABLE_INCLUDE(9) rec[-1]" =
+      .ok [.measure .z false [16777215], .observableInclude 0 [1], .observableInclude 9 [1]] ∧
+    parseStimSubset "M 16777215\nDETECTOR rec[-16777215]" =
+      .error ⟨2, .outOfRangeLookback 16777215 1⟩ := by
+  decide +kernel
+
+theorem raw_numeric_overflows_refused :
+    parseStimSubset "M 16777216" = .error ⟨1, .qubitExceedsTargetEncoding 16777216⟩ ∧
+    parseStimSubset "DETECTOR rec[-16777216]" =
+      .error ⟨1, .lookbackExceedsTargetEncoding 16777216⟩ ∧
+    parseStimSubset "M 0\nOBSERVABLE_INCLUDE(10) rec[-1]" =
+      .error ⟨2, .observableOutsideSubset 10⟩ ∧
+    parseStimSubset "M 0\nOBSERVABLE_INCLUDE(9007199254740993) rec[-1]" =
+      .error ⟨2, .observableOutsideSubset 9007199254740993⟩ := by
   decide +kernel
 
 end Calibration
