@@ -4405,6 +4405,7 @@ import SKEFTHawking.TopologicalBand.FHSLatticeGauge
 import SKEFTHawking.TopologicalBand.FHSExamples
 import SKEFTHawking.TopologicalBand.BlochFrame
 import SKEFTHawking.TopologicalBand.BlochFHS
+import SKEFTHawking.TopologicalBand.HemisphereAdmission
 -- Model-independent machinery for concrete FHS lattice-Chern computations, promoted out of
 -- GrapheneBand.HaldaneWitness on 2026-07-29 so a square-lattice (QWZ) spike need not import a
 -- graphene module: a rational-enclosure `arg` sector calculus that places Complex.arg in a
