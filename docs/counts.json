@@ -1,12 +1,12 @@
 {
-  "generated": "2026-11-28T18:04:23.639609",
+  "generated": "2026-12-08T15:04:48.983171",
   "lean_deps_source": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/lean/lean_deps.json",
   "lean": {
-    "total_declarations": 45236,
-    "theorems_total": 25433,
-    "theorems_substantive": 25407,
+    "total_declarations": 45383,
+    "theorems_total": 25455,
+    "theorems_substantive": 25429,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 25340,
+    "theorems_kernel_substantive": 25362,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2154,
+    "modules": 2156,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -640,6 +640,8 @@
       "SKEFTHawking.FaultTolerance.APMLdpcHashingBound",
       "SKEFTHawking.FaultTolerance.Basic",
       "SKEFTHawking.FaultTolerance.Chernoff",
+      "SKEFTHawking.FaultTolerance.CircuitFaultDistance",
+      "SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour",
       "SKEFTHawking.FaultTolerance.ConcatenatedComposition",
       "SKEFTHawking.FaultTolerance.Concatenation",
       "SKEFTHawking.FaultTolerance.Counting",
@@ -2172,9 +2174,9 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 13867,
-    "structures": 491,
-    "instances": 988,
+    "definitions": 13945,
+    "structures": 497,
+    "instances": 995,
     "inductives": 105,
     "native_decide_decl_closure": 530,
     "native_decide_clusters": {
