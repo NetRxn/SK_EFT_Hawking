@@ -5338,6 +5338,7 @@ import SKEFTHawking.FaultTolerance.CircuitFaultDistance
 import SKEFTHawking.FaultTolerance.CircuitFaultDistanceWeightFour
 import SKEFTHawking.FaultTolerance.CircuitFaultDistanceShort
 import SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences
+import SKEFTHawking.FaultTolerance.CircuitFaultForward
 import SKEFTHawking.FaultTolerance.Malignant
 import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
