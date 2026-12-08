@@ -234,6 +234,80 @@ theorem excludesThrough_four_of_matching_and_star_check {contract : Contract}
   · exact hmatching a b c d hm
   · exact checkStarBranch_sound hstar hs
 
+private def groupedAnchors (anchor : Signature → Nat) :
+    List Signature → Std.TreeMap Nat (List Signature)
+  | [] => ∅
+  | signature :: rest =>
+    let groups := groupedAnchors anchor rest
+    let key := anchor signature
+    groups.insert key (signature :: groups.getD key [])
+
+private theorem mem_groupedAnchors_iff {anchor : Signature → Nat}
+    {signatures : List Signature} {bit : Nat} {leaf : Signature} :
+    leaf ∈ (groupedAnchors anchor signatures).getD bit [] ↔
+      leaf ∈ signatures ∧ anchor leaf = bit := by
+  induction signatures with
+  | nil => simp [groupedAnchors, Std.TreeMap.getD_emptyc]
+  | cons signature rest ih =>
+    simp only [groupedAnchors, Std.TreeMap.getD_insert, Nat.compare_eq_eq]
+    by_cases h : anchor signature = bit
+    · rw [if_pos h, h, List.mem_cons, ih, List.mem_cons, or_and_right]
+      have hs : (leaf = signature ∧ anchor leaf = bit) ↔ leaf = signature :=
+        ⟨And.left, fun heq => ⟨heq, (congrArg anchor heq).trans h⟩⟩
+      rw [hs]
+    · simp only [if_neg h, ih, List.mem_cons, or_and_right]
+      simp [show ¬ (leaf = signature ∧ anchor leaf = bit) from fun ⟨rfl, ha⟩ => h ha]
+
+private def anchoredLeafPool (width : Nat) (groups : Std.TreeMap Nat (List Signature))
+    (hub : Signature) : List Signature :=
+  (List.range width).flatMap fun bit =>
+    if hub.detectors.testBit bit then groups.getD bit [] else []
+
+private theorem mem_anchoredLeafPool_of_subset {width : Nat} {anchor : Signature → Nat}
+    {signatures : List Signature} {hub leaf : Signature}
+    (hm : leaf ∈ signatures) (hw : anchor leaf < width)
+    (hbit : leaf.detectors.testBit (anchor leaf) = true)
+    (hs : leaf.detectors &&& hub.detectors = leaf.detectors) :
+    leaf ∈ anchoredLeafPool width (groupedAnchors anchor signatures) hub := by
+  have hh := congrArg (fun n => n.testBit (anchor leaf)) hs
+  simp only [Nat.testBit_and, hbit, Bool.true_and] at hh
+  exact List.mem_flatMap.mpr
+    ⟨anchor leaf, List.mem_range.mpr hw, by
+      simp only [if_pos hh, mem_groupedAnchors_iff, hm, and_self]⟩
+
+/-- A leaf with nonzero detector mask must contain its given anchor bit. A hub
+only visits leaf buckets for bits present in its own mask. -/
+def checkAnchoredStarSignatures (width : Nat) (anchor : Signature → Nat)
+    (signatures : List Signature) : Bool :=
+  (signatures.all fun leaf => decide (leaf.detectors = 0 ∨
+    anchor leaf < width ∧ leaf.detectors.testBit (anchor leaf) = true)) &&
+  let byAnchor := groupedAnchors anchor signatures
+  let byMask := groupedObservables signatures
+  signatures.all fun hub =>
+    let leaves := (anchoredLeafPool width byAnchor hub).filter (eligibleStarLeaf hub)
+    leaves.all fun first => leaves.all (checkStarLeafPair byMask hub first)
+
+theorem checkStarSignatures_of_anchored {width : Nat} {anchor : Signature → Nat}
+    {signatures : List Signature}
+    (h : checkAnchoredStarSignatures width anchor signatures = true) :
+    checkStarSignatures signatures = true := by
+  rw [checkStarSignatures_iff]
+  simp only [checkAnchoredStarSignatures, Bool.and_eq_true, List.all_eq_true,
+    decide_eq_true_eq, List.mem_filter, eligibleStarLeaf] at h
+  obtain ⟨hanchors, hchecks⟩ := h
+  intro hub hhub a ha b hb c hc hstar
+  have eligible (leaf : Signature) (hm : leaf ∈ signatures) (hnz : leaf.detectors ≠ 0)
+      (hsub : leaf.detectors &&& hub.detectors = leaf.detectors) :
+      leaf ∈ anchoredLeafPool width (groupedAnchors anchor signatures) hub ∧
+        leaf.detectors ≠ 0 ∧ leaf.detectors &&& hub.detectors = leaf.detectors := by
+    obtain ⟨hw, hbit⟩ := (hanchors leaf hm).resolve_left hnz
+    exact ⟨mem_anchoredLeafPool_of_subset hm hw hbit hsub, hnz, hsub⟩
+  have hpair := hchecks hub hhub a (eligible a ha hstar.firstNonzero hstar.firstSubset)
+    b (eligible b hb hstar.secondNonzero hstar.secondSubset)
+  simp only [checkStarLeafPair, if_pos hstar.disjoint, ← hstar.remainder,
+    if_neg hstar.thirdNonzero, List.all_eq_true, decide_eq_true_eq] at hpair
+  exact hpair c.observables (mem_groupedObservables_iff.mpr ⟨c, hc, rfl, rfl⟩)
+
 namespace Calibration
 
 private def starTestEvent (position detectors observables : Nat) : Event :=
@@ -266,6 +340,24 @@ theorem star_check_rejects_logical :
 theorem star_check_rejects_conflicting_alias :
     checkStarSignatures
       ([starFirst, starSecond, starThird, starChangedThird, starHub].map Event.signature) = false := by
+  decide +kernel
+
+private def calibrationAnchor (signature : Signature) : Nat :=
+  if signature.detectors.testBit 0 then 0
+  else if signature.detectors.testBit 1 then 1
+  else if signature.detectors.testBit 2 then 2
+  else 3
+
+theorem anchored_star_checks_anchor_coverage :
+    let signatures := [starNeutral, starFirst, starSecond, starThird, starHub].map Event.signature
+    checkAnchoredStarSignatures 3 calibrationAnchor signatures = true ∧
+      checkAnchoredStarSignatures 3 (fun _ => 0) signatures = false ∧
+      checkAnchoredStarSignatures 2 calibrationAnchor signatures = false := by
+  decide +kernel
+
+theorem anchored_star_rejects_logical :
+    checkAnchoredStarSignatures 3 calibrationAnchor
+      (logicalStarContract.events.map Event.signature) = false := by
   decide +kernel
 
 end Calibration
