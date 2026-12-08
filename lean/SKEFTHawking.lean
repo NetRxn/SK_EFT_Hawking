@@ -503,6 +503,8 @@ import SKEFTHawking.DoubleCopy.SingleCopy
 import SKEFTHawking.DoubleCopy.WeylSpinor
 import SKEFTHawking.DoubleCopy.AcousticMaxwell
 import SKEFTHawking.DoubleCopy.AcousticMaxwellAlignment
+import SKEFTHawking.DoubleCopy.AcousticMaxwellSmoothness
+import SKEFTHawking.DoubleCopy.AcousticCoframeTransfer
 import SKEFTHawking.DoubleCopy.BCJNoGo
 import SKEFTHawking.DoubleCopy.PolaritonCrossBridge
 import SKEFTHawking.Schellekens.SpinBordism
