@@ -4414,6 +4414,8 @@ import SKEFTHawking.TopologicalBand.HaldaneRationalTrig
 import SKEFTHawking.TopologicalBand.HaldaneCellIntervals
 import SKEFTHawking.TopologicalBand.HaldaneMeshCover
 import SKEFTHawking.TopologicalBand.HaldaneTriangleTraceBounds
+import SKEFTHawking.TopologicalBand.SphericalTriangleArea
+import SKEFTHawking.TopologicalBand.FHSSphericalArea
 -- Model-independent machinery for concrete FHS lattice-Chern computations, promoted out of
 -- GrapheneBand.HaldaneWitness on 2026-07-29 so a square-lattice (QWZ) spike need not import a
 -- graphene module: a rational-enclosure `arg` sector calculus that places Complex.arg in a
