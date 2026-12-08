@@ -65,6 +65,43 @@ theorem hodgeStar_maxwellForm (f p q : ℂ) :
     hodgeStar_sigmaTwo, smul_add, smul_smul]
   rw [mul_comm f Complex.I, mul_comm p Complex.I, mul_comm q Complex.I]
 
+/-- The three leading components read off the coordinates of the form in
+the chosen self-dual basis. -/
+theorem maxwellForm_leading (f p q : ℂ) :
+    (maxwellForm f p q p01, maxwellForm f p q p02, maxwellForm f p q p03) = (f, p, q) := by
+  simp (config := { decide := true })
+    [maxwellForm, alignedFrameForm, sigmaOne, sigmaTwo, basisForm, Pi.smul_apply, smul_eq_mul]
+
+/-- Every `+i` Hodge eigenform is reconstructed from its three leading
+components by the Maxwell basis. -/
+theorem maxwellForm_of_hodge (form : FrameTwoForm)
+    (h : hodgeStar form = Complex.I • form) :
+    maxwellForm (form p01) (form p02) (form p03) = form := by
+  have h23 := congrFun h p01
+  have h13 := congrFun h p02
+  have h12 := congrFun h p03
+  change volumeSign p23 * pairNorm p23 * form p23 = Complex.I * form p01 at h23
+  change volumeSign p13 * pairNorm p13 * form p13 = Complex.I * form p02 at h13
+  change volumeSign p12 * pairNorm p12 * form p12 = Complex.I * form p03 at h12
+  norm_num [hodgeWeight] at h23 h13 h12
+  funext p
+  cases p <;> simp (config := { decide := true })
+    [maxwellForm, alignedFrameForm, sigmaOne, sigmaTwo, basisForm, Pi.smul_apply, smul_eq_mul] <;>
+    first | linear_combination -h23 | linear_combination h13 | linear_combination -h12
+
+/-- The chosen basis parametrizes the `+i` eigenspace uniquely. -/
+theorem selfDual_iff_existsUnique_coordinates (form : FrameTwoForm) :
+    hodgeStar form = Complex.I • form ↔
+      ∃! x : ℂ × ℂ × ℂ, maxwellForm x.1 x.2.1 x.2.2 = form := by
+  constructor
+  · intro h
+    refine ⟨(form p01, form p02, form p03), maxwellForm_of_hodge form h, ?_⟩
+    intro x hx
+    simpa only [hx] using (maxwellForm_leading x.1 x.2.1 x.2.2).symm
+  · rintro ⟨x, hx, _⟩
+    rw [← hx]
+    exact hodgeStar_maxwellForm x.1 x.2.1 x.2.2
+
 private def orderedFramePair (k : Fin 6) : FramePair :=
   match k.val with
   | 0 => p01
@@ -182,6 +219,33 @@ private theorem continuous_coordinateLine (x : ChartPoint) (i : AcousticMaxwell.
   · exact continuous_const.prodMk (continuous_const.prodMk (continuous_id.prodMk continuous_const))
   · exact continuous_const.prodMk (continuous_const.prodMk (continuous_const.prodMk continuous_id))
 
+private theorem chartPartial_congr (g h : ChartPoint → ℂ) (U : Set ChartPoint)
+    (hU : IsOpen U) (x : ChartPoint) (hx : x ∈ U) (i : AcousticMaxwell.Coordinate)
+    (hAgree : Set.EqOn g h U) : chartPartial g x i = chartPartial h x i := by
+  unfold chartPartial
+  apply Filter.EventuallyEq.deriv_eq
+  have hAt : coordinateLine x i (coordinateValue x i) = x := by
+    rcases x with ⟨t, r, θ, z⟩
+    cases i <;> rfl
+  have hNear : ∀ᶠ s in 𝓝 (coordinateValue x i), coordinateLine x i s ∈ U :=
+    (continuous_coordinateLine x i).continuousAt (by rw [hAt]; exact hU.mem_nhds hx)
+  filter_upwards [hNear] with s hs
+  exact hAgree hs
+
+/-- Fields that agree on an open neighborhood have the same local chart
+closedness equations. -/
+theorem closedFrameFieldAt_congr (c A B : ℝ) (F G : FrameField) (U : Set ChartPoint)
+    (hU : IsOpen U) (x : ChartPoint) (hx : x ∈ U) (hAgree : Set.EqOn F G U) :
+    ClosedFrameFieldAt c A B F x ↔ ClosedFrameFieldAt c A B G x := by
+  have hPartial (i : AcousticMaxwell.Coordinate) (k : FramePair) :
+      chartPartial (fun y => toCoordinates c A B y.2.1 (F y) (chartPair k).1 (chartPair k).2) x i =
+      chartPartial (fun y => toCoordinates c A B y.2.1 (G y) (chartPair k).1 (chartPair k).2) x i := by
+    apply chartPartial_congr _ _ U hU x hx i
+    intro y hy
+    dsimp only
+    rw [hAgree hy]
+  simp only [ClosedFrameFieldAt, hPartial]
+
 /-- Agreement with the aligned representative on an open neighborhood
 identifies the coordinate closedness equations at that point. -/
 theorem closedFrameFieldAt_iff_of_eqOn (c A B : ℝ) (F : FrameField) (f : ChartPoint → ℂ)
@@ -194,15 +258,10 @@ theorem closedFrameFieldAt_iff_of_eqOn (c A B : ℝ) (F : FrameField) (f : Chart
       chartPartial (fun y => toCoordinates c A B y.2.1 (F y) (chartPair k).1 (chartPair k).2) x i =
       chartPartial (fun y =>
         AcousticMaxwell.alignedComponent c A B y.2.1 (f y) (chartPair k).1 (chartPair k).2) x i := by
-    unfold chartPartial
-    apply Filter.EventuallyEq.deriv_eq
-    have hAt : coordinateLine x i (coordinateValue x i) = x := by
-      rcases x with ⟨t, r, θ, z⟩
-      cases i <;> rfl
-    have hNear : ∀ᶠ s in 𝓝 (coordinateValue x i), coordinateLine x i s ∈ U :=
-      (continuous_coordinateLine x i).continuousAt (by rw [hAt]; exact hU.mem_nhds hx)
-    filter_upwards [hNear] with s hs
-    rw [hAgree _ hs, toCoordinates_smul, toCoordinates_aligned]
+    apply chartPartial_congr _ _ U hU x hx i
+    intro y hy
+    dsimp only
+    rw [hAgree y hy, toCoordinates_smul, toCoordinates_aligned]
     unfold AcousticMaxwell.alignedComponent
     ring
   rcases x with ⟨t, r, θ, z⟩
@@ -268,5 +327,52 @@ theorem nonrotating_inverse_radius_witness (c A t r θ z : ℝ) (hc : 0 < c) (hr
     push_cast
     simp only [zero_mul, add_zero, zero_pow (by decide : 2 ≠ 0), one_div]
     ring
+
+/-- The rotating obstruction applies to every `+i` field in the explicit
+acoustic chart under local `C²` regularity of its leading coefficient. -/
+theorem rotating_closed_selfDual_square_patch_empty (c A B : ℝ) (U : Set ChartPoint)
+    (F : FrameField) (scale : ChartPoint → ℂ) (hc : 0 < c) (hB : B ≠ 0) (hU : IsOpen U)
+    (hDual : ∀ x ∈ U, hodgeStar (F x) = Complex.I • F x)
+    (hSmooth : ∀ x ∈ U, ContDiffAt ℝ 2 (fun y => F y p01) x)
+    (hClosed : ∀ x ∈ U, 0 < x.2.1 ∧ ClosedFrameFieldAt c A B F x)
+    (hSquare : ∀ x ∈ U, ∀ u v : ℂ, scale x * maxwellEvaluation (F x) u v ^ 2 =
+      tetradQuartic (A / c) (B / c) x.2.1⁻¹ u v) :
+    U = ∅ := by
+  let G : FrameField := fun x => maxwellForm (F x p01) (F x p02) (F x p03)
+  have hAgree : Set.EqOn G F U := fun x hx => maxwellForm_of_hodge (F x) (hDual x hx)
+  refine rotating_closed_square_patch_empty c A B U
+    (fun x => F x p01) (fun x => F x p02) (fun x => F x p03) scale hc hB hU hSmooth ?_ ?_
+  · intro x hx
+    exact ⟨(hClosed x hx).1, (closedFrameFieldAt_congr c A B G F U hU x hx hAgree).mpr
+      (hClosed x hx).2⟩
+  · intro x hx u v
+    change scale x * maxwellEvaluation (G x) u v ^ 2 = _
+    rw [hAgree hx]
+    exact hSquare x hx u v
+
+/-- Constant complex scaling preserves coordinate closedness of the
+transported frame field. -/
+theorem closedFrameFieldAt_const_smul (c A B : ℝ) (F : FrameField) (x : ChartPoint) (z : ℂ)
+    (hClosed : ClosedFrameFieldAt c A B F x) :
+    ClosedFrameFieldAt c A B (fun y => z • F y) x := by
+  have hPartial (i : AcousticMaxwell.Coordinate) (k : FramePair) :
+      chartPartial
+        (fun y => toCoordinates c A B y.2.1 (z • F y) (chartPair k).1 (chartPair k).2) x i =
+      z * chartPartial
+        (fun y => toCoordinates c A B y.2.1 (F y) (chartPair k).1 (chartPair k).2) x i := by
+    simp only [chartPartial, toCoordinates_smul, deriv_const_mul_field]
+  obtain ⟨h1, h2, h3, h4⟩ := hClosed
+  simp only [ClosedFrameFieldAt, hPartial, ← mul_sub, ← mul_add, h1, h2, h3, h4, mul_zero,
+    and_self]
+
+/-- The chart Hodge image of the nonrotating inverse-radius witness is
+closed, since it is the constant complex multiple `i F`. -/
+theorem nonrotating_inverse_radius_star_closed (c A t r θ z : ℝ)
+    (hc : 0 < c) (hr : 0 < r) :
+    ClosedFrameFieldAt c A 0
+      (fun x => hodgeStar (maxwellForm (1 / (x.2.1 : ℂ)) 0 0)) (t, r, θ, z) := by
+  simp_rw [hodgeStar_maxwellForm]
+  exact closedFrameFieldAt_const_smul c A 0 _ _ Complex.I
+    (nonrotating_inverse_radius_witness c A t r θ z hc hr).1
 
 end SKEFTHawking.DoubleCopy.AcousticTetradMaxwell
