@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-08T21:28:04.525633",
+  "generated": "2026-12-08T22:15:43.888069",
   "lean_deps_source": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/lean/lean_deps.json",
   "lean": {
-    "total_declarations": 46538,
-    "theorems_total": 25793,
-    "theorems_substantive": 25767,
+    "total_declarations": 46605,
+    "theorems_total": 25813,
+    "theorems_substantive": 25787,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 25700,
+    "theorems_kernel_substantive": 25720,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2199,
+    "modules": 2200,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -660,6 +660,7 @@
       "SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate",
       "SKEFTHawking.FaultTolerance.CircuitFaultSourceOccurrences",
       "SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate",
+      "SKEFTHawking.FaultTolerance.CircuitFaultStaticLinearStar",
       "SKEFTHawking.FaultTolerance.CircuitFaultStimSubset",
       "SKEFTHawking.FaultTolerance.CircuitFaultTripleCertificate",
       "SKEFTHawking.FaultTolerance.ConcatenatedComposition",
@@ -2217,10 +2218,10 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 14411,
+    "definitions": 14439,
     "structures": 512,
-    "instances": 1014,
-    "inductives": 115,
+    "instances": 1017,
+    "inductives": 116,
     "native_decide_decl_closure": 525,
     "native_decide_clusters": {
       "anyon_mtc": 327,
