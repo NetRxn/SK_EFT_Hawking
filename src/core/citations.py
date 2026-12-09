@@ -9004,7 +9004,7 @@ CITATION_REGISTRY = {
         'inprep': True,
         'primary_source_path': None,
         'used_in': ['papers/D2/paper_draft.tex', 'papers/paper8_chirality_master/paper_draft.tex'],
-        'provides': ['Chirality-wall master synthesis: Onsager algebra Z_2 -> Z_16; Witten anomaly element-8 identification; gapped_interface_axiom; SPTStacking 16-fold periodicity.'],
+        'provides': ['Chirality-wall synthesis with the positive Weyl-node charge algebra, Davies rescaling identities, and conditional Pin+ bordism results.'],
         'notes': 'In-preparation D2 source paper8 self-cite. Inprep exemption per Pipeline Invariant #11.',
     },
 

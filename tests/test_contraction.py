@@ -1,10 +1,10 @@
 """
-Tests for Phase 5a Wave 1B: Onsager Algebra Contraction to su(2).
+Tests for scalar rescaling of the Davies Onsager presentation.
 
 Validates:
-  - Inönü-Wigner contraction rescaling
+  - Linear rescaling of the A generators
   - Commutator vanishing at ε=0
-  - su(2) recovery (3-dimensional target)
+  - The reference su(2) dimension field
   - Coefficient consistency with Davies presentation
 """
 
@@ -16,7 +16,7 @@ from src.core.formulas import onsager_contraction
 
 
 class TestContractionRescaling:
-    """Test the Inönü-Wigner contraction rescaling."""
+    """Test the scalar rescaling."""
 
     def test_rescaling_nonzero_epsilon(self):
         """At ε ≠ 0, rescaled generators are nonzero."""
@@ -31,7 +31,7 @@ class TestContractionRescaling:
         assert result['A1_rescaled'] == 7.0
 
     def test_commutator_coefficient_scales_quadratically(self):
-        """[ε·A₀, ε·A₁] = ε²·4·G₁ — coefficient is ε²·4."""
+        """[ε·A₀, ε·A₁] = ε²·4·G₋₁, with coefficient ε²·4."""
         for eps in [0.1, 0.5, 1.0, 2.0]:
             result = onsager_contraction(eps, 1.0, 1.0)
             assert np.isclose(result['commutator_coeff'], eps ** 2 * 4)
@@ -72,11 +72,11 @@ class TestContractionLimit:
         assert result['commutator_coeff'] < 1e-10
 
 
-class TestSU2Recovery:
-    """Test that the contraction target is su(2)."""
+class TestSU2ReferenceDimension:
+    """Test the compatibility field for the reference su(2) dimension."""
 
     def test_su2_dim_is_3(self):
-        """Contraction target su(2) is 3-dimensional."""
+        """The field reports the three-dimensional reference algebra."""
         result = onsager_contraction(1.0, 1.0, 1.0)
         assert result['su2_dim'] == 3
 
@@ -86,22 +86,22 @@ class TestSU2Recovery:
         assert result['su2_dim'] == ONSAGER_ALGEBRA['SL2_DIM']
 
     def test_su2_dim_independent_of_epsilon(self):
-        """The target dimension doesn't depend on ε."""
+        """The reference dimension is independent of ε."""
         for eps in [0.0, 0.01, 1.0, 100.0]:
             result = onsager_contraction(eps, 1.0, 1.0)
             assert result['su2_dim'] == 3
 
 
 class TestCoefficientConsistency:
-    """Test coefficient relationships between contraction and Davies."""
+    """Test consistency with the Davies coefficients."""
 
     def test_commutator_uses_davies_aa(self):
         """Commutator coefficient at ε=1 equals DAVIES_AA_COEFF = 4."""
         result = onsager_contraction(1.0, 1.0, 1.0)
         assert result['commutator_coeff'] == 4
 
-    def test_dg_from_contraction(self):
-        """DG_COEFF = 16 = (DAVIES_AA)² = 4² — consistent with contraction."""
+    def test_doubled_dolan_grady_coefficient(self):
+        """The doubled Dolan–Grady coefficient is the square of the Davies AA coefficient."""
         aa = ONSAGER_ALGEBRA['DAVIES_AA_COEFF']
         dg = ONSAGER_ALGEBRA['DG_COEFF']
         assert dg == aa ** 2

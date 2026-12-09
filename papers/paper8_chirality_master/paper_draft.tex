@@ -6,7 +6,7 @@
 
 \documentclass[aps,prd,twocolumn,superscriptaddress,showpacs]{revtex4-2}
 
-\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{listings}
@@ -24,6 +24,8 @@
   breaklines=true,
   frame=single,
 }
+
+\newtheorem{theorem}{Theorem}
 
 \begin{document}
 
@@ -62,17 +64,12 @@ identity ($\sin^2 + \cos^2 = 1$). The chiral charge is proved non-on-site
 exactly the Golterman-Shamir conditions identified in Pillar~1. The
 lattice chiral fermion construction is formally verified in Lean~4.
 
-\textbf{Pillar~3 (Algebraic Framework):} The Onsager algebra is
-formalized in Lean~4 via the Dolan-Grady
-presentation, with the Davies isomorphism, Chevalley embedding into $L(\mathfrak{sl}_2)$,
-and In\"on\"u-Wigner contraction to $\mathfrak{su}(2)$ encoding the Witten
-anomaly on the lattice. The $\mathbb{Z}_{16}$ classification of Pin$^+$
-bordism is formalized in \texttt{Z16Classification.lean} with zero
-axioms; the A(1) Steenrod subalgebra computation supplies the
-machine-checked algebraic core (Ext computation over the Steenrod
-subalgebra $A(1)$ in Lean~4). Bridge theorems connect the Witten
-$\mathbb{Z}_2$ anomaly (element $8 \in \mathbb{Z}_{16}$) to the Onsager
-contraction and the Gioia-Thorngren Weyl doublet.
+\textbf{Pillar~3 (Algebraic Framework):} The Lean development includes
+the Dolan--Grady presentation, the fixed-label Davies rescaling identities,
+and the real $\mathfrak{su}(2)$ Lie closure of the positive Weyl-node
+charges at nonzero $\sin K$. The Pin$^+$ classification discussion uses
+separate bordism and algebraic inputs. Continuum convergence and the
+physical global anomaly of the Weyl doublet remain separate obligations.
 
 A master synthesis theorem assembles all three pillars with explicit bridge
 connections, providing a complete machine-checked map of what is proved,
@@ -321,24 +318,28 @@ $A_0,A_1$ satisfying
 [A_0,[A_0,[A_0,A_1]]] = 16[A_0,A_1]
 \label{eq:dolan_grady}
 \end{equation}
-(and symmetric). The Davies isomorphism~\cite{Davies1990} to the infinite-generator
-presentation $\{A_m,G_n\}$ and the Chevalley embedding into the loop
-algebra $L(\mathfrak{sl}_2)$ are formalized as structural theorems.
+(and symmetric). The library encodes the Davies relations for
+$\{A_m,G_n\}$ as fields of a presentation~\cite{Davies1990}.
+It verifies coefficient identities for the Chevalley formulas in the loop
+algebra $L(\mathfrak{sl}_2)$.
 
-\subsection{Contraction to $\mathfrak{su}(2)$}
+\subsection{Davies rescaling and the Weyl-node algebra}
 
-In \texttt{OnsagerContraction.lean} (12~theorems), the In\"on\"u-Wigner
-contraction~\cite{InonuWigner1953} $\mathcal{O} \to \mathfrak{su}(2)$ is
-formalized. The rescaling $A_m \to \varepsilon\cdot A_m$,
-$G_n \to \varepsilon^2\cdot G_n$ with the commutator identity
+\texttt{OnsagerContraction.lean} verifies the commutator identity
 \begin{equation}
-[\varepsilon\cdot A_m,\;\varepsilon\cdot A_n] = \varepsilon^2 \cdot 4\cdot G_{m-n}
+[\varepsilon A_m,\;\varepsilon A_n]=4\varepsilon^2 G_{m-n}.
 \label{eq:contraction}
 \end{equation}
-is proved by Aristotle (run \texttt{36b7796f}) via Lie bracket bilinearity.
-As $\varepsilon\to0$, the infinite-dimensional algebra degenerates to the
-3-dimensional $\mathfrak{su}(2)$---the emanant
-symmetry~\cite{Seiberg2023,SeibergShao2024} of the continuum limit.
+With $A'_m=\varepsilon A_m$ and $G'_n=\varepsilon^2G_n$, the $A$--$A$
+coefficient stays $4$ and the $G$--$A$ coefficient acquires a factor
+$\varepsilon^2$.
+
+The positive-node charges in the Gioia--Thorngren construction are $Z$
+and $\cos K\,Z+\sin K\,X$ on the Nambu factor~\cite[Sec.~III, Eqs.~(10)--(13)]{GioiaTh2026}.
+\texttt{OnsagerWeylNode.lean} proves that their skew-Hermitian generators
+have real Lie closure $\mathfrak{su}(2)$ for $\sin K\ne0$. At $K=0,\pi$
+the generators span a one-dimensional abelian algebra. This calculation
+uses the projected charge matrices at the node.
 
 \subsection{$\mathbb{Z}_{16}$ classification}
 
@@ -357,41 +358,33 @@ machine-checked end-to-end).
 The number 16 enters through the infinite $h_0$-tower in stem~4
 assembling to~$\mathbb{Z}$ via Adams spectral sequence extensions.
 
-\subsection{Witten anomaly connection}
+\subsection{Anomaly scope}
 
-The Witten SU(2) anomaly~\cite{Witten1982} ($\pi_4(SU(2)) = \mathbb{Z}_2$)
-embeds as element $8 \in \mathbb{Z}_{16}$---the unique element of
-order~2. In the GT Weyl doublet (Model~2), the two charges $Q_V$ (on-site)
-and $Q_A$ (non-on-site) generate the Onsager algebra on the lattice,
-which contracts to $SU(2)$ in the IR. This emanant $SU(2)$ carries the
-Witten anomaly, protecting gaplessness. This chain is formalized in
-\texttt{GTWeylDoublet.lean} (12~theorems):
-\begin{equation}
-\text{Onsager}\;\xrightarrow{\varepsilon\to0}\;\mathfrak{su}(2)
-\;\xrightarrow{\text{Witten}}\;\mathbb{Z}_2
-\;\hookrightarrow\;\mathbb{Z}_{16}
-\label{eq:anomaly_chain}
-\end{equation}
-with anomaly cancellation requiring $16n$ Majorana fermions.
+Gioia and Thorngren identify the Witten anomaly of the continuum chiral
+doublet~\cite{GioiaTh2026,Witten1982}. Applying that result requires the
+physical chiral representation. The finite matrix proof establishes
+its scoped Lie-algebra input. The arithmetic identity $8\cdot 2=16$ in
+\texttt{GTWeylDoublet.lean} concerns the order-two element of the separate
+cyclic Pin$^+$ classification.
 
 %=================================================================
 \section{Bridge Theorems}
 \label{sec:bridges}
 %=================================================================
 
-The three pillars are connected by bridge theorems formalized in
-\texttt{ChiralityWallMaster.lean} (16~theorems):
+\texttt{ChiralityWallMaster.lean} records reference conjunctions for the three pillars.
+The positive-node result is proved in \texttt{OnsagerWeylNode.lean}.
+The links below distinguish the algebraic results and their physical inputs.
 
 \begin{enumerate}
 \item \textbf{Pillar~1$\to$2 (GS$\to$GT):} The GT construction violates
 exactly the conditions the GS no-go requires---non-on-site $Q_A$ (condition
 C6/I2) and non-compact spectrum (condition I3). The evasion is precise.
 
-\item \textbf{Pillar~2$\to$3 (GT$\to$Anomaly):} The GT doublet generates
-the Onsager algebra ($\mathrm{DG\_COEFF}=16$), which contracts to
-$\mathfrak{su}(2)$ ($\dim=3$), carrying the Witten $\mathbb{Z}_2$
-(element $8 \in \mathbb{Z}_{16}$). Anomaly cancellation at
-$16n$ Majorana connects to the TPF gauging pipeline.
+\item \textbf{Pillar~2$\to$3 (positive-node algebra):} The two
+source-projected Weyl-node charges generate $\mathfrak{su}(2)$ for
+nonzero $\sin K$. Continuum convergence and the anomaly comparison
+require independent input.
 
 \item \textbf{Pillar~1$\to$3 (GS$\to\mathbb{Z}_{16}$):} Together, the
 GS no-go and $\mathbb{Z}_{16}$ constrain the chirality wall from both
@@ -402,10 +395,10 @@ $16n$ fermions for anomaly cancellation.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig70_chirality_wall_three_pillars.png}
-\caption{The three-pillar structure of the chirality wall formal
-verification. Pillar~1 (no-go), Pillar~2 (positive construction), and
-Pillar~3 (anomaly classification) are connected by bridge theorems.
-Total: $\totaltheorems{}$~theorems, $\axiomcount{}$~axioms, $\leanmodules{}$~modules.}
+\caption{The chirality-wall program combines the no-go conditions, the positive
+construction and the scoped algebraic results. The positive Weyl-node
+charge calculation uses the projected matrices. The continuum anomaly
+requires the physical chiral representation.}
 \label{fig:three_pillars}
 \end{figure}
 
@@ -438,10 +431,11 @@ input, as is standard in the $\mathbb{Z}_{16}$ literature.}
 
 \noindent\textbf{What is proved:} $\totaltheorems{}$ theorems across $\leanmodules{}$ Lean modules,
 including $[H,Q_A]=0$, Wilson mass uniqueness, Pauli algebra, Onsager
-relations, contraction, $\mathbb{Z}_{16}$ conditional theorems, A(1)
+relations, the charge Lie closure at the positive Weyl node,
+$\mathbb{Z}_{16}$ conditional theorems, A(1)
 Steenrod Ext computation, GS conditions, TPF evasion, SM anomaly in
 $\mathbb{Z}_{16}$, generation constraint, Drinfeld center computations,
-Fidkowski-Kitaev 2+1D gapped interface, and all bridge connections.
+and the Fidkowski--Kitaev 2+1D gapped interface.
 
 \noindent\textbf{What was formerly axiomatized:} GS no-go theorem
 and gauge erasure universality are proved as theorems. The $\mathbb{Z}_{16}$
@@ -488,10 +482,8 @@ This work establishes several firsts:
 The formalization demonstrates that the chirality wall is ``fracturing
 under coordinated assault''~\cite{CriticalReview2026}: the no-go's scope
 is limited (5/9 conditions violable), an explicit construction evades it
-(GT, machine-verified), and the anomaly framework explains why the
-evasion works (Onsager $\to$ $\mathfrak{su}(2)$ $\to$ Witten $\to$
-$\mathbb{Z}_{16}$). Three critical gaps remain, but the formal framework
-on which any resolution must stand is now machine-checked.
+(GT, machine-verified), and the projected Weyl-node charge algebra is checked in Lean. The physical
+continuum anomaly and the remaining gaps require further input.
 
 %=================================================================
 \section{Conclusion}
@@ -504,8 +496,7 @@ chirality problem in Lean~4, comprising $\totaltheorems{}$~theorems
 structure---no-go, positive construction, anomaly classification---provides
 a complete machine-checked map of the chirality wall as of 2026. The
 Gioia-Thorngren chiral symmetry $[H,Q_A]=0$ is formally verified, the
-Onsager algebra is formalized in Lean~4, and all bridge connections
-between the three pillars are machine-checked. Resolution
+positive Weyl-node Lie closure is formulated and proved in Lean~4. Resolution
 of the chirality wall---one of the central open problems in lattice
 field theory---will build on this formal foundation.
 
@@ -526,7 +517,7 @@ field theory---will build on this formal foundation.
 \bibitem{GoltermanShamir2026} M.~Golterman and Y.~Shamir,
 \textit{Phys.~Rev.~D} \textbf{113}, 014503 (2026).
 
-\bibitem{GioiaTh2026} D.~Gioia and R.~Thorngren,
+\bibitem{GioiaTh2026} L.~Gioia and R.~Thorngren,
 \textit{Phys.~Rev.~Lett.} \textbf{136}, 061601 (2026);
 arXiv:2503.07708.
 

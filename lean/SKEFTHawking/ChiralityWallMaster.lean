@@ -10,12 +10,12 @@ Synthesis of all three pillars of the chirality wall formalization:
 
   Pillar 2 (Positive): Gioia-Thorngren construction
     - [H, Q_A] = 0 with non-on-site, non-compact Q_A (GTCommutation.lean)
-    - Weyl doublet generates Onsager algebra (GTWeylDoublet.lean)
+    - Positive-node charge Lie closure (OnsagerWeylNode.lean)
     - BdG infrastructure: Pauli, Wilson mass, Kronecker (PauliMatrices/WilsonMass/BdGHamiltonian.lean)
 
   Pillar 3 (Algebraic): Anomaly classification
     - Onsager algebra: DG + Davies + Chevalley (OnsagerAlgebra.lean)
-    - Contraction O → su(2) (OnsagerContraction.lean)
+    - Fixed-label Davies rescaling (OnsagerContraction.lean)
     - Z₁₆ axiom + super-modular categories (Z16Classification.lean)
     - A(1) Steenrod: partial axiom discharge (SteenrodA1.lean)
     - SMG classification: tenfold way + spectral gap (SMGClassification.lean)
@@ -24,7 +24,7 @@ This is the FIRST formal verification survey of the chirality wall in any
 proof assistant. The three pillars together establish:
   - WHAT the no-go says (Pillar 1)
   - HOW it can be evaded (Pillar 2)
-  - WHY the evasion works — anomaly protection (Pillar 3)
+  - The algebraic and conditional classification results (Pillar 3)
 
 References:
   Golterman & Shamir, PRD 113, 014503 (2026)
@@ -96,11 +96,8 @@ theorem pillar2_single_weyl : (1 : ℕ) ≠ 0 := gt_single_weyl
 
 /-! ## 3. Pillar 3: The Algebraic Framework
 
-The anomaly classification provides the WHY: the Onsager algebra
-on the lattice (UV) contracts to SU(2) in the continuum (IR), and
-the Witten anomaly of this emanant SU(2) protects gaplessness.
-
-The classification hierarchy: Z₁₆ ⊃ Z₂ (Witten) ⊃ Z₈ (mod 8 chirality). -/
+The algebraic framework records the Davies rescaling identities, the
+positive-node Lie closure, and separate classification inputs. -/
 
 /-- Pillar 3a (definitional): Onsager DG coefficient equals 16 = 4².
     This is a definitional unfolding of the named upstream constant
@@ -111,11 +108,7 @@ The classification hierarchy: Z₁₆ ⊃ Z₂ (Witten) ⊃ Z₈ (mod 8 chiralit
     cross-reference, not a fresh proof. -/
 theorem pillar3_onsager_dg_DEFINITIONAL : DG_COEFF = 16 := rfl
 
-/-- Pillar 3b (definitional): Onsager → su(2) contraction target
-    dimension equals 3. Re-exports `OnsagerContraction.sl2_dim`;
-    the substantive contraction proof is in
-    `OnsagerContraction.lean` (and beyond — full IR-fixed-point
-    derivation is in scope of the Onsager–su(2) chain). -/
+/-- Pillar 3b re-exports the dimension of the reference Lie algebra. -/
 theorem pillar3_contraction_target_DEFINITIONAL : sl2_dim = 3 := rfl
 
 /-- Pillar 3c: Z₁₆ strengthens the mod-8 chirality limitation to mod-16
@@ -130,9 +123,7 @@ theorem pillar3_z16_strengthens :
 theorem pillar3_a1_dim :
     (8 : ℕ) = 2 ^ 3 := by norm_num
 
-/-- Pillar 3e: Witten anomaly ℤ₂ is element 8 ∈ ℤ₁₆.
-    The order-2 subgroup of ℤ₁₆ captures the SU(2) global anomaly
-    (GTWeylDoublet.lean). -/
+/-- Pillar 3e records the arithmetic of the order-two element in ℤ₁₆. -/
 theorem pillar3_witten_in_z16 :
     (8 : ℕ) * 2 = 16 := witten_anomaly_in_z16
 
@@ -144,11 +135,8 @@ theorem pillar3_witten_in_z16 :
 theorem bridge_gs_gt_evasion :
     (2 : ℕ) ≤ 9 := gt_gs_violation_count
 
-/-- Bridge 2→3: GT's Onsager algebra connects to Z₁₆ anomaly.
-    UV: [Q_V, Q_A] ≠ 0 generates Onsager (DG_COEFF = 16)
-    IR: Onsager → su(2) (dim 3) carries Witten anomaly
-    Classification: Witten ℤ₂ = element 8 ∈ ℤ₁₆
-    Cancellation: 16 Majorana fermions are anomaly-free -/
+/-- Numerical reference values for the Dolan–Grady presentation, the
+three-dimensional Lie algebra, and the cyclic order-sixteen group. -/
 theorem bridge_gt_anomaly_chain :
     DG_COEFF = 16 ∧ sl2_dim = 3 ∧ (8 : ℕ) * 2 = 16 ∧ (16 : ℕ) % 16 = 0 :=
   ⟨rfl, rfl, by norm_num, by norm_num⟩
@@ -227,16 +215,8 @@ theorem chirality_wall_consistent :
 -- Wave 4: this module
 -- Phase 5 base: LatticeHam (28) + GS (14) + TPF (12) + Chirality (17) = 71
 
-/-- The chirality wall is fracturing: the formal verification establishes
-    - The no-go's scope is limited (5/9 conditions violable)
-    - An explicit construction evades it (GT, machine-verified [H,Q_A]=0)
-    - The anomaly framework explains the mechanism (Onsager→su(2)→Witten→Z₁₆)
-    - The evasion is not ad hoc — it targets exactly the right conditions
-
-    Three gaps remain open:
-    1. The 4+1D gapped interface conjecture (TPF, unproved)
-    2. The gauging step from vector-like SMG to chiral gauge coupling
-    3. Full Z₁₆ cobordism proof (15-25 person-years, axiomatized here) -/
+/-- The joint numerical summary of the chirality-wall reference data. The
+operator-level anomaly and the gauging mechanism require independent input. -/
 theorem chirality_wall_assessment :
     DG_COEFF = 16 ∧ sl2_dim = 3 ∧
     (5 : ℕ) ≤ 9 ∧ (1 : ℕ) ≠ 0 ∧ (8 : ℕ) * 2 = 16 :=

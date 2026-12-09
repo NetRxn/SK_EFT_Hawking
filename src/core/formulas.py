@@ -4073,17 +4073,13 @@ def onsager_dimension():
 
 def onsager_contraction(epsilon, A0_val, A1_val):
     """
-    Inönü-Wigner contraction of the Onsager algebra to su(2).
+    Scalar rescaling of the Davies presentation.
 
-    Rescale generators: A_m → ε·A_m, G_n → ε²·G_n.
-    In the ε → 0 limit restricted to low-energy states:
-      [A₀, A₁] → 0, and the two U(1) charges merge into su(2).
-
-    The rescaled commutator:
-      [ε·A₀, ε·A₁] = ε²·[A₀, A₁] = ε²·4·G₁ → 0 as ε → 0
-
-    After the contraction, the resulting 3-dimensional algebra has
-    commutation relations isomorphic to su(2).
+    Let A'_m = ε A_m and G'_n = ε² G_n. The A-A coefficient stays 4
+    in the rescaled G' labels. The returned coefficient 4 ε² multiplies
+    the original G_{-1} in [A'_0, A'_1]. The G-A coefficient acquires
+    ε² in the rescaled labels. The reference su(2) dimension is separate
+    from the scalar rescaling.
 
     Lean: contraction_rescaling, contraction_GG_still_zero,
           contraction_commutator_vanishes, su2_dimension
@@ -4092,7 +4088,7 @@ def onsager_contraction(epsilon, A0_val, A1_val):
             Proc. Natl. Acad. Sci. 39, 510 (1953)
 
     Args:
-        epsilon: contraction parameter (ε → 0 is the IR limit)
+        epsilon: scalar rescaling parameter
         A0_val: value of A₀ generator
         A1_val: value of A₁ generator
 
@@ -4101,18 +4097,16 @@ def onsager_contraction(epsilon, A0_val, A1_val):
     """
     A0_rescaled = epsilon * A0_val
     A1_rescaled = epsilon * A1_val
-    # [ε·A₀, ε·A₁] = ε² · [A₀, A₁] = ε² · 4 · G₁
-    commutator_rescaled = epsilon ** 2 * 4  # coefficient of G₁
+    # [ε·A₀, ε·A₁] = ε² · [A₀, A₁] = ε² · 4 · G₋₁
+    commutator_rescaled = epsilon ** 2 * 4  # coefficient of G₋₁
     if epsilon == 0 or np.isclose(epsilon, 0):
-        limit_description = "ε = 0 (contracted to su(2): commutator vanishes)"
-    elif epsilon < 0.01:
-        limit_description = f"deep IR (ε² ≈ {epsilon**2:.1e}, near su(2) limit)"
-    elif epsilon < 0.1:
-        limit_description = f"approaching IR (ε² ≈ {epsilon**2:.1e})"
-    elif epsilon < 1.0:
-        limit_description = f"intermediate (ε² ≈ {epsilon**2:.2f})"
+        limit_description = "ε ≈ 0 (rescaled commutator coefficient vanishes at zero)"
+    elif abs(epsilon) < 0.1:
+        limit_description = f"small rescaling (ε² ≈ {epsilon**2:.1e})"
+    elif abs(epsilon) < 1.0:
+        limit_description = f"subunit rescaling (ε² ≈ {epsilon**2:.2f})"
     else:
-        limit_description = f"UV (ε ≥ 1, full Onsager: ε² ≈ {epsilon**2:.2f})"
+        limit_description = f"unit or larger rescaling (ε² ≈ {epsilon**2:.2f})"
     return {
         'A0_rescaled': A0_rescaled,
         'A1_rescaled': A1_rescaled,
@@ -4120,7 +4114,7 @@ def onsager_contraction(epsilon, A0_val, A1_val):
         'rescaled_commutator': commutator_rescaled,  # alias for notebook compatibility
         'limit_description': limit_description,
         'vanishes_at_zero': bool(np.isclose(epsilon, 0)) or epsilon == 0,
-        'su2_dim': 3,  # contraction target is 3-dimensional
+        'su2_dim': 3,  # reference dimension
     }
 
 

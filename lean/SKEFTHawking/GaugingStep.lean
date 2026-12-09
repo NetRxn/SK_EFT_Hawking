@@ -296,9 +296,8 @@ theorem gap1_enables_disentangler_DEFINITIONAL :
 theorem gauging_requires_z16_cancellation :
     (16 : ℕ) % 16 = 0 := by norm_num
 
-/-- Bridge to OnsagerContraction: the Onsager → su(2) contraction
-    is the mechanism by which the lattice anomaly becomes the continuum
-    Witten SU(2) anomaly. Gauging must preserve this anomaly structure. -/
+/-- The Dolan–Grady coefficient and dimension used by the historical
+gauging interface. The physical anomaly comparison is a separate input. -/
 theorem onsager_contraction_preserves_anomaly :
     DG_COEFF = 16 ∧ sl2_dim = 3 := ⟨rfl, rfl⟩
 

@@ -82,7 +82,7 @@
   - Davies isomorphism statement, abelian G-subalgebra, G antisymmetry
   - `ChevalleyInvolution`, `LoopAlgebraSl2`, embedding verification
   - Infinite-dimensionality, coefficient relationships, representation theory
-  - Gioia-Thorngren connection, Onsager→su(2) contraction statement
+  - Gioia–Thorngren operator labels and Dolan–Grady coefficient conventions
 - [x] Formulas in `formulas.py`: onsager_dg_relation, onsager_davies_commutator, onsager_chevalley_embedding, onsager_dimension
 - [x] Constants in `constants.py`: ONSAGER_ALGEBRA parameters
 - [x] Tests in `tests/test_onsager.py` (30 tests, all pass)
@@ -94,30 +94,13 @@
 
 ---
 
-### 1B. Contraction to su(2) and Anomaly Encoding [Pipeline: Stages 1-5]
+### 1B. Davies rescaling and Weyl-node representation [Pipeline: Stages 1–5]
 
-**Goal:** Prove the Onsager algebra contracts to su(2) in the continuum limit — this is the mechanism by which Gioia-Thorngren's lattice chiral symmetry recovers the standard Witten anomaly in the IR.
+The fixed-label rescaling in `OnsagerContraction.lean` gives `A'_m = ε A_m` and `G'_n = ε² G_n`. The A-A coefficient stays 4 in the rescaled labels and the G-A coefficient gains a factor ε². The scalar identities describe this rescaling.
 
-**The construction:**
-1. Define contraction parameter ε → 0: rescale generators A_m → ε·A_m, G_n → ε²·G_n
-2. In the ε → 0 limit: [A₀, A₁] → [σ₊, σ₋] ∝ σ_z (standard su(2) relations)
-3. The two U(1) charges in the Onsager presentation generate su(2) in the IR
-4. This contraction is the formal mechanism encoding the Witten anomaly on the lattice
+In the Gioia–Thorngren representation, the positive node carries the matrices `Z` and `cos(K) Z + sin(K) X` on the Nambu factor. The skew-Hermitian generators produce the traceless anti-Hermitian 2×2 Lie algebra for nonzero `sin(K)` and a one-dimensional Lie algebra at the degenerate endpoints. See `OnsagerWeylNode.lean` and [Gioia–Thorngren §III, Eqs. (10)–(13)](https://arxiv.org/html/2503.07708v1#S3).
 
-**Deliverables:**
-- [x] `lean/SKEFTHawking/OnsagerContraction.lean` — 12 theorems, zero sorry:
-  - `ContractionData` structure, rescaling theorems
-  - Commutator vanishing at ε=0, generator vanishing
-  - su(2) dimension recovery, coefficient match
-  - Anomaly encoding, anomaly cancellation connection
-  - Filtered algebra interpretation, representation compatibility
-- [x] Formula in `formulas.py`: onsager_contraction
-- [x] Aristotle: `contraction_rescaling` proved (run `36b7796f`), `contraction_GG_still_zero` proved manually
-- [x] Tests in `tests/test_contraction.py` (14 tests, all pass)
-- [x] Document sync
-
-**Status: COMPLETE** — 12 theorems, zero sorry. Aristotle `36b7796f` + manual proof.
-**Actual:** 12 theorems (within ~10-15 estimate). Standard Inönü-Wigner construction as expected.
+A continuum convergence theorem and the Witten anomaly of the physical chiral doublet remain separate research obligations.
 
 ---
 
@@ -204,9 +187,9 @@
 - [x] `lean/SKEFTHawking/GTWeylDoublet.lean` — 12 theorems, zero sorry:
   - Q_V (on-site) + Q_A (non-on-site) charge structure
   - Onsager algebra: DG_COEFF=16 connects to OnsagerAlgebra.lean
-  - Emanant symmetry: Onsager contracts to su(2) (sl2_dim=3)
-  - Witten anomaly: element 8 ∈ ℤ₁₆ (8*2=16), connects to Z16Classification.lean
-  - TPF pipeline: anomaly cancellation at 16 Majorana, connects to TPFEvasion.lean
+  - Reference dimension of su(2); the positive-node algebra is verified in Wave 1B.
+  - Arithmetic of the order-two element in ℤ₁₆ (8 × 2 = 16).
+  - TPF reference arithmetic: `16 % 16 = 0`. Physical anomaly cancellation requires the TPF hypotheses.
   - GS violation bridge: 2 conditions violated
 
 - [x] `src/chirality/gioia_thorngren.py` — vectorized NumPy BdG pipeline:
@@ -320,7 +303,7 @@ structure ChiralityWallMasterTheorem where
   tpf_evasion : TPFConstruction → ¬GSConditionsBundle
   -- Pillar 2: Gioia-Thorngren anomaly matching (Wave 2)
   gt_chiral_symmetry : GTModel → ∃ Q, [H, Q] = 0 ∧ ¬OnSite Q
-  onsager_contraction : OnsagerAlgebra → su₂  -- IR limit
+  positive_node_lie_closure : NondegeneratePositiveNode → GeneratedLieAlgebra_eq_su₂
   -- Pillar 3: Z₁₆ cobordism (Wave 3, axiomatized)
   z16_axiom : Ω₄_PinPlus ≅ Z₁₆  -- axiom
   sixteen_fold_way : z16_axiom → ChiralityCentralCharge_mod_16
@@ -332,7 +315,7 @@ structure ChiralityWallMasterTheorem where
 **Deliverables:**
 - [x] `lean/SKEFTHawking/ChiralityWallMaster.lean` — 17 theorems, zero sorry:
   - ChiralityWallStatus structure, chiralityWall2026 instance
-  - Pillar 1-3 summary theorems, bridge theorems (GS→GT, GT→anomaly, GS→Z₁₆)
+  - Pillar 1-3 summary theorems and numerical reference conjunctions
   - chirality_wall_assessment: master conjunction
 - [x] Paper 8 draft: `papers/paper8_chirality_master/paper_draft.tex`
   - Three-pillar survey, 5 figures, full bibliography
@@ -418,7 +401,7 @@ All results in `Lit-Search/Phase-5a/`.
 | SMG spectral gaps | `Spectral gaps for symmetric mass generation...` | Yang-Mills difficulty. Axiomatize gap, prove everything conditional. Gap comparison method promising. |
 | Onsager algebra survey | `The Onsager algebra- from lattice integrability...` | Universal anomaly encoding structure. 7+ physics domains. q-Onsager → fusion categories. |
 | **GT finite-volume BdG** | `Formalizing the Gioia-Thorngren lattice chiral fermion in Lean 4.md` | **Mode-by-mode 4x4 matrices**. [H,Q_A]=0 reduces to 2x2 trig identity (sin²+cos²=1). Mathlib has blockDiagonal, kroneckerMap, LieRing.ofAssociativeRing. ~8-10 modules, 2-3 weeks. |
-| **Emanant symmetry + anomaly** | `Formalizing emanant symmetry and anomaly matching...` | Emanant symmetry is algebraic abelianization (not IW contraction). Witten anomaly = element 8 ∈ Z₁₆. Group cohomology provable, bordism axiomatized. Bridge theorems to GS/TPF/Onsager clean. |
+| **Emanant symmetry + anomaly** | `Formalizing emanant symmetry and anomaly matching...` | The source identifies a low-energy flavor symmetry. Positive-node Lie closure, continuum convergence, and comparison of anomalies are separate obligations. |
 
 ---
 
@@ -427,7 +410,7 @@ All results in `Lit-Search/Phase-5a/`.
 | Wave | Scope | LOE | Dependencies | Status |
 |------|-------|-----|-------------|--------|
 | Wave 1A | Onsager DG+Davies | 1 session | None | **COMPLETE** (24 thms) |
-| Wave 1B | Contraction→su(2) | 1 session | Wave 1A | **COMPLETE** (12 thms) |
+| Wave 1B | Davies rescaling and positive-node Lie closure | 1 session | Wave 1A | **Complete at matrix scope** |
 | Wave 2A | Pauli + BdG + Wilson mass | 1-2 weeks | Wave 1 | **NEXT** |
 | Wave 2B | GT commutation + non-on-site + Onsager connection | 1-2 weeks | Wave 2A | Queued |
 | Wave 3A | Z₁₆ axiom + conditionals | 1 session | None | **COMPLETE** (21+1ax thms) |

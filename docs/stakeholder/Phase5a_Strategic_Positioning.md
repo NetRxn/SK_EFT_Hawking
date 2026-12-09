@@ -74,7 +74,7 @@ Phase 5a transforms the chirality wall from "fracturing under coordinated assaul
 | Before Phase 5a | After Phase 5a |
 |-----------------|----------------|
 | GS no-go formalized (negative side only) | Both sides formalized (no-go + positive construction) |
-| Categorical infrastructure built | Anomaly chain fully connected (Onsager → su(2) → Witten → Z_16) |
+| Categorical infrastructure built | Positive-node Lie closure and separate conditional classification results |
 | TPF evasion shown (abstract) | GT evasion shown (concrete, machine-verified [H,Q_A]=0) |
 | Three gaps identified | Same three gaps, but formal framework established for resolution |
 
