@@ -74095,7 +74095,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.GrapheneBand.structureFactor_linear_expansion_global",
@@ -74140,7 +74140,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.GrapheneBand.structureFactor_zero_set_not_shear_invariant",
@@ -207430,7 +207430,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 14
     },
     {
       "fqn": "SKEFTHawking.Topological.blochPauli_gap_pos_iff",
@@ -207520,7 +207520,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.BlochLowerBandFrame.lowerBand",
@@ -207601,7 +207601,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.HaldaneCellTrig.directionalCertificate",
@@ -207651,6 +207651,15 @@
     {
       "fqn": "SKEFTHawking.TopologicalBand.abs_sin_sub_haldaneSinPiApprox_le",
       "module": "SKEFTHawking.TopologicalBand.HaldaneRationalTrig",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.admitted_sphere_triangle_change",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -207991,6 +208000,15 @@
       "frontier_impact": 3
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.cartesianSphereDensity_occupied_eq",
+      "module": "SKEFTHawking.TopologicalBand.OccupiedPauliArea",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.cellDirection_pos",
       "module": "SKEFTHawking.TopologicalBand.HemisphereAdmission",
       "atlas_kind": "TRUE",
@@ -208018,13 +208036,22 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.chartTriangles_add_eq_cartesianCell",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.checkHaldaneTrianglePhase_real_positive",
       "module": "SKEFTHawking.TopologicalBand.HaldaneDirectedPhase",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.checkHaldaneTrianglePhase_sound",
@@ -208090,6 +208117,60 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.contDiffAt_haldane_occupied_field",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.contDiffAt_sphereHemisphereHomotopy",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.contDiffAt_sphereNormalize",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.contDiff_haldane_chart_field",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.contDiff_wilsonDiracD",
+      "module": "SKEFTHawking.TopologicalBand.WilsonDiracTrivial",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.continuous_cartesianSphereDensity",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.continuous_triangleHomotopy",
       "module": "SKEFTHawking.TopologicalBand.HemisphereAdmission",
       "atlas_kind": "TRUE",
@@ -208117,13 +208198,31 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.dNormSq_haldane_occupied_field",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.dNormSq_occupiedBlochVector",
       "module": "SKEFTHawking.TopologicalBand.BlochProjectorPhase",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 7
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.dNormSq_sphereNormalize",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.dVec_ne_zero_of",
@@ -208225,8 +208324,35 @@
       "frontier_impact": 3
     },
     {
-      "fqn": "SKEFTHawking.TopologicalBand.haldaneChartVertex_mem_meshCell",
-      "module": "SKEFTHawking.TopologicalBand.HaldaneSampledPhase",
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneAnalyticChern_eq_fhs",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneAnalyticChern_eq_pauli_integral",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneBranch_eq_true_of_phase_receipts",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneCell_area_sub_cartesian_of_receipts",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -208234,8 +208360,53 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneChartRectangle_occupied_field_in_hemisphere",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneChartRectangle_subset_meshCell",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneChartVertex_add_periods",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneChartVertex_mem_meshCell",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneSampledPhase",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.haldaneD_add_periods",
       "module": "SKEFTHawking.TopologicalBand.HaldaneMeshCover",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneD_ne_zero_of_mesh_receipts",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -208259,6 +208430,33 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneOccupiedField_add_periods",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneOccupiedField_periodic_x",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneOccupiedField_periodic_y",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumField",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.haldanePlaquetteArg_bounds",
@@ -208288,13 +208486,40 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneSampledArea_eq_sum_cartesianCell",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneSampledPlaquetteArea_eq_analyticArea",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.haldaneSampledPlaquetteArea_eq_chartCorners",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.haldaneTorusCell_commonHemisphere",
       "module": "SKEFTHawking.TopologicalBand.HaldaneSampledPhase",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.haldaneTorusField_natCast",
@@ -208303,7 +208528,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.haldane_cellDirection_pos",
@@ -208321,7 +208546,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.haldane_gap_pos_on_fundamentalRectangle",
@@ -208375,11 +208600,56 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.integral_rectangle_change_of_continuousOn_flux",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.integral_rectangle_divergence_eq_boundary",
       "module": "SKEFTHawking.TopologicalBand.SphereAreaTransgression",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.integral_smooth_spherePatch_change",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.integral_smooth_sphereTriangle_change",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.integral_unitSquare_sub",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.integral_unitSquare_swap",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -208513,6 +208783,51 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.occupiedAreaDensity_eq_neg_pauli",
+      "module": "SKEFTHawking.TopologicalBand.OccupiedPauliArea",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.occupiedCell_area_sub_cartesianArea",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.occupiedPauli_integral_coordinate_identity",
+      "module": "SKEFTHawking.TopologicalBand.OccupiedPauliArea",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.occupiedSphereEdgeFlux_reverse",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.occupiedSphereEdgeFlux_translate",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.occupiedTriangleNumerator_eq_scale_blochProjTrace",
       "module": "SKEFTHawking.TopologicalBand.HaldaneTriangleTraceBounds",
       "atlas_kind": "TRUE",
@@ -208537,7 +208852,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.orientedAffineTriangleArea_eq_two_projector_arg",
@@ -208565,6 +208880,33 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.orientedAffineTriangleArea_sub_chartArea",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.orientedDuffy_cell_integrals_add",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaCellCharts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.orientedDuffy_integrals_add",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaCellCharts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.phaseBranchAccepts_of_positive_real",
@@ -208744,7 +209086,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.shift_comm",
@@ -208774,13 +209116,112 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereAreaDensity_linear_pullback",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaCellCharts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereAreaDensity_lowerDuffy",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaCellCharts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereAreaDensity_upperDuffy",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaCellCharts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.sphereArea_deriv_transgression",
       "module": "SKEFTHawking.TopologicalBand.SphereAreaTransgression",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereArea_deriv_transgression_of_contDiffAt",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereDensityInDirections_first_edge",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereDensityInDirections_second_edge",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereHemisphereHomotopy_one",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereHemisphereHomotopy_unit",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereHemisphereHomotopy_zero",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereHomotopyEdgeDensity_collapsed",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sphereNormalize_eq_of_unit",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.spherePlaquetteTrace_ne_zero_of_phaseBranchAccepts",
@@ -208828,13 +209269,31 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.sum_cellCartesianArea_eq_haldaneAnalyticArea",
+      "module": "SKEFTHawking.TopologicalBand.HaldaneContinuumChern",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.sum_forwardDiff_eq_zero",
       "module": "SKEFTHawking.TopologicalBand.FiniteTorus",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sum_oriented_triangle_flux_zero",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaTorusFlux",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.sum_plaquetteArg_eq_two_pi_mul_latticeChern",
@@ -208855,13 +209314,22 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.sum_rectangular_grid_integral",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaCellCharts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.sum_sampledOccupiedPlaquetteArea_eq_four_pi_mul_chern",
       "module": "SKEFTHawking.TopologicalBand.FHSSphericalArea",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.sum_shift",
@@ -208871,6 +209339,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.sum_triangle_patch_area_eq_of_shared_flux",
+      "module": "SKEFTHawking.TopologicalBand.SphereAreaTorusFlux",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.TopologicalBand.tan_neg_pi_div_four",
@@ -208972,6 +209449,69 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.TopologicalBand.triangleHemisphereHomotopy_collapsed",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.triangleHemisphereHomotopy_edgeAB",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.triangleHemisphereHomotopy_edgeAC",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.triangleHemisphereHomotopy_edgeBC",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.triangleHemisphereHomotopy_finish",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.triangleHemisphereHomotopy_regular",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.triangleHemisphereHomotopy_start",
+      "module": "SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.TopologicalBand.triangleHomotopy_direction_pos",
       "module": "SKEFTHawking.TopologicalBand.HemisphereAdmission",
       "atlas_kind": "TRUE",
@@ -209024,6 +209564,33 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.wilsonDiracAnalyticChern_eq_zero_of_two_lt",
+      "module": "SKEFTHawking.TopologicalBand.WilsonDiracTrivial",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.wilsonDiracAnalyticChern_one",
+      "module": "SKEFTHawking.TopologicalBand.WilsonDiracPositive",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.TopologicalBand.wilsonDiracAnalyticChern_three",
+      "module": "SKEFTHawking.TopologicalBand.WilsonDiracTrivial",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.TorusCrossPeel.chainBoundary_torCross",
@@ -237193,7 +237760,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25709,
+    "theorem_nodes": 25772,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -237204,7 +237771,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25304,
+      "TRUE:PROVED": 25367,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
