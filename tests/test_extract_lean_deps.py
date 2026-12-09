@@ -6,7 +6,10 @@ which is a 5-10 minute walk over the full Lean environment. Default
 pytest skips this module; run with `-m slow` to include.
 """
 
+import filecmp
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,6 +22,51 @@ sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from scripts.extract_lean_deps import load_lean_deps, compute_lean_hash
+
+
+def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
+    """Exercise the saved references without letting rendered JSON hide a lost edge."""
+    lean_root = PROJECT_ROOT / "lean"
+    extractor = Path("SKEFTHawking/ExtractDeps.lean")
+    (tmp_path / extractor.parent).mkdir()
+    for relative in (extractor, Path("lean-toolchain"), Path("lake-manifest.json")):
+        shutil.copyfile(lean_root / relative, tmp_path / relative)
+
+    def extract(filename):
+        output = tmp_path / filename
+        with output.open("wb") as stream:
+            result = subprocess.run(
+                ["lake", "env", sys.executable, "-c",
+                 "import os, sys; os.chdir(sys.argv[1]); os.execvp('lean', ['lean', '--run', sys.argv[2]])",
+                 str(tmp_path), str(extractor)],
+                cwd=lean_root, stdout=stream, stderr=subprocess.PIPE, text=True,
+                timeout=1800, check=False,
+            )
+        if result.returncode != 0:
+            with output.open(errors="replace") as diagnostics:
+                pytest.fail(f"{result.stderr}\n{diagnostics.read(8000)}")
+        return output, result.stderr
+
+    cold, cold_status = extract("cold.json")
+    assert "immref cache 0->" in cold_status
+    with cold.open() as stream:
+        assert any(
+            "ExpandedInstruction.match_on_same_ctor._@." in name
+            for row in json.load(stream)
+            for name in row["name_deps_project"]
+        ), "The real derived hygienic edge must be present in the test environment"
+
+    (tmp_path / ".lean_json_cache.json").unlink()
+    warm, warm_status = extract("warm-references.json")
+    assert "immref cache 0->" not in warm_status
+    assert "mathlib leaf cache 0->" not in warm_status
+    assert "typestr cache 0->" not in warm_status
+    assert "json cache 0->" in warm_status
+    assert filecmp.cmp(cold, warm, shallow=False)
+
+    fully_warm, fully_warm_status = extract("warm-rendered.json")
+    assert "json cache 0->" not in fully_warm_status
+    assert filecmp.cmp(cold, fully_warm, shallow=False)
 
 
 class TestComputeLeanHash:

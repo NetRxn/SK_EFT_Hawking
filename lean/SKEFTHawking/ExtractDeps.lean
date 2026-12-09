@@ -273,46 +273,75 @@ private def buildDeclJsonStr (env : Environment) (name : Name) (immDeps : Std.Ha
   -- identically by every downstream `json.load` consumer (ADR-005 D-G.2 Phase 1c).
   return Json.compress json
 
+/-- Encode a cache name by its ordered components. A JSON string represents
+a string component, and a JSON natural number represents a numeric component. -/
+private def encodeCacheName (name : Name) : Json :=
+  .arr (components name)
+where
+  components : Name → Array Json
+    | .anonymous => #[]
+    | .str parent component => (components parent).push (.str component)
+    | .num parent component => (components parent).push (toJson component)
+
+private def decodeCacheName (json : Json) : Except String Name := do
+  (← json.getArr?).foldlM (init := .anonymous) fun name component =>
+    match component with
+    | .str s => pure (.str name s)
+    | .num _ => return .num name (← component.getNat?)
+    | _ => throw "invalid cache name component"
+
+private def decodeCacheHash (json : Json) : Except String UInt64 := do
+  let some hash := (← json.getStr?).toNat? | throw "invalid cache hash"
+  if hash < UInt64.size then return hash.toUInt64
+  throw "cache hash outside UInt64"
+
+-- Display-string cache files have no schema version and trigger a cold rebuild.
+private def cacheVersion : Nat := 1
+
+private def loadCacheRows (file : System.FilePath) (pin : Option String := none) :
+    IO (Array Json) := do
+  try
+    let content ← IO.FS.readFile file
+    let rows : Except String (Array Json) := do
+      let json ← Json.parse content
+      unless (← (← json.getObjVal? "version").getNat?) == cacheVersion do
+        throw "unsupported cache version"
+      if let some expected := pin then
+        unless (← (← json.getObjVal? "pin").getStr?) == expected do
+          throw "stale cache pin"
+      (← json.getObjVal? "entries").getArr?
+    return rows.toOption.getD #[]
+  catch _ => return #[]
+
+private def saveCacheRows (file : System.FilePath) (rows : Array Json)
+    (pin : Option String := none) : IO Unit := do
+  let fields := [("version", toJson cacheVersion), ("entries", .arr rows)]
+  let fields := match pin with
+    | none => fields
+    | some value => ("pin", .str value) :: fields
+  IO.FS.writeFile file (Json.mkObj fields).compress
+
 /-- Persistent immediate-ref cache file (ADR-005 D-G.2), relative to the `lean/` cwd. Gitignored. -/
 private def immRefCachePath : System.FilePath := ".lean_immref_cache.json"
 
-/-- Load the incremental immediate-ref cache (`name ↦ (declHash, immediate refs)`). Fail-soft: a
-missing/corrupt cache yields an empty map → a full cold walk (still correct). -/
+/-- Load complete immediate-reference rows. A malformed reference invalidates
+its row so the extractor recomputes all of that declaration's edges. -/
 private def loadImmRefCache : IO (Std.HashMap Name (UInt64 × Array Name)) := do
-  if !(← immRefCachePath.pathExists) then return {}
-  try
-    let content ← IO.FS.readFile immRefCachePath
-    match Json.parse content with
-    | .error _ => return {}
-    | .ok j =>
-      match j.getArr? with
-      | .error _ => return {}
-      | .ok arr =>
-        let mut m : Std.HashMap Name (UInt64 × Array Name) := {}
-        for entry in arr do
-          match entry.getArr? with
-          | .ok #[jn, jh, jr] =>
-            match jn.getStr?, jh.getStr?, jr.getArr? with
-            | .ok ns, .ok hs, .ok refsJ =>
-              let refs := refsJ.filterMap (fun x => (x.getStr?.toOption).map String.toName)
-              m := m.insert ns.toName ((hs.toNat?.getD 0).toUInt64, refs)
-            | _, _, _ => pure ()
-          | _ => pure ()
-        return m
-  catch _ => return {}
+  let mut cache := {}
+  for entry in ← loadCacheRows immRefCachePath do
+    if let .ok #[jn, jh, jr] := entry.getArr? then
+      if let (.ok name, .ok hash, .ok refs) :=
+          (decodeCacheName jn, decodeCacheHash jh, jr.getArr? >>= (·.mapM decodeCacheName)) then
+        cache := cache.insert name (hash, refs)
+  return cache
 
-/-- Persist the updated immediate-ref cache as compact JSON. The compact
-printer avoids a deep pretty-print format tree for the full array. -/
 private def saveImmRefCache (cache : Std.HashMap Name (UInt64 × Array Name)) : IO Unit := do
-  let arr : Array Json := cache.toArray.map (fun (n, (h, refs)) =>
-    Json.arr #[Json.str n.toString, Json.str (toString h),
-               Json.arr (refs.map (fun r => Json.str r.toString))])
-  IO.FS.writeFile immRefCachePath (Json.arr arr).compress
+  let rows := cache.toArray.map fun (name, (hash, refs)) =>
+    Json.arr #[encodeCacheName name, .str (toString hash), .arr (refs.map encodeCacheName)]
+  saveCacheRows immRefCachePath rows
 
-/-- Persistent **Mathlib boundary axiom-closure** cache (ADR-005 D-G.2), relative to `lean/` cwd.
-Gitignored. Stores the transitive axiom closures of the project→Mathlib boundary consts so the
-extraction Tarjan treats them as leaves (no recursion into Mathlib proof terms — the dominant cost).
-Tagged with a pin key; discarded wholesale on any toolchain/dependency bump. -/
+/-- Persistent Mathlib boundary axiom-closure cache (ADR-005 D-G.2). Gitignored.
+The pin tracks the toolchain and resolved dependencies used to compute a closure. -/
 private def mathlibCachePath : System.FilePath := ".lean_mathlib_closure_cache.json"
 
 /-- Pin key: a content hash of `lake-manifest.json` (the resolved dep revs — Mathlib, Physlib, …) +
@@ -333,44 +362,19 @@ private def computePinKey : IO String := do
   let extractorSrc ← readIf "SKEFTHawking/ExtractDeps.lean"
   return toString (mixHash (mixHash manifest.hash toolchain.hash) extractorSrc.hash)
 
-/-- Load the Mathlib boundary closure cache IFF its stored pin key matches `pin`; otherwise
-(missing/corrupt/stale-pin) return empty → a full cold walk that repopulates it. Fail-soft. -/
 private def loadMathlibCache (pin : String) : IO (Std.HashMap Name (Array Name)) := do
-  if !(← mathlibCachePath.pathExists) then return {}
-  try
-    let content ← IO.FS.readFile mathlibCachePath
-    match Json.parse content with
-    | .error _ => return {}
-    | .ok j =>
-      match j.getObjVal? "pin" with
-      | .ok (.str p) => if p != pin then return {}
-      | _ => return {}
-      match j.getObjVal? "closures" with
-      | .error _ => return {}
-      | .ok cj =>
-        match cj.getArr? with
-        | .error _ => return {}
-        | .ok arr =>
-          let mut m : Std.HashMap Name (Array Name) := {}
-          for entry in arr do
-            match entry.getArr? with
-            | .ok #[jn, jax] =>
-              match jn.getStr?, jax.getArr? with
-              | .ok ns, .ok axJ =>
-                let axs := axJ.filterMap (fun x => (x.getStr?.toOption).map String.toName)
-                m := m.insert ns.toName axs
-              | _, _ => pure ()
-            | _ => pure ()
-          return m
-  catch _ => return {}
+  let mut cache := {}
+  for entry in ← loadCacheRows mathlibCachePath (some pin) do
+    if let .ok #[jn, ja] := entry.getArr? then
+      if let (.ok name, .ok axioms) :=
+          (decodeCacheName jn, ja.getArr? >>= (·.mapM decodeCacheName)) then
+        cache := cache.insert name axioms
+  return cache
 
-/-- Persist the Mathlib boundary closure cache, tagged with the current pin key. One JSON object
-`{"pin": "...", "closures": [[name, [axiom-names…]], …]}`. -/
 private def saveMathlibCache (pin : String) (cache : Std.HashMap Name (Array Name)) : IO Unit := do
-  let arr : Array Json := cache.toArray.map (fun (n, axs) =>
-    Json.arr #[Json.str n.toString, Json.arr (axs.map (fun a => Json.str a.toString))])
-  let j := Json.mkObj [("pin", Json.str pin), ("closures", Json.arr arr)]
-  IO.FS.writeFile mathlibCachePath j.compress
+  let rows := cache.toArray.map fun (name, axioms) =>
+    Json.arr #[encodeCacheName name, .arr (axioms.map encodeCacheName)]
+  saveCacheRows mathlibCachePath rows (some pin)
 
 /-- Persistent pretty-printed-type cache (ADR-005 D-G.2), relative to `lean/` cwd. Gitignored.
 `ppExpr` of ~23k type signatures is a CO-DOMINANT extraction cost (~150 s, benched) recomputed every
@@ -379,42 +383,22 @@ BOTH the per-decl `declHash` (catches a changed type) AND the library pin (catch
 notation change that would re-render the SAME type `Expr` differently). -/
 private def typeStrCachePath : System.FilePath := ".lean_typestr_cache.json"
 
-/-- Load the type-string cache IFF its stored pin matches `pin`; else (missing/corrupt/stale) empty
-→ a cold ppExpr of every type that repopulates it. Fail-soft. -/
-private def loadTypeStrCache (pin : String) : IO (Std.HashMap Name (UInt64 × String)) := do
-  if !(← typeStrCachePath.pathExists) then return {}
-  try
-    let content ← IO.FS.readFile typeStrCachePath
-    match Json.parse content with
-    | .error _ => return {}
-    | .ok j =>
-      match j.getObjVal? "pin" with
-      | .ok (.str p) => if p != pin then return {}
-      | _ => return {}
-      match j.getObjVal? "types" with
-      | .error _ => return {}
-      | .ok tj =>
-        match tj.getArr? with
-        | .error _ => return {}
-        | .ok arr =>
-          let mut m : Std.HashMap Name (UInt64 × String) := {}
-          for entry in arr do
-            match entry.getArr? with
-            | .ok #[jn, jh, jt] =>
-              match jn.getStr?, jh.getStr?, jt.getStr? with
-              | .ok ns, .ok hs, .ok ts => m := m.insert ns.toName ((hs.toNat?.getD 0).toUInt64, ts)
-              | _, _, _ => pure ()
-            | _ => pure ()
-          return m
-  catch _ => return {}
+/-- Load a rendered-string cache keyed by structural name and declaration hash. -/
+private def loadTextCache (file : System.FilePath) (pin : String) :
+    IO (Std.HashMap Name (UInt64 × String)) := do
+  let mut cache := {}
+  for entry in ← loadCacheRows file (some pin) do
+    if let .ok #[jn, jh, jt] := entry.getArr? then
+      if let (.ok name, .ok hash, .ok rendered) :=
+          (decodeCacheName jn, decodeCacheHash jh, jt.getStr?) then
+        cache := cache.insert name (hash, rendered)
+  return cache
 
-/-- Persist the type-string cache, tagged with the current pin. JSON object
-`{"pin": "...", "types": [[name, declHash, typeStr], …]}`. -/
-private def saveTypeStrCache (pin : String) (cache : Std.HashMap Name (UInt64 × String)) : IO Unit := do
-  let arr : Array Json := cache.toArray.map (fun (n, (h, ts)) =>
-    Json.arr #[Json.str n.toString, Json.str (toString h), Json.str ts])
-  let j := Json.mkObj [("pin", Json.str pin), ("types", Json.arr arr)]
-  IO.FS.writeFile typeStrCachePath j.compress
+private def saveTextCache (file : System.FilePath) (pin : String)
+    (cache : Std.HashMap Name (UInt64 × String)) : IO Unit := do
+  let rows := cache.toArray.map fun (name, (hash, rendered)) =>
+    Json.arr #[encodeCacheName name, .str (toString hash), .str rendered]
+  saveCacheRows file rows (some pin)
 
 /-- Persistent **per-decl rendered-JSON** cache (ADR-005 D-G.2 Phase 1c), relative to `lean/` cwd.
 Gitignored. The JSON build (`Json.mkObj` + ~244k `toString`-of-`Name`) is the dominant warm cost
@@ -435,43 +419,6 @@ private def jsonCacheKey (declH : UInt64) (kind : String) (moduleName : String)
     (axioms : Array Name) : UInt64 :=
   let axH := axioms.foldl (fun h a => mixHash h (hash a)) (5381 : UInt64)
   mixHash (mixHash declH kind.hash) (mixHash moduleName.hash axH)
-
-/-- Load the per-decl JSON cache IFF its stored pin matches `pin`; else empty → a cold rebuild that
-repopulates it. Fail-soft. -/
-private def loadJsonCache (pin : String) : IO (Std.HashMap Name (UInt64 × String)) := do
-  if !(← jsonCachePath.pathExists) then return {}
-  try
-    let content ← IO.FS.readFile jsonCachePath
-    match Json.parse content with
-    | .error _ => return {}
-    | .ok j =>
-      match j.getObjVal? "pin" with
-      | .ok (.str p) => if p != pin then return {}
-      | _ => return {}
-      match j.getObjVal? "decls" with
-      | .error _ => return {}
-      | .ok dj =>
-        match dj.getArr? with
-        | .error _ => return {}
-        | .ok arr =>
-          let mut m : Std.HashMap Name (UInt64 × String) := {}
-          for entry in arr do
-            match entry.getArr? with
-            | .ok #[jn, jk, js] =>
-              match jn.getStr?, jk.getStr?, js.getStr? with
-              | .ok ns, .ok ks, .ok ss => m := m.insert ns.toName ((ks.toNat?.getD 0).toUInt64, ss)
-              | _, _, _ => pure ()
-            | _ => pure ()
-          return m
-  catch _ => return {}
-
-/-- Persist the per-decl JSON cache, tagged with the current pin. JSON object
-`{"pin": "...", "decls": [[name, key, jsonString], …]}`. -/
-private def saveJsonCache (pin : String) (cache : Std.HashMap Name (UInt64 × String)) : IO Unit := do
-  let arr : Array Json := cache.toArray.map (fun (n, (k, s)) =>
-    Json.arr #[Json.str n.toString, Json.str (toString k), Json.str s])
-  let j := Json.mkObj [("pin", Json.str pin), ("decls", Json.arr arr)]
-  IO.FS.writeFile jsonCachePath j.compress
 
 /-- Main extraction: iterate over all constants, filter, process.
     Filters by module membership in the SKEFTHawking package, not by namespace.
@@ -552,14 +499,14 @@ unsafe def main : IO Unit := do
   let pin ← computePinKey
   let valCache ← loadImmRefCache
   let mathlibCache ← loadMathlibCache pin
-  let typeCache ← loadTypeStrCache pin
-  let jsonCache ← loadJsonCache pin
+  let typeCache ← loadTextCache typeStrCachePath pin
+  let jsonCache ← loadTextCache jsonCachePath pin
   let (results, newCache, newMathlib, newTypeCache, newJsonCache) ← Lean.Core.CoreM.toIO'
     (MetaM.run' (extractAll env valCache mathlibCache typeCache jsonCache)) coreCtx coreState
   saveImmRefCache newCache
   saveMathlibCache pin newMathlib
-  saveTypeStrCache pin newTypeCache
-  saveJsonCache pin newJsonCache
+  saveTextCache typeStrCachePath pin newTypeCache
+  saveTextCache jsonCachePath pin newJsonCache
   -- Stream the JSON array to stdout as `[s₀,s₁,…]` from the per-decl COMPACT strings (consumed by
   -- scripts/extract_lean_deps.py). Streaming avoids an O(n²) multi-MB string rebuild and lets the
   -- Phase-1c JSON cache feed verbatim strings straight through. NOTE: this emits COMPACT JSON, vs the
