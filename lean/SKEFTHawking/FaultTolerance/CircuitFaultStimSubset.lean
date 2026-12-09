@@ -7,7 +7,10 @@ Each nonblank line has one instruction or repeat delimiter. A `#` starts a line
 comment. The accepted instructions are R, RX, CX, M, MX, TICK, DETECTOR,
 OBSERVABLE_INCLUDE, X_ERROR, Z_ERROR, DEPOLARIZE1 and DEPOLARIZE2. Noise
 channels require the literal `(0.001)`, and M/MX accept it for noisy readout
-or take no argument for noiseless readout. DETECTOR has no coordinate argument.
+or take no argument for noiseless readout. DETECTOR may attach a nonempty,
+comma-separated list of unsigned decimal coordinates in parentheses. Whitespace
+may surround the coordinates and must separate the closing parenthesis from
+the targets. The normalized detector retains its ordered record lookbacks.
 Qubit indices are unsigned decimal integers from 0 through 16,777,215, the
 24-bit target limit. Record targets have the form `rec[-n]` with a positive
 decimal n beginning with a nonzero digit, at most 16,777,215 and within the
@@ -122,7 +125,49 @@ private inductive LineCommand
 private def lineTokens (line : List Char) : List (List Char) :=
   ((line.takeWhile (· != '#')).splitOnP Char.isWhitespace).filter (fun token => !token.isEmpty)
 
+private def validDetectorCoordinate (coordinate : List Char) : Bool :=
+  let digits := ((coordinate.dropWhile Char.isWhitespace).reverse.dropWhile
+    Char.isWhitespace).reverse
+  !digits.isEmpty && digits.all Char.isDigit
+
+private def parseAnnotatedDetector (tail : List Char) :
+    Except StimSubsetProblem ExpandedInstruction := do
+  let coordinates := tail.takeWhile (· != ')')
+  match tail.drop coordinates.length with
+  | ')' :: targets =>
+    if (coordinates.splitOn ',').all validDetectorCoordinate &&
+        targets.head?.any Char.isWhitespace then
+      pure (.detector (← parseLookbacks (lineTokens targets)))
+    else .error (.invalidArgument "DETECTOR")
+  | _ => .error (.invalidArgument "DETECTOR")
+
+/-- In an annotation with a closing delimiter, only the trailing fields reach
+the record-target parser. -/
+private theorem parseAnnotatedDetector_retains_targets {coordinates targets : List Char}
+    (hclose : ')' ∉ coordinates)
+    (hcoords : (coordinates.splitOn ',').all validDetectorCoordinate = true)
+    (hspace : targets.head?.any Char.isWhitespace = true) :
+    parseAnnotatedDetector (coordinates ++ ')' :: targets) =
+      (parseLookbacks (lineTokens targets)).map ExpandedInstruction.detector := by
+  have htake : ((coordinates ++ ')' :: targets).takeWhile (· != ')')) = coordinates := by
+    clear hcoords
+    induction coordinates with
+    | nil => simp
+    | cons digit rest ih =>
+      have hnot : digit ≠ ')' := by
+        intro h
+        exact hclose (by simp [h])
+      have hrest : ')' ∉ rest := fun h => hclose (List.mem_cons_of_mem _ h)
+      rw [List.cons_append, List.takeWhile_cons_of_pos (p := fun c : Char => c != ')')
+        (a := digit) (bne_iff_ne.mpr hnot), ih hrest]
+  simp [parseAnnotatedDetector, htake, hcoords, hspace]
+  cases parseLookbacks (lineTokens targets) <;> rfl
+
 private def parseLine (line : List Char) : Except StimSubsetProblem (Option LineCommand) := do
+  let body := line.dropWhile Char.isWhitespace
+  let annotationHead := "DETECTOR(".toList
+  if annotationHead.isPrefixOf body then
+    return some (.instruction (← parseAnnotatedDetector (body.drop annotationHead.length)))
   match lineTokens line with
   | [] => pure none
   | head :: targets =>
@@ -302,6 +347,35 @@ theorem raw_numeric_overflows_refused :
       .error ⟨2, .observableOutsideSubset 10⟩ ∧
     parseStimSubset "M 0\nOBSERVABLE_INCLUDE(9007199254740993) rec[-1]" =
       .error ⟨2, .observableOutsideSubset 9007199254740993⟩ := by
+  decide +kernel
+
+theorem raw_detector_annotations_preserve_lookbacks :
+    parseStimSubset "M 0 1\n \tDETECTOR(0, 0, 0, 3) rec[-2] rec[-1] # coordinates" =
+      parseStimSubset "M 0 1\nDETECTOR rec[-2] rec[-1]" ∧
+    parseStimSubset "M 0 1\nDETECTOR(0,0,0,3)\trec[-2] rec[-1]" =
+      .ok [.measure .z false [0, 1], .detector [2, 1]] ∧
+    parseStimSubset "M 0 1\nDETECTOR( 4 \t, 2 , 1, 0 ) rec[-2] rec[-1]" =
+      .ok [.measure .z false [0, 1], .detector [2, 1]] := by
+  decide +kernel
+
+theorem raw_malformed_detector_annotations_refused :
+    parseStimSubset "M 0\nDETECTOR(-1,2) rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR(0,1 rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR(0,1)rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR() rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR( , ) rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR(0,) rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR(0.1,2) rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR(0 1,2) rec[-1]" = .error ⟨2, .invalidArgument "DETECTOR"⟩ := by
+  decide +kernel
+
+theorem raw_annotated_detector_still_checks_record_targets :
+    parseStimSubset "M 0\nDETECTOR(0,0) rec[-2]" = .error ⟨2, .outOfRangeLookback 2 1⟩ ∧
+    parseStimSubset "M 0\nDETECTOR(0,0) rec[-01]" = .error ⟨2, .invalidLookback "rec[-01]"⟩ ∧
+    parseStimSubset "M 0\nDETECTOR(0,0) # missing target" = .error ⟨2, .missingTargets⟩ ∧
+    parseStimSubset "M( 0.001) 0" = .error ⟨1, .invalidArgument "M("⟩ ∧
+    parseStimSubset "DEPOLARIZE2(0.01) 0 1" =
+      .error ⟨1, .invalidArgument "DEPOLARIZE2(0.01)"⟩ := by
   decide +kernel
 
 end Calibration
