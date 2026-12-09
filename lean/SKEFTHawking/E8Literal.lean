@@ -1,18 +1,11 @@
 /-
 Phase 5q.B: kernel-pure even-unimodular E₈ (native_decide-free), via inverse exhibition.
 
-Mathlib's `CartanMatrix.E₈` is defined *recursively* (built from E₆/E₇ via nested lambdas), so
-kernel evaluation of its entries — and hence any kernel-pure `det`/`decide` proof about it — deep-
-recurses and blows up. That is why `E8Lattice.lean` proves E₈'s det/even/symmetric facts with
-`native_decide` (which the project is eliminating).
-
-This module sidesteps the recursion by working with an explicit *literal* matrix `E8lit` (the E₈
-Cartan matrix written out; its entries were extracted from `CartanMatrix.E₈` and match it), and proves
-even-unimodularity **kernel-pure** with a cheap trick: rather than evaluate the 8×8 determinant (the
-40320-term Leibniz sum is infeasible in the kernel), we exhibit the explicit integer inverse `E8inv`
-(the adjugate, an integer matrix because `det = 1`) and check `E8lit * E8inv = 1` by `decide` — only
-512 small integer multiplications. `E8lit * E8inv = 1` gives `IsUnit (det E8lit)`, hence `det = ±1`
-(unimodular); evenness and symmetry are direct `decide` on the literal.
+The pinned Mathlib Cartan matrix is definitionally equal to the integer literal
+`E8lit`. `E8Lattice.lean` gives a triangular certificate for its positive unit
+determinant. The literal also supports a short independent unimodularity proof:
+`E8lit * E8inv = 1` gives a unit determinant without expanding the 8×8
+Leibniz sum. Evenness and symmetry reduce directly on the literal.
 
 This is a reusable, native_decide-free even-unimodular rank-8 lattice — the hardest concrete
 prerequisite for the classification route to van der Blij's `8 ∣ σ` (`E₈^a ⊕ (-E₈)^b ⊕ H^c`), and a
@@ -27,9 +20,7 @@ namespace SKEFTHawking
 
 open Matrix
 
-/-- The E₈ Cartan matrix as an explicit literal `Matrix (Fin 8) (Fin 8) ℤ` (entries extracted from
-and matching `CartanMatrix.E₈`). Working with the literal avoids the deep recursion of Mathlib's
-recursive E₈ definition, keeping kernel `decide` cheap. -/
+/-- The E₈ Cartan matrix in an explicit integral representation. -/
 def E8lit : Matrix (Fin 8) (Fin 8) ℤ :=
   !![2, 0, -1, 0, 0, 0, 0, 0;
      0, 2, 0, -1, 0, 0, 0, 0;
@@ -39,6 +30,9 @@ def E8lit : Matrix (Fin 8) (Fin 8) ℤ :=
      0, 0, 0, 0, -1, 2, -1, 0;
      0, 0, 0, 0, 0, -1, 2, -1;
      0, 0, 0, 0, 0, 0, -1, 2]
+
+/-- The pinned Mathlib Cartan matrix and the integral literal agree. -/
+theorem cartan_e8_eq_e8lit : CartanMatrix.E₈ = E8lit := rfl
 
 /-- The explicit integer inverse of `E8lit` (its adjugate; integer because `det E8lit = 1`). -/
 def E8inv : Matrix (Fin 8) (Fin 8) ℤ :=
