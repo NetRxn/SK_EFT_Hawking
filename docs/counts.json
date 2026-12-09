@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-08T20:28:33.978021",
+  "generated": "2026-12-08T21:28:04.525633",
   "lean_deps_source": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/lean/lean_deps.json",
   "lean": {
-    "total_declarations": 46515,
-    "theorems_total": 25782,
-    "theorems_substantive": 25756,
+    "total_declarations": 46538,
+    "theorems_total": 25793,
+    "theorems_substantive": 25767,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 25689,
+    "theorems_kernel_substantive": 25700,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,11 +15,12 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2198,
+    "modules": 2199,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
       "SKEFTHawking.A1Ext",
+      "SKEFTHawking.A1ExtFiveDerived",
       "SKEFTHawking.A1ExtSubstantive",
       "SKEFTHawking.A1ModuleCat",
       "SKEFTHawking.A1Resolution",
@@ -2216,16 +2217,16 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 14405,
+    "definitions": 14411,
     "structures": 512,
-    "instances": 1010,
+    "instances": 1014,
     "inductives": 115,
-    "native_decide_decl_closure": 530,
+    "native_decide_decl_closure": 525,
     "native_decide_clusters": {
       "anyon_mtc": 327,
       "number_field_qgroup": 154,
       "other": 37,
-      "lattice_signature": 12
+      "lattice_signature": 7
     }
   },
   "python": {

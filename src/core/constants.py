@@ -2936,7 +2936,7 @@ FORMULA_GROUNDING_KIND: dict[str, dict[str, str]] = {
 # ⚠️ The measurement reads `lean/lean_deps.json`, so it is only current after
 # `lake build SKEFTHawking.ExtractDeps` regenerates that file against the tree being
 # checked. A failure on a stale extraction means REGENERATE THE DEPS, never raise this.
-NATIVE_DECIDE_DECL_CLOSURE_CEILING = 530  # 2026-08-17 (A1Resolution kernel-pure; was 852→587→546)
+NATIVE_DECIDE_DECL_CLOSURE_CEILING = 525  # #230 removed five E8 closure entries
 
 #: PER-BUNDLE `native_decide` debt — the operator's ratchet, authorized 2026-08-08:
 #: *"We are working down the native_decides, but some are thorny. they need to be
@@ -2967,7 +2967,6 @@ NATIVE_DECIDE_DECL_CLOSURE_CEILING = 530  # 2026-08-17 (A1Resolution kernel-pure
 NATIVE_DECIDE_BUNDLE_DEBT = {
     "D4": 19,   # IsingBraiding 17, FigureEightKnot 2 — the audit's D-5 "D4's headline results"
     "F": 3,     # FigureEightKnot 2, IsingBraiding 1 (inherited from D4's substrate)
-    "D2": 3,    # E8Lattice 3
     "I2": 1,    # FibonacciMTC 1
 }
 
