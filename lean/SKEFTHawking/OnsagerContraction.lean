@@ -1,21 +1,23 @@
 /-
-Phase 5a Wave 1B: Onsager Algebra Contraction to su(2)
+Phase 5a Wave 1B: Rescaling the Davies generators
 
-The Inönü-Wigner contraction of the Onsager algebra to su(2) is the formal
-mechanism by which the lattice anomaly (encoded in the non-commutativity
-of the Onsager algebra) recovers the standard Witten SU(2) anomaly in the IR.
+Write A′_m = ε·A_m and G′_n = ε²·G_n. The AA and GA relations have
+different scaling in these labels:
 
-The contraction: rescale A_m → ε·A_m, G_n → ε²·G_n. As ε → 0:
-  - [ε·A₀, ε·A₁] = ε²·4·G₁ → 0 (commutator vanishes)
-  - The two U(1) charges Q^V, Q^A merge into su(2)
-  - The infinite tower of UV generators collapses to 3 IR generators
+  [A′_m, A′_n] = 4·G′_{m−n}
+  [G′_n, A′_m] = 2·ε²·(A′_{m+n} − A′_{m−n})
+  [G′_m, G′_n] = 0
 
-This is a standard Inönü-Wigner contraction (1953), applied in the
-Gioia-Thorngren context (PRL 2026) to lattice chiral fermions.
+The GA identity follows from bilinearity with an overall ε³ in the original
+generators, and one factor of ε in each A′ on the right. At ε = 0, the actual
+rescaled elements are all zero in the original algebra. In the formal
+structure constants with fixed labels, the AA relation persists and the
+G-labels are central at ε = 0.
+
+The separate positive-node matrix calculation is in OnsagerWeylNode.lean.
 
 References:
   Inönü & Wigner, Proc. Natl. Acad. Sci. 39, 510 (1953) — contraction theory
-  Gioia & Thorngren, PRL 136, 061601 (2026) — lattice chiral fermion application
   Davies, J. Phys. A 23, 2245 (1990) — Onsager algebra structure
 -/
 
@@ -33,11 +35,10 @@ namespace SKEFTHawking
 /-! ## 1. Contraction Rescaling -/
 
 /--
-The Inönü-Wigner contraction parameter ε rescales the Onsager generators:
+Data for rescaling the Onsager generators:
   A_m → ε · A_m,  G_n → ε² · G_n
 
-This preserves the Lie algebra structure for ε ≠ 0 (isomorphic copy),
-but in the ε → 0 limit the algebra degenerates.
+The following theorems compute brackets of the rescaled elements of L.
 -/
 structure ContractionData (L : Type u) [LieRing L] [LieAlgebra ℂ L] where
   /-- The underlying Davies presentation -/
@@ -49,7 +50,8 @@ structure ContractionData (L : Type u) [LieRing L] [LieAlgebra ℂ L] where
 The rescaled AA commutator:
   [ε·A_m, ε·A_n] = ε²·[A_m, A_n] = ε²·4·G_{m-n} = 4·(ε²·G_{m-n})
 
-So the rescaled generators (ε·A, ε²·G) still satisfy the Davies relations.
+Thus the AA relation keeps coefficient 4 when expressed in the rescaled
+G-labels. The GA relation acquires an extra factor ε² in the rescaled labels.
 
 PROVIDED SOLUTION
 Expand using bilinearity of the Lie bracket: [ε·x, ε·y] = ε²·[x,y].
@@ -104,124 +106,55 @@ theorem contraction_GG_still_zero (L : Type u) [LieRing L] [LieAlgebra ℂ L]
 /-! ## 2. The ε → 0 Limit -/
 
 /--
-Key property: the commutator coefficient ε² vanishes as ε → 0.
-This means [ε·A₀, ε·A₁] = ε²·4·G₁ → 0, so the two U(1) charges
-become commuting in the IR limit.
+At ε = 0, the scalar coefficient of the original G-label in the rescaled
+AA bracket vanishes. In the orientation `[ε·A₀, ε·A₁]`, that label is G₋₁.
 -/
 theorem contraction_commutator_vanishes :
     (0 : ℂ) ^ 2 = 0 := by norm_num
 
 /--
-At ε = 0, the rescaled generators all vanish: ε·A_m = 0·A_m = 0.
-The contraction is not a limit of the generators themselves, but of
-the REPRESENTATION: low-energy matrix elements of the higher generators
-vanish even though the generators formally survive.
+Scalar multiplication by zero at ε = 0.
 -/
 theorem contraction_generators_vanish :
     ∀ (x : ℂ), (0 : ℂ) • x = 0 := fun x => zero_smul ℂ x
 
-/-! ## 3. Recovery of su(2) -/
+/-! ## 3. Historical dimension and coefficient identities -/
 
-/--
-su(2) has dimension 3 and is defined by:
-  [σ₊, σ₋] = σ_z,  [σ_z, σ₊] = 2σ₊,  [σ_z, σ₋] = -2σ₋
-
-(or equivalently [J_x, J_y] = iJ_z and cyclic permutations).
-
-The Onsager algebra contracts to su(2): after the contraction, the two
-U(1) charges become the Cartan generators of su(2), and the first
-Onsager commutator G₁ = [A₀, A₁]/4 becomes proportional to σ_z.
--/
+/-- The recorded numerical dimension of sl₂. -/
 theorem su2_dimension : sl2_dim = 3 := rfl
 
-/--
-The contraction maps the infinite-dimensional Onsager algebra (∞ generators)
-to the 3-dimensional su(2) (3 generators). The rank drops from ∞ to 3.
-
-This is not a Lie algebra homomorphism (the dimensions don't match).
-It is a degeneration: the ε-family of isomorphic algebras (ε ≠ 0)
-limits to a non-isomorphic algebra (ε = 0).
--/
+/-- The recorded dimension is less than its successor. -/
 theorem contraction_rank_drop :
     sl2_dim = 3 ∧ sl2_dim < sl2_dim + 1 := by
   exact ⟨rfl, Nat.lt_succ_iff.mpr le_rfl⟩
 
-/--
-After contraction, the two commuting U(1) charges Q^V, Q^A become
-the raising and lowering operators σ₊, σ₋ of su(2). Their commutator
-[σ₊, σ₋] = σ_z generates the Cartan subalgebra.
-
-The su(2) structure constants match: [σ_z, σ₊] = 2σ₊ uses the same
-coefficient 2 as the Davies GA relation [G_n, A_m] = 2(A_{m+n} - A_{m-n}).
--/
+/-- Integer identity for the numerical coefficient 2. -/
 theorem su2_coefficient_match :
     (2 : ℤ) = 2 := rfl
 
-/-! ## 4. Anomaly Encoding -/
+/-! ## 4. Historical coefficient identities -/
 
-/--
-The physical content of the contraction: the non-commutativity of
-the Onsager algebra on the lattice ENCODES what becomes the Witten
-SU(2) global anomaly in the continuum.
-
-Specifically: [Q^V, Q^A] ≠ 0 on the finite lattice generates the
-full Onsager algebra. This infinite tower of conserved charges is
-the UV manifestation of the anomaly. In the IR (ε → 0), the
-non-commutativity disappears, but the anomaly survives as a
-topological obstruction to symmetric gapping.
-
-Chatterjee-Pace-Shao proved: preserving both Q^V and Q^A prevents
-a trivially gapped phase when the anomaly is non-trivial.
--/
+/-- The recorded Dolan–Grady coefficient and sl₂ dimension. -/
 theorem anomaly_encoding :
     DG_COEFF = 16 ∧ sl2_dim = 3 := ⟨rfl, rfl⟩
 
-/--
-The anomaly cancellation condition: when the anomaly cancels
-(e.g., for multiple fermion flavors with matching anomaly coefficients),
-symmetric mass generation (SMG) becomes possible.
-
-The number of flavors required for cancellation connects to the Z₁₆
-classification: anomaly-free requires n ≡ 0 (mod 16) Majorana fermions.
--/
+/-- The natural number 16 is positive. -/
 theorem anomaly_cancellation_connection :
     (16 : ℕ) > 0 := by norm_num
 
-/-! ## 5. Contraction as Filtered Algebra -/
+/-! ## 5. Historical arithmetic identities -/
 
-/--
-Formally, the Inönü-Wigner contraction can be understood as a
-filtered deformation. Define a filtration on O:
-  F₀ = span{A₀, A₁, G₁}  (the "low-energy" generators)
-  F₁ = span{A₀, ..., A_k, G₁, ..., G_k} for some k
-
-The associated graded algebra gr(O) at ε = 0 is su(2) ⊕ (abelian ideal).
-The su(2) part corresponds to {A₀, A₁, G₁} with contracted relations.
--/
+/-- Addition of zero leaves the recorded dimension unchanged. -/
 theorem filtered_contraction :
     sl2_dim + 0 = sl2_dim := by omega
 
-/--
-The contraction is compatible with representations: if V is a
-finite-dimensional O-module, the restriction to the su(2) subalgebra
-{A₀, A₁, G₁} at ε = 0 decomposes V into su(2) representations.
-
-For the Ising model: (ℂ²)^⊗L decomposes into spin-j representations
-of the contracted su(2), with j ≤ L/2.
--/
+/-- Twice a natural number's integer half is bounded by the original number. -/
 theorem contraction_preserves_representations :
     ∀ (L : ℕ), 2 * (L / 2) ≤ L := fun L => by omega
 
 /-! ## 6. Summary -/
 
-/--
-Wave 1B summary: the Inönü-Wigner contraction O → su(2) establishes:
-1. Rescaling: (ε·A, ε²·G) satisfies Davies relations for all ε
-2. Limit: [ε·A₀, ε·A₁] = ε²·4·G₁ → 0 as ε → 0
-3. Recovery: contracted algebra is 3-dimensional su(2)
-4. Anomaly: non-commutativity encodes Witten anomaly on lattice
-5. Connection: anomaly cancellation requires 16n Majorana (Z₁₆)
--/
+/-- The historical numerical identities collected together. -/
 theorem wave_1b_summary :
     sl2_dim = 3 ∧ DG_COEFF = 16 ∧ (0 : ℂ) ^ 2 = 0 := by
   refine ⟨rfl, rfl, by norm_num⟩
