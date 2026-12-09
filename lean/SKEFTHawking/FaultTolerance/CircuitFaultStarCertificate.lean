@@ -136,11 +136,15 @@ theorem starMaskPartition_of_isStar {a b c d : Event}
   exact ⟨hub, x, y, z, hperm,
     starMaskPartition_of_zero_parity (nonzero hx) (nonzero hy) (nonzero hz) hxy hxz hyz hzero⟩
 
-private def groupedObservables : List Signature → Std.TreeMap Nat (List Nat)
-  | [] => ∅
-  | signature :: rest =>
-    let groups := groupedObservables rest
-    groups.insert signature.detectors (signature.observables :: groups.getD signature.detectors [])
+private def groupedObservables (signatures : List Signature) : Std.TreeMap Nat (List Nat) :=
+  signatures.reverse.foldl (fun groups signature =>
+    groups.insert signature.detectors (signature.observables :: groups.getD signature.detectors [])) ∅
+
+private theorem groupedObservables_cons (signature : Signature) (rest : List Signature) :
+    groupedObservables (signature :: rest) =
+      (groupedObservables rest).insert signature.detectors
+        (signature.observables :: (groupedObservables rest).getD signature.detectors []) := by
+  simp only [groupedObservables, List.reverse_cons, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
 private theorem mem_groupedObservables_iff {signatures : List Signature} {mask observable : Nat} :
     observable ∈ (groupedObservables signatures).getD mask [] ↔
@@ -148,7 +152,7 @@ private theorem mem_groupedObservables_iff {signatures : List Signature} {mask o
   induction signatures with
   | nil => simp [groupedObservables, Std.TreeMap.getD_emptyc]
   | cons signature rest ih =>
-    simp only [groupedObservables, Std.TreeMap.getD_insert, Nat.compare_eq_eq]
+    simp only [groupedObservables_cons, Std.TreeMap.getD_insert, Nat.compare_eq_eq]
     by_cases hs : signature.detectors = mask
     · simp [hs, ih, eq_comm (a := observable) (b := signature.observables)]
     · simp [hs, ih]
@@ -234,13 +238,17 @@ theorem excludesThrough_four_of_matching_and_star_check {contract : Contract}
   · exact hmatching a b c d hm
   · exact checkStarBranch_sound hstar hs
 
-private def groupedAnchors (anchor : Signature → Nat) :
-    List Signature → Std.TreeMap Nat (List Signature)
-  | [] => ∅
-  | signature :: rest =>
-    let groups := groupedAnchors anchor rest
+private def groupedAnchors (anchor : Signature → Nat) (signatures : List Signature) :
+    Std.TreeMap Nat (List Signature) :=
+  signatures.reverse.foldl (fun groups signature =>
     let key := anchor signature
-    groups.insert key (signature :: groups.getD key [])
+    groups.insert key (signature :: groups.getD key [])) ∅
+
+private theorem groupedAnchors_cons (anchor : Signature → Nat) (signature : Signature)
+    (rest : List Signature) : groupedAnchors anchor (signature :: rest) =
+      (groupedAnchors anchor rest).insert (anchor signature)
+        (signature :: (groupedAnchors anchor rest).getD (anchor signature) []) := by
+  simp only [groupedAnchors, List.reverse_cons, List.foldl_append, List.foldl_cons, List.foldl_nil]
 
 private theorem mem_groupedAnchors_iff {anchor : Signature → Nat}
     {signatures : List Signature} {bit : Nat} {leaf : Signature} :
@@ -249,7 +257,7 @@ private theorem mem_groupedAnchors_iff {anchor : Signature → Nat}
   induction signatures with
   | nil => simp [groupedAnchors, Std.TreeMap.getD_emptyc]
   | cons signature rest ih =>
-    simp only [groupedAnchors, Std.TreeMap.getD_insert, Nat.compare_eq_eq]
+    simp only [groupedAnchors_cons, Std.TreeMap.getD_insert, Nat.compare_eq_eq]
     by_cases h : anchor signature = bit
     · rw [if_pos h, h, List.mem_cons, ih, List.mem_cons, or_and_right]
       have hs : (leaf = signature ∧ anchor leaf = bit) ↔ leaf = signature :=

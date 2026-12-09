@@ -5376,6 +5376,7 @@ import SKEFTHawking.FaultTolerance.CircuitFaultForward
 import SKEFTHawking.FaultTolerance.CircuitFaultStimSubset
 import SKEFTHawking.FaultTolerance.CircuitFaultStarCertificate
 import SKEFTHawking.FaultTolerance.CircuitFaultMatchingCertificate
+import SKEFTHawking.FaultTolerance.CircuitFaultIndexedMatching
 import SKEFTHawking.FaultTolerance.CircuitFaultTripleCertificate
 import SKEFTHawking.FaultTolerance.Malignant
 import SKEFTHawking.FaultTolerance.MalignantUnionBound
