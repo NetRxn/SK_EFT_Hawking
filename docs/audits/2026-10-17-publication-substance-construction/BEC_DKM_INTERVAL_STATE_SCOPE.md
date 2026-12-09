@@ -42,3 +42,61 @@ This is the one-dimensional specialization of the held Eq. (5). It is finite on 
 The held Dirichlet $g_4$ and Neumann $g_3$ divergence examples use separate explicit $N=2$ potentials and domain failures. The Gaussian example certifies an admissible nonzero pair profile and Gibbs existence. The heat bound controls the stated finite $N$ and $L$. Prepared states, material scattering and transverse matching, limits in volume or cutoff, and DKM thermal continuum matching require separate evidence under the roadmap.
 
 Independent exact-source science review accepted this finite-box state and energy argument. The energy-window graph step uses the held construction §3A and its independent review, including the ordinary Dirichlet and Neumann graph preservation by the compact profile.
+
+## Paired high-energy response and cutoff
+
+For a strict upward transition let $\Delta=E_k-E_j>0$ and
+$w=(p_j-p_k)|\langle j|F|k\rangle|^2$, with $p_j=e^{-\beta E_j}/Z_N$.
+The upward and downward ordered Gibbs contributions combine to $\Delta w$
+by self-adjointness of $F$. In the signed commutator response, the lines
+at $\pm\Delta$ have opposite weights and give a combined energy moment
+$2\Delta w$. Degenerate transitions contribute zero. The ordered form
+identity therefore yields
+$S=2\sum_{E_k>E_j}\Delta w=2a\langle\sum_i |f'(x_i)|^2\rangle_{N,\beta}$.
+The absolute ordered-transition bound above justifies the reindexing for
+either wall. On the Dirichlet sector, multiplication by the bounded smooth
+functions $F$ and $F^2$ preserves the zero trace of each form vector. On the
+Neumann sector the form domain is $H^1$, which the same multipliers preserve.
+The product identity uses these form domains throughout.
+
+For $|z|\leq B<\Lambda$, the omitted paired resolvent sum over
+$\Delta>\Lambda$ converges absolutely and has magnitude at most
+$S/(\Lambda^2-B^2)$. The reverse triangle inequality gives
+$|\Delta^2-z^2|\geq\Delta^2-|z|^2>\Lambda^2-B^2$. Pairing the time response
+and bounding the sine gives the corresponding absolute bound
+$S/(\hbar\Lambda)$. Replacing $F$ by $F/\sqrt{N}$ divides $S$ by $N$.
+A constant density is a scalar on the fixed sector, so all strictly
+upward transition amplitudes and both tails vanish.
+
+
+For $\operatorname{Im}z>0$, integrating the paired time term
+$(2w/\hbar)\sin(\Delta t/\hbar)$ against $e^{izt/\hbar}$ on $t\geq0$
+gives $2\Delta w/(\Delta^2-z^2)$. The time majorant multiplied by
+$e^{-t\operatorname{Im}z/\hbar}$ is integrable and justifies exchanging
+summation with the transform. Compact disks $|z|\leq B<\Lambda$ have
+the displayed summable denominator majorant, so the omitted frequency
+response also has an analytic extension to $|z|<\Lambda$.
+
+For a finite-box cosine quadrature $f(x)=\cos(qx)$, boundedness and
+bounded first derivative give $S\leq2aNq^2$. Fabbri et al. report
+$q=7.3\pm0.2\,\mu\mathrm{m}^{-1}$ for their Bragg experiment. Use the
+upper wave number as a reference and $z/h=\nu+i/3\,\mathrm{kHz}$ with
+$0\leq\nu\leq20\,\mathrm{kHz}$ as an illustrative numerical band. The
+recoil frequency is about $3.271\,\mathrm{kHz}$. Relative to the absolute
+reference scale $S_{\mathrm{bound}}/(h\nu_{\mathrm{rec}})^2$, the displayed
+bound yields transition cutoff targets of approximately 24.781, 38.341
+and 105.353 kHz for 5%, 1% and 0.1% respectively. Tighter response-relative
+tolerances and state truncation require separate estimates.
+[Fabbri et al., Section III](https://arxiv.org/pdf/1406.2176#page=4) [NIST rubidium isotopic mass](https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ele=Rb)
+
+The one-transition control $\Lambda=7$, $B=3$, $\Delta=701/100$,
+$w=1$, and $z=(29997+600i)/10001$ has $|z|^2=9$ and positive imaginary
+part. Its magnitude divided by the guaranteed bound is
+$40/|\Delta^2-z^2|$, between $0.99$ and $1$ by exact squared rational
+comparison. This tests the near-cutoff denominator independently of
+an interacting spectral fit.
+
+The Lean response-tail certificate in `BECResponseTail.lean` uses the
+actual fixed-sector graph and density for its wall interface. The
+spectral and form identities in that interface are explicit inputs
+matched to the reviewed continuum argument above.

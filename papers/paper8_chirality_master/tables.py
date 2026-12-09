@@ -21,17 +21,17 @@ _PILLARS = [
         'GoltermanShamir', 'LatticeHamiltonian', 'TPFEvasion', 'ChiralityWall',
     ]),
     ('GT construction (Pillar~2)', 'Proved', [
-        'GTCommutation', 'GTWeylDoublet', 'PauliMatrices',
+        'GTCommutation', 'GTWeylDoublet', 'OnsagerWeylNode', 'PauliMatrices',
         'WilsonMass', 'BdGHamiltonian',
     ]),
-    ('Anomaly framework (Pillar~3)', 'Proved (axiom discharged)', [
+    ('Anomaly framework (Pillar~3)', 'Scoped and conditional results', [
         'OnsagerAlgebra', 'OnsagerContraction',
         'Z16Classification', 'Z16AnomalyComputation',
         'RokhlinBridge', 'WangBridge',
         'ModularInvarianceConstraint', 'GenerationConstraint',
         'SteenrodA1', 'SpinBordism', 'SMFermionData',
     ]),
-    ('Master synthesis (Bridges)', 'Proved', [
+    ('Master synthesis (Bridges)', 'Reference and scoped statements', [
         'ChiralityWallMaster',
     ]),
 ]

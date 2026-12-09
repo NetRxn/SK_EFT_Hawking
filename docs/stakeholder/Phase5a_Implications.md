@@ -15,11 +15,11 @@ Phase 5a delivered five results that complete the chirality wall formal verifica
 
 1. **First formal verification of a lattice chiral fermion construction** — the Gioia-Thorngren BdG Hamiltonian is machine-verified to have exact chiral symmetry [H, Q_A] = 0 on any finite lattice. The proof reduces to a single trigonometric identity (sin^2 + cos^2 = 1) via Pauli matrix algebra and Kronecker product structure.
 
-2. **First Onsager algebra formalization in any proof assistant** — the Dolan-Grady presentation, Davies isomorphism, Chevalley embedding into L(sl_2), and Inonu-Wigner contraction to su(2) are all machine-verified. This connects lattice integrability to chiral fermion anomaly matching.
+2. **First Onsager algebra formalization in any proof assistant** — the formal development includes the Dolan–Grady presentation and the Davies rescaling identities. The positive Weyl-node matrices have a machine-checked real Lie closure.
 
 3. **First Steenrod algebra formalization** — the A(1) subalgebra (8-dimensional over F_2) with explicit multiplication table and Adem relations partially discharges the Z_16 bordism axiom, providing the most concrete algebraic evidence for the cobordism classification.
 
-4. **Three-pillar chirality wall master theorem** — a single Lean structure connecting the no-go (Pillar 1: GS conditions + TPF evasion), the positive construction (Pillar 2: GT chiral symmetry), and the anomaly classification (Pillar 3: Onsager -> su(2) -> Witten Z_2 -> Z_16). Bridge theorems show the evasion is precise, not accidental.
+4. **Three-pillar chirality wall master theorem** — a single Lean structure connecting the no-go (Pillar 1: GS conditions + TPF evasion), the positive construction (Pillar 2: GT chiral symmetry), and the anomaly classification (Pillar 3: algebraic and conditional classification results). The physical anomaly comparison needs independent input.
 
 5. **Paper 8 drafted** — a comprehensive survey paper suitable for Computer Physics Communications or Reviews of Modern Physics, presenting the three-pillar formal verification with 5 publication-quality figures.
 
@@ -33,7 +33,7 @@ Phase 5 established the negative side of the chirality wall (GS conditions forma
 
 ### Phase 5a (Complete): Positive Construction + Algebraic Framework + Synthesis
 
-Phase 5a completes the picture by providing the positive construction (GT [H, Q_A] = 0), the algebraic framework explaining why evasion works (Onsager -> su(2) -> Witten anomaly -> Z_16), and the master theorem synthesizing all three pillars. The chirality wall formal verification is now complete.
+Phase 5a provides the single-Weyl commutator proof, algebraic results, and a synthesis of their scope. The positive Weyl-node matrix algebra has a separate Lean proof. The continuum limit and anomaly comparison remain open in this formal development.
 
 ---
 
@@ -77,7 +77,7 @@ The Onsager algebra O — discovered in the exact solution of the 2D Ising model
 
 The Onsager algebra appears in 7+ physics domains: integrability (Ising model), lattice chiral symmetry (GT construction), quantum groups (q-Onsager), fusion categories, string theory, and statistical mechanics. Formalizing it creates reusable infrastructure for the entire integrable systems community.
 
-In the GT context specifically: on the finite lattice, the two charges Q_V and Q_A generate the Onsager algebra (infinite-dimensional). In the continuum limit, this contracts to the 3-dimensional su(2), which carries the Witten anomaly protecting gaplessness.
+In the Gioia–Thorngren model, the projected charges at the positive Weyl node generate su(2) when sin(K) is nonzero. Lean verifies this finite-matrix result. The source's continuum symmetry and anomaly involve separate physical inputs.
 
 ---
 
@@ -93,12 +93,7 @@ In the GT context specifically: on the finite lattice, the two charges Q_V and Q
 
 ### Why it matters
 
-The Z_16 → Witten Z_2 → Onsager contraction → GT construction chain is now fully formalized:
-- Z_16 classifies fermionic SPT phases with time-reversal
-- Element 8 in Z_16 is the Witten SU(2) anomaly (the unique order-2 element)
-- The Onsager algebra on the lattice contracts to su(2) in the IR
-- The emanant su(2) carries the Witten anomaly, protecting gaplessness
-- Anomaly cancellation at 16n Majorana fermions enables TPF gauging
+The cyclic Pin⁺ classification and the continuum Weyl-doublet anomaly are separate frameworks. The Lean arithmetic for element 8 records its order in the cyclic group. The positive-node charge algebra provides a separate scoped result.
 
 ---
 
@@ -117,7 +112,7 @@ The ChiralityWallMaster.lean module (17 theorems) assembles all three pillars:
 
 Bridge theorems:
 - GS -> GT: GT violates exactly the conditions GS requires (precise evasion)
-- GT -> Anomaly: Onsager (DG=16) -> su(2) (dim 3) -> Witten Z_2 -> Z_16 -> 16n Majorana cancellation
+- GT node: the two projected charge matrices generate su(2) at nonzero sin(K). The master module records numerical reference values.
 - GS -> Z_16: together constrain chirality wall from both sides
 
 ### Why it matters

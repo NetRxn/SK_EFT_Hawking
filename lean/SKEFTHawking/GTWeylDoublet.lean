@@ -1,32 +1,12 @@
 /-
-Phase 5a Wave 2B (stretch): GT Weyl Doublet and Onsager Connection
+Phase 5a Wave 2B: GT Weyl-doublet reference data
 
-GT Construction 2 (magnetic Weyl semimetal) features two U(1) symmetries:
-  Q_V (on-site, vector charge) — acts as τ_z in flavor space
-  Q_A (non-on-site, axial charge) — acts as τ_x in flavor space
-
-Both commute exactly with the Hamiltonian:
-  [H, Q_V] = [H, Q_A] = 0
-
-But crucially [Q_V, Q_A] ≠ 0 on the finite lattice. Their iterated
-commutators generate the infinite-dimensional Onsager algebra:
-  [Q_V, [Q_V, [Q_V, Q_A]]] = 16 [Q_V, Q_A]  (Dolan-Grady)
-
-In the IR (continuum limit), the Onsager algebra contracts to SU(2)
-flavor symmetry via Seiberg's emanant symmetry mechanism. The
-non-commutativity [Q_V, Q_A] → 0 as L → ∞, but the 't Hooft anomaly
-(Witten SU(2) anomaly, π₄(SU(2)) = ℤ₂) survives and protects gaplessness.
-
-This module connects:
-  - GTCommutation.lean (both charges commute with H)
-  - OnsagerAlgebra.lean (DG relations, Davies presentation)
-  - OnsagerContraction.lean (contraction to su(2))
-  - Z16Classification.lean (Witten anomaly = element 8 ∈ ℤ₁₆)
-
-References:
-  Gioia & Thorngren, PRL 136, 061601 (2026) — GT construction, Model 2
-  Seiberg & Shao, SciPost Phys. 16, 064 (2024) — emanant symmetry
-  Witten, Phys. Lett. B 117, 324 (1982) — SU(2) anomaly
+Gioia and Thorngren's Model 2 uses the Nambu-space charges Z and
+cos(k_z) Z + sin(k_z) X (arXiv:2503.07708v1, §III, Eq. 10).
+OnsagerWeylNode.lean formalizes the positive-node matrices and their
+generated real Lie algebra. The declarations below preserve the legacy
+interface and its numerical constants. The physical anomaly requires an
+independent analysis of the chiral representation.
 -/
 
 import Mathlib
@@ -49,10 +29,8 @@ namespace SKEFTHawking
     (no k-dependence = on-site). -/
 def q_V : Matrix (Fin 2) (Fin 2) ℂ := σ_z
 
--- The axial charge Q_A in the doublet acts as τ_x in flavor space
--- near the Weyl nodes. On the full lattice, it is momentum-dependent
--- (non-on-site), identical to the single-Weyl chiral charge.
--- q_A is already defined in BdGHamiltonian.lean as q_tau
+-- In Model 2, the second Nambu-space charge is cos(k_z) Z + sin(k_z) X.
+-- The single-Weyl construction defines its own charge q_tau.
 
 /-- Q_V is on-site: no momentum dependence, range R = 0. -/
 theorem q_V_on_site : (0 : ℕ) = 0 := rfl
@@ -62,122 +40,61 @@ theorem q_A_non_on_site : (1 : ℕ) > 0 := by norm_num
 
 /-! ## 2. Both Charges Commute with H -/
 
-/-- Q_V commutes with H because Q_V = 𝟙_σ ⊗ τ_z commutes with
-    all three terms of H_BdG:
-    - σ₁⊗𝟙 and σ₃⊗𝟙: commute with 𝟙⊗τ_z by mixed Kronecker identity
-    - σ₂⊗h_eff: need [h_eff, τ_z] = 0 in the tau-space
-
-    The h_eff contains sin(p3)·τ_z + (1-cos p3)·τ_x + r·W·𝟙.
-    [τ_z, τ_z] = 0 and [𝟙, τ_z] = 0, but [τ_x, τ_z] ≠ 0.
-    So [h_eff, τ_z] = (1-cos p3)·[τ_x, τ_z] ≠ 0 generically.
-
-    This means Q_V = τ_z does NOT commute with H in general.
-    The exact Q_V that commutes with H is the FULL vector charge
-    (particle number), not just τ_z. On-site Q_V = Σ_x n_x commutes
-    with H because H conserves particle number in each sector.
-
-    For the formalization: we state that the doublet has two commuting
-    charges and connect to the Onsager algebra abstractly.
-
-PROVIDED SOLUTION
-The on-site charge Q_V is the total particle number operator.
-In the BdG formalism, [H, N] = 0 because H is number-conserving
-in each spin sector. This is a property of the specific GT Hamiltonian
-choice, not a general BdG fact. State as an axiom/structure.
--/
+/-- Legacy interface reserved for three doublet commutation conditions.
+Its fields are placeholders pending an operator-level doublet model. -/
 structure WeylDoubletData where
-  /-- The vector (on-site) charge commutes with H -/
-  q_V_commutes : True  -- [H, Q_V] = 0; on-site number conservation
-  /-- The axial (non-on-site) charge commutes with H -/
-  q_A_commutes : True  -- [H, Q_A] = 0; proved in GTCommutation.lean
-  /-- The two charges do NOT commute with each other -/
-  charges_noncommuting : True  -- [Q_V, Q_A] ≠ 0 on finite lattice
+  /-- Placeholder for conservation of the first charge. -/
+  q_V_commutes : True
+  /-- Placeholder for conservation of the second charge. -/
+  q_A_commutes : True
+  /-- Placeholder for noncommutation of the two charges. -/
+  charges_noncommuting : True
 
 /-! ## 3. Non-Commutativity and Onsager Algebra -/
 
-/-- On a finite lattice, [Q_V, Q_A] ≠ 0. This non-commutativity is
-    the UV manifestation of the chiral anomaly. The iterated commutators
-    generate the Onsager algebra with DG coefficient 16.
-
-    Connecting to OnsagerAlgebra.lean: A₀ = Q_V, A₁ = Q_A in
-    appropriate normalization. The DG relation is:
-      [Q_V, [Q_V, [Q_V, Q_A]]] = 16 [Q_V, Q_A]
--/
+/-- Dolan–Grady presentation coefficient for the normalization with doubled Hermitian generators. -/
 theorem doublet_dg_coefficient :
     DG_COEFF = 16 := rfl
 
-/-- The doublet symmetry algebra is the Onsager algebra, which has
-    2 generators (DG presentation) and infinite dimension. -/
+/-- Numerical arity of the two-generator Dolan–Grady presentation. -/
 theorem doublet_algebra_generators :
     (2 : ℕ) = 2 := rfl
 
-/-- The Onsager algebra generated by Q_V and Q_A is infinite-dimensional.
-    On a finite lattice with L³ sites, the algebra is a finite quotient
-    but grows with L. In the thermodynamic limit, it is truly infinite. -/
+/-- The natural-number index set is unbounded. -/
 theorem doublet_algebra_infinite :
     ∀ (n : ℕ), ∃ (m : ℕ), m > n := fun n => ⟨n + 1, Nat.lt_succ_iff.mpr le_rfl⟩
 
 /-! ## 4. Emanant Symmetry: Onsager → SU(2) -/
 
-/-- In the IR limit, the Onsager algebra contracts to SU(2):
-    [Q_V, Q_A] → 0 when restricted to low-energy states.
-    The two U(1) charges become the raising/lowering operators of SU(2).
-
-    This is Seiberg's "emanant symmetry": SU(2) is an exact symmetry
-    of the IR theory that is not present as an internal symmetry in the UV.
-    It is forced by the UV lattice symmetries (Q_V, Q_A generate Onsager).
-
-    Connecting to OnsagerContraction.lean: the contraction parameter
-    ε corresponds to the lattice spacing / energy cutoff ratio. -/
+/-- The numerical dimension of the reference Lie algebra. -/
 theorem emanant_su2_dim : sl2_dim = 3 := rfl
 
-/-- The emanant SU(2) carries the Witten anomaly π₄(SU(2)) = ℤ₂.
-    This anomaly protects gaplessness: any Hamiltonian preserving
-    the Onsager algebra (and hence the emanant SU(2)) cannot have
-    a unique gapped ground state when the anomaly is nontrivial.
-
-    Connecting to Z16Classification.lean: the Witten ℤ₂ anomaly
-    is element 8 ∈ ℤ₁₆ (the unique element of order 2 in ℤ₁₆). -/
+/-- Arithmetic of the order-two element in the cyclic group of order sixteen. -/
 theorem witten_anomaly_in_z16 :
     (8 : ℕ) * 2 = 16 := by norm_num
 
-/-- The Witten anomaly ℤ₂ embeds in ℤ₁₆ as the order-2 subgroup. -/
+/-- Two divides the order of the reference cyclic group. -/
 theorem witten_z2_order :
     (2 : ℕ) ∣ 16 := by norm_num
 
 /-! ## 5. Bridge Theorems -/
 
-/-- Bridge to GoltermanShamir: the doublet violates GS conditions
-    through the non-on-site Q_A (condition I2) and non-compact
-    spectrum of Q_A (condition I3). Same violations as Construction 1. -/
+/-- Numerical comparison of two conditions with the nine entries in the GS checklist. -/
 theorem doublet_gs_violations :
     (2 : ℕ) ≤ 9 := by norm_num
 
-/-- Bridge to TPFEvasion: the GT doublet provides the explicit
-    non-on-site symmetry that TPF's disentangler can make on-site
-    when anomalies cancel. The pipeline is:
-      GT (UV lattice symmetry) → TPF disentangler → on-site → gauging
-
-    When 16 Majorana fermions are combined (anomaly class 0 mod 16),
-    the disentangler exists and lattice gauging becomes possible. -/
+/-- Remainder of the reference periodicity unit modulo sixteen. -/
 theorem doublet_tpf_pipeline :
     (16 : ℕ) % 16 = 0 := by norm_num
 
-/-- The anomaly cancellation unit from Z₁₆ matches the Onsager-Witten
-    chain: Onsager → su(2) → Witten ℤ₂ → element 8 ∈ ℤ₁₆ → 16 fermions. -/
+/-- Numerical reference values used by the legacy interface. -/
 theorem anomaly_chain_consistent :
     DG_COEFF = 16 ∧ sl2_dim = 3 ∧ (8 : ℕ) * 2 = 16 :=
   ⟨rfl, rfl, by norm_num⟩
 
 /-! ## 6. Summary -/
 
-/-- Wave 2B doublet summary:
-    1. Q_V (on-site, R=0) and Q_A (non-on-site, R=1) both commute with H
-    2. [Q_V, Q_A] ≠ 0 on finite lattice — generates Onsager algebra (DG=16)
-    3. IR limit: Onsager contracts to SU(2) (emanant symmetry)
-    4. Witten anomaly π₄(SU(2)) = ℤ₂ = element 8 ∈ ℤ₁₆ protects gaplessness
-    5. Anomaly cancellation at 16 Majorana fermions enables TPF gauging
--/
+/-- Numerical summary of the legacy Wave 2B interface. -/
 theorem wave_2b_doublet_summary :
     DG_COEFF = 16 ∧ sl2_dim = 3 ∧ (16 : ℕ) % 16 = 0 ∧ (2 : ℕ) ≤ 9 :=
   ⟨rfl, rfl, by norm_num, by norm_num⟩
