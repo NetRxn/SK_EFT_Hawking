@@ -1,3 +1,4 @@
+import Mathlib.CategoryTheory.Abelian.Ext
 import SKEFTHawking.A1ModuleCat
 import Mathlib.LinearAlgebra.Matrix.Rank
 import SKEFTHawking.A1Exactness
@@ -551,5 +552,251 @@ theorem a1op_derived_ext_five_finrank :
   let h := a1ExtFiveShift.symm.trans (extOneOverFourthSyzygy.symm.trans
     (ModuleCat.homLinearEquiv.trans homD4KernelEquiv))
   exact h.finrank_eq.trans (finrank_hom_free 4)
+
+
+/-! ## Degree five via a full projective resolution -/
+
+namespace ProjectivePrepend
+
+universe u v
+
+open CategoryTheory.Limits
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+variable (S : ShortComplex C) (Q : ProjectiveResolution S.X₁)
+
+private def prependObject : ℕ → C
+  | 0 => S.X₂
+  | n + 1 => Q.complex.X n
+
+private def prependDifferential :
+    (n : ℕ) → prependObject S Q (n + 1) ⟶ prependObject S Q n
+  | 0 => Q.π.f 0 ≫ S.f
+  | n + 1 => Q.complex.d (n + 1) n
+
+private theorem prependDifferential_sq (n : ℕ) :
+    prependDifferential S Q (n + 1) ≫ prependDifferential S Q n = 0 := by
+  cases n with
+  | zero =>
+    change Q.complex.d 1 0 ≫ Q.π.f 0 ≫ S.f = 0
+    rw [← Category.assoc, Q.complex_d_comp_π_f_zero, zero_comp]
+  | succ n => exact Q.complex.d_comp_d _ _ _
+
+private def prependComplex : ChainComplex C ℕ :=
+  ChainComplex.of (prependObject S Q) (prependDifferential S Q) (prependDifferential_sq S Q)
+
+private theorem prependComplex_d_succ (n : ℕ) :
+    (prependComplex S Q).d (n + 1) n = prependDifferential S Q n :=
+  ChainComplex.of_d (prependObject S Q) (prependDifferential S Q) n
+
+private theorem prepend_exact₀ (hS : S.ShortExact) :
+    (ShortComplex.mk (Q.π.f 0 ≫ S.f) S.g (by simp [Category.assoc])).Exact := by
+  let new := ShortComplex.mk (Q.π.f 0 ≫ S.f) S.g (by simp [Category.assoc])
+  let compare : new ⟶ S :=
+    ⟨Q.π.f 0, 𝟙 _, 𝟙 _, by simp [new], by simp [new]⟩
+  haveI : Epi compare.τ₁ := by
+    exact epi_of_isColimit_cofork Q.isColimitCokernelCofork
+  haveI : IsIso compare.τ₂ := by dsimp [compare]; infer_instance
+  haveI : Mono compare.τ₃ := by dsimp [compare]; infer_instance
+  exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono compare).mpr hS.exact
+
+private theorem splice_exact_tail (hS : S.ShortExact) :
+    (ShortComplex.mk (Q.complex.d 1 0) (Q.π.f 0 ≫ S.f)
+      (by rw [← Category.assoc, Q.complex_d_comp_π_f_zero, zero_comp])).Exact := by
+  let old := ShortComplex.mk (Q.complex.d 1 0) (Q.π.f 0) Q.complex_d_comp_π_f_zero
+  let new := ShortComplex.mk (Q.complex.d 1 0) (Q.π.f 0 ≫ S.f)
+    (by rw [← Category.assoc, Q.complex_d_comp_π_f_zero, zero_comp])
+  let compare : old ⟶ new :=
+    ⟨𝟙 _, 𝟙 _, S.f, by simp [old, new], by simp [old, new]⟩
+  haveI : Epi compare.τ₁ := by dsimp [compare]; infer_instance
+  haveI : IsIso compare.τ₂ := by dsimp [compare]; infer_instance
+  haveI : Mono compare.τ₃ := hS.mono_f
+  exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono compare).mp Q.exact₀
+
+private theorem prependComplex_exactAt_succ (hS : S.ShortExact) (n : ℕ) :
+    (prependComplex S Q).ExactAt (n + 1) := by
+  rw [HomologicalComplex.exactAt_iff' _ (n + 1 + 1) (n + 1) n (by simp) (by simp)]
+  cases n with
+  | zero =>
+    simp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor',
+      prependComplex_d_succ S Q 1, prependComplex_d_succ S Q 0]
+    simpa [prependComplex, prependDifferential, prependObject] using splice_exact_tail S Q hS
+  | succ n =>
+    have h := (HomologicalComplex.exactAt_iff' Q.complex (n + 1 + 1) (n + 1) n
+      (by simp) (by simp)).mp (Q.complex_exactAt_succ n)
+    simp only [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor',
+      prependComplex_d_succ S Q (n+2), prependComplex_d_succ S Q (n+1)]
+    simpa [HomologicalComplex.sc', HomologicalComplex.shortComplexFunctor', prependComplex, prependDifferential, prependObject] using h
+
+private def spliceAugmentation :
+    prependComplex S Q ⟶ (ChainComplex.single₀ C).obj S.X₃ :=
+  (ChainComplex.toSingle₀Equiv _ _).symm ⟨S.g, by
+    rw [prependComplex_d_succ]
+    change (Q.π.f 0 ≫ S.f) ≫ S.g = 0
+    rw [Category.assoc, S.zero, comp_zero]⟩
+
+/-- Prepend the projective middle term of a short exact sequence to a resolution
+of its kernel, with the original epi as the augmentation. -/
+private def prependResolution (hS : S.ShortExact) [Projective S.X₂] :
+    ProjectiveResolution S.X₃ where
+  complex := prependComplex S Q
+  projective n := by
+    cases n with
+    | zero => exact inferInstanceAs (Projective S.X₂)
+    | succ n => exact Q.projective n
+  π := spliceAugmentation S Q
+  quasiIso := ⟨fun n => by
+    cases n with
+    | zero =>
+      rw [ChainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros']
+      · simp only [HomologicalComplex.shortComplexFunctor', prependComplex_d_succ S Q 0,
+          spliceAugmentation, ChainComplex.toSingle₀Equiv_symm_apply_f_zero]
+        simpa [prependComplex, prependDifferential, prependObject] using
+          And.intro (prepend_exact₀ S Q hS) hS.epi_g
+      all_goals rfl
+    | succ n =>
+      apply (quasiIsoAt_iff_exactAt' _ _ (ChainComplex.exactAt_succ_single_obj _ _)).mpr
+      exact prependComplex_exactAt_succ S Q hS n⟩
+
+@[simp] private theorem prependResolution_d_one_zero (hS : S.ShortExact) [Projective S.X₂] :
+    (prependResolution S Q hS).complex.d 1 0 = Q.π.f 0 ≫ S.f :=
+  prependComplex_d_succ S Q 0
+
+@[simp] private theorem prependResolution_d_shifted (hS : S.ShortExact) [Projective S.X₂] (n : ℕ) :
+    (prependResolution S Q hS).complex.d (n + 1 + 1) (n + 1) = Q.complex.d (n + 1) n :=
+  prependComplex_d_succ S Q (n+1)
+
+@[simp] private theorem prependResolution_π_zero (hS : S.ShortExact) [Projective S.X₂] :
+    (prependResolution S Q hS).π.f 0 = S.g := by
+  exact ChainComplex.toSingle₀Equiv_symm_apply_f_zero _ _
+
+end
+
+end ProjectivePrepend
+
+open CategoryTheory.Limits ProjectivePrepend
+
+noncomputable section
+
+private def prependA1KernelResolution {r s : Nat} {W : Type}
+    [AddCommGroup W] [Module A1op W]
+    (f : (Fin r → A1op) →ₗ[A1op] (Fin s → A1op)) (g : (Fin s → A1op) →ₗ[A1op] W)
+    (h : LinearMap.range f = LinearMap.ker g)
+    (Q : ProjectiveResolution (ModuleCat.of A1op f.ker)) :
+    ProjectiveResolution (ModuleCat.of A1op g.ker) := by
+  let S := kernelToKernelSequence f g h
+  letI : Projective S.X₂ := (inferInstance : Projective (P r))
+  exact prependResolution S Q (kernelToKernelSequence_shortExact f g h)
+
+private def a1ResolutionP6 : ProjectiveResolution (ModuleCat.of A1op D5.ker) :=
+  prependA1KernelResolution D6 D5 D6_image_eq_D5_kernel (ProjectiveResolution.of _)
+
+private def a1ResolutionP5 : ProjectiveResolution (ModuleCat.of A1op D4.ker) :=
+  prependA1KernelResolution D5 D4 range_D5_eq_ker_D4 a1ResolutionP6
+
+private def a1ResolutionP4 : ProjectiveResolution (ModuleCat.of A1op D3.ker) :=
+  prependA1KernelResolution D4 D3 range_D4_eq_ker_D3 a1ResolutionP5
+
+private def a1ResolutionP3 : ProjectiveResolution (ModuleCat.of A1op D2.ker) :=
+  prependA1KernelResolution D3 D2 range_D3_eq_ker_D2 a1ResolutionP4
+
+private def a1ResolutionP2 : ProjectiveResolution (ModuleCat.of A1op D1.ker) :=
+  prependA1KernelResolution D2 D1 range_D2_eq_ker_D1 a1ResolutionP3
+
+private def a1ResolutionP1 : ProjectiveResolution (ModuleCat.of A1op augmentLinear.ker) :=
+  prependA1KernelResolution D1 augmentLinear range_D1_eq_ker_augment a1ResolutionP2
+
+/-- The projective resolution through the certified degree-six differential,
+followed by a projective resolution of its kernel. -/
+private def a1FullProjectiveResolution : ProjectiveResolution rightTrivialModule := by
+  let S := kernelSequence augment
+  letI : Projective S.X₂ := (inferInstance : Projective (P 1))
+  exact prependResolution S a1ResolutionP1 (kernelSequence_shortExact augment augment_surjective)
+
+private def legacySplicedYoneda : CochainComplex (ModuleCat F2) ℕ :=
+  a1FullProjectiveResolution.complex.linearYonedaObj F2 rightTrivialModule
+
+private theorem splice_diff_five_four :
+    a1FullProjectiveResolution.complex.d 5 4 = ModuleCat.ofHom D5 := by
+  simp [a1FullProjectiveResolution, a1ResolutionP1, a1ResolutionP2, a1ResolutionP3,
+    a1ResolutionP4, a1ResolutionP5, prependA1KernelResolution]
+  apply ModuleCat.hom_ext
+  rfl
+
+private theorem splice_diff_six_five :
+    a1FullProjectiveResolution.complex.d 6 5 = ModuleCat.ofHom D6 := by
+  simp [a1FullProjectiveResolution, a1ResolutionP1, a1ResolutionP2, a1ResolutionP3,
+    a1ResolutionP4, a1ResolutionP5, a1ResolutionP6, prependA1KernelResolution]
+  apply ModuleCat.hom_ext
+  rfl
+
+private theorem leftComp_D5_zero :
+    Linear.leftComp F2 rightTrivialModule (ModuleCat.ofHom D5 : P 4 ⟶ P 3) = 0 := by
+  apply LinearMap.ext
+  intro f
+  change (ModuleCat.ofHom D5 : P 4 ⟶ P 3) ≫ f = 0
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change f.hom (D5 x) = 0
+  have hx : D5 x ∈ D4.ker := range_D5_eq_ker_D4 ▸ LinearMap.mem_range_self D5 x
+  exact every_hom_P4_kills_kernel_D4 f.hom ⟨D5 x, hx⟩
+
+private theorem leftComp_D6_zero :
+    Linear.leftComp F2 rightTrivialModule (ModuleCat.ofHom D6 : P 4 ⟶ P 4) = 0 := by
+  apply LinearMap.ext
+  intro f
+  change (ModuleCat.ofHom D6 : P 4 ⟶ P 4) ≫ f = 0
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  change f.hom (D6 x) = 0
+  have hx : D6 x ∈ D5.ker := D6_image_eq_D5_kernel ▸ LinearMap.mem_range_self D6 x
+  exact every_hom_P5_kills_kernel_D5 f.hom ⟨D6 x, hx⟩
+
+private theorem linearYoneda_d_zero (K : ChainComplex (ModuleCat A1op) ℕ) (i j : ℕ)
+    (h : Linear.leftComp F2 rightTrivialModule (K.d j i) = 0) :
+    (K.linearYonedaObj F2 rightTrivialModule).d i j = 0 := by
+  rw [ChainComplex.linearYonedaObj_d, h]
+  rfl
+
+private theorem legacySplicedYoneda_incoming_zero :
+    legacySplicedYoneda.d 4 5 = 0 := by
+  exact linearYoneda_d_zero a1FullProjectiveResolution.complex 4 5
+    ((congrArg (fun f : P 4 ⟶ P 3 => Linear.leftComp F2 rightTrivialModule f)
+      splice_diff_five_four).trans leftComp_D5_zero)
+
+private theorem legacySplicedYoneda_outgoing_zero :
+    legacySplicedYoneda.d 5 6 = 0 := by
+  exact linearYoneda_d_zero a1FullProjectiveResolution.complex 5 6
+    ((congrArg (fun f : P 4 ⟶ P 4 => Linear.leftComp F2 rightTrivialModule f)
+      splice_diff_six_five).trans leftComp_D6_zero)
+
+private noncomputable def legacyExtFiveAsFreeHom :
+    ((_root_.Ext F2 (ModuleCat A1op) 5).obj (Opposite.op rightTrivialModule)).obj rightTrivialModule ≅
+      ModuleCat.of F2 (P 4 ⟶ rightTrivialModule) := by
+  let Y := legacySplicedYoneda
+  let S := Y.sc' 4 5 6
+  have hf : S.f = 0 := legacySplicedYoneda_incoming_zero
+  have hg : S.g = 0 := legacySplicedYoneda_outgoing_zero
+  exact a1FullProjectiveResolution.isoExt 5 rightTrivialModule ≪≫
+    Y.homologyIsoSc' 4 5 6 (ComplexShape.prev_eq' _ rfl) (ComplexShape.next_eq' _ rfl) ≪≫
+    (ShortComplex.HomologyData.ofZeros S hf hg).left.homologyIso
+
+/-- The original left-derived Ext functor has dimension four in degree five.
+The proof computes degree-five cohomology of the spliced resolution. -/
+theorem a1op_legacy_ext_five_finrank :
+    Module.finrank F2
+      (((_root_.Ext F2 (ModuleCat A1op) 5).obj (Opposite.op rightTrivialModule)).obj
+        rightTrivialModule : ModuleCat F2) = 4 := by
+  let h := legacyExtFiveAsFreeHom.toLinearEquiv.trans
+    (ModuleCat.homLinearEquiv : (P 4 ⟶ rightTrivialModule) ≃ₗ[F2]
+      ((Fin 4 → A1op) →ₗ[A1op] F2))
+  exact h.finrank_eq.trans (finrank_hom_free 4)
+
+end
 
 end SKEFTHawking.A1
