@@ -316,6 +316,137 @@ theorem checkStarSignatures_of_anchored {width : Nat} {anchor : Signature → Na
     if_neg hstar.thirdNonzero, List.all_eq_true, decide_eq_true_eq] at hpair
   exact hpair c.observables (mem_groupedObservables_iff.mpr ⟨c, hc, rfl, rfl⟩)
 
+/-- An XOR projection with one coefficient per listed detector bit. -/
+def xorDetectorProjection (coefficients : List (Nat × Nat)) (mask : Nat) : Nat :=
+  coefficients.foldr
+    (fun (bit, coefficient) result => if mask.testBit bit then coefficient ^^^ result else result)
+    0
+
+theorem xorDetectorProjection_xor (coefficients : List (Nat × Nat)) (a b : Nat) :
+    xorDetectorProjection coefficients (a ^^^ b) =
+      xorDetectorProjection coefficients a ^^^ xorDetectorProjection coefficients b := by
+  induction coefficients with
+  | nil => simp [xorDetectorProjection]
+  | cons head tail ih =>
+    obtain ⟨bit, coefficient⟩ := head
+    simp only [xorDetectorProjection, List.foldr_cons] at ih ⊢
+    rw [Nat.testBit_xor, ih]
+    cases ha : a.testBit bit <;> cases hb : b.testBit bit <;> simp only [Bool.false_xor,
+      Bool.true_xor, Bool.not_false, Bool.not_true, Bool.false_eq_true, if_true, if_false]
+    · rw [← Nat.xor_assoc, Nat.xor_comm coefficient _, Nat.xor_assoc]
+    · rw [Nat.xor_assoc]
+    · rw [Nat.xor_assoc, ← Nat.xor_assoc _ coefficient, Nat.xor_comm _ coefficient,
+        Nat.xor_assoc coefficient, ← Nat.xor_assoc coefficient coefficient, Nat.xor_self,
+        Nat.zero_xor]
+
+private theorem xorDetectorProjection_zero (coefficients : List (Nat × Nat)) :
+    xorDetectorProjection coefficients 0 = 0 := by
+  simpa only [Nat.xor_self] using xorDetectorProjection_xor coefficients 0 0
+
+private def setBitsDescending (mask : Nat) : List Nat :=
+  if h : mask = 0 then [] else
+    let high := mask.log2
+    high :: setBitsDescending (mask % 2 ^ high)
+termination_by mask
+decreasing_by
+  exact Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos _))
+    ((Nat.le_log2 (by assumption)).mp (Nat.le_refl _))
+
+private theorem mem_setBitsDescending (mask index : Nat) :
+    index ∈ setBitsDescending mask ↔ mask.testBit index = true := by
+  rw [setBitsDescending]
+  split
+  · rename_i h
+    simp [h]
+  · rename_i h
+    have ht := mem_setBitsDescending (mask % 2 ^ mask.log2) index
+    simp only [List.mem_cons, ht, Nat.testBit_mod_two_pow, Bool.and_eq_true, decide_eq_true_eq]
+    rcases Nat.lt_trichotomy index mask.log2 with hlt | heq | hgt
+    · simp [hlt, Nat.ne_of_lt hlt]
+    · subst index
+      simp [Nat.testBit_log2 h]
+    · have hbit := Nat.testBit_lt_two_pow ((Nat.log2_lt h).mp hgt)
+      simp [hbit, Nat.ne_of_gt hgt]
+termination_by mask
+decreasing_by
+  exact Nat.lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos _))
+    ((Nat.le_log2 (by assumption)).mp (Nat.le_refl _))
+
+private def sparseAnchoredLeafPool (width : Nat) (groups : Std.TreeMap Nat (List Signature))
+    (hub : Signature) : List Signature :=
+  (setBitsDescending hub.detectors).flatMap fun bit =>
+    if bit < width then groups.getD bit [] else []
+
+private theorem mem_sparseAnchoredLeafPool_of_subset {width : Nat} {anchor : Signature → Nat}
+    {signatures : List Signature} {hub leaf : Signature}
+    (hm : leaf ∈ signatures) (hw : anchor leaf < width)
+    (hbit : leaf.detectors.testBit (anchor leaf) = true)
+    (hs : leaf.detectors &&& hub.detectors = leaf.detectors) :
+    leaf ∈ sparseAnchoredLeafPool width (groupedAnchors anchor signatures) hub := by
+  have hh := congrArg (fun n => n.testBit (anchor leaf)) hs
+  simp only [Nat.testBit_and, hbit, Bool.true_and] at hh
+  exact List.mem_flatMap.mpr
+    ⟨anchor leaf, (mem_setBitsDescending _ _).mpr hh, by
+      simp only [if_pos hw, mem_groupedAnchors_iff, hm, and_self]⟩
+
+/-- Verify the anchor ID of each nonzero detector mask in the signature pool. -/
+def checkLinearStarAnchors (width : Nat) (anchor : Signature → Nat)
+    (signatures : List Signature) : Bool :=
+  signatures.all fun leaf => decide (leaf.detectors = 0 ∨
+    anchor leaf < width ∧ leaf.detectors.testBit (anchor leaf) = true)
+
+/-- Check each nominated hub against every eligible leaf in the original signature pool. -/
+def checkLinearAnchoredStarShard (width : Nat) (anchor : Signature → Nat)
+    (coefficients : Nat → List (Nat × Nat)) (signatures hubs : List Signature) : Bool :=
+  let groups := groupedAnchors anchor signatures
+  hubs.all fun hub =>
+    let project := xorDetectorProjection (coefficients hub.detectors)
+    decide (project hub.detectors = hub.observables) &&
+    ((sparseAnchoredLeafPool width groups hub).filter (eligibleStarLeaf hub)).all fun leaf =>
+      decide (project leaf.detectors = leaf.observables)
+
+/-- A hub-specific linear rule checks each hub and its eligible leaves. -/
+def checkLinearAnchoredStars (width : Nat) (anchor : Signature → Nat)
+    (coefficients : Nat → List (Nat × Nat)) (signatures : List Signature) : Bool :=
+  checkLinearStarAnchors width anchor signatures &&
+    checkLinearAnchoredStarShard width anchor coefficients signatures signatures
+
+theorem checkStarSignatures_of_linearStarShards {width : Nat} {anchor : Signature → Nat}
+    {coefficients : Nat → List (Nat × Nat)} {signatures : List Signature}
+    {shards : List (List Signature)}
+    (hanchors : checkLinearStarAnchors width anchor signatures = true)
+    (hcover : signatures ⊆ shards.flatten)
+    (hchecks : ∀ hubs ∈ shards,
+      checkLinearAnchoredStarShard width anchor coefficients signatures hubs = true) :
+    checkStarSignatures signatures = true := by
+  rw [checkStarSignatures_iff]
+  simp only [checkLinearStarAnchors, List.all_eq_true, decide_eq_true_eq] at hanchors
+  intro hub hhub a ha b hb c hc hstar
+  obtain ⟨hubs, hknown, hhere⟩ := List.mem_flatten.mp (hcover hhub)
+  have hcheck := hchecks hubs hknown
+  simp only [checkLinearAnchoredStarShard, Bool.and_eq_true, List.all_eq_true,
+    decide_eq_true_eq, List.mem_filter, eligibleStarLeaf] at hcheck
+  have covers (leaf : Signature) (hm : leaf ∈ signatures) (hnz : leaf.detectors ≠ 0)
+      (hsub : leaf.detectors &&& hub.detectors = leaf.detectors) :
+      leaf ∈ sparseAnchoredLeafPool width (groupedAnchors anchor signatures) hub ∧
+        leaf.detectors ≠ 0 ∧ leaf.detectors &&& hub.detectors = leaf.detectors := by
+    obtain ⟨hw, hbit⟩ := (hanchors leaf hm).resolve_left hnz
+    exact ⟨mem_sparseAnchoredLeafPool_of_subset hm hw hbit hsub, hnz, hsub⟩
+  obtain ⟨hhubMap, hleafMap⟩ := hcheck hub hhere
+  have hA := hleafMap a (covers a ha hstar.firstNonzero hstar.firstSubset)
+  have hB := hleafMap b (covers b hb hstar.secondNonzero hstar.secondSubset)
+  have hC := hleafMap c (covers c hc hstar.thirdNonzero hstar.disjoint_union.1)
+  have hzero := congrArg (xorDetectorProjection (coefficients hub.detectors)) hstar.zero_detector_xor
+  simpa only [xorDetectorProjection_xor, xorDetectorProjection_zero, hhubMap, hA, hB, hC] using hzero
+
+theorem checkStarSignatures_of_linearAnchored {width : Nat} {anchor : Signature → Nat}
+    {coefficients : Nat → List (Nat × Nat)} {signatures : List Signature}
+    (h : checkLinearAnchoredStars width anchor coefficients signatures = true) :
+    checkStarSignatures signatures = true := by
+  obtain ⟨ha, hs⟩ := Bool.and_eq_true_iff.mp h
+  exact checkStarSignatures_of_linearStarShards (shards := [signatures]) ha
+    (fun _ hin => by simpa using hin) (by simpa using hs)
+
 namespace Calibration
 
 private def starTestEvent (position detectors observables : Nat) : Event :=
@@ -366,6 +497,33 @@ theorem anchored_star_checks_anchor_coverage :
 theorem anchored_star_rejects_logical :
     checkAnchoredStarSignatures 3 calibrationAnchor
       (logicalStarContract.events.map Event.signature) = false := by
+  decide +kernel
+
+private def linearStarControlCoefficients (_ : Nat) : List (Nat × Nat) := [(0, 2), (1, 4), (2, 1)]
+
+private def benignLinearStarControl : List Signature :=
+  [starNeutral, starFirst, starSecond, starThird, starHub].map Event.signature
+
+theorem linear_anchored_star_accepts_benign :
+    checkLinearAnchoredStars 3 calibrationAnchor linearStarControlCoefficients
+      benignLinearStarControl = true := by
+  decide +kernel
+
+theorem linear_anchored_star_refuses_changed_leaf :
+    checkLinearAnchoredStars 3 calibrationAnchor linearStarControlCoefficients
+      ([starNeutral, starFirst, starSecond, starChangedThird, starHub].map Event.signature) =
+        false := by
+  decide +kernel
+
+theorem linear_anchored_star_refuses_uncovered_anchor :
+    checkLinearAnchoredStars 3 (fun _ => 3) linearStarControlCoefficients
+      benignLinearStarControl = false := by
+  decide +kernel
+
+theorem linear_anchored_star_refuses_missing_hub_certificate :
+    checkLinearAnchoredStars 3 calibrationAnchor
+      (fun hub => if hub = 7 then [] else linearStarControlCoefficients hub)
+      benignLinearStarControl = false := by
   decide +kernel
 
 end Calibration
