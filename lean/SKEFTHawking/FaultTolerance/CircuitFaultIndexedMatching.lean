@@ -11,29 +11,6 @@ shards with different observables causes rejection.
 
 namespace SKEFTHawking.FaultTolerance.CircuitFaultDistance
 
-/-- An XOR projection with one coefficient per listed detector bit. -/
-def xorDetectorProjection (coefficients : List (Nat × Nat)) (mask : Nat) : Nat :=
-  coefficients.foldr
-    (fun (bit, coefficient) result => if mask.testBit bit then coefficient ^^^ result else result)
-    0
-
-theorem xorDetectorProjection_xor (coefficients : List (Nat × Nat)) (a b : Nat) :
-    xorDetectorProjection coefficients (a ^^^ b) =
-      xorDetectorProjection coefficients a ^^^ xorDetectorProjection coefficients b := by
-  induction coefficients with
-  | nil => simp [xorDetectorProjection]
-  | cons head tail ih =>
-    obtain ⟨bit, coefficient⟩ := head
-    simp only [xorDetectorProjection, List.foldr_cons] at ih ⊢
-    rw [Nat.testBit_xor, ih]
-    cases ha : a.testBit bit <;> cases hb : b.testBit bit <;> simp only [Bool.false_xor,
-      Bool.true_xor, Bool.not_false, Bool.not_true, Bool.false_eq_true, if_true, if_false]
-    · rw [← Nat.xor_assoc, Nat.xor_comm coefficient _, Nat.xor_assoc]
-    · rw [Nat.xor_assoc]
-    · rw [Nat.xor_assoc, ← Nat.xor_assoc _ coefficient, Nat.xor_comm _ coefficient,
-        Nat.xor_assoc coefficient, ← Nat.xor_assoc coefficient coefficient, Nat.xor_self,
-        Nat.zero_xor]
-
 /-- A precomputed projected signature together with its unprojected detector mask. -/
 structure IndexedMatchingSignature where
   fullDetectors : Nat
