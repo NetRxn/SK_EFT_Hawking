@@ -865,15 +865,19 @@ theorem:
 \label{eq:iw-contraction}
 \end{equation}
 (\texttt{OnsagerContraction.contraction\_rescaling} composed with the
-structure's \texttt{AA\_comm} field), and the contracted $G$-sector
-remains abelian (\texttt{contraction\_GG\_still\_zero}). The
-$\varepsilon \to 0$ limit is the contraction to the Heisenberg--Onsager
-loop algebra, with an emanant $\mathfrak{su}(2)$ on the
-Gioia--Thorngren Weyl doublet (\texttt{GTWeylDoublet},
-\dtwoGtWeylDoubletThms{} theorems). The fourth homotopy group
-$\pi_4(\mathrm{SU}(2)) = \mathbb{Z}_2$ is the Witten
-anomaly~\cite{Witten1982}, and it embeds in $\mathbb{Z}_{16}$ at the
-element $8$.
+structure's \texttt{AA\_comm} field). The rescaled $G$-sector remains
+abelian (\texttt{contraction\_GG\_still\_zero}). With $A'_m=\varepsilon A_m$
+and $G'_n=\varepsilon^2G_n$, the $A$--$A$ coefficient stays $4$ and the
+$G$--$A$ coefficient acquires a factor $\varepsilon^2$.
+
+The positive Weyl node has projected charges $Z$ and
+$\cos K\,Z+\sin K\,X$ on its Nambu factor~\cite[Sec.~III, Eqs.~(10)--(13)]{GioiaThorngrenPRL2026}.
+\texttt{OnsagerWeylNode.positiveNode\_lieClosure} proves that the associated
+skew-Hermitian matrices generate $\mathfrak{su}(2)$ over $\mathbb{R}$
+when $\sin K\ne0$. At zero sine the Lie algebra is a one-dimensional
+abelian line. The Witten anomaly concerns the continuum chiral
+representation~\cite{Witten1982,GioiaThorngrenPRL2026}.
+The Pin$^+$ $\mathbb{Z}_{16}$ classification is a separate bordism statement.
 
 We are obliged to say what is not proved. The library does \emph{not}
 contain the Davies isomorphism $\mathfrak{O} \cong L(\mathfrak{sl}_2)$;

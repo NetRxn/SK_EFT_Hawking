@@ -82,7 +82,7 @@
   - Davies isomorphism statement, abelian G-subalgebra, G antisymmetry
   - `ChevalleyInvolution`, `LoopAlgebraSl2`, embedding verification
   - Infinite-dimensionality, coefficient relationships, representation theory
-  - Gioia-Thorngren connection, Onsager→su(2) contraction statement
+  - Gioia–Thorngren operator labels and Dolan–Grady coefficient conventions
 - [x] Formulas in `formulas.py`: onsager_dg_relation, onsager_davies_commutator, onsager_chevalley_embedding, onsager_dimension
 - [x] Constants in `constants.py`: ONSAGER_ALGEBRA parameters
 - [x] Tests in `tests/test_onsager.py` (30 tests, all pass)

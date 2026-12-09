@@ -69,9 +69,9 @@ On an L=8 lattice (512 k-points), the commutator norm is at machine epsilon (~10
 The Onsager algebra O — discovered in the exact solution of the 2D Ising model — is formalized for the first time in any proof assistant:
 
 - **Dolan-Grady presentation** (24 theorems): two generators A_0, A_1 with cubic relations [A_0, [A_0, [A_0, A_1]]] = 16[A_0, A_1]
-- **Davies isomorphism**: connects to infinite-generator {A_m, G_n} presentation
-- **Chevalley embedding**: O embeds into the loop algebra L(sl_2) as the theta-fixed subalgebra
-- **Inonu-Wigner contraction** (12 theorems): O contracts to su(2) as epsilon -> 0, encoding the Witten anomaly on the lattice
+- **Davies presentation**: encodes the relations for the infinite family {A_m, G_n}
+- **Chevalley formulas**: verifies coefficient identities for the loop algebra L(sl_2)
+- **Davies rescaling** (12 theorems): the rescaled commutator carries an epsilon-squared coefficient in the original G labels
 
 ### Why it matters
 
