@@ -4436,6 +4436,8 @@ import SKEFTHawking.TopologicalBand.SphereAreaTorusFlux
 import SKEFTHawking.TopologicalBand.HaldaneContinuumField
 import SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy
 import SKEFTHawking.TopologicalBand.HaldaneContinuumChern
+import SKEFTHawking.TopologicalBand.WilsonDiracTrivial
+import SKEFTHawking.TopologicalBand.WilsonDiracPositive
 import SKEFTHawking.TopologicalBand.OccupiedPauliArea
 -- Model-independent machinery for concrete FHS lattice-Chern computations, promoted out of
 -- GrapheneBand.HaldaneWitness on 2026-07-29 so a square-lattice (QWZ) spike need not import a
