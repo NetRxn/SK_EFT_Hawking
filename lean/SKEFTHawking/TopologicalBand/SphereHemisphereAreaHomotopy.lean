@@ -510,7 +510,6 @@ private theorem contDiff_duffy {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   unfold duffy segment
   fun_prop
 
-set_option maxHeartbeats 1000000 in
 theorem triangleHemisphereHomotopy_regular
     {f : Plane → Space} {p q r : Plane} {u a b c : Space} {τ s t : ℝ}
     (hf : ContDiffAt ℝ 2 f (duffy p q r s t))
