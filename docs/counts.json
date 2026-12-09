@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-08T21:13:26.053175",
+  "generated": "2026-12-08T21:28:04.525633",
   "lean_deps_source": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/lean/lean_deps.json",
   "lean": {
-    "total_declarations": 46537,
-    "theorems_total": 25792,
-    "theorems_substantive": 25766,
+    "total_declarations": 46538,
+    "theorems_total": 25793,
+    "theorems_substantive": 25767,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 25699,
+    "theorems_kernel_substantive": 25700,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,

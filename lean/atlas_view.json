@@ -1207,6 +1207,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.A1.a1op_legacy_ext_five_finrank",
+      "module": "SKEFTHawking.A1ExtFiveDerived",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.A1.all_dual_coboundaries_vanish",
       "module": "SKEFTHawking.A1ExtSubstantive",
       "atlas_kind": "TRUE",
@@ -2023,7 +2032,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.A1.fpfe_div",
@@ -237940,7 +237949,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25792,
+    "theorem_nodes": 25793,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -237951,7 +237960,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25387,
+      "TRUE:PROVED": 25388,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
