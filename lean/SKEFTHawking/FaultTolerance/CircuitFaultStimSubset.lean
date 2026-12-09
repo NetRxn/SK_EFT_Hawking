@@ -8,7 +8,8 @@ comment. The accepted instructions are R, RX, CX, M, MX, TICK, DETECTOR,
 OBSERVABLE_INCLUDE, X_ERROR, Z_ERROR, DEPOLARIZE1 and DEPOLARIZE2. Noise
 channels require the literal `(0.001)`, and M/MX accept it for noisy readout
 or take no argument for noiseless readout. DETECTOR may attach a nonempty,
-comma-separated list of unsigned decimal coordinates in parentheses. Whitespace
+comma-separated list of unsigned decimal coordinates in parentheses. Each
+coordinate has at most 63 digits, the Stim 1.16 numeric token limit. Whitespace
 may surround the coordinates and must separate the closing parenthesis from
 the targets. The normalized detector retains its ordered record lookbacks.
 Qubit indices are unsigned decimal integers from 0 through 16,777,215, the
@@ -128,7 +129,7 @@ private def lineTokens (line : List Char) : List (List Char) :=
 private def validDetectorCoordinate (coordinate : List Char) : Bool :=
   let digits := ((coordinate.dropWhile Char.isWhitespace).reverse.dropWhile
     Char.isWhitespace).reverse
-  !digits.isEmpty && digits.all Char.isDigit
+  !digits.isEmpty && decide (digits.length ≤ 63) && digits.all Char.isDigit
 
 private def parseAnnotatedDetector (tail : List Char) :
     Except StimSubsetProblem ExpandedInstruction := do
@@ -376,6 +377,13 @@ theorem raw_annotated_detector_still_checks_record_targets :
     parseStimSubset "M( 0.001) 0" = .error ⟨1, .invalidArgument "M("⟩ ∧
     parseStimSubset "DEPOLARIZE2(0.01) 0 1" =
       .error ⟨1, .invalidArgument "DEPOLARIZE2(0.01)"⟩ := by
+  decide +kernel
+
+theorem raw_detector_coordinate_digit_boundary :
+    parseStimSubset ("M 0\nDETECTOR( " ++ String.ofList (List.replicate 63 '0') ++ " ) rec[-1]") =
+      .ok [.measure .z false [0], .detector [1]] ∧
+    parseStimSubset ("M 0\nDETECTOR(" ++ String.ofList (List.replicate 64 '0') ++ ") rec[-1]") =
+      .error ⟨2, .invalidArgument "DETECTOR"⟩ := by
   decide +kernel
 
 end Calibration
