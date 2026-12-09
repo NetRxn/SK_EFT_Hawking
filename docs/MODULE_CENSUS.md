@@ -287,6 +287,7 @@ Nothing else belongs here.
 | `scripts/render_bundle_counts.py` | Per-bundle substrate counts, derived from the declared-apex closure. |
 | `scripts/render_paper_tables.py` | Render paper tables from per-paper `tables.py` specs (Phase 5v). |
 | `scripts/render_tracked_hypotheses.py` | Render docs/PERMANENT_TRACKED_HYPOTHESES.md from HYPOTHESIS_REGISTRY. |
+| `scripts/replay_acoustic_kerr_schild.py` | Exact coordinate replay of the rotating acoustic Kerr–Schild example. |
 | `scripts/repo_state_probe.py` | Live repo-state probe — the LIVE ANCHOR for an autonomous /goal loop (Move 1 of the Live-Anchor redesign; spec docs/dev-loops/LIVE_ANCHOR_REDESIGN_SPEC.md). |
 | `scripts/review_figures.py` | SK-EFT Hawking — Figure Review Pipeline |
 | `scripts/review_runner.py` | review_runner.py — Phase 6i Wave 7.2 bundle-aware review orchestrator |

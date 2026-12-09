@@ -262,13 +262,13 @@ private theorem gamma_hasDerivAt (b r dd : ℝ) (u du : ℝ → ℝ) (hr : 0 < r
     rw [gamma_eq b u x (du x) hx (hu x hx)]
 
 /-- Curvature sign is `∂ᵢ Γⱼ − ∂ⱼ Γᵢ + ΓᵢΓⱼ − ΓⱼΓᵢ`. -/
-def riemann (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (a k i j : Fin 4) : ℝ :=
+def coordinateRiemann (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (a k i j : Fin 4) : ℝ :=
   radialPartial (fun x => gamma b u x j a k) i r -
   radialPartial (fun x => gamma b u x i a k) j r +
   ((gamma b u r i * gamma b u r j) a k - (gamma b u r j * gamma b u r i) a k)
 
 def ricci (b : ℝ) (u : ℝ → ℝ) (r : ℝ) : Components :=
-  fun k j => ∑ a : Fin 4, riemann b u r a k a j
+  fun k j => ∑ a : Fin 4, coordinateRiemann b u r a k a j
 
 def mixedRicci (b : ℝ) (u : ℝ → ℝ) (r : ℝ) : Components :=
   inverse b r (u r) * ricci b u r
@@ -279,12 +279,12 @@ private def curvatureTable (b r u du ddu : ℝ) (a k i j : Fin 4) : ℝ :=
   (if i = 1 then D j a k else 0) - (if j = 1 then D i a k else 0) +
     ((G i * G j) a k - (G j * G i) a k)
 
-private theorem riemann_eq (b r dd : ℝ) (u du : ℝ → ℝ) (hr : 0 < r)
+private theorem coordinateRiemann_eq (b r dd : ℝ) (u du : ℝ → ℝ) (hr : 0 < r)
     (hu : ∀ x > 0, HasDerivAt u (du x) x) (hdu : HasDerivAt du dd r)
     (a k i j : Fin 4) :
-    riemann b u r a k i j = curvatureTable b r (u r) (du r) dd a k i j := by
+    coordinateRiemann b u r a k i j = curvatureTable b r (u r) (du r) dd a k i j := by
   have hD (a k i : Fin 4) := (gamma_hasDerivAt b r dd u du hr hu hdu i a k).deriv
-  simp only [riemann, curvatureTable, radialPartial, hD, gamma_eq b u r (du r) hr (hu r hr)]
+  simp only [coordinateRiemann, curvatureTable, radialPartial, hD, gamma_eq b u r (du r) hr (hu r hr)]
 
 /-- Every lower Ricci component is computed from the two radial derivatives of `u`. -/
 theorem ricci_eq (b r dd : ℝ) (u du : ℝ → ℝ) (hr : 0 < r)
@@ -296,7 +296,7 @@ theorem ricci_eq (b r dd : ℝ) (u du : ℝ → ℝ) (hr : 0 < r)
       ![![-f * p + b ^ 2 * d / r ^ 3, p, -b * d / r, 0],
         ![p, 0, 0, 0], ![-b * d / r, 0, r * d, 0], ![0, 0, 0, 0]] := by
   ext k j
-  simp only [ricci, riemann_eq b r dd u du hr hu hdu]
+  simp only [ricci, coordinateRiemann_eq b r dd u du hr hu hdu]
   fin_cases k <;> fin_cases j <;>
     simp (config := { decide := true }) [curvatureTable, gammaTable, gammaSlopeTable,
       Matrix.mul_apply, Fin.sum_univ_four] <;>
@@ -318,8 +318,8 @@ private theorem flatTime_hasDerivAt (r : ℝ) :
 
 /-- Positive-radius background curvature vanishes in every coordinate component. -/
 theorem background_flat (b r : ℝ) (hr : 0 < r) (a k i j : Fin 4) :
-    riemann b (fun _ => -1) r a k i j = 0 := by
-  rw [riemann_eq b r 0 _ (fun _ => 0) hr (fun x _ => flatTime_hasDerivAt x)
+    coordinateRiemann b (fun _ => -1) r a k i j = 0 := by
+  rw [coordinateRiemann_eq b r 0 _ (fun _ => 0) hr (fun x _ => flatTime_hasDerivAt x)
     (hasDerivAt_const r 0)]
   have h12 : curvatureTable b r (-1) 0 0 a k 1 2 = 0 := by
     fin_cases a <;> fin_cases k <;>
