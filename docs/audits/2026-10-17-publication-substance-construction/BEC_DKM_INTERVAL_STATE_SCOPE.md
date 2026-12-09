@@ -78,9 +78,10 @@ the displayed summable denominator majorant, so the omitted frequency
 response also has an analytic extension to $|z|<\Lambda$.
 
 For a finite-box cosine quadrature $f(x)=\cos(qx)$, boundedness and
-bounded first derivative give $S\leq2aNq^2$. A smooth compactly
-supported extension that agrees with this profile in a neighborhood
-of the closed box gives the same sector multiplier and derivative bound.
+bounded first derivative give $S\leq2aNq^2$. An ambient
+$C_c^\infty(\mathbb{R})$ extension equal to this profile near $[0,L]$
+gives the same sector multiplier and derivative bound. The wall
+form-domain argument above permits this full-box profile.
 Fabbri et al. report
 $q=7.3\pm0.2\,\mu\mathrm{m}^{-1}$ for their Bragg experiment. Use the
 upper wave number as a reference and $z/h=\nu+i/3\,\mathrm{kHz}$ with

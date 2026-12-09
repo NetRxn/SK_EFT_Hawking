@@ -189,7 +189,7 @@ A continuum convergence theorem and the Witten anomaly of the physical chiral do
   - Onsager algebra: DG_COEFF=16 connects to OnsagerAlgebra.lean
   - Reference dimension of su(2); the positive-node algebra is verified in Wave 1B.
   - Arithmetic of the order-two element in ℤ₁₆ (8 × 2 = 16).
-  - TPF pipeline: anomaly cancellation at 16 Majorana, connects to TPFEvasion.lean
+  - TPF reference arithmetic: `16 % 16 = 0`. Physical anomaly cancellation requires the TPF hypotheses.
   - GS violation bridge: 2 conditions violated
 
 - [x] `src/chirality/gioia_thorngren.py` — vectorized NumPy BdG pipeline:
