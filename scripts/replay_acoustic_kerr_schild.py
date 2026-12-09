@@ -1,0 +1,165 @@
+"""Exact coordinate replay of the rotating acoustic Kerr–Schild example."""
+
+from itertools import product
+
+import sympy as s
+
+
+def main():
+    v, phi, z = s.symbols("v phi z", real=True)
+    r = s.symbols("r", positive=True)
+    a, b, q = s.symbols("a b Q", real=True)
+    coords = (v, r, phi, z)
+    indices = range(4)
+
+    def normalize(expr):
+        return s.factor(s.cancel(expr))
+
+    def entrywise(matrix):
+        return matrix.applyfunc(normalize)
+
+    def d(expr, i):
+        return s.diff(expr, coords[i])
+
+    def metric(f):
+        return s.Matrix(
+            [
+                [b**2 / r**2 - f, 1, -b, 0],
+                [1, 0, 0, 0],
+                [-b, 0, r**2, 0],
+                [0, 0, 0, 1],
+            ]
+        )
+
+    def curvature(g):
+        inv = g.inv()
+        assert entrywise(inv * g) == s.eye(4) == entrywise(g * inv)
+        gamma = {
+            (i, j, k): normalize(
+                sum(
+                    inv[i, m] * (d(g[m, k], j) + d(g[m, j], k) - d(g[j, k], m))
+                    for m in indices
+                )
+                / 2
+            )
+            for i, j, k in product(indices, repeat=3)
+        }
+        riemann = {
+            (i, j, k, ell): normalize(
+                d(gamma[i, ell, j], k)
+                - d(gamma[i, k, j], ell)
+                + sum(
+                    gamma[i, k, m] * gamma[m, ell, j] - gamma[i, ell, m] * gamma[m, k, j]
+                    for m in indices
+                )
+            )
+            for i, j, k, ell in product(indices, repeat=4)
+        }
+        ricci = s.Matrix(4, 4, lambda j, ell: sum(riemann[i, j, i, ell] for i in indices))
+        return inv, gamma, riemann, entrywise(ricci)
+
+    eta = metric(1 + b**2 / r**2)
+    g = metric(1 + (b**2 - q) / r**2)
+    h = q / r**2
+    kv = s.Matrix([1, 0, 0, 0])
+    assert entrywise(g - eta - h * kv * kv.T) == s.zeros(4)
+
+    lab_coframe = s.Matrix(
+        [[1, 0, 0, 0], [-a / r, 1, 0, 0], [-b / r, 0, r, 0], [0, 0, 0, 1]]
+    )
+    lab_metric = lab_coframe.T * s.diag(-1, 1, 1, 1) * lab_coframe
+    shift = 1 / (1 - a / r)
+    ingoing_jac = s.eye(4)
+    ingoing_jac[0, 1], ingoing_jac[2, 1] = shift, b / r**2 * shift
+    assert entrywise(
+        ingoing_jac.T * g.subs(q, a**2 + b**2) * ingoing_jac - lab_metric
+    ) == s.zeros(4)
+    lab_update = lab_metric - s.diag(-1, 1, r**2, 1)
+    for i, minor in [(1, -(a**2) / r**2), (2, -(b**2))]:
+        assert normalize(lab_update.extract([0, i], [0, i]).det() - minor) == 0
+
+    radial_R = s.sqrt(r**2 + b**2)
+    t0 = s.Matrix([[1, -(r**2) / (r**2 + b**2), 0, 0]])
+    phi0 = s.Matrix([[0, -b / (r**2 + b**2), 1, 0]])
+    flat_jac = (t0 + b * phi0).col_join(s.Matrix([[0, s.diff(radial_R, r), 0, 0]]))
+    flat_jac = flat_jac.col_join(phi0).col_join(s.Matrix([[0, 0, 0, 1]]))
+    assert entrywise(
+        flat_jac.T * s.diag(-1, 1, radial_R**2, 1) * flat_jac - eta
+    ) == s.zeros(4)
+    assert normalize(flat_jac.det() - r / radial_R) == 0
+
+    eta_inv, eta_gamma, eta_riemann, _ = curvature(eta)
+    g_inv, g_gamma, _, ricci = curvature(g)
+    assert all(c == 0 for c in eta_riemann.values())
+    for inv, gamma in [(eta_inv, eta_gamma), (g_inv, g_gamma)]:
+        assert inv * kv == s.Matrix([0, 1, 0, 0])
+        assert all(gamma[i, 1, 1] == 0 for i in indices)
+
+    potential = h * kv
+    field = s.Matrix(4, 4, lambda i, j: d(potential[j], i) - d(potential[i], j))
+    raised = entrywise(eta_inv * field * eta_inv.T)
+    current = s.Matrix(
+        [
+            normalize(
+                sum(
+                    d(raised[j, i], j)
+                    + sum(
+                        eta_gamma[j, j, m] * raised[m, i]
+                        + eta_gamma[i, j, m] * raised[j, m]
+                        for m in indices
+                    )
+                    for j in indices
+                )
+            )
+            for i in indices
+        ]
+    )
+    expected_current = s.Matrix([-4 * q / r**4, 0, -8 * b * q / r**6, 0])
+    assert current == expected_current
+    mixed = entrywise(g_inv * ricci)
+    expected_ricci = s.diag(2 * q / r**4, 2 * q / r**4, -2 * q / r**4, 0)
+    expected_ricci[2, 0] = 4 * b * q / r**6
+    assert mixed == expected_ricci
+    assert current == -2 * mixed[:, 0]
+    scalar_gradient = eta_inv * s.Matrix([d(h, i) for i in indices])
+    box_h = normalize(sum(d(r * scalar_gradient[i], i) / r for i in indices))
+    assert normalize(box_h - 4 * q / r**4 - 8 * b**2 * q / r**6) == 0
+    assert normalize(box_h + (flat_jac * current)[0]) == 0
+    assert s.trace(mixed) == 2 * q / r**4
+    assert normalize(s.diff(h, r) ** 2 - 6 * (2 * q / (3 * r**4)) * h) == 0
+
+    # Independent scope and normalization controls.
+    generic_f = s.Function("f")(r)
+    _, _, _, bg_ricci = curvature(metric(generic_f))
+    assert normalize(bg_ricci[2, 2] + r * s.diff(generic_f, r) + 2 * b**2 / r**2) == 0
+    assert normalize(s.diff(1 + b**2 / r**2, r) + 2 * b**2 / r**3) == 0
+    assert normalize((t0 * eta_inv * t0.T)[0] + r**2 / (r**2 + b**2)) == 0
+    nu, m = s.symbols("nu m", real=True)
+    time = s.symbols("T", real=True)
+    phase = -nu * (time - b * phi) + m * phi
+    assert s.diff(phase, phi) == b * nu + m
+    assert (
+        normalize(
+            phase.subs({time: time + 2 * s.pi * b, phi: phi + 2 * s.pi})
+            - phase
+            - 2 * s.pi * m
+        )
+        == 0
+    )
+
+    assert current.subs(b, -b) == s.diag(1, 1, -1, 1) * current
+    assert current.subs(q, 0) == s.zeros(4, 1) and mixed.subs(q, 0) == s.zeros(4)
+    assert current.subs(b, 0)[2] == 0 and field.subs(b, 0)[1, 0] == -2 * q / r**3
+    sample = {q: 2, b: 1, r: 2}
+    assert current.subs(sample) == s.Matrix(
+        [-s.Rational(1, 2), 0, -s.Rational(1, 4), 0]
+    )
+    assert box_h.subs(sample) == s.Rational(3, 4)
+    assert s.trace(mixed).subs(sample) == s.Rational(1, 4)
+    print(
+        "Pullbacks, 256 flat curvature components, all four sourced identities, and controls passed."
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -170,6 +170,16 @@ the triangle's three vertices and two edges name real theorems in module docstri
 
 ---
 
+## Sourced acoustic Kerr–Schild certificate
+
+[Issue #253](https://github.com/NetRxn/SK_EFT_Hawking/issues/253) identifies the
+sourced classical analogue for the rotating acoustic flow against its locally
+flat ingoing reference. The [certificate and replay](../references/Acoustic_Kerr_Schild_Certificate.md)
+cover both pullbacks, the Maxwell–mixed-Ricci identity, the fixed-lab rank
+obstruction and the scoped background and exterior controls.
+
+---
+
 ## Bundle absorption
 
 Inherits the original Wave 1a/1b/2a mappings (`D1` + `F` flagship cross-bridge content; `D2/D3/L3/E1`

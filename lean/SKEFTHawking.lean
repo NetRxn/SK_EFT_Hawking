@@ -512,6 +512,7 @@ import SKEFTHawking.DoubleCopy.AcousticCartanTetrad
 import SKEFTHawking.DoubleCopy.AcousticChartLeviCivita
 import SKEFTHawking.DoubleCopy.AcousticTetradMaxwell
 import SKEFTHawking.DoubleCopy.AcousticPetrovOperator
+import SKEFTHawking.DoubleCopy.AcousticKerrSchild
 import SKEFTHawking.DoubleCopy.BCJNoGo
 import SKEFTHawking.DoubleCopy.PolaritonCrossBridge
 import SKEFTHawking.Schellekens.SpinBordism
