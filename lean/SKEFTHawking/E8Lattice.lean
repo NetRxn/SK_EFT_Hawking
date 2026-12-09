@@ -11,7 +11,8 @@ Verifies properties of the E8 Cartan matrix (already in Mathlib as CartanMatrix.
 The algebraic bound is σ ≡ 0 mod 8 (Serre). The jump from 8 to 16
 requires smooth topology (Freedman's E8 manifold has σ = 8).
 
-All proofs by native_decide or decide — no Aristotle needed.
+The determinant and diagonal facts use standard kernel axioms.
+Some auxiliary finite checks use `native_decide`.
 
 References:
   Bourbaki, "Lie Groups and Lie Algebras" Ch. 4-6, Plate VII
@@ -28,19 +29,36 @@ namespace SKEFTHawking
 
 /-! ## 1. E8 Cartan matrix properties -/
 
-/-
-The E8 Cartan matrix has determinant 1 (unimodular).
-This is the defining property that makes E8 a unimodular lattice.
+/-- Integral row combinations that put the E₈ Cartan matrix in upper-triangular form. -/
+private def e8EliminationRows : Matrix (Fin 8) (Fin 8) ℤ :=
+  !![1, 0, 0, 0, 0, 0, 0, 0;
+     0, 1, 0, 0, 0, 0, 0, 0;
+     1, 0, 2, 0, 0, 0, 0, 0;
+     2, 3, 4, 6, 0, 0, 0, 0;
+     2, 3, 4, 6, 5, 0, 0, 0;
+     2, 3, 4, 6, 5, 4, 0, 0;
+     2, 3, 4, 6, 5, 4, 3, 0;
+     2, 3, 4, 6, 5, 4, 3, 2]
 
-PROVIDED SOLUTION
-PROVIDED SOLUTION
-The 8×8 Leibniz formula has 8! = 40320 terms. Use cofactor expansion
-along row 0 (which has only 2 nonzero entries: E₈(0,0)=2, E₈(0,2)=-1).
-This reduces to two 7×7 determinants, which further reduce recursively.
-Alternatively, use row reduction: E8 → upper triangular with integer pivots.
--/
+/-- Both triangular determinants are 1440, so multiplicativity gives `det E₈ = 1`. -/
 theorem e8_det_one : CartanMatrix.E₈.det = 1 := by
-  rw [ ← Matrix.det_transpose ] ; exact by rw [ Matrix.det_apply' ] ; native_decide;
+  let T := e8EliminationRows * CartanMatrix.E₈
+  have lower : e8EliminationRows.BlockTriangular OrderDual.toDual := by
+    change ∀ i j : Fin 8, i < j → e8EliminationRows i j = 0
+    decide +kernel
+  have upper : T.BlockTriangular id := by
+    change ∀ i j : Fin 8, j < i → T i j = 0
+    decide +kernel
+  have rowDet : e8EliminationRows.det = 1440 := by
+    rw [Matrix.det_of_lowerTriangular _ lower]
+    decide +kernel
+  have triangularDet : T.det = 1440 := by
+    rw [Matrix.det_of_upperTriangular upper]
+    decide +kernel
+  change (e8EliminationRows * CartanMatrix.E₈).det = 1440 at triangularDet
+  rw [Matrix.det_mul, rowDet] at triangularDet
+  exact mul_left_cancel₀ (by norm_num : (1440 : ℤ) ≠ 0)
+    (triangularDet.trans (mul_one (1440 : ℤ)).symm)
 
 /-- det(E8) is a unit in Z, i.e., det = ±1. -/
 theorem e8_det_is_unit : IsUnit CartanMatrix.E₈.det := by
@@ -50,8 +68,8 @@ theorem e8_det_is_unit : IsUnit CartanMatrix.E₈.det := by
     An integral bilinear form Q is even iff Q(x,x) ∈ 2Z for all x,
     which for Cartan matrices means all diagonal entries are even. -/
 theorem e8_diagonal_all_two :
-    ∀ i : Fin 8, CartanMatrix.E₈ i i = 2 := by
-  intro i; fin_cases i <;> native_decide
+    ∀ i : Fin 8, CartanMatrix.E₈ i i = 2 :=
+  CartanMatrix.E₈_diag
 
 /-- All diagonal entries are even. -/
 theorem e8_diagonal_even :
@@ -62,10 +80,9 @@ theorem e8_diagonal_even :
 theorem e8_symmetric : CartanMatrix.E₈.transpose = CartanMatrix.E₈ := by
   native_decide
 
-/-! ## 2. Positive definiteness via leading principal minors (Sylvester's criterion)
+/-! ## 2. The first two leading principal minors
 
-The 8 leading principal minors of E8 are: 2, 3, 4, 5, 6, 4, 2, 1.
-All positive ⟹ positive definite ⟹ σ = 8 (all eigenvalues positive).
+The pinned ordering has first and second leading principal minors 2 and 4.
 -/
 
 /-- The 1×1 leading minor is 2 > 0. -/
@@ -157,7 +174,7 @@ theorem serre_mod_8_for_E8 : 8 ∣ (8 : ℤ) := dvd_refl 8
 /-! ## Module summary
 
 E8Lattice module: verification of E8 Cartan matrix properties.
-  - det(E8) = 1 PROVED (native_decide) — unimodular
+  - det(E8) = 1 by integral triangular elimination — unimodular
   - All diagonal entries = 2 PROVED — even
   - E8 symmetric PROVED
   - Leading minors positive (partial — minor_1, minor_2)
