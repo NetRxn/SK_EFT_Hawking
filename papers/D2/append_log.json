@@ -206,6 +206,17 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-bookkeeping-2026-12-09T05:51:33Z",
       "notes": "Issue #243. D2 now cites the proved positive-node charge closure in OnsagerWeylNode. The continuum anomaly still requires independent chiral-representation evidence."
+    },
+    {
+      "date": "2026-12-09T06:13:44Z",
+      "source_paper": "paper8_chirality_master",
+      "lift_action": "Prose-revision-bookkeeping",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-09T06:13:44Z",
+      "notes": "Issue #243. The source figure and caption now describe the positive Weyl-node Lie closure and the separate continuum anomaly input. Reviewed against the existing D2 module registration."
     }
   ]
 }

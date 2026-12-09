@@ -4714,9 +4714,9 @@ def fig_chirality_wall_three_pillars() -> go.Figure:
     Structured diagram showing:
       Pillar 1 (red): GS no-go — 9 conditions, 5 TPF violations
       Pillar 2 (blue): GT construction — [H,Q_A]=0, non-on-site, 1 Weyl
-      Pillar 3 (green): Z16 + Onsager — anomaly classification
+      Pillar 3 (green): Davies rescaling and conditional bordism.
 
-    With bridge connections between pillars.
+    The matrix result and continuum anomaly have distinct inputs.
 
     Lean: chirality_wall_assessment (ChiralityWallMaster.lean)
     """
@@ -4727,9 +4727,9 @@ def fig_chirality_wall_three_pillars() -> go.Figure:
         {'x': 0.15, 'color': COLORS['dissipative'], 'title': 'Pillar 1: No-Go',
          'items': ['GS: 9 conditions', '5 violated by TPF', '14 theorems (GS)', '12 theorems (TPF)']},
         {'x': 0.50, 'color': COLORS['Rb87'], 'title': 'Pillar 2: GT Construction',
-         'items': ['[H, Q_A] = 0 verified', 'Non-on-site (R=1)', '1 Weyl node', '56 theorems (Wave 2)']},
-        {'x': 0.85, 'color': COLORS['Na23'], 'title': 'Pillar 3: Anomaly',
-         'items': ['Onsager (DG=16)', 'O → su(2) contraction', 'Z16 axiom + A(1)', '87 theorems (W1+3)']},
+         'items': ['[H, Q_A] = 0 verified', 'Non-on-site (R=1)', 'Projected +K charges', 'su(2) for sin(K) ≠ 0']},
+        {'x': 0.85, 'color': COLORS['Na23'], 'title': 'Pillar 3: Algebra',
+         'items': ['Doubled charges: DG=16', 'Davies rescaling', 'Conditional Pin+ bordism', 'A(1) calculations']},
     ]
 
     for p in pillars:
@@ -4751,12 +4751,12 @@ def fig_chirality_wall_three_pillars() -> go.Figure:
         text='GS evasion', showarrow=True, arrowhead=2, arrowcolor='gray',
         font=dict(size=10, color='gray'))
     fig.add_annotation(x=0.67, y=0.50, ax=0.50 + 0.13, ay=0.50,
-        text='Anomaly protection', showarrow=True, arrowhead=2, arrowcolor='gray',
+        text='Charge algebra', showarrow=True, arrowhead=2, arrowcolor='gray',
         font=dict(size=10, color='gray'))
 
     # Summary bar
     fig.add_annotation(x=0.50, y=0.03,
-        text='<b>968 theorems | 0 axioms | 66 Lean modules | zero sorry | 273 Aristotle-proved</b>',
+        text='<b>The continuum anomaly requires the physical chiral representation.</b>',
         showarrow=False, font=dict(size=14, family=FONT['family']))
 
     fig.update_layout(

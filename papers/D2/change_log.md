@@ -104,3 +104,11 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: Issue #243. D2 now cites the proved positive-node charge closure in OnsagerWeylNode. The continuum anomaly still requires independent chiral-representation evidence.
+
+## 2026-12-09 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: `paper8_chirality_master`
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Issue #243. The source figure and caption now describe the positive Weyl-node Lie closure and the separate continuum anomaly input. Reviewed against the existing D2 module registration.

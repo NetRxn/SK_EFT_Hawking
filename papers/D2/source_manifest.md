@@ -14,7 +14,7 @@
 | `_phase6o_W2a_lean_only` | §3 | (unspecified) | (see mapping) | (missing) |
 | `paper10_modular_generation` | §2 | Lift-letter | (see mapping) | 2026-11-28T04:05:32Z |
 | `paper7_chirality_formal` | §4 | Lift-section | (see mapping) | 2026-12-09T05:41:28Z |
-| `paper8_chirality_master` | §4 | Lift-section | (see mapping) | 2026-12-09T05:41:29Z |
+| `paper8_chirality_master` | §4 | Lift-section | (see mapping) | 2026-12-09T06:13:44Z |
 | `paper9_sm_anomaly_drinfeld` | §3 | Lift-section | (see mapping) | 2026-08-13T01:09:57Z |
 
 ## Coverage notes

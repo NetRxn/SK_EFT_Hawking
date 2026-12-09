@@ -32,14 +32,15 @@ A unified project encompassing:
     * First Drinfeld double formalization: D(G), gauge emergence, chirality limitation.
 
   - Phase 5a (chirality wall formalization — Onsager algebra + Z₁₆ + GT):
-    * Onsager algebra: Dolan-Grady definition, Davies isomorphism, Chevalley
-      embedding into L(sl₂), contraction to su(2).
+    * Onsager algebra: Dolan–Grady and Davies presentations, Chevalley
+      coefficient identities, and scalar Davies rescaling.
     * Z₁₆ axiomatized framework: Pin⁺ bordism axiom, super-modular categories,
       16-fold way, chirality strengthening (mod 8 → mod 16), anomaly cancellation.
     * A(1) Steenrod subalgebra: 8-dim F₂-algebra, Adem relations, Ext→Z₁₆.
     * GT lattice chiral fermion: Pauli matrices, Wilson mass, BdG Hamiltonian,
-      [H,Q_A]=0 central theorem, non-on-site classification, Weyl doublet
-      Onsager→SU(2) emanant symmetry, Witten anomaly connection.
+      [H,Q_A]=0 central theorem, non-on-site classification, and the
+      positive-node charge Lie closure. The continuum chiral anomaly
+      requires an independent representation input.
 
   - Phase 5b (SM anomaly + Drinfeld center + modular generation + quantum group):
     * SM anomaly in Z₁₆: fermion data, anomaly index, hidden sector theorem.
