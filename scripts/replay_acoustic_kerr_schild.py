@@ -88,8 +88,8 @@ def main():
     ) == s.zeros(4)
     assert normalize(flat_jac.det() - r / radial_R) == 0
 
-    eta_inv, eta_gamma, eta_riemann, _ = curvature(eta)
-    g_inv, g_gamma, _, ricci = curvature(g)
+    eta_inv, eta_gamma, eta_riemann, eta_ricci = curvature(eta)
+    g_inv, g_gamma, g_riemann, ricci = curvature(g)
     assert all(c == 0 for c in eta_riemann.values())
     for inv, gamma in [(eta_inv, eta_gamma), (g_inv, g_gamma)]:
         assert inv * kv == s.Matrix([0, 1, 0, 0])
@@ -127,6 +127,52 @@ def main():
     assert normalize(box_h + (flat_jac * current)[0]) == 0
     assert s.trace(mixed) == 2 * q / r**4
     assert normalize(s.diff(h, r) ** 2 - 6 * (2 * q / (3 * r**4)) * h) == 0
+
+    # Full 4D Weyl tensor from the actual coordinate metric and Riemann tensor.
+    def weyl4(metric4, inverse4, riemann4, ricci4):
+        scalar4 = normalize(s.trace(inverse4 * ricci4))
+        return {(a, k, i, j): normalize(
+            sum(metric4[a, m] * riemann4[m, k, i, j] for m in indices)
+            - (metric4[a, i]*ricci4[k, j] - metric4[a, j]*ricci4[k, i]
+               - metric4[k, i]*ricci4[a, j] + metric4[k, j]*ricci4[a, i])/2
+            + scalar4*(metric4[a, i]*metric4[k, j]
+                       - metric4[a, j]*metric4[k, i])/6)
+            for a, k, i, j in product(indices, repeat=4)}
+
+    assert all(value == 0 for slots, value in g_riemann.items() if 3 in slots)
+    acoustic_weyl = weyl4(g, g_inv, g_riemann, ricci)
+    flat_weyl = weyl4(eta, eta_inv, eta_riemann, eta_ricci)
+    assert acoustic_weyl[3, 1, 3, 0] == -2*q/(3*r**4)
+    assert all(value == 0 for value in flat_weyl.values())
+    assert all(value.subs(q, 0) == 0 for value in acoustic_weyl.values())
+    for k, j in product(indices, repeat=2):
+        assert normalize(sum(g_inv[a, i]*acoustic_weyl[a, k, i, j]
+                             for a, i in product(indices, repeat=2))) == 0
+    assert acoustic_weyl[3, 1, 3, 0].subs({q: 2, b: 1, r: 2}) == -s.Rational(1, 12)
+    for bb in [0, 1, -1]:
+        assert acoustic_weyl[3, 1, 3, 0].subs({q: 1, b: bb, r: 2}) == -s.Rational(1, 24)
+    print("4D Weyl: W_zrzv=-2Q/(3r^4); flat/zero-Q tensors and all traces vanish")
+
+    # Independent coefficient solve for the pointwise Lorentz-null-cone lemma.
+    pairs = list((i, j) for i in indices for j in indices if i <= j)
+    coefficients = s.symbols("B0:10")
+    symmetric_form = s.zeros(4)
+    for (i, j), coefficient in zip(pairs, coefficients):
+        symmetric_form[i, j] = symmetric_form[j, i] = coefficient
+    eta_frame = s.diag(-1, 1, 1, 1)
+    null_witnesses = []
+    for i in [1, 2, 3]:
+        for sign in [-1, 1]:
+            vector = s.Matrix([1, 0, 0, 0])
+            vector[i] = sign
+            null_witnesses.append(vector)
+    null_witnesses += [s.Matrix(v) for v in [(5, 3, 4, 0), (5, 3, 0, 4), (5, 0, 3, 4)]]
+    assert all((v.T*eta_frame*v)[0] == 0 for v in null_witnesses)
+    equations = [(v.T*symmetric_form*v)[0] for v in null_witnesses]
+    coefficient_matrix, rhs = s.linear_eq_to_matrix(equations, coefficients)
+    assert rhs == s.zeros(9, 1) and coefficient_matrix.rank() == 9
+    assert coefficient_matrix.nullspace() == [s.Matrix([-1, 0, 0, 0, 1, 0, 0, 1, 0, 1])]
+    print("Pointwise cone algebra: nine exact null witnesses give rank9 and Lorentz-only kernel")
 
     # Independent intrinsic 2+1 replay, with no input from the Lean component table.
     def quotient_cotton(metric3):

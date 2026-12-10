@@ -35071,7 +35071,25 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.acoustic_weyl_nonzero",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.acoustic_weyl_zrzv",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.affine_radial_generator",
@@ -35098,10 +35116,19 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.background_ricci_angular",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.background_weyl_zero",
       "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -35117,6 +35144,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.coordinateRiemann_z",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.current_eq",
@@ -35144,6 +35180,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.gamma_lower_z",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.gamma_upper_z",
@@ -35218,6 +35263,24 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.null_cone_positive_proportional",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.null_cone_proportional",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.quotient_connection",
       "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
       "atlas_kind": "TRUE",
@@ -35260,7 +35323,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.scalar_source",
@@ -35297,6 +35360,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.weyl_product_trace",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticMaxwell.HasCoordinateDerivativesAt.angular",
@@ -238705,7 +238777,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25877,
+    "theorem_nodes": 25885,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -238716,7 +238788,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25472,
+      "TRUE:PROVED": 25480,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
