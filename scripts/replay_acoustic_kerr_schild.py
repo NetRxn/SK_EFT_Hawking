@@ -153,6 +153,27 @@ def main():
         assert acoustic_weyl[3, 1, 3, 0].subs({q: 1, b: bb, r: 2}) == -s.Rational(1, 24)
     print("4D Weyl: W_zrzv=-2Q/(3r^4); flat/zero-Q tensors and all traces vanish")
 
+    # Independent coefficient solve for the pointwise Lorentz-null-cone lemma.
+    pairs = list((i, j) for i in indices for j in indices if i <= j)
+    coefficients = s.symbols("B0:10")
+    symmetric_form = s.zeros(4)
+    for (i, j), coefficient in zip(pairs, coefficients):
+        symmetric_form[i, j] = symmetric_form[j, i] = coefficient
+    eta_frame = s.diag(-1, 1, 1, 1)
+    null_witnesses = []
+    for i in [1, 2, 3]:
+        for sign in [-1, 1]:
+            vector = s.Matrix([1, 0, 0, 0])
+            vector[i] = sign
+            null_witnesses.append(vector)
+    null_witnesses += [s.Matrix(v) for v in [(5, 3, 4, 0), (5, 3, 0, 4), (5, 0, 3, 4)]]
+    assert all((v.T*eta_frame*v)[0] == 0 for v in null_witnesses)
+    equations = [(v.T*symmetric_form*v)[0] for v in null_witnesses]
+    coefficient_matrix, rhs = s.linear_eq_to_matrix(equations, coefficients)
+    assert rhs == s.zeros(9, 1) and coefficient_matrix.rank() == 9
+    assert coefficient_matrix.nullspace() == [s.Matrix([-1, 0, 0, 0, 1, 0, 0, 1, 0, 1])]
+    print("Pointwise cone algebra: nine exact null witnesses give rank9 and Lorentz-only kernel")
+
     # Independent intrinsic 2+1 replay, with no input from the Lean component table.
     def quotient_cotton(metric3):
         ids = range(3)
