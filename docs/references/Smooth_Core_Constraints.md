@@ -152,7 +152,9 @@ Two fixed-law controls fail:
 * A fixed differentiable strictly increasing barotropic law `p=P(ε)` cannot
   even preserve the exterior open collar: `p=0` there but
   `ε′=−8Q²R/[b²(R²−b²)³]≠0`, so `0=p′=P′(ε)ε′` is impossible
-  if `P′>0`. The simple law `p=c_s² ε`, `c_s²>0`, fails already at a
+  if `P′>0`. More generally, strict monotonicity itself forbids P from
+  being zero on the varying-density interval, even if its derivative vanishes
+  at isolated points. The simple law `p=c_s² ε`, `c_s²>0`, fails already at a
   single positive-density collar point. Taking `c_s²=0` returns the
   pressureless case and does not cure the fixed-positive-charge obstruction.
 
