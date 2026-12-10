@@ -35047,6 +35047,24 @@
       "frontier_impact": 4
     },
     {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.acoustic_cotton_nonzero",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.acoustic_cotton_rvr",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.acoustic_mixedRicci",
       "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
       "atlas_kind": "TRUE",
@@ -35057,6 +35075,15 @@
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.affine_radial_generator",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.background_cotton_zero",
       "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -35119,6 +35146,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.gamma_upper_z",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.helical_phase_increment",
       "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
       "atlas_kind": "TRUE",
@@ -35174,6 +35210,24 @@
     },
     {
       "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.metric_mul_inverse",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.quotient_connection",
+      "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DoubleCopy.AcousticKerrSchild.quotient_curvature",
       "module": "SKEFTHawking.DoubleCopy.AcousticKerrSchild",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -238651,7 +238705,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25871,
+    "theorem_nodes": 25877,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -238662,7 +238716,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25466,
+      "TRUE:PROVED": 25472,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
