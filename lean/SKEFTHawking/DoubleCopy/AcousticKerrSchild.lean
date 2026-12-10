@@ -712,4 +712,170 @@ theorem background_cotton_zero (b r : ℝ) (hr : 0 < r) (i j k : Fin 3) :
     exact flat_schouten b x hx i j
   simp [quotientCotton, quotientCovariantSchouten, radialPartial, hD, flat_schouten b r hr]
 
+
+/-! ## Four-dimensional product Weyl tensor -/
+
+/-- The constant z factor also kills either lower connection slot. -/
+theorem gamma_lower_z (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (i a : Fin 4) :
+    gamma b u r i a 3 = 0 ∧ gamma b u r 3 a i = 0 := by
+  fin_cases i <;> fin_cases a <;>
+    simp [gamma, inverse, metric, radialPartial]
+
+/-- Actual coordinate curvature vanishes whenever a slot is the product z direction. -/
+theorem coordinateRiemann_z (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (a k i j : Fin 4)
+    (hz : a = 3 ∨ k = 3 ∨ i = 3 ∨ j = 3) :
+    coordinateRiemann b u r a k i j = 0 := by
+  have hL (x : ℝ) (i a : Fin 4) := (gamma_lower_z b u x i a).1
+  have hI (x : ℝ) (i a : Fin 4) := (gamma_lower_z b u x i a).2
+  rcases hz with h | h | h | h
+  · subst a
+    exact curvature_upper_z b u r k i j
+  · subst k
+    simp [coordinateRiemann, radialPartial, Matrix.mul_apply, hL]
+  · subst i
+    simp [coordinateRiemann, radialPartial, Matrix.mul_apply, hI]
+  · subst j
+    simp [coordinateRiemann, radialPartial, Matrix.mul_apply, hI]
+
+/-- Lower the first index of the metric-derived coordinate Riemann tensor. -/
+def lowerRiemann (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (a k i j : Fin 4) : ℝ :=
+  ∑ m : Fin 4, metric b r (u r) a m * coordinateRiemann b u r m k i j
+
+/-- Four-dimensional Weyl trace subtraction in the ingoing coordinate metric.
+The Ricci and scalar traces are computed from that same coordinate connection. -/
+def coordinateWeyl (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (a k i j : Fin 4) : ℝ :=
+  lowerRiemann b u r a k i j -
+    (metric b r (u r) a i * ricci b u r k j -
+     metric b r (u r) a j * ricci b u r k i -
+     metric b r (u r) k i * ricci b u r a j +
+     metric b r (u r) k j * ricci b u r a i) / 2 +
+    Matrix.trace (mixedRicci b u r) *
+      (metric b r (u r) a i * metric b r (u r) k j -
+       metric b r (u r) a j * metric b r (u r) k i) / 6
+
+/-- Product trace identity for the actual 4D metric, before specifying its lapse. -/
+theorem weyl_product_trace (b : ℝ) (u : ℝ → ℝ) (r : ℝ) :
+    coordinateWeyl b u r 3 1 3 0 =
+      -ricci b u r 1 0 / 2 + Matrix.trace (mixedRicci b u r) / 6 := by
+  have hR (a k j : Fin 4) : coordinateRiemann b u r a k 3 j = 0 :=
+    coordinateRiemann_z b u r a k 3 j (by simp)
+  have hZ (a j : Fin 4) : coordinateRiemann b u r a 3 a j = 0 :=
+    coordinateRiemann_z b u r a 3 a j (by simp)
+  simp [coordinateWeyl, lowerRiemann, metric, ricci, hR, hZ]
+  ring
+
+/-- The nonzero zrzv Weyl component is bound to the certified acoustic metric. -/
+theorem acoustic_weyl_zrzv (b q r : ℝ) (hr : 0 < r) :
+    coordinateWeyl b (acousticTime q) r 3 1 3 0 = -2 * q / (3 * r ^ 4) := by
+  have hRic : ricci b (acousticTime q) r 1 0 = 2 * q / r ^ 4 := by
+    have h := congrFun (congrFun (acoustic_mixedRicci b q r hr) 0) 0
+    simpa [mixedRicci, inverse, Matrix.mul_apply, Fin.sum_univ_four] using h
+  rw [weyl_product_trace, hRic, ricci_scalar b q r hr]
+  ring
+
+/-- Positive radius and amplitude make the 4D Weyl tensor nonzero at every point. -/
+theorem acoustic_weyl_nonzero (b q r : ℝ) (hr : 0 < r) (hq : 0 < q) :
+    coordinateWeyl b (acousticTime q) r 3 1 3 0 ≠ 0 := by
+  rw [acoustic_weyl_zrzv b q r hr]
+  exact ne_of_lt (div_neg_of_neg_of_pos
+    (mul_neg_of_neg_of_pos (by norm_num) hq) (by positivity))
+
+/-- All Weyl components of the actual flat reference vanish. -/
+theorem background_weyl_zero (b r : ℝ) (hr : 0 < r) (a k i j : Fin 4) :
+    coordinateWeyl b (fun _ ↦ -1) r a k i j = 0 := by
+  have hRic (i j : Fin 4) : ricci b (fun _ ↦ -1) r i j = 0 := by
+    simp [ricci, background_flat b r hr]
+  simp [coordinateWeyl, lowerRiemann, background_flat b r hr, hRic,
+    mixedRicci, Matrix.mul_apply, Matrix.trace]
+
+
+/-! ## Pointwise null-cone linear algebra -/
+
+/-- Evaluation of a symmetric coordinate matrix as a real quadratic form. -/
+def quadraticValue (B : Components) (x : Fin 4 → ℝ) : ℝ :=
+  ∑ i : Fin 4, ∑ j : Fin 4, B i j * x i * x j
+
+/-- Standard Lorentz form used only for the pointwise null-cone algebra. -/
+def lorentzReference : Components := minkowski
+
+private theorem cone_form_eq (B : Components) (hSym : ∀ i j, B i j = B j i)
+    (hCone : ∀ x, quadraticValue lorentzReference x = 0 → quadraticValue B x = 0) :
+    B = (-B 0 0) • lorentzReference := by
+  have h01p := hCone ![1, 1, 0, 0] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four])
+  have h01n := hCone ![1, -1, 0, 0] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four])
+  have h02p := hCone ![1, 0, 1, 0] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four])
+  have h02n := hCone ![1, 0, -1, 0] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four])
+  have h03p := hCone ![1, 0, 0, 1] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four])
+  have h03n := hCone ![1, 0, 0, -1] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four])
+  simp (config := { decide := true }) [quadraticValue, Fin.sum_univ_four] at
+    h01p h01n h02p h02n h03p h03n
+  have h01 : B 0 1 = 0 := by linarith [hSym 0 1]
+  have h02 : B 0 2 = 0 := by linarith [hSym 0 2]
+  have h03 : B 0 3 = 0 := by linarith [hSym 0 3]
+  have h10 : B 1 0 = 0 := by linarith [hSym 0 1]
+  have h20 : B 2 0 = 0 := by linarith [hSym 0 2]
+  have h30 : B 3 0 = 0 := by linarith [hSym 0 3]
+  have h11 : B 1 1 = -B 0 0 := by linarith
+  have h22 : B 2 2 = -B 0 0 := by linarith
+  have h33 : B 3 3 = -B 0 0 := by linarith
+  have h12p := hCone ![5, 3, 4, 0] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four]
+    norm_num)
+  have h13p := hCone ![5, 3, 0, 4] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four]
+    norm_num)
+  have h23p := hCone ![5, 0, 3, 4] (by
+    simp (config := { decide := true })
+      [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four]
+    norm_num)
+  simp (config := { decide := true }) [quadraticValue, Fin.sum_univ_four] at h12p h13p h23p
+  have h12 : B 1 2 = 0 := by linarith [hSym 1 2]
+  have h13 : B 1 3 = 0 := by linarith [hSym 1 3]
+  have h23 : B 2 3 = 0 := by linarith [hSym 2 3]
+  have h21 : B 2 1 = 0 := by linarith [hSym 1 2]
+  have h31 : B 3 1 = 0 := by linarith [hSym 1 3]
+  have h32 : B 3 2 = 0 := by linarith [hSym 2 3]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp (config := { decide := true }) [lorentzReference, minkowski, h01, h02, h03,
+      h10, h20, h30, h11, h22, h33, h12, h13, h23, h21, h31, h32]
+
+/-- A nonzero symmetric form vanishing on the Lorentz null cone is a nonzero
+scalar multiple of the Lorentz form. One-way cone containment already suffices. -/
+theorem null_cone_proportional (B : Components) (hSym : ∀ i j, B i j = B j i)
+    (hB : B ≠ 0)
+    (hCone : ∀ x, quadraticValue lorentzReference x = 0 → quadraticValue B x = 0) :
+    ∃ c : ℝ, c ≠ 0 ∧ B = c • lorentzReference := by
+  have h := cone_form_eq B hSym hCone
+  refine ⟨-B 0 0, ?_, h⟩
+  intro hc
+  apply hB
+  simpa [hc] using h
+
+/-- Positive spatial normalization selects the positive scalar. This hypothesis is
+explicit; the theorem does not construct a Lorentz coframe or prove its signature. -/
+theorem null_cone_positive_proportional (B : Components)
+    (hSym : ∀ i j, B i j = B j i) (hSpace : 0 < B 1 1)
+    (hCone : ∀ x, quadraticValue lorentzReference x = 0 → quadraticValue B x = 0) :
+    ∃ c : ℝ, 0 < c ∧ B = c • lorentzReference := by
+  have h := cone_form_eq B hSym hCone
+  refine ⟨-B 0 0, ?_, h⟩
+  have h11 : B 1 1 = -B 0 0 := by
+    simpa [lorentzReference, minkowski] using congrArg (fun M : Components ↦ M 1 1) h
+  rwa [← h11]
+
 end SKEFTHawking.DoubleCopy.AcousticKerrSchild
