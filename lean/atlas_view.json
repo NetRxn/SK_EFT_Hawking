@@ -110476,6 +110476,366 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.MagnetizedCore.Fixture.beam_ranges",
+      "module": "SKEFTHawking.MagnetizedFixture",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Fixture.empty_cap",
+      "module": "SKEFTHawking.MagnetizedFixture",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Fixture.full_cap_gap",
+      "module": "SKEFTHawking.MagnetizedFixture",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.IsLayer.constraint",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.IsLayer.exitGap",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.IsLayer.flow",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.IsLayer.initial",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.IsLayer.scales",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.nearby_match_of_enclosures",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.seed_normal_constraint",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.seed_vacuum",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.source_zero_of_vacuum",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.Layer.tangent_integrable",
+      "module": "SKEFTHawking.MagnetizedLayer",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.canonical_energy_rate",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.cap_cutoff_gap",
+      "module": "SKEFTHawking.MagnetizedCap",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.cap_energy_barrier",
+      "module": "SKEFTHawking.MagnetizedCap",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.cap_mass_shell",
+      "module": "SKEFTHawking.MagnetizedCap",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.centre_budget_of_observable_bounds",
+      "module": "SKEFTHawking.MagnetizedShooting",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.constraint_transport",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.continuum_pressure_continuous",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.cut_forms_match",
+      "module": "SKEFTHawking.MagnetizedShooting",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.cutoffWeight_nonneg",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.cutoff_gauge",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.exists_cut_of_derivative_bounds",
+      "module": "SKEFTHawking.MagnetizedShooting",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.grazing_weight_zero",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.maxwell_pressure_balance",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.mem_inputBox_iff",
+      "module": "SKEFTHawking.MagnetizedShooting",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.preconditioner_det_pos",
+      "module": "SKEFTHawking.MagnetizedShooting",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.pressureKernel_nonneg",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.pressure_transport_integrand",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.radialPrimitive_continuous",
+      "module": "SKEFTHawking.MagnetizedRadialIntegral",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.radialPrimitive_of_nonpositive_gap",
+      "module": "SKEFTHawking.MagnetizedRadialIntegral",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.radial_moment_exact",
+      "module": "SKEFTHawking.MagnetizedRadialIntegral",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.radial_pressure_exact",
+      "module": "SKEFTHawking.MagnetizedRadialIntegral",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.radial_support_iff",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.reflected_energy",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.seed_constraint",
+      "module": "SKEFTHawking.MagnetizedMoments",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.shooting_fixed_iff",
+      "module": "SKEFTHawking.MagnetizedShooting",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.tangent_profile_mass",
+      "module": "SKEFTHawking.MagnetizedRadialIntegral",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedCore.tangent_profile_positive_iff",
+      "module": "SKEFTHawking.MagnetizedRadialIntegral",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.MajoranaRung.L_conserving_substrate_obstructs_BCS_form",
       "module": "SKEFTHawking.MajoranaRung",
       "atlas_kind": "TRUE",
@@ -238777,7 +239137,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25885,
+    "theorem_nodes": 25925,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -238788,7 +239148,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25480,
+      "TRUE:PROVED": 25520,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
