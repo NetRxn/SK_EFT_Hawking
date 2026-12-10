@@ -133,7 +133,9 @@ The altered charge profile must equal the exterior on a neighborhood, so the
 remaining adverse-force support is compact. These choices imply `p′≥0`,
 `p≤0` inward and `ε=W−p≥|p|` for `W>0`. The perfect-fluid dominant,
 weak and null energy inequalities then hold; all center values are finite.
-The strong energy condition additionally needs `ε+3p=W+2p≥0` and is
+Choose W constant on an open axis neighborhood, so ε and the isotropic
+stress are smooth in Cartesian coordinates there, rather than merely finite
+as functions of R. The strong energy condition additionally needs `ε+3p=W+2p≥0` and is
 not established by this argument. Pressure is a constant tension in the
 static inner region; choosing W does not specify an equation of state.
 
