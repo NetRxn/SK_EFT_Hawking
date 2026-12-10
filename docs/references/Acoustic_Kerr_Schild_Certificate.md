@@ -92,3 +92,56 @@ It also checks the sign flip under `b ↦ −b`, the nonrotating limit, the
 zero-amplitude limit, the comparison `E² = 6KH` against the #222 Weyl scale,
 and the exact sample `(a,b,r) = (−1,1,2)`, for which
 `(Jᵛ,Jᵠ,□H,Scal) = (−1/2,−1/4,3/4,1/4)`.
+
+## The z-independent principal-cone obstruction
+
+The quotient by the constant orthogonal z factor has coordinates `(v,r,φ)`
+and metric
+
+```text
+g = [[-1+Q/r², 1, -b], [1, 0, 0], [-b, 0, r²]].
+```
+
+Its determinant is `−r²`, so the ingoing quotient remains regular for every
+`r>0`, including a horizon. Its signature is Lorentzian: the `(v,r)` block
+has negative determinant and the determinant of the full quotient is negative.
+Use `P = Ric − Scal g/4` and `C_ijk = ∇_k P_ij − ∇_j P_ik`. The Lean
+certificate computes the connection and curvature with three-direction sums
+(`quotient_connection`, `quotient_curvature`), the quotient Ricci contraction,
+and the covariant derivative of its Schouten tensor. It proves
+
+```text
+acoustic_cotton_rvr:     C_rvr = −6Q/r⁵,       r > 0
+acoustic_cotton_nonzero: C_rvr ≠ 0,             r > 0 and Q > 0
+background_cotton_zero: C_ijk(η_b) = 0,        r > 0, all i,j,k
+```
+
+Thus the component is bound to the metric-derived connection, curvature and
+actual radial differentiation on an open positive-radius neighborhood. The
+certificate is not merely an identity between scalar rational expressions.
+The independent SymPy replay recomputes the intrinsic 2+1 connection and all
+Cotton components from the quotient matrices. It also checks `C_vvr`, both
+cloud sample values, the curved nonrotating control and the zero-Q limit.
+For the physical family set `Q=a²+b²`; positivity excludes only zero flow.
+
+The remaining geometric bridge is explicit and **not Lean-certified** here.
+At a point, two nondegenerate Lorentz quadratic forms with identical null
+cones are proportional. In an orthonormal coframe this follows by testing
+`(1,±1,0)`, `(1,0,±1)` and `(1,1/√2,1/√2)`; the cross terms vanish and the
+spatial block is a scalar multiple of the identity. Under a smooth local
+diffeomorphism the proportionality factor is smooth and nowhere zero.
+Conformal equivalence to a flat metric then forces the three-dimensional
+Cotton tensor to vanish. The pinned Mathlib/Physlib source search supplies
+no Cotton transformation/conformal-flatness theorem; a manifold/chart
+identification and this naturality/conformal-vanishing implication remain
+outside the coordinate certificate. No new axiom or pin change fills that gap.
+
+Combining that standard geometric implication in prose with the certified
+nonzero component excludes local identification of the two z-independent
+scalar/axial principal cones on any nonempty open `r>0` patch with `Q>0`.
+Multiplication of a field by a smooth nowhere-zero scalar and addition of a
+lower-order dust-response term preserve the principal cone. This concerns
+only those two principal symbols. It gives no universal EM obstruction,
+nonlocal obstruction, special-solution obstruction or dynamical-stability
+claim. The sourced classical analogue interpretation of the certificate
+above is unchanged.

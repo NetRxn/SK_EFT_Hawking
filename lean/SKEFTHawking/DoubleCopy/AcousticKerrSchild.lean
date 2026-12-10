@@ -564,4 +564,152 @@ theorem sources_nonzero (b q r : ℝ) (hr : 0 < r) (hq : 0 < q) :
     exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) hq) (pow_pos hr _)
   · positivity
 
+
+/-! ## Cotton tensor of the z-independent quotient
+
+The z direction is an orthogonal constant product factor. The quotient uses
+indices `(v,r,φ)` and the actual metric, inverse, connection and curvature above.
+The Schouten coefficient is `1/4`, appropriate to dimension three.
+-/
+
+abbrev QuotientComponents := Matrix (Fin 3) (Fin 3) ℝ
+
+private def liftIndex (i : Fin 3) : Fin 4 := i.castAdd 1
+
+/-- The constant z product factor has zero connection coefficients. -/
+theorem gamma_upper_z (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (i j : Fin 4) :
+    gamma b u r i 3 j = 0 := by
+  fin_cases i <;> fin_cases j <;>
+    simp [gamma, inverse, metric, radialPartial, Fin.sum_univ_four]
+
+private theorem curvature_upper_z (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (k i j : Fin 4) :
+    coordinateRiemann b u r 3 k i j = 0 := by
+  simp [coordinateRiemann, gamma_upper_z, radialPartial, Matrix.mul_apply]
+
+/-- The restricted connection is computed from the quotient metric and inverse,
+with its own three-direction Christoffel sum. -/
+theorem quotient_connection (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (i a j : Fin 3) :
+    gamma b u r (liftIndex i) (liftIndex a) (liftIndex j) =
+      (∑ m : Fin 3, inverse b r (u r) (liftIndex a) (liftIndex m) *
+        (radialPartial (fun x ↦ metric b x (u x) (liftIndex m) (liftIndex j))
+          (liftIndex i) r +
+         radialPartial (fun x ↦ metric b x (u x) (liftIndex m) (liftIndex i))
+          (liftIndex j) r -
+         radialPartial (fun x ↦ metric b x (u x) (liftIndex i) (liftIndex j))
+          (liftIndex m) r)) / 2 := by
+  fin_cases a <;> simp [gamma, Fin.sum_univ_four, Fin.sum_univ_three, liftIndex, inverse]
+
+/-- Quotient curvature uses the restricted connection and its actual derivatives. -/
+theorem quotient_curvature (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (a k i j : Fin 3) :
+    coordinateRiemann b u r (liftIndex a) (liftIndex k) (liftIndex i) (liftIndex j) =
+      radialPartial (fun x ↦ gamma b u x (liftIndex j) (liftIndex a) (liftIndex k))
+        (liftIndex i) r -
+      radialPartial (fun x ↦ gamma b u x (liftIndex i) (liftIndex a) (liftIndex k))
+        (liftIndex j) r +
+      ((∑ m : Fin 3, gamma b u r (liftIndex i) (liftIndex a) (liftIndex m) *
+        gamma b u r (liftIndex j) (liftIndex m) (liftIndex k)) -
+       (∑ m : Fin 3, gamma b u r (liftIndex j) (liftIndex a) (liftIndex m) *
+        gamma b u r (liftIndex i) (liftIndex m) (liftIndex k))) := by
+  simp [coordinateRiemann, Matrix.mul_apply, Fin.sum_univ_four, Fin.sum_univ_three,
+    liftIndex, gamma_upper_z]
+
+/-- Ricci contraction over the three quotient directions, from coordinate curvature. -/
+def quotientRicci (b : ℝ) (u : ℝ → ℝ) (r : ℝ) : QuotientComponents :=
+  fun i j ↦ ∑ a : Fin 3,
+    coordinateRiemann b u r (liftIndex a) (liftIndex i) (liftIndex a) (liftIndex j)
+
+private theorem quotientRicci_eq (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (i j : Fin 3) :
+    quotientRicci b u r i j = ricci b u r (liftIndex i) (liftIndex j) := by
+  simp [quotientRicci, ricci, Fin.sum_univ_three, Fin.sum_univ_four,
+    liftIndex, curvature_upper_z]
+
+/-- Three-dimensional scalar contraction with the actual inverse metric. -/
+def quotientScalar (b : ℝ) (u : ℝ → ℝ) (r : ℝ) : ℝ :=
+  ∑ i : Fin 3, ∑ j : Fin 3,
+    inverse b r (u r) (liftIndex i) (liftIndex j) * quotientRicci b u r i j
+
+/-- Schouten tensor of the quotient metric. -/
+def quotientSchouten (b : ℝ) (u : ℝ → ℝ) (r : ℝ) : QuotientComponents :=
+  fun i j ↦ quotientRicci b u r i j - quotientScalar b u r / 4 *
+    metric b r (u r) (liftIndex i) (liftIndex j)
+
+/-- Covariant derivative from the metric's Levi-Civita connection. -/
+def quotientCovariantSchouten (b : ℝ) (u : ℝ → ℝ) (r : ℝ)
+    (k i j : Fin 3) : ℝ :=
+  radialPartial (fun x ↦ quotientSchouten b u x i j) (liftIndex k) r -
+    (∑ m : Fin 3, gamma b u r (liftIndex k) (liftIndex m) (liftIndex i) *
+      quotientSchouten b u r m j) -
+    (∑ m : Fin 3, gamma b u r (liftIndex k) (liftIndex m) (liftIndex j) *
+      quotientSchouten b u r i m)
+
+/-- Convention: `C_ijk = ∇_k P_ij - ∇_j P_ik`. -/
+def quotientCotton (b : ℝ) (u : ℝ → ℝ) (r : ℝ) (i j k : Fin 3) : ℝ :=
+  quotientCovariantSchouten b u r k i j - quotientCovariantSchouten b u r j i k
+
+private theorem acoustic_quotientScalar (b q r : ℝ) (hr : 0 < r) :
+    quotientScalar b (acousticTime q) r = 2 * q / r ^ 4 := by
+  simp only [quotientScalar, quotientRicci_eq,
+    ricci_eq b r _ _ _ hr (acousticTime_hasDerivAt q) (profileSlope_hasDerivAt q r hr)]
+  simp [Fin.sum_univ_three, liftIndex, inverse, lapse, acousticTime, profile]
+  field_simp [hr.ne']
+  ring
+
+private theorem acoustic_schouten_radial (b q r : ℝ) (hr : 0 < r) (j : Fin 3) :
+    quotientSchouten b (acousticTime q) r 1 j = if j = 0 then 3 * q / (2 * r ^ 4) else 0 := by
+  rw [quotientSchouten, quotientRicci_eq, acoustic_quotientScalar b q r hr,
+    ricci_eq b r _ _ _ hr (acousticTime_hasDerivAt q) (profileSlope_hasDerivAt q r hr)]
+  fin_cases j <;> simp [liftIndex, metric]
+  field_simp [hr.ne']
+  ring
+
+private theorem acoustic_schouten_radial_left (b q r : ℝ) (hr : 0 < r) (j : Fin 3) :
+    quotientSchouten b (acousticTime q) r j 1 = if j = 0 then 3 * q / (2 * r ^ 4) else 0 := by
+  rw [quotientSchouten, quotientRicci_eq, acoustic_quotientScalar b q r hr,
+    ricci_eq b r _ _ _ hr (acousticTime_hasDerivAt q) (profileSlope_hasDerivAt q r hr)]
+  fin_cases j <;> simp [liftIndex, metric]
+  field_simp [hr.ne']
+  ring
+
+/-- The Cotton component is computed from the metric-derived Schouten and connection,
+with an actual derivative on the open positive-radius domain. -/
+theorem acoustic_cotton_rvr (b q r : ℝ) (hr : 0 < r) :
+    quotientCotton b (acousticTime q) r 1 0 1 = -6 * q / r ^ 5 := by
+  have hD : deriv (fun x ↦ quotientSchouten b (acousticTime q) x 1 0) r =
+      -6 * q / r ^ 5 := by
+    have h := (invPow_hasDerivAt 4 r hr.ne').const_mul (3 * q / 2)
+    have h' : HasDerivAt (fun x : ℝ ↦ 3 * q / (2 * x ^ 4)) (-6 * q / r ^ 5) r := by
+      refine derivative_congr h (fun x ↦ by ring) ?_
+      norm_num
+      ring
+    refine (h'.congr_of_eventuallyEq ?_).deriv
+    filter_upwards [Ioi_mem_nhds hr] with x hx
+    simp [acoustic_schouten_radial b q x hx]
+  simp [quotientCotton, quotientCovariantSchouten, radialPartial, liftIndex,
+    Fin.sum_univ_three, hD, acoustic_schouten_radial b q r hr,
+    acoustic_schouten_radial_left b q r hr,
+    gamma_eq b _ r _ hr (acousticTime_hasDerivAt q r hr), gammaTable]
+
+/-- Positive Q makes the metric-derived Cotton tensor pointwise nonzero. -/
+theorem acoustic_cotton_nonzero (b q r : ℝ) (hr : 0 < r) (hq : 0 < q) :
+    quotientCotton b (acousticTime q) r 1 0 1 ≠ 0 := by
+  rw [acoustic_cotton_rvr b q r hr]
+  exact ne_of_lt (div_neg_of_neg_of_pos
+    (mul_neg_of_neg_of_pos (by norm_num) hq) (pow_pos hr _))
+
+private theorem flat_schouten (b r : ℝ) (hr : 0 < r) (i j : Fin 3) :
+    quotientSchouten b (fun _ ↦ -1) r i j = 0 := by
+  have hR (i j : Fin 3) : quotientRicci b (fun _ ↦ -1) r i j = 0 := by
+    simp [quotientRicci, background_flat b r hr]
+  simp [quotientSchouten, quotientScalar, hR]
+
+/-- Every Cotton component of the actual flat comparator vanishes. -/
+theorem background_cotton_zero (b r : ℝ) (hr : 0 < r) (i j k : Fin 3) :
+    quotientCotton b (fun _ ↦ -1) r i j k = 0 := by
+  have hD (i j : Fin 3) :
+      deriv (fun x ↦ quotientSchouten b (fun _ ↦ -1) x i j) r = 0 := by
+    refine ((hasDerivAt_const r (0 : ℝ)).congr_of_eventuallyEq ?_).deriv
+    filter_upwards [Ioi_mem_nhds hr] with x hx
+    exact flat_schouten b x hx i j
+  simp [quotientCotton, quotientCovariantSchouten, radialPartial, hD, flat_schouten b r hr]
+
 end SKEFTHawking.DoubleCopy.AcousticKerrSchild
