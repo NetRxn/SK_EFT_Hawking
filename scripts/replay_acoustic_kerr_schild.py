@@ -128,6 +128,45 @@ def main():
     assert s.trace(mixed) == 2 * q / r**4
     assert normalize(s.diff(h, r) ** 2 - 6 * (2 * q / (3 * r**4)) * h) == 0
 
+    # Independent intrinsic 2+1 replay, with no input from the Lean component table.
+    def quotient_cotton(metric3):
+        ids = range(3)
+        inv3 = metric3.inv()
+        connection = {
+            (a, i, j): normalize(sum(
+                inv3[a, m] * (d(metric3[m, j], i) + d(metric3[m, i], j)
+                              - d(metric3[i, j], m)) for m in ids) / 2)
+            for a, i, j in product(ids, repeat=3)
+        }
+        ric3 = s.Matrix(3, 3, lambda k, j: normalize(sum(
+            d(connection[a, j, k], a) - d(connection[a, a, k], j)
+            + sum(connection[a, a, m] * connection[m, j, k]
+                  - connection[a, j, m] * connection[m, a, k] for m in ids)
+            for a in ids)))
+        scal3 = normalize(s.trace(inv3 * ric3))
+        schouten = entrywise(ric3 - scal3 * metric3 / 4)
+
+        def covariant(k, i, j):
+            return d(schouten[i, j], k) - sum(
+                connection[m, k, i] * schouten[m, j]
+                + connection[m, k, j] * schouten[i, m] for m in ids)
+
+        cotton = {(i, j, k): normalize(covariant(k, i, j) - covariant(j, i, k))
+                  for i, j, k in product(ids, repeat=3)}
+        return scal3, cotton
+
+    scal3, cotton = quotient_cotton(g[:3, :3])
+    flat_scal3, flat_cotton = quotient_cotton(eta[:3, :3])
+    assert scal3 == 2 * q / r**4
+    assert cotton[1, 0, 1] == -6 * q / r**5
+    assert normalize(cotton[0, 0, 1] - 6*q*(r**2 - q + 4*b**2)/r**7) == 0
+    assert flat_scal3 == 0 and all(c == 0 for c in flat_cotton.values())
+    assert cotton[1, 0, 1].subs({q: 2, b: 1, r: 2}) == -s.Rational(3, 8)
+    assert cotton[0, 0, 1].subs({q: 2, b: 1, r: 2}) == s.Rational(9, 16)
+    assert cotton[0, 0, 1].subs({q: 1, b: 0, r: 2}) == s.Rational(9, 64)
+    assert all(c.subs(q, 0) == 0 for c in cotton.values())
+    print("Quotient Cotton: C_rvr=-6Q/r^5; flat comparator all zero; controls passed")
+
     # Independent scope and normalization controls.
     generic_f = s.Function("f")(r)
     _, _, _, bg_ricci = curvature(metric(generic_f))
