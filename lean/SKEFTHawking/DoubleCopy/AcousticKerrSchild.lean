@@ -819,8 +819,8 @@ private theorem cone_form_eq (B : Components) (hSym : ∀ i j, B i j = B j i)
   have h03n := hCone ![1, 0, 0, -1] (by
     simp (config := { decide := true })
       [quadraticValue, lorentzReference, minkowski, Fin.sum_univ_four])
-  simp (config := { decide := true }) [quadraticValue, Fin.sum_univ_four] at
-    h01p h01n h02p h02n h03p h03n
+  simp (config := { decide := true })
+    [quadraticValue, Fin.sum_univ_four] at h01p h01n h02p h02n h03p h03n
   have h01 : B 0 1 = 0 := by linarith [hSym 0 1]
   have h02 : B 0 2 = 0 := by linarith [hSym 0 2]
   have h03 : B 0 3 = 0 := by linarith [hSym 0 3]
