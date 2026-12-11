@@ -666,20 +666,15 @@ class TestBundleFigureIntegrity:
         assert any(d.name.startswith("legible:") for d in r.details)
         assert not any(d.name.startswith("illegible:") for d in r.details)
 
-    def test_the_floor_sits_between_those_two_values(self, tmp_path, monkeypatch):
-        """Replaces an AST assertion that `FLOOR_PT == 8.0`, which was a pure
-        change-detector: raising the floor to 9 pt is an IMPROVEMENT and would have
-        broken it while catching no defect.
-
-        The property that actually matters is that the floor lies in the band where
-        3 pt fails and 9 pt passes — which survives a deliberate tightening to 8.5,
-        and fails if someone quietly drops it to 2.
-        """
-        assert self._bundle(tmp_path, monkeypatch, pt=3.0) is not None
-        assert bru.check_bundle_figure_integrity().passed is False
+    def test_figure_at_the_declared_floor_is_legible(self, tmp_path, monkeypatch):
+        """The 8 pt authoring minimum includes equality. A stricter floor can still be enforced."""
+        floor = bru.BUNDLE_FIGURE_TEXT_FLOOR_PT
+        assert floor >= 8.0
+        self._bundle(tmp_path, monkeypatch, pt=floor - 0.01)
+        assert not bru.check_bundle_figure_integrity().passed
         monkeypatch.undo()
-        self._bundle(tmp_path, monkeypatch, pt=9.0)
-        assert bru.check_bundle_figure_integrity().passed is True
+        self._bundle(tmp_path, monkeypatch, pt=floor)
+        assert bru.check_bundle_figure_integrity().passed
 
     def test_a_corrupt_shipped_png_blocks_iteration(self, tmp_path, monkeypatch):
         self._bundle(tmp_path, monkeypatch, pt=9.0)
