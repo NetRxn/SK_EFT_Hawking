@@ -2763,7 +2763,7 @@ def check_readiness_submission_gate() -> CheckResult:
         # sibling `readiness_verdicts_agree`: a readiness guard that cannot load its
         # own dependency reports "no problem found", which is indistinguishable from
         # agreement. This branch returned passed=True until 2026-08-03.
-        return CheckResult(passed=False, details=[
+        return CheckResult(passed=False, measured=False, details=[
             Detail("import", False,
                    f"build_graph unavailable ({exc}) — the submission gate could not "
                    f"be evaluated, so its verdict is UNVERIFIED, not passing"),
@@ -2774,7 +2774,7 @@ def check_readiness_submission_gate() -> CheckResult:
     if not gates:
         # Zero gate nodes is not "no problems found" — it is the gate system being
         # absent, the only state in which every bundle trivially satisfies it.
-        return CheckResult(passed=False, details=[
+        return CheckResult(passed=False, measured=False, details=[
             Detail("gates", False,
                    "NO ReadinessGate nodes exist. The submission gate has nothing to "
                    "evaluate, so its verdict is vacuous — treat as unverified, not passing."),

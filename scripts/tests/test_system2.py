@@ -41,7 +41,7 @@ def test_upsert_never_downgrades_human_reviewed(tmp_path):
     reg = tmp_path / "SYSTEM2_REGISTER.md"
     base = {"class": "friction", "title": "x", "why": "", "how_to_apply": "",
             "occurrences": [{"date": "2026-06-16", "session_id": "a", "roadmap": "R", "compact_event_id": "a:1"}]}
-    s2.upsert(reg, {**base, "tier": "human-reviewed"})
+    s2.upsert(reg, {**base, "tier": "human-reviewed"}, allow_human=True)
     s2.upsert(reg, {**base, "tier": "agent-reviewed",
                     "occurrences": [{"date": "2026-06-17", "session_id": "b", "roadmap": "R", "compact_event_id": "b:1"}]})
     same = [i for i in s2.load(reg) if i["title"] == "x"][0]
@@ -143,12 +143,12 @@ def test_write_active_issues_caps_at_top_8_sorted_by_tier_then_tally(tmp_path):
     ]
     for tier, n, title in rows:
         s2.upsert(reg, {"class": "friction", "title": title, "why": "", "how_to_apply": "", "tier": tier,
-                        "status": "open", "occurrences": occ(n)})
+                        "status": "open", "occurrences": occ(n)}, allow_human=(tier == "human-reviewed"))
     out = tmp_path / "active_issues.json"
     s2.write_active_issues(reg, out)
     issues = json.loads(out.read_text())["issues"]
     assert len(issues) <= 8                                  # bounded source for Plan 1's bounded payload
-    # human-reviewed rows (2 of them) sort first regardless of tally; within a tier, tally desc.
+    # human-reviewed rows sort first regardless of tally; within a tier, tally desc.
     assert [i["title"] for i in issues[:2]] == ["human-hi", "human-2"]   # tier desc dominates
     tiers = ["human-reviewed", "agent-reviewed", "automatic"]
     keys = [(tiers.index(i["tier"]), -i["tally"]) for i in issues]

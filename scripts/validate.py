@@ -854,7 +854,13 @@ Examples:
               "archive, and FAIL if fewer than CI_MIN_CHECKS_RUN checks actually ran. "
               "Does NOT imply --strict: that is the submission gate (Invariant #12).")
     )
+    parser.add_argument("--require-measured", action="store_true",
+                        help="Fail when a selected subject could not be measured.")
+    parser.add_argument("--candidate", action="store_true",
+                        help="Permit a measured pending submission verdict after the full CI floor.")
     args = parser.parse_args(argv)
+    if args.candidate and (not args.ci or args.check or args.strict or args.scope != "all"):
+        parser.error("--candidate requires full --ci with the default scope")
 
     _cfg.CI_MODE = args.ci
     _cfg.STRICT_MODE = args.strict
@@ -984,6 +990,19 @@ Examples:
                   f"or lower CI_MIN_CHECKS_RUN with a stated reason.", file=sys.stderr)
             return 1
 
+    if args.require_measured or args.candidate:
+        expected = set(args.check or _known) - set(ci_skipped)
+        missing = sorted(expected - results.keys())
+        unmeasured = sorted(n for n, r in results.items() if not r.measured)
+        if missing or unmeasured:
+            print(f"Required evidence unavailable: missing={missing}, unmeasured={unmeasured}",
+                  file=sys.stderr)
+            return 1
+    if args.candidate:
+        failures = {name for name, result in results.items() if not result.passed}
+        if failures == {"readiness_submission_gate"} and not results["readiness_submission_gate"].error:
+            print("Candidate checks passed. Paper submission readiness is pending.", file=sys.stderr)
+            return 0
     if args.scope == "substrate" and not all_passed:
         # ⚠️ An UNMEASURED failure BLOCKS regardless of which side it is on. A check
         # that raised is the strongest cannot-measure the suite produces —

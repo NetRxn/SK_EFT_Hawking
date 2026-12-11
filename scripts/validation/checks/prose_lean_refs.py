@@ -42,6 +42,9 @@ from __future__ import annotations
 
 import json
 import re
+import os
+import subprocess
+import tomllib
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -484,49 +487,64 @@ def _physlib_dir():
     return _H.PROJECT_ROOT / "lean" / ".lake" / "packages" / "Physlib"
 
 
-def _physlib_declares(short: str) -> bool:
-    """Tertiary resolution source: does the resolved **PhysLib** Lake
-    dependency declare ``short``?
+def _verified_physlib_source() -> str:
+    """Load only tracked Lean sources from the declared, materialized Physlib revision."""
+    package = _physlib_dir()
+    lean = _H.PROJECT_ROOT / "lean"
+    requirements = tomllib.loads((lean / "lakefile.toml").read_text())["require"]
+    pins = [dep["rev"] for dep in requirements if dep.get("name") == "Physlib"]
+    manifest = json.loads((lean / "lake-manifest.json").read_text())
+    revisions = [dep["rev"] for dep in manifest["packages"] if dep.get("name") == "Physlib"]
+    if len(pins) != 1 or pins != revisions or not re.fullmatch(r"[0-9a-f]{40}", pins[0]):
+        raise ValueError("Physlib requires one matching commit pin in lakefile.toml and lake-manifest.json")
+    if not package.is_dir():
+        raise ValueError(f"missing package {package} at {pins[0]}")
 
-    PhysLib is a first-class dependency of this project (pinned in
-    ``lean/lakefile.toml``), and bundle prose legitimately names its
-    declarations — e.g. D10 cites ``MatrixMap.of_kraus_CP`` for the Choi
-    complete-positivity route, and the D11/D12 drafts lean on the PhysLib
-    Schur and POVM/hypothesis-testing substrates. Those names are real but
-    can never appear in ``lean_deps.json``, which carries *project*
-    declarations only, and they do not start with a Mathlib namespace
-    prefix — so without this tier every correct PhysLib reference is a
-    false FAIL. (That false positive was live on D10 the moment D10 entered
-    ``BUNDLE_CODES``, 2026-07-30.)
+    def git(*args):
+        result = subprocess.run(["git", "-C", str(package), *args], capture_output=True)
+        if result.returncode:
+            raise ValueError(result.stderr.decode(errors="replace").strip() or "Physlib Git query failed")
+        return os.fsdecode(result.stdout)
 
-    Same comment-stripping + lazy-cache discipline as
-    ``_lean_source_declares``. Returns False when the package is not
-    vendored (fresh clone before ``lake build``), which degrades to the
-    prior ABSENT behaviour rather than silently passing.
-    """
+    # An unversioned directory inherits the enclosing project's Git identity.
+    if Path(git("rev-parse", "--show-toplevel").strip()).resolve() != package.resolve():
+        raise ValueError(f"{package} lacks its own package checkout")
+    actual = git("rev-parse", "HEAD").strip()
+    if actual != pins[0]:
+        raise ValueError(f"Physlib HEAD {actual} differs from its pin {pins[0]}")
+    if git("diff", "--name-only", "-z", "HEAD", "--", "*.lean"):
+        raise ValueError(f"tracked Physlib Lean source differs from {actual}")
+    names = [name for name in git("ls-files", "-z", "--", "*.lean").split("\0") if name]
+    if not names:
+        raise ValueError("Physlib contains no tracked Lean sources")
+
+    chunks = []
+    for name in names:
+        # Build outputs, transitive dependency caches and untracked scratch files
+        # cannot supply an exemption for a declaration absent from this pin.
+        src = re.sub(r"--[^\n]*", "", (package / name).read_text())
+        prev = None
+        while prev != src:
+            prev, src = src, re.sub(r"/-(?:(?!/-|-/).)*?-/", "", src, flags=re.DOTALL)
+        chunks.append(src)
+    return "\n".join(chunks)
+
+
+def _physlib_declares(short: str, source: Optional[str] = None) -> bool:
+    """Resolve against the verified package snapshot for the current production check."""
     global _PHYSLIB_SOURCE_CACHE
-    if _PHYSLIB_SOURCE_CACHE is None:
-        if not _physlib_dir().exists():
-            _PHYSLIB_SOURCE_CACHE = ""
-        else:
-            chunks = []
-            for lf in sorted(_physlib_dir().rglob("*.lean")):
-                try:
-                    src = lf.read_text()
-                except OSError:
-                    continue
-                src = re.sub(r"--[^\n]*", "", src)
-                prev = None
-                while prev != src:
-                    prev = src
-                    src = re.sub(r"/-(?:(?!/-|-/).)*?-/", "", src, flags=re.DOTALL)
-                chunks.append(src)
-            _PHYSLIB_SOURCE_CACHE = "\n".join(chunks)
-    if not _PHYSLIB_SOURCE_CACHE:
-        return False
+    if source is None:
+        # Standalone token classification has no check verdict to report. It can
+        # still find project names without Physlib; a package exemption requires evidence.
+        if _PHYSLIB_SOURCE_CACHE is None:
+            try:
+                _PHYSLIB_SOURCE_CACHE = _verified_physlib_source()
+            except (OSError, ValueError, KeyError, TypeError):
+                _PHYSLIB_SOURCE_CACHE = ""
+        source = _PHYSLIB_SOURCE_CACHE
     pat = (r"(?:theorem|lemma|def|abbrev|structure|class|instance|opaque)\s+"
            + re.escape(short) + r"\b")
-    return re.search(pat, _PHYSLIB_SOURCE_CACHE) is not None
+    return re.search(pat, source) is not None
 
 
 def _resolve_prose_ref(token: str, index: dict, deep: bool = True) -> str:
@@ -583,7 +601,7 @@ def _resolve_prose_ref(token: str, index: dict, deep: bool = True) -> str:
         return "UNRESOLVED_SHALLOW"
     if _lean_source_declares(short):
         return "PRIVATE"
-    if _physlib_declares(short):
+    if _physlib_declares(short, index.get("physlib_source")):
         return "PHYSLIB"
     return "ABSENT"
 
@@ -685,7 +703,15 @@ def check_prose_theorem_reference_coverage() -> CheckResult:
             error=(f"missing {_H.LEAN_DEPS_PATH}; refresh via `cd lean && lake build "
                    f"SKEFTHawking.ExtractDeps` or validate.py --check graph_integrity"),
         )
-    index = _load_lean_name_index()
+    try:
+        physlib = _verified_physlib_source()
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return CheckResult(
+            passed=False, measured=False,
+            error=(f"Cannot classify Physlib references: {exc}. Restore the clean pinned "
+                   "Physlib package for this checkout from the committed Lean manifest, then rerun."),
+        )
+    index = {**_load_lean_name_index(), "physlib_source": physlib}
 
     details: List[Detail] = []
     n_fail = 0

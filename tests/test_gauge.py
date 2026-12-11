@@ -5,6 +5,8 @@ heatbath sampling, pure gauge Monte Carlo validation, and the correct
 fermion-bag algorithm with gamma matrices and sign monitoring.
 """
 
+from importlib.util import find_spec
+
 import numpy as np
 import pytest
 
@@ -13,7 +15,7 @@ import pytest
 # `fermion-bag` / `mc-all` groups); skip the whole file when it's not
 # installed. To run these tests in CI/locally, install with
 # `uv sync --extra fermion-bag`.
-pytest.importorskip("numba")
+pytestmark = pytest.mark.skipif(find_spec("numba") is None, reason="requires numba")
 
 
 # ════════════════════════════════════════════════════════════════════

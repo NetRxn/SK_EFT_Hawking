@@ -156,16 +156,13 @@ and context; do not silently fix it in passing.
 ```bash
 # Python (uv-managed, Python >= 3.14)
 uv sync                                       # install/sync deps
-uv run python -m pytest -q                    # BOTH suites: repo tests + the skeft-qa plugin's
-                                              #   surface guards (testpaths covers both)
-uv run python -m pytest tests/ -v             # repo only, fast (~2.5 min; deselects 'slow')
-uv run python -m pytest tests/ -m slow -v     # slow tests (Lean ExtractDeps + graph)
-uv run python -m pytest -m '' -v              # everything — before PR / submission / wave close
-# Prefer the bare form: an explicit path SCOPES the run, and only the bare form picks up
-# both testpaths — the repo's tests and the plugin's surface guards.
-uv run python scripts/dep_upgrade_preview.py  # what `uv lock --upgrade` WOULD do (writes nothing)
-uv run python scripts/verify_scope.py         # verify ONLY what your change can break
-uv run python scripts/verify_scope.py --merge-gate   # the full certification (32m44s measured 2026-08-13)
+uv run python scripts/verify_scope.py         # local iteration; add --plan to preview
+uv run python scripts/verify_scope.py --profile lean       # portable Lean source checks
+uv run python scripts/verify_scope.py --profile frontend   # server and Chromium tests
+uv run python scripts/verify_scope.py --merge-gate          # clean candidate primary
+uv run python -m pytest -q                    # deterministic default collection
+uv run python -m pytest -m '' -q              # include slow and e2e cases
+uv run python scripts/dep_upgrade_preview.py  # preview dependency changes
 uv run python scripts/validate.py             # full validation suite (--list enumerates it)
 uv run python scripts/validate.py --list      # list checks; --check <name> runs one
 uv run python scripts/review_figures.py       # PNGs + structural figure checks

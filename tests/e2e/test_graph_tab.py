@@ -6,7 +6,7 @@ throw "node not found", aborting the whole render so the tab showed "0/0 nodes".
 from __future__ import annotations
 
 import pytest
-from playwright.sync_api import expect
+from tests.e2e import expect
 
 
 @pytest.mark.e2e
