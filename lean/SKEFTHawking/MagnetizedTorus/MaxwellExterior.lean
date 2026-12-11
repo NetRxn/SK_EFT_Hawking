@@ -84,6 +84,10 @@ def testMap : tests →ₗ[ℝ] Lp Fiber 2 μ where
     ext i
     fin_cases i <;> simp [gradient, hd] <;> ring
 
+/-- The ambient L² class agrees almost everywhere with the explicit test gradient. -/
+theorem testMap_ae (a : tests) : (testMap a : Plane → Fiber) =ᵐ[μ] gradient a :=
+  (gradient_memLp a).coeFn_toLp
+
 /-- The energy Hilbert space, with the inherited reference L² norm. -/
 abbrev energySpace := testMap.range.topologicalClosure
 
