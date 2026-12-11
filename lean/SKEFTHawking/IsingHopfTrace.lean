@@ -195,4 +195,71 @@ theorem figure_eight_normalization :
   · rw [SU2kMTC.ising_global_dim_sq]
     norm_num
 
+open FigureEightKnot
+
+/-- Number of three-σ paths through intermediate charge `m` to final charge `c`. -/
+def threeSigmaPaths (m c : Fin 3) : ℕ := su2kFusion 2 1 1 m * su2kFusion 2 m 1 c
+
+/-- Both paths end at σ. Their intermediate charges are the vacuum and ψ. -/
+theorem three_sigma_path_table (m c : Fin 3) :
+    threeSigmaPaths m c = !![0,1,0; 0,0,0; 0,1,0] m c := by
+  fin_cases m <;> fin_cases c <;> decide
+
+/-- The block sizes, indexed by final charge, are (0,2,0). -/
+theorem three_sigma_multiplicities (c : Fin 3) :
+    (∑ m : Fin 3, threeSigmaPaths m c) = ![0,2,0] c := by
+  simp_rw [three_sigma_path_table]
+  fin_cases c <;> decide
+
+/-- Close the braid by weighting the trace of each final-charge block by its dimension.
+The two diagonal entries correspond to the intermediate vacuum and ψ paths. -/
+def threeSigmaBlockTrace (M : Mat2) : QCyc16 :=
+  let block (c : Fin 3) := copies (threeSigmaPaths 0 c) M.a00 + copies (threeSigmaPaths 2 c) M.a11
+  dimension 0 * block 0 + dimension 1 * block 1 + dimension 2 * block 2
+
+private theorem add_zero_cyc (x : QCyc16) : x + 0 = x := by
+  ext <;> change _ + (0 : ℚ) = _ <;> exact add_zero _
+
+private theorem zero_add_cyc (x : QCyc16) : 0 + x = x := by
+  ext <;> change (0 : ℚ) + _ = _ <;> exact zero_add _
+
+/-- The fusion table makes the full block closure equal to dσ times the ordinary trace. -/
+theorem three_sigma_block_trace_eq (M : Mat2) :
+    threeSigmaBlockTrace M = dimension 1 * Mat2.tr M := by
+  have h0 : dimension 0 * 0 = 0 := by rw [certMul_spec]; decide +kernel
+  have h2 : dimension 2 * 0 = 0 := by rw [certMul_spec]; decide +kernel
+  simp [threeSigmaBlockTrace, three_sigma_path_table, copies, Mat2.tr, add_zero_cyc,
+    zero_add_cyc, h0, h2]
+
+private def certMatMul (A B : Mat2) : Mat2 :=
+  ⟨certMul A.a00 B.a00 + certMul A.a01 B.a10, certMul A.a00 B.a01 + certMul A.a01 B.a11,
+   certMul A.a10 B.a00 + certMul A.a11 B.a10, certMul A.a10 B.a01 + certMul A.a11 B.a11⟩
+
+private theorem certMatMul_spec (A B : Mat2) : A * B = certMatMul A B := by
+  change Mat2.mul A B = _
+  simp only [Mat2.mul, certMatMul, certMul_spec]
+
+/-- Ordinary trace on the two-dimensional outgoing σ block of the shipped braid word. -/
+theorem figure_eight_block_ordinary_trace : Mat2.tr figure_eight_matrix = -1 := by
+  unfold figure_eight_matrix sigma2_inv
+  simp only [certMatMul_spec]
+  decide +kernel
+
+/-- With writhe zero the figure-eight closure is −dσ. Reducing by the unknot dimension
+with the shipped reciprocal F₀₀ gives −1. -/
+theorem figure_eight_block_closure :
+    threeSigmaBlockTrace figure_eight_matrix = -dimension 1 ∧
+    threeSigmaBlockTrace figure_eight_matrix * F_matrix.a00 = -1 := by
+  rw [three_sigma_block_trace_eq, figure_eight_block_ordinary_trace]
+  simp only [certMul_spec]
+  decide +kernel
+
+/-- Closing three identity strands yields 2dσ = dσ³, the dimension of three σ objects. -/
+theorem three_sigma_identity_closure :
+    threeSigmaBlockTrace Mat2.one = dimension 1 + dimension 1 ∧
+    threeSigmaBlockTrace Mat2.one = dimension 1 * dimension 1 * dimension 1 := by
+  rw [three_sigma_block_trace_eq]
+  simp only [certMul_spec]
+  decide +kernel
+
 end SKEFTHawking.IsingHopfTrace
