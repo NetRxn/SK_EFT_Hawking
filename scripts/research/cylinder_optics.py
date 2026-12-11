@@ -46,4 +46,3 @@ zero("theta jump=-8piG q sigma",q*(Da/D+La/L)+8*s.pi*G*q*sigma)
 # δ(r-r0) weighting for transverse null ray: projected k=q*u; integrate with dλ=dr/q
 zero("distributional crossing normalization",8*s.pi*G*(q**2*sigma)/q+q*(Da/D+La/L))
 print('PASS all exact symbolic identities; generic positive lapse/scales, away from axis/shell at smooth checks')
-

@@ -100,4 +100,3 @@ theorem two_segment_budget {Ω θ d₁ err d₂ : ℝ → ℝ} {b : ℝ}
 
 #print axioms two_segment_budget
 end SKEFTHawking.OpticalFocusing
-
