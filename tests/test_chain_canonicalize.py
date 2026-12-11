@@ -231,16 +231,16 @@ def test_production_module_identity_and_refusal_reach_both_consumers(
 
 @pytest.mark.parametrize("paths,expected", [
     (["papers/D1/claims_review.json"], 1),
-    (["lean/SKEFTHawking/WKBConnection.lean"], 1),
+    (["lean/SKEFTHawking/WKBConnection.lean"], 0),
     (["lean/lean_deps.json"], 1),
     (["papers/D1/claims_review.json", "lean/lean_deps.json"], 1),
     (["docs/README.md"], 0),
 ])
 def test_chain_check_scope_routes_real_inputs_once(paths, expected):
-    """Claims and module-membership edits must reach the existing fresh check."""
-    from verify_scope import _plan
+    """Claims and generated module membership reach the fresh check at iteration depth."""
+    from verification_profiles import plan
 
-    steps, _ = _plan(paths)
+    steps, _ = plan(paths)
     check_argvs = [argv for _, argv in steps
                   if any(a == "--check" and b == "chain_backing_targets_resolve"
                          for a, b in zip(argv, argv[1:]))]

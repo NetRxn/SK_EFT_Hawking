@@ -32,6 +32,27 @@ Run required gates for the actual change. Broaden or repeat checks when changes,
 
 ## Validation
 
+Start local iteration with `uv run python scripts/verify_scope.py`. Add `--plan`
+to inspect the selected commands. The default reads working-tree and staged changes,
+including untracked files. On a clean feature branch it compares against the local
+integration ref. For review use `--since origin/main` to include the whole branch
+and local edits. Explicit `--profile NAME` choices can be combined.
+
+| Work | Feedback |
+|---|---|
+| Routine Lean source edit | `--profile lean` runs source integrity and import reachability. Read proof diagnostics in the editor or leased Lean server for the same revision. |
+| Terminal-only Lean, toolchain, generated graph | Prepare matching dependencies. Run `--profile lean-deep` from the clean candidate primary for the authoritative build, closure and freshness checks. A linked slot reports diagnostics to its lead. |
+| Papers, notebooks, dashboard, ratchets | `--profile papers`, `notebooks`, `frontend`, or `ratchets`. The frontend route requires working Playwright and Chromium. Paper reference checks need the matching literature workspace and pinned Physlib sources. The notebook corpus needs its local Monte Carlo inputs in `data/vestigial_mc/`. |
+| Python and plugin harness | `--profile python` or `--profile plugin`. A direct pytest invocation retains its configured collection roots and marker defaults. |
+| Merge candidate | `--merge-gate` from the clean candidate primary. The wave pipeline still owns wave close and submission. |
+
+In a prepared terminal checkout outside a leased worker, `lake env lean FILE.lean`
+from `lean/` provides single-file diagnostics when its compiled imports are current.
+Coordinated dependency edits require a dependency-aware build. The source profile
+works on a Python-equipped checkout before Lean packages are available.
+
+See [test-suite evaluation](docs/audits/2026-12-11-test-selection.md) for measured costs and environment assumptions.
+
 For ADR-008 infrastructure changes, run at minimum:
 
 ```bash

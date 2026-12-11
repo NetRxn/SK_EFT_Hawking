@@ -12,27 +12,31 @@ Key invariants tested:
 - CG convergence is identical with matrix-free operator
 """
 
-import pytest
+from importlib.util import find_spec
 
-torch = pytest.importorskip("torch")
+import pytest
 
 import numpy as np
 
-from src.vestigial.stencil_dirac import (
-    precompute_blocks,
-    apply_fermion_matrix,
-    apply_AtA,
-    verify_against_dense,
-    make_cg_operator,
-    _CG_np,
-)
-from src.vestigial.hs_rhmc_torch import build_fermion_matrix_torch
+has_torch = find_spec("torch") is not None
+pytestmark = pytest.mark.skipif(not has_torch, reason="requires PyTorch")
+if has_torch:
+    import torch
+    from src.vestigial.stencil_dirac import (
+        precompute_blocks,
+        apply_fermion_matrix,
+        apply_AtA,
+        verify_against_dense,
+        make_cg_operator,
+        _CG_np,
+    )
+    from src.vestigial.hs_rhmc_torch import build_fermion_matrix_torch
 
 
-# Use CPU float64 for all verification (maximum precision)
-DEVICE = torch.device('cpu')
-DTYPE = torch.float64
-CG = torch.tensor(_CG_np, dtype=DTYPE, device=DEVICE)
+    # Use CPU float64 for all verification (maximum precision)
+    DEVICE = torch.device('cpu')
+    DTYPE = torch.float64
+    CG = torch.tensor(_CG_np, dtype=DTYPE, device=DEVICE)
 
 
 def _random_h_field(L, seed=42):

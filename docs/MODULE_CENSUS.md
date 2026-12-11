@@ -275,7 +275,7 @@ Nothing else belongs here.
 | `scripts/phase6p_tgate_exact_frob.py` | Compute EXACT rational Frobenius² distance for the L=46 T-gate braid against ζ_40^k · T_NC target. |
 | `scripts/phase_bridge_validation.py` | Validate the Phase 6x Item G phase bridge BEFORE formalizing. |
 | `scripts/plugin_lifecycle.py` | The `skeft-qa` plugin's bind/refresh lifecycle — status, sync, and the mid-flight delta. |
-| `scripts/pre-commit-notebooks.sh` | Pre-commit hook: verify all notebooks execute without errors. |
+| `scripts/pre-commit-notebooks.sh` | Execute staged notebook contents with each kernel in its notebook's directory. Imported code and data come from the invoking worktree. Git can invoke this script directly, or a shared pre-commit wrapper can invoke it. |
 | `scripts/pre-commit-sync.sh` | L2 mechanical-sync commit gate (public-safe). Chained AFTER the leak-guard by the canonical installer. FAIL-OPEN by design: a missing toolchain or a transient crash NEVER blocks a commit. Auto-fixes cheap staleness; INCREMENTAL lean guard (never the clean ExtractDeps — that's /skeft-qa:sync); HARD-BLOCKS only genuine SOUNDNESS breakage, and only on `main`. |
 | `scripts/probe_rhmc_conditioning.py` | Is the L=8 near-zero fermion mode (kappa~1e7) a property of the OPERATOR or induced by the (trapped) CONFIG? |
 | `scripts/probe_rhmc_force_decomposition.py` | Force / spectrum decomposition probe — quantifies the payoff of the L=8 acceleration levers (multi-timescale pole-splitting, deflation) with measured numbers instead of estimates. |
@@ -340,9 +340,10 @@ Nothing else belongs here.
 | `scripts/validation/checks/physics.py` | Physics and paper-numeric checks — ADR-009 Phase 2. |
 | `scripts/validation/checks/prose_lean_refs.py` | Prose → Lean name resolution — ADR-009 Phase 2. |
 | `scripts/validation/checks/reviews.py` | Review-document and supersession-ledger checks — ADR-009 Phase 2. |
+| `scripts/verification_profiles.py` | Select local verification commands from workflow inputs without collecting pytest. |
 | `scripts/verification_state.py` | verification_state.py — cross-tab change-bus event log (Phase 5v Wave 10c) |
 | `scripts/verify_rhmc_correctness.py` | Implementation-level correctness battery for the Rust HS+RHMC backend. |
-| `scripts/verify_scope.py` | Run the verification a change can actually fail — and nothing else. |
+| `scripts/verify_scope.py` | Select local verification from Git changes. Use --plan to inspect any workflow. |
 | `scripts/view_vestigial_mc.py` | Interactive viewer for vestigial MC results. |
 | `scripts/wave2_flip_provenance.py` | Phase 6i Wave 2 — bulk-flip human_verified_date for PARAMETER_PROVENANCE. |
 | `notebooks/D11_TopologicalBandTheory_Technical.ipynb` | D11 — Kernel-Verified Topological Band Theory & Metamaterial Substrate (Technical) — Companion to `papers/D11/paper_draft.tex`. |

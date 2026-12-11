@@ -7,7 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import expect
+from tests.e2e import expect
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 VERIFICATION_LOG = PROJECT_ROOT / "docs" / "verification_log.jsonl"

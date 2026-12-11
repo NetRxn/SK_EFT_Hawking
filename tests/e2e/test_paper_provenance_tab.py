@@ -5,7 +5,7 @@ prose_state.json / audit_log.jsonl via the sole-writer CLI)."""
 from __future__ import annotations
 
 import pytest
-from playwright.sync_api import expect
+from tests.e2e import expect
 
 
 @pytest.mark.e2e

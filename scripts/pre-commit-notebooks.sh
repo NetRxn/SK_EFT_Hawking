@@ -1,53 +1,44 @@
 #!/usr/bin/env bash
-# Pre-commit hook: verify all notebooks execute without errors.
-#
-# Install:
-#   ln -sf ../../scripts/pre-commit-notebooks.sh .git/hooks/pre-commit
-#
-# Or add to your .pre-commit-config.yaml / settings.local.json hooks.
-#
-# This runs ONLY if any .ipynb file is staged. Skips quickly otherwise.
-
+# Execute staged notebook contents with each kernel in its notebook's directory.
+# Imported code and data come from the invoking worktree. Git can invoke this
+# script directly, or a shared pre-commit wrapper can invoke it.
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-cd "$REPO_ROOT"
-
-# Check if any notebooks are staged
-STAGED_NBS=$(git diff --cached --name-only --diff-filter=ACM -- '*.ipynb' 2>/dev/null || true)
-
-if [ -z "$STAGED_NBS" ]; then
-    exit 0
+# A shared wrapper may already have changed directory to the primary checkout.
+# Git exports the linked worktree's GIT_DIR to the hook. Its gitdir backlink
+# identifies the checkout even after that directory change.
+git_dir=$(git rev-parse --absolute-git-dir)
+if [[ -f "$git_dir/gitdir" ]]; then
+    IFS= read -r checkout_gitfile < "$git_dir/gitdir"
+    if [[ "$checkout_gitfile" != /* ]]; then
+        checkout_gitfile="$git_dir/$checkout_gitfile"
+    fi
+    cd "${checkout_gitfile%/*}"
+else
+    repo_root=$(git rev-parse --show-toplevel)
+    cd "$repo_root"
 fi
 
-echo "Pre-commit: executing staged notebooks..."
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/skeft-notebooks.XXXXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+# Treat a rename as a deletion plus an addition. Only the destination executes.
+git diff --cached --no-renames --name-only -z --diff-filter=AMT -- '*.ipynb' > "$scratch/staged"
+[[ -s "$scratch/staged" ]] || exit 0
 
-FAILED=0
-for nb in $STAGED_NBS; do
-    if [ ! -f "$nb" ]; then
-        continue
-    fi
-    echo -n "  $nb ... "
-    if uv run jupyter nbconvert --to notebook --execute "$nb" \
-        --output /tmp/pre-commit-nb-check.ipynb \
-        --ExecutePreprocessor.timeout=120 \
-        >/dev/null 2>&1; then
+failed=0
+while IFS= read -r -d '' nb; do
+    printf 'Executing staged notebook %q ... ' "$nb"
+    path="./$nb"
+    if git cat-file blob ":0:$nb" | (
+        cd "${path%/*}" && uv run jupyter nbconvert --to notebook --execute \
+            --stdin --stdout --ExecutePreprocessor.timeout=120
+    ) > /dev/null 2> "$scratch/diagnostic"; then
         echo "OK"
     else
         echo "FAILED"
-        FAILED=1
-        # Show the error
-        uv run jupyter nbconvert --to notebook --execute "$nb" \
-            --output /tmp/pre-commit-nb-check.ipynb \
-            --ExecutePreprocessor.timeout=120 2>&1 | tail -20
+        tail -n 20 "$scratch/diagnostic" >&2
+        failed=1
     fi
-done
+done < "$scratch/staged"
 
-if [ "$FAILED" -ne 0 ]; then
-    echo ""
-    echo "ERROR: One or more notebooks failed to execute."
-    echo "Fix the errors before committing."
-    exit 1
-fi
-
-echo "All staged notebooks execute successfully."
+exit "$failed"
