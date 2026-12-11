@@ -1,4 +1,4 @@
-import Mathlib
+import SKEFTHawking.MagnetizedTorus.MaxwellAxis
 
 /-!
 # The homogeneous static Maxwell kernel on an axis-touching rectangle
@@ -16,13 +16,13 @@ open MeasureTheory Set Filter
 
 noncomputable section
 
-abbrev Profile := ℝ → ℝ → ℝ
+abbrev Profile := MaxwellAxis.Field
 
 /-- Open meridional box with the regular axis on its left boundary. -/
 def box (R lo hi : ℝ) : Set (ℝ × ℝ) := Ioo 0 R ×ˢ Ioo lo hi
 
 /-- Coordinate potential in the regular-axis gauge. -/
-def potential (a : Profile) (p : ℝ × ℝ) : ℝ := p.1 ^ 2 * a p.1 p.2
+def potential (a : Profile) (p : ℝ × ℝ) : ℝ := MaxwellAxis.potential a p.1 p.2
 
 /-- Radial derivative of the physical coordinate potential. -/
 def gradR (a : Profile) (p : ℝ × ℝ) : ℝ := deriv (fun t ↦ potential a (t, p.2)) p.1
@@ -32,7 +32,7 @@ def gradZ (a : Profile) (p : ℝ × ℝ) : ℝ := deriv (fun t ↦ potential a (
 
 /-- Original polarized energy density, before integrating by parts. -/
 def density (k a v : Profile) (p : ℝ × ℝ) : ℝ :=
-  k p.1 p.2 / p.1 * (gradR a p * gradR v p + gradZ a p * gradZ v p)
+  MaxwellAxis.original k a v p.1 p.2
 
 /-- The meridional weak form uses the two-dimensional volume element dr dz. -/
 def weakForm (R lo hi : ℝ) (k a v : Profile) : ℝ :=
@@ -92,7 +92,7 @@ theorem reference_energy_lower_bound {R lo hi κ : ℝ} {k a : Profile}
   apply integral_mono_ae (hflat.const_mul κ) hfin
   filter_upwards [ae_restrict_mem (μ := volume)
     (isOpen_Ioo.prod isOpen_Ioo : IsOpen (box R lo hi)).measurableSet] with p hp
-  unfold density
+  unfold density MaxwellAxis.original
   rw [← mul_assoc, ← mul_div_assoc, mul_one]
   exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right (hκ p hp) hp.1.1.le)
     (add_nonneg (mul_self_nonneg _) (mul_self_nonneg _))
@@ -127,9 +127,22 @@ theorem weak_kernel {R lo hi : ℝ} {k a : Profile}
       have h := radial_hasDerivAt ha.smooth (t, z)
       exact h.differentiableAt.hasDerivAt)
   rw [hrad (s, z) ⟨⟨hs.1, hs.2.trans hp.1.2⟩, hp.2⟩] at heq
-  simp only [potential, zero_pow (by decide : 2 ≠ 0), zero_mul, sub_zero] at heq
+  simp only [potential, MaxwellAxis.potential, zero_pow (by decide : 2 ≠ 0), zero_mul, sub_zero] at heq
   exact (mul_eq_zero.mp ((div_eq_zero_iff.mp heq.symm).resolve_right hp.1.1.ne')).resolve_left
     (pow_ne_zero 2 hp.1.1.ne')
+
+/-- The smooth Dirichlet kernel for the physical coefficient N²/B. -/
+theorem metric_weak_kernel {R lo hi : ℝ} {N B a : Profile}
+    (hN : ContinuousOn (Function.uncurry N) (box R lo hi))
+    (hB : ContinuousOn (Function.uncurry B) (box R lo hi))
+    (hlapse : ∀ p ∈ box R lo hi, 0 < N p.1 p.2)
+    (hmetric : ∀ p ∈ box R lo hi, 0 < B p.1 p.2)
+    (ha : Admissible R lo hi a)
+    (hfin : IntegrableOn (density (MaxwellAxis.metricWeight N B) a a) (box R lo hi))
+    (hweak : WeakHomogeneous R lo hi (MaxwellAxis.metricWeight N B) a) :
+    ∀ p ∈ box R lo hi, a p.1 p.2 = 0 :=
+  weak_kernel (k := MaxwellAxis.metricWeight N B) ((hN.pow 2).div hB (fun p hp ↦ (hmetric p hp).ne'))
+    (fun p hp ↦ div_pos (pow_pos (hlapse p hp) 2) (hmetric p hp)) ha hfin hweak
 
 end
 end SKEFTHawking.MagnetizedTorus.MaxwellKernel

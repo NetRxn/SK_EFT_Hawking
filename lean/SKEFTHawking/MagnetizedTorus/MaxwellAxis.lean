@@ -18,6 +18,9 @@ namespace SKEFTHawking.MagnetizedTorus.MaxwellAxis
 
 abbrev Field := ℝ → ℝ → ℝ
 
+/-- Coefficient of the static magnetic block for lapse N and metric factor B. -/
+def metricWeight (N B : Field) (r z : ℝ) : ℝ := (N r z) ^ 2 / B r z
+
 /-- The azimuthal covector component associated with an axis-regular amplitude. -/
 def potential (a : Field) (r z : ℝ) : ℝ := r ^ 2 * a r z
 

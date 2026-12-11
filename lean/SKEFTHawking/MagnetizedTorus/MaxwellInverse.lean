@@ -1,4 +1,4 @@
-import Mathlib
+import SKEFTHawking.MagnetizedTorus.MaxwellAxis
 
 /-!
 # Conditional inverse for the static azimuthal Maxwell form
@@ -19,8 +19,13 @@ namespace SKEFTHawking.MagnetizedTorus.MaxwellInverse
 /-- Unweighted polarized energy density in meridional Lebesgue measure for the
 azimuthal covector components `r²a` and `r²v`. Used only at positive radii. -/
 def referencePair (a v : ℝ → ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
-  (deriv (fun r ↦ r ^ 2 * a r p.2) p.1 * deriv (fun r ↦ r ^ 2 * v r p.2) p.1 +
-    deriv (fun z ↦ p.1 ^ 2 * a p.1 z) p.2 * deriv (fun z ↦ p.1 ^ 2 * v p.1 z) p.2) / p.1
+  MaxwellAxis.gradientPair (MaxwellAxis.potential a) (MaxwellAxis.potential v) p.1 p.2 / p.1
+
+/-- The integral in the core hypothesis uses exactly the polarized physical density. -/
+theorem weighted_referencePair (k a v : MaxwellAxis.Field) (p : ℝ × ℝ) :
+    k p.1 p.2 * referencePair a v p = MaxwellAxis.original k a v p.1 p.2 := by
+  unfold referencePair MaxwellAxis.original
+  ring
 
 private theorem self_nonneg (a : ℝ → ℝ → ℝ) (p : ℝ × ℝ) (hr : 0 < p.1) :
     0 ≤ referencePair a a p := by
