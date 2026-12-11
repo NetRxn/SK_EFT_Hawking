@@ -256,9 +256,9 @@ numerical tolerance.
 The development additionally defines variable and factor beliefs, a Shannon
 entropy on the belief simplex, a factor energy with a relative-entropy
 decomposition, and a Bethe free energy with a vacuum boundary value and a
-congruence property. None of that is consumed by any result in this paper.
-It is stated in Appendix~\ref{app:statements} and flagged here for what it
-lacks: there is no theorem asserting that the Bethe free energy is stationary
+congruence property. Section~\ref{sec:path-marginal} tests the variable and
+factor beliefs against independently enumerated marginals. For the free-energy
+layer in Appendix~\ref{app:statements}, there is no theorem asserting that the Bethe free energy is stationary
 at belief-propagation fixed points, which is the property that makes the Bethe
 construction interesting. Presenting the free-energy layer as support for the
 convergence theorem would be presenting inventory as argument.
@@ -417,6 +417,34 @@ discharged vacuously: there is only one factor, so no $b \neq a$ is incident to
 either variable. The witness therefore certifies half of
 Definition~\ref{def:cert} against a real instance and the other half against an
 empty quantifier.
+
+\subsection{Normalized beliefs on a path and a triangle}
+\label{sec:path-marginal}
+
+Take a three-variable binary path with nonnegative pair factors $L(x,y)$ and
+$R(y,z)$, positive partition sum $Z$, and all initial messages equal to one.
+For fixed middle bit $y$, direct enumeration gives mass
+$M_y=(\sum_x L(x,y))(\sum_z R(y,z))$. In the synchronous update each incoming
+factor message sums over all complete assignments, counting an independent
+out-of-scope bit twice. After one update the middle belief is $4M_y$, and
+normalization gives $M_y/Z$. This proves exactness at the middle vertex of
+this path. For the integer example the raw masses are $(15,28)$, the belief
+is $(60,112)$, and both normalize to $(15,28)/43$. When $Z=0$ the
+normalized probability is undefined. An arbitrary incidence tree requires an argument that tracks the
+same multiplicities and update rounds across every subtree.
+
+These equalities are formalized in \texttt{BeliefPropagationPathMarginal}.
+The companion module \texttt{BeliefPropagationTriangle} tests the loopy case.
+
+On a binary triangle assign weight $2/6$ to equal neighbours and $1/6$
+to unequal neighbours on each edge. With unit messages, the complete
+assignment sum gives a factor-to-variable update of one. The full message
+bundle is a fixed point. For each diagonal assignment on the tested edge
+the normalized factor belief is $1/3$, and for each off-diagonal
+assignment it is $1/6$. Enumeration of the eight configurations gives
+$Z=7/54$ and corresponding probabilities $5/14$ and $1/7$. Thus even
+positive pair weights and exact message stabilization can give an incorrect
+edge marginal.
 
 \subsection{Scope}
 \label{sec:conv-scope}
@@ -794,15 +822,9 @@ and~\ref{sec:normalization} are the price of both simplifications.
 \section{Related work}
 \label{sec:related}
 
-The update rule formalized here is the sum-product algorithm in the
-presentation of Yedidia, Freeman and Weiss~\cite{YedidiaFreemanWeiss2003},
-whose account of Bethe free energy and of exactness on trees is the reference
-for both the convention and the claim Sec.~\ref{sec:convergence} formalizes.
-That exactness on trees is classical, and Theorem~\ref{thm:bpconv} is not new
-mathematics; what is new is that it is checked by a kernel against the actual
-update, with the order-theoretic content isolated in a form
-(Theorem~\ref{thm:converges}) that applies to any rank-local iteration and does
-not mention messages.
+The update rule follows Yedidia, Freeman and Weiss~\cite{YedidiaFreemanWeiss2003}.
+Theorem~\ref{thm:bpconv} establishes finite-round stabilization from a rank
+certificate. The distinction between stabilization and a correct marginal is tested in Sec.~\ref{sec:path-marginal}.
 
 On prior formalization, we make no priority claim. Probabilistic graphical
 models and message passing have been mechanized in several settings, and the

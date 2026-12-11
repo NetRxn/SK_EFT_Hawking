@@ -26,7 +26,7 @@
 We model analog Hawking current noise in a bilayer-graphene nozzle.
 At an assumed gradient $\kappa=\SI{2e12}{\per\second}$, the corrected
 illustration gives a low-frequency excess of
-\SI{1.2e-26}{\ampere\squared/\hertz}, about $100$ times below the thermal
+\SI{2.5e-26}{\ampere\squared/\hertz}, about $52$ times below the thermal
 background. Extracting temperature requires independent transmission,
 readout and background calibration. An adopted quadratic dispersive law
 gives opposing dispersive and viscous shifts. The law, electrical response,
@@ -270,34 +270,32 @@ a modified Callen--Welton fluctuation-dissipation
 kernel~\cite{CallenWelton1951}, modeled as $F_u=1+2\Gamma n_H$, and multichannel scattering~\cite{Blanter2000}
 with Bogoliubov mixing~\cite{AnantramDatta1996} and
 $N_{\rm eff}=\sigma_Qh/(2e^2)$. Assuming this electrical coupling and
-channel normalization gives the leading model
+channel normalization gives the one-sided positive-frequency model
 \begin{equation}
-\boxed{\;\Delta S_I(\omega) = 2\hbar\omega\,\sigma_Q\,\Gamma(\omega)\,n_H(\omega)\;}
+\boxed{\;\Delta S_I^{(1)}(\omega) = 4\hbar\omega\,\sigma_Q\,\Gamma(\omega)\,n_H(\omega)\;}
 \label{eq:noise_psd}
 \end{equation}
 with $n_H=[e^{\hbar\omega/k_BT_H}-1]^{-1}$ and units
 $\mathrm{J}\cdot\mathrm{S}=\mathrm{A}^2/\mathrm{Hz}$.
-These analogies do not establish the physical graphene response or the
-equivalence of its derivations.
-\texttt{GrapheneNoiseFormula.fdt\_consistency} states
-$\forall \hbar\omega, \sigma_Q, n_H:
-\texttt{hawkingNoisePSD}(\hbar\omega,\sigma_Q,1,n_H)
-= 2\hbar\omega\sigma_Q n_H$, the substitution $\Gamma = 1$ into the
-definition, discharged by unfolding and ring normalization. It certifies
-the closed form's algebraic identity at unit greybody factor. It certifies
-neither derivation nor their equivalence, and despite its name no
-fluctuation-dissipation content enters it.
+The corresponding symmetrized two-sided excess at positive frequency
+is $\Delta S_I^{(2)}=\Delta S_I^{(1)}/2$.
+\texttt{GrapheneNoiseFormula.fdt\_consistency} evaluates this two-sided
+formula at unit transmission. A separate single-mode calculation equates
+canonical and vacuum-scattering occupations under a thermal mixing ratio.
+The physical graphene response still requires a current coupling and
+detector calibration.
 
 For constant $\Gamma$, Eq.~\eqref{eq:noise_psd} has a monotonically
 falling Planck shape, $x/(e^x-1)$ with $x=\omega/\omega_H$. Its plateau is
 \begin{equation}
-\Delta S_I(\omega\to0)=2k_BT_H\sigma_Q\Gamma_0
-\simeq\SI{1.0e-26}{\ampere\squared/\hertz},
+\Delta S_I^{(1)}(\omega\to0)=4k_BT_H\sigma_Q\Gamma_0
+\simeq\SI{2.1e-26}{\ampere\squared/\hertz},
 \label{eq:plateau}
 \end{equation}
-and its half-height is at $1.6\,\omega_H$ in this leading model.
-The corrected numerical illustration below uses a different occupation
-and gives approximately \SI{1.2e-26}{\ampere\squared/\hertz}.
+Half the leading plateau occurs at $\omega\simeq 1.25643\,\omega_H$,
+the positive solution of $x/(e^x-1)=1/2$. The sampled spectrum below
+also includes a modified occupation and frequency-dependent transmission.
+Its low-frequency excess is approximately \SI{2.5e-26}{\ampere\squared/\hertz}.
 
 Anderson \emph{et al.}~\cite{AndersonBFP2014Graybody}, Eq.~(36), derive
 $\Gamma_0=4c_Rv/(c_R+v)^2$ in the infrared for a hydrodynamic,
@@ -324,7 +322,7 @@ occupation $\beta^2/(1-\delta_K)+n_{\rm noise}$, where $\beta^2$
 is the effective-temperature Planck factor, $\delta_K$ the adopted
 Keldysh correction and $n_{\rm noise}$ its added floor, with
 frequency-dependent greybody transmission. Its low-frequency excess is approximately
-\SI{1.2e-26}{\ampere\squared/\hertz}; it is not exactly the leading
+\SI{2.5e-26}{\ampere\squared/\hertz}; it is not exactly the leading
 Planck model of Eq.~\eqref{eq:noise_psd}. The assumed Johnson--Nyquist
 background is $4k_BT_{\rm e}\sigma_Q=\SI{1.3e-24}{\ampere\squared/\hertz}$
 at $T_{\rm e}=\SI{150}{\kelvin}$. Shading marks a computed SNR heuristic,
@@ -334,10 +332,10 @@ transmission, detector-transfer and background calibration.}
 \end{figure}
 
 The corrected illustration has a peak modeled ratio
-$S_{\rm Hawking}/S_{\rm thermal}=9.6\times10^{-3}$.
+$S_{\rm Hawking}/S_{\rm thermal}=1.92\times10^{-2}$.
 Integrating its squared per-bin ratio across
 \SIrange{0.5}{507}{\giga\hertz} gives an ideal statistics-model time of
-\SI{1.3e-7}{\second}, or \SI{6.4e-6}{\second} in the single best bin.
+\SI{3.3e-8}{\second}, or \SI{1.6e-6}{\second} in the single best bin.
 These estimates exclude gain drift, background uncertainty and correlated
 noise; they establish no achieved sensitivity. Resolving this small
 excess requires independent noise and transfer characterization.
@@ -394,7 +392,7 @@ The bilayer-graphene nozzle offers a prospective test of an adopted
 Hawking-noise model. The assumed gradient
 $\kappa=\SI{2e12}{\per\second}$ gives $T_H=\SI{2.43}{\kelvin}$.
 The corrected numerical illustration has a low-frequency excess near
-\SI{1.2e-26}{\ampere\squared/\hertz}; its extraction requires calibrated
+\SI{2.5e-26}{\ampere\squared/\hertz}; its extraction requires calibrated
 transmission, electrical response and background. For the adopted
 quadratic law and transport inputs, dispersive and dissipative shifts
 are comparable, opposite and small. Their ratio and net sign remain

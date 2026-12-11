@@ -426,9 +426,8 @@ factor-to-variable messages (un-normalized):
 
   `b_v(x_v) := ∏_{a : G.incidence a v = true} m[a → v](x_v)`.
 
-At a BP fixed point with finite factor graph, this product computes
-the marginal of the joint distribution restricted to `v`, up to a
-normalization constant. The downstream LDP-saddle-point
+Marginal correctness requires a separate argument. BeliefPropagationPathMarginal
+proves it at the middle vertex of a binary path after one update from unit messages. The downstream LDP-saddle-point
 characterization (Wave 6w.3) phrases BP convergence in terms of
 beliefs rather than raw messages.
 -/
@@ -587,9 +586,8 @@ theorem variableEntropy_contrib_zero
 
       `b_a(y) := f_a(y) · ∏_{v ∈ incidentVars a} m[v → a](y v)`.
 
-    At a BP fixed point with finite factor graph, `b_a` computes the
-    marginal of the joint distribution restricted to the factor's
-    neighborhood, up to a normalization constant. -/
+    On a binary triangle this quantity can differ, even after normalization, from
+    the exact edge marginal at a literal fixed point (BeliefPropagationTriangle). -/
 noncomputable def factorBelief {ν α X : Type*}
     [Fintype ν] [DecidableEq ν]
     {G : FactorGraph ν α} (m : BPMessages ν α G X)

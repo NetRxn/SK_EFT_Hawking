@@ -149,11 +149,10 @@ class TestDimensionalConsistency:
         n_H = 1.0 / (np.exp(1.0) - 1.0)  # at ω = ω_H: ℏω/k_BT_H = 1
         S_manual = 2 * HBAR * omega * sigma_Q * n_H
 
-        np.testing.assert_allclose(S_formula, S_manual, rtol=1e-10)
+        np.testing.assert_allclose(S_formula, S_manual, rtol=1e-10, atol=0)
 
-    def test_S_hawking_matches_formula_function(self):
-        """wkb_spectrum S_hawking should match graphene_hawking_noise_psd
-        with the realistic greybody factor Γ(ω) (Phase 5w Wave 10b)."""
+    def test_one_sided_signal_and_background_match_two_sided_ratio(self):
+        """Both sides of the radiometer ratio use the same spectral convention."""
         from src.core.constants import HBAR, K_B, GRAPHENE_PLATFORMS
         from src.core.formulas import (
             greybody_smooth_profile, dispersive_uv_cutoff,
@@ -169,16 +168,23 @@ class TestDimensionalConsistency:
         omega_max = dispersive_uv_cutoff(kappa, c_s, l_ee)
         greybody = greybody_smooth_profile(spec.omega, c_s, v_horizon, omega_max)
 
-        # S_hawking = 2ℏω σ_Q Γ(ω) n_hawking
-        S_expected = (
+        two_sided_signal = (
             2 * HBAR * spec.omega * plat['sigma_Q_SI'] * greybody * spec.n_hawking
         )
-        np.testing.assert_allclose(spec.S_hawking, S_expected, rtol=1e-10)
+        two_sided_thermal = 2 * K_B * spec.T_ambient_K * plat['sigma_Q_SI']
+        np.testing.assert_allclose(spec.S_hawking, 2 * two_sided_signal, rtol=1e-10, atol=0)
+        np.testing.assert_allclose(spec.S_thermal, 2 * two_sided_thermal, rtol=1e-10, atol=0)
+        np.testing.assert_allclose(spec.snr_per_bin, two_sided_signal / two_sided_thermal,
+                                   rtol=1e-10, atol=0)
+        df = spec.freq_Hz[1] - spec.freq_Hz[0]
+        ratios = two_sided_signal / two_sided_thermal
+        np.testing.assert_allclose(spec.integration_time_s, 1 / (df * np.sum(ratios**2)),
+                                   rtol=1e-10, atol=0)
 
     def test_johnson_nyquist_at_T_H(self):
         """At ω = ω_H, S_H should be much smaller than S_JN for Dean nozzle.
 
-        S_H/S_JN = ℏω n_H / (2 k_B T_amb) ≈ 0.005 at ω_H with T_amb=150K.
+        S_H/S_JN = ℏω Γ n_H / (k_B T_amb) ≈ 0.01 at ω_H with T_amb=150K.
         """
         spec = compute_graphene_spectrum('Dean_bilayer_nozzle', n_points=50)
         ratio = spec.S_hawking / spec.S_thermal
@@ -191,15 +197,15 @@ class TestDimensionalConsistency:
     def test_no_e_squared_in_hawking_formula(self):
         """Regression: the old (2e²/π) prefactor was dimensionally wrong.
 
-        The correct prefactor is 2ℏ. Verify S_H does NOT scale as e². Under
+        The one-sided prefactor is 4ℏ. Verify S_H does NOT scale as e². Under
         realistic greybody Γ(ω) ∈ [0, 1] (Phase 5w Wave 10b), the ratio
-        S_H / (2ℏω σ_Q n_H) equals Γ(ω) rather than 1, but must remain bounded
+        S_H / (4ℏω σ_Q n_H) equals Γ(ω) rather than 1, but must remain bounded
         in [0, 1] — which rules out an e² prefactor (would make it ~e²/ℏ).
         """
         from src.core.constants import HBAR, GRAPHENE_PLATFORMS, E_CHARGE
         spec = compute_graphene_spectrum('Dean_bilayer_nozzle', n_points=10)
         plat = GRAPHENE_PLATFORMS['Dean_bilayer_nozzle']
-        ratio = spec.S_hawking / (2 * HBAR * spec.omega * plat['sigma_Q_SI'] * spec.n_hawking)
+        ratio = spec.S_hawking / (4 * HBAR * spec.omega * plat['sigma_Q_SI'] * spec.n_hawking)
         # Ratio equals Γ(ω), bounded in [0, 1]
         assert np.all(ratio >= 0.0), f"Γ(ω) must be non-negative; min={ratio.min()}"
         assert np.all(ratio <= 1.0 + 1e-10), f"Γ(ω) must be ≤1; max={ratio.max()}"

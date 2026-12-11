@@ -6681,12 +6681,17 @@ def dirac_fluid_dissipation_window(T_H_K, l_mr_m, v_F=1.0e6):
     return omega_H / Gamma_mr
 
 
+def graphene_two_sided_excess_psd(omega, sigma_Q_SI, greybody, occupation):
+    """Symmetrized two-sided excess current PSD at positive frequency [A²/Hz]."""
+    from src.core.constants import HBAR
+    return 2 * HBAR * omega * sigma_Q_SI * greybody * occupation
+
+
 def graphene_hawking_noise_psd(omega, sigma_Q_SI, T_H_K, greybody=1.0):
     """Current noise PSD from analog Hawking radiation in graphene.
 
-    The Hawking-induced excess current noise at a bilayer-graphene
-    de Laval nozzle, derived from both Keldysh and Landauer-Büttiker
-    with Bogoliubov mixing (symmetrized emission convention):
+    The modeled electrical coupling of a bilayer-graphene nozzle gives the
+    symmetrized two-sided excess at positive frequency:
 
         ΔS_I(ω) = 2 ℏω σ_Q Γ(ω) n_H(ω)
 
@@ -6705,10 +6710,9 @@ def graphene_hawking_noise_psd(omega, sigma_Q_SI, T_H_K, greybody=1.0):
 
     Lean: SKEFTHawking.GrapheneNoiseFormula.grapheneNoisePSD_dimensional;
           SKEFTHawking.GrapheneNoiseFormula.hawkingNoisePSD_pos
-    Source: Derived in Lit-Search/Phase-5w/5w-landauer-buttiker-noise.md
-            Keldysh route: Callen-Welton FDT + mode-resolved F_u(ω)
-            Landauer route: Büttiker multichannel + Bogoliubov mixing
-            (Anantram & Datta PRB 53, 16390 structural template)
+    Model motivation: Lit-Search/Phase-5w/5w-landauer-buttiker-noise.md
+        compares Callen-Welton and multichannel scattering descriptions.
+        Applying this normalization to graphene assumes a mode-to-current coupling.
 
     Args:
         omega: Angular frequency [s⁻¹] (scalar or array).
@@ -6721,7 +6725,7 @@ def graphene_hawking_noise_psd(omega, sigma_Q_SI, T_H_K, greybody=1.0):
     """
     from src.core.constants import HBAR, K_B
     n_H = 1.0 / (np.exp(HBAR * omega / (K_B * T_H_K)) - 1.0)
-    return 2 * HBAR * omega * sigma_Q_SI * greybody * n_H
+    return graphene_two_sided_excess_psd(omega, sigma_Q_SI, greybody, n_H)
 
 
 def graphene_transverse_momentum(n, W):

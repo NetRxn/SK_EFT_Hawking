@@ -1,0 +1,189 @@
+import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
+
+/-!
+# Canonical and scattered noise for one bosonic output mode
+
+We compare the positive-frequency value of one two-sided symmetrized PSD. Its vacuum
+calibration is `C = E σ`, where `E = ℏω` and `σ = Re σ(ω)`. The equilibrium observable is
+twice the conductance times the canonical oscillator mean energy. On the scattering side the
+same calibration multiplies twice the symmetrized second moment. This fixes the factor of two
+before comparing the routes (Clerk et al., Rev. Mod. Phys. 82, 1155 (2010), §II).
+
+The model assumes independent input vacua, a bosonic Bogoliubov normalization, a thermal
+ratio of squared amplitudes, and a passive loss port in its vacuum. Only the outgoing
+single-mode moments are compared. Multichannel current vertices, the geometry that determines
+the ratio and transmission, and the identification of a graphene detector require further input.
+-/
+
+namespace SKEFTHawking.GrapheneSingleModeNoise
+
+open SKEFTHawking.QuantumNetwork SKEFTHawking.GrapheneNoiseFormula
+
+noncomputable section
+
+/-- Geometric ratio of adjacent oscillator Boltzmann weights at the specified temperature. -/
+def boltzmannRatio (E : ℝ) (T : Temperature) : ℝ := Real.exp (-((T.β : ℝ) * E))
+
+/-- Planck occupation in the geometric-ratio convention. -/
+def planckOccupation (E : ℝ) (T : Temperature) : ℝ :=
+  boltzmannRatio E T / (1 - boltzmannRatio E T)
+
+/-- Calibration of the oscillator's canonical mean energy as a full, symmetrized PSD. -/
+def thermalPSD (E σ : ℝ) (T : Temperature) : ℝ := 2 * σ * (qhoEnsemble E).meanEnergy T
+
+private theorem coth_half {x : ℝ} (hx : 0 < x) :
+    Real.cosh (x / 2) / Real.sinh (x / 2) = 1 + 2 * (Real.exp (-x) / (1 - Real.exp (-x))) := by
+  have hq : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hs : 0 < Real.sinh (x / 2) := by
+    rw [Real.sinh_eq]
+    have := Real.exp_lt_exp.mpr (show -(x / 2) < x / 2 by linarith)
+    linarith
+  have hcross : Real.exp (-x) * (Real.cosh (x / 2) + Real.sinh (x / 2)) =
+      Real.cosh (x / 2) - Real.sinh (x / 2) := by
+    rw [Real.cosh_add_sinh, Real.cosh_sub_sinh, ← Real.exp_add]
+    congr 1
+    ring
+  field_simp [hs.ne', (sub_pos.mpr hq).ne']
+  linarith only [hcross]
+
+/-- The canonical ensemble computation gives the vacuum term plus the Planck excess. -/
+theorem thermalPSD_eq_planck {E : ℝ} (σ : ℝ) {T : Temperature} (hE : 0 < E) (hT : 0 < T.val) :
+    thermalPSD E σ T = E * σ * (1 + 2 * planckOccupation E T) := by
+  rw [thermalPSD, qho_meanEnergy hE hT, coth_half (mul_pos (Temperature.beta_pos T hT) hE)]
+  unfold planckOccupation boltzmannRatio
+  ring
+
+/-- Coefficients of a linear bosonic observable on `n` independent vacuum input modes. -/
+structure LinearMode (n : ℕ) where
+  ann : Fin n → ℂ
+  cre : Fin n → ℂ
+
+/-- Vacuum moment ⟨b† b⟩ = ‖b|0⟩‖². The creation coefficients are the amplitudes
+of the orthonormal one-particle states. All annihilators kill the vacuum. -/
+def normalMoment {n : ℕ} (b : LinearMode n) : ℝ := ∑ i, Complex.normSq (b.cre i)
+
+/-- Vacuum moment ⟨b b†⟩ = ‖b†|0⟩‖². Adjoint exchanges the coefficient families,
+and conjugation preserves each squared modulus. -/
+def antiNormalMoment {n : ℕ} (b : LinearMode n) : ℝ := ∑ i, Complex.normSq (b.ann i)
+
+/-- Twice the symmetrized moment, calibrated so that a bare vacuum mode has PSD `C`. -/
+def modePSD {n : ℕ} (C : ℝ) (b : LinearMode n) : ℝ :=
+  C * (antiNormalMoment b + normalMoment b)
+
+/-- The outgoing mode `α a + β b†` of a two-mode Bogoliubov transformation. -/
+def bogoliubov (α β : ℂ) : LinearMode 2 := ⟨![α, 0], ![0, β]⟩
+
+/-- Add an independent vacuum loss port `e` and return the receiver mode `t b + r e`. -/
+def receive {n : ℕ} (t r : ℂ) (b : LinearMode n) : LinearMode (n + 1) where
+  ann := Fin.cons r (fun i ↦ t * b.ann i)
+  cre := Fin.cons 0 (fun i ↦ t * b.cre i)
+
+/-- The ordered source moments sample different vacuum input modes. -/
+theorem bogoliubov_moments (α β : ℂ) :
+    normalMoment (bogoliubov α β) = Complex.normSq β ∧
+    antiNormalMoment (bogoliubov α β) = Complex.normSq α := by
+  simp [normalMoment, antiNormalMoment, bogoliubov, Fin.sum_univ_succ]
+
+/-- The loss-port vacuum contributes to the antinormal contraction and has zero occupation. -/
+theorem receiver_moments {n : ℕ} (t r : ℂ) (b : LinearMode n) :
+    normalMoment (receive t r b) = Complex.normSq t * normalMoment b ∧
+    antiNormalMoment (receive t r b) =
+      Complex.normSq r + Complex.normSq t * antiNormalMoment b := by
+  simp [normalMoment, antiNormalMoment, receive, Fin.sum_univ_succ, Finset.mul_sum]
+
+/-- Source commutator and passive receiver normalization at the level of complex amplitudes. -/
+structure Channel where
+  α : ℂ
+  β : ℂ
+  t : ℂ
+  r : ℂ
+  sourceCCR : Complex.normSq α - Complex.normSq β = 1
+  passive : Complex.normSq t + Complex.normSq r = 1
+
+/-- Power transmission Γ = |t|². -/
+def Channel.transmission (s : Channel) : ℝ := Complex.normSq s.t
+
+/-- The detected mode after both amplitude transformations. -/
+def Channel.output (s : Channel) : LinearMode 3 := receive s.t s.r (bogoliubov s.α s.β)
+
+/-- The channel premises can be realized at every positive oscillator energy and temperature,
+for every passive transmission, including a closed receiver. -/
+theorem exists_thermal_channel {E Γ : ℝ} {T : Temperature} (hE : 0 < E) (hT : 0 < T.val)
+    (hΓ : 0 ≤ Γ) (hΓ' : Γ ≤ 1) : ∃ s : Channel, s.transmission = Γ ∧
+    Complex.normSq s.β / Complex.normSq s.α = boltzmannRatio E T := by
+  let q := boltzmannRatio E T
+  have hq : q < 1 :=
+    Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos (Temperature.beta_pos T hT) hE))
+  have hd := sub_pos.mpr hq
+  let n := q / (1 - q)
+  have hn : 0 ≤ n := div_nonneg (Real.exp_nonneg _) hd.le
+  have hbalance : n * (1 - q) = q := div_mul_cancel₀ q hd.ne'
+  have hpower (x : ℝ) (hx : 0 ≤ x) : Complex.normSq (Real.sqrt x : ℂ) = x := by
+    rw [Complex.normSq_ofReal, Real.mul_self_sqrt hx]
+  let s : Channel := {
+    α := Real.sqrt (1 + n), β := Real.sqrt n, t := Real.sqrt Γ, r := Real.sqrt (1 - Γ)
+    sourceCCR := by rw [hpower _ (by linarith), hpower _ hn]; ring
+    passive := by rw [hpower _ hΓ, hpower _ (sub_nonneg.mpr hΓ')]; ring }
+  refine ⟨s, hpower Γ hΓ, ?_⟩
+  change Complex.normSq (Real.sqrt n : ℂ) / Complex.normSq (Real.sqrt (1 + n) : ℂ) = q
+  rw [hpower _ hn, hpower _ (by linarith)]
+  apply (div_eq_iff (show 1 + n ≠ 0 by linarith)).mpr
+  linarith only [hbalance]
+
+/-- The normalized passive output has the unit bosonic commutator. -/
+theorem output_commutator (s : Channel) :
+    antiNormalMoment s.output - normalMoment s.output = 1 := by
+  have hm := receiver_moments s.t s.r (bogoliubov s.α s.β)
+  have hb := bogoliubov_moments s.α s.β
+  rw [Channel.output, hm.1, hm.2, hb.1, hb.2]
+  linear_combination s.passive + Complex.normSq s.t * s.sourceCCR
+
+/-- The source CCR and detailed-balance ratio determine the received occupation. -/
+theorem output_occupation (s : Channel) {E : ℝ} {T : Temperature} (hE : 0 < E) (hT : 0 < T.val)
+    (hratio : Complex.normSq s.β / Complex.normSq s.α = boltzmannRatio E T) :
+    normalMoment s.output = s.transmission * planckOccupation E T := by
+  have ha : 0 < Complex.normSq s.α := by linarith [s.sourceCCR, Complex.normSq_nonneg s.β]
+  have hq : boltzmannRatio E T < 1 :=
+    Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (mul_pos (Temperature.beta_pos T hT) hE))
+  rw [Channel.output, (receiver_moments _ _ _).1, (bogoliubov_moments _ _).1]
+  congr 1
+  apply (eq_div_iff (sub_pos.mpr hq).ne').mpr
+  have hr := (div_eq_iff ha.ne').mp hratio
+  linear_combination hr + boltzmannRatio E T * s.sourceCCR
+
+/-- The output's full symmetrized PSD differs from whole-spectrum attenuation by the
+vacuum noise of the loss port. -/
+theorem full_noise_offset (s : Channel) {E : ℝ} (σ : ℝ) {T : Temperature}
+    (hE : 0 < E) (hT : 0 < T.val)
+    (hratio : Complex.normSq s.β / Complex.normSq s.α = boltzmannRatio E T) :
+    modePSD (E * σ) s.output - s.transmission * thermalPSD E σ T =
+      (1 - s.transmission) * (E * σ) := by
+  rw [modePSD, thermalPSD_eq_planck σ hE hT]
+  linear_combination (E * σ) * output_commutator s +
+    (2 * E * σ) * output_occupation s hE hT hratio
+
+/-- Subtracting the same vacuum floor on both routes gives the transmitted canonical
+excess and the D1 single-mode Hawking excess in the specified convention. -/
+theorem transmitted_excess (s : Channel) {E : ℝ} (σ : ℝ) {T : Temperature}
+    (hE : 0 < E) (hT : 0 < T.val)
+    (hratio : Complex.normSq s.β / Complex.normSq s.α = boltzmannRatio E T) :
+    modePSD (E * σ) s.output - E * σ = s.transmission * (thermalPSD E σ T - E * σ) ∧
+    modePSD (E * σ) s.output - E * σ =
+      hawkingNoisePSD E σ s.transmission (planckOccupation E T) := by
+  have h := full_noise_offset s σ hE hT hratio
+  constructor
+  · linear_combination h
+  · rw [thermalPSD_eq_planck σ hE hT] at h
+    unfold hawkingNoisePSD
+    linear_combination h
+
+/-- A fully reflecting vacuum port gives the vacuum floor for *every* incident mode.
+For positive calibration this distinguishes the full PSD from zero-transmission scaling. -/
+theorem zero_transmission_vacuum {n : ℕ} (b : LinearMode n) {r : ℂ} (hr : Complex.normSq r = 1)
+    {C : ℝ} (hC : 0 < C) : modePSD C (receive 0 r b) = C ∧ 0 < modePSD C (receive 0 r b) := by
+  rw [modePSD, (receiver_moments _ _ _).1, (receiver_moments _ _ _).2]
+  simp [hr, hC]
+
+end
+
+end SKEFTHawking.GrapheneSingleModeNoise

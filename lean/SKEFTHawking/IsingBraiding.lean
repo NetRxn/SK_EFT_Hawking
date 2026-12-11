@@ -186,7 +186,7 @@ theorem gauss_sum :
 
 The Hopf link = closure of σ₁² (two linked circles, writhe w=2).
 For σ-colored strands: tr_q(R²) = d₁·(R₁)² + dψ·(Rψ)²
-with d₁ = dψ = 1. Then normalize by d_σ and writhe-correct by θ_σ^{-2}.
+with d₁ = dψ = 1. The sum below is the unnormalized double-braid trace.
 -/
 
 /-- R₁² + Rψ² (quantum trace of R²). -/
@@ -194,13 +194,12 @@ def quantum_trace_R2 : QCyc16 :=
   R1_sigma * R1_sigma + Rpsi_sigma * Rpsi_sigma
 
 /-- Quantum trace of R² = ζ⁻² + ζ⁶ = -ζ⁶ + ζ⁶ = 0.
-    This is the Hopf link invariant (unnormalized): S_{σσ}/S_{0σ} = 0. -/
+    This is the unnormalized sigma-sigma Hopf trace. -/
 theorem hopf_link_zero : quantum_trace_R2 = 0 := by native_decide
 
-/-- **Hopf link invariant = 0.** Two σ-anyons linked once give zero —
-    this matches S_{σσ}/S_{0σ} = 0/√2 = 0 from the Ising S-matrix.
-    Physical meaning: σ-anyons have zero mutual statistics (no Aharonov-Bohm phase)
-    because the two R-eigenvalues contribute with opposite signs and cancel. -/
+/-- Compatibility name for the scalar sigma-sigma cancellation. The two channel
+    monodromies are nontrivial and opposite. The full comparison H = 2S for
+    all ordered pairs is proved in IsingHopfTrace.hopf_trace_matches_modular_S. -/
 theorem hopf_link_matches_S_matrix :
     quantum_trace_R2 = 0 := hopf_link_zero
 

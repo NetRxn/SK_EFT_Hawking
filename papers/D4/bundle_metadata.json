@@ -103,17 +103,17 @@
     },
     {
       "name": "SKEFTHawking.IsingBraiding.hopf_link_matches_S_matrix",
-      "claims": "§3.4 — the Hopf-link invariant equals S_ab/D: the calibration that the algebraically derived modular S-matrix agrees with the diagrammatic expectation value",
+      "claims": "The original sigma-sigma quantum trace is zero by cancellation of two channels.",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_trace_neg_one",
-      "claims": "§3.5 — the unnormalised figure-eight quantum trace = -1 in Q(zeta_16), via native_decide",
+      "claims": "The ordinary trace of the figure-eight braid block with outgoing sigma equals −1.",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_normalized",
-      "claims": "§3.5 — the normalised RT invariant RT(4_1, sigma) = -1/sqrt 2. Also via native_decide, and the draft says so",
+      "claims": "Compiler evaluation gives −1/√2 for the ordinary braid trace times inverse sigma dimension.",
       "declared": "2026-08-07"
     },
     {
@@ -310,6 +310,26 @@
       "name": "SKEFTHawking.FKLW.GenericSU2.valid_branch_K_chain_le_K_compose_numeric_generic",
       "claims": "§9.4 — The explicit numerical expression for the valid-branch calibration is bounded above by the defined composition constant.",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.hopf_trace_matches_modular_S",
+      "claims": "Every ordered, fusion-weighted double-braid trace has the same exact coordinates as twice the independently specified level-two modular S entry.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.sigma_channel_cancellation",
+      "claims": "Two nonidentity, nonzero channel monodromies of opposite sign cancel in the sigma-sigma trace.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.figure_eight_normalization",
+      "claims": "The figure-eight F-matrix leading entry times the sigma dimension equals one, and total quantum dimension is two.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.figure_eight_block_closure",
+      "claims": "With both three-sigma fusion paths ending in sigma, the dimension-weighted figure-eight trace is −√2 and the unknot-normalized value is −1.",
+      "declared": "2026-12-10"
     }
   ],
   "tier": 1,

@@ -224,17 +224,17 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 
 | bundle | tier | apexes | title |
 |---|---:|---:|---|
-| `F` | 0 | 31 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
-| `D1` | 1 | 36 | Analog Hawking across three platforms |
+| `F` | 0 | 33 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
+| `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 46 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 92 | Emergent gravity through BH thermodynamics |
-| `D4` | 1 | 62 | Topological quantum computation foundations |
+| `D4` | 1 | 66 | Topological quantum computation foundations |
 | `D5` | 1 | 70 | Dark sector under substrate constraints |
-| `D6` | 1 | 23 | Formally Verified Fault-Tolerant Quantum Computation Substra |
-| `D7` | 1 | 17 | Classical Simulability and Quantum Advantage via Tensor Netw |
+| `D6` | 1 | 26 | Formally Verified Fault-Tolerant Quantum Computation Substra |
+| `D7` | 1 | 19 | Classical Simulability and Quantum Advantage via Tensor Netw |
 | `D8` | 1 | 35 | Kernel-Verified Universal Quantum Gate Compilation — Alphabe |
 | `D9` | 1 | 27 | Kernel-Verified Quantum-Network and Device-Characterization  |
-| `D10` | 1 | 33 | Kernel-Verified Foundations of Computational Quantum Chemist |
+| `D10` | 1 | 39 | Kernel-Verified Foundations of Computational Quantum Chemist |
 | `D11` | 1 | 73 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
 | `D12` | 1 | 11 | Kernel-Verified Detector & Readout Metrology — From Photon S |
 | `L1` | 2 | 14 | GW170817 / vestigial-graviton |

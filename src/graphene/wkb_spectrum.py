@@ -24,7 +24,7 @@ from src.core.formulas import (
     first_order_correction,
     decoherence_parameter,
     fdr_noise_floor,
-    graphene_hawking_noise_psd,
+    graphene_two_sided_excess_psd,
 )
 from src.graphene.hawking_predictions import (
     graphene_hawking_prediction,
@@ -90,9 +90,9 @@ def compute_graphene_spectrum(
 ) -> GrapheneNoiseSpectrum:
     """Compute the full current noise spectrum for a graphene platform.
 
-    The noise power spectral density has two components:
+    The one-sided noise power spectral density has two components at f = ω/(2π) > 0:
     1. Johnson-Nyquist thermal noise: S_JN(ω) = 4 k_B T_amb σ_Q  [A²/Hz]
-    2. Hawking excess noise: ΔS_I(ω) = 2 ℏω σ_Q Γ(ω) n_H(ω)   [A²/Hz]
+    2. Hawking excess noise: ΔS_I(ω) = 4 ℏω σ_Q Γ(ω) n_H(ω)   [A²/Hz]
 
     The Hawking occupation includes dispersive and dissipative corrections.
 
@@ -147,9 +147,9 @@ def compute_graphene_spectrum(
     # Johnson-Nyquist: S_JN = 4 k_B T σ_Q (white noise in the hydro regime)
     S_thermal = 4 * K_B * T_ambient * sigma_Q_SI * np.ones_like(omega)
 
-    # Hawking noise PSD: excess current noise from pair production
-    # Derived via Keldysh + Landauer-Büttiker with Bogoliubov mixing:
-    #   ΔS_I(ω) = 2 ℏω σ_Q Γ(ω) n_Hawking(ω)    [A²/Hz]
+    # The adopted coupling of the modes to electrical current gives the
+    # following one-sided excess at positive frequency:
+    #   ΔS_I(ω) = 4 ℏω σ_Q Γ(ω) n_Hawking(ω)    [A²/Hz]
     #
     # Phase 5w Wave 10b (2026-04-22): realistic frequency-dependent Γ(ω)
     # replaces the Γ=1 upper bound. Closed-form per Anderson-Balbinot-Fabbri-
@@ -157,7 +157,7 @@ def compute_graphene_spectrum(
     #   Γ₀ = 4 c_R v / (c_R + v)²    (zero-freq, profile-independent)
     #   Γ(ω) ≈ Γ₀ · [1 - (ω/ω_max)²] (adiabatic regime D≪1)
     #   ω_max = √(κ c_s / l_ee)      (dispersive UV cutoff)
-    # For Dean nozzle: Γ₀ ≈ 0.9994, ω_max/ω_H ≈ 7.8 (SNR ratio ≈ 0.999).
+    # The infrared transmission and roll-off scale follow from the platform below.
     #
     # See Lit-Search/Phase-5w/Greybody Factor and Quasi-1D Validity...md
     # and Lean SKEFTHawking.QuasiOneDReduction for formalization.
@@ -172,7 +172,8 @@ def compute_graphene_spectrum(
     c_R = c_s                                                       # subsonic asymptote ≈ c_s
     omega_max = dispersive_uv_cutoff(kappa, c_s, l_ee)
     greybody = greybody_smooth_profile(omega, c_R, v_horizon, omega_max)
-    S_hawking = 2 * HBAR * omega * sigma_Q_SI * greybody * n_hawking
+    # Both positive and negative frequency contributions enter the one-sided PSD.
+    S_hawking = 2 * graphene_two_sided_excess_psd(omega, sigma_Q_SI, greybody, n_hawking)
 
     S_total = S_thermal + S_hawking
 

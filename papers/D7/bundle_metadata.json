@@ -81,7 +81,17 @@
       "claims": "Sec. III scope -- the tree-side end-to-end statement. The draft states that its IsTreeFactorGraph hypothesis does no work the rank certificate does not already do",
       "declared": "2026-08-07"
     },
-    "SKEFTHawking.BeliefPropagation.fourCycleFree_of_pairwise_factors"
+    "SKEFTHawking.BeliefPropagation.fourCycleFree_of_pairwise_factors",
+    {
+      "name": "SKEFTHawking.BeliefPropagation.BinaryPath.normalized_middle_marginal",
+      "claims": "From unit messages one synchronous iteration on the binary path gives the exact normalized middle marginal when the pair tables are nonnegative and the partition is positive.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.BinaryTriangle.fixed_point_inexact",
+      "claims": "On a positive binary triangle a literal fixed point has edge probabilities 1/3 and 1/6 versus exact 5/14 and 1/7.",
+      "declared": "2026-12-10"
+    }
   ],
   "tier": 1,
   "title": "A machine-checked finite-horizon convergence theorem for belief propagation, and why 4-cycle density does not screen for it",
@@ -122,14 +132,18 @@
     "lean/SKEFTHawking/ChebyshevTN.lean",
     "lean/SKEFTHawking/AperiodicLattice.lean",
     "lean/SKEFTHawking/ChernBridge.lean",
-    "lean/SKEFTHawking/AnalogHawkingDemarcation.lean"
+    "lean/SKEFTHawking/AnalogHawkingDemarcation.lean",
+    "lean/SKEFTHawking/BeliefPropagationPathMarginal.lean",
+    "lean/SKEFTHawking/BeliefPropagationTriangle.lean"
   ],
   "headline_theorems": [
     "SKEFTHawking.BeliefPropagation.bp_converges_on_ranked_acyclic",
     "SKEFTHawking.BeliefPropagation.bpStep_rankLocal",
     "SKEFTHawking.BeliefPropagation.isFourCycleFree_of_bpRankCert",
     "SKEFTHawking.BPLDPSimulability.loopCorrectionRate_eq_neg_log",
-    "SKEFTHawking.BPLDPSimulability.fourCycleFree_nonneg_iff_ldp_rate_zero"
+    "SKEFTHawking.BPLDPSimulability.fourCycleFree_nonneg_iff_ldp_rate_zero",
+    "SKEFTHawking.BeliefPropagation.BinaryPath.normalized_middle_marginal",
+    "SKEFTHawking.BeliefPropagation.BinaryTriangle.fixed_point_inexact"
   ],
   "remediation_history": [
     {

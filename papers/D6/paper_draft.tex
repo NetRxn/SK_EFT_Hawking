@@ -214,9 +214,9 @@ not of any location in isolation.
 A set of locations inside a rectangle is \emph{benign} when the rectangle
 remains correct for every pattern of faults confined to that set, and
 \emph{malignant} when it does not; a rectangle is \emph{good} when its faulty
-locations form a benign set and \emph{bad} otherwise. For a distance-three code
-any single fault is tolerable, so no singleton is malignant and the leading
-failure mode is two faults. The combinatorial content of the whole argument is
+locations form a benign set and \emph{bad} otherwise. For the extended rectangle considered here, single-fault tolerance is a
+gadget hypothesis. Under that hypothesis no singleton is malignant and
+a malignant set contains at least two circuit locations. The combinatorial content of the whole argument is
 therefore which \emph{pairs} of locations are jointly intolerable, and the
 constant that determines the threshold is how many such pairs a rectangle has.
 
@@ -705,21 +705,18 @@ correction rather than about an arbitrary indexed family of events is therefore
 supplied by hypothesis, by the inclusion Eq.~\eqref{eq:hstruct} and by the
 number $A$, and not by anything proved here.
 
-The same boundary shows up one level down, in the code. The Steane code enters
-as a stabilizer-code record: seven physical qubits, one logical qubit, six
-generators built from the $[7,4,3]$ Hamming parity-check matrix, the two
-weight-seven logical operators, and a distance \emph{field} set to three. That
-the generators give distance three is asserted by the record rather than derived
-from them, so \verb|steaneCode_isDistanceThree| is a projection and not a
-theorem about the code. The generators and the parity-check matrix are present
-and could support such a derivation; it is not attempted, and the paper does not
-claim it.
+The seven-qubit Steane record stores distance three. We can also determine this
+distance from its six generators. Every Pauli error of weight one or two has a
+nonzero syndrome. At weight three, the product of $X$ on sites $0,1,2$ commutes
+with every generator and represents a nontrivial logical operator. These lower
+and upper bounds give minimum logical weight three with global phases ignored.
+An explicit nonzero complex state lies in the common $+1$ eigenspace. Removing
+a check admits a weight-one undetected error in the reduced code.
 
-We report this rather than leave it to inference because it determines what a
-reader may conclude. The threshold recursion is machine-checked. The claim that
-the objects it quantifies over are the extended rectangles of a distance-three
-stabilizer code is carried by definitions and hypotheses, and closing that gap
-is the same enumeration named in Section~\ref{sec:scope}.
+The proof in \texttt{SteaneGeneratorDistance} uses the Pauli product and
+weight of the shipped code. This calculation concerns errors on the seven data qubits. Relating faults
+inside the extended rectangle to a logical error at its output still requires
+a circuit and a recovery argument.
 
 %% ════════════════════════════════════════════════════════════════════
 \section{Scope and outlook}
@@ -727,9 +724,10 @@ is the same enumeration named in Section~\ref{sec:scope}.
 
 Five limits bound this result, and none of them is implicit in the Lean.
 
-\emph{Only the counting half is formalized.} Section~\ref{sec:steane:half} states
-the division: ``good implies correct'' and the distance of the Steane code are
-hypotheses and record fields here, not theorems.
+\emph{The circuit correctness assumption remains.} Section~\ref{sec:steane:half}
+establishes the data code's distance from its generators. The implication from a
+good extended rectangle to correct decoded output still enters the threshold
+argument as a hypothesis.
 
 \emph{The count is a literal.} Equation~\eqref{eq:acnot} enters from
 Ref.~\cite{AGP2006} and is not derived. Deriving it means enumerating malignant

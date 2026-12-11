@@ -128,12 +128,12 @@
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_trace_neg_one",
-      "claims": "§7.2 Face 2 — the figure-eight knot invariant, shipped at zero sorry",
+      "claims": "The ordinary trace of the figure-eight braid block with outgoing sigma equals −1.",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.FigureEightKnot.figure_eight_normalized",
-      "claims": "§7.2 — the normalized figure-eight invariant. The draft annotates this '(native_decide)' and that annotation is CORRECT (FigureEightKnot.lean:122; the declaration carries a ._native.native_decide marker in axiom_deps_project). Disclosed exactly as a referee should see it",
+      "claims": "Compiler evaluation gives −1/√2 for the ordinary braid trace times inverse sigma dimension.",
       "declared": "2026-08-07"
     },
     {
@@ -155,6 +155,16 @@
       "name": "SKEFTHawking.EntropicGravityDarkEnergy.r_d_independent_count_eight",
       "claims": "§8.4 — the r_d-independence count underwriting the claim that the closure survives the r_d-anchoring rescue",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.hopf_trace_matches_modular_S",
+      "claims": "For the Ising data shared with D4, the nine unnormalized Hopf traces agree with twice the specified modular S matrix.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.IsingHopfTrace.figure_eight_block_closure",
+      "claims": "With both three-sigma fusion paths ending in sigma, the dimension-weighted figure-eight trace is −√2 and the unknot-normalized value is −1.",
+      "declared": "2026-12-10"
     }
   ],
   "tier": 0,
