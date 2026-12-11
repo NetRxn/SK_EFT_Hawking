@@ -285,12 +285,12 @@ def _memo_within_build(fn):
     return wrapper
 
 
-def _resolve_lean_short(name: str, node_ids: set) -> str | None:
+def _resolve_lean_short(name: str, node_ids: set, *, short_index=None) -> str | None:
     """Resolve a Lean declaration reference to its node ID.
 
     Accepts either a short name (last namespace component) or a full name
     (with dots). Full names resolve directly; short names resolve through
-    _LEAN_SHORT_INDEX. Returns None if missing or ambiguous. Each unique
+    the supplied index (the graph index by default). Returns None if missing or ambiguous. Each unique
     ambiguous name is logged once per build — repeat occurrences go to
     DEBUG to avoid flooding when a common name (e.g. `cs`, `n`) is
     resolved dozens of times across paper/formula/test extractors.
@@ -303,7 +303,8 @@ def _resolve_lean_short(name: str, node_ids: set) -> str | None:
     else:
         short = name
 
-    candidates = _LEAN_SHORT_INDEX.get(short, [])
+    index = _LEAN_SHORT_INDEX if short_index is None else short_index
+    candidates = index.get(short, [])
     in_graph = [c for c in candidates if c in node_ids]
     if not in_graph:
         return None
@@ -697,6 +698,32 @@ def extract_formula_nodes() -> list[dict]:
     return nodes
 
 
+def _graph_lean_declarations():
+    """Yield the declarations shared by Lean nodes, modules and reference lookups."""
+    from scripts.extract_lean_deps import load_lean_deps
+
+    declarations = load_lean_deps()
+    autogen = _autogen_lookup(declarations)
+    dropped = 0
+    for decl in declarations:
+        if decl.get('kind') not in LEAN_KIND_TO_TYPE:
+            continue
+        if autogen.get(decl.get('name', '')):
+            dropped += 1
+            continue
+        yield decl
+    logger.debug("Lean extraction: %d declarations read, %d autogen skipped",
+                 len(declarations), dropped)
+
+
+def lean_reference_ids():
+    """Yield Lean declaration and module IDs without building graph metadata."""
+    for decl in _graph_lean_declarations():
+        yield f"lean:{decl.get('name', '')}"
+        if module := decl.get('module'):
+            yield f"module:{module}"
+
+
 @_memo_within_build
 def extract_lean_declaration_nodes() -> list[dict]:
     """Extract typed declaration nodes from lean_deps.json.
@@ -704,35 +731,21 @@ def extract_lean_declaration_nodes() -> list[dict]:
     Produces LeanAxiom, LeanTheorem, LeanDef, LeanStructure, LeanInductive,
     and LeanInstance nodes with shape metadata and dependency info.
     """
-    from scripts.extract_lean_deps import load_lean_deps
     from src.core.constants import (
         ARISTOTLE_THEOREMS, AXIOM_METADATA, HYPOTHESIS_REGISTRY,
         MODULE_CHAIN_MAP, CHAIN_MILESTONES,
     )
 
-    declarations = load_lean_deps()
-    autogen = _autogen_lookup(declarations)
-
     nodes = []
     seen_ids = set()
     _LEAN_SHORT_INDEX.clear()
-    _dropped_autogen = 0
     _dropped_duplicate = 0
 
-    for decl in declarations:
-        kind = decl.get('kind', '')
-        node_type = LEAN_KIND_TO_TYPE.get(kind)
-        if node_type is None:
-            continue
-
+    for decl in _graph_lean_declarations():
+        kind = decl['kind']
+        node_type = LEAN_KIND_TO_TYPE[kind]
         full_name = decl.get('name', '')
-        # Short name: last component after last '.'
-        short_name = full_name.rsplit('.', 1)[-1] if '.' in full_name else full_name
-
-        # Skip Lean auto-generated helpers (noConfusion, casesOn, match_N, etc.).
-        if autogen.get(full_name):
-            _dropped_autogen += 1
-            continue
+        short_name = full_name.rsplit('.', 1)[-1]
 
         # Use the full name as the node ID so theorems with identical short
         # names in different namespaces do not silently collide. The short
@@ -827,11 +840,9 @@ def extract_lean_declaration_nodes() -> list[dict]:
 
     _colliding = sum(1 for v in _LEAN_SHORT_INDEX.values() if len(v) > 1)
     logger.info(
-        "Lean extraction: %d decls in, %d nodes out "
-        "(%d autogen skipped, %d duplicate-id skipped, "
+        "Lean extraction: %d nodes out (%d duplicate-id skipped, "
         "%d unique short names, %d colliding short names)",
-        len(declarations), len(nodes),
-        _dropped_autogen, _dropped_duplicate,
+        len(nodes), _dropped_duplicate,
         len(_LEAN_SHORT_INDEX), _colliding,
     )
     return nodes
@@ -3454,22 +3465,13 @@ def extract_module_nodes() -> list[dict]:
     container nodes — declaration membership is the lazy DECLARES edge layer
     (loaded on demand like USES), so the default graph stays light.
     """
-    from scripts.extract_lean_deps import load_lean_deps
-
-    declarations = load_lean_deps()
-    autogen = _autogen_lookup(declarations)
-
     counts: dict[str, int] = {}
     kinds: dict[str, dict[str, int]] = {}
-    for decl in declarations:
+    for decl in _graph_lean_declarations():
         mod = decl.get('module', '')
         if not mod:
             continue
-        kind = decl.get('kind', '')
-        if LEAN_KIND_TO_TYPE.get(kind) is None:
-            continue
-        if autogen.get(decl.get('name', '')):
-            continue
+        kind = decl['kind']
         counts[mod] = counts.get(mod, 0) + 1
         kinds.setdefault(mod, {})
         kinds[mod][kind] = kinds[mod].get(kind, 0) + 1

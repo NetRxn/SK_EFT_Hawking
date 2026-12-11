@@ -956,8 +956,8 @@ def check_chain_backing_targets_resolve() -> CheckResult:
             f"UNVERIFIED, not passing")])
 
     try:
-        idx = _cc.GraphIndex()
-    except Exception as exc:  # graph build is the check's only heavy dependency
+        idx = _cc.GraphIndex(lean_only=True)
+    except Exception as exc:
         return CheckResult(passed=False, measured=False, details=[Detail(
             "graph", False,
             f"SKIPPED — could not build the graph index ({exc}); UNVERIFIED, not passing")])
