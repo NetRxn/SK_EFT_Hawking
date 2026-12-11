@@ -131,5 +131,28 @@ def verify():
     )
 
 
+    # Both leads see both coordinate vectors, but miss their difference at a degenerate energy.
+    coupling = Matrix([[1, 1], [1, 1]])
+    hidden = Matrix([1, -1])
+    width = coupling * coupling.H / 2
+    equal(coupling.H * hidden, zeros(2, 1))
+    equal((I * width) * hidden, zeros(2, 1))
+    eta = symbols("eta", positive=True)
+    argument = I * (width + eta * eye(2))  # H=0 and E=0
+    equal(argument.det(), -eta * (eta + 2))
+    _, scatter = model(0, zeros(2), coupling, eta)
+    probability = simplify(abs(scatter[0, 1]) ** 2)
+    equal(probability, 4 / (2 + eta) ** 2)
+    equal(1 - probability, eta * (4 + eta) / (2 + eta) ** 2)
+    print("PASS degenerate dark state, positive-loss inverse and bounded observed transmission")
+
+    # Passive channels still add: each of the two equal transmission eigenvalues is 16/25.
+    green, scatter = model(0, zeros(2), two, eta=Rational(1, 4))
+    transmitted = scatter[:2, 2:]
+    equal(transmitted.H * transmitted, Rational(16, 25) * eye(2))
+    equal(power(eye(2), eye(2), green), Rational(32, 25))
+    print("PASS absorber with two eigenvalues 16/25 has total transmission 32/25")
+
+
 if __name__ == "__main__":
     verify()

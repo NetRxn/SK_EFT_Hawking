@@ -32,6 +32,36 @@
       "declared": "2026-08-07"
     },
     {
+      "name": "SKEFTHawking.NEGF.trace_leadScattering_rightToLeft_gram",
+      "claims": "The directed right-to-left scattering block has Gram trace equal to the Caroli transmission with the outgoing lead first.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.NEGF.finiteLead_transmission_le_min_card_of_no_dark",
+      "claims": "For a lossless two-lead device, absence of a dark state at the chosen energy suffices for the total transmission bound.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.NEGF.leadRetardedArg_det_eq_zero_iff_dark",
+      "claims": "The lossless argument is singular exactly at a device eigenstate with zero amplitude in every lead.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.NEGF.allOnesCoupling_darkState",
+      "claims": "Two identical nonzero lead columns leave an antisymmetric zero-energy device state dark.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.NEGF.leadRetardedArg_det_isUnit_of_pos",
+      "claims": "Positive scalar absorption makes the finite lead-coupled retarded argument invertible at every real energy.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.NEGF.finiteLead_eigenvalue_mem_Icc_of_pos",
+      "claims": "Each observed transmission eigenvalue lies in the unit interval at positive scalar absorption.",
+      "declared": "2026-12-10"
+    },
+    {
       "name": "SKEFTHawking.NEGF.landauer_conductance_def",
       "claims": "ABSTRACT + §3.2 — the Landauer-Buttiker linear-response conductance G = G0 * integral T(E) (-d_E f) dE",
       "declared": "2026-08-07"

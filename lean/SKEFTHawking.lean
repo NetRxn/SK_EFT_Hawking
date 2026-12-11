@@ -1697,6 +1697,7 @@ import SKEFTHawking.NEGFGreenFunction
 import SKEFTHawking.LandauerConductance
 import SKEFTHawking.NEGFTransportCertificate
 import SKEFTHawking.FiniteLeadTransport
+import SKEFTHawking.FiniteLeadCounterexamples
 import SKEFTHawking.DiracFluidWKB
 import SKEFTHawking.VestigialInflationNoGo
 import SKEFTHawking.QuantumGroupInstantiation

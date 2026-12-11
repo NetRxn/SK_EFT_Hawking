@@ -1,4 +1,5 @@
-import SKEFTHawking.FiniteLeadScattering
+import SKEFTHawking.FiniteLeadInvertibility
+import SKEFTHawking.FiniteLeadPassivity
 import SKEFTHawking.FiniteLeadCaroli
 import SKEFTHawking.FiniteLeadChannelBounds
 import SKEFTHawking.NEGFTransportCertificate
@@ -43,5 +44,23 @@ theorem finiteLead_channelConductance_le_quantum {n : ℕ} (H : Matrix D D ℂ) 
   have hS := Matrix.mem_unitaryGroup_iff'.mp (leadScattering_unitary H hH _ E hinv)
   exact channelConductance_le_quantum G₀ hG₀ _ fun i =>
     (rightLead_transmission_eigenvalue_mem_Icc S hS i).2
+
+/-- The lossless Caroli trace bound applies at every energy without a dark eigenstate. -/
+theorem finiteLead_transmission_le_min_card_of_no_dark (H : Matrix D D ℂ) (hH : H.IsHermitian)
+    (WL : Matrix D L ℂ) (WR : Matrix D R ℂ) (E : ℝ)
+    (h : ¬ ∃ v ≠ 0, H *ᵥ v = (E : ℂ) • v ∧ (fromCols WL WR)ᴴ *ᵥ v = 0) :
+    (transmission (WL * WLᴴ) (WR * WRᴴ) (leadRetardedGreen H (fromCols WL WR) E 0)).re ≤
+      min (Fintype.card L : ℝ) (Fintype.card R : ℝ) :=
+  finiteLead_transmission_le_min_card H hH WL WR E
+    (isUnit_iff_ne_zero.mpr (fun hz ↦ h ((leadRetardedArg_det_eq_zero_iff_dark H hH _ E).mp hz)))
+
+/-- Each observed right-to-left transmission eigenvalue remains in the unit interval under
+positive scalar absorption, including at dark eigenenergies of the lossless device. -/
+theorem finiteLead_eigenvalue_mem_Icc_of_pos (H : Matrix D D ℂ) (hH : H.IsHermitian)
+    (W : Matrix D (L ⊕ R) ℂ) (E η : ℝ) (hη : 0 < η) (i : R) :
+    (isHermitian_conjTranspose_mul_self (leadScattering H W E η).toBlocks₁₂).eigenvalues i
+      ∈ Set.Icc (0 : ℝ) 1 :=
+  rightLead_transmission_eigenvalue_mem_Icc_of_contraction _ (leadScattering_deficit_posSemidef
+    H hH W E η hη.le (leadRetardedArg_det_isUnit_of_pos H hH W E η hη)) i
 
 end SKEFTHawking.NEGF
