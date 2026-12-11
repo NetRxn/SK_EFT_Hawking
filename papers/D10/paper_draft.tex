@@ -515,10 +515,12 @@ The Meir--Wingreen transmission is
 T(E) = \mathrm{tr}\bigl(\Gamma_{L}\,G^{R}\,\Gamma_{R}\,G^{A}\bigr),
 \label{eq:meir-wingreen}
 \end{equation}
-defined for arbitrary $\Gamma_{L},\Gamma_{R}$ and arbitrary $G^{R}$. For a multichannel scatterer, $T(E)$ sums the transmission
-probabilities of the incoming eigenchannels. Two perfectly transmitting channels give $T(E)=2$.
-For arbitrary input matrices the following theorems give reality and non-negativity under the
-stated broadening hypotheses.
+defined for arbitrary $\Gamma_{L},\Gamma_{R}$ and arbitrary $G^{R}$. For a finite Hermitian device with two complete lossless leads, put
+$W=[W_L,W_R]$ and $\Gamma_j=W_jW_j^{\dagger}$. At a real energy where
+$EI-H+iWW^{\dagger}/2$ is invertible, take $G^R$ to be its inverse.
+Then $T(E)$ sums the transmission probabilities from the right lead into the left.
+Two perfectly transmitting eigenchannels give $T(E)=2$. For arbitrary $G^R$, the following
+theorems establish reality and non-negativity under the stated broadening hypotheses.
 
 It is real whenever the broadenings are Hermitian (\thm{transmission\_isReal}); the verified
 statement is that complex conjugation fixes it, proved by moving conjugation through the trace as a
