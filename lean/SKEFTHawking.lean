@@ -504,7 +504,7 @@ import SKEFTHawking.DoubleCopy.SingleCopy
 import SKEFTHawking.DoubleCopy.WeylSpinor
 import SKEFTHawking.DoubleCopy.AcousticMaxwell
 import SKEFTHawking.MagnetizedTorus.MaxwellKernel
-import SKEFTHawking.MagnetizedTorus.MaxwellInverse
+import SKEFTHawking.MagnetizedTorus.MaxwellExterior
 import SKEFTHawking.DoubleCopy.AcousticMaxwellAlignment
 import SKEFTHawking.DoubleCopy.AcousticMaxwellSmoothness
 import SKEFTHawking.DoubleCopy.AcousticCoframeTransfer

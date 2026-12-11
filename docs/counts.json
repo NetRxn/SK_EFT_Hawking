@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-11T00:21:18.402201",
+  "generated": "2026-12-11T00:53:59.632400",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 46876,
-    "theorems_total": 25923,
-    "theorems_substantive": 25897,
+    "total_declarations": 46899,
+    "theorems_total": 25931,
+    "theorems_substantive": 25905,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 25830,
+    "theorems_kernel_substantive": 25838,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2209,
+    "modules": 2210,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1013,6 +1013,7 @@
       "SKEFTHawking.MModule",
       "SKEFTHawking.MResolution",
       "SKEFTHawking.MagnetizedTorus.MaxwellAxis",
+      "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
       "SKEFTHawking.MagnetizedTorus.MaxwellInverse",
       "SKEFTHawking.MagnetizedTorus.MaxwellKernel",
       "SKEFTHawking.MajoranaKramers",
@@ -2227,7 +2228,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 14536,
+    "definitions": 14548,
     "structures": 517,
     "instances": 1017,
     "inductives": 116,
