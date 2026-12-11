@@ -28,16 +28,16 @@ contract for this file, fixed once:
 | output noise | `σ` | output unit |
 
 The composition `σ = R · NEP · √ENBW` is then dimensionally closed:
-`(out/W) · (W/√Hz) · √Hz = out` (`sigma_eq_responsivity_nep_sqrt_enbw`). A prefactor error in
-any single link breaks that closure — which is what makes the contract falsifiable rather than
-decorative.
+`(out/W) · (W/√Hz) · √Hz = out` (`sigma_eq_responsivity_nep_sqrt_enbw`). A dimensionless
+prefactor error preserves these units. The mixed-convention calculation below detects it
+through the predicted noise amplitude.
 
 ## Convention — ONE-SIDED, and the falsifier targets a MIXED pairing
 
-The one-sided convention is inherited from `GrapheneNoiseFormula`
-(`johnsonNyquistPSD = 4·kB_T·σ_Q`, `hawkingNoisePSD` with its leading `2`) through Wave 1's
-`enbw`, whose denominator carries the matching factor `2`. `shotPSD E_ph P = 2·E_ph·P`
-carries the same leading `2`.
+The optical shot-noise model uses the one-sided power PSD `shotPSD E_ph P = 2·E_ph·P`.
+The white-noise assumption pairs this input with the one-sided `enbw` of Wave 1. Its
+numerical equality to `hawkingNoisePSD E_ph P 1 1` gives no physical calibration between
+the optical power PSD and the two-sided symmetrized excess current PSD.
 
 Wave 1 established the sharp constraint on what a convention falsifier can even *say*:
 
@@ -99,7 +99,7 @@ a definition and then unfolded:
   target the mixed pairing.
 - `SKEFTHawking.Detection.FilterFloors` — `enbw`, `IsWhiteFilteredVariance`,
   `variance_eq_psd_mul_enbw`, `enbw_mul_window_ge_half`, `enbw_boxcar`.
-- `SKEFTHawking.GrapheneNoiseFormula` — the PSD convention anchor, consumed by
+- `SKEFTHawking.GrapheneNoiseFormula` — the one-sided Johnson–Nyquist PSD consumed by
   `nep_thermal_johnsonNyquist` and `shotLimited_witness`.
 -/
 
@@ -327,8 +327,8 @@ of a shot-noise-limited chain — output noise divided by responsivity and `√E
 `√(2·E_ph·P_abs)` **for every** responsivity `R`, **every** admissible filter `h`, and **every**
 window `T`. The chain and the readout divide out exactly; what is left is the source.
 
-The leading `2` is the one-sided convention (`shotPSD`), pinned to
-`GrapheneNoiseFormula`'s. -/
+The leading `2` comes from the one-sided optical shot-noise model in `shotPSD`.
+The whiteness premise supplies that PSD to the filter. -/
 theorem shot_nep_formula {Vin Vout : (ℝ → ℝ) → ℝ} {R E_ph P_abs T : ℝ}
     (hR : 0 < R) (hE : 0 ≤ E_ph) (hP : 0 ≤ P_abs)
     (hchain : IsResponsivityChain Vout Vin R)

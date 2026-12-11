@@ -24,10 +24,10 @@ combine into the sharp form: `1/2` is the *least* attainable value of `ENBW · T
 
 ## Convention — ONE-SIDED, and it is carried in the statements
 
-The repo's PSD convention is fixed by `SKEFTHawking.GrapheneNoiseFormula`:
-`johnsonNyquistPSD kB_T σ_Q = 4·kB_T·σ_Q` and
-`hawkingNoisePSD ℏω σ_Q Γ n_H = 2·ℏω·σ_Q·Γ·n_H` — both **one-sided** forms (a two-sided
-convention halves each). Phase 6EA Wave 3 inherits the same convention, and so does this file.
+The white-noise assumption `IsWhiteFilteredVariance` calibrates this filter to a one-sided
+input PSD. The Johnson–Nyquist example supplies `johnsonNyquistPSD kB_T σ_Q = 4·kB_T·σ_Q`
+in that convention. Using the two-sided symmetrized excess `hawkingNoisePSD` as an input
+would first require folding it onto positive frequencies.
 
 The matching one-sided ENBW normalization puts a `2` in the denominator:
 
@@ -92,8 +92,7 @@ variance integral vanishes iff `h` is a.e. constant on the window.
 ## References
 
 - `docs/roadmaps/Phase6EB_Roadmap.md` — Wave 1 acceptance criteria.
-- `docs/dev-loops/Phase6EA/Phase6EA_Wave3_StatementFreeze.md` §1 — the frozen PSD convention.
-- `SKEFTHawking.GrapheneNoiseFormula` — the convention anchor, consumed by
+- `SKEFTHawking.GrapheneNoiseFormula` — the one-sided Johnson–Nyquist PSD consumed by
   `johnsonNyquist_filteredVariance_floor`.
 -/
 
@@ -109,9 +108,8 @@ open MeasureTheory
 
 The denominator carries **both** conventions of this file simultaneously:
 
-* the factor `2` is the **one-sided** normalization, matching
-  `GrapheneNoiseFormula.johnsonNyquistPSD = 4·kB_T·σ_Q` and
-  `GrapheneNoiseFormula.hawkingNoisePSD`'s leading `2` (a two-sided convention drops it);
+* the factor `2` pairs the bandwidth with the one-sided white-noise PSD through
+  `IsWhiteFilteredVariance`, which uses `S₀/2` in the time-domain variance;
 * the `(∫₀ᵀ h)²` is the **normalized-DC-gain** convention — `|H(0)|²` for the filter's transfer
   function — which makes `enbw` a function of the filter *shape* only (`enbw_const_mul`).
 
