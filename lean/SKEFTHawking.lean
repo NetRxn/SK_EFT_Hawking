@@ -1,3 +1,4 @@
+import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
 import SKEFTHawking.ADW.FiniteGrassmannEvaluation
 import SKEFTHawking.ADW.GaussianGrassmannAuxiliary
