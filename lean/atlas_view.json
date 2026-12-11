@@ -113302,6 +113302,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.NEGF.allOnesCoupling_darkState",
+      "module": "SKEFTHawking.FiniteLeadCounterexamples",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.NEGF.broadening_isHermitian",
       "module": "SKEFTHawking.NEGFGreenFunction",
       "atlas_kind": "TRUE",
@@ -113392,7 +113401,25 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.NEGF.finiteLead_eigenvalue_mem_Icc_of_pos",
+      "module": "SKEFTHawking.FiniteLeadTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.NEGF.finiteLead_transmission_le_min_card",
+      "module": "SKEFTHawking.FiniteLeadTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.finiteLead_transmission_le_min_card_of_no_dark",
       "module": "SKEFTHawking.FiniteLeadTransport",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -113455,13 +113482,40 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.NEGF.leadRetardedArg_det_eq_zero_iff_dark",
+      "module": "SKEFTHawking.FiniteLeadInvertibility",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.leadRetardedArg_det_isUnit_of_pos",
+      "module": "SKEFTHawking.FiniteLeadInvertibility",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.leadScattering_deficit_posSemidef",
+      "module": "SKEFTHawking.FiniteLeadPassivity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.NEGF.leadScattering_flux",
       "module": "SKEFTHawking.FiniteLeadScattering",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.NEGF.leadScattering_rightToLeft",
@@ -113551,7 +113605,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.rightLead_normalized_transmission_mem_Icc_of_contraction",
+      "module": "SKEFTHawking.FiniteLeadChannelBounds",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.NEGF.rightLead_trace_le_min_card",
@@ -113569,7 +113632,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.rightLead_transmission_deficit_posSemidef_of_contraction",
+      "module": "SKEFTHawking.FiniteLeadChannelBounds",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.NEGF.rightLead_transmission_eigenvalue_mem_Icc",
@@ -113581,6 +113653,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.NEGF.rightLead_transmission_eigenvalue_mem_Icc_of_contraction",
+      "module": "SKEFTHawking.FiniteLeadChannelBounds",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.NEGF.selfEnergy_broadening",
       "module": "SKEFTHawking.NEGFGreenFunction",
       "atlas_kind": "TRUE",
@@ -113588,6 +113669,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.NEGF.singleChannel_arbitraryGreen_transmission_four",
+      "module": "SKEFTHawking.FiniteLeadCounterexamples",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.NEGF.spectralFn_diag",
@@ -239011,7 +239101,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25911,
+    "theorem_nodes": 25921,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -239022,7 +239112,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25506,
+      "TRUE:PROVED": 25516,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
