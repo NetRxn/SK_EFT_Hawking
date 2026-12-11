@@ -515,8 +515,22 @@ The Meir--Wingreen transmission is
 T(E) = \mathrm{tr}\bigl(\Gamma_{L}\,G^{R}\,\Gamma_{R}\,G^{A}\bigr),
 \label{eq:meir-wingreen}
 \end{equation}
-defined for arbitrary $\Gamma_{L},\Gamma_{R}$ and arbitrary $G^{R}$. Two properties make it a
-transmission probability rather than merely a trace.
+defined for arbitrary $\Gamma_{L},\Gamma_{R}$ and arbitrary $G^{R}$. For a finite Hermitian device with two complete lossless leads, put
+$W=[W_L,W_R]$ and $\Gamma_j=W_jW_j^{\dagger}$. At real energy $E$, the matrix
+$A_0=EI-H+iWW^{\dagger}/2$ is singular exactly when some nonzero state $v$ obeys both
+$Hv=Ev$ and $W^{\dagger}v=0$. Indeed, if $A_0 v=0$, the imaginary part of $v^{\dagger}A_0 v$ gives
+$\|W^{\dagger}v\|^2/2=0$, leaving $Hv=Ev$. Conversely, a state with both properties
+is annihilated by $A_0$. For example, with $H=0$, $E=0$ and $W$ the $2\times2$ all-ones
+matrix, the state $(1,-1)^{\mathsf T}$ is dark even though every coupling entry is nonzero.
+When $A_0$ is invertible, $G^R=A_0^{-1}$ gives a trace $T(E)$ equal to the sum of the
+right-to-left transmission probabilities. The smaller lead dimension bounds this sum. If there are
+exactly two transmission eigenchannels and both transmit perfectly, then $T(E)=2$.
+
+With scalar absorption $\eta>0$, $A_\eta=A_0+i\eta I$ is invertible at every real $E$.
+Writing $G^R=A_\eta^{-1}$ and $S=I-iW^{\dagger}G^R W$, the missing flux on an incoming
+state $u$ is $\|u\|^2-\|Su\|^2=2\eta\|G^R W u\|^2$. Each observed transmission
+eigenvalue therefore remains in $[0,1]$. For arbitrary $G^R$, the following theorems
+establish reality and non-negativity under the stated broadening hypotheses.
 
 It is real whenever the broadenings are Hermitian (\thm{transmission\_isReal}); the verified
 statement is that complex conjugation fixes it, proved by moving conjugation through the trace as a
