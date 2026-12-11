@@ -48,8 +48,12 @@ preflight exits silently. With them, it checks the commit index, not unstaged ed
   as unmeasured. This cannot verify staged image bytes or actual placement/scaling.
 
 The figure and abstract checks are advisory at commit time, and the aggregate
-submission-readiness gate is not run. Later validation and submission verdicts
-are unchanged. To preview staged feedback use
+submission-readiness gate is not run by the hook. Draft and merge verification
+report measured publication-readiness findings as warnings. For example, an
+overlong abstract or an undersized figure label can be corrected while drafting.
+A broken figure reference, a scientific failure or an unavailable required
+measurement still blocks the candidate. Wave audits retain the raw findings and
+submission applies the strict checks. To preview staged feedback use
 `uv run --no-sync python scripts/paper_precommit.py`. The existing local hook calls
 `pre-commit-sync.sh`, which dispatches paper preflight before the linked-worktree
 mechanical skip; update the checkout supplying the shared hook dispatch when adopting
@@ -86,11 +90,13 @@ SUBSTRATE and PAPER CORPUS, which is the same partition this section is about.
 
 | flag | effect | who passes it |
 |---|---|---|
+| `--iteration` / `--candidate` | reports measured publication-readiness findings as warnings | scoped iteration / merge candidate |
+| `--audit` | retains the original check verdicts | paper and Lean wave close |
 | `--strict` | promotes the submission advisories to hard failures; **implies `--no-memo`** | `gate_precheck submission` only |
 | `--scope substrate` | paper-corpus failures still run and print, but do not set the exit code | `gate_precheck s13-lean` |
 | `--force-latex` | recompiles every bundle draft, bypassing the per-draft cache | `gate_precheck s13` / `submission` |
 | `--no-memo` | re-measures the memoized Lean checks | manual, or implied by `--strict` |
-| `--ci` | skips the mtime regenerators + `notebook_exec`; enforces the coverage floor; never archives | nothing today |
+| `--ci` | skips the mtime regenerators + `notebook_exec`; enforces the coverage floor; never archives | merge candidate |
 | `--force-notebooks` | bypasses the notebook skip-cache | manual, after a kernel/dependency change |
 
 `--strict` is passed only by the submission gate, and the reason is concrete:

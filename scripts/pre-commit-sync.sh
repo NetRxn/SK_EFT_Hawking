@@ -29,7 +29,7 @@ if [ -n "$_paper_root" ] && [ -f "$_paper_root/scripts/paper_precommit.py" ]; th
     if [ -x .venv/bin/python ]; then
       exec .venv/bin/python scripts/paper_precommit.py --hook
     elif [ -n "$_paper_shared" ] && [ -x "$_paper_shared/../.venv/bin/python" ]; then
-      exec "$_paper_shared/../.venv/bin/python" scripts/paper_precommit.py
+      exec "$_paper_shared/../.venv/bin/python" scripts/paper_precommit.py --hook
     else
       exec python3 scripts/paper_precommit.py --hook
     fi

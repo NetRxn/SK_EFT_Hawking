@@ -51,9 +51,9 @@ holding at every curvature input, exposing the load-bearing content
 as an algebraic fact rather than a smuggled hypothesis. A
 deliberately perturbed bundle (single coefficient shifted by $\delta
 \neq 0$) provably fails the predicate at a concrete curvature
-witness, with residual exactly equal to $\delta$ at unit $\Rsq$ ---
-the falsifier is therefore non-tautological and linear in the probe
-parameter. \emph{Decision Gate~E.3 verdict: PASS} --- the path-(b)
+witness, with residual exactly equal to $\delta$ at unit $\Rsq$.
+The falsifier is therefore non-tautological and linear in the probe
+parameter. \emph{Decision Gate~E.3 verdict: PASS}. The path-(b)
 direct check returns no anomaly through order $a_{4}$. The
 \texttt{NonlinearDiffInvariance.lean} module ships
 \diffInvarianceThms{} substantive theorems, zero \texttt{sorry}, and
@@ -118,7 +118,7 @@ non-admissible (non-scalar-invariant) bundles.
 \textbf{Out of scope (deferred).}  PDE-level proof of the full
 $\delta_{\xi}(\sqrt{g} L) = \partial_{\mu}(\dots)$ identity on a
 manifold (deferred to Lean's diffgeom infrastructure when ready);
-higher orders $a_{6}, \ldots$ (deferred --- out of scope for the
+higher orders $a_{6}, \ldots$ (deferred, out of scope for the
 mean-field 6e program per strategy doc \S15); path-(a)
 symmetry-enhancement emergence (backlog per roadmap O.3).
 
@@ -265,7 +265,7 @@ $\delta \neq 0$, that the perturbed bundle is \emph{not}
 order-$a_{4}$ path-(b) diff-invariant. The contrapositive
 correctness-push bites: any bundle violating the Wave~2 basis
 identity at any curvature input \emph{cannot} be diff-invariant in
-this formalism. The falsifier is non-tautological --- the residual
+this formalism. The falsifier is non-tautological. The residual
 function is linear in $\delta$, so the falsifier responds smoothly
 to the probe parameter.
 
@@ -278,7 +278,7 @@ SM-relevant fiducial $\Nf = 24$. For the Dirac bundle the maximum
 $|$residual$|$ over the grid is $\le 7 \times 10^{-18}$ (machine
 $\varepsilon$ for the canonical $L\!\cdot\!R^{2}$ scale of the test
 input); for the perturbed bundle at $\delta = 10^{-6}$ the maximum
-residual is $5 \times 10^{-5}$ --- well above the path-(b) tolerance
+residual is $5 \times 10^{-5}$, well above the path-(b) tolerance
 of $10^{-12}$. Figure~\ref{fig:diff-invariance} displays both panels
 side by side: the left bar chart shows the Dirac residual sitting
 below the dashed tolerance line while every nonzero perturbation is
@@ -317,7 +317,7 @@ At every canonical order in our scope, the Wave~1 Christensen--Duff
 Dirac coefficient bundle satisfies the path-(b) predicate. Decision
 Gate~E.3 returns PASS. Wave~4 (\texttt{NonlinearEFE.lean}) and
 beyond proceed at full scope. Path-(a) symmetry-enhancement remains
-backlogged per roadmap~O.3 --- there is no immediate need to promote
+backlogged per roadmap~O.3. There is no immediate need to promote
 it.
 
 A useful negative-control reading: the path-(b) predicate is

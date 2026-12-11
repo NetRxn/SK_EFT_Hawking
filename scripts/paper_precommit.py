@@ -9,12 +9,7 @@ import re
 import subprocess
 import sys
 
-from validation.checks.bundles_readiness import (
-    BUNDLE_FIGURE_TEXT_FLOOR_PT,
-    _EM_DASH_RE,
-    _TEX_COMMENT_RE,
-    abstract_plain_text,
-)
+from validation._tex import _EM_DASH_RE, _strip_tex_comments, abstract_plain_text, declared_abstract_ceiling
 
 _HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
 
@@ -51,7 +46,7 @@ def ceiling_at(tree: str, draft: PurePosixPath):
     raw = blob(tree, path)
     if not raw:
         return None
-    return (json.loads(raw).get("length_target") or {}).get("abstract_ceiling")
+    return declared_abstract_ceiling(json.loads(raw))
 
 
 def warn(message: str) -> None:
@@ -73,10 +68,7 @@ def check_abstract(draft: PurePosixPath) -> None:
             if old_spec is not None:
                 warn(f"{draft}: abstract ceiling removed; length is unmeasured.")
             return
-        unit = spec.get("unit") or "characters"
-        limit = spec["ceiling"]
-        if unit not in {"characters", "words"} or type(limit) is not int or limit <= 0:
-            raise ValueError("expected a positive integer ceiling in words or characters")
+        spec, unit, limit = spec
     except (ValueError, TypeError, AttributeError, KeyError) as exc:
         warn(f"{draft}: abstract ceiling unmeasured ({exc}).")
         return
@@ -90,8 +82,17 @@ def check_abstract(draft: PurePosixPath) -> None:
 
 
 def check_figures(paths: list[str]) -> int:
+    # Plotly uses working-tree Python. Only use it as the staged source estimate
+    # when the registry and project modules agree with the index.
+    inputs = ("scripts/review_figures.py", "src/")
+    if (git("diff", "--name-only", "-z", "--", *inputs)
+            or git("ls-files", "--others", "--exclude-standard", "-z", "--", *inputs)):
+        warn("figure text size unmeasured: figure sources have unstaged changes.")
+        return 0
+
     # Force this checkout to win over another checkout's editable environment.
     sys.path.insert(0, os.fspath(Path(__file__).resolve().parent.parent))
+    from validation.checks.bundles_readiness import BUNDLE_FIGURE_TEXT_FLOOR_PT
     from review_figures import FIGURE_REGISTRY
     from src.core import visualizations
 
@@ -110,33 +111,37 @@ def check_figures(paths: list[str]) -> int:
             warn(f"{path}: figure text size unmeasured ({type(exc).__name__}: {exc}).")
             continue
         if pt < BUNDLE_FIGURE_TEXT_FLOOR_PT:
-            warn(f"{path}: registered source estimates {pt:.2f} pt at full width "
+            warn(f"{path}: working-tree Plotly source estimates {pt:.2f} pt at full width "
                  f"(< {BUNDLE_FIGURE_TEXT_FLOOR_PT:g} pt); check staged artwork and placement.")
     return 0
 
 
 def main() -> int:
-    staged = git("diff", "--cached", "--no-renames", "--name-only", "-z",
+    staged = git("diff", "--cached", "--no-renames", "--name-status", "-z",
                  "--diff-filter=AMTD", "--", "papers/")
-    paths = [PurePosixPath(os.fsdecode(path)) for path in staged.split(b"\0") if path]
+    # With rename detection off, each NUL-delimited record is one status and one path.
+    fields = staged.split(b"\0")[:-1]
+    statuses = {PurePosixPath(os.fsdecode(path)): status
+                for status, path in zip(fields[::2], fields[1::2])}
     blocked = False
     drafts = set()
     figures = []
-    for path in paths:
-        if path.suffix == ".tex" and path.name != "bundle_counts.tex":
+    for path, status in statuses.items():
+        if status != b"D" and path.suffix == ".tex" and path.name != "bundle_counts.tex":
             for number, line in added_lines(path):
-                if _EM_DASH_RE.search(_TEX_COMMENT_RE.sub("", line)):
+                if _EM_DASH_RE.search(_strip_tex_comments(line)):
                     print(f"ERROR paper pre-commit: {path}:{number}: em dash on a staged line; "
                           "rewrite the punctuation in context.", file=sys.stderr)
                     blocked = True
         if path.name in {"paper_draft.tex", "bundle_metadata.json"}:
             drafts.add(path.with_name("paper_draft.tex"))
-        if "figures" in path.parts[2:-1] and path.suffix.lower() in {
+        if status != b"D" and "figures" in path.parts[2:-1] and path.suffix.lower() in {
             ".png", ".pdf", ".svg", ".jpg", ".jpeg", ".eps",
         }:
             figures.append(path.as_posix())
     for draft in sorted(drafts):
-        check_abstract(draft)
+        if statuses.get(draft) != b"D":
+            check_abstract(draft)
     if figures:
         try:
             subprocess.run([sys.executable, __file__, "--figures", *figures],

@@ -67,7 +67,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from dataclasses import asdict          # `dataclass`/`field` moved with the result types
+from dataclasses import asdict, replace          # `dataclass`/`field` moved with the result types
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence  # `Callable` moved with `register_check`
@@ -342,8 +342,40 @@ def run_checks(
     return results
 
 
-def print_results(results: Dict[str, CheckResult]) -> None:
+def _workflow_results(raw, *, iteration, require_evidence):
+    """Apply publication severity to measured findings; retain the raw results for reports."""
+    effective = {}
+    for name, result in raw.items():
+        failures = [d for d in result.details if not d.passed]
+        draft_only = (iteration and result.measured and not result.error
+                      and any(d.name != "summary" for d in failures)
+                      and all(d.submission_only and d.measured for d in failures))
+        missing = require_evidence and (
+            not result.measured or any(not d.measured and not d.passed for d in result.details))
+        passed = (result.passed or draft_only) and not missing and not result.error
+        details = []
+        for d in result.details:
+            advisory = (iteration and d.submission_only and not d.passed and d.measured
+                        and (d.name != "summary" or passed))
+            details.append(replace(d, passed=True, warning=True) if advisory else d)
+        effective[name] = replace(result, passed=bool(passed), details=details)
+    return effective
+
+
+def _reported_check(result, raw):
+    return {
+        "passed": result.passed, "raw_passed": raw.passed, "measured": result.measured,
+        "status": ("warning" if result.passed and not raw.passed else
+                   "pass" if result.passed else "fail"),
+        "error": result.error,
+        "details": [dict(asdict(d), raw_passed=original.passed)
+                    for d, original in zip(result.details, raw.details)],
+    }
+
+
+def print_results(results: Dict[str, CheckResult], raw=None, coverage_errors=()) -> None:
     """Pretty-print validation results to stdout."""
+    raw = results if raw is None else raw
     for spec in _CHECKS:
         if spec.name not in results:
             continue
@@ -353,6 +385,8 @@ def print_results(results: Dict[str, CheckResult]) -> None:
         # everything, on the command CLAUDE.md tells everyone to run.
         if not cr.passed:
             status = "\033[31m✗ FAIL\033[0m"
+        elif not raw[spec.name].passed:
+            status = "\033[33m⚠ WARNING (submission readiness)\033[0m"
         elif not cr.measured:
             status = "\033[33m? UNMEASURED\033[0m"
         else:
@@ -409,7 +443,13 @@ def print_results(results: Dict[str, CheckResult]) -> None:
         print(f"  \033[33m? {len(_unmeasured)} check(s) did NOT MEASURE\033[0m — a "
               f"verdict over a population they could not reach: "
               f"{', '.join(_unmeasured)}")
-    if passed == total and _unmeasured:
+    for message in coverage_errors:
+        print(f"  ✗ {message}")
+    if coverage_errors:
+        print("  \033[31mVALIDATION EVIDENCE INCOMPLETE\033[0m")
+    elif passed == total and any(not row.passed for row in raw.values()):
+        print("  \033[33mCHECKS PASSED WITH SUBMISSION READINESS WARNINGS\033[0m")
+    elif passed == total and _unmeasured:
         print("  \033[33mALL CHECKS PASSED — but see the UNMEASURED list above\033[0m")
     elif passed == total:
         print("  \033[32mALL CHECKS PASSED\033[0m")
@@ -515,7 +555,7 @@ def _print_failure_provenance(results: Dict[str, CheckResult]) -> None:
               "docs/architecture/VALIDATION_GATE_TOPOLOGY.md §2.")
 
 
-def archive_results(results: Dict[str, CheckResult]) -> Path:
+def archive_results(results: Dict[str, CheckResult], raw=None, coverage_errors=()) -> Path:
     """Write timestamped JSON + text report to docs/validation/reports/."""
     _reports_dir().mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -527,19 +567,9 @@ def archive_results(results: Dict[str, CheckResult]) -> Path:
         "project_root": str(PROJECT_ROOT),
         "checks": {},
     }
-    for name, cr in results.items():
-        payload["checks"][name] = {
-            "passed": cr.passed,
-            # ⚠️ `measured` must cross EVERY persistence boundary. `_registry`
-            # justifies the field by naming the `--json` payload and the
-            # pre-commit consumers as the reason it exists; dropping it here
-            # re-created, in the archived historical record, exactly the state
-            # it was added to remove — a cannot-measure PASS stored
-            # byte-identically to a real one.
-            "measured": cr.measured,
-            "error": cr.error,
-            "details": [asdict(d) for d in cr.details],
-        }
+    raw = results if raw is None else raw
+    payload["checks"] = {name: _reported_check(cr, raw[name]) for name, cr in results.items()}
+    payload["coverage_errors"] = list(coverage_errors)
     payload["summary"] = {
         "total": len(results),
         "passed": sum(1 for r in results.values() if r.passed),
@@ -567,7 +597,7 @@ def archive_results(results: Dict[str, CheckResult]) -> Path:
         "",
     ]
     for name, cr in results.items():
-        status = "PASS" if cr.passed else "FAIL"
+        status = _reported_check(cr, raw[name])["status"].upper()
         lines.append(f"[{status}] {name}")
         if cr.error:
             lines.append(f"  ERROR: {cr.error}")
@@ -581,6 +611,7 @@ def archive_results(results: Dict[str, CheckResult]) -> Path:
 
     total = len(results)
     passed = sum(1 for r in results.values() if r.passed)
+    lines.extend(coverage_errors)
     lines.append(f"Overall: {passed}/{total} passed")
     with open(txt_path, 'w') as f:
         f.write('\n'.join(lines))
@@ -857,8 +888,19 @@ Examples:
     parser.add_argument("--require-measured", action="store_true",
                         help="Fail when a selected subject could not be measured.")
     parser.add_argument("--candidate", action="store_true",
-                        help="Permit a measured pending submission verdict after the full CI floor.")
+                        help="Apply iteration severity after the full CI measurement floor.")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--iteration", action="store_true",
+                       help="Report measured publication-only findings as warnings.")
+    modes.add_argument("--audit", action="store_true",
+                       help="Apply raw check verdicts, including publication readiness.")
     args = parser.parse_args(argv)
+    if args.strict and (args.iteration or args.candidate or args.ci or args.scope != "all"):
+        parser.error("--strict requires the full submission policy")
+    if args.iteration and args.scope != "all":
+        parser.error("--iteration requires the default scope")
+    if args.candidate and args.audit:
+        parser.error("--candidate and --audit select different verdict policies")
     if args.candidate and (not args.ci or args.check or args.strict or args.scope != "all"):
         parser.error("--candidate requires full --ci with the default scope")
 
@@ -915,20 +957,32 @@ Examples:
     # being evidence. The exclusions and their reasons live in `_config.CI_SKIP`.
     ci_skipped: list = sorted(_ci_skip) if _ci_skip else []
 
+    iteration = (args.iteration or args.candidate or
+                 (not args.check and not args.ci and not args.strict and not args.audit
+                  and args.scope == "all"))
+    require_evidence = args.require_measured or iteration or args.strict
+    raw = results
+    results = _workflow_results(raw, iteration=iteration, require_evidence=require_evidence)
+    coverage_errors = []
+    if require_evidence:
+        missing = sorted(set(args.check or _known) - set(ci_skipped) - results.keys())
+        if missing:
+            coverage_errors.append(f"Missing expected checks: {', '.join(missing)}")
+    if args.ci and not args.check:
+        measured = sum(r.measured for r in results.values())
+        if measured < _cfg.CI_MIN_CHECKS_RUN:
+            coverage_errors.append(f"CI COVERAGE FLOOR: measured {measured}, required {_cfg.CI_MIN_CHECKS_RUN}")
+
     if args.json:
         payload = {
+            "policy": "iteration" if iteration else "submission" if args.strict else "audit",
+            "coverage_errors": coverage_errors,
             "elapsed_seconds": round(elapsed, 2),
-            "checks": {
-                name: {
-                    "passed": cr.passed,
-                    "measured": cr.measured,   # see archive_results
-                    "error": cr.error,
-                    "details": [asdict(d) for d in cr.details],
-                }
-                for name, cr in results.items()
-            },
+            "checks": {name: _reported_check(cr, raw[name]) for name, cr in results.items()},
             "summary": {
                 "total": len(results),
+                "ok": not coverage_errors and all(r.passed for r in results.values()),
+                "readiness_warnings": sum(r.passed and not raw[n].passed for n, r in results.items()),
                 "passed": sum(1 for r in results.values() if r.passed),
                 "measured": sum(1 for r in results.values() if r.measured),
             },
@@ -941,11 +995,11 @@ Examples:
                     return super().default(o)
         print(json.dumps(payload, indent=2, cls=_Enc))
     else:
-        print_results(results)
+        print_results(results, raw, coverage_errors)
         print(f"  Completed in {elapsed:.1f}s")
 
     if not args.no_archive and not args.json and not args.check and not args.ci:
-        path = archive_results(results)
+        path = archive_results(results, raw, coverage_errors)
         print(f"\n  Archived to: {path}")
 
     all_passed = all(r.passed for r in results.values())
@@ -990,19 +1044,10 @@ Examples:
                   f"or lower CI_MIN_CHECKS_RUN with a stated reason.", file=sys.stderr)
             return 1
 
-    if args.require_measured or args.candidate:
-        expected = set(args.check or _known) - set(ci_skipped)
-        missing = sorted(expected - results.keys())
-        unmeasured = sorted(n for n, r in results.items() if not r.measured)
-        if missing or unmeasured:
-            print(f"Required evidence unavailable: missing={missing}, unmeasured={unmeasured}",
-                  file=sys.stderr)
-            return 1
-    if args.candidate:
-        failures = {name for name, result in results.items() if not result.passed}
-        if failures == {"readiness_submission_gate"} and not results["readiness_submission_gate"].error:
-            print("Candidate checks passed. Paper submission readiness is pending.", file=sys.stderr)
-            return 0
+    if coverage_errors:
+        for message in coverage_errors:
+            print(message, file=sys.stderr)
+        return 1
     if args.scope == "substrate" and not all_passed:
         # ⚠️ An UNMEASURED failure BLOCKS regardless of which side it is on. A check
         # that raised is the strongest cannot-measure the suite produces —

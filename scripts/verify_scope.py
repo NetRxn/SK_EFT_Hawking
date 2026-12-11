@@ -113,7 +113,9 @@ def main(argv: list[str] | None = None) -> int:
         commands = {}
         for label, args_list in steps:
             command = tuple(args_list)
-            if "scripts/validate.py" in command and "--require-measured" not in command:
+            if "scripts/validate.py" in command:
+                if "--candidate" not in command:
+                    command += ("--iteration",)
                 command += ("--require-measured",)
             commands.setdefault(command, label)
         for command, label in commands.items():

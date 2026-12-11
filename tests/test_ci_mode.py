@@ -501,3 +501,59 @@ class TestPrintResultsRendersTheThirdState:
         assert skipped_line.lstrip().startswith("\033[33m?\033[0m"), (
             f"a skipped member carries no distinguishing glyph: {skipped_line!r}")
         assert not sized_line.lstrip().startswith("\033[33m?\033[0m")
+
+
+@pytest.mark.parametrize("args,expected", [
+    ([], 0), (["--check", "bundle_abstract_length"], 1),
+    (["--iteration", "--check", "bundle_abstract_length"], 0),
+    (["--ci", "--candidate"], 0), (["--ci"], 1), (["--strict"], 1), (["--audit"], 1),
+])
+def test_publication_warning_retains_the_raw_finding(monkeypatch, capsys, args, expected):
+    import json
+    def overlength():
+        return CheckResult(False, [Detail("over_ceiling", False, "240 / 200", submission_only=True)])
+    monkeypatch.setattr(validate, "_CHECKS", [CheckSpec("bundle_abstract_length", "", overlength)])
+    monkeypatch.setattr(validate._H, "ensure_lean_deps_fresh", lambda: (False, "fixture"))
+    monkeypatch.setattr(_cfg, "CI_MIN_CHECKS_RUN", 1)
+    assert validate.main([*args, "--json"]) == expected
+    payload = json.loads(capsys.readouterr().out)
+    row = payload["checks"]["bundle_abstract_length"]
+    assert row["raw_passed"] is False and row["measured"] is True
+    assert row["details"][0]["raw_passed"] is False and "240 / 200" in row["details"][0]["message"]
+    assert row["status"] == ("warning" if expected == 0 else "fail")
+    assert payload["summary"]["ok"] == (expected == 0)
+
+
+def test_figure_legibility_and_missing_assets_have_separate_iteration_verdicts(monkeypatch, capsys):
+    details = [Detail("summary", False, submission_only=True),
+               Detail("illegible:D2:plot", False, "4 pt", submission_only=True)]
+    monkeypatch.setattr(validate, "_CHECKS", [
+        CheckSpec("bundle_figure_integrity", "", lambda: CheckResult(False, details))])
+    args = ["--iteration", "--check", "bundle_figure_integrity"]
+    assert validate.main(args) == 0
+    out = capsys.readouterr().out
+    assert "WARNING (submission readiness)" in out and "SOME CHECKS FAILED" not in out
+    details.append(Detail("missing_png:D2:other", False, "missing asset"))
+    assert validate.main(args) == 1
+    out = capsys.readouterr().out
+    assert "SOME CHECKS FAILED" in out and "missing asset" in out and "4 pt" in out
+
+
+@pytest.mark.parametrize("result", [
+    CheckResult(False), CheckResult(True, measured=False),
+    CheckResult(False, [Detail("summary", False, submission_only=True)]),
+    CheckResult(False, [Detail("over_ceiling", False, submission_only=True)], error="crashed"),
+    CheckResult(False, [Detail("over_ceiling", False, submission_only=True),
+                        Detail("population_floor", False, measured=False)]),
+    CheckResult(True, [Detail("declared_target", False, "PDF missing", measured=False)]),
+])
+def test_iteration_requires_evidence_and_explicit_advisory_findings(monkeypatch, result):
+    monkeypatch.setattr(validate, "_CHECKS", [CheckSpec("probe", "", lambda: result)])
+    assert validate.main(["--iteration", "--check", "probe", "--json"]) == 1
+
+
+@pytest.mark.parametrize("extra", [["--iteration"], ["--scope", "substrate"], ["--ci"], ["--ci", "--candidate"]])
+def test_submission_cannot_select_a_weaker_policy(extra):
+    with pytest.raises(SystemExit) as err:
+        validate.main(["--strict", *extra])
+    assert err.value.code == 2

@@ -38,7 +38,7 @@ recommended by our deep-research scoping report: $\SterileNu$ is a
 fundamental Lean field carrying $\mathbb{Z}_{16}$ charge $+1$, and the
 heavy Majorana mass $\HeavyMaj$ is identified with a
 $\mathbb{Z}_{16}$-invariant condensate scale of the Akama-Diakonov-Wetterich
-(ADW) substrate---an identification that no primary source closes, and
+(ADW) substrate, an identification that no primary source closes, and
 that we therefore encode as a \emph{tracked Prop hypothesis}
 (\texttt{H\_MR\_FromADWSubstrate\_BCS\_LNV}) rather than a derived theorem. The
 $\mathbb{Z}_{16}$ singlet-branch bridge to our prior
@@ -242,7 +242,7 @@ $G_M > 1$ encodes supercriticality (in units where the critical coupling
 is normalized to unity). The Wave 2b Lean module ships the obstruction
 theorem
 \texttt{lepton\_number\_symmetry\_obstructs\_BCS\_form} as a direct
-consequence — \emph{without LNV, the strong BCS hypothesis cannot hold} —
+consequence (\emph{without LNV, the strong BCS hypothesis cannot hold})
 and the non-vacuous corollary
 \texttt{L\_conserving\_substrate\_obstructs\_BCS\_form} discharging the
 obstruction at the archetype point $G_{LV} = 0$ (no inhabitant exists
@@ -252,7 +252,7 @@ Two further refinement theorems are shipped:
 \texttt{M\_R\_pos\_under\_BCS\_form} (the BCS exponential is strictly
 positive, hence so is $\HeavyMaj$) and
 \texttt{M\_R\_lt\_substrate\_under\_BCS\_form} (the BCS exponential is
-strictly bounded above by 1, hence $\HeavyMaj < \LambdaADW$ — the
+strictly bounded above by 1, hence $\HeavyMaj < \LambdaADW$, the
 qualitative content of dimensional transmutation).
 
 This Wave 2b strengthening pattern follows the project's tracked-hypothesis
@@ -282,9 +282,9 @@ Dirac-vs-Majorana physical interpretation is exposed as
 \emph{parametric Prop predicates} over candidate Majorana-phase data
 $\alpha : \mathrm{Fin}\, 2 \to \mathbb{R}$:
 \texttt{IsDiracPMNS V $\alpha$} requires every $\alpha\, k = 0$
-(rephased away — the Dirac realization), while
+(rephased away in the Dirac realization), while
 \texttt{IsMajoranaPMNS V $\alpha$} requires $\exists\, k,\ \alpha\, k \neq 0$
-(at least one phase is physically non-trivial — the Majorana
+(at least one phase is physically non-trivial in the Majorana
 realization). The PMNS matrix structure is identical in both cases;
 the realization is a property of the Majorana-phase data. We ship
 disjointness (\texttt{not\_isDiracPMNS\_and\_isMajoranaPMNS}) and the
@@ -422,20 +422,20 @@ $(E/\LambdaADW) \simeq 8 \times 10^{-13}$, corresponding to
 $m_\nu \sim C \cdot v^2 / \LambdaADW \simeq 0.06$~eV
 (at the SILH natural Wilson coefficient $C \simeq N_f/(16\pi^2) \simeq 0.1$,
 implemented as the default in
-\texttt{src/core/formulas.py:weinberg\_induced\_neutrino\_mass}) — within
+\texttt{src/core/formulas.py:weinberg\_induced\_neutrino\_mass}) within
 the LEGEND-1000~\cite{LEGEND1000} reach. The dim-6 (generic) suppression
 is $(E/\LambdaADW)^2 \simeq 6 \times 10^{-25}$, far below DUNE/Hyper-K NSI
 sensitivity~\cite{CiriglianoMasterFormula2018}. The phenomenological signature
-of decoupling is therefore the same as ordinary Type-I seesaw — it is the
+of decoupling is therefore the same as ordinary Type-I seesaw. It is the
 \emph{correct} behavior, not an embedding-distinguishing feature.
 
 \textbf{Independence (not refinement).} An auxiliary lemma
 \texttt{dim6\_tighter\_than\_dim5\_in\_decoupling\_regime} establishes
 $(E/\LambdaADW)^2 \le E/\LambdaADW$ in the decoupling regime, confirming that
 the dim-6 bound is \emph{tighter} (smaller upper bound) than dim-5. The two
-bounds therefore apply in different physical regimes — dim-6 when the substrate
+bounds therefore apply in different physical regimes (dim-6 when the substrate
 preserves $U(1)_L$ and the dim-5 channel is symmetry-forbidden, dim-5 when the
-substrate violates $U(1)_L$ and the Weinberg operator is allowed — and are NOT
+substrate violates $U(1)_L$ and the Weinberg operator is allowed) and are NOT
 in an implication relation.
 
 %% ================================================================

@@ -33,12 +33,14 @@ _INPUTS = {
     "papers": (
         "papers/*", "figures/*", "scripts/paper_tables/*", "scripts/*bundle*.py",
         "scripts/render_paper_tables.py", "scripts/review_figures.py", "scripts/audit_paper_lean_refs.py",
-        "scripts/validation/checks/papers_prose.py", "scripts/validation/checks/prose_lean_refs.py",
+        "scripts/validation/_tex.py", "scripts/validation/checks/papers_prose.py",
+        "scripts/validation/checks/prose_lean_refs.py",
         "scripts/validation/checks/citations.py", "scripts/validation/checks/bundles_readiness.py",
         "docs/counts.tex", "docs/PAPER_DRAFT_MAPPING.md", "docs/source_acquisition_overlay.json",
         "docs/primary_sources_state.json", "src/core/formulas.py",
         "src/core/constants.py", "src/core/citations.py", "src/core/visualizations.py",
     ),
+    "paper-hook": ("scripts/paper_precommit.py", "scripts/pre-commit-sync.sh"),
     "ratchets": (
         "papers/AutomatedReviews/*", "docs/review_finding_supersessions.json",
         "docs/required_open_ceilings.json", "scripts/validation/*",
@@ -59,7 +61,9 @@ _TESTS = {
     "lean": ("tests/test_lean_integrity.py",),
     "lean-deep": ("tests/test_extract_lean_deps.py", "tests/test_validate_lean_deps_snapshot.py"),
     "papers": ("tests/test_d5_papers_prose.py", "tests/test_d5_prose_lean_refs.py",
-               "tests/test_d5_citations.py", "tests/test_bundle_consistency.py"),
+               "tests/test_d5_citations.py", "tests/test_bundle_consistency.py",
+               "tests/test_paper_precommit.py"),
+    "paper-hook": ("tests/test_paper_precommit.py",),
     "notebooks": ("tests/test_d5_notebooks.py",),
     "frontend": ("tests/e2e", "tests/test_template_contract.py", "tests/test_bundles_dashboard.py",
                  "tests/test_graph_dashboard.py", "tests/test_dashboard_flow.py",
@@ -77,6 +81,7 @@ _CHECKS = {
     "lean-deep": ("lean_zero_sorry", "axiom_closure_allowlist", "vacuous_statement_audit",
                   "existential_witness_disclosure", "chain_backing_targets_resolve", "counts_fresh"),
     "papers": ("paper_latex_compiles", "prose_theorem_reference_coverage", "bundle_cross_references_resolve", "bundle_prose_em_dash_free",
+               "bundle_figure_integrity", "bundle_figure_adequacy", "bundle_structural_coherence",
                "bundle_reader_facing_voice", "bundle_todo_free_before_green", "review_verify_is_one_command",
                "seed_residue_absent", "bundle_lean_module_coverage", "bundle_abstract_length",
                "apex_theorem_claims_grounded", "apex_claims_not_vacuous", "spelled_out_census_figures",
@@ -134,6 +139,10 @@ def plan(paths, profiles=()):
             matching_test = f"tests/test_{Path(path).stem}.py"
             if path.endswith(".py") and (ROOT / matching_test).is_file():
                 tests.add(matching_test)
+            if path == "scripts/pre-commit-sync.sh":
+                tests.update(("tests/test_ci_mode.py::TestCommitGateCheckNamesAreReal",
+                              "tests/test_validate_lean_deps_snapshot.py",
+                              "tests/test_architecture_inventory.py"))
             # Shared validation and graph infrastructure have many independent consumers.
             if path.startswith("scripts/validation/checks/"):
                 owner_tests = f"tests/test_d5_{Path(path).stem}.py"

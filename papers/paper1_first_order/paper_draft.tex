@@ -42,11 +42,11 @@ where $\delta_{\text{diss}} = O(\Gamma_H / \kappa)$ depends on the Schwinger--Ke
 \section{Introduction}
 \label{sec:intro}
 
-The black hole information paradox and the nature of trans-Planckian physics remain central open questions in theoretical physics. Hawking's discovery that black holes radiate at a temperature $T_H = \hbar \kappa / (2\pi k_B)$---where $\kappa$ is the surface gravity---represents one of the deepest results linking gravity, thermodynamics, and quantum mechanics \cite{Hawking1974}.
+The black hole information paradox and the nature of trans-Planckian physics remain central open questions in theoretical physics. Hawking's discovery that black holes radiate at a temperature $T_H = \hbar \kappa / (2\pi k_B)$ (where $\kappa$ is the surface gravity) represents one of the deepest results linking gravity, thermodynamics, and quantum mechanics \cite{Hawking1974}.
 
-However, the standard calculation relies on free-field quantum field theory on a fixed curved background. The high-frequency modes that determine the Hawking temperature receive trans-Planckian corrections---modifications from unknown ultraviolet (UV, i.e., short-distance/high-energy) physics at or beyond the Planck scale ($E_P \sim 10^{19}$~GeV). In the analog context, ``trans-Planckian'' refers to wavelengths shorter than the healing length $\xi$, where the continuum fluid description breaks down and atomic-scale physics dominates. Understanding these corrections requires either (i) a complete theory of quantum gravity, or (ii) systems where the short-distance physics is known and can be studied \cite{Corley1996,Jacobson1996}.
+However, the standard calculation relies on free-field quantum field theory on a fixed curved background. The high-frequency modes that determine the Hawking temperature receive trans-Planckian corrections, modifications from unknown ultraviolet (UV, i.e., short-distance/high-energy) physics at or beyond the Planck scale ($E_P \sim 10^{19}$~GeV). In the analog context, ``trans-Planckian'' refers to wavelengths shorter than the healing length $\xi$, where the continuum fluid description breaks down and atomic-scale physics dominates. Understanding these corrections requires either (i) a complete theory of quantum gravity, or (ii) systems where the short-distance physics is known and can be studied \cite{Corley1996,Jacobson1996}.
 
-Analog gravity systems---particularly Bose--Einstein condensates in the acoustic regime---provide precisely this laboratory. In these systems, sound waves propagate according to an emergent metric, permitting controlled studies of Hawking radiation without the gravitational complications \cite{Unruh1981}. Steinhauer and collaborators have observed signatures of Hawking radiation in $^{87}$Rb BEC experiments \cite{Steinhauer2019}, opening the possibility of high-precision measurements.
+Analog gravity systems (particularly Bose--Einstein condensates in the acoustic regime) provide precisely this laboratory. In these systems, sound waves propagate according to an emergent metric, permitting controlled studies of Hawking radiation without the gravitational complications \cite{Unruh1981}. Steinhauer and collaborators have observed signatures of Hawking radiation in $^{87}$Rb BEC experiments \cite{Steinhauer2019}, opening the possibility of high-precision measurements.
 
 To date, analog gravity studies have primarily focused on \textit{conservative} (dispersive) corrections to Hawking radiation \cite{Coutant2014,Berti2025}. These arise from the microscopic wave-particle dispersion relations of phonons in real condensates. Yet all real systems are dissipative: viscosity, thermal conductivity, and quantum decoherence introduce \textit{dissipative} corrections that damp excitations over time.
 
@@ -54,7 +54,7 @@ The present work addresses this gap by computing the \textit{first} dissipative 
 
 Our approach combines three recent developments:
 \begin{enumerate}
-\item \textbf{Son's superfluid EFT} \cite{Son2002}: the symmetry-breaking and EFT framework for phonons in superfluids valid in the hydrodynamic regime. Son (hep-ph/0204199) constructs this action for a \emph{relativistic} superfluid; the non-relativistic adaptation used here---the Madelung/Galilean form---follows Endlich \textit{et al.}~(\emph{Phys.\ Rev.\ D} \textbf{88}, 105001, 2013).
+\item \textbf{Son's superfluid EFT} \cite{Son2002}: the symmetry-breaking and EFT framework for phonons in superfluids valid in the hydrodynamic regime. Son (hep-ph/0204199) constructs this action for a \emph{relativistic} superfluid; the non-relativistic adaptation used here (the Madelung/Galilean form) follows Endlich \textit{et al.}~(\emph{Phys.\ Rev.\ D} \textbf{88}, 105001, 2013).
 \item \textbf{Schwinger--Keldysh formalism for dissipative media} \cite{Crossley2017,Jana2020}: A general framework for systematically including dissipation via gradient expansion and transport coefficients.
 \item \textbf{Analog Hawking radiation in BECs} \cite{Coutant2014,Steinhauer2019}: Controlled experiments where surface gravity, flow profiles, and microscopic properties are tunable.
 \end{enumerate}
@@ -66,8 +66,8 @@ The plan of the paper is as follows. In \S\ref{sec:son}, we review Son's superfl
 
 \subsection{The Superfluid Action}
 
-Following Son's EFT framework \cite{Son2002}---originally formulated for
-a relativistic superfluid---and its non-relativistic Madelung adaptation
+Following Son's EFT framework \cite{Son2002} (originally formulated for
+a relativistic superfluid) and its non-relativistic Madelung adaptation
 \cite{Son2002}, the action of a non-relativistic superfluid starts from the
 Galilean-invariant structure of the superfluid phase and density:
 \begin{equation}
@@ -144,7 +144,7 @@ where $\Box = \partial_t^2 - c_s^2 \nabla^2$ is the d'Alembertian (the wave oper
 
 \subsection{Physical Interpretation: Gradient Viscosity and Thermal Effects}
 
-The coefficient $\gamma_1$ represents \textit{bulk viscous damping} at the phonon level: it damps all modes uniformly. The coefficient $\gamma_2$ encodes \textit{anisotropic dissipation} along the flow direction---related to shear viscosity in the hydrodynamic description. For a BEC with magnetic trap confinement, these transport coefficients are related to the microscopic two-body collision cross-section and the temperature via kinetic theory \cite{Zaremba1999}.
+The coefficient $\gamma_1$ represents \textit{bulk viscous damping} at the phonon level: it damps all modes uniformly. The coefficient $\gamma_2$ encodes \textit{anisotropic dissipation} along the flow direction, related to shear viscosity in the hydrodynamic description. For a BEC with magnetic trap confinement, these transport coefficients are related to the microscopic two-body collision cross-section and the temperature via kinetic theory \cite{Zaremba1999}.
 
 In the regime of interest (low temperature, large occupation number), we have
 \begin{equation}
@@ -173,7 +173,7 @@ The sonic horizon is at $x = x_H$, where $v(x_H) = c_s(x_H) \equiv c_{s,H}$. Bey
 
 \subsection{WKB Expansion and Modified Dispersion Relation}
 
-For small-amplitude perturbations around the background, the phonon field $\phi(\vec{r}, t)$ satisfies a modified wave equation in the presence of dissipation. In the WKB (Wentzel--Kramers--Brillouin) approximation---a semiclassical method that treats the wavelength as slowly varying compared to the background---we write
+For small-amplitude perturbations around the background, the phonon field $\phi(\vec{r}, t)$ satisfies a modified wave equation in the presence of dissipation. In the WKB (Wentzel--Kramers--Brillouin) approximation (a semiclassical method that treats the wavelength as slowly varying compared to the background), we write
 \begin{equation}
 \label{eq:wkb_ansatz}
 \phi(x, t) = A(x) e^{iS(x,t)/\hbar},
@@ -213,7 +213,7 @@ conversion.
 
 To compute the Hawking temperature correction, we must match solutions across the sonic horizon. The standard approach (Unruh's method) solves the wave equation in the subsonic region ($x < x_H$) and in the supersonic region ($x > x_H$), then imposes regularity conditions (e.g., no negative-frequency modes crossing the horizon).
 
-With dissipation, the matching conditions are modified: instead of requiring purely ingoing or outgoing waves, we allow exponentially decaying modes. This changes the relative amplitude between the Hawking-radiated modes and the vacuum fluctuations. The Bogoliubov coefficient $\beta_k$---the amplitude relating ingoing vacuum modes to outgoing particle modes---acquires a multiplicative correction factor:
+With dissipation, the matching conditions are modified: instead of requiring purely ingoing or outgoing waves, we allow exponentially decaying modes. This changes the relative amplitude between the Hawking-radiated modes and the vacuum fluctuations. The Bogoliubov coefficient $\beta_k$ (the amplitude relating ingoing vacuum modes to outgoing particle modes) acquires a multiplicative correction factor:
 \begin{equation}
 |\beta_k|^2 = \frac{1}{e^{2\pi\omega/\kappa} - 1} \left(1 - \frac{2\Gamma_k}{\kappa} + O(\Gamma_k^2/\kappa^2)\right),
 \end{equation}
@@ -421,14 +421,14 @@ The core mathematical structures underlying the main result have been formally v
 \textit{Priority-3 (analytic):}
 \begin{itemize}
 \item D'Alembertian operator: partial derivative infrastructure with flux decomposition for curved acoustic backgrounds.
-\item Combined fluctuation-dissipation relation (FDR): KMS symmetry forces the full noise kernel to equal $(\gamma_1 / \beta) \psi_a^2 + (\gamma_2 / \beta) (\partial_t \psi_a)^2$ for all field configurations---a definitional equality proved by \texttt{rfl}.
+\item Combined fluctuation-dissipation relation (FDR): KMS symmetry forces the full noise kernel to equal $(\gamma_1 / \beta) \psi_a^2 + (\gamma_2 / \beta) (\partial_t \psi_a)^2$ for all field configurations, a definitional equality proved by \texttt{rfl}.
 \item Dispersive correction bound: $\exists\, \delta_{\text{disp}} \neq 0$ with $|\delta_{\text{disp}}| \leq C \cdot D^2$, witnessed by $\delta_{\text{disp}} = -(\pi/6) D^2$.
 \item Dissipative correction existence: $\exists\, \delta_{\text{diss}}$ that vanishes iff $\gamma_1 = \gamma_2 = 0$, witnessed by $\delta_{\text{diss}} = -(\gamma_1 + \gamma_2)/(2\kappa)$.
 \item Combined Hawking universality: existence of an effective temperature decomposition satisfying all structural constraints simultaneously (nonzero corrections, bidirectional dissipation, dispersive bound).
 \item SK first-order uniqueness: any first-order action satisfying positivity and the algebraic KMS condition is determined by exactly two free parameters $(\gamma_1, \gamma_2)$.
 \end{itemize}
 
-Notably, the automated prover discovered that our original formulation of the KMS hypothesis was too weak: the general \texttt{KMSSymmetry} transform only constrains 4 of 9 field components, admitting a counterexample $c = (0,0,0,0,0,0,0,1,0)$ that satisfies positivity and KMS but does not correspond to any dissipative action. The corrected formalization introduces \texttt{FirstOrderKMS}---an algebraic structure encoding the fluctuation-dissipation relation directly on the 9 first-order coefficients---and the proof proceeds by constructing $\gamma_1 = -c_{r_2}$, $\gamma_2 = c_{r_1} + c_{r_2}$ with non-negativity guaranteed by positivity and the FDR. This correction is a concrete example of formal verification catching a subtle error in physics formalization that would likely have passed peer review.
+Notably, the automated prover discovered that our original formulation of the KMS hypothesis was too weak: the general \texttt{KMSSymmetry} transform only constrains 4 of 9 field components, admitting a counterexample $c = (0,0,0,0,0,0,0,1,0)$ that satisfies positivity and KMS but does not correspond to any dissipative action. The corrected formalization introduces \texttt{FirstOrderKMS} (an algebraic structure encoding the fluctuation-dissipation relation directly on the 9 first-order coefficients) and the proof proceeds by constructing $\gamma_1 = -c_{r_2}$, $\gamma_2 = c_{r_1} + c_{r_2}$ with non-negativity guaranteed by positivity and the FDR. This correction is a concrete example of formal verification catching a subtle error in physics formalization that would likely have passed peer review.
 
 \section{Discussion and Outlook}
 \label{sec:discussion}
@@ -443,7 +443,7 @@ Quantitatively, we have shown:
 \begin{enumerate}
 \item Across current and projected BEC configurations, Beliaev-regime dissipative
   corrections span $\delta_{\text{diss}} \approx 10^{-5}$ (Steinhauer $^{87}$Rb, Trento
-  $^{23}$Na) to $10^{-3}$ (Heidelberg $^{39}$K) --- spanning three orders of magnitude
+  $^{23}$Na) to $10^{-3}$ (Heidelberg $^{39}$K), spanning three orders of magnitude
   driven by the $\Gamma_{\mathrm{Bel}} \propto \kappa^2$ scaling.
   Finite-temperature Zaremba contributions add a further $\sim\!10\times$ at
   experimentally realized temperatures.
@@ -458,13 +458,13 @@ Quantitatively, we have shown:
   enhancement raises dissipative corrections into the $O(10^{-1})$ range in the Zaremba
   regime, potentially observable at any current sensitivity.
 \item The scaling $\delta_{\text{diss}} = \Gamma_H / \kappa$ is an IR universal derived
-  from the SK-EFT --- independent of the specific microstructure (atomic species, trap
+  from the SK-EFT, independent of the specific microstructure (atomic species, trap
   design) at fixed $\Gamma_H / \kappa$.
 \end{enumerate}
 
 \subsection{Connection to Dissipative Gravity and Holography}
 
-In the higher-dimensional AdS/CFT (Anti-de~Sitter/Conformal Field Theory) context---the conjectured duality between gravity in a negatively curved spacetime and a quantum field theory on its boundary---dissipative effects in the boundary theory (e.g., bulk viscosity) leave signatures in the gravitational dual as ingoing or outgoing radiation. Similarly, dissipation in a BEC analog system can be viewed as a source term on the gravity side. Our results suggest that dissipative corrections to Hawking radiation follow a universal pattern governed by the surface gravity and the damping timescale.
+In the higher-dimensional AdS/CFT (Anti-de~Sitter/Conformal Field Theory) context (the conjectured duality between gravity in a negatively curved spacetime and a quantum field theory on its boundary) dissipative effects in the boundary theory (e.g., bulk viscosity) leave signatures in the gravitational dual as ingoing or outgoing radiation. Similarly, dissipation in a BEC analog system can be viewed as a source term on the gravity side. Our results suggest that dissipative corrections to Hawking radiation follow a universal pattern governed by the surface gravity and the damping timescale.
 
 This connection deserves further exploration, particularly in the context of recent work on dissipative transport in holographic systems \cite{Jana2020}.
 

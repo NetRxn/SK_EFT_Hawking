@@ -46,6 +46,14 @@ and local edits. Explicit `--profile NAME` choices can be combined.
 | Python and plugin harness | `--profile python` or `--profile plugin`. A direct pytest invocation retains its configured collection roots and marker defaults. |
 | Merge candidate | `--merge-gate` from the clean candidate primary. The wave pipeline still owns wave close and submission. |
 
+During drafting and merge verification, measured publication-readiness findings
+appear as warnings. Check their details before preparing a submission. Scientific
+checks, broken assets and required measurements still block. Preview staged paper
+feedback with `uv run --no-sync python scripts/paper_precommit.py`. Newly added or
+edited TeX lines with prose em dashes block a commit. The figure warning estimates
+source text size at full width. For submission use
+`uv run python scripts/gate_precheck.py submission`.
+
 In a prepared terminal checkout outside a leased worker, `lake env lean FILE.lean`
 from `lean/` provides single-file diagnostics when its compiled imports are current.
 Coordinated dependency edits require a dependency-aware build. The source profile

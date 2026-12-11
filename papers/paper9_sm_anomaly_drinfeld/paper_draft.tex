@@ -64,7 +64,7 @@ category (Sec.~\ref{sec:drinfeld}).
 
 The same $\mathbb{Z}_{16}$ that classifies the chirality wall also constrains
 the SM's generation count and requires either right-handed neutrinos or
-additional beyond-SM content to cancel the anomaly---all formally verified.
+additional beyond-SM content to cancel the anomaly, all formally verified.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{SM Fermion Data and $\mathbb{Z}_4$ Charges}
@@ -125,7 +125,7 @@ The SM has 16 Weyl components per generation (Sec.~\ref{sec:anomaly}),
 giving $c_- = 16/2 = 8$ per generation, hence
 $c_- = 8 N_f$~\cite{Wang2024}. The coefficient ``8'' is thus \emph{derived}
 from the SM fermion content, not a free parameter. Notably, without $\nu_R$
-one obtains $c_- = 15/2$ per generation---a fractional central charge
+one obtains $c_- = 15/2$ per generation, a fractional central charge
 signaling a gravitational anomaly and independently requiring $\nu_R$.
 The framing anomaly requires
 $c_- \equiv 0 \pmod{24}$~\cite{AlvarezGaumeWitten1984,Stolz1993}.
@@ -241,7 +241,7 @@ the twisted convolution multiplication, unit laws, associativity
 (\texttt{DrinfeldDoubleAlgebra.lean}, Aristotle \texttt{878b181f}), and
 distributivity (\texttt{DrinfeldDoubleRing.lean}). A newtype wrapper \texttt{DG}
 avoids conflict with Pi's pointwise \texttt{Mul} instance. The Hopf algebra
-structure---coproduct, counit, and involutive antipode---is verified in
+structure (coproduct, counit, and involutive antipode) is verified in
 \texttt{DrinfeldEquivalence.lean} (9 theorems, zero sorry).
 
 \begin{figure}[t]

@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -65,7 +66,7 @@ def test_unrelated_or_unstaged_does_not_run(repo):
     assert (result.returncode, result.stderr) == (0, "")
 
 
-@pytest.mark.parametrize("punctuation", ["---", "—"])
+@pytest.mark.parametrize("punctuation", ["---", "—", r"\textemdash{}"])
 def test_staged_prose_blocks_even_if_worktree_was_fixed(repo, punctuation):
     change(repo, DRAFT, "A clean line.", f"New{punctuation}dash.")
     git(repo, "add", str(DRAFT))
@@ -82,6 +83,34 @@ def test_comment_and_en_dash_do_not_block(repo):
     git(repo, "add", str(DRAFT))
     result = run(repo)
     assert (result.returncode, result.stderr) == (0, "")
+
+
+@pytest.mark.parametrize("line, blocks", [
+    (r"Row ending \\% private---comment", False),
+    (r"Yield 90\%---a visible dash", True),
+    (r"Control word \textemdashes or line break \\textemdash", False),
+])
+def test_tex_escapes_and_control_word_boundaries(repo, line, blocks):
+    change(repo, DRAFT, "A clean line.", line)
+    git(repo, "add", str(DRAFT))
+    result = run(repo)
+    assert result.returncode == int(blocks), result.stderr
+
+
+def test_system_python_without_project_packages_enforces_staged_rules(repo):
+    # Git GUI and linked-worktree users can have only the OS interpreter.
+    interpreter = shutil.which("python3", path=os.defpath)
+    if not interpreter:
+        pytest.skip("No OS Python interpreter on this host")
+    change(repo, DRAFT, "Short text.", "One two three four words.")
+    change(repo, DRAFT, "A clean line.", "New---prose.")
+    git(repo, "add", str(DRAFT))
+    env = {k: v for k, v in os.environ.items()
+           if k != "PYTHONPATH" and not k.startswith("GIT_")}
+    result = subprocess.run([interpreter, "-S", str(CHECK), "--hook"], cwd=repo,
+                            env=env, capture_output=True, text=True)
+    assert result.returncode == 10, result.stderr
+    assert "exceeds declared ceiling" in result.stderr
 
 
 def test_changed_abstract_warns_from_index_and_never_blocks(repo):
@@ -102,6 +131,19 @@ def test_edited_ceiling_warns_without_a_tex_edit(repo):
     assert "2 words exceeds declared ceiling 1" in result.stderr
 
 
+@pytest.mark.parametrize("deleted, warn", [
+    ([DRAFT, METADATA], False), ([DRAFT], False), ([METADATA], True),
+])
+def test_removed_draft_skips_abstract_but_removed_ceiling_warns(repo, deleted, warn):
+    git(repo, "rm", *(str(path) for path in deleted))
+    result = run(repo)
+    assert result.returncode == 0
+    if warn:
+        assert "abstract ceiling removed" in result.stderr
+    else:
+        assert not result.stderr
+
+
 def test_existing_figure_source_and_unregistered_asset(repo):
     root = repo / "papers/I2/figures"
     root.mkdir(parents=True)
@@ -110,25 +152,60 @@ def test_existing_figure_source_and_unregistered_asset(repo):
     git(repo, "add", "papers/I2")
     result = run(repo)
     assert result.returncode == 0
-    assert "i2_fig1_categorical_hierarchy.png: registered source estimates" in result.stderr
+    assert "i2_fig1_categorical_hierarchy.png: working-tree Plotly source estimates" in result.stderr
     assert "(< 8 pt)" in result.stderr
     assert "new.svg: no registered Plotly source" in result.stderr
 
 
-def test_shared_hook_dispatches_to_linked_worktree(repo, tmp_path):
+def test_deleted_figure_does_not_measure_a_removed_asset(repo):
+    figure = repo / "papers/L1/figures/obsolete.svg"
+    figure.parent.mkdir()
+    figure.write_text("<svg/>")
+    git(repo, "add", ".")
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "-qm", "Figure")
+    git(repo, "rm", str(figure.relative_to(repo)))
+    result = run(repo)
+    assert (result.returncode, result.stderr) == (0, "")
+
+
+def test_figure_with_unstaged_generator_reports_unmeasured(repo):
+    generator = repo / "src/core/visualizations.py"
+    generator.parent.mkdir(parents=True)
+    generator.write_text("# indexed version")
+    git(repo, "add", ".")
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "-qm", "Figure generator")
+    generator.write_text("# different worktree version")
+    figure = repo / "papers/I2/figures/i2_fig1_categorical_hierarchy.png"
+    figure.parent.mkdir(parents=True)
+    figure.write_bytes(b"fixture")
+    git(repo, "add", str(figure.relative_to(repo)))
+    result = run(repo)
+    assert result.returncode == 0
+    assert "unmeasured" in result.stderr and "unstaged" in result.stderr
+    assert "estimates" not in result.stderr
+
+
+@pytest.mark.parametrize("interpreter", ["shared", "local", "system"])
+def test_shared_hook_dispatches_to_linked_worktree(repo, tmp_path, interpreter):
     import shlex
 
-    worktree = tmp_path.parent / "linked"
+    worktree = tmp_path.with_name(tmp_path.name + "-linked")
     git(repo, "worktree", "add", "--detach", str(worktree), "HEAD")
+    if interpreter != "system":
+        venv = (repo if interpreter == "shared" else worktree) / ".venv"
+        (venv / "bin").mkdir(parents=True)
+        (venv / "bin/python").symlink_to(sys.executable)
+        # An installed environment is outside the change set of this checkout.
+        exclude = repo / ".git/info/exclude"
+        with exclude.open("a") as f:
+            f.write("\n.venv/\n")
     scripts = worktree / "scripts"
     scripts.mkdir()
-    # Use the same Python as the test harness; execute the real probe in the
-    # linked cwd even though the shared wrapper starts from the primary.
-    (scripts / "paper_precommit.py").write_text(
-        f"import os, sys\nos.execv({sys.executable!r}, "
-        f"[{sys.executable!r}, {str(CHECK)!r}, *sys.argv[1:]])\n"
-    )
-    hooks = tmp_path.parent / "hooks"
+    shutil.copyfile(CHECK, scripts / "paper_precommit.py")
+    (scripts / "validation").symlink_to(ROOT / "scripts/validation", target_is_directory=True)
+    hooks = tmp_path.with_name(tmp_path.name + "-hooks")
     hooks.mkdir()
     sync = ROOT / "scripts" / "pre-commit-sync.sh"
     hook = hooks / "pre-commit"
@@ -136,10 +213,15 @@ def test_shared_hook_dispatches_to_linked_worktree(repo, tmp_path):
     hook.chmod(0o755)
     change(worktree, DRAFT, "A clean line.", "Linked---staged.")
     git(worktree, "add", str(DRAFT))
+    change(worktree, DRAFT, "Linked---staged.", "Unstaged correction.")
+    hook_env = {k: v for k, v in os.environ.items()
+                if k != "PYTHONPATH" and not k.startswith("GIT_")}
+    if interpreter == "system" and shutil.which("python3", path=os.defpath):
+        hook_env["PATH"] = os.defpath
     result = subprocess.run([
         "git", "-c", f"core.hooksPath={hooks}", "-c", "user.name=Fixture",
         "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Must block",
-    ], cwd=worktree, capture_output=True, text=True, check=False)
+    ], cwd=worktree, env=hook_env, capture_output=True, text=True, check=False)
     assert result.returncode == 1
     assert f"{DRAFT}:5:" in result.stderr
     assert git(repo, "status", "--porcelain").stdout == b""

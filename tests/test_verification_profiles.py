@@ -62,10 +62,26 @@ def test_dashboard_direct_project_imports_reach_the_browser():
 def test_mixed_edit_unions_real_frontend_paper_and_notebook_checks():
     commands, checks, _ = _selection(["scripts/templates/dashboard.html", "papers/D1/paper_draft.tex",
                                       "notebooks/Phase1_Stakeholder.ipynb"])
-    assert {"paper_latex_compiles", "prose_theorem_reference_coverage", "chain_backing_targets_resolve", "notebook_exec",
+    assert {"paper_latex_compiles", "prose_theorem_reference_coverage", "chain_backing_targets_resolve",
+            "bundle_figure_integrity", "bundle_figure_adequacy", "bundle_structural_coherence", "notebook_exec",
             "viz_consistency", "notebooks"} <= checks
     assert any("tests/e2e" in argv and "tests/test_template_contract.py" in argv for argv in commands)
     assert not any("scripts/slotctl.py" in argv for argv in commands)
+
+
+@pytest.mark.parametrize("paths,named", [
+    (["scripts/pre-commit-sync.sh"], []), (["scripts/paper_precommit.py"], []), ([], ["papers"]),
+])
+def test_paper_hook_is_exercised_by_its_sources_and_papers_profile(paths, named):
+    commands, _, _ = _selection(paths, named)
+    tests = [argv for argv in commands if "pytest" in argv]
+    assert len(tests) == 1 and "tests/test_paper_precommit.py" in tests[0]
+    if not paths:
+        tex_commands, tex_checks, _ = _selection(["scripts/validation/_tex.py"])
+        assert any("tests/test_paper_precommit.py" in command for command in tex_commands)
+        assert "bundle_abstract_length" in tex_checks
+    if paths == ["scripts/pre-commit-sync.sh"]:
+        assert "tests/test_ci_mode.py::TestCommitGateCheckNamesAreReal" in tests[0]
 
 
 def test_ratchet_data_runs_its_live_check_and_mutation_guards():
