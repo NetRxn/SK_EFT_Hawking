@@ -90,6 +90,9 @@ def _read_metadata(code: str) -> dict | None:
 # CHECK 10: Notebook visualization consistency (warnings only)
 # ═══════════════════════════════════════════════════════════════════════
 
+BUNDLE_FIGURE_TEXT_FLOOR_PT = 8.0
+
+
 @register_check("bundle_figure_integrity",
                 "Bundle figures match a fresh render and are legible at typeset size")
 def check_bundle_figure_integrity() -> CheckResult:
@@ -126,7 +129,7 @@ def check_bundle_figure_integrity() -> CheckResult:
             "skipped", True, "bundle_figure_typeset_pt absent — skipped",
             warning=True)])
 
-    FLOOR_PT = 8.0
+    FLOOR_PT = BUNDLE_FIGURE_TEXT_FLOOR_PT
     # Derived from FIGURE_REGISTRY rather than hand-maintained: a hand-listed
     # roster means the NEXT bundle figure ships unguarded, which is the same
     # silent-omission class as the four hardcoded bundle registries this lift

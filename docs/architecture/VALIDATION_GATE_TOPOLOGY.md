@@ -20,7 +20,7 @@ built) · [`CHECK_AUTHORING_GUIDE.md`](CHECK_AUTHORING_GUIDE.md) (what a new che
 
 | tier | trigger | what runs | blocks? |
 |---|---|---|---|
-| **0 — commit** | every `git commit` | leak/IP guard (staged diff) · `pre-commit-notebooks.sh` (**only staged `.ipynb`**) · `pre-commit-sync.sh`: incremental `lake build` if `.lean` staged, then a **short named list** of checks | **fail-open**; hard-blocks on `main` only |
+| **0 — commit** | every `git commit` | leak/IP guard (staged diff) · `pre-commit-notebooks.sh` (**only staged `.ipynb`**) · `pre-commit-sync.sh`: staged paper preflight, then incremental `lake build` if `.lean` staged and a **short named list** of checks | paper preflight blocks new prose em dashes on any branch; existing mechanical soundness blocks only on `main` |
 | **0.5 — iteration** | any time, mid-fix | `verify_scope.py` = workflow selection from changed paths; the Lean edit loop runs source integrity and import reachability, plus a printed `NOT CERTIFIED` block naming what it skipped | advisory; it is a claim about the change, never about the tree |
 | **1 — reviewer prechecks** | before dispatching an LLM reviewer | `gate_precheck.py s9` · `s10` | yes — do not spend reviewer budget on a stale tree |
 | **2 — wave close (paper)** | `/skeft-qa:wave-close` | `sync.py --full`, then `gate_precheck.py s13` = **full suite + `--force-latex`** | yes — no Stage-13 dispatch on a red tree |
@@ -34,15 +34,33 @@ to inspect the actual commands. Candidate verification runs every pytest marker,
 the validator coverage floor and its explicitly excluded checks, plus the configured
 authoritative build and a fresh dependency-snapshot check.
 
-**Tier 0 never runs the full suite** — it runs a named list, all Lean/substrate-side, so a
-red caused by paper content cannot block a commit. The list is in `pre-commit-sync.sh`; it
-is short by design and deliberately not restated here.
+**Tier 0 never runs the full suite.** Without relevant staged paper files the paper
+preflight exits silently. With them, it checks the commit index, not unstaged edits:
+
+- New em dashes on added or edited manuscript TeX lines block; inherited untouched
+  lines, comments and en dashes do not. Generated bundle count files are excluded.
+- An edited abstract or ceiling declaration triggers a warning if the rendered-length
+  proxy exceeds the bundle's declared word or character ceiling. Unverified ceilings
+  are identified as such. No venue limits are inferred.
+- For changed figure assets under a paper's figures directory, registered Plotly
+  sources are checked against the existing 8 pt full-width estimate without rendering
+  the image. A missing source, missing environment or timed-out estimate is reported
+  as unmeasured. This cannot verify staged image bytes or actual placement/scaling.
+
+The figure and abstract checks are advisory at commit time, and the aggregate
+submission-readiness gate is not run. Later validation and submission verdicts
+are unchanged. To preview staged feedback use
+`uv run --no-sync python scripts/paper_precommit.py`. The existing local hook calls
+`pre-commit-sync.sh`, which dispatches paper preflight before the linked-worktree
+mechanical skip; update the checkout supplying the shared hook dispatch when adopting
+this change. Clones without the existing hook must run the preview or use the
+project's hook setup; tracking a script alone does not install a Git hook.
 
 ## 2. The question this document exists to answer
 
 > *Will a red caused by paper content block routine Lean development?*
 
-**At tier 0: no.** See above.
+**At tier 0: no for a Lean-only commit.** Staged manuscript edits can block on newly introduced em dashes.
 
 **At tier 2: use `s13-lean`.** `gate_precheck s13` runs the *whole* suite, so closing a
 **pure-Lean wave** is blocked by paper-corpus state the wave never touched. Whenever any

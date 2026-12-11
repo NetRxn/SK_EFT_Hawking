@@ -3,8 +3,43 @@
 # canonical installer. FAIL-OPEN by design: a missing toolchain or a transient crash
 # NEVER blocks a commit. Auto-fixes cheap staleness; INCREMENTAL lean guard (never
 # the clean ExtractDeps — that's /skeft-qa:sync); HARD-BLOCKS only genuine
-# SOUNDNESS breakage, and only on `main`.
+# SOUNDNESS breakage on `main`; staged prose punctuation can block on any branch.
 set -uo pipefail
+
+# Inspect paper edits before the mechanical gate's linked-worktree skip. The
+# shared hook may already have changed cwd to the primary checkout.
+_paper_gitdir=$(git rev-parse --absolute-git-dir 2>/dev/null || true)
+if [ -f "$_paper_gitdir/gitdir" ]; then
+  IFS= read -r _paper_gitfile < "$_paper_gitdir/gitdir"
+  case "$_paper_gitfile" in /*) ;; *) _paper_gitfile="$_paper_gitdir/$_paper_gitfile";; esac
+  _paper_root="${_paper_gitfile%/*}"
+else
+  _paper_root=$(git rev-parse --show-toplevel 2>/dev/null || true)
+fi
+if [ -n "$_paper_root" ] && [ -f "$_paper_root/scripts/paper_precommit.py" ]; then
+  (
+    cd "$_paper_root" || exit 2
+    # Status 0 from --quiet means no change; 1 means changed; other means inspection failed.
+    git diff --cached --quiet --no-renames --diff-filter=AMTD -- ':(glob)papers/**/*.tex' \
+      ':(glob)papers/**/bundle_metadata.json' ':(glob)papers/**/figures/**'
+    _paper_diff=$?
+    [ "$_paper_diff" -eq 0 ] && exit 0
+    [ "$_paper_diff" -eq 1 ] || exit 2
+    _paper_shared=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+    if [ -x .venv/bin/python ]; then
+      exec .venv/bin/python scripts/paper_precommit.py --hook
+    elif [ -n "$_paper_shared" ] && [ -x "$_paper_shared/../.venv/bin/python" ]; then
+      exec "$_paper_shared/../.venv/bin/python" scripts/paper_precommit.py
+    else
+      exec python3 scripts/paper_precommit.py --hook
+    fi
+  )
+  _paper_status=$?
+  [ "$_paper_status" -eq 10 ] && exit 1
+  if [ "$_paper_status" -ne 0 ]; then
+    echo "WARNING paper pre-commit: inspection incomplete; run the staged paper preflight explicitly." >&2
+  fi
+fi
 
 # (−1) Worktree-safety (review BLOCKER). This is a MAIN-oriented gate (auto-restage +
 #      sync.py + incremental lake build). It must NOT run for a commit made in a *linked
