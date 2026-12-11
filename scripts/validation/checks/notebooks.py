@@ -49,6 +49,9 @@ from validation._registry import CheckResult, Detail, register_check
 #: Local (git-ignored) skip-cache for the notebook-execution check: maps each
 #: vetted notebook to a content hash so unchanged, previously-passed notebooks are
 #: not re-executed. Mirrors the Lean `extract_lean_deps.py` hash-skip.
+_NOTEBOOK_CACHE_VERSION = 2  # Earlier passes could import src from another checkout.
+
+
 def notebook_exec_cache():
     # ⚠️ H1: resolved AT EACH USE, not bound at import. A module-level
     # `X = _H.ANCHOR / "..."` is an import-time COPY: a test monkeypatching the
@@ -299,7 +302,8 @@ def check_notebook_execution() -> CheckResult:
     if notebook_exec_cache().is_file() and not _cfg.FORCE_NOTEBOOK_REEXEC:
         try:
             loaded = json.loads(notebook_exec_cache().read_text())
-            if (isinstance(loaded, dict) and loaded.get("src_fingerprint") == src_fp
+            if (isinstance(loaded, dict) and loaded.get("version") == _NOTEBOOK_CACHE_VERSION
+                    and loaded.get("src_fingerprint") == src_fp
                     and isinstance(loaded.get("passed"), dict)):
                 prev_passed = loaded["passed"]
         except (json.JSONDecodeError, OSError):
@@ -334,7 +338,7 @@ def check_notebook_execution() -> CheckResult:
                 kernel_name="python3",
                 resources={"metadata": {"path": str(nb_path.parent)}},
             )
-            client.execute()
+            client.execute(env=_H.notebook_kernel_env())
 
             # Count executed cells
             code_cells = sum(1 for c in nb.cells if c.cell_type == "code")
@@ -361,7 +365,7 @@ def check_notebook_execution() -> CheckResult:
     # Persist the updated cache (only currently-existing, vetted notebooks).
     try:
         notebook_exec_cache().write_text(json.dumps(
-            {"src_fingerprint": src_fp, "passed": new_passed},
+            {"version": _NOTEBOOK_CACHE_VERSION, "src_fingerprint": src_fp, "passed": new_passed},
             indent=2, sort_keys=True))
     except OSError:
         pass

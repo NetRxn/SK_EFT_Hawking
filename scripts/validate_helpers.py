@@ -88,6 +88,20 @@ COUNTS_JSON_PATH = DOCS_DIR / "counts.json"
 COUNTS_TEX_PATH = DOCS_DIR / "counts.tex"
 
 
+def notebook_kernel_env() -> dict[str, str]:
+    """Prefer this checkout's src package when a shared Python starts a notebook kernel.
+
+    Preserve the notebook directory as its cwd and retain additional user import
+    paths. A custom kernelspec can explicitly override the launch environment.
+    """
+    env = os.environ.copy()
+    paths = [str(PROJECT_ROOT)]
+    if env.get("PYTHONPATH"):
+        paths.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(paths)
+    return env
+
+
 def notebook_inputs(root: Path) -> list[tuple[str, Path]]:
     """Return visible notebooks keyed by their POSIX paths relative to root."""
     notebooks = []

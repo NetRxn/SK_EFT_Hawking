@@ -103,3 +103,41 @@ def test_deleted_and_unstaged_notebooks_do_not_execute(repository):
     (repo / "untracked.ipynb").write_text("untracked")
     assert run_hook(repo).returncode == 0
     assert calls(repo) == []
+
+
+@pytest.mark.slow
+def test_staged_python_kernel_imports_this_checkout_and_preserves_user_path(repository, monkeypatch):
+    import nbformat
+
+    repo = repository
+    foreign = repo.parent / "another checkout"
+    for location, marker in [(repo, "selected"), (foreign, "foreign")]:
+        (location / "src").mkdir(parents=True)
+        (location / "src/__init__.py").write_text(f"marker = {marker!r}")
+    (foreign / "user_extension.py").write_text("available = True")
+    (repo / "pyproject.toml").write_text('[project]\nname = "hook-test"\nversion = "0.1.0"\n')
+    # Use the actual project runner and current Python environment for this
+    # kernel. Synchronizing a disposable project's dependencies would change it.
+    (repo.parent / "bin/uv").unlink()
+    monkeypatch.setenv("UV_NO_SYNC", "1")
+    monkeypatch.setenv("UV_OFFLINE", "1")
+    monkeypatch.setenv("UV_PROJECT_ENVIRONMENT", sys.prefix)
+    monkeypatch.setenv("UV_CACHE_DIR", str(repo.parent / "uv-cache"))
+    monkeypatch.setenv("PYTHONPATH", str(foreign), prepend=os.pathsep)
+    nested = repo / "notebooks" / "experiment"
+    nested.mkdir(parents=True)
+    notebook = nbformat.v4.new_notebook(cells=[nbformat.v4.new_code_cell(
+        "from pathlib import Path\n"
+        "import src, user_extension\n"
+        "assert src.marker == 'selected', src.__file__\n"
+        "assert user_extension.available\n"
+        "Path('executed').write_text(src.marker)"
+    )])
+    file = nested / "staged.ipynb"
+    nbformat.write(notebook, file)
+    git(repo, "add", file)
+    file.write_text("invalid unstaged bytes")
+    result = run_hook(repo)
+    assert result.returncode == 0, result.stderr
+    assert (nested / "executed").read_text() == "selected"
+    assert file.read_text() == "invalid unstaged bytes"

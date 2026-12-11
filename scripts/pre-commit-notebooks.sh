@@ -25,6 +25,11 @@ trap 'rm -rf "$scratch"' EXIT
 git diff --cached --no-renames --name-only -z --diff-filter=AMT -- '*.ipynb' > "$scratch/staged"
 [[ -s "$scratch/staged" ]] || exit 0
 
+# A shared editable install can point to a different checkout. Keep user
+# imports available after this root, including when the kernel cwd is nested.
+# A custom kernelspec can explicitly override this environment variable.
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+
 failed=0
 while IFS= read -r -d '' nb; do
     printf 'Executing staged notebook %q ... ' "$nb"

@@ -49,6 +49,7 @@ direction.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -224,7 +225,7 @@ class _FakeClient:
     def __init__(self, nbobj, **kw):
         self.nb = nbobj
 
-    def execute(self):
+    def execute(self, *, env):
         if _FakeClient.raised:
             raise RuntimeError(_FakeClient.raised)
 
@@ -260,8 +261,21 @@ class TestNotebookExecution:
 
     @pytest.mark.slow
     def test_nested_execution_uses_each_parent_and_retries_the_failed_copy(self, tmp_path, monkeypatch):
+        # The test environment may be shared across worktrees. Model an earlier
+        # editable install and an unrelated module supplied by the user's path.
+        foreign = tmp_path / "another_checkout"
+        for root, marker in [(tmp_path, "selected"), (foreign, "foreign")]:
+            (root / "src").mkdir(parents=True)
+            (root / "src/__init__.py").write_text(f"marker = {marker!r}")
+        (foreign / "user_extension.py").write_text("available = True")
+        monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setattr(_H, "SRC_DIR", tmp_path / "src")
+        monkeypatch.setenv("PYTHONPATH", str(foreign), prepend=os.pathsep)
         code = _nb_json([
             "from pathlib import Path\n"
+            "import src, user_extension\n"
+            "assert src.marker == 'selected', src.__file__\n"
+            "assert user_extension.available\n"
             "assert Path('result.txt').read_text() == 'ok', 'nested cell failed'"
         ])
         left, right = "left/same.ipynb", "right/same.ipynb"
@@ -285,6 +299,20 @@ class TestNotebookExecution:
         assert "SKIPPED" in messages[left]
         assert "executed successfully" in messages[right]
         assert set(json.loads(nb.notebook_exec_cache().read_text())["passed"]) == {left, right}
+
+    def test_cache_from_kernel_without_checkout_binding_is_reexecuted(self, tmp_path, monkeypatch):
+        import nbformat
+
+        body = _nb_json(["raise ValueError('formerly passed in a different checkout')"])
+        _notebooks(tmp_path, monkeypatch, {"a.ipynb": body})
+        nb.notebook_exec_cache().write_text(json.dumps({
+            "src_fingerprint": nb._src_core_fingerprint(),
+            "passed": {"a.ipynb": nb._notebook_code_hash(nbformat.reads(body, as_version=4))},
+        }))
+        _FakeClient.raised = "ValueError: formerly passed in a different checkout"
+        result = self._run(tmp_path, monkeypatch, {"a.ipynb": body})
+        assert not result.passed
+        assert "formerly passed" in result.details[0].message
 
     def test_environment_changes_invalidate_cached_execution(self, tmp_path, monkeypatch):
         monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)

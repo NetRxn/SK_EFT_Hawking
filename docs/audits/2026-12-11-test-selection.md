@@ -50,3 +50,17 @@ The implemented Lean profile completed in 1.48 s end-to-end on the baseline host
 Moving optional imports to execution made a fixed snapshot collect the same 7,320 ordered scientific test IDs in a CPU environment without optional backends, a numba environment, and an environment with PyTorch, MLX and numba. Sixteen backend-independent driver cases now run on the plain CPU setup. Eight representative accelerator cases passed with their backends present. These measurements apply to the snapshot; the published case count is regenerated from the completed candidate.
 
 The count writer now rejects unsuccessful or incomplete collection before updating either publication artifact. Counting actual pytest cases corrected parameterized paper macros that previously counted Python function definitions. Ignoring shell test filters for selector-owned runs prevents a claimed full gate from being narrowed to a single passing test.
+
+## End-to-end workflow costs
+
+On the prepared arm64 checkout at `a2d9c46b0`, the following commands ran through the same selector that operators use. The full pytest run and profile benchmarks overlapped on this host.
+
+| Workflow | Wall time | Evidence |
+|---|---:|---|
+| `--profile lean` | 1.22–1.48 s | The independent review and the feature checkout both exercised the source checks. |
+| `--profile ratchets` | 2 min 32 s | 53 pytest cases and the live Stage 13 consistency check passed. |
+| `--profile lean-deep` | 9 min 50 s | Warm authoritative build 29.31 s, snapshot 0.12 s, 28 tests 356.02 s, import reachability 0.50 s and six fresh validators 203.82 s. The process tree used 537.10 s user CPU and 39.32 s system CPU. |
+| `--profile papers` | 2 min 22 s | 131 test cases passed. The profile surfaced the existing abstract-length, prose punctuation and reader-facing voice findings. |
+| Full pytest with browser and slow markers | 41 min 18 s | 7,395 passed and 130 skipped at this revision. The complete candidate also builds Lean and runs the validator registry. |
+
+The slow pytest coverage-floor test executes the real registry. The candidate command measures the registry again with fresh verdicts. This overlap is outside the ordinary Lean loop and contributes several minutes to deep qualification. The explicit notebook profile timed during qualification also exposed a shared editable install resolving `src` from a sibling checkout. Both notebook validators and the staged hook now pass the selected checkout first on the kernel import path. Regression tests use a competing checkout and retain each notebook's own working directory.
