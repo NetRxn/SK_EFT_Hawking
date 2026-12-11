@@ -30,7 +30,7 @@ phase in the Akama-Diakonov-Wetterich (ADW) model of emergent gravity. In
 this phase the tetrad order parameter vanishes,
 $\vev{E^a_{\ \mu}} = 0$, while the composite metric correlator remains
 nonzero: $g_{\mu\nu} = \eta_{ab}\,\vev{E^a_{\ \mu}\, E^b_{\ \nu}} \neq 0$.
-Gravity exists---bosons follow geodesics of $g_{\mu\nu}$---but fermions,
+Gravity exists (bosons follow geodesics of $g_{\mu\nu}$) but fermions,
 which couple to the tetrad, do not; the Equivalence Principle is violated.
 Working on a four-dimensional Euclidean hypercubic lattice with the
 Hubbard-Stratonovich--transformed ADW interaction and $\Nf=4$ Dirac
@@ -44,8 +44,8 @@ including exact SO(4) Haar integration via Weingarten calculus
 algorithm adapted for multi-channel bond coupling. The Weingarten
 integration is formally verified in Lean~4 (14 theorems, zero sorry,
 Aristotle-proved). We discuss the implications for the gravity
-hierarchy---the vestigial phase constitutes Level~1 of a three-level
-sequence toward UV-complete emergent gravity---and identify the
+hierarchy (the vestigial phase constitutes Level~1 of a three-level
+sequence toward UV-complete emergent gravity) and identify the
 Equivalence Principle violation as a distinctive experimental signature.
 \end{abstract}
 
@@ -63,7 +63,7 @@ composite fermion-bilinear order parameter, with a mean-field phase
 transition at a critical coupling $\Gc$ that spontaneously generates
 Lorentzian geometry. Second, Volovik~\cite{Volovik2024} argued that an
 intermediate \emph{vestigial} phase should exist in which the metric
-tensor $g_{\mu\nu}$---a composite of the composite tetrad---acquires a
+tensor $g_{\mu\nu}$ (a composite of the composite tetrad) acquires a
 nonzero expectation value while the tetrad itself remains disordered.
 
 The vestigial gravity concept has a precise condensed-matter analog.
@@ -71,8 +71,8 @@ In nematic liquid crystals, the quadrupolar (tensorial) order parameter
 $Q_{ij} \sim \vev{n_i n_j - \frac{1}{3}\delta_{ij}}$ can order while
 the director $\bm{n}$ remains disordered; the system exhibits orientational
 order without polarity. Similarly, in frustrated magnets, ``vestigial''
-or ``composite'' order parameters---products of primary order parameters
----can condense at a higher temperature than the primary order, creating
+or ``composite'' order parameters (products of primary order parameters)
+can condense at a higher temperature than the primary order, creating
 a hierarchy of phase transitions~\cite{Fernandes2019}.
 
 For gravity, the hierarchy reads:
@@ -204,7 +204,7 @@ for the Euclidean theory) and the curvature at the origin is
 \label{eq:curvature}
 \end{equation}
 As $G \to \Gc$ from below, this curvature vanishes and the fluctuation
-contribution diverges---precisely the vestigial ordering mechanism. The
+contribution diverges, precisely the vestigial ordering mechanism. The
 metric correlator becomes macroscopic while the tetrad VEV remains zero
 because the curvature is positive (the origin is still a minimum), but
 small enough that fluctuations produce a significant composite order.
@@ -226,7 +226,7 @@ Scanning the coupling ratio $G/\Gc$, we find three regimes in mean-field:
 The vestigial criterion is curvature-based: the origin remains a minimum
 but the restoring force is weak enough for correlated metric fluctuations.
 This is the standard condensed-matter criterion for vestigial
-order~\cite{Fernandes2019}---the qualitative three-phase structure is
+order~\cite{Fernandes2019}. The qualitative three-phase structure is
 robust against the precise threshold choice.
 
 \begin{figure}[t]
@@ -283,7 +283,7 @@ The $L=4$ Monte Carlo scan confirms the three-phase structure predicted
 by mean-field:
 
 \textit{Pre-geometric phase} ($G/\Gc \lesssim 0.7$). Both $|M_E|$ and
-$|M_g|$ are consistent with $O(1/\sqrt{V})$ fluctuations---no
+$|M_g|$ are consistent with $O(1/\sqrt{V})$ fluctuations, consistent with no
 macroscopic order.
 
 \textit{Vestigial phase} ($0.7 \lesssim G/\Gc \lesssim 1.0$). The
@@ -346,7 +346,7 @@ distinct transition temperatures.}
 \caption{Susceptibility peak positions for tetrad ($\chi_E$, blue) and
 metric ($\chi_g$, berry) order parameters at $L=4,6,8$. At $L=8$, the
 peaks split by $\Delta(G/\Gc) \approx 0.63$, with the tetrad peak at
-lower coupling---the signature of a vestigial phase where metric order
+lower coupling, the signature of a vestigial phase where metric order
 persists above the tetrad disordering transition.}
 \label{fig:split}
 \end{figure}
@@ -380,7 +380,7 @@ reveal the following key features from both mean-field and Monte Carlo:
 
 \item \textbf{Signature stability.} Throughout the vestigial phase, the
   eigenvalues of $M_g$ are positive-definite (Euclidean signature).
-  There is no eigenvalue crossing or sign change---the geometry is
+  There is no eigenvalue crossing or sign change. The geometry is
   well-defined throughout the vestigial window.
 
 \item \textbf{Smooth crossover vs.\ sharp transition.} The
@@ -465,7 +465,7 @@ of a related model (fermion bilinear condensate as vielbein). Their
 pioneering numerical study demonstrated that the vielbein VEV can be
 generated dynamically from the fermion path integral. Our work extends
 the analysis to 4D and, crucially, distinguishes the vestigial (metric
-only) phase from the full tetrad phase---a distinction that was not
+only) phase from the full tetrad phase, a distinction that was not
 considered in their study.
 
 \subsection{Limitations and Quantitative Assessments}
@@ -546,8 +546,8 @@ The key findings are:
 \end{enumerate}
 
 The vestigial metric phase represents the most accessible form of
-emergent gravity in the ADW framework---Level~1 of the gravity
-hierarchy---and provides a concrete target for deeper numerical
+emergent gravity in the ADW framework (Level~1 of the gravity
+hierarchy) and provides a concrete target for deeper numerical
 investigation. The EP violation is a unique prediction that
 distinguishes the vestigial from the full tetrad phase and could serve
 as an observational test if the cosmological phase history includes a

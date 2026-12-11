@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import verify_scope
 import validate
 from validation import _config
-from validation._registry import CheckResult, CheckSpec
+from validation._registry import CheckResult, CheckSpec, Detail
 
 
 def git(repo, *args):
@@ -80,7 +80,8 @@ def test_linked_checkout_refuses_authoritative_build(repo, tmp_path_factory, mon
     (True, True, 2, 0), (False, True, 1, 1), (True, False, 2, 1), (True, True, 3, 1),
 ])
 def test_candidate_preserves_measurement_and_ci_floor(monkeypatch, measured, other_pass, floor, expected):
-    results = {"readiness_submission_gate": CheckResult(passed=False, measured=measured),
+    results = {"readiness_submission_gate": CheckResult(passed=False, measured=measured,
+               details=[Detail("D1", False, "submission pending", submission_only=True)]),
                "other": CheckResult(passed=other_pass)}
     specs = [CheckSpec(name=n, description=n, func=lambda: None) for n in results]
     monkeypatch.setattr(validate, "_CHECKS", specs)

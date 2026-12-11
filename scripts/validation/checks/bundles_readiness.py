@@ -4,41 +4,14 @@
 `bundle_stage13_claim_consistent`, `readiness_verdicts_agree`,
 `readiness_submission_gate`, `bundle_consistency`, `bundle_registry_consistency`.
 
-✅ **`readiness_submission_gate` HARD-FAILS. Repaired 2026-08-03 (ADR-009 §Deferred
-item 2).** It is one of the two checks `validate.py` is deliberately RED on, and
-that is the instrument working.
-
-⚠️ This header asserted the OPPOSITE — *"IS INVERTED AND CANNOT BLOCK … do not 'fix'
-it during a mechanical phase"* — for a day after the repair landed, because the
-header was written during Phase 2 and the Phase-3 fix did not come back to it
-(audit finding QI-12). A module header that tells a reader a working guard is
-broken is the same defect class as a guard that cannot fire: both leave the
-reader's model wrong in the direction of false confidence. It also cited the wrong
-ordinal — the inversion is §Deferred item **2**; item 1 is the `native_decide`
-ratchet (QI-16).
-
-For the record, what was wrong before the repair: it failed only when ZERO
-`ReadinessGate` nodes existed and PASSED when it measured RED, marked solely by an
-inline `# WARN not FAIL during rollout`, with a `--strict` path its docstring
-promised and its body never referenced. Measured at repair: **61 of 64 papers RED,
-verdict `True`** — which is why 14 bundles sat at `stage13_status: green` with open
-blockers.
-
-`readiness_verdicts_agree` is the cross-check that exists BECAUSE of that: two
-subsystems compute a per-bundle verdict from different inputs, and nothing compared
-them, so the reassuring one could be quoted. It asserts both directions — RED at the
-heatmap must not be green at the gate, and GREEN at the heatmap must survive every
-P1 gate.
-
-`bundle_registry_consistency` gates the roster's single source of truth in three
-legs, one of which (leg C, an AST walk for re-hardcoded roster literals) is what
-stops the NEXT authorized bundle from regressing the seven-places problem. It reads
-`BUNDLE_CODES` from `validate` via `_ROSTER_CONSUMERS`, which is why that name stays
-re-exported there (H2) rather than moving here.
-
-Import rules as elsewhere. No check here reads a runtime flag.
+Each check records its raw findings. A measured publication-only finding is a warning
+in ordinary iteration and candidate workflows. Direct audits and strict submission
+use the raw verdict. Scientific failures and unavailable required evidence block
+iteration as well as submission.
 """
 from __future__ import annotations
+
+from validation._tex import _EM_DASH_RE, abstract_plain_text, declared_abstract_ceiling
 
 import ast
 import bisect
@@ -90,6 +63,9 @@ def _read_metadata(code: str) -> dict | None:
 # CHECK 10: Notebook visualization consistency (warnings only)
 # ═══════════════════════════════════════════════════════════════════════
 
+BUNDLE_FIGURE_TEXT_FLOOR_PT = 8.0
+
+
 @register_check("bundle_figure_integrity",
                 "Bundle figures match a fresh render and are legible at typeset size")
 def check_bundle_figure_integrity() -> CheckResult:
@@ -126,7 +102,7 @@ def check_bundle_figure_integrity() -> CheckResult:
             "skipped", True, "bundle_figure_typeset_pt absent — skipped",
             warning=True)])
 
-    FLOOR_PT = 8.0
+    FLOOR_PT = BUNDLE_FIGURE_TEXT_FLOOR_PT
     # Derived from FIGURE_REGISTRY rather than hand-maintained: a hand-listed
     # roster means the NEXT bundle figure ships unguarded, which is the same
     # silent-omission class as the four hardcoded bundle registries this lift
@@ -191,7 +167,9 @@ def check_bundle_figure_integrity() -> CheckResult:
                 ("d12_fig3_etf_stability", "fig_d12_etf_stability")],
     }
 
-    n_ok = n_fail = 0
+    from PIL import Image
+
+    n_ok = n_fail = n_illegible = 0
     for bundle, figs in SPECS.items():
         for png_name, func_name in figs:
             png = _H.PAPERS_DIR / bundle / "figures" / f"{png_name}.png"
@@ -207,6 +185,16 @@ def check_bundle_figure_integrity() -> CheckResult:
                 n_fail += 1
                 continue
             try:
+                with Image.open(png, formats=["PNG"]) as shipped:
+                    shipped.verify()
+                with Image.open(png, formats=["PNG"]) as shipped:
+                    shipped.load()
+            except (OSError, SyntaxError, ValueError) as exc:
+                details.append(Detail(f"invalid_png:{bundle}:{png_name}", False,
+                                      f"{png.name} could not be decoded as PNG: {exc}"))
+                n_fail += 1
+                continue
+            try:
                 fig = fn()
             except Exception as exc:
                 details.append(Detail(f"render_error:{bundle}:{png_name}", False,
@@ -216,10 +204,11 @@ def check_bundle_figure_integrity() -> CheckResult:
 
             pt = viz.bundle_figure_typeset_pt(fig)
             if pt < FLOOR_PT:
+                n_illegible += 1
                 details.append(Detail(
                     f"illegible:{bundle}:{png_name}", False,
                     f"smallest printed text {pt:.2f}pt < {FLOOR_PT}pt floor "
-                    f"(against 10pt body) — widen the canvas or raise the font"))
+                    f"(against 10pt body) — widen the canvas or raise the font", submission_only=True))
                 n_fail += 1
             else:
                 n_ok += 1
@@ -318,8 +307,9 @@ def check_bundle_figure_integrity() -> CheckResult:
     details.insert(0, Detail(
         "summary", n_fail == 0,
         f"{n_ok + n_fail} registry-backed bundle figures checked — {n_ok} legible / "
-        f"{n_fail} below the {FLOOR_PT}pt floor; {sum(on_disk.values())} figure(s) "
-        f"exist across {len(on_disk)} bundle(s)"))
+        f"{n_illegible} below the {FLOOR_PT}pt floor / {n_fail - n_illegible} asset or renderer errors; "
+        f"{sum(on_disk.values())} figure(s) "
+        f"exist across {len(on_disk)} bundle(s)", submission_only=True))
     # The spec-source fallback IS a population failure (the registry could not be
     # read, so the specs came from a frozen literal), unlike partial figure
     # coverage above — so it, and only it, flips the check's own `measured`.
@@ -770,7 +760,6 @@ def check_bundle_stage13_claim_consistent() -> CheckResult:
 #: did not require exactly-three would flag 1,862 occurrences and be WRONG about 1,121,
 #: and "fixing" those would corrupt every compound eponym in the program. One line
 #: carries both: `observables---also drives the SK--EFT`.
-_EM_DASH_RE = re.compile(r"(?<!-)---(?!-)|—")
 
 #: `%` that is not `\%`. Comments never reach a reader, so an em-dash inside one is not
 #: an authorship signal; the sweep left several in place deliberately.
@@ -921,6 +910,8 @@ def check_bundle_prose_em_dash_free() -> CheckResult:
     it costs no new notion of scope — and a check whose subject is *what a reader sees*
     has no business stopping at a file boundary the reader cannot perceive.
     """
+    from validation._tex import _strip_tex_comments as strip_comments
+
     details: List[Detail] = []
     codes, _roster_err = _H.bundle_codes_or_unmeasured()
     if codes is None:
@@ -943,7 +934,7 @@ def check_bundle_prose_em_dash_free() -> CheckResult:
                 measured=False))
         for src in _reader_visible_sources(tex):
             for i, line in enumerate(src.read_text(errors="replace").splitlines(), 1):
-                body = _TEX_COMMENT_RE.sub("", line)
+                body = strip_comments(line)
                 n = len(_EM_DASH_RE.findall(body))
                 if n:
                     hits.append((src, i, n, body.strip()[:90]))
@@ -1412,8 +1403,10 @@ def check_bundle_structural_coherence() -> CheckResult:
         if not re.search(r"\\begin\{abstract\}", body):
             faults.append("no abstract")
         # Either bibliography mechanism is correct; see the docstring.
+        missing_bibliography = False
         if not re.search(r"\\bibitem|\\bibliography\{", body):
             if re.search(r"\\cite[a-z]*\{", body):
+                missing_bibliography = True
                 faults.append("cites sources but has no bibliography by either mechanism")
         if secs and not any(_CLOSING_SECTION_RE.search(s)
                             for s in secs[-_CLOSING_WITHIN_LAST:]):
@@ -1429,7 +1422,8 @@ def check_bundle_structural_coherence() -> CheckResult:
 
         if faults:
             bad += 1
-            details.append(Detail(code, False, "; ".join(faults)))
+            details.append(Detail(code, False, "; ".join(faults),
+                                  submission_only=not missing_bibliography))
 
     if checked == 0:
         details.insert(0, Detail(
@@ -1439,7 +1433,7 @@ def check_bundle_structural_coherence() -> CheckResult:
 
     details.insert(0, Detail(
         "summary", bad == 0,
-        f"{checked} bundle(s) checked for structural floor + section ceiling, {bad} short"))
+        f"{checked} bundle(s) checked for structural floor + section ceiling, {bad} short", submission_only=True))
     return CheckResult(passed=bad == 0, details=details)
 
 
@@ -1508,7 +1502,7 @@ def check_bundle_figure_adequacy() -> CheckResult:
                 + (f" + {n_def} declared-deferred" if n_def else "")
                 + f" against a tier-{tier} floor of {floor}"
                 + (" — a bundle with no figures is a charter defect, not a style choice"
-                   if n_fig == 0 else "")))
+                   if n_fig == 0 else ""), submission_only=True))
 
     if checked == 0:
         details.insert(0, Detail(
@@ -1527,7 +1521,7 @@ def check_bundle_figure_adequacy() -> CheckResult:
         "summary", short == 0,
         f"{checked} bundle(s) checked against their tier figure floor, {short} short "
         f"— {total_drawn} drawn, {total_deferred} declared-deferred, "
-        f"{zero_drawn} bundle(s) with zero drawn figures"))
+        f"{zero_drawn} bundle(s) with zero drawn figures", submission_only=True))
     return CheckResult(passed=short == 0, details=details)
 
 
@@ -1715,7 +1709,7 @@ def check_bundle_sentence_length() -> CheckResult:
         if ok else
         f"{len(over100)} sentence(s) over 100 words exceeds the frozen ratchet "
         f"{SENTENCE_OVER_100_CEILING}. Shorten the new prose, or lower the ratchet "
-        f"only after shortening: longest is {worst} words."))
+        f"only after shortening: longest is {worst} words.", submission_only=True))
     details.append(Detail(
         "over_60_words", True,
         f"{over60} sentence(s) over 60 words (advisory baseline "
@@ -1804,7 +1798,7 @@ def check_bundle_reader_facing_voice() -> CheckResult:
             details.append(Detail(
                 code, False,
                 f"{len(found)} self-narrating passage(s); first at "
-                f"{src.relative_to(_H.PROJECT_ROOT)}:{i} — {why}: {txt!r}"))
+                f"{src.relative_to(_H.PROJECT_ROOT)}:{i} — {why}: {txt!r}", submission_only=True))
 
     if checked == 0:
         details.insert(0, Detail(
@@ -1817,7 +1811,7 @@ def check_bundle_reader_facing_voice() -> CheckResult:
         f"{checked} bundle draft(s) scanned, {total} passage(s) narrating the paper's own "
         f"process to the reader — its correction history, or a source it cites without "
         f"having read (target 0; a correction belongs in change_log.md, and an unread "
-        f"source is repaired by acquiring it, not by dropping the disclosure — ADR-014)"))
+        f"source is repaired by acquiring it, not by dropping the disclosure — ADR-014)", submission_only=True))
     n_gaps = sum(1 for d in details if ":unscannable:" in d.name)
     return CheckResult(passed=(total == 0 and n_gaps == 0),
                        measured=(n_gaps == 0), details=details)
@@ -2066,7 +2060,7 @@ def check_bundle_manuscript_length() -> CheckResult:
     # an over-length manuscript outright, so that one is a real submission blocker
     # rather than an aspiration.
     for r in over:
-        details.append(Detail("over_ceiling", False, r))
+        details.append(Detail("over_ceiling", False, r, submission_only=True))
     for r in under:
         details.append(Detail("under_floor", True, r, warning=True))
     for r in unmeasured:
@@ -2083,10 +2077,10 @@ def check_bundle_manuscript_length() -> CheckResult:
     details.insert(0, Detail(
         "summary", len(over) == 0,
         f"{sized} manuscript(s) sized against their declared target — "
-        f"{len(over)} OVER ceiling (gating), {len(under)} under floor "
+        f"{len(over)} OVER submission ceiling, {len(under)} under floor "
         f"(ADVISORY by operator decision 2026-08-09, not gating); "
         f"{len(unmeasured)} UNMEASURED",
-        warning=bool(under)))
+        warning=bool(under), submission_only=True))
     # ⚠️ **THE UNMEASURED POPULATION FOLDS INTO `measured`, and this check was the
     # one sibling that did not do it.** Five others already do (`freshness.py`,
     # the three reader-visible-prose checks, `graph_atlas`). Without the fold this
@@ -2128,63 +2122,6 @@ def check_bundle_manuscript_length() -> CheckResult:
     # VALIDATION_ARCHITECTURE.md §5.1 for the regeneration ORDER.
     return CheckResult(passed=len(over) == 0,
                        measured=sized > 0, details=details)
-
-
-#: LaTeX control sequences that contribute NOTHING to the rendered abstract: pure
-#: markup, cross-referencing and spacing. Their ARGUMENT still counts — `\textit{foo}`
-#: renders as `foo` — so only the command token is removed.
-_ABSTRACT_INVISIBLE_MACROS = frozenset({
-    "textit", "textbf", "texttt", "textrm", "textsf", "textsc", "emph", "mbox",
-    "text", "mathrm", "mathbf", "mathit", "mathcal", "mathbb", "operatorname",
-    "label", "noindent", "protect", "ensuremath", "left", "right", "big", "Big",
-    "bigl", "bigr", "Bigl", "Bigr", "displaystyle", "textstyle", "vspace", "hspace",
-    "small", "footnotesize", "normalsize", "par", "linebreak", "newline",
-})
-
-#: LaTeX escapes for characters that ARE one rendered character.
-_ABSTRACT_LITERAL_ESCAPES = {
-    r"\%": "%", r"\&": "&", r"\_": "_", r"\$": "$", r"\#": "#",
-    r"\{": "{", r"\}": "}", r"\~": "~", r"\^": "^",
-}
-
-_ABSTRACT_ENV_RE = re.compile(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", re.S)
-_MACRO_RE = re.compile(r"\\([A-Za-z]+)\*?")
-
-
-def abstract_plain_text(tex_body: str) -> str | None:
-    """The `abstract` environment reduced to a RENDERED-LENGTH PROXY, or `None`.
-
-    ⚠️ **This is a proxy, and saying so is part of the check's contract.** The only
-    authoritative count is the one the publisher's own submission form performs on the
-    typeset abstract. What this does:
-
-    * takes the `abstract` environment, minus LaTeX comments;
-    * drops pure-markup control sequences (`\\textit`, `\\label`, sizing, `\\left`)
-      while KEEPING their arguments, because `\\textit{foo}` renders as `foo`;
-    * collapses every OTHER control sequence to a single character, because a macro
-      like `\\alpha`, `\\kappa` or a project shorthand like `\\Thawk` typesets as
-      roughly one glyph — counting `\\Thawk` as six characters would inflate a
-      symbol-dense abstract past a limit it actually meets;
-    * unescapes `\\%`, `\\_`, … to the one character each renders as;
-    * removes braces and math delimiters, and collapses whitespace runs to one space.
-
-    **The proxy's error is bounded and small relative to the verdicts it drives.** The
-    corpus measurement on 2026-08-15 found the letter abstracts at 2.1–4.7× their
-    declared ceiling; no plausible per-macro error changes those verdicts. A bundle
-    landing within a few percent of its ceiling should be confirmed by hand — the
-    detail line prints the measured value so that is possible without re-deriving it.
-    """
-    m = _ABSTRACT_ENV_RE.search(_strip_tex_comments(tex_body))
-    if not m:
-        return None
-    s = m.group(1)
-    for esc, lit in _ABSTRACT_LITERAL_ESCAPES.items():
-        s = s.replace(esc, "\x00" + lit + "\x00")   # park it out of macro reach
-    s = _MACRO_RE.sub(
-        lambda mo: "" if mo.group(1) in _ABSTRACT_INVISIBLE_MACROS else "x", s)
-    s = s.replace("\x00", "")
-    s = re.sub(r"[{}$]|\\[()\[\]]|\\\\", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
 
 
 #: Down-only floor on how many bundles declare an `abstract_ceiling`.
@@ -2270,25 +2207,38 @@ def check_bundle_abstract_length() -> CheckResult:
     unmeasured: list[str] = []
     notes: set[str] = set()
     unverified_source = 0
+    missing_evidence = set()
     for code in codes:
         md = _read_metadata(code)
         tex = _H.PAPERS_DIR / code / "paper_draft.tex"
-        if md is None or not tex.is_file():
+        if md is None:
             continue
-        spec = (md.get("length_target") or {}).get("abstract_ceiling")
-        if not spec or spec.get("ceiling") is None:
-            unmeasured.append(
-                f"{code}: no `length_target.abstract_ceiling` declared "
-                f"(target_journal: {md.get('target_journal', '?')})")
+        try:
+            declared = declared_abstract_ceiling(md)
+        except ValueError as exc:
+            note = f"{code}: invalid declared abstract ceiling ({exc})"
+            missing_evidence.add(note)
+            unmeasured.append(note)
+            continue
+        if declared is None:
+            if tex.is_file():
+                unmeasured.append(
+                    f"{code}: no `length_target.abstract_ceiling` declared "
+                    f"(target_journal: {md.get('target_journal', '?')})")
+            continue
+        spec, unit, ceiling = declared
+        if not tex.is_file():
+            note = f"{code}: declared abstract ceiling but paper_draft.tex is missing"
+            missing_evidence.add(note)
+            unmeasured.append(note)
             continue
         plain = abstract_plain_text(tex.read_text(errors="replace"))
         if plain is None:
+            missing_evidence.add(f"{code}: no `abstract` environment in paper_draft.tex")
             unmeasured.append(f"{code}: no `abstract` environment in paper_draft.tex")
             continue
 
-        unit = spec.get("unit") or "characters"
         value = len(plain.split()) if unit == "words" else len(plain)
-        ceiling = spec["ceiling"]
         u = "word(s)" if unit == "words" else "character(s)"
         # ⚠️ The provenance NOTE is printed ONCE, in its own detail below, not on every
         # row. Repeating a 400-character caveat 21 times is how a caveat stops being
@@ -2307,11 +2257,11 @@ def check_bundle_abstract_length() -> CheckResult:
             within.append(f"{code}: {value} of {ceiling} {u}{prov}")
 
     for r in over:
-        details.append(Detail("over_ceiling", False, r))
+        details.append(Detail("over_ceiling", False, r, submission_only=True))
     for r in within:
         details.append(Detail("within_ceiling", True, r))
     for r in unmeasured:
-        details.append(Detail("unmeasured", True, r, warning=True, measured=False))
+        details.append(Detail("unmeasured", r not in missing_evidence, r, warning=True, measured=False))
     for r in sorted(notes):
         details.append(Detail("ceiling_provenance", True, r, warning=True))
 
@@ -2337,12 +2287,12 @@ def check_bundle_abstract_length() -> CheckResult:
     details.insert(0, Detail(
         "summary", not over and population_ok,
         f"{sized} abstract(s) sized against a declared venue ceiling (floor "
-        f"{ABSTRACT_CEILING_DECLARED_FLOOR}) — {len(over)} OVER (gating), "
+        f"{ABSTRACT_CEILING_DECLARED_FLOOR}) — {len(over)} OVER the submission ceiling, "
         f"{len(unmeasured)} UNMEASURED; {unverified_source} of the {sized} ceilings are "
         f"NOT confirmed against their primary author guide",
-        warning=bool(unverified_source)))
-    return CheckResult(passed=not over and population_ok,
-                       measured=population_ok, details=details)
+        warning=bool(unverified_source), submission_only=True))
+    return CheckResult(passed=not over and population_ok and not missing_evidence,
+                       measured=population_ok and not missing_evidence, details=details)
 
 
 #: Down-only floor on how many bundle metadata blobs carry the `critical_open` field
@@ -2728,33 +2678,12 @@ def partition_readiness(per_paper: dict) -> tuple[list, list, list]:
 @register_check("readiness_submission_gate",
                 "Every paper has all P1 readiness gates passed (Phase 5v Wave 4)")
 def check_readiness_submission_gate() -> CheckResult:
-    """Aggregate per-paper readiness state, and FAIL when a paper is not ready.
+    """Measure the per-paper submission verdict for audits and iteration reports.
 
-    A paper is submission-ready iff ALL priority-1 gates are `passed` and no
-    priority-2 gate is `blocked`. Priority-2 `needs-recheck`/`open` are advisory
-    warnings and do not fail the check.
-
-    ⚠️ **THIS CHECK WAS INVERTED UNTIL 2026-08-03 (ADR-009 §Deferred item 2).** It
-    classified papers into green/yellow/red exactly as it does now, emitted a
-    per-paper detail saying "N blocked: ...", and then returned `passed=True`
-    unconditionally — with `# WARN not FAIL during rollout` as the only marker. So
-    the only state in which it could fail was **zero gate nodes**, i.e. it failed
-    when it could not measure and passed when it measured RED. Measured at the
-    moment of the fix: **61 of 64 papers RED, verdict `True`.**
-
-    Its docstring also promised that `validate.py --strict` would block submission.
-    `STRICT_MODE` was never referenced in the body. That promise is now obsolete
-    rather than unbuilt: the check hard-fails by default, which is what its own name
-    and registered description have always claimed. (⚠️ this parenthetical read "`--strict`
-    remains unreachable in practice anyway — no automated caller passes it" until
-    2026-08-05. It is FALSE: `scripts/gate_precheck.py submission` runs
-    `validate.py --strict --force-latex`. §Deferred item 6's disposition stands; its
-    no-caller sub-clause does not.)
-
-    The rollout the comment deferred to is over: `stage13_status` is now guarded,
-    the bundles are in active remediation, and the operator's standing expectation
-    is that gates go red as remediation applies. A gate that cannot go red is not a
-    gate.
+    Blocked P1 or P2 readiness gates fail the raw verdict. The CLI reports measured
+    outstanding work as a submission warning during iteration and candidate checks.
+    Strict submission and direct audits keep the failed verdict. Missing gate nodes,
+    evaluator errors and unmeasured gates cannot certify either workflow.
     """
     try:
         from build_graph import build_graph_json
@@ -2780,6 +2709,7 @@ def check_readiness_submission_gate() -> CheckResult:
                    "evaluate, so its verdict is vacuous — treat as unverified, not passing."),
         ])
 
+    unmeasured = [g["meta"] for g in gates if g["meta"].get("measured") is False]
     per_paper = classify_readiness(gates)
     green, yellow, red = partition_readiness(per_paper)
     ok = not red
@@ -2787,7 +2717,7 @@ def check_readiness_submission_gate() -> CheckResult:
     details = [
         Detail("summary", ok,
                f"{len(green)} green / {len(yellow)} yellow / {len(red)} red "
-               f"across {len(per_paper)} papers"),
+               f"across {len(per_paper)} papers", submission_only=True),
     ]
     for paper in green:
         details.append(Detail(paper, True, "all 11 gates passed"))
@@ -2805,9 +2735,12 @@ def check_readiness_submission_gate() -> CheckResult:
             paper, False,
             f"{len(blockers)} blocked: "
             f"{', '.join(g for g,_,_ in blockers[:5])}"
-            + (f" (+{len(blockers)-5} more)" if len(blockers) > 5 else "")))
+            + (f" (+{len(blockers)-5} more)" if len(blockers) > 5 else ""), submission_only=True))
 
-    return CheckResult(passed=ok, details=details)
+    for gate in unmeasured:
+        details.append(Detail(f"{gate['paper']}:{gate['gate']}", False,
+                              "Readiness evaluator could not measure this gate.", measured=False))
+    return CheckResult(passed=ok and not unmeasured, measured=not unmeasured, details=details)
 
 
 # ═══════════════════════════════════════════════════════════════════════

@@ -163,7 +163,8 @@ uv run python scripts/verify_scope.py --merge-gate          # clean candidate pr
 uv run python -m pytest -q                    # deterministic default collection
 uv run python -m pytest -m '' -q              # include slow and e2e cases
 uv run python scripts/dep_upgrade_preview.py  # preview dependency changes
-uv run python scripts/validate.py             # full validation suite (--list enumerates it)
+uv run python scripts/validate.py             # full draft validation, with publication warnings
+uv run python scripts/gate_precheck.py submission  # strict submission verdict
 uv run python scripts/validate.py --list      # list checks; --check <name> runs one
 uv run python scripts/review_figures.py       # PNGs + structural figure checks
 uv run python scripts/provenance_dashboard.py # provenance command center (localhost:8050)

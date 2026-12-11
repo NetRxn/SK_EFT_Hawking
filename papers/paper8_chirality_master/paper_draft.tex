@@ -39,7 +39,7 @@ in Lean~4}
 
 \begin{abstract}
 We present a formal verification survey of the lattice chirality
-problem---the obstruction to placing chiral fermions on a lattice with
+problem, the obstruction to placing chiral fermions on a lattice with
 the correct continuum limit. The formalization in Lean~4 with Mathlib comprises
 $\totaltheorems{}$~theorems with $\axiomcount{}$~project-local axioms
 (the 4+1D gapped-interface statement is carried as the tracked-hypothesis Prop
@@ -57,8 +57,8 @@ frameworks operate in different mathematical regimes.
 \textbf{Pillar~2 (Positive Construction):} The Gioia-Thorngren BdG
 Hamiltonian on a 3+1D lattice is formalized with Pauli matrix infrastructure,
 Wilson mass function, and Bogoliubov-de~Gennes Nambu structure. The central
-theorem $[H_{\mathrm{BdG}}(\mathbf{k}), q_A(\mathbf{k})] = 0$---exact chiral
-symmetry---is machine-verified at each momentum via a 2$\times$2 trigonometric
+theorem $[H_{\mathrm{BdG}}(\mathbf{k}), q_A(\mathbf{k})] = 0$ (exact chiral
+symmetry) is machine-verified at each momentum via a 2$\times$2 trigonometric
 identity ($\sin^2 + \cos^2 = 1$). The chiral charge is proved non-on-site
 (range $R=1$) and non-compact (eigenvalues $\pm\cos(p_3/2)$), violating
 exactly the Golterman-Shamir conditions identified in Pillar~1. The
@@ -82,8 +82,8 @@ what is axiomatized, and what remains open in the chirality wall problem.
 \section{Introduction}
 %=================================================================
 
-The question of whether chiral gauge theories---and in particular the
-Standard Model---can be consistently formulated on a
+The question of whether chiral gauge theories (and in particular the
+Standard Model) can be consistently formulated on a
 lattice~\cite{Nielsen1981a,Nielsen1981b} has resisted solution for over
 four decades. The Nielsen-Ninomiya theorem~\cite{Nielsen1981a} establishes
 that na\"ive lattice fermions with exact, on-site, quantized chiral
@@ -202,7 +202,7 @@ M(\mathbf{k}) = 0 \quad\Longleftrightarrow\quad \mathbf{k} = (0,0,0)
 for all finite lattice sizes $L \geq 1$. The proof uses
 $\cos\theta \leq 1$ for all $\theta$ (\texttt{Real.cos\_le\_one}):
 the equation $\cos k_x + \cos k_y + \cos k_z = 3$ forces each cosine
-to equal~1. This ensures exactly one massless Weyl node---a chiral,
+to equal~1. This ensures exactly one massless Weyl node, a chiral,
 not vector-like, spectrum.
 
 \begin{figure}[t]
@@ -378,7 +378,7 @@ The links below distinguish the algebraic results and their physical inputs.
 
 \begin{enumerate}
 \item \textbf{Pillar~1$\to$2 (GS$\to$GT):} The GT construction violates
-exactly the conditions the GS no-go requires---non-on-site $Q_A$ (condition
+exactly the conditions the GS no-go requires. It has a non-on-site $Q_A$ (condition
 C6/I2) and non-compact spectrum (condition I3). The evasion is precise.
 
 \item \textbf{Pillar~2$\to$3 (positive-node algebra):} The two
@@ -421,8 +421,8 @@ formalization:
 \caption{Formalization summary. All theorems are machine-checked by
 \texttt{lake build}. Two former axioms are now proved as theorems:
 the GS no-go theorem and gauge erasure universality (non-abelian center
-discrete). A third former axiom---$\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}}
-\cong \mathbb{Z}_{16}$---was converted to a trivially-true placeholder
+discrete). A third former axiom ($\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}}
+\cong \mathbb{Z}_{16}$) was converted to a trivially-true placeholder
 theorem (\texttt{dai\_freed\_spin\_z4}) pending the addition of cobordism
 theory to Mathlib; the cobordism computation itself is an external
 input, as is standard in the $\mathbb{Z}_{16}$ literature.}
@@ -449,7 +449,7 @@ the project now declares $\axiomcount{}$~axioms), supported by machine-checked
 The analogous statement is machine-verified in two lower dimensions:
 (i) in 1+1D via the 3450 K-matrix model (\texttt{VillainHamiltonian.lean}),
 and (ii) in 2+1D via the Fidkowski-Kitaev construction
-(\texttt{FKGappedInterface.lean}, 20~theorems)---a machine-checked
+(\texttt{FKGappedInterface.lean}, 20~theorems), a machine-checked
 proof that 8~Majorana fermions can be gapped to a unique ground state
 (spectral gap $\Delta=2$) while preserving symmetry.
 
@@ -493,12 +493,12 @@ continuum anomaly and the remaining gaps require further input.
 We have presented a comprehensive formal verification of the lattice
 chirality problem in Lean~4, comprising $\totaltheorems{}$~theorems
 ($\axiomcount{}$~project-local axioms; the gapped interface is carried as the tracked Prop \texttt{TPFConjecture}) across $\leanmodules{}$~modules. The three-pillar
-structure---no-go, positive construction, anomaly classification---provides
+structure (no-go, positive construction, anomaly classification) provides
 a complete machine-checked map of the chirality wall as of 2026. The
 Gioia-Thorngren chiral symmetry $[H,Q_A]=0$ is formally verified, the
 positive Weyl-node Lie closure is formulated and proved in Lean~4. Resolution
-of the chirality wall---one of the central open problems in lattice
-field theory---will build on this formal foundation.
+of the chirality wall (one of the central open problems in lattice
+field theory) will build on this formal foundation.
 
 %=================================================================
 % References

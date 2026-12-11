@@ -112,9 +112,9 @@ def main(argv=None) -> int:
             # is no longer load-bearing for CORRECTNESS here; it is a deliberate
             # belt-and-braces re-measure at the gate. Do not remove it on the grounds
             # that "the check runs anyway" without re-reading that history.
-            rc |= _run(["scripts/validate.py", "--force-latex", "--no-archive"])
+            rc |= _run(["scripts/validate.py", "--audit", "--force-latex", "--no-archive"])
         elif chk == "__substrate__":
-            rc |= _run(["scripts/validate.py", "--scope", "substrate",
+            rc |= _run(["scripts/validate.py", "--audit", "--scope", "substrate",
                         "--force-latex", "--no-archive"])
         elif chk == "__strict__":
             rc |= _run(["scripts/validate.py", "--strict", "--force-latex",

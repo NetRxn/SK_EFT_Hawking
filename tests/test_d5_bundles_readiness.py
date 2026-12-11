@@ -638,7 +638,8 @@ class TestBundleFigureIntegrity:
         figs = papers / "D11" / "figures"
         figs.mkdir(parents=True, exist_ok=True)
         if with_png:
-            (figs / "d11_stub.png").write_bytes(b"\x89PNG-shipped")
+            from PIL import Image
+            Image.new("RGB", (1, 1)).save(figs / "d11_stub.png")
         monkeypatch.setattr(_H, "PAPERS_DIR", papers)
         monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)
         return calls
@@ -665,20 +666,23 @@ class TestBundleFigureIntegrity:
         assert any(d.name.startswith("legible:") for d in r.details)
         assert not any(d.name.startswith("illegible:") for d in r.details)
 
-    def test_the_floor_sits_between_those_two_values(self, tmp_path, monkeypatch):
-        """Replaces an AST assertion that `FLOOR_PT == 8.0`, which was a pure
-        change-detector: raising the floor to 9 pt is an IMPROVEMENT and would have
-        broken it while catching no defect.
-
-        The property that actually matters is that the floor lies in the band where
-        3 pt fails and 9 pt passes — which survives a deliberate tightening to 8.5,
-        and fails if someone quietly drops it to 2.
-        """
-        assert self._bundle(tmp_path, monkeypatch, pt=3.0) is not None
-        assert bru.check_bundle_figure_integrity().passed is False
+    def test_figure_at_the_declared_floor_is_legible(self, tmp_path, monkeypatch):
+        """The 8 pt authoring minimum includes equality. A stricter floor can still be enforced."""
+        floor = bru.BUNDLE_FIGURE_TEXT_FLOOR_PT
+        assert floor >= 8.0
+        self._bundle(tmp_path, monkeypatch, pt=floor - 0.01)
+        assert not bru.check_bundle_figure_integrity().passed
         monkeypatch.undo()
+        self._bundle(tmp_path, monkeypatch, pt=floor)
+        assert bru.check_bundle_figure_integrity().passed
+
+    def test_a_corrupt_shipped_png_blocks_iteration(self, tmp_path, monkeypatch):
         self._bundle(tmp_path, monkeypatch, pt=9.0)
-        assert bru.check_bundle_figure_integrity().passed is True
+        (_H.PAPERS_DIR / "D11" / "figures" / "d11_stub.png").write_bytes(b"corrupt PNG")
+        result = bru.check_bundle_figure_integrity()
+        assert not result.passed
+        assert any(d.name.startswith("invalid_png:") and not d.submission_only
+                   for d in result.details)
 
     def test_a_missing_shipped_png_fails(self, tmp_path, monkeypatch):
         """A bundle figure that does not exist on disk cannot have been reviewed, and
@@ -2595,6 +2599,21 @@ class TestBundleAbstractLength:
     @staticmethod
     def _tex(body):
         return "\\begin{abstract}\n" + body + "\n\\end{abstract}\n"
+
+    @pytest.mark.parametrize("unit,limit", [("pages", 200), ("words", True),
+                                            ("words", 0), ("characters", -4)])
+    def test_invalid_declaration_and_measured_overage_block_both_workflows(
+            self, tmp_path, monkeypatch, unit, limit):
+        import validate
+        self._setup(tmp_path, monkeypatch, {
+            "D1": (self._md(ceiling=1, unit="words"), self._tex("two words")),
+            "D2": (self._md(ceiling=limit, unit=unit), self._tex("hello"))})
+        monkeypatch.setattr(bru, "ABSTRACT_CEILING_DECLARED_FLOOR", 1)
+        result = bru.check_bundle_abstract_length()
+        assert any(d.name == "over_ceiling" for d in result.details)
+        assert any("D2: invalid declared" in d.message and not d.measured for d in result.details)
+        for flags in (["--iteration"], ["--strict"], []):
+            assert validate.main(["--check", "bundle_abstract_length", *flags, "--json"]) == 1
 
     def test_a_short_abstract_passes_and_a_long_one_fails(self, tmp_path, monkeypatch):
         self._setup(tmp_path, monkeypatch, {"L1": (self._md(), self._tex("a" * 100))})

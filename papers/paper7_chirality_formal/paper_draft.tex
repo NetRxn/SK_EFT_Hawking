@@ -38,7 +38,7 @@ and TPF Evasion in Lean~4}
 \begin{abstract}
 We present a formal verification of the lattice chirality problem in
 Lean~4. The nine conditions of the Golterman-Shamir (GS)
-no-go theorem---six explicit and three implicit---are formalized as
+no-go theorem (six explicit and three implicit) are formalized as
 substantive Lean~4 propositions using Mathlib infrastructure. Seven of
 nine conditions encode genuine mathematical content: translation
 invariance via Brillouin zone compactness, fermion-only fields via
@@ -58,7 +58,7 @@ theorems across three Lean modules (\texttt{LatticeHamiltonian.lean},
 \texttt{sorry}, verified by \texttt{lake build}. Of these, 14 are proved
 by the Aristotle automated theorem prover across 4 runs. This work
 provides machine-checked evidence that the GS no-go and TPF construction
-operate in genuinely different mathematical frameworks---neither proves
+operate in genuinely different mathematical frameworks. Neither proves
 nor disproves the other. A companion paper~\cite{Paper8} extends this
 analysis with the Gioia-Thorngren positive construction ($[H,Q_A]=0$
 machine-verified), the projected positive-node charge algebra, and
@@ -72,8 +72,8 @@ conditional $\mathbb{Z}_{16}$ bordism statements, totaling 2237+~theorems (1~axi
 %═══════════════════════════════════════════════════════════════════
 
 The question of whether chiral fermions can be consistently placed on a
-lattice---with the correct continuum limit reproducing the Standard
-Model's chiral gauge structure---remains one of the central open problems
+lattice (with the correct continuum limit reproducing the Standard
+Model's chiral gauge structure) remains one of the central open problems
 in lattice field theory~\cite{Nielsen1981a,Nielsen1981b}. Two recent
 lines of work have produced seemingly contradictory conclusions.
 
@@ -301,7 +301,7 @@ engaged.
 This work is part of a broader program formalizing the three-layer
 architecture for emergent physics: Layer~1 (topological/categorical) $\to$
 Layer~2 (gauge theory) $\to$ Layer~3 (EFT/hydrodynamics). The chirality
-wall---whether chiral gauge structure can emerge from a lattice---is one
+wall (whether chiral gauge structure can emerge from a lattice) is one
 of three structural walls that constrain emergent gravity programs. The
 formal analysis presented here informs the assessment of whether and how
 these walls might be breached.
@@ -336,7 +336,7 @@ In companion work~\cite{Paper8}, this analysis is extended in two
 directions. First, the Gioia-Thorngren construction~\cite{GioiaTh2026}
 is formalized: the central theorem $[H_{\mathrm{BdG}}(\mathbf{k}),
 q_A(\mathbf{k})]=0$ is machine-verified for all momenta on any finite
-lattice, with the chiral charge proved non-on-site and non-compact---
+lattice, with the chiral charge proved non-on-site and non-compact,
 violating exactly the GS conditions identified here. Second, the
 positive-node charge matrices generate $\mathfrak{su}(2)$ for
 $\sin K\ne0$. The continuum anomaly requires the chiral representation.

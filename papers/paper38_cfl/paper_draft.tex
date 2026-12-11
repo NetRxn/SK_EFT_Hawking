@@ -33,10 +33,10 @@ quark--hadron continuity~\cite{SchaeferWilczek1999} between the
 symmetry in Lean~4 and prove that its cyclic generator
 $\omega = \exp(2\pi i / 3)$ coincides with the bare-gauge \QCD\ center
 $\Zthree$ generator established in a companion Lean module on
-center-symmetry confinement. The two derivations --- one from the
+center-symmetry confinement. The two derivations (one from the
 ultraviolet side (bare-gauge center symmetry of \QCD), the other from
 the infrared side (emergent diquark-sector one-form symmetry of the
-\CFL\ phase) --- yield the \emph{same} generator. Algebraic consequences
+\CFL\ phase)) yield the \emph{same} generator. Algebraic consequences
 ($\omega^3 = 1$, $|\omega| = 1$, and the cube-root sum
 $1 + \omega + \omega^2 = 0$ that distinguishes $\Zthree$ from
 $\mathbb{Z}_2$) are derived through the cross-derivation
@@ -105,11 +105,11 @@ shipped as \texttt{CFL\_emergent\_Z3\_matches\_QCD\_center\_Z3}.
 The proof reduces both definitions to their common closed form,
 i.e.\ the equality is \emph{definitional} once we have committed to
 $e^{2\pi i / 3}$ for both generators. The substantive content is
-therefore the modeling choice itself --- justified independently
+therefore the modeling choice itself (justified independently
 on the QCD side by the center-symmetry construction of
 W1~\cite{Polyakov1978,SvetitskyYaffe1982} and on the CFL side by
 the Hirono--Tanizaki algebraic
-identification~\cite{HironoTanizaki2018} --- not a non-trivial
+identification~\cite{HironoTanizaki2018}), not a non-trivial
 algebraic theorem. The downstream consequences below
 (\texttt{emergentZ3\_pow\_3}, \texttt{emergentZ3\_norm\_one},
 \texttt{emergentZ3\_sum\_cube\_roots}) inherit this status:
@@ -212,7 +212,7 @@ the relation for positive quark mass and non-trivial pion sector), and
 condensate.
 \end{itemize}
 The conclusion is that the system is simultaneously chiral-broken and
-\CFL-broken --- an independent consistency check that the two breaking
+\CFL-broken, an independent consistency check that the two breaking
 patterns occur in concert in the \CFL\ phase. Both hypotheses are
 load-bearing in the proof body.
 
