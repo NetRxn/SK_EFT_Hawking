@@ -1360,13 +1360,15 @@ topological-quantum-computation register:
   axioms with affine and rank-$2$ extensions.
 \item Ising MTC braided fusion category with all six hexagon equations
   and ribbon equations, plus the closed-form trefoil invariant
-  $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$ and the Hopf-link
-  $S$-matrix match.
+  $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$ and all nine weighted Hopf-link traces
+  $H_{ab}=2S_{ab}$ for the specified Ising data.
 \item WRT TQFT partition function on $S^{2}\times S^{1}$ and the
-  Lickorish surgery formula on three-manifolds; the figure-eight knot
-  invariant ships closed at zero \texttt{sorry} via
+  Lickorish surgery formula on three-manifolds; the figure-eight braid has ordinary multiplicity-space
+  trace $-1$ and rescaling by $1/d_\sigma$ gives $-1/\sqrt 2$, checked at zero \texttt{sorry} via
   \texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one} and
-  \texttt{figure\_eight\_normalized} (\texttt{native\_decide}).
+  \texttt{figure\_eight\_normalized} (\texttt{native\_decide}). Weighting the
+  outgoing $\sigma$ before unknot normalization gives $-1$ in
+  \texttt{IsingHopfTrace.figure\_eight\_block\_closure}.
 \item Hayden--Preskill QEC code-distance biconditional on horizon-MTC
   boundary conditions, with the Fibonacci-anyon bound as a quantitative
   benchmark
@@ -2015,7 +2017,7 @@ documented in each sibling bundle's Outlook section:
 \item PMNS structure on the Majorana rung (D3 \S 12).
 \item Full WRT surgery formula for arbitrary closed orientable
   3-manifolds (D4 \S 5; partial coverage on $S^3$ via Lickorish
-  surgery; trefoil and figure-eight knot invariants ship closed at
+  surgery; the trefoil invariant and ordinary figure-eight braid trace are checked at
   zero \texttt{sorry} via
   \texttt{IsingBraiding.trefoil\_eq\_neg\_sqrt2} and
   \texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one}).

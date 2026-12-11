@@ -64,7 +64,7 @@ for $k \le 5$, and the Verlinde formula proved for every triple of
 labels at $k = 3,4,5$; the Ising category's six hexagon and four ribbon
 equations in $\mathbb{Q}(\zeta_{16})$, with the closed-form invariants
 $\langle \mathrm{trefoil}\rangle = -\sqrt{2}$ and
-$\mathrm{RT}(4_1) = -1/\sqrt{2}$; and the Drinfeld double $D(G)$ of an
+an unknot-normalized figure-eight value of $-1$; and the Drinfeld double $D(G)$ of an
 arbitrary finite group, with the eight-object non-abelian spectrum of
 $D(S_3)$. For the entanglement entropy of a modular tensor category we
 prove that Casini--Huerta saturation holds exactly when the category is
@@ -892,7 +892,7 @@ $R^{\psi\psi}_{1}$, together with twists $\theta_\sigma$, $\theta_\psi$.
 We verify:
 \begin{itemize}
 \item the six hexagon equations, in the form relating
-  $\mathcal{D}^{-1}(1 \pm R^{\sigma\sigma}_\psi)$ to products of
+  $d_\sigma^{-1}(1 \pm R^{\sigma\psi}_\sigma)$ to products of
   $R$-symbols, together with the three hexagons involving $\psi$;
 \item the four ribbon equations, expressing each squared $R$-symbol
   through the twists: for instance
@@ -919,40 +919,48 @@ The trefoil evaluates to
  \;=\; -\sqrt2 ,
 \label{eq:trefoil}
 \end{equation}
-an exact identity in $\mathbb{Q}(\zeta_{16})$. The figure-eight knot
-gives an unnormalised quantum trace of $-1$, and after dividing by
-$\mathcal{D}/2 = \sqrt2$ (the normalisation appropriate to the
-$\sigma$-coloured Reshetikhin--Turaev
-invariant~\cite{ReshetikhinTuraev1991,Witten1989}) yields
+an exact identity in $\mathbb{Q}(\zeta_{16})$. For the figure-eight word on three $\sigma$ strands, the intermediate
+labels $1,\psi$ index two copies of the same outgoing object $\sigma$.
+The ordinary matrix trace on that multiplicity space is
 \begin{equation}
-\mathrm{RT}(4_1, \sigma) \;=\; -\frac{1}{\sqrt2} .
-\label{eq:fig8}
+  \mathrm{tr}(M_{4_1})=-1 .
+  \label{eq:fig8}
 \end{equation}
-Both \eqref{eq:trefoil} and \eqref{eq:fig8} are exact elements of the
-cyclotomic field; \eqref{eq:fig8} is
-$\tfrac12(\zeta_{16}^6 - \zeta_{16}^2)$ in the explicit basis, which is
-$-1/\sqrt2$.
+The dimension-weighted closure is $d_\sigma\,\mathrm{tr}(M_{4_1})=-\sqrt2$.
+Dividing by the unknot value $d_\sigma$ gives $-1$ in this convention
+(the word has zero writhe). The older computed scalar
+$\mathrm{tr}(M_{4_1})/d_\sigma=-1/\sqrt2$ divides the ordinary trace
+before applying the outgoing dimension. The identity three-strand braid
+illustrates the weighting: its ordinary trace is $2$, whereas the three
+unlinked circles have weight $2d_\sigma=d_\sigma^3$. The weighted closure
+and this identity check are proved directly on the shipped braid matrices and
+fusion rules in \texttt{IsingHopfTrace}.
 
-The Hopf link requires a more careful statement than it is usually given.
-What we prove is
+For a Hopf link with incoming colours $a,b\in\{1,\sigma,\psi\}$, sum the
+double-braiding eigenvalues over the allowed fusion outcomes, weighted by
+their quantum dimensions, using the modular trace convention of Ref.~\cite{KitaevHonest2006}, Appendix~E.
 \begin{equation}
-(R^{\sigma\sigma}_1)^2 + (R^{\sigma\sigma}_\psi)^2 \;=\; 0 ,
-\label{eq:hopf}
+ H_{ab}=\sum_c N_{ab}^{c}\,d_c R^{ab}_c R^{ba}_c
+ = 2S_{ab},\qquad
+ 2S=\begin{pmatrix}
+ 1&\sqrt{2}&1\\ \sqrt{2}&0&-\sqrt{2}\\ 1&-\sqrt{2}&1
+ \end{pmatrix}.
+ \label{eq:hopf}
 \end{equation}
-that is, the $\sigma\sigma$ quantum trace of the squared braiding
-vanishes. The Ising modular $S$-matrix does have $S_{\sigma\sigma} = 0$,
-so \eqref{eq:hopf} is consistent with the expected identification of the
-Hopf-link invariant with an $S$-matrix entry, but \eqref{eq:hopf} is a
-single-entry computation, and it is not a proof that the diagrammatic
-invariant reproduces the $S$-matrix in general. No $S$-matrix appears in
-the formalised statement. We say this because the natural way to report
-\eqref{eq:hopf} is as an $S$-matrix match, and that report would claim
-more than was verified.
+The equality compares all nine entries in the indicated order with the
+independently specified Ising matrix. The factor $2$ is the total quantum
+dimension, while $d_\sigma=\sqrt{2}$ is the dimension of one simple object.
+In the $\sigma\sigma$ entry the two channel monodromies are opposite nonzero
+phases, so their weighted trace vanishes. The computation concerns these
+specified Ising fusion and braid data. The full table is checked in the kernel;
+the earlier single-entry check uses compiler evaluation. The comparison in
+\texttt{IsingHopfTrace} also distinguishes the channel phases: replacing
+$R^{\sigma\sigma}_\psi=\zeta^3$ with $\zeta^2$ breaks the equality.
 
 \subsection{The trust boundary: \texttt{native\_decide}}
 \label{subsec:nd}
 
-Every identity in this section is discharged by \texttt{native\_decide}.
+The original single-entry trace and the identities itemised in Sec.~\ref{sec:trust} use \texttt{native\_decide}.
 That tactic reduces a decidable proposition by compiling it to machine
 code, executing it, and accepting the result; the resulting proof term
 appeals to an axiom asserting that the compiled evaluation was faithful.
@@ -1327,8 +1335,9 @@ assuming it, would upgrade them from \emph{Conditional} to
 \emph{Theorem}.
 
 \paragraph{Eliminate the evaluation axioms.}
-The Ising identities of Sec.~\ref{sec:ising} are correct but
-evaluation-checked. Replacing \texttt{native\_decide} with kernel
+The original eighteen evaluated results of Sec.~\ref{sec:ising} and its
+neighbours still depend on compiler evaluation. The nine-entry trace
+comparison supplies a kernel-checked calculation for Eq.~\eqref{eq:hopf}. Replacing \texttt{native\_decide} with kernel
 reduction (most plausibly by a better normal form for
 $\mathbb{Q}(\zeta_{16})$ arithmetic) would put the entire paper on the
 same trust base.
@@ -1374,8 +1383,8 @@ Of the results this paper puts forward as principal, \textbf{18} carry
 such an axiom. They are the six hexagon equations, the four ribbon
 equations, the two $R$-matrix squares, the $R$-matrix product, the Gauss
 sum, the trefoil invariant, the Hopf-link trace, and the two
-figure-eight identities: that is, the whole of
-Sec.~\ref{sec:ising}'s braiding and knot content. Further results
+figure-eight identities. The independent nine-entry comparison in
+Eq.~\eqref{eq:hopf} uses only standard kernel axioms. Further results
 elsewhere in the development also use \texttt{native\_decide}, including
 the two algebra equivalences of Sec.~\ref{sec:qgroups}, the
 Frobenius--Perron dimension identities of Sec.~\ref{sec:modular} and the
@@ -1457,6 +1466,10 @@ A.~Yu.~Kitaev,
 ``Fault-tolerant quantum computation by anyons,''
 Ann.\ Phys.\ \textbf{303}, 2 (2003),
 arXiv:quant-ph/9707021.
+
+\bibitem{KitaevHonest2006}
+A.~Kitaev, \emph{Anyons in an exactly solved model and beyond},
+Ann. Phys. \textbf{321}, 2--111 (2006), Appendix~E.
 
 \bibitem{KitaevPreskill2006}
 A.~Kitaev and J.~Preskill,

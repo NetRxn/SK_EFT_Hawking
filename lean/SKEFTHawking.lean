@@ -655,6 +655,7 @@ import SKEFTHawking.StimulatedHawking
 import SKEFTHawking.QCyc16
 import SKEFTHawking.QCyc5
 import SKEFTHawking.IsingBraiding
+import SKEFTHawking.IsingHopfTrace
 import SKEFTHawking.QSqrt3
 import SKEFTHawking.QLevel3
 import SKEFTHawking.TQFTPartition
@@ -1693,6 +1694,7 @@ import SKEFTHawking.DiracFluidMetric
 import SKEFTHawking.GrapheneHawking
 import SKEFTHawking.DiracFluidSK
 import SKEFTHawking.GrapheneNoiseFormula
+import SKEFTHawking.GrapheneSingleModeNoise
 import SKEFTHawking.NEGFGreenFunction
 import SKEFTHawking.LandauerConductance
 import SKEFTHawking.NEGFTransportCertificate
@@ -4335,6 +4337,8 @@ import SKEFTHawking.KibbleZurekUnruh
 -- factorization, fixed-point stability. Consumed by Wave 6w.3 LDP-
 -- controlled simulability headline.
 import SKEFTHawking.BeliefPropagation
+import SKEFTHawking.BeliefPropagationPathMarginal
+import SKEFTHawking.BeliefPropagationTriangle
 
 -- Phase 6w Wave 6w.3 LDP-controlled classical-simulability headline
 -- (A1a follow-up; review-2026-06-05 D7-EV3 continuous-rate upgrade).
@@ -5391,6 +5395,7 @@ import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
+import SKEFTHawking.FaultTolerance.SteaneGeneratorDistance
 import SKEFTHawking.FaultTolerantUQC
 import SKEFTHawking.SingularCapCastChain
 import SKEFTHawking.SingularCapHomologySubdiv

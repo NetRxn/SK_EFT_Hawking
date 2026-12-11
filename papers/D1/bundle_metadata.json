@@ -180,6 +180,26 @@
       "name": "SKEFTHawking.GrapheneNoiseFormula.snr_independent_of_sigma_Q",
       "claims": "Within the defined Hawking and Johnson-Nyquist PSDs, for sigma_Q1!=0, sigma_Q2!=0 and kB_T!=0, snrPerBin has the same value at the two conductances when all remaining arguments are fixed. This is cancellation of their shared factor; no Lorenz number, thermal conductivity or Wiedemann-Franz comparison occurs in the theorem.",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.GrapheneSingleModeNoise.thermalPSD_eq_planck",
+      "claims": "Canonical oscillator mean energy gives the symmetrized, two-sided equilibrium spectrum.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.GrapheneSingleModeNoise.transmitted_excess",
+      "claims": "A two-mode vacuum input with thermal mixing and a calibrated vacuum loss port gives the D1 excess in one mode.",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.GrapheneSingleModeNoise.full_noise_offset",
+      "claims": "Multiplying the input full spectrum by transmission misses the receiver vacuum contribution C(1−Γ).",
+      "declared": "2026-12-10"
+    },
+    {
+      "name": "SKEFTHawking.GrapheneNoiseFormula.snr_sigma_Q_cancels",
+      "claims": "With both signal and Johnson background expressed one-sided, their ratio is E Γ n/(kBT) for nonzero conductance and bath energy.",
+      "declared": "2026-12-10"
     }
   ],
   "tier": 1,
