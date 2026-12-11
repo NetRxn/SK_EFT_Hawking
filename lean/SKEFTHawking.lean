@@ -1696,6 +1696,7 @@ import SKEFTHawking.GrapheneNoiseFormula
 import SKEFTHawking.NEGFGreenFunction
 import SKEFTHawking.LandauerConductance
 import SKEFTHawking.NEGFTransportCertificate
+import SKEFTHawking.FiniteLeadTransport
 import SKEFTHawking.DiracFluidWKB
 import SKEFTHawking.VestigialInflationNoGo
 import SKEFTHawking.QuantumGroupInstantiation

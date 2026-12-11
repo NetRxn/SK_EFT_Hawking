@@ -28,7 +28,7 @@
     },
     {
       "name": "SKEFTHawking.NEGF.transmission_nonneg",
-      "claims": "§3.2 — and non-negative for positive-semidefinite broadenings, i.e. a genuine transmission probability, established without a dual-norm characterization Mathlib lacks",
+      "claims": "§3.2 — the transmission trace is non-negative for positive-semidefinite broadenings",
       "declared": "2026-08-07"
     },
     {
