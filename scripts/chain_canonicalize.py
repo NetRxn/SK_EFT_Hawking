@@ -203,15 +203,26 @@ def canonicalize_link(kind: str, target: str, idx: Index) -> Resolution:
 
 class GraphIndex:
     """Live index built from build_graph's node extractors + the source files.
-    Read-only; ~node-build cost (no edges, no PG)."""
+    The default includes every link kind. The Lean-only view is for theorem and axiom checks."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, lean_only: bool = False) -> None:
         sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
         sys.path.insert(0, str(PROJECT_ROOT))
         import build_graph as bg
         self._bg = bg
-        nodes = bg.extract_all_nodes()          # also populates _LEAN_SHORT_INDEX
-        self.node_ids = {n["id"] for n in nodes}
+        ids = (bg.lean_reference_ids() if lean_only else
+               (n["id"] for n in bg.extract_all_nodes()))
+        self.node_ids: set[str] = set()
+        self.short_index: dict[str, list[str]] = {}
+        for node_id in ids:
+            if node_id in self.node_ids:
+                continue
+            self.node_ids.add(node_id)
+            if node_id.startswith("lean:"):
+                short = node_id[5:].rsplit(".", 1)[-1]
+                self.short_index.setdefault(short, []).append(node_id)
+        if lean_only and not self.short_index:
+            raise ValueError("No eligible Lean declarations in the dependency snapshot")
         # formula def names
         self.formula_names = {i.split(":", 1)[1] for i in self.node_ids if i.startswith("formula:")}
         # constants.py UPPER_SNAKE dict/const names (rough) for is_constant_ref
@@ -219,11 +230,11 @@ class GraphIndex:
         self.const_roots = set(re.findall(r"^([A-Z][A-Z0-9_]+)\s*[:=]", csrc, re.M))
 
     def resolve_lean_short(self, name: str) -> str | None:
-        return self._bg._resolve_lean_short(name, self.node_ids)
+        return self._bg._resolve_lean_short(name, self.node_ids, short_index=self.short_index)
 
     def lean_short_candidates(self, name: str) -> list[str]:
         short = name.rsplit(".", 1)[-1]
-        return list(self._bg._LEAN_SHORT_INDEX.get(short, []))
+        return list(self.short_index.get(short, []))
 
     def module_id_for_ref(self, target: str) -> str | None:
         # Delegate to build_graph's resolver so the report mirrors the graph.

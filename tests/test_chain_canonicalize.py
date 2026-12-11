@@ -153,6 +153,7 @@ def production_module_index(monkeypatch):
         "Ambig": ["lean:Left.Ambig", "lean:Right.Ambig"],
         "Clash": ["lean:Left.Clash", "lean:Right.Clash"],
     })
+    index.short_index = dict(bg._LEAN_SHORT_INDEX)
     monkeypatch.setattr(bg, "_LEAN_AMBIGUITY_SEEN", set())
     return index
 
@@ -248,3 +249,37 @@ def test_chain_check_scope_routes_real_inputs_once(paths, expected):
     for argv in check_argvs:
         assert argv[:4] == ["uv", "run", "python", "scripts/validate.py"]
         assert "--no-memo" in argv
+
+
+def test_lean_only_index_has_the_same_declaration_and_module_identities(monkeypatch):
+    import build_graph as bg
+    from chain_canonicalize import GraphIndex
+    from scripts import extract_lean_deps
+
+    declarations = [
+        {"name": "Left.clash", "module": "SKEFTHawking.Left", "kind": "theorem"},
+        {"name": "Right.clash", "module": "SKEFTHawking.Right", "kind": "axiom"},
+        {"name": "Left.clash", "module": "SKEFTHawking.Reexport", "kind": "theorem"},
+        {"name": "Left.generated", "module": "SKEFTHawking.Hidden", "kind": "def", "autogen": True},
+        {"name": "Left.unknown", "module": "SKEFTHawking.Unknown", "kind": "unknown"},
+    ]
+    monkeypatch.setattr(extract_lean_deps, "load_lean_deps", lambda: declarations)
+    monkeypatch.setattr(bg, "_LEAN_SHORT_INDEX", {})
+    monkeypatch.setattr(bg, "extract_all_nodes", lambda: [
+        *bg.extract_lean_declaration_nodes(), *bg.extract_module_nodes(), {"id": "formula:other"},
+    ])
+    full = GraphIndex()
+    monkeypatch.setattr(bg, "extract_all_nodes", lambda: pytest.fail("unrelated graph build"))
+    monkeypatch.setattr(bg, "_LEAN_SHORT_INDEX", {"clash": ["lean:foreign.clash"]})
+    narrow = GraphIndex(lean_only=True)
+    assert narrow.node_ids == full.node_ids - {"formula:other"} == {
+        "lean:Left.clash", "lean:Right.clash", "module:SKEFTHawking.Left",
+        "module:SKEFTHawking.Right", "module:SKEFTHawking.Reexport",
+    }
+    for target in ("Left.clash", "clash", "module:SKEFTHawking.Reexport", "missing"):
+        assert canonicalize_link("theorem", target, narrow) == canonicalize_link("theorem", target, full)
+    assert narrow.lean_short_candidates("clash") == ["lean:Left.clash", "lean:Right.clash"]
+    assert bg._LEAN_SHORT_INDEX == {"clash": ["lean:foreign.clash"]}
+    declarations.clear()
+    with pytest.raises(ValueError, match="No eligible Lean declarations"):
+        GraphIndex(lean_only=True)

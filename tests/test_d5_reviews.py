@@ -761,12 +761,14 @@ class TestChainBackingTargetsResolve:
         be built, the verdict is UNVERIFIED — never a pass."""
         import chain_canonicalize as _cc
 
-        def _boom():
+        def _boom(*, lean_only):
+            assert lean_only
             raise RuntimeError("seeded: graph unavailable")
 
         monkeypatch.setattr(_cc, "GraphIndex", _boom)
         r = rv.check_chain_backing_targets_resolve()
         assert r.passed is False and r.measured is False
+        assert "seeded: graph unavailable" in r.details[0].message
 
     def test_an_empty_corpus_fails_rather_than_passing_vacuously(self, monkeypatch):
         """The seam guard (§2.5): a scan that matches nothing must not report health.
