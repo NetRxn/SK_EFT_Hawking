@@ -9907,6 +9907,15 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.AnomalyPhase.anomalyPhase_eq_isingPhase_iff",
+      "module": "SKEFTHawking.AnomalyPhaseCharacter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -9916,10 +9925,46 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.AnomalyPhase.anomalyPhase_pow_sixteen",
+      "module": "SKEFTHawking.AnomalyPhaseCharacter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.AnomalyPhase.isingDimension_eq_two",
+      "module": "SKEFTHawking.AnomalyPhaseCharacter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.AnomalyPhase.isingPhase_eq_anomalyPhase_one",
+      "module": "SKEFTHawking.AnomalyPhaseCharacter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.AnomalyPhase.isingPhase_eq_central_charge_phase",
+      "module": "SKEFTHawking.AnomalyPhaseCharacter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.AnomalyPhase.isingRoot_pow_eight",
       "module": "SKEFTHawking.AnomalyPhaseCharacter",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -78782,8 +78827,8 @@
       "module": "SKEFTHawking.IsingBraiding",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 2
     },
     {
@@ -135311,9 +135356,9 @@
       "module": "SKEFTHawking.QCyc16",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
-      "frontier_impact": 0
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.QCyc16.zeta16_one",
@@ -220145,18 +220190,18 @@
       "module": "SKEFTHawking.WRTComputation",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
-      "frontier_impact": 0
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ising_globalDimSq",
       "module": "SKEFTHawking.WRTComputation",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
-      "frontier_impact": 0
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ising_lens_16_num",
@@ -220172,8 +220217,8 @@
       "module": "SKEFTHawking.WRTComputation",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -239470,7 +239515,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25962,
+    "theorem_nodes": 25967,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -239481,7 +239526,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25557,
+      "TRUE:PROVED": 25562,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,

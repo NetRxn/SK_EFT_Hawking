@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-12T17:00:23.153825",
+  "generated": "2026-12-12T17:45:48.594022",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 46984,
-    "theorems_total": 25962,
-    "theorems_substantive": 25936,
+    "total_declarations": 46996,
+    "theorems_total": 25967,
+    "theorems_substantive": 25941,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 25869,
+    "theorems_kernel_substantive": 25874,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -2232,14 +2232,14 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 14581,
+    "definitions": 14585,
     "structures": 519,
     "instances": 1017,
     "inductives": 116,
-    "native_decide_decl_closure": 525,
+    "native_decide_decl_closure": 520,
     "native_decide_clusters": {
-      "anyon_mtc": 327,
-      "number_field_qgroup": 154,
+      "anyon_mtc": 323,
+      "number_field_qgroup": 153,
       "other": 37,
       "lattice_signature": 7
     }
