@@ -7,8 +7,8 @@ import Mathlib
 
 ## Overview
 
-Defines the R-matrix (braiding data) for the Ising MTC = SU(2)₂ over Q(ζ₁₆),
-verifies the twist factors, and computes the trefoil knot invariant.
+Uses the Ising fusion rules with the explicit twist θ_σ = exp(iπ/8).
+The R-matrix and twist checks use Q(ζ₁₆). The choice of twist matters for the Gauss sum.
 
 The R-matrix eigenvalues for σ⊗σ = 1⊕ψ are:
   R₁^{σσ} = e^{-iπ/8} = ζ₁₆⁻¹ = -ζ₁₆⁷
@@ -177,10 +177,13 @@ theorem ribbon_pp_1 :
     R_psi_psi * R_psi_psi = 1 := by native_decide
 
 /-- **Gauss sum:** p₊ = Σ d_a² θ_a = 1 + 2·θ_σ + (-1) = 2·ζ.
-    |p₊| = 2, so p₊/|p₊| = ζ = e^{iπ/8}, giving c_top/8 = 1/16, c_top = 1/2. -/
+    |p₊| = 2, so p₊/|p₊| = ζ = e^{iπ/8}, giving c_top ≡ 1/2 modulo 8. -/
 theorem gauss_sum :
     let p_plus := 1 + sqrt2 * sqrt2 * theta_sigma + theta_psi
-    p_plus = ⟨0, 2, 0, 0, 0, 0, 0, 0⟩ := by native_decide
+    p_plus = ⟨0, 2, 0, 0, 0, 0, 0, 0⟩ := by
+  dsimp only
+  rw [QCyc16.sqrt2_sq]
+  decide +kernel
 
 /-! ## 8. Hopf Link Invariant
 
@@ -213,7 +216,7 @@ IsingBraiding: COMPLETE braided Ising MTC verification.
   - Twist: θ_σ=ζ, θ_ψ=-1 — defined
   - **6 hexagon equations: ALL PROVED** (native_decide over QCyc16)
   - **4 ribbon conditions: ALL 4 PROVED** (native_decide)
-  - **Gauss sum p₊ = 2ζ: PROVED** (confirms c_top = 1/2)
+  - **Gauss sum p₊ = 2ζ: PROVED** (c_top ≡ 1/2 modulo 8)
   - **Trefoil = -1: PROVED** (first verified knot invariant from MTC data)
   - **Hopf link = 0: PROVED** (matches S_{σσ}/S_{0σ} = 0)
   - First COMPLETE verified braided fusion category in any proof assistant.

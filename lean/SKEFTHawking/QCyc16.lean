@@ -83,7 +83,7 @@ theorem zeta_mul_inv : zeta * zeta_inv = 1 := by native_decide
 theorem zeta2_sq : zeta * zeta * (zeta * zeta) = ⟨0, 0, 0, 0, 1, 0, 0, 0⟩ := by native_decide
 
 /-- (√2)² = 2. -/
-theorem sqrt2_sq : sqrt2 * sqrt2 = ⟨2, 0, 0, 0, 0, 0, 0, 0⟩ := by native_decide
+theorem sqrt2_sq : sqrt2 * sqrt2 = ⟨2, 0, 0, 0, 0, 0, 0, 0⟩ := by decide +kernel
 
 /-- ζ⁸ = -1: the defining relation. -/
 theorem zeta8_neg_one :
