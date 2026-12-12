@@ -49,7 +49,7 @@ endpoints; (iv) bundle a tracked-hypothesis Prop
 \verb|H_VestigialModeIsGraviton| (positivity P1, LIGO compatibility
 P2, sub-half-deviation $|\dccap| < 1/2$ as P3') and prove four
 explicit falsifiers (natural-lower, natural-upper, $\chivest = 0$,
-$\chivest = 1/4$ — the last isolating P3' independence at saturation
+$\chivest = 1/4$, the last isolating P3' independence at saturation
 $|\dccap| = 1/2$); (v) record the Phase 5y H1 caveat as the Lean
 endpoint theorem
 \verb|natural_endpoints_violate_ligo_window|, proving that neither
@@ -68,7 +68,7 @@ pipeline at \texttt{src/gravitational\_waves/} cross-checks every
 formula with 49 pytest cases. The result is the strongest published statement
 to date that the Volovik second-sound graviton identification
 \emph{cannot} be reconciled with GW170817 unless $\chivest$ is
-fine-tuned to within $3 \times 10^{-15}$ of unity --- a window of
+fine-tuned to within $3 \times 10^{-15}$ of unity, a window of
 exponentially small measure in any natural-range parameter prior.
 We outline two paths forward: a derived-DOF mechanism that pins
 $\chivest = 1$ (Phase~5y H1 follow-up), or recognition that the
@@ -154,7 +154,7 @@ $\alpha_{\rm ADW} \in [0.1, 10]$ natural range~\cite{Roehm2026LinearizedEFE}.
 Under the Volovik identification, the gravitational-wave
 propagation equation in the linearized limit is the second-sound
 wave equation. Volovik evaluates its speed on his own de~Sitter
-two-fluid background and obtains $s_2 = c$ \emph{exactly} --- a
+two-fluid background and obtains $s_2 = c$ \emph{exactly}, a
 structural consequence of the stiff-matter equation of state, not a
 tunable parameter, and GW170817-compatible at leading order.
 Transplanting the identification onto the ADW substrate, whose
@@ -216,7 +216,7 @@ compatible window is not disjoint from the natural range: it is
 nested strictly inside it
 (\verb|ligo_window_subset_natural_range|) and the two meet at
 $\chivest = 1$ (\verb|ligo_window_inter_natural_range_nonempty|).
-The content of the constraint is the width ratio --- scaling the
+The content of the constraint is the width ratio. Scaling the
 window up by $10^{14}$ still leaves it narrower than the natural
 range (\verb|ligo_window_width_lt_natural_range_width_by_1e14|).
 
@@ -253,15 +253,16 @@ explicit falsifiers.
 
 \subsection{The Phase 5y H1 caveat as a Lean endpoint theorem}
 
-Phase 5y H1 (\texttt{Lit-Search/Phase-5y/Phase 5y Hypothesis 1 ---
-Kronecker-Anomaly Second-Sound Graviton as Dark Energy Candidate.md})
+% Source: Lit-Search/Phase-5y/Phase 5y Hypothesis 1 — Kronecker-Anomaly Second-Sound Graviton as Dark Energy Candidate.md
+Phase 5y H1 (the report on the Kronecker-anomaly second-sound
+graviton as a dark energy candidate)
 established that the Volovik second-sound graviton identification
 is \emph{not} a derivation: there is no first-principles bound
 fixing the graviton-mode normalization in terms of the second-sound
 DOF. The original \texttt{second\_sound\_graviton\_not\_derived\_DOF}
 theorem (a $\forall c, \exists \chivest$ existential discharged
 trivially by $\chivest = 1$) was retired during the 2026-04-25
-post-Wave-2 audit as an $\exists$-absorption tautology — the
+post-Wave-2 audit as an $\exists$-absorption tautology. The
 existence of \emph{one} consistent value does not encode
 ``underdetermination,'' which is the substantive Phase~5y H1
 finding. We replace it with the endpoint theorem
@@ -277,7 +278,7 @@ $\dccap(\chivest)$ is independent of $c$, hence the endpoint
 exclusion holds regardless of any UV choice of $c$.
 
 Both are statements about the two endpoints, and neither excludes
-interior values --- $\chivest = 1$ satisfies the cap
+interior values. $\chivest = 1$ satisfies the cap
 (\verb|ligo_satisfied_at_chi_one|). Together with the width ratio of
 Sec.~\ref{sec:falsification}, they place the identification's
 surviving parameter space more than 14 orders of magnitude below the
@@ -319,7 +320,7 @@ The natural-range falsifiers are non-trivial: they demonstrate
 that the bundle is not vacuously satisfied (avoiding the
 \verb|feedback_subagent_lean_quality.md| pattern), and that the
 ``second sound = graviton'' identification has support of measure
-$4\tau \approx 1.2\times 10^{-14}$ over the natural-range prior ---
+$4\tau \approx 1.2\times 10^{-14}$ over the natural-range prior,
 vanishingly small, but non-empty, and containing $\chivest = 1$.
 
 %% ================================================================
@@ -366,7 +367,7 @@ invisible at this scale. The natural range $[0.1, 10]$ produces
 $\dccap \in [-0.68, +2.16]$; both endpoints fail GW170817 by
 $\sim 10^{14}\times$. The GW170817-compatible $\chivest$ window
 $[(1-\tau)^{2}, (1+\tau)^{2}]$ shrinks to a point at $\chivest=1$
-on this scale --- the gold star. Lean:
+on this scale, the gold star. Lean:
 \texttt{vestigial\_natural\_range\_violates\_ligo}.}
 \label{fig:cGW}
 \end{figure}
@@ -390,7 +391,7 @@ out is the identification as a \emph{generic} consequence of the
 natural range. The identification
 $\cGW = c\,\sqrt{\chivest}$ requires
 $\chivest = 1 \pm 3\times 10^{-15}$, a fine-tuning so extreme
-that it cannot follow from a generic UV theory --- so any surviving
+that it cannot follow from a generic UV theory, so any surviving
 version owes an account of why $\chivest$ sits exactly at unity.
 
 \subsection{What this does not rule out}
@@ -450,8 +451,8 @@ formalizing: (i) the leading-order propagation
 $\cGW = c\,\sqrt{\chivest}$ with full algebra, monotonicity, and
 positivity; (ii) the GW170817 correctness-push biconditional
 locating the $\cGW = c$ window; (iii) the load-bearing natural-range
-constraint --- the compatible window located, measured, and shown
-nested inside the natural range --- with both endpoint falsifier
+constraint (the compatible window located, measured, and shown
+nested inside the natural range) with both endpoint falsifier
 theorems; (iv) the
 bundled tracked hypothesis with four falsifier theorems (the fourth
 at $\chivest = 1/4$ isolating P3' independence); (v) the
@@ -465,9 +466,9 @@ formalized statement of the GW170817 constraint on the
 Volovik vestigial-second-sound graviton identification. It bounds
 \emph{this specific identification} to a fine-tuned locus rather
 than refuting it; we identify three
-Phase 6 paths to recover --- a derived-DOF symmetry mechanism, a
+Phase 6 paths to recover (a derived-DOF symmetry mechanism, a
 distinct metric-channel identification, or higher-order
-corrections --- and recommend the disambiguation be the
+corrections) and recommend the disambiguation be the
 load-bearing question for Phase 6e (full nonlinear emergent action)
 or a Phase 5y H1 follow-up wave.
 

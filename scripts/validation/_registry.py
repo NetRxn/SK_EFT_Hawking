@@ -98,6 +98,8 @@ class Detail:
     #: `CheckResult.measured=True` and marks the SKIPPED MEMBERS `Detail(measured=
     #: False)`; only a wholly unreachable population clears the check-level flag.
     measured: bool = True
+    # The measured finding blocks publication only. New findings default to binding.
+    submission_only: bool = False
 
 
 @dataclass

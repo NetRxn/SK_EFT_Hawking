@@ -40,7 +40,7 @@ $\Vrho(\tau_{\max}) = 4\fzero/5$ and $V''_{\tau\tau}(\tau_{\max}) = -24\fzero$,
 producing a closed-form slow-roll-$\eta$ that is
 \emph{independent of $\fzero$}: $\eta_{\rm hilltop} = -30\,(\Mpl/\Mphi)^2$.
 Slow-roll viability $|\eta|<1$ therefore requires
-$\Mphi > \sqrt{30}\,\Mpl \approx 5.48\,\Mpl$ — strictly super-Planckian
+$\Mphi > \sqrt{30}\,\Mpl \approx 5.48\,\Mpl$, strictly super-Planckian
 and outside the EFT validity window. The Planck $2\sigma$ window on $\nS$
 tightens this to $\Mphi > 36\,\Mpl$. Even at the formally compatible
 $\Mphi \simeq 41\,\Mpl$, the canonical 50--65 e-fold window is overshot;
@@ -68,7 +68,7 @@ and a structural no-go would parallel the Phase~5y dark-energy no-go.
 
 This paper documents the structural no-go. The vestigial natural-branch
 potential's geometry forbids Planck-compatible slow-roll inflation
-within the EFT validity window — and the obstruction is geometric, not
+within the EFT validity window, and the obstruction is geometric, not
 parametric, and survives any reasonable $\fzero$ rescaling.
 
 The result joins the project's accumulating ledger of vestigial-branch
@@ -171,7 +171,7 @@ sub-Planckian choice), $\eta_{\rm hilltop} = -30$ and
 \begin{equation}
 \nS\big|_{\Mphi=\Mpl} = 1 + 2\cdot(-30) = -59,
 \end{equation}
-deviating from Planck by $|\nS - 0.9649| = 59.96$ — wildly off-scale, not
+deviating from Planck by $|\nS - 0.9649| = 59.96$, wildly off-scale, not
 a borderline failure. Lean theorem
 \texttt{vestigial\_natural\_branch\_inflation\_falsified} formalizes
 this: $\Mphi \le \Mpl \Longrightarrow \nS_{\rm hilltop} < 0.9565$.
@@ -215,10 +215,10 @@ Vestigial natural-branch slow-roll inflation is structurally falsified.
 
 \paragraph{Caveat: non-natural branches.} We have only constrained the
 \emph{natural} branch $\tau\in(1/\sqrt{5},\,1)$ of the vestigial
-potential. Non-natural mechanisms — e.g., off-equilibrium melt with
+potential. Non-natural mechanisms (e.g., off-equilibrium melt with
 back-reaction, multi-field uplift of $\tau$ to a positive-energy
 configuration, or coupling to an external field that re-shapes the
-effective potential — fall outside the scope of \texttt{VestigialEOS.lean}
+effective potential) fall outside the scope of \texttt{VestigialEOS.lean}
 and remain open. The structural no-go applies to vestigial inflation
 \emph{as currently formalized}; not to all possible
 vestigial-derived inflationary scenarios.
@@ -236,13 +236,13 @@ via \texttt{\#print axioms}).
 
 The headline result theorems are:
 \begin{itemize}
-\item \texttt{etaAtHilltop\_eq\_neg\_thirty\_ratio\_sq} — closed form
+\item \texttt{etaAtHilltop\_eq\_neg\_thirty\_ratio\_sq} gives the closed form
    $\eta = -30(\Mpl/\Mphi)^2$.
-\item \texttt{etaAtHilltop\_abs\_lt\_one\_implies\_super\_Planckian} —
+\item \texttt{etaAtHilltop\_abs\_lt\_one\_implies\_super\_Planckian} proves that
    slow-roll viability requires $\Mphi^2 > 30\,\Mpl^2$.
-\item \texttt{nSAtHilltop\_planck\_compatible\_implies\_super\_Planckian} —
+\item \texttt{nSAtHilltop\_planck\_compatible\_implies\_super\_Planckian} proves that
    Planck $2\sigma$ on $\nS$ requires $\Mphi^2 > 1300\,\Mpl^2$.
-\item \texttt{vestigial\_natural\_branch\_inflation\_falsified} —
+\item \texttt{vestigial\_natural\_branch\_inflation\_falsified} gives the
    contrapositive: $\Mphi \le \Mpl \Longrightarrow \nS < 0.9565$.
 \end{itemize}
 

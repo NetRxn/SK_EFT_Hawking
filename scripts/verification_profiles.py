@@ -1,0 +1,351 @@
+"""Select local verification commands from workflow inputs without collecting pytest."""
+
+from __future__ import annotations
+
+from fnmatch import fnmatchcase
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILES = ("lean", "lean-deep", "papers", "notebooks", "frontend", "ratchets", "python", "plugin")
+PLUGIN_TESTS = ".claude/plugins/skeft-qa/tests"
+
+# These are change triggers. A path can activate multiple workflows. Source consumers
+# shared by the dashboard, notebooks and papers deliberately appear on multiple routes.
+_INPUTS = {
+    "lean-deep": (
+        "scripts/extract_lean_deps.py", "scripts/validation/checks/lean_*.py",
+        "lean/SKEFTHawking/ExtractDeps.lean", "lean/SKEFTHawking/AxiomAudit.lean",
+    ),
+    "frontend": (
+        "scripts/templates/*", "scripts/provenance_dashboard.py", "scripts/dashboard_*.py",
+        "scripts/datastar_*.py", "scripts/build_graph.py", "scripts/extract_lean_deps.py",
+        "scripts/graph_integrity.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
+        "scripts/sentence_findings.py", "scripts/sentence_state.py", "scripts/verification_state.py",
+        "src/core/citations.py", "src/core/constants.py", "src/core/formulas.py",
+        "src/core/provenance.py", "src/core/provenance_writer.py", "tests/e2e/*",
+        "tests/test_dashboard_*.py", "tests/test_bundles_dashboard.py",
+        "tests/test_graph_dashboard.py", "tests/test_template_contract.py",
+    ),
+    "notebooks": (
+        "notebooks/*", "data/*", "src/*.py", "scripts/pre-commit-notebooks.sh",
+        "scripts/validation/checks/notebooks.py", "tests/test_d5_notebooks.py",
+    ),
+    "papers": (
+        "papers/*", "figures/*", "scripts/paper_tables/*", "scripts/*bundle*.py",
+        "scripts/render_paper_tables.py", "scripts/review_figures.py", "scripts/audit_paper_lean_refs.py",
+        "scripts/validation/_tex.py", "scripts/validation/checks/papers_prose.py",
+        "scripts/validation/checks/prose_lean_refs.py",
+        "scripts/validation/checks/citations.py", "scripts/validation/checks/bundles_readiness.py",
+        "docs/counts.tex", "docs/PAPER_DRAFT_MAPPING.md", "docs/source_acquisition_overlay.json",
+        "docs/primary_sources_state.json", "src/core/formulas.py",
+        "src/core/constants.py", "src/core/citations.py", "src/core/visualizations.py",
+    ),
+    "paper-hook": ("scripts/paper_precommit.py", "scripts/pre-commit-sync.sh"),
+    "ratchets": (
+        "papers/AutomatedReviews/*", "docs/review_finding_supersessions.json",
+        "docs/required_open_ceilings.json", "scripts/validation/*",
+        "scripts/validate.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
+        "scripts/bundle_readiness.py", "src/core/constants.py", "tests/*ratchet*.py",
+        "tests/test_d5_mutation_obligation.py",
+    ),
+    "plugin": (".claude/plugins/*", ".claude-plugin/*", "tests/test_plugin*.py"),
+    "slots": (
+        "scripts/slotctl.py", "scripts/lean_slots/*", "scripts/setup_lean_worktree_slots.sh",
+        "config/lean-slots*.json", ".codex/*", "AGENTS.md", "tests/test_lean_slots.py",
+        "tests/test_codex_lean_slot_policy.py",
+    ),
+    "architecture": ("docs/architecture/*", "docs/adrs/*"),
+}
+
+_TESTS = {
+    "lean": ("tests/test_lean_integrity.py",),
+    "lean-deep": ("tests/test_extract_lean_deps.py", "tests/test_validate_lean_deps_snapshot.py"),
+    "papers": ("tests/test_d5_papers_prose.py", "tests/test_d5_prose_lean_refs.py",
+               "tests/test_d5_citations.py", "tests/test_bundle_consistency.py",
+               "tests/test_paper_precommit.py"),
+    "paper-hook": ("tests/test_paper_precommit.py",),
+    "notebooks": ("tests/test_d5_notebooks.py",),
+    "frontend": ("tests/e2e", "tests/test_template_contract.py", "tests/test_bundles_dashboard.py",
+                 "tests/test_graph_dashboard.py", "tests/test_dashboard_flow.py",
+                 "tests/test_dashboard_attention.py", "tests/test_dashboard_loops.py",
+                 "tests/test_dashboard_graph_cache.py"),
+    "ratchets": ("tests/test_ratchets_have_zero_headroom.py", "tests/test_d5_mutation_obligation.py",
+                 "tests/test_flags_ratchet_seam.py", "tests/test_native_decide_ratchet.py",
+                 "tests/test_d5_bundles_readiness.py::TestTheOpenRequiredPopulationRatchets"),
+    "plugin": (PLUGIN_TESTS, "tests/test_plugin_lifecycle.py", "tests/test_plugin_prompt_code_refs.py"),
+    "slots": ("tests/test_lean_slots.py", "tests/test_codex_lean_slot_policy.py"),
+    "architecture": ("tests/test_architecture_claims.py", "tests/test_architecture_inventory.py"),
+}
+_CHECKS = {
+    "lean": ("lean_modules_in_build_graph",),
+    "lean-deep": ("lean_zero_sorry", "axiom_closure_allowlist", "vacuous_statement_audit",
+                  "existential_witness_disclosure", "chain_backing_targets_resolve", "counts_fresh"),
+    "papers": ("paper_latex_compiles", "prose_theorem_reference_coverage", "bundle_cross_references_resolve", "bundle_prose_em_dash_free",
+               "bundle_figure_integrity", "bundle_figure_adequacy", "bundle_structural_coherence",
+               "bundle_reader_facing_voice", "bundle_todo_free_before_green", "review_verify_is_one_command",
+               "seed_residue_absent", "bundle_lean_module_coverage", "bundle_abstract_length",
+               "apex_theorem_claims_grounded", "apex_claims_not_vacuous", "spelled_out_census_figures",
+               "chain_backing_targets_resolve", "counts_fresh"),
+    "notebooks": ("notebooks", "notebook_exec", "viz_consistency", "notebook_markdown_retracted_claims",
+                  "notebook_stored_outputs_current"),
+    "ratchets": ("bundle_stage13_claim_consistent",),
+    "architecture": ("architecture_inventory_fresh",),
+    "plugin": ("architecture_inventory_fresh",),
+}
+_ENVIRONMENT = {"pyproject.toml", "uv.lock", ".python-version"}
+
+
+_POLICY = {
+    "AGENTS.md", "CLAUDE.md", "docs/WAVE_EXECUTION_PIPELINE.md",
+    "docs/adrs/ADR-018-workflow-test-selection.md", "scripts/verify_scope.py",
+    "scripts/verification_profiles.py", "scripts/verify_generated.py", "scripts/merge_pytest.py",
+    "scripts/tests/test_verify_generated.py", "tests/test_verify_scope.py",
+    "tests/test_verification_profiles.py",
+}
+_GRAPH_DATA = {"lean/lean_deps.json", "lean/atlas_view.json", "docs/ATLAS_HEATMAP.md"}
+_GRAPH_CODE = {"scripts/atlas_view.py", "scripts/atlas_heatmap.py", "scripts/export_web_atlas.py",
+               "scripts/graph_integrity.py", "scripts/build_graph.py", "src/core/constants.py",
+               "scripts/validate_helpers.py", "scripts/validation/checks/graph_atlas.py"}
+_GRAPH_CONSUMERS = {
+    "tests/test_graph_integrity.py", "tests/test_atlas_view.py",
+    "tests/test_graph_dashboard.py", "tests/test_web_export_atlas.py", "tests/test_d5_graph_atlas.py",
+    "tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py",
+}
+_COUNTS = {"docs/counts.json", "docs/counts.tex", "scripts/update_counts.py"}
+_EXTRACTOR = {"scripts/extract_lean_deps.py", "lean/SKEFTHawking/ExtractDeps.lean",
+              "lean/SKEFTHawking/AxiomClosure.lean"}
+
+
+def plan(paths, profiles=(), *, merge=False):
+    """Return deduplicated (label, argv) steps and the verification limits."""
+    active = set(profiles)
+    unknown_profiles = active.difference(PROFILES)
+    if unknown_profiles:
+        raise ValueError(f"Unknown verification profiles: {', '.join(sorted(unknown_profiles))}")
+    tests, checks = set(), set()
+    notices = []
+    full_python = check_collection = False
+    force_notebooks = "notebooks" in active
+    paths = set(paths)
+    review = []
+    controls = []
+    reasons = set()
+    if merge:
+        if paths & _POLICY:
+            reasons.add("verification policy")
+            tests.update(("tests/test_verify_scope.py", "tests/test_verification_profiles.py",
+                          "scripts/tests/test_verify_generated.py", "tests/test_collection_census.py"))
+        if paths & ((_GRAPH_DATA - {"docs/ATLAS_HEATMAP.md"}) | _GRAPH_CODE):
+            reasons.add("graph and atlas consumers")
+            tests.update(_GRAPH_CONSUMERS)
+            checks.update(("atlas_integrity", "theorem_census_agrees"))
+        if paths & _COUNTS:
+            reasons.add("published counts")
+            tests.update(("tests/test_collection_census.py", "tests/test_theorem_census_agrees.py"))
+        if "scripts/research/torus_maxwell_energy.py" in paths:
+            controls.append(("Maxwell energy identities", ["uv", "run", "python",
+                                                          "scripts/research/torus_maxwell_energy.py"]))
+    for path in sorted(paths):
+        matched = {name for name, patterns in _INPUTS.items()
+                   if any(fnmatchcase(path, pattern) for pattern in patterns)}
+        if merge:
+            # Infrastructure and shared fixtures have no trustworthy narrow fallback.
+            # Do not turn an unknown path into either a pass or an all-tests command.
+            if path in _ENVIRONMENT or path.startswith(("rust/", "lean/NavierStokes")):
+                review.append(path)
+                continue
+            if (path.startswith(("tests/", "scripts/tests/", PLUGIN_TESTS + "/"))
+                    and not (ROOT / path).is_file()):
+                review.append(path)
+                continue
+            if path.startswith("src/") and matched == {"notebooks"} and not (
+                ROOT / f"tests/test_{Path(path).stem}.py"
+            ).is_file():
+                review.append(path)
+                continue
+            if path in _POLICY:
+                if path == "AGENTS.md":
+                    tests.add("tests/test_codex_lean_slot_policy.py")
+                if path.startswith("scripts/"):
+                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+                if path.startswith("tests/"):
+                    checks.add("counts_fresh")
+                if path.startswith("docs/adrs/"):
+                    active.add("architecture")
+                continue
+            if path in _COUNTS:
+                checks.update(("counts_fresh", "theorem_census_agrees"))
+                if path.startswith("scripts/"):
+                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+                continue
+            if path in _GRAPH_DATA - {"lean/lean_deps.json"}:
+                continue
+            if path in _EXTRACTOR:
+                active.add("lean-deep")
+                tests.add("tests/test_extraction_scope_hash.py::TestExtractionScopeHash")
+                if path.startswith("scripts/"):
+                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+                continue
+            if path.startswith("lean/") and not (
+                path in {"lean/lean_deps.json", "lean/lean_deps.json.hash", "lean/SKEFTHawking.lean",
+                         "lean/lakefile.toml", "lean/lean-toolchain", "lean/lake-manifest.json"}
+                or (path.startswith("lean/SKEFTHawking/") and path.endswith(".lean"))
+            ):
+                review.append(path)
+                continue
+        if path in _ENVIRONMENT:
+            active.update(("python", "notebooks", "frontend", "plugin", "papers", "ratchets"))
+            # Python environment changes invalidate the notebook execution cache's premise.
+            full_python = force_notebooks = True
+        elif path.startswith("lean/"):
+            if ((path.startswith("lean/SKEFTHawking/") or path == "lean/SKEFTHawking.lean")
+                    and path.endswith(".lean") and "lean-deep" not in matched):
+                matched.add("lean-deep" if merge else "lean")
+            else:
+                matched.add("lean-deep")
+            if path.startswith(("lean/NavierStokes/", "lean/NavierStokes.lean")):
+                notices.append("NavierStokes is a separate Lake library. Its target requires its own build.")
+        elif path.startswith(("tests/", "scripts/tests/", PLUGIN_TESTS + "/")):
+            test_file = Path(path)
+            if test_file.name.startswith("test_") and test_file.suffix == ".py" and (ROOT / path).is_file():
+                tests.add(path)
+            elif test_file.name.startswith("test_") and test_file.suffix == ".py":
+                # Deleted or renamed: its previous node IDs are no longer runnable.
+                # Check discovery; an execution of every unrelated test adds no evidence here.
+                check_collection = True
+            elif not path.startswith(("tests/e2e/", PLUGIN_TESTS + "/")):
+                # A shared fixture or a removed module can affect consumers anywhere.
+                full_python = True
+            if path.startswith("tests/"):
+                checks.add("counts_fresh")
+        elif path.startswith(("src/", "scripts/")):
+            if path.endswith((".py", ".sh")):
+                checks.update(("architecture_inventory_fresh", "module_census_fresh", "counts_fresh"))
+            matching_test = f"tests/test_{Path(path).stem}.py"
+            if path.endswith(".py") and (ROOT / matching_test).is_file():
+                tests.add(matching_test)
+            if path == "scripts/pre-commit-sync.sh":
+                tests.update(("tests/test_ci_mode.py::TestCommitGateCheckNamesAreReal",
+                              "tests/test_validate_lean_deps_snapshot.py",
+                              "tests/test_architecture_inventory.py"))
+            # Shared validation and graph infrastructure have many independent consumers.
+            if path.startswith("scripts/validation/checks/"):
+                owner_tests = f"tests/test_d5_{Path(path).stem}.py"
+                if (ROOT / owner_tests).is_file():
+                    tests.add(owner_tests)
+                elif merge and matched == {"ratchets"}:
+                    review.append(path)
+            if path in {"scripts/validate.py", "scripts/validate_helpers.py",
+                        "scripts/validation/_registry.py", "scripts/validation/_config.py",
+                        "scripts/validation/_memo.py"}:
+                matched.update(("papers", "notebooks", "ratchets", "lean"))
+                checks.update(_CHECKS["lean-deep"])
+            if path.startswith("src/") or not matched or path in {
+                "scripts/build_graph.py", "scripts/validate.py", "scripts/extract_lean_deps.py",
+                "scripts/validate_helpers.py", "scripts/validation/_registry.py",
+                "scripts/validation/_config.py", "scripts/validation/_memo.py",
+            }:
+                if not merge:
+                    matched.add("python")
+                elif (not matched and path not in _GRAPH_CODE and
+                      path != "scripts/research/torus_maxwell_energy.py" and
+                      not (path.endswith(".py") and (ROOT / matching_test).is_file())):
+                    review.append(path)
+        elif path.startswith("data/"):
+            force_notebooks = True
+        elif path.startswith("notebooks/"):
+            checks.update(("module_census_fresh", "counts_fresh"))
+        elif path in _COUNTS:
+            checks.update(("counts_fresh", "theorem_census_agrees"))
+        elif path == "docs/MODULE_CENSUS.md":
+            checks.add("module_census_fresh")
+        elif path == "docs/ATLAS_HEATMAP.md":
+            checks.add("theorem_census_agrees")
+        elif path.startswith("rust/"):
+            notices.append("Rust extension changes require a candidate rebuild with "
+                           "`PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 uv pip install -e rust/ "
+                           "--force-reinstall --no-deps`, then "
+                           "`uv run python scripts/verify_rhmc_correctness.py --keystone`.")
+        elif not matched:
+            if merge:
+                review.append(path)
+            else:
+                notices.append(f"No automatic workflow for {path}.")
+        active.update(matched)
+
+    if merge and (review or full_python):
+        reason = ", ".join(sorted(set(review))) if review else "shared test infrastructure"
+        raise ValueError(f"Explicit review required for {reason}. Identify affected checks before merging.")
+    if "lean-deep" in active:
+        active.add("lean")
+    if merge:
+        # Preserve the deterministic soundness checks also used by pre-commit on main.
+        if "lean-deep" in active or paths & {"src/core/formulas.py", "src/core/constants.py",
+                                             "scripts/validation/_config.py", "scripts/validate_helpers.py"}:
+            checks.update(("formula_grounding", "native_decide_regression", "placeholder_not_cited"))
+        if "papers" in active:
+            checks.add("placeholder_not_cited")
+    for name in active:
+        selected = _TESTS.get(name, ())
+        if merge and name == "lean-deep" and not paths & _EXTRACTOR:
+            # The cold/warm extractor regression is for the producer, not each proof edit.
+            selected = ("tests/test_validate_lean_deps_snapshot.py",)
+        tests.update(selected)
+        checks.update(_CHECKS.get(name, ()))
+
+    # A directory or file target already includes any individual child case.
+    targets = sorted(t for t in tests if not any(
+        t.startswith(parent + "/") or t.startswith(parent + "::") for parent in tests if parent != t))
+    uv_python = ["uv", "run", "python"]
+    steps = []
+    if "lean-deep" in active:
+        steps.append(("authoritative Lean build", [*uv_python, "scripts/slotctl.py", "build"]))
+        steps.append(("candidate Lean extraction", [*uv_python, "scripts/extract_lean_deps.py", "--check"]))
+    if merge:
+        parity = []
+        if "lean-deep" in active:
+            parity.append("--graph")
+        if paths & (_GRAPH_DATA | _GRAPH_CODE) or "lean-deep" in active:
+            parity.append("--atlas")
+        if "counts_fresh" in checks or paths & _COUNTS:
+            parity.append("--counts")
+            checks.discard("counts_fresh")  # Parity includes the mapping row and never auto-repairs.
+        if parity:
+            steps.append(("generated output parity", [*uv_python, "scripts/verify_generated.py", *parity]))
+        steps.extend(controls)
+    if full_python:
+        steps.append(("all pytest workflows, including browser and slow tests",
+                      [*uv_python, "-m", "pytest", "-m", "", "-q"]))
+    else:
+        if check_collection:
+            steps.append(("pytest discovery after a removed test", [*uv_python, "-m", "pytest",
+                                                                  "--collect-only", "-q", "-m", ""]))
+        if "python" in active:
+            # Run explicitly selected files (including their slow cases) exactly once.
+            # Deselect an individual node without dropping its default-marked siblings.
+            exclusions = [f"--deselect={t}" if "::" in t else f"--ignore={t}" for t in targets]
+            steps.append(("default Python and plugin suite",
+                          [*uv_python, "-m", "pytest", "-q", *exclusions]))
+        if targets:
+            names = ", ".join(sorted((active - {"python"}) | reasons))
+            label = f"selected tests ({names})" if names else "changed tests"
+            steps.append((label, [*uv_python, "-m", "pytest", "-q", "-m", "", *targets]))
+    if checks:
+        # Keep the normal paper compilation cache and notebook content cache for iteration.
+        # The chain and axiom checks require a fresh verdict from their real inputs.
+        fresh = {"counts_fresh", "chain_backing_targets_resolve", "axiom_closure_allowlist",
+                 "vacuous_statement_audit", "existential_witness_disclosure", "lean_zero_sorry"}
+        ordinary = checks - fresh
+        for selected, flags in ((ordinary, []), (checks & fresh, ["--no-memo"])):
+            if not selected:
+                continue
+            args = [arg for check in sorted(selected) for arg in ("--check", check)]
+            if force_notebooks and "notebook_exec" in selected:
+                flags.append("--force-notebooks")
+            steps.append((", ".join(sorted(selected)), [*uv_python, "scripts/validate.py", *args, *flags]))
+    if not merge and "lean" in active and "lean-deep" not in active:
+        notices.append("Lean source checks do not elaborate proofs. Use diagnostics in the matching "
+                       "prepared editor or leased slot; use the deep Lean workflow for build evidence.")
+    if not merge:
+        notices.append("Merge selection and wave approval are separate from local feedback.")
+    return steps, notices

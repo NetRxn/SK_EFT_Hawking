@@ -3,7 +3,7 @@
 from scripts.paper_tables import Col
 
 _INHABITANCE_ROWS = (
-    (r"Molecular Hamiltonian (\S\ref{sec:molecular})", 'none --- all three discharged', 'n/a: about the operator itself'),
+    (r"Molecular Hamiltonian (\S\ref{sec:molecular})", 'none (all three discharged)', 'n/a: about the operator itself'),
     (r"\quad \thm{molecularHamiltonian\_essSelfAdjoint}", '', ''),
     (r"DFT variational (\S\ref{sec:dft-scope})", 'carried as structure fields', r"\textbf{none in the tree}"),
     (r"\quad \thm{hohenberg\_kohn\_variational}", '', ''),

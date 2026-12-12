@@ -88,9 +88,9 @@ wave equation.
 
 \paragraph{Whose claim is Eq.~\eqref{eq:cGW}.} The \emph{identification}
 is Volovik's; the susceptibility-dependent speed is ours. He advances
-it in~\cite{Volovik2026SecondSound,Volovik2024VacuumDecay} --- not in
+it in~\cite{Volovik2026SecondSound,Volovik2024VacuumDecay} (not in
 the vestigial-gravity note~\cite{Volovik2024Vestigial}, which concerns
-the two-step transition --- and on his own de~Sitter two-fluid
+the two-step transition), and on his own de~Sitter two-fluid
 background the Landau formula yields $s_2 = c$ \emph{exactly},
 independent of $H$: a structural consequence of the stiff-matter
 equation of state $w_n = 1$, not a tunable parameter, and hence
@@ -169,7 +169,7 @@ operator coefficients for the bound to constrain and nothing to tune.
 What the bound can do instead is fix $\chivest$ itself, and the content
 of this Letter is that it fixes $\chivest$ to a part in $10^{15}$ of
 the order-unity window the identification's own microscopic origin
-would predict --- a value that window contains, but does not favour. The
+would predict, a value that window contains, but does not favour. The
 2017 sweep constrained \emph{theories}; this constrains an
 \emph{identification}, which is why it is stated as a ratio of two
 interval widths rather than as a surviving region of parameter space.
@@ -190,7 +190,7 @@ each requires replacing the identification rather than repairing it.
 Our substrate models the vestigial-phase metric-channel susceptibility
 by the RPA \emph{resummation}
 $\chi_{\rm RPA} = \chi_0/(1 - \gamma_\star \chi_0)$ in the standard
-Hertz--Millis convention, where $\chi_0$ is the bubble integral --- the
+Hertz--Millis convention, where $\chi_0$ is the bubble integral. The
 two are distinct, and $\chi_{\rm RPA}$ is not itself a bubble integral.
 \texttt{VestigialSusceptibility.lean} formalizes that closed form and
 its stability properties; it evaluates neither $\chi_0$ nor
@@ -291,13 +291,13 @@ the exact biconditional.
   $\dccap = \sqrt{\chivest} - 1$ deviation across the natural
   $\chivest \in [0.1,10]$ range (pale blue band, dashed blue border)
   versus the GW170817~\cite{Abbott2017GW170817} multi-messenger cap
-  $|\dccap| \leq 3\times 10^{-15}$ (amber, drawn at $\dccap = 0$ ---
+  $|\dccap| \leq 3\times 10^{-15}$ (amber, drawn at $\dccap = 0$ because
   the cap's own width is far below one pixel at this scale). Over the
   natural range $\dccap$ sweeps $[-0.68, +2.16]$, exceeding the cap by
   $\sim 10^{14}\times$ \emph{at the endpoints} (orange callouts) and
   vanishing at $\chivest = 1$. The compatible $\chivest$ window
   $[(1-\tau)^2,(1+\tau)^2]$ is $10^{14}$ times narrower than the
-  natural range and so renders as the single gold star --- note that it
+  natural range and so renders as the single gold star. Note that it
   sits \emph{inside} the band, not beside it: the datum confines
   $\chivest$, it does not exclude the range. Lean witnesses:
   \texttt{ligo\_confines\_chi\_vest\_within\_natural\_range},
@@ -328,8 +328,8 @@ $\chivest = 1$ (\texttt{H\_VestigialModeIsGraviton\_at\_one}) and
 \verb|*_fails_at_quarter| (P3'; at $\chivest = 1/4$ the deviation is
 exactly $\dccap = -1/2$, saturating the bound and isolating P3'
 independence). The bundle's support over the natural-range prior has
-measure $4\tau \approx 1.2\times 10^{-14}$ --- vanishingly small, but
-non-empty, and containing $\chivest = 1$ --- and that is the
+measure $4\tau \approx 1.2\times 10^{-14}$ (vanishingly small, but
+non-empty, and containing $\chivest = 1$) and that is the
 load-bearing falsifiability claim. (The
 original Wave-2 P3 = $\forall c{>}0,\,\cGW(\chivest, c) > 0$ was
 removed in the 2026-04-25 post-Wave-2 audit as redundant given P1;
@@ -359,7 +359,7 @@ leading-order vestigial-second-sound identification outright: it
 survives at $\chivest = 1$. What it rules out is the identification as
 a \emph{generic} consequence of the natural range. Eq.~\eqref{eq:cGW}
 requires $\chivest = 1 \pm 3\times 10^{-15}$, a fine-tuning so extreme
-it cannot follow from a generic UV theory --- so any surviving version
+it cannot follow from a generic UV theory, so any surviving version
 of the identification owes an account of why $\chivest$ sits exactly
 at unity.
 
@@ -372,7 +372,7 @@ sector) makes $\chivest = 1$ an exact fixed point of the RG flow, the
 fine-tuning is structural rather than tuned. The present evidence
 most favours this path: Volovik's own background returns $s_2 = c$
 exactly, i.e.\ $\chivest = 1$, structurally. The value GW170817
-selects is thus the value his construction already produces --- the
+selects is thus the value his construction already produces. The
 datum corroborates his result and indicts our substrate's failure to
 reproduce it, not the identification. Phase~6 should examine
 whether such a fixed point is realized in the ADW broken phase.
@@ -388,7 +388,7 @@ the leading term in a derivative expansion. If $\chivest$ varies
 with frequency, the leading-order constraint could in principle be
 relaxed by a near-cancellation in the LIGO band. The
 SK--EFT dispersion correction is the leading frequency dependence in
-the present framework, and this path is \emph{not} closed --- what we
+the present framework, and this path is \emph{not} closed. What we
 can say is conditional.
 \texttt{vestigial\_dispersion\_below\_ligo\_at\_inspiral\_peak}
 takes $|\gamma| \leq 10^{-30}$ on $\Gamma_H/\cGW^2$ as a

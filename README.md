@@ -136,7 +136,9 @@ in [`lean/lean-toolchain`](lean/lean-toolchain).
 
 ```sh
 uv sync
-uv run python -m pytest -q
+uv run python scripts/verify_scope.py          # choose checks for this change
+uv run python scripts/verify_scope.py --plan   # inspect selection
+uv run python -m pytest -q                     # deterministic default Python suite
 (cd lean && lake build SKEFTHawking.ExtractDeps)
 uv run python scripts/provenance_dashboard.py
 ```

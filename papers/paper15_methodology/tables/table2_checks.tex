@@ -13,7 +13,7 @@
 5 & \texttt{bundle\_structural\_coherence} & Every bundle has a closing section, a bibliography, and a readable section count \\
 6 & \texttt{bundle\_figure\_adequacy} & Every bundle carries at least the figures its tier owes a reader \\
 7 & \texttt{bundle\_sentence\_length} & No bundle draft grows its stock of sentences a reader must re-read to parse \\
-8 & \texttt{bundle\_reader\_facing\_voice} & No bundle draft narrates its own process to the reader --- neither its correction history nor its unfinished diligence \\
+8 & \texttt{bundle\_reader\_facing\_voice} & No bundle draft narrates its own process to the reader (neither its correction history nor its unfinished diligence) \\
 9 & \texttt{bundle\_reviewer\_stage\_ordering} & No bundle records a Stage-13 verdict before Stages 9 and 10 are green \\
 10 & \texttt{bundle\_manuscript\_length} & Every bundle's compiled manuscript is within its declared length target \\
 11 & \texttt{bundle\_abstract\_length} & Every bundle's abstract is within the abstract ceiling its declared venue imposes \\
@@ -40,9 +40,9 @@
 32 & \texttt{architecture\_inventory\_fresh} & docs/architecture/SURFACE\_INVENTORY.md matches a fresh derivation from the code \\
 33 & \texttt{bundle\_counts\_fresh} & papers/<CODE>/bundle\_counts.tex matches a fresh derivation from the bundle's apex closure \\
 34 & \texttt{module\_census\_fresh} & docs/MODULE\_CENSUS.md matches a fresh derivation, and the undocumented module population is ratcheted \\
-35 & \texttt{graph\_integrity} & Knowledge graph integrity --- orphans, conflicts, broken chains \\
+35 & \texttt{graph\_integrity} & Knowledge graph integrity (orphans, conflicts, broken chains) \\
 36 & \texttt{atlas\_integrity} & Derived proof-atlas (ADR-005) is consistent: no kind conflicts, no undisclosed project axioms, open nodes registry-backed, no apex silently closed \\
-37 & \texttt{atlas\_hypothesis\_discipline} & INFO: tracked-hypothesis distribution (total / gating vs orphan-landmark / per-module) for PD-2 visibility --- NEVER a gate; the bank-or-grind discipline lives in the coach \\
+37 & \texttt{atlas\_hypothesis\_discipline} & INFO: tracked-hypothesis distribution (total / gating vs orphan-landmark / per-module) for PD-2 visibility (NEVER a gate; the bank-or-grind discipline lives in the coach) \\
 38 & \texttt{gate\_edge\_types\_are\_emitted} & Every edge type a readiness gate queries is actually emitted by a graph extractor \\
 39 & \texttt{formula\_grounding} & Every formulas.py Lean reference resolves to a real, non-placeholder theorem (Invariant \#4, R1) \\
 40 & \texttt{vacuous\_statement\_audit} & No project theorem/lemma has a content-thin (reflexive / tautological) statement (R2 type-companion) \\
@@ -54,14 +54,14 @@
 46 & \texttt{proxy\_body\_audit} & Structurally-named theorems are not proved by a trivial 'defining-the-conclusion' body (R2) \\
 47 & \texttt{tracked\_hypothesis\_ledger} & Every consumed tracked-hypothesis Prop is registered in HYPOTHESIS\_REGISTRY (Invariant \#16, R3) \\
 48 & \texttt{tracked\_hypotheses\_fresh} & docs/PERMANENT\_TRACKED\_HYPOTHESES.md is up-to-date vs HYPOTHESIS\_REGISTRY (auto-regen) \\
-49 & \texttt{lean\_zero\_sorry} & Pipeline Invariant \#4 --- no declaration's axiom closure contains `sorryAx` \\
+49 & \texttt{lean\_zero\_sorry} & Pipeline Invariant \#4 (no declaration's axiom closure contains `sorryAx`) \\
 50 & \texttt{theorem\_census\_agrees} & Every published theorem census equals the one derivation, and every `kind == "theorem"` filter goes through the single owner \\
 51 & \texttt{native\_decide\_regression} & native\_decide decl-closure does not silently grow past its ceiling (R4; ADR-002) \\
 52 & \texttt{theorems} & Aristotle registry entries resolve to real Lean declarations (ratcheted) \\
 53 & \texttt{lean\_source} & Key theorem names found in Lean source files \\
 54 & \texttt{lean\_build} & Lean project builds cleanly (requires lake) \\
 55 & \texttt{axiom\_closure\_allowlist} & Every SKEFTHawking declaration's transitive axiom closure is on the standard kernel axioms + the AXIOM\_METADATA allow-list (Invariant \#15 backstop) \\
-56 & \texttt{elaboration\_knob\_watchlist} & Watchlist (advisory): proof-body maxRecDepth / synthInstance knobs --- a performance / Mathlib-CI-portability signal, NOT a soundness or axiom-closure issue \\
+56 & \texttt{elaboration\_knob\_watchlist} & Watchlist (advisory): proof-body maxRecDepth / synthInstance knobs (a performance / Mathlib-CI-portability signal, NOT a soundness or axiom-closure issue) \\
 57 & \texttt{lean\_docstring\_refs\_resolve} & Lean docstring `backticked` project names resolve (rename-drift guard) \\
 58 & \texttt{lean\_modules\_in\_build\_graph} & Every project .lean module is reachable from the root aggregate (else it is built, indexed, counted and guarded by nothing) \\
 59 & \texttt{notebooks} & Notebooks import physics from src.core, no re-implementation \\
@@ -72,7 +72,7 @@
 64 & \texttt{spelled\_out\_census\_figures} & Census figures spelled out in words are frozen and may only shrink \\
 65 & \texttt{count\_literals} & Paper .tex files reference counts via \texttt{\textbackslash input\{counts.tex\}} macros, not literals \\
 66 & \texttt{bundle\_tables\_use\_pipeline} & Bundle drafts source tables from the pipeline (\texttt{\textbackslash input\{tables/\}}), not hand-written tabulars (ratcheted) \\
-67 & \texttt{paper\_latex\_compiles} & Every papers/*/paper\_draft.tex compiles under pdflatex --- bundles HARD-FAIL, legacy drafts ratchet; per-draft content-hash cache (--force-latex recompiles all) \\
+67 & \texttt{paper\_latex\_compiles} & Every papers/*/paper\_draft.tex compiles under pdflatex (bundles HARD-FAIL, legacy drafts ratchet; per-draft content-hash cache (--force-latex recompiles all)) \\
 68 & \texttt{axiom\_count\_prose\_consistency} & Paper prose axiom-count claims agree with docs/counts.json \\
 69 & \texttt{paper\_toolchain\_pin\_drift} & Advisory (Class TP): paper-draft toolchain/Mathlib pins match lean-toolchain + lakefile.toml \\
 70 & \texttt{bundle\_cross\_references\_resolve} & Every \texttt{\textbackslash ref} in a draft has a matching \texttt{\textbackslash label} in its input closure (bundles at zero; legacy corpus ratcheted) \\

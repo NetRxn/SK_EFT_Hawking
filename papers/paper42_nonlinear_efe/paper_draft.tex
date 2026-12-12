@@ -54,7 +54,7 @@ Sakharov--Adler calibration $\aADW = 1$~\cite{Sakharov1968,
 LinearizedEFE2026}. This is the nonlinear analogue of Wave~1's
 Decision Gate~E.2~\cite{Roehm2026Wave1}. The bundled tracked-Prop
 $H_{\mathrm{NonlinearEFEHolds}}$ is dispatched by three substantive
-cross-bridges --- one each to Wave~1 (heat-kernel $\GN$), Wave~2
+cross-bridges, one each to Wave~1 (heat-kernel $\GN$), Wave~2
 (higher-curvature pulsar bound), and Wave~3 (path-(b) diff
 invariance)~\cite{DiffInvariance2026}. We extend the framework to
 PPN-style multi-channel observables (light deflection, perihelion
@@ -116,9 +116,9 @@ single-equation residual
 \end{equation}
 whose vanishing condition is precisely the Decision-Gate-style
 biconditional this paper formalises in Lean. The trace-level
-restriction preserves the load-bearing physics --- Newton-constant
+restriction preserves the load-bearing physics (Newton-constant
 calibration, emergent-vs-matter source comparison, observable PPN
-deviations --- without requiring index machinery deferred to
+deviations) without requiring index machinery deferred to
 Phase~6f.
 
 \paragraph*{Scope lock.}
@@ -315,8 +315,8 @@ ratio falsifies the ADW model (or pulls in higher-order PPN
 corrections beyond our scope). The Lean module formalises the cross-channel
 $2/3$ ratio directly; a separate joint-likelihood theorem combining all
 three channels (deflection, perihelion, ringdown) into a single
-over-determination statement is interpretive and not formalised here ---
-we expect that consistent observations across all three channels would
+over-determination statement is interpretive and not formalised here.
+We expect that consistent observations across all three channels would
 heuristically over-constrain $\aADW$, but the formal joint result is
 deferred.
 
@@ -334,15 +334,15 @@ GWTC-3 observation floors as dashed reference lines.
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.95\linewidth]{figures/fig_T_emerg_vs_matter.png}
-  \caption{Phase~6e Wave~4 --- emergent vs matter stress-energy and
+  \caption{Phase~6e Wave~4, emergent vs matter stress-energy and
     multi-channel PPN observable deviations under the ADW
     $\aADW$ rescaling. \emph{Left panel}: linear-in-$(\aADW - 1)$
     deviation channel $\Temerg - \Tmatter = (\aADW - 1) \cdot \rhoADW$
     at unit $\rhoADW$; vanishes at the Sakharov--Adler calibration
     $\aADW = 1$. The amber band marks the $5 \times 10^{-3}$ detection
     floor. \emph{Right panel}: log-log relative-deviation for three
-    observables --- deflection ($|\aADW - 1|$), perihelion precession
-    ($(2/3) |\aADW - 1|$), ringdown ($|\aADW - 1|$) --- over the
+    observables (deflection ($|\aADW - 1|$), perihelion precession
+    ($(2/3) |\aADW - 1|$), ringdown ($|\aADW - 1|$)) over the
     natural Vergeles band $\aADW \in [0.1, 10]$. Cross-channel
     structural claim: $\delta\varphi/\delta\theta = 2/3$ at every
     $\aADW$ (Lean theorem

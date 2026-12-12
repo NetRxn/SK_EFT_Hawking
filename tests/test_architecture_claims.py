@@ -374,7 +374,7 @@ def test_the_census_covers_three_languages_with_three_deciders():
             f"scan would reintroduce the false positive each one is bounded against")
 
 
-def test_the_merge_gate_runs_the_full_suite_exactly_once():
+def test_the_full_gate_runs_the_full_suite_exactly_once():
     """VALIDATION_ARCHITECTURE described 'two agreeing `pytest -m ''` runs' for three
     commits after the duplicate was dropped. The tree-state assertion replaced it."""
     _claim("VALIDATION_ARCHITECTURE.md",
@@ -395,7 +395,7 @@ def test_the_merge_gate_runs_the_full_suite_exactly_once():
                     full_suite_argvs += 1
     assert full_suite_argvs == 1, (
         f"{full_suite_argvs} argv literals run the unmarked full suite; the doc says the "
-        f"merge gate runs it ONCE. If a second run was restored, say why in "
+        f"full gate runs it ONCE. If a second run was restored, say why in "
         f"VALIDATION_ARCHITECTURE §5.2 and update this test")
     names = {f.name for f in ast.walk(tree) if isinstance(f, ast.FunctionDef)}
     assert "_tree_state" in names, (

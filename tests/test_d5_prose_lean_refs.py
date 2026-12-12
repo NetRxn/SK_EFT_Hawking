@@ -47,6 +47,7 @@ def _index(monkeypatch, names=("real_theorem",)):
     cache global keeps the module's own memoization out of the test."""
     p = SK_ROOT / "lean" / "lean_deps.json"
     monkeypatch.setattr(_H, "lean_deps_present", lambda: True)
+    monkeypatch.setattr(plr, "_verified_physlib_source", lambda: "")
     monkeypatch.setattr(plr, "_load_lean_name_index", lambda: {
         "full": {f"SKEFTHawking.M.{n}" for n in names},
         "short": {n: f"SKEFTHawking.M.{n}" for n in names},
@@ -575,3 +576,49 @@ def test_generated_reference_after_literal_percent(tmp_path, monkeypatch):
         assert f"papers/D1/tables/witness.tex:{line}" in findings[f"unresolved:D1:{name}"]
     assert "unresolved:D1:ghost_in_real_comment" not in findings
     assert "unresolved:D1:ghost_after_escaped_command" not in findings
+
+
+def test_physlib_dependency_evidence(tmp_path, monkeypatch):
+    """Exercise the production resolver against a real repository and manifest pin."""
+    import subprocess
+
+    monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(_H, "lean_deps_present", lambda: True)
+    lean = tmp_path / "lean"
+    package = lean / ".lake" / "packages" / "Physlib"
+    package.mkdir(parents=True)
+    source = package / "Example.lean"
+    source.write_text("theorem candidate_proof : True := trivial\n")
+
+    def git(*args):
+        return subprocess.run(["git", "-C", str(package), *args],
+                              capture_output=True, text=True, check=True).stdout.strip()
+
+    git("init", "-q")
+    git("add", "Example.lean")
+    git("-c", "user.name=Test", "-c", "user.email=test@localhost", "commit", "-qm", "fixture")
+    pinned = git("rev-parse", "HEAD")
+
+    def set_pin(revision):
+        import json
+        (lean / "lakefile.toml").write_text(f'[[require]]\nname="Physlib"\nrev="{revision}"\n')
+        (lean / "lake-manifest.json").write_text(json.dumps(
+            {"packages": [{"name": "Physlib", "rev": revision}]}))
+
+    def assert_unmeasured(reason):
+        result = plr.check_prose_theorem_reference_coverage()
+        assert not result.passed and not result.measured
+        assert reason in result.error and "Restore" in result.error
+
+    set_pin("0" * 40)
+    assert_unmeasured("differs from its pin")
+    set_pin(pinned)
+    (package / ".lake").mkdir()
+    (package / ".lake" / "Unrelated.lean").write_text("theorem stale_name : True := trivial")
+    verified = plr._verified_physlib_source()
+    assert plr._physlib_declares("candidate_proof", verified)
+    assert not plr._physlib_declares("stale_name", verified)
+    source.write_text("theorem wrong_name : True := trivial\n")
+    assert_unmeasured("differs from")
+    package.rename(package.with_name("unavailable"))
+    assert_unmeasured("missing package")

@@ -28,10 +28,10 @@ A Lean-formalized prediction with EW baryogenesis viability}
 The order of the electroweak phase transition (first-order vs.\ crossover)
 is a microscopic prediction of the scalar-rung condensate hierarchy on
 the WetterichNJL substrate. Building on the Wave 1b BHL gauge-embedding
-formalization (\texttt{BHLGaugeEmbedding.lean}, $23$ theorems) — itself
+formalization (\texttt{BHLGaugeEmbedding.lean}, $23$ theorems) (itself
 an extension of the Bardeen-Hill-Lindner / Hill 2025 bilocal mechanism
-onto the Clifford-16 Fierz basis~\cite{BardeenHillLindner,Hill2025Redux}
-— we ship \texttt{EWPhaseTransition.lean}, $21$ theorems formalizing
+onto the Clifford-16 Fierz basis~\cite{BardeenHillLindner,Hill2025Redux}),
+we ship \texttt{EWPhaseTransition.lean}, $21$ theorems formalizing
 the leading-order high-T effective potential, the first-order /
 crossover predicate, the latent-heat order parameter, and the EW
 baryogenesis viability marker. The transition order is determined
@@ -55,7 +55,7 @@ physical lattice verdict (crossover) thus diverge at a known and
 literature-documented boundary. The Lean theorem
 \texttt{crossover\_excludes\_baryogenesis} formalizes the consequence:
 a crossover transition is not viable for sphaleron-decoupling
-baryogenesis, forcing baryogenesis to leptogenesis or BSM mechanisms ---
+baryogenesis, forcing baryogenesis to leptogenesis or BSM mechanisms,
 intended to feed the future Phase 6c.2 EW-baryogenesis bridge theorem
 when that wave activates. Two tracked hypotheses
 (\texttt{H\_VacuumStableUnderRG}, \texttt{H\_HierarchyEWLambdaUV})
@@ -112,7 +112,7 @@ the latent-heat consequence as \texttt{latentHeat\_nonneg} +
 \texttt{first\_order\_has\_positive\_latent\_heat}, and the
 baryogenesis viability marker as
 \texttt{IsBaryogenesisViable} +
-\texttt{crossover\_excludes\_baryogenesis} --- in a single Lean module
+\texttt{crossover\_excludes\_baryogenesis} in a single Lean module
 of $\substantivetheorems{}$-substantive-theorem project context.
 
 %% ================================================================
@@ -276,19 +276,19 @@ sterile-neutrino seesaw infrastructure).
 Two parametric tracked hypotheses encode SM phenomenology beyond the
 LO finite-T expansion:
 
-\textbf{Vacuum stability under RG running} — the SM Higgs quartic
+\textbf{Vacuum stability under RG running}. The SM Higgs quartic
 coupling $\lambda$ is known to dip near zero at $\sim 10^{11}$ GeV
 under SM RG flow~\cite{ButtazzoEtAl2013}, placing the SM in the
 \textit{meta-stable} regime. We encode this as
 \texttt{H\_VacuumStableUnderRG}:
 $\lambda_{\rm min} \le p.\lambda \land 0 < \lambda_{\rm min}$. The
-non-trivial content is that $\lambda_{\rm min}$ is positive — a
+non-trivial content is that $\lambda_{\rm min}$ is positive. A
 falsifying configuration with $\lambda_{\rm min} \le 0$ is rejected by
 \texttt{vacuum\_stability\_fails\_at\_negative\_lam\_min}. The SM
 benchmark satisfies the hypothesis at $\lambda_{\rm min} = 0.05$
 (\texttt{sm\_benchmark\_vacuum\_stable}).
 
-\textbf{EW-$\Lambda_{\rm UV}$ hierarchy} — encoded as
+\textbf{EW-$\Lambda_{\rm UV}$ hierarchy} is encoded as
 \texttt{H\_HierarchyEWLambdaUV}:
 $10^6 v_{\rm EW} < \Lambda_{\rm UV} \land 0 < v_{\rm EW}$. Witness at
 GUT scale (\texttt{hierarchy\_holds\_at\_GUT\_scale}); falsifier when
@@ -419,7 +419,7 @@ Phys.~Rev.~D~\textbf{110}, 030001 (2024).
 \bibitem{Lean4}
 L.~de~Moura and S.~Ullrich,
 \emph{The Lean 4 theorem prover and programming language},
-in \emph{Automated Deduction---CADE 28} (Springer, 2021), pp.~625--635.
+in \emph{Automated Deduction (CADE 28)} (Springer, 2021), pp.~625--635.
 
 \bibitem{Mathlib}
 The Mathlib Community,

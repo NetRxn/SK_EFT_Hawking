@@ -139,7 +139,8 @@ class TestTheTwoDefaultsThatWereWrong:
         subs, s13 = _Recorder(), _Recorder()
         monkeypatch.setattr(gp.subprocess, "run", subs); gp.main(["submission"])
         monkeypatch.setattr(gp.subprocess, "run", s13); gp.main(["s13"])
-        assert s13.flags() - {"--no-archive"} <= subs.flags(), (
+        assert "--audit" in s13.flags() and "--strict" in subs.flags()
+        assert s13.flags() - {"--no-archive", "--audit"} <= subs.flags(), (
             f"s13 asks for {s13.flags()} which submission does not: "
             f"{s13.flags() - subs.flags()}")
 

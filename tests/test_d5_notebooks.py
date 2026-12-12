@@ -16,12 +16,9 @@ produces the warning and clean input does not — the same two directions, one l
 from `passed`. Asserting `passed is True` would be vacuous by construction, and asserting
 `passed is False` would be demanding a behaviour change the ADR declined.
 
-⚠️ `NOTEBOOK_EXEC_CACHE` is a MODULE-LEVEL path built from `_H.NOTEBOOKS_DIR` at import
-time, so monkeypatching `_H.NOTEBOOKS_DIR` alone does not move it. That is the `X = _H.NAME
-/ "y"` BinOp form which `test_no_check_module_aliases_a_path` documents in its own
-assertion message as a known gap — see the audit's §4 residuals. These tests patch both,
-and `test_the_cache_path_is_derived_from_the_notebooks_dir` pins the coupling so the two
-cannot silently drift apart.
+The temporary notebook root also owns the execution cache. A slow integration
+test runs the real kernel to verify relative file access and cache keys for
+nested notebooks sharing a basename.
 
 MUTATION-VERIFIED 2026-08-04 — 6 mutations, all CAUGHT, clean negative control.
 
@@ -52,8 +49,11 @@ direction.
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
+
+import pytest
 
 SK_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SK_ROOT / "scripts"))
@@ -83,11 +83,30 @@ def _notebooks(tmp_path: Path, monkeypatch, files: dict[str, str]) -> Path:
     d = tmp_path / "notebooks"
     d.mkdir(parents=True, exist_ok=True)
     for name, body in files.items():
-        (d / name).write_text(body)
+        path = d / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body)
     monkeypatch.setattr(_H, "NOTEBOOKS_DIR", d)
-    monkeypatch.setattr(nb, "notebook_exec_cache",
-                        lambda _d=d: _d / ".notebook_exec_cache.json")
     return d
+
+
+def test_notebook_checks_and_census_share_recursive_inputs(tmp_path, monkeypatch):
+    from update_counts import count_python_cheap
+
+    clean = "left/same.ipynb"
+    broken = "right/same.ipynb"
+    root = _notebooks(tmp_path, monkeypatch, {
+        clean: _nb_json(["1 + 1"]),
+        broken: _nb_json(["def damping_rate(): pass", "fig.show()"]),
+        "right/.ipynb_checkpoints/same-checkpoint.ipynb": "invalid",
+        ".hidden/deeper/other.ipynb": "invalid",
+    })
+    isolation = nb.check_notebook_isolation()
+    assert not isolation.passed
+    assert [(d.name, d.passed) for d in isolation.details] == [(clean, True), (broken, False)]
+    viz = nb.check_viz_consistency()
+    assert [(d.name, bool(d.warning)) for d in viz.details] == [(clean, False), (broken, True)]
+    assert count_python_cheap(notebooks_dir=root)["notebooks"] == 2
 
 
 class TestNotebookIsolation:
@@ -206,7 +225,7 @@ class _FakeClient:
     def __init__(self, nbobj, **kw):
         self.nb = nbobj
 
-    def execute(self):
+    def execute(self, *, env):
         if _FakeClient.raised:
             raise RuntimeError(_FakeClient.raised)
 
@@ -239,6 +258,83 @@ class TestNotebookExecution:
         r = self._run(tmp_path, monkeypatch, {"a.ipynb": self.NB})
         assert r.passed is False, "a notebook that raised during execution passed"
         assert any("NameError" in (d.message or "") for d in r.details)
+
+    @pytest.mark.slow
+    def test_nested_execution_uses_each_parent_and_retries_the_failed_copy(self, tmp_path, monkeypatch):
+        # The test environment may be shared across worktrees. Model an earlier
+        # editable install and an unrelated module supplied by the user's path.
+        foreign = tmp_path / "another_checkout"
+        for root, marker in [(tmp_path, "selected"), (foreign, "foreign")]:
+            (root / "src").mkdir(parents=True)
+            (root / "src/__init__.py").write_text(f"marker = {marker!r}")
+        (foreign / "user_extension.py").write_text("available = True")
+        monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setattr(_H, "SRC_DIR", tmp_path / "src")
+        monkeypatch.setenv("PYTHONPATH", str(foreign), prepend=os.pathsep)
+        code = _nb_json([
+            "from pathlib import Path\n"
+            "import src, user_extension\n"
+            "assert src.marker == 'selected', src.__file__\n"
+            "assert user_extension.available\n"
+            "assert Path('result.txt').read_text() == 'ok', 'nested cell failed'"
+        ])
+        left, right = "left/same.ipynb", "right/same.ipynb"
+        root = _notebooks(tmp_path, monkeypatch, {
+            left: code, right: code, "left/.ipynb_checkpoints/stale.ipynb": "invalid",
+        })
+        (root / "left/result.txt").write_text("ok")
+        (root / "right/result.txt").write_text("broken")
+        monkeypatch.setattr(_cfg, "FORCE_NOTEBOOK_REEXEC", False)
+
+        result = nb.check_notebook_execution()
+        assert not result.passed
+        assert [(d.name, d.passed) for d in result.details] == [(left, True), (right, False)]
+        assert "nested cell failed" in result.details[1].message
+        assert set(json.loads(nb.notebook_exec_cache().read_text())["passed"]) == {left}
+
+        (root / "right/result.txt").write_text("ok")
+        retry = nb.check_notebook_execution()
+        assert retry.passed
+        messages = {d.name: d.message for d in retry.details}
+        assert "SKIPPED" in messages[left]
+        assert "executed successfully" in messages[right]
+        assert set(json.loads(nb.notebook_exec_cache().read_text())["passed"]) == {left, right}
+
+    def test_cache_from_kernel_without_checkout_binding_is_reexecuted(self, tmp_path, monkeypatch):
+        import nbformat
+
+        body = _nb_json(["raise ValueError('formerly passed in a different checkout')"])
+        _notebooks(tmp_path, monkeypatch, {"a.ipynb": body})
+        nb.notebook_exec_cache().write_text(json.dumps({
+            "src_fingerprint": nb._src_core_fingerprint(),
+            "passed": {"a.ipynb": nb._notebook_code_hash(nbformat.reads(body, as_version=4))},
+        }))
+        _FakeClient.raised = "ValueError: formerly passed in a different checkout"
+        result = self._run(tmp_path, monkeypatch, {"a.ipynb": body})
+        assert not result.passed
+        assert "formerly passed" in result.details[0].message
+
+    def test_environment_changes_invalidate_cached_execution(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setattr(_H, "SRC_DIR", tmp_path / "src")
+        files = {".python-version": "3.14", "pyproject.toml": "[project]", "uv.lock": "version = 1"}
+        for name, value in files.items():
+            (tmp_path / name).write_text(value)
+        notebooks = {"a.ipynb": self.NB}
+
+        def cached():
+            result = self._run(tmp_path, monkeypatch, notebooks)
+            assert result.passed
+            return any(d.name == "skip_cache" for d in result.details)
+
+        assert not cached()
+        assert cached()
+        for name, value in files.items():
+            (tmp_path / name).write_text(value + "\n")
+            assert not cached(), name
+            assert cached(), name
+        monkeypatch.setattr(nb.platform, "python_version", lambda: "9.99.99")
+        assert not cached()
 
     def test_an_edit_OUTSIDE_src_core_invalidates_the_skip_cache(self, tmp_path,
                                                                  monkeypatch):
@@ -308,6 +404,11 @@ class TestNotebookExecution:
         """The cache is keyed on a CODE hash, so an edit must invalidate it."""
         self._run(tmp_path, monkeypatch, {"a.ipynb": self.NB})
         r = self._run(tmp_path, monkeypatch, {"a.ipynb": _nb_json(["2 + 2\n"])})
+        assert not any(d.name == "skip_cache" for d in r.details)
+
+        # Cell boundaries affect execution even if the concatenated text is identical.
+        self._run(tmp_path, monkeypatch, {"a.ipynb": _nb_json(["x = 1\n", "x + 1"])})
+        r = self._run(tmp_path, monkeypatch, {"a.ipynb": _nb_json(["x = 1\nx + 1"])})
         assert not any(d.name == "skip_cache" for d in r.details)
 
     def test_a_src_core_change_invalidates_the_whole_cache(self, tmp_path, monkeypatch):

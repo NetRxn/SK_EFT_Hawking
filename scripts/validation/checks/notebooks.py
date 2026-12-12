@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
 import re
 from typing import Dict, List
 
@@ -48,6 +49,9 @@ from validation._registry import CheckResult, Detail, register_check
 #: Local (git-ignored) skip-cache for the notebook-execution check: maps each
 #: vetted notebook to a content hash so unchanged, previously-passed notebooks are
 #: not re-executed. Mirrors the Lean `extract_lean_deps.py` hash-skip.
+_NOTEBOOK_CACHE_VERSION = 2  # Earlier passes could import src from another checkout.
+
+
 def notebook_exec_cache():
     # ⚠️ H1: resolved AT EACH USE, not bound at import. A module-level
     # `X = _H.ANCHOR / "..."` is an import-time COPY: a test monkeypatching the
@@ -75,12 +79,12 @@ def check_notebook_isolation() -> CheckResult:
     details = []
     all_pass = True
 
-    for nb_path in sorted(_H.NOTEBOOKS_DIR.glob("*.ipynb")):
+    for nb_key, nb_path in _H.notebook_inputs(_H.NOTEBOOKS_DIR):
         try:
             with open(nb_path) as f:
                 nb = json.load(f)
         except Exception as e:
-            details.append(Detail(nb_path.name, False, f"Parse error: {e}"))
+            details.append(Detail(nb_key, False, f"Parse error: {e}"))
             all_pass = False
             continue
 
@@ -95,7 +99,7 @@ def check_notebook_isolation() -> CheckResult:
 
         ok = len(violations) == 0
         msg = "clean" if ok else f"redefines: {', '.join(sorted(violations))}"
-        details.append(Detail(nb_path.name, ok, msg))
+        details.append(Detail(nb_key, ok, msg))
         if not ok:
             all_pass = False
 
@@ -143,12 +147,12 @@ def check_viz_consistency() -> CheckResult:
         known_hex = set()
 
     # ── Scan notebooks ──
-    for nb_path in sorted(_H.NOTEBOOKS_DIR.glob("*.ipynb")):
+    for nb_key, nb_path in _H.notebook_inputs(_H.NOTEBOOKS_DIR):
         try:
             with open(nb_path) as f:
                 nb = json.load(f)
         except Exception as e:
-            details.append(Detail(nb_path.name, True,
+            details.append(Detail(nb_key, True,
                                   f"WARN: could not parse — {e}", warning=True))
             continue
 
@@ -194,12 +198,12 @@ def check_viz_consistency() -> CheckResult:
 
         if warns:
             details.append(Detail(
-                nb_path.name, True,
+                nb_key, True,
                 "WARN: " + "; ".join(warns),
                 warning=True,
             ))
         else:
-            details.append(Detail(nb_path.name, True, "clean"))
+            details.append(Detail(nb_key, True, "clean"))
 
     # Always passes — these are advisory warnings
     return CheckResult(passed=True, details=details)
@@ -210,45 +214,19 @@ def check_viz_consistency() -> CheckResult:
 # ═══════════════════════════════════════════════════════════════════════
 
 def _src_core_fingerprint() -> str:
-    """SHA-256 (16 hex) of all ``src/**/*.py`` — the physics the notebooks import.
-    Any change invalidates the whole CHECK 11 skip-cache, forcing a full re-vet
-    (a formulas/constants edit can change notebook outcomes without changing
-    notebook content).
+    """Fingerprint imported project sources and the tracked Python environment."""
+    inputs = {f"src/{p.relative_to(_H.SRC_DIR).as_posix()}": p
+              for p in _H.SRC_DIR.rglob("*.py")}
+    for name in (".python-version", "pyproject.toml", "uv.lock"):
+        path = _H.PROJECT_ROOT / name
+        if path.is_file():
+            inputs[name] = path
 
-    ⚠️ SCOPE WIDENED 2026-08-05 (PR-review R4-I10). This hashed
-    ``src/core/*.py`` only — 11 of 177 files — while its own docstring claimed
-    it covered "the physics the notebooks import".
-
-    MEASURED across all 91 notebooks: they import **26 distinct `src.*`
-    packages** over 293 import sites. `src.core` accounts for 215; the other
-    **78 sites reach `src.wkb`, `src.adw`, `src.vestigial`, `src.chirality`,
-    `src.higher_curvature`** and twenty-one more. So an edit to any of them left
-    every unchanged notebook SKIPPED as "previously vetted" while the physics it
-    executes had changed underneath — the skip-cache's whole premise inverted for
-    73 % of the import surface.
-
-    This is the QI-01 scope class one directory over: a fingerprint that names a
-    population narrower than the thing it claims to fingerprint. `rglob` rather
-    than a wider glob list, so a new `src/` package is covered on arrival instead
-    of when someone remembers.
-
-    Cost: hashing 177 files instead of 11, once per run. The real cost is that
-    the cache now invalidates when it should have been invalidating all along.
-
-    NOTE, deliberately not guarded: there is no `__pycache__` exclusion here
-    because compiled bytecode is `.pyc` and `rglob("*.py")` does not match it —
-    verified, not assumed. A first draft of this fix carried such a guard plus a
-    test that "proved" it by writing a `.py` file INSIDE `__pycache__`, which
-    cannot occur; the mutation removing the guard came back MISSED and that is
-    how the fixture was caught being fictional. Widen the pattern beyond `*.py`
-    and the exclusion becomes necessary — until then it would be dead code
-    reading as a safeguard.
-    """
     hasher = hashlib.sha256()
-    src = _H.SRC_DIR
-    if src.is_dir():
-        for fp in sorted(src.rglob("*.py")):
-            hasher.update(fp.read_bytes())
+    hasher.update(f"{platform.python_implementation()} {platform.python_version()}\0".encode())
+    for name, path in sorted(inputs.items()):
+        hasher.update(name.encode("utf-8") + b"\0")
+        hasher.update(hashlib.sha256(path.read_bytes()).digest())
     return hasher.hexdigest()[:16]
 
 
@@ -259,7 +237,7 @@ def _notebook_code_hash(nb) -> str:
     hasher = hashlib.sha256()
     for cell in nb.cells:
         if cell.cell_type == "code":
-            hasher.update(cell.source.encode("utf-8"))
+            hasher.update(hashlib.sha256(cell.source.encode("utf-8")).digest())
     return hasher.hexdigest()[:16]
 
 
@@ -271,13 +249,9 @@ def check_notebook_execution() -> CheckResult:
     errors, missing variables, broken physics code, and runtime failures that
     static checks miss.
 
-    **Skip-cache (2026-05-28):** unchanged, previously-passed notebooks are
-    skipped via a content hash recorded in ``NOTEBOOK_EXEC_CACHE`` (keyed on a
-    ``src/core`` fingerprint), mirroring the Lean ``extract_lean_deps.py``
-    hash-skip. Without it this check re-executes all ~89 notebooks every run
-    (~25 min) — the dominant ``validate.py`` slowness. Pass ``--force-notebooks``
-    to bypass the cache and re-execute everything (e.g. after a kernel /
-    dependency upgrade that changes outcomes without changing content).
+    The local skip-cache records successful code hashes by relative notebook
+    path and fingerprints project Python sources, the Python runtime and the
+    tracked environment. Pass ``--force-notebooks`` to execute every notebook.
 
     ⛔ SETTLED, DO NOT REBUILD (2026-08-05): **per-notebook `src/` scoping**, so
     that a `src/` edit re-executes only the notebooks importing the changed
@@ -322,37 +296,38 @@ def check_notebook_execution() -> CheckResult:
                             "Install with: pip install nbclient")],
         )
 
-    # Load the skip-cache. A src/core fingerprint mismatch discards it (re-vet
-    # all); --force-notebooks ignores it entirely.
+    # Reuse only results from this source tree and Python environment.
     src_fp = _src_core_fingerprint()
     prev_passed: Dict[str, str] = {}
     if notebook_exec_cache().is_file() and not _cfg.FORCE_NOTEBOOK_REEXEC:
         try:
             loaded = json.loads(notebook_exec_cache().read_text())
-            if isinstance(loaded, dict) and loaded.get("src_fingerprint") == src_fp:
-                prev_passed = loaded.get("passed", {}) or {}
+            if (isinstance(loaded, dict) and loaded.get("version") == _NOTEBOOK_CACHE_VERSION
+                    and loaded.get("src_fingerprint") == src_fp
+                    and isinstance(loaded.get("passed"), dict)):
+                prev_passed = loaded["passed"]
         except (json.JSONDecodeError, OSError):
             prev_passed = {}
 
     new_passed: Dict[str, str] = {}
     n_skipped = 0
 
-    for nb_path in sorted(_H.NOTEBOOKS_DIR.glob("*.ipynb")):
+    for nb_key, nb_path in _H.notebook_inputs(_H.NOTEBOOKS_DIR):
         try:
             with open(nb_path) as f:
                 nb = nbformat.read(f, as_version=4)
         except Exception as e:
             all_pass = False
-            details.append(Detail(nb_path.name, False, f"unreadable: {e}"))
+            details.append(Detail(nb_key, False, f"unreadable: {e}"))
             continue
 
         code_hash = _notebook_code_hash(nb)
 
         # Skip unchanged, previously-vetted notebooks.
-        if not _cfg.FORCE_NOTEBOOK_REEXEC and prev_passed.get(nb_path.name) == code_hash:
+        if not _cfg.FORCE_NOTEBOOK_REEXEC and prev_passed.get(nb_key) == code_hash:
             n_skipped += 1
-            new_passed[nb_path.name] = code_hash
-            details.append(Detail(nb_path.name, True,
+            new_passed[nb_key] = code_hash
+            details.append(Detail(nb_key, True,
                                   "SKIPPED — unchanged, previously vetted"))
             continue
 
@@ -361,16 +336,16 @@ def check_notebook_execution() -> CheckResult:
                 nb,
                 timeout=120,          # per-cell timeout
                 kernel_name="python3",
-                resources={"metadata": {"path": str(_H.NOTEBOOKS_DIR)}},
+                resources={"metadata": {"path": str(nb_path.parent)}},
             )
-            client.execute()
+            client.execute(env=_H.notebook_kernel_env())
 
             # Count executed cells
             code_cells = sum(1 for c in nb.cells if c.cell_type == "code")
             details.append(Detail(
-                nb_path.name, True,
+                nb_key, True,
                 f"{code_cells} code cells executed successfully"))
-            new_passed[nb_path.name] = code_hash  # record vetted state
+            new_passed[nb_key] = code_hash  # record vetted state
 
         except Exception as e:
             all_pass = False
@@ -384,13 +359,13 @@ def check_notebook_execution() -> CheckResult:
                     break
             if len(err_msg) > 200:
                 err_msg = err_msg[:200] + "..."
-            details.append(Detail(nb_path.name, False, err_msg))
+            details.append(Detail(nb_key, False, err_msg))
             # Do NOT record — a failed notebook re-runs next time.
 
     # Persist the updated cache (only currently-existing, vetted notebooks).
     try:
         notebook_exec_cache().write_text(json.dumps(
-            {"src_fingerprint": src_fp, "passed": new_passed},
+            {"version": _NOTEBOOK_CACHE_VERSION, "src_fingerprint": src_fp, "passed": new_passed},
             indent=2, sort_keys=True))
     except OSError:
         pass

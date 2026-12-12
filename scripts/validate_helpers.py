@@ -59,6 +59,7 @@ measurement (8% of one command's runtime against a three-module signature change
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -85,6 +86,32 @@ TESTS_DIR = PROJECT_ROOT / "tests"
 DOCS_DIR = PROJECT_ROOT / "docs"
 COUNTS_JSON_PATH = DOCS_DIR / "counts.json"
 COUNTS_TEX_PATH = DOCS_DIR / "counts.tex"
+
+
+def notebook_kernel_env() -> dict[str, str]:
+    """Prefer this checkout's src package when a shared Python starts a notebook kernel.
+
+    Preserve the notebook directory as its cwd and retain additional user import
+    paths. A custom kernelspec can explicitly override the launch environment.
+    """
+    env = os.environ.copy()
+    paths = [str(PROJECT_ROOT)]
+    if env.get("PYTHONPATH"):
+        paths.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = os.pathsep.join(paths)
+    return env
+
+
+def notebook_inputs(root: Path) -> list[tuple[str, Path]]:
+    """Return visible notebooks keyed by their POSIX paths relative to root."""
+    notebooks = []
+    for directory, subdirs, files in os.walk(root):
+        subdirs[:] = [name for name in subdirs if not name.startswith(".")]
+        for name in files:
+            if name.endswith(".ipynb") and not name.startswith("."):
+                path = Path(directory) / name
+                notebooks.append((path.relative_to(root).as_posix(), path))
+    return sorted(notebooks)
 
 
 # ── lean_deps.json ───────────────────────────────────────────────────────

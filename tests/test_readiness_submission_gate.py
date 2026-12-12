@@ -137,6 +137,7 @@ class TestCannotMeasureIsNotPassing:
         monkeypatch.setitem(sys.modules, "build_graph", _FakeBG)
         r = m.check_readiness_submission_gate()
         assert r.passed is False
+        assert r.measured is False
 
     def test_unimportable_build_graph_fails(self, monkeypatch):
         """This branch returned passed=True ('skipping') until 2026-08-03, while
@@ -156,3 +157,4 @@ class TestCannotMeasureIsNotPassing:
         monkeypatch.setattr(builtins, "__import__", _boom)
         r = m.check_readiness_submission_gate()
         assert r.passed is False
+        assert r.measured is False
