@@ -56,7 +56,7 @@ API. Full adiabatic holonomy (continuous parameterized eigenvector
 bundles, Berry connection, Kato's theorem) is explicitly deferred to
 future work. The formalization demonstrates that the Kiefer
 \textit{et~al.} gate mechanism is not, at its core, a fact about
-connections on line bundles---it is the observation that $\cos(\pi) =
+connections on line bundles. It is the observation that $\cos(\pi) =
 -1$ composed with an explicit rank-1 Householder reflection on a
 parameterized real symmetric $3\times 3$ matrix.
 \end{abstract}
@@ -71,7 +71,7 @@ Berry phases underlie one of the most experimentally compelling classes
 of quantum gates: \emph{geometric} gates, whose unitary action depends
 only on the topology of a closed path in parameter space, not on the
 traversal speed or duration~\cite{Berry1984,Zanardi1999}. Geometric gates
-promise intrinsic robustness against control-pulse fluctuations---a
+promise intrinsic robustness against control-pulse fluctuations, a
 property that has motivated sustained experimental effort from
 superconducting qubits~\cite{Leek2007} through trapped ions and neutral
 atoms to, most recently, dynamical optical lattices.
@@ -81,8 +81,8 @@ first neutral-atom realization of a geometric SWAP gate in a
 Fermi-Hubbard dimer. The experiment uses ${}^{40}$K atoms in a dynamical
 two-site superlattice, and drives a closed loop in the $(t, \Delta)$
 control-parameter plane (tunnel coupling, inter-well bias). At the end
-of the loop, the dark state of the singlet sector---which remains at
-zero energy for the entire cycle---has acquired a $-1$ sign,
+of the loop, the dark state of the singlet sector (which remains at
+zero energy for the entire cycle) has acquired a $-1$ sign,
 implementing \textbf{SWAP} on the computational subspace
 $\{\ket{\uparrow\downarrow}, \ket{\downarrow\uparrow}\}$ with
 loss-corrected amplitude fidelity $\sim 99.9\%$. The robustness is
@@ -92,8 +92,8 @@ than the comparable superexchange gate~\cite{Kiefer2026}.
 This paper formalizes the algebraic core of the Kiefer~\textit{et~al.}
 mechanism in the Lean~4 proof assistant~\cite{Lean4,Mathlib}. The
 target is deliberately scoped: we formalize the finite-dimensional
-matrix content---the Hamiltonian, the dark state, the SWAP operator,
-the sign flip, the dynamical-phase-vanishes statement---without
+matrix content (the Hamiltonian, the dark state, the SWAP operator,
+the sign flip, the dynamical-phase-vanishes statement) without
 touching the adiabatic theorem, fiber bundles, or connections on
 vector bundles. The result is an \emph{end-to-end formalization of a
 geometric quantum gate in Lean~4}.
@@ -126,8 +126,8 @@ $|J(t,U) - 4t^2/U| \le 16t^4/U^3$ for $U \ge 4|t| > 0$.
 random parameter grids and numpy exact diagonalization.
 
 \textbf{Scope boundary (explicit).} The gate's \emph{adiabatic}
-interpretation---the mapping from a closed loop in continuous
-parameter space to the discrete-step statement we prove---is a
+interpretation (the mapping from a closed loop in continuous
+parameter space to the discrete-step statement we prove) is a
 separate layer of the argument (Kato's adiabatic theorem, Berry's
 geometric phase as a connection 1-form). None of that machinery
 exists in current Mathlib. Our claim is strictly the finite-dimensional
@@ -212,7 +212,7 @@ The unnormalized dark-state vector is
 \ket{\text{dark}(t, \Delta)} = \begin{pmatrix} 0 \\ 2t \\ \Delta \end{pmatrix}
 \in \mathrm{ker}\bigl(H_{\rm singlet}(t, \Delta, 0)\bigr),
 \end{equation}
-with norm $\|\text{dark}\|_2 = \sqrt{\Delta^2 + 4t^2}$---the energy gap
+with norm $\|\text{dark}\|_2 = \sqrt{\Delta^2 + 4t^2}$, the energy gap
 to the two bright states $\ket{\rm bright\pm}$ with eigenvalues
 $\pm\sqrt{\Delta^2 + 4t^2}$.
 
@@ -232,7 +232,7 @@ H_{\rm singlet}(t, \Delta, 0)\cdot v = 0
 \;\Rightarrow\;
 \exists c \in \mathbb{R},\ v = c\cdot\ket{\text{dark}(t,\Delta)}
 \]
-provided $(t, \Delta) \ne (0, 0)$---this is the strongest ``pinning''
+provided $(t, \Delta) \ne (0, 0)$. This is the strongest ``pinning''
 statement: the kernel is \emph{exactly} $\mathbb{R}\cdot\ket{\text{dark}}$,
 not merely $\Gamma$-invariant.
 
@@ -247,7 +247,7 @@ sector is
 \ket{\text{dark}}\bra{\text{dark}}
 \label{eq:USWAP}
 \end{equation}
----a real Householder reflection. By construction it acts as $-1$ on
+This is a real Householder reflection. By construction it acts as $-1$ on
 the dark direction and as $+1$ on the two-dimensional bright subspace
 orthogonal to it.
 
@@ -283,7 +283,7 @@ operator on the full symmetry-adapted basis via
 \texttt{Matrix.fromBlocks (U\_SWAP\_singlet) 0 0 1}, with the identity
 block acting on the decoupled triplet sector. The $6\times 6$
 unitarity is inherited from W6C via \texttt{fromBlocks\_multiply}
-and \texttt{fromBlocks\_transpose}---there is no new physics here,
+and \texttt{fromBlocks\_transpose}. There is no new physics here,
 merely the structural statement that the gate preserves the triplet
 sector identically.
 
@@ -313,24 +313,24 @@ $4t^2/U$ at large $U$.
 \textbf{Scaling theorems (Sections~16--17, W7 + round-2, 17~theorems +
 3~defs).} We formalize:
 \begin{itemize}
-\item $E_+(t, 0) = 2|t|$ (W7a)---direct-exchange value at $U=0$.
+\item $E_+(t, 0) = 2|t|$ (W7a), the direct-exchange value at $U=0$.
 \item Vieta identities $E_+ + E_- = U$ (W7b) and
-$E_+\cdot E_- = -4t^2$ (W7c)---match the 2$\times$2 trace and
+$E_+\cdot E_- = -4t^2$ (W7c) match the 2$\times$2 trace and
 determinant of the symmetric-sector block.
 \item $\text{HasDerivAt}\,(E_+(t,\cdot))\,(1/2)\,0$ for $t \ne 0$
-(W7d)---\textbf{the direct-exchange linear-in-$U$ scaling theorem}.
+(W7d), \textbf{the direct-exchange linear-in-$U$ scaling theorem}.
 The Taylor coefficient at $U = 0$ is exactly $1/2$, proved via the
 Mathlib \texttt{HasDerivAt.sqrt / add / div\_const} chain.
-\item $|E_+(t, U_1) - E_+(t, U_2)| \le |U_1 - U_2|$ (W7q)---the Tier-1
+\item $|E_+(t, U_1) - E_+(t, U_2)| \le |U_1 - U_2|$ (W7q), the Tier-1
 global 1-Lipschitz bound per the deep-research landscape review.
 \item $|J(t, U) - 4t^2/U| \le 16t^4/U^3$ for $0 < 4|t| \le U$
-(W7i)---\textbf{the Tier-2 superexchange approximation theorem}. The
+(W7i), \textbf{the Tier-2 superexchange approximation theorem}. The
 proof chains the algebraic identity $J - 4t^2/U = -(s-U)^2/(4U)$
 (where $s = \sqrt{U^2+16t^2}$) with the sqrt-bound
 $s \le U + 8t^2/U$, itself proved by squaring both sides.
 \item The matrix-bridge theorem
 $\mathrm{charpoly}(H_{\rm singlet}(t, 0, U)) = (X - U)(X^2 - UX - 4t^2)$
-(W7l)---provides the full spectrum $\{U, E_+, E_-\}$ at $\Delta = 0$.
+(W7l) provides the full spectrum $\{U, E_+, E_-\}$ at $\Delta = 0$.
 \item Explicit eigenvectors
 $H_{\rm singlet}(t, 0, U)\cdot (E_\pm, 0, -2t)^\mathsf{T} = E_\pm\cdot(E_\pm, 0, -2t)^\mathsf{T}$
 (W7m--n) and the antisymmetric doublon
@@ -355,7 +355,7 @@ approximation bound, cross-verified by numpy exact diagonalization.
 \includegraphics[width=0.99\columnwidth]{../../figures/fig_doublon_gate_spectrum.png}
 \caption{\textbf{Left:} singlet-sector spectrum at $\Delta = 0$ versus
 $U$ (in units of $t = 1$). Three eigenvalues
-$\{U, E_+(t, U), E_-(t, U)\}$---the antisymmetric doublon (dashed, grey),
+$\{U, E_+(t, U), E_-(t, U)\}$ are shown. The curves represent the antisymmetric doublon (dashed, grey),
 $E_+$ (blue), and $E_-$ (amber). Markers are independent numpy
 \texttt{eigh} diagonalization cross-checking the Lean closed-form
 values of $E_\pm$ via the matrix-bridge theorem~W7l (the characteristic
@@ -393,18 +393,18 @@ this vector is in the kernel of $H_{\rm singlet}(t, \Delta, 0)$.
 \fhdWaveEight{}~theorems).}
 \begin{itemize}
 \item $\ket{\text{dark}(\theta + \pi)} = -\ket{\text{dark}(\theta)}$
-(W8a)---\textbf{the closed-path sign statement}, direct from
+(W8a), \textbf{the closed-path sign statement}, direct from
 $\sin(\theta+\pi) = -\sin\theta$ and $\cos(\theta+\pi) = -\cos\theta$.
 \item $\ket{\text{dark}(\theta + 2\pi)} = \ket{\text{dark}(\theta)}$
-(W8b)---periodicity.
+(W8b), periodicity.
 \item $\langle\text{dark}(\theta)\mid\text{dark}(\theta)\rangle = 1$
-(W8c)---unit norm via Pythagorean identity.
+(W8c), unit norm via Pythagorean identity.
 \item $\langle\text{dark}(\theta)\mid H_{\rm singlet}(t,\Delta,0)\cdot\text{dark}(\theta)\rangle = 0$
-(W8d)---\textbf{dynamical phase vanishes}. Direct corollary of the
+(W8d) shows that the \textbf{dynamical phase vanishes}. Direct corollary of the
 kernel membership W4a: $H\cdot\ket{\text{dark}} = 0$ pointwise along
 the $\theta$-path implies the integrated dynamical phase vanishes
 identically.
-\item Bundled: W8a~$\wedge$~W8d (W8e)---\textbf{the two necessary
+\item Bundled: W8a~$\wedge$~W8d (W8e), \textbf{the two necessary
 conditions} for a Berry-phase interpretation of the gate action.
 The Lean theorem's conclusion is the conjunction itself, not an
 equality involving an integrated phase functional (no integral is
@@ -424,9 +424,9 @@ final result.
 \textbf{What this theorem does and does not say.} W8e is the
 \emph{discrete-step} statement underlying the gate: a $\pi$ sweep in
 the mixing angle inverts the dark state. The \emph{continuous}
-interpretation---that the physical control-pulse sequence in~\cite{Kiefer2026}
+interpretation (that the physical control-pulse sequence in~\cite{Kiefer2026}
 drives the dark state smoothly along this trajectory because of the
-adiabatic theorem---is not proved here. It enters as a physics
+adiabatic theorem) is not proved here. It enters as a physics
 assumption, verified experimentally in~\cite{Kiefer2026} and, in
 general, by Kato's theorem. The full Berry-connection holonomy picture
 (a 1-form on a parameterized eigenbundle whose integral around the loop
@@ -507,8 +507,8 @@ normalization).
 \end{itemize}
 
 No novel Mathlib infrastructure was needed. The formalization is
-\emph{algebraic in flavor}---matrix arithmetic, polynomial identities,
-sqrt bounds, trigonometric identities---exactly the character the
+\emph{algebraic in flavor} (matrix arithmetic, polynomial identities,
+sqrt bounds, trigonometric identities) exactly the character the
 deep-research landscape review recommended. No ordinary differential
 equations, no functional analysis, no differential geometry.
 
@@ -519,12 +519,12 @@ equations, no functional analysis, no differential geometry.
 The deliberate scope boundary of this work is Layer~1+2 of the deep-research
 target hierarchy. Three genuinely new results could extend it:
 
-\textbf{Layer 2 — $\mathbb{Z}_2$ Berry-phase quantization for
+\textbf{Layer 2, $\mathbb{Z}_2$ Berry-phase quantization for
 real-symmetric matrices.} The target theorem (not proved here):
 \textit{for a continuous loop $H: [0,1] \to \mathrm{Sym}_n(\mathbb{R})$
 with $H(0) = H(1)$, a simple eigenvalue $\lambda(s)$ along the loop,
 and a continuous unit eigenvector $v(s)$, the return sign
-$\langle v(0), v(1)\rangle \in \{+1, -1\}$}---a pure linear-algebra
+$\langle v(0), v(1)\rangle \in \{+1, -1\}$}, a pure linear-algebra
 statement expressing the first Stiefel-Whitney class of the real
 eigenvector bundle over $S^1$. Our estimate is 2--3 weeks; the main
 obstacle is the continuous-eigenvector construction from Mathlib's
@@ -532,7 +532,7 @@ obstacle is the continuous-eigenvector construction from Mathlib's
 smoothness guarantee out of the box. Once shipped, this provides a
 formal Lean~4 $\mathbb{Z}_2$ Berry-phase theorem.
 
-\textbf{Layer 3 — discrete Berry-phase gauge invariance.} Define the
+\textbf{Layer 3, discrete Berry-phase gauge invariance.} Define the
 discrete Berry phase for a finite sequence of real unit vectors as
 $\mathrm{sign}\bigl(\prod_i \langle v_i | v_{i+1\mod N}\rangle\bigr)$.
 Prove gauge invariance (flipping any $v_k \to -v_k$ preserves the
@@ -565,8 +565,8 @@ $16 t^4/U^3$ remainder; and the minimum Berry-phase statement, that
 the dark state acquires $-1$ on a $\pi$-sweep of the mixing angle
 while remaining at zero energy throughout.
 
-The scope discipline---no adiabatic theorem, no Berry connection, no
-fiber bundles---was informed by an explicit landscape review of the
+The scope discipline (no adiabatic theorem, no Berry connection, no
+fiber bundles) was informed by an explicit landscape review of the
 Mathlib dependency graph. The result is a formalization that
 Mathlib's existing \texttt{Matrix}, \texttt{EuclideanSpace},
 \texttt{OrthonormalBasis}, and \texttt{Polynomial} APIs are directly

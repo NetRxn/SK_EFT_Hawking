@@ -11,6 +11,8 @@ Tests cover:
   - PyTorch MPS backend: matrix correctness, solver accuracy, trajectory physics
 """
 
+from importlib.util import find_spec
+
 import numpy as np
 import pytest
 
@@ -386,9 +388,10 @@ class TestHFieldMeasurements:
 # PyTorch backend (hs_rhmc_torch.py)
 # ════════════════════════════════════════════════════════════════════
 
-torch = pytest.importorskip("torch")
+needs_torch = pytest.mark.skipif(find_spec("torch") is None, reason="requires PyTorch")
 
 
+@needs_torch
 class TestTorchFermionMatrix:
     """Verify torch backend fermion matrix properties."""
 
@@ -436,6 +439,7 @@ class TestTorchFermionMatrix:
         assert float(eigvals.min()) >= -1e-5, f"Negative eigenvalue: {eigvals.min():.2e}"
 
 
+@needs_torch
 class TestTorchSolver:
     """Verify torch shifted solver correctness."""
 
@@ -474,6 +478,7 @@ class TestTorchSolver:
         assert residual < 1e-5
 
 
+@needs_torch
 class TestTorchForces:
     """Verify torch force computation."""
 
@@ -530,6 +535,7 @@ class TestTorchForces:
                                            f"numerical={F_numerical:.6f}")
 
 
+@needs_torch
 class TestTorchMeasurements:
     """Verify torch measurement functions."""
 
@@ -557,6 +563,7 @@ class TestTorchMeasurements:
         assert trQ2 > 0
 
 
+@needs_torch
 class TestTorchTrajectory:
     """Verify full torch RHMC trajectory produces correct physics."""
 

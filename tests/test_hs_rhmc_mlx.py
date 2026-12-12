@@ -9,19 +9,23 @@ src.core.constants); torch appears here ONLY as the test oracle. All FP64
 oracle tests run on MLX's CPU stream (Metal has no float64); the FP32/Metal
 path is certified separately (mixed-precision trajectory + Creutz).
 """
+from importlib.util import find_spec
+
 import numpy as np
 import pytest
 
-torch = pytest.importorskip("torch")
-pytest.importorskip("mlx.core")
-import mlx.core as mx
+has_backends = (find_spec("torch") is not None and find_spec("mlx") is not None
+                and find_spec("mlx.core") is not None)
+pytestmark = pytest.mark.skipif(not has_backends, reason="requires MLX and its PyTorch oracle")
+if has_backends:
+    import torch
+    import mlx.core as mx
+    from src.vestigial.hs_rhmc_torch import build_fermion_matrix_torch
+    import src.vestigial.hs_rhmc_stencil as st
+    import src.vestigial.hs_rhmc_mlx as me
 
-from src.vestigial.hs_rhmc_torch import build_fermion_matrix_torch
-import src.vestigial.hs_rhmc_stencil as st
-import src.vestigial.hs_rhmc_mlx as me
-
-CPU = torch.device("cpu")
-F64 = torch.float64
+    CPU = torch.device("cpu")
+    F64 = torch.float64
 
 
 def _accelerator_available():
@@ -702,9 +706,9 @@ def test_eo_refined_trajectory_mechanics():
                 assert np.array_equal(h_np[b], h_prev[b])
 
 
-@pytest.mark.skipif(not pytest.importorskip("mlx.core").metal.is_available(),
-                    reason="fused hop kernel is Metal-only (CUDA uses the einsum path)")
 def test_metal_hop_matches_einsum_hop():
+    if not mx.metal.is_available():
+        pytest.skip("fused hop kernel is Metal-only (CUDA uses the einsum path)")
     # Wave B: the fused mx.fast.metal_kernel eo-hop must reproduce the einsum _hop
     # bit-for-bit-ish (fp32 reassociation tolerance). The K=1 CG iteration is ~90%
     # kernel-dispatch overhead (~35 launches; mx.compile measured a 4% no-op), so the

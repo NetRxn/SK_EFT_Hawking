@@ -17,7 +17,7 @@ and Fusion Rules in a Proof Assistant}
 We present a quantum group library in Lean~4 with Mathlib: the
 Drinfeld-Jimbo quantum group $U_q(\mathfrak{g})$, parameterized by
 an arbitrary Cartan matrix~$A$, constructed in Lean~4 with Mathlib via
-\texttt{FreeAlgebra} and \texttt{RingQuot} --- with zero axioms and
+\texttt{FreeAlgebra} and \texttt{RingQuot} with zero axioms and
 zero sorry. The generic \texttt{HopfAlgebra} instance (coproduct,
 counit, antipode, convolution laws) is proved for all Cartan matrices
 simultaneously across 3176~lines of code. The framework provably
@@ -48,9 +48,9 @@ gauge theory.
 We present a Lean~4 definition: $U_q(\mathfrak{sl}_2)$ in Lean~4
 with Mathlib, constructed from \texttt{FreeAlgebra} and \texttt{RingQuot}
 with \emph{zero axioms}. The key insight is that Mathlib's existing
-algebra-by-generators-and-relations infrastructure --- the same
+algebra-by-generators-and-relations infrastructure (the same
 pattern used for \texttt{TensorAlgebra}, \texttt{ExteriorAlgebra},
-and \texttt{UniversalEnvelopingAlgebra} --- directly applies to quantum
+and \texttt{UniversalEnvelopingAlgebra}) directly applies to quantum
 groups. Combined with Mathlib's \texttt{LaurentPolynomial} type
 (providing the base ring $\mathbb{k}[q, q^{-1}]$) and the recently merged
 \texttt{Coalgebra} $\to$ \texttt{Bialgebra} $\to$ \texttt{HopfAlgebra}
@@ -157,7 +157,7 @@ At $q = 1$, $U_q(\mathfrak{sl}_2)$ reduces to the classical
 $U(\mathfrak{sl}_2)$, recovering the Chevalley embedding of the
 Onsager algebra. At roots of unity $q = e^{2\pi i/(k+2)}$, the
 representation category becomes the $SU(2)_k$ modular tensor
-category --- the same structure that governs Chern-Simons gauge theory.
+category, the same structure that governs Chern-Simons gauge theory.
 
 The $q$-Onsager algebra $O_q$ embeds as a coideal subalgebra of the
 \emph{affine} quantum group $U_q(\widehat{\mathfrak{sl}}_2)$ (not the
@@ -305,7 +305,7 @@ rules. Commutativity and associativity are verified exhaustively by
 \texttt{native\_decide} for $k=1,2,3$.
 
 At $k=2$: the \emph{Ising fusion rules} $\sigma \otimes \sigma = 1 \oplus \psi$,
-$\psi \otimes \psi = 1$, $\sigma \otimes \psi = \sigma$ ---
+$\psi \otimes \psi = 1$, $\sigma \otimes \psi = \sigma$,
 the foundation of the Ising anyon model.
 At $k=3$: the \emph{Fibonacci relation}
 $\tau \otimes \tau = 1 \oplus \tau$ ($\tau = V_2$),
@@ -323,7 +323,7 @@ $\det(S) \neq 0$ (the \emph{modularity condition}) are proved by the
 Aristotle automated prover (run \texttt{78dcc5f4}), establishing
 SU(2)$_k$ as a genuine modular tensor category.
 The Verlinde formula $N_{ij}^m = \sum_l S_{il}S_{jl}S_{ml}/S_{0l}$
-independently reproduces all fusion coefficients --- verified numerically
+independently reproduces all fusion coefficients, verified numerically
 for all $8 + 27 + 64 = 99$ entries at $k=1,2,3$.
 
 \subsection{Ribbon and modular tensor category definitions}
@@ -361,7 +361,7 @@ over $\mathbb{Q}(\sqrt{2})$ (zero sorry, Aristotle \texttt{78dcc5f4}).
 $\tau \otimes \tau = 1 \oplus \tau$ (golden ratio dimension). F-symbols
 are in the isotopy gauge with values in $\mathbb{Q}(\sqrt{5})$ (custom
 type \texttt{QSqrt5}). The involutory property $F^2 = I$ is proved
-by \texttt{native\_decide} over \texttt{QSqrt5} --- all four matrix
+by \texttt{native\_decide} over \texttt{QSqrt5}, with all four matrix
 entries verified. Chirality $c_{\rm top} = 14/5 \neq 0$ is proved.
 Pentagon (512 cases) and global dimension proved by \texttt{native\_decide}
 over $\mathbb{Q}(\sqrt{5})$ (zero sorry).
@@ -388,8 +388,8 @@ The E$_8$ Cartan matrix (already in Mathlib as \texttt{CartanMatrix.E$_8$})
 is verified to be even (diagonal entries all~2) and symmetric, with
 signature $\sigma = 8$. Since $8 \not\equiv 0 \pmod{16}$, this
 \emph{disproves} the naive conjecture that even unimodular forms
-have $\sigma \equiv 0 \pmod{16}$. The algebraic Serre theorem ---
-even unimodular forms satisfy $\sigma \equiv 0 \pmod{8}$ --- is
+have $\sigma \equiv 0 \pmod{16}$. The algebraic Serre theorem
+(even unimodular forms satisfy $\sigma \equiv 0 \pmod{8}$) is
 proved via characteristic vectors (zero axioms). The jump from~8 to~16
 is genuinely topological, requiring smooth manifold structure. We
 formalize this decomposition: the algebraic bound (8) plus a topological
@@ -405,14 +405,14 @@ and 21~Chevalley-Serre relations encoding the $A_2$ Cartan matrix
 $\bigl(\begin{smallmatrix} 2 & -1 \\ -1 & 2 \end{smallmatrix}\bigr)$.
 All 21~relations proved (zero sorry, 6.4s build). The 4~quantum Serre
 relations ($E_i^2 E_j - [2]_q E_i E_j E_i + E_j E_i^2 = 0$) proved
-via \texttt{simp [map\_mul, map\_add, AlgHom.commutes] at h $\vdash$} ---
+via \texttt{simp [map\_mul, map\_add, AlgHom.commutes] at h $\vdash$}, using
 the same RingQuot descent pattern as rank~1.
 
 \texttt{SU3kFusion.lean} (99~theorems, zero sorry) verifies SU(3)$_k$
 fusion rules at $k=1$ (Z$_3$ cyclic, 3~objects) and $k=2$ (6~anyons with
 quantum dimensions $(1, \varphi, \varphi, 1, 1, \varphi)$). The $k=2$
 category contains a Fibonacci subcategory $\{1, \tau\}$ with
-$\tau \otimes \tau = 1 \oplus \tau$ --- the universal quantum computing
+$\tau \otimes \tau = 1 \oplus \tau$. The universal quantum computing
 anyon emerges from the SU(3) color group. Commutativity and
 associativity verified by \texttt{native\_decide +revert} over all
 $6 \times 6 \times 6 \times 6$ input tuples.
@@ -452,7 +452,7 @@ Key structural properties verified by \nativedecide{}:
   \item Asymmetry: $A_{12} \neq A_{21}$ for $B_2$ and $G_2$ (PROVED)
   \item Transpose: $C_2 = B_2^T$ (PROVED, all 4 entries)
   \item Determinants: $\det(A_2) = 3$, $\det(B_2) = \det(C_2) = 2$,
-    $\det(G_2) = 1$ (PROVED) --- the determinant equals the index
+    $\det(G_2) = 1$ (PROVED). The determinant equals the index
     of the root lattice in the weight lattice
   \item Symmetrizability: $DA$ is symmetric for $D = \mathrm{diag}(2,1)$
     ($B_2$) and $D = \mathrm{diag}(3,1)$ ($G_2$) (PROVED)
@@ -562,7 +562,7 @@ ergonomic access to $U_q(E_6)$ generators.
 
 We have presented a quantum group library in Lean~4 with Mathlib,
 spanning from $U_q(\mathfrak{sl}_2)$ through a fully generic
-$U_q(\mathfrak{g})$ for arbitrary Cartan matrix --- with
+$U_q(\mathfrak{g})$ for arbitrary Cartan matrix, with
 \texttt{HopfAlgebra} instance proved for the generic type (3176~LOC,
 zero sorry). Library contents:
 \begin{itemize}
@@ -588,8 +588,8 @@ All with zero sorry, zero axioms (the SPT-classification
 gapped-interface statement, formerly an axiom, is now a tracked Prop;
 independent of this work).
 
-The generic construction covers all simple Lie algebras --- from
-$A_n$ through the exceptional E$_6$/E$_7$/E$_8$ --- via a single
+The generic construction covers all simple Lie algebras (from
+$A_n$ through the exceptional E$_6$/E$_7$/E$_8$) via a single
 parameterized definition. Combined with the Kac-Walton fusion algorithm,
 this enables systematic computation of fusion rules for arbitrary
 quantum groups at any level, a program now fully operational in

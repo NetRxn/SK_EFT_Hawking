@@ -205,11 +205,9 @@ private def typeValueConsts (ci : ConstantInfo) : Array Name × Array Name :=
 
 /-- Process a single declaration: extract all metadata as JSON.
 
-`immDeps` is `AxiomClosure`'s `depCache` — every const's immediate `type ∪ value` constant
-references, already computed by the axiom-closure Tarjan pass. We filter THIS decl's entry to
-project-local names (and drop self-references) to emit `name_deps_project`, the proof-dependency
-edges — at ZERO extra cost, with no second `getUsedConstantsAsSet` walk (ADR-005 D-G). -/
-private def buildDeclJsonStr (env : Environment) (name : Name) (immDeps : Std.HashMap Name (Array Name))
+`nameDeps` is the project-local immediate reference list from the Tarjan pass, excluding self edges.
+Reusing that list here and in the cache key keeps the cached union aligned with emitted edges. -/
+private def buildDeclJsonStr (env : Environment) (name : Name) (nameDeps : Array Name)
     (typeStr : String) (kind : String) (moduleName : String) (axioms : Array Name)
     : MetaM String := do
   -- `kind`, `moduleName`, and `axioms` are precomputed by the caller (they also form the JSON cache
@@ -228,7 +226,6 @@ private def buildDeclJsonStr (env : Environment) (name : Name) (immDeps : Std.Ha
   -- taken straight from the axiom-closure pass's `depCache` (ADR-005 D-G byproduct). Excludes
   -- self-references and non-project (Mathlib/core) names so the edge set is the project DAG.
   -- `name_deps_project` is the UNION (retained verbatim for consumer back-compat).
-  let nameDeps := ((immDeps[name]?).getD #[]).filter (fun n => inSKPackage env n && n != name)
 
   -- R-06 honest split: partition the immediate references into statement (`type_deps_project`) and
   -- proof/value (`value_deps_project`) sets, so a downstream reverse edge can distinguish "assumes /
@@ -296,29 +293,27 @@ private def decodeCacheHash (json : Json) : Except String UInt64 := do
   throw "cache hash outside UInt64"
 
 -- Display-string cache files have no schema version and trigger a cold rebuild.
-private def cacheVersion : Nat := 1
+private def cacheVersion : Nat := 2
 
-private def loadCacheRows (file : System.FilePath) (pin : Option String := none) :
+private def loadCacheRows (file : System.FilePath) (pin : Option String) :
     IO (Array Json) := do
+  let some expected := pin | return #[]
   try
     let content ← IO.FS.readFile file
     let rows : Except String (Array Json) := do
       let json ← Json.parse content
       unless (← (← json.getObjVal? "version").getNat?) == cacheVersion do
         throw "unsupported cache version"
-      if let some expected := pin then
-        unless (← (← json.getObjVal? "pin").getStr?) == expected do
-          throw "stale cache pin"
+      unless (← (← json.getObjVal? "pin").getStr?) == expected do
+        throw "stale cache pin"
       (← json.getObjVal? "entries").getArr?
     return rows.toOption.getD #[]
   catch _ => return #[]
 
 private def saveCacheRows (file : System.FilePath) (rows : Array Json)
-    (pin : Option String := none) : IO Unit := do
-  let fields := [("version", toJson cacheVersion), ("entries", .arr rows)]
-  let fields := match pin with
-    | none => fields
-    | some value => ("pin", .str value) :: fields
+    (pin : Option String) : IO Unit := do
+  let some value := pin | return ()
+  let fields := [("version", toJson cacheVersion), ("pin", .str value), ("entries", .arr rows)]
   IO.FS.writeFile file (Json.mkObj fields).compress
 
 /-- Persistent immediate-ref cache file (ADR-005 D-G.2), relative to the `lean/` cwd. Gitignored. -/
@@ -326,55 +321,58 @@ private def immRefCachePath : System.FilePath := ".lean_immref_cache.json"
 
 /-- Load complete immediate-reference rows. A malformed reference invalidates
 its row so the extractor recomputes all of that declaration's edges. -/
-private def loadImmRefCache : IO (Std.HashMap Name (UInt64 × Array Name)) := do
+private def loadImmRefCache (pin : Option String) : IO (Std.HashMap Name (UInt64 × Array Name)) := do
   let mut cache := {}
-  for entry in ← loadCacheRows immRefCachePath do
+  for entry in ← loadCacheRows immRefCachePath pin do
     if let .ok #[jn, jh, jr] := entry.getArr? then
       if let (.ok name, .ok hash, .ok refs) :=
           (decodeCacheName jn, decodeCacheHash jh, jr.getArr? >>= (·.mapM decodeCacheName)) then
         cache := cache.insert name (hash, refs)
   return cache
 
-private def saveImmRefCache (cache : Std.HashMap Name (UInt64 × Array Name)) : IO Unit := do
+private def saveImmRefCache (pin : Option String)
+    (cache : Std.HashMap Name (UInt64 × Array Name)) : IO Unit := do
   let rows := cache.toArray.map fun (name, (hash, refs)) =>
     Json.arr #[encodeCacheName name, .str (toString hash), .arr (refs.map encodeCacheName)]
-  saveCacheRows immRefCachePath rows
+  saveCacheRows immRefCachePath rows pin
 
 /-- Persistent Mathlib boundary axiom-closure cache (ADR-005 D-G.2). Gitignored.
 The pin tracks the toolchain and resolved dependencies used to compute a closure. -/
 private def mathlibCachePath : System.FilePath := ".lean_mathlib_closure_cache.json"
 
-/-- Pin key: a content hash of `lake-manifest.json` (the resolved dep revs — Mathlib, Physlib, …) +
-`lean-toolchain` + **this extractor's own source** (`SKEFTHawking/ExtractDeps.lean`). All three
-pin-keyed caches (Mathlib leaf, `typeStr`, per-decl JSON) are tagged with this key and discarded
-wholesale when it changes (fail-safe: a stale/missing key ⇒ a cold rebuild, never a wrong value).
+/-- A single identity for all four persisted caches. Bind the interpreted entry point,
+the compiled traversal module selected by Lean's search path, the runtime/toolchain and
+the resolved package configuration. If any input cannot be read, do not reuse or save
+persistent rows. Ordinary proof edits still use the per-declaration key. -/
+private def computePinKey : IO (Option String) := do
+  try
+    let traversal ← Lean.findOLean `SKEFTHawking.AxiomClosure
+    let paths : List System.FilePath :=
+      ["lake-manifest.json", "lakefile.toml", "lean-toolchain",
+       "SKEFTHawking/ExtractDeps.lean", traversal]
+    let mut key := mixHash (mixHash (hash cacheVersion) Lean.versionString.hash) Lean.githash.hash
+    for path in paths do
+      let bytes ← IO.FS.readBinFile path
+      if bytes.size == 0 then return none
+      key := mixHash key (hash bytes)
+    return some (toString key)
+  catch e =>
+    IO.eprintln s!"[name_deps] persistent cache disabled: {e}"
+    return none
 
-**Folding the extractor source into the pin is the drift-proofing for the JSON cache** (ADR-005
-D-G.2 Phase 1c): a cached per-decl JSON string is only valid for the rendering logic that produced
-it, so ANY edit to `ExtractDeps.lean` (new field, changed `ppExpr`/partition/`inSKPackage` logic, …)
-must invalidate the whole cache — and does, automatically, with no hand-maintained key to forget. It
-also hardens the Mathlib/`typeStr` caches against the same class of logic drift. -/
-private def computePinKey : IO String := do
-  let readIf (p : System.FilePath) : IO String := do
-    if ← p.pathExists then IO.FS.readFile p else pure ""
-  let manifest ← readIf "lake-manifest.json"
-  let toolchain ← readIf "lean-toolchain"
-  let extractorSrc ← readIf "SKEFTHawking/ExtractDeps.lean"
-  return toString (mixHash (mixHash manifest.hash toolchain.hash) extractorSrc.hash)
-
-private def loadMathlibCache (pin : String) : IO (Std.HashMap Name (Array Name)) := do
+private def loadMathlibCache (pin : Option String) : IO (Std.HashMap Name (Array Name)) := do
   let mut cache := {}
-  for entry in ← loadCacheRows mathlibCachePath (some pin) do
+  for entry in ← loadCacheRows mathlibCachePath pin do
     if let .ok #[jn, ja] := entry.getArr? then
       if let (.ok name, .ok axioms) :=
           (decodeCacheName jn, ja.getArr? >>= (·.mapM decodeCacheName)) then
         cache := cache.insert name axioms
   return cache
 
-private def saveMathlibCache (pin : String) (cache : Std.HashMap Name (Array Name)) : IO Unit := do
+private def saveMathlibCache (pin : Option String) (cache : Std.HashMap Name (Array Name)) : IO Unit := do
   let rows := cache.toArray.map fun (name, axioms) =>
     Json.arr #[encodeCacheName name, .arr (axioms.map encodeCacheName)]
-  saveCacheRows mathlibCachePath rows (some pin)
+  saveCacheRows mathlibCachePath rows pin
 
 /-- Persistent pretty-printed-type cache (ADR-005 D-G.2), relative to `lean/` cwd. Gitignored.
 `ppExpr` of ~23k type signatures is a CO-DOMINANT extraction cost (~150 s, benched) recomputed every
@@ -384,41 +382,42 @@ notation change that would re-render the SAME type `Expr` differently). -/
 private def typeStrCachePath : System.FilePath := ".lean_typestr_cache.json"
 
 /-- Load a rendered-string cache keyed by structural name and declaration hash. -/
-private def loadTextCache (file : System.FilePath) (pin : String) :
+private def loadTextCache (file : System.FilePath) (pin : Option String) :
     IO (Std.HashMap Name (UInt64 × String)) := do
   let mut cache := {}
-  for entry in ← loadCacheRows file (some pin) do
+  for entry in ← loadCacheRows file pin do
     if let .ok #[jn, jh, jt] := entry.getArr? then
       if let (.ok name, .ok hash, .ok rendered) :=
           (decodeCacheName jn, decodeCacheHash jh, jt.getStr?) then
         cache := cache.insert name (hash, rendered)
   return cache
 
-private def saveTextCache (file : System.FilePath) (pin : String)
+private def saveTextCache (file : System.FilePath) (pin : Option String)
     (cache : Std.HashMap Name (UInt64 × String)) : IO Unit := do
   let rows := cache.toArray.map fun (name, (hash, rendered)) =>
     Json.arr #[encodeCacheName name, .str (toString hash), .str rendered]
-  saveCacheRows file rows (some pin)
+  saveCacheRows file rows pin
 
 /-- Persistent **per-decl rendered-JSON** cache (ADR-005 D-G.2 Phase 1c), relative to `lean/` cwd.
 Gitignored. The JSON build (`Json.mkObj` + ~244k `toString`-of-`Name`) is the dominant warm cost
 (~124 s benched); this caches `name ↦ (key, jsonString)` so an unchanged decl reuses its compressed
 JSON verbatim, skipping the entire build. **Drift-proofing:** the per-decl `key` covers every
-per-decl input (`declHash`, `kind`, `module`, `hash(axiom closure)`); the rendering LOGIC is covered
-by the pin (which hashes this file's source) — so any change to a decl OR to how JSON is rendered
+per-decl input (`declHash`, `kind`, `module`, `hash(axiom closure)`, `hash(nameDeps)`); the shared
+producer pin covers rendering logic, so changes to a declaration or rendering logic
 invalidates the relevant entries automatically. Correctness is the standing cold↔warm byte-identity
 gate. -/
 private def jsonCachePath : System.FilePath := ".lean_json_cache.json"
 
 /-- Per-decl JSON-cache key: `mixHash` over the per-decl inputs that determine the rendered string —
-`declHash` (type+value ⇒ also fixes `typeStr` and `name_deps`), `kind` (catches an `@[instance]`/
+`declHash` (type+value), `kind` (catches an `@[instance]`/
 structure status flip that leaves `declHash` unchanged), `module` (catches a file move), and a hash
-of the decl's transitive axiom closure (the only NON-`declHash`-stable input — `axiom_deps`). The
-rendering logic itself is pinned separately (the pin hashes `ExtractDeps.lean`). -/
+of the transitive axiom closure and the actual emitted union edge list.
+The rendering logic is pinned separately. -/
 private def jsonCacheKey (declH : UInt64) (kind : String) (moduleName : String)
-    (axioms : Array Name) : UInt64 :=
+    (axioms nameDeps : Array Name) : UInt64 :=
+  let depsH := nameDeps.foldl (fun h n => mixHash h (hash n)) (5381 : UInt64)
   let axH := axioms.foldl (fun h a => mixHash h (hash a)) (5381 : UInt64)
-  mixHash (mixHash declH kind.hash) (mixHash moduleName.hash axH)
+  mixHash (mixHash declH kind.hash) (mixHash (mixHash moduleName.hash axH) depsH)
 
 /-- Main extraction: iterate over all constants, filter, process.
     Filters by module membership in the SKEFTHawking package, not by namespace.
@@ -462,17 +461,18 @@ private def extractAll (env : Environment) (valCache : Std.HashMap Name (UInt64 
       | none          => ppExprStr ci.type
     newTypeCache := newTypeCache.insert name (h, typeStr)
     -- Phase 1c per-decl JSON cache: the key covers every per-decl JSON input (`kind`/`module` computed
-    -- cheaply here; `axioms` from the closure pass; `declHash` fixes type+name_deps). The render LOGIC
-    -- is pinned via the extractor source-hash. On a hit, reuse the verbatim compressed string and SKIP
+    -- cheaply here; `axioms` and the union edge list from the closure pass). The rendering logic
+    -- is bound by the producer pin. On a hit, reuse the verbatim compressed string and SKIP
     -- the whole `buildDeclJsonStr` build (the ~124 s warm hot spot).
     let kind ← classifyDecl env name ci
     let moduleName := getModuleName env name
     let axioms := (closures[name]?).getD #[]
-    let key := jsonCacheKey h kind moduleName axioms
+    let nameDeps := ((immDeps[name]?).getD #[]).filter (fun n => inSKPackage env n && n != name)
+    let key := jsonCacheKey h kind moduleName axioms nameDeps
     let jstr ← match jsonCache[name]? with
       | some (k, s) => if k == key then pure s
-                       else buildDeclJsonStr env name immDeps typeStr kind moduleName axioms
-      | none        => buildDeclJsonStr env name immDeps typeStr kind moduleName axioms
+                       else buildDeclJsonStr env name nameDeps typeStr kind moduleName axioms
+      | none        => buildDeclJsonStr env name nameDeps typeStr kind moduleName axioms
     newJsonCache := newJsonCache.insert name (key, jstr)
     results := results.push jstr
   return (results, newCache, newMathlib, newTypeCache, newJsonCache)
@@ -494,16 +494,15 @@ unsafe def main : IO Unit := do
     maxHeartbeats := 0  -- unlimited
   }
   let coreState : Lean.Core.State := { env := env }
-  -- Load the four ADR-005 D-G.2 caches (per-decl immref + pin-keyed Mathlib leaf + pin-keyed
-  -- type-string + pin-keyed per-decl JSON); run; persist all four.
+  -- Load all four ADR-005 D-G.2 caches under one producer pin; run; persist all four.
   let pin ← computePinKey
-  let valCache ← loadImmRefCache
+  let valCache ← loadImmRefCache pin
   let mathlibCache ← loadMathlibCache pin
   let typeCache ← loadTextCache typeStrCachePath pin
   let jsonCache ← loadTextCache jsonCachePath pin
   let (results, newCache, newMathlib, newTypeCache, newJsonCache) ← Lean.Core.CoreM.toIO'
     (MetaM.run' (extractAll env valCache mathlibCache typeCache jsonCache)) coreCtx coreState
-  saveImmRefCache newCache
+  saveImmRefCache pin newCache
   saveMathlibCache pin newMathlib
   saveTextCache typeStrCachePath pin newTypeCache
   saveTextCache jsonCachePath pin newJsonCache

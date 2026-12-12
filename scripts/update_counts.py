@@ -29,13 +29,20 @@ Usage:
     cd .. && uv run python scripts/update_counts.py
 """
 
+from collections import Counter
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+
+if __package__:
+    from .validate_helpers import notebook_inputs
+else:
+    from validate_helpers import notebook_inputs
 
 PROJECT_ROOT = Path(__file__).parent.parent
 LEAN_DIR = PROJECT_ROOT / "lean"
@@ -338,7 +345,7 @@ def count_python_cheap(*, src_dir=None, tests_dir=None, notebooks_dir=None,
 
     test_files = list(tests_dir.glob("test_*.py")) if tests_dir.exists() else []
 
-    notebooks = list(notebooks_dir.glob("*.ipynb")) if notebooks_dir.exists() else []
+    notebooks = notebook_inputs(notebooks_dir)
 
     papers = list(papers_dir.glob("paper*/paper_draft.tex")) if papers_dir.exists() else []
 
@@ -358,38 +365,37 @@ def count_python_cheap(*, src_dir=None, tests_dir=None, notebooks_dir=None,
     }
 
 
-def count_python() -> dict:
+def collect_pytest_cases() -> dict[str, int]:
+    """Count collected cases per tests/ module from one complete, unfiltered run."""
+    env = os.environ.copy()
+    env.pop("PYTEST_ADDOPTS", None)  # A developer's local selection must not change a paper.
+    result = subprocess.run(
+        ["uv", "run", "python", "-m", "pytest", "tests/", "-m", "", "--collect-only",
+         "-q", "-rs", "--no-header", "--color=no", "-p", "no:cacheprovider"],
+        cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=120, env=env,
+    )
+    if result.returncode:
+        raise RuntimeError(
+            f"pytest collection exited {result.returncode}; refusing to publish a partial census. "
+            f"{(result.stdout + result.stderr)[-1200:]}")
+    lines = result.stdout.splitlines()
+    summary = re.fullmatch(r"(\d+) tests? collected in .+", lines[-1] if lines else "")
+    cases = Counter(line.partition("::")[0] for line in lines
+                    if line.startswith("tests/") and "::" in line)
+    if (not cases or not summary or sum(cases.values()) != int(summary[1])
+            or any(line.startswith("SKIPPED [") for line in lines)):
+        raise RuntimeError(
+            f"pytest collection was incomplete; refusing to publish the test census. "
+            f"{result.stdout[-1200:]}")
+    return dict(cases)
+
+
+def count_python(cases_by_module: dict[str, int] | None = None) -> dict:
     """Count Python source modules, test files, pytest cases, figures."""
     cheap = count_python_cheap()
-
-    # Pytest collection: total individual test cases (not just file count).
-    # Uses --collect-only -q which is much faster than execution.
-    pytest_cases = 0
-    try:
-        result = subprocess.run(
-            ["uv", "run", "python", "-m", "pytest", "tests/",
-             "--collect-only", "-q", "--no-header"],
-            cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=120,
-        )
-        # pytest -q --collect-only ends with a line like "N tests collected in X.YZs"
-        import re
-        m = re.search(r"(\d+)\s+tests?\s+collected", result.stdout or result.stderr)
-        if m:
-            pytest_cases = int(m.group(1))
-    except Exception as exc:
-        # ⚠️ DO NOT PUBLISH 0. "Graceful degradation" here wrote `pytest_cases: 0` into the
-        # tracked artifact, the mtime legs were satisfied because counts.json had just been
-        # written, and the value leg does not compare this key — so `counts_fresh` reported
-        # GREEN having just published `\totaltests{0}` into every paper. A collection that
-        # did not happen is not a count of zero. Refuse, and let the caller see it.
-        raise RuntimeError(
-            f"pytest collection failed ({type(exc).__name__}: {exc}); refusing to publish "
-            f"pytest_cases=0 into docs/counts.json — every paper \\input's that macro") from exc
-    if pytest_cases == 0:
-        raise RuntimeError(
-            f"pytest collection reported ZERO tests. The suite has >6000; a zero here means "
-            f"the collection errored or the regex stopped matching, not that the tests are "
-            f"gone. stdout tail: {(result.stdout or result.stderr)[-400:]!r}")
+    if cases_by_module is None:
+        cases_by_module = collect_pytest_cases()
+    pytest_cases = sum(cases_by_module.values())
 
     # Key order preserved from before the cheap/expensive split, so the split
     # produces no diff in the tracked artifact.
@@ -509,7 +515,8 @@ def read_live_pins() -> dict:
     return pins
 
 
-def generate_tex(counts: dict, path: Path, deps: list | None = None):
+def generate_tex(counts: dict, path: Path, deps: list | None = None,
+                 *, cases_by_module: dict[str, int] | None = None):
     """Generate LaTeX macros for paper inclusion.
 
     If `deps` is provided (the parsed lean_deps.json declaration list from
@@ -751,16 +758,8 @@ def generate_tex(counts: dict, path: Path, deps: list | None = None):
                 n += 1
         return n
 
-    def _pytest_count(rel_path: str) -> int | None:
-        p = PROJECT_ROOT / "tests" / rel_path
-        if not p.exists():
-            return None
-        n = 0
-        for ln in p.read_text().splitlines():
-            s = ln.lstrip()
-            if s.startswith("def test_"):
-                n += 1
-        return n
+    if cases_by_module is None:
+        cases_by_module = collect_pytest_cases()
 
     phase6_modules = [
         # (macro_prefix, lean_module, test_module)
@@ -783,11 +782,12 @@ def generate_tex(counts: dict, path: Path, deps: list | None = None):
     phase6_lines = []
     for prefix, lean_mod, test_mod in phase6_modules:
         thms = _module_thm_count_strict(lean_mod)
-        tests_n = _pytest_count(test_mod)
+        tests_n = cases_by_module.get(f"tests/{test_mod}")
+        if not tests_n:
+            raise RuntimeError(f"No pytest cases collected for paper macro {prefix}Tests ({test_mod})")
         if thms is not None:
             phase6_lines.append(f"\\newcommand{{\\{prefix}Thms}}{{{thms}}}")
-        if tests_n is not None:
-            phase6_lines.append(f"\\newcommand{{\\{prefix}Tests}}{{{tests_n}}}")
+        phase6_lines.append(f"\\newcommand{{\\{prefix}Tests}}{{{tests_n}}}")
     if phase6_lines:
         lines.append(
             "% --- Phase 6 per-module + pytest counts "
@@ -1021,12 +1021,13 @@ def main():
     deps_data = refresh_lean_deps()
 
     lean_counts = count_lean(LEAN_DEPS, preloaded=deps_data)
-    python_counts = count_python()
+    cases_by_module = collect_pytest_cases()
+    python_counts = count_python(cases_by_module)
     aristotle_counts = count_aristotle()
 
     counts = {
         "generated": datetime.now().isoformat(),
-        "lean_deps_source": str(LEAN_DEPS),
+        "lean_deps_source": LEAN_DEPS.relative_to(PROJECT_ROOT).as_posix(),
         "lean": lean_counts,
         "python": python_counts,
         "aristotle": aristotle_counts,
@@ -1053,21 +1054,21 @@ def main():
                 counts["generated"] = _prev.get("generated", counts["generated"])
         except (json.JSONDecodeError, OSError):
             pass
+    # Check every paper's module count before updating either published artifact.
+    import tempfile
+    with tempfile.TemporaryDirectory() as temp_dir:
+        rendered = pathlib.Path(temp_dir) / "counts.tex"
+        generate_tex(counts, rendered, deps=deps_data, cases_by_module=cases_by_module)
+        _new = rendered.read_text()
+
     if _unchanged:
         print(f"Counts unchanged — {OUTPUT_JSON} left byte-identical")
     else:
         with open(OUTPUT_JSON, "w") as f:
-            json.dump(counts, f, indent=2)
+            json.dump(counts, f, indent=2, ensure_ascii=False)
+            f.write("\n")
         print(f"Counts written to {OUTPUT_JSON}")
 
-    # Write LaTeX
-    # Same byte-stability contract as the JSON above: generate into memory, compare,
-    # and only write when the content actually differs. `generate_tex` writes directly,
-    # so render to a temp path first.
-    import tempfile as _tf
-    _tmp = pathlib.Path(_tf.mkdtemp()) / "counts.tex"
-    generate_tex(counts, _tmp, deps=deps_data)
-    _new = _tmp.read_text()
     if OUTPUT_TEX.is_file() and OUTPUT_TEX.read_text() == _new:
         print(f"LaTeX macros unchanged — {OUTPUT_TEX} left byte-identical")
     else:

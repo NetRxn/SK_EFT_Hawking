@@ -45,9 +45,9 @@ recovery at the scrambling-time bound is established universally over
 encoding choices, by case-splitting on the encoding anyon's quantum
 dimension. The module ships \qecHolographyThms{} substantive theorems with zero
 \texttt{sorry} statements and no new axioms beyond the kernel's three.
-The full holographic-dictionary side --- AdS/CFT spectrum identification
-and explicit Yoshida--Kitaev decoder construction~\cite{YoshidaKitaev2017}
---- is intentionally deferred.
+The full holographic-dictionary side (AdS/CFT spectrum identification
+and explicit Yoshida--Kitaev decoder construction~\cite{YoshidaKitaev2017})
+is intentionally deferred.
 \end{abstract}
 
 \maketitle
@@ -66,16 +66,16 @@ quantum-information-theoretic interpretation of black-hole horizons
 that has become foundational to modern approaches to the information
 puzzle.
 
-Anyonic substrates --- modular tensor categories arising in fault-
+Anyonic substrates (modular tensor categories arising in fault-
 tolerant topological quantum computation~\cite{KitaevAnyons2003,
-NayakAnyons2008} --- provide a natural setting for the bulk side of
+NayakAnyons2008}) provide a natural setting for the bulk side of
 this story. Topological entanglement entropy~\cite{KitaevPreskill2006}
 identifies the universal sub-leading area-law contribution as
 $\gamma = \log D$, where $D = \sqrt{\sum_a d_a^2}$ is the total
 quantum dimension. Recent project work uses the abstract MTC
-horizon-boundary-condition data --- per-object positive quantum
+horizon-boundary-condition data (per-object positive quantum
 dimensions, an attainable maximum $\dmax$, and the Immirzi tuning
-parameter --- as the substrate for emergent black-hole microstate
+parameter) as the substrate for emergent black-hole microstate
 counting.
 
 This paper takes that horizon-boundary-condition data and asks: what
@@ -87,16 +87,16 @@ emerge:
 \item A \emph{code-distance proxy} $\dC := \log \dmax$ measuring the
 fusion-channel entropy that shields an encoded logical qubit from
 boundary errors. We use ``proxy'' deliberately: $\dC$ is a
-\emph{substrate-level} quantity --- it depends only on the MTC
-spectrum, not on the specific encoding-anyon choice ---
+\emph{substrate-level} quantity (it depends only on the MTC
+spectrum, not on the specific encoding-anyon choice),
 upper-bounding any per-encoding code distance one would obtain from
 an explicit Yoshida--Kitaev decoder.
 \item A \emph{scrambling-time bound} $\Tscr := \log \Dsq$ measuring
 the substrate-only part of the Hayden--Preskill scrambling time.
 \end{itemize}
 
-The structural connection between them --- positive code distance
-forces positive scrambling time --- is the load-bearing content of the
+The structural connection between them (positive code distance
+forces positive scrambling time) is the load-bearing content of the
 formalization. We do not derive the AdS/CFT dictionary or construct
 explicit decoders; the Yoshida--Kitaev protocol~\cite{YoshidaKitaev2017}
 remains outside the scope. What we do is encode the structural
@@ -114,7 +114,7 @@ structure HPCode where
   horizon : HorizonMTCBC
   encoding_obj : Fin horizon.num_objects
 \end{verbatim}
-augmenting the substrate with a single \emph{encoding anyon} --- the
+augmenting the substrate with a single \emph{encoding anyon}, the
 simple-object choice carrying the encoded logical qubit. The MTC
 categorical data ($S$, $T$ modular matrices; $F$, $R$ braided data) is
 not required at this abstract level; concrete witnesses live in the
@@ -207,7 +207,7 @@ substrates.} Left: code-distance proxy $\dC := \log\dmax$ for the
 Fibonacci substrate ($d_\tau = \varphi \approx 1.618$,
 $\dC \approx 0.481$), the Ising substrate ($d_\sigma = \sqrt{2}$,
 $\dC \approx 0.347$), the Fibonacci sub-sector of $SU(3)_{k=2}$, and
-the singleton (vacuum-only) substrate ($\dmax = 1$, $\dC = 0$ ---
+the singleton (vacuum-only) substrate ($\dmax = 1$, $\dC = 0$, so it
 falsifies the admissibility criterion). The reference line at
 $\log 2 \approx 0.693$ locates Fibonacci as the minimal non-abelian
 admissible substrate. Right: scrambling-time bound

@@ -17,6 +17,24 @@ never new numbers.
 
 ---
 
+## Pull request verification
+
+Fetch the current pull request target and include it in the clean candidate.
+Run `uv run python scripts/verify_scope.py --merge-gate --since origin/main` for
+a candidate targeting `main`, or pass the appropriate fetched ref. Add
+`--plan` to inspect the selected checks. Record the head and base verified,
+the results of the selected checks and the independent review of the exact
+candidate. Resolve uncovered scope with explicit review and targeted checks
+before merging.
+
+For substantive graph or atlas changes, exercise the affected consumers. For
+generated-only metadata changes, check parity with the owning derivation. Use
+`--full-gate` when repository-wide qualification is called for. See
+[ADR-018](adrs/ADR-018-workflow-test-selection.md) for the selection contract.
+
+The stages below govern wave execution and close-out. Paper submission uses
+`uv run python scripts/gate_precheck.py submission`.
+
 ## Pipeline Overview
 
 ```
@@ -296,7 +314,8 @@ Write tests in `tests/test_<domain>.py` for every new `src/` module, covering:
 - **Sanity bounds** — e.g. if δ < 10⁻³ then shots_needed > 10⁴
 
 ```bash
-uv run python -m pytest -q          # both suites: repo tests + skeft-qa plugin guards
+uv run python scripts/verify_scope.py    # change-selected iteration checks
+uv run python -m pytest -q               # deterministic default collection
 uv run python -m pytest tests/ -v   # repo only
 ```
 
@@ -955,7 +974,9 @@ Paper **submission** is gated on human verification via the provenance dashboard
 
 ```bash
 # Run from the SK_EFT_Hawking/ root
-uv run python -m pytest -q                      # both suites (repo + plugin guards)
+uv run python scripts/verify_scope.py --plan    # inspect the change-selected iteration checks
+uv run python scripts/verify_scope.py --merge-gate --since origin/main  # clean candidate with fetched base
+uv run python -m pytest -q                      # deterministic default collection
 uv run python scripts/validate.py               # whole suite (--list to enumerate)
 uv run python scripts/validate.py --check <name>
 uv run python scripts/review_figures.py         # figures + structural checks

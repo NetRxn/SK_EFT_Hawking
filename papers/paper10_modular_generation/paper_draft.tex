@@ -28,7 +28,7 @@ $\eta(\tau) = q^{1/24}\prod_{n=1}^\infty(1-q^n)$. The factorization
 $24 = 8 \times 3$ yields the generation constraint: the numerator is
 pure mathematics (zeta regularization $\zeta(-1) = -1/12$), the denominator
 is pure physics (SM fermion content). Without right-handed neutrinos,
-$c_- = 15/2$ is fractional --- a formally verified independent argument
+$c_- = 15/2$ is fractional, a formally verified independent argument
 for $\nu_R$. The complete chain from modular forms to particle physics
 comprises \totaltheorems{}~theorems across \leanmodules{}~Lean~4 modules
 (\axiomcount{} project-local axioms); the complete
@@ -124,7 +124,7 @@ This is formalized in \texttt{WangBridge.lean}
 
 Without right-handed neutrinos, the Weyl count drops to 15, giving
 $c_- = 15/2$ per generation. A fractional central charge signals a
-gravitational anomaly~\cite{AlvarezGaumeWitten1984} --- the 2D theory
+gravitational anomaly~\cite{AlvarezGaumeWitten1984}. The 2D theory
 is inconsistent. This is \emph{formally verified} as
 \texttt{central\_charge\_fractional\_without\_nu\_R} in
 \texttt{WangBridge.lean}: the proof constructs an explicit contradiction
@@ -233,7 +233,7 @@ bordism $\mathbb{Z}_{24}$ class and the associated Smith homomorphism.
 The Kitaev facet is formalized here as its arithmetic core:
 \texttt{KitaevSixteenFold.lean} defines the chiral central charge of the
 $\nu$-th class-D phase, $c_-(\nu) = \nu/2$, and proves the period
-of its residue modulo 8 is exactly 16 --- \texttt{kitaevCentralCharge\_period16} gives
+of its residue modulo 8 is exactly 16. \texttt{kitaevCentralCharge\_period16} gives
 $c_-(\nu+16) = c_-(\nu) + 8$, and
 \texttt{kitaevCentralCharge\_faithful} shows the sixteen values
 $c_-(0),\ldots,c_-(15)$ are pairwise distinct modulo~8, so no smaller
@@ -262,8 +262,8 @@ genuine signature of the
 intersection form, $\sigma := \mathrm{latticeSig}\,(\text{form})$, and the
 algebraic bound $8 \mid \sigma$ is itself \emph{proved} unconditionally
 (van der Blij)
-through the classification of even unimodular lattices---indefinite case by
-Hasse--Minkowski, definite case by theta-modularity---in
+through the classification of even unimodular lattices (indefinite case by
+Hasse--Minkowski, definite case by theta-modularity) in
 \texttt{RokhlinHMRankFour.lean} and \texttt{SpinRokhlinInterface.lean}, so
 the only irreducible input is the topological factor $2 \mid \sigma/8$.
 The headline statement
@@ -312,7 +312,7 @@ constraints on $N_f$:
 \hline
 Constraint & none & $16 \mid N_f$ & $3 \mid N_f$ \\
 Minimal $N_f$ & any & 16 & 3 \\
-Combined min & \textbf{3} & $\mathrm{lcm}(16,3) = \textbf{48}$ & --- \\
+Combined min & \textbf{3} & $\mathrm{lcm}(16,3) = \textbf{48}$ & n/a \\
 \hline
 \end{tabular}
 \end{center}
@@ -329,7 +329,7 @@ this provides formal evidence for the existence of $\nu_R$.
 
 Rokhlin's theorem $16 \mid \sigma$ is, in this formalization, a kernel-pure
 theorem over the \texttt{SmoothSpinManifold4} interface
-(\texttt{SmoothSpinManifold4.rokhlin}) --- not a project axiom, but
+(\texttt{SmoothSpinManifold4.rokhlin}), not a project axiom, but
 conditional on the tracked topological input $2 \mid \sigma/8$ rather than
 unconditional; the historical result (Rokhlin 1952) is
 recovered from even-unimodularity plus that topological factor. The
@@ -337,7 +337,7 @@ conditioning is irreducible: even-unimodularity alone yields only
 $8 \mid \sigma$, and Freedman's $E_8$ ($\sigma = 8$) shows $16 \mid \sigma$
 cannot follow from the intersection form alone. The bound is sharp: the K3 surface has
 $\sigma = -16$, while the E8 manifold has $\sigma = 8$ but is
-\emph{not} spin --- formally verified as
+\emph{not} spin. Formally verified as
 \texttt{rokhlin\_strictly\_stronger}: $16 \nmid 8$.
 
 %% ══════════════════════════════════════════════════════════════════
@@ -351,13 +351,13 @@ per SM generation, not a free parameter.
 \item The constraint $24 \mid c_-$ follows from the Dedekind eta function's
 $T$-transformation $\eta(\tau+1) = \zeta_{24} \eta(\tau)$, using Mathlib's
 \texttt{Complex.exp\_add} for the $q$-parameter shift.
-\item Without $\nu_R$, $c_- = 15/2$ is fractional --- a formally verified
+\item Without $\nu_R$, $c_- = 15/2$ is fractional, giving a formally verified
 independent argument for right-handed neutrinos.
 \item The factorization $24 = 8 \times 3$ connects zeta regularization
 (the ``24'') to fermion counting (the ``8''), with the generation
 constraint (the ``3'') as their ratio.
 \item Without $\nu_R$, the combined $\mathbb{Z}_{16}$ + modular invariance
-constraint requires $N_f = \mathrm{lcm}(16,3) = 48$ --- providing formal
+constraint requires $N_f = \mathrm{lcm}(16,3) = 48$, providing formal
 evidence for right-handed neutrinos from the observed $N_f = 3$.
 \end{enumerate}
 
@@ -387,8 +387,8 @@ classification (van der Blij, which discharges $8 \mid \sigma$
 unconditionally) together with the tracked topological factor
 $2 \mid \sigma/8$.
 As an \emph{independent} corroboration of the bordism-theoretic origin of
-the ``16'' --- the reason ``16'' rather than~8 or~32 in the
-$\Omega^{\mathrm{Spin}}_4$ picture --- we additionally machine-check the
+the ``16'' (the reason ``16'' rather than~8 or~32 in the
+$\Omega^{\mathrm{Spin}}_4$ picture) we additionally machine-check the
 relevant $A(1)$ Ext groups.
 The minimal free resolution of $\mathbb{F}_2$ over $A(1) = \langle \mathrm{Sq}^1, \mathrm{Sq}^2 \rangle$
 (the 8-dimensional sub-Hopf algebra of the Steenrod algebra) is verified
@@ -416,7 +416,7 @@ classification (van der Blij) together with the single topological input
 $2 \mid \sigma/8$.
 
 The same Mathlib infrastructure that formalizes modular forms for number
-theory directly constrains the Standard Model's generation count ---
+theory directly constrains the Standard Model's generation count,
 a bridge between pure mathematics and particle physics, machine-checked
 end to end.
 

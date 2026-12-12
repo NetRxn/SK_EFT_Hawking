@@ -30,13 +30,13 @@ by their consistency with Big Bang Nucleosynthesis (BBN) and Planck
 unconditionally via the W8 collective-invisibility theorem (the
 Z16Topological T-0 K-gauge TQFT, the Z16Mixed C-1 dark-SU(3)
 confined-glueball candidate, and the FractonPWave dipole-conservation
-mechanism — all $\sigma_{\rm DD} \le 10^{-50}$~cm$^2$). Two candidates
+mechanism, with all $\sigma_{\rm DD} \le 10^{-50}$~cm$^2$). Two candidates
 fail conditional on thermalization at $T_{\rm BBN} \approx 1$ MeV: the
 Z16Singlet S-0 candidate (3 sterile Weyl fermions) gives
 $\dNeff = 3.0$ if fully thermalized, violating the Planck $2\sigma$
 slack $\dNeff \le 0.34$ by $2.66$; the FGTorsion candidate gives
 $\dNeff \ge 1.0$ as radiation-thermalized FG e-loops. Both violators
-fail through the same $N_{\rm eff}$-mediated channel — not via abundance
+fail through the same $N_{\rm eff}$-mediated channel not via abundance
 perturbations or late-decay photodissociation. The framework ships in
 Lean 4.29 with $17$ substantive theorems, $0$ sorry, $0$ new axioms,
 plus a Python mirror with $16$ pytest cross-checks pinning the verdicts
@@ -168,7 +168,7 @@ states this single-claim conditional violation
 The non-violation case under no-thermalization is the trivial
 unfold of the predicate and was deliberately omitted from the
 theorem statement (preemptive-strengthening Question 4: trivial-
-discharge avoidance — $\dNeff \le 0.34 \Rightarrow \dNeff \le 0.34$
+discharge avoidance, since $\dNeff \le 0.34 \Rightarrow \dNeff \le 0.34$
 is a structural tautology).
 
 \textbf{FGTorsion} (FangGu e-loop torsion DM): the FG construction
@@ -214,7 +214,7 @@ theorems (several theorems axiom-free since they discharge by
 \texttt{decide}/\texttt{rfl} or invoke W8 directly). The module
 imports \texttt{SKEFTHawking.DarkSectorSynthesis} and calls its
 \texttt{EmergentGravityDMKind} enum + \texttt{emergent\_gravity\_dm\_invisible\_collective}
-theorem directly (preemptive-strengthening Question 3 — cross-module
+theorem directly (preemptive-strengthening Question 3, cross-module
 bridge integrity).
 
 Python mirror at \texttt{src/bbn/} (2 modules) + $16$ pytest cases
@@ -260,7 +260,7 @@ modes ($\exists$-absorption + structural-tautology in conditional
 biconditionals) but misses the subtler P3/P5 patterns
 (identity-function wrappers, within-own-band tautologies,
 pairwise-distinctness on inductives). The discipline is a useful
-filter, not a complete one — a ruthless post-wave review remains
+filter, not a complete one. A ruthless post-wave review remains
 necessary.
 
 \begin{thebibliography}{99}

@@ -989,8 +989,9 @@ def check_notebook_stored_outputs_current() -> CheckResult:
         try:
             stored = nbformat.read(nb_path.open(), as_version=4)
             fresh = nbformat.read(nb_path.open(), as_version=4)
-            NotebookClient(fresh, timeout=180, kernel_name="python3",
-                           resources={"metadata": {"path": str(_H.NOTEBOOKS_DIR)}}).execute()
+            client = NotebookClient(fresh, timeout=180, kernel_name="python3",
+                                    resources={"metadata": {"path": str(nb_path.parent)}})
+            client.execute(env=_H.notebook_kernel_env())
         except Exception as exc:
             all_pass = False
             details.append(Detail(nb_path.name, False,

@@ -12,7 +12,7 @@ Carry authorized work through implementation, appropriate verification and its s
 
 Use the existing planner for finding-driven work. Delegate coherent independent packages when allowed by the active runtime and useful for quality or elapsed time; the lead chooses the execution graph within current capacity and ownership limits. No repository instruction expands runtime permissions or agent capacity.
 
-Run required gates for the actual change. Broaden or repeat checks when changes, failures or unresolved concerns justify it; a scoped test result is not full-tree or publication acceptance. Preserve independent review and scientific correctness requirements.
+Run the checks required for the actual change. Broaden or repeat them when the diff, failures or unresolved concerns warrant it. Keep independent review and the scientific correctness requirements for the candidate.
 
 ## ADR-008 Lean slots
 
@@ -32,6 +32,40 @@ Run required gates for the actual change. Broaden or repeat checks when changes,
 
 ## Validation
 
+Start local iteration with `uv run python scripts/verify_scope.py`. Add `--plan`
+to inspect the selected commands. The default reads working-tree and staged changes,
+including untracked files. On a clean feature branch it compares against the local
+integration ref. For review use `--since origin/main` to include the whole branch
+and local edits. Explicit `--profile NAME` choices can be combined.
+
+| Work | Feedback |
+|---|---|
+| Routine Lean source edit | `--profile lean` runs source integrity and import reachability. Read proof diagnostics in the editor or leased Lean server for the same revision. |
+| Terminal-only Lean, toolchain, generated graph | Prepare matching dependencies. Run `--profile lean-deep` from the clean candidate primary for the authoritative build, closure and freshness checks. A linked slot reports diagnostics to its lead. |
+| Papers, notebooks, dashboard, ratchets | `--profile papers`, `notebooks`, `frontend`, or `ratchets`. The frontend route requires working Playwright and Chromium. Paper reference checks need the matching literature workspace and pinned Physlib sources. The notebook corpus needs its local Monte Carlo inputs in `data/vestigial_mc/`. |
+| Python and plugin harness | `--profile python` or `--profile plugin`. A direct pytest invocation retains its configured collection roots and marker defaults. |
+| Merge candidate | Fetch and include the current target base, then run `--merge-gate --since origin/main` from the clean candidate primary for a PR targeting `main`. Record the verified head and base with independent review. |
+
+Add `--plan` to preview the selected commands. Resolve any uncovered path with an
+explicit review and targeted verification before merging. Use `--full-gate` for
+optional repository-wide verification. [ADR-018](docs/adrs/ADR-018-workflow-test-selection.md)
+defines the merge checks. The wave pipeline governs wave close and submission.
+
+During drafting and merge verification, measured publication-readiness findings
+appear as warnings. Check their details before preparing a submission. Scientific
+checks, broken assets and required measurements still block. Preview staged paper
+feedback with `uv run --no-sync python scripts/paper_precommit.py`. Newly added or
+edited TeX lines with prose em dashes block a commit. The figure warning estimates
+source text size at full width. For submission use
+`uv run python scripts/gate_precheck.py submission`.
+
+In a prepared terminal checkout outside a leased worker, `lake env lean FILE.lean`
+from `lean/` provides single-file diagnostics when its compiled imports are current.
+Coordinated dependency edits require a dependency-aware build. The source profile
+works on a Python-equipped checkout before Lean packages are available.
+
+See [test-suite evaluation](docs/audits/2026-12-11-test-selection.md) for measured costs and environment assumptions.
+
 For ADR-008 infrastructure changes, run at minimum:
 
 ```bash
@@ -40,8 +74,8 @@ uv run python -m pytest tests/test_codex_lean_slot_policy.py -q
 git diff --check
 ```
 
-Run the broader fast suite before publishing. Lean or dependency changes still
-require the full project gates in `docs/WAVE_EXECUTION_PIPELINE.md`.
+Apply the relevant Lean and dependency checks to the merge candidate. For wave
+close and publication, follow the gates in `docs/WAVE_EXECUTION_PIPELINE.md`.
 
 ## Dispatch and recovery continuity
 

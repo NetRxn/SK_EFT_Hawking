@@ -22,7 +22,7 @@ The graphene Dirac fluid near the charge neutrality point is a natively
 relativistic 2+1D system with sound speed $c_s = v_F/\sqrt{2} \approx
 \SI{710}{\kilo\meter/\second}$ (monolayer) set by the conformal equation
 of state $\varepsilon = 2p$. A sonic horizon forms where the drift velocity
-reaches~$c_s$---a condition already achieved by the Dean group at Columbia
+reaches~$c_s$, a condition already achieved by the Dean group at Columbia
 (Geurs~\textit{et~al.}, 2025) in a bilayer graphene de~Laval nozzle.
 
 For the Dean bilayer nozzle, we predict $T_H \approx \SI{2.4}{\kelvin}$
@@ -35,7 +35,7 @@ $\Gamma_H \approx \SI{1.3e11}{\per\second}$ against a surface gravity
 $\kappa = \SI{2e12}{\per\second}$. The Hawking
 signal manifests as excess current noise $\Delta S_I \approx
 \SI{e-26}{\ampere\squared/\hertz}$ across a \SIrange{0.5}{85}{\giga\hertz}
-band---roughly 1\% of the thermal Johnson-Nyquist background---extractable
+band (roughly 1\% of the thermal Johnson-Nyquist background) extractable
 via broadband correlation analysis. The corrected noise formula
 $\Delta S_I(\omega) = 2\hbar\omega\,\sigma_Q\,\Gamma(\omega)\,n_H(\omega)$,
 derived independently from Keldysh FDT and Landauer-B\"uttiker with
@@ -63,8 +63,8 @@ a computation pipeline with 153~tests.
 \section{Introduction}
 \label{sec:intro}
 
-Analog gravity---the study of effective curved spacetimes in condensed matter
-systems---has matured from a theoretical proposal~\cite{Unruh1981} to an
+Analog gravity (the study of effective curved spacetimes in condensed matter
+systems) has matured from a theoretical proposal~\cite{Unruh1981} to an
 experimental science. Steinhauer's observation of thermal Hawking radiation
 at $T_H \approx \SI{0.35}{\nano\kelvin}$ in a $^{87}$Rb Bose-Einstein
 condensate (BEC)~\cite{deNova2019} confirmed the Planckian spectrum predicted
@@ -86,7 +86,7 @@ dispersive and dissipative corrections; and (iv)~formal verification of all
 results in Lean~4.
 
 In this paper, we extend the SK-EFT framework to the \emph{graphene Dirac
-fluid}---a natively relativistic 2+1D system where electron-hole
+fluid}, a natively relativistic 2+1D system where electron-hole
 quasiparticles propagate at the Fermi velocity $v_F \approx
 \SI{e6}{\meter/\second}$. Three recent experimental developments motivate
 this extension:
@@ -161,8 +161,8 @@ G^{2\times 2}_{(t,x)} & 0 \\ 0 & g_{yy}
 where $g_{yy} = \Omega^2$ decouples, and the $(t,x)$ block has the same
 algebraic structure as the BEC acoustic metric with $c_s \to v_F/\sqrt{2}$.
 This is the key structural simplification: \emph{all 1+1D Hawking
-calculations---WKB connection formula, Bogoliubov coefficients, dissipative
-corrections---apply directly} to the $(t,x)$ sector, with the transverse
+calculations (WKB connection formula, Bogoliubov coefficients, dissipative
+corrections) apply directly} to the $(t,x)$ sector, with the transverse
 greybody factor as the only genuinely new 2+1D effect.
 
 The quasi-1D approximation holds when the nozzle width $W$ satisfies
@@ -180,7 +180,7 @@ This block-diagonalization is formally proved in Lean~4
 \subsection{Bilayer graphene: approximate conformality}
 \label{sec:bilayer}
 
-Our primary target---the Dean group bilayer nozzle---uses \emph{bilayer}
+Our primary target (the Dean group bilayer nozzle) uses \emph{bilayer}
 graphene, which has quadratic (not linear) band touching and is not
 strictly conformal. However, in the hydrodynamic regime ($T \gg T_{\rm imp}$,
 $\omega \ll \Gamma_{\rm ee}$), the transport properties are governed by the
@@ -212,8 +212,8 @@ T_H = \frac{\hbar \kappa}{2\pi k_B}, \qquad
 \kappa = \left|\frac{dv}{dx}\right|_{\rm horizon},
 \label{eq:T_H}
 \end{equation}
-which is \emph{universal}---independent of the embedding dimension or the
-specific fluid---and assumes a stationary horizon. Bias voltage fluctuations
+which is \emph{universal} (independent of the embedding dimension or the
+specific fluid) and assumes a stationary horizon. Bias voltage fluctuations
 on experimental time scales ($\gtrsim \SI{1}{\micro\second}$) are
 adiabatically slow compared to the Hawking time $\tau_H = 1/\kappa \sim
 \SI{1}{\pico\second}$, so the stationarity assumption is well justified.
@@ -315,11 +315,11 @@ percent-level measurable rather than a formal refinement.
 
 The Hawking radiation manifests as excess current noise at frequencies
 $\omega \sim k_B T_H / \hbar \approx \SI{51}{\giga\hertz}$. We derive the
-noise PSD via two independent routes---Keldysh FDT and Landauer-B\"uttiker
-with Bogoliubov mixing---both yielding the same result
+noise PSD via two independent routes (Keldysh FDT and Landauer-B\"uttiker
+with Bogoliubov mixing), both yielding the same result
 (Sec.~\ref{sec:lean}).
 
-\textit{Keldysh route.}---The Callen-Welton
+\textit{Keldysh route.} The Callen-Welton
 FDT~\cite{CallenWelton1951} gives the symmetrized noise
 $S_I(\omega) = \hbar\omega\coth(\hbar\omega/2k_BT)\,\mathrm{Re}\,G(\omega)$.
 At a sonic horizon, pair creation replaces the thermal $\coth$ by the
@@ -327,7 +327,7 @@ mode-resolved distribution $F_u(\omega) = 1 + 2\Gamma(\omega)\,n_H(\omega)$,
 where $\Gamma(\omega) \leq 1$ is the greybody transmission
 factor~\cite{AndersonBFP2013}. The \emph{excess} over the vacuum floor is:
 
-\textit{Landauer route.}---B\"uttiker's multichannel noise
+\textit{Landauer route.} B\"uttiker's multichannel noise
 formula~\cite{Blanter2000}, generalized to Bogoliubov-mixing channels
 following Anantram and Datta~\cite{AnantramDatta1996}, gives the identical
 result. For a 2D conductor with $N_{\rm eff} = \sigma_Q h/(2e^2)$ effective
@@ -392,7 +392,7 @@ mode is open in the detection band. The block-diagonal binding
 $c_s = v_F/\sqrt{2}$ that lets all 1+1D WKB machinery apply per channel
 (via \texttt{DiracFluidWKB.toExactWKB}) is similarly verified, with
 the subluminal property $c_s < v_F$ shipped as
-\texttt{DiracFluidWKB.soundSpeed\_lt\_vF}---the algebraic foundation
+\texttt{DiracFluidWKB.soundSpeed\_lt\_vF}, the algebraic foundation
 of the more-robust-horizon claim (subluminal high-momentum modes
 cannot escape; cf.\ Sec.~\ref{sec:hawking}).
 
@@ -404,8 +404,8 @@ With the realistic $\Gamma(\omega) \approx \Gamma_0 \approx 0.99994$
 [Eq.~\eqref{eq:gamma0}], the Hawking signal $\Delta S_I \approx
 \SI{e-26}{\ampere\squared/\hertz}$ at the peak, sitting approximately
 two orders of magnitude below the thermal floor (Fig.~\ref{fig:spectrum}).
-The Hawking excess has a \emph{distinct spectral shape}---Planck at
-$T_H$---while the thermal background is white (frequency-independent in the
+The Hawking excess has a \emph{distinct spectral shape} (Planck at
+$T_H$) while the thermal background is white (frequency-independent in the
 hydrodynamic regime). Correlation analysis exploits this shape difference.
 
 \begin{figure}[t]
@@ -514,7 +514,7 @@ independent first-order dissipative coefficients:
 \item Shear viscosity $\eta$ (tensor sector)
 \item Charge conductivity $\sigma_Q$ (vector sector)
 \end{enumerate}
-This matches the 1+1D BEC count ${\rm count}(1) = 2$---a non-trivial
+This matches the 1+1D BEC count ${\rm count}(1) = 2$, a non-trivial
 coincidence, since the 1+1D formula arises from a scalar sector while the
 2+1D count involves tensor and vector sectors. The physical content is
 entirely different: BEC has bulk damping ($\gamma_1$) and flow-dependent
@@ -530,7 +530,7 @@ structure comes from cross-couplings between the shear, charge, and heat
 sectors that are absent in 1+1D.
 
 No closed-form counting formula analogous to ${\rm count}(N) =
-\lfloor(N{+}1)/2\rfloor + 1$ exists for 2+1D---one must enumerate tensor
+\lfloor(N{+}1)/2\rfloor + 1$ exists for 2+1D. One must enumerate tensor
 structures order by order.
 
 %% ================================================================
@@ -555,8 +555,8 @@ In the SK-EFT framework, this two-channel structure is natural: the retarded
 Green's functions for charge and energy currents are independent, with the
 CGL/FDR constraining only the \emph{noise spectrum} (Keldysh propagator),
 not the transport coefficients themselves. The framework ensures
-thermodynamic consistency---the second law is satisfied at each derivative
-order---but does not predict the value of $\sigma_Q$, which is a microscopic
+thermodynamic consistency (the second law is satisfied at each derivative
+order) but does not predict the value of $\sigma_Q$, which is a microscopic
 input.
 
 %% ================================================================
@@ -611,7 +611,7 @@ Reused (1+1D) & 109 of 119 available & 92\% unmodified \\
 
 The reused theorems span nine 1+1D BEC modules (AcousticMetric,
 HawkingUniversality, WKBConnection, WKBAnalysis, SecondOrderSK,
-CGLTransform, ThirdOrderSK, SKDoubling, KappaScaling) and required zero modifications---they
+CGLTransform, ThirdOrderSK, SKDoubling, KappaScaling) and required zero modifications. They
 are fully parametric in the sound speed, transport coefficients, and EFT
 cutoff scale. Of the 119~available theorems across these modules,
 109~(92\%) applied without modification, validating the SK-EFT framework's
@@ -652,14 +652,14 @@ would provide complementary detection channels.
 %% ================================================================
 \section{Conclusion}
 
-The convergence of three developments---the Dean group's electronic sonic
+The convergence of three developments (the Dean group's electronic sonic
 horizon, Majumdar~\textit{et~al.}'s precision transport data, and the
-maturity of the SK-EFT Lean framework---creates a concrete opportunity for
+maturity of the SK-EFT Lean framework) creates a concrete opportunity for
 an observation of analog Hawking radiation in an electronic system.
 The predicted temperature $T_H \approx \SI{2.4}{\kelvin}$ is nine orders
 of magnitude above BEC, the EFT is well-controlled ($D = 0.23$), and the
-corrected noise formula---derived from both Keldysh FDT and
-Landauer-B\"uttiker with Bogoliubov mixing---gives a signal roughly 1\%
+corrected noise formula (derived from both Keldysh FDT and
+Landauer-B\"uttiker with Bogoliubov mixing) gives a signal roughly 1\%
 of the thermal background, making detection statistics-limited only for
 greybody factors below ${\sim}10^{-3}$. Relative to BEC, graphene
 offers dramatically higher $T_H$ and subluminal dispersion but has a
@@ -671,7 +671,7 @@ two platforms are complementary rather than competing.
 The deeper theoretical finding is that for graphene, the \emph{dispersive}
 correction dominates the \emph{dissipative} correction by 11~orders of
 magnitude. The SK-EFT framework's contribution is therefore the systematic
-organization---transport counting, FDR constraints, formal verification---rather
+organization (transport counting, FDR constraints, formal verification) rather
 than a quantitative shift in $T_H$.  The 2+1D transport classification
 reveals a dramatically richer structure than 1+1D (${\sim}9$ coefficients at
 second order vs.\ 2), while the Wiedemann-Franz violation provides an
@@ -679,9 +679,9 @@ independent test of the two-channel SK-EFT structure against precision data.
 
 To our knowledge, no existing program combines systematic derivative
 expansion (SK-EFT), electronic analog gravity predictions, and
-machine-verified proofs. Related approaches---geometric analog gravity
+machine-verified proofs. Related approaches (geometric analog gravity
 in strained graphene~\cite{Iorio2012}, holographic transport via
-AdS/CFT~\cite{KSS2005}---provide complementary perspectives but do not
+AdS/CFT~\cite{KSS2005}) provide complementary perspectives but do not
 yield the device-specific noise spectrum predictions needed for
 experimental design.
 

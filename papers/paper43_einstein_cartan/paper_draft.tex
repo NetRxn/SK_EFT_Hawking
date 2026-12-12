@@ -36,7 +36,7 @@
 
 \begin{abstract}
 We extend the ADW emergent-gravity programme to Einstein-Cartan with
-non-zero torsion sourced by the fermion spin current --- the
+non-zero torsion sourced by the fermion spin current, the
 structural consequence of working with tetrads $e^{a}_{\mu}$ rather
 than the metric $g_{\mu\nu}$. Hehl-style EC theory gives the algebraic
 Cartan torsion equation $T^{a}_{\mu\nu} \propto \GN\cdot S^{a}_{\mu\nu}$;
@@ -94,7 +94,7 @@ torsion observational bounds: Kostelecký-Russell-Tasson
 We formalize the answer in the Lean~4 proof assistant: the prediction
 sits ~46 orders of magnitude below Kostelecký at all natural
 parameter points. The Wave~6 result is therefore not a structural
-surprise but a quantitative consistency check --- a non-trivial
+surprise but a quantitative consistency check, a non-trivial
 falsifiability anchor for the ADW emergent-gravity programme.
 
 \section{Microscopic torsion-amplitude prediction}
@@ -136,7 +136,7 @@ we define the EC match residual
   \label{eq:dTEC}
 \end{equation}
 which vanishes iff $\aEC = 1$ under positive
-$(\LambdaUV,\Nf,\nspin)$ --- the Wave~6 expression of Decision
+$(\LambdaUV,\Nf,\nspin)$, the Wave~6 expression of Decision
 Gate~E.2.
 
 \section{Decision-Gate-style observational bound}
@@ -198,7 +198,7 @@ precision:
   |\TEC|(\MPl,16,1) \;\simeq\; 2.05\times 10^{-77}\,\mathrm{GeV}.
 \end{equation}
 The headroom below the Kostelecký bound is therefore
-$\log_{10}(\TKost/|\TEC|) \simeq 45.7$ --- approximately~46 orders of
+$\log_{10}(\TKost/|\TEC|) \simeq 45.7$, approximately~46 orders of
 magnitude of consistency margin.
 
 \subsection{Cross-channel chained bound}
@@ -278,7 +278,7 @@ witness
 at $\aEC = 1$, the torsion amplitude equals $\GNem(\LambdaUV,\Nf,1)
 \cdot\nspin$. The Lean proof body invokes Wave~5's
 \texttt{gNMicroscopic\_at\_alpha\_one\_eq\_G\_N\_emerg}
-\cite{Roehm2026Wave5} by name --- a load-bearing P6 cross-module
+\cite{Roehm2026Wave5} by name, a load-bearing P6 cross-module
 bridge integrity per
 \texttt{feedback\_python\_lean\_refs\_drift.md}.
 
@@ -322,14 +322,14 @@ amplitude rather than via cancellation.
 $\nspin$, so any astrophysical environment with much higher spin
 density (e.g.\ inside neutron stars, $\nspin \sim m_{n}^{3} \sim
 10^{-3}\,\mathrm{GeV}^{3}$) would still produce
-$|\TEC| \sim 10^{-39}\,\mathrm{GeV}$ at $\MPl$ cutoff --- still
+$|\TEC| \sim 10^{-39}\,\mathrm{GeV}$ at $\MPl$ cutoff, still
 8 orders of magnitude below Kostelecký. Local environments do not
 alter the verdict.
 
 \item \emph{Inverse in $\Nf\,\LambdaUV^{2}$}: lowering the cutoff
 to TeV scales $\LambdaUV \sim 10^{3}\,\mathrm{GeV}$ amplifies
 $|\TEC|$ by $\sim 10^{32}$, but the prediction still sits at
-$\sim 10^{-45}\,\mathrm{GeV}$ --- safely below Kostelecký by 14
+$\sim 10^{-45}\,\mathrm{GeV}$, safely below Kostelecký by 14
 decades. The scenario does not produce observable torsion in any
 natural parameter regime.
 \end{enumerate}
@@ -342,7 +342,7 @@ gravity programme is observationally consistent at the macroscopic
 level (Wave~4 PPN observables, Wave~5 cosmological-constant
 reproduction in emergent form).
 
-\section{Method --- Lean formalization}
+\section{Method of Lean formalization}
 
 The module
 \texttt{lean/SKEFTHawking/EinsteinCartanExtension.lean}
@@ -365,7 +365,7 @@ biconditional). The proof of the main correctness-push theorem
 rearranges via \texttt{div\_lt\_div\_iff$_{0}$} and closes by
 combining \texttt{Real.pi\_lt\_d2}, the substantive expansion
 $10^{45} \geq 1$, and \texttt{mul\_lt\_mul\_of\_pos\_right}
-chaining --- all standard Mathlib monotonicity lemmas, no
+chaining, all standard Mathlib monotonicity lemmas, no
 heartbeat overrides, no \texttt{sorry}.
 
 \section{Conclusion}

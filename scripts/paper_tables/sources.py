@@ -68,6 +68,16 @@ def _escape_latex_text(s: str) -> str:
     return _re.sub(r'(?<!\\)([&_#%])', r'\\\1', s)
 
 
+def _table_prose(text: str) -> str:
+    """Typeset a registry label and its explanatory aside in a manuscript cell."""
+    import re
+
+    label, *asides = re.split(r'\s*(?:—|(?<!-)---(?!-))\s*', text)
+    if asides:
+        text = f"{label} ({', '.join(asides)})"
+    return _escape_latex_text(text)
+
+
 def correction_types() -> list[dict]:
     """The EFT correction hierarchy (Paper 2 Table 2). Each correction's
     scaling / frequency-dependence / spatial-parity. Static reference;
@@ -472,8 +482,8 @@ def pipeline_stages() -> list[dict]:
             # Stage names and gate text are machine-parsed prose; escape
             # LaTeX specials (& alignment tab, _ math-subscript) so the
             # rendered \input{} table compiles. See _escape_latex_text.
-            'name': _escape_latex_text(name),
-            'gate': _escape_latex_text(gate),
+            'name': _table_prose(name),
+            'gate': _table_prose(gate),
         })
 
     # COMPLETENESS ASSERTION — the parse must account for every stage the summary
@@ -601,7 +611,7 @@ def validation_checks() -> list[dict]:
         # that aborts pdflatex — it must be escaped even inside \texttt{}
         # (corrected 2026-06-10; the prior "document tolerates raw
         # underscores" assumption broke the Paper 15 compile entirely).
-        desc = _escape_latex_text(desc).replace('≤', r'$\leq$').replace('—', '---')
+        desc = _table_prose(desc).replace('≤', r'$\leq$')
         rows.append({
             'number': str(idx),
             # Check names are bare identifiers (e.g. paper_table); escape
