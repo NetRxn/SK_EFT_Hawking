@@ -116,10 +116,150 @@ def test_runner_owns_pytest_selection(repo, monkeypatch):
     assert len(seen) == 1 and "PYTEST_ADDOPTS" not in seen[0]
     assert seen[0]["SKEFT_REQUIRE_BROWSER"] == "1"
 
-def test_candidate_verifies_snapshot_before_readers_and_executes_notebooks():
-    commands = [argv for _, argv in verify_scope._merge_plan()]
+def test_full_backstop_verifies_snapshot_before_readers_and_executes_notebooks():
+    commands = [argv for _, argv in verify_scope._full_plan()]
     build = next(i for i, argv in enumerate(commands) if "scripts/slotctl.py" in argv)
     snapshot = next(i for i, argv in enumerate(commands) if "scripts/extract_lean_deps.py" in argv and "--check" in argv)
     readers = next(i for i, argv in enumerate(commands) if "scripts/validate.py" in argv)
     assert build < snapshot < readers
     assert any("notebook_exec" in argv and "--force-notebooks" in argv for argv in commands)
+
+
+def merge_commands(*paths):
+    steps, notices = verify_scope._plan(paths, merge=True)
+    assert not notices
+    commands = [argv for _, argv in steps]
+    for argv in commands:
+        if "pytest" in argv:
+            assert any(arg.startswith(("tests/", "scripts/tests/")) for arg in argv)
+    return [arg for argv in commands for arg in argv]
+
+
+def test_extractor_pr_275_requires_output_parity_and_cache_tests():
+    args = merge_commands("docs/counts.json", "docs/counts.tex",
+                          "lean/SKEFTHawking/ExtractDeps.lean", "lean/lean_deps.json.hash",
+                          "tests/test_extract_lean_deps.py")
+    assert {"formula_grounding", "native_decide_regression", "placeholder_not_cited"} <= set(args)
+    assert args.index("scripts/slotctl.py") < args.index("scripts/extract_lean_deps.py") < args.index("--graph")
+    assert {"--atlas", "--counts", "tests/test_extract_lean_deps.py", "axiom_closure_allowlist",
+            "tests/test_extraction_scope_hash.py::TestExtractionScopeHash"} <= set(args)
+    assert not any(a.startswith("tests/e2e") or a in {"notebook_exec", "paper_latex_compiles"} for a in args)
+
+
+def test_generated_metadata_uses_derivation_without_browser_or_paper_compile():
+    args = merge_commands("docs/counts.tex", "docs/counts.json", "docs/ATLAS_HEATMAP.md")
+    assert {"--counts", "--atlas"} <= set(args)
+    assert not any(a.startswith("tests/e2e") or a in {"paper_latex_compiles", "counts_fresh"} for a in args)
+
+
+@pytest.mark.parametrize("path", ["lean/lean_deps.json", "lean/atlas_view.json"])
+def test_graph_delta_adds_targeted_consumers(path):
+    args = merge_commands(path)
+    assert {"--atlas", "atlas_integrity", "tests/test_web_export_atlas.py",
+            "tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py"} <= set(args)
+    assert ("--graph" in args) == (path == "lean/lean_deps.json")
+    assert "tests/e2e" not in args
+
+
+@pytest.mark.parametrize("source", ["src/core/constants.py", "scripts/validate_helpers.py"])
+def test_atlas_registry_and_autogen_edits_recheck_derived_outputs(source):
+    args = merge_commands(source)
+    assert {"--atlas", "atlas_integrity", "tests/test_d5_graph_atlas.py", "native_decide_regression",
+            "formula_grounding", "placeholder_not_cited"} <= set(args)
+
+
+def test_mixed_delta_unions_consumers_and_avoids_duplicate_browser_runs():
+    ui = "scripts/templates/dashboard.html"
+    assert "tests/e2e" in merge_commands(ui)
+    args = merge_commands(ui, "lean/lean_deps.json", "notebooks/demo.ipynb", "papers/D1/paper.tex")
+    assert {"--graph", "tests/e2e", "notebook_exec", "paper_latex_compiles", "atlas_integrity"} <= set(args)
+    assert [arg for arg in args if arg.startswith("tests/e2e")] == ["tests/e2e"]
+
+
+@pytest.mark.parametrize("path", ["mystery", "scripts/unknown.py", "src/new_scope.py", "uv.lock",
+                                  "lean/unknown", "tests/conftest.py", "tests/test_removed.py"])
+def test_uncovered_path_blocks_an_otherwise_covered_merge(path):
+    with pytest.raises(ValueError, match="Explicit review"):
+        merge_commands("scripts/verify_scope.py", path)
+
+
+def commit_policy(repo):
+    git(repo, "switch", "-qc", "topic")
+    (repo / "AGENTS.md").write_text("policy")
+    git(repo, "add", "AGENTS.md")
+    git(repo, "commit", "-qm", "policy")
+
+
+def test_merge_plan_identifies_revisions_and_verifies_policy(repo, capsys):
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 2  # empty
+    commit_policy(repo)
+    assert verify_scope.main(["--merge-gate", "--since", "main", "--plan"]) == 0
+    out = capsys.readouterr().out
+    for ref in ("main", "HEAD"):
+        assert git(repo, "rev-parse", ref).stdout.decode().strip() in out
+    assert "tests/test_verify_scope.py" in out and "-p scripts.merge_pytest" in out
+    assert "tests/e2e" not in out
+    (repo / "untracked").touch()
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 2
+
+
+def test_merge_rejects_a_base_outside_candidate(repo):
+    commit_policy(repo)
+    git(repo, "switch", "-q", "main")
+    git(repo, "commit", "--allow-empty", "-qm", "advance")
+    git(repo, "switch", "-q", "topic")
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 2
+
+
+def test_merge_detects_moving_base(repo, monkeypatch):
+    commit_policy(repo)
+    original = subprocess.run
+
+    def change_base(command, **kwargs):
+        if command[0] == "uv":
+            return original(["git", "branch", "-f", "main", "HEAD"], cwd=repo)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(verify_scope.subprocess, "run", change_base)
+    assert verify_scope.main(["--merge-gate", "--since", "main"]) == 1
+
+
+@pytest.mark.parametrize("source,success", [
+    ("def test_present(): pass", True),
+    ("", False),
+    ("import pytest\npytest.skip('missing corpus', allow_module_level=True)", False),
+    ("import pytest\ndef test_unmeasured(): pytest.skip('no input')", False),
+])
+@pytest.mark.parametrize("use_directory", [False, True])
+def test_merge_requires_each_selected_target(tmp_path, monkeypatch, source, success, use_directory):
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).resolve().parents[1]))
+    monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
+    (tmp_path / "suite").mkdir()
+    (tmp_path / "suite/test_good.py").write_text("def test_good(): pass")
+    (tmp_path / "suite/test_subject.py").write_text(source)
+    args = ["suite"] if use_directory else ["suite/test_good.py", "suite/test_subject.py"]
+    result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "scripts.merge_pytest",
+                             *args], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == (0 if success else 1), result.stdout + result.stderr
+    if not success:
+        assert "test_subject.py" in result.stdout and "Unmeasured" in result.stdout
+
+
+@pytest.mark.parametrize("changed,exclude_pg", [
+    ("def extract_nodes(): return [1]\ndef write_graph_to_pg(): pass", True),
+    ("def extract_nodes(): return []\ndef write_graph_to_pg(): raise ValueError", False),
+    ("def extract_nodes(): return []\nPG_GRAPH_NAME = 'new'", False),
+])
+def test_graph_writer_is_required_unless_only_extractor_bodies_changed(repo, changed, exclude_pg, capsys):
+    path = repo / "scripts/build_graph.py"
+    path.parent.mkdir()
+    path.write_text("def extract_nodes(): return []\ndef write_graph_to_pg(): pass")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "base graph")
+    git(repo, "switch", "-qc", "topic")
+    path.write_text(changed)
+    git(repo, "commit", "-qam", "graph change")
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 0
+    out = capsys.readouterr().out
+    assert "tests/test_build_graph.py" in out
+    assert ("--deselect=tests/test_build_graph.py::TestPGWrite::" in out) == exclude_pg

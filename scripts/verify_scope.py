@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 from pathlib import Path
 import shlex
@@ -61,7 +62,48 @@ def _tree_state() -> dict:
     return source_state(REPO)
 
 
-def _merge_plan() -> list:
+def _commit(ref: str) -> str:
+    return _git("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}").decode().strip()
+
+
+def _merge_scope(since):
+    base = since or _base_ref()
+    if not base:
+        raise ValueError("No integration ref. Fetch the target and supply --since REF.")
+    head, target = _commit("HEAD"), _commit(base)
+    print(f"Merge candidate {head} against {base} ({target})")
+    if _git("status", "--porcelain=v1", "-z", "--untracked-files=all"):
+        raise ValueError("Commit the candidate and verify a clean checkout.")
+    if _git("merge-base", target, head).decode().strip() != target:
+        raise ValueError("Candidate does not include the target base. Update it before verification.")
+    paths = sorted(_paths("diff", "--no-renames", "--name-only", "-z", target, head, "--"))
+    if not paths:
+        raise ValueError("Empty candidate delta. Select the intended target with --since REF.")
+    for path in paths:
+        print(f"  {path!r}")
+    return (base, target, head), paths
+
+
+def _graph_extraction_only(paths, candidate):
+    """The live PG test writes synthetic rows, independent of file-backed extractors."""
+    source = "scripts/build_graph.py"
+    if source not in paths or "tests/test_build_graph.py" in paths:
+        return False
+
+    def outside_extractors(commit):
+        tree = ast.parse(_git("show", f"{commit}:{source}"))
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("extract_"):
+                node.body = []
+        return ast.dump(tree)
+
+    try:
+        return outside_extractors(candidate[1]) == outside_extractors(candidate[2])
+    except (ValueError, SyntaxError):
+        return False  # Missing or unreadable source retains the live test.
+
+
+def _full_plan() -> list:
     from validation._config import CI_SKIP
     excluded = [arg for check in sorted(CI_SKIP) for arg in ("--check", check)]
     return [
@@ -87,16 +129,27 @@ def _require_build_checkout() -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     select = parser.add_mutually_exclusive_group()
-    select.add_argument("--since", metavar="REF", help="include committed changes since the merge base")
+    parser.add_argument("--since", metavar="REF", help="base for change selection or scoped merge")
     select.add_argument("--profile", choices=PROFILES, action="append", help="run a workflow by name (repeatable)")
-    select.add_argument("--merge-gate", action="store_true", help="verify a clean merge candidate")
+    select.add_argument("--merge-gate", action="store_true", help="verify affected workflows on a clean candidate")
+    select.add_argument("--full-gate", action="store_true", help="opt in to the full integration backstop")
     parser.add_argument("--plan", action="store_true", help="print the commands without running them")
     args = parser.parse_args(argv)
     try:
         notices = []
+        candidate = None
+        if args.since is not None and (args.profile or args.full_gate):
+            raise ValueError("--since cannot narrow an explicit profile or the full backstop.")
         if args.merge_gate:
-            steps = _merge_plan()
-            print("Full merge candidate verification")
+            candidate, paths = _merge_scope(args.since)
+            steps, notices = _plan(paths, merge=True)
+            if not steps:
+                raise ValueError("Explicit review required. No checks selected.")
+            print("Scoped merge verification. Independent review is still required.")
+            print("Missing measurements, uncovered paths or revision changes require explicit review.")
+        elif args.full_gate:
+            steps = _full_plan()
+            print("Full integration backstop")
         elif args.profile:
             steps, notices = _plan([], args.profile)
             print("Requested workflows:", ", ".join(args.profile))
@@ -113,6 +166,11 @@ def main(argv: list[str] | None = None) -> int:
         commands = {}
         for label, args_list in steps:
             command = tuple(args_list)
+            if args.merge_gate and "pytest" in command:
+                command += ("-p", "scripts.merge_pytest")
+                if _graph_extraction_only(paths, candidate):
+                    command += ("--deselect=tests/test_build_graph.py::TestPGWrite::",)
+                    print("File-backed extractors changed. The synthetic database writer is unchanged.")
             if "scripts/validate.py" in command:
                 if "--candidate" not in command:
                     command += ("--iteration",)
@@ -122,13 +180,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {label}\n    {shlex.join(command)}")
         for notice in notices:
             print(f"  NOT CERTIFIED: {notice}")
-        if not args.merge_gate:
-            print("Scoped feedback. Full candidate certification requires --merge-gate.")
+        if not (args.merge_gate or args.full_gate):
+            print("Local feedback. Use --merge-gate on the clean candidate before integration.")
         if args.plan or not commands:
             return 0
         if any("scripts/slotctl.py" in cmd and "build" in cmd for cmd in commands):
             _require_build_checkout()
         before = _tree_state()
+        if candidate and (before["head"] != candidate[2] or before["changed_files"]):
+            raise ValueError("Candidate changed during selection.")
         failed = []
         for command, label in commands.items():
             print(f"\nRunning {label}", flush=True)
@@ -143,9 +203,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{label} — exit {result.returncode}, {time.monotonic() - start:.2f} s", flush=True)
             if result.returncode:
                 failed.append(label)
-                if "scripts/slotctl.py" in command:
+                if args.merge_gate or "scripts/slotctl.py" in command:
                     break
         after = _tree_state()
+        if candidate and _commit(candidate[0]) != candidate[1]:
+            failed.append("target base changed")
         if before != after:
             files = sorted(p for p in before["changed_files"].keys() | after["changed_files"].keys()
                            if before["changed_files"].get(p) != after["changed_files"].get(p))
