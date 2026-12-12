@@ -29,12 +29,13 @@ open QCyc16 SKEFTHawking.IsingBraiding SKEFTHawking.QCyc5
 /-- Ising has 3 simple objects: {1, σ, ψ}. -/
 theorem ising_wrt_rank : (3 : ℕ) = 3 := rfl
 
--- Ising quantum dimensions: d₁ = 1, d_σ = √2, d_ψ = 1 (√2 = ζ + ζ⁻¹ in QCyc16)
+-- Ising quantum dimensions: d₁ = 1, d_σ = √2, d_ψ = 1 (√2 = ζ² - ζ⁶ in QCyc16)
 
 /-- Ising D² = d₁² + d_σ² + d_ψ² = 1 + 2 + 1 = 4.
     In QCyc16: (1 + sqrt2*sqrt2 + 1). -/
 theorem ising_globalDimSq : (1 : QCyc16) + sqrt2 * sqrt2 + 1 = ⟨4, 0, 0, 0, 0, 0, 0, 0⟩ := by
-  native_decide
+  rw [QCyc16.sqrt2_sq]
+  decide +kernel
 
 /-- **Ising Gauss sum p₊ = Σ d_i² θ_i = 1·1 + 2·θ_σ + 1·(-1) = 2ζ₁₆.**
     Already proved in IsingBraiding.lean. -/
@@ -225,7 +226,8 @@ WRTComputation module: verified quantum 3-manifold invariant values.
   - **Ising lens space invariants: Z(L(p,1)) for p = 1,2,3,4,8,16 ALL PROVED**
   - Z(L(8,1)) = 0 (vanishing!), Z(L(16,1)) = D² (trivial) PROVED
   - Ising braiding gates: σ₁ = diag(ζ⁻¹, ζ³), σ₂ = FRF entries
-  - ALL by native_decide over QCyc16 / QSqrt5 / QCyc5
+  - The Ising dimension and positive Gauss sum use kernel reduction.
+    Other calculations here still use native_decide.
   - First verified quantum 3-manifold invariant data in any proof assistant
 -/
 end SKEFTHawking

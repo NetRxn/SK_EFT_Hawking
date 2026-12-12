@@ -180,7 +180,10 @@ theorem ribbon_pp_1 :
     |p₊| = 2, so p₊/|p₊| = ζ = e^{iπ/8}, giving c_top/8 = 1/16, c_top = 1/2. -/
 theorem gauss_sum :
     let p_plus := 1 + sqrt2 * sqrt2 * theta_sigma + theta_psi
-    p_plus = ⟨0, 2, 0, 0, 0, 0, 0, 0⟩ := by native_decide
+    p_plus = ⟨0, 2, 0, 0, 0, 0, 0, 0⟩ := by
+  dsimp only
+  rw [QCyc16.sqrt2_sq]
+  decide +kernel
 
 /-! ## 8. Hopf Link Invariant
 

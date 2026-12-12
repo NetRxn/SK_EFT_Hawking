@@ -60,9 +60,11 @@ just coincidence-spotting?":
 - **The anomaly-phase character μ₁₆** (`AnomalyPhaseCharacter.lean`): the explicit finite map
   `e^{2πiν/16} ∈ μ₁₆` realizing the shared ℤ₁₆ as 16th roots of unity, with the genuine
   central-charge → phase relation `anomalyPhase ν = e^{2πi·c₋(ν)/8}` (Vafa form, label level).
-  The *deep* Gauss-sum link `p₊ = D·e^{2πic₋/8}` to a concrete MTC is **native_decide-purity-
-  blocked** (the repo's Ising `p₊=2ζ₁₆` would give the ν=1 realization but carries
-  `Lean.ofReduceBool`; a kernel-pure `QCyc16` Gauss sum would unlock it).
+  The concrete Ising calculation uses the squared dimensions and twists in `QCyc16`.
+  Kernel reduction gives `D² = 4` and `p₊ = 2ζ₁₆`. Evaluating the reduced coefficients at
+  `exp(πi/8)` and dividing by the positive dimension gives `anomalyPhase 1`.
+  `AnomalyPhase.anomalyPhase_eq_isingPhase_iff` selects precisely `ν ≡ 1 (mod 16)`.
+  This example leaves the general modular-category formula and the geometric Smith map open.
 - **The CONDITIONAL common origin** (`CommonOrigin.lean`, W5): the four 16s are now images of ONE
   *genuine* ℤ₁₆ — the Pin⁺ bordism group `Omega4PinPlusBordism` (a real `Quotient`, `≃+ ZMod 16`,
   `[RP⁴]` of *exact* order 16, Kirby–Taylor 1990) — under explicit maps, with **Rokhlin and Kitaev
