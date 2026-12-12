@@ -110647,6 +110647,78 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.dense_tests",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.existsUnique",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.exists_nonzero_test",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.form_bound",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.form_ofTest",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.gradient_inner",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.norm_sq_ofTest",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellExterior.solution_estimate",
+      "module": "SKEFTHawking.MagnetizedTorus.MaxwellExterior",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellInverse.EnergyCore.dense",
       "module": "SKEFTHawking.MagnetizedTorus.MaxwellInverse",
       "atlas_kind": "TRUE",
@@ -110707,7 +110779,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellInverse.existsUnique_of_uniform_lower_bound",
@@ -110716,7 +110788,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.MagnetizedTorus.MaxwellInverse.weighted_referencePair",
@@ -239119,7 +239191,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 25923,
+    "theorem_nodes": 25931,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -239130,7 +239202,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 405,
-      "TRUE:PROVED": 25518,
+      "TRUE:PROVED": 25526,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,

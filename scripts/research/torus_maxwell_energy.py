@@ -53,6 +53,24 @@ def check():
     assert (u.T * perturbed * load)[0] != (u.T * load)[0]
     print("PASS skew control: equal diagonal energies, different polarized weak problems")
 
+    # Extend both amplitudes by zero beyond |r|, |z| ≤ 1. The squared factors make
+    # the extensions C¹ across all four seams. The amplitude can be nonzero on the axis.
+    a = (1 - r**2)**2 * (1 - z**2)**2
+    v = (1 + z) * a
+    assert a.subs({r: 0, z: 0}) == 1
+    assert rectangle(terms(1, a, a)[0]) == Rational(1216, 4725)
+
+    # Use k = 2 + z on the support, and 2 elsewhere. This is a bounded measurable
+    # coefficient with positive lower bound 1 on the full half-plane.
+    def normalized_gradient(f):
+        return r**Rational(1, 2) * Matrix([2*f + r*diff(f, r), r*diff(f, z)])
+
+    pairing = (2 + z) * normalized_gradient(a).dot(normalized_gradient(v))
+    physical = terms(2 + z, a, v)[0]
+    assert simplify(pairing - physical) == 0
+    assert rectangle(physical) == Rational(9376, 17325)
+    print("PASS exterior energy space: nonzero axis amplitude and exact polarized L² pairing")
+
 
 if __name__ == "__main__":
     check()
