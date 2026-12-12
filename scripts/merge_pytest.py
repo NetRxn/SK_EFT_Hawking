@@ -10,6 +10,11 @@ def pytest_configure(config):
 class _Coverage:
     def __init__(self, config):
         self.targets = set(config.args)
+        # A passing sibling must not conceal a changed file that now collects zero cases.
+        for arg in config.args:
+            directory = Path(arg)
+            if directory.is_dir():
+                self.targets.update(p.as_posix() for p in directory.rglob("test_*.py"))
         self.skipped = set()
 
     def pytest_collectreport(self, report):
@@ -27,7 +32,7 @@ class _Coverage:
                 self.targets.discard("::".join(parts[:end]))
 
     def pytest_sessionfinish(self, session, exitstatus):
-        missing = set() if session.config.option.collectonly else self.targets
+        missing = self.targets
         if exitstatus == 0 and (missing or self.skipped):
             print("Explicit review required. Unmeasured pytest inputs:",
                   ", ".join(sorted(missing | self.skipped)))

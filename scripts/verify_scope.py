@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 from pathlib import Path
 import shlex
@@ -83,6 +84,25 @@ def _merge_scope(since):
     return (base, target, head), paths
 
 
+def _graph_extraction_only(paths, candidate):
+    """The live PG test writes synthetic rows, independent of file-backed extractors."""
+    source = "scripts/build_graph.py"
+    if source not in paths or "tests/test_build_graph.py" in paths:
+        return False
+
+    def outside_extractors(commit):
+        tree = ast.parse(_git("show", f"{commit}:{source}"))
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef) and node.name.startswith("extract_"):
+                node.body = []
+        return ast.dump(tree)
+
+    try:
+        return outside_extractors(candidate[1]) == outside_extractors(candidate[2])
+    except (ValueError, SyntaxError):
+        return False  # Missing or unreadable source retains the live test.
+
+
 def _full_plan() -> list:
     from validation._config import CI_SKIP
     excluded = [arg for check in sorted(CI_SKIP) for arg in ("--check", check)]
@@ -148,6 +168,9 @@ def main(argv: list[str] | None = None) -> int:
             command = tuple(args_list)
             if args.merge_gate and "pytest" in command:
                 command += ("-p", "scripts.merge_pytest")
+                if _graph_extraction_only(paths, candidate):
+                    command += ("--deselect=tests/test_build_graph.py::TestPGWrite::",)
+                    print("File-backed extractors changed. The synthetic database writer is unchanged.")
             if "scripts/validate.py" in command:
                 if "--candidate" not in command:
                     command += ("--iteration",)

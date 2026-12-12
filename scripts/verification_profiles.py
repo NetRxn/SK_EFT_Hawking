@@ -104,10 +104,11 @@ _POLICY = {
 }
 _GRAPH_DATA = {"lean/lean_deps.json", "lean/atlas_view.json", "docs/ATLAS_HEATMAP.md"}
 _GRAPH_CODE = {"scripts/atlas_view.py", "scripts/atlas_heatmap.py", "scripts/export_web_atlas.py",
-               "scripts/graph_integrity.py", "scripts/build_graph.py"}
+               "scripts/graph_integrity.py", "scripts/build_graph.py", "src/core/constants.py",
+               "scripts/validate_helpers.py", "scripts/validation/checks/graph_atlas.py"}
 _GRAPH_CONSUMERS = {
     "tests/test_graph_integrity.py", "tests/test_atlas_view.py",
-    "tests/test_graph_dashboard.py", "tests/test_web_export_atlas.py",
+    "tests/test_graph_dashboard.py", "tests/test_web_export_atlas.py", "tests/test_d5_graph_atlas.py",
     "tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py",
 }
 _COUNTS = {"docs/counts.json", "docs/counts.tex", "scripts/update_counts.py"}
@@ -153,7 +154,8 @@ def plan(paths, profiles=(), *, merge=False):
             if path in _ENVIRONMENT or path.startswith(("rust/", "lean/NavierStokes")):
                 review.append(path)
                 continue
-            if path.startswith(("tests/", "scripts/tests/")) and not (ROOT / path).is_file():
+            if (path.startswith(("tests/", "scripts/tests/", PLUGIN_TESTS + "/"))
+                    and not (ROOT / path).is_file()):
                 review.append(path)
                 continue
             if path.startswith("src/") and matched == {"notebooks"} and not (
@@ -180,6 +182,7 @@ def plan(paths, profiles=(), *, merge=False):
                 continue
             if path in _EXTRACTOR:
                 active.add("lean-deep")
+                tests.add("tests/test_extraction_scope_hash.py::TestExtractionScopeHash")
                 if path.startswith("scripts/"):
                     checks.update(("architecture_inventory_fresh", "module_census_fresh"))
                 continue
@@ -275,6 +278,13 @@ def plan(paths, profiles=(), *, merge=False):
         raise ValueError(f"Explicit review required for {reason}. Identify affected checks before merging.")
     if "lean-deep" in active:
         active.add("lean")
+    if merge:
+        # Preserve the deterministic soundness checks also used by pre-commit on main.
+        if "lean-deep" in active or paths & {"src/core/formulas.py", "src/core/constants.py",
+                                             "scripts/validation/_config.py", "scripts/validate_helpers.py"}:
+            checks.update(("formula_grounding", "native_decide_regression", "placeholder_not_cited"))
+        if "papers" in active:
+            checks.add("placeholder_not_cited")
     for name in active:
         selected = _TESTS.get(name, ())
         if merge and name == "lean-deep" and not paths & _EXTRACTOR:
@@ -333,7 +343,7 @@ def plan(paths, profiles=(), *, merge=False):
             if force_notebooks and "notebook_exec" in selected:
                 flags.append("--force-notebooks")
             steps.append((", ".join(sorted(selected)), [*uv_python, "scripts/validate.py", *args, *flags]))
-    if "lean" in active and "lean-deep" not in active:
+    if not merge and "lean" in active and "lean-deep" not in active:
         notices.append("Lean source checks do not elaborate proofs. Use diagnostics in the matching "
                        "prepared editor or leased slot; use the deep Lean workflow for build evidence.")
     if not merge:

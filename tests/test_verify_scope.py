@@ -139,8 +139,10 @@ def test_extractor_pr_275_requires_output_parity_and_cache_tests():
     args = merge_commands("docs/counts.json", "docs/counts.tex",
                           "lean/SKEFTHawking/ExtractDeps.lean", "lean/lean_deps.json.hash",
                           "tests/test_extract_lean_deps.py")
+    assert {"formula_grounding", "native_decide_regression", "placeholder_not_cited"} <= set(args)
     assert args.index("scripts/slotctl.py") < args.index("scripts/extract_lean_deps.py") < args.index("--graph")
-    assert {"--atlas", "--counts", "tests/test_extract_lean_deps.py", "axiom_closure_allowlist"} <= set(args)
+    assert {"--atlas", "--counts", "tests/test_extract_lean_deps.py", "axiom_closure_allowlist",
+            "tests/test_extraction_scope_hash.py::TestExtractionScopeHash"} <= set(args)
     assert not any(a.startswith("tests/e2e") or a in {"notebook_exec", "paper_latex_compiles"} for a in args)
 
 
@@ -157,6 +159,13 @@ def test_graph_delta_adds_targeted_consumers(path):
             "tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py"} <= set(args)
     assert ("--graph" in args) == (path == "lean/lean_deps.json")
     assert "tests/e2e" not in args
+
+
+@pytest.mark.parametrize("source", ["src/core/constants.py", "scripts/validate_helpers.py"])
+def test_atlas_registry_and_autogen_edits_recheck_derived_outputs(source):
+    args = merge_commands(source)
+    assert {"--atlas", "atlas_integrity", "tests/test_d5_graph_atlas.py", "native_decide_regression",
+            "formula_grounding", "placeholder_not_cited"} <= set(args)
 
 
 def test_mixed_delta_unions_consumers_and_avoids_duplicate_browser_runs():
@@ -221,13 +230,36 @@ def test_merge_detects_moving_base(repo, monkeypatch):
     ("import pytest\npytest.skip('missing corpus', allow_module_level=True)", False),
     ("import pytest\ndef test_unmeasured(): pytest.skip('no input')", False),
 ])
-def test_merge_requires_each_selected_target(tmp_path, monkeypatch, source, success):
+@pytest.mark.parametrize("use_directory", [False, True])
+def test_merge_requires_each_selected_target(tmp_path, monkeypatch, source, success, use_directory):
     monkeypatch.setenv("PYTHONPATH", str(Path(__file__).resolve().parents[1]))
     monkeypatch.delenv("PYTEST_ADDOPTS", raising=False)
-    (tmp_path / "test_good.py").write_text("def test_good(): pass")
-    (tmp_path / "test_subject.py").write_text(source)
+    (tmp_path / "suite").mkdir()
+    (tmp_path / "suite/test_good.py").write_text("def test_good(): pass")
+    (tmp_path / "suite/test_subject.py").write_text(source)
+    args = ["suite"] if use_directory else ["suite/test_good.py", "suite/test_subject.py"]
     result = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "scripts.merge_pytest",
-                             "test_good.py", "test_subject.py"], cwd=tmp_path, capture_output=True, text=True)
+                             *args], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == (0 if success else 1), result.stdout + result.stderr
     if not success:
         assert "test_subject.py" in result.stdout and "Unmeasured" in result.stdout
+
+
+@pytest.mark.parametrize("changed,exclude_pg", [
+    ("def extract_nodes(): return [1]\ndef write_graph_to_pg(): pass", True),
+    ("def extract_nodes(): return []\ndef write_graph_to_pg(): raise ValueError", False),
+    ("def extract_nodes(): return []\nPG_GRAPH_NAME = 'new'", False),
+])
+def test_graph_writer_is_required_unless_only_extractor_bodies_changed(repo, changed, exclude_pg, capsys):
+    path = repo / "scripts/build_graph.py"
+    path.parent.mkdir()
+    path.write_text("def extract_nodes(): return []\ndef write_graph_to_pg(): pass")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "base graph")
+    git(repo, "switch", "-qc", "topic")
+    path.write_text(changed)
+    git(repo, "commit", "-qam", "graph change")
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 0
+    out = capsys.readouterr().out
+    assert "tests/test_build_graph.py" in out
+    assert ("--deselect=tests/test_build_graph.py::TestPGWrite::" in out) == exclude_pg
