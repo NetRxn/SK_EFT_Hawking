@@ -187,3 +187,84 @@ def tex_escaped_name_pattern(name: str) -> re.Pattern:
     disturb any other backslash in the source.
     """
     return re.compile(re.escape(name).replace("_", r"(?:\\_|_)"))
+
+
+_EM_DASH_RE = re.compile(r"(?<!-)---(?!-)|—|(?<!\\)(?:\\\\)*\\textemdash(?![A-Za-z@])")
+
+
+#: LaTeX control sequences that contribute NOTHING to the rendered abstract: pure
+#: markup, cross-referencing and spacing. Their ARGUMENT still counts — `\textit{foo}`
+#: renders as `foo` — so only the command token is removed.
+_ABSTRACT_INVISIBLE_MACROS = frozenset({
+    "textit", "textbf", "texttt", "textrm", "textsf", "textsc", "emph", "mbox",
+    "text", "mathrm", "mathbf", "mathit", "mathcal", "mathbb", "operatorname",
+    "label", "noindent", "protect", "ensuremath", "left", "right", "big", "Big",
+    "bigl", "bigr", "Bigl", "Bigr", "displaystyle", "textstyle", "vspace", "hspace",
+    "small", "footnotesize", "normalsize", "par", "linebreak", "newline",
+})
+
+#: LaTeX escapes for characters that ARE one rendered character.
+_ABSTRACT_LITERAL_ESCAPES = {
+    r"\%": "%", r"\&": "&", r"\_": "_", r"\$": "$", r"\#": "#",
+    r"\{": "{", r"\}": "}", r"\~": "~", r"\^": "^",
+}
+
+_ABSTRACT_ENV_RE = re.compile(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", re.S)
+_MACRO_RE = re.compile(r"\\([A-Za-z]+)\*?")
+
+
+def declared_abstract_ceiling(metadata: dict):
+    """Return (declaration, unit, limit), or None for a venue without a declared limit."""
+    if not isinstance(metadata, dict):
+        raise ValueError("bundle metadata must be an object")
+    target = metadata.get("length_target")
+    if target is None:
+        return None
+    if not isinstance(target, dict):
+        raise ValueError("length_target must be an object")
+    if "abstract_ceiling" not in target:
+        return None
+    spec = target["abstract_ceiling"]
+    if not isinstance(spec, dict):
+        raise ValueError("abstract ceiling must be an object")
+    unit = spec.get("unit", "characters")
+    limit = spec.get("ceiling")
+    if unit not in ("characters", "words") or type(limit) is not int or limit <= 0:
+        raise ValueError("expected a positive integer ceiling in words or characters")
+    return spec, unit, limit
+
+
+def abstract_plain_text(tex_body: str) -> str | None:
+    """The `abstract` environment reduced to a RENDERED-LENGTH PROXY, or `None`.
+
+    ⚠️ **This is a proxy, and saying so is part of the check's contract.** The only
+    authoritative count is the one the publisher's own submission form performs on the
+    typeset abstract. What this does:
+
+    * takes the `abstract` environment, minus LaTeX comments;
+    * drops pure-markup control sequences (`\\textit`, `\\label`, sizing, `\\left`)
+      while KEEPING their arguments, because `\\textit{foo}` renders as `foo`;
+    * collapses every OTHER control sequence to a single character, because a macro
+      like `\\alpha`, `\\kappa` or a project shorthand like `\\Thawk` typesets as
+      roughly one glyph — counting `\\Thawk` as six characters would inflate a
+      symbol-dense abstract past a limit it actually meets;
+    * unescapes `\\%`, `\\_`, … to the one character each renders as;
+    * removes braces and math delimiters, and collapses whitespace runs to one space.
+
+    **The proxy's error is bounded and small relative to the verdicts it drives.** The
+    corpus measurement on 2026-08-15 found the letter abstracts at 2.1–4.7× their
+    declared ceiling; no plausible per-macro error changes those verdicts. A bundle
+    landing within a few percent of its ceiling should be confirmed by hand — the
+    detail line prints the measured value so that is possible without re-deriving it.
+    """
+    m = _ABSTRACT_ENV_RE.search(_strip_tex_comments(tex_body))
+    if not m:
+        return None
+    s = m.group(1)
+    for esc, lit in _ABSTRACT_LITERAL_ESCAPES.items():
+        s = s.replace(esc, "\x00" + lit + "\x00")   # park it out of macro reach
+    s = _MACRO_RE.sub(
+        lambda mo: "" if mo.group(1) in _ABSTRACT_INVISIBLE_MACROS else "x", s)
+    s = s.replace("\x00", "")
+    s = re.sub(r"[{}$]|\\[()\[\]]|\\\\", " ", s)
+    return re.sub(r"\s+", " ", s).strip()

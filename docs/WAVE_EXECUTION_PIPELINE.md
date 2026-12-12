@@ -296,7 +296,8 @@ Write tests in `tests/test_<domain>.py` for every new `src/` module, covering:
 - **Sanity bounds** — e.g. if δ < 10⁻³ then shots_needed > 10⁴
 
 ```bash
-uv run python -m pytest -q          # both suites: repo tests + skeft-qa plugin guards
+uv run python scripts/verify_scope.py    # change-selected iteration checks
+uv run python -m pytest -q               # deterministic default collection
 uv run python -m pytest tests/ -v   # repo only
 ```
 
@@ -955,7 +956,8 @@ Paper **submission** is gated on human verification via the provenance dashboard
 
 ```bash
 # Run from the SK_EFT_Hawking/ root
-uv run python -m pytest -q                      # both suites (repo + plugin guards)
+uv run python scripts/verify_scope.py --plan    # inspect the change-selected iteration checks
+uv run python -m pytest -q                      # deterministic default collection
 uv run python scripts/validate.py               # whole suite (--list to enumerate)
 uv run python scripts/validate.py --check <name>
 uv run python scripts/review_figures.py         # figures + structural checks

@@ -19,23 +19,23 @@
 \title{Formally Verified Braided Modular Tensor Categories\\and Knot Invariants in Lean~4}
 
 \author{John Roehm}
-\date{Draft --- April 2026}
+\date{Draft, April 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-We present a machine-checked formalization of braided modular tensor categories (MTCs), categorical knot invariants, and topological quantum field theory (TQFT) partition functions in Lean~4 with Mathlib. We construct verified instances of the Ising and Fibonacci MTCs---including complete F-symbol data, pentagon and hexagon equations, ribbon conditions, and S-matrix unitarity---all proved by \nativedecide{} over custom decidable algebraic number fields. As applications, we compute verified knot invariants from categorical data: the trefoil evaluates to $-1$ (normalized Reshetikhin--Turaev invariant in the Ising MTC). We further verify TQFT partition functions on surfaces of genus $g = 0, 1, 2$ for both Ising and Fibonacci theories, and extend to SU(3)$_k$ fusion categories at levels $k=1,2$, including a verified Fibonacci subcategory within SU(3)$_2$. The formalization comprises 4049 machine-checked theorems across 170 Lean modules with zero \sorry{} in the paper14 modules (one residual \sorry{} elsewhere in the project, in \lean{CenterFunctorZ2Equiv.lean}, is out of scope for this paper). A general modularity theorem proves $\det S \neq 0 \Rightarrow Z_2(\mathcal{C}) = \mathrm{Vec}$ as abstract linear algebra and is instantiated for SU(2)$_1$, SU(2)$_2$ (Ising), and Fibonacci. The Müger center is formalized as a full subcategory \texttt{MugerCenter C := ObjectProperty.FullSubcategory (IsTransparent C)} carrying the canonical \texttt{SymmetricCategory} instance. Frobenius-Perron dimensions are derived from fusion matrices via an eigenvector certificate (avoiding the unproved general Perron-Frobenius theorem upstream), and the categorical dimension formula $D^2(Z(\mathcal{C})) = D^2(\mathcal{C})^2$ is verified for both abelian (toric code, $4 = 2^2$) and non-abelian ($D(S_3)$, $36 = 6^2$) Drinfeld centers. The decidable number field technique---representing elements of $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{5})$, $\mathbb{Q}(\zeta_5)$, $\mathbb{Q}(\zeta_{16})$, and other algebraic extensions as rational coefficient tuples with computable arithmetic---is broadly applicable beyond MTCs.
+We present a machine-checked formalization of braided modular tensor categories (MTCs), categorical knot invariants, and topological quantum field theory (TQFT) partition functions in Lean~4 with Mathlib. We construct verified instances of the Ising and Fibonacci MTCs, including complete F-symbol data, pentagon and hexagon equations, ribbon conditions, and S-matrix unitarity, all proved by \nativedecide{} over custom decidable algebraic number fields. As applications, we compute verified knot invariants from categorical data: the trefoil evaluates to $-1$ (normalized Reshetikhin--Turaev invariant in the Ising MTC). We further verify TQFT partition functions on surfaces of genus $g = 0, 1, 2$ for both Ising and Fibonacci theories, and extend to SU(3)$_k$ fusion categories at levels $k=1,2$, including a verified Fibonacci subcategory within SU(3)$_2$. The formalization comprises 4049 machine-checked theorems across 170 Lean modules with zero \sorry{} in the paper14 modules (one residual \sorry{} elsewhere in the project, in \lean{CenterFunctorZ2Equiv.lean}, is out of scope for this paper). A general modularity theorem proves $\det S \neq 0 \Rightarrow Z_2(\mathcal{C}) = \mathrm{Vec}$ as abstract linear algebra and is instantiated for SU(2)$_1$, SU(2)$_2$ (Ising), and Fibonacci. The Müger center is formalized as a full subcategory \texttt{MugerCenter C := ObjectProperty.FullSubcategory (IsTransparent C)} carrying the canonical \texttt{SymmetricCategory} instance. Frobenius-Perron dimensions are derived from fusion matrices via an eigenvector certificate (avoiding the unproved general Perron-Frobenius theorem upstream), and the categorical dimension formula $D^2(Z(\mathcal{C})) = D^2(\mathcal{C})^2$ is verified for both abelian (toric code, $4 = 2^2$) and non-abelian ($D(S_3)$, $36 = 6^2$) Drinfeld centers. The decidable number field technique (representing elements of $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{5})$, $\mathbb{Q}(\zeta_5)$, $\mathbb{Q}(\zeta_{16})$, and other algebraic extensions as rational coefficient tuples with computable arithmetic) is broadly applicable beyond MTCs.
 \end{abstract}
 
 % ============================================================
 \section{Introduction}
 \label{sec:intro}
 
-Modular tensor categories (MTCs) provide the mathematical foundation for topological quantum computation, encoding the algebraic data of anyon braiding, fusion, and topological invariants~\cite{kitaev2006,rowell2009}. Despite their central role, no formalization of MTCs, their coherence conditions (pentagon and hexagon equations), or derived invariants (knot polynomials, TQFT partition functions) has existed in any proof assistant---Lean, Coq, Agda, or Isabelle---prior to this work.
+Modular tensor categories (MTCs) provide the mathematical foundation for topological quantum computation, encoding the algebraic data of anyon braiding, fusion, and topological invariants~\cite{kitaev2006,rowell2009}. Despite their central role, no formalization of MTCs, their coherence conditions (pentagon and hexagon equations), or derived invariants (knot polynomials, TQFT partition functions) has existed in any proof assistant (Lean, Coq, Agda, or Isabelle) prior to this work.
 
-This gap matters for three reasons. First, the algebraic data defining an MTC (F-symbols, R-matrices, S-matrices) involves intricate identities over algebraic number fields where manual verification is error-prone. Our formalization caught a real convention mismatch in the Ising F-symbols that would have propagated undetected through pen-and-paper analysis. Second, Microsoft's Majorana~1 topological quantum processor (February 2025) has generated controversy about the experimental realization of topological qubits, making independently verified mathematical foundations more valuable. Third, the categorical infrastructure we develop---\lean{PivotalCategory}, \lean{RibbonCategory}, \lean{FusionCategoryData}, \lean{ModularTensorData}---fills gaps explicitly listed as ``future work'' in Mathlib's \lean{Rigid.Basic} module.
+This gap matters for three reasons. First, the algebraic data defining an MTC (F-symbols, R-matrices, S-matrices) involves intricate identities over algebraic number fields where manual verification is error-prone. Our formalization caught a real convention mismatch in the Ising F-symbols that would have propagated undetected through pen-and-paper analysis. Second, Microsoft's Majorana~1 topological quantum processor (February 2025) has generated controversy about the experimental realization of topological qubits, making independently verified mathematical foundations more valuable. Third, the categorical infrastructure we develop (\lean{PivotalCategory}, \lean{RibbonCategory}, \lean{FusionCategoryData}, \lean{ModularTensorData}) fills gaps explicitly listed as ``future work'' in Mathlib's \lean{Rigid.Basic} module.
 
 Our contributions are:
 \begin{enumerate}
@@ -161,7 +161,7 @@ The Reshetikhin--Turaev (RT) construction assigns to each braid $\beta \in B_n$ 
 \label{fig:knots}
 \end{figure}
 
-The trefoil knot, represented as the closure of $\sigma_1^3 \in B_2$, evaluates to $-1$ (normalized RT invariant) in the Ising MTC---computed from categorical data in Lean~4 (\lean{IsingBraiding.lean}). The figure-eight knot trace is computed in \lean{FigureEightKnot.lean} via a 3-strand braid representation, yielding a specific value in $\mathbb{Q}(\zeta_{16})$.
+The trefoil knot, represented as the closure of $\sigma_1^3 \in B_2$, evaluates to $-1$ (normalized RT invariant) in the Ising MTC, computed from categorical data in Lean~4 (\lean{IsingBraiding.lean}). The figure-eight knot trace is computed in \lean{FigureEightKnot.lean} via a 3-strand braid representation, yielding a specific value in $\mathbb{Q}(\zeta_{16})$.
 
 % ============================================================
 \section{TQFT Partition Functions}
@@ -187,9 +187,9 @@ We verify this formula for the Ising MTC ($d = (1, \sqrt{2}, 1)$, $D^2 = 4$) and
 
 We extend beyond SU(2)$_k$ to a formalization of SU(3)$_k$ fusion categories, at levels $k=1$ and $k=2$.
 
-\textbf{SU(3)$_1$} has 3 simple objects---vacuum, fundamental $f$, and conjugate $\bar{f}$---forming the $\Zn{3}$ fusion ring. All quantum dimensions equal 1 (invertible objects). Commutativity, associativity, and charge conjugation are verified by \nativedecide{} in \lean{SU3kFusion.lean}.
+\textbf{SU(3)$_1$} has 3 simple objects (vacuum, fundamental $f$, and conjugate $\bar{f}$) forming the $\Zn{3}$ fusion ring. All quantum dimensions equal 1 (invertible objects). Commutativity, associativity, and charge conjugation are verified by \nativedecide{} in \lean{SU3kFusion.lean}.
 
-\textbf{SU(3)$_2$} has 6 simple objects with quantum dimensions $(1, \varphi, \varphi, 1, 1, \varphi)$ where $\varphi$ is the golden ratio. The adjoint representation $\tau$ satisfies the Fibonacci fusion rule $\tau \otimes \tau = \mathbf{1} \oplus \tau$---the subcategory $\{\mathbf{1}, \tau\}$ is equivalent to the Fibonacci MTC. The simple currents $\{\mathbf{1}, s, \bar{s}\}$ form a $\Zn{3}$ subgroup. All 36 fusion coefficients, commutativity, and associativity are verified by \nativedecide{}.
+\textbf{SU(3)$_2$} has 6 simple objects with quantum dimensions $(1, \varphi, \varphi, 1, 1, \varphi)$ where $\varphi$ is the golden ratio. The adjoint representation $\tau$ satisfies the Fibonacci fusion rule $\tau \otimes \tau = \mathbf{1} \oplus \tau$. The subcategory $\{\mathbf{1}, \tau\}$ is equivalent to the Fibonacci MTC. The simple currents $\{\mathbf{1}, s, \bar{s}\}$ form a $\Zn{3}$ subgroup. All 36 fusion coefficients, commutativity, and associativity are verified by \nativedecide{}.
 
 \begin{figure}[h]
 \centering
@@ -220,7 +220,7 @@ proved by lifting the transparency witness through the faithful inclusion functo
 
 \subsection{Direction~1 of the Müger equivalence (det $S \neq 0 \Rightarrow Z_2 = \mathrm{Vec}$)}
 
-We prove the data-level Direction~1 of Müger's Corollary~2.16: for any \lean{PreModularData} over an integral domain, $\det S \neq 0$ implies the Müger center contains only the vacuum. The proof is pure linear algebra: if a non-vacuum row $S_i$ is proportional to the vacuum row $S_0$, the determinant vanishes (\lean{det\_ne\_zero\_no\_proportional\_rows} from \lean{ModularityTheorem.lean}). The \lean{PreModularData.modularImpliesMugerTrivial\_proof} theorem packages this for general data, instantiated for SU(2)$_1$, SU(2)$_2$ (Ising), and Fibonacci. Direction~2 ($Z_2 = \mathrm{Vec} \Rightarrow \det S \neq 0$) requires Müger Lemma~2.15 ($S^2 = \dim(\mathcal{C}) \cdot C$) and is left for future work---the categorical infrastructure (pivotal/spherical/trace, Verlinde formula) it needs is absent from any proof assistant.
+We prove the data-level Direction~1 of Müger's Corollary~2.16: for any \lean{PreModularData} over an integral domain, $\det S \neq 0$ implies the Müger center contains only the vacuum. The proof is pure linear algebra: if a non-vacuum row $S_i$ is proportional to the vacuum row $S_0$, the determinant vanishes (\lean{det\_ne\_zero\_no\_proportional\_rows} from \lean{ModularityTheorem.lean}). The \lean{PreModularData.modularImpliesMugerTrivial\_proof} theorem packages this for general data, instantiated for SU(2)$_1$, SU(2)$_2$ (Ising), and Fibonacci. Direction~2 ($Z_2 = \mathrm{Vec} \Rightarrow \det S \neq 0$) requires Müger Lemma~2.15 ($S^2 = \dim(\mathcal{C}) \cdot C$) and is left for future work. The categorical infrastructure (pivotal/spherical/trace, Verlinde formula) it needs is absent from any proof assistant.
 
 \subsection{Frobenius-Perron dimensions via eigenvector certificates}
 
@@ -243,9 +243,9 @@ of the BHMV construction~\cite{bhmv1995} of the Witten-Reshetikhin-Turaev
 TQFT functor. We formalize it in \texttt{TemperleyLieb.lean} as
 \texttt{TLAlgebra\,k\,n\,$\delta$} $:=$ \texttt{RingQuot\,(TLRel\,k\,n\,$\delta$)},
 following the same \texttt{FreeAlgebra}$\to$\texttt{RingQuot} pattern
-as our quantum group definitions. The three relation types---idempotent
+as our quantum group definitions. The three relation types (idempotent
 ($e_i^2 = \delta\, e_i$), Jones ($e_i e_j e_i = e_i$ for $|i-j|=1$),
-and far-commutativity ($e_i e_j = e_j e_i$ for $|i-j| \ge 2$)---are
+and far-commutativity ($e_i e_j = e_j e_i$ for $|i-j| \ge 2$)) are
 all proved via \texttt{RingQuot.mkAlgHom\_rel}.
 
 Jones-Wenzl idempotents $f^{(m)} \in \mathrm{TL}_n(\delta)$
@@ -352,13 +352,13 @@ For 4 $\tau$-anyons with total charge $\tau$, the fusion space is
 3-dimensional (qutrit).  The three $B_4$ generators are:
 $\sigma_1 = \mathrm{diag}(R_\tau, R_1, R_\tau)$,
 $\sigma_2 = R_\tau \oplus [\text{FRF on } \{e_2, e_3\}]$, and
-$\sigma_3 = [\text{FRF on } \{e_1, e_3\}] \oplus R_\tau$ --- crucially,
+$\sigma_3 = [\text{FRF on } \{e_1, e_3\}] \oplus R_\tau$. Crucially,
 $\sigma_2$ and $\sigma_3$ have their $2 \times 2$ blocks on
 \emph{different} pairs of basis states.
 
 \textbf{$\sigma_1 \neq \sigma_3$}: proved by \nativedecide{} over $K$
 (\lean{FibonacciQutrit.lean}).  This confirms the representation does
-\emph{not} factor through $B_3$ --- genuine $B_4$ structure.
+\emph{not} factor through $B_3$, demonstrating genuine $B_4$ structure.
 All three braid relations ($\sigma_1\sigma_2\sigma_1 = \sigma_2\sigma_1
 \sigma_2$, $\sigma_2\sigma_3\sigma_2 = \sigma_3\sigma_2\sigma_3$) and
 far-commutativity ($\sigma_1\sigma_3 = \sigma_3\sigma_1$) verified as
@@ -384,8 +384,8 @@ nonzero at \emph{both} $(0,1)$ and $(1,2)$; $[\sigma_1, \sigma_3] = 0$
 (because $\sigma_1[0,0] = \sigma_1[2,2] = R_\tau$).  Iterated
 commutators $[[\sigma_1,\sigma_2], \sigma_3]$ and
 $[[\sigma_2,\sigma_3], \sigma_1]$ are both nonzero (proved).
-The structural independence of these commutators --- hitting
-different off-diagonal positions --- provides enough directions to
+The structural independence of these commutators (hitting
+different off-diagonal positions) provides enough directions to
 span 8-dimensional $\mathfrak{su}(3)$, implying density in SU(3).
 10~theorems (\lean{FibonacciQutritUniversality.lean}).
 
@@ -400,7 +400,7 @@ anyonic quantum gates in Lean~4.
 
 \textbf{Limitations.} The \nativedecide{} tactic trusts the Lean compiler (${\sim}30{,}000$ lines of code), unlike kernel-only tactics such as \lean{norm\_num}. The custom number fields are currently hand-written; a generic construction parameterized by the minimal polynomial is in development (Phase~5i, Wave~4). The SU(3)$_k$ S-matrix verification at level $k=2$ requires $\mathbb{Q}(\zeta_{15})$ (degree 8 over $\mathbb{Q}$), which is feasible but not yet implemented.
 
-\textbf{Zero sorry.} All MTC, knot invariant, TQFT, and SU(3)$_k$ fusion modules have zero \sorry{}---every theorem is either proved by \nativedecide{}, by Mathlib tactics (\lean{simp}, \lean{ring}, \lean{omega}), or by the Aristotle automated theorem prover with manual quality verification.
+\textbf{Zero sorry.} All MTC, knot invariant, TQFT, and SU(3)$_k$ fusion modules have zero \sorry{}. Every theorem is either proved by \nativedecide{}, by Mathlib tactics (\lean{simp}, \lean{ring}, \lean{omega}), or by the Aristotle automated theorem prover with manual quality verification.
 
 % ============================================================
 \section{Related Work}
@@ -410,7 +410,7 @@ The closest related formalization is Myers, Sati, and Schreiber's work on topolo
 
 In the verified quantum computing space, SQIR/VOQC~\cite{hietala2021} (Coq) verifies quantum circuit transformations, and Lean-QuantumInfo (Perimeter Institute) formalizes quantum information theory. PhysLean (formerly HepLean)~\cite{physlean} formalizes the quantum harmonic oscillator and Higgs potential in Lean~4. None of these projects address topological quantum computing primitives.
 
-Mathlib provides \lean{MonoidalCategory}, \lean{BraidedCategory}, \lean{SymmetricMonoidalCategory}, and \lean{RigidCategory}---the abstract scaffolding that our work extends with concrete categorical typeclasses and verified algebraic instances.
+Mathlib provides \lean{MonoidalCategory}, \lean{BraidedCategory}, \lean{SymmetricMonoidalCategory}, and \lean{RigidCategory}, the abstract scaffolding that our work extends with concrete categorical typeclasses and verified algebraic instances.
 
 % ============================================================
 \section{Conclusion}
@@ -422,7 +422,7 @@ SU(3)$_k$ fusion categories, the Temperley-Lieb algebra, Jones-Wenzl
 idempotents, surgery presentations with Kirby moves, and the WRT
 invariant formula.  The pipeline extends from
 categorical algebraic data through combinatorial topology to quantum
-3-manifold invariants and anyonic quantum gates --- with every link
+3-manifold invariants and anyonic quantum gates, with every link
 machine-checked.
 
 The culminating result is a self-contained universality proof for
@@ -431,14 +431,14 @@ over $K = \mathbb{Q}(\zeta_5, \sqrt{\varphi})$ $\to$ Lie algebra
 commutators $\to$ density in SU(2) (qubit) and SU(3) (qutrit).  The
 discovery that $\sqrt{\varphi}$ lies outside every cyclotomic field,
 necessitating a degree-8 non-abelian extension, demonstrates the
-importance of tracking algebraic number fields precisely --- an
+importance of tracking algebraic number fields precisely, an
 advantage of formal verification over pen-and-paper calculation.
 
-The key technical enablers --- decidable algebraic number fields
+The key technical enablers (decidable algebraic number fields
 (including the novel non-cyclotomic $K$) with \nativedecide{}
 verification, and the categorical infrastructure
 (\lean{PivotalCategory}, \lean{RibbonCategory},
-\lean{FusionCategoryData}, \lean{ModularTensorData}) --- are being
+\lean{FusionCategoryData}, \lean{ModularTensorData})) are being
 prepared for contribution to Mathlib.
 
 \begin{thebibliography}{99}

@@ -5,7 +5,7 @@ console error. Deep per-tab journeys live in the test_<tab>_tab.py files.
 from __future__ import annotations
 
 import pytest
-from playwright.sync_api import expect
+from tests.e2e import expect
 
 # (tab slug, a landmark selector that is unique-and-visible on that tab)
 TABS = [

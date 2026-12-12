@@ -53,6 +53,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 SK_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SK_ROOT / "scripts"))
 sys.path.insert(0, str(SK_ROOT))
@@ -636,7 +638,8 @@ class TestBundleFigureIntegrity:
         figs = papers / "D11" / "figures"
         figs.mkdir(parents=True, exist_ok=True)
         if with_png:
-            (figs / "d11_stub.png").write_bytes(b"\x89PNG-shipped")
+            from PIL import Image
+            Image.new("RGB", (1, 1)).save(figs / "d11_stub.png")
         monkeypatch.setattr(_H, "PAPERS_DIR", papers)
         monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)
         return calls
@@ -663,20 +666,23 @@ class TestBundleFigureIntegrity:
         assert any(d.name.startswith("legible:") for d in r.details)
         assert not any(d.name.startswith("illegible:") for d in r.details)
 
-    def test_the_floor_sits_between_those_two_values(self, tmp_path, monkeypatch):
-        """Replaces an AST assertion that `FLOOR_PT == 8.0`, which was a pure
-        change-detector: raising the floor to 9 pt is an IMPROVEMENT and would have
-        broken it while catching no defect.
-
-        The property that actually matters is that the floor lies in the band where
-        3 pt fails and 9 pt passes — which survives a deliberate tightening to 8.5,
-        and fails if someone quietly drops it to 2.
-        """
-        assert self._bundle(tmp_path, monkeypatch, pt=3.0) is not None
-        assert bru.check_bundle_figure_integrity().passed is False
+    def test_figure_at_the_declared_floor_is_legible(self, tmp_path, monkeypatch):
+        """The 8 pt authoring minimum includes equality. A stricter floor can still be enforced."""
+        floor = bru.BUNDLE_FIGURE_TEXT_FLOOR_PT
+        assert floor >= 8.0
+        self._bundle(tmp_path, monkeypatch, pt=floor - 0.01)
+        assert not bru.check_bundle_figure_integrity().passed
         monkeypatch.undo()
+        self._bundle(tmp_path, monkeypatch, pt=floor)
+        assert bru.check_bundle_figure_integrity().passed
+
+    def test_a_corrupt_shipped_png_blocks_iteration(self, tmp_path, monkeypatch):
         self._bundle(tmp_path, monkeypatch, pt=9.0)
-        assert bru.check_bundle_figure_integrity().passed is True
+        (_H.PAPERS_DIR / "D11" / "figures" / "d11_stub.png").write_bytes(b"corrupt PNG")
+        result = bru.check_bundle_figure_integrity()
+        assert not result.passed
+        assert any(d.name.startswith("invalid_png:") and not d.submission_only
+                   for d in result.details)
 
     def test_a_missing_shipped_png_fails(self, tmp_path, monkeypatch):
         """A bundle figure that does not exist on disk cannot have been reviewed, and
@@ -2168,7 +2174,14 @@ class TestTheOpenRequiredPopulationRatchets:
         assert res.passed is False
         assert any(d.name == 'required_population' and not d.passed for d in res.details)
 
-    def test_the_per_bundle_ratchet_has_zero_headroom(self):
+    @pytest.fixture(scope="class")
+    def live_bundle_population(self):
+        """Share the unmodified corpus only among the read-only population assertions."""
+        by_bundle, _, failure = bru._readiness_aggregate()
+        assert failure is None, f"aggregation failed: {failure}"
+        return by_bundle
+
+    def test_the_per_bundle_ratchet_has_zero_headroom(self, live_bundle_population):
         """⚠️ Measured through `_readiness_aggregate()` — what the CHECK reads — never
         through `meta['inferred_bundle']`. The aggregation attributes via
         `inferred_paper or inferred_bundle` plus the paper->bundle mapping, so the two
@@ -2178,13 +2191,9 @@ class TestTheOpenRequiredPopulationRatchets:
         CRITICALS that DO reach a bundle were ratcheted by nothing, since leg 2 covers only
         the unattributed population.
         """
-        import sys
-        sys.path.insert(0, 'scripts')
         from readiness_gates import BLOCKING_SEVERITIES
-        from validation.checks.bundles_readiness import (
-            _readiness_aggregate, _required_open_ceilings)
-        by_bundle, _, failure = _readiness_aggregate()
-        assert failure is None, f"aggregation failed: {failure}"
+        from validation.checks.bundles_readiness import _required_open_ceilings
+        by_bundle = live_bundle_population
         live = {}
         for b, d in by_bundle.items():
             n = sum(v for k, v in (d.get('severity_mix') or {}).items()
@@ -2195,7 +2204,7 @@ class TestTheOpenRequiredPopulationRatchets:
             "ceilings carry headroom or have drifted; if the population SHRANK, lower them "
             "in the commit that shrank it — headroom makes a ratchet unfireable")
 
-    def test_the_unattributed_ratchet_has_zero_headroom(self):
+    def test_the_unattributed_ratchet_has_zero_headroom(self, live_bundle_population):
         """⚠️ Measured by what the AGGREGATION REACHED, never by the presence of a key.
 
         This test asserted `not inferred_bundle and not inferred_paper` — the same PROXY
@@ -2205,14 +2214,10 @@ class TestTheOpenRequiredPopulationRatchets:
         counted nowhere. A test that recomputes the check's own predicate cannot catch a
         wrong predicate.
         """
-        import sys
-        sys.path.insert(0, 'scripts')
         from build_graph import extract_review_finding_nodes
-        from validation.checks.bundles_readiness import (
-            UNATTRIBUTED_OPEN_BLOCKING_CEILING, _readiness_aggregate)
+        from validation.checks.bundles_readiness import UNATTRIBUTED_OPEN_BLOCKING_CEILING
         from readiness_gates import BLOCKING_SEVERITIES
-        by_bundle, _, failure = _readiness_aggregate()
-        assert failure is None, f"aggregation failed: {failure}"
+        by_bundle = live_bundle_population
         covered = {i for d in by_bundle.values()
                    for i in (d.get('open_finding_ids') or ())}
         live = sum(1 for n in extract_review_finding_nodes()
@@ -2221,7 +2226,7 @@ class TestTheOpenRequiredPopulationRatchets:
                    and n['id'] not in covered)
         assert live == UNATTRIBUTED_OPEN_BLOCKING_CEILING
 
-    def test_the_two_ratchet_legs_cover_the_population(self):
+    def test_the_two_ratchet_legs_cover_the_population(self, live_bundle_population):
         """⚠️ THE CLAIM `END_TO_END_MAP.md` MAKES, ASSERTED — and it was false when first
         written. Leg 1 bounds what the per-bundle aggregation reaches; leg 2 bounds the
         rest. If any open blocking finding falls outside BOTH, the pair reports green over
@@ -2231,13 +2236,9 @@ class TestTheOpenRequiredPopulationRatchets:
         Measured 2026-08-12 before the fix: 8 findings sat in the gap, all of them keyed to
         pre-bundle-era papers that map to no bundle (ADR-012 D7).
         """
-        import sys
-        sys.path.insert(0, 'scripts')
         from build_graph import extract_review_finding_nodes
-        from validation.checks.bundles_readiness import _readiness_aggregate
         from readiness_gates import BLOCKING_SEVERITIES
-        by_bundle, _, failure = _readiness_aggregate()
-        assert failure is None, f"aggregation failed: {failure}"
+        by_bundle = live_bundle_population
         covered = {i for d in by_bundle.values()
                    for i in (d.get('open_finding_ids') or ())}
         open_blocking = [n for n in extract_review_finding_nodes()
@@ -2249,17 +2250,13 @@ class TestTheOpenRequiredPopulationRatchets:
         assert not ({n['id'] for n in in_leg1} & {n['id'] for n in in_leg2}), (
             "a finding is counted by both legs — the scopes are meant to be complements")
 
-    def test_the_aggregation_names_EVERY_open_finding_it_reached(self):
+    def test_the_aggregation_names_EVERY_open_finding_it_reached(self, live_bundle_population):
         """⚠️ SEEDED CAP. `open_finding_ids` was `open_findings[:10]`, a silent truncation
         of the only field recording which findings the aggregation reached. Built on that,
         leg 2's complement would report every 11th-and-later finding of a busy bundle as
         unbounded — inventing 100+ phantom entries in the population it ratchets.
         """
-        import sys
-        sys.path.insert(0, 'scripts')
-        from validation.checks.bundles_readiness import _readiness_aggregate
-        by_bundle, _, failure = _readiness_aggregate()
-        assert failure is None, f"aggregation failed: {failure}"
+        by_bundle = live_bundle_population
         for b, d in by_bundle.items():
             assert len(d.get('open_finding_ids') or ()) == d['open_findings'], (
                 f"{b}: open_finding_ids holds "
@@ -2602,6 +2599,21 @@ class TestBundleAbstractLength:
     @staticmethod
     def _tex(body):
         return "\\begin{abstract}\n" + body + "\n\\end{abstract}\n"
+
+    @pytest.mark.parametrize("unit,limit", [("pages", 200), ("words", True),
+                                            ("words", 0), ("characters", -4)])
+    def test_invalid_declaration_and_measured_overage_block_both_workflows(
+            self, tmp_path, monkeypatch, unit, limit):
+        import validate
+        self._setup(tmp_path, monkeypatch, {
+            "D1": (self._md(ceiling=1, unit="words"), self._tex("two words")),
+            "D2": (self._md(ceiling=limit, unit=unit), self._tex("hello"))})
+        monkeypatch.setattr(bru, "ABSTRACT_CEILING_DECLARED_FLOOR", 1)
+        result = bru.check_bundle_abstract_length()
+        assert any(d.name == "over_ceiling" for d in result.details)
+        assert any("D2: invalid declared" in d.message and not d.measured for d in result.details)
+        for flags in (["--iteration"], ["--strict"], []):
+            assert validate.main(["--check", "bundle_abstract_length", *flags, "--json"]) == 1
 
     def test_a_short_abstract_passes_and_a_long_one_fails(self, tmp_path, monkeypatch):
         self._setup(tmp_path, monkeypatch, {"L1": (self._md(), self._tex("a" * 100))})

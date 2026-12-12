@@ -5,15 +5,19 @@ stencil A·ψ must equal A_dense @ ψ exactly (to float64 round-off), including
 across batch dimensions (couplings × replicas × poles fused into leading axes).
 """
 import numpy as np
+from importlib.util import find_spec
+
 import pytest
 
-torch = pytest.importorskip("torch")
+has_torch = find_spec("torch") is not None
+pytestmark = pytest.mark.skipif(not has_torch, reason="requires PyTorch")
+if has_torch:
+    import torch
+    from src.vestigial.hs_rhmc_torch import build_fermion_matrix_torch
+    import src.vestigial.hs_rhmc_stencil as st
 
-from src.vestigial.hs_rhmc_torch import build_fermion_matrix_torch
-import src.vestigial.hs_rhmc_stencil as st
-
-CPU = torch.device("cpu")
-F64 = torch.float64
+    CPU = torch.device("cpu")
+    F64 = torch.float64
 
 
 def _dense(h, L):

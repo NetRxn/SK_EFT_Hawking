@@ -42,8 +42,8 @@ witness and a Riemannian-Lorentzian signature falsifier;
 part of the Riemann tensor with an algebraic antisymmetry-in-($\mu,\nu$)
 proof, the Koszul-formula closed form for Levi-Civita Christoffels, and
 a torsion-freeness theorem under metric-partial symmetry (the substantive
-Levi-Civita uniqueness theorem — every torsion-free metric-compatible
-connection equals the Koszul Christoffel — needs the bundle-level
+Levi-Civita uniqueness theorem (every torsion-free metric-compatible
+connection equals the Koszul Christoffel) needs the bundle-level
 Koszul-bilinear-form argument over arbitrary smooth vector fields and is
 deferred to the upstream-port wave so it lands as a substantive theorem
 rather than a predicate-level trivial-trans on a $\Gamma = \texttt{christoffelKoszul}$
@@ -155,7 +155,7 @@ strengthening pass cut 2 retroactive theorems
 on 2026-04-30; a same-day ruthless audit on Sessions 4a/4b/5/5b cut
 4 additional section-level
 $\texttt{funext}$/$\texttt{FiberBundle.extend}$ lifts as P3 plumbing
-without consumers — see Section~\ref{sec:strengthening-w8-audit}).
+without consumers, see Section~\ref{sec:strengthening-w8-audit}).
 All cuts retired predicate-level trivial-trans / corollary patterns
 that had no downstream consumers and whose substantive content lives
 elsewhere in the library.
@@ -300,7 +300,7 @@ hypothesis is genuinely load-bearing: a non-symmetric $\PartG$ would
 yield $\Christoffel^{\rho}{}_{\mu\nu} \neq \Christoffel^{\rho}{}_{\nu\mu}$
 in general, encoding torsion in the connection.
 
-\paragraph{Levi-Civita uniqueness — strategic deferral.}\label{rem:lc-unique-deferred}
+\paragraph{Levi-Civita uniqueness, strategic deferral.}\label{rem:lc-unique-deferred}
 The textbook fundamental theorem of (pseudo-)Riemannian geometry
 \cite{KobayashiNomizu1963,Wald1984} reads: every torsion-free
 metric-compatible connection on $(M,\MetricMatrix)$ equals the
@@ -315,10 +315,10 @@ unfolding, with the substantive content living entirely in
 \texttt{christoffelKoszul}'s closed form rather than in any uniqueness
 statement. Per the project's strengthening discipline (P5 trivial-trans
 on def-as-equality predicates), we decline to ship that predicate-level
-encoding here. The substantive Levi-Civita uniqueness — every
+encoding here. The substantive Levi-Civita uniqueness (every
 torsion-free metric-compatible connection equals the Koszul Christoffel
 on smooth vector fields, by the Koszul-bilinear-form argument
-\cite{KobayashiNomizu1963} — needs the bundle-level
+\cite{KobayashiNomizu1963}) needs the bundle-level
 \texttt{IsCovariantDerivativeOn} API over arbitrary smooth sections,
 and SHIPPED in Wave 8 Sessions 5 + 5b
 (\S\ref{sec:levi-civita}: $\texttt{leviCivita\_pointwise\_unique\_of\_koszul}$
@@ -361,7 +361,7 @@ Christoffel-quadratic Riemann of flat Lorentzian space is zero.
 The Christoffel-quadratic content shipped in
 \S\ref{sec:riemann-quad}--\S\ref{sec:flat} is only the second half of
 the coordinate Riemann formula \eqref{eq:riem-christoffel}. The first
-half — the linear-in-$\partial\Christoffel$ piece — carries the
+half (the linear-in-$\partial\Christoffel$ piece) carries the
 load-bearing content for the algebraic first Bianchi identity.
 \texttt{RiemannCoordinate.lean} (this section's source module) ships
 the full coordinate Riemann together with that identity.
@@ -415,7 +415,7 @@ over $(\sigma,\mu,\nu)$ vanishes.
 
 This is the load-bearing new theorem on top of the W7 quadratic
 content. W7 flagged the quadratic-only first Bianchi as ``trivial
-under bundled commutator construction" — that observation is correct
+under bundled commutator construction". That observation is correct
 in the bundled formulation $R(X,Y)Z = \nabla_X\nabla_Y Z -
 \nabla_Y\nabla_X Z - \nabla_{[X,Y]} Z$ since the cyclic sum is
 automatically zero by the algebraic identity for nested-commutator
@@ -474,7 +474,7 @@ generic Riemann tensor, and the substantive coordinate-level discharges
 that are tractable at this scope. The full coordinate-level differential
 second Bianchi for the entire Riemann tensor (cubic-$\Christoffel$
 pieces from $\partial(\Christoffel\Christoffel) \times \Christoffel$) is
-deferred — at bundle scope (Session 3) it falls out from the Jacobi
+deferred. At bundle scope (Session 3) it falls out from the Jacobi
 identity of the connection commutator in three lines, which the Session
 4 specialisation theorem then delivers back at coordinate level.
 
@@ -550,7 +550,7 @@ $d^{2}\Christoffel_{\lambda\mu} = d^{2}\Christoffel_{\mu\lambda}$,
 $d^{2}\Christoffel_{\mu\nu} = d^{2}\Christoffel_{\nu\mu}$, and
 $d^{2}\Christoffel_{\nu\lambda} = d^{2}\Christoffel_{\lambda\nu}$. No
 torsion-freeness on $\Christoffel$ or first Bianchi on $R$ is
-needed for the linear piece — it is the only sub-piece of the
+needed for the linear piece. It is the only sub-piece of the
 differential Bianchi that decouples cleanly at coordinate scope.
 
 \subsection{Group C+D quadratic cancellation}
@@ -853,7 +853,7 @@ section pairs $(\mathrm{cov}\,\cdot\,(\cdot))$ that the proof actually
 uses; each is discharged via $\mathrm{hcov.sub}$. This
 gives consumers an interface that depends only on the connection
 being a Bonn covariant derivative plus pointwise smoothness of the
-test sections — no abstract additivity plumbing at the consumer site.
+test sections, with no abstract additivity plumbing at the consumer site.
 
 \subsection{Strengthening cuts (Session 4a + 4b ruthless audit)}
 
@@ -1126,7 +1126,7 @@ library 8485 jobs PASS clean. 2-cut wave-end ruthless audit (in
 P7 lift-without-consumer + \texttt{riemannianBundle\_implies\_lorentzian\_pairing\_pos}
 P3 trivial-projection-as-named-API; Sessions 2--5 maintained the
 0-retroactive-cut streak). The wave ships at \emph{two parallel
-substantive scopes} --- manifold-level abstract focusing inequality
+substantive scopes}, namely manifold-level abstract focusing inequality
 (Session 3) and curve-level Riccati-comparison + focal-point bridge
 (Sessions 4--5); the curve-pullback bridge between these scopes is
 parked as a Mathlib-PR follow-on and discharges via Mathlib's
@@ -1159,8 +1159,8 @@ the \texttt{LorentzianMetric} module reach into existing
 predicate consumer) and W7's
 \texttt{RiemannianConnection.IsTorsionFree} +
 \texttt{RiemannianConnection.riemannQuadraticTerm}. All cross-module
-calls are SK-EFT-internal and survive the eventual upstream port —
-they will be replaced by their Mathlib-bundle-level counterparts when
+calls are SK-EFT-internal and survive the eventual upstream port.
+They will be replaced by their Mathlib-bundle-level counterparts when
 the \texttt{IsContinuousLorentzianBundle} typeclass and the
 \texttt{CovariantDerivative}-consuming Riemann tensor land upstream.
 
@@ -1181,7 +1181,7 @@ definition without consuming any hypothesis).
 
 \paragraph{W8 Session-1+2+3 first-pass cuts.}
 W8 Sessions 1, 2, and 3 each shipped with zero retroactive cuts at
-first pass and after the ruthless audit — matching the project
+first pass and after the ruthless audit, matching the project
 best-pass discipline metric (6e.5 / 6b.2 / 6f.6 baselines).
 
 \paragraph{W8 post-Session-3 strengthening pass (two retroactive cuts).}
@@ -1197,12 +1197,12 @@ missed:
     \PartG := \Christoffel = \texttt{christoffelKoszul}\,
     \MetricMatrix^{-1}\,\PartG$} is literally the equality
     "$\Christoffel$ equals the closed-form Koszul Christoffel". The
-    "uniqueness" theorem proof was \texttt{rw [h, h']} — pure
+    "uniqueness" theorem proof was \texttt{rw [h, h']}, pure
     transitivity of equality through definitional unfolding. This is
     a P5 trivial-trans on a def-as-equality predicate. The substantive
-    Levi-Civita uniqueness — the Wald §3.1 / Kobayashi-Nomizu Thm
+    Levi-Civita uniqueness (the Wald §3.1 / Kobayashi-Nomizu Thm
     IV.2.2 fundamental theorem that every torsion-free
-    metric-compatible connection equals the Koszul Christoffel — needs
+    metric-compatible connection equals the Koszul Christoffel) needs
     the bundle-level Koszul-bilinear-form argument over arbitrary
     smooth vector fields and is the Wave 8 Session 5 deliverable.
     Documented in Section~\ref{sec:koszul} Remark~\ref{rem:lc-unique-deferred}.
@@ -1236,17 +1236,17 @@ additional retroactive cuts. Each cut targets a section-level
 $\texttt{ext}$ / $\texttt{funext}$ / $\texttt{FiberBundle.extend}$ lift
 of a pointwise lemma without any internal or external consumer:
 \begin{enumerate}
-\item $\texttt{mlieBracket\_neg\_right}$ (BundleRiemann.lean §1) — 1-line
+\item $\texttt{mlieBracket\_neg\_right}$ (BundleRiemann.lean §1) is a 1-line
     $\texttt{ext}\,x;\, \texttt{exact}\,...\_\texttt{apply}\,(h\,x)$ lift
     of the pointwise version. The pointwise
     $\texttt{mlieBracket\_neg\_right\_apply}$ is the internal consumer
     (used by cyclic-Jacobi); the section-level lift had no consumer.
-\item $\texttt{mlieBracket\_neg\_left}$ — same pattern, slot-1.
-\item $\texttt{mlieBracket\_cyclic\_jacobi}$ (BundleRiemann.lean §2) —
+\item $\texttt{mlieBracket\_neg\_left}$ follows the same pattern, slot-1.
+\item $\texttt{mlieBracket\_cyclic\_jacobi}$ (BundleRiemann.lean §2) is a
     2-line section-level lift of cyclic-Jacobi-pointwise. Internal
     consumer is the pointwise version (used by both bundle-Bianchi
     proofs); section-level form had no consumer.
-\item $\texttt{leviCivita\_unique}$ (LeviCivita.lean §3) —
+\item $\texttt{leviCivita\_unique}$ (LeviCivita.lean §3) is a
     $\texttt{FiberBundle.extend}$ lift from the pointwise X-form
     kernel ("section $X$ with $X\,x = w$") to the V-form
     ("arbitrary tangent vector $V \in T_xM$"). Substantive content
@@ -1264,7 +1264,7 @@ project axioms. Supporting structural declarations
 $\texttt{IsContinuousLorentzianFamily}$ / $\texttt{Christoffel}$ /
 $\texttt{IsTorsionFree}$ / $\texttt{IsLeviCivita}$ as
 \texttt{def} / \texttt{structure} declarations) ship alongside the
-named theorems and lemmas but are not counted in the 52 — they are
+named theorems and lemmas but are not counted in the 52. They are
 substrate for the counted results. The pattern
 lesson logged: section-level $\texttt{funext}$/$\texttt{extend}$ lifts
 of pointwise lemmas without an internal/external consumer

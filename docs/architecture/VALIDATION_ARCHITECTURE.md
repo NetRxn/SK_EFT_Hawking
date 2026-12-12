@@ -323,48 +323,23 @@ silently stops measuring — which is the failure it exists to catch.
 
 ### 5.2 Two verification depths, and which one certifies what
 
-⚠️ **The merge gate is not the iteration gate.** One `pytest -m ''` run plus
-`validate.py --ci --no-memo` plus the four `CI_SKIP` checks plus `lake build` +
-`ExtractDeps`, and a before/after `git status --porcelain` assertion — **measured 32m44s
-end to end, 2026-08-13, one run on the author's machine** — certifying a **merge
-candidate**.
+One `pytest -m ''` run plus `validate.py --ci --no-memo`, the checks named in
+`CI_SKIP`, and the ADR-008 build verify a clean merge candidate. The build runs first.
+The validation command owns the exit status and its coverage floor. Candidate mode
+permits a measured pending submission result. The submission gate itself retains its
+ordinary failure semantics.
 
-⚠️ **CORRECTED 2026-08-13, twice over.** This read *"Two agreeing `pytest -m ''` runs …
-is roughly forty-five minutes"*. The duplicate run was dropped in `b66bdb40` — with no
-order randomization installed, both runs collected the same tests in the same order, so B
-could only re-observe A; the tree-state assertion replaced it and certifies strictly more.
-**And the forty-five minutes was never measured here** — it was inherited prose, and it
-survived a same-day edit to this file because the sweep for stale timings was keyed on
-digits while this document spells the number in words.
-⚠️ **The 32m44s is wall clock for the whole gate, not the `25:32` pytest line inside it.**
-Quoting the first sub-step's own duration as the gate's cost is how the number was wrong
-the first time it was corrected. Running it after every fix is how one branch spent
-eleven review rounds re-proving the Lean build against markdown edits — across the last
-five findings of that stretch, none required it.
+The iteration selector reads both sides of moves and includes untracked files.
+`--plan` prints its commands and exclusions. A Lean edit can get source feedback
+before a toolchain has been prepared. Proof evidence requires matching elaboration
+or a build. The [workflow decision](../adrs/ADR-018-workflow-test-selection.md)
+covers the deeper profiles and their input scopes.
 
-`scripts/verify_scope.py` runs only what a change can be OBSERVED by, keyed on the paths
-git reports as touched; `--merge-gate` runs the real thing, once, on the candidate.
-
-**Two properties make the scoped mode safe, and both are load-bearing:**
-
-1. **It prints what it does NOT certify.** A narrower run is a narrower claim, and quoting
-   a scoped run as though it were the gate is the failure this whole directory exists to
-   prevent. The `NOT CERTIFIED` block is the feature, not the footer.
-2. **A path maps to a step only where the path is a real INPUT to it.** `tests/` reaches
-   `counts_fresh` because `\totaltests` is derived from it; `.claude/plugins/` reaches the
-   architecture census because the census reads that tree. Mappings written from intuition
-   rather than from the producer under-report, which is the tool's one critical failure.
-
-⚠️ **`--merge-gate` also runs the four `CI_SKIP` checks explicitly.** `--ci` skips
-`counts_fresh`, `tables_fresh`, `claim_clusters_fresh` and `notebook_exec` by design — and
-`counts_fresh` being among them is exactly why a stale committed `counts.tex` once survived
-five commits. A gate that inherits `--ci`'s blind spot is not a gate.
-
-**What neither depth can assert:** that a regenerating check left the working tree clean.
-`counts_fresh`, `tables_fresh` and `claim_clusters_fresh` all rewrite in place and then
-pass, so a stale *committed* artifact reddens nothing. Check `git status` yourself. Only
-`--merge-gate` prints this caveat; a scoped run can invoke `counts_fresh` and will not say
-so, which is a gap in the tool, not in this rule.
+Selected validators must measure their subjects. The before/after checkout snapshot
+compares the index, revision and contents of changed files, including files that were
+already dirty. A check that rewrites such a file during verification fails checkout
+integrity. Re-running pytest in an identical order would add no independent check of
+this property.
 
 ## 6. What this subsystem does not do
 

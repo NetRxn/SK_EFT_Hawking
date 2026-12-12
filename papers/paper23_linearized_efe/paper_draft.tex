@@ -96,8 +96,8 @@ on a flat Minkowski background~\cite{Volovik2022Counting}.
 The Phase 5 program of the SK--EFT Hawking project formalized the
 ADW critical coupling, NG-mode counting, and gauge-theoretic
 sub-structures (\texttt{ADWMechanism.lean}, \texttt{KerrSchild.lean},
-\texttt{FermionBag4D.lean}). The next quantitative step --- and the
-load-bearing first wave of Phase 6a --- is to upgrade these structural
+\texttt{FermionBag4D.lean}). The next quantitative step (and the
+load-bearing first wave of Phase 6a) is to upgrade these structural
 results to \emph{linearized Einstein equations}
 $G^{(1)}_{\mu\nu} = 8\pi\,\GN^{\rm emerg}\,T_{\mu\nu}$ with a
 specific microscopic coefficient. This paper formalizes that
@@ -112,7 +112,7 @@ G^{(1)}_{\mu\nu}(k) = -\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
 with $\bar{h}_{\mu\nu} = h_{\mu\nu} - \tfrac{1}{2}\,\eta_{\mu\nu}\,h$
 the trace-reversed perturbation~\cite{Carroll2004,MTW1973}. This
 sidesteps the calculus of variations and reduces the entire derivation
-to algebra over $\mathbb{R}$ and $4\times 4$ matrices --- a regime
+to algebra over $\mathbb{R}$ and $4\times 4$ matrices, a regime
 where Lean 4 with Mathlib has full coverage and no manifold
 infrastructure is required.
 
@@ -147,7 +147,7 @@ is universal.
 \paragraph*{Strategy of this paper.}
 We adopt the deep-research recommendation: ship Wave 1 with $\aADW$
 as a tracked-hypothesis dimensionless parameter constrained by three
-structural axioms inherited from the literature --- positivity
+structural axioms inherited from the literature, positivity
 (Vergeles), critical-limit collapse (Vladimirov--Diakonov mean field),
 and deep-gap reduction to Sakharov--Adler (Adler 1982 normalization).
 We provide the linear ansatz $\aADW(G/\Gc) = 1 - \Gc/G$ as a
@@ -296,8 +296,8 @@ $\Lambdauv,\Nf > 0$ (Lean: \texttt{G\_N\_emerg\_sign}):
 0 < \GNemerg(\Lambdauv,\Nf,\aADW) \quad\Leftrightarrow\quad
    0 < \aADW.
 \end{equation}
-Wrong-sign emergent gravity --- which would yield repulsive
-gravitational attraction in the linearized regime --- is therefore
+Wrong-sign emergent gravity (which would yield repulsive
+gravitational attraction in the linearized regime) is therefore
 ruled out exactly when $\aADW > 0$.
 
 \paragraph*{Vanishing.}
@@ -305,7 +305,7 @@ $\GNemerg = 0$ iff $\aADW = 0$ when $\Lambdauv,\Nf > 0$ (Lean:
 \texttt{G\_N\_emerg\_zero\_iff}). The critical-limit collapse
 $\aADW \to 0$ as $G \to \Gc^{+}$ (\S\ref{sec:vergeles-structure})
 therefore implies $\GNemerg \to 0$, equivalently
-$\Mpl^{\rm emerg} \to \infty$ --- gravity becomes infinitely weak
+$\Mpl^{\rm emerg} \to \infty$. Gravity becomes infinitely weak
 at the bifurcation point, as expected since no broken symmetry
 implies no graviton kinetic term.
 

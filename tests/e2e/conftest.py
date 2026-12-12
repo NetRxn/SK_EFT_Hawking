@@ -7,7 +7,8 @@ sync API. A server-side `test_client` can never catch Datastar / SSE / data-on J
 regressions — only a real browser can. See workspace memory
 `feedback-test-client-never-runs-js`.
 
-Skips LOUDLY when Playwright or chromium are unavailable:
+Required browser runs (SKEFT_REQUIRE_BROWSER=1) fail if Playwright or Chromium is unavailable.
+Optional runs skip. Install Chromium with:
     uv run playwright install chromium
 
 All tests here are marked `e2e` (registered in pyproject.toml) and are excluded
@@ -16,6 +17,7 @@ from the default `uv run pytest` run; invoke them with `-m e2e`.
 from __future__ import annotations
 
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -26,7 +28,12 @@ from pathlib import Path
 
 import pytest
 
-sync_api = pytest.importorskip("playwright.sync_api")
+
+def _browser_unavailable(message):
+    if os.environ.get("SKEFT_REQUIRE_BROWSER") == "1":
+        pytest.fail(message, pytrace=False)
+    pytest.skip(message)
+
 
 # tests/e2e/conftest.py -> parents[2] == SK_EFT_Hawking/
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -98,11 +105,15 @@ def dashboard_url():
 def _browser():
     """Session-scoped headless chromium. Skips the whole suite (loudly) if the
     browser build is missing rather than erroring per-test."""
-    with sync_api.sync_playwright() as p:
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        _browser_unavailable(f"Playwright unavailable ({exc}); run uv sync --group dev.")
+    with sync_playwright() as p:
         try:
             browser = p.chromium.launch()
         except Exception as exc:  # chromium build not installed
-            pytest.skip(
+            _browser_unavailable(
                 f"chromium unavailable ({exc}); run "
                 f"`uv run playwright install chromium`."
             )

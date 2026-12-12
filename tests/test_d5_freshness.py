@@ -605,7 +605,7 @@ class _StoredFakeClient:
     def __init__(self, nbobj, **kw):
         self.nb = nbobj
 
-    def execute(self):
+    def execute(self, *, env):
         if _StoredFakeClient.produce is None:
             return
         for c in self.nb.cells:
@@ -635,6 +635,30 @@ class TestNotebookStoredOutputsCurrent:
             "metadata": {}, "nbformat": 4, "nbformat_minor": 5}))
         monkeypatch.setattr(_H, "NOTEBOOKS_DIR", d)
         return fr.check_notebook_stored_outputs_current()
+
+    @pytest.mark.slow
+    def test_real_stored_output_uses_selected_checkout(self, tmp_path, monkeypatch):
+        import os
+        import nbformat
+
+        foreign = tmp_path / "another checkout"
+        for root, marker in [(tmp_path, "selected"), (foreign, "foreign")]:
+            (root / "src").mkdir(parents=True)
+            (root / "src/__init__.py").write_text(f"marker = {marker!r}")
+        (foreign / "user_extension.py").write_text("available = True")
+        monkeypatch.setattr(_H, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setenv("PYTHONPATH", str(foreign), prepend=os.pathsep)
+        directory = tmp_path / "notebooks"
+        directory.mkdir()
+        monkeypatch.setattr(_H, "NOTEBOOKS_DIR", directory)
+        cell = nbformat.v4.new_code_cell(
+            "import src, user_extension\nassert user_extension.available\nprint(src.marker)",
+            outputs=[nbformat.v4.new_output("stream", name="stdout", text="selected\n")],
+        )
+        nbformat.write(nbformat.v4.new_notebook(cells=[cell]), directory / "D11_x.ipynb")
+
+        result = fr.check_notebook_stored_outputs_current()
+        assert result.passed, [(d.name, d.message) for d in result.details if not d.passed]
 
     def test_matching_output_passes(self, tmp_path, monkeypatch):
         """SILENT ON CORRECT DATA."""
@@ -788,7 +812,7 @@ class TestNotebookStoredOutputsCurrent:
             def __init__(self, nbobj, **kw):
                 pass
 
-            def execute(self):
+            def execute(self, *, env):
                 raise RuntimeError("kernel died")
         monkeypatch.setattr(nbclient, "NotebookClient", _Boom)
         d = tmp_path / "notebooks"

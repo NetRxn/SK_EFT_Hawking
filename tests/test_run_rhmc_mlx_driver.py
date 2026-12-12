@@ -6,13 +6,17 @@ tee (2026-07-13 incident: a detached restart with stdout at /dev/null lost all
 console logging). They import the driver module directly; it guards its torch
 import so this works with or without torch installed.
 """
+from importlib.util import find_spec
 import sys
 
 import numpy as np
 import pytest
 
-pytest.importorskip("mlx.core")
 import scripts.run_rhmc_gpu_production as drv
+
+needs_mlx = pytest.mark.skipif(
+    find_spec("mlx") is None or find_spec("mlx.core") is None, reason="requires MLX"
+)
 
 
 def test_fresh_trajectory_rng_decorrelated_from_init_config():
@@ -37,6 +41,7 @@ def test_trajectory_rng_advances_with_n_done():
     assert not np.allclose(a, b)
 
 
+@needs_mlx
 def test_build_coeffs_lambda_bounds_true_spectrum():
     # Guards the reject-all failure mode: build_coeffs_mlx estimates λmax in FP32 for
     # speed (re-run every resume), then pads 1.25×. The returned (padded) lam MUST exceed
@@ -118,6 +123,7 @@ def test_resume_old_npz_without_therm_field_assumes_thermalized(tmp_path):
     assert st['therm_left'] == 0 and st['n_done'] == 3
 
 
+@needs_mlx
 def test_stop_start_continues_and_preserves_acceptance(tmp_path):
     # End-to-end stop/start on Metal (L=2): run to completion, then (a) re-invoking with
     # the same n_meas is a NO-OP that must NOT clobber acceptance_rate to 0 (review C2),
@@ -154,6 +160,7 @@ def test_stop_start_continues_and_preserves_acceptance(tmp_path):
 # n_poles until the UNSIGNED max relerr <= tol, fail-closed at a cap. kappa is volume-flat, so
 # L=2 exercises the same stiffness as L=8 instantly.
 
+@needs_mlx
 def test_build_coeffs_mlx_meets_heatbath_quality_gate():
     import src.vestigial.hs_rhmc_mlx as me
     L, g, msq = 2, 8.0, 0.05 ** 2
@@ -163,6 +170,7 @@ def test_build_coeffs_mlx_meets_heatbath_quality_gate():
     assert relerr <= 1e-3                                  # returned coeffs MEET the gate
 
 
+@needs_mlx
 def test_build_coeffs_mlx_autobumps_more_poles_for_tighter_tol():
     # Tighter quality tol -> more poles (auto-bump), independent of absolute kappa.
     L, g, msq = 2, 8.0, 0.05 ** 2
@@ -171,6 +179,7 @@ def test_build_coeffs_mlx_autobumps_more_poles_for_tighter_tol():
     assert len(np.asarray(c_tight['betas'])) > len(np.asarray(c_loose['betas']))
 
 
+@needs_mlx
 def test_build_coeffs_mlx_fails_closed_when_cap_cannot_meet_tol():
     # An unreachable tol must RAISE (fail-closed), never silently return a biased heatbath.
     L, g, msq = 2, 8.0, 0.05 ** 2
@@ -251,6 +260,7 @@ def test_run_log_appends_across_restarts(tmp_path):
     assert text.index("first run line") < text.index("resumed run line")
 
 
+@needs_mlx
 def test_build_hasenbusch_coeffs_gates_both_rationals():
     # Both PF rationals (heavy @ mu^2, ratio Mobius) must meet the unsigned-relerr gate,
     # with the balanced default split mu^2 = sqrt(m^2*lam) and shifts CG-safe in (a,b).
