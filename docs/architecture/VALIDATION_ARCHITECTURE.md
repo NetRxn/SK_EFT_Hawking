@@ -321,13 +321,16 @@ The cost is real and is accepted deliberately: the alternative is giving the
 coverage floor slack, and a floor with slack cannot see the next check that
 silently stops measuring — which is the failure it exists to catch.
 
-### 5.2 Two verification depths, and which one certifies what
+### 5.2 Change selection and candidate verification
 
-One `pytest -m ''` run plus `validate.py --ci --no-memo`, the checks named in
-`CI_SKIP`, and the ADR-008 build verify a clean merge candidate. The build runs first.
-The validation command owns the exit status and its coverage floor. Candidate mode
-permits a measured pending submission result. The submission gate itself retains its
-ordinary failure semantics.
+For a pull request, `verify_scope.py --merge-gate` selects checks from the exact
+clean candidate and its included, current integration base. Independent review
+must resolve any uncovered scope and verify the results for that revision.
+`--full-gate` is the optional backstop. One `pytest -m ''` run plus `validate.py --ci --no-memo`,
+the checks named in `CI_SKIP`, the fresh Lean snapshot check and the ADR-008
+build provide repository-wide coverage. The build runs first. The validation
+command owns the exit status and its coverage floor. Candidate validation permits
+a measured pending submission result. The submission gate retains strict verdicts.
 
 The iteration selector reads both sides of moves and includes untracked files.
 `--plan` prints its commands and exclusions. A Lean edit can get source feedback

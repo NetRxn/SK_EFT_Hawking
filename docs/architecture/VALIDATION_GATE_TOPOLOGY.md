@@ -26,13 +26,14 @@ built) · [`CHECK_AUTHORING_GUIDE.md`](CHECK_AUTHORING_GUIDE.md) (what a new che
 | **2 — wave close (paper)** | `/skeft-qa:wave-close` | `sync.py --full`, then `gate_precheck.py s13` = **full suite + `--force-latex`** | yes — no Stage-13 dispatch on a red tree |
 | **2 — wave close (Lean)** | same, for a wave that touched no `papers/` | `gate_precheck.py s13-lean` = the **same suite**, exit code scoped to the substrate | yes, on substrate reds only |
 | **3 — submission** | before arXiv/journal | `gate_precheck.py submission` = full suite **+ the `--strict` legs** | yes |
-| **— CI** | *none* | deliberately no scheduled runner | n/a |
+| Pull request merge | clean candidate containing current target base | `verify_scope.py --merge-gate`, using checks selected from the exact head and base, with independent review | yes, on required checks or unresolved scope |
+| Repository-wide backstop | optional integration maintenance | `verify_scope.py --full-gate` | advisory to routine merge review |
 
-Tier 0.5 supplies feedback on a change. The [workflow-selection decision](../adrs/ADR-018-workflow-test-selection.md)
-owns iteration depth and its environment assumptions. Use `verify_scope.py --plan`
-to inspect the actual commands. Candidate verification runs every pytest marker,
-the validator coverage floor and its explicitly excluded checks, plus the configured
-authoritative build and a fresh dependency-snapshot check.
+The [workflow-selection decision](../adrs/ADR-018-workflow-test-selection.md)
+owns iteration and merge selection. Add `--plan` to inspect the selected
+commands and scope gaps. The optional full gate runs every pytest marker,
+the validator coverage floor and its explicitly excluded checks, plus the
+configured authoritative build and a fresh dependency-snapshot check.
 
 **Tier 0 never runs the full suite.** Without relevant staged paper files the paper
 preflight exits silently. With them, it checks the commit index, not unstaged edits:
@@ -96,7 +97,7 @@ SUBSTRATE and PAPER CORPUS, which is the same partition this section is about.
 | `--scope substrate` | paper-corpus failures still run and print, but do not set the exit code | `gate_precheck s13-lean` |
 | `--force-latex` | recompiles every bundle draft, bypassing the per-draft cache | `gate_precheck s13` / `submission` |
 | `--no-memo` | re-measures the memoized Lean checks | manual, or implied by `--strict` |
-| `--ci` | skips the mtime regenerators + `notebook_exec`; enforces the coverage floor; never archives | merge candidate |
+| `--ci` | skips the mtime regenerators + `notebook_exec`; enforces the coverage floor; never archives | full backstop |
 | `--force-notebooks` | bypasses the notebook skip-cache | manual, after a kernel/dependency change |
 
 `--strict` is passed only by the submission gate, and the reason is concrete:

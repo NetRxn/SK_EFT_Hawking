@@ -95,7 +95,27 @@ _CHECKS = {
 _ENVIRONMENT = {"pyproject.toml", "uv.lock", ".python-version"}
 
 
-def plan(paths, profiles=()):
+_POLICY = {
+    "AGENTS.md", "CLAUDE.md", "docs/WAVE_EXECUTION_PIPELINE.md",
+    "docs/adrs/ADR-018-workflow-test-selection.md", "scripts/verify_scope.py",
+    "scripts/verification_profiles.py", "scripts/verify_generated.py", "scripts/merge_pytest.py",
+    "scripts/tests/test_verify_generated.py", "tests/test_verify_scope.py",
+    "tests/test_verification_profiles.py",
+}
+_GRAPH_DATA = {"lean/lean_deps.json", "lean/atlas_view.json", "docs/ATLAS_HEATMAP.md"}
+_GRAPH_CODE = {"scripts/atlas_view.py", "scripts/atlas_heatmap.py", "scripts/export_web_atlas.py",
+               "scripts/graph_integrity.py", "scripts/build_graph.py"}
+_GRAPH_CONSUMERS = {
+    "tests/test_graph_integrity.py", "tests/test_atlas_view.py",
+    "tests/test_graph_dashboard.py", "tests/test_web_export_atlas.py",
+    "tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py",
+}
+_COUNTS = {"docs/counts.json", "docs/counts.tex", "scripts/update_counts.py"}
+_EXTRACTOR = {"scripts/extract_lean_deps.py", "lean/SKEFTHawking/ExtractDeps.lean",
+              "lean/SKEFTHawking/AxiomClosure.lean"}
+
+
+def plan(paths, profiles=(), *, merge=False):
     """Return deduplicated (label, argv) steps and the verification limits."""
     active = set(profiles)
     unknown_profiles = active.difference(PROFILES)
@@ -105,9 +125,71 @@ def plan(paths, profiles=()):
     notices = []
     full_python = check_collection = False
     force_notebooks = "notebooks" in active
-    for path in sorted(set(paths)):
+    paths = set(paths)
+    review = []
+    controls = []
+    reasons = set()
+    if merge:
+        if paths & _POLICY:
+            reasons.add("verification policy")
+            tests.update(("tests/test_verify_scope.py", "tests/test_verification_profiles.py",
+                          "scripts/tests/test_verify_generated.py", "tests/test_collection_census.py"))
+        if paths & ((_GRAPH_DATA - {"docs/ATLAS_HEATMAP.md"}) | _GRAPH_CODE):
+            reasons.add("graph and atlas consumers")
+            tests.update(_GRAPH_CONSUMERS)
+            checks.update(("atlas_integrity", "theorem_census_agrees"))
+        if paths & _COUNTS:
+            reasons.add("published counts")
+            tests.update(("tests/test_collection_census.py", "tests/test_theorem_census_agrees.py"))
+        if "scripts/research/torus_maxwell_energy.py" in paths:
+            controls.append(("Maxwell energy identities", ["uv", "run", "python",
+                                                          "scripts/research/torus_maxwell_energy.py"]))
+    for path in sorted(paths):
         matched = {name for name, patterns in _INPUTS.items()
                    if any(fnmatchcase(path, pattern) for pattern in patterns)}
+        if merge:
+            # Infrastructure and shared fixtures have no trustworthy narrow fallback.
+            # Do not turn an unknown path into either a pass or an all-tests command.
+            if path in _ENVIRONMENT or path.startswith(("rust/", "lean/NavierStokes")):
+                review.append(path)
+                continue
+            if path.startswith(("tests/", "scripts/tests/")) and not (ROOT / path).is_file():
+                review.append(path)
+                continue
+            if path.startswith("src/") and matched == {"notebooks"} and not (
+                ROOT / f"tests/test_{Path(path).stem}.py"
+            ).is_file():
+                review.append(path)
+                continue
+            if path in _POLICY:
+                if path == "AGENTS.md":
+                    tests.add("tests/test_codex_lean_slot_policy.py")
+                if path.startswith("scripts/"):
+                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+                if path.startswith("tests/"):
+                    checks.add("counts_fresh")
+                if path.startswith("docs/adrs/"):
+                    active.add("architecture")
+                continue
+            if path in _COUNTS:
+                checks.update(("counts_fresh", "theorem_census_agrees"))
+                if path.startswith("scripts/"):
+                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+                continue
+            if path in _GRAPH_DATA - {"lean/lean_deps.json"}:
+                continue
+            if path in _EXTRACTOR:
+                active.add("lean-deep")
+                if path.startswith("scripts/"):
+                    checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+                continue
+            if path.startswith("lean/") and not (
+                path in {"lean/lean_deps.json", "lean/lean_deps.json.hash", "lean/SKEFTHawking.lean",
+                         "lean/lakefile.toml", "lean/lean-toolchain", "lean/lake-manifest.json"}
+                or (path.startswith("lean/SKEFTHawking/") and path.endswith(".lean"))
+            ):
+                review.append(path)
+                continue
         if path in _ENVIRONMENT:
             active.update(("python", "notebooks", "frontend", "plugin", "papers", "ratchets"))
             # Python environment changes invalidate the notebook execution cache's premise.
@@ -115,7 +197,7 @@ def plan(paths, profiles=()):
         elif path.startswith("lean/"):
             if ((path.startswith("lean/SKEFTHawking/") or path == "lean/SKEFTHawking.lean")
                     and path.endswith(".lean") and "lean-deep" not in matched):
-                matched.add("lean")
+                matched.add("lean-deep" if merge else "lean")
             else:
                 matched.add("lean-deep")
             if path.startswith(("lean/NavierStokes/", "lean/NavierStokes.lean")):
@@ -148,6 +230,8 @@ def plan(paths, profiles=()):
                 owner_tests = f"tests/test_d5_{Path(path).stem}.py"
                 if (ROOT / owner_tests).is_file():
                     tests.add(owner_tests)
+                elif merge and matched == {"ratchets"}:
+                    review.append(path)
             if path in {"scripts/validate.py", "scripts/validate_helpers.py",
                         "scripts/validation/_registry.py", "scripts/validation/_config.py",
                         "scripts/validation/_memo.py"}:
@@ -158,12 +242,17 @@ def plan(paths, profiles=()):
                 "scripts/validate_helpers.py", "scripts/validation/_registry.py",
                 "scripts/validation/_config.py", "scripts/validation/_memo.py",
             }:
-                matched.add("python")
+                if not merge:
+                    matched.add("python")
+                elif (not matched and path not in _GRAPH_CODE and
+                      path != "scripts/research/torus_maxwell_energy.py" and
+                      not (path.endswith(".py") and (ROOT / matching_test).is_file())):
+                    review.append(path)
         elif path.startswith("data/"):
             force_notebooks = True
         elif path.startswith("notebooks/"):
             checks.update(("module_census_fresh", "counts_fresh"))
-        elif path.startswith("docs/counts."):
+        elif path in _COUNTS:
             checks.update(("counts_fresh", "theorem_census_agrees"))
         elif path == "docs/MODULE_CENSUS.md":
             checks.add("module_census_fresh")
@@ -175,13 +264,23 @@ def plan(paths, profiles=()):
                            "--force-reinstall --no-deps`, then "
                            "`uv run python scripts/verify_rhmc_correctness.py --keystone`.")
         elif not matched:
-            notices.append(f"No automatic workflow for {path}.")
+            if merge:
+                review.append(path)
+            else:
+                notices.append(f"No automatic workflow for {path}.")
         active.update(matched)
 
+    if merge and (review or full_python):
+        reason = ", ".join(sorted(set(review))) if review else "shared test infrastructure"
+        raise ValueError(f"Explicit review required for {reason}. Identify affected checks before merging.")
     if "lean-deep" in active:
         active.add("lean")
     for name in active:
-        tests.update(_TESTS.get(name, ()))
+        selected = _TESTS.get(name, ())
+        if merge and name == "lean-deep" and not paths & _EXTRACTOR:
+            # The cold/warm extractor regression is for the producer, not each proof edit.
+            selected = ("tests/test_validate_lean_deps_snapshot.py",)
+        tests.update(selected)
         checks.update(_CHECKS.get(name, ()))
 
     # A directory or file target already includes any individual child case.
@@ -192,6 +291,18 @@ def plan(paths, profiles=()):
     if "lean-deep" in active:
         steps.append(("authoritative Lean build", [*uv_python, "scripts/slotctl.py", "build"]))
         steps.append(("candidate Lean extraction", [*uv_python, "scripts/extract_lean_deps.py", "--check"]))
+    if merge:
+        parity = []
+        if "lean-deep" in active:
+            parity.append("--graph")
+        if paths & (_GRAPH_DATA | _GRAPH_CODE) or "lean-deep" in active:
+            parity.append("--atlas")
+        if "counts_fresh" in checks or paths & _COUNTS:
+            parity.append("--counts")
+            checks.discard("counts_fresh")  # Parity includes the mapping row and never auto-repairs.
+        if parity:
+            steps.append(("generated output parity", [*uv_python, "scripts/verify_generated.py", *parity]))
+        steps.extend(controls)
     if full_python:
         steps.append(("all pytest workflows, including browser and slow tests",
                       [*uv_python, "-m", "pytest", "-m", "", "-q"]))
@@ -206,7 +317,7 @@ def plan(paths, profiles=()):
             steps.append(("default Python and plugin suite",
                           [*uv_python, "-m", "pytest", "-q", *exclusions]))
         if targets:
-            names = ", ".join(sorted(active - {"python"}))
+            names = ", ".join(sorted((active - {"python"}) | reasons))
             label = f"selected tests ({names})" if names else "changed tests"
             steps.append((label, [*uv_python, "-m", "pytest", "-q", "-m", "", *targets]))
     if checks:
@@ -225,5 +336,6 @@ def plan(paths, profiles=()):
     if "lean" in active and "lean-deep" not in active:
         notices.append("Lean source checks do not elaborate proofs. Use diagnostics in the matching "
                        "prepared editor or leased slot; use the deep Lean workflow for build evidence.")
-    notices.append("The full merge-candidate and wave gates require separate verification.")
+    if not merge:
+        notices.append("Merge selection and wave approval are separate from local feedback.")
     return steps, notices
