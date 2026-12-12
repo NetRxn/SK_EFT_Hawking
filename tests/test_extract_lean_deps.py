@@ -8,6 +8,7 @@ pytest skips this module; run with `-m slow` to include.
 
 import filecmp
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,8 @@ def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
     lean_root = PROJECT_ROOT / "lean"
     extractor = Path("SKEFTHawking/ExtractDeps.lean")
     (tmp_path / extractor.parent).mkdir()
-    for relative in (extractor, Path("lean-toolchain"), Path("lake-manifest.json")):
+    for relative in (extractor, Path("lean-toolchain"), Path("lake-manifest.json"),
+                     Path("lakefile.toml")):
         shutil.copyfile(lean_root / relative, tmp_path / relative)
 
     def extract(filename):
@@ -67,6 +69,118 @@ def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
     fully_warm, fully_warm_status = extract("warm-rendered.json")
     assert "json cache 0->" not in fully_warm_status
     assert filecmp.cmp(cold, fully_warm, shallow=False)
+
+
+@pytest.mark.parametrize("swap", ["producer", "same-pin-json-row"])
+def test_persisted_cache_rejects_cross_producer_rows(tmp_path, swap):
+    """Run the real extractor against a small compiled project with two traversal controls."""
+    lean_root = PROJECT_ROOT / "lean"
+    source = tmp_path / "SKEFTHawking"
+    source.mkdir()
+    extract_rel = Path("SKEFTHawking/ExtractDeps.lean")
+    helper_rel = Path("SKEFTHawking/AxiomClosure.lean")
+    for name in (extract_rel, helper_rel, "lean-toolchain", "lake-manifest.json", "lakefile.toml"):
+        shutil.copyfile(lean_root / name, tmp_path / name)
+    # The first edge changes its axiom closure. The second is a pure edge change.
+    root = tmp_path / "SKEFTHawking.lean"
+    module = (
+        "axiom cacheAxiom : True\n"
+        "theorem cacheViaAxiom : True := cacheAxiom\n"
+        "theorem cachePlain : True := True.intro\n"
+        "theorem cacheSpare : True := True.intro\n"
+        "theorem cacheViaPlain : True := cachePlain\n"
+    )
+    root.write_text(module)
+    env = dict(os.environ, LEAN_PATH=str(tmp_path))
+    # Isolate from the repository's .olean search path while using the same pinned Lean.
+    def lean(cwd, *args):
+        return subprocess.run(
+            ["lean", *map(str, args)], cwd=cwd, env=env, check=True,
+            capture_output=True, text=True, timeout=120,
+        )
+
+    def compile_module(relative):
+        lean(tmp_path, "-o", Path(relative).with_suffix(".olean"), relative)
+
+    caches = (
+        ".lean_immref_cache.json", ".lean_mathlib_closure_cache.json",
+        ".lean_typestr_cache.json", ".lean_json_cache.json",
+    )
+
+    def extract(cwd):
+        run = lean(cwd, "--run", extract_rel)
+        rows = {row["name"]: row for row in json.loads(run.stdout)}
+        pin_fields = [json.loads((cwd / name).read_text()) for name in caches]
+        assert len({(row["version"], row["pin"]) for row in pin_fields}) == 1
+        return run, rows, pin_fields[0]["pin"]
+
+    def cold_dir(name):
+        directory = tmp_path / name
+        (directory / "SKEFTHawking").mkdir(parents=True)
+        for relative in (extract_rel, "lean-toolchain", "lake-manifest.json", "lakefile.toml"):
+            shutil.copyfile(tmp_path / relative, directory / relative)
+        return directory
+
+    compile_module(root.name)
+    compile_module(helper_rel)
+    compile_module(extract_rel)
+    first, rows, old_pin = extract(tmp_path)
+    assert "cacheAxiom" in rows["cacheViaAxiom"]["axiom_deps_project"]
+    assert "cachePlain" in rows["cacheViaPlain"]["name_deps_project"]
+    assert not rows["cacheViaPlain"]["axiom_deps_project"]
+    old_render = json.loads((tmp_path / caches[-1]).read_text())
+    same, _, _ = extract(tmp_path)
+    assert same.stdout == first.stdout and "immref cache 0->" not in same.stderr
+
+    original = (tmp_path / helper_rel).read_text()
+    prefix = "| some (.thmInfo v)    => ((v.type.getUsedConstantsAsSet.union v.value.getUsedConstantsAsSet).toArray, false)"
+    assert original.count(prefix) == 1
+    revised = (
+        "| some (.thmInfo v) =>\n"
+        "    let refs := (v.type.getUsedConstantsAsSet.union v.value.getUsedConstantsAsSet).toArray\n"
+        "    (refs.filter (fun n => n != `cacheAxiom && n != `cachePlain), false)"
+    )
+    (tmp_path / helper_rel).write_text(original.replace(prefix, revised))
+    compile_module(helper_rel)
+    compile_module(extract_rel)
+    different, rows, new_pin = extract(tmp_path)
+    assert old_pin != new_pin
+    assert all(f"{cache} cache 0->" in different.stderr
+               for cache in ("immref", "mathlib leaf", "typestr", "json"))
+    assert "cacheAxiom" not in rows["cacheViaAxiom"]["axiom_deps_project"]
+    assert "cachePlain" not in rows["cacheViaPlain"]["name_deps_project"]
+    assert not rows["cacheViaPlain"]["axiom_deps_project"]
+    if swap == "same-pin-json-row":
+        # Simulate an obsolete rendered row with the same producer identity.
+        # The pure-edge case must miss the row key even with unchanged axioms.
+        old_render["pin"] = new_pin
+        (tmp_path / caches[-1]).write_text(json.dumps(old_render))
+        different, _, _ = extract(tmp_path)
+        assert "json cache 0->" not in different.stderr
+    independent, _, _ = extract(cold_dir("independent"))
+    assert different.stdout == independent.stdout
+
+    # An ordinary proof edit still updates just the affected rows under the same pin.
+    root.write_text(module.replace(":= cachePlain", ":= cacheSpare"))
+    compile_module(root.name)
+    compile_module(extract_rel)
+    changed, rows, edited_pin = extract(tmp_path)
+    assert edited_pin == new_pin
+    assert rows["cacheViaPlain"]["name_deps_project"] == ["cacheSpare"]
+    independent, _, _ = extract(cold_dir("edited"))
+    assert changed.stdout == independent.stdout
+
+    # A missing producer input admits neither reads nor writes of persisted rows.
+    missing = cold_dir("missing")
+    (missing / "lake-manifest.json").unlink()
+    for name in caches:
+        shutil.copyfile(tmp_path / name, missing / name)
+    before = [(missing / name).read_bytes() for name in caches]
+    without_pin = lean(missing, "--run", extract_rel)
+    assert without_pin.stdout == changed.stdout
+    assert all(f"{cache} cache 0->" in without_pin.stderr
+               for cache in ("immref", "mathlib leaf", "typestr", "json"))
+    assert before == [(missing / name).read_bytes() for name in caches]
 
 
 class TestComputeLeanHash:
