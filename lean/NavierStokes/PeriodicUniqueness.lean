@@ -581,9 +581,9 @@ theorem time_differentiable_at_interior {V : Type*} [NormedAddCommGroup V] [Norm
 theorem energy_continuousOn {a b : ℝ} {u v : VelocityField}
     (hu : ContDiffOn ℝ ∞ u (slab a b)) (hv : ContDiffOn ℝ ∞ v (slab a b)) :
     ContinuousOn (energy u v) (Icc a b) := by
-  have hF : ContDiffOn ℝ ∞ (fun z : SpaceTime => ‖(u - v) z‖ ^ 2)
-      (Icc a b ×ˢ univ) := (hu.sub hv).norm_sq ℝ
-  exact cubeIntegral_continuousOn_Icc hF.continuousOn
+  unfold energy
+  apply cubeIntegral_continuousOn_Icc (F := fun z : SpaceTime => ‖(u - v) z‖ ^ 2)
+  exact (hu.continuousOn.sub hv.continuousOn).norm.pow 2
 
 /-- Differentiation under the genuine spatial integral is justified by
 joint smoothness and compactness of the cube. -/

@@ -22,6 +22,11 @@
     {
       "path": "NavierStokes/PeriodicIntegration.lean",
       "change": "Replace unavailable ite_eq_left rfl with if_pos rfl in the equal-index boundary branch; statement unchanged."
+    },
+    {
+      "path": "NavierStokes/PeriodicUniqueness.lean",
+      "change": "Lean 4.36 uses continuity of the norm squared directly in energy_continuousOn with an explicit cube integrand. All statements are unchanged.",
+      "port_sha256": "2b7852dac7f9b7eb7b133b1e3be5f7f89da53b5dcb3af84f806714ac76e4e07c"
     }
   ]
 }
