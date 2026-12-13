@@ -40,6 +40,7 @@ theorem mvRelInclInt_eq_relInclInt {S T : Set ↑X} (h : S ⊆ T) (n : ℕ)
     (α : RelHomologyInt S n) :
     SKEFTHawking.SingularRelativeMVInt.relInclInt h n α = relInclInt h n α := rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Round-trip identity**: `relInclInt` over `S ⊆ T` then `T ⊆ S` (when the two sets are equal) is the
 identity. Used to recover `α` from its image in `Hₙ(M | Aᶜ∩Bᶜ)` (`(A∪B)ᶜ = Aᶜ∩Bᶜ`). -/
 theorem relInclInt_roundtrip {S T : Set ↑X} (hST : S ⊆ T) (hTS : T ⊆ S) (n : ℕ)

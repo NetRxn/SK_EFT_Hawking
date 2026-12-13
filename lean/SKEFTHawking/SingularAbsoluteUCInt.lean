@@ -157,8 +157,7 @@ theorem kroneckerHInt_surjective_of_projective {N : ℕ}
   refine ⟨Submodule.Quotient.mk ⟨a, hcocycle⟩, ?_⟩
   ext z'
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ z'
-  rw [kroneckerHInt_mk_mk, ha, hFcyc z, hψ, LinearMap.comp_apply]
-  rfl
+  erw [kroneckerHInt_mk_mk, ha, hFcyc z, hψ, LinearMap.comp_apply]
 
 /-! ## §3. Injectivity of `κ` — the Ext obstruction, killed by `Hₙ` free (absolute) -/
 

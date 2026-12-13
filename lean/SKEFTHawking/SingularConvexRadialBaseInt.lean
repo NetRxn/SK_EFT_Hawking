@@ -65,6 +65,7 @@ noncomputable def euclRelHomologyEquivInt (m : ℕ)
 
 /-! ## §1. Brick A — connecting-map naturality under the integral inclusion of pairs -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Connecting-map naturality** (ℤ, plain pair inclusion): for `A ⊆ A'`, the connecting map of the
 `(X, A')`-pair after the inclusion of pairs `Hₙ₊₁(X, A;ℤ) → Hₙ₊₁(X, A';ℤ)` equals the subspace-inclusion
 pushforward `Hₙ(A;ℤ) → Hₙ(A';ℤ)` after the connecting map of `(X, A)`. The ℤ mirror of

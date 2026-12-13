@@ -104,6 +104,7 @@ theorem puncU_subset_compl (x : ↑(cyl (TopCat.of M))) :
     puncU x ⊆ ({x}ᶜ : Set ↑(cyl (TopCat.of M))) :=
   fun _p hp hpx => hp (hpx ▸ rfl)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`relIncl` on a `mk` class** is the `mk` of the identity-pushed relative cycle (same chain, bigger
 subspace). The `RelativeHomology.mk`-form of `RelativeHomology.map_mk`. -/
 theorem relIncl_mk {X : TopCat} {S T : Set ↑X} (h : S ⊆ T) (n : ℕ) (z : relCycles S n) :
@@ -115,6 +116,7 @@ theorem relIncl_mk {X : TopCat} {S T : Set ↑X} (h : S ⊆ T) (n : ℕ) (z : re
   rw [RelativeHomology.map_mk]
 
 omit [PreconnectedSpace M] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **The chain-for-chain bridge** `crossHloc([M]|σ) = ι_U(αU)`. Both sides are the class of the SAME
 prism chain `prismOp graphHom z` (`z` a fundamental cycle rep): the LHS rel `{x}ᶜ` (via `crossHloc_mk`
 on `mLocalClass = [z] rel {σ}ᶜ`), the RHS the `puncU`-class `crossH([M])` re-included to `{x}ᶜ` (via

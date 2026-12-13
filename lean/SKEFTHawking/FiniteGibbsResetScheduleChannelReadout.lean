@@ -333,10 +333,11 @@ theorem clippedResetActionFromReadout_two_level_control :
   have hExp : Real.exp (-(Real.log 2)) = (1/2 : ℝ) := by
     rw [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
     norm_num
+  have hOcc (X : Matrix (Fin 2) (Fin 2) ℂ) : firstLevelOccupation X = (X 0 0).re := rfl
   dsimp only
   constructor <;> apply Matrix.ext <;> intro i j <;> fin_cases i <;> fin_cases j <;>
     norm_num [resetActionFromReadout, clippedResetActionFromReadout, resetActionAtWeight,
-      resetWeightFromReadout, projectResetWeight, hExp, firstLevelOccupation,
+      resetWeightFromReadout, projectResetWeight, hExp, hOcc,
       Matrix.trace_fin_two, Matrix.smul_apply, Matrix.add_apply, Matrix.sub_apply,
       Complex.real_smul, Complex.mul_re, Complex.div_re, max_def, min_def]
 

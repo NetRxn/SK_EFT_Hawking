@@ -464,7 +464,6 @@ theorem subHomConnecting_openDuality₀ {N : ℕ} {U V : Set ↑X}
               (infCompact U V (legSplitU U V hU hV K) (legSplitV U V hU hV K)),
               hfundmem2⟩) := by
     rw [hpd_cap, SingularCapChainIncl.kronecker_cup_cap]
-    rfl
   rw [kronecker_add_right, hpd_kronecker]
   erw [← kronecker_double_pullback]
   -- pd-leg step 1 (cup → ambient σR pairing) at (k := N+2, l := 0):
