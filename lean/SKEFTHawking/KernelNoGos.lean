@@ -937,6 +937,13 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    on the coefficient data and makes no assertion about varying volume at fixed coupling.
    backing: `interval_obstruction`
 
+54. `universal-single-circle-attachment` [refutation]
+   Every positive-rank Brown-zero representative admits one isotropic attaching circle on its given
+   characteristic surface. False. The reversed projective witness plus the original requires both
+   components, whereas a continuous circle stays in one. This leaves reduction after a change of
+   representative open.
+   backing: `no_universal_attachment`, `no_universal_output`, `smooth_instance`
+
 -/
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
@@ -971,6 +978,7 @@ import SKEFTHawking.PinPlusKTRankZeroCollapseSupply
 import SKEFTHawking.PinPlusKTStepGate
 import SKEFTHawking.PinPlusKTVacuityGateWD
 import SKEFTHawking.PinPlusMeridianSigns
+import SKEFTHawking.PinPlusOpposedCircles
 import SKEFTHawking.PinPlusRegularitySeparation
 import SKEFTHawking.PinPlusRegularitySeparationCarrier
 import SKEFTHawking.PinPlusResidualGate
@@ -1396,5 +1404,14 @@ alias nogo_no_single_matrix := SKEFTHawking.PinPlusSymbol.Semicircle.no_single_m
 
 /-- NO-GO [`uniform-scalar-source-interval-at-small-coupling`] — do NOT re-derive. FALSE: For the finite scalar polynomial with the specified continuous coefficient functions and zero-coupling data, some fixed positive source interval starting at zero is free of roots for all sufficiently small nonzero real couplings. Backing refutation: `SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction`. -/
 alias nogo_interval_obstruction := SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction
+
+/-- NO-GO [`universal-single-circle-attachment`] — do NOT re-derive. FALSE: Every positive-rank Brown-zero representative admits one isotropic attaching circle on its given characteristic surface. Backing refutation: `SKEFTHawking.OpposedCircles.no_universal_attachment`. -/
+alias nogo_no_universal_attachment := SKEFTHawking.OpposedCircles.no_universal_attachment
+
+/-- NO-GO [`universal-single-circle-attachment`] — do NOT re-derive. FALSE: Every positive-rank Brown-zero representative admits one isotropic attaching circle on its given characteristic surface. Backing refutation: `SKEFTHawking.OpposedCircles.no_universal_output`. -/
+alias nogo_no_universal_output := SKEFTHawking.OpposedCircles.no_universal_output
+
+/-- NO-GO [`universal-single-circle-attachment`] — do NOT re-derive. FALSE: Every positive-rank Brown-zero representative admits one isotropic attaching circle on its given characteristic surface. Backing refutation: `SKEFTHawking.OpposedCircles.smooth_instance`. -/
+alias nogo_smooth_instance := SKEFTHawking.OpposedCircles.smooth_instance
 
 end SKEFTHawking.KernelNoGos

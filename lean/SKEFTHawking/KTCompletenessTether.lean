@@ -1,6 +1,6 @@
 /-
 # Phase 5q.H W-D (Lane H-1) — the algebra–geometry TETHER: `IsotropicFramedAttachingDatum`,
-`IsotropicSurgeryOutput`, and the source-faithful completeness summit
+`IsotropicSurgeryOutput`, and conditional completeness implications
 
 ⛔ HARD SCOPE: this module FIXES THE INTERFACE (it constructs no geometry). It is the Lane H-1
 interface freeze mandated by the 2026-07-20 vetted route dossier (`H_GEOMETRIC_LEG_DESIGN.md`,
@@ -38,10 +38,10 @@ This module supplies the tethered vocabulary, grounded entirely in in-tree types
   **exact quadratic identification** `q_ident` (the surgered representative's enhancement IS the
   reduction, through a linear equivalence) — strictly stronger than recording equal rank and
   Brown invariant (dossier §3.2).
-* `BrownZeroHasIsotropicFramedAttachment` — **the minimal source-faithful H-1 summit** (dossier
-  §4): per brown-0 non-spin REPRESENTATIVE, ∃ one tethered attaching datum. Per-representative,
-  NOT per-isotropic-vector — the rank induction needs one suitable `x` each, and the per-class
-  strengthening is deliberately NOT adopted (dossier: only if the mathematics genuinely proves it).
+* `BrownZeroHasIsotropicFramedAttachment` asks for an attaching circle on every
+  positive-rank Brown-zero representative. The disconnected example in
+  `PinPlusOpposedCircles` refutes this and the stronger universal output supply.
+  That file gives an alternative sufficient condition allowing a change of representative.
 * `IsotropicSurgeryOutputSupply` → `KernelReducesToSpin` — the consumer wiring: the STRONGER
   tethered supply discharges the summit through the EXISTING untethered consumers, with the
   `AmbientSurgeryDatum`'s `x` being THE tethered one (`toAmbientSurgeryDatum` — the fix in code:
@@ -54,9 +54,9 @@ This module supplies the tethered vocabulary, grounded entirely in in-tree types
   embedded disk is produced or needed. (`CompressionDiskDatum` is adopted ONLY if a separate
   theorem with π₁/disk-embedding hypotheses is identified — dossier recommendation 5.)
 * No transvection/normalization route (dossier recommendation 6 — DEAD as scoped).
-* No geometric construction: inhabiting the summit is Lane H-1's genuine remaining geometric
-  stack (embedded-circle realization · band-sum closure · framed tubular data · the Taylor
-  detection discharge, statement-frozen at `CharSurfaceTrace.lean`).
+* The local data do not provide a general construction of a compatible smooth trace.
+  The universal supply implications below have refuted premises. The individual
+  output and its consequences remain useful on a suitable representative.
 
 Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`, no new project axiom, no
 `native_decide`, no `maxHeartbeats`.
@@ -109,9 +109,9 @@ class `x`, with framing data. The surgery supply separately requires `x ≠ 0` a
   for an isotropic vector, as shown by `CharSurfacePDTransport.hyperbolic2_taylor_flip`. This is what
   `AmbientSurgeryDatum`/`IsotropicSurgeryTrace` cannot express: the algebra's `x` IS the
   geometry's circle class;
-* `tub` / `tubInj` / `tubCore` — the framed annular tubular datum: an embedded annulus
-  `S¹ × [-1,1] ↪ Σ` whose core circle is `f` (the trivial-normal-bundle framing carried as data —
-  the actual attaching region the KT 2-handle consumes);
+* `tub` / `tubInj` / `tubCore` give a surface annulus around the core circle.
+  An ambient four-dimensional attaching tube and compatibility of its framing
+  with this annulus remain separate obligations.
 * `spinClass` / `hdetect` — the `Ω₁^{Spin} ≅ ℤ/2` class of the framing-induced spin structure,
   as data, TIED to the enhancement by the detection identity `embed2 spinClass = q(x)` (the
   carrier-side shadow of `CharSurfaceTrace.FramedCircle.SpinClassDetectsQ`; the geometric content
@@ -296,14 +296,11 @@ def toAmbientSurgeryDatum (o : IsotropicSurgeryOutput prov p x) (hx0 : x ≠ 0)
 
 end IsotropicSurgeryOutput
 
-/-! ## §3. The source-faithful summit statements -/
+/-! ## §3. Universal supply statements refuted by the disconnected pair -/
 
-/-- **THE H-1 SUMMIT (minimal source-faithful; dossier §4)**: every non-spin brown-0
-representative admits SOME nonzero isotropic class realized by a tethered framed attaching
-datum. Per-REPRESENTATIVE existential (the rank induction needs one suitable `x` each); the
-per-class ∀-strengthening is deliberately NOT adopted. Inhabiting this is Lane H-1's genuine
-geometric stack (embedded-circle realization · band-sum closure · framed tubular data · the
-Taylor detection discharge). -/
+/-- H-1 asks for one nonzero isotropic attaching class per positive-rank
+Brown-zero representative. Even this existential choice fails on a disjoint
+pair of oppositely enhanced projective planes. See `OpposedCircles.no_universal_attachment`. -/
 def BrownZeroHasIsotropicFramedAttachment (prov : CharPairWProviderPerOp (𝓡 4) k) : Prop :=
   ∀ p : StrMfd (pinPlusCharPairData prov).toTangentialData,
     charPairBrown prov (T2DataBordismGrp.mk (pinPlusCharPairData prov) p) = 0 →
@@ -313,9 +310,10 @@ def BrownZeroHasIsotropicFramedAttachment (prov : CharPairWProviderPerOp (𝓡 4
 
 /-- **The full tethered supply (H-1 + H-2 combined)**: every non-spin brown-0 representative
 admits a tethered surgery OUTPUT — attaching datum, algebraic reduction, geometric trace, and the
-exact quadratic identification, all at ONE shared `x`. Lane H-2's job is exactly
-`IsotropicFramedAttachingDatum → IsotropicSurgeryOutput` (the membrane/weld packaging), which
-upgrades `BrownZeroHasIsotropicFramedAttachment` to this. -/
+exact quadratic identification, all at ONE shared `x`. The nonzero and isotropic
+hypotheses, trace and quadratic identification are required in addition to
+the attaching datum. The structure does not identify the abstract trace
+with a geometric tube construction. See `OpposedCircles.no_universal_output`. -/
 def IsotropicSurgeryOutputSupply (prov : CharPairWProviderPerOp (𝓡 4) k) : Prop :=
   ∀ p : StrMfd (pinPlusCharPairData prov).toTangentialData,
     charPairBrown prov (T2DataBordismGrp.mk (pinPlusCharPairData prov) p) = 0 →
