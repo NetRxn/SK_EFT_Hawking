@@ -13,7 +13,7 @@ New data verified this module:
   - G₂ level 1: Fibonacci fusion τ×τ = 1+τ (golden ratio quantum dim)
   - SO(5)_1 = B₂ level 1: 3 anyons
 
-All verified by native_decide. Zero sorry.
+All verified by decide. Zero sorry.
 
 References:
   Kac, "Infinite-dimensional Lie Algebras" (1990), Exercise 13.35
@@ -72,13 +72,13 @@ def dataG2 : CartanTypeData 2 where
   hDual := 4
 
 /-- h∨ consistency: h∨ = 1 + Σ comarks for A₁. -/
-theorem hDual_A1_correct : dataA1.hDual = 1 + 1 := by native_decide
+theorem hDual_A1_correct : dataA1.hDual = 1 + 1 := by decide
 
 /-- h∨ consistency: h∨ = 1 + Σ comarks for A₂. -/
-theorem hDual_A2_correct : dataA2.hDual = 1 + 1 + 1 := by native_decide
+theorem hDual_A2_correct : dataA2.hDual = 1 + 1 + 1 := by decide
 
 /-- h∨ consistency for G₂. -/
-theorem hDual_G2_correct : dataG2.hDual = 1 + 1 + 2 := by native_decide
+theorem hDual_G2_correct : dataG2.hDual = 1 + 1 + 2 := by decide
 
 /-! ## 2. Level-k Alcove -/
 
@@ -101,7 +101,7 @@ def su4k1_reps : List (Fin 3 → ℤ) :=
 
 /-- All 4 SU(4)_1 reps are in the alcove. -/
 theorem su4k1_all_in_alcove :
-    (su4k1_reps.map (inAlcove dataA3 1)).all (· = true) = true := by native_decide
+    (su4k1_reps.map (inAlcove dataA3 1)).all (· = true) = true := by decide
 
 /-! ## 4. G₂ at Level 1 — Fibonacci Fusion! -/
 
@@ -112,11 +112,11 @@ def g2k1_reps : List (Fin 2 → ℤ) :=
 
 /-- Both G₂ level 1 reps are in the alcove. -/
 theorem g2k1_in_alcove :
-    (g2k1_reps.map (inAlcove dataG2 1)).all (· = true) = true := by native_decide
+    (g2k1_reps.map (inAlcove dataG2 1)).all (· = true) = true := by decide
 
 /-- (0,1) is NOT in the G₂ level 1 alcove: comark level = 0 + 2·1 = 2 > 1. -/
 theorem g2k1_adjoint_excluded :
-    inAlcove dataG2 1 (![0, 1]) = false := by native_decide
+    inAlcove dataG2 1 (![0, 1]) = false := by decide
 
 /-! ## 5. B₂ (SO(5)) at Level 1 — 3 Anyons -/
 
@@ -127,29 +127,29 @@ def b2k1_reps : List (Fin 2 → ℤ) :=
 
 /-- All 3 B₂ level 1 reps are in the alcove. -/
 theorem b2k1_in_alcove :
-    (b2k1_reps.map (inAlcove dataB2 1)).all (· = true) = true := by native_decide
+    (b2k1_reps.map (inAlcove dataB2 1)).all (· = true) = true := by decide
 
 /-- (1,1) is NOT in B₂ level 1 alcove: comark level = 1+1 = 2 > 1. -/
 theorem b2k1_adjoint_excluded :
-    inAlcove dataB2 1 (![1, 1]) = false := by native_decide
+    inAlcove dataB2 1 (![1, 1]) = false := by decide
 
 /-! ## 6. Cross-Validation with Existing Infrastructure -/
 
 /-- A₁ at any level k has k+1 integrable representations.
     This matches our SU2kFusion.lean. -/
 theorem a1_alcove_count_k1 :
-    [![( 0 : ℤ)], ![(1 : ℤ)]].length = 1 + 1 := by native_decide
+    [![( 0 : ℤ)], ![(1 : ℤ)]].length = 1 + 1 := by decide
 
 /-- A₂ at level 1 has 3 integrable representations.
     Matches SU(3)_1 in SU3kFusion.lean. -/
 theorem a2_alcove_count_k1 :
-    [![(0 : ℤ), 0], ![(1 : ℤ), 0], ![(0 : ℤ), 1]].length = 3 := by native_decide
+    [![(0 : ℤ), 0], ![(1 : ℤ), 0], ![(0 : ℤ), 1]].length = 3 := by decide
 
 /-- A₂ at level 2 has 6 integrable representations.
     Matches SU(3)_2 in SU3kFusion.lean. -/
 theorem a2_alcove_count_k2 :
     [![(0 : ℤ), 0], ![(1 : ℤ), 0], ![(0 : ℤ), 1],
-     ![(2 : ℤ), 0], ![(0 : ℤ), 2], ![(1 : ℤ), 1]].length = 6 := by native_decide
+     ![(2 : ℤ), 0], ![(0 : ℤ), 2], ![(1 : ℤ), 1]].length = 6 := by decide
 
 /-! ## 7. Universality of the Fibonacci Fusion Rule
 
@@ -186,11 +186,11 @@ def simpleReflDot {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (i : Fin r)
 
 /-- Sanity check: for A_2 with λ = (1, 1), s_1(λ) flips first label. -/
 theorem simpleRefl_A2_check :
-    simpleRefl dataA2.cartan 0 ![1, 1] 0 = -1 := by native_decide
+    simpleRefl dataA2.cartan 0 ![1, 1] 0 = -1 := by decide
 
 /-- s_i · λ at index i = -λ_i - 2 (when A_ii = 2, standard Cartan). -/
 theorem simpleReflDot_at_i_A2 :
-    simpleReflDot dataA2.cartan 0 ![3, 0] 0 = -5 := by native_decide
+    simpleReflDot dataA2.cartan 0 ![3, 0] 0 = -5 := by decide
   -- = 3 - (3 + 1)*2 = 3 - 8 = -5 ✓
 
 /-! ## 9. Affine Reflection (s_0)
@@ -300,19 +300,19 @@ concrete G_2 / A_1 / A_2 cases. -/
     k + h∨ = 1 + 2 = 3. So σ is on the affine wall → multiplicity 0.
     Verify reflectToAlcove returns none. -/
 theorem a1k1_wall_test :
-    reflectToAlcove dataA1 1 100 ![3] = none := by native_decide
+    reflectToAlcove dataA1 1 100 ![3] = none := by decide
 
 /-- A_1 at level 1: weight (0) ↔ shifted σ = (1).
     Comark level = 1, k + h∨ = 3. σ_0 > 0 and 1 < 3 → in open alcove.
     Result: (0, +1) (un-shift back). -/
 theorem a1k1_in_alcove_test :
-    reflectToAlcove dataA1 1 100 ![1] = some (![0], 1) := by native_decide
+    reflectToAlcove dataA1 1 100 ![1] = some (![0], 1) := by decide
 
 /-- A_1 at level 1: shifted σ = (-1). σ_0 < 0 → reflect via s_0... wait
     no, simple s_1 (= s_0 in A_1 indexing). [s_0(σ)]_0 = σ_0 - σ_0·A_00 =
     -1 - (-1)·2 = 1. So one step → (1) → in alcove → output (0, -1). -/
 theorem a1k1_reflect_neg_test :
-    reflectToAlcove dataA1 1 100 ![(-1 : ℤ)] = some (![0], -1) := by native_decide
+    reflectToAlcove dataA1 1 100 ![(-1 : ℤ)] = some (![0], -1) := by decide
 
 /-! ## 12. Fusion Multiplicity Computation (Kac-Walton)
 
@@ -367,33 +367,33 @@ def su2_wd_adj : List (WeightEntry 1) :=
 
 /-- SU(2)_1: fund ⊗ fund = trivial. Compute N^0_{(1)(1)} = 1. -/
 theorem su2k1_fund_fund_eq_triv :
-    fusionMultiplicity dataA1 1 100 ![1] ![0] su2_wd_fund = 1 := by native_decide
+    fusionMultiplicity dataA1 1 100 ![1] ![0] su2_wd_fund = 1 := by decide
 
 /-- SU(2)_1: fund ⊗ fund does NOT contain (1) (only trivial). -/
 theorem su2k1_fund_fund_no_fund :
-    fusionMultiplicity dataA1 1 100 ![1] ![1] su2_wd_fund = 0 := by native_decide
+    fusionMultiplicity dataA1 1 100 ![1] ![1] su2_wd_fund = 0 := by decide
 
 /-- SU(2)_2: fund ⊗ fund = trivial + adj.
     Adj at level 2 is (2). Multiplicity into (0) = 1, into (2) = 1. -/
 theorem su2k2_fund_fund_eq_triv :
-    fusionMultiplicity dataA1 2 100 ![1] ![0] su2_wd_fund = 1 := by native_decide
+    fusionMultiplicity dataA1 2 100 ![1] ![0] su2_wd_fund = 1 := by decide
 
 theorem su2k2_fund_fund_eq_adj :
-    fusionMultiplicity dataA1 2 100 ![1] ![2] su2_wd_fund = 1 := by native_decide
+    fusionMultiplicity dataA1 2 100 ![1] ![2] su2_wd_fund = 1 := by decide
 
 /-- SU(2)_3: fund ⊗ fund = trivial + (2) (since (2) is in alcove at k=3,
     h∨ = 2; comark level of (2) = 2 ≤ 3). -/
 theorem su2k3_fund_fund_eq_triv :
-    fusionMultiplicity dataA1 3 100 ![1] ![0] su2_wd_fund = 1 := by native_decide
+    fusionMultiplicity dataA1 3 100 ![1] ![0] su2_wd_fund = 1 := by decide
 
 /-- SU(2)_3: fund ⊗ fund into (2) = 1. -/
 theorem su2k3_fund_fund_eq_2 :
-    fusionMultiplicity dataA1 3 100 ![1] ![2] su2_wd_fund = 1 := by native_decide
+    fusionMultiplicity dataA1 3 100 ![1] ![2] su2_wd_fund = 1 := by decide
 
 /-- SU(2)_3: fund ⊗ adj = fund + (3-rep), where (3) is in the alcove at k=3.
     Test: contribution into (1) (i.e., the fundamental). -/
 theorem su2k3_fund_adj_eq_fund :
-    fusionMultiplicity dataA1 3 100 ![2] ![1] su2_wd_fund = 1 := by native_decide
+    fusionMultiplicity dataA1 3 100 ![2] ![1] su2_wd_fund = 1 := by decide
 
 /-! ### SU(3) Fusion Verification
 
@@ -413,19 +413,19 @@ def su3_wd_antifund : List (WeightEntry 2) :=
 
 /-- SU(3)_1: fund ⊗ fund = antifund. Verify multiplicity into (0, 1) = 1. -/
 theorem su3k1_fund_fund_eq_antifund :
-    fusionMultiplicity dataA2 1 100 ![1, 0] ![0, 1] su3_wd_fund = 1 := by native_decide
+    fusionMultiplicity dataA2 1 100 ![1, 0] ![0, 1] su3_wd_fund = 1 := by decide
 
 /-- SU(3)_1: fund ⊗ fund does NOT contain trivial (only antifund). -/
 theorem su3k1_fund_fund_no_triv :
-    fusionMultiplicity dataA2 1 100 ![1, 0] ![0, 0] su3_wd_fund = 0 := by native_decide
+    fusionMultiplicity dataA2 1 100 ![1, 0] ![0, 0] su3_wd_fund = 0 := by decide
 
 /-- SU(3)_1: fund ⊗ fund does NOT contain fund itself. -/
 theorem su3k1_fund_fund_no_fund :
-    fusionMultiplicity dataA2 1 100 ![1, 0] ![1, 0] su3_wd_fund = 0 := by native_decide
+    fusionMultiplicity dataA2 1 100 ![1, 0] ![1, 0] su3_wd_fund = 0 := by decide
 
 /-- SU(3)_1: antifund ⊗ fund = trivial. -/
 theorem su3k1_antifund_fund_eq_triv :
-    fusionMultiplicity dataA2 1 100 ![1, 0] ![0, 0] su3_wd_antifund = 1 := by native_decide
+    fusionMultiplicity dataA2 1 100 ![1, 0] ![0, 0] su3_wd_antifund = 1 := by decide
 
 /-! ### G_2 Fibonacci Fusion Verification
 
@@ -445,7 +445,7 @@ def g2_wd_fund : List (WeightEntry 2) :=
     This is the "1" half of the τ × τ = 1 + τ Fibonacci rule. -/
 theorem g2k1_fib_triv :
     fusionMultiplicity dataG2 1 100 ![1, 0] ![0, 0] g2_wd_fund = 1 := by
-  native_decide
+  decide
 
 /-- **G_2_1 FIBONACCI: fund ⊗ fund contains fund with multiplicity 1.**
     This is the "τ" half of the τ × τ = 1 + τ Fibonacci rule.
@@ -454,7 +454,7 @@ theorem g2k1_fib_triv :
     in our project (alongside SU(2)_3 and SU(3)_2). -/
 theorem g2k1_fib_fund :
     fusionMultiplicity dataG2 1 100 ![1, 0] ![1, 0] g2_wd_fund = 1 := by
-  native_decide
+  decide
 
 /-! ### SU(4) Z_4 Fusion Verification
 
@@ -469,13 +469,13 @@ def su4_wd_fund : List (WeightEntry 3) :=
 /-- SU(4)_1: fund ⊗ fund = (0, 1, 0) (the second fundamental, ∧²V). -/
 theorem su4k1_fund_fund_eq_two :
     fusionMultiplicity dataA3 1 100 ![1, 0, 0] ![0, 1, 0] su4_wd_fund = 1 := by
-  native_decide
+  decide
 
 /-- SU(4)_1: fund ⊗ fund does NOT contain trivial (it's a Z_4 ring,
     only fund⁴ = trivial). -/
 theorem su4k1_fund_fund_no_triv :
     fusionMultiplicity dataA3 1 100 ![1, 0, 0] ![0, 0, 0] su4_wd_fund = 0 := by
-  native_decide
+  decide
 
 /-! ### B_2 (SO(5))_1 Ising-like Fusion Verification
 
@@ -500,35 +500,35 @@ def b2_wd_vector : List (WeightEntry 2) :=
 /-- **B_2_1 Ising: spinor × spinor contains trivial.** -/
 theorem b2k1_spinor_sq_triv :
     fusionMultiplicity dataB2 1 100 ![1, 0] ![0, 0] b2_wd_spinor = 1 := by
-  native_decide
+  decide
 
 /-- **B_2_1 Ising: spinor × spinor contains vector (the OTHER half of
     the Ising fusion rule σ × σ = 1 + ψ).** -/
 theorem b2k1_spinor_sq_vector :
     fusionMultiplicity dataB2 1 100 ![1, 0] ![0, 1] b2_wd_spinor = 1 := by
-  native_decide
+  decide
 
 /-- B_2_1: spinor × spinor does NOT contain spinor itself. -/
 theorem b2k1_spinor_sq_no_spinor :
     fusionMultiplicity dataB2 1 100 ![1, 0] ![1, 0] b2_wd_spinor = 0 := by
-  native_decide
+  decide
 
 /-- B_2_1: vector × vector = trivial. The contribution from the zero weight
     plus the contribution from the σ_0 = -1 reflection (with sign flip)
     cancels the spurious vector contribution. -/
 theorem b2k1_vector_sq_triv :
     fusionMultiplicity dataB2 1 100 ![0, 1] ![0, 0] b2_wd_vector = 1 := by
-  native_decide
+  decide
 
 /-- B_2_1: vector × vector does NOT contain spinor. -/
 theorem b2k1_vector_sq_no_spinor :
     fusionMultiplicity dataB2 1 100 ![0, 1] ![1, 0] b2_wd_vector = 0 := by
-  native_decide
+  decide
 
 /-- B_2_1: vector × vector does NOT contain vector itself (sign cancellation). -/
 theorem b2k1_vector_sq_no_vector :
     fusionMultiplicity dataB2 1 100 ![0, 1] ![0, 1] b2_wd_vector = 0 := by
-  native_decide
+  decide
 
 /-! ## 14. Algorithmic Weight Diagram Generation
 
@@ -571,15 +571,15 @@ where
 
 /-- SU(2) fundamental weight diagram matches hardcoded version. -/
 theorem buildWD_su2_fund :
-    (buildWeightDiagram cartanA1 ![1] 10).length = 2 := by native_decide
+    (buildWeightDiagram cartanA1 ![1] 10).length = 2 := by decide
 
 /-- SU(3) fundamental weight diagram matches: 3 weights. -/
 theorem buildWD_su3_fund :
-    (buildWeightDiagram cartanA2 ![1, 0] 10).length = 3 := by native_decide
+    (buildWeightDiagram cartanA2 ![1, 0] 10).length = 3 := by decide
 
 /-- SU(4) fundamental weight diagram matches: 4 weights. -/
 theorem buildWD_su4_fund :
-    (buildWeightDiagram cartanA3 ![1, 0, 0] 10).length = 4 := by native_decide
+    (buildWeightDiagram cartanA3 ![1, 0, 0] 10).length = 4 := by decide
 
 /-! The building-up method with "subtract when Dynkin label > 0"
 is correct for MINUSCULE representations (fundamental of type A,
@@ -591,7 +591,7 @@ fundamentals and keep hardcoded WDs for other types. -/
 
 /-- B₂ spinor V(1,0): 4 weights. (Spinor of B₂ is minuscule.) -/
 theorem buildWD_b2_spinor :
-    (buildWeightDiagram cartanB2 ![1, 0] 10).length = 4 := by native_decide
+    (buildWeightDiagram cartanB2 ![1, 0] 10).length = 4 := by decide
 
 /-! ### Fusion via generated weight diagrams
 
@@ -600,28 +600,28 @@ Verify that fusion computed from generated WDs matches the hardcoded results. -/
 /-- Generated SU(2) fund ⊗ fund = trivial at k=1 (matches su2k1_fund_fund_eq_triv). -/
 theorem gen_su2k1_fund_fund_triv :
     fusionMultiplicity dataA1 1 100 ![1] ![0]
-      (buildWeightDiagram cartanA1 ![1] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA1 ![1] 10) = 1 := by decide
 
 /-- Generated SU(3) fund ⊗ fund = antifund at k=1 (matches su3k1_fund_fund_eq_antifund). -/
 theorem gen_su3k1_fund_fund_antifund :
     fusionMultiplicity dataA2 1 100 ![1, 0] ![0, 1]
-      (buildWeightDiagram cartanA2 ![1, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA2 ![1, 0] 10) = 1 := by decide
 
 /-- Generated SU(4) fund ⊗ fund = (0,1,0) at k=1 (matches su4k1_fund_fund_eq_two). -/
 theorem gen_su4k1_fund_fund :
     fusionMultiplicity dataA3 1 100 ![1, 0, 0] ![0, 1, 0]
-      (buildWeightDiagram cartanA3 ![1, 0, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA3 ![1, 0, 0] 10) = 1 := by decide
 
 -- G₂ and B₂ vector use hardcoded WDs (non-minuscule, see note above).
 
 /-- Generated B₂ spinor ⊗ spinor = 1 + ψ at k=1 (Ising). -/
 theorem gen_b2k1_spinor_sq_triv :
     fusionMultiplicity dataB2 1 100 ![1, 0] ![0, 0]
-      (buildWeightDiagram cartanB2 ![1, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanB2 ![1, 0] 10) = 1 := by decide
 
 theorem gen_b2k1_spinor_sq_vector :
     fusionMultiplicity dataB2 1 100 ![1, 0] ![0, 1]
-      (buildWeightDiagram cartanB2 ![1, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanB2 ![1, 0] 10) = 1 := by decide
 
 /-! ### SU(4) Z₄ complete cycle (generated WDs)
 
@@ -630,12 +630,12 @@ The full Z₄ fusion cycle for SU(4)_1: fund→∧²→∧³→trivial. -/
 /-- SU(4)_1 Z₄ step 2: ∧²fund ⊗ fund = ∧³fund = (0,0,1). -/
 theorem su4k1_wedge2_fund :
     fusionMultiplicity dataA3 1 100 ![1, 0, 0] ![0, 0, 1]
-      (buildWeightDiagram cartanA3 ![0, 1, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA3 ![0, 1, 0] 10) = 1 := by decide
 
 /-- SU(4)_1 Z₄ step 3: ∧³fund ⊗ fund = trivial (completes Z₄ cycle). -/
 theorem su4k1_wedge3_fund :
     fusionMultiplicity dataA3 1 100 ![1, 0, 0] ![0, 0, 0]
-      (buildWeightDiagram cartanA3 ![0, 0, 1] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA3 ![0, 0, 1] 10) = 1 := by decide
 
 /-! ## 15. SU(5) at Level 1 — Z₅ Fusion Ring
 
@@ -655,7 +655,7 @@ def dataA4 : CartanTypeData 4 where
 
 /-- SU(5) fundamental: 5 weights (rank 4 → 5 weights via building-up). -/
 theorem su5_fund_size :
-    (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10).length = 5 := by native_decide
+    (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10).length = 5 := by decide
 
 /-- SU(5)_1: all 5 reps are in the alcove. -/
 theorem su5k1_reps_in_alcove :
@@ -663,39 +663,39 @@ theorem su5k1_reps_in_alcove :
      inAlcove dataA4 1 ![1, 0, 0, 0],
      inAlcove dataA4 1 ![0, 1, 0, 0],
      inAlcove dataA4 1 ![0, 0, 1, 0],
-     inAlcove dataA4 1 ![0, 0, 0, 1]].all (· = true) = true := by native_decide
+     inAlcove dataA4 1 ![0, 0, 0, 1]].all (· = true) = true := by decide
 
 /-- **SU(5)_1: fund ⊗ fund = ∧²fund = (0,1,0,0).** Z₅ generator squaring. -/
 theorem su5k1_fund_sq :
     fusionMultiplicity dataA4 1 100 ![1, 0, 0, 0] ![0, 1, 0, 0]
-      (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10) = 1 := by decide
 
 /-- SU(5)_1: fund ⊗ fund does NOT contain trivial (Z₅ order). -/
 theorem su5k1_fund_sq_no_triv :
     fusionMultiplicity dataA4 1 100 ![1, 0, 0, 0] ![0, 0, 0, 0]
-      (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10) = 0 := by native_decide
+      (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10) = 0 := by decide
 
 /-- SU(5)_1: fund ⊗ fund does NOT contain fund (it's Z₅, not Z₂). -/
 theorem su5k1_fund_sq_no_fund :
     fusionMultiplicity dataA4 1 100 ![1, 0, 0, 0] ![1, 0, 0, 0]
-      (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10) = 0 := by native_decide
+      (buildWeightDiagram cartanA4 ![1, 0, 0, 0] 10) = 0 := by decide
 
 /-- **SU(5)_1: ∧²fund ⊗ fund = ∧³fund = (0,0,1,0).** Z₅ cube. -/
 theorem su5k1_fund_cube :
     fusionMultiplicity dataA4 1 100 ![1, 0, 0, 0] ![0, 0, 1, 0]
-      (buildWeightDiagram cartanA4 ![0, 1, 0, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA4 ![0, 1, 0, 0] 10) = 1 := by decide
 
 /-- **SU(5)_1: ∧³fund ⊗ fund = ∧⁴fund = (0,0,0,1).** Z₅ fourth power. -/
 theorem su5k1_fund_fourth :
     fusionMultiplicity dataA4 1 100 ![1, 0, 0, 0] ![0, 0, 0, 1]
-      (buildWeightDiagram cartanA4 ![0, 0, 1, 0] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA4 ![0, 0, 1, 0] 10) = 1 := by decide
 
 /-! ## Module summary
 
 **SU(5)_1: ∧⁴fund ⊗ fund = trivial.** Z₅ fifth power = identity. -/
 theorem su5k1_fund_fifth :
     fusionMultiplicity dataA4 1 100 ![1, 0, 0, 0] ![0, 0, 0, 0]
-      (buildWeightDiagram cartanA4 ![0, 0, 0, 1] 10) = 1 := by native_decide
+      (buildWeightDiagram cartanA4 ![0, 0, 0, 1] 10) = 1 := by decide
 
 /-! ## 16. Module summary
 
@@ -707,7 +707,7 @@ KacWaltonFusion module:
   SU(4) fund, B₂ spinor/vector
 - Generated WDs cross-validated against all hardcoded results
 - SU(5)_1 Z₅ fusion ring verified via generated WDs (new: Phase 5m W3)
-- 15+ original fusion theorems + 15 generated-WD theorems, all native_decide
+- 15+ original fusion theorems + 15 generated-WD theorems, all decide
 - First Kac-Walton + building-up WD implementation in any proof assistant
 -/
 end SKEFTHawking.KacWaltonFusion
