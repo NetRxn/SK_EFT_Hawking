@@ -54,14 +54,21 @@ def present(legacy):
     return path.is_file() or path != legacy
 
 
+def coordination_lock_path(directory):
+    """Return the worktree's synchronization path, not a graph data input."""
+    key = _sha(os.fsencode(directory.resolve()))
+    return Path("/tmp") / f"skeft-deps-{os.getuid()}-{key}.lock"
+
+
 @contextmanager
 def _locked(directory, *, writing=False):
     # Same physical worktree, same lock; readers need no checkout writes.
-    key = _sha(os.fsencode(directory.resolve()))
-    p = Path("/tmp") / f"skeft-deps-{os.getuid()}-{key}.lock"
-    with p.open("a+b") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX if writing else fcntl.LOCK_SH)
+    fd = os.open(coordination_lock_path(directory), os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX if writing else fcntl.LOCK_SH)
         yield
+    finally:
+        os.close(fd)
 
 
 def _unique(pairs):

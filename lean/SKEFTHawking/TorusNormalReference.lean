@@ -32,7 +32,8 @@ theorem normal_directions (e : Edge) (d : Parameter) :
   change fderiv ℝ torusCut p (p.1,p.2) = (4,0) ∧ fderiv ℝ torusCut p (p.1,-p.2) = (0,4)
   norm_num [torusCut_fderiv_apply, inner_neg_right, real_inner_self_eq_norm_sq, hu,hv]
 
-/-- The normalized transverse triple. The two factors of 1/√2 in the
+/-- On the unit product and for unit `(u,v)`, this is the normalized
+transverse triple. The two factors of 1/√2 in the
 ordered normal pair contribute the factor 1/2. There is no lift argument. -/
 def productReference (p : PlanePoint × PlanePoint) (u v : ℝ) : Mat :=
   let F := productAxes p

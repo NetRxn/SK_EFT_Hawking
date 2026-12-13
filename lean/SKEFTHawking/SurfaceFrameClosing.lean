@@ -98,15 +98,33 @@ theorem close_product (e : Edge) (he : rl (X := TwoTorus) e v1 = rl e v0)
   · rw [neg_smul, one_smul]
     exact (closes_scalar U V _ hj q).1
 
+/-- In rank one a nondegenerate polar form is forced. -/
+theorem rank_one_polar (Q : Z4Quadratic (Fin 1)) : Q.B = (stdQuadratic 1).B := by
+  have split : ∀ x : Fin 1 → ZMod 2, x = 0 ∨ x = 1 := by decide
+  have nz : Q.B 1 1 ≠ 0 := by
+    intro h
+    apply one_ne_zero (α := Fin 1 → ZMod 2)
+    apply Q.nondeg
+    intro y
+    rcases split y with rfl|rfl
+    · rw [Q.B_symm, Q.B_zero_left]
+    exact h
+  funext x y
+  rcases split x with rfl|rfl
+  · rw [Q.B_zero_left, Z4Quadratic.B_zero_left]
+  rcases split y with rfl|rfl
+  · rw [Q.B_symm, Q.B_zero_left, (stdQuadratic 1).B_symm, Z4Quadratic.B_zero_left]
+  exact (show ∀ a : ZMod 2, a ≠ 0 → a = 1 by decide) _ nz |>.trans (by decide)
+
 /-- The same closing predicate reads the two opposite-sheet choices on
 the projective model. The transverse triple is built without the forward lift. -/
 theorem close_projective (l : Deck.Sign) {i j : S2} {p : RP2}
     (hp : p ∈ region i ∩ region j) (hop : sheet j p = -sheet i p)
     (R : Matrix (Fin 3) (Fin 3) ℝ) (hR : R * Rᵀ = 1) (U V : Matˣ)
-    (Q : Z4Quadratic (Fin 1)) (hQ : Q.B = (stdQuadratic 1).B) :
+    (Q : Z4Quadratic (Fin 1)) :
     Closes U V (lifts l i j p) (transverseReference (sheet i p) R) (Q.q testVector) ↔
       Q = if R.det = 1 then candidate l else neg (candidate l) :=
-  transverse_overlap_selects l hp hop R hR U V Q hQ
+  transverse_overlap_selects l hp hop R hR U V Q (rank_one_polar Q)
 
 end
 end SKEFTHawking.SurfaceAdapted
