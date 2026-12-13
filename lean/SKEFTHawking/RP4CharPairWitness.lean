@@ -139,7 +139,7 @@ theorem charPairBrown_mk {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 theorem charPairBrown_rp4_eq_one {k : WithTop ℕ∞} (prov : CharPairWProviderPerOp (𝓡 4) k) :
     charPairBrown prov
         (T2DataBordismGrp.mk (pinPlusCharPairData prov) ⟨rp4SM_k k, rp4CharPairK k⟩) = 1 := by
-  rw [charPairBrown_mk]
+  erw [charPairBrown_mk]
   show (stdQuadratic 1).brown = 1
   rw [brown_stdQuadratic, Nat.cast_one]
 

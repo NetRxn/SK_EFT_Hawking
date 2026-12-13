@@ -233,7 +233,7 @@ theorem exists_isotropicClass_of_charPairBrown_zero
     (hbrown : charPairBrown prov (T2DataBordismGrp.mk (pinPlusCharPairData prov) p) = 0)
     (hpos : 0 < p.2.n) :
     ∃ x : Fin p.2.n → ZMod 2, x ≠ 0 ∧ p.2.q.q x = 0 := by
-  rw [charPairBrown_mk] at hbrown
+  erw [charPairBrown_mk] at hbrown
   exact exists_isotropic_of_brown_zero p.2.q hbrown (by rw [Fintype.card_fin]; exact hpos)
 
 /-- **The provider-level surgered-form prediction (brick (ii), form, `p`-level).** For every non-spin

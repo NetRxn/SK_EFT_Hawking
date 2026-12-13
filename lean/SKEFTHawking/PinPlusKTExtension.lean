@@ -181,7 +181,7 @@ carrier-generic "spin classes are in the kernel" fact — the discharge shape fo
 theorem charPairBrown_of_rank_zero (prov : CharPairWProviderPerOp (𝓡 4) k)
     (p : StrMfd (pinPlusCharPairData prov).toTangentialData) (hn : p.2.n = 0) :
     charPairBrown prov (T2DataBordismGrp.mk (pinPlusCharPairData prov) p) = 0 := by
-  rw [charPairBrown_mk]
+  erw [charPairBrown_mk]
   have key : ∀ (j : ℕ) (q : Z4Quadratic (Fin j)), j = 0 → q.brown = 0 := by
     rintro j q rfl; exact brown_rank_zero q
   exact key p.2.n p.2.q hn
