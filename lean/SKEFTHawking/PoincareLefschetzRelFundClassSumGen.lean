@@ -42,6 +42,7 @@ open SKEFTHawking.PoincareLefschetzRelFundClassSum
 
 /-! ## §1. The open-embedding point pair-map is a BIJECTION (excision, bijective form). -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The point pair-map along an open embedding is bijective** — the bijective upgrade of
 `SingularFundamentalClassSum.relPointMap_injective_of_isOpenEmbedding`: the excision triangle
 `φ = ambIncl (range φ) ∘ (embedding-to-range homeo)` composes a homeomorphism-induced iso with the
@@ -114,6 +115,7 @@ theorem relHomology_univ_eq_zero {X : TopCat} (n : ℕ)
 
 /-! ## §3. Restriction naturality: `restrictBd ∘ map φ = map φ ∘ relIncl` (both are `map φ`). -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Restricting a pushforward is the pushforward-to-the-punctured-target**:
 `restrictBd SY hy (φ_* α) = φ_* α` re-typed to the pair `(X, {φ⁻¹ y}ᶜ)`. Both are
 `RelativeHomology.map φ` (differing only in the — proof-irrelevant — `MapsTo` hypothesis), so the
@@ -125,6 +127,7 @@ theorem restrictBd_map {X Y : TopCat} (φ : C(↑X, ↑Y)) {SX : Set ↑X} {SY :
   rw [restrictBd, relIncl, ← LinearMap.comp_apply, ← RelativeHomology.map_comp]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Pushing a restriction forward is the pushforward-to-the-punctured-target**:
 `φ_* (restrictBd SX hx β) = φ_* β` re-typed to the target `{φ x}ᶜ`. -/
 theorem map_restrictBd {X Y : TopCat} (φ : C(↑X, ↑Y)) {SX : Set ↑X} {SY : Set ↑Y}
@@ -134,6 +137,7 @@ theorem map_restrictBd {X Y : TopCat} (φ : C(↑X, ↑Y)) {SX : Set ↑X} {SY :
   rw [restrictBd, relIncl, ← LinearMap.comp_apply, ← RelativeHomology.map_comp]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Pushing an inclusion forward is the pushforward of the sub-pair**: `φ_* (relIncl β) = φ_* β`
 re-typed. Both are `RelativeHomology.map φ`; the identity is `map_comp` through `relIncl = map id`. -/
 theorem map_relIncl {X Y : TopCat} (φ : C(↑X, ↑Y)) {S T : Set ↑X} {SY : Set ↑Y}
@@ -192,7 +196,8 @@ theorem sumCover_inl (a : ↑A) :
     (Topology.IsOpenEmbedding.inr (X := ↑A) (Y := ↑B)).isOpen_range
   rintro (a' | b')
   · exact Or.inr (by rw [hoInl.interior_eq]; exact ⟨a', rfl⟩)
-  · refine Or.inl (interior_maximal (fun _ ⟨w, hw⟩ hcon => ?_) hoInr ⟨b', rfl⟩)
+  · refine Or.inl (interior_maximal ?_ hoInr ⟨b', rfl⟩)
+    rintro _ ⟨w, hw⟩ hcon
     exact Sum.inr_ne_inl (hw.trans (Set.mem_singleton_iff.mp hcon))
 
 /-- **The excision cover at `inr b`**. -/
@@ -205,7 +210,8 @@ theorem sumCover_inr (b : ↑B) :
   have hoInr : IsOpen (Set.range (⇑(inrMap A B))) :=
     (Topology.IsOpenEmbedding.inr (X := ↑A) (Y := ↑B)).isOpen_range
   rintro (a' | b')
-  · refine Or.inl (interior_maximal (fun _ ⟨w, hw⟩ hcon => ?_) hoInl ⟨a', rfl⟩)
+  · refine Or.inl (interior_maximal ?_ hoInl ⟨a', rfl⟩)
+    rintro _ ⟨w, hw⟩ hcon
     exact Sum.inl_ne_inr (hw.trans (Set.mem_singleton_iff.mp hcon))
   · exact Or.inr (by rw [hoInr.interior_eq]; exact ⟨b', rfl⟩)
 

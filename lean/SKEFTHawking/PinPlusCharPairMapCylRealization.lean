@@ -120,7 +120,7 @@ theorem mapCyl_eτ_symm (v : Fin nτ → ZMod 2) :
       = homeoHomologyEquiv h 1 ((homologyBasisOfCohomologyBasis bτ).symm v) := by
     rw [transportBasisChange, LinearMap.comp_apply, LinearMap.comp_apply]
     simp only [LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
-  rw [GeoRealizationTied.toData_eτ, GeoRealizationTied.toData_eτ, LinearEquiv.symm_apply_eq,
+  erw [GeoRealizationTied.toData_eτ, GeoRealizationTied.toData_eτ, LinearEquiv.symm_apply_eq,
     show (mapCylRealizationTied Y bσ Sτ bτ h).homτ
       = (cylRealizationTied Y bσ).homτ.trans h.symm from rfl]
   show v = homologyBasisOfCohomologyBasis bτ (homeoHomologyEquiv

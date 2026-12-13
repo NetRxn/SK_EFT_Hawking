@@ -371,9 +371,11 @@ theorem bdryMap_mem_boundary (x : S3) : bdryMap x ∈ boundaryE := by
   unfold bdryMap
   by_cases h : ‖x.1.1‖ ≤ ‖x.1.2‖
   · rw [dif_pos h]
-    exact ⟨_, fiber_norm_eq_one (S3_snd_ne_zero h), Or.inl rfl⟩
+    refine ⟨_, ?_, Or.inl rfl⟩
+    exact fiber_norm_eq_one (S3_snd_ne_zero h)
   · rw [dif_neg h]
-    exact ⟨_, fiber_norm_eq_one (S3_fst_ne_zero (not_le.mp h).le), Or.inr rfl⟩
+    refine ⟨_, ?_, Or.inr rfl⟩
+    exact fiber_norm_eq_one (S3_fst_ne_zero (not_le.mp h).le)
 
 /-! ### §3.3 Point-equality criteria in `E` (quotient unwinding — used by injectivity and K6′b) -/
 

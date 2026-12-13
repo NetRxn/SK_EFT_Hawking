@@ -168,12 +168,12 @@ noncomputable def faceC {n : ℕ} (i : Fin (n + 2)) :
     C(stdSimplex ℝ (Fin (n + 1)), stdSimplex ℝ (Fin (n + 2))) :=
   ⟨stdSimplex.map (SimplexCategory.δ i), stdSimplex.continuous_map (SimplexCategory.δ i)⟩
 
-/-- The realization of a face is the realization precomposed with the affine coface (definitional
-`toSSetObjEquiv`-naturality, as in `SingularExcisionPushforward.toSSetObjEquiv_face`). -/
+/-- The realization of a face is the realization precomposed with the affine coface by
+naturality of the barycentric coordinates. -/
 theorem rl_face {X : TopCat} {n : ℕ} (i : Fin (n + 2))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) :
     rl (face i σ) = (rl σ).comp (faceC i) :=
-  rfl
+  toSSetObjEquivStd_naturality (X := X) (SimplexCategory.δ i) σ
 
 /-- Vertex transport along the affine coface. -/
 theorem faceC_vertex {n : ℕ} (i : Fin (n + 2)) (k : Fin (n + 1)) :
