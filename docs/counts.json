@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-13T03:26:58.044965",
+  "generated": "2026-12-13T03:35:46.762006",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 48562,
-    "theorems_total": 26802,
-    "theorems_substantive": 26776,
+    "total_declarations": 48587,
+    "theorems_total": 26824,
+    "theorems_substantive": 26798,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 26709,
+    "theorems_kernel_substantive": 26731,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2297,
+    "modules": 2298,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -2170,6 +2170,7 @@
       "SKEFTHawking.SurfaceMeridian",
       "SKEFTHawking.SurfaceNormal",
       "SKEFTHawking.SurfacePinReturn",
+      "SKEFTHawking.SurfaceStableFrame",
       "SKEFTHawking.SurgeryPresentation",
       "SKEFTHawking.SymTFT.A5LagrangianCenterUnit",
       "SKEFTHawking.SymTFT.A5VacuumMonObj",
@@ -2315,7 +2316,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 15064,
+    "definitions": 15066,
     "structures": 528,
     "instances": 1019,
     "inductives": 118,
