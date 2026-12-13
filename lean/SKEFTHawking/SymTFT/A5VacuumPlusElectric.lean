@@ -805,9 +805,7 @@ collapsing the trivial μ-iso (whose `.f` is identity for `Center.ofBraided`). -
 private lemma vacuum_tensor_vacuum_iso_hom_f_eq :
     (vacuum_tensor_vacuum_iso k).hom.f = (vv_vecG_iso k).hom := by
   unfold vacuum_tensor_vacuum_iso
-  simp only [Iso.trans_hom, Center.comp_f, Center.ofBraided_map_f,
-    Functor.mapIso_hom]
-  exact Category.id_comp _
+  exact Category.id_comp (vv_vecG_iso k).hom
 
 /-- **`electric_squared_to_vacuum_hom`** — the forward Center C morphism
 `electric ⊗ electric ⟶ vacuum`. Underlying VecG morphism is `vv_vecG_iso.hom`.

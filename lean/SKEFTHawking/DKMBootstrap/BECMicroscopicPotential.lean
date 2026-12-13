@@ -98,9 +98,9 @@ theorem potentialSymbol_continuous {N : ℕ} (V U : ℝ → ℝ)
       (fun x : Configuration N ↦ if i = j then (0 : ℝ) else U (x i - x j)) := by
     split_ifs <;> fun_prop
   exact Complex.continuous_ofReal.comp
-    ((continuous_finsetSum _ (fun i _ ↦ hV.comp (continuous_apply i))).add
-      (continuous_const.mul (continuous_finsetSum _ (fun i _ ↦
-        continuous_finsetSum _ (fun j _ ↦ hp i j)))))
+    ((continuous_finsetSum Finset.univ (fun i _ ↦ hV.comp (continuous_apply i))).add
+      (continuous_const.mul (continuous_finsetSum Finset.univ (fun i _ ↦
+        continuous_finsetSum Finset.univ (fun j _ ↦ hp i j)))))
 
 /-- The exact number of distinct ordered partners per particle is `N - 1`. -/
 theorem pairSymbol_norm_le {N : ℕ} (U : ℝ → ℝ) (l r C : ℝ)

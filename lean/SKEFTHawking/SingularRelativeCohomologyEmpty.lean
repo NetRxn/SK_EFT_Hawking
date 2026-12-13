@@ -108,11 +108,13 @@ theorem cocyclesEmptyEquiv_coe (n : ℕ) (z : LinearMap.ker (relCoboundaryₗ (�
 empty subspace equals absolute cohomology. The cohomology dual of `relHomologyEmptyEquiv`; the bridge
 `Hⁱ(M | M) ≅ Hⁱ(M)` under which `D_univ` becomes `capH · [M]`. -/
 noncomputable def relCohomologyEmptyEquiv (n : ℕ) :
-    RelativeCohomology (∅ : Set X) n ≃ₗ[ZMod 2] Cohomology X n :=
-  Submodule.Quotient.equiv
+    RelativeCohomology (∅ : Set X) n ≃ₗ[ZMod 2] Cohomology X n := by
+  let e := Submodule.Quotient.equiv
+    (M := ↥(LinearMap.ker (relCoboundaryₗ (∅ : Set X) n)))
+    (N := ↥(LinearMap.ker (coboundaryₗ X n)))
     ((relCoboundaryRange (∅ : Set X) n).submoduleOf (LinearMap.ker (relCoboundaryₗ (∅ : Set X) n)))
     ((coboundaryRange X n).submoduleOf (LinearMap.ker (coboundaryₗ X n)))
-    (cocyclesEmptyEquiv n)
+    (cocyclesEmptyEquiv (X := X) n)
     (by
       ext z
       simp only [Submodule.mem_map, Submodule.submoduleOf, Submodule.mem_comap,
@@ -138,6 +140,7 @@ noncomputable def relCohomologyEmptyEquiv (n : ℕ) :
           rw [h1]
           exact congrArg Subtype.val (LinearEquiv.apply_symm_apply (cocyclesEmptyEquiv n) z)
         rw [heq]; exact hw)
+  exact e
 
 /-- The computation rule: `relCohomologyEmptyEquiv` sends the relative class of a relative cocycle `z`
 to the absolute class of the corresponding absolute cocycle `cocyclesEmptyEquiv n z`. -/

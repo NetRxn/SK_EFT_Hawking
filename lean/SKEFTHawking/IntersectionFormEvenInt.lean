@@ -185,7 +185,7 @@ noncomputable def redH (X : TopCat) (n : ℕ) :
       ∘ₗ (redKer X n))
     (by
       intro z hz
-      rw [LinearMap.mem_ker, LinearMap.comp_apply]
+      apply LinearMap.mem_ker.mpr
       show ((SKEFTHawking.SingularCohomologyMod2.coboundaryRange X n).submoduleOf
         (LinearMap.ker (SKEFTHawking.SingularCohomologyMod2.coboundaryₗ X n))).mkQ
           (redKer X n z) = 0

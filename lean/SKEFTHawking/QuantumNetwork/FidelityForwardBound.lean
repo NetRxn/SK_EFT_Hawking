@@ -116,7 +116,7 @@ theorem exists_block_re_trace_eq_sqrtFidelity {ρ σ : Matrix ι ι ℂ} (hρ : 
       ∧ X.trace.re = sqrtFidelity hρ.posSemidef hσ.posSemidef := by
   obtain ⟨W, hWW, hWtr⟩ := exists_unitary_traceNorm_eq_re_trace
     ((isUnit_psdSqrt _ hσ.isUnit).mul (isUnit_psdSqrt _ hρ.isUnit))
-  have hWWr : W * Wᴴ = 1 := Matrix.mul_eq_one_comm.mp hWW
+  have hWWr : W * Wᴴ = 1 := mul_eq_one_comm.mp hWW
   refine ⟨psdSqrt hρ.posSemidef * W * psdSqrt hσ.posSemidef, ?_, ?_⟩
   · rw [fidelityBlock_posDef_schur hσ, polar_witness_schur_eq hρ hσ hWWr, sub_self]
     exact Matrix.PosSemidef.zero
@@ -144,7 +144,7 @@ theorem posDef_mixedUnitary {n : ℕ} {p : Fin n → ℝ} {U : Fin n → Matrix 
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ j)]
   refine Matrix.PosDef.add_posSemidef ?_ ?_
   · refine Matrix.PosDef.smul ?_ (by exact_mod_cast hj)
-    have hUj : IsUnit (U j) := ⟨⟨U j, (U j)ᴴ, Matrix.mul_eq_one_comm.mp (hU j), hU j⟩, rfl⟩
+    have hUj : IsUnit (U j) := ⟨⟨U j, (U j)ᴴ, mul_eq_one_comm.mp (hU j), hU j⟩, rfl⟩
     rw [show U j * ρ * (U j)ᴴ = U j * ρ * star (U j) by rw [Matrix.star_eq_conjTranspose]]
     exact (Matrix.IsUnit.posDef_star_right_conjugate_iff hUj).mpr hρ
   · exact Matrix.posSemidef_sum _ fun i _ => (hconj i).smul (by exact_mod_cast hp i)

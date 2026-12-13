@@ -25,7 +25,7 @@ variable {X : TopCat}
 
 /-- The **image of a singular chain** `c` — the union of the images of its (finitely many) support
 simplices `τ` (each the realization `Δⁿ → X`, `X.toSSetObjEquivStd … τ`). -/
-def chainImage {n : ℕ} (c : SingularChain X n) : Set ↑X :=
+noncomputable def chainImage {n : ℕ} (c : SingularChain X n) : Set ↑X :=
   ⋃ τ ∈ c.support, Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
 
 /-- **A singular chain has compact image**: finitely many support simplices, each a continuous image

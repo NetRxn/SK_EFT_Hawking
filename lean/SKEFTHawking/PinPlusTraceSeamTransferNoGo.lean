@@ -106,7 +106,7 @@ theorem mapSimplex_mem_support_mapChain (ψ : C(↑X, ↑Y)) (hψ : Function.Inj
     (c : SingularChain X n) {σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))}
     (hσ : σ ∈ c.support) : mapSimplex ψ σ ∈ (mapChain ψ n c).support := by
   rw [Finsupp.mem_support_iff] at hσ ⊢
-  rw [mapChain_eq_mapDomain, Finsupp.mapDomain_apply (mapSimplex_injective ψ hψ n)]
+  rw [mapChain_eq_mapDomain, Finsupp.mapDomain_apply_of_injective (mapSimplex_injective ψ hψ n)]
   exact hσ
 
 /-- **The membership pullback**: `subspaceChains` membership pulls back through an injective

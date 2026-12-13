@@ -160,9 +160,7 @@ theorem Homology.map_id {X : TopCat} (n : ℕ) :
     Homology.map (ContinuousMap.id ↑X) n = LinearMap.id := by
   refine LinearMap.ext fun x => ?_
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [LinearMap.id_apply, Homology.map]
-  exact (Submodule.mapQ_apply _ _ _ _).trans
-    (congrArg Submodule.Quotient.mk ((LinearMap.congr_fun (cyclesMap_id n) z).trans
-      (LinearMap.id_apply z)))
+  exact (Homology.map_mk (ContinuousMap.id ↑X) n z).trans
+    (congrArg (Homology.mk X n) (LinearMap.congr_fun (cyclesMap_id n) z))
 
 end SKEFTHawking.SingularFunctoriality

@@ -67,7 +67,7 @@ theorem chainIncl_mem_subspaceChains_iff (A B : Set X) {n : ℕ} (d : SingularCh
     refine mem_subspaceChains_of_support (fun τ' hτ' => ?_)
     rw [← simplexIncl_range_subset_iff A B τ']
     refine range_of_mem_subspaceChains h ?_
-    rw [Finsupp.mem_support_iff, hd, Finsupp.mapDomain_apply (simplexIncl_injective B n)]
+    rw [Finsupp.mem_support_iff, hd, Finsupp.mapDomain_apply_of_injective (simplexIncl_injective B n)]
     exact Finsupp.mem_support_iff.1 hτ'
   · intro h
     refine mem_subspaceChains_of_support (fun σ hσ => ?_)

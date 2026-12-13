@@ -205,7 +205,8 @@ theorem modulate_norm (k : Fin 2) (q : ℝ) (ψ : Domain) :
   change ‖(memL2 (modulate k q ψ)).toLp _‖ = ‖(memL2 ψ).toLp _‖
   rw [Lp.norm_toLp, Lp.norm_toLp]
   congr 1
-  apply eLpNorm_congr_norm_ae
+  apply eLpNorm_congr_norm_ae (memL2 (modulate k q ψ)).aestronglyMeasurable
+    (memL2 ψ).aestronglyMeasurable
   exact Filter.Eventually.of_forall (fun x ↦ by
     change ‖phase k q x * ψ x‖ = ‖ψ x‖
     rw [norm_mul, phase_norm, one_mul])

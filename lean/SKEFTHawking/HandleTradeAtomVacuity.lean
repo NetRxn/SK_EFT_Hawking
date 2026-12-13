@@ -404,7 +404,7 @@ theorem collapsedPresentation_not_faithfulRank (ξ : TangentialData.{u, v} X k I
   have h1 := h.rank_sum p₀ p₀
   simp only [collapsedPresentation_rank, collapsedRank_self] at h1
   rcases collapsedRank_cases p₀ (⟨p₀.1.sum p₀.1, ξ.sumStr p₀.2 p₀.2⟩ : StrMfd ξ) with h2 | h2 <;>
-    omega
+    exact absurd (h2.symm.trans h1) (by decide)
 
 /-- **The handle-trade atom's conclusion is FREE on the split locus.** For a manifold that is
 *already* a disjoint union `q ⊔ S²×S²`, primitive (1)'s entire output — a residual of the

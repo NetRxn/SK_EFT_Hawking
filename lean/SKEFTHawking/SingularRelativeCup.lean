@@ -105,7 +105,7 @@ noncomputable def relCupRightGeneralH {k m : ℕ} (a : LinearMap.ker (coboundary
     (by
       intro gc hgc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hgc
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply]
@@ -143,7 +143,7 @@ noncomputable def relCupRightGeneralH {k m : ℕ} (a : LinearMap.ker (coboundary
 `rw`-matches without the `RelativeCohomology.mk` reducibility wall (friction catalog). -/
 theorem relCupRightGeneralH_mk {k m : ℕ}
     (a : LinearMap.ker (coboundaryₗ X k)) (gc : LinearMap.ker (relCoboundaryₗ S m)) :
-    relCupRightGeneralH a (Submodule.Quotient.mk gc)
+    relCupRightGeneralH (S := S) (m := m) a (Submodule.Quotient.mk gc)
       = Submodule.Quotient.mk (relCupCocycleₗ a gc) := rfl
 
 /-! ## §3. The `n = 5` bilinear relative cups `H¹×H⁴→H⁵` and `H²×H³→H⁵` (left-argument descent)
@@ -192,9 +192,9 @@ noncomputable def relCupLeftₗ {k m : ℕ} :
   map_add' fc fc' := by
     ext x
     obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    show relCupRightGeneralH (fc + fc') (Submodule.Quotient.mk gc)
-      = relCupRightGeneralH fc (Submodule.Quotient.mk gc)
-        + relCupRightGeneralH fc' (Submodule.Quotient.mk gc)
+    show relCupRightGeneralH (S := S) (m := m) (fc + fc') (Submodule.Quotient.mk gc)
+      = relCupRightGeneralH (S := S) (m := m) fc (Submodule.Quotient.mk gc)
+        + relCupRightGeneralH (S := S) (m := m) fc' (Submodule.Quotient.mk gc)
     rw [relCupRightGeneralH_mk, relCupRightGeneralH_mk, relCupRightGeneralH_mk,
       show relCupCocycleₗ (fc + fc') gc = relCupCocycleₗ fc gc + relCupCocycleₗ fc' gc from by
         apply Subtype.ext
@@ -204,8 +204,8 @@ noncomputable def relCupLeftₗ {k m : ℕ} :
   map_smul' c fc := by
     ext x
     obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    show relCupRightGeneralH (c • fc) (Submodule.Quotient.mk gc)
-      = c • relCupRightGeneralH fc (Submodule.Quotient.mk gc)
+    show relCupRightGeneralH (S := S) (m := m) (c • fc) (Submodule.Quotient.mk gc)
+      = c • relCupRightGeneralH (S := S) (m := m) fc (Submodule.Quotient.mk gc)
     rw [relCupRightGeneralH_mk, relCupRightGeneralH_mk,
       show relCupCocycleₗ (c • fc) gc = c • relCupCocycleₗ fc gc from by
         apply Subtype.ext
@@ -229,7 +229,6 @@ noncomputable def relCupH14 :
       rw [LinearMap.mem_ker]
       ext x
       obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [LinearMap.zero_apply, relCupLeftₗ_apply]
       show relCupRightGeneralH fc (RelativeCohomology.mk S 4 gc) = 0
       rw [relCupRightGeneralH_apply_mk, RelativeCohomology.mk_eq_zero_iff,
         show relCoboundaryRange S (1 + 4) = LinearMap.range (relCoboundaryₗ S 4) from rfl]
@@ -260,7 +259,6 @@ noncomputable def relCupH23 :
       rw [LinearMap.mem_ker]
       ext x
       obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [LinearMap.zero_apply, relCupLeftₗ_apply]
       show relCupRightGeneralH fc (RelativeCohomology.mk S 3 gc) = 0
       rw [relCupRightGeneralH_apply_mk, RelativeCohomology.mk_eq_zero_iff,
         show relCoboundaryRange S (2 + 3) = LinearMap.range (relCoboundaryₗ S 4) from rfl]

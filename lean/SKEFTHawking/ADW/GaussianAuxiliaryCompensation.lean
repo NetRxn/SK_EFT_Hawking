@@ -520,32 +520,6 @@ private theorem quadratic_two (σ : ℝ) :
     MvPolynomial.C_mul_X_pow_eq_monomial]
 
 
-theorem compensation_control_mixed_polynomial (σ : ℝ) :
-    (compensationPolynomial 4 σ compensationMixedSource).coeff (2 • compensationMixedIndex) =
-      ((σ ^ 2 / 2 : ℝ) : ℂ) ^ 2 + Complex.I := by
-  have hs : compensationMixedSource.IsHomogeneous 2 := by
-    apply MvPolynomial.isHomogeneous_monomial
-    norm_num [compensationMixedIndex, map_add, Finsupp.degree_single]
-  have hq : (auxiliaryQuadraticPolynomial (ι := Fin 2) σ).IsHomogeneous 2 := by
-    rw [quadratic_two]
-    apply MvPolynomial.IsHomogeneous.add
-    all_goals apply MvPolynomial.isHomogeneous_monomial; simp
-  have hz (k l : ℕ) (h : k + l ≠ 2) :
-      (compensationMixedSource ^ k * (-auxiliaryQuadraticPolynomial σ) ^ l).coeff
-        (2 • compensationMixedIndex) = 0 := by
-    apply (hs.pow k |>.mul (hq.neg.pow l)).coeff_eq_zero
-    norm_num [compensationMixedIndex, map_nsmul, map_add, Finsupp.degree_single]
-    omega
-  rw [compensationPolynomial_coeff_finite _ _ _ compensationMixedSource_constantCoeff,
-    if_pos (by norm_num [auxiliaryDegree, compensationMixedIndex, Fin.sum_univ_succ])]
-  norm_num [Finset.sum_range_succ, hz]
-  simp only [quadratic_two, compensationMixedSource, neg_add, neg_monomial,
-    pow_succ, pow_zero, add_mul, mul_add, one_mul, mul_one,
-    MvPolynomial.monomial_mul, MvPolynomial.coeff_add]
-  norm_num [compensationMixedIndex, MvPolynomial.coeff_monomial, MvPolynomial.coeff_one,
-    Finsupp.ext_iff, Fin.forall_fin_two, smul_eq_mul]
-  ring_nf
-
 private theorem mixed_offdegree (σ : ℝ) (β : Fin 2 →₀ ℕ) (k l : ℕ)
     (h : β.degree ≠ 2 * k + 2 * l) :
     (compensationMixedSource ^ k * (-auxiliaryQuadraticPolynomial σ) ^ l).coeff β = 0 := by
@@ -557,6 +531,31 @@ private theorem mixed_offdegree (σ : ℝ) (β : Fin 2 →₀ ℕ) (k l : ℕ)
     apply MvPolynomial.IsHomogeneous.add
     all_goals apply MvPolynomial.isHomogeneous_monomial; simp
   exact (hs.pow k |>.mul (hq.neg.pow l)).coeff_eq_zero h
+
+private theorem mixed_degree_four (σ : ℝ) (β : Fin 2 →₀ ℕ) (hβ : β.degree = 4) :
+    (compensationPolynomial 4 σ compensationMixedSource).coeff β =
+      (2 : ℂ)⁻¹ * (auxiliaryQuadraticPolynomial σ ^ 2).coeff β -
+      (compensationMixedSource * auxiliaryQuadraticPolynomial σ).coeff β +
+      (2 : ℂ)⁻¹ * (compensationMixedSource ^ 2).coeff β := by
+  have hz (k l : ℕ) (h : k + l ≠ 2) :
+      (compensationMixedSource ^ k * (-auxiliaryQuadraticPolynomial σ) ^ l).coeff β = 0 :=
+    mixed_offdegree σ β k l (by omega)
+  rw [compensationPolynomial_coeff_finite _ _ _ compensationMixedSource_constantCoeff,
+    ite_eq_left (by rw [auxiliaryDegree_eq_degree, hβ])]
+  simp (disch := decide) only [Finset.sum_range_succ, Finset.sum_range_zero, hz,
+    mul_zero, zero_add, add_zero]
+  norm_num [sub_eq_add_neg]
+
+theorem compensation_control_mixed_polynomial (σ : ℝ) :
+    (compensationPolynomial 4 σ compensationMixedSource).coeff (2 • compensationMixedIndex) =
+      ((σ ^ 2 / 2 : ℝ) : ℂ) ^ 2 + Complex.I := by
+  rw [mixed_degree_four _ _ (by
+    norm_num [compensationMixedIndex, map_nsmul, map_add, Finsupp.degree_single])]
+  simp only [quadratic_two, compensationMixedSource, pow_two, add_mul, mul_add,
+    MvPolynomial.monomial_mul_monomial, AddMonoidAlgebra.coeff_add]
+  norm_num [compensationMixedIndex, MvPolynomial.coeff_monomial,
+    Finsupp.ext_iff, Fin.forall_fin_two, smul_eq_mul]
+  ring_nf
 
 private theorem mixed_coefficient_0 (σ : ℝ) :
     (compensationPolynomial 4 σ compensationMixedSource).coeff (Finsupp.single 0 2) =
@@ -623,26 +622,24 @@ private theorem mixed_coefficient_4 (σ : ℝ) :
 private theorem mixed_coefficient_5 (σ : ℝ) :
     (compensationPolynomial 4 σ compensationMixedSource).coeff (Finsupp.single 0 3 + Finsupp.single 1 1) =
       -(1+Complex.I)*((σ^2/2 : ℝ) : ℂ) := by
-  rw [compensationPolynomial_coeff_finite _ _ _ compensationMixedSource_constantCoeff]
-  norm_num [Finset.sum_range_succ, auxiliaryDegree, compensationMixedIndex,
-    Fin.sum_univ_succ, mixed_offdegree, map_add, map_nsmul, Finsupp.degree_single]
-  simp only [quadratic_two, compensationMixedSource, neg_add,
-    pow_succ, pow_zero, add_mul, mul_add, one_mul, mul_one,
-    MvPolynomial.monomial_mul, MvPolynomial.coeff_add]
+  rw [mixed_degree_four _ _ (by
+    norm_num [compensationMixedIndex, map_nsmul, map_add, Finsupp.degree_single])]
+  simp only [quadratic_two, compensationMixedSource, pow_two, add_mul, mul_add,
+    MvPolynomial.monomial_mul_monomial, AddMonoidAlgebra.coeff_add]
   norm_num [compensationMixedIndex, MvPolynomial.coeff_monomial,
-    MvPolynomial.coeff_one, Finsupp.ext_iff, Fin.forall_fin_two, smul_eq_mul]
+    Finsupp.ext_iff, Fin.forall_fin_two, smul_eq_mul]
+  ring_nf
 
 private theorem mixed_coefficient_6 (σ : ℝ) :
     (compensationPolynomial 4 σ compensationMixedSource).coeff (Finsupp.single 0 1 + Finsupp.single 1 3) =
       -(1+Complex.I)*((σ^2/2 : ℝ) : ℂ) := by
-  rw [compensationPolynomial_coeff_finite _ _ _ compensationMixedSource_constantCoeff]
-  norm_num [Finset.sum_range_succ, auxiliaryDegree, compensationMixedIndex,
-    Fin.sum_univ_succ, mixed_offdegree, map_add, map_nsmul, Finsupp.degree_single]
-  simp only [quadratic_two, compensationMixedSource, neg_add,
-    pow_succ, pow_zero, add_mul, mul_add, one_mul, mul_one,
-    MvPolynomial.monomial_mul, MvPolynomial.coeff_add]
+  rw [mixed_degree_four _ _ (by
+    norm_num [compensationMixedIndex, map_nsmul, map_add, Finsupp.degree_single])]
+  simp only [quadratic_two, compensationMixedSource, pow_two, add_mul, mul_add,
+    MvPolynomial.monomial_mul_monomial, AddMonoidAlgebra.coeff_add]
   norm_num [compensationMixedIndex, MvPolynomial.coeff_monomial,
-    MvPolynomial.coeff_one, Finsupp.ext_iff, Fin.forall_fin_two, smul_eq_mul]
+    Finsupp.ext_iff, Fin.forall_fin_two, smul_eq_mul]
+  ring_nf
 
 
 /-- Every displayed degree-two and degree-four coefficient of the mixed complex control. -/

@@ -40,28 +40,17 @@ every sorted eigenvalue is monotone: `λ↓ₖ(A) ≤ λ↓ₖ(B)`. Transported 
 theorem eigenvalues₀_mono {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
     (hBA : (B - A).PosSemidef) (k : Fin (Fintype.card ι)) :
     hA.eigenvalues₀ k ≤ hB.eigenvalues₀ k := by
-  have hAs : (toEuclideanLin A).IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hA
-  have hBs : (toEuclideanLin B).IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hB
-  have hBAs : (toEuclideanLin (B - A)).IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hBA.1
   have hTeq : toEuclideanLin B = toEuclideanLin A + toEuclideanLin (B - A) := by
-    rw [← map_add]; congr 1; abel
-  have hk : (k : ℕ) < Fintype.card ι := k.isLt
-  have hN : 0 < Fintype.card ι := lt_of_le_of_lt (Nat.zero_le _) hk
-  have hweyl := weyl_single_lower_of_eq (𝕜 := ℂ) finrank_euclideanSpace hBs hAs hBAs hTeq hk
-  -- the smallest eigenvalue of the PSD perturbation `B − A` is ≥ 0
-  have hmin : 0 ≤ hBAs.eigenvalues finrank_euclideanSpace ⟨Fintype.card ι - 1, by omega⟩ := by
-    have hbridge : hBAs.eigenvalues finrank_euclideanSpace ⟨Fintype.card ι - 1, by omega⟩
-        = hBA.1.eigenvalues₀ ⟨Fintype.card ι - 1, by omega⟩ := rfl
-    rw [hbridge]
-    obtain ⟨i, hi⟩ : ∃ i, hBA.1.eigenvalues₀ ⟨Fintype.card ι - 1, by omega⟩ = hBA.1.eigenvalues i :=
-      ⟨Fintype.equivOfCardEq (Fintype.card_fin _) ⟨Fintype.card ι - 1, by omega⟩, by
-        simp only [Matrix.IsHermitian.eigenvalues, Equiv.symm_apply_apply]⟩
-    rw [hi]; exact hBA.eigenvalues_nonneg i
-  -- bridge matrix eigenvalues₀ to the LinearMap eigenvalues (defeq through `isSymmetric_toEuclideanLin_iff`)
-  have hAbridge : hAs.eigenvalues finrank_euclideanSpace ⟨k, hk⟩ = hA.eigenvalues₀ k := rfl
-  have hBbridge : hBs.eigenvalues finrank_euclideanSpace ⟨k, hk⟩ = hB.eigenvalues₀ k := rfl
-  rw [hAbridge, hBbridge] at hweyl
-  linarith [hweyl, hmin]
+    rw [map_sub, add_sub_cancel]
+  have hweyl := weyl_single_lower_of_eq (𝕜 := ℂ) (E := EuclideanSpace ℂ ι)
+    (T := toEuclideanLin B) (S := toEuclideanLin A) (R := toEuclideanLin (B - A))
+    (n := Fintype.card ι) (i := k.val) finrank_euclideanSpace
+    (isSymmetric_toEuclideanLin_iff.mpr hB) (isSymmetric_toEuclideanLin_iff.mpr hA)
+    (isSymmetric_toEuclideanLin_iff.mpr hBA.1) hTeq k.isLt
+  have hmin (i : Fin (Fintype.card ι)) : 0 ≤ hBA.1.eigenvalues₀ i := by
+    simpa only [Matrix.IsHermitian.eigenvalues, Equiv.symm_apply_apply] using
+      hBA.eigenvalues_nonneg (Fintype.equivOfCardEq (Fintype.card_fin _) i)
+  exact (le_add_of_nonneg_right (hmin ⟨Fintype.card ι - 1, Nat.sub_lt (Nat.zero_lt_of_lt k.isLt) Nat.one_pos⟩)).trans hweyl
 
 /-- **The PSD-split core.** `∑ₖ (λ↓ₖ(A) − λ↓ₖ(B))₊ ≤ tr((A−B)₊)` (`₊` = positive part, `eigPosSum`). With
 `M := B + (A−B)₊` we have `A ⪯ M` and `B ⪯ M` (PSD differences `(A−B)₋`, `(A−B)₊`), so Weyl monotonicity gives

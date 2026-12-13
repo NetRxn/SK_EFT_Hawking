@@ -57,7 +57,7 @@ theorem densityFamily_one (T : ℝ) [Fact (0 < T)] (f : ℝ → ℂ)
     densityFamily 0 (T / 2) f hf 1 = densitySector T f hf := by
   apply LinearPMap.ext
   · simp [densityFamily, densitySector, BECWallParity.potentialPMap,
-      LinearPMap.unitaryConj]
+      LinearIsometryEquiv.unitaryConj]
   · intro x hx hy
     change sectorDensity 0 (T / 2) 1 f hf x =
       intervalBosonicUnitary 0 (T / 2)
@@ -198,17 +198,17 @@ by the actual N=1 multiplier theorem, rather than by replacing other sectors. -/
 theorem interactingFamily_one (K : SectorFamily 0 (T / 2))
     (a : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1) (V U : ℝ → ℝ)
     (hV : ContDiff ℝ ∞ V) (hU : ContDiff ℝ ∞ U) (hEven : Function.Even U)
-    (hK : K 1 = LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+    (hK : K 1 = LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
       (halfKinetic T (BECPeriodicCommutator.scale T a) σ hσ)) :
     interactingFamily K V U hV hU hEven 1 =
       wallSector T a σ hσ (realProfile V) (realProfile_smooth V hV) := by
   unfold interactingFamily
   rw [hK, potentialFamily_one]
   apply LinearPMap.ext
-  · simp [wallSector, wallHamiltonian, densitySector, LinearPMap.unitaryConj,
+  · simp [wallSector, wallHamiltonian, densitySector, LinearIsometryEquiv.unitaryConj,
       LinearPMap.add_domain, potentialPMap]
   · intro x hx hy
-    simp only [wallSector, wallHamiltonian, densitySector, LinearPMap.unitaryConj_apply,
+    simp only [wallSector, wallHamiltonian, densitySector, LinearIsometryEquiv.unitaryConj_map_apply,
       LinearPMap.add_apply, map_add]
 
 /-- Actual compact tests have all four memberships for the interacting microscopic graph,
@@ -216,7 +216,7 @@ conditional only on the supplied free N=1 wall identification. -/
 theorem compact_interacting_commonDomain (K : SectorFamily 0 (T / 2))
     (a : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1) (V U : ℝ → ℝ)
     (hV : ContDiff ℝ ∞ V) (hU : ContDiff ℝ ∞ U) (hEven : Function.Even U)
-    (hK : K 1 = LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+    (hK : K 1 = LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
       (halfKinetic T (BECPeriodicCommutator.scale T a) σ hσ))
     (f : ℝ → ℂ) (hf : ContDiff ℝ ∞ f) (ψ : Domain 0 (T / 2)) :
     CommonDomain (diagonal (interactingFamily K V U hV hU hEven))
@@ -229,7 +229,7 @@ theorem compact_interacting_commonDomain (K : SectorFamily 0 (T / 2))
 theorem compact_interacting_bracket (K : SectorFamily 0 (T / 2))
     (a : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1) (V U : ℝ → ℝ)
     (hV : ContDiff ℝ ∞ V) (hU : ContDiff ℝ ∞ U) (hEven : Function.Even U)
-    (hK : K 1 = LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+    (hK : K 1 = LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
       (halfKinetic T (BECPeriodicCommutator.scale T a) σ hσ))
     (f : ℝ → ℂ) (hf : ContDiff ℝ ∞ f) (ψ : Domain 0 (T / 2))
     (h : CommonDomain (diagonal (interactingFamily K V U hV hU hEven))
@@ -249,7 +249,7 @@ with only the free one-particle kinetic identification left as a premise. -/
 theorem no_bounded_interacting_bracket (K : SectorFamily 0 (T / 2))
     {a : ℝ} (ha : 0 < a) (σ : ℂ) (hσ : σ ^ 2 = 1) (V U : ℝ → ℝ)
     (hV : ContDiff ℝ ∞ V) (hU : ContDiff ℝ ∞ U) (hEven : Function.Even U)
-    (hK : K 1 = LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+    (hK : K 1 = LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
       (halfKinetic T (BECPeriodicCommutator.scale T a) σ hσ))
     (f : ℝ → ℂ) (hf : ContDiff ℝ ∞ f)
     (hn : ∃ x ∈ Set.Ioo 0 (T / 2), ∃ y ∈ Set.Ioo 0 (T / 2), f x ≠ f y) :
@@ -267,7 +267,7 @@ free kinetic premise; the obstruction is not a consequence of an empty domain. -
 theorem exists_interacting_nonzero_bracket (K : SectorFamily 0 (T / 2))
     {a : ℝ} (ha : 0 < a) (σ : ℂ) (hσ : σ ^ 2 = 1) (V U : ℝ → ℝ)
     (hV : ContDiff ℝ ∞ V) (hU : ContDiff ℝ ∞ U) (hEven : Function.Even U)
-    (hK : K 1 = LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+    (hK : K 1 = LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
       (halfKinetic T (BECPeriodicCommutator.scale T a) σ hσ))
     (f : ℝ → ℂ) (hf : ContDiff ℝ ∞ f)
     (hn : ∃ x ∈ Set.Ioo 0 (T / 2), ∃ y ∈ Set.Ioo 0 (T / 2), f x ≠ f y) :
@@ -292,7 +292,7 @@ theorem exists_real_compact_interacting_obstruction {a : ℝ} (ha : 0 < a)
       (∃ x ∈ Set.Ioo 0 (T / 2), ∃ y ∈ Set.Ioo 0 (T / 2),
         realProfile f x ≠ realProfile f y) ∧
       ∀ (σ : ℂ) (hσ : σ ^ 2 = 1) (K : SectorFamily 0 (T / 2)),
-        K 1 = LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+        K 1 = LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
           (halfKinetic T (BECPeriodicCommutator.scale T a) σ hσ) →
         ¬ ∃ A : FockHilbert 0 (T / 2) →L[ℂ] FockHilbert 0 (T / 2),
           ∀ ψ (h : CommonDomain (diagonal (interactingFamily K V U hV hU hEven))

@@ -207,44 +207,44 @@ variable {H H' : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- Forward unitary transport supplies the individual common-domain witnesses. -/
 theorem unitary_commonDomain (U : H ≃ₗᵢ[ℂ] H') (A B : H →ₗ.[ℂ] H)
     (v : H) (h : CommonDomain A B v) :
-    CommonDomain (LinearPMap.unitaryConj U A) (LinearPMap.unitaryConj U B) (U v) where
-  in_A := LinearPMap.map_mem_unitaryConj_domain U A ⟨v, h.in_A⟩
-  in_B := LinearPMap.map_mem_unitaryConj_domain U B ⟨v, h.in_B⟩
+    CommonDomain (U.unitaryConj A) (U.unitaryConj B) (U v) where
+  in_A := U.map_mem_unitaryConj_domain (A := A) ⟨v, h.in_A⟩
+  in_B := U.map_mem_unitaryConj_domain (A := B) ⟨v, h.in_B⟩
   after_B := by
-    rw [LinearPMap.unitaryConj_apply_map U B ⟨v, h.in_B⟩]
-    exact LinearPMap.map_mem_unitaryConj_domain U A ⟨_, h.after_B⟩
+    rw [U.unitaryConj_map_apply' (A := B) ⟨v, h.in_B⟩]
+    exact U.map_mem_unitaryConj_domain (A := A) ⟨_, h.after_B⟩
   after_A := by
-    rw [LinearPMap.unitaryConj_apply_map U A ⟨v, h.in_A⟩]
-    exact LinearPMap.map_mem_unitaryConj_domain U B ⟨_, h.after_A⟩
+    rw [U.unitaryConj_map_apply' (A := A) ⟨v, h.in_A⟩]
+    exact U.map_mem_unitaryConj_domain (A := B) ⟨_, h.after_A⟩
 
 /-- Actual unitary transport of the bracket, retaining explicit legitimate memberships. -/
 theorem unitary_bracket (U : H ≃ₗᵢ[ℂ] H') (A B : H →ₗ.[ℂ] H)
     (v : H) (h : CommonDomain A B v)
-    (hU : CommonDomain (LinearPMap.unitaryConj U A) (LinearPMap.unitaryConj U B) (U v)) :
-    bracketValue (LinearPMap.unitaryConj U A) (LinearPMap.unitaryConj U B) (U v) hU =
+    (hU : CommonDomain (U.unitaryConj A) (U.unitaryConj B) (U v)) :
+    bracketValue (U.unitaryConj A) (U.unitaryConj B) (U v) hU =
       U (bracketValue A B v h) := by
-  have hB : LinearPMap.unitaryConj U B ⟨U v, hU.in_B⟩ = U (B ⟨v, h.in_B⟩) :=
-    LinearPMap.unitaryConj_apply_map U B ⟨v, h.in_B⟩
-  have hA : LinearPMap.unitaryConj U A ⟨U v, hU.in_A⟩ = U (A ⟨v, h.in_A⟩) :=
-    LinearPMap.unitaryConj_apply_map U A ⟨v, h.in_A⟩
-  have hAB : LinearPMap.unitaryConj U A
-      ⟨LinearPMap.unitaryConj U B ⟨U v, hU.in_B⟩, hU.after_B⟩ =
+  have hB : U.unitaryConj B ⟨U v, hU.in_B⟩ = U (B ⟨v, h.in_B⟩) :=
+    U.unitaryConj_map_apply' (A := B) ⟨v, h.in_B⟩
+  have hA : U.unitaryConj A ⟨U v, hU.in_A⟩ = U (A ⟨v, h.in_A⟩) :=
+    U.unitaryConj_map_apply' (A := A) ⟨v, h.in_A⟩
+  have hAB : U.unitaryConj A
+      ⟨U.unitaryConj B ⟨U v, hU.in_B⟩, hU.after_B⟩ =
       U (A ⟨B ⟨v, h.in_B⟩, h.after_B⟩) := by
-    have he : (⟨LinearPMap.unitaryConj U B ⟨U v, hU.in_B⟩, hU.after_B⟩ :
-        (LinearPMap.unitaryConj U A).domain) =
+    have he : (⟨U.unitaryConj B ⟨U v, hU.in_B⟩, hU.after_B⟩ :
+        (U.unitaryConj A).domain) =
         ⟨U (B ⟨v, h.in_B⟩),
-          LinearPMap.map_mem_unitaryConj_domain U A ⟨_, h.after_B⟩⟩ := Subtype.ext hB
+          U.map_mem_unitaryConj_domain (A := A) ⟨_, h.after_B⟩⟩ := Subtype.ext hB
     rw [he]
-    exact LinearPMap.unitaryConj_apply_map U A ⟨_, h.after_B⟩
-  have hBA : LinearPMap.unitaryConj U B
-      ⟨LinearPMap.unitaryConj U A ⟨U v, hU.in_A⟩, hU.after_A⟩ =
+    exact U.unitaryConj_map_apply' (A := A) ⟨_, h.after_B⟩
+  have hBA : U.unitaryConj B
+      ⟨U.unitaryConj A ⟨U v, hU.in_A⟩, hU.after_A⟩ =
       U (B ⟨A ⟨v, h.in_A⟩, h.after_A⟩) := by
-    have he : (⟨LinearPMap.unitaryConj U A ⟨U v, hU.in_A⟩, hU.after_A⟩ :
-        (LinearPMap.unitaryConj U B).domain) =
+    have he : (⟨U.unitaryConj A ⟨U v, hU.in_A⟩, hU.after_A⟩ :
+        (U.unitaryConj B).domain) =
         ⟨U (A ⟨v, h.in_A⟩),
-          LinearPMap.map_mem_unitaryConj_domain U B ⟨_, h.after_A⟩⟩ := Subtype.ext hA
+          U.map_mem_unitaryConj_domain (A := B) ⟨_, h.after_A⟩⟩ := Subtype.ext hA
     rw [he]
-    exact LinearPMap.unitaryConj_apply_map U B ⟨_, h.after_A⟩
+    exact U.unitaryConj_map_apply' (A := B) ⟨_, h.after_A⟩
   unfold bracketValue
   rw [hAB, hBA, map_sub]
 
@@ -330,13 +330,13 @@ variable (T : ℝ) [Fact (0 < T)]
 def wallSector (a : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1)
     (V : ℝ → ℂ) (hV : ContDiff ℝ ∞ V) :
     Sector 0 (T / 2) 1 →ₗ.[ℂ] Sector 0 (T / 2) 1 :=
-  LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+  LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
     (wallHamiltonian T a σ hσ V hV)
 
 /-- The actual N=1 density multiplier under the same physical unitary. -/
 def densitySector (f : ℝ → ℂ) (hf : ContDiff ℝ ∞ f) :
     Sector 0 (T / 2) 1 →ₗ.[ℂ] Sector 0 (T / 2) 1 :=
-  LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2)) (potentialPMap T f hf)
+  LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2)) (potentialPMap T f hf)
 
 /-- All four actual wall common-domain memberships hold for every compact interior test. -/
 theorem compact_wall_commonDomain (a : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1)

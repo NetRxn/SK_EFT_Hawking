@@ -133,7 +133,7 @@ variable (T : ℝ) [Fact (0 < T)]
 and the symmetric finite-product kinetic closure in every higher sector. -/
 def kineticFamily (a : ℝ) (odd : Bool) : SectorFamily 0 (T / 2)
   | 0 => 0
-  | 1 => LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+  | 1 => LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
       (halfKinetic T (BECPeriodicCommutator.scale T a) (sign odd) (sign_sq odd))
   | n + 2 => (BECProductWallKinetic.bosonicPMap T odd (n + 2) a).closure
 
@@ -142,7 +142,7 @@ def kineticFamily (a : ℝ) (odd : Bool) : SectorFamily 0 (T / 2)
 
 @[simp] theorem kineticFamily_one (a : ℝ) (odd : Bool) :
     kineticFamily T a odd 1 =
-      LinearPMap.unitaryConj (intervalBosonicUnitary 0 (T / 2))
+      LinearIsometryEquiv.unitaryConj (intervalBosonicUnitary 0 (T / 2))
         (halfKinetic T (BECPeriodicCommutator.scale T a) (sign odd) (sign_sq odd)) := rfl
 
 /-- All higher sectors use the accepted physical product-mode closure. -/
@@ -172,8 +172,7 @@ theorem kineticFamily_selfAdjoint (a : ℝ) (odd : Bool) (n : ℕ) :
   | zero => exact vacuum_selfAdjoint T
   | succ n => cases n with
     | zero =>
-      exact LinearPMap.unitaryConj_isSelfAdjoint _
-        (halfKinetic_selfAdjoint T _ _ _)
+      exact LinearPMap.unitaryConj_isSelfAdjoint (halfKinetic_selfAdjoint T _ _ _) _
     | succ n => exact BECProductWallKinetic.bosonicPMap_closure_selfAdjoint T odd (n + 2) a
 
 /-- Real smooth one-body and even pair interactions on the constructed kinetic domains. -/
