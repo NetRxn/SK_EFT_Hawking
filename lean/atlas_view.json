@@ -14740,7 +14740,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.brown_orthSum",
@@ -14749,7 +14749,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.brown_orthSum_surgeryPiece",
@@ -15127,7 +15127,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 14
+      "frontier_impact": 15
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.refine'",
@@ -15145,7 +15145,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.shift_B",
@@ -19663,7 +19663,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CharSurfacePDTransport.homologyCoords_gauge",
@@ -19726,7 +19726,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ChargeResolvedAnomaly.analog_map_control",
@@ -82495,6 +82495,42 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.circleImage_eq_dualClass",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.dual_in_trace",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.evaluations",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.fund_eq",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.hdetect",
       "module": "SKEFTHawking.KTCompletenessTether",
       "atlas_kind": "TRUE",
@@ -82510,7 +82546,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.pushforward_ne_zero",
@@ -82528,7 +82564,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.spinClass_eq_zero_of_isotropic",
@@ -84007,6 +84043,24 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_no_universal_attachment",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_no_universal_output",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_nonempty_dualSpinConstruction_iff_thirtytwo_dvd",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -84368,6 +84422,15 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_refl",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_smooth_instance",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -118063,6 +118126,96 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.OpposedCircles.cancellingPair_zero",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.circle_support",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.diag_ne",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.diag_q",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.no_universal_attachment",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.no_universal_output",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.opposed_brown",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.opposed_forces_both",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.smooth_instance",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.surgery_of_normalization",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.OpticalFocusing.affine_interval_bound",
       "module": "SKEFTHawking.OpticalFocusing",
       "atlas_kind": "TRUE",
@@ -119653,7 +119806,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairData.CharPairStrBundled.hchar",
@@ -120751,7 +120904,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairNegRealization.homologyCoords_sumBasis_map_inrMap",
@@ -120760,7 +120913,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairNegRealization.pullback_inlMap_sumBasis_symm",
@@ -121516,7 +121669,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusCircleAttachment.core_maps_to_zero",
@@ -121534,7 +121687,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusCircleAttachment.exists_isotropic_target",
@@ -121579,7 +121732,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusCircleDual.kroneckerH_cap_one",
@@ -121732,7 +121885,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusCylComponentClsIdentDisc.prismOp_mapChain",
@@ -128077,7 +128230,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTSurgeryTrace.ambientSurgeryDatum_mk_eq",
@@ -128086,7 +128239,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTSurgeryTrace.ambientSurgeryDatum_pos_rank",
@@ -175813,7 +175966,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.cupH13_mk_mk",
@@ -176560,7 +176713,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.inr_factorRight",
@@ -176569,7 +176722,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.sq2Cocycle_sub_mem_range",
@@ -182050,7 +182203,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 38
+      "frontier_impact": 39
     },
     {
       "fqn": "SKEFTHawking.SingularFunctoriality.Homology.map_id",
@@ -241114,6 +241267,20 @@
       "false_statement": "The CapstoneSeamTransfer / shared-cSeam CapstoneSeamTransferSeam consumption shape (the #184-#207 hasClass route: the top-face/disk-boundary splits with OPEN-complement supports hwOut/hvOut plus the literal htransfer equality) is inhabitable for a genuine fundamental cycle z and a proper attaching region, and the 3x-circled closed-S co-adaptation barrier (#198/#204/#207) is a machinery gap. FALSE (the #210 lead adjudication): htransfer FORCES wAtt into the CLOSED attach image (injective-mapDomain support transport + fromCyl_image_compl disjointness \u2014 wAtt_mem_subspaceChains_range_phi), char-2 boundary algebra then forces BOTH split pieces to be CYCLES (boundary_wAtt_eq_zero via subspaceChains_inf_compl_eq_bot), so z@top decomposes as a seam-supported cycle + an off-seam cycle; whenever the two regions have null 4-cycle classes (H4(S1xD3;Z/2)=0, H4 of an open 4-region = 0 \u2014 the genuine consumption) and z@top does not bound (z fundamental), the shape is EMPTY (isEmpty_capstoneSeamTransfer_of_null + the Seam corollary). Consequence: the transfer route to hasClass is dead AS SHIPPED; the honest repair = CLOSED-complement supports (wOut/vOut in the complement of the INTERIOR of the attach region \u2014 the classical two-rel-pieces-sharing-the-interface picture), a NEW gate-pending consumption shape whose interface terms cancel mod 2."
     },
     {
+      "id": "universal-single-circle-attachment",
+      "backing_theorems": [
+        "SKEFTHawking.OpposedCircles.no_universal_attachment",
+        "SKEFTHawking.OpposedCircles.no_universal_output",
+        "SKEFTHawking.OpposedCircles.smooth_instance"
+      ],
+      "frontier_impact": 3,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "universal-single-circle-attachment",
+      "nogo_kind": "refutation",
+      "false_statement": "Every positive-rank Brown-zero representative admits a single attaching circle realizing a nonzero isotropic class on its given characteristic surface. False. The reversed projective witness plus the original requires both components. A continuous circle stays in one. The pair itself reduces by doubling. General reduction after a change of representative remains open."
+    },
+    {
       "id": "5qH-fg-ek-over-Z-blocked",
       "backing_theorems": [
         "SKEFTHawking.FGDualityNoGo.dual_blowup_not_finite",
@@ -244434,6 +244601,26 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_no_universal_attachment",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_no_universal_output",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_nonempty_dualSpinConstruction_iff_thirtytwo_dvd",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -244835,6 +245022,16 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_refl",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_smooth_instance",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -245752,18 +245949,18 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26628,
+    "theorem_nodes": 26645,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 456,
-    "registered_obstructions": 53,
+    "obstruction_nodes": 460,
+    "registered_obstructions": 54,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 425,
-      "TRUE:PROVED": 26203,
+      "OBSTRUCTION:OBSTRUCTION": 428,
+      "TRUE:PROVED": 26217,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,

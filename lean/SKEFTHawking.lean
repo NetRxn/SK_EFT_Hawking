@@ -5102,6 +5102,7 @@ import SKEFTHawking.SphereProdBasisIdInt
 import SKEFTHawking.SphereProdGramPinRetire
 import SKEFTHawking.KTCompletenessProvider
 import SKEFTHawking.KTCompletenessTether
+import SKEFTHawking.PinPlusOpposedCircles
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
 import SKEFTHawking.PinPlusTraceCapstoneCollarPair
 import SKEFTHawking.SingularSubdivisionPushNatural

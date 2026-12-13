@@ -9,9 +9,9 @@ A chart calculation at each point of the core suffices for local invertibility i
 ambient space. The image must stay in the target chart near the point, since the coordinate
 map alone cannot detect where the target chart is being used outside its source.
 
-In dimension four one may check independence of the four derivative columns. For a tube
-these encode the tangent and the three transverse directions. Constructing the map and
-checking those directions on the chosen circle remain geometric inputs.
+In dimension four one may check independence of the four derivative columns. In adapted
+smooth product charts these encode the tangent and the three transverse directions of
+a tube. Constructing the map and checking the columns remain geometric inputs.
 -/
 
 namespace SKEFTHawking.PinPlusTube

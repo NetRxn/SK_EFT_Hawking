@@ -5404,6 +5404,23 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
     },
+    'universal-single-circle-attachment': {
+        'fork_id': 'universal-single-circle-attachment',
+        'backing_theorems': [
+            'SKEFTHawking.OpposedCircles.no_universal_attachment',
+            'SKEFTHawking.OpposedCircles.no_universal_output',
+            'SKEFTHawking.OpposedCircles.smooth_instance',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'Every positive-rank Brown-zero representative admits a single attaching circle '
+            'realizing a nonzero isotropic class on its given characteristic surface. False. '
+            'The reversed projective witness plus the original requires both components. '
+            'A continuous circle stays in one. The pair itself reduces by doubling. '
+            'General reduction after a change of representative remains open.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668216911',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

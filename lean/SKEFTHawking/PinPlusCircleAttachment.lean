@@ -14,7 +14,7 @@ The Brown-zero calculation produces a nonzero target in the homology of the
 carried surface. A proposed circle can be tested on finitely many covectors.
 Given an injective representative and an ambient extension passing a local
 four-column test along its core, the forward quotient has topological rim charts
-by `Wide.chart_on_rim`. The surface class maps to zero in this quotient.
+by `Wide.chart_on_rim`. The selected H₁ class maps to zero in this quotient.
 The hypotheses do not assert existence of a representative, a smooth framing,
 a compatible smooth atlas on the quotient, or a rank-dropping tethered bordism.
 -/
