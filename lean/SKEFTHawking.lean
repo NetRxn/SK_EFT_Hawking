@@ -5167,6 +5167,7 @@ import SKEFTHawking.TorusAngularPeriod
 import SKEFTHawking.ChordWinding
 import SKEFTHawking.SimpleCurveWinding
 import SKEFTHawking.TorusSimpleClosure
+import SKEFTHawking.AmbientClifford
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
