@@ -130,7 +130,8 @@ theorem RelativeHomology.map_comp {Z : TopCat} (ψ : C(↑Y, ↑Z)) {C : Set ↑
       = (RelativeHomology.map ψ hBC n).comp (RelativeHomology.map φ hAB n) := by
   ext x
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [RelativeHomology.map_mk (ψ.comp φ) (hBC.comp hAB), LinearMap.comp_apply,
+  change _ = RelativeHomology.map ψ hBC n (RelativeHomology.map φ hAB n (Submodule.Quotient.mk z))
+  rw [RelativeHomology.map_mk (ψ.comp φ) (hBC.comp hAB),
     RelativeHomology.map_mk φ hAB, RelativeHomology.map_mk ψ hBC]
   exact congrArg Submodule.Quotient.mk (Subtype.ext (relMapChain_comp φ hAB ψ hBC n z))
 
@@ -139,7 +140,8 @@ theorem RelativeHomology.map_id {X : TopCat} {A : Set ↑X} (n : ℕ) :
     RelativeHomology.map (ContinuousMap.id ↑X) (Set.mapsTo_id A) n = LinearMap.id := by
   ext x
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [RelativeHomology.map_mk (ContinuousMap.id ↑X) (Set.mapsTo_id A), LinearMap.id_apply]
+  change _ = Submodule.Quotient.mk z
+  rw [RelativeHomology.map_mk (ContinuousMap.id ↑X) (Set.mapsTo_id A)]
   refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
   rw [relCyclesMap_coe (ContinuousMap.id ↑X) (Set.mapsTo_id A)]
   exact relMapChain_id n (z : RelativeChain A n)

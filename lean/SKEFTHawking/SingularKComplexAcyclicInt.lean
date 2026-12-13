@@ -37,8 +37,8 @@ theorem smallSimplices_union_zero (U V : Set M) :
   intro τ hτ
   have hsub : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk 0)) τ) ⊆ {SingularH0PathConnected.simplexPoint τ} := by
     rintro _ ⟨t, rfl⟩
-    rw [Set.mem_singleton_iff, SingularH0PathConnected.simplexPoint, Subsingleton.elim t default]
-  have hpt : SingularH0PathConnected.simplexPoint τ ∈ U ∪ V := hτ ⟨default, rfl⟩
+    rw [Set.mem_singleton_iff, SingularH0PathConnected.simplexPoint, @Subsingleton.elim (stdSimplex ℝ (Fin 1)) _ t default]
+  have hpt : SingularH0PathConnected.simplexPoint τ ∈ U ∪ V := hτ ⟨(default : stdSimplex ℝ (Fin 1)), rfl⟩
   rcases hpt with hU | hV
   · exact Or.inl (hsub.trans (Set.singleton_subset_iff.mpr hU))
   · exact Or.inr (hsub.trans (Set.singleton_subset_iff.mpr hV))

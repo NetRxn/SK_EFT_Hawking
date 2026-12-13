@@ -452,21 +452,22 @@ theorem printedSource_quadratic_coefficient (g1 g2 : ℂ) :
     (printedSource controlTorus controlLinks 0 g1 g2).coeff quadraticIndex = -2 * g2 := by
   have hz := (cosmological_homogeneous g1).coeff_eq_zero
     (d := quadraticIndex) (by simp [quadraticIndex])
-  simp only [printedSource, source, coeff_add, hz, zero_add]
+  simp only [printedSource, source, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hz, zero_add]
   exact printed_control_quadratic_coefficient g2
 
 theorem closedSource_quadratic_coefficient (g1 g2 : ℂ) :
     (closedSource controlTorus controlLinks 0 g1 g2).coeff quadraticIndex = -2 * g2 := by
   have hz := (cosmological_homogeneous g1).coeff_eq_zero
     (d := quadraticIndex) (by simp [quadraticIndex])
-  simp only [closedSource, source, coeff_add, hz, zero_add]
+  simp only [closedSource, source, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hz, zero_add]
   exact closed_control_quadratic_coefficient g2
 
 theorem source_cosmological_coefficient (F : Curvature) (g1 g2 : ℂ) :
     (source F g1 g2).coeff cosmologicalIndex = g1 := by
   have hz := (einsteinCartan_homogeneous F g2).coeff_eq_zero
     (d := cosmologicalIndex) (by simp [cosmologicalIndex])
-  simp only [source, coeff_add, hz, add_zero, cosmological_coefficient]
+  simp only [source, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hz, add_zero,
+    cosmological_coefficient]
 
 theorem identity_plaquettePrinted (L : Torus) (x : Site L) (k l : Fin 4) :
     plaquettePrinted L (fun _ _ ↦ 1) x k l = 1 := by
@@ -1170,9 +1171,7 @@ theorem line_backward (k : ZMod 3) :
   exact (Pi.single_sub (f := fun μ : Fin 4 ↦ ZMod (threeLine.extent μ)) 0 k 1).symm
 
 theorem lineSite_injective : Function.Injective lineSite := by
-  intro k l h
-  have he := congrFun h 0
-  simpa [lineSite, threeLine] using he
+  exact Pi.single_injective (M := fun μ : Fin 4 ↦ ZMod (threeLine.extent μ)) 0
 
 theorem control_projection_bilinear (k l : ZMod 3)
     (A : Matrix (Fin 4) (Fin 4) ℂ) :

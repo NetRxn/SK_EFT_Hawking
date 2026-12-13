@@ -236,7 +236,6 @@ noncomputable def capRelHInt (k m : ℕ) :
     rw [LinearMap.mem_ker]
     ext x
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    rw [LinearMap.zero_apply]
     show capRelHomologyInt a (RelHomologyInt.mk S (k + m + 1) z) = 0
     rw [capRelHomologyInt_mk, RelHomologyInt.mk_eq_zero_iff]
     obtain ⟨c, hc⟩ := Submodule.Quotient.mk_surjective _ (z : RelativeChainInt S (k + m + 1))

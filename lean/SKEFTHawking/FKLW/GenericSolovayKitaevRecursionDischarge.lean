@@ -73,10 +73,10 @@ lemma dnStepFG_su2_F_norm_le_sqrt_theta_half
     ‖(dnStepFG_su2 V_n U).F‖ ≤ Real.sqrt (θ / 2) := by
   simp only [dnStepFG_su2]
   split_ifs with h_valid
-  · set Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
-    set H_local : Matrix (Fin 2) (Fin 2) ℂ :=
+  · let Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
+    let H_local : Matrix (Fin 2) (Fin 2) ℂ :=
       ((-Complex.I) : ℂ) • Y_h Δ_local.val
-    set θ_local : ℝ := ‖H_local‖
+    let θ_local : ℝ := ‖H_local‖
     have h_ex_spec :=
       (balanced_commutator_general_axis_lie_traceless
         (((1 / θ_local : ℝ) : ℂ) • H_local)
@@ -99,10 +99,10 @@ lemma dnStepFG_su2_G_norm_le_sqrt_theta_half
     ‖(dnStepFG_su2 V_n U).G‖ ≤ Real.sqrt (θ / 2) := by
   simp only [dnStepFG_su2]
   split_ifs with h_valid
-  · set Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
-    set H_local : Matrix (Fin 2) (Fin 2) ℂ :=
+  · let Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
+    let H_local : Matrix (Fin 2) (Fin 2) ℂ :=
       ((-Complex.I) : ℂ) • Y_h Δ_local.val
-    set θ_local : ℝ := ‖H_local‖
+    let θ_local : ℝ := ‖H_local‖
     have h_ex_spec :=
       (balanced_commutator_general_axis_lie_traceless
         (((1 / θ_local : ℝ) : ℂ) • H_local)
@@ -130,10 +130,10 @@ lemma dnStepFG_su2_commutator_identity_valid
     let Δ := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
     data.F * data.G - data.G * data.F = -Y_h Δ.val := by
   simp only [dnStepFG_su2]
-  set Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
-  set H_local : Matrix (Fin 2) (Fin 2) ℂ :=
+  let Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ))
+  let H_local : Matrix (Fin 2) (Fin 2) ℂ :=
     ((-Complex.I) : ℂ) • Y_h Δ_local.val
-  set θ_local : ℝ := ‖H_local‖
+  let θ_local : ℝ := ‖H_local‖
   rw [dif_pos h_valid]
   set ex_data := balanced_commutator_general_axis_lie_traceless
       (((1 / θ_local : ℝ) : ℂ) • H_local)

@@ -114,7 +114,7 @@ theorem sphere0_homology_high (k : ℕ) (x : Homology (SingularSphereAcyclic.Sph
       Metric.sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 := by
     intro a ha; rw [mem_sphere_zero_iff_norm]; simp [ha]
   set U : Set ↑(SingularSphereAcyclic.Sph 0) := {p | 0 < c p} with hU
-  have hopenU : IsOpen U := hc_cont.isOpen_preimage _ isOpen_Ioi
+  have hopenU : IsOpen U := hc_cont.isOpen_preimage (Set.Ioi 0) isOpen_Ioi
   have hUc_eq : Uᶜ = {p | c p < 0} := by
     ext p
     simp only [hU, Set.mem_compl_iff, Set.mem_setOf_eq, not_lt]

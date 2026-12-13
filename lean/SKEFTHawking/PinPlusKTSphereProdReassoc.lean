@@ -467,7 +467,7 @@ noncomputable def sphereProdCoboundaryBordism (k : WithTop ℕ∞) :
       · exact isEmptyElim a
       · exact isEmptyElim a
     he_boundary := by
-      rw [Set.Sum.elim_range]
+      erw [Set.Sum.elim_range]
       simp only [Set.range_eq_empty, Set.union_empty]
       exact range_sphereDiskIncl.trans sphereDisk_boundary_eq.symm
     g := fun _ => PUnit.unit

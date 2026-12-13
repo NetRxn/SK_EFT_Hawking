@@ -132,10 +132,8 @@ theorem Homology.mapInt_id {X : TopCat} (n : ℕ) :
     Homology.mapInt (ContinuousMap.id ↑X) n = LinearMap.id := by
   refine LinearMap.ext fun x => ?_
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [LinearMap.id_apply, Homology.mapInt]
-  exact (Submodule.mapQ_apply _ _ _ _).trans
-    (congrArg Submodule.Quotient.mk ((LinearMap.congr_fun (cyclesMapInt_id n) z).trans
-      (LinearMap.id_apply z)))
+  exact (Homology.mapInt_mk (ContinuousMap.id ↑X) n z).trans
+    (congrArg (Homology.mk X n) (LinearMap.congr_fun (cyclesMapInt_id n) z))
 
 /-! ## §4. Homotopy invariance at the homology level -/
 

@@ -193,7 +193,7 @@ noncomputable def relToAbsInt {m : ℕ} : RelativeCohomologyInt S m →ₗ[ℤ] 
     (by
       intro a ha
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at ha
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply]

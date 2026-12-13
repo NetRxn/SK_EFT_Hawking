@@ -32,7 +32,7 @@ private theorem edge_faces_eq (e : Edge) (he : rl (X := TwoTorus) e v1 = rl e v0
   rw [rl_face, rl_face]
   apply ContinuousMap.ext
   intro t
-  rw [show t = stdSimplex.vertex (0 : Fin 1) from Subsingleton.elim _ _]
+  rw [show t = stdSimplex.vertex (0 : Fin 1) from @Subsingleton.elim (stdSimplex ℝ (Fin 1)) _ _ _]
   simpa only [ContinuousMap.comp_apply, h₀, h₁] using he
 
 /-- The class of the actual singular edge with coefficient one. The endpoint equality

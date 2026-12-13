@@ -44,12 +44,17 @@ def inclC : C(↑(sub S), ↑X) := ⟨Subtype.val, continuous_subtype_val⟩
 `sub S ↪ X`. -/
 theorem mapSimplex_inclC (n : ℕ)
     (σ : (TopCat.toSSet.obj (sub S)).obj (op (SimplexCategory.mk n))) :
-    SKEFTHawking.SingularFunctoriality.mapSimplex (inclC S) σ = simplexIncl S n σ := rfl
+    SKEFTHawking.SingularFunctoriality.mapSimplex (inclC S) σ = simplexIncl S n σ := by
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
+  rw [SingularFunctoriality.mapSimplex, Equiv.apply_symm_apply]
+  rfl
 
 /-- The cohomology-level restriction's cochain `cochainPullback (inclC S)` IS the connecting-square
 restriction `pullbackCochain S` (both `f ↦ f ∘ simplexIncl`). -/
 theorem cochainPullback_inclC (k : ℕ) (f : SingularCochain X k) :
-    cochainPullback (inclC S) k f = pullbackCochain S k f := rfl
+    cochainPullback (inclC S) k f = pullbackCochain S k f := by
+  funext σ
+  exact congrArg f (mapSimplex_inclC S k σ)
 
 /-! ## §1. Cap preserves the connecting lift-submodule -/
 
@@ -103,9 +108,10 @@ theorem connecting_capRelH (a : Cohomology X 2) (z : RelativeHomology S 5) :
     congr 1
   rw [hz_eq, connecting_relCycleToHom, connectingLift_apply, connecting_relCycleToHom,
     connectingLift_apply, cohomologyPullback_mk, capH_mk_mk]
-  -- reduce to the chain-level core (`cochainPullback (inclC S) = pullbackCochain S` by defeq)
+  -- Reduce to the chain-level core using the restriction identity.
   refine congrArg (Homology.mk (sub S) 2) (Subtype.ext ?_)
   rw [capCyclesₗ_coe]
+  simp only [cochainPullback_inclC]
   exact boundaryExtract_cap S f.1 f.2 c
 
 end SKEFTHawking.SingularCapConnecting

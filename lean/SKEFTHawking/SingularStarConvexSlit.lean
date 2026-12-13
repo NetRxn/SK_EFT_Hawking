@@ -202,7 +202,8 @@ theorem slitUp_union_slitDown : slitUp ∪ slitDown = ({0} : Set (EuclideanSpace
 theorem slitUp_inter_slitDown :
     slitUp ∩ slitDown = {x : EuclideanSpace ℝ (Fin 2) | x 0 ≠ 0} := by
   rw [slitUp, slitDown, ← Set.compl_union]
-  refine congrArg _ (Set.ext fun x => ?_)
+  ext x
+  apply not_congr
   constructor
   · rintro (⟨h0, -⟩ | ⟨h0, -⟩) <;> exact h0
   · intro h0

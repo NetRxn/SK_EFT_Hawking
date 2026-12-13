@@ -174,7 +174,7 @@ theorem kinetic_coreMode_coordinate_action (a : ℝ) (n : Label odd N) :
       intro i _
       rw [wallMode_action]
       erw [product_update_smul]
-      rw [Function.update_eq_self]
+      erw [Function.update_eq_self (f := fun j ↦ wallMode T odd (n j)) (a := i)]
       rfl
     _ = _ := by
       rw [← Finset.sum_smul]

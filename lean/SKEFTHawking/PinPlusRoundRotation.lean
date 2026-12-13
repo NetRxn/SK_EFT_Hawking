@@ -72,7 +72,9 @@ private def unpack : E5 →ₗ[ℝ] R5 where
   map_smul' _ _ := rfl
 
 private theorem unpack_single (i : Fin 5) : unpack (EuclideanSpace.single i 1) = unit i := by
-  cases i using Fin.cases <;> ext <;> simp [unpack, unit, Pi.single_apply]
+  have hu (v : E5) : unpack v = (v 0, fun k ↦ v k.succ) := rfl
+  rw [hu]
+  cases i using Fin.cases <;> ext <;> simp [unit, Pi.single_apply]
 
 private theorem coord_split (p : UnitSphere) (i : Fin 5) :
     (splitSphere.symm p).val i = coord p i := by

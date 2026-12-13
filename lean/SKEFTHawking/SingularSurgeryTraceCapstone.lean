@@ -172,7 +172,7 @@ noncomputable def ambientTraceBordism_capstone_ofSurgeredEnd
       letI := cd.chartSeam
       letI : ChartedSpace KTModel (ktHandleAttachment s.M D5 S hS φ hφ hφinj).carrier :=
         (ktSurgeryChartDatum s.M D5 S hS φ hφ hφinj cd.seamNbhd hseam).carrierChartedSpace
-      rw [Set.Sum.elim_range]
+      erw [Set.Sum.elim_range]
       exact d.bdry.symm)
 
 end SKEFTHawking.SurgeryFoundation
