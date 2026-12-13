@@ -182,6 +182,7 @@ theorem botPush_mem_bd (z : cycles (TopCat.of s.M) (2 + 2)) :
         (hφinj := hφinj) z))
 
 omit [Nonempty s.M] [PreconnectedSpace s.M] [ChartedSpace (EuclideanSpace ℝ (Fin 4)) s.M] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **`∂(q₀ z)` COMPUTED.** The controlled cylinder representative is a prism over the cycle `z`, so
 its boundary is exactly the two endpoint slices (`chainBoundary_crossChain`); pushing through the two
 closed embeddings and adding the disk term gives the seam-match chain plus the bottom face. -/

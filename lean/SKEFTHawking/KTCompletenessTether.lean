@@ -177,6 +177,7 @@ theorem fund_eq (d : IsotropicFramedAttachingDatum prov p x) :
   exact (zmod2_eq_zero_or_one _).resolve_left
     (fun h ↦ d.hfund (circleH1Equiv.injective (h.trans (map_zero circleH1Equiv).symm)))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The revised tether recovers the cap product on the actual surface. -/
 theorem circleImage_eq_dualClass (d : IsotropicFramedAttachingDatum prov p x) :
     circleImage p.2 d.f = dualClass p.2 x := by
@@ -184,6 +185,7 @@ theorem circleImage_eq_dualClass (d : IsotropicFramedAttachingDatum prov p x) :
   rw [homologyBasisPD_dualClass, circleImage, ← d.fund_eq]
   exact d.realizes_x
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Raw Kronecker coordinates of a tethered representative. -/
 theorem evaluations (d : IsotropicFramedAttachingDatum prov p x) :
     homologyCoords p.2.basis (circleImage p.2 d.f) = gramMap p.2.q x := by

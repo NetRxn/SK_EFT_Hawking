@@ -481,6 +481,7 @@ noncomputable def collarRetractVal
         τ)).val
   else x.val
 
+set_option backward.isDefEq.respectTransparency false in
 theorem continuous_collarRetractVal
     (csd : CollarSplitDatum (ktHandleAttachment s.M D5 S hS φ hφ hφinj) cd) :
     Continuous (fun p : ↥(coverA s t S hS φ hφ hφinj cd hseam d) × unitInterval =>
@@ -539,6 +540,7 @@ theorem range_fromCyl_subset_coverA :
   intro x hx
   exact Or.inl hx
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The retraction value lands in `coverA` (the slide stays in the collar `⊆ coverA`; off the handle
 side it is the identity). -/
 theorem collarRetractVal_mem_coverA
@@ -553,6 +555,7 @@ theorem collarRetractVal_mem_coverA
     exact Or.inr (Subtype.coe_prop _)
   · rw [dif_neg hH]; exact x.2
 
+set_option backward.isDefEq.respectTransparency false in
 /-- At time `0` the retraction is the identity. -/
 theorem collarRetractVal_at_zero
     (csd : CollarSplitDatum (ktHandleAttachment s.M D5 S hS φ hφ hφinj) cd)
@@ -564,6 +567,7 @@ theorem collarRetractVal_at_zero
   · rw [dif_pos hH, slideCollarMap_at_zero]
   · rw [dif_neg hH]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- At time `1` the retraction lands in the closed cyl end `range fromCyl` (the handle sliver is
 pushed to level `≤ mid`, which the split datum places in `range fromCyl`; pure cyl points are fixed). -/
 theorem collarRetractVal_one_mem_fromCyl
@@ -583,6 +587,7 @@ theorem collarRetractVal_one_mem_fromCyl
     · exact h
     · exact absurd h hH
 
+set_option backward.isDefEq.respectTransparency false in
 /-- At time `1` the retraction FIXES the cyl end (`f ∘ g = id`): a point of `range fromCyl` is either
 a pure cyl point (identity) or a seam point (collar level `mid`, fixed by the slide). -/
 theorem collarRetractVal_one_fix_of_fromCyl
@@ -771,6 +776,7 @@ noncomputable def collarRetractValB
       (⟨x.val, cyl_mem_seamNbhd_of_mem_coverB s t S hS φ hφ hφinj cd hseam d x.val x.2 h⟩, τ)).val
   else x.val
 
+set_option backward.isDefEq.respectTransparency false in
 theorem continuous_collarRetractValB
     (csd : CollarSplitDatum (ktHandleAttachment s.M D5 S hS φ hφ hφinj) cd) :
     Continuous (fun p : ↥(coverB s t S hS φ hφ hφinj cd hseam d) × unitInterval =>
@@ -828,6 +834,7 @@ theorem range_fromHandle_subset_coverB :
   intro x hx
   exact Or.inl hx
 
+set_option backward.isDefEq.respectTransparency false in
 theorem collarRetractValB_mem_coverB
     (csd : CollarSplitDatum (ktHandleAttachment s.M D5 S hS φ hφ hφinj) cd)
     (x : ↥(coverB s t S hS φ hφ hφinj cd hseam d)) (τ : unitInterval) :
@@ -840,6 +847,7 @@ theorem collarRetractValB_mem_coverB
     exact Or.inr (Subtype.coe_prop _)
   · rw [dif_neg hC]; exact x.2
 
+set_option backward.isDefEq.respectTransparency false in
 theorem collarRetractValB_at_zero
     (csd : CollarSplitDatum (ktHandleAttachment s.M D5 S hS φ hφ hφinj) cd)
     (x : ↥(coverB s t S hS φ hφ hφinj cd hseam d)) :
@@ -850,6 +858,7 @@ theorem collarRetractValB_at_zero
   · rw [dif_pos hC, slideCollarMapB_at_zero]
   · rw [dif_neg hC]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem collarRetractValB_one_mem_fromHandle
     (csd : CollarSplitDatum (ktHandleAttachment s.M D5 S hS φ hφ hφinj) cd)
     (x : ↥(coverB s t S hS φ hφ hφinj cd hseam d)) :
@@ -867,6 +876,7 @@ theorem collarRetractValB_one_mem_fromHandle
     · exact absurd h hC
     · exact h
 
+set_option backward.isDefEq.respectTransparency false in
 theorem collarRetractValB_one_fix_of_fromHandle
     (csd : CollarSplitDatum (ktHandleAttachment s.M D5 S hS φ hφ hφinj) cd)
     (x : ↥(coverB s t S hS φ hφ hφinj cd hseam d))

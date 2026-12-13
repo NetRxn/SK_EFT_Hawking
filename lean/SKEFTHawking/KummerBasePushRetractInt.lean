@@ -147,16 +147,20 @@ theorem norm_pushDisk_zero (z : Disk) :
 theorem psi_lt_psi {a b : ℝ} (_ha : 0 ≤ a) (hab : a < b) (hb : b ≤ 1) :
     a * (2 - a) < b * (2 - b) := by nlinarith
 
-theorem continuous_pushDisk :
-    Continuous (fun p : unitInterval × Disk => pushDisk p.1 p.2) := by
+private theorem continuous_pushDisk_apply {X : Type*} [TopologicalSpace X]
+    {t : X → unitInterval} {z : X → Disk} (ht : Continuous t) (hz : Continuous z) :
+    Continuous (fun x => pushDisk (t x) (z x)) := by
   refine Continuous.subtype_mk ?_ _
-  refine Continuous.mul ?_ (continuous_subtype_val.comp continuous_snd)
+  refine Continuous.mul ?_ (continuous_subtype_val.comp hz)
   refine Complex.continuous_ofReal.comp ?_
   unfold pushFactor
   exact continuous_const.add
-    ((continuous_const.sub (continuous_subtype_val.comp continuous_fst)).mul
-      (continuous_const.sub
-        (continuous_norm.comp (continuous_subtype_val.comp continuous_snd))))
+    ((continuous_const.sub (continuous_subtype_val.comp ht)).mul
+      (continuous_const.sub (continuous_norm.comp (continuous_subtype_val.comp hz))))
+
+theorem continuous_pushDisk :
+    Continuous (fun p : unitInterval × Disk => pushDisk p.1 p.2) :=
+  continuous_pushDisk_apply continuous_fst continuous_snd
 
 /-! ## §2. The push descends to `E` -/
 
@@ -204,8 +208,7 @@ theorem continuous_pushSum :
   have hg0 : Continuous (fun q : ResChart × unitInterval =>
       chart0 (pushDisk q.2 q.1.1, q.1.2)) :=
     continuous_chart0.comp (Continuous.prodMk
-      (continuous_pushDisk.comp
-        (Continuous.prodMk continuous_snd (continuous_fst.comp continuous_fst)))
+      (continuous_pushDisk_apply continuous_snd (continuous_fst.comp continuous_fst))
       (continuous_snd.comp continuous_fst))
   have hg1 : Continuous (fun q : ResChart × unitInterval => chart1 q.1) :=
     continuous_chart1.comp continuous_fst
