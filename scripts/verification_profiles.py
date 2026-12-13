@@ -19,6 +19,7 @@ _INPUTS = {
     "frontend": (
         "scripts/templates/*", "scripts/provenance_dashboard.py", "scripts/dashboard_*.py",
         "scripts/datastar_*.py", "scripts/build_graph.py", "scripts/extract_lean_deps.py",
+        "scripts/lean_dep_store.py",
         "scripts/graph_integrity.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
         "scripts/sentence_findings.py", "scripts/sentence_state.py", "scripts/verification_state.py",
         "src/core/citations.py", "src/core/constants.py", "src/core/formulas.py",
@@ -217,6 +218,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
             if path in _EXTRACTOR:
                 active.add("lean-deep")
                 tests.add("tests/test_extraction_scope_hash.py::TestExtractionScopeHash")
+                if path == "scripts/lean_dep_store.py":
+                    active.add("frontend")
+                    tests.add("scripts/tests/test_lean_dep_store.py")
                 if path.startswith("scripts/"):
                     checks.update(("architecture_inventory_fresh", "module_census_fresh"))
                 continue
