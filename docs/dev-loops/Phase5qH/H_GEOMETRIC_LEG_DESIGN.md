@@ -1,6 +1,28 @@
 # H geometric-leg design pass (lead, 2026-07-20) — the three-lane decomposition
 
-**Status: BINDING for completeness-lane dispatches.** Target: `H : ∀ p (brown-0, rank>0),
+## Dispatch correction after [#304](https://github.com/NetRxn/SK_EFT_Hawking/pull/304)
+
+The July plan below is historical. For [#232](https://github.com/NetRxn/SK_EFT_Hawking/issues/232),
+work toward `KTSurgeryReduces`. Given a positive-rank Brown-zero representative,
+find a strictly lower-rank representative of the same bordism class.
+
+Do **not** dispatch the universal H-1 or H-2 supplies below.
+In `PinPlusOpposedCircles.lean`, `OpposedCircles.no_universal_attachment` and
+`no_universal_output` refute both. On the two projective-plane components,
+every nonzero isotropic class requires both components, while any continuous
+circle stays on one. The reversed projective pair has zero bordism class.
+`pairDatum` and `cancelRankOne` give genuine tethered rank drops by doubling,
+including an additional summand in the latter construction.
+
+For a circle-based construction, identify the additional hypotheses or construct
+a suitable representative first. Use cap-dual coordinates from `homologyBasisPD`.
+`surgery_of_normalization` states a sufficient replacement condition that still
+requires proof in general. Neither padding by a cancelling pair nor the algebraic
+isotropic vector supplies this step. Smooth compatibility remains open.
+
+## Historical design from July 2026
+
+Target: `H : ∀ p (brown-0, rank>0),
 IsotropicSurgeryTrace prov p` (the §4-sharpened terminal form, `KTCompletenessProvider.lean:268`),
 i.e. per arbitrary non-spin brown-0 representative: `{p', hrank, b, hT2, hBor}`. The algebraic head
 {x, hx0, hxq} is DONE (absorbed, `kernelReducesToSpin_of_isotropicSurgeryTraceSupply :312`).
@@ -39,7 +61,7 @@ row): {x,hx0,hxq} = done · {p',hrank,hsT2} = Lane H-1 output (same M, compresse
    `IsotropicFramedAttachingDatum` (embedded framed circle + fund_generator + realizes_x tether +
    attaching + pin_extends) and the exact-`SurgeryReduction`-identification output form.
 
-**THE ADOPTED H-1 SUMMIT (source-faithful):**
+**Former H-1 target, refuted in #304**
 `BrownZeroHasIsotropicFramedAttachment : ∀ p, brown = 0 → 0 < n → ∃ x ≠ 0, q x = 0 ∧
 Nonempty (IsotropicFramedAttachingDatum p x)` — ∃ per REPRESENTATIVE (the induction needs one x, not
 all). The genuine geometric summit stack behind it (per the dossier + the in-tree honest record in
