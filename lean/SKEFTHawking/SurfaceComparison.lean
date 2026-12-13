@@ -94,7 +94,8 @@ def candidate : Deck.Sign → Z4Quadratic (Fin 1)
   | .negative => stdQuadratic 1
   | .positive => neg (stdQuadratic 1)
 
-private theorem alternatives (Q : Z4Quadratic (Fin 1)) (h : Q.B = (stdQuadratic 1).B) :
+/-- Any enhancement of the projective form is standard or its negative. -/
+theorem alternatives (Q : Z4Quadratic (Fin 1)) (h : Q.B = (stdQuadratic 1).B) :
     Q = stdQuadratic 1 ∨ Q = neg (stdQuadratic 1) := by
   obtain ⟨w, hw⟩ := PinTorsor.exists_shift_of_B_eq (Q₁ := stdQuadratic 1) (Q₂ := Q) h.symm
   rcases (show ∀ w : Fin 1 → ZMod 2, w = 0 ∨ w = 1 by decide) w with rfl | rfl
@@ -105,7 +106,8 @@ private theorem alternatives (Q : Z4Quadratic (Fin 1)) (h : Q.B = (stdQuadratic 
     apply Z4Quadratic.ext
     exact funext (by decide)
 
-private theorem returns_iff (J : Mat) (hJ : J * J = -1) (l : Deck.Sign)
+/-- The combined endpoint is odd exactly when the turn matches the computed return. -/
+theorem compensation_iff_return (J : Mat) (hJ : J * J = -1) (l : Deck.Sign)
     (Q : Z4Quadratic (Fin 1)) :
     compensates J l Q ↔ J ^ (Q.q testVector).val = (l.firstSign : ℂ) • (-triple) := by
   unfold compensates
@@ -137,16 +139,16 @@ private theorem refinements_ne : stdQuadratic 1 ≠ neg (stdQuadratic 1) := by
 /-- The return test distinguishes the entire refinement, given its polar form. -/
 theorem selects (l : Deck.Sign) (Q : Z4Quadratic (Fin 1)) (h : Q.B = (stdQuadratic 1).B) :
     compensates triple l Q ↔ Q = candidate l := by
-  rw [returns_iff triple triple_sq, testVector_one]
+  rw [compensation_iff_return triple triple_sq, testVector_one]
   rcases alternatives Q h with rfl | rfl <;> cases l <;>
     simp [candidate, Lift.firstSign, show ((stdQuadratic 1).q 1).val = 1 by decide,
       show ((neg (stdQuadratic 1)).q 1).val = 3 by decide, pow_succ, triple_sq, triple_ne,
       Ne.symm triple_ne, refinements_ne, Ne.symm refinements_ne]
 
-/-- Changing the comparison lift exchanges the two answers. -/
+/-- Negating the matrix reference exchanges the two answers. -/
 theorem reversed (l : Deck.Sign) (Q : Z4Quadratic (Fin 1)) (h : Q.B = (stdQuadratic 1).B) :
     compensates (-triple) l Q ↔ Q = neg (candidate l) := by
-  rw [returns_iff _ (by rw [neg_mul_neg, triple_sq]), testVector_one]
+  rw [compensation_iff_return _ (by rw [neg_mul_neg, triple_sq]), testVector_one]
   have hn : neg (neg (stdQuadratic 1)) = stdQuadratic 1 := by
     apply Z4Quadratic.ext
     exact funext (by decide)
