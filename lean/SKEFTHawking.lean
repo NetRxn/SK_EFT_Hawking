@@ -5167,6 +5167,13 @@ import SKEFTHawking.TorusAngularPeriod
 import SKEFTHawking.ChordWinding
 import SKEFTHawking.SimpleCurveWinding
 import SKEFTHawking.TorusSimpleClosure
+import SKEFTHawking.AmbientClifford
+import SKEFTHawking.AmbientBladeSigns
+import SKEFTHawking.SimultaneousSignIndependence
+import SKEFTHawking.AmbientFaithful
+import SKEFTHawking.AmbientPositiveCocycle
+import SKEFTHawking.TorusCliffordReference
+import SKEFTHawking.TorusCliffordClosing
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
