@@ -2,6 +2,9 @@
 
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
+import subprocess
+from unittest.mock import patch
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -73,6 +76,39 @@ class TestShardedGraph(unittest.TestCase):
         self._rewrite_shard(b, [other, row("q", mod2)])
         with self.assertRaisesRegex(store.IntegrityError, "disordered"):
             store.read(self.legacy)
+
+    def test_published_manifest_is_the_mtime_and_memo_input(self):
+        from validation import _memo
+        from validation.checks import freshness as fr
+        import validate_helpers as h
+
+        store.write(self.legacy, self.rows)
+        output = self.legacy.parent / "output"
+        output.write_text("published")
+        os.utime(output, (1, 1))
+        actual = self.directory / store.MANIFEST
+        self.assertEqual(fr._effective_input(self.legacy), actual)
+        with patch.object(fr, "_COUNTS_SOURCES", [self.legacy]), patch.object(h, "COUNTS_JSON_PATH", output), patch.object(h, "COUNTS_TEX_PATH", output):
+            self.assertEqual(fr._counts_is_stale(), (True, "manifest.json newer than counts.json"))
+        with patch.object(fr, "_TABLES_SOURCES", [self.legacy]), patch.object(fr, "_tables_specs", return_value=[output]), patch.object(fr, "_tables_outputs", return_value=[output]):
+            self.assertEqual(fr._tables_is_stale(), (True, "manifest.json newer than oldest output"))
+        graph = self.legacy.parent / "lean"
+        graph.mkdir()
+        self.directory.rename(graph / store.SHARD_DIR)
+        with patch.object(h, "PROJECT_ROOT", self.legacy.parent):
+            first = _memo.lean_snapshot_fingerprint()
+            shard = graph / store.SHARD_DIR / "0.jsonl"
+            shard.write_bytes(shard.read_bytes() + b" ")
+            self.assertNotEqual(first, _memo.lean_snapshot_fingerprint())
+
+    def test_clean_subprocess_package_import_and_script_mode(self):
+        root = Path(__file__).resolve().parents[2]
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        for args in (
+            ["-c", "from scripts.extract_lean_deps import load_lean_deps; import scripts.build_graph"],
+            ["scripts/extract_lean_deps.py", "--help"],
+        ):
+            subprocess.run([sys.executable, *args], check=True, cwd=root, env=env, capture_output=True)
 
     def test_readers_never_observe_mixed_generations(self):
         store.write(self.legacy, self.rows)

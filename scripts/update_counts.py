@@ -32,7 +32,10 @@ Usage:
 from collections import Counter
 import json
 
-import lean_dep_store as store
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 import os
 import pathlib
 import re

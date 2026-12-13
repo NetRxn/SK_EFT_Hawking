@@ -106,6 +106,7 @@ _GRAPH_DATA = {"lean/lean_deps.json", "lean/atlas_view.json", "docs/ATLAS_HEATMA
 _GRAPH_CODE = {"scripts/atlas_view.py", "scripts/atlas_heatmap.py", "scripts/export_web_atlas.py",
                "scripts/graph_integrity.py", "scripts/build_graph.py", "src/core/constants.py",
                "scripts/validate_helpers.py", "scripts/validation/checks/graph_atlas.py"}
+_GRAPH_READONLY_CLIS = {"scripts/audit_hypothesis_dependents.py", "scripts/count_theorem_reuse.py"}
 _GRAPH_CONSUMERS = {
     "tests/test_graph_integrity.py", "tests/test_atlas_view.py",
     "tests/test_graph_dashboard.py", "tests/test_web_export_atlas.py", "tests/test_d5_graph_atlas.py",
@@ -201,6 +202,10 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                     checks.add("counts_fresh")
                 if path.startswith("docs/adrs/"):
                     active.add("architecture")
+                continue
+            if path in _GRAPH_READONLY_CLIS:
+                tests.add("scripts/tests/test_lean_dep_store.py")
+                checks.update(("architecture_inventory_fresh", "module_census_fresh"))
                 continue
             if path in _COUNTS:
                 checks.update(("counts_fresh", "theorem_census_agrees"))

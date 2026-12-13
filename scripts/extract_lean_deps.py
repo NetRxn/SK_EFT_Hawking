@@ -20,7 +20,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import lean_dep_store as store
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 
 logger = logging.getLogger(__name__)
 

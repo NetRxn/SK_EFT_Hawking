@@ -165,6 +165,3 @@ docs/dev-loops/PLUGIN_DELTA.md
 
 # Machine-local Codex assignment snapshots (not task-state authority).
 .codex/continuity/
-
-# Local compatibility materialization only; commit lean_deps_shards/ instead.
-/lean/lean_deps.json

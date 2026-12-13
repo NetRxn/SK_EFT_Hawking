@@ -9,7 +9,10 @@ Stdlib only. `--check` prints stale outputs and exits 1 if any are stale.
 """
 from __future__ import annotations
 
-import lean_dep_store as store
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 import argparse
 import subprocess
 import sys

@@ -11,7 +11,10 @@ iteration as well as submission.
 """
 from __future__ import annotations
 
-import lean_dep_store as store
+if (__package__ or '').startswith('scripts.'):
+    from scripts import lean_dep_store as store
+else:
+    import lean_dep_store as store
 
 from validation._tex import _EM_DASH_RE, abstract_plain_text, declared_abstract_ceiling
 

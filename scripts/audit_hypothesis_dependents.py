@@ -35,7 +35,10 @@ Stdlib only (plus the in-repo ``src.core.constants``).
 """
 from __future__ import annotations
 
-import lean_dep_store as store
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 
 import argparse
 import json

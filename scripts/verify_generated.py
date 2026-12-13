@@ -15,7 +15,10 @@ from tempfile import TemporaryDirectory
 import atlas_heatmap
 import atlas_view
 import extract_lean_deps
-import lean_dep_store as store
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 import update_counts
 from validation.checks.freshness import _mapping_row_drift
 

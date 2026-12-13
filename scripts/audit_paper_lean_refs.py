@@ -26,7 +26,10 @@ Codifies the `feedback_python_lean_refs_drift.md` memory pattern.
 """
 from __future__ import annotations
 
-import lean_dep_store as store
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 
 import argparse
 import json

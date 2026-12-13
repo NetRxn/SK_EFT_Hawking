@@ -24,7 +24,10 @@ This module is import-safe (``build_atlas`` is pure given its inputs) and has a 
 """
 from __future__ import annotations
 
-import lean_dep_store as store
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 
 import collections
 import json

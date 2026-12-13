@@ -40,6 +40,7 @@ from pathlib import Path
 from typing import Dict, List
 
 import validate_helpers as _H
+import lean_dep_store as store
 from validation import _config as _cfg
 from validation._registry import CheckResult, Detail, register_check
 
@@ -146,6 +147,11 @@ def _verify_regeneration(is_stale, generator: str, details: list) -> bool:
     return True
 
 
+def _effective_input(path: Path) -> Path:
+    """Resolve the logical graph to the file replaced on snapshot publication."""
+    return store.storage_path(path) if path.name == "lean_deps.json" else path
+
+
 def _counts_is_stale() -> tuple[bool, str]:
     """Return (stale, reason). Stale if counts.json is missing or older
     than any of _COUNTS_SOURCES, or if counts.tex is missing."""
@@ -154,7 +160,8 @@ def _counts_is_stale() -> tuple[bool, str]:
     if not _H.COUNTS_TEX_PATH.exists():
         return True, "counts.tex missing"
     counts_mtime = _H.COUNTS_JSON_PATH.stat().st_mtime
-    for src in _COUNTS_SOURCES:
+    for path in _COUNTS_SOURCES:
+        src = _effective_input(path)
         if src.exists() and src.stat().st_mtime > counts_mtime:
             return True, f"{src.name} newer than counts.json"
     # Also regenerate if any .lean file in SKEFTHawking is newer (catches
@@ -447,7 +454,8 @@ def _tables_is_stale() -> tuple[bool, str]:
     if not outputs:
         return True, f"{len(specs)} spec(s) but no output .tex files"
     output_mtime = min(p.stat().st_mtime for p in outputs)
-    for src in _TABLES_SOURCES + specs:
+    for path in _TABLES_SOURCES + specs:
+        src = _effective_input(path)
         if src.exists() and src.stat().st_mtime > output_mtime:
             return True, f"{src.name} newer than oldest output"
     return False, f"fresh ({len(outputs)} output files across {len(specs)} papers)"
