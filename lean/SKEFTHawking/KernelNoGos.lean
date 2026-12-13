@@ -899,7 +899,21 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    decide positivity of the model or existence of a mass gap.
    backing: `odd_diagonal_zero`, `positive_odd_matrix_zero`
 
+48. `spin4-vector-in-trivially-padded-dirac` [structural_forcing]
+   A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac
+   spinor with trivial real padding. False. The two central signs force both output components to vanish.
+   Conjugation on off-diagonal matrix blocks is a different action and remains possible.
+   backing: `intertwiner_eq_zero`, `quaternionBlocks_stable`, `quaternionBlocks_finrank`
+
+49. `positive-odd-pairing-covers-marked-action` [refutation]
+   At nonzero finite normalization the degree-weighted zero-source action can be decomposed into integrable
+   mixed entries of a positive normalized pairing on homogeneous odd probes with degree-preserving partners.
+   False. All entries would vanish, contradicting the scale identity. This does not assert such a
+   factorization for reflected time halves.
+   backing: `no_positive_marked_pairing`, `words_scale_identity`
+
 -/
+import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
@@ -949,6 +963,7 @@ import SKEFTHawking.RokhlinArfNoGo
 import SKEFTHawking.SingularFaceLocalHomologyVanish
 import SKEFTHawking.SingularFacePieceDetect
 import SKEFTHawking.SphereProdGramPinRetire
+import SKEFTHawking.Spin4VectorCarrier
 import SKEFTHawking.SymTFTAudit.DrinfeldCenter
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.T2BordismGluing
@@ -1336,5 +1351,20 @@ alias nogo_odd_diagonal_zero := SKEFTHawking.ADW.SimplicialSelection.odd_diagona
 
 /-- NO-GO [`positive-odd-probe-zero-source`] — do NOT re-derive. FALSE: A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a zero-preserving link aggregate. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero`. -/
 alias nogo_positive_odd_matrix_zero := SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero
+
+/-- NO-GO [`spin4-vector-in-trivially-padded-dirac`] — do NOT re-derive. FALSE: A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac spinor with trivial real padding. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero`. -/
+alias nogo_intertwiner_eq_zero := SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero
+
+/-- NO-GO [`spin4-vector-in-trivially-padded-dirac`] — do NOT re-derive. FALSE: A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac spinor with trivial real padding. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_stable`. -/
+alias nogo_quaternionBlocks_stable := SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_stable
+
+/-- NO-GO [`spin4-vector-in-trivially-padded-dirac`] — do NOT re-derive. FALSE: A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac spinor with trivial real padding. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_finrank`. -/
+alias nogo_quaternionBlocks_finrank := SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_finrank
+
+/-- NO-GO [`positive-odd-pairing-covers-marked-action`] — do NOT re-derive. FALSE: At nonzero finite normalization the degree-weighted zero-source action can be decomposed into integrable mixed entries of a positive normalized pairing on homogeneous odd probes with degree-preserving partners. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing`. -/
+alias nogo_no_positive_marked_pairing := SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing
+
+/-- NO-GO [`positive-odd-pairing-covers-marked-action`] — do NOT re-derive. FALSE: At nonzero finite normalization the degree-weighted zero-source action can be decomposed into integrable mixed entries of a positive normalized pairing on homogeneous odd probes with degree-preserving partners. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.words_scale_identity`. -/
+alias nogo_words_scale_identity := SKEFTHawking.ADW.SimplicialSelection.words_scale_identity
 
 end SKEFTHawking.KernelNoGos

@@ -146,10 +146,10 @@ open scoped ComplexOrder
 /-- If the marked action is a sum of mixed entries on a common family of odd
 probes, a nonzero finite partition function rules out a positive semidefinite
 normalized matrix with the corresponding degree-preserving diagonals.
-All measures and endpoint assignments are explicit. This obstruction applies
+Only the selected mixed entries need to be integrable. This obstruction applies
 only when the indicated factorization is available in the proposed test space. -/
 theorem no_positive_marked_pairing {ι κ Ω : Type} [Fintype ι] [Fintype κ]
-    [MeasurableSpace Ω] (μ : Measure Ω) (hv : 0 < volume L)
+    [MeasurableSpace Ω] (μ : Measure Ω)
     (q e : Ω → Grassmann L) (hq : ∀ w, q w ∈ grade L 4) (he : ∀ w, e w ∈ grade L 8)
     (hc : ∀ w, Commute (q w + e w) (marked (q w) (e w)))
     (d : ι → ℕ) (hd : ∀ i, Odd (d i)) (x y : ι → Ω → Grassmann L)
@@ -159,7 +159,7 @@ theorem no_positive_marked_pairing {ι κ Ω : Type} [Fintype ι] [Fintype κ]
     let W := fun w ↦ nilExp (2 * volume L) (q w + e w)
     let Z := ∫ w, berezin L (W w) ∂μ
     let B := fun i j w ↦ berezin L (x i w * y j w * W w)
-    ∀ (_ : Z ≠ 0) (_ : ∀ i j, Integrable (B i j) μ) (C : Matrix ι ι ℂ),
+    ∀ (_ : Z ≠ 0) (_ : ∀ k, Integrable (B (a k) (b k)) μ) (C : Matrix ι ι ℂ),
       (∀ i j, C i j = (∫ w, B i j w ∂μ) / Z) → ¬ C.PosSemidef := by
   intro W Z B hz hi C entries pos
   have zero := positive_odd_matrix_zero q e hq he d hd x y hx hy (2 * volume L)
@@ -177,8 +177,9 @@ theorem no_positive_marked_pairing {ι κ Ω : Type} [Fintype ι] [Fintype κ]
     dsimp only [Z]
     rw [← integral_const_mul]
     simp_rw [point]
-    rw [integral_finsetSum _ (fun k _ ↦ hi (a k) (b k))]
+    rw [integral_finsetSum _ (fun k _ ↦ hi k)]
     exact Finset.sum_eq_zero fun k _ ↦ van k
+  have hv : 0 < volume L := Fintype.card_pos
   exact mul_ne_zero (mul_ne_zero (Nat.cast_ne_zero.mpr hv.ne') (by norm_num)) hz heq
 
 end

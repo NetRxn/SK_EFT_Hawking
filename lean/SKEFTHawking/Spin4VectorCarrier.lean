@@ -8,7 +8,7 @@ Dirac action with trivial padding. The vector action occurs on matrix
 coefficients under Dirac conjugation.
 -/
 
-namespace SKEFTHawking.ADW.Spin4CarrierObstruction
+namespace SKEFTHawking.ADW.Spin4VectorCarrier
 open FiniteGrassmannCoframe Matrix
 
 noncomputable section
@@ -140,8 +140,22 @@ theorem dirac_conjugation_offDiagonal (U : Spin4) (X : Block) :
     Matrix.conjTranspose_zero, zero_mul, mul_zero, zero_add, add_zero]
   simp [vectorAction, Matrix.conjTranspose_mul, mul_assoc]
 
+/-- Source order is minus the three imaginary axes, then the real unit. -/
+def sourceAxis : Fin 4 → Fin 4 → ℝ :=
+  ![![0,-1,0,0], ![0,0,-1,0], ![0,0,0,-1], ![1,0,0,0]]
+
+theorem q_eq_realBlock (C : Fin 4) : q C = realBlock (sourceAxis C) := by
+  have h2 (a b c d : ℝ) : ![a,b,c,d] 2 = c := rfl
+  have h3 (a b c d : ℝ) : ![a,b,c,d] 3 = d := rfl
+  ext i j
+  fin_cases C <;> fin_cases i <;> fin_cases j <;>
+    norm_num [q, σ_x, σ_y, σ_z, sourceAxis, quaternionBlock, Matrix.one_apply, h2, h3]
+
+theorem q_mem (C : Fin 4) : q C ∈ quaternionBlocks :=
+  ⟨sourceAxis C, (q_eq_realBlock C).symm⟩
+
 /-- The ADW gamma matrices are the embedded source sigma-minus blocks. -/
 theorem offDiagonal_q (C : Fin 4) : offDiagonal (q C) = gamma C := rfl
 
 end
-end SKEFTHawking.ADW.Spin4CarrierObstruction
+end SKEFTHawking.ADW.Spin4VectorCarrier
