@@ -74,12 +74,14 @@ noncomputable section
 
 /-! ## §0. Prism source naturality — `prismOp H (φ_# c) = prismOp (H ∘ (φ × id)) c`. -/
 
-/-- **Prism source naturality (simplex level, rfl).** The prism simplex of a pushed simplex is the
+/-- **Prism source naturality (simplex level).** The prism simplex of a pushed simplex is the
 prism simplex under the pre-composed homotopy. -/
 theorem prismSimplex_mapSimplex {W X Y : TopCat} (φ : C(↑W, ↑X)) (H : C(↑X × unitInterval, ↑Y))
     {n : ℕ} (σ : (TopCat.toSSet.obj W).obj (Opposite.op (SimplexCategory.mk n))) (i : Fin (n + 1)) :
     prismSimplex H (mapSimplex φ σ) i
-      = prismSimplex (H.comp (φ.prodMap (ContinuousMap.id unitInterval))) σ i := rfl
+      = prismSimplex (H.comp (φ.prodMap (ContinuousMap.id unitInterval))) σ i := by
+  simp only [prismSimplex, mapSimplex, Equiv.apply_symm_apply]
+  rfl
 
 /-- **Prism source naturality (chain level).** `prismOp H (φ_# c) = prismOp (H ∘ (φ × id)) c`. -/
 theorem prismOp_mapChain {W X Y : TopCat} (φ : C(↑W, ↑X)) (H : C(↑X × unitInterval, ↑Y))
@@ -90,7 +92,7 @@ theorem prismOp_mapChain {W X Y : TopCat} (φ : C(↑W, ↑X)) (H : C(↑X × un
   | add c d hc hd => rw [map_add, map_add, map_add, hc, hd]
   | single σ s =>
       rw [mapChain_single, prismOp_single, prismOp_single]
-      rfl
+      simp only [prismBasis, prismSimplex_mapSimplex]
 
 /-! ## §1. The local-cross naturality square (chain and homology level). -/
 
