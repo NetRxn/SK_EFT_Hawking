@@ -421,6 +421,7 @@ theorem seamEdge_v1 (c : EIndex) (i : Fin 4) :
     seamEdge c i v1 = coordC i c.1 * Circle.exp (-baseChart i) := by
   rw [seamEdge_apply, rl_genS3Simplex_v1, chartCoord_scaleToChart_negS3_sBase]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`seamWind` in analytic terms** — the winding number of the coordinate half-loop plus the
 `arg = π` indicator at its start point. -/
 theorem seamWind_eq_windMap_add_branch (c : EIndex) (i : Fin 4) :

@@ -169,7 +169,6 @@ theorem paired_test (U : Spin4) (l : Deck.Sign) :
       relativeTrace (changeFrame U (gamma5 * gamma 3)) (changeFrame U (lifted l)) = -1 := by
   rw [eta_iff,relative_invariant,extract_sign]
   cases l <;> norm_num [Lift.firstSign]
-  exact fun h ↦ by cases h
 
 end
 end SKEFTHawking.PinPlusSymbol.Semicircle

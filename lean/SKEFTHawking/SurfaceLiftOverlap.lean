@@ -214,9 +214,9 @@ theorem locally_constant {X : Type*} [TopologicalSpace X] {T U : X → Plane} {A
     IsLocallyConstant (fun x ↦ defect (A x) (B x) (C x)) := by
   let f := fun x ↦ defect (A x) (B x) (C x)
   have cf : Continuous f := by
-    unfold f defect sharp
-    have ct := cc.matrix_transpose
-    fun_prop
+    have cs : Continuous (fun x ↦ sharp (C x)) :=
+      (continuous_const.mul cc.matrix_transpose).mul continuous_const
+    exact ((cb.mul ca).mul cs).matrix_elem 0 0
   have hs (x : X) : f x = 1 ∨ f x = -1 := (triangle (ha x) (hb x) (hc x)).1
   apply (IsLocallyConstant.iff_eventually_eq f).2
   intro x
