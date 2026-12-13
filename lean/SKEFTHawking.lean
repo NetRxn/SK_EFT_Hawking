@@ -1689,6 +1689,7 @@ import SKEFTHawking.Spin4VectorCarrier
 import SKEFTHawking.Spin4VectorGenerators
 import SKEFTHawking.Spin4CurvatureGenerators
 import SKEFTHawking.Spin4PairedAxes
+import SKEFTHawking.Spin4CurvatureProbes
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
