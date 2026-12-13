@@ -5514,12 +5514,13 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ],
         'nogo_kind': 'refutation',
         'false_statement': (
-            'The finite two-tip reflection exchanging barred and unbarred generators with '
-            'the indicated block swap can give a positive semidefinite pairing of both the '
-            'closed positive half top product and its tip product with a shared site and a '
-            'nonzero normalization. False. The overlap kills the first diagonal, while the '
-            'mixed entry is the reciprocal of the normalization. This does not apply to '
-            'disjoint halves or to a test algebra that excludes either probe.'
+            'For a probability measure, degree-4 and degree-8 action terms and a degree-2 '
+            'source, the two-tip block swap exchanging barred and unbarred generators can '
+            'give a positive semidefinite pairing on the closed-half and tip top products '
+            'with a shared site and nonzero normalization. False at every finite cutoff and '
+            'real source strength with nonzero normalization. Overlap kills the first '
+            'diagonal and this reflection gives mixed entry 1/Z. This argument does not '
+            'cover disjoint halves or a test algebra omitting either probe.'
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670047376',
     },
