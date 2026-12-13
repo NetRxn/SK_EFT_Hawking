@@ -3,7 +3,7 @@ import SKEFTHawking.PinPlusRoundSurface
 /-!
 # Integration by parts along measure-preserving sphere motions
 
-Extend tower fields to continuously differentiable functions on ambient complex
+Extend tower fields to smooth functions on ambient complex
 coordinates. Differentiating their pairing under the integral gives the angular
 integration by parts identity for a motion with the given tangent velocity.
 -/
@@ -11,40 +11,45 @@ integration by parts identity for a motion with the given tangent velocity.
 namespace SKEFTHawking.PinPlusPolynomialSpan
 open PinPlusSpectralRealization PinPlusSpinorRestriction PinPlusAngularOperator
 open PinPlusSpinorTower PinPlusSymbol MeasureTheory
+open scoped ContDiff
 noncomputable section
 
-private def ExtendsC1 (f : UnitSphere → Spinor) : Prop :=
-  ∃ F : C5 → Spinor, ContDiff ℝ 1 F ∧ ∀ p, F (coords p) = f p
+private def ExtendsSmooth (f : UnitSphere → Spinor) : Prop :=
+  ∃ F : C5 → Spinor, ContDiff ℝ ∞ F ∧ ∀ p, F (coords p) = f p
 
-private theorem extends_add {f g : UnitSphere → Spinor} (hf : ExtendsC1 f) (hg : ExtendsC1 g) :
-    ExtendsC1 (f + g) := by
+private theorem extends_add {f g : UnitSphere → Spinor} (hf : ExtendsSmooth f) (hg : ExtendsSmooth g) :
+    ExtendsSmooth (f + g) := by
   obtain ⟨F,hF,eF⟩ := hf
   obtain ⟨G,hG,eG⟩ := hg
   exact ⟨F + G, hF.add hG, fun p ↦ by simp [eF,eG]⟩
 
-private theorem tower_extends {f : UnitSphere → Spinor} (hf : f ∈ tower) : ExtendsC1 f := by
-  have hz : ExtendsC1 0 := ⟨fun _ ↦ 0, contDiff_const, fun _ ↦ rfl⟩
+/-- Every tower field has a smooth extension to the ambient complex coordinates. -/
+theorem tower_extends {f : UnitSphere → Spinor} (hf : f ∈ tower) :
+    ∃ F : C5 → Spinor, ContDiff ℝ ∞ F ∧ ∀ p, F (coords p) = f p := by
+  change ExtendsSmooth f
+  have hz : ExtendsSmooth 0 := ⟨fun _ ↦ 0, contDiff_const, fun _ ↦ rfl⟩
   rw [tower_eq] at hf
-  refine Submodule.iSup_induction homogeneous (motive := ExtendsC1) hf ?_ hz
+  refine Submodule.iSup_induction homogeneous (motive := ExtendsSmooth) hf ?_ hz
     (fun _ _ ↦ extends_add)
   intro n g hg
-  refine Submodule.span_induction (p := fun x _ ↦ ExtendsC1 x) ?_ hz
+  refine Submodule.span_induction (p := fun x _ ↦ ExtendsSmooth x) ?_ hz
     (fun _ _ _ _ ↦ extends_add) ?_ hg
   · rintro _ ⟨k,m,s,u,_,rfl⟩
     have hprod (l : Multiset (Fin 4)) :
-        ContDiff ℝ 1 (fun z : C5 ↦ (l.map z.2).prod) := by
+        ContDiff ℝ ∞ (fun z : C5 ↦ (l.map z.2).prod) := by
       induction l using Multiset.induction_on with
       | empty => simp; exact contDiff_const
       | cons i l ih =>
         simp only [Multiset.map_cons,Multiset.prod_cons]
-        exact (show ContDiff ℝ 1 (fun z : C5 ↦ z.2 i) by fun_prop).mul ih
+        exact (show ContDiff ℝ ∞ (fun z : C5 ↦ z.2 i) by fun_prop).mul ih
     refine ⟨fun z ↦ (z.1 ^ k * ((s : Multiset (Fin 4)).map z.2).prod) • u, ?_, fun _ ↦ rfl⟩
-    exact ((show ContDiff ℝ 1 (fun z : C5 ↦ z.1 ^ k) by fun_prop).mul (hprod s)).smul
+    exact ((show ContDiff ℝ ∞ (fun z : C5 ↦ z.1 ^ k) by fun_prop).mul (hprod s)).smul
       contDiff_const
   · rintro c _ _ ⟨F,hF,eF⟩
     exact ⟨fun z ↦ c • F z, hF.const_smul c, fun p ↦ by simp [eF]⟩
 
-private def complexCLM : R5 →L[ℝ] C5 :=
+/-- Real-linear inclusion of the split coordinates into complex ambient space. -/
+def complexCLM : R5 →L[ℝ] C5 :=
   LinearMap.toContinuousLinearMap
     { toFun := complexify
       map_add' := by intros; ext <;> simp [complexify]
@@ -60,18 +65,18 @@ private theorem regular_motion (r : ℝ → UnitSphere → UnitSphere) (v : ℝ 
   obtain ⟨F,hF,eF⟩ := tower_extends f.property
   refine ⟨fun t p ↦ fderiv ℝ F (coords (r t p)) (complexify (v t p)), ?_, ?_, ?_⟩
   · have hc : Continuous coords := by unfold coords; fun_prop
-    exact ((hF.continuous_fderiv one_ne_zero).comp (hc.comp hr)).clm_apply
+    exact ((hF.continuous_fderiv (by simp)).comp (hc.comp hr)).clm_apply
       (complexCLM.continuous.comp hv)
   · intro p t
     have hc : HasDerivAt (fun s ↦ coords (r s p)) (complexify (v t p)) t :=
       complexCLM.hasFDerivAt.comp_hasDerivAt t (hd p t)
     simpa only [Function.comp_def, eF] using
-      ((hF.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt t hc)
+      ((hF.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt t hc)
   · intro p
     have he : tangent p (v 0 p) = v 0 p := by simp [tangent, htan]
     have hc : HasDerivAt (fun t ↦ coords (curve p (v 0 p) t)) (complexify (v 0 p)) 0 := by
       simpa only [curve, he] using velocity p _ (orthogonal p (v 0 p))
-    have h := (hF.differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt 0 hc
+    have h := (hF.differentiable (by simp) _).hasFDerivAt.comp_hasDerivAt 0 hc
     simpa only [diff, Function.comp_def, eF, curve, path_zero, h0] using h.deriv.symm
 
 private theorem motion_integral (r : ℝ → UnitSphere → UnitSphere)
