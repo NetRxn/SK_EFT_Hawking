@@ -39,6 +39,7 @@ axiom, no `native_decide`, no `maxHeartbeats`.
 -/
 import Mathlib
 import SKEFTHawking.PinPlusTraceCapstoneSeamTransferSupply
+import SKEFTHawking.SingularSimplexCoordinates
 
 open scoped Manifold
 open SKEFTHawking.SurgeryFoundation
@@ -77,18 +78,18 @@ variable {X Y : TopCat}
 /-- The equiv-conjugation identity for `mapSimplex`: the pushed simplex IS post-composition. -/
 theorem toSSetObjEquiv_mapSimplex (ψ : C(↑X, ↑Y)) {n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
-    Y.toSSetObjEquiv (op (SimplexCategory.mk n)) (mapSimplex ψ σ)
-      = ψ.comp (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) := by
+    Y.toSSetObjEquivStd (op (SimplexCategory.mk n)) (mapSimplex ψ σ)
+      = ψ.comp (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) := by
   rw [mapSimplex, Equiv.apply_symm_apply]
 
 /-- `mapSimplex` of an injective continuous map is injective on singular simplices. -/
 theorem mapSimplex_injective (ψ : C(↑X, ↑Y)) (hψ : Function.Injective ψ) (n : ℕ) :
     Function.Injective (mapSimplex (X := X) (Y := Y) ψ (n := n)) := by
   intro σ τ h
-  have h2 : ψ.comp (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ)
-      = ψ.comp (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+  have h2 : ψ.comp (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)
+      = ψ.comp (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
     rw [← toSSetObjEquiv_mapSimplex, ← toSSetObjEquiv_mapSimplex, h]
-  refine (X.toSSetObjEquiv (op (SimplexCategory.mk n))).injective (ContinuousMap.ext fun p => ?_)
+  refine (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective (ContinuousMap.ext fun p => ?_)
   exact hψ (DFunLike.congr_fun h2 p)
 
 /-- `mapChain` is the Finsupp `mapDomain` along `mapSimplex`. -/

@@ -167,7 +167,7 @@ theorem hilbertGlobalProd_eq_finset_prod {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 
       = hilbertReal (a : ℝ) (b : ℝ)
         * ∏ p ∈ Nat.divisors (2 * a.natAbs * b.natAbs), hilbertPrime p a b := by
   unfold hilbertGlobalProd
-  rw [finprod_eq_finset_prod_of_mulSupport_subset _ (hilbertPrime_mulSupport_subset ha hb)]
+  rw [finprod_eq_finsetProd_of_mulSupport_subset _ (hilbertPrime_mulSupport_subset ha hb)]
 
 /-- **Product formula, generator `(-1,-1)`:** `∏_v (-1,-1)_v = 1`. The real place and the dyadic place each
 contribute `-1` (both `-1` are negative; `ε(-1)=1`), and these cancel; all odd places are trivial. -/
@@ -205,7 +205,7 @@ theorem hilbertGlobalProd_neg_one_prime (q : ℕ) [Fact q.Prime] (hq : q ≠ 2) 
           (Int.natCast_dvd_natCast.mp (by exact_mod_cast hpd)))
     · exact hilbertPrime_of_not_prime hpp _ _
   unfold hilbertGlobalProd
-  rw [finprod_eq_finset_prod_of_mulSupport_subset _ hsub,
+  rw [finprod_eq_finsetProd_of_mulSupport_subset _ hsub,
     Finset.prod_insert (by simp [Ne.symm hq]), Finset.prod_singleton,
     hilbertPrime_two, hilbertPrime_odd Fact.out hq,
     hilbert2Int_neg_one_odd hqodd, @Int.cast_natCast (ZMod 8) _ q, chi2_eps2_eq_legendre_neg_one q hq,
@@ -243,7 +243,7 @@ theorem hilbertGlobalProd_two_prime (q : ℕ) [Fact q.Prime] (hq : q ≠ 2) :
           (Int.natCast_dvd_natCast.mp (by exact_mod_cast hpd)))
     · exact hilbertPrime_of_not_prime hpp _ _
   unfold hilbertGlobalProd
-  rw [finprod_eq_finset_prod_of_mulSupport_subset _ hsub,
+  rw [finprod_eq_finsetProd_of_mulSupport_subset _ hsub,
     Finset.prod_insert (by simp [Ne.symm hq]), Finset.prod_singleton,
     hilbertPrime_two, hilbertPrime_odd Fact.out hq,
     hilbert2Int_two_odd hqodd, @Int.cast_natCast (ZMod 8) _ q, chi2_omega2_eq_legendre_two q hq,
@@ -286,7 +286,7 @@ theorem hilbertGlobalProd_odd_primes (p q : ℕ) [Fact p.Prime] [Fact q.Prime]
           (Int.natCast_dvd_natCast.mp (by exact_mod_cast h)))
     · exact hilbertPrime_of_not_prime hxp _ _
   unfold hilbertGlobalProd
-  rw [finprod_eq_finset_prod_of_mulSupport_subset _ hsub,
+  rw [finprod_eq_finsetProd_of_mulSupport_subset _ hsub,
     Finset.prod_insert (by simp [Ne.symm hp, Ne.symm hq]), Finset.prod_insert (by simp [hpq]),
     Finset.prod_singleton, hilbertPrime_two, hilbertPrime_odd Fact.out hp, hilbertPrime_odd Fact.out hq,
     hilbert2Int_odd_odd hpodd hqodd, @Int.cast_natCast (ZMod 8) _ p, @Int.cast_natCast (ZMod 8) _ q,
@@ -340,7 +340,7 @@ theorem hilbertGlobalProd_prime_self (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
             (Int.natCast_dvd_natCast.mp (by exact_mod_cast h)))
     · exact hilbertPrime_of_not_prime hxp _ _
   unfold hilbertGlobalProd
-  rw [finprod_eq_finset_prod_of_mulSupport_subset _ hsub,
+  rw [finprod_eq_finsetProd_of_mulSupport_subset _ hsub,
     Finset.prod_insert (by simp [Ne.symm hp]), Finset.prod_singleton,
     hilbertPrime_two, hilbertPrime_odd Fact.out hp,
     hilbert2Int_odd_odd hpodd hpodd, @Int.cast_natCast (ZMod 8) _ p,
@@ -355,7 +355,7 @@ theorem hilbertGlobalProd_prime_self (p : ℕ) [Fact p.Prime] (hp : p ≠ 2) :
 /-- **Product formula, generator `(-1, 2)`:** `∏_v (-1,2)_v = 1`. -/
 theorem hilbertGlobalProd_neg_one_two : hilbertGlobalProd (-1) 2 = 1 := by
   unfold hilbertGlobalProd
-  rw [finprod_eq_finset_prod_of_mulSupport_subset _
+  rw [finprod_eq_finsetProd_of_mulSupport_subset _
       (support_subset_two (fun x hxp _ h => hxp.ne_one (Nat.dvd_one.mp (by exact_mod_cast (dvd_neg.mp h))))),
     Finset.prod_singleton, hilbertPrime_two, hilbert2Int_neg_one_two,
     show ((-1 : ℤ) : ℝ) = -1 from by norm_num, show ((2 : ℤ) : ℝ) = 2 from by norm_num,
@@ -365,7 +365,7 @@ theorem hilbertGlobalProd_neg_one_two : hilbertGlobalProd (-1) 2 = 1 := by
 /-- **Product formula, generator `(2, 2)`:** `∏_v (2,2)_v = 1`. -/
 theorem hilbertGlobalProd_two_two : hilbertGlobalProd 2 2 = 1 := by
   unfold hilbertGlobalProd
-  rw [finprod_eq_finset_prod_of_mulSupport_subset _
+  rw [finprod_eq_finsetProd_of_mulSupport_subset _
       (support_subset_two (fun x hxp hx2 h =>
         hx2 ((Nat.prime_dvd_prime_iff_eq hxp Nat.prime_two).mp (Int.natCast_dvd_natCast.mp (by exact_mod_cast h))))),
     Finset.prod_singleton, hilbertPrime_two, hilbert2Int_two_two,

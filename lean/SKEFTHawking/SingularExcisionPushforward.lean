@@ -15,6 +15,7 @@ Kernel-pure (`{propext, Classical.choice, Quot.sound}`).
 -/
 import Mathlib
 import SKEFTHawking.SingularExcisionMod2
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.SingularExcisionPushforward
 
@@ -64,8 +65,8 @@ noncomputable def pushSimplex {X : TopCat} {N n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk N)))
     (w : Fin (n + 1) → stdSimplex ℝ (Fin (N + 1))) :
     (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n)) :=
-  (X.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
-    ((X.toSSetObjEquiv (op (SimplexCategory.mk N)) σ).comp (affineSimplexStd w))
+  (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
+    ((X.toSSetObjEquivStd (op (SimplexCategory.mk N)) σ).comp (affineSimplexStd w))
 
 /-- The pushforward as a `ℤ/2`-linear map `LinChain(Δᴺ)_n → SingularChain X n` (the `Finsupp` extension
 of `pushSimplex σ`). The transport of affine `n`-chains of `Δᴺ` to singular `n`-chains of `X`. -/
@@ -97,22 +98,23 @@ precomposing `g` with the topological face `stdSimplex.map (δ i) : Δⁿ → Δ
 lemma (Mathlib gives no direct version; derived via the restricted-Yoneda structure + `toTopHomeo`). -/
 theorem toSSetObjEquiv_symm_face {X : TopCat} {n : ℕ} (i : Fin (n + 2))
     (g : C(stdSimplex ℝ (Fin (n + 1 + 1)), X)) :
-    X.toSSetObjEquiv (op (SimplexCategory.mk n))
-        (face i ((X.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))).symm g))
+    X.toSSetObjEquivStd (op (SimplexCategory.mk n))
+        (face i ((X.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))).symm g))
       = g.comp ⟨_root_.stdSimplex.map (SimplexCategory.δ i),
-          _root_.stdSimplex.continuous_map (SimplexCategory.δ i)⟩ :=
-  rfl
+          _root_.stdSimplex.continuous_map (SimplexCategory.δ i)⟩ := by
+  unfold face
+  rw [toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
 
 /-- **The `toSSetObjEquiv` naturality, forward form**: the geometric realization of the singular face
 `face i σ` is `σ̃` precomposed with the topological face `stdSimplex.map (δ i)`. (The `apply`-direction
 companion of `toSSetObjEquiv_symm_face`.) -/
 theorem toSSetObjEquiv_face {X : TopCat} {n : ℕ} (i : Fin (n + 2))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) :
-    X.toSSetObjEquiv (op (SimplexCategory.mk n)) (face i σ)
-      = (X.toSSetObjEquiv (op (SimplexCategory.mk (n + 1))) σ).comp
+    X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (face i σ)
+      = (X.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1))) σ).comp
           ⟨_root_.stdSimplex.map (SimplexCategory.δ i),
             _root_.stdSimplex.continuous_map (SimplexCategory.δ i)⟩ :=
-  rfl
+  toSSetObjEquivStd_naturality (SimplexCategory.δ i) σ
 
 /-- The pure finite-sum reindexing underlying the affine face-compatibility: distributing the
 fiber-weighted sum over the convex coefficients and collapsing the fibers of `g` (here `g = δ i`)
@@ -180,10 +182,9 @@ theorem pushSimplex_face {X : TopCat} {N n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk N)))
     (w : Fin (n + 1 + 1) → stdSimplex ℝ (Fin (N + 1))) (i : Fin (n + 2)) :
     face i (pushSimplex σ w) = pushSimplex σ (w ∘ i.succAbove) := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
-  simp only [pushSimplex, toSSetObjEquiv_symm_face, Equiv.apply_symm_apply]
-  exact congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk N))) σ).comp ·)
-    (affineSimplexStd_comp_face w i)
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
+  simp only [pushSimplex, toSSetObjEquiv_symm_face, Equiv.apply_symm_apply,
+    ContinuousMap.comp_assoc, affineSimplexStd_comp_face]
 
 /-- **The pushforward is a chain map**: `∂ ∘ σ_# = σ_# ∘ ∂` (`SingularChain`'s `chainBoundary`
 intertwines with the affine `linBoundary`). The chain-level upgrade of `pushSimplex_face`; this is the
@@ -280,7 +281,7 @@ theorem pushSimplexM_vertices {X : TopCat} {N : ℕ}
     simp only [Pi.smul_apply, Pi.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq, Finset.mem_univ, if_true]
   rw [pushSimplexM_of_mem σ (fun j => single_mem_stdSimplex ℝ j), pushSimplex, Equiv.symm_apply_eq]
-  exact (congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk N))) σ).comp ·) hP).trans
+  exact (congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk N))) σ).comp ·) hP).trans
     (ContinuousMap.comp_id _)
 
 /-- The module-valued pushforward as a `ℤ/2`-linear map `LinChain (Fin (N+1) → ℝ) n → SingularChain X n`

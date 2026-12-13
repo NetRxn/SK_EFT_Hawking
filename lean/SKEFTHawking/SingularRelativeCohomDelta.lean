@@ -40,6 +40,7 @@ import SKEFTHawking.SingularRelativeAbsCompat
 import SKEFTHawking.SingularRelativeSteenrodSq2
 import SKEFTHawking.SingularCohomologyFunctoriality
 import SKEFTHawking.SingularExcision
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open SKEFTHawking.SingularHomologyMod2 SKEFTHawking.SingularCohomologyMod2
@@ -65,7 +66,7 @@ variable {X : TopCat} {S : Set ↑X}
 (`single_mem_subspaceChains_of_subordinate`). -/
 theorem relCochain_vanish_of_range_subset {n : ℕ} (f : relCochains S n)
     (τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n)))
-    (hτ : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ S) :
+    (hτ : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ S) :
     (f : SingularCochain X n) τ = 0 := by
   have h := f.2 (Finsupp.single τ 1) (single_mem_subspaceChains_of_subordinate hτ)
   rwa [kronecker_single, one_mul] at h
@@ -73,7 +74,7 @@ theorem relCochain_vanish_of_range_subset {n : ℕ} (f : relCochains S n)
 /-- The pushforward of a simplex along a map landing in `S` realizes into `S`. -/
 theorem range_toSSet_mapSimplex_subset {Y : TopCat} (φ : C(↑Y, ↑X)) (hφ : ∀ y, φ y ∈ S) {n : ℕ}
     (σ : (TopCat.toSSet.obj Y).obj (op (SimplexCategory.mk n))) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (mapSimplex φ σ)) ⊆ S := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (mapSimplex φ σ)) ⊆ S := by
   rintro x ⟨t, rfl⟩
   simp only [mapSimplex, Equiv.apply_symm_apply]
   exact hφ _

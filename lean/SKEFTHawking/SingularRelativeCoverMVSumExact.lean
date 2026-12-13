@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularExcisionIso
 import SKEFTHawking.SingularRelativeCoverMV
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.H — THE RELATIVE COVER-MAYER–VIETORIS SUM-EXACTNESS (open two-piece cover)
@@ -134,7 +135,7 @@ theorem exists_split_of_mem_smallChains {n : ℕ} {P U V : Set ↑X} {c : Singul
       v ∈ subspaceChains (P ∩ V) n := by
   classical
   set p : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n)) → Prop :=
-    fun τ => Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ U with hp
+    fun τ => Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ U with hp
   refine ⟨c.filter p, c.filter (fun τ => ¬ p τ), (Finsupp.filter_pos_add_filter_neg c p).symm,
     ?_, ?_⟩
   · refine mem_subspaceChains_of_support (fun τ hτ => ?_)

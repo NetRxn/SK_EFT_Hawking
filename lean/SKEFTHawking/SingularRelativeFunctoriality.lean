@@ -3,6 +3,7 @@ import SKEFTHawking.SingularExcision
 import SKEFTHawking.SingularPairLES
 import SKEFTHawking.SingularFunctoriality
 import SKEFTHawking.SingularDisjointUnion
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Functoriality of relative homology
@@ -24,8 +25,8 @@ namespace SKEFTHawking.SingularRelativeFunctoriality
 /-- The realization of a pushforward simplex is `φ` post-composed with the realization. -/
 theorem range_realize_mapSimplex {X Y : TopCat} (φ : C(↑X, ↑Y)) {n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
-    Set.range (Y.toSSetObjEquiv (op (SimplexCategory.mk n)) (mapSimplex φ σ))
-      = φ '' Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) := by
+    Set.range (Y.toSSetObjEquivStd (op (SimplexCategory.mk n)) (mapSimplex φ σ))
+      = φ '' Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) := by
   rw [mapSimplex, Equiv.apply_symm_apply, ← Set.range_comp]
   rfl
 

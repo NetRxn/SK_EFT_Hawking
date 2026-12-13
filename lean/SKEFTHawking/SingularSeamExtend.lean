@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularCapChainIncl
 import SKEFTHawking.SingularExcision
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.F (w₂-foundation) — the seam extend-by-zero cochain
@@ -31,7 +32,7 @@ variable {X : TopCat} {S : Set X} (T : Set ↥(sub S)) (k : ℕ)
 
 /-- The "factors through `T`" predicate on a `sub S`-simplex: its realization range lands in `T`. -/
 def FactorsThrough (σ : (TopCat.toSSet.obj (sub S)).obj (op (SimplexCategory.mk k))) : Prop :=
-  Set.range ((sub S).toSSetObjEquiv (op (SimplexCategory.mk k)) σ) ⊆ T
+  Set.range ((sub S).toSSetObjEquivStd (op (SimplexCategory.mk k)) σ) ⊆ T
 
 /-- **The simplex corestriction**: a `sub S`-simplex `σ` whose realization lands in `T`, corestricted
 to a `sub T`-simplex. Adapts `single_mem_subspaceChains_of_subordinate`. -/
@@ -39,8 +40,8 @@ noncomputable def seamCorestrict
     (σ : (TopCat.toSSet.obj (sub S)).obj (op (SimplexCategory.mk k)))
     (hσ : FactorsThrough T k σ) :
     (TopCat.toSSet.obj (sub T)).obj (op (SimplexCategory.mk k)) :=
-  letI g := (sub S).toSSetObjEquiv (op (SimplexCategory.mk k)) σ
-  ((sub T).toSSetObjEquiv (op (SimplexCategory.mk k))).symm
+  letI g := (sub S).toSSetObjEquivStd (op (SimplexCategory.mk k)) σ
+  ((sub T).toSSetObjEquivStd (op (SimplexCategory.mk k))).symm
     (⟨fun t => ⟨g t, hσ ⟨t, rfl⟩⟩, g.continuous.subtype_mk fun t => hσ ⟨t, rfl⟩⟩ :
       C(stdSimplex ℝ (Fin (k + 1)), sub T))
 
@@ -50,7 +51,7 @@ theorem simplexIncl_seamCorestrict
     (σ : (TopCat.toSSet.obj (sub S)).obj (op (SimplexCategory.mk k)))
     (hσ : FactorsThrough T k σ) :
     simplexIncl T k (seamCorestrict T k σ hσ) = σ := by
-  apply ((sub S).toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply ((sub S).toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   rw [toSSetObjEquiv_simplexIncl, seamCorestrict, Equiv.apply_symm_apply]
   rfl
 

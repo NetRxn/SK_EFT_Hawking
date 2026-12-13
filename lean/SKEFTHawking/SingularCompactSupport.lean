@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.SingularExcision
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.F (w₂-foundation, brick 72c-PD5-cptsupp) — compact support of singular chains
@@ -35,15 +36,15 @@ theorem exists_compact_support (c : SingularChain X n) :
   haveI : CompactSpace ↥(stdSimplex ℝ (Fin (n + 1))) :=
     isCompact_iff_compactSpace.mp (isCompact_stdSimplex ℝ (Fin (n + 1)))
   set K : Set ↑X := ⋃ τ ∈ c.support,
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) with hKdef
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) with hKdef
   refine ⟨K, ?_, ?_⟩
   · rw [hKdef]
     refine (c.support.finite_toSet).isCompact_biUnion (fun τ _ => ?_)
-    exact isCompact_range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ).continuous
+    exact isCompact_range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ).continuous
   · rw [← Finsupp.sum_single c]
     refine Submodule.finsuppSum_mem (ZMod 2) (subspaceChains K n) c _ (fun τ hτ => ?_)
     have hτ' : τ ∈ c.support := Finsupp.mem_support_iff.mpr hτ
-    have hrange : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ K := by
+    have hrange : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ K := by
       rw [hKdef]; intro x hx; exact Set.mem_biUnion hτ' hx
     show Finsupp.single τ (c τ) ∈ subspaceChains K n
     have hsingle : (Finsupp.single τ (c τ) : SingularChain X n)

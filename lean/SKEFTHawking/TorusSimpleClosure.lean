@@ -3,6 +3,7 @@ import SKEFTHawking.TorusChartVelocity
 import SKEFTHawking.TorusEdgePairing
 import SKEFTHawking.TorusAngularPeriod
 import SKEFTHawking.TorusTangentWinding
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Ordered closure for simple regular loops in the product angular chart
@@ -53,7 +54,7 @@ theorem simple_displacement (hc : Continuous γ) (hp : ∀ t, γ (t+1) = γ t + 
   · rw [Complex.div_ofNat_im, hy,hb,Int.cast_add]; ring
 
 def angularEdge (γ : ℝ → ℂ) (hc : Continuous γ) : Edge :=
-  (TwoTorus.toSSetObjEquiv (op (SimplexCategory.mk 1))).symm
+  (TwoTorus.toSSetObjEquivStd (op (SimplexCategory.mk 1))).symm
     ⟨fun d ↦ torusAngularProjection (γ (d.val 1)), by
       have h : Continuous (fun d : Parameter ↦ γ (d.val 1)) :=
         hc.comp ((continuous_apply (1 : Fin 2)).comp continuous_subtype_val)

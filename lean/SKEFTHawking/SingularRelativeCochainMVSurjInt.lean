@@ -23,6 +23,7 @@ import Mathlib
 import SKEFTHawking.SingularRelHomologyInt
 import SKEFTHawking.SingularEuclideanCapIsoInt
 import SKEFTHawking.SingularExcisionIsoInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open SKEFTHawking.SingularHomologyInt
@@ -52,7 +53,7 @@ theorem relCochainMvSum_surjectiveInt (U V : Set M) (n : ℕ)
   classical
   -- the geometric predicate on a simplex: its image lands in U
   set P : (TopCat.toSSet.obj M).obj (op (SimplexCategory.mk n)) → Prop :=
-    fun σ => Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ U with hP
+    fun σ => Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ U with hP
   -- the indicator split
   set gUf : SingularCochainInt M n :=
     fun σ => if P σ then 0 else (g : SingularCochainInt M n) σ with hgUf
@@ -70,7 +71,7 @@ theorem relCochainMvSum_surjectiveInt (U V : Set M) (n : ℕ)
     rw [mem_relCochainsInt]
     intro c hc
     refine kronecker_eq_zero_of_support _ _ (fun σ hσ => ?_)
-    have hVσ : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ V :=
+    have hVσ : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ V :=
       range_of_mem_subspaceChainsInt hc hσ
     rw [hgVf]
     simp only [Pi.sub_apply, hgUf]

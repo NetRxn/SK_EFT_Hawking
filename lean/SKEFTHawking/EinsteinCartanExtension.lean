@@ -338,74 +338,8 @@ theorem torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky :
   unfold torsionAtCosmologicalBackground torsionAmplitude gNMicroscopic
         G_N_from_a2 cosmologicalSpinDensityGeV3 planckMassGeV
         torsionBoundKostelecky
-  -- Goal: 1 * (3π / (16 · (12·10^18)²)) * (13/10^40) < 1/10^31.
-  have hpi_lt : Real.pi < 3.15 := Real.pi_lt_d2
-  have hpi_pos : 0 < Real.pi := Real.pi_pos
-  have h36 : (0 : ℝ) < (10 : ℝ) ^ (36 : ℕ) := pow_pos (by norm_num) _
-  have h40 : (0 : ℝ) < (10 : ℝ) ^ (40 : ℕ) := pow_pos (by norm_num) _
-  have h31 : (0 : ℝ) < (10 : ℝ) ^ (31 : ℕ) := pow_pos (by norm_num) _
-  have h_combine : (10 : ℝ) ^ (36 : ℕ) * (10 : ℝ) ^ (40 : ℕ) = (10 : ℝ) ^ (76 : ℕ) := by
-    rw [← pow_add]
-  have h_split : (10 : ℝ) ^ (76 : ℕ) = (10 : ℝ) ^ (31 : ℕ) * (10 : ℝ) ^ (45 : ℕ) := by
-    rw [← pow_add]
-  -- Step 1: collapse (12·10^18)^2 = 144·10^36.
-  have h_sq_eq : (12 * (10 : ℝ) ^ (18 : ℕ)) ^ 2 = 144 * (10 : ℝ) ^ (36 : ℕ) := by
-    have h1 : (12 * (10 : ℝ) ^ (18 : ℕ)) ^ 2 = 12 ^ 2 * ((10 : ℝ) ^ (18 : ℕ)) ^ 2 := by ring
-    have h2 : ((10 : ℝ) ^ (18 : ℕ)) ^ 2 = (10 : ℝ) ^ (36 : ℕ) := by rw [← pow_mul]
-    rw [h1, h2]; norm_num
-  rw [h_sq_eq]
-  -- Step 2: collapse the LHS into (3π·13) / (2304·10^76).
-  have h_LHS_clean :
-      (1 : ℝ) * (3 * Real.pi / (16 * (144 * (10 : ℝ) ^ (36 : ℕ))))
-        * (13 / (10 : ℝ) ^ (40 : ℕ))
-      = (3 * Real.pi * 13) / (2304 * (10 : ℝ) ^ (76 : ℕ)) := by
-    have h36_ne : (10 : ℝ) ^ (36 : ℕ) ≠ 0 := ne_of_gt h36
-    have h40_ne : (10 : ℝ) ^ (40 : ℕ) ≠ 0 := ne_of_gt h40
-    have h_lhs_to_combined :
-        (1 : ℝ) * (3 * Real.pi / (16 * (144 * (10 : ℝ) ^ (36 : ℕ))))
-          * (13 / (10 : ℝ) ^ (40 : ℕ))
-        = (3 * Real.pi * 13) /
-            ((16 * (144 * (10 : ℝ) ^ (36 : ℕ))) * (10 : ℝ) ^ (40 : ℕ)) := by
-      field_simp
-    rw [h_lhs_to_combined]
-    have h_denom_eq :
-        (16 * (144 * (10 : ℝ) ^ (36 : ℕ))) * (10 : ℝ) ^ (40 : ℕ)
-          = 2304 * (10 : ℝ) ^ (76 : ℕ) := by
-      rw [show (16 * (144 * (10 : ℝ) ^ (36 : ℕ))) * (10 : ℝ) ^ (40 : ℕ)
-            = 2304 * ((10 : ℝ) ^ (36 : ℕ) * (10 : ℝ) ^ (40 : ℕ)) from by ring,
-          h_combine]
-    rw [h_denom_eq]
-  rw [h_LHS_clean]
-  -- Step 3: cross-multiply via div_lt_div_iff₀.
-  have h_denom_pos : (0 : ℝ) < 2304 * (10 : ℝ) ^ (76 : ℕ) := by positivity
-  rw [div_lt_div_iff₀ h_denom_pos h31]
-  -- Goal: 3·π·13 · 10^31 < 1 · (2304 · 10^76)
-  -- 39π < 39·3.15 = 122.85 < 2304 ≤ 2304·10^45 = 2304·10^76 / 10^31, so the
-  -- inequality holds.  Prove via h_pi13_bound + the 10^45 ≥ 1 expansion.
-  rw [h_split]
-  -- Goal: 3·π·13 · 10^31 < 1 · (2304 · (10^31 · 10^45))
-  have h_pi13_bound : 3 * Real.pi * 13 < 122.85 := by nlinarith [hpi_lt, hpi_pos]
-  have h_45_ge_one : (1 : ℝ) ≤ (10 : ℝ) ^ (45 : ℕ) := by
-    have h0 : (1 : ℝ) = (10 : ℝ) ^ (0 : ℕ) := by norm_num
-    rw [h0]
-    exact pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 10) (by decide : (0 : ℕ) ≤ 45)
-  have h_491_lt_2304_10_45 : (122.85 : ℝ) < 2304 * (10 : ℝ) ^ (45 : ℕ) := by
-    have h_2304_le : (2304 : ℝ) ≤ 2304 * (10 : ℝ) ^ (45 : ℕ) := by
-      calc (2304 : ℝ) = 2304 * 1 := by ring
-        _ ≤ 2304 * (10 : ℝ) ^ (45 : ℕ) :=
-            mul_le_mul_of_nonneg_left h_45_ge_one (by norm_num)
-    linarith
-  -- Final assembly: multiply h_491_lt_2304_10_45 by 10^31 (positive), chain.
-  have h_pi13_step : 3 * Real.pi * 13 * (10 : ℝ) ^ (31 : ℕ) <
-      122.85 * (10 : ℝ) ^ (31 : ℕ) :=
-    mul_lt_mul_of_pos_right h_pi13_bound h31
-  have h_491_step : (122.85 : ℝ) * (10 : ℝ) ^ (31 : ℕ) <
-      (2304 * (10 : ℝ) ^ (45 : ℕ)) * (10 : ℝ) ^ (31 : ℕ) :=
-    mul_lt_mul_of_pos_right h_491_lt_2304_10_45 h31
-  have h_RHS_eq : (1 : ℝ) * (2304 * ((10 : ℝ) ^ (31 : ℕ) * (10 : ℝ) ^ (45 : ℕ)))
-                  = (2304 * (10 : ℝ) ^ (45 : ℕ)) * (10 : ℝ) ^ (31 : ℕ) := by ring
-  rw [h_RHS_eq]
-  linarith
+  norm_num
+  linarith [Real.pi_lt_d2]
 
 /-- **Cross-channel chained bound (Hughes-Drever follows from
 Kostelecky).**  Any prediction satisfying the Kostelecky cosmic-axial-

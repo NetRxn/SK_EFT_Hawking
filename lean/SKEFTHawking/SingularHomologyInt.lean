@@ -347,12 +347,12 @@ noncomputable def kroneckerRightHₗ {X : TopCat} (n : ℕ) :
     ext x
     obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     simp only [LinearMap.add_apply, kroneckerRightH_apply_mk]
-    rw [show ((fc + fc').1 : SingularCochainInt X n) = fc.1 + fc'.1 from rfl, kronecker_add_left]
+    rw [show ((fc + fc').1 : SingularCochainInt X n) = fc.1 + fc'.1 from rfl, kronecker_add_left] <;> rfl
   map_smul' s fc := by
     ext x
     obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     simp only [LinearMap.smul_apply, RingHom.id_apply, kroneckerRightH_apply_mk]
-    rw [show ((s • fc).1 : SingularCochainInt X n) = s • fc.1 from rfl, kronecker_smul_left]
+    rw [show ((s • fc).1 : SingularCochainInt X n) = s • fc.1 from rfl, kronecker_smul_left] <;> rfl
 
 /-- **The integral Kronecker pairing on `Hⁿ × Hₙ → ℤ`** — a genuine ℤ-bilinear map (the evaluation of
 an integral cohomology class against an integral homology class). Well-defined by both descent facts.
@@ -366,7 +366,6 @@ noncomputable def kroneckerHInt {X : TopCat} (n : ℕ) :
       rw [LinearMap.mem_ker]
       ext x
       obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [LinearMap.zero_apply]
       show kroneckerRightH fc (Submodule.Quotient.mk c) = 0
       rw [kroneckerRightH_apply_mk]
       cases n with

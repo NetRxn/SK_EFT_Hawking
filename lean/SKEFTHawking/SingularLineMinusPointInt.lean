@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularSphereHomologyInt
 import SKEFTHawking.SingularLineMinusPoint
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Integral base case: reduced `H̃₀(ℝ¹∖0; ℤ) ≅ ℤ` and `H₁(S¹; ℤ) ≅ ℤ` (brick 14e, part 2)
@@ -286,7 +287,7 @@ theorem subspaceChainsInt_inf_compl_eq_bot {X : TopCat} {U : Set ↑X} (k : ℕ)
   obtain ⟨σU, rfl⟩ := hτU
   obtain ⟨σUc, hσUc⟩ := hτUc
   obtain ⟨x, hx⟩ :=
-    Set.range_nonempty (X.toSSetObjEquiv (op (SimplexCategory.mk k)) (simplexIncl U k σU))
+    Set.range_nonempty (X.toSSetObjEquivStd (op (SimplexCategory.mk k)) (simplexIncl U k σU))
   have hxU : x ∈ U := range_realize_simplexIncl U σU hx
   have hxUc : x ∈ Uᶜ := range_realize_simplexIncl Uᶜ σUc (by rw [hσUc]; exact hx)
   exact hxUc hxU

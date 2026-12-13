@@ -36,6 +36,7 @@ import SKEFTHawking.KummerHomologyT4H2
 import SKEFTHawking.KummerInvolution
 import SKEFTHawking.HyperbolicNormalForm
 import SKEFTHawking.IntersectionMatrixInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.KummerT4GramCross
 
@@ -135,7 +136,7 @@ noncomputable def t1chain : SingularChainInt (Sph 1) 1 :=
 /-- The two endpoint 0-faces of a path edge. -/
 theorem face_zero_pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
     face (0 : Fin 2) (pathEdge X γ) = constSimplex (γ 1) 0 := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk 0))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk 0))).injective
   show rl (face (0 : Fin 2) (pathEdge X γ)) = rl (constSimplex (γ 1) 0)
   rw [rl_face, rl_pathEdge]
   refine ContinuousMap.ext fun d => ?_
@@ -150,7 +151,7 @@ theorem face_zero_pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
 
 theorem face_one_pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
     face (1 : Fin 2) (pathEdge X γ) = constSimplex (γ 0) 0 := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk 0))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk 0))).injective
   show rl (face (1 : Fin 2) (pathEdge X γ)) = rl (constSimplex (γ 0) 0)
   rw [rl_face, rl_pathEdge]
   refine ContinuousMap.ext fun d => ?_

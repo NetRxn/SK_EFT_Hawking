@@ -61,7 +61,9 @@ def vecZ2StringNet : StringNetData where
 /-- Vec_{Z/2} string-net fusion is commutative. -/
 theorem sn_vecZ2_fusion_comm : ∀ (i j k : Fin 2),
     vecZ2StringNet.fusionAdmissible i j k =
-    vecZ2StringNet.fusionAdmissible j i k := by decide
+    vecZ2StringNet.fusionAdmissible j i k := by
+  intro i j k
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> rfl
 
 /-- Vec_{Z/2} fusion: 0 is the identity. -/
 theorem sn_vecZ2_fusion_unit : ∀ (j : Fin 2),
@@ -109,7 +111,9 @@ def fibStringNet : StringNetData where
 /-- Fibonacci string-net fusion is commutative. -/
 theorem sn_fib_fusion_comm : ∀ (i j k : Fin 2),
     fibStringNet.fusionAdmissible i j k =
-    fibStringNet.fusionAdmissible j i k := by decide
+    fibStringNet.fusionAdmissible j i k := by
+  intro i j k
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> rfl
 
 /-- Fibonacci τ⊗τ contains τ: τ appears in its own fusion product. -/
 theorem sn_fib_tau_self_fusion :

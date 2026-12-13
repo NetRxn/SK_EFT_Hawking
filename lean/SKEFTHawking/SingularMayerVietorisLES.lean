@@ -3,6 +3,7 @@ import SKEFTHawking.SingularFunctoriality
 import SKEFTHawking.SingularMayerVietoris
 import SKEFTHawking.SingularExcisionIso
 import SKEFTHawking.SingularHomotopyInvariance
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Mayer–Vietoris: the homology-level maps `Hₙ(A∩B) → Hₙ(A)⊕Hₙ(B) → Hₙ(X)`
@@ -147,7 +148,7 @@ def inclRA (A B : Set X) : C(↥(sub (restr A B)), ↥(sub A)) :=
 theorem mapSimplex_ambIncl (S : Set ↑X) {n : ℕ}
     (σ : (TopCat.toSSet.obj (sub S)).obj (op (SimplexCategory.mk n))) :
     mapSimplex (ambIncl S) σ = simplexIncl S n σ := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
   rw [SingularExcision.toSSetObjEquiv_simplexIncl]
   simp only [mapSimplex, Equiv.apply_symm_apply]
   rfl

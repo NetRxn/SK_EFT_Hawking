@@ -1,5 +1,6 @@
 import SKEFTHawking.SurfaceFrameClosing
 import SKEFTHawking.PinPlusTorusCup
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Kronecker pairing on closed torus edges
@@ -25,7 +26,7 @@ private theorem edge_faces_eq (e : Edge) (he : rl (X := TwoTorus) e v1 = rl e v0
   have h₁ : faceC (1 : Fin 2) (stdSimplex.vertex (0 : Fin 1)) = v0 := by
     rw [faceC_vertex]
     rfl
-  apply (TwoTorus.toSSetObjEquiv _).injective
+  apply (TwoTorus.toSSetObjEquivStd _).injective
   change rl (SingularCohomologyInt.face (0 : Fin 2) e) =
     rl (SingularCohomologyInt.face (1 : Fin 2) e)
   rw [rl_face, rl_face]

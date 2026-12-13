@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularCupInt
 import SKEFTHawking.SingularFunctorialityInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.H · E1 — contravariant functoriality of singular **integral** cohomology
@@ -161,7 +162,7 @@ noncomputable def cohomologyHomeoEquivInt {X Y : TopCat} (e : ↑X ≃ₜ ↑Y) 
 theorem frontFace_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     frontFace (mapSimplex φ σ) = mapSimplex φ (frontFace (p := p) (q := q) σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk p))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
   simp only [mapSimplex, Equiv.apply_symm_apply]
   rfl
 
@@ -169,7 +170,7 @@ theorem frontFace_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
 theorem backFace_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     backFace (mapSimplex φ σ) = mapSimplex φ (backFace (p := p) (q := q) σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk q))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk q))).injective
   simp only [mapSimplex, Equiv.apply_symm_apply]
   rfl
 

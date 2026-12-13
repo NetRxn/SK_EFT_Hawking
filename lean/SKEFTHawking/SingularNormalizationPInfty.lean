@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.SingularPrismProjectionNull
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.H Track 2 — THE NORMALIZATION DISCHARGE via the Dold–Kan `PInfty` normalization
@@ -98,12 +99,12 @@ the interval, `prismSimplex projHom σ i = σ ∘ (affine σ i) = (toSSet).map (
 theorem prismSimplex_projHom_eq_degen {n : ℕ}
     (σ : (TopCat.toSSet.obj M).obj (op (SimplexCategory.mk n))) (i : Fin (n + 1)) :
     prismSimplex (projHom M) σ i = (TopCat.toSSet.obj M).map (SimplexCategory.σ i).op σ := by
-  apply (M.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))).injective
+  apply (M.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))).injective
   rw [prismSimplex, Equiv.apply_symm_apply]
   have hL : (projHom M).comp
-        ((((M.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp (prismAlpha i)).prodMk
+        ((((M.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp (prismAlpha i)).prodMk
           (prismBeta i))
-      = ((M.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp (prismAlpha i) :=
+      = ((M.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp (prismAlpha i) :=
     ContinuousMap.ext fun a => rfl
   refine hL.trans ?_
   rw [prismAlpha_eq_map_σ]

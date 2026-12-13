@@ -973,6 +973,7 @@ private lemma threeDirProduct_hasStrictFDerivAt_zero
   refine h123.congr_fderiv ?_
   -- Final CLM equality after collapsing units.
   simp only [MulOpposite.op_one, one_smul]
+  erw [one_smul, one_smul, one_smul]
   unfold threeDirDerivCLM
   abel
 

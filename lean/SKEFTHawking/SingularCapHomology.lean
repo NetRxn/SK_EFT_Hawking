@@ -178,7 +178,6 @@ noncomputable def capH (k m : ℕ) :
     rw [LinearMap.mem_ker]
     ext x
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    rw [LinearMap.zero_apply]
     show capHomology a (Homology.mk X (k + m + 1) z) = 0
     rw [capHomology_mk, Homology.mk_eq_zero]
     -- Reduce to: the representative `cap a.1 z.1` is a `(m+1)`-boundary.

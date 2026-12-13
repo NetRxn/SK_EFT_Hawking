@@ -34,6 +34,7 @@ axiom, no `native_decide`, no `maxHeartbeats`.
 -/
 import Mathlib
 import SKEFTHawking.PinPlusTraceSeamResidualNarrow
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.PinPlusTraceSeamCollarBridgeNoGo
 
@@ -57,7 +58,7 @@ abbrev Simp4 : Type := (TopCat.toSSet.obj (TopCat.of D5)).obj (op (SimplexCatego
 
 /-- The realization of a singular `4`-simplex of `D⁵` as a continuous map `Δ⁴ → D⁵`. -/
 abbrev realize4 (τ : Simp4) : C(↥(stdSimplex ℝ (Fin 5)), D5) :=
-  (TopCat.of D5).toSSetObjEquiv (op (SimplexCategory.mk (3 + 1))) τ
+  (TopCat.of D5).toSSetObjEquivStd (op (SimplexCategory.mk (3 + 1))) τ
 
 /-! ## §1. The bridge is a pure support dichotomy — no collar content. -/
 
@@ -142,7 +143,7 @@ def straddleMap : C(↥(stdSimplex ℝ (Fin 5)), D5) :=
 
 /-- The straddling simplex as a basis element of `C₄(D⁵)`. -/
 def straddleSimplex : Simp4 :=
-  ((TopCat.of D5).toSSetObjEquiv (op (SimplexCategory.mk (3 + 1)))).symm straddleMap
+  ((TopCat.of D5).toSSetObjEquivStd (op (SimplexCategory.mk (3 + 1)))).symm straddleMap
 
 theorem realize4_straddleSimplex : realize4 straddleSimplex = straddleMap :=
   Equiv.apply_symm_apply _ _

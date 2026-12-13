@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.RP2SmithCochain
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.G (B-arc, M3-h) — the projection formula of the cochain Smith transfer
@@ -25,8 +26,8 @@ namespace SKEFTHawking.RP2ProjectionFormula
 inclusion — `toSSetObjEquiv`-naturality (`rfl`, as for `toSSetObjEquiv_face`). -/
 theorem toSSetObjEquiv_backFace {X : TopCat} {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
-    X.toSSetObjEquiv (op (SimplexCategory.mk q)) (backFace σ)
-      = (X.toSSetObjEquiv (op (SimplexCategory.mk (p + q))) σ).comp
+    X.toSSetObjEquivStd (op (SimplexCategory.mk q)) (backFace σ)
+      = (X.toSSetObjEquivStd (op (SimplexCategory.mk (p + q))) σ).comp
           ⟨_root_.stdSimplex.map (backIncl p q),
             _root_.stdSimplex.continuous_map (backIncl p q)⟩ :=
   rfl
@@ -43,7 +44,7 @@ theorem backFace_liftPlus_ne_backFace_liftMinus {p q : ℕ}
     ((⟨_root_.stdSimplex.map (backIncl p q),
       _root_.stdSimplex.continuous_map (backIncl p q)⟩ :
         C(stdSimplex ℝ (Fin (q + 1)), stdSimplex ℝ (Fin (p + q + 1)))) (bary q)) ?_
-  have h2 := congrArg ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk q))) h
+  have h2 := congrArg ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk q))) h
   rw [toSSetObjEquiv_backFace, toSSetObjEquiv_backFace] at h2
   exact congrFun (congrArg DFunLike.coe h2) (bary q)
 

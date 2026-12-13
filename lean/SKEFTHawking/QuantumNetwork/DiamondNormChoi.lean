@@ -147,7 +147,6 @@ theorem traceNorm_smul_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
     refine posSemidef_eq_of_mul_self_eq (absOp_posSemidef _) ((absOp_posSemidef M).smul hcC) ?_
     rw [absOp_mul_self, Matrix.conjTranspose_smul, smul_mul_smul, smul_mul_smul, absOp_mul_self]
     congr 1
-    simp [Complex.conj_ofReal]
   rw [traceNorm_eq_trace_absOp, habs, Matrix.trace_smul, smul_eq_mul, Complex.re_ofReal_mul,
     ← traceNorm_eq_trace_absOp]
 

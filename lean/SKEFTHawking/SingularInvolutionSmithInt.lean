@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.KummerRP3Covering
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Chain-level Smith exactness for a free involution — `ker D = im N`, `ker N = im D` (integral)
@@ -47,11 +48,11 @@ theorem mapSimplex_ne_of_forall_ne (hfree : ∀ x : ↑X, t x ≠ x) {n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     mapSimplex t σ ≠ σ := by
   intro h
-  have h1 := congrArg (X.toSSetObjEquiv (op (SimplexCategory.mk n))) h
+  have h1 := congrArg (X.toSSetObjEquivStd (op (SimplexCategory.mk n))) h
   rw [mapSimplex, Equiv.apply_symm_apply] at h1
   have hpt : Nonempty ↥(stdSimplex ℝ (Fin (n + 1))) := inferInstance
   obtain ⟨d⟩ := hpt
-  exact hfree ((X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) d)
+  exact hfree ((X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) d)
     (congrFun (congrArg DFunLike.coe h1) d)
 
 /-- The coefficient formula of the involution pushforward: `(τ_# c)(σ) = c(tσ)`. -/

@@ -230,8 +230,7 @@ diagonalized form over the field `ℚ_[p]`. -/
 theorem exists_padicInt_unit_of_norm_one {p : ℕ} [Fact p.Prime] {u : ℚ_[p]} (hu : ‖u‖ = 1) :
     ∃ u' : ℤ_[p], IsUnit u' ∧ (u' : ℚ_[p]) = u := by
   refine ⟨⟨u, le_of_eq hu⟩, ?_, rfl⟩
-  rw [PadicInt.isUnit_iff]
-  exact hu
+  exact PadicInt.isUnit_iff.mpr hu
 
 /-- **Odd-`p` unit ternary isotropy over the field `ℚ_[p]`.** For an odd prime `p` and norm-1 coefficients
 `a, b, c : ℚ_[p]`, the form `a x² + b y² + c z² = 0` has a nontrivial zero. Lift the coefficients to `ℤ_[p]`
@@ -498,6 +497,7 @@ theorem exists_padicInt_ternary_of_padic {p : ℕ} [Fact p.Prime] {u v : ℤ_[p]
   · rw [← sub_eq_zero]
     apply PadicInt.coe_eq_zero.mp
     push_cast
+    erw [PadicInt.coe_pow, PadicInt.coe_pow, PadicInt.coe_pow]
     linear_combination ((p : ℚ_[p]) ^ N) ^ 2 * h
 
 /-- **No `ℤ_[p]` solution of `z² = u x² + p v y²` for non-square unit `u`.** Descent iteration: any nonzero
@@ -630,6 +630,7 @@ theorem exists_padicInt_diag_ternary_of_padic {p : ℕ} [Fact p.Prime] {a b c : 
   · rw [← sub_eq_zero]
     apply PadicInt.coe_eq_zero.mp
     push_cast
+    erw [PadicInt.coe_pow, PadicInt.coe_pow, PadicInt.coe_pow]
     linear_combination ((p : ℚ_[p]) ^ N) ^ 2 * h
 
 /-- **Generic primitive-solution extraction.** A `ℚ_[p]` solution of `a x² + b y² + c z² = 0` yields a
@@ -1154,7 +1155,7 @@ theorem squarefree_eq_one_of_isSquare_padic {a : ℕ} (ha : Squarefree a)
   have hane : (a : ℚ_[p]) ≠ 0 := by exact_mod_cast ha0
   have heven : Even ((a : ℚ_[p]).valuation) := isSquare_valuation_even hane (h p)
   rw [Padic.valuation_natCast] at heven
-  have hval1 : padicValNat p a = 1 := by
+  have hval1 : multiplicity p a = 1 := by
     have hle : a.factorization p ≤ 1 := (Nat.squarefree_iff_factorization_le_one ha0).mp ha p
     have hge : 1 ≤ a.factorization p := by
       rw [← Nat.Prime.dvd_iff_one_le_factorization hp ha0]; exact hpa

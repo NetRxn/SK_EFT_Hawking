@@ -68,7 +68,7 @@ theorem coeffL_mul_e : ∀ M ∈ A1Span, ∀ b : Idx,
   | mem x hx =>
       obtain ⟨a, rfl⟩ := hx
       intro b; funext k
-      simpa [coeffL, Matrix.mulVec, dotProduct] using Lmat_mul_col0 a b k
+      exact Lmat_mul_col0 a b k
   | zero => intro b; simp
   | add x y _ _ hx hy =>
       intro b; rw [add_mul, map_add, map_add, hx, hy, Matrix.mulVec_add]
@@ -99,7 +99,8 @@ instance (r : ℕ) : CategoryTheory.Projective (P r) := by
 
 theorem coordEquiv_apply (r : ℕ) (v : Fin r → A1op) (i : Fin r) (j : Idx) :
     coordEquiv r v (finProdFinEquiv (i, j)) = (v i).unop.1 j 0 := by
-  simp [coordEquiv, A1equiv, coeffL]
+  simp [coordEquiv, A1equiv]
+  rfl
 
 theorem finProdFinEquiv_val (r : ℕ) (i : Fin r) (j : Idx) :
     (finProdFinEquiv (i, j)).val = j.val + 8 * i.val := rfl
@@ -116,15 +117,7 @@ theorem fpfe_mod (r : ℕ) (i : Fin r) (j : Idx) :
 theorem blockR_apply (r : ℕ) (b : Idx) (i i' : Fin r) (j j' : Idx) :
     blockR (r * 8) b (finProdFinEquiv (i, j)) (finProdFinEquiv (i', j'))
       = if i = i' then Rmat b j j' else 0 := by
-  have hj := j.isLt; have hj' := j'.isLt
-  by_cases h : i = i'
-  · subst h
-    simp only [blockR, Matrix.of_apply, finProdFinEquiv_val]
-    rw [if_pos (by omega)]
-    congr 1 <;> · apply Fin.ext; simp
-  · have hv : i.val ≠ i'.val := fun hh => h (Fin.ext hh)
-    simp only [blockR, Matrix.of_apply, finProdFinEquiv_val]
-    rw [if_neg (by omega), if_neg h]
+  simp only [blockR, Matrix.of_apply, fpfe_div, fpfe_mod, Fin.ext_iff]
 
 /-- **The coordinate system intertwines the A(1)ᵒᵖ-action with `blockR`.**
 
@@ -139,14 +132,13 @@ theorem coordEquiv_smul (r : ℕ) (b : Idx) (v : Fin r → A1op) :
     rw [coordEquiv_apply]; rfl
   rw [hL]
   have hmem : ((v i).unop : Matrix Idx Idx F2) ∈ A1Span := (v i).unop.2
-  have hkey := congrFun (coeffL_mul_e _ hmem b) j
-  simp only [coeffL, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct] at hkey
-  rw [hkey]
+  refine (congrFun (coeffL_mul_e _ hmem b) j).trans ?_
+  change (∑ j' : Idx, Rmat b j j' * (v i).unop.1 j' 0) = _
   rw [Matrix.mulVec, dotProduct, ← Equiv.sum_comp finProdFinEquiv, Fintype.sum_prod_type]
   rw [Finset.sum_eq_single i]
-  · exact Finset.sum_congr rfl fun j' _ => by rw [blockR_apply, if_pos rfl, coordEquiv_apply]
+  · exact Finset.sum_congr rfl fun j' _ => by rw [blockR_apply, ite_eq_left rfl, coordEquiv_apply]
   · exact fun i' _ hne => Finset.sum_eq_zero fun j' _ => by
-      rw [blockR_apply, if_neg (Ne.symm hne), zero_mul]
+      rw [blockR_apply, ite_eq_right (Ne.symm hne), zero_mul]
   · intro h; exact absurd (Finset.mem_univ i) h
 
 /-- The Milnor basis spans A(1) over F₂ — so an F₂-linear map that commutes with each

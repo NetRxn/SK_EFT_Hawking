@@ -16,6 +16,7 @@ import Mathlib
 import SKEFTHawking.SingularSubdivision
 import SKEFTHawking.SingularSubdivisionDiameter
 import SKEFTHawking.SingularRelativeHomologyMod2
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.SingularExcision
 
@@ -48,8 +49,8 @@ with the affine simplex on `u` — `(σ_# u)~ = σ̃ ∘ affineSimplexStd ũ`. -
 theorem pushSimplexM_realize {X : TopCat} {N n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk N)))
     {u : Fin (n + 1) → (Fin (N + 1) → ℝ)} (hu : ∀ j, u j ∈ stdSimplex ℝ (Fin (N + 1))) :
-    X.toSSetObjEquiv (op (SimplexCategory.mk n)) (pushSimplexM σ u)
-      = (X.toSSetObjEquiv (op (SimplexCategory.mk N)) σ).comp
+    X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (pushSimplexM σ u)
+      = (X.toSSetObjEquivStd (op (SimplexCategory.mk N)) σ).comp
           (affineSimplexStd (fun j => ⟨u j, hu j⟩)) := by
   rw [pushSimplexM_of_mem σ hu]
   exact Equiv.apply_symm_apply _ _
@@ -63,8 +64,8 @@ theorem range_pushSimplexM_subset {X : TopCat} {N n : ℕ}
     {u : Fin (n + 1) → (Fin (N + 1) → ℝ)} (hu : ∀ j, u j ∈ stdSimplex ℝ (Fin (N + 1)))
     {ε δ : ℝ} (hεδ : ε < δ) (hball : ∀ j, ‖(u 0 : Fin (N + 1) → ℝ) - u j‖ ≤ ε) {U : Set X}
     (hU : Metric.ball (⟨u 0, hu 0⟩ : stdSimplex ℝ (Fin (N + 1)))
-            δ ⊆ (X.toSSetObjEquiv (op (SimplexCategory.mk N)) σ) ⁻¹' U) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (pushSimplexM σ u)) ⊆ U := by
+            δ ⊆ (X.toSSetObjEquivStd (op (SimplexCategory.mk N)) σ) ⁻¹' U) :
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (pushSimplexM σ u)) ⊆ U := by
   rw [pushSimplexM_realize σ hu]
   rintro _ ⟨t, rfl⟩
   apply hU
@@ -84,9 +85,9 @@ theorem exists_iterate_subordinate {X : TopCat} {n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n)))
     {𝒰 : Set (Set X)} (hcov : (⋃ U ∈ 𝒰, interior U) = Set.univ) :
     ∃ m, ∀ τ ∈ ((⇑(singularSd X n))^[m] (Finsupp.single σ 1)).support,
-      ∃ U ∈ 𝒰, Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ U := by
+      ∃ U ∈ 𝒰, Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ U := by
   classical
-  set f := X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ with hfdef
+  set f := X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ with hfdef
   have hopen : ∀ U : ↥𝒰, IsOpen (f ⁻¹' interior (U : Set X)) :=
     fun U => isOpen_interior.preimage f.continuous
   have hcover : (Set.univ : Set ↥(stdSimplex ℝ (Fin (n + 1)))) ⊆
@@ -113,8 +114,8 @@ core of "subdivision preserves smallness". -/
 theorem range_pushSimplexM_subset_range {X : TopCat} {N n : ℕ}
     (τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk N)))
     {w : Fin (n + 1) → (Fin (N + 1) → ℝ)} (hw : ∀ j, w j ∈ stdSimplex ℝ (Fin (N + 1))) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (pushSimplexM τ w))
-      ⊆ Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk N)) τ) := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (pushSimplexM τ w))
+      ⊆ Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk N)) τ) := by
   rw [pushSimplexM_realize τ hw]
   rintro _ ⟨t, rfl⟩
   exact ⟨affineSimplexStd (fun j => ⟨w j, hw j⟩) t, rfl⟩
@@ -122,7 +123,7 @@ theorem range_pushSimplexM_subset_range {X : TopCat} {N n : ℕ}
 /-- A singular `n`-simplex is **subordinate** to a family `𝒰` when its image lies in some member of `𝒰`. -/
 def IsSubordinate {X : TopCat} {n : ℕ} (𝒰 : Set (Set X))
     (τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) : Prop :=
-  ∃ U ∈ 𝒰, Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ U
+  ∃ U ∈ 𝒰, Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ U
 
 /-- The subcomplex of `𝒰`-**small** singular `n`-chains: the `ℤ/2`-span of the subordinate simplices. -/
 noncomputable def smallChains {X : TopCat} (𝒰 : Set (Set X)) (n : ℕ) :
@@ -208,8 +209,8 @@ theorem exists_iterate_smallChains {X : TopCat} {n : ℕ} {𝒰 : Set (Set X)}
 the topological coface). -/
 theorem range_face_subset_range {X : TopCat} {n : ℕ}
     (τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) (i : Fin (n + 2)) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (face i τ))
-      ⊆ Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk (n + 1))) τ) := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (face i τ))
+      ⊆ Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1))) τ) := by
   rw [toSSetObjEquiv_face]
   rintro _ ⟨t, rfl⟩
   exact ⟨_, rfl⟩
@@ -311,9 +312,9 @@ open SKEFTHawking.SingularRelativeHomologyMod2 in
 coface naturality. -/
 theorem toSSetObjEquiv_simplexIncl {X : TopCat} (A : Set X) {n : ℕ}
     (σ' : (TopCat.toSSet.obj (sub A)).obj (op (SimplexCategory.mk n))) :
-    X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl A n σ')
+    X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl A n σ')
       = (ConcreteCategory.hom (inclMap A)).comp
-          ((sub A).toSSetObjEquiv (op (SimplexCategory.mk n)) σ') := rfl
+          ((sub A).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ') := rfl
 
 open SKEFTHawking.SingularRelativeHomologyMod2 in
 /-- **Lifting lemma**: a singular simplex `τ` whose image lies in `A` is the inclusion of a simplex of
@@ -322,15 +323,15 @@ includes back to `τ` by the `simplexIncl` naturality + `Subtype.val ∘ corestr
 input letting a chain subordinate to a cover split into the cover's subspace chains. -/
 theorem single_mem_subspaceChains_of_subordinate {X : TopCat} {A : Set X} {n : ℕ}
     {τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))}
-    (hτ : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ A) :
+    (hτ : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ A) :
     Finsupp.single τ 1 ∈ subspaceChains A n := by
-  have hmem : ∀ t, X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ t ∈ A := fun t => hτ ⟨t, rfl⟩
-  set g := X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ with hg
-  set σ' := ((sub A).toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+  have hmem : ∀ t, X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ t ∈ A := fun t => hτ ⟨t, rfl⟩
+  set g := X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ with hg
+  set σ' := ((sub A).toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
     (⟨fun t => ⟨g t, hmem t⟩, g.continuous.subtype_mk hmem⟩ :
       C(stdSimplex ℝ (Fin (n + 1)), sub A)) with hσ'
   have hincl : simplexIncl A n σ' = τ := by
-    apply (X.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+    apply (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
     rw [toSSetObjEquiv_simplexIncl, hσ', Equiv.apply_symm_apply]
     rfl
   exact ⟨Finsupp.single σ' 1, by rw [chainIncl_single, hincl]⟩
@@ -351,10 +352,10 @@ open SKEFTHawking.SingularRelativeHomologyMod2 in
 /-- An included simplex `simplexIncl A τ'` has image inside `A`. -/
 theorem range_simplexIncl_subset {X : TopCat} (A : Set X) {n : ℕ}
     (τ' : (TopCat.toSSet.obj (sub A)).obj (op (SimplexCategory.mk n))) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl A n τ')) ⊆ A := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl A n τ')) ⊆ A := by
   rw [toSSetObjEquiv_simplexIncl]
   rintro _ ⟨t, rfl⟩
-  exact ((sub A).toSSetObjEquiv (op (SimplexCategory.mk n)) τ' t).2
+  exact ((sub A).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ' t).2
 
 open SKEFTHawking.SingularRelativeHomologyMod2 in
 /-- The subspace chains of a cover member are small (an `A`-simplex has image in `A ∈ 𝒰`). With
@@ -387,7 +388,7 @@ theorem pushSimplexM_simplexIncl {X : TopCat} (A : Set X) {n k : ℕ}
     (τ' : (TopCat.toSSet.obj (sub A)).obj (op (SimplexCategory.mk n)))
     {w : Fin (k + 1) → (Fin (n + 1) → ℝ)} (hw : ∀ j, w j ∈ stdSimplex ℝ (Fin (n + 1))) :
     pushSimplexM (simplexIncl A n τ') w = simplexIncl A k (pushSimplexM τ' w) := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   rw [pushSimplexM_realize (simplexIncl A n τ') hw, toSSetObjEquiv_simplexIncl,
     toSSetObjEquiv_simplexIncl, pushSimplexM_realize τ' hw]
   rfl
@@ -439,7 +440,7 @@ open SKEFTHawking.SingularRelativeHomologyMod2 in
 theorem range_of_mem_subspaceChains {X : TopCat} {S : Set X} {n : ℕ} {c : SingularChain X n}
     (hc : c ∈ subspaceChains S n) {τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))}
     (hτ : τ ∈ c.support) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ S := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ S := by
   classical
   obtain ⟨d, rfl⟩ := hc
   rw [chainIncl, Finsupp.lmapDomain_apply] at hτ
@@ -449,7 +450,7 @@ theorem range_of_mem_subspaceChains {X : TopCat} {S : Set X} {n : ℕ} {c : Sing
 open SKEFTHawking.SingularRelativeHomologyMod2 in
 /-- A chain whose support simplices all have image inside `S` is a subspace chain `∈ C(S)`. -/
 theorem mem_subspaceChains_of_support {X : TopCat} {S : Set X} {n : ℕ} {c : SingularChain X n}
-    (h : ∀ τ ∈ c.support, Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ S) :
+    (h : ∀ τ ∈ c.support, Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ S) :
     c ∈ subspaceChains S n := by
   classical
   rw [← Finsupp.sum_single c, Finsupp.sum]

@@ -16,6 +16,7 @@ import Mathlib
 import SKEFTHawking.SingularExcisionPushforward
 import SKEFTHawking.SingularSubdivisionConvex
 import SKEFTHawking.SingularSubdivisionNatural
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.SingularSubdivision
 
@@ -64,9 +65,9 @@ theorem pushSimplexM_facetIncl {X : TopCat} {N n : ℕ}
     funext j; exact Subtype.ext (stdSimplex.map_coe _ ⟨w j, hw j⟩).symm
   rw [pushSimplexM_of_mem σ hLw, pushSimplexM_of_mem (face i σ) hw, hvert]
   simp only [pushSimplex]
-  refine congrArg (X.toSSetObjEquiv (op (SimplexCategory.mk n))).symm ?_
+  refine congrArg (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm ?_
   rw [toSSetObjEquiv_face, ContinuousMap.comp_assoc]
-  exact congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk (N + 1)))) σ).comp ·)
+  exact congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk (N + 1)))) σ).comp ·)
     (stdSimplexMap_comp_affineSimplexStd i (fun j => (⟨w j, hw j⟩ : stdSimplex ℝ (Fin (N + 1))))).symm
 
 /-- **Chain-level facet functoriality**: `σ_# ∘ (Lᵢ)_* = (∂ᵢσ)_#` on in-`Δᴺ` chains. The `ℤ/2`-linear

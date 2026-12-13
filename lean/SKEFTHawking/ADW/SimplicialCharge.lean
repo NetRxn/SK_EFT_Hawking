@@ -49,7 +49,7 @@ theorem signJ_mul_self (i : Fin 4) : signJ i * signJ i = 1 := by
 
 theorem J_transpose : Jᵀ = -J := by
   ext i j
-  rw [transpose_apply, neg_apply, J_apply, J_apply]
+  rw [transpose_apply, Matrix.neg_apply, J_apply, J_apply]
   by_cases h : mate i = j
   · subst j
     simp [mate_mate, signJ_mate]
@@ -58,8 +58,8 @@ theorem J_transpose : Jᵀ = -J := by
 
 theorem J_mul_J : J * J = -1 := by
   ext i j
-  rw [neg_apply, one_apply]
-  simp only [mul_apply, J_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
+  rw [Matrix.neg_apply, Matrix.one_apply]
+  simp only [↓Matrix.mul_apply, J_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ,
     if_true, mate_mate, signJ_mate]
   split <;> simp [signJ_mul_self]
 
@@ -69,7 +69,7 @@ def sharp (X : Matrix (Fin 4) (Fin 4) ℂ) : Matrix (Fin 4) (Fin 4) ℂ := -J * 
 theorem sharp_entry (X : Matrix (Fin 4) (Fin 4) ℂ) (i j : Fin 4) :
     sharp X (mate j) (mate i) = signJ i * signJ j * X i j := by
   rw [sharp, ← J_transpose]
-  simp [mul_apply, J_apply, mul_ite, mul_comm, mul_left_comm, mul_assoc]
+  simp [↓Matrix.mul_apply, J_apply, mul_ite, mul_comm, mul_left_comm, mul_assoc]
 
 theorem sharp_one : sharp 1 = 1 := by
   simp [sharp, J_mul_J]
@@ -96,7 +96,7 @@ theorem sharp_involutive : Function.Involutive sharp := by
 private theorem symplectic_adjugate (A : Block) : -ε * Aᵀ * ε = A.adjugate := by
   rw [adjugate_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [ε, mul_apply, Fin.sum_univ_two, vecMul, dotProduct]
+  fin_cases i <;> fin_cases j <;> simp [ε, ↓Matrix.mul_apply, Fin.sum_univ_two, vecMul, dotProduct]
 
 private theorem sharp_blocks (A B C D : Block) :
     sharp (reindex diracIndex diracIndex (fromBlocks A B C D)) =

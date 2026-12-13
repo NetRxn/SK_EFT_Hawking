@@ -18,6 +18,7 @@ import Mathlib
 import SKEFTHawking.SingularRelativeCohomologyDisjointSum
 import SKEFTHawking.SingularRelativeCup
 import SKEFTHawking.SingularRelativeSteenrodSq2
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.SingularRelativeCupSqNaturality
 
@@ -69,7 +70,7 @@ theorem map_op_mapSimplex {X Y : TopCat} (ψ : C(↑X, ↑Y)) {m n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     (TopCat.toSSet.obj Y).map g.op (mapSimplex ψ σ)
       = mapSimplex ψ ((TopCat.toSSet.obj X).map g.op σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk m))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk m))).injective
   simp only [mapSimplex, Equiv.apply_symm_apply]
   rfl
 

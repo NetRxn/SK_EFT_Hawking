@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.RP2ProjectionFormula
 import SKEFTHawking.RP2CohomologyLadder
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.G (B-arc, M3-i) — the ladder classes are cup powers
@@ -92,7 +93,7 @@ F2 naturality — staying in one spelling avoids the cross-index rewrite wall). 
 theorem frontSmall_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q + 1)))) :
     frontSmall (p := p) (q := q) (mapSimplex φ σ) = mapSimplex φ (frontSmall σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk p))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
   simp only [mapSimplex, Equiv.apply_symm_apply]
   rfl
 
@@ -100,7 +101,7 @@ theorem frontSmall_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
 theorem backSmall_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q + 1)))) :
     backSmall (p := p) (q := q) (mapSimplex φ σ) = mapSimplex φ (backSmall σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk (q + 1)))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk (q + 1)))).injective
   simp only [mapSimplex, Equiv.apply_symm_apply]
   rfl
 

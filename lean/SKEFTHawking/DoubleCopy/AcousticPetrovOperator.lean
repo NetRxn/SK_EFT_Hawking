@@ -187,7 +187,7 @@ theorem principalVector_null (u v : ℂ) :
     [frameInner, Fin.sum_univ_four, frameSign, quarticFirst, quarticSecond,
       smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.cons_val_two, Matrix.cons_val_three]
-  linear_combination (tetradScale ^ 2 * (star u * v - star v * u) ^ 2) * hi
+  linear_combination (tetradScale ^ 2 * ((starRingEnd ℂ) u * v - (starRingEnd ℂ) v * u) ^ 2) * hi
 
 /-- A nonzero homogeneous root in the nonflat chart gives exactly one of
 the two radial null rays in the chosen tetrad convention. -/

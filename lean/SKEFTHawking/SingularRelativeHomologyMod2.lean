@@ -130,7 +130,6 @@ theorem relBoundary_comp_relBoundary (n : ℕ) :
     (relBoundary S n).comp (relBoundary S (n + 1)) = 0 := by
   ext c
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ c
-  rw [LinearMap.comp_apply, LinearMap.zero_apply]
   show relBoundary S n (relBoundary S (n + 1) (RelativeChain.mk S (n + 1 + 1) c)) = 0
   rw [relBoundary_mk, relBoundary_mk, chainBoundary_chainBoundary_apply]
   rfl

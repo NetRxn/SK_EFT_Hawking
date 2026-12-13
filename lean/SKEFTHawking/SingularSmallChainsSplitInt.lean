@@ -19,6 +19,7 @@ Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `native_decide`, no 
 import Mathlib
 import SKEFTHawking.SingularExcisionIsoInt
 import SKEFTHawking.SingularRelativeMVInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open SKEFTHawking.SingularHomologyInt
@@ -33,7 +34,7 @@ variable {X : TopCat}
 /-- The **support predicate** on singular `n`-simplices of `X`: `τ`'s image lands in `S`. -/
 def SmallSimplices (S : Set X) (n : ℕ) :
     Set ((TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :=
-  {τ | Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ S}
+  {τ | Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ S}
 
 /-- **The subspace chains are a coordinate-support submodule.** `subspaceChainsInt S n =
 Finsupp.supported ℤ ℤ {τ | range τ ⊆ S}` — the span of the singleton basis simplices whose image lies in

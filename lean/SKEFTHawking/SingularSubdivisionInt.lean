@@ -70,7 +70,7 @@ theorem mapVertsInt_linBoundaryInt (L : V →ₗ[ℝ] W) (n : ℕ) (c : LinChain
   | single v a =>
     rw [linBoundaryInt_single_smul, map_smul, mapVertsInt_single, linBoundaryInt_single_smul,
       mapVertsInt, Finsupp.lmapDomain_apply, linBoundaryBasisInt, linBoundaryBasisInt,
-      Finsupp.mapDomain_finset_sum]
+      Finsupp.mapDomain_finsetSum]
     refine congrArg (a • ·) (Finset.sum_congr rfl fun i _ => ?_)
     rw [Finsupp.mapDomain_smul, Finsupp.mapDomain_single]
     rfl

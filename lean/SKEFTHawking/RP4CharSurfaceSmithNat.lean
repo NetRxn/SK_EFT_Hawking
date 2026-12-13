@@ -2,6 +2,7 @@ import Mathlib
 import SKEFTHawking.RP4CharSurfacePushforward
 import SKEFTHawking.RP4SmithCochain
 import SKEFTHawking.RP2SmithCochain
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # W-A (n = 2 witness) — the residual geometry: naturality of the covering transfer under `emb`
@@ -49,9 +50,9 @@ theorem covering_square :
 theorem mapSimplex_embS2C_injective {n : ℕ} :
     Function.Injective (mapSimplex (X := TopCat.of S2) (Y := TopCat.of S4) (n := n) embS2C) := by
   intro a b hab
-  have h1 := congrArg ((TopCat.of S4).toSSetObjEquiv (op (SimplexCategory.mk n))) hab
+  have h1 := congrArg ((TopCat.of S4).toSSetObjEquivStd (op (SimplexCategory.mk n))) hab
   rw [mapSimplex, mapSimplex, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
-  refine ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  refine ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
     (ContinuousMap.ext (fun x => ?_))
   exact embS2_injective (ContinuousMap.congr_fun h1 x)
 

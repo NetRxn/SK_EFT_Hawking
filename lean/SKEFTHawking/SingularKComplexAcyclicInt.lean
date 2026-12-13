@@ -18,6 +18,7 @@ import SKEFTHawking.SingularSmallChainsSplitInt
 import SKEFTHawking.SingularRelativeMVInt
 import SKEFTHawking.SingularH0PathConnected
 import SKEFTHawking.AcyclicProjectiveContractionInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open SKEFTHawking.SingularHomologyInt SKEFTHawking.SingularRelHomologyInt
@@ -34,7 +35,7 @@ point `simplexPoint τ` (`eq_constSimplex`); if it lies in `U ∪ V` it lies in 
 theorem smallSimplices_union_zero (U V : Set M) :
     SmallSimplices (U ∪ V) 0 ⊆ SmallSimplices U 0 ∪ SmallSimplices V 0 := by
   intro τ hτ
-  have hsub : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk 0)) τ) ⊆ {SingularH0PathConnected.simplexPoint τ} := by
+  have hsub : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk 0)) τ) ⊆ {SingularH0PathConnected.simplexPoint τ} := by
     rintro _ ⟨t, rfl⟩
     rw [Set.mem_singleton_iff, SingularH0PathConnected.simplexPoint, Subsingleton.elim t default]
   have hpt : SingularH0PathConnected.simplexPoint τ ∈ U ∪ V := hτ ⟨default, rfl⟩

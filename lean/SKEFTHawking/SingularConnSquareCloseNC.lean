@@ -19,6 +19,7 @@ import SKEFTHawking.SingularRcapCoverAgree
 import SKEFTHawking.SingularMvDeltaPartition
 import SKEFTHawking.SingularConnSquareLHSPairing
 import SKEFTHawking.SingularConnSquareCloseChainMap
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.F (w₂-foundation, PD6f-c4-NC) — non-circular connecting-square closure (WIP)
@@ -1719,7 +1720,7 @@ theorem repartition_subspaceChains {A B S : Set ↑X} {n : ℕ}
     refine SingularExcision.mem_smallChains_of_support (fun τ hτ => ?_)
     have hτAB : τ ∈ (chainIncl A n cA).support ∪ (chainIncl B n cB).support :=
       Finsupp.support_add hτ
-    have hτS : Set.range (X.toSSetObjEquiv (Opposite.op (SimplexCategory.mk n)) τ) ⊆ S :=
+    have hτS : Set.range (X.toSSetObjEquivStd (Opposite.op (SimplexCategory.mk n)) τ) ⊆ S :=
       SingularExcision.range_of_mem_subspaceChains hS hτ
     rcases Finset.mem_union.1 hτAB with hA | hB
     · exact ⟨A ∩ S, Set.mem_insert _ _,

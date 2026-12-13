@@ -42,8 +42,8 @@ variable {m : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
 `MState` (a `HermitianMat` that is `0 ≤ ·` with real trace `1`). -/
 noncomputable def toMState (ρ : Matrix ι ι ℂ) (hρ : IsDensityOperator ρ) : MState ι where
   M := ⟨ρ, hρ.1.isHermitian⟩
-  nonneg := by rw [HermitianMat.zero_le_iff]; exact hρ.1
-  tr := by rw [HermitianMat.trace_eq_re_trace, HermitianMat.mat_mk, hρ.2]; simp
+  nonneg := by erw [HermitianMat.zero_le_iff]; exact hρ.1
+  tr := by erw [HermitianMat.trace_eq_re_trace, HermitianMat.mat_mk, hρ.2]; simp
 
 @[simp] theorem toMState_m (ρ : Matrix ι ι ℂ) (hρ : IsDensityOperator ρ) :
     (toMState ρ hρ).m = ρ := rfl

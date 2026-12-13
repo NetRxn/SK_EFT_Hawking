@@ -202,7 +202,7 @@ noncomputable def smithStr (p : StrMfd (spinZ4Omega5Data I)) : StrMfd (pinPlusDa
 transported grade) — the engine of well-definedness. -/
 theorem smithStr_eq_of_grade {p q : StrMfd (spinZ4Omega5Data I)} (h : p.2 = q.2) :
     smithStr I₄ p = smithStr I₄ q := by
-  simp only [smithStr, h]
+  simp only [smithStr, h] <;> rfl
 
 /-- **The typed Smith homomorphism on the genuine `DataBordismGrp` carriers**,
 `smithDataHom : DataBordismGrp (spinZ4Omega5Data I₅) →+ DataBordismGrp (pinPlusData I₄)`, sending

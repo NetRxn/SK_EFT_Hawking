@@ -131,7 +131,7 @@ theorem counit_B0 :
     unfold uqAffF0 uqAffE0 uqAffK0inv;
     unfold affCounit uqsl2AffMk;
     simp +zetaDelta at *;
-    erw [ FreeAlgebra.lift_ι_apply, FreeAlgebra.lift_ι_apply, FreeAlgebra.lift_ι_apply ];
+    erw [ FreeAlgebra.lift_ι_apply, FreeAlgebra.lift_ι_apply ];
     exact ⟨ rfl, rfl, rfl ⟩
   generalize_proofs at *;
   unfold oqB0; aesop;

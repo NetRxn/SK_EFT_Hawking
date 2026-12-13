@@ -221,7 +221,7 @@ excludes it. -/
 theorem unitOnly_fails_fpdim_lagrangian :
     (∑ a ∈ ({ToricAnyon.vacuum} : Finset ToricAnyon), toricSkeletalModel.fpdim a) ^ 2
       ≠ toricSkeletalModel.globalFPdimSquared := by
-  rw [toricSkeletalModel_globalFPdimSquared_eq_four, Finset.sum_singleton]
+  erw [toricSkeletalModel_globalFPdimSquared_eq_four, Finset.sum_singleton]
   show (toricFPdim ToricAnyon.vacuum) ^ 2 ≠ 4
   rw [toricFPdim_eq_one]
   norm_num
@@ -258,7 +258,9 @@ theorem fermion_passes_fpdim_but_no_lagrangianSupport
     (L : LagrangianSupport toricSkeletalModel) :
     L.carrier ≠ ({ToricAnyon.vacuum, ToricAnyon.fermion} : Finset ToricAnyon) := by
   intro hc
-  have hmem : ToricAnyon.fermion ∈ L.carrier := by rw [hc]; decide
+  have hmem : ToricAnyon.fermion ∈ L.carrier := by
+    rw [hc]
+    exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
   have hbraid : braidingPhase ToricAnyon.fermion ToricAnyon.fermion = 1 :=
     L.braiding_trivial _ hmem _ hmem
   rw [fermion_self_braiding] at hbraid

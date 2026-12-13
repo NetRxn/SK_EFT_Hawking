@@ -4,6 +4,7 @@ import SKEFTHawking.SingularCohomologyMod2
 import SKEFTHawking.SingularFunctoriality
 import SKEFTHawking.SingularRelativeCap
 import SKEFTHawking.SingularKroneckerFunctoriality
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.F (w₂-foundation, PD6f-c4) — cap–pushforward naturality (cap-seam-transport)
@@ -35,7 +36,7 @@ front-face inclusion `frontIncl`, the pushforward analogue of `frontFace_simplex
 theorem frontFace_mapSimplex {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     frontFace (mapSimplex φ σ) = mapSimplex φ (frontFace σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk p))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
   simp only [mapSimplex, frontFace, Equiv.apply_symm_apply]
   rfl
 
@@ -44,7 +45,7 @@ theorem frontFace_mapSimplex {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
 theorem backFace_mapSimplex {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     backFace (mapSimplex φ σ) = mapSimplex φ (backFace σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk q))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk q))).injective
   simp only [mapSimplex, backFace, Equiv.apply_symm_apply]
   rfl
 

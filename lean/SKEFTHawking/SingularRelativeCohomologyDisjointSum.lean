@@ -22,6 +22,7 @@ import Mathlib
 import SKEFTHawking.SingularCohomologyDisjointSum
 import SKEFTHawking.SingularRelativeCohomologyMod2
 import SKEFTHawking.SingularRelativeFunctoriality
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.SingularRelativeCohomologyDisjointSum
 
@@ -137,7 +138,7 @@ theorem mapsTo_inr : Set.MapsTo (inrMap A B) S₂ (sumSet A B S₁ S₂) :=
 /-- A relative cochain vanishes on any simplex whose realization has range inside `S`. -/
 theorem relCochain_vanish_range {X : TopCat} {S : Set ↑X} {n : ℕ} (f : relCochains S n)
     (ρ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n)))
-    (hρ : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) ρ) ⊆ S) :
+    (hρ : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) ρ) ⊆ S) :
     (f : SingularCochain X n) ρ = 0 := by
   have hmem := single_mem_subspaceChains_of_subordinate hρ
   have h0 := f.2 _ hmem
@@ -158,29 +159,29 @@ theorem glue_mem_relCochains (n : ℕ) (a : relCochains S₁ n) (b : relCochains
   | single τ a' =>
       rw [chainIncl_single, kronecker_single]
       set σ := simplexIncl (sumSet A B S₁ S₂) n τ with hσ
-      have hrange : Set.range ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ)
+      have hrange : Set.range ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)
           ⊆ sumSet A B S₁ S₂ := range_realize_simplexIncl (sumSet A B S₁ S₂) τ
       have hval : glueCochain A B n (a.1, b.1) σ = 0 := by
         rw [glueCochain_apply]
-        by_cases h : Set.range ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ)
+        by_cases h : Set.range ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)
             ⊆ Set.range (Sum.inl : ↑A → ↑A ⊕ ↑B)
         · simp only [glueVal, dif_pos h]
           refine relCochain_vanish_range a _ ?_
           rw [Equiv.apply_symm_apply]
           rintro x ⟨t, rfl⟩
-          have hx : (Sum.inl (factorLeft ((sumSpace A B).toSSetObjEquiv
+          have hx : (Sum.inl (factorLeft ((sumSpace A B).toSSetObjEquivStd
               (op (SimplexCategory.mk n)) σ) h t) : ↑A ⊕ ↑B) ∈ sumSet A B S₁ S₂ := by
             rw [inl_factorLeft]; exact hrange ⟨t, rfl⟩
           rcases hx with ⟨y, hy, hyeq⟩ | ⟨y, hy, hyeq⟩
           · rw [Sum.inl.injEq] at hyeq; exact hyeq ▸ hy
           · exact absurd hyeq (Sum.inr_ne_inl)
         · have hR := (continuous_to_sum_factor
-            ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ)).resolve_left h
+            ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)).resolve_left h
           simp only [glueVal, dif_neg h]
           refine relCochain_vanish_range b _ ?_
           rw [Equiv.apply_symm_apply]
           rintro x ⟨t, rfl⟩
-          have hx : (Sum.inr (factorRight ((sumSpace A B).toSSetObjEquiv
+          have hx : (Sum.inr (factorRight ((sumSpace A B).toSSetObjEquivStd
               (op (SimplexCategory.mk n)) σ) hR t) : ↑A ⊕ ↑B) ∈ sumSet A B S₁ S₂ := by
             rw [inr_factorRight]; exact hrange ⟨t, rfl⟩
           rcases hx with ⟨y, hy, hyeq⟩ | ⟨y, hy, hyeq⟩

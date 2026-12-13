@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularRelativeCohomologyMod2
 import SKEFTHawking.SingularExcisionIso
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.F (w₂-foundation, PD6f-c4-S0) — the cochain MV split (explicit cohomology snake δ, brick 1)
@@ -65,9 +66,9 @@ theorem cochainSplit_compl_mem_relCochains (U V : Set ↑X) (n : ℕ) (ω : Sing
         · have hcU : cochainSplit U n ω (simplexIncl V n τ) = 0 := if_pos hin
           rw [hcU, sub_zero]
           obtain ⟨τ'', hτ''⟩ := hin
-          have hsubV : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ V := by
+          have hsubV : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ V := by
             rw [simplexIncl_range_subset_iff V V τ]; exact fun x _ => x.2
-          have hsubU : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ U := by
+          have hsubU : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ U := by
             rw [← hτ'', simplexIncl_range_subset_iff U U τ'']; exact fun x _ => x.2
           have hmem : Finsupp.single (simplexIncl V n τ) (1 : ZMod 2) ∈ subspaceChains (U ∩ V) n :=
             single_mem_subspaceChains_of_subordinate (Set.subset_inter hsubU hsubV)

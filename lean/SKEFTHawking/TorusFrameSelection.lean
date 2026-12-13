@@ -1,4 +1,5 @@
 import SKEFTHawking.SurfaceFrameClosing
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Which enhancement passes the product-frame test?
@@ -28,7 +29,7 @@ theorem circleEdge_wind (m : ℤ) : windMap (circleEdge m) = m := by
   simp [angleEdge]
 
 def productEdge (m n : ℤ) : Edge :=
-  (TwoTorus.toSSetObjEquiv (op (SimplexCategory.mk 1))).symm
+  (TwoTorus.toSSetObjEquivStd (op (SimplexCategory.mk 1))).symm
     ((c2s.comp (circleEdge m)).prodMk (c2s.comp (circleEdge n)))
 
 theorem productEdge_apply (m n : ℤ) (d : Parameter) :

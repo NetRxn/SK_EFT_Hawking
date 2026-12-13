@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.SingularExcisionPushforward
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Functoriality of singular ℤ/2 homology
@@ -26,8 +27,8 @@ realization `σ : Δⁿ → X` by `φ` to get `φ ∘ σ : Δⁿ → Y`. -/
 noncomputable def mapSimplex {X Y : TopCat} {n : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     (TopCat.toSSet.obj Y).obj (op (SimplexCategory.mk n)) :=
-  (Y.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
-    (φ.comp (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ))
+  (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
+    (φ.comp (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ))
 
 /-- **The pushforward chain map** `φ_# : Cₙ(X) → Cₙ(Y)`, the linear extension of `mapSimplex φ`. -/
 noncomputable def mapChain {X Y : TopCat} (φ : C(↑X, ↑Y)) (n : ℕ) :
@@ -44,7 +45,7 @@ composing by `φ` commutes with the simplicial face. -/
 theorem face_mapSimplex {X Y : TopCat} {n : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) (i : Fin (n + 2)) :
     face i (mapSimplex φ σ) = mapSimplex φ (face i σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
   simp only [mapSimplex, toSSetObjEquiv_face, Equiv.apply_symm_apply]
   rfl
 
@@ -72,7 +73,7 @@ theorem chainBoundary_mapChain {X Y : TopCat} {n : ℕ} (φ : C(↑X, ↑Y))
 theorem mapSimplex_comp {X Y Z : TopCat} {n : ℕ} (ψ : C(↑Y, ↑Z)) (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     mapSimplex (ψ.comp φ) σ = mapSimplex ψ (mapSimplex φ σ) := by
-  apply (Z.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  apply (Z.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
   simp only [mapSimplex, Equiv.apply_symm_apply]
   rfl
 

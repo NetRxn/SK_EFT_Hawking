@@ -149,7 +149,7 @@ theorem exists_subspace_re_inner_le {𝕜 : Type*} {E : Type*} [RCLike 𝕜] [No
   refine ⟨Submodule.span 𝕜 (⇑(hT.eigenvectorBasis hn) ''
     ((Finset.univ.filter (fun i : Fin n => m ≤ (i : ℕ))) : Set (Fin n))), ?_, fun v hv => ?_⟩
   · rw [finrank_eigenspace_span]
-    have h := Finset.filter_card_add_filter_neg_card_eq_card (s := (Finset.univ : Finset (Fin n)))
+    have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
       (p := fun i : Fin n => m ≤ (i : ℕ))
     rw [Finset.card_univ, Fintype.card_fin] at h
     have hneg : (Finset.univ.filter (fun i : Fin n => ¬ m ≤ (i : ℕ))).card = m := by
@@ -176,7 +176,7 @@ theorem exists_mem_re_inner_le {𝕜 : Type*} {E : Type*} [RCLike 𝕜] [NormedA
     ((Finset.univ.filter (fun i : Fin n => m ≤ (i : ℕ))) : Set (Fin n))) with hWbot
   have hWdim : Module.finrank 𝕜 Wbot = n - m := by
     rw [hWbot, finrank_eigenspace_span]
-    have h := Finset.filter_card_add_filter_neg_card_eq_card (s := (Finset.univ : Finset (Fin n)))
+    have h := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Fin n)))
       (p := fun i : Fin n => m ≤ (i : ℕ))
     rw [Finset.card_univ, Fintype.card_fin] at h
     have hneg : (Finset.univ.filter (fun i : Fin n => ¬ m ≤ (i : ℕ))).card = m := by

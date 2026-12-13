@@ -217,7 +217,7 @@ theorem intervalConfigurationUnitary_symm_ae (l r : ℝ)
     (ψ : ConfigurationHilbert l r 1) :
     ((intervalConfigurationUnitary l r).symm ψ : ℝ → ℂ)
       =ᵐ[intervalMeasure l r] fun x ↦ ψ (fun _ ↦ x) := by
-  rw [intervalConfigurationUnitary, pullbackUnitary_symm_apply]
+  erw [intervalConfigurationUnitary, pullbackUnitary_symm_apply]
   exact pullbackUnitary_ae _ _ ψ
 
 /-- There is no symmetry constraint at N=1: every permutation is the identity. -/

@@ -227,7 +227,7 @@ candidate tactics, pick the winner → 5. write it, repeat from 3 → 6. when
 - **For hard proofs, read the relevant `Lit-Search/Phase-*/` deep-research file directly**
   — never delegate depth-reading to a subagent (summaries lose load-bearing coefficient
   identities / sector architectures). Subagents are fine for breadth scans.
-- Aristotle runs on Lean/Mathlib 4.28.0; we run 4.32.x → use sparingly, only after the
+- Aristotle runs on Lean/Mathlib 4.28.0; we run 4.36.0 → use sparingly, only after the
   MCP loop is exhausted and the sorry is decomposed to ≤12-term targets. User gets
   first & last call on submissions.
 

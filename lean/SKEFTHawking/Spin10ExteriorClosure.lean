@@ -186,7 +186,7 @@ theorem vacuum_of_nonzero {W : Submodule ℂ State}
     simpa [Mode] using Finset.card_le_univ s.val
   generalize 5 = n at bound
   induction n using Nat.strong_induction_on generalizing v with
-  | h n ih =>
+  | ind n ih =>
     by_cases hs : ∀ s, v s ≠ 0 → s = empty
     · exact vacuum_of_support hw hv hs
     push Not at hs

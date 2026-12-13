@@ -27,6 +27,7 @@ import Mathlib
 import SKEFTHawking.SingularHomotopyInvarianceInt
 import SKEFTHawking.SingularRelativeFunctorialityInt
 import SKEFTHawking.SingularLocalModelChart
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open SKEFTHawking.SingularHomologyInt
@@ -51,8 +52,8 @@ realises inside `B` — its realisation is `H ∘ (σ∘α i, β i)`, pointwise 
 theorem range_realize_prismSimplex {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
     {A : Set ↑X} {B : Set ↑Y} (hH : ∀ a ∈ A, ∀ t : unitInterval, H (a, t) ∈ B)
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n)))
-    (hσ : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ A) (i : Fin (n + 1)) :
-    Set.range (Y.toSSetObjEquiv (op (SimplexCategory.mk (n + 1))) (prismSimplex H σ i)) ⊆ B := by
+    (hσ : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ A) (i : Fin (n + 1)) :
+    Set.range (Y.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1))) (prismSimplex H σ i)) ⊆ B := by
   rw [prismSimplex, Equiv.apply_symm_apply]
   rintro y ⟨p, rfl⟩
   exact hH _ (hσ ⟨_, rfl⟩) _

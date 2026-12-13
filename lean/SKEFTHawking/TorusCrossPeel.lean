@@ -30,6 +30,7 @@ import SKEFTHawking.CircleWindingCocycle
 import SKEFTHawking.SingularHomotopyInvarianceInt
 import SKEFTHawking.SingularFunctorialityInt
 import SKEFTHawking.KummerTorusStep
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.TorusCrossPeel
 
@@ -213,7 +214,7 @@ theorem sndFace_prism_lo (e : SimplexCategory.mk 1 ⟶ SimplexCategory.mk (n + 1
     mapSimplex (prodSnd Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i))
       = constSimplex (arc 0) 1 := by
-  apply ((Sph 1).toSSetObjEquiv (op (SimplexCategory.mk 1))).injective
+  apply ((Sph 1).toSSetObjEquivStd (op (SimplexCategory.mk 1))).injective
   show rl (mapSimplex (prodSnd Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i)))
     = rl (constSimplex (arc 0) 1)
@@ -233,7 +234,7 @@ theorem sndFace_prism_hi (e : SimplexCategory.mk 1 ⟶ SimplexCategory.mk (n + 1
     mapSimplex (prodSnd Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i))
       = constSimplex (arc 1) 1 := by
-  apply ((Sph 1).toSSetObjEquiv (op (SimplexCategory.mk 1))).injective
+  apply ((Sph 1).toSSetObjEquivStd (op (SimplexCategory.mk 1))).injective
   show rl (mapSimplex (prodSnd Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i)))
     = rl (constSimplex (arc 1) 1)
@@ -254,7 +255,7 @@ theorem sndFace_prism_mid (e : SimplexCategory.mk 1 ⟶ SimplexCategory.mk (n + 
     mapSimplex (prodSnd Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i))
       = pathEdge (Sph 1) arc := by
-  apply ((Sph 1).toSSetObjEquiv (op (SimplexCategory.mk 1))).injective
+  apply ((Sph 1).toSSetObjEquivStd (op (SimplexCategory.mk 1))).injective
   show rl (mapSimplex (prodSnd Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i)))
     = rl (pathEdge (Sph 1) arc)
@@ -278,7 +279,7 @@ theorem fstFace_prism {k : ℕ} (φ : SimplexCategory.mk k ⟶ SimplexCategory.m
     mapSimplex (prodFst Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i))
       = (TopCat.toSSet.obj Y).map ψ.op σ := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   show rl (mapSimplex (prodFst Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i)))
     = rl ((TopCat.toSSet.obj Y).map ψ.op σ)
@@ -302,7 +303,7 @@ theorem tailFace_prism {k : ℕ} (φ : SimplexCategory.mk k ⟶ SimplexCategory.
     (hup : ∀ j, i.castSucc < (ConcreteCategory.hom φ) j) :
     (TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i)
       = mapSimplex (endAt Y (arc 1)) ((TopCat.toSSet.obj Y).map ψ.op σ) := by
-  apply ((Tor Y).toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply ((Tor Y).toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   show rl ((TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i))
     = rl (mapSimplex (endAt Y (arc 1)) ((TopCat.toSSet.obj Y).map ψ.op σ))
   rw [rl_mapOp, rl_prismSimplex, rl_mapSimplex, rl_mapOp]
