@@ -103,7 +103,7 @@ theorem not_forall_latticeSig_neg16 :
   obtain ⟨o⟩ := SKEFTHawking.KummerK3SeamTransport.nonempty_intOrientation_kummerK3_uncond
   have h1 := h o
   have h2 := h (IntOrientation.smulOdd o (⟨-1, by ring⟩ : Odd (-1 : ℤ)))
-  rw [kummerK3Gram_smulOdd, neg_one_zsmul, latticeSig_neg, h1] at h2
+  erw [kummerK3Gram_smulOdd, neg_one_zsmul, latticeSig_neg, h1] at h2
   omega
 
 /-- **`hgram` IS FALSE** — the K10 span's obligation as published. It implies `pdInput`

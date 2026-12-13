@@ -18,15 +18,18 @@ def angleEdge (m : ℤ) : C(Parameter, ℝ) :=
   ⟨fun d ↦ m * (2 * Real.pi) * (d : Fin 2 → ℝ) 1,
     continuous_const.mul ((continuous_apply (1 : Fin 2)).comp continuous_subtype_val)⟩
 
+private theorem angleEdge_apply (m : ℤ) (d : Parameter) :
+    angleEdge m d = m * (2 * Real.pi) * (d : Fin 2 → ℝ) 1 := rfl
+
 def circleEdge (m : ℤ) : C(Parameter, Circle) := Circle.exp.comp (angleEdge m)
 
 theorem circleEdge_closed (m : ℤ) : circleEdge m v1 = circleEdge m v0 := by
-  simp [circleEdge, angleEdge]
+  simp [circleEdge, angleEdge_apply]
 
 theorem circleEdge_wind (m : ℤ) : windMap (circleEdge m) = m := by
   apply windMap_eq_of_char _ (angleEdge m) rfl
   rw [circleEdge_closed, sub_self, sub_zero]
-  simp [angleEdge]
+  simp [angleEdge_apply]
 
 def productEdge (m n : ℤ) : Edge :=
   (TwoTorus.toSSetObjEquivStd (op (SimplexCategory.mk 1))).symm
