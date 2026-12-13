@@ -5349,6 +5349,61 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/293',
     },
+    'bare-spin4-word-is-signed-meridian-return': {
+        'fork_id': 'bare-spin4-word-is-signed-meridian-return',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSymbol.Semicircle.no_link',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals '
+            'either signed axis-3 meridian return. False. The return has a nonzero off-diagonal '
+            'block. An additional odd Clifford factor is outside this restriction.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
+    'meridian-conjugation-determines-closed-phase': {
+        'fork_id': 'meridian-conjugation-determines-closed-phase',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'One function of the conjugation action of the axis-3 meridian return on complex '
+            'four by four matrices recovers the round closed eta phase for both lifts. False. '
+            'The actions agree while the phases differ.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
+    'single-meridian-matrix-invariant-determines-phase': {
+        'fork_id': 'single-meridian-matrix-invariant-determines-phase',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the '
+            'round closed eta phase for both lifts. False. A Spin(4) frame change exchanges the '
+            'two matrices. An ordered Clifford reference transformed together with the return '
+            'supplies extra data.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
+    'uniform-scalar-source-interval-at-small-coupling': {
+        'fork_id': 'uniform-scalar-source-interval-at-small-coupling',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For the finite scalar polynomial with the specified continuous coefficient '
+            'functions and zero-coupling data, some fixed positive source interval starting at '
+            'zero is free of roots for all sufficiently small nonzero real couplings. False. '
+            'Every such open interval eventually contains a root. This is conditional on the '
+            'coefficient data and makes no assertion about varying volume at fixed coupling.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
