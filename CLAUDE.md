@@ -266,7 +266,7 @@ A ruthless post-wave review remains mandatory.
 - **Densities** are quasi-1D linear densities [m⁻¹], not 3D.
 - **Visualization:** Plotly only (not matplotlib); colorblind-accessible blue/amber.
 - **Formula provenance:** every `formulas.py` entry references its Lean theorem + Aristotle run ID.
-- **Mathlib pin:** `lean/lakefile.toml` (`81a5d257`, the v4.32.0 tag; toolchain `leanprover/lean4:v4.32.0`). Mathlib, PhysLib (`c4843367`), the REPL dep and the toolchain move as ONE matched set — never bump one alone.
+- **Mathlib pin:** `lean/lakefile.toml` (`fc4f59e5`, the v4.36.0 tag; toolchain `leanprover/lean4:v4.36.0`). Mathlib, PhysLib (`75b21373`), the REPL dep and the toolchain move as ONE matched set — never bump one alone.
 - **pytest:** `pythonpath = ["."]`.
 - **Dependencies: if we import it, we declare it.** An undeclared import works only while
   some *other* package happens to pull it in, and `uv lock --upgrade` can drop that carrier

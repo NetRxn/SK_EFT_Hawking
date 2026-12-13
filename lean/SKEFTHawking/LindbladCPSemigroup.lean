@@ -44,7 +44,7 @@ lemma posSemidef_of_tendsto {A : ℕ → Matrix n n ℂ} {L : Matrix n n ℂ}
   · have hcont : Continuous (fun B : Matrix n n ℂ =>
         x.sum fun i xi => x.sum fun j xj => star xi * B i j * xj) := by
       simp only [Finsupp.sum]
-      exact continuous_finset_sum _ fun i _ => continuous_finset_sum _ fun j _ => by fun_prop
+      exact continuous_finsetSum _ fun i _ => continuous_finsetSum _ fun j _ => by fun_prop
     exact ge_of_tendsto' ((hcont.tendsto L).comp hA) fun k => (hpsd k).2 x
 
 variable {A B : Type*} [Fintype A] [Fintype B] [DecidableEq A] [DecidableEq B]

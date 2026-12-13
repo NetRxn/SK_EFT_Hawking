@@ -30,11 +30,11 @@ def haldaneMeshPhase {n : ℕ} (i : Fin n) : ℚ := (2 * (i.val : ℚ) + 1) / (n
 def haldaneMeshRadius (n : ℕ) : ℚ := haldanePiUpper / (n : ℚ)
 
 /-- Closed fundamental momentum rectangle in the Haldane chart. -/
-def haldaneFundamentalRectangle : Set (ℝ × ℝ) :=
+noncomputable def haldaneFundamentalRectangle : Set (ℝ × ℝ) :=
   Set.Icc 0 (2 * Real.pi) ×ˢ Set.Icc 0 (2 * Real.pi)
 
 /-- Closed mesh cell centered at the indicated regular grid point. -/
-def haldaneMeshCell {n : ℕ} (i j : Fin n) : Set (ℝ × ℝ) :=
+noncomputable def haldaneMeshCell {n : ℕ} (i j : Fin n) : Set (ℝ × ℝ) :=
   hemisphereCell (haldaneChartCenter (haldaneMeshPhase i) (haldaneMeshPhase j))
     (haldaneMeshRadius n : ℝ)
 

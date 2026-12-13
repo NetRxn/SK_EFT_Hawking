@@ -38,7 +38,10 @@ inductive DZ2Simple : Type where
   | trivSign   -- (0, -1): trivial class, sign irrep
   | flipTriv   -- (1, +1): nontrivial class, trivial irrep
   | flipSign   -- (1, -1): nontrivial class, sign irrep
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for DZ2Simple
 
 theorem dz2_simple_count : Fintype.card DZ2Simple = 4 := by decide
 

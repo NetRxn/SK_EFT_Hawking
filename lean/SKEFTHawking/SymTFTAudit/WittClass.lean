@@ -377,7 +377,8 @@ theorem WittClass.toInvariant_surjective :
   -- For w : ZMod 24, (w.val : ℤ) cast back gives w.
   show ((((w.val : ℕ) : ℤ) : ZMod 24) : WittInvariant) = w
   show (((w.val : ℕ) : ℤ) : ZMod 24) = w
-  simp [ZMod.natCast_val, ZMod.cast_id]
+  rw [Int.cast_natCast]
+  exact ZMod.natCast_zmod_val w
 
 /-- The Standard Model 3-generation case is the trivial Witt class.
 

@@ -227,9 +227,7 @@ lemma IsSelfAdjoint.surjective_sub_I_smul [CompleteSpace H] {A : H →ₗ.[ℂ] 
     rw [← hLapp x, inner_eq_zero_symm]
     exact (Submodule.mem_orthogonal _ _).mp hy (L x) (LinearMap.mem_range_self L x)
   have hKclosed : IsClosed ((LinearMap.range L : Submodule ℂ H) : Set H) := by
-    convert IsSelfAdjoint.isClosed_range_sub_I_smul hA hμ using 2
-    ext w
-    simp only [SetLike.mem_coe, LinearMap.mem_range, Set.mem_setOf_eq, hLapp]
+    exact IsSelfAdjoint.isClosed_range_sub_I_smul hA hμ
   have hKtop : LinearMap.range L = ⊤ := by
     have hcl : (LinearMap.range L).topologicalClosure = ⊤ :=
       Submodule.topologicalClosure_eq_top_iff.mpr hKbot
@@ -320,7 +318,7 @@ noncomputable def resolventEquiv [CompleteSpace H] {A : H →ₗ.[ℂ] H} (hA : 
 lemma resolventEquiv_apply [CompleteSpace H] {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     {μ : ℝ} (hμ : μ ≠ 0) (w : A.domain) :
     (resolventEquiv hA hμ) w = (A w : H) - (Complex.I * (μ : ℂ)) • (w : H) := by
-  simp [resolventEquiv, LinearMap.sub_apply, LinearMap.smul_apply, LinearPMap.toFun_eq_coe]
+  rfl
 
 /-- The resolvent `R = (A - iμ)⁻¹` recovers its argument: `A (R z) - iμ·(R z) = z`. -/
 lemma resolventEquiv_symm_apply [CompleteSpace H] {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
@@ -442,7 +440,8 @@ PhysLib's `kineticOperator` lives on the Schwartz core, so it is only *essential
 **closure** `T̄ = kineticOperator.closure` is the self-adjoint kinetic energy (`hkin`). Given that and a
 symmetric potential `V` relatively `T̄`-bounded with bound `a < 1`, the self-adjoint Hamiltonian
 realization `T̄ + V` is self-adjoint. The molecular Coulomb Hamiltonian is the instance at `d = 3N`. -/
-theorem spaceDQuantumSystem_hamiltonian_isSelfAdjoint (Q : QuantumMechanics.SpaceDQuantumSystem)
+theorem spaceDQuantumSystem_hamiltonian_isSelfAdjoint {d : ℕ}
+    (Q : QuantumMechanics.SpaceDQuantumSystem d)
     (hkin : IsSelfAdjoint Q.kineticOperator.closure) (hpot : IsSymmetricPMap Q.potentialOperator)
     {a b : ℝ} (ha0 : 0 ≤ a) (ha : a < 1) (hb : 0 ≤ b)
     (hrel : IsRelBounded Q.kineticOperator.closure Q.potentialOperator a b) :
@@ -468,8 +467,7 @@ open QuantumMechanics in
 and the molecular Coulomb potential. Its `hamiltonianOperator = kineticOperator + potentialOperator`
 is the molecular Schrödinger operator. -/
 noncomputable def molecularSystem (N : ℕ) (m : ℝ) (hm : 0 < m) (nuclei : Finset (Space 3 × ℝ)) :
-    QuantumMechanics.SpaceDQuantumSystem where
-  d := 3 * N
+    QuantumMechanics.SpaceDQuantumSystem (3 * N) where
   m := m
   hm := hm
   potential := molecularCoulombPotential nuclei
@@ -498,11 +496,14 @@ measurable since the position maps are continuous and division on `ℝ` is measu
 lemma molecularCoulombPotential_measurable {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) :
     Measurable (molecularCoulombPotential (N := N) nuclei) := by
   unfold molecularCoulombPotential
-  refine (Finset.measurable_sum _ fun i _ => ?_).neg.add (Finset.measurable_sum _ fun i _ => ?_)
-  · exact Finset.measurable_sum _ fun p _ =>
-      measurable_const.div (((electronPos_continuous i).sub continuous_const).norm).measurable
-  · exact Finset.measurable_sum _ fun j _ =>
-      measurable_const.div
+  apply Measurable.fun_add
+  · apply Measurable.fun_neg
+    refine Finset.measurable_sum _ fun i _ => ?_
+    exact Finset.measurable_sum _ fun p _ =>
+      measurable_const.fun_div (((electronPos_continuous i).sub continuous_const).norm).measurable
+  · refine Finset.measurable_sum _ fun i _ => ?_
+    exact Finset.measurable_sum _ fun j _ =>
+      measurable_const.fun_div
         (((electronPos_continuous i).sub (electronPos_continuous j)).norm).measurable
 
 open QuantumMechanics in

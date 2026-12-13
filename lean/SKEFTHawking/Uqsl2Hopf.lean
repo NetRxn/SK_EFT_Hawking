@@ -155,7 +155,7 @@ private theorem uq_KFEK_sub :
       have h1 : uqK k * uqF k * uqE k = (algebraMap (LaurentPolynomial k) (Uqsl2 k) (T (-2))) * uqF k * uqK k * uqE k := by
         rw [ ← uq_KF ] ;
       have h2 : uqK k * uqE k = (algebraMap (LaurentPolynomial k) (Uqsl2 k) (T 2)) * uqE k * uqK k := by
-        grind +suggestions;
+        exact uq_KE k
       simp_all +decide [ mul_assoc, mul_comm, mul_left_comm ];
       rw [ show uqK k * uqKinv k = 1 from uq_K_mul_Kinv k ] ; ring;
       nontriviality;
@@ -302,7 +302,6 @@ private theorem comulFreeAlg_Serre :
     rw [ map_mul ];
     rw [ map_sub ];
     congr! 2;
-    convert ( comulFreeAlg k ).commutes _;
   · erw [ map_sub ];
     exact congr_arg₂ _ ( comulFreeAlg_ι k _ ) ( comulFreeAlg_ι k _ )
 
@@ -1072,11 +1071,10 @@ theorem antipode_squared_is_ad_K (x : Uqsl2 k) :
       show (antipodeUq k) ((antipodeUq k) (uqF k)) = uqK k * uqF k * uqKinv k
       rw [antipode_F, hneg, hanti, antipode_F, antipode_K]
       grind
-    · simp +decide [ uqsl2Mk, antipode_K, antipode_Kinv ];
-      erw [ show ( RingQuot.mkAlgHom k[T;T⁻¹] ( ChevalleyRel k ) ) ( FreeAlgebra.ι k[T;T⁻¹] Uqsl2Gen.K ) = uqK k from rfl ] ; simp +decide [ antipode_K, antipode_Kinv ];
-      rw [ mul_assoc, uq_K_mul_Kinv, mul_one ];
-    · erw [ show ( uqsl2Mk k ) ( FreeAlgebra.ι k[T;T⁻¹] Uqsl2Gen.Kinv ) = uqKinv k from rfl ] ; simp +decide [ antipode_Kinv, antipode_K ] ;
-      rw [ uq_K_mul_Kinv, one_mul ];
+    · change antipodeUq k (antipodeUq k (uqK k)) = uqK k * uqK k * uqKinv k
+      rw [antipode_K, antipode_Kinv, mul_assoc, uq_K_mul_Kinv, mul_one]
+    · change antipodeUq k (antipodeUq k (uqKinv k)) = uqK k * uqKinv k * uqKinv k
+      rw [antipode_Kinv, antipode_K, uq_K_mul_Kinv, one_mul]
   obtain ⟨ y, rfl ⟩ := RingQuot.mkAlgHom_surjective ( LaurentPolynomial k ) ( ChevalleyRel k ) x;
   induction' y using FreeAlgebra.induction with x ihx y ihy z ihz;
   · -- Since the antipode is an algebra homomorphism, we can apply it to the algebra map.
@@ -1119,13 +1117,12 @@ theorem counit_comp_antipode (x : Uqsl2 k) :
   induction x using FreeAlgebra.induction;
   · unfold antipodeUq; simp +decide [ antipodeUq_one ] ;
   · rename_i x;
-    rcases x with ( _ | _ | _ | _ );
-    · erw [ show ( RingQuot.mkAlgHom k[T;T⁻¹] ( ChevalleyRel k ) ) ( FreeAlgebra.ι k[T;T⁻¹] Uqsl2Gen.E ) = uqE k from rfl ];
-      rw [ antipode_E ];
-      grind +suggestions;
-    · erw [ show ( RingQuot.mkAlgHom k[T;T⁻¹] ( ChevalleyRel k ) ) ( FreeAlgebra.ι k[T;T⁻¹] Uqsl2Gen.F ) = uqF k from rfl ];
-      rw [ antipode_F ];
-      grind +suggestions;
+    have hneg (a : Uqsl2 k) : counitUq k (-a) = -(counitUq k a) := map_neg (counitUq k) a
+    rcases x with ( _ | _ | _ | _ )
+    · change counitUq k (antipodeUq k (uqE k)) = counitUq k (uqE k)
+      rw [antipode_E, hneg, map_mul, counit_E, zero_mul, neg_zero]
+    · change counitUq k (antipodeUq k (uqF k)) = counitUq k (uqF k)
+      rw [antipode_F, hneg, map_mul, counit_F, mul_zero, neg_zero]
     · show (counitUq k) ((antipodeUq k) (uqK k)) = (counitUq k) (uqK k)
       rw [antipode_K, counit_K, counit_Kinv]
     · erw [ show ( RingQuot.mkAlgHom k[T;T⁻¹] ( ChevalleyRel k ) ) ( FreeAlgebra.ι k[T;T⁻¹] Uqsl2Gen.Kinv ) = uqKinv k from rfl ] ; simp +decide [ antipode_Kinv ];

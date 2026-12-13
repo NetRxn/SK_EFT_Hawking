@@ -122,7 +122,9 @@ def S : Matrix (Fin 6) (Fin 6) QCyc15 :=
      sB, sI, sI, sB, sB, sI]
 
 /-- S-matrix symmetry: S = Sᵀ. -/
-theorem S_eq_transpose : ∀ i j : Fin 6, S i j = S j i := by native_decide
+theorem S_eq_transpose : ∀ i j : Fin 6, S i j = S j i := by
+  intro i j
+  fin_cases i <;> fin_cases j <;> rfl
 
 /-! ## 3. T-matrix diagonal entries -/
 

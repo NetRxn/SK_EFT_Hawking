@@ -61,7 +61,7 @@ noncomputable def inducedCohomology (f : Y ⟶ X) (n : ℕ) :
     (by
       intro gc hgc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hgc
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
@@ -100,15 +100,17 @@ theorem inducedCochainₗ_comp {Z : TopCat} (g : Z ⟶ Y) (f : Y ⟶ X) (n : ℕ
 @[simp] theorem inducedCohomology_id (n : ℕ) : inducedCohomology (𝟙 X) n = LinearMap.id := by
   ext x
   obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [inducedCohomology_mk, LinearMap.id_apply]
-  congr 1
+  apply congrArg Submodule.Quotient.mk
+  apply Subtype.ext
+  exact LinearMap.congr_fun (inducedCochainₗ_id n) gc.1
 
 /-- `(g ≫ f)* = f* ∘ g*` on cohomology (contravariant functoriality). -/
 theorem inducedCohomology_comp {Z : TopCat} (g : Z ⟶ Y) (f : Y ⟶ X) (n : ℕ) :
     inducedCohomology (g ≫ f) n = (inducedCohomology g n).comp (inducedCohomology f n) := by
   ext x
   obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [inducedCohomology_mk, LinearMap.comp_apply, inducedCohomology_mk, inducedCohomology_mk]
-  congr 1
+  apply congrArg Submodule.Quotient.mk
+  apply Subtype.ext
+  exact LinearMap.congr_fun (inducedCochainₗ_comp g f n) gc.1
 
 end SKEFTHawking.SingularCohomologyMod2

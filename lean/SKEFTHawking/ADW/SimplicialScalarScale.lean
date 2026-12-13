@@ -57,15 +57,14 @@ private def test (c w : ℝ) : ℝ :=
     p.E w * c^3 * w^2 + p.G w * c^2 * w + p.C w * c + p.H w
 
 private theorem test_cont (c : ℝ) : ContinuousAt (p.test c) 0 := by
-  unfold test
-  have := p.contA
-  have := p.contB
-  have := p.contD
-  have := p.contE
-  have := p.contG
-  have := p.contC
-  have := p.contH
-  fun_prop
+  have hw : ContinuousAt (fun w : ℝ => w) 0 := continuousAt_id
+  exact (((((((continuousAt_const (y := c^7)).mul (hw.pow 6)).add
+    ((p.contA.mul continuousAt_const).mul (hw.pow 5))).add
+    ((p.contB.mul continuousAt_const).mul (hw.pow 4))).add
+    ((p.contD.mul continuousAt_const).mul (hw.pow 3))).add
+    ((p.contE.mul continuousAt_const).mul (hw.pow 2))).add
+    ((p.contG.mul continuousAt_const).mul hw)).add
+    (p.contC.mul continuousAt_const) |>.add p.contH
 
 private theorem test_eq (c w : ℝ) : p.F w (c*w) = p.test c w * w := by
   unfold F test

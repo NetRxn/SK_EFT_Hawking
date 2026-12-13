@@ -32,7 +32,7 @@ theorem coframe_mul_dualFrame (c A B r : ℝ) (hc : 0 < c) (hr : 0 < r) :
     coframeMatrix c A B r * dualFrameMatrix c A B r = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [Matrix.mul_apply,
+    simp (config := { decide := true }) [↓Matrix.mul_apply,
       Fin.sum_univ_four, coframeMatrix, dualFrameMatrix, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.vecHead, Matrix.vecTail] <;>
@@ -43,7 +43,7 @@ theorem dualFrame_mul_coframe (c A B r : ℝ) (hc : 0 < c) (hr : 0 < r) :
     dualFrameMatrix c A B r * coframeMatrix c A B r = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [Matrix.mul_apply,
+    simp (config := { decide := true }) [↓Matrix.mul_apply,
       Fin.sum_univ_four, coframeMatrix, dualFrameMatrix, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.vecHead, Matrix.vecTail] <;>

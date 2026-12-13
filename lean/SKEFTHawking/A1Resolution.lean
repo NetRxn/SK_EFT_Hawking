@@ -353,7 +353,10 @@ theorem P4_invertible : P4 * P4_inv = 1 := by decide +kernel
 
 /-- rank(d₄) = 9 (9 nonzero rows in rref₄). -/
 theorem d4_rank_9 : ∀ i : Fin 16, (9 ≤ i.val) →
-    (∀ j : Fin 24, rref4 i j = 0) := by decide +kernel
+    (∀ j : Fin 24, rref4 i j = 0) := by
+  intro i hi j
+  simp only [rref4, Matrix.of_apply]
+  split <;> first | rfl | omega
 
 -- d₅ RREF witness: P₅ × d₅ = rref₅ with rank 15
 def P5 : Matrix (Fin 24) (Fin 24) F2 := Matrix.of fun k i =>
@@ -396,7 +399,10 @@ theorem P5_invertible : P5 * P5_inv = 1 := by decide +kernel
 
 /-- rank(d₅) = 15 (15 nonzero rows in rref₅). -/
 theorem d5_rank_15 : ∀ i : Fin 24, (15 ≤ i.val) →
-    (∀ j : Fin 32, rref5 i j = 0) := by decide +kernel
+    (∀ j : Fin 32, rref5 i j = 0) := by
+  intro i hi j
+  simp only [rref5, Matrix.of_apply]
+  split <;> first | rfl | omega
 
 /-! Exactness from kernel cardinalities (d₁-d₃) and RREF ranks (d₄-d₅):
   P₀: rank(ε)=1, rank(d₁)=7. dim(P₀)=8. 1+7=8. ✓

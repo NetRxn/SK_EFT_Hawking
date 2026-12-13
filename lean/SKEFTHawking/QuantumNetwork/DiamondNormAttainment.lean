@@ -166,7 +166,7 @@ each continuous in finite dimension). -/
 theorem continuous_krausMap {m : ℕ} (K : Fin m → Matrix ι ι ℂ) :
     Continuous (krausMap K) := by
   unfold krausMap
-  exact continuous_finset_sum _ fun k _ => by fun_prop
+  exact continuous_finsetSum _ fun k _ => by fun_prop
 
 /-- The **maximally mixed state** `(card ι)⁻¹ • 1` is a density operator (when the index is
 nonempty), giving a witness that the density-operator set is nonempty. -/

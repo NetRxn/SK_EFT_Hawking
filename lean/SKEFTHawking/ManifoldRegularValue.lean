@@ -105,7 +105,7 @@ omit [FiniteDimensional ℝ E] in
 theorem localRep_hasStrictFDerivAt {f : M → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ⊤ f) (p : M) :
     HasStrictFDerivAt (localRep (I := I) f p)
       (fderiv ℝ (localRep (I := I) f p) (extChartAt I p p)) (extChartAt I p p) :=
-  (localRep_contDiffAt hf p).hasStrictFDerivAt (by norm_num)
+  (localRep_contDiffAt hf p).hasStrictFDerivAt_fderiv (by norm_num)
 
 omit [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ⊤ M] in
 /-- At a zero-locus point `p`, the local representative vanishes at the chart point:
@@ -441,7 +441,7 @@ theorem mem_mLevelChartKer_source_self (p : mZeroLocus f) :
 /-- **Every point of the manifold level set lies in the source of its own Euclidean chart** — the
 charted-space covering condition. -/
 theorem mem_mLevelChartE_source (p : mZeroLocus f) : p ∈ (mLevelChartE f hf hsub p).source := by
-  rw [mLevelChartE, OpenPartialHomeomorph.transHomeomorph_source, mLevelChartKerR,
+  erw [mLevelChartE, OpenPartialHomeomorph.transHomeomorph_source, mLevelChartKerR,
     OpenPartialHomeomorph.restrOpen_source]
   refine ⟨mem_mLevelChartKer_source_self f hf hsub p,
     mem_mLevelChartKer_source_self f hf hsub p, ?_⟩
@@ -569,7 +569,7 @@ theorem mLevelChartE_symm_apply (p : mZeroLocus f) (v : euclideanModel E)
       ((kerEquivEuclidean (fderiv ℝ (localRep (I := I) f p.1) (extChartAt I p.1 p.1))
         (hsub p.1 p.2)).symm v) : E) ∈ (extChartAt I p.1).target := by
     rw [mLevelSetChart_symm_apply f hf hsub p hv]; exact hw
-  rw [mLevelChartE, OpenPartialHomeomorph.transHomeomorph_symm_apply, Function.comp_apply,
+  erw [mLevelChartE, OpenPartialHomeomorph.transHomeomorph_symm_apply, Function.comp_apply,
     ContinuousLinearEquiv.coe_symm_toHomeomorph, mLevelChartKerR,
     OpenPartialHomeomorph.coe_restrOpen_symm, mLevelChartKer,
     OpenPartialHomeomorph.coe_trans_symm, Function.comp_apply,
@@ -580,13 +580,12 @@ theorem mLevelChartKerR_target_subset (p : mZeroLocus f) :
     (mLevelChartKerR f hf hsub p).target ⊆ mRegularKerTarget f hf hsub p := by
   intro w hw
   have hsource := (mLevelChartKerR f hf hsub p).map_target hw
-  rw [mLevelChartKerR, OpenPartialHomeomorph.restrOpen_source, OpenPartialHomeomorph.coe_restrOpen_symm,
+  erw [mLevelChartKerR, OpenPartialHomeomorph.restrOpen_source, OpenPartialHomeomorph.coe_restrOpen_symm,
     Set.mem_inter_iff, Set.mem_inter_iff, Set.mem_preimage] at hsource
   have hri := (mLevelChartKerR f hf hsub p).right_inv hw
-  rw [mLevelChartKerR, OpenPartialHomeomorph.coe_restrOpen,
-    OpenPartialHomeomorph.coe_restrOpen_symm] at hri
-  rw [hri] at hsource
-  exact hsource.2.2
+  change (mLevelChartKer f hf hsub p) ((mLevelChartKer f hf hsub p).symm w) = w at hri
+  exact hri ▸ (show (mLevelChartKer f hf hsub p) ((mLevelChartKer f hf hsub p).symm w) ∈
+    mRegularKerTarget f hf hsub p from hsource.2.2)
 
 /-- From `v ∈ (mLevelChartE p).target`, the inverse Euclidean coordinate is regular. -/
 theorem mLevelChartE_target_regular (p : mZeroLocus f) {v : euclideanModel E}
@@ -601,7 +600,7 @@ theorem mLevelChartE_target_regular (p : mZeroLocus f) {v : euclideanModel E}
 source. -/
 theorem mLevelChartE_source_mem_extChart (q : mZeroLocus f) {x : mZeroLocus f}
     (hx : x ∈ (mLevelChartE f hf hsub q).source) : x.1 ∈ (extChartAt I q.1).source := by
-  rw [mLevelChartE, OpenPartialHomeomorph.transHomeomorph_source, mLevelChartKerR,
+  erw [mLevelChartE, OpenPartialHomeomorph.transHomeomorph_source, mLevelChartKerR,
     OpenPartialHomeomorph.restrOpen_source, mLevelChartKer, OpenPartialHomeomorph.trans_source] at hx
   exact hx.1.1
 

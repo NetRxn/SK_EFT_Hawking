@@ -155,8 +155,7 @@ Verlinde for Ising: N_{11}^2 = 1 (sigma^2 contains psi).
 -/
 theorem verlinde_k2_sigma_sq_psi :
     ∑ l : Fin 3, S_k2 1 l * S_k2 1 l * S_k2 2 l / S_k2 0 l = 1 := by
-  unfold S_k2; norm_num [ Fin.sum_univ_succ ] ; ring_nf ; norm_num;
-  erw [ Matrix.cons_val_succ' ] ; norm_num
+  unfold S_k2; norm_num [ Fin.sum_univ_succ ] ; ring_nf ; norm_num
 
 /-
 Verlinde for Ising: N_{22}^0 = 1 (psi^2 = vacuum).

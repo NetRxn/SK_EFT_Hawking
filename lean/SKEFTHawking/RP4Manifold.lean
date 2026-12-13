@@ -85,13 +85,13 @@ theorem rp4Chart_apply_mk (x : S4) {s : S4} (hs : s ∈ hemi x) :
   rw [rp4Chart]
   rw [show Quotient.mk (MulAction.orbitRel ℤˣ S4) s
     = (fun y : ↥(hemi x) => Quotient.mk (MulAction.orbitRel ℤˣ S4) y.1) ⟨s, hs⟩ from rfl]
-  rw [OpenPartialHomeomorph.lift_openEmbedding_apply, OpenPartialHomeomorph.subtypeRestr_coe]
+  erw [OpenPartialHomeomorph.lift_openEmbedding_apply, OpenPartialHomeomorph.subtypeRestr_coe]
   rfl
 
 /-- The descended chart's source is the image of the hemisphere. -/
 theorem rp4Chart_source (x : S4) :
     (rp4Chart x).source = Quotient.mk (MulAction.orbitRel ℤˣ S4) '' hemi x := by
-  rw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_source,
+  erw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_source,
     OpenPartialHomeomorph.subtypeRestr_source]
   ext p
   constructor
@@ -104,16 +104,16 @@ theorem rp4Chart_source (x : S4) :
 theorem rp4Chart_symm_apply (x : S4) {t : E4} (ht : t ∈ (rp4Chart x).target) :
     (rp4Chart x).symm t = Quotient.mk (MulAction.orbitRel ℤˣ S4) ((Φ x).symm t) := by
   have ht' : t ∈ ((Φ x).subtypeRestr (⟨⟨x, mem_hemi_self x⟩⟩ : Nonempty (hemiOpens x))).target := by
-    rw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht; exact ht
+    erw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht; exact ht
   have heq := OpenPartialHomeomorph.subtypeRestr_symm_eqOn (Φ x)
     (⟨⟨x, mem_hemi_self x⟩⟩ : Nonempty (hemiOpens x)) ht'
   rw [Function.comp_apply] at heq
-  rw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_symm, Function.comp_apply, heq]
+  erw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_symm, Function.comp_apply, heq]
 
 /-- On the descended chart's target, the sphere-inverse lands in the hemisphere. -/
 theorem rp4Chart_symm_mem_hemi (x : S4) {t : E4} (ht : t ∈ (rp4Chart x).target) :
     (Φ x).symm t ∈ hemi x := by
-  rw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht
+  erw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht
   have heq := OpenPartialHomeomorph.subtypeRestr_symm_eqOn (Φ x)
     (⟨⟨x, mem_hemi_self x⟩⟩ : Nonempty (hemiOpens x)) ht
   rw [Function.comp_apply] at heq
@@ -166,7 +166,7 @@ theorem contDiff_chartSymm_coe_S4 {k : WithTop ℕ∞} (x : S4) :
 
 /-- `(rp4Chart x).target ⊆ (Φ x).target`. -/
 theorem rp4Chart_target_subset (x : S4) : (rp4Chart x).target ⊆ (Φ x).target := by
-  rw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_target]
+  erw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_target]
   exact OpenPartialHomeomorph.subtypeRestr_target_subset _ _
 
 /-- Hemisphere/antipode bookkeeping: `s ∈ hemi (-y) ↔ (-s) ∈ hemi y`. -/

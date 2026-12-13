@@ -225,7 +225,7 @@ the choice of trivialising chart. -/
 theorem coordFun_zero_iff (σ : B → c.TotalSpace) (hσ : c.IsSection σ) (i : ι) {b : B}
     (_hb : b ∈ c.baseSet i) :
     ((c.lineBundleCore).localTriv i (σ b)).2 = 0 ↔ b ∈ c.sectionZeroLocus σ := by
-  rw [mem_sectionZeroLocus, VectorBundleCore.localTriv_apply, hσ b, lineBundleCore_coordChange,
+  erw [mem_sectionZeroLocus, VectorBundleCore.localTriv_apply, hσ b, lineBundleCore_coordChange,
     coordChange_apply]
   simp only
   constructor

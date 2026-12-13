@@ -330,13 +330,11 @@ noncomputable def kroneckerRightHₗ {X : TopCat} (n : ℕ) :
   map_add' fc fc' := by
     ext x
     obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    simp only [LinearMap.add_apply, kroneckerRightH_apply_mk]
-    rw [show ((fc + fc').1 : SingularCochain X n) = fc.1 + fc'.1 from rfl, kronecker_add_left]
+    exact kronecker_add_left fc.1 fc'.1 c.1
   map_smul' s fc := by
     ext x
     obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    simp only [LinearMap.smul_apply, RingHom.id_apply, kroneckerRightH_apply_mk]
-    rw [show ((s • fc).1 : SingularCochain X n) = s • fc.1 from rfl, kronecker_smul_left]
+    exact kronecker_smul_left s fc.1 c.1
 
 /-- **The Kronecker pairing on `Hⁿ × Hₙ → ℤ/2`** — a genuine `ℤ/2`-bilinear map (the evaluation of a
 cohomology class against a homology class). Well-defined: a cocycle pairs to `0` with a boundary
@@ -352,9 +350,7 @@ noncomputable def kroneckerH {X : TopCat} (n : ℕ) :
       rw [LinearMap.mem_ker]
       ext x
       obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [LinearMap.zero_apply]
-      show kroneckerRightH fc (Submodule.Quotient.mk c) = 0
-      rw [kroneckerRightH_apply_mk]
+      change kronecker fc.1 c.1 = 0
       cases n with
       | zero =>
         rw [show coboundaryRange X 0 = ⊥ from rfl, Submodule.mem_bot,
@@ -539,11 +535,8 @@ theorem frontFace_cast {X : TopCat} {k m : ℕ}
       ≫ eqToHom (show SimplexCategory.mk (k + 1 + m) = SimplexCategory.mk (k + m + 1) by rw [h]))
       = frontBigIncl k m := by
     apply SimplexCategory.Hom.ext; ext x : 2; apply Fin.ext
-    simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, frontIncl,
-      frontBigIncl, toOrderHom_mkHom, OrderHom.coe_mk, Fin.val_castLE]
-    rw [SimplexCategory.eqToHom_toOrderHom]
-    simp only [OrderEmbedding.toOrderHom_coe, OrderIso.coe_toOrderEmbedding, Fin.castOrderIso,
-      RelIso.coe_fn_mk, Equiv.coe_fn_mk, Fin.val_cast, Fin.val_castLE]
+    rw [SimplexCategory.comp_toOrderHom, SimplexCategory.eqToHom_toOrderHom]
+    rfl
   rw [hmor]
 
 /-- Under the cast `k+m+1 → (k+1)+m`, the split-`(k+1, m)` back face of `σ` is the split-`(k, m)`
@@ -557,11 +550,8 @@ theorem backFace_cast {X : TopCat} {k m : ℕ}
       ≫ eqToHom (show SimplexCategory.mk (k + 1 + m) = SimplexCategory.mk (k + m + 1) by rw [h]))
       = backBigIncl k m := by
     apply SimplexCategory.Hom.ext; ext x : 2; apply Fin.ext
-    simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, backIncl,
-      backBigIncl, toOrderHom_mkHom, OrderHom.coe_mk]
-    rw [SimplexCategory.eqToHom_toOrderHom]
-    simp only [OrderEmbedding.toOrderHom_coe, OrderIso.coe_toOrderEmbedding, Fin.castOrderIso,
-      RelIso.coe_fn_mk, Equiv.coe_fn_mk, Fin.val_cast, Fin.val_natAdd]
+    rw [SimplexCategory.comp_toOrderHom, SimplexCategory.eqToHom_toOrderHom]
+    rfl
   rw [hmor]
 
 /-- A degree cast of a `Finsupp.single` of a simplex is the `single` of the cast simplex. -/

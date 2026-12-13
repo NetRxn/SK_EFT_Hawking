@@ -163,7 +163,7 @@ theorem uqToSmallUq_E :
     uqToSmallUq k ell (uqE k) = suqE k ell := by
   unfold uqE suqE;
   unfold uqToSmallUq;
-  simp +decide [ uqsl2Mk ]
+  erw [RingQuot.liftAlgHom_mkAlgHom_apply]
 
 /-! ## 5. Dimension and simple modules (statement-level)
 

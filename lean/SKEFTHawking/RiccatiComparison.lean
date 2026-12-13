@@ -363,7 +363,8 @@ theorem riccatiSolution_isRaychaudhuriCurve_witness :
     have h_denom_ne : (1 + (-1 : ℝ) * x / 3) ≠ 0 := ne_of_gt h_denom_pos
     refine ContinuousAt.continuousWithinAt ?_
     unfold riccatiSolution
-    exact (continuousAt_const).div (by fun_prop) h_denom_ne
+    have hc : ContinuousAt (fun t : ℝ => 1 + (-1 : ℝ) * t / 3) x := by fun_prop
+    exact continuousAt_const.div hc h_denom_ne
   hasDerivAt_interior := by
     intro lam hlam
     -- Direct computation: r(λ) = -1 / (1 + (-1)·λ/3). r'(λ) = -1/(3 (1+(-1)λ/3)²) = -r²/3.

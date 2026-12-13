@@ -29,7 +29,7 @@ noncomputable def affineSimplex {n : ℕ} (v : Fin (n + 1) → V) :
     C(stdSimplex ℝ (Fin (n + 1)), V) where
   toFun t := ∑ i, (t : Fin (n + 1) → ℝ) i • v i
   continuous_toFun := by
-    refine continuous_finset_sum _ (fun i _ => ?_)
+    refine continuous_finsetSum _ (fun i _ => ?_)
     exact (continuous_apply i |>.comp continuous_subtype_val).smul continuous_const
 
 @[simp] theorem affineSimplex_apply {n : ℕ} (v : Fin (n + 1) → V) (t : stdSimplex ℝ (Fin (n + 1))) :

@@ -232,7 +232,10 @@ theorem kinetic_schwartz_laplacian {m : ℝ} (hm : 0 < m)
 
 inductive Species
   | photon | exciton | port
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for Species
 
 variable (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 

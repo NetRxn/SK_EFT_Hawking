@@ -147,7 +147,7 @@ theorem column_cleared {M : Mat2} (hu : IsUnitaryT M) (h4 : 4 ≤ denExp (normSq
 `of` is multiplicative). -/
 theorem ωS_pow_eq (k : ℕ) : CliffordTGate.ωS ^ k = of (ZOmega.ω ^ k) := by
   induction k with
-  | zero => simp
+  | zero => simp <;> rfl
   | succ n ih =>
     rw [pow_succ, pow_succ, ih, show CliffordTGate.ωS = of ZOmega.ω from rfl, ← of_mul]
 

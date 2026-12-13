@@ -123,7 +123,10 @@ Fusion rules:
   std ⊗ std = triv ⊕ sign ⊕ std
 -/
 inductive RepS3Simple | triv | sign | std
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for RepS3Simple
 
 open RepS3Simple in
 def repS3_fusion : RepS3Simple → RepS3Simple → RepS3Simple → ℕ
@@ -198,7 +201,10 @@ It describes the anyon content of the (doubled) Fibonacci phase,
 related to the Jones polynomial at q = e^{2πi/5}.
 -/
 inductive FibSimple | one | tau
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for FibSimple
 
 def fib_fusion : FibSimple → FibSimple → FibSimple → ℕ
   | .one, x, y => if x = y then 1 else 0

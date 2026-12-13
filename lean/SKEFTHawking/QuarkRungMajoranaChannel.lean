@@ -252,7 +252,10 @@ that yields the observed mass.
 since W1 settled it). -/
 inductive NonTopQuark : Type where
   | bottom | charm | strange | down | up
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for NonTopQuark
 
 /-- PDG mass (GeV) for each non-top quark. -/
 def nonTopMass : NonTopQuark → ℝ

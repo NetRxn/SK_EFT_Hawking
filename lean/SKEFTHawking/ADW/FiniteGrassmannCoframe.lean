@@ -91,7 +91,7 @@ def bilinearAlgebra (L : Torus) : Subalgebra ℂ (Grassmann L) :=
 
 instance (L : Torus) : IsMulCommutative (bilinearAlgebra L) :=
   Algebra.isMulCommutative_adjoin ℂ (by
-    rintro _ ⟨⟨a,b⟩,rfl⟩ _ ⟨⟨c,d⟩,rfl⟩
+    rintro _ ⟨⟨a,b⟩,rfl⟩ _ ⟨⟨c,d⟩,rfl⟩ _
     exact pairs_commute L a b c d)
 
 open scoped IsMulCommutative
@@ -509,6 +509,7 @@ theorem hopping_reconstructs_coframe (L : Torus) (U : Links L) (x : Site L) (μ 
   simp only [apply_ite (bilinearMap L _ _), map_zero, ite_and]
   simp [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum,
     bilinearMap, coframe]
+  rfl
 
 /-- The trivial torus is a valid positive-extent periodic regulator. -/
 def oneSite : Torus := ⟨fun _ => 1, by simp⟩

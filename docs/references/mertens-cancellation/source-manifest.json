@@ -1,4 +1,11 @@
 {
+  "compatibility_port": {
+    "lean": "4.36.0",
+    "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "original_sha256": "82fa59c8cddbd59e438548a53f80530ec7b2487e3b7ed99bac9ffddaab4e9fff",
+    "adapted_sha256": "a1a72ad46d589acdb4ac8ff466ccbf1a4320a8797d19f64776a268f3602b5638",
+    "scope": "Proof adaptations for Mathlib API, coercion and elaboration changes. The original acceptance and source fields below refer to the archived 4.32.0 extraction."
+  },
   "revision": "a5154676af9aa3095150ee410cdda80555aa0642",
   "repository": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
   "files": [

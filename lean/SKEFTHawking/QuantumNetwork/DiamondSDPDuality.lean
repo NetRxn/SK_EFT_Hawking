@@ -1045,7 +1045,7 @@ theorem isClosed_achievableTr2 [NeZero n] (C : Matrix (Fin n × Fin n) (Fin n ×
   intro Yseq Y hmem hconv
   choose W hW hWC hYeq using hmem
   have hcontTr : Continuous fun Z : HermCarrier (Fin n) => (Z.toSA.1.trace).re :=
-    Complex.continuous_re.comp <| continuous_finset_sum _ fun i _ =>
+    Complex.continuous_re.comp <| continuous_finsetSum _ fun i _ =>
       ((continuous_apply i).comp (continuous_apply i)).comp HermCarrier.continuous_toMat
   have htends : Filter.Tendsto (fun k => ((Yseq k).toSA.1.trace).re) Filter.atTop
       (𝓝 ((Y.toSA.1.trace).re)) := (hcontTr.tendsto Y).comp hconv

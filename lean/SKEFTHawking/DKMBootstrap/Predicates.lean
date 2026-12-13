@@ -183,10 +183,8 @@ theorem dkm_conductivity_limit (p : DKMParameters) (Ω : ℝ) (hΩ : Ω ≠ 0) :
     dkm_denom_pos p Ω 0 (Or.inl hΩ)
   have hc : ContinuousAt
       (fun k : ℝ ↦ p.χ * p.D * Ω^2 / (Ω^2 + (p.D * k^2 - p.τ * Ω^2)^2)) 0 := by
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · exact ne_of_gt hd
+    have hc : Continuous (fun k : ℝ ↦ Ω^2 + (p.D * k^2 - p.τ * Ω^2)^2) := by fun_prop
+    exact continuousAt_const.div hc.continuousAt (ne_of_gt hd)
   have hv : p.χ * p.D * Ω^2 / (Ω^2 + (p.D * 0^2 - p.τ * Ω^2)^2) =
       p.χ * p.D / (1 + p.τ^2 * Ω^2) := by
     have hp : 0 < 1 + p.τ^2 * Ω^2 := by positivity
@@ -241,11 +239,11 @@ theorem dkmRetardedDenom_ne_zero_uhp (p : DKMParameters) (z : ℂ) (k : ℝ)
 /-- Complex differentiability of the actual model at every upper-half-plane point. -/
 theorem dkmGRetarded_differentiableAt (p : DKMParameters) (z : ℂ) (k : ℝ)
     (hz : 0 < z.im) : DifferentiableAt ℂ (fun w ↦ dkmGRetarded p w k) z := by
-  apply DifferentiableAt.div
-  · exact differentiableAt_const _
-  · unfold dkmRetardedDenom
+  have hd : DifferentiableAt ℂ (fun w ↦ dkmRetardedDenom p w k) z := by
+    unfold dkmRetardedDenom
     fun_prop
-  · exact dkmRetardedDenom_ne_zero_uhp p z k hz
+  exact (differentiableAt_const ((p.χ * p.D * k^2 : ℝ) : ℂ)).fun_div hd
+    (dkmRetardedDenom_ne_zero_uhp p z k hz)
 
 /-- Holomorphy of the modeled response on the open upper half-plane. This provides
 no microscopic spectral representation or contour identity for a physical response. -/

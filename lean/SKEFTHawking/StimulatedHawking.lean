@@ -122,9 +122,10 @@ theorem boseEinstein_lower_bound (x : ℝ) (hx : 0 < x) (hx1 : x ≤ 1) :
     rw [ show Real.exp x = ( Real.exp 1 ) ^ x by rw [ ← Real.exp_mul, one_mul ] ];
     -- Apply Jensen's inequality for the concave function $f(y) = y^x$ with $y = \exp(1)$.
     have h_jensen : (Real.exp 1) ^ x ≤ 1 + x * (Real.exp 1 - 1) := by
-      have := @Real.geom_mean_le_arith_mean;
-      specialize this { 0, 1 } ( fun i => if i = 0 then 1 - x else x ) ( fun i => if i = 0 then 1 else Real.exp 1 ) ; norm_num at *;
-      linarith [ this hx1 hx.le ( Real.exp_nonneg 1 ) ];
+      have hg := Real.geom_mean_le_arith_mean2_weighted (sub_nonneg.mpr hx1) hx.le
+        zero_le_one (Real.exp_nonneg 1) (sub_add_cancel 1 x)
+      rw [Real.one_rpow, one_mul] at hg
+      linarith
     nlinarith [ Real.add_one_le_exp 1 ];
   · norm_num [ hx ]
 

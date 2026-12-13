@@ -134,7 +134,7 @@ theorem qg_comul_coassoc :
       (qgComul k hdiag hsym) := by
   ext x
   rcases x with ⟨i⟩ | ⟨i⟩ | ⟨i⟩ | ⟨i⟩ <;>
-    simp only [Function.comp_apply, AlgHom.comp_apply, AlgEquiv.toAlgHom_eq_coe, AlgHom.coe_coe]
+    simp only [Function.comp_apply, AlgHom.comp_apply]
   · -- E_i
     erw [qgComul_E k hdiag hsym i]
     simp only [map_add, Algebra.TensorProduct.map_tmul, AlgHom.id_apply, map_one]
@@ -171,7 +171,7 @@ theorem qg_comul_rTensor_counit :
     (Algebra.TensorProduct.lid (QBase k) (QuantumGroup k A)).symm := by
   ext x
   rcases x with ⟨i⟩ | ⟨i⟩ | ⟨i⟩ | ⟨i⟩ <;>
-    simp only [Function.comp_apply, AlgHom.comp_apply, AlgEquiv.toAlgHom_eq_coe, AlgHom.coe_coe]
+    simp only [Function.comp_apply, AlgHom.comp_apply]
   all_goals simp only [qgComul, RingQuot.liftAlgHom_mkAlgHom_apply, comulFreeAlgQG,
     FreeAlgebra.lift_ι_apply, comulOnGenQG, map_add, Algebra.TensorProduct.map_tmul,
     AlgHom.id_apply, qgCounit_E, qgCounit_F, qgCounit_K, qgCounit_Kinv, map_one,
@@ -185,7 +185,7 @@ theorem qg_comul_lTensor_counit :
     (Algebra.TensorProduct.rid (QBase k) (QBase k) (QuantumGroup k A)).symm := by
   ext x
   rcases x with ⟨i⟩ | ⟨i⟩ | ⟨i⟩ | ⟨i⟩ <;>
-    simp only [Function.comp_apply, AlgHom.comp_apply, AlgEquiv.toAlgHom_eq_coe, AlgHom.coe_coe]
+    simp only [Function.comp_apply, AlgHom.comp_apply]
   all_goals simp only [qgComul, RingQuot.liftAlgHom_mkAlgHom_apply, comulFreeAlgQG,
     FreeAlgebra.lift_ι_apply, comulOnGenQG, map_add, Algebra.TensorProduct.map_tmul,
     AlgHom.id_apply, qgCounit_E, qgCounit_F, qgCounit_K, qgCounit_Kinv, map_one,
@@ -435,8 +435,6 @@ theorem qg_antipode_rTensor :
       LinearMap.mul'_apply, mul_one, Algebra.linearMap_apply,
       Algebra.algebraMap_eq_smul_one, map_smul, qgAntipodeLin_one]
     congr 1
-    · rw [map_one, Algebra.TensorProduct.one_def, LinearMap.rTensor_tmul,
-        qgAntipodeLin_one, LinearMap.mul'_apply, mul_one, map_one, one_smul]
   | grade1 x => -- generator
     rcases x with ⟨i⟩ | ⟨i⟩ | ⟨i⟩ | ⟨i⟩ <;>
       simp only [LinearMap.comp_apply]
@@ -497,8 +495,6 @@ theorem qg_antipode_lTensor :
       LinearMap.mul'_apply, mul_one, Algebra.linearMap_apply,
       Algebra.algebraMap_eq_smul_one, map_smul, qgAntipodeLin_one]
     congr 1
-    · rw [map_one, Algebra.TensorProduct.one_def, LinearMap.lTensor_tmul,
-        qgAntipodeLin_one, LinearMap.mul'_apply, mul_one, map_one, one_smul]
   | grade1 x => -- generator
     rcases x with ⟨i⟩ | ⟨i⟩ | ⟨i⟩ | ⟨i⟩ <;>
       simp only [LinearMap.comp_apply]

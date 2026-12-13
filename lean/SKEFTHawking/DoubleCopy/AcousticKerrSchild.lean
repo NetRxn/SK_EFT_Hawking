@@ -36,14 +36,14 @@ theorem metric_mul_inverse (b r u : ℝ) (hr : 0 < r) :
     metric b r u * inverse b r u = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [metric, inverse, lapse, Matrix.mul_apply,
+    simp (config := { decide := true }) [metric, inverse, lapse, ↓Matrix.mul_apply,
       Fin.sum_univ_four] <;> field_simp [hr.ne'] <;> ring
 
 theorem inverse_mul_metric (b r u : ℝ) (hr : 0 < r) :
     inverse b r u * metric b r u = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [metric, inverse, lapse, Matrix.mul_apply,
+    simp (config := { decide := true }) [metric, inverse, lapse, ↓Matrix.mul_apply,
       Fin.sum_univ_four] <;> field_simp [hr.ne'] <;> ring
 
 /-- Amplitude of the rank-one metric update and the gauge potential. -/
@@ -83,7 +83,7 @@ theorem lab_pullback (a b r : ℝ) (hr : 0 < r) (ha : r ≠ a) :
   dsimp only
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [Matrix.mul_apply, Fin.sum_univ_four,
+    simp (config := { decide := true }) [↓Matrix.mul_apply, ↓Matrix.transpose_apply, Fin.sum_univ_four,
       metric, acousticTime, profile, ingoingJacobian, minkowski,
       AcousticMaxwellAlignment.coframeMatrix] <;>
     field_simp [hr.ne', hShift, sub_ne_zero.mpr ha] <;> ring
@@ -105,7 +105,7 @@ theorem flat_pullback (b r R : ℝ) (hr : 0 < r) (hR : R ^ 2 = r ^ 2 + b ^ 2) :
   dsimp only
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [Matrix.mul_apply, Fin.sum_univ_four,
+    simp (config := { decide := true }) [↓Matrix.mul_apply, ↓Matrix.transpose_apply, Fin.sum_univ_four,
       flatJacobian, metric] <;>
     field_simp [hne] <;> nlinarith only [hR]
 
@@ -299,17 +299,18 @@ theorem ricci_eq (b r dd : ℝ) (u du : ℝ → ℝ) (hr : 0 < r)
   simp only [ricci, coordinateRiemann_eq b r dd u du hr hu hdu]
   fin_cases k <;> fin_cases j <;>
     simp (config := { decide := true }) [curvatureTable, gammaTable, gammaSlopeTable,
-      Matrix.mul_apply, Fin.sum_univ_four] <;>
+      ↓Matrix.mul_apply, Fin.sum_univ_four] <;>
     field_simp [hr.ne'] <;> ring
 
 theorem acoustic_mixedRicci (b q r : ℝ) (hr : 0 < r) :
     mixedRicci b (acousticTime q) r =
       let p := 2 * q / r ^ 4
       ![![p, 0, 0, 0], ![0, p, 0, 0], ![4 * b * q / r ^ 6, 0, -p, 0], ![0, 0, 0, 0]] := by
-  rw [mixedRicci, ricci_eq b r _ _ _ hr (acousticTime_hasDerivAt q) (profileSlope_hasDerivAt q r hr)]
   ext i j
+  simp only [mixedRicci, Matrix.mul_apply]
+  rw [ricci_eq b r _ _ _ hr (acousticTime_hasDerivAt q) (profileSlope_hasDerivAt q r hr)]
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [inverse, Matrix.mul_apply, Fin.sum_univ_four] <;>
+    simp (config := { decide := true }) [inverse, Fin.sum_univ_four] <;>
     field_simp [hr.ne'] <;> ring
 
 private theorem flatTime_hasDerivAt (r : ℝ) :
@@ -324,7 +325,7 @@ theorem background_flat (b r : ℝ) (hr : 0 < r) (a k i j : Fin 4) :
   have h12 : curvatureTable b r (-1) 0 0 a k 1 2 = 0 := by
     fin_cases a <;> fin_cases k <;>
       simp (config := { decide := true }) [curvatureTable, gammaTable, gammaSlopeTable,
-        Matrix.mul_apply, Fin.sum_univ_four, lapse] <;>
+        ↓Matrix.mul_apply, Fin.sum_univ_four, lapse] <;>
       field_simp [hr.ne'] <;> ring
   have h21 : curvatureTable b r (-1) 0 0 a k 2 1 = 0 := by
     calc
@@ -368,11 +369,11 @@ private def fieldTable (b q r : ℝ) : Components :=
 
 private theorem raisedField_eq (b q r : ℝ) (hr : 0 < r) :
     raisedField b q r = fieldTable b q r := by
-  rw [raisedField, fieldStrength_eq q r hr]
   ext i j
+  simp only [raisedField, Matrix.mul_apply, Matrix.transpose_apply]
+  rw [fieldStrength_eq q r hr]
   fin_cases i <;> fin_cases j <;>
-    simp (config := { decide := true }) [inverse, fieldTable, Matrix.mul_apply,
-      Fin.sum_univ_four]
+    simp (config := { decide := true }) [inverse, fieldTable, Fin.sum_univ_four]
   all_goals field_simp [hr.ne']
   ring
 
@@ -546,7 +547,8 @@ theorem lab_no_rank_one (a b r : ℝ) (hr : 0 < r) (hFlow : a ≠ 0 ∨ b ≠ 0)
     ring
   have ha := hm 1
   have hb := hm 2
-  simp (config := { decide := true }) [Δ, E, Matrix.mul_apply, Fin.sum_univ_four, minkowski,
+  simp only [Δ, Matrix.sub_apply, Matrix.mul_apply, Matrix.transpose_apply] at ha hb
+  simp (config := { decide := true }) [E, Fin.sum_univ_four, minkowski,
     AcousticMaxwellAlignment.coframeMatrix] at ha hb
   rcases hFlow with h | h
   · exact h (ha.resolve_right hr.ne')
@@ -769,7 +771,7 @@ theorem acoustic_weyl_zrzv (b q r : ℝ) (hr : 0 < r) :
     coordinateWeyl b (acousticTime q) r 3 1 3 0 = -2 * q / (3 * r ^ 4) := by
   have hRic : ricci b (acousticTime q) r 1 0 = 2 * q / r ^ 4 := by
     have h := congrFun (congrFun (acoustic_mixedRicci b q r hr) 0) 0
-    simpa [mixedRicci, inverse, Matrix.mul_apply, Fin.sum_univ_four] using h
+    simpa [mixedRicci, inverse, ↓Matrix.mul_apply, Fin.sum_univ_four] using h
   rw [weyl_product_trace, hRic, ricci_scalar b q r hr]
   ring
 

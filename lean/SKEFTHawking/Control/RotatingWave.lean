@@ -1163,8 +1163,16 @@ theorem rwa_propagator_difference_bound_physical
     ((continuous_rwaPropagator ω₀ ω Ω φ b c hk).comp continuous_neg) hUc continuous_const ?_
     (by simp [hU0])
     hLb hUb (fun _ => hPb) hQb hT ?_ hUrb
-  · unfold interactionHamiltonian drivenHamiltonian driveOp rotFrame
-    fun_prop
+  · have hR : Continuous (rotFrame ω) :=
+      continuous_iff_continuousAt.mpr fun t => (rotFrame_hasDerivAt ω t).continuousAt
+    have hD : Continuous (drivenHamiltonian ω₀ ω Ω φ a b c d) := by
+      unfold drivenHamiltonian
+      fun_prop
+    have hI : Continuous (interactionHamiltonian ω₀ ω Ω φ a b c d) := by
+      unfold interactionHamiltonian
+      exact ((hR.mul hD).mul hR.matrix_conjTranspose).sub
+        (continuous_const (y := ((ω / 2 : ℝ) : ℂ) • σ_z))
+    exact hI.const_smul (-Complex.I)
   · have := rwaPropagator_mul_neg ω₀ ω Ω φ b c T hk
     simpa using this
 

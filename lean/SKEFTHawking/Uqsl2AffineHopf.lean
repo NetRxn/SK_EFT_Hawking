@@ -593,10 +593,8 @@ private theorem affComulFreeAlg_Serre0 :
       (ascal k (T 1 - T (-1)) * (ag k E0 * ag k F0 - ag k F0 * ag k E0)) =
     affComulFreeAlg k (ag k K0 - ag k K0inv) := by
   convert affComul_Serre0_apply k using 1;
-  · rw [ map_mul, map_sub ];
-    congr! 1;
-    · simp +decide [ Algebra.algebraMap_eq_smul_one ];
-    · exact affComul_EF_sub_FE_0 k;
+  · rw [← affComul_EF_sub_FE_0]
+    simp +decide [Algebra.algebraMap_eq_smul_one]
   · erw [ map_sub, affComulFreeAlg_ι, affComulFreeAlg_ι ];
     rfl
 
@@ -4938,7 +4936,7 @@ private theorem affAntipodeFreeAlg_E1F0 :
   have h_F0E1_comm : uqAffF0 k * uqAffE1 k = uqAffE1 k * uqAffF0 k := by
     exact Eq.symm (uqAff_E1F0_comm k);
   have h_K0E1 : uqAffK0 k * uqAffE1 k = algebraMap (LaurentPolynomial k) (Uqsl2Aff k) (T (-2)) * uqAffE1 k * uqAffK0 k := by
-    grind +suggestions;
+    exact uqAff_K0E1 k
   have h_F0K1inv : uqAffF0 k * uqAffK1inv k = algebraMap (LaurentPolynomial k) (Uqsl2Aff k) (T 2) * uqAffK1inv k * uqAffF0 k := by
     exact uqAff_F0_mul_K1inv k;
   have h_K0K1inv_comm : uqAffK0 k * uqAffK1inv k = uqAffK1inv k * uqAffK0 k := by
@@ -5652,10 +5650,11 @@ private theorem affAntipode_right :
     simp +decide [affAntipodeLM, affAntipode, affComul, affCounit,
       RingQuot.liftAlgHom, affComulFreeAlg, affCounitFreeAlg]
   | grade1 x =>
+    change LinearMap.mul' (LaurentPolynomial k) (Uqsl2Aff k)
+        ((affAntipodeLM k).rTensor (Uqsl2Aff k) (affComul k (uqsl2AffMk k (ag k x)))) =
+      algebraMap (LaurentPolynomial k) (Uqsl2Aff k) (affCounit k (uqsl2AffMk k (ag k x)))
+    unfold uqsl2AffMk ag
     cases x <;>
-      (show (LinearMap.mul' (LaurentPolynomial k) (Uqsl2Aff k))
-          ((LinearMap.rTensor (Uqsl2Aff k) (affAntipodeLM k)) ((affComul k) _)) =
-        (algebraMap (LaurentPolynomial k) (Uqsl2Aff k)) ((affCounit k) _)) <;>
       simp +decide [affComul_gen, affComulOnGen, affAntipodeLM_gen, affAntipodeOnGen,
         affCounit_gen, affCounitOnGen, LinearMap.rTensor_tmul, LinearMap.mul'_apply,
         affAntipodeLM_one,
@@ -5730,10 +5729,11 @@ private theorem affAntipode_left :
     simp +decide [affAntipodeLM, affAntipode, affComul, affCounit,
       RingQuot.liftAlgHom, affComulFreeAlg, affCounitFreeAlg]
   | grade1 x =>
+    change LinearMap.mul' (LaurentPolynomial k) (Uqsl2Aff k)
+        ((affAntipodeLM k).lTensor (Uqsl2Aff k) (affComul k (uqsl2AffMk k (ag k x)))) =
+      algebraMap (LaurentPolynomial k) (Uqsl2Aff k) (affCounit k (uqsl2AffMk k (ag k x)))
+    unfold uqsl2AffMk ag
     cases x <;>
-      (show (LinearMap.mul' (LaurentPolynomial k) (Uqsl2Aff k))
-          ((LinearMap.lTensor (Uqsl2Aff k) (affAntipodeLM k)) ((affComul k) _)) =
-        (algebraMap (LaurentPolynomial k) (Uqsl2Aff k)) ((affCounit k) _)) <;>
       simp +decide [affComul_gen, affComulOnGen, affAntipodeLM_gen, affAntipodeOnGen,
         affCounit_gen, affCounitOnGen, LinearMap.lTensor_tmul, LinearMap.mul'_apply,
         affAntipodeLM_one,

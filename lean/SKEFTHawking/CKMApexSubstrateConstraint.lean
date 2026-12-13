@@ -233,7 +233,10 @@ inductive CliffordChannel : Type where
   | vector (μ : Fin 4)
   | axialVector (μ : Fin 4)
   | tensor (μ ν : Fin 4)
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for CliffordChannel
 
 /-- The flavor-generation index. -/
 abbrev FlavorGen : Type := Fin 3

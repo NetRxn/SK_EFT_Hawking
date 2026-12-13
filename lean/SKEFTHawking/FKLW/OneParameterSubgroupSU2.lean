@@ -3919,7 +3919,8 @@ theorem anchorAddSubgroup_dense_or_cyclic
   · left
     exact anchorAddSubgroup_eq_top_of_dense hzero hhom hcts X h_dense
   · right
-    exact h_cyclic
+    obtain ⟨a, ha⟩ := (AddSubgroup.isAddCyclic_iff_exists_zmultiples_eq _).mp h_cyclic
+    exact ⟨a, ha.symm.trans (AddSubgroup.zmultiples_eq_closure a)⟩
 
 end OneParamSubgroupSU2
 
@@ -5369,7 +5370,7 @@ theorem H_Fib_v4_witness_unconditional :
         rw [← Matrix.star_eq_inv, Matrix.specialUnitaryGroup.coe_star]
       rw [h_inv_val]
       rw [← expAmbient_unitary_conj hg_unitary]
-      congr 1
+      apply congrArg SU2MatrixExp.expAmbient
       rw [hX₂_def]
       rw [show g.val * (((t : ℝ) : ℂ) • X₁) * star g.val
             = ((t : ℝ) : ℂ) • (g.val * X₁ * star g.val) from by

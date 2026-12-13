@@ -47,7 +47,7 @@ noncomputable def prismBeta {n : ℕ} (i : Fin (n + 1)) :
             (fun k _ _ => t.2.1 k)
       _ = 1 := t.2.2⟩
   continuous_toFun := by
-    refine Continuous.subtype_mk (continuous_finset_sum _ (fun k _ => ?_)) _
+    refine Continuous.subtype_mk (continuous_finsetSum _ (fun k _ => ?_)) _
     exact (continuous_apply k).comp continuous_subtype_val
 
 /-! ## §2. The prism simplices and the prism operator -/
