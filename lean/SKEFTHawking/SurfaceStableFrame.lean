@@ -53,7 +53,8 @@ theorem det_side : detAxis * side = triple := by
 theorem side_det : side * detAxis = -triple := by
   rw [← side_triple, ← mul_assoc, side_sq, neg_mul, one_mul]
 
-/-- In the rotating frame the fixed transverse surface direction has coordinates (cos t, sin t). -/
+/-- In the rotating model, the relative action on `side` is the linear combination
+of `side` and `detAxis` with coefficients `cos t` and `sin t`, respectively. -/
 theorem relative (t : ℝ) :
     side * turn triple t =
       turn triple t * ((Real.cos t : ℂ) • side + (Real.sin t : ℂ) • detAxis) := by
