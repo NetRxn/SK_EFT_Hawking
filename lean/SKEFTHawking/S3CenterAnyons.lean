@@ -45,7 +45,10 @@ inductive S3ConjClass : Type where
   | identity      -- {e}, size 1
   | transposition  -- {(12),(13),(23)}, size 3
   | threeCycle     -- {(123),(132)}, size 2
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for S3ConjClass
 
 /--
 S₃ has exactly 3 conjugacy classes.
@@ -110,7 +113,10 @@ inductive S3Anyon : Type where
   | C1  -- ((123), triv): 3-flux + trivial, d=2
   | C2  -- ((123), ω): 3-flux + ω, d=2
   | C3  -- ((123), ω²): 3-flux + ω², d=2
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for S3Anyon
 
 /--
 D(S₃) has exactly 8 simple modules = 8 anyons.

@@ -85,7 +85,7 @@ theorem hilbertPadicNat_units {a b : ℕ} (ha : ¬ p ∣ a) (hb : ¬ p ∣ b) :
   rw [hilbertPadicNat_comm]; exact hilbertPadicNat_one_left p a
 
 /-- The **`p`-free part of a nonzero integer** `a = p^{v_p(a)} · pfreeInt a`. -/
-def pfreeInt (a : ℤ) : ℤ := a / (p : ℤ) ^ padicValInt p a
+noncomputable def pfreeInt (a : ℤ) : ℤ := a / (p : ℤ) ^ padicValInt p a
 
 omit [Fact p.Prime] in
 /-- `a = p^{v_p(a)} · pfreeInt a` (exact, since `p^{v_p(a)} ∣ a`). -/
@@ -127,7 +127,7 @@ theorem hilbertPadicNat_eq_legendre {a : ℕ} (ha : ¬ p ∣ a) :
 /-- The **signed (ℤ) odd-`p` Hilbert symbol** via the explicit Legendre formula on the `p`-free parts; the
 Legendre symbol absorbs the sign. Extends `hilbertPadicNat` to all nonzero integers, as the product formula
 over `ℚˣ` requires. -/
-def hilbertPadicInt (a b : ℤ) : ℤ :=
+noncomputable def hilbertPadicInt (a b : ℤ) : ℤ :=
   (-1) ^ (padicValInt p a * padicValInt p b * ((p - 1) / 2)) *
       legendreSym p (pfreeInt p a) ^ padicValInt p b *
     legendreSym p (pfreeInt p b) ^ padicValInt p a

@@ -313,34 +313,34 @@ def cartanB3 : Matrix (Fin 3) (Fin 3) ℤ := !![2, -1, 0; -1, 2, -1; 0, -2, 2]
 
 /-- A₂ has diagonal 2. -/
 theorem cartanA2_diag : ∀ i : Fin 2, cartanA2 i i = 2 := by
-  intro i; fin_cases i <;> native_decide
+  intro i; fin_cases i <;> decide
 
 /-- A₂ off-diagonal entries are -1. -/
 theorem cartanA2_off_diag : ∀ i j : Fin 2, i ≠ j → cartanA2 i j = -1 := by
-  intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [cartanA2] <;> native_decide
+  intro i j hij; fin_cases i <;> fin_cases j <;> simp_all [cartanA2] <;> decide
 
 /-- A₃ has zero at positions (0,2) and (2,0). -/
 theorem cartanA3_zero : cartanA3 0 2 = 0 ∧ cartanA3 2 0 = 0 := by
-  constructor <;> native_decide
+  constructor <;> decide
 
 /-- B₂ is NOT symmetric: A_{01} ≠ A_{10}. This is the hallmark of non-simply-laced types. -/
-theorem cartanB2_asymmetric : cartanB2 0 1 ≠ cartanB2 1 0 := by native_decide
+theorem cartanB2_asymmetric : cartanB2 0 1 ≠ cartanB2 1 0 := by decide
 
 /-- B₂ off-diagonal values: A₁₂ = -1, A₂₁ = -2. -/
 theorem cartanB2_off_diag : cartanB2 0 1 = -1 ∧ cartanB2 1 0 = -2 := by
-  constructor <;> native_decide
+  constructor <;> decide
 
 /-- C₂ = B₂ᵀ (transpose). -/
 theorem cartanC2_eq_B2_transpose :
     ∀ i j : Fin 2, cartanC2 i j = cartanB2 j i := by
-  intro i j; fin_cases i <;> fin_cases j <;> native_decide
+  intro i j; fin_cases i <;> fin_cases j <;> decide
 
 /-- G₂ has the most asymmetric off-diagonal: A₁₂ = -1, A₂₁ = -3. -/
 theorem cartanG2_off_diag : cartanG2 0 1 = -1 ∧ cartanG2 1 0 = -3 := by
-  constructor <;> native_decide
+  constructor <;> decide
 
 /-- G₂ is NOT symmetric. -/
-theorem cartanG2_asymmetric : cartanG2 0 1 ≠ cartanG2 1 0 := by native_decide
+theorem cartanG2_asymmetric : cartanG2 0 1 ≠ cartanG2 1 0 := by decide
 
 /-- All rank-2 Cartan matrices have diagonal 2. -/
 theorem rank2_diag_two :
@@ -348,7 +348,7 @@ theorem rank2_diag_two :
     (∀ i : Fin 2, cartanB2 i i = 2) ∧
     (∀ i : Fin 2, cartanC2 i i = 2) ∧
     (∀ i : Fin 2, cartanG2 i i = 2) := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro i <;> fin_cases i <;> native_decide
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> intro i <;> fin_cases i <;> decide
 
 /-- det(A₂) = 3, det(B₂) = det(C₂) = 2, det(G₂) = 1.
     The determinant equals the index of the root lattice in the weight lattice. -/
@@ -357,7 +357,7 @@ theorem cartan_dets :
     cartanB2 0 0 * cartanB2 1 1 - cartanB2 0 1 * cartanB2 1 0 = 2 ∧
     cartanC2 0 0 * cartanC2 1 1 - cartanC2 0 1 * cartanC2 1 0 = 2 ∧
     cartanG2 0 0 * cartanG2 1 1 - cartanG2 0 1 * cartanG2 1 0 = 1 := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> native_decide
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide
 
 /-- D·A for B₂ with symmetrizer D = diag(2,1). -/
 def cartanB2_DA : Matrix (Fin 2) (Fin 2) ℤ := !![4, -2; -2, 2]
@@ -365,7 +365,7 @@ def cartanB2_DA : Matrix (Fin 2) (Fin 2) ℤ := !![4, -2; -2, 2]
 /-- B₂ is symmetrizable: D·A is symmetric where D = diag(2,1). -/
 theorem cartanB2_symmetrizable :
     ∀ i j : Fin 2, cartanB2_DA i j = cartanB2_DA j i := by
-  intro i j; fin_cases i <;> fin_cases j <;> native_decide
+  intro i j; fin_cases i <;> fin_cases j <;> decide
 
 /-- D·A for G₂ with symmetrizer D = diag(3,1). -/
 def cartanG2_DA : Matrix (Fin 2) (Fin 2) ℤ := !![6, -3; -3, 2]
@@ -373,7 +373,7 @@ def cartanG2_DA : Matrix (Fin 2) (Fin 2) ℤ := !![6, -3; -3, 2]
 /-- G₂ is symmetrizable: D·A is symmetric where D = diag(3,1). -/
 theorem cartanG2_symmetrizable :
     ∀ i j : Fin 2, cartanG2_DA i j = cartanG2_DA j i := by
-  intro i j; fin_cases i <;> fin_cases j <;> native_decide
+  intro i j; fin_cases i <;> fin_cases j <;> decide
 
 /-! ## 10. Module Summary -/
 

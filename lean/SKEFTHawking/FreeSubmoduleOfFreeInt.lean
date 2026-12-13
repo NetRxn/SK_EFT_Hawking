@@ -233,9 +233,8 @@ the Mathlib-absent lemma the integral UCT needs (`infer_instance` fails on `Subm
 theorem free_submodule_of_free {F : Type*} [AddCommGroup F] [Module ℤ F] [Module.Free ℤ F]
     (P : Submodule ℤ F) : Module.Free ℤ ↥P := by
   letI b := Module.Free.chooseBasis ℤ F
-  obtain ⟨lo, wf⟩ := exists_wellOrder (Module.Free.ChooseBasisIndex ℤ F)
-  letI := lo
-  haveI := wf
+  letI : LinearOrder (Module.Free.ChooseBasisIndex ℤ F) := WellOrderingRel.isWellOrder.linearOrder
+  haveI : WellFoundedLT (Module.Free.ChooseBasisIndex ℤ F) := WellOrderingRel.isWellOrder.wf
   have hinj : Function.Injective b.repr.toLinearMap := b.repr.injective
   haveI : Module.Free ℤ ↥(Submodule.map b.repr.toLinearMap P) := free_submodule_finsupp _
   -- transfer along the equiv `↥(P.map b.repr) ≃ₗ ↥P`; bridge the ℤ-module diamond on `↥P`

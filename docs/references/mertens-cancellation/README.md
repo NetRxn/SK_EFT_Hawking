@@ -4,13 +4,13 @@
 revision `a5154676af9aa3095150ee410cdda80555aa0642`. The original license is
 preserved in `LICENSE.Apache-2.0`; `source-manifest.json` records exact upstream
 URLs, file hashes, retained prefixes, exclusions and compatibility changes.
-This integration restores the exact proof, license and source manifest from
+The original integration restored the proof, license and source manifest from
 archive commit `75305c704`. The manifest retains the archived acceptance
 record. The current aggregate loads the backport after
 the existing public modules. Four compiler-generated theorems share names
 with generated theorems from Mathlib or Physlib. The integrated and isolated
 imports expose identical theorem types and universe parameters for all four.
-The current canonical index adds 450 records from the backport. All prior
+The original canonical index added 450 records from the backport. All prior
 records are unchanged.
 
 The endpoint `M_isLittleO` proves unconditional sublinear growth of the inclusive
@@ -24,8 +24,16 @@ are excluded: global `prelim_decay_2`, `prelim_decay_3`, and `decay_alt`.
 The first two contain unfinished proofs; the third depends on those alternatives.
 These names are global declarations, not members of a `Wiener` namespace.
 Architect metadata is made inert and project imports are replaced by retained
-source in dependency order. Exact retained mathematical code was independently
+source in dependency order. At extraction, the retained mathematical code was independently
 reconciled; no theorem statement or mathematical proof was modified.
+
+## Lean 4.36 compatibility
+
+The Lean 4.36 port adapts proof scripts for the new Mathlib APIs and elaborator.
+The compatibility_port entry in the manifest identifies the original and
+adapted files by SHA-256. The extraction, declaration counts, review and
+validation records describe the archived version. The new compiler requires
+its own aggregate build and axiom audit.
 
 ## Archived validation
 

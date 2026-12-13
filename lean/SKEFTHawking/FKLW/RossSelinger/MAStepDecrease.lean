@@ -56,7 +56,7 @@ theorem sylBlochNum_clearing (s : Syllable) :
     ∀ i k : Fin 3,
       ZOmegaSqrt2.of (sylBlochNum s i k)
         = sqrt2 * blochEntry (ZOmegaSqrt2.adjoint (sylMat s)) i k := by
-  cases s <;> decide
+  cases s <;> decide +kernel
 
 /-! ## The cleared Bloch numerators `b = √2^kSO3 · R(M)` -/
 

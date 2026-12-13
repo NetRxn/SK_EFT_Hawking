@@ -128,7 +128,6 @@ noncomputable def capHZero (k : ℕ) :
     rw [LinearMap.mem_ker]
     ext x
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    rw [LinearMap.zero_apply]
     show capZeroHomology a (Homology.mk X k z) = 0
     rw [capZeroHomology_mk, Homology.mk_eq_zero]
     simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply, capZeroCyclesₗ_coe]

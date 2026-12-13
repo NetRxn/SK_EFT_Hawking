@@ -163,16 +163,17 @@ theorem front_comp_δ_of_le (p q : ℕ) (i : Fin (p + q + 2)) (h : i.val ≤ p) 
       = SimplexCategory.δ (⟨i.val, by omega⟩ : Fin (p + 2)) ≫ frontBigIncl p q := by
   ext x : 3
   apply Fin.ext
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, toOrderHom_δ,
-    frontIncl, frontBigIncl, toOrderHom_mkHom, OrderHom.coe_mk, succAbove_val, Fin.val_castLE]
+  change (i.succAbove (x.castLE (show p + 1 ≤ p + q + 1 by omega))).val =
+    ((⟨i.val, by omega⟩ : Fin (p + 2)).succAbove x).val
+  simp only [succAbove_val, Fin.val_castLE]
 
 /-- **(I2)** Back-face invariance for `i ≤ p`. -/
 theorem back_comp_δ_of_le (p q : ℕ) (i : Fin (p + q + 2)) (h : i.val ≤ p) :
     backIncl p q ≫ SimplexCategory.δ i = backBigIncl p q := by
   ext x : 3
   apply Fin.ext
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, toOrderHom_δ,
-    backIncl, backBigIncl, toOrderHom_mkHom, OrderHom.coe_mk, succAbove_val, Fin.val_natAdd]
+  change (i.succAbove (Fin.natAdd p x)).val = p + 1 + x.val
+  simp only [succAbove_val, Fin.val_natAdd]
   split <;> omega
 
 /-- **(I3)** Front-face invariance for `i > p`. -/
@@ -180,8 +181,8 @@ theorem front_comp_δ_of_gt (p q : ℕ) (i : Fin (p + q + 2)) (h : p < i.val) :
     frontIncl p q ≫ SimplexCategory.δ i = frontIncl p (q + 1) := by
   ext x : 3
   apply Fin.ext
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, toOrderHom_δ,
-    frontIncl, toOrderHom_mkHom, OrderHom.coe_mk, succAbove_val, Fin.val_castLE]
+  change (i.succAbove (x.castLE (show p + 1 ≤ p + q + 1 by omega))).val = x.val
+  simp only [succAbove_val, Fin.val_castLE]
   have hx : x.val < p + 1 := x.isLt
   split_ifs <;> omega
 
@@ -191,8 +192,9 @@ theorem back_comp_δ_of_gt (p q : ℕ) (i : Fin (p + q + 2)) (h : p < i.val) :
       = SimplexCategory.δ (⟨i.val - p, by have := i.isLt; omega⟩ : Fin (q + 2)) ≫ backIncl p (q + 1) := by
   ext x : 3
   apply Fin.ext
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, toOrderHom_δ,
-    backIncl, toOrderHom_mkHom, OrderHom.coe_mk, succAbove_val, Fin.val_natAdd]
+  change (i.succAbove (Fin.natAdd p x)).val =
+    p + ((⟨i.val - p, by have := i.isLt; omega⟩ : Fin (q + 2)).succAbove x).val
+  simp only [succAbove_val, Fin.val_natAdd]
   split_ifs <;> omega
 
 /-- **(D1)** Diagonal front term. -/
@@ -200,9 +202,8 @@ theorem δ_last_comp_frontBig (p q : ℕ) :
     SimplexCategory.δ (Fin.last (p + 1)) ≫ frontBigIncl p q = frontIncl p (q + 1) := by
   ext x : 3
   apply Fin.ext
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, toOrderHom_δ,
-    frontIncl, frontBigIncl, toOrderHom_mkHom, OrderHom.coe_mk, succAbove_val, Fin.val_castLE,
-    Fin.val_last]
+  change ((Fin.last (p + 1)).succAbove x).val = x.val
+  simp only [succAbove_val, Fin.val_last]
   have hx : x.val < p + 1 := x.isLt
   split_ifs <;> omega
 
@@ -211,10 +212,8 @@ theorem δ_zero_comp_backSmall (p q : ℕ) :
     SimplexCategory.δ (0 : Fin (q + 2)) ≫ backIncl p (q + 1) = backBigIncl p q := by
   ext x : 3
   apply Fin.ext
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, toOrderHom_δ,
-    backIncl, backBigIncl, toOrderHom_mkHom, OrderHom.coe_mk, succAbove_val, Fin.val_natAdd,
-    Fin.val_zero]
-  split_ifs <;> omega
+  change p + (x.val + 1) = p + 1 + x.val
+  omega
 
 /-! ### Per-term face evaluations (functoriality + the six morphism identities) -/
 
@@ -225,37 +224,37 @@ variable {X : TopCat} {p q : ℕ}
 theorem frontFace_face_of_le (i : Fin (p + q + 2)) (h : i.val ≤ p) :
     frontFace (face i τ) = face (⟨i.val, by omega⟩ : Fin (p + 2)) (frontBig τ) := by
   unfold frontFace face frontBig
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, ← op_comp,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
     front_comp_δ_of_le p q i h]
 
 /-- For `i ≤ p`: the back-`q` face of `∂ᵢτ` is the back-`q` face of `τ`. -/
 theorem backFace_face_of_le (i : Fin (p + q + 2)) (h : i.val ≤ p) :
     backFace (face i τ) = backBig τ := by
   unfold backFace face backBig
-  rw [← FunctorToTypes.map_comp_apply, ← op_comp, back_comp_δ_of_le p q i h]
+  rw [← Functor.map_comp_apply, ← op_comp, back_comp_δ_of_le p q i h]
 
 /-- For `i > p`: the front-`p` face of `∂ᵢτ` is the front-`p` face of `τ`. -/
 theorem frontFace_face_of_gt (i : Fin (p + q + 2)) (h : p < i.val) :
     frontFace (face i τ) = frontSmall τ := by
   unfold frontFace face frontSmall
-  rw [← FunctorToTypes.map_comp_apply, ← op_comp, front_comp_δ_of_gt p q i h]
+  rw [← Functor.map_comp_apply, ← op_comp, front_comp_δ_of_gt p q i h]
 
 /-- For `i > p`: the back-`q` face of `∂ᵢτ` is the `(i-p)`-th face of the back-`(q+1)` face of `τ`. -/
 theorem backFace_face_of_gt (i : Fin (p + q + 2)) (h : p < i.val) :
     backFace (face i τ) = face (⟨i.val - p, by have := i.isLt; omega⟩ : Fin (q + 2)) (backSmall τ) := by
   unfold backFace face backSmall
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, ← op_comp,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
     back_comp_δ_of_gt p q i h]
 
 /-- The last face of the front-`(p+1)` face of `τ` is its front-`p` face (the diagonal front term). -/
 theorem face_last_frontBig : face (Fin.last (p + 1)) (frontBig τ) = frontSmall τ := by
   unfold face frontBig frontSmall
-  rw [← FunctorToTypes.map_comp_apply, ← op_comp, δ_last_comp_frontBig p q]
+  rw [← Functor.map_comp_apply, ← op_comp, δ_last_comp_frontBig p q]
 
 /-- The zeroth face of the back-`(q+1)` face of `τ` is its back-`q` face (the diagonal back term). -/
 theorem face_zero_backSmall : face (0 : Fin (q + 2)) (backSmall τ) = backBig τ := by
   unfold face backSmall backBig
-  rw [← FunctorToTypes.map_comp_apply, ← op_comp, δ_zero_comp_backSmall p q]
+  rw [← Functor.map_comp_apply, ← op_comp, δ_zero_comp_backSmall p q]
 
 /-! ### The signed cup Leibniz identity -/
 
@@ -397,12 +396,12 @@ noncomputable def cupRightH24 (fc : LinearMap.ker (coboundaryₗ X 2)) :
     ((Submodule.mkQ _).comp
       (((cupₗ 2 2 fc.1).domRestrict (LinearMap.ker (coboundaryₗ X 2))).codRestrict
         (LinearMap.ker (coboundaryₗ X 4)) fun gc => by
-          rw [LinearMap.mem_ker]
+          apply LinearMap.mem_ker.mpr
           exact cup_cocycle fc.1 gc.1 (LinearMap.mem_ker.mp fc.2) (LinearMap.mem_ker.mp gc.2)))
     (by
       intro gc hgc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hgc
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
@@ -438,21 +437,20 @@ noncomputable def cupH24 : Cohomology X 2 →ₗ[ℤ] Cohomology X 2 →ₗ[ℤ]
         simp only [LinearMap.add_apply, cupRightH24_apply_mk]
         congr 1
         apply Subtype.ext
-        simp only [Submodule.coe_add, cup_add_left]
+        simp only [Submodule.coe_add, cup_add_left] <;> rfl
       map_smul' := fun c fc => by
         ext x
         obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
         simp only [LinearMap.smul_apply, RingHom.id_apply, cupRightH24_apply_mk]
         congr 1
         apply Subtype.ext
-        simp only [SetLike.val_smul, cup_smul_left] }
+        simp only [SetLike.val_smul, cup_smul_left] <;> rfl }
     (by
       intro fc hfc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hfc
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       ext x
       obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [LinearMap.zero_apply]
       change cupRightH24 fc (Submodule.Quotient.mk gc) = 0
       rw [cupRightH24_apply_mk]
       change Submodule.Quotient.mk _ = 0
@@ -558,8 +556,8 @@ theorem cupOne22_face0 :
       = - a ((TopCat.toSSet.obj X).map tri134.op τ) * b ((TopCat.toSSet.obj X).map tri123.op τ)
         + a ((TopCat.toSSet.obj X).map tri124.op τ) * b ((TopCat.toSSet.obj X).map tri234.op τ) := by
   unfold cupOne22 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cupOneIncl023 ≫ SimplexCategory.δ (0 : Fin 5) = tri134 from by decide,
     show frontIncl 2 1 ≫ SimplexCategory.δ (0 : Fin 5) = tri123 from by decide,
@@ -572,8 +570,8 @@ theorem cupOne22_face1 :
       = - a ((TopCat.toSSet.obj X).map tri034.op τ) * b ((TopCat.toSSet.obj X).map tri023.op τ)
         + a ((TopCat.toSSet.obj X).map tri024.op τ) * b ((TopCat.toSSet.obj X).map tri234.op τ) := by
   unfold cupOne22 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cupOneIncl023 ≫ SimplexCategory.δ (1 : Fin 5) = tri034 from by decide,
     show frontIncl 2 1 ≫ SimplexCategory.δ (1 : Fin 5) = tri023 from by decide,
@@ -586,8 +584,8 @@ theorem cupOne22_face2 :
       = - a ((TopCat.toSSet.obj X).map tri034.op τ) * b ((TopCat.toSSet.obj X).map tri013.op τ)
         + a ((TopCat.toSSet.obj X).map tri014.op τ) * b ((TopCat.toSSet.obj X).map tri134.op τ) := by
   unfold cupOne22 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cupOneIncl023 ≫ SimplexCategory.δ (2 : Fin 5) = tri034 from by decide,
     show frontIncl 2 1 ≫ SimplexCategory.δ (2 : Fin 5) = tri013 from by decide,
@@ -600,8 +598,8 @@ theorem cupOne22_face3 :
       = - a ((TopCat.toSSet.obj X).map tri024.op τ) * b ((TopCat.toSSet.obj X).map tri012.op τ)
         + a ((TopCat.toSSet.obj X).map tri014.op τ) * b ((TopCat.toSSet.obj X).map tri124.op τ) := by
   unfold cupOne22 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cupOneIncl023 ≫ SimplexCategory.δ (3 : Fin 5) = tri024 from by decide,
     show frontIncl 2 1 ≫ SimplexCategory.δ (3 : Fin 5) = tri012 from by decide,
@@ -614,8 +612,8 @@ theorem cupOne22_face4 :
       = - a ((TopCat.toSSet.obj X).map tri023.op τ) * b ((TopCat.toSSet.obj X).map tri012.op τ)
         + a ((TopCat.toSSet.obj X).map tri013.op τ) * b ((TopCat.toSSet.obj X).map tri123.op τ) := by
   unfold cupOne22 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cupOneIncl023 ≫ SimplexCategory.δ (4 : Fin 5) = tri023 from by decide,
     show frontIncl 2 1 ≫ SimplexCategory.δ (4 : Fin 5) = tri012 from by decide,

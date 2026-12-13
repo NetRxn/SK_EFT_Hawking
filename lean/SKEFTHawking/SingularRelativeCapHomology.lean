@@ -232,7 +232,6 @@ noncomputable def capRelH (k m : ℕ) :
     rw [LinearMap.mem_ker]
     ext x
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    rw [LinearMap.zero_apply]
     show capRelHomology a (RelativeHomology.mk S (k + m + 1) z) = 0
     rw [capRelHomology_mk, RelativeHomology.mk_eq_zero_iff]
     obtain ⟨c, hc⟩ := Submodule.Quotient.mk_surjective _ (z : RelativeChain S (k + m + 1))

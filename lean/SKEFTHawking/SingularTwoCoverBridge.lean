@@ -61,6 +61,7 @@ open SKEFTHawking.SingularCSCMayerVietorisConnecting
 variable {X : TopCat} [T2Space ↑X]
 
 omit [T2Space ↑X] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **`relIncl` along the reflexive inclusion is the identity** on a relative homology class: the
 underlying chain map is `(id_X)_# = id` (`relCyclesMap_coe` + `relMapChain_mk` + `mapChain_id`). -/
 theorem relIncl_refl_apply {S : Set ↑X} {N : ℕ} (h : S ⊆ S) (y : RelativeHomology S N) :
@@ -90,6 +91,7 @@ theorem relKroneckerH_relCohomSetCongr_relIncl_collapse {S S' : Set ↑X} (hSet 
   simp only [relCohomSetCongr, LinearEquiv.refl_apply]
   rw [relIncl_refl_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The per-`K` connecting square, reduced to the two-cover cross-realization bridge `hcross`.**
 
 `hcross` is the genuine residual: the MV-connecting cap-product naturality on the shared fundamental

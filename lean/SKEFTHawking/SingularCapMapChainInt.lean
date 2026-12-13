@@ -2,6 +2,7 @@ import Mathlib
 import SKEFTHawking.SingularHomologyInt
 import SKEFTHawking.IntCapProductInt
 import SKEFTHawking.SingularFunctorialityInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.H (E1 integral naturality) — cap–pushforward naturality, ℤ side (hcore brick 6e-b)
@@ -43,8 +44,8 @@ namespace SKEFTHawking.SingularCapMapChainInt
 theorem frontFace_mapSimplexInt {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     frontFace (mapSimplex φ σ) = mapSimplex φ (frontFace (p := p) (q := q) σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk p))).injective
-  simp only [mapSimplex, frontFace, Equiv.apply_symm_apply]
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
+  simp only [mapSimplex, frontFace, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- **`backFace` commutes with the simplex pushforward**, ℤ side (the back-face analogue of
@@ -52,8 +53,8 @@ theorem frontFace_mapSimplexInt {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
 theorem backFace_mapSimplexInt {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     backFace (mapSimplex φ σ) = mapSimplex φ (backFace (p := p) (q := q) σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk q))).injective
-  simp only [mapSimplex, backFace, Equiv.apply_symm_apply]
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk q))).injective
+  simp only [mapSimplex, backFace, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- **ℤ cochain pullback** `φ^* : Cⁿ(Y;ℤ) → Cⁿ(X;ℤ)`, `(φ^* f) σ = f (mapSimplex φ σ)` — the

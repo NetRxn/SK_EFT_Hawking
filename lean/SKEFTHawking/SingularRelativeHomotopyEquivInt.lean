@@ -49,6 +49,7 @@ theorem relHomologyInt_map_comp {X Y Z : TopCat} {A : Set ↑X} {B : Set ↑Y} {
   simp only [relCyclesMapInt_coe]
   exact relMapChainInt_comp φ hAB ψ hBC n (z : RelativeChainInt A n)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Identity**: the identity map of pairs induces the identity. -/
 theorem relHomologyInt_map_id {X : TopCat} {A : Set ↑X} (n : ℕ) (x : RelHomologyInt A n) :
     RelHomologyInt.map (ContinuousMap.id ↑X) (Set.mapsTo_id A) n x = x := by

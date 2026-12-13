@@ -537,8 +537,7 @@ theorem weakIsotropic_rank_four (A : Matrix (Fin 4) (Fin 4) ℤ) (hA : IsEvenUni
       have hsymZp : (A.map (Int.castRingHom ℤ_[p])).transpose = A.map (Int.castRingHom ℤ_[p]) := by
         ext i j
         simp only [Matrix.transpose_apply, Matrix.map_apply]
-        congr 1
-        have := congrFun (congrFun hA.1 i) j; rwa [Matrix.transpose_apply] at this
+        rw [show A j i = A i j from congrFun (congrFun hA.1 i) j]
       have hunitZp : IsUnit ((A.map (Int.castRingHom ℤ_[p])).det) := by
         have hdt : (A.map (Int.castRingHom ℤ_[p])).det = (Int.castRingHom ℤ_[p]) A.det :=
           (RingHom.map_det (Int.castRingHom ℤ_[p]) A).symm

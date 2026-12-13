@@ -67,8 +67,8 @@ theorem contDiff_ofE2 {m : WithTop ℕ∞} : ContDiff ℝ m ofE2 := by
     funext v
     apply Complex.ext <;> simp [ofE2]
   rw [heq]
-  exact (Complex.ofRealCLM.contDiff.comp ((contDiff_apply ℝ ℝ 0).comp PiLp.contDiff_ofLp)).add
-    ((Complex.ofRealCLM.contDiff.comp ((contDiff_apply ℝ ℝ 1).comp PiLp.contDiff_ofLp)).mul
+  exact (Complex.ofRealCLM.contDiff.comp ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp PiLp.contDiff_ofLp)).add
+    ((Complex.ofRealCLM.contDiff.comp ((contDiff_apply ℝ (fun _ ↦ ℝ) 1).comp PiLp.contDiff_ofLp)).mul
       contDiff_const)
 
 /-- The `ofE2` unpacking is norm-faithful (the `norm_toE2` mirror). -/
@@ -188,7 +188,7 @@ theorem contDiffOn_reshapeConjTwist {k : WithTop ℕ∞}
     ContDiff.prodMk (contDiff_splitLo.comp contDiff_fst)
       (ContDiff.prodMk
         (PiLp.contDiff_toLp.comp (contDiff_pi.mpr fun _ =>
-          (contDiff_apply ℝ ℝ (Fin.last 2)).comp (PiLp.contDiff_ofLp.comp contDiff_fst)))
+          (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last 2)).comp (PiLp.contDiff_ofLp.comp contDiff_fst)))
         contDiff_snd)
   have hGF : ContDiffOn ℝ k (fun m : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 1) =>
       gFiber (splitLo 2 m.1, (WithLp.toLp 2 (fun _ : Fin 1 => m.1.ofLp (Fin.last 2)), m.2))) S :=
@@ -198,7 +198,7 @@ theorem contDiffOn_reshapeConjTwist {k : WithTop ℕ∞}
     hBase.comp (contDiff_splitLo.comp contDiff_fst).contDiffOn hmapBase
   refine ContDiffOn.prodMk ?_ (contDiff_snd.comp_contDiffOn hGF)
   exact contDiff_assemble.comp_contDiffOn (hGB.prodMk
-    (((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_fst)).comp_contDiffOn hGF))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_fst)).comp_contDiffOn hGF))
 
 /-! ## §3. The twisted fiber transition classes
 
@@ -243,7 +243,7 @@ theorem contDiffOn_interiorTargetForm {k : WithTop ℕ∞} {E : Type*} [NormedAd
       (WithLp.toLp 2 (fun _ : Fin 1 => r) : EuclideanSpace ℝ (Fin 1))) :=
     PiLp.contDiff_toLp.comp (contDiff_pi.mpr (fun _ => contDiff_id))
   exact htoLp.comp_contDiffOn
-    ((((contDiff_apply ℝ ℝ (Fin.last 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn hG).add
+    ((((contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn hG).add
       contDiffOn_const)
 
 /-- **Collar-target normal form is smooth**: `p ↦ (repr (stereoToFun (−u₁) (G p / ‖G p‖)), 1 − ‖G p‖)`
@@ -266,6 +266,12 @@ theorem contDiffOn_collarTargetForm {k : WithTop ℕ∞} (u₁ : NSphere 1) {E :
     have hnorm : ContDiffOn ℝ k (fun p => ‖G p‖) T := fun p hp =>
       ((contDiffAt_norm ℝ (hne p hp)).comp_contDiffWithinAt p (hG p hp))
     exact htoLp.comp_contDiffOn (contDiffOn_const.sub hnorm)
+
+private theorem contDiffOn_rotE2_comp {k : WithTop ℕ∞} {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {T : Set E} {u : E → ℂ} {v : E → EuclideanSpace ℝ (Fin 2)}
+    (hu : ContDiffOn ℝ k u T) (hv : ContDiffOn ℝ k v T) :
+    ContDiffOn ℝ k (fun p => rotE2 (u p) (v p)) T :=
+  contDiff_rotE2.comp_contDiffOn (hu.prodMk hv)
 
 /-- **Twisted fiber class II (interior → interior)**: the recovered interior point, rotated by the
 unit `U b`, re-charted through the interior chart — `C^k` (fully polynomial modulo the twist). -/
@@ -292,9 +298,9 @@ theorem contDiffOn_twistFiberTrans_II {k : WithTop ℕ∞} {U : EuclideanSpace �
       rotE2 (U p.1) (assemble 1 p.2.1 (p.2.2.ofLp 0 - 2)))
       (twistFiberSet U bSet (DiskChartGeneric.diskInteriorChart 1)
         (DiskChartGeneric.diskInteriorChart 1)) :=
-    contDiff_rotE2.comp_contDiffOn
-      ((hU.comp contDiffOn_fst (fun p hp => (key p hp).2)).prodMk
-        (contDiff_assembleShift1.comp contDiff_snd).contDiffOn)
+    contDiffOn_rotE2_comp
+      (hU.comp contDiffOn_fst (fun p hp => (key p hp).2))
+      (contDiff_assembleShift1.comp contDiff_snd).contDiffOn
   apply ContDiffOn.congr (f := fun p : EuclideanSpace ℝ (Fin 2) ×
       (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) =>
     ((splitLo 1 (rotE2 (U p.1) (assemble 1 p.2.1 (p.2.2.ofLp 0 - 2))),
@@ -364,11 +370,11 @@ theorem contDiffOn_twistFiberTrans_CI {k : WithTop ℕ∞} (u₀ : NSphere 1)
           EuclideanSpace ℝ (Fin (1 + 1)))))
       (twistFiberSet U bSet (diskCollarChart 1 u₀)
         (DiskChartGeneric.diskInteriorChart 1)) :=
-    contDiff_rotE2.comp_contDiffOn
-      ((hU.comp contDiffOn_fst (fun p hp => (key p hp).2)).prodMk
-        ((contDiff_const.sub ((contDiff_apply ℝ ℝ 0).comp
-            (PiLp.contDiff_ofLp.comp (contDiff_snd.comp contDiff_snd)))).smul
-          ((contDiff_chartSymm_coe u₀).comp (contDiff_fst.comp contDiff_snd))).contDiffOn)
+    contDiffOn_rotE2_comp
+      (hU.comp contDiffOn_fst (fun p hp => (key p hp).2))
+      ((contDiff_const.sub ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp
+          (PiLp.contDiff_ofLp.comp (contDiff_snd.comp contDiff_snd)))).smul
+        ((contDiff_chartSymm_coe u₀).comp (contDiff_fst.comp contDiff_snd))).contDiffOn
   apply ContDiffOn.congr (f := fun p : EuclideanSpace ℝ (Fin 2) ×
       (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) =>
     ((splitLo 1 (rotE2 (U p.1) ((1 - p.2.2.ofLp 0) •
@@ -473,9 +479,9 @@ theorem contDiffOn_twistFiberTrans_IC {k : WithTop ℕ∞} (u₁ : NSphere 1)
       rotE2 (U p.1) (assemble 1 p.2.1 (p.2.2.ofLp 0 - 2)))
       (twistFiberSet U bSet (DiskChartGeneric.diskInteriorChart 1)
         (diskCollarChart 1 u₁)) :=
-    contDiff_rotE2.comp_contDiffOn
-      ((hU.comp contDiffOn_fst (fun p hp => (key p hp).1)).prodMk
-        (contDiff_assembleShift1.comp contDiff_snd).contDiffOn)
+    contDiffOn_rotE2_comp
+      (hU.comp contDiffOn_fst (fun p hp => (key p hp).1))
+      (contDiff_assembleShift1.comp contDiff_snd).contDiffOn
   apply ContDiffOn.congr (f := fun p : EuclideanSpace ℝ (Fin 2) ×
       (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) =>
     (((OrthonormalBasis.fromOrthogonalSpanSingleton (𝕜 := ℝ) 1
@@ -595,9 +601,9 @@ theorem contDiffOn_twistFiberTrans_CC {k : WithTop ℕ∞} (u₀ u₁ : NSphere 
       rotE2 (U p.1) ((chartAt (EuclideanSpace ℝ (Fin 1)) u₀).symm p.2.1 :
         EuclideanSpace ℝ (Fin (1 + 1))))
       (twistFiberSet U bSet (diskCollarChart 1 u₀) (diskCollarChart 1 u₁)) :=
-    contDiff_rotE2.comp_contDiffOn
-      ((hU.comp contDiffOn_fst (fun p hp => (key p hp).1.1)).prodMk
-        ((contDiff_chartSymm_coe u₀).comp (contDiff_fst.comp contDiff_snd)).contDiffOn)
+    contDiffOn_rotE2_comp
+      (hU.comp contDiffOn_fst (fun p hp => (key p hp).1.1))
+      ((contDiff_chartSymm_coe u₀).comp (contDiff_fst.comp contDiff_snd)).contDiffOn
   apply ContDiffOn.congr (f := fun p : EuclideanSpace ℝ (Fin 2) ×
       (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) =>
     ((((OrthonormalBasis.fromOrthogonalSpanSingleton (𝕜 := ℝ) 1

@@ -123,7 +123,12 @@ theorem bubble_integral_diverges (Λ : ℝ) (hΛ : 0 < Λ) :
       (nhdsWithin 0 (Set.Ioi 0)) Filter.atTop := by
   refine' Filter.Tendsto.const_mul_atTop _ _;
   · positivity;
-  · exact Filter.Tendsto.atTop_add ( Real.tendsto_log_atTop.comp <| Filter.Tendsto.const_mul_atTop ( by positivity ) <| Filter.tendsto_id.inv_tendsto_nhdsGT_zero ) tendsto_const_nhds
+  · have ht : Filter.Tendsto (fun x : ℝ => Λ ^ 2 / x) (nhdsWithin 0 (Set.Ioi 0))
+        Filter.atTop := by
+      simp only [div_eq_mul_inv]
+      exact Filter.Tendsto.const_mul_atTop (sq_pos_of_pos hΛ)
+        Filter.tendsto_id.inv_tendsto_nhdsGT_zero
+    exact (Real.tendsto_log_atTop.comp ht).atTop_add tendsto_const_nhds
 
 /-
 Π₀(r_e) → 0 as r_e → ∞ (eventually negative, then → −∞ technically,

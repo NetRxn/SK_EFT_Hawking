@@ -146,7 +146,7 @@ theorem continuous_ptrace2 :
   apply continuous_matrix
   intro a b
   simp only [ptrace2]
-  exact continuous_finset_sum _ fun x _ => continuous_apply_apply (a, x) (b, x)
+  exact continuous_finsetSum _ fun x _ => continuous_apply_apply (a, x) (b, x)
 
 /-- **The Choi-SDP dual infimum is attained.** There is a dual-feasible witness `W*` (`W* ⪰ 0`,
 `W* ⪰ C`) whose objective `‖Tr₂ W*‖` equals `choiDualValue`. The dual sublevel

@@ -81,6 +81,6 @@ theorem vonNeumannEntropy_le_log_card [Nonempty ι] {ρ : Matrix ι ι ℂ} (hρ
     exact Finset.sum_congr rfl fun i _ => by rw [smul_eq_mul]
   rw [hlhs] at hjensen
   -- (1/n) S ≤ (1/n) log n  ⟹  S ≤ log n
-  exact le_of_mul_le_mul_left (by rwa [mul_comm (n:ℝ)⁻¹, mul_comm (n:ℝ)⁻¹] at hjensen) (by positivity)
+  exact le_of_mul_le_mul_left hjensen (by positivity)
 
 end SKEFTHawking.QuantumNetwork

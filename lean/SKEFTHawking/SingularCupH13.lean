@@ -63,7 +63,7 @@ noncomputable def cupRightH13 (fc : LinearMap.ker (coboundaryₗ X 1)) :
     (by
       intro gc hgc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hgc
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
@@ -94,24 +94,19 @@ noncomputable def cupH13 : Cohomology X 1 →ₗ[ZMod 2] Cohomology X 3 →ₗ[Z
       map_add' := fun fc fc' => by
         ext x
         obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-        simp only [LinearMap.add_apply, cupRightH13_apply_mk]
-        congr 1
-        apply Subtype.ext
-        simp only [Submodule.coe_add, cup_add_left]
+        refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
+        exact cup_add_left fc.1 fc'.1 gc.1
       map_smul' := fun c fc => by
         ext x
         obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-        simp only [LinearMap.smul_apply, RingHom.id_apply, cupRightH13_apply_mk]
-        congr 1
-        apply Subtype.ext
-        simp only [SetLike.val_smul, cup_smul_left] }
+        refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
+        exact cup_smul_left c fc.1 gc.1 }
     (by
       intro fc hfc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hfc
       rw [LinearMap.mem_ker]
       ext x
       obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [LinearMap.zero_apply]
       change cupRightH13 fc (Submodule.Quotient.mk gc) = 0
       rw [cupRightH13_apply_mk]
       change Submodule.Quotient.mk _ = 0

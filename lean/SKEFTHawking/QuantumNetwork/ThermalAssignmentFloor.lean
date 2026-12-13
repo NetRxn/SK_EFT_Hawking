@@ -36,6 +36,8 @@ namespace SKEFTHawking.QuantumNetwork
 
 open Filter
 
+local notation "kB_SI" => boltzmannConstant LTMCTUnitChoices.SI
+
 /-- **Two-level thermal excited-state occupancy** at dimensionless inverse temperature
 `x = βℏω`: `p_th = 1/(1 + e^x)` (Boltzmann/detailed-balance form; the Fermi/logistic
 function). -/
@@ -60,9 +62,9 @@ holds for all `E₀`) at temperature `T` **is** `thermalExcitedPop (β·E₀)`. 
 Boltzmann/detailed-balance form of the floor is therefore a theorem of statistical
 mechanics here, not a definition. -/
 theorem twoState_excited_probability (E0 : ℝ) (T : Temperature) :
-    (CanonicalEnsemble.twoState 0 E0).probability T 1
-      = thermalExcitedPop ((Temperature.β T : ℝ) * E0) := by
-  have h : 2 * ((Temperature.β T : ℝ) * E0 / 2) = (Temperature.β T : ℝ) * E0 := by ring
+    (CanonicalEnsemble.twoState 0 E0).probability kB_SI T 1
+      = thermalExcitedPop ((Temperature.β kB_SI T : ℝ) * E0) := by
+  have h : 2 * ((Temperature.β kB_SI T : ℝ) * E0 / 2) = (Temperature.β kB_SI T : ℝ) * E0 := by ring
   rw [CanonicalEnsemble.twoState_probability_snd, sub_zero, half_one_sub_tanh, h,
     thermalExcitedPop]
 
@@ -80,7 +82,7 @@ theorem thermalExcitedPop_zero : thermalExcitedPop 0 = 1 / 2 := by
 /-- The occupancy is continuous (the denominator `1 + e^x` never vanishes). With
 `thermalExcitedPop_zero` this gives the high-`T` endpoint `p_th → ½` as `x → 0`. -/
 theorem thermalExcitedPop_continuous : Continuous thermalExcitedPop :=
-  continuous_const.div (continuous_const.add Real.continuous_exp) fun x => by positivity
+  continuous_const.div₀ (continuous_const.add Real.continuous_exp) fun x => by positivity
 
 /-- **Strict antitonicity in `x = βℏω`** (full `StrictAnti` on ℝ): colder or stiffer qubits have
 strictly smaller thermal occupancy. The Temperature- and frequency-indexed readings are the
@@ -108,21 +110,21 @@ theorem thermalExcitedPop_tendsto_zero : Tendsto thermalExcitedPop atTop (nhds 0
 /-- The PhysLib inverse temperature `β = 1/(k_B T)` is antitone in `T` on positive
 temperatures. -/
 theorem temperature_beta_anti {T T' : Temperature} (hT : 0 < T.val)
-    (hTT : T.val ≤ T'.val) : (Temperature.β T' : ℝ) ≤ (Temperature.β T : ℝ) := by
-  have hβ : (Temperature.β T : ℝ) = 1 / (Constants.kB * (T : ℝ)) := rfl
-  have hβ' : (Temperature.β T' : ℝ) = 1 / (Constants.kB * (T' : ℝ)) := rfl
+    (hTT : T.val ≤ T'.val) : (Temperature.β kB_SI T' : ℝ) ≤ (Temperature.β kB_SI T : ℝ) := by
+  have hβ : (Temperature.β kB_SI T : ℝ) = 1 / ((kB_SI : ℝ) * (T : ℝ)) := rfl
+  have hβ' : (Temperature.β kB_SI T' : ℝ) = 1 / ((kB_SI : ℝ) * (T' : ℝ)) := rfl
   have hTr : (0 : ℝ) < (T : ℝ) := hT
   have hTTr : ((T : ℝ) : ℝ) ≤ (T' : ℝ) := by exact_mod_cast hTT
   rw [hβ, hβ']
-  apply one_div_le_one_div_of_le (mul_pos Constants.kB_pos hTr)
-  exact mul_le_mul_of_nonneg_left hTTr Constants.kB_nonneg
+  apply one_div_le_one_div_of_le (mul_pos (BoltzmannConstant.val_pos kB_SI) hTr)
+  exact mul_le_mul_of_nonneg_left hTTr (BoltzmannConstant.val_nonneg kB_SI)
 
 /-- **The thermal floor worsens monotonically with temperature:** for a fixed level splitting
 `E₀ ≥ 0`, `T ≤ T'` implies `p_th(T) ≤ p_th(T')`. -/
 theorem thermalExcitedPop_mono_temperature {E0 : ℝ} (hE0 : 0 ≤ E0) {T T' : Temperature}
     (hT : 0 < T.val) (hTT : T.val ≤ T'.val) :
-    thermalExcitedPop ((Temperature.β T : ℝ) * E0)
-      ≤ thermalExcitedPop ((Temperature.β T' : ℝ) * E0) :=
+    thermalExcitedPop ((Temperature.β kB_SI T : ℝ) * E0)
+      ≤ thermalExcitedPop ((Temperature.β kB_SI T' : ℝ) * E0) :=
   thermalExcitedPop_strictAnti.antitone
     (mul_le_mul_of_nonneg_right (temperature_beta_anti hT hTT) hE0)
 
@@ -131,28 +133,28 @@ smaller occupancy (`ω ≤ ω'` ⟹ `p_th(ω') ≤ p_th(ω)`). No temperature hy
 `β ≥ 0` holds unconditionally (`Temperature.β` is `ℝ≥0`-valued), so the inequality survives
 even the `β = 0` junk point. -/
 theorem thermalExcitedPop_anti_frequency {E0 E0' : ℝ} {T : Temperature} (hE : E0 ≤ E0') :
-    thermalExcitedPop ((Temperature.β T : ℝ) * E0')
-      ≤ thermalExcitedPop ((Temperature.β T : ℝ) * E0) :=
+    thermalExcitedPop ((Temperature.β kB_SI T : ℝ) * E0')
+      ≤ thermalExcitedPop ((Temperature.β kB_SI T : ℝ) * E0) :=
   thermalExcitedPop_strictAnti.antitone
-    (mul_le_mul_of_nonneg_left hE (Temperature.β T).coe_nonneg)
+    (mul_le_mul_of_nonneg_left hE (Temperature.β kB_SI T).coe_nonneg)
 
 /-- Strict companion of `temperature_beta_anti`: strictly hotter means strictly smaller `β`. -/
 theorem temperature_beta_strictAnti {T T' : Temperature} (hT : 0 < T.val)
-    (hTT : T.val < T'.val) : (Temperature.β T' : ℝ) < (Temperature.β T : ℝ) := by
-  have hβ : (Temperature.β T : ℝ) = 1 / (Constants.kB * (T : ℝ)) := rfl
-  have hβ' : (Temperature.β T' : ℝ) = 1 / (Constants.kB * (T' : ℝ)) := rfl
+    (hTT : T.val < T'.val) : (Temperature.β kB_SI T' : ℝ) < (Temperature.β kB_SI T : ℝ) := by
+  have hβ : (Temperature.β kB_SI T : ℝ) = 1 / ((kB_SI : ℝ) * (T : ℝ)) := rfl
+  have hβ' : (Temperature.β kB_SI T' : ℝ) = 1 / ((kB_SI : ℝ) * (T' : ℝ)) := rfl
   have hTr : (0 : ℝ) < (T : ℝ) := hT
   have hTTr : ((T : ℝ) : ℝ) < (T' : ℝ) := by exact_mod_cast hTT
   rw [hβ, hβ']
-  apply one_div_lt_one_div_of_lt (mul_pos Constants.kB_pos hTr)
-  exact mul_lt_mul_of_pos_left hTTr Constants.kB_pos
+  apply one_div_lt_one_div_of_lt (mul_pos (BoltzmannConstant.val_pos kB_SI) hTr)
+  exact mul_lt_mul_of_pos_left hTTr (BoltzmannConstant.val_pos kB_SI)
 
 /-- Strict companion of `thermalExcitedPop_mono_temperature`: at a strictly positive splitting,
 strictly hotter means a strictly worse thermal floor. -/
 theorem thermalExcitedPop_strictMono_temperature {E0 : ℝ} (hE0 : 0 < E0) {T T' : Temperature}
     (hT : 0 < T.val) (hTT : T.val < T'.val) :
-    thermalExcitedPop ((Temperature.β T : ℝ) * E0)
-      < thermalExcitedPop ((Temperature.β T' : ℝ) * E0) :=
+    thermalExcitedPop ((Temperature.β kB_SI T : ℝ) * E0)
+      < thermalExcitedPop ((Temperature.β kB_SI T' : ℝ) * E0) :=
   thermalExcitedPop_strictAnti
     (mul_lt_mul_of_pos_right (temperature_beta_strictAnti hT hTT) hE0)
 
@@ -160,9 +162,9 @@ theorem thermalExcitedPop_strictMono_temperature {E0 : ℝ} (hE0 : 0 < E0) {T T'
 splitting strictly lowers the occupancy. -/
 theorem thermalExcitedPop_strictAnti_frequency {E0 E0' : ℝ} {T : Temperature}
     (hT : 0 < T.val) (hE : E0 < E0') :
-    thermalExcitedPop ((Temperature.β T : ℝ) * E0')
-      < thermalExcitedPop ((Temperature.β T : ℝ) * E0) :=
-  thermalExcitedPop_strictAnti (mul_lt_mul_of_pos_left hE (Temperature.beta_pos T hT))
+    thermalExcitedPop ((Temperature.β kB_SI T : ℝ) * E0')
+      < thermalExcitedPop ((Temperature.β kB_SI T : ℝ) * E0) :=
+  thermalExcitedPop_strictAnti (mul_lt_mul_of_pos_left hE (Temperature.beta_pos kB_SI T hT))
 
 /-! ## Rational enclosures (Phase-6AP `expNeg_enclosure` Bernoulli bracket) -/
 

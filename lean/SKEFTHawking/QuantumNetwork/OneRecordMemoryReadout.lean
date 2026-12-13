@@ -44,10 +44,12 @@ private theorem selected_memory_effect_score (c d : ℝ)
     (posSemidef_vecMulVec_self_star v).smul (Complex.zero_le_real.mpr (by norm_num))
   have hF : F.PosSemidef :=
     (posSemidef_vecMulVec_self_star w).smul (Complex.zero_le_real.mpr (by norm_num))
+  have heval (i j : Fin 2) : E i j = ((1 / 25 : ℝ) : ℂ) * (v i * star (v j)) := rfl
+  have hfeval (i j : Fin 2) : F i j = ((1 / 25 : ℝ) : ℂ) * (w i * star (w j)) := rfl
   have complement : (1 : Matrix (Fin 2) (Fin 2) ℂ) - E = F := by
     ext i j
     fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
-      norm_num [E, F, v, w, Matrix.vecMulVec_apply, Matrix.smul_apply,
+      norm_num [heval, hfeval, v, w,
         Matrix.one_apply, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
         Complex.div_ofNat_re, Complex.div_ofNat_im]
   obtain ⟨hC, hD⟩ := selected_memory_marginals 1 0 c d (by norm_num) (by rw [hc, hd]; norm_num)
@@ -61,8 +63,7 @@ private theorem selected_memory_effect_score (c d : ℝ)
     norm_num [hc, hd]
   refine ⟨E, hE, complement.symm ▸ hF, ?_⟩
   rw [hP, hQ, complement]
-  norm_num [E, F, v, w, Matrix.trace, Matrix.mul_apply, Matrix.diag,
-    Matrix.vecMulVec_apply, Matrix.smul_apply, Fin.sum_univ_two,
+  norm_num [heval, hfeval, v, w, Matrix.trace, ↓Matrix.mul_apply, Matrix.diag, Fin.sum_univ_two,
     Complex.add_re, Complex.mul_re, Complex.mul_im, Complex.div_ofNat_re, Complex.div_ofNat_im]
 
 /-- For the half-offset circuit and equal priors after selection, a memory

@@ -1,5 +1,6 @@
 import SKEFTHawking.SurfaceFrameClosing
 import SKEFTHawking.PinPlusTorusCup
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Kronecker pairing on closed torus edges
@@ -25,13 +26,13 @@ private theorem edge_faces_eq (e : Edge) (he : rl (X := TwoTorus) e v1 = rl e v0
   have h₁ : faceC (1 : Fin 2) (stdSimplex.vertex (0 : Fin 1)) = v0 := by
     rw [faceC_vertex]
     rfl
-  apply (TwoTorus.toSSetObjEquiv _).injective
+  apply (TwoTorus.toSSetObjEquivStd _).injective
   change rl (SingularCohomologyInt.face (0 : Fin 2) e) =
     rl (SingularCohomologyInt.face (1 : Fin 2) e)
   rw [rl_face, rl_face]
   apply ContinuousMap.ext
   intro t
-  rw [show t = stdSimplex.vertex (0 : Fin 1) from Subsingleton.elim _ _]
+  rw [show t = stdSimplex.vertex (0 : Fin 1) from @Subsingleton.elim (stdSimplex ℝ (Fin 1)) _ _ _]
   simpa only [ContinuousMap.comp_apply, h₀, h₁] using he
 
 /-- The class of the actual singular edge with coefficient one. The endpoint equality

@@ -72,10 +72,12 @@ variable {M : TopCat}
 
 /-- **Prism–pushforward naturality on a simplex.** `mapSimplex φ (prismSimplex H σ i) =
 prismSimplex (φ.comp H) σ i` — post-composing the prism simplex by `φ` re-associates into the prism of
-the composed homotopy `φ ∘ H`. `rfl` (both unfold to `equiv.symm ((φ.comp H).comp (…))`). -/
+the composed homotopy `φ ∘ H`. This follows by cancelling the coordinate equivalence. -/
 theorem mapSimplex_prismSimplex {X Y Z : TopCat} (φ : C(↑Y, ↑Z)) (H : C(↑X × unitInterval, ↑Y))
     {n : ℕ} (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) (i : Fin (n + 1)) :
-    mapSimplex φ (prismSimplex H σ i) = prismSimplex (φ.comp H) σ i := rfl
+    mapSimplex φ (prismSimplex H σ i) = prismSimplex (φ.comp H) σ i := by
+  rw [mapSimplex, prismSimplex, Equiv.apply_symm_apply]
+  rfl
 
 /-- **Prism–pushforward naturality (chain level).** `φ_# (prism H c) = prism (φ ∘ H) c`. -/
 theorem mapChain_prismOp {X Y Z : TopCat} (φ : C(↑Y, ↑Z)) (H : C(↑X × unitInterval, ↑Y))

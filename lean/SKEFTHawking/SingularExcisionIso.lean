@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularExcision
 import SKEFTHawking.SingularPairLES
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Singular excision isomorphism (ℤ/2)
@@ -38,8 +39,8 @@ realization of `τ'` (a simplex of `sub B`). Immediate from `toSSetObjEquiv_simp
 identifies the realization with `inclMap B` post-composed onto the `sub B`-realization. -/
 theorem range_toSSetObjEquiv_simplexIncl (B : Set X) {n : ℕ}
     (τ' : (TopCat.toSSet.obj (sub B)).obj (op (SimplexCategory.mk n))) :
-    Set.range ⇑(X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl B n τ')) =
-      Subtype.val '' Set.range ⇑((sub B).toSSetObjEquiv (op (SimplexCategory.mk n)) τ') := by
+    Set.range ⇑(X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl B n τ')) =
+      Subtype.val '' Set.range ⇑((sub B).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') := by
   rw [toSSetObjEquiv_simplexIncl, ContinuousMap.coe_comp, Set.range_comp]
   rfl
 
@@ -48,8 +49,8 @@ theorem range_toSSetObjEquiv_simplexIncl (B : Set X) {n : ℕ}
 is preimage-subset.) -/
 theorem simplexIncl_range_subset_iff (A B : Set X) {n : ℕ}
     (τ' : (TopCat.toSSet.obj (sub B)).obj (op (SimplexCategory.mk n))) :
-    Set.range ⇑(X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl B n τ')) ⊆ A ↔
-      Set.range ⇑((sub B).toSSetObjEquiv (op (SimplexCategory.mk n)) τ') ⊆ Subtype.val ⁻¹' A := by
+    Set.range ⇑(X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl B n τ')) ⊆ A ↔
+      Set.range ⇑((sub B).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') ⊆ Subtype.val ⁻¹' A := by
   rw [range_toSSetObjEquiv_simplexIncl, Set.image_subset_iff]
 
 /-- **Chain-level reflection**: `chainIncl B d` is supported in `A` iff `d` is supported in the
@@ -66,7 +67,7 @@ theorem chainIncl_mem_subspaceChains_iff (A B : Set X) {n : ℕ} (d : SingularCh
     refine mem_subspaceChains_of_support (fun τ' hτ' => ?_)
     rw [← simplexIncl_range_subset_iff A B τ']
     refine range_of_mem_subspaceChains h ?_
-    rw [Finsupp.mem_support_iff, hd, Finsupp.mapDomain_apply (simplexIncl_injective B n)]
+    rw [Finsupp.mem_support_iff, hd, Finsupp.mapDomain_apply_of_injective (simplexIncl_injective B n)]
     exact Finsupp.mem_support_iff.1 hτ'
   · intro h
     refine mem_subspaceChains_of_support (fun σ hσ => ?_)

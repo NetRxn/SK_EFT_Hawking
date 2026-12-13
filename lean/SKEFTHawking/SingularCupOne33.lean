@@ -230,9 +230,9 @@ theorem cupOne33_face0 :
         + a ((TopCat.toSSet.obj X).map tet1256.op τ) * b ((TopCat.toSSet.obj X).map tet2345.op τ)
         + a ((TopCat.toSSet.obj X).map tet1236.op τ) * b ((TopCat.toSSet.obj X).map tet3456.op τ) := by
   unfold cupOne33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cuA0 ≫ SimplexCategory.δ (0 : Fin 7) = tet1456 from by decide,
     show cuB0 ≫ SimplexCategory.δ (0 : Fin 7) = tet1234 from by decide,
@@ -248,9 +248,9 @@ theorem cupOne33_face1 :
         + a ((TopCat.toSSet.obj X).map tet0256.op τ) * b ((TopCat.toSSet.obj X).map tet2345.op τ)
         + a ((TopCat.toSSet.obj X).map tet0236.op τ) * b ((TopCat.toSSet.obj X).map tet3456.op τ) := by
   unfold cupOne33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cuA0 ≫ SimplexCategory.δ (1 : Fin 7) = tet0456 from by decide,
     show cuB0 ≫ SimplexCategory.δ (1 : Fin 7) = tet0234 from by decide,
@@ -266,9 +266,9 @@ theorem cupOne33_face2 :
         + a ((TopCat.toSSet.obj X).map tet0156.op τ) * b ((TopCat.toSSet.obj X).map tet1345.op τ)
         + a ((TopCat.toSSet.obj X).map tet0136.op τ) * b ((TopCat.toSSet.obj X).map tet3456.op τ) := by
   unfold cupOne33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cuA0 ≫ SimplexCategory.δ (2 : Fin 7) = tet0456 from by decide,
     show cuB0 ≫ SimplexCategory.δ (2 : Fin 7) = tet0134 from by decide,
@@ -284,9 +284,9 @@ theorem cupOne33_face3 :
         + a ((TopCat.toSSet.obj X).map tet0156.op τ) * b ((TopCat.toSSet.obj X).map tet1245.op τ)
         + a ((TopCat.toSSet.obj X).map tet0126.op τ) * b ((TopCat.toSSet.obj X).map tet2456.op τ) := by
   unfold cupOne33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cuA0 ≫ SimplexCategory.δ (3 : Fin 7) = tet0456 from by decide,
     show cuB0 ≫ SimplexCategory.δ (3 : Fin 7) = tet0124 from by decide,
@@ -302,9 +302,9 @@ theorem cupOne33_face4 :
         + a ((TopCat.toSSet.obj X).map tet0156.op τ) * b ((TopCat.toSSet.obj X).map tet1235.op τ)
         + a ((TopCat.toSSet.obj X).map tet0126.op τ) * b ((TopCat.toSSet.obj X).map tet2356.op τ) := by
   unfold cupOne33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cuA0 ≫ SimplexCategory.δ (4 : Fin 7) = tet0356 from by decide,
     show cuB0 ≫ SimplexCategory.δ (4 : Fin 7) = tet0123 from by decide,
@@ -320,9 +320,9 @@ theorem cupOne33_face5 :
         + a ((TopCat.toSSet.obj X).map tet0146.op τ) * b ((TopCat.toSSet.obj X).map tet1234.op τ)
         + a ((TopCat.toSSet.obj X).map tet0126.op τ) * b ((TopCat.toSSet.obj X).map tet2346.op τ) := by
   unfold cupOne33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cuA0 ≫ SimplexCategory.δ (5 : Fin 7) = tet0346 from by decide,
     show cuB0 ≫ SimplexCategory.δ (5 : Fin 7) = tet0123 from by decide,
@@ -338,9 +338,9 @@ theorem cupOne33_face6 :
         + a ((TopCat.toSSet.obj X).map tet0145.op τ) * b ((TopCat.toSSet.obj X).map tet1234.op τ)
         + a ((TopCat.toSSet.obj X).map tet0125.op τ) * b ((TopCat.toSSet.obj X).map tet2345.op τ) := by
   unfold cupOne33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cuA0 ≫ SimplexCategory.δ (6 : Fin 7) = tet0345 from by decide,
     show cuB0 ≫ SimplexCategory.δ (6 : Fin 7) = tet0123 from by decide,
@@ -364,9 +364,9 @@ theorem cocycle_penta_A0 (f : SingularCochain X 3) (hf : coboundaryₗ X 3 f = 0
   have h : coboundary X 3 f ((TopCat.toSSet.obj X).map pen03456.op τ) = 0 := congrFun hf _
   rw [coboundary_apply, Fin.sum_univ_five] at h
   unfold face at h
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 5) ≫ pen03456 = tet3456 from by decide,
     show SimplexCategory.δ (1 : Fin 5) ≫ pen03456 = tet0456 from by decide,
@@ -385,9 +385,9 @@ theorem cocycle_penta_A1 (f : SingularCochain X 3) (hf : coboundaryₗ X 3 f = 0
   have h : coboundary X 3 f ((TopCat.toSSet.obj X).map pen01456.op τ) = 0 := congrFun hf _
   rw [coboundary_apply, Fin.sum_univ_five] at h
   unfold face at h
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 5) ≫ pen01456 = tet1456 from by decide,
     show SimplexCategory.δ (1 : Fin 5) ≫ pen01456 = tet0456 from by decide,
@@ -406,9 +406,9 @@ theorem cocycle_penta_A2 (f : SingularCochain X 3) (hf : coboundaryₗ X 3 f = 0
   have h : coboundary X 3 f ((TopCat.toSSet.obj X).map pen01256.op τ) = 0 := congrFun hf _
   rw [coboundary_apply, Fin.sum_univ_five] at h
   unfold face at h
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 5) ≫ pen01256 = tet1256 from by decide,
     show SimplexCategory.δ (1 : Fin 5) ≫ pen01256 = tet0256 from by decide,
@@ -427,9 +427,9 @@ theorem cocycle_penta_A3 (f : SingularCochain X 3) (hf : coboundaryₗ X 3 f = 0
   have h : coboundary X 3 f ((TopCat.toSSet.obj X).map pen01236.op τ) = 0 := congrFun hf _
   rw [coboundary_apply, Fin.sum_univ_five] at h
   unfold face at h
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 5) ≫ pen01236 = tet1236 from by decide,
     show SimplexCategory.δ (1 : Fin 5) ≫ pen01236 = tet0236 from by decide,
@@ -448,9 +448,9 @@ theorem cocycle_penta_B0 (f : SingularCochain X 3) (hf : coboundaryₗ X 3 f = 0
   have h : coboundary X 3 f ((TopCat.toSSet.obj X).map pen01234.op τ) = 0 := congrFun hf _
   rw [coboundary_apply, Fin.sum_univ_five] at h
   unfold face at h
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 5) ≫ pen01234 = tet1234 from by decide,
     show SimplexCategory.δ (1 : Fin 5) ≫ pen01234 = tet0234 from by decide,
@@ -469,9 +469,9 @@ theorem cocycle_penta_B1 (f : SingularCochain X 3) (hf : coboundaryₗ X 3 f = 0
   have h : coboundary X 3 f ((TopCat.toSSet.obj X).map pen12345.op τ) = 0 := congrFun hf _
   rw [coboundary_apply, Fin.sum_univ_five] at h
   unfold face at h
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 5) ≫ pen12345 = tet2345 from by decide,
     show SimplexCategory.δ (1 : Fin 5) ≫ pen12345 = tet1345 from by decide,
@@ -490,9 +490,9 @@ theorem cocycle_penta_B2 (f : SingularCochain X 3) (hf : coboundaryₗ X 3 f = 0
   have h : coboundary X 3 f ((TopCat.toSSet.obj X).map pen23456.op τ) = 0 := congrFun hf _
   rw [coboundary_apply, Fin.sum_univ_five] at h
   unfold face at h
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 5) ≫ pen23456 = tet3456 from by decide,
     show SimplexCategory.δ (1 : Fin 5) ≫ pen23456 = tet2456 from by decide,
@@ -583,12 +583,12 @@ noncomputable def cupRightH33 (fc : LinearMap.ker (coboundaryₗ X 3)) :
     ((Submodule.mkQ _).comp
       (((cupₗ 3 3 fc.1).domRestrict (LinearMap.ker (coboundaryₗ X 3))).codRestrict
         (LinearMap.ker (coboundaryₗ X 6)) fun gc => by
-          rw [LinearMap.mem_ker]
+          apply LinearMap.mem_ker.mpr
           exact cup_cocycle fc.1 gc.1 (LinearMap.mem_ker.mp fc.2) (LinearMap.mem_ker.mp gc.2)))
     (by
       intro gc hgc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hgc
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
@@ -619,21 +619,20 @@ noncomputable def cupH33 : Cohomology X 3 →ₗ[ZMod 2] Cohomology X 3 →ₗ[Z
         simp only [LinearMap.add_apply, cupRightH33_apply_mk]
         congr 1
         apply Subtype.ext
-        simp only [Submodule.coe_add, cup_add_left]
+        simp only [Submodule.coe_add, cup_add_left] <;> rfl
       map_smul' := fun c fc => by
         ext x
         obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
         simp only [LinearMap.smul_apply, RingHom.id_apply, cupRightH33_apply_mk]
         congr 1
         apply Subtype.ext
-        simp only [SetLike.val_smul, cup_smul_left] }
+        simp only [SetLike.val_smul, cup_smul_left] <;> rfl }
     (by
       intro fc hfc
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hfc
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       ext x
       obtain ⟨gc, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-      rw [LinearMap.zero_apply]
       change cupRightH33 fc (Submodule.Quotient.mk gc) = 0
       rw [cupRightH33_apply_mk]
       change Submodule.Quotient.mk _ = 0

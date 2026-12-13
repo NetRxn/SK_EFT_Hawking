@@ -260,11 +260,12 @@ theorem dirac_contraction (f : Signed l) (p : Sheet x) (u : Fin 4 → R5)
   rw [section_at (dirac f) p]
   change place l p ((operator f.val).val (splitSphere p.val)) = _
   rw [← contracted_on_tower, frame_value f.val _ u ht ho]
-  congr 1
+  apply congrArg (place l p)
   apply Finset.sum_congr rfl
   intro i _
-  congr 1
-  exact ((Equiv.ofBijective _ (place_bijective l p)).symm_apply_apply _).symm
+  apply congrArg (symbol (splitSphere p.val) (u i))
+  exact ((Equiv.ofBijective _ (place_bijective l p)).symm_apply_apply
+    (covariant f.val.val (splitSphere p.val) (u i))).symm
 
 /-- Each quotient fibre is filled already by the lowest modes. The lift selects the
 sign of the eigenvalue of magnitude two. -/

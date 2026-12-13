@@ -30,6 +30,7 @@ import SKEFTHawking.SingularCohomologyFunctorialityInt
 import SKEFTHawking.StdSimplexLocPath
 import SKEFTHawking.SingularHomotopyInvariance
 import SKEFTHawking.KummerHomologyT4
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.CircleWindingCocycle
 
@@ -51,7 +52,7 @@ noncomputable abbrev CircleT : TopCat := TopCat.of Circle
 noncomputable def rl {X : TopCat} {n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     C(stdSimplex ℝ (Fin (n + 1)), ↑X) :=
-  X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ
+  X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ
 
 /-- **The anchored lift** of a continuous `f : Δⁿ → Circle` through the covering `Circle.exp`,
 pinned to the value `r₀` over the point `d₀` (`Δⁿ` is simply connected and locally path-connected,
@@ -167,12 +168,12 @@ noncomputable def faceC {n : ℕ} (i : Fin (n + 2)) :
     C(stdSimplex ℝ (Fin (n + 1)), stdSimplex ℝ (Fin (n + 2))) :=
   ⟨stdSimplex.map (SimplexCategory.δ i), stdSimplex.continuous_map (SimplexCategory.δ i)⟩
 
-/-- The realization of a face is the realization precomposed with the affine coface (definitional
-`toSSetObjEquiv`-naturality, as in `SingularExcisionPushforward.toSSetObjEquiv_face`). -/
+/-- The realization of a face is the realization precomposed with the affine coface by
+naturality of the barycentric coordinates. -/
 theorem rl_face {X : TopCat} {n : ℕ} (i : Fin (n + 2))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) :
     rl (face i σ) = (rl σ).comp (faceC i) :=
-  rfl
+  toSSetObjEquivStd_naturality (X := X) (SimplexCategory.δ i) σ
 
 /-- Vertex transport along the affine coface. -/
 theorem faceC_vertex {n : ℕ} (i : Fin (n + 2)) (k : Fin (n + 1)) :
@@ -291,7 +292,7 @@ noncomputable def iota : C(stdSimplex ℝ (Fin 2), unitInterval) where
 /-- **The edge simplex of a path** `γ : [0,1] → X`: the singular 1-simplex `γ ∘ iota`. -/
 noncomputable def pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
     (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk 1)) :=
-  (X.toSSetObjEquiv (op (SimplexCategory.mk 1))).symm (γ.comp iota)
+  (X.toSSetObjEquivStd (op (SimplexCategory.mk 1))).symm (γ.comp iota)
 
 theorem rl_pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
     rl (pathEdge X γ) = γ.comp iota :=

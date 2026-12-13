@@ -270,7 +270,8 @@ instance : HMul (CS 2 ℂ) W21 (CS 2 ℂ) where
 
 instance : HMul (CS 2 ℝ) W21 (CS 2 ℂ) where hMul g f := (g : CS 2 ℂ) * f
 
-lemma hf (f : W21) : Integrable f := f.integrable zero_le_two
+lemma hf (f : W21) : Integrable f := by
+  simpa only [iteratedDeriv_zero] using f.integrable zero_le_two
 
 lemma hf' (f : W21) : Integrable (deriv f) := by
   simpa [iteratedDeriv_succ] using f.integrable one_le_two
@@ -1025,16 +1026,18 @@ lemma admissible_bound.mono
       (continuousOn_const.mul continuousOn_id))
   · intro t ht
     rw [interior_Ici] at ht
-    exact (((hasDerivAt_log ((div_pos (by positivity) hC).trans ht).ne').const_mul _).sub
+    exact (((hasDerivAt_log ((div_pos (mul_pos zero_lt_two hB) hC).trans ht).ne').const_mul _).sub
       ((hasDerivAt_id t).const_mul C)).differentiableAt.differentiableWithinAt
   · intro t ht
     rw [interior_Ici] at ht
     have hdt : HasDerivAt (fun t ↦ 2 * B * log t - C * t) (2 * B * t⁻¹ - C * 1) t :=
-      ((hasDerivAt_log ((div_pos (by positivity) hC).trans ht).ne').const_mul _).sub
+      ((hasDerivAt_log ((div_pos (mul_pos zero_lt_two hB) hC).trans ht).ne').const_mul _).sub
         ((hasDerivAt_id t).const_mul C)
     rw [hdt.deriv, mul_one, sub_nonpos, ← div_eq_mul_inv,
-      div_le_iff₀ ((div_pos (by positivity) hC).trans ht)]
-    linarith [(div_lt_iff₀ hC).mp ht, mul_comm C t]
+      div_le_iff₀ ((div_pos (mul_pos zero_lt_two hB) hC).trans ht)]
+    have hstrict : 2 * B / C < t := ht
+    rw [mul_comm C t]
+    exact ((div_lt_iff₀ hC).mp hstrict).le
 
 /- Upstream blueprint metadata (inert):
 @[blueprint
@@ -1194,7 +1197,7 @@ lemma first_fourier_aux2 (hx : 0 < x) (n : ℕ) :
         neg_mul, smul_eq_mul, ofReal_natCast]
       ring
     _ = (f n * (x ^ (y * I) / n ^ (σ' + y * I))) • ψ y := by
-      congr 2
+      refine congrArg (fun z : ℂ ↦ (f n * z) • ψ y) ?_
       have l1 : 0 < (n : ℝ) := by simpa using Nat.pos_iff_ne_zero.mpr hn
       have l2 : (x : ℂ) ≠ 0 := by simp [hx.ne.symm]
       have l3 : (n : ℂ) ≠ 0 := by simp [hn]
@@ -1289,9 +1292,9 @@ lemma second_fourier_integrable_aux1 (hcont : Measurable ψ) (hsupp : Integrable
   intro ν
   constructor
   · apply Measurable.aestronglyMeasurable
-    -- TODO: find out why fun_prop does not play well with Multiplicative.ofAdd
-    simp only [neg_mul, ofReal_exp, ofReal_neg, ofReal_mul, ofReal_sub, ofReal_one,
-      Multiplicative.ofAdd, Equiv.coe_fn_mk, smul_eq_mul]
+    change Measurable (fun p : ℝ × ℝ ↦ ((rexp (-p.1 * (σ' - 1))) : ℂ) *
+      ((𝐞 (-(p.2 * (p.1 / (2 * π)))) : ℂ) * ψ p.2))
+    simp only [fourierChar_apply]
     fun_prop
   · let f1 : ℝ → ENNReal := fun a1 ↦ ‖cexp (-(↑a1 * (↑σ' - 1)))‖ₑ
     let f2 : ℝ → ENNReal := fun a2 ↦ ‖ψ a2‖ₑ
@@ -1601,7 +1604,7 @@ lemma limiting_fourier_aux (hG' : Set.EqOn G (fun s ↦ LSeries f s - A / (s - 1
   apply integral_congr_ae
   apply Eventually.of_forall
   intro u
-  have e1 : 1 < ((σ' : ℂ) + (u : ℂ) * I).re := by simp [hσ']
+  have e1 : (σ' : ℂ) + (u : ℂ) * I ∈ {s : ℂ | 1 < s.re} := by simp [hσ']
   simp_rw [hG' e1, sub_mul, ← mul_assoc]
   simp only [one_div, sub_right_inj, mul_eq_mul_right_iff, cpow_eq_zero_iff, ofReal_eq_zero, ne_eq,
     mul_eq_zero, I_ne_zero, or_false]
@@ -2101,8 +2104,10 @@ theorem limiting_fourier_lim2 (A : ℝ) (ψ : W21) (hx : 1 ≤ x) :
       (limiting_fourier_lim2_aux x C) ?_
     · apply Eventually.of_forall ; intro σ'
       apply Continuous.aestronglyMeasurable
-      have := continuous_FourierIntegral ψ
-      continuity
+      have hf : Continuous (fun u : ℝ ↦ 𝓕 (ψ : ℝ → ℂ) (u / (2 * π))) :=
+        (continuous_FourierIntegral ψ).comp (continuous_id.div_const _)
+      have he : Continuous (fun u : ℝ ↦ ((rexp (-u * (σ' - 1))) : ℂ)) := by fun_prop
+      exact he.mul hf
     · apply eventually_of_mem (U := Ioo 1 2)
       · apply Ioo_mem_nhdsGT_of_mem ; simp
       · intro σ' ⟨h1, h2⟩
@@ -3412,7 +3417,8 @@ lemma mem_Ico_iff_div (hx : 0 < x) : n ∈ Finset.Ico ⌈a * x⌉₊ ⌈b * x⌉
 lemma tsum_indicator {f : ℕ → ℝ} (hx : 0 < x) :
     ∑' n, f n * (indicator (Ico a b) 1 (n / x)) = ∑ n ∈ Finset.Ico ⌈a * x⌉₊ ⌈b * x⌉₊, f n := by
   have l1 : ∀ n ∉ Finset.Ico ⌈a * x⌉₊ ⌈b * x⌉₊, f n * indicator (Ico a b) 1 (↑n / x) = 0 := by
-    simp [mem_Ico_iff_div hx] ; tauto
+    intro n hn
+    rw [indicator_of_notMem (mt (mem_Ico_iff_div hx).mpr hn), mul_zero]
   rw [tsum_eq_sum l1] ; apply Finset.sum_congr rfl ; simp only [mem_Ico_iff_div hx] ; intro n hn ; simp [hn]
 
 lemma WienerIkeharaInterval_discrete {f : ℕ → ℝ} (hpos : 0 ≤ f) (hf : ∀ (σ' : ℝ), 1 < σ' → Summable (nterm f σ'))
@@ -3440,7 +3446,7 @@ continuously to the closed half-plane `re s ≥ 1`, then `∑ n < N, f n` is asy
 lemma tendsto_mul_ceil_div :
     Tendsto (fun (p : ℝ × ℕ) => ⌈p.1 * p.2⌉₊ / (p.2 : ℝ)) (𝓝[>] 0 ×ˢ atTop) (𝓝 0) := by
   rw [Metric.tendsto_nhds] ; intro δ hδ
-  have l1 : ∀ᶠ ε : ℝ in 𝓝[>] 0, ε ∈ Ioo 0 (δ / 2) := inter_mem_nhdsWithin _ (Iio_mem_nhds (by positivity))
+  have l1 : ∀ᶠ ε : ℝ in 𝓝[>] 0, ε ∈ Ioo 0 (δ / 2) := inter_mem_nhdsWithin _ (Iio_mem_nhds (half_pos hδ))
   have l2 : ∀ᶠ N : ℕ in atTop, 1 ≤ δ / 2 * N := by
     apply Tendsto.eventually_ge_atTop
     exact tendsto_natCast_atTop_atTop.const_mul_atTop (by positivity)
@@ -3657,7 +3663,7 @@ theorem WeakPNT' : Tendsto (fun N ↦ (∑ n ∈ Iic N, Λ n) / N) atTop (nhds 1
     exact div_le_div_of_nonneg_right vonMangoldt_le_log (cast_nonneg N)
   have := Real.tendsto_pow_log_div_pow_atTop 1 1 Real.zero_lt_one
   simp only [rpow_one] at this
-  exact Tendsto.comp this tendsto_natCast_atTop_atTop
+  exact this.comp (tendsto_natCast_atTop_atTop (R := ℝ))
 
 /-- An alternate form of the Weak PNT. -/
 theorem WeakPNT'' : ψ ~[atTop] (fun x ↦ x) := by
@@ -3783,18 +3789,8 @@ theorem chebyshev_asymptotic' :
   rw [IsEquivalent, isLittleO_iff] at H
   let f := (fun x ↦ θ x - x)
   have integrable (x : ℝ) (hx : 2 ≤ x) : IntegrableOn f (Set.Icc 2 x) := by
-    rw [IntegrableOn]
-    refine Integrable.sub ?_ (ContinuousOn.integrableOn_Icc (continuousOn_id' _))
-    refine Chebyshev.integrableOn_theta_div_id_mul_log_sq x |>.mul_continuousOn (g' := fun t => t * log t ^ 2)
-      (ContinuousOn.mul (continuousOn_id' _) (ContinuousOn.pow (continuousOn_log |>.mono <| by
-        rintro t ⟨ht1, _⟩
-        simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-        linarith) 2)) isCompact_Icc |>.congr_fun_ae ?_
-    simp only [measurableSet_Icc, ae_restrict_eq, EventuallyEq, eventually_inf_principal]
-    refine .of_forall fun t ⟨ht1, _⟩ => ?_
-    rw [div_mul_cancel₀]
-    simpa only [ne_eq, _root_.mul_eq_zero, OfNat.ofNat_ne_zero, not_false_eq_true, pow_eq_zero_iff,
-      log_eq_zero, or_self_left, not_or] using ⟨by linarith, by linarith, by linarith⟩
+    exact ((Chebyshev.theta_mono.monotoneOn (Set.Icc 2 x)).integrableOn_isCompact isCompact_Icc).sub
+      (ContinuousOn.integrableOn_Icc (continuousOn_id' _))
   refine ⟨f, fun ε hε ↦ ?_, integrable, ?_⟩
   · rw [isLittleO_iff]
     intro c hc
@@ -3976,8 +3972,7 @@ lemma integral_log_inv_pos (x : ℝ) (hx : 2 < x) :
     · exact (continuousOn_log).mono <| by aesop
 
     · rintro t ⟨ht, -⟩
-      simp only [ne_eq, log_eq_zero, not_or]
-      exact ⟨by linarith, by linarith, by linarith⟩
+      exact (Real.log_pos (show 1 < t by linarith)).ne'
 
 lemma integral_log_inv_ne_zero (x : ℝ) (hx : 2 < x) :
     ∫ t in Set.Icc 2 x, (log t)⁻¹ ≠ 0 := by
@@ -4020,14 +4015,13 @@ theorem pi_asymp'' :
       all_goals
         apply setIntegral_congr_fun measurableSet_Icc fun t ht ↦ ?_
         field [show t ≠ 0 by grind]
-    · apply IntegrableOn.mul_continuousOn
-        (hg := ContinuousOn.integrableOn_Icc <| continuousOn_id' _)
-        (hK := isCompact_Icc)
-      apply continuousOn_log1.mono ?_
-      intro y h
-      simp only [Set.mem_Icc, Set.mem_compl_iff, Set.mem_insert_iff,
-        Set.mem_singleton_iff, not_or] at h ⊢
-      exact ⟨by linarith, by linarith, by linarith⟩
+    · have hc : ContinuousOn (fun t ↦ (log t ^ 2)⁻¹ * t⁻¹) (Set.Icc 2 x) :=
+        continuousOn_log1.mono (by
+          intro y h
+          simp only [Set.mem_Icc, Set.mem_compl_iff, Set.mem_insert_iff,
+            Set.mem_singleton_iff, not_or] at h ⊢
+          exact ⟨by linarith, by linarith, by linarith⟩)
+      exact (continuousOn_id' (Set.Icc 2 x)).integrableOn_Icc.mul_continuousOn hc isCompact_Icc
     · rw [show (fun t ↦ t * f t * ((log t ^ 2)⁻¹ * t⁻¹)) =
         fun t ↦ f t * (t * (log t ^ 2)⁻¹ * t⁻¹) by ext; ring]
       apply IntegrableOn.mul_continuousOn (hK := isCompact_Icc)
@@ -4093,9 +4087,7 @@ theorem pi_asymp'' :
       · simp
         grind
       · intro t ht
-        simp only [Set.mem_Icc, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-          pow_eq_zero_iff, log_eq_zero, not_or] at ht ⊢
-        exact ⟨by linarith, by linarith, by linarith⟩
+        exact pow_ne_zero 2 (Real.log_pos (show 1 < t by linarith [ht.1])).ne'
     · exact isCompact_Icc
   have int_inv_log_sq {a b : ℝ} (ha : 2 ≤ a) (hb : 2 ≤ b) :
       IntegrableOn (fun t ↦ (log t ^ 2)⁻¹) (Set.Icc a b) volume := by
@@ -4103,9 +4095,7 @@ theorem pi_asymp'' :
       ContinuousOn.inv₀ (ContinuousOn.pow (continuousOn_log |>.mono ?_) 2) ?_
     · grind
     · intro t ht
-      simp only [Set.mem_Icc, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-        pow_eq_zero_iff, log_eq_zero, not_or] at ht ⊢
-      exact ⟨by linarith, by linarith, by linarith⟩
+      exact pow_ne_zero 2 (Real.log_pos (show 1 < t by linarith [ht.1])).ne'
   simp_rw [eventually_atTop] at hf
   choose M hM using hf
   have ineq2 (ε : ℝ) (hε : 0 < ε) (c : ℝ) (hc : 0 < c)  :
@@ -4210,8 +4200,7 @@ theorem pi_asymp'' :
             · simp only [Set.subset_compl_singleton_iff, Set.mem_Icc, not_and, not_le,
               isEmpty_Prop, ofNat_pos, IsEmpty.forall_iff]
             · intro t ht
-              simp only [Set.mem_Icc, ne_eq, log_eq_zero, not_or] at ht ⊢
-              exact ⟨by linarith, by linarith, by linarith⟩
+              exact (Real.log_pos (show 1 < t by linarith [ht.1])).ne'
           · exact measurableSet_Icc
           · intro t ⟨ht1, ht2⟩
             gcongr
@@ -4602,7 +4591,7 @@ theorem pn_pn_plus_one : ∃ c : ℕ → ℝ, c =o[atTop] (fun _ ↦ (1 : ℝ)) 
         apply Filter.Tendsto.div
         · nth_rw 3 [← (AddMonoid.add_zero 1)]
           apply Filter.Tendsto.add
-          · simp
+          · exact tendsto_const_nhds
           · rw [Filter.tendsto_add_atTop_iff_nat]
             rw [Asymptotics.isLittleO_iff_tendsto] at k_o1
             · simp only [div_one] at k_o1
@@ -4610,7 +4599,7 @@ theorem pn_pn_plus_one : ∃ c : ℕ → ℝ, c =o[atTop] (fun _ ↦ (1 : ℝ)) 
             · simp
         · nth_rw 2 [← (AddMonoid.add_zero 1)]
           apply Filter.Tendsto.add
-          · simp
+          · exact tendsto_const_nhds
           · rw [Asymptotics.isLittleO_iff_tendsto] at k_o1
             · simp only [div_one] at k_o1
               exact k_o1
@@ -5078,33 +5067,14 @@ lemma tendsto_by_squeeze (ε : ℝ) (hε : ε > 0) :
         arg 3
         equals nhds (((1 + ε) * (1 - d) - (1 + d)) / 1) => simp
 
-      apply Filter.Tendsto.div
-      · apply Filter.Tendsto.sub
-        · simp
-        · conv =>
-            arg 3
-            equals nhds (1 * (1 + d)) => simp
-          apply Filter.Tendsto.mul
-          · conv =>
-              arg 3
-              equals nhds (1 + 0) => simp
-            apply Filter.Tendsto.add
-            · simp
-            · apply Filter.Tendsto.div_atTop (a := log (1 + ε))
-              · simp
-              · simp only [tendsto_comp_val_Ioi_atTop]
-                exact tendsto_log_atTop
-          · simp
-      · conv =>
-          arg 3
-          equals nhds (1 + 0) => simp
-        apply Filter.Tendsto.add
-        · simp
-        · apply Filter.Tendsto.div_atTop (a := log (1 + ε))
-          · simp
-          · simp only [tendsto_comp_val_Ioi_atTop]
-            exact tendsto_log_atTop
-      · simp
+      have ht : Tendsto (fun x : Set.Ioi (1 : ℝ) ↦ 1 + log (1 + ε) / log ↑x)
+          atTop (nhds (1 + 0)) :=
+        tendsto_const_nhds.add (tendsto_const_nhds.div_atTop
+          ((tendsto_comp_val_Ioi_atTop (a := 1)).mpr tendsto_log_atTop))
+      rw [add_zero] at ht
+      simpa only [one_mul, Pi.div_def] using
+        (tendsto_const_nhds (x := (1 + ε) * (1 - d)) |>.sub (ht.mul_const (1 + d))).div
+          ht one_ne_zero
     · let x_div_log (x: ℝ) := x / Real.log x
       conv =>
         arg 1
@@ -5172,7 +5142,7 @@ theorem sum_mobius_div_self_le (N : ℕ) : |∑ n ∈ range N, μ n / (n : ℚ)|
     (1 : ℚ) = ∑ m ∈ Ioc 0 N, ∑ d ∈ m.divisors, μ d := by
       have (x : ℕ) (hx : x ∈ Ioc 0 N) : ∑ d ∈ divisors x, μ d = if x = 1 then 1 else 0 := by
         rw [mem_Ioc] at hx
-        rw [← coe_mul_zeta_apply, moebius_mul_coe_zeta, one_apply]
+        rw [← coe_mul_zeta_apply, moebius_mul_coe_zeta, ArithmeticFunction.one_apply]
       rw [sum_congr rfl this]
       simp [hN.ne']
     _ = ∑ d ∈ range (N + 1), μ d * (N / d : ℕ) := by
@@ -5230,7 +5200,7 @@ lemma sum_mobius_mul_floor (x : ℝ) (hx : 1 ≤ x) :
     norm_cast
     rw [← floor_div_natCast, Int.natCast_floor_eq_floor]
     positivity
-  · simpa [moebius_mul_coe_zeta, one_apply]
+  · simpa [moebius_mul_coe_zeta, ArithmeticFunction.one_apply]
 
 
 noncomputable def mu_log : ArithmeticFunction ℝ :=
@@ -5470,7 +5440,6 @@ lemma M_isLittleO : M =o[atTop] id := by
       ext x; by_cases hx : 1 ≤ x <;> simp_all +decide only [ge_iff_le, mul_sub, sum_sub_distrib, not_le, Pi.sub_apply]
       · simp +decide [sub_sub, mul_sub, Finset.sum_sub_distrib, Psi, R]
       · unfold M R; norm_num [Nat.floor_eq_zero.mpr hx]
-        norm_num [Finset.Iic_eq_Icc]
     rw [h_combined]
     refine Asymptotics.IsLittleO.sub ?_ h_term3
     refine Asymptotics.IsLittleO.sub ?_ ?_

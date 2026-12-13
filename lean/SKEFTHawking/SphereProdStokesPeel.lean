@@ -107,12 +107,14 @@ theorem kronecker_cup_cover_twoleg {X : TopCat} (A B : Set ↑X) {p q : ℕ}
 theorem cochainPullbackInt_comp {X Y Z : TopCat} (ψ : C(↑Y, ↑Z)) (φ : C(↑X, ↑Y)) (n : ℕ)
     (a : SingularCochainInt Z n) :
     cochainPullbackInt φ n (cochainPullbackInt ψ n a) = cochainPullbackInt (ψ.comp φ) n a := by
-  funext σ; rfl
+  funext σ
+  exact congrArg a (SingularFunctoriality.mapSimplex_comp (n := n) ψ φ σ).symm
 
 /-- **Cochain-pullback functoriality (identity).** `(id)*a = a`. -/
 theorem cochainPullbackInt_id {X : TopCat} (n : ℕ) (a : SingularCochainInt X n) :
     cochainPullbackInt (ContinuousMap.id ↑X) n a = a := by
-  funext σ; rfl
+  funext σ
+  exact congrArg a (SingularFunctoriality.mapSimplex_id (n := n) σ)
 
 /-- **Cochain-pullback flavor bridge (integral).** The cap-side `pullbackCochainInt S` (precompose with
 `simplexIncl`) equals the functoriality-side `cochainPullbackInt (ambIncl S)` (precompose with

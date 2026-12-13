@@ -35,6 +35,7 @@ namespace SKEFTHawking
 
 /-! ## 1. Toric Code Anyon Data -/
 
+set_option backward.isDefEq.respectTransparency false in
 /--
 The toric code anyon type: 4 anyons labeled by pairs (g, χ) ∈ ℤ/2 × ℤ̂/2.
 -/
@@ -179,9 +180,7 @@ Key result: R(e,m) = -1 (mutual π-statistics, defining the toric code).
 -/
 def braidingPhase (a b : ToricAnyon) : ℤ :=
   -- χ_a(g_b): if g_b = 1 (nontrivial flux), use χ_a; if g_b = 0, phase is 1
-  match toricGrading b with
-  | 0 => 1  -- trivial flux → trivial braiding
-  | _ => toricCharacter a  -- nontrivial flux → character determines phase
+  if toricGrading b = (0 : ZMod 2) then 1 else toricCharacter a
 
 /--
 **THE TORIC CODE SIGNATURE**: R(e,m) = -1.

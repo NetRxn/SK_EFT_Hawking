@@ -32,7 +32,9 @@ def E8lit : Matrix (Fin 8) (Fin 8) ℤ :=
      0, 0, 0, 0, 0, 0, -1, 2]
 
 /-- The pinned Mathlib Cartan matrix and the integral literal agree. -/
-theorem cartan_e8_eq_e8lit : CartanMatrix.E₈ = E8lit := rfl
+theorem cartan_e8_eq_e8lit : CartanMatrix.E₈ = E8lit := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
 
 /-- The explicit integer inverse of `E8lit` (its adjugate; integer because `det E8lit = 1`). -/
 def E8inv : Matrix (Fin 8) (Fin 8) ℤ :=

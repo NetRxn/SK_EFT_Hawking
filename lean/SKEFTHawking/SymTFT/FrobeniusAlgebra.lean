@@ -48,7 +48,7 @@ once stabilized, this would be a strong Mathlib4 upstream contribution
 - Mathlib4 `Mathlib.CategoryTheory.Monoidal.Mon_`,
   `Mathlib.CategoryTheory.Monoidal.Comon_`.
 -/
-import Mathlib.CategoryTheory.Monoidal.Mon_
+import Mathlib.CategoryTheory.Monoidal.Mon
 import Mathlib.CategoryTheory.Monoidal.Comon_
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 

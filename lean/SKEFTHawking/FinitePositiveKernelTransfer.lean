@@ -58,8 +58,10 @@ theorem matrixTransfer_positive (A : Matrix ι ι ℂ) (hA : K * A = Aᴴ * K)
   refine ⟨matrixTransfer_symmetric hK A hA, ?_⟩
   intro z
   obtain ⟨x, rfl⟩ := mk_surjective K hK z
-  rw [matrixTransfer_mk, inner_mk, pairing_weightedSymmetry A hA]
-  simpa only [pairing, Matrix.mulVec_mulVec] using hP.dotProduct_mulVec_nonneg x
+  erw [matrixTransfer_mk, inner_mk, pairing_weightedSymmetry A hA]
+  unfold pairing
+  erw [Matrix.mulVec_mulVec]
+  exact hP.dotProduct_mulVec_nonneg x
 
 /-- A PSD defect additionally makes the same selfadjoint transfer contractive. -/
 theorem matrixTransfer_norm_le (A : Matrix ι ι ℂ) (hA : K * A = Aᴴ * K)
@@ -141,7 +143,6 @@ theorem twoRate_null :
   · apply (mk_eq_zero_iff _ _ _).mpr
     norm_num [pairing, twoRateKernel, Matrix.diagonal_apply, dotProduct, mulVec,
       Fin.sum_univ_succ, Pi.single_apply]
-    rfl
 
 theorem twoRate_feature_nonzero (i : Fin 3) (hi : i ≠ 2) :
     feature twoRateKernel twoRateKernel_posSemidef i ≠ 0 := by
@@ -155,7 +156,7 @@ theorem twoRate_feature_action (i : Fin 3) :
     twoRateTransfer (feature twoRateKernel twoRateKernel_posSemidef i) =
       (![1/2, 1/3, 2] : Fin 3 → ℂ) i • feature twoRateKernel twoRateKernel_posSemidef i := by
   change matrixTransfer _ _ twoRate_weightedSymmetry (mk _ _ (Pi.single i 1)) = _
-  rw [matrixTransfer_mk]
+  erw [matrixTransfer_mk]
   have he : twoRateMatrix *ᵥ Pi.single i 1 =
       (![1/2, 1/3, 2] : Fin 3 → ℂ) i • Pi.single i 1 := by
     ext j

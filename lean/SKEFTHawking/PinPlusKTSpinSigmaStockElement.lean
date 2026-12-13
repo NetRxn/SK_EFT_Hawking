@@ -110,7 +110,7 @@ noncomputable def sphere4CharPairBundled : CharPairStrBundled (𝓡 4) (sphere4S
     have hz : ∀ x y : Fin 0 → ZMod 2, (stdQuadratic 0).B x y = 0 :=
       fun x y => by rw [Subsingleton.elim x 0]; exact (stdQuadratic 0).B_zero_left y
     show (stdQuadratic 0).B _ _ = _
-    rw [hz, map_zero]
+    erw [hz, map_zero]
   hchar := by
     intro _ _ a
     haveI : Subsingleton (SingularCohomologyMod2.Cohomology (TopCat.of (sphere4SM (k := k)).M) 2) :=

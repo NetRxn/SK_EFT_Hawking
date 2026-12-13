@@ -178,7 +178,8 @@ theorem parityMode_mem_span (odd : Bool) (n : ℤ) :
       have he : (parityMode T (sign odd) (sign_sq odd) (k : ℤ) :
           paritySpace T (sign odd)) = 0 := by
         apply Subtype.ext
-        simp [coe_parityMode, ho, hz, sign]
+        rw [coe_parityMode]
+        simp [ho, hz, sign]
       rw [he]
       exact Submodule.zero_mem _
   by_cases hn : 0 ≤ n

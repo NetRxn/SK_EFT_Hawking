@@ -455,7 +455,7 @@ theorem pauli_linear_norm_le (a b c : ℝ) :
   rw [show (|c| + Real.sqrt (a^2 + b^2)).toNNReal =
       ⟨|c| + Real.sqrt (a^2 + b^2), h_rhs_nn⟩ from
       Real.toNNReal_of_nonneg h_rhs_nn]
-  rw [← NNReal.coe_le_coe]
+  apply NNReal.coe_le_coe.mp
   have h_coe : ((∑ j : Fin 2, ‖M i j‖₊ : NNReal) : ℝ) = ∑ j, ‖M i j‖ := by
     push_cast; rfl
   rw [h_coe, Fin.sum_univ_two]

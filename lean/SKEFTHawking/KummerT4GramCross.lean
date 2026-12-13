@@ -36,6 +36,7 @@ import SKEFTHawking.KummerHomologyT4H2
 import SKEFTHawking.KummerInvolution
 import SKEFTHawking.HyperbolicNormalForm
 import SKEFTHawking.IntersectionMatrixInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.KummerT4GramCross
 
@@ -135,7 +136,7 @@ noncomputable def t1chain : SingularChainInt (Sph 1) 1 :=
 /-- The two endpoint 0-faces of a path edge. -/
 theorem face_zero_pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
     face (0 : Fin 2) (pathEdge X γ) = constSimplex (γ 1) 0 := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk 0))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk 0))).injective
   show rl (face (0 : Fin 2) (pathEdge X γ)) = rl (constSimplex (γ 1) 0)
   rw [rl_face, rl_pathEdge]
   refine ContinuousMap.ext fun d => ?_
@@ -150,7 +151,7 @@ theorem face_zero_pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
 
 theorem face_one_pathEdge (X : TopCat) (γ : C(unitInterval, ↑X)) :
     face (1 : Fin 2) (pathEdge X γ) = constSimplex (γ 0) 0 := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk 0))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk 0))).injective
   show rl (face (1 : Fin 2) (pathEdge X γ)) = rl (constSimplex (γ 0) 0)
   rw [rl_face, rl_pathEdge]
   refine ContinuousMap.ext fun d => ?_
@@ -271,22 +272,22 @@ theorem cup_assoc_2_1_1 {X : TopCat} (x : SingularCochainInt X 2)
       = (TopCat.toSSet.obj X).map ((frontIncl 1 1 ≫ backIncl 2 (1 + 1))).op τ := by
     show (TopCat.toSSet.obj X).map (frontIncl 1 1).op
         ((TopCat.toSSet.obj X).map (backIncl 2 (1 + 1)).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hz1 : backFace (p := 1) (q := 1) (backFace (p := 2) (q := 1 + 1) τ)
       = (TopCat.toSSet.obj X).map ((backIncl 1 1 ≫ backIncl 2 (1 + 1))).op τ := by
     show (TopCat.toSSet.obj X).map (backIncl 1 1).op
         ((TopCat.toSSet.obj X).map (backIncl 2 (1 + 1)).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hx2 : frontFace (p := 2) (q := 1) (frontFace (p := 2 + 1) (q := 1) τ)
       = (TopCat.toSSet.obj X).map ((frontIncl 2 1 ≫ frontIncl (2 + 1) 1)).op τ := by
     show (TopCat.toSSet.obj X).map (frontIncl 2 1).op
         ((TopCat.toSSet.obj X).map (frontIncl (2 + 1) 1).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hy2 : backFace (p := 2) (q := 1) (frontFace (p := 2 + 1) (q := 1) τ)
       = (TopCat.toSSet.obj X).map ((backIncl 2 1 ≫ frontIncl (2 + 1) 1)).op τ := by
     show (TopCat.toSSet.obj X).map (backIncl 2 1).op
         ((TopCat.toSSet.obj X).map (frontIncl (2 + 1) 1).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hz2 : backFace (p := 2 + 1) (q := 1) τ
       = (TopCat.toSSet.obj X).map (backIncl (2 + 1) 1).op τ := rfl
   rw [hx1, hy1, hz1, hx2, hy2, hz2,
@@ -576,6 +577,7 @@ theorem t4Class_smul :
   rw [SKEFTHawking.KummerT4GramDiagonal.t4FundClassInt, ← map_smul, smul_eq_mul, mul_one]
   exact (LinearEquiv.symm_apply_apply _ _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The chain–class bridge**: every explicit evaluation is `t4m` times the honest Gram entry. -/
 theorem kronecker_t4_eq (c₁ c₂ : LinearMap.ker (coboundaryₗ (Tor (Tor TwoTorus)) 2)) :
     kronecker (cup c₁.1 c₂.1) t4chain
@@ -940,6 +942,7 @@ theorem t4GramBasis_apply (i : Fin 6) : t4GramBasis i = eFam i :=
 noncomputable def t4IntH2Basis : IntH2Basis (Tor (Tor TwoTorus)) :=
   ⟨6, t4GramBasis⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The T⁴ intersection matrix in the pair basis is `t4m • XMat`.** -/
 theorem interMatrix_t4_eq :
     interMatrix SKEFTHawking.KummerT4GramDiagonal.t4IntFundClassHonest t4IntH2Basis
@@ -982,6 +985,7 @@ theorem P2_det_isUnit : IsUnit P2mat.det :=
 
 /-! ## §8. Headlines -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE K1-b GRAM IDENTITY — `II(T⁴) ≅ 3H`.** The honest intersection matrix of `T⁴` in the
 pair basis is integrally congruent to the canonical three-hyperbolic-plane block form
 `torusFourForm`. The cross-value keystone, closed EZ-free. -/

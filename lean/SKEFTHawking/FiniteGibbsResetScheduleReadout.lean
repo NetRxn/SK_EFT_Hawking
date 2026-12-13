@@ -88,8 +88,9 @@ def thermalOrderWeight (s t : ResetSlice (Fin 2)) (X : Matrix (Fin 2) (Fin 2) �
 
 private theorem computational_first_weight (X : Matrix (Fin 2) (Fin 2) ℂ) :
     FiniteInstrument.computational.weight 0 X = (X 0 0).re := by
-  simp [FiniteInstrument.weight, FiniteInstrument.branch, FiniteInstrument.computational,
-    krausMap, Matrix.trace, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two,
+  let P := FiniteMemoryProcess.basisState 0
+  change (∑ _ : Fin 1, P * X * Pᴴ).trace.re = _
+  simp [P, Matrix.trace, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_two,
     FiniteMemoryProcess.basisState]
 
 /-- On density inputs the two chronological experiments give valid first

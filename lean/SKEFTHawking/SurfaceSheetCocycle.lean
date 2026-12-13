@@ -44,7 +44,8 @@ private theorem mem_northChart_iff (x : S2) :
 
 /-- Stereographic coordinates on the full domain of the north frame. -/
 def northHomeo : NorthChart ≃ₜ EuclideanSpace ℝ (Fin 2) :=
-  (Homeomorph.setCongr (Set.ext mem_northChart_iff)).trans
+  (Homeomorph.setCongr (show {x : S2 | 1 + x.val 0 ≠ 0} = {southPole}ᶜ from
+    Set.ext mem_northChart_iff)).trans
     (RP2SphereHomology.punctSphereHomeo southPole)
 
 /-- Pull back the open hemisphere indexed by `i` to the north chart. -/
@@ -75,6 +76,7 @@ theorem sheetSign_continuousOn {A : S2 → S2 → RP2 → Mat} (ha : Family regi
   rw [continuousOn_iff_continuous_restrict]
   exact (((ha i j).1.comp hf).matrix_elem 0 0)
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem sameSheet_eq_one_or_neg_one {A : S2 → S2 → RP2 → Mat}
     (ha : Family region charts A) {i j : S2} {x : NorthChart}
     (hi : x ∈ northPatch i) (hj : x ∈ northPatch j) :

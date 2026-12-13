@@ -134,7 +134,10 @@ theorem gapIntegral_strictAnti (Δ₁ Δ₂ Λ : ℝ) (hΔ₁ : 0 ≤ Δ₁) (h�
       · exact convex_Ioi 0;
       · exact continuousOn_of_forall_continuousAt fun x hx => ContinuousAt.mul continuousAt_id <| ContinuousAt.log ( continuousAt_const.add <| continuousAt_const.div continuousAt_id <| ne_of_gt hx ) <| ne_of_gt <| add_pos_of_pos_of_nonneg zero_lt_one <| div_nonneg ( sq_nonneg _ ) hx.out.le;
       · aesop;
-    exact mul_lt_mul_of_pos_left ( by have := h_inc ( show 0 < Δ₁ ^ 2 by positivity ) ( show 0 < Δ₂ ^ 2 by positivity ) ( by nlinarith ) ; ring_nf at *; linarith ) ( by exact div_pos ( by exact one_div_pos.mpr ( by positivity ) ) zero_lt_two )
+    have hs : Δ₁ ^ 2 < Δ₂ ^ 2 := by nlinarith
+    have hlt := h_inc (show 0 < Δ₁ ^ 2 by positivity) (show 0 < Δ₂ ^ 2 by positivity) hs
+    exact mul_lt_mul_of_pos_left (sub_lt_sub_left hlt _)
+      (div_pos (one_div_pos.mpr (by positivity)) zero_lt_two)
 
 /-
 I(Δ) → 0 as Δ → ∞ (the integral vanishes when the gap dominates the cutoff).
@@ -486,8 +489,8 @@ theorem gapIntegral_lower_bound (Δ Λ : ℝ) (hΔ : 0 ≤ Δ) (hΛ : 0 < Λ) :
       -- Apply the mean value theorem to the interval $[0, t]$.
       obtain ⟨c, hc⟩ : ∃ c ∈ Set.Ioo 0 t, deriv (fun x => Real.log (1 + x) - x + x^2 / (2 * (x + 1))) c = (Real.log (1 + t) - t + t^2 / (2 * (t + 1)) - (Real.log (1 + 0) - 0 + 0^2 / (2 * (0 + 1)))) / (t - 0) := by
         apply_rules [ exists_deriv_eq_slope ];
-        · exact continuousOn_of_forall_continuousAt fun x hx => by exact ContinuousAt.add ( ContinuousAt.sub ( ContinuousAt.log ( continuousAt_const.add continuousAt_id ) ( by linarith [ hx.1 ] ) ) continuousAt_id ) ( ContinuousAt.div ( continuousAt_id.pow 2 ) ( continuousAt_const.mul ( continuousAt_id.add continuousAt_const ) ) ( by linarith [ hx.1 ] ) ) ;
-        · exact DifferentiableOn.add ( DifferentiableOn.sub ( DifferentiableOn.log ( differentiableOn_id.const_add _ ) ( by intro x hx; linarith [ hx.1 ] ) ) differentiableOn_id ) ( DifferentiableOn.div ( differentiableOn_id.pow 2 ) ( DifferentiableOn.mul ( differentiableOn_const _ ) ( differentiableOn_id.add_const _ ) ) ( by intro x hx; linarith [ hx.1 ] ) );
+        · exact continuousOn_of_forall_continuousAt fun x hx => by exact ContinuousAt.add ( ContinuousAt.sub ( ContinuousAt.log ( continuousAt_const.add continuousAt_id ) ( by linarith [ hx.1 ] ) ) continuousAt_id ) ( ContinuousAt.div ( continuousAt_id.pow 2 ) ( continuousAt_const.mul ( continuousAt_id.add continuousAt_const ) ) ( by change 2 * (x + 1) ≠ 0; linarith [ hx.1 ] ) ) ;
+        · exact DifferentiableOn.add ( DifferentiableOn.sub ( DifferentiableOn.log ( differentiableOn_id.const_add _ ) ( by intro x hx; linarith [ hx.1 ] ) ) differentiableOn_id ) ( DifferentiableOn.div ( differentiableOn_id.pow 2 ) ( DifferentiableOn.mul ( differentiableOn_const _ ) ( differentiableOn_id.add_const _ ) ) ( by intro x hx; change 2 * (x + 1) ≠ 0; linarith [ hx.1 ] ) );
       have := h_deriv c hc.1; rw [ hc.2, div_le_iff₀ ] at this <;> norm_num at * <;> linarith;
     have := h_simplified ( Λ ^ 2 / Δ ^ 2 ) ( by positivity );
     field_simp at this ⊢;

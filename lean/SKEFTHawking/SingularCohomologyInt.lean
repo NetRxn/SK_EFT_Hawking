@@ -51,7 +51,7 @@ theorem face_face {X : TopCat} {n : ℕ} (i : Fin (n + 3)) (j : Fin (n + 2))
     face j (face i σ)
       = (TopCat.toSSet.obj X).map (SimplexCategory.δ j ≫ SimplexCategory.δ i).op σ := by
   unfold face
-  rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+  rw [← Functor.map_comp_apply, ← op_comp]
 
 /-- The **signed singular coboundary** `δ : Cⁿ → Cⁿ⁺¹`, `(δ f)(σ) = ∑ᵢ (-1)^i · f(∂ᵢ σ)` over `ℤ`.
 The alternating sign `(-1)^i` (which the mod-2 file dropped, `+1 = -1` in char 2) is genuine here. -/

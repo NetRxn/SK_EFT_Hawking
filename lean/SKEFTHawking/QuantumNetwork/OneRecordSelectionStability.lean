@@ -325,23 +325,23 @@ theorem selected_joint_beats_memory_under_input_prior_error (a b c d r : ℝ)
   have hNomC : ((m⁻¹ : ℝ) : ℂ) • X = (((p / (d^2 / 2) : ℝ) : ℂ)) • C := by
     dsimp only [X]
     rw [smul_smul, ← Complex.ofReal_mul]
-    congr 2
+    refine congrArg (fun a : ℝ => (a : ℂ) • C) ?_
     dsimp only [p]
     field_simp [hm.ne', hd0.ne']
   have hNomD : ((m⁻¹ : ℝ) : ℂ) • Y = (((2 * q : ℝ) : ℂ)) • D := by
     dsimp only [Y]
     rw [smul_smul, ← Complex.ofReal_mul, hq]
-    congr 2
+    refine congrArg (fun a : ℝ => (a : ℂ) • D) ?_
     ring
   have hObsC : ((m'⁻¹ : ℝ) : ℂ) • X' = P' := by
     dsimp only [X', P']
     rw [smul_smul, ← Complex.ofReal_mul]
-    congr 2
+    refine congrArg (fun a : ℝ => (a : ℂ) • C') ?_
     ring
   have hObsD : ((m'⁻¹ : ℝ) : ℂ) • Y' = Q' := by
     dsimp only [Y', Q']
     rw [smul_smul, ← Complex.ofReal_mul]
-    congr 2
+    refine congrArg (fun a : ℝ => (a : ℂ) • D') ?_
     ring
   rw [hNomC, hNomD, hObsC, hObsD, hRawC, hRawD, traceNorm_real_smul, traceNorm_real_smul,
     abs_of_nonneg hr0.le, abs_of_nonneg hOther.le] at hErr

@@ -69,8 +69,8 @@ theorem isCompact_feasibleSet (N : FlowNetwork V) : IsCompact N.feasibleSet := b
     · exact isClosed_iInter fun u => isClosed_iInter fun v =>
         isClosed_le (continuous_entry u v) continuous_const
     · refine isClosed_iInter fun u => isClosed_iInter fun _ => isClosed_iInter fun _ => ?_
-      exact isClosed_eq (continuous_finset_sum _ fun w _ => continuous_entry u w)
-        (continuous_finset_sum _ fun w _ => continuous_entry w u)
+      exact isClosed_eq (continuous_finsetSum _ fun w _ => continuous_entry u w)
+        (continuous_finsetSum _ fun w _ => continuous_entry w u)
   · -- feasibleSet ⊆ box
     intro f hf
     obtain ⟨hf0, hfcap, _⟩ := hf
@@ -81,8 +81,8 @@ omit [DecidableEq V] in
 /-- `flowValue` is continuous in the flow. -/
 theorem continuous_flowValue (N : FlowNetwork V) : Continuous N.flowValue := by
   unfold FlowNetwork.flowValue
-  exact (continuous_finset_sum _ fun w _ => continuous_entry N.source w).sub
-    (continuous_finset_sum _ fun w _ => continuous_entry w N.source)
+  exact (continuous_finsetSum _ fun w _ => continuous_entry N.source w).sub
+    (continuous_finsetSum _ fun w _ => continuous_entry w N.source)
 
 omit [DecidableEq V] in
 /-- **The maximum flow is attained.** There is a feasible flow `f` whose value is `≥` that of every

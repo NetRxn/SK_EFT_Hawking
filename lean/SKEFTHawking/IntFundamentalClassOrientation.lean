@@ -131,6 +131,7 @@ noncomputable def redCyclesHom (X : TopCat) (n : ℕ) :
   map_zero' := by ext; simp
   map_add' a b := by ext; simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The reduction descends to homology**, `redHomology X n : Hₙ(X;ℤ) →+ Hₙ(X;ℤ/2)`. A chain map
 sends cycles to cycles (`redCyclesHom`) and boundaries to boundaries (`redChain_mem_boundaries`), so it
 descends to the quotient `cycles / boundaries`. This is the unconditional ℤ→ℤ/2 comparison map on

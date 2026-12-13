@@ -59,7 +59,7 @@ import SKEFTHawking.SymTFT.Basic
 import SKEFTHawking.SymTFT.BulkTQFT
 import SKEFTHawking.SymTFT.FrobeniusAlgebra
 import SKEFTHawking.SymTFT.FrobeniusPerronDim
-import Mathlib.CategoryTheory.Monoidal.Mon_
+import Mathlib.CategoryTheory.Monoidal.Mon
 import Mathlib.CategoryTheory.Monoidal.Comon_
 
 namespace SKEFTHawking.SymTFT

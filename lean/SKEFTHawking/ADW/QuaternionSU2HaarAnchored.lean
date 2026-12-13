@@ -47,7 +47,7 @@ theorem chiralMoment_eq_integral (p : Fin 4 → ℕ) :
     exact hm.symm
   · push Not at h
     obtain ⟨i, hi⟩ := h
-    exact (su2Haar_monomial_of_odd p i (Nat.not_even_iff_odd.mp hi)).symm
+    exact (su2Haar_monomial_of_odd p i hi).symm
 
 /-- The original finite link measure factors by full anchored chiral identity. -/
 theorem linkHaar_monomial (L : Torus) (p : QuaternionVariables L → ℕ) :

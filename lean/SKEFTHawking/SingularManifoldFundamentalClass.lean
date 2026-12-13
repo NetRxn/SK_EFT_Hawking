@@ -349,6 +349,7 @@ theorem restrictToPoint_relIncl {K K' : Set ↑X} (hKK' : K' ⊆ K) {x : ↑X} (
       = restrictToPoint (hKK' hx) n α := by
   rw [restrictToPoint, restrictToPoint, relIncl_trans]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `relIncl` under `RelativeHomology.map`**: an inclusion-of-pairs `relIncl`
 commutes with any pair map `RelativeHomology.map φ` (both sides are `RelativeHomology.map φ`, since
 `φ ∘ id = id ∘ φ`). The chart-transport square the (b)-base case rides on — it lets a restriction
@@ -366,6 +367,7 @@ theorem relIncl_map {Y : TopCat} (φ : C(↑X, ↑Y)) {S T : Set ↑X} (hST : S 
     ← RelativeHomology.map_comp]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The excision map is `RelativeHomology.map` of the subspace inclusion** `Hₙ(B, A∩B) → Hₙ(X, A)`:
 `excisionMap A B n = RelativeHomology.map (ambIncl B)`, since both are `mapQ` of `chainIncl B`
 (`= mapChain (ambIncl B)` by `mapChain_ambIncl`). Lets `relIncl_map` discharge the excision-transport

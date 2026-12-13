@@ -106,10 +106,10 @@ theorem SourceCommutant.blocks {π : AxisOrder} (hc : SourceCommutant π J) :
   let L : Fin 3 ↪ Axis := ⟨leftIndex π, by intro i j; simp [leftIndex]⟩
   let R : Fin 3 ↪ Axis := ⟨rightIndex π, by intro i j; simp [rightIndex]⟩
   refine ⟨vector_scalar _ hv, triple_scalar L ?_ ?_, triple_scalar R ?_ ?_⟩
-  · simpa [adjointRotation, smul_smul, L] using ha .leftI
-  · simpa [adjointRotation, smul_smul, L] using ha .leftJ
-  · simpa [adjointRotation, smul_smul, R] using ha .rightI
-  · simpa [adjointRotation, smul_smul, R] using ha .rightJ
+  · simpa [adjointRotation, smul_smul, L] using! ha .leftI
+  · simpa [adjointRotation, smul_smul, L] using! ha .leftJ
+  · simpa [adjointRotation, smul_smul, R] using! ha .rightI
+  · simpa [adjointRotation, smul_smul, R] using! ha .rightJ
 
 theorem SourceCommutant.diagonal {π : AxisOrder} (hc : SourceCommutant π J)
     (a : Axis) : ∃ z, ScalarColumn J a z := by

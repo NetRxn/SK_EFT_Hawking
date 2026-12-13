@@ -199,8 +199,10 @@ theorem fact_i_n2_kill₀ {U V LU LV : Set ↑X} (hU : IsOpen U) (hV : IsOpen V)
   obtain ⟨D, ρ, hρ, heq⟩ :=
     fund_pair_three_set_rel_comparison_free (S := LUᶜ ∪ LVᶜ) (k := N + 1) (m := 0)
       (hU.union hV) z₀ hz₀ K₁ hK₁S μ jF f₁ f₂ f₃
-      (SingularMayerVietoris.subspaceChains_mono (fun _ hx => Or.inr hx.2) _ hf₁)
-      (SingularMayerVietoris.subspaceChains_mono (fun _ hx => Or.inl hx.2) _ hf₂)
+      (SingularMayerVietoris.subspaceChains_mono
+        (show U ∩ LVᶜ ⊆ LUᶜ ∪ LVᶜ from Set.inter_subset_right.trans Set.subset_union_right) _ hf₁)
+      (SingularMayerVietoris.subspaceChains_mono
+        (show V ∩ LUᶜ ⊆ LUᶜ ∪ LVᶜ from Set.inter_subset_right.trans Set.subset_union_left) _ hf₂)
       hIsplit F₂ η₂ a₂ heq₂ ha₂ hF₂bd
   have hbdIsplit := congrArg (chainBoundary X (N + 1 + 0)) hIsplit
   rw [SingularSubdivision.singularSd_iterate_chainBoundary, map_add, map_add] at hbdIsplit

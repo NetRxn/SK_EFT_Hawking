@@ -62,6 +62,7 @@ graph isometry the tied `unitBor` metabolic Lagrangian rides. -/
 def unitReindex (σ : CharPairStrBundled I s) : Fin (σ.n + 0) ≃ Fin σ.n :=
   ((Equiv.sumEmpty (Fin σ.n) (Fin 0)).symm.trans finSumFinEquiv).symm.trans (Equiv.refl (Fin σ.n))
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`unitBor` REALIZED** — the `σ ⊔ ∅ → σ` unit on the realized+pinned form. The membrane is the
 twisted cylinder over `Σ_σ ⊔ ∅` whose τ-end is retargeted to `Σ_σ` through the sum-with-empty
 homeomorphism; its computed kernel is EXACTLY the tied `charPairUnitBorTied`'s metabolic graph

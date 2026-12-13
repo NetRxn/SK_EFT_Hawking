@@ -12,6 +12,10 @@ PLUGIN_TESTS = ".claude/plugins/skeft-qa/tests"
 # These are change triggers. A path can activate multiple workflows. Source consumers
 # shared by the dashboard, notebooks and papers deliberately appear on multiple routes.
 _INPUTS = {
+    "lean": (
+        "docs/references/mertens-cancellation/README.md",
+        "docs/references/mertens-cancellation/source-manifest.json",
+    ),
     "lean-deep": (
         "scripts/extract_lean_deps.py", "scripts/validation/checks/lean_*.py",
         "lean/SKEFTHawking/ExtractDeps.lean", "lean/SKEFTHawking/AxiomAudit.lean",

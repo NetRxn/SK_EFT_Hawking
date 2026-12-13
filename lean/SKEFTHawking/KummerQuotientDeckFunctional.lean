@@ -212,6 +212,7 @@ theorem mapChainInt_liftChain (c : EIndex) :
   rw [liftChain, mapChainInt_single, seamLoopSimplex, genRP3Simplex, ← mapSimplex_comp,
     ← mapSimplex_comp, qmkC_comp_sphereEmbedPTC]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The lift's boundary is the antipodal point-pair difference** at the `c`-th sphere. -/
 theorem boundary_liftChain (c : EIndex) :
     chainBoundary PTtop 0 (liftChain c)

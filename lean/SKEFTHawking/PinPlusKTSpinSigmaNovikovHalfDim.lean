@@ -51,7 +51,7 @@ theorem finrank_eq_half_of_isotropic_coisotropic {n : ℕ} (M : Matrix (Fin n) (
     intro x hx
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro y hy
-    simp only [LinearMap.BilinForm.isOrtho_def, hB, QuadraticMap.polarBilin_apply_apply,
+    simp only [hB, QuadraticMap.polarBilin_apply_apply,
       QuadraticMap.polar]
     rw [hiso _ (I.add_mem hy hx), hiso _ hy, hiso _ hx]
     ring
@@ -213,7 +213,7 @@ theorem coisotropic_of_isotropic_half_matrix {n : ℕ} (M : Matrix (Fin n) (Fin 
     intro x hx
     rw [LinearMap.BilinForm.mem_orthogonal_iff]
     intro y hy
-    simp only [LinearMap.BilinForm.isOrtho_def, hB, QuadraticMap.polarBilin_apply_apply,
+    simp only [hB, QuadraticMap.polarBilin_apply_apply,
       QuadraticMap.polar]
     rw [hiso _ (I.add_mem hy hx), hiso _ hy, hiso _ hx]
     ring

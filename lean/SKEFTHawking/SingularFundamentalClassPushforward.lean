@@ -55,6 +55,7 @@ theorem homology_eq_zero_of_forall_restrict_zero {m : ℕ} {M : Type} [Topologic
   have hα := congrArg (relHomologyEmptyEquiv (X := TopCat.of M) (m + 2)) hγ
   rwa [LinearEquiv.apply_symm_apply, map_zero] at hα
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Uniqueness of the fundamental class**: any class restricting to the local generator at
 every point equals `[M]` — the char-2 difference trick on
 `homology_eq_zero_of_forall_restrict_zero`. -/

@@ -68,34 +68,23 @@ q_A = 𝟙_σ ⊗ q_tau, so:
 - [𝟙 ⊗ (scalar·𝟙), 𝟙 ⊗ q_tau] = 0  (r·W part of h_eff)
 - [σ₂ ⊗ h_tau, 𝟙 ⊗ q_tau] = σ₂ ⊗ [h_tau, q_tau] = σ₂ ⊗ 0 = 0
 -/
+open scoped Kronecker in
 theorem gt_commutation_4x4 (r : ℝ) (p1 p2 p3 : ℝ) :
     H_BdG r p1 p2 p3 * q_A p3 - q_A p3 * H_BdG r p1 p2 p3 = 0 := by
-  ext ⟨ i, j ⟩ ⟨ k, l ⟩;
-  fin_cases i <;> fin_cases j <;> simp +decide [ Matrix.mul_apply, H_BdG, q_A, h_eff, h_tau, q_tau, transverseWilson, σ_x, σ_y, σ_z ];
-  · fin_cases k <;> fin_cases l <;> simp +decide [ Fin.sum_univ_succ, Matrix.one_apply ];
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-    · erw [ Finset.sum_eq_single ( 0, 0 ), Finset.sum_eq_single ( 0, 1 ) ] <;> simp +decide [ Finset.sum_ite ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; simp +decide [ Fin.sum_univ_succ ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-      rw [ Complex.sin_sq, Complex.cos_sq ] ; ring;
-  · fin_cases k <;> fin_cases l <;> simp +decide [ Fin.sum_univ_succ, Matrix.one_apply ];
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-      rw [ Complex.sin_sq, Complex.cos_sq ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-  · fin_cases k <;> fin_cases l <;> simp +decide [ Fin.sum_univ_succ, Matrix.one_apply ];
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-      rw [ Complex.sin_sq, Complex.cos_sq ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-  · fin_cases k <;> fin_cases l <;> simp +decide [ Fin.sum_univ_succ, Matrix.one_apply ];
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-      rw [ Complex.sin_sq, Complex.cos_sq ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-    · erw [ Finset.sum_product, Finset.sum_product ] ; norm_num [ Fin.sum_univ_succ ] ; ring;
-    · rw [ show ( Finset.univ : Finset ( Fin 2 × Fin 2 ) ) = { ( 0, 0 ), ( 0, 1 ), ( 1, 0 ), ( 1, 1 ) } by decide ] ; simp +decide [ Finset.sum ] ; ring
+  have hH : H_BdG r p1 p2 p3 =
+      ((Real.sin p1 : ℂ) • σ_x) ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) +
+      ((Real.sin p2 : ℂ) • σ_z) ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) +
+      σ_y ⊗ₖ h_eff r p1 p2 p3 := by
+    ext ⟨i, j⟩ ⟨k, l⟩
+    simp [H_BdG, Matrix.one_apply]
+  have hQ : q_A p3 = (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ q_tau p3 := by
+    ext ⟨i, j⟩ ⟨k, l⟩
+    simp [q_A, Matrix.one_apply]
+  have heff : h_eff r p1 p2 p3 * q_tau p3 = q_tau p3 * h_eff r p1 p2 p3 := by
+    simp only [h_eff, add_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
+      sub_eq_zero.mp (gt_tau_commutator_vanishes p3)]
+  rw [sub_eq_zero, hH, hQ]
+  simp only [add_mul, mul_add, ← Matrix.mul_kronecker_mul, one_mul, mul_one, heff]
 
 /-! ## 3. Full Lattice Commutation -/
 

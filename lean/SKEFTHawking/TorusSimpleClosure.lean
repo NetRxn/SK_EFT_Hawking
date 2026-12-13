@@ -3,6 +3,7 @@ import SKEFTHawking.TorusChartVelocity
 import SKEFTHawking.TorusEdgePairing
 import SKEFTHawking.TorusAngularPeriod
 import SKEFTHawking.TorusTangentWinding
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Ordered closure for simple regular loops in the product angular chart
@@ -53,7 +54,7 @@ theorem simple_displacement (hc : Continuous γ) (hp : ∀ t, γ (t+1) = γ t + 
   · rw [Complex.div_ofNat_im, hy,hb,Int.cast_add]; ring
 
 def angularEdge (γ : ℝ → ℂ) (hc : Continuous γ) : Edge :=
-  (TwoTorus.toSSetObjEquiv (op (SimplexCategory.mk 1))).symm
+  (TwoTorus.toSSetObjEquivStd (op (SimplexCategory.mk 1))).symm
     ⟨fun d ↦ torusAngularProjection (γ (d.val 1)), by
       have h : Continuous (fun d : Parameter ↦ γ (d.val 1)) :=
         hc.comp ((continuous_apply (1 : Fin 2)).comp continuous_subtype_val)
@@ -129,8 +130,9 @@ theorem tangent_velocity (hc : ContDiff ℝ 1 γ) (hr : ∀ t, deriv γ t ≠ 0)
   refine h.trans ?_
   rw [coords, angular_apply]
   have hn : (‖deriv γ t‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (hr t))
-  simp [tangentAxes,velocityDirection,sampleCircle,direction,torusAngularProjection,
-    smul_add,smul_smul,← show t = d.val 1 from rfl, mul_div_cancel₀ _ hn]
+  have hv : (velocityDirection γ hc hr d : ℂ) = deriv γ t / (‖deriv γ t‖ : ℂ) := rfl
+  simp [tangentAxes, hv, torusAngularProjection, smul_add, smul_smul,
+    ← show t = d.val 1 from rfl, mul_div_cancel₀ _ hn]
 
 /-- For every normalized lift of the velocity-adapted frame, the unique
 closing label is the product form evaluated on the actual edge class. -/

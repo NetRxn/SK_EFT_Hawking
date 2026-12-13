@@ -151,7 +151,7 @@ theorem attached (p : Half T) (hp : p ∈ ray T) :
   refine ⟨same hz, ?_⟩
   change left p = _
   simp [left,hz,v,max_eq_left hp.1]
-  exact Subtype.ext hp.2
+  exact hp.2
 
 open SingularFaceLocalHomologyVanish
 

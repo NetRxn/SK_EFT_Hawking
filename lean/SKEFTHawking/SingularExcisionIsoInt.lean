@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularExcisionInt
 import SKEFTHawking.SingularRelHomologyInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # The singular excision isomorphism over ℤ (brick 14d)
@@ -148,16 +149,16 @@ theorem iterHomotopyInt_mem_smallChainsInt {n : ℕ} {𝒰 : Set (Set X)}
 `single_mem_subspaceChains_of_subordinate`-style bridge via `chainIncl`. -/
 theorem single_mem_subspaceChainsInt_of_subordinate {A : Set X} {n : ℕ}
     {τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))}
-    (hτ : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ A) :
+    (hτ : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ A) :
     Finsupp.single τ (1 : ℤ) ∈ subspaceChainsInt A n := by
   -- corestrict `τ` to `↥A`, as in the mod-2 `single_mem_subspaceChains_of_subordinate`
-  have hmem : ∀ t, X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ t ∈ A := fun t => hτ ⟨t, rfl⟩
-  set g := X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ with hg
-  set σ' := ((sub A).toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+  have hmem : ∀ t, X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ t ∈ A := fun t => hτ ⟨t, rfl⟩
+  set g := X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ with hg
+  set σ' := ((sub A).toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
     (⟨fun t => ⟨g t, hmem t⟩, g.continuous.subtype_mk hmem⟩ :
       C(stdSimplex ℝ (Fin (n + 1)), sub A)) with hσ'
   have hincl : simplexIncl A n σ' = τ := by
-    apply (X.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+    apply (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
     rw [SingularExcision.toSSetObjEquiv_simplexIncl, hσ', Equiv.apply_symm_apply]
     rfl
   exact ⟨Finsupp.single σ' 1, by rw [chainIncl_single, hincl]⟩
@@ -165,14 +166,14 @@ theorem single_mem_subspaceChainsInt_of_subordinate {A : Set X} {n : ℕ}
 /-- An included simplex `simplexIncl A τ'` has image inside `A`. -/
 theorem range_simplexIncl_subsetInt (A : Set X) {n : ℕ}
     (τ' : (TopCat.toSSet.obj (sub A)).obj (op (SimplexCategory.mk n))) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl A n τ')) ⊆ A :=
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl A n τ')) ⊆ A :=
   SingularExcision.range_simplexIncl_subset A τ'
 
 /-- Every support simplex of an integral subspace chain has image inside `S`. -/
 theorem range_of_mem_subspaceChainsInt {S : Set X} {n : ℕ} {c : SingularChainInt X n}
     (hc : c ∈ subspaceChainsInt S n) {τ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))}
     (hτ : τ ∈ c.support) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ S := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ S := by
   classical
   obtain ⟨d, rfl⟩ := hc
   rw [chainIncl, Finsupp.lmapDomain_apply] at hτ
@@ -181,7 +182,7 @@ theorem range_of_mem_subspaceChainsInt {S : Set X} {n : ℕ} {c : SingularChainI
 
 /-- A chain whose support simplices all have image in `S` is in `C(S)` (integral). -/
 theorem mem_subspaceChainsInt_of_support {S : Set X} {n : ℕ} {c : SingularChainInt X n}
-    (h : ∀ τ ∈ c.support, Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ S) :
+    (h : ∀ τ ∈ c.support, Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ S) :
     c ∈ subspaceChainsInt S n := by
   classical
   rw [← Finsupp.sum_single c, Finsupp.sum]
@@ -298,7 +299,7 @@ theorem chainIncl_mem_subspaceChainsInt_iff (A B : Set X) {n : ℕ} (d : Singula
     refine mem_subspaceChainsInt_of_support (fun τ' hτ' => ?_)
     rw [← SingularExcisionIso.simplexIncl_range_subset_iff A B τ']
     refine range_of_mem_subspaceChainsInt h ?_
-    rw [Finsupp.mem_support_iff, hd, Finsupp.mapDomain_apply (simplexIncl_injective B n)]
+    rw [Finsupp.mem_support_iff, hd, Finsupp.mapDomain_apply_of_injective (simplexIncl_injective B n)]
     exact Finsupp.mem_support_iff.1 hτ'
   · intro h
     refine mem_subspaceChainsInt_of_support (fun σ hσ => ?_)

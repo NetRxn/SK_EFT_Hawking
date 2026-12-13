@@ -25,7 +25,7 @@ theorem countable_of_finite_int_module (M : Type) [AddCommGroup M] [Module ℤ M
     [Module.Finite ℤ M] : Countable M := by
   obtain ⟨s, hs⟩ := Module.Finite.fg_top (R := ℤ) (M := M)
   have h : Countable ↥(Submodule.span ℤ (Set.range (fun x : ↥(s : Set M) => (x : M)))) :=
-    Finsupp.instCountableSubtypeMemSubmoduleSpanRange _
+    inferInstance
   rw [Subtype.range_coe, hs] at h
   haveI := h
   exact Countable.of_equiv _ (Submodule.topEquiv (R := ℤ) (M := M)).toEquiv

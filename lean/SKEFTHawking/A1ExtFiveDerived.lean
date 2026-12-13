@@ -326,7 +326,8 @@ private theorem aug_coordinate (x : Fin 1 → A1op) : augmentLinear x = (epsM.mu
   rw [show finProdFinEquiv ((0 : Fin 1), (0 : Idx)) = 0 from Fin.ext hi] at he
   change aug ((x 0).unop) = _
   rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single 0]
-  · simpa [epsM, aug] using he.symm
+  · rw [show epsM 0 0 = 1 from rfl, one_mul]
+    exact he.symm
   · intro i _ hne
     simp [epsM, hne]
   · simp

@@ -4,6 +4,7 @@ import SKEFTHawking.SingularGoodCompactUnionInt
 import SKEFTHawking.SingularConvexRadialBaseInt
 import SKEFTHawking.SingularBallCover
 import SKEFTHawking.SingularChainSupport
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # The integral "good compact" property for an arbitrary Euclidean compact (Hatcher 3.27 step 3, ℤ)
@@ -41,19 +42,19 @@ variable {X : TopCat}
 
 /-- The **image of an integral singular chain** `c` — the union of the images of its (finitely many)
 support simplices. The ℤ mirror of `SingularChainSupport.chainImage`. -/
-def chainImageInt {n : ℕ} (c : SingularChainInt X n) : Set ↑X :=
-  ⋃ τ ∈ c.support, Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ)
+noncomputable def chainImageInt {n : ℕ} (c : SingularChainInt X n) : Set ↑X :=
+  ⋃ τ ∈ c.support, Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
 
 /-- An integral singular chain has **compact image**: finitely many support simplices, each a
 continuous image of the compact standard simplex `Δⁿ`. -/
 theorem isCompact_chainImageInt {n : ℕ} (c : SingularChainInt X n) : IsCompact (chainImageInt c) := by
   refine c.support.finite_toSet.isCompact_biUnion (fun τ _ => ?_)
-  exact isCompact_range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ).continuous
+  exact isCompact_range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ).continuous
 
 /-- A point lies in `chainImageInt c` iff it is in the image of some support simplex. -/
 theorem mem_chainImageInt_iff {n : ℕ} (c : SingularChainInt X n) (x : ↑X) :
     x ∈ chainImageInt c ↔
-      ∃ τ ∈ c.support, x ∈ Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+      ∃ τ ∈ c.support, x ∈ Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
   simp only [chainImageInt, Set.mem_iUnion, exists_prop]
 
 /-- **`chainImageInt` is contained in any subspace the chain lives in**. -/
@@ -80,6 +81,7 @@ theorem exists_compact_boundary_avoidingInt [T2Space ↑X] [LocallyCompactSpace 
   refine ⟨C, hCcompact, hKC, mem_subspaceChainsInt_of_support (fun τ hτ x hx => ?_)⟩
   exact fun hxC => hCsub hxC ((mem_chainImageInt_iff _ x).mpr ⟨τ, hτ, hx⟩)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`Hᵢ(M | K; ℤ)` direct-limit surjectivity** (Hatcher 3.27, step 3): every relative homology class
 `α ∈ Hₖ₊₁(M, M∖K; ℤ)` is the image, under the inclusion-of-pairs map `relInclInt`, of a class over a
 **compact neighbourhood** `C` of `K`. The ℤ mirror of

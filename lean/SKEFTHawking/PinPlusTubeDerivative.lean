@@ -57,7 +57,7 @@ theorem isLocalHomeomorphOn_of_injective_fderiv [FiniteDimensional ℝ E]
   obtain ⟨u, v, hu, hv, hc, hi⟩ := h p hp
   let L := fderiv ℝ (v ∘ F ∘ u.symm) (u p)
   let A := (LinearEquiv.ofInjectiveEndo L.toLinearMap hi).toContinuousLinearEquiv
-  exact ⟨u, v, A, hu, hv, hc.hasStrictFDerivAt one_ne_zero⟩
+  exact ⟨u, v, A, hu, hv, hc.hasStrictFDerivAt_fderiv one_ne_zero⟩
 
 /-- A four-dimensional chart test using the images of the standard coordinate vectors. -/
 theorem isLocalHomeomorphOn_of_independent_columns

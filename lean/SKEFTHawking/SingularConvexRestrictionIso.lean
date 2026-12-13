@@ -35,6 +35,7 @@ variable {X : TopCat}
 
 /-! ## Brick A — pair-LES connecting-map naturality under inclusion of pairs -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Connecting-map naturality** (plain pair inclusion): for `A ⊆ A'`, the connecting map of the
 `(X, A')`-pair after the inclusion of pairs `Hₙ₊₁(X, A) → Hₙ₊₁(X, A')` equals the subspace-inclusion
 pushforward `Hₙ(A) → Hₙ(A')` after the connecting map of `(X, A)`. The plain-inclusion analogue of the

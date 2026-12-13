@@ -143,7 +143,8 @@ noncomputable instance instMonoidalPreadditiveVecGCat :
       GradedObject.ι_mapBifunctorMapMap]
     show _ = _ ≫ 0
     show _ ≫ ((curriedTensor (ModuleCat k)).obj (X i)).map 0 ≫ _ = _
-    rw [Functor.map_zero, Limits.zero_comp, Limits.comp_zero, Limits.comp_zero]
+    rw [Functor.map_zero, Limits.zero_comp, Limits.comp_zero]
+    exact (Limits.comp_zero).symm
   zero_whiskerRight {X Y Z} := by
     funext n
     apply GradedObject.mapBifunctorMapObj_ext
@@ -154,7 +155,8 @@ noncomputable instance instMonoidalPreadditiveVecGCat :
       GradedObject.ι_mapBifunctorMapMap]
     show _ = _ ≫ 0
     show ((curriedTensor (ModuleCat k)).map 0).app (X j) ≫ _ = _
-    rw [Functor.map_zero, NatTrans.app_zero, Limits.zero_comp, Limits.comp_zero]
+    rw [Functor.map_zero, NatTrans.app_zero, Limits.zero_comp]
+    exact (Limits.comp_zero).symm
   whiskerLeft_add {X Y Z} f g := by
     funext n
     apply GradedObject.mapBifunctorMapObj_ext

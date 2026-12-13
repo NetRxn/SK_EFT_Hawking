@@ -139,6 +139,7 @@ theorem subIncl_topCoreMap_eq_slice1 :
   apply ContinuousMap.ext; intro m; rfl
 
 omit [T2Space M] [CompactSpace M] [Nonempty M] in
+set_option backward.isDefEq.respectTransparency false in
 /-- The bottom half-chain re-included all the way to `W` is the absolute bottom-slice push `end₀ z`. -/
 theorem chainIncl_chainIncl_botCore (p : ℕ) (z : cycles (TopCat.of M) (p + 1)) :
     chainIncl (bdW M) (p + 1)
@@ -152,6 +153,7 @@ theorem chainIncl_chainIncl_botCore (p : ℕ) (z : cycles (TopCat.of M) (p + 1))
   rfl
 
 omit [T2Space M] [CompactSpace M] [Nonempty M] in
+set_option backward.isDefEq.respectTransparency false in
 /-- The top half-chain re-included all the way to `W` is the absolute top-slice push `end₁ z`. -/
 theorem chainIncl_chainIncl_topCore (p : ℕ) (z : cycles (TopCat.of M) (p + 1)) :
     chainIncl (bdW M) (p + 1)

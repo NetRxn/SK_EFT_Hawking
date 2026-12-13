@@ -1045,7 +1045,7 @@ theorem isClosed_achievableTr2 [NeZero n] (C : Matrix (Fin n × Fin n) (Fin n ×
   intro Yseq Y hmem hconv
   choose W hW hWC hYeq using hmem
   have hcontTr : Continuous fun Z : HermCarrier (Fin n) => (Z.toSA.1.trace).re :=
-    Complex.continuous_re.comp <| continuous_finset_sum _ fun i _ =>
+    Complex.continuous_re.comp <| continuous_finsetSum _ fun i _ =>
       ((continuous_apply i).comp (continuous_apply i)).comp HermCarrier.continuous_toMat
   have htends : Filter.Tendsto (fun k => ((Yseq k).toSA.1.trace).re) Filter.atTop
       (𝓝 ((Y.toSA.1.trace).re)) := (hcontTr.tendsto Y).comp hconv
@@ -1058,9 +1058,9 @@ theorem isClosed_achievableTr2 [NeZero n] (C : Matrix (Fin n × Fin n) (Fin n ×
     rw [heq] at h
     exact le_trans h (hB ⟨k, rfl⟩)
   set K : Set (HermCarrier (Fin n × Fin n)) := {Z | Z.toSA.1.PosSemidef ∧ ‖Z‖ ≤ B} with hKdef
-  have hKclosed : IsClosed K := by
-    refine IsClosed.inter (isClosed_posSemidef.preimage HermCarrier.continuous_toMat) ?_
-    exact isClosed_le continuous_norm continuous_const
+  have hPSDclosed : IsClosed {Z : HermCarrier (Fin n × Fin n) | Z.toSA.1.PosSemidef} :=
+    isClosed_posSemidef.preimage HermCarrier.continuous_toMat
+  have hKclosed : IsClosed K := hPSDclosed.inter (isClosed_le continuous_norm continuous_const)
   have hKcompact : IsCompact K :=
     Metric.isCompact_of_isClosed_isBounded hKclosed
       ((Metric.isBounded_iff_subset_closedBall 0).2 ⟨B, fun Z hZ => by
@@ -1068,9 +1068,7 @@ theorem isClosed_achievableTr2 [NeZero n] (C : Matrix (Fin n × Fin n) (Fin n ×
   have hWK : ∀ k, W k ∈ K := fun k => ⟨hW k, hbd k⟩
   obtain ⟨Wstar, _hWstarK, φ, hφ, hWφ⟩ := hKcompact.tendsto_subseq hWK
   refine ⟨Wstar, ?_, ?_, ?_⟩
-  · have hcl : IsClosed {Z : HermCarrier (Fin n × Fin n) | Z.toSA.1.PosSemidef} :=
-      isClosed_posSemidef.preimage HermCarrier.continuous_toMat
-    exact hcl.mem_of_tendsto hWφ (Filter.Eventually.of_forall fun k => hW (φ k))
+  · exact hPSDclosed.mem_of_tendsto hWφ (Filter.Eventually.of_forall fun k => hW (φ k))
   · have hcl : IsClosed {Z : HermCarrier (Fin n × Fin n) | (Z.toSA.1 - C).PosSemidef} :=
       isClosed_posSemidef.preimage (HermCarrier.continuous_toMat.sub continuous_const)
     exact hcl.mem_of_tendsto hWφ (Filter.Eventually.of_forall fun k => hWC (φ k))
@@ -1293,7 +1291,7 @@ theorem choiDualValue_le_diamondDist [NeZero n] {K₁ K₂ : Fin m → Matrix (F
         rw [Complex.lt_def, Complex.inv_re, Complex.inv_im]
         rw [show Complex.normSq (↑(T + ε * n)) = (T + ε * n) ^ 2 from by
           rw [Complex.normSq_ofReal]; ring]
-        refine ⟨by positivity, by simp⟩
+        exact ⟨div_pos hTεpos (pow_pos hTεpos 2), by simp⟩
       have hσεtr : σε.trace = 1 := by
         rw [hσεdef, Matrix.trace_smul, Matrix.trace_add, htr_real, Matrix.trace_smul,
           Matrix.trace_one, Fintype.card_fin, smul_eq_mul, smul_eq_mul,

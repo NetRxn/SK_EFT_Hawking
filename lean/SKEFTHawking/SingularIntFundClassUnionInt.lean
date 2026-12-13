@@ -88,7 +88,7 @@ theorem hasOrientedFundClassInt_union (orient : M → ℤ) {A B : Set M}
       show relInclInt Set.subset_union_left 4 αA + (-relInclInt Set.subset_union_right 4) αB
         = relInclInt Set.subset_union_left 4 αA - relInclInt Set.subset_union_right 4 αB
       rw [LinearMap.neg_apply, ← sub_eq_add_neg]
-    rw [hsumeq, map_sub, map_sub, keyA, keyB, hαA y hy.1, hαB y hy.2, sub_self]
+    erw [hsumeq, map_sub, map_sub, keyA, keyB, hαA y hy.1, hαB y hy.2, sub_self]
   -- exactness: `(αA, αB) = relMvHomDiagInt v` for some `v ∈ Hₙ(M | Aᶜ∩Bᶜ)`.
   obtain ⟨v, hv⟩ :=
     ((relMvInt_exact_middle' (M := TopCat.of M) Aᶜ Bᶜ hA.isOpen_compl hB.isOpen_compl 3)

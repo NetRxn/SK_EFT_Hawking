@@ -41,6 +41,7 @@ private theorem translatedEvaluation (L : Torus) (U : Links L) (J x : Auxiliary 
     simp [translateHaarPolynomial]
   · intro i
     simp [translateHaarPolynomial, constantHaarPolynomial, coefficientEvaluation]
+    rfl
 
 /-- Evaluation uses the actual original matrix at arbitrary complex coordinates x + J. -/
 theorem shiftedDiracDetAtLink_eval (L : Torus) (U : Links L) (J x : Auxiliary L → ℂ) :
@@ -52,6 +53,7 @@ theorem shiftedDiracDetAtLink_eval (L : Torus) (U : Links L) (J x : Auxiliary L 
     ext p q
     change e (diracHaarPolynomial L p q) = _
     simp [e, diracHaarPolynomial, globalMatrix, coefficientEvaluation]
+    rfl
   unfold shiftedDiracDetAtLink shiftedDiracDetHaarPolynomial
   rw [← MvPolynomial.eval₂_eq_eval_map]
   change ((MvPolynomial.eval₂Hom (coefficientEvaluation L U) x).comp

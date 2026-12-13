@@ -474,6 +474,7 @@ theorem cylPush_notMem_compl_seamPoint (hφtop : ∀ a : ↥S, ((φ a).2 : ℝ) 
   exact crossChain_notMem_subspaceChains_compl_top (m' := 2) (M := s.M) z hz (φ a).1
     (subspaceChains_mono hsub (3 + 2) h1)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE CYLINDER PIECE IS NEVER AN ALMOST-CYCLE AT A SEAM POINT.** Its boundary is the pushed top
 slice plus the pushed bottom slice; the bottom slice lies in the source end (disjoint from the
 seam), so the boundary avoids `seamPoint a` iff the pushed top slice does — which it never does.

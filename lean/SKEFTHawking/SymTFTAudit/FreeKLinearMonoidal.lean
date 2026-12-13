@@ -524,6 +524,7 @@ theorem freeTensorHom_freeId_incl {X Y X' : C} (f : X ⟶ Y) :
       Finsupp.single (X' ◁ f) (1 : k) := by
   rw [freeTensorHom_single_single, MonoidalCategory.id_tensorHom, one_mul]
 
+set_option backward.isDefEq.respectTransparency false in
 /--
 **`Functor.LaxMonoidal incl`**: the inclusion `incl : C ⥤ FreeKLinear C k`
 preserves tensor on the nose (since `incl.obj X ⊗ incl.obj Y =
@@ -551,6 +552,7 @@ noncomputable instance instInclLaxMonoidal :
   right_unitality X := by
     simp [freeTensorObj, incl_map]
 
+set_option backward.isDefEq.respectTransparency false in
 /--
 **`Functor.OplaxMonoidal incl`**: dual to `LaxMonoidal`; oplaxator `δ X Y`
 and counit `η` are identity morphisms (since tensor is preserved on the nose).

@@ -125,7 +125,7 @@ theorem exists_point_stage_hitInt' (x₀ : M)
   obtain ⟨a₀, rfl⟩ := Submodule.Quotient.mk_surjective _ ω₀
   refine ⟨Module.DirectLimit.of ℤ (CompactsIn W) (cohomGWInt W (2 + 1 + 1))
     (cohomFWInt W (2 + 1 + 1)) Kx (Submodule.Quotient.mk a₀), ?_⟩
-  rw [LinearMap.flip_apply] at hω₀
+  erw [LinearMap.flip_apply] at hω₀
   exact (congrArg (fun t => augHInt (sub W) t)
       (openDuality₀Int_of hWo z₀ hz₀ Kx (Submodule.Quotient.mk a₀))).trans
     ((augH_legW₀_eq_relKroneckerHInt hWo z₀ hz₀ Kx a₀).trans

@@ -69,10 +69,9 @@ theorem diag_weights_isotropic_odd_padic {n : ℕ} (hn : 3 ≤ n) (A : Matrix (F
   set φ : ℚ →+* ℚ_[p] := Rat.castHom ℚ_[p] with hφ
   -- `A` is symmetric with unit determinant over `ℤ_[p]`
   have hsymZp : (A.map (Int.castRingHom ℤ_[p])).transpose = A.map (Int.castRingHom ℤ_[p]) := by
-    ext i j
-    simp only [Matrix.transpose_apply, Matrix.map_apply]
-    congr 1
-    have := congrFun (congrFun hsymm i) j; rwa [Matrix.transpose_apply] at this
+    apply Matrix.ext
+    intro i j
+    exact congrArg (Int.castRingHom ℤ_[p]) (congrFun (congrFun hsymm i) j)
   have hunitZp : IsUnit ((A.map (Int.castRingHom ℤ_[p])).det) := by
     have hdt : (A.map (Int.castRingHom ℤ_[p])).det = (Int.castRingHom ℤ_[p]) A.det :=
       (RingHom.map_det (Int.castRingHom ℤ_[p]) A).symm

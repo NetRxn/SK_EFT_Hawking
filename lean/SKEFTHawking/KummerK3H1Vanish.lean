@@ -102,7 +102,7 @@ theorem collar_range_eq_top_of_seamSpan (h : seamSpan = ⊤) :
       Submodule.map (qThickHnEquivInt 0).toLinearMap
         (LinearMap.range (Homology.mapInt (subIncl (X := KummerK3top)
           (Set.inter_subset_left (s := qThick) (t := eImage))) 1)) := by
-    rw [← h, seamSpan, Submodule.span_le]
+    erw [← h, seamSpan, Submodule.span_le]
     rintro _ ⟨c, rfl⟩
     exact seamClass_mem_map_collar_range c
   rw [Submodule.eq_top_iff']

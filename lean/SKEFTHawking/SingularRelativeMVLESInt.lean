@@ -129,6 +129,7 @@ noncomputable def bCycInrInt (U V : Set ↑X) (n : ℕ) :
   (LinearMap.inr ℤ (RelativeChainInt U n) (RelativeChainInt V n)).restrict
     (fun _ hb => (mem_bCyclesInt_iff U V n _).mpr ⟨Submodule.zero_mem _, hb⟩)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Forward map** `Hₙ(C(M,U) ⊕ C(M,V)) → Hₙ(M,U) × Hₙ(M,V)`, componentwise on classes. -/
 noncomputable def bHmlToProdInt (U V : Set ↑X) (n : ℕ) :
     ChainComplexLESInt.Hml (M := bChainInt U V) (bBoundaryInt U V) n →ₗ[ℤ]
@@ -149,6 +150,7 @@ noncomputable def bHmlToProdInt (U V : Set ↑X) (n : ℕ) :
       · show RelHomologyInt.mk V n (bCycSndInt U V n z) = 0
         exact (RelHomologyInt.mk_eq_zero_iff V n _).mpr hzV)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Backward map** `Hₙ(M,U) × Hₙ(M,V) → Hₙ(C(M,U) ⊕ C(M,V))`, `([a],[b]) ↦ [(a,0)] + [(0,b)]`. -/
 noncomputable def prodToBHmlInt (U V : Set ↑X) (n : ℕ) :
     RelHomologyInt U n × RelHomologyInt V n →ₗ[ℤ]

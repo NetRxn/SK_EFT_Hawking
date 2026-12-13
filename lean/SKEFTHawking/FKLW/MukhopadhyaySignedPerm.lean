@@ -51,7 +51,7 @@ def IsSignedPerm (A : Matrix L L ℂ) : Prop :=
 /-- The identity permutation with all-`+1` signs is the identity matrix. -/
 theorem signedPermMatrix_one : signedPermMatrix (1 : Equiv.Perm L) (fun _ => 1) = 1 := by
   ext i j
-  simp only [signedPermMatrix, Equiv.Perm.one_apply, Matrix.one_apply]
+  exact Matrix.one_apply.symm
 
 /-- The identity matrix is a signed permutation. -/
 theorem isSignedPerm_one : IsSignedPerm (1 : Matrix L L ℂ) :=

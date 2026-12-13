@@ -62,7 +62,7 @@ def signedAngular (l : Sign) : Module.End ℂ (signedTower l) :=
   operator.restrict fun f hf ↦ (dirac (l := l) ⟨f, hf⟩).property
 
 private theorem shift_bijective {z : ℂ} (hz : z ∉ Set.range frequency) :
-    Function.Bijective (operator - z • (1 : Module.End ℂ tower)) := by
+    Function.Bijective (⇑(operator - z • (1 : Module.End ℂ tower) : Module.End ℂ tower)) := by
   constructor
   · apply LinearMap.ker_eq_bot.mp
     rw [← no_extra hz]

@@ -494,7 +494,9 @@ theorem mixed_integral (σ : ℝ) (hσ : 0 < σ)
     fin_cases i <;> exact Submodule.add_mem (grade oneSite 2)
       (pair_grade oneSite _ _) (pair_grade oneSite _ _)
   have hj : JointZero 4 (![testT, testU]) := by
-    simpa [FiniteGrassmannCoframe.volume, Site, oneSite] using
+    have hvol : FiniteGrassmannCoframe.volume oneSite = 1 :=
+      Fintype.card_eq_one_iff.mpr ⟨0, fun _ => Subsingleton.elim _ _⟩
+    simpa only [hvol, mul_one] using
       grade_two_jointZero oneSite (![testT, testU]) hg
   rw [← gaussian_eq7 oneSite 4 σ hσ v hv _ hj compensationMixedSource
     compensationMixedSource_constantCoeff]
@@ -751,7 +753,8 @@ theorem quadratic_polynomials_differ (g : ℂ) :
     compensationPolynomial 2 2 (MvPolynomial.monomial (Finsupp.single (0 : Fin 1) 2) g) ≠
       compensationPolynomial 2 (1/2) (MvPolynomial.monomial (Finsupp.single 0 2) g) := by
   intro he
-  have hc := congrArg (MvPolynomial.coeff (Finsupp.single (0 : Fin 1) 2)) he
+  have hc := congrArg (fun P : MvPolynomial (Fin 1) ℂ =>
+    P.coeff (Finsupp.single (0 : Fin 1) 2)) he
   rw [(quadratic_two_scale_coefficients g).1, (quadratic_two_scale_coefficients g).2] at hc
   have hz : (2 : ℂ) = 1/8 := (sub_right_inj).mp hc
   norm_num at hz

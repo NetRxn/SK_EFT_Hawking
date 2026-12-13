@@ -22,6 +22,7 @@ Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`, no new proj
 import Mathlib
 import SKEFTHawking.SingularCohomologyDisjointSum
 import SKEFTHawking.SingularCohomologyFunctorialityInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.SingularCohomologyDisjointSumInt
 
@@ -42,15 +43,15 @@ one inclusion (`continuous_to_sum_factor`); evaluate `a` on its `A`-factor, or `
 The `ℤ`-analogue of `SingularCohomologyDisjointSum.glueVal`. -/
 noncomputable def glueValInt {n : ℕ} (a : SingularCochainInt A n) (b : SingularCochainInt B n)
     (σ : (TopCat.toSSet.obj (sumSpace A B)).obj (op (SimplexCategory.mk n))) : ℤ :=
-  if h : Set.range ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ)
+  if h : Set.range ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)
       ⊆ Set.range (Sum.inl : ↑A → ↑A ⊕ ↑B) then
-    a ((A.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+    a ((A.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
       (SingularCohomologyMod2.factorLeft
-        ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ) h))
+        ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) h))
   else
-    b ((B.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+    b ((B.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
       (SingularCohomologyMod2.factorRight
-        ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ)
+        ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)
         ((SingularCohomologyMod2.continuous_to_sum_factor _).resolve_left h)))
 
 /-- **The integral glue cochain** `Cⁿ(A;ℤ) × Cⁿ(B;ℤ) → Cⁿ(A ⊔ B;ℤ)`, `(a, b) ↦ glue`, `ℤ`-linear. -/
@@ -79,15 +80,15 @@ theorem cochainPullbackInt_inl_glue (n : ℕ) (a : SingularCochainInt A n) (b : 
     cochainPullbackInt (inlMap A B) n (glueCochainInt A B n (a, b)) = a := by
   funext τ
   rw [cochainPullbackInt_apply, glueCochainInt_apply]
-  have hsub : Set.range ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n))
+  have hsub : Set.range ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n))
       (mapSimplex (inlMap A B) τ)) ⊆ Set.range (Sum.inl : ↑A → ↑A ⊕ ↑B) := by
     rw [realize_mapSimplex_inlMap]
     rintro x ⟨d, rfl⟩
-    exact ⟨A.toSSetObjEquiv (op (SimplexCategory.mk n)) τ d, rfl⟩
+    exact ⟨A.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ d, rfl⟩
   simp only [glueValInt, dif_pos hsub]
   have hfac : SingularCohomologyMod2.factorLeft
-        ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n))
-          (mapSimplex (inlMap A B) τ)) hsub = A.toSSetObjEquiv (op (SimplexCategory.mk n)) τ := by
+        ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n))
+          (mapSimplex (inlMap A B) τ)) hsub = A.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ := by
     apply ContinuousMap.ext
     intro d
     apply Sum.inl_injective
@@ -100,10 +101,10 @@ theorem cochainPullbackInt_inr_glue (n : ℕ) (a : SingularCochainInt A n) (b : 
     cochainPullbackInt (inrMap A B) n (glueCochainInt A B n (a, b)) = b := by
   funext τ
   rw [cochainPullbackInt_apply, glueCochainInt_apply]
-  have hnsub : ¬ Set.range ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n))
+  have hnsub : ¬ Set.range ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n))
       (mapSimplex (inrMap A B) τ)) ⊆ Set.range (Sum.inl : ↑A → ↑A ⊕ ↑B) := by
     intro hsub
-    obtain ⟨x, hx⟩ := Set.range_nonempty ((sumSpace A B).toSSetObjEquiv
+    obtain ⟨x, hx⟩ := Set.range_nonempty ((sumSpace A B).toSSetObjEquivStd
       (op (SimplexCategory.mk n)) (mapSimplex (inrMap A B) τ))
     obtain ⟨a', ha'⟩ := hsub hx
     rw [realize_mapSimplex_inrMap] at hx
@@ -112,10 +113,10 @@ theorem cochainPullbackInt_inr_glue (n : ℕ) (a : SingularCochainInt A n) (b : 
     exact Sum.inl_ne_inr (ha'.trans hd.symm)
   simp only [glueValInt, dif_neg hnsub]
   have hfac : SingularCohomologyMod2.factorRight
-        ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n))
+        ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n))
           (mapSimplex (inrMap A B) τ))
         ((SingularCohomologyMod2.continuous_to_sum_factor _).resolve_left hnsub)
-      = B.toSSetObjEquiv (op (SimplexCategory.mk n)) τ := by
+      = B.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ := by
     apply ContinuousMap.ext
     intro d
     apply Sum.inr_injective
@@ -129,13 +130,13 @@ theorem glueInt_cochainPullback (n : ℕ) (f : SingularCochainInt (sumSpace A B)
         (cochainPullbackInt (inlMap A B) n f, cochainPullbackInt (inrMap A B) n f) = f := by
   funext σ
   rw [glueCochainInt_apply]
-  by_cases h : Set.range ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ)
+  by_cases h : Set.range ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)
       ⊆ Set.range (Sum.inl : ↑A → ↑A ⊕ ↑B)
   · simp only [glueValInt, dif_pos h, cochainPullbackInt_apply]
-    have hkey : mapSimplex (inlMap A B) ((A.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+    have hkey : mapSimplex (inlMap A B) ((A.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
         (SingularCohomologyMod2.factorLeft
-          ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ) h)) = σ := by
-      apply (sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) |>.injective
+          ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) h)) = σ := by
+      apply (sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) |>.injective
       rw [realize_mapSimplex_inlMap, Equiv.apply_symm_apply]
       apply ContinuousMap.ext
       intro d
@@ -143,11 +144,11 @@ theorem glueInt_cochainPullback (n : ℕ) (f : SingularCochainInt (sumSpace A B)
     rw [hkey]
   · simp only [glueValInt, dif_neg h, cochainPullbackInt_apply]
     have hR := (SingularCohomologyMod2.continuous_to_sum_factor
-      ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ)).resolve_left h
-    have hkey : mapSimplex (inrMap A B) ((B.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+      ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)).resolve_left h
+    have hkey : mapSimplex (inrMap A B) ((B.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
         (SingularCohomologyMod2.factorRight
-          ((sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) σ) hR)) = σ := by
-      apply (sumSpace A B).toSSetObjEquiv (op (SimplexCategory.mk n)) |>.injective
+          ((sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) hR)) = σ := by
+      apply (sumSpace A B).toSSetObjEquivStd (op (SimplexCategory.mk n)) |>.injective
       rw [realize_mapSimplex_inrMap, Equiv.apply_symm_apply]
       apply ContinuousMap.ext
       intro d
@@ -215,8 +216,8 @@ theorem restrictPairCohomologyInt_injective (n : ℕ) :
   rw [← LinearMap.ker_eq_bot, eq_bot_iff]
   intro x hx
   obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [Submodule.mem_bot]
-  rw [LinearMap.mem_ker] at hx
+  apply (Submodule.mem_bot _).mpr
+  replace hx := LinearMap.mem_ker.mp hx
   have hxl : cohomologyPullbackInt (inlMap A B) n (Cohomology.mk (sumSpace A B) n f) = 0 :=
     congrArg Prod.fst hx
   have hxr : cohomologyPullbackInt (inrMap A B) n (Cohomology.mk (sumSpace A B) n f) = 0 :=

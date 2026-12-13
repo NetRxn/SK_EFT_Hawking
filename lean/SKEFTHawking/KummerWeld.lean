@@ -403,7 +403,7 @@ def eImage : Set KummerK3 := Set.range (fun p : EIndex × ResE => weldMk (Sum.in
 
 /-- **The welded seam** — the 16 former boundary `ℝP³`'s, expressed via the E-side end
 `bdryMapRP3`. -/
-def seam : Set KummerK3 :=
+noncomputable def seam : Set KummerK3 :=
   ⋃ c : EIndex, Set.range (fun r : RP3 => weldMk (Sum.inr (c, bdryMapRP3 r)))
 
 theorem isClosed_qImage : IsClosed qImage :=

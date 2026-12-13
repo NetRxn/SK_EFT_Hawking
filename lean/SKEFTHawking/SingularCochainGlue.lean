@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularCohomologyDisjoint
 import SKEFTHawking.SingularCohomologyFunctoriality
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.G (G3 F-ladder, F7a) — the cochain glue over a disjoint union
@@ -37,21 +38,21 @@ noncomputable def inrC (M N : Type) [TopologicalSpace M] [TopologicalSpace N] :
 noncomputable def rl {n : ℕ}
     (σ : (TopCat.toSSet.obj (TopCat.of (M ⊕ N))).obj (op (SimplexCategory.mk n))) :
     C(stdSimplex ℝ (Fin (n + 1)), M ⊕ N) :=
-  (TopCat.of (M ⊕ N)).toSSetObjEquiv (op (SimplexCategory.mk n)) σ
+  (TopCat.of (M ⊕ N)).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ
 
 /-- The `M`-part of a left-factoring simplex of the sum. -/
 noncomputable def leftPart {n : ℕ}
     (σ : (TopCat.toSSet.obj (TopCat.of (M ⊕ N))).obj (op (SimplexCategory.mk n)))
     (h : Set.range (rl σ) ⊆ Set.range (Sum.inl : M → M ⊕ N)) :
     (TopCat.toSSet.obj (TopCat.of M)).obj (op (SimplexCategory.mk n)) :=
-  ((TopCat.of M).toSSetObjEquiv (op (SimplexCategory.mk n))).symm (factorLeft (rl σ) h)
+  ((TopCat.of M).toSSetObjEquivStd (op (SimplexCategory.mk n))).symm (factorLeft (rl σ) h)
 
 /-- The `N`-part of a right-factoring simplex of the sum. -/
 noncomputable def rightPart {n : ℕ}
     (σ : (TopCat.toSSet.obj (TopCat.of (M ⊕ N))).obj (op (SimplexCategory.mk n)))
     (h : Set.range (rl σ) ⊆ Set.range (Sum.inr : N → M ⊕ N)) :
     (TopCat.toSSet.obj (TopCat.of N)).obj (op (SimplexCategory.mk n)) :=
-  ((TopCat.of N).toSSetObjEquiv (op (SimplexCategory.mk n))).symm (factorRight (rl σ) h)
+  ((TopCat.of N).toSSetObjEquivStd (op (SimplexCategory.mk n))).symm (factorRight (rl σ) h)
 
 /-- **A left-factoring simplex is the pushforward of its `M`-part**: `σ = inl₊(leftPart σ)`. -/
 theorem mapSimplex_leftPart {n : ℕ}
@@ -94,14 +95,14 @@ theorem factorRight_eq {D : Type*} [TopologicalSpace D] {f : C(D, M ⊕ N)}
 theorem rl_mapSimplex_inl {n : ℕ}
     (τ : (TopCat.toSSet.obj (TopCat.of M)).obj (op (SimplexCategory.mk n))) :
     rl (mapSimplex (inlC M N) τ)
-      = (inlC M N).comp ((TopCat.of M).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+      = (inlC M N).comp ((TopCat.of M).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
   rw [rl, mapSimplex, Equiv.apply_symm_apply]
 
 /-- The realization of an `inr`-pushforward is the post-composition. -/
 theorem rl_mapSimplex_inr {n : ℕ}
     (τ : (TopCat.toSSet.obj (TopCat.of N)).obj (op (SimplexCategory.mk n))) :
     rl (mapSimplex (inrC M N) τ)
-      = (inrC M N).comp ((TopCat.of N).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+      = (inrC M N).comp ((TopCat.of N).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
   rw [rl, mapSimplex, Equiv.apply_symm_apply]
 
 /-- An `inl`-pushforward factors left. -/

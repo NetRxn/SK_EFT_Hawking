@@ -107,6 +107,7 @@ theorem synth_coefficientAction (V : Fin m → Matrix n n ℂ)
     synth (coefficientAction hρ V c) = heisenberg V (synth c) :=
   (synthEquiv hρ).apply_symm_apply _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Energy contraction is derived from Kraus normalization and stationarity. -/
 theorem coefficient_energy_le (V : Fin m → Matrix n n ℂ) (hV : IsKrausChannel V)
     (hstationary : krausMap V ρ = ρ) (c : Coefficients (gram_posSemidef hρ)) :
@@ -122,6 +123,7 @@ def quotientChannel (V : Fin m → Matrix n n ℂ) (hV : IsKrausChannel V)
   descendContraction (gram_posSemidef hρ) (coefficientAction hρ V)
     (coefficient_energy_le hρ V hV hstationary)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem quotientChannel_observable (V : Fin m → Matrix n n ℂ) (hV : IsKrausChannel V)
     (hstationary : krausMap V ρ = ρ) (X : Matrix n n ℂ) :
     quotientChannel hρ V hV hstationary (observable hρ X) = observable hρ (heisenberg V X) := by

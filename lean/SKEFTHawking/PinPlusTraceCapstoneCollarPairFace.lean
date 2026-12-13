@@ -525,6 +525,7 @@ theorem K_eq_univ_of_seam_offBd
     by_contra haK
     exact hoff a (F.hseamAnn a haK)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **⛔ THE STRUCTURAL FORCING OF THE COARSE ROUTE — the surgered end must reach into the seam.**
 Under the same null / non-bounding hypotheses that kill the open-support seam-transfer shape, NO face
 row can have an entirely-interior seam. The mechanism is the forced core: an interior seam makes

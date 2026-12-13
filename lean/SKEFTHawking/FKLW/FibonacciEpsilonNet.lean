@@ -84,7 +84,7 @@ theorem linftyOpNorm_le_card_mul_of_entries_le
   rw [show ((Fintype.card n : ℝ) * M).toNNReal =
       ⟨(Fintype.card n : ℝ) * M, h_card_M_nn⟩ from
       Real.toNNReal_of_nonneg h_card_M_nn]
-  rw [← NNReal.coe_le_coe]
+  apply NNReal.coe_le_coe.mp
   -- Goal: (∑ j, ‖A i j‖₊ : ℝ) ≤ (Fintype.card n : ℝ) * M
   have h_coe : ((∑ j : n, ‖A i j‖₊ : NNReal) : ℝ) = ∑ j : n, ‖A i j‖ := by
     push_cast

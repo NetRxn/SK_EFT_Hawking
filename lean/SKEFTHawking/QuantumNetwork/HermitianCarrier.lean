@@ -44,7 +44,7 @@ def equivSA : HermCarrier ι ≃ selfAdjoint (Matrix ι ι ℂ) :=
   ⟨toSA, mk, fun _ => rfl, fun _ => rfl⟩
 
 noncomputable instance : AddCommGroup (HermCarrier ι) := equivSA.addCommGroup
-noncomputable instance : Module ℝ (HermCarrier ι) := equivSA.module ℝ
+noncomputable instance : Module ℝ (HermCarrier ι) := equivSA.addEquiv.module ℝ
 
 @[simp] theorem add_toSA (A B : HermCarrier ι) : (A + B).toSA = A.toSA + B.toSA := rfl
 @[simp] theorem smul_toSA (r : ℝ) (A : HermCarrier ι) : (r • A).toSA = r • A.toSA := rfl

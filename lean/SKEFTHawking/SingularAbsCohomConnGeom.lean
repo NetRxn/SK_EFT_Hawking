@@ -26,6 +26,7 @@ namespace SKEFTHawking.SingularAbsCohomConnGeom
 
 variable {X : TopCat}
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Geometric cover-split realization of the ABSOLUTE cohomology MV connecting (pairing form)**. The
 Kronecker-defined `absCohomConn` (the `dualMap`-conjugate of the homology connecting `subHomConnecting`
 through the perfect Kronecker pairing), paired against a class `w`, equals the **chain-level** Kronecker

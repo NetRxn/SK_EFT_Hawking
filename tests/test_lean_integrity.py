@@ -4,6 +4,8 @@ Replaces the old SK_EFT_Phase2/tests/test_phase1_bridge.py — no more
 cross-repo importlib hacks needed.
 """
 
+import hashlib
+import json
 import re
 import pytest
 from pathlib import Path
@@ -98,6 +100,17 @@ def test_lakefile_exists():
     assert lakefile.exists(), "Missing lakefile.toml"
     content = lakefile.read_text()
     assert "sk-eft-hawking" in content
+
+
+def test_mertens_compatibility_source_matches_manifest():
+    """Keep the port distinct from the independently reviewed upstream extraction."""
+    manifest = json.loads(
+        (PROJECT_ROOT / "docs/references/mertens-cancellation/source-manifest.json").read_text()
+    )
+    port = manifest["compatibility_port"]
+    assert port["original_sha256"] == manifest["source_sha256"]
+    source = LEAN_DIR / "SKEFTHawking/MertensCancellationBackport.lean"
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == port["adapted_sha256"]
 
 
 def test_lean_toolchain():

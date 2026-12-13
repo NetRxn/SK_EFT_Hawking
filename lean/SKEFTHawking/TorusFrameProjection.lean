@@ -48,7 +48,7 @@ theorem torusFrame_normals (a : Edge) (f : C(Parameter, Circle)) (d : Parameter)
   have h₂ : reprCl (ι Q (T (e 2))) = radial 2 3 (coords a d).2 := torusFrame_axes a f d 2
   have hp (z w : PlanePoint) :
       reprCl (ι Q (WithLp.toLp 2 ![z 0,z 1,w 0,w 1])) = radial 0 1 z + radial 2 3 w := by
-    rw [reprCl_vec, symbol, LinearMap.coe_mk, AddHom.coe_mk, Fin.sum_univ_four, radial, radial]
+    erw [reprCl_vec, symbol, LinearMap.coe_mk, AddHom.coe_mk, Fin.sum_univ_four, radial, radial]
     exact add_assoc _ _ _
   constructor
   · rw [map_smul, map_add, normalPlusVec]

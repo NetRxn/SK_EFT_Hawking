@@ -66,10 +66,10 @@ structure CategoricalTrace (C : Type u) [Category.{v} C] [MonoidalCategory C]
   /-- Trace is cyclic: tr(f ∘ g) = tr(g ∘ f) -/
   tr_cyclic : ∀ {X Y : C} (f : X ⟶ Y) (g : Y ⟶ X), tr (f ≫ g) = tr (g ≫ f)
   /-- Trace of the unit identity is the identity endomorphism -/
-  tr_unit : tr (𝟙 (𝟙_ C)) = 𝟙 (𝟙_ C)
+  tr_unit : tr (𝟙 (𝟙_ C)) = End.of (𝟙 (𝟙_ C))
   /-- Trace is multiplicative over tensor: tr(f ▷ Y ≫ X ◁ g) = tr(f) ≫ tr(g) -/
   tr_tensor : ∀ {X Y : C} (f : X ⟶ X) (g : Y ⟶ Y),
-    tr (f ▷ Y ≫ X ◁ g) = tr f ≫ tr g
+    tr (f ▷ Y ≫ X ◁ g) = End.of ((tr f).asHom ≫ (tr g).asHom)
   /-- Trace is invariant under duals: d(Xᘁ) = d(X) -/
   tr_dual : ∀ (X : C), tr (𝟙 (Xᘁ)) = tr (𝟙 X)
 
@@ -100,7 +100,7 @@ The quantum dimension of the unit object is the identity.
 d_{𝟙} = tr(id_{𝟙}) = id_{𝟙}.
 -/
 theorem quantum_dim_unit (τ : CategoricalTrace C) :
-    quantumDim τ (𝟙_ C) = 𝟙 (𝟙_ C) :=
+    quantumDim τ (𝟙_ C) = End.of (𝟙 (𝟙_ C)) :=
   τ.tr_unit
 
 /-
@@ -113,7 +113,7 @@ Unfold quantumDim to get τ.tr (𝟙 (X ⊗ Y)) = τ.tr (𝟙 X) ≫ τ.tr (𝟙
 -/
 theorem quantum_dim_tensor (τ : CategoricalTrace C) (X Y : C) :
     quantumDim τ (X ⊗ Y) =
-    quantumDim τ X ≫ quantumDim τ Y := by
+    End.of ((quantumDim τ X).asHom ≫ (quantumDim τ Y).asHom) := by
   convert τ.tr_tensor ( 𝟙 X ) ( 𝟙 Y ) using 1;
   -- By definition of whiskering, we have that ⟡(🏴X) ▷ Y is the identity morphism on X ⊗ Y and X ◁ ( saintY ) is also the identity morphism on X ⊗ Y.
   simp [MonoidalCategory.whiskerRight_id, MonoidalCategory.whiskerLeft_id];

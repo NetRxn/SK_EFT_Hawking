@@ -52,6 +52,7 @@ noncomputable section
 
 /-! ## §1. The `homProj = restrictHomologyToPoint` bridge -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`homProj S ∘ relHomologyEmptyEquiv = relIncl (∅ ⊆ S)`** (degree-general): the pair-projection of
 the empty-subspace class is the pair-inclusion `(X, ∅) → (X, S)`. Re-proved locally (matches
 `SingularIntOrientationDataConstruct.homProj_relHomologyEmptyEquiv`, without the `Int` import). -/

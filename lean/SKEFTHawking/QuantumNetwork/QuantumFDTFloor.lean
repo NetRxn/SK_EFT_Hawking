@@ -55,14 +55,17 @@ private theorem qho_integrable {E0 β : ℝ} (hβE : 0 < β * E0) :
   simp_rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _), qho_weight]
   exact (summable_geometric_of_lt_one (Real.exp_nonneg _) (qho_ratio_lt_one hβE)).mul_left _
 
+-- Preserve the SI value formerly built into Physlib’s Constants.kB.
+local notation "kB_SI" => boltzmannConstant LTMCTUnitChoices.SI
+
 /-- **QHO partition function** (closed form): `Z = exp(−βℏω/2) / (1 − exp(−βℏω))`. -/
 theorem qho_mathematicalPartitionFunction {E0 : ℝ} {T : Temperature}
     (hE0 : 0 < E0) (hT : 0 < T.val) :
-    (qhoEnsemble E0).mathematicalPartitionFunction T
-      = Real.exp (-((T.β : ℝ) * E0) / 2) / (1 - Real.exp (-((T.β : ℝ) * E0))) := by
-  have hβE : 0 < (T.β : ℝ) * E0 := mul_pos (Temperature.beta_pos T hT) hE0
+    (qhoEnsemble E0).mathematicalPartitionFunction kB_SI T
+      = Real.exp (-((T.β kB_SI : ℝ) * E0) / 2) / (1 - Real.exp (-((T.β kB_SI : ℝ) * E0))) := by
+  have hβE : 0 < (T.β kB_SI : ℝ) * E0 := mul_pos (Temperature.beta_pos kB_SI T hT) hE0
   rw [mathematicalPartitionFunction_eq_integral]
-  show ∫ n : ℕ, Real.exp (-(T.β : ℝ) * (E0 * (↑n + 1 / 2))) ∂Measure.count = _
+  show ∫ n : ℕ, Real.exp (-(T.β kB_SI : ℝ) * (E0 * (↑n + 1 / 2))) ∂Measure.count = _
   rw [integral_countable (qho_integrable hβE)]
   have hcount : ∀ x : ℕ, Measure.count.real {x} = 1 :=
     fun x => MeasureTheory.count_real_singleton' (measurableSet_singleton x)
@@ -110,10 +113,10 @@ private theorem qho_coth_identity {y : ℝ} (hy : 0 < y) :
 `⟨E⟩ = (ℏω/2)·coth(βℏω/2) = (ℏω/2)·cosh(βℏω/2)/sinh(βℏω/2)`, derived from the PhysLib
 `CanonicalEnsemble.meanEnergy` of the QHO ensemble (`meanEnergy_eq_ratio_of_integrals` invoked). -/
 theorem qho_meanEnergy {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.val) :
-    (qhoEnsemble E0).meanEnergy T
-      = E0 / 2 * (Real.cosh ((T.β : ℝ) * E0 / 2) / Real.sinh ((T.β : ℝ) * E0 / 2)) := by
-  have hβE : 0 < (T.β : ℝ) * E0 := mul_pos (Temperature.beta_pos T hT) hE0
-  set β : ℝ := (T.β : ℝ) with hβ
+    (qhoEnsemble E0).meanEnergy kB_SI T
+      = E0 / 2 * (Real.cosh ((T.β kB_SI : ℝ) * E0 / 2) / Real.sinh ((T.β kB_SI : ℝ) * E0 / 2)) := by
+  have hβE : 0 < (T.β kB_SI : ℝ) * E0 := mul_pos (Temperature.beta_pos kB_SI T hT) hE0
+  set β : ℝ := (T.β kB_SI : ℝ) with hβ
   set r : ℝ := Real.exp (-(β * E0)) with hr_def
   have hr1 : r < 1 := qho_ratio_lt_one hβE
   have hr0 : 0 ≤ r := Real.exp_nonneg _
@@ -158,23 +161,23 @@ theorem qho_meanEnergy {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.v
 /-- The quantum floor is bounded below by the **zero-point energy** `ℏω/2` (`coth ≥ 1`). This is the
 term the classical Johnson–Nyquist floor `4kB_Tσ` misses: it `→ 0` as `T → 0`, this one cannot. -/
 theorem qho_meanEnergy_ge_zeroPoint {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.val) :
-    E0 / 2 ≤ (qhoEnsemble E0).meanEnergy T := by
+    E0 / 2 ≤ (qhoEnsemble E0).meanEnergy kB_SI T := by
   rw [qho_meanEnergy hE0 hT]
-  have hx : 0 < (T.β : ℝ) * E0 / 2 := by
-    have := mul_pos (Temperature.beta_pos T hT) hE0; linarith
-  have hsinh : 0 < Real.sinh ((T.β : ℝ) * E0 / 2) := by
+  have hx : 0 < (T.β kB_SI : ℝ) * E0 / 2 := by
+    have := mul_pos (Temperature.beta_pos kB_SI T hT) hE0; linarith
+  have hsinh : 0 < Real.sinh ((T.β kB_SI : ℝ) * E0 / 2) := by
     rw [Real.sinh_eq]
-    have : Real.exp (-((T.β : ℝ) * E0 / 2)) < Real.exp ((T.β : ℝ) * E0 / 2) :=
+    have : Real.exp (-((T.β kB_SI : ℝ) * E0 / 2)) < Real.exp ((T.β kB_SI : ℝ) * E0 / 2) :=
       Real.exp_lt_exp.mpr (by linarith)
     linarith
-  have hcoth : 1 ≤ Real.cosh ((T.β : ℝ) * E0 / 2) / Real.sinh ((T.β : ℝ) * E0 / 2) := by
+  have hcoth : 1 ≤ Real.cosh ((T.β kB_SI : ℝ) * E0 / 2) / Real.sinh ((T.β kB_SI : ℝ) * E0 / 2) := by
     rw [le_div_iff₀ hsinh, one_mul]
-    nlinarith [Real.cosh_sub_sinh ((T.β : ℝ) * E0 / 2), Real.exp_pos (-((T.β : ℝ) * E0 / 2))]
+    nlinarith [Real.cosh_sub_sinh ((T.β kB_SI : ℝ) * E0 / 2), Real.exp_pos (-((T.β kB_SI : ℝ) * E0 / 2))]
   nlinarith [hcoth, hE0]
 
 /-- The derived quantum floor is **strictly positive** for every `ℏω > 0`, `T > 0`. -/
 theorem qho_meanEnergy_pos {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.val) :
-    0 < (qhoEnsemble E0).meanEnergy T :=
+    0 < (qhoEnsemble E0).meanEnergy kB_SI T :=
   lt_of_lt_of_le (by linarith : (0 : ℝ) < E0 / 2) (qho_meanEnergy_ge_zeroPoint hE0 hT)
 
 /-- **Re-anchored detector/amplifier floor.** A linear device whose noise budget carries the
@@ -187,7 +190,7 @@ theorem fdt_quantum_noise_floor {kB_T sigma_Q E0 : ℝ} {T : Temperature}
     (hE0 : 0 < E0) (hT : 0 < T.val) :
     johnsonNyquistPSD kB_T sigma_Q < johnsonNyquistPSD kB_T sigma_Q + E0 / 2
       ∧ johnsonNyquistPSD kB_T sigma_Q + E0 / 2
-          ≤ johnsonNyquistPSD kB_T sigma_Q + (qhoEnsemble E0).meanEnergy T :=
+          ≤ johnsonNyquistPSD kB_T sigma_Q + (qhoEnsemble E0).meanEnergy kB_SI T :=
   ⟨by linarith, by linarith [qho_meanEnergy_ge_zeroPoint hE0 hT]⟩
 
 end SKEFTHawking.QuantumNetwork

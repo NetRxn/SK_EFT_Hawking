@@ -215,6 +215,7 @@ theorem IsBordant.of_diffeo {X : Type*} [TopologicalSpace X] {k : WithTop ℕ∞
 
 namespace Bordism
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Disjoint union of bordisms.** `b₁ ⊔ b₂` is a bordism from `s₁ ⊔ s₂` to `t₁ ⊔ t₂` on `W = W₁ ⊔ W₂`.
 The boundary identification routes the four pieces through the inclusions `b₁.e`/`b₂.e` into the two
 halves. This is the disjoint-union congruence that makes `⊕` well-defined on bordism classes (no gluing). -/
@@ -354,6 +355,7 @@ theorem BordismGrp.add_zero (x : BordismGrp X k I) : x.add zero = x := by
 theorem BordismGrp.zero_add (x : BordismGrp X k I) : zero.add x = x := by
   rw [add_comm]; exact add_zero x
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The **doubling bordism**: `M ⊔ M` bounds the cylinder `M × [0,1]` (boundary `M ⊔ M`, target empty),
 witnessing `[M] + [M] = 0`. The unoriented bordism group is 2-torsion. -/
 noncomputable def doublingBordism (s : SingularManifold X k I) :

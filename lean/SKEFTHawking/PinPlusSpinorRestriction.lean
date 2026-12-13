@@ -38,7 +38,7 @@ private def component (d : Data n) (j : Fin 4) : MvPolynomial (Fin 4) ℂ :=
   ∑ s : Sym (Fin 4) n, MvPolynomial.monomial (s : Multiset (Fin 4)).toFinsupp (d s j)
 
 private theorem component_coeff (d : Data n) (j : Fin 4) (s : Sym (Fin 4) n) :
-    MvPolynomial.coeff (s : Multiset (Fin 4)).toFinsupp (component n d j) = d s j := by
+    (component n d j).coeff (s : Multiset (Fin 4)).toFinsupp = d s j := by
   simp [component, MvPolynomial.coeff_sum, Multiset.toFinsupp.injective.eq_iff, Sym.coe_inj]
 
 private theorem component_eval (d : Data n) (j : Fin 4) (x : Fin 4 → ℂ) :

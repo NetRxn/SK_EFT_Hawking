@@ -213,7 +213,7 @@ theorem relMv_exact_connectingInt (U V : Set ↑M) (n : ℕ) :
       congrArg Prod.fst hx
     have hxV : relInclInt Set.inter_subset_right n (RelHomologyInt.mk (U ∩ V) n z) = 0 :=
       congrArg Prod.snd hx
-    rw [relInclInt_mk, RelHomologyInt.mk_eq_zero_iff, relCyclesMapInt_coe] at hxU hxV
+    erw [relInclInt_mk, RelHomologyInt.mk_eq_zero_iff, relCyclesMapInt_coe] at hxU hxV
     obtain ⟨wU, hwU⟩ := hxU
     obtain ⟨wV, hwV⟩ := hxV
     have hbeq : bBoundaryInt U V n (wU, wV) = relMvChainDiagInt U V n (z : RelativeChainInt (U ∩ V) n) := by
@@ -231,12 +231,12 @@ theorem relMv_exact_connectingInt (U V : Set ↑M) (n : ℕ) :
     rw [relConnectingInt_relLiftToQHomInt, relConnectingLiftInt_apply]
     refine Prod.ext ?_ ?_
     · show relInclInt Set.inter_subset_left n (RelHomologyInt.mk (U ∩ V) n _) = 0
-      rw [relInclInt_mk, RelHomologyInt.mk_eq_zero_iff, relCyclesMapInt_coe]
+      erw [relInclInt_mk, RelHomologyInt.mk_eq_zero_iff, relCyclesMapInt_coe]
       show relMapChainInt (ContinuousMap.id ↑M) _ n (extractAInt U V n b) ∈ relBoundariesInt U n
       rw [relMapChainInt_extractAInt_left]
       exact LinearMap.mem_range_self _ _
     · show relInclInt Set.inter_subset_right n (RelHomologyInt.mk (U ∩ V) n _) = 0
-      rw [relInclInt_mk, RelHomologyInt.mk_eq_zero_iff, relCyclesMapInt_coe]
+      erw [relInclInt_mk, RelHomologyInt.mk_eq_zero_iff, relCyclesMapInt_coe]
       show relMapChainInt (ContinuousMap.id ↑M) _ n (extractAInt U V n b) ∈ relBoundariesInt V n
       rw [relMapChainInt_extractAInt_right]
       exact LinearMap.mem_range_self _ _

@@ -10,7 +10,7 @@ The equivalence is constructed by:
   2. Showing roundtrip = id via RingQuot.ringQuot_ext' + FreeAlgebra.hom_ext
   3. Packaging as AlgEquiv.ofAlgHom
 
-Zero sorry. Zero axioms (beyond propext/choice/quot.sound + native_decide).
+Zero sorry. Zero axioms (beyond propext/choice/quot.sound).
 -/
 
 import Mathlib
@@ -64,14 +64,14 @@ private theorem qgA1ToUqsl2Free_respect :
     simp only [qgA1ToUqsl2Free, FreeAlgebra.lift_ι_apply, map_mul, qgGenToUqsl2,
       AlgHom.commutes]
     show uqK k * uqE k = algebraMap (QBase k) (Uqsl2 k) (T (cartanA1 0 0)) * uqE k * uqK k
-    rw [show cartanA1 0 0 = 2 from by native_decide]
+    rw [show cartanA1 0 0 = 2 from by decide]
     exact uq_KE k
   | KF i j =>
     fin_cases i <;> fin_cases j
     simp only [qgA1ToUqsl2Free, FreeAlgebra.lift_ι_apply, map_mul, qgGenToUqsl2,
       AlgHom.commutes]
     show uqK k * uqF k = algebraMap (QBase k) (Uqsl2 k) (T (-(cartanA1 0 0))) * uqF k * uqK k
-    rw [show -(cartanA1 0 0) = (-2 : ℤ) from by native_decide]
+    rw [show -(cartanA1 0 0) = (-2 : ℤ) from by decide]
     exact uq_KF k
   | EF_diag i =>
     fin_cases i
@@ -150,12 +150,12 @@ private theorem uqsl2ToQGA1Free_respect :
     simp only [uqsl2ToQGA1Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl2GenToQG,
       AlgHom.commutes]
     have h := qg_KE k cartanA1 0 0
-    rw [show cartanA1 0 0 = 2 from by native_decide] at h; exact h
+    rw [show cartanA1 0 0 = 2 from by decide] at h; exact h
   | KF =>
     simp only [uqsl2ToQGA1Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl2GenToQG,
       AlgHom.commutes]
     have h := qg_KF k cartanA1 0 0
-    rw [show -(cartanA1 0 0) = (-2 : ℤ) from by native_decide] at h; exact h
+    rw [show -(cartanA1 0 0) = (-2 : ℤ) from by decide] at h; exact h
   | Serre =>
     have h := qg_EF_diag k cartanA1 0
     rw [map_sub (algebraMap (QBase k) (QuantumGroup k cartanA1))] at h
@@ -305,14 +305,14 @@ private theorem qgA2ToUqsl3Free_respect :
       simp only [qgA2ToUqsl3Free, FreeAlgebra.lift_ι_apply, map_mul, qgGenToUqsl3,
         AlgHom.commutes]
       show _ = algebraMap (QBase k) (Uqsl3 k) (T (cartanA2 _ _)) * _ * _
-    ) <;> (try native_decide) <;>
+    ) <;> (try decide) <;>
     first | exact uq3_K1E1 k | exact uq3_K1E2 k | exact uq3_K2E1 k | exact uq3_K2E2 k
   | KF i j =>
     fin_cases i <;> fin_cases j <;> (
       simp only [qgA2ToUqsl3Free, FreeAlgebra.lift_ι_apply, map_mul, qgGenToUqsl3,
         AlgHom.commutes]
       show _ = algebraMap (QBase k) (Uqsl3 k) (T (-(cartanA2 _ _))) * _ * _
-    ) <;> (try native_decide) <;>
+    ) <;> (try decide) <;>
     first | exact uq3_K1F1 k | exact uq3_K1F2 k | exact uq3_K2F1 k | exact uq3_K2F2 k
   | EF_diag i =>
     fin_cases i <;> (
@@ -438,42 +438,42 @@ private theorem uqsl3ToQGA2Free_respect :
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KE k cartanA2 0 0
-    rw [show cartanA2 0 0 = 2 from by native_decide] at h; exact h
+    rw [show cartanA2 0 0 = 2 from by decide] at h; exact h
   | K1E2 =>
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KE k cartanA2 0 1
-    rw [show cartanA2 0 1 = -1 from by native_decide] at h; exact h
+    rw [show cartanA2 0 1 = -1 from by decide] at h; exact h
   | K2E1 =>
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KE k cartanA2 1 0
-    rw [show cartanA2 1 0 = -1 from by native_decide] at h; exact h
+    rw [show cartanA2 1 0 = -1 from by decide] at h; exact h
   | K2E2 =>
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KE k cartanA2 1 1
-    rw [show cartanA2 1 1 = 2 from by native_decide] at h; exact h
+    rw [show cartanA2 1 1 = 2 from by decide] at h; exact h
   | K1F1 =>
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KF k cartanA2 0 0
-    rw [show -(cartanA2 0 0) = (-2 : ℤ) from by native_decide] at h; exact h
+    rw [show -(cartanA2 0 0) = (-2 : ℤ) from by decide] at h; exact h
   | K1F2 =>
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KF k cartanA2 0 1
-    rw [show -(cartanA2 0 1) = (1 : ℤ) from by native_decide] at h; exact h
+    rw [show -(cartanA2 0 1) = (1 : ℤ) from by decide] at h; exact h
   | K2F1 =>
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KF k cartanA2 1 0
-    rw [show -(cartanA2 1 0) = (1 : ℤ) from by native_decide] at h; exact h
+    rw [show -(cartanA2 1 0) = (1 : ℤ) from by decide] at h; exact h
   | K2F2 =>
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG,
       AlgHom.commutes]
     have h := qg_KF k cartanA2 1 1
-    rw [show -(cartanA2 1 1) = (-2 : ℤ) from by native_decide] at h; exact h
+    rw [show -(cartanA2 1 1) = (-2 : ℤ) from by decide] at h; exact h
   | EF11 =>
     have h := qg_EF_diag k cartanA2 0
     rw [map_sub (algebraMap (QBase k) (QuantumGroup k cartanA2))] at h
@@ -493,25 +493,25 @@ private theorem uqsl3ToQGA2Free_respect :
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, uqsl3GenToQG]
     exact qg_EF_off k cartanA2 1 0 (by decide)
   | SerreE12 =>
-    have h := qg_SerreE_quad k cartanA2 0 1 (by native_decide : cartanA2 0 1 = -1)
+    have h := qg_SerreE_quad k cartanA2 0 1 (by decide : cartanA2 0 1 = -1)
     simp only [map_add (algebraMap (QBase k) (QuantumGroup k cartanA2)), sq, ← mul_assoc] at h
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, map_add,
       uqsl3GenToQG, AlgHom.commutes]
     exact h
   | SerreE21 =>
-    have h := qg_SerreE_quad k cartanA2 1 0 (by native_decide : cartanA2 1 0 = -1)
+    have h := qg_SerreE_quad k cartanA2 1 0 (by decide : cartanA2 1 0 = -1)
     simp only [map_add (algebraMap (QBase k) (QuantumGroup k cartanA2)), sq, ← mul_assoc] at h
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, map_add,
       uqsl3GenToQG, AlgHom.commutes]
     exact h
   | SerreF12 =>
-    have h := qg_SerreF_quad k cartanA2 0 1 (by native_decide : cartanA2 0 1 = -1)
+    have h := qg_SerreF_quad k cartanA2 0 1 (by decide : cartanA2 0 1 = -1)
     simp only [map_add (algebraMap (QBase k) (QuantumGroup k cartanA2)), sq, ← mul_assoc] at h
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, map_add,
       uqsl3GenToQG, AlgHom.commutes]
     exact h
   | SerreF21 =>
-    have h := qg_SerreF_quad k cartanA2 1 0 (by native_decide : cartanA2 1 0 = -1)
+    have h := qg_SerreF_quad k cartanA2 1 0 (by decide : cartanA2 1 0 = -1)
     simp only [map_add (algebraMap (QBase k) (QuantumGroup k cartanA2)), sq, ← mul_assoc] at h
     simp only [uqsl3ToQGA2Free, FreeAlgebra.lift_ι_apply, map_mul, map_add,
       uqsl3GenToQG, AlgHom.commutes]

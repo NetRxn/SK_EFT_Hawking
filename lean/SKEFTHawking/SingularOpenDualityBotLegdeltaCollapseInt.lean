@@ -35,6 +35,7 @@ namespace SKEFTHawking.SingularOpenDualityBotLegdeltaCollapseInt
 
 variable {X : TopCat} [T2Space ↑X]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The RHS single-stage collapse of the integral PD connecting square at degree 0.** `openDuality₀Int
 (legδInt K g)` collapses to the bottom per-compact leg `legW₀Int J (relCohomMvConnectingInt-image of g)`,
 `J = infCompactInt`. Bottom-degree mirror of `openDuality_legδ_eq_legWInt`; feeds the `HcoreG` bot conjunct. -/

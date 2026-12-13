@@ -139,6 +139,7 @@ def quotientEntry (w : n → ℝ) (hw : ∀ i, 0 < w i)
   descendContraction (gram_posSemidef (density_posDef w hw).posSemidef)
     (entryMap m) (entryMap_energy_le w hw m hm)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem quotientEntry_observable (w : n → ℝ) (hw : ∀ i, 0 < w i)
     (m : n × n → ℂ) (hm : ∀ p, ‖m p‖ ≤ 1) (X : Matrix n n ℂ) :
     quotientEntry w hw m hm (observable (density_posDef w hw).posSemidef X) =
@@ -194,6 +195,7 @@ theorem projection_idempotent (w : n → ℝ) (hw : ∀ i, 0 < w i) (ell : κ �
   obtain ⟨X, rfl⟩ := observable_surjective (density_posDef w hw).posSemidef z
   rw [projection_observable, projection_observable, blockExpectation_idempotent]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem observable_norm_sq (w : n → ℝ) (hw : ∀ i, 0 < w i) (X : Matrix n n ℂ) :
     ‖observable (density_posDef w hw).posSemidef X‖^2 = ∑ p : n × n, w p.2 * ‖X p.1 p.2‖^2 := by
   rw [observable, norm_mk_sq, pairing_density]

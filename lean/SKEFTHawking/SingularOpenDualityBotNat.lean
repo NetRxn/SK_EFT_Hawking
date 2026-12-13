@@ -72,6 +72,7 @@ theorem relativeDualityK₀_homOfSubset {k : ℕ} {S W W' : Set ↑X} (h : W ⊆
         mapChain_ambIncl],
     chainIncl_pullbackDualityₗ₀]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`D_W⁰` naturality** with the compactly-supported extension (the bottom `Δ`/`Σ` ladder-square
 engine): `D⁰_{W'} ∘ cscOpenMonotone = homOfSubset ∘ D⁰_W`. -/
 theorem openDuality₀_cscOpenMonotone [T2Space ↑X] {k : ℕ} {W W' : Set ↑X}

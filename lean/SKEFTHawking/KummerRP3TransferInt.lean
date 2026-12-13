@@ -2,6 +2,7 @@ import Mathlib
 import SKEFTHawking.KummerRP3CoveringMap
 import SKEFTHawking.StdSimplexLocPath
 import SKEFTHawking.SingularInvolutionSmithInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # The integral two-fold lift of `ℝP³`-simplices and the transfer SES facts
@@ -58,7 +59,7 @@ noncomputable def bary (n : ℕ) : stdSimplex ℝ (Fin (n + 1)) :=
 noncomputable def rlP {n : ℕ}
     (σ : (TopCat.toSSet.obj RP3top).obj (op (SimplexCategory.mk n))) :
     C(stdSimplex ℝ (Fin (n + 1)), RP3) :=
-  RP3top.toSSetObjEquiv (op (SimplexCategory.mk n)) σ
+  RP3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ
 
 /-- **The freeness of the deck involution at simplex level**: `negS3C` moves every `S³`-simplex. -/
 theorem mapSimplex_negS3C_ne {n : ℕ}
@@ -73,19 +74,19 @@ noncomputable def liftSimplex {n : ℕ}
     (σ : (TopCat.toSSet.obj RP3top).obj (op (SimplexCategory.mk n))) (e₀ : S3)
     (he : mkRP3 e₀ = rlP σ (bary n)) :
     (TopCat.toSSet.obj S3top).obj (op (SimplexCategory.mk n)) :=
-  (S3top.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+  (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
     (rp3_isCoveringMap.existsUnique_continuousMap_lifts (rlP σ) (bary n) e₀ he).exists.choose
 
 /-- The lift's defining properties, packaged: it sits over `σ` and hits `e₀` at the barycenter. -/
 theorem liftSimplex_spec {n : ℕ}
     (σ : (TopCat.toSSet.obj RP3top).obj (op (SimplexCategory.mk n))) (e₀ : S3)
     (he : mkRP3 e₀ = rlP σ (bary n)) :
-    (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he)) (bary n) = e₀ ∧
-      mkRP3 ∘ (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
+    (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he)) (bary n) = e₀ ∧
+      mkRP3 ∘ (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
         = rlP σ := by
   have hspec :=
     (rp3_isCoveringMap.existsUnique_continuousMap_lifts (rlP σ) (bary n) e₀ he).exists.choose_spec
-  rw [liftSimplex, Equiv.apply_symm_apply]
+  erw [liftSimplex, Equiv.apply_symm_apply]
   exact hspec
 
 /-- **The lift sits over `σ`**: pushing forward along the covering recovers `σ`. -/
@@ -103,15 +104,15 @@ theorem liftSimplex_unique {n : ℕ}
     (σ : (TopCat.toSSet.obj RP3top).obj (op (SimplexCategory.mk n))) (e₀ : S3)
     (he : mkRP3 e₀ = rlP σ (bary n))
     (τ : (TopCat.toSSet.obj S3top).obj (op (SimplexCategory.mk n)))
-    (hτ0 : (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n) = e₀)
-    (hτ : mkRP3 ∘ (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) = rlP σ) :
+    (hτ0 : (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n) = e₀)
+    (hτ : mkRP3 ∘ (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) = rlP σ) :
     τ = liftSimplex σ e₀ he := by
   have huniq :=
     (rp3_isCoveringMap.existsUnique_continuousMap_lifts (rlP σ) (bary n) e₀ he).unique
-      (y₁ := S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ)
-      (y₂ := S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
+      (y₁ := S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
+      (y₂ := S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
       ⟨hτ0, hτ⟩ (liftSimplex_spec σ e₀ he)
-  exact (S3top.toSSetObjEquiv (op (SimplexCategory.mk n))).injective huniq
+  exact (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective huniq
 
 /-- The canonical fiber point over a simplex's barycenter value. -/
 noncomputable def outFiber {n : ℕ}
@@ -148,7 +149,7 @@ theorem liftPlus_ne_liftMinus {n : ℕ}
   have h1 := (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).1
   have h2 := (liftSimplex_spec σ (negS3 (outFiber σ)) (mk_neg_outFiber σ)).1
   have hval := congrArg
-    (fun τ => (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n)) h
+    (fun τ => (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n)) h
   simp only at hval
   rw [show liftSimplex σ (outFiber σ) (mk_outFiber σ) = liftPlus σ from rfl] at h1
   rw [show liftSimplex σ (negS3 (outFiber σ)) (mk_neg_outFiber σ) = liftMinus σ from rfl] at h2
@@ -171,17 +172,17 @@ theorem mapSimplex_negS3C_liftPlus {n : ℕ}
     mapSimplex negS3C (liftPlus σ) = liftMinus σ := by
   refine liftSimplex_unique σ (negS3 (outFiber σ)) (mk_neg_outFiber σ) _ ?_ ?_
   · rw [mapSimplex, Equiv.apply_symm_apply]
-    show negS3C ((S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n))
+    show negS3C ((S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n))
       = negS3 (outFiber σ)
-    have h1 : (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n)
+    have h1 : (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n)
         = outFiber σ := (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).1
     rw [h1]
     rfl
   · rw [mapSimplex, Equiv.apply_symm_apply]
     funext d
-    show mkRP3 (negS3 ((S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) d))
+    show mkRP3 (negS3 ((S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) d))
       = rlP σ d
-    rw [mkRP3_neg]
+    erw [mkRP3_neg]
     exact congrFun (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).2 d
 
 /-- **The deck involution exchanges the two lifts**: `τ_#(lift₋σ) = lift₊σ`. -/
@@ -197,12 +198,12 @@ theorem mem_pair_of_pushforward {n : ℕ}
     (τ : (TopCat.toSSet.obj S3top).obj (op (SimplexCategory.mk n))) :
     τ = liftPlus (mapSimplex mkRP3C τ) ∨ τ = liftMinus (mapSimplex mkRP3C τ) := by
   set F := mapSimplex mkRP3C τ with hF
-  have h1 : rlP F = mkRP3C.comp (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+  have h1 : rlP F = mkRP3C.comp (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
     rw [rlP, hF, mapSimplex, Equiv.apply_symm_apply]
-  set y := (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n) with hy
+  set y := (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n) with hy
   have hmk : mkRP3 y = rlP F (bary n) :=
     (congrFun (congrArg DFunLike.coe h1) (bary n)).symm
-  have hcirc : mkRP3 ∘ (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) = rlP F :=
+  have hcirc : mkRP3 ∘ (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) = rlP F :=
     (congrArg DFunLike.coe h1).symm
   rcases fiber_pair (hmk.trans (mk_outFiber F).symm) with hcase | hcase
   · left
@@ -216,18 +217,18 @@ theorem liftSimplex_eq_of_agree {n : ℕ}
     (τ τ' : (TopCat.toSSet.obj S3top).obj (op (SimplexCategory.mk n)))
     (hover : mapSimplex mkRP3C τ = mapSimplex mkRP3C τ')
     (d : stdSimplex ℝ (Fin (n + 1)))
-    (hd : (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) d
-      = (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ') d) : τ = τ' := by
-  have hcomp : mkRP3 ∘ (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ)
-      = mkRP3 ∘ (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ') := by
-    have h1 := congrArg (RP3top.toSSetObjEquiv (op (SimplexCategory.mk n))) hover
+    (hd : (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) d
+      = (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') d) : τ = τ' := by
+  have hcomp : mkRP3 ∘ (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
+      = mkRP3 ∘ (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') := by
+    have h1 := congrArg (RP3top.toSSetObjEquivStd (op (SimplexCategory.mk n))) hover
     rw [mapSimplex, mapSimplex, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
     exact congrArg DFunLike.coe h1
   have := rp3_isCoveringMap.eq_of_comp_eq
-    (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ).continuous
-    (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ').continuous
+    (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ).continuous
+    (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ').continuous
     hcomp d hd
-  exact (S3top.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  exact (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
     (ContinuousMap.coe_injective this)
 
 /-! ## §2. The face calculus of the lift pair -/
@@ -259,11 +260,11 @@ theorem face_liftPlus_ne_face_liftMinus {n : ℕ}
     ((⟨_root_.stdSimplex.map (SimplexCategory.δ i),
       _root_.stdSimplex.continuous_map (SimplexCategory.δ i)⟩ :
         C(stdSimplex ℝ (Fin (n + 1)), stdSimplex ℝ (Fin (n + 2)))) (bary n)) ?_
-  have h1 : (S3top.toSSetObjEquiv (op (SimplexCategory.mk n))
+  have h1 : (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n))
         (SKEFTHawking.SingularCohomologyMod2.face i (liftPlus σ))) (bary n)
-      = (S3top.toSSetObjEquiv (op (SimplexCategory.mk n))
+      = (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n))
         (SKEFTHawking.SingularCohomologyMod2.face i (liftMinus σ))) (bary n) :=
-    congrArg (fun τ => (S3top.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n)) h
+    congrArg (fun τ => (S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n)) h
   rwa [SKEFTHawking.SingularExcisionPushforward.toSSetObjEquiv_face,
     SKEFTHawking.SingularExcisionPushforward.toSSetObjEquiv_face] at h1
 

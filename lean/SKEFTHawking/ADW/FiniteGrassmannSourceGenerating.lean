@@ -112,8 +112,8 @@ def integrateSymbolicSource (L : Torus) (σ : ℝ) (hσ : 0 < σ)
 @[simp] theorem integrateSymbolicSource_coeff (L : Torus) (σ : ℝ) (hσ : 0 < σ)
     (v : ℝ≥0) (hv : (v : ℝ) = σ ^ 2)
     (P : SymbolicSourcePolynomial L) (d : Auxiliary L →₀ ℕ) :
-    MvPolynomial.coeff d (integrateSymbolicSource L σ hσ v hv P) =
-      haarCoefficientIntegral L σ hσ v hv (MvPolynomial.coeff d P) := rfl
+    (integrateSymbolicSource L σ hσ v hv P).coeff d =
+      haarCoefficientIntegral L σ hσ v hv (P.coeff d) := rfl
 
 private theorem integrateSymbolicSource_monomial (L : Torus) (σ : ℝ) (hσ : 0 < σ)
     (v : ℝ≥0) (hv : (v : ℝ) = σ ^ 2) (d : Auxiliary L →₀ ℕ) (P : HaarPolynomial L) :

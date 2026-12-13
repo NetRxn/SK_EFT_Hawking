@@ -96,7 +96,7 @@ theorem augH_posSetCompl_bijective : Function.Bijective (augH (sub posSetᶜ)) :
 theorem isClopen_posSet : IsClopen posSet := by
   have hco : Continuous (fun y : ↑(Punc 1) => (y : EuclideanSpace ℝ (Fin 1)) 0) :=
     continuous_coord.comp continuous_subtype_val
-  have hopen : IsOpen posSet := hco.isOpen_preimage _ isOpen_Ioi
+  have hopen : IsOpen posSet := hco.isOpen_preimage (Set.Ioi 0) isOpen_Ioi
   refine ⟨?_, hopen⟩
   rw [← isOpen_compl_iff]
   have heq : posSetᶜ = (fun y : ↑(Punc 1) => (y : EuclideanSpace ℝ (Fin 1)) 0) ⁻¹' Set.Iio 0 := by

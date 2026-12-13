@@ -61,7 +61,7 @@ nbhds of 0 (using continuity of `neg` and `conjTranspose`). -/
 
 /-- **The symmetric source nbhd** at `0`: the intersection of `source`
 with its preimage under `neg` and `conjTranspose`. -/
-def symmetricSourceNbhd (d : ℕ) : Set (Matrix (Fin d) (Fin d) ℂ) :=
+noncomputable def symmetricSourceNbhd (d : ℕ) : Set (Matrix (Fin d) (Fin d) ℂ) :=
   (expAmbientPartialHomeo d).source ∩
     (Neg.neg ⁻¹' (expAmbientPartialHomeo d).source) ∩
     (Matrix.conjTranspose ⁻¹' (expAmbientPartialHomeo d).source)

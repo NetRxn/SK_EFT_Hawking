@@ -250,8 +250,8 @@ theorem hypFullBasis_inl {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (v w' : Fin 
     (hypFullBasis M v w' hsymm hv0 hvw hw0 hfr (Sum.inl k) : Fin n → ℤ) = ![v, w'] k := by
   simp only [hypFullBasis, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inl,
     Function.comp_apply, LinearMap.inl_apply]
-  rw [Submodule.prodEquivOfIsCompl]
-  simp [LinearMap.coprod_apply, Module.Basis.span_apply]
+  rw [Submodule.coe_prodEquivOfIsCompl', Module.Basis.span_apply]
+  exact add_zero _
 
 /-- The `K^⊥`-part of `hypFullBasis` is the `hypPerpBasis`: `B (inr i) = hypPerpBasis i`. -/
 theorem hypFullBasis_inr {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (v w' : Fin n → ℤ)
@@ -261,8 +261,8 @@ theorem hypFullBasis_inr {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (v w' : Fin 
       = (hypPerpBasis M v w' hfr i : Fin n → ℤ) := by
   simp only [hypFullBasis, Module.Basis.map_apply, Module.Basis.prod_apply, Sum.elim_inr,
     Function.comp_apply, LinearMap.inr_apply]
-  rw [Submodule.prodEquivOfIsCompl]
-  simp [LinearMap.coprod_apply]
+  rw [Submodule.coe_prodEquivOfIsCompl']
+  exact zero_add _
 
 /-- The **residual Gram matrix** `M'` of `M` restricted to `K^⊥` in the `hypPerpBasis`:
 `M' i j = (bᵢ)ᵀ M (bⱼ)` for the `K^⊥`-basis vectors `bᵢ`. This is the `(n−2) × (n−2)` block of the

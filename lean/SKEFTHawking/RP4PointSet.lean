@@ -144,9 +144,8 @@ noncomputable instance : ChartedSpace (EuclideanSpace ℝ (Fin 4)) RP4 where
   chartAt p := rp4Chart p.out
   mem_chart_source p := by
     show p ∈ (rp4Chart p.out).source
-    rw [rp4Chart, OpenPartialHomeomorph.lift_openEmbedding_source]
     refine ⟨⟨p.out, mem_hemi_self p.out⟩, ?_, ?_⟩
-    · rw [OpenPartialHomeomorph.subtypeRestr_source]
+    · erw [OpenPartialHomeomorph.subtypeRestr_source]
       exact mem_chart_source (EuclideanSpace ℝ (Fin 4)) p.out
     · exact p.out_eq
   chart_mem_atlas p := Set.mem_range_self _

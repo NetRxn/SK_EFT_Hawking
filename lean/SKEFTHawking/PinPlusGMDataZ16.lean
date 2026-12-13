@@ -108,7 +108,7 @@ theorem two_nsmul_mk (s : SingularManifold PUnit 0 (𝓡 4))
     2 • DataBordismGrp.mk (pinPlusGMData (E := EuclideanSpace ℝ (Fin (2 + 2))) (k := 0) (𝓡 4)) ⟨s, str⟩
       = DataBordismGrp.mk _ ⟨emptySM, emptyGMStr (2 * str.q.brown)⟩ := by
   rw [two_nsmul]
-  rw [show DataBordismGrp.mk (pinPlusGMData (E := EuclideanSpace ℝ (Fin (2 + 2))) (k := 0) (𝓡 4)) ⟨s, str⟩
+  erw [show DataBordismGrp.mk (pinPlusGMData (E := EuclideanSpace ℝ (Fin (2 + 2))) (k := 0) (𝓡 4)) ⟨s, str⟩
         + DataBordismGrp.mk (pinPlusGMData (E := EuclideanSpace ℝ (Fin (2 + 2))) (k := 0) (𝓡 4)) ⟨s, str⟩
       = DataBordismGrp.add _ (DataBordismGrp.mk _ ⟨s, str⟩) (DataBordismGrp.mk _ ⟨s, str⟩) from rfl,
     DataBordismGrp.add_mk]

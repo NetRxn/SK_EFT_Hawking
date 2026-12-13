@@ -37,6 +37,7 @@ private theorem add_swap_zmod2 {Mod : Type*} [AddCommGroup Mod] [Module (ZMod 2)
     a + b = (c + b) + (c + a) := by
   rw [add_add_add_comm, ZModModule.add_self, zero_add, add_comm]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`D_W` naturality** with the compactly-supported extension `cscOpenMonotone` (the `Δ`/`Σ` ladder
 squares): `D_{W'} ∘ cscOpenMonotone = homOfSubset ∘ D_W`. -/
 theorem openDuality_cscOpenMonotone {k m : ℕ} {W W' : Set ↑X} (hW : IsOpen W) (hW' : IsOpen W')

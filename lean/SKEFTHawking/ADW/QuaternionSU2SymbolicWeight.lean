@@ -174,6 +174,7 @@ theorem integral_weightedShiftedDet (L : Torus) (σ : ℝ) (S : Site L → Quate
     integral_weightedSymbolic L σ S hS J h (symbolicAssembly L anti axis).det
 
 open FiniteDeterminantRawJet in
+set_option backward.isDefEq.respectTransparency false in
 /-- Four joint contractions of the actual weighted raw determinant jet. Derivatives act on the
 determinant before weighting, with both derivative positions kept even for coincident labels. -/
 theorem integral_weightedShiftedAssembly_rawJet (L : Torus) (σ : ℝ)

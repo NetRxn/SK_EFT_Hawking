@@ -77,7 +77,7 @@ private lemma continuous_wilsonR : Continuous fun p : ℝ × ℝ ↦ wilsonR p.1
   unfold wilsonR; fun_prop
 
 private lemma continuous_wilsonIntegrand : Continuous fun p : ℝ × ℝ ↦ wilsonIntegrand p.1 p.2 :=
-  Continuous.div (by fun_prop) (continuous_wilsonR.pow 3)
+  Continuous.div₀ (by fun_prop) (continuous_wilsonR.pow 3)
     fun p ↦ pow_ne_zero 3 (by linarith [one_le_wilsonR p.1 p.2])
 
 private lemma intervalIntegral_two_pi_of_symm {g : ℝ → ℝ} (hg_cont : Continuous g)
@@ -122,9 +122,11 @@ private lemma setIntegral_torus_wilsonIntegrand :
 private lemma hasDerivAt_wilsonR_fst (x y : ℝ) :
     HasDerivAt (fun t : ℝ ↦ wilsonR t y) (-(Real.sin x * (1 + Real.cos y)) / wilsonR x y) x := by
   have hpos : 0 < 1 + 2 * (1 + Real.cos x) * (1 + Real.cos y) := by linarith [one_le_wilsonR_sq x y]
-  exact ((Real.hasDerivAt_sqrt hpos.ne').comp x (((((hasDerivAt_const x (1 : ℝ)).add
-    (Real.hasDerivAt_cos x)).const_mul 2).mul_const (1 + Real.cos y)).const_add 1)).congr_deriv
-    (by unfold wilsonR; field_simp [hpos.ne']; ring)
+  have h := ((((Real.hasDerivAt_cos x).const_add 1).const_mul 2).mul_const
+    (1 + Real.cos y)).const_add 1
+  apply (h.sqrt hpos.ne').congr_deriv
+  unfold wilsonR
+  ring
 
 private lemma sin_sq_add_sin_sq_pos {x y : ℝ} (hx : x ∈ Set.Ioo 0 Real.pi)
     (hy : y ∈ Set.Ioo 0 Real.pi) : 0 < Real.sin x ^ 2 + Real.sin y ^ 2 :=
@@ -164,9 +166,9 @@ private lemma wilsonQDerivFst_sub_wilsonPDerivSnd {x y : ℝ} (hx : x ∈ Set.Io
 
 private lemma continuousOn_wilsonQ_prod {a b : ℝ} (ha : 0 < a) (hb : b < Real.pi) :
     ContinuousOn (fun p : ℝ × ℝ ↦ wilsonQ p.1 p.2) (Set.Icc a b ×ˢ Set.Icc a b) :=
-  (continuousOn_const.sub (ContinuousOn.div (by fun_prop) continuous_wilsonR.continuousOn
+  (continuousOn_const.sub (ContinuousOn.div₀ (by fun_prop) continuous_wilsonR.continuousOn
     fun p _ ↦ by linarith [one_le_wilsonR p.1 p.2])).mul
-    (ContinuousOn.div (by fun_prop) (by fun_prop) fun p hp ↦
+    (ContinuousOn.div₀ (by fun_prop) (by apply Continuous.continuousOn; fun_prop) fun p hp ↦
       (sin_sq_add_sin_sq_pos ⟨ha.trans_le hp.1.1, hp.1.2.trans_lt hb⟩
         ⟨ha.trans_le hp.2.1, hp.2.2.trans_lt hb⟩).ne')
 
@@ -176,7 +178,10 @@ private lemma continuousOn_wilsonQDerivFst_prod {a b : ℝ} (ha : 0 < a) (hb : b
   let r (p : ℝ × ℝ) := wilsonR p.1 p.2
   let sn (p : ℝ × ℝ) := Real.sin p.1 ^ 2 + Real.sin p.2 ^ 2
   have hr : ContinuousOn r rect := continuous_wilsonR.continuousOn
-  have hs : ContinuousOn sn rect := by fun_prop
+  have hs : ContinuousOn sn rect := by
+    apply Continuous.continuousOn
+    unfold sn
+    fun_prop
   have hr_ne (p : ℝ × ℝ) (_ : p ∈ rect) : r p ≠ 0 := by
     dsimp [r]
     linarith [one_le_wilsonR p.1 p.2]
@@ -316,7 +321,7 @@ private lemma tendsto_integral_atan_eps :
         ((hasDerivAt_id' t).div_const ε)).const_mul 2
       exact h0.congr_deriv (by field_simp [hε.ne', (by positivity : 0 < ε ^ 2 + t ^ 2).ne'])
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun s ↦ 2 * Real.arctan (s / ε))
-      hderiv ((continuous_const.div (by fun_prop) fun t ↦ by positivity).intervalIntegrable _ _),
+      hderiv ((continuous_const.div₀ (by fun_prop) fun t ↦ by positivity).intervalIntegrable _ _),
       div_self hε.ne']; ring
   have hatan : Tendsto (fun ε : ℝ ↦ Real.arctan ((Real.pi / 2) / ε)) (𝓝[>] 0) (𝓝 (Real.pi / 2)) :=
     (Real.tendsto_arctan_atTop.mono_right nhdsWithin_le_nhds).comp
@@ -362,7 +367,7 @@ private lemma tendsto_integral_wilsonQ_pi_sub_eps :
       (ht : t ∈ Set.Icc ε (Real.pi / 2)) ↦ ⟨⟨hle, le_rfl⟩, ⟨by linarith [ht.2, hε.2],
         by linarith [ht.1]⟩⟩).intervalIntegrable_of_Icc (by linarith)
     have hint2 : IntervalIntegrable (fun t : ℝ ↦ 2 * ε / (ε ^ 2 + t ^ 2)) volume ε (Real.pi / 2) :=
-      (continuous_const.div (by fun_prop) fun t ↦ by positivity).intervalIntegrable _ _
+      (continuous_const.div₀ (by fun_prop) fun t ↦ by positivity).intervalIntegrable _ _
     have hrefl := (intervalIntegral.integral_comp_sub_left (fun y ↦ wilsonQ (Real.pi - ε) y)
       Real.pi (a := ε) (b := Real.pi / 2)).symm
     rw [show Real.pi - Real.pi / 2 = Real.pi / 2 by ring] at hrefl

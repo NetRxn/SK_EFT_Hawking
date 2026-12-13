@@ -28,6 +28,7 @@ noncomputable def relIncl {S T : Set ↑M} (h : S ⊆ T) (n : ℕ) :
     RelativeHomology S n →ₗ[ZMod 2] RelativeHomology T n :=
   RelativeHomology.map (ContinuousMap.id ↑M) (fun _ hx => h hx) n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Composing two inclusion-of-pairs maps is the inclusion over the composite subset relation
 (functoriality of relative homology + `id ∘ id = id`). -/
 theorem relIncl_trans {S T W : Set ↑M} (h1 : S ⊆ T) (h2 : T ⊆ W) (n : ℕ)
@@ -65,6 +66,7 @@ noncomputable def relMvChainDiag (U V : Set ↑M) (n : ℕ) :
   (relMapChain (ContinuousMap.id ↑M) (fun _ hx => Set.inter_subset_left hx) n).prod
     (relMapChain (ContinuousMap.id ↑M) (fun _ hx => Set.inter_subset_right hx) n)
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem relMvChainDiag_mk (U V : Set ↑M) (n : ℕ) (c : SingularChain M n) :
     relMvChainDiag U V n (RelativeChain.mk (U ∩ V) n c)
       = (RelativeChain.mk U n c, RelativeChain.mk V n c) := by
@@ -535,6 +537,7 @@ theorem relIncl_mk {S T : Set ↑M} (h : S ⊆ T) (n : ℕ) (z : relCycles S n) 
   rw [relIncl]
   exact RelativeHomology.map_mk _ _ n z
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `U`-component of `relMvHomDiag` on `[mk c]` is the relative class `[mk_U c]`. -/
 theorem relMvHomDiag_fst_mk (U V : Set ↑M) (n : ℕ) (c : SingularChain M n)
     (hc : RelativeChain.mk (U ∩ V) n c ∈ relCycles (U ∩ V) n)
@@ -548,6 +551,7 @@ theorem relMvHomDiag_fst_mk (U V : Set ↑M) (n : ℕ) (c : SingularChain M n)
   show relMapChain (ContinuousMap.id ↑M) _ n (RelativeChain.mk (U ∩ V) n c) = RelativeChain.mk U n c
   rw [relMapChain_mk, mapChain_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `V`-component of `relMvHomDiag` on `[mk c]` is the relative class `[mk_V c]`. -/
 theorem relMvHomDiag_snd_mk (U V : Set ↑M) (n : ℕ) (c : SingularChain M n)
     (hc : RelativeChain.mk (U ∩ V) n c ∈ relCycles (U ∩ V) n)
@@ -577,6 +581,7 @@ theorem relMapChain_extractA_right (U V : Set ↑M) (n : ℕ) (b : relLift U V n
   rw [relMvChainDiag, LinearMap.prod_apply, bBoundary, LinearMap.prodMap_apply] at h
   exact congrArg Prod.snd h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Relative MV exactness at `Hₙ(M, U∩V)`**: `range δ = ker(relMvHomDiag)`. With `Hₙ₊₁(Q) = 0`
 (the inductive hypothesis), this gives injectivity of `Hₙ(M,U∩V) → Hₙ(M,U) ⊕ Hₙ(M,V)` — the gluing
 step of Hatcher 3.27. -/
@@ -660,6 +665,7 @@ theorem relMapChain_id_mk {S T : Set ↑M} (h : Set.MapsTo (ContinuousMap.id ↑
     relMapChain (ContinuousMap.id ↑M) h n (RelativeChain.mk S n c) = RelativeChain.mk T n c := by
   rw [relMapChain_mk, mapChain_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Relative MV exactness at `Hₙ(M,U) ⊕ Hₙ(M,V)`**: `range Δ_* = ker Σ_*` (the snake middle). -/
 theorem relMv_exact_middle (U V : Set ↑M) (n : ℕ) :
     Function.Exact (relMvHomDiag U V n) (relMvHomSumQ U V n) := by
@@ -936,6 +942,7 @@ theorem exists_iterate_mvUnion (U V : Set ↑M) (hU : IsOpen U) (hV : IsOpen V) 
   exact chainIncl_mem_mvUnion_of_small U V n _ hm
 
 open SKEFTHawking.SingularExcision SKEFTHawking.SingularSubdivision in
+set_option backward.isDefEq.respectTransparency false in
 /-- **`ι` is surjective**: every relative `(U∪V)`-class has a small (`Q`-cycle) representative —
 subdivide its boundary into `C(U)+C(V)` (`exists_iterate_mvUnion`), then `[c] = [Sdᵐc]`
 (`relative_add_singularSd_iterate_mem_relBoundaries`). -/
@@ -1066,6 +1073,7 @@ theorem relMv_exact_connecting' (U V : Set ↑M) (hU : IsOpen U) (hV : IsOpen V)
   · rintro ⟨y, rfl⟩
     exact ⟨(iotaEquiv U V hU hV k).symm y, rfl⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `ι ∘ Σ_* = relMvHomSum` bridge**: the small-chains iso applied to the `Q`-form sum is the
 textbook sum (72c-1, landing in `Hₙ(M, U∪V)`). -/
 theorem iota_relMvHomSumQ (U V : Set ↑M) (n : ℕ)

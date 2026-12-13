@@ -133,6 +133,7 @@ import SKEFTHawking.PinPlusResidualGate
 import SKEFTHawking.PinPlusKTNovikovTowerInstantiate
 import SKEFTHawking.PinPlusTraceSeamResidualNarrow
 import SKEFTHawking.PinPlusKTCollapseDischarge
+import SKEFTHawking.SingularSimplexCoordinates
 
 open scoped Manifold
 open SKEFTHawking.SingularCohomologyInt
@@ -320,14 +321,14 @@ theorem single_constSimplex_notMem_subspaceChains {X : TopCat} {A : Set ↑X} {x
     rw [hd, Finsupp.single_eq_same] at h0
     exact one_ne_zero h0
   obtain ⟨τ, hτ⟩ := hrange
-  have heval := congrArg (X.toSSetObjEquiv (op (SimplexCategory.mk n))) hτ
+  have heval := congrArg (X.toSSetObjEquivStd (op (SimplexCategory.mk n))) hτ
   rw [toSSetObjEquiv_simplexIncl,
-    show X.toSSetObjEquiv (op (SimplexCategory.mk n)) (constSimplex x n)
+    show X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (constSimplex x n)
       = ContinuousMap.const _ x from Equiv.apply_symm_apply _ _] at heval
   obtain ⟨pt⟩ : Nonempty ↑(stdSimplex ℝ (Fin (n + 1))) := inferInstance
   have hval := ContinuousMap.congr_fun heval pt
   rw [ContinuousMap.comp_apply, ContinuousMap.const_apply] at hval
-  exact hx (hval ▸ ((sub A).toSSetObjEquiv (op (SimplexCategory.mk n)) τ pt).2)
+  exact hx (hval ▸ ((sub A).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ pt).2)
 
 /-- The center of the disk `D⁵`. -/
 noncomputable def diskCenter : D5 :=

@@ -1088,6 +1088,7 @@ import SKEFTHawking.SingularExcisionMod2
 -- Phase 5q.F (w₂ foundation brick 6c-c7, 2026-06-15): the pushforward bridge transporting the verified
 -- affine Sd/D to singular chains. c7a: affineSimplexStd — the affine simplex with vertices in Δᴺ landing
 -- in Δᴺ (convexity), ready to post-compose with a singular N-simplex σ:Δᴺ→X.
+import SKEFTHawking.SingularSimplexCoordinates
 import SKEFTHawking.SingularExcisionPushforward
 -- Phase 5q.F (w₂-foundation, brick 6c-c7c.2): barycentric subdivision stays in a convex set — the
 -- submodule chainsIn S n of in-S chains is preserved by cone/linBoundary/linSubdiv/linHomotopy (new

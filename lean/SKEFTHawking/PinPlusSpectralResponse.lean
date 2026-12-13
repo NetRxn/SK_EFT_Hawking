@@ -108,8 +108,8 @@ theorem oneFieldPhase_order (l : Lift) : orderOf (oneFieldPhase l) = 16 := by
   · change oneFieldPhase l ^ 8 ≠ 1
     rw [oneFieldPhase_pow_eight]
     norm_num
-  · change oneFieldPhase l ^ (8 * 2) = 1
-    rw [pow_mul, oneFieldPhase_pow_eight]
+  · rw [pow_succ (2 : ℕ) 3, pow_mul]
+    rw [show (2 : ℕ) ^ 3 = 8 by decide, oneFieldPhase_pow_eight]
     norm_num
 
 open AnomalyPhase

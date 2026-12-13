@@ -50,7 +50,10 @@ namespace SKEFTHawking.Spin10
 Each is an even exterior power `Λᵏ` of the SU(5) fundamental `5`: `1 = Λ⁰`, `10 = Λ²`,
 `5̄ = Λ⁴`. -/
 inductive SU5Irrep | ten | fivebar | one
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for SU5Irrep
 
 /-- Dimension of each SU(5) irrep as the genuine dimension of the corresponding even
 exterior power `Λᵏ(ℂ⁵)`, namely `C(5,k)`: `dim Λ²(5) = C(5,2) = 10`,

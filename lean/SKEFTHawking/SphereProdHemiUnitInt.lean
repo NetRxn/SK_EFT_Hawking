@@ -91,7 +91,7 @@ theorem circleH1EquivInt_t1_isUnit :
 /-! ## §2. The dimension-reduction chase -/
 
 /-- The equatorial-pair subspace of the south cap. -/
-abbrev eqPair : Set ↑(Apunc 2 (antipode vN)) :=
+noncomputable abbrev eqPair : Set ↑(Apunc 2 (antipode vN)) :=
   restr ({vN}ᶜ : Set ↑(Sph 2)) ({antipode vN}ᶜ)
 
 /-- The equator loop, intrinsically on the doubly-punctured seam. -/
@@ -146,6 +146,7 @@ theorem homProjInt_hemiClass :
   rw [relChainInclInt_mk]
   exact relMk_hemiDiff
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE CHASE**: the banked suspension isomorphism carries the hemisphere class to the circle's
 glued loop, on the nose. -/
 theorem dimReductionEquivInt_hemiClass :

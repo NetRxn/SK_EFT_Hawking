@@ -221,64 +221,11 @@ theorem lambdaEmergMicroscopic_at_planck_natural_far_exceeds_observed :
   -- Apply div_lt_div for monotonicity of 1/x on positive reals.
   have h_inv_lower : 1 / (4 * Real.pi) ^ 2 > 1 / 160 :=
     one_div_lt_one_div_of_lt h4pi_sq_pos h4pi_sq_lt
-  -- Λ_UV^4 = (12 * 10^18)^4 = 12^4 * 10^72 = 20736 * 10^72
-  have hPow_eq : (12 * (10 : ℝ) ^ (18 : ℕ)) ^ (4 : ℕ) =
-      20736 * (10 : ℝ) ^ (72 : ℕ) := by
-    have h1 : (12 * (10 : ℝ) ^ (18 : ℕ)) ^ (4 : ℕ)
-        = 12 ^ 4 * ((10 : ℝ) ^ (18 : ℕ)) ^ 4 := by ring
-    have h2 : ((10 : ℝ) ^ (18 : ℕ)) ^ 4 = (10 : ℝ) ^ (72 : ℕ) := by
-      rw [← pow_mul]
-    rw [h1, h2]
-    norm_num
-  rw [hPow_eq]
-  -- Goal: 4 * 16 * (1/(4π)²) * (20736 * 10^72) > 10^100 * (26/10^48)
-  -- LHS > 4 * 16 * (1/160) * 20736 * 10^72 = 64/160 * 20736 * 10^72
-  --     = 0.4 * 20736 * 10^72 = 8294.4 * 10^72.
-  -- RHS = 26 * 10^100 / 10^48 = 26 * 10^52.
-  -- 8294.4 * 10^72 > 26 * 10^52 by 20 orders of magnitude.
-  have h10_pos : (0 : ℝ) < (10 : ℝ) ^ (72 : ℕ) := pow_pos (by norm_num) _
-  have h_lower :
-      4 * 16 * (1 / (4 * Real.pi) ^ 2) * (20736 * (10 : ℝ) ^ (72 : ℕ))
-        ≥ 4 * 16 * (1 / 160) * (20736 * (10 : ℝ) ^ (72 : ℕ)) := by
-    have h_K_pos :
-        (0 : ℝ) ≤ 4 * 16 * (20736 * (10 : ℝ) ^ (72 : ℕ)) := by positivity
-    have h_LHS_eq :
-        4 * 16 * (1 / (4 * Real.pi) ^ 2) * (20736 * (10 : ℝ) ^ (72 : ℕ))
-          = (1 / (4 * Real.pi) ^ 2)
-              * (4 * 16 * (20736 * (10 : ℝ) ^ (72 : ℕ))) := by ring
-    have h_RHS_eq :
-        4 * 16 * (1 / 160 : ℝ) * (20736 * (10 : ℝ) ^ (72 : ℕ))
-          = (1 / 160 : ℝ)
-              * (4 * 16 * (20736 * (10 : ℝ) ^ (72 : ℕ))) := by ring
-    rw [h_LHS_eq, h_RHS_eq]
-    exact mul_le_mul_of_nonneg_right (le_of_lt h_inv_lower) h_K_pos
-  have h_lower_simp :
-      4 * 16 * (1 / 160 : ℝ) * (20736 * (10 : ℝ) ^ (72 : ℕ))
-        = (8294.4) * (10 : ℝ) ^ (72 : ℕ) := by ring
-  -- 10^72 = 10^20 · 10^52, and 8294.4 · 10^20 > 26.
-  have h10_split : (10 : ℝ) ^ (72 : ℕ) = (10 : ℝ) ^ (20 : ℕ) * (10 : ℝ) ^ (52 : ℕ) := by
-    rw [← pow_add]
-  have h10_20 : (10 : ℝ) ^ (20 : ℕ) = (100000000000000000000 : ℝ) := by norm_num
-  have h_RHS :
-      (10 : ℝ) ^ (100 : ℕ) * (26 / (10 : ℝ) ^ (48 : ℕ))
-        = 26 * (10 : ℝ) ^ (52 : ℕ) := by
-    have h48_pos : (0 : ℝ) < (10 : ℝ) ^ (48 : ℕ) := pow_pos (by norm_num) _
-    have h48_ne : (10 : ℝ) ^ (48 : ℕ) ≠ 0 := ne_of_gt h48_pos
-    have h100 : (10 : ℝ) ^ (100 : ℕ) = (10 : ℝ) ^ (52 : ℕ) * (10 : ℝ) ^ (48 : ℕ) := by
-      rw [← pow_add]
-    rw [h100]
-    field_simp
-  rw [h_RHS]
-  calc (4 * 16 * (1 / (4 * Real.pi) ^ 2)) * (20736 * (10 : ℝ) ^ (72 : ℕ))
-      ≥ 4 * 16 * (1 / 160 : ℝ) * (20736 * (10 : ℝ) ^ (72 : ℕ)) := h_lower
-    _ = 8294.4 * (10 : ℝ) ^ (72 : ℕ) := h_lower_simp
-    _ = 8294.4 * ((10 : ℝ) ^ (20 : ℕ) * (10 : ℝ) ^ (52 : ℕ)) := by rw [h10_split]
-    _ = (8294.4 * (10 : ℝ) ^ (20 : ℕ)) * (10 : ℝ) ^ (52 : ℕ) := by ring
-    _ > 26 * (10 : ℝ) ^ (52 : ℕ) := by
-        have h_coef : (8294.4 : ℝ) * (10 : ℝ) ^ (20 : ℕ) > 26 := by
-          rw [h10_20]; nlinarith
-        have h52_pos : (0 : ℝ) < (10 : ℝ) ^ (52 : ℕ) := pow_pos (by norm_num) _
-        exact mul_lt_mul_of_pos_right h_coef h52_pos
+  have hbound := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left h_inv_lower.le (by norm_num : (0 : ℝ) ≤ 4 * 16))
+    (by positivity : (0 : ℝ) ≤ (12 * 10 ^ (18 : ℕ)) ^ (4 : ℕ))
+  norm_num at hbound ⊢
+  linarith only [hbound]
 
 /-! ## §3. Match-residual theorems -/
 

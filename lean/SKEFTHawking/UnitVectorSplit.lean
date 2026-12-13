@@ -143,6 +143,7 @@ noncomputable def unitFullBasis {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (x : 
     (Module.Basis.span hindep).map (LinearEquiv.ofEq _ _ hspan.symm)
   (bK.prod (unitPerpBasis M x hfr)).map (Submodule.prodEquivOfIsCompl _ _ hic)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `ℤx`-part of `unitFullBasis` is `x`. -/
 theorem unitFullBasis_inl {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (x : Fin n → ℤ) (ε : ℤ)
     (hx : x ⬝ᵥ M *ᵥ x = ε) (hε : ε * ε = 1)
@@ -153,6 +154,7 @@ theorem unitFullBasis_inl {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (x : Fin n 
   rw [Submodule.prodEquivOfIsCompl]
   simp [LinearMap.coprod_apply, Module.Basis.span_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `x^⊥`-part of `unitFullBasis` is the `unitPerpBasis`. -/
 theorem unitFullBasis_inr {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (x : Fin n → ℤ) (ε : ℤ)
     (hx : x ⬝ᵥ M *ᵥ x = ε) (hε : ε * ε = 1)

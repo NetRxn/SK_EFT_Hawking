@@ -42,6 +42,7 @@ namespace SKEFTHawking.SingularRelativeDisjointUnionLocal
 
 variable {X : TopCat}
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **A relative class with vanishing `id`-pushforward dies under `relIncl`.** If the `id`-induced
 relative-chain pushforward of `(z : RelativeChain S n)` into the enlarging subspace `T` is `0`, then
 including `Hₙ(X, S) → Hₙ(X, T)` sends `[z]` to `0`. -/
@@ -56,6 +57,7 @@ theorem relIncl_mk_eq_zero_of_relMapZero {S T : Set ↑X} (h : S ⊆ T) (n : ℕ
   rw [hz0]
   exact Submodule.Quotient.mk_zero _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Off-piece classes die under local restriction.** For a subspace `B ⊆ X` and an interior point
 `x ∉ B` (with `x ∉ S`), the local restriction `restrictBd` at `x` annihilates every image
 `excisionMap S B b`: the `B`-valued representing chain lies in `{x}ᶜ` (`B ⊆ {x}ᶜ`), so it is `0` in

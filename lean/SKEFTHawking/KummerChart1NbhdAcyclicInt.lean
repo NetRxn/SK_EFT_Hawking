@@ -253,7 +253,7 @@ theorem clampD_eq {c : ℂ} (hc : ‖c‖ ≤ 1) : ((clampD c : Disk) : ℂ) = c
   norm_num
 
 theorem continuous_clampD : Continuous clampD := by
-  refine Continuous.subtype_mk (continuous_id.div ?_ (fun c => ?_)) _
+  refine Continuous.subtype_mk (continuous_id.div₀ ?_ (fun c => ?_)) _
   · exact Complex.continuous_ofReal.comp (continuous_const.max continuous_norm)
   · exact_mod_cast (clamp_den_pos c).ne'
 

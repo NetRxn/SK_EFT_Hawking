@@ -147,6 +147,7 @@ theorem mLocalClass_ne_zero (x : ↑(TopCat.of (cylW M))) (z : cycles (TopCat.of
 
 /-! ## §3. The naturality square and the reduction of `hcls` to local-cross injectivity -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The naturality square** `restrictBd candidate = crossHloc ([M]|_σ)`: the candidate's restriction
 at the interior point `x = (σ,t)` is the local cross of `M`'s local fundamental class. Both are
 `[prismOp graphHom z]` rel `{x}ᶜ` at the chain level (frozen `restrictBd_cylFundClassCandidate` +

@@ -207,8 +207,7 @@ theorem seamComponent_subset_seamCompNbhd (c : EIndex) (r : RP3) :
 def dblOpenParam : Set ↥dblParam := {v | -(1 / 8 : ℝ) < (v : ℝ) ∧ (v : ℝ) < 1 / 2}
 
 theorem isOpen_dblOpenParam : IsOpen dblOpenParam :=
-  (isOpen_lt continuous_const continuous_subtype_val).inter
-    (isOpen_lt continuous_subtype_val continuous_const)
+  (isOpen_Ioo (a := -(1 / 8 : ℝ)) (b := 1 / 2)).preimage continuous_subtype_val
 
 /-- The collar's open parameter box `ℝP³ × (−1/8, 1/2)` (the same for every component). -/
 def collarBox : Set (RP3 × ↥dblParam) := (Set.univ : Set RP3) ×ˢ dblOpenParam
@@ -342,13 +341,13 @@ This is the seam-chart brick: composing its inverse with the `ℝP³` atlas
 chart family, on the *untagged* product model that `ManifoldModelTransport.prodRealEquivEuclidean`
 carries to `𝓡 4`. -/
 theorem isOpenEmbedding_collarRestrict (c : EIndex) :
-    Topology.IsOpenEmbedding (collarBox.restrict (dblCollar c)) := by
+    Topology.IsOpenEmbedding (collarBox.domRestrict (dblCollar c)) := by
   refine Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
     ((SKEFTHawking.KummerSeamDoubleCollar.continuous_dblCollar c).comp continuous_subtype_val)
     (fun p q h => Subtype.ext
       (SKEFTHawking.KummerSeamDoubleCollar.dblCollar_injective c h)) ?_
   intro U hU
-  have himg : collarBox.restrict (dblCollar c) '' U = dblCollar c '' (Subtype.val '' U) := by
+  have himg : collarBox.domRestrict (dblCollar c) '' U = dblCollar c '' (Subtype.val '' U) := by
     rw [Set.image_image]; rfl
   rw [himg]
   refine isOpen_dblCollar_image (isOpen_collarBox.isOpenMap_subtype_val U hU) ?_
@@ -357,8 +356,8 @@ theorem isOpenEmbedding_collarRestrict (c : EIndex) :
 
 /-- **The range of the seam parametrization is the open component neighbourhood.** -/
 theorem range_collarRestrict (c : EIndex) :
-    Set.range (collarBox.restrict (dblCollar c)) = seamCompNbhd c := by
-  rw [seamCompNbhd_eq_dblCollar_image, Set.range_restrict]
+    Set.range (collarBox.domRestrict (dblCollar c)) = seamCompNbhd c := by
+  rw [seamCompNbhd_eq_dblCollar_image, Set.range_domRestrict]
 
 end
 

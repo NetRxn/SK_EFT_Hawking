@@ -693,7 +693,7 @@ theorem norm_regDir_le (z : ℂ) : ‖regDir z‖ ≤ 1 := by
   exact le_max_left _ _
 
 theorem continuous_regDir : Continuous regDir := by
-  refine Continuous.div continuous_id ?_ (fun z => ?_)
+  refine Continuous.div₀ continuous_id ?_ (fun z => ?_)
   · exact Complex.continuous_ofReal.comp (continuous_norm.max continuous_const)
   · simp only [ne_eq, Complex.ofReal_eq_zero]
     exact ne_of_gt (max_norm_half_pos z)
@@ -711,7 +711,7 @@ theorem regInv_eq {z : ℂ} (hz : 1 / 2 ≤ ‖z‖) : regInv z = z⁻¹ := by
   rw [regInv, hmax, Complex.sq_norm, Complex.inv_def, div_eq_mul_inv, Complex.ofReal_inv]
 
 theorem continuous_regInv : Continuous regInv := by
-  refine Continuous.div Complex.continuous_conj ?_ (fun z => ?_)
+  refine Continuous.div₀ Complex.continuous_conj ?_ (fun z => ?_)
   · exact Complex.continuous_ofReal.comp ((continuous_norm.pow 2).max continuous_const)
   · simp only [ne_eq, Complex.ofReal_eq_zero]
     exact ne_of_gt (max_normSq_quarter_pos z)
@@ -781,11 +781,12 @@ def annulusTrivRaw : ResChart ⊕ ResChart → ℂ × Disk :=
            (fun q => (regInv (q.1 : ℂ), trivFiber (q.1 : ℂ) q.2))
 
 theorem continuous_annulusTrivRaw : Continuous annulusTrivRaw := by
-  apply Continuous.sumElim
-  · exact (continuous_subtype_val.comp continuous_fst).prodMk
-      (continuous_trivFiber.comp ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd))
-  · exact (continuous_regInv.comp (continuous_subtype_val.comp continuous_fst)).prodMk
-      (continuous_trivFiber.comp ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd))
+  have hb : Continuous (fun p : ResChart => (p.1 : ℂ)) :=
+    continuous_subtype_val.comp continuous_fst
+  have hf : Continuous (fun p : ResChart => trivFiber (p.1 : ℂ) p.2) := by
+    apply Continuous.subtype_mk
+    exact (continuous_regDir.comp hb).mul (continuous_subtype_val.comp continuous_snd)
+  exact Continuous.sumElim (hb.prodMk hf) ((continuous_regInv.comp hb).prodMk hf)
 
 /-- **The forward map respects the weld**: on a glued pair `glued p q` (`‖z‖ = 1`), both chart sides map
 to `(z, z·w)`. This is what lets the forward trivialization descend to `ResE`. -/
@@ -841,7 +842,7 @@ theorem clampBall_eq {z : ℂ} (h : ‖z‖ ≤ 1) : (clampBall z : ℂ) = z := 
 
 theorem continuous_clampBall : Continuous clampBall := by
   apply Continuous.subtype_mk
-  refine continuous_id.div ?_ (fun z => ?_)
+  refine continuous_id.div₀ ?_ (fun z => ?_)
   · exact Complex.continuous_ofReal.comp (continuous_norm.max continuous_const)
   · simp only [ne_eq, Complex.ofReal_eq_zero]
     exact ne_of_gt (lt_of_lt_of_le one_pos (le_max_right _ _))
@@ -904,8 +905,8 @@ the image of the trivialization. -/
 def annulusTarget : Set (ℂ × Disk) := {q : ℂ × Disk | 1 / 2 < ‖q.1‖ ∧ ‖q.1‖ < 2}
 
 theorem isOpen_annulusTarget : IsOpen annulusTarget :=
-  (isOpen_lt continuous_const (continuous_norm.comp continuous_fst)).inter
-    (isOpen_lt (continuous_norm.comp continuous_fst) continuous_const)
+  (isOpen_Ioo (a := (1 / 2 : ℝ)) (b := 2)).preimage
+    (show Continuous (fun q : ℂ × Disk => ‖q.1‖) from continuous_fst.norm)
 
 /-- Reciprocal bound: the annulus `(1/2, 2)` is inversion-stable — `n ∈ (1/2, 2) ⟹ n⁻¹ ∈ (1/2, 2)`.
 The fact making both chart sides land in the base annulus. -/
@@ -1006,7 +1007,7 @@ theorem annulusTriv_left_inv {y : ResE} (hy : y ∈ annulusRegion) :
       rw [recoverFiber0_coe, trivFiber_coe, ← mul_assoc, mul_comm ((starRingEnd ℂ) _) (regDir _),
         regDir_mul_conj hp.le, one_mul]
   · rw [annulusTrivFun_chart1]
-    have hpos : (0 : ℝ) < ‖(q.1 : ℂ)‖ := lt_trans (by norm_num) hq
+    have hpos : (0 : ℝ) < ‖(q.1 : ℂ)‖ := lt_trans (half_pos one_pos) hq
     have hqle : ‖(q.1 : ℂ)‖ ≤ 1 := q.1.2
     have hrinv : regInv (q.1 : ℂ) = (q.1 : ℂ)⁻¹ := regInv_eq hq.le
     by_cases hb : ‖regInv (q.1 : ℂ)‖ ≤ 1
@@ -1249,10 +1250,10 @@ annulus `{1/2 < ‖z‖}` (where `regDir z = z/‖z‖`, smooth since `z ≠ 0`)
 
 open scoped ContDiff in
 /-- **The fiber-twist direction `regDir` is `C^∞` on the annulus** `{1/2 < ‖z‖}` (there `regDir z = z/‖z‖`,
-holomorphic-in-`z` since `z ≠ 0`). The smooth-transition seed for the annulus charts' `IsManifold`. -/
+smooth over the reals since `z ≠ 0`). The smooth-transition seed for the annulus charts' `IsManifold`. -/
 theorem contDiffOn_regDir : ContDiffOn ℝ ⊤ regDir {z : ℂ | 1 / 2 < ‖z‖} := by
   have hne : ∀ z ∈ {z : ℂ | 1 / 2 < ‖z‖}, z ≠ 0 := fun z hz =>
-    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (by norm_num) hz))
+    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (half_pos one_pos) hz))
   have hid : ContDiffOn ℝ ⊤ (fun z : ℂ => z) {z : ℂ | 1 / 2 < ‖z‖} := contDiffOn_id
   have hden : ContDiffOn ℝ ⊤ (fun z : ℂ => ((‖z‖ : ℝ) : ℂ)) {z : ℂ | 1 / 2 < ‖z‖} :=
     Complex.ofRealCLM.contDiff.comp_contDiffOn (hid.norm ℂ hne)
@@ -1267,7 +1268,7 @@ open scoped ContDiff in
 holomorphic since `z ≠ 0`). The annulus↔chart-1 base-transition smoothness seed. -/
 theorem contDiffOn_regInv : ContDiffOn ℝ ⊤ regInv {z : ℂ | 1 / 2 < ‖z‖} := by
   have hne : ∀ z ∈ {z : ℂ | 1 / 2 < ‖z‖}, z ≠ 0 := fun z hz =>
-    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (by norm_num) hz))
+    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (half_pos one_pos) hz))
   have hid : ContDiffOn ℝ ⊤ (fun z : ℂ => z) {z : ℂ | 1 / 2 < ‖z‖} := contDiffOn_id
   exact (hid.inv hne).congr (fun z hz => regInv_eq hz.le)
 
@@ -1440,20 +1441,20 @@ theorem contDiff_assemble1 {m : WithTop ℕ∞} :
   -- v4.32: `simp` no longer unfolds `Function.comp`, so the `∘`-shaped composite never reaches the
   -- goal's lambda form. `Function.comp_def` bridges it (same fix as `DiskChartGeneric`).
   · simpa only [Fin.snoc_castSucc, Function.comp_def] using
-      (contDiff_apply ℝ ℝ j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
+      (contDiff_apply ℝ (fun _ ↦ ℝ) j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
 
 /-- `DiskChartGeneric.splitLo 1` is `C^m` (the `E² → E¹` low-block projection). -/
 theorem contDiff_splitLo1 {m : WithTop ℕ∞} :
     ContDiff ℝ m (fun w : EuclideanSpace ℝ (Fin (1 + 1)) => splitLo 1 w) :=
   PiLp.contDiff_toLp.comp
-    (contDiff_pi.mpr fun i => (contDiff_apply ℝ ℝ (Fin.castSucc i)).comp PiLp.contDiff_ofLp)
+    (contDiff_pi.mpr fun i => (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.castSucc i)).comp PiLp.contDiff_ofLp)
 
 /-- The interior-chart reconstruction map `p ↦ assemble 1 p.1 (p.2₀ − 2)` is `C^m`. -/
 theorem contDiff_assembleShift1 {m : WithTop ℕ∞} :
     ContDiff ℝ m (fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) =>
       assemble 1 p.1 (p.2.ofLp 0 - 2)) :=
   contDiff_assemble1.comp (contDiff_fst.prodMk
-    (((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).sub contDiff_const))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).sub contDiff_const))
 
 /-- **Fiber transition: collar → collar.** The `u₀`- to `u₁`-collar coordinate change of `NDisk 1` is
 `C^k`; its sphere block is the `S¹` chart transition (radial factor cancels via `diskDir_scaled`), its
@@ -1632,7 +1633,7 @@ theorem contDiffOn_transition_fiber_CI {k : WithTop ℕ∞} (u₀ : NSphere 1) :
   have hV : ContDiff ℝ k (fun x : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) =>
       (1 - x.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 1)) u₀).symm x.1 :
         EuclideanSpace ℝ (Fin (1 + 1)))) :=
-    (contDiff_const.sub ((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
+    (contDiff_const.sub ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
       ((contDiff_chartSymm_coe u₀).comp contDiff_fst)
   have htoLp : ContDiff ℝ k (fun r : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => r)) :=
     PiLp.contDiff_toLp.comp (contDiff_pi.mpr (fun _ => contDiff_id))
@@ -1643,7 +1644,7 @@ theorem contDiffOn_transition_fiber_CI {k : WithTop ℕ∞} (u₀ : NSphere 1) :
           ((1 - x.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 1)) u₀).symm x.1 :
             EuclideanSpace ℝ (Fin (1 + 1)))).ofLp (Fin.last 1) + 2)))
   · exact ((contDiff_splitLo1.comp hV).prodMk
-      (htoLp.comp (((contDiff_apply ℝ ℝ (Fin.last 1)).comp
+      (htoLp.comp (((contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last 1)).comp
         (PiLp.contDiff_ofLp.comp hV)).add contDiff_const))).contDiffOn
   · intro x hx
     have hlt := key x hx
@@ -1701,13 +1702,13 @@ theorem contDiff_assemble {n : ℕ} {m : WithTop ℕ∞} :
   -- v4.32: `simp` no longer unfolds `Function.comp`, so the `∘`-shaped composite never reaches the
   -- goal's lambda form. `Function.comp_def` bridges it (same fix as `DiskChartGeneric`).
   · simpa only [Fin.snoc_castSucc, Function.comp_def] using
-      (contDiff_apply ℝ ℝ j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
+      (contDiff_apply ℝ (fun _ ↦ ℝ) j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
 
 /-- Generic `splitLo` smoothness — the §O `contDiff_splitLo1` at arbitrary `n`. -/
 theorem contDiff_splitLo {n : ℕ} {m : WithTop ℕ∞} :
     ContDiff ℝ m (fun w : EuclideanSpace ℝ (Fin (n + 1)) => splitLo n w) :=
   PiLp.contDiff_toLp.comp
-    (contDiff_pi.mpr fun i => (contDiff_apply ℝ ℝ i.castSucc).comp PiLp.contDiff_ofLp)
+    (contDiff_pi.mpr fun i => (contDiff_apply ℝ (fun _ ↦ ℝ) i.castSucc).comp PiLp.contDiff_ofLp)
 
 /-- **The `reshapeModel`-conjugation smoothness wrapper.** Given a base coordinate change `gBase` on
 `𝓔²` and a fiber coordinate change `gFiber` on `𝓔¹ × 𝓔¹` (both `C^k` on their domains, with the
@@ -1735,7 +1736,7 @@ theorem contDiffOn_reshapeConj {k : WithTop ℕ∞}
       (WithLp.toLp 2 (fun _ : Fin 1 => m.1.ofLp (Fin.last 2)), m.2)) :=
     ContDiff.prodMk
       (PiLp.contDiff_toLp.comp (contDiff_pi.mpr fun _ =>
-        (contDiff_apply ℝ ℝ (Fin.last 2)).comp (PiLp.contDiff_ofLp.comp contDiff_fst)))
+        (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last 2)).comp (PiLp.contDiff_ofLp.comp contDiff_fst)))
       contDiff_snd
   have hGF : ContDiffOn ℝ k (fun m : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 1) =>
       gFiber (WithLp.toLp 2 (fun _ : Fin 1 => m.1.ofLp (Fin.last 2)), m.2)) S :=
@@ -1745,7 +1746,7 @@ theorem contDiffOn_reshapeConj {k : WithTop ℕ∞}
     hBase.comp (contDiff_splitLo.comp contDiff_fst).contDiffOn hmapBase
   refine ContDiffOn.prodMk ?_ (contDiff_snd.comp_contDiffOn hGF)
   exact contDiff_assemble.comp_contDiffOn (hGB.prodMk
-    (((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_fst)).comp_contDiffOn hGF))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_fst)).comp_contDiffOn hGF))
 
 /-! ### §P.1. Same-side base-interior transitions (`chart0`- and `chart1`-family, `gBase = id`) -/
 

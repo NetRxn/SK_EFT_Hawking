@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularExcisionIso
 import SKEFTHawking.SingularDisjointUnionHn
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.H — THE RELATIVE CLOPEN-SPLIT ENGINE (`Hₙ(X, S) ≅ Hₙ(U, S∩U) × Hₙ(Uᶜ, S∩Uᶜ)`)
@@ -69,7 +70,7 @@ theorem simplexIncl_range_disjoint {U : Set ↑X} {n : ℕ}
   obtain ⟨σU, rfl⟩ := hτU
   obtain ⟨σUc, hσUc⟩ := hτUc
   obtain ⟨x, hx⟩ :=
-    Set.range_nonempty (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl U n σU))
+    Set.range_nonempty (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl U n σU))
   have hxU : x ∈ U := range_realize_simplexIncl U σU hx
   have hxUc : x ∈ Uᶜ := range_realize_simplexIncl Uᶜ σUc (by rw [hσUc]; exact hx)
   exact hxUc hxU
@@ -250,7 +251,7 @@ theorem relSplitHn_injective {U : Set ↑X} (hU : IsClopen U) (S : Set ↑X) (n 
   rw [LinearMap.mem_ker] at hab
   obtain ⟨zU, rfl⟩ := Submodule.Quotient.mk_surjective _ a
   obtain ⟨zUc, rfl⟩ := Submodule.Quotient.mk_surjective _ b
-  rw [relSplitHn_apply] at hab
+  erw [relSplitHn_apply] at hab
   rw [show (Submodule.Quotient.mk zU : RelativeHomology (restr S U) n)
         = RelativeHomology.mk (restr S U) n zU from rfl,
     show (Submodule.Quotient.mk zUc : RelativeHomology (restr S Uᶜ) n)

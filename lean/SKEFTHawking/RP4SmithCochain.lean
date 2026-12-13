@@ -83,7 +83,7 @@ noncomputable def cohomologyTransfer (n : ℕ) :
     (by
       intro y hy
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hy
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
@@ -95,7 +95,9 @@ noncomputable def cohomologyTransfer (n : ℕ) :
             rwa [show coboundaryRange (TopCat.of S4) 0 = (⊥ : Submodule (ZMod 2) _) from rfl,
               Submodule.mem_bot] at h0
           rw [show coboundaryRange (TopCat.of RP4) 0 = (⊥ : Submodule (ZMod 2) _) from rfl,
-            Submodule.mem_bot, hy0, map_zero]
+            Submodule.mem_bot]
+          change cochainTransfer 0 y.1 = 0
+          rw [hy0, map_zero]
       | succ m =>
           obtain ⟨b, hb⟩ := hy
           refine ⟨cochainTransfer m b, ?_⟩
@@ -313,7 +315,7 @@ noncomputable def smithCoConnecting (n : ℕ) :
     (by
       intro g hg
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hg
-      rw [LinearMap.mem_ker]
+      apply LinearMap.mem_ker.mpr
       change Submodule.Quotient.mk _ = 0
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,

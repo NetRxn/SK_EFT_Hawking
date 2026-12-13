@@ -48,6 +48,7 @@ variable {X : TopCat}
 theorem restr_mono {S T : Set ↑X} (B : Set ↑X) (h : S ⊆ T) : restr S B ⊆ restr T B :=
   Set.preimage_mono h
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The excision–restriction naturality square.** For any `x ∉ S`, the ambient local restriction of
 `excisionMap S U α` equals the excision (over `{x}ᶜ`) of the intrinsic local restriction of `α` inside
 the piece `sub U`. Pure chain-level functoriality: both sides reduce to `mk {x}ᶜ n (chainIncl U n c)`

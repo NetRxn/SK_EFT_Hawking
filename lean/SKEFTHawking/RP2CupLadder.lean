@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.RP2ProjectionFormula
 import SKEFTHawking.RP2CohomologyLadder
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.G (B-arc, M3-i) — the ladder classes are cup powers
@@ -92,16 +93,18 @@ F2 naturality — staying in one spelling avoids the cross-index rewrite wall). 
 theorem frontSmall_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q + 1)))) :
     frontSmall (p := p) (q := q) (mapSimplex φ σ) = mapSimplex φ (frontSmall σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk p))).injective
-  simp only [mapSimplex, Equiv.apply_symm_apply]
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
+  simp only [mapSimplex, frontSmall, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
+  erw [Equiv.apply_symm_apply]
   rfl
 
 /-- `backSmall` commutes with the simplex pushforward. -/
 theorem backSmall_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q + 1)))) :
     backSmall (p := p) (q := q) (mapSimplex φ σ) = mapSimplex φ (backSmall σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk (q + 1)))).injective
-  simp only [mapSimplex, Equiv.apply_symm_apply]
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk (q + 1)))).injective
+  simp only [mapSimplex, backSmall, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
+  erw [Equiv.apply_symm_apply]
   rfl
 
 /-- The pulled-back front-small factor on the plus-lift sees only the base. -/
@@ -194,7 +197,7 @@ theorem frontFace_q_zero {X : TopCat} {p : ℕ}
     ext i
     rfl
   rw [h, op_id]
-  exact CategoryTheory.FunctorToTypes.map_id_apply (TopCat.toSSet.obj X) σ
+  exact CategoryTheory.Functor.map_id_apply (TopCat.toSSet.obj X) _ σ
 
 /-- The constant-`1` `0`-cochain on `ℝP²`, degree-pinned. -/
 noncomputable def oneC : SingularCochain (TopCat.of RP2) 0 := fun _ => (1 : ZMod 2)

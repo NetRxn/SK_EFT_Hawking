@@ -152,7 +152,7 @@ theorem qThickEquiv_incl_single_gen (n : ℕ) (c : EIndex)
         (Homology.mapInt qInclC (n + 1) (Homology.mapInt (seamToQImageC c) (n + 1) y))
       = Homology.mapInt (seamToQImageC c) (n + 1) y := by
     rw [LinearEquiv.symm_apply_eq, LinearEquiv.ofBijective_apply]
-  rw [h2, homologyCongrInt_apply, ← LinearMap.comp_apply, ← Homology.mapInt_comp,
+  erw [h2, homologyCongrInt_apply, ← LinearMap.comp_apply, ← Homology.mapInt_comp,
     qImageHomeo_symm_comp_seam]
 
 /-! ## §2. The `Q`-side seam coordinate in degree 3 -/
@@ -171,7 +171,7 @@ theorem qSeamCoord3_single (c : EIndex) :
     rw [rp3H3EquivInt_rp3Gen] at hone
     rw [LinearEquiv.symm_apply_eq]
     funext d
-    rw [LinearEquiv.piCongrRight_apply, ← congrFun hone d]
+    erw [LinearEquiv.piCongrRight_apply, ← congrFun hone d]
     congr 1
   show (qThickHnEquivInt 2) (collarToQThick3
     ((SKEFTHawking.KummerK7MVAssembly.interH3EquivInt).symm (Pi.single c (1 : ℤ)))) = _

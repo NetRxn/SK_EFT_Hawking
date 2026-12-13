@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-13T09:11:54.119871",
+  "generated": "2026-12-13T11:40:10.643953",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 49358,
-    "theorems_total": 27287,
-    "theorems_substantive": 27261,
+    "total_declarations": 49202,
+    "theorems_total": 27290,
+    "theorems_substantive": 27264,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 27194,
+    "theorems_kernel_substantive": 27197,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2355,
+    "modules": 2356,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -2037,6 +2037,7 @@
       "SKEFTHawking.SingularSeamMatchInt",
       "SKEFTHawking.SingularSeamTransportInt",
       "SKEFTHawking.SingularSharedSplitInt",
+      "SKEFTHawking.SingularSimplexCoordinates",
       "SKEFTHawking.SingularSixteenDvdLegInt",
       "SKEFTHawking.SingularSixteenDvdUnconditionalInt",
       "SKEFTHawking.SingularSmallChainsSplitInt",
@@ -2373,14 +2374,14 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 15250,
+    "definitions": 15159,
     "structures": 530,
-    "instances": 1021,
+    "instances": 1022,
     "inductives": 118,
-    "native_decide_decl_closure": 520,
+    "native_decide_decl_closure": 428,
     "native_decide_clusters": {
-      "anyon_mtc": 323,
-      "number_field_qgroup": 153,
+      "anyon_mtc": 266,
+      "number_field_qgroup": 118,
       "other": 37,
       "lattice_signature": 7
     }
@@ -2388,7 +2389,7 @@
   "python": {
     "python_modules": 138,
     "test_files": 211,
-    "pytest_cases": 7435,
+    "pytest_cases": 7438,
     "notebooks": 91,
     "papers": 42,
     "figures": 171

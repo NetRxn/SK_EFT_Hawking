@@ -2,6 +2,7 @@ import Mathlib
 import SKEFTHawking.KummerQuotientCovering
 import SKEFTHawking.KummerRP3TransferInt
 import SKEFTHawking.SingularInvolutionSmithInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # The integral two-fold lift of `Q`-simplices and the transfer SES facts (`Q = T⁴°/τ`)
@@ -57,7 +58,7 @@ theorem qmk_tauPt (x : ↥puncturedTorus) : qmk (tauPt x) = qmk x := qmk_neg_one
 noncomputable def rlQ {n : ℕ}
     (σ : (TopCat.toSSet.obj Qtop).obj (op (SimplexCategory.mk n))) :
     C(stdSimplex ℝ (Fin (n + 1)), FreeQuotient) :=
-  Qtop.toSSetObjEquiv (op (SimplexCategory.mk n)) σ
+  Qtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ
 
 /-- **The freeness of the deck involution at simplex level**: `tauC` moves every `T⁴°`-simplex. -/
 theorem mapSimplex_tauC_ne {n : ℕ}
@@ -72,19 +73,19 @@ noncomputable def liftSimplex {n : ℕ}
     (σ : (TopCat.toSSet.obj Qtop).obj (op (SimplexCategory.mk n))) (e₀ : ↥puncturedTorus)
     (he : qmk e₀ = rlQ σ (bary n)) :
     (TopCat.toSSet.obj PTtop).obj (op (SimplexCategory.mk n)) :=
-  (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+  (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
     (qmk_isCoveringMap.existsUnique_continuousMap_lifts (rlQ σ) (bary n) e₀ he).exists.choose
 
 /-- The lift's defining properties, packaged: it sits over `σ` and hits `e₀` at the barycenter. -/
 theorem liftSimplex_spec {n : ℕ}
     (σ : (TopCat.toSSet.obj Qtop).obj (op (SimplexCategory.mk n))) (e₀ : ↥puncturedTorus)
     (he : qmk e₀ = rlQ σ (bary n)) :
-    (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he)) (bary n) = e₀ ∧
-      qmk ∘ (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
+    (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he)) (bary n) = e₀ ∧
+      qmk ∘ (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
         = rlQ σ := by
   have hspec :=
     (qmk_isCoveringMap.existsUnique_continuousMap_lifts (rlQ σ) (bary n) e₀ he).exists.choose_spec
-  rw [liftSimplex, Equiv.apply_symm_apply]
+  erw [liftSimplex, Equiv.apply_symm_apply]
   exact hspec
 
 /-- **The lift sits over `σ`**: pushing forward along the covering recovers `σ`. -/
@@ -102,15 +103,15 @@ theorem liftSimplex_unique {n : ℕ}
     (σ : (TopCat.toSSet.obj Qtop).obj (op (SimplexCategory.mk n))) (e₀ : ↥puncturedTorus)
     (he : qmk e₀ = rlQ σ (bary n))
     (τ : (TopCat.toSSet.obj PTtop).obj (op (SimplexCategory.mk n)))
-    (hτ0 : (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n) = e₀)
-    (hτ : qmk ∘ (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) = rlQ σ) :
+    (hτ0 : (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n) = e₀)
+    (hτ : qmk ∘ (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) = rlQ σ) :
     τ = liftSimplex σ e₀ he := by
   have huniq :=
     (qmk_isCoveringMap.existsUnique_continuousMap_lifts (rlQ σ) (bary n) e₀ he).unique
-      (y₁ := PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ)
-      (y₂ := PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
+      (y₁ := PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
+      (y₂ := PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
       ⟨hτ0, hτ⟩ (liftSimplex_spec σ e₀ he)
-  exact (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n))).injective huniq
+  exact (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective huniq
 
 /-- The canonical fibre point over a simplex's barycenter value. -/
 noncomputable def outFiber {n : ℕ}
@@ -147,7 +148,7 @@ theorem liftPlus_ne_liftMinus {n : ℕ}
   have h1 := (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).1
   have h2 := (liftSimplex_spec σ (tauPt (outFiber σ)) (mk_tau_outFiber σ)).1
   have hval := congrArg
-    (fun τ => (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n)) h
+    (fun τ => (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n)) h
   simp only at hval
   rw [show liftSimplex σ (outFiber σ) (mk_outFiber σ) = liftPlus σ from rfl] at h1
   rw [show liftSimplex σ (tauPt (outFiber σ)) (mk_tau_outFiber σ) = liftMinus σ from rfl] at h2
@@ -170,17 +171,17 @@ theorem mapSimplex_tauC_liftPlus {n : ℕ}
     mapSimplex tauC (liftPlus σ) = liftMinus σ := by
   refine liftSimplex_unique σ (tauPt (outFiber σ)) (mk_tau_outFiber σ) _ ?_ ?_
   · rw [mapSimplex, Equiv.apply_symm_apply]
-    show tauC ((PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n))
+    show tauC ((PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n))
       = tauPt (outFiber σ)
-    have h1 : (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n)
+    have h1 : (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) (bary n)
         = outFiber σ := (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).1
     rw [h1]
   · rw [mapSimplex, Equiv.apply_symm_apply]
     funext d
-    show qmk (tauC ((PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) d))
+    show qmk (tauC ((PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) d))
       = rlQ σ d
-    rw [show qmk (tauC ((PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) d))
-        = qmk ((PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) (liftPlus σ)) d) from
+    rw [show qmk (tauC ((PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) d))
+        = qmk ((PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) d) from
       qmk_tauPt _]
     exact congrFun (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).2 d
 
@@ -197,12 +198,12 @@ theorem mem_pair_of_pushforward {n : ℕ}
     (τ : (TopCat.toSSet.obj PTtop).obj (op (SimplexCategory.mk n))) :
     τ = liftPlus (mapSimplex qmkC τ) ∨ τ = liftMinus (mapSimplex qmkC τ) := by
   set F := mapSimplex qmkC τ with hF
-  have h1 : rlQ F = qmkC.comp (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+  have h1 : rlQ F = qmkC.comp (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
     rw [rlQ, hF, mapSimplex, Equiv.apply_symm_apply]
-  set y := (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n) with hy
+  set y := (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n) with hy
   have hmk : qmk y = rlQ F (bary n) :=
     (congrFun (congrArg DFunLike.coe h1) (bary n)).symm
-  have hcirc : qmk ∘ (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) = rlQ F :=
+  have hcirc : qmk ∘ (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) = rlQ F :=
     (congrArg DFunLike.coe h1).symm
   rcases fiber_pair (hmk.trans (mk_outFiber F).symm) with hcase | hcase
   · left
@@ -216,18 +217,18 @@ theorem liftSimplex_eq_of_agree {n : ℕ}
     (τ τ' : (TopCat.toSSet.obj PTtop).obj (op (SimplexCategory.mk n)))
     (hover : mapSimplex qmkC τ = mapSimplex qmkC τ')
     (d : stdSimplex ℝ (Fin (n + 1)))
-    (hd : (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) d
-      = (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ') d) : τ = τ' := by
-  have hcomp : qmk ∘ (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ)
-      = qmk ∘ (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ') := by
-    have h1 := congrArg (Qtop.toSSetObjEquiv (op (SimplexCategory.mk n))) hover
+    (hd : (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) d
+      = (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') d) : τ = τ' := by
+  have hcomp : qmk ∘ (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
+      = qmk ∘ (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') := by
+    have h1 := congrArg (Qtop.toSSetObjEquivStd (op (SimplexCategory.mk n))) hover
     rw [mapSimplex, mapSimplex, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
     exact congrArg DFunLike.coe h1
   have := qmk_isCoveringMap.eq_of_comp_eq
-    (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ).continuous
-    (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ').continuous
+    (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ).continuous
+    (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ').continuous
     hcomp d hd
-  exact (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  exact (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
     (ContinuousMap.coe_injective this)
 
 /-! ## §2. The face calculus of the lift pair -/
@@ -259,11 +260,11 @@ theorem face_liftPlus_ne_face_liftMinus {n : ℕ}
     ((⟨_root_.stdSimplex.map (SimplexCategory.δ i),
       _root_.stdSimplex.continuous_map (SimplexCategory.δ i)⟩ :
         C(stdSimplex ℝ (Fin (n + 1)), stdSimplex ℝ (Fin (n + 2)))) (bary n)) ?_
-  have h1 : (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n))
+  have h1 : (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n))
         (SKEFTHawking.SingularCohomologyMod2.face i (liftPlus σ))) (bary n)
-      = (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n))
+      = (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n))
         (SKEFTHawking.SingularCohomologyMod2.face i (liftMinus σ))) (bary n) :=
-    congrArg (fun τ => (PTtop.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n)) h
+    congrArg (fun τ => (PTtop.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n)) h
   rwa [SKEFTHawking.SingularExcisionPushforward.toSSetObjEquiv_face,
     SKEFTHawking.SingularExcisionPushforward.toSSetObjEquiv_face] at h1
 

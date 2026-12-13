@@ -106,9 +106,10 @@ theorem eqOn_zetaEta {F : ℂ → ℂ} (hF : AnalyticOnNhd ℂ F ({2, 4}ᶜ : Se
   have hc := hfin.countable.isConnected_compl_of_one_lt_rank (by simp)
   have h₅ : 5 ∈ ({2, 4}ᶜ : Set ℂ) := by norm_num
   refine hF.eqOn_of_preconnected_of_eventuallyEq analyticOnNhd_zetaEta hc.2 h₅ ?_
-  refine Filter.eventually_of_mem ?_ (fun s (hs : 4 < s.re) ↦ ?_)
-  · exact (Complex.continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds
-      (by norm_num : 4 < (5 : ℂ).re)
+  refine Filter.eventually_of_mem (U := {s : ℂ | 4 < s.re}) ?_ (fun s hs ↦ ?_)
+  · apply (Complex.continuous_re.isOpen_preimage (Set.Ioi 4) isOpen_Ioi).mem_nhds
+    change 4 < (5 : ℂ).re
+    norm_num
   · exact (hsum s hs).unique (hasSum_zetaEta hs)
 
 end

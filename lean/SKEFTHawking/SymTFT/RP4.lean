@@ -44,7 +44,7 @@ open Metric
 /-! ## §1. The 4-sphere -/
 
 /-- **`S4`** — the unit 4-sphere in `EuclideanSpace ℝ (Fin 5)`. -/
-abbrev S4 : Set (EuclideanSpace ℝ (Fin 5)) := sphere (0 : EuclideanSpace ℝ (Fin 5)) 1
+noncomputable abbrev S4 : Set (EuclideanSpace ℝ (Fin 5)) := sphere (0 : EuclideanSpace ℝ (Fin 5)) 1
 
 /-! ## §2. The antipodal Setoid on S⁴ -/
 
@@ -113,6 +113,6 @@ theorem rp4_topologically_concretizes_pinPlusRP4 :
     Nonempty RP4 := by
   refine ⟨S4.toRP4 ?_⟩
   refine ⟨EuclideanSpace.single (0 : Fin 5) (1 : ℝ), ?_⟩
-  simp [Metric.mem_sphere, EuclideanSpace.norm_single]
+  simp [S4, EuclideanSpace.single, PiLp.norm_single]
 
 end SKEFTHawking.SymTFT

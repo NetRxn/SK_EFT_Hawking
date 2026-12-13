@@ -593,8 +593,8 @@ theorem traceNorm_conjTranspose (A : Matrix ι ι ℂ) : traceNorm Aᴴ = traceN
 norm is conjugation-transpose invariant). -/
 theorem sqrtFidelity_comm {ρ σ : Matrix ι ι ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     sqrtFidelity hρ hσ = sqrtFidelity hσ hρ := by
-  rw [sqrtFidelity, sqrtFidelity, ← traceNorm_conjTranspose (psdSqrt hσ * psdSqrt hρ)]
-  congr 1
+  unfold sqrtFidelity
+  refine (traceNorm_conjTranspose (psdSqrt hσ * psdSqrt hρ)).symm.trans (congrArg traceNorm ?_)
   rw [Matrix.conjTranspose_mul, (psdSqrt_isHermitian hρ).eq, (psdSqrt_isHermitian hσ).eq]
 
 theorem fidelity_comm {ρ σ : Matrix ι ι ℂ} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :

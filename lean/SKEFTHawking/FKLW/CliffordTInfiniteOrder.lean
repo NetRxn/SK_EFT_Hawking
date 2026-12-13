@@ -139,13 +139,13 @@ lemma alpha_ne_cos_rat_mul_pi (r : ℚ) :
     rw [h_sq, sq]
     exact h_int_sqrt2_div_2.mul h_int_sqrt2_div_2
   -- But 1/2 = (1/2 : ℚ) cast to ℝ. So 1/2 is "rational" as a real.
-  have h_rat : ∃ q : ℚ, ((1 : ℝ) / 2) = (q : ℝ) := by
+  have h_rat : ((1 : ℝ) / 2) ∈ Set.range Rat.cast := by
     refine ⟨(1 : ℚ) / 2, ?_⟩
     push_cast
     rfl
   -- An algebraic-integer rational is an integer.
-  have h_int : ∃ k : ℤ, ((1 : ℝ) / 2) = (k : ℝ) :=
-    (IsIntegral.exists_int_iff_exists_rat h_int_half).mp h_rat
+  have h_int : ((1 : ℝ) / 2) ∈ Set.range Int.cast :=
+    (IsIntegral.mem_range_ratCast_iff h_int_half).mp h_rat
   -- Contradiction: 1/2 is not an integer.
   obtain ⟨k, hk⟩ := h_int
   have : (2 * k : ℝ) = 1 := by linarith

@@ -42,7 +42,8 @@ def chartVelocity (x : S4) (t : E4) : E4 →L[ℝ] R5 :=
 private theorem split_dot (p q : RP4Manifold.E5) :
     dot (splitLinear p) (splitLinear q) = inner ℝ p q := by
   rw [EuclideanSpace.inner_eq_star_dotProduct,dotProduct,Fin.sum_univ_succ]
-  simp [dot,splitLinear,mul_comm]
+  have evalSplit (v : RP4Manifold.E5) : splitLinear v = (v 0, fun i ↦ v i.succ) := rfl
+  simp [dot,evalSplit,mul_comm]
 
 private theorem point_deriv (x : S4) (t : E4) :
     HasFDerivAt (fun w ↦ (chartPoint x w).val) (chartVelocity x t) t :=
@@ -181,6 +182,7 @@ theorem localDirac_section (f : Signed l) (x : S4) :
       (sectionValue (dirac f) (toDeckBase ((rp4Chart x).symm 0))) := by
   rw [localDirac_eq,readAt_chartSheet]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem local_eigen_iff (f : signedTower l) (z : ℂ) :
     (∀ x : S4, localDirac (l := l) f x = z • chartField (l := l) f x 0) ↔
       signedAngular l f = z • f := by

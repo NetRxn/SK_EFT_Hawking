@@ -38,7 +38,10 @@ inductive DZ2Simple : Type where
   | trivSign   -- (0, -1): trivial class, sign irrep
   | flipTriv   -- (1, +1): nontrivial class, trivial irrep
   | flipSign   -- (1, -1): nontrivial class, sign irrep
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for DZ2Simple
 
 theorem dz2_simple_count : Fintype.card DZ2Simple = 4 := by decide
 
@@ -161,9 +164,7 @@ theorem fusion_preserved_inverse (s t : DZ2Simple) :
 Braiding phase on D(ℤ/2) simples: R((g₁,χ₁), (g₂,χ₂)) = χ₁(g₂).
 -/
 def dz2BraidingPhase (s t : DZ2Simple) : ℤ :=
-  match dz2Grading t with
-  | 0 => 1
-  | _ => dz2Character s
+  if dz2Grading t = 0 then 1 else dz2Character s
 
 /--
 The correspondence preserves braiding phases.

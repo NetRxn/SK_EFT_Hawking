@@ -126,6 +126,7 @@ def endClass (r : unitInterval)
 /-! ## §2. The end evaluation of δ-images against cross classes (the prism boundary formula) -/
 
 omit [T2Space M] [CompactSpace M] [Nonempty M] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **The δ-image/cross evaluation** — per-class, linear, connectedness-free:
 `⟨[δy], x × [I,∂I]⟩ = ⟨[e₁* y], x⟩ + ⟨[e₀* y], x⟩` for every `x ∈ Hₚ₊₁(M)`. The Kronecker
 adjunction moves `δ` to the prism boundary `∂(prismOp x) = end₁ x + end₀ x`
@@ -303,6 +304,7 @@ section Atoms
 
 variable [PreconnectedSpace M] [T1Space (cylW M)]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`hsusp23` HOLDS** — the `(2,3)` Sq-suspension stability: `μ_W(relSq² b) = ⟨(β b)², [M]⟩` for
 every `b ∈ H³(W,∂W)` and any pair-suspension iso witness. Proof: `b = [δz]` (§5); `relSq²` carries
 `[δz]` to `[δ(z ⌣ z)]` (Hirsch shift, part 1); both `μ_W` and `β` evaluate δ-images at the two ends
@@ -320,6 +322,7 @@ theorem cyl_sqSusp23 (hbij : Function.Bijective (cylCrossH (M := M) 1))
     (coboundary_cup_self_mem_relCochains z h)).trans ?_
   rw [cylBeta_deltaRelH₂ hbij z h, cupSquare2_add, map_add, endClass_cup_self, endClass_cup_self]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`hsusp14` HOLDS** — the `(1,4)` Sq¹-suspension stability: `μ_W(relSq¹ b) = ⟨Sq¹(β b), [M]⟩`
 for every `b ∈ H⁴(W,∂W)` and any pair-suspension iso witness. The `(1,4)` mirror through the
 explicit Bockstein defect (`sq1Defect`, part 1) and the linearity of `Sq¹`. -/

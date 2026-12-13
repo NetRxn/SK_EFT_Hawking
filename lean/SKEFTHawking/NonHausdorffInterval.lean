@@ -194,6 +194,7 @@ def bugToIccTop : OpenPartialHomeomorph BugInterval (Set.Icc (0 : ℝ) 1) where
   right_inv' := fun t _ => rfl
   open_source := by
     rw [isOpen_bugInterval_iff]
+    change IsOpen {x : Bool × Set.Icc (0 : ℝ) 1 | 0 < (x.2 : ℝ)}
     exact isOpen_lt continuous_const (continuous_subtype_val.comp continuous_snd)
   open_target := isOpen_lt continuous_const continuous_subtype_val
   continuousOn_toFun := continuous_bugVal.continuousOn

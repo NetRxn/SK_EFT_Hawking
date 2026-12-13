@@ -41,8 +41,13 @@ theorem ofSlots_mul (v da db dab w ea eb eab : R) :
     ofSlots v da db dab * ofSlots w ea eb eab =
       ofSlots (v * w) (v * ea + da * w) (v * eb + db * w)
         (v * eab + da * eb + db * ea + dab * w) := by
-  apply TrivSqZeroExt.ext <;> apply TrivSqZeroExt.ext <;>
-    (simp [ofSlots, TrivSqZeroExt.snd_mul, MulOpposite.smul_eq_mul_unop]; try ring)
+  apply TrivSqZeroExt.ext <;> apply TrivSqZeroExt.ext
+  · rfl
+  · rfl
+  · rfl
+  · change v * eab + db * ea + (da * eb + dab * w) =
+      v * eab + da * eb + db * ea + dab * w
+    ring
 
 /-- Repeating the label leaves two identical cross terms, with no division. -/
 theorem diagonal_mul (v d dd w e ee : R) :
@@ -74,12 +79,11 @@ def coefficientPair : Polynomial R →+* DualNumber R where
   toFun p := ⟨p.coeff 0, p.coeff 1⟩
   map_zero' := by ext <;> simp
   map_one' := by ext <;> simp [Polynomial.coeff_one]
-  map_add' p q := by ext <;> simp
+  map_add' p q := rfl
   map_mul' p q := by
     apply TrivSqZeroExt.ext
     · exact Polynomial.mul_coeff_zero p q
-    · simp [TrivSqZeroExt.snd_mul, Polynomial.mul_coeff_one,
-        MulOpposite.smul_eq_mul_unop, add_comm]
+    · exact Polynomial.mul_coeff_one p q
 
 /-- Retain coefficients of degree at most one separately in the two positions. -/
 def positionalCoefficients : Polynomial (Polynomial R) →+* PositionalJet R :=
@@ -89,7 +93,10 @@ theorem positionalCoefficients_eq (p : Polynomial (Polynomial R)) :
     positionalCoefficients p =
       ofSlots ((p.coeff 0).coeff 0) ((p.coeff 1).coeff 0)
         ((p.coeff 0).coeff 1) ((p.coeff 1).coeff 1) := by
-  simp [positionalCoefficients, coefficientPair, ofSlots]
+  change (⟨(p.map coefficientPair).coeff 0, (p.map coefficientPair).coeff 1⟩ :
+    PositionalJet R) = _
+  rw [Polynomial.coeff_map, Polynomial.coeff_map]
+  rfl
 
 variable {ι : Type*}
 
@@ -180,7 +187,8 @@ theorem determinantJet_polynomial_sparse {n : ℕ} (x : ι → R) (a b : ι)
       (fun i j ↦ ((M i j).map (polynomialJet x a b)).getD 0) =
         (polynomialJet x a b).mapMatrix (Matrix.of (fun i j ↦ (M i j).getD 0)) := by
     funext i j
-    cases hM : M i j <;> simp [hM, RingHom.mapMatrix]
+    change _ = polynomialJet x a b ((M i j).getD 0)
+    cases hM : M i j <;> simp
   rw [h, determinantJet_polynomial]
 
 /-- Each selected output slot is the corresponding derivative of the determinant.

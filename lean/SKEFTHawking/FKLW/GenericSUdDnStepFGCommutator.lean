@@ -75,17 +75,17 @@ lemma dnStepFG_sud_commutator_identity_valid {n : ℕ}
         (dnStepFG_sud V_n U).G * (dnStepFG_sud V_n U).F =
       -matrixLog (n + 2) (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin (n + 2)) ℂ)).val := by
   simp only [dnStepFG_sud]
-  set Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin (n + 2)) ℂ)) with hΔ_def
-  set H_local : Matrix (Fin (n + 2)) (Fin (n + 2)) ℂ :=
-    ((-Complex.I) : ℂ) • matrixLog (n + 2) Δ_local.val with hH_def
-  set θ_local : ℝ := ‖H_local‖ with hθ_def
+  let Δ_local := (V_n⁻¹ * U : ↥(Matrix.specialUnitaryGroup (Fin (n + 2)) ℂ))
+  let H_local : Matrix (Fin (n + 2)) (Fin (n + 2)) ℂ :=
+    ((-Complex.I) : ℂ) • matrixLog (n + 2) Δ_local.val
+  let θ_local : ℝ := ‖H_local‖
   rw [dif_pos h_valid]
-  set ex_data := symmetric_balanced_commutator_hermitian_unconditional_bounded
+  let ex_data := symmetric_balanced_commutator_hermitian_unconditional_bounded
       (((1 / θ_local : ℝ) : ℂ) • H_local)
       (IsHermitian_real_smul_sud h_valid.2.2.1 (1 / θ_local))
       (smul_trace_zero_sud h_valid.2.2.2 _)
       (normalize_smul_norm_le_one H_local h_valid.1)
-      θ_local h_valid.1.le h_valid.2.1 with hex_def
+      θ_local h_valid.1.le h_valid.2.1
   have h_comm_eq : ex_data.choose * ex_data.choose_spec.choose -
                    ex_data.choose_spec.choose * ex_data.choose =
                    -((θ_local : ℂ) * Complex.I) • (((1 / θ_local : ℝ) : ℂ) • H_local) :=
@@ -101,7 +101,8 @@ lemma dnStepFG_sud_commutator_identity_valid {n : ℕ}
       rw [one_div]
     rw [h_div]
     field_simp
-  rw [h_comm_eq, smul_smul, h_scalar]
+  refine h_comm_eq.trans ?_
+  rw [smul_smul, h_scalar]
   show -Complex.I • ((-Complex.I : ℂ) • matrixLog (n + 2) Δ_local.val) =
     -matrixLog (n + 2) Δ_local.val
   rw [smul_smul]

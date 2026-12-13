@@ -647,7 +647,7 @@ theorem fundamentalDuality_injective_of_openDuality_univ_injective {M : TopCat}
           ((↑(⊤ : TopologicalSpace.Compacts ↑M) : Set ↑M)ᶜ) k m z
           (by rw [hz]; exact Submodule.zero_mem _) w := fun w =>
     Module.DirectLimit.lift_of _ _ w
-  rw [hfac, hfac, relativeDuality_top_eq_map_legW hop z hz,
+  erw [hfac, hfac, relativeDuality_top_eq_map_legW hop z hz,
     relativeDuality_top_eq_map_legW hop z hz] at hαβ
   exact congrArg _ (hleg ((homology_map_ambIncl_univ_bijective (m + 1)).injective hαβ))
 

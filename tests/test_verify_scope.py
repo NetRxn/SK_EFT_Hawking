@@ -161,6 +161,13 @@ def test_graph_delta_adds_targeted_consumers(path):
     assert not any(a.startswith("tests/e2e") for a in args)
 
 
+@pytest.mark.parametrize("name", ["README.md", "source-manifest.json"])
+def test_mertens_provenance_checks_source_bytes(name):
+    args = merge_commands(f"docs/references/mertens-cancellation/{name}")
+    assert "tests/test_lean_integrity.py" in args
+    assert not any(arg.startswith("tests/e2e") for arg in args)
+
+
 def test_lean_merge_measures_trust_without_browser_or_paper():
     args = merge_commands("lean/SKEFTHawking/Proof.lean", "lean/lean_deps.json",
                           "lean/atlas_view.json", "docs/counts.tex", "docs/counts.json")

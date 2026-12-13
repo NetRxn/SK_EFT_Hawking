@@ -56,7 +56,7 @@ theorem contDiff_assemble {n : WithTop ℕ∞} :
     -- but not definitionally, and `simpa`'s closing step will not bridge them. Normalise the
     -- hypothesis first, then close.
     have h : ContDiff ℝ n (fun p : EuclideanSpace ℝ (Fin 2) × ℝ => p.1.ofLp j) :=
-      (contDiff_apply ℝ ℝ j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
+      (contDiff_apply ℝ (fun _ ↦ ℝ) j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
     simp only [Function.comp_def] at h
     simpa only [Fin.snoc_castSucc] using h
 
@@ -64,7 +64,7 @@ theorem contDiff_assemble {n : WithTop ℕ∞} :
 theorem contDiff_splitLo {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun w : EuclideanSpace ℝ (Fin 3) => splitLo w) :=
   PiLp.contDiff_toLp.comp
-    (contDiff_pi.mpr fun i => (contDiff_apply ℝ ℝ (Fin.castSucc i)).comp PiLp.contDiff_ofLp)
+    (contDiff_pi.mpr fun i => (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.castSucc i)).comp PiLp.contDiff_ofLp)
 
 /-- **The stereographic chart transition of `S²` is `C^k`.** Extracted from the sphere's own
 `IsManifold (𝓡 2) ω` structure (`ω`-smooth ⟹ `C^k` via `IsManifold.of_le le_top`); the reusable
@@ -158,7 +158,7 @@ theorem contDiff_assembleShift {k : WithTop ℕ∞} :
     ContDiff ℝ k (fun p : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 1) =>
       assemble p.1 (p.2.ofLp 0 - 2)) :=
   contDiff_assemble.comp (contDiff_fst.prodMk
-    (((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).sub contDiff_const))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).sub contDiff_const))
 
 /-! ### §1. `IsManifold` — the smooth atlas of `D³` (remaining transition-class assembly)
 
@@ -278,7 +278,7 @@ theorem contDiffOn_transition_CI {k : WithTop ℕ∞} (u₀ : TwoSphere) :
   have hV : ContDiff ℝ k (fun x : EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 1) =>
       (1 - x.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 2)) u₀).symm x.1 :
         EuclideanSpace ℝ (Fin 3))) :=
-    (contDiff_const.sub ((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
+    (contDiff_const.sub ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
       ((contDiff_chartSymm_coe u₀).comp contDiff_fst)
   have htoLp : ContDiff ℝ k (fun r : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => r)) :=
     PiLp.contDiff_toLp.comp (contDiff_pi.mpr (fun _ => contDiff_id))
@@ -289,7 +289,7 @@ theorem contDiffOn_transition_CI {k : WithTop ℕ∞} (u₀ : TwoSphere) :
           ((1 - x.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 2)) u₀).symm x.1 :
             EuclideanSpace ℝ (Fin 3))).ofLp (Fin.last 2) + 2)))
   · exact ((contDiff_splitLo.comp hV).prodMk
-      (htoLp.comp (((contDiff_apply ℝ ℝ (Fin.last 2)).comp
+      (htoLp.comp (((contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last 2)).comp
         (PiLp.contDiff_ofLp.comp hV)).add contDiff_const))).contDiffOn
   · intro x hx
     have hlt := key x hx

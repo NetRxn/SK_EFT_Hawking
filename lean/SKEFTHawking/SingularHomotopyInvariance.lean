@@ -2,6 +2,7 @@ import Mathlib
 import SKEFTHawking.SingularPrism
 import SKEFTHawking.SingularFunctoriality
 import SKEFTHawking.SingularH0
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Homotopy invariance, functor level
@@ -141,12 +142,12 @@ theorem Homology.map_bijective_of_comp_id_all {X Y : TopCat} (f : C(↑X, ↑Y))
 /-- The **constant `k`-simplex** at a point `b ∈ X`: the realization `Δᵏ → X` of the constant map. -/
 noncomputable def constSimplex {X : TopCat} (b : ↑X) (k : ℕ) :
     (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk k)) :=
-  (X.toSSetObjEquiv (op (SimplexCategory.mk k))).symm (ContinuousMap.const _ b)
+  (X.toSSetObjEquivStd (op (SimplexCategory.mk k))).symm (ContinuousMap.const _ b)
 
 /-- Every face of a constant simplex is the constant simplex one degree down. -/
 theorem face_constSimplex {X : TopCat} (b : ↑X) (k : ℕ) (i : Fin (k + 2)) :
     face i (constSimplex b (k + 1)) = constSimplex b k := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   simp only [constSimplex, toSSetObjEquiv_symm_face, Equiv.apply_symm_apply]
   rfl
 
@@ -263,7 +264,7 @@ theorem augH_injective_of_contraction {U : TopCat} (H : C(↑U × unitInterval, 
   rw [← LinearMap.ker_eq_bot, eq_bot_iff]
   intro x hx
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [LinearMap.mem_ker] at hx
+  replace hx := LinearMap.mem_ker.mp hx
   refine (Submodule.mem_bot _).mpr ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_comap.mpr ?_))
   exact augmentation_ker_le_boundaries_of_contraction H b h0 h1 (z : SingularChain U 0) hx
 

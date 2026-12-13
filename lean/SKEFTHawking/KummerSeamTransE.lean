@@ -782,11 +782,9 @@ theorem transE_apply_eq (B : EBranch) (c : EIndex) (r₀ : RP3) {m : ℂ} (hm : 
       rw [hzp]
     · show (1 : ℝ) - ‖(intCoordInv p).2‖ = 1 - ‖(intCoordInv (eIntChart B.chart _)).2‖
       rw [hzp]
-  rw [eLift_symm_apply,
-    show eInteriorCopy c ((eIntChart B.chart).symm p)
-      = weldMk (Sum.inr (c, (((eIntChart B.chart).symm p : ↥interiorE) : ResE))) from rfl,
-    ← hident, seamChart_seamParam c r₀ _ (s3ToSphE_mem_hemi hhemi)]
-  rfl
+  rw [eLift_symm_apply]
+  refine (congrArg (fun w => seamChart c r₀ w) hident.symm).trans ?_
+  exact seamChart_seamParam c r₀ _ (s3ToSphE_mem_hemi hhemi)
 
 /-- **THE LOCAL BRANCH BASE.** At every point of the (1,3) transition source there is a unit
 square-root base `m` — normalised in sign so the section lands in the `r₀`-chart's hemisphere — for

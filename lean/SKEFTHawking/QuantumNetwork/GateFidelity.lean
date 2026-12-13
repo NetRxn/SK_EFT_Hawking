@@ -164,13 +164,13 @@ theorem sphere_braKet_normSq [NeZero d] (K : Matrix (Fin d) (Fin d) ℂ) :
             * (psiC (ω : EuclideanSpace ℝ (Fin d ⊕ Fin d)) r * (starRingEnd ℂ) (K r s)
               * (starRingEnd ℂ) (psiC (ω : EuclideanSpace ℝ (Fin d ⊕ Fin d)) s))
           ∂volume.toSphere from by
-      rw [integral_finset_sum _ (fun r _ => hI _ (by fun_prop))]
+      rw [integral_finsetSum _ (fun r _ => hI _ (by fun_prop))]
       refine Finset.sum_congr rfl fun r _ => ?_
-      rw [integral_finset_sum _ (fun s _ => hI _ (by fun_prop))]
+      rw [integral_finsetSum _ (fun s _ => hI _ (by fun_prop))]
       refine Finset.sum_congr rfl fun s _ => ?_
-      rw [integral_finset_sum _ (fun p _ => hI _ (by fun_prop))]
+      rw [integral_finsetSum _ (fun p _ => hI _ (by fun_prop))]
       refine Finset.sum_congr rfl fun p _ => ?_
-      rw [integral_finset_sum _ (fun q _ => hI _ (by fun_prop))]]
+      rw [integral_finsetSum _ (fun q _ => hI _ (by fun_prop))]]
   simp_rw [sphere_qform_term K]
   set C : ℂ := ((sphereTotal d / ((d : ℝ) * ((d : ℝ) + 1)) : ℝ) : ℂ) with hC
   rw [show (((Complex.normSq (∑ p, K p p) + ∑ p, ∑ q, Complex.normSq (K p q))
@@ -252,7 +252,7 @@ theorem avgGateFidelity_eq {m : ℕ} [NeZero d] (K : Fin m → Matrix (Fin d) (F
     rw [show Matrix.trace (K k) = ∑ p, (K k) p p from rfl]
     exact sphere_braKet_normSq (K k)
   unfold avgGateFidelity entanglementFidelity
-  rw [integral_finset_sum _ (fun k _ => hInt k)]
+  rw [integral_finsetSum _ (fun k _ => hInt k)]
   simp_rw [hterm]
   rw [← Finset.sum_mul, Finset.sum_add_distrib, kraus_normSq_sum K hK]
   field_simp

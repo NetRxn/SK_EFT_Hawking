@@ -39,6 +39,7 @@ axiom, no `native_decide`, no `maxHeartbeats`.
 -/
 import Mathlib
 import SKEFTHawking.PinPlusTraceCapstoneSeamTransferSupply
+import SKEFTHawking.SingularSimplexCoordinates
 
 open scoped Manifold
 open SKEFTHawking.SurgeryFoundation
@@ -77,18 +78,18 @@ variable {X Y : TopCat}
 /-- The equiv-conjugation identity for `mapSimplex`: the pushed simplex IS post-composition. -/
 theorem toSSetObjEquiv_mapSimplex (ψ : C(↑X, ↑Y)) {n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
-    Y.toSSetObjEquiv (op (SimplexCategory.mk n)) (mapSimplex ψ σ)
-      = ψ.comp (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) := by
+    Y.toSSetObjEquivStd (op (SimplexCategory.mk n)) (mapSimplex ψ σ)
+      = ψ.comp (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) := by
   rw [mapSimplex, Equiv.apply_symm_apply]
 
 /-- `mapSimplex` of an injective continuous map is injective on singular simplices. -/
 theorem mapSimplex_injective (ψ : C(↑X, ↑Y)) (hψ : Function.Injective ψ) (n : ℕ) :
     Function.Injective (mapSimplex (X := X) (Y := Y) ψ (n := n)) := by
   intro σ τ h
-  have h2 : ψ.comp (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ)
-      = ψ.comp (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+  have h2 : ψ.comp (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ)
+      = ψ.comp (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
     rw [← toSSetObjEquiv_mapSimplex, ← toSSetObjEquiv_mapSimplex, h]
-  refine (X.toSSetObjEquiv (op (SimplexCategory.mk n))).injective (ContinuousMap.ext fun p => ?_)
+  refine (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective (ContinuousMap.ext fun p => ?_)
   exact hψ (DFunLike.congr_fun h2 p)
 
 /-- `mapChain` is the Finsupp `mapDomain` along `mapSimplex`. -/
@@ -105,7 +106,7 @@ theorem mapSimplex_mem_support_mapChain (ψ : C(↑X, ↑Y)) (hψ : Function.Inj
     (c : SingularChain X n) {σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))}
     (hσ : σ ∈ c.support) : mapSimplex ψ σ ∈ (mapChain ψ n c).support := by
   rw [Finsupp.mem_support_iff] at hσ ⊢
-  rw [mapChain_eq_mapDomain, Finsupp.mapDomain_apply (mapSimplex_injective ψ hψ n)]
+  rw [mapChain_eq_mapDomain, Finsupp.mapDomain_apply_of_injective (mapSimplex_injective ψ hψ n)]
   exact hσ
 
 /-- **The membership pullback**: `subspaceChains` membership pulls back through an injective
@@ -174,7 +175,7 @@ theorem wAtt_mem_subspaceChains_range_phi
     exact closedEmbeddingChain_mem_subspaceChains
       (ktHandleAttachment s.M D5 S hS φ hφ hφinj).isClosedEmbedding_fromHandle.isEmbedding
       (3 + 1) T.uAtt
-  rw [closedEmbeddingChain_eq_mapChain] at hmem
+  erw [closedEmbeddingChain_eq_mapChain] at hmem
   exact subspaceChains_mono (fromCyl_preimage_range_fromHandle_subset s S hS φ hφ hφinj) (3 + 1)
     (mem_subspaceChains_of_mapChain_mem _
       (ktHandleAttachment s.M D5 S hS φ hφ hφinj).fromCyl_injective hmem)

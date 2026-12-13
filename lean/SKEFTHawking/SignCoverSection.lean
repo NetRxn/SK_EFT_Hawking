@@ -78,10 +78,10 @@ theorem sign_section (U : ι → Set X) (ho : ∀ i, IsOpen (U i)) (hc : ∀ x, 
       rw [signAction_val h, he, one_mul]
     continuousOn_coordChange := by
       intro i j
-      apply Topology.IsInducing.subtypeVal.continuousOn_iff.mpr
+      refine (Topology.IsInducing.subtypeVal (t := {z : ℂ | z = 1 ∨ z = -1})).continuousOn_iff.mpr ?_
       have h : ContinuousOn (fun p : X × SignFiber ↦ c i j p.1 * p.2.val)
           ((U i ∩ U j) ×ˢ Set.univ) :=
-        ((hcont i j).comp continuous_fst.continuousOn (fun _ hp ↦ hp.1)).mul
+        ((hcont i j).comp continuous_fst.continuousOn (fun p (hp : p ∈ (U i ∩ U j) ×ˢ (Set.univ : Set SignFiber)) ↦ hp.1)).mul
           (continuous_subtype_val.comp continuous_snd).continuousOn
       exact h.congr fun p hp ↦ signAction_val (hs i j p.1 hp.1.1 hp.1.2) p.2
     coordChange_comp := by

@@ -31,7 +31,10 @@ inductive SU3k1Obj : Type
   | vac    -- (0,0) vacuum
   | fund   -- (1,0) fundamental f
   | conj   -- (0,1) conjugate f̄
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for SU3k1Obj
 
 open SU3k1Obj
 
@@ -135,7 +138,10 @@ inductive SU3k2Obj : Type
   | sym     -- (2,0) = s
   | symbar  -- (0,2) = s̄
   | adj     -- (1,1) = τ (adjoint)
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for SU3k2Obj
 
 open SU3k2Obj
 

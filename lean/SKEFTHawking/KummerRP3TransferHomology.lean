@@ -64,8 +64,7 @@ theorem projHomRP3_transferHml (n : ℕ) (h : Homology RP3top n) :
     intro w
     obtain ⟨z, rfl⟩ := Hml.mk_surjective (chainBoundary S3top) n w
     show Homology.mapInt mkRP3C n (SKEFTHawking.SingularHomologyInt.Homology.mk S3top n z) = _
-    rw [SKEFTHawking.SingularFunctorialityInt.Homology.mapInt_mk]
-    rfl
+    erw [SKEFTHawking.SingularFunctorialityInt.Homology.mapInt_mk]
   rw [hbr]
   exact projHml_transferHml n h
 

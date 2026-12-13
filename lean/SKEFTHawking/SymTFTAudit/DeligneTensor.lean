@@ -578,13 +578,13 @@ noncomputable def deligneTensorHom {X₁ X₂ Y₁ Y₂ : DeligneTensor C D k}
       simp only [HomRel.compClosure_iff_self] at h
       change (Quotient.functor (DeligneRel C D k)).map _ =
              (Quotient.functor (DeligneRel C D k)).map _
-      rw [Quotient.functor_map_eq_iff]
+      erw [Quotient.functor_map_eq_iff]
       exact DeligneRel.tens (DeligneRel.refl a) h)
     (fun a₁ a₂ b h => by
       simp only [HomRel.compClosure_iff_self] at h
       change (Quotient.functor (DeligneRel C D k)).map _ =
              (Quotient.functor (DeligneRel C D k)).map _
-      rw [Quotient.functor_map_eq_iff]
+      erw [Quotient.functor_map_eq_iff]
       exact DeligneRel.tens h (DeligneRel.refl b))
 
 /--
@@ -698,7 +698,7 @@ theorem deligne_tensorHom_comp_tensorHom
   show (Quotient.functor (DeligneRel C D k)).map _ ≫
        (Quotient.functor (DeligneRel C D k)).map _ =
        (Quotient.functor (DeligneRel C D k)).map _
-  rw [← Functor.map_comp]
+  erw [← Functor.map_comp]
   congr 1
   apply MonoidalCategory.tensorHom_comp_tensorHom
 
@@ -725,7 +725,7 @@ theorem deligne_tensorHom_def {X₁ Y₁ X₂ Y₂ : DeligneTensor C D k}
   show (Quotient.functor (DeligneRel C D k)).map _ =
        (Quotient.functor (DeligneRel C D k)).map _ ≫
        (Quotient.functor (DeligneRel C D k)).map _
-  rw [← Functor.map_comp]
+  erw [← Functor.map_comp]
   congr 1
   exact MonoidalCategory.tensorHom_def (C := FreeKLinear (C × D) k) a b
 
@@ -742,7 +742,7 @@ theorem deligne_associator_naturality
        (Quotient.functor (DeligneRel C D k)).map _ =
        (Quotient.functor (DeligneRel C D k)).map _ ≫
        (Quotient.functor (DeligneRel C D k)).map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
+  erw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
   apply MonoidalCategory.associator_naturality
 
@@ -756,7 +756,7 @@ theorem deligne_leftUnitor_naturality
        (Quotient.functor (DeligneRel C D k)).map _ =
        (Quotient.functor (DeligneRel C D k)).map _ ≫
        (Quotient.functor (DeligneRel C D k)).map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
+  erw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
   apply MonoidalCategory.leftUnitor_naturality
 
@@ -770,7 +770,7 @@ theorem deligne_rightUnitor_naturality
        (Quotient.functor (DeligneRel C D k)).map _ =
        (Quotient.functor (DeligneRel C D k)).map _ ≫
        (Quotient.functor (DeligneRel C D k)).map _
-  rw [← Functor.map_comp, ← Functor.map_comp]
+  erw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
   apply MonoidalCategory.rightUnitor_naturality
 
@@ -788,7 +788,7 @@ theorem deligne_pentagon (W X Y Z : DeligneTensor C D k) :
        (Quotient.functor (DeligneRel C D k)).map _ =
        (Quotient.functor (DeligneRel C D k)).map _ ≫
        (Quotient.functor (DeligneRel C D k)).map _
-  rw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp]
+  erw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
   apply MonoidalCategory.pentagon
 
@@ -800,7 +800,7 @@ theorem deligne_triangle (X Y : DeligneTensor C D k) :
   show (Quotient.functor (DeligneRel C D k)).map _ ≫
        (Quotient.functor (DeligneRel C D k)).map _ =
        (Quotient.functor (DeligneRel C D k)).map _
-  rw [← Functor.map_comp]
+  erw [← Functor.map_comp]
   congr 1
   apply MonoidalCategory.triangle
 
@@ -946,7 +946,7 @@ noncomputable instance instBraidedCategory : BraidedCategory (DeligneTensor C D 
          (Quotient.functor (DeligneRel C D k)).map _ =
          (Quotient.functor (DeligneRel C D k)).map _ ≫
          (Quotient.functor (DeligneRel C D k)).map _
-    rw [← Functor.map_comp, ← Functor.map_comp]
+    erw [← Functor.map_comp, ← Functor.map_comp]
     congr 1
     exact BraidedCategory.braiding_naturality_right
       (C := FreeKLinear (C × D) k) X_as f_a
@@ -959,7 +959,7 @@ noncomputable instance instBraidedCategory : BraidedCategory (DeligneTensor C D 
          (Quotient.functor (DeligneRel C D k)).map _ =
          (Quotient.functor (DeligneRel C D k)).map _ ≫
          (Quotient.functor (DeligneRel C D k)).map _
-    rw [← Functor.map_comp, ← Functor.map_comp]
+    erw [← Functor.map_comp, ← Functor.map_comp]
     congr 1
     exact BraidedCategory.braiding_naturality_left
       (C := FreeKLinear (C × D) k) f_a Z_as
@@ -973,8 +973,7 @@ noncomputable instance instBraidedCategory : BraidedCategory (DeligneTensor C D 
          (Quotient.functor (DeligneRel C D k)).map _ ≫
          (Quotient.functor (DeligneRel C D k)).map _ ≫
          (Quotient.functor (DeligneRel C D k)).map _
-    rw [← Functor.map_comp, ← Functor.map_comp,
-        ← Functor.map_comp, ← Functor.map_comp]
+    erw [← Functor.map_comp, ← Functor.map_comp]
     congr 1
     exact BraidedCategory.hexagon_forward
       (C := FreeKLinear (C × D) k) X_as Y_as Z_as
@@ -988,8 +987,7 @@ noncomputable instance instBraidedCategory : BraidedCategory (DeligneTensor C D 
          (Quotient.functor (DeligneRel C D k)).map _ ≫
          (Quotient.functor (DeligneRel C D k)).map _ ≫
          (Quotient.functor (DeligneRel C D k)).map _
-    rw [← Functor.map_comp, ← Functor.map_comp,
-        ← Functor.map_comp, ← Functor.map_comp]
+    erw [← Functor.map_comp, ← Functor.map_comp]
     congr 1
     exact BraidedCategory.hexagon_reverse
       (C := FreeKLinear (C × D) k) X_as Y_as Z_as

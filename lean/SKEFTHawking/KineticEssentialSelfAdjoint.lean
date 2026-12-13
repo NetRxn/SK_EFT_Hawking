@@ -1,5 +1,6 @@
 import SKEFTHawking.MolecularHamiltonian
 import Mathlib.Analysis.Distribution.FourierMultiplier
+import Physlib.QuantumMechanics.Operators.SelfAdjoint
 
 /-!
 # Essential self-adjointness criterion (Phase 6BB Wave 6 — discharge of `hkin`)
@@ -339,13 +340,13 @@ lemma momentumSqOperator_apply_eq (F : 𝓢(Space d, ℂ))
   rw [LinearPMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  simp [LinearPMap.comp, LinearPMap.codRestrict, LinearMap.compPMap_apply, momentumOperator_apply,
-    SchwartzSubmodule.schwartzEquiv_apply_coe]
-  congr 2
-  rw [(schwartzEquiv MeasureTheory.volume).symm_apply_eq]
-  apply Subtype.ext
-  exact (momentumOperator_apply_coe i _).trans
-    (by simp only [SchwartzSubmodule.schwartzEquiv_apply_coe]; congr 2; exact schwartzEquiv_symm_mk F _)
+  have hz : (⟨_, momentumOperator_range i (schwartzEquiv MeasureTheory.volume F)⟩ :
+      SchwartzSubmodule d) = schwartzEquiv MeasureTheory.volume (momentumCLM i F) := by
+    apply Subtype.ext
+    exact (momentumOperator_schwartzEquiv i F).trans
+      (SchwartzSubmodule.schwartzEquiv_apply_coe _).symm
+  exact (congrArg (fun z : SchwartzSubmodule d => momentumOperator i z) hz).trans
+    (momentumOperator_schwartzEquiv i (momentumCLM i F))
 
 /-! #### C3+C5 — dense range of `momentumSqOperator ± iμ`, hence essential self-adjointness. -/
 

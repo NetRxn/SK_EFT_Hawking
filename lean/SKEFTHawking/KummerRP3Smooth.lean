@@ -131,7 +131,7 @@ noncomputable instance instChartedSpaceRP3E : ChartedSpace E3 RP3E where
   chartAt p := rp3Chart p.out
   mem_chart_source p := by
     show p ∈ (rp3Chart p.out).source
-    rw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_source]
+    erw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_source]
     refine ⟨⟨p.out, mem_hemi_self p.out⟩, ?_, ?_⟩
     · rw [OpenPartialHomeomorph.subtypeRestr_source]
       exact mem_chart_source E3 p.out
@@ -160,12 +160,12 @@ theorem rp3Chart_apply_mkE (x : S3E) {s : S3E} (hs : s ∈ hemi x) :
     rp3Chart x (mkE s) = Φ x s := by
   rw [rp3Chart]
   rw [show mkE s = (fun y : ↥(hemi x) => mkE y.1) ⟨s, hs⟩ from rfl]
-  rw [OpenPartialHomeomorph.lift_openEmbedding_apply, OpenPartialHomeomorph.subtypeRestr_coe]
+  erw [OpenPartialHomeomorph.lift_openEmbedding_apply, OpenPartialHomeomorph.subtypeRestr_coe]
   rfl
 
 /-- The descended chart's source is the image of the hemisphere. -/
 theorem rp3Chart_source (x : S3E) : (rp3Chart x).source = mkE '' hemi x := by
-  rw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_source,
+  erw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_source,
     OpenPartialHomeomorph.subtypeRestr_source]
   ext p
   constructor
@@ -178,16 +178,16 @@ theorem rp3Chart_source (x : S3E) : (rp3Chart x).source = mkE '' hemi x := by
 theorem rp3Chart_symm_apply (x : S3E) {t : E3} (ht : t ∈ (rp3Chart x).target) :
     (rp3Chart x).symm t = mkE ((Φ x).symm t) := by
   have ht' : t ∈ ((Φ x).subtypeRestr (⟨⟨x, mem_hemi_self x⟩⟩ : Nonempty (hemiOpens x))).target := by
-    rw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht; exact ht
+    erw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht; exact ht
   have heq := OpenPartialHomeomorph.subtypeRestr_symm_eqOn (Φ x)
     (⟨⟨x, mem_hemi_self x⟩⟩ : Nonempty (hemiOpens x)) ht'
   rw [Function.comp_apply] at heq
-  rw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_symm, Function.comp_apply, heq]
+  erw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_symm, Function.comp_apply, heq]
 
 /-- On the descended chart's target, the sphere-inverse lands in the hemisphere. -/
 theorem rp3Chart_symm_mem_hemi (x : S3E) {t : E3} (ht : t ∈ (rp3Chart x).target) :
     (Φ x).symm t ∈ hemi x := by
-  rw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht
+  erw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_target] at ht
   have heq := OpenPartialHomeomorph.subtypeRestr_symm_eqOn (Φ x)
     (⟨⟨x, mem_hemi_self x⟩⟩ : Nonempty (hemiOpens x)) ht
   rw [Function.comp_apply] at heq
@@ -237,7 +237,7 @@ theorem contDiff_chartSymm_coe_S3E {k : WithTop ℕ∞} (x : S3E) :
 
 /-- `(rp3Chart x).target ⊆ (Φ x).target`. -/
 theorem rp3Chart_target_subset (x : S3E) : (rp3Chart x).target ⊆ (Φ x).target := by
-  rw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_target]
+  erw [rp3Chart, OpenPartialHomeomorph.lift_openEmbedding_target]
   exact OpenPartialHomeomorph.subtypeRestr_target_subset _ _
 
 /-- Hemisphere/antipode bookkeeping: `s ∈ hemi (-y) ↔ (-s) ∈ hemi y`. -/

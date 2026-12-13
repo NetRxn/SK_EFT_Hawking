@@ -142,11 +142,11 @@ theorem product_update_smul [DecidableEq (Fin N)] (f : Fin N → IntervalL2 l r)
   rw [eval_update, hcu']
   exact ((MultilinearMap.mkPiAlgebra ℂ (Fin N) ℂ).map_update_smul
     (fun j ↦ f j (x j)) i c (u (x i))).trans (by
-      simp only [MultilinearMap.mkPiAlgebra_apply, ← eval_update])
+      simp only [MultilinearMap.mkPiAlgebra_apply, ← eval_update, RingHom.id_apply])
 
 /-- Algebraic multilinearity of the actual L²-class construction. -/
 def productMultilinear (l r : ℝ) (N : ℕ) :
-    MultilinearMap ℂ (fun _ : Fin N ↦ IntervalL2 l r) (ConfigurationHilbert l r N) where
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin N ↦ IntervalL2 l r) (ConfigurationHilbert l r N) where
   toFun := product
   map_update_add' f i u v := by simpa using product_update_add f i u v
   map_update_smul' f i c u := by simpa using product_update_smul f i c u

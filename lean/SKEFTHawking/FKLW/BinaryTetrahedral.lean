@@ -543,7 +543,7 @@ are {2, 3}; for each, `gen ^ (6/p) ≠ 1` (i.e., `gen ^ 3 ≠ 1` and
 `gen ^ 2 ≠ 1` per `_cube_ne_one` and `_sq_ne_one`). -/
 theorem binaryTetrahedralElem_orderOf_eq_six :
     orderOf binaryTetrahedralElem = 6 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+  refine orderOf_eq_of_pow_and_pow_div_prime
     binaryTetrahedralElem_sixth ?_
   intro p hp hpd
   -- Primes dividing 6 are {2, 3}: case-split.
@@ -754,7 +754,7 @@ This follows from `weylElem ^ 4 = 1` together with `weylElem ^ 2 ≠ 1` via
 the only-prime-divisor-of-4-is-2 mechanism (`orderOf_eq_of_pow_and_pow_div_prime`). -/
 theorem weylElem_orderOf_eq_four :
     orderOf weylElem = 4 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num) weylElem_pow_four ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime weylElem_pow_four ?_
   intro p hp hpd
   -- Only prime dividing 4 is 2; reduce to `weylElem ^ 2 ≠ 1`.
   have hp2 : p = 2 := by
@@ -775,7 +775,7 @@ Analogous to `weylElem_orderOf_eq_four`: pow_four = 1 plus pow_two ≠ 1, with
 the only prime divisor of 4 being 2. -/
 theorem torusElem_pi_half_orderOf_eq_four :
     orderOf (torusElem (Real.pi / 2)) = 4 := by
-  refine orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+  refine orderOf_eq_of_pow_and_pow_div_prime
     torusElem_pi_half_pow_four ?_
   intro p hp hpd
   have hp2 : p = 2 := by

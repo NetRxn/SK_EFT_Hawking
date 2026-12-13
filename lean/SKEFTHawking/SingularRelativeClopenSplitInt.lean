@@ -220,7 +220,7 @@ theorem relSplitHnInt_injective {U : Set ↑X} (hU : IsClopen U) (S : Set ↑X) 
   rw [LinearMap.mem_ker] at hab
   obtain ⟨zU, rfl⟩ := Submodule.Quotient.mk_surjective _ a
   obtain ⟨zUc, rfl⟩ := Submodule.Quotient.mk_surjective _ b
-  rw [relSplitHnInt_apply] at hab
+  erw [relSplitHnInt_apply] at hab
   rw [show (Submodule.Quotient.mk zU : RelHomologyInt (restr S U) n)
         = RelHomologyInt.mk (restr S U) n zU from rfl,
     show (Submodule.Quotient.mk zUc : RelHomologyInt (restr S Uᶜ) n)

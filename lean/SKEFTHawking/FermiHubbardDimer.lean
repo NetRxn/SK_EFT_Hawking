@@ -1469,9 +1469,13 @@ theorem eigenBasis_apply {t Δ : ℝ} (h : t ≠ 0 ∨ Δ ≠ 0) (i : Fin 3) :
     eigenBasis h i =
       ![darkVecNorm t Δ, brightVecPlusNorm t Δ,
         brightVecMinusNorm t Δ] i := by
-  unfold eigenBasis eigenBasisModule
-  rw [Module.Basis.coe_toOrthonormalBasis,
-      coe_basisOfOrthonormalOfCardEqFinrank]
+  have hv : Orthonormal ℝ (eigenBasisModule h) := by
+    unfold eigenBasisModule
+    rw [coe_basisOfOrthonormalOfCardEqFinrank]
+    exact eigenvector_triple_orthonormal h
+  refine (congrFun (Module.Basis.coe_toOrthonormalBasis (eigenBasisModule h) hv) i).trans ?_
+  unfold eigenBasisModule
+  rw [coe_basisOfOrthonormalOfCardEqFinrank]
 
 /-- **W6B-B2 (eigenBasis_zero).** The zeroth basis vector is
 `darkVecNorm`. -/

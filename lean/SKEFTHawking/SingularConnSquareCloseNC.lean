@@ -19,6 +19,7 @@ import SKEFTHawking.SingularRcapCoverAgree
 import SKEFTHawking.SingularMvDeltaPartition
 import SKEFTHawking.SingularConnSquareLHSPairing
 import SKEFTHawking.SingularConnSquareCloseChainMap
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.F (w₂-foundation, PD6f-c4-NC) — non-circular connecting-square closure (WIP)
@@ -1719,7 +1720,7 @@ theorem repartition_subspaceChains {A B S : Set ↑X} {n : ℕ}
     refine SingularExcision.mem_smallChains_of_support (fun τ hτ => ?_)
     have hτAB : τ ∈ (chainIncl A n cA).support ∪ (chainIncl B n cB).support :=
       Finsupp.support_add hτ
-    have hτS : Set.range (X.toSSetObjEquiv (Opposite.op (SimplexCategory.mk n)) τ) ⊆ S :=
+    have hτS : Set.range (X.toSSetObjEquivStd (Opposite.op (SimplexCategory.mk n)) τ) ⊆ S :=
       SingularExcision.range_of_mem_subspaceChains hS hτ
     rcases Finset.mem_union.1 hτAB with hA | hB
     · exact ⟨A ∩ S, Set.mem_insert _ _,
@@ -2788,8 +2789,10 @@ theorem fact_i_n2_kill {U V LU LV : Set ↑X} (hU : IsOpen U) (hV : IsOpen V)
   obtain ⟨D, ρ, hρ, heq⟩ :=
     fund_pair_three_set_rel_comparison_free (S := LUᶜ ∪ LVᶜ) (k := N + 1) (m := p + 1)
       (hU.union hV) z₀ hz₀ K₁ hK₁S μ jF f₁ f₂ f₃
-      (SingularMayerVietoris.subspaceChains_mono (fun _ hx => Or.inr hx.2) _ hf₁)
-      (SingularMayerVietoris.subspaceChains_mono (fun _ hx => Or.inl hx.2) _ hf₂)
+      (SingularMayerVietoris.subspaceChains_mono
+        (show U ∩ LVᶜ ⊆ LUᶜ ∪ LVᶜ from Set.inter_subset_right.trans Set.subset_union_right) _ hf₁)
+      (SingularMayerVietoris.subspaceChains_mono
+        (show V ∩ LUᶜ ⊆ LUᶜ ∪ LVᶜ from Set.inter_subset_right.trans Set.subset_union_left) _ hf₂)
       hIsplit F₂ η₂ a₂ heq₂ ha₂ hF₂bd
   -- the uncast ∂c-legs: u ∈ C(LUᶜ) collects Sd^μ∂fund₁ + ∂f₂ + aFamb; w ∈ C(LVᶜ) collects ∂f₁ + bFamb
   have hbdIsplit := congrArg (chainBoundary X (N + 1 + (p + 1))) hIsplit
@@ -3856,7 +3859,8 @@ theorem subHomConnecting_openDuality {N p : ℕ} {U V : Set ↑X} (hU : IsOpen U
           g_rep hgg hKeq (infCompact_compl_legSplit hU hV K)
           (SingularSubHomologyMV.cover_preimage U V hU hV)
           zc0 hzc0 zA zB hcyc hpart hzBmem _ _
-          (chainIncl_seam_boundaryExtract (fun x hx => Or.inl hx.1) (fun q => Iff.rfl))
+          (chainIncl_seam_boundaryExtract (show U ∩ V ⊆ U ∪ V from
+            Set.inter_subset_left.trans Set.subset_union_left) (fun q => Iff.rfl))
           _ hF₂mem' η₂' a₂' heq₂' ha₂' hF₂bd'
           jF aF bF hFsplit hbFmem β
       -- SUN FACT (ii) — the rcap fact: ⟨pullbackCochain (U∩V) g_rep↾, R_sub⟩ =

@@ -147,7 +147,7 @@ theorem qThickEquiv_incl_single (c : EIndex) :
         (Homology.mapInt qInclC 1 (Homology.mapInt (seamToQImageC c) 1 genRP3Class))
       = Homology.mapInt (seamToQImageC c) 1 genRP3Class := by
     rw [LinearEquiv.symm_apply_eq, LinearEquiv.ofBijective_apply]
-  rw [h2, homologyCongrInt_apply, ← LinearMap.comp_apply, ← Homology.mapInt_comp,
+  erw [h2, homologyCongrInt_apply, ← LinearMap.comp_apply, ← Homology.mapInt_comp,
     qImageHomeo_symm_comp_seam]
 
 /-! ## §3. The deck row -/

@@ -155,7 +155,7 @@ def seamTransport (n : ℕ) :
     Homology (sub (X := sub (X := TopCat.of TorusFour) ((fixedSet : Set TorusFour)ᶜ))
       ((Subtype.val : ↥((fixedSet : Set TorusFour)ᶜ) → TorusFour) ⁻¹' (thickA ∩ ballsV))) n
       ≃ₗ[ℤ] Homology (sub (X := TopCat.of TorusFour) (thickA ∩ ballsV)) n :=
-  homeoHomologyEquivInt (subSubHomeo (fun _ hy => thickA_subset_fixedCompl hy.1)) n
+  homeoHomologyEquivInt (subSubHomeo (Set.inter_subset_left.trans thickA_subset_fixedCompl)) n
 
 /-! ## §3. `Hₚ(T⁴°;ℤ) = 0` for `p ≥ 4` -/
 

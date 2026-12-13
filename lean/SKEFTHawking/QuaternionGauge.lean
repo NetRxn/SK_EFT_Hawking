@@ -48,7 +48,7 @@ theorem quaternion_norm_mul (a1 b1 c1 d1 a2 b2 c2 d2 : ℝ)
     (a1*b2 + b1*a2 + c1*d2 - d1*c2)^2 +
     (a1*c2 - b1*d2 + c1*a2 + d1*b2)^2 +
     (a1*d2 + b1*c2 - c1*b2 + d1*a2)^2 = 1 := by
-  linear_combination' h1 * h2
+  linear_combination (a2^2 + b2^2 + c2^2 + d2^2) * h1 + h2
 
 /-
 Quaternion multiplication is associative — follows from matrix
@@ -75,7 +75,7 @@ theorem quaternion_conjugate_inverse (a b c d : ℝ)
     a*(-b) + b*a + c*(-d) - d*(-c) = 0 ∧
     a*(-c) - b*(-d) + c*a + d*(-b) = 0 ∧
     a*(-d) + b*(-c) - c*(-b) + d*a = 0 := by
-  exact ⟨ by linear_combination' h, by ring, by ring, by ring ⟩
+  exact ⟨ by linear_combination h, by ring, by ring, by ring ⟩
 
 /-
 ═══════════════════════════════════════════════════════════════

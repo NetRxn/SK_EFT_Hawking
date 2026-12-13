@@ -45,7 +45,8 @@ theorem wittCocycle_cocycle_mem (x y z : WittAlgebra) :
   have s2 := wittCocycleAux_skew y (wittBracketAux x z)
   have s3 : wittCocycleAux (wittBracketAux x z) y
       = - wittCocycleAux (wittBracketAux z x) y := by
-    rw [wittBracket_skew x z, map_neg, LinearMap.neg_apply]
+    rw [wittBracket_skew x z, map_neg]
+    rfl
   linear_combination s1 - hcyc - s2 + s3
 
 /-- `wittCocycle` as an element of the 2-cochain space (it is alternating). -/

@@ -85,7 +85,7 @@ theorem genRP3_cycle :
       = mapChainInt mkRP3C 1 (Finsupp.single genS3Simplex 1) := by
     rw [mapChainInt_single]
     rfl
-  rw [h1, chainBoundary_mapChainInt, boundary_genS3, map_sub, mapChainInt_single,
+  erw [h1, chainBoundary_mapChainInt, boundary_genS3, map_sub, mapChainInt_single,
     mapChainInt_single, mapSimplex_constSimplex, mapSimplex_constSimplex]
   have h2 : (mkRP3C (negS3 basePt) : RP3) = mkRP3C basePt := mkRP3_neg basePt
   rw [h2, sub_self]
@@ -138,7 +138,7 @@ theorem rp3H1_generator_pin :
           - Finsupp.single (constSimplex (X := S3top) basePt 0) 1, bd_mem_Bmod⟩ := rfl
   rw [h2, psiB_spec _ (-(Finsupp.single (constSimplex (X := S3top) basePt 0) (1 : ℤ))) ?hD]
   case hD =>
-    rw [map_neg, SKEFTHawking.SingularInvolutionSmithInt.diffChain_single,
+    erw [map_neg, SKEFTHawking.SingularInvolutionSmithInt.diffChain_single,
       mapSimplex_constSimplex]
     show _ = Finsupp.single (constSimplex (X := S3top) (negS3 basePt) 0) (1 : ℤ)
         - Finsupp.single (constSimplex (X := S3top) basePt 0) 1

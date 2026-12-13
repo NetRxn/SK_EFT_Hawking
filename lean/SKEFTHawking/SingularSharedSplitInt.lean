@@ -22,6 +22,7 @@ Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`/`native_deci
 import Mathlib
 import SKEFTHawking.SingularCoverFineSplitInt
 import SKEFTHawking.SingularExcisionIsoInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open SKEFTHawking.SingularHomologyInt
@@ -57,10 +58,10 @@ theorem repartition_subspaceChainsInt {A B S : Set ↑X} {n : ℕ}
     refine Submodule.sum_mem _ (fun τ hτ => ?_)
     have hτAB : τ ∈ (chainIncl A n cA).support ∪ (chainIncl B n cB).support :=
       Finsupp.support_add (by rw [← hc]; exact hτ)
-    have hτS : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ S :=
+    have hτS : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ S :=
       range_of_mem_subspaceChainsInt hS hτ
     have hsingle : ∀ {T : Set ↑X},
-        Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) τ) ⊆ T →
+        Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) ⊆ T →
         Finsupp.single τ (c τ) ∈ subspaceChainsInt T n := fun hT =>
       mem_subspaceChainsInt_of_support (fun σ hσ => by
         rcases Finset.mem_singleton.1 (Finsupp.support_single_subset hσ) with rfl

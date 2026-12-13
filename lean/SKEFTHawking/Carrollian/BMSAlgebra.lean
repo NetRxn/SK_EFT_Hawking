@@ -136,26 +136,26 @@ def bmsBracketFun (x y : BMSAlgebra) : BMSAlgebra :=
 theorem bmsBracketFun_addLeft (a b c : BMSAlgebra) :
     bmsBracketFun (a + b) c = bmsBracketFun a c + bmsBracketFun b c := by
   refine Prod.ext ?_ ?_
-  · simp only [bmsBracketFun, fst_add, map_add, LinearMap.add_apply]
-  · simp only [bmsBracketFun, fst_add, snd_add, map_add, LinearMap.add_apply]; abel
+  · simp only [bmsBracketFun, ↓fst_add, map_add, LinearMap.add_apply]
+  · simp only [bmsBracketFun, ↓fst_add, ↓snd_add, map_add, LinearMap.add_apply]; abel
 
 theorem bmsBracketFun_smulLeft (r : ℝ) (a b : BMSAlgebra) :
     bmsBracketFun (r • a) b = r • bmsBracketFun a b := by
   refine Prod.ext ?_ ?_
-  · simp only [bmsBracketFun, fst_smul, LinearMap.map_smul₂]
-  · simp only [bmsBracketFun, fst_smul, snd_smul, map_smul, LinearMap.smul_apply, smul_sub]
+  · simp only [bmsBracketFun, ↓fst_smul, LinearMap.map_smul₂]
+  · simp only [bmsBracketFun, ↓fst_smul, ↓snd_smul, map_smul, LinearMap.smul_apply, smul_sub]
 
 theorem bmsBracketFun_addRight (a b c : BMSAlgebra) :
     bmsBracketFun a (b + c) = bmsBracketFun a b + bmsBracketFun a c := by
   refine Prod.ext ?_ ?_
-  · simp only [bmsBracketFun, fst_add, map_add, LinearMap.add_apply]
-  · simp only [bmsBracketFun, fst_add, snd_add, map_add, LinearMap.add_apply]; abel
+  · simp only [bmsBracketFun, ↓fst_add, map_add, LinearMap.add_apply]
+  · simp only [bmsBracketFun, ↓fst_add, ↓snd_add, map_add, LinearMap.add_apply]; abel
 
 theorem bmsBracketFun_smulRight (r : ℝ) (a b : BMSAlgebra) :
     bmsBracketFun a (r • b) = r • bmsBracketFun a b := by
   refine Prod.ext ?_ ?_
-  · simp only [bmsBracketFun, fst_smul, snd_smul, map_smul]
-  · simp only [bmsBracketFun, fst_smul, snd_smul, map_smul, LinearMap.smul_apply, smul_sub]
+  · simp only [bmsBracketFun, ↓fst_smul, ↓snd_smul, map_smul]
+  · simp only [bmsBracketFun, ↓fst_smul, ↓snd_smul, map_smul, LinearMap.smul_apply, smul_sub]
 
 /-- The BMS₃ semidirect bracket as an ℝ-bilinear map:
 `[(X,α),(Y,β)] = ([X,Y]_W, X·β − Y·α)`. -/
@@ -199,7 +199,7 @@ theorem bmsBracket_leibniz (x y z : BMSAlgebra) :
   apply Prod.ext
   · simp only [bmsBracketAux_apply, fst_add]
     exact wittMul_leibniz x.1 y.1 z.1
-  · simp only [bmsBracketAux_apply, snd_add, map_sub]
+  · simp only [↓bmsBracketAux_apply, ↓snd_add, map_sub]
     rw [superAction_leibniz x.1 y.1 z.2, superAction_leibniz x.1 z.1 y.2,
         superAction_leibniz y.1 z.1 x.2]
     abel
@@ -233,8 +233,8 @@ supertranslations. -/
 theorem bmsL_bmsT (m n : ℤ) : ⁅bmsL m, bmsT n⁆ = ((m : ℝ) - n) • bmsT (m + n) := by
   rw [bracket_def]
   apply Prod.ext
-  · simp only [bmsBracketAux_apply, bmsL, bmsT, map_zero, fst_smul, smul_zero]
-  · simp only [bmsBracketAux_apply, bmsL, bmsT, snd_smul, map_zero, sub_zero,
+  · simp only [↓bmsBracketAux_apply, bmsL, bmsT, map_zero, ↓fst_smul, smul_zero]
+  · simp only [↓bmsBracketAux_apply, bmsL, bmsT, ↓snd_smul, map_zero, sub_zero,
       superAction_L_T]
 
 /-- **Non-vacuity pin** (`norm_num`-backed): `[L₁, T₋₁] = 2 T₀`. -/

@@ -85,6 +85,7 @@ theorem relIncl_injective_of_setEq {X : TopCat} {S T : Set ↑X} (hST : S ⊆ T)
     Function.Injective (relIncl hST n) :=
   Function.LeftInverse.injective (relIncl_leftInverse hST hTS n)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The Mayer–Vietoris union step of the existence induction** (Hatcher 3.27(b)): if `A`, `B` are
 closed, `A ∩ B` is determined-by-points, and both `A`, `B` have a fundamental class, then so does
 `A ∪ B`. The two classes `αA`, `αB` restrict to the *same* generator at each point of `A ∩ B`, so they

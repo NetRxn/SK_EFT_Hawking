@@ -241,6 +241,7 @@ noncomputable def symmBorTethered {b : Bordism (I.prod (𝓡∂ 1)) s t}
     glueτ := fun x => β.glueσ ((Homeomorph.setCongr (compl_compl β.real.U)) x)
     chartQ := β.chartQ }
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`negBor` TETHERED** — the doubling op `(M,σ̄) ⊔ (M,σ) → ∅`. Same cylinder membrane
 `Q = Σ_σ × [0,1]` embedded into `W = s.M × [0,1]` by `σ.emb × id`; the σ-end is the WHOLE boundary
 (`U = univ`), so the glue routes both slices through `(doublingBordism s).e` and the τ-end is empty. -/
@@ -310,6 +311,7 @@ noncomputable def negBorTethered (prov : CharPairWProviderPerOp I k) (σ : CharP
       show ChartedSpace MembraneModel (↑(TopCat.of σ.surf.M) × ↑(TopCat.of unitInterval))
       infer_instance }
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`unitBor` TETHERED** — the `σ ⊔ ∅ → σ` unit, twisted cylinder `Q = Σ_{σ⊔∅} × [0,1]` embedded
 into `W = (s.M ⊕ ∅) × [0,1]` by `(σ⊔∅).emb × id`; the τ-end is retargeted through the sum-with-empty
 homeomorphism, matching the mapping cylinder's `φ.symm` slice. -/

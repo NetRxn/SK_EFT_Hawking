@@ -44,7 +44,7 @@ theorem exists_relCochain_of_functional {n : ℕ} (φ : RelativeChain S n →ₗ
   obtain ⟨f, hf⟩ := SingularUniversalCoeff.exists_cochain_of_functional ψ
   have hfrel : f ∈ relCochains S n := by
     intro c hc
-    rw [hf, hψ, LinearMap.comp_apply]
+    rw [hf, hψ]
     show φ (Submodule.Quotient.mk c) = 0
     rw [(Submodule.Quotient.mk_eq_zero _).2 hc]
     exact map_zero φ
@@ -52,7 +52,7 @@ theorem exists_relCochain_of_functional {n : ℕ} (φ : RelativeChain S n →ₗ
   ext q
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   show relKronecker S ⟨f, hfrel⟩ (RelativeChain.mk S n c) = φ (RelativeChain.mk S n c)
-  rw [relKronecker_mk, hf, hψ, LinearMap.comp_apply]
+  rw [relKronecker_mk, hf, hψ]
   rfl
 
 /-- **The relative Kronecker pairing is non-degenerate in the homology argument** (relative universal

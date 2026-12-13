@@ -157,7 +157,10 @@ SU(2)_1 is modular (det(S) != 0).
 -/
 theorem su2k1_modular : su2k1_data.modular := by
   unfold PreModularData.modular su2k1_data; norm_num;
-  grind +suggestions
+  rw [Matrix.det_fin_two]
+  norm_num
+  have h : 0 < (Real.sqrt 2)⁻¹ := by positivity
+  nlinarith
 
 /-
 SU(2)_2 is modular (det(S) != 0).

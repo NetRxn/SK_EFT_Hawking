@@ -156,6 +156,7 @@ noncomputable def disjointSumHnEquiv :
     (splitHnEquiv (X := sumSpace Q₁ Q₂) (U := rangeInlSet Q₁ Q₂)
       ⟨isClosed_range_inl, isOpen_range_inl⟩ 1)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The additivity in coordinates**: the forward map sends `(w₁, w₂)` to `inl₊ w₁ + inr₊ w₂`, the
 pushforwards of the two summand classes through the summand inclusions. -/
 theorem disjointSumHnEquiv_apply (w₁ : Homology Q₁ 1) (w₂ : Homology Q₂ 1) :
@@ -459,6 +460,7 @@ theorem sum_srcEquiv_symm (d₁ : GeoRealizationTied Sσ₁ Sτ₁ bσ₁ bτ₁
 the two components' `transportedBInc`s, regrouped and de-reindexed (the exact shape of the tied
 `charPairAddBorTied`'s `bInc`). -/
 
+set_option backward.isDefEq.respectTransparency false in
 theorem sum_transportedBInc (d₁ : GeoRealizationTied Sσ₁ Sτ₁ bσ₁ bτ₁)
     (d₂ : GeoRealizationTied Sσ₂ Sτ₂ bσ₂ bτ₂) :
     transportedBInc (GeoRealizationTied.sum d₁ d₂).toData
@@ -515,6 +517,7 @@ theorem sum_transportedBInc (d₁ : GeoRealizationTied Sσ₁ Sτ₁ bσ₁ bτ�
     rw [Pi.zero_apply, zero_add]
     congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE KERNEL IDENTITY** — the sum membrane's computed Taylor-leg submodule lands EXACTLY on the
 tied `charPairAddBorTied`'s `hmeta` submodule: the block Lagrangian of the two components' kernels,
 regrouped (`sumSumSumComm`) and de-reindexed (`sumCongr finSumFinEquiv`). Never a free submodule. -/

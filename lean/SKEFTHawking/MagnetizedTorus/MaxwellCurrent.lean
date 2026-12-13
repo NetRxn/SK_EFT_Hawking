@@ -27,8 +27,10 @@ private theorem flux_c1 (a : tests) : ContDiff ℝ 1 (flux a) :=
   (contDiff_fst.pow 2).mul (a.property.1.pow 2)
 
 private theorem flux_compact (a : tests) : HasCompactSupport (flux a) := by
-  apply HasCompactSupport.mul_left
-  simpa only [pow_two, Pi.mul_def] using (HasCompactSupport.mul_left (f := a.val) a.property.2)
+  have h : HasCompactSupport (fun p => a.val p ^ 2) := by
+    simp only [pow_two]
+    exact HasCompactSupport.mul_left a.property.2
+  exact HasCompactSupport.mul_left h
 
 private def radialFlux (a : tests) (p : Plane) := fderiv ℝ (flux a) p (1, 0)
 

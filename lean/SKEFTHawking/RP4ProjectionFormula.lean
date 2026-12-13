@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.RP4SmithCochain
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.G (B-arc, M3-h) — the projection formula of the cochain Smith transfer
@@ -22,14 +23,14 @@ open SKEFTHawking.SingularFunctoriality SKEFTHawking.SingularCohomologyFunctoria
 namespace SKEFTHawking.RP4ProjectionFormula
 
 /-- The realization of the back face is the realization precomposed with the topological back
-inclusion — `toSSetObjEquiv`-naturality (`rfl`, as for `toSSetObjEquiv_face`). -/
+inclusion — naturality in finite barycentric coordinates. -/
 theorem toSSetObjEquiv_backFace {X : TopCat} {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
-    X.toSSetObjEquiv (op (SimplexCategory.mk q)) (backFace σ)
-      = (X.toSSetObjEquiv (op (SimplexCategory.mk (p + q))) σ).comp
+    X.toSSetObjEquivStd (op (SimplexCategory.mk q)) (backFace σ)
+      = (X.toSSetObjEquivStd (op (SimplexCategory.mk (p + q))) σ).comp
           ⟨_root_.stdSimplex.map (backIncl p q),
             _root_.stdSimplex.continuous_map (backIncl p q)⟩ :=
-  rfl
+  toSSetObjEquivStd_naturality (backIncl p q) σ
 
 /-- **The back faces of the two lifts are distinct**: were they equal, the two lifts would agree
 at the back-embedded barycenter, forcing them equal by covering uniqueness. -/
@@ -43,7 +44,7 @@ theorem backFace_liftPlus_ne_backFace_liftMinus {p q : ℕ}
     ((⟨_root_.stdSimplex.map (backIncl p q),
       _root_.stdSimplex.continuous_map (backIncl p q)⟩ :
         C(stdSimplex ℝ (Fin (q + 1)), stdSimplex ℝ (Fin (p + q + 1)))) (bary q)) ?_
-  have h2 := congrArg ((TopCat.of S4).toSSetObjEquiv (op (SimplexCategory.mk q))) h
+  have h2 := congrArg ((TopCat.of S4).toSSetObjEquivStd (op (SimplexCategory.mk q))) h
   rw [toSSetObjEquiv_backFace, toSSetObjEquiv_backFace] at h2
   exact congrFun (congrArg DFunLike.coe h2) (bary q)
 

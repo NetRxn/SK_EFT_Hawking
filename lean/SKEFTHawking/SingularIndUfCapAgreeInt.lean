@@ -14,6 +14,7 @@ import Mathlib
 import SKEFTHawking.SingularEuclideanCapIsoInt
 import SKEFTHawking.SingularCapIndUfBridgeInt
 import SKEFTHawking.SingularRelativeCohomologyMVConnectingInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open SKEFTHawking.SingularHomologyInt
@@ -44,7 +45,7 @@ theorem capInt_indUf_eq_on_subspaceVInt {U V : Set ↑X} {k m : ℕ}
     show (indUf U k gc - gc) (simplexIncl V k τ) = 0
     rw [Pi.sub_apply, indUf_apply]
     split_ifs with hU
-    · have hUV : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk k)) (simplexIncl V k τ)) ⊆ U ∩ V :=
+    · have hUV : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk k)) (simplexIncl V k τ)) ⊆ U ∩ V :=
         Set.subset_inter hU (range_simplexIncl_subsetInt V τ)
       have hg0 : gc (simplexIncl V k τ) = 0 := by
         have hmem : Finsupp.single (simplexIncl V k τ) (1 : ℤ) ∈ subspaceChainsInt (U ∩ V) k :=

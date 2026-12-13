@@ -189,7 +189,10 @@ theorem z16_not_continuous_phase_remnant :
     are exactly `(4 choose 2) = 6` modes (Diakonov 2011, Vladimirov-Diakonov 2012). -/
 inductive ADWGoldstoneMode : Type
   | omega01 | omega02 | omega03 | omega12 | omega13 | omega23
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for ADWGoldstoneMode
 
 /-- Spin assignment for ADW Goldstones. All six are spin-2 modes
     (Lorentz tensor index pair, eaten by spin connection `ω_μ^{ab}`

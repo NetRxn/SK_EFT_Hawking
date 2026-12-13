@@ -35,7 +35,6 @@ theorem euclIncl_norm (v : EuclideanSpace ℝ (Fin 3)) : ‖euclIncl v‖ = ‖v
     EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_five, Fin.sum_univ_three]
   simp only [euclIncl_ofLp, Real.norm_eq_abs]
   norm_num
-  rfl
 
 /-- The zero-extension is additive. -/
 theorem euclIncl_add (u v : EuclideanSpace ℝ (Fin 3)) :

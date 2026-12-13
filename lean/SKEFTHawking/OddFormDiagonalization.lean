@@ -166,7 +166,7 @@ theorem pmDiagonal_sum_eq {n : ℕ} (d : Fin n → ℤ) (hd : ∀ i, d i = 1 ∨
     simp
   have hcard : (Finset.univ.filter (fun i => d i = 1)).card
       + (Finset.univ.filter (fun i => ¬ (d i = 1))).card = n := by
-    rw [Finset.filter_card_add_filter_neg_card_eq_card]; simp
+    rw [Finset.card_filter_add_card_filter_not]; simp
   rw [h1, h2]
   omega
 

@@ -231,10 +231,8 @@ theorem trace_mul_proj_le {A : Matrix ι ι ℂ} (hA : A.IsHermitian) {P : Matri
     conv_lhs => rw [hAspec]
     have hcyc : (P * ((↑U : Matrix ι ι ℂ) * D * star (↑U : Matrix ι ι ℂ))).trace
         = (Q * D).trace := by
-      rw [hQ, show P * ((↑U : Matrix ι ι ℂ) * D * star (↑U : Matrix ι ι ℂ))
-          = (P * ↑U * D) * star (↑U : Matrix ι ι ℂ) from by noncomm_ring,
-        Matrix.trace_mul_comm]
-      congr 1; noncomm_ring
+      rw [hQ, ← mul_assoc P, Matrix.trace_mul_comm]
+      simp only [mul_assoc]
     rw [hcyc, Matrix.trace, Complex.re_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Matrix.diag_apply, hD, Matrix.mul_diagonal, Function.comp_apply,
@@ -275,7 +273,7 @@ theorem exists_proj_trace_eq {A : Matrix ι ι ℂ} (hA : A.IsHermitian) (k : �
   set P : Matrix ι ι ℂ := (↑U : Matrix ι ι ℂ) * Dind * star (↑U : Matrix ι ι ℂ) with hP
   have hDindH : Dind.IsHermitian := by
     rw [hDind, Matrix.IsHermitian, Matrix.diagonal_conjTranspose]
-    congr 1; funext j; simp [Complex.conj_ofReal]
+    congr 1
   have hUss : star (↑U : Matrix ι ι ℂ) * (↑U : Matrix ι ι ℂ) = 1 := (Unitary.mem_iff.mp U.2).1
   have hUss' : (↑U : Matrix ι ι ℂ) * star (↑U : Matrix ι ι ℂ) = 1 := (Unitary.mem_iff.mp U.2).2
   have hPh : P.IsHermitian := by

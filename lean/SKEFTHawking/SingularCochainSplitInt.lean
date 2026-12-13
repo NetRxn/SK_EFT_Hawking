@@ -25,6 +25,7 @@ Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`/`native_deci
 import Mathlib
 import SKEFTHawking.SingularEuclideanCapIsoInt
 import SKEFTHawking.SingularRelativeCohomologyMVConnectingInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 open scoped Classical
 open CategoryTheory Opposite
@@ -80,9 +81,9 @@ theorem cochainSplitInt_compl_mem_relCochainsInt (U V : Set ↑X) (n : ℕ) (ω 
         · have hcU : cochainSplitInt U n ω (simplexIncl V n τ) = 0 := if_pos hin
           rw [hcU, sub_zero]
           obtain ⟨τ'', hτ''⟩ := hin
-          have hsubV : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ V := by
+          have hsubV : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ V := by
             rw [simplexIncl_range_subset_iff V V τ]; exact fun x _ => x.2
-          have hsubU : Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ U := by
+          have hsubU : Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) (simplexIncl V n τ)) ⊆ U := by
             rw [← hτ'', simplexIncl_range_subset_iff U U τ'']; exact fun x _ => x.2
           have hmem : Finsupp.single (simplexIncl V n τ) (1 : ℤ) ∈ subspaceChainsInt (U ∩ V) n :=
             single_mem_subspaceChainsInt_of_subordinate (Set.subset_inter hsubU hsubV)
@@ -142,10 +143,10 @@ theorem indUf_eq_cochainSplitInt (U : Set ↑X) (n : ℕ) (ω : SingularCochainI
   apply propext
   constructor
   · intro h
-    refine ⟨((sub U).toSSetObjEquiv (op (SimplexCategory.mk n))).symm
-        ⟨fun x => ⟨(X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) x, h ⟨x, rfl⟩⟩,
-          (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ).continuous.subtype_mk _⟩, ?_⟩
-    apply (X.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+    refine ⟨((sub U).toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
+        ⟨fun x => ⟨(X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) x, h ⟨x, rfl⟩⟩,
+          (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ).continuous.subtype_mk _⟩, ?_⟩
+    apply (X.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
     rw [SKEFTHawking.SingularExcision.toSSetObjEquiv_simplexIncl, Equiv.apply_symm_apply]
     ext x
     rfl

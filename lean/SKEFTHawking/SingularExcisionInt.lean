@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularSubdivisionInt
 import SKEFTHawking.SingularExcision
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # The signed **integral** small-chains theorem (toward integral singular excision)
@@ -209,7 +210,7 @@ theorem exists_iterate_subordinateInt {n : ℕ}
     ∃ m, ∀ τ ∈ ((⇑(singularSdInt X n))^[m] (Finsupp.single σ 1)).support,
       IsSubordinate 𝒰 τ := by
   classical
-  set f := X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ with hfdef
+  set f := X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ with hfdef
   have hopen : ∀ U : ↥𝒰, IsOpen (f ⁻¹' interior (U : Set X)) :=
     fun U => isOpen_interior.preimage f.continuous
   have hcover : (Set.univ : Set ↥(stdSimplex ℝ (Fin (n + 1)))) ⊆

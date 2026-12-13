@@ -185,6 +185,7 @@ noncomputable def restrictHomologyToSetInt (K : Set ↑X) (n : ℕ) :
 
 omit [T2Space ↑X] in
 omit [T2Space ↑X] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **Restriction to a set then to a point equals restriction to the point** (integral): for `y ∈ K`,
 `ρ_y = restrictToPointInt hy ∘ ρ_K` (`homProjInt` naturality under `relInclInt`). Integral mirror of
 `SingularFundamentalClass.restrictToPoint_restrictHomologyToSet`. -/
@@ -252,6 +253,7 @@ theorem localIsoCompl_eq_oneInt {M : Type} [TopologicalSpace M] [T1Space M]
 
 /-! ## §7. The point-stage hit (B4c surjectivity ingredient) -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **A point-stage class whose `D⁰`-image has augmentation `1`** (integral, `m = 2`): for a fundamental
 cycle `z₀` restricting to the local generator at `x₀ ∈ W`, some compactly-supported cohomology class `β`
 has `ε̄(D⁰_W β) = 1`. The `D⁰`-surjectivity witness. The flip's freeness prereqs `[Free H₃(M|x₀)]` +

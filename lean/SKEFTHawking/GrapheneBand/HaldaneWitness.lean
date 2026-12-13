@@ -933,10 +933,12 @@ theorem rawCurl_topo (k : Torus 4 4) :
     rawCurl 4 4 (linkOfFrame haldaneFrameTopo.toAdmissibleBandFrame) k
       = (hLink 1 0 k).arg + (hLink 1 1 (shift 4 4 0 k)).arg
         - (hLink 1 0 (shift 4 4 1 k)).arg - (hLink 1 1 k).arg := by
-  unfold rawCurl haldaneFrameTopo
-  rw [linkArg_blochFrameOfD, linkArg_blochFrameOfD, linkArg_blochFrameOfD,
-    linkArg_blochFrameOfD]
-  rfl
+  have arg_eq (μ : Fin 2) (x : Torus 4 4) :
+      linkArg 4 4 (linkOfFrame haldaneFrameTopo.toAdmissibleBandFrame) μ x =
+        (hLink 1 μ x).arg :=
+    linkArg_blochFrameOfD (haldaneD44 1) haldane1_pos haldane1_link_ne μ x
+  exact congrArg₂ (· - ·) (congrArg₂ (· - ·)
+    (congrArg₂ (· + ·) (arg_eq 0 k) (arg_eq 1 _)) (arg_eq 0 _)) (arg_eq 1 k)
 
 /-! #### Per-link argument brackets (32 links, four sector cells) -/
 

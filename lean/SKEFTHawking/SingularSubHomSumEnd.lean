@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularOpenDualityMVSquare
 import SKEFTHawking.SingularH0PathConnected
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.F (w₂-foundation, G1 PD track A) — the `H₀` Mayer–Vietoris end exactness
@@ -67,7 +68,7 @@ theorem homOfSubset_h0Class {K K' : Set ↑X} (h : K ⊆ K') (c : SingularChain 
 `mapSimplex` analogue of `mapSimplex_const` (post-composing a constant map is constant). -/
 theorem mapSimplex_constSimplex {Y Z : TopCat} (φ : C(↑Y, ↑Z)) (b : ↑Y) (k : ℕ) :
     mapSimplex φ (constSimplex b k) = constSimplex (φ b) k := by
-  apply (Z.toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply (Z.toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   rw [mapSimplex, constSimplex, constSimplex, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
     Equiv.apply_symm_apply]
   exact ContinuousMap.ext fun t => rfl

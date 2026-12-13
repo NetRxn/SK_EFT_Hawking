@@ -124,17 +124,16 @@ theorem ofCoeff_mem (v : Idx → F2) : ofCoeff v ∈ A1Span := by
 
 theorem coeffL_ofCoeff (v : Idx → F2) : coeffL (ofCoeff v) = v := by
   funext k
-  simp only [coeffL, ofCoeff, LinearMap.coe_mk, AddHom.coe_mk, Matrix.sum_apply,
-    Matrix.smul_apply, smul_eq_mul, Lmat_col0]
-  simp [Finset.sum_ite_eq]
+  change (∑ a, v a • Lmat a) k 0 = v k
+  simp [Matrix.sum_apply, Lmat_col0]
 
 theorem ofCoeff_coeffL : ∀ M ∈ A1Span, ofCoeff (coeffL M) = M := by
   intro M hM
   induction hM using Submodule.span_induction with
   | mem x hx =>
       obtain ⟨a, rfl⟩ := hx
-      simp only [coeffL, ofCoeff, LinearMap.coe_mk, AddHom.coe_mk, Lmat_col0]
-      simp
+      change (∑ k, Lmat a k 0 • Lmat k) = Lmat a
+      simp [Lmat_col0]
   | zero => simp
   | add x y _ _ hx hy => rw [map_add, map_add, hx, hy]
   | smul c x _ hx => rw [map_smul, map_smul, hx]

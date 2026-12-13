@@ -187,7 +187,8 @@ theorem modulate_norm (q : ℝ) (ψ : Domain l r) :
   change ‖(memL2 (modulate q ψ)).toLp _‖ = ‖(memL2 ψ).toLp _‖
   rw [Lp.norm_toLp, Lp.norm_toLp]
   congr 1
-  apply eLpNorm_congr_norm_ae
+  apply eLpNorm_congr_norm_ae (modulate q ψ).continuous.aestronglyMeasurable
+    ψ.continuous.aestronglyMeasurable
   exact Filter.Eventually.of_forall (fun x ↦ by
     change ‖phase q x * ψ x‖ = ‖ψ x‖
     rw [norm_mul, phase_norm, one_mul])
@@ -292,7 +293,7 @@ theorem toIntervalL2_norm (ψ : Domain l r) : ‖toIntervalL2 ψ‖ = ‖toL2 ψ
   change ‖((memL2 ψ).restrict (Ioo l r)).toLp _‖ = ‖(memL2 ψ).toLp _‖
   rw [Lp.norm_toLp, Lp.norm_toLp]
   congr 1
-  exact eLpNorm_restrict_eq_of_support_subset
+  exact eLpNorm_restrict_eq_of_support_subset ψ.continuous.aestronglyMeasurable
     ((subset_tsupport (ψ : ℝ → ℂ)).trans ψ.tsupport_subset)
 
 /-- Injectivity follows from support and full-line injectivity, without a restricted a.e. rule. -/

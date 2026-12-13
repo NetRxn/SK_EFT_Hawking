@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularReducedH0
 import SKEFTHawking.SingularExcision
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Reduced `H̃₀` of a two-component space (disjoint-union additivity at degree 0)
@@ -43,10 +44,10 @@ instance instPreconnectedStdSimplex (n : ℕ) :
 combinatorial heart of degree-wise disjoint-union additivity. -/
 theorem simplex_range_subset_or_compl {X : TopCat} {U : Set ↑X} (hU : IsClopen U) {n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ U ∨
-      Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ Uᶜ := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ U ∨
+      Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ Uᶜ := by
   rcases disjoint_or_subset_of_isClopen
-    (isPreconnected_range (X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ).continuous) hU with h | h
+    (isPreconnected_range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ).continuous) hU with h | h
   · exact Or.inr (Set.subset_compl_iff_disjoint_right.mpr h)
   · exact Or.inl h
 
@@ -72,10 +73,10 @@ theorem subspaceChains_sup_compl_eq_top {X : TopCat} {U : Set ↑X} (hU : IsClop
 /-- The realization of an included simplex `simplexIncl A σ'` has range inside `A`. -/
 theorem range_realize_simplexIncl {X : TopCat} (A : Set ↑X) {k : ℕ}
     (σ' : (TopCat.toSSet.obj (sub A)).obj (op (SimplexCategory.mk k))) :
-    Set.range (X.toSSetObjEquiv (op (SimplexCategory.mk k)) (simplexIncl A k σ')) ⊆ A := by
+    Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk k)) (simplexIncl A k σ')) ⊆ A := by
   rw [toSSetObjEquiv_simplexIncl]
   rintro x ⟨t, rfl⟩
-  exact (((sub A).toSSetObjEquiv (op (SimplexCategory.mk k)) σ') t).2
+  exact (((sub A).toSSetObjEquivStd (op (SimplexCategory.mk k)) σ') t).2
 
 /-- **Disjoint supports**: a chain that is both an `U`-chain and a `Uᶜ`-chain is zero — a simplex
 cannot be both `U`-valued and `Uᶜ`-valued (its image is nonempty, so cannot lie in `U ∩ Uᶜ = ∅`).
@@ -99,7 +100,7 @@ theorem subspaceChains_inf_compl_eq_bot {X : TopCat} {U : Set ↑X} (k : ℕ) :
   obtain ⟨σU, rfl⟩ := hτU
   obtain ⟨σUc, hσUc⟩ := hτUc
   obtain ⟨x, hx⟩ :=
-    Set.range_nonempty (X.toSSetObjEquiv (op (SimplexCategory.mk k)) (simplexIncl U k σU))
+    Set.range_nonempty (X.toSSetObjEquivStd (op (SimplexCategory.mk k)) (simplexIncl U k σU))
   have hxU : x ∈ U := range_realize_simplexIncl U σU hx
   have hxUc : x ∈ Uᶜ := range_realize_simplexIncl Uᶜ σUc (by rw [hσUc]; exact hx)
   exact hxUc hxU

@@ -198,6 +198,7 @@ noncomputable def legW₀ {k : ℕ} {W : Set ↑X} (hW : IsOpen W)
   relativeDualityK₀ ((↑K.1 : Set ↑X)ᶜ) W k (fundCycleW₀ hW z₀ hz₀ K)
     (fundCycleW₀_mem_W hW z₀ hz₀ K) (fundCycleW₀_boundary hW z₀ hz₀ K)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The bottom duality-leg colimit compatibility** — mirrors `legW_compat`: the restriction move,
 then the `relB` cycle swap, with the rel-homology glue done at the native `(k+0+1)`-spelling and
 transported through `castChain` once (`relB_pair_castChain`). -/

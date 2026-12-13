@@ -146,7 +146,7 @@ theorem clifford_σz_conj_σy :
         ((cliffordSU2 SKEFTHawking.σ_z SKEFTHawking.σ_z_hermitian SKEFTHawking.σ_z_trace :
           Matrix (Fin 2) (Fin 2) ℂ))⁻¹
       = -SKEFTHawking.σ_x := by
-  rw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_z_sq sigmaZ_anticomm_sigmaY, sigmaY_mul_sigmaZ,
+  erw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_z_sq sigmaZ_anticomm_sigmaY, sigmaY_mul_sigmaZ,
     smul_smul, Complex.I_mul_I, neg_one_smul]
 
 /-- First ion, `σ_y ↦ σ_z`: `C_{σx} · σ_y · C_{σx}⁻¹ = σ_z`. -/
@@ -156,7 +156,7 @@ theorem clifford_σx_conj_σy :
         ((cliffordSU2 SKEFTHawking.σ_x SKEFTHawking.σ_x_hermitian SKEFTHawking.σ_x_trace :
           Matrix (Fin 2) (Fin 2) ℂ))⁻¹
       = SKEFTHawking.σ_z := by
-  rw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_x_sq sigmaX_anticomm_sigmaY, sigmaY_mul_sigmaX,
+  erw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_x_sq sigmaX_anticomm_sigmaY, sigmaY_mul_sigmaX,
     smul_smul]
   rw [show Complex.I * (-Complex.I) = 1 by rw [mul_neg, Complex.I_mul_I, neg_neg], one_smul]
 
@@ -167,7 +167,7 @@ theorem clifford_σz_conj_σx :
         ((cliffordSU2 SKEFTHawking.σ_z SKEFTHawking.σ_z_hermitian SKEFTHawking.σ_z_trace :
           Matrix (Fin 2) (Fin 2) ℂ))⁻¹
       = SKEFTHawking.σ_y := by
-  rw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_z_sq sigmaZ_anticomm_sigmaX, sigmaX_mul_sigmaZ,
+  erw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_z_sq sigmaZ_anticomm_sigmaX, sigmaX_mul_sigmaZ,
     smul_smul]
   rw [show Complex.I * (-Complex.I) = 1 by rw [mul_neg, Complex.I_mul_I, neg_neg], one_smul]
 
@@ -178,7 +178,7 @@ theorem clifford_σy_conj_σx :
         ((cliffordSU2 SKEFTHawking.σ_y σ_y_isHermitian SKEFTHawking.σ_y_trace :
           Matrix (Fin 2) (Fin 2) ℂ))⁻¹
       = -SKEFTHawking.σ_z := by
-  rw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_y_sq sigmaY_anticomm_sigmaX, sigmaX_mul_sigmaY,
+  erw [cliffordSU2_conj _ _ _ _ SKEFTHawking.σ_y_sq sigmaY_anticomm_sigmaX, sigmaX_mul_sigmaY,
     smul_smul, Complex.I_mul_I, neg_one_smul]
 
 /-! ## 5. Conjugations in `s • pauli4 idx` form (incl. the trivial identity element) -/

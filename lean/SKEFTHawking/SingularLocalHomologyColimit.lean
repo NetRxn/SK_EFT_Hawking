@@ -23,6 +23,7 @@ open SKEFTHawking.SingularChainSupport
 
 namespace SKEFTHawking.SingularLocalHomologyColimit
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`Hᵢ(M | K)` direct-limit surjectivity** (Hatcher 3.27, step 3): every relative homology class
 `α ∈ Hₖ₊₁(M, M∖K)` is the image, under the inclusion-of-pairs map `relIncl : Hₖ₊₁(M|C) → Hₖ₊₁(M|K)`,
 of a class `β ∈ Hₖ₊₁(M, M∖C)` over a **compact neighbourhood** `C` of `K`. So `Hᵢ(M|K)` is the direct

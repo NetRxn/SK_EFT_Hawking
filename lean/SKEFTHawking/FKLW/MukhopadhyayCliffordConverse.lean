@@ -70,7 +70,7 @@ theorem isSignedPerm_of_conj_table {g : Matrix (Fin 8) (Fin 8) ℂ}
   refine ⟨hlbl.toPerm, sgn, hsgn, ?_⟩
   ext r s
   rw [htable r s]
-  simp [signedPermMatrix, hlbl.coe_toPerm]
+  simp [signedPermMatrix, hlbl.coe_toPerm] <;> rfl
 
 /-! ## 2. The Clifford-only generating set `⟨H, S, CNOT⟩` (no `CCZ`) -/
 
@@ -163,7 +163,7 @@ signed permutation matrices — the heart of the CCZ-essentiality converse. -/
 theorem cliffordWord_channelRep_signedPerm (w : FreeGroup (Fin 9)) :
     IsSignedPerm (channelRep (cliffordOnlyRho w).val) := by
   induction w using FreeGroup.induction_on with
-  | C1 =>
+  | one =>
       rw [map_one, OneMemClass.coe_one, channelRep_one]
       exact isSignedPerm_one
   | of i =>

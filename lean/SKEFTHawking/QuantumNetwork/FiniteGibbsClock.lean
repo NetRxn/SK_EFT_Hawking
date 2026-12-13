@@ -20,11 +20,9 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 theorem exp_scalar (c : ℂ) :
     NormedSpace.exp (c • (1 : Matrix ι ι ℂ)) = Complex.exp c • 1 := by
-  have h : c • (1 : Matrix ι ι ℂ) = diagonal (fun _ => c) := by
-    ext i j; simp [diagonal, one_apply]
-  rw [h, Matrix.exp_diagonal]
+  rw [Matrix.smul_one_eq_diagonal, Matrix.exp_diagonal, Matrix.smul_one_eq_diagonal]
   ext i j
-  simp [← Complex.exp_eq_exp_ℂ, diagonal, one_apply]
+  simp [← Complex.exp_eq_exp_ℂ, diagonal]
 
 theorem exp_posDef {A : Matrix ι ι ℂ} (hA : A.IsHermitian) :
     (NormedSpace.exp A).PosDef := by

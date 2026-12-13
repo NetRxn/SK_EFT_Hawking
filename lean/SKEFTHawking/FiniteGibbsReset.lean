@@ -336,6 +336,7 @@ theorem evolution_selfAdjoint (w : n → ℝ) (hw : ∀ i, 0 < w i) (hn : ∑ i,
     (γ t : ℝ) (hγ : 0 ≤ γ) (ht : 0 ≤ t) : IsSelfAdjoint (evolution w hw hn γ t hγ ht) :=
   (evolution_positive w hw hn γ t hγ ht).isSelfAdjoint
 
+set_option backward.isDefEq.respectTransparency false in
 theorem evolution_tendsto (w : n → ℝ) (hw : ∀ i, 0 < w i) (hn : ∑ i, w i = 1)
     (γ : ℝ) (hγ : 0 < γ) (z : WeightedSpace w hw) :
     Tendsto (fun t : NNReal => evolution w hw hn γ t hγ.le t.property z) atTop

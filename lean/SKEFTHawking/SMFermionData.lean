@@ -35,7 +35,10 @@ inductive SMFermion : Type where
   | L         -- lepton doublet (ν_L, e_L): (1, 2, -1/2)
   | e_R_bar   -- positron: (1, 1, 1)
   | nu_R_bar  -- right-handed neutrino: (1, 1, 0)
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for SMFermion
 
 /--
 The SM has exactly 6 Weyl fermion multiplets per generation.

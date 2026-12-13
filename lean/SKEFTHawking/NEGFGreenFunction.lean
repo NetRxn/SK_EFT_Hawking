@@ -416,7 +416,7 @@ theorem negf_spectral_sum_rule (H : Matrix m m ℂ) (hH : H.IsHermitian) {η : �
     exact (integral_const_mul (U i k * (star U) k j) _).trans
       (congrArg (fun t => U i k * (star U) k j * t) (hLor (lam k)))
   simp_rw [hentry]
-  rw [MeasureTheory.integral_finset_sum _ (fun k _ => (hcL (lam k)).const_mul _),
+  rw [MeasureTheory.integral_finsetSum _ (fun k _ => (hcL (lam k)).const_mul _),
     Finset.sum_congr rfl (fun k _ => hterm k), ← Finset.sum_mul,
     show (∑ k, U i k * (star U) k j) = (U * star U) i j from (Matrix.mul_apply ..).symm, hUs2]
   ring

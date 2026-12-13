@@ -86,7 +86,8 @@ theorem isOpenEmbedding_collarIncl {c : TorusFour} (hc : c ∈ fixedSet) :
   Topology.IsOpenEmbedding.inclusion (collarSet_subset_puncturedTorus hc) (collarSet_relopen hc)
 
 /-- The inclusion `↥shellSetE4 ↪ ExtShell` (a shell-band point is a shell point). -/
-def shellIncl : ↥shellSetE4 → ExtShell := Set.inclusion (fun _ hw => hw.1)
+def shellIncl : ↥shellSetE4 → ExtShell := Set.inclusion (show shellSetE4 ⊆ {w | (1 : ℝ) / 2 ≤ ‖w‖} from
+    fun w hw => shellSetE4_subset_ExtShell w hw)
 
 /-- `shellSetE4` is open in `ExtShell` (its trace is `{‖v‖ < 3/4}`; the `1/2 ≤ ‖v‖` half is automatic). -/
 theorem isOpen_shellSetE4_in_ExtShell : IsOpen (Subtype.val ⁻¹' shellSetE4 : Set ExtShell) := by
@@ -101,7 +102,8 @@ theorem isOpen_shellSetE4_in_ExtShell : IsOpen (Subtype.val ⁻¹' shellSetE4 : 
 /-- The inclusion `↥shellSetE4 ↪ ExtShell` is an open embedding. -/
 theorem isOpenEmbedding_shellIncl :
     Topology.IsOpenEmbedding shellIncl :=
-  Topology.IsOpenEmbedding.inclusion (fun _ hw => hw.1) isOpen_shellSetE4_in_ExtShell
+  Topology.IsOpenEmbedding.inclusion (show shellSetE4 ⊆ {w | (1 : ℝ) / 2 ≤ ‖w‖} from
+    fun w hw => shellSetE4_subset_ExtShell w hw) isOpen_shellSetE4_in_ExtShell
 
 /-- `shellSetE4` is nonempty (witness `‖·‖ = 3/5 ∈ [1/2, 3/4)`) — needed to convert the shell open
 embedding into an `OpenPartialHomeomorph` (its inverse needs a junk value off the range). -/

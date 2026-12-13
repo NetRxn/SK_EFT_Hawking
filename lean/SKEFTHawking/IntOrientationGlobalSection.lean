@@ -106,7 +106,7 @@ this definitional law is the entire content of absorbing the choice-pattern into
 theorem IntGlobalGenerator.cls_restricts (d : IntGlobalGenerator M) (z : M) :
     restrictHomologyToPointInt (X := TopCat.of M) z 4 d.cls
       = orientedLocalGenerator z (d.orient z) := by
-  rw [orientedLocalGenerator, SKEFTHawking.SingularRelHomologyInt.localGenerator, smul_symm_one,
+  erw [orientedLocalGenerator, SKEFTHawking.SingularRelHomologyInt.localGenerator, smul_symm_one,
     IntGlobalGenerator.orient, AddEquiv.symm_apply_apply]
 
 /-! ## §3. Per-ball realisability and THE DATUM at general M -/

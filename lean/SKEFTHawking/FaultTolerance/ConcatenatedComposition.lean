@@ -275,7 +275,7 @@ theorem levelFailure_hypotheses_satisfiable
     simp only [Finset.mem_map, Finset.mem_univ, Function.Embedding.coeFn_mk,
       true_and] at hp
     obtain ⟨i, rfl⟩ := hp
-    simp
+    exact fun h => Bool.false_ne_true (congrArg Prod.snd h)
   · intro L j p _
     simp
 

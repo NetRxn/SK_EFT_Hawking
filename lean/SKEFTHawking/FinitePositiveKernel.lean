@@ -34,6 +34,7 @@ def pairing (K : Matrix ι ι ℂ) (x y : ι → ℂ) : ℂ :=
     PreInnerProductSpace.Core ℂ (Coefficients hK) where
   inner := pairing K
   conj_inner_symm x y := by
+    unfold Coefficients at x y
     change star (star y ⬝ᵥ (K *ᵥ x)) = star x ⬝ᵥ (K *ᵥ y)
     rw [← star_dotProduct, star_mulVec, hK.isHermitian.eq, dotProduct_mulVec]
   re_inner_nonneg x := (hK.dotProduct_mulVec_nonneg x).1
@@ -76,7 +77,8 @@ def feature [DecidableEq ι] (i : ι) : Space K hK := mk K hK (Pi.single i 1)
 /-- Every original matrix entry is an inner product in the constructed space. -/
 theorem inner_feature [DecidableEq ι] (i j : ι) :
     ⟪feature K hK i, feature K hK j⟫_ℂ = K i j := by
-  simp [feature, inner_mk, pairing, dotProduct, mulVec, Pi.single_apply]
+  change pairing K (Pi.single i 1) (Pi.single j 1) = K i j
+  simp [pairing, dotProduct, mulVec, Pi.single_apply]
 
 /-- The quotient projection is linear. -/
 def mkLinear : Coefficients hK →ₗ[ℂ] Space K hK :=
@@ -123,7 +125,8 @@ theorem null_iff_mulVec_eq_zero [DecidableEq ι] (x : Coefficients hK) :
     apply funext
     intro i
     have hi : pairing K (Pi.single i 1) x = 0 := by
-      rw [← inner_mk K hK, hz, inner_zero_right]
+      change ⟪feature K hK i, mk K hK x⟫_ℂ = 0
+      rw [hz, inner_zero_right]
     simpa [pairing, dotProduct, Pi.single_apply] using hi
   · intro hx
     simp [pairing, hx]
@@ -284,6 +287,7 @@ def kernel (R : ReflectionData X ι) : Matrix ι ι ℂ :=
 
 /-- Reflection positivity includes Hermitian symmetry and nonnegativity for every
 complex coefficient vector, not merely nonnegative diagonal entries. -/
+@[implicit_reducible]
 def Positive (R : ReflectionData X ι) : Prop := R.kernel.PosSemidef
 
 theorem positive_iff (R : ReflectionData X ι) : R.Positive ↔
@@ -326,7 +330,8 @@ theorem twoSectorReflection_nonidentity : twoSectorReflection.theta ≠ id := by
 theorem twoSectorReflection_disjoint (i j : Fin 2) :
     twoSectorReflection.theta (twoSectorReflection.positiveSector i) ≠
       twoSectorReflection.positiveSector j := by
-  simp [twoSectorReflection]
+  change (true, i) ≠ (false, j)
+  simp
 
 /-- The reflected kernel is the previously verified nonzero degenerate kernel. -/
 theorem twoSectorReflection_kernel : twoSectorReflection.kernel = degenerate := rfl

@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularSphereHomologyInt
 import SKEFTHawking.SingularLineMinusPoint
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Integral base case: reduced `H̃₀(ℝ¹∖0; ℤ) ≅ ℤ` and `H₁(S¹; ℤ) ≅ ℤ` (brick 14e, part 2)
@@ -146,7 +147,7 @@ theorem augHInt_injective_of_contraction {U : TopCat} (H : C(↑U × unitInterva
   rw [← LinearMap.ker_eq_bot, eq_bot_iff]
   intro x hx
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [LinearMap.mem_ker] at hx
+  erw [LinearMap.mem_ker] at hx
   refine (Submodule.mem_bot _).mpr
     ((Submodule.Quotient.mk_eq_zero _).mpr (Submodule.mem_comap.mpr ?_))
   exact augmentationInt_ker_le_boundaries_of_contraction H b h0 h1 (z : SingularChainInt U 0) hx
@@ -286,7 +287,7 @@ theorem subspaceChainsInt_inf_compl_eq_bot {X : TopCat} {U : Set ↑X} (k : ℕ)
   obtain ⟨σU, rfl⟩ := hτU
   obtain ⟨σUc, hσUc⟩ := hτUc
   obtain ⟨x, hx⟩ :=
-    Set.range_nonempty (X.toSSetObjEquiv (op (SimplexCategory.mk k)) (simplexIncl U k σU))
+    Set.range_nonempty (X.toSSetObjEquivStd (op (SimplexCategory.mk k)) (simplexIncl U k σU))
   have hxU : x ∈ U := range_realize_simplexIncl U σU hx
   have hxUc : x ∈ Uᶜ := range_realize_simplexIncl Uᶜ σUc (by rw [hσUc]; exact hx)
   exact hxUc hxU

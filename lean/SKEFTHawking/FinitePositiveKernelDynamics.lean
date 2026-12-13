@@ -148,6 +148,9 @@ theorem descendUnitary_mk (L M : Coefficients hK →ₗ[ℂ] Coefficients hK)
     descendUnitary hK L M hP hInv (mk K hK x) = mk K hK (L x) :=
   descend_mk hK L _ x
 
+-- Match coefficient vectors with functions in matrix and Gram rewrites within this namespace.
+attribute [local implicit_reducible] Coefficients
+
 /-- A matrix acts on kernel coefficients independently of their derived seminorm. -/
 def coefficientMap (A : Matrix ι ι ℂ) : Coefficients hK →ₗ[ℂ] Coefficients hK :=
   A.mulVecLin
@@ -282,8 +285,8 @@ def gram (ρ : Matrix n n ℂ) : Matrix (n × n) (n × n) ℂ :=
   fun p q => ((Matrix.single q.1 q.2 1) * ρ * (Matrix.single p.1 p.2 1)ᴴ).trace
 
 theorem gram_posSemidef {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) : (gram ρ).PosSemidef := by
-  letI := Matrix.toMatrixSeminormedAddCommGroup ρ hρ
-  letI := Matrix.toMatrixInnerProductSpace ρ hρ
+  let _ := Matrix.toMatrixSeminormedAddCommGroup n ρ hρ
+  let _ := Matrix.toMatrixInnerProductSpace n ρ hρ
   exact Matrix.posSemidef_gram ℂ (fun p : n × n => Matrix.single p.1 p.2 (1 : ℂ))
 
 /-- Explicit matrix-unit Gram entries; for diagonal density the column index carries its weight. -/
@@ -305,8 +308,8 @@ theorem synth_flat (X : Matrix n n ℂ) : synth (fun p => X p.1 p.2) = X := by
 /-- The complete coefficient form equals the Gibbs-weighted observable trace. -/
 theorem pairing_gram {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (c d : n × n → ℂ) :
     pairing (gram ρ) c d = (synth d * ρ * (synth c)ᴴ).trace := by
-  letI := Matrix.toMatrixSeminormedAddCommGroup ρ hρ
-  letI := Matrix.toMatrixInnerProductSpace ρ hρ
+  let _ := Matrix.toMatrixSeminormedAddCommGroup n ρ hρ
+  let _ := Matrix.toMatrixInnerProductSpace n ρ hρ
   exact Matrix.star_dotProduct_gram_mulVec
     (fun p : n × n => Matrix.single p.1 p.2 (1 : ℂ)) c d
 

@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.SingularCapCrossProjection
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.H Track 2 — the normalization residual, collapsed to ONE classical statement
@@ -59,9 +60,9 @@ theorem endSimplex_projHom {n : ℕ} (r : unitInterval)
     endSimplex (projHom M) r σ = σ := by
   rw [endSimplex,
     show (projHom M).comp
-        (((M.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).prodMk (ContinuousMap.const _ r))
-      = (M.toSSetObjEquiv (op (SimplexCategory.mk n))) σ from ContinuousMap.ext fun a => rfl]
-  exact (M.toSSetObjEquiv (op (SimplexCategory.mk n))).symm_apply_apply σ
+        (((M.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).prodMk (ContinuousMap.const _ r))
+      = (M.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ from ContinuousMap.ext fun a => rfl]
+  exact (M.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm_apply_apply σ
 
 /-- **The endpoint map of `projHom` is the identity** (both slices `id`, pointwise). -/
 theorem endMap_projHom {n : ℕ} (r : unitInterval) (c : SingularChain M n) :

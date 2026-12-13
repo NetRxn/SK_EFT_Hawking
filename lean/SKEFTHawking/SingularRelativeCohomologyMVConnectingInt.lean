@@ -22,6 +22,7 @@ import SKEFTHawking.SingularRelativeCochainMVSurjInt
 import SKEFTHawking.SingularExcisionIsoInt
 import SKEFTHawking.SingularQCohomologyInt
 import SKEFTHawking.SingularQCohomologyExcisionInt
+import SKEFTHawking.SingularSimplexCoordinates
 
 open CategoryTheory Opposite
 open scoped Classical
@@ -104,11 +105,11 @@ theorem relCochainMvSumInt_relCochainMvDiagInt (U V : Set ↑M) (n : ℕ)
 /-- The **indicator `U`-part** of a cochain: `σ ↦ (if σ's image ⊆ U then 0 else g σ)`. Linear in `g`, always a
 `U`-relative cochain; the `U`-component of the linear section of `relCochainMvSumInt`. -/
 noncomputable def indUf (U : Set ↑M) (n : ℕ) (g : SingularCochainInt M n) : SingularCochainInt M n :=
-  fun σ => if Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ U then 0 else g σ
+  fun σ => if Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ U then 0 else g σ
 
 theorem indUf_apply (U : Set ↑M) (n : ℕ) (g : SingularCochainInt M n)
     (σ : (TopCat.toSSet.obj M).obj (op (SimplexCategory.mk n))) :
-    indUf U n g σ = if Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ U then 0 else g σ :=
+    indUf U n g σ = if Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ U then 0 else g σ :=
   rfl
 
 theorem indUf_add (U : Set ↑M) (n : ℕ) (f g : SingularCochainInt M n) :
@@ -133,7 +134,7 @@ theorem indVf_mem (U V : Set ↑M) (n : ℕ) (g : relCochainsInt (U ∩ V) n) :
   refine kronecker_eq_zero_of_support _ _ (fun σ hσ => ?_)
   have hVσ := range_of_mem_subspaceChainsInt hc hσ
   simp only [Pi.sub_apply, indUf_apply]
-  by_cases hPσ : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ U
+  by_cases hPσ : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ U
   · have hUV : Finsupp.single σ (1 : ℤ) ∈ subspaceChainsInt (U ∩ V) n :=
       mem_subspaceChainsInt_of_support (fun τ hτ => by
         rw [Finsupp.support_single_ne_zero _ one_ne_zero, Finset.mem_singleton] at hτ
@@ -343,7 +344,7 @@ theorem indUf_eq_self_of_mem (U : Set ↑M) (n : ℕ) (g : SingularCochainInt M 
     (hg : g ∈ relCochainsInt U n) : indUf U n g = g := by
   funext σ
   rw [indUf_apply]
-  by_cases hσ : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ U
+  by_cases hσ : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ U
   · rw [if_pos hσ]
     have hmem : Finsupp.single σ (1 : ℤ) ∈ subspaceChainsInt U n :=
       mem_subspaceChainsInt_of_support (fun τ hτ => by
@@ -713,18 +714,18 @@ theorem indUf_sub_mem_mvUnion (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B
   rw [kronecker_add_right]
   have hA'0 : kronecker (indUf A n ω - indUf A' n ω) cA' = 0 := by
     refine kronecker_eq_zero_of_support _ _ (fun σ hσ => ?_)
-    have hrA' : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ A' :=
+    have hrA' : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ A' :=
       range_of_mem_subspaceChainsInt hcA' hσ
     show (indUf A n ω - indUf A' n ω) σ = 0
     rw [Pi.sub_apply, indUf_apply, indUf_apply, if_pos (hrA'.trans hAA'), if_pos hrA', sub_zero]
   have hB'0 : kronecker (indUf A n ω - indUf A' n ω) cB' = 0 := by
     refine kronecker_eq_zero_of_support _ _ (fun σ hσ => ?_)
-    have hrB' : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ B' :=
+    have hrB' : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ B' :=
       range_of_mem_subspaceChainsInt hcB' hσ
     show (indUf A n ω - indUf A' n ω) σ = 0
     rw [Pi.sub_apply, indUf_apply, indUf_apply]
-    by_cases hrA : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ A
-    · have hrAB : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ A ∩ B :=
+    by_cases hrA : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ A
+    · have hrAB : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ A ∩ B :=
         Set.subset_inter hrA (hrB'.trans hBB')
       have hω0 : ω σ = 0 := by
         have hmem : Finsupp.single σ (1 : ℤ) ∈ subspaceChainsInt (A ∩ B) n :=
@@ -733,10 +734,10 @@ theorem indUf_sub_mem_mvUnion (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B
             subst hτ; exact hrAB)
         have := (mem_relCochainsInt (A ∩ B) n ω).mp hω _ hmem
         rwa [kronecker_single, one_mul] at this
-      by_cases hrA' : Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ A'
+      by_cases hrA' : Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ A'
       · rw [if_pos hrA, if_pos hrA', sub_zero]
       · rw [if_pos hrA, if_neg hrA', hω0, sub_zero]
-    · have hrA' : ¬ Set.range (M.toSSetObjEquiv (op (SimplexCategory.mk n)) σ) ⊆ A' :=
+    · have hrA' : ¬ Set.range (M.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ) ⊆ A' :=
         fun h => hrA (h.trans hAA')
       rw [if_neg hrA, if_neg hrA', sub_self]
   rw [hA'0, hB'0, add_zero]

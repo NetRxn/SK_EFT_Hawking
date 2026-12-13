@@ -414,7 +414,7 @@ theorem two_nsmul_mk (s : SingularManifold PUnit 0 (𝓡 4))
       = DataBordismGrp.mk _ ⟨emptySM, emptyGMTiedStr (2 * str.grade16)
           (by rw [map_mul, show (reduce16to2 2 : ZMod 2) = 0 from by decide, zero_mul])⟩ := by
   rw [two_nsmul]
-  rw [show DataBordismGrp.mk (pinPlusGMTiedData (k := 0) (𝓡 4)) ⟨s, str⟩
+  erw [show DataBordismGrp.mk (pinPlusGMTiedData (k := 0) (𝓡 4)) ⟨s, str⟩
         + DataBordismGrp.mk (pinPlusGMTiedData (k := 0) (𝓡 4)) ⟨s, str⟩
       = DataBordismGrp.add _ (DataBordismGrp.mk _ ⟨s, str⟩) (DataBordismGrp.mk _ ⟨s, str⟩) from rfl,
     DataBordismGrp.add_mk]

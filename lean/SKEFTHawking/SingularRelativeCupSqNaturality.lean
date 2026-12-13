@@ -18,6 +18,7 @@ import Mathlib
 import SKEFTHawking.SingularRelativeCohomologyDisjointSum
 import SKEFTHawking.SingularRelativeCup
 import SKEFTHawking.SingularRelativeSteenrodSq2
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.SingularRelativeCupSqNaturality
 
@@ -69,8 +70,8 @@ theorem map_op_mapSimplex {X Y : TopCat} (ψ : C(↑X, ↑Y)) {m n : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     (TopCat.toSSet.obj Y).map g.op (mapSimplex ψ σ)
       = mapSimplex ψ ((TopCat.toSSet.obj X).map g.op σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk m))).injective
-  simp only [mapSimplex, Equiv.apply_symm_apply]
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk m))).injective
+  simp only [mapSimplex, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- **Cup-`1` pullback naturality** (cochain level): `φ*(x ⌣₁ y) = φ*x ⌣₁ φ*y`. Each `cupOne33`
@@ -107,6 +108,9 @@ theorem cochainPullback_Sq1cochain {X Y : TopCat} (ψ : C(↑X, ↑Y)) {n : ℕ}
   show Sq1cochain a (mapSimplex ψ σ) = Sq1cochain (cochainPullback ψ n a) σ
   unfold Sq1cochain
   congr 1
+  unfold coboundary4 lift
+  simp only [face_mapSimplex]
+  rfl
 
 /-- **`relSq1` naturality**: `φ*(Sq¹ y) = Sq¹(φ* y)` across a pair map (the `(1,4)` leg's substrate
 Bockstein commutes with the relative pullback). -/

@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.SingularPrismProjectionNull
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.H Track 2 — THE NORMALIZATION DISCHARGE via the Dold–Kan `PInfty` normalization
@@ -55,7 +56,7 @@ theorem dMatch_hom {n : ℕ} :
       = chainBoundary M n := by
   apply Finsupp.lhom_ext
   intro σ b
-  rw [show (Finsupp.single σ b : SingularChain M (n + 1)) = b • Finsupp.single σ 1 by
+  erw [show (Finsupp.single σ b : SingularChain M (n + 1)) = b • Finsupp.single σ 1 by
     rw [Finsupp.smul_single, smul_eq_mul, mul_one], map_smul, map_smul]
   exact congrArg (b • ·) (dMatch_single σ)
 
@@ -98,16 +99,15 @@ the interval, `prismSimplex projHom σ i = σ ∘ (affine σ i) = (toSSet).map (
 theorem prismSimplex_projHom_eq_degen {n : ℕ}
     (σ : (TopCat.toSSet.obj M).obj (op (SimplexCategory.mk n))) (i : Fin (n + 1)) :
     prismSimplex (projHom M) σ i = (TopCat.toSSet.obj M).map (SimplexCategory.σ i).op σ := by
-  apply (M.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))).injective
+  apply (M.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))).injective
   rw [prismSimplex, Equiv.apply_symm_apply]
   have hL : (projHom M).comp
-        ((((M.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp (prismAlpha i)).prodMk
+        ((((M.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp (prismAlpha i)).prodMk
           (prismBeta i))
-      = ((M.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp (prismAlpha i) :=
+      = ((M.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp (prismAlpha i) :=
     ContinuousMap.ext fun a => rfl
   refine hL.trans ?_
-  rw [prismAlpha_eq_map_σ]
-  rfl
+  rw [prismAlpha_eq_map_σ, toSSetObjEquivStd_naturality]
 
 /-- Mathlib's `PInfty` at level `n`, as a plain linear endomorphism of `SingularChain M n`. -/
 noncomputable def pinftyChain (n : ℕ) : SingularChain M n →ₗ[ZMod 2] SingularChain M n :=
@@ -128,7 +128,7 @@ theorem pinf_single_prismSimplex {n : ℕ}
   refine hc.symm.trans ?_
   rw [show (singularSMod M).σ i ≫ (PInfty (X := singularSMod M)).f (n + 2) = 0 from
     σ_comp_PInfty (singularSMod M) i]
-  simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply] <;> rfl
 
 /-- **`PInfty` kills the whole projection prism** `prismOp projHom w` (a sum of degeneracies). -/
 theorem pinf_kills_prism {n : ℕ} (w : SingularChain M (n + 1)) :

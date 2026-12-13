@@ -31,6 +31,7 @@ namespace SKEFTHawking.SingularCSCMayerVietorisSumExactInt
 
 variable {M : TopCat}
 
+set_option backward.isDefEq.respectTransparency false in
 theorem cscMv_exact_sumInt [T2Space ↑M] (U V : Set ↑M) (hU : IsOpen U) (hV : IsOpen V) {N : ℕ} :
     Function.Exact (cscMvSumInt U V (N + 1)) (cscMvConnectingInt U V hU hV N) := by
   rw [LinearMap.exact_iff]

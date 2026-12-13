@@ -60,7 +60,7 @@ source is the radius-1 ball around `a` (intersected with `S⁴`). -/
 `Set.InjOn.toPartialEquiv`. -/
 instance S4.instNonempty : Nonempty S4 := by
   refine ⟨EuclideanSpace.single (0 : Fin 5) (1 : ℝ), ?_⟩
-  simp [Metric.mem_sphere, EuclideanSpace.norm_single]
+  simp [S4, EuclideanSpace.single, PiLp.norm_single]
 
 /-- **The local PartialEquiv at `a : S⁴`** for the antipodal quotient map.
 Source: ball(a, 1) ∩ S⁴. Target: `toRP4 '' source`. Inverse: local

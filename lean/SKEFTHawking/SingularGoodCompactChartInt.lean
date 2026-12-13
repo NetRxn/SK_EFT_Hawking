@@ -56,6 +56,7 @@ theorem RelHomologyInt.map_compInt {Y Z : TopCat} (φ : C(↑X, ↑Y)) (ψ : C(�
   simp only [relCyclesMapInt_coe]
   exact (relMapChainInt_comp φ hAB ψ hBD n (z : RelativeChainInt A n)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `relInclInt` under `RelHomologyInt.map`**: an inclusion-of-pairs commutes with any
 pair map `RelHomologyInt.map φ` (both sides are `RelHomologyInt.map φ`, since `φ ∘ id = id ∘ φ`). -/
 theorem relInclInt_mapInt {Y : TopCat} (φ : C(↑X, ↑Y)) {S T : Set ↑X} (hST : S ⊆ T)
@@ -81,6 +82,7 @@ theorem mapChainInt_ambInclInt (S : Set ↑X) (n : ℕ) :
   | single σ a =>
       rw [SingularFunctorialityInt.mapChainInt_single, chainIncl_single, mapSimplex_ambIncl]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The excision map is `RelHomologyInt.map` of the subspace inclusion** `Hₙ(B, A∩B; ℤ) → Hₙ(X, A; ℤ)`:
 `excisionMapInt A B n = RelHomologyInt.map (ambIncl B)`. -/
 theorem excisionMapInt_eq_mapInt (A B : Set ↑X) (n : ℕ) :

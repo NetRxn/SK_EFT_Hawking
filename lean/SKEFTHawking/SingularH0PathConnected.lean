@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.SingularH0
 import SKEFTHawking.SingularHomotopyInvariance
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # `H₀(X; ℤ/2) ≅ ℤ/2` for a path-connected space — the augmentation iso
@@ -46,22 +47,21 @@ noncomputable def pathSimplexMap {X : TopCat} {b x : ↑X} (p : Path b x) :
 /-- The **singular 1-simplex of a path** `p : b ⤳ x`: the realization `Δ¹ → X` of `pathSimplexMap`. -/
 noncomputable def pathSimplex {X : TopCat} {b x : ↑X} (p : Path b x) :
     (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk 1)) :=
-  (X.toSSetObjEquiv (op (SimplexCategory.mk 1))).symm (pathSimplexMap p)
+  (X.toSSetObjEquivStd (op (SimplexCategory.mk 1))).symm (pathSimplexMap p)
 
 /-- **The `0`-th face of `pathSimplex p` is the constant simplex at the endpoint** `x`. The face `∂₀`
 realizes precomposition with the coface `δ 0 : Δ⁰ → Δ¹` (the vertex `1`), at which the path-parameter
 coordinate is `1`, so the realization is the constant map `p 1 = x`. -/
 theorem face_zero_pathSimplex {X : TopCat} {b x : ↑X} (p : Path b x) :
     face (0 : Fin 2) (pathSimplex p) = constSimplex x 0 := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk 0))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk 0))).injective
   rw [pathSimplex, toSSetObjEquiv_symm_face, constSimplex, Equiv.apply_symm_apply]
   apply ContinuousMap.ext; intro t
   simp only [ContinuousMap.comp_apply, ContinuousMap.const_apply, pathSimplexMap,
     ContinuousMap.coe_mk]
   have key : toUnitInterval (stdSimplex.map (⇑(ConcreteCategory.hom (SimplexCategory.δ (0 : Fin 2)))) t)
       = 1 := by
-    have ht : t = stdSimplex.vertex (0 : Fin 1) := Subsingleton.elim _ _
-    rw [ht]
+    rw [@Subsingleton.elim (stdSimplex ℝ (Fin 1)) _ t (stdSimplex.vertex 0)]
     erw [stdSimplex.map_vertex]
     rw [show (ConcreteCategory.hom (SimplexCategory.δ (0 : Fin 2))) (0 : Fin 1) = (1 : Fin 2) from by
       decide]
@@ -74,15 +74,14 @@ realizes precomposition with the coface `δ 1 : Δ⁰ → Δ¹` (the vertex `0`)
 coordinate is `0`, so the realization is the constant map `p 0 = b`. -/
 theorem face_one_pathSimplex {X : TopCat} {b x : ↑X} (p : Path b x) :
     face (1 : Fin 2) (pathSimplex p) = constSimplex b 0 := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk 0))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk 0))).injective
   rw [pathSimplex, toSSetObjEquiv_symm_face, constSimplex, Equiv.apply_symm_apply]
   apply ContinuousMap.ext; intro t
   simp only [ContinuousMap.comp_apply, ContinuousMap.const_apply, pathSimplexMap,
     ContinuousMap.coe_mk]
   have key : toUnitInterval (stdSimplex.map (⇑(ConcreteCategory.hom (SimplexCategory.δ (1 : Fin 2)))) t)
       = 0 := by
-    have ht : t = stdSimplex.vertex (0 : Fin 1) := Subsingleton.elim _ _
-    rw [ht]
+    rw [@Subsingleton.elim (stdSimplex ℝ (Fin 1)) _ t (stdSimplex.vertex 0)]
     erw [stdSimplex.map_vertex]
     rw [show (ConcreteCategory.hom (SimplexCategory.δ (1 : Fin 2))) (0 : Fin 1) = (0 : Fin 2) from by
       decide]
@@ -105,17 +104,18 @@ theorem chainBoundary_pathSimplex {X : TopCat} {b x : ↑X} (p : Path b x) :
 /-- The **point of a singular `0`-simplex** `σ`: the image in `X` of the unique point of `Δ⁰`. -/
 noncomputable def simplexPoint {X : TopCat} (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk 0))) :
     ↑X :=
-  (X.toSSetObjEquiv (op (SimplexCategory.mk 0)) σ) default
+  (X.toSSetObjEquivStd (op (SimplexCategory.mk 0)) σ) (default : stdSimplex ℝ (Fin 1))
 
 /-- **Every singular `0`-simplex is the constant simplex at its point** (`Δ⁰` is a one-point space, so a
 map `Δ⁰ → X` is determined by, and is constant at, its single value). -/
 theorem eq_constSimplex {X : TopCat}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk 0))) :
     σ = constSimplex (simplexPoint σ) 0 := by
-  apply (X.toSSetObjEquiv (op (SimplexCategory.mk 0))).injective
+  apply (X.toSSetObjEquivStd (op (SimplexCategory.mk 0))).injective
   rw [constSimplex, Equiv.apply_symm_apply]
   apply ContinuousMap.ext; intro t
-  rw [ContinuousMap.const_apply, simplexPoint, Subsingleton.elim t default]
+  rw [ContinuousMap.const_apply, simplexPoint,
+    @Subsingleton.elim (stdSimplex ℝ (Fin 1)) _ t default]
 
 /-! ## §3. The path-filling witness and the boundary identity -/
 
@@ -179,7 +179,6 @@ theorem augH_injective : Function.Injective (augH X) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro y hy
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  rw [LinearMap.mem_ker] at hy
   have hz : augmentation X (z : SingularChain X 0) = 0 := hy
   exact (Submodule.Quotient.mk_eq_zero _).mpr
     (Submodule.mem_comap.mpr (mem_boundaries_of_augmentation_eq_zero b (z : SingularChain X 0) hz))

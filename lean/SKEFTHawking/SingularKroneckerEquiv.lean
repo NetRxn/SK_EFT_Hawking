@@ -85,7 +85,7 @@ theorem kroneckerH_surjective_field {N : ℕ} :
   ext z'
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ z'
   show kronecker f (z : SingularChain X (N + 1)) = φ (Submodule.Quotient.mk z)
-  rw [hf (z : SingularChain X (N + 1)), hFcyc z, hψ, LinearMap.comp_apply]
+  rw [hf (z : SingularChain X (N + 1)), hFcyc z, hψ]
   rfl
 
 /-- **The absolute UC injectivity** — `kroneckerH` is injective: a cohomology class that pairs to `0`

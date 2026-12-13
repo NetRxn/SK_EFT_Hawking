@@ -81,7 +81,7 @@ theorem regular_level (hJ : Function.Involutive J) (p : NSphere 4)
   · have hg := contDiff_chartSymm_coe_S4 (k := 1) p
     have hf : ContDiff ℝ 1 (level J p) :=
       hg.inner ℝ (J.toContinuousLinearEquiv.contDiff.comp hg)
-    exact hf.contDiffAt.hasStrictFDerivAt one_ne_zero
+    exact hf.contDiffAt.hasStrictFDerivAt_fderiv one_ne_zero
   · obtain ⟨v, _, hv⟩ := exists_slope_two J hJ p hp
     change L v = 2 at hv
     apply LinearMap.range_eq_top.mpr

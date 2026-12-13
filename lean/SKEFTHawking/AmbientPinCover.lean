@@ -46,8 +46,11 @@ scoped instance posGroup : Group Pos where
   inv x := ⟨reverse x.val, reverse_mem x.property⟩
   inv_mul_cancel x := Subtype.ext (reverse_inverse x.property).2
 
+private theorem continuous_reversion : Continuous (reverse (Q := Q)) :=
+  IsModuleTopology.continuous_of_linearMap _
+
 scoped instance posTop : IsTopologicalGroup Pos where
-  continuous_inv := (reverse.continuous_of_finiteDimensional.comp continuous_subtype_val).subtype_mk _
+  continuous_inv := (continuous_reversion.comp continuous_subtype_val).subtype_mk _
   continuous_mul := continuous_mul
 
 def project (x : Pos) : Orth :=
@@ -92,10 +95,10 @@ theorem projection_cont : Continuous projection := by
     rw [project_spec x]
     exact (LinearMap.congr_fun hg (project x v)).symm
   have hr : Continuous (fun x : Pos ↦ reverse x.val) :=
-    reverse.continuous_of_finiteDimensional.comp continuous_subtype_val
+    continuous_reversion.comp continuous_subtype_val
   have hs : Continuous (fun x : Pos ↦ star (reverse x.val)) :=
-    reverse.continuous_of_finiteDimensional.comp
-      (involute.toLinearMap.continuous_of_finiteDimensional.comp hr)
+    continuous_reversion.comp
+      ((involute (Q := Q)).toLinearMap.continuous_of_finiteDimensional.comp hr)
   exact (g.continuous_of_finiteDimensional.comp
     ((hs.mul continuous_const).mul hr)).congr fun x ↦ (h x).symm
 

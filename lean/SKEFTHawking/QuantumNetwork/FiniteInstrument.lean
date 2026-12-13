@@ -169,7 +169,8 @@ noncomputable def identity : FiniteInstrument ι 1 :=
   singleton (fun _ : Fin 1 => (1 : Matrix ι ι ℂ)) (by simp [IsKrausChannel])
 
 theorem identity_branch (X : Matrix ι ι ℂ) : (identity : FiniteInstrument ι 1).branch 0 X = X := by
-  simp [identity, singleton, branch, krausMap]
+  change (∑ _ : Fin 1, (1 : Matrix ι ι ℂ) * X * (1 : Matrix ι ι ℂ)ᴴ) = X
+  simp
 
 noncomputable def reset : FiniteInstrument (Fin 2) 1 :=
   singleton FiniteMemoryProcess.resetKraus FiniteMemoryProcess.resetKraus_normalized
@@ -299,7 +300,8 @@ theorem ofContraction_success_operator (K : Matrix ι ι ℂ) (hK : ‖K‖ ≤ 
 /-- The unnormalized success branch acts by the specified Kraus operator. -/
 theorem ofContraction_success_branch (K : Matrix ι ι ℂ) (hK : ‖K‖ ≤ 1)
     (X : Matrix ι ι ℂ) : (ofContraction K hK).branch 0 X = K * X * Kᴴ := by
-  simp [ofContraction, branch, krausMap]
+  change (∑ _ : Fin 1, K * X * Kᴴ) = _
+  simp
 
 /-- Add a failure flag to a finite family of selected Kraus operators
 whose total effect is bounded by the identity. -/

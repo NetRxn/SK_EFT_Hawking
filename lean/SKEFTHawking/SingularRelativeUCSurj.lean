@@ -83,7 +83,7 @@ theorem relKroneckerH_surjective_field {N : ℕ} :
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ z'
   rw [show (Submodule.Quotient.mk z : RelativeHomology S (N + 1))
       = RelativeHomology.mk S (N + 1) z from rfl, relKroneckerH_mk_mk,
-    LinearMap.congr_fun ha (z : RelativeChain S (N + 1)), hFcyc z, hψ, LinearMap.comp_apply]
+    LinearMap.congr_fun ha (z : RelativeChain S (N + 1)), hFcyc z, hψ]
   rfl
 
 end SKEFTHawking.SingularRelativeUCSurj

@@ -75,7 +75,7 @@ namespace ZOmegaSqrt2
 theorem invSqrt2_pow_eq (n : ℕ) : (invSqrt2 : ZOmegaSqrt2) ^ n = mk 1 n := by
   induction n with
   | zero => rw [pow_zero, one_def]
-  | succ m ih => rw [pow_succ, ih, invSqrt2_def, mk_mul]; norm_num
+  | succ m ih => rw [pow_succ, ih, invSqrt2_def, mk_mul, one_mul]
 
 /-- **`normSq` commutes with clearing**: `|of x|² = of |x|²`. -/
 @[simp] theorem normSq_of (x : ZOmega) : normSq (of x) = of (ZOmega.normSq x) := by
@@ -109,7 +109,7 @@ theorem denExp_normSq_eq_of_clearing {z : ZOmegaSqrt2} {s : ℕ} {x : ZOmega}
     have hmul : (invSqrt2 : ZOmegaSqrt2) ^ (2 * s) * ((sqrt2 : ZOmegaSqrt2) ^ (2 * s) * normSq z)
               = (invSqrt2 : ZOmegaSqrt2) ^ (2 * s) * of (ZOmega.normSq x) := by rw [hclear]
     rw [← mul_assoc, ← mul_pow, invSqrt2_mul_sqrt2, one_pow, one_mul] at hmul
-    rw [hmul, invSqrt2_pow_eq, of_def, mk_mul]; norm_num
+    rw [hmul, invSqrt2_pow_eq, of_def, mk_mul, one_mul, Nat.add_zero]
   rw [hz, denExp_mk]
   have := ZOmega.lowestDenExp_add_gdePeel (ZOmega.normSq x) (2 * s)
   omega

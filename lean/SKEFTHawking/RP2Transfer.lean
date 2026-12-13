@@ -2,6 +2,7 @@ import Mathlib
 import SKEFTHawking.RP2Covering
 import SKEFTHawking.StdSimplexLocPath
 import SKEFTHawking.SingularFunctoriality
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # Phase 5q.G (B-arc, M2-b core) — the two-fold lift of `ℝP²`-simplices
@@ -39,7 +40,7 @@ noncomputable def bary (n : ℕ) : stdSimplex ℝ (Fin (n + 1)) :=
 noncomputable def rlP {n : ℕ}
     (σ : (TopCat.toSSet.obj (TopCat.of RP2)).obj (op (SimplexCategory.mk n))) :
     C(stdSimplex ℝ (Fin (n + 1)), RP2) :=
-  (TopCat.of RP2).toSSetObjEquiv (op (SimplexCategory.mk n)) σ
+  (TopCat.of RP2).toSSetObjEquivStd (op (SimplexCategory.mk n)) σ
 
 /-- **The fiber is the antipodal pair**: any two points over the same class differ by `±1`. -/
 theorem fiber_pair {e y : S2}
@@ -57,17 +58,17 @@ noncomputable def liftSimplex {n : ℕ}
     (σ : (TopCat.toSSet.obj (TopCat.of RP2)).obj (op (SimplexCategory.mk n))) (e₀ : S2)
     (he : Quotient.mk (MulAction.orbitRel ℤˣ S2) e₀ = rlP σ (bary n)) :
     (TopCat.toSSet.obj (TopCat.of S2)).obj (op (SimplexCategory.mk n)) :=
-  ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n))).symm
+  ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
     (rp2_isCoveringMap.existsUnique_continuousMap_lifts (rlP σ) (bary n) e₀ he).exists.choose
 
 /-- The lift's defining properties, packaged: it sits over `σ` and hits `e₀` at the barycenter. -/
 theorem liftSimplex_spec {n : ℕ}
     (σ : (TopCat.toSSet.obj (TopCat.of RP2)).obj (op (SimplexCategory.mk n))) (e₀ : S2)
     (he : Quotient.mk (MulAction.orbitRel ℤˣ S2) e₀ = rlP σ (bary n)) :
-    ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n))
+    ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n))
         (liftSimplex σ e₀ he)) (bary n) = e₀ ∧
       Quotient.mk (MulAction.orbitRel ℤˣ S2) ∘
-        ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
+        ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
         = rlP σ := by
   have hspec :=
     (rp2_isCoveringMap.existsUnique_continuousMap_lifts (rlP σ) (bary n) e₀ he).exists.choose_spec
@@ -89,16 +90,16 @@ theorem liftSimplex_unique {n : ℕ}
     (σ : (TopCat.toSSet.obj (TopCat.of RP2)).obj (op (SimplexCategory.mk n))) (e₀ : S2)
     (he : Quotient.mk (MulAction.orbitRel ℤˣ S2) e₀ = rlP σ (bary n))
     (τ : (TopCat.toSSet.obj (TopCat.of S2)).obj (op (SimplexCategory.mk n)))
-    (hτ0 : ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n) = e₀)
+    (hτ0 : ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n) = e₀)
     (hτ : Quotient.mk (MulAction.orbitRel ℤˣ S2) ∘
-      ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) = rlP σ) :
+      ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) = rlP σ) :
     τ = liftSimplex σ e₀ he := by
   have huniq :=
     (rp2_isCoveringMap.existsUnique_continuousMap_lifts (rlP σ) (bary n) e₀ he).unique
-      (y₁ := (TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ)
-      (y₂ := (TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
+      (y₁ := (TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
+      (y₂ := (TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftSimplex σ e₀ he))
       ⟨hτ0, hτ⟩ (liftSimplex_spec σ e₀ he)
-  exact ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n))).injective huniq
+  exact ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n))).injective huniq
 
 /-! ## §2. The transfer chain map `τ` — each simplex to the sum of its two lifts -/
 
@@ -158,7 +159,7 @@ theorem liftPlus_ne_liftMinus {n : ℕ}
   have h1 := (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).1
   have h2 := (liftSimplex_spec σ ((-1 : ℤˣ) • outFiber σ) (mk_neg_outFiber σ)).1
   have hval := congrArg
-    (fun τ => ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n)) h
+    (fun τ => ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n)) h
   simp only at hval
   rw [show liftSimplex σ (outFiber σ) (mk_outFiber σ) = liftPlus σ from rfl] at h1
   rw [show liftSimplex σ ((-1 : ℤˣ) • outFiber σ) (mk_neg_outFiber σ) = liftMinus σ from rfl]
@@ -210,20 +211,20 @@ theorem liftSimplex_eq_of_agree {n : ℕ}
     (τ τ' : (TopCat.toSSet.obj (TopCat.of S2)).obj (op (SimplexCategory.mk n)))
     (hover : mapSimplex mkC τ = mapSimplex mkC τ')
     (d : stdSimplex ℝ (Fin (n + 1)))
-    (hd : ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) d
-      = ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ') d) : τ = τ' := by
+    (hd : ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) d
+      = ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') d) : τ = τ' := by
   have hcomp : Quotient.mk (MulAction.orbitRel ℤˣ S2) ∘
-      ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ)
+      ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
       = Quotient.mk (MulAction.orbitRel ℤˣ S2) ∘
-        ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ') := by
-    have h1 := congrArg ((TopCat.of RP2).toSSetObjEquiv (op (SimplexCategory.mk n))) hover
+        ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ') := by
+    have h1 := congrArg ((TopCat.of RP2).toSSetObjEquivStd (op (SimplexCategory.mk n))) hover
     rw [mapSimplex, mapSimplex, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
     exact congrArg DFunLike.coe h1
   have := rp2_isCoveringMap.eq_of_comp_eq
-    (((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ)).continuous
-    (((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ')).continuous
+    (((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)).continuous
+    (((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ')).continuous
     hcomp d hd
-  exact ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  exact ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
     (ContinuousMap.coe_injective this)
 
 /-- A face of a lift sits over the corresponding face. -/
@@ -256,13 +257,13 @@ theorem face_lift_mem_pair {n : ℕ}
   have hover : mapSimplex mkC τF = F := by
     rw [hτF, ← face_mapSimplex, hτ]
   -- `rlP F = mk ∘ realize τF` (the over-property at the map level)
-  have h1 : rlP F = mkC.comp ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τF) := by
+  have h1 : rlP F = mkC.comp ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τF) := by
     rw [rlP, ← hover, mapSimplex, Equiv.apply_symm_apply]
-  set y := ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τF) (bary n) with hy
+  set y := ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τF) (bary n) with hy
   have hmk : Quotient.mk (MulAction.orbitRel ℤˣ S2) y = rlP F (bary n) :=
     (congrFun (congrArg DFunLike.coe h1) (bary n)).symm
   have hcirc : Quotient.mk (MulAction.orbitRel ℤˣ S2) ∘
-      ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τF) = rlP F :=
+      ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τF) = rlP F :=
     (congrArg DFunLike.coe h1).symm
   have hpair := fiber_pair (hmk.trans (mk_outFiber F).symm)
   rcases hpair with hcase | hcase
@@ -287,7 +288,7 @@ theorem face_liftPlus_ne_face_liftMinus {n : ℕ}
       _root_.stdSimplex.continuous_map (SimplexCategory.δ i)⟩ :
         C(stdSimplex ℝ (Fin (n + 1)), stdSimplex ℝ (Fin (n + 2)))) (bary n)) ?_
   have h1 := congrArg
-    (fun τ => ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n)) h
+    (fun τ => ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n)) h
   simp only at h1
   rwa [SKEFTHawking.SingularExcisionPushforward.toSSetObjEquiv_face,
     SKEFTHawking.SingularExcisionPushforward.toSSetObjEquiv_face] at h1
@@ -336,13 +337,13 @@ theorem mem_pair_of_pushforward {n : ℕ}
     (τ : (TopCat.toSSet.obj (TopCat.of S2)).obj (op (SimplexCategory.mk n))) :
     τ = liftPlus (mapSimplex mkC τ) ∨ τ = liftMinus (mapSimplex mkC τ) := by
   set F := mapSimplex mkC τ with hF
-  have h1 : rlP F = mkC.comp ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) := by
+  have h1 : rlP F = mkC.comp ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) := by
     rw [rlP, hF, mapSimplex, Equiv.apply_symm_apply]
-  set y := ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) (bary n) with hy
+  set y := ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) (bary n) with hy
   have hmk : Quotient.mk (MulAction.orbitRel ℤˣ S2) y = rlP F (bary n) :=
     (congrFun (congrArg DFunLike.coe h1) (bary n)).symm
   have hcirc : Quotient.mk (MulAction.orbitRel ℤˣ S2) ∘
-      ((TopCat.of S2).toSSetObjEquiv (op (SimplexCategory.mk n)) τ) = rlP F :=
+      ((TopCat.of S2).toSSetObjEquivStd (op (SimplexCategory.mk n)) τ) = rlP F :=
     (congrArg DFunLike.coe h1).symm
   rcases fiber_pair (hmk.trans (mk_outFiber F).symm) with hcase | hcase
   · left

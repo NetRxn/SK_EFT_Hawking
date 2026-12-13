@@ -83,6 +83,7 @@ change-of-source-coordinates `srcEquiv_cyl ∘ srcEquiv_dbl.symm`. This routes A
 (collapse, two-slice inclusions) through the already-proved `cylRealizationTied_transportedBInc`, so the
 remaining obligation is purely algebraic (§3). -/
 
+set_option backward.isDefEq.respectTransparency false in
 theorem doublingRealizationTied_transportedBInc_eq_reindex :
     transportedBInc (doublingRealizationTied Y basis Sτ bτ).toData
       = (cylBd n).comp
@@ -112,6 +113,7 @@ theorem doublingRealizationTied_transportedBInc_eq_reindex :
 
 /-! ## §3. THE SOURCE-COORDINATE IDENTITY (the UCT-dual-of-disjoint-union threading). -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The doubling realization's source-inverse** — since the σ-end is the WHOLE boundary
 (`U = univ`, identified with `Σ ⊔ Σ` via `Homeomorph.Set.univ`) and the τ-end is empty, the inverse
 source-coordinate map is just the UCT-dual of the carried sum-cohomology basis, applied to the σ-block
@@ -141,6 +143,7 @@ theorem doublingRealizationTied_srcEquiv_symm (x : Fin (n + n) ⊕ Fin 0 → ZMo
       = ContinuousMap.id _ := by ext z; rfl
   erw [hcomp, Homology.map_id, LinearMap.id_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The cylinder realization's source-inverse** — the two ends `Σ ⊔ Σ` are the two summands of the
 boundary; the inverse source-coordinate map reassembles the two blocks of `r` through the individual
 UCT-dual basis `homologyBasisOfCohomologyBasis basis` and the summand inclusions `inlMap`/`inrMap`. -/

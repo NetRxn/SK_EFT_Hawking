@@ -19,6 +19,7 @@ import SKEFTHawking.SingularCapChainInclInt
 import SKEFTHawking.SingularLocalDualityKInt
 import SKEFTHawking.SingularExcisionIsoInt
 import SKEFTHawking.SingularCompactsInOpen
+import SKEFTHawking.SingularSimplexCoordinates
 
 open SKEFTHawking.SingularHomologyInt
 open SKEFTHawking.SingularRelHomologyInt
@@ -53,7 +54,7 @@ theorem pullbackCochainInt_vanish_preimageInt {W T : Set ↑X} (k : ℕ)
         (simplexIncl (Subtype.val ⁻¹' T : Set ↑(sub W)) k τ) = 0 := by
   show ((g_rep : relCochainsInt T k) : SingularCochainInt X k)
       (simplexIncl W k (simplexIncl (Subtype.val ⁻¹' T : Set ↑(sub W)) k τ)) = 0
-  have hrange : Set.range (X.toSSetObjEquiv (Opposite.op (SimplexCategory.mk k))
+  have hrange : Set.range (X.toSSetObjEquivStd (Opposite.op (SimplexCategory.mk k))
       (simplexIncl W k (simplexIncl (Subtype.val ⁻¹' T : Set ↑(sub W)) k τ))) ⊆ T := by
     rw [SKEFTHawking.SingularExcisionIso.simplexIncl_range_subset_iff]
     exact range_simplexIncl_subsetInt (Subtype.val ⁻¹' T : Set ↑(sub W)) τ

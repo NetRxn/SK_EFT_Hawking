@@ -169,7 +169,7 @@ noncomputable def deltaRelHIntLin :
   Submodule.liftQ _ deltaBdryCocycleLin (by
     intro w hw
     simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at hw
-    rw [LinearMap.mem_ker]
+    erw [LinearMap.mem_ker]
     exact deltaBdryCocycleLin_coboundary_eq_zero w hw)
 
 @[simp] theorem deltaRelHIntLin_mk (w : LinearMap.ker (coboundaryₗ (sub S) 2)) :
@@ -219,7 +219,7 @@ noncomputable def restrictHInt : Cohomology X 2 →ₗ[ℤ] Cohomology (sub S) 2
   Submodule.liftQ _ ((Submodule.mkQ _).comp (restrictCocycleIntLin 2)) (by
     intro a ha
     simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at ha
-    rw [LinearMap.mem_ker]
+    erw [LinearMap.mem_ker]
     change Submodule.Quotient.mk _ = 0
     rw [Submodule.Quotient.mk_eq_zero]
     simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply]

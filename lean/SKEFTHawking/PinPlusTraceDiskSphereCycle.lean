@@ -110,6 +110,7 @@ theorem relClassOf_diskDetectChain_ne_zero :
     PinPlusTraceDiskCorePair.diskDetectChain dc_hc intPt intPt_not_mem_sphere
     (PinPlusTraceDiskCorePair.diskDetectChain_hdet intPt intPt_not_mem_sphere)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`relCycleToHom` is `relClassOf`** (abstract): the relative-homology class of a lift-chain
 is the almost-cycle class of the underlying chain. -/
 theorem relCycleToHom_eq_relClassOf {X : TopCat} {m : ℕ} (S : Set ↑X) (c : relCycleLift S (m + 1)) :

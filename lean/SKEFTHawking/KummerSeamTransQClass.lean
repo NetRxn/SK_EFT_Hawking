@@ -533,7 +533,7 @@ theorem mem_contDiffGroupoid_qFam_seam_bdy (y₀ : ↥interiorQ) {x : ↥punctur
     obtain ⟨ε, hε, hmem⟩ := exists_sign y₀ h hCH c r₀ hp₀
     refine ⟨qSeamGDom (pinPt r₀) u₀ ε, isOpen_qSeamGDom _ _ _, hmem, ?_⟩
     refine ((contDiffOn_qSeamG (k := k) (pinPt r₀) u₀ ε).mono
-      (fun p hp => qSeamGDom_subset_W _ _ _ hp.2)).congr ?_
+      (Set.inter_subset_right.trans (qSeamGDom_subset_W (pinPt r₀) u₀ ε))).congr ?_
     exact fun p hp => transQ_apply_eq y₀ h hCH c r₀ hε hp.1 hp.2
   · refine contDiffOn_of_locally_contDiffOn fun v₀ hv₀ => ?_
     have hp₀ : g.symm v₀ ∈ g.source := g.map_target hv₀

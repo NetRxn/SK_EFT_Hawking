@@ -128,8 +128,7 @@ noncomputable def relSq2fun (x : RelativeCohomology S 3) : RelativeCohomology S 
   rw [Submodule.quotientRel_def] at hrel
   simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
     AddSubgroupClass.coe_sub] at hrel
-  change (Submodule.Quotient.mk _ : _ ⧸ _) = Submodule.Quotient.mk _
-  rw [Submodule.Quotient.eq]
+  refine (Submodule.Quotient.eq _ (x := relSq2cocycle a) (y := relSq2cocycle a')).2 ?_
   simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
     AddSubgroupClass.coe_sub]
   rw [show relCoboundaryRange S 5 = LinearMap.range (relCoboundaryₗ S 4) from rfl]
@@ -155,9 +154,8 @@ theorem relSq2fun_add (x y : RelativeCohomology S 3) :
   show relSq2fun (RelativeCohomology.mk S 3 (a + b))
       = relSq2fun (RelativeCohomology.mk S 3 a) + relSq2fun (RelativeCohomology.mk S 3 b)
   rw [relSq2fun_mk, relSq2fun_mk, relSq2fun_mk]
-  change (Submodule.Quotient.mk _ : _ ⧸ _) = Submodule.Quotient.mk _ + Submodule.Quotient.mk _
-  erw [← Submodule.Quotient.mk_add]
-  rw [Submodule.Quotient.eq]
+  refine (Submodule.Quotient.eq _ (x := relSq2cocycle (a + b))
+    (y := relSq2cocycle a + relSq2cocycle b)).2 ?_
   simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
     AddSubgroupClass.coe_sub, AddMemClass.coe_add]
   rw [show relCoboundaryRange S 5 = LinearMap.range (relCoboundaryₗ S 4) from rfl]

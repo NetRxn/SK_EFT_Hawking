@@ -116,7 +116,7 @@ theorem disc_cyl_sqSusp23 (hcls : (discD (M := M)).cls = cylFundClassCandidate (
     (relToAbs_eq_zero_of_cyl (M := M) (n := 2) b)
   rw [relSq2_deltaRelH z h]
   refine (disc_mu_deltaRelH hcls (cup z z) (coboundary_cup_self_mem_relCochains z h)).trans ?_
-  rw [cylBeta_deltaRelH₂ hbij z h, cupSquare2_add, map_add, endClass_cup_self, endClass_cup_self]
+  erw [cylBeta_deltaRelH₂ hbij z h, cupSquare2_add, map_add, endClass_cup_self, endClass_cup_self]
 
 /-- **`disc_cyl_sqSusp14`** — the disconnected twin of `cyl_sqSusp14`: `μ_W(relSq¹ b) = ⟨Sq¹(β b), [M]⟩`
 against `discD`. -/
@@ -129,7 +129,7 @@ theorem disc_cyl_sqSusp14 (hcls : (discD (M := M)).cls = cylFundClassCandidate (
     (relToAbs_eq_zero_of_cyl (M := M) (n := 3) b)
   rw [relSq1_deltaRelH_three z h]
   refine (disc_mu_deltaRelH hcls (sq1Defect z) (coboundary_sq1Defect_mem_relCochains z h)).trans ?_
-  rw [cylBeta_deltaRelH₃ hbij z h, map_add, map_add, endClass_sq1Defect, endClass_sq1Defect]
+  erw [cylBeta_deltaRelH₃ hbij z h, map_add, map_add, endClass_sq1Defect, endClass_sq1Defect]
 
 /-! ## §2b. `discD.mu` on relative cups (the explicit pairing) and the cap-cross `hproj` values. -/
 

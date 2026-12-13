@@ -1,5 +1,6 @@
 import Mathlib
 import SKEFTHawking.SingularExcisionPushforward
+import SKEFTHawking.SingularSimplexCoordinates
 
 /-!
 # The prism operator and homotopy invariance of singular ℤ/2 homology
@@ -47,7 +48,7 @@ noncomputable def prismBeta {n : ℕ} (i : Fin (n + 1)) :
             (fun k _ _ => t.2.1 k)
       _ = 1 := t.2.2⟩
   continuous_toFun := by
-    refine Continuous.subtype_mk (continuous_finset_sum _ (fun k _ => ?_)) _
+    refine Continuous.subtype_mk (continuous_finsetSum _ (fun k _ => ?_)) _
     exact (continuous_apply k).comp continuous_subtype_val
 
 /-! ## §2. The prism simplices and the prism operator -/
@@ -57,9 +58,9 @@ map `(prismAlpha i, prismBeta i) : Δⁿ⁺¹ → Δⁿ × I` post-composed with
 noncomputable def prismSimplex {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) (i : Fin (n + 1)) :
     (TopCat.toSSet.obj Y).obj (op (SimplexCategory.mk (n + 1))) :=
-  (Y.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))).symm
+  (Y.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))).symm
     (H.comp
-      (((X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ).comp (prismAlpha i)).prodMk (prismBeta i)))
+      (((X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ).comp (prismAlpha i)).prodMk (prismBeta i)))
 
 /-- The prism chain assigned to a single simplex `σ`: the ℤ/2-sum of its `n + 1` prism simplices
 (over ℤ/2 the alternating signs `(-1)^i` of the integral prism all collapse to `1`). -/
@@ -136,9 +137,9 @@ theorem prismBeta_faceMap_coe {n : ℕ} (i : Fin (n + 1)) (j : Fin (n + 2))
 `prismBeta_faceMap_coe`). Each face of `prismSimplex` is then classified by these two. -/
 theorem prismSimplex_face {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) (i : Fin (n + 1)) (j : Fin (n + 2)) :
-    (Y.toSSetObjEquiv (op (SimplexCategory.mk n))) (face j (prismSimplex H σ i))
+    (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))) (face j (prismSimplex H σ i))
       = H.comp
-          ((((X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ).comp (prismAlpha i)).comp
+          ((((X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ).comp (prismAlpha i)).comp
               (faceMap j)).prodMk ((prismBeta i).comp (faceMap j))) := by
   rw [prismSimplex, toSSetObjEquiv_symm_face]
   rfl
@@ -151,8 +152,8 @@ identity expresses `∂P + P∂` in terms of the two endpoints `endSimplex H 0` 
 noncomputable def endSimplex {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
     (r : unitInterval) (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     (TopCat.toSSet.obj Y).obj (op (SimplexCategory.mk n)) :=
-  (Y.toSSetObjEquiv (op (SimplexCategory.mk n))).symm
-    (H.comp ((X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ).prodMk (ContinuousMap.const _ r)))
+  (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))).symm
+    (H.comp ((X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ).prodMk (ContinuousMap.const _ r)))
 
 /-- The chain map `Cₙ(X) → Cₙ(Y)` of the homotopy's time-`r` slice (`f_#` at `r = 0`, `g_#` at
 `r = 1`), the linear extension of `endSimplex`. -/
@@ -199,12 +200,12 @@ elaborated form, so `rw` cannot match it.) -/
 theorem face_last_prismSimplex_last {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     face (Fin.last (n + 1)) (prismSimplex H σ (Fin.last n)) = endSimplex H 0 σ := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
   rw [prismSimplex_face, endSimplex, Equiv.apply_symm_apply]
   refine congrArg (fun g => H.comp g) ?_
   refine congr_arg₂ ContinuousMap.prodMk ?_ prismBeta_last_comp_faceMap_last
   rw [ContinuousMap.comp_assoc]
-  exact (congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp ·)
+  exact (congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp ·)
     prismAlpha_last_comp_faceMap_last).trans (ContinuousMap.comp_id _)
 
 /-! ## §6. The top face is `g_#` -/
@@ -237,12 +238,12 @@ endSimplex H 1 σ`. The α-component collapses to the identity and the β-compon
 theorem face_zero_prismSimplex_zero {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) :
     face (0 : Fin (n + 2)) (prismSimplex H σ (0 : Fin (n + 1))) = endSimplex H 1 σ := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
   rw [prismSimplex_face, endSimplex, Equiv.apply_symm_apply]
   refine congrArg (fun g => H.comp g) ?_
   refine congr_arg₂ ContinuousMap.prodMk ?_ prismBeta_zero_comp_faceMap_zero
   rw [ContinuousMap.comp_assoc]
-  exact (congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp ·)
+  exact (congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp ·)
     prismAlpha_zero_comp_faceMap_zero).trans (ContinuousMap.comp_id _)
 
 /-! ## §7. The diagonal faces (`j = i.castSucc`, `j = i.succ`) collapse the prism map -/
@@ -366,12 +367,12 @@ theorem face_prismSimplex_side_v {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInt
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) {i₀ : Fin (n + 2)}
     {j₀ : Fin (n + 1)} (H' : i₀ ≤ j₀.castSucc) :
     face i₀.castSucc (prismSimplex H σ j₀.succ) = prismSimplex H (face i₀ σ) j₀ := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))).injective
   rw [prismSimplex_face, prismSimplex, Equiv.apply_symm_apply]
   refine congrArg (fun g => H.comp g) ?_
   refine congr_arg₂ ContinuousMap.prodMk ?_ (prismBeta_comp_faceMap_eq_v H')
   refine (ContinuousMap.comp_assoc _ _ _).trans ?_
-  refine (congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))) σ).comp ·)
+  refine (congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))) σ).comp ·)
     (prismAlpha_comp_faceMap_eq_v H')).trans ?_
   refine (ContinuousMap.comp_assoc _ _ _).symm.trans ?_
   exact congrArg (·.comp (prismAlpha j₀)) (toSSetObjEquiv_face i₀ σ).symm
@@ -382,12 +383,12 @@ theorem face_prismSimplex_side_w {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInt
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) {i₀ : Fin (n + 2)}
     {j₀ : Fin (n + 1)} (H' : j₀.castSucc < i₀) :
     face i₀.succ (prismSimplex H σ j₀.castSucc) = prismSimplex H (face i₀ σ) j₀ := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))).injective
   rw [prismSimplex_face, prismSimplex, Equiv.apply_symm_apply]
   refine congrArg (fun g => H.comp g) ?_
   refine congr_arg₂ ContinuousMap.prodMk ?_ (prismBeta_comp_faceMap_eq_w H')
   refine (ContinuousMap.comp_assoc _ _ _).trans ?_
-  refine (congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk (n + 1)))) σ).comp ·)
+  refine (congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk (n + 1)))) σ).comp ·)
     (prismAlpha_comp_faceMap_eq_w H')).trans ?_
   refine (ContinuousMap.comp_assoc _ _ _).symm.trans ?_
   exact congrArg (·.comp (prismAlpha j₀)) (toSSetObjEquiv_face i₀ σ).symm
@@ -402,21 +403,21 @@ theorem prism_internal_cancel {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterv
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk n))) (i : Fin n) :
     face i.castSucc.succ (prismSimplex H σ i.castSucc)
       = face i.succ.castSucc (prismSimplex H σ i.succ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
   rw [prismSimplex_face, prismSimplex_face]
   refine congrArg (fun g => H.comp g) ?_
   refine congr_arg₂ ContinuousMap.prodMk ?_ ?_
-  · have hL : ((X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ).comp
+  · have hL : ((X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ).comp
         (prismAlpha i.castSucc)).comp (faceMap i.castSucc.succ)
-        = X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ := by
+        = X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ := by
       rw [ContinuousMap.comp_assoc]
-      exact (congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp ·)
+      exact (congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp ·)
         (prismAlpha_comp_faceMap_succ i.castSucc)).trans (ContinuousMap.comp_id _)
-    have hR : ((X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ).comp
+    have hR : ((X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ).comp
         (prismAlpha i.succ)).comp (faceMap i.succ.castSucc)
-        = X.toSSetObjEquiv (op (SimplexCategory.mk n)) σ := by
+        = X.toSSetObjEquivStd (op (SimplexCategory.mk n)) σ := by
       rw [ContinuousMap.comp_assoc]
-      exact (congrArg (((X.toSSetObjEquiv (op (SimplexCategory.mk n))) σ).comp ·)
+      exact (congrArg (((X.toSSetObjEquivStd (op (SimplexCategory.mk n))) σ).comp ·)
         (prismAlpha_comp_faceMap_castSucc i.succ)).trans (ContinuousMap.comp_id _)
     exact hL.trans hR.symm
   · ext t
@@ -645,7 +646,7 @@ endpoint pushforward commutes with the simplicial face (post-composing by `H(·,
 theorem face_endSimplex {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y)) (r : unitInterval)
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (n + 1)))) (i : Fin (n + 2)) :
     face i (endSimplex H r σ) = endSimplex H r (face i σ) := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk n))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk n))).injective
   simp only [endSimplex, toSSetObjEquiv_face, Equiv.apply_symm_apply]
   rfl
 

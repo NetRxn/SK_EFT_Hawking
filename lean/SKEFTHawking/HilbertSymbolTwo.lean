@@ -145,7 +145,7 @@ theorem hilbert2Nat_comm (a b : ℕ) : hilbert2Nat a b = hilbert2Nat b a := by
 
 /-- The **signed (ℤ) dyadic Hilbert symbol** via the explicit ε/ω formula on the signed 2-free parts
 (`pfreeInt 2`); the residue mod 8 absorbs the sign. Extends `hilbert2Nat` to all nonzero integers. -/
-def hilbert2Int (a b : ℤ) : ℤ :=
+noncomputable def hilbert2Int (a b : ℤ) : ℤ :=
   chi2 (eps2 ((pfreeInt 2 a : ℤ) : ZMod 8) * eps2 ((pfreeInt 2 b : ℤ) : ZMod 8)
     + (padicValInt 2 a : ZMod 2) * omega2 ((pfreeInt 2 b : ℤ) : ZMod 8)
     + (padicValInt 2 b : ZMod 2) * omega2 ((pfreeInt 2 a : ℤ) : ZMod 8))

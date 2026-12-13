@@ -191,7 +191,8 @@ def half (y : ZMod 4) : ZMod 2 := (y.val / 2 : ℕ)
 Stated as the only instance we need — `half (2 • t)`-vs-doubling — via the decidable check that
 `half` is the section of `(· * 2) : ZMod 2 → ZMod 4`. For `t : ZMod 2`, `half (2 * (t.val : ZMod 4)) = t`. -/
 theorem half_two_mul (t : ZMod 2) : half (2 * (t.val : ZMod 4)) = t := by
-  fin_cases t <;> decide
+  revert t
+  decide
 
 /-- `lift a` reduced mod 2 is `a`: the ring hom `castHom (2 ∣ 4) : ZMod 4 →+* ZMod 2` sends `(lift a)(σ)`
 back to `a σ` (since `a σ ∈ {0,1}` lifts to `{0,1} ⊂ ZMod 4`). The "section then reduce = identity" leg. -/

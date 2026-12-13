@@ -30,6 +30,7 @@ import SKEFTHawking.CircleWindingCocycle
 import SKEFTHawking.SingularHomotopyInvarianceInt
 import SKEFTHawking.SingularFunctorialityInt
 import SKEFTHawking.KummerTorusStep
+import SKEFTHawking.SingularSimplexCoordinates
 
 namespace SKEFTHawking.TorusCrossPeel
 
@@ -180,13 +181,13 @@ theorem prismBeta_map_edge {n : ℕ} (i : Fin (n + 1)) (f : Fin 2 → Fin (n + 1
 
 /-! ## §3. Face extraction of prism simplices — the snd factor -/
 
-/-- Realization of the `toSSet` action along any simplex-category morphism (definitional
-`toSSetObjEquiv`-naturality, the general-φ form of `toSSetObjEquiv_face`). -/
+/-- Realization of the `toSSet` action along any simplex-category morphism by
+naturality of barycentric coordinates. -/
 theorem rl_mapOp {X : TopCat} {k m : ℕ} (φ : SimplexCategory.mk k ⟶ SimplexCategory.mk m)
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk m))) :
     rl ((TopCat.toSSet.obj X).map φ.op σ)
       = (rl σ).comp (sSC (⇑(ConcreteCategory.hom φ))) :=
-  rfl
+  toSSetObjEquivStd_naturality φ σ
 
 /-- Realization of a prism simplex (definitional). -/
 theorem rl_prismSimplex {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
@@ -213,7 +214,7 @@ theorem sndFace_prism_lo (e : SimplexCategory.mk 1 ⟶ SimplexCategory.mk (n + 1
     mapSimplex (prodSnd Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i))
       = constSimplex (arc 0) 1 := by
-  apply ((Sph 1).toSSetObjEquiv (op (SimplexCategory.mk 1))).injective
+  apply ((Sph 1).toSSetObjEquivStd (op (SimplexCategory.mk 1))).injective
   show rl (mapSimplex (prodSnd Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i)))
     = rl (constSimplex (arc 0) 1)
@@ -233,7 +234,7 @@ theorem sndFace_prism_hi (e : SimplexCategory.mk 1 ⟶ SimplexCategory.mk (n + 1
     mapSimplex (prodSnd Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i))
       = constSimplex (arc 1) 1 := by
-  apply ((Sph 1).toSSetObjEquiv (op (SimplexCategory.mk 1))).injective
+  apply ((Sph 1).toSSetObjEquivStd (op (SimplexCategory.mk 1))).injective
   show rl (mapSimplex (prodSnd Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i)))
     = rl (constSimplex (arc 1) 1)
@@ -254,7 +255,7 @@ theorem sndFace_prism_mid (e : SimplexCategory.mk 1 ⟶ SimplexCategory.mk (n + 
     mapSimplex (prodSnd Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i))
       = pathEdge (Sph 1) arc := by
-  apply ((Sph 1).toSSetObjEquiv (op (SimplexCategory.mk 1))).injective
+  apply ((Sph 1).toSSetObjEquivStd (op (SimplexCategory.mk 1))).injective
   show rl (mapSimplex (prodSnd Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map e.op (prismSimplex (arcH Y arc) σ i)))
     = rl (pathEdge (Sph 1) arc)
@@ -278,7 +279,7 @@ theorem fstFace_prism {k : ℕ} (φ : SimplexCategory.mk k ⟶ SimplexCategory.m
     mapSimplex (prodFst Y (Sph 1))
         ((TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i))
       = (TopCat.toSSet.obj Y).map ψ.op σ := by
-  apply (Y.toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   show rl (mapSimplex (prodFst Y (Sph 1))
       ((TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i)))
     = rl ((TopCat.toSSet.obj Y).map ψ.op σ)
@@ -302,7 +303,7 @@ theorem tailFace_prism {k : ℕ} (φ : SimplexCategory.mk k ⟶ SimplexCategory.
     (hup : ∀ j, i.castSucc < (ConcreteCategory.hom φ) j) :
     (TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i)
       = mapSimplex (endAt Y (arc 1)) ((TopCat.toSSet.obj Y).map ψ.op σ) := by
-  apply ((Tor Y).toSSetObjEquiv (op (SimplexCategory.mk k))).injective
+  apply ((Tor Y).toSSetObjEquivStd (op (SimplexCategory.mk k))).injective
   show rl ((TopCat.toSSet.obj (Tor Y)).map φ.op (prismSimplex (arcH Y arc) σ i))
     = rl (mapSimplex (endAt Y (arc 1)) ((TopCat.toSSet.obj Y).map ψ.op σ))
   rw [rl_mapOp, rl_prismSimplex, rl_mapSimplex, rl_mapOp]
@@ -431,7 +432,7 @@ theorem kronecker_cup_snd_prism (Y : TopCat) (arc : C(unitInterval, ↑(Sph 1)))
       = σ := by
     rw [fstFace_prism Y arc σ (Fin.last n) (frontIncl n 1) (𝟙 (SimplexCategory.mk n))
         (fun j => by rw [predAbove_last_front]; rfl)]
-    exact FunctorToTypes.map_id_apply _ _
+    exact Functor.map_id_apply (TopCat.toSSet.obj Y) _ σ
   rw [hmid, hfst, Fin.val_last]
   ring
 
@@ -496,7 +497,7 @@ theorem kronecker_cupMid_prism_0_1 (Y : TopCat) (arc : C(unitInterval, ↑(Sph 1
         sndFace_prism_mid Y arc σ 0 (frontIncl 1 1) (by decide) (by decide),
         tailFace_prism Y arc σ 0 (backIncl 1 1) (𝟙 (SimplexCategory.mk 1))
           (by decide) (by decide),
-        CategoryTheory.op_id, FunctorToTypes.map_id_apply, cochainPullbackInt_apply,
+        CategoryTheory.op_id, Functor.map_id_apply, cochainPullbackInt_apply,
         Fin.val_zero, pow_zero, one_mul]
     · have hi1 : i = 1 := by
         apply Fin.ext
@@ -541,7 +542,7 @@ theorem kronecker_cupMid_prism_1_1 (Y : TopCat) (arc : C(unitInterval, ↑(Sph 1
         ((TopCat.toSSet.obj (Tor Y)).map (frontIncl (1 + 1) 1).op
           (prismSimplex (arcH Y arc) σ i'))
       = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hvals : ∀ i : Fin (2 + 1),
       (-1 : ℤ) ^ (i : ℕ) * (cup (cup (cochainPullbackInt (prodFst Y (Sph 1)) 1 w)
           (cochainPullbackInt (prodSnd Y (Sph 1)) 1 windS)) u)
@@ -561,7 +562,7 @@ theorem kronecker_cupMid_prism_1_1 (Y : TopCat) (arc : C(unitInterval, ↑(Sph 1
             ((TopCat.toSSet.obj (Tor Y)).map (frontIncl (1 + 1) 1).op
               (prismSimplex (arcH Y arc) σ 1))
           = _
-        rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+        rw [← Functor.map_comp_apply, ← op_comp]
       have hback : backFace (p := 1 + 1) (q := 1) (prismSimplex (arcH Y arc) σ 1)
           = (TopCat.toSSet.obj (Tor Y)).map (backIncl (1 + 1) 1).op
               (prismSimplex (arcH Y arc) σ 1) := rfl
@@ -630,7 +631,7 @@ theorem kronecker_cupMid_prism_1_2 (Y : TopCat) (arc : C(unitInterval, ↑(Sph 1
         ((TopCat.toSSet.obj (Tor Y)).map (frontIncl (1 + 1) 2).op
           (prismSimplex (arcH Y arc) σ i'))
       = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hvals : ∀ i : Fin (3 + 1),
       (-1 : ℤ) ^ (i : ℕ) * (cup (cup (cochainPullbackInt (prodFst Y (Sph 1)) 1 w)
           (cochainPullbackInt (prodSnd Y (Sph 1)) 1 windS)) u)
@@ -650,7 +651,7 @@ theorem kronecker_cupMid_prism_1_2 (Y : TopCat) (arc : C(unitInterval, ↑(Sph 1
             ((TopCat.toSSet.obj (Tor Y)).map (frontIncl (1 + 1) 2).op
               (prismSimplex (arcH Y arc) σ 1))
           = _
-        rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+        rw [← Functor.map_comp_apply, ← op_comp]
       have hback : backFace (p := 1 + 1) (q := 2) (prismSimplex (arcH Y arc) σ 1)
           = (TopCat.toSSet.obj (Tor Y)).map (backIncl (1 + 1) 2).op
               (prismSimplex (arcH Y arc) σ 1) := rfl

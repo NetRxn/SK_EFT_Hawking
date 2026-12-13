@@ -260,7 +260,7 @@ theorem frontFace_castInt {k m : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (k + m + 1)))) (h : k + m + 1 = k + 1 + m) :
     (frontFace (h ▸ σ) : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (k + 1)))) = frontBig σ := by
   unfold frontFace frontBig
-  rw [singularSimplex_cast_eqInt σ h, ← FunctorToTypes.map_comp_apply, ← op_comp]
+  rw [singularSimplex_cast_eqInt σ h, ← Functor.map_comp_apply, ← op_comp]
   have hmor : (frontIncl (k + 1) m
       ≫ eqToHom (show SimplexCategory.mk (k + 1 + m) = SimplexCategory.mk (k + m + 1) by rw [h]))
       = frontBigIncl k m := by
@@ -269,7 +269,7 @@ theorem frontFace_castInt {k m : ℕ}
       frontBigIncl, toOrderHom_mkHom, OrderHom.coe_mk, Fin.val_castLE]
     rw [SimplexCategory.eqToHom_toOrderHom]
     simp only [OrderEmbedding.toOrderHom_coe, OrderIso.coe_toOrderEmbedding, Fin.castOrderIso,
-      RelIso.coe_fn_mk, Equiv.coe_fn_mk, Fin.val_cast, Fin.val_castLE]
+      RelIso.coe_fn_mk, Equiv.coe_fn_mk, Fin.val_cast, Fin.val_castLE] <;> rfl
   rw [hmor]
 
 /-- Under the cast `k+m+1 → (k+1)+m`, the split-`(k+1, m)` back face of `σ` is the split-`(k, m)`
@@ -278,7 +278,7 @@ theorem backFace_castInt {k m : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (k + m + 1)))) (h : k + m + 1 = k + 1 + m) :
     (backFace (h ▸ σ) : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk m))) = backBig σ := by
   unfold backFace backBig
-  rw [singularSimplex_cast_eqInt σ h, ← FunctorToTypes.map_comp_apply, ← op_comp]
+  rw [singularSimplex_cast_eqInt σ h, ← Functor.map_comp_apply, ← op_comp]
   have hmor : (backIncl (k + 1) m
       ≫ eqToHom (show SimplexCategory.mk (k + 1 + m) = SimplexCategory.mk (k + m + 1) by rw [h]))
       = backBigIncl k m := by
@@ -287,7 +287,7 @@ theorem backFace_castInt {k m : ℕ}
       backBigIncl, toOrderHom_mkHom, OrderHom.coe_mk]
     rw [SimplexCategory.eqToHom_toOrderHom]
     simp only [OrderEmbedding.toOrderHom_coe, OrderIso.coe_toOrderEmbedding, Fin.castOrderIso,
-      RelIso.coe_fn_mk, Equiv.coe_fn_mk, Fin.val_cast, Fin.val_natAdd]
+      RelIso.coe_fn_mk, Equiv.coe_fn_mk, Fin.val_cast, Fin.val_natAdd] <;> rfl
   rw [hmor]
 
 /-- A degree cast of a `Finsupp.single` of a simplex is the `single` of the cast simplex. -/
@@ -479,7 +479,6 @@ noncomputable def capHInt (k m : ℕ) :
     rw [LinearMap.mem_ker]
     ext x
     obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    rw [LinearMap.zero_apply]
     show capHomologyInt a (Homology.mk X (k + m + 1) z) = 0
     rw [capHomologyInt_mk, Homology.mk_eq_zero]
     simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply, capCyclesIntₗ_coe]

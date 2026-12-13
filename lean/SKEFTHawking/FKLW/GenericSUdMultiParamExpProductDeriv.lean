@@ -167,6 +167,18 @@ chain). -/
 
 open scoped RightActions
 
+private theorem list_prod_at_one {A : Type*} [NormedRing A] [NormedAlgebra ℝ A]
+    {n : ℕ} (f : Fin n → (Fin n → ℝ) → A)
+    (g : Fin n → ((Fin n → ℝ) →L[ℝ] A)) (h : ∀ i, HasStrictFDerivAt (f i) (g i) 0)
+    (h1 : ∀ i, f i 0 = 1) :
+    HasStrictFDerivAt (fun t => ((List.finRange n).map (f · t)).prod) (∑ i, g i) 0 := by
+  refine (HasStrictFDerivAt.list_prod' (l := List.finRange n) (f := f)
+    (f' := g) fun i _ => h i).congr_fderiv ?_
+  simp only [h1, List.map_const', List.prod_replicate, one_pow, MulOpposite.op_one, one_smul]
+  refine Fintype.sum_equiv (finCongr (List.length_finRange (n := n))) _ _ ?_
+  intro i
+  simp [finCongr, Fin.cast, List.getElem_finRange]
+
 /-- **n-parameter exp product strict F-derivative at 0** (substantive headline).
 
 `multiDirExpProduct X` has strict Fréchet derivative `multiDirDerivCLM X`
@@ -184,69 +196,15 @@ theorem multiDirExpProduct_hasStrictFDerivAt_zero {d n : ℕ}
     (X : Fin n → Matrix (Fin d) (Fin d) ℂ) :
     HasStrictFDerivAt (multiDirExpProduct X)
       (multiDirDerivCLM X) (0 : Fin n → ℝ) := by
-  -- Supply the scalar-tower instances Mathlib's list_prod' needs.
-  letI inst_NA_real : NormedAlgebra ℝ (Matrix (Fin d) (Fin d) ℂ) :=
-    NormedAlgebra.complexToReal
-  letI inst_IST : IsScalarTower ℝ ℝ (Matrix (Fin d) (Fin d) ℂ) :=
-    @IsScalarTower.left ℝ _ _ _
-  -- Per-factor strict F-derivatives at 0.
-  have h_per : ∀ i ∈ List.finRange n,
-      HasStrictFDerivAt
-        (fun t : Fin n → ℝ =>
-          NormedSpace.exp ((t i : ℂ) • X i : Matrix (Fin d) (Fin d) ℂ))
-        ((ContinuousLinearMap.proj i :
-            (Fin n → ℝ) →L[ℝ] ℝ).smulRight (X i)) 0 := by
-    intro i _
-    exact expAmbient_proj_hasStrictFDerivAt_zero
-      (d := d) (E := Fin n → ℝ) (X i) (ContinuousLinearMap.proj i)
-  -- Apply HasStrictFDerivAt.list_prod' to lift to the product derivative.
-  have h_prod := HasStrictFDerivAt.list_prod' (𝕜 := ℝ) (l := List.finRange n)
-    (f := fun i t =>
-      NormedSpace.exp ((t i : ℂ) • X i : Matrix (Fin d) (Fin d) ℂ))
-    (f' := fun i =>
-      (ContinuousLinearMap.proj i :
-        (Fin n → ℝ) →L[ℝ] ℝ).smulRight (X i))
-    h_per
-  -- h_prod has the form:
-  -- HasStrictFDerivAt (fun t => (l.map (f · t)).prod)
-  --   (∑ i : Fin l.length, ((l.take i).map (f · 0)).prod •
-  --     f' l[i] <• ((l.drop (.succ i)).map (f · 0)).prod) 0
-  -- LHS function = multiDirExpProduct X (definitionally).
-  -- Derivative: at t=0, all f(·, 0) = exp(0) = 1, so prefix and suffix products
-  -- collapse to 1. Derivative simplifies to ∑ i, 1 • f' l[i] <• 1 = ∑ i, f' l[i].
-  -- This equals multiDirDerivCLM X via the Fin l.length → Fin n bijection.
-  -- The LHS function equality:
-  have h_lhs : (fun t : Fin n → ℝ =>
-      (List.map (fun i =>
-        NormedSpace.exp ((t i : ℂ) • X i : Matrix (Fin d) (Fin d) ℂ))
-        (List.finRange n)).prod) = multiDirExpProduct X := by
-    funext t
-    unfold multiDirExpProduct
-    rfl
-  rw [h_lhs] at h_prod
-  -- Now align the derivative formula with multiDirDerivCLM X via .congr_fderiv.
-  refine h_prod.congr_fderiv ?_
-  -- v4.32: `multiDirDerivCLM X` elaborates with the `Pi`/`instTopologicalSpaceMatrix`
-  -- instance path while `HasStrictFDerivAt` forces the normed path, so the applied form
-  -- `(multiDirDerivCLM X) t` is not type-correct at `instances` transparency and neither
-  -- `multiDirDerivCLM_apply` nor `sum_apply` fires on it. Stay at the CLM level: `unfold`
-  -- (delta at default transparency) first, then match the two `Finset.sum`s of CLMs.
-  -- Simplify factor values at 0.
-  simp only [Pi.zero_apply, Complex.ofReal_zero, zero_smul, NormedSpace.exp_zero]
-  -- prefix/suffix lists become List.replicate _ 1; prod = 1.
-  simp only [List.map_const', List.prod_replicate, one_pow]
-  -- Killshot: MulOpposite.op 1 right-action collapses.
-  simp only [MulOpposite.op_one, one_smul]
-  -- Goal: ∑ i : Fin l.length, (proj l[i]).smulRight (X l[i]) = multiDirDerivCLM X
-  unfold multiDirDerivCLM
-  -- Bridge Fin (List.finRange n).length → Fin n.
-  refine Fintype.sum_equiv (finCongr (List.length_finRange (n := n)))
-    (fun i : Fin (List.finRange n).length =>
-      (ContinuousLinearMap.proj (List.finRange n)[i] :
-        (Fin n → ℝ) →L[ℝ] ℝ).smulRight (X (List.finRange n)[i]))
-    (fun j : Fin n =>
-      (ContinuousLinearMap.proj j : (Fin n → ℝ) →L[ℝ] ℝ).smulRight (X j)) ?_
-  intro i
-  simp [finCongr, Fin.cast, List.getElem_finRange]
+  have hper (i : Fin n) : HasStrictFDerivAt
+      (fun t : Fin n → ℝ => NormedSpace.exp ((t i : ℂ) • X i))
+      ((ContinuousLinearMap.proj i : (Fin n → ℝ) →L[ℝ] ℝ).smulRight (X i)) 0 :=
+    expAmbient_proj_hasStrictFDerivAt_zero (d := d) (E := Fin n → ℝ) (X i)
+      (ContinuousLinearMap.proj i)
+  exact list_prod_at_one (n := n) (A := Matrix (Fin d) (Fin d) ℂ)
+    (fun i (t : Fin n → ℝ) => NormedSpace.exp ((t i : ℂ) • X i))
+    (fun i => (ContinuousLinearMap.proj i : (Fin n → ℝ) →L[ℝ] ℝ).smulRight (X i))
+    hper
+    (by intro i; simp)
 
 end SKEFTHawking.FKLW.GenericSUd

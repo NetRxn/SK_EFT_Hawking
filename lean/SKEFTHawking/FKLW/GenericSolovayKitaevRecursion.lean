@@ -224,8 +224,8 @@ theorem skApproxC_generic_fibonacci_eq
     -- Both reduce to the Fibonacci ε₀-net.
     rfl
   | succ m ih =>
-    rw [skApproxC_generic_succ]
-    rw [SolovayKitaevPathA.skApproxC_succ]
+    erw [skApproxC_generic_succ]
+    erw [SolovayKitaevPathA.skApproxC_succ]
     simp only [ih]
     -- After ih, the V_n_word, A_F, A_G are identical to Phase 6t's V_n_braid.
     -- Need: gs.ρ_hom = ρ_Fib_SU2 (definitional for fibonacciGeneratingSet).

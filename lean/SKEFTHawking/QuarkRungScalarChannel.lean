@@ -108,7 +108,10 @@ inductive VDChannel : Type where
   | tensor              -- T — FRG-subdominant
   | scalarDiquark       -- D_S — color-superconducting
   | vectorDiquark       -- D_V — color-superconducting
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for VDChannel
 
 /--
 Predicate: the Fierz channel projects onto SM-Yukawa-type vertices
@@ -168,7 +171,10 @@ inductive UVCompletion : Type where
   /-- Topcolor low-scale (`Λ_UV ~ few TeV`, Hill 1991 PLB 266:419). Predicts
       `m_t ≈ 172 GeV` post-fit. Inside PDG band. -/
   | TopcolorLowScale
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for UVCompletion
 
 /-! ## 3. PDG anchors and substrate bands
 

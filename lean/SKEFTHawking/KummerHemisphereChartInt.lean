@@ -322,7 +322,7 @@ def mk4 (z u : ℂ) : EuclideanSpace ℝ (Fin 4) := WithLp.toLp 2 ![z.re, z.im, 
 @[simp] theorem uc_mk4 (z u : ℂ) : uc (mk4 z u) = u := rfl
 
 /-- The **chart image** — an open neighbourhood in `ResE` of the whole closed hemisphere. -/
-def Uset : Set ResE := F '' Wopen
+noncomputable def Uset : Set ResE := F '' Wopen
 
 /-- Chart-0 points of the image are exactly those with small fiber: the base coordinate is
 unconstrained, because `Wopen` reaches past the weld. -/
@@ -627,7 +627,7 @@ theorem hemi1_eq_preimage : hemi1 = swapE ⁻¹' hemi0 := by
     exact h2
 
 /-- The transported chart domain around the chart-1 hemisphere. -/
-def Uset1 : Set ResE := swapE ⁻¹' Uset
+noncomputable def Uset1 : Set ResE := swapE ⁻¹' Uset
 
 theorem isOpen_Uset1 : IsOpen Uset1 := isOpen_Uset.preimage continuous_swapE
 

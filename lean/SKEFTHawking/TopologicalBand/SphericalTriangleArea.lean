@@ -102,7 +102,7 @@ private theorem radialAreaIntegral {k L : ℝ}
     · exact ((Real.continuous_sqrt.comp (by unfold radialSq; fun_prop)).pow 3).continuousOn
     · intro s hs
       rw [hinterval] at hs
-      exact pow_ne_zero _ (Real.sqrt_pos.2 (hn s hs)).ne'
+      exact pow_ne_zero 3 (Real.sqrt_pos.2 (hn s hs)).ne'
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hcont.intervalIntegrable]
   simp [radialAreaPrimitive]
 
@@ -171,7 +171,7 @@ private theorem hasDerivAt_edgeArg {α β γ T t : ℝ}
       fun x => (edgeValue α β γ T x).arg := funext fun x => Complex.log_im _
   rw [harg] at him
   apply him.congr_deriv
-  change ((_ / edgeValue α β γ T t : ℂ)).im = _
+  rw [Complex.imCLM_apply]
   rw [Complex.div_im, edgeValue_normSq hq.le hG]
   simp only [edgeValue, Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
     Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
@@ -266,7 +266,7 @@ private theorem edgeAreaIntegral {α β γ T : ℝ}
       (((continuous_const.mul hn).mul (hn.add hdot)).continuousOn) ?_
     intro t ht
     rw [hinterval] at ht
-    exact mul_ne_zero (mul_ne_zero (by norm_num) (Real.sqrt_pos.2 (hq t ht)).ne')
+    exact mul_ne_zero (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) (Real.sqrt_pos.2 (hq t ht)).ne')
       (ha t ht).ne'
   have hzero : (edgeValue α β γ T 0).arg = 0 := by
     rw [edgeValue_zero]
@@ -446,13 +446,13 @@ private theorem triangleSphereDensity_eq {u a b c : Vec3} (ha : 0 < u ⬝ᵥ a)
       unfold trianglePoint affineSegment dNormSq
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       fun_prop
-    exact (Real.hasDerivAt_sqrt hnorm.ne').differentiableAt.comp s hq
+    exact hq.sqrt hnorm.ne'
   have hy : DifferentiableAt ℝ (fun y => vnorm (trianglePoint a b c s y)) t := by
     have hq : DifferentiableAt ℝ (fun y => dNormSq (trianglePoint a b c s y)) t := by
       unfold trianglePoint affineSegment dNormSq
       simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
       fun_prop
-    exact (Real.hasDerivAt_sqrt hnorm.ne').differentiableAt.comp t hq
+    exact hq.sqrt hnorm.ne'
   have hX (i : Fin 3) : HasDerivAt (fun x => trianglePoint a b c x t i)
       ((affineSegment b c t - a) i) s :=
     (((hasDerivAt_id' s).mul_const ((affineSegment b c t - a) i)).const_add (a i)).congr_deriv

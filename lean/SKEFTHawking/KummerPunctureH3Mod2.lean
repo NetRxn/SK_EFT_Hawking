@@ -86,8 +86,12 @@ abbrev T4Model : Type :=
 
 /-- **The model homeomorphism `𝓔¹ × 𝓔¹ × 𝓔¹ × 𝓔¹ ≃ₜ 𝓔⁴`** — any two real normed spaces of equal
 finite dimension are continuously linearly isomorphic (`1 + 1 + 1 + 1 = 4`). -/
-def torusFourModelHomeo : T4Model ≃ₜ EuclideanSpace ℝ (Fin 4) :=
-  (Classical.choice (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
+def torusFourModelHomeo : T4Model ≃ₜ EuclideanSpace ℝ (Fin 4) := by
+  let E := EuclideanSpace ℝ (Fin 1)
+  letI : ContinuousSMul ℝ (E × E) := inferInstance
+  letI : ContinuousSMul ℝ (E × E × E) := inferInstance
+  letI : ContinuousSMul ℝ (E × E × E × E) := inferInstance
+  exact (Classical.choice (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq
     (𝕜 := ℝ)
     (E := EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ×
       EuclideanSpace ℝ (Fin 1))

@@ -306,7 +306,7 @@ theorem deck_commute : Commute operator deckOp := by
     obtain ⟨c,hc⟩ := pull_mode i u
     have h₁ : deckOp (embed i u) = c • embed i u := Subtype.ext hc
     have h₂ : operator (embed i u) = frequency i • embed i u := Subtype.ext (angular_mode i u)
-    rw [mul_apply,mul_apply,h₁,h₂,map_smul,map_smul,h₁,h₂,smul_comm]
+    rw [Module.End.mul_apply,Module.End.mul_apply,h₁,h₂,map_smul,map_smul,h₁,h₂,smul_comm]
   · simp
   · intros f g h k
     rw [map_add,map_add,h,k]
