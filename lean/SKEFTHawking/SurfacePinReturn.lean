@@ -51,6 +51,27 @@ private theorem gamma5_apply (v : Spinor) : gamma5 *ᵥ v = clifford (1, 0) v :=
       dirac_two_mk, dirac_three_mk, mulVec, dotProduct, Fin.sum_univ_four, Matrix.cons_val,
       Matrix.cons_val', Matrix.one_apply]
 
+/-- The coordinate Pin⁺ symbol is the ADW matrix product of chirality and the axis. -/
+theorem symbol_matrix (i : Fin 4) (v : Spinor) :
+    C i v = (gamma5 * gamma i) *ᵥ v := by
+  rw [← mulVec_mulVec, gamma_apply, gamma5_apply]
+  rfl
+
+/-- A complex matrix commuting with all four ADW generators is scalar. -/
+theorem gamma_central (A : Matrix (Fin 4) (Fin 4) ℂ) (h : ∀ i, Commute A (gamma i)) :
+    ∃ c : ℂ, A = c • 1 := by
+  have h5 : Commute A gamma5 := by
+    rw [← gamma_order_chirality]
+    exact (((h 0).mul_right (h 1)).mul_right (h 2)).mul_right (h 3)
+  have hs (i : Fin 4) (v : Spinor) : A.mulVecLin (C i v) = C i (A.mulVecLin v) := by
+    rw [symbol_matrix, symbol_matrix, mulVecLin_apply, mulVecLin_apply, mulVec_mulVec,
+      mulVec_mulVec, (h5.mul_right (h i)).eq]
+  obtain ⟨c, hc⟩ := PinPlusSymbol.commutant A.mulVecLin hs
+  refine ⟨c, Matrix.mulVec_injective ?_⟩
+  funext v
+  rw [smul_mulVec, one_mulVec]
+  exact hc v
+
 theorem axis_sq (i : Fin 4) : gamma i * gamma i = 1 := by
   apply Matrix.mulVec_injective
   funext v
@@ -98,8 +119,7 @@ private theorem triple_eq : triple = gamma 0 * gamma5 := by
   rw [← h, ← mul_assoc, axis_sq, one_mul]
 
 private theorem axisZero_symbol (v : Spinor) : C 0 v = (-triple) *ᵥ v := by
-  rw [triple_eq, ← chirality_anticommutes, ← mulVec_mulVec, gamma5_apply, gamma_apply]
-  rfl
+  rw [symbol_matrix, triple_eq, chirality_anticommutes]
 
 /-- The axis-zero return is the ordered triple times the scalar in `Deck.action`. -/
 theorem returned_zero (l : Deck.Sign) (v : Spinor) :
