@@ -243677,15 +243677,14 @@
     {
       "id": "strict-tip-partition-zero",
       "backing_theorems": [
-        "SKEFTHawking.ADW.StrictTip.punctured",
-        "SKEFTHawking.ADW.StrictTip.control_punctured"
+        "SKEFTHawking.ADW.StrictTip.punctured"
       ],
       "frontier_impact": 2,
       "kernel_pure": true,
       "registered": true,
       "fork_id": "strict-tip-partition-zero",
       "nogo_kind": "refutation",
-      "false_statement": "For a probability measure, degree-4 and degree-8 interactions, full scalar source cutoff, a fixed map preserving one and integrable upper-triangle source coefficients, the identity and complete single-site probe can give a positive semidefinite normalized pairing arbitrarily close to a real partition zero where the single-site numerator survives. False. The partition polynomial has leading coefficient one and the minor inequality fails throughout a punctured neighborhood. Both probes are local Spin(4) and axial invariants. Physical admission and the interacting moment require separate evidence."
+      "false_statement": "In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, full canonical scalar source cutoff, a fixed observable map preserving one and integrable upper-triangle source coefficients, the identity and complete site product can give a positive semidefinite normalized pairing arbitrarily close to a real partition zero where the single-site numerator survives. False. The leading coefficient is the nonzero measure mass and the minor inequality fails throughout a punctured neighborhood. The omitted-site control in control_punctured realizes the hypotheses. Physical admission and the interacting moment require separate evidence."
     },
     {
       "id": "synthetic-smith-map-to-tied-carrier",

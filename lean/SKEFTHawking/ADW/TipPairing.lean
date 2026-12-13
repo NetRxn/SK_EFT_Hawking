@@ -4,7 +4,7 @@ import SKEFTHawking.ADW.TipControl
 import SKEFTHawking.ADW.SimplicialMixedNeighborhood
 
 /-!
-# Positivity at a strictly supported tip
+# Positivity for probes supported at a single site
 
 Use only the identity and one complete site product inside the algebra of
 local invariant pairs. For full scalar cutoff a zero of the partition
@@ -36,7 +36,7 @@ def pairing (μ : Measure Ω) (q e : Ω → Grassmann L) (x : Site L)
 
 /-- A surviving single-site numerator prevents positivity throughout a punctured
 source neighborhood, with the normalization proved nonzero at every tested point. -/
-theorem punctured (μ : Measure Ω) [IsProbabilityMeasure μ]
+theorem punctured (μ : Measure Ω)
     (q e : Ω → Grassmann L) (hq : ∀ w, q w ∈ grade L 4) (he : ∀ w, e w ∈ grade L 8)
     (x : Site L) (Θ : Grassmann L → Grassmann L) (hΘ : Θ 1 = 1) (cut : ℕ) (p : ℝ)
     (hi : ∀ i j : Fin 2, i ≤ j → ∀ k ≤ 4 * volume L, Integrable
@@ -46,6 +46,7 @@ theorem punctured (μ : Measure Ω) [IsProbabilityMeasure μ]
       cut (4 * volume L) p ≠ 0) :
     ∀ᶠ t in 𝓝[≠] p, integrated μ q e (fun _ ↦ scalarSource L) 1 cut (4 * volume L) t ≠ 0 ∧
       ¬ (pairing μ q e x Θ cut t).PosSemidef := by
+  letI : NeZero μ := ⟨fun h ↦ hn (by simp [integrated, h])⟩
   have hZ : ∀ k ≤ 4 * volume L, Integrable (coeff q e (fun _ ↦ scalarSource L) 1 cut k) μ := by
     simpa [tests, hΘ, ← Pi.one_def] using hi 0 0 le_rfl
   have hN : ∀ k ≤ 4 * volume L, Integrable (coeff q e (fun _ ↦ scalarSource L)
@@ -69,7 +70,7 @@ theorem punctured (μ : Measure Ω) [IsProbabilityMeasure μ]
 /-- A graded control for every site and every fixed unital assignment.
 All four entries are integrals of constant functions. The degree-eight
 interaction omits exactly the chosen site. -/
-theorem control_punctured (μ : Measure Ω) [IsProbabilityMeasure μ] (x : Site L)
+theorem control_punctured (μ : Measure Ω) [IsFiniteMeasure μ] [NeZero μ] (x : Site L)
     (Θ : Grassmann L → Grassmann L) (hΘ : Θ 1 = 1) :
     let cut := ({x}ᶜ : Finset (Site L)).card
     ∀ᶠ t in 𝓝[≠] (0 : ℝ),
@@ -85,7 +86,8 @@ theorem control_punctured (μ : Measure Ω) [IsProbabilityMeasure μ] (x : Site 
     simp
   · simp only [integrated, inserted, Complex.ofReal_zero, zero_smul,
       nilExp_zero, mul_one, zero_add, cut, h1]
-    simp
+    rw [integral_const, Complex.real_smul, mul_one, Complex.ofReal_ne_zero]
+    exact (measureReal_univ_pos (μ := μ)).ne'
 
 end
 end SKEFTHawking.ADW.StrictTip

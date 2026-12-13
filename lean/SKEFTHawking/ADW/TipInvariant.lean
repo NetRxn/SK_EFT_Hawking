@@ -6,7 +6,8 @@ import SKEFTHawking.ADW.TipGauge
 
 The invariant sector below is defined inside the complex algebra generated
 by bilinears at a single site. The local Spin(4) rotations and reciprocal
-axial weights act on the fields. No reflection plane sites enter this test.
+axial weights act on the fields. For a strict positive-time test, choose
+this site inside the positive half. No time geometry is assumed here.
 -/
 namespace SKEFTHawking.ADW.StrictTip
 open FiniteGrassmannCoframe FiniteGrassmannDiracBerezin SharedPlane
