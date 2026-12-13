@@ -22,8 +22,6 @@ noncomputable section
 /-- The nonnegative half-angle cosine used by the moving frame. -/
 def meridianHalfCos (x : S2) := Real.sqrt ((1 + x.val 0) / 2)
 
-private def overlapReference (x : S2) := lift (-x.val 2 / rho x) (x.val 1 / rho x)
-
 /-- Spinor matrix for the sphere frame on the chart away from the south pole. -/
 def movingFrame (x : S2) : Mat :=
   (meridianHalfCos x : ℂ) • (1 : Mat) + (meridianHalfCos (-x) : ℂ) • overlapReference x
