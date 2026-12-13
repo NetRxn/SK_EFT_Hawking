@@ -78,7 +78,8 @@ theorem directedMeridian_hasDerivAt (a b : ℝ) (u : a ^ 2 + b ^ 2 = 1)
   exact (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 ↦ ℝ)).symm.toContinuousLinearMap
     |>.hasFDerivAt.comp_hasDerivAt t hd
 
-private theorem polar_angle_bounds (x : S2) (p : rho x ≠ 0) :
+/-- Both polar chart denominators are nonzero at a nonpolar point. -/
+theorem polar_angle_bounds (x : S2) (p : rho x ≠ 0) :
     -1 < x.val 0 ∧ x.val 0 < 1 := by
   have hs : x.val 0 ^ 2 < 1 := by linarith [coords_sq x, rho_sq x, sq_pos_of_ne_zero p]
   constructor <;> nlinarith [sq_nonneg (x.val 0 + 1), sq_nonneg (x.val 0 - 1)]

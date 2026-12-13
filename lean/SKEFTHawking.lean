@@ -5138,6 +5138,11 @@ import SKEFTHawking.SurfaceEquatorialLift
 import SKEFTHawking.SurfaceOverlapSelection
 import SKEFTHawking.SurfaceFrameSigns
 import SKEFTHawking.SurfaceSpinorCharts
+import SKEFTHawking.SurfaceSectionReadout
+import SKEFTHawking.SurfaceTransverseVolume
+import SKEFTHawking.SurfaceMeridianVelocity
+import SKEFTHawking.SurfaceLiftClassification
+import SKEFTHawking.SurfaceOrientedReference
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
