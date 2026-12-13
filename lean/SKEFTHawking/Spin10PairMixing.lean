@@ -385,7 +385,6 @@ theorem planeRotation_commutes_same_mode (i : Mode) :
   simp [planeRotation, Matrix.single_apply]
 
 /-- Commutation forces the image of the first axis to stay in the rotation plane. -/
-/-- A commuting map takes the first axis into the rotation plane. -/
 theorem off_plane {J : Matrix Axis Axis ℝ} {a b x : Axis}
     (hab : a ≠ b) (h : Commute (planeRotation a b) J) (ha : x ≠ a) (hb : x ≠ b) :
     J x a = 0 := by
