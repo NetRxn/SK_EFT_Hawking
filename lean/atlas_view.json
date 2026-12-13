@@ -14740,7 +14740,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.brown_orthSum",
@@ -14749,7 +14749,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.brown_orthSum_surgeryPiece",
@@ -15145,7 +15145,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.shift_B",
@@ -82519,7 +82519,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.fund_eq",
@@ -82528,7 +82528,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.hdetect",
@@ -84043,6 +84043,24 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_no_universal_attachment",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_no_universal_output",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_nonempty_dualSpinConstruction_iff_thirtytwo_dvd",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -84404,6 +84422,15 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_refl",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_smooth_instance",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -118099,6 +118126,78 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.OpposedCircles.cancellingPair_zero",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.circle_support",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.no_universal_attachment",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.no_universal_output",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.opposed_brown",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.opposed_forces_both",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.smooth_instance",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.surgery_of_normalization",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.OpticalFocusing.affine_interval_bound",
       "module": "SKEFTHawking.OpticalFocusing",
       "atlas_kind": "TRUE",
@@ -120787,7 +120886,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairNegRealization.homologyCoords_sumBasis_map_inrMap",
@@ -120796,7 +120895,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairNegRealization.pullback_inlMap_sumBasis_symm",
@@ -121768,7 +121867,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusCylComponentClsIdentDisc.prismOp_mapChain",
@@ -128113,7 +128212,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTSurgeryTrace.ambientSurgeryDatum_mk_eq",
@@ -128122,7 +128221,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTSurgeryTrace.ambientSurgeryDatum_pos_rank",
@@ -175849,7 +175948,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.cupH13_mk_mk",
@@ -176596,7 +176695,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.inr_factorRight",
@@ -176605,7 +176704,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.sq2Cocycle_sub_mem_range",
@@ -182086,7 +182185,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 38
+      "frontier_impact": 39
     },
     {
       "fqn": "SKEFTHawking.SingularFunctoriality.Homology.map_id",
@@ -241150,6 +241249,20 @@
       "false_statement": "The CapstoneSeamTransfer / shared-cSeam CapstoneSeamTransferSeam consumption shape (the #184-#207 hasClass route: the top-face/disk-boundary splits with OPEN-complement supports hwOut/hvOut plus the literal htransfer equality) is inhabitable for a genuine fundamental cycle z and a proper attaching region, and the 3x-circled closed-S co-adaptation barrier (#198/#204/#207) is a machinery gap. FALSE (the #210 lead adjudication): htransfer FORCES wAtt into the CLOSED attach image (injective-mapDomain support transport + fromCyl_image_compl disjointness \u2014 wAtt_mem_subspaceChains_range_phi), char-2 boundary algebra then forces BOTH split pieces to be CYCLES (boundary_wAtt_eq_zero via subspaceChains_inf_compl_eq_bot), so z@top decomposes as a seam-supported cycle + an off-seam cycle; whenever the two regions have null 4-cycle classes (H4(S1xD3;Z/2)=0, H4 of an open 4-region = 0 \u2014 the genuine consumption) and z@top does not bound (z fundamental), the shape is EMPTY (isEmpty_capstoneSeamTransfer_of_null + the Seam corollary). Consequence: the transfer route to hasClass is dead AS SHIPPED; the honest repair = CLOSED-complement supports (wOut/vOut in the complement of the INTERIOR of the attach region \u2014 the classical two-rel-pieces-sharing-the-interface picture), a NEW gate-pending consumption shape whose interface terms cancel mod 2."
     },
     {
+      "id": "universal-single-circle-attachment",
+      "backing_theorems": [
+        "SKEFTHawking.OpposedCircles.no_universal_attachment",
+        "SKEFTHawking.OpposedCircles.no_universal_output",
+        "SKEFTHawking.OpposedCircles.smooth_instance"
+      ],
+      "frontier_impact": 3,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "universal-single-circle-attachment",
+      "nogo_kind": "refutation",
+      "false_statement": "Every positive-rank Brown-zero representative admits one isotropic attaching circle on its given characteristic surface. False. The reversed projective witness plus the original requires both components, whereas a continuous circle stays in one. This leaves reduction after a change of representative open."
+    },
+    {
       "id": "5qH-fg-ek-over-Z-blocked",
       "backing_theorems": [
         "SKEFTHawking.FGDualityNoGo.dual_blowup_not_finite",
@@ -241688,20 +241801,6 @@
       "fork_id": "untethered-membrane-factors-relation",
       "nogo_kind": "structural_forcing",
       "false_statement": "The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content \u2014 the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. FALSE (W-A gate ROUND 6, Fable, 2026-07-15, kernel-encoded \u2014 ROUND 6 OF THE DEFERRED-TIE PATTERN): GeoRealizationTied has NO tether to b.W (Q is an arbitrary compact-T2 TopCat \u2014 not a manifold, not in W). Consequences, kernel-checked: (1) CharPairBorRealized.transport \u2014 any realized witness transports VERBATIM to ANY bordism between the same ends; (2) isT2DataBordant_pinPlusCharPair_factors \u2014 the structured relation FACTORS as (\u2203 unstructured T2 bordism) \u2227 ends-only HasEndsRealization, so given a provider, hwu filters NOTHING at the relation level; (3) ktNonSplit_false_of_e8 \u2014 ONE mathematically-TRUE abstract hypothesis (E8MembraneRealization: a compact-T2 pair with the e\u2088-graph H\u2081-kernel \u2014 constructible as 8 RP\u00b2's + an arc tree + four 2-cells, only missing CW/MV machinery in-tree) reproduces the ENTIRE pre-flip refutation chain (8\u2022[RP\u2074] = 0, binders jointly unsatisfiable, addOrderOf \u2223 8). KTNonSplit is mathematically FALSE on the untethered shape; W-D binder discharge must NOT open on it (an apparent discharge = an error elsewhere). Positive gate evidence retained: idRealizationTied blocked ONLY by hlag (not_jointLagrangian_bot); the un-reversed in-tree doubling blocked by htaylor (unreversed_double_diag_not_taylorLeg); in-tree engines reach only homeo-graph/block-diagonal kernels (e\u2088 unreachable at the in-tree horizon) \u2014 the exploit needs the abstract-Q freedom, which is exactly what the tether removes. FROZEN ROUND-6 SPEC: (1) THE W-TETHER \u2014 CharPairBorRealized gains \u03b9W : C(Q, b.W) (honest form a closed embedding) with commuting glue (real.\u03b9, hom\u03c3/hom\u03c4, the ends' emb, b's boundary structure); (2) manifold discipline on Q (charted/dimension certificates \u2014 abstract compact-T2 admits CW pathologies); (3) provider-quantification fix (CharPairWProviderPinned's \u2200-all-bordisms wadm is likely UNINHABITABLE \u2014 pinned hwu is impossible on w\u2082(W) \u2260 0 bordisms \u2014 risking vacuity in BOTH directions; restrict to the op-bordism family actually consumed or per-op admissibility data). Then round-7 re-gate."
-    },
-    {
-      "id": "universal-single-circle-attachment",
-      "backing_theorems": [
-        "SKEFTHawking.OpposedCircles.no_universal_attachment",
-        "SKEFTHawking.OpposedCircles.no_universal_output",
-        "SKEFTHawking.OpposedCircles.smooth_instance"
-      ],
-      "frontier_impact": 0,
-      "kernel_pure": false,
-      "registered": true,
-      "fork_id": "universal-single-circle-attachment",
-      "nogo_kind": "refutation",
-      "false_statement": "Every positive-rank Brown-zero representative admits one isotropic attaching circle on its given characteristic surface. False. The reversed projective witness plus the original requires both components, whereas a continuous circle stays in one. This leaves reduction after a change of representative open."
     },
     {
       "id": "SKEFTHawking.VestigialInflationNoGo.InflationParams.MPlRed_pos",
@@ -244484,6 +244583,26 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_no_universal_attachment",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_no_universal_output",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_nonempty_dualSpinConstruction_iff_thirtytwo_dvd",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -244885,6 +245004,16 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_refl",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_smooth_instance",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -245802,18 +245931,18 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26632,
+    "theorem_nodes": 26643,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 457,
+    "obstruction_nodes": 460,
     "registered_obstructions": 54,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 425,
-      "TRUE:PROVED": 26207,
+      "OBSTRUCTION:OBSTRUCTION": 428,
+      "TRUE:PROVED": 26215,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,

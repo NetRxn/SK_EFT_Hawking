@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-13T01:25:08.723266",
+  "generated": "2026-12-13T01:34:02.344839",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 48325,
-    "theorems_total": 26632,
-    "theorems_substantive": 26606,
+    "total_declarations": 48339,
+    "theorems_total": 26643,
+    "theorems_substantive": 26617,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 26539,
+    "theorems_kernel_substantive": 26550,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2274,
+    "modules": 2275,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1207,6 +1207,7 @@
       "SKEFTHawking.PinPlusKTWuSectorSplit",
       "SKEFTHawking.PinPlusLowestModes",
       "SKEFTHawking.PinPlusMeridianSigns",
+      "SKEFTHawking.PinPlusOpposedCircles",
       "SKEFTHawking.PinPlusPolynomialSpan",
       "SKEFTHawking.PinPlusProjectiveAtlas",
       "SKEFTHawking.PinPlusRegularityFence",
@@ -2292,7 +2293,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 15017,
+    "definitions": 15019,
     "structures": 528,
     "instances": 1019,
     "inductives": 118,
