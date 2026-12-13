@@ -5118,6 +5118,11 @@ import SKEFTHawking.PinPlusTorusBasis
 import SKEFTHawking.PinPlusAlternating
 import SKEFTHawking.PinPlusTorusObstruction
 import SKEFTHawking.PinPlusAmbientOrbit
+import SKEFTHawking.SurfaceMeridian
+import SKEFTHawking.SurfaceLoopClass
+import SKEFTHawking.SurfacePinReturn
+import SKEFTHawking.SurfaceNormal
+import SKEFTHawking.SurfaceComparison
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
