@@ -205,6 +205,7 @@ theorem qH4_two_smul_eq_zero (y : Hml (chainBoundary Qtop) 4) : (2 : ℤ) • y 
   rw [h4PT (transferH 4 y), map_zero] at h
   exact h.symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `Homology`-idiom form of `qH4_two_smul_eq_zero`, in the instance-neutral `x + x` shape. -/
 theorem qH4_add_self_eq_zero (x : Homology (TopCat.of FreeQuotient) 4) : x + x = 0 := by
   have h := qH4_two_smul_eq_zero ((hmlEquivHomology Qtop 4).symm x)
@@ -213,6 +214,7 @@ theorem qH4_add_self_eq_zero (x : Homology (TopCat.of FreeQuotient) 4) : x + x =
   have h3 := congrArg (hmlEquivHomology Qtop 4) h2
   rwa [map_add, LinearEquiv.apply_symm_apply, map_zero] at h3
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`H₄(Q;ℤ) = 0`.** The `Q`-side degree-4 homology is 2-torsion (transfer) *and* embeds in
 `H₄(K3;ℤ)` (`k7Sum4_injective`, whose seam input `interH4_eq_zero` is banked), which is free
 (`k3_h4_free`) — so it vanishes. Sharp: this is exactly the "compact 4-manifold with nonempty

@@ -183,10 +183,23 @@ theorem sheet_cont (i : S2) : ContinuousOn (sheet i) (region i) := by
   intro p hp
   exact rp2Chart_target_subset i ((rp2Chart i).map_source (sheet_info hp).1)
 
+private theorem cont_scale_pair {X : Type*} [TopologicalSpace X] {x : X}
+    {E : Type*} [TopologicalSpace E] [Add E] [ContinuousAdd E]
+    [SMul ℂ E] [ContinuousSMul ℂ E] {a b : X → ℝ} (z : ℂ) (A B : E) (ha : ContinuousAt a x) (hb : ContinuousAt b x) :
+    ContinuousAt (fun y ↦ z • ((a y : ℂ) • A + (b y : ℂ) • B)) x :=
+  continuousAt_const.smul
+    (((Complex.continuous_ofReal.continuousAt.comp ha).smul continuousAt_const).add
+      ((Complex.continuous_ofReal.continuousAt.comp hb).smul continuousAt_const))
+
 theorem flip_cont (l : Deck.Sign) {x : S2} (h : rho x ≠ 0) : ContinuousAt (flip l) x := by
   have hc : Continuous rho := by unfold rho; fun_prop
-  unfold flip lift
-  fun_prop (disch := assumption)
+  have ca : ContinuousAt (fun y : S2 ↦ -y.val 2 / rho y) x := by
+    apply ContinuousAt.div _ hc.continuousAt h
+    fun_prop
+  have cb : ContinuousAt (fun y : S2 ↦ y.val 1 / rho y) x := by
+    apply ContinuousAt.div _ hc.continuousAt h
+    fun_prop
+  exact cont_scale_pair (-(l.firstSign : ℂ)) detAxis triple ca cb
 
 def lifts (l : Deck.Sign) (i j : S2) (p : RP2) :=
   changeLift l (sheet i p) (sheet j p)
@@ -205,7 +218,7 @@ theorem lift_cont (l : Deck.Sign) (i j : S2) :
   apply continuous_iff_continuousAt.mpr
   intro p
   by_cases h : b p = a p
-  · have hn : b p ≠ -a p := h ▸ ne_neg_of_mem_unit_sphere ℝ (a p)
+  · have hn : b p ≠ -a p := by rw [h]; exact ne_neg_of_mem_unit_sphere ℝ (a p)
     have cn : Continuous (fun q ↦ -a q) := by
       apply Continuous.subtype_mk
       exact (continuous_subtype_val.comp ca).neg
@@ -236,7 +249,7 @@ theorem planeChange_self (x : S2) (h : 1 + x.val 0 ≠ 0) : planeChange x x = 1 
   unfold SurfaceNormalOrientation.transition comparison
   rw [one_smul, (northFrame x h).orthogonal]
   ext i j
-  simp [one_apply]
+  fin_cases i <;> fin_cases j <;> rfl
 
 theorem over_change (l : Deck.Sign) {x y : S2} (hx : 1 + x.val 0 ≠ 0) (hy : 1 + y.val 0 ≠ 0)
     (h : (Quotient.mk'' x : RP2) = Quotient.mk'' y) :
@@ -319,6 +332,7 @@ theorem lifts_analytic (l : Deck.Sign) (i j : S2) {u : E2}
     rw [lifts, coord_left hv.1, coord_right hv.1 hv.2, changeLift,
       if_neg (Ne.symm (ne_neg_of_mem_unit_sphere ℝ _))]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Both charts meet at the projective midpoint of the meridian.
 The transition from the two opposite representatives implements the
 existing spinor return on the generator. -/
@@ -337,7 +351,8 @@ theorem meridian_overlap (l : Deck.Sign) :
     exact (congrArg (sheet (-x)) (mk_neg x).symm).trans (sheet_mk _ (mem_hemi_self _))
   change lifts l x (-x) p *ᵥ v = _
   have h₀ : sheet x p = x := sheet_mk _ (mem_hemi_self _)
-  rw [lifts,h₀,he,changeLift,if_neg (Ne.symm (ne_neg_of_mem_unit_sphere ℝ x))]
+  unfold lifts
+  rw [h₀,he,changeLift,if_neg (Ne.symm (ne_neg_of_mem_unit_sphere ℝ x))]
   exact midpoint_return l v
 
 theorem across_eq (x : S2) (h : 1 + x.val 0 ≠ 0) (k : 1 + (-x).val 0 ≠ 0) :
