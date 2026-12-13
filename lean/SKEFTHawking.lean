@@ -1706,6 +1706,7 @@ import SKEFTHawking.PinPlusRoundRotation
 import SKEFTHawking.PinPlusRoundIBP
 import SKEFTHawking.PinPlusSectorDomain
 import SKEFTHawking.PinPlusRotationSum
+import SKEFTHawking.PinPlusClosedSpectrum
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin

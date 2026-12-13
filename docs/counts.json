@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-12T23:32:32.477079",
+  "generated": "2026-12-12T23:41:52.894797",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 47764,
-    "theorems_total": 26323,
-    "theorems_substantive": 26297,
+    "total_declarations": 47789,
+    "theorems_total": 26339,
+    "theorems_substantive": 26313,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 26230,
+    "theorems_kernel_substantive": 26246,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2253,
+    "modules": 2254,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1107,6 +1107,7 @@
       "SKEFTHawking.PinPlusCharPairTetherGate",
       "SKEFTHawking.PinPlusCharPairWProviderClosed",
       "SKEFTHawking.PinPlusCharPairWProviderTransport",
+      "SKEFTHawking.PinPlusClosedSpectrum",
       "SKEFTHawking.PinPlusCohomologyABK",
       "SKEFTHawking.PinPlusCompTorsorNoGo",
       "SKEFTHawking.PinPlusCylComponentClsIdentDisc",
@@ -2271,7 +2272,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 14857,
+    "definitions": 14862,
     "structures": 524,
     "instances": 1019,
     "inductives": 118,
