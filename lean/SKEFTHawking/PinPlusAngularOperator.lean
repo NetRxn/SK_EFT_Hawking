@@ -115,8 +115,15 @@ private theorem projected (p : UnitSphere) (v : R5) (j : Jet) :
     Finset.smul_sum, mul_smul]
   abel
 
-theorem angular_eq {f : UnitSphere → Spinor} {p : UnitSphere} {j : Jet}
-    (h : represents f p j) : angular f p = j.angular (coords p) := by
+
+/-- The tangential contraction uses only values along sphere curves. -/
+def contraction (f : UnitSphere → Spinor) (p : UnitSphere) : Spinor :=
+  normalGenerator (diff f p (1,0)) +
+    ∑ i, tangentGenerator i (diff f p (0, Pi.single i 1))
+
+theorem contraction_eq {f : UnitSphere → Spinor} {p : UnitSphere} {j : Jet}
+    (h : represents f p j) :
+    contraction f p = j.flat - clifford (coords p) (j.euler (coords p)) := by
   have h0 : diff f p (1,0) = j.dt - (coords p).1 • j.euler (coords p) := by
     rw [diff, (h.2 _).deriv, projected]
     simp [direction, dot, complexify, coords]
@@ -128,23 +135,72 @@ theorem angular_eq {f : UnitSphere → Spinor} {p : UnitSphere} {j : Jet}
       ∑ i, (coords p).2 i • tangentGenerator i x := by
     rw [clifford_decompose]
     simp
-  unfold angular
+  unfold contraction
   simp_rw [h0, hi, map_sub, map_smul, Finset.sum_sub_distrib]
-  rw [sub_add_sub_comm, ← hc, map_sub, clifford_involutive p, ← h.1]
+  rw [sub_add_sub_comm, ← hc]
   rfl
+
+theorem angular_eq {f : UnitSphere → Spinor} {p : UnitSphere} {j : Jet}
+    (h : represents f p j) : angular f p = j.angular (coords p) := by
+  change clifford (coords p) (contraction f p) - (2 : ℂ) • f p = _
+  rw [contraction_eq h, map_sub, clifford_involutive p, ← h.1]
+  rfl
+
+def radialField (f : UnitSphere → Spinor) (p : UnitSphere) : Spinor :=
+  clifford (coords p) (f p)
+
+theorem represents_radial {f : UnitSphere → Spinor} {p : UnitSphere} {j : Jet}
+    (h : represents f p j) : represents (radialField f) p (j.radial (coords p)) := by
+  refine ⟨by rw [Jet.radial,h.1]; rfl, fun v ↦ ?_⟩
+  rw [direction_radial, h.1]
+  let B := (clifford.restrictScalars₁₂ ℝ ℝ).toContinuousBilinearMap
+  have ha := (B.hasFDerivAt.comp_hasDerivAt 0 (velocity p _ (orthogonal p v))).clm_apply (h.2 v)
+  simp only [Function.comp_apply, curve, path_zero] at ha
+  exact ha
+
+/-- Antisymmetrize the tangential derivative with radial Clifford multiplication.
+The zero-order correction follows from the product rule in dimension five. -/
+theorem angular_commutator {f : UnitSphere → Spinor} {p : UnitSphere} {j : Jet}
+    (h : represents f p j) :
+    angular f p = (1/2 : ℂ) • (clifford (coords p) (contraction f p) -
+      contraction (radialField f) p) := by
+  rw [angular_eq h, contraction_eq h, contraction_eq (represents_radial h),
+    Jet.angular, Jet.euler_radial, map_sub, map_add, clifford_involutive p,
+    clifford_involutive p,
+    eq_sub_of_add_eq (Jet.flat_radial (coords p) j)]
+  module
+
+/-- Finite sums of both mode families admit ambient jets at every point. -/
+theorem tower_rep {f : UnitSphere → Spinor} (hf : f ∈ tower) (p : UnitSphere) :
+    ∃ j, represents f p j := by
+  refine Submodule.iSup_induction (fun i ↦ LinearMap.range (mode i))
+    (motive := fun g ↦ ∃ j, represents g p j) hf ?_ ?_ ?_
+  · rintro ⟨b,n⟩ _ ⟨u,rfl⟩
+    cases b
+    · exact ⟨_, sphere_rep n u p⟩
+    · exact ⟨_, radial_rep n u p⟩
+  · refine ⟨⟨0,0,fun _ ↦ 0⟩,rfl,fun v ↦ ?_⟩
+    simpa [direction] using (hasDerivAt_const (0 : ℝ) (0 : Spinor))
+  · rintro f g ⟨j,h⟩ ⟨k,h'⟩
+    refine ⟨⟨j.value + k.value, j.dt + k.dt, fun i ↦ j.dx i + k.dx i⟩,
+      congrArg₂ (· + ·) h.1 h'.1, fun v ↦ ?_⟩
+    simp only [direction, smul_add, Finset.sum_add_distrib]
+    rw [add_add_add_comm]
+    exact (h.2 v).add (h'.2 v)
+
+theorem tower_commutator {f : UnitSphere → Spinor} (hf : f ∈ tower) (p : UnitSphere) :
+    angular f p = (1/2 : ℂ) • (clifford (coords p) (contraction f p) -
+      contraction (radialField f) p) := by
+  obtain ⟨_,h⟩ := tower_rep hf p
+  exact angular_commutator h
 
 private def Regular (f : UnitSphere → Spinor) : Prop :=
   ∀ p v, DifferentiableAt ℝ (fun t ↦ f (curve p v t)) 0
 
 private theorem regular {f : UnitSphere → Spinor} (hf : f ∈ tower) : Regular f := by
-  refine Submodule.iSup_induction (fun i ↦ LinearMap.range (mode i)) (motive := Regular)
-    hf ?_ ?_ ?_
-  · rintro ⟨b,n⟩ _ ⟨u,rfl⟩ p v
-    cases b
-    · exact ((sphere_rep n u p).2 v).differentiableAt
-    · exact ((radial_rep n u p).2 v).differentiableAt
-  · exact fun _ _ ↦ differentiableAt_const _
-  · exact fun _ _ hf hg p v ↦ (hf p v).add (hg p v)
+  intro p v
+  obtain ⟨_,h⟩ := tower_rep hf p
+  exact (h.2 v).differentiableAt
 
 private theorem angular_add {f g : UnitSphere → Spinor} (hf : f ∈ tower) (hg : g ∈ tower) :
     angular (f + g) = angular f + angular g := by
@@ -227,6 +283,24 @@ theorem phase_eq (l : PinPlusSpectralResponse.Lift) :
 
 theorem phase_order (l : PinPlusSpectralResponse.Lift) : orderOf (phase l) = 16 := by
   rw [phase_eq, PinPlusSpectralResponse.oneFieldPhase_order]
+
+open Module Module.End in
+/-- Point spectrum on the finite-sum tower only. -/
+theorem eigenvalue_iff (a : ℂ) : operator.HasEigenvalue a ↔ a ∈ Set.range frequency := by
+  rw [hasEigenvalue_iff]
+  constructor
+  · exact fun h ↦ Classical.byContradiction fun hn ↦ h (no_extra hn)
+  · rintro ⟨i, rfl⟩ hz
+    have he := eigenspace_eq operator implements i
+    rw [hz, Submodule.map_bot] at he
+    have hinj : Function.Injective (mode i) := by
+      rcases i with ⟨b,n⟩
+      cases b
+      · exact sphereRestriction_injective diracMatrices n
+      · exact radialRestriction_injective diracMatrices n
+    have h := LinearMap.finrank_range_of_inj hinj
+    rw [← he, finrank_bot, finrank_solutions] at h
+    exact (Nat.mul_pos (by decide : 0 < 4) (Nat.choose_pos (by omega : 3 ≤ i.2 + 3))).ne' h.symm
 
 end
 end SKEFTHawking.PinPlusAngularOperator

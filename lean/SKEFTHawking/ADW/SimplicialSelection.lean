@@ -162,6 +162,26 @@ theorem odd_diagonal_zero (hq : Q ∈ grade L 4) (he : E ∈ grade L 8)
     forbidden_power hq he n (SetLike.mul_mem_graded hx hy) (by omega), smul_zero]
 
 open scoped ComplexOrder in
+/-- It suffices to know the homogeneous odd diagonals. Every positive
+semidefinite completion is zero, irrespective of the mixed entries. -/
+theorem positive_odd_completion_zero {ι Ω : Type} [Fintype ι]
+    (q e : Ω → Grassmann L) (hq : ∀ w, q w ∈ grade L 4) (he : ∀ w, e w ∈ grade L 8)
+    (d : ι → ℕ) (hd : ∀ i, Odd (d i)) (x y : ι → Ω → Grassmann L)
+    (hx : ∀ i w, x i w ∈ grade L (d i)) (hy : ∀ i w, y i w ∈ grade L (d i))
+    (cut : ℕ) (agg : (Ω → ℂ) → ℂ) (hzero : agg 0 = 0)
+    (C : Matrix ι ι ℂ)
+    (entries : ∀ i, C i i = agg fun w ↦
+      berezin L (x i w * y i w * nilExp cut (q w + e w)))
+    (hC : C.PosSemidef) : C = 0 := by
+  apply hC.trace_eq_zero_iff.mp
+  refine Finset.sum_eq_zero fun i _ ↦ ?_
+  change C i i = 0
+  rw [entries]
+  have hz : (fun w ↦ berezin L (x i w * y i w * nilExp cut (q w + e w))) = 0 :=
+    funext fun w ↦ odd_diagonal_zero (hq w) (he w) (hd i) (hx i w) (hy i w) cut
+  rw [hz, hzero]
+
+open scoped ComplexOrder in
 /-- A positive semidefinite two-point matrix on any finite family of homogeneous
 odd probes with degree-preserving partners must vanish, even between probes of
 different degrees. The link aggregate must send the zero function to zero, as
@@ -175,14 +195,9 @@ theorem positive_odd_matrix_zero {ι Ω : Type} [Fintype ι]
     (C : Matrix ι ι ℂ)
     (entries : ∀ i j, C i j = agg fun w ↦
       berezin L (x i w * y j w * nilExp cut (q w + e w)))
-    (hC : C.PosSemidef) : C = 0 := by
-  apply hC.trace_eq_zero_iff.mp
-  refine Finset.sum_eq_zero fun i _ ↦ ?_
-  change C i i = 0
-  rw [entries]
-  have hz : (fun w ↦ berezin L (x i w * y i w * nilExp cut (q w + e w))) = 0 :=
-    funext fun w ↦ odd_diagonal_zero (hq w) (he w) (hd i) (hx i w) (hy i w) cut
-  rw [hz, hzero]
+    (hC : C.PosSemidef) : C = 0 :=
+  positive_odd_completion_zero q e hq he d hd x y hx hy cut agg hzero C
+    (fun i ↦ entries i i) hC
 
 end
 end SKEFTHawking.ADW.SimplicialSelection
