@@ -7216,7 +7216,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.QuaternionSU2Sphere.evalSymbolic_C",
@@ -7975,6 +7975,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.curve_zero",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.dirac_conjugation_offDiagonal",
       "module": "SKEFTHawking.Spin4VectorCarrier",
       "atlas_kind": "TRUE",
@@ -7982,6 +7991,51 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.generator_leftI",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.generator_leftJ",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.generator_rightI",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.generator_rightJ",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.generator_skew",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero",
@@ -8011,13 +8065,22 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.orbit_deriv",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.q_eq_realBlock",
       "module": "SKEFTHawking.Spin4VectorCarrier",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.q_mem",
@@ -8040,6 +8103,33 @@
     {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_stable",
       "module": "SKEFTHawking.Spin4VectorCarrier",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.sourceBlock_basis",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.sourceBlock_orbit",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.top_of_quaternion_orbits",
+      "module": "SKEFTHawking.Spin4VectorGenerators",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -117160,7 +117250,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.contraction_eq",
@@ -117187,7 +117277,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.eigenvalue_iff",
@@ -117223,7 +117313,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.path_zero",
@@ -117232,7 +117322,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.phase_eq",
@@ -117295,7 +117385,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.velocity",
@@ -117304,7 +117394,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusBordismData.is_z16",
@@ -126469,6 +126559,78 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.continuous_of_mem",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.dense",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.dense_L2",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.dense_signed_L2",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.homogeneous_le_tower",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.signed_dense",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.sphere_compact",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.tower_eq",
+      "module": "SKEFTHawking.PinPlusPolynomialSpan",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusRegularityFence.isManifoldZero_free",
       "module": "SKEFTHawking.PinPlusRegularityFence",
       "atlas_kind": "TRUE",
@@ -126964,6 +127126,15 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.PinPlusRimChart.RimData.ambientChart_handle",
+      "module": "SKEFTHawking.PinPlusRimRegular",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusRimChart.RimData.chart_left",
       "module": "SKEFTHawking.PinPlusRimNeighborhood",
       "atlas_kind": "TRUE",
@@ -127024,7 +127195,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusRimChart.RimData.hc",
@@ -127114,7 +127285,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusRimChart.diskFace_open",
@@ -127133,6 +127304,24 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusRimChart.exists_regular_boundary_chart",
+      "module": "SKEFTHawking.PinPlusRimRegular",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusRimChart.exists_rimData_of_regular_level",
+      "module": "SKEFTHawking.PinPlusRimRegular",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusRimChart.fold_unfold",
@@ -127189,6 +127378,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.PinPlusRimChart.regular_boundary_coordinates",
+      "module": "SKEFTHawking.PinPlusRimRegular",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusRimChart.respect",
       "module": "SKEFTHawking.PinPlusRimChart",
       "atlas_kind": "TRUE",
@@ -127222,7 +127420,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusRimChart.u_nonneg",
@@ -127717,7 +127915,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpinorRestriction.clifford_decompose",
@@ -127735,7 +127933,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpinorRestriction.clifford_square",
@@ -127744,7 +127942,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpinorRestriction.polynomialJet_euler",
@@ -127780,7 +127978,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpinorRestriction.radialRestriction_injective",
@@ -128026,8 +128224,143 @@
       "frontier_impact": 3
     },
     {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.action_twice",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.contraction_signed",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.dirac_contraction",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.fixed",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.frame_value",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.free",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.lowest_evaluation",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.nabla_signed",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.place_bijective",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.place_swap",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.section_at",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.section_injective",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.sheets",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.Deck.split_neg",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusSymbol.both_signs",
       "module": "SKEFTHawking.PinPlusSymbolLifts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.clifford_product",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -128053,6 +128386,24 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.PinPlusSymbol.compatible_on_generators",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.connection_symbol",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusSymbol.constant_action",
       "module": "SKEFTHawking.PinPlusLowestModes",
       "atlas_kind": "TRUE",
@@ -128068,11 +128419,74 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.contracted_eq",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.contracted_on_tower",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.correction_apply",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.covariant_metric",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.deck_commute",
       "module": "SKEFTHawking.PinPlusSymbolLifts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.deck_covariant",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.deck_curve",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.deck_diff",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -128086,7 +128500,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 6
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.deck_tangent",
+      "module": "SKEFTHawking.PinPlusGaussDeck",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.fibre_scalar",
@@ -128095,7 +128518,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.frame_exists",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.ground_rigid",
@@ -128125,6 +128557,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.PinPlusSymbol.metric_rule",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusSymbol.order_of_commuting_lift",
       "module": "SKEFTHawking.PinPlusLowestModes",
       "atlas_kind": "TRUE",
@@ -128136,6 +128577,24 @@
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.order_of_lift",
       "module": "SKEFTHawking.PinPlusSymbolLifts",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.orthonormal_contraction",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.projected_velocity",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -128176,7 +128635,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.symbol_of_operator",
@@ -128186,6 +128645,60 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.symbol_skew",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.symbol_square",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.trace_correction",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.unique_correction",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.unique_from_derivatives",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSymbol.variation_deriv",
+      "module": "SKEFTHawking.PinPlusGaussConnection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusTangentialData.PinPlusGrade.abk_add",
@@ -201256,7 +201769,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.Spin10.Exterior.polarization_skew",
@@ -201382,7 +201895,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Spin10.Exterior.vacuum_not_visible",
@@ -206431,7 +206944,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.SymTFT.SKEFTHawking_and_SM_share_z16_trivial_class",
@@ -242108,7 +242621,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26234,
+    "theorem_nodes": 26291,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -242119,7 +242632,7 @@
     "registered_obstructions": 49,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 419,
-      "TRUE:PROVED": 25815,
+      "TRUE:PROVED": 25872,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
