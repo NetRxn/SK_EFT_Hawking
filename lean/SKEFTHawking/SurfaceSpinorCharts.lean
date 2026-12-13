@@ -1,4 +1,5 @@
 import SKEFTHawking.SurfaceOverlapSelection
+import SKEFTHawking.PinPlusProjectiveAtlas
 
 /-!
 # Spinor charts on the equatorial projective plane
@@ -12,6 +13,11 @@ the ambient antipodal quotient. The coordinate change from chart `i` to chart
 `j` is the lift `lifts l i j p`. The two meridian descriptions use the initial and
 returned coordinates on the respective representatives. They agree through the
 deck action on the overlap and together include both semicircle endpoints.
+
+At each point the established lowest-mode evaluation theorem supplies every
+input spinor. Thus the action on signed modes of eigenvalue ±2 determines
+the entire coordinate change there. This uses the given spectral construction
+and makes no assertion about the physical field content.
 -/
 
 namespace SKEFTHawking.SurfaceNormalOrientation
@@ -482,6 +488,68 @@ theorem movingFrame_meridian_returnChart (l : Deck.Sign) (v : Spinor) (t : ℝ)
   rw [← midpoint_return, ← hf, mulVec_mulVec, movingFrame_meridian_overlap l t h hk,
     smul_mulVec, turn_apply_meridianSpinor]
   rfl
+
+/-- The projected point is exactly the existing inclusion followed by the deck homeomorphism. -/
+theorem equatorialSpinorBase_eq : equatorialSpinorBase = Deck.toDeckBase ∘ embRP2 := by
+  funext p
+  induction p using Quotient.inductionOn
+  rfl
+
+/-- The base of the coordinate comparison is continuous. -/
+theorem equatorialSpinorBase_continuous : Continuous equatorialSpinorBase := by
+  rw [equatorialSpinorBase_eq]
+  exact Deck.toDeckBase.continuous.comp continuous_embRP2
+
+/-- Distinct points of the equatorial projective plane remain distinct on the base. -/
+theorem equatorialSpinorBase_injective : Function.Injective equatorialSpinorBase := by
+  rw [equatorialSpinorBase_eq]
+  exact Deck.toDeckBase.injective.comp embRP2_injective
+
+variable {l : Deck.Sign} {i j : S2} {p : RP2}
+
+/-- The coordinate of the ambient signed section in a given surface chart. -/
+def movingSection (f : Deck.Signed l) (h : p ∈ region i) : Spinor :=
+  (equatorialSpinorCoordinates l h).symm (Deck.sectionValue f (equatorialSpinorBase p))
+
+/-- Evaluate on the chosen sheet and apply the inverse moving matrix. -/
+theorem movingSection_value (f : Deck.Signed l) (h : p ∈ region i) :
+    movingSection f h =
+      sharp (movingFrame (sheet i p)) *ᵥ f.val.val (Deck.splitSphere (embS2 (sheet i p))) := by
+  let x := sheet i p
+  have e : SymTFT.S4.toRP4 (embS2 x) = equatorialSpinorBase p :=
+    congrArg equatorialSpinorBase (sheet_info h).2.1
+  let y : Deck.Sheet (equatorialSpinorBase p) := ⟨embS2 x, e⟩
+  apply (equatorialSpinorCoordinates l h).injective
+  rw [movingSection, Equiv.apply_symm_apply, Deck.section_at f y]
+  change Deck.place l y _ = Deck.place l y (movingFrame x *ᵥ (sharp (movingFrame x) *ᵥ _))
+  rw [mulVec_mulVec, movingFrame_preservesPairing x (sheet_info h).2.2, one_mulVec]
+
+/-- A single section obeys the transition law on every overlap. -/
+theorem movingSection_change (f : Deck.Signed l) (hi : p ∈ region i) (hj : p ∈ region j) :
+    movingSection f hj = lifts l i j p *ᵥ movingSection f hi := by
+  rw [← equatorialSpinorCoordinates_change l hi hj, movingSection, movingSection,
+    Equiv.apply_symm_apply]
+
+/-- For each specified input spinor at one point of the overlap, a signed eigenfield
+of eigenvalue ±2 realizes that input and its transformed output simultaneously. -/
+theorem lowest_mode_spans_overlap (l : Deck.Sign) (hi : p ∈ region i) (hj : p ∈ region j) (v : Spinor) :
+    ∃ f : Deck.Signed l, (Deck.dirac f).val = ((l.firstSign : ℂ) * 2) • f.val ∧
+      movingSection f hi = v ∧ movingSection f hj = lifts l i j p *ᵥ v := by
+  obtain ⟨f, h, he⟩ := Deck.lowest_evaluation l _ (equatorialSpinorCoordinates l hi v)
+  have hv : movingSection f hi = v := by
+    rw [movingSection, h, Equiv.symm_apply_apply]
+  exact ⟨f, he, hv, by rw [movingSection_change f hi hj, hv]⟩
+
+/-- Testing on all signed lowest modes at a point determines the transition there,
+even among arbitrary functions on the spinor space. -/
+theorem transitions_detected_on_lowest (l : Deck.Sign) (hi : p ∈ region i) (hj : p ∈ region j)
+    (T : Spinor → Spinor)
+    (hT : ∀ f : Deck.Signed l, (Deck.dirac f).val = ((l.firstSign : ℂ) * 2) • f.val →
+      T (movingSection f hi) = movingSection f hj) :
+    T = (fun v ↦ lifts l i j p *ᵥ v) := by
+  funext v
+  obtain ⟨f, he, hv, hw⟩ := lowest_mode_spans_overlap l hi hj v
+  exact (congrArg T hv.symm).trans ((hT f he).trans hw)
 
 end
 end SKEFTHawking.SurfaceNormalOrientation
