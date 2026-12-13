@@ -49,7 +49,10 @@ inductive A1Basis where
   | sq3sq1   -- Sq³Sq¹ (degree 4)
   | sq2sq1sq2 -- Sq²Sq¹Sq² (degree 5, = Sq⁵ + Sq⁴Sq¹ in full Steenrod)
   | top      -- Sq³Sq²Sq¹ (degree 6, top element)
-  deriving DecidableEq, Fintype, Repr
+  deriving DecidableEq, Repr
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for A1Basis
 
 /--
 A(1) is 8-dimensional over F₂.

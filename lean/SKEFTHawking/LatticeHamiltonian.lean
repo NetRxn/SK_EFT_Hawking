@@ -108,14 +108,20 @@ inductive GSExplicitCondition where
   | C4_complete_interpolating    -- complete set of interpolating fields
   | C5_no_ssb                    -- no spontaneous symmetry breaking
   | C6_zeros_kinematical         -- propagator zeros removable by field redefinition
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for GSExplicitCondition
 
 /-- The 3 implicit GS assumptions. -/
 inductive GSImplicitCondition where
   | I1_hamiltonian_formulation   -- continuous time, discrete space
   | I2_local_interactions        -- finite-range Hamiltonian
   | I3_finite_dim_local_hilbert  -- finite-dimensional local Hilbert space
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for GSImplicitCondition
 
 /-- There are exactly 6 explicit conditions. -/
 theorem gs_explicit_count : Fintype.card GSExplicitCondition = 6 := by decide
@@ -138,7 +144,10 @@ inductive TPFViolation where
   | C2_bosonic_rotors          -- rotor ancillas are bosonic, not fermionic
   | I3_infinite_dim_hilbert    -- L²(S¹) is infinite-dimensional
   | extra_dimensional_slab     -- 4+1D SPT slab, not purely D-dimensional
-  deriving DecidableEq, Repr, Fintype
+  deriving DecidableEq, Repr
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for TPFViolation
 
 /-- TPF violates exactly 3 GS conditions. -/
 theorem tpf_violation_count : Fintype.card TPFViolation = 3 := by decide
