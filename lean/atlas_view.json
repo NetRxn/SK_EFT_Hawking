@@ -15127,7 +15127,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 14
+      "frontier_impact": 15
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.refine'",
@@ -118142,6 +118142,24 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.diag_ne",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.OpposedCircles.diag_q",
+      "module": "SKEFTHawking.PinPlusOpposedCircles",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.OpposedCircles.no_universal_attachment",
@@ -245931,7 +245949,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26643,
+    "theorem_nodes": 26645,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -245942,7 +245960,7 @@
     "registered_obstructions": 54,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 428,
-      "TRUE:PROVED": 26215,
+      "TRUE:PROVED": 26217,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
