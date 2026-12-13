@@ -86,7 +86,7 @@ theorem liftSimplex_spec {n : ℕ}
         = rlP σ := by
   have hspec :=
     (rp3_isCoveringMap.existsUnique_continuousMap_lifts (rlP σ) (bary n) e₀ he).exists.choose_spec
-  rw [liftSimplex, Equiv.apply_symm_apply]
+  erw [liftSimplex, Equiv.apply_symm_apply]
   exact hspec
 
 /-- **The lift sits over `σ`**: pushing forward along the covering recovers `σ`. -/
@@ -182,7 +182,7 @@ theorem mapSimplex_negS3C_liftPlus {n : ℕ}
     funext d
     show mkRP3 (negS3 ((S3top.toSSetObjEquivStd (op (SimplexCategory.mk n)) (liftPlus σ)) d))
       = rlP σ d
-    rw [mkRP3_neg]
+    erw [mkRP3_neg]
     exact congrFun (liftSimplex_spec σ (outFiber σ) (mk_outFiber σ)).2 d
 
 /-- **The deck involution exchanges the two lifts**: `τ_#(lift₋σ) = lift₊σ`. -/

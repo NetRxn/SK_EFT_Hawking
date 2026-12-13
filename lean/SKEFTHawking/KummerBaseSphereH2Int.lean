@@ -278,7 +278,7 @@ theorem resEH2_generator_pin :
   rw [hmap]
   show baseS2H2EquivInt
       (zeroSectionH2EquivInt.symm (zeroSectionH2EquivInt (baseS2H2EquivInt.symm 1))) = 1
-  rw [LinearEquiv.symm_apply_apply, LinearEquiv.apply_symm_apply]
+  erw [LinearEquiv.symm_apply_apply, LinearEquiv.apply_symm_apply]
 
 /-! ### §4. Stretch — the vanishing degrees of `H_*(E; ℤ)` (K7 bookkeeping).
 

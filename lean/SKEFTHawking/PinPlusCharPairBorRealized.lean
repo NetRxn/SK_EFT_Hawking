@@ -216,7 +216,7 @@ noncomputable def negBorRealized (prov : CharPairWProviderPinned I k)
         (doublingRealizationTied (TopCat.of σ.surf.M) σ.basis
           (TopCat.of (charPairBundledEmpty (I := I) (k := k)).surf.M)
           (charPairBundledEmpty (I := I) (k := k)).basis).toData))
-      rw [doublingRealizationTied_transportedBInc]
+      erw [doublingRealizationTied_transportedBInc]
       show TaylorLegVanishes _ _ (LinearMap.ker (negBorBInc σ.n))
       rw [negBorBInc_ker]
       exact hmeta.1)
@@ -225,7 +225,7 @@ noncomputable def negBorRealized (prov : CharPairWProviderPinned I k)
         (doublingRealizationTied (TopCat.of σ.surf.M) σ.basis
           (TopCat.of (charPairBundledEmpty (I := I) (k := k)).surf.M)
           (charPairBundledEmpty (I := I) (k := k)).basis).toData))
-      rw [doublingRealizationTied_transportedBInc]
+      erw [doublingRealizationTied_transportedBInc]
       show JointLagrangian _ _ (LinearMap.ker (negBorBInc σ.n))
       rw [negBorBInc_ker]
       exact hmeta.2)

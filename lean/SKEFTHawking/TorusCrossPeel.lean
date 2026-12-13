@@ -181,13 +181,13 @@ theorem prismBeta_map_edge {n : ℕ} (i : Fin (n + 1)) (f : Fin 2 → Fin (n + 1
 
 /-! ## §3. Face extraction of prism simplices — the snd factor -/
 
-/-- Realization of the `toSSet` action along any simplex-category morphism (definitional
-`toSSetObjEquiv`-naturality, the general-φ form of `toSSetObjEquiv_face`). -/
+/-- Realization of the `toSSet` action along any simplex-category morphism by
+naturality of barycentric coordinates. -/
 theorem rl_mapOp {X : TopCat} {k m : ℕ} (φ : SimplexCategory.mk k ⟶ SimplexCategory.mk m)
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk m))) :
     rl ((TopCat.toSSet.obj X).map φ.op σ)
       = (rl σ).comp (sSC (⇑(ConcreteCategory.hom φ))) :=
-  rfl
+  toSSetObjEquivStd_naturality φ σ
 
 /-- Realization of a prism simplex (definitional). -/
 theorem rl_prismSimplex {X Y : TopCat} {n : ℕ} (H : C(↑X × unitInterval, ↑Y))
@@ -432,7 +432,7 @@ theorem kronecker_cup_snd_prism (Y : TopCat) (arc : C(unitInterval, ↑(Sph 1)))
       = σ := by
     rw [fstFace_prism Y arc σ (Fin.last n) (frontIncl n 1) (𝟙 (SimplexCategory.mk n))
         (fun j => by rw [predAbove_last_front]; rfl)]
-    exact Functor.map_id_apply _ _
+    exact Functor.map_id_apply (TopCat.toSSet.obj Y) _ σ
   rw [hmid, hfst, Fin.val_last]
   ring
 
