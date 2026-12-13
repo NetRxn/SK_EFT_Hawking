@@ -883,7 +883,24 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    power-domain statement back into the amplitude domain, which is the shape this fork bans.
    backing: `unsigned_saturation_characterization_false`, `filteredSNR_neg_matched_eq_neg_budget`, `power_unsigned_characterization_false`, `powerSNR_smul_eq_budget_sq`
 
+46. `whole-seam-weld-excludes-proper-attachment` [structural_forcing]
+   An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole
+   seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. False. A free sphere
+   point in the collar would acquire a Euclidean five-chart despite vanishing local homology. Thus
+   whole-seam coverage makes the attaching set clopen in the connected sphere. This leaves an interior weld
+   with separate rim charts open.
+   backing: `free_outside`, `full_sphere`
+
+47. `positive-odd-probe-zero-source` [structural_forcing]
+   A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive
+   semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a
+   zero-preserving link aggregate. False. The top degree is divisible by four and every diagonal insertion
+   has degree two modulo four. Zero trace then forces the whole positive matrix to vanish. This does not
+   decide positivity of the model or existence of a mass gap.
+   backing: `odd_diagonal_zero`, `positive_odd_matrix_zero`
+
 -/
+import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
 import SKEFTHawking.CharSurfacePDTransport
@@ -917,6 +934,7 @@ import SKEFTHawking.PinPlusRegularitySeparation
 import SKEFTHawking.PinPlusRegularitySeparationCarrier
 import SKEFTHawking.PinPlusResidualGate
 import SKEFTHawking.PinPlusRoundThirteenGate
+import SKEFTHawking.PinPlusSeamRim
 import SKEFTHawking.PinPlusTaylorConventionNoGo
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairCore
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairFace
@@ -1306,5 +1324,17 @@ alias nogo_power_unsigned_characterization_false := SKEFTHawking.Detection.power
 
 /-- NO-GO [`6eb-unsigned-matched-saturation-characterization`] — do NOT re-derive. FALSE: Matched-filter saturation may be characterized WITHOUT a sign condition: `filteredSNR V T s h = matchedBudget S0 T s` iff `h` is a.e. Backing refutation: `SKEFTHawking.Detection.powerSNR_smul_eq_budget_sq`. -/
 alias nogo_powerSNR_smul_eq_budget_sq := SKEFTHawking.Detection.powerSNR_smul_eq_budget_sq
+
+/-- NO-GO [`whole-seam-weld-excludes-proper-attachment`] — do NOT re-derive. FALSE: An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. Backing refutation: `SKEFTHawking.PinPlusSeamRim.free_outside`. -/
+alias nogo_free_outside := SKEFTHawking.PinPlusSeamRim.free_outside
+
+/-- NO-GO [`whole-seam-weld-excludes-proper-attachment`] — do NOT re-derive. FALSE: An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. Backing refutation: `SKEFTHawking.PinPlusSeamRim.full_sphere`. -/
+alias nogo_full_sphere := SKEFTHawking.PinPlusSeamRim.full_sphere
+
+/-- NO-GO [`positive-odd-probe-zero-source`] — do NOT re-derive. FALSE: A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a zero-preserving link aggregate. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero`. -/
+alias nogo_odd_diagonal_zero := SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero
+
+/-- NO-GO [`positive-odd-probe-zero-source`] — do NOT re-derive. FALSE: A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a zero-preserving link aggregate. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero`. -/
+alias nogo_positive_odd_matrix_zero := SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero
 
 end SKEFTHawking.KernelNoGos

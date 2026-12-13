@@ -2937,7 +2937,7 @@ FORMULA_GROUNDING_KIND: dict[str, dict[str, str]] = {
 # ⚠️ The measurement reads `lean/lean_deps.json`, so it is only current after
 # `lake build SKEFTHawking.ExtractDeps` regenerates that file against the tree being
 # checked. A failure on a stale extraction means REGENERATE THE DEPS, never raise this.
-NATIVE_DECIDE_DECL_CLOSURE_CEILING = 525  # #230 removed five E8 closure entries
+NATIVE_DECIDE_DECL_CLOSURE_CEILING = 520  # #281 removed five Ising closure entries
 
 #: PER-BUNDLE `native_decide` debt — the operator's ratchet, authorized 2026-08-08:
 #: *"We are working down the native_decides, but some are thorny. they need to be
@@ -5284,6 +5284,40 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             "corrected power-domain statement back into the amplitude domain, which is the shape "
             "this fork bans.",
         'memory': None,
+    },
+    'whole-seam-weld-excludes-proper-attachment': {
+        'fork_id': 'whole-seam-weld-excludes-proper-attachment',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSeamRim.free_outside',
+            'SKEFTHawking.PinPlusSeamRim.full_sphere',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'An open welded collar modeled on a boundaryless four-manifold times an open '
+            'interval can cover the whole seam of a nonempty proper closed attachment in '
+            'the boundary sphere of the five-disk. False. A free sphere point in the collar '
+            'would acquire a Euclidean five-chart despite vanishing local homology. Thus '
+            'whole-seam coverage makes the attaching set clopen in the connected sphere. '
+            'This leaves an interior weld with separate rim charts open.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7664959959',
+    },
+    'positive-odd-probe-zero-source': {
+        'fork_id': 'positive-odd-probe-zero-source',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'A finite family of homogeneous odd probes with degree-preserving partners can '
+            'give a nonzero positive semidefinite two-point matrix for the zero-source '
+            'degree-four and degree-eight action with a zero-preserving link aggregate. '
+            'False. The top degree is divisible by four and every diagonal insertion has '
+            'degree two modulo four. Zero trace then forces the whole positive matrix to '
+            'vanish. This does not decide positivity of the model or existence of a mass gap.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7665066801',
     },
 }
 

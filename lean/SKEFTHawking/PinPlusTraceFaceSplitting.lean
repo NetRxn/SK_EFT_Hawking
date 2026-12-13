@@ -2,6 +2,7 @@ import SKEFTHawking.PinPlusTraceBoundaryAdaptation
 import SKEFTHawking.PinPlusTraceCapstoneSeamSplit
 import SKEFTHawking.PoincareLefschetzRelFundClassCylinderOpenTopVanish
 import SKEFTHawking.SingularSphereAcyclic
+import SKEFTHawking.SingularGoodCompactEuclidean
 import SKEFTHawking.SingularExcisionIso
 import SKEFTHawking.SingularHomotopyInvariance
 
@@ -192,25 +193,43 @@ def sphereFaceMap (hsphere : S ⊆ Ssph) :
     C(↑(TopCat.of ↥S), ↑(sub (X := TopCat.of D5) Ssph)) :=
   ⟨fun a => ⟨a.val, hsphere a.property⟩, continuous_subtype_val.subtype_mk _⟩
 
-/-- No attaching chains, agreement, or detection certificates are inputs.
-The geometric obligations are two compatible compressions for the same nonempty
-core and a mod-two relative line there. The conclusion concerns the C⁰ trace. -/
-theorem coreRow_of_compressions
+/-- A relative line in any degree rules out an empty core. -/
+theorem nonempty_of_relative_line {n : ℕ}
+    (G : RelativeHomology Kᶜ n ≃ₗ[ZMod 2] ZMod 2) : K.Nonempty := by
+  by_contra hn
+  rw [Set.not_nonempty_iff_eq_empty.mp hn] at G
+  have h := SingularGoodCompactEuclidean.relativeHomology_compl_empty_eq_zero n (G.symm 1)
+  exact (one_ne_zero : (1 : ZMod 2) ≠ 0) (by simpa using congrArg G h)
+
+include hφinj in
+/-- Split the two faces over an arbitrary common core. The two attaching chains
+represent the same generator, with both remainders supported off every core point.
+Only the original cylinder and disk enter here. No chart on their union is needed. -/
+theorem matching_splits {K : Set ↥S}
     (hφtop : ∀ a : ↥S, ((φ a).2 : ℝ) = 1) (hsphere : S ⊆ Ssph)
-    (hne : (seamCore s t S hS φ hφ hφinj cd hseam d).Nonempty)
-    (Dtop : FaceCompression (topFaceMap s S φ hφ)
-      (seamCore s t S hS φ hφ hφinj cd hseam d))
-    (Dsph : FaceCompression (sphereFaceMap S hsphere)
-      (seamCore s t S hS φ hφ hφinj cd hseam d))
-    (G : RelativeHomology (X := TopCat.of ↥S)
-      (seamCore s t S hS φ hφ hφinj cd hseam d)ᶜ 4 ≃ₗ[ZMod 2] ZMod 2) :
-    ∃ R : CollarPairCoreRow s t S hS φ hφ hφinj cd hseam d,
-      qGen s S hS φ hφ hφinj R.z R.cHa ≠ 0 := by
-  obtain ⟨a, ha⟩ := hne
+    (Dtop : FaceCompression (topFaceMap s S φ hφ) K)
+    (Dsph : FaceCompression (sphereFaceMap S hsphere) K)
+    (G : RelativeHomology (X := TopCat.of ↥S) Kᶜ 4 ≃ₗ[ZMod 2] ZMod 2) :
+    ∃ (z : cycles (TopCat.of s.M) 4) (y : cycles (sub (X := TopCat.of D5) Ssph) 4)
+      (u v : SingularChain (TopCat.of ↥S) 4) (w : SingularChain (cyl (TopCat.of s.M)) 4)
+      (r : SingularChain (TopCat.of D5) 4)
+      (hu : chainBoundary (TopCat.of ↥S) 3 u ∈ subspaceChains (X := TopCat.of ↥S) Kᶜ 3)
+      (hv : chainBoundary (TopCat.of ↥S) 3 v ∈ subspaceChains (X := TopCat.of ↥S) Kᶜ 3),
+      Homology.mk _ 4 z = SingularFundamentalClass.fundamentalClass (m := 2) (M := s.M) ∧
+      Homology.mk _ 4 y = zSclass ∧
+      mapChain (slice (graphHom (TopCat.of s.M)) 1) 4 z.val =
+        mapChain (seamLegCyl s S φ hφ) 4 u + w ∧
+      chainIncl (X := TopCat.of D5) Ssph 4 y.val =
+        mapChain (ambIncl (X := TopCat.of D5) S) 4 v + r ∧
+      relClassOf (X := TopCat.of ↥S) Kᶜ 2 u hu = G.symm 1 ∧
+      relClassOf (X := TopCat.of ↥S) Kᶜ 2 v hv = G.symm 1 ∧
+      (∀ b ∈ K, w ∈ subspaceChains (X := cyl (TopCat.of s.M)) {φ b}ᶜ 4) ∧
+      ∀ b ∈ K, r ∈ subspaceChains (X := TopCat.of D5) {b.val}ᶜ 4 := by
+  obtain ⟨a, ha⟩ := nonempty_of_relative_line G
   let p := slice (graphHom (TopCat.of s.M)) 1
-  have hp : Function.Injective p := fun _ _ h => congrArg Prod.fst h
+  have hp : Function.Injective p := fun _ _ h ↦ congrArg Prod.fst h
   have hleg : p.comp (topFaceMap s S φ hφ) = seamLegCyl s S φ hφ :=
-    ContinuousMap.ext fun b => Prod.ext rfl (Subtype.ext (hφtop b).symm)
+    ContinuousMap.ext fun b ↦ Prod.ext rfl (Subtype.ext (hφtop b).symm)
   have hf : Function.Injective (topFaceMap s S φ hφ) := by
     intro b c h
     apply hφinj
@@ -226,11 +245,31 @@ theorem coreRow_of_compressions
   obtain ⟨z, u, w, hu, hz, hw, hgu, hwout⟩ := Dtop.splitLeg hf p hp
     (seamLegCyl s S φ hφ) hleg 2 G ha hx
   have hg : Function.Injective (sphereFaceMap S hsphere) :=
-    fun _ _ h => Subtype.ext (congrArg (fun x : ↥Ssph => x.val) h)
+    fun _ _ h ↦ Subtype.ext (congrArg (fun x : ↥Ssph ↦ x.val) h)
   obtain ⟨y, v, r, hv, hy, hr, hgv, hrout⟩ := Dsph.splitLeg hg
     (ambIncl (X := TopCat.of D5) Ssph) Subtype.val_injective
-    (seamLegHa s S hS φ hφ hφinj) rfl 2 G ha (sphere_local (sphereFaceMap S hsphere a))
+    (ambIncl (X := TopCat.of D5) S) rfl 2 G ha (sphere_local (sphereFaceMap S hsphere a))
   rw [mapChain_ambIncl] at hr
+  exact ⟨z, y, u, v, w, r, hu, hv, hz, hy, hw, hr, hgu, hgv, hwout, hrout⟩
+
+/- This specialization retains the whole-seam collar hypothesis. For a proper
+attachment at a rim use `matching_splits` independently of the welded model. -/
+/-- No attaching chains, agreement, or detection certificates are inputs.
+The geometric obligations are two compatible compressions for the same nonempty
+core and a mod-two relative line there. The conclusion concerns the C⁰ trace. -/
+theorem coreRow_of_compressions
+    (hφtop : ∀ a : ↥S, ((φ a).2 : ℝ) = 1) (hsphere : S ⊆ Ssph)
+    (Dtop : FaceCompression (topFaceMap s S φ hφ)
+      (seamCore s t S hS φ hφ hφinj cd hseam d))
+    (Dsph : FaceCompression (sphereFaceMap S hsphere)
+      (seamCore s t S hS φ hφ hφinj cd hseam d))
+    (G : RelativeHomology (X := TopCat.of ↥S)
+      (seamCore s t S hS φ hφ hφinj cd hseam d)ᶜ 4 ≃ₗ[ZMod 2] ZMod 2) :
+    ∃ R : CollarPairCoreRow s t S hS φ hφ hφinj cd hseam d,
+      qGen s S hS φ hφ hφinj R.z R.cHa ≠ 0 := by
+  obtain ⟨a, ha⟩ := nonempty_of_relative_line G
+  obtain ⟨z, y, u, v, w, r, hu, hv, hz, hy, hw, hr, hgu, hgv, hwout, hrout⟩ :=
+    matching_splits s S φ hφ hφinj hφtop hsphere Dtop Dsph G
   exact coreRow_of_localSphere s t S hS φ hφ hφinj cd hseam d hφtop hsphere z hz.symm y
     ⟨a, ha, by rw [hy]; exact sphere_local _⟩ u v w r hw hr
     (correction_of_relative_equality _ 2 u v hu hv (hgu.trans hgv.symm)) hwout hrout
