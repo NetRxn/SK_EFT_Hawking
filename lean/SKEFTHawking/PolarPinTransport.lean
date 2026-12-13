@@ -300,5 +300,138 @@ theorem restrict_family (l : Deck.Sign) :
       ← reprCl_vec, repr_tangent,← overlapReference_eq_tangent_mul_gamma5]
   rfl
 
+private abbrev Band := Set.Ioo (-1 : ℝ) 1 × Metric.sphere (0 : E) 1
+
+private def fromBand (p : Band) : Belt :=
+  let a := p.1.val
+  let b := Real.sqrt (1 - a^2)
+  have hp : 0 < 1 - a^2 := by
+    have h : -1 < a ∧ a < 1 := p.1.property
+    nlinarith
+  have hn : ‖p.2.val‖ = 1 := by simp
+  have h : ‖b • p.2.val‖ = b := by
+    rw [norm_smul, hn, mul_one, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
+  ⟨⟨WithLp.toLp 2 (Fin.cons a (b • p.2.val).ofLp), by
+    rw [Metric.mem_sphere, dist_zero_right]
+    apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
+    rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_succ]
+    simp only [Fin.cons_zero, Fin.cons_succ,← EuclideanSpace.real_norm_sq_eq]
+    rw [h, Real.sq_sqrt hp.le]
+    ring⟩, by
+    apply norm_ne_zero_iff.mp
+    change ‖b • p.2.val‖ ≠ 0
+    rw [h]
+    exact (Real.sqrt_pos.mpr hp).ne'⟩
+
+private theorem fromBand_cont : Continuous fromBand := by
+  apply Continuous.subtype_mk
+  apply Continuous.subtype_mk
+  refine (PiLp.continuous_toLp 2 (fun _ : Fin 5 ↦ ℝ)).comp
+    (f := fun p : Band ↦ Fin.cons p.1.val
+      (Real.sqrt (1 - p.1.val ^ 2) • p.2.val).ofLp) ?_
+  apply continuous_pi
+  intro i
+  cases i using Fin.cases <;> simp <;> fun_prop
+
+private theorem fromBand_surj : Function.Surjective fromBand := by
+  intro x
+  let a := x.val.val 0
+  have hb := norm_pos_iff.mpr x.property
+  have he := sphere_spec x.val
+  have ha : -1 < a ∧ a < 1 := by unfold a; constructor <;> nlinarith
+  have hu : ‖dir x.val‖ = 1 := by
+    have h := dir_unit x.val x.property
+    rw [norm_form] at h
+    nlinarith [norm_nonneg (dir x.val)]
+  have h : Real.sqrt (1 - a ^ 2) = ‖spatial x.val‖ := by
+    rw [show 1 - a ^ 2 = ‖spatial x.val‖^2 by unfold a; linarith, Real.sqrt_sq hb.le]
+  refine ⟨(⟨a, ha⟩, ⟨dir x.val, Metric.mem_sphere.mpr (by rw [dist_zero_right, hu])⟩),?_⟩
+  apply Subtype.ext
+  apply Subtype.ext
+  ext i
+  cases i using Fin.cases with
+  | zero => rfl
+  | succ i =>
+    change (Real.sqrt (1 - a ^ 2) • dir x.val).ofLp i = _
+    rw [h, dir, smul_smul, mul_inv_cancel₀ hb.ne', one_smul]
+    rfl
+
+/-- The nonpolar sphere is a continuous image of the open interval times the unit 3-sphere. -/
+theorem belt_preconnected : PreconnectedSpace Belt := by
+  rw [preconnectedSpace_iff_univ, ← Set.range_eq_univ.mpr fromBand_surj]
+  letI : PreconnectedSpace (Set.Ioo (-1 : ℝ) 1) := Subtype.preconnectedSpace isPreconnected_Ioo
+  letI : PreconnectedSpace (Metric.sphere (0 : E) 1) := Subtype.preconnectedSpace
+    (isPreconnected_sphere (Module.one_lt_rank_of_one_lt_finrank (by simp [E])) _ _)
+  exact isPreconnected_range fromBand_cont
+
+theorem frame_inj (x : Belt) :
+    Function.Injective (polarFrame (x.val.val 0) ‖spatial x.val‖ (dir x.val)) := by
+  intro v w he
+  have h := (sphere_frame x v v).2
+  have k := (sphere_frame x w w).2
+  have m := (sphere_frame x v w).2
+  dsimp only at h k m
+  rw [he] at h m
+  apply sub_eq_zero.mp
+  apply norm_eq_zero.mp
+  rw [← sq_eq_zero_iff, norm_sub_sq_real, ← real_inner_self_eq_norm_sq,
+    ← real_inner_self_eq_norm_sq]
+  linarith
+
+/-- The only inputs are continuity and the actual tangent transport equation.
+No deck sign, inverse condition or spectral match is supplied. -/
+def Transports (F : Belt → Pos) : Prop :=
+  Continuous F ∧ ∀ x v,
+    polarFrame ((opposite x).val.val 0) ‖spatial (opposite x).val‖ (dir (opposite x).val)
+      (projection (F x) v) =
+    -polarFrame (x.val.val 0) ‖spatial x.val‖ (dir x.val) v
+
+theorem exchange_transports (l : Deck.Sign) : Transports (exchange l) :=
+  ⟨exchange_continuous l, exchange_transport l⟩
+
+/-- A lift cannot switch signs as the nonpolar point varies. -/
+theorem classify (F : Belt → Pos) (h : Transports F) : ∃! l, F = exchange l := by
+  letI : PreconnectedSpace Belt := belt_preconnected
+  let p := fromBand (⟨0, by constructor <;> norm_num⟩, ⟨e 0, by
+    rw [Metric.mem_sphere, dist_zero_right]
+    have he := q_e 0
+    rw [norm_form] at he
+    nlinarith [norm_nonneg (e 0)]⟩)
+  have proj (l : Deck.Sign) : projection ∘ F = projection ∘ exchange l := by
+    funext x
+    apply LinearIsometryEquiv.ext
+    intro v
+    exact frame_inj (opposite x) ((h.2 x v).trans (exchange_transport l x v).symm)
+  have hex : ∃ l, F p = exchange l p := by
+    rcases (projection_sign _ _).mp (congrFun (proj .negative) p) with e|e
+    · exact ⟨.negative, Subtype.ext e⟩
+    · exact ⟨.positive, Subtype.ext e⟩
+  obtain ⟨l, hl⟩ := hex
+  refine ⟨l, cover.eq_of_comp_eq h.1 (exchange_continuous l) (proj l) p hl,?_⟩
+  intro k hk
+  have hkl := (congrFun hk p).symm.trans hl
+  cases k <;> cases l
+  · rfl
+  · exact ((exchange_sign p).1 hkl).elim
+  · exact ((exchange_sign p).1 hkl.symm).elim
+  · rfl
+
+theorem inverse_forced (F : Belt → Pos) (h : Transports F) (x : Belt) :
+    F (opposite x) * F x = 1 := by
+  obtain ⟨l, rfl,_⟩ := classify F h
+  exact exchange_inverse l x
+
+
+/-- Restriction of an arbitrary continuous ambient lift to the opposite-sheet
+overlaps of the equatorial atlas. The sign is determined by the lift. -/
+theorem induced_family (F : Belt → Pos) (h : Transports F) :
+    ∃! l, F = exchange l ∧
+      ∃ U, FrameFamily U ∧ LowestMatch (readFrames U) l ∧
+        ∀ i j p, p ∈ region i → p ∈ region j → sheet j p = -sheet i p →
+          ∃ h : spatial (embS2 (sheet i p)) ≠ 0,
+            U j i p = F ⟨embS2 (sheet i p), h⟩ := by
+  obtain ⟨l, he, hu⟩ := classify F h
+  exact ⟨l, ⟨he, he.symm ▸ restrict_family l⟩, fun k hk ↦ hu k hk.1⟩
+
 end
 end SKEFTHawking.AmbientPin.Polar
