@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-12T23:59:06.007921",
+  "generated": "2026-12-13T00:10:18.864245",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 47872,
-    "theorems_total": 26391,
-    "theorems_substantive": 26365,
+    "total_declarations": 47951,
+    "theorems_total": 26429,
+    "theorems_substantive": 26403,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 26298,
+    "theorems_kernel_substantive": 26336,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2259,
+    "modules": 2260,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -2104,6 +2104,7 @@
       "SKEFTHawking.Spin10PairMixing",
       "SKEFTHawking.Spin10Sixteen",
       "SKEFTHawking.Spin4CurvatureGenerators",
+      "SKEFTHawking.Spin4CurvatureProbes",
       "SKEFTHawking.Spin4PairedAxes",
       "SKEFTHawking.Spin4VectorCarrier",
       "SKEFTHawking.Spin4VectorGenerators",
@@ -2277,7 +2278,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 14881,
+    "definitions": 14901,
     "structures": 525,
     "instances": 1019,
     "inductives": 118,
