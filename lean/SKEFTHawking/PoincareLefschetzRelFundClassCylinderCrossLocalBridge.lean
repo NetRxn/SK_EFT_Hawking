@@ -63,7 +63,7 @@ theorem interior_real_bounds (x : ↑(TopCat.of (cylW M)))
   obtain ⟨h0, h1⟩ := interior_snd_ne x hx
   refine ⟨lt_of_le_of_ne (unitInterval.nonneg x.2) ?_, lt_of_le_of_ne (unitInterval.le_one x.2) ?_⟩
   · exact fun h => h0 (Subtype.ext (h.symm.trans (Set.Icc.coe_bot 0 1).symm))
-  · exact fun h => h1 (Subtype.ext (h.trans (Set.Icc.coe_top 0 1).symm))
+  · exact fun h => h1 (Subtype.ext h)
 
 omit [T2Space M] [CompactSpace M] [Nonempty M] [PreconnectedSpace M] in
 /-- **The endpoint slice `M × {1}` lands in `puncU x`** (`1 ≠ x.2`, from `x.2 < 1`). -/

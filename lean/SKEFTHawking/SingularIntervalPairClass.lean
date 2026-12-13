@@ -275,7 +275,7 @@ theorem lt_and_lt_of_not_mem_bdI (t : ↑ICat) (ht : t ∉ bdI) :
   obtain ⟨h0, h1⟩ := ht
   refine ⟨lt_of_le_of_ne (unitInterval.nonneg t) ?_, lt_of_le_of_ne (unitInterval.le_one t) ?_⟩
   · exact fun h => h0 (Subtype.ext (h.symm.trans (Set.Icc.coe_bot 0 1).symm))
-  · exact fun h => h1 (Subtype.ext (h.trans (Set.Icc.coe_top 0 1).symm))
+  · exact fun h => h1 (Subtype.ext h)
 
 /-- **`H₀(I∖{t}; ℤ/2) ≅ ℤ/2 ⊕ ℤ/2`** for an interior point `t ∉ ∂I`: the clopen split
 `I∖{t} = belowT t ⊔ aboveT t` into two convex (hence path-connected) pieces. -/
@@ -421,6 +421,7 @@ theorem bdPathChain_mem_relCycleLift_compl {t : ↑ICat} (ht : t ∉ bdI) :
     bdPathChain ∈ relCycleLift ({t}ᶜ : Set ↑ICat) 0 :=
   Submodule.mem_comap.mpr (chainBoundary_bdPathChain_mem_subspaceChains_compl ht)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`restrictBd` reinterprets the same chain under a bigger subspace**: `relIncl` (of which
 `restrictBd` is an instance) commutes with `relCycleToHom` on a shared chain lift-witness — the
 identity map doesn't move the chain, only the ambient subspace changes. -/

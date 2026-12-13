@@ -46,6 +46,7 @@ noncomputable def relInclInt {S T : Set ↑M} (h : S ⊆ T) (n : ℕ) :
     RelHomologyInt S n →ₗ[ℤ] RelHomologyInt T n :=
   RelHomologyInt.map (ContinuousMap.id ↑M) (fun _ hx => h hx) n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Composing two inclusion-of-pairs maps is the inclusion over the composite subset relation. -/
 theorem relInclInt_trans {S T W : Set ↑M} (h1 : S ⊆ T) (h2 : T ⊆ W) (n : ℕ)
     (x : RelHomologyInt S n) :
@@ -90,6 +91,7 @@ noncomputable def relMvChainDiagInt (U V : Set ↑M) (n : ℕ) :
   (relMapChainInt (ContinuousMap.id ↑M) (fun _ hx => Set.inter_subset_left hx) n).prod
     (relMapChainInt (ContinuousMap.id ↑M) (fun _ hx => Set.inter_subset_right hx) n)
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem relMvChainDiagInt_mk (U V : Set ↑M) (n : ℕ) (c : SingularChainInt M n) :
     relMvChainDiagInt U V n (RelativeChainInt.mk (U ∩ V) n c)
       = (RelativeChainInt.mk U n c, RelativeChainInt.mk V n c) := by
@@ -401,6 +403,7 @@ theorem relMapChainInt_id_mk {S T : Set ↑M} (h : Set.MapsTo (ContinuousMap.id 
     relMapChainInt (ContinuousMap.id ↑M) h n (RelativeChainInt.mk S n c) = RelativeChainInt.mk T n c := by
   rw [relMapChainInt_mk, SingularFunctorialityInt.mapChainInt_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `U`-component of `relMvHomDiagInt` on `[mk c]` is `[mk_U c]`. -/
 theorem relMvHomDiagInt_fst_mk (U V : Set ↑M) (n : ℕ) (c : SingularChainInt M n)
     (hc : RelativeChainInt.mk (U ∩ V) n c ∈ relCyclesInt (U ∩ V) n)
@@ -414,6 +417,7 @@ theorem relMvHomDiagInt_fst_mk (U V : Set ↑M) (n : ℕ) (c : SingularChainInt 
   show relMapChainInt (ContinuousMap.id ↑M) _ n (RelativeChainInt.mk (U ∩ V) n c) = RelativeChainInt.mk U n c
   rw [relMapChainInt_mk, SingularFunctorialityInt.mapChainInt_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The `V`-component of `relMvHomDiagInt` on `[mk c]` is `[mk_V c]`. -/
 theorem relMvHomDiagInt_snd_mk (U V : Set ↑M) (n : ℕ) (c : SingularChainInt M n)
     (hc : RelativeChainInt.mk (U ∩ V) n c ∈ relCyclesInt (U ∩ V) n)
@@ -464,6 +468,7 @@ theorem relMvHomSumQInt_mk (U V : Set ↑M) (n : ℕ) (a : relCyclesInt U n) (b 
       = relMvChainSumInt U V n ((a : _), (b : _))
   rw [relMvChainSumInt, LinearMap.coprod_apply, LinearMap.neg_apply]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Q-form relative MV exactness at `Hₙ(M,U) ⊕ Hₙ(M,V)`**: `range Δ_* = ker Σ_*` (the snake middle,
 `Q`-form). Two relative cycles whose difference is a `Q`-boundary come from a single `(U∩V)`-class. -/
 theorem relMv_exact_middleInt (U V : Set ↑M) (n : ℕ) :
@@ -826,6 +831,7 @@ noncomputable def iotaEquivInt (U V : Set ↑M) (hU : IsOpen U) (hV : IsOpen V) 
   LinearEquiv.ofBijective (iotaInt U V (k + 1))
     ⟨iotaInt_injective U V hU hV k, iotaInt_surjective U V hU hV (k + 1)⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `ι ∘ Σ_* = relMvHomSumInt` bridge**: the small-chains iso applied to the `Q`-form sum
 (difference) is the textbook sum (difference), landing in `Hₙ(M, U∪V)`. -/
 theorem iota_relMvHomSumQInt (U V : Set ↑M) (n : ℕ)
