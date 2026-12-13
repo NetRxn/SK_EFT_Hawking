@@ -23,14 +23,14 @@ open SKEFTHawking.SingularFunctoriality SKEFTHawking.SingularCohomologyFunctoria
 namespace SKEFTHawking.RP4ProjectionFormula
 
 /-- The realization of the back face is the realization precomposed with the topological back
-inclusion — `toSSetObjEquiv`-naturality (`rfl`, as for `toSSetObjEquiv_face`). -/
+inclusion — naturality in finite barycentric coordinates. -/
 theorem toSSetObjEquiv_backFace {X : TopCat} {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     X.toSSetObjEquivStd (op (SimplexCategory.mk q)) (backFace σ)
       = (X.toSSetObjEquivStd (op (SimplexCategory.mk (p + q))) σ).comp
           ⟨_root_.stdSimplex.map (backIncl p q),
             _root_.stdSimplex.continuous_map (backIncl p q)⟩ :=
-  rfl
+  toSSetObjEquivStd_naturality (backIncl p q) σ
 
 /-- **The back faces of the two lifts are distinct**: were they equal, the two lifts would agree
 at the back-embedded barycenter, forcing them equal by covering uniqueness. -/

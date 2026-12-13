@@ -222,8 +222,9 @@ theorem rowBerezin_det (L : Torus) (M : DiracMatrix L) :
   classical
   have h := congrArg (fun f ↦ f M)
     ((rowBerezin L).eq_smul_basis_det (Pi.basisFun ℂ (Fermion L)))
-  have he : Matrix.of M = M := by ext i j; rfl
-  simpa only [AlternatingMap.smul_apply, smul_eq_mul, Pi.basisFun_det_apply, he] using h
+  refine h.trans ?_
+  exact congrArg (fun z : ℂ ↦ rowBerezin L (Pi.basisFun ℂ (Fermion L)) * z)
+    (Pi.basisFun_det_apply M)
 
 /-- The top coefficient annihilates every other homogeneous degree. -/
 theorem berezin_grade_zero (L : Torus) {k : ℕ} {g : Grassmann L}
@@ -232,7 +233,7 @@ theorem berezin_grade_zero (L : Torus) {k : ℕ} {g : Grassmann L}
   unfold berezin
   simp only [Module.Basis.coord_apply, Module.Basis.ExteriorAlgebra,
     Module.Basis.repr_reindex]
-  rw [Finsupp.mapDomain_equiv_apply]
+  rw [Finsupp.equivMapDomain_apply]
   exact DirectSum.IsInternal.collectedBasis_repr_of_mem_ne _ _ (by simpa using hk) hg
 
 /-- Each row retains homogeneous exterior degree two. -/
@@ -548,7 +549,7 @@ open FiniteGrassmannCoframe
 theorem su2_entry_norm_le (U : SU2) (i j : Fin 2) : ‖U.val i j‖ ≤ 1 := by
   have h := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℂ ↦ (A i i).re)
     ((mem_specialUnitaryGroup_iff.mp U.property).1.2)
-  simp only [mul_apply, star_eq_conjTranspose, conjTranspose_apply,
+  simp only [↓Matrix.mul_apply, star_eq_conjTranspose, conjTranspose_apply,
     Fin.sum_univ_two, Complex.add_re, Complex.star_def, Complex.mul_conj,
     Complex.ofReal_re, one_apply_eq, Complex.one_re] at h
   have hj0 : 0 ≤ Complex.normSq (U.val i 0) := Complex.normSq_nonneg _
@@ -907,8 +908,17 @@ theorem hopping_continuous (L : Torus) (x : Site L) (μ C : Fin 4) (y z : Site L
     Continuous (fun U : Links L ↦ hopping L U x μ C y z) := by
   have hd := link_dirac_continuous L x μ
   have hb := link_dirac_continuous L (backward L x μ) μ
-  unfold hopping
-  split_ifs <;> fun_prop
+  have block (p : Prop) [Decidable p] {f : Links L → Matrix (Fin 4) (Fin 4) ℂ}
+      (hf : Continuous f) : Continuous (fun U ↦ if p then f U else 0) := by
+    split_ifs
+    · exact hf
+    · exact continuous_const
+  have hγ : Continuous (fun _ : Links L ↦ gamma C) := continuous_const
+  have h₁ := block (y = x ∧ z = forward L x μ) (hγ.matrix_mul hd.matrix_conjTranspose)
+  have h₂ := block (y = forward L x μ ∧ z = x) (hd.matrix_mul hγ)
+  have h₃ := block (y = x ∧ z = backward L x μ) (hγ.matrix_mul hb)
+  have h₄ := block (y = backward L x μ ∧ z = x) (hb.matrix_conjTranspose.matrix_mul hγ)
+  exact (((h₁.sub h₂).sub h₃).add h₄).const_smul (1/4 : ℂ)
 
 /-- Symbolic original Dirac matrix; each scalar h coordinate is an actual polynomial variable. -/
 def diracHaarPolynomial (L : Torus) :

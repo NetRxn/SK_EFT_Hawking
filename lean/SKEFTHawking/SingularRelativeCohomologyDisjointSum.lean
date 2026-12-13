@@ -93,6 +93,7 @@ noncomputable def relCohomPullback (n : ℕ) :
       rw [Submodule.Quotient.mk_eq_zero]
       simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
         LinearMap.codRestrict_apply, LinearMap.domRestrict_apply]
+      change relCochainPullback φ hφ n a.1 ∈ relCoboundaryRange SX n
       cases n with
       | zero =>
           rw [show relCoboundaryRange SY 0 = (⊥ : Submodule (ZMod 2) _) from rfl,
@@ -213,8 +214,8 @@ theorem relRestrictPairCohomology_injective (n : ℕ) :
   rw [← LinearMap.ker_eq_bot, eq_bot_iff]
   intro x hx
   obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [Submodule.mem_bot]
-  rw [LinearMap.mem_ker, relRestrictPairCohomology_apply] at hx
+  apply (Submodule.mem_bot _).mpr
+  replace hx := LinearMap.mem_ker.mp hx
   have hxl : relCohomPullback (inlMap A B) (mapsTo_inl A B S₁ S₂) n
       (RelativeCohomology.mk (sumSet A B S₁ S₂) n f) = 0 := congrArg Prod.fst hx
   have hxr : relCohomPullback (inrMap A B) (mapsTo_inr A B S₁ S₂) n

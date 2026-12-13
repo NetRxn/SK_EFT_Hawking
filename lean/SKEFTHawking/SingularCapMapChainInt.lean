@@ -45,7 +45,7 @@ theorem frontFace_mapSimplexInt {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     frontFace (mapSimplex φ σ) = mapSimplex φ (frontFace (p := p) (q := q) σ) := by
   apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
-  simp only [mapSimplex, frontFace, Equiv.apply_symm_apply]
+  simp only [mapSimplex, frontFace, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- **`backFace` commutes with the simplex pushforward**, ℤ side (the back-face analogue of
@@ -54,7 +54,7 @@ theorem backFace_mapSimplexInt {X Y : TopCat} (φ : C(↑X, ↑Y)) {p q : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     backFace (mapSimplex φ σ) = mapSimplex φ (backFace (p := p) (q := q) σ) := by
   apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk q))).injective
-  simp only [mapSimplex, backFace, Equiv.apply_symm_apply]
+  simp only [mapSimplex, backFace, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- **ℤ cochain pullback** `φ^* : Cⁿ(Y;ℤ) → Cⁿ(X;ℤ)`, `(φ^* f) σ = f (mapSimplex φ σ)` — the
