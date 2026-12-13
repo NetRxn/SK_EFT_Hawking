@@ -110,6 +110,33 @@ class TestShardedGraph(unittest.TestCase):
         ):
             subprocess.run([sys.executable, *args], check=True, cwd=root, env=env, capture_output=True)
 
+    def test_graph_build_reuses_once_then_revalidates_after_scope(self):
+        import build_graph as graph
+        from scripts import extract_lean_deps as extractor
+
+        store.write(self.legacy, self.rows)
+        with patch.object(extractor, "JSON_PATH", self.legacy), patch.object(
+            extractor, "_needs_refresh", return_value=False
+        ), patch.object(extractor.store, "read", wraps=extractor.store.read) as read:
+            with graph._build_memo_scope():
+                one = graph._lean_snapshot_within_build(lambda: self.fail("unexpected loader"))
+                two = graph._lean_snapshot_within_build(lambda: self.fail("unexpected loader"))
+                self.assertEqual(one, self.rows)
+                self.assertIs(one, two)
+                self.assertEqual(read.call_count, 1)
+            self.assertEqual(graph._lean_snapshot_within_build(lambda: "standalone"), "standalone")
+
+            path = self.directory / (store._route(self.rows[0]["module"]) + ".jsonl")
+            path.write_bytes(path.read_bytes() + b" ")
+            with self.assertRaisesRegex(extractor.store.IntegrityError, "checksum mismatch"):
+                with graph._build_memo_scope():
+                    graph._lean_snapshot_within_build(lambda: self.fail("unexpected loader"))
+            revised = [row("different", "SKEFTHawking.A")]
+            store.write(self.legacy, revised)
+            with graph._build_memo_scope():
+                self.assertEqual(graph._lean_snapshot_within_build(lambda: self.fail("unexpected loader")), revised)
+            self.assertEqual(read.call_count, 3)
+
     def test_readers_never_observe_mixed_generations(self):
         store.write(self.legacy, self.rows)
         changed = [row("p1", "SKEFTHawking.A"), row("q1", "SKEFTHawking.B")]

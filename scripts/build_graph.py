@@ -256,6 +256,25 @@ def _build_memo_scope():
         _BUILD_MEMO_TLS.memo = outer
 
 
+def _lean_snapshot_within_build(load_standalone):
+    """Share one verified snapshot only among this graph build's read-only consumers.
+
+    Graph consumers derive their own indexes and output records; they never
+    mutate the input rows. Outside a build, retain each caller's normal loader.
+    The first build read goes through the regular freshness and integrity
+    checks and opens every artifact for the dashboard's dependency recorder.
+    The memo ends with the build, so the next build verifies the files again.
+    """
+    memo = _current_build_memo()
+    if memo is None:
+        return load_standalone()
+    key = "_verified_lean_snapshot"
+    if key not in memo:
+        from scripts.extract_lean_deps import load_lean_deps
+        memo[key] = load_lean_deps()
+    return memo[key]
+
+
 def _memo_within_build(fn):
     """Memoize an argument-free extractor for the extent of one build.
 
@@ -488,7 +507,7 @@ def _lean_ref_resolution_index() -> frozenset:
     if not store.present(deps_path):
         return frozenset()
     try:
-        deps = store.read(deps_path)
+        deps = _lean_snapshot_within_build(lambda: store.read(deps_path))
     except (OSError, ValueError):
         return frozenset()
     forms: set[str] = set()
@@ -707,7 +726,7 @@ def _graph_lean_declarations():
     """Yield the declarations shared by Lean nodes, modules and reference lookups."""
     from scripts.extract_lean_deps import load_lean_deps
 
-    declarations = load_lean_deps()
+    declarations = _lean_snapshot_within_build(load_lean_deps)
     autogen = _autogen_lookup(declarations)
     dropped = 0
     for decl in declarations:
@@ -795,7 +814,7 @@ def extract_lean_declaration_nodes() -> list[dict]:
         # Kept as full names — the edge extractor resolves them against the
         # node-id index. Empty list when ExtractDeps hasn't been re-run yet
         # with the name_deps_project field.
-        name_deps_project_full = decl.get('name_deps_project', [])
+        name_deps_project_full = list(decl.get('name_deps_project', []))
 
         # Chain taxonomy (Phase 5v Wave 9d): derive chain_id from the
         # module's MODULE_CHAIN_MAP entry. Modules not listed get a None
@@ -835,7 +854,7 @@ def extract_lean_declaration_nodes() -> list[dict]:
                 'name_deps_project': name_deps_project_full,
                 'eliminability': eliminability,
                 'eliminability_reason': eliminability_reason,
-                'field_constraints': decl.get('structure_fields', []),
+                'field_constraints': copy.deepcopy(decl.get('structure_fields', [])),
                 'type_signature': decl.get('type', ''),
                 'chain_ids': chain_ids,
                 'is_milestone': is_milestone,
@@ -3951,7 +3970,7 @@ def extract_uses_edges(node_ids: set) -> list[dict]:
         return []
 
     from scripts.extract_lean_deps import load_lean_deps
-    declarations = load_lean_deps()
+    declarations = _lean_snapshot_within_build(load_lean_deps)
 
     edges: list[dict] = []
     seen: set[tuple[str, str]] = set()
@@ -5030,7 +5049,7 @@ def _overlay_closure(nodes: list[dict]) -> None:
     try:
         sys.path.insert(0, str(SCRIPT_DIR))
         import bundle_closure
-        records = bundle_closure.load_records()
+        records = _lean_snapshot_within_build(bundle_closure.load_records)
         declarations = bundle_closure.load_apex_declarations(PROJECT_ROOT / "papers")
         closures = bundle_closure.build_closures(records, declarations)
         homed = bundle_closure.homing_index(closures)
@@ -5096,7 +5115,7 @@ def _overlay_atlas(nodes: list[dict]) -> None:
     try:
         sys.path.insert(0, str(SCRIPT_DIR))
         import atlas_view
-        atlas = atlas_view.build_atlas(atlas_view.load_lean_deps_file())
+        atlas = atlas_view.build_atlas(_lean_snapshot_within_build(atlas_view.load_lean_deps_file))
     except Exception as exc:  # noqa: BLE001
         logger.warning("atlas overlay skipped (%s)", exc)
         return
