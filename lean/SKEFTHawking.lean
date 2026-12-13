@@ -5103,6 +5103,12 @@ import SKEFTHawking.SphereProdGramPinRetire
 import SKEFTHawking.KTCompletenessProvider
 import SKEFTHawking.KTCompletenessTether
 import SKEFTHawking.PinPlusOpposedCircles
+import SKEFTHawking.PinPlusCircleBlocks
+import SKEFTHawking.PinPlusProjectiveLength
+import SKEFTHawking.PinPlusProjectiveDescent
+import SKEFTHawking.PinPlusProjectiveEight
+import SKEFTHawking.PinPlusSpinSource
+import SKEFTHawking.PinPlusRankZeroPhase
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
 import SKEFTHawking.PinPlusTraceCapstoneCollarPair
 import SKEFTHawking.SingularSubdivisionPushNatural

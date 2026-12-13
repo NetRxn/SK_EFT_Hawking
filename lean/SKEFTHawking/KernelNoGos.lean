@@ -944,6 +944,13 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    General reduction after a change of representative remains open.
    backing: `no_universal_attachment`, `no_universal_output`, `smooth_instance`
 
+55. `empty-surface-integer-signature` [refutation]
+   The existing empty-surface source admits a SpinPresentationRow. False. Every source structure is fixed by
+   reversal, so every class doubles to zero. Any additive integer signature vanishes, contradicting the
+   required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. It leaves a
+   separately oriented source and the full target group open.
+   backing: `double_zero`, `integer_signature_zero`, `no_presentation`
+
 -/
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
@@ -984,6 +991,7 @@ import SKEFTHawking.PinPlusRegularitySeparationCarrier
 import SKEFTHawking.PinPlusResidualGate
 import SKEFTHawking.PinPlusRoundThirteenGate
 import SKEFTHawking.PinPlusSeamRim
+import SKEFTHawking.PinPlusSpinSource
 import SKEFTHawking.PinPlusTaylorConventionNoGo
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairCore
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairFace
@@ -1413,5 +1421,14 @@ alias nogo_no_universal_output := SKEFTHawking.OpposedCircles.no_universal_outpu
 
 /-- NO-GO [`universal-single-circle-attachment`] — do NOT re-derive. FALSE: Every positive-rank Brown-zero representative admits a single attaching circle realizing a nonzero isotropic class on its given characteristic surface. Backing refutation: `SKEFTHawking.OpposedCircles.smooth_instance`. -/
 alias nogo_smooth_instance := SKEFTHawking.OpposedCircles.smooth_instance
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.double_zero`. -/
+alias nogo_double_zero := SKEFTHawking.PinPlusSpinSource.double_zero
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.integer_signature_zero`. -/
+alias nogo_integer_signature_zero := SKEFTHawking.PinPlusSpinSource.integer_signature_zero
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.no_presentation`. -/
+alias nogo_no_presentation := SKEFTHawking.PinPlusSpinSource.no_presentation
 
 end SKEFTHawking.KernelNoGos
