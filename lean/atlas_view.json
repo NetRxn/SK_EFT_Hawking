@@ -117214,7 +117214,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.angular_commutator",
@@ -117295,7 +117295,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.no_extra",
@@ -117304,7 +117304,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.orthogonal",
@@ -117331,7 +117331,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusAngularOperator.phase_order",
@@ -126559,6 +126559,141 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.algebraic_finite",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.algebraic_map",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.analytic_closedEta",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedCount_eq",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedEta_order",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedModes_dense",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedModes_eq",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedModes_finite",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedModes_no_extra",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedModes_rank",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedPhase_eq",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closedPhase_order",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.closed_abel_limit",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.continued_phase",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.continued_zero",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusPolynomialSpan.continuous_of_mem",
       "module": "SKEFTHawking.PinPlusPolynomialSpan",
       "atlas_kind": "TRUE",
@@ -126613,6 +126748,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.PinPlusPolynomialSpan.hasSum_closed",
+      "module": "SKEFTHawking.PinPlusClosedSpectrum",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusPolynomialSpan.homogeneous_le_tower",
       "module": "SKEFTHawking.PinPlusPolynomialSpan",
       "atlas_kind": "TRUE",
@@ -126646,7 +126790,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusPolynomialSpan.includeSector_injective",
@@ -126655,7 +126799,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusPolynomialSpan.include_signed",
@@ -126682,7 +126826,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusPolynomialSpan.sectorOperator_closure_selfAdjoint",
@@ -126727,7 +126871,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusPolynomialSpan.sectorSpace_eq",
@@ -127708,7 +127852,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusRotationSum.sum_integrand",
@@ -128023,7 +128167,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpectralRealization.embed_span",
@@ -128050,7 +128194,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpectralRealization.tendsto_imbalance",
@@ -128068,7 +128212,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpectralResponse.hasSum_signedMultiplicity",
@@ -128113,7 +128257,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpectralResponse.oneFieldPhase_pow_eight",
@@ -128383,7 +128527,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpinorTower.signedMultiplicity_eq_sector_difference",
@@ -134386,7 +134530,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusZetaResponse.differentiableAt_zetaEta",
@@ -134431,7 +134575,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinTorsor.B_smul_left",
@@ -198430,7 +198574,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.SpectralResponseBridges.nonSplit_of_spectral_match",
@@ -242909,7 +243053,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26323,
+    "theorem_nodes": 26339,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -242920,7 +243064,7 @@
     "registered_obstructions": 49,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 419,
-      "TRUE:PROVED": 25904,
+      "TRUE:PROVED": 25920,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
