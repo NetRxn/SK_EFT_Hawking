@@ -2,6 +2,12 @@ import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.SimplicialResponse
+import SKEFTHawking.ADW.SimplicialSource
+import SKEFTHawking.ADW.SimplicialCharge
+import SKEFTHawking.ADW.SimplicialScalarSupport
+import SKEFTHawking.ADW.SimplicialExchange
+import SKEFTHawking.ADW.SimplicialScalarRoot
+import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.FiniteGrassmannEvaluation
 import SKEFTHawking.ADW.GaussianGrassmannAuxiliary
 import SKEFTHawking.ADW.FiniteGrassmannCoframe

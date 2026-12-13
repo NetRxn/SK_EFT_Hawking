@@ -64,7 +64,8 @@ theorem words_grade {ι : Type} [Fintype ι] (c : ι → ℂ) (a : ι → List (
 
 variable {Q E : Grassmann L}
 
-private theorem overfull (hq : Q ∈ grade L 4) (he : E ∈ grade L 8)
+/-- An action power above the remaining degree allowance vanishes. -/
+theorem overfull (hq : Q ∈ grade L 4) (he : E ∈ grade L 8)
     (n : ℕ) {d : ℕ} {x : Grassmann L} (hx : x ∈ grade L d)
     (h : 8 * volume L < d + 4 * n) : x * (Q + E) ^ n = 0 := by
   induction n generalizing d x with
