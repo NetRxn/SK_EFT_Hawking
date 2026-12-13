@@ -5506,6 +5506,23 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7669360347',
     },
+    'closed-half-shared-site': {
+        'fork_id': 'closed-half-shared-site',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SharedPlane.closed_halves',
+            'SKEFTHawking.ADW.SharedPlane.tip_reflection',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'The finite two-tip reflection exchanging barred and unbarred generators with '
+            'the indicated block swap can give a positive semidefinite pairing of both the '
+            'closed positive half top product and its tip product with a shared site and a '
+            'nonzero normalization. False. The overlap kills the first diagonal, while the '
+            'mixed entry is the reciprocal of the normalization. This does not apply to '
+            'disjoint halves or to a test algebra that excludes either probe.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670047376',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

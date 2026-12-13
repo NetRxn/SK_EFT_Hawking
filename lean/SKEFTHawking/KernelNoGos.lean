@@ -980,7 +980,16 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    physical reflection factorization is asserted.
    backing: `mixed_source_exclusion`, `marked_near`
 
+60. `closed-half-shared-site` [refutation]
+   The finite two-tip reflection exchanging barred and unbarred generators with the indicated block swap can
+   give a positive semidefinite pairing of both the closed positive half top product and its tip product
+   with a shared site and a nonzero normalization. False. The overlap kills the first diagonal, while the
+   mixed entry is the reciprocal of the normalization. This does not apply to disjoint halves or to a test
+   algebra that excludes either probe.
+   backing: `closed_halves`, `tip_reflection`
+
 -/
+import SKEFTHawking.ADW.SharedPlane
 import SKEFTHawking.ADW.SimplicialChiralProbe
 import SKEFTHawking.ADW.SimplicialMixedNeighborhood
 import SKEFTHawking.ADW.SimplicialResponse
@@ -1499,5 +1508,11 @@ alias nogo_mixed_source_exclusion := SKEFTHawking.ADW.SimplicialSelection.mixed_
 
 /-- NO-GO [`mixed-pairing-small-source`] — do NOT re-derive. FALSE: Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable source coefficients. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.marked_near`. -/
 alias nogo_marked_near := SKEFTHawking.ADW.SimplicialSelection.marked_near
+
+/-- NO-GO [`closed-half-shared-site`] — do NOT re-derive. FALSE: The finite two-tip reflection exchanging barred and unbarred generators with the indicated block swap can give a positive semidefinite pairing of both the closed positive half top product and its tip product with a shared site and a nonzero normalization. Backing refutation: `SKEFTHawking.ADW.SharedPlane.closed_halves`. -/
+alias nogo_closed_halves := SKEFTHawking.ADW.SharedPlane.closed_halves
+
+/-- NO-GO [`closed-half-shared-site`] — do NOT re-derive. FALSE: The finite two-tip reflection exchanging barred and unbarred generators with the indicated block swap can give a positive semidefinite pairing of both the closed positive half top product and its tip product with a shared site and a nonzero normalization. Backing refutation: `SKEFTHawking.ADW.SharedPlane.tip_reflection`. -/
+alias nogo_tip_reflection := SKEFTHawking.ADW.SharedPlane.tip_reflection
 
 end SKEFTHawking.KernelNoGos
