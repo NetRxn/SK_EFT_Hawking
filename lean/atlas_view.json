@@ -12790,6 +12790,24 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.AmbientPin.Polar.belt_preconnected",
+      "module": "SKEFTHawking.PolarPinTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.AmbientPin.Polar.classify",
+      "module": "SKEFTHawking.PolarPinTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.AmbientPin.Polar.crossing",
       "module": "SKEFTHawking.PolarPinTransport",
       "atlas_kind": "TRUE",
@@ -12841,7 +12859,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.Polar.exchange_inverse",
@@ -12850,7 +12868,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.Polar.exchange_sign",
@@ -12859,10 +12877,46 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.Polar.exchange_transport",
+      "module": "SKEFTHawking.PolarPinTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.AmbientPin.Polar.exchange_transports",
+      "module": "SKEFTHawking.PolarPinTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.AmbientPin.Polar.frame_inj",
+      "module": "SKEFTHawking.PolarPinTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.AmbientPin.Polar.induced_family",
+      "module": "SKEFTHawking.PolarPinTransport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.AmbientPin.Polar.inverse_forced",
       "module": "SKEFTHawking.PolarPinTransport",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -12940,7 +12994,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.Polar.reverse_polar",
@@ -12976,7 +13030,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.Polar.sphere_spec",
@@ -13165,7 +13219,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.embedded_transport",
@@ -13399,7 +13453,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.normalized_match",
@@ -13579,7 +13633,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.q_apply",
@@ -13597,7 +13651,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.AmbientPin.q_normalMinusVec",
@@ -252692,7 +252746,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 27353,
+    "theorem_nodes": 27359,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -252703,7 +252757,7 @@
     "registered_obstructions": 63,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 457,
-      "TRUE:PROVED": 26896,
+      "TRUE:PROVED": 26902,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
