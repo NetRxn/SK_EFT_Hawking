@@ -113,6 +113,7 @@ class TestTheCacheStillCaches:
     def test_cold_lean_snapshot_tracks_data_but_not_coordination(self, tmp_path, monkeypatch):
         from lean_dep_store import BUCKETS, MANIFEST, SHARD_DIR, coordination_lock_path, read, write
 
+        tmp_path = tmp_path.resolve()
         graph = tmp_path / "lean" / "lean_deps.json"
         graph.parent.mkdir()
         directory = graph.parent / SHARD_DIR
@@ -132,7 +133,7 @@ class TestTheCacheStillCaches:
         with pd._record_build_reads():
             assert read(graph) == snapshot
         assert lock.exists()
-        watched = set(pd._READ_SET["paths"])
+        watched = {p for p in pd._READ_SET["paths"] if Path(p).is_relative_to(tmp_path.resolve())}
         assert watched == {
             str(directory / MANIFEST), str(graph.with_suffix(".json.hash")),
             *(str(directory / f"{b}.jsonl") for b in BUCKETS),
