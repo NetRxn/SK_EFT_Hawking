@@ -66,6 +66,7 @@ noncomputable def perEquivInt (y₀ : M) {r : ℝ}
         y₀ hrsub hx)).toAddEquiv).trans
     (SKEFTHawking.SingularReducedGeneratorInt.intLocalHomologyIso_of_manifold' x).iso
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The oriented fundamental class exists on a chart ball** (base case of the ℤ chart-cover
 induction): for a closed-ball chart neighbourhood `K = (chartAt y₀).symm '' B̄(chartAt y₀·y₀, r)`
 (`0 ≤ r`, `B̄ ⊆ target`) there is a `±1` orientation section `orient` on `K` and a class realising the

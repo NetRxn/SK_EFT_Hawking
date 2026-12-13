@@ -65,7 +65,7 @@ theorem cscOpen_iUnion_exhaustInt (hmono : ∀ n, W n ⊆ W (n + 1)) (hopen : �
   obtain ⟨n, hKn⟩ := compactsIn_iUnion_absorb hmono hopen K
   refine ⟨n, Module.DirectLimit.of ℤ (CompactsIn (W n)) (cohomGWInt (W n) k)
     (cohomFWInt (W n) k) ⟨K.1, hKn⟩ a, ?_⟩
-  rw [cscOpenMonotoneInt_of]
+  erw [cscOpenMonotoneInt_of]
   rfl
 
 /-- **CSC vanishing stage (injectivity side)**: a stage class dying in `Hᵏ_c(⋃ i, W i;ℤ)` already dies at
@@ -76,11 +76,11 @@ theorem cscOpen_iUnion_vanish_stageInt (hmono : ∀ n, W n ⊆ W (n + 1)) (hopen
     ∃ m, ∃ hnm : n ≤ m, cscOpenMonotoneInt (monotone_subset hmono hnm) k α = 0 := by
   induction α using Module.DirectLimit.induction_on with
   | _ K a =>
-    rw [cscOpenMonotoneInt_of] at h0
+    erw [cscOpenMonotoneInt_of] at h0
     obtain ⟨K', hKK', hf0⟩ := Module.DirectLimit.of.zero_exact h0
     obtain ⟨m₀, hK'm⟩ := compactsIn_iUnion_absorb hmono hopen K'
     refine ⟨max n m₀, le_max_left n m₀, ?_⟩
-    rw [cscOpenMonotoneInt_of]
+    erw [cscOpenMonotoneInt_of]
     set Km : CompactsIn (W (max n m₀)) :=
       compactsInIncl (monotone_subset hmono (le_max_left n m₀)) K with hKm
     set Km' : CompactsIn (W (max n m₀)) :=

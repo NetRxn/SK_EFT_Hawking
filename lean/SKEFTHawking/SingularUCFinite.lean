@@ -66,8 +66,7 @@ theorem kroneckerH_surjective_field {Y : TopCat} {N : ℕ} :
   refine ⟨Cohomology.mk Y (N + 1) ⟨a, hcocycle⟩, ?_⟩
   ext z'
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ z'
-  rw [Cohomology.mk, kroneckerH_mk_mk, ha, hFcyc z, hψ, LinearMap.comp_apply]
-  rfl
+  erw [Cohomology.mk, kroneckerH_mk_mk, ha, hFcyc z, hψ, LinearMap.comp_apply]
 
 /-- **The UC-dual iso** `Hⁿ⁺¹(Y) ≃ₗ (Hₙ₊₁(Y))*` over `ℤ/2`. -/
 noncomputable def ucDualEquiv (Y : TopCat) (N : ℕ) :

@@ -66,7 +66,7 @@ theorem openDuality_legδ_eq_legWInt {N p : ℕ} {U V : Set ↑X} (hU : IsOpen U
   have hcongr : ((↑K.1 : Set ↑X)ᶜ)
       = (↑(legSplitUInt U V hU hV K).1 : Set ↑X)ᶜ ∩ (↑(legSplitVInt U V hU hV K).1 : Set ↑X)ᶜ := by
     rw [legSplit_coverInt U V hU hV K, Set.compl_union]
-  rw [legδInt_eq_enlarge U V hU hV N K (legSplitUInt U V hU hV K) (legSplitVInt U V hU hV K)
+  erw [legδInt_eq_enlarge U V hU hV N K (legSplitUInt U V hU hV K) (legSplitVInt U V hU hV K)
       (le_refl _) (le_refl _) subset_rfl subset_rfl hJL hcongr, rawLegInt_apply, openDuality_of]
 
 end SKEFTHawking.SingularOpenDualityConnLegdeltaCollapseInt
