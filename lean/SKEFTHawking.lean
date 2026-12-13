@@ -1688,8 +1688,10 @@ import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
 import SKEFTHawking.PinPlusSpinorTower
 import SKEFTHawking.PinPlusSpinorRestriction
+import SKEFTHawking.PinPlusSpinorDerivatives
 import SKEFTHawking.PinPlusSquaredSpectrum
 import SKEFTHawking.PinPlusSpectralRealization
+import SKEFTHawking.PinPlusAngularOperator
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin
