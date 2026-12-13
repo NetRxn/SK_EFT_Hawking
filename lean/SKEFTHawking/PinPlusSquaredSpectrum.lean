@@ -178,7 +178,8 @@ theorem paired_ranks (gap : Function.Injective (D * D + D)) (n : ℕ) :
   rw [pair_rank D J hJ]
   exact ⟨neg_rank D J hJ dims gap n, neg_rank D J hJ dims gap n⟩
 
-private theorem parity_rank (P : Module.End ℂ V) (U : Submodule ℂ V) (s t : ℂ)
+/-- A scalar action places all of a subspace in its own sector and none in any other. -/
+theorem parity_rank (P : Module.End ℂ V) (U : Submodule ℂ V) (s t : ℂ)
     (h : ∀ v ∈ U, P v = s • v) :
     finrank ℂ (U ⊓ eigenspace P t : Submodule ℂ V) =
       if s = t then finrank ℂ U else 0 := by
