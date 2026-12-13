@@ -1,7 +1,11 @@
 /-
 # Phase 5q.H — the Kummer K3 generator, OPENER: decomposition dossier + the T⁴ base
 
-**Program.** The σ-route to `Ω₄^{Pin⁺} ≅ ℤ/16` bottoms out at ONE open geometric residual (see
+**Scope correction (#309).** K0–K9 are geometric work. `SpinSourceAudit.no_k3` excludes
+K10 on this source, independently of any smooth realization. A signature argument needs a
+source that retains orientation.
+
+**Historical program.** The σ-route to `Ω₄^{Pin⁺} ≅ ℤ/16` sought a geometric supplier (see
 `SpinSigmaGenerator.lean`, `PinPlusKTSpinSigmaStock.K3RealizingElement`): a genuine smooth closed spin
 4-manifold whose E1 intersection form realizes the K3 lattice `k3Form = 2·(−E₈) ⊕ 3·H` (σ = −16),
 packaged as a `StrMfd (spinEmptyData prov)` with a `SpinSigmaAtomPkg`. The arithmetic half
@@ -118,7 +122,7 @@ K0 sub-wall (re-chart onto `𝓡 4`). Machinery: `TangentialDataBordism.StrMfd`,
 `PinPlusKTSpinForgetPhi.spinEmptyData`, the S⁴/`sphereProdSM`/`rp4SM` StrMfd-witness templates.
 Sub-wall: constructing the `SingularManifold` bundle on `𝓡 4` and inhabiting the spin `Mfd` slot.
 
-**K10 — `SpinSigmaAtomPkg` (orient / B / pd) + `K3RealizingElement`.**  (Open — the capstone.)
+**K10 — `SpinSigmaAtomPkg` (orient / B / pd) + `K3RealizingElement`.**  (Excluded on this source.)
 Supply the per-element E1 package: integral orientation (`IntOrientation`, from H₄(K3)≅ℤ), the rank-22
 `IntH2Basis` (K7), integral Poincaré duality (`IntPoincareDuality`, unimodularity from K8). Assemble
 `K3RealizingElement a` with `hrank : (a.B g).rank = 22` (K7) and `hk3 : IntCongr (interMatrix …) k3Form`
@@ -129,9 +133,8 @@ comparison (the S²×S² arc's noted per-element-vs-functional gap) at the K3 or
 **Critical-path summary.** K0 (done) → K1 → {K2→K3→K4→K5→K6} → K7 → K8 → K9 → K10. The recurring
 disclosed-atom pattern (K1, K7, K8: "the manifold's H_*/cup form equals the computed lattice") mirrors
 the already-shipped S²×S² witness exactly, so those are *statable-now, geometric-atom* bricks; the
-genuine new smooth-topology labor is K4–K6 (the quotient + resolution + gluing). No negative-frontier
-no-go lies on this path (it is manifold construction, orthogonal to the lattice-Arf / bordism-collapse
-settled forks).
+genuine new smooth-topology labor is K4–K6 (the quotient + resolution + gluing). The final arrow to K10 is blocked by `SpinSourceAudit.no_k3_gram`.
+This does not preclude constructing a Kummer surface or computing its form.
 
 ## §B. The T⁴ base — foundational brick K0
 -/

@@ -7,7 +7,8 @@ import SKEFTHawking.RP4CharSurfaceSmithNat
 /-!
 # Ambient changes of a surface enhancement
 
-Test the variation suggested by Kirby–Taylor, §5 and §6 (pp. 216–218).
+Use the change of enhancement preceding Kirby–Taylor Lemma 3.7 (see also (3.3))
+with the ambient map of Theorem 2.5. Compare §5 and, for oriented pairs, Lemma 6.2.
 For a fixed pair and a chosen refinement we act through restriction of ambient
 degree-one cohomology. This models the change of a refinement. It neither
 distinguishes its initial value nor constructs an induced Pin⁻ structure.
@@ -47,8 +48,7 @@ theorem rp4_one (k : WithTop ℕ∞) :
     restriction (rp4CharPairK k) (RP4CohomologyLadder.xpow 1) = (1 : Fin 1 → ZMod 2) := by
   change rp2H1EquivFun (cohomologyPullback embRP2C 1 (RP4CohomologyLadder.xpow 1)) = _
   rw [cruxPullbackGen]
-  have hn : rp2H1EquivFun xRP2 ≠ 0 := rp2H1EquivFun.map_ne_zero_iff.mpr xRP2_ne_zero
-  exact (show ∀ v : Fin 1 → ZMod 2, v ≠ 0 → v = 1 by decide) _ hn
+  exact rp2H1EquivFun_xRP2
 
 /-- Translate the chosen enhancement by an ambient class restricted to the surface. -/
 def ambient (σ : CharPairStrBundled (𝓡 4) s) (x : Cohomology (TopCat.of s.M) 1) :=

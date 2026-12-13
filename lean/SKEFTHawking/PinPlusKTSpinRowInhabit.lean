@@ -8,20 +8,23 @@ becomes an explicit, honestly-named atom set rather than three coarse bundles. P
 wiring — every discharge lemma already exists; NO new leaf `Prop` is minted, so nothing here needs
 gate review.
 
-## Triage inventory (open vs banked, per row field)
+## Historical triage inventory
+
+`PinPlusSpinSource.no_presentation` excludes the row on this source. The reductions below
+remain conditional. `SpinSourceAudit.no_k3_gram` already excludes the joint rank and
+Gram premises on the same atom bundle, independently of Freeze A or B.
 
 * **`row : SpinPresentationRow residualProv`** — NOT concretely inhabitable in-tree. It reduces
   (`PinPlusKTSpinSigmaAtom.spinPresentationRow_of_atoms`) to `{a, hdvd, g, hrank, hk3}`:
   - `a : SpinSigmaAtoms residualProv` — the disclosed **E1 atom bundle** (`fc`/`B`/`wu`/`pd`/`sig` as
-    TOTAL functions on every `StrMfd (spinEmptyData residualProv)`). This is the ONE genuinely
-    manifold-surgery-blocked residual (the whole spin intersection-form theory for every closed spin
-    4-manifold); it is a NAMED atom, not fakeable. Its `even_unimod` obligation is DISCHARGED inside
+    TOTAL functions on every `StrMfd (spinEmptyData residualProv)`). The obstruction to the joint hypotheses does not by itself
+    exclude an atom bundle alone. Its `even_unimod` obligation is DISCHARGED inside
     `spinSigmaPresentation_of_atoms` (`isEvenUnimodular_of_intPD`); its s2s2 hyperbolic pin reduces
     to the EZ cross value + a change-of-basis congruence (`SphereProdGramPinReduce`, #167); a
     concrete carrier element exists (`PinPlusKTSpinSigmaStockElement.sphere4Element`, #161).
   - `hdvd : ∀ x, 16 ∣ a.sig x` — Rokhlin `16 ∣ σ` (the E2 stack), consumed, not re-derived.
   - `g`/`hrank`/`hk3` — the K3 generator data (`b₂ = 22`, form `IntCongr` to `k3Form`); `σ[g] = −16`
-    is DERIVED (`SpinPresentationRow.hg`), never assumed. Genuinely disclosed (no in-tree K3).
+    is DERIVED (`SpinPresentationRow.hg`), never assumed. These joint data are excluded.
 * **`hA : row.R.RealizesSphereProducts`** — Freeze A. Reduces
   (`PinPlusKTFreezeAssembly` / `HandleTradeSurgery.realizesSphereProducts_of_cobordism_and_base`) to
   the terminal pair `{HandleTradeCobordism, HyperbolicBase}` — the single raw handle-trace cobordism
@@ -194,10 +197,9 @@ open SKEFTHawking.PinPlusKTSpinSigmaStock
 
 /-- **THE END-TO-END CONDITIONAL, K3 residual as the named element** (`kt_equiv_zmod16_of_k3_element`):
 as `kt_equiv_zmod16_of_atom_residuals`, but the loose K3 generator data `g`/`hrank`/`hk3` is packaged
-into the single named residual carrier `K3RealizingElement a` (#161 Stock) — the honest atom for the
-`σ = −16` generator (there is NO in-tree K3 manifold; the element is never inhabited, only disclosed).
-This exhibits the phase's K3 residual as exactly a `K3RealizingElement residualProv` relative to the
-E1 bundle, reusing the banked `K3RealizingElement.presentationRow` builder. -/
+into the single named residual carrier `K3RealizingElement a` (#161 Stock).
+This conditional uses `K3RealizingElement.presentationRow`. Its premise on the same E1 bundle
+is impossible by `SpinSourceAudit.no_k3`. -/
 theorem kt_equiv_zmod16_of_k3_element
     (H : ∀ p : StrMfd (pinPlusCharPairData residualProv).toTangentialData,
         charPairBrown residualProv (T2DataBordismGrp.mk (pinPlusCharPairData residualProv) p) = 0 →

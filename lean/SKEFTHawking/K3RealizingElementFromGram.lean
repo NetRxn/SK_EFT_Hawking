@@ -19,10 +19,9 @@ This module makes that explicit:
 * `k3RealizingElement_of_gram` — a `K3RealizingElement` built from `orient` + `hfc` + `hrank` + `hk3`,
   with **no separately disclosed `pd`**; the package's `pd` field is constructed, not assumed.
 
-Net effect on the σ÷16 row's disclosed-input ledger: the K3 generator slot's three geometric
-disclosures (`orient`, `B`, `pd`) drop to two, and the second one (`B`) is taken from the total bundle
-`a` rather than re-disclosed. What remains genuinely open at the generator slot is the orientation and
-the Gram congruence itself.
+The Gram implication is conditional. On the current empty-surface source,
+`SpinSourceAudit.no_k3_gram` excludes the joint rank and Gram requirements for
+the same total atom bundle. The standalone integral duality result survives.
 
 Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no
 `sorry`/`native_decide`/`maxHeartbeats`/axiom.
@@ -89,8 +88,8 @@ def k3RealizingElement_of_gram (a : SpinSigmaAtoms prov) (g : StrMfd (spinEmptyD
   hrank := hrank
   hk3 := hk3
 
-/-- **The `Nonempty` form** — the shape a downstream existence argument consumes: the K3 generator slot
-is realized as soon as an orientation and the K3-lattice congruence are in hand. -/
+/-- **Conditional `Nonempty` form.** `SpinSourceAudit.no_k3_gram` excludes the simultaneous
+rank and Gram hypotheses for the basis and fundamental class of this same atom bundle. -/
 theorem nonempty_k3RealizingElement_of_gram (a : SpinSigmaAtoms prov)
     (g : StrMfd (spinEmptyData prov)) [T2Space g.1.M] [Nonempty g.1.M]
     (orient : IntOrientation g.1.M)

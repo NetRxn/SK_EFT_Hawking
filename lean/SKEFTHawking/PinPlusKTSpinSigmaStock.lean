@@ -270,14 +270,10 @@ theorem pkg_realizes_even_unimod (a : SpinSigmaAtoms prov)
   rw [spinSigmaPresentation_of_atoms_form, hfc]
   exact isEvenUnimodular_of_orientation_pd_emptySigma prov p pkg.orient (a.B p) pkg.pd
 
-/-- **A K3-realizing spin element — a HYPOTHESIS, conditional-on-existence (NOT fabricated).** There is
-no in-tree K3 manifold (Mathlib has no algebraic-surface / complex-geometry machinery), so the σ = −16
-generator of `Ω₄^{Spin}` is carried as disclosed data, exactly as `SpinPresentationRow` already carries
-its `g`. This bundles, relative to the disclosed total bundle `a`, a generator element `g` together with
-its per-element E1 package `pkg` (the concrete `orient`/`B`/`pd`), the agreement of `a` with `pkg` at `g`,
-and the two K3-generator data: `b₂(g) = 22` and its intersection form integer-congruent to `k3Form`
-(`II(K3) = 2(−E₈) ⊕ 3H`, σ = −16). ANY future K3-realizing element (supplying its orientation/basis/PD)
-instantiates this and plugs into the row. -/
+/-- A proposed K3 supplier for the historical signature route. The rank and Gram
+data refer to the very same fundamental class and basis that compute the total
+bundle's signature. On this source `SpinSourceAudit.no_k3` excludes such a
+supplier. The conditional builders below remain valid implications. -/
 structure K3RealizingElement (a : SpinSigmaAtoms prov) where
   /-- The K3-class generator element (disclosed — no in-tree K3 manifold). -/
   g : StrMfd (spinEmptyData prov)
@@ -310,7 +306,8 @@ noncomputable def K3RealizingElement.presentationRow (a : SpinSigmaAtoms prov)
 /-- **`Ω₄^{Spin} ≅ ℤ` from a K3-realizing element** (the N1a headline, modulo the two terminal Freeze-A
 manifold-topology atoms + Freeze B). The disclosed bundle + Rokhlin + the K3-realizing element deliver
 the normalized-signature iso `σ = −16·e`, `e[g] = 1`, with the generator slot realized by the element's
-concrete package. This is the row-fires corollary on the inhabited (K3) sector. -/
+concrete package. This implication is conditional. `SpinSourceAudit.no_k3` excludes its
+realizing element on this same bundle. -/
 theorem K3RealizingElement.dataBordismGrp_equiv_int (a : SpinSigmaAtoms prov)
     (hdvd : ∀ x, (16 : ℤ) ∣ a.sig x) (k : K3RealizingElement a)
     (hCob : (spinSigmaPresentation_of_atoms a).HandleTradeCobordism)

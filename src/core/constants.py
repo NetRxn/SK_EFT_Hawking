@@ -5455,6 +5455,22 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232',
     },
+    'empty-source-k3-gram': {
+        'fork_id': 'empty-source-k3-gram',
+        'backing_theorems': [
+            'SKEFTHawking.SpinSourceAudit.no_k3_gram',
+            'SKEFTHawking.SpinSourceAudit.no_k3',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. '
+            'False. Its signature vanishes, so divisibility is automatic. The rank and Gram '
+            'conditions on its own basis and fundamental class would already give the excluded '
+            'presentation row. This also rules out a K3RealizingElement on that bundle. '
+            'It excludes neither the bundle by itself nor K3 geometry on a separately oriented source.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

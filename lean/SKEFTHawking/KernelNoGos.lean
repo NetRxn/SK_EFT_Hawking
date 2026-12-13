@@ -958,6 +958,13 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    regularity and leaves classical Pin+ bordism untouched.
    backing: `torus_order_two_brown_four`, `torus_brown_no_factor`, `torus_not_zmod16`
 
+57. `empty-source-k3-gram` [refutation]
+   A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. False. Its signature
+   vanishes, so divisibility is automatic. The rank and Gram conditions on its own basis and fundamental
+   class would already give the excluded presentation row. This also rules out a K3RealizingElement on that
+   bundle. It excludes neither the bundle by itself nor K3 geometry on a separately oriented source.
+   backing: `no_k3_gram`, `no_k3`
+
 -/
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
@@ -1015,6 +1022,7 @@ import SKEFTHawking.SingularFaceLocalHomologyVanish
 import SKEFTHawking.SingularFacePieceDetect
 import SKEFTHawking.SphereProdGramPinRetire
 import SKEFTHawking.Spin4VectorCarrier
+import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.SymTFTAudit.DrinfeldCenter
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.T2BordismGluing
@@ -1447,5 +1455,11 @@ alias nogo_torus_brown_no_factor := SKEFTHawking.PinPlusTorusObstruction.torus_b
 
 /-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16`. -/
 alias nogo_torus_not_zmod16 := SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16
+
+/-- NO-GO [`empty-source-k3-gram`] — do NOT re-derive. FALSE: A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. Backing refutation: `SKEFTHawking.SpinSourceAudit.no_k3_gram`. -/
+alias nogo_no_k3_gram := SKEFTHawking.SpinSourceAudit.no_k3_gram
+
+/-- NO-GO [`empty-source-k3-gram`] — do NOT re-derive. FALSE: A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. Backing refutation: `SKEFTHawking.SpinSourceAudit.no_k3`. -/
+alias nogo_no_k3 := SKEFTHawking.SpinSourceAudit.no_k3
 
 end SKEFTHawking.KernelNoGos
