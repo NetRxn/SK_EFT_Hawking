@@ -87,7 +87,8 @@ theorem charge_top :
   funext i
   exact charge_local L _
 
-private theorem berezin_of_top (f : Coordinate L →ₗ[ℂ] Coordinate L)
+/-- A linear change of generators fixing the oriented top word preserves the integral. -/
+theorem berezin_of_top (f : Coordinate L →ₗ[ℂ] Coordinate L)
     (ht : ExteriorAlgebra.map f ((sourceBasis L).ExteriorAlgebra Finset.univ) =
       (sourceBasis L).ExteriorAlgebra Finset.univ)
     (X : Grassmann L) : berezin L (ExteriorAlgebra.map f X) = berezin L X := by

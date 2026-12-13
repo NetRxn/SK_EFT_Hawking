@@ -5471,6 +5471,41 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
     },
+    'fixed-link-gamma5-odd': {
+        'fork_id': 'fixed-link-gamma5-odd',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.insertion_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.vector_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.dressed_vector_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.odd_dressed_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.offblock_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link '
+            'numerator in the scalar-source slice. False. Both frame types change sign while the '
+            'two- and four-frame action words, identity source and oriented top form are fixed. '
+            'This leaves a vector bilinear with one frame outside the exclusion.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7669286949',
+    },
+    'mixed-pairing-small-source': {
+        'fork_id': 'mixed-pairing-small-source',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.mixed_source_exclusion',
+            'SKEFTHawking.ADW.SimplicialSelection.marked_near',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'Arbitrarily small scalar sources restore a positive semidefinite completion of a '
+            'fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous '
+            'odd degrees on each diagonal and integrable source coefficients. False. Continuity '
+            'preserves the strict violation of the principal minor inequality for every common '
+            'nonzero normalization. The radius can depend on the volume and the test family. '
+            'No physical reflection factorization is asserted.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7669360347',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

@@ -6,6 +6,8 @@ import SKEFTHawking.ADW.SimplicialSource
 import SKEFTHawking.ADW.SimplicialCharge
 import SKEFTHawking.ADW.SimplicialScalarSupport
 import SKEFTHawking.ADW.SimplicialExchange
+import SKEFTHawking.ADW.SimplicialChiralProbe
+import SKEFTHawking.ADW.SimplicialMixedNeighborhood
 import SKEFTHawking.ADW.SimplicialScalarRoot
 import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialScalarResidue
