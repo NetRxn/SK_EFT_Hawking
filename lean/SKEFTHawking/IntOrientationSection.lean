@@ -45,6 +45,7 @@ noncomputable def relInclInt {S T : Set ↑X} (hTS : T ⊆ S) (n : ℕ) :
     RelHomologyInt T n →ₗ[ℤ] RelHomologyInt S n :=
   RelHomologyInt.map (ContinuousMap.id ↑X) (fun _ ha => hTS ha) n
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`relInclInt` is functorial** across a nested pair of subset inclusions. -/
 theorem relInclInt_trans {S T U : Set ↑X} (hTS : T ⊆ S) (hSU : S ⊆ U) (n : ℕ)
     (α : RelHomologyInt T n) :

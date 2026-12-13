@@ -63,6 +63,7 @@ noncomputable def cscOpenMonotoneInt {W W' : Set ↑M} (hWW' : W ⊆ W') (k : �
           (compactsInIncl hWW' K) x :=
   Module.DirectLimit.lift_of _ _ x
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Functoriality of the open-monotone maps**: `Hᵏ_c(W;ℤ) → Hᵏ_c(W';ℤ) → Hᵏ_c(W'';ℤ)` is the single map
 `Hᵏ_c(W;ℤ) → Hᵏ_c(W'';ℤ)` (the index inclusions compose). -/
 theorem cscOpenMonotoneInt_comp {W W' W'' : Set ↑M} (h1 : W ⊆ W') (h2 : W' ⊆ W'') (k : ℕ) :

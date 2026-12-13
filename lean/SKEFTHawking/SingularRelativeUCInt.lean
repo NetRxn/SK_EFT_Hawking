@@ -173,7 +173,7 @@ theorem exists_relCochainInt_of_functional {n : ℕ} (φ : RelativeChainInt S n 
   obtain ⟨f, hf⟩ := exists_cochainInt_of_functional (X := X) ψ
   have hfrel : f ∈ relCochainsInt S n := by
     intro c hc
-    rw [hf, hψ, LinearMap.comp_apply]
+    erw [hf, hψ, LinearMap.comp_apply]
     show φ (Submodule.Quotient.mk c) = 0
     rw [(Submodule.Quotient.mk_eq_zero _).2 hc]
     exact map_zero φ
@@ -181,8 +181,7 @@ theorem exists_relCochainInt_of_functional {n : ℕ} (φ : RelativeChainInt S n 
   ext q
   obtain ⟨c, rfl⟩ := Submodule.Quotient.mk_surjective _ q
   show relKroneckerInt S ⟨f, hfrel⟩ (RelativeChainInt.mk S n c) = φ (RelativeChainInt.mk S n c)
-  rw [relKroneckerInt_mk, hf, hψ, LinearMap.comp_apply]
-  rfl
+  erw [relKroneckerInt_mk, hf, hψ, LinearMap.comp_apply]
 
 /-! ## §3. The cycle-summand retraction from projective boundaries
 
@@ -288,7 +287,7 @@ theorem relKroneckerHInt_surjective {N : ℕ}
         ⟨relBoundaryInt S (N + 1) w, hcyc⟩ = 0 := by
       rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
       exact Submodule.mem_comap.mpr hmem
-    rw [hFcyc ⟨relBoundaryInt S (N + 1) w, hcyc⟩, hψ, LinearMap.comp_apply]
+    erw [hFcyc ⟨relBoundaryInt S (N + 1) w, hcyc⟩, hψ, LinearMap.comp_apply]
     show φ (((relBoundariesInt S (N + 1)).submoduleOf (relCyclesInt S (N + 1))).mkQ
       ⟨relBoundaryInt S (N + 1) w, hcyc⟩) = 0
     rw [hzero]; exact map_zero φ
@@ -310,11 +309,10 @@ theorem relKroneckerHInt_surjective {N : ℕ}
   refine ⟨RelativeCohomologyInt.mk S (N + 1) ⟨a, hcocycle⟩, ?_⟩
   ext z'
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ z'
-  rw [show (Submodule.Quotient.mk z : RelHomologyInt S (N + 1))
+  erw [show (Submodule.Quotient.mk z : RelHomologyInt S (N + 1))
       = RelHomologyInt.mk S (N + 1) z from rfl, relKroneckerHInt_mk_mk,
     show relKroneckerInt S a z.1 = F z.1 from congrFun (congrArg DFunLike.coe ha) z.1, hFcyc z, hψ,
     LinearMap.comp_apply]
-  rfl
 
 /-! ## §5. Injectivity of `κ` — the Ext obstruction, killed by `Hₙ` free
 

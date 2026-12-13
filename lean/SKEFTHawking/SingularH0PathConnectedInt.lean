@@ -87,7 +87,7 @@ theorem augHInt_injective_pathConnected : Function.Injective (augHInt X) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro y hy
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  rw [LinearMap.mem_ker] at hy
+  erw [LinearMap.mem_ker] at hy
   have hz : augmentationInt X (z : SingularChainInt X 0) = 0 := hy
   exact (Submodule.Quotient.mk_eq_zero _).mpr
     (Submodule.mem_comap.mpr (mem_boundaries_of_augmentationInt_eq_zero

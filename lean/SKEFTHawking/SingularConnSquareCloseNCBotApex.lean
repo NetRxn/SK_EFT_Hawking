@@ -586,7 +586,8 @@ theorem subHomConnecting_openDuality₀ {N : ℕ} {U V : Set ↑X}
       (RR (hKeq ▸ g_rep)) z₀ hz₀ K g_rep hgg hKeq
       (SingularSubHomologyMV.cover_preimage U V hU hV)
       zc0 hzc0 zA zB hcyc hpart hzBmem _ _
-      (chainIncl_seam_boundaryExtract (fun x hx => Or.inl hx.1) (fun q => Iff.rfl))
+      (chainIncl_seam_boundaryExtract (show U ∩ V ⊆ U ∪ V from
+            Set.inter_subset_left.trans Set.subset_union_left) (fun q => Iff.rfl))
       _ (fundCycleW_mem_W (k := N + 1) (m := 0) (hU.inter hV) z₀ hz₀ _)
       η₂ a₂ heq₂ ha₂ hF₂bd
       jF aF bF hFsplit hbFmem β
