@@ -6,9 +6,11 @@ The July plan below is historical. For [#232](https://github.com/NetRxn/SK_EFT_H
 work toward `KTSurgeryReduces`. Given a positive-rank Brown-zero representative,
 find a strictly lower-rank representative of the same bordism class.
 
-Do **not** dispatch the universal H-1 or H-2 supplies below.
+Do **not** dispatch the universal H-1 supply or the combined universal H-1/H-2
+output supply. Conditional H-2 constructions with suitable inputs remain useful.
 In `PinPlusOpposedCircles.lean`, `OpposedCircles.no_universal_attachment` and
-`no_universal_output` refute both. On the two projective-plane components,
+`no_universal_output` refute the two universal claims.
+On the two projective-plane components,
 every nonzero isotropic class requires both components, while any continuous
 circle stays on one. The reversed projective pair has zero bordism class.
 `pairDatum` and `cancelRankOne` give genuine tethered rank drops by doubling,
@@ -16,9 +18,10 @@ including an additional summand in the latter construction.
 
 For a circle-based construction, identify the additional hypotheses or construct
 a suitable representative first. Use cap-dual coordinates from `homologyBasisPD`.
-`surgery_of_normalization` states a sufficient replacement condition that still
-requires proof in general. Neither padding by a cancelling pair nor the algebraic
-isotropic vector supplies this step. Smooth compatibility remains open.
+`surgery_of_normalization` asks for a representative of the same class with
+no greater rank. It must have rank zero or supply a tethered surgery output at
+a nonzero isotropic vector. Neither padding by a cancelling pair nor the
+algebraic vector supplies this step in general. Smooth compatibility remains open.
 
 ## Historical design from July 2026
 
