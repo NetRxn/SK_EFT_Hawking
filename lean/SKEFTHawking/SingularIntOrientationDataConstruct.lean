@@ -28,6 +28,7 @@ open SKEFTHawking.IntOrientationSection (relInclInt relInclInt_trans restrictToP
 
 namespace SKEFTHawking.SingularIntOrientationDataConstruct
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **mod-2 `homProj = relIncl ∘ relHomologyEmptyEquiv.symm`** (the mod-2 mirror of
 `homProjInt_relHomologyEmptyEquivInt`), so mod-2 `restrictHomologyToPoint x = homProj {x}ᶜ`. -/
 theorem homProj_relHomologyEmptyEquiv {X : TopCat} (S : Set ↑X) (n : ℕ)
@@ -68,6 +69,7 @@ noncomputable def intFundClass {orient : M → ℤ}
   SKEFTHawking.SingularRelativeEmptyInt.relHomologyEmptyEquivInt 4
     (relInclInt (Set.compl_univ (α := ↑(TopCat.of M))).subset 4 hUniv.choose)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `homProjInt`/`relHomologyEmptyEquivInt` compatibility** — where mod-2 got this
 definitionally, over ℤ `restrictHomologyToPointInt = homProjInt {y≠x}` needs it proved:
 `homProjInt S (relHomologyEmptyEquivInt w) = relInclInt (∅ ⊆ S) w`. Both send the class of `u` to the
@@ -129,6 +131,7 @@ theorem restrictHomologyToPoint_redHomology (x : M) (c : Homology (TopCat.of M) 
   rw [SKEFTHawking.SingularLocalHomologyRedCompatInt.redRelHomology_homProjInt]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The `redCompat` field**: the ℤ→ℤ/2 reduction of the integral `[M]` is the on-main mod-2 `[M]₂`.
 Via the mod-2 local-degree isomorphism at a basepoint `x₀` (`localDegree_bijective`, needs
 `[PreconnectedSpace M]`): it suffices that `localDegree x₀ (redHomology [M]) = 1 = localDegree x₀ [M]₂`.

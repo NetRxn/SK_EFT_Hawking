@@ -50,7 +50,7 @@ open SKEFTHawking.SingularDiskAcyclic (Disk)
 abbrev Circle1 : TopCat := TopCat.of (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1)
 
 /-- The boundary inclusion `S¹ ↪ D²`. -/
-def diskIncl : C(↑Circle1, ↑(Disk 2)) :=
+noncomputable def diskIncl : C(↑Circle1, ↑(Disk 2)) :=
   ⟨Set.inclusion Metric.sphere_subset_closedBall,
     continuous_inclusion Metric.sphere_subset_closedBall⟩
 
