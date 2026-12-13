@@ -103,8 +103,8 @@ theorem spatial_decomp (i : Fin 3) :
   obtain ⟨b,rfl⟩ := diracIndex.surjective b
   cases a <;> cases b <;> simp [leftAxis, rightAxis, chiralDiag, Matrix.reindex_apply]
 
-/-- Recover the individual trace probes from the source, with the chirality
-sign fixed by the order of the matrices. No assumption about plaquette closure. -/
+/-- Recover both probes from the ordered curvature coefficients before polynomial
+collection. Matrix order fixes the chirality sign. No assumption about plaquette closure. -/
 theorem probe_split (F : Curvature) (m n : Fin 4) (i : Fin 3) :
     let M := curvatureCoefficient F m n i.castSucc 3
     let S := curvatureCoefficient F m n (i+1).castSucc (i+2).castSucc
@@ -400,6 +400,8 @@ def chiralCLM : (Block × Block) →L[ℝ] Chiral :=
       cases i <;> cases j <;> simp [chiralDiag, Matrix.reindex_apply]
   }
 
+/-- Spatial indices give unitary rotations. The fourth index gives a scalar curve.
+The conjugation derivatives below use only indices zero and one. -/
 def rotor (i : Fin 4) (t : ℝ) : Block :=
   Real.cos t • (1 : Block) + Real.sin t • q i
 

@@ -54,7 +54,8 @@ private theorem count_power (hq : Q ∈ grade L 4) (he : E ∈ grade L 8)
     rw [pow_succ' _ (n+1), ← mul_assoc, mul_add X, add_mul, map_add, Nat.cast_succ]
     linear_combination h₁ + h₂ - ((n : ℂ) + 1) * hh - h₃
 
-private theorem words_mem {ι : Type} [Fintype ι] (c : ι → ℂ) (a : ι → List (Leg L)) :
+/-- Every ordered frame word belongs to the commuting bilinear algebra. -/
+theorem words_mem {ι : Type} [Fintype ι] (c : ι → ℂ) (a : ι → List (Leg L)) :
     words c a ∈ bilinearAlgebra L := by
   refine Subalgebra.sum_mem _ fun i _ ↦ Subalgebra.smul_mem _ ?_ _
   apply Subalgebra.list_prod_mem

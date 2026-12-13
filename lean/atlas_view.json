@@ -3103,7 +3103,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannCoframe.bilinear_joint_nilpotence",
@@ -3121,7 +3121,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannCoframe.card_generators",
@@ -3256,7 +3256,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannCoframe.gamma_lower_block",
@@ -3292,7 +3292,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannCoframe.hopping_reconstructs_coframe",
@@ -3454,7 +3454,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannCoframe.theta_square_zero",
@@ -3562,7 +3562,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.berezin_grouped_insert_rows",
@@ -3598,7 +3598,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.berezin_nilExp_det_normalization",
@@ -3616,7 +3616,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.berezin_one_zero",
@@ -3805,7 +3805,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.diracHaarPolynomial_eval",
@@ -4048,7 +4048,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.local_source_pairs",
@@ -4291,7 +4291,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.rowFactor_grade",
@@ -4606,7 +4606,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.source_top_word",
@@ -5182,7 +5182,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannEvaluation.nilExp_eval_add",
@@ -7822,6 +7822,636 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.A0",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.B0",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.C0",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.D0",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.E0",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.G0",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.H0",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.contA",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.contB",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.contC",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.contD",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.contE",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.contG",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.contH",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.differentiable_F",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.eventually_deriv_pos",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.eventually_strictMono",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.eventually_unique_root",
+      "module": "SKEFTHawking.ADW.SimplicialScalarRoot",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction",
+      "module": "SKEFTHawking.ADW.SimplicialScalarScale",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.positive_source",
+      "module": "SKEFTHawking.ADW.SimplicialScalarScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.scale_limit",
+      "module": "SKEFTHawking.ADW.SimplicialScalarScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarSupport.fixed_support",
+      "module": "SKEFTHawking.ADW.SimplicialScalarSupport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarSupport.integrated_support",
+      "module": "SKEFTHawking.ADW.SimplicialScalarSupport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialScalarSupport.saturation",
+      "module": "SKEFTHawking.ADW.SimplicialScalarSupport",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.J_apply",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.J_blocks",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.J_mul_J",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.J_transpose",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.Z_sum",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.even_numCoeff",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.hb",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.hd",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.he",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.hq",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.hx",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.hy",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.intN",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.intZ",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.integrated_exp",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.margin_le",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.margin_upper",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.odd_zCoeff",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.signal_bound",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.signal_regular",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.signal_zero",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Probe.zero_free",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.exchange_curvature",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.exchange_volume",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.grade_curvature",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.grade_volume",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.hopsE",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.hopsQ",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.lenE",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.lenQ",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.seven_site",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.support",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.Slice.tip_cancel",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_bar",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_berezin",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_bilinear",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_diag",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_frame",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_local",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_pair",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_product",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_psi",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_scalarSource",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_top",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.charge_words",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.differentiable_integrated",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.finite_weight",
       "module": "SKEFTHawking.ADW.SimplicialSelection",
       "atlas_kind": "TRUE",
@@ -7837,7 +8467,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.frame_grade",
@@ -7849,6 +8479,51 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.inserted_diagonal_odd",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.inserted_partition_even",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.inserted_sum",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.integral_expansion",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.leading_source",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.marked_split",
       "module": "SKEFTHawking.ADW.SimplicialResponse",
       "atlas_kind": "TRUE",
@@ -7858,6 +8533,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.mate_mate",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing",
       "module": "SKEFTHawking.ADW.SimplicialResponse",
       "atlas_kind": "TRUE",
@@ -7865,6 +8549,24 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.normalized_odd",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_even_source_zero",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero",
@@ -7882,7 +8584,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.opposite_parity",
@@ -7892,6 +8594,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.overfull",
+      "module": "SKEFTHawking.ADW.SimplicialSelection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.peel_generator",
@@ -7921,8 +8632,152 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.probe_cost",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.quaternionic_add",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.quaternionic_dirac",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.quaternionic_gamma",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.quaternionic_involutive",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.quaternionic_mul",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.quaternionic_smul",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.quaternionic_transport_I",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.relabel_berezin",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.relabel_scalar",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.relabel_theta",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.relabel_top",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.response_cost",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.saturation",
       "module": "SKEFTHawking.ADW.SimplicialSelection",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.scalarSource_commute",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.scalarSource_grade",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.scalarSource_identity",
+      "module": "SKEFTHawking.ADW.SimplicialExchange",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -7939,6 +8794,132 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_add",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_dirac",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_dirac_dagger",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_entry",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_forward",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_gamma",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 5
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_involutive",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_mul",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_one",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_reverse",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_smul",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.sharp_transport",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.signJ_mate",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.signJ_mul_self",
+      "module": "SKEFTHawking.ADW.SimplicialCharge",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.two_point_zero",
       "module": "SKEFTHawking.ADW.SimplicialSelection",
       "atlas_kind": "TRUE",
@@ -7948,13 +8929,31 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.unbounded_ratio",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.weight_eq_exp",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.words_grade",
       "module": "SKEFTHawking.ADW.SimplicialSelection",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.words_marked_commute",
@@ -7966,6 +8965,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.words_mem",
+      "module": "SKEFTHawking.ADW.SimplicialResponse",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.ADW.SimplicialSelection.words_scale_identity",
       "module": "SKEFTHawking.ADW.SimplicialResponse",
       "atlas_kind": "TRUE",
@@ -7973,6 +8981,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.SimplicialSelection.words_source_commute",
+      "module": "SKEFTHawking.ADW.SimplicialSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.CurvatureSupport.col",
@@ -241245,6 +242262,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction",
+      "module": "SKEFTHawking.ADW.SimplicialScalarScale",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.BHEntropyMicroscopic.degenerate_S_violates_modularInvariant",
       "module": "SKEFTHawking.BHEntropyMicroscopic",
       "frontier_impact": 0,
@@ -243873,18 +244900,18 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26429,
+    "theorem_nodes": 26542,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 448,
+    "obstruction_nodes": 449,
     "registered_obstructions": 49,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 420,
-      "TRUE:PROVED": 26009,
+      "OBSTRUCTION:OBSTRUCTION": 421,
+      "TRUE:PROVED": 26121,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
