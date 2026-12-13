@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-12T23:09:13.494534",
+  "generated": "2026-12-12T23:12:50.123200",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 47702,
-    "theorems_total": 26291,
-    "theorems_substantive": 26265,
+    "total_declarations": 47718,
+    "theorems_total": 26299,
+    "theorems_substantive": 26273,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 26198,
+    "theorems_kernel_substantive": 26206,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2248,
+    "modules": 2249,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1206,6 +1206,7 @@
       "SKEFTHawking.PinPlusRimDisk",
       "SKEFTHawking.PinPlusRimNeighborhood",
       "SKEFTHawking.PinPlusRimRegular",
+      "SKEFTHawking.PinPlusRoundSurface",
       "SKEFTHawking.PinPlusRoundThirteenGate",
       "SKEFTHawking.PinPlusSeamRim",
       "SKEFTHawking.PinPlusSmithDerived",
@@ -2266,9 +2267,9 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 14838,
+    "definitions": 14844,
     "structures": 524,
-    "instances": 1017,
+    "instances": 1019,
     "inductives": 118,
     "native_decide_decl_closure": 520,
     "native_decide_clusters": {
