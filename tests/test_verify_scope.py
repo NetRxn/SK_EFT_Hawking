@@ -164,7 +164,8 @@ def test_graph_delta_adds_targeted_consumers(path):
 def test_lean_merge_measures_trust_without_browser_or_paper():
     args = merge_commands("lean/SKEFTHawking/Proof.lean", "lean/lean_deps.json",
                           "lean/atlas_view.json", "docs/counts.tex", "docs/counts.json")
-    assert {"--graph", "--counts", "--atlas", "native_decide_regression"} <= set(args)
+    assert {"--graph", "--counts", "--atlas", "native_decide_regression",
+            "nogo_substrate_integrity", "--no-memo"} <= set(args)
     assert any(a.endswith("test_population_equals_ceiling[native_decide_regression]") for a in args)
     assert not any(a.startswith("tests/e2e") or a in {"notebook_exec", "paper_latex_compiles"}
                    for a in args)
@@ -201,20 +202,23 @@ def test_proof_metadata_keeps_real_consumers(repo, capsys, new):
     for flags in ([], ["--merge-gate"]):
         assert verify_scope.main([*flags, "--plan"]) == 0
         out = capsys.readouterr().out
-        for target in ("nogo_substrate_integrity", "scripts/gen_kernel_nogos_module.py --check",
-                       "test_population_equals_ceiling[native_decide_regression]",
-                       "tests/test_graph_dashboard.py", "architecture_inventory_fresh"):
+        assert out.index("scripts/verify_generated.py") < out.index("-m pytest")
+        assert "--counts" in out and "counts_fresh" not in out
+        for target in ("--atlas", "nogo_substrate_integrity", "scripts/gen_kernel_nogos_module.py --check",
+                       "tests/test_graph_dashboard.py", "tests/test_graph_integrity.py"):
+            assert (target in out) == ("'next'" in new)
+        for target in ("test_population_equals_ceiling[native_decide_regression]",
+                       "architecture_inventory_fresh"):
             assert target in out
         for target in ("tests/e2e", "paper_latex_compiles", "notebook_exec", "default Python"):
             assert target not in out
-    assert "--atlas" in out and "--counts" in out
     (repo / "scripts/templates").mkdir(parents=True)
     (repo / "scripts/templates/dashboard.html").write_text("changed")
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "mixed")
     assert verify_scope.main(["--merge-gate", "--plan"]) == 0
     out = capsys.readouterr().out
-    assert "tests/e2e " in out and "nogo_substrate_integrity" in out
+    assert "tests/e2e " in out and "native_decide_regression" in out
 
 
 @pytest.mark.parametrize("new", [
@@ -240,6 +244,23 @@ def test_proof_metadata_does_not_hide_staged_scientific_change(repo, capsys):
     path.write_text(_ADDED)
     assert verify_scope.main(["--plan"]) == 0
     assert "tests/e2e " in capsys.readouterr().out
+
+
+def test_stale_local_proof_metadata_stops_before_graph_readers(repo, monkeypatch):
+    path = _constants_branch(repo)
+    path.write_text(_ADDED)
+    called = []
+    run = subprocess.run
+
+    def reject_parity(command, **kwargs):
+        if command[0] == "git":
+            return run(command, **kwargs)
+        called.append(command)
+        return subprocess.CompletedProcess(command, 1)
+
+    monkeypatch.setattr(subprocess, "run", reject_parity)
+    assert verify_scope.main([]) == 1
+    assert len(called) == 1 and "scripts/verify_generated.py" in called[0]
 
 
 @pytest.mark.parametrize("source", ["src/core/constants.py", "scripts/validate_helpers.py"])

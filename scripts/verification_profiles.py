@@ -118,7 +118,7 @@ _EXTRACTOR = {"scripts/extract_lean_deps.py", "lean/SKEFTHawking/ExtractDeps.lea
               "lean/SKEFTHawking/AxiomClosure.lean"}
 
 
-def plan(paths, profiles=(), *, merge=False, proof_constants=False):
+def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     """Return deduplicated (label, argv) steps and the verification limits."""
     active = set(profiles)
     unknown_profiles = active.difference(PROFILES)
@@ -132,15 +132,21 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=False):
     review = []
     controls = []
     reasons = set()
-    proof_constants = proof_constants and "src/core/constants.py" in paths
+    if proof_constants not in ("ceiling", "registry") or "src/core/constants.py" not in paths:
+        proof_constants = None
+    graph_code = paths & _GRAPH_CODE
     if proof_constants:
-        reasons.add("proof registry and trust ceiling")
-        tests.update(_GRAPH_CONSUMERS)
+        graph_code.discard("src/core/constants.py")
+        reasons.add("compiler trust ceiling")
         tests.update((_TRUST_RATCHET, "tests/test_native_decide_ratchet.py",
-                      "tests/test_d5_lean_statements.py::TestNogoSubstrateIntegrity",
                       "tests/test_substrate_integrity_gates.py::test_native_decide_metric_in_counts_and_under_ceiling"))
-        checks.update(("nogo_substrate_integrity", "native_decide_regression", "atlas_integrity",
+        checks.update(("native_decide_regression",
                        "architecture_inventory_fresh", "module_census_fresh", "counts_fresh"))
+    if proof_constants == "registry":
+        reasons.add("proof registry")
+        tests.update(_GRAPH_CONSUMERS)
+        tests.add("tests/test_d5_lean_statements.py::TestNogoSubstrateIntegrity")
+        checks.update(("nogo_substrate_integrity", "atlas_integrity", "theorem_census_agrees"))
         controls.append(("generated no-go declarations",
                          ["uv", "run", "python", "scripts/gen_kernel_nogos_module.py", "--check"]))
     if merge:
@@ -148,15 +154,12 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=False):
             reasons.add("verification policy")
             tests.update(("tests/test_verify_scope.py", "tests/test_verification_profiles.py",
                           "scripts/tests/test_verify_generated.py", "tests/test_collection_census.py"))
-        if paths & ((_GRAPH_DATA - {"docs/ATLAS_HEATMAP.md"}) | _GRAPH_CODE):
+        if graph_code or paths & (_GRAPH_DATA - {"docs/ATLAS_HEATMAP.md"}):
             reasons.add("graph and atlas consumers")
             tests.update(_GRAPH_CONSUMERS)
             checks.update(("atlas_integrity", "theorem_census_agrees"))
         # Regenerated proofs exercise the data readers. Changes to the graph
         # producers and UI still exercise the interactive views.
-        graph_code = paths & _GRAPH_CODE
-        if proof_constants:
-            graph_code.discard("src/core/constants.py")
         if graph_code or (paths & _EXTRACTOR and paths & _GRAPH_DATA):
             tests.update(_GRAPH_BROWSER)
         if paths & _COUNTS:
@@ -303,6 +306,7 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=False):
     if merge:
         if "lean-deep" in active:
             tests.add(_TRUST_RATCHET)
+            checks.add("nogo_substrate_integrity")
         # Preserve the deterministic soundness checks also used by pre-commit on main.
         if "lean-deep" in active or paths & {"src/core/formulas.py", "src/core/constants.py",
                                              "scripts/validation/_config.py", "scripts/validate_helpers.py"}:
@@ -325,11 +329,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=False):
     if "lean-deep" in active:
         steps.append(("authoritative Lean build", [*uv_python, "scripts/slotctl.py", "build"]))
         steps.append(("candidate Lean extraction", [*uv_python, "scripts/extract_lean_deps.py", "--check"]))
-    if merge:
+    if merge or proof_constants or paths & _COUNTS:
         parity = []
-        if "lean-deep" in active:
+        if merge and "lean-deep" in active:
             parity.append("--graph")
-        if paths & (_GRAPH_DATA | _GRAPH_CODE) or "lean-deep" in active:
+        if graph_code or paths & _GRAPH_DATA or "lean-deep" in active or proof_constants == "registry":
             parity.append("--atlas")
         if "counts_fresh" in checks or paths & _COUNTS:
             parity.append("--counts")

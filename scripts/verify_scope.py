@@ -97,11 +97,11 @@ def _proof_metadata(source: bytes):
     return ast.dump(tree), registry, ceiling
 
 
-def _proof_constants_only(paths, base, head=None):
+def _proof_constants_only(paths, base, head=None) -> str | None:
     """Only appended records and a non-increasing ceiling may bypass shared consumers."""
     path = "src/core/constants.py"
     if path not in paths:
-        return False
+        return None
     try:
         before = _git("show", f"{base}:{path}")
         if head is None:
@@ -111,18 +111,19 @@ def _proof_constants_only(paths, base, head=None):
         else:
             revisions = [_git("show", f"{head}:{path}")]
         syntax, records, limit = _proof_metadata(before)
-        changed = False
+        initial_size, initial_limit = len(records), limit
         for source in revisions:
             if source == before:
                 continue
             other, newer, bound = _proof_metadata(source)
             if other != syntax or newer[:len(records)] != records or bound > limit:
-                return False
-            changed |= len(newer) > len(records) or bound < limit
+                return None
             before, records, limit = source, newer, bound
-        return changed
+        if len(records) > initial_size:
+            return "registry"
+        return "ceiling" if limit < initial_limit else None
     except (OSError, SyntaxError, TypeError, ValueError, RecursionError):
-        return False
+        return None
 
 
 def _tree_state() -> dict:
@@ -272,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{label} — exit {result.returncode}, {time.monotonic() - start:.2f} s", flush=True)
             if result.returncode:
                 failed.append(label)
-                if args.merge_gate or "scripts/slotctl.py" in command:
+                if args.merge_gate or "scripts/slotctl.py" in command or "scripts/verify_generated.py" in command:
                     break
         after = _tree_state()
         if candidate and _commit(candidate[0]) != candidate[1]:
