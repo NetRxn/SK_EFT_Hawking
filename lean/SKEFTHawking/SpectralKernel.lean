@@ -5,9 +5,10 @@ import SKEFTHawking.SpectralResponseBridges
 # Spectral matching forces four distinct classes per Brown grade
 
 Assume a phase which descends on the existing bundled carrier and whose
-value on the projective representative has negative eighth power. The
-difference of the torus enhancements supplies the missing half of the
-eighth multiple inside the kernel. Its phase has order four.
+value on the projective representative g has eighth power −1. The torus
+difference y has Brown grade four and doubles to zero. Consequently the
+class z = 4g + y lies in the Brown kernel and doubles to 8g. The phase
+of z has order four.
 
 Either signed one-field match would imply this lower bound. We do not
 construct descent or identify a physical field. The embedding below is
@@ -63,8 +64,8 @@ theorem four_per_grade (P : SmoothPhase k) (h : P.eval rp4Rep ^ 8 = -1) :
   have hs (x : ZMod 8) : B (section8 x) = x := by
     unfold section8
     rw [map_nsmul, charPairBrown_ktRP4Class, nsmul_eq_mul, mul_one, ZMod.natCast_val, ZMod.cast_id]
-  refine ⟨⟨fun p ↦ section8 p.1 + f p.2, ?_⟩, fun p ↦ ?_⟩
-  case refine_2 =>
+  refine ⟨⟨fun p ↦ section8 p.1 + f p.2, ?_⟩, fun p ↦ ?grade⟩
+  case grade =>
     change B (section8 p.1 + f p.2) = p.1
     rw [map_add, hs, hb, add_zero]
   rintro ⟨x, i⟩ ⟨y, j⟩ h
