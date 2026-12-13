@@ -79,6 +79,19 @@ private theorem axisZero_anticommutes (i : Fin 3) :
 /-- The unsigned transverse triple, ordered as the surface axis followed by the normal pair. -/
 def triple : Matrix (Fin 4) (Fin 4) ℂ := gamma 1 * (gamma 2 * gamma 3)
 
+/-- Identify the product on the actual parallel frame along the zeroth semicircle. -/
+theorem triple_frame (t : ℝ) (v : Spinor) :
+    triple *ᵥ v =
+      clifford (PinPlusAngularOperator.complexify (Semicircle.frame 0 1 t))
+        (clifford (PinPlusAngularOperator.complexify (Semicircle.frame 0 2 t))
+          (clifford (PinPlusAngularOperator.complexify (Semicircle.frame 0 3 t)) v)) := by
+  have h (i : Fin 4) (hi : i ≠ 0) :
+      PinPlusAngularOperator.complexify (Semicircle.frame 0 i t) = (0, Pi.single i 1) := by
+    ext j <;> simp [PinPlusAngularOperator.complexify, Semicircle.frame, hi, Pi.single_apply]
+    split <;> simp
+  rw [h 1 (by decide), h 2 (by decide), h 3 (by decide), triple, ← mulVec_mulVec,
+    ← mulVec_mulVec, gamma_apply, gamma_apply, gamma_apply]
+
 private theorem triple_eq : triple = gamma 0 * gamma5 := by
   have h : gamma 0 * triple = gamma5 := by
     simpa only [triple, mul_assoc] using gamma_order_chirality
