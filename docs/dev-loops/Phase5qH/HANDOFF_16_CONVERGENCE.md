@@ -21,16 +21,10 @@ check now passes standalone.
 ⛔ `rm -rf .lake/build` remains BANNED until after 16-convergence (operator; ~40 min, it is DONE-gate
 (3), not an interim to-do).
 
-⚠ **READ [Part 2.δ′](#part-2δ--state-delta-2026-07-28-solo--supersedes-2δ-read-first) FIRST.** It
-supersedes 2.δ and **corrects a false claim carried in it** (the `StableNegRank16`
-"elementary, not genus theory" characterization). Precedence: **INDEX FRONTIER > 2.δ′ > 2.δ > §2.1
-onward.**
-
-**This document:** part 1 is the big picture for anyone catching up cold; part 2 is the remaining
-work in dependency order; part 3 is the binding architectural law set. The always-authoritative
-*live* resume map is the **FRONTIER block** in [LAB_NOTEBOOK_INDEX.md](LAB_NOTEBOOK_INDEX.md) — if
-this document and the INDEX disagree, **the INDEX wins**. Objective / constraints / gates /
-verified-source index live in the durable roadmap
+The [July 28 correction](#historical-state-on-2026-07-28) supersedes the earlier
+`StableNegRank16` characterization. The sections below preserve the historical
+dependency order. For current assignments follow the frontier linked above.
+The durable roadmap is
 [`docs/roadmaps/Phase5qH_LiteratureGradeUnconditional_Roadmap.md`](../../roadmaps/Phase5qH_LiteratureGradeUnconditional_Roadmap.md).
 
 ---
