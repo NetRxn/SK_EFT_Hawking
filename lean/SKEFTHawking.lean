@@ -1681,6 +1681,9 @@ import SKEFTHawking.SingularCohomologyDisjoint
 import SKEFTHawking.KitaevSixteenFold
 import SKEFTHawking.Spin10Sixteen
 import SKEFTHawking.AnomalyPhaseCharacter
+import SKEFTHawking.ChargeResolvedAnomaly
+import SKEFTHawking.PinPlusSpectralResponse
+import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin
 -- Phase 5q.F W7 (2026-06-14): the 16-convergence capstone with SmithInflow's content
@@ -4287,6 +4290,7 @@ import SKEFTHawking.BdGHamiltonianNbRe
 -- Pfaffian-Z₂ substrate (Sub-waves 8.C / 8.E) with the project's
 -- existing ~9,910 LoC Phase 6r Pin⁺/ℤ₁₆ infrastructure.
 import SKEFTHawking.CrossBridges.NbReDIIIToPinPlusZ16
+import SKEFTHawking.CrossBridges.DIIIParityObstruction
 -- Phase 6v Sub-wave 8.G (2026-05-26 PM): 3D winding-number formal
 -- connection. Closes the original Sub-wave 8.C spec gap (the wave was
 -- named "3D winding-number identity"). Defines `windingNumber :
@@ -4932,6 +4936,8 @@ import SKEFTHawking.SphereProdP23WuVanish
 import SKEFTHawking.SphereProdBoundaryCupSquare
 import SKEFTHawking.SphereProdP23NondegFeeder
 import SKEFTHawking.PinPlusKTSphereProdP23Close
+import SKEFTHawking.PinPlusKTPhaseDescent
+import SKEFTHawking.SpectralResponseBridges
 import SKEFTHawking.SphereProdSpinElement
 -- Phase 5q.H (N1a, Freeze-A vacuity audit landed concretely) — instantiates the zero-geometry dodge
 -- at the GENUINE `Ω₄^{Spin}` carrier `spinEmptyData prov` with the GENUINE `S²×S²` spin element in
@@ -5069,6 +5075,7 @@ import SKEFTHawking.PinPlusTraceCapstoneCollarPairHandle
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairMatch
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamLocal
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamDetect
+import SKEFTHawking.PinPlusTraceDetectionClosure
 -- SingularFaceLocalHomologyVanish — degree-general boundary-FACE local-homology vanishing
 --   H_{k+2}(W, W∖x) = 0 at a star-convex-chart (half-space) point, with the disk and cylinder
 --   models, and the interior-point ℤ/2 contrast that makes the vanishing substantive.
@@ -5195,6 +5202,7 @@ import SKEFTHawking.IntersectionIndexFullRankFamily
 -- Phase 5q.H — the welded K3's E1 lane: every published forall-o route is VACUOUS (pdInput, hsig,
 -- hgram, hk3, hgeo all refuted), and the pinned-single-orientation replacements that repair them.
 import SKEFTHawking.KummerK3E1Repair
+import SKEFTHawking.KummerK3HalfSumIndex
 -- Phase 5q.H — the pair-restriction leg vanishes on the subspace: iota_S^* . j^* = 0 over Z. The
 -- half of exactness at H^m(X;Z) that SUPPORT arguments consume — a class supplied RELATIVELY (as a
 -- Thom class is) automatically vanishes on the subspace, cochain-level and elementary.
