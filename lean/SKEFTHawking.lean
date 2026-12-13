@@ -1680,9 +1680,12 @@ import SKEFTHawking.SingularCohomologyFunctorial
 import SKEFTHawking.SingularCohomologyDisjoint
 import SKEFTHawking.KitaevSixteenFold
 import SKEFTHawking.Spin10Sixteen
+import SKEFTHawking.Spin10ExteriorClosure
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
+import SKEFTHawking.PinPlusSpinorTower
+import SKEFTHawking.PinPlusSquaredSpectrum
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin
@@ -5076,6 +5079,7 @@ import SKEFTHawking.PinPlusTraceCapstoneCollarPairMatch
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamLocal
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamDetect
 import SKEFTHawking.PinPlusTraceDetectionClosure
+import SKEFTHawking.PinPlusTraceBoundaryAdaptation
 -- SingularFaceLocalHomologyVanish — degree-general boundary-FACE local-homology vanishing
 --   H_{k+2}(W, W∖x) = 0 at a star-convex-chart (half-space) point, with the disk and cylinder
 --   models, and the interior-point ℤ/2 contrast that makes the vanishing substantive.
