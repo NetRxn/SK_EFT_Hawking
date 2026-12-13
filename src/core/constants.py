@@ -5438,6 +5438,23 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
     },
+    'bundled-torus-brown-lift': {
+        'fork_id': 'bundled-torus-brown-lift',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four',
+            'SKEFTHawking.PinPlusTorusObstruction.torus_brown_no_factor',
+            'SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'The bundled characteristic-pair group is cyclic of order sixteen. False. '
+            'Two enhancements of the same torus in the four-sphere give a difference '
+            'of order two and Brown grade four. Its grade cannot factor additively '
+            'through the cyclic group of order sixteen. This concerns the existing '
+            'bundled carrier at every regularity and leaves classical Pin+ bordism untouched.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

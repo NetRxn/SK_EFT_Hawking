@@ -951,6 +951,13 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    separately oriented source and the full target group open.
    backing: `double_zero`, `integer_signature_zero`, `no_presentation`
 
+56. `bundled-torus-brown-lift` [refutation]
+   The bundled characteristic-pair group is cyclic of order sixteen. False. Two enhancements of the same
+   torus in the four-sphere give a difference of order two and Brown grade four. Its grade cannot factor
+   additively through the cyclic group of order sixteen. This concerns the existing bundled carrier at every
+   regularity and leaves classical Pin+ bordism untouched.
+   backing: `torus_order_two_brown_four`, `torus_brown_no_factor`, `torus_not_zmod16`
+
 -/
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
@@ -993,6 +1000,7 @@ import SKEFTHawking.PinPlusRoundThirteenGate
 import SKEFTHawking.PinPlusSeamRim
 import SKEFTHawking.PinPlusSpinSource
 import SKEFTHawking.PinPlusTaylorConventionNoGo
+import SKEFTHawking.PinPlusTorusObstruction
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairCore
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairFace
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairGeom
@@ -1430,5 +1438,14 @@ alias nogo_integer_signature_zero := SKEFTHawking.PinPlusSpinSource.integer_sign
 
 /-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.no_presentation`. -/
 alias nogo_no_presentation := SKEFTHawking.PinPlusSpinSource.no_presentation
+
+/-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four`. -/
+alias nogo_torus_order_two_brown_four := SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four
+
+/-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_brown_no_factor`. -/
+alias nogo_torus_brown_no_factor := SKEFTHawking.PinPlusTorusObstruction.torus_brown_no_factor
+
+/-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16`. -/
+alias nogo_torus_not_zmod16 := SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16
 
 end SKEFTHawking.KernelNoGos
