@@ -180,7 +180,7 @@ def chartBallHomeo {A B : Type} [TopologicalSpace A] [TopologicalSpace B]
 def topEnd : Set (Set.Icc (0 : ℝ) 1) := {t | (1 : ℝ) / 2 < (t : ℝ)}
 
 theorem isOpen_topEnd : IsOpen topEnd :=
-  isOpen_Ioi.preimage (continuous_subtype_val (p := fun x : ℝ => x ∈ Set.Icc (0 : ℝ) 1))
+  (isOpen_Ioi (a := (1:ℝ)/2)).preimage (continuous_subtype_val (p := fun x : ℝ => x ∈ Set.Icc (0 : ℝ) 1))
 
 /-- The top end of `↥(Icc 0 1)` is homeomorphic to the real half-open interval `Ioc (½) 1`. -/
 def topEndHomeo : ↥topEnd ≃ₜ ↥(Set.Ioc (1 / 2 : ℝ) 1) where
@@ -264,7 +264,7 @@ theorem cylTopFace_localHomology_zero {m' : ℕ} {M : Type} [TopologicalSpace M]
   obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp c.open_target (c p) hq₀
   set q₀ : EuclideanSpace ℝ (Fin (m' + 2)) := c p with hq₀def
   set UM : Set M := c.source ∩ c ⁻¹' Metric.ball q₀ r with hUMdef
-  have hpUM : p ∈ UM := ⟨hps, Metric.mem_ball_self hr⟩
+  have hpUM : p ∈ UM := ⟨hps, (show c p ∈ Metric.ball (c p) r from Metric.mem_ball_self hr)⟩
   have hUMopen : IsOpen UM := c.isOpen_inter_preimage Metric.isOpen_ball
   set U : Set (cylW M) := UM ×ˢ topEnd with hUdef
   have hUopen : IsOpen U := hUMopen.prod isOpen_topEnd
@@ -433,7 +433,7 @@ theorem exists_ne_zero_cylInteriorLocalHomology {m' : ℕ} {M : Type} [Topologic
     (U := (c.source ∩ c ⁻¹' Metric.ball (c p) r) ×ˢ midEnd)
     ((c.isOpen_inter_preimage Metric.isOpen_ball).prod isOpen_midEnd)
     (show ((p, t₀) : cylW M) ∈ (c.source ∩ c ⁻¹' Metric.ball (c p) r) ×ˢ midEnd from
-      ⟨⟨hps, Metric.mem_ball_self hr⟩, ht₀, ht₁⟩)
+      ⟨⟨hps, (show c p ∈ Metric.ball (c p) r from Metric.mem_ball_self hr)⟩, ht₀, ht₁⟩)
     (q := cylEuclEquiv m' (c p, ((t₀ : Set.Icc (0 : ℝ) 1) : ℝ)))
     (V := ⇑(cylEuclEquiv m').symm ⁻¹' (Metric.ball (c p) r ×ˢ Set.Ioo (0 : ℝ) 1))
     ((Metric.isOpen_ball.prod isOpen_Ioo).preimage (cylEuclEquiv m').symm.continuous) ?_

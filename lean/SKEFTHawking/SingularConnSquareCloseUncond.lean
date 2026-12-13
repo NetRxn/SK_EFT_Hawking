@@ -109,6 +109,7 @@ theorem kronecker_singularSd_iterate_cocycle {n : ℕ} (a : LinearMap.ker (cobou
       ← kroneckerₗ_apply, map_zero, LinearMap.zero_apply]
   rw [hsd, kronecker_add_right, hδ, add_zero]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The connecting-square close, reduced to the cross-realization homology-class equation.**
 This carries the *entire* seam/duality descent of `hmatch` and leaves a single, geometrically clean
 residual `hcore`: the bottom-row Mayer–Vietoris connecting realization `seamI (seamHom [∂zB])` of the

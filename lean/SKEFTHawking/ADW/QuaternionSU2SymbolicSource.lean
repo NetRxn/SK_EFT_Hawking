@@ -256,8 +256,6 @@ private theorem wordOrder_printed :
   have h₁ : forward controlTorus 0 1 ≠ 0 := by decide
   simp [plaquettePrinted, wordOrderLinks, h₀, h₁, Ne.symm h₀, dirac_identity]
   norm_num [dirac_phase, dirac_turn, Matrix.mul_apply, Fin.sum_univ_four]
-  change Complex.I + (0 : ℂ) * 0 + 0 * 0 = _
-  simp
 
 private theorem wordOrder_closed :
     plaquetteClosed controlTorus wordOrderLinks 0 0 1 0 1 = -Complex.I := by
@@ -265,8 +263,6 @@ private theorem wordOrder_closed :
   have h₁ : forward controlTorus 0 1 ≠ 0 := by decide
   simp [plaquetteClosed, wordOrderLinks, h₀, h₁, Ne.symm h₀, dirac_identity]
   norm_num [dirac_phase, dirac_turn, Matrix.mul_apply, Fin.sum_univ_four]
-  change -Complex.I + (0 : ℂ) * 0 + 0 * 0 = _
-  simp
 
 /-- Two actual noncommuting links distinguish the printed and closed words. -/
 theorem quaternionPlaquette_wordOrder_control :

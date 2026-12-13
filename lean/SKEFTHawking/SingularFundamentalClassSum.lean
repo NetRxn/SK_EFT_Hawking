@@ -62,6 +62,7 @@ section OpenEmbedding
 
 variable {X Y : TopCat} [T1Space ↑Y]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The point pair-map along an open embedding is injective** — excision at the cover
 `{{φ x}ᶜ, range φ}` identifies `H(sub (range φ) | ·)` with `H(Y | φ x)`, and the
 embedding-to-range homeomorphism identifies the source with `H(X | x)`. -/
@@ -160,6 +161,7 @@ variable {m : ℕ} {M N : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M
   [TopologicalSpace N] [T2Space N] [CompactSpace N] [Nonempty N]
   [ChartedSpace (EuclideanSpace ℝ (Fin (m + 2))) N]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **F7c — the fundamental class of a disjoint union is the sum of the pieces'**:
 `[M ⊕ N] = inl₊[M] + inr₊[N]` (each summand restricts to the generator on its own component —
 open-embedding transport — and to `0` on the other — the away-kill; F4 uniqueness closes). -/

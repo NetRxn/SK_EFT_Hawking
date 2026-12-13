@@ -129,6 +129,7 @@ theorem relBoundaryInt_mk (n : ℕ) (c : SingularChainInt X (n + 1)) :
       = RelativeChainInt.mk S n (chainBoundary X n c) :=
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`∂² = 0` on relative chains** — induced from the absolute `∂² = 0` (`boundary_comp_boundary`). -/
 theorem relBoundaryInt_comp_relBoundaryInt (n : ℕ) :
     (relBoundaryInt S n).comp (relBoundaryInt S (n + 1)) = 0 := by
@@ -243,6 +244,7 @@ theorem relMk_mem_relBoundariesInt (n : ℕ) (z : SingularChainInt X n) (hz : z 
   obtain ⟨d, rfl⟩ := hz
   exact ⟨RelativeChainInt.mk S (n + 1) d, (relBoundaryInt_mk S n d).symm⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The pair map `j_* : Hₙ(X;ℤ) → Hₙ(X, S;ℤ)`** (the quotient `C(X) ↠ C(X,S)` on homology). This is
 the E1-deliverable pair map `Homology X n → RelHomologyInt X S n`. -/
 noncomputable def homProjInt (n : ℕ) : Homology X n →ₗ[ℤ] RelHomologyInt S n :=
@@ -435,6 +437,7 @@ theorem redChain_mem_subspaceChains (n : ℕ) {c : SingularChainInt X n}
   obtain ⟨z, rfl⟩ := hc
   exact ⟨redChain (sub S) n z, (redChain_chainIncl S n z).symm⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The ℤ→ℤ/2 reduction of relative chains**, `redRelChain : Cₙ(X,S;ℤ) → Cₙ(X,S;ℤ/2)`. Descends the
 absolute `redChain` through the quotients (it preserves subspace chains, `redChain_mem_subspaceChains`).
 -/
@@ -490,6 +493,7 @@ noncomputable def redRelCyclesHom (n : ℕ) :
   map_zero' := by ext; simp
   map_add' a b := by ext; simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The ℤ→ℤ/2 reduction on relative homology**, `redRelHomology : Hₙ(X,S;ℤ) → Hₙ(X,S;ℤ/2)`. The
 relative dual of brick-11's `redHomology`; the comparison map that ties the disclosed integral local
 iso to its on-main mod-2 shadow. -/

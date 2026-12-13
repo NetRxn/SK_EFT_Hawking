@@ -26,6 +26,7 @@ namespace SKEFTHawking.SingularOpenDualityBotLegdeltaCollapse
 
 variable {X : TopCat} [T2Space ↑X]
 
+set_option backward.isDefEq.respectTransparency false in
 theorem openDuality₀_legδ_eq_legW₀ {N : ℕ} {U V : Set ↑X} (hU : IsOpen U) (hV : IsOpen V)
     (z'' : SingularChain X (N + 1 + 0 + 1)) (hz'' : chainBoundary X (N + 1 + 0) z'' = 0)
     (K : SingularCompactsInOpen.CompactsIn (U ∪ V)) (g : cohomGW (U ∪ V) (N + 1) K) :
