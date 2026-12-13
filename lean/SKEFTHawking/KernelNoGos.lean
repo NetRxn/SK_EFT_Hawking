@@ -980,7 +980,17 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    physical reflection factorization is asserted.
    backing: `mixed_source_exclusion`, `marked_near`
 
+60. `closed-half-shared-site` [refutation]
+   For a probability measure, degree-4 and degree-8 action terms and a degree-2 source, the two-tip block
+   swap exchanging barred and unbarred generators can give a positive semidefinite pairing on the
+   closed-half and tip top products with a shared site and nonzero normalization. False at every finite
+   cutoff and real source strength with nonzero normalization. Overlap kills the first diagonal and this
+   reflection gives mixed entry 1/Z. This argument does not cover disjoint halves or a test algebra omitting
+   either probe.
+   backing: `closed_halves`, `tip_reflection`
+
 -/
+import SKEFTHawking.ADW.SharedPlane
 import SKEFTHawking.ADW.SimplicialChiralProbe
 import SKEFTHawking.ADW.SimplicialMixedNeighborhood
 import SKEFTHawking.ADW.SimplicialResponse
@@ -1499,5 +1509,11 @@ alias nogo_mixed_source_exclusion := SKEFTHawking.ADW.SimplicialSelection.mixed_
 
 /-- NO-GO [`mixed-pairing-small-source`] — do NOT re-derive. FALSE: Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable source coefficients. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.marked_near`. -/
 alias nogo_marked_near := SKEFTHawking.ADW.SimplicialSelection.marked_near
+
+/-- NO-GO [`closed-half-shared-site`] — do NOT re-derive. FALSE: For a probability measure, degree-4 and degree-8 action terms and a degree-2 source, the two-tip block swap exchanging barred and unbarred generators can give a positive semidefinite pairing on the closed-half and tip top products with a shared site and nonzero normalization. Backing refutation: `SKEFTHawking.ADW.SharedPlane.closed_halves`. -/
+alias nogo_closed_halves := SKEFTHawking.ADW.SharedPlane.closed_halves
+
+/-- NO-GO [`closed-half-shared-site`] — do NOT re-derive. FALSE: For a probability measure, degree-4 and degree-8 action terms and a degree-2 source, the two-tip block swap exchanging barred and unbarred generators can give a positive semidefinite pairing on the closed-half and tip top products with a shared site and nonzero normalization. Backing refutation: `SKEFTHawking.ADW.SharedPlane.tip_reflection`. -/
+alias nogo_tip_reflection := SKEFTHawking.ADW.SharedPlane.tip_reflection
 
 end SKEFTHawking.KernelNoGos
