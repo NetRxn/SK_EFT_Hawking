@@ -1701,6 +1701,7 @@ import SKEFTHawking.PinPlusLowestModes
 import SKEFTHawking.PinPlusGaussConnection
 import SKEFTHawking.PinPlusGaussDeck
 import SKEFTHawking.PinPlusPolynomialSpan
+import SKEFTHawking.PinPlusRoundSurface
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin
