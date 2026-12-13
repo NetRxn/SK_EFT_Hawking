@@ -3,12 +3,12 @@ import SKEFTHawking.SurfaceComparison
 /-!
 # The stabilized plane in the equatorial Clifford model
 
-Keep the longitudinal vector fixed. The two axes below are encoded as
-products with that common first factor. The transverse axis in the surface
-is axis 1. For the determinant direction use the product of the two ambient
-normals. In the ambient grading `side` is even and `detAxis` is odd. These
-rotations need not be Spin(4) links. The calculation is local, with no assertion of global
-bundle descent or agreement with a geometrically induced Pin⁻ structure.
+Use axis 0 as a common input factor. Conjugation by the comparison matrices
+need not fix that factor. In the ambient grading `side` is even and `detAxis` is
+odd. The latter is an auxiliary model direction built from the normal pair.
+The actual frame return fixes that product while the ordinary odd endpoint
+conjugation negates it. Thus this encoding does not give the surface determinant
+line with its required return. No intrinsic Pin⁻ identification is claimed.
 -/
 namespace SKEFTHawking.SurfaceStableFrame
 open Brown Brown.Z4Quadratic
@@ -53,7 +53,7 @@ theorem det_side : detAxis * side = triple := by
 theorem side_det : side * detAxis = -triple := by
   rw [← side_triple, ← mul_assoc, side_sq, neg_mul, one_mul]
 
-/-- In the rotating frame the fixed surface normal has coordinates (cos t, sin t). -/
+/-- In the rotating frame the fixed transverse surface direction has coordinates (cos t, sin t). -/
 theorem relative (t : ℝ) :
     side * turn triple t =
       turn triple t * ((Real.cos t : ℂ) • side + (Real.sin t : ℂ) • detAxis) := by
@@ -157,9 +157,8 @@ theorem odd_iff (l : Deck.Sign) (t : ℝ) :
     rw [h]
     exact hc
 
-/-- An odd endpoint flips each of the two axes, cancelling their two sign reversals
-in the stabilized frame model. -/
-theorem odd_frame_closes (l : Deck.Sign) (t : ℝ)
+/-- At an odd endpoint ordinary inverse conjugation negates both model directions. -/
+theorem odd_flips_model_axes (l : Deck.Sign) (t : ℝ)
     (h : ∀ v : Spinor, Semicircle.returned l 0 (turn triple t *ᵥ v) = -v) :
     turn triple (-t) * side * turn triple t = -side ∧
     turn triple (-t) * detAxis * turn triple t = -detAxis := by
@@ -174,6 +173,69 @@ theorem odd_frame_closes (l : Deck.Sign) (t : ℝ)
     rw [mul_assoc, ha, mul_neg, ← mul_assoc, turn_cancel, one_mul]
   exact ⟨close side (by rw [side_triple, triple_side, neg_neg]),
     close detAxis (by rw [det_triple, triple_det])⟩
+
+/-- Substitute the meridian frame return on each ambient generator. -/
+def frameGamma (i : Fin 4) : Mat :=
+  ∑ j, (((-Semicircle.frame 0 i Real.pi).2 j : ℝ) : ℂ) • gamma j
+
+theorem frameGamma_sign (i : Fin 4) :
+    frameGamma i = if i = 0 then gamma i else -gamma i := by
+  rw [frameGamma, Semicircle.frame_return]
+  by_cases h : i = 0
+  · subst i
+    simp [Semicircle.frame, Semicircle.speed, Pi.single_apply]
+  · simp [Semicircle.frame, h, Pi.single_apply]
+
+/-- The actual frame substitution preserves the auxiliary normal-pair direction. -/
+theorem frame_substitution :
+    frameGamma 0 * frameGamma 1 = -side ∧
+    frameGamma 0 * (frameGamma 2 * frameGamma 3) = detAxis := by
+  simp [frameGamma_sign, side, detAxis]
+
+/-- The two actions disagree even on this one meridian. -/
+theorem endpoint_mismatch (l : Deck.Sign) (t : ℝ)
+    (h : ∀ v : Spinor, Semicircle.returned l 0 (turn triple t *ᵥ v) = -v) :
+    turn triple (-t) * detAxis * turn triple t ≠
+      frameGamma 0 * (frameGamma 2 * frameGamma 3) := by
+  rw [(odd_flips_model_axes l t h).2, frame_substitution.2]
+  intro he
+  have hn : (2 : ℂ) = 0 := (axes_independent 0 2 (by
+    rw [zero_smul, zero_add, two_smul, ← sub_neg_eq_add, he, sub_self])).2
+  norm_num at hn
+
+/-- A different longitudinal generator for the three-dimensional model. -/
+def longitudinal : Mat := Complex.I • triple
+
+def transverse : Mat := (-Complex.I) • detAxis
+
+def auxiliary : Mat := Complex.I • side
+
+theorem model_products :
+    longitudinal * longitudinal = 1 ∧ transverse * transverse = 1 ∧
+    auxiliary * auxiliary = 1 ∧
+    longitudinal * transverse = side ∧ transverse * longitudinal = -side ∧
+    longitudinal * auxiliary = detAxis ∧ auxiliary * longitudinal = -detAxis ∧
+    transverse * auxiliary = triple ∧ auxiliary * transverse = -triple := by
+  simp only [longitudinal, transverse, auxiliary, smul_mul_assoc, mul_smul_comm, smul_smul,
+    triple_sq, side_sq, det_sq, triple_det, det_triple, triple_side, side_triple,
+    det_side, side_det, neg_mul, mul_neg, Complex.I_mul_I]
+  simp
+
+theorem model_longitudinal_fixed (t : ℝ) :
+    turn triple (-t) * longitudinal * turn triple t = longitudinal := by
+  have h : triple * turn triple t = turn triple t * triple := by simp [turn, mul_add, add_mul]
+  rw [longitudinal, mul_smul_comm, smul_mul_assoc, mul_assoc, h, ← mul_assoc, turn_cancel, one_mul]
+
+/-- Ordinary conjugation on the distinct model generators, with the model
+longitudinal axis fixed. This does not use the ambient tangent substitution. -/
+theorem model_rotation (t : ℝ) :
+    turn triple (-t) * transverse * turn triple t =
+      (Real.cos t : ℂ) • transverse + (Real.sin t : ℂ) • auxiliary ∧
+    turn triple (-t) * auxiliary * turn triple t =
+      -(Real.sin t : ℂ) • transverse + (Real.cos t : ℂ) • auxiliary := by
+  unfold transverse auxiliary
+  rw [mul_smul_comm, smul_mul_assoc, moving_det, mul_smul_comm, smul_mul_assoc, moving_plane]
+  constructor <;> module
 
 end
 end SKEFTHawking.SurfaceStableFrame
