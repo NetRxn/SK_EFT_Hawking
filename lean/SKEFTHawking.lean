@@ -8,6 +8,7 @@ import SKEFTHawking.ADW.SimplicialScalarSupport
 import SKEFTHawking.ADW.SimplicialExchange
 import SKEFTHawking.ADW.SimplicialScalarRoot
 import SKEFTHawking.ADW.SimplicialScalarScale
+import SKEFTHawking.ADW.SimplicialScalarResidue
 import SKEFTHawking.ADW.FiniteGrassmannEvaluation
 import SKEFTHawking.ADW.GaussianGrassmannAuxiliary
 import SKEFTHawking.ADW.FiniteGrassmannCoframe
@@ -1717,6 +1718,7 @@ import SKEFTHawking.PinPlusSectorDomain
 import SKEFTHawking.PinPlusRotationSum
 import SKEFTHawking.PinPlusClosedSpectrum
 import SKEFTHawking.PinPlusSemicircle
+import SKEFTHawking.PinPlusMeridianSigns
 import SKEFTHawking.PinPlusProjectiveAtlas
 import SKEFTHawking.PinPlusSmoothSection
 import SKEFTHawking.PinPlusZetaResponse
