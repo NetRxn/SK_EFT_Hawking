@@ -5524,6 +5524,26 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670047376',
     },
+    'strict-tip-partition-zero': {
+        'fork_id': 'strict-tip-partition-zero',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.StrictTip.punctured',
+            'SKEFTHawking.ADW.StrictTip.control_punctured',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For a probability measure, degree-4 and degree-8 interactions, full scalar '
+            'source cutoff, a fixed map preserving one and integrable upper-triangle '
+            'source coefficients, the identity and complete single-site probe can give '
+            'a positive semidefinite normalized pairing arbitrarily close to a real '
+            'partition zero where the single-site numerator survives. False. The '
+            'partition polynomial has leading coefficient one and the minor inequality '
+            'fails throughout a punctured neighborhood. Both probes are local Spin(4) '
+            'and axial invariants. Physical admission and the interacting moment '
+            'require separate evidence.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670420862',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
