@@ -129,7 +129,7 @@ lemma perFactor_fixedPoints_card : Nat.card {z : Circle // z⁻¹ = z} = 2 := by
   have hset : {z : Circle | z⁻¹ = z} = {1, negOne} := by
     ext z; simp [circle_inv_self_iff]
   have h2 : Nat.card {z : Circle // z⁻¹ = z} = ({1, negOne} : Set Circle).ncard := by
-    rw [← hset]; exact Nat.card_coe_set_eq _
+    rw [← hset]; exact Nat.card_coe_set_eq {z : Circle | z⁻¹ = z}
   rw [h2, Set.ncard_pair one_ne_negOne]
 
 /-- **The fixed set of `τ` is the 4-fold product of the per-factor fixed sets**: `x` is fixed iff each

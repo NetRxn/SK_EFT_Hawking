@@ -762,7 +762,7 @@ def charPairRevBor {s t : SingularManifold PUnit k I} {b : Bordism (I.prod (𝓡
   htaylor := by
     intro l hl
     show (jointEnhancement (neg σ.q) (neg τ.q)).q l = 0
-    rw [jointEnhancement_neg_q]
+    erw [jointEnhancement_neg_q]
     rw [β.htaylor l hl, neg_zero]
   hlag := by
     intro v hv
@@ -1194,7 +1194,7 @@ def charPairRevBorTied {s t : SingularManifold PUnit k I} {b : Bordism (I.prod (
   htaylor := by
     intro l hl
     show (jointEnhancement (neg σ.q) (neg τ.q)).q l = 0
-    rw [jointEnhancement_neg_q, β.htaylor l hl, neg_zero]
+    erw [jointEnhancement_neg_q, β.htaylor l hl, neg_zero]
   hlag := by
     intro v hv
     refine β.hlag v (fun l hl => ?_)
@@ -1507,7 +1507,7 @@ noncomputable def charPairBundledEmpty :
     have hz : ∀ x y : Fin 0 → ZMod 2, (stdQuadratic 0).B x y = 0 :=
       fun x y => by rw [Subsingleton.elim x 0]; exact (stdQuadratic 0).B_zero_left y
     show (stdQuadratic 0).B _ _ = _
-    rw [hz, map_zero]
+    erw [hz, map_zero]
   hchar := by
     intro _ hne a
     rcases hne with ⟨x⟩

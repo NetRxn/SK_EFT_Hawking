@@ -127,6 +127,7 @@ theorem cohomologyPullbackInt_inr_equivSymm (v : Cohomology A 2 × Cohomology B 
 
 /-! ## §3. The block-congruence (exact equality) and σ-additivity -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE CANONICAL DISJOINT-UNION INTERSECTION MATRIX IS BLOCK-DIAGONAL** (exact matrix equality):
 
     interMatrix (intFundClassSum) (intH2BasisSum)  =  blockDiag (interMatrix M) (interMatrix N).

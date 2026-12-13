@@ -68,7 +68,7 @@ theorem iso_zmod16_of_surjective_of_card_le {G : Type*} [AddCommGroup G] [Finite
     (f : G →+ ZMod 16) (hsurj : Function.Surjective f) (hle : Nat.card G ≤ 16) :
     Nonempty (G ≃+ ZMod 16) := by
   have hdvd : (16 : ℕ) ∣ Nat.card G := by
-    have := AddSubgroup.card_dvd_of_surjective f hsurj
+    have := AddSubgroup.card_dvd_of_surjective hsurj
     rwa [Nat.card_zmod] at this
   have hcard : Nat.card G = 16 := Nat.le_antisymm hle (Nat.le_of_dvd Nat.card_pos hdvd)
   haveI : Fintype G := Fintype.ofFinite G

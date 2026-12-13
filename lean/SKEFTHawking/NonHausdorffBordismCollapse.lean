@@ -47,6 +47,7 @@ variable {X : Type*} [TopologicalSpace X]
   {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The triple-boundary bordism** — `W := s.M × BugInterval` is a compact (non-Hausdorff!) C⁰
 bordism manifold whose boundary is THREE copies of `s.M` (the doubled origin + the top), so
 `(s ⊔ s) ⊔ s` bounds. For genuine (Hausdorff) bordisms an odd boundary count is impossible; this
