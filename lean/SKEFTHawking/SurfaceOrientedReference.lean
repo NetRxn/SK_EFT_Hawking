@@ -4,7 +4,7 @@ import SKEFTHawking.SurfaceTransverseVolume
 /-!
 # Oriented transverse frames for the equatorial comparison
 
-Fix the directed meridian. Rotate the whole transverse three-frame, allowing
+Fix the directed meridian. Orthogonally recombine the transverse three-frame, allowing
 mixing between the transverse tangent line and the ordered normal plane.
 The Clifford product changes by the orientation determinant. The closing
 test uses the inverse coordinate direction to the lift, allowing independent
@@ -95,7 +95,7 @@ theorem reversed_overlap_selects (l : Deck.Sign) {i j : S2} {p : RP2}
   rw [hn, mul_neg, ← neg_mul, hA, hc]
   exact overlap_selects l' hp hop Q hQ
 
-/-- Rotate the entire transverse triple. The first original vector is the
+/-- Orthogonally recombine the transverse triple. The first vector is the
 in-surface perpendicular, and the other two are the ordered normals. -/
 def transverseReference (x : S2) (R : Matrix (Fin 3) (Fin 3) ℝ) : Mat :=
   let row := transverseRow (acrossAxis x) (gamma 2) (gamma 3)
