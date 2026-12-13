@@ -242007,16 +242007,14 @@
       "backing_theorems": [
         "SKEFTHawking.PinPlusSpinSource.double_zero",
         "SKEFTHawking.PinPlusSpinSource.integer_signature_zero",
-        "SKEFTHawking.PinPlusSpinSource.no_presentation",
-        "SKEFTHawking.SpinSourceAudit.no_k3_gram",
-        "SKEFTHawking.SpinSourceAudit.no_k3"
+        "SKEFTHawking.PinPlusSpinSource.no_presentation"
       ],
       "frontier_impact": 3,
       "kernel_pure": true,
       "registered": true,
       "fork_id": "empty-surface-integer-signature",
       "nogo_kind": "refutation",
-      "false_statement": "The existing empty-surface source admits a SpinPresentationRow. False. Every source structure is fixed by reversal, so every class doubles to zero. Any additive integer signature vanishes, contradicting the required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. On that same atom bundle the rank-22 K3 Gram condition and a K3RealizingElement would each supply this impossible row. This leaves separately oriented sources and classical K3 geometry untouched."
+      "false_statement": "The existing empty-surface source admits a SpinPresentationRow. False. Every source structure is fixed by reversal, so every class doubles to zero. Any additive integer signature vanishes, contradicting the required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. It leaves a separately oriented source and the full target group open."
     },
     {
       "id": "fk-mod2-membrane-index-cannot-reach-nonorientable-stratum",
@@ -242180,6 +242178,19 @@
       "fork_id": "comp-twist-doubling-incompatible",
       "nogo_kind": "structural_forcing",
       "false_statement": "A tangential datum can carry an H\u00b9-coordinate field `comp` with reversal twist `comp \u21a6 comp + w\u2081` (the P \u21a6 P\u2297\u03b5 coordinate), anchored by a restriction-compatibility Bor condition. FALSE (W-A gate, Fable vacuity attack 2026-07-13): the mandatory `negBor` inhabits Bor on the DOUBLING bordism \u2014 a product cylinder whose two boundary inclusions are homotopic \u2014 so any '\u2203x : H\u00b9(W) restricting to the end-comps' condition forces comp(revStr \u03c3) = comp \u03c3, contradicting the twist on any non-orientable s (w\u2081 \u2260 0); the uniformly-twisted variant dies on `cylBor` (shift 0). The datum is JOINTLY UNINSTANTIABLE with the TangentialData op interface. FIX space: a per-boundary-component collar/co-orientation datum with a w\u2081(W)-corrected compat (any v2 must evade these theorems' hypotheses), or drop the comp field (KT \u00a75 puts the odd-bit content in the w\u2081-dual 3-manifold V / \u03c8, not in an H\u00b9 coordinate)."
+    },
+    {
+      "id": "empty-source-k3-gram",
+      "backing_theorems": [
+        "SKEFTHawking.SpinSourceAudit.no_k3_gram",
+        "SKEFTHawking.SpinSourceAudit.no_k3"
+      ],
+      "frontier_impact": 2,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "empty-source-k3-gram",
+      "nogo_kind": "refutation",
+      "false_statement": "A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. False. Its signature vanishes, so divisibility is automatic. The rank and Gram conditions on its own basis and fundamental class would already give the excluded presentation row. This also rules out a K3RealizingElement on that bundle. It excludes neither the bundle by itself nor K3 geometry on a separately oriented source."
     },
     {
       "id": "free-membrane-kernel-kills-nonsplit",
@@ -246861,8 +246872,8 @@
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 473,
-    "registered_obstructions": 56,
+    "obstruction_nodes": 474,
+    "registered_obstructions": 57,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 442,
       "TRUE:PROVED": 26288,

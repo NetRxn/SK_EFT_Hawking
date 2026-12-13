@@ -5427,8 +5427,6 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.PinPlusSpinSource.double_zero',
             'SKEFTHawking.PinPlusSpinSource.integer_signature_zero',
             'SKEFTHawking.PinPlusSpinSource.no_presentation',
-            'SKEFTHawking.SpinSourceAudit.no_k3_gram',
-            'SKEFTHawking.SpinSourceAudit.no_k3',
         ],
         'nogo_kind': 'refutation',
         'false_statement': (
@@ -5436,9 +5434,7 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'Every source structure is fixed by reversal, so every class doubles to zero. '
             'Any additive integer signature vanishes, contradicting the required K3 value '
             'of minus sixteen. This concerns spinEmptyData before the forgetful map. '
-            'On that same atom bundle the rank-22 K3 Gram condition and a K3RealizingElement '
-            'would each supply this impossible row. This leaves separately oriented sources '
-            'and classical K3 geometry untouched.'
+            'It leaves a separately oriented source and the full target group open.'
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
     },
@@ -5458,6 +5454,22 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'bundled carrier at every regularity and leaves classical Pin+ bordism untouched.'
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232',
+    },
+    'empty-source-k3-gram': {
+        'fork_id': 'empty-source-k3-gram',
+        'backing_theorems': [
+            'SKEFTHawking.SpinSourceAudit.no_k3_gram',
+            'SKEFTHawking.SpinSourceAudit.no_k3',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. '
+            'False. Its signature vanishes, so divisibility is automatic. The rank and Gram '
+            'conditions on its own basis and fundamental class would already give the excluded '
+            'presentation row. This also rules out a K3RealizingElement on that bundle. '
+            'It excludes neither the bundle by itself nor K3 geometry on a separately oriented source.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
     },
 }
 
