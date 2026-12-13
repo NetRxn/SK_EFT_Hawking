@@ -5421,6 +5421,23 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668216911',
     },
+    'empty-surface-integer-signature': {
+        'fork_id': 'empty-surface-integer-signature',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSpinSource.double_zero',
+            'SKEFTHawking.PinPlusSpinSource.integer_signature_zero',
+            'SKEFTHawking.PinPlusSpinSource.no_presentation',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'The existing empty-surface source admits a SpinPresentationRow. False. '
+            'Every source structure is fixed by reversal, so every class doubles to zero. '
+            'Any additive integer signature vanishes, contradicting the required K3 value '
+            'of minus sixteen. This concerns spinEmptyData before the forgetful map. '
+            'It leaves a separately oriented source and the full target group open.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
