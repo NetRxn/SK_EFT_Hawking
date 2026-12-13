@@ -295,6 +295,23 @@ theorem commutes_iff_anomalous_zero {A : Matrix Axis Axis ℝ} (skew : ∀ x y, 
     obtain ⟨he, hf⟩ := (anomalous_zero_iff A i j).mp (hz i j)
     cases a <;> cases b <;> simp [polarization_mul, mul_polarization] <;> linarith
 
+/-- A background preserving the visible subspace may freely mix degrees two and four.
+It contributes nothing to the vacuum row on those states. -/
+theorem visible_spin_iff_of_invariant {A : Matrix Axis Axis ℝ} (skew : ∀ x y, A x y = -A y x)
+    {T : Module.End ℂ State} (hT : ∀ v ∈ visible, T v ∈ visible) :
+    (∀ v ∈ visible, (T + spinGenerator A) v ∈ visible) ↔
+      A * polarization = polarization * A := by
+  rw [commutes_iff_anomalous_zero skew]
+  have hzero {v : State} (hv : v ∈ visible) : T v empty = 0 := hT _ hv
+  constructor
+  · intro h i j hij
+    obtain ⟨v,hv,he⟩ := isolate A hij
+    simpa [mem_visible, hzero hv, he] using h v hv
+  · intro h v hv
+    rw [mem_visible, LinearMap.add_apply, Pi.add_apply, hzero hv, zero_add, vacuum_row A hv]
+    exact Finset.sum_eq_zero fun p hp ↦ by
+      rw [h _ _ (Finset.mem_filter.mp hp).2, neg_zero, zero_mul]
+
 /-- A degree-preserving background cannot mask a nonzero pair-annihilation amplitude.
 Conversely, even a nonzero skew generator leaves the visible sector invariant if it
 commutes with the polarization. -/
@@ -302,15 +319,19 @@ theorem visible_spin_iff {A : Matrix Axis Axis ℝ} (skew : ∀ x y, A x y = -A 
     {T : Module.End ℂ State} (hT : PreservesDegree T) :
     (∀ v ∈ visible, (T + spinGenerator A) v ∈ visible) ↔
       A * polarization = polarization * A := by
-  rw [commutes_iff_anomalous_zero skew]
-  have hzero {v : State} (hv : v ∈ visible) : T v empty = 0 := visible_invariant hT hv
-  constructor
-  · intro h i j hij
-    obtain ⟨v,hv,he⟩ := isolate A hij
-    simpa [mem_visible, hzero hv, he] using h v hv
-  · intro h v hv
-    rw [mem_visible, LinearMap.add_apply, Pi.add_apply, hzero hv, zero_add, vacuum_row A hv]
-    exact Finset.sum_eq_zero fun p hp ↦ by rw [h _ _ (Finset.mem_filter.mp hp).2, neg_zero, zero_mul]
+  exact visible_spin_iff_of_invariant skew fun _ hv ↦ visible_invariant hT hv
+
+/-- Closure under a single mixing generator forces all sixteen states even when its
+background is only known to preserve the visible subspace. -/
+theorem top_of_skew_mixing_of_invariant {W : Submodule ℂ State} (hw : visible ≤ W)
+    {A : Matrix Axis Axis ℝ} (skew : ∀ x y, A x y = -A y x)
+    (mix : A * polarization ≠ polarization * A)
+    {T : Module.End ℂ State} (hT : ∀ v ∈ visible, T v ∈ visible)
+    (stable : ∀ v ∈ W, (T + spinGenerator A) v ∈ W) : W = ⊤ := by
+  have h := mt (visible_spin_iff_of_invariant skew hT).mp mix
+  push Not at h
+  obtain ⟨v,hv,hm⟩ := h
+  exact top_of_mixing hw stable hv (mt (mem_visible _).mpr hm)
 
 /-- One skew generator not commuting with the complex structure suffices. No separate stability under
 creation or contraction operators is assumed. -/
@@ -319,10 +340,7 @@ theorem top_of_skew_mixing {W : Submodule ℂ State} (hw : visible ≤ W)
     (mix : A * polarization ≠ polarization * A)
     {T : Module.End ℂ State} (hT : PreservesDegree T)
     (stable : ∀ v ∈ W, (T + spinGenerator A) v ∈ W) : W = ⊤ := by
-  have h := mt (visible_spin_iff skew hT).mp mix
-  push Not at h
-  obtain ⟨v,hv,hm⟩ := h
-  exact top_of_mixing hw stable hv (mt (mem_visible _).mpr hm)
+  exact top_of_skew_mixing_of_invariant hw skew mix (fun _ hv ↦ visible_invariant hT hv) stable
 
 /-- Rotate two distinct modes in the real coordinates, and with relative strength
 `r` in their imaginary coordinates. -/
@@ -347,6 +365,108 @@ theorem pairedRotation_commutes_iff {i j : Mode} (h : i < j) (r : ℝ) :
     simpa [pairedRotation, h.ne, h.ne', eq_comm] using he
   · rintro rfl k l _
     simp [anomalous_zero_iff, pairedRotation]
+
+/-! ## A criterion independent of the chosen complex structure -/
+
+/-- Infinitesimal rotation in the coordinate plane with axes `a` and `b`. -/
+def planeRotation (a b : Axis) : Matrix Axis Axis ℝ :=
+  Matrix.single a b 1 - Matrix.single b a 1
+
+theorem planeRotation_skew (a b x y : Axis) :
+    planeRotation a b x y = -planeRotation a b y x := by
+  simp [planeRotation, Matrix.single_apply, and_comm, sub_eq_add_neg]
+
+/-- A lone rotation in one complex mode preserves the polarization. -/
+theorem planeRotation_commutes_same_mode (i : Mode) :
+    Commute (planeRotation (i,false) (i,true)) polarization := by
+  apply (commutes_iff_anomalous_zero (planeRotation_skew _ _)).mpr
+  intro j k hjk
+  rw [anomalous_zero_iff]
+  simp [planeRotation, Matrix.single_apply]
+
+/-- Commutation forces the image of the first axis to stay in the rotation plane. -/
+private theorem off_plane {J : Matrix Axis Axis ℝ} {a b x : Axis}
+    (hab : a ≠ b) (h : Commute (planeRotation a b) J) (ha : x ≠ a) (hb : x ≠ b) :
+    J x a = 0 := by
+  have he := congrFun (congrFun h.eq x) b
+  simpa [planeRotation, sub_mul, mul_sub, ha, hb, hab.symm] using he.symm
+
+/-- A common complex structure would preserve the two rotation planes and hence
+their real one-dimensional intersection. Orthogonality of `J` is unnecessary. -/
+theorem shared_axis_obstruction {a b c : Axis} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (J : Matrix Axis Axis ℝ) (hJ : J * J = -1)
+    (h₁ : Commute (planeRotation a b) J) (h₂ : Commute (planeRotation a c) J) : False := by
+  have col (x : Axis) (hx : x ≠ a) : J x a = 0 := by
+    by_cases h : x = b
+    · subst x
+      exact off_plane hac h₂ hx hbc
+    · exact off_plane hab h₁ hx h
+  have he := congrFun (congrFun hJ a) a
+  rw [Matrix.mul_apply, Finset.sum_eq_single a] at he
+  · simp at he
+    nlinarith [sq_nonneg (J a a)]
+  · exact fun i _ hi ↦ by rw [col i hi, mul_zero]
+  · simp
+
+attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
+
+variable {ι : Type*} (A : ι → Matrix Axis Axis ℝ)
+
+/-- The commutant of a family also commutes with its real Lie span. -/
+private theorem commute_lieSpan (J : Matrix Axis Axis ℝ) (hc : ∀ i, Commute (A i) J)
+    {B : Matrix Axis Axis ℝ} (hb : B ∈ LieSubalgebra.lieSpan ℝ _ (Set.range A)) :
+    Commute B J := by
+  induction hb using LieSubalgebra.lieSpan_induction with
+  | mem _ h => obtain ⟨i,rfl⟩ := h; exact hc i
+  | zero => exact Commute.zero_left _
+  | add _ _ _ _ hx hy => exact hx.add_left hy
+  | smul r _ _ hx => exact hx.smul_left r
+  | lie _ _ _ _ hx hy => exact (hx.mul_left hy).sub_left (hy.mul_left hx)
+
+/-- The family preserves the visible sector exactly when the whole real Lie span
+commutes with the polarization. Only the original spin generators need act on states. -/
+theorem visible_family_iff (skew : ∀ i x y, A i x y = -A i y x)
+    (T : ι → Module.End ℂ State) (hT : ∀ i, ∀ v ∈ visible, T i v ∈ visible) :
+    (∀ i, ∀ v ∈ visible, (T i + spinGenerator (A i)) v ∈ visible) ↔
+      ∀ B ∈ LieSubalgebra.lieSpan ℝ _ (Set.range A), Commute B polarization := by
+  constructor
+  · exact fun h _ hb ↦ commute_lieSpan A polarization
+      (fun i ↦ (visible_spin_iff_of_invariant (skew i) (hT i)).mp (h i)) hb
+  · exact fun h i ↦ (visible_spin_iff_of_invariant (skew i) (hT i)).mpr
+      (h _ (LieSubalgebra.subset_lieSpan (Set.mem_range_self i)))
+
+/-- If the real Lie span admits no common complex structure, closure under the
+original spin generators forces the whole even sector. -/
+theorem top_of_no_complex_structure {W : Submodule ℂ State} (hw : visible ≤ W)
+    (skew : ∀ i x y, A i x y = -A i y x)
+    (T : ι → Module.End ℂ State) (hT : ∀ i, ∀ v ∈ visible, T i v ∈ visible)
+    (stable : ∀ i, ∀ v ∈ W, (T i + spinGenerator (A i)) v ∈ W)
+    (h : ∀ J : Matrix Axis Axis ℝ, J * J = -1 →
+      ¬ ∀ B ∈ LieSubalgebra.lieSpan ℝ _ (Set.range A), Commute B J) : W = ⊤ := by
+  have hn := mt (visible_family_iff A skew T hT).mp (h polarization polarization_sq)
+  push Not at hn
+  obtain ⟨i,v,hv,hm⟩ := hn
+  exact top_of_mixing hw (stable i) hv (mt (mem_visible _).mpr hm)
+
+/-- Two rotations in the real Lie span sharing one axis force full closure.
+The rotations may be presented in a different frame via any real matrix algebra
+automorphism. The existence of such generators in a physical model remains an input. -/
+theorem top_of_shared_axis {W : Submodule ℂ State} (hw : visible ≤ W)
+    (skew : ∀ i x y, A i x y = -A i y x)
+    (T : ι → Module.End ℂ State) (hT : ∀ i, ∀ v ∈ visible, T i v ∈ visible)
+    (stable : ∀ i, ∀ v ∈ W, (T i + spinGenerator (A i)) v ∈ W)
+    (P : Matrix Axis Axis ℝ ≃ₐ[ℝ] Matrix Axis Axis ℝ)
+    {a b c : Axis} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
+    (h₁ : P (planeRotation a b) ∈ LieSubalgebra.lieSpan ℝ _ (Set.range A))
+    (h₂ : P (planeRotation a c) ∈ LieSubalgebra.lieSpan ℝ _ (Set.range A)) : W = ⊤ := by
+  apply top_of_no_complex_structure A hw skew T hT stable
+  intro J hJ hc
+  apply shared_axis_obstruction hab hac hbc (P.symm J)
+  · rw [← map_mul, hJ, map_neg, map_one]
+  · apply P.injective
+    simpa [map_mul] using (hc _ h₁).eq
+  · apply P.injective
+    simpa [map_mul] using (hc _ h₂).eq
 
 end
 
