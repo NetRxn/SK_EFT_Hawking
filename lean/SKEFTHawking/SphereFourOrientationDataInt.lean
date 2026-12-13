@@ -170,7 +170,7 @@ theorem sphere4Orient_unit (z : SphereFour) : sphere4Orient z = 1 ∨ sphere4Ori
 theorem sphere4Gen_restricts (z : SphereFour) :
     restrictHomologyToPointInt (X := TopCat.of SphereFour) z 4 sphere4GenInt
       = orientedLocalGenerator z (sphere4Orient z) := by
-  rw [orientedLocalGenerator, SKEFTHawking.SingularRelHomologyInt.localGenerator, smul_symm_one,
+  erw [orientedLocalGenerator, SKEFTHawking.SingularRelHomologyInt.localGenerator, smul_symm_one,
     sphere4Orient, AddEquiv.symm_apply_apply]
 
 /-! ## §4. Per-ball realisability of the global section, and THE DATUM -/
