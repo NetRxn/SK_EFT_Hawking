@@ -110,5 +110,66 @@ theorem phase_not_from_conjugation :
     (a.symm.trans ((oneFieldPhase_eq_isingPhase_iff .negative).mpr rfl))
   cases bad
 
+
+/-!
+# Relative test in the axis-3 frame
+
+Conjugating by the actual special Spin(4) link exchanges the two return
+matrices. A scalar class function of that matrix cannot distinguish the phases.
+Transporting the ordered Clifford reference together with the return permits
+a normalized relative trace. The reference itself must be supplied. This is
+a common frame change at one point, without a physical choice of lift.
+-/
+def changeFrame (U : Spin4) (A : M4) := dirac U * A * (dirac U)ᴴ
+
+theorem special_flip : changeFrame specialSpin4 (lifted .positive) = lifted .negative := by
+  rw [changeFrame,lifted,lifted,← half_link,← half_link,axisThree]
+  let d := fromBlocks (-1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 (1 : Matrix (Fin 2) (Fin 2) ℂ)
+  let e := fromBlocks (1 : Matrix (Fin 2) (Fin 2) ℂ) 0 0 (-1 : Matrix (Fin 2) (Fin 2) ℂ)
+  change blk d * (blk e * blk _) * (blk d)ᴴ = blk d * blk _
+  have ha : (blk d)ᴴ = blk d := by simp [blk,d, fromBlocks_conjTranspose]
+  rw [ha,← map_mul,← map_mul,← map_mul,← map_mul]
+  simp [d,e,fromBlocks_multiply]
+
+def relativeTrace (T R : M4) : ℂ := trace (R * Tᴴ) / 4
+
+theorem relative_invariant (U : Spin4) (T R : M4) :
+    relativeTrace (changeFrame U T) (changeFrame U R) = relativeTrace T R := by
+  have h := dirac_unitary U
+  have k := mul_eq_one_comm.mp h
+  unfold relativeTrace changeFrame
+  rw [conjTranspose_mul,conjTranspose_mul,conjTranspose_conjTranspose,
+    ← mul_assoc, mul_assoc (dirac U * R), k, mul_one, ← mul_assoc,
+    trace_mul_comm, ← mul_assoc, ← mul_assoc, k,one_mul]
+
+theorem extract_sign (l : Deck.Sign) :
+    relativeTrace (gamma5 * gamma 3) (lifted l) = (l.firstSign : ℂ) := by
+  have h := lifted_unitary .positive
+  change (gamma5 * gamma 3) * (gamma5 * gamma 3)ᴴ = 1 at h
+  rw [conjTranspose_mul] at h
+  cases l <;> norm_num [relativeTrace,lifted,liftBlock, Lift.firstSign,h,trace_one]
+
+def meridianPhase (l : Deck.Sign) :=
+  Complex.exp (-(Real.pi : ℂ) * Complex.I * closedEta l 0 / 2)
+
+theorem eta_iff (l : Deck.Sign) : meridianPhase l = AnomalyPhase.isingPhase ↔ l = .negative := by
+  rw [meridianPhase,continued_phase l (analytic_closedEta l) (fun _ hs ↦ hasSum_closed l hs),
+    closedPhase_eq,oneFieldPhase_eq_isingPhase_iff]
+
+theorem no_single_matrix :
+    ¬ ∃ f : M4 → ℂ, (∀ U R, f (changeFrame U R) = f R) ∧ ∀ l, f (lifted l) = meridianPhase l := by
+  rintro ⟨f,inv,h⟩
+  have he := inv specialSpin4 (lifted .positive)
+  rw [special_flip,h,h] at he
+  have bad := (eta_iff .positive).mp (he.symm.trans ((eta_iff .negative).mpr rfl))
+  cases bad
+
+theorem paired_test (U : Spin4) (l : Deck.Sign) :
+    meridianPhase l = AnomalyPhase.isingPhase ↔
+      relativeTrace (changeFrame U (gamma5 * gamma 3)) (changeFrame U (lifted l)) = -1 := by
+  rw [eta_iff,relative_invariant,extract_sign]
+  cases l <;> norm_num [Lift.firstSign]
+  exact fun h ↦ by cases h
+
 end
 end SKEFTHawking.PinPlusSymbol.Semicircle
