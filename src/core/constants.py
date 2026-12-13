@@ -5302,6 +5302,23 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7664959959',
     },
+    'positive-odd-probe-zero-source': {
+        'fork_id': 'positive-odd-probe-zero-source',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'A finite family of homogeneous odd probes with degree-preserving partners can '
+            'give a nonzero positive semidefinite two-point matrix for the zero-source '
+            'degree-four and degree-eight action with a zero-preserving link aggregate. '
+            'False. The top degree is divisible by four and every diagonal insertion has '
+            'degree two modulo four. Zero trace then forces the whole positive matrix to '
+            'vanish. This does not decide positivity of the model or existence of a mass gap.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7665066801',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

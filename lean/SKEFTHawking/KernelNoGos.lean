@@ -891,7 +891,16 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    with separate rim charts open.
    backing: `free_outside`, `full_sphere`
 
+47. `positive-odd-probe-zero-source` [structural_forcing]
+   A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive
+   semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a
+   zero-preserving link aggregate. False. The top degree is divisible by four and every diagonal insertion
+   has degree two modulo four. Zero trace then forces the whole positive matrix to vanish. This does not
+   decide positivity of the model or existence of a mass gap.
+   backing: `odd_diagonal_zero`, `positive_odd_matrix_zero`
+
 -/
+import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
 import SKEFTHawking.CharSurfacePDTransport
@@ -1321,5 +1330,11 @@ alias nogo_free_outside := SKEFTHawking.PinPlusSeamRim.free_outside
 
 /-- NO-GO [`whole-seam-weld-excludes-proper-attachment`] — do NOT re-derive. FALSE: An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. Backing refutation: `SKEFTHawking.PinPlusSeamRim.full_sphere`. -/
 alias nogo_full_sphere := SKEFTHawking.PinPlusSeamRim.full_sphere
+
+/-- NO-GO [`positive-odd-probe-zero-source`] — do NOT re-derive. FALSE: A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a zero-preserving link aggregate. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero`. -/
+alias nogo_odd_diagonal_zero := SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero
+
+/-- NO-GO [`positive-odd-probe-zero-source`] — do NOT re-derive. FALSE: A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a zero-preserving link aggregate. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero`. -/
+alias nogo_positive_odd_matrix_zero := SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero
 
 end SKEFTHawking.KernelNoGos
