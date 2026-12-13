@@ -19663,7 +19663,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CharSurfacePDTransport.homologyCoords_gauge",
@@ -19726,7 +19726,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ChargeResolvedAnomaly.analog_map_control",
@@ -82495,6 +82495,42 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.circleImage_eq_dualClass",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.dual_in_trace",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.evaluations",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.fund_eq",
+      "module": "SKEFTHawking.KTCompletenessTether",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.hdetect",
       "module": "SKEFTHawking.KTCompletenessTether",
       "atlas_kind": "TRUE",
@@ -82510,7 +82546,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.pushforward_ne_zero",
@@ -82528,7 +82564,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.spinClass_eq_zero_of_isotropic",
@@ -119653,7 +119689,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairData.CharPairStrBundled.hchar",
@@ -121516,7 +121552,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusCircleAttachment.core_maps_to_zero",
@@ -121534,7 +121570,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusCircleAttachment.exists_isotropic_target",
@@ -121579,7 +121615,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusCircleDual.kroneckerH_cap_one",
@@ -245752,7 +245788,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26628,
+    "theorem_nodes": 26632,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -245763,7 +245799,7 @@
     "registered_obstructions": 53,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 425,
-      "TRUE:PROVED": 26203,
+      "TRUE:PROVED": 26207,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
