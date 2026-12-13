@@ -41,6 +41,7 @@ theorem hml_rp3_two_eq_zero (x : Hml (chainBoundary RP3top) 2) : x = 0 := by
   obtain ⟨y, hy⟩ := (exact_projH_deltaIII 1 x).mp hdel
   rw [← hy, hml_s3_two_eq_zero y, map_zero]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`H₂(ℝP³;ℤ) = 0`** — the K7 seam carrier has no integral second homology: the seam
 contributes `0` to the `b₂ = 22` Mayer–Vietoris accounting. THE priority target of the
 `H_*(ℝP³)` program. -/

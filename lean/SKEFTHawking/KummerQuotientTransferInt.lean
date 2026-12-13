@@ -85,7 +85,7 @@ theorem liftSimplex_spec {n : ℕ}
         = rlQ σ := by
   have hspec :=
     (qmk_isCoveringMap.existsUnique_continuousMap_lifts (rlQ σ) (bary n) e₀ he).exists.choose_spec
-  rw [liftSimplex, Equiv.apply_symm_apply]
+  erw [liftSimplex, Equiv.apply_symm_apply]
   exact hspec
 
 /-- **The lift sits over `σ`**: pushing forward along the covering recovers `σ`. -/

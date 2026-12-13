@@ -577,6 +577,7 @@ theorem t4Class_smul :
   rw [SKEFTHawking.KummerT4GramDiagonal.t4FundClassInt, ← map_smul, smul_eq_mul, mul_one]
   exact (LinearEquiv.symm_apply_apply _ _).symm
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The chain–class bridge**: every explicit evaluation is `t4m` times the honest Gram entry. -/
 theorem kronecker_t4_eq (c₁ c₂ : LinearMap.ker (coboundaryₗ (Tor (Tor TwoTorus)) 2)) :
     kronecker (cup c₁.1 c₂.1) t4chain
@@ -941,6 +942,7 @@ theorem t4GramBasis_apply (i : Fin 6) : t4GramBasis i = eFam i :=
 noncomputable def t4IntH2Basis : IntH2Basis (Tor (Tor TwoTorus)) :=
   ⟨6, t4GramBasis⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The T⁴ intersection matrix in the pair basis is `t4m • XMat`.** -/
 theorem interMatrix_t4_eq :
     interMatrix SKEFTHawking.KummerT4GramDiagonal.t4IntFundClassHonest t4IntH2Basis
@@ -983,6 +985,7 @@ theorem P2_det_isUnit : IsUnit P2mat.det :=
 
 /-! ## §8. Headlines -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE K1-b GRAM IDENTITY — `II(T⁴) ≅ 3H`.** The honest intersection matrix of `T⁴` in the
 pair basis is integrally congruent to the canonical three-hyperbolic-plane block form
 `torusFourForm`. The cross-value keystone, closed EZ-free. -/
