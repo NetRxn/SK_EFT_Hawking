@@ -32,7 +32,7 @@ theorem diag_conj_eq_sum_normSq (U : ↥(unitary (Matrix ι ι ℂ))) {B : Matri
   set Ub : Matrix ι ι ℂ := (↑hB.eigenvectorUnitary : Matrix ι ι ℂ) with hUb
   set M : Matrix ι ι ℂ := star u * Ub with hM
   set D : Matrix ι ι ℂ := Matrix.diagonal (RCLike.ofReal ∘ hB.eigenvalues) with hD
-  have hstarM : star M = star Ub * u := by rw [hM, Matrix.star_mul, star_star]
+  have hstarM : star M = star Ub * u := by rw [hM, star_mul, star_star]
   have hBd : star u * B * u = M * D * star M := by
     rw [hstarM, hM]
     conv_lhs => rw [hB.spectral_theorem, Unitary.conjStarAlgAut_apply]
@@ -86,10 +86,9 @@ theorem eigenvalue_eq_doublyStochastic_combination {A B : Matrix ι ι ℂ} (hA 
     rw [← diag_conj_eq_sum_normSq hA.eigenvectorUnitary hB i,
       ← diag_conj_eq_sum_normSq hA.eigenvectorUnitary hC i,
       ← diag_conj_self_eq_eigenvalue hA i, ← Matrix.add_apply]
-    congr 1
     rw [← Matrix.add_mul, ← Matrix.mul_add]
-    congr 2
-    abel
+    let U : Matrix ι ι ℂ := hA.eigenvectorUnitary
+    exact congrArg (fun X : Matrix ι ι ℂ => (star U * X * U) i i) hAc
   exact_mod_cast key
 
 /-- The eigenbasis-overlap weights `Dᵢⱼ = |Mᵢⱼ|²` (`M = U_Aᴴ U_B`) are **doubly stochastic** — row sums. -/

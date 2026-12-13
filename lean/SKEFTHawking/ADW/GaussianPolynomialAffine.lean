@@ -94,7 +94,8 @@ theorem integrable_prod_hermite_mul_affine {ι : Type*} [Fintype ι]
     Integrable (fun x : ι → ℝ ↦
       ∏ i, aeval ((x i-μ i)/σ i) (hermite (α i)) * (p i).eval (x i))
       (Measure.pi (fun i ↦ gaussianReal (μ i) (v i))) :=
-  Integrable.fintype_prod (fun i ↦
+  Integrable.fintype_prod (f := fun i (x : ℝ) ↦
+    aeval ((x-μ i)/σ i) (hermite (α i)) * (p i).eval x) (fun i ↦
     integrable_hermite_mul_affine (α i) (p i) (σ i) (μ i) (hσ i) (v i) (hv i))
 
 /-- Every finite coordinate family, with no nonempty-dimension requirement. -/

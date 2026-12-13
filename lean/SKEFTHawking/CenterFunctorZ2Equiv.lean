@@ -672,6 +672,7 @@ noncomputable def uu_at_eAdd_inv :
     GradedObject.Monoidal.ιTensorObj (lineGraded k aAdd) (lineGraded k aAdd)
       aAdd aAdd eAdd (by decide)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Helper 1 (iso)**: `(U⊗U)(eAdd) ≅ 𝟙_(ModuleCat k)` where `U = lineGraded k aAdd`.
     This packages the forward/inverse maps. -/
 noncomputable def uu_at_eAdd_iso :
@@ -851,6 +852,7 @@ decomposition (mirroring hB's proven pattern). Each takes minimal explicit
 context to avoid the 12-hypothesis accumulator that triggers graded typeclass
 unifier walls (see `feedback_graded_typeclass_unifier_wall.md`). -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Session 31 helper 1 (alpha_merge)**: collapse `X ◁ λ⁻¹ ≫ α⁻¹ ≫ (ι ▷ U)` to
     `(ρ⁻¹ ≫ ι) ▷ U` via triangle identity + comp_whiskerRight. Low-risk port of
     Session 27 steps 1-4 to an isolated-context lemma. -/
@@ -1557,6 +1559,7 @@ private lemma halfBraiding_sq_identity_a (h_sq_a : H_CFZ2_sq_a k)
           else 0)) = (ρ_ (X.fst aAdd)).hom :=
   h_sq_a X
 
+set_option backward.isDefEq.respectTransparency false in
 lemma extractBraidAction_e_sq (h_sq_e : H_CFZ2_sq_e k) (X : Center (VecG_Cat k G2)) :
     extractBraidAction_e k X ≫ extractBraidAction_e k X = 𝟙 _ := by
   unfold extractBraidAction_e
@@ -1569,6 +1572,7 @@ lemma extractBraidAction_e_sq (h_sq_e : H_CFZ2_sq_e k) (X : Center (VecG_Cat k G
   congr 1
   exact halfBraiding_sq_identity k h_sq_e X
 
+set_option backward.isDefEq.respectTransparency false in
 lemma extractBraidAction_a_sq (h_sq_a : H_CFZ2_sq_a k) (X : Center (VecG_Cat k G2)) :
     extractBraidAction_a k X ≫ extractBraidAction_a k X = 𝟙 _ := by
   unfold extractBraidAction_a
@@ -1580,6 +1584,7 @@ lemma extractBraidAction_a_sq (h_sq_a : H_CFZ2_sq_a k) (X : Center (VecG_Cat k G
   congr 1
   exact halfBraiding_sq_identity_a k h_sq_a X
 
+set_option backward.isDefEq.respectTransparency false in
 /-- For the vacuum anyon (canonical braiding), the braid action is identity.
     PROVED 2026-04-18 (Session 6 round 3) via the deep-research-blueprint
     eqToHom refactor + double-`show` reassociation idiom + symmetric-monoidal
@@ -1622,6 +1627,7 @@ lemma extractBraidAction_e_vacuum :
   -- `monoidal` closes the residual unit coherence
   monoidal
 
+set_option backward.isDefEq.respectTransparency false in
 /-- For the electric anyon (sign braiding), the braid action is negation.
     Skeleton verified through second `show` (right-assoc); residual obstruction:
     `(signEndo ▷ V) at aAdd ≫ tensorObjDesc(if-eqToHom)` needs a Mathlib
@@ -1641,8 +1647,6 @@ lemma extractBraidAction_e_electric :
   conv_lhs => enter [2]; rw [← Category.assoc]; enter [1]; erw [← Category.assoc]
   erw [GradedObject.Monoidal.ι_tensorObjDesc]
   simp only [Category.assoc]
-  -- Re-flatten the (β ≫ ι_swap) grouping via slice
-  slice_lhs 2 4 => erw [Category.assoc]
   -- Factor (ι_swap ≫ whiskerRight) via ι_tensorHom (whiskerRight = tensorHom _ 𝟙)
   slice_lhs 3 4 => erw [GradedObject.Monoidal.ι_tensorHom]
   -- Final ι≫desc collapse
@@ -1719,6 +1723,7 @@ The canonical functor maps (V, β) to V(eAdd) × V(aAdd) with the DG-action:
   basis(x,g) · (v_e, v_a) = (δ_{x,eAdd} · ρ_g(v_e), δ_{x,aAdd} · ρ_g(v_a))
 where ρ_e = id and ρ_a = extractBraidAction. -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The braid action commutes with Center morphisms: f ∘ ρ_X = ρ_Y ∘ f.
     Follows from Center.Hom.comm at the component level via ι_tensorObjDesc.
 
@@ -1811,7 +1816,6 @@ lemma extractBraidAction_e_comm {X Y : Center (VecG_Cat k G2)} (f : X ⟶ Y) :
       rw [GradedObject.Monoidal.ι_tensorHom_assoc, GradedObject.Monoidal.ι_tensorObjDesc,
           dif_neg h₁]
       simp
-      exact Eq.trans Limits.zero_comp (Eq.symm Limits.comp_zero)
   -- Reassociated variants of hc/hι/hρ for chaining with trailing morphism
   have hc_re : ∀ {Z : ModuleCat k}
       (k' : GradedObject.Monoidal.tensorObj (lineGraded k aAdd) Y.fst aAdd ⟶ Z),
@@ -1844,6 +1848,7 @@ lemma extractBraidAction_e_comm {X Y : Center (VecG_Cat k G2)} (f : X ⟶ Y) :
   rw [hdesc]
   erw [hc_re, hι_re, hρ_re]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Same 4-step naturality chain as `extractBraidAction_e_comm`, at degree aAdd
     and injection indices (aAdd, aAdd, eAdd). -/
 lemma extractBraidAction_a_comm {X Y : Center (VecG_Cat k G2)} (f : X ⟶ Y) :
@@ -1911,7 +1916,6 @@ lemma extractBraidAction_a_comm {X Y : Center (VecG_Cat k G2)} (f : X ⟶ Y) :
       rw [GradedObject.Monoidal.ι_tensorHom_assoc, GradedObject.Monoidal.ι_tensorObjDesc,
           dif_neg h₁]
       simp
-      exact Eq.trans Limits.zero_comp (Eq.symm Limits.comp_zero)
   -- Reassociated variants of hc/hι/hρ for chaining with trailing morphism
   have hc_re : ∀ {Z : ModuleCat k}
       (k' : GradedObject.Monoidal.tensorObj (lineGraded k aAdd) Y.fst eAdd ⟶ Z),

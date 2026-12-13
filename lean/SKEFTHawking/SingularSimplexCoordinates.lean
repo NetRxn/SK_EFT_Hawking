@@ -13,6 +13,8 @@ open CategoryTheory Opposite Convexity
 
 namespace SKEFTHawking
 
+universe u
+
 /-- Read the finitely supported weights as a vector of barycentric coordinates. -/
 noncomputable def simplexCoordinates (ι : Type) [Fintype ι] :
     StdSimplex ℝ ι ≃ₜ stdSimplex ℝ ι :=

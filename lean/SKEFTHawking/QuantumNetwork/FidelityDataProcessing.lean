@@ -96,7 +96,6 @@ tr|A|`. -/
 theorem traceNorm_unitary_conj {A U : Matrix ι ι ℂ} (hU : Uᴴ * U = 1) :
     traceNorm (U * A * Uᴴ) = traceNorm A := by
   rw [traceNorm_eq_trace_absOp, absOp_unitary_conj hU, traceNorm_eq_trace_absOp]
-  congr 1
   rw [Matrix.trace_mul_comm (U * absOp A) Uᴴ, ← Matrix.mul_assoc, hU, Matrix.one_mul]
 
 /-- **Fidelity is invariant under conjugation by a unitary — fidelity data processing for reversible

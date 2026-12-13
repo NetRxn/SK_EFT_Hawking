@@ -554,22 +554,22 @@ theorem normalized_volumeCharacters :
 
 /-- Actual periodic self-adjoint kinetic, carried into physical Lebesgue volume L². -/
 def volumeKinetic (c : ℝ) : VolumeSpace T →ₗ.[ℂ] VolumeSpace T :=
-  (kineticPMap T c).closure.unitaryConj (volumeUnitary T)
+  (volumeUnitary T).unitaryConj (kineticPMap T c).closure
 
 theorem volumeKinetic_selfAdjoint (c : ℝ) : IsSelfAdjoint (volumeKinetic T c) :=
-  LinearPMap.unitaryConj_isSelfAdjoint (volumeUnitary T)
-    (kineticPMap_closure_selfAdjoint T c)
+  LinearPMap.unitaryConj_isSelfAdjoint (kineticPMap_closure_selfAdjoint T c)
+    (volumeUnitary T)
 
 /-- Exact carrying map on the full accepted periodic closure domain. -/
 def volumeKineticDomain (c : ℝ) (u : (kineticPMap T c).closure.domain) :
     (volumeKinetic T c).domain :=
   ⟨volumeUnitary T (u : ModeSpace T),
-    LinearPMap.map_mem_unitaryConj_domain (volumeUnitary T) _ u⟩
+    (volumeUnitary T).map_mem_unitaryConj_domain (A := (kineticPMap T c).closure) u⟩
 
 theorem volumeKinetic_apply (c : ℝ) (u : (kineticPMap T c).closure.domain) :
     volumeKinetic T c (volumeKineticDomain T c u) =
       volumeUnitary T ((kineticPMap T c).closure u) :=
-  LinearPMap.unitaryConj_apply_map (volumeUnitary T) _ u
+  (volumeUnitary T).unitaryConj_map_apply' (A := (kineticPMap T c).closure) u
 
 /-- The carried kinetic retains the actual minus-second-derivative action on the core. -/
 theorem volumeKinetic_core_ae (a : ℝ) (u : trigDomain T) :
@@ -618,7 +618,7 @@ theorem volumeCosineMultiplier_mem (c : ℝ) (u : (kineticPMap T c).closure.doma
       (volumeKinetic T c).domain := by
   change volumeCosineMultiplier T (volumeUnitary T (u : ModeSpace T)) ∈ _
   rw [volumeCosineMultiplier_map]
-  exact LinearPMap.map_mem_unitaryConj_domain (volumeUnitary T) _ ⟨_, hu⟩
+  exact (volumeUnitary T).map_mem_unitaryConj_domain (A := (kineticPMap T c).closure) ⟨_, hu⟩
 
 /-- Exact transport of the accepted closure bracket, on its full common domain. -/
 theorem volume_bracket_map (c : ℝ) (u : (kineticPMap T c).closure.domain)
@@ -843,7 +843,7 @@ def halfIsometry (σ : ℂ) (hσ : σ ^ 2 = 1) : paritySpace T σ →ₗᵢ[ℂ]
 
 /-- Zero extension on the physical cell, followed by the actual periodic lift. -/
 def halfZeroLift (g : HalfSpace T) : VolumeSpace T :=
-  (((memLp_indicator_iff_restrict measurableSet_Ioo).mpr (Lp.memLp g)).restrict
+  (((memLp_indicator_iff_restrict measurableSet_Ioo.nullMeasurableSet).mpr (Lp.memLp g)).restrict
     (Set.Ioc (-(T / 2)) (-(T / 2) + T))).memLp_liftIoc.toLp
       (AddCircle.liftIoc T (-(T / 2)) ((Set.Ioo 0 (T / 2)).indicator g))
 
@@ -948,24 +948,24 @@ theorem halfUnitary_ae (σ : ℂ) (hσ : σ ^ 2 = 1) (u : paritySpace T σ) :
 
 /-- The self-adjoint parity closure transported to the actual physical interval L². -/
 def halfKinetic (c : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1) : HalfSpace T →ₗ.[ℂ] HalfSpace T :=
-  (parityPMap T c σ).closure.unitaryConj (halfUnitary T σ hσ)
+  (halfUnitary T σ hσ).unitaryConj (parityPMap T c σ).closure
 
 theorem halfKinetic_selfAdjoint (c : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1) :
     IsSelfAdjoint (halfKinetic T c σ hσ) :=
-  LinearPMap.unitaryConj_isSelfAdjoint (halfUnitary T σ hσ)
-    (parityPMap_closure_selfAdjoint T c σ hσ)
+  LinearPMap.unitaryConj_isSelfAdjoint (parityPMap_closure_selfAdjoint T c σ hσ)
+    (halfUnitary T σ hσ)
 
 /-- Canonical transport of the entire accepted parity closure domain. -/
 def halfKineticDomain (c : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1)
     (u : (parityPMap T c σ).closure.domain) : (halfKinetic T c σ hσ).domain :=
   ⟨halfUnitary T σ hσ (u : paritySpace T σ),
-    LinearPMap.map_mem_unitaryConj_domain (halfUnitary T σ hσ) _ u⟩
+    (halfUnitary T σ hσ).map_mem_unitaryConj_domain (A := (parityPMap T c σ).closure) u⟩
 
 theorem halfKinetic_apply (c : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1)
     (u : (parityPMap T c σ).closure.domain) :
     halfKinetic T c σ hσ (halfKineticDomain T c σ hσ u) =
       halfUnitary T σ hσ ((parityPMap T c σ).closure u) :=
-  LinearPMap.unitaryConj_apply_map (halfUnitary T σ hσ) _ u
+  (halfUnitary T σ hσ).unitaryConj_map_apply' (A := (parityPMap T c σ).closure) u
 
 /-- Physical interval action on the transported finite Fourier parity core. -/
 theorem halfKinetic_core_ae (a : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1)
@@ -1432,7 +1432,7 @@ theorem compact_mem_halfKinetic (a : ℝ) (σ : ℂ) (hσ : σ ^ 2 = 1)
     (ψ : Domain 0 (T / 2)) :
     toIntervalL2 ψ ∈ (halfKinetic T (scale T a) σ hσ).domain := by
   rw [← halfUnitary_compactParity T σ hσ ψ]
-  exact LinearPMap.map_mem_unitaryConj_domain (halfUnitary T σ hσ) _
+  exact (halfUnitary T σ hσ).map_mem_unitaryConj_domain (A := (parityPMap T (scale T a) σ).closure)
     (compactParityDomain T a σ hσ ψ)
 
 /-- The original interval test with its proved membership in the actual wall domain. -/

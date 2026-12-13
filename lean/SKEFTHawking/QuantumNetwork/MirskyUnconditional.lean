@@ -40,9 +40,9 @@ every sorted eigenvalue is monotone: `λ↓ₖ(A) ≤ λ↓ₖ(B)`. Transported 
 theorem eigenvalues₀_mono {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
     (hBA : (B - A).PosSemidef) (k : Fin (Fintype.card ι)) :
     hA.eigenvalues₀ k ≤ hB.eigenvalues₀ k := by
-  have hAs : (toEuclideanLin A).IsSymmetric := isHermitian_iff_isSymmetric.1 hA
-  have hBs : (toEuclideanLin B).IsSymmetric := isHermitian_iff_isSymmetric.1 hB
-  have hBAs : (toEuclideanLin (B - A)).IsSymmetric := isHermitian_iff_isSymmetric.1 hBA.1
+  have hAs : (toEuclideanLin A).IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hA
+  have hBs : (toEuclideanLin B).IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hB
+  have hBAs : (toEuclideanLin (B - A)).IsSymmetric := isSymmetric_toEuclideanLin_iff.mpr hBA.1
   have hTeq : toEuclideanLin B = toEuclideanLin A + toEuclideanLin (B - A) := by
     rw [← map_add]; congr 1; abel
   have hk : (k : ℕ) < Fintype.card ι := k.isLt
@@ -57,7 +57,7 @@ theorem eigenvalues₀_mono {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : 
       ⟨Fintype.equivOfCardEq (Fintype.card_fin _) ⟨Fintype.card ι - 1, by omega⟩, by
         simp only [Matrix.IsHermitian.eigenvalues, Equiv.symm_apply_apply]⟩
     rw [hi]; exact hBA.eigenvalues_nonneg i
-  -- bridge matrix eigenvalues₀ to the LinearMap eigenvalues (defeq through `isHermitian_iff_isSymmetric`)
+  -- bridge matrix eigenvalues₀ to the LinearMap eigenvalues (defeq through `isSymmetric_toEuclideanLin_iff`)
   have hAbridge : hAs.eigenvalues finrank_euclideanSpace ⟨k, hk⟩ = hA.eigenvalues₀ k := rfl
   have hBbridge : hBs.eigenvalues finrank_euclideanSpace ⟨k, hk⟩ = hB.eigenvalues₀ k := rfl
   rw [hAbridge, hBbridge] at hweyl

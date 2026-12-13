@@ -89,6 +89,12 @@ theorem relCoboundaryRange_le_ker (n : ℕ) :
     show coboundary X (m + 1) (coboundary X m g.1) = 0
     exact coboundary_comp_coboundary X m g.1
 
+-- Pin the canonical submodule quotient across the two ZMod 2 semiring instances.
+noncomputable local instance (n : ℕ) :
+    HasQuotient ↥(LinearMap.ker (relCoboundaryₗ S n))
+      (Submodule (ZMod 2) ↥(LinearMap.ker (relCoboundaryₗ S n))) :=
+  @Submodule.hasQuotient (ZMod 2) ↥(LinearMap.ker (relCoboundaryₗ S n)) _ _ _
+
 /-- **Relative singular ℤ/2 cohomology** `Hⁿ(X, S; ℤ/2) = ker δⁿ / im δⁿ⁻¹` — a genuine quotient
 `ℤ/2`-vector space (the relative cohomology of the pair `(X, S)`), the cohomology analogue of
 `RelativeHomology`. -/
@@ -114,8 +120,7 @@ theorem RelativeCohomology.mk_eq_zero_iff (n : ℕ) (z : LinearMap.ker (relCobou
       (z : relCochains S n) ∈ relCoboundaryRange S n := by
   constructor
   · intro h
-    have h2 : z ∈ (relCoboundaryRange S n).submoduleOf (LinearMap.ker (relCoboundaryₗ S n)) :=
-      (Submodule.Quotient.mk_eq_zero _).1 h
+    have h2 := (Submodule.Quotient.mk_eq_zero _).1 h
     rwa [Submodule.submoduleOf, Submodule.mem_comap, Submodule.coe_subtype] at h2
   · intro h
     refine (Submodule.Quotient.mk_eq_zero _).2 ?_

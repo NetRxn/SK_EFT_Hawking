@@ -82,7 +82,7 @@ theorem thermalExcitedPop_zero : thermalExcitedPop 0 = 1 / 2 := by
 /-- The occupancy is continuous (the denominator `1 + e^x` never vanishes). With
 `thermalExcitedPop_zero` this gives the high-`T` endpoint `p_th → ½` as `x → 0`. -/
 theorem thermalExcitedPop_continuous : Continuous thermalExcitedPop :=
-  continuous_const.div (continuous_const.add Real.continuous_exp) fun x => by positivity
+  continuous_const.div₀ (continuous_const.add Real.continuous_exp) fun x => by positivity
 
 /-- **Strict antitonicity in `x = βℏω`** (full `StrictAnti` on ℝ): colder or stiffer qubits have
 strictly smaller thermal occupancy. The Temperature- and frequency-indexed readings are the

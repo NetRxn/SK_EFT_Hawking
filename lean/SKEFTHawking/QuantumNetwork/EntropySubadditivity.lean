@@ -41,8 +41,6 @@ theorem isHermitian_diagonal_ofReal (a : ι → ℝ) :
     (Matrix.diagonal (fun i => (a i : ℂ))).IsHermitian := by
   rw [Matrix.IsHermitian, Matrix.diagonal_conjTranspose]
   congr 1
-  funext i
-  simp [Complex.conj_ofReal]
 
 /-- Each real diagonal entry lies in the real spectrum of the diagonal matrix. -/
 theorem mem_spectrum_diagonal_ofReal (a : ι → ℝ) (i : ι) :
@@ -79,7 +77,7 @@ theorem cfc_diagonal (f : ℝ → ℝ) (a : ι → ℝ) :
         rw [Matrix.algebraMap_eq_diagonal]; congr 1
       map_star' := fun g => by
         rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-        congr 1; funext i; simp [Complex.conj_ofReal] }
+        congr 1 }
   have hΦcont : Continuous Φ := by
     refine Continuous.matrix_diagonal ?_
     refine continuous_pi fun i => ?_

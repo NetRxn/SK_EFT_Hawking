@@ -500,7 +500,7 @@ theorem generator_selfAdjoint (p : Model E) : IsSelfAdjoint (generator p) := by
 
 /-- The graph is closed on the stated maximal product domain. -/
 theorem generator_closed (p : Model E) : (generator p).IsClosed :=
-  LinearPMap.IsSelfAdjoint.isClosed (generator_selfAdjoint p)
+  IsSelfAdjoint.isClosed (generator_selfAdjoint p)
 
 /-- Same input, viewed in the free graph; no assumption on bounded-output regularity. -/
 def freeInput (p : Model E) (u : (generator p).domain) :
@@ -509,7 +509,6 @@ def freeInput (p : Model E) (u : (generator p).domain) :
 theorem generator_apply (p : Model E) (u : (generator p).domain) :
     generator p u = free E p.mPhoton p.mExciton (freeInput p u) + boundedPart p u.val := by
   change (free E p.mPhoton p.mExciton + boundedOperator p) u = _
-  rw [LinearPMap.add_apply, boundedOperator_apply]
   rfl
 
 /-- Exact photon block action on the full coupled graph. -/

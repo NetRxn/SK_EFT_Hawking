@@ -45,7 +45,8 @@ pairs against `(1+‖ξ‖²)·û` to bound `‖û‖_{L¹}` by `‖(1−Δ)u‖
 lemma memLp_two_oneAddNormSq_inv :
     MemLp (fun ξ : Space 3 => ((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) 2 volume := by
   have hcont : Continuous (fun ξ : Space 3 => ((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) :=
-    Continuous.inv₀ (by fun_prop) (fun ξ => (by positivity : (0:ℝ) < 1 + ‖ξ‖ ^ 2).ne')
+    Continuous.inv₀ (f := fun ξ : Space 3 => 1 + ‖ξ‖ ^ 2) (by fun_prop)
+      (fun ξ => (by positivity : (0:ℝ) < 1 + ‖ξ‖ ^ 2).ne')
   rw [memLp_two_iff_integrable_sq hcont.aestronglyMeasurable]
   refine integrable_oneAddNormSq_rpow_neg_two.congr ?_
   filter_upwards with ξ
@@ -367,19 +368,16 @@ lemma norm_sup_le_kinetic (f : 𝓢(Space 3, ℂ)) (x : Space 3) :
   have hmom : Real.sqrt (∫ ξ : Space 3, ‖ξ‖ ^ 4 * ‖(𝓕 f) ξ‖ ^ 2)
       = Real.sqrt (∫ y : Space 3, ‖(∑ i, momentumCLM i (momentumCLM i f)) y‖ ^ 2)
         / (2 * Real.pi * Constants.ℏ) ^ 2 := by
-    have hℏ := Constants.ℏ_pos
-    rw [eq_div_iff (by positivity : (2 * Real.pi * Constants.ℏ) ^ 2 ≠ 0),
-      ← integral_normSq_weight_eq_momentumSq f, Real.sqrt_mul (by positivity),
-      Real.sqrt_sq (by positivity)]
-    ring
-  calc ‖f x‖
-      ≤ Real.sqrt (∫ ξ : Space 3, (((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) ^ 2)
-          * Real.sqrt (∫ ξ : Space 3, ((1 + ‖ξ‖ ^ 2) * ‖(𝓕 f) ξ‖) ^ 2) := h11
-    _ ≤ Real.sqrt (∫ ξ : Space 3, (((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) ^ 2)
-          * (Real.sqrt 2 * Real.sqrt (∫ ξ : Space 3, ‖(𝓕 f) ξ‖ ^ 2)
-            + Real.sqrt 2 * Real.sqrt (∫ ξ : Space 3, ‖ξ‖ ^ 4 * ‖(𝓕 f) ξ‖ ^ 2)) :=
-        mul_le_mul_of_nonneg_left h13 (Real.sqrt_nonneg _)
-    _ = _ := by rw [hpl, hmom]; ring
+    have hp : 0 < (2 * Real.pi * Constants.ℏ) ^ 2 :=
+      sq_pos_of_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) Constants.ℏ_pos)
+    apply (eq_div_iff hp.ne').mpr
+    exact (mul_comm _ _).trans (((congrArg (fun z => z * Real.sqrt _)
+      (Real.sqrt_sq hp.le).symm).trans (Real.sqrt_mul (sq_nonneg _) _).symm).trans
+      (congrArg Real.sqrt (integral_normSq_weight_eq_momentumSq f)))
+  have halg (a b s x y : ℝ) :
+      a * (b * x + b * (y / s)) = a * b * x + a * b / s * y := by ring
+  exact (h11.trans (mul_le_mul_of_nonneg_left h13 (Real.sqrt_nonneg _))).trans_eq
+    (by rw [hpl, hmom]; exact halg _ _ _ _ _)
 
 /-- **Dilation L²-scaling:** `∫ ‖u(R·x)‖² = R⁻³·∫ ‖u‖²` for `R > 0` on `ℝ³`. The change-of-variables
 `x ↦ R·x` with Jacobian `R⁻³` (`Measure.integral_comp_smul`, `dim 3`). Foundation of the Kato scaling
@@ -460,9 +458,11 @@ lemma memLp_two_oneAddTNormSq_inv {t : ℝ} (ht : 0 < t) :
     MemLp (fun ξ : Space 3 => ((1 + t * ‖ξ‖ ^ 2)⁻¹ : ℝ)) 2 volume := by
   have hst : Real.sqrt t ≠ 0 := (Real.sqrt_pos.mpr ht).ne'
   have hcont : Continuous (fun ξ : Space 3 => ((1 + t * ‖ξ‖ ^ 2)⁻¹ : ℝ)) :=
-    Continuous.inv₀ (by fun_prop) (fun ξ => (by positivity : (0 : ℝ) < 1 + t * ‖ξ‖ ^ 2).ne')
+    Continuous.inv₀ (f := fun ξ : Space 3 => 1 + t * ‖ξ‖ ^ 2) (by fun_prop)
+      (fun ξ => (by positivity : (0 : ℝ) < 1 + t * ‖ξ‖ ^ 2).ne')
   have hcont0 : Continuous (fun ξ : Space 3 => ((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) :=
-    Continuous.inv₀ (by fun_prop) (fun ξ => (by positivity : (0 : ℝ) < 1 + ‖ξ‖ ^ 2).ne')
+    Continuous.inv₀ (f := fun ξ : Space 3 => 1 + ‖ξ‖ ^ 2) (by fun_prop)
+      (fun ξ => (by positivity : (0 : ℝ) < 1 + ‖ξ‖ ^ 2).ne')
   have hg2 : Integrable (fun η : Space 3 => (((1 + ‖η‖ ^ 2)⁻¹ : ℝ)) ^ 2) := by
     have h := memLp_two_oneAddNormSq_inv
     rwa [memLp_two_iff_integrable_sq hcont0.aestronglyMeasurable] at h
@@ -551,26 +551,24 @@ lemma norm_sup_le_kinetic_t (f : 𝓢(Space 3, ℂ)) {t : ℝ} (ht : 0 < t) (x :
   have hmom : Real.sqrt (∫ ξ : Space 3, ‖ξ‖ ^ 4 * ‖(𝓕 f) ξ‖ ^ 2)
       = Real.sqrt (∫ y : Space 3, ‖(∑ i, momentumCLM i (momentumCLM i f)) y‖ ^ 2)
         / (2 * Real.pi * Constants.ℏ) ^ 2 := by
-    have hℏ := Constants.ℏ_pos
-    rw [eq_div_iff (by positivity : (2 * Real.pi * Constants.ℏ) ^ 2 ≠ 0),
-      ← integral_normSq_weight_eq_momentumSq f, Real.sqrt_mul (by positivity),
-      Real.sqrt_sq (by positivity)]
-    ring
-  calc ‖f x‖
-      ≤ Real.sqrt (∫ ξ : Space 3, (((1 + t * ‖ξ‖ ^ 2)⁻¹ : ℝ)) ^ 2)
-          * Real.sqrt (∫ ξ : Space 3, ((1 + t * ‖ξ‖ ^ 2) * ‖(𝓕 f) ξ‖) ^ 2) := h11
-    _ ≤ Real.sqrt (∫ ξ : Space 3, (((1 + t * ‖ξ‖ ^ 2)⁻¹ : ℝ)) ^ 2)
-          * (Real.sqrt 2 * Real.sqrt (∫ ξ : Space 3, ‖(𝓕 f) ξ‖ ^ 2)
-            + Real.sqrt 2 * t * Real.sqrt (∫ ξ : Space 3, ‖ξ‖ ^ 4 * ‖(𝓕 f) ξ‖ ^ 2)) :=
-        mul_le_mul_of_nonneg_left h13 (Real.sqrt_nonneg _)
-    _ = _ := by rw [hpl, hmom]; ring
+    have hp : 0 < (2 * Real.pi * Constants.ℏ) ^ 2 :=
+      sq_pos_of_pos (mul_pos (mul_pos zero_lt_two Real.pi_pos) Constants.ℏ_pos)
+    apply (eq_div_iff hp.ne').mpr
+    exact (mul_comm _ _).trans (((congrArg (fun z => z * Real.sqrt _)
+      (Real.sqrt_sq hp.le).symm).trans (Real.sqrt_mul (sq_nonneg _) _).symm).trans
+      (congrArg Real.sqrt (integral_normSq_weight_eq_momentumSq f)))
+  have halg (a b t s x y : ℝ) :
+      a * (b * x + b * t * (y / s)) = a * b * x + a * b * t / s * y := by ring
+  exact (h11.trans (mul_le_mul_of_nonneg_left h13 (Real.sqrt_nonneg _))).trans_eq
+    (by rw [hpl, hmom]; exact halg _ _ _ _ _ _)
 
 /-- **The sup-norm constant `C₀² = ∫((1+‖ξ‖²)⁻¹)²` is strictly positive** — the integrand is everywhere
 positive and integrable (W3-2a), and `volume (ℝ³) ≠ 0`. Needed so the ε-trick can divide by `C₀`. -/
 lemma integral_weightInv_sq_pos : 0 < ∫ ξ : Space 3, (((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) ^ 2 := by
   have hint : Integrable (fun ξ : Space 3 => (((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) ^ 2) := by
     have hcont : Continuous (fun ξ : Space 3 => ((1 + ‖ξ‖ ^ 2)⁻¹ : ℝ)) :=
-      Continuous.inv₀ (by fun_prop) (fun ξ => (by positivity : (0 : ℝ) < 1 + ‖ξ‖ ^ 2).ne')
+      Continuous.inv₀ (f := fun ξ : Space 3 => 1 + ‖ξ‖ ^ 2) (by fun_prop)
+      (fun ξ => (by positivity : (0 : ℝ) < 1 + ‖ξ‖ ^ 2).ne')
     have h := memLp_two_oneAddNormSq_inv
     rwa [memLp_two_iff_integrable_sq hcont.aestronglyMeasurable] at h
   rw [integral_pos_iff_support_of_nonneg (fun ξ => by positivity) hint]
@@ -1910,8 +1908,10 @@ lemma coulombTerm_relbound_enn {N : ℕ} (iₑ : Fin N)
   have hKm : Measurable K := by
     rw [hK]; simp_rw [kineticSq_fiberSchwartz]; exact measurable_fiber_lintegral iₑ _
   have hMm : Measurable M := measurable_fiber_lintegral iₑ u
-  have hAm : AEMeasurable (fun z => ENNReal.ofReal ε * (K z) ^ (1 / 2 : ℝ)) := by fun_prop
-  have hBm : AEMeasurable (fun z => ENNReal.ofReal C * (M z) ^ (1 / 2 : ℝ)) := by fun_prop
+  have hAm : AEMeasurable (fun z => ENNReal.ofReal ε * (K z) ^ (1 / 2 : ℝ)) :=
+    ((hKm.pow_const (1 / 2 : ℝ)).const_mul _).aemeasurable
+  have hBm : AEMeasurable (fun z => ENNReal.ofReal C * (M z) ^ (1 / 2 : ℝ)) :=
+    ((hMm.pow_const (1 / 2 : ℝ)).const_mul _).aemeasurable
   calc (∫⁻ x : Space (3 * N),
           (ENNReal.ofReal (‖electronPos x iₑ - Rf (molecularSplitMap iₑ x).2‖⁻¹ * ‖u x‖)) ^ 2) ^ (1 / 2 : ℝ)
       = (∫⁻ z, ∫⁻ y : Space 3,
@@ -1967,16 +1967,15 @@ spectator input). Supplies the `hRf` hypothesis for the e-e instance of `coulomb
 lemma measurable_otherElectronPos {N : ℕ} (i j : Fin N) (hij : i ≠ j) :
     Measurable (otherElectronPos i j hij) :=
   Space.mk_continuous.measurable.comp
-    (measurable_pi_lambda _ (fun _ => measurable_pi_apply _))
+    (Measurable.of_eval fun _ => measurable_pi_apply _)
 
-/-- **The `(1/2)`-power lower integral is exactly the `L²` seminorm `eLpNorm · 2`.** Bridges the raw
-`(∫⁻(ofReal‖g‖)²)^½` form of the per-term Coulomb bounds (`coulombTerm_relbound_enn`) into `eLpNorm`, where
+/-- **The raw lower integral gives the `L²` seminorm `eLpNorm'` for arbitrary functions.**
+For a.e. strongly measurable functions, this gives the `eLpNorm` used in the Coulomb bounds, where
 Mathlib's finite-sum Minkowski (`eLpNorm_sum_le`) and the `L²` Hilbert-norm identity live — the entry point
 for the finite-sum-over-terms and the operator-level relative bound. -/
 lemma lintegral_ofReal_normSq_rpow_eq_eLpNorm {d : ℕ} (g : Space d → ℂ) :
-    (∫⁻ x : Space d, (ENNReal.ofReal ‖g x‖) ^ 2) ^ (1 / 2 : ℝ) = eLpNorm g 2 volume := by
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (by norm_num) (by norm_num)]
-  simp only [ENNReal.toReal_ofNat]
+    (∫⁻ x : Space d, (ENNReal.ofReal ‖g x‖) ^ 2) ^ (1 / 2 : ℝ) = eLpNorm' g 2 volume := by
+  rw [eLpNorm'_eq_lintegral_eNorm]
   congr 1
   refine lintegral_congr fun x => ?_
   rw [ofReal_norm, ← ENNReal.rpow_natCast (‖g x‖ₑ) 2]
@@ -2001,10 +2000,19 @@ lemma coulombTerm_relbound_eLpNorm {N : ℕ} (iₑ : Fin N)
     eLpNorm (fun x => (‖electronPos x iₑ - Rf (molecularSplitMap iₑ x).2‖⁻¹ : ℝ) • u x) 2 volume
       ≤ ENNReal.ofReal ε * eLpNorm (fun x => (∑ m, momentumCLM m (momentumCLM m u)) x) 2 volume
         + ENNReal.ofReal C * eLpNorm (fun x => u x) 2 volume := by
-  rw [← lintegral_ofReal_normSq_rpow_eq_eLpNorm
-        (fun x => (‖electronPos x iₑ - Rf (molecularSplitMap iₑ x).2‖⁻¹ : ℝ) • u x),
-      ← lintegral_ofReal_normSq_rpow_eq_eLpNorm (fun x => (∑ m, momentumCLM m (momentumCLM m u)) x),
-      ← lintegral_ofReal_normSq_rpow_eq_eLpNorm (fun x => u x)]
+  have hR : Measurable (fun x ↦ Rf (molecularSplitMap iₑ x).2) :=
+    hRf.comp (measurable_snd.comp (molecularSplitEquiv iₑ).measurable)
+  have hV : AEStronglyMeasurable
+      (fun x ↦ (‖electronPos x iₑ - Rf (molecularSplitMap iₑ x).2‖⁻¹ : ℝ) • u x) volume :=
+    ((((electronPos_continuous iₑ).measurable.sub hR).norm.inv).smul
+      u.continuous.measurable).aestronglyMeasurable
+  have heq (g : Space (3 * N) → ℂ) (hg : AEStronglyMeasurable g volume) :
+      eLpNorm g 2 volume = (∫⁻ x, (ENNReal.ofReal ‖g x‖) ^ 2) ^ (1 / 2 : ℝ) := by
+    rw [eLpNorm_eq_eLpNorm' (by norm_num) (by norm_num) hg, ENNReal.toReal_ofNat,
+      lintegral_ofReal_normSq_rpow_eq_eLpNorm]
+  rw [heq _ hV,
+    heq _ (SchwartzMap.continuous (∑ m, momentumCLM m (momentumCLM m u))).aestronglyMeasurable,
+    heq _ u.continuous.aestronglyMeasurable]
   have hL : (fun x : Space (3 * N) => (ENNReal.ofReal
         ‖(‖electronPos x iₑ - Rf (molecularSplitMap iₑ x).2‖⁻¹ : ℝ) • u x‖) ^ 2)
       = fun x => (ENNReal.ofReal
@@ -2056,25 +2064,15 @@ lemma coulomb_relbound_nuclear {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) {ε 
       ≤ (∑ _i : Fin N, ∑ p ∈ nuclei, ENNReal.ofReal |p.2|)
         * (ENNReal.ofReal ε * eLpNorm (fun x => (∑ m, momentumCLM m (momentumCLM m u)) x) 2 volume
           + ENNReal.ofReal C * eLpNorm (fun x => u x) 2 volume) := by
-  have hmeas : ∀ (i : Fin N) (p : Space 3 × ℝ), AEStronglyMeasurable
-      (fun x : Space (3 * N) => (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x)) volume := by
-    intro i p
-    have heq : (fun x : Space (3 * N) => (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x))
-        = fun x => (-(p.2 : ℂ)) * ((↑(‖electronPos x i - p.1‖⁻¹) : ℂ) * u x) := by
-      funext x; rw [smul_eq_mul, Complex.real_smul]
-    rw [heq]
-    exact (((Complex.measurable_ofReal.comp (coulombTerm_measurable i p.1)).mul
-      (SchwartzMap.continuous u).measurable).const_mul _).aestronglyMeasurable
   have key : (fun x : Space (3 * N) => ∑ i : Fin N, ∑ p ∈ nuclei,
         (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x))
       = ∑ i : Fin N, ∑ p ∈ nuclei,
         (fun x : Space (3 * N) => (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x)) := by
     funext x; simp only [Finset.sum_apply]
   rw [key, Finset.sum_mul]
-  refine le_trans (eLpNorm_sum_le (fun i _ => Finset.aestronglyMeasurable_sum _
-    (fun p _ => hmeas i p)) one_le_two) (Finset.sum_le_sum fun i _ => ?_)
+  refine le_trans (eLpNorm_sum_le one_le_two) (Finset.sum_le_sum fun i _ => ?_)
   rw [Finset.sum_mul]
-  refine le_trans (eLpNorm_sum_le (fun p _ => hmeas i p) one_le_two) (Finset.sum_le_sum fun p _ => ?_)
+  refine le_trans (eLpNorm_sum_le one_le_two) (Finset.sum_le_sum fun p _ => ?_)
   have h := coulombTerm_relbound_eLpNorm_smul i (fun _ => p.1) measurable_const (-p.2) hε hC hbound u
   rwa [abs_neg, Complex.ofReal_neg] at h
 
@@ -2095,25 +2093,15 @@ lemma coulomb_relbound_ee {N : ℕ} {ε C : ℝ} (hε : 0 ≤ ε) (hC : 0 ≤ C)
       ≤ (∑ i : Fin N, ∑ _j ∈ Finset.univ.filter (i < ·), (1 : ENNReal))
         * (ENNReal.ofReal ε * eLpNorm (fun x => (∑ m, momentumCLM m (momentumCLM m u)) x) 2 volume
           + ENNReal.ofReal C * eLpNorm (fun x => u x) 2 volume) := by
-  have hmeas : ∀ (i j : Fin N), AEStronglyMeasurable
-      (fun x : Space (3 * N) => (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x)) volume := by
-    intro i j
-    have heq : (fun x : Space (3 * N) => (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x))
-        = fun x => (1 : ℂ) * ((↑(‖electronPos x i - electronPos x j‖⁻¹) : ℂ) * u x) := by
-      funext x; rw [smul_eq_mul, Complex.real_smul]
-    rw [heq]
-    exact (((Complex.measurable_ofReal.comp (coulombTermRel_measurable i j)).mul
-      (SchwartzMap.continuous u).measurable).const_mul _).aestronglyMeasurable
   have key : (fun x : Space (3 * N) => ∑ i : Fin N, ∑ j ∈ Finset.univ.filter (i < ·),
         (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x))
       = ∑ i : Fin N, ∑ j ∈ Finset.univ.filter (i < ·),
         (fun x : Space (3 * N) => (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x)) := by
     funext x; simp only [Finset.sum_apply]
   rw [key, Finset.sum_mul]
-  refine le_trans (eLpNorm_sum_le (fun i _ => Finset.aestronglyMeasurable_sum _
-    (fun j _ => hmeas i j)) one_le_two) (Finset.sum_le_sum fun i _ => ?_)
+  refine le_trans (eLpNorm_sum_le one_le_two) (Finset.sum_le_sum fun i _ => ?_)
   rw [Finset.sum_mul]
-  refine le_trans (eLpNorm_sum_le (fun j _ => hmeas i j) one_le_two) (Finset.sum_le_sum fun j hj => ?_)
+  refine le_trans (eLpNorm_sum_le one_le_two) (Finset.sum_le_sum fun j hj => ?_)
   have hij : i ≠ j := ne_of_lt (Finset.mem_filter.mp hj).2
   have h := coulombTerm_relbound_eLpNorm_smul i (otherElectronPos i j hij)
     (measurable_otherElectronPos i j hij) 1 hε hC hbound u
@@ -2138,35 +2126,6 @@ lemma coulomb_relbound_schwartz {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) {ε
           + ∑ i : Fin N, ∑ _j ∈ Finset.univ.filter (i < ·), (1 : ENNReal))
         * (ENNReal.ofReal ε * eLpNorm (fun x => (∑ m, momentumCLM m (momentumCLM m u)) x) 2 volume
           + ENNReal.ofReal C * eLpNorm (fun x => u x) 2 volume) := by
-  have hNmeas : AEStronglyMeasurable (fun x : Space (3 * N) => ∑ i : Fin N, ∑ p ∈ nuclei,
-      (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x)) volume := by
-    rw [show (fun x : Space (3 * N) => ∑ i : Fin N, ∑ p ∈ nuclei,
-          (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x))
-        = ∑ i : Fin N, ∑ p ∈ nuclei,
-          fun x : Space (3 * N) => (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x)
-        from by funext x; simp only [Finset.sum_apply]]
-    refine Finset.aestronglyMeasurable_sum _ fun i _ => Finset.aestronglyMeasurable_sum _ fun p _ => ?_
-    have heq : (fun x : Space (3 * N) => (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x))
-        = fun x => (-(p.2 : ℂ)) * ((↑(‖electronPos x i - p.1‖⁻¹) : ℂ) * u x) := by
-      funext x; rw [smul_eq_mul, Complex.real_smul]
-    rw [heq]
-    exact (((Complex.measurable_ofReal.comp (coulombTerm_measurable i p.1)).mul
-      (SchwartzMap.continuous u).measurable).const_mul _).aestronglyMeasurable
-  have hEmeas : AEStronglyMeasurable (fun x : Space (3 * N) => ∑ i : Fin N,
-      ∑ j ∈ Finset.univ.filter (i < ·),
-      (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x)) volume := by
-    rw [show (fun x : Space (3 * N) => ∑ i : Fin N, ∑ j ∈ Finset.univ.filter (i < ·),
-          (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x))
-        = ∑ i : Fin N, ∑ j ∈ Finset.univ.filter (i < ·),
-          fun x : Space (3 * N) => (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x)
-        from by funext x; simp only [Finset.sum_apply]]
-    refine Finset.aestronglyMeasurable_sum _ fun i _ => Finset.aestronglyMeasurable_sum _ fun j _ => ?_
-    have heq : (fun x : Space (3 * N) => (1 : ℂ) • ((‖electronPos x i - electronPos x j‖⁻¹ : ℝ) • u x))
-        = fun x => (1 : ℂ) * ((↑(‖electronPos x i - electronPos x j‖⁻¹) : ℂ) * u x) := by
-      funext x; rw [smul_eq_mul, Complex.real_smul]
-    rw [heq]
-    exact (((Complex.measurable_ofReal.comp (coulombTermRel_measurable i j)).mul
-      (SchwartzMap.continuous u).measurable).const_mul _).aestronglyMeasurable
   have hdecomp : (fun x : Space (3 * N) => (↑(molecularCoulombPotential nuclei x) : ℂ) * u x)
       = (fun x => ∑ i : Fin N, ∑ p ∈ nuclei, (-(p.2 : ℂ)) • ((‖electronPos x i - p.1‖⁻¹ : ℝ) • u x))
         + fun x => ∑ i : Fin N, ∑ j ∈ Finset.univ.filter (i < ·),
@@ -2177,7 +2136,7 @@ lemma coulomb_relbound_schwartz {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) {ε
       Complex.ofReal_mul, Complex.ofReal_inv, one_mul, neg_mul, add_mul,
       Finset.sum_mul, Finset.sum_neg_distrib, mul_assoc]
   rw [hdecomp, add_mul]
-  exact le_trans (eLpNorm_add_le hNmeas hEmeas one_le_two)
+  exact le_trans (eLpNorm_add_le one_le_two)
     (add_le_add (coulomb_relbound_nuclear nuclei hε hC hbound u)
       (coulomb_relbound_ee hε hC hbound u))
 
@@ -2211,8 +2170,7 @@ is `{ψ | V•ψ ∈ L²}`). Crucially this uses the finite-sum relative bound (
 growth, so the generic `mulOperator_domain_ge_of_hasTemperateGrowth` does not apply. -/
 lemma memLp_molecular_coulomb {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) (u : 𝓢(Space (3 * N), ℂ)) :
     MemLp (fun x => (↑(molecularCoulombPotential nuclei x) : ℂ) * u x) 2 volume := by
-  refine ⟨((Complex.measurable_ofReal.comp (molecularCoulombPotential_measurable nuclei)).mul
-    (SchwartzMap.continuous u).measurable).aestronglyMeasurable, ?_⟩
+  rw [memLp_iff]
   obtain ⟨C, hC0, hbound⟩ := exists_coulomb_relbound_center (by norm_num : (0 : ℝ) < 1)
   refine lt_of_le_of_lt (coulomb_relbound_schwartz nuclei (by norm_num) hC0 hbound u) ?_
   refine ENNReal.mul_lt_top ?_ ?_
@@ -2220,8 +2178,8 @@ lemma memLp_molecular_coulomb {N : ℕ} (nuclei : Finset (Space 3 × ℝ)) (u : 
       fun p _ => ENNReal.ofReal_lt_top, ENNReal.sum_lt_top.mpr fun i _ => ENNReal.sum_lt_top.mpr
       fun j _ => ENNReal.one_lt_top⟩
   · exact ENNReal.add_lt_top.mpr ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (SchwartzMap.memLp _ 2 volume).2, ENNReal.mul_lt_top ENNReal.ofReal_lt_top
-      (SchwartzMap.memLp u 2 volume).2⟩
+      (SchwartzMap.memLp _ 2 volume).eLpNorm_lt_top, ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+      (SchwartzMap.memLp u 2 volume).eLpNorm_lt_top⟩
 
 open QuantumMechanics SpaceDHilbertSpace in
 /-- **Kinetic operator norm on a Schwartz vector.** `‖kineticOperator (schwartzEquiv u)‖ =
@@ -2301,8 +2259,8 @@ lemma coulomb_relbound_schwartz_real {N : ℕ} (nuclei : Finset (Space 3 × ℝ)
         * (ε * (eLpNorm (fun x => (∑ i, momentumCLM i (momentumCLM i u)) x) 2 volume).toReal
           + C * (eLpNorm (fun x => u x) 2 volume).toReal) := by
   have hKfin : eLpNorm (fun x => (∑ i, momentumCLM i (momentumCLM i u)) x) 2 volume ≠ ⊤ :=
-    (SchwartzMap.memLp _ 2 volume).2.ne
-  have hMfin : eLpNorm (fun x => u x) 2 volume ≠ ⊤ := (SchwartzMap.memLp u 2 volume).2.ne
+    (SchwartzMap.memLp _ 2 volume).eLpNorm_ne_top
+  have hMfin : eLpNorm (fun x => u x) 2 volume ≠ ⊤ := (SchwartzMap.memLp u 2 volume).eLpNorm_ne_top
   have hCtotfin : ((∑ _i : Fin N, ∑ p ∈ nuclei, ENNReal.ofReal |p.2|)
       + ∑ i : Fin N, ∑ _j ∈ Finset.univ.filter (i < ·), (1 : ENNReal)) ≠ ⊤ :=
     (ENNReal.add_lt_top.mpr ⟨ENNReal.sum_lt_top.mpr fun i _ => ENNReal.sum_lt_top.mpr

@@ -104,7 +104,7 @@ theorem cliffordT_v4_witness_from_accPt
         rw [← Matrix.star_eq_inv, Matrix.specialUnitaryGroup.coe_star]
       rw [h_inv_val]
       rw [← expAmbient_unitary_conj hg_unitary]
-      congr 1
+      apply congrArg
       rw [hX₂_def]
       rw [show g.val * (((t : ℝ) : ℂ) • X₁) * star g.val
             = ((t : ℝ) : ℂ) • (g.val * X₁ * star g.val) from by
@@ -139,7 +139,7 @@ theorem cliffordT_v4_witness_from_accPt
         rw [← Matrix.star_eq_inv, Matrix.specialUnitaryGroup.coe_star]
       rw [h_inv_val]
       rw [← expAmbient_unitary_conj hg_unitary]
-      congr 1
+      apply congrArg
       rw [hX₂_def]
       rw [show g.val * (((t : ℝ) : ℂ) • X₁) * star g.val
             = ((t : ℝ) : ℂ) • (g.val * X₁ * star g.val) from by

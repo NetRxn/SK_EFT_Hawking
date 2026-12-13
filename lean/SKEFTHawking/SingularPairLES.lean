@@ -139,21 +139,31 @@ theorem connecting_ker_le (n : ℕ) :
   rw [hbe]
   exact LinearMap.mem_range_self _ e
 
+private noncomputable def descSurjective {A B C : Type} [AddCommGroup A] [AddCommGroup B]
+    [AddCommGroup C] [Module (ZMod 2) A] [Module (ZMod 2) B] [Module (ZMod 2) C]
+    (f : A →ₗ[ZMod 2] B) (g : A →ₗ[ZMod 2] C)
+    (hf : Function.Surjective f) (hg : LinearMap.ker f ≤ LinearMap.ker g) :
+    {h : B →ₗ[ZMod 2] C // ∀ a, h (f a) = g a} :=
+  ⟨f.liftOfSurjective hf ⟨g, hg⟩, fun _ ↦ LinearMap.equivOfSurjective_apply hf hg⟩
+
+private noncomputable def connectingData (n : ℕ) :
+    {h : RelativeHomology S (n + 1) →ₗ[ZMod 2] Homology (sub S) n //
+      ∀ c, h (relCycleToHom S n c) = connectingLift S n c} :=
+  (descSurjective (A := ↥(relCycleLift S n)) (B := RelativeHomology S (n + 1))
+    (C := Homology (sub S) n) (relCycleToHom S n) (connectingLift S n)
+    (relCycleToHom_surjective S n) (connecting_ker_le S n))
+
 /-- **The connecting homomorphism** `δ : Hₙ₊₁(X,S) → Hₙ(S)`, `[c] ↦ [∂c]` — descends `connectingLift`
 through the surjection `relCycleToHom` (`connecting_ker_le` is the snake-lemma well-definedness). -/
 noncomputable def connecting (n : ℕ) :
     RelativeHomology S (n + 1) →ₗ[ZMod 2] Homology (sub S) n :=
-  (Submodule.liftQ (LinearMap.ker (relCycleToHom S n)) (connectingLift S n)
-    (connecting_ker_le S n)).comp
-    (LinearMap.quotKerEquivOfSurjective (relCycleToHom S n)
-      (relCycleToHom_surjective S n)).symm.toLinearMap
+  (connectingData S n).1
 
 /-- The connecting map computes as `[c] ↦ [∂c]`: on the class of a lift-chain `c ∈ Z_n` it is
 `[boundaryExtract c]`. -/
 theorem connecting_relCycleToHom (n : ℕ) (c : relCycleLift S n) :
     connecting S n (relCycleToHom S n c) = connectingLift S n c := by
-  rw [connecting, LinearMap.comp_apply, LinearEquiv.coe_coe,
-    LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
+  exact (connectingData S n).2 c
 
 /-! ## §3. The induced maps `i_* : Hₙ(S) → Hₙ(X)` and `j_* : Hₙ(X) → Hₙ(X,S)` -/
 
@@ -203,10 +213,7 @@ noncomputable def homProj (n : ℕ) : Homology X n →ₗ[ZMod 2] RelativeHomolo
   Submodule.mapQ _ _
     (LinearMap.restrict (Submodule.mkQ (subspaceChains S n))
       (fun z hz => relMk_mem_relCycles S n z hz))
-    (fun z hz => by
-      rw [Submodule.mem_comap]
-      show RelativeChain.mk S n (z : SingularChain X n) ∈ relBoundaries S n
-      exact relMk_mem_relBoundaries S n z hz)
+    (fun z hz => relMk_mem_relBoundaries S n z hz)
 
 @[simp] theorem homIncl_mk (n : ℕ) (z : cycles (sub S) n) :
     homIncl S n (Homology.mk (sub S) n z)

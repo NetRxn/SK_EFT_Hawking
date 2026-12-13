@@ -57,7 +57,7 @@ def psdCarrierCone : PointedCone ℝ (HermCarrier ι) where
     show ((c • A).toSA.1).PosSemidef
     have h : (c • A).toSA.1 = ((c : ℝ) : ℂ) • A.toSA.1 := by
       rw [← Nonneg.coe_smul c A, smul_toSA, selfAdjoint.val_smul]
-      ext i j; simp [Matrix.smul_apply, Complex.real_smul]
+      ext i j; simp only [Matrix.smul_apply, Complex.real_smul, smul_eq_mul]
     rw [h]; exact hA.smul (by rw [Complex.zero_le_real]; exact c.2)
 
 /-- The PSD set is closed in the carrier topology (preimage of the closed matrix PSD set under the
@@ -81,9 +81,9 @@ theorem convex_psdSet : Convex ℝ {A : HermCarrier ι | A.toSA.1.PosSemidef} :=
   rw [add_toSA, smul_toSA, smul_toSA, AddSubgroup.coe_add, selfAdjoint.val_smul,
     selfAdjoint.val_smul]
   have e1 : a • A.toSA.1 = ((a : ℂ)) • A.toSA.1 := by
-    ext i j; simp [Matrix.smul_apply, Complex.real_smul]
+    ext i j; simp only [Matrix.smul_apply, Complex.real_smul, smul_eq_mul]
   have e2 : b • B.toSA.1 = ((b : ℂ)) • B.toSA.1 := by
-    ext i j; simp [Matrix.smul_apply, Complex.real_smul]
+    ext i j; simp only [Matrix.smul_apply, Complex.real_smul, smul_eq_mul]
   rw [e1, e2]
   exact (hA.smul (by rw [Complex.zero_le_real]; exact ha)).add
     (hB.smul (by rw [Complex.zero_le_real]; exact hb))

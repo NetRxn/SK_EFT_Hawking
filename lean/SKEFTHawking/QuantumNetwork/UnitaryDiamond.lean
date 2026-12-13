@@ -55,7 +55,7 @@ theorem traceNorm_eq_physlib (A : Matrix ι ι ℂ) : traceNorm A = Matrix.trace
   rw [Matrix.traceNorm_eq_sum_singularValues]
   unfold traceNorm traceNormOf singularValues
   refine Finset.sum_congr rfl fun i _ => ?_
-  congr 1
+  apply congrArg Real.sqrt
   exact congrFun (eigenvalues_congr _ _ (by rw [Matrix.conjTranspose_conjTranspose])) i
 
 /-- **Trace-norm subadditivity (general matrices):** `‖A + B‖₁ ≤ ‖A‖₁ + ‖B‖₁`

@@ -149,7 +149,7 @@ theorem mirsky_of_wielandt_frame {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (
     (Hframe : ∀ {k : ℕ} (s : Fin k → ℕ) (hs : ∀ r, s r < Fintype.card ι),
       ∃ w : Fin k → EuclideanSpace ℂ ι, Orthonormal ℂ w ∧
         (∀ r, w r ∈ Submodule.span ℂ
-          (⇑((isHermitian_iff_isSymmetric.1 hA).eigenvectorBasis finrank_euclideanSpace) ''
+          (⇑((isSymmetric_toEuclideanLin_iff.mpr hA).eigenvectorBasis finrank_euclideanSpace) ''
             ({i : Fin (Fintype.card ι) | (i : ℕ) ≤ s r} : Set (Fin (Fintype.card ι))))) ∧
         ∑ r, RCLike.re (inner ℂ (w r) (toEuclideanLin B (w r)))
           ≤ ∑ r, hB.eigenvalues₀ ⟨s r, hs r⟩) :
@@ -159,8 +159,9 @@ theorem mirsky_of_wielandt_frame {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (
     fun r => ((S.orderEmbOfFin (rfl : S.card = S.card)) r : Fin (Fintype.card ι)).val with hs_def
   have hs : ∀ r, s r < Fintype.card ι := fun r => (S.orderEmbOfFin rfl r).isLt
   obtain ⟨w, hw, hwflag, hB3⟩ := Hframe s hs
-  have hLid := lidskii_of_frame (isHermitian_iff_isSymmetric.1 hA) (isHermitian_iff_isSymmetric.1 hB)
-    finrank_euclideanSpace hs hw hwflag hB3
+  have hAs := isSymmetric_toEuclideanLin_iff.mpr hA
+  have hBs := isSymmetric_toEuclideanLin_iff.mpr hB
+  have hLid := lidskii_of_frame hAs hBs finrank_euclideanSpace hs hw hwflag hB3
   -- positions reindex: a sum over the sorted tuple `s` = a sum over the subset `S`
   have reidx : ∀ (g : Fin (Fintype.card ι) → ℝ),
       (∑ r : Fin S.card, g ⟨s r, hs r⟩) = ∑ i ∈ S, g i := by
@@ -169,10 +170,9 @@ theorem mirsky_of_wielandt_frame {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (
     rw [Finset.sum_map]
     rfl
   -- the `A − B` operator term: `eigenvalues (toEuclideanLin A − toEuclideanLin B) = λ↓(A−B)`
-  have hCbridge : ((isHermitian_iff_isSymmetric.1 hA).sub (isHermitian_iff_isSymmetric.1 hB)).eigenvalues
-      finrank_euclideanSpace = hC.eigenvalues₀ := by
-    show ((isHermitian_iff_isSymmetric.1 hA).sub (isHermitian_iff_isSymmetric.1 hB)).eigenvalues
-        finrank_euclideanSpace = (isHermitian_iff_isSymmetric.1 hC).eigenvalues finrank_euclideanSpace
+  have hCbridge : (hAs.sub hBs).eigenvalues finrank_euclideanSpace = hC.eigenvalues₀ := by
+    show (hAs.sub hBs).eigenvalues finrank_euclideanSpace =
+      (isSymmetric_toEuclideanLin_iff.mpr hC).eigenvalues finrank_euclideanSpace
     congr 1
     rw [map_sub]
   have key : ∑ i ∈ S, hA.eigenvalues₀ i
