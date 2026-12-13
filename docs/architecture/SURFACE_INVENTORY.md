@@ -213,7 +213,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.AXIOM_METADATA` | 10 |
 | `constants.HYPOTHESIS_REGISTRY` | 48 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
-| `constants.KERNEL_NOGO_REGISTRY` | 61 |
+| `constants.KERNEL_NOGO_REGISTRY` | 63 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 0 |
 | `provenance.PARAMETER_PROVENANCE` | 211 |

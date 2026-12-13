@@ -5543,6 +5543,43 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670420862',
     },
+    'spin4-source-commuting-internal-axes': {
+        'fork_id': 'spin4-source-commuting-internal-axes',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.Spin4VectorCarrier.source_commutative_of_injective',
+            'SKEFTHawking.ADW.Spin4VectorCarrier.source_skew_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'A faithful nonabelian linear group or a nonzero skew generator can commute with '
+            'all four vector-plus-adjoint source generators on the same ten real axes. False. '
+            'The commutant is scalar on each of the vector and two adjoint blocks.'
+        ),
+        'scope_limit': (
+            'This tests the specified 4+3+3 action. The doubled vector action admits a nonzero '
+            'commuting skew map. Other matter spaces are not excluded.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/280',
+    },
+    'spin4-source-independent-hypercharge': {
+        'fork_id': 'spin4-source-independent-hypercharge',
+        'backing_theorems': [
+            'SKEFTHawking.Spin10.Exterior.source_charge_obstruction',
+            'SKEFTHawking.Spin10.Exterior.charged_entry',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'The four specified source generators on the even exterior sector can all commute '
+            'with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. '
+            'False for every axis order. Hypercharge has the visible fifteen as its image, '
+            'while some combined generator mixes a charged blade into the neutral line.'
+        ),
+        'scope_limit': (
+            'The catalogue and action are inputs. An enlarged symmetry with charge-changing '
+            'generators or a distinct matter factor remains possible.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/280',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
