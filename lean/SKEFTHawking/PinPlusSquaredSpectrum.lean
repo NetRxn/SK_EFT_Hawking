@@ -6,7 +6,7 @@ import SKEFTHawking.PinPlusSpectralResponse
 Metlitski, arXiv:1510.05663, Appendix D, equations (D13)–(D16).
 Work on an algebraic space of modes stable under the operator and chirality.
 For the shifted square we subtract the constant 1/4, leaving D² + D.
-The block dimensions, finite rank, spectral gap (or algebraic span) and antipodal action on each block
+The block dimensions, spectral gap (or algebraic span) and antipodal action on each block
 are geometric inputs. We do not assume the ranks of the individual branches.
 -/
 
@@ -141,34 +141,42 @@ theorem branches_span (span : (⨆ n, block D n) = ⊤) :
     | succ n => exact le_iSup_of_le n le_sup_left
   · exact le_iSup_of_le n le_sup_right
 
-variable (finite : ∀ n, Module.Finite ℂ (block D n))
-    (dims : ∀ n, (finrank ℂ (block D n) : ℝ) =
+variable (dims : ∀ n, (finrank ℂ (block D n) : ℝ) =
       2 / 3 * (n + 1 : ℝ) * (n + 2 : ℝ) * (2 * n + 3 : ℝ))
 
-include hJ finite dims in
+include dims in
+/-- Positive block dimensions rule out infinite rank, whose natural finrank would be zero. -/
+theorem finite_block (n : ℕ) : Module.Finite ℂ (block D n) := by
+  apply Module.finite_of_finrank_pos
+  have h : (0 : ℝ) < finrank ℂ (block D n) := by
+    rw [dims n]
+    positivity
+  exact_mod_cast h
+
+include hJ dims in
 /-- Recover the negative branch without a separately supplied base multiplicity. -/
 theorem neg_rank (gap : Function.Injective (D * D + D)) (n : ℕ) :
     (finrank ℂ (neg D n) : ℝ) = PinPlusSpectralResponse.multiplicity n := by
   induction n with
   | zero =>
     have h := dims 0
-    rw [rank_split D 0 (finite 0), no_first_positive D J hJ gap] at h
+    rw [rank_split D 0 (finite_block D dims 0), no_first_positive D J hJ gap] at h
     norm_num [PinPlusSpectralResponse.multiplicity] at h ⊢
     exact h
   | succ n ih =>
     have h := dims (n + 1)
-    rw [rank_split D _ (finite _), pair_rank D J hJ, Nat.cast_add, ih] at h
+    rw [rank_split D _ (finite_block D dims _), pair_rank D J hJ, Nat.cast_add, ih] at h
     unfold PinPlusSpectralResponse.multiplicity at h ⊢
     push_cast at h ⊢
     linear_combination h
 
-include hJ finite dims in
+include hJ dims in
 /-- The two branches at absolute value n+2 belong to adjacent blocks. -/
 theorem paired_ranks (gap : Function.Injective (D * D + D)) (n : ℕ) :
     (finrank ℂ (pos D (n + 1)) : ℝ) = PinPlusSpectralResponse.multiplicity n ∧
     (finrank ℂ (neg D n) : ℝ) = PinPlusSpectralResponse.multiplicity n := by
   rw [pair_rank D J hJ]
-  exact ⟨neg_rank D J hJ finite dims gap n, neg_rank D J hJ finite dims gap n⟩
+  exact ⟨neg_rank D J hJ dims gap n, neg_rank D J hJ dims gap n⟩
 
 private theorem parity_rank (P : Module.End ℂ V) (U : Submodule ℂ V) (s t : ℂ)
     (h : ∀ v ∈ U, P v = s • v) :
@@ -188,7 +196,7 @@ private theorem parity_rank (P : Module.End ℂ V) (U : Submodule ℂ V) (s t : 
         ((h v hv.1).symm.trans (mem_eigenspace_iff.mp hv.2)))
     rw [hd, finrank_bot]
 
-include hJ finite dims in
+include hJ dims in
 /-- Select one lift on the original space, taking the positive branch minus the negative
 branch. The parity assumption concerns whole squared blocks, before splitting by sign. -/
 theorem signed_rank (gap : Function.Injective (D * D + D)) (P : Module.End ℂ V)
@@ -199,7 +207,7 @@ theorem signed_rank (gap : Function.Injective (D * D + D)) (P : Module.End ℂ V
         signedMultiplicity l n := by
   have hp : pos D (n+1) ≤ block D (n+1) := by rw [split_block]; exact le_sup_left
   have hn : neg D n ≤ block D n := by rw [split_block]; exact le_sup_right
-  obtain ⟨a,b⟩ := paired_ranks D J hJ finite dims gap n
+  obtain ⟨a,b⟩ := paired_ranks D J hJ dims gap n
   rw [parity_rank P _ ((-1 : ℂ)^(n+1)) _ (fun v hv ↦ hP _ v (hp hv)),
     parity_rank P _ ((-1 : ℂ)^n) _ (fun v hv ↦ hP _ v (hn hv)), signedMultiplicity, pow_succ]
   rcases Nat.even_or_odd n with he | he <;> cases l <;>
