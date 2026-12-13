@@ -41,20 +41,88 @@ def _base_ref() -> str | None:
     return None
 
 
-def _changes(since: str | None) -> tuple[list[str], str]:
+def _changes(since: str | None) -> tuple[list[str], str, str]:
     # Two diffs preserve a staged change even if its working-tree copy was reverted.
     diff = ("diff", "--no-renames", "--name-only", "-z")
     paths = _paths(*diff, "--") | _paths(*diff, "--cached", "--")
     paths.update(_paths("ls-files", "--others", "--exclude-standard", "-z"))
     if paths and since is None:
-        return sorted(paths), "staged, unstaged and untracked changes"
+        return sorted(paths), "staged, unstaged and untracked changes", "HEAD"
     base = since or _base_ref()
     if base is None:
         raise ValueError("No integration ref found. Supply --since REF or --profile NAME.")
     commit = _git("rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").decode().strip()
     ancestor = _git("merge-base", commit, "HEAD").decode().strip()
     paths.update(_paths(*diff, ancestor, "HEAD", "--"))
-    return sorted(paths), f"changes since the merge base with {base}, plus local edits"
+    return sorted(paths), f"changes since the merge base with {base}, plus local edits", ancestor
+
+
+def _proof_metadata(source: bytes):
+    """Compare syntax without executing constants.py. Mask only known literal values."""
+    tree = ast.parse(source)
+    registry = ceiling = None
+    for node in tree.body:
+        if isinstance(node, ast.AnnAssign):
+            target = node.target
+        elif isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+        else:
+            continue
+        if not isinstance(target, ast.Name):
+            continue
+        if target.id == "KERNEL_NOGO_REGISTRY":
+            if registry is not None or not isinstance(node.value, ast.Dict):
+                raise ValueError("Ambiguous no-go registry")
+            for item in ast.walk(node.value):
+                if isinstance(item, ast.Dict):
+                    keys = {k.value for k in item.keys
+                            if isinstance(k, ast.Constant) and isinstance(k.value, str)}
+                    if len(keys) != len(item.keys):
+                        raise ValueError("Duplicate or dynamic registry key")
+            values = ast.literal_eval(node.value)
+            if not all(isinstance(v, dict) for v in values.values()):
+                raise ValueError("Expected literal registry records")
+            registry = [(k, ast.dump(v)) for k, v in zip(values, node.value.values)]
+        elif target.id == "NATIVE_DECIDE_DECL_CLOSURE_CEILING":
+            if ceiling is not None or not isinstance(node.value, ast.Constant):
+                raise ValueError("Ambiguous trust ceiling")
+            ceiling = node.value.value
+            if type(ceiling) is not int or ceiling < 0:
+                raise ValueError("Invalid trust ceiling")
+        else:
+            continue
+        node.value = ast.Constant(None)
+    if registry is None or ceiling is None:
+        raise ValueError("Missing proof metadata")
+    return ast.dump(tree), registry, ceiling
+
+
+def _proof_constants_only(paths, base, head=None):
+    """Only appended records and a non-increasing ceiling may bypass shared consumers."""
+    path = "src/core/constants.py"
+    if path not in paths:
+        return False
+    try:
+        before = _git("show", f"{base}:{path}")
+        if head is None:
+            # A staged scientific change can be hidden by an unstaged reversal.
+            revisions = [_git("show", f"HEAD:{path}"), _git("show", f":{path}"),
+                         (REPO / path).read_bytes()]
+        else:
+            revisions = [_git("show", f"{head}:{path}")]
+        syntax, records, limit = _proof_metadata(before)
+        changed = False
+        for source in revisions:
+            if source == before:
+                continue
+            other, newer, bound = _proof_metadata(source)
+            if other != syntax or newer[:len(records)] != records or bound > limit:
+                return False
+            changed |= len(newer) > len(records) or bound < limit
+            before, records, limit = source, newer, bound
+        return changed
+    except (OSError, SyntaxError, TypeError, ValueError, RecursionError):
+        return False
 
 
 def _tree_state() -> dict:
@@ -142,7 +210,8 @@ def main(argv: list[str] | None = None) -> int:
             raise ValueError("--since cannot narrow an explicit profile or the full backstop.")
         if args.merge_gate:
             candidate, paths = _merge_scope(args.since)
-            steps, notices = _plan(paths, merge=True)
+            steps, notices = _plan(paths, merge=True,
+                                   proof_constants=_proof_constants_only(paths, *candidate[1:]))
             if not steps:
                 raise ValueError("Explicit review required. No checks selected.")
             print("Scoped merge verification. Independent review is still required.")
@@ -154,14 +223,14 @@ def main(argv: list[str] | None = None) -> int:
             steps, notices = _plan([], args.profile)
             print("Requested workflows:", ", ".join(args.profile))
         else:
-            paths, basis = _changes(args.since)
+            paths, basis, base = _changes(args.since)
             print(f"Selecting from {basis} ({len(paths)} paths)")
             for path in paths:
                 print(f"  {path!r}")
             if not paths:
                 print("No changes detected. Choose --profile to verify a workflow explicitly.")
                 return 0
-            steps, notices = _plan(paths)
+            steps, notices = _plan(paths, proof_constants=_proof_constants_only(paths, base))
 
         commands = {}
         for label, args_list in steps:
