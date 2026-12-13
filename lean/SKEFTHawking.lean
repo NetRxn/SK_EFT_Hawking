@@ -5109,6 +5109,12 @@ import SKEFTHawking.PinPlusProjectiveDescent
 import SKEFTHawking.PinPlusProjectiveEight
 import SKEFTHawking.PinPlusSpinSource
 import SKEFTHawking.PinPlusRankZeroPhase
+import SKEFTHawking.PinPlusTorusCup
+import SKEFTHawking.PinPlusTorusRank
+import SKEFTHawking.PinPlusTorusSphere
+import SKEFTHawking.PinPlusTorusBasis
+import SKEFTHawking.PinPlusAlternating
+import SKEFTHawking.PinPlusTorusObstruction
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
 import SKEFTHawking.PinPlusTraceCapstoneCollarPair
 import SKEFTHawking.SingularSubdivisionPushNatural
