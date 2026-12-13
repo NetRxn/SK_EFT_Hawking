@@ -247469,6 +247469,32 @@
       "false_statement": "The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content \u2014 the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. FALSE (W-A gate ROUND 6, Fable, 2026-07-15, kernel-encoded \u2014 ROUND 6 OF THE DEFERRED-TIE PATTERN): GeoRealizationTied has NO tether to b.W (Q is an arbitrary compact-T2 TopCat \u2014 not a manifold, not in W). Consequences, kernel-checked: (1) CharPairBorRealized.transport \u2014 any realized witness transports VERBATIM to ANY bordism between the same ends; (2) isT2DataBordant_pinPlusCharPair_factors \u2014 the structured relation FACTORS as (\u2203 unstructured T2 bordism) \u2227 ends-only HasEndsRealization, so given a provider, hwu filters NOTHING at the relation level; (3) ktNonSplit_false_of_e8 \u2014 ONE mathematically-TRUE abstract hypothesis (E8MembraneRealization: a compact-T2 pair with the e\u2088-graph H\u2081-kernel \u2014 constructible as 8 RP\u00b2's + an arc tree + four 2-cells, only missing CW/MV machinery in-tree) reproduces the ENTIRE pre-flip refutation chain (8\u2022[RP\u2074] = 0, binders jointly unsatisfiable, addOrderOf \u2223 8). KTNonSplit is mathematically FALSE on the untethered shape; W-D binder discharge must NOT open on it (an apparent discharge = an error elsewhere). Positive gate evidence retained: idRealizationTied blocked ONLY by hlag (not_jointLagrangian_bot); the un-reversed in-tree doubling blocked by htaylor (unreversed_double_diag_not_taylorLeg); in-tree engines reach only homeo-graph/block-diagonal kernels (e\u2088 unreachable at the in-tree horizon) \u2014 the exploit needs the abstract-Q freedom, which is exactly what the tether removes. FROZEN ROUND-6 SPEC: (1) THE W-TETHER \u2014 CharPairBorRealized gains \u03b9W : C(Q, b.W) (honest form a closed embedding) with commuting glue (real.\u03b9, hom\u03c3/hom\u03c4, the ends' emb, b's boundary structure); (2) manifold discipline on Q (charted/dimension certificates \u2014 abstract compact-T2 admits CW pathologies); (3) provider-quantification fix (CharPairWProviderPinned's \u2200-all-bordisms wadm is likely UNINHABITABLE \u2014 pinned hwu is impossible on w\u2082(W) \u2260 0 bordisms \u2014 risking vacuity in BOTH directions; restrict to the op-bordism family actually consumed or per-op admissibility data). Then round-7 re-gate."
     },
     {
+      "id": "spin4-source-commuting-internal-axes",
+      "backing_theorems": [
+        "SKEFTHawking.ADW.Spin4VectorCarrier.source_commutative_of_injective",
+        "SKEFTHawking.ADW.Spin4VectorCarrier.source_skew_zero"
+      ],
+      "frontier_impact": 0,
+      "kernel_pure": false,
+      "registered": true,
+      "fork_id": "spin4-source-commuting-internal-axes",
+      "nogo_kind": "structural_forcing",
+      "false_statement": "A faithful nonabelian linear group or a nonzero skew generator can commute with all four vector-plus-adjoint source generators on the same ten real axes. False. The commutant is scalar on each of the vector and two adjoint blocks."
+    },
+    {
+      "id": "spin4-source-independent-hypercharge",
+      "backing_theorems": [
+        "SKEFTHawking.Spin10.Exterior.source_charge_obstruction",
+        "SKEFTHawking.Spin10.Exterior.charged_entry"
+      ],
+      "frontier_impact": 0,
+      "kernel_pure": false,
+      "registered": true,
+      "fork_id": "spin4-source-independent-hypercharge",
+      "nogo_kind": "refutation",
+      "false_statement": "The four specified source generators on the even exterior sector can all commute with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. False for every axis order. Hypercharge has the visible fifteen as its image, while some combined generator mixes a charged blade into the neutral line."
+    },
+    {
       "id": "SKEFTHawking.VestigialInflationNoGo.InflationParams.MPlRed_pos",
       "module": "SKEFTHawking.VestigialInflationNoGo",
       "frontier_impact": 7,
@@ -251814,8 +251840,8 @@
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 488,
-    "registered_obstructions": 61,
+    "obstruction_nodes": 490,
+    "registered_obstructions": 63,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 452,
       "TRUE:PROVED": 26810,

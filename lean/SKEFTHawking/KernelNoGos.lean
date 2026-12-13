@@ -999,6 +999,23 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    moment require separate evidence.
    backing: `punctured`
 
+62. `spin4-source-commuting-internal-axes` [structural_forcing]
+   A faithful nonabelian linear group or a nonzero skew generator can commute with all four
+   vector-plus-adjoint source generators on the same ten real axes. False. The commutant is scalar on each
+   of the vector and two adjoint blocks.
+   SCOPE LIMIT — This tests the specified 4+3+3 action. The doubled vector action admits a nonzero commuting
+   skew map. Other matter spaces are not excluded.
+   backing: `source_commutative_of_injective`, `source_skew_zero`
+
+63. `spin4-source-independent-hypercharge` [refutation]
+   The four specified source generators on the even exterior sector can all commute with catalogue
+   hypercharge after adding arbitrary visible-preserving backgrounds. False for every axis order.
+   Hypercharge has the visible fifteen as its image, while some combined generator mixes a charged blade
+   into the neutral line.
+   SCOPE LIMIT — The catalogue and action are inputs. An enlarged symmetry with charge-changing generators
+   or a distinct matter factor remains possible.
+   backing: `source_charge_obstruction`, `charged_entry`
+
 -/
 import SKEFTHawking.ADW.SharedPlane
 import SKEFTHawking.ADW.SimplicialChiralProbe
@@ -1059,6 +1076,8 @@ import SKEFTHawking.RokhlinArfNoGo
 import SKEFTHawking.SingularFaceLocalHomologyVanish
 import SKEFTHawking.SingularFacePieceDetect
 import SKEFTHawking.SphereProdGramPinRetire
+import SKEFTHawking.Spin4Hypercharge
+import SKEFTHawking.Spin4SourceCommutant
 import SKEFTHawking.Spin4VectorCarrier
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.SymTFTAudit.DrinfeldCenter
@@ -1529,5 +1548,17 @@ alias nogo_tip_reflection := SKEFTHawking.ADW.SharedPlane.tip_reflection
 
 /-- NO-GO [`strict-tip-partition-zero`] — do NOT re-derive. FALSE: In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, full canonical scalar source cutoff, a fixed observable map preserving one and integrable upper-triangle source coefficients, the identity and complete site product can give a positive semidefinite normalized pairing arbitrarily close to a real partition zero where the single-site numerator survives. Backing refutation: `SKEFTHawking.ADW.StrictTip.punctured`. -/
 alias nogo_punctured := SKEFTHawking.ADW.StrictTip.punctured
+
+/-- NO-GO [`spin4-source-commuting-internal-axes`] — do NOT re-derive. FALSE: A faithful nonabelian linear group or a nonzero skew generator can commute with all four vector-plus-adjoint source generators on the same ten real axes. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.source_commutative_of_injective`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_source_commutative_of_injective := SKEFTHawking.ADW.Spin4VectorCarrier.source_commutative_of_injective
+
+/-- NO-GO [`spin4-source-commuting-internal-axes`] — do NOT re-derive. FALSE: A faithful nonabelian linear group or a nonzero skew generator can commute with all four vector-plus-adjoint source generators on the same ten real axes. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.source_skew_zero`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_source_skew_zero := SKEFTHawking.ADW.Spin4VectorCarrier.source_skew_zero
+
+/-- NO-GO [`spin4-source-independent-hypercharge`] — do NOT re-derive. FALSE: The four specified source generators on the even exterior sector can all commute with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. Backing refutation: `SKEFTHawking.Spin10.Exterior.source_charge_obstruction`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_source_charge_obstruction := SKEFTHawking.Spin10.Exterior.source_charge_obstruction
+
+/-- NO-GO [`spin4-source-independent-hypercharge`] — do NOT re-derive. FALSE: The four specified source generators on the even exterior sector can all commute with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. Backing refutation: `SKEFTHawking.Spin10.Exterior.charged_entry`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_charged_entry := SKEFTHawking.Spin10.Exterior.charged_entry
 
 end SKEFTHawking.KernelNoGos

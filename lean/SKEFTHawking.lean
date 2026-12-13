@@ -1710,6 +1710,9 @@ import SKEFTHawking.Spin4VectorGenerators
 import SKEFTHawking.Spin4CurvatureGenerators
 import SKEFTHawking.Spin4PairedAxes
 import SKEFTHawking.Spin4CurvatureProbes
+import SKEFTHawking.Spin4SourceCommutant
+import SKEFTHawking.Spin4Hypercharge
+import SKEFTHawking.Spin4CyclicProbe
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
