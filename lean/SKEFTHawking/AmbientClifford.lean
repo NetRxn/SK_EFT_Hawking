@@ -8,9 +8,9 @@ The real positive form gives unit vectors square +1. Reversion fixes those
 vectors and intertwines with the ADW pairing adjoint. Mathlib's Clifford star
 negates vectors. Thus a single such vector fails its unitary test, while a
 pair lies in spinGroup. We construct real Clifford witnesses for the surface
-matrices. All image statements are pointwise. No faithful representation,
-continuous choice of Clifford preimages, principal bundle, bordism or
-physical particle identification is claimed.
+matrices. The image statements here are pointwise. AmbientFaithful proves
+faithfulness and AmbientPinCover constructs the ambient double cover.
+The geometric reduction and physical particle identification remain open.
 -/
 namespace SKEFTHawking.AmbientPin
 open ADW.FiniteGrassmannCoframe ADW.SimplicialSelection SurfaceComparison SurfacePinReturn
