@@ -5323,8 +5323,6 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         'fork_id': 'spin4-vector-in-trivially-padded-dirac',
         'backing_theorems': [
             'SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero',
-            'SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_stable',
-            'SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_finrank',
         ],
         'nogo_kind': 'structural_forcing',
         'false_statement': (
@@ -5339,12 +5337,12 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         'fork_id': 'positive-odd-pairing-covers-marked-action',
         'backing_theorems': [
             'SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing',
-            'SKEFTHawking.ADW.SimplicialSelection.words_scale_identity',
         ],
         'nogo_kind': 'refutation',
         'false_statement': (
-            'At nonzero finite normalization the degree-weighted zero-source action '
-            'can be decomposed into integrable mixed entries of a positive normalized '
+            'For a nonempty finite patch with nonzero normalization, the degree-weighted '
+            'zero-source action of commuting four- and eight-fermion words can be '
+            'decomposed into integrable mixed entries of a positive semidefinite normalized '
             'pairing on homogeneous odd probes with degree-preserving partners. '
             'False. All entries would vanish, contradicting the scale identity. '
             'This does not assert such a factorization for reflected time halves.'
