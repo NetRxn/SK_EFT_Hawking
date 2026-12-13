@@ -7,6 +7,14 @@ interface freeze mandated by the 2026-07-20 vetted route dossier (`H_GEOMETRIC_L
 "Lane H-1 — SUPERSEDED BY THE VETTED CODEX DOSSIER", items 2–4 of the binding route
 recommendation): make the algebra–geometry tether EXPLICIT before Lane H-2 binds.
 
+## Coordinate convention
+
+The original H-1 field required the raw evaluation vector to equal `x`.
+The surface basis acts on cohomology, so the cap-dual class has raw evaluations
+`gramMap p.2.q x`. The revised field keeps the same chosen vector throughout
+the surgery statement and uses the corresponding homology basis. A caller
+of the original field must recheck its pairing proof. See #232 and #303.
+
 ## The looseness being fixed
 
 `IsotropicSurgeryTrace` (`KTCompletenessProvider.lean:268`) deliberately DROPS the isotropic class
@@ -21,10 +29,9 @@ This module supplies the tethered vocabulary, grounded entirely in in-tree types
 * `IsotropicFramedAttachingDatum prov p x` — the attaching-circle datum on the CARRIER's own
   characteristic surface `Σ = p.2.surf`: an embedded circle (`Circle1`, the in-tree `S¹`), its
   carried nonzero `H₁(S¹;ℤ/2)` class, **the tether `realizes_x`** (the pushed-forward class has
-  coordinates EXACTLY `x` under the carrier's own basis tie, via the banked perfect-pairing
-  coordinates `homologyCoords`), the framed annular tubular datum (embeddedness-as-data, the E1
-  idiom — the carrier's grade is `k = 0`, so continuous + injective IS the honest level; the
-  smooth strengthening arrives with the `k ≥ 1` capstone lift), and the `Ω₁^{Spin} ≅ ℤ/2` framing
+  coordinates EXACTLY `x` under the carrier's own basis tie, via the Gram-corrected
+  coordinates `homologyBasisPD`), the framed annular tubular datum (continuous and injective
+  for every `k`, with smoothness a separate obligation), and the `Ω₁^{Spin} ≅ ℤ/2` framing
   bit with its detection tie (the `CharSurfaceTrace.SpinClassDetectsQ` vocabulary, carrier-side).
 * `IsotropicSurgeryOutput prov p x` — the H-2 OUTPUT interface: the attaching datum plus the
   algebraic `SurgeryReduction` at the SAME `x`, the geometric `IsotropicSurgeryTrace`, and the
@@ -57,6 +64,8 @@ Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`, no new proj
 import Mathlib
 import SKEFTHawking.KTCompletenessProvider
 import SKEFTHawking.SingularKroneckerBasisBridge
+import SKEFTHawking.CharSurfacePDTransport
+import SKEFTHawking.PinPlusCircleAttachment
 import SKEFTHawking.CharSurfaceTrace
 
 open scoped Manifold
@@ -75,6 +84,9 @@ open SKEFTHawking.SingularHomologyMod2 (Homology)
 open SKEFTHawking.SingularCohomologyMod2 (Cohomology)
 open SKEFTHawking.SingularFunctoriality
 open SKEFTHawking.SingularKroneckerBasisBridge
+open SKEFTHawking.CharSurfacePDTransport
+open SKEFTHawking.PinPlusCircleDual SKEFTHawking.PinPlusCircleAttachment
+open SKEFTHawking.SingularLineMinusPoint
 open SKEFTHawking.CharSurface (Circle1)
 
 namespace SKEFTHawking.KTCompletenessTether
@@ -85,17 +97,16 @@ variable {k : WithTop ℕ∞}
 
 /-- **The tethered framed attaching-circle datum at `(p, x)`** (Lane H-1 interface, dossier §3.2).
 An embedded circle in the carrier's OWN characteristic surface `Σ = p.2.surf` realizing the
-isotropic class `x`, with framing data:
+class `x`, with framing data. The surgery supply separately requires `x ≠ 0` and `q(x) = 0`.
 
-* `f` / `inj` — the embedded circle (continuous + injective; the carrier's grade is `k = 0`, so
-  this IS the honest smoothness level — the E1 embeddedness-as-data idiom);
-* `fund` / `hfund` — the carried `H₁(S¹;ℤ/2)` class, NONZERO (the dossier's `fund_generator`
-  demand at the honest in-tree level: `H₁(S¹;ℤ/2)` has no in-tree rank computation yet, and once
-  it lands nonzero IS generator);
+* `f` / `inj` give a continuous injective circle.
+* `fund` / `hfund` supply the unique nonzero element of `H₁(S¹;ℤ/2)` by
+  `SingularLineMinusPoint.circleH1Equiv` and `IsotropicFramedAttachingDatum.fund_eq`.
 * `realizes_x` — **THE TETHER** (dossier: "the indispensable algebra–geometry tether"): under the
   carrier's own basis tie (`p.2.basis`, the `(n,q,surf)` tie of `CharPairStrBundled`), the
-  pushed-forward circle class has coordinates EXACTLY `x` — via `homologyCoords` (the
-  perfect-pairing coordinates: `xᵢ = ⟨basis⁻¹(δᵢ), f₊ fund⟩`). This is what
+  pushed-forward circle class has coordinates EXACTLY `x` — via `homologyBasisPD`. The raw
+  evaluations are `⟨basis⁻¹(δᵢ), f₊ fund⟩ = B(δᵢ,x)`. The Gram correction matters even
+  for an isotropic vector, as shown by `CharSurfacePDTransport.hyperbolic2_taylor_flip`. This is what
   `AmbientSurgeryDatum`/`IsotropicSurgeryTrace` cannot express: the algebra's `x` IS the
   geometry's circle class;
 * `tub` / `tubInj` / `tubCore` — the framed annular tubular datum: an embedded annulus
@@ -106,8 +117,7 @@ isotropic class `x`, with framing data:
   carrier-side shadow of `CharSurfaceTrace.FramedCircle.SpinClassDetectsQ`; the geometric content
   — that `spinClass` is genuinely the induced framing's class — is exactly the Taylor-detection
   statement freeze recorded there, honestly NOT restated here). At an isotropic `x` the detection
-  forces the bounding framing (`spinClass_eq_zero_of_isotropic`) — KT §5's "the framing is the
-  bounding one, so the handle attaches". -/
+  forces the recorded spin bit to vanish (`spinClass_eq_zero_of_isotropic`). -/
 structure IsotropicFramedAttachingDatum (prov : CharPairWProviderPerOp (𝓡 4) k)
     (p : StrMfd (pinPlusCharPairData prov).toTangentialData) (x : Fin p.2.n → ZMod 2) where
   /-- the embedded circle in the carrier's characteristic surface `Σ = p.2.surf`. -/
@@ -116,12 +126,12 @@ structure IsotropicFramedAttachingDatum (prov : CharPairWProviderPerOp (𝓡 4) 
   inj : Function.Injective f
   /-- the carried circle homology class. -/
   fund : Homology Circle1 1
-  /-- the carried class is nonzero (generator-at-the-honest-level; see structure docstring). -/
+  /-- The carried class is nonzero and hence generates the circle homology. -/
   hfund : fund ≠ 0
   /-- **THE TETHER**: under the carrier's basis tie, the pushed-forward circle class has
-  coordinates exactly `x`. -/
+  Gram-corrected coordinates exactly `x`. -/
   realizes_x :
-    homologyCoords p.2.basis
+    homologyBasisPD p.2.q p.2.basis
       (Homology.map (X := Circle1) (Y := TopCat.of p.2.surf.M) f 1 fund) = x
   /-- the framed annular tubular datum: an annulus around the circle in `Σ`. -/
   tub : C(↑Circle1 × ↥(Set.Icc (-1 : ℝ) 1), p.2.surf.M)
@@ -142,16 +152,15 @@ variable {prov : CharPairWProviderPerOp (𝓡 4) k}
 variable {p : StrMfd (pinPlusCharPairData prov).toTangentialData}
 variable {x : Fin p.2.n → ZMod 2}
 
-/-- **At an isotropic class the framing bounds**: `q x = 0` forces `spinClass = 0` through the
-detection tie — KT §5's attachment condition (the framed circle's induced spin structure is the
-bounding one, so the 2-handle's disk bundle attaches). -/
+/-- **At an isotropic class the recorded bit vanishes**: `q x = 0` forces `spinClass = 0` through the
+detection tie. Identifying this bit with the induced spin structure still requires geometry. -/
 theorem spinClass_eq_zero_of_isotropic (d : IsotropicFramedAttachingDatum prov p x)
     (hxq : p.2.q.q x = 0) : d.spinClass = 0 := by
   have h : embed2 d.spinClass = 0 := by rw [d.hdetect, hxq]
   exact (SKEFTHawking.CharSurface.embed2_eq_zero_iff d.spinClass).mp h
 
 /-- **The tether forces homological nontriviality of the circle in `Σ`**: for `x ≠ 0` the
-pushed-forward class cannot vanish (its `homologyCoords` are `x`) — the "homologically
+pushed-forward class cannot vanish (its `homologyBasisPD` coordinates are `x`) — the "homologically
 nontrivial embedded circle" hypothesis of the Taylor Lemma-1.2 descent
 (`CharSurface.PinCharSurface.TaylorSurgeryDescends`), derived rather than assumed. -/
 theorem pushforward_ne_zero (d : IsotropicFramedAttachingDatum prov p x) (hx0 : x ≠ 0) :
@@ -159,6 +168,64 @@ theorem pushforward_ne_zero (d : IsotropicFramedAttachingDatum prov p x) (hx0 : 
   intro h0
   apply hx0
   rw [← d.realizes_x, h0, map_zero]
+
+/-- The nonzero carried generator is uniquely determined over the two-element field. -/
+theorem fund_eq (d : IsotropicFramedAttachingDatum prov p x) :
+    d.fund = circleH1Equiv.symm 1 := by
+  apply circleH1Equiv.injective
+  rw [circleH1Equiv.apply_symm_apply]
+  exact (zmod2_eq_zero_or_one _).resolve_left
+    (fun h ↦ d.hfund (circleH1Equiv.injective (h.trans (map_zero circleH1Equiv).symm)))
+
+/-- The revised tether recovers the cap product on the actual surface. -/
+theorem circleImage_eq_dualClass (d : IsotropicFramedAttachingDatum prov p x) :
+    circleImage p.2 d.f = dualClass p.2 x := by
+  apply (homologyBasisPD p.2.q p.2.basis).injective
+  rw [homologyBasisPD_dualClass, circleImage, ← d.fund_eq]
+  exact d.realizes_x
+
+/-- Raw Kronecker coordinates of a tethered representative. -/
+theorem evaluations (d : IsotropicFramedAttachingDatum prov p x) :
+    homologyCoords p.2.basis (circleImage p.2 d.f) = gramMap p.2.q x := by
+  rw [homologyCoords_eq_gramMap p.2.q, d.circleImage_eq_dualClass, homologyBasisPD_dualClass]
+
+/-- Core at transverse coordinate zero, with the circle model fixed. -/
+noncomputable def annulusCore (t : C(↑Circle1 × ↥(Set.Icc (-1 : ℝ) 1), p.2.surf.M)) :
+    C(↑Circle1, p.2.surf.M) :=
+  t.comp ((ContinuousMap.id _).prodMk (ContinuousMap.const _ ⟨0, by norm_num⟩))
+
+/-- Construct the datum from an embedded annulus with the required degree-one
+class and a supplied spin detection identity. The annulus provides core
+injectivity. The identity does not itself construct the induced spin structure. -/
+noncomputable def ofAnnulus
+    (t : C(↑Circle1 × ↥(Set.Icc (-1 : ℝ) 1), p.2.surf.M)) (hi : Function.Injective t)
+    (h : circleImage p.2 (annulusCore (p := p) t) = dualClass p.2 x)
+    (spin : ZMod 2) (hspin : embed2 spin = p.2.q.q x) :
+    IsotropicFramedAttachingDatum prov p x where
+  f := annulusCore (p := p) t
+  inj := fun _ _ he ↦ congrArg Prod.fst (hi he)
+  fund := circleH1Equiv.symm 1
+  hfund := fun he ↦ one_ne_zero
+    (circleH1Equiv.symm.injective (he.trans (map_zero circleH1Equiv.symm).symm))
+  realizes_x := (congrArg (homologyBasisPD p.2.q p.2.basis) h).trans
+    (homologyBasisPD_dualClass p.2 x)
+  tub := t
+  tubInj := hi
+  tubCore := fun _ ↦ rfl
+  spinClass := spin
+  hdetect := hspin
+
+open SKEFTHawking.PinPlusRimQuadratic.Wide SKEFTHawking.SingularHomotopyInvariance in
+/-- The same enhancement vector carried by the tether dies in the forward
+quotient whenever the ambient tube has its prescribed core. -/
+theorem dual_in_trace [T2Space p.1.M] (d : IsotropicFramedAttachingDatum prov p x)
+    (tube : Domain → p.1.M) (he : IsOpenEmbedding tube)
+    (hcore : ∀ u, attachedCore tube he u = p.2.emb (d.f u)) :
+    Homology.map (slice (cylinder tube he) 0) 1
+      (Homology.map (⟨p.2.emb, p.2.embSmooth.continuous⟩ :
+        C(↑(TopCat.of p.2.surf.M), ↑(TopCat.of p.1.M))) 1 (dualClass p.2 x)) = 0 :=
+  dual_maps_to_zero p.2 d.f tube he x
+    ((circleImage_eq_iff p.2 d.f x).mp d.circleImage_eq_dualClass) hcore
 
 end IsotropicFramedAttachingDatum
 
