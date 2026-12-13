@@ -92,6 +92,7 @@ theorem intersectionForm_isSymm :
     LinearMap.BilinForm.IsSymm (intersectionForm (M := M)) :=
   LinearMap.BilinForm.isSymm_def.mpr (fun a b => intersectionForm_symm (M := M) a b)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The cap–cup adjunction of the surface intersection form** (`m = 0`): `⟨a,b⟩ = ⟨b, a ⌢ [Σ]⟩`,
 the cohomology-level form of `kronecker_cup_cap` evaluated against `[Σ]`. The bridge from the cup
 pairing `(a,b) ↦ ⟨a∪b, [Σ]⟩` to the middle-dimension duality map `a ↦ a ⌢ [Σ] : H¹ → H₁`; the

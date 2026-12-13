@@ -134,6 +134,7 @@ theorem relClassOf_eq_zero_of_subspace {T B : Set ↑X} (hBT : B ⊆ T) (m : ℕ
   rw [relClassOf, hz]
   exact Submodule.Quotient.mk_zero _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Inclusion-of-pairs acts on almost-cycle classes by re-reading the same chain**: for
 `S ⊆ T`, `relIncl` sends the `(X, S)`-class of `c` to the `(X, T)`-class of `c`. -/
 theorem relIncl_relClassOf {S T : Set ↑X} (hST : S ⊆ T) (m : ℕ) (c : SingularChain X (m + 2))

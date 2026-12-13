@@ -151,6 +151,7 @@ theorem integral_transportedShiftedDet_second (L : Torus) (anti : Fin 4 → Bool
         (MvPolynomial.pderiv (.inl a) (symbolicAssembly L anti axis).det)) h J
 
 open FiniteDeterminantRawJet in
+set_option backward.isDefEq.respectTransparency false in
 /-- Each raw slot of the original finite determinant program integrates to the same slot of
 the contracted symbolic determinant. The derivative positions stay independent when a = b. -/
 theorem integral_shiftedAssembly_rawJet (L : Torus) (anti : Fin 4 → Bool)

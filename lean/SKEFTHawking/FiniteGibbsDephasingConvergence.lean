@@ -130,6 +130,7 @@ theorem quotientDephasing_tendsto (Δ β γ : ℝ) (h0 : 0 < γ) (h1 : γ < 1)
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (abs_nonneg _) hlt).mul_const
     ‖z - diagonalProjection Δ β z‖
 
+set_option backward.isDefEq.respectTransparency false in
 /-- Nonnegative time parametrizes the already defined actual quotient evolution. -/
 theorem quotientLindblad_tendsto (Δ β a : ℝ) (ha : 0 < a) (z : GibbsSpace Δ β) :
     Tendsto (fun t : NNReal => quotientLindblad Δ β a t ha.le t.property z)

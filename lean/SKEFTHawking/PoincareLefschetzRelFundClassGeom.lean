@@ -142,7 +142,7 @@ noncomputable def intChartU (x : W) : Set W :=
   (extChartAt I x).source ∩ (extChartAt I x) ⁻¹' interior (extChartAt I x).target
 
 /-- The **open interior-chart image** at `x`: the interior of the chart target, open in `E`. -/
-def intChartV (x : W) : Set E := interior (extChartAt I x).target
+noncomputable def intChartV (x : W) : Set E := interior (extChartAt I x).target
 
 theorem isOpen_intChartV (x : W) : IsOpen (intChartV I x) := isOpen_interior
 
