@@ -66,7 +66,7 @@ canonical registers:
   modules;
 - `docs/PAPER_DRAFT_MAPPING.md` — per-paper → bundle assignment (Pipeline
   Invariant #14);
-- `lean/lean_deps.json` — theorem → Lean-module resolution.
+- `lean/lean_deps_shards/manifest.json` — theorem → Lean-module resolution.
 
 A bundle carries **Variant A** iff either deterministic signal fires:
 

@@ -9,7 +9,7 @@ generated half. This file is generated in whole; there is no hand-edited region 
 failure to recur in.
 
 **Scope is Python, shell and notebooks, and it is stated on the artifact's face (D1b).**
-Lean is answered by `docs/counts.json` (`lean.module_names`), `lean/lean_deps.json` and
+Lean is answered by `docs/counts.json` (`lean.module_names`), `lean/lean_deps_shards/manifest.json` and
 `lean/atlas_view.json`, all derived from the extraction chokepoint and unable to drift;
 papers and tests by counts in `docs/counts.json`. An unstated boundary is how the next hand
 catalogue gets started.
@@ -190,7 +190,7 @@ def render(data: dict) -> str:
         "`sync` regenerates this file.",
         "",
         "**Scope: Python, shell and notebooks** — `src/`, `scripts/`, `notebooks/`. Lean is",
-        "answered by `docs/counts.json` (`lean.module_names`), `lean/lean_deps.json` and",
+        "answered by `docs/counts.json` (`lean.module_names`), `lean/lean_deps_shards/manifest.json` and",
         "`lean/atlas_view.json`; papers and tests by counts in `docs/counts.json`.",
         "Nothing else belongs here.",
         "",

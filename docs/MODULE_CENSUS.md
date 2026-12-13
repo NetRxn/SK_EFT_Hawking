@@ -6,7 +6,7 @@ leading comment block. To change a description, change it at the source; the nex
 `sync` regenerates this file.
 
 **Scope: Python, shell and notebooks** — `src/`, `scripts/`, `notebooks/`. Lean is
-answered by `docs/counts.json` (`lean.module_names`), `lean/lean_deps.json` and
+answered by `docs/counts.json` (`lean.module_names`), `lean/lean_deps_shards/manifest.json` and
 `lean/atlas_view.json`; papers and tests by counts in `docs/counts.json`.
 Nothing else belongs here.
 
