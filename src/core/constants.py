@@ -5319,6 +5319,36 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7665066801',
     },
+    'spin4-vector-in-trivially-padded-dirac': {
+        'fork_id': 'spin4-vector-in-trivially-padded-dirac',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector '
+            'action to the ADW Dirac spinor with trivial real padding. False. The two '
+            'central signs force both output components to vanish. Conjugation on '
+            'off-diagonal matrix blocks is a different action and remains possible.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/293',
+    },
+    'positive-odd-pairing-covers-marked-action': {
+        'fork_id': 'positive-odd-pairing-covers-marked-action',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For a nonempty finite patch with nonzero normalization, the degree-weighted '
+            'zero-source action of commuting four- and eight-fermion words can be '
+            'decomposed into integrable mixed entries of a positive semidefinite normalized '
+            'pairing on homogeneous odd probes with degree-preserving partners. '
+            'False. All entries would vanish, contradicting the scale identity. '
+            'This does not assert such a factorization for reflected time halves.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/293',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
