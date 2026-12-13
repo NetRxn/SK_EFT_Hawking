@@ -2937,7 +2937,7 @@ FORMULA_GROUNDING_KIND: dict[str, dict[str, str]] = {
 # ⚠️ The measurement reads `lean/lean_deps.json`, so it is only current after
 # `lake build SKEFTHawking.ExtractDeps` regenerates that file against the tree being
 # checked. A failure on a stale extraction means REGENERATE THE DEPS, never raise this.
-NATIVE_DECIDE_DECL_CLOSURE_CEILING = 525  # #230 removed five E8 closure entries
+NATIVE_DECIDE_DECL_CLOSURE_CEILING = 520  # #281 removed five Ising closure entries
 
 #: PER-BUNDLE `native_decide` debt — the operator's ratchet, authorized 2026-08-08:
 #: *"We are working down the native_decides, but some are thorny. they need to be
@@ -2966,7 +2966,7 @@ NATIVE_DECIDE_DECL_CLOSURE_CEILING = 525  # #230 removed five E8 closure entries
 #: hypothesis. Its draft §"Kernel purity made uniform" documents the elimination. That
 #: is the target state for every row below.
 NATIVE_DECIDE_BUNDLE_DEBT = {
-    "D4": 19,   # IsingBraiding 17, FigureEightKnot 2 — the audit's D-5 "D4's headline results"
+    "D4": 18,   # IsingBraiding 16, FigureEightKnot 2 — the audit's D-5 "D4's headline results"
     "F": 3,     # FigureEightKnot 2, IsingBraiding 1 (inherited from D4's substrate)
     "I2": 1,    # FibonacciMTC 1
 }
@@ -5284,6 +5284,301 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             "corrected power-domain statement back into the amplitude domain, which is the shape "
             "this fork bans.",
         'memory': None,
+    },
+    'whole-seam-weld-excludes-proper-attachment': {
+        'fork_id': 'whole-seam-weld-excludes-proper-attachment',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSeamRim.free_outside',
+            'SKEFTHawking.PinPlusSeamRim.full_sphere',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'An open welded collar modeled on a boundaryless four-manifold times an open '
+            'interval can cover the whole seam of a nonempty proper closed attachment in '
+            'the boundary sphere of the five-disk. False. A free sphere point in the collar '
+            'would acquire a Euclidean five-chart despite vanishing local homology. Thus '
+            'whole-seam coverage makes the attaching set clopen in the connected sphere. '
+            'This leaves an interior weld with separate rim charts open.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7664959959',
+    },
+    'positive-odd-probe-zero-source': {
+        'fork_id': 'positive-odd-probe-zero-source',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'A finite family of homogeneous odd probes with degree-preserving partners can '
+            'give a nonzero positive semidefinite two-point matrix for the zero-source '
+            'degree-four and degree-eight action with a zero-preserving link aggregate. '
+            'False. The top degree is divisible by four and every diagonal insertion has '
+            'degree two modulo four. Zero trace then forces the whole positive matrix to '
+            'vanish. This does not decide positivity of the model or existence of a mass gap.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7665066801',
+    },
+    'spin4-vector-in-trivially-padded-dirac': {
+        'fork_id': 'spin4-vector-in-trivially-padded-dirac',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector '
+            'action to the ADW Dirac spinor with trivial real padding. False. The two '
+            'central signs force both output components to vanish. Conjugation on '
+            'off-diagonal matrix blocks is a different action and remains possible.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/293',
+    },
+    'positive-odd-pairing-covers-marked-action': {
+        'fork_id': 'positive-odd-pairing-covers-marked-action',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For a nonempty finite patch with nonzero normalization, the degree-weighted '
+            'zero-source action of commuting four- and eight-fermion words can be '
+            'decomposed into integrable mixed entries of a positive semidefinite normalized '
+            'pairing on homogeneous odd probes with degree-preserving partners. '
+            'False. All entries would vanish, contradicting the scale identity. '
+            'This does not assert such a factorization for reflected time halves.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/293',
+    },
+    'bare-spin4-word-is-signed-meridian-return': {
+        'fork_id': 'bare-spin4-word-is-signed-meridian-return',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSymbol.Semicircle.no_link',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals '
+            'either signed axis-3 meridian return. False. The return has a nonzero off-diagonal '
+            'block. An additional odd Clifford factor is outside this restriction.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
+    'meridian-conjugation-determines-closed-phase': {
+        'fork_id': 'meridian-conjugation-determines-closed-phase',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'One function of the conjugation action of the axis-3 meridian return on complex '
+            'four by four matrices recovers the round closed eta phase for both lifts. False. '
+            'The actions agree while the phases differ.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
+    'single-meridian-matrix-invariant-determines-phase': {
+        'fork_id': 'single-meridian-matrix-invariant-determines-phase',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the '
+            'round closed eta phase for both lifts. False. A Spin(4) frame change exchanges the '
+            'two matrices. An ordered Clifford reference transformed together with the return '
+            'supplies extra data.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
+    'uniform-scalar-source-interval-at-small-coupling': {
+        'fork_id': 'uniform-scalar-source-interval-at-small-coupling',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For the finite scalar polynomial with the specified continuous coefficient '
+            'functions and zero-coupling data, some fixed positive source interval starting at '
+            'zero is free of roots for all sufficiently small nonzero real couplings. False. '
+            'Every such open interval eventually contains a root. This is conditional on the '
+            'coefficient data and makes no assertion about varying volume at fixed coupling.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/pull/302',
+    },
+    'universal-single-circle-attachment': {
+        'fork_id': 'universal-single-circle-attachment',
+        'backing_theorems': [
+            'SKEFTHawking.OpposedCircles.no_universal_attachment',
+            'SKEFTHawking.OpposedCircles.no_universal_output',
+            'SKEFTHawking.OpposedCircles.smooth_instance',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'Every positive-rank Brown-zero representative admits a single attaching circle '
+            'realizing a nonzero isotropic class on its given characteristic surface. False. '
+            'The reversed projective witness plus the original requires both components. '
+            'A continuous circle stays in one. The pair itself reduces by doubling. '
+            'General reduction after a change of representative remains open.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668216911',
+    },
+    'empty-surface-integer-signature': {
+        'fork_id': 'empty-surface-integer-signature',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSpinSource.double_zero',
+            'SKEFTHawking.PinPlusSpinSource.integer_signature_zero',
+            'SKEFTHawking.PinPlusSpinSource.no_presentation',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'The existing empty-surface source admits a SpinPresentationRow. False. '
+            'Every source structure is fixed by reversal, so every class doubles to zero. '
+            'Any additive integer signature vanishes, contradicting the required K3 value '
+            'of minus sixteen. This concerns spinEmptyData before the forgetful map. '
+            'It leaves a separately oriented source and the full target group open.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
+    },
+    'bundled-torus-brown-lift': {
+        'fork_id': 'bundled-torus-brown-lift',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four',
+            'SKEFTHawking.PinPlusTorusObstruction.torus_brown_no_factor',
+            'SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'The bundled characteristic-pair group is cyclic of order sixteen. False. '
+            'Two enhancements of the same torus in the four-sphere give a difference '
+            'of order two and Brown grade four. Its grade cannot factor additively '
+            'through the cyclic group of order sixteen. This concerns the existing '
+            'bundled carrier at every regularity and leaves classical Pin+ bordism untouched.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232',
+    },
+    'empty-source-k3-gram': {
+        'fork_id': 'empty-source-k3-gram',
+        'backing_theorems': [
+            'SKEFTHawking.SpinSourceAudit.no_k3_gram',
+            'SKEFTHawking.SpinSourceAudit.no_k3',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. '
+            'False. Its signature vanishes, so divisibility is automatic. The rank and Gram '
+            'conditions on its own basis and fundamental class would already give the excluded '
+            'presentation row. This also rules out a K3RealizingElement on that bundle. '
+            'It excludes neither the bundle by itself nor K3 geometry on a separately oriented source.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
+    },
+    'fixed-link-gamma5-odd': {
+        'fork_id': 'fixed-link-gamma5-odd',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.insertion_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.vector_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.dressed_vector_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.odd_dressed_zero',
+            'SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.offblock_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link '
+            'numerator in the scalar-source slice. False. Both frame types change sign while the '
+            'two- and four-frame action words, identity source and oriented top form are fixed. '
+            'This leaves a vector bilinear with one frame outside the exclusion.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7669286949',
+    },
+    'mixed-pairing-small-source': {
+        'fork_id': 'mixed-pairing-small-source',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SimplicialSelection.mixed_source_exclusion',
+            'SKEFTHawking.ADW.SimplicialSelection.marked_near',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'Arbitrarily small scalar sources restore a positive semidefinite completion of a '
+            'fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous '
+            'odd degrees on each diagonal and integrable source coefficients. False. Continuity '
+            'preserves the strict violation of the principal minor inequality for every common '
+            'nonzero normalization. The radius can depend on the volume and the test family. '
+            'No physical reflection factorization is asserted.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7669360347',
+    },
+    'closed-half-shared-site': {
+        'fork_id': 'closed-half-shared-site',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.SharedPlane.closed_halves',
+            'SKEFTHawking.ADW.SharedPlane.tip_reflection',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'For a probability measure, degree-4 and degree-8 action terms and a degree-2 '
+            'source, the two-tip block swap exchanging barred and unbarred generators can '
+            'give a positive semidefinite pairing on the closed-half and tip top products '
+            'with a shared site and nonzero normalization. False at every finite cutoff and '
+            'real source strength with nonzero normalization. Overlap kills the first '
+            'diagonal and this reflection gives mixed entry 1/Z. This argument does not '
+            'cover disjoint halves or a test algebra omitting either probe.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670047376',
+    },
+    'strict-tip-partition-zero': {
+        'fork_id': 'strict-tip-partition-zero',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.StrictTip.punctured',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, '
+            'full canonical scalar source cutoff, a fixed observable map preserving one and '
+            'integrable upper-triangle source coefficients, the identity and complete site '
+            'product can give a positive semidefinite normalized pairing arbitrarily close '
+            'to a real partition zero where the single-site numerator survives. False. '
+            'The leading coefficient is the nonzero measure mass and the minor inequality '
+            'fails throughout a punctured neighborhood. The omitted-site control in '
+            'control_punctured realizes the hypotheses. Physical admission and the '
+            'interacting moment require separate evidence.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670420862',
+    },
+    'spin4-source-commuting-internal-axes': {
+        'fork_id': 'spin4-source-commuting-internal-axes',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.Spin4VectorCarrier.source_commutative_of_injective',
+            'SKEFTHawking.ADW.Spin4VectorCarrier.source_skew_zero',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'A faithful nonabelian linear group or a nonzero skew generator can commute with '
+            'all four vector-plus-adjoint source generators on the same ten real axes. False. '
+            'The commutant is scalar on each of the vector and two adjoint blocks.'
+        ),
+        'scope_limit': (
+            'This tests the specified 4+3+3 action. The doubled vector action admits a nonzero '
+            'commuting skew map. Other matter spaces are not excluded.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/280',
+    },
+    'spin4-source-independent-hypercharge': {
+        'fork_id': 'spin4-source-independent-hypercharge',
+        'backing_theorems': [
+            'SKEFTHawking.Spin10.Exterior.source_charge_obstruction',
+            'SKEFTHawking.Spin10.Exterior.charged_entry',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'The four specified source generators on the even exterior sector can all commute '
+            'with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. '
+            'False for every axis order. Hypercharge has the visible fifteen as its image, '
+            'while some combined generator mixes a charged blade into the neutral line.'
+        ),
+        'scope_limit': (
+            'The catalogue and action are inputs. An enlarged symmetry with charge-changing '
+            'generators or a distinct matter factor remains possible.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/280',
     },
 }
 

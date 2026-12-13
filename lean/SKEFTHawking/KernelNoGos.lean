@@ -883,7 +883,147 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    power-domain statement back into the amplitude domain, which is the shape this fork bans.
    backing: `unsigned_saturation_characterization_false`, `filteredSNR_neg_matched_eq_neg_budget`, `power_unsigned_characterization_false`, `powerSNR_smul_eq_budget_sq`
 
+46. `whole-seam-weld-excludes-proper-attachment` [structural_forcing]
+   An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole
+   seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. False. A free sphere
+   point in the collar would acquire a Euclidean five-chart despite vanishing local homology. Thus
+   whole-seam coverage makes the attaching set clopen in the connected sphere. This leaves an interior weld
+   with separate rim charts open.
+   backing: `free_outside`, `full_sphere`
+
+47. `positive-odd-probe-zero-source` [structural_forcing]
+   A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive
+   semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a
+   zero-preserving link aggregate. False. The top degree is divisible by four and every diagonal insertion
+   has degree two modulo four. Zero trace then forces the whole positive matrix to vanish. This does not
+   decide positivity of the model or existence of a mass gap.
+   backing: `odd_diagonal_zero`, `positive_odd_matrix_zero`
+
+48. `spin4-vector-in-trivially-padded-dirac` [structural_forcing]
+   A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac
+   spinor with trivial real padding. False. The two central signs force both output components to vanish.
+   Conjugation on off-diagonal matrix blocks is a different action and remains possible.
+   backing: `intertwiner_eq_zero`
+
+49. `positive-odd-pairing-covers-marked-action` [refutation]
+   For a nonempty finite patch with nonzero normalization, the degree-weighted zero-source action of
+   commuting four- and eight-fermion words can be decomposed into integrable mixed entries of a positive
+   semidefinite normalized pairing on homogeneous odd probes with degree-preserving partners. False. All
+   entries would vanish, contradicting the scale identity. This does not assert such a factorization for
+   reflected time halves.
+   backing: `no_positive_marked_pairing`
+
+50. `bare-spin4-word-is-signed-meridian-return` [refutation]
+   A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals either signed axis-3
+   meridian return. False. The return has a nonzero off-diagonal block. An additional odd Clifford factor is
+   outside this restriction.
+   backing: `no_link`
+
+51. `meridian-conjugation-determines-closed-phase` [refutation]
+   One function of the conjugation action of the axis-3 meridian return on complex four by four matrices
+   recovers the round closed eta phase for both lifts. False. The actions agree while the phases differ.
+   backing: `phase_not_from_conjugation`
+
+52. `single-meridian-matrix-invariant-determines-phase` [refutation]
+   A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the round closed eta phase
+   for both lifts. False. A Spin(4) frame change exchanges the two matrices. An ordered Clifford reference
+   transformed together with the return supplies extra data.
+   backing: `no_single_matrix`
+
+53. `uniform-scalar-source-interval-at-small-coupling` [refutation]
+   For the finite scalar polynomial with the specified continuous coefficient functions and zero-coupling
+   data, some fixed positive source interval starting at zero is free of roots for all sufficiently small
+   nonzero real couplings. False. Every such open interval eventually contains a root. This is conditional
+   on the coefficient data and makes no assertion about varying volume at fixed coupling.
+   backing: `interval_obstruction`
+
+54. `universal-single-circle-attachment` [refutation]
+   Every positive-rank Brown-zero representative admits a single attaching circle realizing a nonzero
+   isotropic class on its given characteristic surface. False. The reversed projective witness plus the
+   original requires both components. A continuous circle stays in one. The pair itself reduces by doubling.
+   General reduction after a change of representative remains open.
+   backing: `no_universal_attachment`, `no_universal_output`, `smooth_instance`
+
+55. `empty-surface-integer-signature` [refutation]
+   The existing empty-surface source admits a SpinPresentationRow. False. Every source structure is fixed by
+   reversal, so every class doubles to zero. Any additive integer signature vanishes, contradicting the
+   required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. It leaves a
+   separately oriented source and the full target group open.
+   backing: `double_zero`, `integer_signature_zero`, `no_presentation`
+
+56. `bundled-torus-brown-lift` [refutation]
+   The bundled characteristic-pair group is cyclic of order sixteen. False. Two enhancements of the same
+   torus in the four-sphere give a difference of order two and Brown grade four. Its grade cannot factor
+   additively through the cyclic group of order sixteen. This concerns the existing bundled carrier at every
+   regularity and leaves classical Pin+ bordism untouched.
+   backing: `torus_order_two_brown_four`, `torus_brown_no_factor`, `torus_not_zmod16`
+
+57. `empty-source-k3-gram` [refutation]
+   A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. False. Its signature
+   vanishes, so divisibility is automatic. The rank and Gram conditions on its own basis and fundamental
+   class would already give the excluded presentation row. This also rules out a K3RealizingElement on that
+   bundle. It excludes neither the bundle by itself nor K3 geometry on a separately oriented source.
+   backing: `no_k3_gram`, `no_k3`
+
+58. `fixed-link-gamma5-odd` [structural_forcing]
+   An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the
+   scalar-source slice. False. Both frame types change sign while the two- and four-frame action words,
+   identity source and oriented top form are fixed. This leaves a vector bilinear with one frame outside the
+   exclusion.
+   backing: `insertion_zero`, `vector_zero`, `dressed_vector_zero`, `odd_dressed_zero`, `offblock_zero`
+
+59. `mixed-pairing-small-source` [refutation]
+   Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair
+   with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable
+   source coefficients. False. Continuity preserves the strict violation of the principal minor inequality
+   for every common nonzero normalization. The radius can depend on the volume and the test family. No
+   physical reflection factorization is asserted.
+   backing: `mixed_source_exclusion`, `marked_near`
+
+60. `closed-half-shared-site` [refutation]
+   For a probability measure, degree-4 and degree-8 action terms and a degree-2 source, the two-tip block
+   swap exchanging barred and unbarred generators can give a positive semidefinite pairing on the
+   closed-half and tip top products with a shared site and nonzero normalization. False at every finite
+   cutoff and real source strength with nonzero normalization. Overlap kills the first diagonal and this
+   reflection gives mixed entry 1/Z. This argument does not cover disjoint halves or a test algebra omitting
+   either probe.
+   backing: `closed_halves`, `tip_reflection`
+
+61. `strict-tip-partition-zero` [refutation]
+   In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, full canonical scalar
+   source cutoff, a fixed observable map preserving one and integrable upper-triangle source coefficients,
+   the identity and complete site product can give a positive semidefinite normalized pairing arbitrarily
+   close to a real partition zero where the single-site numerator survives. False. The leading coefficient
+   is the nonzero measure mass and the minor inequality fails throughout a punctured neighborhood. The
+   omitted-site control in control_punctured realizes the hypotheses. Physical admission and the interacting
+   moment require separate evidence.
+   backing: `punctured`
+
+62. `spin4-source-commuting-internal-axes` [structural_forcing]
+   A faithful nonabelian linear group or a nonzero skew generator can commute with all four
+   vector-plus-adjoint source generators on the same ten real axes. False. The commutant is scalar on each
+   of the vector and two adjoint blocks.
+   SCOPE LIMIT — This tests the specified 4+3+3 action. The doubled vector action admits a nonzero commuting
+   skew map. Other matter spaces are not excluded.
+   backing: `source_commutative_of_injective`, `source_skew_zero`
+
+63. `spin4-source-independent-hypercharge` [refutation]
+   The four specified source generators on the even exterior sector can all commute with catalogue
+   hypercharge after adding arbitrary visible-preserving backgrounds. False for every axis order.
+   Hypercharge has the visible fifteen as its image, while some combined generator mixes a charged blade
+   into the neutral line.
+   SCOPE LIMIT — The catalogue and action are inputs. An enlarged symmetry with charge-changing generators
+   or a distinct matter factor remains possible.
+   backing: `source_charge_obstruction`, `charged_entry`
+
 -/
+import SKEFTHawking.ADW.SharedPlane
+import SKEFTHawking.ADW.SimplicialChiralProbe
+import SKEFTHawking.ADW.SimplicialMixedNeighborhood
+import SKEFTHawking.ADW.SimplicialResponse
+import SKEFTHawking.ADW.SimplicialScalarScale
+import SKEFTHawking.ADW.SimplicialSelection
+import SKEFTHawking.ADW.TipPairing
 import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
 import SKEFTHawking.CharSurfacePDTransport
@@ -913,11 +1053,16 @@ import SKEFTHawking.PinPlusKTLeafGate
 import SKEFTHawking.PinPlusKTRankZeroCollapseSupply
 import SKEFTHawking.PinPlusKTStepGate
 import SKEFTHawking.PinPlusKTVacuityGateWD
+import SKEFTHawking.PinPlusMeridianSigns
+import SKEFTHawking.PinPlusOpposedCircles
 import SKEFTHawking.PinPlusRegularitySeparation
 import SKEFTHawking.PinPlusRegularitySeparationCarrier
 import SKEFTHawking.PinPlusResidualGate
 import SKEFTHawking.PinPlusRoundThirteenGate
+import SKEFTHawking.PinPlusSeamRim
+import SKEFTHawking.PinPlusSpinSource
 import SKEFTHawking.PinPlusTaylorConventionNoGo
+import SKEFTHawking.PinPlusTorusObstruction
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairCore
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairFace
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairGeom
@@ -931,6 +1076,10 @@ import SKEFTHawking.RokhlinArfNoGo
 import SKEFTHawking.SingularFaceLocalHomologyVanish
 import SKEFTHawking.SingularFacePieceDetect
 import SKEFTHawking.SphereProdGramPinRetire
+import SKEFTHawking.Spin4Hypercharge
+import SKEFTHawking.Spin4SourceCommutant
+import SKEFTHawking.Spin4VectorCarrier
+import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.SymTFTAudit.DrinfeldCenter
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.T2BordismGluing
@@ -1306,5 +1455,110 @@ alias nogo_power_unsigned_characterization_false := SKEFTHawking.Detection.power
 
 /-- NO-GO [`6eb-unsigned-matched-saturation-characterization`] — do NOT re-derive. FALSE: Matched-filter saturation may be characterized WITHOUT a sign condition: `filteredSNR V T s h = matchedBudget S0 T s` iff `h` is a.e. Backing refutation: `SKEFTHawking.Detection.powerSNR_smul_eq_budget_sq`. -/
 alias nogo_powerSNR_smul_eq_budget_sq := SKEFTHawking.Detection.powerSNR_smul_eq_budget_sq
+
+/-- NO-GO [`whole-seam-weld-excludes-proper-attachment`] — do NOT re-derive. FALSE: An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. Backing refutation: `SKEFTHawking.PinPlusSeamRim.free_outside`. -/
+alias nogo_free_outside := SKEFTHawking.PinPlusSeamRim.free_outside
+
+/-- NO-GO [`whole-seam-weld-excludes-proper-attachment`] — do NOT re-derive. FALSE: An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. Backing refutation: `SKEFTHawking.PinPlusSeamRim.full_sphere`. -/
+alias nogo_full_sphere := SKEFTHawking.PinPlusSeamRim.full_sphere
+
+/-- NO-GO [`positive-odd-probe-zero-source`] — do NOT re-derive. FALSE: A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a zero-preserving link aggregate. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero`. -/
+alias nogo_odd_diagonal_zero := SKEFTHawking.ADW.SimplicialSelection.odd_diagonal_zero
+
+/-- NO-GO [`positive-odd-probe-zero-source`] — do NOT re-derive. FALSE: A finite family of homogeneous odd probes with degree-preserving partners can give a nonzero positive semidefinite two-point matrix for the zero-source degree-four and degree-eight action with a zero-preserving link aggregate. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero`. -/
+alias nogo_positive_odd_matrix_zero := SKEFTHawking.ADW.SimplicialSelection.positive_odd_matrix_zero
+
+/-- NO-GO [`spin4-vector-in-trivially-padded-dirac`] — do NOT re-derive. FALSE: A nonzero real-linear Spin(4)-equivariant map exists from the quaternion vector action to the ADW Dirac spinor with trivial real padding. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero`. -/
+alias nogo_intertwiner_eq_zero := SKEFTHawking.ADW.Spin4VectorCarrier.intertwiner_eq_zero
+
+/-- NO-GO [`positive-odd-pairing-covers-marked-action`] — do NOT re-derive. FALSE: For a nonempty finite patch with nonzero normalization, the degree-weighted zero-source action of commuting four- and eight-fermion words can be decomposed into integrable mixed entries of a positive semidefinite normalized pairing on homogeneous odd probes with degree-preserving partners. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing`. -/
+alias nogo_no_positive_marked_pairing := SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing
+
+/-- NO-GO [`bare-spin4-word-is-signed-meridian-return`] — do NOT re-derive. FALSE: A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals either signed axis-3 meridian return. Backing refutation: `SKEFTHawking.PinPlusSymbol.Semicircle.no_link`. -/
+alias nogo_no_link := SKEFTHawking.PinPlusSymbol.Semicircle.no_link
+
+/-- NO-GO [`meridian-conjugation-determines-closed-phase`] — do NOT re-derive. FALSE: One function of the conjugation action of the axis-3 meridian return on complex four by four matrices recovers the round closed eta phase for both lifts. Backing refutation: `SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation`. -/
+alias nogo_phase_not_from_conjugation := SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation
+
+/-- NO-GO [`single-meridian-matrix-invariant-determines-phase`] — do NOT re-derive. FALSE: A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the round closed eta phase for both lifts. Backing refutation: `SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix`. -/
+alias nogo_no_single_matrix := SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix
+
+/-- NO-GO [`uniform-scalar-source-interval-at-small-coupling`] — do NOT re-derive. FALSE: For the finite scalar polynomial with the specified continuous coefficient functions and zero-coupling data, some fixed positive source interval starting at zero is free of roots for all sufficiently small nonzero real couplings. Backing refutation: `SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction`. -/
+alias nogo_interval_obstruction := SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction
+
+/-- NO-GO [`universal-single-circle-attachment`] — do NOT re-derive. FALSE: Every positive-rank Brown-zero representative admits a single attaching circle realizing a nonzero isotropic class on its given characteristic surface. Backing refutation: `SKEFTHawking.OpposedCircles.no_universal_attachment`. -/
+alias nogo_no_universal_attachment := SKEFTHawking.OpposedCircles.no_universal_attachment
+
+/-- NO-GO [`universal-single-circle-attachment`] — do NOT re-derive. FALSE: Every positive-rank Brown-zero representative admits a single attaching circle realizing a nonzero isotropic class on its given characteristic surface. Backing refutation: `SKEFTHawking.OpposedCircles.no_universal_output`. -/
+alias nogo_no_universal_output := SKEFTHawking.OpposedCircles.no_universal_output
+
+/-- NO-GO [`universal-single-circle-attachment`] — do NOT re-derive. FALSE: Every positive-rank Brown-zero representative admits a single attaching circle realizing a nonzero isotropic class on its given characteristic surface. Backing refutation: `SKEFTHawking.OpposedCircles.smooth_instance`. -/
+alias nogo_smooth_instance := SKEFTHawking.OpposedCircles.smooth_instance
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.double_zero`. -/
+alias nogo_double_zero := SKEFTHawking.PinPlusSpinSource.double_zero
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.integer_signature_zero`. -/
+alias nogo_integer_signature_zero := SKEFTHawking.PinPlusSpinSource.integer_signature_zero
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.no_presentation`. -/
+alias nogo_no_presentation := SKEFTHawking.PinPlusSpinSource.no_presentation
+
+/-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four`. -/
+alias nogo_torus_order_two_brown_four := SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four
+
+/-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_brown_no_factor`. -/
+alias nogo_torus_brown_no_factor := SKEFTHawking.PinPlusTorusObstruction.torus_brown_no_factor
+
+/-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16`. -/
+alias nogo_torus_not_zmod16 := SKEFTHawking.PinPlusTorusObstruction.torus_not_zmod16
+
+/-- NO-GO [`empty-source-k3-gram`] — do NOT re-derive. FALSE: A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. Backing refutation: `SKEFTHawking.SpinSourceAudit.no_k3_gram`. -/
+alias nogo_no_k3_gram := SKEFTHawking.SpinSourceAudit.no_k3_gram
+
+/-- NO-GO [`empty-source-k3-gram`] — do NOT re-derive. FALSE: A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. Backing refutation: `SKEFTHawking.SpinSourceAudit.no_k3`. -/
+alias nogo_no_k3 := SKEFTHawking.SpinSourceAudit.no_k3
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.insertion_zero`. -/
+alias nogo_insertion_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.insertion_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.vector_zero`. -/
+alias nogo_vector_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.vector_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.dressed_vector_zero`. -/
+alias nogo_dressed_vector_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.dressed_vector_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.odd_dressed_zero`. -/
+alias nogo_odd_dressed_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.odd_dressed_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.offblock_zero`. -/
+alias nogo_offblock_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.offblock_zero
+
+/-- NO-GO [`mixed-pairing-small-source`] — do NOT re-derive. FALSE: Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable source coefficients. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.mixed_source_exclusion`. -/
+alias nogo_mixed_source_exclusion := SKEFTHawking.ADW.SimplicialSelection.mixed_source_exclusion
+
+/-- NO-GO [`mixed-pairing-small-source`] — do NOT re-derive. FALSE: Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable source coefficients. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.marked_near`. -/
+alias nogo_marked_near := SKEFTHawking.ADW.SimplicialSelection.marked_near
+
+/-- NO-GO [`closed-half-shared-site`] — do NOT re-derive. FALSE: For a probability measure, degree-4 and degree-8 action terms and a degree-2 source, the two-tip block swap exchanging barred and unbarred generators can give a positive semidefinite pairing on the closed-half and tip top products with a shared site and nonzero normalization. Backing refutation: `SKEFTHawking.ADW.SharedPlane.closed_halves`. -/
+alias nogo_closed_halves := SKEFTHawking.ADW.SharedPlane.closed_halves
+
+/-- NO-GO [`closed-half-shared-site`] — do NOT re-derive. FALSE: For a probability measure, degree-4 and degree-8 action terms and a degree-2 source, the two-tip block swap exchanging barred and unbarred generators can give a positive semidefinite pairing on the closed-half and tip top products with a shared site and nonzero normalization. Backing refutation: `SKEFTHawking.ADW.SharedPlane.tip_reflection`. -/
+alias nogo_tip_reflection := SKEFTHawking.ADW.SharedPlane.tip_reflection
+
+/-- NO-GO [`strict-tip-partition-zero`] — do NOT re-derive. FALSE: In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, full canonical scalar source cutoff, a fixed observable map preserving one and integrable upper-triangle source coefficients, the identity and complete site product can give a positive semidefinite normalized pairing arbitrarily close to a real partition zero where the single-site numerator survives. Backing refutation: `SKEFTHawking.ADW.StrictTip.punctured`. -/
+alias nogo_punctured := SKEFTHawking.ADW.StrictTip.punctured
+
+/-- NO-GO [`spin4-source-commuting-internal-axes`] — do NOT re-derive. FALSE: A faithful nonabelian linear group or a nonzero skew generator can commute with all four vector-plus-adjoint source generators on the same ten real axes. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.source_commutative_of_injective`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_source_commutative_of_injective := SKEFTHawking.ADW.Spin4VectorCarrier.source_commutative_of_injective
+
+/-- NO-GO [`spin4-source-commuting-internal-axes`] — do NOT re-derive. FALSE: A faithful nonabelian linear group or a nonzero skew generator can commute with all four vector-plus-adjoint source generators on the same ten real axes. Backing refutation: `SKEFTHawking.ADW.Spin4VectorCarrier.source_skew_zero`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_source_skew_zero := SKEFTHawking.ADW.Spin4VectorCarrier.source_skew_zero
+
+/-- NO-GO [`spin4-source-independent-hypercharge`] — do NOT re-derive. FALSE: The four specified source generators on the even exterior sector can all commute with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. Backing refutation: `SKEFTHawking.Spin10.Exterior.source_charge_obstruction`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_source_charge_obstruction := SKEFTHawking.Spin10.Exterior.source_charge_obstruction
+
+/-- NO-GO [`spin4-source-independent-hypercharge`] — do NOT re-derive. FALSE: The four specified source generators on the even exterior sector can all commute with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. Backing refutation: `SKEFTHawking.Spin10.Exterior.charged_entry`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_charged_entry := SKEFTHawking.Spin10.Exterior.charged_entry
 
 end SKEFTHawking.KernelNoGos

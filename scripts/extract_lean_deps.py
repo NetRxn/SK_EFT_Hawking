@@ -6,7 +6,7 @@ Manages staleness checking and invocation of the Lean meta script
 `ExtractDeps.lean`. Provides `load_lean_deps()` for use by
 `build_graph.py` and other consumers.
 
-The JSON is cached at `lean/lean_deps.json` with a hash file at
+The JSON is stored in `lean/lean_deps_shards/` with a source hash file at
 `lean/lean_deps.json.hash`. Re-extraction only happens when .lean
 files change.
 """
@@ -20,6 +20,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
+
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -30,33 +35,8 @@ HASH_PATH = LEAN_ROOT / "lean_deps.json.hash"
 
 
 def serialize_deps(data: list) -> str:
-    """Serialize the declaration list as a JSON array with ONE RECORD PER LINE.
-
-    Still ordinary JSON — ``json.loads`` round-trips it — but line-oriented, which matters a
-    great deal for a 68 MB artifact that is committed on every counts sync.
-
-    ExtractDeps emits its array on a **single line**, and we used to persist that stdout
-    verbatim. A 68 MB single line is pathological for every line-oriented tool in the chain:
-
-    * ``git diff --cached`` over it cost **~25 s** (measured 2026-07-28) — by itself the single
-      largest cost in the pre-commit hook, larger than the incremental ``lake build``.
-    * git stores a whole new 68 MB blob per sync instead of a delta, because there are no line
-      boundaries to delta against.
-    * ``grep``/``sed``/review tooling either chokes or silently drops the line (macOS ugrep
-      drops it outright in inverted-match mode, exit 0 — a guard that reads as passing).
-
-    One record per line fixes all three at a cost of ~1 byte per declaration. Keys are sorted so
-    the serialization is deterministic: two runs over the same declarations produce byte-identical
-    output, so a no-op re-extraction shows an EMPTY diff rather than a reordered 68 MB one.
-
-    NOTE this is a pure formatting change — the parsed value is unchanged, so nothing that reads
-    the file through ``json.load`` is affected, and it does NOT invalidate
-    ``lean_deps.json.hash`` (that hashes the .lean SOURCES, not this file).
-    """
-    if not data:
-        return "[]\n"
-    rows = (json.dumps(rec, sort_keys=True, separators=(",", ":")) for rec in data)
-    return "[\n" + ",\n".join(rows) + "\n]\n"
+    """Return the legacy canonical representation for independent comparisons."""
+    return store.serialize_deps(data)
 
 
 def compute_lean_hash() -> str:
@@ -97,7 +77,7 @@ def compute_lean_hash() -> str:
 
 def _needs_refresh() -> bool:
     """Check if lean_deps.json is stale or missing."""
-    if not JSON_PATH.exists():
+    if not store.storage_path(JSON_PATH).is_file():
         return True
     if not HASH_PATH.exists():
         return True
@@ -105,7 +85,7 @@ def _needs_refresh() -> bool:
     return stored_hash != compute_lean_hash()
 
 
-def _run_extraction() -> None:
+def _run_extraction() -> bool:
     """Run the Lean extraction script and write the JSON output.
 
     Serialized at the extraction CHOKEPOINT by the shared ``regen_lock("lean_deps")``
@@ -134,12 +114,13 @@ def _run_extraction() -> None:
                 "the PREVIOUS extraction. Counts, atlas, graph and axiom-closure results from "
                 "this run reflect the older tree; re-run once the other process finishes."
             )
-            return
-        _run_extraction_locked()
+            return False
+        return _run_extraction_locked()
 
 
-def _run_extraction_locked() -> None:
+def _run_extraction_locked() -> bool:
     """The actual extraction body (runs only while holding the lean_deps regen lock)."""
+    source_before = compute_lean_hash()
     logger.info("Lean deps stale — running ExtractDeps.lean...")
     try:
         # Timeout: 1800s = 30 min. ExtractDeps walks every declaration in
@@ -178,8 +159,13 @@ def _run_extraction_locked() -> None:
         assert isinstance(data, list), "ExtractDeps output must be a JSON array"
 
         # Persist LINE-ORIENTED, not ExtractDeps' single-line stdout — see serialize_deps().
-        JSON_PATH.write_text(serialize_deps(data))
-        HASH_PATH.write_text(compute_lean_hash())
+        if compute_lean_hash() != source_before:
+            raise RuntimeError("Lean sources changed during extraction; retry on a stable tree.")
+        if store.storage_path(JSON_PATH) == JSON_PATH:
+            JSON_PATH.write_text(serialize_deps(data), encoding="utf-8")
+            HASH_PATH.write_text(source_before)
+        else:
+            store.write(JSON_PATH, data, source_fingerprint=source_before)
         logger.info("Wrote %d declarations to %s", len(data), JSON_PATH)
 
         # Stage EXTRACT_NAME_DEPS diagnostics from stderr to user visibility.
@@ -189,11 +175,13 @@ def _run_extraction_locked() -> None:
             for line in result.stderr.splitlines():
                 if line.startswith('[name_deps]'):
                     logger.info(line)
+        return True
 
     except FileNotFoundError:
         logger.warning("lake not found — cannot run ExtractDeps. Using cached data if available.")
-        if not JSON_PATH.exists():
+        if not store.present(JSON_PATH):
             raise RuntimeError("No cached lean_deps.json and lake not available")
+        return False
     except subprocess.TimeoutExpired:
         logger.error("ExtractDeps timed out after 600s")
         raise
@@ -208,12 +196,11 @@ def load_lean_deps() -> list[dict]:
     if _needs_refresh():
         _run_extraction()
 
-    if not JSON_PATH.exists():
+    if not store.present(JSON_PATH):
         logger.warning("lean_deps.json not found — returning empty list")
         return []
 
-    with open(JSON_PATH) as f:
-        return json.load(f)
+    return store.read(JSON_PATH)
 
 
 def main() -> int:
@@ -231,15 +218,40 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true",
                         help="report staleness only; do not extract (exit 1 if stale)")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--materialize", type=Path, metavar="OUTPUT",
+                         help="reassemble the verified graph to a separate legacy JSON file")
+    options.add_argument("--repair", action="store_true",
+                         help="regenerate even if the source hash matches (requires Lean)")
     args = parser.parse_args()
+    if args.check and (args.materialize or args.repair):
+        parser.error("--check is read-only; select only one operation")
+    if args.materialize:
+        output = args.materialize.resolve()
+        if output in (JSON_PATH.resolve(), HASH_PATH.resolve()) or (
+                (JSON_PATH.parent / store.SHARD_DIR).resolve() in output.parents):
+            parser.error("--materialize must not overwrite the stored graph or its source hash")
+        output.write_bytes(store.canonical_bytes(JSON_PATH))
+        return 0
+    if args.repair:
+        if not _run_extraction():
+            logger.error("Lean dependency repair did not run.")
+            return 1
+        store.canonical_bytes(JSON_PATH)
+        return 1 if _needs_refresh() else 0
 
     if args.check:
         stale = _needs_refresh()
+        if not stale:
+            store.canonical_bytes(JSON_PATH)
         print(f"lean_deps.json: {'STALE (extraction needed)' if stale else 'fresh'}")
         return 1 if stale else 0
 
     stale_before = _needs_refresh()
     decls = load_lean_deps()
+    if _needs_refresh():
+        logger.error("Lean dependency snapshot is still stale after the refresh attempt.")
+        return 1
     print(f"lean_deps.json: {len(decls)} declarations "
           f"({'refreshed' if stale_before else 'already fresh — no extraction run'})")
     return 0

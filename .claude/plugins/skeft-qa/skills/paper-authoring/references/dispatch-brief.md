@@ -42,7 +42,7 @@ because a raw-token grep is exactly what the discipline below says not to trust.
 | the brief claims… | derive it from | never |
 |---|---|---|
 | a theorem exists, or says X | its **statement**, read via the `lean4` skill and `lean-lsp` tools | a grep for the name; a docstring; a metadata `claims` string |
-| a declaration is absent | `lean/lean_deps.json` — the build authority | a `lean_local_search` miss, which returns empty for built declarations, silently |
+| a declaration is absent | the verified dependency shards indexed by `lean/lean_deps_shards/manifest.json` — the build authority | a `lean_local_search` miss, which returns empty for built declarations, silently |
 | a theorem is strong enough to back a claim | its **carrier types**, unfolded to Mathlib or a real construction | kernel-purity plus an unconditional statement, which a posit also satisfies |
 | the substrate's state | the owning `docs/roadmaps/Phase*` and the module's `git log` | the manuscript, the charter, or `bundle_metadata.json`, all of which predate later waves |
 | a source says X | the source text at page level, from `Lit-Search/Phase-*/primary-sources/` | an abstract, a DOI record, or a `.json` metadata cache |

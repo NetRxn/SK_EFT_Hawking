@@ -58,6 +58,11 @@ measurement (8% of one command's runtime against a three-module signature change
 """
 from __future__ import annotations
 
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
+
 import json
 import os
 import re
@@ -119,7 +124,7 @@ def notebook_inputs(root: Path) -> list[tuple[str, Path]]:
 def lean_deps_present() -> bool:
     """True if `lean/lean_deps.json` exists. Call sites use this to keep their
     OWN missing-file verdict (see the policy note in the module docstring)."""
-    return LEAN_DEPS_PATH.exists()
+    return store.present(LEAN_DEPS_PATH)
 
 
 def load_lean_deps() -> list[dict]:
@@ -135,7 +140,7 @@ def load_lean_deps() -> list[dict]:
     ExtractDeps inside `--check native_decide_regression`, which the commit gate
     forbids (see that function's docstring).
     """
-    return json.loads(LEAN_DEPS_PATH.read_text())
+    return store.read(LEAN_DEPS_PATH)
 
 
 def ensure_lean_deps_fresh() -> tuple[bool, str]:

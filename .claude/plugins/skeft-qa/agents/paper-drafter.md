@@ -145,7 +145,7 @@ Before you cite any declaration as support:
    The commit that renamed a theorem usually says why.
 4. **Search the declaration space for near neighbours.** A weak `foo` very often has a strong
    `foo_substrate`, `foo_derived`, `foo_unconditional` or `foo_via_<route>` beside it. Use
-   `lean/lean_deps.json` for this — ⚠️ `lean_local_search` returns EMPTY for declarations that
+   the verified dependency shards indexed by `lean/lean_deps_shards/manifest.json` for this — ⚠️ `lean_local_search` returns EMPTY for declarations that
    exist and are built, silently, so a miss from it proves nothing.
 
 ## ⚠️ …but a "stronger" theorem can be weaker. UNFOLD THE CARRIER TYPES.

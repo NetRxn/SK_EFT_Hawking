@@ -457,7 +457,7 @@ Run `skeft-qa:claims-reviewer`. It cross-references the `.tex` against, by sourc
 | `src/core/constants.py` | `ARISTOTLE_THEOREMS`, `PLACEHOLDER_THEOREMS`, `HYPOTHESIS_REGISTRY`, `AXIOM_METADATA`, `EXPERIMENTS` |
 | `src/core/provenance.py` | `PARAMETER_PROVENANCE`, `PAPER_DEPENDENCIES` |
 | `src/core/citations.py` | `CITATION_REGISTRY` |
-| `lean/lean_deps.json` | live declaration registry (theorem-name resolution) |
+| `lean/lean_deps_shards/manifest.json` | live declaration registry (theorem-name resolution) |
 
 Listed by file, so that adding a registry the reviewer reads means adding it to that file's
 row — not deciding whether the file is already "covered".
@@ -590,7 +590,7 @@ a Python module docstring, a shell script's leading comment block, or a notebook
 markdown cell, one decider per language (D2/D5/D3). The six-item *watch for* list this stage used to carry — new modules,
 new theorems, new Aristotle runs, new notebooks and papers, formula changes, superseded
 descriptions — was hand-enforcement of a hand catalogue, and every item on it is now answered by
-a derived artifact: `docs/MODULE_CENSUS.md`, `docs/counts.json`, `lean/lean_deps.json`,
+a derived artifact: `docs/MODULE_CENSUS.md`, `docs/counts.json`, `lean/lean_deps_shards/manifest.json`,
 `lean/atlas_view.json`.
 
 ⚠️ **This stage is why that catalogue drifted.** Its gate was *"manual spot-check of three

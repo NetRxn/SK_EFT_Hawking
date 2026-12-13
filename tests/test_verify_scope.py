@@ -33,7 +33,7 @@ def test_local_selection_tracks_both_sides_and_untracked_files(repo):
     git(repo, "mv", "base.md", "notebooks/renamed space.ipynb")
     (repo / "tests/e2e").mkdir(parents=True)
     (repo / "tests/e2e/new Ω.py").write_text("")
-    paths, _ = verify_scope._changes(None)
+    paths, _, _ = verify_scope._changes(None)
     assert set(paths) == {"base.md", "notebooks/renamed space.ipynb", "tests/e2e/new Ω.py"}
 
 
@@ -156,9 +156,111 @@ def test_generated_metadata_uses_derivation_without_browser_or_paper_compile():
 def test_graph_delta_adds_targeted_consumers(path):
     args = merge_commands(path)
     assert {"--atlas", "atlas_integrity", "tests/test_web_export_atlas.py",
-            "tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py"} <= set(args)
+            "tests/test_graph_dashboard.py", "tests/test_graph_integrity.py"} <= set(args)
     assert ("--graph" in args) == (path == "lean/lean_deps.json")
-    assert "tests/e2e" not in args
+    assert not any(a.startswith("tests/e2e") for a in args)
+
+
+def test_lean_merge_measures_trust_without_browser_or_paper():
+    args = merge_commands("lean/SKEFTHawking/Proof.lean", "lean/lean_deps.json",
+                          "lean/atlas_view.json", "docs/counts.tex", "docs/counts.json")
+    assert {"--graph", "--counts", "--atlas", "native_decide_regression",
+            "nogo_substrate_integrity", "--no-memo"} <= set(args)
+    assert any(a.endswith("test_population_equals_ceiling[native_decide_regression]") for a in args)
+    assert not any(a.startswith("tests/e2e") or a in {"notebook_exec", "paper_latex_compiles"}
+                   for a in args)
+
+
+@pytest.mark.parametrize("producer", ["scripts/atlas_view.py", "lean/SKEFTHawking/ExtractDeps.lean"])
+def test_graph_producer_changes_exercise_interactive_views(producer):
+    args = merge_commands(producer, "lean/lean_deps.json")
+    assert {"tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py"} <= set(args)
+
+
+_BASE = """SCIENTIFIC = 42
+KERNEL_NOGO_REGISTRY: dict[str, dict] = {'first': {'fork_id': 'first'}}
+NATIVE_DECIDE_DECL_CLOSURE_CEILING = 5
+"""
+_ADDED = _BASE.replace("}}", "}, 'next': {'fork_id': 'next'}}")
+
+
+def _constants_branch(repo):
+    path = repo / "src/core/constants.py"
+    path.parent.mkdir(parents=True)
+    path.write_text(_BASE)
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "baseline")
+    git(repo, "switch", "-qc", "proof")
+    return path
+
+
+@pytest.mark.parametrize("new", [_ADDED, _BASE.replace("= 5", "= 4"), _ADDED.replace("= 5", "= 4")])
+def test_proof_metadata_keeps_real_consumers(repo, capsys, new):
+    path = _constants_branch(repo)
+    path.write_text(new)
+    git(repo, "commit", "-qam", "proof metadata")
+    for flags in ([], ["--merge-gate"]):
+        assert verify_scope.main([*flags, "--plan"]) == 0
+        out = capsys.readouterr().out
+        assert out.index("scripts/verify_generated.py") < out.index("-m pytest")
+        assert "--counts" in out and "counts_fresh" not in out
+        for target in ("--atlas", "nogo_substrate_integrity", "scripts/gen_kernel_nogos_module.py --check",
+                       "tests/test_graph_dashboard.py", "tests/test_graph_integrity.py"):
+            assert (target in out) == ("'next'" in new)
+        for target in ("test_population_equals_ceiling[native_decide_regression]",
+                       "architecture_inventory_fresh"):
+            assert target in out
+        for target in ("tests/e2e", "paper_latex_compiles", "notebook_exec", "default Python"):
+            assert target not in out
+    (repo / "scripts/templates").mkdir(parents=True)
+    (repo / "scripts/templates/dashboard.html").write_text("changed")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "mixed")
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 0
+    out = capsys.readouterr().out
+    assert "tests/e2e " in out and "native_decide_regression" in out
+
+
+@pytest.mark.parametrize("new", [
+    _ADDED.replace("42", "43"), _ADDED.replace("= 5", "= 6"),
+    _ADDED.replace("'next'", "'first'"), _ADDED.replace("'next'", "compute()"),
+    _ADDED.replace("'first'", "'renamed'"), _ADDED.replace("'first': {'fork_id': 'first'}, ", ""),
+    _ADDED + "SCIENTIFIC = other()\n", _ADDED + "KERNEL_NOGO_REGISTRY = {}\n",
+    _ADDED + "broken(\n", _ADDED.replace("= 5", "= True"),
+])
+def test_uncertain_or_shared_constants_keep_broad_coverage(repo, capsys, new):
+    path = _constants_branch(repo)
+    path.write_text(new)
+    git(repo, "commit", "-qam", "mixed")
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 0
+    out = capsys.readouterr().out
+    assert all(t in out for t in ("tests/e2e ", "notebook_exec", "paper_latex_compiles"))
+
+
+def test_proof_metadata_does_not_hide_staged_scientific_change(repo, capsys):
+    path = _constants_branch(repo)
+    path.write_text(_ADDED.replace("42", "43"))
+    git(repo, "add", ".")
+    path.write_text(_ADDED)
+    assert verify_scope.main(["--plan"]) == 0
+    assert "tests/e2e " in capsys.readouterr().out
+
+
+def test_stale_local_proof_metadata_stops_before_graph_readers(repo, monkeypatch):
+    path = _constants_branch(repo)
+    path.write_text(_ADDED)
+    called = []
+    run = subprocess.run
+
+    def reject_parity(command, **kwargs):
+        if command[0] == "git":
+            return run(command, **kwargs)
+        called.append(command)
+        return subprocess.CompletedProcess(command, 1)
+
+    monkeypatch.setattr(subprocess, "run", reject_parity)
+    assert verify_scope.main([]) == 1
+    assert len(called) == 1 and "scripts/verify_generated.py" in called[0]
 
 
 @pytest.mark.parametrize("source", ["src/core/constants.py", "scripts/validate_helpers.py"])

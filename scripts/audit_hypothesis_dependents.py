@@ -35,6 +35,11 @@ Stdlib only (plus the in-repo ``src.core.constants``).
 """
 from __future__ import annotations
 
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
+
 import argparse
 import json
 import sys
@@ -71,11 +76,11 @@ def main(argv=None) -> int:
 
     from src.core.constants import HYPOTHESIS_REGISTRY
 
-    if not LEAN_DEPS.exists():
+    if not store.present(LEAN_DEPS):
         print(f"lean_deps.json not found at {LEAN_DEPS} — run extraction first.")
         return 0
 
-    deps_records = json.loads(LEAN_DEPS.read_text())
+    deps_records = store.read(LEAN_DEPS)
     by_name = {r.get("name", ""): r for r in deps_records}
 
     rows = []

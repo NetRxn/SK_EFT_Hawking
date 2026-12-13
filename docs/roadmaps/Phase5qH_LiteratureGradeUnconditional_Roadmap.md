@@ -89,21 +89,26 @@ are sound and replay on the refined relation. The infidelity lived in the *insta
 | `BordismGroup.lean` relation machinery + `TangentialData` framework + `T2TangentialBordism` generic refinement | **KEEP** (sound; group laws replay on the refined relation) |
 | Relation-free base: E1 integral topology (cohomology→cup→cap→Kronecker→σ÷16, `[M]`/orientation), K3 lattice, Brown/ABK/Rokhlin algebra, Smith double-cover tower, D³/S²×D³ atlases (k-generic) | **KEEP** (genuine, zero refs to the degenerate relation) |
 | The Pin⁺ instance (retired: `pinPlusGMTiedData` grade-as-data) | **REBUILD**: `Mfd s` = genuine Pin⁺/GM structure as geometric data; `Bor` = structure on `W` restricting to the ends; ABK **computed** from the structure; genuine `revStr` |
-| ℝP⁴ witness (Cω — smooth at every `k`, `rp4SM_k`) | **DONE (2026-07-21):** surjectivity onto ℤ/8 on the honest smooth carrier is unconditional (`charPairBrown_surjective_smooth`) |
+| ℝP⁴ witness (Cω — smooth at every `k`, `rp4SM_k`) | **DONE (2026-07-21):** surjectivity onto ℤ/8 on the bundled analytic instance is unconditional (`charPairBrown_surjective_smooth`) |
 | Keystone completeness statement | **RESTATE** on the rebuilt instance (absorbs the containment audit of the vacated bricks) |
 
-**Regularity (leg 2) — DISCHARGED 2026-07-21, via route (b) = re-declaration (NOT transport).** The KT
-provider is now `k`-generic (`PinPlusKTAssemblyResiduals.residualProvK`); the assembly of record
-instantiates at `k = ⊤` (`kt_equiv_zmod16_of_residuals_smooth`), carrying the same open binders as the
-`k = 0` form, and every `k = 0` statement is kept verbatim as a corollary (`residualProv = residualProvK 0`).
-Verified at merge: at `k = ⊤` the carrier's `StrMfd` genuinely requires `IsManifold (𝓡 4) ⊤` (instance
-synthesizes at `⊤`, fails on the `k = 0` control) — the `k = 0` binder was *free*
-(`PinPlusRegularityFence.isManifoldZero_free`), which is the whole reason the lift was needed. A generic
-`k=0 → k≥1` transport is kernel-refuted — see §9; never attempt one. **The one residual `C⁰`-tied input is
-a smooth handle attachment for the surgery trace** (`SurgeryFoundation.SmoothSurgeryChartDatum.ofC0` sets
-`k := 0`; `SingularSurgeryChartsConcrete.ambientTraceBordism_concrete` builds the boundary embedding's
-"smoothness" as continuity) — Mathlib-absent, and on the completeness (W-D / KRS) leg's critical path
-regardless, so it is not new work.
+**Carrier constraint.** The regularity lift below preserves a carrier that cannot
+realize the target. `PinPlusTorusObstruction.torus_not_zmod16` applies to
+`pinPlusCharPairData` at every regularity. The conditional assembly remains valid
+but cannot have all its inputs on that carrier. See the [frontier](https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668869032)
+and [#311](https://github.com/NetRxn/SK_EFT_Hawking/pull/311).
+
+**Regularity of the historical assembly.** The provider
+`PinPlusKTAssemblyResiduals.residualProvK` is regularity-generic.
+`kt_equiv_zmod16_of_residuals_smooth` specializes at outer `⊤` in `WithTop ℕ∞`
+(Cω). The C∞ index is `↑(⊤ : ℕ∞)`. Neither specialization solves the carrier
+obstruction. Zero regularity supplies no smoothness condition
+(`PinPlusRegularityFence.isManifoldZero_free`). See §9 on the failure of
+generic transport to positive regularity.
+
+The historical surgery trace uses `SurgeryFoundation.SmoothSurgeryChartDatum.ofC0`
+at zero regularity. Reassess smooth handle attachment only after selecting a
+carrier with an induced enhancement compatible with bordism.
 
 **Blast radius of the collapse (07-13 linkage audit, conclusive):** the σ-route door + L3
 (`omega4PinPlusGMTied_equiv_zmod16_*`) are fully vacated (definitionally the collapsed carrier);
@@ -123,9 +128,8 @@ survives and needs only restating.
   characteristic-surface enhancement (consumes the in-tree Brown/ABK algebra + E1 topology);
   invariance along structured T2 bordisms; additivity. Conventions: §7.
 - **W-D — completeness (the summit).** `invariant = 0 ⟹ bounds` on the faithful carrier.
-  Route selection is a **live-layer decision** (§6) — both candidate architectures bottom out in
-  Rokhlin-content + `Ω₄^{Spin} ≅ ℤ`-class deep inputs, so W-A/B/C and the Rokhlin leg are on the
-  critical path regardless.
+  Select the route after fixing the geometric carrier. The July approaches used
+  Rokhlin and Spin inputs. Recheck which inputs the new construction actually needs.
 - **W-E — deep-input discharge.** The Rokhlin-content leg (`hyp:rokhlin_sigma_mod_16`; the σ÷16
   lattice leg + E2 assembly survive and feed it) and whichever `Ω₄^{Spin} ≅ ℤ`-class input the
   selected route requires — each carried as a named tracked Prop until discharged in-tree.

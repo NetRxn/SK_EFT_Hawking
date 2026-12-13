@@ -1,6 +1,36 @@
 # H geometric-leg design pass (lead, 2026-07-20) — the three-lane decomposition
 
-**Status: BINDING for completeness-lane dispatches.** Target: `H : ∀ p (brown-0, rank>0),
+## Dispatch after [#311](https://github.com/NetRxn/SK_EFT_Hawking/pull/311)
+
+Follow the [current frontier](https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668869032). The bundled group cannot realize
+the cyclic target. Construct a refinement from ambient and normal data and check
+that it extends along bordisms. The pullback law in `PinPlusAmbientOrbit`
+tests how a chosen refinement changes, leaving its origin open. Pause dispatch on `KTSurgeryReduces` as a route to that conclusion.
+The obstruction does not disprove surgery in isolation. Conditional surgery results
+may transfer after the induced enhancement and its bordism compatibility are established.
+
+## Circle obstruction from [#304](https://github.com/NetRxn/SK_EFT_Hawking/pull/304)
+
+Do **not** dispatch the universal H-1 supply or the combined universal H-1/H-2
+output supply. Conditional H-2 constructions with suitable inputs remain useful.
+In `PinPlusOpposedCircles.lean`, `OpposedCircles.no_universal_attachment` and
+`no_universal_output` refute the two universal claims.
+On the two projective-plane components,
+every nonzero isotropic class requires both components, while any continuous
+circle stays on one. The reversed projective pair has zero bordism class.
+`pairDatum` and `cancelRankOne` give genuine tethered rank drops by doubling,
+including an additional summand in the latter construction.
+
+For a circle-based construction, identify the additional hypotheses or construct
+a suitable representative first. Use cap-dual coordinates from `homologyBasisPD`.
+`surgery_of_normalization` asks for a representative of the same class with
+no greater rank. It must have rank zero or supply a tethered surgery output at
+a nonzero isotropic vector. Neither padding by a cancelling pair nor the
+algebraic vector supplies this step in general. Smooth compatibility remains open.
+
+## Historical design from July 2026
+
+Target: `H : ∀ p (brown-0, rank>0),
 IsotropicSurgeryTrace prov p` (the §4-sharpened terminal form, `KTCompletenessProvider.lean:268`),
 i.e. per arbitrary non-spin brown-0 representative: `{p', hrank, b, hT2, hBor}`. The algebraic head
 {x, hx0, hxq} is DONE (absorbed, `kernelReducesToSpin_of_isotropicSurgeryTraceSupply :312`).
@@ -39,7 +69,7 @@ row): {x,hx0,hxq} = done · {p',hrank,hsT2} = Lane H-1 output (same M, compresse
    `IsotropicFramedAttachingDatum` (embedded framed circle + fund_generator + realizes_x tether +
    attaching + pin_extends) and the exact-`SurgeryReduction`-identification output form.
 
-**THE ADOPTED H-1 SUMMIT (source-faithful):**
+**Former H-1 target, refuted in #304**
 `BrownZeroHasIsotropicFramedAttachment : ∀ p, brown = 0 → 0 < n → ∃ x ≠ 0, q x = 0 ∧
 Nonempty (IsotropicFramedAttachingDatum p x)` — ∃ per REPRESENTATIVE (the induction needs one x, not
 all). The genuine geometric summit stack behind it (per the dossier + the in-tree honest record in

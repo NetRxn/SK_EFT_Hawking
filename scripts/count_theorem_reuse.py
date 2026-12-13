@@ -108,6 +108,11 @@ Exit status: 0 on success; 1 on any parse/resolution error
 
 from __future__ import annotations
 
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
+
 import argparse
 import json
 import re
@@ -293,7 +298,7 @@ def check_lean_deps_fresh() -> bool:
     interpreted-Lean walk and a counting script should never silently
     launch it.
     """
-    if not LEAN_DEPS.exists():
+    if not store.present(LEAN_DEPS):
         sys.exit(
             f"ERROR: {LEAN_DEPS} not found. Run: "
             "uv run python scripts/extract_lean_deps.py"
@@ -324,8 +329,7 @@ def check_lean_deps_fresh() -> bool:
 
 def load_env_index() -> dict[str, dict[str, dict]]:
     """lean_deps.json as {module: {fq_name: entry}}, theorems only."""
-    with open(LEAN_DEPS) as f:
-        data = json.load(f)
+    data = store.read(LEAN_DEPS)
     index: dict[str, dict[str, dict]] = {}
     for d in data:
         if d.get("kind") == "theorem":  # census-exempt: reuse-scan

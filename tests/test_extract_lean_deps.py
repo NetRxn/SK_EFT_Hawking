@@ -23,6 +23,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "scripts"))
 
 from scripts.extract_lean_deps import load_lean_deps, compute_lean_hash
+from scripts import lean_dep_store as store
 
 
 def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
@@ -202,7 +203,7 @@ class TestLoadLeanDeps:
     @pytest.fixture(scope="class")
     def deps(self):
         json_path = PROJECT_ROOT / "lean" / "lean_deps.json"
-        if not json_path.exists():
+        if not store.present(json_path):
             pytest.skip("lean/lean_deps.json not found — run extraction first")
         return load_lean_deps()
 

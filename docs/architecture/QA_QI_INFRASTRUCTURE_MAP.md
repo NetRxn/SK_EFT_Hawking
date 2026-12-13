@@ -39,7 +39,7 @@ flowchart TB
     end
 
     subgraph G["② GENERATION — derived artifacts"]
-        ED["ExtractDeps.lean<br/>→ lean_deps.json"]
+        ED["ExtractDeps.lean<br/>→ dependency graph shards"]
         CNT["update_counts.py<br/>→ counts.json / counts.tex"]
         ATL["atlas_view.py<br/>→ atlas_view.json"]
         BG["build_graph.py<br/>→ graph {nodes, links}"]
@@ -277,7 +277,7 @@ is the load-bearing column:** content-hash and content-compare are sound; mtime 
 
 | artifact | writer | staleness key | auto-synced? |
 |---|---|---|---|
-| `lean/lean_deps.json` | `extract_lean_deps.py` | **content hash** of every `.lean` under `SKEFTHawking/` **plus the root aggregate `lean/SKEFTHawking.lean`** | yes |
+| `lean/lean_deps_shards/manifest.json` | `extract_lean_deps.py` | **content hash** of every `.lean` under `SKEFTHawking/` **plus the root aggregate `lean/SKEFTHawking.lean`** | yes |
 | `docs/counts.json` / `.tex` | `update_counts.py` | **hybrid** — **value compare** on the five glob figures, mtime vs sources for `pytest_cases` (see below) | yes |
 | `papers/*/tables/*.tex` | `render_paper_tables.py` | mtime | yes |
 | `docs/MODULE_CENSUS.md` | `module_census.py` | **content compare** (`render(collect())`) | yes |

@@ -21,6 +21,9 @@ report). A check whose population collapses to zero is itself a failure —
 """
 
 import sys
+from pathlib import Path
+
+from scripts import lean_dep_store as store
 
 def check_citations():
     """review:2026-08-12-0006-internal-adversarial:I1:1.1, :1.2, :1.5"""
@@ -235,7 +238,7 @@ def check_census_figures():
     f=re.sub(r'\s+',' ',t)
     w=pathlib.Path('docs/WAVE_EXECUTION_PIPELINE.md').read_text()
     g=pathlib.Path('docs/READINESS_GATES.md').read_text()
-    deps=json.load(open('lean/lean_deps.json'))
+    deps=store.read(Path('lean/lean_deps.json'))
     short=collections.defaultdict(list)
     for d in deps: short[d['name'].split('.')[-1]].append(d)
     inv=w.split('## Pipeline Invariants')[1].split('\n## ')[0]
@@ -426,7 +429,7 @@ def check_projection_disclosure():
     src=pathlib.Path('lean/SKEFTHawking/GloriosoLiu/FirstOrderProjection.lean').read_text().split('\n')
     if not src[47].startswith('theorem FirstOrderProjection_exists'): bad.append(f'FirstOrderProjection.lean:48 is {src[47][:60]!r}')
     if src[51].strip()!='A.local_equilibrium': bad.append(f'proof body at :52 is {src[51].strip()!r}, not A.local_equilibrium — the disclosure no longer describes the code')
-    d=json.load(open('lean/lean_deps.json'))
+    d=store.read(Path('lean/lean_deps.json'))
     if not any(x['name'].endswith('.FirstOrderProjection_exists') for x in d): bad.append('FirstOrderProjection_exists absent from lean_deps.json')
     print(f'5 assertions binding papers/I1 §3 prose to FirstOrderProjection_exists; {len(bad)} failed')
     [print('  '+b) for b in bad]

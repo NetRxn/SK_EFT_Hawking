@@ -52,6 +52,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+from scripts import lean_dep_store as store
+
 # src/core/aristotle_submit.py -> parent.parent.parent = project root
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 LEAN_DIR = PROJECT_ROOT / "lean"
@@ -188,20 +190,20 @@ def _rec_is_kernel_pure(rec: dict) -> bool:
 
 
 def _load_lean_deps() -> list[dict]:
-    if not LEAN_DEPS.exists():
+    if not store.present(LEAN_DEPS):
         raise FileNotFoundError(
             f"{LEAN_DEPS} not found — run `lake build SKEFTHawking.ExtractDeps` first."
         )
-    return json.loads(LEAN_DEPS.read_text())
+    return store.read(LEAN_DEPS)
 
 
 def lean_deps_stale_for(modules: set[str]) -> list[str]:
     """Module(s) whose source `.lean` is NEWER than lean_deps.json — i.e. the
     cached axiom-closure view may not reflect their current sorries. Returned so
     callers never silently trust a stale planning view (the WIP case)."""
-    if not LEAN_DEPS.exists():
+    if not store.present(LEAN_DEPS):
         return sorted(modules)
-    deps_mtime = LEAN_DEPS.stat().st_mtime
+    deps_mtime = store.storage_path(LEAN_DEPS).stat().st_mtime
     stale = []
     for m in modules:
         p = _module_to_path(m)

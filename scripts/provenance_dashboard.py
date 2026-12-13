@@ -39,6 +39,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 # Datastar SDK glue (Phase 5v Wave 9h). See docs/references/Datastar_Dashboard_Reference.md
 from datastar_helpers import SSE, is_datastar_request, read_signals, sse_response, esc
 from dashboard_flow import flow_board as build_flow_board
+from lean_dep_store import SHARD_DIR, coordination_lock_path
 
 app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
 app.config['TEMPLATES_AUTO_RELOAD'] = True
@@ -306,7 +307,12 @@ def _finalise_read_set(captured: set | None, started_ns: int) -> None:
     root = PROJECT_ROOT.resolve()
     paths, dirs = [], set()
     changed_mid_build = False
+    # No data is ever read from this exact coordination inode. Its creation
+    # on cold startup must not discard a valid cache key or watch /tmp.
+    lean_graph_lock = str(coordination_lock_path(root / "lean" / SHARD_DIR))
     for raw in captured:
+        if raw == lean_graph_lock:
+            continue
         try:
             watched = Path(raw)
             # CPython writes cached bytecode through a temporary .pyc.<id> path.

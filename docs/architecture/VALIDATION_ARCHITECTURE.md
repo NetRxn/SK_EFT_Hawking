@@ -284,7 +284,7 @@ numbers baked into every PDF whose closure contains it genuinely are out of date
 workflow just has an order.
 
 ⚠️ **`counts_fresh`'s staleness inputs must cover every tree the artifact publishes.**
-They did not: only `lean_deps.json`, `constants.py` and `visualizations.py` were inputs,
+They did not: only the dependency snapshot, `constants.py` and `visualizations.py` were inputs,
 while `counts.json` also publishes `pytest_cases`, `test_files`, `notebooks`, `papers` and
 `python_modules`. So `\totaltests` and its siblings could drift while the check reported
 `fresh` — measured 2026-08-10 at 6,163 published against 6,171 live, green throughout.
@@ -379,7 +379,7 @@ is that coverage is **per-artifact and partial** rather than corpus-wide:
   word-level drift. Entries with no cached PDF are outside its reach.
 - **A cited theorem's STATEMENT is still unverified.** `prose_theorem_reference_coverage`
   reads canonical bundle drafts and strict renderer-owned outputs. It
-  resolves the *name* against `lean_deps.json`; nothing checks that the theorem's statement
+  resolves the *name* against the dependency snapshot; nothing checks that the theorem's statement
   supports the sentence citing it. This one is a genuine absence, routed to ADR-010.
 
 It does not run in CI. There is deliberately **no scheduled runner** (verified: no
