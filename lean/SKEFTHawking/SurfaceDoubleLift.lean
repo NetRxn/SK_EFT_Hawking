@@ -61,7 +61,7 @@ theorem stable_action (a b : ℝ) (h : a ^ 2 + b ^ 2 = 1) :
     _ = -(((a : ℂ) ^ 2 + (b : ℂ) ^ 2) • (Complex.I • side)) := by module
     _ = _ := by rw [hc, one_smul]
 
-private theorem normal_commutes (i : Fin 4) (hi : i = 2 ∨ i = 3) :
+theorem normal_commutes (i : Fin 4) (hi : i = 2 ∨ i = 3) :
     detAxis * gamma i = gamma i * detAxis := by
   let N := gamma 2 * gamma 3
   have hj : gamma 1 * triple = N := by rw [triple, ← mul_assoc, axis_sq, one_mul]
@@ -167,9 +167,9 @@ def transition : List Mirror → Plane
   | [] => 1
   | r :: rs => mirror r * transition rs
 
-def transport : List Mirror → Mat → Mat
+def stableTransport : List Mirror → Mat → Mat
   | [], X => X
-  | r :: rs, X => (-lift r.a r.b) * transport rs X * lift r.a r.b
+  | r :: rs, X => (-lift r.a r.b) * stableTransport rs X * lift r.a r.b
 
 /-- The odd step changes sign in the ambient Pin representation. -/
 def twisted : List Mirror → Mat → Mat
@@ -178,24 +178,24 @@ def twisted : List Mirror → Mat → Mat
 
 theorem action (rs : List Mirror) (v : Fin 2 → ℝ) :
     twisted rs (tangent v) = tangent (transition rs *ᵥ v) ∧
-    transport rs (model v) = model (transition rs *ᵥ v) := by
+    stableTransport rs (model v) = model (transition rs *ᵥ v) := by
   induction rs with
-  | nil => simp [twisted, transport, transition]
+  | nil => simp [twisted, stableTransport, transition]
   | cons r rs ih =>
-    rw [twisted, transport, ih.1, ih.2, mirror_model, mirror_tangent, transition, mulVec_mulVec]
+    rw [twisted, stableTransport, ih.1, ih.2, mirror_model, mirror_tangent, transition, mulVec_mulVec]
     exact ⟨rfl, rfl⟩
 
 /-- Both normal copies and the auxiliary direction transform by the
 determinant of the surface transition. -/
 theorem action_lines (rs : List Mirror) :
-    transport rs auxiliary = ((transition rs).det : ℂ) • auxiliary ∧
+    stableTransport rs auxiliary = ((transition rs).det : ℂ) • auxiliary ∧
     ∀ i : Fin 4, i = 2 ∨ i = 3 → twisted rs (gamma i) = ((transition rs).det : ℂ) • gamma i := by
   induction rs with
-  | nil => simp [twisted, transport, transition]
+  | nil => simp [twisted, stableTransport, transition]
   | cons r rs ih =>
     rw [transition, det_mul, mirror_det]
     constructor
-    · rw [transport, ih.1, mul_smul_comm, smul_mul_assoc, (stable_action r.a r.b r.unit).2.2]
+    · rw [stableTransport, ih.1, mul_smul_comm, smul_mul_assoc, (stable_action r.a r.b r.unit).2.2]
       simp
     · intro i hi
       rw [twisted, ih.2 i hi, mul_smul_comm, smul_mul_assoc,
@@ -215,7 +215,7 @@ theorem seam_return (l : PinPlusSymbol.Deck.Sign) (v : PinPlusSpinorTower.Spinor
 /-- At the meridian endpoint the determinant direction is represented by the
 surface area word in the returned frame. -/
 theorem seam_area :
-    transport [seam] auxiliary = Complex.I • (frameGamma 0 * frameGamma 1) := by
+    stableTransport [seam] auxiliary = Complex.I • (frameGamma 0 * frameGamma 1) := by
   rw [(action_lines [seam]).1, transition, transition, mul_one, mirror_det, frame_substitution.1]
   simp [auxiliary]
 
@@ -280,12 +280,12 @@ def word : List Mirror → Mat
   | r :: rs => word rs * lift r.a r.b
 
 theorem intertwine (rs : List Mirror) (X : Mat) :
-    word rs * transport rs X = X * word rs := by
+    word rs * stableTransport rs X = X * word rs := by
   induction rs with
-  | nil => simp [word, transport]
+  | nil => simp [word, stableTransport]
   | cons r rs ih =>
-    rw [word, transport, mul_assoc, ← mul_assoc (lift _ _) _ (lift _ _),
-      ← mul_assoc (lift _ _) _ (transport _ _), mul_neg, square _ _ r.unit, neg_neg,
+    rw [word, stableTransport, mul_assoc, ← mul_assoc (lift _ _) _ (lift _ _),
+      ← mul_assoc (lift _ _) _ (stableTransport _ _), mul_neg, square _ _ r.unit, neg_neg,
       one_mul, ← mul_assoc, ih, mul_assoc]
 
 /-- The inverse lift, in the same right action convention. -/
@@ -306,17 +306,17 @@ theorem inverse_word (rs : List Mirror) :
         neg_mul, square _ _ r.unit, neg_neg]
 
 theorem actual_conjugations (rs : List Mirror) (X : Mat) :
-    transport rs X = undo rs * X * word rs ∧
+    stableTransport rs X = undo rs * X * word rs ∧
     twisted rs X = ((transition rs).det : ℂ) • (undo rs * X * word rs) := by
-  have he : transport rs X = undo rs * X * word rs := by
+  have he : stableTransport rs X = undo rs * X * word rs := by
     rw [mul_assoc, ← intertwine, ← mul_assoc, (inverse_word rs).2, one_mul]
   refine ⟨he, ?_⟩
   rw [← he]
   clear he
   induction rs with
-  | nil => simp [twisted, transport, transition]
+  | nil => simp [twisted, stableTransport, transition]
   | cons r rs ih =>
-    rw [twisted, transport, ih, transition, det_mul, mirror_det, mul_smul_comm, smul_mul_assoc]
+    rw [twisted, stableTransport, ih, transition, det_mul, mirror_det, mul_smul_comm, smul_mul_assoc]
     simp
 
 theorem normal_form (rs : List Mirror) :
@@ -345,7 +345,7 @@ theorem normal_form (rs : List Mirror) :
 /-- No continuous phase ambiguity in the lift of an identity transition. -/
 theorem kernel (rs : List Mirror) (h : transition rs = 1) : word rs = 1 ∨ word rs = -1 := by
   obtain ⟨a, b, hu, ⟨_, hw⟩|⟨hd, _⟩⟩ := normal_form rs
-  · have hfixed : transport rs longitudinal = longitudinal := by
+  · have hfixed : stableTransport rs longitudinal = longitudinal := by
       simpa [h, model] using (action rs ![1, 0]).2
     have he := intertwine rs longitudinal
     rw [hfixed, hw, longitudinal] at he
@@ -439,8 +439,8 @@ theorem two_lifts (g : E ≃ₗᵢ[ℝ] E) :
       {M : Mat | ∃ ss, transition ss = transition rs ∧ word ss = M} =
         {word rs, -word rs} ∧
       (∀ v : E, twisted rs (tangent v.ofLp) = tangent (g v).ofLp ∧
-        transport rs (model v.ofLp) = model (g v).ofLp) ∧
-      transport rs auxiliary = ((transition rs).det : ℂ) • auxiliary ∧
+        stableTransport rs (model v.ofLp) = model (g v).ofLp) ∧
+      stableTransport rs auxiliary = ((transition rs).det : ℂ) • auxiliary ∧
       ∀ i : Fin 4, i = 2 ∨ i = 3 → twisted rs (gamma i) = ((transition rs).det : ℂ) • gamma i := by
   obtain ⟨rs, hl, hg⟩ := covers g
   refine ⟨rs, hl, hg, word_ne_neg rs, fiber rs, ?_, action_lines rs⟩

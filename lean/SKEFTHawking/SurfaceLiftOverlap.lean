@@ -91,14 +91,14 @@ theorem seam_rigidity (A : Mat) (hn : A * sharp A = 1)
     intro i
     rw [transition, transition, mul_one, mirror_det, Complex.ofReal_neg,
       Complex.ofReal_one, neg_smul, one_smul, h, seam_frame]
-  have he (X : Mat) : sharp A * X * A = transport [seam] X := by
+  have he (X : Mat) : sharp A * X * A = stableTransport [seam] X := by
     rw [(actual_conjugations [seam] X).1, ← sharp_word]
     rcases hu with rfl|rfl
     · rfl
     · rw [show -word [seam] = (-1:ℂ) • word [seam] by simp, sharp_smul]
       simp
   refine ⟨by simpa [word,seam_lift] using hu, ?_⟩
-  rw [he, he, he, transport, transport, transport, transport, transport, transport]
+  rw [he, he, he, stableTransport, stableTransport, stableTransport, stableTransport, stableTransport, stableTransport]
   simpa [seam] using stable_action seam.a seam.b seam.unit
 
 /-- Stable action alone would permit an extra normal rotation. -/
@@ -285,7 +285,6 @@ theorem Over.signed {T : Plane} {A : Mat} (ha : Over T A)
 section Cover
 variable {X ι : Type*} [TopologicalSpace X]
 
-/-- Transition laws are required only where the charts meet. -/
 /-- Continuous lifts on the pairwise intersections of the given sets. -/
 def Family (U : ι → Set X) (T : ι → ι → X → Plane) (A : ι → ι → X → Mat) : Prop :=
   ∀ i j, Continuous (fun x : ↥(U i ∩ U j) ↦ A i j x) ∧
