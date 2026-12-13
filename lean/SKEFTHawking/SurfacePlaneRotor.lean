@@ -5,8 +5,9 @@ import SKEFTHawking.ADW.SimplicialCharge
 # Coordinate-plane rotors in the ADW representation
 
 The ordered bivector of two distinct coordinate axes gives a continuous
-half-angle lift. Its charge-pairing adjoint implements the inverse rotation in
-the matrix product, with a negative lift endpoint at a full turn.
+half-angle lift. The charge-pairing adjoint sends R(t) to R(−t).
+Conjugation by sharp R(t) on the left and R(t) on the right rotates the
+axes by t. The lift ends at minus the identity after a full turn.
 -/
 
 namespace SKEFTHawking.SurfaceAdapted

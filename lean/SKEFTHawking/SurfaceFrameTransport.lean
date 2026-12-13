@@ -61,5 +61,23 @@ theorem carries_unique {X : Type*} [TopologicalSpace X] [PreconnectedSpace X]
   have he := hcl.eq_univ (show {x | A x = B x}.Nonempty from ⟨x₀,h⟩)
   exact funext fun x ↦ show x ∈ {x | A x = B x} from he.symm ▸ Set.mem_univ x
 
+/-- The endpoint multiplier agrees even when the two initial signs differ. -/
+theorem carries_return {X : Type*} [TopologicalSpace X] [PreconnectedSpace X]
+    {A B : X → Mat} {F : X → Fin 4 → Mat} (ca : Continuous A) (cb : Continuous B)
+    (ha : ∀ x, Carries (A x) (F x)) (hb : ∀ x, Carries (B x) (F x))
+    {s t : X} {z : ℂ} (he : B t = z • B s) : A t = z • A s := by
+  rcases (ha s).sign (hb s) with h|h
+  · rw [carries_unique ca cb ha hb h]
+    exact he
+  · have hn (x) : Carries (-B x) (F x) := by
+      obtain ⟨hn,hg⟩ := hb x
+      have neg (Y : Mat) : sharp (-Y) = -sharp Y := by simp [sharp]
+      constructor
+      · rw [neg, neg_mul_neg, hn]
+      · intro i
+        rw [neg, neg_mul, neg_mul_neg, hg]
+    rw [carries_unique ca cb.neg ha hn h]
+    simp only [Pi.neg_apply, he, smul_neg]
+
 end
 end SKEFTHawking.SurfaceAdapted

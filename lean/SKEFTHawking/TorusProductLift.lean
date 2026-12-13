@@ -90,20 +90,8 @@ No starting lift, winding bounds or choice of sign at either endpoint is supplie
 theorem product_return (e : Edge) (he : rl (X := TwoTorus) e v1 = rl e v0)
     (A : Parameter → Mat) (ca : Continuous A)
     (ha : ∀ d, Carries (A d) (productAxes (coords e d))) :
-    A v1 = ((-1 : ℂ) ^ (a2f e + a2s e)) • A v0 := by
-  have hp := productLift_carries e
-  rcases (ha v0).sign (hp v0) with h|h
-  · rw [carries_unique ca (continuous_productLift e) ha hp h]
-    exact productLift_end e he
-  · have hn (d) : Carries (-productLift e d) (productAxes (coords e d)) := by
-      obtain ⟨hn,hg⟩ := hp d
-      have neg (X : Mat) : sharp (-X) = -sharp X := by simp [sharp]
-      constructor
-      · rw [neg, neg_mul_neg, hn]
-      · intro i
-        rw [neg, neg_mul, neg_mul_neg, hg]
-    rw [carries_unique ca (continuous_productLift e).neg ha hn h]
-    simp only [Pi.neg_apply, productLift_end e he, smul_neg]
+    A v1 = ((-1 : ℂ) ^ (a2f e + a2s e)) • A v0 :=
+  carries_return ca (continuous_productLift e) ha (productLift_carries e) (productLift_end e he)
 
 end
 end SKEFTHawking.SurfaceAdapted

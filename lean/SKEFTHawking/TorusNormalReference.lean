@@ -38,6 +38,20 @@ def productReference (p : PlanePoint × PlanePoint) (u v : ℝ) : Mat :=
   let F := productAxes p
   ((u : ℂ) • F 1 + (v : ℂ) • F 3) * ((2 : ℂ)⁻¹ • ((F 0 + F 2) * (F 0 - F 2)))
 
+/-- Clifford image of a velocity in the recovered pair of planes. -/
+def productVector (w : PlanePoint × PlanePoint) : Mat :=
+  radial 0 1 w.1 + radial 2 3 w.2
+
+/-- Use the very velocities in `normal_directions`, in differential order. -/
+theorem reference_from_velocities (p : PlanePoint × PlanePoint) (u v : ℝ) :
+    productReference p u v =
+      ((u : ℂ) • azimuth 0 1 p.1 + (v : ℂ) • azimuth 2 3 p.2) *
+        ((2 : ℂ)⁻¹ • (productVector (p.1,p.2) * productVector (p.1,-p.2))) := by
+  have h : radial 2 3 (-p.2) = -radial 2 3 p.2 := by simp [radial, add_comm]
+  rw [productVector, productVector]
+  simp only [h, ← sub_eq_add_neg]
+  rfl
+
 private theorem column_sq {A : Mat} {F : Fin 4 → Mat} (h : Carries A F) (i : Fin 4) :
     F i * F i = 1 := by
   rw [← h.2 i]

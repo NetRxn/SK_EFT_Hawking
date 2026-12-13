@@ -58,6 +58,17 @@ theorem closes_reverse (U V : Matˣ) (A J : Mat) (h : J * J = -1) (q : ZMod 4) :
       rw [pow_one, pow_succ, neg_sq, sq, h, neg_one_mul, neg_neg]
   rw [power]
 
+/-- Changing only the target coordinates by a sign makes the raw matrix
+look like the opposite lift. The reverse map must change as well. -/
+theorem raw_sign_control (J : Mat) (h : J * J = -1) :
+    (↑(-1 : Matˣ) : Mat) * J * ↑(1 : Matˣ)⁻¹ = -J ∧
+    Closes 1 (-1) J J 1 ∧ ¬ Closes 1 1 (-J) J 1 := by
+  rw [closes_iff _ _ _ _ _ h, closes_iff _ _ _ _ _ h,
+    show (1 : ZMod 4).val = 1 by decide, pow_one]
+  refine ⟨by simp, h, ?_⟩
+  rw [neg_mul, h, neg_neg]
+  exact (distinct J h).1
+
 /-- A reference copied from the forward matrix accepts one for both lifts. -/
 theorem circular_control (U V : Matˣ) (J : Mat) (h : J * J = -1) :
     Closes U V J J 1 ∧ Closes U V (-J) (-J) 1 ∧ ¬ Closes U V (-J) J 1 := by

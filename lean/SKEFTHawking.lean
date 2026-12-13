@@ -5160,6 +5160,7 @@ import SKEFTHawking.TorusProductLift
 import SKEFTHawking.TorusNormalReference
 import SKEFTHawking.SurfaceFrameClosing
 import SKEFTHawking.TorusFrameSelection
+import SKEFTHawking.TorusTangentWinding
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector

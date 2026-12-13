@@ -10,7 +10,7 @@ test. No identification with an intrinsic Pin⁻ construction is assumed.
 -/
 namespace SKEFTHawking.SurfaceAdapted
 open CategoryTheory Opposite CircleWindingCocycle KummerHomologyT2 KummerT4GramCross
-open SurfaceComparison Brown CharSurfacePDTransport ADW.SimplicialSelection
+open SurfaceComparison Brown ADW.SimplicialSelection
 noncomputable section
 
 def angleEdge (m : ℤ) : C(Parameter, ℝ) :=
@@ -66,7 +66,7 @@ def Passes (Q : Z4Quadratic (Fin 2)) : Prop :=
     ∀ u v : ℝ, u ^ 2 + v ^ 2 = 1 → ∀ U V : Matˣ,
       Closes U V (A v1 * sharp (A v0)) (productReference (coords e v0) u v) (Q.q (windVector e))
 
-theorem passes_iff (Q : Z4Quadratic (Fin 2)) (hB : Q.B = hyperbolic2.B) :
+theorem passes_iff (Q : Z4Quadratic (Fin 2)) :
     Passes Q ↔ Q = productForm := by
   constructor
   · intro hp
@@ -82,9 +82,14 @@ theorem passes_iff (Q : Z4Quadratic (Fin 2)) (hB : Q.B = hyperbolic2.B) :
         (hp e he hn _ hc ha _ _ hu 1 1)
       rw [if_neg hn, windVector_productEdge] at eq
       exact eq
-    apply productForm_unique Q hB
-    · simpa [productForm_on_basis.1] using readout 1 0 (by decide)
-    · simpa [productForm_on_basis.2] using readout 0 1 (by decide)
+    apply Z4Quadratic.ext
+    funext x
+    rcases (show ∀ y : Fin 2 → ZMod 2,
+        y = 0 ∨ y = ![1,0] ∨ y = ![0,1] ∨ y = ![1,1] by decide) x with rfl|rfl|rfl|rfl
+    · rw [Q.q_zero, productForm.q_zero]
+    · simpa using readout 1 0 (by decide)
+    · simpa using readout 0 1 (by decide)
+    · simpa using readout 1 1 (by decide)
   · rintro rfl e he hn A ca ha u v hu U V
     rw [close_product e he A ca ha u v hu U V, if_neg hn]
 
