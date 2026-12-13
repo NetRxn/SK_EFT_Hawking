@@ -14542,7 +14542,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.B_smul_right",
@@ -19582,7 +19582,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.CharSurfacePDTransport.gramMap_bijective",
@@ -82519,7 +82519,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.fund_eq",
@@ -82528,7 +82528,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.KTCompletenessTether.IsotropicFramedAttachingDatum.hdetect",
@@ -83575,6 +83575,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_double_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_dualSpinFamily_iff_pointwise_thirtytwo_dvd",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -83809,6 +83818,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_integer_signature_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_intertwiner_eq_zero",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -84008,6 +84026,15 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_no_positive_marked_pairing",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_no_presentation",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -120904,7 +120931,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairNegRealization.homologyCoords_sumBasis_map_inrMap",
@@ -120913,7 +120940,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusCharPairNegRealization.pullback_inlMap_sumBasis_symm",
@@ -121706,6 +121733,24 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusCircleBlocks.unitSupport_one",
+      "module": "SKEFTHawking.PinPlusCircleBlocks",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusCircleBlocks.unitSupport_sumBasis",
+      "module": "SKEFTHawking.PinPlusCircleBlocks",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusCircleDual.dualClass_ne_zero",
@@ -123811,7 +123856,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusGenuineCarrierIso.pinPlus_genuine_carrier_iso_zmod16",
@@ -124360,7 +124405,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTExtension.charPairBrown_ktRP4Class",
@@ -124369,7 +124414,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTExtension.charPairBrown_of_rank_zero",
@@ -124765,7 +124810,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTKernelSector.emptySigmaRepresentable_two_torsion",
@@ -124774,7 +124819,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTKernelSector.emptySigmaRepresentable_zero",
@@ -124783,7 +124828,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTKernelSector.kernelRep_two_torsion_of_KummerWitness",
@@ -124801,7 +124846,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTKernelSector.mk_add_self_eq_zero_of_revStr_fixed_T2",
@@ -124828,7 +124873,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTKernelSector.spinSector_of_isEmpty_surf",
@@ -124837,7 +124882,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTKernelSector.spinSector_two_torsion",
@@ -124936,7 +124981,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTLeafGate.ambientSurgeryDatum_rank_ne",
@@ -125614,8 +125659,35 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.detects_of_sector",
+      "module": "SKEFTHawking.PinPlusRankZeroPhase",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.detects_sector",
+      "module": "SKEFTHawking.PinPlusRankZeroPhase",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.empty",
       "module": "SKEFTHawking.PinPlusKTPhaseDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.equiv_of_projective_descent",
+      "module": "SKEFTHawking.PinPlusRankZeroPhase",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -125629,7 +125701,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.ktNonSplit",
@@ -125638,7 +125710,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.kt_equiv_zmod16",
@@ -125652,6 +125724,15 @@
     {
       "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.pow_eight_eq_one_of_brown",
       "module": "SKEFTHawking.PinPlusKTPhaseDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusKTPhaseDescent.SmoothPhase.sector_iff_detection",
+      "module": "SKEFTHawking.PinPlusRankZeroPhase",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -127006,7 +127087,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.PinPlusKTSpinPresentationRow.SpinPresentationRow.hk3",
@@ -128854,6 +128935,231 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.PinPlusProjectiveDescent.eight_dvd_of_remainder",
+      "module": "SKEFTHawking.PinPlusProjectiveDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveDescent.emptySigmaRepresentable_add",
+      "module": "SKEFTHawking.PinPlusProjectiveDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveDescent.emptySigmaRepresentable_zsmul",
+      "module": "SKEFTHawking.PinPlusProjectiveDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveDescent.kernelReducesToSpin_iff_descent",
+      "module": "SKEFTHawking.PinPlusProjectiveDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveDescent.kernelReducesToSpin_of_descent",
+      "module": "SKEFTHawking.PinPlusProjectiveDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveDescent.normalForm",
+      "module": "SKEFTHawking.PinPlusProjectiveDescent",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.dot_sum",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.eight_brown",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.eight_class",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.eight_dot",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.eight_rank",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.eight_support",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.gram_id",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.no_attachment",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.no_eight_attachment",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.no_nonzero_supply",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.not_unit",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveEight.twice_class",
+      "module": "SKEFTHawking.PinPlusProjectiveEight",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveLength.brown_zsmul_rp4_eq_zero_iff",
+      "module": "SKEFTHawking.PinPlusProjectiveLength",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveLength.eight_dvd_of_zsmul_rp4_eq_kernelRep",
+      "module": "SKEFTHawking.PinPlusProjectiveLength",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveLength.eight_le_natAbs_of_zsmul_rp4_eq_kernelRep",
+      "module": "SKEFTHawking.PinPlusProjectiveLength",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveLength.eight_le_signed_length_of_eq_kernelRep",
+      "module": "SKEFTHawking.PinPlusProjectiveLength",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveLength.eight_zsmul_rp4_eq_kernelRep",
+      "module": "SKEFTHawking.PinPlusProjectiveLength",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveLength.emptySigma_eq_kernelRep_of_shorter_signed_length",
+      "module": "SKEFTHawking.PinPlusProjectiveLength",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusProjectiveLength.signed_imbalance_at_eight",
+      "module": "SKEFTHawking.PinPlusProjectiveLength",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.PinPlusRegularityFence.isManifoldZero_free",
       "module": "SKEFTHawking.PinPlusRegularityFence",
       "atlas_kind": "TRUE",
@@ -130643,6 +130949,51 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSpinSource.double_zero",
+      "module": "SKEFTHawking.PinPlusSpinSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSpinSource.integer_signature_zero",
+      "module": "SKEFTHawking.PinPlusSpinSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSpinSource.ker_iff_injective",
+      "module": "SKEFTHawking.PinPlusSpinSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSpinSource.no_presentation",
+      "module": "SKEFTHawking.PinPlusSpinSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.PinPlusSpinSource.reversal_fixed",
+      "module": "SKEFTHawking.PinPlusSpinSource",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusSpinorDerivatives.direction_radial",
@@ -175966,7 +176317,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.cupH13_mk_mk",
@@ -176713,7 +177064,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.inr_factorRight",
@@ -176722,7 +177073,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyMod2.sq2Cocycle_sub_mem_range",
@@ -182203,7 +182554,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 39
+      "frontier_impact": 40
     },
     {
       "fqn": "SKEFTHawking.SingularFunctoriality.Homology.map_id",
@@ -241224,6 +241575,20 @@
       "false_statement": "Opening DualSpinFromW into DualSpinConstruction (Vspace/\u03b9V/Vspin/hcob/hcover fields) makes the dual-spin supply a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 12): on an unpinned ambient, Nonempty (DualSpinConstruction PUnit sigM) \u2194 32 \u2223 sigM \u2014 every field including hcob inhabits from bare arithmetic (the \u03c3-onto realization engine spinOfSigMul16 supplies genuine SmoothSpinManifold4 witnesses for every multiple of 16), and modulo the presentation row the whole opened supply \u27fa the hfwd conclusion. The mechanism: amb is a FREE TopCat field. Consequence (binding round-12 spec 1): dA supply claims pass by DATA INSPECTION only \u2014 amb must be TopCat.of b.W of the actual tethered witness and edge the geometric \u2202E(V); statement-shape audits are insufficient at every opening depth."
     },
     {
+      "id": "empty-surface-integer-signature",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusSpinSource.double_zero",
+        "SKEFTHawking.PinPlusSpinSource.integer_signature_zero",
+        "SKEFTHawking.PinPlusSpinSource.no_presentation"
+      ],
+      "frontier_impact": 3,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "empty-surface-integer-signature",
+      "nogo_kind": "refutation",
+      "false_statement": "The existing empty-surface source admits a SpinPresentationRow. False. Every source structure is fixed by reversal, so every class doubles to zero. Any additive integer signature vanishes, contradicting the required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. It leaves a separately oriented source and the full target group open."
+    },
+    {
       "id": "fk-mod2-membrane-index-cannot-reach-nonorientable-stratum",
       "backing_theorems": [
         "SKEFTHawking.MembraneIndex.no_mod2_index_on_rp2",
@@ -241252,6 +241617,18 @@
       "false_statement": "Fixing \u03a6 := spinForgetPhi (the geometric forgetful map) in the dA leaf makes hfwd a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 11): given the presentation row {hA, hB, hg, hdvd, h\u03a6g, h2}, hfwd on the geometric \u03a6 is DERIVABLE from KTNonSplit with zero geometry (R.generates writes x = n\u2022[g]; \u03a6x = n\u2022k\u2080; nonsplit + 2-torsion force n even \u27f9 32 \u2223 \u03c3(x)) \u2014 the locating iff spinForgetPhi_hfwd_iff_ktNonSplit pins hfwd at exactly KTNonSplit strength. Consequence (binding round-11 spec): NO statement shape closes the dA/hfwd circularity risk \u2014 every hfwd/dA discharge claim requires a non-circularity audit BY PROOF INSPECTION (the per-instance Div32BoundingDatum supply is equally shape-fakeable, round 10 \u00a73). The audit-friendly honest construction target is the kernel characterization ker \u03a6 \u2286 doubles (spinForgetPhi_hfwd_of_ker_sub_doubles \u2014 hfwd free from Rokhlin on doubles, consuming zero k\u2080 facts)."
     },
     {
+      "id": "mfd-equals-H1-dead-end",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusGenuineCarrierIso.dataBordism_two_torsion_of_revStr_trivial"
+      ],
+      "frontier_impact": 3,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "mfd-equals-H1-dead-end",
+      "nogo_kind": "structural_forcing",
+      "false_statement": "The `Mfd := H\u00b9` tangential-data construction yields a genuine \u2124/16 / ker=\u22a5. FALSE: a datum whose structure-reversal (revStr) is trivial is FORCED 2-torsion, never order-16."
+    },
+    {
       "id": "seam-transfer-open-support-uninhabitable",
       "backing_theorems": [
         "SKEFTHawking.PinPlusTraceSeamTransferNoGo.wAtt_mem_subspaceChains_range_phi",
@@ -241265,6 +241642,18 @@
       "fork_id": "seam-transfer-open-support-uninhabitable",
       "nogo_kind": "refutation",
       "false_statement": "The CapstoneSeamTransfer / shared-cSeam CapstoneSeamTransferSeam consumption shape (the #184-#207 hasClass route: the top-face/disk-boundary splits with OPEN-complement supports hwOut/hvOut plus the literal htransfer equality) is inhabitable for a genuine fundamental cycle z and a proper attaching region, and the 3x-circled closed-S co-adaptation barrier (#198/#204/#207) is a machinery gap. FALSE (the #210 lead adjudication): htransfer FORCES wAtt into the CLOSED attach image (injective-mapDomain support transport + fromCyl_image_compl disjointness \u2014 wAtt_mem_subspaceChains_range_phi), char-2 boundary algebra then forces BOTH split pieces to be CYCLES (boundary_wAtt_eq_zero via subspaceChains_inf_compl_eq_bot), so z@top decomposes as a seam-supported cycle + an off-seam cycle; whenever the two regions have null 4-cycle classes (H4(S1xD3;Z/2)=0, H4 of an open 4-region = 0 \u2014 the genuine consumption) and z@top does not bound (z fundamental), the shape is EMPTY (isEmpty_capstoneSeamTransfer_of_null + the Seam corollary). Consequence: the transfer route to hasClass is dead AS SHIPPED; the honest repair = CLOSED-complement supports (wOut/vOut in the complement of the INTERIOR of the attach region \u2014 the classical two-rel-pieces-sharing-the-interface picture), a NEW gate-pending consumption shape whose interface terms cancel mod 2."
+    },
+    {
+      "id": "synthetic-grade-ker-bot-nogo",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusGenuineCarrierIso.dataBordism_two_torsion_of_revStr_trivial"
+      ],
+      "frontier_impact": 3,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "synthetic-grade-ker-bot-nogo",
+      "nogo_kind": "structural_forcing",
+      "false_statement": "ker(abkGrade)=\u22a5 / card\u226416 UNCONDITIONALLY for ANY free-per-manifold grade. FALSE: the \u211dP\u2074 grade-0 witness (w\u2082=0, [\u211dP\u2074]\u22600\u2208\u03a9\u2084^O) has no unoriented null-bordism, so the free grade is never injective. ker=\u22a5 requires the grade TIED to the structure (the GM carrier), never a better proof on a free-grade datum."
     },
     {
       "id": "universal-single-circle-attachment",
@@ -241446,18 +241835,6 @@
       "false_statement": "The single tethered null-bordism witness that hker needs -- extracting one IsT2DataBordant from T2DataBordismGrp.mk = 0 -- can be obtained by a cleverer use of the quotient, a reformulation of the extraction, or any route that AVOIDS proving bordism gluing (transitivity). FALSE (2026-07-27, wt2, lead-verified: I read both directions of the iff and re-checked refl/symm are binder-free). gluesT2_iff_singleWitness proves the extraction is EQUIVALENT to gluing, not merely implied by it: the reverse direction routes the two hypotheses through Quot.sound and back, so any means of performing the extraction for all p,q IS a proof of transitivity. Combined with refl (reflCylinder) and symm (symmBor) being UNCONDITIONAL in tree, gluing is the SOLE missing equivalence law. Do not dispatch a search for a shortcut; the geometric content is irreducible. SCOPE: this is a forcing result, NOT a refutation -- GluesT2 is TRUE mathematically (every bordism admits a collar); it is an open unformalized node, not a dead fork. The wall is precisely typed: SeamGlueChart bundles the exactly-four residual Bordism fields (chartW, mfdW, he_smooth, he_boundary) and Bordism.ofSeamGlueChart assembles the composite from it plus the eight generically-constructed pieces, so 8 of 12 fields are already discharged and the residue is charts-at-the-seam = the collar neighbourhood theorem. Mathlib names the same gap in its own Geometry/Manifold/Bordism.lean and has neither the collar theorem nor boundary-is-a-submanifold. ALSO SETTLED HERE: the Hausdorff refinement is FREE along the weld (t2Space_glueCarrier, proper-map route), so the NonHausdorffBordismCollapse repair adds no obstruction to gluing."
     },
     {
-      "id": "mfd-equals-H1-dead-end",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusGenuineCarrierIso.dataBordism_two_torsion_of_revStr_trivial"
-      ],
-      "frontier_impact": 2,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "mfd-equals-H1-dead-end",
-      "nogo_kind": "structural_forcing",
-      "false_statement": "The `Mfd := H\u00b9` tangential-data construction yields a genuine \u2124/16 / ker=\u22a5. FALSE: a datum whose structure-reversal (revStr) is trivial is FORCED 2-torsion, never order-16."
-    },
-    {
       "id": "nonhausdorff-bordism-collapse",
       "backing_theorems": [
         "SKEFTHawking.NonHausdorffBordismCollapse.bordismGrp_subsingleton",
@@ -241527,18 +241904,6 @@
       "fork_id": "realization-seam-basis-gauge-launders-e8",
       "nogo_kind": "refutation",
       "false_statement": "Topological certificates on GeoRealizationData (T2, compactness, closed-embedding \u03b9, dimension, membrane-in-W) suffice to make GeoMembrane.ofGeometric honest \u2014 a fully-certified realization cannot carry the e\u2088 kernel. FALSE (W-A re-gate round 5, Fable, 2026-07-14, kernel-checked): the free basis fields e\u03c3/e\u03c4 admit a gauge action (GeoRealizationData.gauge\u03c3) that FIXES every topological field (gauge\u03c3_bdry/Q/U/\u03b9 all rfl \u2014 every space/map certificate is gauge-blind) while moving the computed kernel by a block gauge (ker_transportedBInc_gauge\u03c3); the killerGauge (id \u229e phiLin through finSumFinEquiv) maps the honest doubling anti-diagonal EXACTLY onto the e\u2088 kernel (map_killerGauge_ker_negBorBInc), so ANY realization of negBor's own design-mandatory membrane yields a certified ofGeometric image hosting the un-reversed double (doubleKillerBorGeoRealized, conditional on the cylinder realization the roadmap itself requires). General engine: the graph of ANY isometry is a block-gauged anti-diagonal (map_blockCongr_cylLagrangian) \u2014 the half-lives-half-dies geometric signature is NOT gauge-invariant. Also kernel-irrelevant: the eQ freedom (ker_transportedBInc_gaugeQ). RULE: the H\u2081 bases must be DERIVED from the carrier's (n,q,surf) tie (hpolar/hchar-anchored identification of the realization's ends with the carried surfaces), never free fields; topological certificates are necessary but collectively blind. NOTE (THE FLIP, 2026-07-15): the closing mechanism this fork mandates is LIVE \u2014 GeoRealizationTied's derivedE\u03c3/\u03c4 (toData_e\u03c3 = rfl, nothing to post-compose) is the Bor consumed by the flipped pinPlusCharPairData; the fork stays TRUE over the free GeoRealizationData (backing persists) as the record of the gauge exploit the derived bases kill."
-    },
-    {
-      "id": "synthetic-grade-ker-bot-nogo",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusGenuineCarrierIso.dataBordism_two_torsion_of_revStr_trivial"
-      ],
-      "frontier_impact": 2,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "synthetic-grade-ker-bot-nogo",
-      "nogo_kind": "structural_forcing",
-      "false_statement": "ker(abkGrade)=\u22a5 / card\u226416 UNCONDITIONALLY for ANY free-per-manifold grade. FALSE: the \u211dP\u2074 grade-0 witness (w\u2082=0, [\u211dP\u2074]\u22600\u2208\u03a9\u2084^O) has no unoriented null-bordism, so the free grade is never injective. ker=\u22a5 requires the grade TIED to the structure (the GM carrier), never a better proof on a free-grade datum."
     },
     {
       "id": "synthetic-smith-map-to-tied-carrier",
@@ -241819,20 +242184,6 @@
       "fork_id": "untethered-membrane-factors-relation",
       "nogo_kind": "structural_forcing",
       "false_statement": "The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content \u2014 the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. FALSE (W-A gate ROUND 6, Fable, 2026-07-15, kernel-encoded \u2014 ROUND 6 OF THE DEFERRED-TIE PATTERN): GeoRealizationTied has NO tether to b.W (Q is an arbitrary compact-T2 TopCat \u2014 not a manifold, not in W). Consequences, kernel-checked: (1) CharPairBorRealized.transport \u2014 any realized witness transports VERBATIM to ANY bordism between the same ends; (2) isT2DataBordant_pinPlusCharPair_factors \u2014 the structured relation FACTORS as (\u2203 unstructured T2 bordism) \u2227 ends-only HasEndsRealization, so given a provider, hwu filters NOTHING at the relation level; (3) ktNonSplit_false_of_e8 \u2014 ONE mathematically-TRUE abstract hypothesis (E8MembraneRealization: a compact-T2 pair with the e\u2088-graph H\u2081-kernel \u2014 constructible as 8 RP\u00b2's + an arc tree + four 2-cells, only missing CW/MV machinery in-tree) reproduces the ENTIRE pre-flip refutation chain (8\u2022[RP\u2074] = 0, binders jointly unsatisfiable, addOrderOf \u2223 8). KTNonSplit is mathematically FALSE on the untethered shape; W-D binder discharge must NOT open on it (an apparent discharge = an error elsewhere). Positive gate evidence retained: idRealizationTied blocked ONLY by hlag (not_jointLagrangian_bot); the un-reversed in-tree doubling blocked by htaylor (unreversed_double_diag_not_taylorLeg); in-tree engines reach only homeo-graph/block-diagonal kernels (e\u2088 unreachable at the in-tree horizon) \u2014 the exploit needs the abstract-Q freedom, which is exactly what the tether removes. FROZEN ROUND-6 SPEC: (1) THE W-TETHER \u2014 CharPairBorRealized gains \u03b9W : C(Q, b.W) (honest form a closed embedding) with commuting glue (real.\u03b9, hom\u03c3/hom\u03c4, the ends' emb, b's boundary structure); (2) manifold discipline on Q (charted/dimension certificates \u2014 abstract compact-T2 admits CW pathologies); (3) provider-quantification fix (CharPairWProviderPinned's \u2200-all-bordisms wadm is likely UNINHABITABLE \u2014 pinned hwu is impossible on w\u2082(W) \u2260 0 bordisms \u2014 risking vacuity in BOTH directions; restrict to the op-bordism family actually consumed or per-op admissibility data). Then round-7 re-gate."
-    },
-    {
-      "id": "empty-surface-integer-signature",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusSpinSource.double_zero",
-        "SKEFTHawking.PinPlusSpinSource.integer_signature_zero",
-        "SKEFTHawking.PinPlusSpinSource.no_presentation"
-      ],
-      "frontier_impact": 0,
-      "kernel_pure": false,
-      "registered": true,
-      "fork_id": "empty-surface-integer-signature",
-      "nogo_kind": "refutation",
-      "false_statement": "The existing empty-surface source admits a SpinPresentationRow. False. Every source structure is fixed by reversal, so every class doubles to zero. Any additive integer signature vanishes, contradicting the required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. It leaves a separately oriented source and the full target group open."
     },
     {
       "id": "SKEFTHawking.VestigialInflationNoGo.InflationParams.MPlRed_pos",
@@ -244095,6 +244446,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_double_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_dualSpinFamily_iff_pointwise_thirtytwo_dvd",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -244355,6 +244716,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_integer_signature_zero",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_intertwiner_eq_zero",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -244576,6 +244947,16 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_no_positive_marked_pairing",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_no_presentation",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -245963,18 +246344,18 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26645,
+    "theorem_nodes": 26684,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 461,
+    "obstruction_nodes": 464,
     "registered_obstructions": 55,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 428,
-      "TRUE:PROVED": 26217,
+      "OBSTRUCTION:OBSTRUCTION": 431,
+      "TRUE:PROVED": 26253,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
