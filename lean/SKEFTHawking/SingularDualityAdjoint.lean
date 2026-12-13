@@ -27,6 +27,7 @@ namespace SKEFTHawking.SingularDualityAdjoint
 
 variable {M : TopCat}
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The restriction/inclusion Kronecker adjunction** `⟨relCohomRestrict h ω, β⟩ = ⟨ω, relIncl h β⟩`
 for `S ⊆ T`, a relative cocycle class `[a] ∈ Hᵏ(M,T)`, and a relative cycle class `[z] ∈ Hₙ(M,S)`. Both
 sides equal `⟨a, c⟩` for the underlying cochain `a.1.1` and chain `c` (restriction is the identity on the

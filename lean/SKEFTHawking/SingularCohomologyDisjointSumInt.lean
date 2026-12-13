@@ -216,8 +216,8 @@ theorem restrictPairCohomologyInt_injective (n : ℕ) :
   rw [← LinearMap.ker_eq_bot, eq_bot_iff]
   intro x hx
   obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-  rw [Submodule.mem_bot]
-  rw [LinearMap.mem_ker] at hx
+  apply (Submodule.mem_bot _).mpr
+  replace hx := LinearMap.mem_ker.mp hx
   have hxl : cohomologyPullbackInt (inlMap A B) n (Cohomology.mk (sumSpace A B) n f) = 0 :=
     congrArg Prod.fst hx
   have hxr : cohomologyPullbackInt (inrMap A B) n (Cohomology.mk (sumSpace A B) n f) = 0 :=

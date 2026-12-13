@@ -75,6 +75,7 @@ theorem homIncl_subMap (h : S' ⊆ S) (n : ℕ) (x : Homology (sub S') n) :
   rw [subMap, ← Homology.map_ambIncl, ← Homology.map_ambIncl, ← LinearMap.comp_apply,
     ← Homology.map_comp, ambIncl_comp_subInclMap]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Square 2 (`homProj`)**: `relIncl ∘ homProj S' = homProj S` — the relative projection `j_*` is
 natural under subspace enlargement (top vertical map is the identity on `Hₙ(X)`). -/
 theorem relIncl_homProj (h : S' ⊆ S) (n : ℕ) (x : Homology X n) :
@@ -85,6 +86,7 @@ theorem relIncl_homProj (h : S' ⊆ S) (n : ℕ) (x : Homology X n) :
   refine congrArg (RelativeHomology.mk S n) (Subtype.ext ?_)
   simp only [relCyclesMap_coe, relMapChain_mk, mapChain_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Square 3 (`connecting`)**: `connecting S ∘ relIncl = subMap ∘ connecting S'` — the snake
 connecting map `δ` is natural under subspace enlargement. -/
 theorem connecting_subMap (h : S' ⊆ S) (n : ℕ) (y : RelativeHomology S' (n + 1)) :

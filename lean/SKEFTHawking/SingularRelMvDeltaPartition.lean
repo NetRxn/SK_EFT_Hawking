@@ -27,6 +27,7 @@ namespace SKEFTHawking.SingularRelMvDeltaPartition
 
 variable {M : TopCat}
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The relative MV connecting map's cover-partition chain action**: for a relative cycle `c` with
 `∂c = u + w` (`u ∈ C(U)`, `w ∈ C(V)`), `relMvDelta [c] = [w]` (the `V`-part of `∂c`, a `U∩V`-cycle). -/
 theorem relMvDelta_cover_partition (U V : Set ↑M) (hU : IsOpen U) (hV : IsOpen V) (n : ℕ)

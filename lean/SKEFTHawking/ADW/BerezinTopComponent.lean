@@ -32,6 +32,8 @@ theorem top_component (L : Torus) {g : Grassmann L} (hg : g ∈ grade L (volume 
 theorem top_component_oneSite {g : Grassmann oneSite} (hg : g ∈ grade oneSite 8) :
     g = berezin oneSite g • (sourceBasis oneSite).ExteriorAlgebra Finset.univ := by
   apply top_component
-  simpa [volume, Site, oneSite] using hg
+  have hvol : volume oneSite = 1 :=
+    Fintype.card_eq_one_iff.mpr ⟨0, fun _ => Subsingleton.elim _ _⟩
+  simpa [hvol] using hg
 
 end SKEFTHawking.ADW.SiteFactor

@@ -194,8 +194,8 @@ theorem relSq2_deltaRelH (z : SingularCochain X 2)
     relSq2 (deltaRelH z h)
       = deltaRelH (n := 4) (cup z z) (coboundary_cup_self_mem_relCochains z h) := by
   rw [deltaRelH, relSq2_apply, deltaRelH]
-  change (Submodule.Quotient.mk _ : _ ⧸ _) = Submodule.Quotient.mk _
-  rw [Submodule.Quotient.eq]
+  refine (Submodule.Quotient.eq _ (x := relSq2cocycle (deltaRelCocycle z h))
+    (y := deltaRelCocycle (n := 4) (cup z z) (coboundary_cup_self_mem_relCochains z h))).2 ?_
   simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
     AddSubgroupClass.coe_sub]
   rw [show relCoboundaryRange S 5 = LinearMap.range (relCoboundaryₗ S 4) from rfl]
@@ -297,13 +297,12 @@ theorem relSq1_deltaRelH_three (z : SingularCochain X 3)
 /-- `castHom₂ ∘ (val-relift) = id` on `ℤ/2`. -/
 theorem castHom_val_cast (t : ZMod 2) :
     (ZMod.castHom (by norm_num : (2 : ℕ) ∣ 4) (ZMod 2)) ((t.val : ZMod 4)) = t := by
-  fin_cases t <;> decide
+  rw [map_natCast, ZMod.natCast_val, ZMod.cast_id]
 
 /-- An even element of `ℤ/4` is its own negative. -/
 theorem neg_eq_self_of_castHom_eq_zero (v : ZMod 4)
     (h : (ZMod.castHom (by norm_num : (2 : ℕ) ∣ 4) (ZMod 2)) v = 0) : -v = v := by
-  revert h
-  fin_cases v <;> decide
+  simpa using neg_one_pow_mul_even 1 v h
 
 /-- `lift` commutes with the cochain pullback (pointwise, definitional). -/
 theorem lift_cochainPullback {Y : TopCat} (φ : C(↑Y, ↑X)) {n : ℕ} (a : SingularCochain X n)

@@ -85,11 +85,12 @@ theorem suEightTangentAux_X110_flow (t : ℝ) :
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) CNOT_12_SU8
     CNOT_12_SU8_mem_H_of_G (suEightTangentAux_qubit1_flow 1 (by decide)) t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   show CNOT_12_mat * suEightTangentAux 1 0 0 * CNOT_12_mat⁻¹ = suEightTangentAux 1 1 0
   unfold suEightTangentAux
   rw [conj_smul]
-  congr 1
+  apply congrArg
   exact cnot12_conj_X1
 
 /-- **Base pair-(1,3) entangler** `X_{101} = (i/2)·σ_x⊗I⊗σ_x`. -/
@@ -101,11 +102,12 @@ theorem suEightTangentAux_X101_flow (t : ℝ) :
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) CNOT_13_SU8
     CNOT_13_SU8_mem_H_of_G (suEightTangentAux_qubit1_flow 1 (by decide)) t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   show CNOT_13_mat * suEightTangentAux 1 0 0 * CNOT_13_mat⁻¹ = suEightTangentAux 1 0 1
   unfold suEightTangentAux
   rw [conj_smul]
-  congr 1
+  apply congrArg
   exact cnot13_conj_X1
 
 /-- **Base pair-(2,3) entangler** `X_{011} = (i/2)·I⊗σ_x⊗σ_x`. -/
@@ -117,11 +119,12 @@ theorem suEightTangentAux_X011_flow (t : ℝ) :
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) CNOT_23_SU8
     CNOT_23_SU8_mem_H_of_G (suEightTangentAux_qubit2_flow 1 (by decide)) t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   show CNOT_23_mat * suEightTangentAux 0 1 0 * CNOT_23_mat⁻¹ = suEightTangentAux 0 1 1
   unfold suEightTangentAux
   rw [conj_smul]
-  congr 1
+  apply congrArg
   exact cnot23_conj_X2
 
 /-- **Base 3-qubit entangler** `X_{111} = (i/2)·σ_x⊗σ_x⊗σ_x`: flow via `CNOT₂₃`-conjugation of the
@@ -134,11 +137,12 @@ theorem suEightTangentAux_X111_flow (t : ℝ) :
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) CNOT_23_SU8
     CNOT_23_SU8_mem_H_of_G (suEightTangentAux_X110_flow) t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   show CNOT_23_mat * suEightTangentAux 1 1 0 * CNOT_23_mat⁻¹ = suEightTangentAux 1 1 1
   unfold suEightTangentAux
   rw [conj_smul]
-  congr 1
+  apply congrArg
   exact cnot23_conj_X1X2
 
 /-! ## 3. Per-qubit Clifford rotation transports a tangent flow to a rotated slot -/
@@ -160,7 +164,8 @@ theorem qubit1_conj_tangent_flow (C : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) (qubit1Embed C)
     (qubit1Embed_mem_H_of_G C) hflow t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   unfold suEightTangentAux
   rw [conj_smul, qubit1Embed_conj, hC]
   unfold kronSU8
@@ -182,7 +187,8 @@ theorem qubit2_conj_tangent_flow (C : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) (qubit2Embed C)
     (qubit2Embed_mem_H_of_G C) hflow t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   unfold suEightTangentAux
   rw [conj_smul, qubit2Embed_conj, hC]
   unfold kronSU8
@@ -204,7 +210,8 @@ theorem qubit3_conj_tangent_flow (C : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) (qubit3Embed C)
     (qubit3Embed_mem_H_of_G C) hflow t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   unfold suEightTangentAux
   rw [conj_smul, qubit3Embed_conj, hC]
   unfold kronSU8
@@ -287,7 +294,8 @@ theorem qubit2_conj_flow_scaled (C : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) (qubit2Embed C)
     (qubit2Embed_mem_H_of_G C) hflow t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   rw [conj_smul, qubit2_conj_tangent_eq C p q r b s hC, smul_smul]
 
 /-- **Qubit-3 scalar-carrying rotation**: `e·X_{pqr}` flow ↦ `(e·s)·X_{pqc}` flow. -/
@@ -306,7 +314,8 @@ theorem qubit3_conj_flow_scaled (C : ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)
   obtain ⟨M, hM, hval⟩ := flow_conj_mem (H_of_G cliffordCCZGeneratingSetSU8) (qubit3Embed C)
     (qubit3Embed_mem_H_of_G C) hflow t
   refine ⟨M, hM, ?_⟩
-  rw [hval]; congr 2
+  rw [hval]
+  apply congrArg (fun X : Matrix (Fin 8) (Fin 8) ℂ ↦ NormedSpace.exp ((t : ℂ) • X))
   rw [conj_smul, qubit3_conj_tangent_eq C p q r c s hC, smul_smul]
 
 /-- **Sign drop**: a flow for `s·X` with `s = ±1` gives a flow for `X` (reparametrise `t ↦ ±t`). -/

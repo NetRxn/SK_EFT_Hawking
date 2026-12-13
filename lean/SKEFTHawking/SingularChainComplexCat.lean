@@ -169,7 +169,7 @@ inclusion). -/
 theorem subInclCmplx_mono (X : TopCat) {A B : Set ↑X} (h : A ⊆ B) : Mono (subInclCmplx X h) := by
   apply HomologicalComplex.mono_of_mono_f
   intro n
-  rw [subInclCmplx_f, ModuleCat.mono_iff_injective]
+  erw [subInclCmplx_f, ModuleCat.mono_iff_injective]
   exact Submodule.inclusion_injective (subspaceChains_mono h n)
 
 /-- **The Mayer–Vietoris incl–difference map `C(U∩V) → C(U)⊕C(V)` is a monomorphism** — the first leg
@@ -190,7 +190,7 @@ theorem mvSesMap2_epi (X : TopCat) (U V : Set ↑X) : Epi (mvSesMap2 X U V) := b
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 hw
   refine ⟨(biprod.inl (X := subspaceChainsCmplx X U) (Y := subspaceChainsCmplx X V)).f n ⟨a, ha⟩
     + (biprod.inr (X := subspaceChainsCmplx X U) (Y := subspaceChainsCmplx X V)).f n ⟨b, hb⟩, ?_⟩
-  rw [mvSesMap2, map_add, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+  erw [mvSesMap2, map_add, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
     ← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f, biprod.inl_desc, biprod.inr_desc]
   apply Subtype.ext
   rfl
@@ -204,7 +204,7 @@ theorem mvSesMap2_inl_inr (X : TopCat) (U V : Set ↑X) (n : ℕ)
           + (biprod.inr (X := subspaceChainsCmplx X U) (Y := subspaceChainsCmplx X V)).f n b)
       = ⟨a.1 + b.1, Submodule.add_mem _ (subspaceChains_le_mvUnion_left X U V n a.2)
           (subspaceChains_le_mvUnion_right X U V n b.2)⟩ := by
-  rw [map_add, mvSesMap2, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+  erw [map_add, mvSesMap2, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
     ← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f, biprod.inl_desc, biprod.inr_desc]
   rfl
 
@@ -229,13 +229,13 @@ theorem mvSesMap1_fst (X : TopCat) (U V : Set ↑X) (n : ℕ) (x : subspaceChain
     (((biprod.fst (X := subspaceChainsCmplx X U) (Y := subspaceChainsCmplx X V)).f n).hom)
         (((mvSesMap1 X U V).f n).hom x)
       = ⟨x.1, subspaceChains_mono Set.inter_subset_left n x.2⟩ := by
-  rw [mvSesMap1, ← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, biprod.lift_fst]; rfl
+  erw [mvSesMap1, ← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, biprod.lift_fst]; rfl
 
 /-- `snd (f x) = x` viewed in `C(V)` (the second leg of the diagonal). -/
 theorem mvSesMap1_snd (X : TopCat) (U V : Set ↑X) (n : ℕ) (x : subspaceChains (U ∩ V) n) :
     (((biprod.snd (X := subspaceChainsCmplx X U) (Y := subspaceChainsCmplx X V)).f n).hom)
         (((mvSesMap1 X U V).f n).hom x)
       = ⟨x.1, subspaceChains_mono Set.inter_subset_right n x.2⟩ := by
-  rw [mvSesMap1, ← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, biprod.lift_snd]; rfl
+  erw [mvSesMap1, ← ConcreteCategory.comp_apply, ← HomologicalComplex.comp_f, biprod.lift_snd]; rfl
 
 end SKEFTHawking.SingularChainComplexCat

@@ -39,6 +39,7 @@ noncomputable def liftInclChain (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' :
   (relMapChain (ContinuousMap.id ↑M) (fun _ hx => hAA' hx) (k + 1)).prodMap
     (relMapChain (ContinuousMap.id ↑M) (fun _ hx => hBB' hx) (k + 1))
 
+set_option backward.isDefEq.respectTransparency false in
 @[simp] theorem liftInclChain_mk (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' ⊆ B) (k : ℕ)
     (a c : SingularChain M (k + 1)) :
     liftInclChain A B A' B' hAA' hBB' k
@@ -46,6 +47,7 @@ noncomputable def liftInclChain (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' :
       = (RelativeChain.mk A (k + 1) a, RelativeChain.mk B (k + 1) c) := by
   simp only [liftInclChain, LinearMap.prodMap_apply, relMapChain_mk, mapChain_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `∂_B` commutes with the lift inclusion. -/
 theorem bBoundary_liftInclChain (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' ⊆ B) (k : ℕ)
     (p : RelativeChain A' (k + 1) × RelativeChain B' (k + 1)) :
@@ -69,6 +71,7 @@ theorem mvUnionChains_mono (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' �
   sup_le_sup (SingularMayerVietoris.subspaceChains_mono hAA' k)
     (SingularMayerVietoris.subspaceChains_mono hBB' k)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `Σ` commutes with the lift inclusion up to the `QChain` inclusion `[c]_{A'B'} ↦ [c]_{AB}`:
 `Σ_{AB}(liftIncl p) = ⟦Σ_{A'B'} p⟧` (the represented chain is unchanged; only the quotient
 widens). -/
@@ -105,6 +108,7 @@ theorem liftInclChain_mem (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' �
     have := LinearMap.mem_ker.mp p.2; rwa [LinearMap.comp_apply] at this
   rw [hp, map_zero]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- `Δ` is natural under the cover inclusion: pushing `(A'∩B')`-relative chains forward into `(A∩B)`
 and applying `Δ_{AB}` equals applying `Δ_{A'B'}` then pushing both components into `(A,B)`. -/
 theorem relMvChainDiag_natural (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' ⊆ B) (k : ℕ)
@@ -135,6 +139,7 @@ theorem extractA_natural (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' ⊆
   rw [relMvChainDiag_natural, relMvChainDiag_extractA, relMvChainDiag_extractA,
     bBoundary_liftInclChain]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Bridge 2 (connecting-lift naturality)**: pushing the snake-connecting class `[extractA p]`
 forward along `(A'∩B') ⊆ (A∩B)` equals the snake-connecting class of the pushed-forward lift. -/
 theorem relConnectingLift_natural (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' ⊆ B) (k : ℕ)
@@ -156,6 +161,7 @@ theorem iota_relLiftToQHom (U V : Set ↑M) (k : ℕ) (p : relLift U V k) :
             piMap_mem_relCycles U V (k + 1) _ (relMvChainSum_mem_qCycles U V k p)⟩ := by
   rw [relLiftToQHom_apply, iota_mk]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The underlying chain of `π(Σ p)` is unchanged by the lift inclusion: pushing
 `π_{A'B'}(Σ_{A'B'} p)` forward to `(A∪B)` equals `π_{AB}(Σ_{AB}(liftIncl p))` (both are `[a + c]`
 in `C(M, A∪B)`). -/
@@ -178,6 +184,7 @@ theorem piMap_relMvChainSum_liftInclChain (A B A' B' : Set ↑M) (hAA' : A' ⊆ 
     = piMap A B (k + 1) (QChain.mk A B (k + 1) (a + c))
   rw [piMap_mk, piMap_mk, relMapChain_mk, mapChain_id]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Bridge 3 (`ι ∘ Σ` naturality)**: the small-chains identification of the snake domain is
 natural — pushing `ι_{A'B'}([Σ p])` forward to `Hₙ₊₁(M, A∪B)` equals `ι_{AB}([Σ (liftIncl p)])`. -/
 theorem iota_relLiftToQHom_natural (A B A' B' : Set ↑M) (hAA' : A' ⊆ A) (hBB' : B' ⊆ B) (k : ℕ)

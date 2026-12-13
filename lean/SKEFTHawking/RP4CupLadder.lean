@@ -93,7 +93,7 @@ theorem frontSmall_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q + 1)))) :
     frontSmall (p := p) (q := q) (mapSimplex φ σ) = mapSimplex φ (frontSmall σ) := by
   apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
-  simp only [mapSimplex, Equiv.apply_symm_apply]
+  simp only [mapSimplex, frontSmall, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- `backSmall` commutes with the simplex pushforward. -/
@@ -101,7 +101,7 @@ theorem backSmall_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q + 1)))) :
     backSmall (p := p) (q := q) (mapSimplex φ σ) = mapSimplex φ (backSmall σ) := by
   apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk (q + 1)))).injective
-  simp only [mapSimplex, Equiv.apply_symm_apply]
+  simp only [mapSimplex, backSmall, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- The pulled-back front-small factor on the plus-lift sees only the base. -/

@@ -18,6 +18,15 @@ namespace SKEFTHawking.FKLW.MukhopadhyayCCZ
 open scoped Matrix
 open SKEFTHawking.FKLW.CliffordCCZSU8
 
+private theorem continuous_conjugation_trace {ι : Type} [Fintype ι]
+    (A B : Matrix ι ι ℂ) :
+    Continuous (fun U : Matrix ι ι ℂ => (8⁻¹ : ℂ) * (A * (U * B * Uᴴ)).trace) := by
+  have hA : Continuous (fun _ : Matrix ι ι ℂ => A) := continuous_const
+  have hB : Continuous (fun _ : Matrix ι ι ℂ => B) := continuous_const
+  have h : Continuous (fun U : Matrix ι ι ℂ => U) := continuous_id
+  have htr := (hA.matrix_mul ((h.matrix_mul hB).matrix_mul h.matrix_conjTranspose)).matrix_trace
+  exact (continuous_const (y := (8⁻¹ : ℂ))).mul htr
+
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup
   Matrix.linftyOpNormedRing
   Matrix.linftyOpNormedAlgebra
@@ -28,7 +37,7 @@ theorem continuous_channelRep :
   apply continuous_matrix
   intro r s
   simp only [channelRep_eq_trace]
-  fun_prop
+  exact continuous_conjugation_trace (kronK8 r) (kronK8 s)
 
 /-! ## 2. Faithfulness (up to scalar): `Û = 1 ⟹ U` is a scalar -/
 
