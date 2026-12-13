@@ -45,6 +45,7 @@ import re
 import os
 import subprocess
 import tomllib
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -447,6 +448,21 @@ def _load_lean_name_index() -> dict:
 _LEAN_SOURCE_CACHE: Optional[str] = None
 
 
+_DECL_PREFIX = r"(?:theorem|lemma|def|abbrev|structure|class|instance|opaque)\s+"
+
+
+@lru_cache(maxsize=2)
+def _declared_words(source: str) -> frozenset[str]:
+    """Index each stripped project/dependency source once per scan."""
+    return frozenset(re.findall(_DECL_PREFIX + r"(\w+)\b", source))
+
+
+def _source_declares(short: str, source: str) -> bool:
+    if re.fullmatch(r"\w+", short):
+        return short in _declared_words(source)
+    return re.search(_DECL_PREFIX + re.escape(short) + r"\b", source) is not None
+
+
 def _lean_source_declares(short: str) -> bool:
     """Secondary resolution source: does any ``lean/SKEFTHawking``
     source file *declare* ``short`` (including ``private`` lemmas,
@@ -472,9 +488,7 @@ def _lean_source_declares(short: str) -> bool:
                 src = re.sub(r"/-(?:(?!/-|-/).)*?-/", "", src, flags=re.DOTALL)
             chunks.append(src)
         _LEAN_SOURCE_CACHE = "\n".join(chunks)
-    pat = (r"(?:theorem|lemma|def|abbrev|structure|class|instance|opaque)\s+"
-           + re.escape(short) + r"\b")
-    return re.search(pat, _LEAN_SOURCE_CACHE) is not None
+    return _source_declares(short, _LEAN_SOURCE_CACHE)
 
 
 _PHYSLIB_SOURCE_CACHE: Optional[str] = None
@@ -488,7 +502,7 @@ def _physlib_dir():
 
 
 def _verified_physlib_source() -> str:
-    """Load only tracked Lean sources from the declared, materialized Physlib revision."""
+    """Load tracked default library sources from the pinned Physlib revision."""
     package = _physlib_dir()
     lean = _H.PROJECT_ROOT / "lean"
     requirements = tomllib.loads((lean / "lakefile.toml").read_text())["require"]
@@ -515,8 +529,18 @@ def _verified_physlib_source() -> str:
     if git("diff", "--name-only", "-z", "HEAD", "--", "*.lean"):
         raise ValueError(f"tracked Physlib Lean source differs from {actual}")
     names = [name for name in git("ls-files", "-z", "--", "*.lean").split("\0") if name]
+    # Non-default libraries and tooling are not evidence for draft references.
+    # In 4.36 PhyslibAlpha adds CoordinateMetric.riemann, a short-name collision
+    # with a legacy CovariantDerivative.riemann citation. Read the *pinned*
+    # config so local changes cannot extend the exemption.
+    config = tomllib.loads(git("show", "HEAD:lakefile.toml"))
+    roots = config.get("defaultTargets")
+    if not isinstance(roots, list) or not all(isinstance(r, str) and r for r in roots):
+        raise ValueError("missing or malformed Physlib defaultTargets")
+    names = [name for name in names if any(
+        name == root + ".lean" or name.startswith(root + "/") for root in roots)]
     if not names:
-        raise ValueError("Physlib contains no tracked Lean sources")
+        raise ValueError("Physlib contains no tracked default library sources")
 
     chunks = []
     for name in names:
@@ -542,9 +566,7 @@ def _physlib_declares(short: str, source: Optional[str] = None) -> bool:
             except (OSError, ValueError, KeyError, TypeError):
                 _PHYSLIB_SOURCE_CACHE = ""
         source = _PHYSLIB_SOURCE_CACHE
-    pat = (r"(?:theorem|lemma|def|abbrev|structure|class|instance|opaque)\s+"
-           + re.escape(short) + r"\b")
-    return re.search(pat, source) is not None
+    return _source_declares(short, source)
 
 
 def _resolve_prose_ref(token: str, index: dict, deep: bool = True) -> str:
