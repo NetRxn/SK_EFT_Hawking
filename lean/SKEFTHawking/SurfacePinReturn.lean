@@ -5,8 +5,8 @@ import SKEFTHawking.PinPlusSemicircle
 
 For travel along axis zero the three transverse generators occur in order
 `1, 2, 3`. Axis 1 is tangent to the equatorial surface and axes 2 and 3 form
-the normal pair. The signed return is the negative of the unsigned triple
-times the deck sign. The Clifford commutation relations recover the tangent
+the normal pair. The signed return is the ordered triple times
+`-l.firstSign`, the scalar in `Deck.action`. The Clifford commutation relations recover the tangent
 return under twisted conjugation.
 -/
 
@@ -51,7 +51,7 @@ private theorem gamma5_apply (v : Spinor) : gamma5 *ᵥ v = clifford (1, 0) v :=
       dirac_two_mk, dirac_three_mk, mulVec, dotProduct, Fin.sum_univ_four, Matrix.cons_val,
       Matrix.cons_val', Matrix.one_apply]
 
-private theorem axisZero_sq : gamma 0 * gamma 0 = 1 := by
+theorem axis_sq (i : Fin 4) : gamma i * gamma i = 1 := by
   apply Matrix.mulVec_injective
   funext v
   rw [← mulVec_mulVec, gamma_apply, gamma_apply, clifford_square, one_mulVec]
@@ -66,7 +66,7 @@ private theorem chirality_anticommutes (i : Fin 4) :
   apply eq_neg_of_add_eq_zero_left
   simpa using clifford_anticomm (1, 0) (0, Pi.single i 1) v
 
-private theorem axisZero_anticommutes (i : Fin 3) :
+theorem axisZero_anticommutes (i : Fin 3) :
     gamma 0 * gamma i.succ = -(gamma i.succ * gamma 0) := by
   apply Matrix.mulVec_injective
   funext v
@@ -95,13 +95,13 @@ theorem triple_frame (t : ℝ) (v : Spinor) :
 private theorem triple_eq : triple = gamma 0 * gamma5 := by
   have h : gamma 0 * triple = gamma5 := by
     simpa only [triple, mul_assoc] using gamma_order_chirality
-  rw [← h, ← mul_assoc, axisZero_sq, one_mul]
+  rw [← h, ← mul_assoc, axis_sq, one_mul]
 
 private theorem axisZero_symbol (v : Spinor) : C 0 v = (-triple) *ᵥ v := by
   rw [triple_eq, ← chirality_anticommutes, ← mulVec_mulVec, gamma5_apply, gamma_apply]
   rfl
 
-/-- The axis-zero return is the negative transverse triple multiplied by the deck sign. -/
+/-- The axis-zero return is the ordered triple times the scalar in `Deck.action`. -/
 theorem returned_zero (l : Deck.Sign) (v : Spinor) :
     Semicircle.returned l 0 v = (l.firstSign : ℂ) • ((-triple) *ᵥ v) := by
   rw [Semicircle.return_formula, axisZero_symbol]
