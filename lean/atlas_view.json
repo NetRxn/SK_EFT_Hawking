@@ -168181,7 +168181,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.SingularChainSupport.exists_compact_boundary_avoiding",
@@ -168199,7 +168199,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.SingularChainSupport.mem_chainImage_iff",
@@ -168208,7 +168208,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.SingularChainSupportInt.chainImage_subset_of_mem_subspaceChainsInt",
@@ -174592,6 +174592,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.SingularDetectionClosure.relClassOf_ne_zero_of_mem_closure",
+      "module": "SKEFTHawking.PinPlusTraceDetectionClosure",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.SingularDeterminedConvex.determinedByPoints_convexChart",
       "module": "SKEFTHawking.SingularDeterminedConvex",
       "atlas_kind": "TRUE",
@@ -175363,7 +175372,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 17
+      "frontier_impact": 18
     },
     {
       "fqn": "SKEFTHawking.SingularExcision.pushChainM_mem_smallChains",
@@ -181870,7 +181879,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 248
+      "frontier_impact": 249
     },
     {
       "fqn": "SKEFTHawking.SingularMayerVietorisLES.Homology.map_ambIncl",
@@ -189205,7 +189214,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 12
+      "frontier_impact": 13
     },
     {
       "fqn": "SKEFTHawking.SingularRelativeHomologyMod2.chainBoundary_mem_subspaceChains",
@@ -240007,7 +240016,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26015,
+    "theorem_nodes": 26016,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -240018,7 +240027,7 @@
     "registered_obstructions": 45,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 411,
-      "TRUE:PROVED": 25604,
+      "TRUE:PROVED": 25605,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
