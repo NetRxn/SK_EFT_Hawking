@@ -1702,6 +1702,10 @@ import SKEFTHawking.PinPlusGaussConnection
 import SKEFTHawking.PinPlusGaussDeck
 import SKEFTHawking.PinPlusPolynomialSpan
 import SKEFTHawking.PinPlusRoundSurface
+import SKEFTHawking.PinPlusRoundRotation
+import SKEFTHawking.PinPlusRoundIBP
+import SKEFTHawking.PinPlusSectorDomain
+import SKEFTHawking.PinPlusRotationSum
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin

@@ -4,7 +4,9 @@ import SKEFTHawking.PinPlusLowestModes
 # Hypersurface Clifford contraction on the unit four-sphere
 
 Compare Hijazi, Montiel and Zhang, arXiv:math/0012262, p. 3, (6)-(8).
-Use outward unit normal p, shape operator -id and ambient Clifford
+They use the inward normal. Reversing it changes the signs of the
+hypersurface symbol and the Dirac operator together. Here we use
+outward unit normal p, shape operator -id and ambient Clifford
 multiplication iΓ, where Γ denotes the positive-square matrices. For a tangent
 vector v, the product (iΓ(v))(iΓ(p)) equals c(v) = Γ(p)Γ(v). Thus the
 connection correction in this convention is +c(v)/2.
