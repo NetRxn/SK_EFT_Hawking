@@ -379,7 +379,7 @@ theorem levelChartE_symm_apply (p : zeroLocus f) (v : euclideanModel E)
     OpenPartialHomeomorph.coe_restrOpen_symm]
   show (((levelSetChart f (fderiv ℝ f p.1) p.1 (hasStrictFDerivAt_fderiv f hfC p.1)
     (hsub p.1 p.2) p.2).symm) ((kerEquivEuclidean (fderiv ℝ f p.1) (hsub p.1 p.2)).symm v) : E) = _
-  rw [levelSetChart]
+  unfold levelSetChart
   rw [show (iftChartAt f hfC hsub p) = iftChart f (fderiv ℝ f p.1) p.1
     (hasStrictFDerivAt_fderiv f hfC p.1) (hsub p.1 p.2) from rfl] at hv
   simp only [OpenPartialHomeomorph.mk_coe_symm, PartialEquiv.coe_symm_mk]
@@ -462,7 +462,6 @@ theorem contDiffOn_chart_trans (p q : zeroLocus f) :
             (hsub p.1 p.2) p.2).target := by
         rw [levelChartKer, OpenPartialHomeomorph.restrOpen] at hv1
         exact hv1.1
-      rw [levelSetChart_target, Set.mem_preimage] at hker
       exact hker
     rw [levelChartE_apply, levelChartE_symm_apply f hfC hsub p v hvmem]
   · -- The transition source lands in `e_p.symm ⁻¹' regularKerTarget`.
@@ -480,7 +479,6 @@ theorem contDiffOn_chart_trans (p q : zeroLocus f) :
             (hsub p.1 p.2) p.2).target := by
         rw [levelChartKer, OpenPartialHomeomorph.restrOpen] at hv1
         exact hv1.1
-      rw [levelSetChart_target, Set.mem_preimage] at hker
       exact hker
     -- the preimage point is in the chart source, hence regular
     have hsrc : (levelChartE f hfC hsub p).symm v ∈ (levelChartE f hfC hsub p).source :=
@@ -535,7 +533,6 @@ theorem mem_iftChartAt_target_of (p : zeroLocus f) (v : euclideanModel E)
         (hsub p.1 p.2) p.2).target := by
     rw [levelChartKer, OpenPartialHomeomorph.restrOpen] at hv
     exact hv.1
-  rw [levelSetChart_target, Set.mem_preimage] at hker
   exact hker
 
 /-- **The inclusion `Subtype.val : ↥(zeroLocus f) → E` is `C^∞`** — i.e. the level set, as a manifold

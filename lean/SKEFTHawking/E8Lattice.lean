@@ -44,8 +44,8 @@ private def e8EliminationRows : Matrix (Fin 8) (Fin 8) ℤ :=
 theorem e8_det_one : CartanMatrix.E₈.det = 1 := by
   let T := e8EliminationRows * CartanMatrix.E₈
   have lower : e8EliminationRows.BlockTriangular OrderDual.toDual := by
-    change ∀ i j : Fin 8, i < j → e8EliminationRows i j = 0
-    decide +kernel
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> first | rfl | exact False.elim (by revert hij; decide)
   have upper : T.BlockTriangular id := by
     change ∀ i j : Fin 8, j < i → T i j = 0
     decide +kernel

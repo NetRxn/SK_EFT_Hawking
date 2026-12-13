@@ -273,13 +273,13 @@ lemma α_RR5_ne_cos_rat_mul_pi (r : ℚ) :
     rw [h_rearr]
     exact h_int_combined
   -- -1/4 is rational.
-  have h_rat : ∃ q : ℚ, ((-(1 : ℝ)/4)) = (q : ℝ) := by
+  have h_rat : ((-(1 : ℝ)/4)) ∈ Set.range Rat.cast := by
     refine ⟨-(1 : ℚ)/4, ?_⟩
     push_cast
     ring
   -- An algebraic-integer rational is an integer.
-  have h_int : ∃ k : ℤ, ((-(1 : ℝ)/4)) = (k : ℝ) :=
-    (IsIntegral.exists_int_iff_exists_rat h_int_neg_quarter).mp h_rat
+  have h_int : ((-(1 : ℝ)/4)) ∈ Set.range Int.cast :=
+    (IsIntegral.mem_range_ratCast_iff h_int_neg_quarter).mp h_rat
   obtain ⟨k, hk⟩ := h_int
   have : (4 * k : ℝ) = -1 := by linarith
   have h_int_eq : (4 * k : ℤ) = -1 := by exact_mod_cast this

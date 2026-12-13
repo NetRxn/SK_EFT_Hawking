@@ -74,8 +74,8 @@ def toffoliCount (gs : List CliffordCCZGate) : ℕ := gs.countP isCCZ
   simp [toffoliCount, isCCZ]
 
 @[simp] theorem toffoliCount_ccz (gs : List CliffordCCZGate) :
-    toffoliCount (CliffordCCZGate.ccz :: gs) = toffoliCount gs + 1 := by
-  simp [toffoliCount, isCCZ]
+    toffoliCount (CliffordCCZGate.ccz :: gs) = toffoliCount gs + 1 :=
+  List.countP_cons_of_pos (p := isCCZ) (a := .ccz) rfl
 
 /-- **The sde₂ Toffoli lower bound — telescoping mechanism.** For any measure `μ` on `8×8` unitaries
 with `μ(1) = 0`, non-increasing under each Clifford gate, and rising by at most one under `CCZ`, every

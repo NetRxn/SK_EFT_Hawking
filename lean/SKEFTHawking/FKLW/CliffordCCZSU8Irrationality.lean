@@ -87,7 +87,7 @@ theorem not_isIntegral_seedEigenvalue : ¬ IsIntegral ℤ seedEigenvalue := by
   rw [seedEigenvalue_add_conj] at hsum
   have hcast : (-3 / 2 : ℂ) = algebraMap ℚ ℂ (-3 / 2 : ℚ) := by
     simp only [map_div₀, map_neg, map_ofNat]
-  rw [hcast, isIntegral_algebraMap_iff (algebraMap ℚ ℂ).injective,
+  rw [hcast, isIntegral_algebraMap_iff,
     IsIntegrallyClosed.isIntegral_iff] at hsum
   obtain ⟨y, hy⟩ := hsum
   have hy' : (y : ℚ) = -3 / 2 := hy
@@ -143,7 +143,7 @@ theorem not_isIntegral_inv_sqrt_two : ¬ IsIntegral ℤ (1 / (Real.sqrt 2 : ℂ)
   have he : (1 / (Real.sqrt 2 : ℂ)) ^ 2 = algebraMap ℚ ℂ (1 / 2) := by
     rw [div_pow, one_pow, hsqrt]
     simp only [map_div₀, map_one, map_ofNat]
-  rw [he, isIntegral_algebraMap_iff (algebraMap ℚ ℂ).injective,
+  rw [he, isIntegral_algebraMap_iff,
     IsIntegrallyClosed.isIntegral_iff] at hsq
   obtain ⟨y, hy⟩ := hsq
   have hy' : (y : ℚ) = 1 / 2 := hy

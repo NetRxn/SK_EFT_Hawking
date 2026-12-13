@@ -286,25 +286,18 @@ theorem toComplexMat_gateMatrix_eq_Y :
     toComplexMat (gateMatrix CliffordTGate.Y)
       = gatePhase CliffordTGate.Y • ((ρ_CliffT (gateWord CliffordTGate.Y) :
           ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) : Matrix (Fin 2) (Fin 2) ℂ) := by
-  have hI5 : Complex.I ^ 5 * (↑(Real.sqrt 2) : ℂ)⁻¹ ^ 2 * 2 = Complex.I := by
-    rw [show Complex.I ^ 5 = Complex.I from by
-        rw [show (5:ℕ) = 2 + 2 + 1 from rfl, pow_add, pow_add, Complex.I_sq]; ring,
-      mul_assoc, show ((↑(Real.sqrt 2) : ℂ)⁻¹ ^ 2 * 2) = 1 from by
-        rw [inv_pow, show (↑(Real.sqrt 2):ℂ)^2 = 2 from by
-          rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]; norm_num]; norm_num,
-      mul_one]
-  have hcoe : ((ρ_CliffT (gateWord CliffordTGate.Y) :
-      ↥(Matrix.specialUnitaryGroup (Fin 2) ℂ)) : Matrix (Fin 2) (Fin 2) ℂ)
-      = H_SU_mat * T_SU_mat ^ 4 * H_SU_mat * T_SU_mat ^ 4 := by
-    rw [show gateWord CliffordTGate.Y = fgH * fgT ^ 4 * fgH * fgT ^ 4 from rfl,
-      map_mul, map_mul, map_mul, Submonoid.coe_mul, Submonoid.coe_mul, Submonoid.coe_mul,
-      ρ_CliffT_of_0, ρ_CliffT_fgT_pow]
-    rfl
-  rw [show gatePhase CliffordTGate.Y = Complex.I from rfl, hcoe, T_SU_mat_pow_four, H_SU_mat,
-      toComplexMat_gateMatrix_Y, Matrix.eta_fin_two (Complex.I • _)]
-  congr 1 <;>
-    (simp only [Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.of_apply, smul_eq_mul] <;> ring_nf <;> simp only [hI5])
+  have hY : toComplexMat (gateMatrix CliffordTGate.Y) = Complex.I •
+      (toComplexMat (gateMatrix CliffordTGate.X) * toComplexMat (gateMatrix CliffordTGate.Z)) := by
+    rw [toComplexMat_gateMatrix_Y, toComplexMat_gateMatrix_X, toComplexMat_gateMatrix_Z]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  have hXZ : gatePhase CliffordTGate.X * gatePhase CliffordTGate.Z = 1 := by
+    change -Complex.I * Complex.I = 1
+    rw [neg_mul, Complex.I_mul_I, neg_neg]
+  rw [hY, toComplexMat_gateMatrix_eq_X, toComplexMat_gateMatrix_eq_Z, smul_mul_smul_comm,
+    hXZ, one_smul, show gateWord CliffordTGate.Y = gateWord .X * gateWord .Z from rfl,
+    map_mul, Submonoid.coe_mul]
+  rfl
 
 /-! ## The word-level phase bridge -/
 
@@ -342,8 +335,8 @@ theorem toComplexMat_interp_eq (gs : List CliffordTGate) :
       rw [interp_cons, freeword_cons, phaseProd_cons]
       show toComplexMat (gateMatrix g * interp gs) = _
       rw [show toComplexMat (gateMatrix g * interp gs)
-            = toComplexMat (gateMatrix g) * toComplexMat (interp gs) from by
-          simp only [toComplexMat, map_mul], toComplexMat_gateMatrix_eq, ih, map_mul,
+            = toComplexMat (gateMatrix g) * toComplexMat (interp gs) from
+          map_mul ZOmegaSqrt2.toComplex.mapMatrix _ _, toComplexMat_gateMatrix_eq, ih, map_mul,
         Submonoid.coe_mul, smul_mul_smul_comm]
 
 /-! ## The ±1 global-phase lift for det-1 words

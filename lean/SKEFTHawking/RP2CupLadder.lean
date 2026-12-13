@@ -194,7 +194,7 @@ theorem frontFace_q_zero {X : TopCat} {p : ℕ}
     ext i
     rfl
   rw [h, op_id]
-  exact CategoryTheory.FunctorToTypes.map_id_apply (TopCat.toSSet.obj X) σ
+  exact CategoryTheory.Functor.map_id_apply (TopCat.toSSet.obj X) σ
 
 /-- The constant-`1` `0`-cochain on `ℝP²`, degree-pinned. -/
 noncomputable def oneC : SingularCochain (TopCat.of RP2) 0 := fun _ => (1 : ZMod 2)

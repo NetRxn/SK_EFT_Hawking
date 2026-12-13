@@ -271,22 +271,22 @@ theorem cup_assoc_2_1_1 {X : TopCat} (x : SingularCochainInt X 2)
       = (TopCat.toSSet.obj X).map ((frontIncl 1 1 ≫ backIncl 2 (1 + 1))).op τ := by
     show (TopCat.toSSet.obj X).map (frontIncl 1 1).op
         ((TopCat.toSSet.obj X).map (backIncl 2 (1 + 1)).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hz1 : backFace (p := 1) (q := 1) (backFace (p := 2) (q := 1 + 1) τ)
       = (TopCat.toSSet.obj X).map ((backIncl 1 1 ≫ backIncl 2 (1 + 1))).op τ := by
     show (TopCat.toSSet.obj X).map (backIncl 1 1).op
         ((TopCat.toSSet.obj X).map (backIncl 2 (1 + 1)).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hx2 : frontFace (p := 2) (q := 1) (frontFace (p := 2 + 1) (q := 1) τ)
       = (TopCat.toSSet.obj X).map ((frontIncl 2 1 ≫ frontIncl (2 + 1) 1)).op τ := by
     show (TopCat.toSSet.obj X).map (frontIncl 2 1).op
         ((TopCat.toSSet.obj X).map (frontIncl (2 + 1) 1).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hy2 : backFace (p := 2) (q := 1) (frontFace (p := 2 + 1) (q := 1) τ)
       = (TopCat.toSSet.obj X).map ((backIncl 2 1 ≫ frontIncl (2 + 1) 1)).op τ := by
     show (TopCat.toSSet.obj X).map (backIncl 2 1).op
         ((TopCat.toSSet.obj X).map (frontIncl (2 + 1) 1).op τ) = _
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
   have hz2 : backFace (p := 2 + 1) (q := 1) τ
       = (TopCat.toSSet.obj X).map (backIncl (2 + 1) 1).op τ := rfl
   rw [hx1, hy1, hz1, hx2, hy2, hz2,

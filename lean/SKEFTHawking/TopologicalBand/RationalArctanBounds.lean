@@ -51,7 +51,7 @@ theorem arctanPolynomial_bounds {x : ℝ} (hx : 0 ≤ x) :
   let f := fun y : ℝ => y ^ 24 / (1 + y ^ 2)
   have hf : Continuous f := by
     exact (continuous_id.pow 24).div (continuous_const.add (continuous_id.pow 2))
-      (fun y => ne_of_gt (by positivity))
+      (fun y => ne_of_gt (show 0 < 1 + y ^ 2 by positivity))
   have hi := intervalIntegral.integral_eq_sub_of_hasDerivAt
     (f := fun y => Real.arctan y - arctanPolynomial y)
     (fun y _ => hasDerivAt_arctan_remainder y) (hf.intervalIntegrable 0 x)

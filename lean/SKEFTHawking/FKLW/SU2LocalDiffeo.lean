@@ -139,9 +139,6 @@ theorem expAmbient_image_nhds_zero_subset_nhds_one
     Filter.inter_mem hU (φ.open_source.mem_nhds h_zero_source)
   -- The image φ '' (U ∩ source) is a nbhd of φ(0)
   have h_φ_zero : φ 0 = (1 : Matrix _ _ ℂ) := by
-    show (expAmbient_hasStrictFDerivAt_zero_equiv.toOpenPartialHomeomorph _ :
-            Matrix _ _ ℂ → _) 0 = 1
-    rw [HasStrictFDerivAt.toOpenPartialHomeomorph_coe]
     exact NormedSpace.exp_zero
   -- Use the fact that φ is a local homeomorphism + map_nhds at source
   -- A point in source gets its 𝓝 to map to 𝓝 of image (by φ.image_mem_nhds)
@@ -151,11 +148,7 @@ theorem expAmbient_image_nhds_zero_subset_nhds_one
   · -- Show φ '' (U ∩ source) ⊆ exp '' U
     rintro y ⟨x, ⟨hxU, _hxS⟩, hxy⟩
     refine ⟨x, hxU, ?_⟩
-    have h_φx : φ x = NormedSpace.exp x := by
-      show (expAmbient_hasStrictFDerivAt_zero_equiv.toOpenPartialHomeomorph _ :
-              Matrix _ _ ℂ → _) x = NormedSpace.exp x
-      rw [HasStrictFDerivAt.toOpenPartialHomeomorph_coe]
-    rw [← h_φx]; exact hxy
+    exact hxy
 
 /-! ## §4. Module summary
 

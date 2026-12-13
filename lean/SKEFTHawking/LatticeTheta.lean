@@ -434,7 +434,7 @@ theorem latticeTheta_one_eq_jacobiTheta_pow {d : ℕ} (τ : ℂ) (hτ : 0 < τ.i
       tsum_pi_eq_prod_tsum (fun _ => fun n => cexp (π * I * τ * (((n : ℝ) ^ 2 : ℝ) : ℂ)))
         (fun _ => ?_)]
   · rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    congr 1
+    apply congrArg (· ^ d)
     rw [jacobiTheta]
     apply tsum_congr; intro n
     have harg : (π * I * τ * (((n : ℝ) ^ 2 : ℝ) : ℂ)) = (π * I * (n : ℂ) ^ 2 * τ) := by

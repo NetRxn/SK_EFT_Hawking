@@ -50,10 +50,8 @@ theorem finite_field_form_isotropic {K : Type*} [Field K] [Fintype K] {n : ℕ} 
     omega
   have hP2 : P.totalDegree ≤ 2 := by
     rw [hP]
-    apply (totalDegree_finset_sum _ _).trans
-    apply Finset.sup_le; intro i _
-    apply (totalDegree_finset_sum _ _).trans
-    apply Finset.sup_le; intro j _
+    apply totalDegree_finsetSum_le; intro i _
+    apply totalDegree_finsetSum_le; intro j _
     exact hterm i j
   have hdeg : P.totalDegree < Fintype.card (Fin n) := by rw [Fintype.card_fin]; omega
   have heval : ∀ x : Fin n → K, eval x P = x ⬝ᵥ A *ᵥ x := by

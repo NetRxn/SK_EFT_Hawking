@@ -91,7 +91,7 @@ noncomputable def bottomSuspEquiv :
 /-- A canonical base point of `Sⁿ ⊂ ℝⁿ⁺¹` (the first standard basis vector). -/
 noncomputable def basePoint (m : ℕ) : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 :=
   ⟨EuclideanSpace.single 0 1, by
-    rw [mem_sphere_zero_iff_norm, EuclideanSpace.norm_single]; norm_num⟩
+    simp [EuclideanSpace.single, PiLp.norm_single]⟩
 
 /-- **`Hₘ₊₁(Sᵐ⁺¹) ≅ H₁(S¹)`** by iterating the dimension-reduction isomorphism
 `Hₖ₊₂(Sⁿ) ≅ Hₖ₊₁(Sⁿ⁻¹)` down to the circle. This reduces the top homology of every sphere to the

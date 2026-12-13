@@ -160,9 +160,9 @@ theorem cupTwo33_face0 :
         + x ((TopCat.toSSet.obj X).map tf1234.op τ) * y ((TopCat.toSSet.obj X).map tf2345.op τ)
         + x ((TopCat.toSSet.obj X).map tf1245.op τ) * y ((TopCat.toSSet.obj X).map tf2345.op τ) := by
   unfold cupTwo33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwx0123 ≫ SimplexCategory.δ (0 : Fin 6) = tf1234 from by decide,
     show cwx0134 ≫ SimplexCategory.δ (0 : Fin 6) = tf1245 from by decide,
@@ -178,9 +178,9 @@ theorem cupTwo33_face1 :
         + x ((TopCat.toSSet.obj X).map tf0234.op τ) * y ((TopCat.toSSet.obj X).map tf2345.op τ)
         + x ((TopCat.toSSet.obj X).map tf0245.op τ) * y ((TopCat.toSSet.obj X).map tf2345.op τ) := by
   unfold cupTwo33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwx0123 ≫ SimplexCategory.δ (1 : Fin 6) = tf0234 from by decide,
     show cwx0134 ≫ SimplexCategory.δ (1 : Fin 6) = tf0245 from by decide,
@@ -196,9 +196,9 @@ theorem cupTwo33_face2 :
         + x ((TopCat.toSSet.obj X).map tf0134.op τ) * y ((TopCat.toSSet.obj X).map tf1345.op τ)
         + x ((TopCat.toSSet.obj X).map tf0145.op τ) * y ((TopCat.toSSet.obj X).map tf1345.op τ) := by
   unfold cupTwo33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwx0123 ≫ SimplexCategory.δ (2 : Fin 6) = tf0134 from by decide,
     show cwx0134 ≫ SimplexCategory.δ (2 : Fin 6) = tf0145 from by decide,
@@ -214,9 +214,9 @@ theorem cupTwo33_face3 :
         + x ((TopCat.toSSet.obj X).map tf0124.op τ) * y ((TopCat.toSSet.obj X).map tf1245.op τ)
         + x ((TopCat.toSSet.obj X).map tf0145.op τ) * y ((TopCat.toSSet.obj X).map tf1245.op τ) := by
   unfold cupTwo33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwx0123 ≫ SimplexCategory.δ (3 : Fin 6) = tf0124 from by decide,
     show cwx0134 ≫ SimplexCategory.δ (3 : Fin 6) = tf0145 from by decide,
@@ -232,9 +232,9 @@ theorem cupTwo33_face4 :
         + x ((TopCat.toSSet.obj X).map tf0123.op τ) * y ((TopCat.toSSet.obj X).map tf1235.op τ)
         + x ((TopCat.toSSet.obj X).map tf0135.op τ) * y ((TopCat.toSSet.obj X).map tf1235.op τ) := by
   unfold cupTwo33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwx0123 ≫ SimplexCategory.δ (4 : Fin 6) = tf0123 from by decide,
     show cwx0134 ≫ SimplexCategory.δ (4 : Fin 6) = tf0135 from by decide,
@@ -250,9 +250,9 @@ theorem cupTwo33_face5 :
         + x ((TopCat.toSSet.obj X).map tf0123.op τ) * y ((TopCat.toSSet.obj X).map tf1234.op τ)
         + x ((TopCat.toSSet.obj X).map tf0134.op τ) * y ((TopCat.toSSet.obj X).map tf1234.op τ) := by
   unfold cupTwo33 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwx0123 ≫ SimplexCategory.δ (5 : Fin 6) = tf0123 from by decide,
     show cwx0134 ≫ SimplexCategory.δ (5 : Fin 6) = tf0134 from by decide,
@@ -446,8 +446,8 @@ theorem cupOne23_face0 :
       = c ((TopCat.toSSet.obj X).map trf145.op τ) * d ((TopCat.toSSet.obj X).map tf1234.op τ)
         + c ((TopCat.toSSet.obj X).map trf125.op τ) * d ((TopCat.toSSet.obj X).map tf2345.op τ) := by
   unfold cupOne23 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwc034 ≫ SimplexCategory.δ (0 : Fin 6) = trf145 from by decide,
     show cwx0123 ≫ SimplexCategory.δ (0 : Fin 6) = tf1234 from by decide,
@@ -460,8 +460,8 @@ theorem cupOne23_face1 :
       = c ((TopCat.toSSet.obj X).map trf045.op τ) * d ((TopCat.toSSet.obj X).map tf0234.op τ)
         + c ((TopCat.toSSet.obj X).map trf025.op τ) * d ((TopCat.toSSet.obj X).map tf2345.op τ) := by
   unfold cupOne23 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwc034 ≫ SimplexCategory.δ (1 : Fin 6) = trf045 from by decide,
     show cwx0123 ≫ SimplexCategory.δ (1 : Fin 6) = tf0234 from by decide,
@@ -474,8 +474,8 @@ theorem cupOne23_face2 :
       = c ((TopCat.toSSet.obj X).map trf045.op τ) * d ((TopCat.toSSet.obj X).map tf0134.op τ)
         + c ((TopCat.toSSet.obj X).map trf015.op τ) * d ((TopCat.toSSet.obj X).map tf1345.op τ) := by
   unfold cupOne23 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwc034 ≫ SimplexCategory.δ (2 : Fin 6) = trf045 from by decide,
     show cwx0123 ≫ SimplexCategory.δ (2 : Fin 6) = tf0134 from by decide,
@@ -488,8 +488,8 @@ theorem cupOne23_face3 :
       = c ((TopCat.toSSet.obj X).map trf045.op τ) * d ((TopCat.toSSet.obj X).map tf0124.op τ)
         + c ((TopCat.toSSet.obj X).map trf015.op τ) * d ((TopCat.toSSet.obj X).map tf1245.op τ) := by
   unfold cupOne23 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwc034 ≫ SimplexCategory.δ (3 : Fin 6) = trf045 from by decide,
     show cwx0123 ≫ SimplexCategory.δ (3 : Fin 6) = tf0124 from by decide,
@@ -502,8 +502,8 @@ theorem cupOne23_face4 :
       = c ((TopCat.toSSet.obj X).map trf035.op τ) * d ((TopCat.toSSet.obj X).map tf0123.op τ)
         + c ((TopCat.toSSet.obj X).map trf015.op τ) * d ((TopCat.toSSet.obj X).map tf1235.op τ) := by
   unfold cupOne23 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwc034 ≫ SimplexCategory.δ (4 : Fin 6) = trf035 from by decide,
     show cwx0123 ≫ SimplexCategory.δ (4 : Fin 6) = tf0123 from by decide,
@@ -516,8 +516,8 @@ theorem cupOne23_face5 :
       = c ((TopCat.toSSet.obj X).map trf034.op τ) * d ((TopCat.toSSet.obj X).map tf0123.op τ)
         + c ((TopCat.toSSet.obj X).map trf014.op τ) * d ((TopCat.toSSet.obj X).map tf1234.op τ) := by
   unfold cupOne23 face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show cwc034 ≫ SimplexCategory.δ (5 : Fin 6) = trf034 from by decide,
     show cwx0123 ≫ SimplexCategory.δ (5 : Fin 6) = tf0123 from by decide,
@@ -538,8 +538,8 @@ theorem deltaC_cuA0 :
   show coboundary X 2 c _ = _
   rw [coboundary_apply, Fin.sum_univ_four]
   unfold face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 4) ≫ cuA0 = trf345 from by decide,
     show SimplexCategory.δ (1 : Fin 4) ≫ cuA0 = trf045 from by decide,
@@ -554,8 +554,8 @@ theorem deltaC_cuA1 :
   show coboundary X 2 c _ = _
   rw [coboundary_apply, Fin.sum_univ_four]
   unfold face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 4) ≫ cuA1 = trf145 from by decide,
     show SimplexCategory.δ (1 : Fin 4) ≫ cuA1 = trf045 from by decide,
@@ -570,8 +570,8 @@ theorem deltaC_cuA2 :
   show coboundary X 2 c _ = _
   rw [coboundary_apply, Fin.sum_univ_four]
   unfold face
-  rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply,
+  rw [← Functor.map_comp_apply, ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← Functor.map_comp_apply,
     ← op_comp, ← op_comp, ← op_comp, ← op_comp,
     show SimplexCategory.δ (0 : Fin 4) ≫ cuA2 = trf125 from by decide,
     show SimplexCategory.δ (1 : Fin 4) ≫ cuA2 = trf025 from by decide,

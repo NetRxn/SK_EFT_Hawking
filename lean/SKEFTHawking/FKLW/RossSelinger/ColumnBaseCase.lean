@@ -104,8 +104,8 @@ theorem unit_col_zero_denExp_structure (v : Fin 2 × Fin 2 → ZOmega)
   have hd : ∑ i, (normSq (v i)).d = 1 := by
     let dH : ZOmega →+ ℤ := { toFun := ZOmega.d, map_zero' := rfl, map_add' := ZOmega.add_d }
     have hms := map_sum dH (fun i => normSq (v i)) Finset.univ
-    simp only [dH, AddMonoidHom.coe_mk, ZeroHom.coe_mk] at hms
-    rw [← hms, h]; rfl
+    rw [h] at hms
+    exact hms.symm
   have hle : ∀ i, (normSq (v i)).d ≤ 1 := fun i => by
     have hsl := Finset.single_le_sum (f := fun i => (normSq (v i)).d)
       (fun j _ => hnn j) (Finset.mem_univ i)

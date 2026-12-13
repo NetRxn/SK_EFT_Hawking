@@ -45,7 +45,7 @@ open CliffordTGate ZOmegaSqrt2
 `T = diag(1, ω)`, and `diagonal` powers act coordinatewise (`Matrix.diagonal_pow`). -/
 theorem T_pow_diag (k : ℕ) : gateMatrix .T ^ k = Matrix.diagonal ![1, ωS ^ k] := by
   have hT : gateMatrix .T = Matrix.diagonal ![1, ωS] := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [gateMatrix, Matrix.diagonal]
+    ext i j; fin_cases i <;> fin_cases j <;> simp [gateMatrix, Matrix.diagonal] <;> rfl
   rw [hT, Matrix.diagonal_pow]
   congr 1
   funext i

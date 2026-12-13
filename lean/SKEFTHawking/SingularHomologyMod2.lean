@@ -534,7 +534,7 @@ theorem frontFace_cast {X : TopCat} {k m : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (k + m + 1)))) (h : k + m + 1 = k + 1 + m) :
     (frontFace (h ▸ σ) : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (k + 1)))) = frontBig σ := by
   unfold frontFace frontBig
-  rw [singularSimplex_cast_eq σ h, ← FunctorToTypes.map_comp_apply, ← op_comp]
+  rw [singularSimplex_cast_eq σ h, ← Functor.map_comp_apply, ← op_comp]
   have hmor : (frontIncl (k + 1) m
       ≫ eqToHom (show SimplexCategory.mk (k + 1 + m) = SimplexCategory.mk (k + m + 1) by rw [h]))
       = frontBigIncl k m := by
@@ -552,7 +552,7 @@ theorem backFace_cast {X : TopCat} {k m : ℕ}
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (k + m + 1)))) (h : k + m + 1 = k + 1 + m) :
     (backFace (h ▸ σ) : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk m))) = backBig σ := by
   unfold backFace backBig
-  rw [singularSimplex_cast_eq σ h, ← FunctorToTypes.map_comp_apply, ← op_comp]
+  rw [singularSimplex_cast_eq σ h, ← Functor.map_comp_apply, ← op_comp]
   have hmor : (backIncl (k + 1) m
       ≫ eqToHom (show SimplexCategory.mk (k + 1 + m) = SimplexCategory.mk (k + m + 1) by rw [h]))
       = backBigIncl k m := by

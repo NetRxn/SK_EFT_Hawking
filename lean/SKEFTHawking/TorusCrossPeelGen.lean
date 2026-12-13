@@ -112,7 +112,7 @@ theorem kronecker_cup_snd_prism_gen (Y : TopCat) (arc : C(unitInterval, ↑(Sph 
       = σ := by
     rw [fstFace_prism Y arc σ (Fin.last n) (frontIncl n 1) (𝟙 (SimplexCategory.mk n))
         (fun j => by rw [predAbove_last_front]; rfl)]
-    exact FunctorToTypes.map_id_apply _ _
+    exact Functor.map_id_apply _ _
   rw [hmid, hfst, Fin.val_last]
   ring
 

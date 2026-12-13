@@ -184,8 +184,8 @@ theorem latFourier_eq_tsum {d : ℕ} (F : (Fin d → ℝ) → ℂ) (n : Fin d �
         Complex.exp (2 * π * Complex.I * (∑ i, (-(n i) : ℝ) * x i)) * F ((g : Fin d → ℝ) + x) := by
   rw [latFourier, integral_eq_tsum_zspan hF]
   refine tsum_congr fun g => ?_
-  congr 1
-  funext x
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards with x
   rw [latChar_periodic]
 
 /-- The **periodisation** of `F : (Fin d → ℝ) → ℂ`: `x ↦ ∑'_{γ∈Λ} F(x + ↑γ)`, summed over the standard
