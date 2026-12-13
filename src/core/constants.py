@@ -2937,7 +2937,7 @@ FORMULA_GROUNDING_KIND: dict[str, dict[str, str]] = {
 # ⚠️ The measurement reads `lean/lean_deps.json`, so it is only current after
 # `lake build SKEFTHawking.ExtractDeps` regenerates that file against the tree being
 # checked. A failure on a stale extraction means REGENERATE THE DEPS, never raise this.
-NATIVE_DECIDE_DECL_CLOSURE_CEILING = 520  # #281 removed five Ising closure entries
+NATIVE_DECIDE_DECL_CLOSURE_CEILING = 428  # #279 kernel checks for fusion, quantum groups and S-matrix symmetry
 
 #: PER-BUNDLE `native_decide` debt — the operator's ratchet, authorized 2026-08-08:
 #: *"We are working down the native_decides, but some are thorny. they need to be
