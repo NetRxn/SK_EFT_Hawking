@@ -248,7 +248,7 @@ theorem seamMatchGen_mem_bd_iff_avoids_seamCoreImage (z : cycles (TopCat.of s.M)
     rw [← SingularMayerVietoris.subspaceChains_inf]
     exact ⟨seamMatchGen_mem_seamSupport z cHa hcHa, h⟩
   exact subspaceChains_mono
-    (fun x hx => seamSupport_diff_seamCoreImage_subset_bd (d := d) ⟨hx.1, hx.2⟩) (3 + 1) hinf
+    (seamSupport_diff_seamCoreImage_subset_bd (d := d)) (3 + 1) hinf
 
 omit [Nonempty s.M] [PreconnectedSpace s.M] [ChartedSpace (EuclideanSpace ℝ (Fin 4)) s.M] in
 /-- **`CollarPairCoreRow.hbd`, FULLY LOCALIZED — the headline.** The two-obligation row's
@@ -353,6 +353,7 @@ theorem isEmbedding_sliceOne :
     Topology.IsEmbedding (⇑(slice (graphHom (TopCat.of s.M)) 1)) :=
   isEmbedding_prodMkLeft _
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE CYLINDER TERM ALONE IS NEVER A `∂W`-CHAIN** (given a nonempty canonical core and
 `hφtop`). If it were, then intersecting with the top face and using
 `topFaceSeamCore_eq_topFace_inter_preimage` would put `z@⊤` inside `M × {⊤} ∖ φ '' seamCore`; pulling

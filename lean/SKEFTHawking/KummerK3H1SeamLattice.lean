@@ -277,14 +277,14 @@ theorem mapInt_qmkC_eq_zero_iff (y : Homology PTtop 1) :
     Homology.mapInt qmkC 1 y = 0 ↔ ∃ u : Homology PTtop 1, y = (2 : ℤ) • u := by
   constructor
   · intro hy
-    have hp : projH 1 y = 0 := by rw [projH_eq_mapInt 0]; exact hy
+    have hp : projH 1 y = 0 := by erw [projH_eq_mapInt 0]; exact hy
     obtain ⟨v, hv⟩ := (exact_inclBH_projH 1 y).mp hp
     obtain ⟨u, rfl⟩ := diffH_one_surjective v
     refine ⟨u, ?_⟩
     have h1 : inclBH 1 (diffH 1 u) = u - tauH 1 u := inclBH_diffH 1 u
     have h2 : tauH 1 u = -u := by rw [tauH_eq_mapInt 0]; exact tauStar_eq_neg u
     rw [h2, sub_neg_eq_add] at h1
-    rw [← hv, h1, two_smul]
+    erw [← hv, h1, two_smul]
     rfl
   · rintro ⟨u, rfl⟩
     rw [map_zsmul]
@@ -372,7 +372,7 @@ def seamPtChain (c : EIndex) : SingularChainInt PTtop 0 :=
 theorem mapChainInt_tauC_seamPtChain (c : EIndex) :
     mapChainInt tauC 0 (seamPtChain c)
       = Finsupp.single (constSimplex (X := PTtop) (sphereEmbedPT c (negS3 sBase)) 0) 1 := by
-  rw [seamPtChain, mapChainInt_single, mapSimplex_constSimplex]
+  erw [seamPtChain, mapChainInt_single, mapSimplex_constSimplex]
   congr 2
   exact tauFun_sphereEmbedPT c sBase
 

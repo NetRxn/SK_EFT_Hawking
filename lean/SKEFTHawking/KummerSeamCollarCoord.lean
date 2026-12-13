@@ -121,6 +121,7 @@ theorem scaleDisk_fiberDir {w : ℂ} (hw : w ≠ 0) (hw1 : ‖w‖ ≤ 1) :
   rw [fiberDir]
   field_simp
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE CHART-0 SEAM PREIMAGE.** Every collar-band point of the `c`-th E-interior copy presented
 in chart-0 coordinates `(z, w)` with `1/2 < ‖w‖ ≤ 1` is the seam-parametrization value of the
 explicit pair `(mkRP3 (seamPointAt …), 1 − ‖w‖)` — for *every* fiber phase, since the based section
@@ -186,6 +187,7 @@ theorem bdryMap_seamPointAt1 {m : ℂ} (hm : ‖m‖ = 1) {q : ℂ × ℂ} (hβ 
     rw [hopf1_swap]
     exact congrArg Prod.snd (hopf0_seamSectionAt hm hu h)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE CHART-1 SEAM PREIMAGE.** -/
 theorem seamParam_eq_weldMk_chart1 (c : EIndex) {m : ℂ} (hm : ‖m‖ = 1) {z w : ℂ}
     (hz : ‖z‖ < 1) (hw0 : w ≠ 0) (hw1 : 1 / 2 < ‖w‖) (hw2 : ‖w‖ ≤ 1)
@@ -253,6 +255,7 @@ theorem bdryMap_mem_annulusRegion {σ : S3} (hne : (σ : ℂ × ℂ) ∈ nearEqu
   · exact Or.inl ⟨hopfChart0 h, half_lt_norm_hopfChart0_fst hne h, (bdryMap_eq_chart0 h).symm⟩
   · exact Or.inr ⟨hopfChart1 h, half_lt_norm_hopfChart1_fst hne h, (bdryMap_eq_chart1 h).symm⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE EQUATORIAL SEAM PREIMAGE.** -/
 theorem seamParam_eq_weldMk_annulus (c : EIndex) {m : ℂ} (hm : ‖m‖ = 1) {x : ResE}
     (hx : x ∈ annulusRegion) (hβ0 : (annulusTrivFun x).1 ≠ 0)
@@ -269,9 +272,9 @@ theorem seamParam_eq_weldMk_annulus (c : EIndex) {m : ℂ} (hm : ‖m‖ = 1) {x
           · show -(1 / 8 : ℝ) < 1 - ‖((annulusTrivFun x).2 : ℂ)‖; linarith
           · show 1 - ‖((annulusTrivFun x).2 : ℂ)‖ < 1 / 2; linarith⟩)
       = weldMk (Sum.inr (c, x)) := by
-  set ζ : ℂ := ((annulusTrivFun x).2 : ℂ) with hζdef
+  let ζ : ℂ := ((annulusTrivFun x).2 : ℂ)
   have hζ2 : ‖ζ‖ ≤ 1 := (annulusTrivFun x).2.2
-  set t : unitInterval := ⟨‖ζ‖, norm_nonneg ζ, hζ2⟩ with htdef
+  let t : unitInterval := ⟨‖ζ‖, norm_nonneg ζ, hζ2⟩
   have hbdry : annulusTrivFun (bdryMap (seamPointAt hm h))
       = ((annulusTrivFun x).1, ⟨fiberDir ζ, le_of_eq (norm_fiberDir hζ0)⟩) :=
     annulusTrivFun_bdryMap_seamPointAt hm hβ0 (norm_fiberDir hζ0) h hne
