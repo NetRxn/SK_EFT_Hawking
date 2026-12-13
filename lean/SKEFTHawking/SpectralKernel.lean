@@ -1,5 +1,6 @@
-import SKEFTHawking.PinPlusAmbientOrbit
-import SKEFTHawking.SpectralResponseBridges
+import SKEFTHawking.PinPlusTorusObstruction
+import SKEFTHawking.PinPlusKTPhaseDescent
+import SKEFTHawking.PinPlusSpectralResponse
 
 /-!
 # Spectral matching forces four distinct classes per Brown grade

@@ -7,8 +7,8 @@ import SKEFTHawking.RP4CharSurfaceSmithNat
 /-!
 # Ambient changes of a surface enhancement
 
-Use the shift convention of Kirby–Taylor §3 (Lemma 3.7) and the ambient
-restriction in the setting of §5 and §6 (pp. 216–218).
+Use the change of enhancement preceding Kirby–Taylor Lemma 3.7 (see also (3.3))
+with the ambient map of Theorem 2.5. Compare §5 and, for oriented pairs, Lemma 6.2.
 For a fixed pair and a chosen refinement we act through restriction of ambient
 degree-one cohomology. This models the change of a refinement. It neither
 distinguishes its initial value nor constructs an induced Pin⁻ structure.

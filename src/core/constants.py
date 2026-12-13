@@ -5427,6 +5427,8 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.PinPlusSpinSource.double_zero',
             'SKEFTHawking.PinPlusSpinSource.integer_signature_zero',
             'SKEFTHawking.PinPlusSpinSource.no_presentation',
+            'SKEFTHawking.SpinSourceAudit.no_k3_gram',
+            'SKEFTHawking.SpinSourceAudit.no_k3',
         ],
         'nogo_kind': 'refutation',
         'false_statement': (
@@ -5434,7 +5436,9 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'Every source structure is fixed by reversal, so every class doubles to zero. '
             'Any additive integer signature vanishes, contradicting the required K3 value '
             'of minus sixteen. This concerns spinEmptyData before the forgetful map. '
-            'It leaves a separately oriented source and the full target group open.'
+            'On that same atom bundle the rank-22 K3 Gram condition and a K3RealizingElement '
+            'would each supply this impossible row. This leaves separately oriented sources '
+            'and classical K3 geometry untouched.'
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/309',
     },

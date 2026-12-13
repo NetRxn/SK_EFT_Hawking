@@ -88,8 +88,8 @@ def k3RealizingElement_of_gram (a : SpinSigmaAtoms prov) (g : StrMfd (spinEmptyD
   hrank := hrank
   hk3 := hk3
 
-/-- **The `Nonempty` form** — the shape a downstream existence argument consumes: the K3 generator slot
-is realized as soon as an orientation and the K3-lattice congruence are in hand. -/
+/-- **Conditional `Nonempty` form.** `SpinSourceAudit.no_k3_gram` excludes the simultaneous
+rank and Gram hypotheses for the basis and fundamental class of this same atom bundle. -/
 theorem nonempty_k3RealizingElement_of_gram (a : SpinSigmaAtoms prov)
     (g : StrMfd (spinEmptyData prov)) [T2Space g.1.M] [Nonempty g.1.M]
     (orient : IntOrientation g.1.M)

@@ -947,9 +947,10 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
 55. `empty-surface-integer-signature` [refutation]
    The existing empty-surface source admits a SpinPresentationRow. False. Every source structure is fixed by
    reversal, so every class doubles to zero. Any additive integer signature vanishes, contradicting the
-   required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. It leaves a
-   separately oriented source and the full target group open.
-   backing: `double_zero`, `integer_signature_zero`, `no_presentation`
+   required K3 value of minus sixteen. This concerns spinEmptyData before the forgetful map. On that same
+   atom bundle the rank-22 K3 Gram condition and a K3RealizingElement would each supply this impossible row.
+   This leaves separately oriented sources and classical K3 geometry untouched.
+   backing: `double_zero`, `integer_signature_zero`, `no_presentation`, `no_k3_gram`, `no_k3`
 
 56. `bundled-torus-brown-lift` [refutation]
    The bundled characteristic-pair group is cyclic of order sixteen. False. Two enhancements of the same
@@ -1015,6 +1016,7 @@ import SKEFTHawking.SingularFaceLocalHomologyVanish
 import SKEFTHawking.SingularFacePieceDetect
 import SKEFTHawking.SphereProdGramPinRetire
 import SKEFTHawking.Spin4VectorCarrier
+import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.SymTFTAudit.DrinfeldCenter
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.T2BordismGluing
@@ -1438,6 +1440,12 @@ alias nogo_integer_signature_zero := SKEFTHawking.PinPlusSpinSource.integer_sign
 
 /-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.PinPlusSpinSource.no_presentation`. -/
 alias nogo_no_presentation := SKEFTHawking.PinPlusSpinSource.no_presentation
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.SpinSourceAudit.no_k3_gram`. -/
+alias nogo_no_k3_gram := SKEFTHawking.SpinSourceAudit.no_k3_gram
+
+/-- NO-GO [`empty-surface-integer-signature`] — do NOT re-derive. FALSE: The existing empty-surface source admits a SpinPresentationRow. Backing refutation: `SKEFTHawking.SpinSourceAudit.no_k3`. -/
+alias nogo_no_k3 := SKEFTHawking.SpinSourceAudit.no_k3
 
 /-- NO-GO [`bundled-torus-brown-lift`] — do NOT re-derive. FALSE: The bundled characteristic-pair group is cyclic of order sixteen. Backing refutation: `SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four`. -/
 alias nogo_torus_order_two_brown_four := SKEFTHawking.PinPlusTorusObstruction.torus_order_two_brown_four

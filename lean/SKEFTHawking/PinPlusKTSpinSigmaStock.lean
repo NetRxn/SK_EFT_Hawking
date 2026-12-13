@@ -306,7 +306,8 @@ noncomputable def K3RealizingElement.presentationRow (a : SpinSigmaAtoms prov)
 /-- **`Ω₄^{Spin} ≅ ℤ` from a K3-realizing element** (the N1a headline, modulo the two terminal Freeze-A
 manifold-topology atoms + Freeze B). The disclosed bundle + Rokhlin + the K3-realizing element deliver
 the normalized-signature iso `σ = −16·e`, `e[g] = 1`, with the generator slot realized by the element's
-concrete package. This is the row-fires corollary on the inhabited (K3) sector. -/
+concrete package. This implication is conditional. `SpinSourceAudit.no_k3` excludes its
+realizing element on this same bundle. -/
 theorem K3RealizingElement.dataBordismGrp_equiv_int (a : SpinSigmaAtoms prov)
     (hdvd : ∀ x, (16 : ℤ) ∣ a.sig x) (k : K3RealizingElement a)
     (hCob : (spinSigmaPresentation_of_atoms a).HandleTradeCobordism)
