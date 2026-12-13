@@ -210,6 +210,7 @@ def annHtpyC :
       (continuous_subtype_val.comp continuous_fst)).subtype_mk
         fun p => radial_htpy_mem_annE p.1 p.2.2.1 p.2.2.2⟩
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **The annulus deformation-retracts onto its outer sphere**: the inclusion induces a homology
 isomorphism in every positive degree. -/
 theorem sphIncl_mapInt_bijective (n : ℕ) :

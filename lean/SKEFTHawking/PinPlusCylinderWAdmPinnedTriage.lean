@@ -88,7 +88,7 @@ omit [T2Space M] [CompactSpace M] [Nonempty M] [ChartedSpace (EuclideanSpace ℝ
 theorem cylInterior_open : IsOpen (cylInterior M) := by
   have hc : Continuous (fun p : cylW M => (p.2 : ℝ)) :=
     continuous_subtype_val.comp continuous_snd
-  exact (isOpen_lt continuous_const hc).inter (isOpen_lt hc continuous_const)
+  exact (isOpen_Ioo (a := (0 : ℝ)) (b := 1)).preimage hc
 
 omit [T2Space M] [CompactSpace M] [Nonempty M] [ChartedSpace (EuclideanSpace ℝ (Fin (2 + 2))) M] in
 /-- The interior slab `M × [¼,¾]` lies inside the open interior `M × (0,1)`. -/

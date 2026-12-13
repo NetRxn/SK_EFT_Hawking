@@ -55,7 +55,7 @@ theorem intCongr_reindex_interMatrix_disjointSum_blockDiag (fcA : IntFundamental
         (finCongr (rfl : BA.rank + BB.rank = BA.rank + BB.rank))
         (interMatrix (intFundClassSum A B fcA fcB) (intH2BasisSum A B BA BB)))
       (blockDiag (interMatrix fcA BA) (interMatrix fcB BB)) := by
-  rw [finCongr_refl, Matrix.reindex_refl_refl, interMatrix_disjointSum_eq_blockDiag]
+  erw [finCongr_refl, Matrix.reindex_refl_refl, interMatrix_disjointSum_eq_blockDiag]
   exact IntCongr.rfl _
 
 /-- **σ-additivity of the canonical disjoint-union signature, re-derived THROUGH the banked

@@ -128,6 +128,7 @@ variable (s t : SingularManifold.{0} PUnit.{1} (0 : WithTop ℕ∞) (𝓡 4)) [T
 /-! ## §1. The unified-count collapse -/
 
 omit [PreconnectedSpace s.M] [Nonempty s.M] [ChartedSpace (EuclideanSpace ℝ (Fin 4)) s.M] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE COLLAPSE**: with a unified subdivision count the controlled glued chain is literally a
 subdivision of the frozen one. Both closed-embedding pushforwards are plain pushforwards
 (`closedEmbeddingChain_eq_mapChain`), and pushforward commutes with `Sdᵘ`
@@ -779,6 +780,7 @@ theorem houtC_support_univ_eq_refuted :
   rw [Set.image_univ]
 
 omit [PreconnectedSpace s.M] [Nonempty s.M] [ChartedSpace (EuclideanSpace ℝ (Fin 4)) s.M] in
+set_option backward.isDefEq.respectTransparency false in
 /-- **And at `K = univ` the tether is indeed free** — via the banned support. The top-face split
 puts `z@⊤ = φ_# cCore + outC`; with `cCore ∈ C(univᶜ) = C(∅)` the seam term dies, leaving `z@⊤ =
 outC`, which `houtC` places in the refuted signature by `houtC_support_univ_eq_refuted`. Read

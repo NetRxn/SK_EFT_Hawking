@@ -693,7 +693,7 @@ theorem norm_regDir_le (z : ℂ) : ‖regDir z‖ ≤ 1 := by
   exact le_max_left _ _
 
 theorem continuous_regDir : Continuous regDir := by
-  refine Continuous.div continuous_id ?_ (fun z => ?_)
+  refine Continuous.div₀ continuous_id ?_ (fun z => ?_)
   · exact Complex.continuous_ofReal.comp (continuous_norm.max continuous_const)
   · simp only [ne_eq, Complex.ofReal_eq_zero]
     exact ne_of_gt (max_norm_half_pos z)
@@ -711,7 +711,7 @@ theorem regInv_eq {z : ℂ} (hz : 1 / 2 ≤ ‖z‖) : regInv z = z⁻¹ := by
   rw [regInv, hmax, Complex.sq_norm, Complex.inv_def, div_eq_mul_inv, Complex.ofReal_inv]
 
 theorem continuous_regInv : Continuous regInv := by
-  refine Continuous.div Complex.continuous_conj ?_ (fun z => ?_)
+  refine Continuous.div₀ Complex.continuous_conj ?_ (fun z => ?_)
   · exact Complex.continuous_ofReal.comp ((continuous_norm.pow 2).max continuous_const)
   · simp only [ne_eq, Complex.ofReal_eq_zero]
     exact ne_of_gt (max_normSq_quarter_pos z)
@@ -781,11 +781,12 @@ def annulusTrivRaw : ResChart ⊕ ResChart → ℂ × Disk :=
            (fun q => (regInv (q.1 : ℂ), trivFiber (q.1 : ℂ) q.2))
 
 theorem continuous_annulusTrivRaw : Continuous annulusTrivRaw := by
-  apply Continuous.sumElim
-  · exact (continuous_subtype_val.comp continuous_fst).prodMk
-      (continuous_trivFiber.comp ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd))
-  · exact (continuous_regInv.comp (continuous_subtype_val.comp continuous_fst)).prodMk
-      (continuous_trivFiber.comp ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd))
+  have hb : Continuous (fun p : ResChart => (p.1 : ℂ)) :=
+    continuous_subtype_val.comp continuous_fst
+  have hf : Continuous (fun p : ResChart => trivFiber (p.1 : ℂ) p.2) := by
+    apply Continuous.subtype_mk
+    exact (continuous_regDir.comp hb).mul (continuous_subtype_val.comp continuous_snd)
+  exact Continuous.sumElim (hb.prodMk hf) ((continuous_regInv.comp hb).prodMk hf)
 
 /-- **The forward map respects the weld**: on a glued pair `glued p q` (`‖z‖ = 1`), both chart sides map
 to `(z, z·w)`. This is what lets the forward trivialization descend to `ResE`. -/
@@ -841,7 +842,7 @@ theorem clampBall_eq {z : ℂ} (h : ‖z‖ ≤ 1) : (clampBall z : ℂ) = z := 
 
 theorem continuous_clampBall : Continuous clampBall := by
   apply Continuous.subtype_mk
-  refine continuous_id.div ?_ (fun z => ?_)
+  refine continuous_id.div₀ ?_ (fun z => ?_)
   · exact Complex.continuous_ofReal.comp (continuous_norm.max continuous_const)
   · simp only [ne_eq, Complex.ofReal_eq_zero]
     exact ne_of_gt (lt_of_lt_of_le one_pos (le_max_right _ _))
@@ -904,8 +905,8 @@ the image of the trivialization. -/
 def annulusTarget : Set (ℂ × Disk) := {q : ℂ × Disk | 1 / 2 < ‖q.1‖ ∧ ‖q.1‖ < 2}
 
 theorem isOpen_annulusTarget : IsOpen annulusTarget :=
-  (isOpen_lt continuous_const (continuous_norm.comp continuous_fst)).inter
-    (isOpen_lt (continuous_norm.comp continuous_fst) continuous_const)
+  (isOpen_Ioo (a := (1 / 2 : ℝ)) (b := 2)).preimage
+    (show Continuous (fun q : ℂ × Disk => ‖q.1‖) from continuous_fst.norm)
 
 /-- Reciprocal bound: the annulus `(1/2, 2)` is inversion-stable — `n ∈ (1/2, 2) ⟹ n⁻¹ ∈ (1/2, 2)`.
 The fact making both chart sides land in the base annulus. -/
@@ -1006,7 +1007,7 @@ theorem annulusTriv_left_inv {y : ResE} (hy : y ∈ annulusRegion) :
       rw [recoverFiber0_coe, trivFiber_coe, ← mul_assoc, mul_comm ((starRingEnd ℂ) _) (regDir _),
         regDir_mul_conj hp.le, one_mul]
   · rw [annulusTrivFun_chart1]
-    have hpos : (0 : ℝ) < ‖(q.1 : ℂ)‖ := lt_trans (by norm_num) hq
+    have hpos : (0 : ℝ) < ‖(q.1 : ℂ)‖ := lt_trans (half_pos one_pos) hq
     have hqle : ‖(q.1 : ℂ)‖ ≤ 1 := q.1.2
     have hrinv : regInv (q.1 : ℂ) = (q.1 : ℂ)⁻¹ := regInv_eq hq.le
     by_cases hb : ‖regInv (q.1 : ℂ)‖ ≤ 1
@@ -1249,10 +1250,10 @@ annulus `{1/2 < ‖z‖}` (where `regDir z = z/‖z‖`, smooth since `z ≠ 0`)
 
 open scoped ContDiff in
 /-- **The fiber-twist direction `regDir` is `C^∞` on the annulus** `{1/2 < ‖z‖}` (there `regDir z = z/‖z‖`,
-holomorphic-in-`z` since `z ≠ 0`). The smooth-transition seed for the annulus charts' `IsManifold`. -/
+smooth over the reals since `z ≠ 0`). The smooth-transition seed for the annulus charts' `IsManifold`. -/
 theorem contDiffOn_regDir : ContDiffOn ℝ ⊤ regDir {z : ℂ | 1 / 2 < ‖z‖} := by
   have hne : ∀ z ∈ {z : ℂ | 1 / 2 < ‖z‖}, z ≠ 0 := fun z hz =>
-    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (by norm_num) hz))
+    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (half_pos one_pos) hz))
   have hid : ContDiffOn ℝ ⊤ (fun z : ℂ => z) {z : ℂ | 1 / 2 < ‖z‖} := contDiffOn_id
   have hden : ContDiffOn ℝ ⊤ (fun z : ℂ => ((‖z‖ : ℝ) : ℂ)) {z : ℂ | 1 / 2 < ‖z‖} :=
     Complex.ofRealCLM.contDiff.comp_contDiffOn (hid.norm ℂ hne)
@@ -1267,7 +1268,7 @@ open scoped ContDiff in
 holomorphic since `z ≠ 0`). The annulus↔chart-1 base-transition smoothness seed. -/
 theorem contDiffOn_regInv : ContDiffOn ℝ ⊤ regInv {z : ℂ | 1 / 2 < ‖z‖} := by
   have hne : ∀ z ∈ {z : ℂ | 1 / 2 < ‖z‖}, z ≠ 0 := fun z hz =>
-    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (by norm_num) hz))
+    norm_ne_zero_iff.mp (ne_of_gt (lt_trans (half_pos one_pos) hz))
   have hid : ContDiffOn ℝ ⊤ (fun z : ℂ => z) {z : ℂ | 1 / 2 < ‖z‖} := contDiffOn_id
   exact (hid.inv hne).congr (fun z hz => regInv_eq hz.le)
 

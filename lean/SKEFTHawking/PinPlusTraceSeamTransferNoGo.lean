@@ -175,7 +175,7 @@ theorem wAtt_mem_subspaceChains_range_phi
     exact closedEmbeddingChain_mem_subspaceChains
       (ktHandleAttachment s.M D5 S hS φ hφ hφinj).isClosedEmbedding_fromHandle.isEmbedding
       (3 + 1) T.uAtt
-  rw [closedEmbeddingChain_eq_mapChain] at hmem
+  erw [closedEmbeddingChain_eq_mapChain] at hmem
   exact subspaceChains_mono (fromCyl_preimage_range_fromHandle_subset s S hS φ hφ hφinj) (3 + 1)
     (mem_subspaceChains_of_mapChain_mem _
       (ktHandleAttachment s.M D5 S hS φ hφ hφinj).fromCyl_injective hmem)

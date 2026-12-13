@@ -225,6 +225,7 @@ theorem homology_map_inlMap_injective (Q C : TopCat) :
     rw [← hcoord a, ← hcoord b, hab]
   exact congrArg Prod.fst h2
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **A-R7-1, THE KERNEL-ENCODED REFUTATION of the steering conjecture**: extending a membrane by
 ANY closed piece leaves the computed Taylor-leg kernel UNCHANGED. `H₁(∂Q) → H₁(Q ⊔ C)` factors
 through the boundary-carrying component, and `H₁(inl)` is injective — so the kernel a tethered

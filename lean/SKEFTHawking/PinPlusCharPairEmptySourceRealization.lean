@@ -164,6 +164,7 @@ theorem emptySourceRealizationTied_ι_comp_right :
       = ιY :=
   ContinuousMap.ext fun _ => rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **THE KERNEL IDENTITY** — the empty-source realization's transported boundary-inclusion is the
 single-surface bounding map precomposed with the τ-block projection `x ↦ x ∘ inr`: the σ-block dies
 (`Fin nσ` empty ⟹ the σ-coordinates are `0`). -/
