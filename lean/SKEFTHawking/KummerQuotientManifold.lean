@@ -410,7 +410,7 @@ theorem contDiffOn_transition_collar_interior_tau {k : WithTop ℕ∞}
   have hS : ContDiff ℝ k (fun m : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 1) =>
       (1 / 2 + m.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 3)) u₀).symm m.1 :
         EuclideanSpace ℝ (Fin 4))) :=
-    (contDiff_const.add ((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
+    (contDiff_const.add ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
       ((contDiff_chartSymm_coe u₀).comp contDiff_fst)
   have key : ∀ m ∈ (↑((𝓡 3).prod (𝓡∂ 1)).symm ⁻¹'
         (((boundaryChart c u₀ hc).symm ≫ₕ tauOPH) ≫ₕ interiorChartR x').source ∩
@@ -475,7 +475,7 @@ theorem contDiffOn_transition_collar_collar_same_tau {k : WithTop ℕ∞}
   have hS : ContDiff ℝ k (fun m : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 1) =>
       (1 / 2 + m.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 3)) u₀).symm m.1 :
         EuclideanSpace ℝ (Fin 4))) :=
-    (contDiff_const.add ((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
+    (contDiff_const.add ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
       ((contDiff_chartSymm_coe u₀).comp contDiff_fst)
   have key : ∀ m ∈ (↑((𝓡 3).prod (𝓡∂ 1)).symm ⁻¹'
         (((boundaryChart c u₀ hc).symm ≫ₕ tauOPH) ≫ₕ boundaryChart c u₁ hc).source ∩

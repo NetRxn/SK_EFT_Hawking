@@ -393,7 +393,7 @@ theorem contDiffOn_interiorReshapeSymm_clean {k : WithTop ℕ∞} :
     apply contDiffOn_pi.mpr
     intro _
     apply Real.contDiffOn_log.comp
-    · exact ((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).contDiffOn
+    · exact ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).contDiffOn
     · intro m hm
       exact ne_of_gt hm
 
@@ -514,7 +514,7 @@ theorem contMDiff_centeredChartParamE4 {k : WithTop ℕ∞} (c : TorusFour) :
     have hcoord : ContMDiff (𝓘(ℝ, EuclideanSpace ℝ (Fin 4))) (𝓘(ℝ, ℝ)) k
         (fun w : EuclideanSpace ℝ (Fin 4) => w.ofLp j) := by
       rw [contMDiff_iff_contDiff]
-      exact (contDiff_apply ℝ ℝ j).comp PiLp.contDiff_ofLp
+      exact (contDiff_apply ℝ (fun _ ↦ ℝ) j).comp PiLp.contDiff_ofLp
     exact contMDiff_mul_left.comp ((contMDiff_circleExp (m := k)).comp hcoord)
   have h : (fun w : EuclideanSpace ℝ (Fin 4) => centeredChartParam c (ofE4 w))
       = fun w => (c.1 * Circle.exp (w.ofLp 0), c.2.1 * Circle.exp (w.ofLp 1),
@@ -636,7 +636,7 @@ theorem contDiffOn_transition_collar_interior {k : WithTop ℕ∞}
   have hS : ContDiff ℝ k (fun m : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 1) =>
       (1 / 2 + m.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 3)) u₀).symm m.1 :
         EuclideanSpace ℝ (Fin 4))) :=
-    (contDiff_const.add ((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
+    (contDiff_const.add ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
       ((contDiff_chartSymm_coe u₀).comp contDiff_fst)
   have key : ∀ m ∈ (↑((𝓡 3).prod (𝓡∂ 1)).symm ⁻¹'
         ((boundaryChart c u₀ hc).symm ≫ₕ interiorChartR x').source ∩ range ↑((𝓡 3).prod (𝓡∂ 1))),

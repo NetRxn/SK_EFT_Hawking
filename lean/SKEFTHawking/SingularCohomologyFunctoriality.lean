@@ -71,12 +71,9 @@ noncomputable def cohomologyPullback {X Y : TopCat} (φ : C(↑X, ↑Y)) (n : �
         (LinearMap.ker (coboundaryₗ X n)) fun a => cochainPullback_mem_ker φ a))
     (by
       intro a ha
-      simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply] at ha
-      rw [LinearMap.mem_ker]
-      change Submodule.Quotient.mk _ = 0
-      rw [Submodule.Quotient.mk_eq_zero]
-      simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
-        LinearMap.codRestrict_apply, LinearMap.domRestrict_apply]
+      change a.1 ∈ coboundaryRange Y n at ha
+      refine (Submodule.Quotient.mk_eq_zero _).2 ?_
+      change cochainPullback φ n a.1 ∈ coboundaryRange X n
       cases n with
       | zero =>
           have ha0 : (a.1 : SingularCochain Y 0) = 0 := by
@@ -111,6 +108,9 @@ theorem cohomologyPullback_comp {X Y Z : TopCat} (ψ : C(↑Y, ↑Z)) (φ : C(�
     = cohomologyPullback φ n (cohomologyPullback ψ n (Cohomology.mk Z n a))
   rw [cohomologyPullback_mk, cohomologyPullback_mk, cohomologyPullback_mk]
   congr 1
+  apply Subtype.ext
+  funext σ
+  exact congrArg a.1 (mapSimplex_comp ψ φ σ)
 
 /-- **Pullback of the identity is the identity.** -/
 theorem cohomologyPullback_id {X : TopCat} (n : ℕ) :
@@ -120,11 +120,14 @@ theorem cohomologyPullback_id {X : TopCat} (n : ℕ) :
   show cohomologyPullback (ContinuousMap.id ↑X) n (Cohomology.mk X n a) = Cohomology.mk X n a
   rw [cohomologyPullback_mk]
   congr 1
+  apply Subtype.ext
+  funext σ
+  exact congrArg a.1 (mapSimplex_id σ)
 
 /-- **The cohomology equivalence of a homeomorphism** `Hⁿ(Y) ≃ₗ Hⁿ(X)` (contravariant). -/
 noncomputable def cohomologyHomeoEquiv {X Y : TopCat} (e : ↑X ≃ₜ ↑Y) (n : ℕ) :
     Cohomology Y n ≃ₗ[ZMod 2] Cohomology X n :=
-  LinearEquiv.ofLinear (cohomologyPullback (⟨e, e.continuous⟩ : C(↑X, ↑Y)) n)
+  LinearEquiv.ofLinearMap (cohomologyPullback (⟨e, e.continuous⟩ : C(↑X, ↑Y)) n)
     (cohomologyPullback (⟨e.symm, e.symm.continuous⟩ : C(↑Y, ↑X)) n)
     (by
       rw [← cohomologyPullback_comp,
@@ -146,7 +149,7 @@ theorem frontFace_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     frontFace (mapSimplex φ σ) = mapSimplex φ (frontFace (p := p) (q := q) σ) := by
   apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk p))).injective
-  simp only [mapSimplex, Equiv.apply_symm_apply]
+  simp only [mapSimplex, frontFace, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- The back face commutes with the simplex pushforward. -/
@@ -154,7 +157,7 @@ theorem backFace_mapSimplex {X Y : TopCat} {p q : ℕ} (φ : C(↑X, ↑Y))
     (σ : (TopCat.toSSet.obj X).obj (op (SimplexCategory.mk (p + q)))) :
     backFace (mapSimplex φ σ) = mapSimplex φ (backFace (p := p) (q := q) σ) := by
   apply (Y.toSSetObjEquivStd (op (SimplexCategory.mk q))).injective
-  simp only [mapSimplex, Equiv.apply_symm_apply]
+  simp only [mapSimplex, backFace, toSSetObjEquivStd_naturality, Equiv.apply_symm_apply]
   rfl
 
 /-- **Cup-pullback multiplicativity** (cochain level): `φ*(f ⌣ g) = φ*f ⌣ φ*g`. -/

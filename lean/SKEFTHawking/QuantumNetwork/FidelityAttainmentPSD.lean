@@ -138,9 +138,6 @@ theorem exists_block_re_trace_eq_sqrtFidelity_psd {ρ σ : Matrix ι ι ℂ}
     rw [← hcong]
     exact posSemidef_unitary_conj _ (fidelityBlock_one_unitary_posSemidef hWW)
   · rw [sqrtFidelity, hWtr]
-    congr 1
-    rw [show psdSqrt hρ * W * psdSqrt hσ = psdSqrt hρ * (W * psdSqrt hσ) by noncomm_ring,
-      Matrix.trace_mul_comm,
-      show W * psdSqrt hσ * psdSqrt hρ = W * (psdSqrt hσ * psdSqrt hρ) by noncomm_ring]
+    rw [Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc]
 
 end SKEFTHawking.QuantumNetwork

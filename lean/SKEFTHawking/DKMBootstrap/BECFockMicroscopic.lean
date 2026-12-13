@@ -85,11 +85,12 @@ theorem potentialFamily_one (T : ℝ) [Fact (0 < T)] (V U : ℝ → ℝ)
     (hV : ContDiff ℝ ∞ V) (hU : ContDiff ℝ ∞ U) :
     potentialFamily 0 (T / 2) V U hV hU 1 =
       densitySector T (realProfile V) (realProfile_smooth V hV) := by
+  have h : sectorPotential 0 (T / 2) 1 V U hV hU =
+      sectorDensity 0 (T / 2) 1 (realProfile V) (realProfile_smooth V hV) :=
+    ContinuousLinearMap.ext (sectorPotential_one_density 0 (T / 2) V U hV hU)
   rw [← densityFamily_one]
-  apply LinearPMap.ext
-  · rfl
-  intro x hx hy
-  exact sectorPotential_one_density 0 (T / 2) V U hV hU x
+  unfold potentialFamily densityFamily
+  rw [h]
 
 /-- Bounded real sector multiplication is symmetric as a partial map. -/
 theorem potentialFamily_symmetric (V U : ℝ → ℝ)

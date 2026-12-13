@@ -245,7 +245,7 @@ theorem continuous_of_mem {f : UnitSphere → Spinor} (hf : f ∈ tower) : Conti
     unfold coords; fun_prop).mul (ht s)).smul continuous_const
 
 theorem sphere_compact : CompactSpace UnitSphere := by
-  apply isCompact_iff_compactSpace.mp
+  refine (isCompact_iff_compactSpace (s := {p : ℝ × (Fin 4 → ℝ) | p.1 ^ 2 + ∑ i, p.2 i ^ 2 = 1})).mp ?_
   have hd : IsCompact (Set.Icc (-1:ℝ) 1) := isCompact_Icc
   have he : IsCompact {x : Fin 4 → ℝ | ∀ i, x i ∈ Set.Icc (-1:ℝ) 1} :=
     isCompact_pi_infinite fun _ ↦ hd

@@ -278,7 +278,7 @@ theorem contDiffOn_seamCollarCoord0 {k : WithTop ℕ∞} (u₀ : NSphere 1) :
         (ne_zero_of_mem_unit_sphere (-u₀))).repr
         (stereoToFun ((-u₀ : NSphere 1) : EuclideanSpace ℝ (Fin (1 + 1)))
           (‖seamFiberVec q‖⁻¹ • seamFiberVec q))).ofLp 0)) (seamDom0 u₀) :=
-    (((contDiff_apply ℝ ℝ (0 : Fin 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) (0 : Fin 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn
       (hfiber.fst))
   refine ContDiffOn.prodMk ?_ hfiber.snd
   exact (SKEFTHawking.KummerResolutionPieceBoundary.contDiff_assemble).comp_contDiffOn
@@ -411,7 +411,7 @@ theorem contDiffOn_seamCollarCoord1 {k : WithTop ℕ∞} (u₀ : NSphere 1) :
         (ne_zero_of_mem_unit_sphere (-u₀))).repr
         (stereoToFun ((-u₀ : NSphere 1) : EuclideanSpace ℝ (Fin (1 + 1)))
           (‖seamFiberVec1 q‖⁻¹ • seamFiberVec1 q))).ofLp 0)) (seamDom1 u₀) :=
-    (((contDiff_apply ℝ ℝ (0 : Fin 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn (hfiber.fst))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) (0 : Fin 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn (hfiber.fst))
   refine ContDiffOn.prodMk ?_ hfiber.snd
   exact (SKEFTHawking.KummerResolutionPieceBoundary.contDiff_assemble).comp_contDiffOn
     (hbase.prodMk hang)
@@ -433,7 +433,7 @@ theorem contDiff_eucToC2 {k : WithTop ℕ∞} :
     ContDiff ℝ k SKEFTHawking.KummerK7Opener.eucToC2 := by
   have hcoord : ∀ i : Fin 4,
       ContDiff ℝ k (fun v : EuclideanSpace ℝ (Fin 4) => v i) :=
-    fun i => (contDiff_apply ℝ ℝ i).comp PiLp.contDiff_ofLp
+    fun i => (contDiff_apply ℝ (fun _ ↦ ℝ) i).comp PiLp.contDiff_ofLp
   exact (Complex.equivRealProdCLM.symm.contDiff.comp ((hcoord 0).prodMk (hcoord 1))).prodMk
     (Complex.equivRealProdCLM.symm.contDiff.comp ((hcoord 2).prodMk (hcoord 3)))
 
@@ -1043,7 +1043,7 @@ theorem contDiffOn_seamAnnulusCoord {k : WithTop ℕ∞} (u₀ : NSphere 1) :
         (ne_zero_of_mem_unit_sphere (-u₀))).repr
         (stereoToFun ((-u₀ : NSphere 1) : EuclideanSpace ℝ (Fin (1 + 1)))
           (‖seamAnnulusVec q‖⁻¹ • seamAnnulusVec q))).ofLp 0)) (seamAnnulusDom u₀) :=
-    (((contDiff_apply ℝ ℝ (0 : Fin 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn (hfiber.fst))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) (0 : Fin 1)).comp PiLp.contDiff_ofLp).comp_contDiffOn (hfiber.fst))
   refine ContDiffOn.prodMk ?_ hfiber.snd
   exact (SKEFTHawking.KummerResolutionPieceBoundary.contDiff_assemble).comp_contDiffOn
     (hbase.prodMk hang)

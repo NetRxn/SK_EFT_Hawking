@@ -194,7 +194,7 @@ theorem rowFactor_repeat (L : Torus) (p q : Fermion L) (r : Fermion L → ℂ) :
 
 /-- Multilinear row product, with values still in the actual even subalgebra. -/
 def rowProduct (L : Torus) :
-    MultilinearMap ℂ (fun _ : Fermion L ↦ Fermion L → ℂ) (bilinearAlgebra L) :=
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fermion L ↦ Fermion L → ℂ) (bilinearAlgebra L) :=
   (MultilinearMap.mkPiAlgebra ℂ (Fermion L) (bilinearAlgebra L)).compLinearMap
     (rowFactor L)
 

@@ -1440,20 +1440,20 @@ theorem contDiff_assemble1 {m : WithTop ℕ∞} :
   -- v4.32: `simp` no longer unfolds `Function.comp`, so the `∘`-shaped composite never reaches the
   -- goal's lambda form. `Function.comp_def` bridges it (same fix as `DiskChartGeneric`).
   · simpa only [Fin.snoc_castSucc, Function.comp_def] using
-      (contDiff_apply ℝ ℝ j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
+      (contDiff_apply ℝ (fun _ ↦ ℝ) j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
 
 /-- `DiskChartGeneric.splitLo 1` is `C^m` (the `E² → E¹` low-block projection). -/
 theorem contDiff_splitLo1 {m : WithTop ℕ∞} :
     ContDiff ℝ m (fun w : EuclideanSpace ℝ (Fin (1 + 1)) => splitLo 1 w) :=
   PiLp.contDiff_toLp.comp
-    (contDiff_pi.mpr fun i => (contDiff_apply ℝ ℝ (Fin.castSucc i)).comp PiLp.contDiff_ofLp)
+    (contDiff_pi.mpr fun i => (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.castSucc i)).comp PiLp.contDiff_ofLp)
 
 /-- The interior-chart reconstruction map `p ↦ assemble 1 p.1 (p.2₀ − 2)` is `C^m`. -/
 theorem contDiff_assembleShift1 {m : WithTop ℕ∞} :
     ContDiff ℝ m (fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) =>
       assemble 1 p.1 (p.2.ofLp 0 - 2)) :=
   contDiff_assemble1.comp (contDiff_fst.prodMk
-    (((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).sub contDiff_const))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd)).sub contDiff_const))
 
 /-- **Fiber transition: collar → collar.** The `u₀`- to `u₁`-collar coordinate change of `NDisk 1` is
 `C^k`; its sphere block is the `S¹` chart transition (radial factor cancels via `diskDir_scaled`), its
@@ -1632,7 +1632,7 @@ theorem contDiffOn_transition_fiber_CI {k : WithTop ℕ∞} (u₀ : NSphere 1) :
   have hV : ContDiff ℝ k (fun x : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) =>
       (1 - x.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 1)) u₀).symm x.1 :
         EuclideanSpace ℝ (Fin (1 + 1)))) :=
-    (contDiff_const.sub ((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
+    (contDiff_const.sub ((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_snd))).smul
       ((contDiff_chartSymm_coe u₀).comp contDiff_fst)
   have htoLp : ContDiff ℝ k (fun r : ℝ => WithLp.toLp 2 (fun _ : Fin 1 => r)) :=
     PiLp.contDiff_toLp.comp (contDiff_pi.mpr (fun _ => contDiff_id))
@@ -1643,7 +1643,7 @@ theorem contDiffOn_transition_fiber_CI {k : WithTop ℕ∞} (u₀ : NSphere 1) :
           ((1 - x.2.ofLp 0) • ((chartAt (EuclideanSpace ℝ (Fin 1)) u₀).symm x.1 :
             EuclideanSpace ℝ (Fin (1 + 1)))).ofLp (Fin.last 1) + 2)))
   · exact ((contDiff_splitLo1.comp hV).prodMk
-      (htoLp.comp (((contDiff_apply ℝ ℝ (Fin.last 1)).comp
+      (htoLp.comp (((contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last 1)).comp
         (PiLp.contDiff_ofLp.comp hV)).add contDiff_const))).contDiffOn
   · intro x hx
     have hlt := key x hx
@@ -1701,13 +1701,13 @@ theorem contDiff_assemble {n : ℕ} {m : WithTop ℕ∞} :
   -- v4.32: `simp` no longer unfolds `Function.comp`, so the `∘`-shaped composite never reaches the
   -- goal's lambda form. `Function.comp_def` bridges it (same fix as `DiskChartGeneric`).
   · simpa only [Fin.snoc_castSucc, Function.comp_def] using
-      (contDiff_apply ℝ ℝ j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
+      (contDiff_apply ℝ (fun _ ↦ ℝ) j).comp (PiLp.contDiff_ofLp.comp contDiff_fst)
 
 /-- Generic `splitLo` smoothness — the §O `contDiff_splitLo1` at arbitrary `n`. -/
 theorem contDiff_splitLo {n : ℕ} {m : WithTop ℕ∞} :
     ContDiff ℝ m (fun w : EuclideanSpace ℝ (Fin (n + 1)) => splitLo n w) :=
   PiLp.contDiff_toLp.comp
-    (contDiff_pi.mpr fun i => (contDiff_apply ℝ ℝ i.castSucc).comp PiLp.contDiff_ofLp)
+    (contDiff_pi.mpr fun i => (contDiff_apply ℝ (fun _ ↦ ℝ) i.castSucc).comp PiLp.contDiff_ofLp)
 
 /-- **The `reshapeModel`-conjugation smoothness wrapper.** Given a base coordinate change `gBase` on
 `𝓔²` and a fiber coordinate change `gFiber` on `𝓔¹ × 𝓔¹` (both `C^k` on their domains, with the
@@ -1735,7 +1735,7 @@ theorem contDiffOn_reshapeConj {k : WithTop ℕ∞}
       (WithLp.toLp 2 (fun _ : Fin 1 => m.1.ofLp (Fin.last 2)), m.2)) :=
     ContDiff.prodMk
       (PiLp.contDiff_toLp.comp (contDiff_pi.mpr fun _ =>
-        (contDiff_apply ℝ ℝ (Fin.last 2)).comp (PiLp.contDiff_ofLp.comp contDiff_fst)))
+        (contDiff_apply ℝ (fun _ ↦ ℝ) (Fin.last 2)).comp (PiLp.contDiff_ofLp.comp contDiff_fst)))
       contDiff_snd
   have hGF : ContDiffOn ℝ k (fun m : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 1) =>
       gFiber (WithLp.toLp 2 (fun _ : Fin 1 => m.1.ofLp (Fin.last 2)), m.2)) S :=
@@ -1745,7 +1745,7 @@ theorem contDiffOn_reshapeConj {k : WithTop ℕ∞}
     hBase.comp (contDiff_splitLo.comp contDiff_fst).contDiffOn hmapBase
   refine ContDiffOn.prodMk ?_ (contDiff_snd.comp_contDiffOn hGF)
   exact contDiff_assemble.comp_contDiffOn (hGB.prodMk
-    (((contDiff_apply ℝ ℝ 0).comp (PiLp.contDiff_ofLp.comp contDiff_fst)).comp_contDiffOn hGF))
+    (((contDiff_apply ℝ (fun _ ↦ ℝ) 0).comp (PiLp.contDiff_ofLp.comp contDiff_fst)).comp_contDiffOn hGF))
 
 /-! ### §P.1. Same-side base-interior transitions (`chart0`- and `chart1`-family, `gBase = id`) -/
 
