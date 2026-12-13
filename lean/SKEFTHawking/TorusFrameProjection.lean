@@ -39,6 +39,15 @@ theorem torusFrame_axes (a : Edge) (f : C(Parameter, Circle)) (d : Parameter) (i
     map_mul, map_mul, repr_reverse, repr_e, repr_framePath]
   exact (tangentLift_carries a f d).2 i
 
+/-- The fourth projected axis is the transverse tangent for the quarter-turned velocity. -/
+theorem torusFrame_transverse (a : Edge) (f : C(Parameter, Circle)) (d : Parameter) :
+    projection (torusFrame a f d) (e 3) =
+      transverseVec (coords a d) (-(f d : ℂ).im) (f d : ℂ).re := by
+  apply vector_injective
+  apply reprCl_injective
+  rw [torusFrame_axes, repr_transverseVec, Complex.ofReal_neg]
+  rfl
+
 theorem torusFrame_normals (a : Edge) (f : C(Parameter, Circle)) (d : Parameter) :
     let T := projection (torusFrame a f d)
     T ((Real.sqrt 2)⁻¹ • (e 0 + e 2)) = normalPlusVec (coords a d) ∧
@@ -66,6 +75,34 @@ theorem torusFrame_normals (a : Edge) (f : C(Parameter, Circle)) (d : Parameter)
     have he := hp (coords a d).1 (-(coords a d).2)
     rw [hr, ← sub_eq_add_neg] at he
     exact he.symm
+
+/-- The projected sum and difference normals are orthogonal, so their Clifford vectors anticommute. -/
+theorem normals_anticommute (a : Edge) (d : Parameter) :
+    let p := coords a d
+    ι Q (normalMinusVec p) * ι Q (normalPlusVec p) =
+      -(ι Q (normalPlusVec p) * ι Q (normalMinusVec p)) := by
+  intro p
+  have hp := torusFrame_normals a (ContinuousMap.const _ 1) d
+  let T := projection (torusFrame a (ContinuousMap.const _ 1) d)
+  have hs : Q (normalMinusVec p + normalPlusVec p) = 2 := by
+    unfold p
+    rw [← hp.2, ← hp.1, ← map_add, norm_form, T.norm_map]
+    rw [← smul_add, sub_add_add_cancel, norm_smul, norm_inv, Real.norm_eq_abs,
+      abs_of_nonneg (Real.sqrt_nonneg _), ← two_smul ℝ, norm_smul, Real.norm_ofNat,
+      mul_pow, inv_pow, Real.sq_sqrt (by norm_num), mul_pow, ← norm_form, q_e]
+    norm_num
+  have h : QuadraticMap.polar Q (normalMinusVec p) (normalPlusVec p) = 0 := by
+    rw [QuadraticMap.polar, hs, q_normalMinusVec, q_normalPlusVec]
+    norm_num
+  rw [ι_mul_ι_comm, h, map_zero, zero_sub]
+
+/-- Swapping just the two normals negates the ordered real reference. -/
+theorem swap_reference (a : Edge) (d : Parameter) (u v : ℝ) :
+    let p := coords a d
+    ι Q (transverseVec p u v) * (ι Q (normalMinusVec p) * ι Q (normalPlusVec p)) =
+      -realReference p u v := by
+  intro p
+  rw [normals_anticommute, mul_neg, realReference]
 
 /-- The forward and closing maps transform in opposite coordinate directions. -/
 theorem real_covariance (U V : (CliffordAlgebra Q)ˣ) (A J : CliffordAlgebra Q) (q : ZMod 4) :

@@ -1712,6 +1712,7 @@ import SKEFTHawking.Spin4PairedAxes
 import SKEFTHawking.Spin4CurvatureProbes
 import SKEFTHawking.Spin4SourceCommutant
 import SKEFTHawking.Spin4Hypercharge
+import SKEFTHawking.Spin10HyperchargeGenerator
 import SKEFTHawking.Spin4CyclicProbe
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly
@@ -5180,6 +5181,8 @@ import SKEFTHawking.TorusCliffordClosing
 import SKEFTHawking.AmbientOrthogonalLift
 import SKEFTHawking.AmbientPinCover
 import SKEFTHawking.EquatorialFrameProjection
+import SKEFTHawking.EquatorialPinFamily
+import SKEFTHawking.PolarPinTransport
 import SKEFTHawking.TorusFrameProjection
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
