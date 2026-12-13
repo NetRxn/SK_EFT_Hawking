@@ -7990,7 +7990,7 @@
       "atlas_status": "OBSTRUCTION",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.positive_source",
@@ -83782,6 +83782,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_interval_obstruction",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_isClosedEmbedding_empty",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -83935,6 +83944,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_no_link",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_no_mod2_index_on_rp2",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -83954,6 +83972,15 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_no_positive_marked_pairing",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_no_single_matrix",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -84233,6 +84260,15 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_omega4PinPlusGMTied_equiv_zmod16_via_kt_of_grade0",
+      "module": "SKEFTHawking.KernelNoGos",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.KernelNoGos.nogo_phase_not_from_conjugation",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -130795,7 +130831,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix",
@@ -130804,7 +130840,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.Semicircle.odd_block",
@@ -130876,7 +130912,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.PinPlusSymbol.Semicircle.relative_invariant",
@@ -241027,6 +241063,18 @@
       "false_statement": "A multi-band lattice Hamiltonian is pinned down -- and its identification with a named physical model certified -- by its SPECTRUM: if the characteristic polynomial / secular determinant comes out right, and the matrix is Hermitian, the model is the one claimed. FALSE (Phase 6ED Wave 4, 2026-07-30, kernel-checked; found by adversarial review of the wave's OWN first pass, which shipped the wrong matrix and passed every gate). WITNESS: `bernal_spectrum_not_determine_model` exhibits `bernalBlochSwapped` -- the Bernal bilayer Hamiltonian with layer 2's intralayer element conjugated -- and proves (i) it is Hermitian, (ii) its characteristic polynomial is IDENTICAL to `bernalBloch`'s at EVERY parameter point `(u, gamma, E, f)`, and (iii) it is nevertheless a different matrix. The invariant that separates them is not spectral but EIGENVECTOR-level: `bernal_chirality_two` gives the true bilayer the exact J = 2 relation `E (gamma v_A1 - f v_A2) = -f^2 v_B2` (McCann-Koshino Eq. 40), while `bernalSwapped_chirality_zero` gives the look-alike the phase-blind coefficient `f fbar = |f|^2`, i.e. chirality 0 -- winding 2 versus winding 0 around the cone. WHY IT MATTERS HERE: in AB (Bernal) stacking both layers are the same honeycomb in the same orientation, so their A->B bond vectors coincide and BOTH intralayer elements are `f`. The conjugated variant is layer 2 with its sublattices exchanged -- a different material. Because the determinant only ever sees `f fbar`, the error was invisible to `bernal_det_eq`, the exact gap, the touching enclosure, kernel purity, sorry-count and validate.py alike. STANDING CONSEQUENCE: for any multi-band Hamiltonian in this project, ship at least one eigenvector-level invariant (winding, Berry phase, chirality) verified against the primary source. A determinant-level gate cannot certify a model's identification. Phase 6ED Wave 3's `coneBerryPhase_pi` is the shape of theorem that catches this class."
     },
     {
+      "id": "bare-spin4-word-is-signed-meridian-return",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusSymbol.Semicircle.no_link"
+      ],
+      "frontier_impact": 1,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "bare-spin4-word-is-signed-meridian-return",
+      "nogo_kind": "refutation",
+      "false_statement": "A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals either signed axis-3 meridian return. False. The return has a nonzero off-diagonal block. An additional odd Clifford factor is outside this restriction."
+    },
+    {
       "id": "collar-pair-closed-seam-attached-collar-bridge-is-FALSE",
       "backing_theorems": [
         "SKEFTHawking.PinPlusTraceSeamCollarBridgeNoGo.collar_bridge_refuted",
@@ -241128,6 +241176,18 @@
       "false_statement": "A manifold-typed WITNESS datum inside a carrier or relation (the membrane/3-manifold Q, the surface \u03a3, any auxiliary manifold field) inherits honesty from the T2 fence on the ambient bordism W. FALSE (W-A gate, Fable vacuity attack 2026-07-13): the bug-eyed collapse is dimension-generic \u2014 `qLevelTripleMembrane` is a compact non-Hausdorff membrane with THREE boundary copies of \u03a3 (kernel-checked non-T2), so a T2-less Q-encoding lets ker(H\u2081(\u2202Q)\u2192H\u2081(Q)) be adversarially chosen, Taylor-Thm-1.1 extension conditions lose their teeth, and the computed Brown/abk8 invariant fails bordism-invariance. RULE: every manifold-typed datum needs its OWN T2 (+ compactness/charted) certificate; the W-level fence does not propagate."
     },
     {
+      "id": "meridian-conjugation-determines-closed-phase",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation"
+      ],
+      "frontier_impact": 1,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "meridian-conjugation-determines-closed-phase",
+      "nogo_kind": "refutation",
+      "false_statement": "One function of the conjugation action of the axis-3 meridian return on complex four by four matrices recovers the round closed eta phase for both lifts. False. The actions agree while the phases differ."
+    },
+    {
       "id": "nogo_lattice_arf_not_sigma8",
       "backing_theorems": [
         "SKEFTHawking.RokhlinArfNoGo.lattice_arf_bridge_refuted"
@@ -241150,6 +241210,18 @@
       "fork_id": "positive-odd-pairing-covers-marked-action",
       "nogo_kind": "refutation",
       "false_statement": "For a nonempty finite patch with nonzero normalization, the degree-weighted zero-source action of commuting four- and eight-fermion words can be decomposed into integrable mixed entries of a positive semidefinite normalized pairing on homogeneous odd probes with degree-preserving partners. False. All entries would vanish, contradicting the scale identity. This does not assert such a factorization for reflected time halves."
+    },
+    {
+      "id": "single-meridian-matrix-invariant-determines-phase",
+      "backing_theorems": [
+        "SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix"
+      ],
+      "frontier_impact": 1,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "single-meridian-matrix-invariant-determines-phase",
+      "nogo_kind": "refutation",
+      "false_statement": "A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the round closed eta phase for both lifts. False. A Spin(4) frame change exchanges the two matrices. An ordered Clifford reference transformed together with the return supplies extra data."
     },
     {
       "id": "spin4-vector-in-trivially-padded-dirac",
@@ -241178,6 +241250,18 @@
       "false_statement": "The membrane-tied CharPairBorTied (L = ker mem.bInc) is a strictly finer bordism-witness class than the refuted free-L CharPairBor \u2014 the tie alone filters geometrically-unrealizable Lagrangians. FALSE (W-A re-gate round 5, Fable, 2026-07-14, kernel-checked): EVERY submodule of the joint boundary space is the computed kernel of a synthetic membrane (GeoMembrane.ofSubmodule via a quotient basis; ofSubmodule_L exact), so Nonempty (CharPairBorTied b \u03c3 \u03c4) \u2194 Nonempty (CharPairBor b \u03c3 \u03c4) (charPairBorTied_nonempty_iff_free) \u2014 the tied carrier is inhabitation-EQUIVALENT to the free one, and every round-3/free-form exploit transfers wholesale (round-4.5's doubleKillerBorTied is one instance of this general fact). Also: GeoMembrane.top (mid = 0, kernel \u22a4) inhabits for ALL end forms and JointLagrangian is VACUOUS at \u22a4 (jointLagrangian_top) \u2014 only the Taylor leg ever blocks a degenerate membrane. RULE: the tie is a SHAPE, not a filter, until mem is forced through geometric-realization data carrying the (n,q,surf) basis tie. NOTE (THE FLIP, 2026-07-15): the live carrier's Bor is now CharPairBorRealized \u2014 the strict refinement this fork says the tie alone is not; the fork stays TRUE at the tied level (the backing theorems are structure-level and persist) and is the permanent record of WHY the realized refinement is load-bearing."
     },
     {
+      "id": "uniform-scalar-source-interval-at-small-coupling",
+      "backing_theorems": [
+        "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction"
+      ],
+      "frontier_impact": 1,
+      "kernel_pure": true,
+      "registered": true,
+      "fork_id": "uniform-scalar-source-interval-at-small-coupling",
+      "nogo_kind": "refutation",
+      "false_statement": "For the finite scalar polynomial with the specified continuous coefficient functions and zero-coupling data, some fixed positive source interval starting at zero is free of roots for all sufficiently small nonzero real couplings. False. Every such open interval eventually contains a root. This is conditional on the coefficient data and makes no assertion about varying volume at fixed coupling."
+    },
+    {
       "id": "untethered-membrane-factors-relation",
       "backing_theorems": [
         "SKEFTHawking.PinPlusCharPairFlipGate.isT2DataBordant_pinPlusCharPair_factors",
@@ -241190,54 +241274,6 @@
       "fork_id": "untethered-membrane-factors-relation",
       "nogo_kind": "structural_forcing",
       "false_statement": "The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content \u2014 the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. FALSE (W-A gate ROUND 6, Fable, 2026-07-15, kernel-encoded \u2014 ROUND 6 OF THE DEFERRED-TIE PATTERN): GeoRealizationTied has NO tether to b.W (Q is an arbitrary compact-T2 TopCat \u2014 not a manifold, not in W). Consequences, kernel-checked: (1) CharPairBorRealized.transport \u2014 any realized witness transports VERBATIM to ANY bordism between the same ends; (2) isT2DataBordant_pinPlusCharPair_factors \u2014 the structured relation FACTORS as (\u2203 unstructured T2 bordism) \u2227 ends-only HasEndsRealization, so given a provider, hwu filters NOTHING at the relation level; (3) ktNonSplit_false_of_e8 \u2014 ONE mathematically-TRUE abstract hypothesis (E8MembraneRealization: a compact-T2 pair with the e\u2088-graph H\u2081-kernel \u2014 constructible as 8 RP\u00b2's + an arc tree + four 2-cells, only missing CW/MV machinery in-tree) reproduces the ENTIRE pre-flip refutation chain (8\u2022[RP\u2074] = 0, binders jointly unsatisfiable, addOrderOf \u2223 8). KTNonSplit is mathematically FALSE on the untethered shape; W-D binder discharge must NOT open on it (an apparent discharge = an error elsewhere). Positive gate evidence retained: idRealizationTied blocked ONLY by hlag (not_jointLagrangian_bot); the un-reversed in-tree doubling blocked by htaylor (unreversed_double_diag_not_taylorLeg); in-tree engines reach only homeo-graph/block-diagonal kernels (e\u2088 unreachable at the in-tree horizon) \u2014 the exploit needs the abstract-Q freedom, which is exactly what the tether removes. FROZEN ROUND-6 SPEC: (1) THE W-TETHER \u2014 CharPairBorRealized gains \u03b9W : C(Q, b.W) (honest form a closed embedding) with commuting glue (real.\u03b9, hom\u03c3/hom\u03c4, the ends' emb, b's boundary structure); (2) manifold discipline on Q (charted/dimension certificates \u2014 abstract compact-T2 admits CW pathologies); (3) provider-quantification fix (CharPairWProviderPinned's \u2200-all-bordisms wadm is likely UNINHABITABLE \u2014 pinned hwu is impossible on w\u2082(W) \u2260 0 bordisms \u2014 risking vacuity in BOTH directions; restrict to the op-bordism family actually consumed or per-op admissibility data). Then round-7 re-gate."
-    },
-    {
-      "id": "bare-spin4-word-is-signed-meridian-return",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusSymbol.Semicircle.no_link"
-      ],
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "bare-spin4-word-is-signed-meridian-return",
-      "nogo_kind": "refutation",
-      "false_statement": "A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals either signed axis-3 meridian return. False. The return has a nonzero off-diagonal block. An additional odd Clifford factor is outside this restriction."
-    },
-    {
-      "id": "meridian-conjugation-determines-closed-phase",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation"
-      ],
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "meridian-conjugation-determines-closed-phase",
-      "nogo_kind": "refutation",
-      "false_statement": "One function of the conjugation action of the axis-3 meridian return on complex four by four matrices recovers the round closed eta phase for both lifts. False. The actions agree while the phases differ."
-    },
-    {
-      "id": "single-meridian-matrix-invariant-determines-phase",
-      "backing_theorems": [
-        "SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix"
-      ],
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "single-meridian-matrix-invariant-determines-phase",
-      "nogo_kind": "refutation",
-      "false_statement": "A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the round closed eta phase for both lifts. False. A Spin(4) frame change exchanges the two matrices. An ordered Clifford reference transformed together with the return supplies extra data."
-    },
-    {
-      "id": "uniform-scalar-source-interval-at-small-coupling",
-      "backing_theorems": [
-        "SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction"
-      ],
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": true,
-      "fork_id": "uniform-scalar-source-interval-at-small-coupling",
-      "nogo_kind": "refutation",
-      "false_statement": "For the finite scalar polynomial with the specified continuous coefficient functions and zero-coupling data, some fixed positive source interval starting at zero is free of roots for all sufficiently small nonzero real couplings. False. Every such open interval eventually contains a root. This is conditional on the coefficient data and makes no assertion about varying volume at fixed coupling."
     },
     {
       "id": "SKEFTHawking.VestigialInflationNoGo.InflationParams.MPlRed_pos",
@@ -243770,6 +243806,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_interval_obstruction",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_isClosedEmbedding_empty",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -243940,6 +243986,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.KernelNoGos.nogo_no_link",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.KernelNoGos.nogo_no_mod2_index_on_rp2",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -243961,6 +244017,16 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_no_positive_marked_pairing",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_no_single_matrix",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -244271,6 +244337,16 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_omega4PinPlusGMTied_equiv_zmod16_via_kt_of_grade0",
+      "module": "SKEFTHawking.KernelNoGos",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
+      "id": "SKEFTHawking.KernelNoGos.nogo_phase_not_from_conjugation",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -245298,17 +245374,17 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26582,
+    "theorem_nodes": 26586,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 452,
+    "obstruction_nodes": 456,
     "registered_obstructions": 53,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 421,
+      "OBSTRUCTION:OBSTRUCTION": 425,
       "TRUE:PROVED": 26161,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
