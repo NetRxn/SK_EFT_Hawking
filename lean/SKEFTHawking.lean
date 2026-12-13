@@ -1697,6 +1697,7 @@ import SKEFTHawking.PinPlusSpectralRealization
 import SKEFTHawking.PinPlusAngularOperator
 import SKEFTHawking.PinPlusSymbolLifts
 import SKEFTHawking.PinPlusLowestModes
+import SKEFTHawking.PinPlusGaussConnection
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin
