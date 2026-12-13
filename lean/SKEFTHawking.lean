@@ -1,5 +1,6 @@
 import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
+import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.FiniteGrassmannEvaluation
 import SKEFTHawking.ADW.GaussianGrassmannAuxiliary
 import SKEFTHawking.ADW.FiniteGrassmannCoframe
@@ -1681,11 +1682,14 @@ import SKEFTHawking.SingularCohomologyDisjoint
 import SKEFTHawking.KitaevSixteenFold
 import SKEFTHawking.Spin10Sixteen
 import SKEFTHawking.Spin10ExteriorClosure
+import SKEFTHawking.Spin10PairMixing
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
 import SKEFTHawking.PinPlusSpinorTower
+import SKEFTHawking.PinPlusSpinorRestriction
 import SKEFTHawking.PinPlusSquaredSpectrum
+import SKEFTHawking.PinPlusSpectralRealization
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin
@@ -5080,6 +5084,7 @@ import SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamLocal
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairSeamDetect
 import SKEFTHawking.PinPlusTraceDetectionClosure
 import SKEFTHawking.PinPlusTraceBoundaryAdaptation
+import SKEFTHawking.PinPlusTraceFaceSplitting
 -- SingularFaceLocalHomologyVanish — degree-general boundary-FACE local-homology vanishing
 --   H_{k+2}(W, W∖x) = 0 at a star-convex-chart (half-space) point, with the disk and cylinder
 --   models, and the interior-point ℤ/2 contrast that makes the vanishing substantive.
