@@ -105,6 +105,14 @@ theorem wind_const (f : ℝ → Circle) (hc : Continuous f) (h : ∀ x, f x = f 
   rw [sub_self] at hw
   exact_mod_cast (mul_eq_zero.mp hw).resolve_right (by positivity)
 
+private theorem family_wind_endpoints (F : ℝ → ℝ → Circle)
+    (hF : Continuous (Function.uncurry F)) (hp : ∀ s t, F s (t + 1) = F s t)
+    (f g : ℝ → Circle) (cf : Continuous f) (cg : Continuous g)
+    (ef : F 0 = f) (eg : F 1 = g) :
+    windMap (sampleCircle f cf) = windMap (sampleCircle g cg) := by
+  subst f g
+  exact family_wind F hF hp 0 1 cf cg
+
 /-- Clamped homotopy of nonzero complex chords, without a choice of logarithm. -/
 theorem chord_wind (H : ℝ → ℝ → ℂ) (hc : Continuous (Function.uncurry H))
     (hp : ∀ s t, H s (t+1) = H s t)
@@ -123,12 +131,9 @@ theorem chord_wind (H : ℝ → ℝ → ℂ) (hc : Continuous (Function.uncurry 
   have hp' (s t : ℝ) : F s (t+1) = F s t := by
     unfold F
     simp only [hp]
-  have c (s : ℝ) : Continuous (F s) :=
-    hF.comp (continuous_const.prodMk continuous_id)
   have ef : F 0 = f := by funext t; simpa [F,m] using hf t
   have eg : F 1 = g := by funext t; simpa [F,m] using hg t
-  have hw := family_wind F hF hp' 0 1 (c 0) (c 1)
-  simpa only [ef,eg] using hw
+  exact family_wind_endpoints F hF hp' f g cf cg ef eg
 
 end
 end SKEFTHawking.SurfaceAdapted
