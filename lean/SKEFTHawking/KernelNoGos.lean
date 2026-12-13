@@ -989,6 +989,16 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    either probe.
    backing: `closed_halves`, `tip_reflection`
 
+61. `strict-tip-partition-zero` [refutation]
+   In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, full canonical scalar
+   source cutoff, a fixed observable map preserving one and integrable upper-triangle source coefficients,
+   the identity and complete site product can give a positive semidefinite normalized pairing arbitrarily
+   close to a real partition zero where the single-site numerator survives. False. The leading coefficient
+   is the nonzero measure mass and the minor inequality fails throughout a punctured neighborhood. The
+   omitted-site control in control_punctured realizes the hypotheses. Physical admission and the interacting
+   moment require separate evidence.
+   backing: `punctured`
+
 -/
 import SKEFTHawking.ADW.SharedPlane
 import SKEFTHawking.ADW.SimplicialChiralProbe
@@ -996,6 +1006,7 @@ import SKEFTHawking.ADW.SimplicialMixedNeighborhood
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialSelection
+import SKEFTHawking.ADW.TipPairing
 import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
 import SKEFTHawking.CharSurfacePDTransport
@@ -1515,5 +1526,8 @@ alias nogo_closed_halves := SKEFTHawking.ADW.SharedPlane.closed_halves
 
 /-- NO-GO [`closed-half-shared-site`] — do NOT re-derive. FALSE: For a probability measure, degree-4 and degree-8 action terms and a degree-2 source, the two-tip block swap exchanging barred and unbarred generators can give a positive semidefinite pairing on the closed-half and tip top products with a shared site and nonzero normalization. Backing refutation: `SKEFTHawking.ADW.SharedPlane.tip_reflection`. -/
 alias nogo_tip_reflection := SKEFTHawking.ADW.SharedPlane.tip_reflection
+
+/-- NO-GO [`strict-tip-partition-zero`] — do NOT re-derive. FALSE: In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, full canonical scalar source cutoff, a fixed observable map preserving one and integrable upper-triangle source coefficients, the identity and complete site product can give a positive semidefinite normalized pairing arbitrarily close to a real partition zero where the single-site numerator survives. Backing refutation: `SKEFTHawking.ADW.StrictTip.punctured`. -/
+alias nogo_punctured := SKEFTHawking.ADW.StrictTip.punctured
 
 end SKEFTHawking.KernelNoGos

@@ -5524,6 +5524,25 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670047376',
     },
+    'strict-tip-partition-zero': {
+        'fork_id': 'strict-tip-partition-zero',
+        'backing_theorems': [
+            'SKEFTHawking.ADW.StrictTip.punctured',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'In the finite Grassmann torus algebra with degree-4 and degree-8 interactions, '
+            'full canonical scalar source cutoff, a fixed observable map preserving one and '
+            'integrable upper-triangle source coefficients, the identity and complete site '
+            'product can give a positive semidefinite normalized pairing arbitrarily close '
+            'to a real partition zero where the single-site numerator survives. False. '
+            'The leading coefficient is the nonzero measure mass and the minor inequality '
+            'fails throughout a punctured neighborhood. The omitted-site control in '
+            'control_punctured realizes the hypotheses. Physical admission and the '
+            'interacting moment require separate evidence.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/240#issuecomment-7670420862',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
