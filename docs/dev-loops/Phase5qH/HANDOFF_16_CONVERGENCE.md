@@ -3,7 +3,7 @@
 > **Historical handoff.** The [current frontier](https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668869032) supersedes the
 > residual assignments below. [#310](https://github.com/NetRxn/SK_EFT_Hawking/pull/310)
 > rules out the source signature row. [#311](https://github.com/NetRxn/SK_EFT_Hawking/pull/311)
-> rules out a cyclic group of order sixteen on the bundled target itself.
+> rules out an additive equivalence of the whole bundled group with ℤ/16.
 > The table records conditional statements only.
 
 **Written:** 2026-07-15. **Fully re-verified and rewritten 2026-07-27** (lead, directly in the
@@ -54,11 +54,10 @@ consumes it.
 
 The original carrier collapsed in the 2026-07-13 **T2-collapse finding**: the old `DataBordismGrp`
 was non-faithful — a degenerate (non-Hausdorff) "bordism" could relate anything to anything, making
-the ℤ/16 statement vacuously satisfiable. Arm 3 rebuilt the substrate as a *gated* carrier; arm 4
-drove it to its final form and decomposed the remaining mathematics into a gated leaf row. That
-work is done and its lessons are kernel-encoded.
+the ℤ/16 statement vacuously satisfiable. The 2026 rebuild excluded this degeneracy.
+The torus obstruction subsequently exposed a different issue with the allowed refinements.
 
-### The architecture (four interlocking pieces)
+### The historical architecture
 
 1. **The carrier** — `pinPlusCharPairData` over `CharPairBorRealizedTethered`
    (`PinPlusCharPairCarrier.lean`, `PinPlusCharPairBorTethered.lean`). The bordism relation is
@@ -67,38 +66,30 @@ work is done and its lessons are kernel-encoded.
    fake the relation. All 8 carrier ops run through a σ-threaded per-op provider
    (`CharPairWProviderPerOp`), which is **unconditional**. Gate round 7 passed this carrier.
 
-2. **Surjectivity — DONE, unconditionally, in the SMOOTH category.**
+2. **Surjectivity on the analytic instance.**
    `charPairBrown_surjective_smooth` and `rp4_ne_zero_smooth`
    (`PinPlusKTAssemblyResiduals.lean` §R.1) off the real-analytic ℝP⁴ witness. No hypotheses.
 
-3. **Injectivity / order 16 — the W-D decomposition**, following Kirby–Taylor §5. The minimal
-   consumption unit is the gated triple `{KernelReducesToSpin, SpinImageIsTwo, KTNonSplit}` (rounds
-   8–10 proved every 2-subset admits a degenerate model — it is triple-or-nothing). The assembly of
-   record `kt_equiv_zmod16_of_two_leaves` (`PinPlusKTLeafGate.lean:463`) is **proven**.
+3. **Conditional classification.** `kt_equiv_zmod16_of_two_leaves` combines
+   `KernelReducesToSpin`, `SpinImageIsTwo` and `KTNonSplit`. On this group the first
+   and third cannot both hold. The implication survives, but the route is closed.
 
-4. **The provider + surgery foundation.** The cylinder `[W,∂W]` ladder is complete and the provider
-   inhabits unconditionally. The surgery foundation supplies KRS's deep binder: a genuine
-   rank-lowering tethered surgery-trace bordism.
+4. **The provider and surgery.** The provider exists. Its existence does not
+   supply a rank-lowering surgery for every positive-rank Brown-zero representative.
 
-### Status in one paragraph
+### How to read the July results
 
-**The theorem is proven as a sharp conditional; the phase is row-emptying plus one regularity
-lift.** Waves **W-A** (faithful carrier), **W-B** (smooth surjectivity — unconditional at `k = ⊤`)
-and **W-C** (computed invariant) are closed. **W-D**'s assembly is proven and its hypothesis row *is*
-the remaining mathematics.
-
-⚠ **W-E is NOT closed** (an earlier revision said "closed" — retracted). Every assembly variant ships
-a `rokhlin_sixteen_…` twin, including at `k = ⊤`, so W-E fires *automatically the moment the row
-empties* — but it inherits the row's hypotheses and is therefore exactly as conditional as W-D today.
-**W-F** (the `k = ∞` capstone + Ω₅ recast) is untouched and is a genuinely new re-basing arc.
+The Brown map on the bundled group is computed and surjective. The July assembly
+and its Rokhlin consequences are conditional on jointly impossible hypotheses.
+No joint discharge is possible for this group. The standalone geometric lemmas
+may be useful after a change of carrier. The Ω₅ connection still needs proof.
 
 Since the 2026-07-27 rewrite the **entire S²×D³ / Freeze-B geometric coboundary lane closed** —
-`hBbord` is no longer a lane — and that lane is now `k`-generic (§2.1). What remains is listed
-atom-by-atom in part 2.
+`hBbord` is no longer a lane — and that lane is now `k`-generic (§2.1). Part 2 records the old assignments for reference.
 
 ---
 
-## Part 2.δ′ — STATE DELTA (2026-07-28, SOLO) — SUPERSEDES 2.δ; READ FIRST
+## Historical state on 2026-07-28
 
 ⚠ **Freshness.** Current as of `1b935fab` (main; build 10,348 jobs; 24,967 theorems, **0 axioms,
 0 sorry**). Precedence: **INDEX FRONTIER > this block > Part 2.δ > §2.1 onward.** Everything below
@@ -275,7 +266,7 @@ Stage 2 frozen. ⚠ Build defect corrected there that applies repo-wide: **the r
 has no `globs`, so a module not imported there is NOT built by `lake build` at all** — every wave must
 add its own root import.
 
-## Part 2 — The remaining work, in dependency order
+## Part 2. Historical dependencies
 
 ### 2.0 Environment checklist at resume (before any Lean work)
 
@@ -294,9 +285,9 @@ add its own root import.
 | | statement | carrier | row |
 |---|---|---|---|
 | **Refined (C⁰)** | `kt_equiv_zmod16_of_residuals_freezeAtoms_sphereDiskPinned` (`PinPlusKTSphereProdP23Close`) | `residualProv = residualProvK 0` | 7 atoms + one slot pin |
-| **Smooth (k=⊤), coarse row** | `kt_equiv_zmod16_of_residuals_smooth` (`PinPlusKTAssemblyResiduals:166`) | `residualProvK ⊤` | the COARSE 8 atoms |
-| Smooth (k=⊤), §7 | `kt_equiv_zmod16_smooth_sphereDiskPinned` + W-E twin `rokhlin_sixteen_smooth_sphereDiskPinned` (`PinPlusKTSphereProdP23Close` §7) | `residualProvK ⊤` | 8 binders — same COUNT as the coarse row, but `hB`→`hs2s2` (row-realization pin) and `H`→`KernelReducesToSpin` are both WEAKER |
-| **⭐ Smooth (k=⊤), SHARPEST** | `kt_equiv_zmod16_smooth_phig_sphereDiskPinned` + W-E twin `rokhlin_sixteen_smooth_phig_sphereDiskPinned` (`PinPlusKTSphereProdP23Close` §8, `d1c9de12`) | `residualProvK ⊤` | **7** binders `{hKRS, row, hA, hcol, hker, hΦg}` + slot pin `hs2s2` — `{hcyc, h2}` collapsed to the single generator-image atom `hΦg` |
+| **Analytic (Cω, k=⊤), coarse row** | `kt_equiv_zmod16_of_residuals_smooth` (`PinPlusKTAssemblyResiduals:166`) | `residualProvK ⊤` | the COARSE 8 atoms |
+| Analytic (Cω, k=⊤), §7 | `kt_equiv_zmod16_smooth_sphereDiskPinned` + W-E twin `rokhlin_sixteen_smooth_sphereDiskPinned` (`PinPlusKTSphereProdP23Close` §7) | `residualProvK ⊤` | 8 binders — same COUNT as the coarse row, but `hB`→`hs2s2` (row-realization pin) and `H`→`KernelReducesToSpin` are both WEAKER |
+| **Analytic (Cω, k=⊤), seven binders** | `kt_equiv_zmod16_smooth_phig_sphereDiskPinned` + W-E twin `rokhlin_sixteen_smooth_phig_sphereDiskPinned` (`PinPlusKTSphereProdP23Close` §8, `d1c9de12`) | `residualProvK ⊤` | **7** binders `{hKRS, row, hA, hcol, hker, hΦg}` + slot pin `hs2s2` — `{hcyc, h2}` collapsed to the single generator-image atom `hΦg` |
 
 **The 8 → 7 shrink is kernel-checked, not asserted.** `kt_equiv_zmod16_of_residuals_ofKRS` (and the §7
 sphere-disk form) are now *derived from* their §8 seven-binder counterparts by calling
@@ -305,9 +296,11 @@ the pre-existing theorems are unchanged; only their proofs factor through the we
 ⚠ No converse is claimed anywhere: `hΦg` is *a* weaker input, not proven *strictly* weaker.
 The k-generic backbone is `PinPlusKTAssemblyResiduals.kt_equiv_zmod16_of_residuals_ofKRS_phig`.
 
-**The goal requires the smooth one.** Roadmap §2 leg 2 is a hard constraint: at `k = 0` the honest
-group is topological Pin⁺ bordism `≅ ℤ/2 ⊕ ℤ/8`, the wrong group; the `IsManifold` binder at `k = 0`
-is *free* (`PinPlusRegularityFence.isManifoldZero_free`).
+**The goal requires C∞.** In `WithTop ℕ∞` this is `↑(⊤ : ℕ∞)`. Outer `⊤`
+means Cω, including in the historical declarations named `_smooth` above.
+The two targets are distinct. See `PinPlusTorusObstruction.smooth_torus_not_zmod16`
+and `PinPlusAmbientOrbit.analytic_torus_not_zmod16`. The obstruction holds for both,
+and the `IsManifold` binder at zero regularity adds no smoothness requirement.
 
 **Regularity status (updated 2026-07-27 — the audit ran and the first tranche landed).** Kernel fork
 `k0-to-k1-transport-refuted` forbids lifting: a smooth-category result must be **re-declared**
@@ -332,12 +325,11 @@ is *free* (`PinPlusRegularityFence.isManifoldZero_free`).
 The one genuinely C⁰-tied input is a **smooth handle attachment for the surgery trace**
 (`SurgeryFoundation.SmoothSurgeryChartDatum.ofC0` sets `k := 0`;
 `SingularSurgeryChartsConcrete.ambientTraceBordism_concrete` builds the boundary embedding's
-"smoothness" as continuity). It is on the KRS lane's critical path regardless.
+"smoothness" as continuity). Its relevance depends on the replacement carrier.
 
-### 2.2 The row — every remaining atom
+### 2.2 Historical row
 
-Grouped by independent program. Nothing here is blocked on anything else in the table except where
-stated, so all of it is fan-out-able.
+Keep the dependency information below for reference. Do not dispatch this row.
 
 **A · `H` — the KRS leaf.** ⚠ **STATUS 2026-07-27: BOTH obligations are now seam-local, and the
 row alone is NOT a sound consumption target.**
@@ -665,7 +657,7 @@ row is built concretely.
 
 ---
 
-## Part 3 — Binding architectural laws (do not relearn these)
+## Part 3. July design constraints
 
 Violating any of these reproduces a known multi-hour wall.
 
@@ -719,5 +711,5 @@ Violating any of these reproduces a known multi-hour wall.
 | Machine truth of open / settled nodes | the atlas — `/skeft-qa:frontier`, both fronts |
 | Kernel-checked impossibilities | `KERNEL_NOGO_REGISTRY` (`src/core/constants.py`) → `lean/SKEFTHawking/KernelNoGos.lean`; prose in `docs/dev-loops/SETTLED_FORKS.md` |
 | Gate-round records | `PinPlusCharPairFlipGate/TetherGate`, `PinPlusKTSectorGate`, `PinPlusKTStepGate`, `PinPlusKTLeafGate`, `PinPlusResidualGate`, `PinPlusRoundThirteenGate` |
-| The assembly of record | `kt_equiv_zmod16_of_two_leaves` (`PinPlusKTLeafGate.lean:463`) |
+| The historical assembly | `kt_equiv_zmod16_of_two_leaves` (`PinPlusKTLeafGate.lean:463`) |
 | Cross-session memory | `project_5qH_nonhausdorff_substrate_bug.md` |
