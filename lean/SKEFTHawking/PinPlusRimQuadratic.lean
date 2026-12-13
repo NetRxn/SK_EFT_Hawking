@@ -129,5 +129,28 @@ theorem splitSign_has_null_point : ∃ p : NSphere 4, ⟪(p : E5), splitSign p�
   rw [splitSign_inner]
   norm_num [x]
 
+open SurgeryFoundation
+
+/-- On the quadratic side the defining function and its regularity are consequences
+of the involution. The actual spatial attachment still needs a compatible local
+extension with invertible derivative on the specified manifold. -/
+theorem boundary_chart (hJ : Function.Involutive J)
+    {M : Type} [TopologicalSpace M] [T2Space M] [CompactSpace M]
+    {φ : side J → M × Icc (0 : ℝ) 1}
+    (hφ : Continuous φ) (hi : Function.Injective φ) (htop : ∀ a, (φ a).2.val = 1)
+    (p : NSphere 4) (hp : ⟪(p : E5), J p⟫ = 0)
+    (m : OpenPartialHomeomorph M RimModel) (F : RimModel → RimModel)
+    {A : RimModel ≃L[ℝ] RimModel}
+    (hF : HasStrictFDerivAt F (A : RimModel →L[ℝ] RimModel) (Φ p p))
+    (ha : ∀ᶠ q in 𝓝 p, ∀ h : rimInclusion q ∈ side J,
+      (φ ⟨_, h⟩).1 ∈ m.source ∧ m (φ ⟨_, h⟩).1 = F (Φ p q)) :
+    let H := ktHandleAttachment M D5 (side J) (isClosed_side J) φ hφ hi
+    ∃ c : OpenPartialHomeomorph H.carrier KTModel,
+      H.fromHandle (rimInclusion p) ∈ c.source ∧
+      (c (H.fromHandle (rimInclusion p))).2.val 0 = 0 := by
+  obtain ⟨hf0,hf,hL,hU⟩ := regular_level J hJ p hp
+  exact exists_regular_boundary_chart (isClosed_side J) hφ hi htop (side_subset_sphere J)
+    p (level J p) hf0 hf hL hU m F hF ha
+
 end
 end SKEFTHawking.PinPlusRimQuadratic

@@ -1687,6 +1687,8 @@ import SKEFTHawking.Spin10PairMixing
 import SKEFTHawking.Spin10CarrierTests
 import SKEFTHawking.Spin4VectorCarrier
 import SKEFTHawking.Spin4VectorGenerators
+import SKEFTHawking.Spin4CurvatureGenerators
+import SKEFTHawking.Spin4PairedAxes
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
@@ -1707,6 +1709,8 @@ import SKEFTHawking.PinPlusRoundIBP
 import SKEFTHawking.PinPlusSectorDomain
 import SKEFTHawking.PinPlusRotationSum
 import SKEFTHawking.PinPlusClosedSpectrum
+import SKEFTHawking.PinPlusProjectiveAtlas
+import SKEFTHawking.PinPlusSmoothSection
 import SKEFTHawking.PinPlusZetaResponse
 import SKEFTHawking.SixteenConvergenceExplicit
 import SKEFTHawking.CommonOrigin
@@ -5108,6 +5112,7 @@ import SKEFTHawking.PinPlusRimNeighborhood
 import SKEFTHawking.PinPlusRimCylinder
 import SKEFTHawking.PinPlusRimDisk
 import SKEFTHawking.PinPlusRimRegular
+import SKEFTHawking.PinPlusRimQuadratic
 -- SingularFaceLocalHomologyVanish — degree-general boundary-FACE local-homology vanishing
 --   H_{k+2}(W, W∖x) = 0 at a star-convex-chart (half-space) point, with the disk and cylinder
 --   models, and the interior-point ℤ/2 contrast that makes the vanishing substantive.
