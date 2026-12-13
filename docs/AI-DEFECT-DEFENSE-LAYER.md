@@ -89,7 +89,7 @@ For every new `+`-line in `papers/**/*.tex`:
 
 ### Structural checks (staged TeX diff)
 
-- Every `\texttt{Module.symbol}` pattern in newly-added lines resolves against `lean/lean_deps_shards/manifest.json` (Class TN check at commit time; backstops `qi-leantheoremdrift`).
+- Every `\texttt{Module.symbol}` pattern in newly-added lines resolves against `lean/lean_deps.json` (Class TN check at commit time; backstops `qi-leantheoremdrift`).
 - Every `\bibitem{key}` reference in newly-added lines has a matching `key` in `src/core/citations.py::CITATION_REGISTRY` (commit-time prefiguring of Stage 13's CitationIntegrity gate).
 
 
@@ -117,7 +117,7 @@ Each new check follows the existing `validate.py --check <name>` discipline. Reg
 
 ### Check specifications
 
-**`bundle_lean_refs_resolve`.** Walks every `papers/<key>/paper_draft.tex`, extracts `\texttt{([A-Za-z]+\.[a-zA-Z_]+)}` matches, looks up each `(module, symbol)` pair in `lean/lean_deps_shards/manifest.json`. Fails on any unresolved reference. Promotes `scripts/audit_paper_lean_refs.py` (Phase 6i Wave 4) from advisory to gating.
+**`bundle_lean_refs_resolve`.** Walks every `papers/<key>/paper_draft.tex`, extracts `\texttt{([A-Za-z]+\.[a-zA-Z_]+)}` matches, looks up each `(module, symbol)` pair in `lean/lean_deps.json`. Fails on any unresolved reference. Promotes `scripts/audit_paper_lean_refs.py` (Phase 6i Wave 4) from advisory to gating.
 
 **`axiom_closure_allowlist`.** New `lean_exe AxiomAudit` that walks every theorem in `SKEFTHawking.*`, runs `Lean.collectAxioms` on each, emits `{theorem_name: [axiom_names...]}` as JSON to stdout. Python wrapper compares each closure against `[propext, Classical.choice, Quot.sound] ∪ AXIOM_METADATA.keys()`. Fails on any axiom outside the union. Reuses ExtractDeps.lean's existing closure machinery; the new Lean code is the JSON-emission entry point. Mirrors the lean4 plugin's `/check-axioms` slash command exactly so a developer who uses `/lean4:checkpoint` interactively satisfies this check at commit time.
 

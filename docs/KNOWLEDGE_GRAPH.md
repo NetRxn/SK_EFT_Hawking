@@ -41,7 +41,7 @@ Python registries          build_graph.py           Flask API          D3 visual
 
 ### Lean Declaration Extraction
 
-Lean declarations are extracted via a meta-programming script (`lean/SKEFTHawking/ExtractDeps.lean`) that uses `Lean.Environment.collectAxioms` to compute transitive axiom dependencies. The Python wrapper (`scripts/extract_lean_deps.py`) manages staleness checking — re-extraction only happens when `.lean` files change. Output is tracked as text shards indexed by `lean/lean_deps_shards/manifest.json`. Use the snapshot reader or the explicit materializer described in AGENTS.md.
+Lean declarations are extracted via a meta-programming script (`lean/SKEFTHawking/ExtractDeps.lean`) that uses `Lean.Environment.collectAxioms` to compute transitive axiom dependencies. The Python wrapper (`scripts/extract_lean_deps.py`) manages staleness checking — re-extraction only happens when `.lean` files change. Output cached at `lean/lean_deps.json`.
 
 ### Within-Build Extractor Memo
 
@@ -351,7 +351,7 @@ Integrated as CHECK 16 in the validation suite. Conflicts are hard failures; orp
 | File | Purpose |
 |------|---------|
 | `lean/SKEFTHawking/ExtractDeps.lean` | Lean meta script: declaration extraction + collectAxioms |
-| `lean/lean_deps_shards/manifest.json` | Manifest and integrity checksums for the tracked extraction shards |
+| `lean/lean_deps.json` | Cached extraction output (gitignored) |
 | `scripts/extract_lean_deps.py` | Python wrapper with staleness check for Lean extraction |
 | `scripts/build_graph.py` | Extracts every node + edge type above, writes to JSON + PG+AGE. (Said "13 node types + 11 edge types" until 2026-08-06, against a live 26 + 22 — counts belong in `docs/architecture/SURFACE_INVENTORY.md`, which derives them.) |
 | `scripts/graph_integrity.py` | Structural integrity queries + axiom checks + PG sync |
