@@ -130,8 +130,9 @@ theorem tangent_velocity (hc : ContDiff ℝ 1 γ) (hr : ∀ t, deriv γ t ≠ 0)
   refine h.trans ?_
   rw [coords, angular_apply]
   have hn : (‖deriv γ t‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (hr t))
-  simp [tangentAxes,velocityDirection,sampleCircle,direction,torusAngularProjection,
-    smul_add,smul_smul,← show t = d.val 1 from rfl, mul_div_cancel₀ _ hn]
+  have hv : (velocityDirection γ hc hr d : ℂ) = deriv γ t / (‖deriv γ t‖ : ℂ) := rfl
+  simp [tangentAxes, hv, torusAngularProjection, smul_add, smul_smul,
+    ← show t = d.val 1 from rfl, mul_div_cancel₀ _ hn]
 
 /-- For every normalized lift of the velocity-adapted frame, the unique
 closing label is the product form evaluated on the actual edge class. -/
