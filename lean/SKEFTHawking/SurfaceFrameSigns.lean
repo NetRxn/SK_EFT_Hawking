@@ -8,10 +8,11 @@ import Mathlib.Analysis.Convex.Contractible
 
 A continuous, pointwise nonzero family commuting with all four ambient
 Clifford generators cannot exchange the lift systems. Each local matrix
-would be scalar. Pulling back to the sphere minus one pole would then
-give a nonvanishing complex function odd on the equator. Its continuous
-logarithm would have a constant half-turn increment there, impossible
-for a single-valued logarithm around the full circle.
+would be scalar. Pulling back along the stereographic parametrization
+would give a nonvanishing complex function on the parameter plane, odd
+on its unit circle. Its continuous logarithm would have a constant
+half-turn increment there, impossible for a single-valued logarithm
+around the full circle.
 
 The constant tangent half-turn does exchange the lift matrices while
 preserving the bilinear pairing. Its conjugation reverses both tangent

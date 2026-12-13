@@ -530,8 +530,8 @@ theorem movingSection_change (f : Deck.Signed l) (hi : p ∈ region i) (hj : p �
   rw [← equatorialSpinorCoordinates_change l hi hj, movingSection, movingSection,
     Equiv.apply_symm_apply]
 
-/-- For each specified input spinor at one point of the overlap, a signed eigenfield
-of eigenvalue ±2 realizes that input and its transformed output simultaneously. -/
+/-- For each specified input spinor at one point of the overlap, a field in the signed
+±2 eigenspace realizes that input and its transformed output simultaneously. -/
 theorem lowest_mode_spans_overlap (l : Deck.Sign) (hi : p ∈ region i) (hj : p ∈ region j) (v : Spinor) :
     ∃ f : Deck.Signed l, (Deck.dirac f).val = ((l.firstSign : ℂ) * 2) • f.val ∧
       movingSection f hi = v ∧ movingSection f hj = lifts l i j p *ᵥ v := by
