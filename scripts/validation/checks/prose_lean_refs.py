@@ -454,7 +454,9 @@ _DECL_PREFIX = r"(?:theorem|lemma|def|abbrev|structure|class|instance|opaque)\s+
 @lru_cache(maxsize=2)
 def _declared_words(source: str) -> frozenset[str]:
     """Index each stripped project/dependency source once per scan."""
-    return frozenset(re.findall(_DECL_PREFIX + r"(\w+)\b", source))
+    # Leave the name available for another match. For example, the prefix
+    # also matches the tail of infer_instance before a new theorem.
+    return frozenset(re.findall(_DECL_PREFIX + r"(?=(\w+)\b)", source))
 
 
 def _source_declares(short: str, source: str) -> bool:

@@ -627,6 +627,7 @@ def test_physlib_dependency_evidence(tmp_path, monkeypatch):
     assert not plr._physlib_declares("riemann", verified)
     assert not plr._physlib_declares("stale_name", verified)
     assert not plr._physlib_declares("candidate", verified)
+    assert plr._physlib_declares("real_proof", "infer_instance\nlemma real_proof : True := trivial")
     assert not plr._physlib_declares("candidate_proof", "def another := 1")
     source.write_text("theorem wrong_name : True := trivial\n")
     assert_unmeasured("differs from")
