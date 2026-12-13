@@ -25,7 +25,7 @@ A5(b) substrates already shipped.
 -/
 import SKEFTHawking.SymTFT.CenterBiproducts
 import SKEFTHawking.SymTFT.FrobeniusAlgebra
-import Mathlib.CategoryTheory.Monoidal.Mon_
+import Mathlib.CategoryTheory.Monoidal.Mon
 import Mathlib.CategoryTheory.Monoidal.Comon_
 
 namespace SKEFTHawking.SymTFT

@@ -18,32 +18,23 @@ defaultTargets = ["SKEFTHawking"]
 [leanOptions]
 autoImplicit = false
 
-# Pinned to Mathlib's v4.32.0 tag (81a5d257, bumped 2026-07-29).
-# Previous: 5e932f97 (v4.29.1 tag, 2026-04-17); before that 8850ed93 (v4.29.0 first commit, 2026-04-04).
-# Aristotle-compatible pin was 8f9d9cff (v4.28.0). See: https://aristotle.harmonic.fun/dashboard/docs/toolchain
-# NOTE: the Aristotle sandbox stays at v4.28.0, so this bump widened the submission skew
-# from one minor version to four — see src/core/aristotle_submit.py::verify_staged_build.
-# Mathlib, PhysLib, the REPL dep and lean-toolchain move as ONE matched set — never bump one alone.
+# Matched Lean 4.36.0 set. Update Mathlib, REPL, Physlib and lean-toolchain together.
+# The external Aristotle sandbox has its own pin. Check staged submissions separately.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "81a5d257c8e410db227a6665ed08f64fea08e997"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
-# Lean REPL binary. The rev tracks lean-toolchain EXACTLY (both v4.32.0) — if the
-# toolchain bumps, bump this too. (Historical: under the v4.29.1 toolchain the repo had
-# no matching tag — it went v4.29.0 -> v4.30.0-rc1 — so we pinned v4.29.0 and relied on
-# the REPL being a thin protocol wrapper. That mismatch is gone; keep them equal.)
-# Built into .lake/packages/repl/.lake/build/bin/repl where lean-lsp-mcp auto-discovers it.
-# Zero transitive deps, cannot conflict with Mathlib.
+# REPL v4.36.0, built into .lake/packages/repl/.lake/build/bin/repl for lean-lsp-mcp.
 [[require]]
 name = "repl"
 git = "https://github.com/leanprover-community/repl.git"
-rev = "v4.32.0"
+rev = "v4.36.0"
 
 # PhysLib (formerly Lean-QuantumInfo, arXiv:2510.08672; leanprover-community ownership; Apache 2.0).
 # QuantumInfo substrate: CPTPMap, HermitianMat tower, MState, TraceNorm, von Neumann / relative / Rényi
 # entropy, data-processing inequality (DPI), strong subadditivity (SSA), fidelity, trace distance.
-# Pinned to a commit whose Mathlib pin == ours and toolchain == ours (v4.32.0): the two move together.
+# Pinned to a commit whose Mathlib pin == ours and toolchain == ours (v4.36.0): the two move together.
 # Do NOT advance to a physlib commit on a newer Mathlib without a coordinated project-wide bump.
 # Consuming its results requires a HermitianMat/MState ↔ Matrix.IsHermitian/IsDensityOperator bridge;
 # axiom-check before use.
@@ -62,7 +53,7 @@ rev = "v4.32.0"
 [[require]]
 name = "Physlib"
 git = "https://github.com/leanprover-community/physlib.git"
-rev = "c48433678e8fb6306ebcd48453300c8e16058a62"
+rev = "75b21373e4186e9ba004fcd09d7dc6b23001565c"
 
 [[lean_lib]]
 name = "SKEFTHawking"
