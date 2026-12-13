@@ -115,36 +115,36 @@ theorem C_square (i : Fin 4) (v : Spinor) : C i (C i v) = -v := by
   rw [fixed_symbol, fixed_symbol,orthogonal] at h
   simpa [dot,speed,Pi.single_apply] using h
 
-def transport (i : Fin 4) (v : Spinor) (t : ℝ) : Spinor :=
+def meridianSpinor (i : Fin 4) (v : Spinor) (t : ℝ) : Spinor :=
   (Real.cos (t/2) : ℂ) • v - (Real.sin (t/2) : ℂ) • C i v
 
 /-- In the restricted ambient trivialization the connection adds half the symbol. -/
 theorem parallel (i : Fin 4) (v : Spinor) (t : ℝ) :
-    HasDerivAt (transport i v)
-      (-(1/2 : ℂ) • symbol (path i t) (speed i t) (transport i v t)) t := by
+    HasDerivAt (meridianSpinor i v)
+      (-(1/2 : ℂ) • symbol (path i t) (speed i t) (meridianSpinor i v t)) t := by
   have d := (hasDerivAt_id' t).div_const 2
   refine (((d.cos.ofReal_comp.smul_const v).sub
     (d.sin.ofReal_comp.smul_const (C i v))).congr_deriv ?_)
-  rw [fixed_symbol,transport,map_sub,map_smul,map_smul,C_square]
+  rw [fixed_symbol,meridianSpinor,map_sub,map_smul,map_smul,C_square]
   push_cast
   module
 
-theorem start (i : Fin 4) (v : Spinor) : transport i v 0 = v := by
-  simp [transport]
+theorem start (i : Fin 4) (v : Spinor) : meridianSpinor i v 0 = v := by
+  simp [meridianSpinor]
 
 /-- Solutions on the closed semicircle need only a right derivative before the endpoint. -/
 theorem unique (i : Fin 4) (v : Spinor) {u : ℝ → Spinor}
     (h₀ : u 0 = v) (hc : ContinuousOn u (Set.Icc 0 Real.pi))
     (hd : ∀ t ∈ Set.Ico 0 Real.pi, HasDerivWithinAt u
       (-(correction (path i t) (speed i t) (u t))) (Set.Ici t) t) :
-    Set.EqOn u (transport i v) (Set.Icc 0 Real.pi) := by
+    Set.EqOn u (meridianSpinor i v) (Set.Icc 0 Real.pi) := by
   let A := LinearMap.toContinuousLinearMap ((-(1/2 : ℂ)) • C i)
   have hd' (t) (ht : t ∈ Set.Ico 0 Real.pi) :
       HasDerivWithinAt u (A (u t)) (Set.Ici t) t := by
     change HasDerivWithinAt u ((-(1/2 : ℂ)) • C i (u t)) _ _
     simpa only [correction_apply,fixed_symbol,neg_smul] using hd t ht
-  have hp (t) : HasDerivAt (transport i v) (A (transport i v t)) t := by
-    change HasDerivAt _ ((-(1/2 : ℂ)) • C i (transport i v t)) _
+  have hp (t) : HasDerivAt (meridianSpinor i v) (A (meridianSpinor i v t)) t := by
+    change HasDerivAt _ ((-(1/2 : ℂ)) • C i (meridianSpinor i v t)) _
     rw [← fixed_symbol i t]
     exact parallel i v t
   have he := dist_le_of_trajectories_ODE (v := fun _ ↦ A)
@@ -154,14 +154,14 @@ theorem unique (i : Fin 4) (v : Spinor) {u : ℝ → Spinor}
   intro t ht
   exact dist_le_zero.mp (by simpa using he t ht)
 
-theorem finish (i : Fin 4) (v : Spinor) : transport i v Real.pi = -C i v := by
-  simp [transport, Real.cos_pi_div_two, Real.sin_pi_div_two]
+theorem finish (i : Fin 4) (v : Spinor) : meridianSpinor i v Real.pi = -C i v := by
+  simp [meridianSpinor, Real.cos_pi_div_two, Real.sin_pi_div_two]
 
 theorem endpoints (i : Fin 4) : path i Real.pi = antipode (path i 0) := by
   ext <;> simp [path,antipode]
 
 def returned (l : Deck.Sign) (i : Fin 4) (v : Spinor) :=
-  Deck.action l (transport i v Real.pi)
+  Deck.action l (meridianSpinor i v Real.pi)
 
 theorem return_formula (l : Deck.Sign) (i : Fin 4) (v : Spinor) :
     returned l i v = (l.firstSign : ℂ) • C i v := by
@@ -219,7 +219,7 @@ theorem other_end (i : Fin 4) :
   rw [Deck.split_neg,Equiv.apply_symm_apply]
 
 theorem closed_return (l : Deck.Sign) (v : Spinor) :
-    Deck.place l (Deck.swap (lift 3)) (transport 3 v Real.pi) =
+    Deck.place l (Deck.swap (lift 3)) (meridianSpinor 3 v Real.pi) =
       Deck.place l (lift 3) ((l.firstSign : ℂ) • ((gamma 0 * gamma 1 * gamma 2) *ᵥ v)) := by
   rw [← triple, ← return_formula, ← Deck.place_swap (l := l) (lift 3) (returned l 3 v)]
   unfold returned
@@ -229,7 +229,7 @@ open PinPlusPolynomialSpan PinPlusSpectralResponse
 
 theorem phase_iff (l : Deck.Sign) {v : Spinor} (hv : v ≠ 0) :
     Complex.exp (-(Real.pi : ℂ) * Complex.I * closedEta l 0 / 2) = AnomalyPhase.isingPhase ↔
-    Deck.place l (Deck.swap (lift 3)) (transport 3 v Real.pi) =
+    Deck.place l (Deck.swap (lift 3)) (meridianSpinor 3 v Real.pi) =
       Deck.place l (lift 3) (-((gamma 0 * gamma 1 * gamma 2) *ᵥ v)) := by
   rw [continued_phase l (analytic_closedEta l) (fun _ hs ↦ hasSum_closed l hs),
     closedPhase_eq, oneFieldPhase_eq_isingPhase_iff,closed_return,
