@@ -26,7 +26,7 @@
     {
       "path": "NavierStokes/PeriodicUniqueness.lean",
       "change": "Lean 4.36 uses continuity of the norm squared directly in energy_continuousOn with an explicit cube integrand. All statements are unchanged.",
-      "port_sha256": "2b7852dac7f9b7eb7b133b1e3be5f7f89da53b5dcb3af84f806714ac76e4e07c"
+      "port_sha256": "205436055439725ec65bdb7d77fa8a0e3457d0467a8580fa24bafcf5a97b340b"
     }
   ]
 }

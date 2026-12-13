@@ -1,3 +1,5 @@
+/- Port modification for Lean 4.36: prove energy continuity using continuity of the norm squared.
+   Upstream source and Apache-2.0 attribution: docs/references/navier-stokes-uniqueness. -/
 import Mathlib.Analysis.Calculus.TangentCone.Prod
 import NavierStokes.ProblemStatement
 import NavierStokes.PeriodicIntegration
