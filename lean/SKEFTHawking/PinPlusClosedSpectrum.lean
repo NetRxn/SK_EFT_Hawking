@@ -286,10 +286,10 @@ theorem continued_zero (l : Sign) {F : ℂ → ℂ} (hF : AnalyticOnNhd ℂ F ({
   have h₅ : 5 ∈ ({2,4}ᶜ : Set ℂ) := by norm_num
   have he : Set.EqOn F (closedEta l) ({2,4}ᶜ : Set ℂ) := by
     refine hF.eqOn_of_preconnected_of_eventuallyEq (analytic_closedEta l) hc.2 h₅ ?_
-    refine Filter.eventually_of_mem ?_ (fun s (hs : 4 < s.re) ↦ ?_)
-    · exact (Complex.continuous_re.isOpen_preimage _ isOpen_Ioi).mem_nhds
+    have hmem : Complex.re ⁻¹' Set.Ioi (4 : ℝ) ∈ 𝓝 (5 : ℂ) :=
+      (Complex.continuous_re.isOpen_preimage (Set.Ioi (4 : ℝ)) isOpen_Ioi).mem_nhds
         (by norm_num : 4 < (5 : ℂ).re)
-    · exact (hsum s hs).unique (hasSum_closed l hs)
+    exact Filter.eventually_of_mem hmem fun s hs ↦ (hsum s hs).unique (hasSum_closed l hs)
   rw [he (show (0 : ℂ) ∈ ({2,4}ᶜ : Set ℂ) by norm_num)]
   simp [closedEta,zetaEta_zero,div_eq_mul_inv]
 
