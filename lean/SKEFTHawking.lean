@@ -5134,6 +5134,7 @@ import SKEFTHawking.SurfaceStableFrame
 import SKEFTHawking.SurfaceNormalOrientation
 import SKEFTHawking.SurfaceDoubleLift
 import SKEFTHawking.SurfaceLiftOverlap
+import SKEFTHawking.SurfaceEquatorialLift
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
