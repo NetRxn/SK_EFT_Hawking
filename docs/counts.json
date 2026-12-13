@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-13T03:42:49.372716",
+  "generated": "2026-12-13T03:52:46.420685",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 48602,
-    "theorems_total": 26830,
-    "theorems_substantive": 26804,
+    "total_declarations": 48623,
+    "theorems_total": 26848,
+    "theorems_substantive": 26822,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 26737,
+    "theorems_kernel_substantive": 26755,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2298,
+    "modules": 2299,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -56,6 +56,7 @@
       "SKEFTHawking.ADW.QuaternionSU2Sphere",
       "SKEFTHawking.ADW.QuaternionSU2SymbolicSource",
       "SKEFTHawking.ADW.QuaternionSU2SymbolicWeight",
+      "SKEFTHawking.ADW.SharedPlane",
       "SKEFTHawking.ADW.SimplicialCharge",
       "SKEFTHawking.ADW.SimplicialChiralProbe",
       "SKEFTHawking.ADW.SimplicialExchange",
@@ -2316,7 +2317,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 15070,
+    "definitions": 15073,
     "structures": 528,
     "instances": 1019,
     "inductives": 118,
