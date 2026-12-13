@@ -965,7 +965,24 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    bundle. It excludes neither the bundle by itself nor K3 geometry on a separately oriented source.
    backing: `no_k3_gram`, `no_k3`
 
+58. `fixed-link-gamma5-odd` [structural_forcing]
+   An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the
+   scalar-source slice. False. Both frame types change sign while the two- and four-frame action words,
+   identity source and oriented top form are fixed. This leaves a vector bilinear with one frame outside the
+   exclusion.
+   backing: `insertion_zero`, `vector_zero`, `dressed_vector_zero`, `odd_dressed_zero`, `offblock_zero`
+
+59. `mixed-pairing-small-source` [refutation]
+   Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair
+   with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable
+   source coefficients. False. Continuity preserves the strict violation of the principal minor inequality
+   for every common nonzero normalization. The radius can depend on the volume and the test family. No
+   physical reflection factorization is asserted.
+   backing: `mixed_source_exclusion`, `marked_near`
+
 -/
+import SKEFTHawking.ADW.SimplicialChiralProbe
+import SKEFTHawking.ADW.SimplicialMixedNeighborhood
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialSelection
@@ -1461,5 +1478,26 @@ alias nogo_no_k3_gram := SKEFTHawking.SpinSourceAudit.no_k3_gram
 
 /-- NO-GO [`empty-source-k3-gram`] — do NOT re-derive. FALSE: A single SpinSigmaAtoms bundle on spinEmptyData realizes the rank-22 K3 Gram matrix. Backing refutation: `SKEFTHawking.SpinSourceAudit.no_k3`. -/
 alias nogo_no_k3 := SKEFTHawking.SpinSourceAudit.no_k3
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.insertion_zero`. -/
+alias nogo_insertion_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.insertion_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.vector_zero`. -/
+alias nogo_vector_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.vector_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.dressed_vector_zero`. -/
+alias nogo_dressed_vector_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.dressed_vector_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.odd_dressed_zero`. -/
+alias nogo_odd_dressed_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.odd_dressed_zero
+
+/-- NO-GO [`fixed-link-gamma5-odd`] — do NOT re-derive. FALSE: An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.offblock_zero`. -/
+alias nogo_offblock_zero := SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.offblock_zero
+
+/-- NO-GO [`mixed-pairing-small-source`] — do NOT re-derive. FALSE: Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable source coefficients. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.mixed_source_exclusion`. -/
+alias nogo_mixed_source_exclusion := SKEFTHawking.ADW.SimplicialSelection.mixed_source_exclusion
+
+/-- NO-GO [`mixed-pairing-small-source`] — do NOT re-derive. FALSE: Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable source coefficients. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.marked_near`. -/
+alias nogo_marked_near := SKEFTHawking.ADW.SimplicialSelection.marked_near
 
 end SKEFTHawking.KernelNoGos

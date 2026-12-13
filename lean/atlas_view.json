@@ -242627,6 +242627,35 @@
       "false_statement": "The flipped carrier (Bor = CharPairBorRealized: GeoRealizationTied with derived bases + computed kernels + pinned provider) supports the KT non-split content \u2014 the abstract compact-T2 membrane suffices; no explicit tether of the realization's Q to the bordism's W is needed. FALSE (W-A gate ROUND 6, Fable, 2026-07-15, kernel-encoded \u2014 ROUND 6 OF THE DEFERRED-TIE PATTERN): GeoRealizationTied has NO tether to b.W (Q is an arbitrary compact-T2 TopCat \u2014 not a manifold, not in W). Consequences, kernel-checked: (1) CharPairBorRealized.transport \u2014 any realized witness transports VERBATIM to ANY bordism between the same ends; (2) isT2DataBordant_pinPlusCharPair_factors \u2014 the structured relation FACTORS as (\u2203 unstructured T2 bordism) \u2227 ends-only HasEndsRealization, so given a provider, hwu filters NOTHING at the relation level; (3) ktNonSplit_false_of_e8 \u2014 ONE mathematically-TRUE abstract hypothesis (E8MembraneRealization: a compact-T2 pair with the e\u2088-graph H\u2081-kernel \u2014 constructible as 8 RP\u00b2's + an arc tree + four 2-cells, only missing CW/MV machinery in-tree) reproduces the ENTIRE pre-flip refutation chain (8\u2022[RP\u2074] = 0, binders jointly unsatisfiable, addOrderOf \u2223 8). KTNonSplit is mathematically FALSE on the untethered shape; W-D binder discharge must NOT open on it (an apparent discharge = an error elsewhere). Positive gate evidence retained: idRealizationTied blocked ONLY by hlag (not_jointLagrangian_bot); the un-reversed in-tree doubling blocked by htaylor (unreversed_double_diag_not_taylorLeg); in-tree engines reach only homeo-graph/block-diagonal kernels (e\u2088 unreachable at the in-tree horizon) \u2014 the exploit needs the abstract-Q freedom, which is exactly what the tether removes. FROZEN ROUND-6 SPEC: (1) THE W-TETHER \u2014 CharPairBorRealized gains \u03b9W : C(Q, b.W) (honest form a closed embedding) with commuting glue (real.\u03b9, hom\u03c3/hom\u03c4, the ends' emb, b's boundary structure); (2) manifold discipline on Q (charted/dimension certificates \u2014 abstract compact-T2 admits CW pathologies); (3) provider-quantification fix (CharPairWProviderPinned's \u2200-all-bordisms wadm is likely UNINHABITABLE \u2014 pinned hwu is impossible on w\u2082(W) \u2260 0 bordisms \u2014 risking vacuity in BOTH directions; restrict to the op-bordism family actually consumed or per-op admissibility data). Then round-7 re-gate."
     },
     {
+      "id": "fixed-link-gamma5-odd",
+      "backing_theorems": [
+        "SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.insertion_zero",
+        "SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.vector_zero",
+        "SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.dressed_vector_zero",
+        "SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.odd_dressed_zero",
+        "SKEFTHawking.ADW.SimplicialSelection.ChiralProbe.offblock_zero"
+      ],
+      "frontier_impact": 0,
+      "kernel_pure": false,
+      "registered": true,
+      "fork_id": "fixed-link-gamma5-odd",
+      "nogo_kind": "structural_forcing",
+      "false_statement": "An insertion odd under the simultaneous gamma5 signs can have a nonzero fixed-link numerator in the scalar-source slice. False. Both frame types change sign while the two- and four-frame action words, identity source and oriented top form are fixed. This leaves a vector bilinear with one frame outside the exclusion."
+    },
+    {
+      "id": "mixed-pairing-small-source",
+      "backing_theorems": [
+        "SKEFTHawking.ADW.SimplicialSelection.mixed_source_exclusion",
+        "SKEFTHawking.ADW.SimplicialSelection.marked_near"
+      ],
+      "frontier_impact": 0,
+      "kernel_pure": false,
+      "registered": true,
+      "fork_id": "mixed-pairing-small-source",
+      "nogo_kind": "refutation",
+      "false_statement": "Arbitrarily small scalar sources restore a positive semidefinite completion of a fixed finite mixed pair with nonzero zero-source numerator, matching homogeneous odd degrees on each diagonal and integrable source coefficients. False. Continuity preserves the strict violation of the principal minor inequality for every common nonzero normalization. The radius can depend on the volume and the test family. No physical reflection factorization is asserted."
+    },
+    {
       "id": "SKEFTHawking.VestigialInflationNoGo.InflationParams.MPlRed_pos",
       "module": "SKEFTHawking.VestigialInflationNoGo",
       "frontier_impact": 7,
@@ -246872,8 +246901,8 @@
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 474,
-    "registered_obstructions": 57,
+    "obstruction_nodes": 476,
+    "registered_obstructions": 59,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 442,
       "TRUE:PROVED": 26288,
