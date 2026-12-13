@@ -913,8 +913,33 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    reflected time halves.
    backing: `no_positive_marked_pairing`
 
+50. `bare-spin4-word-is-signed-meridian-return` [refutation]
+   A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals either signed axis-3
+   meridian return. False. The return has a nonzero off-diagonal block. An additional odd Clifford factor is
+   outside this restriction.
+   backing: `no_link`
+
+51. `meridian-conjugation-determines-closed-phase` [refutation]
+   One function of the conjugation action of the axis-3 meridian return on complex four by four matrices
+   recovers the round closed eta phase for both lifts. False. The actions agree while the phases differ.
+   backing: `phase_not_from_conjugation`
+
+52. `single-meridian-matrix-invariant-determines-phase` [refutation]
+   A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the round closed eta phase
+   for both lifts. False. A Spin(4) frame change exchanges the two matrices. An ordered Clifford reference
+   transformed together with the return supplies extra data.
+   backing: `no_single_matrix`
+
+53. `uniform-scalar-source-interval-at-small-coupling` [refutation]
+   For the finite scalar polynomial with the specified continuous coefficient functions and zero-coupling
+   data, some fixed positive source interval starting at zero is free of roots for all sufficiently small
+   nonzero real couplings. False. Every such open interval eventually contains a root. This is conditional
+   on the coefficient data and makes no assertion about varying volume at fixed coupling.
+   backing: `interval_obstruction`
+
 -/
 import SKEFTHawking.ADW.SimplicialResponse
+import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
@@ -945,6 +970,7 @@ import SKEFTHawking.PinPlusKTLeafGate
 import SKEFTHawking.PinPlusKTRankZeroCollapseSupply
 import SKEFTHawking.PinPlusKTStepGate
 import SKEFTHawking.PinPlusKTVacuityGateWD
+import SKEFTHawking.PinPlusMeridianSigns
 import SKEFTHawking.PinPlusRegularitySeparation
 import SKEFTHawking.PinPlusRegularitySeparationCarrier
 import SKEFTHawking.PinPlusResidualGate
@@ -1358,5 +1384,17 @@ alias nogo_intertwiner_eq_zero := SKEFTHawking.ADW.Spin4VectorCarrier.intertwine
 
 /-- NO-GO [`positive-odd-pairing-covers-marked-action`] — do NOT re-derive. FALSE: For a nonempty finite patch with nonzero normalization, the degree-weighted zero-source action of commuting four- and eight-fermion words can be decomposed into integrable mixed entries of a positive semidefinite normalized pairing on homogeneous odd probes with degree-preserving partners. Backing refutation: `SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing`. -/
 alias nogo_no_positive_marked_pairing := SKEFTHawking.ADW.SimplicialSelection.no_positive_marked_pairing
+
+/-- NO-GO [`bare-spin4-word-is-signed-meridian-return`] — do NOT re-derive. FALSE: A finite product of bare Dirac Spin(4) links in the fixed chiral frame equals either signed axis-3 meridian return. Backing refutation: `SKEFTHawking.PinPlusSymbol.Semicircle.no_link`. -/
+alias nogo_no_link := SKEFTHawking.PinPlusSymbol.Semicircle.no_link
+
+/-- NO-GO [`meridian-conjugation-determines-closed-phase`] — do NOT re-derive. FALSE: One function of the conjugation action of the axis-3 meridian return on complex four by four matrices recovers the round closed eta phase for both lifts. Backing refutation: `SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation`. -/
+alias nogo_phase_not_from_conjugation := SKEFTHawking.PinPlusSymbol.Semicircle.phase_not_from_conjugation
+
+/-- NO-GO [`single-meridian-matrix-invariant-determines-phase`] — do NOT re-derive. FALSE: A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the round closed eta phase for both lifts. Backing refutation: `SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix`. -/
+alias nogo_no_single_matrix := SKEFTHawking.PinPlusSymbol.Semicircle.no_single_matrix
+
+/-- NO-GO [`uniform-scalar-source-interval-at-small-coupling`] — do NOT re-derive. FALSE: For the finite scalar polynomial with the specified continuous coefficient functions and zero-coupling data, some fixed positive source interval starting at zero is free of roots for all sufficiently small nonzero real couplings. Backing refutation: `SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction`. -/
+alias nogo_interval_obstruction := SKEFTHawking.ADW.SimplicialScalarRoot.Coefficients.interval_obstruction
 
 end SKEFTHawking.KernelNoGos
