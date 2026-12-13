@@ -10150,7 +10150,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.ADW.StrictTip.isolated_partition",
@@ -84089,15 +84089,6 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_constRankTwoSphereProd_hyperbolicBase",
-      "module": "SKEFTHawking.KernelNoGos",
-      "atlas_kind": "OBSTRUCTION",
-      "atlas_status": "OBSTRUCTION",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
-      "fqn": "SKEFTHawking.KernelNoGos.nogo_control_punctured",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -246158,16 +246149,6 @@
       "false_statement": ""
     },
     {
-      "id": "SKEFTHawking.KernelNoGos.nogo_control_punctured",
-      "module": "SKEFTHawking.KernelNoGos",
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": false,
-      "fork_id": null,
-      "nogo_kind": "",
-      "false_statement": ""
-    },
-    {
       "id": "SKEFTHawking.KernelNoGos.nogo_coreHit_of_univ",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -248316,17 +248297,17 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26873,
+    "theorem_nodes": 26872,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 489,
+    "obstruction_nodes": 488,
     "registered_obstructions": 61,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 453,
+      "OBSTRUCTION:OBSTRUCTION": 452,
       "TRUE:PROVED": 26420,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
