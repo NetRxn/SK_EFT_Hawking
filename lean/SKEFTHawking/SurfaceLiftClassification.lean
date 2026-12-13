@@ -160,6 +160,7 @@ private theorem onOpposites_eq {A : S2 → S2 → RP2 → Mat} (hc : Composes re
   rw [hs _ _ _ hp.2 hv (hj.trans hv'.symm), one_mul] at h₂
   rw [onOpposites, he, ← h₂, ← h₁]
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem onOpposites_lift {A : S2 → S2 → RP2 → Mat} (ha : Family region charts A)
     (hc : Composes region A) (hs : SameSheet A) : AcrossLift (onOpposites A) := by
   constructor
@@ -205,6 +206,7 @@ private theorem matches_of_opposites {A : S2 → S2 → RP2 → Mat} (hc : Compo
       let x : Nonpolar := ⟨sheet i p, hr⟩
       exact (onOpposites_eq hc hs x ⟨hi, hj⟩ rfl he).symm.trans (h x)
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem matching_sign_unique {A : S2 → S2 → RP2 → Mat}
     {l k : Deck.Sign} (hl : MatchesLift A l) (hk : MatchesLift A k) : l = k := by
   let x := latitude (⟨0, by constructor <;> norm_num⟩, 0)
