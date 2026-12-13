@@ -5161,6 +5161,12 @@ import SKEFTHawking.TorusNormalReference
 import SKEFTHawking.SurfaceFrameClosing
 import SKEFTHawking.TorusFrameSelection
 import SKEFTHawking.TorusTangentWinding
+import SKEFTHawking.TorusEdgePairing
+import SKEFTHawking.TorusChartVelocity
+import SKEFTHawking.TorusAngularPeriod
+import SKEFTHawking.ChordWinding
+import SKEFTHawking.SimpleCurveWinding
+import SKEFTHawking.TorusSimpleClosure
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
