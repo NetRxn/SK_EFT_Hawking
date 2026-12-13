@@ -5,7 +5,7 @@ import SKEFTHawking.PinPlusSectorDomain
 /-!
 # Symmetry of the round angular operator
 
-Sum over ordered coordinate pairs. Both the Clifford commutator and the
+Sum over ordered coordinate pairs. Both the half-commutator [Γᵢ, Γⱼ]/2 and the
 rotation vector change sign on swapping the indices, so this counts each
 plane twice. The scalar shift cancels in the difference of the pairings.
 -/

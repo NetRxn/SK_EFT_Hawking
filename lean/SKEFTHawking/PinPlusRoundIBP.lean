@@ -123,6 +123,8 @@ private theorem deriv_pairing {f g : ℝ → Spinor} {f' g' : Spinor} {t : ℝ}
   exact (hasDerivAt_pi.mp ha i).star.mul (hasDerivAt_pi.mp hg i)
 
 /-- Integration by parts for any measure-preserving motion starting at the identity.
+The motion and its time derivative are jointly continuous. Tangency at zero
+is explicit and follows from `vector_tangent` for the coordinate rotations.
 The endomorphism is constant, with no symmetry requirement. -/
 theorem surface_ibp (r : ℝ → UnitSphere → UnitSphere) (v : ℝ → UnitSphere → R5)
     (h0 : ∀ p, r 0 p = p) (hpres : ∀ t, MeasurePreserving (r t) surface surface)
