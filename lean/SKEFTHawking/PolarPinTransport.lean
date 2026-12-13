@@ -300,6 +300,35 @@ theorem restrict_family (l : Deck.Sign) :
       ← reprCl_vec, repr_tangent,← overlapReference_eq_tangent_mul_gamma5]
   rfl
 
+/-- In the equatorial inclusion the polar frame itself agrees with the two
+north-frame tangent columns followed by the ordered normal directions. -/
+theorem embedded_frame (x : S2) (h : 1 + x.val 0 ≠ 0) (hr : rho x ≠ 0) (v : E) :
+    let y := embS2 x
+    let F := polarFrame (y.val 0) ‖spatial y‖ (dir y) v
+    (F.1, F.2.ofLp) = ambientFrame (northFrame x h) v := by
+  dsimp only
+  rw [equator_norm, equator_dir]
+  have hi : ⟪tangentVector (meridianDirection x), v⟫ =
+      (x.val 1 * v 0 + x.val 2 * v 1) / rho x := by
+    simp [tangentVector, meridianDirection, inner_add_left, real_inner_smul_left, e,
+      EuclideanSpace.inner_single_left]
+    ring
+  have hq : (x.val 0 - 1) * ((x.val 1 * v 0 + x.val 2 * v 1) / rho x) =
+      -(rho x * (x.val 1 * v 0 + x.val 2 * v 1) / (1 + x.val 0)) := by
+    field_simp
+    rw [rho_sq]
+    linear_combination (x.val 1 * v 0 + x.val 2 * v 1) * coords_sq x
+  have hz : (embS2 x).val 0 = x.val 0 := rfl
+  rw [polarFrame, hi, hz, hq]
+  apply Prod.ext
+  · simp [ambientFrame, SurfaceNormal.normal, columnSum, northFrame, northMatrix]
+    field_simp
+    ring
+  · funext k
+    fin_cases k <;>
+      simp [ambientFrame, SurfaceNormal.normal, columnSum, northFrame, northMatrix,
+        tangentVector, e, meridianDirection] <;> field_simp <;> ring
+
 private abbrev Band := Set.Ioo (-1 : ℝ) 1 × Metric.sphere (0 : E) 1
 
 private def fromBand (p : Band) : Belt :=

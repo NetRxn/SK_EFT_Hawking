@@ -1713,6 +1713,7 @@ import SKEFTHawking.Spin4CurvatureProbes
 import SKEFTHawking.Spin4SourceCommutant
 import SKEFTHawking.Spin4Hypercharge
 import SKEFTHawking.Spin10HyperchargeGenerator
+import SKEFTHawking.Spin10ChargeCommutant
 import SKEFTHawking.Spin4CyclicProbe
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly

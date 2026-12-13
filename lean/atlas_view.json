@@ -248303,6 +248303,20 @@
       "false_statement": "A Spin(4) frame-invariant scalar of the axis-3 return matrix alone recovers the round closed eta phase for both lifts. False. A Spin(4) frame change exchanges the two matrices. An ordered Clifford reference transformed together with the return supplies extra data."
     },
     {
+      "id": "spin4-doubled-paired-hypercharge",
+      "backing_theorems": [
+        "SKEFTHawking.Spin10.Exterior.paired_order",
+        "SKEFTHawking.Spin10.Exterior.doubled_charge",
+        "SKEFTHawking.Spin10.Exterior.Charge.paired_spin"
+      ],
+      "frontier_impact": 1,
+      "kernel_pure": false,
+      "registered": true,
+      "fork_id": "spin4-doubled-paired-hypercharge",
+      "nogo_kind": "refutation",
+      "false_statement": "A permutation of the five mode pairs makes all four doubled vector turns commute with catalogue hypercharge on the even exterior space. False. The connected four-mode action crosses the colour and weak blocks in every ordering. For skew generators the real and spinor commutation tests agree."
+    },
+    {
       "id": "spin4-source-independent-hypercharge",
       "backing_theorems": [
         "SKEFTHawking.Spin10.Exterior.source_charge_obstruction",
@@ -252753,8 +252767,8 @@
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 494,
-    "registered_obstructions": 63,
+    "obstruction_nodes": 495,
+    "registered_obstructions": 64,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 457,
       "TRUE:PROVED": 26902,
