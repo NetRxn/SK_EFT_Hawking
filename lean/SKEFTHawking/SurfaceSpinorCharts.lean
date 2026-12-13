@@ -1,4 +1,4 @@
-import SKEFTHawking.SurfaceEquatorialLift
+import SKEFTHawking.SurfaceOverlapSelection
 
 /-!
 # Spinor charts on the equatorial projective plane
@@ -22,31 +22,31 @@ noncomputable section
 /-- The nonnegative half-angle cosine used by the moving frame. -/
 def meridianHalfCos (x : S2) := Real.sqrt ((1 + x.val 0) / 2)
 
-private def movingFrameAxis (x : S2) := lift (-x.val 2 / rho x) (x.val 1 / rho x)
+private def overlapReference (x : S2) := lift (-x.val 2 / rho x) (x.val 1 / rho x)
 
 /-- Spinor matrix for the sphere frame on the chart away from the south pole. -/
 def movingFrame (x : S2) : Mat :=
-  (meridianHalfCos x : ℂ) • (1 : Mat) + (meridianHalfCos (-x) : ℂ) • movingFrameAxis x
+  (meridianHalfCos x : ℂ) • (1 : Mat) + (meridianHalfCos (-x) : ℂ) • overlapReference x
 
 private theorem meridianHalfCos_sq (x : S2) : meridianHalfCos x ^ 2 = (1 + x.val 0) / 2 := by
   apply Real.sq_sqrt
   nlinarith [coords_sq x, sq_nonneg (x.val 1), sq_nonneg (x.val 2)]
 
-private theorem movingFrameAxis_neg (x : S2) : movingFrameAxis (-x) = -movingFrameAxis x := by
-  simp [movingFrameAxis, lift, rho, neg_div]
+private theorem overlapReference_neg (x : S2) : overlapReference (-x) = -overlapReference x := by
+  simp [overlapReference, lift, rho, neg_div]
   module
 
-private theorem movingFrameAxis_sq (x : S2) (p : rho x ≠ 0) :
-    movingFrameAxis x * movingFrameAxis x = -1 :=
+private theorem overlapReference_sq (x : S2) (p : rho x ≠ 0) :
+    overlapReference x * overlapReference x = -1 :=
   square _ _ (across x p).unit
 
-private theorem movingFrameAxis_intertwine (x : S2) (p : rho x ≠ 0) :
-    movingFrame (-x) * movingFrameAxis x = movingFrame x := by
-  rw [movingFrame, neg_neg, movingFrameAxis_neg, add_mul, smul_mul_assoc, one_mul,
-    smul_mul_assoc, neg_mul, movingFrameAxis_sq x p, neg_neg, add_comm, movingFrame]
+private theorem overlapReference_intertwine (x : S2) (p : rho x ≠ 0) :
+    movingFrame (-x) * overlapReference x = movingFrame x := by
+  rw [movingFrame, neg_neg, overlapReference_neg, add_mul, smul_mul_assoc, one_mul,
+    smul_mul_assoc, neg_mul, overlapReference_sq x p, neg_neg, add_comm, movingFrame]
 
 private def movingFrameInverse (x : S2) : Mat :=
-  (meridianHalfCos x : ℂ) • (1 : Mat) - (meridianHalfCos (-x) : ℂ) • movingFrameAxis x
+  (meridianHalfCos x : ℂ) • (1 : Mat) - (meridianHalfCos (-x) : ℂ) • overlapReference x
 
 private theorem movingFrame_leftInverse (x : S2) (h : 1 + x.val 0 ≠ 0) :
     movingFrameInverse x * movingFrame x = 1 := by
@@ -63,7 +63,7 @@ private theorem movingFrame_leftInverse (x : S2) (h : 1 + x.val 0 ≠ 0) :
   · have hp := rho_ne x h k
     rw [movingFrameInverse, movingFrame, sub_eq_add_neg, ← smul_neg]
     simp only [mul_add, add_mul, smul_mul_assoc, mul_smul_comm, neg_mul, one_mul, mul_one,
-      movingFrameAxis_sq x hp]
+      overlapReference_sq x hp]
     calc
       _ = ((meridianHalfCos x : ℂ) ^ 2 + (meridianHalfCos (-x) : ℂ) ^ 2) • (1 : Mat) := by module
       _ = _ := by rw [hu, one_smul]
@@ -71,8 +71,8 @@ private theorem movingFrame_leftInverse (x : S2) (h : 1 + x.val 0 ≠ 0) :
 /-- The lift from `x` to `-x` implements the ambient deck action on spinors. -/
 theorem movingFrame_deck_compat (l : Deck.Sign) (x : S2) (p : rho x ≠ 0) (v : Spinor) :
     movingFrame (-x) *ᵥ (flip l x *ᵥ v) = Deck.action l (movingFrame x *ᵥ v) := by
-  change movingFrame (-x) *ᵥ (((-(l.firstSign : ℂ)) • movingFrameAxis x) *ᵥ v) = _
-  rw [mulVec_mulVec, mul_smul_comm, movingFrameAxis_intertwine x p, smul_mulVec]
+  change movingFrame (-x) *ᵥ (((-(l.firstSign : ℂ)) • overlapReference x) *ᵥ v) = _
+  rw [mulVec_mulVec, mul_smul_comm, overlapReference_intertwine x p, smul_mulVec]
   rfl
 
 private theorem equatorialInclusion_neg (x : S2) : embS2 (-x) = -embS2 x := by
@@ -185,7 +185,7 @@ theorem movingFrame_clear_denominator (x : S2) :
       have ha : x.val 1 = 0 := by nlinarith [sq_nonneg (x.val 2)]
       have hb : x.val 2 = 0 := by nlinarith [sq_nonneg (x.val 1)]
       simp [movingFrameBivector, lift, he, ha, hb]
-    · simp only [movingFrameBivector, movingFrameAxis, lift, smul_add, smul_smul,
+    · simp only [movingFrameBivector, overlapReference, lift, smul_add, smul_smul,
         Complex.ofReal_div]
       rw [mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr he),
           mul_div_cancel₀ _ (Complex.ofReal_ne_zero.mpr he)]
@@ -320,7 +320,7 @@ theorem movingFrame_commutes_normals (x : S2) (i : Fin 4) (hi : i = 2 ∨ i = 3)
     · exact (triple_commutes_succ 1).eq
     · exact (triple_commutes_succ 2).eq
   change movingFrame x * gamma i = gamma i * movingFrame x
-  simp only [movingFrame, movingFrameAxis, lift, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
+  simp only [movingFrame, overlapReference, lift, add_mul, mul_add, smul_mul_assoc, mul_smul_comm,
     one_mul, mul_one, normal_commutes i hi, hc]
 
 /-- The Clifford matrix for a column of `northFrame`, in radial and then tangent order. -/
@@ -465,8 +465,8 @@ theorem movingFrame_meridian_overlap (l : Deck.Sign) (t : ℝ) (h : 0 < t) (k : 
     simp [rho, curve, Real.sqrt_sq (Real.sin_pos_of_pos_of_lt_pi h k).le,
       (Real.sin_pos_of_pos_of_lt_pi h k).ne']
   rw [he, ← movingFrame_along_meridian t (by linarith) k]
-  change movingFrame (-(curve t)) * ((-(l.firstSign : ℂ)) • movingFrameAxis (curve t)) = _
-  rw [mul_smul_comm, movingFrameAxis_intertwine _ hr]
+  change movingFrame (-(curve t)) * ((-(l.firstSign : ℂ)) • overlapReference (curve t)) = _
+  rw [mul_smul_comm, overlapReference_intertwine _ hr]
 
 /-- On the opposite representative `curve (t - π)`, the constant returned coordinates give
 the deck action on the solved meridian spinor for `0 < t ≤ π`, including the endpoint. -/

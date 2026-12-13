@@ -1,141 +1,161 @@
 import SKEFTHawking.SurfaceEquatorialLift
+import Mathlib.Analysis.Complex.CoveringMap
+import Mathlib.Topology.Homotopy.Lifting
+import Mathlib.Analysis.Convex.Contractible
 
 /-!
-# Deck signs in the equatorial projective-plane frame
+# Deck signs on the equatorial projective plane
 
-Continuous normalized changes of spinor coordinates fixing the four ambient Clifford generators
-cannot exchange the two equatorial lift systems. Along an equatorial semicircle the charts
-centred at opposite representatives force incompatible signs at the same projective point.
+A continuous, pointwise nonzero family commuting with all four ambient
+Clifford generators cannot exchange the lift systems. Each local matrix
+would be scalar. Pulling back to the sphere minus one pole would then
+give a nonvanishing complex function odd on the equator. Its continuous
+logarithm would have a constant half-turn increment there, impossible
+for a single-valued logarithm around the full circle.
 
-The constant tangent half-turn exchanges the lift matrices while preserving the bilinear
-pairing. Its conjugation reverses the two tangent generators and fixes the two normal
-generators. Both conclusions concern the overlap matrices of the specified charts.
+The constant tangent half-turn does exchange the lift matrices while
+preserving the bilinear pairing. Its conjugation reverses both tangent
+generators and fixes the two normals. This distinction concerns the
+specified frame and does not classify intrinsic bundles.
 -/
 
 namespace SKEFTHawking.SurfaceNormalOrientation
-open RP2PointSet RP2Manifold SurfaceDoubleLift PinPlusSymbol Matrix
+open RP2PointSet RP2Manifold SurfaceDoubleLift SurfaceComparison SurfacePinReturn Matrix
 noncomputable section
 
-/-- The unit circle in the plane where the first coordinate vanishes. -/
-def equatorialSignCircle (t : ℝ) : S2 :=
-  ⟨WithLp.toLp 2 ![0, Real.cos t, Real.sin t], by
+/-- Unit circle in the parameter plane. -/
+def equatorParam (t : ℝ) := (Real.cos t, Real.sin t)
+
+/-- A logarithm on the parameter plane rules out an odd restriction to its unit circle. -/
+theorem no_nonzero_odd_equator (g : ℝ × ℝ → ℂ) (hc : Continuous g) (hn : ∀ x, g x ≠ 0)
+    (ha : ∀ t, g (-equatorParam t) = -g (equatorParam t)) : False := by
+  -- Lift through the exponential covering before restricting to the circle.
+  let a : ℝ × ℝ := 0
+  obtain ⟨f, ⟨_, hf⟩, _⟩ := Complex.isCoveringMapOn_exp.existsUnique_continuousMap_lifts
+    ⟨g, hc⟩ (Complex.exp_log (hn a)) (fun x ↦ hn x)
+  have e (x : ℝ × ℝ) : Complex.exp (f x) = g x := congrFun hf x
+  let d : ℝ → ℂ := fun t ↦ f (-equatorParam t) - f (equatorParam t)
+  have hd : Continuous d := by unfold d equatorParam; fun_prop
+  have he (t : ℝ) : Complex.exp (d t) = -1 := by
+    unfold d
+    rw [Complex.exp_sub, e, e, ha, neg_div, div_self (hn _)]
+  -- The increment is constant, yet at antipodal points it negates itself.
+  have h := Complex.isCoveringMap_exp.const_of_comp hd
+    (fun t u ↦ Subtype.ext ((he t).trans (he u).symm)) 0 Real.pi
+  have hr : equatorParam Real.pi = -equatorParam 0 := by simp [equatorParam]
+  have hz : d 0 = 0 := by
+    unfold d at h ⊢
+    rw [hr, neg_neg] at h
+    linear_combination h / 2
+  have hh := he 0
+  rw [hz, Complex.exp_zero] at hh
+  norm_num at hh
+
+private def northRep (u : ℝ × ℝ) : S2 :=
+  let r := u.1 ^ 2 + u.2 ^ 2
+  ⟨WithLp.toLp 2 ![(1 - r) / (1 + r), 2 * u.1 / (1 + r), 2 * u.2 / (1 + r)], by
     rw [Metric.mem_sphere, dist_zero_right]
     apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
     rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-    simp [Real.norm_eq_abs, Real.cos_sq_add_sin_sq]⟩
+    simp [Real.norm_eq_abs]
+    have h : 1 + r ≠ 0 := by unfold r; positivity
+    field_simp
+    simp only [sq_abs]
+    unfold r
+    ring⟩
 
-/-- The equatorial circle varies continuously with its angle. -/
-theorem equatorialSignCircle_continuous : Continuous equatorialSignCircle := by
+private theorem northRep_cont : Continuous northRep := by
   apply Continuous.subtype_mk
   refine (PiLp.continuous_toLp 2 (fun _ : Fin 3 ↦ ℝ)).comp
-    (f := fun t ↦ ![0, Real.cos t, Real.sin t]) ?_
+    (f := fun u : ℝ × ℝ ↦ ![(1 - (u.1 ^ 2 + u.2 ^ 2)) / (1 + (u.1 ^ 2 + u.2 ^ 2)),
+      2 * u.1 / (1 + (u.1 ^ 2 + u.2 ^ 2)), 2 * u.2 / (1 + (u.1 ^ 2 + u.2 ^ 2))]) ?_
   apply continuous_pi
   intro i
-  fin_cases i <;> simp <;> fun_prop
+  fin_cases i <;> simp <;> fun_prop (disch := intros; positivity)
 
-/-- The projective image of the equatorial circle. -/
-def equatorialSignLine (t : ℝ) : RP2 := Quotient.mk'' (equatorialSignCircle t)
+private theorem northRep_north (u : ℝ × ℝ) : 1 + (northRep u).val 0 ≠ 0 := by
+  change 1 + (1 - (u.1 ^ 2 + u.2 ^ 2)) / (1 + (u.1 ^ 2 + u.2 ^ 2)) ≠ 0
+  have h : 1 + (u.1 ^ 2 + u.2 ^ 2) ≠ 0 := by positivity
+  intro he
+  have e := (div_eq_iff h).mp (show (1 - (u.1 ^ 2 + u.2 ^ 2)) / (1 + (u.1 ^ 2 + u.2 ^ 2)) = -1 by linarith)
+  linarith
 
-/-- A circle point in the hemisphere projects to the corresponding frame chart. -/
-theorem equatorialSignLine_mem_region (t : ℝ) {i : S2}
-    (h : equatorialSignCircle t ∈ hemi i) : equatorialSignLine t ∈ region i := by
-  refine ⟨equatorialSignCircle t, ⟨h, ?_⟩, rfl⟩
-  change 1 + (0 : ℝ) ≠ 0
-  norm_num
+private theorem northRep_antipode (t : ℝ) : northRep (-equatorParam t) = -northRep (equatorParam t) := by
+  apply Subtype.ext
+  ext i
+  fin_cases i <;> simp [northRep, equatorParam, Real.cos_sq_add_sin_sq, neg_div]
 
-/-- Nonzero locally constant scalar gauges cannot intertwine the two equatorial lifts.
-The opposite endpoints of the semicircle impose incompatible signs on one fibre. -/
-theorem no_locallyConstantScalar_lift_exchange (s : S2 → RP2 → ℂ)
-    (hlocal : ∀ i p, p ∈ region i → ∀ᶠ q in nhds p, s i q = s i p)
+/-- A local scalar on each chart must agree on identical sheets and change sign
+on opposite sheets. Gluing over the parameter plane requires continuity only
+in the projective point, with no regularity in the chart index. -/
+theorem no_continuous_scalar_lift_exchange (s : S2 → RP2 → ℂ)
+    (hc : ∀ i, ContinuousOn (s i) (region i))
     (hn : ∀ i p, p ∈ region i → s i p ≠ 0)
     (he : ∀ i j p, p ∈ region i → p ∈ region j →
       s j p • lifts .positive i j p = s i p • lifts .negative i j p) : False := by
-  let f := fun t ↦ s (equatorialSignCircle t) (equatorialSignLine t)
-  have hc : Continuous equatorialSignLine :=
-    continuous_quotient_mk'.comp equatorialSignCircle_continuous
-  have hf : IsLocallyConstant f := by
-    apply (IsLocallyConstant.iff_eventually_eq f).2
-    intro t
-    have ht := equatorialSignLine_mem_region t (mem_hemi_self _)
-    filter_upwards [hc.continuousAt.eventually (hlocal _ _ ht),
-      equatorialSignCircle_continuous.continuousAt.preimage_mem_nhds
-        ((hemi_isOpen (equatorialSignCircle t)).mem_nhds (mem_hemi_self _))] with u hu hu'
-    have hi : equatorialSignLine u ∈ region (equatorialSignCircle t) :=
-      equatorialSignLine_mem_region u hu'
-    have hj := equatorialSignLine_mem_region u (mem_hemi_self _)
-    have eq := he _ _ _ hi hj
-    have hh : sheet (equatorialSignCircle t) (equatorialSignLine u) = equatorialSignCircle u :=
-      sheet_mk _ hu'
-    have hh' : sheet (equatorialSignCircle u) (equatorialSignLine u) = equatorialSignCircle u :=
+  let q : ℝ × ℝ → RP2 := fun u ↦ Quotient.mk'' (northRep u)
+  have hq : Continuous q := continuous_quotient_mk'.comp northRep_cont
+  have hp (u : ℝ × ℝ) {i : S2} (h : northRep u ∈ hemi i) : q u ∈ region i :=
+    ⟨northRep u, ⟨h, northRep_north u⟩, rfl⟩
+  have hm (u : ℝ × ℝ) := hp u (mem_hemi_self _)
+  apply no_nonzero_odd_equator (fun u ↦ s (northRep u) (q u)) _ (fun u ↦ hn _ _ (hm u))
+  · intro t
+    have e : q (-equatorParam t) = q (equatorParam t) := by
+      unfold q
+      rw [northRep_antipode]
+      exact mk_neg _
+    have h := hm (-equatorParam t)
+    rw [e] at h ⊢
+    have hx : sheet (northRep (equatorParam t)) (q (equatorParam t)) = northRep (equatorParam t) :=
       sheet_mk _ (mem_hemi_self _)
+    have hy : sheet (northRep (-equatorParam t)) (q (equatorParam t)) = -northRep (equatorParam t) := by
+      rw [← e, ← northRep_antipode]
+      exact sheet_mk _ (mem_hemi_self _)
+    have hne : lifts .negative (northRep (equatorParam t)) (northRep (-equatorParam t)) (q (equatorParam t)) =
+       -lifts .positive (northRep (equatorParam t)) (northRep (-equatorParam t)) (q (equatorParam t)) := by
+      rw [lifts, lifts, hx, hy, changeLift, changeLift]
+      simp [(ne_neg_of_mem_unit_sphere ℝ (northRep (equatorParam t))).symm, flip,
+        PinPlusSpectralResponse.Lift.firstSign]
+    have hw := he _ _ _ (hm (equatorParam t)) h
+    rw [hne, smul_neg, ← neg_smul] at hw
+    exact (((equatorial_family .positive).1 _ _).2 _ (hm (equatorParam t)) h).cancel hw
+  · -- Near each point the moving chart gives the same scalar as a single fixed chart.
+    apply continuous_iff_continuousAt.mpr
+    intro u
+    apply ((hc (northRep u)).continuousAt ((region_open _).mem_nhds (hm u)) |>.comp (x := u) hq.continuousAt).congr
+    filter_upwards [northRep_cont.continuousAt.preimage_mem_nhds
+      ((hemi_isOpen (northRep u)).mem_nhds (mem_hemi_self _))] with v hv
+    have eq := he _ _ _ (hp v hv) (hm v)
+    have hh : sheet (northRep u) (q v) = northRep v := sheet_mk _ hv
+    have hh' : sheet (northRep v) (q v) = northRep v := sheet_mk _ (mem_hemi_self _)
     rw [lifts, lifts, hh, hh', changeLift, changeLift, if_pos rfl, if_pos rfl] at eq
-    exact (Over.cancel (T := 1) (A := 1) (over_word []) eq).trans hu
-  have ha : equatorialSignCircle Real.pi = -equatorialSignCircle 0 := by
-    apply Subtype.ext
-    ext i
-    fin_cases i <;> simp [equatorialSignCircle]
-  have hp : equatorialSignLine Real.pi = equatorialSignLine 0 := by
-    unfold equatorialSignLine
-    rw [ha]
-    exact mk_neg _
-  have e := hf.apply_eq_of_preconnectedSpace 0 Real.pi
-  unfold f at e
-  rw [hp] at e
-  have hi := equatorialSignLine_mem_region 0 (mem_hemi_self _)
-  have hj : equatorialSignLine 0 ∈ region (equatorialSignCircle Real.pi) :=
-    hp ▸ equatorialSignLine_mem_region Real.pi (mem_hemi_self _)
-  have h := he _ _ _ hi hj
-  have h₀ : sheet (equatorialSignCircle 0) (equatorialSignLine 0) = equatorialSignCircle 0 :=
-    sheet_mk _ (mem_hemi_self _)
-  have hπ :
-      sheet (equatorialSignCircle Real.pi) (equatorialSignLine 0) = -equatorialSignCircle 0 := by
-    rw [← hp, ← ha]
-    exact sheet_mk _ (mem_hemi_self _)
-  have en :
-      lifts .negative (equatorialSignCircle 0) (equatorialSignCircle Real.pi)
-          (equatorialSignLine 0) =
-        -lifts .positive (equatorialSignCircle 0) (equatorialSignCircle Real.pi)
-          (equatorialSignLine 0) := by
-    rw [lifts, lifts, h₀, hπ, changeLift, changeLift]
-    simp [ne_neg_of_mem_unit_sphere ℝ (equatorialSignCircle 0) |>.symm,
-      flip, PinPlusSpectralResponse.Lift.firstSign]
-  rw [← e, en, smul_neg, ← neg_smul] at h
-  have hh := ((equatorial_family .positive).1 _ _).2 _ hi hj
-  exact hn _ _ hi (by linear_combination (norm := ring) (hh.cancel h) / 2)
-
-open SurfaceComparison ADW.SimplicialSelection
-
-/-- Continuous gauges over the identity ambient frame cannot intertwine the two equatorial
-lifts. The comparison theorem forces such gauges to be locally constant signs. -/
-theorem no_frameFixed_lift_exchange (G : S2 → RP2 → Mat)
-    (hc : ∀ i, ContinuousOn (G i) (region i))
-    (ho : ∀ i p, p ∈ region i → Over 1 (G i p))
-    (he : ∀ i j p, p ∈ region i → p ∈ region j →
-      G j p * lifts .positive i j p = lifts .negative i j p * G i p) : False := by
-  let s := fun i p ↦ defect (G i p) 1 1
-  have hi : Over 1 1 := over_word []
-  have hs (i p) (hp : p ∈ region i) :
-      (s i p = 1 ∨ s i p = -1) ∧ G i p = s i p • (1 : Mat) := by
-    simpa only [s, one_mul] using triangle (ho i p hp) hi (C := 1) (by rw [one_mul]; exact hi)
-  apply no_locallyConstantScalar_lift_exchange s
-  · intro i p hp
-    have hf : IsLocallyConstant (fun q : ↥(region i) ↦ s i q) :=
-      locally_constant (T := fun _ ↦ 1) (U := fun _ ↦ 1)
-        (continuousOn_iff_continuous_restrict.mp (hc i))
-        (continuous_const (y := (1 : Mat))) (continuous_const (y := (1 : Mat)))
-        (fun q ↦ ho i q q.property) (fun _ ↦ hi) (fun _ ↦ by rw [one_mul]; exact hi)
-    have heq := hf.eventually_eq ⟨p, hp⟩
-    rw [nhds_subtype_eq_comap, Filter.eventually_comap] at heq
-    filter_upwards [heq, (region_open i).mem_nhds hp] with q hq hq'
-    exact hq ⟨q, hq'⟩ rfl
-  · intro i p hp
-    rcases (hs i p hp).1 with h | h <;> simp [h]
-  · intro i j p hp hq
-    have h := he i j p hp hq
-    rw [(hs j p hq).2, (hs i p hp).2, smul_mul_assoc, one_mul, mul_smul_comm, mul_one] at h
-    exact h
+    exact (Over.cancel (T := 1) (A := 1) (over_word []) eq).symm
 
 open ADW.FiniteGrassmannCoframe
+open ADW.SimplicialSelection
+
+/-- Even without a normalization condition, fixing the ambient generators and
+requiring a nonzero intertwiner at every point precludes exchanging the lifts. -/
+theorem no_commuting_lift_exchange (G : S2 → RP2 → Mat)
+    (hc : ∀ i, ContinuousOn (G i) (region i))
+    (hn : ∀ i p, p ∈ region i → G i p ≠ 0)
+    (ha : ∀ i p, p ∈ region i → ∀ a, Commute (G i p) (gamma a))
+    (he : ∀ i j p, p ∈ region i → p ∈ region j →
+      G j p * lifts .positive i j p = lifts .negative i j p * G i p) : False := by
+  let s := fun i p ↦ G i p 0 0
+  have hs (i p) (hp : p ∈ region i) : G i p = s i p • (1:Mat) := by
+    obtain ⟨c, h⟩ := gamma_central _ (ha i p hp)
+    simp [s, h]
+  apply no_continuous_scalar_lift_exchange s
+  · intro i
+    exact (show Continuous (fun A : Mat ↦ A 0 0) by fun_prop).comp_continuousOn (hc i)
+  · intro i p hp h
+    apply hn i p hp
+    rw [hs i p hp, h, zero_smul]
+  · intro i j p hp hq
+    have h := he i j p hp hq
+    rw [hs j p hq, hs i p hp, smul_mul_assoc, one_mul, mul_smul_comm, mul_one] at h
+    exact h
 
 /-- Continuous gauges preserving the bilinear pairing and fixing each Clifford generator
 cannot exchange the two equatorial lift systems. -/
@@ -145,10 +165,15 @@ theorem no_normalized_frameFixed_lift_exchange (G : S2 → RP2 → Mat)
     (ha : ∀ i p, p ∈ region i → ∀ a, sharp (G i p) * gamma a * G i p = gamma a)
     (he : ∀ i j p, p ∈ region i → p ∈ region j →
       G j p * lifts .positive i j p = lifts .negative i j p * G i p) : False := by
-  apply no_frameFixed_lift_exchange G hc _ he
-  intro i p hp
-  refine ⟨[], rfl, hn i p hp, fun a ↦ ?_⟩
-  rw [ha i p hp a, twisted, det_one, Complex.ofReal_one, one_smul]
+  apply no_commuting_lift_exchange G hc _ _ he
+  · intro i p hp h
+    have e := hn i p hp
+    rw [h, zero_mul] at e
+    exact zero_ne_one e
+  · intro i p hp a
+    have e := congrArg (fun M : Mat ↦ G i p * M) (ha i p hp a)
+    rw [← mul_assoc, ← mul_assoc, hn i p hp, one_mul] at e
+    exact e.symm
 
 open SurfaceStableFrame SurfacePinReturn
 
