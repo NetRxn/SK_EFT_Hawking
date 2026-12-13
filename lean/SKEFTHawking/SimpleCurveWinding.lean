@@ -55,6 +55,14 @@ theorem mean_period (hc : ContDiff ℝ 1 γ) (hp : ∀ t, γ (t+1) = γ t + w) (
   unfold meanVelocity
   simp only [add_right_comm t 1, velocity_period hc hp]
 
+private theorem scaled_cont {F : ℝ → ℝ → ℂ} (h : Continuous (Function.uncurry F)) (r : ℝ) :
+    Continuous (Function.uncurry (fun s t ↦ F (s * r) t)) :=
+  h.comp ((continuous_fst.mul continuous_const).prodMk continuous_snd)
+
+private theorem slice_cont {F : ℝ → ℝ → ℂ} (h : Continuous (Function.uncurry F)) (r : ℝ) :
+    Continuous (F r) :=
+  h.comp (continuous_const.prodMk continuous_id)
+
 theorem tangent_to_chord (hc : ContDiff ℝ 1 γ) (hp : ∀ t, γ (t+1) = γ t + w)
     (hr : ∀ t, deriv γ t ≠ 0)
     {r : ℝ} (hr' : 0 < r) (hs : ∀ t s : ℝ, 0 < s → s ≤ r → γ (t+s) ≠ γ t) :
@@ -64,7 +72,7 @@ theorem tangent_to_chord (hc : ContDiff ℝ 1 γ) (hp : ∀ t, γ (t+1) = γ t +
         (direction_cont (hc.continuous_deriv le_rfl) hr)) = windMap (sampleCircle g cg) := by
   let H : ℝ → ℝ → ℂ := fun s t ↦ meanVelocity γ (s*r) t
   have cn : Continuous (Function.uncurry H) :=
-    (meanVelocity_cont hc).comp (show Continuous (fun p : ℝ × ℝ ↦ (p.1*r,p.2)) by fun_prop)
+    scaled_cont (meanVelocity_cont hc) r
   have hn (s : ℝ) (h : s ∈ Set.Icc (0:ℝ) 1) (t : ℝ) : H s t ≠ 0 := by
     rcases h.1.eq_or_lt with h0|h0
     · simpa [H,← h0,meanVelocity_zero] using hr t
@@ -75,7 +83,7 @@ theorem tangent_to_chord (hc : ContDiff ℝ 1 γ) (hp : ∀ t, γ (t+1) = γ t +
     exact hs t _ (mul_pos h0 hr') (mul_le_of_le_one_left hr'.le h.2) (sub_eq_zero.mp e.symm)
   have hn' (t : ℝ) : meanVelocity γ r t ≠ 0 := by simpa [H] using hn 1 (by simp) t
   refine ⟨_, direction_cont (show Continuous (meanVelocity γ r) from
-    (meanVelocity_cont hc).comp (continuous_const.prodMk continuous_id)) hn', fun t ↦ ⟨_,rfl⟩, ?_⟩
+    slice_cont (meanVelocity_cont hc) r) hn', fun t ↦ ⟨_,rfl⟩, ?_⟩
   apply chord_wind H cn (fun _ _ ↦ mean_period hc hp _ _) hn
   · intro t; simp [H,meanVelocity_zero]
   · intro t; simp [H]
