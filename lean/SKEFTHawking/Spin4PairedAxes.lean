@@ -18,6 +18,8 @@ noncomputable section
 def copyAxes (b : Bool) : Fin 4 ↪ Axis :=
   ⟨fun j ↦ (j.castSucc,b), fun _ _ h ↦ Fin.castSucc_injective _ (congrArg Prod.fst h)⟩
 
+private theorem copyAxes_apply (b : Bool) (i : Fin 4) : copyAxes b i = (i.castSucc, b) := rfl
+
 def doubled (r : Turn) (a : ℝ) : Matrix Axis Axis ℝ :=
   generator (copyAxes false) r + a • generator (copyAxes true) r
 
@@ -27,12 +29,12 @@ theorem doubled_entry (r : Turn) (i j : Fin 4) (b c : Bool) :
     doubled r 1 (copyAxes b i) (copyAxes c j) =
       if b = c then deriv (orbit r (Pi.single j 1)) 0 i else 0 := by
   cases b <;> cases c <;>
-    simp [doubled,generator,copyAxes,Matrix.sum_apply,Matrix.single_apply,ite_and]
+    simp [doubled,generator,copyAxes_apply,Matrix.sum_apply,Matrix.single_apply,ite_and]
 
 theorem doubled_padding (r : Turn) (b : Bool) (x : Axis) :
     doubled r 1 (Fin.last 4,b) x = 0 ∧ doubled r 1 x (Fin.last 4,b) = 0 := by
   have hn (i : Fin 4) : i.castSucc ≠ (4 : Fin 5) := by fin_cases i <;> decide
-  simp [doubled,generator,copyAxes,Matrix.sum_apply,hn]
+  simp [doubled,generator,copyAxes_apply,Matrix.sum_apply,hn]
 
 theorem doubled_skew (r : Turn) (a : ℝ) (x y : Axis) :
     doubled r a x y = -doubled r a y x := by
@@ -45,7 +47,7 @@ theorem doubled_commutes (r : Turn) : Commute (doubled r 1) polarization := by
   intro i j _
   rw [anomalous_zero_iff]
   cases r <;> simp [doubled,generator_leftI,generator_rightI,generator_leftJ,generator_rightJ,
-    planeRotation,Matrix.single_apply,copyAxes]
+    planeRotation,Matrix.single_apply,copyAxes_apply]
 
 theorem left_commutes_iff (a : ℝ) :
     Commute (doubled .leftI a) polarization ↔ a = 1 := by
@@ -53,7 +55,7 @@ theorem left_commutes_iff (a : ℝ) :
   · intro h
     have he := ((anomalous_zero_iff _ _ _).mp
       ((commutes_iff_anomalous_zero (doubled_skew .leftI a)).mp h 0 1 (by decide))).1
-    simp +decide [doubled,generator_leftI,planeRotation,copyAxes] at he
+    simp +decide [doubled,generator_leftI,planeRotation,copyAxes_apply] at he
     simpa [eq_comm] using he
   · rintro rfl; exact doubled_commutes _
 

@@ -69,6 +69,7 @@ theorem compactsIn_iUnion_absorb (hmono : ∀ n, W n ⊆ W (n + 1)) (hopen : ∀
 
 /-! ## §2. Exhaustion of the compactly-supported cohomology `Hᵏ_c(Wu)` -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **CSC exhaustion (surjectivity)**: every class of `Hᵏ_c(⋃ i, W i)` is the `cscOpenMonotone`
 extension of a class of some stage `Hᵏ_c(W n)` — its `K`-stage compact is absorbed into a stage. -/
 theorem cscOpen_iUnion_exhaust (hmono : ∀ n, W n ⊆ W (n + 1)) (hopen : ∀ n, IsOpen (W n))
