@@ -80,6 +80,7 @@ from pathlib import Path
 from typing import Callable, Iterable
 
 import validate_helpers as _H
+import lean_dep_store as store
 from validation import _config as _cfg
 from validation._registry import CheckResult, Detail
 
@@ -218,6 +219,16 @@ def lean_source_fingerprint() -> str:
         tree_fingerprint(lean / "SKEFTHawking", "**/*.lean"),
         files_fingerprint([lean / "SKEFTHawking.lean"]),
     )
+
+
+def lean_snapshot_fingerprint() -> str:
+    """Byte fingerprint of graph inputs, including corruption under an unchanged manifest."""
+    logical = _H.PROJECT_ROOT / "lean" / "lean_deps.json"
+    artifact = store.storage_path(logical)
+    paths = [artifact, logical.with_suffix(".json.hash")]
+    if artifact != logical:
+        paths.extend(sorted(artifact.parent.glob("*.jsonl")))
+    return files_fingerprint(paths)
 
 
 def toolchain_pin_fingerprint() -> str:

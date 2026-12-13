@@ -122,7 +122,7 @@ OPEN hypotheses. **It does not see a theorem that is proved but content-free**, 
 absence from the frontier says nothing about whether its backing is substantive.
 
 ⚠️ **`lean_local_search` returns EMPTY for declarations that exist and are built**, silently.
-Never report a declaration as absent on that basis; `lean/lean_deps.json` is the authority.
+Never report a declaration as absent on that basis; the verified dependency shards indexed by `lean/lean_deps_shards/manifest.json` is the authority.
 
 Emit superseded backing as an **advisory** finding, never a blocker — the prose is not false,
 and a bundle is never held back for modesty. But say it, because the strengthening is free.

@@ -253,6 +253,7 @@ Nothing else belongs here.
 | `scripts/kmm_n3_bfs.py` | KMM base-case (𝕊₃) BFS + the constant N₃ — reference computation. |
 | `scripts/kmm_zomega_reference_oracle.py` | ℤ[ω] reference oracle for the KMM Clifford+T exact-synthesis Lean formalization. |
 | `scripts/last_modified.py` | last_modified.py — freshness propagation for graph nodes (Phase 5v Wave 10b) |
+| `scripts/lean_dep_store.py` | Read and publish the canonical Lean dependency graph as verified text shards. |
 | `scripts/lean_slots/__init__.py` | ADR-008 shared Lean slot control plane. |
 | `scripts/lean_slots/claude_config.py` | Claude MCP configuration for the ADR-008 slot endpoints (spec P4-1..P4-3). |
 | `scripts/lean_slots/cli.py` | Command-line contract for the ADR-008 Lean slot controller. |
@@ -318,6 +319,7 @@ Nothing else belongs here.
 | `scripts/system2_register.py` | System-2 dev-process findings register + consolidator (spec 6.2/6.3/A.4). |
 | `scripts/test_helpers.py` | test_helpers.py — isolated-state context managers for Wave 10 modules. |
 | `scripts/test_pseudofermion_convention.py` | Empirical test: Pfaffian RHMC pseudofermion convention. |
+| `scripts/tests/test_lean_dep_store.py` | Small mandatory failure/concurrency controls for sharded graph storage. |
 | `scripts/tests/test_verify_generated.py` | Regression tests for read-only generated artifact parity. |
 | `scripts/update_counts.py` | Generate counts.json — the single source of truth for all project counts. Re-runs the `extract_lean_deps.py` extraction first when the Lean source hashes have changed. |
 | `scripts/validate.py` | SK-EFT Hawking Project — Cross-Layer Validation Suite |

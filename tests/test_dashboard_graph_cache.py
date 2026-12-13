@@ -110,6 +110,35 @@ class TestTheCacheStillCaches:
     """Non-vacuity in the other direction: a key that never matches would pass
     every test above and make the cache useless."""
 
+    def test_cold_lean_snapshot_tracks_data_but_not_coordination(self, tmp_path, monkeypatch):
+        from lean_dep_store import BUCKETS, MANIFEST, SHARD_DIR, coordination_lock_path, read, write
+
+        tmp_path = tmp_path.resolve()
+        graph = tmp_path / "lean" / "lean_deps.json"
+        graph.parent.mkdir()
+        directory = graph.parent / SHARD_DIR
+        fingerprint = "a" * 64
+        snapshot = [{"name": "test", "module": "Fixture", "kind": "theorem"}]
+        write(graph, snapshot, source_fingerprint=fingerprint)
+
+        # Use an independent fresh lock while leaving the production lock logic
+        # intact; this also avoids deleting any shared lock inode.
+        import lean_dep_store as store
+        lock = tmp_path / coordination_lock_path(directory).name
+        monkeypatch.setattr(store, "coordination_lock_path", lambda _: lock)
+        monkeypatch.setattr(pd, "coordination_lock_path", lambda _: lock)
+        monkeypatch.setattr(pd, "PROJECT_ROOT", tmp_path)
+        monkeypatch.setattr(pd, "_READ_SET", {"paths": None, "dirs": None})
+        assert not lock.exists()
+        with pd._record_build_reads():
+            assert read(graph) == snapshot
+        assert lock.exists()
+        watched = {p for p in pd._READ_SET["paths"] if Path(p).is_relative_to(tmp_path.resolve())}
+        assert watched == {
+            str(directory / MANIFEST), str(graph.with_suffix(".json.hash")),
+            *(str(directory / f"{b}.jsonl") for b in BUCKETS),
+        }
+
     def test_an_unchanged_tree_keeps_the_key_stable(self, warmed, tmp_path, monkeypatch):
         assert pd._graph_fingerprint() == pd._graph_fingerprint()
 

@@ -199,7 +199,7 @@ A recurring failure mode is a check telling you to run a script that cannot fix 
 | `freshness_stale` | `check_bundle_source_freshness.py` | `bundle_readiness.py` (deliberately — two writers made `validate.py` non-idempotent) |
 | `apex_theorems` | a human, under ADR-010 §D5a's per-bundle context review | any script |
 | `docs/counts.json` / `counts.tex` | `update_counts.py` | — |
-| `lean/lean_deps.json` + `.hash` | `extract_lean_deps.py` | — |
+| `lean/lean_deps_shards/manifest.json` and shards + source fingerprint | `extract_lean_deps.py` | — |
 | `human_verified_date`, `human_verified_notes` in `src/core/provenance.py` | **`src/core/provenance_writer.set_human_verified`** — the only per-entry writer | the dashboard directly; `wave2_flip_provenance.py` directly |
 
 ⚠️ **`stage13_review_kind` has a READER that resolves it without a writer, and that asymmetry

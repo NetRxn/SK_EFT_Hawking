@@ -27,7 +27,7 @@ flowchart TB
     RM["① ROADMAP<br/>docs/roadmaps/PhaseNX_Roadmap.md<br/>hand-written · nothing validates it"]
     GOAL["② DEV LOOP<br/>/goal + skeft-qa harness<br/>hooks fail-open except egress"]
     LEAN["③ LEAN<br/>MCP loop → lake build → Aristotle fallback"]
-    EXT["④ EXTRACTION<br/>ExtractDeps.lean → lean_deps.json<br/>THE chokepoint"]
+    EXT["④ EXTRACTION<br/>ExtractDeps.lean → dependency graph shards<br/>THE chokepoint"]
     VAL["⑤ VALIDATION<br/>validate.py + validation/checks/"]
     GRAPH["⑥ GRAPH + ATLAS<br/>build_graph.py · atlas_view.py"]
     PAPER["⑦ AUTHORING<br/>bundle lift · figures · tables"]
@@ -52,7 +52,7 @@ flowchart TB
 ```
 
 **The one structural fact worth internalising:** ④ is a chokepoint. Everything quantitative
-downstream — counts, the atlas, the graph, the frontier — derives from `lean/lean_deps.json`.
+downstream — counts, the atlas, the graph, the frontier — derives from `lean/lean_deps_shards/manifest.json`.
 Below that node drift is structurally impossible. Above it, every hand-maintained registry is
 a surface that can rot, and this map's job is to say which ones are gated.
 
@@ -147,7 +147,7 @@ expected outcome, not a failure.
   than the whole library. As written it can only ever be vacuous or hostile to partial fills.
 - The real safety check is `kernel_pure`, and it is correctly built: computed over **target
   decls only** from the `sorryAx` primitive in `axiom_deps_core` — scoped right, and
-  toolchain-independent. The gauntlet regenerates `lean_deps.json` before judging it, and a
+  toolchain-independent. The gauntlet regenerates the dependency graph shards before judging it, and a
   refresh that raises sets `kernel_pure = False` rather than falling through to a stale read.
 
 ### Live gap

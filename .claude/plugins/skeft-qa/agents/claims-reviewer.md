@@ -69,7 +69,7 @@ You are a sentence-level physics paper claims reviewer for the SK-EFT Hawking pr
 2. `src/core/provenance.py` — `PARAMETER_PROVENANCE` and `PAPER_DEPENDENCIES`
 3. `src/core/citations.py` — `CITATION_REGISTRY`
 4. `src/core/constants.py` — `AXIOM_METADATA`, `HYPOTHESIS_REGISTRY`, `EXPERIMENTS`, `ARISTOTLE_THEOREMS`
-5. `lean/lean_deps.json` — live Lean declaration registry (always populated; used for Class TN theorem-name lookup)
+5. `lean/lean_deps_shards/manifest.json` and its shards — live Lean declaration registry (always populated; used for Class TN theorem-name lookup)
 6. The paper's `.tex`: `papers/<paper>/paper_draft.tex`
 7. Any prior review at `papers/<paper>/claims_review.json` (for reconciliation — §5 below)
 
@@ -288,13 +288,15 @@ Maps to **Gate 9** + relevant downstream gate (e.g., Gate 4 ComputationCorrectne
 - Inside `\begin{lstlisting}[language=Lean]` ... `\end{lstlisting}` blocks: scan for bare `<Module>.<Symbol>` tokens
 - Inline plaintext `Module.Symbol` (heuristic; confirm only if `Module` is a known SK-EFT module)
 
-**Lookup.** Load `lean/lean_deps.json` as an index: `{(module, name): decl_data}`. For each reference, check if the module + name pair exists. If not, FAIL.
+**Lookup.** Read the verified dependency snapshot by its logical path as an index: `{(module, name): decl_data}`. For each reference, check if the module + name pair exists. If not, FAIL.
 
 **Implementation via Bash.**
 ```bash
 python3 -c "
 import json
-deps = json.load(open('lean/lean_deps.json'))
+from pathlib import Path
+from scripts.lean_dep_store import read
+deps = read(Path('lean/lean_deps.json'))
 # deps is a list of decl dicts with 'name' (fully qualified) and 'module' fields
 idx = set()
 for d in deps:

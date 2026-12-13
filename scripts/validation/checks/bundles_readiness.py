@@ -11,6 +11,11 @@ iteration as well as submission.
 """
 from __future__ import annotations
 
+if (__package__ or '').startswith('scripts.'):
+    from scripts import lean_dep_store as store
+else:
+    import lean_dep_store as store
+
 from validation._tex import _EM_DASH_RE, abstract_plain_text, declared_abstract_ceiling
 
 import ast
@@ -994,7 +999,7 @@ def _declarations_by_module() -> dict[str, frozenset[str]]:
     """
     path = _H.PROJECT_ROOT / "lean" / "lean_deps.json"
     try:
-        decls = json.loads(path.read_text())
+        decls = store.read(path)
     except (OSError, json.JSONDecodeError):
         return {}
     owners: dict[str, set[str]] = {}
@@ -1017,7 +1022,7 @@ def _declarations_by_module() -> dict[str, frozenset[str]]:
 def _build_modules() -> frozenset[str]:
     """Every module name present in the Lean build, per `lean_deps.json`."""
     try:
-        decls = json.loads((_H.PROJECT_ROOT / "lean" / "lean_deps.json").read_text())
+        decls = store.read(_H.PROJECT_ROOT / "lean" / "lean_deps.json")
     except (OSError, json.JSONDecodeError):
         return frozenset()
     return frozenset(d["module"] for d in decls
@@ -3425,8 +3430,7 @@ def check_apex_theorem_claims_grounded() -> CheckResult:
             "roster", False, _roster_err)])
 
     try:
-        records = json.loads(
-            (_H.PROJECT_ROOT / "lean" / "lean_deps.json").read_text())
+        records = store.read(_H.PROJECT_ROOT / "lean" / "lean_deps.json")
     except (OSError, json.JSONDecodeError) as exc:
         return CheckResult(passed=False, measured=False, details=[Detail(
             "lean_deps", False,

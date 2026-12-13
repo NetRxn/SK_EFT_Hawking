@@ -31,7 +31,7 @@ one per slot; **only ever touch your own slot.**
   `sorry` (absolute path) → `lean_goal` at the `sorry` → `lean_multi_attempt` 4–6 candidates → write
   the winner → repeat. `lean_goal` = "no goals" ⟹ drop the `sorry`. Search before prove:
   `lean_local_search` first, then the rate-limited remote searches.
-  ⚠️ **`lean/lean_deps.json` is the build authority; a search miss is not evidence of absence.**
+  ⚠️ **the verified dependency shards indexed by `lean/lean_deps_shards/manifest.json` are the build authority; a search miss is not evidence of absence.**
   Confirm every negative there before anything rests on it. `lean_local_search`'s declaration scan
   matched only names followed by a space or colon, so a declaration whose signature begins on the
   next line — its name ending the line — was invisible. A second bug made a **fully-qualified name**
@@ -79,7 +79,7 @@ finishing a big coherent chunk beats stopping after one brick (fewer, bigger tur
 it well):
 - **PROVED nodes** = existing assets — **reuse, never re-prove** (with `lean_local_search`; the "search
   before build" lesson). ⚠️ This is where a search miss costs most: an empty result reads as
-  "nothing to reuse" and sends you to re-prove what already exists. Check `lean/lean_deps.json`
+  "nothing to reuse" and sends you to re-prove what already exists. Check the verified dependency shards indexed by `lean/lean_deps_shards/manifest.json`
   before accepting one.
 - any of your sub-goals that are **open frontier** nodes → do the **highest-`frontier_impact`** ones first
   (they unblock the most of the rest of your block).

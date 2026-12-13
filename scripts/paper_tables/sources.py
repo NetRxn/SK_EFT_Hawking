@@ -349,16 +349,16 @@ def lean_module_summary(modules: list[str],
 
     Plus a terminal 'Total' row summing across the selected modules.
     """
-    import json as _json
+    from scripts import lean_dep_store as store
     from src.core.constants import ARISTOTLE_THEOREMS
     from validate_helpers import autogen_index as _autogen_index
 
     lean_deps_path = PROJECT_ROOT / "lean" / "lean_deps.json"
     data = []
-    if lean_deps_path.exists():
+    if store.present(lean_deps_path):
         try:
-            data = _json.loads(lean_deps_path.read_text())
-        except Exception:
+            data = store.read(lean_deps_path)
+        except (OSError, ValueError):
             data = []
 
     # `kind == "theorem"` includes Lean's OWN products — `.eq_1`, `.sizeOf_spec`,

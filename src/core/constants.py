@@ -2966,7 +2966,7 @@ NATIVE_DECIDE_DECL_CLOSURE_CEILING = 520  # #281 removed five Ising closure entr
 #: hypothesis. Its draft §"Kernel purity made uniform" documents the elimination. That
 #: is the target state for every row below.
 NATIVE_DECIDE_BUNDLE_DEBT = {
-    "D4": 19,   # IsingBraiding 17, FigureEightKnot 2 — the audit's D-5 "D4's headline results"
+    "D4": 18,   # IsingBraiding 16, FigureEightKnot 2 — the audit's D-5 "D4's headline results"
     "F": 3,     # FigureEightKnot 2, IsingBraiding 1 (inherited from D4's substrate)
     "I2": 1,    # FibonacciMTC 1
 }

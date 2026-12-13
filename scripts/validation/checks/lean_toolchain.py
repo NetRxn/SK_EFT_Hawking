@@ -774,8 +774,9 @@ _DOCSTRING_BLOCK_RE = re.compile(r"/-[-!]?(.*?)-/", re.DOTALL)
 @_memo.memoize_check(
     "lean_docstring_refs_resolve",
     lambda: _memo.memo_key(_memo.lean_source_fingerprint(),
+                           _memo.lean_snapshot_fingerprint(),
                            _memo.toolchain_pin_fingerprint()),
-    "Lean sources and the Mathlib pin",
+    "Lean sources, dependency snapshot and the Mathlib pin",
 )
 def check_lean_docstring_refs_resolve() -> CheckResult:
     """Flag Lean docstrings naming a project declaration that does not exist.

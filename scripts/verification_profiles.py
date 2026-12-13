@@ -19,6 +19,7 @@ _INPUTS = {
     "frontend": (
         "scripts/templates/*", "scripts/provenance_dashboard.py", "scripts/dashboard_*.py",
         "scripts/datastar_*.py", "scripts/build_graph.py", "scripts/extract_lean_deps.py",
+        "scripts/lean_dep_store.py",
         "scripts/graph_integrity.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
         "scripts/sentence_findings.py", "scripts/sentence_state.py", "scripts/verification_state.py",
         "src/core/citations.py", "src/core/constants.py", "src/core/formulas.py",
@@ -106,6 +107,7 @@ _GRAPH_DATA = {"lean/lean_deps.json", "lean/atlas_view.json", "docs/ATLAS_HEATMA
 _GRAPH_CODE = {"scripts/atlas_view.py", "scripts/atlas_heatmap.py", "scripts/export_web_atlas.py",
                "scripts/graph_integrity.py", "scripts/build_graph.py", "src/core/constants.py",
                "scripts/validate_helpers.py", "scripts/validation/checks/graph_atlas.py"}
+_GRAPH_READONLY_CLIS = {"scripts/audit_hypothesis_dependents.py", "scripts/count_theorem_reuse.py"}
 _GRAPH_CONSUMERS = {
     "tests/test_graph_integrity.py", "tests/test_atlas_view.py",
     "tests/test_graph_dashboard.py", "tests/test_web_export_atlas.py", "tests/test_d5_graph_atlas.py",
@@ -114,7 +116,7 @@ _GRAPH_BROWSER = {"tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py"}
 _TRUST_RATCHET = ("tests/test_ratchets_have_zero_headroom.py::TestRatchetsHaveZeroHeadroom"
                   "::test_population_equals_ceiling[native_decide_regression]")
 _COUNTS = {"docs/counts.json", "docs/counts.tex", "scripts/update_counts.py"}
-_EXTRACTOR = {"scripts/extract_lean_deps.py", "lean/SKEFTHawking/ExtractDeps.lean",
+_EXTRACTOR = {"scripts/extract_lean_deps.py", "scripts/lean_dep_store.py", "lean/SKEFTHawking/ExtractDeps.lean",
               "lean/SKEFTHawking/AxiomClosure.lean"}
 
 
@@ -128,7 +130,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     notices = []
     full_python = check_collection = False
     force_notebooks = "notebooks" in active
-    paths = set(paths)
+    # Treat the exact tracked storage members as the original logical graph.
+    graph_members = {"lean/lean_deps_shards/manifest.json"} | {
+        f"lean/lean_deps_shards/{b}.jsonl" for b in "0123456789abcdef"
+    }
+    paths = {"lean/lean_deps.json" if path in graph_members else path for path in paths}
     review = []
     controls = []
     reasons = set()
@@ -198,6 +204,10 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                 if path.startswith("docs/adrs/"):
                     active.add("architecture")
                 continue
+            if path in _GRAPH_READONLY_CLIS:
+                tests.add("scripts/tests/test_lean_dep_store.py")
+                checks.update(("architecture_inventory_fresh", "module_census_fresh"))
+                continue
             if path in _COUNTS:
                 checks.update(("counts_fresh", "theorem_census_agrees"))
                 if path.startswith("scripts/"):
@@ -208,6 +218,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
             if path in _EXTRACTOR:
                 active.add("lean-deep")
                 tests.add("tests/test_extraction_scope_hash.py::TestExtractionScopeHash")
+                if path == "scripts/lean_dep_store.py":
+                    active.add("frontend")
+                    tests.add("scripts/tests/test_lean_dep_store.py")
                 if path.startswith("scripts/"):
                     checks.update(("architecture_inventory_fresh", "module_census_fresh"))
                 continue

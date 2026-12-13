@@ -30,6 +30,11 @@ Usage:
 import argparse
 import hashlib
 import json
+
+if __package__:
+    from . import lean_dep_store as store
+else:
+    import lean_dep_store as store
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -54,12 +59,11 @@ def load_deps() -> list:
     """lean_deps.json is expensive to regenerate — tolerate its absence
     (family_edges just ships empty) rather than failing the export."""
     path = ROOT / "lean" / "lean_deps.json"
-    if not path.exists():
+    if not store.present(path):
         print("WARN: lean/lean_deps.json missing — family_edges will be empty",
               file=sys.stderr)
         return []
-    with open(path) as f:
-        return json.load(f)
+    return store.read(path)
 
 
 MIN_FAMILY_SIZE = 10  # smaller top-level modules roll into "(other)"
