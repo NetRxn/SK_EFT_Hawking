@@ -883,6 +883,14 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    power-domain statement back into the amplitude domain, which is the shape this fork bans.
    backing: `unsigned_saturation_characterization_false`, `filteredSNR_neg_matched_eq_neg_budget`, `power_unsigned_characterization_false`, `powerSNR_smul_eq_budget_sq`
 
+46. `whole-seam-weld-excludes-proper-attachment` [structural_forcing]
+   An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole
+   seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. False. A free sphere
+   point in the collar would acquire a Euclidean five-chart despite vanishing local homology. Thus
+   whole-seam coverage makes the attaching set clopen in the connected sphere. This leaves an interior weld
+   with separate rim charts open.
+   backing: `free_outside`, `full_sphere`
+
 -/
 import SKEFTHawking.BordismGroup
 import SKEFTHawking.CharSurfacePDBundled
@@ -917,6 +925,7 @@ import SKEFTHawking.PinPlusRegularitySeparation
 import SKEFTHawking.PinPlusRegularitySeparationCarrier
 import SKEFTHawking.PinPlusResidualGate
 import SKEFTHawking.PinPlusRoundThirteenGate
+import SKEFTHawking.PinPlusSeamRim
 import SKEFTHawking.PinPlusTaylorConventionNoGo
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairCore
 import SKEFTHawking.PinPlusTraceCapstoneCollarPairFace
@@ -1306,5 +1315,11 @@ alias nogo_power_unsigned_characterization_false := SKEFTHawking.Detection.power
 
 /-- NO-GO [`6eb-unsigned-matched-saturation-characterization`] — do NOT re-derive. FALSE: Matched-filter saturation may be characterized WITHOUT a sign condition: `filteredSNR V T s h = matchedBudget S0 T s` iff `h` is a.e. Backing refutation: `SKEFTHawking.Detection.powerSNR_smul_eq_budget_sq`. -/
 alias nogo_powerSNR_smul_eq_budget_sq := SKEFTHawking.Detection.powerSNR_smul_eq_budget_sq
+
+/-- NO-GO [`whole-seam-weld-excludes-proper-attachment`] — do NOT re-derive. FALSE: An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. Backing refutation: `SKEFTHawking.PinPlusSeamRim.free_outside`. -/
+alias nogo_free_outside := SKEFTHawking.PinPlusSeamRim.free_outside
+
+/-- NO-GO [`whole-seam-weld-excludes-proper-attachment`] — do NOT re-derive. FALSE: An open welded collar modeled on a boundaryless four-manifold times an open interval can cover the whole seam of a nonempty proper closed attachment in the boundary sphere of the five-disk. Backing refutation: `SKEFTHawking.PinPlusSeamRim.full_sphere`. -/
+alias nogo_full_sphere := SKEFTHawking.PinPlusSeamRim.full_sphere
 
 end SKEFTHawking.KernelNoGos

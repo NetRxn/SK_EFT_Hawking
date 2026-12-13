@@ -5285,6 +5285,23 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             "this fork bans.",
         'memory': None,
     },
+    'whole-seam-weld-excludes-proper-attachment': {
+        'fork_id': 'whole-seam-weld-excludes-proper-attachment',
+        'backing_theorems': [
+            'SKEFTHawking.PinPlusSeamRim.free_outside',
+            'SKEFTHawking.PinPlusSeamRim.full_sphere',
+        ],
+        'nogo_kind': 'structural_forcing',
+        'false_statement': (
+            'An open welded collar modeled on a boundaryless four-manifold times an open '
+            'interval can cover the whole seam of a nonempty proper closed attachment in '
+            'the boundary sphere of the five-disk. False. A free sphere point in the collar '
+            'would acquire a Euclidean five-chart despite vanishing local homology. Thus '
+            'whole-seam coverage makes the attaching set clopen in the connected sphere. '
+            'This leaves an interior weld with separate rim charts open.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7664959959',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
