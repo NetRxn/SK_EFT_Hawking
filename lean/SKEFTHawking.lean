@@ -5151,6 +5151,15 @@ import SKEFTHawking.SignCoverSection
 import SKEFTHawking.SurfaceSheetCocycle
 import SKEFTHawking.SurfaceGaugeUniqueness
 import SKEFTHawking.SurfaceGaugeClassification
+import SKEFTHawking.TorusProductChart
+import SKEFTHawking.SurfacePlaneRotor
+import SKEFTHawking.TorusProductForm
+import SKEFTHawking.SurfaceFrameTransport
+import SKEFTHawking.TorusWindingCoordinates
+import SKEFTHawking.TorusProductLift
+import SKEFTHawking.TorusNormalReference
+import SKEFTHawking.SurfaceFrameClosing
+import SKEFTHawking.TorusFrameSelection
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
