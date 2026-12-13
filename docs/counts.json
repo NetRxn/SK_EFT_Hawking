@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-12T22:37:18.767464",
+  "generated": "2026-12-12T22:42:08.726054",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 47574,
-    "theorems_total": 26237,
-    "theorems_substantive": 26211,
+    "total_declarations": 47571,
+    "theorems_total": 26234,
+    "theorems_substantive": 26208,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 26144,
+    "theorems_kernel_substantive": 26141,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,

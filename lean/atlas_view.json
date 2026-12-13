@@ -7972,7 +7972,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.dirac_conjugation_offDiagonal",
@@ -8035,7 +8035,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.ADW.Spin4VectorCarrier.quaternionBlocks_stable",
@@ -8044,7 +8044,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.ADW.auxiliaryDegree_eq_degree",
@@ -82621,24 +82621,6 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.KernelNoGos.nogo_quaternionBlocks_finrank",
-      "module": "SKEFTHawking.KernelNoGos",
-      "atlas_kind": "OBSTRUCTION",
-      "atlas_status": "OBSTRUCTION",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
-      "fqn": "SKEFTHawking.KernelNoGos.nogo_quaternionBlocks_stable",
-      "module": "SKEFTHawking.KernelNoGos",
-      "atlas_kind": "OBSTRUCTION",
-      "atlas_status": "OBSTRUCTION",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_reduce16to4_doubleBrown_shift",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
@@ -82775,15 +82757,6 @@
     },
     {
       "fqn": "SKEFTHawking.KernelNoGos.nogo_wAtt_mem_subspaceChains_range_phi",
-      "module": "SKEFTHawking.KernelNoGos",
-      "atlas_kind": "OBSTRUCTION",
-      "atlas_status": "OBSTRUCTION",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
-      "fqn": "SKEFTHawking.KernelNoGos.nogo_words_scale_identity",
       "module": "SKEFTHawking.KernelNoGos",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
@@ -241177,26 +241150,6 @@
       "false_statement": ""
     },
     {
-      "id": "SKEFTHawking.KernelNoGos.nogo_quaternionBlocks_finrank",
-      "module": "SKEFTHawking.KernelNoGos",
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": false,
-      "fork_id": null,
-      "nogo_kind": "",
-      "false_statement": ""
-    },
-    {
-      "id": "SKEFTHawking.KernelNoGos.nogo_quaternionBlocks_stable",
-      "module": "SKEFTHawking.KernelNoGos",
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": false,
-      "fork_id": null,
-      "nogo_kind": "",
-      "false_statement": ""
-    },
-    {
       "id": "SKEFTHawking.KernelNoGos.nogo_reduce16to4_doubleBrown_shift",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
@@ -241348,16 +241301,6 @@
     },
     {
       "id": "SKEFTHawking.KernelNoGos.nogo_wAtt_mem_subspaceChains_range_phi",
-      "module": "SKEFTHawking.KernelNoGos",
-      "frontier_impact": 0,
-      "kernel_pure": true,
-      "registered": false,
-      "fork_id": null,
-      "nogo_kind": "",
-      "false_statement": ""
-    },
-    {
-      "id": "SKEFTHawking.KernelNoGos.nogo_words_scale_identity",
       "module": "SKEFTHawking.KernelNoGos",
       "frontier_impact": 0,
       "kernel_pure": true,
@@ -242165,17 +242108,17 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26237,
+    "theorem_nodes": 26234,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 450,
+    "obstruction_nodes": 447,
     "registered_obstructions": 49,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 422,
+      "OBSTRUCTION:OBSTRUCTION": 419,
       "TRUE:PROVED": 25815,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
