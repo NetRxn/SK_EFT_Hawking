@@ -1,4 +1,6 @@
-import SKEFTHawking.AmbientClifford
+import Mathlib.Data.Real.Basic
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
+import Mathlib.Tactic.NormNum
 
 /-!
 # Linear independence from simultaneous sign eigenvalues
@@ -54,6 +56,9 @@ theorem simultaneous_independent {B I V : Type*} [AddCommGroup V] [Module ℝ V]
       rw [map_smul, hp d (Finset.mem_erase.mpr ⟨hdb, hds⟩), smul_zero])
       (fun h ↦ (h hb).elim), map_smul, hpb]
   rw [hsingle] at hz
-  exact (smul_eq_zero.mp hz).resolve_right (hnz b)
+  by_contra hg
+  have he := congrArg (fun w ↦ (g b)⁻¹ • w) hz
+  rw [inv_smul_smul₀ hg, smul_zero] at he
+  exact hnz b he
 
 end SKEFTHawking.AmbientPin

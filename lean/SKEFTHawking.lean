@@ -5174,6 +5174,10 @@ import SKEFTHawking.AmbientFaithful
 import SKEFTHawking.AmbientPositiveCocycle
 import SKEFTHawking.TorusCliffordReference
 import SKEFTHawking.TorusCliffordClosing
+import SKEFTHawking.AmbientOrthogonalLift
+import SKEFTHawking.AmbientPinCover
+import SKEFTHawking.EquatorialFrameProjection
+import SKEFTHawking.TorusFrameProjection
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector

@@ -5,8 +5,9 @@ import SKEFTHawking.AmbientFaithful
 
 Faithfulness identifies the unique Clifford elements over the matrix lifts
 on overlaps. They act by twisted conjugation, compose in chart order and
-have smooth real coordinates. This concerns the specified chart families.
-An intrinsic construction on arbitrary embedded surfaces remains open.
+have smooth real coordinates. Both supplied deck signs on the equatorial
+ℝP² in ℝP⁴ are realized. No preferred sign, intrinsic enhancement or
+ambient principal bundle reduction is derived.
 -/
 
 namespace SKEFTHawking.AmbientPin
