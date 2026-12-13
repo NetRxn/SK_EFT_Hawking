@@ -15,7 +15,9 @@ and H-2 supplies on the original representative, at every regularity.
 The weaker class-level reduction remains available. A sufficient condition
 allows replacement by an equal-class representative of no greater rank
 before asking for the surgery output. We do not construct such a replacement
-in general or infer smooth convergence.
+in general or infer smooth convergence. The doubling bordism does supply an
+actual rank drop for the example and for an opposite rank-one pair in the
+presence of an arbitrary additional summand.
 -/
 
 open scoped Manifold
@@ -112,8 +114,66 @@ theorem cancellingPair_zero :
 
 open PinPlusKTKernelSpinRoute PinPlusKTSurgeryTrace
 
+open BordismTheory
+
+/-- The same example has a concrete rank-drop datum through doubling.
+This weaker interface carries a vector and a tethered bordism, without
+requiring a circle realizing the vector on the starting surface. -/
+def pairDatum : AmbientSurgeryDatum prov (cancellingPair prov) := by
+  let a : StrMfd (pinPlusCharPairData prov).toTangentialData := ⟨rp4SM_k k, rp4CharPairK k⟩
+  letI := a.2.t2
+  exact fromForwardTrace (p := cancellingPair prov) (p' := ⟨emptySM, charPairBundledEmpty⟩)
+    (fun _ ↦ 1) (by change (fun _ : Fin 2 ↦ (1 : ZMod 2)) ≠ 0; decide)
+    (by change opposed.q (fun _ ↦ 1) = 0; decide) rfl
+    (doublingBordism a.1) (inferInstanceAs (T2Space (a.1.M × unitInterval)))
+    (negBorTethered prov a.2)
+
+/-- Adjoin an opposite pair to any representative. -/
+def padded (a p : StrMfd (pinPlusCharPairData prov).toTangentialData) :
+    StrMfd (pinPlusCharPairData prov).toTangentialData :=
+  ⟨(a.1.sum a.1).sum p.1, charPairBundledSumStr
+    (charPairBundledSumStr (charPairBundledRevStr a.2) a.2) p.2⟩
+
+/-- Keep the empty end of the doubling bordism and the unchanged summand. -/
+def residual (p : StrMfd (pinPlusCharPairData prov).toTangentialData) :
+    StrMfd (pinPlusCharPairData prov).toTangentialData :=
+  ⟨emptySM.sum p.1, charPairBundledSumStr charPairBundledEmpty p.2⟩
+
+/-- Equal vectors on the two opposite blocks, zero on the third. -/
+def diag (m n : ℕ) : Fin (m + m + n) → ZMod 2 :=
+  fun i ↦ Sum.elim (fun _ ↦ 1) (fun _ ↦ 0)
+    ((finSumFinEquiv : Fin (m + m) ⊕ Fin n ≃ _).symm i)
+
+theorem diag_ne {m n : ℕ} (hm : m = 1) : diag m n ≠ 0 := by
+  subst m
+  intro h
+  have he := congrFun h (finSumFinEquiv (Sum.inl (0 : Fin (1 + 1)) : Fin (1 + 1) ⊕ Fin n))
+  simp [diag] at he
+
+theorem diag_q {m n : ℕ} (A : Z4Quadratic (Fin m)) (B : Z4Quadratic (Fin n)) :
+    ((orthSum ((orthSum (neg A) A).reindex finSumFinEquiv) B).reindex finSumFinEquiv).q
+      (diag m n) = 0 := by
+  simp [reindex, orthSum, neg, diag]
+  exact B.q_zero
+
+/-- Remove any opposite rank-one pair using doubling on the first two
+summands and the cylinder on the third. The isotropic vector is supported
+on the cancelling pair. No condition on the remaining summand is needed. -/
+def cancelRankOne (a p : StrMfd (pinPlusCharPairData prov).toTangentialData)
+    (ha : a.2.n = 1) : AmbientSurgeryDatum prov (padded prov a p) := by
+  letI := a.2.t2
+  letI := p.2.t2
+  exact fromForwardTrace (p := padded prov a p) (p' := residual prov p)
+    (diag a.2.n p.2.n) (diag_ne ha) (diag_q a.2.q p.2.q)
+    (by change 0 + p.2.n + 2 = a.2.n + a.2.n + p.2.n; omega)
+    ((doublingBordism a.1).add (reflCylinder p.1))
+    (inferInstanceAs (T2Space ((a.1.M × unitInterval) ⊕ (p.1.M × unitInterval))))
+    (addBorTethered prov (negBorTethered prov a.2) (cylBorTethered prov p.2))
+
 /-- It suffices to find a representative of no greater rank with either
-empty enhancement or an output at a suitable class on that representative. -/
+rank zero or an output at a suitable class on that representative. This is
+an alternative formulation of the reduction target. Conversely, the existing
+rank induction supplies the rank-zero branch via `emptySigmaRep_of_surgeryReduces`. -/
 theorem surgery_of_normalization
     (h : ∀ p : StrMfd (pinPlusCharPairData prov).toTangentialData,
       charPairBrown prov (T2DataBordismGrp.mk (pinPlusCharPairData prov) p) = 0 →

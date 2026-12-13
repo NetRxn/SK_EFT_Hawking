@@ -5413,10 +5413,11 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ],
         'nogo_kind': 'refutation',
         'false_statement': (
-            'Every positive-rank Brown-zero representative admits one isotropic attaching '
-            'circle on its given characteristic surface. False. The reversed projective '
-            'witness plus the original requires both components, whereas a continuous '
-            'circle stays in one. This leaves reduction after a change of representative open.'
+            'Every positive-rank Brown-zero representative admits a single attaching circle '
+            'realizing a nonzero isotropic class on its given characteristic surface. False. '
+            'The reversed projective witness plus the original requires both components. '
+            'A continuous circle stays in one. The pair itself reduces by doubling. '
+            'General reduction after a change of representative remains open.'
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668216911',
     },
