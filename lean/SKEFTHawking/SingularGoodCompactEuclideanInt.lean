@@ -42,7 +42,7 @@ variable {X : TopCat}
 
 /-- The **image of an integral singular chain** `c` — the union of the images of its (finitely many)
 support simplices. The ℤ mirror of `SingularChainSupport.chainImage`. -/
-def chainImageInt {n : ℕ} (c : SingularChainInt X n) : Set ↑X :=
+noncomputable def chainImageInt {n : ℕ} (c : SingularChainInt X n) : Set ↑X :=
   ⋃ τ ∈ c.support, Set.range (X.toSSetObjEquivStd (op (SimplexCategory.mk n)) τ)
 
 /-- An integral singular chain has **compact image**: finitely many support simplices, each a
@@ -81,6 +81,7 @@ theorem exists_compact_boundary_avoidingInt [T2Space ↑X] [LocallyCompactSpace 
   refine ⟨C, hCcompact, hKC, mem_subspaceChainsInt_of_support (fun τ hτ x hx => ?_)⟩
   exact fun hxC => hCsub hxC ((mem_chainImageInt_iff _ x).mpr ⟨τ, hτ, hx⟩)
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`Hᵢ(M | K; ℤ)` direct-limit surjectivity** (Hatcher 3.27, step 3): every relative homology class
 `α ∈ Hₖ₊₁(M, M∖K; ℤ)` is the image, under the inclusion-of-pairs map `relInclInt`, of a class over a
 **compact neighbourhood** `C` of `K`. The ℤ mirror of

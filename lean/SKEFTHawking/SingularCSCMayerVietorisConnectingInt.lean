@@ -149,6 +149,7 @@ theorem legδInt_eq_enlarge (U V : Set ↑M) (hU : IsOpen U) (hV : IsOpen V) (N 
     (Subtype.coe_le_coe.mp (inf_le_inf hKULU hKVLV)) hLUKU hLVKV
     (relCohomSetCongrInt hcongr (N + 1) g)
 
+set_option backward.isDefEq.respectTransparency false in
 theorem legδInt_compat (U V : Set ↑M) (hU : IsOpen U) (hV : IsOpen V) (N : ℕ)
     (K K' : CompactsIn (U ∪ V)) (hKK' : K ≤ K') (g : cohomGWInt (U ∪ V) (N + 1) K) :
     legδInt U V hU hV N K' (cohomFWInt (U ∪ V) (N + 1) K K' hKK' g) = legδInt U V hU hV N K g := by

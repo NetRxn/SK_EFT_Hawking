@@ -43,6 +43,7 @@ namespace SKEFTHawking.SingularOpenDualityNatInt
 
 variable {X : TopCat} [T2Space ↑X]
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`D_W` naturality** with the integral compactly-supported extension `cscOpenMonotoneInt` (the `Δ`/`Σ`
 ladder squares of the integral PD `5`-lemma): `D_{W'} ∘ cscOpenMonotoneInt = homOfSubsetInt ∘ D_W`. -/
 theorem openDuality_cscOpenMonotoneInt {k m : ℕ} {W W' : Set ↑X} (hW : IsOpen W) (hW' : IsOpen W')

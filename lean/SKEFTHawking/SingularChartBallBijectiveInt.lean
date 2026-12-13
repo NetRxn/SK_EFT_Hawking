@@ -52,6 +52,7 @@ variable {X : TopCat}
 
 /-! ## §1. Naturality of `relInclInt` under `RelHomologyInt.map` and `excisionMapInt` -/
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Naturality of `relInclInt` under `RelHomologyInt.map`** (ℤ mirror of `relIncl_map`): an
 inclusion-of-pairs `relInclInt` commutes with any pair map `RelHomologyInt.map φ`. -/
 theorem relInclInt_map {Y : TopCat} (φ : C(↑X, ↑Y)) {S T : Set ↑X} (hST : S ⊆ T)
@@ -66,6 +67,7 @@ theorem relInclInt_map {Y : TopCat} (φ : C(↑X, ↑Y)) {S T : Set ↑X} (hST :
   rw [← relMapChainInt_comp, ← relMapChainInt_comp]
   congr 1
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **`excisionMapInt` is `RelHomologyInt.map (ambIncl B)`** (ℤ mirror of `excisionMap_eq_map`): both
 are the quotient of `chainIncl B = mapChainInt (ambIncl B)`. -/
 theorem excisionMapInt_eq_map (A B : Set ↑X) (n : ℕ) :
