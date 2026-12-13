@@ -294,7 +294,9 @@ Maps to **Gate 9** + relevant downstream gate (e.g., Gate 4 ComputationCorrectne
 ```bash
 python3 -c "
 import json
-deps = json.load(open('lean/lean_deps.json'))
+from pathlib import Path
+from scripts.lean_dep_store import read
+deps = read(Path('lean/lean_deps.json'))
 # deps is a list of decl dicts with 'name' (fully qualified) and 'module' fields
 idx = set()
 for d in deps:

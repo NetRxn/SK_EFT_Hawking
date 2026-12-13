@@ -114,7 +114,7 @@ _GRAPH_BROWSER = {"tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py"}
 _TRUST_RATCHET = ("tests/test_ratchets_have_zero_headroom.py::TestRatchetsHaveZeroHeadroom"
                   "::test_population_equals_ceiling[native_decide_regression]")
 _COUNTS = {"docs/counts.json", "docs/counts.tex", "scripts/update_counts.py"}
-_EXTRACTOR = {"scripts/extract_lean_deps.py", "lean/SKEFTHawking/ExtractDeps.lean",
+_EXTRACTOR = {"scripts/extract_lean_deps.py", "scripts/lean_dep_store.py", "lean/SKEFTHawking/ExtractDeps.lean",
               "lean/SKEFTHawking/AxiomClosure.lean"}
 
 
@@ -128,7 +128,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     notices = []
     full_python = check_collection = False
     force_notebooks = "notebooks" in active
-    paths = set(paths)
+    # Treat the exact tracked storage members as the original logical graph.
+    graph_members = {"lean/lean_deps_shards/manifest.json"} | {
+        f"lean/lean_deps_shards/{b}.jsonl" for b in "0123456789abcdef"
+    }
+    paths = {"lean/lean_deps.json" if path in graph_members else path for path in paths}
     review = []
     controls = []
     reasons = set()

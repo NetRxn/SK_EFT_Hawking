@@ -25,12 +25,14 @@ Usage:
     uv run python scripts/update_counts.py
 
     # Regenerate lean_deps.json first (if Lean files changed):
-    cd lean && lake env lean --run SKEFTHawking/ExtractDeps.lean > lean_deps.json
+    uv run python scripts/extract_lean_deps.py
     cd .. && uv run python scripts/update_counts.py
 """
 
 from collections import Counter
 import json
+
+import lean_dep_store as store
 import os
 import pathlib
 import re
@@ -159,12 +161,11 @@ def count_lean(deps_path: Path, preloaded: list | None = None) -> dict:
     """
     if preloaded is not None:
         data = preloaded
-    elif not deps_path.exists():
+    elif not store.present(deps_path):
         print(f"WARNING: {deps_path} not found. Run ExtractDeps.lean first.")
         return {"error": "lean_deps.json not found"}
     else:
-        with open(deps_path) as f:
-            data = json.load(f)
+        data = store.read(deps_path)
 
     # ⚠️ AUTHOR-WRITTEN ONLY, via the canonical resolver. This read
     # `[d for d in data if d["kind"] == "theorem"]` with NO autogen filter, so
@@ -660,7 +661,7 @@ def generate_tex(counts: dict, path: Path, deps: list | None = None,
         lines.append(f"\\newcommand{{\\dxiTheorems}}{{{d11_thms}}}")
         lines.append(f"\\newcommand{{\\dxiDefs}}{{{d11_defs}}}")
         try:
-            _deps = json.loads((LEAN_DIR / "lean_deps.json").read_text(encoding="utf-8"))
+            _deps = store.read(LEAN_DEPS)
             _names = {"SKEFTHawking." + m.replace("/", ".") for m in _D11_MODULES}
             _dt = sum(1 for e in _deps
                       if isinstance(e, dict) and e.get("module") in _names
@@ -806,10 +807,9 @@ def generate_tex(counts: dict, path: Path, deps: list | None = None,
     # Convention: kind == "theorem" grouped by full module name in
     # lean/lean_deps.json (identical to count_lean()'s theorem counting),
     # derived at generation time — never hardcoded values.
-    if deps is None and LEAN_DEPS.exists():
+    if deps is None and store.present(LEAN_DEPS):
         try:
-            with open(LEAN_DEPS) as f:
-                deps = json.load(f)
+            deps = store.read(LEAN_DEPS)
         except (OSError, json.JSONDecodeError):
             deps = None
     if deps:

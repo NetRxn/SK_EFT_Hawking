@@ -24,6 +24,8 @@ This module is import-safe (``build_atlas`` is pure given its inputs) and has a 
 """
 from __future__ import annotations
 
+import lean_dep_store as store
+
 import collections
 import json
 import re
@@ -367,12 +369,11 @@ def load_lean_deps_file() -> list[dict]:
     belongs to the CLI boundary, taken inside a function four call-frames deep. `main()`
     below converts it back at the boundary, where it is correct.
     """
-    if not LEAN_DEPS_PATH.exists():
+    if not store.present(LEAN_DEPS_PATH):
         raise FileNotFoundError(
             f"lean_deps.json not found at {LEAN_DEPS_PATH} — run extraction first "
             f"(`cd lean && lake build SKEFTHawking.ExtractDeps`).")
-    with open(LEAN_DEPS_PATH) as f:
-        return json.load(f)
+    return store.read(LEAN_DEPS_PATH)
 
 
 def main(argv: list[str] | None = None) -> int:

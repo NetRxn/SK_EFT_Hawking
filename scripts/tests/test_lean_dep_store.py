@@ -1,0 +1,93 @@
+"""Small mandatory failure/concurrency controls for sharded graph storage."""
+
+from concurrent.futures import ThreadPoolExecutor
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import lean_dep_store as store
+
+
+def row(name, module):
+    return {"name": name, "module": module, "kind": "theorem", "type": "∀ n, n = n"}
+
+
+class TestShardedGraph(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.legacy = Path(self.temp.name) / "lean_deps.json"
+        self.rows = [row("p", "SKEFTHawking.A"), row("q", "SKEFTHawking.B"), row("r", "SKEFTHawking.A")]
+        self.directory = self.legacy.parent / store.SHARD_DIR
+
+    def test_roundtrip_and_unchanged_shard_not_written(self):
+        store.write(self.legacy, self.rows)
+        self.assertEqual(store.read(self.legacy), self.rows)
+        self.assertEqual(store.canonical_bytes(self.legacy), store.serialize_deps(self.rows).encode())
+        filename = self.directory / (store._route(self.rows[0]["module"]) + ".jsonl")
+        changed = [self.rows[0], self.rows[1], row("renamed", "SKEFTHawking.C")]
+        store.write(self.legacy, changed)
+        self.assertEqual(store.read(self.legacy), changed)
+        stamp = {p: p.stat().st_mtime_ns for p in self.directory.iterdir()}
+        store.write(self.legacy, changed)
+        self.assertEqual({p: p.stat().st_mtime_ns for p in self.directory.iterdir()}, stamp)
+        self.assertTrue(filename.exists())
+
+    def test_missing_damage_and_cache_fallback_never_pass(self):
+        self.legacy.write_text("[]\n")
+        store.write(self.legacy, self.rows)
+        path = self.directory / (store._route(self.rows[0]["module"]) + ".jsonl")
+        path.write_bytes(path.read_bytes() + b" ")
+        with self.assertRaisesRegex(store.IntegrityError, "checksum mismatch"):
+            store.read(self.legacy)
+        path.unlink()
+        with self.assertRaisesRegex(store.IntegrityError, "Missing"):
+            store.read(self.legacy)
+        (self.directory / store.MANIFEST).unlink()
+        with self.assertRaises(store.IntegrityError):
+            store.read(self.legacy)
+
+    def _rewrite_shard(self, bucket, rows):
+        raw = b"".join(store._line(r) + b"\n" for r in rows)
+        (self.directory / f"{bucket}.jsonl").write_bytes(raw)
+        path = self.directory / store.MANIFEST
+        m = json.loads(path.read_bytes())
+        m["shards"][bucket] = {"sha256": store._sha(raw), "rows": len(rows)}
+        path.write_text(json.dumps(m))
+
+    def test_hash_valid_wrong_routing_duplicate_and_reorder(self):
+        one = self.rows[0]
+        mod2 = next(f"M{k}" for k in range(100) if store._route(f"M{k}") != store._route(one["module"]))
+        other = row("r", mod2)
+        store.write(self.legacy, [one, other])
+        b = store._route(mod2)
+        self._rewrite_shard(b, [one])
+        with self.assertRaisesRegex(store.IntegrityError, "misrouted"):
+            store.read(self.legacy)
+        self._rewrite_shard(b, [row("p", mod2)])
+        with self.assertRaisesRegex(store.IntegrityError, "across shards"):
+            store.read(self.legacy)
+        self._rewrite_shard(b, [other, row("q", mod2)])
+        with self.assertRaisesRegex(store.IntegrityError, "disordered"):
+            store.read(self.legacy)
+
+    def test_readers_never_observe_mixed_generations(self):
+        store.write(self.legacy, self.rows)
+        changed = [row("p1", "SKEFTHawking.A"), row("q1", "SKEFTHawking.B")]
+        def writer():
+            for i in range(20):
+                store.write(self.legacy, self.rows if i % 2 else changed)
+        def reader():
+            for _ in range(40):
+                self.assertIn(store.read(self.legacy), (self.rows, changed))
+        with ThreadPoolExecutor(max_workers=3) as workers:
+            jobs = [workers.submit(f) for f in (writer, reader, reader)]
+            for job in jobs:
+                job.result()
+
+
+if __name__ == "__main__":
+    unittest.main()

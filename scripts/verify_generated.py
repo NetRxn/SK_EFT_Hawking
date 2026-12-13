@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 import atlas_heatmap
 import atlas_view
 import extract_lean_deps
+import lean_dep_store as store
 import update_counts
 from validation.checks.freshness import _mapping_row_drift
 
@@ -27,8 +28,7 @@ def _require_fresh_snapshot() -> None:
         )
 
 
-def _declarations(raw: str) -> list[dict]:
-    rows = json.loads(raw)
+def _validate_rows(rows) -> list[dict]:
     if not isinstance(rows, list) or not rows or any(
         not isinstance(row, dict) or not all(
             isinstance(row.get(key), str) and row[key] for key in ("name", "module", "kind")
@@ -111,8 +111,9 @@ def _check_graph() -> None:
 
     # The extractor can emit compile warnings before its compact JSON array.
     start = result.stdout.find("[{")
-    rows = _declarations(result.stdout[start:] if start >= 0 else result.stdout)
-    _compare(extract_lean_deps.JSON_PATH, extract_lean_deps.serialize_deps(rows).encode("utf-8"))
+    rows = _validate_rows(json.loads(result.stdout[start:] if start >= 0 else result.stdout))
+    if store.canonical_bytes(extract_lean_deps.JSON_PATH) != store.serialize_deps(rows).encode("ascii"):
+        raise ValueError("lean_deps.json differs from the canonical generator output.")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -131,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
             _check_graph()
             print("Lean dependency graph matches.")
         if args.counts or args.atlas:
-            deps = _declarations(extract_lean_deps.JSON_PATH.read_text(encoding="utf-8"))
+            deps = _validate_rows(store.read(extract_lean_deps.JSON_PATH))
         if args.counts:
             _check_counts(deps)
             print("Counts JSON and TeX match.")

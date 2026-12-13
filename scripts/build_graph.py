@@ -25,6 +25,8 @@ Usage
 
 from __future__ import annotations
 
+import lean_dep_store as store
+
 import argparse
 import copy
 import functools
@@ -480,10 +482,10 @@ def _lean_ref_resolution_index() -> frozenset:
     ``lean_deps.json`` never spuriously downgrades every formula.
     """
     deps_path = PROJECT_ROOT / "lean" / "lean_deps.json"
-    if not deps_path.exists():
+    if not store.present(deps_path):
         return frozenset()
     try:
-        deps = json.loads(deps_path.read_text())
+        deps = store.read(deps_path)
     except (OSError, ValueError):
         return frozenset()
     forms: set[str] = set()

@@ -8,6 +8,8 @@ dependency edge twice. Read by sync.py (L3) and pre-commit-sync.sh (L2).
 Stdlib only. `--check` prints stale outputs and exits 1 if any are stale.
 """
 from __future__ import annotations
+
+import lean_dep_store as store
 import argparse
 import subprocess
 import sys
@@ -35,7 +37,7 @@ def _lean_deps_stale() -> bool:
     try:
         import extract_lean_deps as eld
         hp = LEAN / "lean_deps.json.hash"
-        if not (LEAN / "lean_deps.json").exists() or not hp.exists():
+        if not store.storage_path(LEAN / "lean_deps.json").is_file() or not hp.exists():
             return True
         return eld.compute_lean_hash() != hp.read_text().strip()
     except Exception:

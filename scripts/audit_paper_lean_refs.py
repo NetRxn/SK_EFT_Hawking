@@ -26,6 +26,8 @@ Codifies the `feedback_python_lean_refs_drift.md` memory pattern.
 """
 from __future__ import annotations
 
+import lean_dep_store as store
+
 import argparse
 import json
 import re
@@ -150,7 +152,7 @@ def _looks_like_lean_ident(token: str) -> bool:
 
 def load_lean_deps() -> dict:
     """Load lean_deps.json and build name → entry index."""
-    if not LEAN_DEPS_PATH.exists():
+    if not store.present(LEAN_DEPS_PATH):
         print(
             f"ERROR: {LEAN_DEPS_PATH} missing. Refresh via:\n"
             f"  cd lean && rm -rf .lake/build && lake build SKEFTHawking.ExtractDeps\n"
@@ -158,8 +160,7 @@ def load_lean_deps() -> dict:
             file=sys.stderr,
         )
         sys.exit(1)
-    with open(LEAN_DEPS_PATH) as f:
-        entries = json.load(f)
+    entries = store.read(LEAN_DEPS_PATH)
 
     by_name: dict[str, dict] = {}
     by_short: dict[str, list[dict]] = {}

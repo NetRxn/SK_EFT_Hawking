@@ -85,6 +85,8 @@ Usage
 """
 from __future__ import annotations
 
+import lean_dep_store as store
+
 import argparse
 import json
 import re
@@ -129,8 +131,7 @@ BUNDLE_EXTRA_LEAN_MODULES: dict[str, list[str]] = {}
 # ────────────────────────────────────────────────────────────────────────────
 
 def load_lean_deps() -> list[dict]:
-    with open(LEAN_DEPS_PATH, encoding="utf-8") as f:
-        return json.load(f)
+    return store.read(LEAN_DEPS_PATH)
 
 
 def resolve_theorem_modules(

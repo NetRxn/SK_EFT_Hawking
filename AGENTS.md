@@ -88,3 +88,13 @@ close and publication, follow the gates in `docs/WAVE_EXECUTION_PIPELINE.md`.
 ## Dispatch and recovery continuity
 
 Use [the Codex continuity contract](docs/dev-loops/CODEX_CONTINUITY.md) before dispatch and after interruption or compaction. Each assignment names its task/parent, scope, primary-checkout notebook path and writer, roadmap, candidate state and acceptance evidence. Workers read notebooks and report; they do not write the lead's notebook. A handoff snapshot never grants a lease or certifies completion. Reconcile changed source or authority before continuing. Use the existing remediation planner; do not create a second routing ledger.
+
+## Lean dependency artifact
+
+The tracked dependency graph is `lean/lean_deps_shards/` and its separate
+`lean/lean_deps.json.hash` source fingerprint. Run
+`uv run python scripts/extract_lean_deps.py` to regenerate; stage the shard
+directory and source hash as a unit. To obtain legacy array bytes for external
+consumers, run `python scripts/extract_lean_deps.py --materialize /tmp/lean_deps.json`.
+In-tree Python consumers use the snapshot reader, not the legacy file path.
+A materialized file is not a freshness receipt and should never be committed.
