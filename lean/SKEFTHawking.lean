@@ -5143,6 +5143,10 @@ import SKEFTHawking.SurfaceTransverseVolume
 import SKEFTHawking.SurfaceMeridianVelocity
 import SKEFTHawking.SurfaceLiftClassification
 import SKEFTHawking.SurfaceOrientedReference
+import SKEFTHawking.SignCoverSection
+import SKEFTHawking.SurfaceSheetCocycle
+import SKEFTHawking.SurfaceGaugeUniqueness
+import SKEFTHawking.SurfaceGaugeClassification
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector

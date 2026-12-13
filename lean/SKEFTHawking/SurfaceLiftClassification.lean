@@ -251,7 +251,10 @@ theorem lifts_sameSheet (l : Deck.Sign) : SameSheet (lifts l) := by
 
 /-- Changing the sign in just one chart gives another normalized cocycle
 which is not literally either of the two displayed systems. This is a
-change of coordinates, so it provides no third equivalence class. -/
+change of coordinates, so it provides no third equivalence class.
+The two failure statements are equivalent under the hypotheses above.
+We expose both the failed input convention and its consequence on the
+overlap matrices so either can be used directly. -/
 theorem sameSheet_needed :
     ∃ A, Family region charts A ∧ Composes region A ∧ ¬ SameSheet A ∧
       ∀ l, ¬ MatchesLift A l := by
