@@ -1,10 +1,15 @@
 # H geometric-leg design pass (lead, 2026-07-20) — the three-lane decomposition
 
-## Dispatch correction after [#304](https://github.com/NetRxn/SK_EFT_Hawking/pull/304)
+## Dispatch after [#311](https://github.com/NetRxn/SK_EFT_Hawking/pull/311)
 
-The July plan below is historical. For [#232](https://github.com/NetRxn/SK_EFT_Hawking/issues/232),
-work toward `KTSurgeryReduces`. Given a positive-rank Brown-zero representative,
-find a strictly lower-rank representative of the same bordism class.
+Follow the [current frontier](https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668869032). The bundled group cannot realize
+the cyclic target. Construct a refinement from ambient and normal data and check
+that it extends along bordisms. The pullback law in `PinPlusAmbientOrbit`
+tests how a chosen refinement changes, leaving its origin open. Pause dispatch on `KTSurgeryReduces` as a route to that conclusion.
+The obstruction does not disprove surgery in isolation. Conditional surgery results
+may transfer after the induced enhancement and its bordism compatibility are established.
+
+## Circle obstruction from [#304](https://github.com/NetRxn/SK_EFT_Hawking/pull/304)
 
 Do **not** dispatch the universal H-1 supply or the combined universal H-1/H-2
 output supply. Conditional H-2 constructions with suitable inputs remain useful.

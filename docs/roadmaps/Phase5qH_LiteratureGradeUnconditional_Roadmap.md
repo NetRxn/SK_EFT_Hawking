@@ -92,8 +92,14 @@ are sound and replay on the refined relation. The infidelity lived in the *insta
 | ℝP⁴ witness (Cω — smooth at every `k`, `rp4SM_k`) | **DONE (2026-07-21):** surjectivity onto ℤ/8 on the honest smooth carrier is unconditional (`charPairBrown_surjective_smooth`) |
 | Keystone completeness statement | **RESTATE** on the rebuilt instance (absorbs the containment audit of the vacated bricks) |
 
+**Carrier constraint.** The regularity lift below preserves a carrier that cannot
+realize the target. `PinPlusTorusObstruction.torus_not_zmod16` applies to
+`pinPlusCharPairData` at every regularity. The conditional assembly remains valid
+but cannot have all its inputs on that carrier. See the [frontier](https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668869032)
+and [#311](https://github.com/NetRxn/SK_EFT_Hawking/pull/311).
+
 **Regularity (leg 2) — DISCHARGED 2026-07-21, via route (b) = re-declaration (NOT transport).** The KT
-provider is now `k`-generic (`PinPlusKTAssemblyResiduals.residualProvK`); the assembly of record
+provider is now `k`-generic (`PinPlusKTAssemblyResiduals.residualProvK`); the historical assembly
 instantiates at `k = ⊤` (`kt_equiv_zmod16_of_residuals_smooth`), carrying the same open binders as the
 `k = 0` form, and every `k = 0` statement is kept verbatim as a corollary (`residualProv = residualProvK 0`).
 Verified at merge: at `k = ⊤` the carrier's `StrMfd` genuinely requires `IsManifold (𝓡 4) ⊤` (instance

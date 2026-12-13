@@ -1,5 +1,11 @@
 # Phase 5q.H — The 16-Convergence: Overview & Handoff
 
+> **Historical handoff.** The [current frontier](https://github.com/NetRxn/SK_EFT_Hawking/issues/232#issuecomment-7668869032) supersedes the
+> residual assignments below. [#310](https://github.com/NetRxn/SK_EFT_Hawking/pull/310)
+> rules out the source signature row. [#311](https://github.com/NetRxn/SK_EFT_Hawking/pull/311)
+> rules out a cyclic group of order sixteen on the bundled target itself.
+> The table records conditional statements only.
+
 **Written:** 2026-07-15. **Fully re-verified and rewritten 2026-07-27** (lead, directly in the
 Lean — every claim below was read out of the tree, not carried forward from a prior revision).
 

@@ -5115,6 +5115,7 @@ import SKEFTHawking.PinPlusTorusSphere
 import SKEFTHawking.PinPlusTorusBasis
 import SKEFTHawking.PinPlusAlternating
 import SKEFTHawking.PinPlusTorusObstruction
+import SKEFTHawking.PinPlusAmbientOrbit
 import SKEFTHawking.PinPlusTraceCapstoneCorrector
 import SKEFTHawking.PinPlusTraceCapstoneCollarPair
 import SKEFTHawking.SingularSubdivisionPushNatural
