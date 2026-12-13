@@ -36,7 +36,7 @@ _INPUTS = {
         "scripts/validation/_tex.py", "scripts/validation/checks/papers_prose.py",
         "scripts/validation/checks/prose_lean_refs.py",
         "scripts/validation/checks/citations.py", "scripts/validation/checks/bundles_readiness.py",
-        "docs/counts.tex", "docs/PAPER_DRAFT_MAPPING.md", "docs/source_acquisition_overlay.json",
+        "docs/PAPER_DRAFT_MAPPING.md", "docs/source_acquisition_overlay.json",
         "docs/primary_sources_state.json", "src/core/formulas.py",
         "src/core/constants.py", "src/core/citations.py", "src/core/visualizations.py",
     ),
@@ -109,14 +109,16 @@ _GRAPH_CODE = {"scripts/atlas_view.py", "scripts/atlas_heatmap.py", "scripts/exp
 _GRAPH_CONSUMERS = {
     "tests/test_graph_integrity.py", "tests/test_atlas_view.py",
     "tests/test_graph_dashboard.py", "tests/test_web_export_atlas.py", "tests/test_d5_graph_atlas.py",
-    "tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py",
 }
+_GRAPH_BROWSER = {"tests/e2e/test_graph_tab.py", "tests/e2e/test_lean_tab.py"}
+_TRUST_RATCHET = ("tests/test_ratchets_have_zero_headroom.py::TestRatchetsHaveZeroHeadroom"
+                  "::test_population_equals_ceiling[native_decide_regression]")
 _COUNTS = {"docs/counts.json", "docs/counts.tex", "scripts/update_counts.py"}
 _EXTRACTOR = {"scripts/extract_lean_deps.py", "lean/SKEFTHawking/ExtractDeps.lean",
               "lean/SKEFTHawking/AxiomClosure.lean"}
 
 
-def plan(paths, profiles=(), *, merge=False):
+def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     """Return deduplicated (label, argv) steps and the verification limits."""
     active = set(profiles)
     unknown_profiles = active.difference(PROFILES)
@@ -130,15 +132,36 @@ def plan(paths, profiles=(), *, merge=False):
     review = []
     controls = []
     reasons = set()
+    if proof_constants not in ("ceiling", "registry") or "src/core/constants.py" not in paths:
+        proof_constants = None
+    graph_code = paths & _GRAPH_CODE
+    if proof_constants:
+        graph_code.discard("src/core/constants.py")
+        reasons.add("compiler trust ceiling")
+        tests.update((_TRUST_RATCHET, "tests/test_native_decide_ratchet.py",
+                      "tests/test_substrate_integrity_gates.py::test_native_decide_metric_in_counts_and_under_ceiling"))
+        checks.update(("native_decide_regression",
+                       "architecture_inventory_fresh", "module_census_fresh", "counts_fresh"))
+    if proof_constants == "registry":
+        reasons.add("proof registry")
+        tests.update(_GRAPH_CONSUMERS)
+        tests.add("tests/test_d5_lean_statements.py::TestNogoSubstrateIntegrity")
+        checks.update(("nogo_substrate_integrity", "atlas_integrity", "theorem_census_agrees"))
+        controls.append(("generated no-go declarations",
+                         ["uv", "run", "python", "scripts/gen_kernel_nogos_module.py", "--check"]))
     if merge:
         if paths & _POLICY:
             reasons.add("verification policy")
             tests.update(("tests/test_verify_scope.py", "tests/test_verification_profiles.py",
                           "scripts/tests/test_verify_generated.py", "tests/test_collection_census.py"))
-        if paths & ((_GRAPH_DATA - {"docs/ATLAS_HEATMAP.md"}) | _GRAPH_CODE):
+        if graph_code or paths & (_GRAPH_DATA - {"docs/ATLAS_HEATMAP.md"}):
             reasons.add("graph and atlas consumers")
             tests.update(_GRAPH_CONSUMERS)
             checks.update(("atlas_integrity", "theorem_census_agrees"))
+        # Regenerated proofs exercise the data readers. Changes to the graph
+        # producers and UI still exercise the interactive views.
+        if graph_code or (paths & _EXTRACTOR and paths & _GRAPH_DATA):
+            tests.update(_GRAPH_BROWSER)
         if paths & _COUNTS:
             reasons.add("published counts")
             tests.update(("tests/test_collection_census.py", "tests/test_theorem_census_agrees.py"))
@@ -146,6 +169,8 @@ def plan(paths, profiles=(), *, merge=False):
             controls.append(("Maxwell energy identities", ["uv", "run", "python",
                                                           "scripts/research/torus_maxwell_energy.py"]))
     for path in sorted(paths):
+        if proof_constants and path == "src/core/constants.py":
+            continue
         matched = {name for name, patterns in _INPUTS.items()
                    if any(fnmatchcase(path, pattern) for pattern in patterns)}
         if merge:
@@ -279,6 +304,9 @@ def plan(paths, profiles=(), *, merge=False):
     if "lean-deep" in active:
         active.add("lean")
     if merge:
+        if "lean-deep" in active:
+            tests.add(_TRUST_RATCHET)
+            checks.add("nogo_substrate_integrity")
         # Preserve the deterministic soundness checks also used by pre-commit on main.
         if "lean-deep" in active or paths & {"src/core/formulas.py", "src/core/constants.py",
                                              "scripts/validation/_config.py", "scripts/validate_helpers.py"}:
@@ -301,18 +329,18 @@ def plan(paths, profiles=(), *, merge=False):
     if "lean-deep" in active:
         steps.append(("authoritative Lean build", [*uv_python, "scripts/slotctl.py", "build"]))
         steps.append(("candidate Lean extraction", [*uv_python, "scripts/extract_lean_deps.py", "--check"]))
-    if merge:
+    if merge or proof_constants or paths & _COUNTS:
         parity = []
-        if "lean-deep" in active:
+        if merge and "lean-deep" in active:
             parity.append("--graph")
-        if paths & (_GRAPH_DATA | _GRAPH_CODE) or "lean-deep" in active:
+        if graph_code or paths & _GRAPH_DATA or "lean-deep" in active or proof_constants == "registry":
             parity.append("--atlas")
         if "counts_fresh" in checks or paths & _COUNTS:
             parity.append("--counts")
             checks.discard("counts_fresh")  # Parity includes the mapping row and never auto-repairs.
         if parity:
             steps.append(("generated output parity", [*uv_python, "scripts/verify_generated.py", *parity]))
-        steps.extend(controls)
+    steps.extend(controls)
     if full_python:
         steps.append(("all pytest workflows, including browser and slow tests",
                       [*uv_python, "-m", "pytest", "-m", "", "-q"]))
@@ -334,6 +362,7 @@ def plan(paths, profiles=(), *, merge=False):
         # Keep the normal paper compilation cache and notebook content cache for iteration.
         # The chain and axiom checks require a fresh verdict from their real inputs.
         fresh = {"counts_fresh", "chain_backing_targets_resolve", "axiom_closure_allowlist",
+                 "nogo_substrate_integrity",
                  "vacuous_statement_audit", "existential_witness_disclosure", "lean_zero_sorry"}
         ordinary = checks - fresh
         for selected, flags in ((ordinary, []), (checks & fresh, ["--no-memo"])):

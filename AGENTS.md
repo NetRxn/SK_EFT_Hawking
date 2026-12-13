@@ -51,6 +51,14 @@ explicit review and targeted verification before merging. Use `--full-gate` for
 optional repository-wide verification. [ADR-018](docs/adrs/ADR-018-workflow-test-selection.md)
 defines the merge checks. The wave pipeline governs wave close and submission.
 
+Regenerating the proof graph, atlas and counts after a Lean proof change keeps
+data integrity, export, dashboard and parity checks without launching Chromium.
+Browser tests follow changes to interactive views and their producers. Appending
+literal no-go records or tightening the compiler-trust ceiling in isolation
+selects proof-specific checks. Other shared constants keep broad coverage.
+Keep seeded manuscript checks and browser fixtures in separate runs because
+they share the mutation journal.
+
 During drafting and merge verification, measured publication-readiness findings
 appear as warnings. Check their details before preparing a submission. Scientific
 checks, broken assets and required measurements still block. Preview staged paper
