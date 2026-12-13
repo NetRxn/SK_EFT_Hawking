@@ -47,6 +47,7 @@ theorem cscMvSum_comp_cscMvDiag (U V : Set ↑M) (k : ℕ) :
   rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, cscOpenMonotone_comp, cscOpenMonotone_comp]
   exact sub_eq_zero.mpr rfl
 
+set_option backward.isDefEq.respectTransparency false in
 /-- **Computation rule for the MV diagonal** on a `K`-stage class `of_{U∩V}(K, g)`: `Δ` extends it to the
 two `K`-stage classes over `U` and `V` (the same underlying compact `K`, included into `CompactsIn U` /
 `CompactsIn V`). -/
@@ -64,6 +65,5 @@ two `K`-stage classes over `U` and `V` (the same underlying compact `K`, include
   rw [cscMvDiag, LinearMap.prod_apply]
   simp only [Function.prod_def]
   rw [cscOpenMonotone_of, cscOpenMonotone_of]
-  rfl
 
 end SKEFTHawking.SingularCSCMayerVietoris

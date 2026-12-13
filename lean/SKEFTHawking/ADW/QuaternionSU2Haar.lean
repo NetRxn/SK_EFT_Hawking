@@ -73,6 +73,7 @@ instance normalizedSphere_probability : IsProbabilityMeasure normalizedSphere :=
 theorem map_leftOnSphere_normalizedSphere (A : SU2) :
     Measure.map (leftOnSphere A) normalizedSphere = normalizedSphere := by
   rw [normalizedSphere, Measure.map_smul, map_leftOnSphere_toSphere]
+  exact (measurable_leftOnSphere A).aemeasurable
 
 /-- Quaternion coordinates identify normalized Euclidean sphere measure with
 the original normalized SU(2) Haar measure. -/

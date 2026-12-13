@@ -56,7 +56,7 @@ theorem intertwiner_eq_zero {P : Type*} [AddCommGroup P] [Module ℝ P]
   have hPadding := congrArg Prod.snd (equivariant specialSpin4 X)
   rw [hFix, dirac_doubleMinus] at hSpinor
   rw [hNeg, map_neg] at hPadding
-  have : IsAddTorsionFree P := IsAddTorsionFree.of_isTorsionFree ℝ P
+  have : HasUniqueDiv P := HasUniqueDiv.of_isTorsionFree ℝ P
   refine Prod.ext (self_eq_neg.mp ?_) (neg_eq_self.mp hPadding)
   simpa [neg_mulVec] using hSpinor
 
