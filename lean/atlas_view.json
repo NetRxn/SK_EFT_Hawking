@@ -3274,7 +3274,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannCoframe.gamma_upper_block",
@@ -15523,7 +15523,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.Brown.Z4Quadratic.gaussSum4_eq_brownUnit",
@@ -129805,7 +129805,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusProjectiveDescent.eight_dvd_of_remainder",
@@ -131641,7 +131641,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.PinPlusSmoothSection.closedModes_iff",
@@ -131659,7 +131659,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.PinPlusSmoothSection.localDirac_section",
@@ -157381,7 +157381,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.RP2EquatorialInclusion.contMDiff_embRP2",
@@ -157660,7 +157660,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.RP2Manifold.contDiffOn_reprStereo",
@@ -157705,7 +157705,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.RP2Manifold.hemi_subset_source",
@@ -157786,7 +157786,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.RP2Manifold.rp2Chart_apply_mk",
@@ -157876,7 +157876,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.RP2PointSet.mk_injOn_hemi",
@@ -209338,7 +209338,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.SurfaceComparison.ambient_exchange",
@@ -209437,7 +209437,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.SurfaceComparison.transverse_split",
@@ -209455,7 +209455,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.SurfaceComparison.turn_pi_add",
@@ -209482,7 +209482,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 14
+      "frontier_impact": 17
     },
     {
       "fqn": "SKEFTHawking.SurfaceDoubleLift.Over.cancel",
@@ -209500,7 +209500,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.SurfaceDoubleLift.Over.stable",
@@ -209563,7 +209563,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SurfaceDoubleLift.ambient_action",
@@ -209707,7 +209707,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SurfaceDoubleLift.mirror_det",
@@ -209779,7 +209779,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.SurfaceDoubleLift.quadruple",
@@ -209860,7 +209860,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.SurfaceDoubleLift.stabilized",
@@ -209887,7 +209887,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.SurfaceDoubleLift.two_lifts",
@@ -210103,11 +210103,65 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.Frame.radial",
       "module": "SKEFTHawking.SurfaceNormalOrientation",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.acrossAxis_anti",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.acrossAxis_reference",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.acrossAxis_sq",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.acrossLift_calibrated",
+      "module": "SKEFTHawking.SurfaceLiftClassification",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.acrossLift_rigidity",
+      "module": "SKEFTHawking.SurfaceLiftClassification",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.acrossReference_lift",
+      "module": "SKEFTHawking.SurfaceLiftClassification",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -210135,6 +210189,33 @@
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.charts_compose",
       "module": "SKEFTHawking.SurfaceEquatorialLift",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.classify_same_sheet_lifts",
+      "module": "SKEFTHawking.SurfaceLiftClassification",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.closing_invariant",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.coherent_transverse_selection",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -210184,7 +210265,34 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 6
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.directedMeridian_arccos",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.directedMeridian_hasDerivAt",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.equatorialEvaluation_smooth",
+      "module": "SKEFTHawking.SurfaceSectionReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.equatorialSpinorBase_continuous",
@@ -210220,7 +210328,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.equatorial_family",
@@ -210229,7 +210337,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.equatorial_flip",
@@ -210265,7 +210373,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.flip_neg",
@@ -210292,7 +210400,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.lifts_analytic",
@@ -210304,13 +210412,49 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.lifts_sameSheet",
+      "module": "SKEFTHawking.SurfaceLiftClassification",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.lowest_mode_spans_overlap",
       "module": "SKEFTHawking.SurfaceSpinorCharts",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.meridianDirection_unit",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.meridianVelocity_hasDerivAt",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.meridianVelocity_norm",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.meridian_overlap",
@@ -210436,6 +210580,24 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.movingSectionInChart_smooth",
+      "module": "SKEFTHawking.SurfaceSectionReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.movingSection_ambientDirac",
+      "module": "SKEFTHawking.SurfaceSectionReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -210448,13 +210610,22 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.movingSection_eq_inChart",
+      "module": "SKEFTHawking.SurfaceSectionReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.movingSection_value",
       "module": "SKEFTHawking.SurfaceSpinorCharts",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.no_commuting_lift_exchange",
@@ -210463,7 +210634,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.no_commuting_lowest_lift_exchange",
+      "module": "SKEFTHawking.SurfaceSectionReadout",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.no_continuous_scalar_lift_exchange",
@@ -210493,6 +210673,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.nonpolar_preconnected",
+      "module": "SKEFTHawking.SurfaceLiftClassification",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.normal_transport",
       "module": "SKEFTHawking.SurfaceNormalOrientation",
       "atlas_kind": "TRUE",
@@ -210500,6 +210689,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.northFrame_meridianVelocity",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.north_det",
@@ -210544,7 +210742,34 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.overlapReference_eq_tangent_mul_gamma5",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.overlapReference_ne_neg",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.overlapReference_of_meridian_deriv",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.overlap_selects",
@@ -210553,11 +210778,20 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.planeChange_self",
       "module": "SKEFTHawking.SurfaceEquatorialLift",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.polar_angle_bounds",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -210592,13 +210826,40 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.reversed_meridian_reference",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.reversed_orientation_reference",
+      "module": "SKEFTHawking.SurfaceMeridianVelocity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.reversed_overlap_selects",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.rho_ne",
       "module": "SKEFTHawking.SurfaceEquatorialLift",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.rho_sq",
@@ -210607,7 +210868,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 8
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.sameSheet_needed",
+      "module": "SKEFTHawking.SurfaceLiftClassification",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.sheet_cont",
@@ -210625,7 +210895,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.sheet_mk",
@@ -210634,7 +210904,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.SurfaceNormalOrientation.tangentHalfTurn_axes",
@@ -210691,13 +210961,49 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.transverseReference_eq",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.transverse_overlap_selects",
+      "module": "SKEFTHawking.SurfaceOrientedReference",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SurfaceNormalOrientation.transverse_volume",
+      "module": "SKEFTHawking.SurfaceTransverseVolume",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.SurfacePinReturn.axisZero_anticommutes",
       "module": "SKEFTHawking.SurfacePinReturn",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 8
+    },
+    {
+      "fqn": "SKEFTHawking.SurfacePinReturn.axis_anticommutes",
+      "module": "SKEFTHawking.SurfacePinReturn",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.SurfacePinReturn.axis_sq",
@@ -210706,7 +211012,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.SurfacePinReturn.gamma_central",
@@ -210931,7 +211237,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 16
+      "frontier_impact": 17
     },
     {
       "fqn": "SKEFTHawking.SurfaceStableFrame.triple_det",
@@ -249359,7 +249665,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 26990,
+    "theorem_nodes": 27024,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -249370,7 +249676,7 @@
     "registered_obstructions": 61,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 452,
-      "TRUE:PROVED": 26538,
+      "TRUE:PROVED": 26572,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,

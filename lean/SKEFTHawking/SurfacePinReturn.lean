@@ -87,15 +87,20 @@ private theorem chirality_anticommutes (i : Fin 4) :
   apply eq_neg_of_add_eq_zero_left
   simpa using clifford_anticomm (1, 0) (0, Pi.single i 1) v
 
-theorem axisZero_anticommutes (i : Fin 3) :
-    gamma 0 * gamma i.succ = -(gamma i.succ * gamma 0) := by
+/-- Distinct ambient Clifford axes anticommute in the ADW representation. -/
+theorem axis_anticommutes {i j : Fin 4} (h : i ≠ j) :
+    gamma i * gamma j = -(gamma j * gamma i) := by
   apply Matrix.mulVec_injective
   funext v
   rw [neg_mulVec, ← mulVec_mulVec, ← mulVec_mulVec]
   simp only [gamma_apply]
   apply eq_neg_of_add_eq_zero_left
-  simpa [Pi.single_apply, Ne.symm (Fin.succ_ne_zero i)] using
-    clifford_anticomm (0, Pi.single (0 : Fin 4) 1) (0, Pi.single i.succ 1) v
+  simpa [Pi.single_apply, h, Ne.symm h] using
+    clifford_anticomm (0, Pi.single i 1) (0, Pi.single j 1) v
+
+theorem axisZero_anticommutes (i : Fin 3) :
+    gamma 0 * gamma i.succ = -(gamma i.succ * gamma 0) :=
+  axis_anticommutes (Fin.succ_ne_zero i).symm
 
 /-- The unsigned transverse triple, ordered as the surface axis followed by the normal pair. -/
 def triple : Matrix (Fin 4) (Fin 4) ℂ := gamma 1 * (gamma 2 * gamma 3)
