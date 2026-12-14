@@ -263,4 +263,90 @@ theorem closed_sourceGenerating_eq11 (L : Torus) (σ : ℝ) (hσ : 0 < σ)
       ∫ U : Links L, sourceInsertionValue L U (S U) J k ∂linkHaar L :=
   sourceGenerating_eq11 L σ hσ v hv _ _ _ J k
 
+private theorem sourceGenerating_specialize_ordered (L : Torus) (σ : ℝ) (hσ : 0 < σ)
+    (v : ℝ≥0) (hv : (v : ℝ) = σ ^ 2)
+    (W P : HaarPolynomial L) (J : Auxiliary L → ℂ) (w : List (Auxiliary L)) :
+    MvPolynomial.eval J
+      (orderedPartial w (integrateSymbolicSource L σ hσ v hv
+        (MvPolynomial.C W * symbolicSourceTranslation L P))) =
+      haarCoefficientIntegral L σ hσ v hv (W * orderedPartial w (translateHaarPolynomial L J P)) := by
+  induction w generalizing P with
+  | nil =>
+    simp only [orderedPartial, List.foldl_nil, integrateSymbolicSource_eval,
+      MvPolynomial.eval₂_mul, MvPolynomial.eval₂_C, RingHom.id_apply,
+      symbolicSourceTranslation_specialize]
+  | cons a w ih =>
+    change MvPolynomial.eval J (orderedPartial w (MvPolynomial.pderiv a
+      (integrateSymbolicSource L σ hσ v hv (MvPolynomial.C W * symbolicSourceTranslation L P)))) =
+      haarCoefficientIntegral L σ hσ v hv (W *
+        orderedPartial w (MvPolynomial.pderiv a (translateHaarPolynomial L J P)))
+    rw [integrateSymbolicSource_pderiv, MvPolynomial.pderiv_C_mul,
+      symbolicSourceTranslation_pderiv, translateHaarPolynomial_pderiv, ih]
+
+/-- Every ordered formal source partial gives the link integral of the original
+Berezin insertion. Repeated coordinates and distinct sites are both allowed. -/
+theorem sourceGenerating_ordered (L : Torus) (σ : ℝ) (hσ : 0 < σ)
+    (v : ℝ≥0) (hv : (v : ℝ) = σ ^ 2)
+    (S : Links L → Site L → Polynomial)
+    (hS : ∀ U x, (S U x).constantCoeff = 0)
+    (hC : ∀ x α, Continuous (fun U ↦ (S U x).coeff α))
+    (J : Auxiliary L → ℂ) (w : List (Auxiliary L)) :
+    MvPolynomial.eval J (orderedPartial w (sourceGeneratingPolynomial L σ hσ v hv S hS hC)) =
+      ∫ U : Links L, orderedSourceValue L U (S U) J w ∂linkHaar L := by
+  rw [sourceGeneratingPolynomial, sourceGenerating_specialize_ordered]
+  let P := sourceWeightHaarPolynomial L σ S hS hC *
+    orderedPartial w (shiftedDiracDetHaarPolynomial L J)
+  change (∫ z : Links L × (Auxiliary L → ℝ), haarPolynomialEvaluation L z.1 z.2 P
+      ∂(linkHaar L).prod (gaussianMeasure (Auxiliary L) v)) = _
+  rw [integral_prod _ (haarPolynomial_integrable L σ hσ v hv P)]
+  exact integral_congr_ae (Filter.Eventually.of_forall fun U ↦
+    orderedSource_fixed_link L U σ hσ v hv S hS hC J w)
+
+/-- Contract the two internal components at one site. -/
+def metricPartial (L : Torus) (x : Site L) (μ ν : Fin 4)
+    (P : MvPolynomial (Auxiliary L) ℂ) :=
+  ∑ i : Fin 4, MvPolynomial.pderiv (x,ν,i) (MvPolynomial.pderiv (x,μ,i) P)
+
+variable (L : Torus) (σ : ℝ) (hσ : 0 < σ)
+    (v : ℝ≥0) (hv : (v : ℝ) = σ ^ 2)
+    (S : Links L → Site L → Polynomial)
+    (hS : ∀ U x, (S U x).constantCoeff = 0)
+    (hC : ∀ x α, Continuous (fun U ↦ (S U x).coeff α))
+    (J : Auxiliary L → ℂ)
+
+local notation "Z₀" => sourceGeneratingPolynomial L σ hσ v hv S hS hC
+
+def coframeMoment (w : List (Auxiliary L)) : ℂ :=
+  ∫ U : Links L, orderedSourceValue L U (S U) J w ∂linkHaar L
+
+open MvPolynomial in
+theorem metricPartial_eval (x : Site L) (μ ν : Fin 4) :
+    eval J (metricPartial L x μ ν Z₀) =
+      ∑ i : Fin 4, coframeMoment L S J [(x,μ,i),(x,ν,i)] := by
+  rw [metricPartial, map_sum]
+  exact Finset.sum_congr rfl fun i _ ↦
+    sourceGenerating_ordered L σ hσ v hv S hS hC J [(x,μ,i),(x,ν,i)]
+
+open MvPolynomial in
+theorem metricPartial_pair_eval (x y : Site L) (μ ν ρ τ : Fin 4) :
+    eval J (metricPartial L y ρ τ (metricPartial L x μ ν Z₀)) =
+      ∑ j : Fin 4, ∑ i : Fin 4,
+        coframeMoment L S J [(x,μ,i),(x,ν,i),(y,ρ,j),(y,τ,j)] := by
+  simp only [metricPartial, map_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+  exact sourceGenerating_ordered L σ hσ v hv S hS hC J [(x,μ,i),(x,ν,i),(y,ρ,j),(y,τ,j)]
+
+open MvPolynomial in
+/-- Connected finite metric moment, with an explicit nonzero partition.
+No restriction on coincidence of the two sites is required. -/
+theorem connected_metric_eval (x y : Site L) (μ ν ρ τ : Fin 4) (hz : eval J Z₀ ≠ 0) :
+    (eval J Z₀ * eval J (metricPartial L y ρ τ (metricPartial L x μ ν Z₀)) -
+      eval J (metricPartial L x μ ν Z₀) * eval J (metricPartial L y ρ τ Z₀)) / eval J Z₀ ^ 2 =
+    (∑ j : Fin 4, ∑ i : Fin 4,
+      coframeMoment L S J [(x,μ,i),(x,ν,i),(y,ρ,j),(y,τ,j)]) / eval J Z₀ -
+    ((∑ i : Fin 4, coframeMoment L S J [(x,μ,i),(x,ν,i)]) / eval J Z₀) *
+      ((∑ j : Fin 4, coframeMoment L S J [(y,ρ,j),(y,τ,j)]) / eval J Z₀) := by
+  rw [metricPartial_pair_eval, metricPartial_eval, metricPartial_eval]
+  field_simp
+
 end SKEFTHawking.ADW.FiniteGrassmannDiracBerezin

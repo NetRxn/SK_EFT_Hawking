@@ -364,4 +364,33 @@ theorem closed_sourceInsertion_eq11 (L : Torus) (σ : ℝ) (hσ : 0 < σ)
   exact ⟨sourceInsertion_eq11 L σ hσ v hv _ _ _ J k,
     sourceInsertion_eq11_adjoint L σ hσ v hv _ _ _ J k⟩
 
+/-- Original ordered Berezin insertion of an arbitrary finite word. -/
+def orderedSourceValue (L : Torus) (U : Links L) (S : Site L → Polynomial)
+    (J : Auxiliary L → ℂ) (w : List (Auxiliary L)) : ℂ :=
+  berezin L (orderedCoframe L U w * (diracCoframeExp L U J * sourceWordExp L U S))
+
+theorem orderedSource_fixed_link (L : Torus) (U : Links L) (σ : ℝ) (hσ : 0 < σ)
+    (v : ℝ≥0) (hv : (v : ℝ) = σ ^ 2)
+    (S : Links L → Site L → Polynomial)
+    (hS : ∀ U x, (S U x).constantCoeff = 0)
+    (hC : ∀ x α, Continuous (fun U ↦ (S U x).coeff α))
+    (J : Auxiliary L → ℂ) (w : List (Auxiliary L)) :
+    (∫ h : Auxiliary L → ℝ,
+      haarPolynomialEvaluation L U h (sourceWeightHaarPolynomial L σ S hS hC *
+        orderedPartial w (shiftedDiracDetHaarPolynomial L J))
+      ∂gaussianMeasure (Auxiliary L) v) = orderedSourceValue L U (S U) J w := by
+  simp_rw [map_mul, sourceWeightHaarPolynomial_eval, shiftedDiracDetHaarPolynomial_ordered]
+  exact fixedLinkSourceInsertion L U σ hσ v hv (S U) (hS U) J (orderedCoframe L U w)
+
+theorem orderedSource_integrable (L : Torus) (σ : ℝ) (hσ : 0 < σ)
+    (v : ℝ≥0) (hv : (v : ℝ) = σ ^ 2)
+    (S : Links L → Site L → Polynomial)
+    (hS : ∀ U x, (S U x).constantCoeff = 0)
+    (hC : ∀ x α, Continuous (fun U ↦ (S U x).coeff α))
+    (J : Auxiliary L → ℂ) (w : List (Auxiliary L)) :
+    Integrable (fun U ↦ orderedSourceValue L U (S U) J w) (linkHaar L) := by
+  apply (haarPolynomial_integrable L σ hσ v hv (sourceWeightHaarPolynomial L σ S hS hC *
+    orderedPartial w (shiftedDiracDetHaarPolynomial L J))).integral_prod_left.congr
+  exact Filter.Eventually.of_forall fun U ↦ orderedSource_fixed_link L U σ hσ v hv S hS hC J w
+
 end SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
