@@ -247,4 +247,50 @@ theorem shiftedDiracDetHaarPolynomial_mixed (L : Torus) (U : Links L)
   rw [haarEvaluation_eq_specialized, ← MvPolynomial.pderiv_map, ← MvPolynomial.pderiv_map]
   exact shiftedDiracDetAtLink_mixed L U J (fun i ↦ (h i : ℂ)) a b
 
+/-- Apply the partials in list order, including repeated coordinates. -/
+def orderedPartial {L : Torus} {R : Type*} [CommSemiring R]
+    (w : List (Auxiliary L)) (P : MvPolynomial (Auxiliary L) R) :=
+  w.foldl (fun Q a ↦ MvPolynomial.pderiv a Q) P
+
+/-- Left-associated Grassmann product in the same order as the partials. -/
+def orderedCoframe (L : Torus) (U : Links L) (w : List (Auxiliary L)) : Grassmann L :=
+  w.foldl (fun B a ↦ B * coframe L U a.1 a.2.1 a.2.2) 1
+
+theorem shiftedDiracDetAtLink_ordered (L : Torus) (U : Links L)
+    (J x : Auxiliary L → ℂ) (w : List (Auxiliary L)) :
+    MvPolynomial.eval x (orderedPartial w (shiftedDiracDetAtLink L U J)) =
+      berezin L (orderedCoframe L U w * diracCoframeExp L U (fun i ↦ x i + J i)) := by
+  induction w using List.reverseRecOn generalizing x with
+  | nil =>
+    simp only [orderedPartial, orderedCoframe, List.foldl_nil, one_mul,
+      shiftedDiracDetAtLink_eval, diracCoframeExp, berezin_nilExp_det]
+  | append_singleton w a ih =>
+    have hp : coordinatePerturbation x a (orderedPartial w (shiftedDiracDetAtLink L U J)) =
+        coframeInsertionPolynomial L U (fun i ↦ x i + J i) a (orderedCoframe L U w) := by
+      apply Polynomial.funext
+      intro t
+      rw [eval_coordinatePerturbation, ih, coframeInsertionPolynomial_eval, addCoordinate_shift]
+    have h := congrArg (fun p : Polynomial ℂ ↦ p.coeff 1) hp
+    simpa only [coordinatePerturbation_coeff_one, coframeInsertionPolynomial_coeff_one,
+      orderedPartial, orderedCoframe, List.foldl_append, List.foldl_cons, List.foldl_nil,
+      coframeAt] using h
+
+theorem shiftedDiracDetHaarPolynomial_ordered (L : Torus) (U : Links L)
+    (J : Auxiliary L → ℂ) (h : Auxiliary L → ℝ) (w : List (Auxiliary L)) :
+    haarPolynomialEvaluation L U h (orderedPartial w (shiftedDiracDetHaarPolynomial L J)) =
+      berezin L (orderedCoframe L U w *
+        diracCoframeExp L U (fun i ↦ (h i : ℂ) + J i)) := by
+  rw [haarEvaluation_eq_specialized]
+  have hm (P : HaarPolynomial L) :
+      MvPolynomial.map (coefficientEvaluation L U) (orderedPartial w P) =
+      orderedPartial w (MvPolynomial.map (coefficientEvaluation L U) P) := by
+    induction w generalizing P with
+    | nil => rfl
+    | cons a w ih =>
+      change MvPolynomial.map _ (orderedPartial w (MvPolynomial.pderiv a P)) =
+        orderedPartial w (MvPolynomial.pderiv a (MvPolynomial.map _ P))
+      rw [ih, MvPolynomial.pderiv_map]
+  rw [hm]
+  exact shiftedDiracDetAtLink_ordered L U J (fun i ↦ (h i : ℂ)) w
+
 end SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
