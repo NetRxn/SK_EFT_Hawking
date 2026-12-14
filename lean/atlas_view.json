@@ -3598,7 +3598,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.berezin_nilExp_det_normalization",
@@ -3772,6 +3772,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.connected_metric_eval",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannSourceGenerating",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.curvature_coeff_continuous",
       "module": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin",
       "atlas_kind": "TRUE",
@@ -3904,7 +3913,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.haar_eval_weight_pderiv_integrable",
@@ -4012,7 +4021,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.link_coefficient_integrable",
@@ -4053,6 +4062,24 @@
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.local_source_pairs",
       "module": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.metricPartial_eval",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannSourceGenerating",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.metricPartial_pair_eval",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannSourceGenerating",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -4103,6 +4130,24 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.orderedSource_fixed_link",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannSourceInsertion",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.orderedSource_integrable",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannSourceInsertion",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.original_determinant_integrable",
@@ -4363,7 +4408,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.shiftedDiracDetAtLink_first",
@@ -4382,6 +4427,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.shiftedDiracDetAtLink_ordered",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannShiftedDiracBerezin",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.shiftedDiracDetHaarPolynomial_eval",
@@ -4403,6 +4457,15 @@
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.shiftedDiracDetHaarPolynomial_mixed",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannShiftedDiracBerezin",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.shiftedDiracDetHaarPolynomial_ordered",
       "module": "SKEFTHawking.ADW.FiniteGrassmannShiftedDiracBerezin",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -4472,6 +4535,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 5
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.sourceGenerating_ordered",
+      "module": "SKEFTHawking.ADW.FiniteGrassmannSourceGenerating",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.sourceInsertionDensity_eval",
@@ -4588,7 +4660,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.source_coeff_continuous",
@@ -4687,7 +4759,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 9
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteGrassmannDiracBerezin.su2TopologicalGroup",
@@ -11284,7 +11356,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.ADW.coordinatePerturbation_coeff_zero",
@@ -252125,7 +252197,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 27290,
+    "theorem_nodes": 27298,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -252136,7 +252208,7 @@
     "registered_obstructions": 63,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 457,
-      "TRUE:PROVED": 26833,
+      "TRUE:PROVED": 26841,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
