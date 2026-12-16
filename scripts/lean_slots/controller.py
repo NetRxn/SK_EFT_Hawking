@@ -56,9 +56,10 @@ def _git(cwd: Path, *args: str, check: bool = True) -> str:
 
 
 class Controller:
-    def __init__(self, inventory: Inventory | None = None):
+    def __init__(self, inventory: Inventory | None = None, *, create_state: bool = True):
         self.inventory = inventory or Inventory.load()
-        self.inventory.state_root.mkdir(parents=True, exist_ok=True)
+        if create_state:
+            self.inventory.state_root.mkdir(parents=True, exist_ok=True)
 
     @property
     def repo(self) -> Path:

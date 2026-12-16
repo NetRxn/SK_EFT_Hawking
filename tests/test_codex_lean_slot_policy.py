@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,7 @@ spec.loader.exec_module(policy)
         "python3 scripts/slotctl.py build",
         "python3 scripts/slotctl.py absorb --slot 2",
         "python3 scripts/slotctl.py supervisor stop",
+        "python3 scripts/slotctl.py dispatch --packet assigned.json",
     ],
 )
 def test_worker_shell_policy_denies_build_cache_and_integration(command: str) -> None:
@@ -48,6 +50,26 @@ def test_worker_policy_allows_normal_editing_commands() -> None:
     assert (
         policy.decision(
             {"tool_name": "Bash", "tool_input": {"command": "git commit -m proof"}}
+        )
+        is None
+    )
+
+
+def test_native_profiles_call_read_only_dispatch_check() -> None:
+    for n in (1, 2, 3):
+        path = ROOT / ".codex" / "agents" / f"lean-wt{n}-worker.toml"
+        content = tomllib.loads(path.read_text())["developer_instructions"]
+        assert "Before any Lean call or edit" in content
+        assert f"dispatch-check --slot {n} --packet PATH" in content
+        assert f"assigned wt{n}" in content
+    assert (
+        policy.decision(
+            {
+                "tool_name": "Bash",
+                "tool_input": {
+                    "command": ".venv/bin/python -B scripts/slotctl.py dispatch-check --slot 2 --packet task.json"
+                },
+            }
         )
         is None
     )

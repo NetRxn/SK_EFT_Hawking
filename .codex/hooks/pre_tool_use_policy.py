@@ -21,7 +21,7 @@ _FORBIDDEN = re.compile(
     r"git\s+(?:merge|rebase|cherry-pick|reset|pull|push|fetch|switch|checkout|"
     r"clean|restore|worktree|update-ref|symbolic-ref|branch)\b|"
     r"(?:\S*/)?slotctl\.py\s+(?:acquire|prepare|ready|heartbeat|absorb|release|reclaim|build|"
-    r"config|session|supervisor)\b|"
+    r"config|session|supervisor|dispatch(?!-check))\b|"
     r"(?:rm|cp|mv)\b[^\n;&|]*\.lake(?:/|\b)"
     r")",
     re.IGNORECASE,

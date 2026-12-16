@@ -238,32 +238,59 @@ py="$primary/.venv/bin/python"
 "$py" scripts/slotctl.py doctor --json
 ```
 
-Before editing, compare the fresh dispatch packet with the selected row: slot
-number, repository role, matching client, ACTIVE lease, absolute worktree,
-endpoint, lease base SHA, and the toolchain read from the assigned worktree.
-Check the matching endpoint and build epoch in doctor; if it reports a
-concurrent sibling diagnostic, reconcile that with the orchestrator rather than
-classifying it as dirt or ignoring it. Refuse a stale or incomplete packet or
-any mismatch. Check a real Lean search or diagnostic through the named endpoint.
-Do not infer readiness from MCP initialization or cached tool descriptions.
-
-### Spawning a Codex worker from a Claude lead
-
-The lead acquires the lease with `--client codex`, then launches the session. `codex exec` reads
-`.codex/config.toml` from the working directory, so it picks up the rendered endpoints:
+Use the same deterministic packet check that the checked launcher uses:
 
 ```bash
-codex exec --skip-git-repo-check --sandbox read-only "$(cat <<'PROMPT'
-<the task>
-PROMPT
-)" < /dev/null > "$SCRATCH/codex_<slug>.md" 2>&1 &
+"$py" -B scripts/slotctl.py dispatch-check --slot "$slot" --packet "$packet"
 ```
 
-⚠️ **`< /dev/null` is required** — without it `codex exec` blocks on stdin for roughly 90 minutes.
-Drop `--sandbox read-only` only when the worker must actually commit.
+A public Codex dispatch packet is an exact JSON object with these fields; save
+one packet per assignment using the **returned** ACTIVE lease from `prepare`,
+not a remembered checkout or a regenerated packet at worker startup.
 
-A raw transcript is 1–2 MB and must never be read into the lead's context; harvest the deliverable
-mechanically with `scripts/codex_dossier.py harvest`, per the codex-dossier protocol.
+| Field | Source |
+| --- | --- |
+| `schema_version` | Integer `1` |
+| `slot`, `repo_role`, `client` | Lease values: slot 1–3, public, Codex |
+| `primary` | Absolute assigned primary Git root |
+| `worktree`, `base_ref`, `base_sha`, `endpoint`, `prepared_at` | Exact ACTIVE lease fields of the same name |
+| `epoch` | Lease's `prepared_epoch` |
+| `toolchain` | Pinned Lean toolchain read from the assigned worktree |
+
+The checker verifies the packet, live lease, Git base/branch, worktree toolchain,
+published epoch without modifying the lease, doing a build or running a proof.
+The launcher additionally verifies owned processes and healthy ports before
+starting Codex. The read-only worker check does not require host process
+inspection; its first real Lean diagnostic on the named endpoint must succeed
+before editing. Do not use MCP initialization or cached descriptions as proof
+of backend health.
+
+### Checked Codex CLI dispatch
+
+From the assigned primary, after the lead acquires and prepares the slot, use
+the checked launcher instead of calling `codex exec` directly:
+
+```bash
+"$py" -B scripts/slotctl.py dispatch --packet "$packet" --task "$task_file" \
+  --launch-root "$existing_codex_launch_root" > "$SCRATCH/codex_$slug.md"
+```
+
+The launch root must already load the matching public MCP registration; it can
+be the existing trusted public checkout even when the assigned controller
+primary is elsewhere. The launcher never changes trust and closes stdin for
+the child. The task file is a single task prompt, not a shell command. Read-only
+is the default; `--write-worktree` is allowed only if the assigned worktree is
+itself already a usable Codex launch root so the writable current directory is
+not a primary checkout. The native worker profile also calls `dispatch-check`
+before its first Lean call or edit. A direct Desktop or third-party spawn
+bypasses the launcher's deterministic admission; use the checked CLI path
+when that admission is required. Neither preflight is atomic with subsequent
+calls: the lead retains lease ownership, the worker stops on changed state,
+and the live MCP lease gate still governs dispatch.
+
+A raw transcript is 1–2 MB and must never be read into the lead's context;
+harvest the deliverable mechanically with `scripts/codex_dossier.py harvest`,
+per the codex-dossier protocol.
 
 The endpoints are identical for both clients — only `?client=` and the lease's `client` field
 differ. A Codex worker on a slot leased to Claude is refused at dispatch, and vice versa.

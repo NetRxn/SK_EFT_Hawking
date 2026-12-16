@@ -19,7 +19,9 @@ Run the checks required for the actual change. Broaden or repeat them when the d
 - `wt1`, `wt2`, and `wt3` are the only parallel Lean capacity slots. Do not
   create Codex-only `wt4`–`wt6` worktrees.
 - The primary, non-worktree orchestrator acquires and prepares a slot with
-  `python3 scripts/slotctl.py ...` before spawning a `lean_wtN_worker`.
+  `python3 scripts/slotctl.py ...` before dispatch. Use the checked `slotctl dispatch`
+  CLI path for deterministic admission; a native `lean_wtN_worker` must run
+  `slotctl dispatch-check` with the assigned packet before its first Lean call.
 - A worker edits only its assigned worktree, uses only its matching
   `skeft_wtN` MCP server, commits its assigned paths, and reports the commit.
 - Workers never run `lake build`, `lake clean`, `lean_build`, dependency/cache

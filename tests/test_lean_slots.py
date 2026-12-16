@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from types import SimpleNamespace
 from pathlib import Path
 
@@ -1709,3 +1710,160 @@ def test_an_unknown_client_session_is_adopted_not_refused() -> None:
     broker = SessionBroker("127.0.0.1", 1, "tok")
     broker._establish = lambda: "backend-x"  # type: ignore[method-assign]
     assert broker.backend_session("never-minted-by-this-proxy") == "backend-x"
+
+
+@pytest.fixture()
+def codex_dispatch(slot_repo, tmp_path, monkeypatch):
+    controller, repo, worktrees = slot_repo
+    monkeypatch.chdir(repo)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "dispatch-fixture-lead")
+    controller.build()
+    prepare(controller, 1, client="codex")
+    active = controller.inventory.lease(1)
+    assert active is not None
+    fields = {
+        "slot", "repo_role", "client", "worktree", "base_ref", "base_sha",
+        "endpoint", "prepared_at",
+    }
+    packet = {key: active[key] for key in fields}
+    packet.update(
+        schema_version=1,
+        primary=str(repo),
+        toolchain=(worktrees[0] / "lean/lean-toolchain").read_text().strip(),
+        epoch=active["prepared_epoch"],
+    )
+    packet_path = tmp_path / "assignment.json"
+    packet_path.write_text(json.dumps(packet))
+    task = tmp_path / "task.txt"
+    task.write_text("Inspect the assigned proof state.")
+    launch_root = tmp_path / "known-client-root"
+    launch_root.mkdir()
+    marker = tmp_path / "codex-calls"
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake_codex = bin_dir / "codex"
+    fake_codex.write_text(
+        f"#!{sys.executable}\n"
+        "import json, os, sys\n"
+        "from pathlib import Path\n"
+        f"with Path({str(marker)!r}).open('a') as out:\n"
+        "    print(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd(),"
+        "'lead_owner_present': 'LEAN_SLOT_OWNER_SESSION' in os.environ}), file=out)\n"
+        "if sys.argv[1:] == ['mcp', 'list', '--json']:\n"
+        "    print(json.dumps([{'name':'test_wt1','enabled':True,"
+        "'transport':{'type':'streamable_http','url':'http://127.0.0.1:29001/mcp?client=codex'}}]))\n"
+        "elif sys.argv[1] == 'exec':\n"
+        "    sys.exit(0)\n"
+        "else:\n"
+        "    sys.exit(62)\n"
+    )
+    fake_codex.chmod(0o700)
+    monkeypatch.setenv("PATH", str(bin_dir) + os.pathsep + os.environ["PATH"])
+    argv = [
+        "--inventory", str(controller.inventory.source), "dispatch",
+        "--packet", str(packet_path), "--task", str(task), "--launch-root", str(launch_root),
+    ]
+    return controller, repo, worktrees, packet, packet_path, marker, argv
+
+
+def test_checked_codex_dispatch_blocks_old_packet_before_launch(
+    codex_dispatch, monkeypatch, capsys
+):
+    from scripts.lean_slots.cli import main
+
+    controller, repo, _, packet, packet_path, marker, argv = codex_dispatch
+    monkeypatch.setattr(Supervisor, "assert_healthy", lambda self, n: None)
+    lease_before = controller.inventory.lease_path(1).read_bytes()
+    old_base = run(repo, "git", "rev-parse", "HEAD^")
+    assert old_base != packet["base_sha"]
+    packet_path.write_text(json.dumps(packet | {"base_sha": old_base}))
+
+    assert main(argv) == 2
+    assert "stale or mismatched dispatch packet: base_sha" in capsys.readouterr().err
+    assert not marker.exists()  # Not even Codex profile discovery, let alone exec.
+
+    packet_path.write_text(json.dumps(packet))
+    assert main(argv) == 0
+    discover, dispatch = [json.loads(line) for line in marker.read_text().splitlines()]
+    assert discover["argv"] == ["mcp", "list", "--json"]
+    assert Path(dispatch["cwd"]).name == "known-client-root"
+    assert not dispatch["lead_owner_present"]
+    assert dispatch["argv"][:-1] == [
+        "exec", "--skip-git-repo-check", "--sandbox", "read-only",
+        "-c", "mcp_servers.test_wt2.enabled=false",
+        "-c", "mcp_servers.test_wt3.enabled=false", "--",
+    ]
+    assert str(packet_path) in dispatch["argv"][-1]
+    assert "Inspect the assigned proof state." in dispatch["argv"][-1]
+    assert controller.inventory.lease_path(1).read_bytes() == lease_before
+
+
+def test_checked_codex_dispatch_refuses_active_lease_with_missing_backend(
+    codex_dispatch, monkeypatch, capsys
+):
+    from scripts.lean_slots.cli import main
+
+    monkeypatch.setattr(Supervisor, "assert_proxy_healthy", lambda self, n: None)
+    _, _, _, _, _, marker, argv = codex_dispatch
+    assert main(argv) == 2
+    assert "backend for wt1 is not healthy" in capsys.readouterr().err
+    assert not marker.exists()
+
+
+def test_checked_codex_dispatch_refuses_to_grant_writes_to_primary(
+    codex_dispatch, monkeypatch, capsys
+):
+    from scripts.lean_slots.cli import main
+
+    _, repo, _, _, _, marker, argv = codex_dispatch
+    monkeypatch.setattr(Supervisor, "assert_healthy", lambda self, n: None)
+    argv[-1] = str(repo)
+    assert main([*argv, "--write-worktree"]) == 2
+    assert "requires launching from the assigned worktree" in capsys.readouterr().err
+    assert not marker.exists()
+
+
+def test_native_worker_packet_check_uses_same_validator(codex_dispatch, monkeypatch, capsys):
+    from scripts.lean_slots.cli import main
+
+    _, repo, _, packet, packet_path, marker, argv = codex_dispatch
+    # A native worker cannot assume process inspection or the lead's ownership.
+    monkeypatch.setattr(
+        Supervisor, "assert_healthy",
+        lambda self, n: pytest.fail("the worker must not need a host process inspection"),
+    )
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "independent-worker")
+    command = [*argv[:2], "dispatch-check", "--slot", "1", "--packet", str(packet_path)]
+    assert main(command) == 0
+    assert "matches the active" in capsys.readouterr().out
+    wrong_slot = [*command[:4], "2", *command[5:]]
+    assert main(wrong_slot) == 2
+    assert "assigned slot" in capsys.readouterr().err
+    packet_path.write_text(json.dumps(packet | {"base_sha": run(repo, "git", "rev-parse", "HEAD^")}))
+    assert main(command) == 2
+    assert "mismatched dispatch packet: base_sha" in capsys.readouterr().err
+    assert not marker.exists()
+
+
+def test_checked_codex_dispatch_opt_in_write_uses_slot_cwd(
+    codex_dispatch, monkeypatch
+):
+    from scripts.lean_slots.cli import main
+
+    _, _, worktrees, _, _, marker, argv = codex_dispatch
+    monkeypatch.setattr(Supervisor, "assert_healthy", lambda self, n: None)
+    argv[-1] = str(worktrees[0])
+    assert main([*argv, "--write-worktree"]) == 0
+    dispatch = json.loads(marker.read_text().splitlines()[1])
+    assert dispatch["cwd"] == str(worktrees[0])
+    assert dispatch["argv"][3] == "workspace-write"
+
+
+def test_checked_codex_dispatch_rejects_duplicate_packet_keys(codex_dispatch, capsys):
+    from scripts.lean_slots.cli import main
+
+    _, _, _, packet, packet_path, marker, argv = codex_dispatch
+    packet_path.write_text(json.dumps(packet)[:-1] + ', "slot": 1}')
+    assert main(argv) == 2
+    assert "duplicate field" in capsys.readouterr().err
+    assert not marker.exists()
