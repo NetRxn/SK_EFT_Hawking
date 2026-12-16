@@ -180,7 +180,7 @@ def cached_tool_list(inventory: Inventory) -> list[dict[str, Any]]:
 def offline_handshake(
     messages: list[dict[str, Any]], tools: list[dict[str, Any]] | None = None
 ) -> dict[str, Any] | None:
-    """A local reply for MCP handshake traffic when the slot has no backend, else None.
+    """Reply locally to MCP handshake traffic regardless of backend state.
 
     A client opens every endpoint in its configuration at startup, long before any slot is
     leased. Answering 503 to `initialize` is therefore wrong on principle — the backend is a
@@ -189,8 +189,9 @@ def offline_handshake(
     one 503 endpoint killed the whole session and produced no answer, `required = false`
     notwithstanding. Claude Code tolerates it, so this is not symmetric across clients.
 
-    Nothing here weakens the gate. The tool list is empty, so no tool can be named, and
-    `LeaseGate.authorize` still refuses every `tools/call` without a matching active lease.
+    The front door answers initialize in every phase. Discovery may show cached schemas;
+    neither initialization nor discovery grants authority. `LeaseGate.authorize` checks
+    every `tools/call` against the live lease.
     """
     if not messages:
         return None
@@ -205,10 +206,11 @@ def offline_handshake(
             "result": {
                 "protocolVersion": requested,
                 "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "lean-slot proxy (backend idle)", "version": "1"},
+                "serverInfo": {"name": "lean-slot proxy", "version": "1"},
                 "instructions": (
-                    "This slot holds no active lease, so its Lean backend is not running and "
-                    "it exposes no tools. Acquire and prepare the slot with slotctl first."
+                    "Tool descriptions can be cached and do not indicate slot readiness. "
+                    "Before proof work, verify the matching ACTIVE lease and endpoint with "
+                    "slotctl status and doctor. Tool calls require that live lease."
                 ),
             },
         }

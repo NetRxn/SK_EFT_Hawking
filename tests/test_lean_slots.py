@@ -1263,7 +1263,9 @@ def test_initialize_is_answered_when_the_slot_has_no_backend() -> None:
     assert reply is not None
     assert reply["id"] == 7
     assert reply["result"]["protocolVersion"] == "2025-06-18"
-    assert "no active lease" in reply["result"]["instructions"]
+    assert "matching ACTIVE lease and endpoint" in reply["result"]["instructions"]
+    assert "idle" not in reply["result"]["serverInfo"]["name"]
+    assert "holds no active lease" not in reply["result"]["instructions"]
 
 
 def test_a_backendless_slot_advertises_no_tools() -> None:
@@ -1640,6 +1642,39 @@ def test_the_minted_session_does_not_weaken_the_lease_gate(slot_repo) -> None:
             "params": {"name": "lean_goal", "arguments": {}}}, session=session)
         assert status == 403
         assert b"no active lease" in raw
+    finally:
+        close()
+
+
+def test_initialize_is_phase_neutral_and_does_not_claim_backend_health(slot_repo) -> None:
+    controller, _, _ = slot_repo
+    controller.build()
+    host, port, close = _serve_proxy(controller.inventory, 1)
+    initialize = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                  "params": {"protocolVersion": "2025-06-18"}}
+    call = {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+            "params": {"name": "lean_goal", "arguments": {}}}
+    try:
+        idle, headers, before = _post(host, port, initialize)
+        assert idle == 200
+        session = headers["mcp-session-id"]
+        assert _post(host, port, call, session=session)[0] == 403
+
+        # The fixture deliberately has no Lean backend. An active lease permits dispatch,
+        # not a synthetic successful tool result. The pre-lease session can still try.
+        prepare(controller, 1, client="claude")
+        active, _, during = _post(host, port, initialize)
+        assert active == 200
+        assert json.loads(during) == json.loads(before)
+        unavailable, _, detail = _post(host, port, call, session=session)
+        assert unavailable == 503
+        assert b"backend unavailable" in detail
+
+        controller.release(1)
+        released, _, after = _post(host, port, initialize)
+        assert released == 200
+        assert json.loads(after) == json.loads(before)
+        assert _post(host, port, call, session=session)[0] == 403
     finally:
         close()
 

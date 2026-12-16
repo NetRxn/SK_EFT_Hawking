@@ -224,6 +224,29 @@ An explicitly resolved quarantine may also be released by its owning session onc
 is clean and its HEAD is contained in the base. The controller never resets or deletes
 quarantined work.
 
+### Dispatch preflight: confirm the live slot, not cached descriptions
+
+From the **assigned public primary checkout**, use its Python 3.14 environment,
+not the system `python3`:
+
+```bash
+primary="$(pwd -P)"   # run from the primary path supplied by the orchestrator
+test "$(git rev-parse --show-toplevel)" = "$primary" || exit 1
+py="$primary/.venv/bin/python"
+"$py" -c 'import sys, tomllib; sys.exit(sys.version_info < (3, 14))' || exit 1
+"$py" scripts/slotctl.py status --json || exit 1
+"$py" scripts/slotctl.py doctor --json
+```
+
+Before editing, compare the fresh dispatch packet with the selected row: slot
+number, repository role, matching client, ACTIVE lease, absolute worktree,
+endpoint, lease base SHA, and the toolchain read from the assigned worktree.
+Check the matching endpoint and build epoch in doctor; if it reports a
+concurrent sibling diagnostic, reconcile that with the orchestrator rather than
+classifying it as dirt or ignoring it. Refuse a stale or incomplete packet or
+any mismatch. Check a real Lean search or diagnostic through the named endpoint.
+Do not infer readiness from MCP initialization or cached tool descriptions.
+
 ### Spawning a Codex worker from a Claude lead
 
 The lead acquires the lease with `--client codex`, then launches the session. `codex exec` reads
