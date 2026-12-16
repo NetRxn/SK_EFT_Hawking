@@ -9,8 +9,11 @@ and after interruption or compaction. Missing or stale handoff context means
 report to the lead for reconciliation. Never write the lead notebook or
 refresh a stale packet yourself. A packet does not grant slot authority.
 Operate only in the absolute wt1 worktree path supplied by the orchestrator.
-Before editing, run `python3 scripts/slotctl.py status --json` from the primary
-repository and verify wt1 is ACTIVE, repo_role is public, and client is codex.
+Before editing, in the primary repository use its .venv/bin/python (Python
+3.14 or newer) to run scripts/slotctl.py status --json and doctor --json.
+Verify the fresh packet matches wt1, public role, Codex client, ACTIVE lease, exact base SHA,
+absolute worktree path, toolchain and matching endpoint. Confirm a live Lean
+search or diagnostic succeeds there. Do not infer health from cached descriptions.
 Use only mcp__skeft_wt1__* for Lean proof-state work. Never call lean_build or
 run shell builds, cleans, cache/dependency repair, reset/rebase/merge/cherry-pick,
 or raw Git plumbing. Edit and commit only the assigned paths. On any lease,
