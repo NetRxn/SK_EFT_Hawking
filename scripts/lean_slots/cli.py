@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 from .controller import Controller
+from .dispatch import launch, load_packet, validate_packet
 from .proxy import serve
 from .state import Inventory, SlotError
 from .supervisor import Supervisor
@@ -116,6 +118,22 @@ def parser() -> argparse.ArgumentParser:
     supervisor.add_argument("--slot", type=int)
     supervisor.add_argument("--json", action="store_true", dest="as_json")
 
+    dispatch_check = commands.add_parser(
+        "dispatch-check", help="read-only check of an exact public Codex dispatch packet"
+    )
+    dispatch_check.add_argument("--slot", required=True, type=int, choices=(1, 2, 3))
+    dispatch_check.add_argument("--packet", required=True, type=Path)
+    dispatch = commands.add_parser(
+        "dispatch", help="check an exact public packet before launching Codex"
+    )
+    dispatch.add_argument("--packet", required=True, type=Path)
+    dispatch.add_argument("--task", required=True, type=Path)
+    dispatch.add_argument("--launch-root", required=True, type=Path)
+    dispatch.add_argument(
+        "--write-worktree", action="store_true",
+        help="opt in to writes only when launching from the assigned worktree",
+    )
+
     internal = commands.add_parser("_proxy", help=argparse.SUPPRESS)
     internal.add_argument("--slot", type=int, required=True)
     return result
@@ -125,6 +143,18 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         inventory = Inventory.load(args.inventory)
+        if args.command == "dispatch-check":
+            packet = load_packet(args.packet)
+            if packet["slot"] != args.slot:
+                raise SlotError("stale or mismatched dispatch packet: assigned slot")
+            validate_packet(inventory, packet)
+            print("dispatch packet matches the active public Codex lease")
+            return 0
+        if args.command == "dispatch":
+            return launch(
+                inventory, args.packet, args.task, args.launch_root,
+                write_worktree=args.write_worktree,
+            )
         controller = Controller(inventory)
         if args.command == "_proxy":
             serve(inventory, args.slot)
@@ -208,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
         else:  # pragma: no cover - argparse enforces command selection
             raise SlotError(f"unsupported command: {args.command}")
         return 0
-    except (SlotError, OSError, ValueError) as exc:
+    except (SlotError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
         print(f"slotctl: {exc}", file=sys.stderr)
         return 2
 
