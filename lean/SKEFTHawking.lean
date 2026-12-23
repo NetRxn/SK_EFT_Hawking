@@ -3310,6 +3310,7 @@ import SKEFTHawking.FKLW.MukhopadhyayToffoliUnconditional
 import SKEFTHawking.FKLW.CCZGram
 import SKEFTHawking.FKLW.ToffoliMinor
 import SKEFTHawking.FKLW.ToffoliBenchmark
+import SKEFTHawking.FKLW.ToffoliConstruction
 -- Phase 6x′ Phase 2 (C foundation) (2026-05-30): the entry-factorization substrate for the channelRep CCZ
 -- structure (Theorem 3.8) — kronSU8_bitIso8_apply (general), index 7 = bitIso8(1,1,1), the per-qubit
 -- factorizations (kronK8 v)₇₇ = ∏(σ_vᵢ)₁₁ and (P_r P_s)₇₇ = ∏(σ_rᵢ σ_sᵢ)₁₁, and the Hermitian
