@@ -14,7 +14,8 @@ three-qubit Clifford+T words, by the per-gate rule that falls out of the determi
   * `X` lifts to the system-controlled cnot; `Y` to its `S`-conjugate; `H` to the inc-29
     conjugation `(I⊗V)·CX·(I⊗V⁻¹)` lifted on the controlled cnot.
   * the cnots lift to **Toffoli**, realized via the CCZ phase-polynomial word
-    `4xyz = x+y+z−(x⊕y)−(a⊕b)−(s⊕b)+(s⊕a⊕b) (mod 8)` (kernel-verified).
+    `4sab = s+a+b−(s⊕a)−(a⊕b)−(s⊕b)+(s⊕a⊕b) (mod 8)` (kernel-verified).
+    Each inverse phase uses `Z·S·T`, giving 7 T gates and 10 cnots in 25 gates per lift.
   * the scalar `ω` lifts to `T` on the **system** line (`Λ(ω·I₄) = T_s ⊗ I₄`).
 
 ## Headline
@@ -116,22 +117,25 @@ theorem embedSys_T_eq_ctrl8_omega_snd :
 
 /-! ### The Toffoli bricks (CCZ phase-polynomial word, kernel-verified) -/
 
-/-- `T†` on ancilla₁ (`T† = T³·Z`). -/
-def tDagA1 : List Gate3 := [.onA1 .T, .onA1 .T, .onA1 .T, .onA1 .Z]
+/-- `T†` on ancilla₁ (`T† = Z·S·T`). -/
+def tDagA1 : List Gate3 := [.onA1 .Z, .onA1 .S, .onA1 .T]
 
 /-- `T†` on ancilla₂. -/
-def tDagA2 : List Gate3 := [.onA2 .T, .onA2 .T, .onA2 .T, .onA2 .Z]
+def tDagA2 : List Gate3 := [.onA2 .Z, .onA2 .S, .onA2 .T]
+
+/-- Fix the parity network while varying the words applied to the pairwise XORs. -/
+def parityWord (pairA1 pairA2 : List Gate3) : List Gate3 :=
+  List.reverse
+    (([.onSys .T, .onA1 .T, .onA2 .T] : List Gate3) ++
+     ([.cxsa] ++ pairA1 ++ [.cxsa]) ++
+     ([.cxab] ++ pairA2 ++ [.cxab]) ++
+     ([.cxsb] ++ pairA2 ++ [.cxsb]) ++
+     [.cxsb, .cxab, .onA2 .T, .cxab, .cxsb])
 
 /-- **The CCZ word** from the `ℤ₈` phase polynomial
 `4·s·a·b = s+a+b − (s⊕a) − (a⊕b) − (s⊕b) + (s⊕a⊕b)`: `T` on each line, `T†` on each cnot-computed
 pairwise XOR, `T` on the triple XOR (each XOR computed and uncomputed by cnots). -/
-def cczWord : List Gate3 :=
-  List.reverse
-    (([.onSys .T, .onA1 .T, .onA2 .T] : List Gate3) ++
-     ([.cxsa] ++ tDagA1 ++ [.cxsa]) ++
-     ([.cxab] ++ tDagA2 ++ [.cxab]) ++
-     ([.cxsb] ++ tDagA2 ++ [.cxsb]) ++
-     ([.cxsb, .cxab, .onA2 .T, .cxab, .cxsb]))
+def cczWord : List Gate3 := parityWord tDagA1 tDagA2
 
 /-- Toffoli (controls system+ancilla₁, target ancilla₂) = `H_b · CCZ · H_b`. -/
 def toffSABWord : List Gate3 := .onA2 .H :: cczWord ++ [.onA2 .H]
@@ -407,6 +411,79 @@ theorem ctrlLift_word_spec (w : List Gate2) :
         List.flatMap_cons ..]
       rw [List.length_append, List.length_cons]
       omega
+
+/-! ### Expanded lift costs and exact comparison with the three-T inverse phase -/
+
+/-- Length, number of literal T gates on all wires, and number of directed cnots. -/
+def wordCounts (w : List Gate3) : ℕ × ℕ × ℕ :=
+  (w.length,
+   w.countP fun
+     | .onSys .T | .onA1 .T | .onA2 .T => true
+     | _ => false,
+   w.countP fun
+     | .cxsa | .cxsb | .cxab | .cxba | .cxas | .cxbs => true
+     | _ => false)
+
+/-- Reference circuit using three T gates and Z for each inverse phase. -/
+def cczWordTTTZ : List Gate3 :=
+  parityWord [.onA1 .T, .onA1 .T, .onA1 .T, .onA1 .Z]
+             [.onA2 .T, .onA2 .T, .onA2 .T, .onA2 .Z]
+
+/-- The replacement preserves the whole matrix. The parity network reverses both local words. -/
+theorem interp3_cczWordTTTZ : interp3 cczWordTTTZ = interp3 cczWord := by
+  have h : CliffordTGate.interp [.Z, .T, .T, .T] = CliffordTGate.interp [.T, .S, .Z] := by
+    decide +kernel
+  have ha : interp3 ([.onA1 .T, .onA1 .T, .onA1 .T, .onA1 .Z] : List Gate3).reverse =
+      interp3 tDagA1.reverse := by
+    change interp3 ([.Z, .T, .T, .T].map onA1) = interp3 ([.T, .S, .Z].map onA1)
+    rw [interp3_map_onA1, interp3_map_onA1, h]
+  have hb : interp3 ([.onA2 .T, .onA2 .T, .onA2 .T, .onA2 .Z] : List Gate3).reverse =
+      interp3 tDagA2.reverse := by
+    change interp3 ([.Z, .T, .T, .T].map onA2) = interp3 ([.T, .S, .Z].map onA2)
+    rw [interp3_map_onA2, interp3_map_onA2, h]
+  simp only [cczWordTTTZ, cczWord, parityWord, List.reverse_append, interp3_append, ha, hb]
+
+/-- Both orientations include the two target Hadamards. -/
+theorem ctrlLift_cnot_counts :
+    wordCounts (.onA2 .H :: cczWordTTTZ ++ [.onA2 .H]) = (28, 13, 10) ∧
+    wordCounts (.onA1 .H :: cczWordTTTZ ++ [.onA1 .H]) = (28, 13, 10) ∧
+    wordCounts (ctrlLift .cx01) = (25, 7, 10) ∧
+    wordCounts (ctrlLift .cx10) = (25, 7, 10) := by decide
+
+-- Without the inverse phases the exponent is s+a+b+(s⊕a⊕b), equal to 2 at weights 1 and 2.
+private def missingPhases : Mat8 := Matrix.of fun o i ↦
+  if o = i then
+    if i = (0, 0, 0) then 1
+    else if i = (1, 1, 1) then CliffordTGate.ωS ^ 4 else CliffordTGate.ωS ^ 2
+  else 0
+
+private theorem interp3_missingPhases : interp3 (parityWord [] []) = missingPhases := by
+  decide +kernel
+
+/-- Omitting all three inverse phases saves three T gates but changes the controlled operation. -/
+theorem ctrlLift_cnot_missing_phases :
+    let w := .onA2 .H :: parityWord [] [] ++ [.onA2 .H]
+    wordCounts w = (16, 4, 10) ∧ interp3 w ≠ ctrl8 1 cnot01 := by
+  dsimp only
+  refine ⟨by decide, ?_⟩
+  rw [List.cons_append, interp3_cons, interp3_append, interp3_missingPhases]
+  decide +kernel
+
+/-- The bound is attained by either cnot orientation. -/
+theorem ctrlLift_length_le (g : Gate2) : (ctrlLift g).length ≤ 25 := by
+  cases g with
+  | onFst c | onSnd c => cases c <;> decide
+  | cx01 | cx10 => decide
+
+/-- A tighter length bound for the same word as in `ctrlLift_word_spec`. -/
+theorem ctrlLiftWord_length_le (w : List Gate2) : (ctrlLiftWord w).length ≤ 25 * w.length := by
+  induction w with
+  | nil => simp [ctrlLiftWord]
+  | cons g gs ih =>
+    change (ctrlLift g ++ ctrlLiftWord gs).length ≤ _
+    rw [List.length_append, List.length_cons]
+    have := ctrlLift_length_le g
+    omega
 
 end Gate3
 end SKEFTHawking.RossSelinger

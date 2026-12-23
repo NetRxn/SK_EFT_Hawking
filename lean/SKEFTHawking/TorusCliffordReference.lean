@@ -82,7 +82,8 @@ private theorem repr_pairedVec (z w : PlanePoint) :
     reprCl (ι Q (pairedVec z w)) = productVector (z, w) := by
   rw [pairedVec, repr_coordinates, productVector, radial, radial, add_assoc]
 
-private theorem repr_transverseVec (p : PlanePoint × PlanePoint) (u v : ℝ) :
+/-- The represented transverse vector is the same linear combination of azimuthal axes. -/
+theorem repr_transverseVec (p : PlanePoint × PlanePoint) (u v : ℝ) :
     reprCl (ι Q (transverseVec p u v)) =
       (u : ℂ) • azimuth 0 1 p.1 + (v : ℂ) • azimuth 2 3 p.2 := by
   rw [transverseVec, repr_coordinates]
