@@ -4,6 +4,8 @@
 // Method and coverage proof: SK_EFT_Hawking issue #349.
 // See Mukhopadhyay, arXiv:2401.08950, for related synthesis methods.
 // Separate from the Pauli-transfer minor lower bound and its Lean formalization.
+import assert from 'node:assert/strict';
+
 console.log((() => {
 const eye=new Int32Array(128);
 for(let i=0;i<8;i++)eye[18*i]=1;
@@ -62,7 +64,29 @@ function build(word) {
  const m=1<<c;return old[16*(r&~m)+j]+((r&m)?-1:1)*old[16*(r|m)+j];});if(g==='H')d*=2;}}
  return [U,d];}
 const word=[["Z"],["H",1],["CX",0,1],["Z"],["H",2],["CX",1,2],["Z"],["CX",2,1],["H",1],["CX",0,2],["H",0],["Z"],["H",2],["CX",0,1],["Z"],["CX",2,0],["CX",0,1],["CX",1,2]];
+// Same target as D8Block.benchmark in FKLW/ToffoliBenchmark.lean.
+// The five Hadamards contribute sqrt(32), so the raw real matrix is
+// twice the integral numerator used there. Check every imaginary entry too.
+const numerator = [
+  [2, 1, 0,-1, 0, 1, 0,-1],
+  [2,-1, 0, 1, 0,-1, 0, 1],
+  [0,-1, 0,-1, 0,-1,-2,-1],
+  [0,-1, 0,-1, 0,-1, 2,-1],
+  [0, 1, 0, 1, 2,-1, 0,-1],
+  [0,-1, 2, 1, 0, 1, 0,-1],
+  [0,-1, 0,-1, 2, 1, 0, 1],
+  [0, 1, 2,-1, 0,-1, 0, 1]
+];
+const [raw, denominator] = build(word);
+assert.equal(word.filter(([gate]) => gate === 'Z').length, 5);
+assert.equal(denominator, 32);
+assert.deepEqual([...raw], numerator.flat().flatMap(x => [2*x, 0]));
 const data={length:M.length,signatures:map.size,results:[]};
 for(const [name,w] of [['target',word],['identity',[]],['CCZ',[['Z']]],['two',[['Z'],['H',0],['H',1],['Z']]],['CS',[['Sctrl']]]])data.results.push(search(...build(w),name));
+assert.equal(data.length, 18361);
+assert.equal(data.signatures, 393);
+assert.deepEqual(data.results.map(r => r.best), [9, 0, 1, 2, 3]);
+assert.equal(data.results[0].hit, null);
+assert.equal(data.results[0].filtered, 6280);
 return data;
 })());
