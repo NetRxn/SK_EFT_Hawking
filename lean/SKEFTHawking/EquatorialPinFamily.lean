@@ -153,7 +153,7 @@ theorem FrameFamily.family {U} (hu : FrameFamily U) : Family region charts (read
   constructor
   · have ht : Continuous (fun x : Pos ↦ reprCl (reverse x.val)) :=
       reprCl.toLinearMap.continuous_of_finiteDimensional.comp
-        (reverse.continuous_of_finiteDimensional.comp continuous_subtype_val)
+        ((IsModuleTopology.continuous_of_linearMap (reverse (Q := Q))).comp continuous_subtype_val)
     exact ht.comp (hu.continuous i j)
   intro p hi hj
   obtain ⟨hx, hact⟩ := ambient_action ha hb hi hj
@@ -194,7 +194,8 @@ theorem lift_to_frames {A} (ha : Family region charts A) (hc : Composes region A
   refine ⟨U, ⟨?_, ?_, ?_⟩, ?_⟩
   · intro i j
     apply continuous_induced_rng.mpr
-    have hrev : Continuous (reverse (Q := Q)) := reverse.continuous_of_finiteDimensional
+    have hrev : Continuous (reverse (Q := Q)) :=
+      IsModuleTopology.continuous_of_linearMap _
     apply (hrev.comp (hcont i j)).congr
     intro p
     exact (congrArg Subtype.val (he i j p p.property.1 p.property.2)).symm

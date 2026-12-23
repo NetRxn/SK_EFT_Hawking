@@ -21,6 +21,9 @@ namespace SKEFTHawking.Spin10.Exterior
 open Complex ADW.Spin4VectorCarrier
 noncomputable section
 
+private theorem copyAxes_value (b : Bool) (i : Fin 4) :
+    copyAxes b i = (i.castSucc, b) := rfl
+
 /-! ## Lift to the even exterior space -/
 
 /-- The product of the two Majoranas of one mode acts diagonally in the occupation basis. -/
@@ -226,13 +229,13 @@ theorem paired_order (σ : Equiv.Perm Mode) :
   intro k
   fin_cases k
   · refine ⟨.leftI, false, false, ?_⟩
-    simp +decide [permutedPair, e, doubled, generator_leftI, copyAxes, planeRotation,
+    simp +decide [permutedPair, e, doubled, generator_leftI, copyAxes_value, planeRotation,
       Matrix.single_apply]
   · refine ⟨.leftJ, false, false, ?_⟩
-    simp +decide [permutedPair, e, doubled, generator_leftJ, copyAxes, planeRotation,
+    simp +decide [permutedPair, e, doubled, generator_leftJ, copyAxes_value, planeRotation,
       Matrix.single_apply]
   · refine ⟨.leftI, false, false, ?_⟩
-    simp +decide [permutedPair, e, doubled, generator_leftI, copyAxes, planeRotation]
+    simp +decide [permutedPair, e, doubled, generator_leftI, copyAxes_value, planeRotation]
 
 /-! ## A spinor matrix element in the original ordering -/
 
@@ -250,7 +253,7 @@ theorem paired_generator : spinGenerator (doubled .leftI 1) =
         (if i = 0 ∧ j = 1 ∧ a = b then 1 else 0) -
         (if i = 2 ∧ j = 3 ∧ a = b then 1 else 0) := by
     cases a <;> cases b <;>
-      simp [A, doubled, generator_leftI, planeRotation, copyAxes, Matrix.single_apply, eq_comm,
+      simp [A, doubled, generator_leftI, planeRotation, copyAxes_value, Matrix.single_apply, eq_comm,
         show (0 : Fin 4).castSucc = 0 by rfl, show (1 : Fin 4).castSucc = 1 by rfl,
         show (2 : Fin 4).castSucc = 2 by rfl, show (3 : Fin 4).castSucc = 3 by rfl] <;> ring
   let S := (Finset.univ : Finset (Mode × Mode)).filter (fun p ↦ p.1 < p.2)
