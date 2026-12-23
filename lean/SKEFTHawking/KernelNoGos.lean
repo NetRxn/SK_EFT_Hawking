@@ -1016,6 +1016,15 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    or a distinct matter factor remains possible.
    backing: `source_charge_obstruction`, `charged_entry`
 
+64. `spin4-doubled-paired-hypercharge` [refutation]
+   A permutation of the five mode pairs makes all four doubled vector turns commute with catalogue
+   hypercharge on the even exterior space. False. The connected four-mode action crosses the colour and weak
+   blocks in every ordering. For skew generators the real and spinor commutation tests agree.
+   SCOPE LIMIT — The paired identification, equal copy strengths and catalogue weights are fixed. The
+   explicit left I entry uses the original ordering. Arbitrary changes of basis and other representations
+   are outside this result.
+   backing: `paired_order`, `doubled_charge`, `paired_spin`
+
 -/
 import SKEFTHawking.ADW.SharedPlane
 import SKEFTHawking.ADW.SimplicialChiralProbe
@@ -1076,6 +1085,8 @@ import SKEFTHawking.RokhlinArfNoGo
 import SKEFTHawking.SingularFaceLocalHomologyVanish
 import SKEFTHawking.SingularFacePieceDetect
 import SKEFTHawking.SphereProdGramPinRetire
+import SKEFTHawking.Spin10ChargeCommutant
+import SKEFTHawking.Spin10HyperchargeGenerator
 import SKEFTHawking.Spin4Hypercharge
 import SKEFTHawking.Spin4SourceCommutant
 import SKEFTHawking.Spin4VectorCarrier
@@ -1560,5 +1571,14 @@ alias nogo_source_charge_obstruction := SKEFTHawking.Spin10.Exterior.source_char
 
 /-- NO-GO [`spin4-source-independent-hypercharge`] — do NOT re-derive. FALSE: The four specified source generators on the even exterior sector can all commute with catalogue hypercharge after adding arbitrary visible-preserving backgrounds. Backing refutation: `SKEFTHawking.Spin10.Exterior.charged_entry`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_charged_entry := SKEFTHawking.Spin10.Exterior.charged_entry
+
+/-- NO-GO [`spin4-doubled-paired-hypercharge`] — do NOT re-derive. FALSE: A permutation of the five mode pairs makes all four doubled vector turns commute with catalogue hypercharge on the even exterior space. Backing refutation: `SKEFTHawking.Spin10.Exterior.paired_order`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_paired_order := SKEFTHawking.Spin10.Exterior.paired_order
+
+/-- NO-GO [`spin4-doubled-paired-hypercharge`] — do NOT re-derive. FALSE: A permutation of the five mode pairs makes all four doubled vector turns commute with catalogue hypercharge on the even exterior space. Backing refutation: `SKEFTHawking.Spin10.Exterior.doubled_charge`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_doubled_charge := SKEFTHawking.Spin10.Exterior.doubled_charge
+
+/-- NO-GO [`spin4-doubled-paired-hypercharge`] — do NOT re-derive. FALSE: A permutation of the five mode pairs makes all four doubled vector turns commute with catalogue hypercharge on the even exterior space. Backing refutation: `SKEFTHawking.Spin10.Exterior.Charge.paired_spin`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
+alias nogo_paired_spin := SKEFTHawking.Spin10.Exterior.Charge.paired_spin
 
 end SKEFTHawking.KernelNoGos

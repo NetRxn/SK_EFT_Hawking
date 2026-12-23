@@ -5580,6 +5580,27 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/280',
     },
+    'spin4-doubled-paired-hypercharge': {
+        'fork_id': 'spin4-doubled-paired-hypercharge',
+        'backing_theorems': [
+            'SKEFTHawking.Spin10.Exterior.paired_order',
+            'SKEFTHawking.Spin10.Exterior.doubled_charge',
+            'SKEFTHawking.Spin10.Exterior.Charge.paired_spin',
+        ],
+        'nogo_kind': 'refutation',
+        'false_statement': (
+            'A permutation of the five mode pairs makes all four doubled vector turns '
+            'commute with catalogue hypercharge on the even exterior space. False. '
+            'The connected four-mode action crosses the colour and weak blocks in every '
+            'ordering. For skew generators the real and spinor commutation tests agree.'
+        ),
+        'scope_limit': (
+            'The paired identification, equal copy strengths and catalogue weights are '
+            'fixed. The explicit left I entry uses the original ordering. Arbitrary '
+            'changes of basis and other representations are outside this result.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/280',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════

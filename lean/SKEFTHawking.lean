@@ -1713,6 +1713,8 @@ import SKEFTHawking.Spin4PairedAxes
 import SKEFTHawking.Spin4CurvatureProbes
 import SKEFTHawking.Spin4SourceCommutant
 import SKEFTHawking.Spin4Hypercharge
+import SKEFTHawking.Spin10HyperchargeGenerator
+import SKEFTHawking.Spin10ChargeCommutant
 import SKEFTHawking.Spin4CyclicProbe
 import SKEFTHawking.AnomalyPhaseCharacter
 import SKEFTHawking.ChargeResolvedAnomaly
@@ -3305,6 +3307,9 @@ import SKEFTHawking.FKLW.MukhopadhyayMatrixSde2
 -- (channelSde2_clifford_le), via matrixSde2_signedPerm_mul_le (left-mult by a signed perm permutes/
 -- sign-flips entries) + the gateMatrix↔cliffordOnlyGenMap bridge. Toward the unconditional T^of bound.
 import SKEFTHawking.FKLW.MukhopadhyayToffoliUnconditional
+import SKEFTHawking.FKLW.CCZGram
+import SKEFTHawking.FKLW.ToffoliMinor
+import SKEFTHawking.FKLW.ToffoliBenchmark
 -- Phase 6x′ Phase 2 (C foundation) (2026-05-30): the entry-factorization substrate for the channelRep CCZ
 -- structure (Theorem 3.8) — kronSU8_bitIso8_apply (general), index 7 = bitIso8(1,1,1), the per-qubit
 -- factorizations (kronK8 v)₇₇ = ∏(σ_vᵢ)₁₁ and (P_r P_s)₇₇ = ∏(σ_rᵢ σ_sᵢ)₁₁, and the Hermitian
@@ -5146,6 +5151,7 @@ import SKEFTHawking.SurfaceEquatorialLift
 import SKEFTHawking.SurfaceOverlapSelection
 import SKEFTHawking.SurfaceFrameSigns
 import SKEFTHawking.SurfaceSpinorCharts
+import SKEFTHawking.PinPlusChartSpectrum
 import SKEFTHawking.SurfaceSectionReadout
 import SKEFTHawking.SurfaceTransverseVolume
 import SKEFTHawking.SurfaceMeridianVelocity
@@ -5181,6 +5187,8 @@ import SKEFTHawking.TorusCliffordClosing
 import SKEFTHawking.AmbientOrthogonalLift
 import SKEFTHawking.AmbientPinCover
 import SKEFTHawking.EquatorialFrameProjection
+import SKEFTHawking.EquatorialPinFamily
+import SKEFTHawking.PolarPinTransport
 import SKEFTHawking.TorusFrameProjection
 import SKEFTHawking.SpectralKernel
 import SKEFTHawking.SpinSourceAudit
