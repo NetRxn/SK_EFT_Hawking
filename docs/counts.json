@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-23T09:56:28.368847",
+  "generated": "2026-12-23T11:02:08.349422",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 49421,
-    "theorems_total": 27417,
-    "theorems_substantive": 27391,
+    "total_declarations": 49445,
+    "theorems_total": 27429,
+    "theorems_substantive": 27403,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 27324,
+    "theorems_kernel_substantive": 27336,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2364,
+    "modules": 2365,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -653,6 +653,7 @@
       "SKEFTHawking.FKLW.SpecialUnitaryTopology",
       "SKEFTHawking.FKLW.StandardTorusSU2",
       "SKEFTHawking.FKLW.ToffoliBenchmark",
+      "SKEFTHawking.FKLW.ToffoliConstruction",
       "SKEFTHawking.FKLW.ToffoliMinor",
       "SKEFTHawking.FKLW.TrappedIonAlphabet",
       "SKEFTHawking.FKLW.TrappedIonGeneratingSet",
@@ -2382,7 +2383,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 15213,
+    "definitions": 15220,
     "structures": 531,
     "instances": 1022,
     "inductives": 118,

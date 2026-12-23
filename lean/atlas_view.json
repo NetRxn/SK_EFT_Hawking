@@ -55162,6 +55162,24 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.benchmark_cost_bounds",
+      "module": "SKEFTHawking.FKLW.ToffoliConstruction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.benchmark_exact",
+      "module": "SKEFTHawking.FKLW.ToffoliConstruction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.benchmark_lower_bound",
       "module": "SKEFTHawking.FKLW.ToffoliBenchmark",
       "atlas_kind": "TRUE",
@@ -55177,7 +55195,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.cost_lower_bound",
@@ -55186,7 +55204,43 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.cost_upper_bound",
+      "module": "SKEFTHawking.FKLW.ToffoliConstruction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.fiveCCZWord_count",
+      "module": "SKEFTHawking.FKLW.ToffoliConstruction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.interp_fiveCCZWord",
+      "module": "SKEFTHawking.FKLW.ToffoliConstruction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.interp_replayWord",
+      "module": "SKEFTHawking.FKLW.ToffoliConstruction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.marked",
@@ -55196,6 +55250,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.replayWord_ne_benchmark",
+      "module": "SKEFTHawking.FKLW.ToffoliConstruction",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.D8Block.target_det",
@@ -55717,7 +55780,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.FKLW.MukhopadhyayCCZ.interp_ccz",
@@ -164305,7 +164368,43 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.RossSelinger.Gate3.ctrlLiftWord_length_le",
+      "module": "SKEFTHawking.FKLW.RossSelinger.Gate3Control",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.RossSelinger.Gate3.ctrlLift_cnot_counts",
+      "module": "SKEFTHawking.FKLW.RossSelinger.Gate3Control",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.RossSelinger.Gate3.ctrlLift_cnot_missing_phases",
+      "module": "SKEFTHawking.FKLW.RossSelinger.Gate3Control",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.RossSelinger.Gate3.ctrlLift_gate_spec",
+      "module": "SKEFTHawking.FKLW.RossSelinger.Gate3Control",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.RossSelinger.Gate3.ctrlLift_length_le",
       "module": "SKEFTHawking.FKLW.RossSelinger.Gate3Control",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -164473,7 +164572,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.RossSelinger.Gate3.interp3_cczWord",
@@ -164485,13 +164584,22 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.RossSelinger.Gate3.interp3_cczWordTTTZ",
+      "module": "SKEFTHawking.FKLW.RossSelinger.Gate3Control",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.RossSelinger.Gate3.interp3_cons",
       "module": "SKEFTHawking.FKLW.RossSelinger.CliffordTGate3",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.RossSelinger.Gate3.interp3_map_onA1",
@@ -164500,7 +164608,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.RossSelinger.Gate3.interp3_map_onA2",
@@ -164509,7 +164617,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.RossSelinger.Gate3.interp3_nil",
@@ -253312,7 +253420,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 27417,
+    "theorem_nodes": 27429,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -253323,7 +253431,7 @@
     "registered_obstructions": 64,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 460,
-      "TRUE:PROVED": 26957,
+      "TRUE:PROVED": 26969,
       "UNKNOWN:DISCHARGED": 6,
       "UNKNOWN:PLANNED": 17,
       "UNKNOWN:STATED": 20,
