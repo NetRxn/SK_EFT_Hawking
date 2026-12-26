@@ -3,12 +3,12 @@ import SKEFTHawking.IsingBraiding
 import Mathlib
 
 /-!
-# Figure-Eight Knot Invariant from Ising MTC
+# Figure-eight braid matrix in the Ising fusion basis
 
 ## Overview
 
-Computes the RT invariant of the figure-eight knot (4₁) from the Ising MTC
-braiding data. The figure-eight is the simplest non-torus prime knot and
+Computes the ordinary trace of the figure-eight braid on the two-dimensional
+multiplicity space with outgoing label σ. The figure-eight is the simplest non-torus prime knot and
 requires 3-strand braid representation (unlike the trefoil which only needs
 2 strands).
 
@@ -32,7 +32,7 @@ open IsingBraiding QCyc16
 
 /-! ## 1. Matrix representation over QCyc16
 
-The 2×2 matrices act on the fusion space {1, ψ} of σ⊗σ.
+The two intermediate labels 1 and ψ both fuse with the third σ to outgoing σ.
 We represent matrices as 4-tuples (a₀₀, a₀₁, a₁₀, a₁₁).
 -/
 
@@ -94,30 +94,22 @@ theorem F_sq_identity : F_matrix * F_matrix = Mat2.one := by native_decide
 Braid word: σ₁ · σ₂⁻¹ · σ₁ · σ₂⁻¹ (writhe w = 0).
 The representation matrix is the product of these four matrices.
 Since writhe = 0, no twist correction needed.
-RT(figure-eight, σ) = tr_q(product) / d_σ.
+Closing the block weights its ordinary trace by the outgoing dimension d_σ.
 -/
 
 /-- The braid word product: σ₁ · σ₂⁻¹ · σ₁ · σ₂⁻¹. -/
 def figure_eight_matrix : Mat2 :=
   sigma1 * sigma2_inv * sigma1 * sigma2_inv
 
-/-- Quantum trace: d₁·M₀₀ + dψ·M₁₁ = M₀₀ + M₁₁ (since d₁=dψ=1). -/
+/-- Ordinary matrix trace over the two fusion paths ending in σ. -/
 def figure_eight_trace : QCyc16 :=
   Mat2.tr figure_eight_matrix
 
-/-- **Figure-eight knot quantum trace = -1.**
-    The trace is the scalar -1 ∈ QCyc16.
-    Normalized by d_σ = √2: RT(4₁, σ) = -1/√2.
-
-    The figure-eight is amphichiral (equal to its mirror), so the
-    invariant is real. The Jones polynomial V_{4₁}(q) = q² - q + 1 - q⁻¹ + q⁻²
-    at q = i gives V(i) = -1 + (-i) + 1 - i + (-1) = -1-2i... actually
-    the RT invariant from SU(2)₂ = Ising gives a specific evaluation, not
-    the full Jones polynomial. -/
+/-- The ordinary trace of the figure-eight braid block equals −1. -/
 theorem figure_eight_trace_neg_one :
     figure_eight_trace = ⟨-1, 0, 0, 0, 0, 0, 0, 0⟩ := by native_decide
 
-/-- The normalized RT invariant: trace / d_σ = -1/√2 = -√2/2. -/
+/-- Rescaling the ordinary trace by 1/d_σ gives −1/√2. The categorical closure first weights by d_σ. -/
 theorem figure_eight_normalized :
     figure_eight_trace * sqrt2_inv_cyc = ⟨0, 0, -1/2, 0, 0, 0, 1/2, 0⟩ := by native_decide
 
@@ -131,12 +123,12 @@ theorem sigma2_inv_check : sigma2 * sigma2_inv = Mat2.one := by native_decide
 
 /-! ## Module summary
 
-FigureEightKnot: first 3-strand knot invariant from verified MTC data.
+Figure-eight three-strand braid in the specified Ising representation.
   - Mat2: 2×2 matrix type over QCyc16 with DecidableEq
   - F² = I: Hadamard self-inverse PROVED
   - σ₁·σ₁⁻¹ = I, σ₂·σ₂⁻¹ = I: inverse checks PROVED
-  - **Figure-eight trace = -1: PROVED** (first 3-strand knot invariant from MTC)
-  - Normalized: RT(4₁, σ) = -1/√2 PROVED
-  - Zero sorry, zero axioms. All native_decide over QCyc16.
+  - Ordinary figure-eight trace = -1
+  - Ordinary trace times inverse σ dimension = −1/√2
+  - The evaluations use native_decide over QCyc16.
 -/
 end SKEFTHawking.FigureEightKnot
