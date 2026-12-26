@@ -261,7 +261,7 @@ GRAPHENE_PLATFORMS = {
         # every platform. Retained only as the deep-research §1.4 cross-reference;
         # no caller ever observes 51.
         'l_ee_nm': 51,                 # nm (electron-electron mean free path; deep research §1.4)
-        'v_over_c_s_horizon': 0.985,   # dimensionless (flow velocity / c_s at horizon for Γ₀ ≈ 0.99994)
+        'v_over_c_s_horizon': 0.985,   # dimensionless (flow velocity / c_s at horizon for Γ₀ ≈ 0.9994)
         'T_ambient_K': 150,            # K (cryogenic operating temperature)
         'T_imp_K': 80,                 # K (disorder temperature, device-dependent)
         'l_mr_um': 5.0,               # μm (momentum-relaxation mean free path)
