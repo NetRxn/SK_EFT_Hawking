@@ -148,10 +148,11 @@ dynamics:
   the first law's `dM = (κ / (8π G_N^emerg)) dA + Φ dQ + Ω dJ + ...`.
 - **Wave 2** (`c_GW = c · √χ_vest`): the acoustic substrate
   inherits the metric-channel speed via the dependence of κ on χ_vest.
-- **Wave 3** (`HorizonMTCBC` + `kaulMajumdarS`): the asymptotic-T=0
-  state in the acoustic regime carries non-zero entropy
-  (Wave 3's Kaul–Majumdar form), preserving weak Nernst (S finite at
-  T = 0) and violating strong Nernst (S(M_c) > 0).
+- **Wave 3** (`HorizonMTCBC` + `kaulMajumdarS`): the bridge theorem
+  shows that the Kaul–Majumdar entropy is positive at the area
+  `4 · G_N · exp(2)`. Reading this as weak Nernst preserved and strong
+  Nernst violated assumes that this area is the `T = 0` state of the
+  acoustic regime, which is not proved here.
 
 ## Anti-pattern audit (4-pattern check, post-Stage-13 strengthened)
 
@@ -159,19 +160,22 @@ dynamics:
    function, not an existential. M_c is a definite expression, not
    `∃ M_c, P(M_c)`. The `H_RegimePartition` sign-of-dT_H/dt fields take
    the rate as an *externally-supplied* parameter, not an existential.
-2. **No redundant bundle conjuncts.** The post-Stage-13 `FourLaws_*`
-   bundles ship with **three substantive fields each** (firstLaw +
-   secondLaw + evap_dT_dt sign), all mutually independent in natural
-   Mathlib. The zeroth law (κ-constancy on horizon) and third law
-   (Israel strong form) are *deferred* to Phase 6f.1 / 6f.5
-   classical-GR infrastructure rather than shipped as `True`
-   placeholders.
+2. **Which bundle fields carry information.** Each `FourLaws_*` bundle
+   has three fields (firstLaw, secondLaw, evap_dT_dt sign). The
+   positivity of `G_N_emerg_eval` in the first and of `b.A` in the
+   second hold automatically, by `G_N_emerg_eval_pos` and `b.A_pos`. The
+   entropy-divergence sign, the evaporation sign and the acoustic
+   first-law value of `delta` are genuine assumptions. The zeroth law
+   (κ-constancy on horizon) and third law (Israel strong form) are
+   *deferred* to Phase 6f.1 / 6f.5 classical-GR infrastructure rather
+   than shipped as `True` placeholders.
 3. **No trivial-multiplication-as-physics.** `M_c = (N_f · Λ_UV) /
    (12π α_ADW)` is a *ratio of three independently-specified
    parameters*; the comparator `M ⋛ M_c` is a non-trivial decidable
    predicate.
-4. **No new axioms.** All claims are discharged via tracked-hypothesis
-   bundles, not axioms.
+4. **No new axioms.** Physical inputs enter as explicit hypotheses or
+   tracked-hypothesis bundles. The local profile derivatives are proved
+   from their stated profiles.
 
 ## References
 
@@ -402,9 +406,9 @@ theorem classify_Boundary_iff
 
 /-! ## §4 — Time-evolution Hawking-temperature forms
 
-Two evaporation-evolution profiles per regime, each anchored to its
-primary source. Both are non-trivial functions of their inputs (no
-trivial-projection); both are positive on their physical domains.
+Two temperature profiles, one per regime. The Schwarzschild form is
+Hawking's. The acoustic exponential is illustrative and is not taken from
+a primary source. Both are positive on their stated domains.
 -/
 
 /--
@@ -508,7 +512,8 @@ The rate `dT_dt_evap` is supplied as an **externally-supplied real
 parameter** (not an existential), so the bundle constrains its sign
 without ∃-absorption.
 
-Five mutually-independent fields (anti-pattern-audit clean).
+Of the five fields, `M_c_form_consistent` holds automatically by
+`M_c_pos`. The other four constrain the supplied values.
 -/
 structure H_RegimePartition
     (b : BHData) (p : ADWParams) (T_H0 : ℝ) (dT_dt_evap : ℝ) (delta : ℝ) : Prop where
@@ -656,7 +661,7 @@ theorem delta_ADW_nonzero_iff_alpha_ADW_ne_one
 and `thirdLaw_Israel_*`) were `True` placeholders. Stage 13 review
 flagged this as a LeanProofSubstance BLOCKER: any Prop bundle with
 `True` fields encodes no information in those slots. The post-rewrite
-bundles ship **three substantive sign claims** plus an explicit
+bundles ship three fields plus an explicit
 disclosure that the zeroth- and third-law content is deferred to
 Phase 6f.1+ (`Curvature.lean`, `ADMDecomposition.lean`) for proper
 encoding. The deferred content is documented in the per-bundle
@@ -667,7 +672,8 @@ is and isn't encoded.
 /--
 **Schwarzschild-regime four laws (post-Stage-13 reduced bundle).** The
 classical Bardeen–Carter–Hawking laws applied to a BH with ADW
-emergent G_N. Three substantive Wave-5-formalizable fields:
+emergent G_N. Three fields, the first of which holds automatically by
+`G_N_emerg_eval_pos`:
 
 - `firstLaw_smarr`: `0 < p.G_N_emerg_eval` — the first law's coupling
   `1/(8π G_N)` requires G_N > 0.
@@ -693,8 +699,7 @@ structure FourLaws_Schwarzschild
 **Acoustic-regime four laws (post-Stage-13 reduced bundle).
 `ADWExtremality` constructor name retained for backward bibliographic
 continuity, but the post-rewrite physics interpretation is
-acoustic per Balbinot 2005.** Three substantive
-Wave-5-formalizable fields:
+acoustic per Balbinot 2005.** Three fields:
 
 - `firstLaw_smarr_with_substrate`: `0 < p.G_N_emerg_eval ∧
   delta = (p.α_ADW - 1) * p.Λ_UV` — the substrate-response correction
@@ -751,42 +756,39 @@ theorem four_laws_consistent_with_acoustic_regime
 
 /-! ## §10 — Falsifier theorems
 
-Four falsifiers anchored to primary-source-grounded predictions. Each
-encodes a measurable observable whose specific outcome would falsify
-the wave's regime-partition ansatz.
+Four consistency checks. Falsifier 1 concerns the illustrative
+exponential, falsifier 2 the heating sign supplied by `H_RegimePartition`,
+falsifier 3 two incompatible approach-time predicates, and falsifier 4 the
+project's own `δ_ADW` ansatz. None tests Balbinot Eq. (Tsonic) directly.
 -/
 
 /--
-**Falsifier 1 — Acoustic-decay form falsifier (post-Stage-13 strengthened).**
-The acoustic regime predicts strict monotone-decay of `T_H(t)` per
-Balbinot 2005 Eq. (Tsonic). A candidate `T_H_alt(t)` whose values match
-`T_H_acoustic_evolution` at `t₁` AND `t₂` (both endpoints of an
-evaporation interval) but does NOT decrease across the interval is
-inconsistent with the strict-decreasing acoustic-evolution theorem.
+**Falsifier 1 — decay form of the illustrative exponential.**
+A candidate `T_H_alt` that matches `T_H_acoustic_evolution` at `t₁` and
+does not decrease between `t₁` and `t₂` must differ from it at `t₂`.
 
-This is non-tautological: the proof uses
-`T_H_acoustic_evolution_strict_decreasing` to derive a contradiction
-between the candidate's non-decrease and Balbinot's predicted strict
-decrease.
+The proof uses `T_H_acoustic_evolution_strict_decreasing`. It concerns
+only the illustrative exponential and does not test Balbinot 2005
+Eq. (Tsonic).
 -/
 theorem falsifier_acoustic_decay_form
     {T_H0 τ_cool : ℝ} (hT0 : 0 < T_H0) (hτ : 0 < τ_cool)
     (T_H_alt : ℝ → ℝ) {t₁ t₂ : ℝ} (h_t : t₁ < t₂)
     (h_match_t1 : T_H_alt t₁ = T_H_acoustic_evolution T_H0 τ_cool t₁)
     (h_alt_nondec : T_H_alt t₁ ≤ T_H_alt t₂) :
-    -- A candidate that matches Balbinot at t₁ AND fails to decrease
-    -- by t₂ MUST disagree with Balbinot at t₂.
+    -- A candidate that matches the exponential at t₁ and fails to
+    -- decrease by t₂ must disagree with the exponential at t₂.
     T_H_alt t₂ ≠ T_H_acoustic_evolution T_H0 τ_cool t₂ := by
   intro h_eq_t2
-  -- Balbinot at t₂ < Balbinot at t₁ (strict decrease)
+  -- exponential at t₂ < exponential at t₁ (strict decrease)
   have h_dec : T_H_acoustic_evolution T_H0 τ_cool t₂
               < T_H_acoustic_evolution T_H0 τ_cool t₁ :=
     T_H_acoustic_evolution_strict_decreasing hT0 hτ h_t
   -- Substitute candidate matches at both endpoints
   rw [h_eq_t2] at h_alt_nondec
   rw [h_match_t1] at h_alt_nondec
-  -- h_alt_nondec : Balbinot(t₁) ≤ Balbinot(t₂)
-  -- h_dec       : Balbinot(t₂) < Balbinot(t₁)
+  -- h_alt_nondec : exponential(t₁) ≤ exponential(t₂)
+  -- h_dec       : exponential(t₂) < exponential(t₁)
   linarith
 
 /--
@@ -884,16 +886,13 @@ theorem wave1_bridge_G_N_emerg_pos
   p.G_N_emerg_eval_pos
 
 /--
-**Wave 3 bridge — concrete weak-Nernst at SU(2)_k (post-Stage-13
-strengthened).** In the acoustic regime, the Hawking temperature
-reaches zero asymptotically (Balbinot 2005 `t ~ 1/T³`), but the
-entropy is *positive* — inherited concretely from Wave 3's
-Kaul–Majumdar `kaulMajumdarS` evaluated at the asymptotic-extremality
-area `A = 4 · G_N · exp(2)` (the same anchor used by Wave 3's
-`kaulMajumdar_S_pos_at_e_squared`).
+**Wave 3 bridge — positive Kaul–Majumdar entropy at one area.** Wave 3's
+`kaulMajumdarS` is positive at the area `A = 4 · G_N · exp(2)`, where it
+equals `exp(2) − 3` (the anchor of `kaulMajumdar_S_pos_at_e_squared`).
 
-**Strong Nernst is violated** at this anchor: `S = exp(2) − 3 > 0`,
-not zero. **Weak Nernst is preserved** (entropy is finite at T = 0).
+The statement contains no temperature and no regime. Reading it as weak
+Nernst preserved and strong Nernst violated is an interpretation that
+assumes this area is the `T = 0` state of the acoustic regime.
 
 This bridge actually calls `kaulMajumdarS` (Wave 3 import), not a
 generic positivity placeholder. It closes the Stage-13 BLOCKER that
@@ -911,12 +910,10 @@ theorem wave3_bridge_kaul_majumdar_at_e_squared_anchor
 
 -- Note: the previous tautological theorem
 -- `wave3_bridge_weak_nernst_holds_strong_nernst_violated` was retired
--- in the post-Stage-13 strengthening pass. The substantive content
--- (weak Nernst preserved, strong Nernst violated for the acoustic
--- regime at the asymptotic-extremality limit) is now encoded by
--- `wave3_bridge_kaul_majumdar_at_e_squared_anchor` above, which
--- actually imports `SKEFTHawking.BHEntropyMicroscopic` and calls
--- `kaulMajumdarS` at the SU(2)_k anchor area.
+-- in the post-Stage-13 strengthening pass.
+-- `wave3_bridge_kaul_majumdar_at_e_squared_anchor` above imports
+-- `SKEFTHawking.BHEntropyMicroscopic` and calls `kaulMajumdarS` at the
+-- SU(2)_k anchor area. It proves positivity there, not a Nernst law.
 
 /-! ## §12 — Module summary -/
 
@@ -935,8 +932,8 @@ physical laws themselves remain open. Anchors:
 - **Glorioso–Liu 2017** (arXiv:1612.07705 §III.B) for the local
   SK-EFT second law in the derivative expansion.
 - **Project-original** `M_c = (N_f · Λ_UV)/(12π · α_ADW)` ansatz (Wave 5
-  deep-research §3 dimensional analysis) is encoded as a tracked
-  hypothesis, NOT a derivation.
+  deep-research §3 dimensional analysis) is a definition motivated by
+  that analysis, not a derived result.
 
 Theorem roster: `ADWParams.G_N_emerg_eval_pos`, `M_c_pos`, the critical-mass
 identities `G_N_sakharov_mul_M_c_eq_inv_alpha_cutoff`,
