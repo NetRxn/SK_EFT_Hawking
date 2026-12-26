@@ -685,6 +685,7 @@ import SKEFTHawking.QSqrt3
 import SKEFTHawking.QLevel3
 import SKEFTHawking.TQFTPartition
 import SKEFTHawking.FigureEightKnot
+import SKEFTHawking.IsingHopfTrace
 import SKEFTHawking.EmergentGravityBounds
 import SKEFTHawking.SPTClassification
 import SKEFTHawking.GaugingStep
@@ -1717,6 +1718,7 @@ import SKEFTHawking.Spin10HyperchargeGenerator
 import SKEFTHawking.Spin10ChargeCommutant
 import SKEFTHawking.Spin4CyclicProbe
 import SKEFTHawking.AnomalyPhaseCharacter
+import SKEFTHawking.IsingHopfTraceComplex
 import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
 import SKEFTHawking.PinPlusSpinorTower
@@ -5544,6 +5546,7 @@ import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
+import SKEFTHawking.FaultTolerance.SteaneGeneratorDistance
 import SKEFTHawking.FaultTolerantUQC
 import SKEFTHawking.SingularCapCastChain
 import SKEFTHawking.SingularCapHomologySubdiv

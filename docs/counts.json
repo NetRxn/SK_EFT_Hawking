@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-26T18:42:26.607397",
+  "generated": "2026-12-26T19:27:30.156537",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 49445,
-    "theorems_total": 27429,
-    "theorems_substantive": 27403,
+    "total_declarations": 49529,
+    "theorems_total": 27465,
+    "theorems_substantive": 27439,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 27336,
+    "theorems_kernel_substantive": 27372,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2365,
+    "modules": 2368,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -716,6 +716,7 @@
       "SKEFTHawking.FaultTolerance.ShorTGateCount",
       "SKEFTHawking.FaultTolerance.StabilizerCode",
       "SKEFTHawking.FaultTolerance.SteaneCode",
+      "SKEFTHawking.FaultTolerance.SteaneGeneratorDistance",
       "SKEFTHawking.FaultTolerance.WStateQFT",
       "SKEFTHawking.FaultTolerantUQC",
       "SKEFTHawking.FermiHubbardDimer",
@@ -852,6 +853,8 @@
       "SKEFTHawking.InwardFlow",
       "SKEFTHawking.IsingBraiding",
       "SKEFTHawking.IsingGates",
+      "SKEFTHawking.IsingHopfTrace",
+      "SKEFTHawking.IsingHopfTraceComplex",
       "SKEFTHawking.Itô.ItoIsometry",
       "SKEFTHawking.Itô.ItoLemma",
       "SKEFTHawking.Itô.Novikov",
@@ -2383,10 +2386,10 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 15220,
+    "definitions": 15249,
     "structures": 531,
     "instances": 1022,
-    "inductives": 118,
+    "inductives": 120,
     "native_decide_decl_closure": 428,
     "native_decide_clusters": {
       "anyon_mtc": 266,
@@ -2398,7 +2401,7 @@
   "python": {
     "python_modules": 138,
     "test_files": 212,
-    "pytest_cases": 7461,
+    "pytest_cases": 7462,
     "notebooks": 91,
     "papers": 42,
     "figures": 171
