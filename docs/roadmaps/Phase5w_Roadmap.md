@@ -342,7 +342,7 @@ Wave 1 (deep research) ─── COMPLETE
 
 **10c. Greybody factor + quasi-1D bound (HIGH — COMPLETE 2026-04-23):**
 - [x] Deep research filed + returned: `Lit-Search/Phase-5w/Greybody Factor and Quasi-1D Validity for the Graphene de Laval Nozzle.md`
-- [x] Key finding: **Γ₀ ≈ 0.9994** (NOT vanishing) — adversarial critique's premise was wrong for 1D acoustic BHs
+- [x] Key finding: **Γ₀ ≈ 0.99994** (NOT vanishing) — adversarial critique's premise was wrong for 1D acoustic BHs
 - [x] Γ₀ = 4c_R v/(c_R+v)² is profile-independent (Anderson, Balbinot, Fabbri, Parentani PRD 87)
 - [x] Quasi-1D error bounded: |δΓ/Γ| ≤ (l_ee/W)² + (ω/ω_perp)² exp(-2πL/W) ≤ 1.8% at ω_H
 - [x] Corrected SNR = 98.8% of Γ=1 → paper claims vindicated
@@ -373,8 +373,8 @@ Fix applied (no downstream breakage; zero citers at time of fix):
 Verification: `lake build SKEFTHawking.ExtractDeps` clean (8422 jobs, 0 errors, 0 warnings on QuasiOneDReduction), `pytest` 2300/2300 (+16 skip, 0 fail), `validate.py` 21/21 pass.
 
 Process lesson saved to memory (`feedback_subagent_lean_quality.md`): subagent-shipped Lean `Prop` definitions require line-by-line semantic audit; prefer direct Lean work when tracked hypotheses are in scope.
-- [x] Paper 16 update: replaced "Γ=1 upper bound, principal uncertainty" with "Γ ≈ 0.9994, bounded ≤ 1.8% at ω_H" (abstract + §IV + figure captions)
-- [x] Figures 104-105 regenerated with realistic Γ(ω); fig_graphene_snr_frequency annotation updated from "(Γ = 1, systematics-limited)" to "(Γ₀ ≈ 0.9994, quasi-1D corr. ≤ 1.8%)"
+- [x] Paper 16 update: replaced "Γ=1 upper bound, principal uncertainty" with "Γ ≈ 0.99994, bounded ≤ 1.8% at ω_H" (abstract + §IV + figure captions)
+- [x] Figures 104-105 regenerated with realistic Γ(ω); fig_graphene_snr_frequency annotation updated from "(Γ = 1, systematics-limited)" to "(Γ₀ ≈ 0.99994, quasi-1D corr. ≤ 1.8%)"
 - [x] Dedicated tests added: `TestGreybodyZeroFreq` (5), `TestDeanAdiabaticityParameter` (3), `TestQuasi1DCorrectionBound` (4), `TestDispersiveUVCutoff` (3), `TestGreybodySmoothProfile` (3) — 18 new tests, all passing
 - [ ] Run adversarial re-review on strengthened paper (USER-DIRECTED)
 - Working doc: `temporary/working-docs/phase5w_quasi1D_proof_state.md`
@@ -601,6 +601,6 @@ The following deep research files from earlier phases contain directly applicabl
   The implementation scope:
   1. Python: add Γ₀ formula + frequency-dependent Γ(ω) to formulas.py, update wkb_spectrum.py
   2. Lean: QuasiOneDReduction.lean (5 thms, 2 tracked hypotheses, 0 sorry)
-  3. Paper 16: "Γ=1 upper bound" → "Γ ≈ 0.9994, bounded to 1.8%"
+  3. Paper 16: "Γ=1 upper bound" → "Γ ≈ 0.99994, bounded to 1.8%"
   4. Figures: regenerate with realistic Γ(ω)
   5. Adversarial re-review

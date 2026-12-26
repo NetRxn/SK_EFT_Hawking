@@ -39,7 +39,7 @@ is the section whose whole purpose is to make the class honest:
 
 * **One-sided PSD**, via Wave 1's `IsWhiteFilteredVariance V S₀ T : ∀ h, V h = S₀/2 · ∫₀ᵀ h²`.
   The noise scale of the filtered output is `√(V h)`; the `S₀/2` is the one-sided normalization
-  fixed by `GrapheneNoiseFormula` and threaded through this file's statements via `hwhite`.
+  fixed by `GrapheneNoiseFormula.johnsonNyquistPSD` and threaded through this file's statements via `hwhite`.
 * **Deflection**, not power: `filteredSNR` is an *amplitude* ratio `(∫ h·s) / √(V h)`. 6EA's
   threshold algebra consumes **half** of it: under this module's identification
   `filteredSNR = (μ₁ − μ₀)/σ`, whereas `avgError_ge_gaussianQ_sharp` takes the midpoint-threshold

@@ -25,7 +25,7 @@ Clean whitespace: no prover has a kernel-checked ENBW/NEP/matched-filter floor f
 **Standing invariants:** kernel-pure; no new axioms (#15); no `native_decide`; no `maxHeartbeats` (#10); preemptive-strengthening; never push. **Two-layer honesty:** mathematics Lean-verified; the identification of a physical instrument's filter with an admissible `h ∈ L²[0,T]` is the consumer's declared hypothesis. Wave sizing ≈ one `/goal`.
 
 **Substrate (verified 2026-07-27).**
-- **Reuse:** `SKEFTHawking.GrapheneNoiseFormula.johnsonNyquistPSD_pos` + `hawkingNoisePSD_pos` + `snr_independent_of_sigma_Q` (the PSD/SNR convention anchor); `SKEFTHawking.QuantumNetwork.FDTNoiseFloor` + `QuantumFDTFloor` (thermal/quantum noise floors to compose against); Phase 6EA Waves 1–3 outputs (`shotPSD_*`, `poisson_thinning`, Gaussian threshold algebra).
+- **Reuse:** `SKEFTHawking.GrapheneNoiseFormula.johnsonNyquistPSD_pos` + `hawkingNoisePSD_pos` + `snr_independent_of_sigma_Q` (`johnsonNyquistPSD` is the one-sided anchor; `hawkingNoisePSD` is two-sided); `SKEFTHawking.QuantumNetwork.FDTNoiseFloor` + `QuantumFDTFloor` (thermal/quantum noise floors to compose against); Phase 6EA Waves 1–3 outputs (`shotPSD_*`, `poisson_thinning`, Gaussian threshold algebra).
 - **Absent → build (confirmed by sweep 2026-07-27):** ENBW as a defined functional of a filter; the `ENBW·T ≥ 1/2` floor; matched-filter optimality; NEP definitions + plane-transfer algebra; responsivity chains; `σ = R·NEP·√ENBW` composition.
 - **Mathlib:** L² Cauchy–Schwarz / Hölder on finite-measure intervals; `intervalIntegral` machinery.
 

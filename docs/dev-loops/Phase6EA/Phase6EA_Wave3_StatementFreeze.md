@@ -47,7 +47,7 @@ tower-free.
 
 ## 1. PSD convention — declared once, threaded everywhere
 
-`GrapheneNoiseFormula` fixes the repo convention and Wave 3 matches it exactly:
+`GrapheneNoiseFormula.johnsonNyquistPSD` fixes the one-sided convention, and Wave 3 follows it:
 
 * `johnsonNyquistPSD kB_T sigma_Q := 4 * kB_T * sigma_Q` — the **one-sided** Johnson–Nyquist form
   (two-sided would carry `2`).
