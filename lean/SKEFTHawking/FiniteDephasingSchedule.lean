@@ -313,7 +313,7 @@ theorem norm_transfer_sub_le (a b : ℝ) (z : Space K hK) :
   · simp
   · simp
 
-/-- A centered retained class attains the first scalar. -/
+/-- A centered retained class attains the modulus of the first scalar. -/
 theorem norm_transfer_sub_of_centered (a b : ℝ) {z : Space K hK}
     (hd : T.D (S.coordinates hK hKM z) = S.coordinates hK hKM z)
     (he : expectation S (S.coordinates hK hKM z) = 0) :
@@ -324,7 +324,7 @@ theorem norm_transfer_sub_of_centered (a b : ℝ) {z : Space K hK}
   rw [LinearMap.sub_apply, hP, sub_zero, T.transfer_of_centered hK hKM hE hD a b hd he,
     norm_smul, Complex.norm_real, Real.norm_eq_abs]
 
-/-- A dephased class attains the second scalar. -/
+/-- A dephased class attains the modulus of the second scalar. -/
 theorem norm_transfer_sub_of_dephased (a b : ℝ) {z : Space K hK}
     (hd : T.D (S.coordinates hK hKM z) = 0) :
     ‖(T.transfer hK hKM hE hD a b - T.scalarProjection hK hKM hE hD) z‖ = |b| * ‖z‖ := by

@@ -4242,6 +4242,11 @@ import SKEFTHawking.FiniteKMSGeometry
 import SKEFTHawking.FiniteKMSSectors
 import SKEFTHawking.FiniteDephasingSchedule
 import SKEFTHawking.FiniteDephasingScheduleLindblad
+import SKEFTHawking.FiniteKMSClasses
+import SKEFTHawking.FiniteDephasingGenerator
+import SKEFTHawking.FiniteDephasingGeneratorLindblad
+import SKEFTHawking.FiniteHistoryEffects
+import SKEFTHawking.FiniteQubitPauliHistory
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
