@@ -4,11 +4,13 @@ import SKEFTHawking.BeliefPropagationForest
 # Exact normalized marginals from belief propagation on finite forests
 
 `normalized_variableBelief_eq_global_marginal` is the main result. On every
-finite acyclic factor graph, with scope-local nonnegative factors, a nonempty
-alphabet and a positive partition function, the normalized variable belief of
-the synchronous update `bpUpdate` equals the marginal of the joint weight.
-It holds for any initial messages after `max 1 (|variables| + |factors|)`
-sweeps, and it allows zero factor entries and zero messages.
+finite acyclic factor graph, with scope-local real factors and a nonzero
+partition function, the normalized variable belief of the synchronous update
+`bpUpdate` equals the normalized marginal of the joint weight. It holds for any
+initial messages after `max 1 (|variables| + |factors|)` sweeps, and it allows
+zero factor entries and zero messages. For nonnegative factors with a positive
+partition, `normalized_variableBelief_isProbability` shows that this is a
+probability law.
 
 The update sums complete assignments, so each factor message carries a power
 of the alphabet size compared with a local-table sum. The proof tracks these
@@ -1560,30 +1562,58 @@ theorem variableBelief_normalizer_pos {ν α X : Type*}
   exact mul_pos (branchMultiplier_pos G (Sum.inl v) (Sum.inl v))
     (componentPartitions_pos G f hf hnonneg hZ v background).1
 
-/-- Exact global marginal of the ORIGINAL complete-assignment BP algorithm
-    on every finite forest, from arbitrary initial arrays beyond its proved horizon.
-    Only actual global-partition positivity is assumed; individual messages may be zero. -/
+/-- Exact global marginal of the complete-assignment BP algorithm on every
+    finite forest, from arbitrary initial arrays beyond its proved horizon.
+    The factors must be scope-local and the global partition nonzero. Signed
+    factors are allowed, so the ratio need not be a probability; see
+    `normalized_variableBelief_isProbability` for the probability case. -/
 theorem normalized_variableBelief_eq_global_marginal {ν α X : Type*}
-    [Fintype ν] [Fintype α] [Fintype X] [Nonempty X]
+    [Fintype ν] [Fintype α] [Fintype X]
     [DecidableEq ν] [DecidableEq α] [DecidableEq X]
     (G : FactorGraph ν α) (hG : IsAcyclicFactorGraph G)
-    (f : α → (ν → X) → ℝ) (hf : ScopeLocal G f)
-    (hnonneg : ∀ a y, 0 ≤ f a y) (hZ : 0 < partition f)
+    (f : α → (ν → X) → ℝ) (hf : ScopeLocal G f) (hZ : partition f ≠ 0)
     (m : BPMessages ν α G X) (n : ℕ)
     (hn : max 1 (Fintype.card ν + Fintype.card α) ≤ n) (v : ν) (ξ : X) :
     variableBelief ((fun m' => bpUpdate m' f)^[n] m) v ξ /
       (∑ η, variableBelief ((fun m' => bpUpdate m' f)^[n] m) v η) =
         normalizedMarginal f v ξ := by
   classical
-  let background : ν → X := fun _ => Classical.choice (inferInstance : Nonempty X)
+  have : Nonempty X := ⟨ξ⟩
+  let background : ν → X := fun _ => ξ
   have hC := branchMultiplier_pos (X := X) G (Sum.inl v) (Sum.inl v)
-  obtain ⟨hc, ho⟩ := componentPartitions_pos G f hf hnonneg hZ v background
+  have hp := hZ
+  rw [partition_component_mul_outside G f hf v background] at hp
+  have hc := left_ne_zero_of_mul hp
+  have ho := right_ne_zero_of_mul hp
   simp_rw [variableBelief_iterate_component G hG f hf background m n hn v]
   rw [← Finset.mul_sum, sum_cavitySum_component]
   unfold normalizedMarginal
   rw [marginalWeight_component_mul_outside G f hf v ξ background,
     partition_component_mul_outside G f hf v background]
-  field_simp [ne_of_gt hC, ne_of_gt hc, ne_of_gt ho]
+  field_simp [ne_of_gt hC, hc, ho]
+
+/-- With nonnegative factors and a positive partition, the normalized belief is
+    a probability law: its entries are nonnegative and sum to one. No positivity
+    of individual messages is assumed. -/
+theorem normalized_variableBelief_isProbability {ν α X : Type*}
+    [Fintype ν] [Fintype α] [Fintype X] [Nonempty X]
+    [DecidableEq ν] [DecidableEq α] [DecidableEq X]
+    (G : FactorGraph ν α) (hG : IsAcyclicFactorGraph G)
+    (f : α → (ν → X) → ℝ) (hf : ScopeLocal G f)
+    (hnonneg : ∀ a y, 0 ≤ f a y) (hZ : 0 < partition f)
+    (m : BPMessages ν α G X) (n : ℕ)
+    (hn : max 1 (Fintype.card ν + Fintype.card α) ≤ n) (v : ν) :
+    (∀ ξ, 0 ≤ variableBelief ((fun m' => bpUpdate m' f)^[n] m) v ξ /
+      (∑ η, variableBelief ((fun m' => bpUpdate m' f)^[n] m) v η)) ∧
+    ∑ ξ, variableBelief ((fun m' => bpUpdate m' f)^[n] m) v ξ /
+      (∑ η, variableBelief ((fun m' => bpUpdate m' f)^[n] m) v η) = 1 := by
+  classical
+  have hpos := variableBelief_normalizer_pos G hG f hf hnonneg hZ
+    (fun _ => Classical.choice inferInstance) m n hn v
+  refine ⟨fun ξ => ?_, by rw [← Finset.sum_div, div_self hpos.ne']⟩
+  rw [normalized_variableBelief_eq_global_marginal G hG f hf hZ.ne' m n hn v ξ]
+  unfold normalizedMarginal marginalWeight jointWeight
+  exact div_nonneg (Finset.sum_nonneg fun y _ => Finset.prod_nonneg fun a _ => hnonneg a y) hZ.le
 
 /-- Native zero-partition control on the actual three-node source tree:
     neither the actual BP belief nor totalized real division supplies a probability law. -/

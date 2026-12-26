@@ -66,8 +66,8 @@ a supplied certificate. `BeliefPropagationForest` constructs that
 certificate from genuine finite incidence acyclicity and proves a safe
 graph-size horizon. Four-cycle absence alone does not supply acyclicity.
 `BeliefPropagationProbability` proves that late iterates give the exact
-normalized marginals on every finite forest, for scope-local nonnegative
-factors with a positive partition function. Physical tensor and complexity
+normalized marginals on every finite forest, for scope-local factors
+with a nonzero partition function. Physical tensor and complexity
 bridges are not proved.
 
 ## References
@@ -436,8 +436,8 @@ This definition alone does not identify a fixed-point belief with a
 probability marginal.
 `Probability.normalized_variableBelief_eq_global_marginal`, in
 `BeliefPropagationProbability`, proves that identification on a finite
-forest for scope-local nonnegative factors with a positive partition
-function. The same module shows that it fails for nonlocal weights and
+forest for scope-local factors with a nonzero partition function. The
+same module shows that it can fail for nonlocal weights and
 that a zero partition gives no probability law. On a graph with cycles, a
 fixed-point belief need not be the marginal.
 -/
@@ -1207,8 +1207,9 @@ theorem flattenMsg_injective {ν α X : Type*} {G : FactorGraph ν α} :
     controls in that module refute a diameter-four whole-array bound.
 
     Stabilization alone does not give marginals: it holds for arbitrary real
-    weights. Exact marginals also need scope-local nonnegative factors and a
-    positive partition function; see `BeliefPropagationProbability`. -/
+    weights, including nonlocal ones. `BeliefPropagationProbability` proves
+    exact marginals when the factors are also scope-local and the partition
+    function is nonzero. -/
 theorem bp_converges_on_ranked_acyclic {ν α X : Type*}
     [Fintype ν] [Fintype α] [Fintype X]
     [DecidableEq ν] [DecidableEq α] [DecidableEq X]

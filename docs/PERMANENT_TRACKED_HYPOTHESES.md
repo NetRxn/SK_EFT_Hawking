@@ -301,7 +301,7 @@
 **Statement.** Every finite acyclic factor graph admits a BP rank certificate (BeliefPropagation.BPRankCert G): a rank on directed message endpoints that strictly increases along message dependencies. Equivalently `IsAcyclicFactorGraph G → Nonempty (BPRankCert G)`.
 
 - status `discharged` · eliminability `hard` · module `BeliefPropagationForest.lean`
-- **Posture.** Belief propagation reaches a fixed point on every finite acyclic factor graph within max(1, variables + factors) rounds. The full message array can need more rounds than the graph diameter, because it includes nonincident pairs. Late beliefs, once normalized, are the exact marginals for scope-local nonnegative factors with a positive partition function (BeliefPropagationProbability.lean).
+- **Posture.** Belief propagation reaches a fixed point on every finite acyclic factor graph within max(1, variables + factors) rounds. The full message array can need more rounds than the graph diameter, because it includes nonincident pairs. Late beliefs, once normalized, are the exact marginals for scope-local factors with a nonzero partition function (BeliefPropagationProbability.lean).
 - **Discharge path.** DISCHARGED: `bpRankCertForest` constructs the certificate from the size of the source-side component after cutting each edge, and `nonempty_bpRankCert_iff_acyclic` proves the converse as well. `bp_converges_on_forest` is the certificate-free convergence theorem. Retained for provenance; no longer an open frontier item.
 - **Source.** Standard: belief propagation is exact on trees (Pearl 1988; Yedidia–Freeman–Weiss 2003).
 - **Risk.** None remaining: the statement is a theorem.

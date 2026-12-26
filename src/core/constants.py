@@ -3701,7 +3701,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'prose': 'Belief propagation reaches a fixed point on every finite acyclic factor graph within '
             'max(1, variables + factors) rounds. The full message array can need more rounds than the '
             'graph diameter, because it includes nonincident pairs. Late beliefs, once normalized, are '
-            'the exact marginals for scope-local nonnegative factors with a positive partition function '
+            'the exact marginals for scope-local factors with a nonzero partition function '
             '(BeliefPropagationProbability.lean).',
     },
     'rokhlin_sigma_mod_16': {
