@@ -68,6 +68,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Standalone stored DOLFIN CG3 checkpoint certificate (HDF5 reader).
+# Usage: uv run --extra hdf5 python scripts/research/torus_cg3_certificate.py ...
+hdf5 = ["h5py>=3.16.0"]
+
 # Fermion-bag MC (Wave 7B) — numba JIT for inner loops.
 # Required for: gauge_fermion_bag.py, gauge_fermion_bag_majorana.py
 # Used for: L=4 reference cross-validation of RHMC
@@ -123,6 +127,8 @@ markers = [
 
 [dependency-groups]
 dev = [
+    # Exercise the optional HDF5 reader in the default development test suite.
+    "h5py>=3.16.0",
     "maturin>=1.12.6",
     # Browser-driven e2e tests for the provenance dashboard (tests/e2e/).
     # Dev-only; never shipped. Chromium provisioned via `uv run playwright install chromium`.
