@@ -18,8 +18,8 @@ device Green's functions), and the linear-response Landauer conductance
 * `transmission` — the trace formula, generic in `Γ_L, Γ_R` and the retarded GF.
 * `transmission_eq_gAdvanced` — ties it to the actual advanced GF `G^A = (G^R)ᴴ`.
 * `transmission_isReal` — `T(E)` is real (Hermitian leads): a genuine observable.
-* `transmission_nonneg` — `T(E) ≥ 0` (positive-semidefinite leads): a transmission
-  *probability*, via the spectral factorization `posSemidef_exists_mul_conjTranspose`.
+* `transmission_nonneg` — `T(E) ≥ 0` (positive-semidefinite leads): a non-negative trace,
+  via the spectral factorization `posSemidef_exists_mul_conjTranspose`.
 * `posSemidef_exists_mul_conjTranspose` — reusable: every PSD matrix is `B·Bᴴ` (spectral √).
 * `transmissionReal` + `transmissionReal_ofReal` — the real transmission `Re Tr[…]` and its
   bridge to the matrix `transmission` (so the scalar `T : ℝ → ℝ` below is grounded).
@@ -251,8 +251,7 @@ theorem posSemidef_exists_mul_conjTranspose {M : Matrix m m ℂ} (hM : M.PosSemi
   rw [hBconj, hMdecomp, conj_mul, Matrix.diagonal_mul_diagonal, hsq]
 
 open scoped MatrixOrder in
-/-- **`T(E) ≥ 0`** — for positive-semidefinite lead broadenings the transmission is a genuine
-probability (a non-negative real). With `Γ_R = B·Bᴴ`, `T = Tr[(G^R B)ᴴ · Γ_L · (G^R B)] ≥ 0`
+/-- **`T(E) ≥ 0`** — positive-semidefinite lead broadenings give a non-negative transmission trace. With `Γ_R = B·Bᴴ`, `T = Tr[(G^R B)ᴴ · Γ_L · (G^R B)] ≥ 0`
 by positive-semidefinite congruence of `Γ_L`. -/
 theorem transmission_nonneg (ΓL ΓR : Matrix m m ℂ) (hL : ΓL.PosSemidef) (hR : ΓR.PosSemidef)
     (gR : Matrix m m ℂ) : 0 ≤ transmission ΓL ΓR gR := by
