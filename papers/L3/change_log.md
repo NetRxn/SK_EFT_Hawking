@@ -55,3 +55,8 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - Findings filed: `papers/AutomatedReviews/2026-08-15-l3-stage10-redraft/L3.md`
   (2 blocker, 5 required, 8 recommended). The two blockers are the
   primary-source misreadings above; both propagate beyond L3.
+
+## 2026-12-26: Source-scope correction
+
+- The Finazzi-Liberati-Sindoni sentence states the effective metric's range as wavelengths above the healing length, matching arXiv:1103.4841v2 and the corrected D3 paragraph.
+- No equation, number, figure or theorem reference changed. The bundle's review and freshness fields are unchanged.
