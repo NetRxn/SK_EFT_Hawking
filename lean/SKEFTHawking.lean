@@ -4239,6 +4239,9 @@ import SKEFTHawking.FinitePositiveKernelTransfer
 import SKEFTHawking.FinitePositiveKernelChannel
 import SKEFTHawking.FiniteGramReconstruction
 import SKEFTHawking.FiniteKMSGeometry
+import SKEFTHawking.FiniteKMSSectors
+import SKEFTHawking.FiniteDephasingSchedule
+import SKEFTHawking.FiniteDephasingScheduleLindblad
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
