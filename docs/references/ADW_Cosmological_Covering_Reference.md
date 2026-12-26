@@ -240,20 +240,28 @@ survey script records what is known beyond §5.
    the other two axes, with `k` odd lines of the first plane axis and every one of the
    `2¹⁶` patterns of the 16 lines of the second. Cut at the reflection planes of the first
    axis; each half is an `O(4)`-invariant tensor on `2k` legs, expanded exactly in
-   pairings, and `N = a_q · K · a_q'` with `K[π, π'] = 4^(loops of π ∪ π')`.
+   pairings, and `N = a_q · K · a_q'` with `K[π, π'] = 4^(loops of π ∪ π')`. Reading a
+   coefficient off by colouring the pairs of one pairing with distinct colours needs
+   `k ≤ 4`. Translations along the second axis and the reflections of the two tiled axes
+   act transitively on the 16 lines of the first axis and preserve the family, so
+   placements are counted with the first line fixed: 15, 105 and 455 of them represent all
+   120, 560 and 1,820. Every entry is decided in exact integers.
 
-   | `k` | Placements evaluated | Negative values | Smallest `N / N_Q4⁴` |
+   | `k` | Placements evaluated (first line fixed) | Negative or zero values | Smallest `N / N_Q4⁴` |
    |---|---|---|---|
    | 2 | all 15 | none | `≈ 5.49 × 10⁻⁶` |
    | 3 | all 105 | none | `≈ 1.42 × 10⁻⁶` |
    | 4 | 10 of 455 (sample) | none | `≈ 4.40 × 10⁻⁷` |
 
+   `N` here is the count of the whole 64-site configuration, the product over its
+   components. Where it splits into two components that are not cubes, both are
+   single-axis re-pairings, which §5 item 4 covers.
+
    With one odd line of the second axis in each half the entries are the four-cube rings
    of §6, and the same extremes `1000621/256158936` and `1/216` come out of this
    independent route.
 4. **Positivity there is not termwise (computed).** For fixed colours on the crossing
-   legs, the half-lattice amplitude takes both signs as the pattern varies. The straight
-   pairing dominates the inner product.
+   legs, the half-lattice amplitude takes both signs as the pattern varies.
 
 ## 8. Open
 

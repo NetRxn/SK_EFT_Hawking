@@ -16,7 +16,8 @@ exact evidence on the open question whether N_G >= 0 for every lattice component
   axes) with k odd lines of the first axis and every pattern of the 16 lines of the second.
 
 Counts are integers carried in float64, exact below 2^53. Every half-lattice coefficient
-stays below that; products of two halves are formed in Python integers.
+stays below that (asserted); products of two halves are formed in Python integers, so the
+sign of every entry of the family is decided exactly.
 """
 
 from __future__ import annotations
@@ -287,6 +288,7 @@ def two_axis_family(odd_lines):
             colour[a] = colour[b] = c
         rungs = [rung_tensor(x, set(odd_lines), dict(zip(legs, colour))) for x in range(4)]
         coeff.append([int(round(half_value(rungs, q))) for q in range(256)])
+    assert max(abs(v) for row in coeff for v in row) < 2**53 // len(basis)
     rungs = [rung_tensor(x, set(odd_lines), dict.fromkeys(legs, 0)) for x in range(4)]
     for q in (0, 37, 105, 255):  # all legs one colour reads the sum of all coefficients
         assert int(round(half_value(rungs, q))) == sum(row[q] for row in coeff)
@@ -294,15 +296,16 @@ def two_axis_family(odd_lines):
     def exact(q1, q2):
         return sum(coeff[i][q1] * gram[i][j] * coeff[j][q2] for i in range(len(basis)) for j in range(len(basis)))
 
-    a = np.array(coeff, dtype=float).T
-    values = a @ np.array(gram, dtype=float) @ a.T
-    scale = float(np.max(np.abs(values)))
-    negatives = int(np.sum(values < -1e-9 * scale))
-    q1, q2 = (int(i) for i in np.unravel_index(np.argmin(values), values.shape))
+    a = np.array(coeff, dtype=object).T  # exact Python integers
+    values = a.dot(np.array(gram, dtype=object)).dot(a.T)
+    flat = [(int(values[i, j]), i, j) for i in range(256) for j in range(256)]
+    smallest, q1, q2 = min(flat)
+    assert smallest == exact(q1, q2)
     return {
         "odd_lines": odd_lines,
-        "negatives": negatives,
-        "min": exact(q1, q2),
+        "negatives": sum(v < 0 for v, _, _ in flat),
+        "zeros": sum(v == 0 for v, _, _ in flat),
+        "min": smallest,
         "argmin": (q1, q2),
         "exact": exact,
     }
@@ -318,7 +321,12 @@ def amplitude_signs(odd_lines, colours):
 
 
 def placements(k):
-    """Placements of k odd lines with the first fixed (the family is transitive on lines)."""
+    """Placements of k odd lines with the first line fixed.
+
+    Translations of x_nu and the reflections of the two tiled axes act transitively on the 16
+    lines of the first axis and map the family of all second-axis patterns to itself, so
+    these represent every placement.
+    """
     return [(LINES[0], *rest) for rest in itertools.combinations(LINES[1:], k - 1)]
 
 
@@ -340,15 +348,16 @@ def main():
     if args.sample:
         random.Random(args.seed).shuffle(todo)
         todo = todo[: args.sample]
-    negatives, smallest = 0, None
+    negatives, zeros, smallest = 0, 0, None
     for odd_lines in todo:
         result = two_axis_family(odd_lines)
         negatives += result["negatives"]
+        zeros += result["zeros"]
         if smallest is None or result["min"] < smallest["min"]:
             smallest = result
     print(
         f"two-axis family, {args.lines} odd lines: {len(todo)} of {len(placements(args.lines))} placements, "
-        f"{len(todo) * 256 * 256} pattern pairs, negatives = {negatives}"
+        f"{len(todo) * 256 * 256} pattern pairs, negatives = {negatives}, zeros = {zeros} (exact)"
     )
     print(
         f"smallest N = {smallest['min']} ~ {smallest['min'] / N_Q4**4:.4g} N_Q4^4 "

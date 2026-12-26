@@ -27,14 +27,14 @@ def test_relabelling_by_a_colouring_multiplies_the_count_by_its_sign():
 
 def test_one_odd_line_reduces_to_the_two_edge_rule():
     result = survey.two_axis_family((survey.LINES[0],))
-    assert result["negatives"] == 0
+    assert result["negatives"] == 0 and result["zeros"] == 0
     # no odd line of the second axis: two cubes joined by one line, two cubes untouched
     assert Fr(result["exact"](0, 0), N**4) == Fr(1, 4)
 
 
 def test_two_odd_lines_are_positive_for_every_pattern_and_match_the_ring_survey():
     result = survey.two_axis_family((survey.LINES[0], (2, 0, 0)))
-    assert result["negatives"] == 0
+    assert result["negatives"] == 0 and result["zeros"] == 0
     assert result["min"] == 12624186310656 and result["argmin"] == (105, 105)
     # one odd line of the second axis in each half is a ring of four cubes
     ring = {Fr(result["exact"](1 << j, 1 << k), N**4) for j in range(8) for k in range(8)}
@@ -65,5 +65,20 @@ def test_pairing_basis_and_loop_counts():
 @pytest.mark.slow
 def test_three_odd_lines_are_positive_for_every_pattern():
     result = survey.two_axis_family((survey.LINES[0], (2, 1, 1), (3, 0, 1)))
-    assert result["negatives"] == 0
+    assert result["negatives"] == 0 and result["zeros"] == 0
     assert result["min"] == 2956949397504
+
+
+@pytest.mark.slow
+def test_four_odd_lines_are_positive_for_every_pattern():
+    result = survey.two_axis_family((survey.LINES[0], (1, 1, 1), (2, 0, 1), (3, 1, 1)))
+    assert result["negatives"] == 0 and result["zeros"] == 0
+    assert result["min"] == 919021080576 and result["argmin"] == (105, 150)
+
+
+def test_first_line_placements_represent_the_family():
+    assert [len(survey.placements(k)) for k in (2, 3, 4)] == [15, 105, 455]
+    # a placement that avoids the first line has the same exact minimum as its translate
+    moved = survey.two_axis_family(((1, 0, 0), (3, 0, 0)))
+    fixed = survey.two_axis_family((survey.LINES[0], (2, 0, 0)))
+    assert moved["min"] == fixed["min"] and moved["negatives"] == 0
