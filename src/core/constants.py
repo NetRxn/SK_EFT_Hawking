@@ -5597,6 +5597,52 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/280',
     },
+    'qutrit_euclidean_interpolation_preserves_physical_cone': {
+        'fork_id': 'qutrit-euclidean-interpolation-preserves-physical-cone',
+        'backing_theorems': [
+            'SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.physical_input',
+            'SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_not_physical',
+            'SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_trace_one',
+            'SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.no_positive_extension',
+        ],
+        'nogo_kind': 'counterexample',
+        'false_statement': (
+            'The six-feature Euclidean half-step preserves the physical qutrit positive cone. '
+            'False. The physical trace-one input feature 1 keeps trace one but acquires a '
+            'negative diagonal entry, and no positive complex-linear map on the full matrix '
+            'algebra agrees with this half-step on every feature.'
+        ),
+        'scope_limit': (
+            'Covers this half-step and its linear extensions. It does not by itself exclude '
+            'other positivity-preserving square roots of the transfer on the full algebra. '
+            'The separate entry qutrit_transfer_admits_positive_homogeneous_semigroup '
+            'excludes those.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/374',
+    },
+    'qutrit_transfer_admits_positive_homogeneous_semigroup': {
+        'fork_id': 'qutrit-transfer-positive-homogeneous-semigroup',
+        'backing_theorems': [
+            'SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_square_root',
+            'SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CP_square_root',
+            'SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_semigroup',
+            'SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CPTP_semigroup',
+            'SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.actual_channel_nonvacuity',
+        ],
+        'nogo_kind': 'counterexample',
+        'false_statement': (
+            'The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving '
+            'square root, or is time one of a homogeneous positive system semigroup. False on '
+            'the full complex matrix algebra. All signed roots are excluded, without assuming '
+            'trace preservation, self-adjointness or feature invariance. The transfer itself '
+            'is unital and CPTP.'
+        ),
+        'scope_limit': (
+            'Excludes homogeneous evolution of the system alone. Time-dependent CPTP paths, '
+            'discrete iteration and retained-environment constructions are not excluded.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/374',
+    },
 }
 
 # ════════════════════════════════════════════════════════════════════
