@@ -6,13 +6,15 @@ Coordination: [issue #241](https://github.com/NetRxn/SK_EFT_Hawking/issues/241).
 uv run python scripts/replay_adw_cosmological_reference.py            # core receipt
 uv run python scripts/replay_adw_cosmological_reference.py --rings    # adds the four-cube ring survey
 uv run python -m pytest tests/test_adw_cosmological_reference.py -q
+uv run python scripts/research/adw_covering_sign_survey.py            # sign survey of §7
 ```
 
 **Status.** Exact finite-lattice mathematics with an executable exact-arithmetic replay.
 Each statement below is labelled *proved* (argument given here), *computed* (exact replay)
 or *open*. Nothing here is a Lean theorem, a lattice phase, a continuum statement or a
-claim about physical gravity. The note was reviewed independently with separately written
-code; the review record is on the pull request that introduced it.
+claim about physical gravity. Sections 1–6 were reviewed independently with separately
+written code; the review record is on the pull request that introduced them. Section 7 was
+added afterwards and carries its own review on the pull request that added it.
 
 ## 1. Object
 
@@ -218,9 +220,45 @@ Controls in the replay: flipping the relative sign inside the coframe is the sub
 side of the link in the backward hop, merging the two anchors of an axis, or dropping the
 Taylor factorial each change it (`81/8`, `−81/4`, `−27/8`).
 
-## 7. Open
+## 7. Sign of a component: structure and evidence
 
-- **Sign of a general component.** `N_G > 0` in every evaluated case, but no proof covers
+The open question of §8 is whether `N_G ≥ 0` for every all-linear lattice component. The
+survey script records what is known beyond §5.
+
+1. **The sign of a colouring is constant on Kempe classes (proved).** A Kempe switch
+   exchanges two colours along an alternating cycle, which transposes the colours at every
+   vertex of an even cycle. Hence `N_G = Σ_K ε(K) |K|` over the Kempe classes `K` of proper
+   4-edge-colourings. For the tiled cube (computed) there is one positive class of 41,088
+   colourings, which contains the geometric one, and eight negative classes of 384.
+2. **The sign of `N_G` belongs to the axis labelling, not to the graph (proved).**
+   Relabelling the axes by a proper colouring `g` multiplies `N_G` by the sign of `g`. The
+   tiled cube relabelled by one of its negative colourings has `N = −38,016` (computed).
+   No argument that uses only the abstract graph can therefore prove `N_G ≥ 0`: a proof
+   has to use that the labelling is the geometric one, that is, that the geometric
+   colouring lies on the majority side of the class sum.
+3. **Two-axis family at `L = 4` (computed).** Four cubes in one coordinate plane, tiled in
+   the other two axes, with `k` odd lines of the first plane axis and every one of the
+   `2¹⁶` patterns of the 16 lines of the second. Cut at the reflection planes of the first
+   axis; each half is an `O(4)`-invariant tensor on `2k` legs, expanded exactly in
+   pairings, and `N = a_q · K · a_q'` with `K[π, π'] = 4^(loops of π ∪ π')`.
+
+   | `k` | Placements evaluated | Negative values | Smallest `N / N_Q4⁴` |
+   |---|---|---|---|
+   | 2 | all 15 | none | `≈ 5.49 × 10⁻⁶` |
+   | 3 | all 105 | none | `≈ 1.42 × 10⁻⁶` |
+   | 4 | 10 of 455 (sample) | none | `≈ 4.40 × 10⁻⁷` |
+
+   With one odd line of the second axis in each half the entries are the four-cube rings
+   of §6, and the same extremes `1000621/256158936` and `1/216` come out of this
+   independent route.
+4. **Positivity there is not termwise (computed).** For fixed colours on the crossing
+   legs, the half-lattice amplitude takes both signs as the pattern varies. The straight
+   pairing dominates the inner product.
+
+## 8. Open
+
+- **Sign of a general lattice component.** `N_G > 0` in every evaluated case with the
+  geometric labelling (§7), but no proof covers
   an arbitrary all-linear component. Mixed configurations multiply positive doubled weights
   by all-linear sums over a region that need not be reflection symmetric, so `c_V > 0` for
   even `L ≥ 4` is **not** established; what is proved is that the all-linear total and the
