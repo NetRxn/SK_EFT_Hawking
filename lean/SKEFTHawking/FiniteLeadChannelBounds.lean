@@ -16,6 +16,34 @@ namespace SKEFTHawking.NEGF
 open Matrix
 open scoped ComplexOrder
 
+section Blocks
+
+variable {L R : Type*}
+
+/-- The Gram matrices of the two blocks fed by the right lead sum to the right-lead block of
+the full Gram matrix. -/
+private theorem gram_rightInput [Fintype L] [Fintype R] (S : Matrix (L ⊕ R) (L ⊕ R) ℂ) :
+    S.toBlocks₁₂ᴴ * S.toBlocks₁₂ + S.toBlocks₂₂ᴴ * S.toBlocks₂₂ = (Sᴴ * S).toBlocks₂₂ := by
+  conv_rhs => rw [← fromBlocks_toBlocks S, fromBlocks_conjTranspose, fromBlocks_multiply,
+    toBlocks_fromBlocks₂₂]
+
+/-- The Gram matrices of the two blocks leaving through the left lead sum to the left-lead
+block of the full outgoing Gram matrix. -/
+private theorem gram_leftOutput [Fintype L] [Fintype R] (S : Matrix (L ⊕ R) (L ⊕ R) ℂ) :
+    S.toBlocks₁₁ * S.toBlocks₁₁ᴴ + S.toBlocks₁₂ * S.toBlocks₁₂ᴴ = (S * Sᴴ).toBlocks₁₁ := by
+  conv_rhs => rw [← fromBlocks_toBlocks S, fromBlocks_conjTranspose, fromBlocks_multiply,
+    toBlocks_fromBlocks₁₁]
+
+private theorem one_toBlocks₂₂ [DecidableEq L] [DecidableEq R] :
+    (1 : Matrix (L ⊕ R) (L ⊕ R) ℂ).toBlocks₂₂ = 1 := by
+  rw [← fromBlocks_one, toBlocks_fromBlocks₂₂]
+
+private theorem one_toBlocks₁₁ [DecidableEq L] [DecidableEq R] :
+    (1 : Matrix (L ⊕ R) (L ⊕ R) ℂ).toBlocks₁₁ = 1 := by
+  rw [← fromBlocks_one, toBlocks_fromBlocks₁₁]
+
+end Blocks
+
 variable {L R : Type*} [Fintype L] [Fintype R] [DecidableEq L] [DecidableEq R]
 section Contraction
 
@@ -29,8 +57,9 @@ theorem rightLead_transmission_deficit_posSemidef_of_contraction :
     (1 - S.toBlocks₁₂ᴴ * S.toBlocks₁₂).PosSemidef := by
   have hblock : 1 - S.toBlocks₁₂ᴴ * S.toBlocks₁₂ =
       (1 - Sᴴ * S).submatrix Sum.inr Sum.inr + S.toBlocks₂₂ᴴ * S.toBlocks₂₂ := by
-    ext i j
-    simp [mul_apply, Fintype.sum_sum_type, one_apply, toBlocks₁₂, toBlocks₂₂, submatrix]
+    have hsub : (1 - Sᴴ * S).submatrix Sum.inr Sum.inr =
+        (1 : Matrix (L ⊕ R) (L ⊕ R) ℂ).toBlocks₂₂ - (Sᴴ * S).toBlocks₂₂ := rfl
+    rw [hsub, one_toBlocks₂₂, ← gram_rightInput S]
     abel
   rw [hblock]
   exact (hS.submatrix Sum.inr).add (posSemidef_conjTranspose_mul_self _)
@@ -64,9 +93,7 @@ include hS
 /-- The transmitted and reflected Gram matrices sum to the identity on the incoming right lead. -/
 theorem rightLead_flux_identity :
     S.toBlocks₁₂ᴴ * S.toBlocks₁₂ + S.toBlocks₂₂ᴴ * S.toBlocks₂₂ = 1 := by
-  ext i j
-  simpa [mul_apply, Fintype.sum_sum_type, one_apply, toBlocks₁₂, toBlocks₂₂] using
-    congrFun (congrFun hS (.inr i)) (.inr j)
+  rw [gram_rightInput, hS, one_toBlocks₂₂]
 
 /-- The transmission deficit is positive semidefinite because it is the reflection Gram matrix. -/
 theorem rightLead_transmission_deficit_posSemidef :
@@ -94,9 +121,7 @@ theorem rightLead_trace_le_min_card :
     (S.toBlocks₁₂ᴴ * S.toBlocks₁₂).trace.re ≤ min (Fintype.card L : ℝ) (Fintype.card R : ℝ) := by
   have hrow : S * Sᴴ = 1 := mul_eq_one_comm.mp hS
   have hleft : S.toBlocks₁₁ * S.toBlocks₁₁ᴴ + S.toBlocks₁₂ * S.toBlocks₁₂ᴴ = 1 := by
-    ext i j
-    simpa [mul_apply, Fintype.sum_sum_type, one_apply, toBlocks₁₁, toBlocks₁₂] using
-      congrFun (congrFun hrow (.inl i)) (.inl j)
+    rw [gram_leftOutput, hrow, one_toBlocks₁₁]
   have hdef : (1 - S.toBlocks₁₂ * S.toBlocks₁₂ᴴ).PosSemidef := by
     rw [← hleft, add_sub_cancel_right]
     exact posSemidef_self_mul_conjTranspose _
