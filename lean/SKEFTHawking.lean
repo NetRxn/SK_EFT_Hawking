@@ -685,6 +685,7 @@ import SKEFTHawking.QSqrt3
 import SKEFTHawking.QLevel3
 import SKEFTHawking.TQFTPartition
 import SKEFTHawking.FigureEightKnot
+import SKEFTHawking.IsingHopfTrace
 import SKEFTHawking.EmergentGravityBounds
 import SKEFTHawking.SPTClassification
 import SKEFTHawking.GaugingStep
