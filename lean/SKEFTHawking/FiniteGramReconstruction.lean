@@ -22,9 +22,8 @@ section Realization
 variable {K : Matrix ι ι ℂ} {v : ι → E} (hK : K.PosSemidef) (h : K = gram ℂ v)
 
 /-- Synthesis sends coefficients to the vector they name. -/
-def synth (hK : K.PosSemidef) (v : ι → E) : Coefficients hK →ₗ[ℂ] E := by
-  unfold Coefficients
-  exact Fintype.linearCombination ℂ v
+def synth (hK : K.PosSemidef) (v : ι → E) : Coefficients hK →ₗ[ℂ] E :=
+  Fintype.linearCombination ℂ v
 
 theorem synth_apply (c : Coefficients hK) : synth hK v c = ∑ i, (c : ι → ℂ) i • v i :=
   Fintype.linearCombination_apply ℂ v c
@@ -139,7 +138,7 @@ def topEquiv (ht : Submodule.span ℂ (Set.range v) = ⊤) : Space K hK ≃ₗ�
     topEquiv hK h ht z = realize hK h z := rfl
 
 include h in
-theorem finrank_space_of_span_eq_top [FiniteDimensional ℂ E]
+theorem finrank_space_of_span_eq_top
     (ht : Submodule.span ℂ (Set.range v) = ⊤) :
     Module.finrank ℂ (Space K hK) = Module.finrank ℂ E := by
   rw [finrank_space hK h, ht, finrank_top]
@@ -173,6 +172,14 @@ theorem inclusion_mk
   apply (realize hL g).injective
   rw [realize_inclusion, realize_mk, realize_mk, hcd]
 
+/-- Kernel vectors go to kernel vectors when the family members agree. -/
+theorem inclusion_feature [DecidableEq ι] [DecidableEq κ]
+    (hs : Submodule.span ℂ (Set.range v) ≤ Submodule.span ℂ (Set.range w)) (i : ι) (j : κ)
+    (hij : w j = v i) :
+    inclusion hK h hL g hs (feature K hK i) = feature L hL j := by
+  apply (realize hL g).injective
+  rw [realize_inclusion, realize_feature, realize_feature, hij]
+
 theorem inclusion_refl (z : Space K hK) : inclusion hK h hK h le_rfl z = z := by
   apply (realize hK h).injective
   rw [realize_inclusion]
@@ -180,8 +187,10 @@ theorem inclusion_refl (z : Space K hK) : inclusion hK h hK h le_rfl z = z := by
 theorem inclusion_trans {μ : Type*} [Fintype μ] {N : Matrix μ μ ℂ} {u : μ → E}
     (hN : N.PosSemidef) (f : N = gram ℂ u)
     (h₁ : Submodule.span ℂ (Set.range v) ≤ Submodule.span ℂ (Set.range w))
-    (h₂ : Submodule.span ℂ (Set.range w) ≤ Submodule.span ℂ (Set.range u)) (z : Space K hK) :
-    inclusion hL g hN f h₂ (inclusion hK h hL g h₁ z) = inclusion hK h hN f (h₁.trans h₂) z := by
+    (h₂ : Submodule.span ℂ (Set.range w) ≤ Submodule.span ℂ (Set.range u))
+    (z : Space K hK) :
+    inclusion hL g hN f h₂ (inclusion hK h hL g h₁ z) =
+      inclusion hK h hN f (h₁.trans h₂) z := by
   apply (realize hN f).injective
   rw [realize_inclusion, realize_inclusion, realize_inclusion]
 
@@ -207,11 +216,32 @@ def Preserves (v : ι → E) (T : E →ₗ[ℂ] E) : Prop :=
   ∀ x ∈ Submodule.span ℂ (Set.range v), T x ∈ Submodule.span ℂ (Set.range v)
 
 omit [Fintype ι] in
+/-- Span preservation is checked on the generating family. -/
+theorem preserves_iff_generators (v : ι → E) (T : E →ₗ[ℂ] E) :
+    Preserves v T ↔ ∀ i, T (v i) ∈ Submodule.span ℂ (Set.range v) := by
+  constructor
+  · exact fun hT i => hT _ (Submodule.subset_span ⟨i, rfl⟩)
+  · intro hT x hx
+    have hle : Submodule.span ℂ (Set.range v) ≤ (Submodule.span ℂ (Set.range v)).comap T :=
+      Submodule.span_le.mpr (by rintro _ ⟨i, rfl⟩; exact hT i)
+    exact hle hx
+
+omit [Fintype ι] in
 theorem preserves_id (v : ι → E) : Preserves v LinearMap.id := fun _ hx => hx
 
 omit [Fintype ι] in
 theorem Preserves.comp {v : ι → E} {T U : E →ₗ[ℂ] E} (hT : Preserves v T)
     (hU : Preserves v U) : Preserves v (T.comp U) := fun x hx => hT _ (hU x hx)
+
+omit [Fintype ι] in
+theorem Preserves.add {v : ι → E} {T U : E →ₗ[ℂ] E} (hT : Preserves v T)
+    (hU : Preserves v U) : Preserves v (T + U) :=
+  fun x hx => Submodule.add_mem _ (hT x hx) (hU x hx)
+
+omit [Fintype ι] in
+theorem Preserves.smul {v : ι → E} {T : E →ₗ[ℂ] E} (hT : Preserves v T) (c : ℂ) :
+    Preserves v (c • T) :=
+  fun x hx => Submodule.smul_mem _ c (hT x hx)
 
 /-- The sesquilinear kernel of an operator in the generating family. -/
 def twisted (v : ι → E) (T : E →ₗ[ℂ] E) : Matrix ι ι ℂ :=
@@ -219,6 +249,20 @@ def twisted (v : ι → E) (T : E →ₗ[ℂ] E) : Matrix ι ι ℂ :=
 
 omit [Fintype ι] in
 theorem twisted_id (v : ι → E) : twisted v LinearMap.id = gram ℂ v := rfl
+
+omit [Fintype ι] in
+/-- Hermitian symmetry of the twisted kernel is symmetry of the operator on the family. -/
+theorem twisted_isHermitian_iff_generators (v : ι → E) (T : E →ₗ[ℂ] E) :
+    (twisted v T).IsHermitian ↔ ∀ i j, ⟪T (v i), v j⟫_ℂ = ⟪v i, T (v j)⟫_ℂ := by
+  constructor
+  · intro hh i j
+    have e := congrFun (congrFun hh.eq i) j
+    simp only [twisted, conjTranspose_apply, of_apply, RCLike.star_def, inner_conj_symm] at e
+    exact e
+  · intro hs
+    ext i j
+    simp only [twisted, conjTranspose_apply, of_apply, RCLike.star_def, inner_conj_symm]
+    exact hs i j
 
 variable {K : Matrix ι ι ℂ} {v : ι → E} (hK : K.PosSemidef) (h : K = gram ℂ v)
 variable {T : E →ₗ[ℂ] E}
@@ -244,6 +288,17 @@ theorem restrict_id : restrict hK h (preserves_id v) = LinearMap.id := by
   refine LinearMap.ext fun z => (realize hK h).injective ?_
   rw [realize_restrict]
   rfl
+
+theorem restrict_add {U : E →ₗ[ℂ] E} (hT : Preserves v T) (hU : Preserves v U) :
+    restrict hK h (hT.add hU) = restrict hK h hT + restrict hK h hU := by
+  refine LinearMap.ext fun z => (realize hK h).injective ?_
+  rw [realize_restrict, LinearMap.add_apply, LinearMap.add_apply, map_add, realize_restrict,
+    realize_restrict]
+
+theorem restrict_smul (hT : Preserves v T) (c : ℂ) :
+    restrict hK h (hT.smul c) = c • restrict hK h hT := by
+  refine LinearMap.ext fun z => (realize hK h).injective ?_
+  rw [realize_restrict, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, realize_restrict]
 
 theorem restrict_comp {U : E →ₗ[ℂ] E} (hT : Preserves v T) (hU : Preserves v U) :
     restrict hK h (hT.comp hU) = (restrict hK h hT).comp (restrict hK h hU) := by
@@ -304,8 +359,9 @@ theorem pairing_twisted_restrict (hT : Preserves v T) (x y : Coefficients hK) :
   rw [pairing_twisted, inner_restrict, realize_mk, realize_mk]
 
 /-- The twisted kernel is Hermitian exactly when the descended operator is symmetric. -/
-theorem twisted_isHermitian_iff [DecidableEq ι] (hT : Preserves v T) :
+theorem twisted_isHermitian_iff (hT : Preserves v T) :
     (twisted v T).IsHermitian ↔ (restrict hK h hT).IsSymmetric := by
+  classical
   constructor
   · intro hh z w
     obtain ⟨x, rfl⟩ := mk_surjective _ _ z
@@ -328,7 +384,7 @@ theorem twisted_isHermitian_iff [DecidableEq ι] (hT : Preserves v T) :
 
 /-- The twisted kernel is positive semidefinite exactly when the descended operator is
 positive. -/
-theorem twisted_posSemidef_iff [DecidableEq ι] (hT : Preserves v T) :
+theorem twisted_posSemidef_iff (hT : Preserves v T) :
     (twisted v T).PosSemidef ↔ (restrict hK h hT).IsPositive := by
   rw [posSemidef_iff_dotProduct_mulVec, twisted_isHermitian_iff hK h hT,
     LinearMap.isPositive_iff]
@@ -342,6 +398,34 @@ theorem twisted_posSemidef_iff [DecidableEq ι] (hT : Preserves v T) :
     have e := hp (mk K hK x)
     rw [hs, ← pairing_twisted_restrict hK h hT x x] at e
     exact e
+
+include h in
+/-- An operator with matrix `A` in the family has twisted kernel `K * A`. -/
+theorem twisted_eq_mul (A : Matrix ι ι ℂ) (hA : ∀ j, T (v j) = ∑ i, A i j • v i) :
+    twisted v T = K * A := by
+  subst h
+  ext i j
+  rw [Matrix.mul_apply]
+  simp only [twisted, of_apply, hA, inner_sum, inner_smul_right, gram_apply]
+  exact Finset.sum_congr rfl fun k _ => mul_comm _ _
+
+include hK in
+/-- Positivity of the twisted kernel on the span, with no invariance assumed. -/
+theorem twisted_posSemidef_iff_span :
+    (twisted v T).PosSemidef ↔
+      (twisted v T).IsHermitian ∧
+        ∀ x ∈ Submodule.span ℂ (Set.range v), 0 ≤ ⟪x, T x⟫_ℂ := by
+  rw [posSemidef_iff_dotProduct_mulVec]
+  refine and_congr_right fun _ => ?_
+  constructor
+  · intro hp x hx
+    rw [← range_synth hK] at hx
+    obtain ⟨c, rfl⟩ := hx
+    rw [← pairing_twisted hK c c]
+    exact hp c
+  · intro hp c
+    have e := hp (synth hK v c) (by rw [← range_synth hK]; exact ⟨c, rfl⟩)
+    rwa [← pairing_twisted hK c c] at e
 
 end Operator
 
