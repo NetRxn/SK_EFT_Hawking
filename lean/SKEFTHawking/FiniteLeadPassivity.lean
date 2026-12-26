@@ -4,7 +4,8 @@ import SKEFTHawking.FiniteLeadScattering
 # Passivity of a finite lead model
 
 Nonnegative scalar absorption makes the channel flux deficit positive semidefinite.
-The flux missing from the observed ports is twice the absorption coefficient times the Gram matrix of the response.
+The flux missing from the observed ports is twice the absorption coefficient times the Gram
+matrix of the response.
 -/
 
 namespace SKEFTHawking.NEGF

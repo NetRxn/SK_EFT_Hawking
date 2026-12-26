@@ -36,7 +36,8 @@ theorem finiteLead_transmission_le_min_card (H : Matrix D D ℂ) (hH : H.IsHermi
   exact rightLead_trace_le_min_card (leadScattering H W E 0) hS
 
 /-- The eigenchannel conductance is `G₀` times the Caroli transmission with the outgoing lead
-first. The identity is algebraic and holds with or without absorption. -/
+first. The identity is algebraic: it holds for any matrix `H` and any real `η`. At a singular
+argument Lean's inverse is `0` and both sides vanish. -/
 theorem finiteLead_channelConductance_eq_transmission {n : ℕ} (H : Matrix D D ℂ)
     (WL : Matrix D L ℂ) (WR : Matrix D (Fin n) ℂ) (E η G₀ : ℝ) :
     let W := fromCols WL WR

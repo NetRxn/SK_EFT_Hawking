@@ -252,7 +252,8 @@ theorem posSemidef_exists_mul_conjTranspose {M : Matrix m m ℂ} (hM : M.PosSemi
 
 open scoped MatrixOrder in
 /-- **`T(E) ≥ 0`** — positive-semidefinite lead broadenings give a non-negative transmission
-trace. With `Γ_R = B·Bᴴ`, `T = Tr[(G^R B)ᴴ · Γ_L · (G^R B)] ≥ 0` by positive-semidefinite congruence of `Γ_L`. -/
+trace. With `Γ_R = B·Bᴴ`, `T = Tr[(G^R B)ᴴ · Γ_L · (G^R B)] ≥ 0`
+by positive-semidefinite congruence of `Γ_L`. -/
 theorem transmission_nonneg (ΓL ΓR : Matrix m m ℂ) (hL : ΓL.PosSemidef) (hR : ΓR.PosSemidef)
     (gR : Matrix m m ℂ) : 0 ≤ transmission ΓL ΓR gR := by
   obtain ⟨B, hB⟩ := posSemidef_exists_mul_conjTranspose hR
