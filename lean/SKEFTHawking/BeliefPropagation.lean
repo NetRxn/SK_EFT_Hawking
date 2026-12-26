@@ -433,7 +433,7 @@ factor-to-variable messages (un-normalized):
   `b_v(x_v) := ∏_{a : G.incidence a v = true} m[a → v](x_v)`.
 
 This definition alone does not identify a fixed-point belief with a
-probability marginal.
+normalized marginal of the joint weight.
 `Probability.normalized_variableBelief_eq_global_marginal`, in
 `BeliefPropagationProbability`, proves that identification on a finite
 forest for scope-local factors with a nonzero partition function. The

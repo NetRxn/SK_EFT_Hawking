@@ -140,8 +140,8 @@ theorem extensionMultiplicity_pos {ν X : Type*}
     0 < extensionMultiplicity (X := X) s := by
   exact pow_pos (Nat.cast_pos.mpr Fintype.card_pos) _
 
-/-- Actual normalized joint marginal; a probability interpretation requires
-    the true partition to be positive. -/
+/-- Actual normalized joint marginal. It is a probability law when the factors
+    are nonnegative and the partition is positive. -/
 noncomputable def normalizedMarginal {ν α X : Type*}
     [Fintype ν] [Fintype α] [Fintype X] [DecidableEq X]
     (f : α → (ν → X) → ℝ) (v : ν) (x : X) : ℝ :=
@@ -1005,8 +1005,9 @@ theorem sum_fixed_scope {U X : Type*} [Fintype X] [DecidableEq U] [DecidableEq X
   simp_rw [extendScope_root_split]
   simp [scopeRootEquiv]
 
-/-- The actual full-assignment factor update is its coupled incoming-root
-    sum times the exact exterior-assignment multiplicity. -/
+/-- For scope-local factors, the full-assignment factor update on an incident
+    edge is its coupled incoming-root sum times the exact exterior-assignment
+    multiplicity. -/
 theorem bpFactorUpdate_root_reduction {ν α X : Type*}
     [Fintype ν] [Fintype X] [DecidableEq ν] [DecidableEq X]
     (G : FactorGraph ν α) (f : α → (ν → X) → ℝ) (hf : ScopeLocal G f)
@@ -1502,7 +1503,7 @@ theorem marginalWeight_component_mul_outside {ν α X : Type*}
   ext y
   simp
 
-/-- Nonnegative original factors and a genuinely positive global partition
+/-- Scope-local nonnegative factors and a genuinely positive global partition
     force both actual component partitions positive, even with zero factor entries. -/
 theorem componentPartitions_pos {ν α X : Type*}
     [Fintype ν] [Fintype α] [Fintype X] [DecidableEq ν] [DecidableEq α]
@@ -1545,8 +1546,9 @@ theorem sum_cavitySum_component {ν α X : Type*}
   simp_rw [extendScope_root_split]
   rfl
 
-/-- The actual late-iterate belief normalizer is positive from the genuine
-    global partition and nonnegative factors, permitting individual zero messages. -/
+/-- On a finite forest with scope-local nonnegative factors and a positive
+    global partition, the late-iterate belief normalizer is positive, even when
+    individual messages are zero. -/
 theorem variableBelief_normalizer_pos {ν α X : Type*}
     [Fintype ν] [Fintype α] [Fintype X] [Nonempty X]
     [DecidableEq ν] [DecidableEq α] [DecidableEq X]
@@ -1592,9 +1594,10 @@ theorem normalized_variableBelief_eq_global_marginal {ν α X : Type*}
     partition_component_mul_outside G f hf v background]
   field_simp [ne_of_gt hC, hc, ho]
 
-/-- With nonnegative factors and a positive partition, the normalized belief is
-    a probability law: its entries are nonnegative and sum to one. No positivity
-    of individual messages is assumed. -/
+/-- On a finite forest with scope-local nonnegative factors and a positive
+    partition, every normalized belief past the horizon is a probability law:
+    its entries are nonnegative and sum to one. No positivity of individual
+    messages is assumed. -/
 theorem normalized_variableBelief_isProbability {ν α X : Type*}
     [Fintype ν] [Fintype α] [Fintype X] [Nonempty X]
     [DecidableEq ν] [DecidableEq α] [DecidableEq X]
