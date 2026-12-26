@@ -209,6 +209,11 @@ theorem coordinate_projector_positive (j : Fin 3) : (projector j.castSucc.castSu
   simpa only [(projector_hermitian _).eq, projector_idempotent] using
     Matrix.posSemidef_conjTranspose_mul_self (projector j.castSucc.castSucc)
 
+/-- The three witness inputs are the actual trace-one PSD coordinate projectors. -/
+theorem coordinate_projector_density (j : Fin 3) :
+    (projector j.castSucc.castSucc).PosSemidef ∧ (projector j.castSucc.castSucc).trace = 1 :=
+  ⟨coordinate_projector_positive j,projector_trace _⟩
+
 theorem coordinate_projector_expansions :
     projector 0 = (1/3 : ℂ) • ambientEigenvector 0 - (1/3 : ℂ) • ambientEigenvector 2 ∧
     projector 1 = (1/3 : ℂ) • ambientEigenvector 0 + (1/2 : ℂ) • ambientEigenvector 1 +

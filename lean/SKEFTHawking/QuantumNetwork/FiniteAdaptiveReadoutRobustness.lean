@@ -76,6 +76,21 @@ theorem tree_history_isLeast (T U : Tree S E o n) {X Y : Matrix (S × E) (S × E
   simpa only [tree_familyHistoryVariation] using
     historyError_isLeast (run_family T hX) (run_family U hY)
 
+/-- The success probability of a fixed readout moves by at most the output distance. -/
+theorem tree_effect_score_difference (T U : Tree S E o n) {X Y : Matrix (S × E) (S × E) ℂ}
+    (hX : IsDensityOperator X) (hY : IsDensityOperator Y)
+    (F : History o n → Matrix (S × E) (S × E) ℂ) (hF : ∀ h, IsBinaryPOVM (F h)) :
+    |(∑ h, (F h * run S E o T h X).trace.re) - (∑ h, (F h * run S E o U h Y).trace.re)| ≤
+      outputDistance S E o T U X Y := by
+  have h := finite_effect_score_abs_le_half (fun h => run S E o T h X - run S E o U h Y) F
+    (fun h => (run_hermitian S E o T h hX.1.isHermitian).sub
+      (run_hermitian S E o U h hY.1.isHermitian)) (fun h => (hF h).1) (fun h => (hF h).2)
+    (by simp only [Matrix.trace_sub, Complex.sub_re, Finset.sum_sub_distrib,
+      (run_family T hX).2, (run_family U hY).2, sub_self])
+  simpa only [Matrix.sub_mul, Matrix.trace_sub, Complex.sub_re, Finset.sum_sub_distrib,
+    Matrix.trace_mul_comm (run S E o _ _ _),
+    outputDistance] using h
+
 /-- Changing both trees and both inputs moves the optimum by at most the mean change. -/
 theorem tree_optimum_stability (T T' U U' : Tree S E o n)
     (X X' Y Y' : Matrix (S × E) (S × E) ℂ) :

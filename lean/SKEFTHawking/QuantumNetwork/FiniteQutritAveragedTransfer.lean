@@ -69,6 +69,12 @@ theorem kraus_normalized : IsKrausChannel krausOperator := by
   ext i j
   simp [Matrix.ofNat_apply, Matrix.one_apply, Matrix.smul_apply, smul_eq_mul]
 
+/-- Every one of the ten alternatives is retained by this normalized instrument. -/
+def instrument : FiniteInstrument Q 10 where
+  count := 1
+  operators a _ := krausOperator a
+  normalized := by simpa [IsKrausChannel] using kraus_normalized
+
 /-- The one-outcome channel after both records have been discarded. -/
 def channel : FiniteInstrument Q 1 := FiniteInstrument.singleton krausOperator kraus_normalized
 
@@ -108,6 +114,15 @@ theorem pairing_trace (X Y : Mat) : pairing X Y = (Xᴴ * Y).trace / 3 :=
 
 variable (E : Type*) [Fintype E] [DecidableEq E]
 
+def iterate : ℕ → Mat →ₗ[ℂ] Mat
+  | 0 => LinearMap.id
+  | n+1 => (iterate n).comp transfer
+
+theorem iterate_trace (n : ℕ) (X : Mat) : (iterate n X).trace = X.trace := by
+  induction n generalizing X with
+  | zero => rfl
+  | succ n ih => exact (ih (transfer X)).trans (transfer_trace X)
+
 def amplified : Matrix (Q × E) (Q × E) ℂ →ₗ[ℂ] Matrix (Q × E) (Q × E) ℂ where
   toFun := krausMap (fun k => krausOperator k ⊗ₖ (1 : Matrix E E ℂ))
   map_add' := krausMap_add _
@@ -122,5 +137,33 @@ theorem amplified_block (X : Matrix (Q × E) (Q × E) ℂ) (e f : E) :
       transfer (FiniteQutritInvariantExamples.block E e f X) := by
   change FiniteQutritInvariantExamples.block E e f (krausMap _ X) = _
   rw [FiniteQutritInvariantExamples.amplified_kraus_block, kraus_action]
+
+theorem amplified_product (X : Mat) (σ : Matrix E E ℂ) :
+    amplified E (X ⊗ₖ σ) = transfer X ⊗ₖ σ := by
+  change krausMap _ _ = _
+  rw [FiniteQutritInvariantExamples.amplified_channel_product, kraus_action]
+
+def amplifiedIterate : ℕ → Matrix (Q × E) (Q × E) ℂ →ₗ[ℂ] Matrix (Q × E) (Q × E) ℂ
+  | 0 => LinearMap.id
+  | n+1 => (amplifiedIterate n).comp (amplified E)
+
+/-- Every fresh setting/outcome record is retained at every intermediate node. -/
+def recordTree : (n : ℕ) → Tree Q E 10 n
+  | 0 => .done
+  | n+1 => .node (localStep Q E 10 instrument) (fun _ => recordTree n)
+
+/-- Each recorded outcome acts by its own Kraus operator. -/
+theorem record_branch (a : Fin 10) (X : Matrix (Q × E) (Q × E) ℂ) :
+    (localStep Q E 10 instrument).branch Q E 10 a X =
+      (krausOperator a ⊗ₖ (1 : Matrix E E ℂ)) * X * (krausOperator a ⊗ₖ (1 : Matrix E E ℂ))ᴴ := by
+  rw [localStep_branch]
+  change (∑ _ : Fin 1, (krausOperator a ⊗ₖ (1 : Matrix E E ℂ)) * X *
+    (krausOperator a ⊗ₖ (1 : Matrix E E ℂ))ᴴ) = _
+  rw [Fin.sum_univ_one]
+
+theorem record_branch_sum (X : Matrix (Q × E) (Q × E) ℂ) :
+    (∑ a, (localStep Q E 10 instrument).branch Q E 10 a X) = amplified E X := by
+  simp only [record_branch]
+  rfl
 
 end SKEFTHawking.QuantumNetwork.FiniteQutritAveragedTransfer

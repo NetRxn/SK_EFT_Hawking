@@ -164,6 +164,12 @@ theorem outputDistance_done (X Y : Matrix (S × E) (S × E) ℂ) :
     outputDistance S E o .done .done X Y=traceDist X Y := by
   simp [outputDistance,run,traceDist,history_card,div_eq_mul_inv,mul_comm]
 
+theorem outputDistance_one (D D' : Step S E o) (Z : Matrix (S × E) (S × E) ℂ) :
+    outputDistance S E o (.node D (fun _ => .done)) (.node D' (fun _ => .done)) Z Z=
+      stepDistance S E o D D' Z := by
+  change (∑ h : Fin o × Unit, traceNorm (D.branch S E o h.1 Z-D'.branch S E o h.1 Z))/2 = _
+  simp [stepDistance,Fintype.sum_prod_type]
+
 theorem outputDistance_common {n : ℕ} (T : Tree S E o n)
     {X Y : Matrix (S × E) (S × E) ℂ} (hX : X.IsHermitian) (hY : Y.IsHermitian) :
     outputDistance S E o T T X Y≤traceDist X Y := by

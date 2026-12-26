@@ -22,6 +22,14 @@ def block (e f : E) : Matrix (Q × E) (Q × E) ℂ →ₗ[ℂ] Mat where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
+theorem amplified_channel_product {k : ℕ} (K : Fin k → Mat) (X : Mat)
+    (σ : Matrix E E ℂ) :
+    krausMap (fun k => K k ⊗ₖ (1 : Matrix E E ℂ)) (X ⊗ₖ σ) = krausMap K X ⊗ₖ σ := by
+  simp only [krausMap, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
+    ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
+  ext ⟨i,e⟩ ⟨j,f⟩
+  simp only [Matrix.sum_apply, Matrix.kronecker_apply, Finset.sum_mul]
+
 omit [Fintype E] [DecidableEq E] in
 theorem block_apply (e f : E) (X : Matrix (Q × E) (Q × E) ℂ) (a b : Q) :
     block E e f X a b = X (a,e) (b,f) := rfl
