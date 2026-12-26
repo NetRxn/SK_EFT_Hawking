@@ -5614,8 +5614,9 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ),
         'scope_limit': (
             'Covers this half-step and its linear extensions. It does not by itself exclude '
-            'other square roots of the transfer on the full algebra. The separate entry '
-            'qutrit_transfer_admits_positive_homogeneous_semigroup excludes those.'
+            'other positivity-preserving square roots of the transfer on the full algebra. '
+            'The separate entry qutrit_transfer_admits_positive_homogeneous_semigroup '
+            'excludes those.'
         ),
         'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/374',
     },

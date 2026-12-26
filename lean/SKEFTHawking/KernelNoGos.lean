@@ -1029,8 +1029,8 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    The six-feature Euclidean half-step preserves the physical qutrit positive cone. False. The physical
    trace-one input feature 1 keeps trace one but acquires a negative diagonal entry, and no positive
    complex-linear map on the full matrix algebra agrees with this half-step on every feature.
-   SCOPE LIMIT — Covers this half-step and its linear extensions. It does not by itself exclude other square
-   roots of the transfer on the full algebra. The separate entry
+   SCOPE LIMIT — Covers this half-step and its linear extensions. It does not by itself exclude other
+   positivity-preserving square roots of the transfer on the full algebra. The separate entry
    qutrit_transfer_admits_positive_homogeneous_semigroup excludes those.
    backing: `physical_input`, `half_not_physical`, `half_trace_one`, `no_positive_extension`
 
