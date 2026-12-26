@@ -13,7 +13,7 @@ import pytest
 
 from scripts.lean_slots.controller import Controller
 from scripts.lean_slots.proxy import LeaseGate
-from scripts.lean_slots.state import Inventory, SlotError
+from scripts.lean_slots.state import DirectoryLockBusy, Inventory, SlotError
 from scripts.lean_slots.state import atomic_json, process_start_signature
 from scripts.lean_slots.supervisor import Supervisor
 
@@ -1944,3 +1944,293 @@ def test_checked_codex_dispatch_rejects_duplicate_packet_keys(codex_dispatch, ca
     assert main(argv) == 2
     assert "duplicate field" in capsys.readouterr().err
     assert not marker.exists()
+
+
+def test_distinct_owner_prepare_contention_keeps_clean_lease_retryable(slot_repo, monkeypatch):
+    """Deterministic interleave using the real shared lock; no actual endpoints."""
+    controller, _, worktrees = slot_repo
+    controller.build()
+    monkeypatch.delenv("LEAN_SLOT_OWNER_PID", raising=False)
+    monkeypatch.delenv("LEAN_SLOT_SKIP_SUPERVISOR", raising=False)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "owner-1")
+    controller.acquire(1, client="codex", base_ref="main")
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "owner-2")
+    second = controller.acquire(2, client="claude", base_ref="main")
+    before = run(worktrees[1], "git", "rev-parse", "HEAD")
+    lake = worktrees[1] / "lean/.lake"
+    backends: set[int] = set()
+    monkeypatch.setattr(Supervisor, "_running", lambda self, kind, n: kind == "proxy" or n in backends)
+    monkeypatch.setattr(Supervisor, "_start_backend_unlocked", lambda self, n: backends.add(n))
+    monkeypatch.setattr(Supervisor, "_stop_backend_unlocked", lambda self, n: backends.discard(n))
+    monkeypatch.setattr(Supervisor, "assert_proxy_healthy", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "assert_healthy", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "_harvest_tool_list_unlocked", lambda self: None)
+    replace = controller._replace_lake
+
+    def interleave(n):
+        if n == 1:
+            monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "owner-2")
+            with pytest.raises(SlotError, match="already locked"):
+                controller.prepare(2)
+            assert controller.inventory.lease(2) == second
+            assert run(worktrees[1], "git", "rev-parse", "HEAD") == before
+            assert not lake.exists()
+            monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "owner-1")
+        replace(n)
+
+    monkeypatch.setattr(controller, "_replace_lake", interleave)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "owner-1")
+    controller.prepare(1)
+    assert controller.inventory.lease(1)["state"] == "ACTIVE"
+    assert backends == {1}
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "owner-2")
+    controller.prepare(2)
+    assert controller.inventory.lease(2)["state"] == "ACTIVE"
+    assert backends == {1, 2}
+
+
+def test_prepare_lock_metadata_gap_never_mutates_or_takes_over(slot_repo, monkeypatch):
+    controller, _, worktrees = slot_repo
+    controller.build()
+    monkeypatch.delenv("LEAN_SLOT_OWNER_PID", raising=False)
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "slot-owner")
+    original = controller.acquire(2, client="claude", base_ref="main")
+    lock = controller.inventory.state_root / "locks/supervisor.lock"
+    lock.mkdir(parents=True)
+    raw = controller.inventory.lease_path(2).read_bytes()
+    head = run(worktrees[1], "git", "rev-parse", "HEAD")
+    with pytest.raises(DirectoryLockBusy, match="unknown.*remains ACQUIRED"):
+        controller.prepare(2)
+    assert lock.is_dir() and list(lock.iterdir()) == []
+    assert controller.inventory.lease_path(2).read_bytes() == raw
+    assert run(worktrees[1], "git", "rev-parse", "HEAD") == head
+    assert not (worktrees[1] / "lean/.lake").exists()
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "other-owner")
+    with pytest.raises(SlotError, match="owner mismatch"):
+        controller.prepare(2)
+    assert controller.inventory.lease(2) == original
+    assert lock.is_dir()
+    lock.rmdir()  # test lock holder releases; controller never removes it
+    monkeypatch.setenv("LEAN_SLOT_OWNER_SESSION", "slot-owner")
+    controller.prepare(2)
+    gate = LeaseGate(controller.inventory, 2)
+    body = b'{"method":"tools/call","params":{"name":"lean_hover_info"}}'
+    gate.authorize("claude", None, body)
+    with pytest.raises(SlotError, match="another client"):
+        gate.authorize("codex", None, body)
+
+
+def test_prepare_active_publication_serializes_supervisor_start(slot_repo, monkeypatch):
+    controller, _, _ = slot_repo
+    epoch = controller.build()
+    controller.acquire(1, client="claude", base_ref="main")
+    monkeypatch.delenv("LEAN_SLOT_SKIP_SUPERVISOR", raising=False)
+    backends: set[int] = set()
+    monkeypatch.setattr(Supervisor, "_running", lambda self, kind, n: kind == "proxy" or n in backends)
+    monkeypatch.setattr(Supervisor, "_start_backend_unlocked", lambda self, n: backends.add(n))
+    monkeypatch.setattr(Supervisor, "_stop_backend_unlocked", lambda self, n: backends.discard(n))
+    monkeypatch.setattr(Supervisor, "assert_proxy_healthy", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "assert_healthy", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "_harvest_tool_list_unlocked", lambda self: None)
+    original = Inventory.save_lease
+    seen = []
+    body = b'{"method":"tools/call","params":{"name":"lean_hover_info"}}'
+
+    def interleave(self, n, lease, **kwargs):
+        if n == 1 and lease["state"] == "ACTIVE":
+            assert 1 in backends
+            assert self.lease(1)["state"] == "PREPARING"
+            with pytest.raises(SlotError, match="not active"):
+                LeaseGate(self, 1).authorize("claude", None, body)
+            with pytest.raises(DirectoryLockBusy, match="already locked"):
+                Supervisor(self).start()
+            seen.append("startup deferred until publication")
+        return original(self, n, lease, **kwargs)
+
+    monkeypatch.setattr(Inventory, "save_lease", interleave)
+    lease = controller.prepare(1)
+    assert seen == ["startup deferred until publication"]
+    assert lease["prepared_epoch"] == epoch["epoch_id"]
+    LeaseGate(controller.inventory, 1).authorize("claude", None, body)
+    assert not (controller.inventory.state_root / "locks/supervisor.lock").exists()
+
+
+@pytest.mark.parametrize("changed", ["dirty", "unabsorbed", "base", "epoch"])
+def test_prepare_retry_rechecks_worktree_base_and_epoch_after_contention(slot_repo, changed):
+    controller, repo, worktrees = slot_repo
+    controller.build()
+    controller.acquire(2, client="codex", base_ref="main")
+    lock = controller.inventory.state_root / "locks/supervisor.lock"
+    lock.mkdir(parents=True)
+    with pytest.raises(DirectoryLockBusy):
+        controller.prepare(2)
+    lock.rmdir()
+    if changed == "dirty":
+        (worktrees[1] / "protected.txt").write_text("preserve me")
+    elif changed == "unabsorbed":
+        commit(worktrees[1], "protected.txt", "preserve me")
+    elif changed == "base":
+        commit(repo, "new-base.txt", "new base")
+    else:
+        controller.inventory.epoch_path().unlink()
+    head = run(worktrees[1], "git", "rev-parse", "HEAD")
+    with pytest.raises(SlotError):
+        controller.prepare(2)
+    assert run(worktrees[1], "git", "rev-parse", "HEAD") == head
+    if changed in {"dirty", "unabsorbed"}:
+        assert (worktrees[1] / "protected.txt").read_text() == "preserve me"
+    assert controller.inventory.lease(2)["state"] == (
+        "ACQUIRED" if changed == "epoch" else "QUARANTINED"
+    )
+
+
+def test_prepare_retry_rechecks_paired_dependency_after_contention(downstream_repo):
+    controller, public, _, _ = downstream_repo
+    controller.build()
+    controller.acquire(2, client="claude", base_ref="main")
+    lock = controller.inventory.state_root / "locks/supervisor.lock"
+    lock.mkdir(parents=True)
+    with pytest.raises(DirectoryLockBusy):
+        controller.prepare(2)
+    lock.rmdir()
+    commit(public.inventory.worktree(2), "protected.txt", "preserve me")
+    with pytest.raises(SlotError, match="not pinned"):
+        controller.prepare(2)
+    assert controller.inventory.lease(2)["state"] == "ACQUIRED"
+    assert (public.inventory.worktree(2) / "protected.txt").read_text() == "preserve me"
+
+
+def test_prepare_post_admission_contention_is_not_retryable(slot_repo, monkeypatch):
+    controller, _, _ = slot_repo
+    controller.build()
+    controller.acquire(1, client="codex", base_ref="main")
+
+    def fail_after_admission(n):
+        raise DirectoryLockBusy("simulated nested failure after reset")
+
+    monkeypatch.setattr(controller, "_replace_lake", fail_after_admission)
+    with pytest.raises(SlotError, match="quarantined.*after reset") as error:
+        controller.prepare(1)
+    assert not isinstance(error.value, DirectoryLockBusy)
+    assert controller.inventory.lease(1)["state"] == "QUARANTINED"
+
+
+def test_prepare_epoch_changes_before_publication_quarantine(slot_repo, monkeypatch):
+    controller, _, _ = slot_repo
+    controller.build()
+    controller.acquire(1, client="codex", base_ref="main")
+    replace = controller._replace_lake
+
+    def advance_epoch(n):
+        replace(n)
+        epoch_path = controller.inventory.epoch_path()
+        data = json.loads(epoch_path.read_text())
+        data["epoch_id"] = "new-successful-build"
+        atomic_json(epoch_path, data)
+
+    monkeypatch.setattr(controller, "_replace_lake", advance_epoch)
+    with pytest.raises(SlotError, match="epoch.*changed during prepare"):
+        controller.prepare(1)
+    assert controller.inventory.lease(1)["state"] == "QUARANTINED"
+
+
+def test_paired_prepare_publication_failure_restores_counterpart(downstream_repo, monkeypatch):
+    controller, public, _, _ = downstream_repo
+    controller.build()
+    controller.acquire(2, client="claude", base_ref="main")
+    monkeypatch.delenv("LEAN_SLOT_SKIP_SUPERVISOR", raising=False)
+    running = {public.inventory.repo_role}
+    monkeypatch.setattr(Supervisor, "_running", lambda self, kind, n: kind == "proxy" or self.inventory.repo_role in running)
+    monkeypatch.setattr(Supervisor, "_start_proxy_unlocked", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "_assert_backend_owned_or_stopped", lambda self, n: None)
+    monkeypatch.setattr(Supervisor, "_start_backend_unlocked", lambda self, n: running.add(self.inventory.repo_role))
+    monkeypatch.setattr(Supervisor, "_stop_backend_unlocked", lambda self, n: running.discard(self.inventory.repo_role))
+    monkeypatch.setattr(Supervisor, "assert_healthy", lambda self, n: None)
+    original = Inventory.save_lease
+
+    def fail(self, n, lease, **kwargs):
+        if lease["state"] == "ACTIVE":
+            raise OSError("publication failed")
+        return original(self, n, lease, **kwargs)
+
+    monkeypatch.setattr(Inventory, "save_lease", fail)
+    with pytest.raises(OSError, match="publication failed"):
+        controller.prepare(2)
+    assert controller.inventory.lease(2)["state"] == "QUARANTINED"
+    assert running == {public.inventory.repo_role}
+
+
+def test_prepare_defers_for_authoritative_build_before_mutation(slot_repo):
+    controller, _, worktrees = slot_repo
+    controller.build()
+    lease = controller.acquire(2, client="codex", base_ref="main")
+    with controller._authoritative_build_lock():
+        with pytest.raises(DirectoryLockBusy, match="(?s)authoritative Lean build.*remains ACQUIRED"):
+            controller.prepare(2)
+        assert controller.inventory.lease(2) == lease
+        assert not (worktrees[1] / "lean/.lake").exists()
+        assert not (controller.inventory.state_root / "locks/supervisor.lock").exists()
+        assert (controller.inventory.state_root / "locks/authoritative-build.lock").is_dir()
+    assert controller.prepare(2)["state"] == "ACTIVE"
+
+
+def test_prepare_holds_authoritative_cache_lock_through_publication(slot_repo, monkeypatch):
+    controller, _, worktrees = slot_repo
+    epoch = controller.build()
+    controller.acquire(2, client="codex", base_ref="main")
+    replace = controller._replace_lake
+    original_save = Inventory.save_lease
+    seen = []
+
+    def attempted_build():
+        with pytest.raises(DirectoryLockBusy, match="authoritative Lean build is already locked"):
+            controller.build()
+
+    def interleave_copy(n):
+        attempted_build()
+        seen.append("copy")
+        replace(n)
+
+    def interleave_publish(self, n, lease, **kwargs):
+        if n == 2 and lease["state"] == "ACTIVE":
+            attempted_build()
+            seen.append("publication")
+        return original_save(self, n, lease, **kwargs)
+
+    monkeypatch.setattr(controller, "_replace_lake", interleave_copy)
+    monkeypatch.setattr(Inventory, "save_lease", interleave_publish)
+    lease = controller.prepare(2)
+    assert seen == ["copy", "publication"]
+    assert lease["prepared_epoch"] == epoch["epoch_id"]
+    assert (worktrees[1] / "lean/.lake/build/artifact").read_text() == "built\n"
+    assert not (controller.inventory.state_root / "locks/authoritative-build.lock").exists()
+
+
+def test_prepare_blocks_absorb_before_primary_mutation(slot_repo, monkeypatch):
+    controller, repo, worktrees = slot_repo
+    controller.build()
+    prepare(controller, 1)
+    commit(worktrees[0], "candidate.txt", "candidate\n")
+    ready = controller.ready(1)
+    controller.acquire(2, client="codex", base_ref="main")
+    primary = run(repo, "git", "rev-parse", "HEAD")
+    replace = controller._replace_lake
+    seen = []
+
+    def attempt_absorb(n):
+        if n == 2:
+            with pytest.raises(DirectoryLockBusy, match="serialized slot integration is already locked"):
+                controller.absorb(1)
+            assert controller.inventory.lease(1) == ready
+            assert run(repo, "git", "rev-parse", "HEAD") == primary
+            assert not (repo / "candidate.txt").exists()
+            seen.append("absorb deferred before mutation")
+        replace(n)
+
+    monkeypatch.setattr(controller, "_replace_lake", attempt_absorb)
+    controller.prepare(2)
+    assert seen == ["absorb deferred before mutation"]
+    controller.absorb(1)
+    assert (repo / "candidate.txt").read_text() == "candidate\n"
+    assert controller.inventory.lease(1, required=False) is None
+    assert controller.inventory.lease(2)["state"] == "ACTIVE"

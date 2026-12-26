@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
-from typing import Any, Iterator
+from typing import Callable, Any, Iterator
 
 from .state import (
     SCHEMA_VERSION,
@@ -368,62 +368,67 @@ class Supervisor:
 
     @contextmanager
     def paused_backend(self, number: int) -> Iterator[None]:
-        """Keep one backend stopped across an atomic cache/branch transition.
-
-        Entry requires a healthy PROXY but tolerates a stopped backend: under
-        `backend_policy: "leased"` a slot that has only just been acquired legitimately has
-        no backend yet, and requiring one here would make `prepare` unreachable — the
-        endpoint gate, not a running backend, is what protects the cache swap.
-
-        Exit always leaves a healthy backend, because the caller is about to mark the slot
-        ACTIVE and hand it to a worker.
-        """
+        """Keep one backend stopped across an atomic cache/branch transition."""
         with self.lifecycle():
-            self.assert_proxy_healthy(number)
-            if self._running("backend", number):
-                self._stop_backend_unlocked(number)
-            try:
+            with self._paused_backend_unlocked(number):
                 yield
-            finally:
-                if not self._running("backend", number):
-                    self._start_backend_unlocked(number)
-                self.assert_healthy(number)
+
+    @contextmanager
+    def _paused_backend_unlocked(
+        self, number: int, *, on_healthy: Callable[[], None] | None = None
+    ) -> Iterator[None]:
+        """Caller holds lifecycle; publish only after successful mutation and health."""
+        self.assert_proxy_healthy(number)
+        if self._running("backend", number):
+            self._stop_backend_unlocked(number)
+        try:
+            yield
+        finally:
+            if not self._running("backend", number):
+                self._start_backend_unlocked(number)
+            self.assert_healthy(number)
+        if on_healthy is not None:
+            on_healthy()
 
     @contextmanager
     def activating_from(self, number: int, counterpart: "Supervisor") -> Iterator[None]:
-        """Park a paired backend, mutate the target cache, then activate target.
+        """Park a paired backend, mutate the target cache, then activate target."""
+        with self.lifecycle():
+            with self._activating_from_unlocked(number, counterpart):
+                yield
 
-        The shared lifecycle lock makes the handoff atomic with respect to all
-        controller-managed endpoints.  On any failure the previous backend is
-        restored before the exception escapes.
-        """
+    @contextmanager
+    def _activating_from_unlocked(
+        self, number: int, counterpart: "Supervisor", *,
+        on_healthy: Callable[[], None] | None = None,
+    ) -> Iterator[None]:
+        """Caller holds lifecycle, including publication and paired rollback."""
         if counterpart.inventory.state_root != self.inventory.state_root:
             raise SlotError(
                 "counterpart supervisors must share one runtime state directory"
             )
-        with self.lifecycle():
-            self._start_proxy_unlocked(number)
-            self._assert_backend_owned_or_stopped(number)
-            counterpart._assert_backend_owned_or_stopped(number)
+        self._start_proxy_unlocked(number)
+        self._assert_backend_owned_or_stopped(number)
+        counterpart._assert_backend_owned_or_stopped(number)
+        if self._running("backend", number):
+            raise SlotError(
+                f"target backend for {self.inventory.repo_role} wt{number} is already running"
+            )
+        counterpart_was_running = counterpart._running("backend", number)
+        if counterpart_was_running:
+            counterpart._stop_backend_unlocked(number)
+        try:
+            yield
+            self._start_backend_unlocked(number)
+            self.assert_healthy(number)
+            if on_healthy is not None:
+                on_healthy()
+        except Exception:
             if self._running("backend", number):
-                raise SlotError(
-                    f"target backend for {self.inventory.repo_role} wt{number} is already running"
-                )
-            counterpart_was_running = counterpart._running("backend", number)
-            if counterpart_was_running:
-                counterpart._stop_backend_unlocked(number)
-            try:
-                yield
-                self._start_backend_unlocked(number)
-                self.assert_healthy(number)
-            except Exception:
-                if self._running("backend", number):
-                    self._stop_backend_unlocked(number)
-                if counterpart_was_running and not counterpart._running(
-                    "backend", number
-                ):
-                    counterpart._start_backend_unlocked(number)
-                raise
+                self._stop_backend_unlocked(number)
+            if counterpart_was_running and not counterpart._running("backend", number):
+                counterpart._start_backend_unlocked(number)
+            raise
 
     def restore_counterpart(self, number: int, counterpart: "Supervisor") -> None:
         """Apply the paired inventory's idle policy while release can still roll back."""
