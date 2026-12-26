@@ -20,7 +20,7 @@ graphene Dirac fluid:
 - **Dirac-fluid acoustic metric** (`DiracFluidMetric.lean`)
 - **Dispersive + dissipative corrections** (`GrapheneHawking.lean`)
 - **KSS bound, Lorenz ratio, transport counting** (`DiracFluidSK.lean`)
-- **Noise-formula / shot-count predictions** (`GrapheneNoiseFormula.lean`)
+- **Noise formula and signal-to-background ratio** (`GrapheneNoiseFormula.lean`)
 - **Paper 16** draft (2026-04-16 shipment)
 
 None of these touch:
@@ -28,10 +28,9 @@ None of these touch:
 - Gibbs-Duhem obstruction (dark-energy-specific)
 - DESI phenomenology (cosmology, not lab physics)
 
-The Dirac-fluid regime is `T_H ≈ 2.4 K` with `δ_diss` negligible
-(11 orders), entirely laboratory-scale physics. Phase 5w's detection
-predictions (27-minute shot count) are orthogonal to the Volovik-family
-obstruction landscape.
+The Dirac-fluid regime is `T_H ≈ 2.4 K` with `δ_diss ≈ +6.5%`,
+entirely laboratory-scale physics. Phase 5w's detection predictions are
+orthogonal to the Volovik-family obstruction landscape.
 
 ---
 

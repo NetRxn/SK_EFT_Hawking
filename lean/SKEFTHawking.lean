@@ -4150,6 +4150,8 @@ import SKEFTHawking.QuantumNetwork.FDTNoiseFloor
 import SKEFTHawking.QuantumNetwork.FDTLDPBridge
 -- Phase 6AM W4 (2026-06-09): quantum (Callen–Welton) coth floor — QHO CanonicalEnsemble meanEnergy from PhysLib.
 import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
+-- One bosonic mode: canonical thermal excess equals the vacuum-scattering excess (issue 236).
+import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
 import SKEFTHawking.QuantumNetwork.ErrorBasisDiamond
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
@@ -4235,6 +4237,8 @@ import SKEFTHawking.QuantumNetwork.FinitePersistentMeasuredHandExamples
 import SKEFTHawking.FinitePositiveKernelDynamics
 import SKEFTHawking.FinitePositiveKernelTransfer
 import SKEFTHawking.FinitePositiveKernelChannel
+import SKEFTHawking.FiniteGramReconstruction
+import SKEFTHawking.FiniteKMSGeometry
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -4440,6 +4444,8 @@ import SKEFTHawking.KibbleZurekUnruh
 import SKEFTHawking.BeliefPropagation
 import SKEFTHawking.BeliefPropagationForest
 import SKEFTHawking.BeliefPropagationProbability
+import SKEFTHawking.BeliefPropagationPathMarginal
+import SKEFTHawking.BeliefPropagationTriangle
 
 -- Phase 6w Wave 6w.3 LDP-controlled classical-simulability headline
 -- (A1a follow-up; review-2026-06-05 D7-EV3 continuous-rate upgrade).
@@ -5595,6 +5601,7 @@ import SKEFTHawking.SymTFT.ElectricSeparable
 import SKEFTHawking.SymTFT.VecGLinear
 import SKEFTHawking.MertensCancellationBackport
 import SKEFTHawking.PowerLogTail
+import SKEFTHawking.MagnetizedLayer
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

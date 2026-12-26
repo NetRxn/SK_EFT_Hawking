@@ -128,7 +128,7 @@ reading. Gate met (composed bound kernel-pure + both binding regimes).
 substrate. **FDT floor:** `fdt_noise_floor_bound` (total current-noise PSD ≥ strictly-positive
 Johnson–Nyquist floor `4 kB_T σ_Q` = `GrapheneNoiseFormula.johnsonNyquistPSD`); operating-point
 monotonicity `johnsonNyquistPSD_mono_temp` / `johnsonNyquistPSD_mono_conductance`. **Worked operating
-points:** `fdt_noise_floor_detector` (thermal floor + Hawking excess, strict, via `hawkingNoisePSD_pos`)
+points:** `fdt_noise_floor_detector` (thermal floor + twice the two-sided Hawking excess, strict, via `hawkingNoisePSD_pos`)
 and `fdt_noise_floor_amplifier` (Caves quantum limit `A ≥ ℏω/2`: total strictly above floor by ≥ a
 half-quantum). **Rare-event-tail companion:** `fdt_rare_event_tail` — the linear-response LDP rate
 function `linearResponseRateFunction β σ² W = (W−βσ²/2)²/(2σ²)` is strictly positive for every noise
