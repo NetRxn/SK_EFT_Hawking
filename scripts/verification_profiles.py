@@ -338,7 +338,8 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
         if "papers" in active:
             checks.add("placeholder_not_cited")
         if "src/core/constants.py" in paths:
-            checks.update(("tracked_hypothesis_ledger", "tracked_hypotheses_fresh"))
+            checks.update(("tracked_hypothesis_ledger", "tracked_hypotheses_fresh",
+                           "chain_backing_targets_resolve"))
     for name in active:
         selected = _TESTS.get(name, ())
         if merge and name == "lean-deep" and not paths & _EXTRACTOR:

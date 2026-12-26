@@ -270,7 +270,8 @@ def test_hypothesis_status_edit_stays_on_the_proof_route(repo, capsys, new, narr
     out = capsys.readouterr().out
     for target in ("tests/e2e", "paper_latex_compiles", "notebook_exec"):
         assert (target in out) != narrow
-    assert "tracked_hypotheses_fresh" in out and "tracked_hypothesis_ledger" in out
+    for check in ("tracked_hypotheses_fresh", "tracked_hypothesis_ledger", "chain_backing_targets_resolve"):
+        assert check in out
     if narrow:
         for target in ("--atlas", "tests/test_substrate_integrity_gates.py", "tests/test_d5_lean_substrate.py",
                        "tests/test_graph_integrity.py", "nogo_substrate_integrity",
