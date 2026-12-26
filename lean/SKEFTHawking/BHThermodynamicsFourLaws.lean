@@ -12,7 +12,7 @@ Phase 6a Wave 5 (re-shipped 2026-04-26 around the corrected primary-source
 anchor; citation attribution re-verified 2026-08-15). Formalizes the
 conditional mechanics slots and local profile signs in two regimes —
 Schwarzschild and acoustic — separated by a critical mass `M_c` set by ADW
-substrate parameters `(α_ADW, Λ_UV, N_f, χ_vest)`. The classifier is a
+substrate parameters `(α_ADW, Λ_UV, N_f)`. The classifier is a
 model ansatz. The derived profile criterion gives
 *opposite local signs* under its explicit trajectory and domain hypotheses:
 
@@ -144,10 +144,11 @@ dynamics:
 
 ## Cross-wave connections
 
-- **Wave 1** (`LinearizedEFE.G_N_emerg`): provides G_N^emerg used in
-  the first law's `dM = (κ / (8π G_N^emerg)) dA + Φ dQ + Ω dJ + ...`.
-- **Wave 2** (`c_GW = c · √χ_vest`): the acoustic substrate
-  inherits the metric-channel speed via the dependence of κ on χ_vest.
+- **Wave 1** (`LinearizedEFE.G_N_emerg`): provides the G_N^emerg whose
+  positivity the bundles record. The first law
+  `dM = (κ / (8π G_N^emerg)) dA + ...` motivates this and is not stated.
+- **Wave 2** (`c_GW = c · √χ_vest`): `ADWParams` carries `χ_vest` and
+  its positivity for this link. No result in this module uses it.
 - **Wave 3** (`HorizonMTCBC` + `kaulMajumdarS`): the bridge theorem
   shows that the Kaul–Majumdar entropy is positive at the area
   `4 · G_N · exp(2)`. Reading this as weak Nernst preserved and strong
@@ -244,7 +245,7 @@ inductive Regime
 /--
 **Black-hole observables.** Mass M, charge Q, angular momentum J,
 horizon area A, horizon radius r_h, Hawking temperature T_H, surface
-gravity κ. Positivity hypotheses for the dimensional quantities.
+gravity κ. Positivity is assumed only for M, A and r_h.
 
 The MTC structure for the horizon Hilbert space is supplied separately
 via Wave 3's `HorizonMTCBC`; this carrier holds only the bulk-thermodynamic
@@ -450,9 +451,11 @@ theorem T_H_acoustic_evolution_strict_decreasing {T_H0 τ_cool : ℝ}
   exact mul_lt_mul_of_pos_left h_exp hT0
 
 /--
-**Schwarzschild Hawking temperature.** Textbook form `T_H = ℏ/(8π M)`
-(Hawking 1975); we work in natural units `ℏ = 1`. Function of bulk
-mass M only.
+**Schwarzschild Hawking temperature.** Textbook form
+`T_H = ℏc³/(8π G_N k_B M)` (Hawking 1975), written with
+`ℏ = c = G_N = k_B = 1`. A function of bulk mass M only. The emergent
+`G_N_emerg_eval` does not enter; restoring a positive `G_N` rescales the
+temperature and leaves its sign and monotonicity unchanged.
 -/
 noncomputable def T_H_schwarzschild (M : ℝ) : ℝ :=
   1 / (8 * Real.pi * M)
@@ -670,15 +673,15 @@ is and isn't encoded.
 -/
 
 /--
-**Schwarzschild-regime four laws (post-Stage-13 reduced bundle).** The
-classical Bardeen–Carter–Hawking laws applied to a BH with ADW
-emergent G_N. Three fields, the first of which holds automatically by
-`G_N_emerg_eval_pos`:
+**Schwarzschild-regime four-laws inputs (post-Stage-13 reduced bundle).**
+Records three inputs motivated by the classical Bardeen–Carter–Hawking
+laws; it does not state those laws. The first field holds automatically
+by `G_N_emerg_eval_pos`:
 
 - `firstLaw_smarr`: `0 < p.G_N_emerg_eval` — the first law's coupling
   `1/(8π G_N)` requires G_N > 0.
-- `secondLaw_Schw`: `ADWSecondLaw b p entropy_div` — SK-EFT entropy-
-  current monotonicity (Glorioso–Liu).
+- `secondLaw_Schw`: `ADWSecondLaw b p entropy_div` — supplied
+  nonnegative entropy divergence, motivated by Glorioso–Liu.
 - `evap_dT_dt_positive`: `0 < dT_dt_value` — Hawking 1975 sign,
   during evaporation `dT_H/dt > 0` (heats as it evaporates).
 
@@ -702,13 +705,12 @@ continuity, but the post-rewrite physics interpretation is
 acoustic per Balbinot 2005.** Three fields:
 
 - `firstLaw_smarr_with_substrate`: `0 < p.G_N_emerg_eval ∧
-  delta = (p.α_ADW - 1) * p.Λ_UV` — the substrate-response correction
-  to the Smarr identity (deep-research §9 ansatz).
-- `secondLaw_ADWExt`: `ADWSecondLaw b p entropy_div` — SK-EFT
-  entropy-current monotonicity.
-- `evap_dT_dt_negative`: `dT_dt_value < 0` — Balbinot 2005 Eq. Tsonic,
-  during evaporation `dT_H/dt < 0` (cools toward asymptotic
-  extremality).
+  delta = (p.α_ADW - 1) * p.Λ_UV` — positivity of G_N and the ansatz
+  value of `delta` (deep-research §9). No Smarr identity is stated.
+- `secondLaw_ADWExt`: `ADWSecondLaw b p entropy_div` — supplied
+  nonnegative entropy divergence, motivated by Glorioso–Liu.
+- `evap_dT_dt_negative`: `dT_dt_value < 0` — supplied cooling sign,
+  motivated by Balbinot 2005 Eq. Tsonic. Only the sign is recorded.
 
 **Deferred to Phase 6f+:**
 - *zeroth law* (κ constant on horizon) — same dependency as
@@ -717,8 +719,8 @@ acoustic per Balbinot 2005.** Three fields:
   BPS local mass-charge inequality + Kehle–Unger (arXiv:2211.15742)
   charged-scalar caveat; both require classical-GR infrastructure to
   encode the affine-time approach quantitatively. The Balbinot 2005
-  `t ~ 1/T³` extrapolation gives the cooling-regime Israel-strong
-  preservation prose-level.
+  `t ~ 1/T³` extrapolation suggests the Israel strong form in the
+  cooling regime but does not prove it.
 -/
 structure FourLaws_ADWExtremality
     (b : BHData) (p : ADWParams) (T_H0 delta dT_dt_value entropy_div : ℝ)
@@ -817,19 +819,18 @@ theorem falsifier_schwarzschild_heating
 
 /--
 **Falsifier 3 — Third-law-form falsifier (post-Stage-13 strengthened).**
-The acoustic regime predicts `t ~ 1/T³` per Balbinot 2005, hence
-Israel strong form: the approach time `τ_approach(ε)` to reach
-`T_H = ε` is unbounded as `ε → 0`. Kehle–Unger (arXiv:2211.15742)
-demonstrates a charged-scalar-matter sector that violates this:
-`τ_approach` is bounded above by some `τ_max` for all small enough ε.
+Balbinot 2005's extrapolation `t ~ 1/T³` motivates the Israel strong
+form: the approach time `τ_approach(ε)` to reach `T_H = ε` is unbounded
+as `ε → 0`. Kehle–Unger (arXiv:2211.15742) motivates the opposite
+predicate: `τ_approach` is bounded above by some `τ_max` for all small
+enough ε. Both predicates are hypotheses here; neither is derived.
 
 A theory cannot satisfy both: this falsifier proves the contradiction.
 The Israel-strong predicate is the strong form (uniformly unbounded
 on a tail of small ε); the Kehle–Unger predicate is the bounded form.
 
-**Non-tautological proof.** Uses `min ε₀ ε₀'` to pick a concrete ε
-where both predicates apply, then derives a contradiction from
-the bundle's two-sided constraint.
+**Proof.** Uses `min ε₀ ε_th` to pick a concrete ε where both
+predicates apply, then derives a contradiction from the two bounds.
 -/
 theorem falsifier_third_law_form
     (τ_approach : ℝ → ℝ)
@@ -872,13 +873,12 @@ theorem falsifier_alpha_ADW_dependence
   have h1 : 0 < p.α_ADW - 1 := by linarith
   exact mul_pos h1 p.Λ_pos
 
-/-! ## §11 — Bridge to Waves 1, 2, 3 -/
+/-! ## §11 — Bridges to Waves 1 and 3 -/
 
 /--
-**Wave 1 bridge.** The first-law coupling `1/(8π G_N^emerg)` in both
-`FourLaws_*` bundles uses Wave 1's `LinearizedEFE.G_N_emerg` evaluated
-at the substrate parameters. Positivity of G_N^emerg propagates through
-to both regime branches.
+**Wave 1 bridge.** Both `FourLaws_*` bundles record positivity of Wave
+1's `LinearizedEFE.G_N_emerg` at the substrate parameters. This theorem
+proves that positivity for every `ADWParams`, in either regime.
 -/
 theorem wave1_bridge_G_N_emerg_pos
     (_b : BHData) (p : ADWParams) :
