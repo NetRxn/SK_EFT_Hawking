@@ -78,7 +78,14 @@ def test_four_odd_lines_are_positive_for_every_pattern():
 
 def test_first_line_placements_represent_the_family():
     assert [len(survey.placements(k)) for k in (2, 3, 4)] == [15, 105, 455]
-    # a placement that avoids the first line has the same exact minimum as its translate
-    moved = survey.two_axis_family(((1, 0, 0), (3, 0, 0)))
-    fixed = survey.two_axis_family((survey.LINES[0], (2, 0, 0)))
+    # An odd translation with both tiled-axis reflections carries one placement to the other.
+    # It permutes the patterns, so the tables agree as multisets: same minimum, same total.
+    moved = survey.two_axis_family(((1, 1, 1), (2, 0, 1)))
+    fixed = survey.two_axis_family((survey.LINES[0], (1, 1, 0)))
     assert moved["min"] == fixed["min"] and moved["negatives"] == 0
+
+    def total(result):
+        return sum(result["exact"](q1, q2) for q1 in range(256) for q2 in range(256))
+
+    assert total(moved) == total(fixed)
+    assert moved["exact"](1, 2) != fixed["exact"](1, 2)  # not the same table entry by entry

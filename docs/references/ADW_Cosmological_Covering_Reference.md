@@ -254,8 +254,8 @@ survey script records what is known beyond §5.
    | 4 | 10 of 455 (sample) | none | `≈ 4.40 × 10⁻⁷` |
 
    `N` here is the count of the whole 64-site configuration, the product over its
-   components. Where it splits into two components that are not cubes, both are
-   single-axis re-pairings, which §5 item 4 covers.
+   components. Where it splits into two components that are not cubes, each is two cubes
+   joined only by first-axis lines, to which §5 item 4 applies after reflecting one cube.
 
    With one odd line of the second axis in each half the entries are the four-cube rings
    of §6, and the same extremes `1000621/256158936` and `1/216` come out of this

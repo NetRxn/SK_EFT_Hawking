@@ -16,8 +16,8 @@ exact evidence on the open question whether N_G >= 0 for every lattice component
   axes) with k odd lines of the first axis and every pattern of the 16 lines of the second.
 
 Counts are integers carried in float64, exact below 2^53. Every half-lattice coefficient
-stays below that (asserted); products of two halves are formed in Python integers, so the
-sign of every entry of the family is decided exactly.
+stays far below that (the rounded coefficients are asserted to); products of two halves are
+formed in Python integers, so the sign of every entry of the family is decided exactly.
 """
 
 from __future__ import annotations
