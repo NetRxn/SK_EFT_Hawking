@@ -37,9 +37,12 @@ model ansatz. The derived profile criterion gives
   condensate cooling sign requires its own derivation; neither this formula
   nor the classifier establishes it.
 
-The project's own `src/wkb/backreaction.py` (Phase 1-2 anchor) implements
-an exponential representative `κ(t) ~ κ_0 · exp(-t/τ_cool)`. Its
-monotonicity remains separate from the local affine nozzle derivative.
+The condensate model in `src/wkb/backreaction.py` steps a coupled
+quasi-static density evolution. Its closed form `rational_cooling_model`
+is the hyperbolic decay `κ(t) = κ_0 / (1 + t/τ_cool)`. The exponential
+`T_H_acoustic_evolution` below is a separate illustrative profile, close
+to that decay only for `t ≪ τ_cool`. Its monotonicity is also separate
+from the local affine nozzle derivative.
 `regime_partition_criterion` transports supplied signs;
 `regime_partition_profile_criterion` derives signs from local profiles.
 Neither proves physical ADW branch selection, a late-time law or a
@@ -496,8 +499,10 @@ ansatz; the regime sign-of-dT_H/dt claims are primary-source-grounded:
   evaporation. Standard Hawking 1975 result combined with
   `T_H_schwarzschild_strict_decreasing` (M↓ ⇒ T↑) and `dM/dt < 0`.
 - **Acoustic branch** (`b.M < M_c p`): `dT_H/dt < 0` during
-  evaporation. Balbinot 2005 Eq. Tsonic primary anchor; encoded
-  via `T_H_acoustic_evolution_strict_decreasing`.
+  evaporation. Balbinot 2005 Eq. Tsonic is the primary anchor;
+  `balbinotAffine_deriv` proves the sign for its local affine profile.
+  `T_H_acoustic_evolution_strict_decreasing` concerns only the
+  illustrative exponential.
 
 The rate `dT_dt_evap` is supplied as an **externally-supplied real
 parameter** (not an existential), so the bundle constrains its sign
@@ -583,6 +588,13 @@ theorem balbinotAffine_deriv {c κ A₀ ε t : ℝ}
 Derive the branch signs from separate local trajectory models. The
 caller supplies the short-time budget for the affine nozzle profile.
 The result controls that profile and preserves the equality boundary.
+
+The heating branch links `mass t` to `b.M`. The nozzle parameters
+`c κ A₀ ε` are independent inputs: nothing here ties them to `b.κ` or
+`b.A`, and neither profile is identified with `b.T_H`. The affine
+derivative and its sign hold for all positive parameters; the acoustic
+hypothesis `hshort` is used for positivity of the truncated temperature
+and is otherwise returned as the stated validity window.
 -/
 theorem regime_partition_profile_criterion
     (b : BHData) (p : ADWParams) (mass : ℝ → ℝ) (t dM c κ A₀ ε η : ℝ)
@@ -714,23 +726,18 @@ structure FourLaws_ADWExtremality
 /-! ## §9 — Wave 5 gating theorem -/
 
 /--
-**Wave 5 gating theorem (corrected).** Combines the regime classifier
-with the tracked-hypothesis bundle and the FourLaws bundle to produce
-the substantive structural claim:
+**Wave 5 gating theorem.** In the acoustic regime (formally
+`.ADWExtremality`), carries a supplied `FourLaws_ADWExtremality` bundle
+through the classifier and reads the negative evaporation sign from
+`H_RegimePartition`.
 
-  In the acoustic regime (formally `.ADWExtremality`), the
-  emergent BH satisfies the four laws (with the substrate-response
-  first-law correction) AND the Hawking temperature has *negative*
-  time-derivative under evaporation (cooling toward asymptotic
-  extremality, per Balbinot 2005).
-
-Both conjuncts are non-trivial: the post-strengthened
-`FourLaws_ADWExtremality` bundle asserts three independent
-substantive sign claims (firstLaw G_N + δ ansatz, secondLaw entropy
-divergence, evap dT/dt sign — with zeroth and third laws explicitly
-deferred to Phase 6f.1+ classical-GR infrastructure per the
-docstring), and `dT_H/dt < 0` is the regime-defining sign-inversion
-claim primary-source-grounded by Balbinot 2005 Eq. Tsonic.
+This is conditional. The bundle `h_fl` and the partition hypothesis
+`H_part` are both inputs, so the theorem does not establish that an
+emergent black hole satisfies the four laws. The bundle records the
+substrate-response first-law ansatz, a nonnegative entropy divergence
+and the evaporation sign; the zeroth and third laws are not among its
+fields. `regime_partition_profile_criterion` derives the cooling sign
+for the local affine profile instead of assuming it.
 -/
 theorem four_laws_consistent_with_acoustic_regime
     (b : BHData) (p : ADWParams) (T_H0 dT_dt_evap delta entropy_div : ℝ)
@@ -914,14 +921,15 @@ theorem wave3_bridge_kaul_majumdar_at_e_squared_anchor
 /-! ## §12 — Module summary -/
 
 /--
-**Wave 5 module summary marker (corrected ship 2026-04-26-2230).** This
-module formalizes the BCH four laws + regime partition for emergent-
-gravity ADW black holes, anchored on:
+**Wave 5 module summary marker.** This module records conditional
+four-laws bundles and a regime partition for emergent-gravity ADW black
+holes, and derives local temperature slopes from explicit profiles. The
+physical laws themselves remain open. Anchors:
 
 - **Balbinot 2005** (gr-qc/0405098, PRD 71, 064019) for the acoustic
-  cooling regime (`b.M < M_c`): `dT_H/dt < 0`, asymptotic extremality
-  at infinite time, mirrors `src/wkb/backreaction.py`'s exponential
-  approximation `κ(t) ~ κ_0 · exp(-t/τ_cool)`.
+  cooling regime (`b.M < M_c`): `dT_H/dt < 0` from the local affine
+  nozzle profile. Approach to extremality at infinite time is the
+  paper's extrapolation and is not proved here.
 - **Hawking 1975** (CMP 43, 199) for the Schwarzschild heating regime
   (`b.M > M_c`): `dT_H/dt > 0`, finite t-evap, classical T_H = ℏ/(8πM).
 - **Glorioso–Liu 2017** (arXiv:1612.07705 §III.B) for the local
@@ -930,13 +938,20 @@ gravity ADW black holes, anchored on:
   deep-research §3 dimensional analysis) is encoded as a tracked
   hypothesis, NOT a derivation.
 
-Theorem roster: `M_c_pos`, `classify_*_iff` (3), `T_H_acoustic_evolution_*`
-(3), `T_H_schwarzschild_*` (2), `regime_partition_criterion`,
-`delta_ADW_nonzero_iff_alpha_ADW_ne_one`, `four_laws_consistent_with_acoustic_regime`,
-4 falsifiers, 2 cross-wave bridges.
+Theorem roster: `ADWParams.G_N_emerg_eval_pos`, `M_c_pos`, the critical-mass
+identities `G_N_sakharov_mul_M_c_eq_inv_alpha_cutoff`,
+`G_N_emerg_eval_mul_M_c_eq_inv_cutoff` and
+`bare_mul_M_c_eq_emerg_mul_M_c_iff`, `classify_*_iff` (3),
+`T_H_acoustic_evolution_*` (3), `T_H_schwarzschild_*` (2),
+`regime_partition_criterion`, `schwarzschild_profile_deriv`,
+`balbinotAffine_deriv`, `regime_partition_profile_criterion`,
+`delta_ADW_nonzero_iff_alpha_ADW_ne_one`,
+`four_laws_consistent_with_acoustic_regime`, 4 falsifiers and
+2 cross-wave bridges.
 
-**Zero new axioms** (verified post-rewrite via `#print axioms` on
-`regime_partition_criterion`: only `propext, Classical.choice, Quot.sound`).
+**Zero new axioms**: `#print axioms` on `regime_partition_criterion` and
+`regime_partition_profile_criterion` reports only `propext`,
+`Classical.choice` and `Quot.sound`.
 -/
 theorem _wave5_module_summary_marker : True := trivial
 
