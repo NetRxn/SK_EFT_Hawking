@@ -4205,6 +4205,8 @@ import SKEFTHawking.QuantumNetwork.FiniteClockHandReadout
 import SKEFTHawking.FinitePositiveKernelDynamics
 import SKEFTHawking.FinitePositiveKernelTransfer
 import SKEFTHawking.FinitePositiveKernelChannel
+import SKEFTHawking.FiniteGramReconstruction
+import SKEFTHawking.FiniteKMSGeometry
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
