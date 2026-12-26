@@ -44,8 +44,8 @@ PSD `η` to the thinning `η`, and the Fano factor of a *filtered* count.
 * `poissonFloor_le_diagonalQuantumBound` — **(S2)** the Wave-1 Poisson floor is sandwiched:
   classical data processing on the left, the quantum discrimination floor on the right.
 * `shotPSD`, `shotPSD_eq_hawkingNoisePSD`, `shotPSD_plane_transfer`, `shotPSD_pos` — the
-  one-sided shot-noise PSD, agreement of its leading `2` with the repo's `GrapheneNoiseFormula`
-  convention (slot identity is *not* pinned — see that theorem), and the `η`-transfer.
+  one-sided optical shot-noise PSD, its numerical comparison with a specialization of
+  `hawkingNoisePSD`, and its reference-plane transfer by `η`.
 * `hasSum_poisson_thinning` / `poisson_thinning` — the **pmf-level** thinning identity
   `Poisson N ↦ Poisson (ηN)`, in `HasSum` and `tsum` form.
 * `shotPSD_thinnedMean_same_eta` — **the `η` bridge**: one `ℝ≥0` binder used in *both* the PSD
@@ -297,31 +297,16 @@ theorem poissonFloor_le_diagonalQuantumBound {Nb Na : ℝ≥0} {δ : ℕ → ℝ
 
 /-! ## Shot-noise PSD algebra -/
 
-/-- **One-sided shot-noise PSD at a reference plane**, `S = 2·E_ph·P`. The leading `2` is the
-one-sided convention (a two-sided PSD would carry `1`); it is fixed here once and carried in
-every statement below rather than being left to a docstring. -/
+/-- One-sided optical shot-noise power PSD at the reference plane, in W²/Hz.
+Folding the two-sided value `E_ph·P` onto positive frequencies gives `2·E_ph·P`. -/
 noncomputable def shotPSD (E_ph P : ℝ) : ℝ := 2 * E_ph * P
 
-/-- **The one-sided prefactor agrees with the repository's.** `shotPSD E_ph P` is the
-unit-greybody, unit-occupation case of `GrapheneNoiseFormula.hawkingNoisePSD` — *propositionally*,
-not definitionally: the proof needs `mul_one` twice, so `:= rfl` does not close it. Its leading
-`2` is the same one-sided convention (its companion `johnsonNyquistPSD = 4·k_BT·σ_Q` carries the
-matching `4`).
-
-**Exactly what this pins (Stage-13, corrected 2026-07-29).** `hawkingNoisePSD a b c d` is the
-plain product `2·a·b·c·d`, hence *symmetric in all four arguments*. So this identity is invariant
-under every permutation of them, and it therefore pins only
-
-* the leading numeral `2` — a `shotPSD` with any other prefactor breaks the line; and
-* the monomial degree — that the greybody and occupation slots are set to `1`, not to `P`.
-
-It pins **nothing about slot identity**: the earlier docstring's "change either definition's
-convention and this line fails" was too strong, since swapping which argument carries the optical
-power leaves the statement true. No slot-identifying statement is available here (a symmetric
-function admits none), and none is claimed. In particular this does **not** assert that the
-optical power `P` and the quantum-conductance slot `σ_Q` are the same physical quantity — they are
-not. Physical identification of any slot remains the consuming phase's declared hypothesis, per
-the module guardrail. -/
+/-- **Numerical identity of real-valued formulas.** With two arguments set to one,
+`hawkingNoisePSD E_ph P 1 1` reduces to the monomial `2·E_ph·P`. The four factors in the
+Hawking formula commute, so this identity cannot identify optical power with conductance.
+The optical shot PSD is one-sided and has units W²/Hz. The Hawking excess is a two-sided
+symmetrized current PSD in A²/Hz. Their numerical equality gives no conversion of units or
+spectral conventions. -/
 theorem shotPSD_eq_hawkingNoisePSD (E_ph P : ℝ) :
     shotPSD E_ph P = SKEFTHawking.GrapheneNoiseFormula.hawkingNoisePSD E_ph P 1 1 := by
   unfold shotPSD SKEFTHawking.GrapheneNoiseFormula.hawkingNoisePSD
@@ -336,8 +321,8 @@ side-condition would be an unused hypothesis.
 
 **Honest accounting (Stage-13, 2026-07-28; corrected 2026-07-29).** This theorem is one `ring`
 call and it does **not** test the one-sided `2`: the same statement holds verbatim for
-`shotPSD' E P = 7·E·P`, so the constant is untested *here*. The `2` is pinned separately by
-`shotPSD_eq_hawkingNoisePSD` against `GrapheneNoiseFormula`. What this theorem does carry is the
+`shotPSD' E P = 7·E·P`, so the constant is untested *here*. The numerical prefactor is compared
+in `shotPSD_eq_hawkingNoisePSD`. What this theorem does carry is the
 *placement* of `η` — outside the definition, as an explicit transfer factor rather than baked in.
 
 What it does **not** carry is any tie to the count model. `thinnedMean_eq_eta_mul` was previously
@@ -349,10 +334,8 @@ theorem shotPSD_plane_transfer (E_ph P η : ℝ) : shotPSD E_ph (η * P) = η * 
   unfold shotPSD
   ring
 
-/-- A shot-noise PSD at a plane carrying positive power is positive. Discharged *through* the
-convention bridge, by the repo's `GrapheneNoiseFormula.hawkingNoisePSD_pos` rather than by a
-bare `positivity` — so the cross-module reference in `shotPSD_eq_hawkingNoisePSD` is exercised
-by a proof and cannot rot into a stale docstring. -/
+/-- At positive photon energy and optical power the shot PSD is positive. The numerical
+identity `shotPSD_eq_hawkingNoisePSD` transports positivity of the real-valued expression. -/
 theorem shotPSD_pos {E_ph P : ℝ} (hE : 0 < E_ph) (hP : 0 < P) : 0 < shotPSD E_ph P := by
   rw [shotPSD_eq_hawkingNoisePSD]
   exact SKEFTHawking.GrapheneNoiseFormula.hawkingNoisePSD_pos E_ph P 1 1 hE hP one_pos one_pos

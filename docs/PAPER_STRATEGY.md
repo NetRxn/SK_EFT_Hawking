@@ -294,7 +294,7 @@ Length: 2–3 pages.
 
 Audience: the Dean group (Columbia, sonic-horizon realization 2025); the Kim group (Harvard, noise thermometer); the Lucas group (theoretical noise-spectroscopy framework); broader graphene-electronic-Dirac-fluid community.
 
-Content: T_H ≈ 2.4 K predicted for the Dean bilayer nozzle (10⁹× BEC). Negligible dissipative correction (δ_diss ~ 10⁻¹³, 11 orders below dispersive δ_disp ~ −3%). Wiedemann-Franz violation L/L₀ > 200× from two-channel transport. Closed-form noise-spectrum prediction `ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω)` from Keldysh FDT + Landauer-Büttiker. Bandwidth-cumulative SNR = 1 in ~1 minute at the Dean device. Principal device-specific uncertainty: greybody factor `Γ(ω)`.
+Content: T_H ≈ 2.4 K predicted for the Dean bilayer nozzle (10⁹× BEC). Dissipative correction δ_diss ≈ +6.5%, comparable to the dispersive δ_disp ≈ −2.8%. Wiedemann-Franz violation L/L₀ > 200× from two-channel transport. Closed-form noise-spectrum prediction `ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω)` as a two-sided model excess motivated by the Callen–Welton relation and multichannel scattering. The one-sided excess is about 2% of the thermal background at the Dean device. Principal device-specific uncertainty: greybody factor `Γ(ω)`.
 
 Sources: Phase 5w material; Paper 16a main content.
 

@@ -6984,7 +6984,7 @@ def fig_graphene_noise_spectrum():
     detection band.
 
     Phase 5w W10c: the signal uses the realistic frequency-dependent
-    greybody Γ(ω) from `greybody_smooth_profile` (with Γ₀ ≈ 0.9994
+    greybody Γ(ω) from `greybody_smooth_profile` (with Γ₀ ≈ 0.99994
     per Anderson et al. PRD 87, Lean `QuasiOneDReduction.T1`), not the
     Γ = 1 upper bound.
     """
@@ -6997,37 +6997,40 @@ def fig_graphene_noise_spectrum():
 
     fig.add_trace(go.Scatter(
         x=f_GHz, y=spec.S_thermal,
-        name='S_thermal (Johnson-Nyquist)',
+        name='Thermal background',
         line=dict(color=COLORS['dissipative'], width=2, dash='dash'),
     ))
     fig.add_trace(go.Scatter(
         x=f_GHz, y=spec.S_hawking,
-        name='S_Hawking (analog radiation)',
+        name='Hawking excess',
         line=dict(color=COLORS['steel_blue'], width=2.5),
     ))
     fig.add_trace(go.Scatter(
         x=f_GHz, y=spec.S_total,
-        name='S_total',
+        name='Total',
         line=dict(color='black', width=1, dash='dot'),
     ))
 
     # Mark ω_H
     omega_H_GHz = spec.omega_H / (2 * np.pi * 1e9)
-    fig.add_vline(x=omega_H_GHz, line_dash='dot', line_color='grey',
-                  annotation_text=f'ω_H ≈ {omega_H_GHz:.0f} GHz',
-                  annotation_position='top right')
+    fig.add_vline(x=omega_H_GHz, line_dash='dot', line_color='grey')
+    fig.add_annotation(x=np.log10(omega_H_GHz), xref='x', y=0.72, yref='paper',
+                       text=f'f<sub>H</sub> ≈ {omega_H_GHz:.0f} GHz', showarrow=False,
+                       xanchor='left')
 
     # Detection window
     f_lo, f_hi = spec.freq_window_Hz[0] / 1e9, spec.freq_window_Hz[1] / 1e9
     fig.add_vrect(x0=f_lo, x1=f_hi,
                   fillcolor='rgba(46,134,171,0.08)', line_width=0,
-                  annotation_text='detection band',
+                  annotation_text='SNR-selected band',
                   annotation_position='top left')
 
     apply_layout(fig,
         xaxis=dict(title='Frequency (GHz)', type='log',
-                   range=[np.log10(0.3), np.log10(600)]),
-        yaxis=dict(title='S_I (A²/Hz)', type='log'),
+                   range=[np.log10(0.3), np.log10(600)],
+                   tickvals=[0.5, 1, 5, 10, 50, 100, 500],
+                   ticktext=['0.5', '1', '5', '10', '50', '100', '500']),
+        yaxis=dict(title='One-sided current PSD (A²/Hz)', type='log', dtick=1),
         title=dict(text=f'Noise Power Spectrum — Dean Bilayer Nozzle '
                         f'(T_H = {spec.T_H_K:.1f} K, D = {spec.D:.2f})',
                    font=TITLE_FONT),
@@ -7040,10 +7043,10 @@ def fig_graphene_snr_frequency():
     """Fig 105: Per-bin SNR vs frequency for the Dean bilayer nozzle.
 
     Shows the frequency dependence of the Hawking-to-thermal signal ratio.
-    The SNR is roughly flat at low frequencies (both Hawking and thermal
-    scale similarly) and drops exponentially above ω_H.
+    The sampled model includes a Planck term, an added floor and transmission
+    roll-off. The leading Planck-only low-frequency limit is annotated separately.
 
-    Phase 5w W10c: uses the realistic greybody Γ(ω) ≈ Γ₀ = 0.9994 (Lean
+    Phase 5w W10c: uses the realistic greybody Γ(ω) ≈ Γ₀ = 0.99994 (Lean
     `QuasiOneDReduction.greybody_zero_freq_le_one`, Anderson et al.
     PRD 87), not the `Γ=1` upper bound.
     """
@@ -7069,22 +7072,26 @@ def fig_graphene_snr_frequency():
     ))
 
     omega_H_GHz = spec.omega_H / (2 * np.pi * 1e9)
-    fig.add_vline(x=omega_H_GHz, line_dash='dot', line_color='grey',
-                  annotation_text=f'ω_H ≈ {omega_H_GHz:.0f} GHz')
+    fig.add_vline(x=omega_H_GHz, line_dash='dot', line_color='grey')
+    fig.add_annotation(x=np.log10(omega_H_GHz), xref='x', y=0.95, yref='paper',
+                       text=f'f<sub>H</sub> ≈ {omega_H_GHz:.0f} GHz', showarrow=False,
+                       xanchor='left')
 
     fig.add_annotation(
         x=np.log10(2), y=np.log10(spec.peak_snr * 0.3),
         text=f'Peak SNR/bin ≈ {spec.peak_snr:.1e}<br>'
-             f'SNR = Γ₀ T_H/(2T_amb) ≈ {gamma_0 * spec.T_H_K/(2*spec.T_ambient_K):.3f}<br>'
-             f'(Γ₀ ≈ {gamma_0:.4f}, quasi-1D corr. ≤ 1.8%)',
+             f'Leading low-f ratio: Γ₀ T_H/T_e ≈ {gamma_0 * spec.T_H_K/spec.T_ambient_K:.3f}<br>'
+             f'Adopted Γ₀ ≈ {gamma_0:.5f}',
         showarrow=False, font=dict(size=10),
         xref='x', yref='y',
     )
 
     apply_layout(fig,
         xaxis=dict(title='Frequency (GHz)', type='log',
-                   range=[np.log10(0.3), np.log10(600)]),
-        yaxis=dict(title='S_Hawking / S_thermal (per bin)', type='log',
+                   range=[np.log10(0.3), np.log10(600)],
+                   tickvals=[0.5, 1, 5, 10, 50, 100, 500],
+                   ticktext=['0.5', '1', '5', '10', '50', '100', '500']),
+        yaxis=dict(title='Hawking excess / thermal background', type='log',
                    exponentformat='power'),
         title=dict(text='Detection Signal-to-Noise — Dean Bilayer Nozzle',
                    font=TITLE_FONT),

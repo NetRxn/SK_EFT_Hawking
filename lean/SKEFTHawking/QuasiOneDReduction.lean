@@ -303,7 +303,7 @@ plus 2 tracked hypotheses (H_AdiabaticRegimeCorrection,
 H_DispersiveUVCutoff) for the PDE-analysis content.
 
 Paper-claim mapping:
-  - "Γ₀ ≈ 0.9994" → T1b + numerical evaluation in Python
+  - "Γ₀ ≈ 0.99994" → T1b + numerical evaluation in Python
   - "Γ(ω) remains ≈ Γ₀ across detection band" → T1b + T3 + H_DispersiveUVCutoff
   - "Dean nozzle in adiabatic regime (D < 1)" → T4
   - "Quasi-1D correction ≤ few percent" → T5 + Python-evaluated numerics

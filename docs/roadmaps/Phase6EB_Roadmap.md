@@ -11,7 +11,7 @@
 
 Clean whitespace: no prover has a kernel-checked ENBW/NEP/matched-filter floor family; the `ENBW·T ≥ 1/2` single-shot realizability bound in particular appears in instrument papers as folklore with no primary formal source.
 
-> **⚠️ GUARDRAIL — conventions are load-bearing; declare once, thread everywhere.** One-sided vs two-sided PSDs and incident- vs absorbed-plane referencing silently change every constant by factors of 2 and η. This phase fixes ONE convention set (one-sided PSD, matching `GrapheneNoiseFormula`; plane transfer via 6EA's thinning algebra) as *definitions*, and every theorem carries its convention through the statement. A theorem that is convention-ambiguous is a defect, not a simplification.
+> **⚠️ GUARDRAIL — conventions are load-bearing; declare once, thread everywhere.** One-sided vs two-sided PSDs and incident- vs absorbed-plane referencing silently change every constant by factors of 2 and η. This phase fixes ONE convention set (one-sided PSD, matching `GrapheneNoiseFormula.johnsonNyquistPSD`; plane transfer via 6EA's thinning algebra) as *definitions*, and every theorem carries its convention through the statement. A theorem that is convention-ambiguous is a defect, not a simplification.
 
 > **⚠️ GUARDRAIL — floors, not filter designs.** Optimality statements (matched filter) are bounds over admissible filter classes with the class stated explicitly. No claim about any physical instrument's implementation.
 
@@ -25,7 +25,7 @@ Clean whitespace: no prover has a kernel-checked ENBW/NEP/matched-filter floor f
 **Standing invariants:** kernel-pure; no new axioms (#15); no `native_decide`; no `maxHeartbeats` (#10); preemptive-strengthening; never push. **Two-layer honesty:** mathematics Lean-verified; the identification of a physical instrument's filter with an admissible `h ∈ L²[0,T]` is the consumer's declared hypothesis. Wave sizing ≈ one `/goal`.
 
 **Substrate (verified 2026-07-27).**
-- **Reuse:** `SKEFTHawking.GrapheneNoiseFormula.johnsonNyquistPSD_pos` + `hawkingNoisePSD_pos` + `snr_independent_of_sigma_Q` (the PSD/SNR convention anchor); `SKEFTHawking.QuantumNetwork.FDTNoiseFloor` + `QuantumFDTFloor` (thermal/quantum noise floors to compose against); Phase 6EA Waves 1–3 outputs (`shotPSD_*`, `poisson_thinning`, Gaussian threshold algebra).
+- **Reuse:** `SKEFTHawking.GrapheneNoiseFormula.johnsonNyquistPSD_pos` + `hawkingNoisePSD_pos` + `snr_independent_of_sigma_Q` (`johnsonNyquistPSD` is the one-sided anchor; `hawkingNoisePSD` is two-sided); `SKEFTHawking.QuantumNetwork.FDTNoiseFloor` + `QuantumFDTFloor` (thermal/quantum noise floors to compose against); Phase 6EA Waves 1–3 outputs (`shotPSD_*`, `poisson_thinning`, Gaussian threshold algebra).
 - **Absent → build (confirmed by sweep 2026-07-27):** ENBW as a defined functional of a filter; the `ENBW·T ≥ 1/2` floor; matched-filter optimality; NEP definitions + plane-transfer algebra; responsivity chains; `σ = R·NEP·√ENBW` composition.
 - **Mathlib:** L² Cauchy–Schwarz / Hölder on finite-measure intervals; `intervalIntegral` machinery.
 

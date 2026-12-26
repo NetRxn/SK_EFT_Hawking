@@ -24,9 +24,9 @@
     },
     {
       "name": "SKEFTHawking.GrapheneNoiseFormula.fdt_consistency",
-      "claims": "§5 the Γ=1 substitution into the definition of hawkingNoisePSD. The draft states this certifies the closed form's algebraic identity at unit greybody factor, NOT either derivation and NOT the two-route equivalence, and notes that no fluctuation-dissipation content enters despite the name.",
+      "claims": "§5 the Γ=1 substitution into the definition of hawkingNoisePSD, the two-sided excess. The draft states that it unfolds the definition and carries no fluctuation-dissipation content.",
       "declared": "2026-08-07",
-      "restated": "2026-08-15"
+      "restated": "2026-12-26"
     }
   ],
   "apex_theorems_withdrawn": [
