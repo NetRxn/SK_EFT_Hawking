@@ -57,7 +57,8 @@ theorem fdt_noise_floor_bound {kB_T sigma_Q S_total : ℝ}
 
 /-- **Worked detector operating point.** At positive frequency, folding the two-sided
 symmetrized Hawking excess doubles it. Adding this one-sided excess to the one-sided
-Johnson–Nyquist floor gives a strictly larger current-noise PSD. -/
+Johnson–Nyquist floor gives a strictly larger current-noise PSD. Conductance, energy,
+transmission and occupation are assumed positive. `kB_T` is unrestricted. -/
 theorem fdt_noise_floor_detector {kB_T sigma_Q hbar_omega greybody n_H : ℝ}
     (hσ : 0 < sigma_Q) (hω : 0 < hbar_omega) (hg : 0 < greybody) (hn : 0 < n_H) :
     johnsonNyquistPSD kB_T sigma_Q

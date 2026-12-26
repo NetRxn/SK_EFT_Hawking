@@ -35,7 +35,8 @@ def boltzmannRatio (E : ℝ) (T : Temperature) : ℝ := Real.exp (-((T.β kB_SI 
 def planckOccupation (E : ℝ) (T : Temperature) : ℝ :=
   boltzmannRatio E T / (1 - boltzmannRatio E T)
 
-/-- Calibration of the oscillator's canonical mean energy as a full, symmetrized PSD. -/
+/-- Calibration of the oscillator's canonical mean energy as a full, symmetrized PSD.
+The factor `2 * σ` is the assumed two-sided FDT calibration. -/
 def thermalPSD (E σ : ℝ) (T : Temperature) : ℝ := 2 * σ * (qhoEnsemble E).meanEnergy kB_SI T
 
 private theorem coth_half {x : ℝ} (hx : 0 < x) :
@@ -67,11 +68,13 @@ structure LinearMode (n : ℕ) where
   cre : Fin n → ℂ
 
 /-- Vacuum moment ⟨b† b⟩ = ‖b|0⟩‖². The creation coefficients are the amplitudes
-of the orthonormal one-particle states. All annihilators kill the vacuum. -/
+of the orthonormal one-particle states, and all annihilators kill the vacuum. This is
+a definition. No Fock space is constructed. -/
 def normalMoment {n : ℕ} (b : LinearMode n) : ℝ := ∑ i, Complex.normSq (b.cre i)
 
 /-- Vacuum moment ⟨b b†⟩ = ‖b†|0⟩‖². Adjoint exchanges the coefficient families,
-and conjugation preserves each squared modulus. -/
+and conjugation preserves each squared modulus. This is a definition. No Fock space is
+constructed. -/
 def antiNormalMoment {n : ℕ} (b : LinearMode n) : ℝ := ∑ i, Complex.normSq (b.ann i)
 
 /-- Twice the symmetrized moment, calibrated so that a bare vacuum mode has PSD `C`. -/

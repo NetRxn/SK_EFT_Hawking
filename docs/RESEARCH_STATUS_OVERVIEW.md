@@ -48,14 +48,14 @@ The entire 1+1D BEC chain has been extended to the 2+1D graphene Dirac fluid —
 - Dissipative correction δ_diss ~ 10⁻¹³ is negligible (11 orders below dispersive δ_disp ~ -3%)
 - Transport counting in 2+1D: 2 first-order (conformal), ~9 second-order (vs 2 in BEC)
 - Wiedemann-Franz violation L/L₀ > 200× from two-channel transport
-- Detection: current noise S_I(ω) in 0.5-85 GHz, bandwidth-cumulative SNR=1 in ~1 min
+- Detection: current noise S_I(ω) in 0.5-85 GHz. The one-sided excess is about 2% of the thermal background, so calibration sets the limit
 - Lean: DiracFluidMetric (9 thms) + GrapheneHawking (6 thms) + DiracFluidSK (9 thms) = 24 new, 0 sorry
 - Paper 16 drafted, reviewed by 3 independent Opus agents (claims + figures + adversarial)
 
 **What's missing:**
 - Experimental verification (BEC/polariton). The Paris polariton group (Falque et al.) has observed negative-energy partner modes; spontaneous Hawking radiation detection is plausible within 1-2 years.
-- Experimental verification (graphene). The Dean group has the sonic horizon; the Kim group (Harvard) has the noise thermometer. Neither has attempted Hawking detection. Collaboration outreach to Lucas/Dean can now proceed — noise formula is derived.
-- The graphene noise formula ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω) is derived from first principles (Keldysh FDT + Landauer-Büttiker, Wave 10a COMPLETE). Principal remaining uncertainty: the device-specific greybody factor Γ(ω).
+- Experimental verification (graphene). The Dean group has the sonic horizon; the Kim group (Harvard) has the noise thermometer. Neither has attempted Hawking detection. Collaboration outreach to Lucas/Dean can now proceed with this noise model.
+- The graphene noise formula ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω) is a two-sided model excess motivated by the Callen–Welton relation and multichannel scattering. Remaining uncertainties: the coupling of the modes to the measured current, and the device-specific greybody factor Γ(ω).
 - Paper submission. Papers 1 (PRL), 2 (PRD), 4 (PRD) cover BEC; Paper 12 covers polariton; Paper 16 (new) covers graphene. None submitted.
 
 **Key insight discovered during formalization:** The original KMS symmetry axiom was too weak (only constrained 4/9 action components). Aristotle found a counterexample. The corrected FirstOrderKMS constrains all 9 components. This is a concrete case of formal verification catching a physics error.

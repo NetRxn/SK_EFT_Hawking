@@ -136,6 +136,8 @@ _STATUS_ROWS = (
     (r"\texttt{snr\_sigma\_Q\_cancels}", r"\ref{sec:gr-noise}", 'derived'),
     (r"\texttt{snr\_independent\_of\_sigma\_Q}", r"\ref{sec:gr-noise}", 'derived'),
     (r"\texttt{fdt\_consistency}", r"\ref{sec:gr-noise}", 'definitional'),
+    (r"\texttt{thermalPSD\_eq\_planck}", r"\ref{sec:gr-noise}", 'derived'),
+    (r"\texttt{transmitted\_excess}, \texttt{full\_noise\_offset}", r"\ref{sec:gr-noise}", 'conditional'),
     (r"\texttt{dean\_lowest\_channel\_above\_four\_omega\_H}", r"\ref{sec:gr-detect}", 'derived'),
     (r"\texttt{attenuation\_ge\_one}, \texttt{\_mono\_Gamma}", r"\ref{sec:pol-scope}", 'derived'),
     (r"\texttt{attenuation\_eq\_one\_at\_zero\_decay}", r"\ref{sec:pol-scope}", 'definitional'),

@@ -334,7 +334,7 @@ Wave 1 (deep research) ─── COMPLETE
 - [x] Paper 16 §IV.A rewritten with derivation; "leading-order estimate" caveat REMOVED
 - [x] 4 dimensional consistency tests added (99 total graphene tests)
 - [x] Figures 104-105 regenerated with corrected values
-- [x] Detection now systematics-limited: SNR ≈ T_H/(2T_amb) ≈ 0.008, stat. integration < 1 s for 5σ
+- [x] Detection now systematics-limited: SNR ≈ T_H/T_amb ≈ 0.016, stat. integration < 1 s for 5σ
 
 **10b. Bilayer EOS deviation — COMPLETE (`691c17a`):**
 - [x] `src/graphene/bilayer_eos.py` — ζ/η ≈ 0.02, negligible impact

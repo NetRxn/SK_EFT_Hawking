@@ -80,7 +80,7 @@ theorem hawkingNoisePSD_greybody_mono (hbar_omega sigma_Q greybody n_H : ℝ)
 
 /-! ## SNR Structure -/
 
-/-- The SNR simplifies to ℏω Γ n_H / (k_BT) when σ_Q cancels. -/
+/-- For nonzero σ_Q and k_BT, the per-bin ratio equals ℏω Γ n_H / (k_BT). -/
 theorem snr_sigma_Q_cancels (hbar_omega sigma_Q greybody n_H kB_T : ℝ)
     (hs : sigma_Q ≠ 0) (ht : kB_T ≠ 0) :
     snrPerBin hbar_omega sigma_Q greybody n_H kB_T =
@@ -146,7 +146,8 @@ theorem old_prefactor_wrong_dimensions :
 For unit transmission the thermal two-sided symmetrized PSD has a vacuum
 contribution ℏω σ_Q and a thermal excess 2 ℏω σ_Q n_H. The high-temperature
 limit of the full two-sided PSD is 2 k_B T σ_Q, corresponding to the
-one-sided classical background 4 k_B T σ_Q. -/
+one-sided classical background 4 k_B T σ_Q. That limit is stated for orientation and
+is not proved here. -/
 
 /-- At unit transmission the modeled excess retains the full incident occupation. -/
 theorem fdt_consistency (hbar_omega sigma_Q n_H : ℝ) :

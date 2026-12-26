@@ -280,7 +280,9 @@ $\mathrm{J}\cdot\mathrm{S}=\mathrm{A}^2/\mathrm{Hz}$.
 The corresponding symmetrized two-sided excess at positive frequency
 is $\Delta S_I^{(2)}=\Delta S_I^{(1)}/2$.
 \texttt{GrapheneNoiseFormula.fdt\_consistency} evaluates this two-sided
-formula at unit transmission. A separate single-mode calculation equates
+formula at unit transmission. It unfolds the definition and, despite its
+name, carries no fluctuation--dissipation content. A separate single-mode
+calculation (\texttt{GrapheneSingleModeNoise}) equates
 canonical and vacuum-scattering occupations under a thermal mixing ratio.
 The physical graphene response still requires a current coupling and
 detector calibration.
@@ -289,7 +291,7 @@ For constant $\Gamma$, Eq.~\eqref{eq:noise_psd} has a monotonically
 falling Planck shape, $x/(e^x-1)$ with $x=\omega/\omega_H$. Its plateau is
 \begin{equation}
 \Delta S_I^{(1)}(\omega\to0)=4k_BT_H\sigma_Q\Gamma_0
-\simeq\SI{2.1e-26}{\ampere\squared/\hertz},
+\simeq\SI{2.1e-26}{\ampere\squared/\hertz}.
 \label{eq:plateau}
 \end{equation}
 Half the leading plateau occurs at $\omega\simeq 1.25643\,\omega_H$,
@@ -405,13 +407,14 @@ estimate. Transport, geometry and readout remain additional experimental
 gates. The machine-checked chain
 (\texttt{DiracFluidMetric},
 \texttt{DiracFluidWKB}, \texttt{GrapheneHawking}, \texttt{GrapheneNoiseFormula},
+\texttt{GrapheneSingleModeNoise},
 \texttt{QuasiOneDReduction}; \texttt{lake build} clean, v\leantoolchain,
 Mathlib \texttt{\mathlibrev}) verifies the algebra quoted above.
 The physical inputs require measurement.
 
 \begin{acknowledgments}
-Five of the six graphene Dirac-fluid modules are named where their bounds
-are used; the sixth, \texttt{DiracFluidSK.lean}, carries the second-order
+Six of the seven graphene Dirac-fluid modules are named where their results
+are used; the seventh, \texttt{DiracFluidSK.lean}, carries the second-order
 kernel behind Eq.~\eqref{eq:noise_psd}.
 \end{acknowledgments}
 

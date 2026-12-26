@@ -55,8 +55,9 @@ $6.44\,T_{\rm eff}$ at the projected $^{39}$K parameters and
 $10.65\,T_{\rm eff}$ at the $^{87}$Rb parameters, in both cases well below
 the dispersive cutoff. Which correction dominates is platform-dependent,
 so each platform yields a different leading observable: the crossover for
-condensates, a closed-form current-noise excess whose feasibility is
-independent of the quantum-critical conductance for the Dirac fluid, and
+condensates, a closed-form current-noise excess whose ratio to the ideal
+thermal background is independent of the quantum-critical conductance for
+the Dirac fluid, and
 for the polariton fluid a machine-checked boundary showing that the
 perturbative dissipation treatment fails at nanocavity linewidths by more
 than two orders of magnitude. Across platforms,
@@ -143,7 +144,7 @@ kernel-checked statement that a model does not apply. The
 strongest results below are derived, several load-bearing ones are
 conditional, and a number of statements that would read as derivations
 from their names are definitional. Appendix~\ref{app:status} tags every
-result the body cites and lists the three load-bearing claims that have
+result the body cites and lists the four load-bearing claims that have
 no formal representative at all.
 
 The cross-platform claim has a concrete form. The theorems that carry
@@ -1520,8 +1521,8 @@ the modes and the measured electrical current.
 Equation~\eqref{eq:noise_psd} is the definition
 \texttt{GrapheneNoiseFormula.hawkingNoisePSD}. The machine-checked
 statements about it are that it is positive when its inputs are
-(\texttt{hawkingNoisePSD\_pos}); that it is monotone in the greybody
-factor, so $\Gamma \leq 1$ gives an upper bound on the signal
+(\texttt{hawkingNoisePSD\_pos}); that for $\Gamma\leq 1$ and positive
+remaining inputs it is bounded above by its value at $\Gamma=1$
 (\texttt{hawkingNoisePSD\_greybody\_mono}), which is the useful
 direction, since an upper bound on the signal is a lower bound on the
 integration time needed to see it; and that at $\Gamma = 1$ it reduces to
@@ -1536,8 +1537,13 @@ gives the same occupation $n=q/(1-q)$. In the symmetrized two-sided convention, 
 $C=\hbar\omega\,\mathrm{Re}\,\sigma$ for the vacuum reference. A receiver of
 power transmission $\Gamma$ with an independent vacuum port measures full noise
 $C(1+2\Gamma n)$ and excess $2C\Gamma n$. At $\Gamma=0$ the excess vanishes
-while $C$ remains. This comparison assumes the thermal mixing ratio and the
-receiver calibration; the multichannel graphene current vertices and their
+while $C$ remains. These are \texttt{thermalPSD\_eq\_planck},
+\texttt{full\_noise\_offset} and \texttt{transmitted\_excess}, for
+$\hbar\omega>0$ and $T>0$. The calibration of the PSD as
+$2\,\mathrm{Re}\,\sigma$ times the mean oscillator energy, and with it the
+two-sided convention, is a definition. The vacuum moments are likewise
+defined as sums of squared mode coefficients rather than computed in a Fock
+space. The thermal mixing ratio is a hypothesis; the multichannel graphene current vertices and their
 coupling to this receiver require a separate device calculation.
 
 Two further statements in \texttt{GrapheneNoiseFormula} record unit-exponent
@@ -1562,8 +1568,10 @@ one-sided Johnson--Nyquist background is $S_{\rm JN}^{(1)}=4 k_B T_e\sigma_Q$
 \end{equation}
 The two-sided excess over the two-sided background $2 k_B T_e\sigma_Q$
 gives the same ratio. The algebraic cancellation of conductance is
-\texttt{GrapheneNoiseFormula.snr\_sigma\_Q\_cancels}. It assumes
-the same nonzero conductance for both spectra.
+\texttt{GrapheneNoiseFormula.snr\_sigma\_Q\_cancels}, and
+\texttt{snr\_independent\_of\_sigma\_Q} restates it for two conductances.
+Both assume nonzero conductance and nonzero $k_BT_e$, with one conductance
+shared by signal and background.
 The quantum-critical conductance is the least controlled quantity
 in Eq.~\eqref{eq:noise_psd}: it is not a band-structure parameter, it is
 a property of the critical point, and extracting it from a real device
@@ -1708,8 +1716,8 @@ transfer function, amplifier noise and bin covariance.
 
 A device-specific uncertainty is the frequency dependence of the greybody
 factor near the first transverse channel, where
-Eq.~\eqref{eq:band_sep} holds by a factor of $4.4$ rather than by orders
-of magnitude and where the evanescent term of Eq.~\eqref{eq:quasi1d} is
+$\omega_\perp(0)$ is only $4.3\,\omega_H$, so Eq.~\eqref{eq:band_sep} holds
+by about $9\%$, and where the evanescent term of Eq.~\eqref{eq:quasi1d} is
 largest. An in-situ determination of $\Gamma(\omega)$ across
 $[0,4\omega_H]$ would remove it. Below that sit the amplifier noise
 temperature, a few kelvin for cryogenic microwave amplifiers and so a few
@@ -2035,8 +2043,9 @@ of the observable. Each platform accordingly delivers a different
 leading measurement. The condensate delivers the crossover frequency of
 Eq.~\eqref{eq:crossover}, at $6.44\,T_{\rm eff}$ in the one
 dissipation-dominated configuration. The Dirac fluid delivers a
-closed-form current-noise excess whose feasibility estimate is
-insensitive to the least-controlled transport coefficient in it. The
+closed-form current-noise excess whose ratio to the ideal thermal
+background is insensitive to the least-controlled transport coefficient
+in it. The
 polariton platform delivers, more usefully than a prediction, a proved
 boundary: at the linewidths of ultrafast nanocavity devices the
 perturbative dissipation treatment fails by more than two orders of
@@ -2128,7 +2137,7 @@ kernel-checked statement that a model does not apply.}
 \end{ruledtabular}
 \end{table*}
 
-Three claims in the body have no entry above because they have no formal
+Four claims in the body have no entry above because they have no formal
 representative, and they are listed here rather than left to inference.
 The identification of the monomial index set with the independent
 transport coefficients at order $N$ (Sec.~\ref{sec:higher-count}) is an
@@ -2137,7 +2146,9 @@ Eq.~\eqref{eq:modified-unitarity} with $\delta_k = 2\Gamma_H/\kappa$ is
 physics input, carried in the library as a structure field
 (Sec.~\ref{sec:wkb-unitarity}). The stimulated-gain threshold of
 Sec.~\ref{sec:pol-scope} is an analytic estimate derived in the text and
-not formalised. All three are load-bearing for at least one prediction,
+not formalised. The coupling of the graphene collective modes to the
+measured current (Sec.~\ref{sec:gr-noise}) is a modelling assumption. All
+four are load-bearing for at least one prediction,
 and none is presented above as verified.
 
 \begin{thebibliography}{99}

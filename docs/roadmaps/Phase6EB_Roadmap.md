@@ -11,7 +11,7 @@
 
 Clean whitespace: no prover has a kernel-checked ENBW/NEP/matched-filter floor family; the `ENBW·T ≥ 1/2` single-shot realizability bound in particular appears in instrument papers as folklore with no primary formal source.
 
-> **⚠️ GUARDRAIL — conventions are load-bearing; declare once, thread everywhere.** One-sided vs two-sided PSDs and incident- vs absorbed-plane referencing silently change every constant by factors of 2 and η. This phase fixes ONE convention set (one-sided PSD, matching `GrapheneNoiseFormula`; plane transfer via 6EA's thinning algebra) as *definitions*, and every theorem carries its convention through the statement. A theorem that is convention-ambiguous is a defect, not a simplification.
+> **⚠️ GUARDRAIL — conventions are load-bearing; declare once, thread everywhere.** One-sided vs two-sided PSDs and incident- vs absorbed-plane referencing silently change every constant by factors of 2 and η. This phase fixes ONE convention set (one-sided PSD, matching `GrapheneNoiseFormula.johnsonNyquistPSD`; plane transfer via 6EA's thinning algebra) as *definitions*, and every theorem carries its convention through the statement. A theorem that is convention-ambiguous is a defect, not a simplification.
 
 > **⚠️ GUARDRAIL — floors, not filter designs.** Optimality statements (matched filter) are bounds over admissible filter classes with the class stated explicitly. No claim about any physical instrument's implementation.
 
