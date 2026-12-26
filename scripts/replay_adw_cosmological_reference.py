@@ -730,7 +730,10 @@ def ring_survey():
 
 def link_parity_support(V):
     """Does some assignment of V link-linear coframes to the V links of one axis on a cyclic
-    line (each coframe on its forward or backward link) give every link an even degree?"""
+    line (each coframe on its forward or backward link) give every link an even degree?
+
+    An illustration of the odd-volume zero by piece counting on one line. The statement itself
+    is proved in the note by a centre flip on all links of one axis, which needs no counting."""
     for choice in itertools.product((0, 1), repeat=V):
         deg = [0] * V
         for x, c in enumerate(choice):

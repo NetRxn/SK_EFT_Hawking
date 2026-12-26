@@ -128,8 +128,8 @@ Every term is positive, and the sum is not empty: a 4-regular bipartite graph sp
 four perfect matchings (König), so it has a spanning 2-factor.
 
 **Complete reference.** For all extents even and at least 4, `c_V` is the sum over all
-`(A, D, E)` configurations of the product of these component weights: a vertex model with site-local weights and three link states
-(empty, vector channel, scalar channel). This is the transfer contraction.
+`(A, D, E)` configurations of the product of these component weights: a vertex model with
+site-local weights and three link states (empty, vector channel, scalar channel). This is the transfer contraction.
 
 ## 5. Consequences
 
@@ -149,8 +149,10 @@ four perfect matchings (König), so it has a spanning 2-factor.
 
    At `L = 4` a line has two dimers, so a re-pairing that joins two components gives
    `N = N_(G₁) N_(G₂) / 4`. The rule does not apply when two dimers of the line lie in the
-   same component: a component cut at two edges is not a multiple of a single pairing, and
-   the two-line values of §6 differ from `1/16`.
+   same component. A component cut at two edges is in general a combination
+   `α δδ + β δδ + γ δδ` of the three pairings of its four legs; its own count is
+   `16α + 4β + 4γ`, while a re-paired closure is `4α + 4β + 16γ`, and the two differ unless
+   `α = γ`.
 4. **Single-axis re-pairings are positive (proved, every even `L ≥ 4`).** If only lines of
    one axis are re-paired relative to the tiled covering, the network factorizes over the
    `(L/2)³` columns of cubes along that axis. In a column, cut the set `S` of re-paired
@@ -170,9 +172,8 @@ four perfect matchings (König), so it has a spanning 2-factor.
        Σ_coverings N_G = Σ_(p₀) Σ_c ( Σ_h T(p₀, h)_c )² ≥ 0,
 
    with a nonnegative contribution from every `p₀`. Keep only the one `p₀` in which every
-   line of that axis has the same fixed pattern (a single uniform pattern is retained): the
-   lattice falls apart into `L/2` identical
-   two-layer slabs, so the total is at least `S₁^(L/2)`, where `S₁` is the sum over the
+   line of that axis has the same fixed pattern: the lattice falls apart into `L/2`
+   identical two-layer slabs, so the total is at least `S₁^(L/2)`, where `S₁` is the sum over the
    patterns of the remaining lines of one slab. The same argument in the next axis gives
    `S₁ ≥ S₂^(L/2)` and then `S₂ ≥ S₃^(L/2)`, `S₃ ≥ N_Q4^(L/2)`, where `S₂` and `S₃` are the
    sums for blocks of extent 2 in two and three axes. Read from the last inequality
@@ -196,20 +197,21 @@ four perfect matchings (König), so it has a spanning 2-factor.
 | 16-site doubly anchored torus | `c₁₆ = 26811829601909037/70368744177664 ≈ 381.019` |
 | `L = 4`, tiled covering (16 cubes) | `(3/16)²⁵⁶ · 38016¹⁶ ≈ 1.47 × 10⁻¹¹³` |
 | `L = 4`, connected covering of all 256 sites (15 re-paired lines along a path of cubes) | tiled value `/ 4¹⁵ ≈ 1.37 × 10⁻¹²²`, by §5 item 3; the replay computes only that the covering is connected |
-| Two cubes, one re-paired line | `N / N_Q4² = 1/4` |
-| Three cubes in a chain, one re-paired line per joint | `N / N_Q4³ = 1/16` |
-| Two cubes, two re-paired lines of the same axis, by the position of the second line relative to the first in the transverse cube | `N / N_Q4²`: `53/243` (adjacent), `2033/29403` (face diagonal), `23/363` (antipodal) |
-| Four cubes joined in a ring, one re-paired line per side, all 4,096 choices (`--rings` only) | `N / N_Q4⁴` takes seven values between `1000621/256158936` (just above `1/256`) and `1/216`, all positive |
+| `L = 4`, two cubes, one re-paired line | `N / N_Q4² = 1/4` |
+| `L = 4`, three cubes in a chain, one re-paired line per joint | `N / N_Q4³ = 1/16` |
+| `L = 4`, two cubes, two re-paired lines of the same axis, by the position of the second line relative to the first in the transverse cube | `N / N_Q4²`: `53/243` (adjacent), `2033/29403` (face diagonal), `23/363` (antipodal) |
+| `L = 4`, four cubes joined in a ring, one re-paired line per side, all 4,096 choices (`--rings` only) | `N / N_Q4⁴` takes seven values between `1000621/256158936` (just above `1/256`) and `1/216`, all positive |
 
 The two-site value is negative: there the all-linear class has `n = 2`, so
 `(det C)^(n/2) = −1`, and it outweighs the two doubled classes. On the 16-site torus the
 all-linear class supplies `12784876137/33554432` of `c₁₆` and the two checkerboards
 together about `1.5 × 10⁻⁵`.
 
-Both complete controls (the two-site lattice and the 16-site torus) are doubly anchored,
-with `1/8` per link. For extents of at least 3 the single-anchor weights (`1/16` per link)
-rest on the same local identities of §2 together with the proof of §3; no complete
-brute-force control is run at those sizes.
+The two-site lattice is the one direct control: a top-coefficient extraction with no
+occupancy filter. The 16-site value is the reduction of §4 evaluated, compared only with
+the recorded lower bound. Both are doubly anchored, with `1/8` per link. For extents of at
+least 3 the single-anchor weights (`1/16` per link) rest on the same local identities of §2
+together with the proof of §3; no direct brute-force control is run at those sizes.
 
 Controls in the replay: flipping the relative sign inside the coframe is the substitution
 `ψ → −ψ` on one sublattice and leaves the two-site value unchanged; putting `γ` on the wrong
