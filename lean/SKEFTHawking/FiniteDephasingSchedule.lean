@@ -2,7 +2,7 @@ import SKEFTHawking.FiniteKMSSectors
 
 /-! Reset and dephasing for a faithful state with a compatible dephasing map. A
 `Dephasing` is a positive unital idempotent that is its own state map for the state; the
-diagonal part for a diagonal state is one. Neither complete positivity nor the bimodule
+diagonal part for a diagonal faithful state is one. Neither complete positivity nor the bimodule
 law of a conditional expectation is assumed. The observables split into three sectors for
 the symmetric form: the multiples of the identity, the centered retained observables and
 the dephased observables. The map `heisenberg a b` scales the second sector by `a` and the
@@ -684,7 +684,7 @@ theorem trace_mul_diagonalPart (A X : Matrix n n ℂ) :
 
 variable (w : n → ℝ) (hw : ∀ i, 0 < w i) (hsum : ∑ i, w i = 1)
 
-/-- The diagonal part is a compatible dephasing map for a diagonal state. -/
+/-- The diagonal part is a compatible dephasing map for a diagonal faithful state. -/
 def diagonalDephasing : Dephasing (Root.ofWeights w hw hsum) where
   D := diagonalPart
   pair :=

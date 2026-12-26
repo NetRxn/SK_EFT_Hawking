@@ -5,10 +5,10 @@ Every observable in the span of the family has a class with that observable as i
 coordinates. Pairings of classes are the form of the state, pairing with the class of the
 identity is the expectation, and a transfer acts on a class through its observable.
 Families with the same span reconstruct isometric spaces by matching coordinates, and a
-family of multiples of the identity reconstructs a space of dimension one. For a dephasing
-map the class of an eigenvector of the Heisenberg map is an eigenvector of the reset and
-dephasing transfer, and on the fully reset images of any family the scalar projection is
-the identity. -/
+family of multiples of the identity whose span contains the identity reconstructs a space
+of dimension one. For a dephasing map the class of an eigenvector of the Heisenberg map is
+an eigenvector of the reset and dephasing transfer, and on the fully reset images of any
+family the scalar projection is the identity. -/
 
 noncomputable section
 open Matrix

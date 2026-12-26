@@ -10,9 +10,9 @@ identity and the gaps are unital, the effects of every depth sum to the identity
 span all observables as soon as the single-intervention effects do; the reconstructed
 space of their images under a surjective map then has the full dimension, and that of
 their fully reset images has dimension one. The measure-and-prepare instrument of a family
-of self-adjoint effects, reversed at the state, has those effects as its
-single-intervention effects; each branch forms a reversible pair with its state map and
-preserves positivity for a positive effect. -/
+of self-adjoint effects of nonzero weight in the state, reversed at the state, has those
+effects as its single-intervention effects; each branch forms a reversible pair with its
+state map and preserves positivity for a positive effect. -/
 
 noncomputable section
 open Matrix
