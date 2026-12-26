@@ -1,4 +1,4 @@
-/- Port modification: replace the newer ite_eq_left simp lemma with if_pos on Lean 4.32.
+/- Port modification: replace the newer ite_eq_left simp lemma with if_pos.
    Upstream source and Apache-2.0 attribution: docs/references/navier-stokes-uniqueness. -/
 import NavierStokes.ProblemStatement
 import Mathlib.MeasureTheory.Integral.DivergenceTheorem

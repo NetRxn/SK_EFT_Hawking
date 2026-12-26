@@ -280,7 +280,8 @@
  "port_modifications": [
   {
    "path": "NavierStokes/PeriodicIntegration.lean",
-   "change": "Replace unavailable ite_eq_left rfl with if_pos rfl in the equal-index boundary branch; statement unchanged."
+   "change": "Replace unavailable ite_eq_left rfl with if_pos rfl in the equal-index boundary branch; statement unchanged.",
+   "port_sha256": "f766f64ec81f69106b29193a285189bb8c71c0de717af4d89e35b33895cf642a"
   },
   {
    "path": "NavierStokes/PeriodicUniqueness.lean",
