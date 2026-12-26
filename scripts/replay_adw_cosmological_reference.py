@@ -1,6 +1,6 @@
 """Exact replay of the pure-cosmological ADW lattice reference as a signed covering model.
 
-    uv run python scripts/replay_adw_cosmological_reference.py            # core receipt (about a minute)
+    uv run python scripts/replay_adw_cosmological_reference.py            # core receipt (about two and a half minutes)
     uv run python scripts/replay_adw_cosmological_reference.py --rings    # adds all 4,096 four-cube rings (about four minutes)
 
 The regulator is the declared hypercubic one: four barred and four unbarred Grassmann
@@ -392,7 +392,11 @@ def one_site_quartic():
 
 
 def two_site_direct(second_sign=-1, merge_anchors=False, square_factor=Fr(1, 2), misplaced_gamma=False):
-    """[exp(g1 (D_0 + D_1))]_(g1^2) on the two-site periodic lattice with eight anchored links.
+    """[exp(g1 (D_0 + D_1))]_(g1^2) on the two-site lattice Z^4 modulo its even sublattice.
+
+    Both neighbours of a site along every axis are the other site, through two independent
+    links, so there are eight anchored links. (This is not the 2 x 1 x 1 x 1 torus, whose
+    six self-links make the coefficient vanish.)
 
     Uses only independence of the four axes and the quaternion second moment.
 
@@ -810,7 +814,9 @@ def run(rings=False, verbose=True):
     cov = {}
     for label, flipped in (
         ("one line", {(0, (0, 0, 0))}),
-        ("two lines, same cube pair", {(0, (0, 0, 0)), (0, (0, 0, 1))}),
+        ("two lines, same cube pair, adjacent", {(0, (0, 0, 0)), (0, (0, 0, 1))}),
+        ("two lines, same cube pair, face diagonal", {(0, (0, 0, 0)), (0, (0, 1, 1))}),
+        ("two lines, same cube pair, antipodal", {(0, (0, 0, 0)), (0, (1, 1, 1))}),
         ("two lines, chain of three cubes", {(0, (0, 0, 0)), (1, (0, 0, 0))}),
     ):
         nbr = torus_covering(4, flipped)
@@ -822,12 +828,22 @@ def run(rings=False, verbose=True):
         assert N > 0
         say("covering:", label, cov[label])
     assert cov["one line"]["ratio"] == "1/4" and cov["two lines, chain of three cubes"]["ratio"] == "1/16"
-    assert cov["two lines, same cube pair"]["ratio"] == "53/243"
+    assert cov["two lines, same cube pair, adjacent"]["ratio"] == "53/243"
+    assert cov["two lines, same cube pair, face diagonal"]["ratio"] == "2033/29403"
+    assert cov["two lines, same cube pair, antipodal"]["ratio"] == "23/363"
+    # The connected 256-site covering is not contracted here: each of its 15 re-paired lines
+    # joins two distinct components, so its count follows from the two-edge rule. Only its
+    # connectivity is computed.
     tree = tree_covering_L4()
     comps = components(torus_covering(4, tree))
     assert len(tree) == 15 and len(comps) == 1 and len(comps[0]) == 256
-    cov["tree-connected, all 256 sites"] = {"sites": 256, "N": str(Fr(n_q4**16, 4**15)), "ratio": "1/4^15"}
-    say("connected covering of all 256 sites (15 re-paired lines): N = N_Q4^16 / 4^15 =", n_q4**16 // 4**15)
+    cov["tree-connected, all 256 sites"] = {
+        "sites": 256,
+        "N": str(Fr(n_q4**16, 4**15)),
+        "ratio": "1/4^15",
+        "basis": "two-edge rule; connectivity computed",
+    }
+    say("connected covering of all 256 sites (15 re-paired lines), by the two-edge rule: N = N_Q4^16 / 4^15 =", n_q4**16 // 4**15)
     out["coverings_L4"] = cov
     w_tiled = Fr(3, 16) ** 256 * n_q4**16
     out["weight_tiled_L4"] = float(w_tiled)
@@ -836,7 +852,8 @@ def run(rings=False, verbose=True):
 
     if rings:
         hist = ring_survey()
-        assert sum(hist.values()) == 4096 and min(hist) > 0
+        assert sum(hist.values()) == 4096 and min(hist) > 0 and len(hist) == 7
+        assert Fr(min(hist), n_q4**4) == Fr(1000621, 256158936) and Fr(max(hist), n_q4**4) == Fr(1, 216)
         out["rings"] = {str(Fr(k, n_q4**4)): v for k, v in sorted(hist.items())}
         say("four-cube rings, N / N_Q4^4 -> multiplicity:", out["rings"])
     out["seconds"] = round(time.time() - t0, 1)

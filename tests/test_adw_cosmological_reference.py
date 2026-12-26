@@ -96,8 +96,21 @@ def test_tree_connected_covering_is_connected():
     assert len(ref.components(ref.torus_covering(4, set()))) == 16
 
 
+def test_one_repaired_line_joins_two_cubes_with_ratio_one_quarter():
+    # two-edge rule: N(G1 joined to G2 by one re-paired line) = N1 N2 / 4, by direct contraction
+    nbr = ref.torus_covering(4, {(0, (0, 0, 0))})
+    big = [c for c in ref.components(nbr) if len(c) != 16]
+    assert len(big) == 1 and len(big[0]) == 32
+    N = ref.eps_network(ref.subgraph(nbr, ref.cube_sorted(big[0], 4)), order=list(range(32)))
+    assert Fr(N, 38016**2) == Fr(1, 4)
+
+
 @pytest.mark.slow
 def test_full_receipt_runs():
     out = ref.run(rings=False, verbose=False)
     assert out["coverings_L4"]["one line"]["ratio"] == "1/4"
+    assert out["coverings_L4"]["two lines, same cube pair, adjacent"]["ratio"] == "53/243"
+    assert out["coverings_L4"]["two lines, same cube pair, face diagonal"]["ratio"] == "2033/29403"
+    assert out["coverings_L4"]["two lines, same cube pair, antipodal"]["ratio"] == "23/363"
+    assert out["coverings_L4"]["tree-connected, all 256 sites"]["basis"].startswith("two-edge rule")
     assert out["coverings_L4"]["two lines, chain of three cubes"]["ratio"] == "1/16"

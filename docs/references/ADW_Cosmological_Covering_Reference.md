@@ -11,7 +11,8 @@ uv run python -m pytest tests/test_adw_cosmological_reference.py -q
 **Status.** Exact finite-lattice mathematics with an executable exact-arithmetic replay.
 Each statement below is labelled *proved* (argument given here), *computed* (exact replay)
 or *open*. Nothing here is a Lean theorem, a lattice phase, a continuum statement or a
-claim about physical gravity. Independent review of this note is pending.
+claim about physical gravity. The note was reviewed independently with separately written
+code; the review record is on the pull request that introduced it.
 
 ## 1. Object
 
@@ -75,12 +76,15 @@ Let site `x` have multiplicity `m_x`. Per axis it owns `m_x` pieces. Counting ge
 - `m_x = 1`: on each axis the own piece needs an odd number of partner pieces from the
   neighbour on that link, so the axis uses at least two generators; equality on all four
   axes is forced. Each axis has exactly one occupied link, carrying one piece from each
-  end. The neighbour cannot have multiplicity 2 (it would then need ten generators), so it
-  has multiplicity 1.
-- `m_x = 2`: no neighbour piece reaches `x`, and parity puts both pieces of each axis on
-  the same link. Its four occupied links end on sites of multiplicity 0.
+  end. The neighbour cannot have multiplicity 2 (its own eight generators plus the piece
+  from `x` would exceed saturation), so it has multiplicity 1.
+- `m_x = 2`: its own pieces already saturate `x`, so no neighbour piece reaches it, and
+  parity puts both pieces of each axis on the same link. The far end of such a link
+  receives two pieces from `x` and sends none back, which a linear site (one piece each
+  way on its occupied links) and a doubled site (no incoming piece) both exclude. Its four
+  occupied links therefore end on sites of multiplicity 0.
 - `m_x = 0`: all eight generators come from four links that each carry two pieces from a
-  neighbour of multiplicity 2.
+  neighbour of multiplicity 2 (not necessarily on four different axes).
 
 So the sites split into **linear** sites `A` (`m = 1`), **doubled** sites `D` (`m = 2`) and
 **empty** sites `E` (`m = 0`), every occupied link carries exactly two pieces, and the
@@ -97,8 +101,10 @@ Haar measure is a product over links, the pieces are even, and the eight-generat
 blocks commute, so each configuration factorizes into link moments and site integrals.
 
 **All-linear component `G` with `n` sites (all extents even).** Each link contributes
-`C/16` and each site `t ε`. Because `C` is a signed permutation matrix on a bipartite
-graph, the `C`-network equals `(det C)^(n/2) N_G`, hence
+`C/16` and each site `t ε`. Applying `C` to all four legs of one site tensor gives
+`det C · ε`, and on a bipartite graph every edge has exactly one end in each part, so
+absorbing the `C` of every edge into the sites of one part turns the `C`-network into
+`(det C)^(n/2) N_G`, hence
 
     w(G) = (3/16)^n (−1)^(n/2) N_G = (3/16)^n N_G,
     N_G = Σ_(proper 4-edge-colourings c of G) Π_x sgn(axis ↦ colour at x).
@@ -113,30 +119,59 @@ sum of the 16-site note, which holds on any 4-regular bipartite graph:
 
     w = (3/1024)^|D| W_G,     W_G = Σ_(spanning 2-factors H) 3^(c(H) + c(G∖H)) > 0.
 
-**Complete reference.** `c_V` is the sum over all `(A, D, E)` configurations of the product
-of these component weights: a vertex model with site-local weights and three link states
+Every term is positive, and the sum is not empty: a 4-regular bipartite graph splits into
+four perfect matchings (König), so it has a spanning 2-factor.
+
+**Complete reference.** For all extents even and at least 4, `c_V` is the sum over all
+`(A, D, E)` configurations of the product of these component weights: a vertex model with site-local weights and three link states
 (empty, vector channel, scalar channel). This is the transfer contraction.
 
 ## 5. Consequences
 
-1. **Odd volume: `c_V = 0` (proved).** Each axis carries exactly `V` link-linear pieces and
-   link parity needs an even number on every link. For odd `V` no term survives, on any
-   periodic lattice of any shape. *The pure-cosmological point has no normalized reference
-   on an odd-volume lattice.*
+1. **Odd volume: `c_V = 0` (proved).** Flip the centre sign `Ω → −Ω` on every link of one
+   axis. Haar measure is invariant, every coframe of that axis changes sign and the other
+   axes are untouched. Each `D_x` is linear in the coframe of each axis, so a term of total
+   degree `V` picks up `(−1)^V`: `c_V = (−1)^V c_V`. This uses no occupancy analysis and
+   holds on any periodic lattice of any shape, including extents 1 and 2. *The
+   pure-cosmological point has no normalized reference on an odd-volume lattice.*
 2. **Doubled components are strictly positive (proved).**
 3. **Two-edge sums (proved).** A network with two open legs is `SO(4)`-invariant, hence
-   proportional to `δ`. If one line re-pairing joins components `G₁, G₂`, then
-   `N = N_(G₁) N_(G₂) / 4`.
-4. **Single-axis re-pairings are positive (proved for `L = 4`).** If only lines of one axis
-   are re-paired relative to the tiled covering, `N = Tr ρ_S² > 0`, the purity of the cube
-   tensor reduced to the re-paired legs.
-5. **The all-linear total is reflection positive (proved, every even `L ≥ 4`).** Reflect
-   across the pair of bond hyperplanes of one axis. Both dimer patterns of every line are
-   reflection symmetric, crossing edges join mirror sites, and the site tensor is real and
-   axis-ordered, so `Σ_coverings N_G = Σ_(p₀, r) T(p₀, r)² ≥ 0`. Keeping only the
-   nonnegative term in which every line of that axis has the same pattern leaves a product
-   of `L/2` identical two-layer slabs; each slab sum is reflection positive in the next
-   axis, and iterating over the four axes gives
+   proportional to `δ`, so cutting one edge of a component `G` leaves `(N_G / 4) δ`. If the
+   `k = L/2` dimers of a re-paired line lie in `k` *distinct* components `G₁, …, G_k`, the
+   re-paired line closes these `k` tensors into one cycle and
+
+       N = N_(G₁) ⋯ N_(G_k) / 4^(k−1).
+
+   At `L = 4` a line has two dimers, so a re-pairing that joins two components gives
+   `N = N_(G₁) N_(G₂) / 4`. The rule does not apply when two dimers of the line lie in the
+   same component: a component cut at two edges is not a multiple of a single pairing, and
+   the two-line values of §6 differ from `1/16`.
+4. **Single-axis re-pairings are positive (proved, every even `L ≥ 4`).** If only lines of
+   one axis are re-paired relative to the tiled covering, the network factorizes over the
+   `(L/2)³` columns of cubes along that axis. In a column, cut the set `S` of re-paired
+   axis edges of a cube and read the result as a matrix `ρ_S` from the legs on one half of
+   the cube to the legs on the other. The two halves are mirror images with the same real
+   tensor `M`, so `ρ_S = M Mᵀ` is positive semidefinite, and `Tr ρ_S = N_Q4 > 0`. The
+   column contributes `Tr ρ_S^(L/2) > 0`; at `L = 4` this is the purity `Tr ρ_S²`.
+5. **The all-linear total is reflection positive (proved, every even `L ≥ 4`).** Fix one
+   axis and reflect across its pair of bond hyperplanes, which cut the torus into two
+   mirror halves. Both dimer patterns of every line of that axis are reflection symmetric
+   and their crossing edges join mirror sites; every line of another axis lies in one half;
+   the site tensor is real and keeps its axis slots under the reflection. Write `p₀` for
+   the patterns of the lines of the reflected axis, `h` for the patterns of the other lines
+   in one half, `c` for the colours on the crossing edges and `T(p₀, h)_c` for the
+   half-lattice network. The two halves are summed independently, so
+
+       Σ_coverings N_G = Σ_(p₀) Σ_c ( Σ_h T(p₀, h)_c )² ≥ 0,
+
+   with a nonnegative contribution from every `p₀`. Keep only the `p₀` in which every line
+   of that axis has the same pattern: the lattice falls apart into `L/2` identical
+   two-layer slabs, so the total is at least `S₁^(L/2)`, where `S₁` is the sum over the
+   patterns of the remaining lines of one slab. The same argument in the next axis gives
+   `S₁ ≥ S₂^(L/2)` and then `S₂ ≥ S₃^(L/2)`, `S₃ ≥ N_Q4^(L/2)`, where `S₂` and `S₃` are the
+   sums for blocks of extent 2 in two and three axes. Read from the last inequality
+   upward, each quantity is bounded below by a positive number before it is raised to a
+   power, and
 
        Σ_(all-linear coverings) w(G) ≥ (3/16)^(L⁴) · N_Q4^((L/2)⁴) > 0.
 
@@ -148,20 +183,27 @@ of these component weights: a vertex model with site-local weights and three lin
 | Quantity | Value |
 |---|---|
 | One-site `J⁴` coefficient (convention check against the recorded value) | `25/128` |
-| Two-site lattice, eight anchored links, direct extraction without any occupancy filter | `∫D₀D₁ = −27/2`, `∫D₀² = ∫D₁² = 81/16`, `c₂ = −135/16` |
+| Two-site lattice (`Z⁴` modulo its even sublattice: both neighbours of a site along every axis are the other site, through two independent links), direct extraction without any occupancy filter | `∫D₀D₁ = −27/2`, `∫D₀² = ∫D₁² = 81/16`, `c₂ = −135/16` |
 | Same from §4 | `(1/8)⁴ t² · 24 · det C = −27/2`; `24 (1/8)⁴ 2⁴ · 54 = 81/16` |
 | Tiled cube | `N_Q4 = 38,016` |
 | Loop sum on `Q4` | `W = 317,466` over 2,970 two-factors |
 | 16-site doubly anchored torus | `c₁₆ = 26811829601909037/70368744177664 ≈ 381.019` |
 | `L = 4`, tiled covering (16 cubes) | `(3/16)²⁵⁶ · 38016¹⁶ ≈ 1.47 × 10⁻¹¹³` |
-| `L = 4`, connected covering of all 256 sites (15 re-paired lines along a path of cubes) | tiled value `/ 4¹⁵ ≈ 1.37 × 10⁻¹²²` |
-| Two cubes, two re-paired lines | `N / N_Q4² = 53/243` |
-| Four cubes joined in a ring, one re-paired line per side, all 4,096 choices | `N / N_Q4⁴` between `0.003906` and `1/216`, all positive |
+| `L = 4`, connected covering of all 256 sites (15 re-paired lines along a path of cubes) | tiled value `/ 4¹⁵ ≈ 1.37 × 10⁻¹²²`, by §5 item 3; the replay computes only that the covering is connected |
+| Two cubes, one re-paired line | `N / N_Q4² = 1/4` |
+| Three cubes in a chain, one re-paired line per joint | `N / N_Q4³ = 1/16` |
+| Two cubes, two re-paired lines of the same axis, by the position of the second line relative to the first in the transverse cube | `N / N_Q4²`: `53/243` (adjacent), `2033/29403` (face diagonal), `23/363` (antipodal) |
+| Four cubes joined in a ring, one re-paired line per side, all 4,096 choices (`--rings` only) | `N / N_Q4⁴` takes seven values between `1000621/256158936` (just above `1/256`) and `1/216`, all positive |
 
 The two-site value is negative: there the all-linear class has `n = 2`, so
 `(det C)^(n/2) = −1`, and it outweighs the two doubled classes. On the 16-site torus the
 all-linear class supplies `12784876137/33554432` of `c₁₆` and the two checkerboards
 together about `1.5 × 10⁻⁵`.
+
+Both complete controls (the two-site lattice and the 16-site torus) are doubly anchored,
+with `1/8` per link. For extents of at least 3 the single-anchor weights (`1/16` per link)
+rest on the same local identities of §2 together with the proof of §3; no complete
+brute-force control is run at those sizes.
 
 Controls in the replay: flipping the relative sign inside the coframe is the substitution
 `ψ → −ψ` on one sublattice and leaves the two-site value unchanged; putting `γ` on the wrong
