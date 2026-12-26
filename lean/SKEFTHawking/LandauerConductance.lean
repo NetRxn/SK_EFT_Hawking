@@ -17,9 +17,9 @@ device Green's functions), and the linear-response Landauer conductance
 
 * `transmission` — the trace formula, generic in `Γ_L, Γ_R` and the retarded GF.
 * `transmission_eq_gAdvanced` — ties it to the actual advanced GF `G^A = (G^R)ᴴ`.
-* `transmission_isReal` — `T(E)` is real (Hermitian leads): a genuine observable.
-* `transmission_nonneg` — `T(E) ≥ 0` (positive-semidefinite leads): a transmission
-  *probability*, via the spectral factorization `posSemidef_exists_mul_conjTranspose`.
+* `transmission_isReal` — `T(E)` is real for Hermitian leads and any `G^R`.
+* `transmission_nonneg` — `T(E) ≥ 0` (positive-semidefinite leads): a non-negative trace,
+  via the spectral factorization `posSemidef_exists_mul_conjTranspose`.
 * `posSemidef_exists_mul_conjTranspose` — reusable: every PSD matrix is `B·Bᴴ` (spectral √).
 * `transmissionReal` + `transmissionReal_ofReal` — the real transmission `Re Tr[…]` and its
   bridge to the matrix `transmission` (so the scalar `T : ℝ → ℝ` below is grounded).
@@ -62,8 +62,8 @@ theorem transmission_eq_gAdvanced (H : Matrix m m ℂ) (hH : H.IsHermitian) (E :
   rw [transmission, gAdvanced_eq_conjTranspose H hH E]
 
 omit [DecidableEq m] in
-/-- **`T(E)` is real** — for Hermitian lead broadenings the transmission is a genuine
-real observable (`conj T = T`). -/
+/-- **`T(E)` is real** — for Hermitian lead broadenings the transmission trace is fixed by
+complex conjugation (`conj T = T`), for any matrix `gR`. -/
 theorem transmission_isReal (ΓL ΓR : Matrix m m ℂ) (hL : ΓL.IsHermitian) (hR : ΓR.IsHermitian)
     (gR : Matrix m m ℂ) :
     (starRingEnd ℂ) (transmission ΓL ΓR gR) = transmission ΓL ΓR gR := by
@@ -251,8 +251,8 @@ theorem posSemidef_exists_mul_conjTranspose {M : Matrix m m ℂ} (hM : M.PosSemi
   rw [hBconj, hMdecomp, conj_mul, Matrix.diagonal_mul_diagonal, hsq]
 
 open scoped MatrixOrder in
-/-- **`T(E) ≥ 0`** — for positive-semidefinite lead broadenings the transmission is a genuine
-probability (a non-negative real). With `Γ_R = B·Bᴴ`, `T = Tr[(G^R B)ᴴ · Γ_L · (G^R B)] ≥ 0`
+/-- **`T(E) ≥ 0`** — positive-semidefinite lead broadenings give a non-negative transmission
+trace. With `Γ_R = B·Bᴴ`, `T = Tr[(G^R B)ᴴ · Γ_L · (G^R B)] ≥ 0`
 by positive-semidefinite congruence of `Γ_L`. -/
 theorem transmission_nonneg (ΓL ΓR : Matrix m m ℂ) (hL : ΓL.PosSemidef) (hR : ΓR.PosSemidef)
     (gR : Matrix m m ℂ) : 0 ≤ transmission ΓL ΓR gR := by
