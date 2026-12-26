@@ -598,7 +598,9 @@ theorem variableEntropy_contrib_zero
 
     This finite product is a definition, not an exact marginal theorem.
     `BeliefPropagationProbability` proves exact marginals for variable
-    beliefs only; no factor-belief marginal theorem is proved. -/
+    beliefs only; no factor-belief marginal theorem is proved. On a graph with
+    cycles the normalized factor belief can differ from the exact pair marginal
+    even at a fixed point (`BeliefPropagationTriangle`). -/
 noncomputable def factorBelief {ν α X : Type*}
     [Fintype ν] [DecidableEq ν]
     {G : FactorGraph ν α} (m : BPMessages ν α G X)
