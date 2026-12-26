@@ -301,7 +301,8 @@ theorem scalarProjection_idem (z : Space K hK) :
 theorem scalarProjection_isSymmetric : (T.scalarProjection hK hKM hE hD).IsSymmetric :=
   T.transfer_isSymmetric hK hKM hE hD 0 0
 
-/-- Away from the scalar sector the action is bounded by the larger scalar. -/
+/-- Away from the scalar sector the action is bounded by the larger modulus of the two
+scalars. -/
 theorem norm_transfer_sub_le (a b : ℝ) (z : Space K hK) :
     ‖(T.transfer hK hKM hE hD a b - T.scalarProjection hK hKM hE hD) z‖ ≤
       max |a| |b| * ‖z‖ := by
@@ -333,8 +334,8 @@ theorem norm_transfer_sub_of_dephased (a b : ℝ) {z : Space K hK}
   rw [LinearMap.sub_apply, hP, sub_zero, T.transfer_of_dephased hK hKM hE hD a b hd,
     norm_smul, Complex.norm_real, Real.norm_eq_abs]
 
-/-- The operator norm away from the scalar sector is the larger scalar, as soon as the
-family has a nonzero centered retained class. -/
+/-- When the first scalar dominates in modulus, the operator norm away from the scalar
+sector is its modulus, as soon as the family has a nonzero centered retained class. -/
 theorem opNorm_transfer_sub {a b : ℝ} (hba : |b| ≤ |a|) {z : Space K hK} (hz : z ≠ 0)
     (hd : T.D (S.coordinates hK hKM z) = S.coordinates hK hKM z)
     (he : expectation S (S.coordinates hK hKM z) = 0) :
@@ -348,6 +349,22 @@ theorem opNorm_transfer_sub {a b : ℝ} (hba : |b| ≤ |a|) {z : Space K hK} (hz
       (T.transfer hK hKM hE hD a b - T.scalarProjection hK hKM hE hD)).le_opNorm z
     rw [LinearMap.coe_toContinuousLinearMap',
       T.norm_transfer_sub_of_centered hK hKM hE hD a b hd he] at h
+    exact le_of_mul_le_mul_right h (norm_pos_iff.mpr hz)
+
+/-- When the second scalar dominates in modulus, the operator norm away from the scalar
+sector is its modulus, as soon as the family has a nonzero dephased class. -/
+theorem opNorm_transfer_sub_of_dephased {a b : ℝ} (hab : |a| ≤ |b|) {z : Space K hK}
+    (hz : z ≠ 0) (hd : T.D (S.coordinates hK hKM z) = 0) :
+    ‖LinearMap.toContinuousLinearMap
+        (T.transfer hK hKM hE hD a b - T.scalarProjection hK hKM hE hD)‖ = |b| := by
+  apply le_antisymm
+  · refine ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg b) fun z => ?_
+    have h := T.norm_transfer_sub_le hK hKM hE hD a b z
+    rwa [max_eq_right hab] at h
+  · have h := (LinearMap.toContinuousLinearMap
+      (T.transfer hK hKM hE hD a b - T.scalarProjection hK hKM hE hD)).le_opNorm z
+    rw [LinearMap.coe_toContinuousLinearMap',
+      T.norm_transfer_sub_of_dephased hK hKM hE hD a b hd] at h
     exact le_of_mul_le_mul_right h (norm_pos_iff.mpr hz)
 
 /-- The inserted kernel is the matrix element of the action. -/
@@ -703,7 +720,8 @@ theorem logTwo_coefficients : alpha [logTwoSlice] = 1 / 2 ∧ beta [logTwoSlice]
 def qubitDephasing : Dephasing qubitRoot := diagonalDephasing _ _ _
 
 /-- At the qubit with weights `16/25` and `9/25` the schedule `logTwoSlice` halves the
-centered diagonal part and quarters the off-diagonal part of an observable. -/
+centered diagonal part and quarters the off-diagonal part of the observable
+`!![1, 1; 1, 0]`. -/
 theorem logTwo_observable_check :
     observable qubitDephasing [logTwoSlice] !![1, 1; 1, 0] =
       !![41 / 50, 1 / 4; 1 / 4, 8 / 25] := by
