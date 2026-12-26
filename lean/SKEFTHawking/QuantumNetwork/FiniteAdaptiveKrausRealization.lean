@@ -146,11 +146,11 @@ theorem leafEffect_adjoint {n : ℕ} (T : Tree S E o n) (h : History o n) :
 theorem leafDual_node_backward {n : ℕ} (D : Step S E o) (F : Fin o → Tree S E o n)
     (a : Fin o) (h : History o n) (Y : Matrix (S × E) (S × E) ℂ) :
     leafDual (.node D F) (a,h) Y =
-      FiniteAdaptiveProcessRobustness.dual D.evolution
-        (FiniteAdaptiveProcessRobustness.dual ((D.instrument.lift E).operators a)
+      SKEFTHawking.FinitePositiveKernel.GibbsObservable.Channel.heisenberg D.evolution
+        (SKEFTHawking.FinitePositiveKernel.GibbsObservable.Channel.heisenberg ((D.instrument.lift E).operators a)
           (leafDual (F a) h Y)) := by
   rw [leafDual_node]
-  simp only [stepKraus, FiniteAdaptiveProcessRobustness.dual,
+  simp only [stepKraus, SKEFTHawking.FinitePositiveKernel.GibbsObservable.Channel.heisenberg,
     Fintype.sum_prod_type, Matrix.conjTranspose_mul, Matrix.mul_sum,
     Matrix.sum_mul, Matrix.mul_assoc]
   rw [Finset.sum_comm]
@@ -187,7 +187,7 @@ theorem leafEffect_event {n : ℕ} (T : Tree S E o n) (h : History o n) :
     rw [leafDual_node_backward]
     simp only [hi, FiniteAdaptiveProcessRobustness.nodeEffect]
     congr 1
-    simp [FiniteAdaptiveProcessRobustness.dual, leafEffect]
+    simp [SKEFTHawking.FinitePositiveKernel.GibbsObservable.Channel.heisenberg, leafEffect]
 
 /-- One common internal index type, retaining every complete history. -/
 def TotalPath {n : ℕ} (T : Tree S E o n) := Sigma (Path T)
@@ -207,7 +207,7 @@ theorem padded_branch {n : ℕ} (T : Tree S E o n) (h : History o n)
   rw [Fintype.sum_sigma]
   simp [paddedKraus]
 
-theorem padded_dual {n : ℕ} (T : Tree S E o n) (h : History o n)
+theorem padded_heisenberg {n : ℕ} (T : Tree S E o n) (h : History o n)
     (Y : Matrix (S × E) (S × E) ℂ) :
     (∑ z, (paddedKraus T h z)ᴴ * Y * paddedKraus T h z) = leafDual T h Y := by
   change (∑ z : Sigma (Path T), _) = _
@@ -225,7 +225,7 @@ noncomputable def leafInstrumentWith {n q k : ℕ} (T : Tree S E o n)
         paddedKraus T (eH a) (eP z)) = leafEffect T (eH a) := by
       intro a
       rw [eP.sum_comp (fun z => (paddedKraus T (eH a) z)ᴴ * paddedKraus T (eH a) z)]
-      simpa [leafEffect] using padded_dual T (eH a) 1
+      simpa [leafEffect] using padded_heisenberg T (eH a) 1
     simp_rw [hr]
     rw [eH.sum_comp, leafEffect_sum]
 

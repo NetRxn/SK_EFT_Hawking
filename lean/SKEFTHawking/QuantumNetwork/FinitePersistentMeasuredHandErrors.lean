@@ -51,14 +51,6 @@ theorem insert_traceNorm (Y : ReducedMat F) (a : A) :
     FiniteClockControlledRetainedMemory.insert_trace, FiniteClockHandReadout.Q_trace,
     mul_one, ← traceNorm_eq_trace_absOp]
 
-theorem traceNorm_real_smul {D : Type*} [Fintype D] [DecidableEq D]
-    (c : ℝ) (X : Matrix D D ℂ) : traceNorm ((c:ℂ) • X) = |c| * traceNorm X := by
-  by_cases hc : 0 ≤ c
-  · rw [traceNorm_smul_nonneg hc, abs_of_nonneg hc]
-  · have hn : 0 ≤ -c := by linarith
-    have he : (c:ℂ) • X = -(((-c:ℝ):ℂ) • X) := by simp
-    rw [he, traceNorm_neg, traceNorm_smul_nonneg hn, abs_of_neg (lt_of_not_ge hc)]
-
 theorem posterior_branch_difference {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ)
     (b a : A) (i : Fin 11) {Y : ReducedMat F} (hY : Y.PosSemidef) :
     traceNorm ((step F ω ℏ t hℏ).branch S F 22 (outcomeEquiv (b,i))
@@ -68,7 +60,7 @@ theorem posterior_branch_difference {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ
       |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s| *
         (FiniteClockControlledRetainedMemory.dataBranch F b i Y).trace.re := by
   rw [branch_posterior, branch_posterior, ← sub_smul, ← Complex.ofReal_sub,
-    traceNorm_real_smul, insert_traceNorm,
+    FiniteClockControlledRetainedMemory.traceNorm_real_smul, insert_traceNorm,
     traceNorm_posSemidef (FiniteClockControlledRetainedMemory.dataBranch_positive F b i hY)]
   congr 1
   unfold transition
@@ -90,6 +82,17 @@ theorem posterior_stepDistance_exact {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : �
   ring
 
 def eta (θ φ : ℝ) : ℝ := |Real.sin ((θ-φ)/2)|
+
+/-- The difference of hand probabilities never exceeds the phase coefficient. -/
+theorem hand_gap_le_eta (ω t s : ℝ) :
+    |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s| ≤ eta (ω*t) (ω*s) := by
+  have he : FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s =
+      Real.sin ((ω*t+ω*s)/2)*Real.sin ((ω*t-ω*s)/2) := by
+    have h := Real.cos_sub_cos (ω*t) (ω*s)
+    unfold FiniteClockHandReadout.p
+    linarith
+  rw [he, abs_mul, eta]
+  exact mul_le_of_le_one_left (abs_nonneg _) (Real.abs_sin_le_one _)
 
 def midpointPhase (θ φ : ℝ) : ℝ := (θ+φ)/2+Real.pi/2
 
@@ -253,7 +256,7 @@ theorem arm_error_bound {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ) (a : A)
     rw [branch_action,branch_action, ← insert_sub, ← dataBranch_sub,
       extract_frequency F hℏ, extract_frequency F hℏ, spectral_arm_difference]
     simp only [FiniteClockControlledRetainedMemory.dataBranch, krausMap_smul, insert_smul,
-      traceNorm_real_smul, abs_of_nonneg (abs_nonneg _), insert_traceNorm, eta]
+      FiniteClockControlledRetainedMemory.traceNorm_real_smul, abs_of_nonneg (abs_nonneg _), insert_traceNorm, eta]
   simp only [hi, ← Finset.mul_sum]
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   split
@@ -411,7 +414,7 @@ theorem reachable_same_input {ω ℏ : ℝ} (hℏ : ℏ ≠ 0) {n : ℕ} {P Q : 
     simpa only [policyTree, List.sum_cons, add_mul] using hc.trans (add_le_add hs le_rfl)
 
 /-- The sharper bound: the first step pays the phase coefficient, and every later step pays only
-the difference of hand probabilities. -/
+the difference of hand probabilities, which is never larger (`hand_gap_le_eta`). -/
 theorem reachable_capped {ω ℏ : ℝ} (hℏ : ℏ ≠ 0) {n : ℕ} {P Q : Policy n}
     {es : List ℝ} (h : ReachableErrors ω P Q es) {X Y : FullMat F}
     (hX : IsDensityOperator X) (hY : IsDensityOperator Y) :

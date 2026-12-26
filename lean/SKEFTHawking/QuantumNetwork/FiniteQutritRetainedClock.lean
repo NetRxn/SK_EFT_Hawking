@@ -765,8 +765,6 @@ theorem forbidden_odd_branch (n : ℕ) (h : History 11 (2*n+1))
       rw [some_zero_branch]
       exact run_zero Joint F 11 _ _
 
-theorem zero_depth (X : JointMat) : jointIterate 0 X = X := rfl
-
 theorem amplified_product (X : JointMat) (σ : Matrix F F ℂ) :
     amplified F (X ⊗ₖ σ) = J X ⊗ₖ σ := by
   ext ⟨s,f⟩ ⟨t,g⟩

@@ -110,6 +110,8 @@ theorem exp_sum_action (A D : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) (hc : C
   rw [map_add, smul_add, Matrix.exp_add_of_commute _ _ ((hm.smul_left (t:ℂ)).smul_right (t:ℂ)),
     Matrix.toLin_mul b b b, LinearMap.comp_apply]
 
+/-- Closed form of the full state propagator: the block-relaxation propagator followed by conjugation
+with the unitary of the diagonal Hamiltonian. -/
 theorem propagator_state (E : n → ℝ) (ell : κ → n → ℝ) (w : n → ℝ)
     (hw : ∀ i,0 ≤ w i) (hn : ∑ i,w i=1) (γ η t : ℝ) (hγ : 0 ≤ γ) (hη : 0 ≤ η)
     (X : Matrix n n ℂ) :
@@ -149,7 +151,7 @@ theorem rotation_weighted_trace (E w : n → ℝ) (t : ℝ) (X : Matrix n n ℂ)
     (density w * rotation E t X).trace=(density w*X).trace := by
   simp [Matrix.trace, density, Matrix.diagonal_mul, rotation_entry]
 
-/-- Multiply the accepted dissipative Kraus operators by the actual state unitary. -/
+/-- Multiply the dissipative Kraus operators by the state unitary. -/
 def timeKraus (E : n → ℝ) (ell : κ → n → ℝ) (w : n → ℝ) (γ η t : ℝ) :=
   fun k => unitary E t * GibbsBlockRelaxation.timeKraus ell w γ η t k
 
@@ -296,6 +298,8 @@ theorem evolution_zero_rates (t : ℝ) (ht : 0 ≤ t) (z : WeightedSpace w hw) :
   rw [evolution_factor, GibbsBlockRelaxation.evolution_zero_rates]
   rfl
 
+/-- With positive reset, each observable converges to its Gibbs mean in the weighted space, with or
+without the Hamiltonian. This is convergence of observables, not of states. -/
 theorem evolution_tendsto (γ η : ℝ) (hγ : 0 < γ) (hη : 0 ≤ η) (z : WeightedSpace w hw) :
     Tendsto (fun t : NNReal => evolution E ell w hw hn γ η t hγ.le hη t.coe_nonneg z) atTop (𝓝 (Q z)) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]

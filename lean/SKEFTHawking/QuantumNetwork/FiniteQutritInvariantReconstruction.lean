@@ -2,7 +2,7 @@ import SKEFTHawking.FinitePositiveKernel
 import SKEFTHawking.QuantumNetwork.FiniteQutritInvariantCarrier
 
 /-!
-# The actual separation quotient and reconstructed original dynamics
+# The separation quotient of the symmetric carrier
 
 The matrix carrier has the weighted Hilbert-Schmidt metric through its scaled
 Euclidean embedding. Positivity and density are inherited from matrix operators.

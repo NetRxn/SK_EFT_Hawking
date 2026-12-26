@@ -37,6 +37,9 @@ theorem population_le_readout {a b x : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
 
 noncomputable def upper (f s : ℝ) : ℝ := min 1 (f + s)
 noncomputable def resetUpper (f s ub : ℝ) : ℝ := min 1 (f + s + ub)
+/-- Largest gap a common channel can show, from the calibrated error and reset bounds.
+The `2 * max` readout term is conservative: both histories share the same readout errors,
+which can only shrink their gap. -/
 noncomputable def budget (f s : Fin 6 → ℝ) : ℝ :=
   min 1 (resetUpper (f 2) (s 2) (upper (f 1) (s 1)) +
     resetUpper (f 3) (s 3) (upper (f 1) (s 1))) +
@@ -159,7 +162,11 @@ theorem physical_budget {k : ℕ} {a b r₀ r₁ : ℝ}
   simpa [nullMeans, budget, two_mul, add_assoc] using gap_transfer hd₀ hd₁ hphys
 
 /-- Calibration and main sampling failure are accounted for together, for the actual common channel.
-No independence between calibration and main observations is required. -/
+No independence between calibration and main observations is required.
+
+The post-reset states are assumed exactly diagonal in the readout basis (`binaryDiagonalState`), and
+the readout errors `a` and `b` are the same in all six groups. This calibration measures only
+populations, so reset coherence is not detected and can break the bound. -/
 theorem calibrated_common_channel_false_positive {k : ℕ} {a b r₀ r₁ : ℝ}
     {K : Fin k → Matrix (Fin 2) (Fin 2) ℂ} {E : Matrix (Fin 2) (Fin 2) ℂ}
     (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Icc (0 : ℝ) 1)
@@ -328,7 +335,9 @@ theorem model_binary_witness :
   cases ω ⟨i,j⟩ <;> simp [bit]
 
 
-/-- End-to-end confidence-gated guarantee with budgets inferred from the same six groups. -/
+/-- False-positive bound with the confidence condition, using budgets inferred from the same six
+groups. It has the assumptions of `calibrated_common_channel_false_positive`: diagonal post-reset
+states and the same readout errors in every group. -/
 theorem certified_common_channel_false_positive {k : ℕ} {a b r₀ r₁ : ℝ}
     {K : Fin k → Matrix (Fin 2) (Fin 2) ℂ} {E : Matrix (Fin 2) (Fin 2) ℂ}
     (ha : a ∈ Set.Icc (0 : ℝ) 1) (hb : b ∈ Set.Icc (0 : ℝ) 1)

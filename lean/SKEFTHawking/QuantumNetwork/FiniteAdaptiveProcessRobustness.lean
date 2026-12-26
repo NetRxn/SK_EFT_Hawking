@@ -1,3 +1,4 @@
+import SKEFTHawking.FinitePositiveKernelChannel
 import SKEFTHawking.QuantumNetwork.FiniteInterventionProcess
 import SKEFTHawking.QuantumNetwork.FiniteMemoryCoarseGraining
 import SKEFTHawking.QuantumNetwork.LogNegativity
@@ -18,65 +19,54 @@ sampling, runtime or physical-clock identification claim.
 -/
 namespace SKEFTHawking.QuantumNetwork.FiniteAdaptiveProcessRobustness
 open Matrix FiniteInterventionProcess
+open SKEFTHawking.FinitePositiveKernel.GibbsObservable.Channel (heisenberg heisenberg_one trace_duality)
 open scoped BigOperators ComplexOrder Kronecker
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-noncomputable def dual {k : ℕ} (K : Fin k → Matrix ι ι ℂ)
-    (B : Matrix ι ι ℂ) : Matrix ι ι ℂ := ∑ j, (K j)ᴴ * B * K j
-
 omit [DecidableEq ι] in
-theorem dual_pos {k : ℕ} (K : Fin k → Matrix ι ι ℂ)
-    {B : Matrix ι ι ℂ} (hB : B.PosSemidef) : (dual K B).PosSemidef := by
+theorem heisenberg_pos {k : ℕ} (K : Fin k → Matrix ι ι ℂ)
+    {B : Matrix ι ι ℂ} (hB : B.PosSemidef) : (heisenberg K B).PosSemidef := by
   apply Matrix.posSemidef_sum
   intro j _
   exact hB.conjTranspose_mul_mul_same _
 
 omit [DecidableEq ι] in
-theorem dual_trace {k : ℕ} (K : Fin k → Matrix ι ι ℂ)
-    (B X : Matrix ι ι ℂ) : (dual K B * X).trace = (B * krausMap K X).trace := by
-  simp only [dual, krausMap, Finset.sum_mul, Finset.mul_sum, Matrix.trace_sum]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [Matrix.trace_mul_comm ((K j)ᴴ * B * K j) X]
-  simp only [Matrix.mul_assoc]
-  rw [Matrix.trace_mul_cycle']
-  simp only [Matrix.mul_assoc]
-
-theorem dual_one {k : ℕ} (K : Fin k → Matrix ι ι ℂ) (hK : IsKrausChannel K) :
-    dual K 1 = 1 := by simpa [dual, IsKrausChannel] using hK
+theorem heisenberg_trace {k : ℕ} (K : Fin k → Matrix ι ι ℂ)
+    (B X : Matrix ι ι ℂ) : (heisenberg K B * X).trace = (B * krausMap K X).trace := by
+  rw [Matrix.trace_mul_comm, trace_duality, Matrix.trace_mul_comm]
 
 omit [DecidableEq ι] in
-theorem dual_sub {k : ℕ} (K : Fin k → Matrix ι ι ℂ) (B C : Matrix ι ι ℂ) :
-    dual K (B-C) = dual K B-dual K C := by
-  simp [dual, Matrix.mul_sub, Matrix.sub_mul, Finset.sum_sub_distrib]
+theorem heisenberg_sub {k : ℕ} (K : Fin k → Matrix ι ι ℂ) (B C : Matrix ι ι ℂ) :
+    heisenberg K (B-C) = heisenberg K B-heisenberg K C := by
+  simp [heisenberg, Matrix.mul_sub, Matrix.sub_mul, Finset.sum_sub_distrib]
 
 variable {S E : Type*} [Fintype S] [DecidableEq S] [Fintype E] [DecidableEq E] {o : ℕ}
 
 /-- Reverse the actual forward order: lifted intervention, then joint evolution. -/
 noncomputable def nodeEffect (D : Step S E o)
     (B : Fin o → Matrix (S × E) (S × E) ℂ) : Matrix (S × E) (S × E) ℂ :=
-  dual D.evolution (∑ a, dual ((D.instrument.lift E).operators a) (B a))
+  heisenberg D.evolution (∑ a, heisenberg ((D.instrument.lift E).operators a) (B a))
 
 theorem nodeEffect_pos (D : Step S E o) (B : Fin o → Matrix (S × E) (S × E) ℂ)
     (hB : ∀ a, (B a).PosSemidef) : (nodeEffect D B).PosSemidef := by
-  apply dual_pos
+  apply heisenberg_pos
   apply Matrix.posSemidef_sum
   intro a _
-  exact dual_pos _ (hB a)
+  exact heisenberg_pos _ (hB a)
 
 theorem nodeEffect_one (D : Step S E o) : nodeEffect D (fun _ => 1) = 1 := by
   unfold nodeEffect
-  have h : (∑ a, dual ((D.instrument.lift E).operators a) 1) = 1 := by
-    simpa [dual] using (D.instrument.lift E).normalized
-  rw [h, dual_one _ D.normalized]
+  have h : (∑ a, heisenberg ((D.instrument.lift E).operators a) 1) = 1 := by
+    simpa [heisenberg] using (D.instrument.lift E).normalized
+  rw [h, heisenberg_one _ D.normalized]
 
 theorem nodeEffect_complement (D : Step S E o)
     (B : Fin o → Matrix (S × E) (S × E) ℂ) :
     nodeEffect D (fun a => 1-B a) = 1-nodeEffect D B := by
   unfold nodeEffect
-  simp_rw [dual_sub, Finset.sum_sub_distrib, dual_sub]
-  rw [show dual D.evolution (∑ a, dual ((D.instrument.lift E).operators a) 1) = 1
+  simp_rw [heisenberg_sub, Finset.sum_sub_distrib, heisenberg_sub]
+  rw [show heisenberg D.evolution (∑ a, heisenberg ((D.instrument.lift E).operators a) 1) = 1
     from nodeEffect_one D]
 
 theorem nodeEffect_binary (D : Step S E o)
@@ -89,11 +79,11 @@ theorem nodeEffect_binary (D : Step S E o)
 theorem nodeEffect_trace (D : Step S E o)
     (B : Fin o → Matrix (S × E) (S × E) ℂ) (X : Matrix (S × E) (S × E) ℂ) :
     (nodeEffect D B * X).trace = ∑ a, (B a * D.branch S E o a X).trace := by
-  rw [nodeEffect, dual_trace]
+  rw [nodeEffect, heisenberg_trace]
   simp only [Finset.sum_mul, Matrix.trace_sum]
   apply Finset.sum_congr rfl
   intro a _
-  exact dual_trace _ _ _
+  exact heisenberg_trace _ _ _
 
 noncomputable def effect : {n : ℕ} → Tree S E o n →
     (History o n → ℝ) → Matrix (S × E) (S × E) ℂ

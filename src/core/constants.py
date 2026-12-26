@@ -5607,13 +5607,18 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ],
         'nogo_kind': 'counterexample',
         'false_statement': (
-            'The actual six-feature Euclidean half-step preserves the inherited '
-            'physical qutrit positive cone. The physical trace-one input feature 1 '
-            'retains trace one but acquires a negative diagonal entry. No positive '
-            'ambient linear extension agrees with this half-step on every feature. '
-            'This does not exclude arbitrary ambient nonselfadjoint CPTP embeddings.'
+            'The six-feature Euclidean half-step preserves the physical qutrit positive cone. '
+            'False. The physical trace-one input feature 1 keeps trace one but acquires a '
+            'negative diagonal entry, and no positive complex-linear map on the full matrix '
+            'algebra agrees with this half-step on every feature.'
         ),
-        'memory': None,
+        'scope_limit': (
+            'Covers this half-step and its linear extensions. It does not by itself exclude '
+            'other positivity-preserving square roots of the transfer on the full algebra. '
+            'The separate entry qutrit_transfer_admits_positive_homogeneous_semigroup '
+            'excludes those.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/374',
     },
     'qutrit_transfer_admits_positive_homogeneous_semigroup': {
         'fork_id': 'qutrit-transfer-positive-homogeneous-semigroup',
@@ -5626,15 +5631,17 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
         ],
         'nogo_kind': 'counterexample',
         'false_statement': (
-            'The actual normalized ten-Kraus qutrit transfer has a complex-linear '
-            'PSD-preserving square root, or is time one of a homogeneous positive '
-            'system semigroup. Both claims are false on the full complex matrix '
-            'algebra: all signed roots are excluded without assuming trace '
-            'preservation, self-adjointness or feature invariance. The actual '
-            'transfer remains unital and CPTP. Time-dependent CPTP paths, discrete '
-            'iteration and retained-environment constructions are outside this no-go.'
+            'The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving '
+            'square root, or is time one of a homogeneous positive system semigroup. False on '
+            'the full complex matrix algebra. All signed roots are excluded, without assuming '
+            'trace preservation, self-adjointness or feature invariance. The transfer itself '
+            'is unital and CPTP.'
         ),
-        'memory': None,
+        'scope_limit': (
+            'Excludes homogeneous evolution of the system alone. Time-dependent CPTP paths, '
+            'discrete iteration and retained-environment constructions are not excluded.'
+        ),
+        'memory': 'https://github.com/NetRxn/SK_EFT_Hawking/issues/374',
     },
 }
 

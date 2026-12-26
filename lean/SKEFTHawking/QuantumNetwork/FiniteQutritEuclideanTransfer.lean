@@ -8,8 +8,11 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 The averaged qutrit transfer acts on the six-dimensional feature space with positive
 eigenvalues, so it is the time-one map of a self-adjoint semigroup `E t`. This file gives the
 generator, its sharp gap, the convergence rate, and a positive two-time kernel of rank six.
-The semigroup lives on the quotient only: `FiniteQutritFractionalObstruction` and
-`FiniteQutritAmbientRootObstruction` show what fails on the full qutrit algebra.
+Positive here means Hilbert-space positivity, not preservation of density matrices.
+`FiniteQutritFractionalObstruction` shows that the half-time map sends a physical state outside the
+positive cone. `FiniteQutritAmbientRootObstruction` shows that no complex-linear square root on the
+full qutrit algebra preserves the cone. The quotient is by a null space that is zero, so it is the
+six-dimensional space of symmetric matrices.
 
 Coordinates are orthonormal for the pairing `tr (Xᴴ Y) / 3`.
 -/
@@ -299,7 +302,7 @@ theorem temporal_rank_le_six {A : Type*} [Fintype A] (v : A → ℝ × FeatureSp
   rw [temporal_gram]
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_le_card_width _)
 
-/-- The six measured effects attain rank six. -/
+/-- At time zero the six measured effects attain rank six. -/
 theorem temporal_rank_attained :
     Matrix.rank (fun i j => temporalKernel (0,feature i) (0,feature j) : Matrix Index Index ℂ) = 6 := by
   have he : (fun i j => temporalKernel (0,feature i) (0,feature j) : Matrix Index Index ℂ) =

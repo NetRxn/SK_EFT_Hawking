@@ -430,6 +430,8 @@ theorem zero_reset_fixed_iff (η t : ℝ) (hη : 0 < η) (ht : 0 < t) (z : Weigh
   · intro hb
     simp [evolution_zero_reset, hb]
 
+/-- With positive reset, each observable converges to its Gibbs mean in the weighted space.
+This is convergence of observables, not of states. -/
 theorem evolution_tendsto (γ η : ℝ) (hγ : 0 < γ) (hη : 0 ≤ η) (z : WeightedSpace w hw) :
     Tendsto (fun t : NNReal => evolution ell w hw hn γ η t hγ.le hη t.property z)
       atTop (𝓝 (Q z)) := by

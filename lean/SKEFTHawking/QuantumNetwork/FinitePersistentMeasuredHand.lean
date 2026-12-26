@@ -357,7 +357,4 @@ theorem run_first {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω : ℝ) {n : ℕ} (t : Durat
     ((step F ω ℏ t hℏ).branch S F 22 (outcomeEquiv (a,i)) Z) = _
   rw [branch_action, run_posterior]
 
-theorem zero_depth (ω ℏ : ℝ) (hℏ : ℏ ≠ 0) (Z : FullMat F) :
-    run S F 22 (policyTree F ω ℏ hℏ .done) () Z = Z := rfl
-
 end SKEFTHawking.QuantumNetwork.FinitePersistentMeasuredHand

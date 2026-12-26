@@ -273,7 +273,7 @@ theorem weighted_norm (weights nominal : A → A → ℝ) (a b : A) (i j : Fin 1
   unfold weightedTable
   split
   · rw [← sub_smul, ← Complex.ofReal_sub,
-      FinitePersistentMeasuredHandErrors.traceNorm_real_smul,
+      FiniteClockControlledRetainedMemory.traceNorm_real_smul,
       traceNorm_posSemidef (FiniteClockControlledRetainedMemory.insert_positive Unit
         (dataSecond_positive b j) (FiniteClockHandReadout.Q_density b).1),
       FiniteClockControlledRetainedMemory.insert_trace, FiniteClockHandReadout.Q_trace, mul_one]
@@ -437,7 +437,7 @@ theorem y_stepDistance {ℏ : ℝ} (hℏ : ℏ ≠ 0) (θ φ : ℝ) :
         (if i=FiniteQutritRetainedClock.noneLabel then (yMass φ a:ℂ) • afterFirstLabel a else 0)) =
       if i=FiniteQutritRetainedClock.noneLabel then |yMass θ a-yMass φ a| else 0 := by
     split
-    · rw [← sub_smul,← Complex.ofReal_sub,FinitePersistentMeasuredHandErrors.traceNorm_real_smul,
+    · rw [← sub_smul,← Complex.ofReal_sub,FiniteClockControlledRetainedMemory.traceNorm_real_smul,
         traceNorm_posSemidef (afterFirstLabel_density a).1,(afterFirstLabel_density a).2,Complex.one_re,mul_one]
     · simp [traceNorm_zero]
   simp only [hi,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
@@ -670,6 +670,8 @@ theorem measured_data_smul (a : A) (i : Fin 11) (c : ℂ) (Y : ReducedMat F) :
     FiniteClockControlledRetainedMemory.dataBranch F a i (c • Y) =
       c • FiniteClockControlledRetainedMemory.dataBranch F a i Y := krausMap_smul _ _ _
 
+/-- A product input attains the phase coefficient. Stated at `ω = ℏ = 1`, so `θ` and `φ` are the
+phases `ω t`. -/
 theorem product_attains (θ φ : ℝ) {Y : ReducedMat F} (hY : Y.PosSemidef) :
     FiniteAdaptiveMapPerturbation.stepDistance S F 22
       (step F 1 1 θ (by norm_num)) (step F 1 1 φ (by norm_num))
@@ -684,13 +686,13 @@ theorem product_attains (θ φ : ℝ) {Y : ReducedMat F} (hY : Y.PosSemidef) :
     rw [branch_action,branch_action,← insert_sub,← dataBranch_sub,spectral_arm_difference,hv.1,hv.2]
     rcases (show a=0 ∨ a=1 by fin_cases a <;> decide) with rfl | rfl
     · simp only [ite_true,sub_zero]
-      rw [measured_data_smul F,FinitePersistentMeasuredHand.insert_smul,traceNorm_real_smul,
+      rw [measured_data_smul F,FinitePersistentMeasuredHand.insert_smul,FiniteClockControlledRetainedMemory.traceNorm_real_smul,
         abs_of_nonneg (show 0 ≤ eta θ φ from abs_nonneg _),insert_traceNorm,
         traceNorm_posSemidef (FiniteClockControlledRetainedMemory.dataBranch_positive F 0 i hY)]
     · simp only [show (1:A) ≠ 0 by decide,ite_false,zero_sub]
       rw [show (eta θ φ:ℂ) • -Y = ((-eta θ φ:ℝ):ℂ) • Y by simp]
       rw [measured_data_smul F,
-        FinitePersistentMeasuredHand.insert_smul,traceNorm_real_smul,abs_neg,
+        FinitePersistentMeasuredHand.insert_smul,FiniteClockControlledRetainedMemory.traceNorm_real_smul,abs_neg,
         abs_of_nonneg (show 0 ≤ eta θ φ from abs_nonneg _),insert_traceNorm,
         traceNorm_posSemidef (FiniteClockControlledRetainedMemory.dataBranch_positive F 1 i hY)]
   unfold FiniteAdaptiveMapPerturbation.stepDistance
@@ -817,6 +819,18 @@ def bellRect : Matrix S Unit ℂ := fun z _ =>
 
 def bell : JointMat := bellRect*bellRectᴴ
 
+theorem bell_density : IsDensityOperator bell := by
+  refine ⟨?_,?_⟩
+  · simpa only [bell,Matrix.conjTranspose_conjTranspose] using
+      Matrix.posSemidef_conjTranspose_mul_self bellRectᴴ
+  · rw [bell,Matrix.trace_mul_comm]
+    simp only [Matrix.trace,Fintype.sum_unique,Matrix.diag,Matrix.mul_apply,Matrix.conjTranspose_apply]
+    change (∑ z : S,star (bellRect z ())*bellRect z ())=1
+    norm_num [bellRect,Fintype.sum_prod_type,Fin.sum_univ_two,Fin.sum_univ_three,
+      Complex.star_def,show (2:Fin 3) ≠ 0 by decide,show (2:Fin 3) ≠ 1 by decide]
+    simp only [starRingEnd_apply,star_ofNat]
+    norm_num
+
 def handRotation (θ : ℝ) : JointMat := (1:DataMat) ⊗ₖ (FiniteClockHandReadout.U 1 1 θ)ᴴ
 
 theorem handRotation_normalized (θ : ℝ) : (handRotation θ)ᴴ*handRotation θ=1 := by
@@ -825,6 +839,12 @@ theorem handRotation_normalized (θ : ℝ) : (handRotation θ)ᴴ*handRotation �
     U_mul_adjoint,Matrix.one_kronecker_one]
 
 def rotatedBell (θ : ℝ) : JointMat := handRotation θ*bell*(handRotation θ)ᴴ
+
+theorem rotatedBell_density (θ : ℝ) : IsDensityOperator (rotatedBell θ) := by
+  refine ⟨?_,?_⟩
+  · simpa only [rotatedBell,Matrix.conjTranspose_conjTranspose] using
+      bell_density.1.conjTranspose_mul_mul_same (handRotation θ)ᴴ
+  · rw [rotatedBell,Matrix.trace_mul_cycle,handRotation_normalized,Matrix.one_mul,bell_density.2]
 
 def baseCompression (a : A) (Z : JointMat) : DataMat := (2:ℂ) • ((J a)ᴴ*Z*J a)
 
@@ -880,9 +900,16 @@ theorem bell_compressions (a : A) :
     Matrix.smul_mul,Matrix.mul_smul,smul_smul,basisRect_outer,smul_smul]
   norm_num
 
-/-- Tensor the same pure spectator state onto the actual entangled eigenvector preparation. -/
+/-- A rotated Bell state of data and hand, with a pure spectator state. It is a density matrix
+(`entangledAttainer_density`) and its data-hand part is not a product (`rotatedBell_not_tensor`). -/
 def entangledAttainer (θ φ : ℝ) (f : F) : FullMat F :=
   rotatedBell (midpointPhase θ φ) ⊗ₖ Matrix.single f f 1
+
+theorem entangledAttainer_density (θ φ : ℝ) (f : F) :
+    IsDensityOperator (entangledAttainer F θ φ f) := by
+  have hb := rotatedBell_density (midpointPhase θ φ)
+  have hf := single_density f
+  exact ⟨hb.1.kronecker hf.1,by rw [entangledAttainer,Matrix.trace_kronecker,hb.2,hf.2,mul_one]⟩
 
 theorem entangled_compressions (θ φ : ℝ) (f : F) (a : A) :
     extract F 1 1 (midpointPhase θ φ) a (entangledAttainer F θ φ f) =
@@ -1005,14 +1032,15 @@ theorem entangled_branch_norm (θ φ : ℝ) (f : F) (a : A) (i : Fin 11) :
   rw [branch_action,branch_action,← insert_sub,← dataBranch_sub,entangled_arm_compression,
     measured_data_smul F,signed_data_action]
   by_cases hi : i=FiniteQutritRetainedClock.noneLabel
-  · rw [ite_eq_left hi,ite_eq_left hi,FinitePersistentMeasuredHand.insert_smul,traceNorm_real_smul,
+  · rw [ite_eq_left hi,ite_eq_left hi,FinitePersistentMeasuredHand.insert_smul,FiniteClockControlledRetainedMemory.traceNorm_real_smul,
       insert_traceNorm,traceNorm_kronecker,signedData_norm,traceNorm_density_eq_one (single_density f)]
     simp only [mul_one]
     split <;> simp [eta]
   · rw [ite_eq_right hi,ite_eq_right hi,smul_zero]
     rw [insert_traceNorm,traceNorm_zero]
 
-/-- An input entangled between data and hand also attains the phase coefficient. -/
+/-- An input entangled between data and hand also attains the phase coefficient, stated at
+`ω = ℏ = 1`. -/
 theorem entangled_attains (θ φ : ℝ) (f : F) :
     FiniteAdaptiveMapPerturbation.stepDistance S F 22
       (step F 1 1 θ (by norm_num)) (step F 1 1 φ (by norm_num))
@@ -1167,12 +1195,6 @@ theorem measured_hand_actual {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t : ℝ) :
   simp only [hz,ha,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
   simp only [FiniteClockHandReadout.measured,FiniteClockHandReadout.sandwich hℏ]
 
-theorem actual_measurement_disturbance {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t : ℝ) :
-    traceDist (FiniteClockHandReadout.rho ω ℏ t)
-      (handMarginal Unit (measuredCycle Unit ω ℏ t hℏ (input FiniteClockHandReadout.rhoPlus)))=
-      |Real.sin (ω*t)|/2 := by
-  rw [measured_hand_actual,FiniteClockHandReadout.measurement_disturbance hℏ]
-
 theorem extraction_periodic (θ : ℝ) (a : A) (Z : FullMat F) :
     extract F 1 1 (θ+2*Real.pi) a Z=extract F 1 1 θ a Z := by
   ext x y
@@ -1223,9 +1245,6 @@ theorem jointChannel_nonunital {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t : ℝ) : joi
   norm_num [FiniteClockHandReadout.Q,FiniteQutritRetainedClock.P,FiniteQutritRetainedClock.e,
     Matrix.single,Matrix.one_apply] at h
 
-theorem three_duration_multiset (t : ℝ) : ([t,t,0]:List ℝ).Perm [t,0,t] := by
-  exact List.Perm.cons _ (List.Perm.swap _ _ [])
-
 theorem universal_time_alias {ω ℏ : ℝ} (hω : ω ≠ 0) (hℏ : ℏ ≠ 0) (t : ℝ)
     (a : A) (i : Fin 11) (Z : FullMat F) :
     (step F ω ℏ (t+2*Real.pi/ω) hℏ).branch S F 22 (outcomeEquiv (a,i)) Z=
@@ -1244,6 +1263,29 @@ theorem bell_not_product : ¬∃ x : B → ℂ,∃ y : A → ℂ,
   norm_num [bellRect] at he
 
 def tensorVector (x : B → ℂ) (y : A → ℂ) : Matrix S Unit ℂ := fun z _ => x z.1*y z.2
+
+/-- The rotated Bell density matrix is not a tensor product of a data matrix and a hand matrix.
+It is pure, so the data and the hand are entangled. -/
+theorem rotatedBell_not_tensor (θ : ℝ) :
+    ¬∃ (X : DataMat) (Y : FiniteClockHandReadout.Mat), rotatedBell θ = X ⊗ₖ Y := by
+  rintro ⟨X,Y,h⟩
+  have hb : bell = X ⊗ₖ (FiniteClockHandReadout.U 1 1 θ*Y*(FiniteClockHandReadout.U 1 1 θ)ᴴ) := by
+    have hu : (handRotation θ)ᴴ*rotatedBell θ*handRotation θ=bell := by
+      calc
+        _ = ((handRotation θ)ᴴ*handRotation θ)*bell*((handRotation θ)ᴴ*handRotation θ) := by
+          simp only [rotatedBell,Matrix.mul_assoc]
+        _ = bell := by rw [handRotation_normalized,Matrix.one_mul,Matrix.mul_one]
+    rw [← hu,h]
+    simp only [handRotation,Matrix.conjTranspose_kronecker,Matrix.conjTranspose_one,
+      Matrix.conjTranspose_conjTranspose,← Matrix.mul_kronecker_mul,Matrix.one_mul,Matrix.mul_one]
+  generalize FiniteClockHandReadout.U 1 1 θ*Y*(FiniteClockHandReadout.U 1 1 θ)ᴴ = Z at hb
+  have he : bell ((0,0),0) ((0,0),1)*bell ((1,0),1) ((1,0),1) =
+      bell ((0,0),1) ((0,0),1)*bell ((1,0),0) ((1,0),1) := by
+    rw [hb]
+    simp only [Matrix.kroneckerMap_apply]
+    ring
+  norm_num [bell,bellRect,Matrix.mul_apply,Matrix.conjTranspose_apply,Complex.star_def,
+    Complex.ext_iff] at he
 
 theorem inverse_rotation_product (θ : ℝ) (x : B → ℂ) (y : A → ℂ) :
     (handRotation θ)ᴴ*tensorVector x y=
