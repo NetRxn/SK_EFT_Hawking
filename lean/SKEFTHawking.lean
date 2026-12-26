@@ -1718,6 +1718,7 @@ import SKEFTHawking.Spin10HyperchargeGenerator
 import SKEFTHawking.Spin10ChargeCommutant
 import SKEFTHawking.Spin4CyclicProbe
 import SKEFTHawking.AnomalyPhaseCharacter
+import SKEFTHawking.IsingHopfTraceComplex
 import SKEFTHawking.ChargeResolvedAnomaly
 import SKEFTHawking.PinPlusSpectralResponse
 import SKEFTHawking.PinPlusSpinorTower
