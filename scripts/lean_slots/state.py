@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import secrets
+import stat
 import tempfile
 import time
 from contextlib import contextmanager
@@ -29,6 +30,10 @@ SLOT_STATES = {
 
 class SlotError(RuntimeError):
     """An invariant failed and the requested slot operation was refused."""
+
+
+class DirectoryLockBusy(SlotError):
+    """Atomic lock-directory creation did not admit this operation."""
 
 
 def now_iso() -> str:
@@ -104,11 +109,25 @@ def directory_lock(path: Path, *, purpose: str) -> Iterator[None]:
     try:
         path.mkdir(mode=0o700)
     except FileExistsError as exc:
+        try:
+            mode = path.lstat().st_mode
+        except FileNotFoundError:
+            mode = None  # holder released between the failed mkdir and stat
+        if mode is not None and not stat.S_ISDIR(mode):
+            raise SlotError(f"invalid {purpose} lock directory: {path}") from exc
+        # A successful mkdir is the admission boundary, not owner.json. The
+        # holder may still be publishing metadata (or may release during this
+        # read). Never wait on, remove, or take over its directory.
         owner = path / "owner.json"
-        detail = (
-            owner.read_text(encoding="utf-8").strip() if owner.exists() else "unknown"
-        )
-        raise SlotError(f"{purpose} is already locked ({detail})") from exc
+        try:
+            detail = (
+                owner.read_text(encoding="utf-8").strip()
+                if not owner.is_symlink()
+                else "unknown"
+            )
+        except (OSError, UnicodeError):
+            detail = "unknown"
+        raise DirectoryLockBusy(f"{purpose} is already locked ({detail})") from exc
     try:
         atomic_json(
             path / "owner.json",

@@ -17,6 +17,7 @@ from typing import Any, Iterable
 from .state import (
     SCHEMA_VERSION,
     Inventory,
+    DirectoryLockBusy,
     SlotError,
     atomic_json,
     atomic_write,
@@ -415,6 +416,18 @@ class Controller:
             )
         return epoch
 
+    def _integration_lock(self):
+        return directory_lock(
+            self.inventory.state_root / "locks" / "integration.lock",
+            purpose="serialized slot integration",
+        )
+
+    def _authoritative_build_lock(self):
+        return directory_lock(
+            self.inventory.state_root / "locks" / "authoritative-build.lock",
+            purpose="authoritative Lean build",
+        )
+
     def build(self) -> dict[str, Any]:
         top = Path(_git(self.repo, "rev-parse", "--show-toplevel")).resolve()
         if top != self.repo:
@@ -427,8 +440,7 @@ class Controller:
                 "authoritative build requires a clean committed primary checkout: "
                 + ", ".join(dirty[:8])
             )
-        lock = self.inventory.state_root / "locks" / "authoritative-build.lock"
-        with directory_lock(lock, purpose="authoritative Lean build"):
+        with self._authoritative_build_lock():
             command = [str(item) for item in self.inventory.raw["build"]["command"]]
             cwd = self.repo / self.inventory.raw["build"]["cwd"]
             result = _run(command, cwd=cwd, check=False)
@@ -486,52 +498,96 @@ class Controller:
             if temporary.exists():
                 shutil.rmtree(temporary)
 
+    def _prepare_inputs(
+        self, number: int, lease: dict[str, Any]
+    ) -> tuple[Path, str, dict[str, Any]]:
+        worktree, _ = self._assert_worktree_identity(number)
+        if self._dirty(worktree):
+            self._quarantine(number, lease, "worktree became dirty before prepare")
+            raise SlotError(f"wt{number} quarantined; worktree became dirty before prepare")
+        current_base = self._primary_sha(str(lease["base_ref"]))
+        if current_base != lease["base_sha"]:
+            self._quarantine(number, lease, "base ref advanced after acquisition")
+            raise SlotError(f"wt{number} quarantined; base ref advanced after acquisition")
+        if _run(["git", "merge-base", "--is-ancestor", "HEAD", current_base],
+                cwd=worktree, check=False).returncode != 0:
+            self._quarantine(number, lease, "worktree has unabsorbed or divergent commits before prepare")
+            raise SlotError(f"wt{number} quarantined; worktree has unabsorbed or divergent commits before prepare")
+        public_dependency_sha = lease.get("public_dependency_sha")
+        self._assert_paired_dependency(number, public_dependency_sha)
+        epoch = self._matching_epoch(current_base, public_dependency_sha=public_dependency_sha)
+        return worktree, current_base, epoch
+
     def prepare(self, number: int) -> dict[str, Any]:
         with self._slot_lock(number):
             lease = self._lease_for_command(number, states={"ACQUIRED"})
-            worktree, _ = self._assert_worktree_identity(number)
-            if self._dirty(worktree):
-                self._quarantine(number, lease, "worktree became dirty before prepare")
-                raise SlotError(
-                    f"wt{number} quarantined; worktree became dirty before prepare"
-                )
-            current_base = self._primary_sha(str(lease["base_ref"]))
-            if current_base != lease["base_sha"]:
-                self._quarantine(number, lease, "base ref advanced after acquisition")
-                raise SlotError(
-                    f"wt{number} quarantined; base ref advanced after acquisition"
-                )
-            public_dependency_sha = lease.get("public_dependency_sha")
-            self._assert_paired_dependency(number, public_dependency_sha)
-            self._matching_epoch(
-                current_base, public_dependency_sha=public_dependency_sha
-            )
-            lease["state"] = "PREPARING"
-            self.inventory.save_lease(number, lease)
+            self._prepare_inputs(number, lease)
             from .supervisor import Supervisor
 
             supervisor = Supervisor(self.inventory)
             paired_inventory = self.inventory.paired_inventory()
+            admitted = False
+            preparing = False
             try:
-                if os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
-                    _git(worktree, "reset", "--hard", current_base)
-                    self._replace_lake(number)
-                elif paired_inventory is not None:
-                    paired_supervisor = Supervisor(paired_inventory)
-                    with supervisor.activating_from(number, paired_supervisor):
+                # Acquire the shared lifecycle before publishing PREPARING or
+                # mutating a branch/cache/backend. Lock the authoritative cache
+                # too, so a build cannot mutate it under the still-old epoch.
+                # Exclude integration before it can advance the primary and
+                # then contend on its build. All lock acquisitions are
+                # nonblocking, including the inverse slot/integration order.
+                # Hold all three through ACTIVE publication.
+                with self._integration_lock(), supervisor.lifecycle(), self._authoritative_build_lock():
+                    admitted = True
+                    worktree, current_base, epoch = self._prepare_inputs(number, lease)
+                    preparing = True
+                    lease["state"] = "PREPARING"
+                    self.inventory.save_lease(number, lease)
+
+                    def publish_active() -> None:
+                        # An epoch or base moving during cache replacement must
+                        # not be mistaken for the one actually copied.
+                        new_epoch = self._matching_epoch(
+                            current_base, public_dependency_sha=lease.get("public_dependency_sha")
+                        )
+                        self._assert_paired_dependency(number, lease.get("public_dependency_sha"))
+                        if (new_epoch["epoch_id"] != epoch["epoch_id"]
+                                or self._primary_sha(str(lease["base_ref"])) != current_base
+                                or _git(worktree, "rev-parse", "HEAD") != current_base
+                                or self._dirty(worktree)):
+                            raise SlotError("base, epoch or worktree changed during prepare")
+                        lease["state"] = "ACTIVE"
+                        lease["prepared_epoch"] = epoch["epoch_id"]
+                        lease["prepared_at"] = now_iso()
+                        self.inventory.save_lease(number, lease)
+
+                    if os.environ.get("LEAN_SLOT_SKIP_SUPERVISOR"):
                         _git(worktree, "reset", "--hard", current_base)
                         self._replace_lake(number)
-                else:
-                    with supervisor.paused_backend(number):
-                        _git(worktree, "reset", "--hard", current_base)
-                        self._replace_lake(number)
-            except Exception as exc:
+                        publish_active()
+                    elif paired_inventory is not None:
+                        paired_supervisor = Supervisor(paired_inventory)
+                        with supervisor._activating_from_unlocked(
+                            number, paired_supervisor, on_healthy=publish_active
+                        ):
+                            _git(worktree, "reset", "--hard", current_base)
+                            self._replace_lake(number)
+                    else:
+                        with supervisor._paused_backend_unlocked(number, on_healthy=publish_active):
+                            _git(worktree, "reset", "--hard", current_base)
+                            self._replace_lake(number)
+            except DirectoryLockBusy as exc:
+                if not admitted:
+                    raise DirectoryLockBusy(
+                        f"{exc}; wt{number} remains ACQUIRED; retry prepare as the same owner"
+                    ) from exc
+                # A contention-like error after admission is not evidence that
+                # no mutation occurred. It must fail closed like any other fault.
                 self._quarantine(number, lease, f"prepare failed: {exc}")
+                raise SlotError(f"wt{number} quarantined; prepare failed: {exc}") from exc
+            except Exception as exc:
+                if preparing or not admitted:
+                    self._quarantine(number, lease, f"prepare failed: {exc}")
                 raise
-            lease["state"] = "ACTIVE"
-            lease["prepared_epoch"] = read_json(self.inventory.epoch_path())["epoch_id"]
-            lease["prepared_at"] = now_iso()
-            self.inventory.save_lease(number, lease)
             return lease
 
     def ready(self, number: int) -> dict[str, Any]:
@@ -761,8 +817,7 @@ class Controller:
             self._reconcile_backend(number)
 
     def absorb(self, number: int) -> dict[str, Any]:
-        integration = self.inventory.state_root / "locks" / "integration.lock"
-        with directory_lock(integration, purpose="serialized slot integration"):
+        with self._integration_lock():
             with self._slot_lock(number):
                 lease = self._lease_for_command(number, states={"READY_TO_ABSORB"})
                 worktree, _ = self._assert_worktree_identity(number)
