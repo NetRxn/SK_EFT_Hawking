@@ -47,12 +47,12 @@ tower-free.
 
 ## 1. PSD convention — declared once, threaded everywhere
 
-`GrapheneNoiseFormula` fixes the repo convention and Wave 3 matches it exactly:
+`GrapheneNoiseFormula.johnsonNyquistPSD` fixes the one-sided convention, and Wave 3 follows it:
 
 * `johnsonNyquistPSD kB_T sigma_Q := 4 * kB_T * sigma_Q` — the **one-sided** Johnson–Nyquist form
   (two-sided would carry `2`).
 * `hawkingNoisePSD hbar_omega sigma_Q greybody n_H := 2 * hbar_omega * sigma_Q * greybody * n_H`
-  — the leading `2` is likewise the one-sided convention.
+  — a **two-sided** symmetrized excess at positive frequency. Its one-sided value is twice this.
 
 ⟹ **Wave 3 is one-sided throughout**, and 6EB inherits it (its `shot_nep_formula :
 NEP_shot,abs = √(2·E_ph·P_abs)` carries the same `2`, confirming consistency across the seam).
@@ -173,7 +173,7 @@ theorem poissonFloor_le_diagonalQuantumBound {Nb Na : ℝ≥0} {δ : ℕ → ℝ
 
 ```lean
 /-- One-sided shot-noise PSD at a reference plane: `S = 2·E_ph·P` (the `2` is the one-sided
-convention, matching `GrapheneNoiseFormula`). -/
+convention, as in `GrapheneNoiseFormula.johnsonNyquistPSD`). -/
 noncomputable def shotPSD (E_ph P : ℝ) : ℝ := 2 * E_ph * P
 
 /-- **Reference-plane transfer.** Referring an incident power to the absorbed plane through
