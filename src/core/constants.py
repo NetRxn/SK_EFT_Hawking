@@ -3447,7 +3447,8 @@ MODELING_ASSUMPTION_THEOREMS: dict[str, dict[str, str]] = {
 # any list here): of 34 advertised open-frontier impact points, 6 (18%) named declarations that do
 # not exist in `lean_deps.json` at all. Two nodes were ranked entirely on absent names —
 # `H_RT_Formula_Valid` (ranked #3 with impact 4; real impact 0) and
-# `H_ScalarChannelIsTetradBifurcationOutput` (impact 2; real 0). A third, `smith_inflow_z16`, was
+# `H_ScalarChannelIsTetradBifurcationOutput` (impact 2; real 0). Those six theorems existed under
+# longer namespaces, and both lists now carry the exact names. A third, `smith_inflow_z16`, was
 # ranked #1 with impact 12 while only six in-tree declarations actually took its binder; it has
 # since been retired (see its entry).
 #
@@ -4033,8 +4034,8 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'eliminability': 'hard',
         'elimination_path': 'Requires resolution of Open Question O.2: a quantitative bridge mapping the Wetterich scalar-channel parameters (μ², λ) to the GL-expansion coefficients of the tetrad gap-equation bifurcation. Once O.2 is closed (via deep-research derivation of the supercritical-branch coefficient identities), the kinematic bound √(μ²/λ) ≤ Λ_UV becomes a theorem of TetradGapEquation rather than an external hypothesis.',
         'dependent_theorems': [
-            'SKEFTHawking.mexican_hat_vev_under_supercritical_bridge',
-            'SKEFTHawking.bridge_excludes_super_uv_vev',
+            'SKEFTHawking.ScalarRungInterpretation.mexican_hat_vev_under_supercritical_bridge',
+            'SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev',
         ],
         'module': 'ScalarRungInterpretation',
         'source': 'Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Disclosed in paper20 (papers/paper20_scalar_rung/paper_draft.tex L181, L368). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.',
@@ -4083,7 +4084,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'statement': 'A black-hole-entropy function S_BH satisfies the Ryu–Takayanagi proportionality S = A/(4 G_N) for all positive (A, G_N).',
         'status': 'active', 'tier': 'external_boundary', 'eliminability': 'open',
         'module': 'RTCasiniHuertaBounds',
-        'dependent_theorems': ['SKEFTHawking.rt_entropy_pos', 'SKEFTHawking.rt_falsified_by_kaul_majumdar', 'SKEFTHawking.isolatedHorizon_violates_H_RT', 'SKEFTHawking.kaulMajumdarS_violates_H_RT_via_IH'],
+        'dependent_theorems': ['SKEFTHawking.RTCasiniHuertaBounds.rt_entropy_pos', 'SKEFTHawking.RTCasiniHuertaBounds.rt_falsified_by_kaul_majumdar', 'SKEFTHawking.RTReplicaTrickOnMTC.isolatedHorizon_violates_H_RT', 'SKEFTHawking.RTReplicaTrickOnMTC.kaulMajumdarS_violates_H_RT_via_IH'],
         'elimination_path': 'Out of Phase-6 scope (no holographic dual derived). RT is a QG conjecture outside AdS/CFT.',
         'source': 'Ryu–Takayanagi; Lewkowycz–Maldacena replica trick (AdS/CFT).',
         'risk': 'Empirically supported in AdS/CFT; research-grade conjecture in general QG. 4 substantive consumers (RT-vs-alternatives distinguishable).',

@@ -101,7 +101,7 @@
 - **Discharge path.** Out of Phase-6 scope (no holographic dual derived). RT is a QG conjecture outside AdS/CFT.
 - **Source.** Ryu–Takayanagi; Lewkowycz–Maldacena replica trick (AdS/CFT).
 - **Risk.** Empirically supported in AdS/CFT; research-grade conjecture in general QG. 4 substantive consumers (RT-vs-alternatives distinguishable).
-- **Consumers.** `SKEFTHawking.rt_entropy_pos`, `SKEFTHawking.rt_falsified_by_kaul_majumdar`, `SKEFTHawking.isolatedHorizon_violates_H_RT`, `SKEFTHawking.kaulMajumdarS_violates_H_RT_via_IH`
+- **Consumers.** `SKEFTHawking.RTCasiniHuertaBounds.rt_entropy_pos`, `SKEFTHawking.RTCasiniHuertaBounds.rt_falsified_by_kaul_majumdar`, `SKEFTHawking.RTReplicaTrickOnMTC.isolatedHorizon_violates_H_RT`, `SKEFTHawking.RTReplicaTrickOnMTC.kaulMajumdarS_violates_H_RT_via_IH`
 
 ### `H_RegimePartition`
 
@@ -245,7 +245,7 @@
 - **Source.** Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Disclosed in paper20 (papers/paper20_scalar_rung/paper_draft.tex L181, L368). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.
 - **Risk.** Low — the kinematic constraint √(μ²/λ) ≤ Λ_UV is a generic effective-field-theory consistency requirement (no super-UV condensates) and is expected to hold for any ScalarChannel that genuinely emerges from the tetrad gap-equation supercritical branch. The hypothesis is genuinely non-trivial (can fail for super-UV scalar channels) but is structurally aligned with EFT validity. The contrapositive `bridge_excludes_super_uv_vev` provides explicit falsifiability.
 - **Circularity.** None. The hypothesis cleanly separates the qualitative bifurcation-output identification (currently external) from the algebraic Mexican-hat consequences (proved in Lean). No circular dependency on any downstream theorem.
-- **Consumers.** `SKEFTHawking.mexican_hat_vev_under_supercritical_bridge`, `SKEFTHawking.bridge_excludes_super_uv_vev`
+- **Consumers.** `SKEFTHawking.ScalarRungInterpretation.mexican_hat_vev_under_supercritical_bridge`, `SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev`
 
 ### `H_SubstrateNearSMGFixedPoint`
 
