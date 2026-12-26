@@ -247062,8 +247062,8 @@
       "is_apex": false,
       "frontier_impact": 2,
       "dependent_theorems": [
-        "SKEFTHawking.mexican_hat_vev_under_supercritical_bridge",
-        "SKEFTHawking.bridge_excludes_super_uv_vev"
+        "SKEFTHawking.ScalarRungInterpretation.mexican_hat_vev_under_supercritical_bridge",
+        "SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev"
       ]
     },
     {
@@ -247098,10 +247098,10 @@
       "is_apex": false,
       "frontier_impact": 4,
       "dependent_theorems": [
-        "SKEFTHawking.rt_entropy_pos",
-        "SKEFTHawking.rt_falsified_by_kaul_majumdar",
-        "SKEFTHawking.isolatedHorizon_violates_H_RT",
-        "SKEFTHawking.kaulMajumdarS_violates_H_RT_via_IH"
+        "SKEFTHawking.RTCasiniHuertaBounds.rt_entropy_pos",
+        "SKEFTHawking.RTCasiniHuertaBounds.rt_falsified_by_kaul_majumdar",
+        "SKEFTHawking.RTReplicaTrickOnMTC.isolatedHorizon_violates_H_RT",
+        "SKEFTHawking.RTReplicaTrickOnMTC.kaulMajumdarS_violates_H_RT_via_IH"
       ]
     },
     {
@@ -247621,32 +247621,32 @@
     {
       "source": "hyp:H_ScalarChannelIsTetradBifurcationOutput",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.mexican_hat_vev_under_supercritical_bridge"
+      "target": "SKEFTHawking.ScalarRungInterpretation.mexican_hat_vev_under_supercritical_bridge"
     },
     {
       "source": "hyp:H_ScalarChannelIsTetradBifurcationOutput",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.bridge_excludes_super_uv_vev"
+      "target": "SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev"
     },
     {
       "source": "hyp:H_RT_Formula_Valid",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.rt_entropy_pos"
+      "target": "SKEFTHawking.RTCasiniHuertaBounds.rt_entropy_pos"
     },
     {
       "source": "hyp:H_RT_Formula_Valid",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.rt_falsified_by_kaul_majumdar"
+      "target": "SKEFTHawking.RTCasiniHuertaBounds.rt_falsified_by_kaul_majumdar"
     },
     {
       "source": "hyp:H_RT_Formula_Valid",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.isolatedHorizon_violates_H_RT"
+      "target": "SKEFTHawking.RTReplicaTrickOnMTC.isolatedHorizon_violates_H_RT"
     },
     {
       "source": "hyp:H_RT_Formula_Valid",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.kaulMajumdarS_violates_H_RT_via_IH"
+      "target": "SKEFTHawking.RTReplicaTrickOnMTC.kaulMajumdarS_violates_H_RT_via_IH"
     },
     {
       "source": "hyp:intFundamentalClass_eval_datum",
