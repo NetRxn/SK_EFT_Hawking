@@ -149,7 +149,7 @@ theorem classical_energy_stability_of_time_gradient {T : ℝ} (hT : 0 < T)
   intro t ht
   simpa only [Pi.mul_apply, Pi.sub_apply, intervalIntegral.integral_const_mul] using henergy t ht
 
-/-- Constant envelopes recover precisely the previous exponential coefficient. -/
+/-- Constant envelopes give the exponential coefficient of the constant-gradient theorem. -/
 theorem constant_integral_exponent (G t : ℝ) :
     2 * (∫ _ in 0..t, G) = (2*G)*t := by
   simp
@@ -198,7 +198,7 @@ theorem classical_energy_stability_affine {T : ℝ} (hT : 0 < T)
   intro t ht
   simpa only [affine_integral_exponent] using hh t ht
 
-/-- The prior constant-gradient PDE statement is an instance of the time-envelope theorem. -/
+/-- `classical_energy_stability_of_gradient_bound` is an instance of the time-envelope theorem. -/
 theorem classical_energy_stability_constant {T : ℝ} (hT : 0 < T)
     {u v : VelocityField} {p q : PressureField} {K : Set Space}
     (hu : ContDiffOn ℝ ∞ u (Comparison.slab 0 T))

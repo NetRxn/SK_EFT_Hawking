@@ -473,13 +473,14 @@ theorem streamVelocity_gradient_bound {T : ℝ} (hT : 0 ≤ T) :
 theorem streamForce_energy_pos : 0 < l2Sq streamForce 0 := by
   simpa [l2Sq,streamForce] using streamField_energy_pos
 
-/-- The genuine accelerating stream field consumes the global forced estimate. -/
+/-- The accelerating stream field, compared with rest, satisfies the global forced estimate
+with a constant `G` that bounds its gradient. -/
 theorem stream_witness_stability {T η : ℝ} (hT : 0 ≤ T) (hη : 0 < η) :
-    ∃ G : ℝ,0 ≤ G ∧ ∀ t ∈ Icc 0 T,
-      l2Sq streamVelocity t ≤ Real.exp ((2*G+η)*t) *
+    ∃ G : ℝ,0 ≤ G ∧ (∀ t ∈ Icc 0 T,∀ x,‖spatialDerivative streamVelocity t x‖ ≤ G) ∧
+      ∀ t ∈ Icc 0 T, l2Sq streamVelocity t ≤ Real.exp ((2*G+η)*t) *
         (η⁻¹*(∫ s in 0..t,Real.exp (-((2*G+η)*s))*l2Sq streamForce s)) := by
   obtain ⟨G,hG0,hG⟩ := streamVelocity_gradient_bound hT
-  refine ⟨G,hG0,?_⟩
+  refine ⟨G,hG0,hG,?_⟩
   have hs : ∀ r ∈ Icc 0 T,tsupport (fun x => (streamVelocity-0) (r,x)) ⊆ streamSupport := by
     intro r _; simpa only [sub_zero] using streamVelocity_support r
   have hdu : ∀ t ∈ Ioo 0 T,∀ x,spatialDivergence streamVelocity t x=0 :=

@@ -1,7 +1,9 @@
 import NavierStokes.R3.LocalizedDifferenceEnergy
 
 /-! Actual residual forcing in compactly weighted energy balances. No whole-space
-pressure recovery or unequal-force global stability is asserted. -/
+pressure recovery or unequal-force global stability is asserted.
+`forced_energy_balance` and its proof are adapted from `LocalizedDifferenceEnergy` in the vendored
+Apache-2.0 NavierStokes library; source and licence: docs/references/navier-stokes-uniqueness. -/
 noncomputable section
 open Set Filter MeasureTheory
 open scoped Topology BigOperators ContDiff InnerProductSpace
@@ -273,6 +275,7 @@ theorem acceleratingVelocity_nonzero_residual (c : Space) (hc : c ≠ 0) (t : �
   rw [acceleratingVelocity_residual]
   exact hc
 
+/-- With equal residuals the forced balance reduces to the library's `difference_energy_balance`. -/
 theorem equal_residual_balance_recovery {χ : Space → ℝ} {u v : VelocityField}
     {p q : PressureField} {t : ℝ}
     (hχ : ContDiff ℝ ∞ χ) (hcχ : HasCompactSupport χ)
