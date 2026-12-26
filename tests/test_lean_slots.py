@@ -687,9 +687,8 @@ def test_bearer_session_environment_exports_token(slot_repo) -> None:
     )
 
 
-def test_backend_pair_handoff_is_ordered_and_rolls_back(
-    downstream_repo, monkeypatch: pytest.MonkeyPatch
-) -> None:
+@pytest.fixture()
+def backend_pair(downstream_repo, monkeypatch: pytest.MonkeyPatch):
     controller, public_controller, _, _ = downstream_repo
     target = Supervisor(controller.inventory)
     counterpart = Supervisor(public_controller.inventory)
@@ -737,7 +736,11 @@ def test_backend_pair_handoff_is_ordered_and_rolls_back(
     monkeypatch.setattr(target, "_stop_backend_unlocked", stop_target)
     monkeypatch.setattr(counterpart, "_start_backend_unlocked", start_counterpart)
     monkeypatch.setattr(counterpart, "_stop_backend_unlocked", stop_counterpart)
+    return target, counterpart, running, events
 
+
+def test_backend_pair_handoff_is_ordered_and_rolls_back(backend_pair) -> None:
+    target, counterpart, running, events = backend_pair
     with target.activating_from(2, counterpart):
         assert not running["target"] and not running["counterpart"]
         events.append("cache-transition")
@@ -756,6 +759,80 @@ def test_backend_pair_handoff_is_ordered_and_rolls_back(
             raise RuntimeError("copy failed")
     assert events == ["proxy", "stop-counterpart", "start-counterpart"]
     assert not running["target"] and running["counterpart"]
+
+
+@pytest.mark.parametrize(
+    "policy, was_running, expected_events",
+    [
+        ("default", False, ["stop-target", "start-counterpart"]),
+        ("leased", False, ["stop-target"]),
+        ("default", True, []),
+        ("leased", True, ["stop-counterpart"]),
+    ],
+)
+def test_handback_uses_counterpart_idle_policy_before_lease_removal(
+    downstream_repo, backend_pair, policy, was_running, expected_events
+) -> None:
+    controller, _, _, _ = downstream_repo
+    target, counterpart, running, events = backend_pair
+    controller.acquire(2, client="codex", base_ref="main")
+    counterpart.inventory.raw["server"]["backend_policy"] = policy
+    # The outgoing lease masks even a default backend until handback succeeds.
+    assert not counterpart.inventory.backend_expected(2)
+    running.update(target=not was_running, counterpart=was_running)
+    target.restore_counterpart(2, counterpart)
+    assert events == expected_events
+    assert running == {"target": False, "counterpart": policy == "default"}
+    assert target.inventory.lease(2)["repo_role"] == target.inventory.repo_role
+
+
+@pytest.mark.parametrize("side", ["target", "counterpart"])
+@pytest.mark.parametrize("condition", ["stale", "foreign"])
+def test_handback_checks_both_owners_first(
+    downstream_repo, backend_pair, side, condition, monkeypatch
+) -> None:
+    controller, _, _, _ = downstream_repo
+    target, counterpart, running, events = backend_pair
+    controller.acquire(2, client="codex", base_ref="main")
+    lease = target.inventory.lease(2)
+    running.update(target=True, counterpart=False)
+    counterpart.inventory.raw["server"]["backend_policy"] = "leased"
+    endpoint = target if side == "target" else counterpart
+    if condition == "stale":
+        monkeypatch.setattr(endpoint, "process_state", lambda *_: "stale")
+    else:
+        def unknown(number):
+            raise SlotError("foreign owner")
+        monkeypatch.setattr(endpoint, "_assert_backend_owned_or_stopped", unknown)
+    with pytest.raises(SlotError, match=condition):
+        target.restore_counterpart(2, counterpart)
+    assert not events
+    assert running == {"target": True, "counterpart": False}
+    assert target.inventory.lease(2) == lease
+
+
+def test_handback_rolls_back_on_counterpart_start_failure(backend_pair, monkeypatch) -> None:
+    target, counterpart, running, events = backend_pair
+    running.update(target=True, counterpart=False)
+
+    def fail_start(number: int) -> None:
+        assert not running["target"]
+        raise SlotError("start failed")
+
+    monkeypatch.setattr(counterpart, "_start_backend_unlocked", fail_start)
+    with pytest.raises(SlotError, match="start failed"):
+        target.restore_counterpart(2, counterpart)
+    assert events == ["stop-target", "start-target"]
+    assert running == {"target": True, "counterpart": False}
+
+
+def test_handback_rejects_unknown_policy_before_stopping_target(backend_pair) -> None:
+    target, counterpart, running, events = backend_pair
+    running.update(target=True, counterpart=False)
+    counterpart.inventory.raw["server"]["backend_policy"] = "unknown"
+    with pytest.raises(SlotError, match="unsupported backend policy"):
+        target.restore_counterpart(2, counterpart)
+    assert not events
 
 
 def test_doctor_json_shape_is_stable(slot_repo) -> None:
