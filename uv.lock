@@ -2295,6 +2295,7 @@ mlx = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "h5py" },
     { name = "maturin" },
     { name = "playwright" },
 ]
@@ -2345,6 +2346,7 @@ provides-extras = ["hdf5", "fermion-bag", "jax-cpu", "gpu", "mlx", "rust", "mc-a
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "h5py", specifier = ">=3.16.0" },
     { name = "maturin", specifier = ">=1.12.6" },
     { name = "playwright", specifier = ">=1.50" },
 ]
