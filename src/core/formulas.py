@@ -6824,7 +6824,7 @@ def greybody_zero_freq(c_R, v):
     Profile-independent; follows from solving the Schwarzschild-time mode
     equation at ω=0 exactly and matching to asymptotic WKB forms
     (Anderson-Balbinot-Fabbri-Parentani, PRD 87). For the Dean graphene
-    nozzle with c_R ≈ c_s and v ≈ c_s near the horizon, Γ₀ ≈ 0.9994.
+    nozzle with c_R ≈ c_s and v ≈ c_s near the horizon, Γ₀ ≈ 0.99994.
 
     Note: 1D acoustic horizons have Γ₀ ≠ 0 even at ω=0 (unlike 4D
     Schwarzschild where Γ ∝ ω²). This is the "topological" reason the

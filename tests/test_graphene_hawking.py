@@ -2,7 +2,7 @@
 
 Tests cover:
 - Surface gravity and adiabaticity parameter
-- Dissipative correction negligibility (key finding: 11 orders below dispersive)
+- Dissipative correction, comparable to the dispersive one at the Dean device
 - Effective temperature with corrections
 - EFT validity bounds (D < 1)
 - Noise spectrum shape
