@@ -20,7 +20,7 @@ graphene Dirac fluid:
 - **Dirac-fluid acoustic metric** (`DiracFluidMetric.lean`)
 - **Dispersive + dissipative corrections** (`GrapheneHawking.lean`)
 - **KSS bound, Lorenz ratio, transport counting** (`DiracFluidSK.lean`)
-- **Noise-formula / shot-count predictions** (`GrapheneNoiseFormula.lean`)
+- **Noise formula and signal-to-background ratio** (`GrapheneNoiseFormula.lean`)
 - **Paper 16** draft (2026-04-16 shipment)
 
 None of these touch:
