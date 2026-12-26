@@ -58,6 +58,11 @@ copies of the internal vector in the degree-two site algebra:
     C = [[1,0,0,0],[0,1,0,0],[0,0,0,−1],[0,0,−1,0]],   det C = −1,
     ∫_x ε_ABCD V_a^A V_b^B V_c^C V_d^D = t ε_abcd,     t = −48.
 
+This basis is the explicit complex one (two meson and two diquark bilinears); the 16-site
+note uses a real Hermitian basis of the same four copies. `C` and the coefficient tensor
+transform together under that change of basis, so the combination `t² det C` and every
+weight in §4 are the same in both.
+
 `C` is symmetric, so the tail/head orientation of a link drops out. On a doubly anchored
 edge (two independent links between the same sites) every factor `1/16` becomes `1/8`.
 
@@ -164,8 +169,9 @@ four perfect matchings (König), so it has a spanning 2-factor.
 
        Σ_coverings N_G = Σ_(p₀) Σ_c ( Σ_h T(p₀, h)_c )² ≥ 0,
 
-   with a nonnegative contribution from every `p₀`. Keep only the `p₀` in which every line
-   of that axis has the same pattern: the lattice falls apart into `L/2` identical
+   with a nonnegative contribution from every `p₀`. Keep only the one `p₀` in which every
+   line of that axis has the same fixed pattern (a single uniform pattern is retained): the
+   lattice falls apart into `L/2` identical
    two-layer slabs, so the total is at least `S₁^(L/2)`, where `S₁` is the sum over the
    patterns of the remaining lines of one slab. The same argument in the next axis gives
    `S₁ ≥ S₂^(L/2)` and then `S₂ ≥ S₃^(L/2)`, `S₃ ≥ N_Q4^(L/2)`, where `S₂` and `S₃` are the
