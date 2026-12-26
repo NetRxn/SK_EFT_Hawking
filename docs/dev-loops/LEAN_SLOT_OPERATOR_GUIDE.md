@@ -224,6 +224,20 @@ An explicitly resolved quarantine may also be released by its owning session onc
 is clean and its HEAD is contained in the base. The controller never resets or deletes
 quarantined work.
 
+### Concurrent preparation
+
+Distinct owners can acquire free slots independently. The shared endpoint lifecycle
+serializes `prepare` through successful `ACTIVE` publication; the authoritative-build
+lock protects the primary cache while it is copied, and the integration lock prevents
+`absorb` from advancing primary during preparation. An `absorb` denied by the
+integration lock before mutation remains `READY_TO_ABSORB` for owner retry. If `prepare` reports
+`already locked` and `remains ACQUIRED`, the same lease owner retries `prepare`
+when the lock is released, rather than releasing or reacquiring the lease. A
+retry rechecks owner, clean contained worktree, base, paired dependency and build
+epoch. Do not dispatch until `ACTIVE`; the controller does not remove a competing
+lock, even when its owner metadata is not yet visible. A failure after admission
+and mutation remains fail-closed, not a contention retry.
+
 ### Dispatch preflight: confirm the live slot, not cached descriptions
 
 From the **assigned public primary checkout**, use its Python 3.14 environment,
