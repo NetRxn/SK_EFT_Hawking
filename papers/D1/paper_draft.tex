@@ -1499,12 +1499,10 @@ not as a theorem or a derivation of that law; nothing below rests on it.
 \subsection{The noise spectrum and the cancellation of $\sigma_Q$}
 \label{sec:gr-noise}
 
-The observable here is not a density correlation but the current noise. A
-horizon emitting into the fluid's collective modes emits, in an
-electronic fluid, into the current, and the Hawking contribution appears
-as an excess in the current-noise power spectral density,
+We model the electrical response to emission into the collective modes
+of the fluid as an excess in the current-noise power spectral density,
 \begin{equation}
-\Delta S_I(\omega) \;=\; 2\,\hbar\omega\,\sigma_Q\,\Gamma(\omega)\,
+\Delta S_I^{(2)}(\omega) \;=\; 2\,\hbar\omega\,\sigma_Q\,\Gamma(\omega)\,
 n_H(\omega),
 \label{eq:noise_psd}
 \end{equation}
@@ -1512,16 +1510,13 @@ where $\sigma_Q$ is the quantum-critical conductance, $\Gamma(\omega)$
 the greybody transmission factor, and
 $n_H(\omega) = [e^{\hbar\omega/k_B T_H} - 1]^{-1}$ the Hawking
 occupation evaluated with the corrected surface gravity of
-Sec.~\ref{sec:hierarchy}. Equation~\eqref{eq:noise_psd} is obtained in
-the underlying analysis~\cite{Roehm2026Wave16} by two routes independent
-of one another: a Callen--Welton fluctuation--dissipation calculation on
-the closed-time-path contour with the mode-resolved distribution
-function, and a B\"uttiker-type multichannel scattering calculation in
-which the Bogoliubov mixing at the horizon supplies the off-diagonal
-transmission amplitudes.
+Sec.~\ref{sec:hierarchy}. The superscript $(2)$ denotes a symmetrized
+two-sided PSD evaluated at positive frequency. The proposed device
+response~\cite{Roehm2026Wave16} is motivated by a Callen--Welton
+fluctuation--dissipation calculation and a multichannel scattering model
+with Bogoliubov mixing at the horizon. Both rely on a coupling between
+the modes and the measured electrical current.
 
-It is worth being precise about what the formal layer records here,
-because it is less than the preceding paragraph might suggest.
 Equation~\eqref{eq:noise_psd} is the definition
 \texttt{GrapheneNoiseFormula.hawkingNoisePSD}. The machine-checked
 statements about it are that it is positive when its inputs are
@@ -1531,14 +1526,21 @@ factor, so $\Gamma \leq 1$ gives an upper bound on the signal
 direction, since an upper bound on the signal is a lower bound on the
 integration time needed to see it; and that at $\Gamma = 1$ it reduces to
 $2\hbar\omega\,\sigma_Q n_H$ (\texttt{fdt\_consistency}), the excess over
-vacuum of the high-frequency limit of the fluctuation--dissipation form
+vacuum of the finite-frequency fluctuation--dissipation form
 $\hbar\omega \coth(\hbar\omega/2k_BT)\,\mathrm{Re}\,\sigma(\omega)$. That
-last statement is the definition evaluated at unit greybody factor. The
-agreement of the two derivation routes is established in the analysis and
-is \emph{not} a machine-checked proposition: no scattering-theoretic
-object appears anywhere in the formal development, and we do not claim
-that a proof assistant has certified the two calculations against each
-other. Two further statements in the same module record unit-exponent
+last statement follows directly from the definition. For one mode,
+\texttt{GrapheneSingleModeNoise} starts from the canonical harmonic oscillator with $q=\exp(-\beta\hbar\omega)$.
+A vacuum two-mode scattering input with
+$|\alpha|^2-|\beta_{\rm B}|^2=1$ and $|\beta_{\rm B}|^2=q|\alpha|^2$
+gives the same occupation $n=q/(1-q)$. In the symmetrized two-sided convention, write
+$C=\hbar\omega\,\mathrm{Re}\,\sigma$ for the vacuum reference. A receiver of
+power transmission $\Gamma$ with an independent vacuum port measures full noise
+$C(1+2\Gamma n)$ and excess $2C\Gamma n$. At $\Gamma=0$ the excess vanishes
+while $C$ remains. This comparison assumes the thermal mixing ratio and the
+receiver calibration; the multichannel graphene current vertices and their
+coupling to this receiver require a separate device calculation.
+
+Two further statements in \texttt{GrapheneNoiseFormula} record unit-exponent
 bookkeeping rather than physics: in (mass, length, time, current)
 exponents, $\hbar\omega$ contributes $(1,2,-2,0)$ and $\sigma_Q$
 contributes $(-1,-2,3,2)$, summing to
@@ -1549,25 +1551,20 @@ of a squared charge is not that of an energy
 the prefactor must carry units of action times frequency and not of
 charge squared.
 
-The background against which Eq.~\eqref{eq:noise_psd} must be measured is
-the Johnson--Nyquist noise of the same conductor,
-$S_{\rm JN} = 4 k_B T_e \,\sigma_Q$ (\texttt{johnsonNyquistPSD}), white
-in the hydrodynamic regime. The per-bin ratio is therefore
+A positive-frequency measurement folds the two frequency signs together.
+Its one-sided excess is $\Delta S_I^{(1)}=2\Delta S_I^{(2)}$ and its classical
+one-sided Johnson--Nyquist background is $S_{\rm JN}^{(1)}=4 k_B T_e\sigma_Q$
+(\texttt{johnsonNyquistPSD}). Their ratio is
 \begin{equation}
-\frac{\Delta S_I(\omega)}{S_{\rm JN}}
-\;=\;
-\frac{\hbar\omega\,\Gamma(\omega)\,n_H(\omega)}{2\,k_B T_e},
+\frac{\Delta S_I^{(1)}(\omega)}{S_{\rm JN}^{(1)}}
+=\frac{\hbar\omega\,\Gamma(\omega)\,n_H(\omega)}{k_B T_e}.
 \label{eq:snr_bin}
 \end{equation}
-which is \texttt{GrapheneNoiseFormula.snr\_sigma\_Q\_cancels}, and the
-conductance has disappeared from it. The companion
-\texttt{snr\_independent\_of\_sigma\_Q} says the same in the form that
-matters for an experimental proposal: the ratio computed with two
-different nonzero values of $\sigma_Q$ is the same number. Raising the
-conductance raises signal and background in the same proportion.
-
-This is why the feasibility estimate below is more robust than its
-inputs. The quantum-critical conductance is the least controlled quantity
+The two-sided excess over the two-sided background $2 k_B T_e\sigma_Q$
+gives the same ratio. The algebraic cancellation of conductance is
+\texttt{GrapheneNoiseFormula.snr\_sigma\_Q\_cancels}. It assumes
+the same nonzero conductance for both spectra.
+The quantum-critical conductance is the least controlled quantity
 in Eq.~\eqref{eq:noise_psd}: it is not a band-structure parameter, it is
 a property of the critical point, and extracting it from a real device
 requires disentangling it from disorder-driven and thermally-driven
@@ -1585,24 +1582,17 @@ $\mathcal{L}_{\rm WF} = (\pi^2/3)(k_B/e)^2
 and by nearly a factor of $300$ at low temperature. That violation is the
 signature that charge and heat decouple, which is what makes the
 transport quantum-critical rather than Fermi-liquid, and it is the regime
-in which Eq.~\eqref{eq:noise_psd} was derived.
+assumed in the proposed response of Eq.~\eqref{eq:noise_psd}.
 
-Two things must be said about how that measurement is used, and neither
-weakens the prediction. The devices of Ref.~\cite{Majumdar2025} are
+The devices of Ref.~\cite{Majumdar2025} are
 single layers of graphene encapsulated in hexagonal boron nitride,
 whereas the nozzle of Ref.~\cite{Geurs2025} is bilayer. Adopting
 $\sigma_Q \approx 4e^2/h$ and the associated Wiedemann--Franz violation
 for the bilayer nozzle is a cross-device modelling assumption, and it is
 labelled as one; it is not a measurement on the device the prediction is
-made for. And, this being the point of the cancellation, the
-Wiedemann--Franz violation does not validate Eq.~\eqref{eq:noise_psd},
-and is not offered as evidence that the noise prediction is right. What
-\texttt{snr\_sigma\_Q\_cancels} buys is narrower and more useful: the
-detectability of the signal is insensitive, exactly rather than
-approximately, to the one transport coefficient the Wiedemann--Franz
-measurement constrains. A factor-of-four error in $\sigma_Q$ would move
-the absolute noise floor by a factor of four and change the amplifier
-specification; it would not move Eq.~\eqref{eq:snr_bin} at all.
+made for. The conductance cancellation concerns the ideal ratio in
+Eq.~\eqref{eq:snr_bin}. A fourfold change in $\sigma_Q$ scales both
+absolute model spectra by four and can alter the amplifier requirements.
 
 \subsection{Detection at the Dean device}
 \label{sec:gr-detect}
@@ -1678,22 +1668,17 @@ transonic nozzle is very nearly a perfect emitter, in sharp contrast to
 four-dimensional Schwarzschild, where $\Gamma \propto \omega^2$ at low
 frequency.
 
-With $\sigma_Q \approx 4e^2/h = 1.55\times10^{-4}$~S, the
-Johnson--Nyquist floor is
-$S_{\rm JN} \approx 1.3\times10^{-24}~\mathrm{A^2/Hz}$, and the Hawking
-excess peaks near $10^{-26}~\mathrm{A^2/Hz}$ at $50$~GHz, about two
-orders of magnitude below it. The signal is therefore not separated from
-the background by amplitude. It is separated by shape, and
-Eq.~\eqref{eq:snr_bin} says how much shape there is: at
-$\hbar\omega \ll k_B T_H$ the occupation tends to $k_B T_H/\hbar\omega$
-and the per-bin ratio flattens to
+At the adopted $\sigma_Q \approx 4e^2/h = 1.55\times10^{-4}$~S,
+Table~\ref{tab:dean-nozzle} gives the one-sided Johnson--Nyquist floor.
+For the leading Planck occupation, $\hbar\omega n_H\to k_BT_H$, so
 \begin{equation}
-\frac{\Delta S_I}{S_{\rm JN}} \;\longrightarrow\;
-\frac{\Gamma_0\,T_H}{2\,T_e} \;\approx\; 8\times10^{-3},
+\frac{\Delta S_I^{(1)}}{S_{\rm JN}^{(1)}} \;\longrightarrow\;
+\frac{\Gamma_0\,T_H}{T_e} \;\approx\; 1.62\times10^{-2}.
 \end{equation}
-a fixed fractional excess persisting up to $\omega_H$ and
-Boltzmann-suppressed above it, against a background flat everywhere.
-Figure~\ref{fig:snr} shows the ratio across the band.
+Figure~\ref{fig:snr} evaluates the modified occupation specified in its
+caption. The largest sampled excess occurs at $0.51$~GHz.
+Table~\ref{tab:dean-nozzle} gives its spectral density and its ratio
+to the thermal floor.
 
 \begin{figure}[t]
 \centering
@@ -1706,40 +1691,26 @@ $n_{\rm noise}$. Transmission includes an adopted frequency roll-off.
 The ideal thermal reference in Table~\ref{tab:dean-nozzle} uses the
 adopted electron temperature and $\sigma_Q\approx 4e^2/h$. The annotation
 gives the separate leading low-frequency limit
-$\Gamma_0 T_H/(2T_e)$. Device sensitivity requires measured
+$\Gamma_0 T_H/T_e$. Device sensitivity requires measured
 transmission, detector response and background noise.}
 \label{fig:snr}
 \end{figure}
 
-A radiometric measurement converts that fractional excess into an
-integration time. For a single bin of width $\Delta f$ the standard
-scaling gives $t = 1/(\mathrm{SNR}_{\rm bin}^2 \Delta f)$, so a bin of
-$1$~GHz at a per-bin ratio of $8\times10^{-3}$ reaches unit
-signal-to-noise in tens of microseconds, and combining the roughly $300$
-independent bins across the band shortens it further. A shape-aware
-correlation analysis, which fits the Planckian profile of the excess
-against the white background rather than integrating bin by bin, is the
-estimate quoted for the experiment: it reaches unit cumulative
-signal-to-noise in of order a minute at these parameters.
-% TODO: the "of order a minute" figure is a downstream estimate from the
-% shape-aware correlation analysis and is not the output of the canonical
-% bandwidth-cumulative radiometer computation, which returns a far
-% shorter time at the same parameters; the chain from one to the other
-% is not reproduced here.
-Either way the conclusion is the same and is the practically important
-one: at this device the measurement is limited by systematics, not by
-statistics. The greybody monotonicity theorem makes that robust in the
-safe direction, since it converts any overestimate of $\Gamma$ into an
-underestimate of the required time; even a hypothetical
-$\Gamma \sim 10^{-2}$, two orders below Eq.~\eqref{eq:gamma0}, leaves the
-statistical requirement inside a second.
+An ideal radiometer with independent bins of width $\Delta f$ reaches
+unit signal-to-noise after $t=[\Delta f\sum_i r_i^2]^{-1}$, where
+$r_i$ is the modeled excess-to-background ratio. A single $1$~GHz bin
+at the leading low-frequency ratio gives $3.8~\mu\mathrm{s}$. On the
+figure's $300$-point grid ($0.51$ to $507$~GHz, spacing $1.69$~GHz),
+the corrected spectrum gives $1.60~\mu\mathrm{s}$ in the best bin and
+$33.1$~ns when all sampled bins contribute independently. These are
+ideal statistical estimates. An exposure forecast requires a measured
+transfer function, amplifier noise and bin covariance.
 
-What limits the measurement instead is calibration. The dominant
-device-specific uncertainty is the frequency dependence of the greybody
+A device-specific uncertainty is the frequency dependence of the greybody
 factor near the first transverse channel, where
 Eq.~\eqref{eq:band_sep} holds by a factor of $4.4$ rather than by orders
 of magnitude and where the evanescent term of Eq.~\eqref{eq:quasi1d} is
-largest; an in-situ determination of $\Gamma(\omega)$ across
+largest. An in-situ determination of $\Gamma(\omega)$ across
 $[0,4\omega_H]$ would remove it. Below that sit the amplifier noise
 temperature, a few kelvin for cryogenic microwave amplifiers and so a few
 per cent of an effective noise floor set by $T_e = 150$~K, but which
@@ -1747,14 +1718,11 @@ would dominate if the ambient temperature were reduced toward $T_H$; the
 low-frequency contact noise at the bottom of the band; and the
 possibility of non-Gaussian fluctuations near the critical point, which
 would invalidate the bin-independence assumed by the radiometer scaling.
-None of these is affected by the value of $\sigma_Q$. The falsifiable
-content is the profile itself: across
-$\omega/\omega_H \in [0.5,4]$ the shape of $\Delta S_I(\omega)$ fixes
-$T_H$ and its prefactor fixes $\sigma_Q$ independently, so a measured
-profile inconsistent with Eq.~\eqref{eq:noise_psd} at the predicted
-$T_{\rm eff}$ falsifies the framework of
-Secs.~\ref{sec:eft} to~\ref{sec:wkb} on this platform rather than merely
-adjusting a parameter within it. The device-specific version of this
+An independently calibrated transmission and readout would allow a
+test of the predicted spectrum across $\omega/\omega_H \in [0.5,4]$.
+Frequency-dependent gain or transmission can otherwise change its
+shape, and an unknown gain is degenerate with $\sigma_Q$ in its
+amplitude. The device-specific version of this
 prediction is developed in the companion letter~\cite{Roehm2026E2}.
 
 \section{Exciton-polariton microcavities}

@@ -6,58 +6,50 @@ import SKEFTHawking.GrapheneHawking
 
 ## Physical Content
 
-The Hawking-induced excess current noise at a bilayer-graphene de Laval
-nozzle, derived from both Keldysh FDT and Landauer–Büttiker with
-Bogoliubov mixing:
+For a single mode at positive frequency, the modeled two-sided symmetrized
+current-noise PSD in excess of vacuum is
 
-    ΔS_I(ω) = 2 ℏω σ_Q Γ(ω) n_H(ω)
+    ΔS_I⁽²⁾(ω) = 2 ℏω σ_Q Γ(ω) n_H(ω).
 
-where σ_Q is the quantum-critical conductance, Γ is the greybody
-transmission factor, and n_H = 1/(exp(ℏω/k_BT_H) - 1) is the Hawking
-occupation number.
+Here σ_Q is the conductance, Γ is the power transmission and n_H is the
+incident mode occupation. The product of energy and conductance has units
+A²/Hz. Folding the two-sided spectrum onto positive frequencies doubles it.
+The per-bin ratio compares this one-sided excess with the one-sided classical
+Johnson–Nyquist background at the ambient temperature.
 
-Units: [J] × [S] × [1] × [1] = [A²·s] = [A²/Hz]
-
-The previously used prefactor (2e²/π) was dimensionally wrong — it
-has units [C²], not [J·s]. The error is an inadvertent substitution
-ℏ → e²/π, introducing an extraneous conductance quantum 2e²/h.
-
-Two independent derivation routes give the same result:
-1. Keldysh: Callen–Welton FDT with mode-resolved distribution F_u(ω)
-2. Landauer: Büttiker multichannel formula + Bogoliubov mixing
-   (Anantram–Datta structural template, PRB 53, 16390)
-
-This is a genuinely new result — no previous paper has published the
-Landauer–Büttiker noise formula for electronic analog Hawking radiation.
+`GrapheneSingleModeNoise.transmitted_excess` relates this expression to a
+thermal oscillator and a two-mode bosonic Bogoliubov source with a passive
+vacuum loss port. Applying this model to a graphene device requires a mode
+identification, a conductance calibration and a transmission model. Historically,
+multichannel Landauer–Büttiker noise and the Anantram–Datta scattering
+formalism motivated the comparison. The theorem below concerns the specified
+single-mode signal and background.
 
 ## References
 
 - Blanter & Büttiker, Phys. Rep. 336, 1 (2000) — quantum noise review
 - Anantram & Datta, PRB 53, 16390 (1996) — Bogoliubov-de Gennes noise
 - Callen & Welton, Phys. Rev. 83, 34 (1951) — FDT
-- Lit-Search/Phase-5w/5w-landauer-buttiker-noise.md — full derivation
+- Lit-Search/Phase-5w/5w-landauer-buttiker-noise.md — multichannel research note
 -/
 
 namespace SKEFTHawking.GrapheneNoiseFormula
 
 /-! ## Definitions -/
 
-/-- Hawking noise PSD: ΔS_I = 2 ℏω σ_Q Γ n_H.
-
-    All inputs are dimensionless real numbers representing the
-    magnitudes of the physical quantities. Dimensional consistency
-    is proved separately (grapheneNoisePSD_dimensional). -/
+/-- Two-sided symmetrized excess current-noise PSD for one mode, in A²/Hz
+when the inputs are expressed in SI units. -/
 noncomputable def hawkingNoisePSD (hbar_omega sigma_Q greybody n_H : ℝ) : ℝ :=
   2 * hbar_omega * sigma_Q * greybody * n_H
 
-/-- Johnson-Nyquist thermal noise: S_JN = 4 k_B T σ_Q. -/
+/-- One-sided classical Johnson–Nyquist current-noise PSD at ambient temperature. -/
 noncomputable def johnsonNyquistPSD (kB_T sigma_Q : ℝ) : ℝ :=
   4 * kB_T * sigma_Q
 
-/-- Signal-to-noise ratio per frequency bin: SNR = S_H / S_JN. -/
+/-- Positive-frequency PSD ratio after folding the signal to the one-sided convention. -/
 noncomputable def snrPerBin (hbar_omega sigma_Q greybody n_H kB_T : ℝ) : ℝ :=
-  hawkingNoisePSD hbar_omega sigma_Q greybody n_H /
-  johnsonNyquistPSD kB_T sigma_Q
+  2 * hawkingNoisePSD hbar_omega sigma_Q greybody n_H /
+    johnsonNyquistPSD kB_T sigma_Q
 
 /-! ## Positivity and Monotonicity -/
 
@@ -74,12 +66,8 @@ theorem johnsonNyquistPSD_pos (kB_T sigma_Q : ℝ)
     0 < johnsonNyquistPSD kB_T sigma_Q := by
   unfold johnsonNyquistPSD; positivity
 
-/-- The greybody factor bounds the Hawking noise from above:
-    Γ ≤ 1 ⟹ S_H ≤ S_H(Γ=1).
-
-    This means using Γ=1 (step-horizon approximation) gives an
-    upper bound on the signal, and thus a LOWER bound on the
-    integration time needed for detection. -/
+/-- Unit transmission bounds the modeled excess from above at fixed
+positive energy, conductance and incident occupation. -/
 theorem hawkingNoisePSD_greybody_mono (hbar_omega sigma_Q greybody n_H : ℝ)
     (ho : 0 < hbar_omega) (hs : 0 < sigma_Q) (hn : 0 < n_H)
     (hg1 : greybody ≤ 1) :
@@ -92,19 +80,17 @@ theorem hawkingNoisePSD_greybody_mono (hbar_omega sigma_Q greybody n_H : ℝ)
 
 /-! ## SNR Structure -/
 
-/-- The SNR simplifies to ℏω Γ n_H / (2 k_BT) when σ_Q cancels. -/
+/-- The SNR simplifies to ℏω Γ n_H / (k_BT) when σ_Q cancels. -/
 theorem snr_sigma_Q_cancels (hbar_omega sigma_Q greybody n_H kB_T : ℝ)
     (hs : sigma_Q ≠ 0) (ht : kB_T ≠ 0) :
     snrPerBin hbar_omega sigma_Q greybody n_H kB_T =
-    (hbar_omega * greybody * n_H) / (2 * kB_T) := by
+    (hbar_omega * greybody * n_H) / kB_T := by
   unfold snrPerBin hawkingNoisePSD johnsonNyquistPSD
   field_simp
   ring
 
-/-- The SNR is independent of σ_Q: changing the conductance changes
-    both signal and noise proportionally. This means the formula's
-    prediction for DETECTION FEASIBILITY is robust against uncertainty
-    in σ_Q — only T_H/T_ambient and Γ matter. -/
+/-- At fixed frequency, transmission, occupation and ambient temperature,
+a common nonzero conductance cancels from the modeled per-bin PSD ratio. -/
 theorem snr_independent_of_sigma_Q (hbar_omega sigma_Q1 sigma_Q2 greybody n_H kB_T : ℝ)
     (hs1 : sigma_Q1 ≠ 0) (hs2 : sigma_Q2 ≠ 0) (ht : kB_T ≠ 0) :
     snrPerBin hbar_omega sigma_Q1 greybody n_H kB_T =
@@ -157,21 +143,12 @@ theorem old_prefactor_wrong_dimensions :
 
 /-! ## FDT Consistency
 
-At thermal equilibrium with T = T_H, the Hawking noise should reduce
-to the Callen-Welton fluctuation-dissipation theorem result:
+For unit transmission the thermal two-sided symmetrized PSD has a vacuum
+contribution ℏω σ_Q and a thermal excess 2 ℏω σ_Q n_H. The high-temperature
+limit of the full two-sided PSD is 2 k_B T σ_Q, corresponding to the
+one-sided classical background 4 k_B T σ_Q. -/
 
-  S_FDT(ω) = ℏω coth(ℏω/2k_BT) Re σ(ω)
-
-In the high-T (ℏω ≪ k_BT) limit: coth(x) ≈ 1/x + x/3,
-  S_FDT → 2k_BT σ_Q (Johnson-Nyquist)
-
-In the Hawking (ℏω ≫ k_BT_H) limit: coth(x) ≈ 1 + 2n_B(x),
-  S_FDT → ℏω σ_Q (1 + 2n_H) → 2ℏω σ_Q n_H (excess over vacuum)
-
-This matches our formula with Γ = 1. -/
-
-/-- The Hawking excess equals the high-frequency FDT limit (Γ=1):
-    S_Hawking = 2ℏω σ_Q n_H = (coth-limit excess) × σ_Q. -/
+/-- At unit transmission the modeled excess retains the full incident occupation. -/
 theorem fdt_consistency (hbar_omega sigma_Q n_H : ℝ) :
     hawkingNoisePSD hbar_omega sigma_Q 1 n_H =
     2 * hbar_omega * sigma_Q * n_H := by

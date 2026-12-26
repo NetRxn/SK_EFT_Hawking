@@ -65,7 +65,9 @@ def _dean_nozzle_rows() -> list[dict[str, str]]:
         (r"Sum at $\omega_H$", f"{100 * total:.2f}" + r"\%"),
         (r"Sum at $\omega_H$ with doubled $\ell_{ee}$",
          f"{100 * quasi1d_correction_bound(*envelope_args, 2 * mean_free_path):.2f}" + r"\%"),
-        (r"$S_{\rm JN}$ (ideal thermal reference)", fmt_sci_latex(spectrum.S_thermal[0]) + r" A$^2$/Hz"),
+        (r"$S_{\rm JN}$ (one-sided thermal reference)", fmt_sci_latex(spectrum.S_thermal[0]) + r" A$^2$/Hz"),
+        (r"Peak sampled excess (one-sided)", fmt_sci_latex(max(spectrum.S_hawking)) + r" A$^2$/Hz"),
+        (r"Peak sampled excess / thermal", fmt_sci_latex(spectrum.peak_snr)),
     )
     return [dict(quantity=label, value=value) for label, value in rows]
 

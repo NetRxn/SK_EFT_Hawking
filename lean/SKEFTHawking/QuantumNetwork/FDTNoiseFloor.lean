@@ -12,7 +12,8 @@ assembled from the shipped fluctuation-dissipation substrate:
   current-noise PSD of a linear device at finite positive temperature/conductance is strictly
   positive — it can never be noiseless. The floor rises monotonically with temperature
   (`johnsonNyquistPSD_mono_temp`) and conductance (`johnsonNyquistPSD_mono_conductance`).
-* **Worked operating points** — `fdt_noise_floor_detector` (thermal floor + Hawking excess, strict)
+* **Worked operating points** — `fdt_noise_floor_detector` (one-sided thermal floor plus
+  the Hawking excess folded onto positive frequencies, strictly above the floor)
   and `fdt_noise_floor_amplifier` (Caves quantum-limited added noise `≥ ℏω/2`).
 * **Rare-event tail (LDP) companion** — `fdt_rare_event_tail`: the linear-response large-deviation
   rate function `linearResponseRateFunction β σ² W = (W − βσ²/2)²/(2σ²)` is *strictly positive* for
@@ -54,15 +55,14 @@ theorem fdt_noise_floor_bound {kB_T sigma_Q S_total : ℝ}
   have hpos := johnsonNyquistPSD_pos kB_T sigma_Q hT hσ
   exact ⟨hpos, lt_of_lt_of_le hpos hfloor⟩
 
-/-- **Worked detector operating point.** A linear detector measuring an analog-Hawking signal sees
-total noise = Johnson–Nyquist thermal floor + Hawking excess, which *strictly* exceeds the thermal
-floor (the excess is strictly positive). -/
+/-- **Worked detector operating point.** At positive frequency, folding the two-sided
+symmetrized Hawking excess doubles it. Adding this one-sided excess to the one-sided
+Johnson–Nyquist floor gives a strictly larger current-noise PSD. -/
 theorem fdt_noise_floor_detector {kB_T sigma_Q hbar_omega greybody n_H : ℝ}
     (hσ : 0 < sigma_Q) (hω : 0 < hbar_omega) (hg : 0 < greybody) (hn : 0 < n_H) :
     johnsonNyquistPSD kB_T sigma_Q
-      < johnsonNyquistPSD kB_T sigma_Q + hawkingNoisePSD hbar_omega sigma_Q greybody n_H := by
-  have := hawkingNoisePSD_pos hbar_omega sigma_Q greybody n_H hω hσ hg hn
-  linarith
+      < johnsonNyquistPSD kB_T sigma_Q + 2 * hawkingNoisePSD hbar_omega sigma_Q greybody n_H :=
+  lt_add_of_pos_right _ (mul_pos two_pos (hawkingNoisePSD_pos _ _ _ _ hω hσ hg hn))
 
 /-- **Worked amplifier operating point (quantum limit).** A phase-insensitive linear amplifier adds
 at least a half-quantum of noise (Caves' bound `A ≥ ℏω/2 > 0`), so its total output noise sits
