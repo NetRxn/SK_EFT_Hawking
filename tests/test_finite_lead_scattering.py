@@ -12,8 +12,13 @@ def test_exact_controls_pass(capsys):
 
 
 def test_flux_identity_needs_a_hermitian_device():
+    device, coupling = Matrix([[-I]]), Matrix([[1, 1]])
     with pytest.raises(AssertionError):
-        lead.model(0, Matrix([[I]]), Matrix([[1, 1]]))
+        lead.model(0, device, coupling)
+    # The argument is 2i, so the energy is nonsingular and the lossless flux balance itself fails.
+    green = (-device + I * coupling * coupling.H / 2).inv()
+    scatter = eye(2) - I * coupling.H * green * coupling
+    assert eye(2) - scatter.H * scatter == Matrix.ones(2) / 2
 
 
 def test_singular_energy_is_refused():
