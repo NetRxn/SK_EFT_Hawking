@@ -135,8 +135,33 @@ theorem pairing_synthesis (c d : Index → ℂ) :
   simp_rw [eigenvector_pairing]
   simp [mul_ite, mul_comm, mul_left_comm]
 
+theorem synthesis_transfer (c : Index → ℂ) :
+    transfer (synthesis c) = synthesis (fun i => (eigenvalue i : ℂ) * c i) := by
+  simp only [synthesis, LinearMap.coe_mk, AddHom.coe_mk, map_sum, map_smul, actual_eigenvector, smul_smul]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [mul_comm]
+
 theorem scalar_coefficient (X : Mat) : coefficients X 0 = X.trace/3 := by
   simp [coefficients, Matrix.trace, Fin.sum_univ_succ]
   ring
+
+theorem tracezero_eigenvalue_bound (i : Index) (hi : i ≠ 0) : eigenvalue i ≤ 9/10 := by
+  fin_cases i <;> norm_num [eigenvalue, Matrix.cons_val_two, Matrix.cons_val_three,
+    Matrix.cons_val_four, vec6_last] at *
+
+theorem eigenvector_norm_sq (i : Index) : hsNorm (eigenvector i)^2 = eigenNormSq i := by
+  have h := eigenvector_pairing i i
+  rw [pairing_self, ite_eq_left rfl] at h
+  exact Complex.ofReal_injective h
+
+theorem eigenvector_nonzero (i : Index) : eigenvector i ≠ 0 := by
+  intro h
+  have hn := eigenvector_norm_sq i
+  rw [h] at hn
+  have hz : hsNorm (0 : Mat) = 0 := by simp [hsNorm]
+  rw [hz] at hn
+  have hp := eigenNormSq_positive i
+  nlinarith
 
 end SKEFTHawking.QuantumNetwork.FiniteQutritAveragedMixing

@@ -64,6 +64,9 @@ theorem escape_prefix_state :
 def effect : Index → Mat := ![projector 0, projector 1, projector 2,
   projector 3, projector 4, escape]
 
+theorem effect_old (j : Setting) : effect j.castSucc = projector j := by
+  fin_cases j <;> rfl
+
 theorem effect_symmetric (i : Index) : (effect i).IsSymm := by
   fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
     norm_num [effect, projector, escape_matrix, Matrix.transpose_apply, Fin.ext_iff, Fin.reduceFinMk, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, vec6_last]
@@ -90,10 +93,26 @@ theorem symmetricMatrix_mem (c : Index → ℂ) : symmetricMatrix c ∈ symmetri
   ext a b
   fin_cases a <;> fin_cases b <;> rfl
 
+theorem outcome_symmetric (j : Setting) (a : Fin 2) : (outcomeOperator j a).IsSymm := by
+  have hp : (projector j).IsSymm := by
+    rw [← effect_old j]
+    exact effect_symmetric _
+  unfold outcomeOperator
+  split_ifs
+  · exact hp
+  · exact Matrix.isSymm_one.sub hp
+
 def systemBranch (j : Setting) (a : Fin 2) : Mat →ₗ[ℂ] Mat where
   toFun X := outcomeOperator j a * X * outcomeOperator j a
   map_add' X Y := by simp only [Matrix.mul_add, Matrix.add_mul]
   map_smul' c X := by simp
+
+theorem branch_invariant (j : Setting) (a : Fin 2) {X : Mat}
+    (hX : X ∈ symmetricCarrier) : systemBranch j a X ∈ symmetricCarrier := by
+  change (outcomeOperator j a * X * outcomeOperator j a).transpose = _
+  rw [Matrix.transpose_mul, Matrix.transpose_mul, (outcome_symmetric j a).eq,
+    hX.eq]
+  simp only [systemBranch, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mul_assoc]
 
 def systemRun : (w : List Setting) → History 2 w.length → Mat → Mat
   | [], _, X => X
@@ -306,5 +325,14 @@ theorem integerKernel_det : integerKernel.det = 524288 := by
 theorem commonCut_det : commonCut.probability.det = 1/23328 := by
   rw [commonCut_table_eq, Matrix.det_smul, integerKernel_det]
   norm_num
+
+theorem commonCut_rank_complex : (commonCut.probability.map Complex.ofReal).rank = 6 := by
+  have hd : (commonCut.probability.map Complex.ofReal).det = 1/23328 := by
+    change (Complex.ofRealHom.mapMatrix commonCut.probability).det = _
+    rw [← Complex.ofRealHom.map_det, commonCut_det]
+    norm_num
+  have hu : IsUnit (commonCut.probability.map Complex.ofReal) :=
+    (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr (by rw [hd]; norm_num))
+  simpa using Matrix.rank_of_isUnit _ hu
 
 end SKEFTHawking.QuantumNetwork.FiniteQutritInvariantCarrier

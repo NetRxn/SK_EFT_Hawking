@@ -106,13 +106,41 @@ theorem transfer_one : transfer 1 = 1 := by
   ext i j
   simp [Matrix.ofNat_apply, Matrix.one_apply, Matrix.smul_apply, smul_eq_mul]
 
+theorem transfer_invariant {X : Mat} (hX : X ∈ symmetricCarrier) :
+    transfer X ∈ symmetricCarrier := by
+  rw [transfer_apply]
+  apply Submodule.smul_mem
+  apply Submodule.sum_mem
+  intro j _
+  exact (branch_invariant j 0 hX).add (branch_invariant j 1 hX)
+
+def restricted : symmetricCarrier →ₗ[ℂ] symmetricCarrier where
+  toFun X := ⟨transfer X, transfer_invariant X.property⟩
+  map_add' X Y := Subtype.ext (transfer.map_add X Y)
+  map_smul' c X := Subtype.ext (transfer.map_smul c X)
+
+/-- Conjugation through the existing genuine kernel quotient. -/
+def quotientTransfer : FeatureSpace →ₗ[ℂ] FeatureSpace :=
+  U.symm.toLinearMap.comp (restricted.comp U.toLinearMap)
+
+theorem U_transfer (q : FeatureSpace) : (U (quotientTransfer q) : Mat) = transfer (U q) := by
+  change (U (U.symm (restricted (U q))) : Mat) = _
+  rw [U.apply_symm_apply]
+  rfl
+
 /-- Actual weighted Hilbert-Schmidt pairing, with no coordinate norm convention. -/
 def pairing (X Y : Mat) : ℂ := ⟪operatorEmbedding X, operatorEmbedding Y⟫_ℂ
+
+def hsNorm (X : Mat) : ℝ := ‖operatorEmbedding X‖
 
 theorem pairing_trace (X Y : Mat) : pairing X Y = (Xᴴ * Y).trace / 3 :=
   operatorEmbedding_inner X Y
 
 variable (E : Type*) [Fintype E] [DecidableEq E]
+
+theorem pairing_self (X : Mat) : pairing X X = (hsNorm X ^ 2 : ℝ) := by
+  rw [Complex.ofReal_pow]
+  exact inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (operatorEmbedding X)
 
 def iterate : ℕ → Mat →ₗ[ℂ] Mat
   | 0 => LinearMap.id
@@ -122,6 +150,18 @@ theorem iterate_trace (n : ℕ) (X : Mat) : (iterate n X).trace = X.trace := by
   induction n generalizing X with
   | zero => rfl
   | succ n ih => exact (ih (transfer X)).trans (transfer_trace X)
+
+def quotientIterate : ℕ → FeatureSpace →ₗ[ℂ] FeatureSpace
+  | 0 => LinearMap.id
+  | n+1 => (quotientIterate n).comp quotientTransfer
+
+theorem U_iterate (n : ℕ) (q : FeatureSpace) :
+    (U (quotientIterate n q) : Mat) = iterate n (U q) := by
+  induction n generalizing q with
+  | zero => rfl
+  | succ n ih =>
+    change (U (quotientIterate n (quotientTransfer q)) : Mat) = iterate n (transfer (U q))
+    rw [ih, U_transfer]
 
 def amplified : Matrix (Q × E) (Q × E) ℂ →ₗ[ℂ] Matrix (Q × E) (Q × E) ℂ where
   toFun := krausMap (fun k => krausOperator k ⊗ₖ (1 : Matrix E E ℂ))
