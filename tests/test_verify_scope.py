@@ -244,6 +244,76 @@ def test_uncertain_or_shared_constants_keep_broad_coverage(repo, capsys, new):
     assert all(t in out for t in ("tests/e2e ", "notebook_exec", "paper_latex_compiles"))
 
 
+_HYP = _BASE + "HYPOTHESIS_REGISTRY: dict[str, dict] = {'h': {'status': 'proposed'}}\n"
+
+
+@pytest.mark.parametrize("new, narrow", [
+    (_HYP.replace("proposed", "discharged"), True),
+    (_HYP.replace("proposed", "discharged").replace("42", "43"), False),
+    (_HYP.replace("'h'", "'renamed'"), False),
+    (_HYP.replace("}}\n", "}, 'new': {'status': 'proposed'}}\n"), False),
+    (_HYP.replace("'proposed'", "status()"), False),
+    (_HYP + "HYPOTHESIS_REGISTRY = {}\n", False),
+    (_HYP + "HYPOTHESIS_REGISTRY = {'h': {'status': 'discharged'}}\n", False),
+    (_HYP.replace("'fork_id': 'first'}}", "'fork_id': 'first'}, 'next': {'fork_id': 'next'}}")
+     .replace("proposed", "discharged"), True),
+])
+def test_hypothesis_status_edit_stays_on_the_proof_route(repo, capsys, new, narrow):
+    path = _constants_branch(repo)
+    git(repo, "switch", "-q", "main")
+    path.write_text(_HYP)
+    git(repo, "commit", "-qam", "hypotheses")
+    git(repo, "switch", "-qC", "proof")
+    path.write_text(new)
+    git(repo, "commit", "-qam", "edit")
+    assert verify_scope.main(["--merge-gate", "--plan"]) == 0
+    out = capsys.readouterr().out
+    for target in ("tests/e2e", "paper_latex_compiles", "notebook_exec"):
+        assert (target in out) != narrow
+    if narrow:
+        for target in ("--atlas", "tracked_hypotheses_fresh", "tracked_hypothesis_ledger",
+                       "tests/test_substrate_integrity_gates.py", "tests/test_d5_lean_substrate.py",
+                       "tests/test_graph_integrity.py", "nogo_substrate_integrity",
+                       "scripts/gen_kernel_nogos_module.py --check"):
+            assert target in out
+
+
+def test_reordered_hypotheses_keep_broad_coverage(repo):
+    path = _constants_branch(repo)
+    first, second = "'h': {'status': 'proposed'}", "'k': {'status': 'proposed'}"
+    path.write_text(_BASE + f"HYPOTHESIS_REGISTRY = {{{first}, {second}}}\n")
+    git(repo, "commit", "-qam", "two")
+    git(repo, "tag", "two")
+    path.write_text(_BASE + f"HYPOTHESIS_REGISTRY = {{{second}, {first}}}\n")
+    path.write_text(path.read_text().replace("proposed", "discharged", 1))
+    git(repo, "commit", "-qam", "reordered")
+    assert verify_scope._proof_constants_only(["src/core/constants.py"], "two", "HEAD") is None
+
+
+def test_rendered_hypotheses_document_selects_its_checks():
+    args = merge_commands("docs/PERMANENT_TRACKED_HYPOTHESES.md")
+    assert {"tracked_hypotheses_fresh", "tracked_hypothesis_ledger"} <= set(args)
+    assert not any(a.startswith("tests/e2e") or a in {"notebook_exec", "paper_latex_compiles"}
+                   for a in args)
+
+
+def test_live_registry_edit_is_recognized(repo):
+    """The narrow route must read the production file, not only the fixture's shape."""
+    live = (Path(__file__).resolve().parents[1] / "src/core/constants.py").read_text()
+    path = _constants_branch(repo)
+    git(repo, "switch", "-q", "main")
+    path.write_text(live)
+    git(repo, "commit", "-qam", "live")
+    git(repo, "tag", "live")
+    start = live.index("\nHYPOTHESIS_REGISTRY")
+    cut = live.index("'status': '", start) + len("'status': '")
+    for source, route in ((live[:cut] + "edited " + live[cut:], "hypotheses"),
+                          (live + "\nSCIENTIFIC = 1\n", None)):
+        path.write_text(source)
+        git(repo, "commit", "-qam", "edit")
+        assert verify_scope._proof_constants_only(["src/core/constants.py"], "live", "HEAD") == route
+
+
 def test_proof_metadata_does_not_hide_staged_scientific_change(repo, capsys):
     path = _constants_branch(repo)
     path.write_text(_ADDED.replace("42", "43"))
