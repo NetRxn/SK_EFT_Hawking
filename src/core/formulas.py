@@ -12733,7 +12733,8 @@ def memory_history_approximation(*, inputs, retentions, initial, cutoff, referen
     Arbitrary quantum inputs are covered by the theorem; this exact executable
     example restricts initial/reference states to diagonal Bernoulli laws.
 
-    Lean: SKEFTHawking.QuantumNetwork.FiniteMemoryCoarseGraining.suffix_prediction_bound
+    Lean: SKEFTHawking.QuantumNetwork.FiniteMemoryCoarseGraining.suffix_prediction_bound,
+          SKEFTHawking.QuantumNetwork.FiniteMemoryCoarseGraining.suffix_predictor_lower_bound
     Aristotle: manual
     Bound is the product of suffix retentions; worst-case suffix-only prediction
     error is at least half that product for arbitrary orthogonal memories at the

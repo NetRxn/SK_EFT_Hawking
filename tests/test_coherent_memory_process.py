@@ -29,3 +29,9 @@ def test_independent_amplitude_paths(c,s):
 @pytest.mark.parametrize('c,s',[(True,0),(.6,.8),(1,1),('3/5',F(4,5))])
 def test_invalid_coefficients(c,s):
     with pytest.raises((TypeError,ValueError)):coherent_memory_process(c=c,s=s)
+
+@pytest.mark.parametrize('c,s',[(F(3,5),F(4,5)),(F(5,13),F(-12,13))])
+def test_first_step_coherence_has_the_unitary_sign(c,s):
+    # U|10> = c|10> - i*s|01>, so the <01|rho|10> entry is -i*s*c.
+    state=coherent_memory_process(c=c,s=s)['uninterrupted']['branches'][(0,)]['state']
+    assert state[1][2]==(0,-s*c) and state[2][1]==(0,s*c)

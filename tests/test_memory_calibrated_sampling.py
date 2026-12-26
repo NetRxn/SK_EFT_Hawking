@@ -73,3 +73,22 @@ def test_worst_coverage_power_arithmetic():
     r=certify(groups=g,alpha=F(1,64))
     assert r['memoryless_bound']==F(247,1024)
     assert F(635,2048)-r['memoryless_bound']-F(4,64)==F(13,2048)>0
+
+def test_dominant_false_positive_reversed_gap_and_unequal_radii():
+    # Every ordering is opposite to the reviewed example: a > b, main0 > main1.
+    g=example()
+    g['false_positive']['count']=1600
+    g['main0'].update(count=6430,radius=F(1,32));g['main1']['count']=80
+    r=certify(groups=g,alpha=F(1,64))
+    assert r['false_positive_upper']==F(7,256) and r['false_negative_upper']==F(3,256)
+    assert r['readout_bias_bound']==F(7,256)
+    assert r['memoryless_bound']==F(44,256)-F(1,1024)+2*F(7,256)
+    assert r['empirical_gap']==F(635,2048)
+    assert r['rejection_threshold']==r['memoryless_bound']+F(1,32)+F(1,64)
+
+def test_upper_limits_are_capped_at_one():
+    g=example()
+    g['false_positive']['count']=g['reset0']['count']=g['reset1']['count']=81920
+    r=certify(groups=g,alpha=F(1,64))
+    assert r['false_positive_upper']==r['readout_bias_bound']==1
+    assert r['eps0']==r['eps1']==1 and r['memoryless_bound']==3
