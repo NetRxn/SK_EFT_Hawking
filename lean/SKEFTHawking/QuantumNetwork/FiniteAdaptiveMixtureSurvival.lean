@@ -6,8 +6,8 @@ import SKEFTHawking.QuantumNetwork.FiniteAdaptiveMapPerturbation
 At each layer the evolution and the instrument are replaced independently, with
 probabilities `p` and `q`. All four terms are kept, both cross terms included.
 The noisy tree contains the ideal tree with weight `∏ (1-p)(1-q)` and a positive
-remainder. This bounds the error on changed inputs, and the noisy feedback
-family attains the bound at every depth.
+remainder. This bounds the error on changed inputs. A noisy feedback family with
+readout noise alone and equal inputs attains the bound at every depth.
 -/
 
 namespace SKEFTHawking.QuantumNetwork.FiniteAdaptiveMixtureSurvival
@@ -361,7 +361,7 @@ theorem feedback_changed_input (p : ℝ) (hp : 0≤p) (hp1 : p≤1) (m : ℕ)
   simpa only [feedback_survival] using
     pairedMixture_changed_input Qubit Qubit 2 (feedback_paired p hp hp1 m) hX hY
 
-/-- Exact accepted adaptive dynamics saturate the newly derived generic bound. -/
+/-- The survival bound is attained at every depth by readout noise alone, on equal inputs. -/
 theorem feedback_survival_sharp (p : ℝ) (hp : 0≤p) (hp1 : p≤1) (m : ℕ) :
     outputDistance Qubit Qubit 2 (idealFeedback m) (noisyFeedback p hp hp1 m)
       correlatedInput correlatedInput =

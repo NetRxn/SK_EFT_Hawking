@@ -1,7 +1,7 @@
 import SKEFTHawking.QuantumNetwork.FiniteQutritAveragedTransfer
 
 /-!
-# Exact complex spectrum on the least reachable symmetric carrier
+# Exact complex spectrum on the symmetric carrier
 
 The coordinate metric comes from trace(XᴴY)/3. The eigenvectors and their
 spanning coefficients below are derived for every complex symmetric matrix.

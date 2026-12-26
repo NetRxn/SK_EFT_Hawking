@@ -1026,18 +1026,21 @@ frontier + `validate.py --check nogo_substrate_integrity`) and the prose
    backing: `paired_order`, `doubled_charge`, `paired_spin`
 
 65. `qutrit-euclidean-interpolation-preserves-physical-cone` [counterexample]
-   The actual six-feature Euclidean half-step preserves the inherited physical qutrit positive cone. The
-   physical trace-one input feature 1 retains trace one but acquires a negative diagonal entry. No positive
-   ambient linear extension agrees with this half-step on every feature. This does not exclude arbitrary
-   ambient nonselfadjoint CPTP embeddings.
+   The six-feature Euclidean half-step preserves the physical qutrit positive cone. False. The physical
+   trace-one input feature 1 keeps trace one but acquires a negative diagonal entry, and no positive
+   complex-linear map on the full matrix algebra agrees with this half-step on every feature.
+   SCOPE LIMIT — Covers this half-step and its linear extensions. It does not by itself exclude other square
+   roots of the transfer on the full algebra. The separate entry
+   qutrit_transfer_admits_positive_homogeneous_semigroup excludes those.
    backing: `physical_input`, `half_not_physical`, `half_trace_one`, `no_positive_extension`
 
 66. `qutrit-transfer-positive-homogeneous-semigroup` [counterexample]
-   The actual normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is
-   time one of a homogeneous positive system semigroup. Both claims are false on the full complex matrix
-   algebra: all signed roots are excluded without assuming trace preservation, self-adjointness or feature
-   invariance. The actual transfer remains unital and CPTP. Time-dependent CPTP paths, discrete iteration
-   and retained-environment constructions are outside this no-go.
+   The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one
+   of a homogeneous positive system semigroup. False on the full complex matrix algebra. All signed roots
+   are excluded, without assuming trace preservation, self-adjointness or feature invariance. The transfer
+   itself is unital and CPTP.
+   SCOPE LIMIT — Excludes homogeneous evolution of the system alone. Time-dependent CPTP paths, discrete
+   iteration and retained-environment constructions are not excluded.
    backing: `no_ambient_positive_square_root`, `no_ambient_CP_square_root`, `no_ambient_positive_semigroup`, `no_ambient_CPTP_semigroup`, `actual_channel_nonvacuity`
 
 -/
@@ -1598,31 +1601,31 @@ alias nogo_doubled_charge := SKEFTHawking.Spin10.Exterior.doubled_charge
 /-- NO-GO [`spin4-doubled-paired-hypercharge`] — do NOT re-derive. FALSE: A permutation of the five mode pairs makes all four doubled vector turns commute with catalogue hypercharge on the even exterior space. Backing refutation: `SKEFTHawking.Spin10.Exterior.Charge.paired_spin`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_paired_spin := SKEFTHawking.Spin10.Exterior.Charge.paired_spin
 
-/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The actual six-feature Euclidean half-step preserves the inherited physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.physical_input`. -/
+/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The six-feature Euclidean half-step preserves the physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.physical_input`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_physical_input := SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.physical_input
 
-/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The actual six-feature Euclidean half-step preserves the inherited physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_not_physical`. -/
+/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The six-feature Euclidean half-step preserves the physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_not_physical`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_half_not_physical := SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_not_physical
 
-/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The actual six-feature Euclidean half-step preserves the inherited physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_trace_one`. -/
+/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The six-feature Euclidean half-step preserves the physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_trace_one`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_half_trace_one := SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.half_trace_one
 
-/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The actual six-feature Euclidean half-step preserves the inherited physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.no_positive_extension`. -/
+/-- NO-GO [`qutrit-euclidean-interpolation-preserves-physical-cone`] — do NOT re-derive. FALSE: The six-feature Euclidean half-step preserves the physical qutrit positive cone. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.no_positive_extension`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_no_positive_extension := SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction.no_positive_extension
 
-/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The actual normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_square_root`. -/
+/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_square_root`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_no_ambient_positive_square_root := SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_square_root
 
-/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The actual normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CP_square_root`. -/
+/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CP_square_root`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_no_ambient_CP_square_root := SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CP_square_root
 
-/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The actual normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_semigroup`. -/
+/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_semigroup`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_no_ambient_positive_semigroup := SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_positive_semigroup
 
-/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The actual normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CPTP_semigroup`. -/
+/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CPTP_semigroup`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_no_ambient_CPTP_semigroup := SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.no_ambient_CPTP_semigroup
 
-/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The actual normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.actual_channel_nonvacuity`. -/
+/-- NO-GO [`qutrit-transfer-positive-homogeneous-semigroup`] — do NOT re-derive. FALSE: The normalized ten-Kraus qutrit transfer has a complex-linear PSD-preserving square root, or is time one of a homogeneous positive system semigroup. Backing refutation: `SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.actual_channel_nonvacuity`. ⚠ SCOPE-LIMITED — read the SCOPE LIMIT for this fork in the module docstring before citing it; it supports LESS than the headline suggests. -/
 alias nogo_actual_channel_nonvacuity := SKEFTHawking.QuantumNetwork.FiniteQutritAmbientRootObstruction.actual_channel_nonvacuity
 
 end SKEFTHawking.KernelNoGos

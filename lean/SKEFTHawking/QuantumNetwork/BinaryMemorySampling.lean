@@ -223,7 +223,7 @@ theorem power {n₀ n₁ : ℕ} {q₀ q₁ ρ₀ ρ₁ B : ℝ}
 
 open FiniteMemoryProcess Matrix
 
-/-- Actual Born probability of the accepted retained-environment trajectory. -/
+/-- Born probability of the retained-environment trajectory. -/
 noncomputable def partialMean (b : Qubit) : ℝ :=
   systemProbability 1 (partialRetainedRun (1 / 2) (1 / 4)
     (Matrix.kronecker (basisState b) (basisState 0)))
@@ -246,8 +246,8 @@ theorem partial_parameters :
   rw [h₀, h₁.1, hε₀, h₁.2.2]
   norm_num
 
-/-- The accepted physical model is detected with probability at least 63/64.
-The means and reset allowance are the actual trajectories, not free numeric parameters. -/
+/-- The partial-interaction model is detected with probability at least 63/64.
+The means and reset allowance are computed from the model, not free parameters. -/
 theorem partial_model_power
     (T₀ : BoundedTrials μ 4096 (partialMean 0))
     (T₁ : BoundedTrials μ 4096 (partialMean 1)) :
@@ -269,7 +269,7 @@ theorem partial_test_false_positive {q₀ q₁ : ℝ}
   norm_num [failureBound] at h
   exact h
 
-/-- The concrete power statement also satisfies the requested confidence gate. -/
+/-- The concrete power statement also satisfies the confidence condition. -/
 theorem partial_model_certified_power
     (T₀ : BoundedTrials μ 4096 (partialMean 0))
     (T₁ : BoundedTrials μ 4096 (partialMean 1)) :

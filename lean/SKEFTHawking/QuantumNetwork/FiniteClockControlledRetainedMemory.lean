@@ -353,7 +353,7 @@ theorem branches_trace {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t : ℝ) (Z : FullMat 
     (∑ k : Fin 22, ((step F ω ℏ t hℏ).branch S F 22 k Z).trace) = Z.trace :=
   Step.sum_trace S F 22 _ Z
 
-private theorem traceNorm_real_smul {D : Type*} [Fintype D] [DecidableEq D]
+theorem traceNorm_real_smul {D : Type*} [Fintype D] [DecidableEq D]
     (c : ℝ) (X : Matrix D D ℂ) : traceNorm ((c:ℂ) • X) = |c| * traceNorm X := by
   by_cases hc : 0 ≤ c
   · rw [traceNorm_smul_nonneg hc, abs_of_nonneg hc]
@@ -361,11 +361,11 @@ private theorem traceNorm_real_smul {D : Type*} [Fintype D] [DecidableEq D]
     have he : (c:ℂ) • X = -(((-c:ℝ):ℂ) • X) := by simp
     rw [he, traceNorm_neg, traceNorm_smul_nonneg hn, abs_of_neg (lt_of_not_ge hc)]
 
-theorem branch_difference_norm {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ) (a : A) (i : Fin 11)
-    {Z : FullMat F} (hZ : Z.PosSemidef) :
+theorem branch_difference_norm_frequency {ℏ ℏ' : ℝ} (hℏ : ℏ ≠ 0) (hℏ' : ℏ' ≠ 0)
+    (ω ω' t s : ℝ) (a : A) (i : Fin 11) {Z : FullMat F} (hZ : Z.PosSemidef) :
     traceNorm ((step F ω ℏ t hℏ).branch S F 22 (outcomeEquiv (a,i)) Z -
-      (step F ω ℏ s hℏ).branch S F 22 (outcomeEquiv (a,i)) Z) =
-      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s| *
+      (step F ω' ℏ' s hℏ').branch S F 22 (outcomeEquiv (a,i)) Z) =
+      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω' s| *
         (dataBranch F a i (handTrace F Z)).trace.re := by
   rw [branch_action, branch_action, ← sub_smul, ← Complex.ofReal_sub, traceNorm_real_smul]
   rw [traceNorm_posSemidef (insert_positive F
@@ -374,21 +374,35 @@ theorem branch_difference_norm {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ) (a 
   congr 1
   fin_cases a <;> simp [FiniteClockHandReadout.mass, abs_sub_comm]
 
+theorem stepDistance_frequency_exact {ℏ ℏ' : ℝ} (hℏ : ℏ ≠ 0) (hℏ' : ℏ' ≠ 0)
+    (ω ω' t s : ℝ) {Z : FullMat F} (hZ : Z.PosSemidef) :
+    FiniteAdaptiveMapPerturbation.stepDistance S F 22 (step F ω ℏ t hℏ) (step F ω' ℏ' s hℏ') Z =
+      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω' s| * Z.trace.re := by
+  unfold FiniteAdaptiveMapPerturbation.stepDistance
+  rw [← outcomeEquiv.sum_comp]
+  simp only [Fintype.sum_prod_type, branch_difference_norm_frequency F hℏ hℏ' ω ω' t s _ _ hZ,
+    ← Finset.mul_sum, ← Complex.re_sum, dataBranch_sum_trace, handTrace_trace, Fin.sum_univ_two]
+  norm_num [Complex.mul_re]
+  ring
+
+theorem branch_difference_norm {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ) (a : A) (i : Fin 11)
+    {Z : FullMat F} (hZ : Z.PosSemidef) :
+    traceNorm ((step F ω ℏ t hℏ).branch S F 22 (outcomeEquiv (a,i)) Z -
+      (step F ω ℏ s hℏ).branch S F 22 (outcomeEquiv (a,i)) Z) =
+      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s| *
+        (dataBranch F a i (handTrace F Z)).trace.re :=
+  branch_difference_norm_frequency F hℏ hℏ ω ω t s a i hZ
+
 /-- With a fresh hand, two durations separate one step by the difference of their hand
 probabilities times the input mass. -/
 theorem stepDistance_exact {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ)
     {Z : FullMat F} (hZ : Z.PosSemidef) :
     FiniteAdaptiveMapPerturbation.stepDistance S F 22 (step F ω ℏ t hℏ) (step F ω ℏ s hℏ) Z =
-      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s| * Z.trace.re := by
-  unfold FiniteAdaptiveMapPerturbation.stepDistance
-  rw [← outcomeEquiv.sum_comp]
-  simp only [Fintype.sum_prod_type, branch_difference_norm F hℏ ω t s _ _ hZ,
-    ← Finset.mul_sum, ← Complex.re_sum, dataBranch_sum_trace, handTrace_trace, Fin.sum_univ_two]
-  norm_num [Complex.mul_re]
-  ring
+      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s| * Z.trace.re :=
+  stepDistance_frequency_exact F hℏ hℏ ω ω t s hZ
 
 /-- The one-step error bound for a fresh hand, attained by `stepDistance_exact`. -/
-theorem localError_exact {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ) :
+theorem localError_hand {ℏ : ℝ} (hℏ : ℏ ≠ 0) (ω t s : ℝ) :
     FiniteAdaptiveMapPerturbation.LocalError S F 22 (step F ω ℏ t hℏ) (step F ω ℏ s hℏ)
       |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω s| := by
   refine ⟨abs_nonneg _, fun Z hZ => ?_⟩
@@ -420,7 +434,7 @@ theorem policy_pairedErrors {ω ℏ : ℝ} (hℏ : ℏ ≠ 0) {n : ℕ} {P Q : P
   | done => exact .done
   | @node n t s P Q e es hb hlen hn ih =>
     apply FiniteAdaptiveMapPerturbation.PairedErrors.node
-    · have hl := localError_exact F hℏ ω t s
+    · have hl := localError_hand F hℏ ω t s
       exact ⟨(abs_nonneg _).trans hb, fun Z hZ => (hl.2 Z hZ).trans hb⟩
     · exact hlen
     · exact ih
@@ -563,30 +577,6 @@ theorem keep_reduced_records {ω ℏ : ℝ} (hω : ω ≠ 0) (hℏ : ℏ ≠ 0) 
     handTrace F (∑ h, run S F 22 (keepTree F ω ℏ hℏ (n+1)) h Z) =
       FiniteQutritRetainedClock.amplifiedJointIterate F (n+1) (handTrace F Z) := by
   rw [keep_all_records F hω hℏ, handTrace_insert, FiniteClockHandReadout.Q_trace, one_smul]
-
-theorem branch_difference_norm_frequency {ℏ ℏ' : ℝ} (hℏ : ℏ ≠ 0) (hℏ' : ℏ' ≠ 0)
-    (ω ω' t s : ℝ) (a : A) (i : Fin 11) {Z : FullMat F} (hZ : Z.PosSemidef) :
-    traceNorm ((step F ω ℏ t hℏ).branch S F 22 (outcomeEquiv (a,i)) Z -
-      (step F ω' ℏ' s hℏ').branch S F 22 (outcomeEquiv (a,i)) Z) =
-      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω' s| *
-        (dataBranch F a i (handTrace F Z)).trace.re := by
-  rw [branch_action, branch_action, ← sub_smul, ← Complex.ofReal_sub, traceNorm_real_smul]
-  rw [traceNorm_posSemidef (insert_positive F
-    (dataBranch_positive F a i (handTrace_positive F hZ)) (FiniteClockHandReadout.Q_density a).1)]
-  rw [insert_trace, FiniteClockHandReadout.Q_trace, mul_one]
-  congr 1
-  fin_cases a <;> simp [FiniteClockHandReadout.mass, abs_sub_comm]
-
-theorem stepDistance_frequency_exact {ℏ ℏ' : ℝ} (hℏ : ℏ ≠ 0) (hℏ' : ℏ' ≠ 0)
-    (ω ω' t s : ℝ) {Z : FullMat F} (hZ : Z.PosSemidef) :
-    FiniteAdaptiveMapPerturbation.stepDistance S F 22 (step F ω ℏ t hℏ) (step F ω' ℏ' s hℏ') Z =
-      |FiniteClockHandReadout.p ω t-FiniteClockHandReadout.p ω' s| * Z.trace.re := by
-  unfold FiniteAdaptiveMapPerturbation.stepDistance
-  rw [← outcomeEquiv.sum_comp]
-  simp only [Fintype.sum_prod_type, branch_difference_norm_frequency F hℏ hℏ' ω ω' t s _ _ hZ,
-    ← Finset.mul_sum, ← Complex.re_sum, dataBranch_sum_trace, handTrace_trace, Fin.sum_univ_two]
-  norm_num [Complex.mul_re]
-  ring
 
 /-- The one-step error in terms of the errors in frequency and duration. -/
 theorem localError_frequency_duration {ω ℏ ℏ' : ℝ} (hω : 0 ≤ ω)

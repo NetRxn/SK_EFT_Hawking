@@ -10,7 +10,9 @@ and by no shorter circuit. The lower bound is `shallow_traceDist_gt`.
 
 The hypotheses matter. A correlated input needs no layer (`correlated_empty_guard`), and a single
 unrestricted four-wire channel prepares the state in one step (`preparation_density_action`) but is
-not a layer (`preparation_not_layer`).
+not a layer (`preparation_not_layer`). The channels in a layer are independent. With shared
+randomness one layer is enough: mix resetting every wire to zero with resetting every wire to one.
+The constant 1/10 is a lower bound and is not claimed to be optimal.
 -/
 noncomputable section
 open scoped BigOperators ComplexOrder MatrixOrder
@@ -72,7 +74,7 @@ theorem forward_normalized (g : A ≃ A) :
 end Permutation
 
 /-- Only the named target changes, by xor with the named control.
-The local channel requires unitarity; no special-unitary membership is asserted. -/
+The local channel needs only unitarity. -/
 def cnotMap {W : Type*} [DecidableEq W] (control target : W) (x : W → Bool) : W → Bool :=
   Function.update x target (xor (x target) (x control))
 
@@ -535,25 +537,6 @@ theorem preparation_enumeration_not_layer (e : Fin 32 ≃ PreparationIndex) :
   refine ⟨L, fun X => ?_⟩
   rw [hL, preparation_enumeration_action, preparation_action]
 
-
-theorem first_pair_exhausts (w : firstPartition.Fiber 0) :
-    w = ⟨0, rfl⟩ ∨ w = ⟨1, rfl⟩ := by
-  revert w
-  decide
-
-theorem second_pair_exhausts (j : Fin secondPartition.blocks) (w : secondPartition.Fiber j) :
-    w = secondControl j ∨ w = secondTarget j := by
-  revert w j
-  decide
-
-theorem first_idle (j : Fin firstLayer.partition.blocks) (hj : j ≠ (0 : Fin 3))
-    (a : Fin (firstLayer.count j)) : firstLayer.operator j a = 1 := by
-  fin_cases j
-  · exact (hj rfl).elim
-  all_goals
-    ext x y
-    simp [firstLayer, permutationLayer, firstLocal, forward, Matrix.one_apply]
-    rfl
 
 
 end SKEFTHawking.QuantumNetwork.FiniteLocalChannelDepthWitness

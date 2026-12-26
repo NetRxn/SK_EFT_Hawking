@@ -5,9 +5,9 @@ import SKEFTHawking.QuantumNetwork.FiniteQutritFractionalObstruction
 
 The full complex matrix algebra has nine eigenvectors, with repeated eigenvalues
 in the off-diagonal sectors. Only the three simple diagonal eigenlines are used
-to exclude every signed positive root. The conclusion concerns homogeneous
+to exclude every complex-linear, positivity-preserving root. The conclusion concerns homogeneous
 same-system semigroups; time-dependent paths and retained-environment dilations
-are outside its scope. Integer Kraus histories retain their physical meaning.
+are outside its scope.
 -/
 
 noncomputable section
