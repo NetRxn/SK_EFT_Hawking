@@ -65,7 +65,9 @@ def _dean_nozzle_rows() -> list[dict[str, str]]:
         (r"Sum at $\omega_H$", f"{100 * total:.2f}" + r"\%"),
         (r"Sum at $\omega_H$ with doubled $\ell_{ee}$",
          f"{100 * quasi1d_correction_bound(*envelope_args, 2 * mean_free_path):.2f}" + r"\%"),
-        (r"$S_{\rm JN}$ (ideal thermal reference)", fmt_sci_latex(spectrum.S_thermal[0]) + r" A$^2$/Hz"),
+        (r"$S_{\rm JN}$ (one-sided thermal reference)", fmt_sci_latex(spectrum.S_thermal[0]) + r" A$^2$/Hz"),
+        (r"Peak sampled excess (one-sided)", fmt_sci_latex(max(spectrum.S_hawking)) + r" A$^2$/Hz"),
+        (r"Peak sampled excess / thermal", fmt_sci_latex(spectrum.peak_snr)),
     )
     return [dict(quantity=label, value=value) for label, value in rows]
 
@@ -134,6 +136,8 @@ _STATUS_ROWS = (
     (r"\texttt{snr\_sigma\_Q\_cancels}", r"\ref{sec:gr-noise}", 'derived'),
     (r"\texttt{snr\_independent\_of\_sigma\_Q}", r"\ref{sec:gr-noise}", 'derived'),
     (r"\texttt{fdt\_consistency}", r"\ref{sec:gr-noise}", 'definitional'),
+    (r"\texttt{thermalPSD\_eq\_planck}", r"\ref{sec:gr-noise}", 'derived'),
+    (r"\texttt{transmitted\_excess}, \texttt{full\_noise\_offset}", r"\ref{sec:gr-noise}", 'conditional'),
     (r"\texttt{dean\_lowest\_channel\_above\_four\_omega\_H}", r"\ref{sec:gr-detect}", 'derived'),
     (r"\texttt{attenuation\_ge\_one}, \texttt{\_mono\_Gamma}", r"\ref{sec:pol-scope}", 'derived'),
     (r"\texttt{attenuation\_eq\_one\_at\_zero\_decay}", r"\ref{sec:pol-scope}", 'definitional'),
