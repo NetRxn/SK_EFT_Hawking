@@ -293,11 +293,16 @@ class Inventory:
             raise SlotError("paired_dependency.path_from_primary_lean must be relative")
         return (self.repo_root / "lean" / relative).resolve()
 
-    def backend_expected(self, number: int) -> bool:
-        """Whether this inventory should own the heavy backend right now."""
+    def idle_backend_expected(self) -> bool:
+        """Whether this inventory should own an unleased slot's heavy backend."""
         policy = str(self.raw.get("server", {}).get("backend_policy", "default"))
         if policy not in {"default", "leased"}:
             raise SlotError(f"unsupported backend policy: {policy!r}")
+        return policy == "default"
+
+    def backend_expected(self, number: int) -> bool:
+        """Whether this inventory should own the heavy backend right now."""
+        idle = self.idle_backend_expected()
         lease = self.lease(number, required=False)
         if lease is not None:
             if lease.get("repo_role") != self.repo_role:
@@ -310,8 +315,7 @@ class Inventory:
                 "REWARMING",
             }:
                 return True
-            return policy == "default"
-        return policy == "default"
+        return idle
 
     def lease(self, number: int, *, required: bool = True) -> dict[str, Any] | None:
         path = self.lease_path(number)

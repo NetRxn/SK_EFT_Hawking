@@ -426,18 +426,30 @@ class Supervisor:
                 raise
 
     def restore_counterpart(self, number: int, counterpart: "Supervisor") -> None:
-        """Return one leased slot to its default paired backend without overlap."""
+        """Apply the paired inventory's idle policy while release can still roll back."""
         if counterpart.inventory.state_root != self.inventory.state_root:
             raise SlotError(
                 "counterpart supervisors must share one runtime state directory"
             )
         with self.lifecycle():
+            # The outgoing lease stays in place until handback succeeds, so
+            # backend_expected(number) would suppress even a default backend.
+            expected = counterpart.inventory.idle_backend_expected()
+            for owner in (self, counterpart):
+                if owner.process_state("backend", number) == "stale":
+                    raise SlotError(
+                        f"stale {owner.inventory.repo_role} backend for wt{number}"
+                    )
+                owner._assert_backend_owned_or_stopped(number)
             target_was_running = self._running("backend", number)
             if target_was_running:
                 self._stop_backend_unlocked(number)
             try:
-                if not counterpart._running("backend", number):
+                running = counterpart._running("backend", number)
+                if expected and not running:
                     counterpart._start_backend_unlocked(number)
+                elif not expected and running:
+                    counterpart._stop_backend_unlocked(number)
             except Exception:
                 if target_was_running and not self._running("backend", number):
                     self._start_backend_unlocked(number)
