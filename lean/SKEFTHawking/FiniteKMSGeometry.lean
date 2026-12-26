@@ -7,8 +7,8 @@ features `Q A Q`. Every kernel equal to a form kernel is positive, and its recon
 space is identified with the span of its observables by a coordinate map whose statement
 uses no norm on matrices. A state map and a Heisenberg map that intertwine through
 `Γ A = R A R` are symmetric for the form, and a Heisenberg map preserving the observables
-acts on the reconstructed space. For an observable commuting with the root the form
-reduces to the tracial `tr (B ρ Aᴴ)`. -/
+acts on the reconstructed space. For an observable commuting with the square root `R` the
+form reduces to the tracial `tr (B ρ Aᴴ)`. -/
 
 noncomputable section
 open Matrix
@@ -113,7 +113,9 @@ def featureEquiv : Matrix n n ℂ ≃ₗ[ℂ] Matrix n n ℂ :=
   LinearEquiv.ofLinearMap S.feature S.unfeature
     (LinearMap.ext fun A => S.feature_unfeature A) (LinearMap.ext fun A => S.unfeature_feature A)
 
-theorem feature_injective : Function.Injective S.feature := S.featureEquiv.injective
+omit [DecidableEq n] in
+theorem feature_injective : Function.Injective S.feature := by
+  classical exact S.featureEquiv.injective
 
 /-- The symmetric form of the state. -/
 def form (A B : Matrix n n ℂ) : ℂ := (B * S.R * Aᴴ * S.R).trace
@@ -133,19 +135,23 @@ omit [DecidableEq n] in
 theorem form_add_right (A B C : Matrix n n ℂ) : S.form A (B + C) = S.form A B + S.form A C := by
   simp [form, Matrix.add_mul]
 
+omit [DecidableEq n] in
 theorem form_smul_right (c : ℂ) (A B : Matrix n n ℂ) : S.form A (c • B) = c * S.form A B := by
-  simp [form]
+  simp only [form, Matrix.smul_mul, trace_smul, smul_eq_mul]
 
 omit [DecidableEq n] in
 theorem form_add_left (A B C : Matrix n n ℂ) : S.form (A + B) C = S.form A C + S.form B C := by
   simp [form, Matrix.mul_add, Matrix.add_mul]
 
+omit [DecidableEq n] in
 theorem form_smul_left (c : ℂ) (A B : Matrix n n ℂ) :
     S.form (c • A) B = conj c * S.form A B := by
-  simp [form]
+  simp only [form, conjTranspose_smul, Matrix.mul_smul, Matrix.smul_mul, trace_smul,
+    smul_eq_mul, RCLike.star_def]
 
 omit [DecidableEq n] in
-/-- For an observable commuting with the root the form is the tracial one. -/
+/-- For an observable commuting with the square root `R` of the state the form is the
+tracial one. -/
 theorem form_of_commute {A : Matrix n n ℂ} (hA : Commute S.R A) (B : Matrix n n ℂ) :
     S.form A B = (B * S.rho * Aᴴ).trace := by
   have hA' : S.R * Aᴴ = Aᴴ * S.R := by
@@ -177,7 +183,12 @@ theorem span_feature {ι : Type*} (M : ι → Matrix n n ℂ) :
 end Root
 
 /-! The Hilbert–Schmidt structure on square matrices, as scoped instances. Opening the
-namespace installs the norm `‖A‖² = tr (A Aᴴ)`; statements outside it do not depend on it. -/
+namespace installs the norm `‖A‖² = tr (A Aᴴ)` for algebraic and inner-product use; its
+topology is not definitionally the entrywise one, so continuity lemmas for matrices do not
+apply under it. The bridge lemmas `inner_feature`, `formKernel_eq_gram`,
+`feature_coordinates` and `insertedKernel_eq_twisted` are stated under the scope. The
+coordinate map, the transfer map, the form identities, the kernel positivity and the
+dimension formulas are stated without it. -/
 namespace HilbertSchmidt
 
 /-- The identity weight gives the Hilbert–Schmidt norm. -/
@@ -202,11 +213,15 @@ theorem inner_feature (A B : Matrix n n ℂ) : ⟪S.feature A, S.feature B⟫_�
   change (S.feature B * 1 * (S.feature A)ᴴ).trace = _
   rw [Matrix.mul_one, feature_gram]
 
+omit [DecidableEq n] in
 theorem form_conj_symm (A B : Matrix n n ℂ) : conj (S.form B A) = S.form A B := by
+  classical
   rw [← inner_feature, ← inner_feature, inner_conj_symm]
 
+omit [DecidableEq n] in
 /-- The form is definite: the state is faithful. -/
 theorem form_self_eq_zero_iff (A : Matrix n n ℂ) : S.form A A = 0 ↔ A = 0 := by
+  classical
   rw [← inner_feature, inner_self_eq_zero]
   exact S.feature_injective.eq_iff' (map_zero _)
 
@@ -227,7 +242,9 @@ theorem formKernel_eq_gram (M : ι → Matrix n n ℂ) :
   rw [gram_apply, inner_feature]
   rfl
 
+omit [DecidableEq n] in
 theorem formKernel_posSemidef (M : ι → Matrix n n ℂ) : (S.formKernel M).PosSemidef := by
+  classical
   rw [formKernel_eq_gram]
   exact posSemidef_gram ℂ _
 
@@ -295,23 +312,28 @@ def coordinatesEquiv : Space K hK ≃ₗ[ℂ] Submodule.span ℂ (Set.range M) :
 theorem coe_coordinatesEquiv (z : Space K hK) :
     (S.coordinatesEquiv hK hKM z : Matrix n n ℂ) = S.coordinates hK hKM z := rfl
 
+omit [DecidableEq n] in
 include S hKM in
 /-- Null coefficients are exactly those whose combination of observables vanishes. -/
 theorem mk_eq_zero_iff_form (c : Coefficients hK) :
     FinitePositiveKernel.mk K hK c = 0 ↔ ∑ u, (c : ι → ℂ) u • M u = 0 := by
+  classical
   rw [← (S.coordinates_injective hK hKM).eq_iff' (map_zero _), coordinates_mk]
 
+omit [DecidableEq n] in
 include S hKM in
 /-- The reconstructed dimension is the dimension of the span of the observables. -/
 theorem finrank_form :
-    Module.finrank ℂ (Space K hK) = Module.finrank ℂ (Submodule.span ℂ (Set.range M)) :=
-  (S.coordinatesEquiv hK hKM).finrank_eq
+    Module.finrank ℂ (Space K hK) = Module.finrank ℂ (Submodule.span ℂ (Set.range M)) := by
+  classical exact (S.coordinatesEquiv hK hKM).finrank_eq
 
+omit [DecidableEq n] in
 include S hKM in
 /-- Full reconstructed dimension is equivalent to a spanning family of observables. -/
 theorem finrank_form_eq_iff :
     Module.finrank ℂ (Space K hK) = Fintype.card n * Fintype.card n ↔
       Submodule.span ℂ (Set.range M) = ⊤ := by
+  classical
   rw [S.finrank_form hK hKM]
   have hd : Module.finrank ℂ (Matrix n n ℂ) = Fintype.card n * Fintype.card n := by
     simp [Module.finrank_matrix]
@@ -379,12 +401,12 @@ theorem ReversiblePair.pow {Φ Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
     change (Ψ ^ k * Ψ) A = (Ψ * Ψ ^ k) A
     rw [← pow_succ, ← pow_succ']
 
-/-- A unital reversible Heisenberg map has a stationary state map. -/
+/-- The state is stationary under the state map of a unital reversible pair. -/
 theorem ReversiblePair.stationary {Φ Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
     (h : S.ReversiblePair Φ Ψ) (h1 : Ψ 1 = 1) : Φ S.rho = S.rho := by
   rw [← S.Gamma_one, h.reverse, h1]
 
-/-- A unital reversible Heisenberg map has a trace-preserving state map. -/
+/-- The state map of a unital reversible pair preserves the trace. -/
 theorem ReversiblePair.trace_map {Φ Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
     (h : S.ReversiblePair Φ Ψ) (h1 : Ψ 1 = 1) (X : Matrix n n ℂ) : (Φ X).trace = X.trace := by
   have e := h.dual 1 X
@@ -446,7 +468,7 @@ theorem transfer_id :
   rw [coordinates_transfer]
   rfl
 
-omit [Fintype ι] in
+omit [Fintype n] [DecidableEq n] [Fintype ι] in
 /-- Maps sending the observables into their span compose to such a map. -/
 theorem comp_mem_span {Ψ' : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΨ : ∀ u, Ψ (M u) ∈ Submodule.span ℂ (Set.range M))
@@ -486,6 +508,7 @@ theorem transfer_isSymmetric_iff (hΨ : ∀ u, Ψ (M u) ∈ Submodule.span ℂ (
     rw [inner_transfer, ← S.form_coordinates hK hKM, coordinates_transfer]
     exact hs _ (S.coordinates_mem_span hK hKM z) _ (S.coordinates_mem_span hK hKM w)
 
+variable {S} in
 /-- A reversible Heisenberg map preserving the observables acts symmetrically. -/
 theorem ReversiblePair.transfer_isSymmetric {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hp : S.ReversiblePair Φ Ψ) (hΨ : ∀ u, Ψ (M u) ∈ Submodule.span ℂ (Set.range M)) :
@@ -575,15 +598,20 @@ theorem resetPair (q : ℝ) : S.ReversiblePair (S.resetState q) (S.resetHeisenbe
       conjTranspose_smul, conjTranspose_smul, conjTranspose_one, conj_trace_rho_mul]
     simp
 
-theorem resetHeisenberg_one_apply (q : ℝ) : S.resetHeisenberg q 1 = 1 := by
+theorem resetHeisenberg_apply_one (q : ℝ) : S.resetHeisenberg q 1 = 1 := by
   rw [resetHeisenberg_apply, Matrix.mul_one, rho_trace, one_smul, ← add_smul]
   simp
 
-theorem resetState_rho (q : ℝ) : S.resetState q S.rho = S.rho :=
-  (S.resetPair q).stationary (S.resetHeisenberg_one_apply q)
+omit [DecidableEq n] in
+theorem resetState_apply_rho (q : ℝ) : S.resetState q S.rho = S.rho := by
+  rw [resetState_apply, rho_trace, one_smul, ← add_smul]
+  simp
 
-theorem resetState_trace (q : ℝ) (X : Matrix n n ℂ) : (S.resetState q X).trace = X.trace :=
-  (S.resetPair q).trace_map (S.resetHeisenberg_one_apply q) X
+omit [DecidableEq n] in
+theorem resetState_trace (q : ℝ) (X : Matrix n n ℂ) : (S.resetState q X).trace = X.trace := by
+  rw [resetState_apply, trace_add, trace_smul, trace_smul, trace_smul, rho_trace]
+  simp only [smul_eq_mul]
+  ring
 
 theorem resetHeisenberg_one : S.resetHeisenberg 1 = LinearMap.id := by
   refine LinearMap.ext fun A => ?_

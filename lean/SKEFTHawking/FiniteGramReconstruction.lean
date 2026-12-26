@@ -211,13 +211,16 @@ end Inclusion
 
 section Operator
 
+section Preserves
+variable {F : Type*} [AddCommGroup F] [Module ℂ F]
+
 /-- The operator maps the span of the family into itself. -/
-def Preserves (v : ι → E) (T : E →ₗ[ℂ] E) : Prop :=
+def Preserves (v : ι → F) (T : F →ₗ[ℂ] F) : Prop :=
   ∀ x ∈ Submodule.span ℂ (Set.range v), T x ∈ Submodule.span ℂ (Set.range v)
 
 omit [Fintype ι] in
 /-- Span preservation is checked on the generating family. -/
-theorem preserves_iff_generators (v : ι → E) (T : E →ₗ[ℂ] E) :
+theorem preserves_iff_generators (v : ι → F) (T : F →ₗ[ℂ] F) :
     Preserves v T ↔ ∀ i, T (v i) ∈ Submodule.span ℂ (Set.range v) := by
   constructor
   · exact fun hT i => hT _ (Submodule.subset_span ⟨i, rfl⟩)
@@ -227,21 +230,23 @@ theorem preserves_iff_generators (v : ι → E) (T : E →ₗ[ℂ] E) :
     exact hle hx
 
 omit [Fintype ι] in
-theorem preserves_id (v : ι → E) : Preserves v LinearMap.id := fun _ hx => hx
+theorem preserves_id (v : ι → F) : Preserves v LinearMap.id := fun _ hx => hx
 
 omit [Fintype ι] in
-theorem Preserves.comp {v : ι → E} {T U : E →ₗ[ℂ] E} (hT : Preserves v T)
+theorem Preserves.comp {v : ι → F} {T U : F →ₗ[ℂ] F} (hT : Preserves v T)
     (hU : Preserves v U) : Preserves v (T.comp U) := fun x hx => hT _ (hU x hx)
 
 omit [Fintype ι] in
-theorem Preserves.add {v : ι → E} {T U : E →ₗ[ℂ] E} (hT : Preserves v T)
+theorem Preserves.add {v : ι → F} {T U : F →ₗ[ℂ] F} (hT : Preserves v T)
     (hU : Preserves v U) : Preserves v (T + U) :=
   fun x hx => Submodule.add_mem _ (hT x hx) (hU x hx)
 
 omit [Fintype ι] in
-theorem Preserves.smul {v : ι → E} {T : E →ₗ[ℂ] E} (hT : Preserves v T) (c : ℂ) :
+theorem Preserves.smul {v : ι → F} {T : F →ₗ[ℂ] F} (hT : Preserves v T) (c : ℂ) :
     Preserves v (c • T) :=
   fun x hx => Submodule.smul_mem _ c (hT x hx)
+
+end Preserves
 
 /-- The sesquilinear kernel of an operator in the generating family. -/
 def twisted (v : ι → E) (T : E →ₗ[ℂ] E) : Matrix ι ι ℂ :=
@@ -409,23 +414,23 @@ theorem twisted_eq_mul (A : Matrix ι ι ℂ) (hA : ∀ j, T (v j) = ∑ i, A i 
   simp only [twisted, of_apply, hA, inner_sum, inner_smul_right, gram_apply]
   exact Finset.sum_congr rfl fun k _ => mul_comm _ _
 
-include hK in
 /-- Positivity of the twisted kernel on the span, with no invariance assumed. -/
 theorem twisted_posSemidef_iff_span :
     (twisted v T).PosSemidef ↔
       (twisted v T).IsHermitian ∧
         ∀ x ∈ Submodule.span ℂ (Set.range v), 0 ≤ ⟪x, T x⟫_ℂ := by
+  have hG := posSemidef_gram ℂ v
   rw [posSemidef_iff_dotProduct_mulVec]
   refine and_congr_right fun _ => ?_
   constructor
   · intro hp x hx
-    rw [← range_synth hK] at hx
+    rw [← range_synth hG] at hx
     obtain ⟨c, rfl⟩ := hx
-    rw [← pairing_twisted hK c c]
+    rw [← pairing_twisted hG c c]
     exact hp c
   · intro hp c
-    have e := hp (synth hK v c) (by rw [← range_synth hK]; exact ⟨c, rfl⟩)
-    rwa [← pairing_twisted hK c c] at e
+    have e := hp (synth hG v c) (by rw [← range_synth hG]; exact ⟨c, rfl⟩)
+    rwa [← pairing_twisted hG c c] at e
 
 end Operator
 
