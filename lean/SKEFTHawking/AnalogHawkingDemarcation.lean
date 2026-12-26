@@ -1,5 +1,5 @@
 import Mathlib
-import SKEFTHawking.BeliefPropagation
+import SKEFTHawking.BeliefPropagationForest
 import SKEFTHawking.BPLDPSimulability
 import SKEFTHawking.ChernBridge
 
@@ -212,14 +212,14 @@ the bipartite incidence graph, strictly stronger than four-cycle-freeness.
 
 `analog_hawking_tree_simulable_demarcation` backs the claim end-to-end: a
 tree-simulable analog-Hawking system (i) passes the four-cycle-free screen,
-(ii) has zero loop-correction rate, and (iii) — equipped with its
-topological rank certificate — runs BP to a genuine fixed point in
-bounded (diameter) rounds (`bp_converges_on_ranked_acyclic`). The
-implication is one-directional (tree ⟹ screen), NOT a biconditional: the
+(ii) has zero loop-correction rate, and (iii) runs BP to a genuine fixed
+point within the horizon of any supplied rank certificate
+(`bp_converges_on_ranked_acyclic`).
+`analog_hawking_tree_simulable_demarcation_of_tree` needs no certificate:
+it uses the one constructed from acyclicity and the explicit bound
+`max 1 (|variables| + |factors|)`. The implication is one-directional (tree ⟹ screen), NOT a biconditional: the
 screen is genuinely weaker (a 6-cycle passes it but is not a tree), so no
-false equivalence is asserted. The only piece not proved in-tree is the
-existence of the rank certificate from `IsTreeFactorGraph` (a finite
-subtree-depth construction), documented at `bp_converges_on_ranked_acyclic`. -/
+false equivalence is asserted. -/
 
 /-- **Genuine tree-simulability predicate.** An analog-Hawking system on a
     factor graph `G` is *tree-simulable* iff (i) `G` is a genuine tree
@@ -227,7 +227,7 @@ subtree-depth construction), documented at `bp_converges_on_ranked_acyclic`. -/
     are non-negative, and (iii) the categorical Chern coefficient `c₁`
     vanishes. Strictly stronger than `IsAnalogHawkingFourCycleFreeSimulable`
     — the structural conjunct is real tree-ness, on which BP genuinely
-    converges (`bp_converges_on_ranked_acyclic`). -/
+    converges (`bp_converges_on_forest`). -/
 def IsAnalogHawkingTreeSimulable
     {ν α X : Type*} (G : FactorGraph ν α)
     (factorWeight : α → (ν → X) → ℝ) (c1 : ℝ) : Prop :=
@@ -261,12 +261,11 @@ theorem analog_hawking_tree_simulable_imp_loopRate_zero
     simulability screen, (ii) has zero loop-correction rate, and (iii)
     runs synchronous belief propagation from ANY initial message bundle
     `m` to a genuine `IsBPFixedPoint` after `convergenceHorizon cert.rank`
-    (= diameter) sweeps. This is the genuine end-to-end backing of the
+    sweeps. This is the genuine end-to-end backing of the
     "tree / BP-convergence" claim — the structural conjunct is real
     tree-ness (not four-cycle-freeness) and the convergence is about the
-    actual `bpUpdate` dynamics. The rank certificate is the only piece
-    supplied as a hypothesis rather than derived from tree-ness (the
-    documented `bp_converges_on_ranked_acyclic` gap). -/
+    actual `bpUpdate` dynamics. A supplied certificate can give a shorter
+    horizon than the certificate-free version below. -/
 theorem analog_hawking_tree_simulable_demarcation
     {ν α X : Type*} [Fintype ν] [Fintype α] [Fintype X]
     [DecidableEq ν] [DecidableEq α] [DecidableEq X]
@@ -282,5 +281,25 @@ theorem analog_hawking_tree_simulable_demarcation
   ⟨analog_hawking_tree_simulable_imp_fourCycleFree_simulable G factorWeight c1 h,
    analog_hawking_tree_simulable_imp_loopRate_zero G factorWeight c1 h,
    (bp_converges_on_ranked_acyclic cert factorWeight m).2⟩
+
+/-- **Certificate-free tree demarcation.** The same three conclusions hold
+    for every tree-simulable system, with no rank certificate supplied. The
+    fixed point is reached within `max 1 (|variables| + |factors|)` sweeps
+    from any initial messages, because tree-ness constructs the certificate
+    (`bp_converges_on_forest`). -/
+theorem analog_hawking_tree_simulable_demarcation_of_tree
+    {ν α X : Type*} [Fintype ν] [Fintype α] [Fintype X]
+    [DecidableEq ν] [DecidableEq α] [DecidableEq X]
+    (G : FactorGraph ν α) (factorWeight : α → (ν → X) → ℝ) (c1 : ℝ)
+    (h : IsAnalogHawkingTreeSimulable G factorWeight c1)
+    (m : BPMessages ν α G X) :
+    IsAnalogHawkingFourCycleFreeSimulable G factorWeight c1
+      ∧ loopCorrectionRate G = 0
+      ∧ IsBPFixedPoint
+          ((fun m' => bpUpdate m' factorWeight)^[max 1 (Fintype.card ν + Fintype.card α)] m)
+          factorWeight :=
+  ⟨analog_hawking_tree_simulable_imp_fourCycleFree_simulable G factorWeight c1 h,
+   analog_hawking_tree_simulable_imp_loopRate_zero G factorWeight c1 h,
+   (bp_converges_on_forest G h.1.isAcyclic factorWeight m).2⟩
 
 end SKEFTHawking.AnalogHawkingDemarcation

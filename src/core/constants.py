@@ -3682,32 +3682,27 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     },
     'acyclic_factor_graph_has_rank_cert': {
         'tier': 'discharge_future',
-        'statement': 'Every acyclic (tree) factor graph admits a BP rank certificate '
-            '(BeliefPropagation.BPRankCert G): a topological subtree-depth order on directed message '
-            'endpoints with the two strict-monotonicity properties. Equivalently '
+        'statement': 'Every finite acyclic factor graph admits a BP rank certificate '
+            '(BeliefPropagation.BPRankCert G): a rank on directed message endpoints that strictly '
+            'increases along message dependencies. Equivalently '
             '`IsAcyclicFactorGraph G → Nonempty (BPRankCert G)`.',
-        'status': 'proposed — BUILDABLE follow-up (corrected-posture: on the build queue, not a permanent '
-            'assumption). The genuine convergence theorem `bp_converges_on_ranked_acyclic` is PROVEN '
-            'taking a concrete BPRankCert as an explicit binder, and fires non-vacuously on a real 3-node '
-            'tree (`bp_converges_on_star`). This entry tracks ONLY the general acyclic⟹cert-exists step, '
-            'which would upgrade the theorem to `IsAcyclicFactorGraph G → (BP converges)` with no cert hyp.',
+        'status': 'discharged',
+        'discharged_by': 'SKEFTHawking.BeliefPropagation.nonempty_bpRankCert_iff_acyclic',
         'eliminability': 'hard',
-        'elimination_path': 'A finite well-founded construction: leaf-strip the acyclic bipartite '
-            'incidence graph (SimpleGraph.deleteEdges + dist + connected-component sup) to assign the '
-            'subtree-depth rank and discharge the two strict-monotonicity obligations by a strict-subset '
-            'cardinality argument. In-tree buildable (a routine graph-theory grind); scoped as a '
-            'follow-up brick.',
+        'elimination_path': 'DISCHARGED: `bpRankCertForest` constructs the certificate from the size of '
+            'the source-side component after cutting each edge, and `nonempty_bpRankCert_iff_acyclic` '
+            'proves the converse as well. `bp_converges_on_forest` is the certificate-free convergence '
+            'theorem. Retained for provenance; no longer an open frontier item.',
         'dependent_theorems': [],
-        'module': 'BeliefPropagation.lean (`bp_converges_on_ranked_acyclic` takes cert : BPRankCert G '
-            'explicitly; `bp_converges_on_star` is the concrete-tree non-vacuity witness)',
+        'module': 'BeliefPropagationForest.lean',
         'source': 'Standard: belief propagation is exact on trees (Pearl 1988; Yedidia–Freeman–Weiss '
-            '2003). The rank certificate = the tree topological / subtree-depth order.',
-        'risk': 'Very low — BP-exact-on-trees is textbook; the certificate is a routine finite '
-            'well-founded construction. Buildable in-tree.',
-        'prose': 'Belief propagation converges to a fixed point on tree (acyclic) factor graphs in ≤ '
-            'diameter rounds. The project proves this on the actual message-passing dynamics GIVEN the '
-            'tree rank certificate (witnessed on a real tree); the general "every acyclic graph admits '
-            'the certificate" step is a buildable follow-up.',
+            '2003).',
+        'risk': 'None remaining: the statement is a theorem.',
+        'prose': 'Belief propagation reaches a fixed point on every finite acyclic factor graph within '
+            'max(1, variables + factors) rounds. The full message array can need more rounds than the '
+            'graph diameter, because it includes nonincident pairs. Late beliefs, once normalized, are '
+            'the exact marginals for scope-local factors with a nonzero partition function '
+            '(BeliefPropagationProbability.lean).',
     },
     'rokhlin_sigma_mod_16': {
         'tier': 'external_boundary',
