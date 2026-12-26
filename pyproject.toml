@@ -68,6 +68,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Standalone stored DOLFIN CG3 checkpoint certificate (HDF5 reader).
+# Usage: uv run --extra hdf5 python scripts/research/torus_cg3_certificate.py ...
+hdf5 = ["h5py>=3.16.0"]
+
 # Fermion-bag MC (Wave 7B) — numba JIT for inner loops.
 # Required for: gauge_fermion_bag.py, gauge_fermion_bag_majorana.py
 # Used for: L=4 reference cross-validation of RHMC
