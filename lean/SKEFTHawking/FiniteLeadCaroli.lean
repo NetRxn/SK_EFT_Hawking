@@ -15,7 +15,7 @@ open Matrix
 
 variable {D L R : Type*} [Fintype D] [DecidableEq L] [DecidableEq R]
 
-/-- The scattering block from right to left is the lead-to-lead Green matrix times `-i`. -/
+/-- For any matrix `G`, the scattering block from right to left is `-i WLᴴ G WR`. -/
 theorem leadScattering_rightToLeft (WL : Matrix D L ℂ) (WR : Matrix D R ℂ)
     (G : Matrix D D ℂ) :
     let W := fromCols WL WR
@@ -25,8 +25,8 @@ theorem leadScattering_rightToLeft (WL : Matrix D L ℂ) (WR : Matrix D R ℂ)
   ext l r
   simp [toBlocks₁₂]
 
-/-- Summing the transmitted powers over all incoming right channels gives the exact complex
-Caroli trace for the left and right lead broadenings, in that order. -/
+/-- For any matrix `G`, summing the transmitted powers over all incoming right channels gives
+the complex Caroli trace for the left and right lead broadenings, in that order. -/
 theorem trace_leadScattering_rightToLeft_gram [Fintype L] [Fintype R]
     (WL : Matrix D L ℂ) (WR : Matrix D R ℂ) (G : Matrix D D ℂ) :
     let W := fromCols WL WR

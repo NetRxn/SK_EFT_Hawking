@@ -1,4 +1,4 @@
-import SKEFTHawking.FiniteLeadScattering
+import SKEFTHawking.FiniteLeadInvertibility
 import SKEFTHawking.LandauerConductance
 
 /-!
@@ -24,23 +24,19 @@ theorem allOnesCoupling_darkState :
       Wᴴ *ᵥ v = 0 ∧ (leadRetardedArg H W 0 0).det = 0 := by
   intro H W v
   have hW : ∀ i j, Wᴴ i j = 1 := fun _ _ ↦ star_one ℂ
-  have hWW : ∀ i j, (W * Wᴴ) i j = 2 := by
-    intro i j
-    rw [Matrix.mul_apply, Fin.sum_univ_two, hW, hW]
-    norm_num [W]
-  refine ⟨Matrix.isHermitian_zero, fun _ _ ↦ one_ne_zero, ?_, Matrix.zero_mulVec _, ?_, ?_⟩
-  · intro hv
+  have hv : v ≠ 0 := by
+    intro hv
     have h := congrFun hv 0
     norm_num [v] at h
-  · ext i
+  have hdark : Wᴴ *ᵥ v = 0 := by
+    ext i
     change ∑ j, Wᴴ i j * v j = 0
     simp only [Fin.sum_univ_two, hW]
     norm_num [v]
-  · have hA : leadRetardedArg H W 0 0 = (Complex.I / 2) • (W * Wᴴ) := by
-      simp only [leadRetardedArg, retardedArg, H]
-      simp
-    rw [hA, Matrix.det_fin_two]
-    simp only [Matrix.smul_apply, hWW, sub_self]
+  have hH : H *ᵥ v = 0 := Matrix.zero_mulVec _
+  exact ⟨Matrix.isHermitian_zero, fun _ _ ↦ one_ne_zero, hv, hH, hdark,
+    (leadRetardedArg_det_eq_zero_iff_dark H Matrix.isHermitian_zero W 0).mpr
+      ⟨v, hv, by simpa using hH, hdark⟩⟩
 
 /-- Unit widths on both sides of a single channel are positive semidefinite, yet using
 the arbitrary Green matrix `2` in the Caroli formula gives transmission four. -/

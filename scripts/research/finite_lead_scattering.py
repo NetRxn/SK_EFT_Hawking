@@ -33,7 +33,7 @@ def model(energy, hamiltonian, coupling, eta=0):
         + I * coupling * coupling.H / 2
         + I * eta * identity
     )
-    assert argument.det() != 0, "singular energy"
+    assert simplify(argument.det()) != 0, "singular energy"
     green = argument.inv()
     scatter = eye(ports) - I * coupling.H * green * coupling
     response = green * coupling

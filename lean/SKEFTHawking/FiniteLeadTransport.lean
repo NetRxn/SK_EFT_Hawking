@@ -5,12 +5,14 @@ import SKEFTHawking.FiniteLeadChannelBounds
 import SKEFTHawking.NEGFTransportCertificate
 
 /-!
-# Transmission and conductance for a complete finite two-lead model
+# Transmission and conductance bounds for a finite two-lead model
 
 The columns of `WL` and `WR` couple the two leads to the same Hermitian device.
 At a nonsingular energy and zero scalar absorption, the right-to-left Caroli trace
-is bounded by both channel counts. The eigenvalues of the transmitted Gram matrix
-supply the probabilities in the existing conductance certificate.
+is bounded by both channel counts. The eigenvalues of the transmitted Gram matrix lie in
+the unit interval, sum to the Caroli trace, and satisfy the existing conductance certificate
+with `n` the number of incoming right channels. With positive scalar absorption each
+eigenvalue still lies in the unit interval.
 -/
 
 namespace SKEFTHawking.NEGF
@@ -21,7 +23,8 @@ variable {D L R : Type*} [Fintype D] [DecidableEq D] [Fintype L] [DecidableEq L]
   [Fintype R] [DecidableEq R]
 
 /-- The lossless finite-device Caroli trace, with outgoing lead first, is at most the
-smaller lead dimension. The inverse is certified at the chosen real energy. -/
+smaller lead dimension. The hypothesis `hinv` makes the Green matrix a true inverse at the
+chosen real energy. -/
 theorem finiteLead_transmission_le_min_card (H : Matrix D D ℂ) (hH : H.IsHermitian)
     (WL : Matrix D L ℂ) (WR : Matrix D R ℂ) (E : ℝ)
     (hinv : IsUnit (leadRetardedArg H (fromCols WL WR) E 0).det) :
@@ -31,6 +34,22 @@ theorem finiteLead_transmission_le_min_card (H : Matrix D D ℂ) (hH : H.IsHermi
   have hS := Matrix.mem_unitaryGroup_iff'.mp (leadScattering_unitary H hH W E hinv)
   rw [← trace_leadScattering_rightToLeft_gram WL WR]
   exact rightLead_trace_le_min_card (leadScattering H W E 0) hS
+
+/-- The eigenchannel conductance is `G₀` times the Caroli transmission with the outgoing lead
+first. The identity is algebraic and holds with or without absorption. -/
+theorem finiteLead_channelConductance_eq_transmission {n : ℕ} (H : Matrix D D ℂ)
+    (WL : Matrix D L ℂ) (WR : Matrix D (Fin n) ℂ) (E η G₀ : ℝ) :
+    let W := fromCols WL WR
+    let S := leadScattering H W E η
+    channelConductance G₀ (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).eigenvalues =
+      G₀ * transmissionReal (WL * WLᴴ) (WR * WRᴴ) (leadRetardedGreen H W E η) := by
+  intro W S
+  have hsum := (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).trace_eq_sum_eigenvalues
+  have htr : (S.toBlocks₁₂ᴴ * S.toBlocks₁₂).trace =
+      transmission (WL * WLᴴ) (WR * WRᴴ) (leadRetardedGreen H W E η) :=
+    trace_leadScattering_rightToLeft_gram WL WR _
+  rw [channelConductance, transmissionReal, ← htr, hsum]
+  simp
 
 /-- Scattering eigenchannels of a finite device satisfy the conductance certificate
 with the unit upper bound derived from the lossless model. -/

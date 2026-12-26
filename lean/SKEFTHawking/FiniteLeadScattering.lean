@@ -19,7 +19,8 @@ noncomputable def leadRetardedArg (H : Matrix m m ℂ) (W : Matrix m c ℂ) (E �
     Matrix m m ℂ :=
   retardedArg H E η + (Complex.I / 2) • (W * Wᴴ)
 
-/-- The finite lead-coupled retarded Green matrix. -/
+/-- The finite lead-coupled retarded Green matrix. When the argument is singular, Lean's matrix
+inverse is `0`, so this is a Green matrix only under a nonsingularity hypothesis. -/
 noncomputable def leadRetardedGreen (H : Matrix m m ℂ) (W : Matrix m c ℂ) (E η : ℝ) :
     Matrix m m ℂ :=
   (leadRetardedArg H W E η)⁻¹

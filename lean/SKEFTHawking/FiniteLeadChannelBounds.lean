@@ -51,8 +51,9 @@ variable (S : Matrix (L ⊕ R) (L ⊕ R) ℂ) (hS : (1 - Sᴴ * S).PosSemidef)
 
 include hS
 
-/-- The deficit of a transmission block is the compression of the full scattering deficit
-plus the Gram matrix of the reflected block. -/
+/-- If `1 - SᴴS` is positive semidefinite, so is the right-to-left transmission deficit
+`1 - S₁₂ᴴS₁₂`. It is the right-lead compression of the full deficit plus the reflection
+Gram matrix. -/
 theorem rightLead_transmission_deficit_posSemidef_of_contraction :
     (1 - S.toBlocks₁₂ᴴ * S.toBlocks₁₂).PosSemidef := by
   have hblock : 1 - S.toBlocks₁₂ᴴ * S.toBlocks₁₂ =
@@ -109,7 +110,8 @@ theorem rightLead_normalized_transmission_mem_Icc (v : R → ℂ)
   rw [hS, sub_self]
   exact PosSemidef.zero
 
-/-- Every eigenvalue of the right-to-left transmission Gram matrix is a probability. -/
+/-- Every eigenvalue of the right-to-left transmission Gram matrix lies in the closed unit
+interval. -/
 theorem rightLead_transmission_eigenvalue_mem_Icc (i : R) :
     (isHermitian_conjTranspose_mul_self S.toBlocks₁₂).eigenvalues i ∈ Set.Icc (0 : ℝ) 1 := by
   refine rightLead_transmission_eigenvalue_mem_Icc_of_contraction S ?_ i
