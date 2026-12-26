@@ -18,7 +18,7 @@ The [manifest](source-manifest.json) records every original hash and every port 
 
 ## Why the source is vendored
 
-Upstream pins Lean 4.34 and also requires Comparator, so it cannot be a Lake dependency of a
+Upstream pins Lean 4.34.0-rc2 and also requires Comparator, so it cannot be a Lake dependency of a
 project on a different Lean and Mathlib. The Euler, Comparator and challenge modules are left out.
 
 ## The port
