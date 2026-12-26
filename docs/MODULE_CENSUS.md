@@ -292,6 +292,7 @@ Nothing else belongs here.
 | `scripts/render_paper_tables.py` | Render paper tables from per-paper `tables.py` specs (Phase 5v). |
 | `scripts/render_tracked_hypotheses.py` | Render docs/PERMANENT_TRACKED_HYPOTHESES.md from HYPOTHESIS_REGISTRY. |
 | `scripts/replay_acoustic_kerr_schild.py` | Exact coordinate replay of the rotating acoustic Kerr–Schild example. |
+| `scripts/replay_adw_cosmological_reference.py` | Exact replay of the pure-cosmological ADW lattice reference as a signed covering model. |
 | `scripts/repo_state_probe.py` | Live repo-state probe — the LIVE ANCHOR for an autonomous /goal loop (Move 1 of the Live-Anchor redesign; spec docs/dev-loops/LIVE_ANCHOR_REDESIGN_SPEC.md). |
 | `scripts/research/cylinder_optics.py` | Independent symbolic metric, geodesic, optical and timelike junction checks for #258. Coordinates: (t,r,phi,z). Unit normal points to increasing proper radius r. Ricci convention R_{mn}=d_a G^a_mn-d_n G^a_ma+G^a_ab G^b_mn-G^a_nb G^b_ma. Einstein sign G=+8πG T. Units c=1. |
 | `scripts/research/torus_cg3_certificate.py` | Bound stored DOLFIN CG3 torus fields and their static Maxwell load on an affine mesh. |
