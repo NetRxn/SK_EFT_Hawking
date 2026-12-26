@@ -3447,7 +3447,8 @@ MODELING_ASSUMPTION_THEOREMS: dict[str, dict[str, str]] = {
 # any list here): of 34 advertised open-frontier impact points, 6 (18%) named declarations that do
 # not exist in `lean_deps.json` at all. Two nodes were ranked entirely on absent names —
 # `H_RT_Formula_Valid` (ranked #3 with impact 4; real impact 0) and
-# `H_ScalarChannelIsTetradBifurcationOutput` (impact 2; real 0). A third, `smith_inflow_z16`, was
+# `H_ScalarChannelIsTetradBifurcationOutput` (impact 2; real 0). Those six theorems existed under
+# longer namespaces, and both lists now carry the exact names. A third, `smith_inflow_z16`, was
 # ranked #1 with impact 12 while only six in-tree declarations actually took its binder; it has
 # since been retired (see its entry).
 #
