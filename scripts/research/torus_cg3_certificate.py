@@ -1,8 +1,9 @@
 """Bound stored DOLFIN CG3 torus fields and their static Maxwell load on an affine mesh.
 
-Usage: python torus_cg3_certificate.py FILE.h5 --charge 1/10 [--sha256 HEX]
-Requires h5py and numpy. Input coordinates and FE coefficients are treated as their
-exact binary64 values. The source is mirrored across z=0 and extended by zero off
+Usage: uv run --extra hdf5 python scripts/research/torus_cg3_certificate.py FILE.h5
+       --charge 1/10 [--sha256 HEX]
+Requires the optional hdf5 extra and numpy. Input coordinates and FE coefficients
+are treated as their exact binary64 values. The source is mirrored across z=0 and extended by zero off
 the resulting mesh. The metric enclosure applies on the mesh alone.
 Pass --r75-kinetic-law to also enclose the archived two-stream constitutive
 integral evaluated on the frozen metric, per unit of normalization |C|.
