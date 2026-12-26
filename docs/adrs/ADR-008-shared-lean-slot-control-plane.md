@@ -207,7 +207,7 @@ Any invariant failure -> QUARANTINED
 ```
 
 - `ACQUIRED` records ownership before a worker is spawned.
-- `PREPARING` resolves the base, verifies cleanliness/dependency pinning, installs a matching build epoch, and starts the endpoint backend.
+- `PREPARING` begins only after the shared endpoint lifecycle lock admits the operation. The authoritative-build lock protects the source cache and the integration lock excludes primary advancement through publication. A failed atomic lock acquisition before any mutation leaves the verified lease `ACQUIRED`; its same owner may retry with fresh base, ancestry, cleanliness, dependency and epoch checks. No lock takeover or stale-owner inference is permitted. The lifecycle lock covers cache/backend transition and publication of `ACTIVE`; any post-admission mutation failure is quarantined.
 - `ACTIVE` permits worker edits and MCP proof operations.
 - `READY_TO_ABSORB` requires a clean worktree and at least one committed lease-owned change, unless the worker reports no-change completion.
 - `INTEGRATING` through `REWARMING` are orchestrator-only states.
