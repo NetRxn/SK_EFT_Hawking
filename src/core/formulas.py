@@ -8475,6 +8475,20 @@ def matter_like_distance_ratio(z: float) -> float:
     return 2.0 * ((1.0 + z) ** 1.5 - (1.0 + z))
 
 
+def topological_vacuum_density(c_h: float, lambda_qcd: float, planck_mass: float) -> float:
+    """Self-consistent de Sitter density of a vacuum energy c_H Lambda^3 H.
+
+        rho = c_H^2 (8 pi/3) Lambda^6 / M_P^2
+
+    The coefficient c_H is not known. Both scales and the fourth root of the result
+    are in the same unit.
+
+    Lean: StrongCPTopologicalDE.deSitter_selfconsistent_iff
+    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eq. (2)
+    """
+    return c_h ** 2 * (8.0 * np.pi / 3.0) * lambda_qcd ** 6 / planck_mass ** 2
+
+
 def conservation_flrw_rate(rho, p, hubble):
     """FLRW conservation: ρ̇ = -3 H (ρ + p).
 

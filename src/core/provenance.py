@@ -3591,20 +3591,18 @@ PARAMETER_PROVENANCE = {
         'notes': 'Used in src.strong_cp_de.NEUTRON_EDM_BOUND; consumed by ThetaVacuum constructor.',
     },
     'STRONG_CP_DE.RHO_DE_OBSERVED_EV4': {
-        'value': 2.8e-11,
+        'value': 2.55e-11,
         'unit': 'eV⁴',
         'tier': 'DERIVED',
-        'source': 'Planck 2018 + DESI 2024 cosmological-constant measurements',
-        'detail': 'Observed dark-energy density ρ_Λ ≈ (2.3 meV)⁴ ≈ 2.8e-11 eV⁴, derived '
-                  'from Planck 2018 + DESI Year-1 BAO measurements of the cosmological '
-                  'constant under flat-ΛCDM. Used as the falsification anchor for the '
-                  'Zhitnitsky topological-DE prediction.',
+        'source': 'Planck 2018 results VI, ΛCDM fit including BAO',
+        'detail': 'ρ_Λ = Ω_Λ · 3H₀²/(8πG) with H₀ = 67.66 km/s/Mpc and Ω_Λ = 0.6889, which is '
+                  '2.55e-11 eV⁴ ≈ (2.25 meV)⁴.',
         'doi': '10.1051/0004-6361/201833910',
-        'llm_verified_date': '2026-04-29',
-        'llm_verified_notes': 'Planck 2018 results VI (A&A 641, A6, 2020) and DESI Year-1 BAO release 2024.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Used in src.strong_cp_de.RHO_DE_OBSERVED_EV4; consumed by Zhitnitsky-prediction within-3-orders predicate.',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Recomputed from FLRW_PARAMS in tests/test_strong_cp_de.py.',
+        'human_verified_date': None,
+        'human_verified_notes': '',
+        'notes': 'Used in src.strong_cp_de.RHO_DE_OBSERVED_EV4 and StrongCPTopologicalDE.lean.',
     },
 
     # ── Phase 6e Wave 2 — Higher-curvature observational ceilings ─────

@@ -5,6 +5,8 @@ to a Lean theorem one-to-one; cross-checks confirm Python ↔ Lean
 numerical agreement on the Zhitnitsky DE prediction at PDG Λ_QCD.
 """
 
+import math
+
 import pytest
 
 from src.strong_cp_de import (
@@ -13,6 +15,9 @@ from src.strong_cp_de import (
     NEUTRON_EDM_BOUND,
     RHO_DE_OBSERVED_EV4,
     ThetaVacuum,
+    QUARK_MASS_COEFFICIENT,
+    coefficient_for_observed_density,
+    topological_de_eV4,
     combined_zhitnitsky_qtheory_exceeds_observation,
     zhitnitsky_de_eV4,
     zhitnitsky_within_three_orders_of_observation,
@@ -72,9 +77,9 @@ def test_zhitnitsky_DE_at_pdg_lambda_within_3_orders() -> None:
     Mirrors Lean `zhitnitsky_DE_at_lambda_qcd_within_3_orders`.
     """
     assert zhitnitsky_within_three_orders_of_observation()
-    # Tighter: within ratio ~250
+    # Lean `zhitnitskyDE_ratio_observed`.
     ratio = zhitnitsky_de_eV4(LAMBDA_QCD_GEV) / RHO_DE_OBSERVED_EV4
-    assert 100 < ratio < 1000
+    assert 260 < ratio < 270
 
 
 def test_zhitnitsky_DE_far_below_planck() -> None:
@@ -124,7 +129,7 @@ def test_both_active_inconsistency_witness() -> None:
 
 
 def test_both_active_combined_far_exceeds_observation() -> None:
-    """Quantitative: combined exceeds observed by ~240× (Zhitnitsky alone)."""
+    """The bare scale alone is more than 200 times the observed density."""
     rho_zhit = zhitnitsky_de_eV4(LAMBDA_QCD_GEV)
     ratio = rho_zhit / RHO_DE_OBSERVED_EV4
     assert ratio > 200
@@ -161,26 +166,29 @@ def test_negative_qtheory_rejected() -> None:
 # === Anti-pattern audit ===
 
 
-def test_observed_rho_de_consistent_with_planck_2018() -> None:
-    """Anti-pattern check: observed ρ_DE = 2.8e-11 eV⁴ is consistent with
-    (2.3 meV)^4 = (2.3e-3 eV)^4 ≈ 2.798e-11 eV⁴ from Planck 2018 + DESI DR2.
-    """
-    rho_2_3_meV = (2.3e-3)**4
-    assert abs(RHO_DE_OBSERVED_EV4 - rho_2_3_meV) / rho_2_3_meV < 0.01
+def test_observed_density_follows_from_planck_2018() -> None:
+    from scripts.paper_tables.sources import de_sitter_vacuum_scales
+    assert RHO_DE_OBSERVED_EV4 == pytest.approx(
+        de_sitter_vacuum_scales()['vacuum_scale'] ** 4, rel=2e-3)
 
 
-def test_zhitnitsky_predicted_consistent_with_DR_value() -> None:
-    """Anti-pattern check: Zhitnitsky prediction at PDG Λ_QCD is in the
-    'no-free-parameter' window of (1-2 meV)^4 = (1e-3 to 2e-3 eV)^4
-    = (1e-12 to 1.6e-11) eV⁴ — well-bracketed by published Van Waerbeke-
-    Zhitnitsky 2025 result.
+# === The full estimate, with its coefficient ===
 
-    Note: our Λ_QCD^6/M_P^2 normalization gives 6.71e-9 eV⁴, which is
-    a factor ~240 above observed and ~400 above the (1.4 meV)^4 lower
-    edge — the ~3-order-of-magnitude window is the Zhitnitsky claim
-    'within order of magnitude with no free parameters'.
-    """
-    rho_pred = zhitnitsky_de_eV4(LAMBDA_QCD_GEV)
-    # Within 3 orders of magnitude of (1.4 meV)^4 = 3.84e-12 eV^4
-    rho_lower_published = (1.4e-3)**4
-    assert rho_pred / rho_lower_published < 1.0e4
+
+def test_full_estimate_is_the_bare_scale_times_its_prefactor() -> None:
+    """The bare scale rounds 1/M_P², so the two agree to a part in a thousand."""
+    assert topological_de_eV4(1.0) == pytest.approx(
+        8 * math.pi / 3 * zhitnitsky_de_eV4(LAMBDA_QCD_GEV), rel=2e-3)
+
+
+def test_full_estimate_reproduces_the_published_value() -> None:
+    """Eq. (3) of arXiv:2506.14182 gives (3.4 meV)^4 for the quark-mass coefficient."""
+    assert topological_de_eV4(QUARK_MASS_COEFFICIENT) ** 0.25 == pytest.approx(3.4e-3, abs=0.05e-3)
+
+
+def test_lean_bounds_on_the_full_estimate() -> None:
+    """Mirrors `topologicalDE_at_quark_mass_suppression` and `coefficient_of_observed`."""
+    assert 5 < topological_de_eV4(QUARK_MASS_COEFFICIENT) / RHO_DE_OBSERVED_EV4 < 6
+    c_h = coefficient_for_observed_density()
+    assert 0.021 < c_h < 0.022
+    assert topological_de_eV4(c_h) == pytest.approx(RHO_DE_OBSERVED_EV4)

@@ -9544,144 +9544,72 @@ def fig_polyakov_loop_deconfinement():
 
 
 def fig_zhitnitsky_de_theta_scan():
-    """Phase 6c Wave 1: Zhitnitsky DE prediction across Λ_QCD with
-    correctness-push falsification of both-mechanism activation.
+    """The QCD topological density against the observed vacuum density.
 
-    Left panel: ρ_DE (Zhitnitsky) vs Λ_QCD on log scale, with horizontal
-    band at observed ρ_DE = (2.3 meV)^4 ≈ 2.8e-11 eV⁴; the predicted
-    curve crosses the observed band near Λ_QCD ≈ 40 MeV (close to the
-    PDG Λ_QCD ≈ 100 MeV — at the PDG value the Zhitnitsky prediction
-    6.71e-9 eV⁴ sits a factor ≈240 above the observed 2.8e-11 eV⁴, i.e.
-    within ~3 orders without free parameters).
+    Left: `c_H² (8π/3) Λ_QCD⁶/M_P²` against Λ_QCD for three values of the coefficient.
+    Right: its ratio to the observed density against c_H at Λ_QCD = 0.1 GeV.
 
-    Right panel: bar chart showing the cosmological-constant problem
-    suppression — the Zhitnitsky-predicted ρ_DE sits ~120 orders of
-    magnitude below the Planck-natural M_P^4 estimate, demonstrating
-    the QCD-topological-sector mechanism's solution to the hierarchy.
-
-    Lean: StrongCPTopologicalDE.zhitnitsky_DE_at_lambda_qcd_within_3_orders,
-          zhitnitsky_DE_far_below_planck,
-          combined_zhitnitsky_qtheory_exceeds_observation.
-    Source: Van Waerbeke-Zhitnitsky arXiv:2506.14182 (2025);
-            Klinkhamer-Volovik JETP Lett. 91 (2010);
-            Pendlebury PRD 92 (2015) neutron-EDM bound.
+    Lean: StrongCPTopologicalDE.deSitter_selfconsistent_iff,
+          topologicalDE_at_quark_mass_suppression, coefficient_of_observed.
+    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eqs. (2) and (3).
     viz-ref: Phase 6c Paper 32 §3
     """
     import numpy as np
-    import plotly.graph_objects as go
     from plotly.subplots import make_subplots
 
     from src.strong_cp_de import (
         LAMBDA_QCD_GEV,
+        QUARK_MASS_COEFFICIENT,
         RHO_DE_OBSERVED_EV4,
-        zhitnitsky_de_eV4,
+        coefficient_for_observed_density,
+        topological_de_eV4,
     )
 
-    fig = make_subplots(
-        rows=1, cols=2,
-        subplot_titles=(
-            "Zhitnitsky ρ_DE prediction vs Λ_QCD (no free parameters)",
-            "Cosmological-constant-problem suppression (~120 orders)",
-        ),
-        column_widths=[0.55, 0.45],
-        horizontal_spacing=0.18,
-    )
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=(
+        "Density against the QCD scale",
+        f"Ratio to observation at \u039b<sub>QCD</sub> = {LAMBDA_QCD_GEV * 1000:.0f} MeV"))
+    fitted = coefficient_for_observed_density()
 
-    # ---------- Left: rho_DE vs Lambda_QCD log-log ----------
-    lambda_grid = np.logspace(-3, 0, 100)  # 1 MeV to 1 GeV
-    rho_predicted = np.array([zhitnitsky_de_eV4(L) for L in lambda_grid])
-    fig.add_trace(
-        go.Scatter(
-            x=lambda_grid * 1000,  # MeV
-            y=rho_predicted,
-            mode="lines",
-            line=dict(color=COLORS["steel_blue"], width=2.5),
-            name="Zhitnitsky ρ_DE",
-            hovertemplate="Λ_QCD = %{x:.1f} MeV<br>ρ = %{y:.3e} eV⁴<extra></extra>",
-        ),
-        row=1, col=1,
-    )
-    # Observed band
-    fig.add_shape(
-        type="rect",
-        x0=1, x1=1000,
-        y0=RHO_DE_OBSERVED_EV4 * 0.3, y1=RHO_DE_OBSERVED_EV4 * 3,
-        fillcolor=COLORS["amber"], opacity=0.25,
-        line=dict(width=0),
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=2, y=RHO_DE_OBSERVED_EV4,
-        text=f"observed<br>ρ_DE ≈ {RHO_DE_OBSERVED_EV4:.1e} eV⁴",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["amber"]),
-        xanchor="left",
-        row=1, col=1,
-    )
-    # PDG Lambda_QCD vertical reference
-    fig.add_shape(
-        type="line",
-        x0=LAMBDA_QCD_GEV * 1000, x1=LAMBDA_QCD_GEV * 1000,
-        y0=1e-15, y1=1e-2,
-        line=dict(color=COLORS["horizon"], width=1.5, dash="dot"),
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=LAMBDA_QCD_GEV * 1000 * 1.1, y=1e-13,
-        text="PDG Λ_QCD<br>≈ 100 MeV",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["horizon"]),
-        xanchor="left",
-        row=1, col=1,
-    )
-    fig.update_xaxes(
-        title_text="Λ_QCD [MeV]", type="log",
-        range=[0, 3],  # 1 MeV (10^0) to 1 GeV (10^3)
-        row=1, col=1,
-    )
-    fig.update_yaxes(
-        title_text="ρ_DE [eV⁴]", type="log",
-        range=[-15, -2],  # 10^-15 to 10^-2 eV⁴
-        row=1, col=1,
-    )
+    scales = np.logspace(1, 3, 100)  # MeV
+    for c_h, label, color, dash in (
+        (1.0, "c<sub>H</sub> = 1", COLORS["cross"], "dash"),
+        (QUARK_MASS_COEFFICIENT, f"c<sub>H</sub> = {QUARK_MASS_COEFFICIENT:g} (quark-mass factor)",
+         COLORS["steel_blue"], "solid"),
+        (fitted, f"c<sub>H</sub> = {fitted:.3f} (matches observation)", COLORS["dissipative"], "dot"),
+    ):
+        fig.add_trace(go.Scatter(
+            x=scales, y=[topological_de_eV4(c_h, m / 1000) for m in scales],
+            mode="lines", name=label, line=dict(color=color, width=2.5, dash=dash)), row=1, col=1)
+    fig.add_hline(y=RHO_DE_OBSERVED_EV4, line=dict(color=COLORS["horizon"], width=1.5), row=1, col=1)
+    fig.add_annotation(x=1.03, y=np.log10(RHO_DE_OBSERVED_EV4), text="observed", showarrow=False,
+                       xanchor="left", yanchor="bottom", row=1, col=1)
+    fig.add_vline(x=LAMBDA_QCD_GEV * 1000, line=dict(color="rgba(0,0,0,0.35)", width=1, dash="dot"),
+                  row=1, col=1)
 
-    # ---------- Right: CC-problem suppression bar chart ----------
-    labels = [
-        "Planck-natural<br>M_P⁴",
-        "Zhitnitsky<br>(QCD topological)",
-        "Observed<br>(2.3 meV)⁴",
-    ]
-    values = [1.0e112, zhitnitsky_de_eV4(LAMBDA_QCD_GEV), RHO_DE_OBSERVED_EV4]
-    colors_right = [COLORS["amber"], COLORS["steel_blue"], COLORS["dissipative"]]
+    coefficients = np.logspace(-2.5, 0, 100)
+    fig.add_trace(go.Scatter(
+        x=coefficients, y=[topological_de_eV4(c) / RHO_DE_OBSERVED_EV4 for c in coefficients],
+        mode="lines", showlegend=False, line=dict(color=COLORS["steel_blue"], width=2.5)), row=1, col=2)
+    fig.add_trace(go.Scatter(
+        x=[fitted, QUARK_MASS_COEFFICIENT],
+        y=[1.0, topological_de_eV4(QUARK_MASS_COEFFICIENT) / RHO_DE_OBSERVED_EV4],
+        mode="markers+text", showlegend=False, textposition="bottom right",
+        text=[f"{fitted:.3f}", f"{QUARK_MASS_COEFFICIENT:g}"],
+        marker=dict(size=10, color=[COLORS["dissipative"], COLORS["steel_blue"]],
+                    line=dict(color="black", width=1))), row=1, col=2)
+    fig.add_hline(y=1.0, line=dict(color=COLORS["horizon"], width=1.5), row=1, col=2)
 
-    fig.add_trace(
-        go.Bar(
-            x=labels,
-            y=values,
-            marker_color=colors_right,
-            text=[f"{v:.2e}" for v in values],
-            textposition="outside",
-            textfont=dict(size=10),
-            showlegend=False,
-            hovertemplate="<b>%{x}</b><br>ρ = %{y:.3e} eV⁴<extra></extra>",
-        ),
-        row=1, col=2,
-    )
-    fig.update_yaxes(title_text="ρ [eV⁴]", type="log", row=1, col=2)
-
-    apply_layout(
-        fig,
-        title=dict(
-            text=(
-                "Phase 6c Wave 1 — Zhitnitsky topological dark-energy "
-                "prediction (no free parameters) vs observed ρ_DE"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=580,
-        width=1300,
-        margin=dict(t=110, b=80),
-    )
+    apply_layout(fig, height=480, width=1200, margin=dict(l=80, r=30, t=60, b=130),
+                 legend=dict(orientation="h", x=0, y=-0.2))
+    axis = dict(type="log", dtick=1, exponentformat="power", showline=True, linecolor="black",
+                mirror=True, ticks="outside", showgrid=True, gridcolor="rgba(0,0,0,0.08)")
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
+    fig.update_yaxes(dtick=3, row=1, col=1)
+    fig.update_xaxes(title_text="\u039b<sub>QCD</sub> [MeV]", row=1, col=1)
+    fig.update_yaxes(title_text="\u03c1 [eV\u2074]", row=1, col=1)
+    fig.update_xaxes(title_text="Coefficient c<sub>H</sub>", row=1, col=2)
+    fig.update_yaxes(title_text="\u03c1 / \u03c1<sub>observed</sub>", row=1, col=2)
     return fig
 
 

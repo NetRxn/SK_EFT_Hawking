@@ -1420,24 +1420,14 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_zhitnitsky_de_theta_scan",
         function="fig_zhitnitsky_de_theta_scan",
         caption=(
-            "Phase 6c Wave 1 — Zhitnitsky topological dark-energy "
-            "prediction (Van Waerbeke-Zhitnitsky 2025, arXiv:2506.14182) "
-            "vs observed ρ_DE. Left: ρ_DE = Λ_QCD⁶/M_P² scan over "
-            "Λ_QCD ∈ [1 MeV, 1 GeV] on log-log axes; observed band "
-            "(2.3 meV)⁴ ≈ 2.8e-11 eV⁴ from Planck 2018 + DESI DR2 "
-            "shown as amber stripe; PDG Λ_QCD ≈ 100 MeV vertical "
-            "reference shows the no-free-parameter Zhitnitsky "
-            "prediction sits ~240× above observed (within 3 orders). "
-            "Right: cosmological-constant-problem suppression bar chart "
-            "comparing Planck-natural M_P⁴ ≈ 10¹¹² eV⁴, Zhitnitsky "
-            "QCD-topological prediction ≈ 7e-9 eV⁴, and observed "
-            "≈ 3e-11 eV⁴ — Zhitnitsky realizes ~120 orders of magnitude "
-            "of the hierarchy suppression. Lean: "
-            "StrongCPTopologicalDE.zhitnitsky_DE_at_lambda_qcd_within_3_orders "
-            "+ zhitnitsky_DE_far_below_planck + "
-            "combined_zhitnitsky_qtheory_exceeds_observation."
+            "QCD topological vacuum density c_H²(8π/3)Λ_QCD⁶/M_P² "
+            "(arXiv:2506.14182, Eq. (2)). Left: against Λ_QCD for c_H = 1, 0.05 "
+            "and the value that matches observation. Right: ratio to the observed "
+            "density against c_H at Λ_QCD = 100 MeV. Lean: "
+            "StrongCPTopologicalDE.coefficient_of_observed + "
+            "topologicalDE_at_quark_mass_suppression."
         ),
-        needs_experiments=False, expected_traces=2,
+        needs_experiments=False, expected_traces=5,
         expected_axes={"xaxis": "Λ_QCD", "yaxis": "ρ_DE"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),

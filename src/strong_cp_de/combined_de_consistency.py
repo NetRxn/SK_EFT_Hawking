@@ -2,11 +2,9 @@
 
 Mirrors `lean/SKEFTHawking/StrongCPTopologicalDE.lean` §4.
 
-The Phase 6c.1 correctness-push (per strategy doc §12): if BOTH the
-Zhitnitsky mechanism AND a residual q-theory DE contribution were
-simultaneously active, their combined contribution would exceed the
-observed `ρ_DE` by ~240× — identifying the project's required *yielding*
-on one of the two DE mechanisms.
+A positive q-theory density added to the bare topological scale exceeds that scale,
+which is already above the observed density. This does not exclude the two mechanisms
+from acting together, because the coefficient of the topological term is unknown.
 """
 
 from __future__ import annotations
@@ -31,12 +29,7 @@ class H_BothActiveGivesInconsistency:
 
     @property
     def holds(self) -> bool:
-        """Returns True iff combined ρ exceeds Zhitnitsky alone at PDG Λ_QCD.
-
-        At Λ_QCD = 0.1 GeV, Zhitnitsky is 6.71e-9 eV⁴ (saturating the
-        observed value within an order of magnitude). Combined > 6.71e-9
-        means the no-free-parameter match is broken by the q-theory term.
-        """
+        """Whether the combined density exceeds the bare scale at Λ_QCD = 0.1 GeV."""
         return self.rho_de_combined > zhitnitsky_de_eV4(LAMBDA_QCD_GEV)
 
 
