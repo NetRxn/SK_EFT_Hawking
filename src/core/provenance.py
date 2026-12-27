@@ -62,56 +62,36 @@ PARAMETER_PROVENANCE = {
         'value': 0.5235987755982988,  # pi/6
         'unit': 'dimensionless (coefficient of D^2)',
         'tier': 'ASSUMED',
-        'source': 'PROJECT NORMALIZATION. Scaling only: Coutant & Weinfurtner, '
-                  'PRD 2017 (leading T_eff correction is O(xi^2 kappa^2/c_s^2) = O(D^2), '
-                  'KdV approximation, adiabatic regime).',
-        'detail': ('The coefficient c_1 in delta_disp = -c_1 D^2, D = xi*kappa/c_s. '
-                   'THE D^2 SCALING IS SUPPORTED; THE COEFFICIENT IS NOT DERIVED, and no '
-                   'universal value exists. Near-horizon Hamilton-Jacobi: with '
-                   'omega = (v(x)+c_s)k + (c_s xi^2/8)k^3 and the inverse-profile series '
-                   'x(u) = sum_n c^p_n u^n, the tunneling exponent is 2*pi*Res_{k=0}[x dk] '
-                   '= 2*pi*omega*(c^p_1 - 4*beta*c^p_4*omega^2 + 21*beta^2*c^p_7*omega^4 + ...) '
-                   'with beta = c_s xi^2/8 — only n = 1 (mod 3) survives the residue. The '
-                   'leading term c^p_1 = 1/kappa gives T_H = kappa/2pi EXACTLY (hence the '
-                   'robustness result), and the first dispersive term is -4*beta*c^p_4*omega^3: '
-                   'CUBIC in omega, so a non-thermal distortion rather than a temperature '
-                   'rescaling, with magnitude set by c^p_4 — a fourth-order datum of the '
-                   'velocity profile. Nothing universal multiplies D^2. pi/6 is therefore '
-                   'FIXED BY DEFINITION as this project\'s O(1) normalization; every claim '
-                   'about delta_disp in this repo and in E1/E2/D1 is a claim about that '
-                   'definition, and the manuscripts now say so.'),
+        'source': 'ADOPTED PHENOMENOLOGICAL PARAMETRIZATION: delta_disp = -c_1 D^2, '
+                  'c_1 = pi/6. Neither the quadratic form nor this coefficient is '
+                  'derived for these applications by the cited robustness studies.',
+        'detail': ('Both the functional form and coefficient are modelling choices. '
+                   'The Python evaluator and Lean definition share the expression; '
+                   'their bounds and factorization concern that definition. '
+                   'Coutant & Weinfurtner, PRD 97, 025005 (2018), arXiv:1707.09651v2, '
+                   'Eqs.39–40 give a profile-specific low-frequency temperature ratio '
+                   'tanh(pi*q_r), with an exponentially small smooth-limit departure '
+                   'in a weak-dispersive KdV model neglecting co-propagating coupling. '
+                   'This is not evidence for a nonzero leading local-D^2 temperature '
+                   'term. Coutant & Parentani, PRD 90, 121501(R) (2014), '
+                   'arXiv:1402.2514v2, Eq.10 gives the thermal mixing ratio within '
+                   'their locally linear near-horizon, weak-dispersion momentum-space '
+                   'WKB approximation; Eq.11 and the profile-perturbation analysis '
+                   'limit its interpretation. Corley & Jacobson (1996) report '
+                   'profile-dependent fitted powers, not this adopted law. '
+                   'Changing c_1 can move dispersive/dissipative ordering and crossover.'),
         'doi': None,
         'llm_verified_date': '2026-08-15',
         'llm_verified_notes': ('Entry created 2026-08-15 resolving E1 finding 2.1 and D1 '
-                               'finding 1.3. ⚠️ DO NOT ATTRIBUTE pi/6 TO CORLEY & JACOBSON: '
-                               'PRD 54, 1568 (1996) was read at page level through Sec. 5.2 '
-                               'from Lit-Search/Phase-4/primary-sources/CorleyJacobson1996.pdf. '
-                               'It is a NUMERICAL study reporting fitted powers (T_H/k_0)^p — '
-                               'p ~ 3 and 2 for smooth profiles at two temperatures, p ~ 1 for '
-                               'kinked ones, i.e. the POWER ITSELF is profile-dependent — with '
-                               'no D^2 law and no pi/6 anywhere in it. Finazzi & Parentani, '
-                               'PRD 85, 124027 (2012) is also NOT a source for it: their regime '
-                               'parameter is D = kappa*L/Lambda, carrying the profile length '
-                               'scale L, a different quantity from xi*kappa/c_s, and their '
-                               'analytic coefficients there are 1/6 and 3*sqrt(3)/8 multiplying '
-                               'D LINEARLY. Independently corroborated 2026-08-15 by a '
-                               'research-scout sweep of five primary sources at equation level: '
-                               'Coutant & Parentani (PRD 90, 121501(R), 2014; arXiv:1402.2514) '
-                               'solve the near-horizon quartic-dispersion mode equation for a '
-                               'locally linear profile and get beta = exp(-pi*omega/kappa)*alpha '
-                               'EXACTLY — T = kappa/2pi with NO D^2 term — with a correction '
-                               'appearing only once the profile departs from linear; and Del '
-                               'Porro, Liberati & Schneider (arXiv:2406.14603) get '
-                               'kappa(alpha) = kappa_KH(1 +/- (3/8)alpha^2) for a specific tanh '
-                               'profile in a DIFFERENT parameter alpha = Omega/Lambda, stating '
-                               'that the coefficient "depends crucially on the specific '
-                               'geometry". The scout found NO paper anywhere stating pi/6. '
-                               '⚠️ CITATION: the correct Coutant-Parentani 2014 reference is '
-                               'PRD 90, 121501(R), NOT "PRD 89, 124004" (an unrelated '
-                               'Kerr-Newman-NUT paper). That misprint was corrected in '
-                               'WKBAnalysis.lean:61 in 2026-04 but is STILL LIVE at '
-                               'HawkingUniversality.lean:54, WKBAnalysis.lean:175 and '
-                               'papers/D1/paper_draft.tex:561 — filed as a finding.'),
+                               'finding 1.3. That historical review identified pi/6 as a project '
+                               'normalization and withdrew its attribution to Corley & '
+                               'Jacobson (1996) or Finazzi & Parentani (2012). The subsequent '
+                               '2026-10-15 primary-body assessment also withdrew the '
+                               'claimed leading-D^2 support from Coutant & Weinfurtner '
+                               '(journal 2018, submission 2017), and qualified the 2014 '
+                               'near-horizon result by its stated approximations. '
+                               'The earlier date is retained as history, not a new '
+                               'human verification or cache-fidelity certification.'),
         'human_verified_date': None,
         'human_verified_notes': None,
         'notes': ('Canonical home: src/core/formulas.DISPERSIVE_C1, consumed by '
@@ -2298,9 +2278,9 @@ PARAMETER_PROVENANCE = {
         'tier': 'DERIVED',
         'source': 'Sakharov-Adler one-loop calculation (Adler RMP 54, 729 (1982) Eq. 3.3)',
         'detail': 'The numerical coefficient 12π ≈ 37.699 in G_N = 12π / (N_f Λ²) is the '
-                  'standard Sakharov-Adler result for N_f Dirac fermions integrated at one loop '
-                  'with a hard UV cutoff Λ. It comes from the loop-momentum integral '
-                  '∫ d⁴k / (2π)⁴ · 1/(k² + m²)² evaluated at hard cutoff.',
+                  'one-loop induced-gravity result for N_f two-component fermions or real scalars '
+                  'with a proper-time cutoff Λ (N Dirac fields give 6π/(N Λ²)). It is the Λ² coefficient of the curvature term of '
+                  'the proper-time regulated one-loop effective action.',
         'doi': '10.1103/RevModPhys.54.729',
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Numerical value matches direct evaluation 12π = 37.6991... and '
@@ -4069,7 +4049,7 @@ PAPER_DEPENDENCIES = {
         'topic': 'Seeley-DeWitt heat-kernel expansion of the Dirac fermion determinant. '
                  'Closed-form Christensen-Duff a₀, a₂, a₄ Dirac coefficients in 4D '
                  'vacuum; Decision Gate E.2 calibration biconditional that matches the '
-                 'a₂ coefficient to LinearizedEFE.G_N_sakharov iff α_ADW = 1/4; '
+                 'a₂ coefficient to LinearizedEFE.G_N_sakharov iff α_ADW = 1/2 at the Dirac count; '
                  'tracked-hypothesis structure DiracHeatKernelAsymptotic for the PDE-level '
                  'asymptotic existence (deferred to Mathlib spin-bundle infrastructure)',
         'formulas': [
@@ -4093,15 +4073,15 @@ PAPER_DEPENDENCIES = {
                 '(4π)², equivalently (1/360)[5R² - 8Ric² - 7Riem²] '
                 '(Lean: a4_R_sq_coef, a4_Ricci_sq_coef, a4_Riemann_sq_coef + '
                 'sign theorems _pos/_neg/_neg)',
-            'Heat-kernel closed form: G_N_from_a2 = 3π/(N_f Λ²), exactly one '
-                'quarter of LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) — the factor '
-                'is the Dirac index trace (Lean: G_N_from_a2_eq_quarter_G_N_sakharov '
+            'Heat-kernel closed form: G_N_from_a2 = 6π/(N_f Λ²) for N_f Dirac fields, '
+                'half of the two-component form LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) '
+                'at the same count (Lean: G_N_from_a2_eq_half_G_N_sakharov '
                 '— substantive cross-bridge invokes LinearizedEFE.G_N_sakharov by '
                 'name)',
             'Decision Gate E.2 biconditional: G_N_from_a2 = G_N_emerg(Λ, N_f, α) '
-                'iff α = 1/4 (Lean: a2_matches_GNemerg_iff_alpha_ADW_quarter)',
+                'iff α = 1/2 (Lean: a2_matches_GNemerg_iff_alpha_ADW_half)',
             'GUT-anchor inverse: 1/G_N_from_a2 at (Λ, N_f) = (10¹⁶, 15) = '
-                '15·10³²/(3π) ≈ 1.59·10³² GeV² (Lean: G_N_from_a2_at_GUT_inverse)',
+                '15·10³²/(6π) ≈ 0.80·10³² GeV² (Lean: G_N_from_a2_at_GUT_inverse)',
             'GUT inverse below Planck-squared: 1/G_N_from_a2(GUT) < (10¹⁹)² '
                 '(Lean: G_N_from_a2_inverse_at_GUT_below_planck_squared via '
                 'norm_num + Real.pi_gt_three)',
@@ -4268,9 +4248,9 @@ PAPER_DEPENDENCIES = {
                 'correctness-push, nonlinear analogue of Wave 1 Decision Gate E.2)',
             'Substantive cross-bridge to Wave 1 + Phase 6a.1: at the Dirac+Sakharov '
                 'calibration α=1, the EFE residual at G_N = G_N_emerg(Λ, N_f, 1) '
-                '= G_N_from_a2(Λ, N_f) is identically zero '
+                '= 2·G_N_from_a2(Λ, N_f) is identically zero '
                 '(Lean: efeResidualTrace_at_dirac_calibration_vanishes — invokes '
-                'G_N_emerg_at_alpha_one + G_N_from_a2_eq_quarter_G_N_sakharov by name)',
+                'G_N_emerg_at_alpha_one + G_N_from_a2_eq_half_G_N_sakharov by name)',
             'Light deflection ratio: δθ_ADW/δθ_GR = α_ADW '
                 '(Lean: deflectionRatio); deviation linear in (α-1) '
                 '(Lean: deflectionRatio_minus_one_eq)',
@@ -4380,9 +4360,10 @@ PAPER_DEPENDENCIES = {
                 'natural_endpoints_violate_ligo_for_every_c, resting on '
                 'c_GW_relative_deviation_eq)',
             'Bundled tracked hypothesis H_VestigialModeIsGraviton: positivity ∧ LIGO '
-                'compatibility ∧ luminal propagation; discharged at χ_vest = 1 (Lean: '
-                'H_VestigialModeIsGraviton_at_one), three falsifiers at natural range '
-                'endpoints + zero',
+                'compatibility ∧ sub-half-deviation, equivalent to LIGO compatibility alone (Lean: '
+                'H_VestigialModeIsGraviton_iff_ligoSatisfied); discharged at χ_vest = 1 (Lean: '
+                'H_VestigialModeIsGraviton_at_one), four falsifiers at the natural range '
+                'endpoints, zero and one quarter',
             'GW170817-compatible χ_vest window has width 4·(3e-15) = 1.2e-14 — vanishing '
                 'measure under any natural-range prior',
             'SK-EFT dispersion correction δω/ω = γ·ω from Γ_H bridge (Lean: '

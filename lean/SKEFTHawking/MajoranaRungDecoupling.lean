@@ -22,7 +22,7 @@ re-derivation of AC but the identification of:
 
 1. The **leading operator dimension** `Δ` for the substrate-vs-fundamental
    distinction. The deep research finds `Δ = 5` (Weinberg-like dim-5
-   operator under explicit lepton-number violation, `k = 1`) or `Δ = 6`
+   operator under lepton-number violation, `k = 1`) or `Δ = 6`
    (generic dim-6 four-fermion / kinetic form-factor, `k = 2`).
 
 2. The **natural coefficient** `C ~ N_f / (16π²)` from the SILH
@@ -41,7 +41,7 @@ re-derivation of AC but the identification of:
 ## Encoding pattern
 
 Following project precedent for tracked-hypothesis Props (see e.g.
-`MajoranaRung.H_MR_FromADWSubstrate_BCS_LNV`,
+`MajoranaRung.H_MR_FromPairingGap`,
 `HiddenSectorMixedCharge.H_MixedChannelZ16Cancels`,
 `DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge`), the AC bound
 itself enters as a tracked Prop hypothesis. Substrate-specific
@@ -178,7 +178,7 @@ The deep-research material gives the natural form:
 
   |amp_diff(E)|  ≤  naturalC s · (E / Λ_ADW)^k,    k ∈ {1, 2}
 
-with `k = 1` requiring explicit lepton-number violation
+with `k = 1` requiring lepton-number violation
 (`MajoranaRung.H_LeptonNumberViolated`) — that selects the dim-5
 Weinberg-operator channel — and `k = 2` the generic dim-6 four-fermion /
 kinetic-form-factor channel.
@@ -198,7 +198,7 @@ def H_DecouplingBoundDim6
     |amp_diff E| ≤ naturalC s * (E / s.Λ_ADW) ^ 2
 
 /-- **WAVE2-OPEN-5a (k = 1, dim-5 LNV)**: stronger tracked hypothesis
-that, under explicit lepton-number violation, the amplitude difference
+that, under lepton-number violation, the amplitude difference
 is bounded by the natural coefficient times `(E / Λ_ADW)¹`. The dim-5
 Weinberg-operator channel saturates the AC bound when LNV is allowed.
 
@@ -289,7 +289,7 @@ theorem H_DecouplingBoundDim6_isBigOWith
     Asymptotics.IsBigOWith (naturalC s)
       (Filter.principal {E : ℝ | DecouplingRegime E s.Λ_ADW})
       amp_diff (fun E => (E / s.Λ_ADW) ^ 2) := by
-  rw [Asymptotics.IsBigOWith_def, Filter.eventually_principal]
+  rw [Asymptotics.isBigOWith_iff, Filter.eventually_principal]
   intro E h_regime
   have h_E_pos : 0 < E := h_regime.posE
   have h_Λ_pos : 0 < s.Λ_ADW := s.hΛ_ADW

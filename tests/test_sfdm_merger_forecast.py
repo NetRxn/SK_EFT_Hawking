@@ -350,7 +350,7 @@ class TestHawkingTemperatures:
         """Direct: T_H = ℏκ/(2π k_B)."""
         # For κ = 2e-11 s⁻¹ (MW Bondi), T_H ≈ 2.4e-23 K
         T_H = analog_hawking_temperature_K(2e-11)
-        assert T_H == pytest.approx(2.4e-23, rel=0.15)
+        assert T_H == pytest.approx(2.4e-23, rel=0.15, abs=0)
 
     def test_five_scenarios_listed(self):
         assert len(SFDM_HORIZON_SCENARIOS) == 5
@@ -366,7 +366,7 @@ class TestMONDAndFDR:
         """a_φ = √(a_N · a_0)."""
         a_N = 1e-12
         a_phi = mond_acceleration(a_N)
-        assert a_phi == pytest.approx(math.sqrt(a_N * A_0_MOND))
+        assert a_phi == pytest.approx(math.sqrt(a_N * A_0_MOND), rel=1e-6, abs=0)
 
     def test_fdr_noise_nonneg(self):
         for T_ratio in [0.0, 0.01, 0.1]:

@@ -128,7 +128,7 @@ def damping_rate(k, omega, c_s, gamma_1, gamma_2, gamma_2_1=0.0, gamma_2_2=0.0,
 #: The dispersive coefficient c₁ in δ_disp = −c₁·D².
 #:
 #: ⚠️ THIS IS A DECLARED PROJECT NORMALIZATION, NOT A DERIVED CONSTANT.
-#: No source derives it, and no universal value exists — see
+#: The quadratic law is also adopted for these applications — see
 #: ``dispersive_correction`` below and PARAMETER_PROVENANCE['EFT.DISPERSIVE_C1'].
 #: Sourced from ``constants.EFT_PARAMS`` (Invariant #2) and re-exported here so
 #: that no consumer — module, script, test, Lean docstring or manuscript table —
@@ -138,65 +138,44 @@ DISPERSIVE_C1 = _EFT_PARAMS['DISPERSIVE_C1']
 
 def dispersive_correction(D):
     """
-    Dispersive correction to the effective Hawking temperature.
+    Adopted phenomenological fractional shift of the Hawking temperature.
 
     δ_disp = -c₁ · D²,  c₁ = DISPERSIVE_C1 = π/6
 
-    where D = κξ/c_s is the adiabaticity parameter.
+    where D = κξ/c_s is the adiabaticity parameter. Both this quadratic
+    functional form and its coefficient are modelling choices for the
+    applications here, not a physical derivation from the cited literature.
 
-    ⚠️ PROVENANCE — WHAT IS AND IS NOT ESTABLISHED.
+    Coutant & Weinfurtner, PRD 97, 025005 (2018; arXiv:1707.09651v2),
+    analyze a weak-dispersive KdV model with co-propagating coupling
+    neglected. For their specified profile, the low-frequency temperature
+    ratio is tanh(π q_r), with an exponentially small smooth-limit departure
+    (Eqs. 39–40). This does not establish a nonzero leading D² temperature
+    term or map that profile's parameters to a particular device's local D.
 
-    The D² SCALING is supported. Coutant & Weinfurtner (PRD 2017) obtain
-    analytic expressions in the KdV approximation and find the leading
-    correction to the effective temperature scales as O(ξ²κ²/c_s²) = O(D²)
-    in the adiabatic regime. That is a PARAMETRIC O(·) result.
+    Coutant & Parentani, PRD 90, 121501(R) (2014; arXiv:1402.2514v2), obtain
+    β_ω = exp(-πω/κ) α_ω for their near-horizon locally linear solution
+    within a weak-dispersion momentum-space WKB approximation that neglects
+    left-mover mixing. Their validity region and profile-perturbation
+    analysis must accompany this result; it is not an exact global
+    all-orders statement about arbitrary profiles.
 
-    The COEFFICIENT c₁ = π/6 is NOT derived anywhere, and no universal value
-    exists. A near-horizon Hamilton-Jacobi computation shows why. With
-    ω = (v(x)+c_s)k + (c_sξ²/8)k³ and x(u) = Σ c_n uⁿ the inverse profile
-    series, the tunneling exponent is 2π·Res_{k=0}[x dk], and only the terms
-    n ≡ 1 (mod 3) survive the residue:
+    Corley & Jacobson, PRD 54, 1568 (1996), report profile-dependent fitted
+    powers in a numerical robustness study. Neither that result nor
+    Finazzi & Parentani 2012 derives the law implemented here.
 
-        Res = ω·(c₁ᵖ - 4β c₄ᵖ ω² + 21 β² c₇ᵖ ω⁴ + ...),   β = c_sξ²/8
-
-    (cᵖ are the PROFILE series coefficients, not this module's c₁). The
-    leading term c₁ᵖ = 1/κ reproduces T_H = κ/2π exactly. The FIRST dispersive
-    term is -4β c₄ᵖ ω³: cubic in ω, so it is a non-thermal distortion rather
-    than a temperature rescaling, and its size is set by c₄ᵖ — a fourth-order
-    datum of the velocity profile. There is no universal number multiplying D².
-
-    That is not merely our own argument. Coutant & Parentani (PRD 90,
-    121501(R), 2014; arXiv:1402.2514) solve the near-horizon quartic-dispersion
-    mode equation for a locally linear profile v ≈ -1 + κx and obtain
-    β_ω = e^{-πω/κ}α_ω EXACTLY, i.e. T = κ/2π with NO D² correction at all at
-    that order. A nonzero correction appears in their §IV only once the
-    profile departs from linear (v = v₀ + δv), and is then set by δv — the
-    profile. Del Porro, Liberati & Schneider (arXiv:2406.14603) derive
-    κ(α) = κ_KH(1 ± (3/8)α²) for a specific tanh profile in a DIFFERENT
-    parameter α = Ω/Λ, and state in terms that its coefficient "depends
-    crucially on the specific geometry".
-
-    Corley & Jacobson (PRD 54, 1568, 1996) agrees: it is a NUMERICAL study
-    reporting fitted powers (T_H/k₀)^p with p ≈ 3 and 2 for smooth profiles at
-    two temperatures and p ≈ 1 for kinked ones — the power ITSELF is
-    profile-dependent. It contains no D² law and no π/6. Do NOT cite it, or
-    Finazzi & Parentani 2012, as the source of this coefficient.
-
-    π/6 is therefore fixed HERE, by definition, as the project's O(1)
-    normalization, and every statement about δ_disp in this repository and in
-    the manuscripts is a statement about that definition. The Lean
-    definition ``KappaScaling.dispersiveCorrection`` carries the same number.
+    The evaluator and Lean definition KappaScaling.dispersiveCorrection
+    share the adopted expression. Their bounds and quadratic factorization
+    are statements about that definition. Rescaling c₁ changes its values
+    and can move the crossover with dissipation; preserving a quadratic
+    form does not establish unchanged physical ordering.
 
     Lean: dispersive_correction_bound (KappaScaling.lean), bogoliubov_superluminal
     Aristotle: d65e3bba, 3eedcabb
-    Source: SCALING — Coutant & Weinfurtner, PRD 2017 (parametric O(D²), KdV,
-            adiabatic regime). COEFFICIENT — project normalization; see
-            PARAMETER_PROVENANCE['EFT.DISPERSIVE_C1'].
-    Robustness (NOT the coefficient): Corley & Jacobson, PRD 54, 1568 (1996);
-            Coutant & Parentani, PRD 90, 121501(R) (2014).
-            ⚠️ NOT "PRD 89, 124004" — that is an unrelated Kerr-Newman-NUT
-            paper; the misprint is still live at HawkingUniversality.lean:54,
-            WKBAnalysis.lean:175 and papers/D1/paper_draft.tex:561.
+    Source standing: adopted parametrization; see
+        PARAMETER_PROVENANCE['EFT.DISPERSIVE_C1'].
+    A near-horizon Hamilton-Jacobi argument on why no universal coefficient
+    exists is in the docstring of ``KappaScaling.dispersiveCorrection``.
 
     Args:
         D: adiabaticity parameter (dimensionless)
@@ -1039,8 +1018,9 @@ def kappa_scaling_dispersive(kappa, xi, c_s):
 
     δ_disp(κ) = -(π/6) · (ξ·κ/c_s)²
 
-    At fixed BEC material properties (ξ, c_s constant), the dispersive
-    correction scales quadratically with kappa: |δ_disp| ∝ κ².
+    At fixed BEC material properties (ξ, c_s constant), this adopted
+    correction scales quadratically with kappa: |δ_disp| ∝ κ². This is
+    factorization of the defined ansatz, not a derived physical scaling law.
 
     This is equivalent to dispersive_correction(D) with D = ξκ/c_s.
 
@@ -1097,10 +1077,10 @@ def kappa_scaling_crossover(gamma_1, gamma_2, xi):
     Below κ_cross: dissipative correction dominates (linear in κ).
     Above κ_cross: dispersive correction dominates (quadratic in κ).
 
-    This crossover provides the experimental handle for the κ-scaling
-    test: measuring the spectrum at multiple κ values reveals the
-    transition from linear to quadratic scaling, confirming the EFT
-    prediction structure.
+    This is the crossover of the adopted correction definitions. A κ sweep
+    can test those model dependences; the algebra alone does not establish
+    a physical transition or its experimental accessibility. Changing the
+    adopted dispersive coefficient moves the crossover.
 
     Derivation: Set |δ_disp| = δ_diss:
         (π/6)(ξκ/c_s)² = (γ₁+γ₂)κ/c_s²
@@ -1324,9 +1304,9 @@ def dispersive_hawking_correction(D):
     """
     Dispersive correction to effective Hawking temperature, as a RATIO.
 
-    κ_eff/κ = 1 + δ_disp = 1 - c₁·D² + O(D⁴),  D = ξκ/c_s.
+    κ_eff/κ = 1 + δ_disp = 1 - c₁·D²,  D = ξκ/c_s.
 
-    This is the same physics as ``dispersive_correction``, expressed as the
+    This is the same adopted ansatz as ``dispersive_correction``, expressed as the
     ratio κ_eff/κ rather than as the fractional shift δ_disp. It DELEGATES to
     that function and does not restate the coefficient — Invariant #1, one
     home per formula.
@@ -1339,8 +1319,8 @@ def dispersive_hawking_correction(D):
     all three Lean modules. The duplicate is removed rather than reconciled.
     See papers/AutomatedReviews/2026-08-15-dispersive-coefficient-normalization/.
 
-    For the standing of c₁ itself — a declared project normalization, not a
-    derived or universal constant — read ``dispersive_correction``.
+    For the standing of both the adopted form and normalization,
+    read ``dispersive_correction``.
 
     Lean: dispersiveCorrection_in_unit_interval (StimulatedHawking.lean);
           KappaScaling.dispersiveCorrection carries the same π/6.
@@ -4647,13 +4627,28 @@ def rokhlin_sixteen_convergence():
 def generation_constraints_with_without_nu_R(N_f):
     """Compare generation constraints with and without right-handed neutrinos.
 
-    With ν_R: Z₁₆ anomaly automatically cancels → only modular inv. constrains N_f.
-    Without ν_R: Z₁₆ requires 16|N_f AND modular inv. requires 3|N_f → lcm(16,3)=48.
+    N_f generations carry n Majorana-Weyl fermions, with n = 16*N_f if each has
+    a right-handed neutrino and n = 15*N_f if not. Three conditions on n:
 
-    Lean: z16_anomaly_always_cancels_with_nu_R, z16_anomaly_without_nu_R,
-          constraints_without_nu_R (RokhlinBridge.lean)
+      z16_ok      16 | n  the Z16 anomaly vanishes. Also the condition for the
+                          fermionic theory to bosonize to a one-character theory.
+      modular_ok  24 | n  the fermionic character is invariant under T^2. This is
+                          the framing condition with the spin structure kept.
+      bosonic_ok  48 | n  the bosonized character is invariant under T.
+
+    With nu_R:    z16_ok always holds; modular_ok and bosonic_ok are 3 | N_f.
+    Without nu_R: z16_ok is 16 | N_f, modular_ok is 8 | N_f, bosonic_ok is
+                  16 | N_f. The Z16 condition implies the other two, so the
+                  smallest N_f that passes is 16.
+
+    Lean: without_nuR_conditions, without_nuR_z16_implies_T_sq,
+          with_nuR_conditions, without_nuR_fermionic_T_sq_invariant_iff,
+          with_nuR_fermionic_T_sq_invariant_iff (EvenUnimodularRanks.lean);
+          z16_anomaly_always_cancels_with_nu_R, z16_anomaly_without_nu_R
+          (RokhlinBridge.lean)
     Aristotle: b54f9611 (z16_anomaly_without_nu_R)
-    Source: García-Etxebarria & Montero, JHEP 08, 003 (2019); Wang, PRD 110, 125028 (2024)
+    Source: García-Etxebarria & Montero, JHEP 08, 003 (2019); Wang, PRD 110, 125028 (2024);
+            Tachikawa, arXiv:2103.12211 (the 24 | n condition)
 
     Args:
         N_f: number of fermion generations
@@ -4661,24 +4656,21 @@ def generation_constraints_with_without_nu_R(N_f):
     Returns:
         dict with constraint satisfaction for both scenarios
     """
-    import math
-    z16_with_nu_R = True  # 16*N_f ≡ 0 mod 16 always
-    z16_without_nu_R = N_f % 16 == 0  # 15*N_f ≡ 0 mod 16 iff 16|N_f
-    modular_inv = (8 * N_f) % 24 == 0  # 3|N_f
+    def conditions(n):
+        z16, fermionic, bosonic = n % 16 == 0, n % 24 == 0, n % 48 == 0
+        return {
+            'z16_ok': z16,
+            'modular_ok': fermionic,
+            'bosonic_ok': bosonic,
+            'all_ok': z16 and fermionic,
+        }
+
     return {
         'N_f': N_f,
-        'with_nu_R': {
-            'z16_ok': z16_with_nu_R,
-            'modular_ok': modular_inv,
-            'all_ok': z16_with_nu_R and modular_inv,
-        },
-        'without_nu_R': {
-            'z16_ok': z16_without_nu_R,
-            'modular_ok': modular_inv,
-            'all_ok': z16_without_nu_R and modular_inv,
-        },
+        'with_nu_R': conditions(16 * N_f),
+        'without_nu_R': conditions(15 * N_f),
         'minimal_with_nu_R': 3,
-        'minimal_without_nu_R': math.lcm(16, 3),  # = 48
+        'minimal_without_nu_R': 16,
     }
 
 
@@ -6987,8 +6979,10 @@ def dean_adiabaticity_parameter(kappa, l_disp, c_s):
 
     D = κ · l_disp / c_s
 
-    D < 1 places the horizon in the adiabatic regime where dispersive
-    corrections to the Hawking temperature are O(D⁴). D ∼ 1 is the
+    D < 1 places the horizon in the adiabatic regime. The order in D of the
+    dispersive correction to the Hawking temperature is not derived here: an
+    O(D⁴) form is the tracked assumption
+    ``QuasiOneDReduction.H_AdiabaticRegimeCorrection``. D ∼ 1 is the
     abrupt regime with strong modifications. For the Dean graphene
     nozzle D = 0.232 (adiabatic).
 
@@ -7809,15 +7803,14 @@ def majorana_rung_z16_compatibility_index(n_nu_r):
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 5z Wave 4: Symmetric-Mass-Generation route to the Majorana rung
+# Phase 5z Wave 4: Symmetric gap of the right-handed neutrinos
 #                  (MajoranaRungSMG.lean)
 # ════════════════════════════════════════════════════════════════════
-# Parallel substrate-bridge to the Wave 2 BCS-exponential form, anchored
-# in Hasenfratz-Witzel SU(3) N_f=8 lattice SMG evidence (arXiv:2412.10322
-# + 2511.22678). SMG gaps fermions WITHOUT requiring lepton-number
-# violation, structurally bypassing the Wave 2a no-go theorem
-# `lepton_number_symmetry_obstructs_BCS_form`. Substrate-specific c_SMG
-# closed form is OPEN-W4-1 (Lit-Search/Tasks/Phase5z_W4_smg_substrate_phase_diagram.md).
+# Symmetric gap of the right-handed neutrinos, anchored in Hasenfratz-Witzel
+# SU(3) N_f=8 lattice SMG evidence (arXiv:2412.10322 + 2511.22678). SMG gaps
+# fermions without breaking the symmetry, so the gap is not a Majorana mass
+# (LeptonNumberPairing). The substrate-specific c_SMG closed form is OPEN-W4-1
+# (Lit-Search/Tasks/Phase5z_W4_smg_substrate_phase_diagram.md).
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7867,24 +7860,21 @@ def smg_gap_substrate(lambda_uv_gev, c_smg=1.0e-7):
     return c_smg * lambda_uv_gev
 
 
-def m_r_smg_from_gap(lambda_smg_gev, c_i=1.0):
-    """Per-generation Majorana mass M_R from SMG gap scale Λ_SMG.
+def symmetric_gap_from_smg(lambda_smg_gev, c_i=1.0):
+    """Symmetric gap of one generation of right-handed neutrinos.
 
-        M_R_i = c_i · Λ_SMG,    c_i ∈ (0, 1]
+        gap_i = c_i · Λ_SMG,    c_i ∈ (0, 1]
 
-    The c_i ∈ (0, 1] generation-dependent weighting reflects that the
-    SMG-induced Majorana scale is bounded above by Λ_SMG (the gap
-    saturates at c_i = 1) and may be suppressed for lighter generations.
+    The gap is at most Λ_SMG, reached at c_i = 1.
     Substrate-specific c_i are OPEN-W4-2; default c_i = 1 returns the
     saturated upper-edge value.
 
-    Crucially: this formula does NOT require lepton-number violation as
-    input — SMG gaps fermions through composite-fermion condensates that
-    are SM-symmetric (Razamat-Tong 2021, Catterall 2024). This is the
-    structural bypass of the Wave 2 BCS L-symmetry obstruction theorem
-    `lepton_number_symmetry_obstructs_BCS_form`.
+    The gap is not a Majorana mass. A phase that keeps lepton number or its
+    ℤ₄ subgroup has no Majorana condensate
+    (`LeptonNumberPairing.expectation_eq_zero_of_odd`), so the result must
+    not be used as M_R in the seesaw formula.
 
-    Lean: MajoranaRungSMG.H_MR_FromSMGGap
+    Lean: MajoranaRungSMG.H_GapFromSMG
     Aristotle: pending
     Source: Razamat & Tong, PRX 11:011063 (2021); Catterall, SciPost Phys.
         16:108 (2024); Hasenfratz & Witzel, arXiv:2412.10322 (2024).
@@ -7900,7 +7890,7 @@ def m_r_smg_from_gap(lambda_smg_gev, c_i=1.0):
     Returns
     -------
     float
-        Heavy Majorana mass M_R_i [GeV].
+        Symmetric gap of the generation [GeV]. Not a Majorana mass.
     """
     if lambda_smg_gev <= 0:
         raise ValueError("SMG gap scale Λ_SMG must be positive.")
@@ -8229,13 +8219,15 @@ def G_N_emergent_at_coupling(lambda_uv_gev, n_f, g_over_g_c, alpha_func=None):
 def G_N_sakharov(lambda_uv_gev, n_f):
     """Sakharov-Adler induced-gravity formula: G_N = 12π / (N_f · Λ²).
 
-    The standard one-loop free-fermion result for the induced Newton
-    constant in natural units (ℏ=c=1, [G_N] = GeV⁻²). For N_f Dirac
-    fermions integrated at one loop with hard cutoff Λ, the leading-
-    order Einstein-Hilbert kinetic operator coefficient yields this
-    closed form.
+    The one-loop induced Newton constant in natural units (ℏ=c=1,
+    [G_N] = GeV⁻²), in its two-component form: ``n_f`` counts
+    two-component (Weyl or Majorana) fermions or real minimally coupled
+    scalars, with a proper-time cutoff Λ. A Dirac field counts twice, so
+    N Dirac fields give ``G_N_sakharov(Λ, 2N) = 6π/(N Λ²)``, which is
+    ``G_N_from_seeley_dewitt(Λ, N)``.
 
-    Lean: LinearizedEFE.G_N_sakharov_pos
+    Lean: LinearizedEFE.G_N_sakharov_pos,
+        LinearizedEFE.G_N_sakharov_two_mul_eq_inducedG_dirac
     Aristotle: manual
     Source: Sakharov, Sov. Phys. Dokl. 12, 1040 (1968); Adler,
         Rev. Mod. Phys. 54, 729 (1982), Eq. (3.3).
@@ -8245,7 +8237,8 @@ def G_N_sakharov(lambda_uv_gev, n_f):
     lambda_uv_gev : float
         UV cutoff Λ_UV in GeV. Must be positive.
     n_f : float
-        Number of Dirac fermion species N_f. Must be positive.
+        Number of two-component fermions or real scalars. Must be
+        positive.
 
     Returns
     -------
@@ -8276,7 +8269,8 @@ def G_N_emergent(lambda_uv_gev, n_f, alpha_adw=1.0):
     lambda_uv_gev : float
         UV cutoff Λ_UV in GeV. Must be positive.
     n_f : float
-        Number of Dirac fermion species N_f. Must be positive.
+        Number of two-component fermions or real scalars (see
+        ``G_N_sakharov``). Must be positive.
     alpha_adw : float, default=1.0
         ADW-specific dimensionless coefficient α_ADW. Sakharov-Adler
         limit at α_ADW = 1.
@@ -9308,12 +9302,14 @@ def seeley_dewitt_a2_R_coefficient(N_f):
 
     Integrating Λ² · a_2 over volume reproduces the Einstein-Hilbert
     action with coefficient ``-1/(16 π G_N)``, fixing the induced
-    Newton constant ``G_N_from_a2 = 3 π / (N_f Λ²)``.
+    Newton constant ``G_N_from_a2 = 6 π / (N_f Λ²)`` once the one half
+    of ``½ ln det`` is included (Lean
+    ``inv_G_N_from_a2_eq_half_cutoff_sq_a2``).
     The minus sign is the spin-1/2 Lichnerowicz convention.
 
-    ⚠️ Corrected 2026-08-15: this returned ``-N_f/(12 (4π)²)``, the
-    value obtained when the fibre trace is omitted while ``a_0`` takes
-    it.  Lean ``a2_R_coefficient_eq_gilkey_trace`` now binds the two.
+    Omitting the fibre trace gives ``-N_f/(12 (4π)²)``, which is not the
+    coefficient of the operator whose ``a_0`` carries ``4 N_f``.  Lean
+    ``a2_R_coefficient_eq_gilkey_trace`` binds the two.
 
     Lean: HeatKernelExpansion.a2_R_coefficient, a2_R_coefficient_neg,
           a2_R_coefficient_eq_gilkey_trace
@@ -9335,32 +9331,35 @@ def seeley_dewitt_a2_R_coefficient(N_f):
 
 
 def G_N_from_seeley_dewitt(Lambda_UV, N_f):
-    """Newton constant from integrating the Λ²·a_2 mass-dimension term.
+    """Newton constant induced by ``N_f`` Dirac fields.
 
-    Setting the EH action ``-1/(16 π G_N) ∫ R √g d⁴x`` equal to the
-    Λ²-divergent part of the heat-kernel effective action gives
+    The regulated effective action of a Dirac field is
+    ``+(1/2) ∫ ds/s Tr exp(-s D²)``, the one half being
+    ``ln det(γ·D) = (1/2) ln det D²``.  With a proper-time cutoff
+    ``s ≥ 1/Λ²`` its Λ²-divergent part is ``(1/2) Λ² a_2`` with the traced
+    ``a_2ᴿ = -(N_f/3)/(4π)²``.  Matching the Einstein-Hilbert action
+    ``-1/(16 π G_N) ∫ R √g d⁴x`` gives
 
-        1/(16 π G_N) = N_f Λ²/(3 · (4π)²) = N_f Λ²/(48 π²)
+        1/(16 π G_N) = N_f Λ²/(6 · (4π)²) = N_f Λ²/(96 π²)
 
     so
 
-        G_N = 3 π / (N_f Λ²)
+        G_N = 6 π / (N_f Λ²).
 
-    which is exactly ONE QUARTER of ``LinearizedEFE.G_N_sakharov =
-    12π/(N_f Λ²)`` from Phase 6a.1 — the factor being the Dirac index
-    trace ``tr_V 𝟙 = 4`` that the corrected ``a_2`` carries.  Phase
-    6a.1's value is stated independently (Adler 1982 Eq. 3.3) and is
-    unchanged.  Decision Gate E.2 therefore matches at ``α_ADW = 1/4``,
-    not ``α_ADW = 1``.
-
-    ⚠️ Corrected 2026-08-15 (was ``12 π / (N_f Λ²)``, from the untraced
-    ``a_2``).  The matching rule itself is unchanged.
+    This is ``LinearizedEFE.G_N_sakharov`` at the two-component count
+    ``2 N_f``: ``12π/(N Λ²)`` is the value for ``N`` two-component fermions
+    or real scalars.  Evaluated at the same count it is half of
+    ``G_N_sakharov``, so Decision Gate E.2 matches at ``α_ADW = 1/2`` when
+    ``G_N_emerg`` is given the Dirac count, and at ``α_ADW = 1`` when it is
+    given the two-component count.
 
     Lean: HeatKernelExpansion.G_N_from_a2,
-          G_N_from_a2_eq_quarter_G_N_sakharov
+          G_N_from_a2_eq_inducedG_dirac,
+          G_N_from_a2_eq_G_N_sakharov_two_mul,
+          G_N_from_a2_eq_half_G_N_sakharov
     Aristotle: manual
-    Source: Sakharov, Sov. Phys. Dokl. 12, 1040 (1968);
-            Adler, RMP 54, 729 (1982), Eq. (3.3)
+    Source: Visser, Mod. Phys. Lett. A 17, 977 (2002), Eqs. (7), (10), (21);
+            Sakharov, Sov. Phys. Dokl. 12, 1040 (1968)
 
     Parameters
     ----------
@@ -9375,7 +9374,7 @@ def G_N_from_seeley_dewitt(Lambda_UV, N_f):
         Induced Newton constant in [GeV⁻²].
     """
     import math
-    return 3.0 * math.pi / (float(N_f) * float(Lambda_UV) ** 2)
+    return 6.0 * math.pi / (float(N_f) * float(Lambda_UV) ** 2)
 
 
 def seeley_dewitt_a4_basis(N_f):
@@ -9453,7 +9452,7 @@ def gauss_bonnet_density(R_sq, Ricci_sq, Riemann_sq):
     return float(R_sq) - 4.0 * float(Ricci_sq) + float(Riemann_sq)
 
 
-def heat_kernel_a2_matches_GN_sakharov(Lambda_UV, N_f, alpha_ADW=0.25,
+def heat_kernel_a2_matches_GN_sakharov(Lambda_UV, N_f, alpha_ADW=0.5,
                                         tolerance=None):
     """Decision Gate E.2 calibration check.
 
@@ -9462,16 +9461,15 @@ def heat_kernel_a2_matches_GN_sakharov(Lambda_UV, N_f, alpha_ADW=0.25,
     difference is within ``HEAT_KERNEL_PARAMS['A2_GN_MATCH_TOLERANCE']``
     (default 0.5 = ±50%, matching ``GRAV_PARAMS.G_N_MATCH_TOLERANCE``).
 
-    ⚠️ The exact-match locus is ``α_ADW = 1/4``
-    (``HEAT_KERNEL_PARAMS['A2_GN_MATCH_ALPHA_ADW']``), not 1.  The
-    traced ``a_2`` gives ``G_N_from_a2 = 3π/(N_f Λ²)`` against Phase
-    6a.1's ``12π/(N_f Λ²)``; the factor of four is the Dirac index
-    trace.  The default argument moved with it on 2026-08-15.
+    The exact-match locus is ``α_ADW = 1/2``
+    (``HEAT_KERNEL_PARAMS['A2_GN_MATCH_ALPHA_ADW']``): ``G_N_from_a2 =
+    6π/(N_f Λ²)`` for ``N_f`` Dirac fields, against the two-component form
+    ``12π/(N_f Λ²)`` evaluated at the same count.
 
-    At α_ADW = 1/4 the match is mathematically exact (rel diff = 0).
+    At α_ADW = 1/2 the match is mathematically exact (rel diff = 0).
 
-    Lean: HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov,
-          a2_matches_GNemerg_iff_alpha_ADW_quarter
+    Lean: HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov,
+          a2_matches_GNemerg_iff_alpha_ADW_half
     Aristotle: manual
 
     Parameters
@@ -9479,8 +9477,8 @@ def heat_kernel_a2_matches_GN_sakharov(Lambda_UV, N_f, alpha_ADW=0.25,
     Lambda_UV : float
     N_f : float
     alpha_ADW : float, optional
-        ADW dimensionless coefficient; default 0.25 (the exact-match
-        locus of the traced a_2 against Phase 6a.1's G_N_sakharov).
+        ADW dimensionless coefficient; default 0.5 (the exact-match
+        locus of the Dirac value against G_N_sakharov at the same count).
     tolerance : float, optional
         Override default match tolerance.
 
@@ -9912,7 +9910,7 @@ def efe_residual_at_dirac_calibration(Lambda_UV, N_f, rho_ADW):
     Lean: NonlinearEFE.efeResidualTrace_at_dirac_calibration_vanishes
     Aristotle: manual
     Source: Phase 6a.1 LinearizedEFE.G_N_emerg_at_alpha_one;
-    Phase 6e Wave 1 G_N_from_a2_eq_quarter_G_N_sakharov;
+    Phase 6e Wave 1 G_N_from_a2_eq_half_G_N_sakharov;
     Phase 6e Wave 4 paper42_nonlinear_efe Eq. (3.3)
     """
     G_N = G_N_from_seeley_dewitt(Lambda_UV, N_f)
@@ -10058,20 +10056,20 @@ def cc_decision_gate_e4_verdict(Lambda_UV, N_f):
 def g_n_microscopic(Lambda_UV, N_f, alpha_ADW=1.0):
     """Microscopic prediction for `G_N^emerg` parameterised by α_ADW.
 
-    Combines the Wave 1 heat-kernel result `G_N_from_a2 = 3π/(N_f Λ²)`
+    Combines the Wave 1 heat-kernel result `G_N_from_a2 = 6π/(N_f Λ²)`
     with the Phase 6a.1 ADW rescaling
     `G_N^emerg = α_ADW · G_N_sakharov = α_ADW · 12π/(N_f Λ²)`.  The two
-    coincide at `α_ADW = 1/4`, the corrected Decision Gate E.2 locus;
-    more generally `g_n_microscopic(Λ, N_f, α) = G_N_emerg(Λ, N_f, α/4)`.
+    coincide at `α_ADW = 1/2` when both use the Dirac count (Decision Gate E.2);
+    more generally `g_n_microscopic(Λ, N_f, α) = G_N_emerg(Λ, N_f, α/2)`.
 
     Lean: MicroscopicCoefficientMatch.gNMicroscopic + the cross-bridge
           theorem
-          MicroscopicCoefficientMatch.gNMicroscopic_eq_G_N_emerg_at_quarter_alpha
+          MicroscopicCoefficientMatch.gNMicroscopic_eq_G_N_emerg_at_half_alpha
           (which invokes
-          HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov by name).
+          HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov by name).
     Aristotle: manual
     Source: Phase 6a.1 LinearizedEFE.G_N_emerg;
-            Phase 6e Wave 1 G_N_from_a2_eq_quarter_G_N_sakharov
+            Phase 6e Wave 1 G_N_from_a2_eq_half_G_N_sakharov
     """
     return float(alpha_ADW) * G_N_from_seeley_dewitt(Lambda_UV, N_f)
 
@@ -10124,7 +10122,7 @@ def microscopic_macroscopic_match_residual(Lambda_UV, N_f, alpha_ADW):
 
     Closed-form algebraic residual measuring whether the ADW-rescaled
     microscopic Newton constant matches the heat-kernel Wave 1 closed
-    form `G_N_from_a2 = 3π/(N_f Λ_UV²)`. By construction the residual
+    form `G_N_from_a2 = 6π/(N_f Λ_UV²)`. By construction the residual
     equals
 
         residual = g_n_microscopic(Λ_UV, N_f, α_ADW)
@@ -10134,7 +10132,7 @@ def microscopic_macroscopic_match_residual(Lambda_UV, N_f, alpha_ADW):
     so it is identically zero iff `α_ADW = 1`.  Both sides are
     heat-kernel quantities and moved together under the 2026-08-15
     trace correction, so this locus is unchanged (unlike the
-    against-Phase-6a.1 locus, which moved to `α_ADW = 1/4`).
+    against-Phase-6a.1 locus, which is `α_ADW = 1/2`).
 
     Lean: MicroscopicCoefficientMatch.matchResidual,
           MicroscopicCoefficientMatch.matchResidual_eq_zero_iff_alpha_unity
@@ -10193,12 +10191,12 @@ def torsion_amplitude_ec(Lambda_UV, N_f, alpha_EC, n_spin):
     closed form
 
         |T_EC|(Λ_UV, N_f, α_EC, n_spin)
-            = G_N^emerg(Λ_UV, N_f, α_EC) · n_spin
-            = α_EC · 12π/(N_f · Λ_UV²) · n_spin.
+            = α_EC · G_N_from_a2(Λ_UV, N_f) · n_spin
+            = α_EC · 6π/(N_f · Λ_UV²) · n_spin,
 
-    At the Sakharov-Adler calibration `α_EC = 1` this matches the
-    `G_N^emerg(·, ·, 1) · n_spin` reference (cross-bridge to Phase 6a.1
-    `G_N_emerg_at_alpha_one`).  The cosmological-background-bath
+    with `N_f` a count of Dirac fields.  For every `α_EC` this equals
+    `G_N^emerg(Λ_UV, N_f, α_EC/2) · n_spin` (cross-bridge to Phase 6a.1,
+    Lean `torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n`).  The cosmological-background-bath
     spin density is `n_s ~ T_CMB³ ≃ 1.3×10⁻³⁹ GeV³` (from
     EINSTEIN_CARTAN_PARAMS).
 
@@ -10258,8 +10256,8 @@ def torsion_observational_bound_satisfied(Lambda_UV, N_f, alpha_EC=1.0,
         Lammerzahl, PRD 64, 084014 (2001)).
 
     At the natural microscopic point `(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)`
-    the predicted amplitude `|T_EC| ≃ 1.3×10⁻³⁹ × 12π/(16·(1.221e19)²)
-    ≃ 1.3×10⁻¹¹⁴ GeV` sits ~83 orders of magnitude below Kostelecky —
+    the predicted amplitude `|T_EC| ≃ 1.3×10⁻³⁹ × 6π/(16·(1.221e19)²)
+    ≃ 1.0×10⁻⁷⁷ GeV` sits ~46 orders of magnitude below Kostelecky —
     i.e. trivially satisfied at all natural parameter points.
 
     Lean: EinsteinCartanExtension.torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky
@@ -10284,11 +10282,11 @@ def ec_match_residual(Lambda_UV, N_f, alpha_EC, n_spin):
     The deviation channel of the Wave 6 torsion amplitude relative to
     the Sakharov-Adler calibration:
 
-        residual = (α_EC − 1) · G_N_sakharov(Λ_UV, N_f) · n_spin.
+        residual = (α_EC − 1) · G_N_from_a2(Λ_UV, N_f) · n_spin.
 
     Vanishes iff `α_EC = 1` under positive `(Λ_UV, N_f, n_spin)` —
     the Wave 6 expression of Decision Gate E.2 (Wave 1
-    `a2_matches_GNemerg_iff_alpha_ADW_quarter` lifted to the EC sector).
+    `a2_matches_GNemerg_iff_alpha_ADW_half` lifted to the EC sector).
 
     Lean: EinsteinCartanExtension.ecResidual,
           ecResidual_eq_zero_iff_alpha_unity

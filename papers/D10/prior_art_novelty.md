@@ -1,5 +1,27 @@
 # D10 — Prior-art / novelty verification (gates the "first in a proof assistant" claims)
 
+## Current verdicts (2026-12-27; these replace the "first" verdicts of the 2026-06-30 run below)
+
+`paper_draft.tex` makes no priority claim. The June run searched literature and catalogues, not public
+code repositories. A code search on 2026-12-27 found the following. Only descriptions and search excerpts
+were read, except for `lean_dft`, whose molecular file was read at commit 3f73d0f5 (record on public issue 424).
+
+| Layer | What exists elsewhere | What the draft may say |
+|---|---|---|
+| Molecular self-adjointness | `hyllios/lean_dft` (repository created 2026-11-05): essential self-adjointness on the core, H² domain and lower bound for the spinless operator, arbitrary real couplings, by Hardy's inequality | Ours is public since 2026-07-03 (commit f285f4bf6). State the date and cite the comparison. No unqualified "first" |
+| Statement on the core | `lean_dft` (`Molecular.lean`, first committed 2026-11-30) is earlier than ours (`molecularHamiltonian_isEssentiallySelfAdjoint`, 2026-12-27) | Say theirs is the earlier proof of that statement. Our July date covers `T̄ + V` only |
+| Antisymmetric subspace | `lean_dft` (`QM/Schrodinger/HVZ/Fermionic*.lean`) has self-adjointness without spin, the essential spectrum, and a ground state under a charge condition. A version with spin labels was not found; a blank search is not proof of absence | Credit the spinless results as going further; "we did not find a version with spin labels in it" |
+| Lindblad/GKSL | `LionSR/QICLean` (created 2026-08-19) and `google-deepmind/formal-papers` (created 2026-12-04) prove the full GKSL characterization; `RemiRobin/LeanBosonic` (created 2026-09-21) treats infinite dimension. Our generator modules date from 2026-06-30 | Cite them and say their theorem is stronger. No "first" |
+| Transport | `englib-community/Englib` (created 2026-11-30) has G ≤ N·G₀. `chaeeundad/baandi` (created 2026-11-02) has a device spectral identity with lead self-energies, the Caroli transmission and a Landauer current; `lean_dft` has a retarded Green's function with positive Lehmann weights. The Fermi-window integral and the wide-band limit were not found | Cite them; "we did not find" only for the Fermi window and wide-band limit, with the search scope |
+| Amplitude damping | `zblore/csd-lean4` (created 2026-03-27), `Axiomatic-AI/AxQMLib` (created 2026-11-23) and some `google-deepmind/formal-papers-*` repositories work it out from a Lindblad generator | No novelty for the model |
+
+Queries (GitHub code search, `extension:lean`, public default branches): `Lindblad`, `gksl`, `Landauer`,
+`Meir Wingreen`, `Landauer Buttiker transmission`, `Caroli transmission`, `AmplitudeDamping Lindblad`, `molecularHamiltonian`,
+`"essentially self-adjoint" antisymmetric`; and three web searches for the same topics.
+Repeat the search just before submission.
+
+# Record of the 2026-06-30 run
+
 **Run:** 2026-06-30, `skeft-qa:research-scout` (read-only, whitelisted scholarly sources). Required by the
 Phase 6BA roadmap ("prior-art search to be run via research-scout before any D10 paper-lift"). This file
 is the citable backing for every novelty claim in `paper_draft.tex`; Stage 10/13 will check claims against it.
