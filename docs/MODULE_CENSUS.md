@@ -297,9 +297,12 @@ Nothing else belongs here.
 | `scripts/replay_smooth_core_constraints.py` | Bounded symbolic pressure test of the conditional smooth core in issue #258. |
 | `scripts/repo_state_probe.py` | Live repo-state probe — the LIVE ANCHOR for an autonomous /goal loop (Move 1 of the Live-Anchor redesign; spec docs/dev-loops/LIVE_ANCHOR_REDESIGN_SPEC.md). |
 | `scripts/research/adw_covering_sign_survey.py` | Sign survey for all-linear covering components of the pure-cosmological ADW reference. |
+| `scripts/research/adw_matching_contraction.py` | Exact signed colouring count of an axis-labelled bipartite regular graph, in the matching basis. |
 | `scripts/research/cylinder_optics.py` | Independent symbolic metric, geodesic, optical and timelike junction checks for #258. Coordinates: (t,r,phi,z). Unit normal points to increasing proper radius r. Ricci convention R_{mn}=d_a G^a_mn-d_n G^a_ma+G^a_ab G^b_mn-G^a_nb G^b_ma. Einstein sign G=+8πG T. Units c=1. |
 | `scripts/research/finite_lead_scattering.py` | Exact finite-device checks for SK_EFT_Hawking #218. Run with Python and SymPy. |
 | `scripts/research/publication_bundle_controls.py` | Exact regression controls for the D6, D1, D7 and D4 finite-model proofs. |
+| `scripts/research/quarter_turn_code_parameters.py` | Compute n and k of the quarter-turn fermionic-toric code of arXiv:2611.09538 by exact ranks. |
+| `scripts/research/quarter_turn_pump_certificate.py` | Check the sector phases of the quarter-turn p+ip pump of arXiv:2611.09538 in exact arithmetic. |
 | `scripts/research/torus_cg3_certificate.py` | Bound stored DOLFIN CG3 torus fields and their static Maxwell load on an affine mesh. |
 | `scripts/research/torus_maxwell_energy.py` | Exact continuum identity and boundary controls for the axis-regular Maxwell block. |
 | `scripts/review_figures.py` | SK-EFT Hawking — Figure Review Pipeline |

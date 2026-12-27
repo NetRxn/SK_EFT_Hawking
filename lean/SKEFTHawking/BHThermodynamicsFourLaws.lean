@@ -38,11 +38,13 @@ model ansatz. The derived profile criterion gives
   nor the classifier establishes it.
 
 The condensate model in `src/wkb/backreaction.py` steps a coupled
-quasi-static density evolution. Its closed form `rational_cooling_model`
-is the hyperbolic decay `κ(t) = κ_0 / (1 + t/τ_cool)`. The exponential
-`T_H_acoustic_evolution` below is a separate illustrative profile, close
-to that decay only for `t ≪ τ_cool`. Its monotonicity is also separate
-from the local affine nozzle derivative.
+quasi-static density evolution. `AcousticCoolingLaw.lean` solves it. When
+the horizon width follows the healing length the law is the exponential
+`κ(t) = κ_0 · exp(-t/τ_cool)`, the form of `T_H_acoustic_evolution` below.
+When the width is fixed, the condensate is used up at `t = τ_cool`. This
+file takes the exponential as a chosen profile and does not import that
+derivation. Its monotonicity is also separate from the local affine nozzle
+derivative.
 `regime_partition_criterion` transports supplied signs;
 `regime_partition_profile_criterion` derives signs from local profiles.
 Neither proves physical ADW branch selection, a late-time law or a
