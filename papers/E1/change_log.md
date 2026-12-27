@@ -71,4 +71,5 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - State the quadratic law, power and coefficient, as an adopted model, with the Coutant and Weinfurtner result and the approximations of Coutant and Parentani.
 - Remove the unmatched reservoir-free comparison and the unsupported introductory temperature range.
 - State the upper band edge as a working choice, and make the gain-shape and half-gain tests conditional on greybody, transfer and background calibration. The mean-field energy scale is not a background-to-signal ratio.
+- Shorten the abstract to the device condition, the conditional half-gain point and the required calibrations.
 - Definitions and device numbers are unchanged. Stage 13 redo remains required.
