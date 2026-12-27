@@ -4171,6 +4171,14 @@ import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
 import SKEFTHawking.QuantumNetwork.ErrorBasisDiamond
+-- Certified two-sided diamond-distance bounds from exact Gaussian-integer witnesses, with worked channels.
+import SKEFTHawking.QuantumNetwork.DiamondCertificate
+import SKEFTHawking.QuantumNetwork.DiamondCertificateExamples
+-- Two channels in one unitary error basis (total-variation formula), Pauli strings on N qubits, and a pair needing an ancilla.
+import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
+import SKEFTHawking.QuantumNetwork.PauliStringDiamond
+import SKEFTHawking.QuantumNetwork.AncillaNecessity
+import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
 -- Phase 6AK Wave 6AK.5 (2026-06-03): code-distance error-suppression / threshold theorem (abstract QEC).
