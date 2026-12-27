@@ -5516,6 +5516,7 @@ import SKEFTHawking.Electrothermal.ETFResponsivity
 -- phonon-limited `iff` screen, and `bolometer_error_floor` — 6EC ⊕ 6EB ⊕ 6EA.
 import SKEFTHawking.Electrothermal.BolometricFloors
 import SKEFTHawking.Electrothermal.GeneralLinkFloors
+import SKEFTHawking.Electrothermal.InductiveStability
 -- Phase 6ED Wave 1 — honeycomb tight-binding: the structure factor in Bloch-phase coordinates
 -- (NOT chart-independent — it is the honeycomb structure factor exactly for an `IsHoneycombChart`
 -- primitive pair and its six relabelings; `structureFactor_zero_set_not_shear_invariant` refutes

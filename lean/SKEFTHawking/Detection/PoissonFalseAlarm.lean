@@ -9,10 +9,14 @@ background is `Poisson N_b` and the signal is `Poisson N_a`; rules may be random
 
 * `poisson_miss_ge`: for `N_b ≤ N_a`, `miss ≥ (1 - α) exp (-(N_a - N_b))`. The unit-threshold
   counter attains it for every `N_b` (`poisson_miss_unit_eq`), so `exp (-(N_a - N_b))` becomes a
-  correct bound once the factor `1 - α` is present, and that factor cannot be improved in general.
+  correct bound once the factor `1 - α` is present. No better factor depending only on `α` exists:
+  `N_b = -log (1 - α)` gives equality at each `α < 1`.
 * `poisson_miss_ge_relEntropy`: `miss ≥ exp (-(D + h(α)) / (1 - α))`, with `D` the relative entropy of
   the background from the signal and `h` the binary entropy. This is the data-processing bound of
-  Stein's lemma. It is the stronger of the two when `α` is small and `N_b` is not.
+  Stein's lemma (for example Wang and Renner, arXiv:1007.5456, Eq. (2)).
+* `ratio_le_relEntropy_iff`: for `α < 1` the second bound is at least as strong as the first exactly
+  when `α (N_a - N_b + log (1 / α)) ≤ N_b log (N_a / N_b)`. For fixed `0 < N_b < N_a` this holds for all
+  small enough `α`.
 
 Neither is new mathematics: the first is the minimum of the likelihood ratio, the second is textbook.
 -/
@@ -170,5 +174,17 @@ theorem poisson_miss_ge_relEntropy {Nb Na : ℝ≥0} (hb : 0 < Nb) (ha : 0 < Na)
   rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog, Real.negMulLog, ← hW,
     div_le_iff₀ hWpos, add_mul, div_mul_cancel₀ _ hWpos.ne']
   rw [hBdef]; linarith
+
+/-- **Which of the two bounds is stronger**, as a condition on the two rates and `α`. -/
+theorem ratio_le_relEntropy_iff (Nb Na : ℝ) {α : ℝ} (h1 : α < 1) :
+    (1 - α) * Real.exp (-(Na - Nb)) ≤
+        Real.exp (-((Na - Nb - Nb * Real.log (Na / Nb)) + Real.binEntropy α) / (1 - α)) ↔
+      α * (Na - Nb + Real.log (1 / α)) ≤ Nb * Real.log (Na / Nb) := by
+  have hW : 0 < 1 - α := by linarith
+  rw [show (1 - α) * Real.exp (-(Na - Nb)) = Real.exp (Real.log (1 - α) + -(Na - Nb)) by
+    rw [Real.exp_add, Real.exp_log hW], Real.exp_le_exp, le_div_iff₀ hW,
+    Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, Real.negMulLog, Real.negMulLog, one_div,
+    Real.log_inv]
+  constructor <;> intro h <;> linarith
 
 end SKEFTHawking.Detection

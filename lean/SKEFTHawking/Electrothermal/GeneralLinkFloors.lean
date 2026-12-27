@@ -3,18 +3,20 @@ import SKEFTHawking.Electrothermal.BolometricFloors
 /-!
 # Bolometer error floors for a general thermal link, and their attainment
 
-The phonon noise of a thermal link with a temperature gradient is `4 γ k_B T² G` with
-`0 < γ ≤ 1`. The floors of `BolometricFloors` are stated at `γ = 1`, which overstates the noise of
-such a link. Here the floors are stated at the link's own `γ`.
+The phonon noise of a thermal link with a temperature gradient is `4 γ k_B T² G`, with
+`0 < γ ≤ 1` for a bath no hotter than the bolometer. The floors of `BolometricFloors` are stated at
+`γ = 1`, which overstates the noise when `γ < 1`. The theorems here need only `0 < γ`. Here the floors are stated at the link's own `γ`.
 
 * `load_error_floor_gamma`: phonon noise at `γ`, the sensor's Johnson noise and a series load's.
-* `phonon_error_floor_gamma`: any readout whose noise is at least the phonon noise at `γ`.
+* `phonon_error_floor_gamma`: any linear-filter, single-threshold Gaussian readout whose noise is
+  white with density at least the phonon density at `γ`.
 * `load_error_floor_gamma_attained`: for every model and every template of positive energy, the first
   floor is an equality for the matched filter and the midpoint threshold. The hypotheses of the
   floor are therefore jointly satisfiable, and its value cannot be raised.
 
-The channel variances are functionals of the filter. That a physical device realizes them is an
-assumption and is not proved here.
+The channel variances are constructed functionals. That a device has white, uncorrelated channels at
+these densities and implements `h = s` is assumed. Where `R`, `1 + ℒ` or the responsivity vanishes,
+the Johnson terms are zero by Lean's division convention, so the statement is only formal there.
 -/
 
 namespace SKEFTHawking.Electrothermal
