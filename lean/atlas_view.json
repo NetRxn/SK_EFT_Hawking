@@ -11806,7 +11806,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.ADWEffectivePotential.hasDerivAt_effectivePotential",
@@ -11941,7 +11941,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.ADWMechanism.GapParams.G_pos",
@@ -11995,7 +11995,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.ADWMechanism.curvature_zero_at_Gc",
@@ -129043,7 +129043,25 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.LeptonNumberPairing.coupling_pos",
+      "module": "SKEFTHawking.LeptonNumberPairing",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
       "fqn": "SKEFTHawking.LeptonNumberPairing.critical_lt_coupling",
+      "module": "SKEFTHawking.LeptonNumberPairing",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.LeptonNumberPairing.critical_lt_of_gap",
       "module": "SKEFTHawking.LeptonNumberPairing",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -129133,15 +129151,6 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.LeptonNumberPairing.mass_unique",
-      "module": "SKEFTHawking.LeptonNumberPairing",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 1
-    },
-    {
       "fqn": "SKEFTHawking.LeptonNumberPairing.pair_odd_of_quarter_turn",
       "module": "SKEFTHawking.LeptonNumberPairing",
       "atlas_kind": "TRUE",
@@ -129184,7 +129193,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.LeviCivita.IsLeviCivita.is_cov",
@@ -131587,7 +131596,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.MajoranaRung.M_R_lt_cutoff_iff",
@@ -131605,7 +131614,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 11
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.MajoranaRung.critical_lt_of_pairing",
@@ -131939,6 +131948,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.MajoranaRungSMG.three_right_handed_class_odd",
+      "module": "SKEFTHawking.MajoranaRungSMG",
+      "atlas_kind": "OBSTRUCTION",
+      "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.MajoranaRungSMG.\u039b_SMG_below_seesaw_at_Planck_UV_falsifies_NJL_band",
@@ -249703,7 +249721,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.TetradGapEquation.criticalCoupling_formula",
@@ -249739,7 +249757,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TetradGapEquation.cutoffCoupling_pos",
@@ -249829,7 +249847,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.TetradGapEquation.gapIntegral_strictAnti",
@@ -250000,7 +250018,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TetradGapEquation.positive_fixed_iff_reduced_zero",
@@ -250027,7 +250045,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TetradGapEquation.reducedGapFn_strictAntiOn",
@@ -282444,6 +282462,16 @@
       "false_statement": ""
     },
     {
+      "id": "SKEFTHawking.MajoranaRungSMG.three_right_handed_class_odd",
+      "module": "SKEFTHawking.MajoranaRungSMG",
+      "frontier_impact": 0,
+      "kernel_pure": true,
+      "registered": false,
+      "fork_id": null,
+      "nogo_kind": "",
+      "false_statement": ""
+    },
+    {
       "id": "SKEFTHawking.NbReTripletSPT.elementalNb_not_triplet",
       "module": "SKEFTHawking.NbReTripletSPT",
       "frontier_impact": 0,
@@ -283192,18 +283220,18 @@
     }
   },
   "summary": {
-    "theorem_nodes": 30566,
+    "theorem_nodes": 30568,
     "unknown_nodes": 49,
     "implies_edges": 73,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
     ],
-    "obstruction_nodes": 649,
+    "obstruction_nodes": 650,
     "registered_obstructions": 66,
     "by_kind_status": {
-      "OBSTRUCTION:OBSTRUCTION": 618,
-      "TRUE:PROVED": 29948,
+      "OBSTRUCTION:OBSTRUCTION": 619,
+      "TRUE:PROVED": 29949,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 21,
