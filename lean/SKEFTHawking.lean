@@ -625,6 +625,7 @@ import SKEFTHawking.Z16AnomalyComputation
 import SKEFTHawking.GenerationConstraint
 import SKEFTHawking.HiddenSectorClassification
 import SKEFTHawking.HiddenSectorMixedCharge
+import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.QuasiOneDReduction
 import SKEFTHawking.DrinfeldCenterBridge
@@ -1804,6 +1805,11 @@ import SKEFTHawking.AlcockPaczynskiBound
 import SKEFTHawking.ADWEffectivePotential
 import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.InducedPhotonSpeed
+import SKEFTHawking.PropagationCone
+import SKEFTHawking.InducedTensorSpeed
+import SKEFTHawking.RegulatorExtremal
+import SKEFTHawking.RegulatorShape
+import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
@@ -4166,6 +4172,14 @@ import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
 import SKEFTHawking.QuantumNetwork.ErrorBasisDiamond
+-- Certified two-sided diamond-distance bounds from exact Gaussian-integer witnesses, with worked channels.
+import SKEFTHawking.QuantumNetwork.DiamondCertificate
+import SKEFTHawking.QuantumNetwork.DiamondCertificateExamples
+-- Two channels in one unitary error basis (total-variation formula), Pauli strings on N qubits, and a pair needing an ancilla.
+import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
+import SKEFTHawking.QuantumNetwork.PauliStringDiamond
+import SKEFTHawking.QuantumNetwork.AncillaNecessity
+import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
 -- Phase 6AK Wave 6AK.5 (2026-06-03): code-distance error-suppression / threshold theorem (abstract QEC).
@@ -5643,6 +5657,10 @@ import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
+import SKEFTHawking.EvenUnimodularRanks
+import SKEFTHawking.A1ExtLowDegrees
+import SKEFTHawking.A1PeriodicResolution
+import SKEFTHawking.A1ExtAllDegrees
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

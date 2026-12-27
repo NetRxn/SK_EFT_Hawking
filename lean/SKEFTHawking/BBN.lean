@@ -19,15 +19,18 @@ bound.
 
 Aligned with `DarkSectorSynthesis.EmergentGravityDMKind` enum:
 
-1. **Z16Topological_T0** (K-gauge TQFT, no local ops). σ_DD ≤ 10⁻⁹⁹⁹.
-   Decouples at BBN — no thermalization, no `ΔN_eff`. **BBN-conformant.**
+The verdicts below are inputs from the literature assessment. The theorems for candidates 1, 3 and 5
+prove only that the assigned direct-detection bound is below `10⁻⁵⁰ cm²`. They do not derive
+`ΔN_eff`. Candidates 1 and 3 do not cancel the Standard Model anomaly
+(`DarkSectorSynthesis.phase5x_candidates_viability_matrix`), so they are not viable hidden sectors.
+
+1. **Z16Topological_T0** (topological order, no local operators). No particles that could contribute to
+   `ΔN_eff`.
 2. **Z16Singlet_S0** (3 sterile Weyl). Conformance status conditional
    on thermalization at `T_BBN`: if 3 sterile Weyl fully thermalize,
    `ΔN_eff = 3 ≫ 0.34` (Planck 2σ slack). **Conditional violator.**
-3. **Z16Mixed_C1** (Wan-Wang dark-SU(3) confining). Confined at
-   `T < Λ_dark`, so contributes only as a confined-dark-glueball gas
-   below the dark deconfinement scale. **BBN-conformant** under the
-   standard `Λ_dark > T_BBN` assumption.
+3. **Z16Mixed_C1** (eight fermions of charge −2 and 6). No `ΔN_eff` contribution if the sector
+   confines above `T_BBN`.
 4. **FGTorsion** (FangGu e-loop torsion DM). Conformance conditional
    on thermal radiation-like behavior: if FG-torsion thermalizes with
    `w_FG = 1/3`, contribution to `ΔN_eff` exceeds Planck slack.
@@ -254,26 +257,23 @@ open SKEFTHawking.DarkSectorSynthesis
 -- cross-bridge to W8 without an intermediary wrapper.
 
 /--
-**Z16Topological_T0 BBN-conformant via no-local-ops.**
+**The direct-detection bound of Z16Topological_T0.**
 
-T-0 is a K-gauge TQFT with `direct_detection_sigma_log10_cap = -999`
-(no local operators), satisfying the W8 collective-invisibility bound
-`σ_DD ≤ 10⁻⁵⁰ cm²`. Single-claim form ties the W2 + W8
-`emergent_gravity_dm_invisible_collective` content directly to BBN.
+T-0 has the assigned value `direct_detection_sigma_log10_cap = -999`, because topological order has no
+local operators. The theorem is about this value, not about BBN.
 -/
 theorem z16_topological_t0_decouples_at_bbn :
     direct_detection_sigma_log10_cap EmergentGravityDMKind.Z16Topological_T0 ≤ -50 := by
   unfold direct_detection_sigma_log10_cap; decide
 
-/-- Z16Mixed_C1 BBN-conformant via dark-SU(3) confinement (above the
-dark-confinement scale candidate is invisible to nuclear recoil; per
-W2b Track X the gauge-channel decoupling holds with margin). -/
+/-- The direct-detection bound of Z16Mixed_C1. The theorem is about the assigned value, not about
+BBN. -/
 theorem z16_mixed_c1_decouples_at_bbn :
     direct_detection_sigma_log10_cap EmergentGravityDMKind.Z16Mixed_C1 ≤ -50 := by
   unfold direct_detection_sigma_log10_cap; decide
 
-/-- FractonPWave BBN-conformant via dipole conservation (`σ_eff = 0`,
-the strongest decoupling: no perturbative coupling at all). -/
+/-- The direct-detection bound of FractonPWave, from dipole conservation. The theorem is about the
+assigned value, not about BBN. -/
 theorem fracton_p_wave_decouples_at_bbn :
     direct_detection_sigma_log10_cap EmergentGravityDMKind.FractonPWave ≤ -50 := by
   unfold direct_detection_sigma_log10_cap; decide
@@ -392,17 +392,10 @@ theorem bbn_violators_share_n_eff_failure_mode
 -- `direct_detection_sigma_log10_cap` directly via the upstream enum.
 
 /--
-**Decoupled-via-W8-collective-invisibility implies BBN-conformant
-gauge channel.**
+**The direct-detection bound holds for every candidate.**
 
-Cross-bridge from W8 `emergent_gravity_dm_invisible_collective`
-(CC2) to the 6b.1 BBN-conformance verdict. The actual upstream
-theorem is invoked: any candidate `k` with `direct_detection_sigma_log10_cap k
-≤ -50` is on the BBN-decoupling side (no thermalization channel via
-SM gauge interactions).
-
-P6 cross-bridge integrity: imports `DarkSectorSynthesis` and uses
-`emergent_gravity_dm_invisible_collective` directly.
+This restates `emergent_gravity_dm_invisible_collective`. A small cross-section with nuclei does not by
+itself exclude thermal contact at BBN.
 -/
 theorem decoupled_via_w8_collective_invisibility_implies_bbn_safe
     (k : EmergentGravityDMKind) :
@@ -410,12 +403,10 @@ theorem decoupled_via_w8_collective_invisibility_implies_bbn_safe
   emergent_gravity_dm_invisible_collective k
 
 /--
-**Cardinality of BBN-conformant candidates ≥ 3.**
+**Direct-detection bounds of three candidates.**
 
-The three known-conformant candidates (Z16Topological_T0, Z16Mixed_C1,
-FractonPWave) all decouple at BBN via the
-collective-invisibility bound. Substantive numerical content: at
-least 3 of the 5 Phase 5x candidates pass BBN unconditionally.
+The assigned bounds of Z16Topological_T0, Z16Mixed_C1 and FractonPWave are below `10⁻⁵⁰ cm²`. This does
+not prove that they satisfy the BBN constraints.
 -/
 theorem at_least_three_phase5x_candidates_bbn_conformant :
     direct_detection_sigma_log10_cap EmergentGravityDMKind.Z16Topological_T0 ≤ -50 ∧
