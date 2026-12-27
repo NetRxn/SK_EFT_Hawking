@@ -128494,15 +128494,6 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.LinearizedEFE.G_N_sakharov_two_mul_eq_ratio_critical_coupling",
-      "module": "SKEFTHawking.LinearizedEFE",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
       "fqn": "SKEFTHawking.LinearizedEFE.alphaADW_linear_at_hundred",
       "module": "SKEFTHawking.LinearizedEFE",
       "atlas_kind": "TRUE",
@@ -281927,7 +281918,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 30434,
+    "theorem_nodes": 30433,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -281938,7 +281929,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 613,
-      "TRUE:PROVED": 29821,
+      "TRUE:PROVED": 29820,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 20,
