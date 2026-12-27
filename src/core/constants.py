@@ -1539,7 +1539,7 @@ REVIEW_CORPUS_DOC_FLOOR = 404
 #: A RATCHET: bundles hard-fail, legacy drafts are frozen and may only shrink. A NEW
 #: broken legacy draft FAILS; raising this needs a stated reason in the same commit.
 #: PR #252 restored compilation for legacy papers 7 and 8.
-LEGACY_DRAFT_LATEX_BROKEN_CEILING = 11
+LEGACY_DRAFT_LATEX_BROKEN_CEILING = 10
 
 #: Legacy (non-bundle) drafts carrying a `\ref` whose `\label` exists nowhere in the
 #: draft's input closure — each renders as a literal `??` to a reader.
@@ -4159,11 +4159,11 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'Tracked dark-sector Prop: the relic-carries-ℤ₁₆-charge claim that anomaly-forces the vestigial relic.',
     },
     'H_MixedChannelZ16Cancels': {
-        'statement': 'Wan–Wang ℤ₁₆ ⊕ ℤ₄ joint-charge cancellation of a mixed-charge hidden sector (parameterized by a ℤ₁₆ indexing φ; SM +13 ≡ −3 mod 16).',
-        'status': 'active', 'tier': 'external_boundary', 'eliminability': 'hard',
+        'statement': 'The equation 13 + φ h = 0 in ℤ/16 for a hidden sector h and an indexing φ. For a free φ it has no content. For the index of fermions with odd charges (MixedChargeAnomalyIndex.sectorIndex) it is decided: the eight-fermion assignment C-1 fails it (c1_not_cancels) and seven fermions with charges 1, 1, 1, 1, 1, 3, 7 satisfy it (mixed_cancels).',
+        'status': 'active', 'tier': 'local', 'eliminability': 'algebraic',
         'module': 'HiddenSectorMixedCharge',
-        'source': 'Wan–Wang ℤ₁₆ classification.', 'risk': 'Tracked anomaly-cancellation hypothesis; parallel to the CenterFunctor center-functor Props.',
-        'circularity_note': 'None.', 'prose': 'Mixed-charge hidden-sector anomaly cancellation under the Wan-Wang ℤ₁₆⊕ℤ₄ scheme.',
+        'source': 'Index formula: Hsieh, arXiv:1808.02881; Wan and Wang, arXiv:2512.25038, Sec. I B.', 'risk': 'A theorem that takes this equation for a free φ as a hypothesis does not show that the sector cancels the index.',
+        'circularity_note': 'None.', 'prose': 'Cancellation of the Standard Model index by a mixed-charge hidden sector, for a given indexing.',
     },
     'H_MR_FromADWSubstrate_BCS_LNV': {
         'statement': 'The BCS-exponential M_R form derived from the projected Majorana-channel NJL gap equation, conditional on H_LeptonNumberViolated G_LV (G_LV=0 ⟹ G_M≡0).',

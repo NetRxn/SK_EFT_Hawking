@@ -16,6 +16,8 @@ import pytest
 
 from src.dark_sector.z16_hidden_sector import (
     DM_CANDIDATE_MATRIX,
+    FIVE_CHARGES,
+    MIXED_SEVEN_CHARGES,
     HIDDEN_SECTOR_REQUIRED_INDEX,
     SM_3GEN_NO_NUR_ANOMALY,
     DMCandidate,
@@ -24,7 +26,10 @@ from src.dark_sector.z16_hidden_sector import (
     singlet_anomaly_index,
     u1x_linear_sum,
     verify_anomaly_cancellation,
+    sector_cancels_sm_index,
+    some_even_index_cancels_sm,
     verify_joint_cancellation,
+    weyl_index,
     z4x_cubic_anomaly,
 )
 
@@ -142,9 +147,8 @@ class TestDMCandidateMatrix:
     def test_singlet_candidates_satisfy_z16(self):
         """Every singlet_cancellation candidate's n_weyl satisfies N mod 16 = 3.
 
-        C-1 (mixed-charge) and T-0 (TQFT) are excluded — their cancellation
-        mechanisms involve ℤ₄ charge algebra / topological contributions beyond
-        the pure SM-singlet count rule formalized in Lean T2/T3/T10.
+        C-1 (mixed-charge) and T-0 (TQFT) are excluded. They do not cancel the
+        index (Lean c1_not_cancels, topological_order_alone_not_cancels).
         """
         for tag, candidate in DM_CANDIDATE_MATRIX.items():
             if not candidate.singlet_cancellation:
@@ -170,6 +174,38 @@ class TestDMCandidateMatrix:
     def test_t0_topological_zero_particles(self):
         assert DM_CANDIDATE_MATRIX["T-0"].n_weyl == 0
         assert "topological" in DM_CANDIDATE_MATRIX["T-0"].dm_types
+
+
+class TestSectorIndex:
+    """Lean anchor: MixedChargeAnomalyIndex."""
+
+    @pytest.mark.parametrize("q", range(-41, 42, 2))
+    def test_index_depends_on_charge_mod_four(self, q):
+        assert weyl_index(q) == (1 if q % 4 == 1 else 15)
+
+    def test_even_charge_is_rejected(self):
+        with pytest.raises(ValueError):
+            weyl_index(2)
+
+    def test_standard_model_generation(self):
+        """Ten fermions of charge 1 and five of charge -3 (smGeneration_index)."""
+        total = 3 * (10 * weyl_index(1) + 5 * weyl_index(-3))
+        assert total % 16 == SM_3GEN_NO_NUR_ANOMALY
+
+    def test_c1_does_not_cancel(self):
+        assert not sector_cancels_sm_index(DM_CANDIDATE_MATRIX["C-1"].x_charges)
+        assert not sector_cancels_sm_index((-1,) * 7 + (3,))
+
+    def test_no_even_index_cancels(self):
+        assert not some_even_index_cancels_sm()
+
+    @pytest.mark.parametrize("charges", [(5, 5, 5), MIXED_SEVEN_CHARGES, FIVE_CHARGES])
+    def test_sectors_that_cancel(self, charges):
+        """The index and, with three SM generations, both U(1)_X sums cancel."""
+        assert sector_cancels_sm_index(charges)
+        generation = (1,) * 10 + (-3,) * 5
+        assert sum(charges) + 3 * sum(generation) == 0
+        assert sum(q**3 for q in charges) + 3 * sum(q**3 for q in generation) == 0
 
 
 class TestMatchNWeylToCandidates:

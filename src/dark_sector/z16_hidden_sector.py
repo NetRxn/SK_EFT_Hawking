@@ -16,9 +16,10 @@ compensating SM-singlet hidden sector must contribute (N : ZMod 16) = 3
 
 The particle-sector enumeration below gives the candidate counts (N) and
 maps them to the Wang / Wan-Wang / García-Etxebarria taxonomy of
-dark-sector types. The TQFT candidate T-0 (K-gauge, zero particle
-content) is not enumerable here — it requires TQFT formalism deferred
-to Phase 6.
+dark-sector types. The matrix also lists two assignments that do not
+cancel the index: C-1 (``MixedChargeAnomalyIndex.c1_not_cancels``) and T-0,
+topological order without particles
+(``DarkSectorSynthesis.topological_order_alone_not_cancels``).
 
 Lean anchors
 ------------
@@ -173,9 +174,10 @@ DM_CANDIDATE_MATRIX: dict[str, DMCandidate] = {
         n_weyl=8,
         dm_types=("dark-QCD-8-flavor",),
         detection_notes=(
-            "7 q=-2, 1 q=6 mixed-charge; cancels via Z16⊕Z4 charge algebra "
-            "(N mod 16 = 8 ≠ 3); compatible with 8-flavor dark SU(3); "
-            "Wan-Wang arXiv:2512.25038 Table IV"
+            "7 q=-2, 1 q=6 mixed-charge. Does not cancel the SM index: the source "
+            "charges -1 and 3 have index 8, and 3 is needed. The charges -2 and 6 "
+            "belong to the extended group Spin x Z16, where the anomaly is trivial "
+            "(arXiv:2512.25038, Table IV)"
         ),
         singlet_cancellation=False,
         x_charges=(-2, -2, -2, -2, -2, -2, -2, 6),
@@ -185,9 +187,9 @@ DM_CANDIDATE_MATRIX: dict[str, DMCandidate] = {
         n_weyl=0,
         dm_types=("topological",),
         detection_notes=(
-            "K-gauge TQFT (K=ℤ₂ or ℤ₄) carrying anomaly index +3; zero particle "
-            "content; invisible to LZ/XENONnT/DARWIN; physically preferred "
-            "when ν_R is absent"
+            "K-gauge TQFT with zero particle content. Does not cancel the SM index: "
+            "a symmetric gapped phase with topological order has an even index, and "
+            "3 is needed (arXiv:1912.13069; arXiv:2006.16996, Sec. 5.2)"
         ),
         singlet_cancellation=False,
     ),
@@ -234,6 +236,53 @@ def verify_anomaly_cancellation(n_weyl: int) -> bool:
     return (SM_3GEN_NO_NUR_ANOMALY + n_weyl) % 16 == 0
 
 
+#: Seven left-handed fermions that cancel the SM index and, with the SM, both
+#: U(1)_X anomalies. The charge is X = 5(B - L) for fields without SM charges.
+#: Lean: ``MixedChargeAnomalyIndex.mixed_cancels``, ``mixed_u1_cancels``.
+MIXED_SEVEN_CHARGES: tuple[int, ...] = (1, 1, 1, 1, 1, 3, 7)
+
+#: Five fermions with the same property. Fewer than five leave only three
+#: sterile neutrinos of charge 5 (``eq_sterile_of_card_lt_five``).
+#: Lean: ``MixedChargeAnomalyIndex.fiveSector_cancels``.
+FIVE_CHARGES: tuple[int, ...] = (-23, -13, 17, 17, 17)
+
+
+def weyl_index(q: int) -> int:
+    """ℤ₁₆ index ``(11 q³ - 5 q)/6 mod 16`` of a left-handed Weyl fermion.
+
+    The charge ``q`` must be odd, because the square of the ℤ₄ generator is
+    fermion parity.
+
+    Lean: ``MixedChargeAnomalyIndex.weylIndex``, ``six_dvd``.
+    """
+    if q % 2 == 0:
+        raise ValueError(f"charge {q} is even, so it is not allowed for Spin x_Z2 Z4")
+    return (11 * q**3 - 5 * q) // 6 % 16
+
+
+def sector_cancels_sm_index(x_charges: tuple[int, ...] | list[int]) -> bool:
+    """Whether fermions with these charges cancel the SM ℤ₁₆ index.
+
+    An even charge is not allowed for the symmetry, so it gives ``False``.
+
+    Lean: ``MixedChargeAnomalyIndex.sectorIndex``, ``OddCharges``.
+    """
+    if any(q % 2 == 0 for q in x_charges):
+        return False
+    return (SM_3GEN_NO_NUR_ANOMALY + sum(weyl_index(q) for q in x_charges)) % 16 == 0
+
+
+def some_even_index_cancels_sm() -> bool:
+    """Whether any even index cancels the SM ℤ₁₆ index.
+
+    Topological order alone needs this, because a gapped phase that preserves
+    the symmetry has an even index.
+
+    Lean: ``DarkSectorSynthesis.topological_order_alone_not_cancels``.
+    """
+    return any((SM_3GEN_NO_NUR_ANOMALY + index) % 16 == 0 for index in range(0, 16, 2))
+
+
 def u1x_linear_sum(x_charges: tuple[int, ...] | list[int]) -> int:
     """U(1)_X × gravity² linear anomaly sum ∑ X for a hidden fermion sector.
 
@@ -253,12 +302,11 @@ def verify_joint_cancellation(
     - (b) ∑ Xᵢ³ ≡ 0 mod 4 — U(1)_X³ perturbative anomaly
     - (c) ∑ Xᵢ    ≡ 0 mod 4 — U(1)_X × gravity² mixed anomaly
 
-    These are the two decidable U(1)_X conditions formalized in
+    These are the two sums mod 4 formalized in
     ``HiddenSectorMixedCharge.U1XCubicAnomalyFree`` /
-    ``U1XLinearAnomalyFree``. The third condition — the full ℤ₁₆ ⊕ ℤ₄
-    mechanism by which e.g. C-1 cancels the SM ℤ₁₆ anomaly — is a
-    Wan-Wang literature claim tracked as the Lean `Prop` hypothesis
-    ``H_MixedChannelZ16Cancels`` and is NOT verified by this function.
+    ``U1XLinearAnomalyFree``. They do not decide whether the sector cancels the
+    SM ℤ₁₆ index: C-1 satisfies both and does not cancel it. Use
+    ``sector_cancels_sm_index`` for that.
 
     Lean: ``HiddenSectorMixedCharge.c1_wan_wang_satisfies_u1x``.
 

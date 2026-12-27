@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+from functools import wraps
 import hashlib
 import json
 import os
@@ -71,9 +72,44 @@ PAPERS_ROOT = PROJECT_ROOT / "papers"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 from bundle_registry import VALID_BUNDLE_TARGETS  # noqa: E402
+from paper_artifacts import safe_paper_dir, paper_artifact_path  # noqa: E402
+
+
+class _UnsafePaperArtifact(ValueError):
+    """The selected paper or one of its artifacts resolves outside ``papers/``."""
+
+
+class _MalformedPaperArtifact(ValueError):
+    """An artifact is readable but does not have the shape this command needs."""
+
+
+def _read_prerequisite(paper: str, name: str) -> Path:
+    target = paper_artifact_path(PAPERS_ROOT, paper, name, must_exist=False)
+    if target is None:
+        raise _UnsafePaperArtifact("unavailable paper prerequisite")
+    return target
+
+
+def _paper_read_errors(command):
+    """Report an unavailable or malformed artifact as a refusal with exit code 1.
+
+    Only errors about the artifacts are caught. A programming error keeps its traceback.
+    """
+    @wraps(command)
+    def guarded(args):
+        try:
+            return command(args)
+        except (_UnsafePaperArtifact, _MalformedPaperArtifact, OSError,
+                json.JSONDecodeError, UnicodeDecodeError) as exc:
+            print(f"sentence_state: unavailable or malformed paper prerequisite: {exc}",
+                  file=sys.stderr)
+            return 1
+    return guarded
 
 
 def paper_dir(paper: str) -> Path:
+    if safe_paper_dir(PAPERS_ROOT, paper) is None:
+        raise _UnsafePaperArtifact("unavailable selected paper directory")
     d = PAPERS_ROOT / paper
     if not d.is_dir():
         raise SystemExit(f"sentence_state: no such paper directory: {d}")
@@ -220,9 +256,15 @@ _VALID_LIFT_ACTIONS = {
 }
 
 
+def _is_one_of(value: Any, allowed) -> bool:
+    return isinstance(value, str) and value in allowed
+
+
 def validate_claims_review(data: dict) -> list[str]:
     """Validate a claims_review.json dict against v2 schema. Return list of errors."""
     errors: list[str] = []
+    if not isinstance(data, dict):
+        return ["the top level must be an object"]
 
     # Top-level required fields
     required = {
@@ -233,7 +275,7 @@ def validate_claims_review(data: dict) -> list[str]:
     if missing:
         errors.append(f"top-level missing required fields: {sorted(missing)}")
 
-    if data.get('reviewer_version') and not data['reviewer_version'].startswith('claims-reviewer-v2'):
+    if data.get('reviewer_version') and not str(data['reviewer_version']).startswith('claims-reviewer-v2'):
         errors.append(
             f"reviewer_version must start with 'claims-reviewer-v2' "
             f"(got {data.get('reviewer_version')!r})"
@@ -243,7 +285,7 @@ def validate_claims_review(data: dict) -> list[str]:
     # accept hyphenated lowercase model IDs like 'claude-opus-4-7-1m',
     # 'claude-sonnet-4-6'; reject bracket / slash / mixed-case forms.
     rmodel = data.get('reviewer_model')
-    if rmodel and not re.match(r'^[a-z0-9]+(?:-[a-z0-9]+)*$', rmodel):
+    if rmodel and not re.match(r'^[a-z0-9]+(?:-[a-z0-9]+)*$', str(rmodel)):
         errors.append(
             f"reviewer_model not in canonical hyphenated lowercase form: "
             f"{rmodel!r} (e.g., 'claude-opus-4-7-1m', 'claude-sonnet-4-6')"
@@ -287,11 +329,11 @@ def validate_claims_review(data: dict) -> list[str]:
             seen_ids.add(sid)
 
         stype = s.get('type')
-        if stype not in _VALID_TYPES:
+        if not _is_one_of(stype, _VALID_TYPES):
             errors.append(f"sentences[{i}].type invalid: {stype!r}")
 
         verdict = s.get('agent_verdict')
-        if verdict not in _VALID_VERDICTS:
+        if not _is_one_of(verdict, _VALID_VERDICTS):
             errors.append(f"sentences[{i}].agent_verdict invalid: {verdict!r}")
 
         # tex_line_start / tex_line_end must be integers and start ≤ end
@@ -311,18 +353,27 @@ def validate_claims_review(data: dict) -> list[str]:
             errors.append(f"sentences[{i}].finding_classes must be a list")
         else:
             for c in fcs:
-                if c not in _VALID_FINDING_CLASSES:
+                if not _is_one_of(c, _VALID_FINDING_CLASSES):
                     errors.append(f"sentences[{i}].finding_classes has invalid class: {c!r}")
 
-        chain = s.get('chain_proposed') or {}
+        for key, kind in (('quote', str), ('quote_normalized', str), ('meta', dict),
+                          ('chain_proposed', dict)):
+            if s.get(key) is not None and not isinstance(s[key], kind):
+                errors.append(f"sentences[{i}].{key} must be {kind.__name__}")
+        chain = s.get('chain_proposed')
+        chain = chain if isinstance(chain, dict) else {}
         if chain:
             comp = chain.get('completeness')
             if comp not in (None, 'full', 'partial', 'none'):
                 errors.append(
                     f"sentences[{i}].chain_proposed.completeness invalid: {comp!r}"
                 )
-        for j, link in enumerate(chain.get('links', []) or []):
-            if link.get('kind') not in _VALID_LINK_KINDS:
+        links = chain.get('links') or []
+        if not isinstance(links, list) or not all(isinstance(link, dict) for link in links):
+            errors.append(f"sentences[{i}].chain_proposed.links must be a list of objects")
+            links = []
+        for j, link in enumerate(links):
+            if not _is_one_of(link.get('kind'), _VALID_LINK_KINDS):
                 errors.append(f"sentences[{i}].chain_proposed.links[{j}].kind invalid: {link.get('kind')!r}")
             if not link.get('target'):
                 errors.append(f"sentences[{i}].chain_proposed.links[{j}].target missing")
@@ -342,11 +393,11 @@ def validate_claims_review(data: dict) -> list[str]:
                     )
             elif isinstance(bd, list):
                 for j, t in enumerate(bd):
-                    if t not in _VALID_BUNDLE_TARGETS:
+                    if not _is_one_of(t, _VALID_BUNDLE_TARGETS):
                         errors.append(
                             f"sentences[{i}].bundle_destination[{j}] invalid: {t!r}"
                         )
-                if len(set(bd)) != len(bd):
+                if len(set(map(str, bd))) != len(bd):
                     errors.append(
                         f"sentences[{i}].bundle_destination has duplicates"
                     )
@@ -357,7 +408,7 @@ def validate_claims_review(data: dict) -> list[str]:
                 )
 
         la = s.get('lift_action')
-        if la is not None and la not in _VALID_LIFT_ACTIONS:
+        if la is not None and not _is_one_of(la, _VALID_LIFT_ACTIONS):
             errors.append(
                 f"sentences[{i}].lift_action invalid: {la!r} "
                 f"(must be one of {sorted(_VALID_LIFT_ACTIONS)})"
@@ -372,12 +423,12 @@ def validate_claims_review(data: dict) -> list[str]:
 
     # non_reproducing_prior_findings[] (optional)
     nrpf = data.get('non_reproducing_prior_findings', [])
-    if not isinstance(nrpf, list):
-        errors.append("'non_reproducing_prior_findings' must be a list")
+    if not isinstance(nrpf, list) or not all(isinstance(f, dict) for f in nrpf):
+        errors.append("'non_reproducing_prior_findings' must be a list of objects")
     else:
         for i, f in enumerate(nrpf):
             st = f.get('status')
-            if st not in _REPRO_STATUSES:
+            if not _is_one_of(st, _REPRO_STATUSES):
                 errors.append(f"non_reproducing_prior_findings[{i}].status invalid: {st!r}")
             if f.get('auto_closed') is True and not f.get('deterministic_recheck'):
                 errors.append(
@@ -396,11 +447,27 @@ def validate_claims_review(data: dict) -> list[str]:
 # prose_state.json helpers
 # ────────────────────────────────────────────────────────────────────────────
 
+def _read_claims_review(path: Path) -> dict:
+    with open(path) as f:
+        review = json.load(f)
+    if (not isinstance(review, dict)
+            or not all(isinstance(review.get(key, []), list)
+                       and all(isinstance(item, dict) for item in review.get(key, []))
+                       for key in ("sentences", "non_reproducing_prior_findings"))
+            or any(not isinstance(s.get("id"), str) for s in review.get("sentences", []))):
+        raise _MalformedPaperArtifact(f"{path} is not a claims review object")
+    return review
+
+
 def _load_prose_state(paper: str) -> dict:
-    p = prose_state_path(paper)
+    p = _read_prerequisite(paper, "prose_state.json")
     if p.exists():
         with open(p) as f:
-            return json.load(f)
+            state = json.load(f)
+        if (not isinstance(state, dict) or not isinstance(state.get('sentences'), dict)
+                or not all(isinstance(entry, dict) for entry in state['sentences'].values())):
+            raise _MalformedPaperArtifact(f"{p} is not a prose state object")
+        return state
     return {
         'paper': paper,
         'schema_version': 'v2',
@@ -443,7 +510,12 @@ class _Lock:
         self.fd: int | None = None
 
     def __enter__(self) -> '_Lock':
-        # Create lock file if missing
+        # Guard prerequisites and lock location before creating any lock. Keep
+        # lexical writer destinations; resolved targets are only used for reads.
+        paper_dir(self.paper)
+        for name in ("claims_review.json", "prose_state.json", "audit_log.jsonl",
+                     "prose_state.json.lock"):
+            _read_prerequisite(self.paper, name)
         lp = lock_path(self.paper)
         lp.parent.mkdir(parents=True, exist_ok=True)
         self.fd = os.open(str(lp), os.O_CREAT | os.O_RDWR, 0o644)
@@ -543,6 +615,7 @@ def _paper_from_sentence_id(sentence_id: str) -> str:
 # Subcommand: mark
 # ────────────────────────────────────────────────────────────────────────────
 
+@_paper_read_errors
 def cmd_mark(args: argparse.Namespace) -> int:
     sentence_id = args.sentence_id
     state_short = args.state
@@ -562,7 +635,7 @@ def cmd_mark(args: argparse.Namespace) -> int:
 
     with _Lock(paper):
         # Validate that claims_review.json has this sentence_id
-        cr_path = claims_review_path(paper)
+        cr_path = _read_prerequisite(paper, "claims_review.json")
         if not cr_path.exists():
             print(
                 f"sentence_state: {cr_path} does not exist; "
@@ -570,8 +643,7 @@ def cmd_mark(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return 1
-        with open(cr_path) as f:
-            cr = json.load(f)
+        cr = _read_claims_review(cr_path)
         sentence_ids = {s['id'] for s in cr.get('sentences', [])}
         if sentence_id not in sentence_ids:
             print(
@@ -657,6 +729,7 @@ def cmd_normalize_quote(args: argparse.Namespace) -> int:
 # Subcommand: ingest_agent_run
 # ────────────────────────────────────────────────────────────────────────────
 
+@_paper_read_errors
 def cmd_ingest_agent_run(args: argparse.Namespace) -> int:
     """Validate a new claims_review.json and produce a diff report vs prior.
 
@@ -688,19 +761,21 @@ def cmd_ingest_agent_run(args: argparse.Namespace) -> int:
 
     # Near-match heuristic for rewrite_of candidates (Levenshtein on normalized quotes)
     current_norms = {
-        s['id']: s.get('meta', {}).get('quote_normalized')
+        s['id']: (s.get('meta') or {}).get('quote_normalized')
                  or s.get('quote_normalized')
                  or normalize_quote(s.get('quote', ''))
         for s in data['sentences']
     }
     rewrite_candidates: list[dict] = []
-    prior_norms = prose_state.get('tombstoned_quotes', {})
+    prior_norms = prose_state.get('tombstoned_quotes')
+    if not isinstance(prior_norms, dict):
+        prior_norms = {}
     for t_id in tombstoned:
         t_norm = prior_norms.get(t_id)
-        if not t_norm:
+        if not isinstance(t_norm, str) or not t_norm:
             continue
         for c_id, c_norm in current_norms.items():
-            if c_norm and _levenshtein_ratio(t_norm, c_norm) >= 0.7:
+            if isinstance(c_norm, str) and c_norm and _levenshtein_ratio(t_norm, c_norm) >= 0.7:
                 rewrite_candidates.append({
                     'tombstoned_id': t_id,
                     'candidate_rewrite_id': c_id,
@@ -804,6 +879,7 @@ def _levenshtein_ratio(a: str, b: str) -> float:
 # Subcommand: supersede
 # ────────────────────────────────────────────────────────────────────────────
 
+@_paper_read_errors
 def cmd_supersede(args: argparse.Namespace) -> int:
     """Human confirms a prior finding is superseded (non-interactive path)."""
     prior_id = args.prior_finding_id
@@ -848,14 +924,14 @@ def cmd_supersede(args: argparse.Namespace) -> int:
 # Subcommand: tombstone-sweep (standalone; usually auto-run by ingest_agent_run)
 # ────────────────────────────────────────────────────────────────────────────
 
+@_paper_read_errors
 def cmd_tombstone_sweep(args: argparse.Namespace) -> int:
     paper = args.paper
-    cr_path = claims_review_path(paper)
+    cr_path = _read_prerequisite(paper, "claims_review.json")
     if not cr_path.exists():
         print(f"sentence_state: no claims_review.json at {cr_path}", file=sys.stderr)
         return 1
-    with open(cr_path) as f:
-        cr = json.load(f)
+    cr = _read_claims_review(cr_path)
     current_ids = {s['id'] for s in cr.get('sentences', [])}
     state = _load_prose_state(paper)
     prior_ids = set(state.get('sentences', {}).keys())
@@ -872,6 +948,7 @@ def cmd_tombstone_sweep(args: argparse.Namespace) -> int:
 # Subcommand: reconcile (interactive-ish — shows candidates)
 # ────────────────────────────────────────────────────────────────────────────
 
+@_paper_read_errors
 def cmd_rebuild_prose_state(args: argparse.Namespace) -> int:
     """Replay audit_log.jsonl into prose_state.json.
 
@@ -899,7 +976,7 @@ def cmd_rebuild_prose_state(args: argparse.Namespace) -> int:
       - Order: events processed in timestamp order (file order).
     """
     paper = args.paper
-    al_path = audit_log_path(paper)
+    al_path = _read_prerequisite(paper, "audit_log.jsonl")
     if not al_path.exists():
         print(json.dumps({
             'paper': paper, 'audit_events': 0, 'rebuilt_sentences': 0,
@@ -915,7 +992,15 @@ def cmd_rebuild_prose_state(args: argparse.Namespace) -> int:
             if not line:
                 continue
             try:
-                events.append(json.loads(line))
+                event = json.loads(line)
+                meta = event.get('meta', {}) if isinstance(event, dict) else None
+                if isinstance(meta, dict) and all(
+                        isinstance(meta.get(key, ''), str)
+                        for key in ('timestamp', 'target_id', 'action')):
+                    events.append(event)
+                else:
+                    print("sentence_state rebuild: skipping a line that is not an event object",
+                          file=sys.stderr)
             except json.JSONDecodeError as exc:
                 print(f"sentence_state rebuild: skipping malformed line: {exc}",
                       file=sys.stderr)
@@ -998,14 +1083,14 @@ def cmd_rebuild_prose_state(args: argparse.Namespace) -> int:
     return 1 if has_drift else 0
 
 
+@_paper_read_errors
 def cmd_reconcile(args: argparse.Namespace) -> int:
     paper = args.paper
-    cr_path = claims_review_path(paper)
+    cr_path = _read_prerequisite(paper, "claims_review.json")
     if not cr_path.exists():
         print(f"sentence_state: no claims_review.json at {cr_path}", file=sys.stderr)
         return 1
-    with open(cr_path) as f:
-        cr = json.load(f)
+    cr = _read_claims_review(cr_path)
     nrpf = cr.get('non_reproducing_prior_findings', [])
     candidates = [f for f in nrpf if f.get('status') == 'candidate_for_supersession']
     print(json.dumps({

@@ -787,7 +787,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
     FigureSpec(
         name="fig_phase5x_candidate_viability_matrix",
         function="fig_phase5x_candidate_viability_matrix",
-        caption="Paper 17 §4/§8 — Five emergent-gravity DM candidates classified by basic viability. 4/5 viable; FG torsion obstructed at tree-level EoS. Lean: phase5x_candidates_viability_matrix.",
+        caption="Paper 17 §4/§8 — Five emergent-gravity DM candidates classified by basic viability. 2/5 viable; T-0 and C-1 do not cancel the ℤ₁₆ index, and FG torsion is obstructed at tree-level EoS. Lean: phase5x_candidates_viability_matrix.",
         needs_experiments=False, expected_traces=1,
         expected_axes={"xaxis": "viability", "yaxis": "candidate"},
         physics_checks=[], color_keys=["steel_blue", "dissipative"],
