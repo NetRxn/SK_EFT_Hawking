@@ -19,7 +19,9 @@ where the three moments are ratios of Gamma functions arising from the
 integrals `∫ q^(n/2−1) q^j e^(−sq) dq`. The two expressions are inputs.
 `truncatedSpeedSq` is defined as their ratio; no theorem here derives it from
 an action or shows it to be the first-order expansion of the ratio of the
-proper-time integrals. This module proves the algebra that follows:
+proper-time integrals; `ProperTimeExpansion` proves that expansion, taking
+the heat-kernel trace as its input. This module proves the algebra that
+follows:
 
 - the combination of moments is `tensorSpeedCoeff k`
   (`moment_combination_eq`); the truncated speed satisfies
@@ -35,7 +37,8 @@ proper-time integrals. This module proves the algebra that follows:
 - the sign is a property of the completion: `scalarCompletionCoeff` and
   `diracCompletionCoeff` are defined as the minimal coefficient plus the
   shift a curvature coupling in the higher-derivative term produces (the
-  shifts are inputs from the induced-action calculation, not derived here),
+  shifts are inputs here; `ProperTimeExpansion` derives them from the
+  integrals),
   and each vanishes at one value of the coupling (`1/9` and `17/9` at
   `k = 2`);
 - the limits on `x` that the GW170817 interval places on the first-order
@@ -211,7 +214,8 @@ theorem moment_eq {a s : ℝ} (ha : 0 < a) (hs : 0 < s) :
     moments at the same `s`, rescaled by `s^k`: inserting `q^k` under the
     integral multiplies the moment by `Γ(k + a) / (Γ(a) s^k)`. Below this is
     applied to `momentA` and `momentB`; `momentE`, `diracKineticMoment` and
-    the factor `1/k` of the proper-time integral are not tied to integrals. -/
+    the factor `1/k` of the proper-time integral are tied to integrals in
+    `ProperTimeExpansion`, not here. -/
 theorem gamma_ratio_eq_moment_ratio {a s : ℝ} (k : ℕ) (ha : 0 < a) (hs : 0 < s) :
     Gamma (k + a) / Gamma a = s ^ k * moment (k + a) s / moment a s := by
   have hka : 0 < (k : ℝ) + a := by positivity
