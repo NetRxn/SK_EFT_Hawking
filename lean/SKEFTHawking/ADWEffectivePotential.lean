@@ -1,4 +1,4 @@
-import SKEFTHawking.TetradGapEquation
+import SKEFTHawking.TetradGapNumericalBridge
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -6,8 +6,9 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 /-!
 # The one-loop potential behind the tetrad gap equation
 
-`TetradGapEquation` studies the fixed points of `Δ = G·N·Δ·I(Δ)` with a sharp momentum cutoff
-`Λ`. This file gives the potential whose stationary points they are,
+`TetradGapEquation` and `TetradGapNumericalBridge` study the fixed points of `Δ = G·N·Δ·I(Δ)`
+with a sharp momentum cutoff `Λ`. This file gives the potential whose positive stationary points
+they are,
 
   `V(C) = C²/(2G) − N/(32π²)·[Λ²C² + Λ⁴·log(1 + C²/Λ²) − C⁴·log(1 + Λ²/C²)]`,
 
@@ -21,20 +22,23 @@ satisfies `u·log(1/u + 1) = 1 − G_c/G`, so `C/Λ` depends on `G/G_c` alone.
 * `hasDerivAt_effectivePotential`: `V'(C) = C·(1/G − N·I(C))`.
 * `deriv_eq_zero_iff_gap`: a positive magnitude is stationary exactly when it solves the gap
   equation.
-* `effectivePotential_pos_of_le`, `not_gap_of_le`: at or below the critical coupling the
-  potential is positive away from the origin and has no other stationary point.
-* `existsUnique_minimum`: above the critical coupling the gap equation has exactly one positive
+* `effectivePotential_pos_of_le`: at or below the critical coupling the potential is positive
+  away from the origin.
+* `exists_minimum`: above the critical coupling the gap equation has exactly one positive
   solution. The potential is negative there and larger at every other magnitude.
 * `depth_eq`: the depth at the minimum.
-* `lt_cutoff_iff`: the minimum lies below the cutoff exactly when `1 − G_c/G < log 2`, which is
-  `G` below about `3.26·G_c`.
 * `minimum_at_twice_critical`: at `G = 2·G_c` the minimum lies between `0.63·Λ` and `0.64·Λ`.
+
+`TetradGapEquation.cutoffCoupling` is the coupling at which the minimum reaches the cutoff,
+`G_c/(1 − log 2)` or about `3.26·G_c`.
 
 ## Scope
 
 The potential is a mean-field model with a sharp cutoff. The coefficient `N/(32π²)` is the one
-that belongs to `I` and to `G_c = 8π²/(NΛ²)`. These theorems do not derive the model from the
-lattice theory, and its depth is not a dark-energy density.
+that belongs to `I` and to `G_c = 8π²/(NΛ²)`. A free four-component fermion with mass `C` has
+twice this loop, so `N` counts two-component fermions if `C` is read as a mass. These
+theorems do not derive the model from the lattice theory, and its depth is not a dark-energy
+density.
 -/
 
 noncomputable section
@@ -266,7 +270,8 @@ theorem hasDerivAt_effectivePotential {G Λ N C : ℝ} (hG : 0 < G) (hΛ : 0 < �
   field_simp
   ring
 
-/-- **The stationary points of the potential are the solutions of the gap equation.** -/
+/-- **The positive stationary points of the potential are the positive solutions of the gap
+    equation.** -/
 theorem deriv_eq_zero_iff_gap {G Λ N C : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN : 0 < N)
     (hC : 0 < C) : deriv (effectivePotential G Λ N) C = 0 ↔ gapOperator G N Λ C = C := by
   rw [(hasDerivAt_effectivePotential hG hΛ hN hC.ne').deriv, mul_eq_zero, or_iff_right hC.ne',
@@ -281,17 +286,6 @@ theorem deriv_eq_zero_iff_gap {G Λ N C : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN :
     linarith
 
 /-! ## The minimum -/
-
-/-- At or below the critical coupling the gap equation has no positive solution. -/
-theorem not_gap_of_le {G Λ N C : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN : 0 < N)
-    (hle : G ≤ critical_coupling Λ N) (hC : 0 < C) : gapOperator G N Λ C ≠ C := by
-  have : 1 ≤ critical_coupling Λ N / G := (one_le_div hG).2 hle
-  have hu : 0 < (C / Λ) ^ 2 := by positivity
-  have := lt_slope hu
-  have : 0 < (C / Λ) ^ 2 / ((C / Λ) ^ 2 + 1) := by positivity
-  rw [Ne, gap_iff_slope hG hΛ hN hC]
-  intro h
-  linarith
 
 /-- **At or below the critical coupling the origin is the only global minimum.** -/
 theorem effectivePotential_pos_of_le {G Λ N C : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN : 0 < N)
@@ -323,18 +317,16 @@ theorem minimum_of_gap {G Λ N C₀ : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN : 0 <
 
 /-- **Above the critical coupling the gap equation has exactly one positive solution, and it is
     the global minimum of the potential.** -/
-theorem existsUnique_minimum {G Λ N : ℝ} (hΛ : 0 < Λ) (hN : 0 < N)
+theorem exists_minimum {G Λ N : ℝ} (hΛ : 0 < Λ) (hN : 0 < N)
     (hlt : critical_coupling Λ N < G) :
-    ∃! C₀, 0 < C₀ ∧ gapOperator G N Λ C₀ = C₀ ∧ effectivePotential G Λ N C₀ < 0 ∧
+    ∃ C₀, 0 < C₀ ∧ (∀ C, 0 < C → (gapOperator G N Λ C = C ↔ C = C₀)) ∧
+      effectivePotential G Λ N C₀ < 0 ∧
       ∀ C, |C| ≠ C₀ → effectivePotential G Λ N C₀ < effectivePotential G Λ N C := by
   have hG := (ADWMechanism.critical_coupling_pos hΛ hN).trans hlt
-  obtain ⟨C₀, h₀, hgap⟩ := TetradGapEquation.gap_nontrivial_exists G N Λ hG hN hΛ
+  obtain ⟨C₀, ⟨h₀, hgap⟩, huniq⟩ := TetradGapEquation.existsUnique_positive_fixed G N Λ hG hN hΛ
     (by rwa [TetradGapEquation.criticalCoupling_eq_adw Λ N hΛ hN])
-  have hmin := minimum_of_gap hG hΛ hN h₀ hgap
-  refine ⟨C₀, ⟨h₀, hgap, hmin⟩, fun C ⟨hC, _, _, h⟩ => ?_⟩
-  by_contra hne
-  exact lt_asymm (h C₀ (by rw [abs_of_pos h₀]; exact Ne.symm hne))
-    (hmin.2 C (by rwa [abs_of_pos hC]))
+  exact ⟨C₀, h₀, fun C hC => ⟨fun h => huniq C ⟨hC, h⟩, fun h => h ▸ hgap⟩,
+    minimum_of_gap hG hΛ hN h₀ hgap⟩
 
 /-- The depth at the minimum. -/
 theorem depth_eq {G Λ N C₀ : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN : 0 < N) (h₀ : 0 < C₀)
@@ -345,15 +337,6 @@ theorem depth_eq {G Λ N C₀ : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN : 0 < N) (h
   rw [effectivePotential_eq_shape hG hΛ hN,
     shape_eq_of_slope_eq ((gap_iff_slope hG hΛ hN h₀).1 hgap), div_pow]
   ring
-
-/-- The minimum lies below the cutoff exactly when the coupling is not too strong. -/
-theorem lt_cutoff_iff {G Λ N C₀ : ℝ} (hG : 0 < G) (hΛ : 0 < Λ) (hN : 0 < N) (h₀ : 0 < C₀)
-    (hgap : gapOperator G N Λ C₀ = C₀) :
-    C₀ < Λ ↔ 1 - critical_coupling Λ N / G < log 2 := by
-  have e : slope 1 = log 2 := by norm_num [slope]
-  have hu : 0 < (C₀ / Λ) ^ 2 := by positivity
-  have h := slope_strictMonoOn.lt_iff_lt (mem_Ioi.2 hu) (mem_Ioi.2 one_pos)
-  rw [← (gap_iff_slope hG hΛ hN h₀).1 hgap, ← e, h, sq_lt_one_iff₀ (by positivity), div_lt_one hΛ]
 
 /-- At twice the critical coupling the minimum lies between `0.63·Λ` and `0.64·Λ`. -/
 theorem minimum_at_twice_critical {Λ N C₀ : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (h₀ : 0 < C₀)
