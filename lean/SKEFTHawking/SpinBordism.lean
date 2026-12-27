@@ -98,13 +98,10 @@ alias rokhlin_from_bordism := sixteen_dvd_signature_of_generator
 
 /-! ## 3. Connection to Z₁₆ anomaly
 
-The mod-16 reduction of the signature map is the anomaly invariant.
-For n generations of SM fermions with 16 Weyl per generation:
-  σ = 16n → σ mod 16 = 0 → anomaly cancels.
-
-Without ν_R (15 Weyl per generation):
-  σ = 15n → σ mod 16 = -n mod 16 → anomaly = -N_f mod 16.
-For N_f = 3: anomaly = -3 mod 16 = 13.
+The residue used below is the number of Weyl components mod 16. It is not a signature: signatures of
+a `SpinBordismData` are all multiples of 16, so they carry no information mod 16.
+With 16 components per generation the count is 16 N_f, which is 0 mod 16.
+Without ν_R it is 15 N_f, which is -N_f mod 16; for N_f = 3 that is 13.
 -/
 
 /-- Every signature value of a `SpinBordismData` is a multiple of 16
@@ -131,14 +128,8 @@ The first link is proved above. The remaining links are in WangBridge.lean
 and GenerationConstraint.lean with their own hypotheses (framing anomaly, SM content).
 -/
 
-/--
-The complete Wang chain: bordism + framing anomaly + SM content → 3 | N_f.
-
-PROVIDED SOLUTION
-From 24 | 8N_f: write 8N_f = 24k, so N_f = 3k. Therefore 3 | N_f.
-More precisely: 24 | 8N_f → 3 | 8N_f/8 = N_f (since gcd(3,8)=1).
-Use omega or Int.emod_emod_of_dvd.
--/
+/-- `24 ∣ 8 N_f` implies `3 ∣ N_f`: the last, arithmetic step of the chain. The hypothesis is the
+framing condition `24 ∣ c₋` with `c₋ = 8 N_f`. No bordism datum and no signature enters. -/
 theorem wang_full_chain (N_f : ℕ)
     (h_mod : 24 ∣ (8 * N_f : ℤ)) -- framing anomaly: 24 | c₋ = 8N_f
     : 3 ∣ N_f := by
@@ -174,9 +165,8 @@ def pinPlusBordism : PinPlusBordismData where
 theorem sixteen_majoranas_gappable :
     pinPlusBordism.order = 16 := rfl
 
-/-- The Z₁₆ order matches the K3 signature: |σ(K3)| = |-16| = 16.
-    Both Rokhlin's theorem and the SPT classification arise from the same
-    bordism group, with 16 as the fundamental period. -/
+/-- The numerical coincidence `16 = |-16|`: the recorded order of `Ω₄^{Pin⁺}` equals the absolute
+    value of the recorded signature of K3. No map between the two is stated or used. -/
 theorem rokhlin_spt_connection :
     pinPlusBordism.order = (-16 : ℤ).natAbs := by norm_num [pinPlusBordism]
 
@@ -230,7 +220,9 @@ theorem torsion_product :
 /-- Pin⁺ vs Spin bordism comparison in dimension 4:
     Ω^Spin_4 ≅ ℤ (free, Rokhlin period 16)
     Ω^{Pin⁺}_4 ≅ ℤ₁₆ (torsion, interacting classification)
-    The relation: Ω^{Pin⁺}_4 = Ω^Spin_4 / 16ℤ (mod 16 reduction). -/
+    The second is not the reduction mod 16 of the first: the forgetful map
+    Ω^Spin_4 → Ω^{Pin⁺}_4 sends K3 to 8 (Kirby–Taylor), so its image has order 2.
+    The statement below is only the recorded order and the arithmetic `16 ∣ -16`. -/
 theorem spin_vs_pin_4 :
     pinPlusBordism.order = 16 ∧
     16 ∣ (-16 : ℤ) :=  -- σ(K3) = -16, 16 | σ ↔ spin bordism
@@ -253,11 +245,11 @@ theorem anomaly_dimension_ladder :
 SpinBordism module: divisibility of the signature by 16 from ASSUMED spin bordism data.
   - SpinBordismData structure: packages Ω^Spin_4 ≅ Z + σ(K3) = -16
   - sixteen_dvd_signature_of_generator: 16 | σ(M) for all M of the assumed datum — PROVED
-  - wang_full_chain: bordism + framing → 3 | N_f — PROVED
-  - **Spin bordism sequence**: Ω₁=ℤ/2, Ω₂=ℤ/2, Ω₃=0, Ω₄=ℤ PROVED
-  - **Pin⁺ bordism**: Ω₄^{Pin⁺} = ℤ₁₆ PROVED
-  - **Anomaly dimension ladder**: d=1,2,3,4 classification orders PROVED
-  - **Spin vs Pin comparison**: mod-16 reduction PROVED
+  - wang_full_chain: 24 ∣ 8 N_f → 3 ∣ N_f, arithmetic; it uses no bordism datum — PROVED
+  - The orders of Ω^Spin_1, Ω^Spin_2, Ω^Spin_3 and Ω₄^{Pin⁺} are RECORDED as numerals in
+    definitions (`spinBordismSeq`, `pinPlusBordism`); the theorems about them read those numerals
+    back and compute no bordism group
+  - **Spin vs Pin comparison**: recorded orders side by side; no map between the groups
   - Zero axioms. Bordism enters as structure parameter.
 -/
 end SKEFTHawking

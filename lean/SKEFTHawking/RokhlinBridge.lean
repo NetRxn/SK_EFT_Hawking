@@ -130,22 +130,12 @@ theorem sixteen_enumeration_of_rokhlin_hyp
 @[deprecated (since := "2026-12-27")]
 alias sixteen_convergence_full := sixteen_enumeration_of_rokhlin_hyp
 
-/-! ## 3. The topological path to 24 | c₋ -/
+/-! ## 3. Arithmetic of 8, 16 and 24 -/
 
--- The Atiyah-Singer index theorem connects the signature to the
--- chiral central charge through the gravitational anomaly:
---   c₋ = σ(M) / 2  (for the gravitational sector)
--- The gravitational contribution to the framing anomaly is exp(2πi · σ/16),
--- while the perturbative (fermion) contribution is exp(2πi · c_pert/8).
--- This gives 24 = lcm(16, 8) × 3/gcd(16,8) as the divisibility condition.
-
-/--
-Key arithmetic: 24 = lcm(8, 24) and 24 = lcm(8, 3) × gcd(8, 3).
-The relevant factorization for the generation constraint is:
-  24 = 8 × 3, with gcd(8, 3) = 1 (coprime).
--/
+/-- `lcm(8, 24) = 24`. -/
 theorem twenty_four_as_lcm : Nat.lcm 8 24 = 24 := by decide
 
+/-- `24 = 8 × 3` with coprime factors; this is what turns `24 ∣ 8 N_f` into `3 ∣ N_f`. -/
 theorem twenty_four_coprime_factors : Nat.Coprime 8 3 := by decide
 
 /--
@@ -180,36 +170,18 @@ theorem rokhlin_strictly_stronger : ¬((16 : ℤ) ∣ (8 : ℤ)) := by omega
 /-! ## 4. Connection to the generation constraint -/
 
 /--
-The topological derivation of the generation constraint:
+`24 ∣ 8 N_f` implies `3 ∣ N_f` (`generation_mod3_constraint`, restated).
 
-1. Rokhlin: σ ≡ 0 mod 16 for spin M (rokhlin_theorem)
-2. Index theorem: c₋ relates to σ through the gravitational anomaly
-3. SM fermion content: c₋ = 8N_f (WangBridge)
-4. Framing anomaly: 24 | c₋ (ModularInvarianceConstraint)
-5. Therefore: 3 | N_f
-
-The topological path makes the "24" structural:
-  - 16 from Rokhlin (gravitational anomaly — non-perturbative)
-  - 8 from fermion counting (perturbative anomaly)
-  - 24 = lcm(16, 8) × 3/gcd(16,8) ... actually 24 = 8 × 3,
-    where the 3 is forced by the mismatch between 16 and 8.
-
-More precisely: the framing anomaly requires c₋ ≡ 0 mod 24.
-Since c₋ = 8N_f, we need 8N_f ≡ 0 mod 24, i.e., N_f ≡ 0 mod 3.
-The "extra factor of 3" beyond 8 comes from the gravitational sector
-(Rokhlin's 16 = 8 × 2, contributing the factor of 3 via 24/8 = 3).
+The hypothesis is the framing condition `24 ∣ c₋` with `c₋ = 8 N_f`, the value for sixteen Weyl
+fermions per generation (`WangBridge`). The factor of three comes from `24 = 8 × 3` alone. Rokhlin's
+theorem is not used, and neither `16 ∣ σ` nor any other statement about 4-manifolds supplies it.
 -/
 theorem topological_generation_path (N_f : ℕ) (hN : 0 < N_f)
     (h_framing : (24 : ℤ) ∣ 8 * ↑N_f) : 3 ∣ N_f :=
   generation_mod3_constraint N_f hN h_framing
 
-/--
-The "16" in Rokhlin is strictly stronger than what perturbative
-anomaly cancellation alone requires. Perturbative: 8 | c₋ (from
-c = 1/2 per Weyl × 16 Weyl = 8 per generation). Non-perturbative:
-16 | σ (from Rokhlin). The gap between 8 and 16 is the source of
-the "extra" constraint that forces N_f ≡ 0 mod 3.
--/
+/-- The arithmetic facts `16 / 8 = 2` and `24 / 8 = 3`. The two quotients are unrelated: the first
+is the extra factor in Rokhlin's theorem over `8 ∣ σ`, the second is the factor behind `3 ∣ N_f`. -/
 theorem gap_8_to_16 : (16 : ℕ) / 8 = 2 ∧ 24 / 8 = 3 := by decide
 
 /--
@@ -217,11 +189,9 @@ For N_f generations, the gravitational anomaly index in Z₁₆ is:
   ν = 16 × N_f ≡ 0 mod 16 (always vanishes with ν_R)
   ν = 15 × N_f mod 16 (without ν_R — vanishes iff 16 | 15N_f iff 16 | N_f)
 
-With ν_R: the Z₁₆ anomaly is automatically cancelled for ANY N_f.
-Without ν_R: the Z₁₆ anomaly requires 16 | N_f (much stronger than 3 | N_f).
-
-This shows that the Z₁₆ anomaly and the modular invariance constraint
-are INDEPENDENT conditions that both constrain N_f.
+With ν_R the Z₁₆ anomaly cancels for every N_f, so it gives no constraint and the framing condition
+(3 | N_f) is the only one. Without ν_R it requires 16 | N_f; the framing condition then changes too
+(see `lcm_sixteen_three`).
 -/
 theorem z16_anomaly_always_cancels_with_nu_R (N_f : ℕ) :
     (16 * N_f : ZMod 16) = 0 := by
@@ -230,7 +200,7 @@ theorem z16_anomaly_always_cancels_with_nu_R (N_f : ℕ) :
   ring
 
 /--
-Without ν_R: the Z₁₆ anomaly requires 16 | N_f (much stronger than 3 | N_f).
+Without ν_R (15 components per generation): the Z₁₆ anomaly vanishes iff 16 | N_f.
 
 PROVIDED SOLUTION
 15 * N_f ≡ -N_f mod 16 (since 15 ≡ -1). So 15*N_f ≡ 0 mod 16 iff N_f ≡ 0 mod 16.
@@ -249,52 +219,44 @@ theorem z16_anomaly_without_nu_R (N_f : ℕ) :
     rw [neg_eq_zero]
     exact (ZMod.natCast_eq_zero_iff N_f 16).mpr h
 
-/-! ## 5. Bott periodicity connection -/
+/-! ## 5. Bott periodicity and the remaining arithmetic -/
 
-/--
-The "16" in all four contexts traces to Bott periodicity:
-  π_n(O) has period 8: Z, Z/2, Z/2, 0, Z, 0, 0, 0, Z, ...
-  π_n(SO) = π_n(O) for n ≥ 2
-
-The relevant groups:
-  π₃(SO) = Z     → Rokhlin (4-manifold signature mod 16 = 2×8)
-  π₄(SO) = 0     → no obstruction in dim 5
-  KO⁻ⁿ(pt) period 8 → Kitaev 16-fold way (two copies of period-8 = mod 16)
-
-The "16" is "8 × 2" where the 8 is Bott periodicity and the 2 comes from
-the Pfaffian (square root of the determinant for real structures).
--/
+/-- The arithmetic fact `8 * 2 = 16`. Real Bott periodicity has period 8 and is part of the background
+to several of the sixteens listed above; no such connection is stated or proved here. -/
 theorem bott_period : 8 * 2 = (16 : ℕ) := by norm_num
 
 /--
-The full picture: three independent constraints on N_f.
-
-1. Z₁₆ anomaly (with ν_R): no constraint (always 0 mod 16)
-2. Z₁₆ anomaly (without ν_R): N_f ≡ 0 mod 16 (very strong)
-3. Modular invariance: N_f ≡ 0 mod 3
-
-With ν_R, only constraint 3 survives → N_f = 3 is minimal.
-Without ν_R, constraints 2+3 together → N_f = 48 is minimal (lcm(16,3)).
-The observed N_f = 3 is consistent with ν_R existing.
+The arithmetic fact `3 ∣ 3`. Context: with right-handed neutrinos (16 components per generation) the
+Z₁₆ condition holds for every `N_f` and the framing condition is `3 ∣ N_f`, which `N_f = 3` satisfies.
 -/
 theorem constraints_with_nu_R :
     (3 : ℕ) ∣ 3 := dvd_refl 3
 
-theorem constraints_without_nu_R :
+/--
+The arithmetic fact `lcm(16, 3) = 48`. It is NOT the constraint on `N_f` without right-handed
+neutrinos. That reading combined `16 ∣ N_f` (Z₁₆, fifteen components) with `3 ∣ N_f`, but `3 ∣ N_f`
+was derived from `c₋ = 8 N_f`, the sixteen-component value.
+
+With fifteen components per generation the conditions are (`EvenUnimodularRanks.without_nuR_conditions`,
+`without_nuR_z16_implies_T_sq`):
+  * Z₁₆ anomaly: `16 ∣ 15 N_f`, that is `16 ∣ N_f`;
+  * framing of the fermionic theory: `24 ∣ 15 N_f`, that is `8 ∣ N_f`, which the first implies.
+Together they are `16 ∣ N_f`, so the smallest positive solution is 16, not 48. Three generations
+without right-handed neutrinos are excluded by either condition alone.
+-/
+theorem lcm_sixteen_three :
     Nat.lcm 16 3 = 48 := by decide
 
-/-! ## 6. Module summary -/
+@[deprecated (since := "2026-12-27")]
+alias constraints_without_nu_R := lcm_sixteen_three
 
-/-! ## Module summary
+/-! ## 6. Module summary
 
-RokhlinBridge module: the "16 convergence" and topological generation constraint.
-  - Rokhlin enters via SpinBordismData hypothesis (NOT axiom), proved in SpinBordism.lean
-  - Algebraic core: Ext computation over A(1) machine-checked (A1Ring/A1Resolution/A1Ext.lean)
-  - Change of rings: discharged in ChangeOfRings.lean (Hom-tensor adjunction)
-  - Remaining: 3 topological hypotheses (H1, H3, H4) — see ExtBordismBridge.lean
-  - "16 convergence": SM Weyl = Z₁₆ = Rokhlin = Kitaev = 16
-  - Topological path: 24 = 8 × 3, gravitational (16) + perturbative (8)
-  - Rokhlin sharp (K3, σ=-16), strictly stronger than Hirzebruch (8)
-  - dim Ext⁴_{A(1)} = 3 (CORRECTED from earlier "16" claim — see A1Ext.lean)
+  - An enumeration of four occurrences of 16, with Rokhlin's theorem as a hypothesis on a bare
+    integer record (`sixteen_enumeration_of_rokhlin_hyp`, vacuous by `not_forall_sixteen_dvd_signature`).
+  - Z₁₆ residues: `z16_anomaly_always_cancels_with_nu_R` and `z16_anomaly_without_nu_R`
+    (`15 N_f = 0` in `ZMod 16` iff `16 ∣ N_f`).
+  - Arithmetic: `24 ∣ 8 N_f → 3 ∣ N_f`, and small facts about 8, 16, 24 and 48.
 -/
+
 end SKEFTHawking
