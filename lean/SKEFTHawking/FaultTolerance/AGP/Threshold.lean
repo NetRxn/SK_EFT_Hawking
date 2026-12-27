@@ -1,22 +1,24 @@
 /-
 SK_EFT_Hawking Phase 6p Wave 1b.3: AGP Concatenated-Steane Threshold Theorem
 
-Lean derivation of the AGP 2006 quantum threshold theorem for the
-concatenated Steane [[7,1,3]] code under abstract local stochastic noise.
+The closed form of the PAIR-ONLY recursion `ε_{L+1} = A · ε_L²` for the
+concatenated Steane [[7,1,3]] code, with `A = A_CNOT = 35,235` malignant pairs.
 
 Headline result:
 
   agp_threshold_steane :
-    For the concatenated Steane [[7,1,3]] code under abstract local stochastic
-    noise with rate ε ≤ ε₀ := 1 / A_CNOT, the level-L logical error rate
-    satisfies
-       εL L ≤ ε₀ · (ε / ε₀)^(2^L)
-    so the logical-error rate decays double-exponentially in L when ε < ε₀.
+    the sequence defined by the pair-only recursion from a rate ε satisfies
+       A_CNOT · εL L ≤ (A_CNOT · ε)^(2^L),
+    so it decays double-exponentially in L when ε < 1 / A_CNOT.
 
-Numerical threshold (DR-locked-in):
-       ε₀ > 2.73 × 10⁻⁵
-    via A_CNOT ≤ 36,000 (Wave 1b.2 Counting.lean, conservative AGP-rigorous
-    value; PDF-pinned at Wave 1b.1 implementor close).
+Scope. This module is about a sequence of real numbers. `1 / A_CNOT`
+(`steaneAGPThreshold`) is the threshold of the pair-only recursion. It is NOT
+the published threshold of the source: the source's recursion has a cubic term
+(eq. 16) and an ancilla-acceptance factor (eqs. 33–35), which raise the
+constant to `A'' = 36,511`. The published bound `1/36511 > 2.73 × 10⁻⁵` and
+the recursion with both corrections are in `AGP/PublishedRecursion.lean`; the
+derivation of the recursion from local stochastic noise is in
+`LocalStochastic.lean`.
 
 Relation to existing libraries:
   - Coq SQIR / QWIRE / CoqQ / Coq-QECC, Chen-Liu-Fang CAV 2025,
@@ -29,8 +31,6 @@ Relation to existing libraries:
 
 Primary source: Aliferis-Gottesman-Preskill 2006, arXiv:quant-ph/0504218
                 (Quantum Inf. Comput. 6, 97–165).
-Error model:    abstract local stochastic only (topological deferred to
-                Wave 1c+; not equivalent up to constants — see Wave 1a.1 DR).
 -/
 
 import Mathlib
@@ -51,22 +51,23 @@ namespace SKEFTHawking.FaultTolerance.AGP
 
 open SKEFTHawking.FaultTolerance
 
-/-! ## 1. The AGP threshold
+/-! ## 1. The pair-only threshold
 
-The AGP threshold is the inverse of the malignant-pair count `A_CNOT`:
-    ε₀ := 1 / A_CNOT.
-For Steane [[7,1,3]] with `A_CNOT ≤ 36,000`, the threshold satisfies
-`ε₀ > 2.73 × 10⁻⁵`, the DR-locked-in commitment.
+The threshold of the pair-only recursion is the inverse of the malignant-pair
+count: `1 / A_CNOT = 1/35235`. It exceeds `2.73 × 10⁻⁵`, and it exceeds the
+published threshold `1/36511` (`AGP.steanePublishedThreshold_lt_pairOnly`).
 -/
 
-/-- The AGP threshold for a malignant-pair count `A`. -/
+/-- The threshold of the pair-only recursion for a malignant-pair count `A`. -/
 noncomputable def agpThreshold (A : ℕ) : ℝ := 1 / (A : ℝ)
 
-/-- The Steane [[7,1,3]] AGP threshold. -/
+/-- The Steane [[7,1,3]] pair-only threshold `1/35235`: the inverse of the
+malignant-pair count of the CNOT rectangle. This is not the published bound,
+which is `steanePublishedThreshold = 1/36511` in `AGP/PublishedRecursion.lean`. -/
 noncomputable def steaneAGPThreshold : ℝ :=
   agpThreshold steaneMalignancyCounts.A_CNOT
 
-/-- The Steane AGP threshold exceeds `2.73 × 10⁻⁵`. -/
+/-- The pair-only threshold exceeds `2.73 × 10⁻⁵`. -/
 theorem steaneAGPThreshold_gt :
     steaneAGPThreshold > 2.73e-5 := by
   unfold steaneAGPThreshold agpThreshold
@@ -98,16 +99,15 @@ satisfies the closed-form double-exponential bound from `Concatenation.lean` ∘
 `DoubleExp.lean`.
 -/
 
-/-- **AGP concatenated-Steane threshold theorem.**
+/-- **Closed form of the pair-only recursion at the Steane count.**
 
-For per-location failure rate ε with `0 ≤ ε` and `A_CNOT · ε < 1`, the
-level-L logical error rate `εL L` of the concatenated Steane [[7,1,3]] code
-under abstract local stochastic noise satisfies
-    `A_CNOT · εL L ≤ (A_CNOT · ε)^(2^L)`
-(closed-form double-exponential bound).
-
-The DR-locked-in threshold for this regime is `ε₀ > 2.73 × 10⁻⁵`,
-verified separately as `steaneAGPThreshold_gt`. -/
+For `0 ≤ ε`, the sequence `εL` defined by `εL (L+1) = A_CNOT · (εL L)²` from
+`εL 0 = ε` satisfies
+    `A_CNOT · εL L ≤ (A_CNOT · ε)^(2^L)`.
+This is a statement about that sequence. That a failure probability obeys the
+recursion is `levelFailure_le_agpSeq` (pair-only, under its hypotheses) and
+`steane_localStoch_failure_double_exp` (pairs and triples, from local
+stochastic noise). -/
 theorem agp_threshold_steane (ε : ℝ) (hε : 0 ≤ ε) :
     ∀ L, (steaneMalignancyCounts.A_CNOT : ℝ) * agpLevelSequence
         (steaneMalignancyCounts.A_CNOT : ℝ) ε L ≤
@@ -141,13 +141,11 @@ theorem agp_threshold_steane_strict (ε : ℝ) (hε : 0 ≤ ε)
 
 /-! ## 3. Numerical certificate
 
-Final DR-locked-in numerical certificate: the Steane [[7,1,3]] AGP threshold
-exceeds `2.73 × 10⁻⁵`, the rigorous commitment from Wave 1a.1 DR §1. -/
+The pair-only threshold `1/35235` exceeds `2.73 × 10⁻⁵`. -/
 
-/-- **DR-locked-in numerical certificate.** The Steane [[7,1,3]] AGP threshold,
-    derived from the conservative AGP-rigorous count `A_CNOT ≤ 36,000` pinned
-    in Wave 1b.2 Counting.lean, is strictly greater than the commonly-quoted
-    rigorous lower bound `2.73 × 10⁻⁵` (NOT the heuristic `10⁻⁴`). -/
+/-- **Numerical certificate for the pair-only threshold.** `1/35235` is
+    greater than `2.73 × 10⁻⁵` and at most `1`. The certificate for the
+    published threshold `1/36511` is `steanePublishedThreshold_gt`. -/
 theorem agp_threshold_steane_numerical :
     steaneAGPThreshold > 2.73e-5 ∧ steaneAGPThreshold ≤ 1 :=
   ⟨steaneAGPThreshold_gt, steaneAGPThreshold_le_one⟩
@@ -156,18 +154,16 @@ theorem agp_threshold_steane_numerical :
 
 AGP/Threshold.lean: the AGP concatenated-Steane threshold theorem.
 
-  - `agpThreshold A := 1 / A` — the threshold for malignant-pair count `A`.
-  - `steaneAGPThreshold` — the Steane [[7,1,3]] AGP threshold.
-  - `steaneAGPThreshold_gt` — `> 2.73 × 10⁻⁵` (DR-locked-in).
+  - `agpThreshold A := 1 / A` — the pair-only threshold for pair count `A`.
+  - `steaneAGPThreshold` — the Steane [[7,1,3]] pair-only threshold `1/35235`.
+  - `steaneAGPThreshold_gt` — `> 2.73 × 10⁻⁵`.
   - `steaneAGPThreshold_pos`, `steaneAGPThreshold_le_one`.
   - **`agp_threshold_steane`** — the headline theorem (closed-form bound).
   - **`agp_threshold_steane_strict`** — the strict below-threshold form.
   - **`agp_threshold_steane_numerical`** — numerical certificate.
 
-Threshold-theorem closure on Steane [[7,1,3]] under abstract local stochastic
-noise. Topological-substrate specialization deferred to Wave 1c+ per Wave 1a.1
-DR §2 (gate G2): the topological error model is STRICTLY DIFFERENT from the
-abstract local-stochastic model — not equivalent up to constants, not additive.
+These are statements about the pair-only recursion sequence. The published
+recursion and threshold are in `AGP/PublishedRecursion.lean`.
 
 Zero sorry. Zero axioms.
 -/

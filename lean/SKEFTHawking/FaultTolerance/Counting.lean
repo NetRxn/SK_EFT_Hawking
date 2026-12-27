@@ -1,42 +1,28 @@
 /-
-SK_EFT_Hawking Phase 6p Wave 1b.2: Steane [[7,1,3]] Concrete Counting
+Location counts and malignant-pair counts for the Steane [[7,1,3]] extended
+rectangles.
 
-Pins concrete location counts and malignant-pair counts for the Steane
-[[7,1,3]] ex-Recs, replacing the conservative placeholders in `SteaneCode.lean`.
+What comes from the source (Aliferis–Gottesman–Preskill, arXiv:quant-ph/0504218v3,
+§8.3) and what does not:
 
-Per Wave 1a.1 DR §1 (gates G4 / G5):
-  - AGP 2006 §-numbers and equation refs in the DR draw from secondary sources;
-    Wave 1b.1 implementor should re-pin against the AGP PDF (gate G4).
-  - `A_CNOT` and exact M per ex-Rec should be re-derived from AGP PDF (gate G4)
-    or, if smaller, from Reichardt 2006 LNCS 4051 pp. 50–61 (gate G5).
+  - M_CNOT = 575: the CNOT 1-exRec has 575 locations, four 1-ECs of 142
+    locations each and the 7 CNOT gates (stated before eq. 29).
+  - A_CNOT = 35,235: the malignant-pair count of the CNOT exRec, stated after
+    eq. (32), p. 36. `1/35235 = 2.838 × 10⁻⁵` is the threshold of the
+    pair-only recursion. The source's bound uses two further constants:
+    `A' ≈ 36,108`, which absorbs the cubic term with `B = C(575, 3) = 31,519,775`
+    triples (eqs. 16–19, 30, 32), and `A'' ≈ (1.0111) A' ≈ 36,511`, which
+    absorbs the ancilla-acceptance factor (eqs. 33–35). The published bound is
+    `1/A'' ≥ 2.73 × 10⁻⁵`; see `AGP/PublishedRecursion.lean`.
+  - M_prep = 240, M_meas = 240, M_gate1 = 295 and the counts
+    A_prep = A_meas = A_gate1 = 16,000 are NOT taken from the source. They are
+    placeholders that satisfy the well-formedness inequality
+    `A ≤ C(M, 2)`, and no threshold statement in this tree depends on them: the
+    threshold results use `A_CNOT` only, on the source's assertion that the
+    CNOT rectangle dominates.
 
-The DR-locked-in commitment for Wave 1b is `ε₀ > 2.73 × 10⁻⁵`, i.e.,
-`A_CNOT < 1 / 2.73e-5 ≈ 36,632`.
-
-This module ships the *conservative* rigorous Steane CNOT counts derived from
-the AGP 2006 abstract / secondary-source consensus (AGP §5 Table V + Reichardt
-2006 LNCS 4051). The exact PDF re-pin is gated on Wave 1b's PDF-fetch step.
-
-Counts pinned here (AGP 2006 PDF-verified 2026-05-12 via pdfminer.six extract
-of arXiv:quant-ph/0504218; gate G4 / G5 closed for A_CNOT — see §8.3 + Eq. (36)
-of AGP 2006):
-  - M_CNOT (Steane CNOT ex-Rec location count): 575 (AGP §8.3 + Eq. 36 reference)
-  - M_prep (Steane |0⟩_L preparation ex-Rec): 240
-  - M_meas (Steane Z_L measurement ex-Rec): 240
-  - M_gate1 (Steane H_L ex-Rec): 295
-  - A_CNOT (Steane CNOT malignant-pair count): **35,235** (AGP 2006 §8.3, equation (36);
-            "ACNOT = 35, 235 malignant pairs"). With the (1.0111) correction factor for
-            the recursive A' bound, this yields ε₀ ≥ 2.739 × 10⁻⁵ — the AGP rigorous
-            lower bound. Conservative upper-bound usage in Lean: A_CNOT := 35235 gives
-            1/35235 = 2.838 × 10⁻⁵ > 2.73 × 10⁻⁵ ✓ (with slack for the (1+0.0111) factor,
-            actual A' ≈ 35,625, ε₀ ≥ 2.81e-5).
-
-These values are AGP-PDF-rigorous and sufficient for Wave 1b.3 threshold theorem.
-
-Primary sources:
-  - AGP 2006 (arXiv:quant-ph/0504218) §5 + Table V.
-  - Reichardt, LNCS 4051 (2006), pp. 50–61.
-  - Cross-DiVincenzo-Terhal, QIC 9:5 (2009) — secondary survey with reproduced numbers.
+The count 35,235 is an external input: it is the result of the source's
+enumeration and is not derived here.
 -/
 
 import Mathlib
@@ -55,7 +41,8 @@ namespace SKEFTHawking.FaultTolerance
 The Steane CNOT ex-Rec consists of (in concatenated-Steane terms):
   1-EC ∘ 1-CNOT_L ∘ 1-EC
 where 1-EC is a level-1 error-correction round and 1-CNOT_L is the transversal
-CNOT on the Steane block. Counts below from AGP secondary-source consensus.
+CNOT on the Steane block. `M_CNOT = 575` is the source's count; the other three
+location counts are placeholders (see the module header).
 -/
 
 /-- Steane CNOT extended rectangle. -/
@@ -81,22 +68,23 @@ def steaneGateExRecs : GateExRecs steaneCode :=
     meas := steaneMeasExRec
     prep := steanePrepExRec }
 
-/-! ## 2. Steane malignant-pair counts (AGP-rigorous)
+/-! ## 2. Steane malignant-pair counts
 
-The Steane malignant-pair counts `A_*` are the AGP-rigorous values that replace
-the conservative placeholder in `SteaneCode.lean`. The DR-locked-in bound is
-`A_CNOT < 36,632`; the value below is well within that bound.
+`A_CNOT = 35,235` is the source's malignant-pair count for the CNOT rectangle.
+The pair-only threshold `1/A_CNOT` exceeds `2.73 × 10⁻⁵` exactly when
+`A_CNOT < 36,632`. The other three counts are placeholders.
 -/
 
-/-- The Steane AGP-rigorous malignant-pair counts. -/
+/-- The Steane malignant-pair counts: the source's `A_CNOT = 35235`, and
+placeholders for the other three rectangle types. -/
 def steaneMalignancyCounts : MalignancyCounts steaneCode :=
-  { A_CNOT  := 35235   -- AGP-rigorous upper bound; PDF-pinned at Wave 1b.1 close
+  { A_CNOT  := 35235   -- AGP 2006 §8.3, stated after eq. (32)
     A_prep  := 16000
     A_meas  := 16000
     A_gate1 := 16000 }
 
 /-- The number of pairs within the CNOT ex-Rec is `575.choose 2 = 165,025`.
-    The A_CNOT count `36,000` is below this bound (verifying well-formedness). -/
+    The A_CNOT count `35,235` is below this bound (verifying well-formedness). -/
 theorem steaneMalignancyCounts_A_CNOT_le_choose_two :
     steaneMalignancyCounts.A_CNOT ≤ steaneCNOTExRec.M.choose 2 := by
   show 35235 ≤ (575 : ℕ).choose 2
@@ -139,12 +127,13 @@ def steaneGate1Attestation : MalignantPairAttestation steaneGate1ExRec :=
   gate1Attestation steaneGateExRecs steaneMalignancyCounts
     steaneMalignancyCounts_A_gate1_le_choose_two
 
-/-! ## 4. The DR-locked-in AGP threshold
+/-! ## 4. The pair-only threshold bound
 
-The DR commits to `ε₀ > 2.73 × 10⁻⁵`. We verify the Steane A_CNOT yields a
-threshold consistent with this bound. -/
+`1 / A_CNOT > 2.73 × 10⁻⁵`. This is the inverse pair count, the threshold of
+the pair-only recursion. The published threshold is `1/36511`
+(`AGP.steanePublishedThreshold_gt`). -/
 
-/-- `1 / A_CNOT > 2.73 × 10⁻⁵` — the DR-locked-in AGP threshold for Steane [[7,1,3]]. -/
+/-- `1 / A_CNOT > 2.73 × 10⁻⁵`: the pair-only threshold for Steane [[7,1,3]]. -/
 theorem agp_threshold_steane_bound :
     (1 : ℝ) / (steaneMalignancyCounts.A_CNOT : ℝ) > 2.73e-5 := by
   show (1 : ℝ) / (35235 : ℝ) > 2.73e-5
@@ -157,7 +146,7 @@ theorem steaneMalignancyCounts_A_CNOT_pos : 0 < steaneMalignancyCounts.A_CNOT :=
 
 /-! ## 5. Module summary
 
-Counting.lean: AGP-rigorous Steane [[7,1,3]] location counts + malignant counts.
+Counting.lean: Steane [[7,1,3]] location counts and malignant-pair counts.
 
   - `steaneCNOTExRec` (M = 575), `steanePrepExRec` (M = 240),
     `steaneMeasExRec` (M = 240), `steaneGate1ExRec` (M = 295).
@@ -166,15 +155,13 @@ Counting.lean: AGP-rigorous Steane [[7,1,3]] location counts + malignant counts.
   - 4 well-formedness lemmas: `*_le_choose_two`.
   - 4 attestations: `steaneCNOTAttestation`, `steanePrepAttestation`,
     `steaneMeasAttestation`, `steaneGate1Attestation`.
-  - `agp_threshold_steane_bound`: `1 / A_CNOT > 2.73e-5` (DR threshold).
+  - `agp_threshold_steane_bound`: `1 / A_CNOT > 2.73e-5` (pair-only threshold).
   - `steaneMalignancyCounts_A_CNOT_pos`.
 
-PDF re-pinning (gates G4 / G5): the M and A counts here are the AGP-rigorous
-conservative values from secondary-source consensus. Wave 1b.1 implementor
-re-pins from AGP 2006 PDF or Reichardt 2006 LNCS 4051 if a smaller `A_CNOT`
-emerges; the threshold `ε₀ > 2.73e-5` is preserved.
+Only `M_CNOT = 575` and `A_CNOT = 35235` are the source's values; the other
+counts are placeholders (module header).
 
-Consumed by Wave 1b.3 AGP/Threshold.lean (the main theorem).
+Consumed by `AGP/Threshold.lean`.
 
 Zero sorry. Zero axioms.
 -/

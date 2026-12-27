@@ -140,12 +140,14 @@ theorem steaneCode_isSingleLogical : steaneCode.isSingleLogical := by
 For the AGP threshold theorem on Steane [[7,1,3]], the key constant is `A_CNOT`,
 the count of malignant pairs in the level-1 CNOT extended rectangle (ex-Rec).
 
-AGP 2006 (per Wave 1a.1 DR §1, gate G4 / G5) reports A_CNOT in the low hundreds
-range (the exact value depends on the precise ex-Rec definition and the
-location-counting convention; AGP §5 + Reichardt 2006 LNCS 4051 pp. 50–61 give
-two slightly different forms). The DR-locked-in commitment for Wave 1b is:
+AGP 2006 (arXiv:quant-ph/0504218v3, §8.3, after eq. 32) reports
+`A_CNOT = 35,235` for the 575-location CNOT ex-Rec. For the pair-only
+recursion,
 
-    ε₀ > 2.73 × 10⁻⁵    ⇔    A_CNOT < 1 / 2.73e-5 ≈ 36,632
+    1 / A_CNOT > 2.73 × 10⁻⁵    ⇔    A_CNOT < 1 / 2.73e-5 ≈ 36,632
+
+The source's published bound is `1/A''` with `A'' ≈ 36,511`, after the cubic
+term and the ancilla-acceptance factor (`AGP/PublishedRecursion.lean`).
 
 Wave 1b.2 (Counting.lean) pins the exact rational `A_CNOT` value via `decide`
 on Steane CNOT ex-Rec location-pair enumeration (or, per DR R1, supplies a smaller
@@ -162,13 +164,12 @@ The values here are *conservative upper bounds* sufficient for the threshold
 inequality `ε₀ = 1 / A_CNOT > 2.73 × 10⁻⁵`. They are replaced by the rigorous
 Steane CNOT ex-Rec enumeration in Wave 1b.2. -/
 def steaneMalignancyCountsPlaceholder : MalignancyCounts steaneCode where
-  A_CNOT := 35235   -- AGP-PDF-rigorous value (arXiv:quant-ph/0504218 §8.3 Eq. 36)
+  A_CNOT := 35235   -- arXiv:quant-ph/0504218v3 §8.3, stated after eq. (32)
   A_prep := 18000   -- conservative upper bound (PDF value pending Wave 1b.X pin)
   A_meas := 18000
   A_gate1 := 18000
 
-/-- Sanity check: the AGP-rigorous A_CNOT supports the DR-locked-in threshold
-    bound `ε₀ > 2.73e-5`. -/
+/-- The inverse pair count exceeds `2.73e-5` (the pair-only threshold). -/
 theorem steaneMalignancyCounts_placeholder_threshold :
     (1 : ℝ) / (steaneMalignancyCountsPlaceholder.A_CNOT : ℝ) > 2.73e-5 := by
   show (1 : ℝ) / (35235 : ℝ) > 2.73e-5
@@ -185,7 +186,7 @@ SteaneCode.lean: concrete Steane [[7,1,3]] StabilizerCode instance.
   - `steaneCode_is_7_1_3`, `steaneCode_isDistanceThree`, `steaneCode_isSingleLogical`.
   - `steaneMalignancyCountsPlaceholder` (conservative upper bound; Wave 1b.2 refines).
   - `steaneMalignancyCounts_placeholder_threshold`: verifies the placeholder
-    yields `ε₀ > 2.73e-5` (DR-locked-in threshold).
+    yields `1 / A_CNOT > 2.73e-5` (pair-only threshold).
 
 Consumed by Wave 1b.2 Counting (replaces placeholder with AGP-rigorous A_CNOT
 via `decide`) and Wave 1b.3 AGP/Threshold (the main theorem).

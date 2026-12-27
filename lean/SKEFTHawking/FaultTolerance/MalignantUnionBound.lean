@@ -35,18 +35,22 @@ measure:
 
 given that each malignant pair's joint failure has probability at most `ε^2`.
 `malignant_pair_indep_le` supplies that hypothesis from independence plus a
-per-location rate bound, which is the local stochastic noise model's content.
+per-location rate bound. Local stochastic noise supplies it directly for a pair
+of distinct locations (`LocalStoch.measure_inter_le` in `LocalStochastic.lean`),
+with no independence.
 
-Composing the two gives `exRecFailure_le_agpRecursionStep`: an ex-Rec whose
-malignant-pair set has cardinality `A`, under local stochastic noise at rate
-`ε`, fails with probability at most `A * ε^2`. That is Eq. (agp-recursion) of
-AGP 2006 §4 as a derived bound rather than a definition.
+Composing the two gives `exRecFailure_le_agpRecursionStep`: an ex-Rec that fails
+only when a malignant pair fails jointly, with `A` malignant pairs, each pair
+independent with per-location rate `ε`, fails with probability at most
+`A * ε^2`. That is the pair term of eq. (16) of AGP 2006; the source's recursion
+also has a cubic term for triples (`LocalStochastic.lean`,
+`AGP/PublishedRecursion.lean`).
 
 SCOPE, stated because it is the boundary of the result
 ------------------------------------------------------
 This derives the recursion's INEQUALITY from the ex-Rec's malignant-pair set and
 pairwise independence. It does NOT derive the malignant-pair COUNT for the Steane
-CNOT ex-Rec: `A_CNOT = 35235` remains pinned to AGP 2006 §8.3 eq. (36) in
+CNOT ex-Rec: `A_CNOT = 35235` remains pinned to AGP 2006 §8.3 (after eq. 32) in
 `Counting.lean`, which is a combinatorial enumeration over a concrete circuit and
 a separate undertaking.
 
@@ -67,16 +71,17 @@ variable {Ω : Type*} [MeasurableSpace Ω] {ι : Type*}
 
 /-! ## 1. A malignant pair's joint failure probability
 
-Under local stochastic noise each location fails with probability at most `ε`,
-and distinct locations fail independently. A pair therefore fails jointly with
-probability at most `ε^2`.
+If each location fails with probability at most `ε` and the two locations of a
+pair fail independently, the pair fails jointly with probability at most `ε^2`.
+Independence is a stronger assumption than local stochastic noise, which bounds
+the joint failure of any `r` locations by `ε^r` without it.
 -/
 
 /-- **A pair of independent locations, each failing with probability at most `ε`,
 fails jointly with probability at most `ε ^ 2`.**
 
-This is the local-stochastic-noise input to the AGP recursion, and the only
-place independence is used. -/
+This is the independent-noise input to the pair recursion, and the only place
+independence is used. -/
 theorem malignant_pair_indep_le
     {μ : Measure Ω} {s t : Set Ω} {ε : ENNReal}
     (hindep : IndepSet s t μ) (hs : μ s ≤ ε) (ht : μ t ≤ ε) :
@@ -86,9 +91,11 @@ theorem malignant_pair_indep_le
 
 /-! ## 2. The union bound over the malignant-pair set
 
-An extended rectangle is bad exactly when some malignant pair fails jointly, so
-its failure event is the union over the malignant-pair set. The union bound
-turns the per-pair estimate into `|F| * ε ^ 2`.
+In the pair-only model an extended rectangle is bad only when some malignant
+pair fails jointly, so its failure event is contained in the union over the
+malignant-pair set. The union bound turns the per-pair estimate into
+`|F| * ε ^ 2`. The source has a second failure route, three or more bad
+constituents with no malignant pair among them, which adds the cubic term.
 -/
 
 /-- **The AGP union bound.** If every pair in the malignant set `F` fails jointly
@@ -110,9 +117,10 @@ theorem measure_malignant_union_le
 
 /-! ## 3. The recursion step, derived
 
-Composing §1 and §2: under local stochastic noise at rate `ε`, an ex-Rec whose
-malignant-pair set has cardinality `A` is bad with probability at most
-`A * ε ^ 2`. This is the AGP level recursion of Eq. (agp-recursion).
+Composing §1 and §2: with per-location rate `ε` and independence within each
+malignant pair, the union over a malignant-pair set of cardinality `A` has
+probability at most `A * ε ^ 2`. This is the pair term of the AGP level
+recursion.
 -/
 
 /-- **The AGP recursion step, derived from the ex-Rec structure.**
@@ -133,13 +141,18 @@ theorem exRecFailure_le_agpRecursionStep
 
 /-- **The same bound from SUB-multiplicativity, which is all the proof uses.**
 
-⚠️ `IndepSet` is an EQUALITY — `μ (s ∩ t) = μ s * μ t` — and the union bound needs
-only `≤`. Demanding exact independence excludes every negatively-correlated noise
-model, and those are precisely the models the AGP bound is supposed to cover:
-local stochastic noise gives sub-multiplicativity in general, not independence.
+`IndepSet` is an equality, `μ (s ∩ t) = μ s * μ t`, and the union bound needs
+only `≤`, so this form also covers negatively correlated pairs.
 
-`malignant_pair_indep_le` remains the adapter for the genuinely independent case,
-so nothing that had independence loses anything; this is strictly more general. -/
+Sub-multiplicativity is NOT a consequence of local stochastic noise: the two
+hypotheses are incomparable. `localStoch_not_submul` gives a local stochastic
+model in which a pair's joint failure exceeds the product of its marginals, and
+`pairwise_at_base_not_sufficient` a model with sub-multiplicative pairs at the
+base level in which the recursion fails. Under local stochastic noise use
+`LocalStoch.measure_inter_le` with `measure_malignant_union_le`, or the level
+reduction of `LocalStochastic.lean`.
+
+`malignant_pair_indep_le` remains the adapter for the independent case. -/
 theorem exRecFailure_le_agpRecursionStep_of_submul
     {μ : Measure Ω} (fail : ι → Set Ω) (F : Finset (ι × ι)) {ε : ENNReal}
     (hrate : ∀ i, μ (fail i) ≤ ε)
