@@ -9,7 +9,10 @@ and bounded by the largest scalar. The kernel of any finite family of observable
 nonnegative sector-scalar map inserted is positive semidefinite. When the sector maps send
 a family of observables into its span, the sector-scalar maps act on the reconstructed
 space of the family's form kernel with the same composition, symmetry, positivity and
-bound. A nested pair of symmetric idempotents gives three sectors. -/
+bound, and the adjoint of the action has the conjugate scalars. A nested pair of symmetric
+idempotents gives three sectors, and with a family of mutually annihilating symmetric maps
+that sum to the complement of the larger idempotent it gives the two inner sectors and the
+family. -/
 
 noncomputable section
 open Matrix
@@ -243,6 +246,16 @@ theorem re_form_spectral_le {c : κ → ℂ} {r : ℝ} (hc : ∀ k, ‖c k‖ �
   exact mul_le_mul_of_nonneg_right
     (pow_le_pow_left₀ (norm_nonneg _) (hc k) 2) hk
 
+/-- The real part of the form with a sector action inserted is nonnegative when the real
+parts of the scalars are. -/
+theorem re_form_spectral_nonneg {c : κ → ℂ} (hc : ∀ k, 0 ≤ (c k).re) (A : Matrix n n ℂ) :
+    0 ≤ (S.form A (T.spectral c A)).re := by
+  rw [T.form_spectral_right, Complex.re_sum]
+  refine Finset.sum_nonneg fun k _ => ?_
+  have h := S.form_self_nonneg (T.P k A)
+  rw [Complex.mul_re, (Complex.nonneg_iff.mp h).2.symm, mul_zero, sub_zero]
+  exact mul_nonneg (hc k) (Complex.nonneg_iff.mp h).1
+
 end Sectors
 
 section Nested
@@ -283,6 +296,74 @@ theorem Sectors.ofNested_one (E D : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) (
 
 theorem Sectors.ofNested_two (E D : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) (hE hD hEE hDD hED) :
     (Sectors.ofNested (S := S) E D hE hD hEE hDD hED).P 2 = LinearMap.id - D := rfl
+
+/-- A nested pair of symmetric idempotents `E ≤ D` and a family of mutually annihilating
+symmetric maps that sum to `1 - D` give the sectors `E`, `D - E` and the family. -/
+def Sectors.ofNestedFamily {μ : Type*} [Fintype μ] (E D : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
+    (Q : μ → Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
+    (hE : ∀ A B, S.form (E A) B = S.form A (E B))
+    (hD : ∀ A B, S.form (D A) B = S.form A (D B))
+    (hEE : ∀ A, E (E A) = E A) (hDD : ∀ A, D (D A) = D A) (hED : ∀ A, E (D A) = E A)
+    (hQ : ∀ m A B, S.form (Q m A) B = S.form A (Q m B))
+    (hQQ : ∀ l m, l ≠ m → ∀ A, Q l (Q m A) = 0)
+    (hsum : ∀ A, ∑ m, Q m A = A - D A) : Sectors S (Fin 2 ⊕ μ) where
+  P := Sum.elim ![E, D - E] Q
+  symm k A B := by
+    rcases k with k | m
+    · fin_cases k
+      · exact hE A B
+      · simp [Root.form_sub_left, Root.form_sub_right, hE, hD]
+    · exact hQ m A B
+  orth j k hjk A := by
+    classical
+    have hDE := absorb_of_symm hE hD hED
+    have hQD : ∀ l A, Q l (D A) = 0 := fun l A => by
+      have h1 : ∑ m, Q m (D A) = 0 := by rw [hsum, hDD, sub_self]
+      have h2 : Q l (Q l (D A)) = 0 := by
+        have h3 := congrArg (Q l) h1
+        rw [map_sum, map_zero, Finset.sum_eq_single l] at h3
+        · exact h3
+        · exact fun m _ hm => hQQ l m (Ne.symm hm) _
+        · exact fun h => absurd (Finset.mem_univ l) h
+      refine (S.form_self_eq_zero_iff _).mp ?_
+      rw [hQ, h2, S.form_zero_right]
+    have hDQ : ∀ l A, D (Q l A) = 0 := fun l A => by
+      refine (S.form_self_eq_zero_iff _).mp ?_
+      rw [hD, hQ, hDD, hQD, S.form_zero_right]
+    have hEQ : ∀ l A, E (Q l A) = 0 := fun l A => by rw [← hED, hDQ, map_zero]
+    have hQE : ∀ l A, Q l (E A) = 0 := fun l A => by rw [← hDE, hQD]
+    rcases j with j | l <;> rcases k with k | m
+    · fin_cases j <;> fin_cases k <;>
+        first | exact absurd rfl hjk | simp [hEE, hED, hDE]
+    · fin_cases j <;> simp [hEQ, hDQ]
+    · fin_cases k <;> simp [hQE, hQD]
+    · exact hQQ l m (fun h => hjk (congrArg Sum.inr h)) A
+  complete A := by
+    simp [Fintype.sum_sum_type, Fin.sum_univ_two, hsum]
+
+/-- The first sector of a nested pair with a family is the smaller idempotent. -/
+theorem Sectors.ofNestedFamily_inl_zero {μ : Type*} [Fintype μ]
+    (E D : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) (Q : μ → Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
+    (hE hD hEE hDD hED hQ hQQ hsum) :
+    (Sectors.ofNestedFamily (S := S) E D Q hE hD hEE hDD hED hQ hQQ hsum).P (Sum.inl 0) = E :=
+  rfl
+
+/-- The second sector of a nested pair with a family is the difference of the
+idempotents. -/
+theorem Sectors.ofNestedFamily_inl_one {μ : Type*} [Fintype μ]
+    (E D : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) (Q : μ → Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
+    (hE hD hEE hDD hED hQ hQQ hsum) :
+    (Sectors.ofNestedFamily (S := S) E D Q hE hD hEE hDD hED hQ hQQ hsum).P (Sum.inl 1) =
+      D - E :=
+  rfl
+
+/-- The remaining sectors of a nested pair with a family are the maps of the family. -/
+theorem Sectors.ofNestedFamily_inr {μ : Type*} [Fintype μ]
+    (E D : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ) (Q : μ → Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ)
+    (hE hD hEE hDD hED hQ hQQ hsum) (m : μ) :
+    (Sectors.ofNestedFamily (S := S) E D Q hE hD hEE hDD hED hQ hQQ hsum).P (Sum.inr m) =
+      Q m :=
+  rfl
 
 end Nested
 
@@ -375,6 +456,13 @@ theorem Sectors.transfer_of_sector (c : κ → ℂ) {k : κ} {z : Space K hK}
 theorem Sectors.transfer_isSymmetric {c : κ → ℂ} (hc : ∀ k, conj (c k) = c k) :
     (T.transfer hK hKM hP c).IsSymmetric :=
   (S.transfer_isSymmetric_iff hK hKM _).mpr fun A _ B _ => T.form_spectral_symm hc A B
+
+/-- The adjoint of a sector action is the action of the conjugate scalars. -/
+theorem Sectors.inner_transfer_left (c : κ → ℂ) (z w : Space K hK) :
+    ⟪T.transfer hK hKM hP c z, w⟫_ℂ =
+      ⟪z, T.transfer hK hKM hP (fun k => conj (c k)) w⟫_ℂ := by
+  rw [← S.form_coordinates hK hKM, ← S.form_coordinates hK hKM, T.coordinates_transfer,
+    T.coordinates_transfer, T.form_spectral_left, T.form_spectral_right]
 
 /-- Nonnegative sector scalars act positively. -/
 theorem Sectors.transfer_isPositive {c : κ → ℂ} (hc : ∀ k, 0 ≤ c k) :

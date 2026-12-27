@@ -434,6 +434,23 @@ theorem dephasingDose_append (s t : Schedule) :
   | nil => simp [dephasingDose]
   | cons h s ih => simp [dephasingDose, ih, add_assoc]
 
+/-- The total duration of a schedule. -/
+def elapsed : Schedule → ℝ
+  | [] => 0
+  | h :: t => h.duration + elapsed t
+
+/-- The total duration is nonnegative. -/
+theorem elapsed_nonneg (s : Schedule) : 0 ≤ elapsed s := by
+  induction s with
+  | nil => exact le_rfl
+  | cons h t ih => exact add_nonneg h.duration_nonneg ih
+
+/-- Durations add under concatenation. -/
+theorem elapsed_append (s t : Schedule) : elapsed (s ++ t) = elapsed s + elapsed t := by
+  induction s with
+  | nil => simp [elapsed]
+  | cons h s ih => simp [elapsed, ih, add_assoc]
+
 theorem alpha_nil : alpha [] = 1 := by simp [alpha, resetDose]
 
 theorem beta_nil : beta [] = 1 := by simp [beta, resetDose, dephasingDose]

@@ -4256,6 +4256,11 @@ import SKEFTHawking.FiniteQubitPauliHistory
 import SKEFTHawking.FiniteReflectedProcess
 import SKEFTHawking.FiniteReflectedSchedule
 import SKEFTHawking.FiniteQubitPauliProcess
+import SKEFTHawking.FiniteKMSIsometry
+import SKEFTHawking.FiniteDephasingPhase
+import SKEFTHawking.FiniteDephasingPhaseLindblad
+import SKEFTHawking.FiniteDiagonalSectors
+import SKEFTHawking.FiniteQubitPauliPhase
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
