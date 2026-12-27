@@ -6,14 +6,19 @@ Validates:
 3. Energy flux computation and decomposition
 4. Backreaction evolution (cooling, density depletion)
 5. Cooling timescale estimates
-6. Analytic approximations (exponential cooling, extremality parameter)
+6. Closed-form cooling laws and the extremality parameter
 7. Platform-specific predictions (Steinhauer, Heidelberg, Trento)
-8. Physical consistency checks (analog third law, adiabaticity)
+8. Physical consistency checks (positivity, burnout, adiabaticity)
 """
+
+from dataclasses import replace
 
 import pytest
 import numpy as np
 
+from src.core.formulas import (
+    acoustic_cooling_half_life, acoustic_density_fraction,
+)
 from src.wkb.backreaction import (
     SIPlatformParams,
     EnergyFlux,
@@ -30,8 +35,7 @@ from src.wkb.backreaction import (
     cooling_timescale,
     platform_backreaction,
     all_platform_backreaction,
-    exponential_cooling_model,
-    extremality_parameter_analytic,
+    cooling_model,
     density_depletion_fraction,
     _sound_speed_from_density,
     _kappa_from_density,
@@ -101,6 +105,35 @@ class TestSIPlatformParams:
         for factory in ALL_SI_PLATFORMS.values():
             p = factory()
             assert 1e-7 < p.xi_si < 1e-5
+
+    @pytest.mark.parametrize("factory", ALL_SI_PLATFORMS.values())
+    def test_condensate_state_is_consistent(self, factory):
+        """mu = m c_s^2, xi = hbar / (m c_s) and T_H = hbar kappa / (2 pi k_B)."""
+        p = factory()
+        assert p.chemical_potential == pytest.approx(p.mass * p.c_s_si**2, rel=1e-9, abs=0)
+        assert p.xi_si == pytest.approx(HBAR / (p.mass * p.c_s_si), rel=1e-9, abs=0)
+        assert p.T_H_si == pytest.approx(
+            HBAR * p.kappa_si / (2 * np.pi * K_B), rel=1e-9, abs=0)
+
+    @pytest.mark.parametrize("change", [
+        {"chemical_potential": 5.8e-32}, {"c_s_si": 3.0e-3}, {"T_H_si": 0.5e-9}])
+    def test_inconsistent_input_is_rejected(self, change):
+        """A sound speed, chemical potential or T_H that disagrees raises."""
+        with pytest.raises(ValueError, match="inconsistent"):
+            replace(heidelberg_si(), **change)
+
+    @pytest.mark.parametrize("field", ["chemical_potential", "c_s_si", "T_H_si"])
+    def test_a_tenth_of_a_percent_is_rejected(self, field):
+        """The check is tight, not an order-of-magnitude test."""
+        si = heidelberg_si()
+        with pytest.raises(ValueError, match="inconsistent"):
+            replace(si, **{field: 1.001 * getattr(si, field)})
+
+    @pytest.mark.parametrize("p", [0.0, -1.0, float("nan"), float("inf")])
+    def test_invalid_density_exponent_is_rejected(self, p):
+        """kappa has to fall with the density."""
+        with pytest.raises(ValueError, match="exponent"):
+            replace(heidelberg_si(), kappa_density_exponent=p)
 
     def test_all_platforms_registered(self):
         """All three platforms are in ALL_SI_PLATFORMS."""
@@ -257,21 +290,14 @@ class TestHelperFunctions:
         ratio = c2 / c1
         assert abs(ratio - 2.0) < 1e-10
 
-    def test_kappa_scales_linearly_with_density(self):
-        """kappa proportional to n (via c_s^2 ~ n)."""
-        m = 1.44e-25
-        g = 1e-38
-        n_0 = 5e7
-        kappa_0 = 290.0
-        c_s_0 = _sound_speed_from_density(n_0, m, g)
-
-        kappa_half = _kappa_from_density(n_0 / 2, n_0, kappa_0, c_s_0, m, g)
-        ratio = kappa_half / kappa_0
-        assert abs(ratio - 0.5) < 1e-10
+    @pytest.mark.parametrize("p, ratio", [(1.0, 0.5), (0.5, 0.5**0.5)])
+    def test_kappa_scales_with_density(self, p, ratio):
+        """kappa = kappa_0 (n/n_0)^p."""
+        assert _kappa_from_density(2.5e7, 5e7, 290.0, p) == pytest.approx(290.0 * ratio)
 
     def test_kappa_zero_for_zero_density(self):
         """kappa is zero for zero density."""
-        k = _kappa_from_density(0.0, 5e7, 290.0, 0.5e-3, 1.44e-25, 1e-38)
+        k = _kappa_from_density(0.0, 5e7, 290.0, 1.0)
         assert k == 0.0
 
 
@@ -289,6 +315,37 @@ class TestBackreactionEvolution:
         assert abs(evo.kappa_values[0] - si.kappa_si) < 1e-10
         assert abs(evo.T_H_values[0] - si.T_H_si) / si.T_H_si < 0.01
         assert abs(evo.n_BEC_values[0] - si.n_1D) < 1
+
+    @pytest.mark.parametrize("factory", ALL_SI_PLATFORMS.values())
+    @pytest.mark.parametrize("p", [0.5, 0.75, 1.0, 2.0])
+    def test_evolution_follows_the_proved_law(self, factory, p):
+        """No jump at the first step, and the closed form throughout."""
+        si = replace(factory(), kappa_density_exponent=p)
+        tau = cooling_timescale(si).tau_cool
+        evo = backreaction_evolution(si, t_max=3 * tau, n_steps=20000)
+        exact = acoustic_density_fraction(evo.times, tau, p)
+        np.testing.assert_allclose(evo.n_BEC_values / si.n_1D, exact, atol=1e-3)
+        np.testing.assert_allclose(evo.c_s_values / si.c_s_si, exact**0.5, atol=0.02)
+        np.testing.assert_allclose(evo.extremality_parameter, exact**p, atol=0.02)
+        assert evo.extremality_parameter[1] > 0.999
+        assert evo.c_s_values[1] / si.c_s_si > 0.999
+
+    @pytest.mark.parametrize("p", [0.5, 1.0, 2.0])
+    def test_radiated_energy_is_lost_interaction_energy(self, p):
+        """E(t) = E_total (1 - x^2) with E_total = N mu / 2."""
+        si = replace(steinhauer_si(), kappa_density_exponent=p)
+        ts = cooling_timescale(si)
+        evo = backreaction_evolution(si, t_max=3 * ts.tau_cool, n_steps=20000)
+        lost = ts.E_total * (1 - (evo.n_BEC_values / si.n_1D) ** 2)
+        np.testing.assert_allclose(evo.energy_radiated, lost, atol=1e-3 * ts.E_total)
+
+    def test_fixed_width_horizon_burns_out(self):
+        """At p = 1/2 the condensate is gone at tau_cool."""
+        si = replace(steinhauer_si(), kappa_density_exponent=0.5)
+        tau = cooling_timescale(si).tau_cool
+        evo = backreaction_evolution(si, t_max=1.1 * tau, n_steps=2000)
+        assert evo.n_BEC_values[-1] == 0
+        assert evo.kappa_values[-1] == 0
 
     def test_temperature_decreases(self):
         """Hawking temperature decreases over time (cooling)."""
@@ -380,7 +437,7 @@ class TestCoolingTimescale:
         assert ts.tau_cool > 0
 
     def test_steinhauer_tau_cool_order_of_magnitude(self):
-        """Steinhauer tau_cool ~ 10^3 s (from deep research: ~1600 s)."""
+        """Steinhauer tau_cool ~ 10^3 s (about 5900 s)."""
         ts = cooling_timescale(steinhauer_si())
         assert 100 < ts.tau_cool < 100000
 
@@ -390,14 +447,33 @@ class TestCoolingTimescale:
         assert not ts.is_observable
         assert ts.tau_over_lifetime > 100
 
-    def test_half_life_correct(self):
-        """T_H half-life = tau_cool * ln(2)."""
-        ts = cooling_timescale(steinhauer_si())
-        expected = ts.tau_cool * np.log(2.0)
-        assert abs(ts.T_H_half_life - expected) / expected < 1e-10
+    @pytest.mark.parametrize("factory", ALL_SI_PLATFORMS.values())
+    @pytest.mark.parametrize("p", [0.5, 0.75, 1.0, 2.0])
+    def test_half_life_matches_the_evolution(self, factory, p):
+        """The reported half-life is where the stepped T_H crosses one half."""
+        si = replace(factory(), kappa_density_exponent=p)
+        ts = cooling_timescale(si)
+        evo = backreaction_evolution(si, t_max=2 * ts.T_H_half_life, n_steps=8000)
+        crossing = np.interp(
+            0.5, (evo.T_H_values / evo.T_H_values[0])[::-1], evo.times[::-1])
+        assert crossing == pytest.approx(ts.T_H_half_life, rel=1e-3)
+
+    def test_half_life_values(self):
+        """tau_cool ln 2 when kappa follows n, 3 tau_cool / 4 when it follows sqrt(n)."""
+        si = steinhauer_si()
+        ts = cooling_timescale(si)
+        assert ts.T_H_half_life == pytest.approx(ts.tau_cool * np.log(2), rel=1e-12)
+        fixed_width = cooling_timescale(replace(si, kappa_density_exponent=0.5))
+        assert fixed_width.T_H_half_life == pytest.approx(0.75 * ts.tau_cool, rel=1e-12)
+
+    @pytest.mark.parametrize("factory, tau", [
+        (steinhauer_si, 5.887e3), (heidelberg_si, 4.225e5), (trento_si, 3.257e6)])
+    def test_tau_cool_values(self, factory, tau):
+        """N mu / L_H for each platform."""
+        assert cooling_timescale(factory()).tau_cool == pytest.approx(tau, rel=1e-3)
 
     def test_final_temperature_zero(self):
-        """Asymptotic temperature is zero (analog third law)."""
+        """The final temperature is zero."""
         ts = cooling_timescale(steinhauer_si())
         assert ts.final_T_H == 0.0
 
@@ -445,74 +521,41 @@ class TestCoolingTimescale:
 # ═══════════════════════════════════════════════════════════════════
 
 class TestAnalyticApproximations:
-    """Test analytic cooling models."""
+    """Test the closed-form cooling model."""
 
-    def test_exponential_model_starts_at_kappa_0(self):
-        """kappa(0) = kappa_0."""
-        kappa_0 = 290.0
-        tau = 1600.0
-        times = np.array([0.0])
-        kappa_arr, _ = exponential_cooling_model(kappa_0, tau, times)
-        assert abs(kappa_arr[0] - kappa_0) < 1e-10
+    @pytest.mark.parametrize("p", [0.5, 1.0, 2.0])
+    def test_starts_at_kappa_0_and_decreases(self, p):
+        """kappa(0) = kappa_0, then a strict decrease before burnout."""
+        kappa, _ = cooling_model(290.0, 1600.0, np.linspace(0, 1500, 100), p)
+        assert kappa[0] == pytest.approx(290.0)
+        assert np.all(np.diff(kappa) < 0)
 
-    def test_exponential_model_decreases(self):
-        """kappa(t) decreases for t > 0."""
-        kappa_0 = 290.0
-        tau = 1600.0
-        times = np.linspace(0, 5 * tau, 100)
-        kappa_arr, _ = exponential_cooling_model(kappa_0, tau, times)
-        assert kappa_arr[-1] < kappa_arr[0]
+    def test_healing_length_width_is_exponential(self):
+        """p = 1: kappa_0 exp(-t/tau), positive at every finite time."""
+        times = np.linspace(0, 100 * 1600.0, 1000)
+        kappa, _ = cooling_model(290.0, 1600.0, times)
+        np.testing.assert_allclose(kappa, 290.0 * np.exp(-times / 1600.0), rtol=1e-12)
+        assert np.all(kappa > 0)
 
-    def test_exponential_model_kappa_positive(self):
-        """kappa(t) > 0 for all finite t (analog third law)."""
-        kappa_0 = 290.0
-        tau = 1600.0
-        times = np.linspace(0, 100 * tau, 1000)
-        kappa_arr, _ = exponential_cooling_model(kappa_0, tau, times)
-        assert np.all(kappa_arr > 0)
+    def test_fixed_width_is_a_square_root(self):
+        """p = 1/2: kappa_0 sqrt(1 - t/tau), then zero."""
+        times = np.array([0.0, 1200.0, 1600.0, 5000.0])
+        kappa, _ = cooling_model(290.0, 1600.0, times, 0.5)
+        np.testing.assert_allclose(kappa, [290.0, 145.0, 0.0, 0.0], atol=1e-9)
 
-    def test_exponential_model_T_H_consistent(self):
+    def test_T_H_consistent(self):
         """T_H(t) = hbar * kappa(t) / (2*pi*k_B)."""
-        kappa_0 = 290.0
-        tau = 1600.0
-        times = np.linspace(0, tau, 10)
-        kappa_arr, T_H_arr = exponential_cooling_model(kappa_0, tau, times)
-        T_expected = HBAR * kappa_arr / (2 * np.pi * K_B)
-        np.testing.assert_allclose(T_H_arr, T_expected, rtol=1e-12)
-
-    def test_exponential_model_at_tau(self):
-        """At t = tau_cool, kappa = kappa_0/2 (rational model)."""
-        kappa_0 = 290.0
-        tau = 1600.0
-        times = np.array([tau])
-        kappa_arr, _ = exponential_cooling_model(kappa_0, tau, times)
-        expected = kappa_0 / 2.0
-        assert abs(kappa_arr[0] - expected) / expected < 1e-10
-
-    def test_extremality_parameter_at_zero(self):
-        """Extremality parameter is 1 at t=0."""
-        assert abs(extremality_parameter_analytic(0.0, 1600.0) - 1.0) < 1e-15
-
-    def test_extremality_parameter_decreases(self):
-        """Extremality parameter decreases with time."""
-        ep1 = extremality_parameter_analytic(100.0, 1600.0)
-        ep2 = extremality_parameter_analytic(1000.0, 1600.0)
-        assert ep2 < ep1 < 1.0
-
-    def test_extremality_parameter_positive(self):
-        """Extremality parameter is always positive."""
-        times = np.linspace(0, 1e6, 1000)
-        ep = extremality_parameter_analytic(times, 1600.0)
-        assert np.all(ep > 0)
-
-    def test_extremality_parameter_approaches_zero(self):
-        """Extremality parameter approaches zero for t >> tau."""
-        ep = extremality_parameter_analytic(1e10, 1600.0)
-        assert ep < 1e-6
+        kappa, T_H = cooling_model(290.0, 1600.0, np.linspace(0, 1600.0, 10))
+        np.testing.assert_allclose(T_H, HBAR * kappa / (2 * np.pi * K_B), rtol=1e-12)
 
     def test_density_depletion_starts_at_zero(self):
         """No depletion at t=0."""
         assert abs(density_depletion_fraction(0.0, 1600.0)) < 1e-15
+
+    def test_density_depletion_follows_p(self):
+        """1 - x for both density exponents."""
+        assert density_depletion_fraction(400.0, 1600.0, 0.5) == pytest.approx(0.25)
+        assert density_depletion_fraction(400.0, 1600.0) == pytest.approx(1 - np.exp(-0.25))
 
     def test_density_depletion_increases(self):
         """Depletion fraction increases with time."""
@@ -522,7 +565,7 @@ class TestAnalyticApproximations:
 
     def test_density_depletion_bounded(self):
         """Depletion fraction is in [0, 1)."""
-        for t in [0, 100, 1000, 1e6, 1e10]:
+        for t in [0, 100, 1000, 1e4]:
             d = density_depletion_fraction(t, 1600.0)
             assert 0 <= d < 1.0
 
@@ -580,7 +623,7 @@ class TestPhysicalConsistency:
     """Test physical consistency of the backreaction calculation."""
 
     def test_analog_third_law(self):
-        """kappa never reaches zero in finite time."""
+        """At p = 1 kappa stays positive."""
         si = steinhauer_si()
         evo = backreaction_evolution(si, t_max=1e6, n_steps=500)
         assert np.all(evo.kappa_values > 0)
@@ -654,22 +697,56 @@ class TestPhysicalConsistency:
         assert frac_change < 0.001
 
     def test_reissner_nordstrom_analogy(self):
-        """Acoustic BH cooling is structurally analogous to near-extremal RN.
-
-        Verify that kappa(t)/kappa(0) follows the rational decay
-        form 1/(1+t/tau), characteristic of RN evaporation with
-        conserved charge (here: conserved mass flux J = rho*v*A).
-        """
+        """At p = 1 the cooling is exponential, the form of near-extremal RN."""
         si = steinhauer_si()
         ts = cooling_timescale(si)
-        evo = backreaction_evolution(si, t_max=3 * ts.tau_cool, n_steps=100)
+        evo = backreaction_evolution(si, t_max=3 * ts.tau_cool, n_steps=2000)
+        np.testing.assert_allclose(
+            evo.extremality_parameter, np.exp(-evo.times / ts.tau_cool), rtol=5e-3)
 
-        # Compare numerical evolution to analytic 1/(1+t/tau) model
-        analytic_ep = extremality_parameter_analytic(evo.times, ts.tau_cool)
 
-        # Should agree to within 20% (the numerical evolution uses a
-        # slightly different density-kappa relation)
-        for i in range(len(evo.times)):
-            if analytic_ep[i] > 0.1:  # Only compare where both are significant
-                ratio = evo.extremality_parameter[i] / analytic_ep[i]
-                assert 0.5 < ratio < 2.0
+
+class TestCoolingLaw:
+    """Closed forms in ``formulas`` for general density exponents."""
+
+    @pytest.mark.parametrize("p", [0.3, 0.5, 0.9, 1.0, 1.5])
+    def test_solves_the_rate_equation(self, p):
+        """tau dx/dt = -x^(2p - 1), by central differences before burnout."""
+        tau, h = 3.0, 1e-5
+        t = np.linspace(0.1, 2.0, 50)
+        slope = (acoustic_density_fraction(t + h, tau, p)
+                 - acoustic_density_fraction(t - h, tau, p)) / (2 * h)
+        x = acoustic_density_fraction(t, tau, p)
+        np.testing.assert_allclose(tau * slope, -x ** (2 * p - 1), rtol=1e-6)
+
+    @pytest.mark.parametrize("p", [0.3, 0.5, 0.9, 1.0, 1.5])
+    def test_half_life_halves_kappa(self, p):
+        """x(t_half)^p = 1/2."""
+        half = acoustic_cooling_half_life(7.0, p)
+        assert acoustic_density_fraction(half, 7.0, p) ** p == pytest.approx(0.5)
+
+    @pytest.mark.parametrize("p", [0.3, 0.5, 0.9])
+    def test_burnout_time(self, p):
+        """Below p = 1 the density vanishes at tau / (2 (1 - p)) and stays zero."""
+        end = 3.0 / (2 * (1 - p))
+        assert acoustic_density_fraction(0.99 * end, 3.0, p) > 0
+        assert acoustic_density_fraction(1.01 * end, 3.0, p) == 0
+
+    @pytest.mark.parametrize("t, tau, p", [
+        (-1.0, 1.0, 1.0), (float("nan"), 1.0, 1.0), (1.0, -1.0, 1.0),
+        (1.0, 0.0, 1.0), (1.0, 1.0, 0.0), (1.0, 1.0, float("nan"))])
+    def test_invalid_inputs_are_rejected(self, t, tau, p):
+        """Times, timescales and exponents outside the model raise."""
+        with pytest.raises(ValueError):
+            acoustic_density_fraction(t, tau, p)
+
+    def test_figure_curves_match_the_law(self):
+        """Figure 43 plots T_H/T_H(0) for both scalings of each platform."""
+        from src.core.visualizations import fig_backreaction_cooling
+        traces = fig_backreaction_cooling().data
+        expected = [(f(), p) for f in ALL_SI_PLATFORMS.values() for p in (1.0, 0.5)]
+        assert len(traces) == len(expected)
+        for trace, (si, p) in zip(traces, expected):
+            tau = cooling_timescale(si).tau_cool
+            x = acoustic_density_fraction(np.array(trace.x), tau, p)
+            np.testing.assert_allclose(trace.y, x**p, rtol=1e-9, atol=1e-12)

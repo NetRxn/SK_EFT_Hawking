@@ -67,6 +67,17 @@ theorem isBinaryPOVM_of_projection {E : Matrix ι ι ℂ} (hEh : E.IsHermitian) 
   rw [show E = Eᴴ * E by rw [hEh.eq, hEi]]
   exact Matrix.posSemidef_conjTranspose_mul_self E
 
+omit [Fintype ι] in
+/-- A real scalar in the unit interval, times the identity, is an effect. -/
+theorem isBinaryPOVM_smul_one {a : ℝ} (ha : a ∈ Set.Icc (0 : ℝ) 1) :
+    IsBinaryPOVM ((a : ℂ) • (1 : Matrix ι ι ℂ)) := by
+  have h1 : (1 : Matrix ι ι ℂ) - (a : ℂ) • (1 : Matrix ι ι ℂ) =
+      ((1 - a : ℝ) : ℂ) • (1 : Matrix ι ι ℂ) := by
+    rw [Complex.ofReal_sub, Complex.ofReal_one, sub_smul, one_smul]
+  refine ⟨Matrix.PosSemidef.one.smul (Complex.zero_le_real.mpr ha.1), ?_⟩
+  rw [h1]
+  exact Matrix.PosSemidef.one.smul (Complex.zero_le_real.mpr (sub_nonneg.mpr ha.2))
+
 /-- **Average error probability of the two-outcome test `{E, 1 − E}`** discriminating the
 equiprobable hypotheses `ρ` (declared on outcome `E`) and `σ` (declared on outcome `1 − E`):
 `½·(Pr[E | σ] + Pr[1−E | ρ])`.

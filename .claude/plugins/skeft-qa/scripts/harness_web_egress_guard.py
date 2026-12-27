@@ -180,6 +180,10 @@ _WHITELIST = (
     "openai.com",
     # MDN — web-platform reference for the dashboard's Datastar/SSE layer (EventSource, morphing, data-* semantics) (added 2026-08-15)
     "developer.mozilla.org",
+    # citing-record lists for priority and reception checks on cited papers (added 2026-12-27)
+    "inspirehep.net",
+    # citation graph lookups for priority and reception checks (added 2026-12-27)
+    "api.openalex.org",
 )
 
 # Path-scoped destinations: (host, path_prefix). A URL passes iff its host matches the
