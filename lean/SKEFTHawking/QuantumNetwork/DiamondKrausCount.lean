@@ -18,7 +18,7 @@ semidefinite-program value and attainment on a pure input.
 * `exists_pure_diamondDistGen_eq` : it is attained on a pure input.
 * `exists_primalSDP_optimum` : the primal program `sup { Re tr(C X) : 0 ⪯ X ⪯ σ ⊗ 1, σ a density }`
   is attained by a feasible pair `(X, σ)`, with value `diamondDist`. The pair is the one built
-  inside `diamondDist_le_primalSDPValue`; here it is stated.
+  inside `diamondDist_le_primalSDPValue`; here it is stated. Common Kraus count only.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
@@ -117,14 +117,13 @@ theorem diamondDistGen_eq_choiSDP [NeZero n] {K₁ : Fin m₁ → Matrix (Fin n)
   unfold choiDualValue
   rw [krausMap_padKraus, krausMap_padKrausLeft]
 
-/-- **Attainment on a pure input for two Kraus counts.** -/
-theorem exists_pure_diamondDistGen_eq [NeZero n] {K₁ : Fin m₁ → Matrix (Fin n) (Fin n) ℂ}
-    {K₂ : Fin m₂ → Matrix (Fin n) (Fin n) ℂ} (hK₁ : IsKrausChannel K₁) (hK₂ : IsKrausChannel K₂) :
+/-- **Attainment on a pure input for two Kraus counts.** Holds for arbitrary Kraus families. -/
+theorem exists_pure_diamondDistGen_eq [NeZero n] (K₁ : Fin m₁ → Matrix (Fin n) (Fin n) ℂ)
+    (K₂ : Fin m₂ → Matrix (Fin n) (Fin n) ℂ) :
     ∃ ψ : Matrix (Fin n × Fin n) (Fin 1) ℂ, ψᴴ * ψ = 1 ∧
       diamondDistGen K₁ K₂
         = traceDist (krausMap (tensorKraus K₁) (ψ * ψᴴ)) (krausMap (tensorKraus K₂) (ψ * ψᴴ)) := by
-  obtain ⟨ψ, hψ, -, h⟩ := exists_pure_diamondDist_eq ((isKrausChannel_padKraus m₂).mpr hK₁)
-    ((isKrausChannel_padKrausLeft m₁).mpr hK₂)
+  obtain ⟨ψ, hψ, h⟩ := exists_pure_diamondDist_eq (padKraus K₁ m₂) (padKrausLeft m₁ K₂)
   refine ⟨ψ, hψ, ?_⟩
   rw [diamondDistGen_eq_pad, h,
     krausMap_tensorKraus_congr (krausMap_padKraus K₁ m₂),

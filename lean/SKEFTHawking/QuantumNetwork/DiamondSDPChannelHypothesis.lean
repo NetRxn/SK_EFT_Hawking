@@ -2,24 +2,26 @@ import SKEFTHawking.QuantumNetwork.DiamondSDPDuality
 import SKEFTHawking.QuantumNetwork.UnitaryDiamond
 
 /-!
-# The one-sided diamond program needs trace-preserving maps: a counterexample
+# The one-sided diamond program needs trace-preserving maps: counterexamples
 
 `diamondDist_eq_choiSDP` states `diamondDist Φ₁ Φ₂ = inf { ‖Tr₂ W‖ : W ⪰ 0, W ⪰ J(Φ₁) − J(Φ₂) }`
-for two trace-preserving Kraus families. The hypothesis cannot be dropped: for a general
-Hermiticity-preserving difference the one-sided program is not half the stabilized trace norm.
+for two trace-preserving Kraus families. Neither hypothesis can be dropped.
 
-Counterexample: `Φ₁ = id` and `Φ₂ = 0` (the zero map, completely positive but not trace
-preserving), in any dimension `n ≥ 1`. The supremum defining `diamondDist` is `1/2`, because the
-output difference is the input state itself, of trace norm `1`. The dual program has value at
-least `1`, because `W ⪰ J(id)` forces `tr W ≥ n`.
+Counterexamples, in every dimension `n ≥ 1`, with `0` the zero map (completely positive, not trace
+preserving):
 
-* `diamondDist_id_zero` : `diamondDist id 0 = 1/2`.
-* `one_le_choiDualValue_id_zero` : `1 ≤ choiDualValue id 0`.
-* `diamondDist_ne_choiDualValue_id_zero` : the two differ.
+* `Φ₁ = id`, `Φ₂ = 0`: the supremum defining `diamondDist` is `1/2` (the output difference is the
+  input state), the dual program is exactly `1` (`diamondDist_id_zero`, `choiDualValue_id_zero`,
+  `diamondDist_ne_choiDualValue_id_zero`).
+* `Φ₁ = 0`, `Φ₂ = id`: the supremum is again `1/2`, the dual program is `0`, so even the weak
+  inequality `diamondDist ≤ choiDualValue` fails (`choiDualValue_zero_id`,
+  `choiDualValue_lt_diamondDist_zero_id`).
 
-The reason is that the program computes the largest trace of the positive part of the output
-difference, which is half the trace norm exactly when the difference is traceless, that is when
-`Tr₂ (J(Φ₁) − J(Φ₂)) = 0` (`ptrace2_choiDiff_eq_zero` for two channels).
+Explanation, not proved here: for a fixed input the program's objective is the trace of the
+positive part of the output difference `T`, and `tr T₊ = ½(‖T‖₁ + tr T)`, which is `½‖T‖₁` when
+`tr T = 0`. The output difference is traceless for every input when `Tr₂ (J(Φ₁) − J(Φ₂)) = 0`
+(`ptrace2_choiDiff_eq_zero` for two channels). In both examples the difference is `±id`, whose
+outputs have trace `±1`.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
@@ -87,8 +89,8 @@ theorem one_le_choiDualValue_id_zero [NeZero n] :
   have hn : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)
   nlinarith [hb, htr]
 
-/-- **The channel hypothesis of `diamondDist_eq_choiSDP` cannot be dropped:** for `Φ₁ = id` and
-the zero map `Φ₂ = 0` the supremum is `1/2` and the dual program is at least `1`. -/
+/-- **Trace preservation of `Φ₂` cannot be dropped from `diamondDist_eq_choiSDP`:** for `Φ₁ = id`
+and the zero map `Φ₂ = 0` the supremum is `1/2` and the dual program is at least `1`. -/
 theorem diamondDist_ne_choiDualValue_id_zero [NeZero n] :
     diamondDist (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ)) (zeroKraus n)
       ≠ choiDualValue (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ)) (zeroKraus n) := by
@@ -96,5 +98,43 @@ theorem diamondDist_ne_choiDualValue_id_zero [NeZero n] :
   have h1 := one_le_choiDualValue_id_zero (n := n)
   rw [← h, diamondDist_id_zero] at h1
   norm_num at h1
+
+/-- **The dual value for `(id, 0)` is exactly `1`**: `W = J(id)` is feasible with `Tr₂ W = 1`. -/
+theorem choiDualValue_id_zero [NeZero n] :
+    choiDualValue (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ)) (zeroKraus n) = 1 := by
+  refine le_antisymm ?_ one_le_choiDualValue_id_zero
+  have hid : IsKrausChannel (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ)) :=
+    isKrausChannel_unitaryKraus (one_mem _)
+  have : Nonempty (Fin n) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩⟩
+  have h1 : ‖ptrace2 (choiMatrix (krausMap (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ))))‖ = 1 := by
+    rw [ptrace2_choiMatrix_krausMap hid]; exact norm_one
+  rw [← h1]
+  refine csInf_le ⟨0, ?_⟩ ⟨_, choiMatrix_krausMap_posSemidef _, ?_, rfl⟩
+  · rintro r ⟨W, -, -, rfl⟩; exact norm_nonneg _
+  · rw [krausMap_zeroKraus, choiMatrix_zero, sub_zero, sub_self]; exact Matrix.PosSemidef.zero
+
+/-- **The dual value for `(0, id)` is `0`**: `W = 0` is feasible because `−J(id) ⪯ 0`. -/
+theorem choiDualValue_zero_id [NeZero n] :
+    choiDualValue (zeroKraus n) (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ)) = 0 := by
+  refine le_antisymm ?_ ?_
+  · have h0 : ‖ptrace2 (0 : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ)‖ = 0 := by
+      have : ptrace2 (0 : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ) = 0 := by
+        ext a b; simp [ptrace2]
+      rw [this, norm_zero]
+    rw [← h0]
+    refine csInf_le ⟨0, ?_⟩ ⟨0, Matrix.PosSemidef.zero, ?_, rfl⟩
+    · rintro r ⟨W, -, -, rfl⟩; exact norm_nonneg _
+    · rw [krausMap_zeroKraus, choiMatrix_zero, zero_sub, zero_sub, neg_neg]
+      exact choiMatrix_krausMap_posSemidef _
+  · exact le_csInf (choiDualValue_set_nonempty _ _)
+      (by rintro r ⟨W, -, -, rfl⟩; exact norm_nonneg _)
+
+/-- **Weak duality fails without trace preservation of `Φ₁`:** for `(0, id)` the dual program is
+`0` while the supremum is `1/2`. -/
+theorem choiDualValue_lt_diamondDist_zero_id [NeZero n] :
+    choiDualValue (zeroKraus n) (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ))
+      < diamondDist (zeroKraus n) (unitaryKraus (1 : Matrix (Fin n) (Fin n) ℂ)) := by
+  rw [choiDualValue_zero_id, diamondDist_comm, diamondDist_id_zero]
+  norm_num
 
 end SKEFTHawking.QuantumNetwork

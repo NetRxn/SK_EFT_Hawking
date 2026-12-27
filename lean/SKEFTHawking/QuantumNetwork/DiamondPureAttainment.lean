@@ -117,19 +117,38 @@ theorem exists_pure_traceDist_ge {m : ℕ} (K₁ K₂ : Fin m → Matrix ι ι �
   simp only [hf, hP] at this
   linarith
 
+/-- The set defining `diamondDist` is bounded above for arbitrary Kraus families (the density
+operators are compact and the output trace distance is continuous). -/
+theorem diamondDist_bddAbove_of_kraus {m n : ℕ} (K₁ K₂ : Fin m → Matrix (Fin n) (Fin n) ℂ) :
+    BddAbove {d | ∃ ρ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator ρ ∧
+      d = traceDist (krausMap (tensorKraus K₁) ρ) (krausMap (tensorKraus K₂) ρ)} := by
+  have hcont : Continuous (fun ρ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ => (1 / 2 : ℝ) *
+        traceNorm (krausMap (tensorKraus K₁) ρ - krausMap (tensorKraus K₂) ρ)) :=
+    continuous_const.mul (continuous_traceNorm.comp
+      ((continuous_krausMap _).sub (continuous_krausMap _)))
+  obtain ⟨B, hB⟩ := (isCompact_isDensityOperator.image hcont).bddAbove
+  refine ⟨B, ?_⟩
+  rintro d ⟨σ, hσ, rfl⟩
+  exact hB ⟨σ, hσ, rfl⟩
+
+omit [DecidableEq ι] in
+/-- A unit vector gives a pure density operator. -/
+theorem isDensityOperator_pure {ψ : Matrix ι (Fin 1) ℂ} (hψ : ψᴴ * ψ = 1) :
+    IsDensityOperator (ψ * ψᴴ) :=
+  ⟨Matrix.posSemidef_self_mul_conjTranspose ψ, by rw [Matrix.trace_mul_comm, hψ]; simp⟩
+
 /-- **The diamond distance is attained on a pure input.** There is a unit vector `ψ` on
-system ⊗ ancilla with `diamondDist Φ₁ Φ₂ = D((Φ₁ ⊗ id)|ψ⟩⟨ψ|, (Φ₂ ⊗ id)|ψ⟩⟨ψ|)`. -/
+system ⊗ ancilla with `diamondDist Φ₁ Φ₂ = D((Φ₁ ⊗ id)|ψ⟩⟨ψ|, (Φ₂ ⊗ id)|ψ⟩⟨ψ|)`. Holds for
+arbitrary Kraus families; trace preservation is not needed. -/
 theorem exists_pure_diamondDist_eq {m n : ℕ} [NeZero n]
-    {K₁ K₂ : Fin m → Matrix (Fin n) (Fin n) ℂ} (hK₁ : IsKrausChannel K₁)
-    (hK₂ : IsKrausChannel K₂) :
-    ∃ ψ : Matrix (Fin n × Fin n) (Fin 1) ℂ, ψᴴ * ψ = 1 ∧ IsDensityOperator (ψ * ψᴴ) ∧
+    (K₁ K₂ : Fin m → Matrix (Fin n) (Fin n) ℂ) :
+    ∃ ψ : Matrix (Fin n × Fin n) (Fin 1) ℂ, ψᴴ * ψ = 1 ∧
       diamondDist K₁ K₂
         = traceDist (krausMap (tensorKraus K₁) (ψ * ψᴴ)) (krausMap (tensorKraus K₂) (ψ * ψᴴ)) := by
   obtain ⟨ρ, hρ, hval⟩ := exists_diamondDist_eq (K₁ := K₁) (K₂ := K₂)
   obtain ⟨ψ, hψ, hge⟩ := exists_pure_traceDist_ge (tensorKraus K₁) (tensorKraus K₂) hρ
-  have hdens : IsDensityOperator (ψ * ψᴴ) :=
-    ⟨Matrix.posSemidef_self_mul_conjTranspose ψ, by rw [Matrix.trace_mul_comm, hψ]; simp⟩
-  refine ⟨ψ, hψ, hdens, le_antisymm ?_ (le_diamondDist hK₁ hK₂ hdens)⟩
+  refine ⟨ψ, hψ, le_antisymm ?_
+    (le_csSup (diamondDist_bddAbove_of_kraus K₁ K₂) ⟨_, isDensityOperator_pure hψ, rfl⟩)⟩
   rw [hval]
   exact hge
 
