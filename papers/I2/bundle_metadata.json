@@ -27,16 +27,6 @@
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.su2kModular",
-      "claims": "SelfDualModularData term for every level",
-      "declared": "2026-12-27"
-    },
-    {
-      "name": "SKEFTHawking.isingAny",
-      "claims": "the Ising S-matrix admits a term at every rational c; the conditions are not sufficient",
-      "declared": "2026-12-27"
-    },
-    {
       "name": "SKEFTHawking.isingAny_indicator_iff",
       "claims": "the Frobenius-Schur condition holds in the Ising family exactly when c is half an odd integer",
       "declared": "2026-12-27"
@@ -49,11 +39,6 @@
     {
       "name": "SKEFTHawking.ising_vs_su2k2",
       "claims": "Ising and SU(2)_2 share S and N and differ in the twist",
-      "declared": "2026-12-27"
-    },
-    {
-      "name": "SKEFTHawking.fibModular",
-      "claims": "Fibonacci data with c = 14/5",
       "declared": "2026-12-27"
     },
     {
@@ -84,10 +69,10 @@
   "stage9_status": "pending",
   "stage10_status": "pending",
   "stage13_status": "pending",
-  "stage13_redo_required": false,
-  "freshness_stale": true,
-  "source_manifest_last_regen": "2026-05-12T12:46:30Z",
-  "last_lift": "2026-05-06T15:43:01Z",
+  "stage13_redo_required": true,
+  "freshness_stale": false,
+  "source_manifest_last_regen": "2026-12-27T10:33:18Z",
+  "last_lift": "2026-12-27T10:33:18Z",
   "last_stage9_review": "2026-05-01T21:05:00Z",
   "last_stage10_review": "2026-05-06T23:45:00Z",
   "last_stage13_review": "2026-06-10T19:30:00Z",

@@ -221,4 +221,22 @@ stale "sorry" and "pseudovalue" docstrings in `VerifiedStatistics`/`VerifiedJack
 - Associativity of the fusion rule at every level is now a corollary (`su2kFusion_assoc`).
 - Figures: the five earlier PNGs and their generators are removed. `i2_fig1_gauss_partial_sums` and `i2_fig2_ising_twist_circle` replace them. `figures/figure_review_report.json` describes the removed figures; the new ones need their own review.
 - Second independent read applied: the spiral's centre, the count of Ising hexagon equations, attribution of `ising_family_rel` and `transpose_eq_of_rel`, placement of the Lean names, figure labels.
-- Added the Frobenius-Schur condition (`FrobeniusSchurIndicator`, stacked on PR 577). Rowell, Stong and Wang, Example 2.2, already describe this family and its restriction and are credited. This text needs that pull request merged as well.
+- Added the Frobenius-Schur condition (`FrobeniusSchurIndicator`, stacked on PR 577). Rowell, Stong and Wang, Example 2.2, already describe this family and its restriction and are credited.
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `FusionCategory`, `IsingGates`, `KLinearCategory`, `QCyc15`, `QCyc15SqrtPhi`, `QCyc3`, `QCyc5Ext`, `QSqrt3`, `QuantumGroupHopf`, `SU3k2FSymbols`, `SU3k2SMatrix`, `SU3kFusion`, `SphericalCategory`, `SymTFTAudit.DeligneTensor`, `SymTFTAudit.DrinfeldCenter`, `SymTFTAudit.FreeKLinearCategory`, `SymTFTAudit.FreeKLinearMonoidal`, `SymTFTAudit.WittClass`, `Uqsl2AffineHopf`, `Uqsl3Hopf`, `VerifiedJackknife`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The paper is now about the modular data of SU(2)_k and the Ising and Fibonacci models. It no longer covers the statistical estimators, the category-class hierarchy, SU(3)_k, or the affine and rank-two quantum groups. None of these modules is named in the draft or used by its headline theorems.
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Registers the modules behind the rewritten paper (PRs 577 and 581). RibbonCategory and SU2kFusion stay registered because the headline theorems depend on them.
+
+- The apex list names theorems only. `su2kModular`, `isingAny` and `fibModular` are definitions and were removed from it.
+- `bundle_counts.tex` regenerated after PRs 577 and 581 merged.
