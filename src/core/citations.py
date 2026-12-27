@@ -1165,6 +1165,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5d/primary-sources/Diakonov2011.pdf',
         'used_in': ['papers/D5/paper_draft.tex', 'papers/paper5_adw_gap/paper_draft.tex',
                     'papers/paper6_vestigial/paper_draft.tex',
+                    'papers/paper17_dark_sector/paper_draft.tex',
                     'papers/paper42b_cc_emergent/paper_draft.tex'],
         'provides': [],
         'notes': 'Lattice-regularized quantum gravity, ADW mechanism.',
