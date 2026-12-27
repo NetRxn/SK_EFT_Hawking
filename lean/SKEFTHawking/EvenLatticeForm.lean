@@ -14,7 +14,7 @@ Arf/Gauss-sum apparatus sees only `σ mod 8`). See `RokhlinArfNoGo.lean` for the
 gives only `8 ∣ σ` (`eight_dvd_latticeSig`); the mod-16 factor `2∣σ/8` is irreducibly GEOMETRIC — the
 Â-genus-even / index-theoretic input (Atiyah–Singer), equivalently the geometric Guillou–Marin Arf of a
 characteristic *surface* in the 4-manifold (Freedman–Kirby) — and is carried as the tracked hypothesis
-`SmoothSpinManifold4.topo : 2∣σ/8` (ADR-003). The `redBilin`/`redQuad` construction below is correct and
+`EvenUnimodularFormWithTwoDvd.topo : 2∣σ/8` (ADR-003). The `redBilin`/`redQuad` construction below is correct and
 reusable (it proves `gaussSum(redQuad M) = 2^g·(−1)^{Arf}` and `Arf ≡ 0`), but it does NOT drive a σ-bridge.
 
 This module builds the bridge from a symmetric even integer matrix. This increment establishes

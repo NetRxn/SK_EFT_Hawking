@@ -11,7 +11,7 @@ They are PROSE MARKERS carrying **zero formal content**, not propositions.
 genuine Prop `Nonempty SpinBordismData` — the actual degree-4 ABP output: an abelian group with
 `≃+ ℤ`, a signature homomorphism, and the K3 normalisation `σ = -16` (`SpinBordism.lean:46`).  It is
 **non-vacuous and load-bearing**: `rokhlin_from_H4` below consumes it to derive `16 ∣ σ` through the
-already-proved `SpinBordism.rokhlin_from_bordism`.  H4 remains *undischarged* (nothing in-tree
+already-proved `SpinBordism.sixteen_dvd_signature_of_generator`.  H4 remains *undischarged* (nothing in-tree
 constructs a `SpinBordismData` — Thom-spectrum theory, ADR-003), which is the honest disclosed-Prop
 status, not vacuity.
 
@@ -188,7 +188,7 @@ downstream, and it is what the whole ABP step is *for*.
 
 Because the Prop is now real, the circularity note above regains its force: the hypothesis does
 now imply Rokhlin, and `rokhlin_from_H4` below is that implication, discharged through the
-already-proved `SpinBordism.rokhlin_from_bordism`.  H4 remains **undischarged** (nothing in-tree
+already-proved `SpinBordism.sixteen_dvd_signature_of_generator`.  H4 remains **undischarged** (nothing in-tree
 constructs a `SpinBordismData`; that needs Thom-spectrum theory, ADR-003) — but it is now an
 honest disclosed Prop in the sense of `PinPlusExtBound.DeltaTruncationCap`, not a vacuity. -/
 def H4_abp_splitting : Prop :=
@@ -277,9 +277,10 @@ theorem extBordismBridge_hypotheses_are_vacuous :
     H1_ko_cohomology ∧ H2_change_of_rings ∧ H3_ass_collapses :=
   ⟨trivial, trivial, trivial⟩
 
-/-- **H4 has real content — kernel-checked.** Supplying `H4_abp_splitting` now genuinely buys
-Rokhlin's theorem: the degree-4 ABP output `SpinBordismData` determines a group in which every
-element's signature is divisible by 16, via the already-proved `SpinBordism.rokhlin_from_bordism`.
+/-- **H4 has real content — kernel-checked.** Supplying `H4_abp_splitting` gives `16 ∣ σ` on an
+abstract group: the degree-4 ABP output `SpinBordismData` determines a group in which every
+element's signature is divisible by 16 (this is the assumed generator value read back, not a proof
+of Rokhlin's theorem), via `SpinBordism.sixteen_dvd_signature_of_generator`.
 
 This is the P6 discipline applied to the module's own chain diagram: the docstring step
 "H4 ⟹ Ω^Spin_4 ≅ ℤ ⟹ 16 ∣ σ" is now **backed by an actual Lean call**, not merely asserted in
@@ -288,7 +289,7 @@ the final arithmetic step genuinely does not need it. -/
 theorem rokhlin_from_H4 (h4 : H4_abp_splitting) :
     ∃ D : SpinBordismData, ∀ M : D.Bordism, 16 ∣ D.signature M := by
   obtain ⟨D⟩ := h4
-  exact ⟨D, rokhlin_from_bordism D⟩
+  exact ⟨D, sixteen_dvd_signature_of_generator D⟩
 
 /-- Hypothesis inventory for the generation constraint.
     ⚠ **This theorem is a numeral tautology** (`6 = 6 ∧ 3 = 3 ∧ 0 = 0`, closed by `rfl`): it records

@@ -229,7 +229,7 @@ theorem spinToPinPlusLift_add (M N : SpinManifold4) :
 
 /-! ## §7. The Rokhlin-sharp witness via K3 lift
 
-Per `RokhlinBridge.lean::rokhlin_sharp`, there exists a `SpinManifold4`
+Per `RokhlinBridge.lean::spinManifold4_signature_neg_sixteen_exists`, there exists a `SpinManifold4`
 with signature -16 (the K3 surface). Lifting via `spinToPinPlusLift`
 gives a `PinPlusManifold4` with signature -16, witnessing that
 the order-16 content is sharp at the Pin⁺ level as well. -/

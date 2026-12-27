@@ -1,43 +1,34 @@
 /-
-Phase 5q.B Waves B3/B4: smooth-spin 4-manifold interface and the wired `16 ∣ σ`
+Even unimodular forms with an assumed extra factor of two in the signature
 
-INTERFACE-FIRST (roadmap Wave B3). A closed smooth spin 4-manifold contributes exactly the
-data the spectra-free Rokhlin derivation needs:
-  • its intersection form is **even unimodular** (Wu's formula + Poincaré duality — topological),
-  • the extra factor of two `2 ∣ σ/8` (Â-genus even / vanishing of the GEOMETRIC Guillou–Marin Arf of a
-    characteristic SURFACE — the irreducible topological input, Atiyah–Singer index / Freedman–Kirby; this
-    is what genuinely distinguishes smooth from topological, per Freedman's E₈ manifold). NOTE (2026-06-13):
-    this is NOT the lattice `Arf(redQuad)`, which is identically 0 on even unimodular forms (the `σ/8 ≡ Arf(q̄)`
-    lattice bridge is FALSE — E₈ has `Arf=0` but `σ/8=1`; see `RokhlinArfNoGo.lean`).
+WHAT THIS MODULE PROVES. For an even unimodular integer form, `8 ∣ σ` is a theorem
+(`RokhlinHMRankFour.eight_dvd_latticeSig`, van der Blij), derived from even-unimodularity by
+Hasse–Minkowski `[HM]` (rank-4 quaternary route) and theta-modularity `[Θ]` for the definite case.
+The record `EvenUnimodularFormWithTwoDvd` below carries such a form together with the ASSUMPTION
+`topo : 2 ∣ σ/8`, and `EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig` combines the two into `16 ∣ σ`.
 
-The algebraic bound `8 ∣ σ` (van der Blij) is **no longer carried as interface data** — it is now a
-kernel-pure THEOREM (`RokhlinHMRankFour.eight_dvd_latticeSig`), derived from even-unimodularity via the
-classification `E₈^a ⊕ (−E₈)^b ⊕ H^c` (existence DISCHARGED: Hasse–Minkowski `[HM]` via the rank-4
-quaternary route + theta-modularity `[Θ]` for the definite case).
+WHAT IT DOES NOT PROVE. Given `8 ∣ σ`, the field `topo` is equivalent to `16 ∣ σ`. So
+`sixteen_dvd_sig` is the arithmetic step "8 ∣ σ and 2 ∣ σ/8 give 16 ∣ σ" and nothing more: it is not
+Rokhlin's theorem, conditional or otherwise, because its hypothesis is its conclusion. Rokhlin's theorem
+(the intersection form of a closed smooth spin 4-manifold has `16 ∣ σ`) is cited, not formalized here.
+The record contains no manifold, no smooth structure and no spin structure; it is lattice data only.
+`E₈` is an even unimodular form with `σ = 8`, so `topo` fails for it and cannot follow from the other
+fields (`RokhlinArfNoGo.lean` shows the lattice Arf invariant does not supply it either).
 
-The signature here is the genuine `latticeSig form` (`LatticeSignature.lean`), NOT a free integer
-parameter: a manifold's signature *is* the signature of its intersection form. From these data,
-`16 ∣ latticeSig form` is a kernel-pure THEOREM via `RokhlinHMRankFour.sixteen_dvd_latticeSig`
-(= `rokhlin_from_serre_plus_topology` on `latticeSig`, with `8 ∣ σ` now proved) — NO global Rokhlin
-hypothesis, NO new axiom.
+WHERE THE ASSUMPTION WOULD COME FROM. For the intersection form of a closed smooth spin 4-manifold the
+factor is supplied by the evenness of the Â-genus (Atiyah–Singer) or by the Guillou–Marin /
+Freedman–Kirby characteristic-surface congruence. `GMRokhlinDischarge.lean` and
+`CharSurfaceRokhlinAssembly.lean` reduce `topo` to that named congruence, which is itself assumed there.
 
-DEPENDENCY GRAPH (anti-circularity): the derivation routes
-  even-unimodular (Wu) ─→ [HM]+[Θ] ─→ 8 ∣ σ (van der Blij, PROVED)  ─┐
-                                                                     ├─→ 16 ∣ σ
-  2 ∣ σ/8 (Â even, topological)  ─────────────────────────────────┘
-It does NOT use Anderson–Brown–Peterson or Rokhlin's theorem itself as input (Rokhlin's theorem
-*is* the conclusion `16 ∣ σ`); the `2 ∣ σ/8` field is the more primitive index-theoretic fact.
+The signature is the genuine `latticeSig form` (`LatticeSignature.lean`), not a free integer.
 
-STATUS (2026-06-08; accuracy-corrected 2026-07-20): `8 ∣ σ` is DISCHARGED and the `eight_dvd` field has
-been DROPPED. The two irreducible INPUT pieces landed: Hasse–Minkowski
-(`RokhlinHMRankFour.hasWeakIsotropicVector`, all ranks; rank-4 frontier via binary Hilbert reciprocity)
-and theta-modularity (definite `8 ∣ rank`). ⚠ The full classification EXISTENCE statement (every even
-unimodular form ≅ `E₈^a ⊕ (−E₈)^b ⊕ H^c`) is NOT itself in-tree: the σ = 0 case IS
-(`HyperbolicNormalForm.exists_hyperbolic_congr`, pure-H blocks), but the definite branch stops at the
-`8 ∣ rank` DIVISIBILITY — the E₈-identification of the definite part (equivalently the stable
-classification with mixed signature) is the open K8b interior brick (see
-`docs/dev-loops/Phase5qH/KUMMER_K4K10_DESIGN.md` §K8b). The **only remaining tracked
-hypothesis is `topo`** (`2 ∣ σ/8`), which is irreducibly topological (not an axiom, not algebraic).
+STATUS of the unconditional half: the two inputs to `8 ∣ σ` are in-tree, Hasse–Minkowski
+(`RokhlinHMRankFour.hasWeakIsotropicVector`, all ranks) and theta-modularity (definite `8 ∣ rank`).
+The full classification EXISTENCE statement (every even unimodular form ≅ `E₈^a ⊕ (−E₈)^b ⊕ H^c`) is
+NOT in-tree: the σ = 0 case is (`HyperbolicNormalForm.exists_hyperbolic_congr`), the definite branch
+stops at the `8 ∣ rank` divisibility (see `docs/dev-loops/Phase5qH/KUMMER_K4K10_DESIGN.md` §K8b).
+An independent proof of the congruence `σ ≡ 0 (mod 8)` exists in the Tau Ceti library via Milgram's
+formula.
 
 See docs/roadmaps/Phase5qB_SpectraFreeSpinBordism_Roadmap.md (Waves B3, B4) and
 docs/dev-loops/Phase5qB/LAB_NOTEBOOK.md.
@@ -52,50 +43,81 @@ import SKEFTHawking.KitaevSixteenFold
 
 namespace SKEFTHawking
 
-/-- A closed smooth spin 4-manifold, carrying exactly the data the Rokhlin derivation consumes:
-    its even-unimodular intersection form and the topological factor-of-two. Its signature is
-    `latticeSig form` (see `SmoothSpinManifold4.sig`), not a free parameter.
+/-- An even unimodular integer form together with the ASSUMPTION `2 ∣ σ/8`.
 
-    The algebraic bound `8 ∣ σ` is **no longer an interface field** — it is now a kernel-pure theorem
-    (`eight_dvd_latticeSig`, via the discharged Hasse–Minkowski `hasIsotropicVector` + theta-modularity),
-    so a smooth spin 4-manifold is determined by its (even-unimodular) form and the genuinely topological
-    factor `2 ∣ σ/8` alone. -/
-structure SmoothSpinManifold4 where
-  /-- dimension of `H²(M; ℤ)` (rank of the intersection lattice). -/
+    This is lattice data only: a rank, a Gram matrix, a proof that the matrix is even unimodular, and
+    the assumed divisibility `topo`. It contains no manifold, no smooth structure and no spin structure.
+    The intersection form of a closed smooth spin 4-manifold gives an instance (even unimodular by Wu's
+    formula and Poincaré duality, `topo` by Rokhlin's theorem), and that is the intended reading, but
+    nothing in the record enforces it.
+
+    `8 ∣ σ` is not a field: it is the theorem `eight_dvd_latticeSig`. Given it, `topo` is equivalent to
+    `16 ∣ σ`. Its signature is `latticeSig form` (see `EvenUnimodularFormWithTwoDvd.sig`). -/
+structure EvenUnimodularFormWithTwoDvd where
+  /-- rank of the lattice. -/
   rank : ℕ
-  /-- the intersection form on `H²(M; ℤ)`. -/
+  /-- the Gram matrix of the form. -/
   form : Matrix (Fin rank) (Fin rank) ℤ
-  /-- spin ⟹ the intersection form is even unimodular (Wu's formula + Poincaré duality). -/
+  /-- the form is even unimodular. -/
   even_unimod : IsEvenUnimodular form
-  /-- the topological factor of two: `2 ∣ σ/8` — the Â-genus-even / geometric Guillou–Marin
-      characteristic-surface Arf-vanishing (Freedman–Kirby), the single irreducible topological input.
-      NOT the lattice `Arf(redQuad)` (identically 0; the lattice bridge is false — `RokhlinArfNoGo.lean`). -/
+  /-- ASSUMED: `2 ∣ σ/8`. Together with the proved `8 ∣ σ` this is equivalent to `16 ∣ σ`, the
+      conclusion of Rokhlin's theorem, so it is the whole content of that theorem for this record. For
+      a smooth spin 4-manifold it is the evenness of the Â-genus, equivalently the Guillou–Marin /
+      Freedman–Kirby characteristic-surface congruence. It is NOT the lattice `Arf(redQuad)`, which
+      vanishes identically on even unimodular forms (`RokhlinArfNoGo.lean`). -/
   topo : (2 : ℤ) ∣ latticeSig form / 8
 
-/-- The signature `σ(M)` of a smooth spin 4-manifold is the genuine signature of its intersection form. -/
-noncomputable def SmoothSpinManifold4.sig (M : SmoothSpinManifold4) : ℤ := latticeSig M.form
+/-- The signature of the record is the signature of its form. -/
+noncomputable def EvenUnimodularFormWithTwoDvd.sig (M : EvenUnimodularFormWithTwoDvd) : ℤ :=
+  latticeSig M.form
 
-/-- The algebraic half: `8 ∣ σ` for a smooth spin 4-manifold — now an unconditional theorem (van der Blij,
-    derived from even-unimodularity via the discharged [HM] input), not a carried hypothesis. -/
-theorem SmoothSpinManifold4.eight_dvd_sig (M : SmoothSpinManifold4) : 8 ∣ M.sig :=
+/-- `8 ∣ σ` for an even unimodular form (van der Blij). Unconditional: it does not use `topo`. -/
+theorem EvenUnimodularFormWithTwoDvd.eight_dvd_sig (M : EvenUnimodularFormWithTwoDvd) : 8 ∣ M.sig :=
   eight_dvd_latticeSig M.rank M.form M.even_unimod
 
-/-- **Rokhlin's theorem, wired:** `16 ∣ σ(M)` for every closed smooth spin 4-manifold — a kernel-pure
-    theorem derived from the even-unimodular form and the topological factor alone, with no global Rokhlin
-    hypothesis, no assumed `8 ∣ σ`, and no new axiom. -/
-theorem SmoothSpinManifold4.rokhlin (M : SmoothSpinManifold4) : 16 ∣ M.sig :=
+/-- `16 ∣ σ` for an even unimodular form with the assumed factor `topo : 2 ∣ σ/8`.
+
+    This is the arithmetic step from the proved `8 ∣ σ` and the assumed `2 ∣ σ/8`. It is NOT Rokhlin's
+    theorem: the assumption `topo` is equivalent to the conclusion, and the record contains no
+    manifold. -/
+theorem EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig (M : EvenUnimodularFormWithTwoDvd) :
+    16 ∣ M.sig :=
   sixteen_dvd_latticeSig M.form M.even_unimod M.topo
 
-/-- **`sixteen_convergence` without the Rokhlin hypothesis.** The unconditional companion to
-    `RokhlinBridge.sixteen_convergence_full`: the `16 ∣ σ` conjunct is now a *theorem*
-    (`SmoothSpinManifold4.rokhlin`), not an assumed input. -/
-theorem sixteen_convergence_unconditional :
+/-- The enumeration `sixteen_enumeration_of_rokhlin_hyp` with its third conjunct stated over
+    `EvenUnimodularFormWithTwoDvd`. That conjunct, `16 ∣ σ`, follows from the record's assumed field
+    `topo` (`EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`); no divisibility hypothesis appears in the
+    signature of this theorem because the record carries it. So this is not an unconditional statement
+    about 4-manifolds, and it does not show that the four occurrences of 16 have a common origin. -/
+theorem sixteen_enumeration_given_two_dvd :
     (∑ f : SMFermion, components f) = 16 ∧
     (16 : ZMod 16) = 0 ∧
-    (∀ M : SmoothSpinManifold4, (16 : ℤ) ∣ M.sig) ∧
+    (∀ M : EvenUnimodularFormWithTwoDvd, (16 : ℤ) ∣ M.sig) ∧
     (∀ ν : ℤ, Kitaev16.kitaevCentralCharge (ν + 16)
         = Kitaev16.kitaevCentralCharge ν + 8) :=
   ⟨total_components_with_nu_R, by decide,
-   fun M => M.rokhlin, Kitaev16.kitaevCentralCharge_period16⟩
+   fun M => M.sixteen_dvd_sig, Kitaev16.kitaevCentralCharge_period16⟩
+
+/-! ## Deprecated names
+
+Kept only because manuscripts and the hypothesis registry still cite them. They assert nothing
+beyond the declarations above. -/
+
+/-- Deprecated name of `EvenUnimodularFormWithTwoDvd`. The record contains no manifold. -/
+@[deprecated EvenUnimodularFormWithTwoDvd (since := "2026-12-27")]
+abbrev SmoothSpinManifold4 := EvenUnimodularFormWithTwoDvd
+
+/-- Deprecated name of `EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`. Not Rokhlin's theorem. -/
+@[deprecated EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig (since := "2026-12-27")]
+theorem SmoothSpinManifold4.rokhlin (M : EvenUnimodularFormWithTwoDvd) : 16 ∣ M.sig :=
+  M.sixteen_dvd_sig
+
+/-- Deprecated name of `EvenUnimodularFormWithTwoDvd.eight_dvd_sig`. -/
+@[deprecated EvenUnimodularFormWithTwoDvd.eight_dvd_sig (since := "2026-12-27")]
+theorem SmoothSpinManifold4.eight_dvd_sig (M : EvenUnimodularFormWithTwoDvd) : 8 ∣ M.sig :=
+  M.eight_dvd_sig
+
+@[deprecated (since := "2026-12-27")]
+alias sixteen_convergence_unconditional := sixteen_enumeration_given_two_dvd
 
 end SKEFTHawking

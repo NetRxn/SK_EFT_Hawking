@@ -7,7 +7,7 @@ import SKEFTHawking.PinPlusGMData
 # Phase 5q.H (H8, the geometric Rokhlin discharge) — even `ZMod 4`-quadratic forms and the Arf reduction
 
 The unconditional close of 5q.H reduces to discharging the single project-wide tracked hypothesis
-`SmoothSpinManifold4.topo : 2 ∣ σ/8` — the geometric Guillou–Marin / Freedman–Kirby Arf-vanishing on a
+`EvenUnimodularFormWithTwoDvd.topo : 2 ∣ σ/8` — the geometric Guillou–Marin / Freedman–Kirby Arf-vanishing on a
 characteristic surface. It is irreducible at the *lattice* level (E₈: `σ/8 = 1`), so it must be discharged
 at the *manifold* level via the genuine characteristic surface + its `ZMod 4`-quadratic enhancement.
 

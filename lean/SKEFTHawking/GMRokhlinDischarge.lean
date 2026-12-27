@@ -9,7 +9,7 @@ import SKEFTHawking.BrownMetabolic
 Phase 5q.H — H8 route (b) foundation (roadmap §9.3; blueprint
 `Lit-Search/Phase-5qH/Rokhlin_16_sigma_elementary_blueprint_20260703.md`).
 
-`SpinRokhlinInterface.SmoothSpinManifold4` carries the single irreducibly-topological hypothesis
+`SpinRokhlinInterface.EvenUnimodularFormWithTwoDvd` carries the single irreducibly-topological hypothesis
 `topo : 2 ∣ latticeSig form / 8` (the "extra factor of two" the lattice cannot see — E₈ has `σ/8 = 1`).
 The elementary (Freedman–Kirby / Matsumoto) proof pins that factor to a GEOMETRIC invariant: the
 **Guillou–Marin congruence** `σ(M) − F·F ≡ 2·β(F) (mod 16)` for a characteristic surface `F`, already
@@ -50,16 +50,16 @@ theorem sixteen_dvd_sig_of_gm_null {σ F_F : ℤ} {ι : Type*} [Fintype ι] [Dec
 
 /-- **The Rokhlin `topo` factor discharged FROM the GM congruence (spin case).** Given the Guillou–Marin
 congruence for a smooth spin 4-manifold `M` with a null characteristic surface (`F·F = 0`, `β(F) = 0`),
-the topological factor `2 ∣ σ/8` — the single remaining tracked hypothesis of `SmoothSpinManifold4` — is a
+the topological factor `2 ∣ σ/8` — the single remaining tracked hypothesis of `EvenUnimodularFormWithTwoDvd` — is a
 theorem. This is the [FK]+[SPIN] → `topo` bridge: it reduces the opaque divisibility posit to the named,
 in-tree, `RP⁴`-witnessed GM congruence (`GuillouMarin.GMrelation`), the sanctioned §9.3 H8-route-(b) input. -/
-theorem topo_of_gm_null (M : SmoothSpinManifold4) {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem topo_of_gm_null (M : EvenUnimodularFormWithTwoDvd) {ι : Type*} [Fintype ι] [DecidableEq ι]
     {Q : Z4Quadratic ι} (hgm : GMrelation M.sig 0 Q) (hQ : Q.brown = 0) :
     (2 : ℤ) ∣ latticeSig M.form / 8 :=
   two_dvd_div_eight_of_sixteen_dvd (sixteen_dvd_sig_of_gm_null hgm rfl hQ)
 
 /-- **A smooth spin 4-manifold presented by its Guillou–Marin characteristic-surface datum** — the
-literature-grounded form of `SmoothSpinManifold4` in which the topological factor is NOT an opaque posit but
+literature-grounded form of `EvenUnimodularFormWithTwoDvd` in which the topological factor is NOT an opaque posit but
 the named GM congruence for the manifold's (spin ⟹ null) characteristic surface. The remaining geometric
 content is entirely the field `gm` (the [FK] congruence, blueprint nodes [G1]/[G2]/[Q1]); every other field
 is the even-unimodular lattice data the algebra already consumes. -/
@@ -88,11 +88,11 @@ structure SpinCharSurfaceData where
 
 attribute [instance] SpinCharSurfaceData.fι SpinCharSurfaceData.dι
 
-/-- **The GM datum yields a genuine `SmoothSpinManifold4` with `topo` DERIVED, not posited.** So `16 ∣ σ`
-(`SmoothSpinManifold4.rokhlin`) on this manifold traces to the named GM congruence, closing the H8 foundation
+/-- **The GM datum yields a genuine `EvenUnimodularFormWithTwoDvd` with `topo` DERIVED, not posited.** So `16 ∣ σ`
+(`EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`) on this record traces to the named GM congruence, closing the H8 foundation
 layer: the manifold now enters Rokhlin's theorem through the sanctioned §9.3 route-(b) input rather than an
 opaque divisibility. -/
-def SpinCharSurfaceData.toSmoothSpinManifold4 (D : SpinCharSurfaceData) : SmoothSpinManifold4 where
+def SpinCharSurfaceData.toEvenUnimodularFormWithTwoDvd (D : SpinCharSurfaceData) : EvenUnimodularFormWithTwoDvd where
   rank := D.rank
   form := D.form
   even_unimod := D.even_unimod
@@ -101,7 +101,7 @@ def SpinCharSurfaceData.toSmoothSpinManifold4 (D : SpinCharSurfaceData) : Smooth
 
 /-- **Rokhlin `16 ∣ σ` for a GM-datum-presented spin 4-manifold**, grounded in the FK congruence. -/
 theorem SpinCharSurfaceData.rokhlin (D : SpinCharSurfaceData) : 16 ∣ latticeSig D.form :=
-  D.toSmoothSpinManifold4.rokhlin
+  D.toEvenUnimodularFormWithTwoDvd.sixteen_dvd_sig
 
 /-! ## The mod-16 characteristic-square refinement (integrating `AlgebraicRokhlin`)
 
@@ -251,7 +251,7 @@ theorem sig_zmod16_of_charSq16 {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) (σ : 
 
 The reviewer noted the framework carried no concrete inhabitant. Here is one: the empty (rank-0)
 intersection form — the 4-sphere `S⁴` — with the empty characteristic surface. It validates that
-`SpinCharSurfaceData` is genuinely populatable and that `.toSmoothSpinManifold4`/`.rokhlin` fire on a real
+`SpinCharSurfaceData` is genuinely populatable and that `.toEvenUnimodularFormWithTwoDvd`/`.rokhlin` fire on a real
 (if trivial, `σ = 0`) instance. -/
 
 /-- **A rank-0 intersection form has signature 0** (from `|σ| ≤ rank = 0`). -/

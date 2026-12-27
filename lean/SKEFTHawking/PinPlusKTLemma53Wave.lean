@@ -20,7 +20,7 @@ vacuous, with ZERO live instances until Track-2's `cylData`/`addClosure` land an
 **Direction A — the "only if" (sharpness, `32 ∣ σ`) → `KTNonSplit`/`KummerWitness.2` (§A).**
 KT: if a spin `M` Pin⁺-bounds `W⁵`, then `32 ∣ σ(M)`. Anatomy: `V ⊂ W` dual to `w₁(W)` is SPIN;
 `∂E(V)` (boundary of its tubular nbhd) is the orientation double cover; `σ(M) = σ(∂E) = 2·σ(V)`; the
-in-tree Rokhlin `16 ∣ σ(V)` (`SmoothSpinManifold4.rokhlin`) finishes: `32 ∣ 2·σ(V)`.
+`16 ∣ σ(V)` from the record's assumed factor (`EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`) finishes: `32 ∣ 2·σ(V)`.
 * IN-TREE ARITHMETIC (BANKED, unconditional): `Div32BoundingDatum` (the dual spin submanifold `V` +
   the σ-doubling `σ(M) = 2·σ(V)`) ⟹ `32 ∣ σ(M)` (`Div32BoundingDatum.thirtytwo_dvd_sigM`), with the
   K3 lattice (`k3Form`, `σ = −16`) as a CONCRETE non-vacuity witness (`k3BoundingDatum`).
@@ -104,33 +104,33 @@ theorem not_thirtytwo_dvd_neg_sixteen : ¬ (32 : ℤ) ∣ (-16 : ℤ) := by deci
 
 /-- **THE DUAL-SPIN-SUBMANIFOLD ÷32 DATUM** (Direction A, the in-tree arithmetic leaf). Packages the
 KT "only if" σ-doubling step: `V` is the SPIN submanifold of `W⁵` dual to `w₁(W)` (as a
-`SmoothSpinManifold4`, carrying its even-unimodular intersection form and the topological factor of
+`EvenUnimodularFormWithTwoDvd`, carrying its even-unimodular intersection form and the topological factor of
 two), and `sigM` is the signature of the bounded `M` with the double-cover relation `σ(M) = 2·σ(V)`
 (the boundary `∂E(V)` of `V`'s tubular neighbourhood is the orientation double cover). NO Rokhlin
-field is carried — `16 ∣ σ(V)` is DERIVED in-tree from `V.rokhlin` (`SmoothSpinManifold4.rokhlin`).
-Genuinely INHABITED (a `SmoothSpinManifold4` is a real structure and `sigM = 2·σ(V)` is satisfiable —
+field is carried — `16 ∣ σ(V)` is DERIVED in-tree from `V.sixteen_dvd_sig` (`EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`).
+Genuinely INHABITED (a `EvenUnimodularFormWithTwoDvd` is a real structure and `sigM = 2·σ(V)` is satisfiable —
 `k3BoundingDatum`). -/
 structure Div32BoundingDatum where
   /-- the `w₁(W)`-dual SPIN submanifold `V ⊂ W`, with its even-unimodular intersection form. -/
-  V : SmoothSpinManifold4
+  V : EvenUnimodularFormWithTwoDvd
   /-- the signature of the bounded manifold `M`. -/
   sigM : ℤ
   /-- **the double-cover σ-doubling**: `σ(M) = σ(∂E(V)) = 2·σ(V)` (the orientation double cover). -/
   hdouble : sigM = 2 * V.sig
 
 /-- **`32 ∣ σ(M)` from the datum** (the KT "only if" finish, in-tree): the Rokhlin `16 ∣ σ(V)`
-(`SmoothSpinManifold4.rokhlin`, the E2 stack — Freedman–Kirby characteristic-surface Arf-vanishing)
+(`EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`, the E2 stack — Freedman–Kirby characteristic-surface Arf-vanishing)
 composed with the σ-doubling `σ(M) = 2·σ(V)` gives `32 ∣ σ(M)`. Unconditional; the honest σ-doubling +
 Rokhlin route, no leaf hypothesis. -/
 theorem Div32BoundingDatum.thirtytwo_dvd_sigM (d : Div32BoundingDatum) :
     (32 : ℤ) ∣ d.sigM := by
-  obtain ⟨c, hc⟩ := d.V.rokhlin
+  obtain ⟨c, hc⟩ := d.V.sixteen_dvd_sig
   exact ⟨c, by rw [d.hdouble, hc]; ring⟩
 
-/-- **The K3 lattice as a `SmoothSpinManifold4`** — the concrete spin witness with `σ = −16`
+/-- **The K3 lattice as a `EvenUnimodularFormWithTwoDvd`** — the concrete spin witness with `σ = −16`
 (`k3Form`, the even-unimodular rank-22 K3 lattice `2·(−E₈) ⊕ 3·H`). Non-vacuity anchor: the ÷32
 arithmetic is exhibited on the ACTUAL generator, not a toy. -/
-noncomputable def k3Spin : SmoothSpinManifold4 where
+noncomputable def k3Spin : EvenUnimodularFormWithTwoDvd where
   rank := 22
   form := k3Form
   even_unimod := k3Form_isEvenUnimodular

@@ -53,7 +53,7 @@ is also, historically, a *corollary* of Rokhlin rather than a route to it.)
 
 Nothing here is a walk-back: no existing statement is narrowed, and every theorem below is new
 content. The constructive companion is `CharSurfaceFKPresentation.lean`, which lands the missing
-`SpinSigmaPresentation → SmoothSpinManifold4` bridge and the generating-set reduction of the
+`SpinSigmaPresentation → EvenUnimodularFormWithTwoDvd` bridge and the generating-set reduction of the
 keystone.
 
 Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`/`native_decide`/`maxHeartbeats`/axiom.
