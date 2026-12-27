@@ -107,6 +107,20 @@ would set. Measure on the target host before declaring a number; do not copy thi
 Scale the value with **concurrent slots**, not with repository size: the load is per live Lean
 server, and the semaphore caps that at three.
 
+### Lean version check
+
+`scripts/lean_version_check.py` compares every live checkout with the Lean version pinned on
+`origin/main`: its `lean-toolchain`, the version stamped in its compiled files, and the Lean
+servers, processes and slot ports in the workspace. It reads only, and never fetches or builds.
+
+`.lean-coordinators/live-checkouts.json` lists the live checkouts as glob patterns relative to
+the workspace. Add a checkout when it comes into use and remove it when it is retired; a pattern
+that matches nothing fails. Exit 1 means drift and exit 2 means the check could not run. An
+installed plugin that differs from `origin/main` is a warning.
+
+Merge gates run it first and judge the candidate by its own pin, so a toolchain change can be
+verified before it lands. A checkout without a managed workspace has nothing to compare and passes.
+
 ---
 
 ## One-time activation

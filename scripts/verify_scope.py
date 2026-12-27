@@ -242,6 +242,10 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             steps, notices = _plan(paths, proof_constants=_proof_constants_only(paths, base))
 
+        if args.merge_gate or args.full_gate:
+            steps = [("Lean version across live checkouts",
+                      ["uv", "run", "python", "scripts/lean_version_check.py", "--candidate", "."]), *steps]
+
         commands = {}
         for label, args_list in steps:
             command = tuple(args_list)

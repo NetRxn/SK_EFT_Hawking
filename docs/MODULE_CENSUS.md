@@ -263,6 +263,7 @@ Nothing else belongs here.
 | `scripts/lean_slots/proxy.py` | Lease-gated reverse proxy for one fixed, loopback-only Lean endpoint. |
 | `scripts/lean_slots/state.py` | Configuration and durable-state primitives for the Lean slot controller. |
 | `scripts/lean_slots/supervisor.py` | Deterministic local process lifecycle for fixed-root Lean MCP endpoints. |
+| `scripts/lean_version_check.py` | Report any live checkout, compiled file, server or process off the pinned Lean version. |
 | `scripts/lint_native_decide_comments.py` | lint_native_decide_comments.py — detect comment-provenance artifacts left by a blind ``native_decide`` → ``decide`` substitution. |
 | `scripts/merge_pytest.py` | Require evidence from each selected pytest target during scoped merge checks. |
 | `scripts/module_census.py` | Derive the census — the one answer to "what is this module, script or notebook". |

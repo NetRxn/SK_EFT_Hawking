@@ -378,6 +378,7 @@ def test_merge_plan_identifies_revisions_and_verifies_policy(repo, capsys):
     for ref in ("main", "HEAD"):
         assert git(repo, "rev-parse", ref).stdout.decode().strip() in out
     assert "tests/test_verify_scope.py" in out and "-p scripts.merge_pytest" in out
+    assert "scripts/lean_version_check.py --candidate ." in out
     assert "tests/e2e" not in out
     (repo / "untracked").touch()
     assert verify_scope.main(["--merge-gate", "--plan"]) == 2
