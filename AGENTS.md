@@ -55,9 +55,10 @@ defines the merge checks. The wave pipeline governs wave close and submission.
 
 Regenerating the proof graph, atlas and counts after a Lean proof change keeps
 data integrity, export, dashboard and parity checks without launching Chromium.
-Browser tests follow changes to interactive views and their producers. Appending
-literal no-go records or tightening the compiler-trust ceiling in isolation
-selects proof-specific checks. Other shared constants keep broad coverage.
+Browser tests follow changes to interactive views and their producers. In
+`src/core/constants.py`, appended literal no-go records, edits inside existing
+tracked-hypothesis records and a tighter compiler-trust ceiling select
+proof-specific checks. Other shared constants keep broad coverage.
 Keep seeded manuscript checks and browser fixtures in separate runs because
 they share the mutation journal.
 

@@ -61,6 +61,7 @@ def _proof_metadata(source: bytes):
     """Compare syntax without executing constants.py. Mask only known literal values."""
     tree = ast.parse(source)
     registry = ceiling = None
+    hypotheses = {}
     for node in tree.body:
         if isinstance(node, ast.AnnAssign):
             target = node.target
@@ -70,9 +71,10 @@ def _proof_metadata(source: bytes):
             continue
         if not isinstance(target, ast.Name):
             continue
-        if target.id == "KERNEL_NOGO_REGISTRY":
-            if registry is not None or not isinstance(node.value, ast.Dict):
-                raise ValueError("Ambiguous no-go registry")
+        if target.id in ("KERNEL_NOGO_REGISTRY", "HYPOTHESIS_REGISTRY"):
+            seen = registry if target.id == "KERNEL_NOGO_REGISTRY" else (hypotheses or None)
+            if seen is not None or not isinstance(node.value, ast.Dict):
+                raise ValueError("Ambiguous proof registry")
             for item in ast.walk(node.value):
                 if isinstance(item, ast.Dict):
                     keys = {k.value for k in item.keys
@@ -82,7 +84,11 @@ def _proof_metadata(source: bytes):
             values = ast.literal_eval(node.value)
             if not all(isinstance(v, dict) for v in values.values()):
                 raise ValueError("Expected literal registry records")
-            registry = [(k, ast.dump(v)) for k, v in zip(values, node.value.values)]
+            records = [(k, ast.dump(v)) for k, v in zip(values, node.value.values)]
+            if target.id == "KERNEL_NOGO_REGISTRY":
+                registry = records
+            else:
+                hypotheses = dict(records)
         elif target.id == "NATIVE_DECIDE_DECL_CLOSURE_CEILING":
             if ceiling is not None or not isinstance(node.value, ast.Constant):
                 raise ValueError("Ambiguous trust ceiling")
@@ -94,11 +100,11 @@ def _proof_metadata(source: bytes):
         node.value = ast.Constant(None)
     if registry is None or ceiling is None:
         raise ValueError("Missing proof metadata")
-    return ast.dump(tree), registry, ceiling
+    return ast.dump(tree), registry, ceiling, hypotheses
 
 
 def _proof_constants_only(paths, base, head=None) -> str | None:
-    """Only appended records and a non-increasing ceiling may bypass shared consumers."""
+    """Appended no-gos, hypothesis records under unchanged keys and a non-increasing ceiling."""
     path = "src/core/constants.py"
     if path not in paths:
         return None
@@ -110,15 +116,18 @@ def _proof_constants_only(paths, base, head=None) -> str | None:
                          (REPO / path).read_bytes()]
         else:
             revisions = [_git("show", f"{head}:{path}")]
-        syntax, records, limit = _proof_metadata(before)
-        initial_size, initial_limit = len(records), limit
+        syntax, records, limit, hypotheses = _proof_metadata(before)
+        initial_size, initial_limit, initial_hypotheses = len(records), limit, hypotheses
         for source in revisions:
             if source == before:
                 continue
-            other, newer, bound = _proof_metadata(source)
-            if other != syntax or newer[:len(records)] != records or bound > limit:
+            other, newer, bound, assumed = _proof_metadata(source)
+            if (other != syntax or newer[:len(records)] != records or bound > limit
+                    or list(assumed) != list(hypotheses)):
                 return None
-            before, records, limit = source, newer, bound
+            before, records, limit, hypotheses = source, newer, bound, assumed
+        if hypotheses != initial_hypotheses:
+            return "hypotheses"
         if len(records) > initial_size:
             return "registry"
         return "ceiling" if limit < initial_limit else None
