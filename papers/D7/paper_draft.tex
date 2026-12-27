@@ -193,9 +193,10 @@ a single-loop example of Mooij and Kappen to arbitrary cyclic graphs. We use the
 characterization to test a statistic built to detect the convergent regime, a
 large-deviation rate in the density $p$ of 4-cycles. The rate equals
 $-\log(1-p)$ and vanishes exactly on 4-cycle-free graphs, but it does not detect
-the regime. It is zero for every model whose factors have distinct scopes of at
-most two variables, including a triangle on which belief propagation can fail to
-settle, and its normalization makes the density of a fixed motif fall with
+the regime. It is zero for every model whose factors have distinct scopes of at most two variables.
+These include a triangle on which belief propagation can fail when factors have zeros,
+and a four-variable model on which it fails with strictly positive factors. Its
+normalization also makes the density of a fixed motif fall with
 system size. Nothing here bounds a runtime, a bond dimension or an approximation
 error.
 \end{abstract}
@@ -205,9 +206,9 @@ error.
 \section{Introduction}
 \label{sec:intro}
 
-Two recent results narrowed the practical gap between classical and quantum
-simulation of correlated many-body systems, and they are the reason a formal
-criterion for where that gap lies is worth stating precisely.
+Belief propagation contracts tensor networks cheaply, and recent classical simulations of
+quantum dynamics rest on it. Knowing in advance when it can be trusted is therefore
+of practical interest.
 
 Tindall, Mello, Fishman, Stoudenmire and
 Sels~\cite{TindallMelloFishmanStoudenmireSels2026Science392} simulated the
@@ -234,21 +235,8 @@ as the likely reason its error is only comparable to the annealer's, and they
 anticipate a smaller error on larger lattices where the shortest loop has size
 four. Loop content is the variable they reason with.
 
-Antão, Sun, Fumega and Lado~\cite{AntaoSunFumegaLado2026PRL136} computed local
-topological markers on quasicrystalline systems of up to $268$ million sites.
-Their method represents the ground-state projector as a matrix-product operator
-obtained from a Chebyshev expansion of the Hamiltonian MPO, then builds the
-Bianco--Resta local Chern marker~\cite{BiancoResta2011}, a site-resolved
-quantity assembled from the projector and the two position operators, as a
-tensor-network contraction. Applied to a $\pi$-flux square lattice with an
-incommensurate $C_8$ or $C_{10}$ modulation of the second-neighbour imaginary
-hopping, the marker resolves spatially alternating Chern domains whose
-characteristic width is on the order of $40$ atoms at a modulation period of
-about $80$ sites.
-
-A demarcation criterion separating these regimes would have to be a statement
-about the interaction structure that predicts, in advance, whether the classical
-method suffices. This paper does not supply one. It supplies a machine-checked
+A criterion for when the classical method suffices would have to predict it from the
+interaction structure in advance. This paper does not supply one. It supplies a machine-checked
 characterization of the graphs on which the message-passing iteration must
 settle, whatever the factors, and a machine-checked account of why a natural
 combinatorial statistic does not detect them.
@@ -279,12 +267,12 @@ belief-propagation messages exactly when the graph is a forest.
 of the log-moment-generating function of a Bernoulli loop-presence observable
 whose success parameter is the graph's 4-cycle density. The closed form
 $-\log(1-p)$ is proven by an explicit least-upper-bound argument, and the
-resulting object is strictly monotone in loop density rather than
-$\{0,1\}$-valued.
+rate is strictly increasing in the 4-cycle density.
 
 \item A negative result about that rate function (Sec.~\ref{sec:limits}). It
 vanishes on every model with distinct scopes of at most two variables, among them
-a triangle on which belief propagation can fail to settle.
+a triangle on which belief propagation can fail when factors have zeros and a
+four-variable model on which it fails with strictly positive ones.
 \end{itemize}
 
 \subsection{What is not claimed}
@@ -296,8 +284,7 @@ nothing about a given model on a graph with cycles, and the factors it construct
 take the value zero. Weights and messages are real, so the complex tensors of a
 quantum state are outside every statement here. The Bethe free energy is defined and given boundary and congruence
 properties; it is not shown to be stationary at belief-propagation fixed
-points. Nothing in the development computes, approximates or bounds a Chern
-number, a local Chern marker, or any other topological invariant.
+points.
 
 \section{Belief propagation on factor graphs}
 \label{sec:bp}
@@ -305,8 +292,7 @@ number, a local Chern marker, or any other topological invariant.
 This section fixes the carriers and the update rule that
 Sec.~\ref{sec:convergence} proves a theorem about. It is deliberately thin:
 only the objects consumed downstream are developed here, and the remaining
-formalized material is summarized at the end of the section and listed in
-Appendix~\ref{app:statements}.
+formalized material is summarized at the end of the section.
 
 \subsection{Carriers}
 
@@ -427,10 +413,8 @@ the $H$-th iterate, and the $H$-th iterate is a fixed point of
 $\mathrm{step}$.
 \end{thm}
 
-Both conclusions matter and neither implies the other cheaply. The first is
-stabilization; the second is that the stable point is genuinely fixed, obtained
-by evaluating the stabilization statement one round further and commuting the
-extra application to the outside.
+The first conclusion is stabilization. The second is the first evaluated one round
+further.
 
 \subsection{Instantiation on the real update}
 
@@ -551,8 +535,9 @@ positive initial bundle.
 \end{thm}
 
 That many sweeps also suffice for every finite alphabet, real weight and initial
-bundle (\texttt{incident\_fixed\_of\_maxDist\_le}). The upper bound is classical; Lucibello~\cite{Lucibello2015Thesis}
-states it with one further iteration. The count is a worst case, and a given model can settle earlier.
+bundle (\texttt{incident\_fixed\_of\_maxDist\_le}). The upper bound is
+classical: Leifer and Poulin~\cite{LeiferPoulin2008} state (p.~30) that on a tree
+beliefs become stationary after a time equal to the diameter. The count is a worst case, and a given model can settle earlier.
 
 \subsection{The limit is the exact marginal}
 \label{sec:marginals}
@@ -561,8 +546,8 @@ Equation~\eqref{eq:facupdate} sums over complete assignments, and the weight
 $f_a$ is allowed to be a function of all variables. The textbook rule sums over
 assignments to $\partial a$, the set of variables the factor touches. The two
 are related when $f$ is \emph{scope-local}, that is, when each $f_a$ depends only
-on the variables in $\partial a$. The complete sum then
-exceeds the local one by the constant $|X|^{|\nu|-|\partial a|}$
+on the variables in $\partial a$. The complete sum
+is then the local one multiplied by the constant $|X|^{|\nu|-|\partial a|}$
 (\texttt{bpFactorUpdate\_scope\_reduction}, for $v\in\partial a$). These
 constants change the messages but cancel in a normalized belief. Write
 $Z=\sum_y\prod_a f_a(y)$ for the partition sum.
@@ -660,19 +645,18 @@ fixed point. The model is the fully connected Ising model on four
 spins with uniform coupling $J=\tfrac12\log(2/7)$ and no field, for which $|\tanh J|=5/9>1/2$. This lies in
 the antiferromagnetic region where Mooij and
 Kappen~\cite{MooijKappen2007Convergence} (Sec.~VI-A), crediting Taga and Mase,
-report that parallel belief propagation does not converge. What is added is a
+report that parallel belief propagation does not converge. The value $1/2$ enters because
+each message on this graph is fed by two others. The normalized single-variable
+beliefs oscillate as well: with the initial messages of the formal statement they take the values $8/9$, $1/9$, $1/9$, $8/9$ and
+repeat, by direct computation. What is added is a
 kernel-checked orbit.
 
 \subsection{Scope}
 \label{sec:conv-scope}
 
-Two limits of this section need stating. First, messages and weights are real. The rank argument of
-Theorem~\ref{thm:converges} allows any value type, but the
-belief-propagation statements are not proved for the complex tensors of a quantum
-state. Second, the development contains an end-to-end statement that couples
-convergence to a tree-simulability predicate (tree-ness, nonnegative weights and
-a vanishing scalar). Its tree hypothesis is redundant, because the certificate
-it also assumes already forces acyclicity by Theorem~\ref{thm:certforest}.
+Messages and weights are real. The rank argument of Theorem~\ref{thm:converges}
+allows any value type, but the belief-propagation statements are not proved for
+the complex tensors of a quantum state.
 
 \section{A Cram\'er rate for 4-cycle density}
 \label{sec:rate}
@@ -795,18 +779,12 @@ $|\mathrm{fourCycles}| = 4$ by kernel decision over the $16$-element tuple
 space, $p = 1/4$, and $I(0) = \log(4/3) \approx 0.2877$.
 \end{prop}
 
-The value is an anchor rather than an illustration: it is strictly between $0$
-and $1$ and it is computed by the kernel, so a change to
-Definition~\ref{def:density} that preserved the zero-rate boundary but altered
-the scale would break it.
-
 \section{What the 4-cycle rate does not measure}
 \label{sec:limits}
 
 Theorem~\ref{thm:contract} is a correct theorem about $I_G(0)$. This section
-argues that $I_G(0)$ is not the quantity the construction was built to supply,
-and it is a negative finding. Three independent problems are stated, followed by an anatomy of the combined
-statement that was intended to be the payoff.
+shows that it is nevertheless a poor screen for convergence, for three independent
+reasons, and then says what a better statistic would have to measure.
 
 \subsection{4-cycle-freeness is not acyclicity}
 
@@ -825,10 +803,14 @@ messages on it for which a normalized belief never converges.
 No two of the three factors touch two common variables, so the screen passes
 (Fig.~\ref{fig:d7-incidence-and-cycles}(c)); the graph has a cycle, so
 Theorem~\ref{thm:never} applies. The rate condition is therefore not sufficient for
-convergence, even together with nonnegative weights. Strict positivity does not
-repair it: the four-variable model of Sec.~\ref{sec:cycles} also has $I_G(0)=0$. It is necessary for a
-certificate, since acyclicity implies 4-cycle-freeness. The proof of
-that implication exhibits the two distinct length-two paths a 4-cycle would
+convergence, even together with nonnegative weights. The zeros matter on the
+triangle, where the spectral criterion of Mooij and
+Kappen~\cite{MooijKappen2007Convergence} (Corollary~3) gives convergence for all
+strictly positive binary pair factors. They do not matter in general: the
+strictly positive four-variable model of Sec.~\ref{sec:cycles} also has $I_G(0)=0$.
+
+Four-cycle-freeness is necessary for a certificate, since acyclicity implies it.
+The proof exhibits the two distinct length-two paths a 4-cycle would
 create between the same endpoints and contradicts the uniqueness of paths in an
 acyclic graph.
 
@@ -843,8 +825,8 @@ gives $p = 1/4$ and $I_G(0) = \log(4/3)$. (b) A two-body model on three
 variables with one factor per bond, drawn as its interaction graph. (c) The
 bipartite incidence graph of (b). No two factors share two variables, so
 $p = 0$ and $I_G(0) = 0$ by Theorem~\ref{thm:contract}\,(2); the graph is
-nonetheless a 6-cycle, and belief propagation can fail to settle on it
-(Proposition~\ref{prop:sixcycle}).}
+nonetheless a 6-cycle, and belief propagation can fail to settle on it when factors
+have zeros (Proposition~\ref{prop:sixcycle}).}
 \label{fig:d7-incidence-and-cycles}
 \end{figure*}
 
@@ -937,63 +919,9 @@ The zero-versus-positive dichotomy is unaffected: $p(G) = 0$ exactly when no
 It is the magnitude, and every comparison built on it including the threshold
 form of item~5, that does not survive a change of system size.
 
-\subsection{Anatomy of the combined statement}
-\label{sec:anatomy}
-
-Bundling 4-cycle-freeness with a sign condition on the weights gives
-$\texttt{IsFourCycleFreeNonnegWeighted}\ G\ f =
-\texttt{IsFourCycleFreeFactorGraph}\ G \wedge \forall a\,y,\ 0 \leq f_a(y)$,
-which Theorem~\ref{thm:contract}\,(2) upgrades to
-\begin{multline}
-\label{eq:structbicond}
-\texttt{IsFourCycleFreeNonnegWeighted}\ G\ f\\
-\iff I_G(0) = 0 \wedge \forall a\,y,\ 0 \leq f_a(y)
-\end{multline}
-(\texttt{fourCycleFree\_nonneg\_iff\_ldp\_rate\_zero}); the non-negativity
-conjunct passes through unchanged on both sides, so all of the content
-of~\eqref{eq:structbicond} is Theorem~\ref{thm:contract}\,(2). The development
-bundles that predicate with a scalar condition into
-$\texttt{IsAnalogHawkingFourCycleFreeSimulable}\ G\ f\ c_1 =
-\texttt{IsFourCycleFreeNonnegWeighted}\ G\ f \wedge c_1 = 0$
-and proves
-\begin{equation}
-\label{eq:combined}
-\begin{split}
-&\texttt{IsAnalogHawkingFourCycleFreeSimulable}\ G\ f\ c_1 \\
-&\quad\iff \bigl(I_G(0) = 0 \wedge \forall a\,y,\ 0 \leq f_a(y)\bigr) \\
-&\quad\qquad \wedge\ \Phi(c_0,c_1)(1) = \Phi(c_0,c_1)(-1),
-\end{split}
-\end{equation}
-where $\Phi(c_0,c_1)$ is a two-coefficient Chebyshev expansion evaluated at a
-real point and $c_0$ is universally quantified: the equivalence is asserted for
-every real $c_0$, and $c_0$ appears on the right of~\eqref{eq:combined} but not
-on the left.
-
-The second conjunct requires reading. The expansion is
-$\Phi(c_0,c_1) = c_0 T_0 + c_1 T_1$ with $T_0 = 1$ and $T_1(x) = x$, so
-$\Phi(c_0,c_1)(x) = c_0 + c_1 x$ identically, and the equality of its values at
-$+1$ and $-1$ is the statement $c_1 = 0$. Both directions of that equivalence
-are a single linear step. Consequently~\eqref{eq:combined} is
-Eq.~\eqref{eq:structbicond} conjoined with $c_1 = 0$ rewritten as the equality
-of a linear function at two points, and it carries no content beyond its first
-conjunct. Its two companions are of the same kind: one reassociates a
-three-fold conjunction, and the other derives the failure of a conjunction from
-the failure of one conjunct.
-
-No part of~\eqref{eq:combined} computes, approximates or constrains a
-topological invariant. The scalar $c_1$ is a free real parameter, no
-projector, position operator or Bianco--Resta marker appears anywhere in the
-development, and the naming of $x = +1$ and $x = -1$ as distinct physical
-regimes has no counterpart in~\cite{AntaoSunFumegaLado2026PRL136}, where the
-Chebyshev argument is a rescaled Hamiltonian operator and $\pm 1$ are the two
-band edges of a single spectrum. The Chebyshev recurrence and boundary values
-that the development does prove, $T_{n+2}(x) = 2xT_{n+1}(x) - T_n(x)$ with
-$T_n(1) = 1$ and $T_n(-1) = (-1)^n$, are correct and agree with the recursion
-that work states, and they support nothing in this paper.
-
 \subsection{What would measure the right thing}
 
-The intended object is the weight of the loop corrections themselves. In the
+What matters for accuracy is the weight of the loop corrections themselves. In the
 loop-series expansion of Chertkov and
 Chernyak~\cite{ChertkovChernyak2006LoopSeries}, the exact partition function is
 the belief-propagation estimate times a sum over generalized loops of the
@@ -1016,18 +944,21 @@ presentation of Yedidia, Freeman and Weiss~\cite{YedidiaFreemanWeiss2003}.
 The forest half of the characterization is known on paper in several forms.
 Lucibello~\cite{Lucibello2015Thesis} (Teorema~1, p.~23) states that on a tree of
 diameter $t_*$ normalized messages reach the unique fixed point in at most
-$t_*+1$ iterations from any initial condition, with exact marginals. Mooij and
+$t_*+1$ iterations from any initial condition, with exact marginals; one of his
+iterations updates the two message families in turn. Mooij and
 Kappen~\cite{MooijKappen2007Convergence} (Corollary~5) obtain convergence on trees
 from any initial messages for strictly positive factors, as a case of a general
 spectral criterion. Cao~\cite{Cao2021Thesis} (Theorem~1.8) proves existence,
 uniqueness and exactness of the unnormalized messages on acyclic graphs for
-real-valued factors. Leifer and Poulin~\cite{LeiferPoulin2008} (Lemma~5.3) bound
-the time at which each message freezes by the depth of the tree behind it, for
-quantum networks. What Theorems~\ref{thm:forest} and~\ref{thm:marginal} add is a
+real-valued factors, and convergence in finitely many steps from a uniform start
+(Corollary~1.10). Leifer and Poulin~\cite{LeiferPoulin2008} (Lemma~5.3 and p.~30)
+bound the time at which each message freezes by the depth of the tree behind it, and
+the time at which beliefs freeze by the diameter, for quantum networks. What Theorems~\ref{thm:forest} and~\ref{thm:marginal} add is a
 machine-checked proof for the update as defined, with weights of either sign,
 zeros, unnormalized messages and arbitrary initial data together.
 
-For the converse, the rotating single loop is due to Mooij and
+That belief propagation need not converge on graphs with loops is well known, and
+Leifer and Poulin say so in the same passage. The rotating single loop behind our converse is due to Mooij and
 Kappen~\cite{MooijKappen2007Convergence} (Sec.~IV-E). We searched for, and did not
 find, a published statement that every graph with a cycle admits factors on which
 belief propagation fails to converge. The search was limited, and the argument is
@@ -1043,24 +974,23 @@ simulability.
 
 \paragraph{Strictly positive factors.}
 On which graphs do strictly positive factors exist for which the normalized beliefs
-do not converge? The four-variable example of Sec.~\ref{sec:cycles} shows that some
-graphs have them. The single-loop example behind Theorem~\ref{thm:never} converges
-once its zeros are removed, so the answer is not every graph with a cycle by the
-same construction.
+do not converge? The computation in Sec.~\ref{sec:cycles} shows that the
+complete graph on four variables has them. The single-loop example behind Theorem~\ref{thm:never} converges
+once its zeros are removed, and so does every positive binary pair model on a triangle. So
+a single cycle does not suffice there.
 
 \paragraph{A loop-series observable.}
 A statistic on the generalized loops of Chertkov and Chernyak with
 message-dependent weights, together with a theorem that bounds the error of the
 belief-propagation estimate by it. This is the replacement for
 Definition~\ref{def:density} that Sec.~\ref{sec:limits} argues for. It needs a
-fixed point on a graph with cycles, whose existence no theorem here supplies.
+fixed point on a graph with cycles, whose existence in general no theorem here supplies.
 
 \paragraph{A quantitative statement.}
 Any of: an error bound for the belief-propagation estimate in terms of a loop
 statistic; a bond-dimension requirement; a runtime. The development contains no
 theorem of this shape, and no combination of the theorems it does contain
 implies one. A simulability criterion is a quantitative object, and no result here is one.
-
 
 
 \section{Conclusion}
@@ -1070,9 +1000,9 @@ Belief propagation has to settle on a finite graph, for all nonnegative factors
 and positive initial messages, exactly when the graph has no cycle. On a forest it settles
 in a bounded number of sweeps on the exact single-variable marginals, and on any
 graph with a cycle some choice of factors makes a belief oscillate forever. The
-density of 4-cycles does not see this distinction: it is zero on a triangle of
-pair couplings where the iteration can fail, and zero on the lattice models that
-motivated it. A useful screen for the accuracy of belief propagation on a loopy
+density of 4-cycles does not see this distinction: it is zero on
+a triangle of pair couplings and on a four-variable model where the iteration can
+fail, and zero on the lattice models that motivated it. A useful screen for the accuracy of belief propagation on a loopy
 lattice must depend on the factors as well as on the graph.
 
 \appendix
@@ -1080,7 +1010,7 @@ lattice must depend on the factors as well as on the graph.
 \section{Cited statements}
 \label{app:statements}
 
-The theorems the body's results rest on, in source form, each preceded by the
+Selected theorems in source form, each preceded by the
 one thing it contributes. Names are as they appear in the development; all are
 proven with no \texttt{sorry} and no project-local axiom.
 
@@ -1302,36 +1232,6 @@ theorem loopCorrectionRate_completeBipartite22 :
 \end{verbatim}
 }
 
-The structural biconditional, whose content is the zero-rate characterization.
-
-{\footnotesize
-\begin{verbatim}
-theorem fourCycleFree_nonneg_iff_ldp_rate_zero
-  (G : FactorGraph v a)
-  (factorWeight : a -> (v -> X) -> R) :
-  IsFourCycleFreeNonnegWeighted G factorWeight
-    <-> (loopCorrectionRate G = 0
-         /\ forall a y, 0 <= factorWeight a y)
-\end{verbatim}
-}
-
-The combined statement dissected in Sec.~\ref{sec:anatomy}.
-
-{\footnotesize
-\begin{verbatim}
-theorem analog_hawking_fourCycleFree_demarcation
-  (G : FactorGraph v a)
-  (factorWeight : a -> (v -> X) -> R) (c0 c1 : R) :
-  IsAnalogHawkingFourCycleFreeSimulable G factorWeight c1
-    <-> (loopCorrectionRate G = 0
-         /\ forall a y, 0 <= factorWeight a y)
-        /\ realSpaceChernAt
-             (categoricalChernExpansion c0 c1) 1
-             = realSpaceChernAt
-                 (categoricalChernExpansion c0 c1) (-1)
-\end{verbatim}
-}
-
 Universe and instance binders are elided above for readability; the elaborated
 types carry \texttt{Fintype} and \texttt{DecidableEq} on the index types
 wherever a \texttt{Finset} is formed, and we write \texttt{<|\dots|>} for the
@@ -1340,8 +1240,7 @@ easy to misread. In \texttt{loopCorrectionRate\_lt\_of\_loopDensity\_lt} the
 two factor graphs range over \emph{independent} index-type pairs, which is what
 makes the comparison in Sec.~\ref{sec:normalization} expressible. In
 \texttt{bpStep\_rankLocal} the factor weight is an arbitrary real-valued
-function with no positivity hypothesis, so the convergence result does not
-depend on the sign condition that appears in the structural predicate.
+function with no positivity hypothesis.
 
 \section{Axiom closure and reproduction}
 \label{app:axioms}
@@ -1377,13 +1276,6 @@ three-dimensional tensor networks},
 Science \textbf{392}, 868 (2026),
 DOI 10.1126/science.adx2728, arXiv:2503.05693.
 
-\bibitem{AntaoSunFumegaLado2026PRL136}
-T.~V.~C.~Antão, Y.~Sun, A.~O.~Fumega, J.~L.~Lado,
-\emph{Tensor Network Method for Real-Space Topology in Quasicrystal
-Chern Mosaics},
-Phys.\ Rev.\ Lett.\ \textbf{136}, 156601 (2026),
-DOI 10.1103/hhdf-xpwg, arXiv:2506.05230.
-
 \bibitem{YedidiaFreemanWeiss2003}
 J.~Yedidia, W.~T.~Freeman, Y.~Weiss,
 \emph{Understanding Belief Propagation and Its Generalizations},
@@ -1395,11 +1287,6 @@ M.~Chertkov, V.~Y.~Chernyak,
 \emph{Loop series for discrete statistical models on graphs},
 J.\ Stat.\ Mech.\ (2006) P06009,
 DOI 10.1088/1742-5468/2006/06/P06009, arXiv:cond-mat/0603189.
-
-\bibitem{BiancoResta2011}
-R.~Bianco, R.~Resta,
-\emph{Mapping topological order in coordinate space},
-Phys.\ Rev.\ B \textbf{84}, 241106(R) (2011).
 
 \bibitem{MooijKappen2007Convergence}
 J.~M.~Mooij, H.~J.~Kappen,

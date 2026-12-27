@@ -114,4 +114,7 @@ _Created 2026-06-10 with the review-2026-06-05 D7-EV3 remediation. Append histor
 - New figures: two oscillating iterations (exact rational simulation of the update; panel b agrees with `normalizedEntry_state`) and the rate of one embedded 4-cycle against size (tuple count enumerated for N = 2 to 8). The latter replaces the deferred rate-curves figure.
 - Removed: star example, deferred obligation-graph figure, outlook items on forest certificates.
 - PR 266 also edits this draft. Its path special case is covered by the forest theorem and its triangle example is in Sec. III.
-- Open: no independent read of this version yet; no Stage-13 pass.
+- Independent read done (verdict: revise; no false formal claim). Applied: the triangle can fail only when factors have zeros, since Mooij and Kappen's Corollary 3 gives convergence for strictly positive pair factors there; the four-variable model is the strictly positive failure; its belief values are marked as a direct computation; the complete loop sum is the local one multiplied by a constant; Lucibello's iteration order, Leifer and Poulin p. 30 and Cao Corollary 1.10 are cited for what they state; Appendix A lists selected statements.
+- Removed: the dissection of the combined analog-Hawking statement, with its two apex entries, and the topological-marker material with its two citations.
+- `bundle_counts.tex` is to be regenerated after PRs 544 and 550 merge.
+- Open: no Stage-13 pass.

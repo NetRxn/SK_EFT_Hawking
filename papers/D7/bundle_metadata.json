@@ -56,21 +56,6 @@
       "claims": "Sec. IV -- the worked kernel-checked value log(4/3) on the complete bipartite 2x2 factor graph, the concrete falsifiable anchor that the rate is not a {0,1} indicator",
       "declared": "2026-08-07"
     },
-    {
-      "name": "SKEFTHawking.BPLDPSimulability.fourCycleFree_nonneg_iff_ldp_rate_zero",
-      "claims": "ABSTRACT + Sec. IV -- the structural biconditional: IsFourCycleFreeNonnegWeighted iff the loop-correction rate vanishes and the factor weights are non-negative",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.AnalogHawkingDemarcation.analog_hawking_fourCycleFree_demarcation",
-      "claims": "Sec. V.D ANATOMY ONLY -- the combined structural biconditional is dissected, not advertised. The draft states that its second conjunct is c0+c1 = c0-c1, i.e. c1 = 0 restated through a linear evaluation at two points, and that the combined statement carries no content beyond its first conjunct",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.AnalogHawkingDemarcation.analog_hawking_tree_simulable_demarcation",
-      "claims": "Sec. III scope -- the tree-side end-to-end statement. The draft states that its IsTreeFactorGraph hypothesis does no work the rank certificate does not already do",
-      "declared": "2026-08-07"
-    },
     "SKEFTHawking.BeliefPropagation.fourCycleFree_of_pairwise_factors",
     {
       "name": "SKEFTHawking.BeliefPropagation.nonempty_bpRankCert_iff_acyclic",
