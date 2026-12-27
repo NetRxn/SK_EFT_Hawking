@@ -12065,7 +12065,7 @@ def phononic_gap_rational_enclosure() -> tuple[float, float]:
 
 def pt_eigenvalue_splitting(g: float) -> float:
     """
-    Eigenvalue splitting of the PT-symmetric non-Hermitian Bloch Hamiltonian
+    Eigenvalue splitting of the two-level PT-symmetric model
     H(g) = [[ig, 1], [1, −ig]]:  Δ(g) = 2√(1 − g²), eigenvalues ±√(1−g²).
 
     The PT transition is a SHARP BICONDITIONAL: the spectrum is real ⟺ g² ≤ 1.
@@ -12280,8 +12280,12 @@ def haldane_lattice_chern(semenoff_m: float, n_grid: int = 4,
     INSIDE the analytic mass-inversion window `|m| < 3√3 ≈ 5.1962` yet reads 0 —
     the reason the "nonzero exactly where the masses invert" claim was retracted.
 
-    ⚠ This is the *lattice* invariant at finite `N`. It is not proved equal to a
-    continuum first Chern class anywhere in this development.
+    This is the *lattice* invariant at finite `N`. Lean proves it equal to the continuum
+    Pauli integral at `m = 1, 5, 6` on the `6 × 6`, `18 × 18` and `10 × 10` grids, and
+    different from it at `m = 5` on the `4 × 4` grid
+    (TopologicalBand/HaldaneChernComparison.lean). This port uses the single-gauge
+    `lbVec`, so it refuses grids divisible by three; the Lean frames there are built from
+    the projector.
 
     Lean: blochLatticeChern, latticeChern, haldaneFrameTopo,
           haldaneFrameTrivial, haldaneFrame5,

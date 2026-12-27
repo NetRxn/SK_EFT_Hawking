@@ -35,33 +35,31 @@
 \author{John Roehm}
 
 \begin{abstract}
-Topological band theory is usually formalized on top of continuum differential geometry: connections, curvature, and the bundle machinery that carries them. We show that machine-checked
-condensed-matter conclusions do not need it. Working in \Lean{} against Mathlib, we build band
-theory and effective-medium physics out of discrete, kernel-checkable invariants and exact
-rational enclosures, with no floating-point arithmetic anywhere and no differential-geometric prerequisites, which Mathlib does not have at the pinned revision, and which we have not
-found in any proof assistant.
+The Fukui--Hatsugai--Suzuki construction assigns an integer to a band sampled on a finite grid.
+It is guaranteed to equal the Chern number of the band only when the grid is fine enough, and for a
+given model and grid this is usually assumed. We prove it, in \Lean{} against Mathlib, for a concrete case. For
+the Haldane model at $t=t_2=1$ and $\varphi=\pi/2$ the gap is open everywhere, the Berry-curvature
+integral over the Brillouin zone is $-1$ at staggered mass $m=1$, $-1$ at $m=5$ and $0$ at $m=6$,
+and it equals the lattice value on explicit $6\times6$, $18\times18$ and $10\times10$ grids. The
+same development proves a failure: at $m=5$ a $4\times4$ grid returns $0$ for a gapped band whose
+Chern number is $-1$, although every plaquette phase on that grid lies strictly inside
+$(-\pi,\pi)$, the admissibility
+condition from which the critical grid size is estimated. The proof reduces each grid to finitely many rational inequalities that the kernel
+evaluates, with no floating-point arithmetic.
 
-The central object is an integer-valued lattice Chern number on a discretized Brillouin torus,
-via the Fukui--Hatsugai--Suzuki plaquette construction, with integrality and gauge invariance
-proved unconditionally rather than assumed. It is not vacuous: we certify $C = -1$ for a
-concrete Haldane model on a $4\times4$ torus.
+A general theorem that the lattice value agrees with the continuum on all sufficiently fine grids,
+and a Haldane Chern number of $-1$ at zero staggered mass, were already available in \Lean{}, and we
+cite both. Our results differ in naming the grid and in proving that a coarser one fails.
 
-Three further layers rest on the same discipline. For a two-band diatomic acoustic Bloch
-operator we prove a band-gap existence theorem whose gap edges are attained, certified to a
-rational enclosure. For non-Hermitian Bloch Hamiltonians we prove a sharp biconditional
-$\mathcal{PT}$ transition, and exhibit a genuinely defective order-two exceptional point
-without constructing a Jordan normal form. In effective-medium theory we place the
-Maxwell--Garnett permittivity strictly inside its constituent bounds, and give a closed form
-for the gap between the Voigt and Reuss averages.
+The lattice construction, with its integrality and gauge invariance, is formalized here from
+finite-torus arithmetic alone. Around it we collect smaller verified models: a diatomic chain with
+exact band edges, the two-level $\mathcal{PT}$-symmetric model with its defective exceptional point,
+algebraic effective-medium identities, and monolayer and bilayer graphene. In the bilayer, a
+Hamiltonian with one conjugated block has the same characteristic polynomial as the Bernal model;
+an eigenvector relation carrying $f^2$ in one and $|f|^2$ in the other separates them.
 
-Two results are refutations, and one of them earned its place. We show that a multi-band
-Hamiltonian is not determined by its spectrum; that refutation caught a wrong bilayer model
-which had passed every determinant-level check we had, and forced an eigenvector-level
-invariant into our standing methodology. We also show that the zero set of the honeycomb
-structure factor is not invariant under a general $GL_2(\mathbb{Z})$ chart change.
-
-Every result is unconditional given its stated hypotheses, with no project-local axioms and no
-tracked-hypothesis propositions.
+No result uses a project-specific axiom, and none takes as a hypothesis a proposition that stands in
+for an unproved theorem.
 \end{abstract}
 
 \maketitle
@@ -73,57 +71,51 @@ Topological band theory rests on a small number of structural results (the ident
 literature in condensed matter, photonics and acoustics. A formally verified statement of each,
 machine-checked to the logical kernel, would provide a reusable and unambiguous reference layer.
 
-The obstacle is that the textbook route to a Chern number runs through Chern--Weil theory: one
-integrates a curvature two-form over a closed manifold and appeals to de~Rham cohomology to see that
-the result is an integer. In Mathlib that route is not merely unformalized; it is
-\emph{structurally unavailable}. As of Mathlib revision \texttt{81a5d257} (toolchain
-\texttt{v4.32.0}), Mathlib has differential forms on normed spaces (with the manifold version an explicit in-source TODO) and the Poincar\'e lemma only for $1$-forms on convex sets. It has no
-integration of forms over manifolds, no de~Rham cohomology, and no characteristic classes. Every one
-of the four ingredients the Chern--Weil argument needs is missing.
+The textbook route to a Chern number runs through Chern--Weil theory: one integrates a curvature
+two-form over a closed manifold and uses the structure of the bundle to see that the result is an
+integer. Parts of that route are now formalized. At the revision used here (\texttt{fc4f59e5},
+toolchain \texttt{v4.36.0}) Mathlib has covariant derivatives on vector bundles, and differential
+forms on normed spaces, though not forms on manifolds, their integration, or characteristic classes.
+Libraries built on Mathlib go further: Tau~Ceti defines the first Chern class of a complex vector
+bundle~\cite{TauCeti2026}, and several developments compute Chern numbers of band projectors as
+curvature integrals. Section~\ref{sec:scope} lists the ones we found.
 
-Our response is to take the other route. The Fukui--Hatsugai--Suzuki (FHS)
+We take a different starting point. The Fukui--Hatsugai--Suzuki (FHS)
 construction~\cite{FukuiHatsugaiSuzuki2005} computes a Chern number on a \emph{discretized}
-Brillouin zone from link variables and plaquette phases, and produces an integer by construction
-rather than by an integrality theorem. Formalized, it needs no manifolds, no forms and no cohomology: only the arithmetic of principal branches on a finite torus. Section~\ref{sec:lattice} shows that
-this is enough to obtain both integrality and gauge invariance unconditionally, and
-Section~\ref{sec:graphene} shows it is enough to certify a nontrivial Chern number for a named
-physical model.
+Brillouin zone from link variables and plaquette phases, and produces an integer by construction.
+Its integrality and gauge invariance need no manifolds, forms or cohomology, only the arithmetic of
+principal branches on a finite torus (Section~\ref{sec:lattice}). What the construction does not
+supply is a reason to believe that the integer on a given grid is the Chern number of the band. The
+source argues that the two agree once the grid is fine enough and estimates when that happens.
+Section~\ref{sec:graphene} proves agreement for a named model on named grids, and proves
+disagreement on a coarser one.
 
-The same discipline (replace an analytic argument by a discrete or algebraic one that a kernel can check) organizes the rest of the bundle. A band gap becomes a pair of rational inequalities
+The same discipline (replace an analytic argument by a discrete or algebraic one that a kernel can check) organizes the rest of the paper. A band gap becomes a pair of rational inequalities
 (Section~\ref{sec:phononic}). A $\mathcal{PT}$ transition becomes a biconditional on a secular
 determinant, and an exceptional point becomes a comparison of two explicitly computed eigenspaces
 rather than a Jordan decomposition (Section~\ref{sec:nonhermitian}). Effective-medium theory becomes
 a division-free identity plus an ordering (Section~\ref{sec:effmedium}).
 
-\paragraph{Two-layer honesty.} Throughout, the algebra and the inequalities are verified in the
+\paragraph{What is verified.} Throughout, the algebra and the inequalities are verified in the
 kernel; the identification of a model with a specific material, device or measurement is a
-literature-cited hypothesis carried explicitly by the consumer, and is never smuggled into a theorem
-statement. We are equally explicit about what we did \emph{not} prove: Section~\ref{sec:scope}
-records that Berry curvature and the bulk--boundary correspondence are \emph{deferred}, not shipped
-in conditional form, and that our claimed novelty carries four mandatory carve-outs.
+literature-cited hypothesis carried explicitly by the consumer, and is never hidden in a theorem statement. We are equally explicit about what we did \emph{not} prove: Section~\ref{sec:scope}
+records what is outside this development, including the bulk--boundary correspondence and any
+statement about the whole Haldane phase diagram, and sets our results beside existing formal work.
 
-\paragraph{Substrate summary.} The bundle comprises \dxiModules{} root-imported modules: \dxiLines{} lines, \dxiTheorems{} theorems and lemmas, \dxiDefs{} definitions and structures,
-counted at source level. The counting rule is stated so it is reproducible, on both sides: a
-declaration is counted when a line begins with \texttt{theorem} or \texttt{lemma} (for the first
-figure), or with \texttt{def}, \texttt{noncomputable def}, \texttt{abbrev} or \texttt{structure}
-(for the second), optionally preceded by an attribute bracket or by
-\texttt{private}/\texttt{protected}, \emph{and the line is not inside a block comment}. That last
-clause is not a technicality: docstrings in this corpus routinely discuss declarations in prose, so a
-line such as ``\texttt{theorem X is the sharper form}'' inside a \texttt{/-- ... -/} block matches
-the surface pattern without being a declaration. Omitting the clause overcounts by four in the
-present tree, and two of those four are docstring sentences written by this bundle's own
-Stage-13 remediations, so the discrepancy grows with every review round rather than staying fixed. The two \texttt{abbrev}s are \thm{Torus} and
-\thm{LinkField}; we include them because \thm{Torus} is cited in this paper and excluding it would
-make a cited object uncountable under our own rule. Every figure in this paragraph is generated
-from the tree by \texttt{scripts/update\_counts.py} rather than written by hand.
-(Two conventions circulate in this project: these source-authored counts, used throughout this paper,
-and the larger \texttt{lean\_deps.json} extraction, which additionally counts Lean-generated
-equation lemmas and reports \dxiDepsTheorems{} theorems against these \dxiTheorems{}. We use the
-former uniformly and never mix them.) There are
+\paragraph{Size of the development.} The results rest on \dxiModules{} modules: \dxiLines{} lines, \dxiTheorems{} theorems and lemmas, \dxiDefs{} definitions and structures,
+counted at source level.
+A declaration is counted when a line outside block comments begins with \texttt{theorem} or
+\texttt{lemma} (for the first figure), or with \texttt{def}, \texttt{noncomputable def},
+\texttt{abbrev} or \texttt{structure} (for the second), optionally preceded by an attribute bracket
+or by \texttt{private}/\texttt{protected}. The figures are generated from the source tree by
+\texttt{scripts/update\_counts.py}. The environment extraction in \texttt{lean\_deps.json}, which
+also counts equation lemmas that \Lean{} generates, reports \dxiDepsTheorems{} theorems.
+There are
 zero project-local axioms, zero
 \texttt{sorry}, zero \texttt{native\_decide} and zero \texttt{maxHeartbeats} directives. Kernel
-decidability on finite index types is used freely via \texttt{decide}, which is checked by the kernel
-and is a different thing from \texttt{native\_decide}.
+decidability is used freely via \texttt{decide}, which the kernel checks, unlike
+\texttt{native\_decide}, which trusts the compiler. The axioms used are \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \section{The lattice-invariant core}
 \label{sec:lattice}
@@ -141,11 +133,11 @@ expressing the argument of a plaquette product as the principal branch of a sign
 arguments.
 
 The Brillouin zone is \thm{Torus}, the product $\mathbb{Z}/N_1 \times \mathbb{Z}/N_2$, a finite
-type. Its single load-bearing property is telescoping: \thm{sum\_forwardDiff\_eq\_zero} states that a
+type. The property we use is telescoping: \thm{sum\_forwardDiff\_eq\_zero} states that a
 discrete forward difference sums to zero around the torus, which is what makes the raw curl sum
 vanish.
 
-\subsection{Integrality and gauge invariance, unconditionally}
+\subsection{Integrality and gauge invariance}
 
 With \thm{latticeChern} defined as minus the sum of \thm{plaquetteBranch} over the torus (a sum of integers, hence an integer \emph{by construction}), the substantive theorem is that this integer
 carries the total plaquette phase,
@@ -155,20 +147,27 @@ carries the total plaquette phase,
 formalized as \thm{sum\_plaquetteArg\_eq\_two\_pi\_mul\_latticeChern}. It carries \emph{no} spectral,
 gap or continuum hypothesis whatsoever; the proof is \thm{sum\_rawCurl\_eq\_zero} plus the branch
 decomposition. Gauge invariance is \thm{latticeChern\_gaugeInvariant}, via
-\thm{plaquette\_gaugeTransform}.
+\thm{plaquette\_gaugeTransform}. Both arguments are those of the
+source~\cite[Eqs.~(8)--(12)]{FukuiHatsugaiSuzuki2005}; what is added here is the machine-checked
+statement.
 
 This is deliberately a statement about link \emph{data}, not about a physical band. The bridge is
-\thm{AdmissibleBandFrame}, a structure carrying a normalized state field and, as an explicit field, the requirement that nearest-neighbour overlaps do not vanish. We stress that this is a
-genuine hypothesis and not a consequence of a spectral gap: a gapped band can still have a vanishing
-overlap between adjacent sampled frames, which is exactly the situation in which the discrete
-construction fails to track the continuum object. Given the structure,
+\thm{AdmissibleBandFrame}, a structure carrying a normalized state field and, as an explicit field, the requirement that nearest-neighbour overlaps do not vanish. That requirement makes the link
+variables well defined. It is a genuine hypothesis, since a gapped band can have orthogonal
+neighbouring samples, and it says nothing about agreement with the continuum. The
+source~\cite[Eq.~(14)]{FukuiHatsugaiSuzuki2005} ties agreement to admissibility: every plaquette
+phase must stay inside $(-\pi,\pi)$. Admissibility makes the lattice integer constant under
+deformations of the link field that preserve it. It is a condition on the sampled links, so it
+cannot see curvature concentrated between grid points, and Section~\ref{sec:continuum} exhibits a
+grid that satisfies it comfortably and still returns the wrong integer.
+Given the structure,
 \thm{blochLatticeChern\_integrality} and \thm{blochLatticeChern\_rephase} inherit both properties in
 one or two lines each.
 
 For non-vacuity, \thm{latticeChern\_Uwit} exhibits a link field on a $2\times2$ torus whose lattice
 Chern number is $1$, against the negative fixture \thm{latticeChern\_trivial}, which is $0$ for the
 constant field. The complementary vanishing criterion
-\thm{blochLatticeChern\_eq\_zero\_of\_narrow\_D} says that a frame with no phase frustration (all nearest-neighbour overlap arguments below $\pi/4$ in absolute value) cannot wind.
+\thm{blochLatticeChern\_eq\_zero\_of\_narrow\_D} says that a frame with no phase frustration (all nearest-neighbour overlap arguments below $\pi/4$ in absolute value) cannot wind. This is a statement about the sampled frame, not about the band it samples.
 
 \subsection{What connects this to a Hamiltonian}
 
@@ -201,9 +200,7 @@ than loose. Both endpoints are theorem-backed; neither is asserted by symmetry a
 \label{fig:phononic}
 \end{figure*}
 
-PhysLib's \texttt{TightBindingChain} is a one-dimensional, single-band, gapless model: its dispersion
-is a single cosine and its Brillouin zone is a real interval. A gap cannot exist in a single band, so
-a two-band object had to be built. \thm{DiatomicChain} is a structure carrying two masses, a spring
+The textbook diatomic chain is the smallest mass--spring model with a band gap. \thm{DiatomicChain} is a structure carrying two masses, a spring
 constant and a lattice spacing with their positivity proofs, and \thm{blochMatrix} is the
 mass-normalized $2\times2$ Bloch dynamical matrix.
 
@@ -213,14 +210,14 @@ The spectral content is stronger than an eigenvalue exhibition.
 \emph{completeness}: the determinant vanishes if and only if $\lambda$ is one of the two branches.
 \thm{acousticBloch\_spectrum} packages Hermiticity with the branch ordering.
 
-On the concrete crystal $(m_1,m_2,\kappa,a) = (1,2,1,1)$ we obtain
+The gap statements that follow are for one crystal, not for all mass ratios. On $(m_1,m_2,\kappa,a) = (1,2,1,1)$ we obtain
 $\omega^2_\pm = \tfrac{3}{2} \pm \sqrt{\tfrac{5}{4} + \cos k}$, and hence
 \thm{phononic\_band\_gap\_exists}: there exist $\mathrm{lo} < \mathrm{hi}$ bracketing the two
-branches for all $k$, witnessed at $\mathrm{lo} = 1$ and $\mathrm{hi} = 2$. Both edges are attained (\thm{branchMinus\_at\_pi} and \thm{branchPlus\_at\_pi} evaluate to exactly $1$ and $2$ at $k = \pi$), so the gap is the true one and not a loose bracket; see Fig.~\ref{fig:phononic}.
+branches for all $k$, witnessed at $\mathrm{lo} = 1$ and $\mathrm{hi} = 2$. Both edges are attained (\thm{branchMinus\_at\_pi} and \thm{branchPlus\_at\_pi} evaluate to exactly $1$ and $2$ at $k = \pi$), so the bracket is exact; see Fig.~\ref{fig:phononic}.
 
-The existence statement has a strictly stronger companion. \thm{band\_gap\_falsifier} says that
+\thm{band\_gap\_falsifier} says that
 \emph{any} real $\omega^2$ annihilating the secular determinant strictly inside the gap yields a
-contradiction: the gap is stated as a refutation, not merely as an unmet bound. (The gap $(1,2)$
+contradiction. (The gap $(1,2)$
 above is in $\omega^2$; the frequency gap below is in $\omega$.) Finally,
 \thm{band\_gap\_rational\_enclosure} certifies the frequency gap by a rational inner bracket,
 discharged by \texttt{norm\_num} with no floating-point arithmetic anywhere
@@ -231,34 +228,41 @@ discharged by \texttt{norm\_num} with no floating-point arithmetic anywhere
 
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/d11_fig2_pt_exceptional_point.png}
-\caption{The $\mathcal{PT}$-symmetric two-level model. Eigenvalues are real in the unbroken phase and
-purely imaginary beyond it; the transition is a sharp biconditional
-(\thm{pt\_symmetric\_real\_spectrum\_iff}) and the critical point is a genuinely defective order-two
-exceptional point (\thm{exceptional\_point\_defective}).}
+\caption{The $\mathcal{PT}$-symmetric two-level model. A real eigenvalue exists exactly when
+$g^2\le1$ (\thm{pt\_symmetric\_real\_spectrum\_iff}), and the critical point is a defective order-two
+exceptional point (\thm{exceptional\_point\_defective}). The imaginary pair drawn beyond it is
+$\pm\sqrt{1-g^2}$ from the secular determinant; the theorem states only that no eigenvalue is real
+there.}
 \label{fig:pt}
 \end{figure*}
 
-For the standard $\mathcal{PT}$-symmetric two-level model \thm{ptBloch}, the secular determinant is
+We treat the standard $\mathcal{PT}$-symmetric two-level model~\cite{BenderBrodyJones2002},
+a single $2\times2$ matrix \thm{ptBloch} depending on a gain--loss parameter $g$ and carrying no
+momentum. The physics is textbook: for $g^2<1$ the reality condition is a case of
+Eq.~(16) of Ref.~\cite{BenderBrodyJones2002}, and the coalescence of both eigenvectors at an exceptional point,
+with its Jordan form, is worked out in Eqs.~(6)--(11) of Ref.~\cite{Heiss2012}. The secular determinant is
 computed by \thm{ptBloch\_secular\_det}, so the eigenvalues are $\pm\sqrt{1-g^2}$. The transition is
-stated as a sharp biconditional, \thm{pt\_symmetric\_real\_spectrum\_iff}: a real eigenvalue exists
-\emph{if and only if} $g^2 \le 1$. Both directions carry content.
+stated as a biconditional, \thm{pt\_symmetric\_real\_spectrum\_iff}: a real eigenvalue exists
+\emph{if and only if} $g^2 \le 1$.
 
 At the critical point the interesting claim is not that the splitting vanishes but that the matrix is
-\emph{defective}. Establishing that ordinarily invokes a Jordan normal form, which Mathlib does not
-have. We avoid it: \thm{ptBlochEP\_nilpotent} gives a vanishing square, hence algebraic multiplicity
+\emph{defective}. No Jordan decomposition is needed: \thm{ptBlochEP\_nilpotent} gives a vanishing square, hence algebraic multiplicity
 two; \thm{ptBlochEP\_eigenvector} exhibits an eigenvector and \thm{ptBlochEP\_kernel\_line} shows
 every null vector lies on the line it spans, hence geometric multiplicity one; and
 \thm{ptBlochEP\_not\_eigenvector} confirms a second candidate is not an eigenvector. The conjunction
 is \thm{exceptional\_point\_defective}, and \thm{ep\_order\_two} records the characteristic
-polynomial there. Computing the two eigenspaces explicitly is arguably a stronger certificate than a
-Jordan decomposition would be, since it exhibits the defect rather than asserting it.
+polynomial there. Mathlib has no Jordan normal form at our revision;
+Isabelle/HOL has one~\cite{ThiemannYamada2015}, and a \Lean{} formalization of larger
+$\mathcal{PT}$-symmetric chains exhibits explicit Jordan blocks at their exceptional
+points~\cite{FormalPapers2026}.
 
-Approach to the exceptional point is quantified by \thm{ep\_proximity\_enclosure}, which bounds
-\thm{eigenvalueSplitting} on a neighbourhood, with \thm{ep\_splitting\_at\_ep} giving exact vanishing
-at the critical point.
+The function \thm{eigenvalueSplitting}, defined as $2\sqrt{1-g^2}$ to match the separation of the
+two eigenvalues above, is at most $1/5$ for $99/100\le g^2\le1$ (\thm{ep\_proximity\_enclosure}) and
+vanishes at $g=1$ (\thm{ep\_splitting\_at\_ep}). These bound the function; the identification with
+the eigenvalue difference is read off the secular determinant and is not a separate theorem.
 
 We note a scope limitation plainly: despite the module name \texttt{NonHermitianWinding}, the
-non-Hermitian winding number and skin effect are \emph{deferred}. What that module contains is the
+non-Hermitian winding number and skin effect are not formalized. What that module contains is the
 eigenvalue-splitting analysis above.
 
 \section{Algebraic effective-medium bounds}
@@ -283,32 +287,27 @@ The bound we actually prove is the elementary \emph{constituent} bracket
 $\varepsilon_h \le \varepsilon_{\rm eff} \le \varepsilon_i$
 (\thm{effectiveMedium\_constituent\_bounds}), for a physical composite
 $0 < \varepsilon_h \le \varepsilon_i$ at fill fraction $0 \le f \le 1$, and the ordering
-hypothesis is load-bearing rather than a relabeling, since Maxwell--Garnett is not symmetric under
+hypothesis is needed, since Maxwell--Garnett is not symmetric under
 exchanging host and inclusion. Away from the degenerate endpoints the bracket is \emph{strict}:
 \thm{effectiveMedium\_constituent\_bounds\_strict} gives
 $\varepsilon_h < \varepsilon_{\rm eff} < \varepsilon_i$ whenever
 $\varepsilon_h < \varepsilon_i$ and $0 < f < 1$, so neither constituent bound is attained on a
-genuinely mixed two-phase composite. The worked instance
-\thm{effectiveMedium\_hashinShtrikman\_enclosure} at
-$(\varepsilon_h, \varepsilon_i, f) = (1, 4, \tfrac12)$ gives exactly $2$, and
+genuinely mixed two-phase composite. At
+$(\varepsilon_h, \varepsilon_i, f) = (1, 4, \tfrac12)$ the value is exactly $2$, and
 \thm{effectiveMedium\_worked\_point\_strict} places it strictly inside $[1,4]$ by instantiating the
 general theorem rather than by re-deriving order facts from the value.
 
-The naming needs care, because two distinct sharper families sit above this one. The
+Two sharper families sit above this one. The
 Wiener bounds~\cite{Milton2002} are the harmonic and arithmetic means of the phases, and the
 Hashin--Shtrikman bounds~\cite{HashinShtrikman1962} are tighter still. At the worked point the
 constituent bracket is $[1,4]$ while the Wiener bracket, computed from the definition as the
 harmonic and arithmetic means at $(1, 4, \tfrac12)$, is $[1.6, 2.5]$, so our lower bound sits
-strictly below Wiener's and the theorem entails neither family. Neither is formalized here, and the
-declaration's historical name should not be read as a claim to have proved the Hashin--Shtrikman
-bound. The Lean module states this scope explicitly in its header and in the theorem's own
-docstring.
+strictly below Wiener's and the theorem entails neither family. Neither is formalized here.
 
-For elastic moduli we ship \thm{voigtModulus}~\cite{Voigt1889} and
+For elastic moduli we define \thm{voigtModulus}~\cite{Voigt1889} and
 \thm{reussModulus}~\cite{Reuss1929} with the ordering chain
 \thm{effectiveModuli\_enclosure}, $M_1 \le M_{\rm R} \le M_{\rm V} \le M_2$ \emph{for
-$0 < M_1 \le M_2$ at fill fraction $0 \le f \le 1$}. Those hypotheses are load-bearing rather
-than a relabeling, exactly as in the electromagnetic paragraph above: at
+$0 < M_1 \le M_2$ at fill fraction $0 \le f \le 1$}. Those hypotheses are needed, as in the electromagnetic case: at
 $(M_1, M_2, f) = (4, 1, \tfrac12)$ the harmonic average is $M_{\rm R} = 1.6$, so the first link
 would read $4 \le 1.6$ and the chain is false.
 This is an
@@ -322,31 +321,27 @@ under the same hypotheses,
 \begin{equation}
 M_{\rm V} - M_{\rm R} \;=\; \frac{f(1-f)(M_1-M_2)^2}{(1-f)M_2 + fM_1},
 \end{equation}
-rather than only as the inequality $M_{\rm V} \ge M_{\rm R}$, which was all that was formalized
-at the time the module header already asserted the exact identity.
+which sharpens the inequality $M_{\rm V} \ge M_{\rm R}$.
 
 \paragraph{Route disclosure.} This section is deliberately \emph{algebraic}. The analytic route (two-scale convergence and periodic homogenization) was not attempted. Mathlib carries Sobolev
 inequalities but no two-scale convergence, and PhysLib's optics directory is by its own docstring a
-placeholder. Two-scale convergence is, to our knowledge, formalized in \emph{no} proof assistant, so
-this is a choice between two equally unformalized routes in which the algebraic one was tractable, not the avoidance of an existing formalization. The
-nearest substrate an analytic route would need is the Lax--Milgram theorem, for which a detailed
+placeholder. We did not find two-scale convergence formalized elsewhere. The
+nearest existing result an analytic route would need is the Lax--Milgram theorem, for which a detailed
 proof prepared for Coq formalization is available~\cite{BoldoLaxMilgram2016} and a Coq development
 followed.
 
-\section{Graphene and a concrete Chern witness}
+\section{Graphene and the Haldane model}
 \label{sec:graphene}
 
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/d11_fig3_haldane_chern.png}
 \caption{Left: Dirac-point gaps at the two cones, which acquire opposite masses; the analytic
-inversion window $|m| < 3\sqrt{3}$ is shaded. Right: the certified lattice Chern number at
-$t = t_2 = 1$, $\varphi = \pi/2$ on a $4\times4$ torus. The point $m = 5$ lies \emph{inside} the
-analytic window yet reads $C = 0$: mass inversion is \emph{not sufficient} at fixed grid size, which
-is the half that is theorem-backed (\thm{haldane\_massInversion\_not\_sufficient\_at\_N4}).
-Necessity is \emph{not} certified (it rests on the single sample $m = 6$), so the figure
-makes no necessity claim at all. The flip location $\approx 3.3177$ is computed by
-\texttt{haldane\_flip\_location}, a bisection on the ported invariant, and is labelled in the figure
-as numerical rather than certified.}
+inversion window $|m| < 3\sqrt{3}$ is shaded. Right: proved values at
+$t = t_2 = 1$, $\varphi = \pi/2$. Diamonds are the lattice value on a $4\times4$ grid and open circles
+the continuum Chern number (Table~\ref{tab:haldane}). At $m = 5$, \emph{inside} the window, the grid
+gives $0$ (\thm{haldane\_massInversion\_not\_sufficient\_at\_N4}) and the continuum value is $-1$
+(\thm{haldanePauliChern\_five}); at $m=1$ and $m=6$ the two agree. The flip of the $4\times4$ value near $m = 3.3177$ is a
+numerical bisection (\texttt{haldane\_flip\_location}), not a certified one.}
 \label{fig:haldane}
 \end{figure*}
 
@@ -362,8 +357,8 @@ reciprocal-lattice translate of the other.
 The generality question (which coordinate charts are admissible) is answered by
 \thm{isHoneycombChart\_of\_neighbours}: the honeycomb's own neighbour geometry \emph{forces} the
 chart, with \thm{chart\_len\_sq\_of\_neighbours} fixing the primitive-vector length in terms of the
-carbon--carbon distance. Section~\ref{sec:refutations} explains why this is stated as a forcing
-result rather than an invariance result.
+carbon--carbon distance. Section~\ref{sec:refutations} explains why the statement
+takes this form.
 
 \subsection{Dirac expansion with a global remainder}
 
@@ -375,9 +370,10 @@ and linearized band norms globally.
 
 Isotropy is a theorem, and a chart-specific one: \thm{quadForm\_of\_chart} identifies the quadratic
 form with an isotropic one only for an admissible honeycomb chart. The slope is
-\thm{dispersion\_slope\_of\_neighbours}, and \thm{dispersion\_slope\_eq\_hbar\_fermiVelocity}
-delivers the linear dispersion with \thm{fermiVelocity} left parametrized rather than carrying a
-baked-in unit convention. We also record where linearity \emph{fails}:
+\thm{dispersion\_slope\_of\_neighbours}: the linear form is isotropic with slope $\tfrac32ta$ for
+hopping $t$ and neighbour distance $a$. \thm{dispersion\_slope\_eq\_hbar\_fermiVelocity} rewrites
+that slope as $\hbar v_F$ with $v_F := 3ta/(2\hbar)$ by definition, so it restates the slope and does
+not derive a velocity. We also record where linearity \emph{fails}:
 \thm{dispersion\_linear\_not\_exact} exhibits a point at which the linear form and the exact
 structure factor differ.
 
@@ -385,7 +381,7 @@ Adding a Semenoff mass gives \thm{gappedHoneycombD}, with the Dirac-point gap ex
 absolute mass (\thm{gapped\_dirac\_gap\_eq}), shown to be the model minimum by
 \thm{gapped\_gap\_ge\_dirac} with its exact minimizer set \thm{gapped\_gap\_eq\_dirac\_iff}.
 
-\subsection{The Haldane witness}
+\subsection{The Haldane model on a $4\times4$ grid}
 
 The Haldane model~\cite{Haldane1988} adds a next-nearest-neighbour complex hopping, formalized via
 \thm{haldaneNNN} and bridged to the physical neighbour sum by \thm{haldaneNNN\_eq\_nnnSum}. Because
@@ -394,45 +390,96 @@ The Haldane model~\cite{Haldane1988} adds a next-nearest-neighbour complex hoppi
 \thm{haldane\_mass\_inversion\_iff}.
 
 Sampling on a $4\times4$ torus and feeding the result through the machinery of
-Section~\ref{sec:lattice} yields the bundle's headline result: the lattice Chern number of the
-Haldane frame is $-1$, formalized as \thm{haldaneFrame\_latticeChern\_eq\_neg\_one} at parameters
+Section~\ref{sec:lattice} gives a lattice Chern number of $-1$, formalized as \thm{haldaneFrame\_latticeChern\_eq\_neg\_one} at parameters
 $t = t_2 = 1$, $\varphi = \pi/2$, $m = 1$. The sign follows from our orientation convention
 (\thm{latticeChern} is defined with a leading minus sign) and flips under $\varphi \mapsto -\varphi$;
-we state the parameter point explicitly because the result is a certificate at that point, not a
-general classification. That the value is a property of the sampled band rather than of our
+the result is a value on this grid at this parameter point, not a
+classification. That the value is a property of the sampled band rather than of our
 particular gauge representative is \thm{haldaneFrame\_latticeChern\_gauge\_independent}, which is a
 direct call to \thm{blochLatticeChern\_rephase}.
 
-Nothing in the adapter layer was rebuilt for this: \thm{blochFrameOfD} constructs the frame,
+\thm{blochFrameOfD} constructs the frame,
 \thm{linkOfFrame} and \thm{blochLatticeChern} turn it into link data, and the argument-sector lemmas
 (\thm{arg\_cell\_A} and its companions) place each raw curl in its window by radical-free real and
-imaginary comparisons. The admissibility obligations are discharged explicitly and are not
-formalities: \thm{haldane1\_pos} checks the north-pole condition at all sixteen vertices, and
+imaginary comparisons. The two frame conditions are checked point by point: \thm{haldane1\_pos} checks the north-pole condition at all sixteen vertices, and
 \thm{haldane1\_link\_ne} checks that all thirty-two nearest-neighbour overlaps are nonzero.
 
-The companion values are as important as the headline.
-\thm{haldane\_trivial\_phase\_chern\_zero} gives $C = 0$ at $m = 6$, outside the analytic window. And
-\thm{haldane\_massInversion\_not\_sufficient\_at\_N4} gives $C = 0$ at $m = 5$, which is \emph{inside} the window $|m| < 3\sqrt{3} \approx 5.196$ (\thm{haldane\_window\_bounds}). At this
-grid size the invariant flips \emph{numerically} near $|m| \approx 3.3177$: a bisection on a Python port of the same FHS construction (\texttt{haldane\_lattice\_chern},
-\texttt{haldane\_flip\_location} in \texttt{formulas.py}, pinned against the three Lean-certified
-masses by regression test), with no Lean backing for the crossing itself, so on roughly a third of
-the analytic window
-the masses have inverted while the $4\times4$ invariant still reads zero (Fig.~\ref{fig:haldane}).
-Section~\ref{sec:refutations} records what we did about that.
+At $m = 6$, outside the analytic window $|m| < 3\sqrt{3} \approx 5.196$
+(\thm{haldane\_window\_bounds}), \thm{haldane\_trivial\_phase\_chern\_zero} gives $C = 0$. At
+$m = 5$, inside it, \thm{haldane\_massInversion\_not\_sufficient\_at\_N4} also gives $C = 0$. A Python
+port of the construction (\texttt{haldane\_lattice\_chern}, checked against the three certified
+masses) places the flip of the $4\times4$ value near $|m| \approx 3.3177$; that number is numerical.
+So for a third of the window the Dirac masses have inverted and the $4\times4$ value is still zero.
+The next subsection shows which of the two is the invariant of the band.
 
-Independently, the Berry phase around a cone is exact rather than enclosed:
+\subsection{From the grid to the continuum}
+\label{sec:continuum}
+
+Write $d(\theta)$ for the Pauli field of the Haldane Hamiltonian at $t=t_2=1$, $\varphi=\pi/2$ and
+mass $m$, in the chart $\theta\in(0,2\pi]^2$. The continuum Chern number of its lower band is
+\begin{equation}
+C(m) = -\frac{1}{4\pi}\int_{(0,2\pi]^2}
+\frac{d\cdot(\partial_1 d\times\partial_2 d)}{|d|^3}\,d^2\theta ,
+\label{eq:pauli}
+\end{equation}
+formalized as \thm{haldanePauliChern}. The sign matches the lattice convention: links are
+$\arg\langle u(k)|u(k+\hat\mu)\rangle$, plaquettes run counterclockwise, and the band is the lower
+one. The usual Berry connection $i\langle u|\partial u\rangle$ gives the opposite sign.
+
+\begin{table}[b]
+\caption{Certified values for the Haldane model at $t=t_2=1$, $\varphi=\pi/2$. ``Mesh'' is a grid
+on which the lattice value is proved equal to $C(m)$ for every lower-band frame. The last column is
+the value on the $4\times4$ grid. Every entry is a theorem.}
+\label{tab:haldane}
+\input{tables/haldane_chern.tex}
+\end{table}
+
+At each of the three masses we prove that $d$ vanishes nowhere on the chart
+(\thm{haldaneD\_one\_ne\_zero} and its companions at five and six), so the band is gapped and
+Eq.~\eqref{eq:pauli} is meaningful; the value of the integral (\thm{haldanePauliChern\_one},
+\thm{haldanePauliChern\_five}, \thm{haldanePauliChern\_six}); and its equality with the lattice
+value on the mesh in Table~\ref{tab:haldane} (\thm{haldane\_lattice\_eq\_continuum\_one} and
+companions). The equality holds for \emph{every} lower-band frame that samples $d$ on that mesh,
+whatever its phases, and such frames exist (\thm{exists\_haldaneFrame\_one} and companions).
+
+\paragraph{How a mesh is certified.} The unit vector $-d/|d|$, the Bloch vector of the lower
+band, maps each grid cell to the sphere. If the whole cell lands in one open hemisphere, the curvature integral over it equals the
+signed area of the two geodesic triangles spanned by its corners, up to boundary terms that cancel
+around the torus. If in addition no plaquette phase crosses the branch cut, those areas are twice the
+plaquette phases, and the sum over cells is the lattice integer
+(\thm{haldaneAnalyticChern\_eq\_fhs}). Both conditions become rational inequalities, one for each
+cell and one for each triangle. A mesh of side $n$ uses only the $2n$ phases $k\pi/n$, so every sine
+and cosine is enclosed once. The witnessing tables of integers are computed outside \Lean{} and are
+not trusted: the kernel evaluates the inequalities with \texttt{decide}, and
+\thm{HaldaneMeshTables.Accepted.analyticChern\_eq} turns accepted tables into the equality. We do not
+claim that the meshes in Table~\ref{tab:haldane} are the smallest possible, only that they suffice.
+
+\paragraph{A coarse grid that fails.} \thm{haldane\_four\_grid\_ne\_continuum\_five} combines three
+facts at $m=5$: the band is gapped everywhere, the $4\times4$ frame samples it, and the lattice value
+differs from $C(5)$. The usual check on the link data does not signal the error. In the explicit
+frame every link phase is below $\pi/4$ in absolute value (\thm{haldane5\_link\_narrow}), so every
+gauge-invariant plaquette phase is below $\pi$ in absolute value and the
+admissibility condition of the source holds on the sampled data; numerically the largest plaquette
+phase is $0.42$ and the smallest overlap is $0.87$. The curvature is concentrated near the Dirac point
+whose mass is $5-3\sqrt3\approx-0.20$, and the grid steps over it. That coarse grids can fail is
+well known. For a square zone and a field strength spread evenly over it, the source estimates
+the critical side as being of order $\sqrt{2|C|}$ [Eq.~(15) of
+Ref.~\cite{FukuiHatsugaiSuzuki2005}]; the $4\times4$ grid is finer than that and still fails, because
+here the curvature is concentrated. The theorem supplies a case with both values proved. At $m=1$ and $m=6$ the $4\times4$ value is correct
+(\thm{haldane\_four\_grid\_eq\_continuum\_one}, \thm{haldane\_four\_grid\_eq\_continuum\_six}), which
+is why agreement at a few parameter points is not evidence for a grid.
+
+\paragraph{Berry phase of a cone.} The Berry phase around a Dirac cone is exact rather than enclosed:
 \thm{coneBerryPhase\_pi} gives $\pi$ for the diamond loop, with \thm{coneWinding\_two\_pi} recording
 increments summing to $2\pi$, against the contrast pair \thm{flatLoopBerryPhase\_zero} and
-\thm{flatWinding\_zero} for a loop enclosing no degeneracy. The honest limitation, stated in the
-source: the increments are certified non-marginal (each keeps a margin from the branch cut, \thm{coneWinding\_increments\_off\_branch\_cut}) but not certified alias-free.
+\thm{flatWinding\_zero} for a loop enclosing no degeneracy. The increments are certified non-marginal (each keeps a margin from the branch cut, \thm{coneWinding\_increments\_off\_branch\_cut}) but not certified alias-free.
 
 \subsection{Bilayer graphene}
 
-The Bernal-stacked bilayer required Mathlib-grade infrastructure: \thm{det\_fin\_four}, since Mathlib
-ships determinant expansions only through \texttt{Matrix.det\_fin\_three}. With it, \thm{bernal\_det\_eq}
+The Bernal-stacked bilayer uses a $4\times4$ determinant expansion, \thm{det\_fin\_four}; Mathlib
+stops at \texttt{Matrix.det\_fin\_three}. With it, \thm{bernal\_det\_eq}
 collapses the $4\times4$ secular determinant to a single real quadratic, and
-\thm{bernal\_eigenvector\_iff} confirms its roots are genuine Bloch eigenvectors. The results split by bias, and the
-split is load-bearing rather than presentational: the three regimes below do not chain into a
+\thm{bernal\_eigenvector\_iff} confirms its roots are genuine Bloch eigenvectors. The results split by bias, and the three regimes below do not chain into a
 single unconditional statement. \emph{At zero bias} ($u = 0$): the chirality relation
 \thm{bernal\_chirality\_two} is exact and the low-energy behaviour is bracketed globally by
 \thm{bernal\_lowRoot\_enclosure}. \emph{At nonzero bias} ($u \neq 0$, a hypothesis
@@ -443,133 +490,132 @@ $E^2 = 1/8$ sits strictly below the Dirac-point value $u^2 = 1/4$. \emph{For gen
 least element (\thm{bernal\_halfGapSq\_isLeast}) matching the standard form
 (\thm{bernal\_fullGapSq\_eq}). No single operating point carries all five.
 
-\section{Two refutations}
+\section{Two cautions about model identification}
 \label{sec:refutations}
 
-Two of this bundle's results are negative, and both are registered as machine-enforced no-gos in the
-project's kernel no-go registry, each backed by a refutation theorem rather than by prose.
+\paragraph{The structure-factor formula belongs to one chart.} The set of Dirac points does not
+depend on coordinates, but the formula $f(\theta)=1+e^{i\theta_1}+e^{i\theta_2}$ does. Any two
+primitive-vector pairs differ by an element of $GL_2(\mathbb{Z})$, and it is tempting to keep the
+formula and change the pair. \thm{structureFactor\_zero\_set\_not\_shear\_invariant} shows what goes
+wrong: $f$ vanishes at a Dirac point and not at its image under a shear, because in the sheared chart
+the three terms no longer label the three nearest neighbours. Correspondingly, the sheared pair is not
+a honeycomb chart (\thm{not\_isHoneycombChart\_shear}), and
+\thm{isHoneycombChart\_of\_neighbours} derives the admissible chart from the neighbour geometry.
 
-\paragraph{The zero set is not $GL_2(\mathbb{Z})$-invariant.} It is tempting to state honeycomb
-results for an arbitrary primitive-vector pair, since any two primitive pairs differ by an element of
-$GL_2(\mathbb{Z})$. That is false at the level we needed:
-\thm{structureFactor\_zero\_set\_not\_shear\_invariant} exhibits a shear under which the zero set of
-the structure factor is not preserved, and \thm{not\_isHoneycombChart\_shear} confirms the sheared
-chart is inadmissible. This is why Section~\ref{sec:graphene} states a \emph{forcing} result rather
-than an invariance result: the correct generality is that the physical neighbour geometry determines
-the chart, not that any chart will do.
+\paragraph{A determinant test does not identify a bilayer model.} Conjugating one off-diagonal block
+of the Bernal Hamiltonian gives a different Hermitian matrix with the same characteristic polynomial
+(\thm{bernal\_spectrum\_not\_determine\_model}). That distinct matrices can share a spectrum is
+elementary; $\mathrm{diag}(1,2)$ and $\mathrm{diag}(2,1)$ do. The useful content is which test
+separates these two. An eigenvector of the Bernal model at zero bias satisfies a relation between
+sublattice amplitudes with coefficient $f^2$ (\thm{bernal\_chirality\_two}); for the conjugated model
+the same relation has coefficient $|f|^2$ (\thm{bernalSwapped\_chirality\_zero}). The first winds
+twice around a Dirac point and the second does not wind. Energies, gaps and secular determinants
+agree for the two models, so no check built from them can tell which one has been formalized, while
+the phase-sensitive relation can. A formalized multi-band model should therefore be checked against at
+least one eigenvector-level relation from the literature.
 
-\paragraph{The spectrum does not determine a multi-band model.} Our first bilayer Hamiltonian
-carried a conjugated off-diagonal block: the wrong model. It passed every gate we had: the
-determinant identity, the gap theorem, the enclosure, kernel purity, the \texttt{sorry} count and the
-full validation suite. What exposed it was an eigenvector-level quantity.
-\thm{bernal\_chirality\_two} gives the exact chirality relation for the correct model, while
-\thm{bernalSwapped\_chirality\_zero} shows the conjugated variant is phase-blind. The standalone
-refutation \thm{bernal\_spectrum\_not\_determine\_model} then certifies, as a four-way conjunction,
-that the swapped model is Hermitian at all parameters, that the two secular determinants agree at
-all parameters, that the two Hamiltonians are nonetheless distinct at $f = i$, and that
-$i^2 \neq i\,\bar{\imath}$, the last being the arithmetic fact that separates the chirality
-coefficients $f^2$ and $f\bar{f}$ which the spectrum cannot see.
+\paragraph{Mass inversion and the $4\times4$ value.} The lattice Chern number at fixed grid size is
+not nonzero exactly where the Dirac masses invert:
+\thm{haldane\_massInversion\_not\_sufficient\_at\_N4} is a counterexample. By
+Section~\ref{sec:continuum} the discrepancy at that point lies with the grid and not with the
+mass-inversion criterion, whose prediction $C(5)=-1$ is correct.
 
-We regard this as the bundle's most transferable result, and it has changed our standing practice:
-for any multi-band Hamiltonian, ship at least one eigenvector-level invariant (a winding number, a Berry phase, a chirality relation) verified against the primary source. A determinant-level gate
-cannot certify that a model has been correctly identified, and ours did not.
-
-\paragraph{A classification this corpus does not make.} This corpus does not assert that the lattice
-Chern number is nonzero exactly where the Dirac masses invert, for two independent reasons. It is
-false at fixed grid size, as \thm{haldane\_massInversion\_not\_sufficient\_at\_N4} shows directly; and,
-phrased that way, the claim would carry no content beyond its own hypotheses. The standing rule this
-produces: no statement in this corpus may be phrased as holding ``exactly where the masses invert''
-at a fixed grid size.
-
-\section{Scope, deferrals and prior art}
+\section{Scope and related formal work}
 \label{sec:scope}
 
-\paragraph{What is deferred, and not shipped conditionally.} Berry curvature is not formalized here:
-neither a Berry connection nor a Berry curvature occurs anywhere in this development. The
-band-theoretic bulk--boundary correspondence is likewise absent from this bundle: not shipped conditionally on a disclosed hypothesis, but simply not undertaken. (A carve-out symmetric with the
-\texttt{ChernBridge} one below: this group's tree does contain categorical bulk--boundary objects in
-its SymTFT modules. They are a different construct (an algebraic condensation statement, not a band-theoretic edge-mode count), and we name them rather than let the absence claim stand
-unqualified against our own tree.) The continuum invariant is deferred on the infrastructure
-grounds set out in Section~\ref{sec:intro}. This thread does not include Berry curvature or a
-conditional bulk--boundary result. What we claim is the finite-lattice FHS invariant and its gauge
-invariance, and the source itself disclaims equality to any continuum first Chern class.
+\paragraph{Scope.} The equality of lattice and continuum values is proved at three parameter points
+of one model. We do not prove $C(m)$ on the whole window $|m|<3\sqrt3$, a general bound on
+the mesh a band requires, or minimality of the meshes used. The continuum invariant is the integral in
+Eq.~\eqref{eq:pauli}; it is not identified here with the first Chern class of a vector bundle. The
+band-theoretic bulk--boundary correspondence is not treated. The categorical bulk--boundary
+statements elsewhere in this project concern algebraic condensation and are a different subject.
 
-A further discretization caveat: grids whose size is divisible by three are inadmissible, because
-they sample the Dirac points where the $d$-vector is purely longitudinal and the gauge representative
-degenerates. This is a real constraint on which grids may be used, not a cosmetic one.
+The explicit eigenvector \thm{lbVec} is singular where $d$ points along the negative third axis. For
+$|m|<3\sqrt3$ that happens at a Dirac point, which grids of side divisible by three sample, so the
+single-gauge frame \thm{blochFrameOfD} is unavailable on them. This limits that formula and not the
+grid: the frames in Table~\ref{tab:haldane} on $6\times6$ and $18\times18$ meshes are built from the
+projector instead.
 
-\paragraph{Novelty, with carve-outs.} We are aware of no \emph{prior} formalization, in any proof
-assistant, of a Chern number or a Chern class \emph{of a vector bundle} (the topological invariant), nor of an acoustic or phononic band structure, an exceptional point, a
-$\mathcal{PT}$ transition, a Maxwell--Garnett constituent enclosure, a Wiener or
-Hashin--Shtrikman-type effective-medium bound, a honeycomb band structure, or the Haldane model.
-(Stated in the past tense deliberately: the present paper formalizes six of these eight (the acoustic band structure, the exceptional point, the $\mathcal{PT}$ transition, the Maxwell--Garnett enclosure, the honeycomb band structure and the Haldane model), so a present-tense
-universal negative would be self-refuting. Two of the eight
-are \emph{not} delivered here and are listed for the absence claim only: the vector-bundle Chern class
-(Section~\ref{sec:lattice}'s invariant is the Fukui--Hatsugai--Suzuki lattice quantity, not proved
-equal to it) and the Wiener/Hashin--Shtrikman families, which Section~\ref{sec:effmedium} states
-explicitly are not formalized in this development.) One carve-out is our own: this group's \texttt{ChernBridge} module defines a categorical
-Chebyshev \emph{marker} that a companion bundle describes in Chern language. It is a different
-object from the Bloch-band invariant reported here (an algebraic marker, not an integral of curvature over a bundle), and we flag it rather than let the absence claim stand unqualified
-against our own tree. The Mathlib statements are pinned to revision \texttt{81a5d257} and were
-verified by direct inspection of that checkout rather than from documentation; every occurrence of
-the string \texttt{Chern} in Mathlib is in fact \texttt{Chernoff}. Every PhysLib claim in this paper is
-likewise pinned, to revision \texttt{c4843367}, and verified against that checkout. Four carve-outs
-are mandatory.
+\paragraph{Existing formal work on Chern numbers.} The nearest results we know are all in \Lean{}.
+\begin{itemize}
+\item The \texttt{lean\_dft} library of the GitHub author \texttt{hyllios} proves
+(file \texttt{QM/Finite/Topology/Chern/Grid.lean}, logged 15 December 2026) that for any continuously differentiable
+periodic rank-one projector the curvature integral is an integer and the FHS number equals it on all
+sufficiently fine square grids~\cite{LeanDFT2026}. This is the general form of the agreement in
+Section~\ref{sec:continuum} and covers far more bands than we do. Its threshold is existential, so it
+does not say whether a particular grid suffices.
+\item The formal-papers collection of Google DeepMind contains a formalization of
+Ref.~\cite{DrouotZhu2024} that evaluates the Berry-curvature integral of the Haldane model at zero
+staggered mass, for every second-neighbour amplitude in $(0,1]$, and obtains bulk Hall conductance
+$-1$~\cite{FormalPapers2026}. It also formalizes a topological invariant of multilayer Haldane
+models~\cite{Wu2023}. A Haldane Chern number of $-1$ is therefore not new here; ours are at nonzero
+staggered mass and are obtained from a lattice certificate.
+\item Integer Hall conductance for general periodic projectors is proved in
+Ref.~\cite{KuprelQuantum2026}; a continuum Chern number of $-1$ for a chiral tensor-network state is
+in Ref.~\cite{TNLean2026}; and Ref.~\cite{Purelib2026} contains exact lattice Chern numbers and an
+algebraic two-band bulk--boundary statement.
+\item Chern classes of vector bundles are available in Tau~Ceti~\cite{TauCeti2026}, and first Chern
+numbers with a Chern--Weil formula for circle bundles over surfaces in
+Ref.~\cite{FormalSymplectic2026}.
+\end{itemize}
+We know these developments from their public sources and documentation and have not rebuilt them. In
+the same sources we did not find a certificate that a \emph{specified} grid gives the continuum
+Chern number of a specified model, or a proof that a specified grid does not. That is the outcome of
+keyword searches of public repositories and the literature in December 2026. It is not evidence
+that no such result exists, and we make no claim of priority.
 
-First, PhysLib does formalize a tight-binding chain, but a one-dimensional, single-band, gapless
-one whose Brillouin zone is a real interval, with no multi-band Bloch matrix, no gap, no Berry
-quantity and no topological invariant. Second, Cubical Agda has independently formalized synthetic
+\paragraph{Existing formal work on the other models.} The remaining sections also have formal
+neighbours. The formal-papers collection includes mass--spring and resonant phononic
+chains with band gaps, $\mathcal{PT}$-symmetric chains with exceptional points, Maxwell--Garnett and
+Hashin--Shtrikman coated-inclusion formulas, and honeycomb tight-binding with its Dirac points and
+edge states~\cite{FormalPapers2026}. We present ours as components of one checked library, not as
+first formalizations.
+
+The Mathlib and PhysLib statements in this paper refer to revisions \texttt{fc4f59e5} and
+\texttt{75b21373} and were checked by reading those sources. Four further points of contact follow.
+
+First, PhysLib formalizes a one-dimensional single-band tight-binding chain and, in its
+\texttt{PhyslibAlpha} library, Bloch's theorem for general hopping matrices, the spectrum of
+translation-invariant operators as a union over Bloch matrices, and the honeycomb crystal as a
+geometry. At this revision its module for topological band invariants is a placeholder. Second, Cubical Agda has independently formalized synthetic
 cohomology including cup products, the Gysin sequence, and the cohomology rings of the spheres, the
 torus, the Klein bottle, the real and complex projective \emph{planes}, and infinite real projective
-space~\cite{LjungstromMortberg2024}. That development's \S4.4 is ``The Thom isomorphism and the Gysin
-sequence'', and its Gysin map is stated as $(-)\smile e$ with $e$ constructed per fibration: the Euler class in substance, though the words ``Euler'' and ``Chern'' do not appear in it. Our
-claim is therefore narrower than ``the machinery is absent'': it is that no assistant
-\emph{defines the Chern classes of a vector bundle}, which is a different object from a
-per-fibration Euler class. That development does not contain the cohomology ring of
-$\mathbb{CP}^\infty$: its infinite projective space is the \emph{real} one, whose ring is the
-Stiefel--Whitney substrate $H^*(\mathbb{RP}^\infty;\mathbb{Z}/2)$, not the $\mathbb{Z}[c_1]$ from
-which Chern classes are defined, so the carve-out claims no more than the source supports. Third, Isabelle/HOL formalizes winding
-numbers, Cauchy indices and the argument principle~\cite{LiPaulson2018}, which is the nearest
-machinery to our non-Hermitian winding content and to any index-theoretic reading of bulk--boundary.
-Fourth, the Lax--Milgram theorem (the backbone of elliptic-PDE well-posedness and so of any analytic homogenization route) has a detailed proof prepared for Coq
+space~\cite{LjungstromMortberg2024}. Its Gysin map is a cup product with a class
+constructed for each fibration, which plays the role of an Euler class. Third, Isabelle/HOL formalizes winding
+numbers, Cauchy indices and the argument principle~\cite{LiPaulson2018}, the nearest machinery to a non-Hermitian winding
+number. Fourth, the Lax--Milgram theorem (the backbone of elliptic-PDE well-posedness and so of any analytic homogenization route) has a detailed proof prepared for Coq
 formalization~\cite{BoldoLaxMilgram2016}, with a Coq development following it. We also note the formal-proof energy-benchmarking work of Ugwuanyi
 \emph{et al.}~\cite{LeanLJ2025} as the nearest ``periodic lattice in Lean'' precedent, though it is
 not band theory.
 
-Two coverage limits bound these claims, and we state them rather than let a referee find them. The
-Isabelle Archive of Formal Proofs was not directly searchable during our survey, so our negative
-results for index theory, for defective-eigenvalue infrastructure, and for the
-exceptional-point / $\mathcal{PT}$ / non-Hermitian items of the list above should be read as probable
-rather than established. And for HOL4 and PVS our coverage is materially weaker than for Lean, Agda
-and Coq; for those two systems we say only that we are not aware of relevant work.
+Our searches covered \Lean{} most thoroughly. Coverage of Rocq, Agda and the Isabelle Archive of
+Formal Proofs was by keyword only, and HOL4 and PVS were covered least.
 
 \section{Conclusion}
 
-The five layers reported here share a method rather than a subject. In each, a construction that is ordinarily analytic (an integral of curvature, a spectral gap, a Jordan decomposition, a homogenization limit) was replaced by a discrete or algebraic certificate that a kernel can check
-outright, and in each case the replacement was strong enough to reach the physical conclusion. The
-lattice Chern number is an integer by construction rather than by a theorem; the band gap is a pair
-of rational inequalities with attained edges and a general falsifier; the exceptional point is a
-comparison of two explicitly computed eigenspaces; the effective-medium bounds are an ordering plus
-an exact gap.
+A lattice Chern number is an integer whether or not the grid resolves the band. We have proved, for
+the Haldane model at three masses, that a named grid gives the Chern number of the continuum band, and
+for one of those masses that a coarser grid gives a different integer while passing the admissibility
+check on its plaquette phases. The certificate behind these statements is a finite set of rational inequalities
+checked by the kernel, so the reader need not trust the program that proposed the grid. The general
+theorem of Ref.~\cite{LeanDFT2026} explains why such a grid must exist for a smooth gapped band, and
+the certificate says which one.
 
-What this buys, beyond the individual results, is that the certificates compose. The Haldane witness
-of Section~\ref{sec:graphene} is not a separate development but an instantiation of
-Section~\ref{sec:lattice}'s adapter at a named physical model, and it inherits gauge invariance by a
-one-line call. It also buys a discipline: the corpus contains no project-local axioms and no tracked
-hypotheses, so every statement here is unconditional given its explicit mathematical hypotheses, and
-the two results we could not obtain are recorded as deferred rather than dressed as conditional.
+Our certificate becomes more expensive as the gap closes: the mesh used grows from side $6$ at $m=1$ to side
+$18$ at $m=5$, where the smaller Dirac mass is about $0.2$. A proof that $C(m)$ is constant on each
+gapped interval would extend the three values, at these couplings, to every $m>-3\sqrt3$ other than the
+critical $m=3\sqrt3$, without finer meshes.
 
-The most useful thing we learned was negative. A wrong bilayer Hamiltonian passed every
-determinant-level gate we had, and was caught only by an eigenvector-level invariant. Formal
-verification certifies that a proof is correct; it does not certify that the object proved about is
-the intended one. Closing that second gap needs invariants that see more than the spectrum, and we
-now require one for every multi-band model we ship.
+The bilayer example carries a lesson that applies beyond band theory. A proof assistant certifies
+that a statement follows from its definitions; it does not certify that the definitions describe the
+intended model. Two bilayer Hamiltonians agree on every spectral quantity, and among the physical relations checked
+here only the phase-sensitive eigenvector relation tells them apart, so a formalized multi-band model should be tested against
+at least one such relation.
 
 \begin{acknowledgments}
-Formalization was carried out in \Lean{}~4 against Mathlib. We thank the Mathlib community for the
-underlying library. PhysLib is discussed in Sections~\ref{sec:phononic} and~\ref{sec:scope} as
-adjacent prior art, but no module in this bundle imports it: the complete import set is Mathlib
-plus intra-bundle dependencies.
+Formalization was carried out in \Lean{} against Mathlib. We thank the Mathlib community for the
+underlying library. PhysLib is discussed in Section~\ref{sec:scope} as related work and is not imported by the
+modules reported here.
 \end{acknowledgments}
 
 \begin{thebibliography}{99}
@@ -629,6 +675,47 @@ ACM CPP 2017, DOI:10.1145/3018610.3018625.)}
 \bibitem{LeanLJ2025} E.~D.~Ugwuanyi, C.~T.~Jones, J.~Velkey and T.~R.~Josephson,
 \emph{Benchmarking Energy Calculations Using Formal Proofs}, Mol. Phys. (2025). arXiv:2505.09095.
 DOI:10.1080/00268976.2025.2539421.
+
+\bibitem{LeanDFT2026} \texttt{hyllios}, \emph{lean\_dft: Density-functional theory in Lean} (software,
+2026), file \texttt{QM/Finite/Topology/Chern/Grid.lean}, commit \texttt{3f73d0f5}.
+\url{https://github.com/hyllios/lean_dft}.
+
+\bibitem{FormalPapers2026} Google DeepMind, \emph{Formal Papers} (Lean~4 formalizations, 2026).
+\url{https://github.com/google-deepmind/formal-papers}. Entries used here: arXiv:2311.00918 and
+arXiv:2302.00307 (Haldane models), arXiv:2202.02554 (exceptional points), arXiv:2206.02926
+(composites), arXiv:2211.09282 (honeycomb), arXiv:2401.06689 (phononic chains).
+
+\bibitem{DrouotZhu2024} A.~Drouot and X.~Zhu, \emph{Topological edge spectrum along curved
+interfaces}, Int. Math. Res. Not. (2024). arXiv:2311.00918. DOI:10.1093/imrn/rnae212.
+
+\bibitem{Wu2023} X.~Wu, \emph{Topological invariant of multilayer Haldane models with irregular
+stackings}, J. Phys.: Condens. Matter (2023). arXiv:2302.00307. DOI:10.1088/1361-648X/acdbf6.
+
+\bibitem{KuprelQuantum2026} \texttt{Kuprel}, \emph{quantum} (software, 2026), files
+\texttt{lean/math/Hall*.lean}. \url{https://github.com/Kuprel/quantum}.
+
+\bibitem{TNLean2026} \texttt{LionSR}, \emph{TNLean: Tensor-network theory in Lean~4} (software, 2026), module on the
+chiral Gaussian projected entangled pair state. \url{https://github.com/LionSR/TNLean}.
+
+\bibitem{Purelib2026} \texttt{rdlnmrn}, \emph{purelib} (software, 2026), module
+\texttt{Topology/Chern}. \url{https://github.com/rdlnmrn/purelib}.
+
+\bibitem{TauCeti2026} The Tau~Ceti Project, \emph{Tau~Ceti: a Lean library downstream of Mathlib}
+(software, 2026). \url{https://github.com/TauCetiProject/TauCeti}.
+
+\bibitem{FormalSymplectic2026} Formal Commons, \emph{symplectic-geometry} (software, 2026).
+\url{https://github.com/FormalCommons/symplectic-geometry}.
+
+\bibitem{BenderBrodyJones2002} C.~M.~Bender, D.~C.~Brody and H.~F.~Jones, \emph{Complex Extension of
+Quantum Mechanics}, Phys. Rev. Lett. \textbf{89}, 270401 (2002); erratum \textbf{92}, 119902 (2004).
+arXiv:quant-ph/0208076. DOI:10.1103/PhysRevLett.89.270401.
+
+\bibitem{Heiss2012} W.~D.~Heiss, \emph{The physics of exceptional points}, J. Phys. A: Math. Theor.
+\textbf{45}, 444016 (2012). arXiv:1210.7536. DOI:10.1088/1751-8113/45/44/444016.
+
+\bibitem{ThiemannYamada2015} R.~Thiemann and A.~Yamada, \emph{Matrices, Jordan Normal Forms, and
+Spectral Radius Theory}, Archive of Formal Proofs (2015).
+\url{https://www.isa-afp.org/entries/Jordan_Normal_Form.html}.
 
 \end{thebibliography}
 

@@ -103,12 +103,12 @@
     },
     {
       "name": "SKEFTHawking.Phononic.band_gap_rational_enclosure",
-      "claims": "Abstract + §3 — the frequency gap certified by a rational inner bracket, discharged by norm_num with no floating-point arithmetic",
+      "claims": "§3 — the frequency gap certified by a rational inner bracket, discharged by norm_num with no floating-point arithmetic",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.NonHermitian.pt_symmetric_real_spectrum_iff",
-      "claims": "Abstract + §4 — sharp BICONDITIONAL PT transition: a real eigenvalue exists iff g^2 <= 1",
+      "claims": "§4 — sharp BICONDITIONAL PT transition: a real eigenvalue exists iff g^2 <= 1",
       "declared": "2026-08-07"
     },
     {
@@ -123,7 +123,7 @@
     },
     {
       "name": "SKEFTHawking.NonHermitian.ep_proximity_enclosure",
-      "claims": "§4 — approach to the exceptional point quantified: the eigenvalue splitting bounded on a neighbourhood",
+      "claims": "§4: the defined function 2 sqrt(1 - g^2) is at most 1/5 near g^2 = 1; no theorem identifies it with the eigenvalue difference",
       "declared": "2026-08-07"
     },
     {
@@ -148,17 +148,17 @@
     },
     {
       "name": "SKEFTHawking.Metamaterial.effectiveMedium_constituent_bounds_strict",
-      "claims": "Abstract + §5 — the bracket is STRICT on a genuinely mixed two-phase composite, so neither constituent bound is attained",
+      "claims": "§5 — the bracket is STRICT on a genuinely mixed two-phase composite, so neither constituent bound is attained",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.Metamaterial.effectiveMedium_hashinShtrikman_enclosure",
-      "claims": "§5 + Fig.4 — the worked instance at (1, 4, 1/2) gives exactly 2. NAME IS HISTORICAL: the draft states explicitly that neither the Wiener nor the Hashin-Shtrikman family is formalized here and that this theorem entails neither",
+      "claims": "§5 + Fig.3 — the worked instance at (1, 4, 1/2) gives exactly 2. NAME IS HISTORICAL: the draft states explicitly that neither the Wiener nor the Hashin-Shtrikman family is formalized here and that this theorem entails neither",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.Metamaterial.effectiveMedium_worked_point_strict",
-      "claims": "§5 + Fig.4 — the worked point placed strictly inside [1,4] by instantiating the general theorem rather than re-deriving order facts from the value",
+      "claims": "§5 + Fig.3 — the worked point placed strictly inside [1,4] by instantiating the general theorem rather than re-deriving order facts from the value",
       "declared": "2026-08-07"
     },
     {
@@ -208,7 +208,7 @@
     },
     {
       "name": "SKEFTHawking.GrapheneBand.dispersion_slope_eq_hbar_fermiVelocity",
-      "claims": "§6.2 — the linear dispersion, with the Fermi velocity left parametrized rather than carrying a baked-in unit convention",
+      "claims": "§6.2: the isotropic slope 3ta/2 rewritten as hbar times fermiVelocity, which is defined as 3ta/(2 hbar)",
       "declared": "2026-08-07"
     },
     {
@@ -258,7 +258,7 @@
     },
     {
       "name": "SKEFTHawking.GrapheneBand.haldaneFrame_latticeChern_eq_neg_one",
-      "claims": "ABSTRACT HEADLINE + §6.3 — C = -1 certified for a concrete Haldane model on a 4x4 torus at t = t2 = 1, phi = pi/2, m = 1. This is what makes the invariant non-vacuous",
+      "claims": "§6.3 + Table I: lattice value -1 on the 4x4 torus at t = t2 = 1, phi = pi/2, m = 1",
       "declared": "2026-08-07"
     },
     {
@@ -268,7 +268,7 @@
     },
     {
       "name": "SKEFTHawking.GrapheneBand.haldane_trivial_phase_chern_zero",
-      "claims": "§6.3 + Fig.3 — companion value: C = 0 at m = 6, outside the analytic window",
+      "claims": "§6.3 + Fig.4 — companion value: C = 0 at m = 6, outside the analytic window",
       "declared": "2026-08-07"
     },
     {
@@ -278,77 +278,77 @@
     },
     {
       "name": "SKEFTHawking.GrapheneBand.haldane_massInversion_not_sufficient_at_N4",
-      "claims": "§6.3 + §7 + Fig.3 — NEGATIVE, and the reason a prior classification theorem was deleted: at m = 5 the masses HAVE inverted (inside the window) and the 4x4 invariant still reads 0. Mass inversion is not sufficient at fixed grid size",
+      "claims": "§6.3 + §7 + Fig.4 — NEGATIVE, and the reason a prior classification theorem was deleted: at m = 5 the masses HAVE inverted (inside the window) and the 4x4 invariant still reads 0. Mass inversion is not sufficient at fixed grid size",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.coneBerryPhase_pi",
-      "claims": "§6.3 — the Berry phase around a cone is EXACTLY pi for the diamond loop, not enclosed",
+      "claims": "§6.4 — the Berry phase around a cone is EXACTLY pi for the diamond loop, not enclosed",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.coneWinding_two_pi",
-      "claims": "§6.3 — the winding increments sum to 2pi",
+      "claims": "§6.4 — the winding increments sum to 2pi",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.flatLoopBerryPhase_zero",
-      "claims": "§6.3 — contrast pair: zero Berry phase for a loop enclosing no degeneracy",
+      "claims": "§6.4 — contrast pair: zero Berry phase for a loop enclosing no degeneracy",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.flatWinding_zero",
-      "claims": "§6.3 — contrast pair: zero winding for that loop",
+      "claims": "§6.4 — contrast pair: zero winding for that loop",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.coneWinding_increments_off_branch_cut",
-      "claims": "§6.3 — the stated limitation, in positive form: the increments are certified non-marginal (each keeps a margin from the branch cut) though not certified alias-free",
+      "claims": "§6.4 — the stated limitation, in positive form: the increments are certified non-marginal (each keeps a margin from the branch cut) though not certified alias-free",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.det_fin_four",
-      "claims": "§6.4 — Mathlib-grade infrastructure built for this bundle: the 4x4 determinant expansion (Mathlib ships only through det_fin_three)",
+      "claims": "§6.5 — Mathlib-grade infrastructure built for this bundle: the 4x4 determinant expansion (Mathlib ships only through det_fin_three)",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_det_eq",
-      "claims": "§6.4 — the 4x4 Bernal secular determinant collapses to a single real quadratic",
+      "claims": "§6.5 — the 4x4 Bernal secular determinant collapses to a single real quadratic",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_eigenvector_iff",
-      "claims": "§6.4 — those roots are genuine Bloch eigenvectors",
+      "claims": "§6.5 — those roots are genuine Bloch eigenvectors",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_chirality_two",
-      "claims": "§6.4 + §7 — the exact chirality relation at ZERO bias; the eigenvector-level invariant that caught the wrong model and is now required for every multi-band model we ship",
+      "claims": "Abstract + §6.5 + §7: the exact chirality relation at ZERO bias; §7 recommends such an eigenvector-level check for any formalized multi-band model",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_lowRoot_enclosure",
-      "claims": "§6.4 — at ZERO bias, the low-energy behaviour bracketed globally",
+      "claims": "§6.5 — at ZERO bias, the low-energy behaviour bracketed globally",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_mexicanHat",
-      "claims": "§6.4 — at NONZERO bias (a hypothesis the theorem carries explicitly), the band minimum sits at finite momentum with the gap strictly below the applied bias",
+      "claims": "§6.5 — at NONZERO bias (a hypothesis the theorem carries explicitly), the band minimum sits at finite momentum with the gap strictly below the applied bias",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_halfGapSq_isLeast",
-      "claims": "§6.4 — for general bias, the field-induced gap is a genuine LEAST element",
+      "claims": "§6.5 — for general bias, the field-induced gap is a genuine LEAST element",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_fullGapSq_eq",
-      "claims": "§6.4 — that gap matches the standard closed form",
+      "claims": "§6.5 — that gap matches the standard closed form",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.structureFactor_zero_set_not_shear_invariant",
-      "claims": "Abstract + §7 — REFUTATION: the zero set of the honeycomb structure factor is NOT invariant under a general GL2(Z) chart change; an explicit shear breaks it",
+      "claims": "§7: the formula f = 1 + e^{i theta1} + e^{i theta2} vanishes at a Dirac point and not at its sheared image, so the formula belongs to one chart. It is not a statement about the physical zero set",
       "declared": "2026-08-07"
     },
     {
@@ -358,13 +358,88 @@
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernal_spectrum_not_determine_model",
-      "claims": "Abstract + §7 + Conclusion — REFUTATION, the bundle's most transferable result: a multi-band Hamiltonian is not determined by its spectrum. Four-way conjunction: the swapped model is Hermitian everywhere, the two secular determinants agree everywhere, the Hamiltonians are nonetheless distinct at f = i, and i^2 != i*conj(i)",
+      "claims": "Abstract + §7: conjugating one block of the Bernal Hamiltonian keeps the characteristic polynomial and changes the matrix. Isospectrality alone is elementary; the content is the pair bernal_chirality_two / bernalSwapped_chirality_zero",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.GrapheneBand.bernalSwapped_chirality_zero",
-      "claims": "§7 — the conjugated variant is phase-blind, which is what the chirality relation sees and the determinant cannot",
+      "claims": "Abstract + §7 — the conjugated variant is phase-blind, which is what the chirality relation sees and the determinant cannot",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldanePauliChern_one",
+      "claims": "Abstract + §6.4 + Table I: continuum Chern number -1 at m = 1",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldanePauliChern_five",
+      "claims": "Abstract + §6.4 + Table I + Fig.4: continuum Chern number -1 at m = 5",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldanePauliChern_six",
+      "claims": "Abstract + §6.4 + Table I: continuum Chern number 0 at m = 6",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldaneD_one_ne_zero",
+      "claims": "Abstract + §6.4: gap open on the whole chart at m = 1",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldaneD_five_ne_zero",
+      "claims": "Abstract + §6.4: gap open on the whole chart at m = 5",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldaneD_six_ne_zero",
+      "claims": "Abstract + §6.4: gap open on the whole chart at m = 6",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldane_lattice_eq_continuum_one",
+      "claims": "Abstract + §6.4 + Table I: lattice value equals the continuum value on the 6x6 mesh for every lower-band frame",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldane_lattice_eq_continuum_five",
+      "claims": "Abstract + §6.4 + Table I: the same on the 18x18 mesh at m = 5",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldane_lattice_eq_continuum_six",
+      "claims": "Abstract + §6.4 + Table I: the same on the 10x10 mesh at m = 6",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.exists_haldaneFrame_one",
+      "claims": "§6.4: frames sampling the field exist at m = 1, so the equality is not vacuous",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.exists_haldaneFrame_five",
+      "claims": "§6.4: the same at m = 5",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.exists_haldaneFrame_six",
+      "claims": "§6.4: the same at m = 6",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldane_four_grid_eq_continuum_one",
+      "claims": "§6.4 + Table I: the 4x4 value is the continuum one at m = 1",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldane_four_grid_eq_continuum_six",
+      "claims": "§6.4 + Table I: the 4x4 value is the continuum one at m = 6",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.TopologicalBand.haldane_four_grid_ne_continuum_five",
+      "claims": "Abstract + §6.4 + Table I: at m = 5 the band is gapped, the 4x4 frame samples it, and the lattice value differs from the continuum one",
+      "declared": "2026-12-27"
     }
   ],
   "tier": 1,
@@ -386,7 +461,7 @@
   "stage13_review_doc": null,
   "audit_log_path": "papers/D11/audit_log.jsonl",
   "supersession_ledger_anchor": "docs/review_finding_supersessions.json",
-  "notes": "First content-lift 2026-07-30. Stage 10 claims review GREEN (round 2): 0 FAIL across 169 sentences; reviewer independently reimplemented the FHS pipeline and confirmed C = -1 with the correct sign, and verified all 566 declarations kernel-pure. Stage 9 iterating on typeset legibility (rounds 1-2 reviewed standalone PNGs and missed that the figures printed at 2-3 pt; fixed by figure* at \\textwidth plus a font/width contract). SCOPE: thread (i) is finite-lattice FHS Chern only — Berry curvature, bulk-boundary and the continuum Chern integral are DEFERRED and absent, never conditional. Zero project axioms, zero tracked Props. || Stage 9 GREEN at round 6 (GO verdict, 0 FAIL, 0 publication-blocking). Six rounds; each found a defect class the previous could not see (standalone-PNG -> rasterised-PDF -> per-string measurement). Documented non-blocking residue, accepted on explicit reviewer triage: R5-1 open-diamond clipping the gap annotation; R5-3 annotation bgcolor occluding a short off-window segment; R5-4 Reuss/Maxwell-Garnett sharing a legend swatch colour; R6-3 the flip line clipping the left stem of the '5' glyph. The one publication-blocking item was PROSE, not figures: a 32.4pt Overfull hbox overprinting the word 'not' — fixed, Overfull count 1 -> 0, verified by a same-line word-overlap scan across all 8 pages returning 0 collisions.",
+  "notes": "First content-lift 2026-07-30. Stage 10 claims review GREEN (round 2): 0 FAIL across 169 sentences; reviewer independently reimplemented the FHS pipeline and confirmed C = -1 with the correct sign, and verified all 566 declarations kernel-pure. Stage 9 iterating on typeset legibility (rounds 1-2 reviewed standalone PNGs and missed that the figures printed at 2-3 pt; fixed by figure* at \\textwidth plus a font/width contract). SCOPE: the continuum Chern integral is proved for the Haldane model at t = t2 = 1, phi = pi/2 and m = 1, 5, 6, with explicit certifying meshes; bulk-boundary correspondence is absent. Zero project axioms, zero tracked Props. || Stage 9 GREEN at round 6 (GO verdict, 0 FAIL, 0 publication-blocking). Six rounds; each found a defect class the previous could not see (standalone-PNG -> rasterised-PDF -> per-string measurement). Documented non-blocking residue, accepted on explicit reviewer triage: R5-1 open-diamond clipping the gap annotation; R5-3 annotation bgcolor occluding a short off-window segment; R5-4 Reuss/Maxwell-Garnett sharing a legend swatch colour; R6-3 the flip line clipping the left stem of the '5' glyph. The one publication-blocking item was PROSE, not figures: a 32.4pt Overfull hbox overprinting the word 'not' — fixed, Overfull count 1 -> 0, verified by a same-line word-overlap scan across all 8 pages returning 0 collisions.",
   "last_stage13_review_source": "backfilled-from-AutomatedReviews papers/AutomatedReviews/2026-07-31-1059-internal-adversarial/D11.md 2026-07-31",
   "open_findings": 63,
   "blocked_p1_gates": [],

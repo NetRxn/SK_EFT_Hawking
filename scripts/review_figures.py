@@ -1909,15 +1909,15 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="d11_fig3_haldane_chern",
         function="fig_d11_haldane_chern",
         caption=(
-            "D11 — Haldane Chern witness. C = −1 at t = t₂ = 1, φ = π/2, m = 1 "
-            "on a 4×4 torus (haldaneFrame_latticeChern_eq_neg_one); C = 0 at "
-            "m = 5 and m = 6. m = 5 is INSIDE the analytic window |m| < 3√3, so "
-            "mass inversion is NOT sufficient at fixed N "
-            "(haldane_massInversion_not_sufficient_at_N4). Necessity is not "
-            "certified; the flip location ≈3.3177 is numerical, not certified."
+            "D11 — Haldane model at t = t₂ = 1, φ = π/2: lattice value on a "
+            "4×4 grid (−1, 0, 0 at m = 1, 5, 6) and continuum Chern number "
+            "(−1, −1, 0; haldanePauliChern_one/_five/_six). They differ at "
+            "m = 5, inside the window |m| < 3√3 "
+            "(haldane_four_grid_ne_continuum_five). The flip location ≈3.3177 "
+            "is numerical, not certified."
         ),
         needs_experiments=False,
-        expected_traces=6,
+        expected_traces=7,
         expected_axes={"xaxis": "Semenoff mass", "yaxis": "Dirac gap"},
         physics_checks=["chern_sign_is_negative_one", "m5_inside_window_reads_zero"],
         color_keys=["steel_blue", "amber", "carmine"],
