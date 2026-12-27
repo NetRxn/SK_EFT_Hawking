@@ -73,7 +73,7 @@
     },
     {
       "name": "SKEFTHawking.DFT.molecularHamiltonian_essSelfAdjoint",
-      "claims": "ABSTRACT HEADLINE + §4.1 — UNCONDITIONAL essential self-adjointness of the molecular many-body Coulomb Hamiltonian. Verified: the statement takes N, m, 0 < m and the nuclei only — no analytic-hypothesis argument, no tracked Prop. Concrete operator (QuantumMechanics.SpaceDQuantumSystem.kineticOperator.closure + potentialOperator)",
+      "claims": "Sec. III (Eq. apex) — UNCONDITIONAL self-adjointness of the closed kinetic operator plus the Coulomb potential on L^2(R^{3N}). The statement takes N, m, 0 < m and the nuclei only. Essential self-adjointness on the Schwartz core is molecularHamiltonian_isEssentiallySelfAdjoint",
       "declared": "2026-08-07"
     },
     {
@@ -93,8 +93,88 @@
     },
     {
       "name": "SKEFTHawking.DFT.IsRelBounded.extend_to_closure",
-      "claims": "§4.1 — Mathlib-grade infrastructure built for this bundle: the graph-limit relative-boundedness extension from a core to the operator's closure",
+      "claims": "Sec. III — the graph-limit relative-boundedness extension from a core to the operator's closure",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.DFT.molecularHamiltonian_domain",
+      "claims": "Sec. III — PhysLib's hamiltonianOperator for the molecular system has the Schwartz space as its domain",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.molecularHamiltonian_isEssentiallySelfAdjoint",
+      "claims": "ABSTRACT + Sec. III — PhysLib's hamiltonianOperator is essentially self-adjoint on the Schwartz functions of R^{3N}",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.molecularHamiltonian_isEssentiallySelfAdjoint_compactSupport",
+      "claims": "Sec. III — the compactly supported smooth functions are a core",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.molecularHamiltonian_closure_eq",
+      "claims": "Sec. III — the closure of the Hamiltonian is the closed kinetic operator plus the potential",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.molecularHamiltonian_closure_domain_eq_sobolev",
+      "claims": "ABSTRACT + Sec. IV — the domain of the closure is H^2(R^{3N}), as an equality of subspaces; no norm equivalence",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.antisymmetricSubspace_ne_bot",
+      "claims": "Sec. IV — the antisymmetric subspace with spin is nonzero for every N",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.spinHamiltonian_isEssentiallySelfAdjoint",
+      "claims": "Sec. IV — essential self-adjointness with spin",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.antisymmetricHamiltonian_isEssentiallySelfAdjoint",
+      "claims": "ABSTRACT + Sec. IV — essential self-adjointness on the antisymmetric subspace with spin",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.mem_antisymmetricHamiltonian_closure_domain_iff_sobolev",
+      "claims": "ABSTRACT + Sec. IV — an antisymmetric state is in the domain of the closure exactly when each spin component is in H^2",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.groundStateEnergy_le",
+      "claims": "Sec. IV — the non-strict variational inequality for the infimum E0. E0 is not shown to be an eigenvalue",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.exists_energy_lt_groundStateEnergy_add",
+      "claims": "Sec. IV — states of norm one come within any positive distance of E0, so the infimum is not a junk value",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.isLeast_groundStateEnergy",
+      "claims": "ABSTRACT + Sec. IV — E0 is the least point of the spectrum on the antisymmetric subspace",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.attraction_le",
+      "claims": "Sec. IV — the one-centre inequality for electron i at every length scale c > 0. The c = 1 case is adapted from lean_dft; sharpness of the constant is not proved",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.molecularHamiltonian_closure_energy_ge",
+      "claims": "Sec. IV — the explicit bound for every state in the domain of the spinless closure",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.neg_coulombEnergyBound_le_groundStateEnergy",
+      "claims": "ABSTRACT + Sec. IV — E0 >= -N Z^2 m/(2 hbar^2), Z the total attracting charge. Repulsion and exclusion are dropped; the bound is explicit, not tight",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.DFT.helium_groundStateEnergy_ge",
+      "claims": "ABSTRACT + Sec. IV — helium: E0 >= -4 m/hbar^2, that is -4 Hartree with unit couplings",
+      "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.DFT.hohenberg_kohn_uniqueness",
@@ -199,7 +279,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 9,
+  "compiled_pages": 10,
   "compile_gate_ok": true,
   "critical_open": 0
 }

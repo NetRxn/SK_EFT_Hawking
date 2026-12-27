@@ -199,14 +199,16 @@ class TestCandidateMatrix:
     def test_five_canonical_candidates(self):
         assert len(PHASE5X_CANDIDATE_MATRIX) == 5
 
-    def test_t0_viable(self):
-        assert CANDIDATE_T0.basic_viability is True
+    def test_t0_excluded(self):
+        """Lean topological_order_alone_not_cancels."""
+        assert CANDIDATE_T0.basic_viability is False
 
     def test_s0_viable(self):
         assert CANDIDATE_S0.basic_viability is True
 
-    def test_c1_viable(self):
-        assert CANDIDATE_C1.basic_viability is True
+    def test_c1_excluded(self):
+        """Lean c1_not_cancels."""
+        assert CANDIDATE_C1.basic_viability is False
 
     def test_fg_torsion_excluded(self):
         """W4 fg_cdm_obstruction: FG is not basic-viable at CDM level."""
@@ -215,9 +217,9 @@ class TestCandidateMatrix:
     def test_fracton_pwave_viable(self):
         assert CANDIDATE_FRACTON_PWAVE.basic_viability is True
 
-    def test_four_of_five_viable(self):
-        """Cross-check for Lean phase5x_viable_candidate_count = 4."""
-        assert count_viable_phase5x_candidates() == 4
+    def test_two_of_five_viable(self):
+        """Cross-check for Lean phase5x_viable_candidate_count = 2."""
+        assert count_viable_phase5x_candidates() == 2
 
     def test_candidate_kinds_are_unique(self):
         kinds = [c.kind for c in PHASE5X_CANDIDATE_MATRIX]
@@ -350,8 +352,8 @@ class TestOverallAssessment:
         a = assess_dark_sector_synthesis()
         assert isinstance(a, DarkSectorSynthesisAssessment)
 
-    def test_viable_candidate_count_is_four(self):
-        assert assess_dark_sector_synthesis().viable_candidate_count == 4
+    def test_viable_candidate_count_is_two(self):
+        assert assess_dark_sector_synthesis().viable_candidate_count == 2
 
     def test_all_invisible_true(self):
         assert assess_dark_sector_synthesis().all_invisible is True

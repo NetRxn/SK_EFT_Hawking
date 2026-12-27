@@ -24,11 +24,13 @@ is well-defined as a function of `H = (h₁, h₂)` with H^† H = |H|².
 
 1. **Finite-T potential (T1-T4).** `V_T(φ, T)` as the high-T expansion of
    the Mexican-hat with thermal mass `μ²(T) = c_T T² - μ²` and cubic
-   coefficient `E ~ g³` from gauge-boson hard-thermal-loop resummation.
+   coefficient `E ~ g³` from the unresummed one-loop term of the gauge bosons.
 2. **Transition-order predicate (T5-T9).** `IsFirstOrderEW` vs
    `IsCrossoverEW` partition the parameter space by the cubic coefficient
-   `E`. Disjointness, SM benchmark verdict (`E_SM` → crossover), and
-   non-trivial witnesses are formalized.
+   `E`. The potential does not show the lattice crossover, and the
+   Standard Model benchmark is first-order in it.
+   `ElectroweakTransitionStrength` derives the strength and the latent heat
+   from the potential.
 3. **Correctness-push (T10-T13).** Transition order as explicit function
    of microscopic parameters; vacuum stability + hierarchy tracked
    hypotheses; master theorem bundling Wave 1b BHL embedding +
@@ -37,11 +39,11 @@ is well-defined as a function of `H = (h₁, h₂)` with H^† H = |H|².
 ## References
 
 - Phase 5z Roadmap §Track C
-- Anderson-Hall, PRD 64, 1995 (1995): finite-T Higgs potential
-- Kajantie-Laine-Rummukainen-Shaposhnikov, PRL 77, 2887 (1996): SM
-  EWPT crossover threshold m_H = 72 ± 2 GeV (lattice)
+- Anderson and Hall, PRD 45, 2685 (1992): finite-T Higgs potential
+- Kajantie-Laine-Rummukainen-Shaposhnikov, PRL 77, 2887 (1996): no
+  transition for m_H above a critical value of most likely 80 GeV (lattice)
 - Csikor-Fodor-Heitger, PRL 82, 21 (1999): m_H = 72.4 ± 1.7 GeV
-  (lattice, refined)
+  (lattice endpoint)
 
 ## Scope lock
 
@@ -67,9 +69,9 @@ namespace SKEFTHawking.EWPhaseTransition
 high-T expansion. `mu_sq` is the zero-T mass-squared (positive for the
 broken phase, sign conventions match `ScalarChannel`); `lam` the quartic;
 `thermal_coeff` is `c_T`, the thermal-mass coefficient (positive,
-roughly `(g² + g'² + 4 y_t²)/16` in the SM); `cubic_coeff` is `E`, the
-cubic-thermal coefficient ($\propto g^3$ from hard-thermal-loop W/Z
-contributions). -/
+`(3g² + g'² + 4 y_t²)/16` from the gauge bosons and the top quark); `cubic_coeff` is `E`, the
+cubic-thermal coefficient ($\propto g^3$, from the unresummed one-loop W and Z
+contributions; resummation of the longitudinal modes lowers it). -/
 structure EWFiniteTParams where
   mu_sq : ℝ
   lam : ℝ
@@ -136,18 +138,15 @@ theorem thermalMassSq_neg_below_T_c
 
 /-! ## 2. Phase-transition order predicates -/
 
-/-- Predicate: the EW phase transition is *first-order*.
-
-Order parameter is the cubic-coefficient ratio `E / (λ T_c)`: the
-transition is first-order if and only if the barrier between the
-false vacuum (φ = 0) and true vacuum survives, which happens for
-`E / (λ T_c) > 0` (any non-zero cubic coefficient produces a barrier).
-The strength of the transition (and viability for EW baryogenesis)
-scales with this ratio. -/
+/-- The transition of the leading-order potential is first-order: a non-zero cubic coefficient gives a
+barrier between the two minima. The strength is `transitionStrength`. -/
 def IsFirstOrderEW (p : EWFiniteTParams) : Prop :=
   0 < p.cubic_coeff
 
-/-- Predicate: the EW phase transition is a *crossover*. -/
+/-- The potential has no cubic term and therefore no barrier. Its transition is then continuous
+(`ElectroweakTransitionStrength.isMinOn_of_no_cubic`, `tendsto_minimum`). This is not the crossover
+found on the lattice, which has no transition. The lattice result is stated in
+`EWBaryogenesisChiralityWall.H_LatticeEndpoint`. -/
 def IsCrossoverEW (p : EWFiniteTParams) : Prop :=
   p.cubic_coeff = 0
 
@@ -158,9 +157,7 @@ theorem first_order_and_crossover_disjoint (p : EWFiniteTParams) :
   unfold IsFirstOrderEW IsCrossoverEW at *
   linarith
 
-/-- Crossover transition has flat thermal cubic profile (no barrier
-between vacua). At any T ≠ 0, `V_T(φ, T)` reduces to a quartic in φ
-without inflection. -/
+/-- Without a cubic term `V_T(φ, T)` is even in `φ`. -/
 theorem crossover_implies_no_cubic
     (p : EWFiniteTParams) (h_co : IsCrossoverEW p) (φ T : ℝ) :
     finiteTPotential p φ T =
@@ -171,35 +168,29 @@ theorem crossover_implies_no_cubic
 
 /-! ## 3. Microscopic-parameters benchmark -/
 
-/-- The SM-benchmark cubic coefficient `E_SM ≈ (2 g³ + (g²+g'²)^{3/2}) /
-(192 π)`. Numerically ~0.01. *Below* the SM electroweak crossover
-threshold (Kajantie-Laine-Rummukainen-Shaposhnikov 1996: `m_H_crit ≈ 72
-GeV`), this would yield a first-order transition; *above* (PDG
-`m_H = 125.20 GeV`), the transition is a crossover at LO due to thermal
-fluctuation suppression. We model the *strict-LO* prediction here. -/
-def smCubicCoefficient : ℝ := 0.01
+/-- The one-loop cubic coefficient of the W and Z bosons, rounded. In terms of the masses it is
+`3(2 m_W³ + m_Z³)/(4π v³) ≈ 0.0288`. The factor 3 belongs to the `⅓` in `finiteTPotential`
+(`ElectroweakTransitionStrength.gaugeCubic`, `smCubicCoefficient_near`). -/
+def smCubicCoefficient : ℝ := 0.029
 
 /-- The SM-benchmark `EWFiniteTParams` (representative of the broken
 phase at one scale): `μ² ≈ (88 GeV)²`, `λ ≈ 0.13` (PDG), `c_T ≈ 0.4`,
-`E_SM ≈ 0.01`. The numerical values are chosen so that the LO predicted
+`E_SM ≈ 0.029`. The numerical values are chosen so that the LO predicted
 critical temperature is `T_c ≈ 140 GeV`, consistent with literature. -/
 def smBenchmarkParams : EWFiniteTParams where
   mu_sq := 7744       -- (88 GeV)²
   lam := 0.13         -- PDG λ_SM
   thermal_coeff := 0.4
-  cubic_coeff := 0.01
+  cubic_coeff := smCubicCoefficient
   mu_sq_pos := by norm_num
   lam_pos := by norm_num
   thermal_coeff_pos := by norm_num
-  cubic_coeff_nonneg := by norm_num
+  cubic_coeff_nonneg := by norm_num [smCubicCoefficient]
 
-/-- The SM benchmark satisfies `IsFirstOrderEW` (positive cubic at LO);
-the *full* SM is a crossover (Kajantie et al. 1996), but the leading-log
-high-T expansion gives a positive cubic coefficient. The transition
-to crossover happens via lattice corrections to E that reduce its value
-below threshold. -/
+/-- The Standard Model benchmark is first-order in the leading-order potential. This potential is not
+reliable at the measured Higgs mass, where the lattice finds a crossover (Kajantie et al. 1996). -/
 theorem sm_benchmark_is_first_order : IsFirstOrderEW smBenchmarkParams := by
-  unfold IsFirstOrderEW smBenchmarkParams
+  unfold IsFirstOrderEW smBenchmarkParams smCubicCoefficient
   norm_num
 
 /-! ## 4. Vacuum stability + hierarchy tracked hypotheses -/
@@ -290,79 +281,63 @@ theorem zero_temperature_recovers_zero_T_potential
   unfold finiteTPotential
   ring
 
-/-! ## 7. Latent heat (T-thermo bridge) -/
+/-! ## 7. Strength and latent heat -/
 
-/-- The latent heat of the EW phase transition: at the LO high-T
-expansion, `L = E² T_c² / (2 λ)` (proportional to E² so first-order
-transitions release energy; crossover transitions release nothing). -/
+/-- The field after the transition divided by the temperature. The potential gives this value
+(`ElectroweakTransitionStrength.degenerate_iff`). -/
+def transitionStrength (p : EWFiniteTParams) : ℝ := 2 * p.cubic_coeff / (3 * p.lam)
+
+/-- The temperature at which the two minima are degenerate. For `2E² < 9λc_T` the symmetric phase is
+the global minimum exactly above it (`ElectroweakTransitionStrength.isMinOn_zero_iff_le`). -/
+def transitionTemperature (p : EWFiniteTParams) : ℝ :=
+  √(p.mu_sq / (p.thermal_coeff - 2 * p.cubic_coeff ^ 2 / (9 * p.lam)))
+
+/-- The latent heat `μ²φ²` with `φ` the field after the transition. It is an energy density
+(`ElectroweakTransitionStrength.latentHeat_eq` derives it from the potential). -/
 def latentHeat (p : EWFiniteTParams) : ℝ :=
-  p.cubic_coeff^2 * (criticalTemperature p)^2 / (2 * p.lam)
+  p.mu_sq * (transitionStrength p * transitionTemperature p) ^ 2
 
-theorem latentHeat_nonneg (p : EWFiniteTParams) : 0 ≤ latentHeat p := by
-  unfold latentHeat
-  have h_sq : 0 ≤ p.cubic_coeff^2 := sq_nonneg _
-  have h_T_sq : 0 ≤ (criticalTemperature p)^2 := sq_nonneg _
-  have h_lam2 : 0 < 2 * p.lam := by linarith [p.lam_pos]
-  have h_num : 0 ≤ p.cubic_coeff^2 * (criticalTemperature p)^2 := by positivity
-  positivity
+theorem transitionTemperature_pos (p : EWFiniteTParams)
+    (h : 2 * p.cubic_coeff ^ 2 < 9 * p.lam * p.thermal_coeff) : 0 < transitionTemperature p := by
+  have hl := p.lam_pos
+  refine sqrt_pos.2 (div_pos p.mu_sq_pos (sub_pos.2 ?_))
+  rw [div_lt_iff₀ (by positivity)]
+  linarith
 
-/-- A crossover transition has zero latent heat. -/
+theorem latentHeat_nonneg (p : EWFiniteTParams) : 0 ≤ latentHeat p :=
+  mul_nonneg p.mu_sq_pos.le (sq_nonneg _)
+
+/-- Without a cubic term there is no latent heat. -/
 theorem crossover_has_zero_latent_heat
     (p : EWFiniteTParams) (h_co : IsCrossoverEW p) :
     latentHeat p = 0 := by
-  unfold latentHeat IsCrossoverEW at *
-  rw [h_co]; ring
+  simp [latentHeat, transitionStrength, show p.cubic_coeff = 0 from h_co]
 
-/-- A first-order transition has strictly positive latent heat
-when the critical temperature is positive. -/
+/-- A first-order transition has positive latent heat. The hypothesis `h` says that the transition
+temperature exists. -/
 theorem first_order_has_positive_latent_heat
-    (p : EWFiniteTParams) (h_fo : IsFirstOrderEW p) :
+    (p : EWFiniteTParams) (h : 2 * p.cubic_coeff ^ 2 < 9 * p.lam * p.thermal_coeff)
+    (h_fo : IsFirstOrderEW p) :
     0 < latentHeat p := by
-  unfold latentHeat IsFirstOrderEW at *
-  have h_T_pos : 0 < criticalTemperature p := criticalTemperature_pos p
-  have h_T_sq : 0 < (criticalTemperature p)^2 := pow_pos h_T_pos 2
-  have h_E_sq : 0 < p.cubic_coeff^2 := pow_pos h_fo 2
-  have h_lam2 : 0 < 2 * p.lam := by linarith [p.lam_pos]
-  positivity
+  have hs : 0 < transitionStrength p :=
+    div_pos (mul_pos two_pos h_fo) (mul_pos three_pos p.lam_pos)
+  exact mul_pos p.mu_sq_pos (pow_pos (mul_pos hs (transitionTemperature_pos p h)) 2)
 
-/-- **Substantive correctness-push theorem**: a transition is
-first-order iff it has strictly positive latent heat. Connects the
-*microscopic* order parameter (cubic coefficient sign) to the
-*macroscopic* observable (latent heat) through a non-trivial
-biconditional. The proof uses (a) positivity of `T_c²` and `λ` to
-discharge first-order → positive latent heat, and (b) the structural
-non-negativity of `cubic_coeff` from `EWFiniteTParams` plus
-contradiction to discharge positive latent heat → first-order.
-Neither direction follows by `rfl` from the definitions. -/
-theorem first_order_iff_positive_latent_heat (p : EWFiniteTParams) :
+/-- The transition is first-order exactly when the latent heat is positive. -/
+theorem first_order_iff_positive_latent_heat (p : EWFiniteTParams)
+    (h : 2 * p.cubic_coeff ^ 2 < 9 * p.lam * p.thermal_coeff) :
     IsFirstOrderEW p ↔ 0 < latentHeat p := by
-  refine ⟨first_order_has_positive_latent_heat p, ?_⟩
-  intro h_L
-  unfold IsFirstOrderEW
-  by_contra h_E_npos
-  push_neg at h_E_npos
-  have h_E_zero : p.cubic_coeff = 0 :=
-    le_antisymm h_E_npos p.cubic_coeff_nonneg
-  have h_L_zero : latentHeat p = 0 :=
-    crossover_has_zero_latent_heat p (by unfold IsCrossoverEW; exact h_E_zero)
-  linarith
+  refine ⟨first_order_has_positive_latent_heat p h, fun hL => ?_⟩
+  refine p.cubic_coeff_nonneg.lt_of_ne' fun h0 => ?_
+  exact hL.ne' (crossover_has_zero_latent_heat p h0)
 
-/-- Latent heat is zero iff the transition is crossover. The
-biconditional companion to `crossover_has_zero_latent_heat` and
-`first_order_has_positive_latent_heat`. Substantive: the reverse
-direction (zero latent heat → crossover) requires the explicit
-non-negativity of `cubic_coeff` from `EWFiniteTParams`. -/
-theorem latentHeat_zero_iff_crossover (p : EWFiniteTParams) :
+/-- The latent heat is zero exactly when there is no cubic term. -/
+theorem latentHeat_zero_iff_crossover (p : EWFiniteTParams)
+    (h : 2 * p.cubic_coeff ^ 2 < 9 * p.lam * p.thermal_coeff) :
     latentHeat p = 0 ↔ IsCrossoverEW p := by
-  refine ⟨?_, crossover_has_zero_latent_heat p⟩
-  intro h_L
-  unfold IsCrossoverEW
-  by_contra h_E_ne
-  have h_E_pos : 0 < p.cubic_coeff :=
-    lt_of_le_of_ne p.cubic_coeff_nonneg (Ne.symm h_E_ne)
-  have h_L_pos : 0 < latentHeat p :=
-    first_order_has_positive_latent_heat p (by unfold IsFirstOrderEW; exact h_E_pos)
-  linarith
+  refine ⟨fun hL => ?_, crossover_has_zero_latent_heat p⟩
+  by_contra hE
+  exact (first_order_has_positive_latent_heat p h (p.cubic_coeff_nonneg.lt_of_ne' hE)).ne' hL
 
 /-! ## 8. Wave 3 open manifest -/
 
@@ -385,13 +360,23 @@ theorem wave3_open_manifest_consistent :
 
 /-! ## 9. EW baryogenesis viability marker -/
 
-/-- EW baryogenesis viability marker: a transition is *baryogenesis-viable*
-iff it is first-order with sufficient strength `E / (λ T_c) > threshold`.
-The threshold is conventionally `~1` for sphaleron decoupling (Cohen,
-Kaplan, Nelson). Encoded here as a structural predicate. -/
+/-- The potential has a first-order transition that is strong enough: `threshold < v/T` after the
+transition, with `v/T = 2E/(3λ)`. The condition `2E² < 9λc_T` says that a transition happens at all.
+Without it the broken phase has the lowest free energy at every temperature
+(`ElectroweakTransitionStrength.not_isMinOn_zero`). Sphalerons are then too slow to remove the baryon number made at the bubble walls.
+The threshold is between about 1.0 and 1.3 (Cohen, Kaplan and Nelson; Quiros, hep-ph/9901312). -/
 def IsBaryogenesisViable (p : EWFiniteTParams) (threshold : ℝ) : Prop :=
-  IsFirstOrderEW p ∧
-  threshold * p.lam * criticalTemperature p < p.cubic_coeff
+  IsFirstOrderEW p ∧ 2 * p.cubic_coeff ^ 2 < 9 * p.lam * p.thermal_coeff ∧
+    threshold < transitionStrength p
+
+/-- The strength of the Standard Model benchmark is below 0.15, so it fails for every threshold from 0.15
+on. The thresholds in use are at least six times larger. -/
+theorem sm_benchmark_not_viable {threshold : ℝ} (ht : 0.15 ≤ threshold) :
+    ¬ IsBaryogenesisViable smBenchmarkParams threshold := by
+  rintro ⟨_, _, h⟩
+  have hs : transitionStrength smBenchmarkParams < 0.15 := by
+    norm_num [transitionStrength, smBenchmarkParams, smCubicCoefficient]
+  linarith
 
 /-- Baryogenesis viability implies first-order transition. -/
 theorem baryogenesis_viable_implies_first_order
@@ -399,9 +384,8 @@ theorem baryogenesis_viable_implies_first_order
     (h : IsBaryogenesisViable p threshold) :
     IsFirstOrderEW p := h.1
 
-/-- Crossover excludes baryogenesis: a crossover transition cannot
-satisfy the baryogenesis-viability threshold. This is the load-bearing
-falsifier for the EW baryogenesis branch in Phase 6c.2. -/
+/-- Without a cubic term the condition fails, because there is no first-order transition. The proof uses
+only the definitions. -/
 theorem crossover_excludes_baryogenesis
     (p : EWFiniteTParams) (threshold : ℝ)
     (h_co : IsCrossoverEW p) :

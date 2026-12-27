@@ -35,26 +35,23 @@ Molecular Coulomb Hamiltonian, and Three Formal Layers Measured by Inhabitance}
 \author{John Roehm}
 
 \begin{abstract}
-We prove, machine-checked to the logical kernel and without hypotheses, that the $N$-electron
-molecular Coulomb Hamiltonian is essentially self-adjoint. The route is a Kato--Rellich development
-built from scratch in the \Lean{} proof assistant: a single-electron momentum-space estimate with a
-dilation parameter, lifted to every electron--nucleus and electron--electron term by a
-measure-preserving coordinate split and a lower-integral reassembly, summed with the dilation chosen
-so the relative bound falls below $\tfrac12$, then transferred from the Schwartz core to the kinetic
-operator's closure by a graph-limit extension lemma that Mathlib does not contain and that we state
-for arbitrary unbounded operators. To our knowledge this is the first unconditional formalization of
-essential self-adjointness of a molecular many-body Coulomb Hamiltonian in any proof assistant. We
-report it alongside two further formalized layers
-(non-equilibrium Green's-function transport and Lindblad open-system dynamics) and one we could not
-complete, the Hohenberg--Kohn and Levy--Lieb variational theorems of density-functional theory. The
-comparison is the paper's second contribution. All four layers are kernel-pure, with axiom profile
-exactly $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$ and no
-\texttt{sorry}; three terminate in a constructed witness and one does not. We argue that this last
-property, not the axiom profile, distinguishes a formalization that is about a physical system from
-one that is about the shape of a statement, and that the layer failing the test is the most
-physically celebrated of the four for an identifiable and general reason: variational inequalities
-are cheap as hypotheses and expensive as theorems about an operator. Our self-adjointness result is
-the expensive direction, and is exactly what the abstract variational layer does not sit on.
+We prove, machine-checked to the logical kernel and without hypotheses, that the clamped-nuclei
+Coulomb Hamiltonian of $N$ electrons is essentially self-adjoint, both on $L^{2}(\mathbb{R}^{3N})$
+and on the antisymmetric subspace with spin. The domain of its closure is the Sobolev space $H^{2}$.
+The lowest point $E_{0}$ of its spectrum on the antisymmetric subspace obeys the explicit bound
+$E_{0}\ge-NZ^{2}/2$ Hartree, where $Z$ is the total attracting nuclear charge; for helium this is
+$-4$ Hartree. The self-adjointness proof is a Kato--Rellich argument in the \Lean{} proof assistant,
+built on a momentum-space estimate with a dilation parameter that is lifted from one electron to
+$3N$ dimensions. We report it alongside two further formalized layers (non-equilibrium
+Green's-function transport and Lindblad open-system dynamics) and one we could not complete, the
+Hohenberg--Kohn and Levy--Lieb variational theorems of density-functional theory. The comparison is
+the paper's second contribution. All four layers are kernel-pure, with axiom profile exactly
+$\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$ and no \texttt{sorry}. Three
+of them say something about a definite object and one does not. We argue that this last property, not
+the axiom profile, distinguishes a formalization that is about a physical system from one that is
+about the shape of a statement. The layer failing the test is the most physically celebrated of the
+four, for an identifiable and general reason: variational inequalities are cheap as hypotheses and
+expensive as theorems about an operator.
 \end{abstract}
 
 \maketitle
@@ -86,10 +83,14 @@ Our first result is a machine-checked proof of that closure, carrying no hypothe
 \end{equation}
 whose signature takes the electron count $N$, the mass $m$, a proof that $0<m$, and the nuclei
 and nothing else. There is no analytic-hypothesis argument, no tracked proposition, and no
-project-local axiom. To our knowledge it is the first unconditional formalization of essential
-self-adjointness of a molecular many-body Coulomb Hamiltonian in any proof assistant.
-Section~\ref{sec:molecular} is its proof, and it is the longest section here because reaching
-Eq.~\eqref{eq:apex} required building infrastructure that did not exist.
+project-local axiom. The operator $\mathcal{T}+\mathcal{V}$ on Schwartz functions is essentially
+self-adjoint, and Eq.~\eqref{eq:apex} describes its closure. The same holds with spin on the
+antisymmetric subspace, where electrons live. Section~\ref{sec:molecular} is the proof, and it is the
+longest section here because reaching Eq.~\eqref{eq:apex} required building infrastructure for the
+Coulomb estimate. Section~\ref{sec:electrons} then identifies the domain, passes to the antisymmetric
+subspace and bounds the energy from below. The independent \texttt{lean\_dft}
+library~\cite{LeanDFT2026} also proves essential self-adjointness for the spinless operator.
+Section~\ref{sec:related} compares the two developments and their dates.
 
 \subsection{The second contribution: what kernel purity does not measure}
 \label{sec:inhabitance-thesis}
@@ -116,9 +117,10 @@ not. And the one that does not is the most physically celebrated of them.
 \subsection{The four layers}
 
 \begin{enumerate}
-\item \textbf{The molecular Coulomb Hamiltonian} (Sec.~\ref{sec:molecular}): unconditional essential
-self-adjointness, Eq.~\eqref{eq:apex}, via an in-tree Kato--Rellich development. A theorem about the
-operator itself, with no abstract carrier between statement and system.
+\item \textbf{The molecular Coulomb Hamiltonian} (Secs.~\ref{sec:molecular}
+and~\ref{sec:electrons}): unconditional essential self-adjointness, the domain, and an explicit lower
+bound on the energy, with and without spin and antisymmetry. These are theorems about the operator
+itself, with no abstract carrier between statement and system.
 \item \textbf{The DFT variational layer} (Sec.~\ref{sec:dft-scope}): Hohenberg--Kohn uniqueness and
 the variational principle, and the Levy--Lieb constrained-search functional, proved over abstract
 structures carrying the Rayleigh--Ritz inequalities, the non-degeneracy of the ground state and the
@@ -155,7 +157,7 @@ This section fixes the measuring instrument before any measurement is taken.
 
 All results are \Lean{}~4 theorems checked against Mathlib (toolchain
 \texttt{leanprover/lean4:v\leantoolchain}) and the PhysLib physics library, the latter supplying the
-unbounded-operator resolvent and spectral API used in Secs.~\ref{sec:molecular} and~\ref{sec:negf}
+unbounded-operator API used in Secs.~\ref{sec:molecular} and~\ref{sec:electrons}
 and the completely-positive trace-preserving (CPTP) and Choi-matrix layer used in
 Sec.~\ref{sec:lindblad}.
 
@@ -215,9 +217,10 @@ bound $a<1$, meaning that for some $b\ge0$
 \|Bu\| \;\le\; a\,\|Au\| \;+\; b\,\|u\|
 \qquad \text{for all } u\in\mathcal{D}(A)
 \label{eq:relbound}
-\end{equation},
-then $A+B$ is self-adjoint. Mathlib does not supply essential self-adjointness in this form, so
-we build the criterion in-tree.
+\end{equation}
+then $A+B$ is self-adjoint (\thm{katoRellich}). The version for an operator that is only essentially
+self-adjoint is available in PhysLib, and Sec.~\ref{sec:core} uses it. The abstract criterion is the
+short part of the argument. The work lies in verifying its hypotheses for the Coulomb potential.
 
 Applying it to Eq.~\eqref{eq:molecular-H} requires three inputs, each now a proven kernel-pure
 theorem rather than a hypothesis: that $\mathcal{V}$ is symmetric; that $\overline{\mathcal{T}}$ is
@@ -248,13 +251,13 @@ $v\in\mathcal{S}(\mathbb{R}^{3},\mathbb{C})$ and every centre $R\in\mathbb{R}^{3
 \begin{equation}
 \bigl\|\,|y-R|^{-1}v\,\bigr\|_{2}
 \;\le\;
-\varepsilon\,\bigl\|\Delta v\bigr\|_{2}
+\varepsilon\,\Bigl\|\sum_{i}p_{i}^{2}\,v\Bigr\|_{2}
 \;+\;
 C\,\|v\|_{2}
 \label{eq:seed}
 \end{equation}
-(\thm{exists\_coulomb\_relbound\_center}), where $\Delta$ is written in the development as the
-momentum-square sum $\sum_{i}p_{i}^{2}$. This is the momentum-space $L^{\infty}$--$L^{2}$ estimate
+(\thm{exists\_coulomb\_relbound\_center}), where $p_{i}=-i\hbar\,\partial_{i}$, so that
+$\sum_{i}p_{i}^{2}=-\hbar^{2}\Delta$ and $\mathcal{T}=(2m)^{-1}\sum_{i}p_{i}^{2}$. This is the momentum-space $L^{\infty}$--$L^{2}$ estimate
 with an $\varepsilon$-dilation: the Coulomb singularity is split into a near and a far part, the near
 part controlled in $L^{2}$ and the far part bounded, with $\varepsilon$ tuning the split. The crucial
 feature for what follows is that $\varepsilon$ is \emph{arbitrary} and $C$ depends on it. We will
@@ -306,11 +309,11 @@ of all $3N$.
 
 These are not the same quantity and the inequality between them is not free: expanding the full
 kinetic form produces cross terms between the block and the remaining directions
-(\thm{fullKinetic\_eq\_block\_add\_rest}). We show the cross terms vanish, using self-adjointness of
+(\thm{fullKinetic\_eq\_block\_add\_rest}). We show the cross terms are non-negative. Self-adjointness of
 each momentum component on $\mathcal{S}$ (\thm{momentumCLM\_self\_adjoint}) and commutativity of the
-components (\thm{momentumCLM\_comm}) to rewrite the cross term as an inner product that cancels
-(\thm{momentum\_cross\_term\_eq}, \thm{integral\_cross\_kinetic\_eq}). The block kinetic energy is
-therefore genuinely dominated by the full kinetic energy (\thm{integral\_block\_kineticSq\_le}), and
+components (\thm{momentumCLM\_comm}) rewrite each one as $\int|p_{k}p_{j}u|^{2}$
+(\thm{momentum\_cross\_term\_eq}, \thm{integral\_cross\_kinetic\_eq}). Dropping them can only lower the
+full norm, so the block kinetic energy is dominated by the full kinetic energy (\thm{integral\_block\_kineticSq\_le}), and
 Eq.~\eqref{eq:seed} may be summed.
 
 \subsection{Summation, and spending $\varepsilon$}
@@ -338,7 +341,8 @@ a \;=\; 2m\,C_{\mathrm{tr}}\,\varepsilon
 \;<\; \frac{1}{2},
 \label{eq:a-value}
 \end{equation}
-with $b=C_{\mathrm{tr}}C$ (\thm{coulomb\_isRelBounded\_core}). Landing below $\tfrac12$ rather than
+with $b=C_{\mathrm{tr}}C$. These are the values used in the proof of
+\thm{coulomb\_isRelBounded\_core}, whose statement records only that $a<1$. Landing below $\tfrac12$ rather than
 merely below $1$ costs nothing (the $4$ in Eq.~\eqref{eq:eps-choice} could have been a $2$) and
 leaves margin, worth having in a formalized bound where a later refactor might otherwise silently
 consume it.
@@ -357,8 +361,7 @@ same name, and that distinction is exactly what Sec.~\ref{sec:inhabitance-def} i
 \label{sec:extend-closure}
 
 Everything above is established on the Schwartz core. Equation~\eqref{eq:relbound} must hold on the
-domain of $\overline{\mathcal{T}}$, which is larger. Bridging that is a separate theorem, and Mathlib
-does not have it:
+domain of $\overline{\mathcal{T}}$, which is larger. Bridging that is a separate theorem:
 \begin{equation}
 \begin{split}
 &A \text{ closable},\;\; B \text{ closed},\;\; a,b\ge0,\;\;
@@ -374,25 +377,113 @@ $(x,\overline{A}x)$ in the closure of $A$'s graph, so there is a sequence $\varp
 $\mathcal{D}(A)$ with $\varphi_{n}\to x$ and $A\varphi_{n}\to\overline{A}x$. Applying
 Eq.~\eqref{eq:relbound} to differences $\varphi_{n}-\varphi_{k}$ shows $(B\varphi_{n})$ is Cauchy,
 hence convergent; closedness of $B$ identifies its limit as $Bx$ and places $x$ in $\mathcal{D}(B)$;
-and the bound passes to the limit by continuity of the norm. Each hypothesis is used exactly once and
-neither can be dropped: without closability the graph limit need not be a function, and without
+and the bound passes to the limit by continuity of the norm. The argument needs both hypotheses: without closability the graph limit need not be a function, and without
 closedness of $B$ the limit of the images need not be an image.
 
 For Eq.~\eqref{eq:molecular-H} both hold. $\mathcal{T}$ is closable, being a scalar multiple of the
 symmetric densely-defined momentum-square operator, and $\mathcal{V}$ is closed, being self-adjoint
 as multiplication by a real function.
 
-We flag Eq.~\eqref{eq:extend} as the piece of this development most likely to be reused outside this
-paper. It is stated for an arbitrary pair of unbounded operators on a complex Hilbert space, makes no
-reference to Coulomb potentials or molecular systems, and is needed by \emph{any} Kato--Rellich
-application that establishes its bound on a convenient core, which is the normal situation. It is
-Mathlib-grade infrastructure that Mathlib happens not to carry.
+Equation~\eqref{eq:extend} is stated for an arbitrary pair of unbounded operators on a complex
+Hilbert space and makes no reference to Coulomb potentials or molecular systems. It applies whenever a
+relative bound proved on a convenient core is wanted on the domain of the closure. Essential
+self-adjointness alone can be reached without it, through the PhysLib criterion of
+Sec.~\ref{sec:core}. The bound on the closed operator is what identifies the closure of the sum and
+its domain.
 
 \subsection{The apex}
 
 Combining Eq.~\eqref{eq:coulomb-relbound} through Eq.~\eqref{eq:extend} with the symmetry and
-kinetic-closure inputs gives Eq.~\eqref{eq:apex}: the molecular Coulomb Hamiltonian is essentially
+kinetic-closure inputs gives Eq.~\eqref{eq:apex}: $\overline{\mathcal{T}}+\mathcal{V}$ is
 self-adjoint, unconditionally. The signature carries $N$, $m$, $0<m$ and the nuclei. Nothing else.
+
+\subsection{Essential self-adjointness on a core}
+\label{sec:core}
+
+Equation~\eqref{eq:apex} concerns the sum of a closed operator and a multiplication operator.
+Kato's theorem is usually stated for the operator one writes down first, $H=\mathcal{T}+\mathcal{V}$
+on a space of smooth functions. PhysLib's Hamiltonian is that operator, and its domain here is exactly
+the Schwartz space $\mathcal{S}(\mathbb{R}^{3N})$ (\thm{molecularHamiltonian\_domain}). It is
+essentially self-adjoint (\thm{molecularHamiltonian\_isEssentiallySelfAdjoint}), and
+\begin{equation}
+\overline{\mathcal{T}+\mathcal{V}} \;=\; \overline{\mathcal{T}}+\mathcal{V}
+\label{eq:closure}
+\end{equation}
+(\thm{molecularHamiltonian\_closure\_eq}), so Eq.~\eqref{eq:apex} describes its unique self-adjoint
+extension. Compactly supported smooth functions suffice as a core
+(\thm{molecularHamiltonian\_isEssentiallySelfAdjoint\_compactSupport}).
+
+\section{Electrons: domain, antisymmetry and an energy bound}
+\label{sec:electrons}
+
+\subsection{The domain}
+
+The closed Hamiltonian has the same domain as the closed kinetic operator, and that domain is the
+Sobolev space $H^{2}(\mathbb{R}^{3N})$ (\thm{molecularHamiltonian\_closure\_domain\_eq\_sobolev}). The
+statement is an equality of subspaces. We do not prove that the graph norm and the Sobolev norm are
+equivalent.
+
+\subsection{Spin and antisymmetry}
+
+The Hilbert space of Sec.~\ref{sec:molecular} is $L^{2}(\mathbb{R}^{3N})$, with no spin and no
+exchange symmetry. Electrons require both. We take one copy of $L^{2}(\mathbb{R}^{3N})$ for each of the
+$2^{N}$ assignments of spin labels, let a permutation act on positions and spin labels together, and
+define the antisymmetric subspace by the condition that every permutation acts as its sign. That
+subspace is nonzero for every $N$ (\thm{antisymmetricSubspace\_ne\_bot}).
+
+The Hamiltonian acts on each spin component separately and commutes with the permutations. It is
+essentially self-adjoint on the space with spin
+(\thm{spinHamiltonian\_isEssentiallySelfAdjoint}) and on the antisymmetric subspace
+(\thm{antisymmetricHamiltonian\_isEssentiallySelfAdjoint}). An antisymmetric state lies in the domain
+of the closure $H_{\mathrm{a}}$ exactly when each of its spin components is in $H^{2}$
+(\thm{mem\_antisymmetricHamiltonian\_closure\_domain\_iff\_sobolev}).
+
+\subsection{The lowest energy}
+
+Define $E_{0}$ as the infimum of $\langle\Psi,H_{\mathrm{a}}\Psi\rangle$ over antisymmetric states of
+norm one in the domain of $H_{\mathrm{a}}$. A definition by infimum returns a number in \Lean{} even
+when the set is empty or unbounded below, so the definition alone asserts nothing. Its content comes from
+the following. Every such state has energy at least $E_{0}$ (\thm{groundStateEnergy\_le}). States come
+within any $\varepsilon>0$ of it (\thm{exists\_energy\_lt\_groundStateEnergy\_add}). And $E_{0}$ is the
+least point of the spectrum of $H_{\mathrm{a}}$ (\thm{isLeast\_groundStateEnergy}). We do not prove that
+$E_{0}$ is an eigenvalue, so the existence of a ground state is not established here.
+
+\subsection{An explicit bound}
+
+Let $Z=\sum_{p}\max(Z_{p},0)$ be the total attracting charge. Then
+\begin{equation}
+E_{0} \;\ge\; -\,\frac{N Z^{2} m}{2\hbar^{2}}
+\label{eq:energy-bound}
+\end{equation}
+(\thm{neg\_coulombEnergyBound\_le\_groundStateEnergy}). With the unit Coulomb couplings of
+Eq.~\eqref{eq:molecular-H} one Hartree is $m/\hbar^{2}$, so the right-hand side is $-NZ^{2}/2$ Hartree.
+For two electrons and one nucleus of charge $2$, the helium atom, it is $-4$ Hartree
+(\thm{helium\_groundStateEnergy\_ge}). The same bound holds for every state in the domain of the
+spinless closure (\thm{molecularHamiltonian\_closure\_energy\_ge}).
+
+The proof rests on a one-centre inequality. For every $c>0$, every centre $R$ and every Schwartz
+function $f$ on $\mathbb{R}^{3N}$,
+\begin{equation}
+2c\int\frac{|f|^{2}}{|x_{i}-R|}\,dx
+\;\le\; \int|f|^{2}\,dx \;+\; c^{2}\!\int|\nabla_{i}f|^{2}\,dx
+\label{eq:one-centre}
+\end{equation}
+(\thm{attraction\_le}), where $\nabla_{i}$ is the gradient in the position of electron $i$. The
+electron--electron repulsion is non-negative and is dropped. Each nuclear charge is replaced by its
+positive part, and Eq.~\eqref{eq:one-centre} is summed over nuclei and electrons with
+$c=\hbar^{2}/(mZ)$, which cancels the kinetic energy exactly. If $Z=0$ the energy is non-negative and
+there is nothing to balance. The bound passes to the closure by
+approximation in the graph norm, and to $E_{0}$ through the spin components.
+
+Equation~\eqref{eq:energy-bound} is explicit but not sharp in any sense we prove. It is the value for
+$N$ independent electrons each bound to the whole charge $Z$ at a single point, so it uses neither the
+repulsion nor the exclusion principle. Its role is to replace an existential constant by a number a
+reader can check.
+
+This section builds on the \texttt{lean\_dft} library~\cite{LeanDFT2026}.
+It supplies Hardy's inequality, the case $c=1$ of Eq.~\eqref{eq:one-centre}, the Sobolev characterization of the
+kinetic domain, and the Kato--Rellich lower bound that makes $E_{0}$ finite. The passage from
+Eq.~\eqref{eq:one-centre} to the bound on the closure follows its argument for one electron.
 
 \section{The variational layer above it}
 \label{sec:dft-scope}
@@ -442,20 +533,24 @@ them is constructed anywhere. Nothing connects them to Eq.~\eqref{eq:apex}, and 
 say so in their own headers (\src{HohenbergKohnUniqueness.lean:19--21},
 \src{HohenbergKohnVariational.lean:26--27}).
 
-Supplying an inhabitant from the molecular Hamiltonian is the substantive missing step. It requires
-the Rayleigh--Ritz inequalities as \emph{theorems} about that operator, hence a ground state, hence
-spectral theory on the self-adjoint $\overline{\mathcal{T}}+\mathcal{V}$ that Eq.~\eqref{eq:apex}
-provides but that we have not developed further. That is the honest statement of the gap, and it is
-why this section makes no claim.
+Supplying an inhabitant from the molecular Hamiltonian is the substantive missing step.
+Section~\ref{sec:electrons} supplies part of what it needs: a finite $E_{0}$ and the inequality
+$E_{0}\le\langle\Psi,H_{\mathrm{a}}\Psi\rangle$ as theorems about that operator. The rest is missing.
+No state is shown to attain $E_{0}$. The strict inequalities that the uniqueness argument
+assumes are not derived. And no density is attached to a state of the molecular system, so the energy
+is never written as a functional of a density. For spinless antisymmetric states
+\texttt{lean\_dft}~\cite{LeanDFT2026} proves that a ground state exists under a condition on the total
+nuclear charge, and treats its density. We have not connected those results to the three structures.
+This section therefore makes no claim.
 
 \subsection{Why this layer and not another}
 
 The failure is not an accident of effort, and this is the part we think generalises. The structures'
 fields are variational inequalities. As hypotheses they cost nothing: one writes them into a
 structure and they are available. As theorems about a specific operator they are expensive. They
-are essentially the existence and characterisation of a ground state. The gap between the cheap and
-the expensive direction is exactly the gap Eq.~\eqref{eq:apex} spent this paper's longest section
-crossing, for a strictly weaker statement about the same operator.
+are essentially the existence and characterisation of a ground state. The non-strict inequality alone
+took Secs.~\ref{sec:molecular} and~\ref{sec:electrons} to reach for the molecular Hamiltonian, and it
+is the easier part.
 
 So the layer failing the inhabitance test is the one whose physical content is most concentrated in
 inequalities that are cheap to assume. That is a general hazard in formalizing physics, and it is
@@ -666,35 +761,46 @@ $\gamma t=\tfrac12$. Both endpoints are rational functions, so a transcendental 
 kernel-checked bound with no floating-point evaluation anywhere. This instance is the layer's witness
 in Table~\ref{tab:inhabitance}.
 
-\section{Related work and priority}
+\section{Related work}
 \label{sec:related}
 
-A prior-art reconnaissance across the interactive-theorem-prover ecosystem (\Lean{}/Mathlib,
-Coq/Rocq, Isabelle/HOL including the Archive of Formal Proofs, Agda, HOL Light and Mizar; see
-Ref.~\cite{survey2021} and the records archived with this work) found no existing formalization of
-the molecular self-adjointness, transport or open-system results reported here.
+We searched the interactive-theorem-prover ecosystem (\Lean{}/Mathlib, Coq/Rocq, Isabelle/HOL
+including the Archive of Formal Proofs, Agda, HOL Light and Mizar) through the survey of
+Ref.~\cite{survey2021}, library catalogues and literature searches, and public \Lean{} repositories by
+code search in December 2026. Code search sees public default branches only, so a formalization can
+exist that it does not show. We claim no priority for any layer. What follows says how each one relates
+to the work we found.
 
-We make three priority claims and no others.
+\emph{Molecular self-adjointness.} Equation~\eqref{eq:apex}, for the operator
+$\overline{\mathcal{T}}+\mathcal{V}$, has been public in our repository since July 2026. The
+\texttt{lean\_dft} library~\cite{LeanDFT2026}, whose repository dates from November 2026, independently
+proves essential self-adjointness of the spinless operator on its core, with arbitrary real couplings,
+together with the $H^{2}$ domain and a lower bound. For the statement on the core
+(Sec.~\ref{sec:core}) its proof is the earlier one. The routes differ. Theirs bounds
+the Coulomb potential through Hardy's inequality; ours uses the momentum-space estimate of
+Sec.~\ref{sec:seed} and the fibre argument of Sec.~\ref{sec:fibre}. Our domain and energy statements in
+Sec.~\ref{sec:electrons} build on their results, as recorded there. That library also proves
+self-adjointness on the antisymmetric subspace without spin, and goes further there: it determines the
+essential spectrum and proves that a ground state exists under a condition on the total nuclear charge.
+We did not find a version with spin labels in it.
 
-\emph{First,} Eq.~\eqref{eq:apex}: unconditional essential self-adjointness of a molecular many-body
-Coulomb Hamiltonian. The carve-out is that Mathlib carries a substantial unbounded-operator and
-perturbation-theory development; our claim is for this specific operator via a Kato--Rellich argument
-built in-tree, and is not a claim about abstract perturbation theory.
+\emph{Transport.} The bound $G\le nG_{0}$ for independent channels is also formalized in
+Ref.~\cite{Englib2026}. Green's-function identities for a device coupled to two leads, properties of the
+transmission trace of Eq.~\eqref{eq:meir-wingreen}, and a Landauer current are formalized in the
+\texttt{baandi} project~\cite{Baandi2026}. A retarded Green's function with positive spectral weights is
+in \texttt{lean\_dft}~\cite{LeanDFT2026}. We did not find the unit integral of the Fermi window, or the
+wide-band limit that follows from it, elsewhere. Equation~\eqref{eq:landauer} is a definition.
 
-\emph{Second,} the transport chain of Sec.~\ref{sec:negf}, stated in terms of what is proved rather
-than what is named: the Fermi-window normalization as an improper-FTC computation, the wide-band
-limit obtained unconditionally from it, transmission non-negativity established without the dual-norm
-characterization Mathlib lacks, and the quantization bound instantiated at a \texttt{norm\_num}
-witness. Equation~\eqref{eq:landauer} itself is a definition and we claim no priority for writing it
-down.
-
-\emph{Third,} the Lindblad \emph{generator and Markovian dynamical semigroup} of
-Sec.~\ref{sec:lindblad}. The carve-out here is essential: quantum \emph{channels} (CPTP maps, Choi
-matrices, superoperators) already exist in \Lean{}'s PhysLib quantum-information
-layer~\cite{leanQI2025}, in Coq's CoqQ~\cite{coqq2022} and in Isabelle/AFP~\cite{isabelleCBO}, and we
-build on that substrate rather than replacing it. Our contribution is the generator
-$\mathcal{L}=-i[H,\cdot]+\mathcal{D}$, complete positivity of $\mathcal{D}$, and the one-parameter
-semigroup above them.
+\emph{Open systems.} Quantum \emph{channels} (CPTP maps, Choi matrices, superoperators) exist in
+\Lean{}'s PhysLib quantum-information layer~\cite{leanQI2025}, in Coq's CoqQ~\cite{coqq2022} and in
+Isabelle/AFP~\cite{isabelleCBO}, and we build on the first of these. Finite-dimensional GKSL generators
+and their semigroups are also formalized in Refs.~\cite{QICLean2026,FormalPapers2026}. Both prove the
+characterization theorem, that a semigroup is completely positive and trace preserving exactly when its
+generator has the form of Eq.~\eqref{eq:gksl}. Section~\ref{sec:lindblad} proves only the direction from
+the form to the semigroup, so those results are stronger. Reference~\cite{LeanBosonic2026} treats GKSL
+generators on infinite-dimensional bosonic systems. Amplitude damping is worked out from a Lindblad
+generator in Refs.~\cite{CSDLean2026,AxQMLib2026} as well. Section~\ref{sec:lindblad} serves this paper through
+its worked instance with rational bounds, not through novelty of the generator or of the model.
 
 We claim nothing for density-functional theory (Sec.~\ref{sec:dft-scope}).
 
@@ -740,28 +846,32 @@ be established by reading proofs. Building it is the obvious next piece of infra
 
 \subsection{Limitations}
 
-Beyond the DFT gap, three limitations bound this work. Equation~\eqref{eq:negf-spectral} holds for the
+Beyond the DFT gap, four limitations bound this work. The molecular Hamiltonian has fixed point
+nuclei and unit Coulomb couplings, and contains the electronic terms only. The bound of
+Eq.~\eqref{eq:energy-bound} is explicit but not shown to be close to $E_{0}$, and $E_{0}$ is not shown to
+be an eigenvalue. Equation~\eqref{eq:negf-spectral} holds for the
 structureless self-energy of Eq.~\eqref{eq:negf-selfenergy}, not a general lead self-energy. The
 transport layer is finite-dimensional throughout, so it does not meet the unbounded-operator
 machinery of Sec.~\ref{sec:molecular} even though both sit on the same substrate. And no numerical
-transport or dynamical run backs any figure here; the quantitative claims are the rational enclosures
-of Eq.~\eqref{eq:decay-envelope} and the \texttt{norm\_num} witnesses, and nothing else.
+transport or dynamical run backs any statement here; the quantitative claims are the energy bound of
+Eq.~\eqref{eq:energy-bound}, the rational enclosures of Eq.~\eqref{eq:decay-envelope} and the
+\texttt{norm\_num} witnesses, and nothing else.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-We have proved, machine-checked and unconditionally, that the $N$-electron molecular Coulomb
-Hamiltonian is essentially self-adjoint, by a Kato--Rellich development built in-tree whose reusable
-component (relative boundedness transferring from a core to an operator's closure) is stated for
-arbitrary unbounded operators and is absent from Mathlib. Alongside it we have formalized NEGF
-transport through a refutable conductance bound and Lindblad dynamics through an instantiated
-amplitude-damping model, and we have reported, as a result rather than a caveat, that our
-density-functional-theory layer is uninhabited.
+We have proved, machine-checked and unconditionally, that the clamped-nuclei Coulomb Hamiltonian of
+$N$ electrons is essentially self-adjoint, with and without spin and antisymmetry, that its closure has
+domain $H^{2}$, and that its lowest energy is at least $-NZ^{2}/2$ Hartree. The self-adjointness proof is
+a Kato--Rellich argument whose Coulomb estimate is carried from one electron to $3N$ dimensions in full.
+Alongside it we have formalized NEGF transport through a refutable conductance bound and Lindblad
+dynamics through an instantiated amplitude-damping model, and we have reported, as a result rather than
+a caveat, that our density-functional-theory layer is uninhabited.
 
 The natural next steps are the two Table~\ref{tab:inhabitance} makes visible. One is to construct an
-inhabitant of the variational structures from Eq.~\eqref{eq:apex}, which needs the Rayleigh--Ritz
-inequalities as theorems about the self-adjoint operator and would close the only open row in the
-table. The other is to make inhabitance a mechanical check rather than a reading, so that the next
+inhabitant of the variational structures from the molecular Hamiltonian. That needs a state attaining
+$E_{0}$, the strict inequalities, and a density attached to each state, and it would close the open rows
+in the table. The other is to make inhabitance a mechanical check rather than a reading, so that the next
 development finds out before publication which of its layers are about something.
 
 \bibliography{bibliography}

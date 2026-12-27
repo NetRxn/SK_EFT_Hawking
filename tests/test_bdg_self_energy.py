@@ -365,28 +365,20 @@ def test_gamma_kinematic_dispersive_sequence_rejects_zero() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Stage 4-5 tests (skip-marked until γ_2^(loop) / γ_3..γ_7 ship)
+# Stage 4-5 scope (γ_2^(loop) and γ_3..γ_7 are not implemented)
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.skip(
-    reason=(
-        "Stage 4-5 deliverable. Genuine new content: γ_3 through γ_7 via"
-        " systematic loop-order BdG self-energy enumeration. No published"
-        " literature anchor expected for γ_3+; cross-validation via internal"
-        " consistency checks (parity-alternation pattern; FDR positivity)."
-    )
-)
-def test_gamma_sequence_through_order_7() -> None:
-    """compute_gamma_sequence(7, ...) returns 7 BdGSelfEnergyResult entries."""
-    c_s = 0.5e-3
-    xi = 200e-9
-    seq = compute_gamma_sequence(max_order=7, c_s=c_s, xi=xi)
-    assert len(seq) == 7
-    assert seq[0].cross_validated is True
-    assert seq[1].cross_validated is True
-    for k in range(2, 7):
-        assert seq[k].method.startswith("BdG-")
+def test_gamma_sequence_stops_at_order_2_until_the_loop_terms_exist() -> None:
+    """Orders 3 to 7 need the loop-order BdG self-energy, which is not implemented.
+
+    Every request past order 2 must raise, naming the first missing order, and must not
+    return a partial sequence. Implementing order 3 makes this test fail. Replace it then
+    with checks of the computed values.
+    """
+    for max_order in range(3, 8):
+        with pytest.raises(NotImplementedError, match="γ_3"):
+            compute_gamma_sequence(max_order=max_order, c_s=0.5e-3, xi=200e-9)
 
 
 # ---------------------------------------------------------------------------
@@ -627,7 +619,7 @@ def test_envelope_borel_transform_bound_decays_super_geometrically() -> None:
     """
     bound_at_10 = envelope_borel_transform_bound(KIN_DISP_ENVELOPE, n=10)
     expected = (0.25**10) / math.factorial(10)
-    assert bound_at_10 == pytest.approx(expected, rel=1e-12)
+    assert bound_at_10 == pytest.approx(expected, rel=1e-12, abs=0)
     # Decay is super-geometric: ratio of consecutive bounds → 0
     bound_n10 = envelope_borel_transform_bound(KIN_DISP_ENVELOPE, n=10)
     bound_n11 = envelope_borel_transform_bound(KIN_DISP_ENVELOPE, n=11)
@@ -904,8 +896,8 @@ def test_stage_5_sharpened_verdict_gamma_6_gamma_7_closed_form() -> None:
         BELIAEV_LO_PREFACTOR * (+1) * math.comb(12, 6) / (16**6)
     )
     seq = verdict["kinematic_sequence"]
-    assert seq[5] == pytest.approx(expected_gamma_6, rel=1e-12)
-    assert seq[6] == pytest.approx(expected_gamma_7, rel=1e-12)
+    assert seq[5] == pytest.approx(expected_gamma_6, rel=1e-12, abs=0)
+    assert seq[6] == pytest.approx(expected_gamma_7, rel=1e-12, abs=0)
 
 
 def test_stage_5_ratio_test_decays_monotonically() -> None:

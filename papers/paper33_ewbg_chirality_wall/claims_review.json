@@ -2674,41 +2674,42 @@
       "bundle_section_hint": "D3 \u00a713.5"
     },
     {
-      "id": "sentence:paper33_ewbg_chirality_wall:outlook:ebe4d636",
+      "id": "sentence:paper33_ewbg_chirality_wall:outlook:23bc418f",
       "raw_id_parts": {
         "paper": "paper33_ewbg_chirality_wall",
         "section_slug": "outlook",
-        "quote_hash": "ebe4d636",
+        "quote_hash": "23bc418f",
         "hash_algorithm": "sha256_first_8"
       },
       "section": "outlook",
       "section_ordinal": 8,
       "tex_line_start": 359,
-      "tex_line_end": 369,
-      "quote": "For leptogenesis, the natural connection is the Phase 5z Wave 2 \\texttt{MajoranaRung.lean} sterile-neutrino seesaw: with $M_R \\sim 10^{14}$~GeV from the substrate-anchored hypothesis \\texttt{H\\_MR\\_FromADWSubstrate\\_BCS\\_LNV} (constrained by Antusch \\textit{et al.}~\\cite{Antusch2003} lepton-number-symmetry obstruction), out-of-equilibrium decays of right-handed neutrinos generate a lepton asymmetry that is converted to baryon asymmetry by electroweak sphalerons \\emph{above} the EW phase transition (where sphalerons are unsuppressed).",
-      "quote_normalized": "for leptogenesis, the natural connection is the phase 5z wave 2 majoranarung.lean sterile-neutrino seesaw: with $m_r \\sim 10^{14}$~gev from the substrate-anchored hypothesis h\\_mr\\_fromadwsubstrate\\_bcs\\_lnv (constrained by antusch et al.~ lepton-number-symmetry obstruction), out-of-equilibrium decays of right-handed neutrinos generate a lepton asymmetry that is converted to baryon asymmetry by electroweak sphalerons above the ew phase transition (where sphalerons are unsuppressed).",
-      "type": "theorem-ref",
+      "tex_line_end": 365,
+      "quote": "For leptogenesis, the natural connection is the Phase 5z Wave 2 \\texttt{MajoranaRung.lean} sterile-neutrino seesaw: with $M_R \\sim 10^{14}$~GeV as an assumed input (its origin in the substrate is open), out-of-equilibrium decays of right-handed neutrinos generate a lepton asymmetry that is converted to baryon asymmetry by electroweak sphalerons \\emph{above} the EW phase transition (where sphalerons are unsuppressed).",
+      "quote_normalized": "for leptogenesis, the natural connection is the phase 5z wave 2 majoranarung.lean sterile-neutrino seesaw: with $m_r \\sim 10^{14}$~gev as an assumed input (its origin in the substrate is open), out-of-equilibrium decays of right-handed neutrinos generate a lepton asymmetry that is converted to baryon asymmetry by electroweak sphalerons above the ew phase transition (where sphalerons are unsuppressed).",
+      "type": "formal-claim",
       "finding_classes": [],
       "chain_proposed": {
         "links": [
           {
             "kind": "theorem",
-            "target": "SKEFTHawking.MajoranaRung.H_MR_FromADWSubstrate_BCS_LNV"
+            "target": "SKEFTHawking.MajoranaRung.MajoranaRungData"
           },
           {
-            "kind": "citation",
-            "target": "Antusch2003"
+            "kind": "parameter",
+            "target": "MAJORANA.M_R_FIDUCIAL_GEV"
           }
         ],
-        "completeness": "full"
+        "completeness": "partial"
       },
-      "agent_verdict": "PASS",
-      "agent_run_id": "claims-reviewer-v2:2026-04-29T01:30:00Z",
+      "agent_verdict": "UNGROUNDED",
+      "agent_run_id": "claims-reviewer-v2:2026-12-27T07:17:07Z",
       "tombstone": false,
       "bundle_destination": "D3",
       "lift_action": "Lift-section",
-      "agent_notes": "Both decl and citation resolve.",
-      "bundle_section_hint": "D3 \u00a713.5"
+      "agent_notes": "The mass is now correctly called an input: MajoranaRungData.M_R is a free positive field, and no Lean statement gives it the value 10^14 GeV. The main claim, that decays of right-handed neutrinos make a lepton asymmetry that sphalerons convert, is standard thermal leptogenesis, but it has no theorem in Lean and no citation in the paper. It also needs CP violation in the decays and a reheating temperature near M_R, which the sentence does not say. Cite a leptogenesis source.",
+      "bundle_section_hint": "D3 \u00a713.5",
+      "rewrite_of": "sentence:paper33_ewbg_chirality_wall:outlook:ebe4d636"
     },
     {
       "id": "sentence:paper33_ewbg_chirality_wall:outlook:ac625e0b",
@@ -2861,18 +2862,19 @@
       "metaclaim": 4,
       "numeric": 12,
       "qualitative": 15,
-      "formal-claim": 9,
+      "formal-claim": 10,
       "transition": 17,
       "parameter": 2,
-      "theorem-ref": 23,
+      "theorem-ref": 22,
       "citation": 1
     },
     "by_verdict": {
       "TRANSITION": 19,
       "FAIL": 3,
-      "PASS": 53,
+      "PASS": 52,
       "INFO": 7,
-      "WARN": 1
+      "WARN": 1,
+      "UNGROUNDED": 1
     },
     "by_finding_class": {
       "IA": 0,
@@ -2884,7 +2886,7 @@
     "non_reproducing_count": 0,
     "non_reproducing_auto_closed": 0,
     "non_reproducing_candidates": 0,
-    "agent_text": "83 sentences | 53 PASS | 0 UNGROUNDED | 3 FAIL | 1 WARN | 7 INFO | 19 TRANSITION | first run for paper33 (no prior findings)"
+    "agent_text": "83 sentences | 52 PASS | 1 UNGROUNDED | 3 FAIL | 1 WARN | 7 INFO | 19 TRANSITION | first run for paper33 (no prior findings)"
   },
   "blocking_issues": [
     {

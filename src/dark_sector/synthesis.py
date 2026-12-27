@@ -43,6 +43,8 @@ from src.dark_sector.fracton_dm import (
 from src.dark_sector.z16_hidden_sector import (
     DM_CANDIDATE_MATRIX,
     DMCandidate,
+    sector_cancels_sm_index,
+    some_even_index_cancels_sm,
 )
 
 
@@ -213,7 +215,9 @@ class DarkSectorCandidate:
     ``basic_viability`` aggregates the Phase 5x verdict for this
     candidate:
 
-    - T-0, S-0, C-1 → True (W2 + W2b viable)
+    - T-0 → False (topological order alone has an even index)
+    - S-0 → True (three sterile neutrinos cancel the index)
+    - C-1 → False (its charges do not cancel the index)
     - FG torsion    → False (W4 kinematically obstructed at CDM level)
     - Fracton p-wave → True (W7 Drilldown VIABLE conditional)
     """
@@ -227,20 +231,20 @@ class DarkSectorCandidate:
 CANDIDATE_T0 = DarkSectorCandidate(
     kind=EmergentGravityDMKind.Z16_TOPOLOGICAL_T0,
     label="T-0: K-gauge TQFT (Wang Ultra-Unification)",
-    basic_viability=True,
-    verdict_source="W2 + deep research: PREFERRED when ν_R absent",
+    basic_viability=some_even_index_cancels_sm(),
+    verdict_source="topological_order_alone_not_cancels: an even index is not 3",
 )
 CANDIDATE_S0 = DarkSectorCandidate(
     kind=EmergentGravityDMKind.Z16_SINGLET_S0,
     label="S-0: 3 sterile Weyl fermions",
-    basic_viability=True,
-    verdict_source="W2 three_singlets_satisfy_hidden_sector",
+    basic_viability=sector_cancels_sm_index((5, 5, 5)),
+    verdict_source="three_sterile_cancel",
 )
 CANDIDATE_C1 = DarkSectorCandidate(
     kind=EmergentGravityDMKind.Z16_MIXED_C1,
     label="C-1: Wan-Wang 7+1 mixed-charge (dark SU(3), 8 flavors)",
-    basic_viability=True,
-    verdict_source="W2b Track X c1_wan_wang_joint_constraint",
+    basic_viability=sector_cancels_sm_index(DM_CANDIDATE_MATRIX["C-1"].x_charges),
+    verdict_source="c1_not_cancels: its charges do not give index 3",
 )
 CANDIDATE_FG = DarkSectorCandidate(
     kind=EmergentGravityDMKind.FG_TORSION,

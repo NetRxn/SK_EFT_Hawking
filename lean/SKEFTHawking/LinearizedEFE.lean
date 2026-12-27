@@ -1,5 +1,6 @@
 import SKEFTHawking.Basic
 import SKEFTHawking.ADWMechanism
+import SKEFTHawking.InducedNewtonConstant
 import Mathlib
 
 /-!
@@ -23,9 +24,10 @@ species count, and the dimensionless coefficient α_ADW.
 3. **Linearized Einstein tensor in momentum space + de Donder gauge.**
    `G^(1)_μν(k) = -(1/2) k² h̄_μν` is purely algebraic; symmetric;
    linear in `h̄`.
-4. **Sakharov–Adler closed form.** `G_N^Sakharov = 12π / (N_f · Λ²)`,
-   tied to `ADWMechanism.critical_coupling` via the algebraic identity
-   `G_N^Sakharov = (3 / (2π)) · G_c`.
+4. **Sakharov–Adler closed form.** `G_N^Sakharov = 12π / (N · Λ²)`, with
+   `N` a count of two-component fermions or real scalars, tied to
+   `ADWMechanism.critical_coupling` via the algebraic identity
+   `G_N^Sakharov = (3 / (2π)) · G_c` at equal numerical count.
 5. **ADW emergent G_N.** `G_N^emerg(Λ, N_f, α_ADW) = α_ADW · G_N^Sakharov`;
    positivity, sign theorem, vanishing at α_ADW = 0.
 6. **Correctness-push biconditional.** `G_N^emerg = G_N^obs` iff a
@@ -217,15 +219,36 @@ theorem linEinstein_trace_eq (k_sq : ℝ) (h : Fin 4 → Fin 4 → ℝ) :
 
 /-! ## 4. Sakharov-Adler emergent Newton constant -/
 
-/-- Sakharov-Adler one-loop induced-gravity formula:
-    `G_N^Sakharov(Λ, N_f) = 12π / (N_f · Λ²)`.
+/-- Sakharov one-loop induced-gravity formula in its two-component form:
+    `G_N_sakharov Λ N = 12π / (N · Λ²)`, where `N` counts two-component
+    (Weyl or Majorana) fermions or real minimally coupled scalars, with a
+    proper-time cutoff `Λ`.
 
-    This is the textbook result for `N_f` Dirac fermions integrated at
-    one loop with a hard UV cutoff `Λ`. See Adler, RMP 54, 729 (1982),
-    Eq. (3.3); modern treatment in Visser, Mod. Phys. Lett. A17, 977
-    (2002). -/
+    A four-component Dirac field counts twice: for `N_f` Dirac fields the
+    induced constant is `G_N_sakharov Λ (2 N_f) = 6π / (N_f Λ²)`
+    (`G_N_sakharov_two_mul_eq_inducedG_dirac`). The magnitude and regulator
+    are those of Visser, Mod. Phys. Lett. A17, 977 (2002), Eqs. (7), (10),
+    (21); the sign convention is the Euclidean one stated in
+    `InducedNewtonConstant`, which is the source of the supertrace. -/
 noncomputable def G_N_sakharov (Λ N_f : ℝ) : ℝ :=
   12 * Real.pi / (N_f * Λ ^ 2)
+
+/-- `G_N_sakharov` is the induced constant of `N` two-component fermions. -/
+theorem G_N_sakharov_eq_inducedG_weyl {Λ N : ℝ} (hN : N ≠ 0) (hΛ : Λ ≠ 0) :
+    G_N_sakharov Λ N
+      = InducedNewtonConstant.inducedG (InducedNewtonConstant.strK1Weyl N) Λ := by
+  rw [InducedNewtonConstant.inducedG_weyl hN hΛ]; rfl
+
+/-- For `N_f` Dirac fields the induced constant is `G_N_sakharov` at the
+    two-component count `2 N_f`. -/
+theorem G_N_sakharov_two_mul_eq_inducedG_dirac {Λ N_f : ℝ} (hN : N_f ≠ 0)
+    (hΛ : Λ ≠ 0) :
+    G_N_sakharov Λ (2 * N_f)
+      = InducedNewtonConstant.inducedG (InducedNewtonConstant.strK1Dirac N_f) Λ := by
+  rw [InducedNewtonConstant.inducedG_dirac hN hΛ]
+  unfold G_N_sakharov
+  field_simp
+  ring
 
 /-- Sakharov-Adler `G_N` is positive for positive cutoff and species count. -/
 theorem G_N_sakharov_pos {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
@@ -240,7 +263,11 @@ theorem G_N_sakharov_pos {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
     Both share the same `1/(N_f Λ²)` structure; the ratio is exactly
     `3/(2π)`:
         `G_N^Sakharov / G_c^ADW = (12π) / (8π²) = 3 / (2π)`.
-    Hence `G_N^Sakharov = (3/(2π)) · G_c^ADW`. -/
+    Hence `G_N^Sakharov = (3/(2π)) · G_c^ADW`.
+
+    Both constants count two-component fermions when the gap is a mass with
+    tree-level term `C²/(2G)`, so this is the ratio for one field content.
+    `N_f` Dirac fields are `2 N_f` in both arguments. -/
 theorem G_N_sakharov_eq_ratio_critical_coupling
     {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
     G_N_sakharov Λ N_f =
