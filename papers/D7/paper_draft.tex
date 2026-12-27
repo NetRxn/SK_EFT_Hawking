@@ -663,7 +663,8 @@ kernel-checked orbit.
 \subsection{Strictly positive factors}
 \label{sec:positive}
 
-That example is typical of graphs with more than one cycle, and only of those.
+With strictly positive factors, an oscillating example exists on every graph that
+has two cycles in one component, and on no other graph.
 
 \begin{thm}[\texttt{atMostOneCycle\_iff\_\allowbreak{}positive\_beliefs\_converge}]
 \label{thm:positive}
@@ -675,9 +676,11 @@ initial messages, every normalized variable belief converges.
 \end{enumerate}
 \end{thm}
 
-If the first condition holds, the limit does not depend on the initial messages,
-and scope locality is not needed (\texttt{AtMostOneCycle.\allowbreak{}beliefs\_converge}). If
-it fails, there are weights, initial messages and a variable whose belief in
+Cycles are distinguished by their edge sets in the incidence graph, so two factors
+that share two variables already form a cycle. If the first condition holds, the limit does not depend on the initial messages,
+and scope locality is not needed (\texttt{AtMostOneCycle.\allowbreak{}beliefs\_converge}). The
+limit is not claimed to be the exact marginal. If
+the condition fails, there are weights, initial messages and a variable whose belief in
 state $1$ is at most $1/3$ after every even number of sweeps and at least $2/3$
 after every odd number (\texttt{exists\_positive\_oscillation}).
 
@@ -687,8 +690,11 @@ variable-to-factor message is a sum of incoming ones. A strictly positive factor
 changes its outgoing log-ratios by at most $\kappa<1$ times the total change of
 the incoming ones. When a component has at most one cycle, the directed edges can
 be ranked so that at most one of the messages feeding an edge has the rank of
-that edge and all others have lower rank. A maximum norm weighted by rank then
-shrinks by a fixed factor at every sweep.
+that edge and all others have lower rank. Take a maximum norm of the log-ratio
+differences between two runs, with weights that grow fast enough with rank and
+an extra factor $\sqrt{\kappa}$ on factor-to-variable messages. That factor
+shares the contraction between the two message families, and the norm shrinks by
+a fixed factor at every sweep.
 
 \emph{Failure.} A component with two cycles contains a connected subgraph $H$
 with minimum degree two and a vertex of degree at least three. Counting
@@ -1025,10 +1031,12 @@ The convergence half of Theorem~\ref{thm:positive} is known. Mooij and
 Kappen~\cite{MooijKappen2007Convergence} (Theorem~4) prove convergence to a unique
 fixed point when a matrix built from the factors has spectral radius below one.
 For strictly positive binary factors its entries are below one, and with at most
-one cycle in each component so is its spectral radius. For the other half,
-Watanabe and Fukumizu~\cite{WatanabeFukumizu2010} (Corollary~2) show for pairwise
-models that the Bethe free energy is not convex once a connected graph has two independent cycles, which concerns
-fixed points and not the iteration. We did not find the equivalence of
+one cycle in each component so is its spectral radius. They credit Weiss with an
+earlier analysis of convergence rate and accuracy on a single loop. The same dividing line
+appears for the Bethe free energy. Watanabe and
+Fukumizu~\cite{WatanabeFukumizu2010} (Corollary~2 and the summary after it) conclude
+for binary pairwise models that it is convex exactly when the graph is a tree or
+has one cycle. That result concerns the free energy and does not imply that the iteration fails. We did not find the equivalence of
 Theorem~\ref{thm:positive} stated for general binary factor graphs in the sources
 we could read, and we do not claim priority for it.
 
