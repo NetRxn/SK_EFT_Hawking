@@ -350,6 +350,31 @@ scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
 $w\approx-1$ on each plateau. Neither paper quotes a pair $(w_0,w_a)$ for
 dark energy.
 
+Lean bounds give these estimates a size
+(\texttt{VacuumMagnitudeRoutes.lean}). A flat universe that contains only
+matter has, at the measured age, between $0.69$ and $0.73$ of the observed
+vacuum density (\texttt{matter\_age\_density}). The averaged oscillating
+vacuum holds half of the total if the other matter has positive pressure,
+Eq.~(5.17) of Ref.~\cite{KV2008b}. That is between $0.34$ and $0.37$ of the
+observed density (\texttt{oscillating\_vacuum\_density}). The measured age is
+an input to both.
+
+A different route ties the density to the electroweak scale.
+Reference~\cite{KV2011Plateaux} quotes a remnant of order
+$E_{\rm ew}^8/M^4$, where $M=(8\pi G)^{-1/2}$. With unit coefficient it
+equals the observed density only for $E_{\rm ew}$ between $2.3$ and $2.4$~TeV
+(\texttt{electroweak\_remnant\_scale}). For $E_{\rm ew}\le250$~GeV it is
+below $2\times10^{-8}$ of the observed density
+(\texttt{electroweak\_remnant\_small}). This route therefore needs new
+physics at the TeV scale, as its authors say, and a calculated coefficient.
+
+The condensation energy of the potential in Eq.~\eqref{eq:d5-adw-potential} takes every
+positive value as the coupling varies (\texttt{depth\_attained}). To equal
+the observed density with a cutoff of at least $10^{27}$~eV, the coupling
+would have to satisfy $1-G_c/G<2\times10^{-55}$
+(\texttt{tuning\_at\_observed\_density}). None of these routes derives the
+observed magnitude without a measured or adjusted input.
+
 The DESI~DR2 analysis~\cite{DESI2025}, which extends the DR1
 analysis~\cite{DESI2024}, fits the $w_0w_a$CDM model. It finds
 $w_0 = -0.838 \pm 0.055$, $w_a = -0.62^{+0.22}_{-0.19}$

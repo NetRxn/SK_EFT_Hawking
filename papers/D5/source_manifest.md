@@ -14,8 +14,8 @@
 | `_phase6n_W1c_writeup` | §13 | (unspecified) | (see mapping) | (missing) |
 | `_phase6n_W2b_lean_only` | §13 | (unspecified) | (see mapping) | (missing) |
 | `_phase6o_W4a_lean_only` | §11 | (unspecified) | (see mapping) | (missing) |
-| `paper17_dark_sector` | §2 | Lift-section | (see mapping) | 2026-12-27T06:10:14Z |
-| `paper29_bbn_unified` | §4 | Lift-section | (see mapping) | 2026-12-27T06:10:14Z |
+| `paper17_dark_sector` | §2 | Lift-section | (see mapping) | 2026-12-27T06:20:46Z |
+| `paper29_bbn_unified` | §4 | Lift-section | (see mapping) | 2026-12-27T06:20:41Z |
 | `paper32_strong_cp_de` | §5 | Lift-section | (see mapping) | 2026-12-27T06:09:33Z |
 | `paper34_equivalence_principle` | §6 | Lift-section | (see mapping) | 2026-12-27T00:46:06Z |
 | `paper42b_cc_emergent` | §7 | Lift-section | (see mapping) | 2026-12-27T00:46:06Z |
