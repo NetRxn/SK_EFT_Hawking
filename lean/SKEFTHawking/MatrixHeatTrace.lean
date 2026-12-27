@@ -19,13 +19,17 @@ This module evaluates that function and its expansion to second order in `ω`:
   potential and amplitude `W` in the matrix part has, after its static response is removed, the
   limit `−(s³/12) b² tr 1 + (s²/2) tr W²` as `ω → 0`. These are the zero- and two-derivative
   terms of the traced heat kernel of a matrix potential, Salcedo, arXiv:hep-th/0409140,
-  Eqs. (2.21) and (2.23)–(2.25), in the case where the leading potential is a multiple of the
+  Eqs. (2.21) and (2.23)–(2.27), in the case where the leading potential is a multiple of the
   identity.
 
 ## Scope
 
 That the second-order term of the operator trace is this double integral is the Duhamel
 formula, which is an input: no operator semigroup or trace class statement appears here.
+
+`secondOrderResponse` contains no cross term between the potential part and the matrix part. That
+term is `s² (b/ω) tr W` times the mean product of the two oscillations, so the definition describes
+the trace when `tr W = 0` or when the two parts are a quarter period out of phase.
 -/
 
 namespace SKEFTHawking.MatrixHeatTrace
@@ -119,7 +123,10 @@ theorem formFactor_bounds {x : ℝ} (hx : 0 ≤ x) :
 /-- Second-order response, in units of `(4πs)^(−1/2) e^(−sV)` and of the mean square of the
 oscillation, of a perturbation whose potential part has amplitude `b/ω` times the `n × n`
 identity and whose matrix part has amplitude `W`, with the static response of the potential
-part removed. The static part is the one a constant change of the potential would give. -/
+part removed. The static part is the one a constant change of the potential would give, and
+`formFactor (s ω²)` is the frequency dependence of the trace by `duhamelTrace_eq`. The cross term
+of the two parts, proportional to `tr W`, is not included: the definition is for `tr W = 0`, or
+for parts a quarter period out of phase. -/
 noncomputable def secondOrderResponse {n : ℕ} (s b : ℝ) (W : Matrix (Fin n) (Fin n) ℂ)
     (ω : ℝ) : ℂ :=
   ((s ^ 2 / 2 * (b / ω) ^ 2 * (formFactor (s * ω ^ 2) - formFactor 0) : ℝ) : ℂ)

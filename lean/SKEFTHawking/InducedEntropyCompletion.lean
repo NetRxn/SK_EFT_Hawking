@@ -12,8 +12,8 @@ couplings at first order in `x = (Λ/M)²`. Each quantity below is
 publish, for the operator without curvature couplings and a sharp cutoff, the entropy
 (Eq. (6.23)) and the induced couplings (Eqs. (6.25)–(6.27)) for general `F`, and the
 statement that the balance between entropy and gravitational action fails without Lorentz
-symmetry. The slopes at `v = u = u' = 0` are the first-order expansion of those formulas and
-are not new. Added here are their dependence on the completion operators
+symmetry. The slopes at `v = u = u' = 0` are the first-order expansion of those formulas.
+This module adds the dependence on the completion operators
 `(v R⁽³⁾ + u K_ij K^ij + u' K²) Δ_x / M²`, which foliation-preserving diffeomorphisms allow,
 and the finite statement `combination_invariant_iff`: no linear combination involving a
 gravitational coupling is independent of the completion, because each coupling slope carries

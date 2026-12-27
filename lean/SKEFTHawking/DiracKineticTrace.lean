@@ -10,10 +10,11 @@ squared operator `−∂_τ² + H² ± ∂_τ H` with `H = D̸₃ g(D̸₃²)` a
 module derives it from the spinor trace on a flat spatial slice with metric `g_ij(τ)`,
 `ġ_ij = A_ij` symmetric and traceless, at fixed momentum `p`.
 
-- `diracH_sq`: `H²` is the multiple `F(q) = q g(q)²` of the identity, so the perturbation of the
-  potential is the scalar rate `F′(q) q̇`, with `q̇ = −p·A p`;
-- `hasDerivAt_diracH`, `trace_diracHDot_sq`: the matrix part of the perturbation is `±Ḣ`, and
-  the trace of its square is computed from the Pauli algebra;
+- `diracH_sq`, `hasDerivAt_potential`: `H²` is the multiple `F(q) = q g(q)²` of the identity,
+  and its rate of change is `F′(q) q̇`, with `q̇ = −p·A p`;
+- `hasDerivAt_diracH`, `trace_diracHDot_sq`, `trace_diracHDot`: the matrix part of the
+  perturbation is `±Ḣ`; the trace of its square is computed from the Pauli algebra, and its own
+  trace vanishes, so there is no cross term with the potential;
 - `secondOrderResponse_tendsto_traceDensity`: the two-derivative response of the heat trace to
   these two perturbations (`MatrixHeatTrace.secondOrderResponse`) is `traceDensity`;
 - `sphereAvg_traceDensity`: its average over the directions of `p` is
@@ -23,7 +24,7 @@ module derives it from the spinor trace on a flat spatial slice with metric `g_i
 
 ## Scope
 
-Three inputs are not formalized:
+Four inputs are not formalized:
 
 - the squared Dirac operator on a homogeneous metric of constant volume is
   `−∂_τ² + H² ± ∂_τ H` at fixed momentum, with the frame transported so that
@@ -31,16 +32,16 @@ Three inputs are not formalized:
   antisymmetric part of the frame rate, and both vanish;
 - the second-order term of the heat trace is the double integral of `MatrixHeatTrace` (the
   Duhamel formula);
-- terms of zeroth order in time derivatives do not contribute, because a constant metric of unit
-  determinant is removed by a linear change of the momentum variable.
-
-The normalization `36 s^(1/2) / Γ(5/2)` makes the density equal to `3 − 2 = 1` at `ε = 0`; the
-overall constant is common to the gradient and kinetic coefficients at `ε = 0` and drops out of
-the squared speed. That the leading coefficients agree is Lorentz invariance of the `ε = 0`
-operator and is not derived here.
+- the terms of zeroth order in time derivatives, including those from the second-order variation
+  of `F(q)`, are the trace for the instantaneous metric. They do not vanish at fixed `p`; after
+  the momentum integral they do not depend on a metric of unit determinant, by a linear change of
+  the momentum variable;
+- the gradient and kinetic coefficients agree at `ε = 0`, which is Lorentz invariance of the
+  `ε = 0` operator. This fixes the relative normalization: `36 s^(1/2) / Γ(5/2)` makes the
+  kinetic density equal to `3 − 2 = 1` at `ε = 0`, the value of the gradient density there.
 
 The matrix-potential heat kernel is Salcedo, arXiv:hep-th/0409140, Eqs. (2.21) and
-(2.23)–(2.25). The application to a Dirac field with a higher-derivative spatial operator is this
+(2.23)–(2.27). The application to a Dirac field with a higher-derivative spatial operator is this
 project's own calculation.
 -/
 
@@ -122,6 +123,24 @@ theorem hasDerivAt_diracH {A : Matrix (Fin 3) (Fin 3) ℝ} {P : ℝ → Fin 3 �
   refine hm.congr_deriv ?_
   simp [diracHDot, slash]
   ring
+
+/-- The potential `F(q) = q g(q)²` changes at the rate `F′(q) q̇` along the metric path. -/
+theorem hasDerivAt_potential {A : Matrix (Fin 3) (Fin 3) ℝ} {P : ℝ → Fin 3 → ℝ} {τ g1 : ℝ}
+    {g : ℝ → ℝ} (hP : HasDerivAt P (-(1 / 2 : ℝ) • A *ᵥ P τ) τ)
+    (hg : HasDerivAt g g1 (P τ ⬝ᵥ P τ)) :
+    HasDerivAt (fun t => (P t ⬝ᵥ P t) * g (P t ⬝ᵥ P t) ^ 2)
+      ((g (P τ ⬝ᵥ P τ) ^ 2 + 2 * (P τ ⬝ᵥ P τ) * (g (P τ ⬝ᵥ P τ) * g1)) * qDot A (P τ)) τ := by
+  have hq := hasDerivAt_normSq hP
+  have hG : HasDerivAt (fun t => g (P t ⬝ᵥ P t)) (g1 * qDot A (P τ)) τ := hg.comp τ hq
+  exact (hq.mul (hG.pow 2)).congr_deriv (by simp; ring)
+
+theorem trace_slash (v : Fin 3 → ℝ) : (slash v).trace = 0 := by
+  simp [slash, σ_x_trace, σ_y_trace, σ_z_trace, Matrix.trace_add, Matrix.trace_smul]
+
+/-- The matrix perturbation is traceless, so it has no cross term with the potential. -/
+theorem trace_diracHDot (g0 g1 : ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) (p : Fin 3 → ℝ) :
+    (diracHDot g0 g1 A p).trace = 0 := by
+  simp [diracHDot, Matrix.trace_add, Matrix.trace_smul, trace_slash]
 
 /-- `tr Ḣ² = g²|Ap|²/2 + 2 (g g′ + q g′²) q̇²`. -/
 theorem trace_diracHDot_sq (g0 g1 : ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) (p : Fin 3 → ℝ) :
@@ -560,7 +579,7 @@ theorem diracKinDensity_eq_integral {k : ℕ} (hk : 1 ≤ k) {ε t : ℝ} (hε :
   ring
 
 /-- **The Dirac kinetic density is the averaged trace of the squared operator.**  For a symmetric
-traceless strain rate `A`, the density times `tr A²` is the momentum integral, in `q = |p|²`, of
+traceless metric rate `A`, the density times `tr A²` is the momentum integral, in `q = |p|²`, of
 the heat weight times the sphere average of the two-derivative trace response. -/
 theorem diracKinDensity_mul_trace {k : ℕ} (hk : 1 ≤ k) {ε t : ℝ} (hε : 0 ≤ ε) (ht : 0 < t)
     {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsSymm) (htr : A.trace = 0) :
