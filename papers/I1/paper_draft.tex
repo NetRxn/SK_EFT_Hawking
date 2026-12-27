@@ -1072,13 +1072,16 @@ or paper claim from leaning on; \texttt{BORDISM\_HYPOTHESES} holds
 bordism-theoretic inputs deferred to future Mathlib infrastructure. The
 grades are not static. The entry \texttt{gapped\_interface\_axiom} was a
 live project-local axiom and is now graded \texttt{closed}, because the
-axiom was replaced by a tracked proposition (\texttt{TPFConjecture} in
-\texttt{lean/SKEFTHawking/SPTClassification.lean}) that every consumer
-takes as an explicit hypothesis parameter. The substantive conjecture is
-unchanged; what changed is that it is now visible in four type
-signatures instead of silently present in every closure below the
-axiom. That is the same move as the sphaleron case one step further
-along: name the assumption, then discharge it if you can.
+axiom was replaced by a proposition, \texttt{TPFConjecture}, that its
+consumers take as an explicit hypothesis. The name of a hypothesis is
+no guarantee of its content. This one leaves locality, symmetry and the
+ground state as free propositions, so it is provable without a construction
+(\texttt{tpfConjecture\_holds}), and the theorems that assume it say nothing
+about gauge theories. The conjecture itself is stated for lattice
+Hamiltonians as \texttt{FreeCommutingInterface} in
+\texttt{GappedInterfaceStatement.lean}. It is neither proved nor refuted.
+A named assumption therefore needs two tests: a proof that something
+satisfies it, and an example that does not.
 
 \section{What a Development Cycle Has to Guarantee Before Review Can Find Anything}
 \label{sec:pipeline}

@@ -5,6 +5,10 @@
 \usepackage{booktabs}
 \usepackage{siunitx}
 \usepackage{hyperref}
+\usepackage{newunicodechar}
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{≤}{\ensuremath{\leq}}
 
 % Canonical counts pipeline (Phase 5v: freshness gate).
 \input{../../docs/counts.tex}
@@ -131,7 +135,7 @@ structure \texttt{HorizonMTCBC} with fields:
 finite simple-object label set $\{0, 1, \ldots, N-1\}$ (with $0 = $
 unit); per-object positive quantum dimension $d_a$; an attainable
 maximum $\dmax$; per-object area contribution
-$\AH_a = 8\pi \Imm \ell_P^2 \sqrt{C_2(a)}$ (in the SU(2)$_k$
+${\AH}_a = 8\pi \Imm \ell_P^2 \sqrt{C_2(a)}$ (in the SU(2)$_k$
 specialization); a dominant simple object; and the Immirzi tuning
 parameter $\Imm > 0$. The MTC categorical data (modular $S, T$
 matrices; $F, R$ braided structure) is supplied per-instance by the
@@ -258,13 +262,7 @@ convexity squeeze, previously absent from Mathlib) and the continuum Catalan asy
 (\texttt{ContinuumCatalan.continuumLogCatalan\_isBigO}), discharging
 \texttt{H\_VerlindeKMLiteralSumDerivation} at the $O(1/A)$ rate
 (\texttt{H\_VerlindeKMLiteralSumDerivation\_discharged}).
-After Wave~6a.7, \texttt{AXIOM\_METADATA[\textquotesingle gaussianSaddleAsymptotic\textquotesingle]}
-shows \texttt{eliminability: closed} with full \texttt{evidence\_on\_close} block;
-\texttt{\textbackslash axiomcount} drops from 2 to 1 (only
-\texttt{gapped\_interface\_axiom} remains at that point, in
-\texttt{SPTClassification.lean}; itself since retired into the
-tracked Prop \texttt{TPFConjecture}). Two derived theorems remain unchanged
-in signature:
+The library declares no axiom of its own. Two theorems follow from the bound:
 \texttt{kaulMajumdar\_asymptotic\_within\_OoneOverA} (the public face
 of the bound) and
 \texttt{verlinde\_matches\_kaul\_majumdar\_at\_large\_area}
