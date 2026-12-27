@@ -51,7 +51,9 @@ HIDDEN_SECTOR_REQUIRED_INDEX = 3
 def singlet_anomaly_index(n_weyl: int) -> int:
     """ℤ₁₆ anomaly index contributed by ``n_weyl`` SM-singlet Weyl fermions.
 
-    Each Weyl fermion contributes +1 to the ℤ₁₆ index (per
+    Each left-handed Weyl fermion of charge X ≡ 1 mod 4 contributes +1 to the
+    ℤ₁₆ index. A sterile neutrino has X = 5. For other odd charges use
+    ``weyl_index``, which gives -1 for X ≡ 3 mod 4. (The unit is
     ``weyl_anomaly_unit`` in Z16AnomalyComputation.lean). The index is
     taken mod 16.
 
@@ -116,9 +118,8 @@ class DMCandidate:
     singlet_cancellation : bool
         True iff the candidate's ℤ₁₆ anomaly cancellation follows from
         the pure SM-singlet rule ``N mod 16 == 3`` (Lean T2/T3/T10).
-        False for mixed-charge candidates (C-1) whose cancellation
-        requires ℤ₁₆ ⊕ ℤ₄ charge algebra, and for TQFT candidates (T-0)
-        whose cancellation is topological.
+        False for C-1 and T-0, which do not cancel the ℤ₁₆ index of the
+        Standard Model.
     x_charges : tuple[int, ...]
         Integer U(1)_X charges of the hidden-sector Weyl fermions.
         Default ``()`` for pure-singlet and TQFT candidates (absent
@@ -241,8 +242,9 @@ def verify_anomaly_cancellation(n_weyl: int) -> bool:
 #: Lean: ``MixedChargeAnomalyIndex.mixed_cancels``, ``mixed_u1_cancels``.
 MIXED_SEVEN_CHARGES: tuple[int, ...] = (1, 1, 1, 1, 1, 3, 7)
 
-#: Five fermions with the same property. Fewer than five leave only three
-#: sterile neutrinos of charge 5 (``eq_sterile_of_card_lt_five``).
+#: Five fermions with the same property. With odd charges, as the index
+#: requires, fewer than five leave only three sterile neutrinos of charge 5
+#: (``eq_sterile_of_card_lt_five``).
 #: Lean: ``MixedChargeAnomalyIndex.fiveSector_cancels``.
 FIVE_CHARGES: tuple[int, ...] = (-23, -13, 17, 17, 17)
 

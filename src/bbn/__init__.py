@@ -13,7 +13,7 @@ Five Phase 5x DM candidates classified (aligned with
 `DarkSectorSynthesis.EmergentGravityDMKind`):
 - Z16Topological_T0, Z16Mixed_C1, FractonPWave: BBN-conformant for the assumed
   value ΔN_eff = 0. The first two do not cancel the ℤ₁₆ index of the Standard
-  Model, so they are not hidden sectors that the anomaly allows.
+  Model, so they cannot replace the right-handed neutrinos.
 - Z16Singlet_S0, FGTorsion: BBN-violators conditional on thermalization.
 
 Primary references:
