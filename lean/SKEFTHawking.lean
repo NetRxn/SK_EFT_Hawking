@@ -5631,6 +5631,7 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
 
 /-!
