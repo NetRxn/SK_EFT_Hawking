@@ -229,23 +229,24 @@
 - **Source.** DESI DR2 CPL best-fit; ADW multi-scalar mechanism (FLRWDynamics).
 - **Risk.** Derivable in principle within the substrate; not yet executed. 3 falsifiers establish non-vacuity (ΛCDM CPL gap 0.162 > 0.1).
 
-### `H_MR_FromADWSubstrate_BCS_LNV`
+### `H_GapFromSMG`
 
-**Statement.** Each heavy Majorana mass has the BCS-exponential form with its own supercritical coupling G_M > 1, and lepton number is violated (G_LV ≠ 0). The couplings are free, so for Λ_ADW > 0 this holds exactly when G_LV ≠ 0 and every M_R i < Λ_ADW (MR_BCS_form_iff).
-
-- status `active` · eliminability `hard` · module `MajoranaRung`
-- **Posture.** BCS M_R form for the Majorana rung, gated on lepton-number violation.
-- **Source.** WAVE2-OPEN-1b; projected Majorana-channel NJL gap equation.
-- **Risk.** Conditional on explicit substrate-L violation; tracked.
-
-### `H_MR_FromSMGGap`
-
-**Statement.** The per-generation Majorana mass M_R i arises from the substrate SMG gap scale via M_R i = c_i · Λ_SMG for c_i ∈ (0,1] (no lepton-number-violation precondition).
+**Statement.** Each generation of right-handed neutrinos has a symmetric gap c_i · Λ_SMG with c_i ∈ (0,1]. For Λ_SMG > 0 this says that each gap is positive and at most Λ_SMG (gapFromSMG_iff). The gap is not a Majorana mass.
 
 - status `active` · eliminability `hard` · module `MajoranaRungSMG`
-- **Posture.** M_R from the SMG gap scale; the unconditional companion to H_MR_FromADWSubstrate_BCS_LNV.
-- **Source.** WAVE4-OPEN-2; substrate SMG gap.
-- **Risk.** Tracked seesaw-scale hypothesis.
+- **Posture.** The size of the symmetric gap of the right-handed neutrinos.
+- **Source.** Symmetric mass generation.
+- **Risk.** A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses. Three right-handed neutrinos have ℤ₁₆ class 3, so a phase that gaps only them and keeps ℤ₄ needs a symmetric topological sector of odd class, which is excluded (arXiv:1912.13069). A phase that keeps B−L is excluded by its cubic anomaly. The hypothesis needs further fermions or a broken symmetry.
+
+### `H_MR_FromPairingGap`
+
+**Statement.** Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. Each mass determines its coupling (MR_pairing_iff), and each coupling determines at most one mass (TetradGapEquation.positive_fixed_unique). Every set of masses has couplings that produce it (exists_pairing_couplings).
+
+- status `active` · eliminability `hard` · module `MajoranaRung`
+- **Posture.** The heavy Majorana masses come from pairing that breaks lepton number spontaneously.
+- **Discharge path.** Compute the coupling of the ν_R pairing channel for each generation from the microscopic interaction.
+- **Source.** Gap equation of TetradGapEquation in the ν_R pairing channel; symmetry conditions in LeptonNumberPairing.
+- **Risk.** Predicts no mass until the three couplings are computed.
 
 ### `H_ScalarChannelIsTetradBifurcationOutput`
 
@@ -263,7 +264,7 @@
 **Statement.** The substrate parameters sit in the seesaw-restricted SMG window AND Λ_SMG = c_SMG·Λ_UV with c_SMG ∈ [10⁻¹⁰, 10⁻⁴] (NJL-derived band).
 
 - status `active` · eliminability `hard` · module `MajoranaRungSMG`
-- **Posture.** Substrate-near-SMG-fixed-point window for the Majorana-rung seesaw.
+- **Posture.** Window for the scale of the symmetric gap.
 - **Source.** WAVE4-OPEN-1; NJL seesaw-restricted band.
 - **Risk.** Tracked window hypothesis.
 

@@ -1539,7 +1539,7 @@ REVIEW_CORPUS_DOC_FLOOR = 404
 #: A RATCHET: bundles hard-fail, legacy drafts are frozen and may only shrink. A NEW
 #: broken legacy draft FAILS; raising this needs a stated reason in the same commit.
 #: PR #252 restored compilation for legacy papers 7 and 8.
-LEGACY_DRAFT_LATEX_BROKEN_CEILING = 10
+LEGACY_DRAFT_LATEX_BROKEN_CEILING = 8
 
 #: Legacy (non-bundle) drafts carrying a `\ref` whose `\label` exists nowhere in the
 #: draft's input closure — each renders as a literal `??` to a reader.
@@ -3017,7 +3017,7 @@ COUNT_LITERAL_CEILING = 90       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 67
+SPELLED_CENSUS_CEILING = 66
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -4179,26 +4179,27 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'source': 'Wan–Wang ℤ₁₆ classification.', 'risk': 'Tracked anomaly-cancellation hypothesis; parallel to the CenterFunctor center-functor Props.',
         'circularity_note': 'None.', 'prose': 'Mixed-charge hidden-sector anomaly cancellation under the Wan-Wang ℤ₁₆⊕ℤ₄ scheme.',
     },
-    'H_MR_FromADWSubstrate_BCS_LNV': {
-        'statement': 'Each heavy Majorana mass has the BCS-exponential form with its own supercritical coupling G_M > 1, and lepton number is violated (G_LV ≠ 0). The couplings are free, so for Λ_ADW > 0 this holds exactly when G_LV ≠ 0 and every M_R i < Λ_ADW (MR_BCS_form_iff).',
+    'H_MR_FromPairingGap': {
+        'statement': 'Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. Each mass determines its coupling (MR_pairing_iff), and each coupling determines at most one mass (TetradGapEquation.positive_fixed_unique). Every set of masses has couplings that produce it (exists_pairing_couplings).',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRung',
-        'source': 'WAVE2-OPEN-1b; projected Majorana-channel NJL gap equation.', 'risk': 'Conditional on explicit substrate-L violation; tracked.',
-        'circularity_note': 'None.', 'prose': 'BCS M_R form for the Majorana rung, gated on lepton-number violation.',
+        'elimination_path': 'Compute the coupling of the ν_R pairing channel for each generation from the microscopic interaction.',
+        'source': 'Gap equation of TetradGapEquation in the ν_R pairing channel; symmetry conditions in LeptonNumberPairing.', 'risk': 'Predicts no mass until the three couplings are computed.',
+        'circularity_note': 'None.', 'prose': 'The heavy Majorana masses come from pairing that breaks lepton number spontaneously.',
     },
-    'H_MR_FromSMGGap': {
-        'statement': 'The per-generation Majorana mass M_R i arises from the substrate SMG gap scale via M_R i = c_i · Λ_SMG for c_i ∈ (0,1] (no lepton-number-violation precondition).',
+    'H_GapFromSMG': {
+        'statement': 'Each generation of right-handed neutrinos has a symmetric gap c_i · Λ_SMG with c_i ∈ (0,1]. For Λ_SMG > 0 this says that each gap is positive and at most Λ_SMG (gapFromSMG_iff). The gap is not a Majorana mass.',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRungSMG',
-        'source': 'WAVE4-OPEN-2; substrate SMG gap.', 'risk': 'Tracked seesaw-scale hypothesis.',
-        'circularity_note': 'None.', 'prose': 'M_R from the SMG gap scale; the unconditional companion to H_MR_FromADWSubstrate_BCS_LNV.',
+        'source': 'Symmetric mass generation.', 'risk': 'A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses. Three right-handed neutrinos have ℤ₁₆ class 3, so a phase that gaps only them and keeps ℤ₄ needs a symmetric topological sector of odd class, which is excluded (arXiv:1912.13069). A phase that keeps B−L is excluded by its cubic anomaly. The hypothesis needs further fermions or a broken symmetry.',
+        'circularity_note': 'None.', 'prose': 'The size of the symmetric gap of the right-handed neutrinos.',
     },
     'H_SubstrateNearSMGFixedPoint': {
         'statement': 'The substrate parameters sit in the seesaw-restricted SMG window AND Λ_SMG = c_SMG·Λ_UV with c_SMG ∈ [10⁻¹⁰, 10⁻⁴] (NJL-derived band).',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRungSMG',
         'source': 'WAVE4-OPEN-1; NJL seesaw-restricted band.', 'risk': 'Tracked window hypothesis.',
-        'circularity_note': 'None.', 'prose': 'Substrate-near-SMG-fixed-point window for the Majorana-rung seesaw.',
+        'circularity_note': 'None.', 'prose': 'Window for the scale of the symmetric gap.',
     },
     'H_DecouplingBoundDim6': {
         'statement': 'The amplitude-difference amp_diff(E) between Embedding III (substrate-bound ν_R) and Embedding I (fundamental ν_R) is bounded above by the natural Wilson coefficient × (E/Λ_ADW)² at every energy.',

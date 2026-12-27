@@ -16,7 +16,7 @@ here is the formal structure type and the bridge to `MajoranaRung.lean`.
 
 The PMNS structure is *embedding-agnostic* — the same Lean signature
 applies to Embedding I, II, or III. The choice of embedding lives in
-`MajoranaRung.lean` (the `H_MR_FromADWSubstrate_BCS_LNV` tracked hypothesis); only
+`MajoranaRung.lean` (the `H_MR_FromPairingGap` tracked hypothesis); only
 its phenomenological *interpretation* of `[U_PMNS]_αi` differs.
 
 Numerical NuFit-6.0 best-fit values (`MAJORANA.THETA_*_DEG`,
