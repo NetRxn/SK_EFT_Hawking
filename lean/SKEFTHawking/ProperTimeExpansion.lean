@@ -9,7 +9,8 @@ import Mathlib
 `InducedTensorSpeed` and `RegulatorShape` state the first-order coefficient of
 the induced tensor speed, its shift under a curvature coupling and its
 dependence on the regulator as definitions. This module derives them from the
-integrals.
+proper-time integrals of the heat-kernel densities; the densities, with their
+coupling terms, are inputs (see Scope).
 
 The starting point is the heat-kernel trace of a loop with dispersion
 `F(q) = q + ε q^k`, written as momentum integrals at fixed proper time `s`
@@ -32,8 +33,11 @@ What is proved:
   `RegulatorShape.invMoment j w`;
 - their ratio has right derivative
   `scalarCompletionCoeff k (v + u) · k m_k / m₁` at `ε = 0`
-  (`inducedSpeedSq_hasDerivWithinAt`): the spatial-curvature coupling `v` and
-  the extrinsic-curvature coupling `u` shift the speed through their sum, and
+  (`inducedSpeedSq_hasDerivWithinAt`): at first order in `ε` the
+  spatial-curvature coupling `v` and the extrinsic-curvature coupling `u` shift
+  the speed through their sum. At finite `ε` the ratio depends on `v` and `u`
+  separately, while the difference of the two coefficients depends on `v + u`
+  alone (`gradCoeff_sub_kinCoeff`).
   `InducedTensorSpeed.scalarCompletionCoeff k v` is the case `u = 0`. For the
   sharp cutoff the derivative is `scalarCompletionCoeff k (v + u)`, and
   `tensorSpeedCoeff k` at `v = u = 0`. In the variable `m₁^(k−1) ε` it is
@@ -44,7 +48,8 @@ What is proved:
   (`diracInducedSpeedSq_hasDerivWithinAt` and the two after it). No
   extrinsic-curvature coupling is included for the Dirac loop;
 - at `v = u = 0` the scalar densities are the expressions of the source
-  (`gradDensity_eq_source`, `kinDensityMinimal_eq_source`).
+  (`gradDensity_eq_source`; `kinDensityMinimal_eq_source` with
+  `kinDensity_zero`).
 
 ## Scope
 
@@ -56,11 +61,13 @@ The heat-kernel trace formulas are inputs. They enter as the definitions
 - the coupling terms of `gradDensity` and `kinDensity` are the first-order
   perturbation of the trace in the coupling,
   `−s ε (v R + u K_ij K^ij) Tr(Δ^(k−1) e^(−sF(Δ)))`, added to the
-  coefficients of `R` and of `K_ij K^ij`;
+  coefficients of `R` and of `K_ij K^ij`. Higher orders in the coupling, and
+  its ordering with `Δ^(k−1)`, contribute only beyond second derivative order;
 - the gradient density of the Dirac loop is taken to be the scalar one with
-  `v = η (k − 1) / 2`. This rests on `D̸₃² = Δ + R/4`, on the curvature
-  coefficient of the spinor trace being a fixed multiple of the scalar one
-  for every `ε`, and on `F′ − F/q = (k − 1) ε q^(k−1)`;
+  `v = η (k − 1) / 2`. The term of `H²` linear in the curvature is
+  `−(η R / 4)(F′ − F/q)`, with `F′ − F/q = (k − 1) ε q^(k−1)`, and the curvature
+  coefficient of the spinor trace, from `D̸₃² = Δ + R/4`, is `−1/2` per
+  component of the scalar one for every `ε`; dividing by `−1/2` gives `v`;
 - the Dirac kinetic density is the trace formula for homogeneous
   transverse-traceless perturbations, with the angular averages
   `⟨(ḣ_ij p_i p_j)²⟩ = (2/15) q² ḣ²` and `⟨ḣ_ai p_i ḣ_aj p_j⟩ = (1/3) q ḣ²`
@@ -80,7 +87,8 @@ sharp-cutoff value; that this scale is the one fixed by the induced Newton
 constant is the Lorentz-invariant relation and is not a theorem here.
 
 The weight must be non-negative on `t > 0` with positive first moment and
-finite moments of orders `k` and `2k − 1`. The second-order bounds use the
+finite moment of order `2k − 1`; the `k`-th is then finite
+(`integrableOn_mid_moment`). The second-order bounds use the
 moment of order `2k − 1`; for a weight whose `k`-th moment is finite and
 whose `(2k − 1)`-th is not, the theorems here do not apply. All statements
 take `ε ≥ 0`, so the derivative is one-sided: for `ε < 0` and `k ≥ 2` the
@@ -297,16 +305,33 @@ theorem measurable_normMoment (k : ℕ) (a ε : ℝ) : Measurable (normMoment k 
 
 /-! ## 3. The proper-time integral against a regulator weight -/
 
+/-- The moment of order `k` is finite when those of orders `1` and `2k − 1` are:
+    `t^(k−1) ≤ 1 + t^(2k−2)`. -/
+theorem integrableOn_mid_moment {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
+    (h1 : IntegrableOn w (Ioi 0))
+    (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0)) :
+    IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0) := by
+  refine Integrable.mono' (h1.norm.add h2.norm)
+    ((continuous_pow (k - 1)).aestronglyMeasurable.mul h1.aestronglyMeasurable) ?_
+  refine (ae_restrict_iff' measurableSet_Ioi).mpr (Filter.Eventually.of_forall fun t ht => ?_)
+  have hp : 0 ≤ t ^ (k - 1) := pow_nonneg (le_of_lt ht) _
+  have he : t ^ (2 * k - 1 - 1) = (t ^ (k - 1)) ^ 2 := by
+    rw [← pow_mul]; congr 1; omega
+  simp only [Pi.add_apply, norm_mul, Real.norm_eq_abs, he, abs_of_nonneg hp,
+    abs_of_nonneg (sq_nonneg (t ^ (k - 1)))]
+  nlinarith [abs_nonneg (w t), mul_nonneg (abs_nonneg (w t)) (sq_nonneg (t ^ (k - 1) - 1)),
+    mul_nonneg (abs_nonneg (w t)) hp]
+
 /-- A density that is `1 − c t^(k−1)` up to `e t^(2k−2)` integrates against
     a non-negative weight to `m₁ − c m_k` up to `e m_(2k−1)`. -/
-theorem integral_weight_mul_sub_le {k : ℕ} {w D : ℝ → ℝ} {c e : ℝ}
+theorem integral_weight_mul_sub_le {k : ℕ} (hk1 : 1 ≤ k) {w D : ℝ → ℝ} {c e : ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (hD : Measurable D)
     (h1 : IntegrableOn w (Ioi 0))
-    (hk : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     (hb : ∀ t, 0 < t → |D t - (1 - c * t ^ (k - 1))| ≤ e * t ^ (2 * k - 1 - 1)) :
     |(∫ t in Ioi (0 : ℝ), w t * D t) - (invMoment 1 w - c * invMoment k w)|
       ≤ e * invMoment (2 * k - 1) w := by
+  have hk := integrableOn_mid_moment hk1 h1 h2
   have h1' : IntegrableOn (fun t : ℝ => t ^ (1 - 1) * w t) (Ioi 0) := by
     simpa using h1
   have hmain : IntegrableOn (fun t => t ^ (1 - 1) * w t - c * (t ^ (k - 1) * w t)) (Ioi 0) :=
@@ -594,14 +619,13 @@ noncomputable def inducedSpeedSq (w : ℝ → ℝ) (k : ℕ) (v u ε : ℝ) : �
     multiple of `ε²`. -/
 theorem gradCoeff_expansion {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (h1 : IntegrableOn w (Ioi 0))
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     (v : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
     |gradCoeff w k v ε
         - (invMoment 1 w - momentA k * (1 + 12 * v) * invMoment k w * ε)|
       ≤ gradErr k v * invMoment (2 * k - 1) w * ε ^ 2 := by
-  have h := integral_weight_mul_sub_le (c := momentA k * (1 + 12 * v) * ε)
-    (e := gradErr k v * ε ^ 2) hw0 (measurable_gradDensity k v ε) h1 hkm h2
+  have h := integral_weight_mul_sub_le hk (c := momentA k * (1 + 12 * v) * ε)
+    (e := gradErr k v * ε ^ 2) hw0 (measurable_gradDensity k v ε) h1 h2
     (fun t ht => gradDensity_bound hk v hε ht)
   have e1 : invMoment 1 w - momentA k * (1 + 12 * v) * invMoment k w * ε
       = invMoment 1 w - momentA k * (1 + 12 * v) * ε * invMoment k w := by ring
@@ -614,14 +638,13 @@ theorem gradCoeff_expansion {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     multiple of `ε²`. -/
 theorem kinCoeff_expansion {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (h1 : IntegrableOn w (Ioi 0))
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     (u : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
     |kinCoeff w k u ε
         - (invMoment 1 w - (momentB k - momentE k - 12 * u * momentA k) * invMoment k w * ε)|
       ≤ kinErr k u * invMoment (2 * k - 1) w * ε ^ 2 := by
-  have h := integral_weight_mul_sub_le (c := (momentB k - momentE k - 12 * u * momentA k) * ε)
-    (e := kinErr k u * ε ^ 2) hw0 (measurable_kinDensity k u ε) h1 hkm h2
+  have h := integral_weight_mul_sub_le hk (c := (momentB k - momentE k - 12 * u * momentA k) * ε)
+    (e := kinErr k u * ε ^ 2) hw0 (measurable_kinDensity k u ε) h1 h2
     (fun t ht => kinDensity_bound hk u hε ht)
   have e1 : invMoment 1 w - (momentB k - momentE k - 12 * u * momentA k) * invMoment k w * ε
       = invMoment 1 w - (momentB k - momentE k - 12 * u * momentA k) * ε * invMoment k w := by ring
@@ -632,14 +655,13 @@ theorem kinCoeff_expansion {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
 
 theorem gradCoeff_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (h1 : IntegrableOn w (Ioi 0))
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0)) (v : ℝ) :
     gradCoeff w k v 0 = invMoment 1 w ∧
       HasDerivWithinAt (fun ε => gradCoeff w k v ε)
         (-(momentA k * (1 + 12 * v) * invMoment k w)) (Ici 0) 0 := by
   refine hasDerivWithinAt_of_quadratic_bound
     (C := gradErr k v * invMoment (2 * k - 1) w) fun x hx => ?_
-  have h := gradCoeff_expansion hk hw0 h1 hkm h2 v hx
+  have h := gradCoeff_expansion hk hw0 h1 h2 v hx
   have e : invMoment 1 w + -(momentA k * (1 + 12 * v) * invMoment k w) * x
       = invMoment 1 w - momentA k * (1 + 12 * v) * invMoment k w * x := by ring
   rw [e]
@@ -647,14 +669,13 @@ theorem gradCoeff_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
 
 theorem kinCoeff_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (h1 : IntegrableOn w (Ioi 0))
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0)) (u : ℝ) :
     kinCoeff w k u 0 = invMoment 1 w ∧
       HasDerivWithinAt (fun ε => kinCoeff w k u ε)
         (-((momentB k - momentE k - 12 * u * momentA k) * invMoment k w)) (Ici 0) 0 := by
   refine hasDerivWithinAt_of_quadratic_bound
     (C := kinErr k u * invMoment (2 * k - 1) w) fun x hx => ?_
-  have h := kinCoeff_expansion hk hw0 h1 hkm h2 u hx
+  have h := kinCoeff_expansion hk hw0 h1 h2 u hx
   have e : invMoment 1 w + -((momentB k - momentE k - 12 * u * momentA k) * invMoment k w) * x
       = invMoment 1 w - (momentB k - momentE k - 12 * u * momentA k) * invMoment k w * x := by ring
   rw [e]
@@ -662,33 +683,110 @@ theorem kinCoeff_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
 
 /-! ## 6. The tensor speed to first order -/
 
-/-- At `ε = 0` the induced tensor speed is the matter speed. -/
-theorem inducedSpeedSq_zero {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
-    (hw0 : ∀ t, 0 < t → 0 ≤ w t)
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
-    (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
-    (h1pos : 0 < invMoment 1 w) (v u : ℝ) : inducedSpeedSq w k v u 0 = 1 := by
-  have h1 := integrableOn_of_invMoment_one_pos h1pos
+/-- At `ε = 0` the normalised momentum integral is one. -/
+theorem normMoment_zero (k : ℕ) {a t : ℝ} (ha : 0 < a) (ht : 0 < t) : normMoment k a 0 t = 1 := by
+  have hD : t ^ a * Gamma a ≠ 0 := (mul_pos (rpow_pos_of_pos ht _) (Gamma_pos_of_pos ha)).ne'
+  have h : bentMoment k a 0 t⁻¹ = moment a t⁻¹ := by simp [bentMoment, moment]
+  unfold normMoment
+  rw [h, moment_inv ha ht, div_self hD]
+
+/-- A density equal to one on `t > 0` integrates to the first moment. -/
+theorem integral_weight_mul_one {w D : ℝ → ℝ} (hD : ∀ t, 0 < t → D t = 1) :
+    ∫ t in Ioi (0 : ℝ), w t * D t = invMoment 1 w := by
+  unfold invMoment
+  refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+  simp [hD t ht]
+
+/-- At `ε = 0` the gradient coefficient is the first moment, for every weight. -/
+theorem gradCoeff_at_zero (w : ℝ → ℝ) (k : ℕ) (v : ℝ) : gradCoeff w k v 0 = invMoment 1 w :=
+  integral_weight_mul_one fun t ht => by
+    simp only [gradDensity, normMoment_zero k (show (0 : ℝ) < 1 / 2 by norm_num) ht]
+    ring
+
+/-- At `ε = 0` the kinetic coefficient is the first moment, for every weight. -/
+theorem kinCoeff_at_zero (w : ℝ → ℝ) (k : ℕ) (u : ℝ) : kinCoeff w k u 0 = invMoment 1 w :=
+  integral_weight_mul_one fun t ht => by
+    simp only [kinDensity, kinDensityMinimal,
+      normMoment_zero k (show (0 : ℝ) < 3 / 2 by norm_num) ht]
+    ring
+
+/-- At `ε = 0` the induced tensor speed is the matter speed, for every weight with
+    nonzero first moment. -/
+theorem inducedSpeedSq_zero (k : ℕ) {w : ℝ → ℝ} (h1 : invMoment 1 w ≠ 0) (v u : ℝ) :
+    inducedSpeedSq w k v u 0 = 1 := by
   unfold inducedSpeedSq
-  rw [(gradCoeff_hasDerivWithinAt hk hw0 h1 hkm h2 v).1,
-    (kinCoeff_hasDerivWithinAt hk hw0 h1 hkm h2 u).1, div_self h1pos.ne']
+  rw [gradCoeff_at_zero, kinCoeff_at_zero, div_self h1]
+
+/-- **Exact dependence on the couplings.** At every `ε ≥ 0` the difference of the gradient and
+    kinetic coefficients depends on `v` and `u` through `v + u` alone. The ratio does so only
+    to first order in `ε`; where the kinetic coefficient is positive, the sign of
+    `c_T² − 1` is a function of `v + u`. -/
+theorem gradCoeff_sub_kinCoeff {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ} (h1 : IntegrableOn w (Ioi 0))
+    (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
+    (v u : ℝ) {ε : ℝ} (hε : 0 ≤ ε) :
+    gradCoeff w k v ε - kinCoeff w k u ε
+      = gradCoeff w k 0 ε - kinCoeff w k 0 ε
+        - 12 * momentA k * (v + u) * ε
+          * ∫ t in Ioi (0 : ℝ), w t * (t ^ (k - 1) * normMoment k (k + 1 / 2) ε t) := by
+  have hkm := integrableOn_mid_moment hk h1 h2
+  have hN : ∀ {a : ℝ}, 0 < a → ∀ j : ℕ, IntegrableOn (fun t => t ^ j * w t) (Ioi 0) →
+      IntegrableOn (fun t => w t * (t ^ j * normMoment k a ε t)) (Ioi 0) := by
+    intro a ha j hj
+    refine Integrable.mono' hj.norm (h1.aestronglyMeasurable.mul
+      ((continuous_pow j).measurable.mul (measurable_normMoment k a ε)).aestronglyMeasurable) ?_
+    refine (ae_restrict_iff' measurableSet_Ioi).mpr (Filter.Eventually.of_forall fun t ht => ?_)
+    have h0 := normMoment_nonneg k ha ht ε
+    have hle := normMoment_le_one k ha hε ht
+    rw [norm_mul, norm_mul, norm_mul, Real.norm_of_nonneg h0]
+    calc ‖w t‖ * (‖t ^ j‖ * normMoment k a ε t) ≤ ‖w t‖ * (‖t ^ j‖ * 1) := by gcongr
+      _ = ‖t ^ j‖ * ‖w t‖ := by ring
+  have h1' : IntegrableOn (fun t : ℝ => t ^ 0 * w t) (Ioi 0) := by simpa using h1
+  have i1 := hN (show (0 : ℝ) < 1 / 2 by norm_num) 0 h1'
+  have i3 := hN (show (0 : ℝ) < 3 / 2 by norm_num) 0 h1'
+  have iE := hN (show (0 : ℝ) < k + 3 / 2 by positivity) (k - 1) hkm
+  have iX := hN (show (0 : ℝ) < k + 1 / 2 by positivity) (k - 1) hkm
+  have hg : ∀ v : ℝ, gradCoeff w k v ε
+      = (∫ t in Ioi (0 : ℝ), w t * (t ^ 0 * normMoment k (1 / 2) ε t))
+        - 12 * momentA k * v * ε
+          * ∫ t in Ioi (0 : ℝ), w t * (t ^ (k - 1) * normMoment k (k + 1 / 2) ε t) := by
+    intro v
+    rw [← integral_const_mul, ← integral_sub i1 (iX.const_mul _)]
+    refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+    simp only [gradDensity, gamma_ratio_three_halves]
+    ring
+  have hq : ∀ u : ℝ, kinCoeff w k u ε
+      = (∫ t in Ioi (0 : ℝ), w t * (t ^ 0 * normMoment k (3 / 2) ε t))
+        + ε * momentE k
+          * (∫ t in Ioi (0 : ℝ), w t * (t ^ (k - 1) * normMoment k (k + 3 / 2) ε t))
+        + 12 * momentA k * u * ε
+          * ∫ t in Ioi (0 : ℝ), w t * (t ^ (k - 1) * normMoment k (k + 1 / 2) ε t) := by
+    intro u
+    have hs := integral_add (i3.add (iE.const_mul (ε * momentE k)))
+      (iX.const_mul (12 * momentA k * u * ε))
+    have hs' := integral_add i3 (iE.const_mul (ε * momentE k))
+    simp only [Pi.add_apply] at hs
+    rw [← integral_const_mul, ← integral_const_mul, ← hs', ← hs]
+    refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+    simp only [kinDensity, kinDensityMinimal, gamma_ratio_three_halves]
+    ring
+  rw [hg v, hg 0, hq u, hq 0]
+  ring
 
 /-- **First-order tensor speed from the proper-time integrals.** For a
     non-negative regulator weight with positive first moment and finite
-    moments of orders `k` and `2k − 1`, the ratio of the gradient and kinetic
+    moment of order `2k − 1`, the ratio of the gradient and kinetic
     coefficients has right derivative
-    `(κ_k − 12 (v + u) a_k / k) · k m_k / m₁` at `ε = 0`: the two couplings
-    enter through their sum. -/
+    `(κ_k − 12 (v + u) a_k / k) · k m_k / m₁` at `ε = 0`: to first
+    order the two couplings enter through their sum. -/
 theorem inducedSpeedSq_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t)
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     (h1pos : 0 < invMoment 1 w) (v u : ℝ) :
     HasDerivWithinAt (fun ε => inducedSpeedSq w k v u ε)
       (scalarCompletionCoeff k (v + u) * (k * invMoment k w / invMoment 1 w)) (Ici 0) 0 := by
   have h1 := integrableOn_of_invMoment_one_pos h1pos
-  obtain ⟨g0, gd⟩ := gradCoeff_hasDerivWithinAt hk hw0 h1 hkm h2 v
-  obtain ⟨k0, kd⟩ := kinCoeff_hasDerivWithinAt hk hw0 h1 hkm h2 u
+  obtain ⟨g0, gd⟩ := gradCoeff_hasDerivWithinAt hk hw0 h1 h2 v
+  obtain ⟨k0, kd⟩ := kinCoeff_hasDerivWithinAt hk hw0 h1 h2 u
   have hd := gd.div kd (by rw [k0]; exact h1pos.ne')
   rw [g0, k0] at hd
   have hk0 : k ≠ 0 := by omega
@@ -722,7 +820,7 @@ theorem inducedSpeedSq_sharp_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) (v u : �
       (scalarCompletionCoeff k (v + u)) (Ici 0) 0 := by
   have h1 : (0 : ℝ) < invMoment 1 sharp := by rw [invMoment_sharp le_rfl]; norm_num
   have h := inducedSpeedSq_hasDerivWithinAt hk (fun t _ => sharp_nonneg t)
-    (integrableOn_pow_mul_sharp (k - 1)) (integrableOn_pow_mul_sharp (2 * k - 1 - 1)) h1 v u
+    (integrableOn_pow_mul_sharp (2 * k - 1 - 1)) h1 v u
   rw [invMoment_sharp le_rfl, invMoment_sharp hk] at h
   have hkr : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   refine h.congr_deriv ?_
@@ -742,12 +840,11 @@ theorem inducedSpeedSq_sharp_minimal_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) :
     sharp-cutoff one times `shapeFactor k w`. -/
 theorem inducedSpeedSq_rescaled_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t)
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     (h1pos : 0 < invMoment 1 w) (v u : ℝ) :
     HasDerivWithinAt (fun y => inducedSpeedSq w k v u (y / invMoment 1 w ^ (k - 1)))
       (shapedCoeff (scalarCompletionCoeff k (v + u)) k w) (Ici 0) 0 := by
-  have h := inducedSpeedSq_hasDerivWithinAt hk hw0 hkm h2 h1pos v u
+  have h := inducedSpeedSq_hasDerivWithinAt hk hw0 h2 h1pos v u
   set c := invMoment 1 w ^ (k - 1) with hcdef
   have hc : 0 < c := pow_pos h1pos _
   have hinner : HasDerivWithinAt (fun y : ℝ => y / c) (1 / c) (Ici 0) 0 :=
@@ -994,8 +1091,10 @@ noncomputable def diracKinCoeff (w : ℝ → ℝ) (k : ℕ) (ε : ℝ) : ℝ :=
 
 /-- Squared tensor speed induced by the Dirac loop whose higher-derivative
     function acts on `D̸₃² − η R/4`. The gradient density is the scalar one
-    with the curvature coupling `v = η (k − 1) / 2`: the term linear in the
-    curvature is `(η R / 4) (F′ − F/q)`, and `F′ − F/q = (k − 1) ε q^(k−1)`. -/
+    with the curvature coupling `v = η (k − 1) / 2`: the term of `H²` linear in
+    the curvature is `−(η R / 4)(F′ − F/q)`, with
+    `F′ − F/q = (k − 1) ε q^(k−1)`, and the curvature coefficient of the spinor
+    trace is `−1/2` per component of the scalar one. -/
 noncomputable def diracInducedSpeedSq (w : ℝ → ℝ) (k : ℕ) (η ε : ℝ) : ℝ :=
   gradCoeff w k (η * ((k : ℝ) - 1) / 2) ε / diracKinCoeff w k ε
 
@@ -1003,13 +1102,12 @@ noncomputable def diracInducedSpeedSq (w : ℝ → ℝ) (k : ℕ) (η ε : ℝ) 
     to an explicit multiple of `ε²`. -/
 theorem diracKinCoeff_expansion {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (h1 : IntegrableOn w (Ioi 0))
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     {ε : ℝ} (hε : 0 ≤ ε) :
     |diracKinCoeff w k ε - (invMoment 1 w - diracKineticMoment k * invMoment k w * ε)|
       ≤ diracKinErr k * invMoment (2 * k - 1) w * ε ^ 2 := by
-  have h := integral_weight_mul_sub_le (c := diracKineticMoment k * ε)
-    (e := diracKinErr k * ε ^ 2) hw0 (measurable_diracKinDensity k ε) h1 hkm h2
+  have h := integral_weight_mul_sub_le hk (c := diracKineticMoment k * ε)
+    (e := diracKinErr k * ε ^ 2) hw0 (measurable_diracKinDensity k ε) h1 h2
     (fun t ht => diracKinDensity_bound hk hε ht)
   have e1 : invMoment 1 w - diracKineticMoment k * invMoment k w * ε
       = invMoment 1 w - diracKineticMoment k * ε * invMoment k w := by ring
@@ -1020,14 +1118,13 @@ theorem diracKinCoeff_expansion {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
 
 theorem diracKinCoeff_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (h1 : IntegrableOn w (Ioi 0))
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0)) :
     diracKinCoeff w k 0 = invMoment 1 w ∧
       HasDerivWithinAt (fun ε => diracKinCoeff w k ε)
         (-(diracKineticMoment k * invMoment k w)) (Ici 0) 0 := by
   refine hasDerivWithinAt_of_quadratic_bound
     (C := diracKinErr k * invMoment (2 * k - 1) w) fun x hx => ?_
-  have h := diracKinCoeff_expansion hk hw0 h1 hkm h2 hx
+  have h := diracKinCoeff_expansion hk hw0 h1 h2 hx
   have e : invMoment 1 w + -(diracKineticMoment k * invMoment k w) * x
       = invMoment 1 w - diracKineticMoment k * invMoment k w * x := by ring
   rw [e]
@@ -1038,14 +1135,13 @@ theorem diracKinCoeff_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ
     `(κᴰ_k − 6 η (k − 1) a_k / k) · k m_k / m₁`. -/
 theorem diracInducedSpeedSq_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t)
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     (h1pos : 0 < invMoment 1 w) (η : ℝ) :
     HasDerivWithinAt (fun ε => diracInducedSpeedSq w k η ε)
       (diracCompletionCoeff k η * (k * invMoment k w / invMoment 1 w)) (Ici 0) 0 := by
   have h1 := integrableOn_of_invMoment_one_pos h1pos
-  obtain ⟨g0, gd⟩ := gradCoeff_hasDerivWithinAt hk hw0 h1 hkm h2 (η * ((k : ℝ) - 1) / 2)
-  obtain ⟨k0, kd⟩ := diracKinCoeff_hasDerivWithinAt hk hw0 h1 hkm h2
+  obtain ⟨g0, gd⟩ := gradCoeff_hasDerivWithinAt hk hw0 h1 h2 (η * ((k : ℝ) - 1) / 2)
+  obtain ⟨k0, kd⟩ := diracKinCoeff_hasDerivWithinAt hk hw0 h1 h2
   have hd := gd.div kd (by rw [k0]; exact h1pos.ne')
   rw [g0, k0] at hd
   have hk0 : k ≠ 0 := by omega
@@ -1059,17 +1155,19 @@ theorem diracInducedSpeedSq_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ �
   field_simp
   ring
 
-/-- At `ε = 0` the tensor speed induced by the Dirac loop is the matter
-    speed. -/
-theorem diracInducedSpeedSq_zero {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
-    (hw0 : ∀ t, 0 < t → 0 ≤ w t)
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
-    (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
-    (h1pos : 0 < invMoment 1 w) (η : ℝ) : diracInducedSpeedSq w k η 0 = 1 := by
-  have h1 := integrableOn_of_invMoment_one_pos h1pos
+/-- At `ε = 0` the Dirac kinetic coefficient is the first moment, for every weight. -/
+theorem diracKinCoeff_at_zero (w : ℝ → ℝ) (k : ℕ) : diracKinCoeff w k 0 = invMoment 1 w :=
+  integral_weight_mul_one fun t ht => by
+    simp only [diracKinDensity, normMoment_zero k (show (0 : ℝ) < 5 / 2 by norm_num) ht,
+      normMoment_zero k (show (0 : ℝ) < 7 / 2 by norm_num) ht]
+    ring
+
+/-- At `ε = 0` the tensor speed induced by the Dirac loop is the matter speed, for every
+    weight with nonzero first moment. -/
+theorem diracInducedSpeedSq_zero (k : ℕ) {w : ℝ → ℝ} (h1 : invMoment 1 w ≠ 0) (η : ℝ) :
+    diracInducedSpeedSq w k η 0 = 1 := by
   unfold diracInducedSpeedSq
-  rw [(gradCoeff_hasDerivWithinAt hk hw0 h1 hkm h2 _).1,
-    (diracKinCoeff_hasDerivWithinAt hk hw0 h1 hkm h2).1, div_self h1pos.ne']
+  rw [gradCoeff_at_zero, diracKinCoeff_at_zero, div_self h1]
 
 /-- **Sharp cutoff, Dirac loop.** The first-order coefficient derived from
     the integrals is `diracCompletionCoeff k η`; at `η = 0` it is
@@ -1079,7 +1177,7 @@ theorem diracInducedSpeedSq_sharp_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) (η 
       (diracCompletionCoeff k η) (Ici 0) 0 := by
   have h1 : (0 : ℝ) < invMoment 1 sharp := by rw [invMoment_sharp le_rfl]; norm_num
   have h := diracInducedSpeedSq_hasDerivWithinAt hk (fun t _ => sharp_nonneg t)
-    (integrableOn_pow_mul_sharp (k - 1)) (integrableOn_pow_mul_sharp (2 * k - 1 - 1)) h1 η
+    (integrableOn_pow_mul_sharp (2 * k - 1 - 1)) h1 η
   rw [invMoment_sharp le_rfl, invMoment_sharp hk] at h
   have hkr : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   refine h.congr_deriv ?_
@@ -1090,12 +1188,11 @@ theorem diracInducedSpeedSq_sharp_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) (η 
     first-order coefficient is the sharp-cutoff one times `shapeFactor k w`. -/
 theorem diracInducedSpeedSq_rescaled_hasDerivWithinAt {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t)
-    (hkm : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h2 : IntegrableOn (fun t => t ^ (2 * k - 1 - 1) * w t) (Ioi 0))
     (h1pos : 0 < invMoment 1 w) (η : ℝ) :
     HasDerivWithinAt (fun y => diracInducedSpeedSq w k η (y / invMoment 1 w ^ (k - 1)))
       (shapedCoeff (diracCompletionCoeff k η) k w) (Ici 0) 0 := by
-  have h := diracInducedSpeedSq_hasDerivWithinAt hk hw0 hkm h2 h1pos η
+  have h := diracInducedSpeedSq_hasDerivWithinAt hk hw0 h2 h1pos η
   set c := invMoment 1 w ^ (k - 1) with hcdef
   have hc : 0 < c := pow_pos h1pos _
   have hinner : HasDerivWithinAt (fun y : ℝ => y / c) (1 / c) (Ici 0) 0 :=
@@ -1145,7 +1242,7 @@ theorem gradDensity_eq_source (k : ℕ) (ε : ℝ) {t : ℝ} (ht : 0 < t) :
   simp only [mul_zero, zero_mul, sub_zero]
   field_simp
 
-/-- The kinetic density is `s^(3/2) P₃(s) + s^(5/2) P̃₇(s)`, that is
+/-- The minimal kinetic density is `s^(3/2) P₃(s) + s^(5/2) P̃₇(s)`, that is
     `−6 (4π)² s B₂(s)` of Eq. (6.25) at `d = 4`, at `s = 1/t`. -/
 theorem kinDensityMinimal_eq_source {k : ℕ} (hk : 2 ≤ k) (ε : ℝ) {t : ℝ} (ht : 0 < t) :
     kinDensityMinimal k ε t

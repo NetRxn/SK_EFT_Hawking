@@ -37,8 +37,9 @@ follows:
 - the sign is a property of the completion: `scalarCompletionCoeff` and
   `diracCompletionCoeff` are defined as the minimal coefficient plus the
   shift a curvature coupling in the higher-derivative term produces (the
-  shifts are inputs here; `ProperTimeExpansion` derives them from the
-  integrals),
+  shifts are inputs here; `ProperTimeExpansion` obtains them from the
+  proper-time integrals, with the coupling terms of the heat-kernel trace as
+  inputs),
   and each vanishes at one value of the coupling (`1/9` and `17/9` at
   `k = 2`);
 - the limits on `x` that the GW170817 interval places on the first-order
@@ -426,7 +427,9 @@ written into the two definitions below. They are inputs from the
 induced-action calculation; no theorem here derives them. -/
 
 /-- Scalar loop with the operator `−∂_τ² + F(Δ) + v R⁽³⁾ Δ^(k−1) / M^(2k−2)`:
-    first-order coefficient as a function of the curvature coupling `v`. -/
+    first-order coefficient as a function of the curvature coupling `v`.
+    `ProperTimeExpansion` shows that a coupling `u K_ij K^ij Δ^(k−1)` enters
+    this coefficient as `v + u`. -/
 noncomputable def scalarCompletionCoeff (k : ℕ) (v : ℝ) : ℝ :=
   tensorSpeedCoeff k - 12 * v * momentA k / k
 
