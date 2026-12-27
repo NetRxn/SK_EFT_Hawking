@@ -816,11 +816,11 @@ theorem johnsonDivergentWitness_loopGain : johnsonDivergentWitness.loopGain = -3
 Wave 2's `responsivity_magnitudeOnly_loses_stability_information`.
 
 Two bias points share the correction factor `|1 − ℒ| = 4` on **opposite sides** of Wave 1's
-dichotomy: `johnsonQuietWitness` (`ℒ = 5`, every perturbation decays) and
-`johnsonDivergentWitness` (`ℒ = −3`, `PerturbationsDecay` fails). Both satisfy `1 + ℒ ≠ 0`, so
+dichotomy: `johnsonQuietWitness` (`ℒ = 5`, every perturbation decays) and `johnsonDivergentWitness`
+(`ℒ = −3`, `PerturbationsDecay` fails). Both satisfy `1 + ℒ ≠ 0`, so
 `loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive` applies at each and the shared number is the
-correction factor, not merely the value of an expression. Correcting a load budget is not certifying an operating point: `etf_stable_iff` remains
-mandatory. -/
+correction factor, not merely the value of an expression. Correcting a load budget is not
+certifying an operating point: `etf_stable_iff` remains mandatory. -/
 theorem loadJohnsonNEP_correction_magnitude_loses_stability_information :
     (1 + johnsonQuietWitness.loopGain ≠ 0 ∧ 1 + johnsonDivergentWitness.loopGain ≠ 0) ∧
       |1 - johnsonQuietWitness.loopGain| = |1 - johnsonDivergentWitness.loopGain| ∧
