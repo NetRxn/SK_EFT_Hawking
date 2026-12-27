@@ -253,3 +253,12 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - The observed density is 2.55e-11 eV^4, from the Planck 2018 fit. The former value was 2.8e-11.
 - The bound on a combined topological and q-theory density no longer reads as an exclusion of the pair. The figure and its caption show the dependence on `c_H`.
 - `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-27: Two hidden sectors do not cancel the anomaly
+
+- The abstract, §2.1, the viability matrix and the BBN text listed three hidden sectors that cancel the `Z_16` anomaly of three generations without right-handed neutrinos. Only S-0, three sterile neutrinos, does (issue 489). C-1 has the wrong index (`c1_not_cancels`), and topological order alone has an even index, so T-0 cannot give 3 (`topological_order_alone_not_cancels`). That a gapped sector has an even index is cited, not proved.
+- The text names two other sectors that cancel the index and the `U(1)` conditions, with five and seven fermions. It also states that mass terms among the hidden fermions leave at least three of them massless (`three_le_finrank_ker`). No mass, abundance or signal is computed for them.
+- The viability matrix now has two of five candidates that pass. The figure is regenerated from the computed index.
+- BBN: the three candidates that pass do so for an assumed `Delta N_eff = 0`. The bound on direct detection does not decide this, and the text no longer says so.
+- Bibliography: `Wan2019` is removed. `WanWang2020`, `Garcia-Etxebarria2019`, `Hsieh2018`, `WanWang2025`, `CordovaOhmori2020`, `CostaDobrescuFox2019` and `AllanachGripaiosToobySmith2020` are added. `Wang2020` and `Wang2021` named DOIs of unrelated papers and are corrected.
+- `stage13_redo_required` stays true. No review stage is claimed as passed.
