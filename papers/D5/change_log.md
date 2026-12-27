@@ -253,3 +253,12 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - The observed density is 2.55e-11 eV^4, from the Planck 2018 fit. The former value was 2.8e-11.
 - The bound on a combined topological and q-theory density no longer reads as an exclusion of the pair. The figure and its caption show the dependence on `c_H`.
 - `stage13_redo_required` stays true. No review stage is claimed as passed.
+- §Vacuum energy: added the Lean bounds on the size of three published or modelled estimates (matter-like expansion at the measured age, electroweak remnant, condensation energy of the tetrad potential), from `VacuumMagnitudeRoutes.lean` (#403).
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Vacuum-energy section states the effective potential and the size of the published density estimates (issue 403).
