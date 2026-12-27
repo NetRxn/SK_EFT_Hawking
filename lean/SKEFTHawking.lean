@@ -4163,6 +4163,10 @@ import SKEFTHawking.QuantumNetwork.ErrorBasisDiamond
 -- Certified two-sided diamond-distance bounds from exact Gaussian-integer witnesses, with worked channels.
 import SKEFTHawking.QuantumNetwork.DiamondCertificate
 import SKEFTHawking.QuantumNetwork.DiamondCertificateExamples
+-- Two channels in one unitary error basis (total-variation formula), Pauli strings on N qubits, and a pair needing an ancilla.
+import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
+import SKEFTHawking.QuantumNetwork.PauliStringDiamond
+import SKEFTHawking.QuantumNetwork.AncillaNecessity
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
 -- Phase 6AK Wave 6AK.5 (2026-06-03): code-distance error-suppression / threshold theorem (abstract QEC).
