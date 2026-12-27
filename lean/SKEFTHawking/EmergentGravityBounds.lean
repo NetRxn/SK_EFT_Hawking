@@ -106,10 +106,11 @@ theorem coupling_ratio_small :
 
 /-! ## 3. Instanton Vertex Structure -/
 
-/-- The arithmetic `2·1·4 = 8`. The Abelian instanton vertex has `2|qn|` legs for each Dirac flavor,
-where `q` is the electric charge and `n` the winding. In this section the flavors are Dirac
-fermions, while `N_f` in `G_c_adw` counts two-component fermions. Four Dirac flavors with `|qn| = 1`
-give 8 legs. Smaller products such as `|qn| = 1/2` are allowed and give 4. -/
+/-- The arithmetic `2·1·4 = 8`. The Abelian instanton vertex has `2|qn|` legs for each Dirac flavor
+(Csáki et al., arXiv:2406.13738). Here `q` is the half-integer product of the electric and magnetic
+charges, `n` is an integer and `n/2` is the winding of the vortex. The flavors are Dirac fermions,
+while `N_f` in `G_c_adw` counts two-component fermions. Four Dirac flavors with `|qn| = 1` give 8
+legs. The smallest nonzero value, `|qn| = 1/2`, gives 4. -/
 theorem instanton_vertex_legs :
     2 * 1 * 4 = (8 : ℕ) := by decide
 
@@ -141,7 +142,8 @@ theorem nlo_correction_zero : nlo_correction_alpha1 = 0 := rfl
 theorem tetrad_components : 4 * 4 = (16 : ℕ) := by norm_num
 
 /-- The count `16 − 6 = 10`: tetrad components less the six Lorentz generators. That the
-spin connection absorbs six modes is an input. -/
+spin connection absorbs six modes is an input. The four diffeomorphism modes are not subtracted, unlike
+in `ADWMechanism.physical_modes_4d`, which counts 6. -/
 theorem physical_modes : 16 - 6 = (10 : ℕ) := by norm_num
 
 /-- The count `2 + 4 + 4 = 10`, for two graviton, four scalar and four vector modes. The assignment
@@ -173,7 +175,8 @@ theorem metric_independent_components : (4 * (4 + 1)) / 2 = (10 : ℕ) := by nor
 /-! ## 8. The ratio for two and for four Dirac fermions
 
 `wen_adw_ratio_eq` gives the ratio `α² N_f/(32π³)` for every nonzero cutoff. The numerical bounds
-take `α = 1/5`, the largest coupling of compact QED (Jersák et al. 1983).
+take `α = 1/5`, the largest coupling before confinement in
+compact QED (Jersák et al. 1983).
 
 - Two Dirac fermions, the model of Wen (hep-th/0302201), `N_f = 4`: `wen_adw_ratio_bracket` puts the
   ratio between 1/6202 and 1/6201, and `wen_adw_factor_6000` applies it to the couplings.
