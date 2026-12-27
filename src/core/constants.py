@@ -4008,9 +4008,23 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'risk': 'Extremely low — standard result in algebraic topology.',
         'circularity_note': 'CAUTION: The ABP computation historically used facts equivalent to Rokhlin theorem. Using this to DERIVE Rokhlin creates a logical dependency chain where A proves B but A was originally proved using B. The mathematical content is not circular (ABP can be proved independently of Rokhlin via Adams spectral sequence), but the historical provenance is tangled. If used, should be clearly documented as an independent route, not as "proving" Rokhlin from more basic facts.',
     },
+    'H_LatticeEndpoint': {
+        'tier': 'external_boundary',
+        'statement': 'The first-order jump of the Standard Model electroweak transition, as a function of the Higgs mass, is zero above the lattice endpoint of 72.4 GeV.',
+        'status': 'active',
+        'eliminability': 'hard',
+        'elimination_path': 'Needs a rigorous continuum limit of the lattice electroweak theory at finite temperature. Out of scope for the Lean library.',
+        'dependent_theorems': [
+            'SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint',
+        ],
+        'module': 'EWBaryogenesisChiralityWall',
+        'source': 'Csikor, Fodor, Heitger, PRL 82, 21 (1999), arXiv:hep-ph/9809291: endpoint 72.4 ± 1.7 GeV. First evidence for the endpoint: Kajantie, Laine, Rummukainen, Shaposhnikov, PRL 77, 2887 (1996), arXiv:hep-ph/9605288.',
+        'risk': 'Low. The observed Higgs mass of 125.20 GeV is about 31 standard deviations of the lattice result above the endpoint.',
+        'circularity_note': 'None. The hypothesis is a published lattice result and does not use a theorem of this library.',
+    },
     'H_KLRS_SM_Crossover': {
         'tier': 'external_boundary',
-        'statement': 'The full thermal-resummed SM electroweak phase transition is a crossover (not first-order) at the physical Higgs mass m_H = 125.20 GeV. Equivalently: the strict-LO smBenchmarkParams cubic coefficient E = 0.01 is driven below the crossover threshold by full thermal corrections at m_H ≫ KLRS endpoint 72.4 GeV.',
+        'statement': 'The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.01). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.',
         'status': 'active',
         'eliminability': 'hard',
         'elimination_path': 'Requires formalizing finite-temperature lattice thermodynamics infrastructure (Wilson-flow gradient + dimensional reduction at T ≳ T_c + lattice artifact extrapolation) to derive the KLRS 1996 / CFH 1999 endpoint at m_H = 72.4 ± 1.7 GeV from continuum perturbation theory. Out of scope for the Lean library; replication is the standard validation path. The quantitative anchor sm_klrs_overshoot_ratio_gt_threshold (1.5 < 125.20/72.4 ≈ 1.73) provides a falsifiable physical-input lever: if a future lattice study revises the endpoint upward to m_H > 83.5 GeV, the overshoot would drop below 1.5 and the hypothesis would weaken.',
@@ -4166,7 +4180,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'Mixed-charge hidden-sector anomaly cancellation under the Wan-Wang ℤ₁₆⊕ℤ₄ scheme.',
     },
     'H_MR_FromADWSubstrate_BCS_LNV': {
-        'statement': 'The BCS-exponential M_R form derived from the projected Majorana-channel NJL gap equation, conditional on H_LeptonNumberViolated G_LV (G_LV=0 ⟹ G_M≡0).',
+        'statement': 'Each heavy Majorana mass has the BCS-exponential form with its own supercritical coupling G_M > 1, and lepton number is violated (G_LV ≠ 0). The couplings are free, so for Λ_ADW > 0 this holds exactly when G_LV ≠ 0 and every M_R i < Λ_ADW (MR_BCS_form_iff).',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRung',
         'source': 'WAVE2-OPEN-1b; projected Majorana-channel NJL gap equation.', 'risk': 'Conditional on explicit substrate-L violation; tracked.',

@@ -270826,6 +270826,19 @@
       ]
     },
     {
+      "id": "hyp:H_LatticeEndpoint",
+      "atlas_kind": "UNKNOWN",
+      "atlas_status": "STATED",
+      "tier": "external_boundary",
+      "eliminability": "hard",
+      "module": "EWBaryogenesisChiralityWall",
+      "is_apex": false,
+      "frontier_impact": 1,
+      "dependent_theorems": [
+        "SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint"
+      ]
+    },
+    {
       "id": "hyp:H_KLRS_SM_Crossover",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "STATED",
@@ -271396,6 +271409,11 @@
       "target": "SKEFTHawking.SpinSigmaRouteDoor.omega4PinPlusGMTied_equiv_zmod16_via_sigma_route_full"
     },
     {
+      "source": "hyp:H_LatticeEndpoint",
+      "type": "ASSUMED_BY",
+      "target": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint"
+    },
+    {
       "source": "hyp:H_KLRS_SM_Crossover",
       "type": "ASSUMED_BY",
       "target": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_with_3nu_R_ewbg_forbidden_under_klrs"
@@ -271691,6 +271709,14 @@
     {
       "id": "hyp:modular_invariance_framing",
       "frontier_impact": 2,
+      "status": "STATED",
+      "tier": "external_boundary",
+      "eliminability": "hard",
+      "is_apex": false
+    },
+    {
+      "id": "hyp:H_LatticeEndpoint",
+      "frontier_impact": 1,
       "status": "STATED",
       "tier": "external_boundary",
       "eliminability": "hard",
@@ -277946,13 +277972,14 @@
       ]
     },
     "external_boundary": {
-      "open_count": 14,
-      "total_impact": 23,
+      "open_count": 15,
+      "total_impact": 24,
       "apex_count": 0,
       "node_ids": [
         "hyp:H_CasiniHuerta_Bound_Valid",
         "hyp:H_HorizonBoundaryCondition",
         "hyp:H_KLRS_SM_Crossover",
+        "hyp:H_LatticeEndpoint",
         "hyp:H_MixedChannelZ16Cancels",
         "hyp:H_RT_Formula_Valid",
         "hyp:H_RegimePartition",
@@ -277990,8 +278017,8 @@
   },
   "summary": {
     "theorem_nodes": 30072,
-    "unknown_nodes": 48,
-    "implies_edges": 72,
+    "unknown_nodes": 49,
+    "implies_edges": 73,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
@@ -278003,12 +278030,12 @@
       "TRUE:PROVED": 29527,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
-      "UNKNOWN:STATED": 20,
+      "UNKNOWN:STATED": 21,
       "UNKNOWN:SUPERSEDED": 5
     },
     "by_tier": {
       "discharge_future": 15,
-      "external_boundary": 14,
+      "external_boundary": 15,
       "headline": 1,
       "local": 6
     }

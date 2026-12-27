@@ -4,7 +4,7 @@
 
 **Purpose.** Catalogue the project's load-bearing tracked-hypothesis Props — Lean predicates consumed by substantive theorems but NOT independently derived. Each is a *constructive* alternative to a global `axiom`: the claim is packaged as a `def … : Prop` and taken as an explicit hypothesis, making the project's assumption surface visible at the type-signature level (Pipeline Invariant #15/#16).
 
-**Count.** 48 tracked hypotheses 4 headline, 15 external_boundary, 23 discharge_future, 6 local.
+**Count.** 49 tracked hypotheses 4 headline, 16 external_boundary, 23 discharge_future, 6 local.
 
 ---
 
@@ -74,7 +74,7 @@
 
 ### `H_KLRS_SM_Crossover`
 
-**Statement.** The full thermal-resummed SM electroweak phase transition is a crossover (not first-order) at the physical Higgs mass m_H = 125.20 GeV. Equivalently: the strict-LO smBenchmarkParams cubic coefficient E = 0.01 is driven below the crossover threshold by full thermal corrections at m_H ≫ KLRS endpoint 72.4 GeV.
+**Statement.** The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.01). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.
 
 - status `active` · eliminability `hard` · module `EWBaryogenesisChiralityWall`
 - **Discharge path.** Requires formalizing finite-temperature lattice thermodynamics infrastructure (Wilson-flow gradient + dimensional reduction at T ≳ T_c + lattice artifact extrapolation) to derive the KLRS 1996 / CFH 1999 endpoint at m_H = 72.4 ± 1.7 GeV from continuum perturbation theory. Out of scope for the Lean library; replication is the standard validation path. The quantitative anchor sm_klrs_overshoot_ratio_gt_threshold (1.5 < 125.20/72.4 ≈ 1.73) provides a falsifiable physical-input lever: if a future lattice study revises the endpoint upward to m_H > 83.5 GeV, the overshoot would drop below 1.5 and the hypothesis would weaken.
@@ -82,6 +82,17 @@
 - **Risk.** Extremely low — KLRS / CFH are well-established lattice results, replicated by independent groups (Aoki et al., Bödeker et al.) and consistent with continuum dimensional-reduction analyses. The crossover verdict at m_H = 125.20 GeV is universally accepted in the EWBG community.
 - **Circularity.** None. The hypothesis is a downstream lattice result that takes the SM gauge + Higgs sector as input and produces a thermodynamic verdict; no logical dependency on theorems within the project.
 - **Consumers.** `SKEFTHawking.EWBaryogenesisChiralityWall.sm_with_3nu_R_ewbg_forbidden_under_klrs`, `SKEFTHawking.EWBaryogenesisChiralityWall.sm_no_nu_R_ewbg_doubly_forbidden`
+
+### `H_LatticeEndpoint`
+
+**Statement.** The first-order jump of the Standard Model electroweak transition, as a function of the Higgs mass, is zero above the lattice endpoint of 72.4 GeV.
+
+- status `active` · eliminability `hard` · module `EWBaryogenesisChiralityWall`
+- **Discharge path.** Needs a rigorous continuum limit of the lattice electroweak theory at finite temperature. Out of scope for the Lean library.
+- **Source.** Csikor, Fodor, Heitger, PRL 82, 21 (1999), arXiv:hep-ph/9809291: endpoint 72.4 ± 1.7 GeV. First evidence for the endpoint: Kajantie, Laine, Rummukainen, Shaposhnikov, PRL 77, 2887 (1996), arXiv:hep-ph/9605288.
+- **Risk.** Low. The observed Higgs mass of 125.20 GeV is about 31 standard deviations of the lattice result above the endpoint.
+- **Circularity.** None. The hypothesis is a published lattice result and does not use a theorem of this library.
+- **Consumers.** `SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint`
 
 ### `H_MixedChannelZ16Cancels`
 
@@ -220,7 +231,7 @@
 
 ### `H_MR_FromADWSubstrate_BCS_LNV`
 
-**Statement.** The BCS-exponential M_R form derived from the projected Majorana-channel NJL gap equation, conditional on H_LeptonNumberViolated G_LV (G_LV=0 ⟹ G_M≡0).
+**Statement.** Each heavy Majorana mass has the BCS-exponential form with its own supercritical coupling G_M > 1, and lepton number is violated (G_LV ≠ 0). The couplings are free, so for Λ_ADW > 0 this holds exactly when G_LV ≠ 0 and every M_R i < Λ_ADW (MR_BCS_form_iff).
 
 - status `active` · eliminability `hard` · module `MajoranaRung`
 - **Posture.** BCS M_R form for the Majorana rung, gated on lepton-number violation.
