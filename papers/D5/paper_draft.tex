@@ -34,17 +34,17 @@ We assemble a unified, formally verified assessment of how the
 substrate-condensation program developed in the SK--EFT Hawking series
 constrains dark matter (DM) and dark energy (DE). Five existing
 deep-paper drafts and one Phase~6m three-track Lean closure are
-consolidated. Five quantitative connections survive the consolidation:
+consolidated. The analysis yields five results:
 (i)~$\mathbb{Z}_{16}$ anomaly cancellation forces a hidden dark sector of
 charge $+3 \bmod 16$, with Wang's topological order (T-0) and three
 sterile Weyl fermions (S-0) as the minimal anomaly-canceling solutions;
-(ii)~ADW tetrad-condensation equilibrium reproduces the cosmological
-constant scale $\rho_{\rm vac}^{1/4} \sim T_{\rm dS} \sim
-\SI{}{\milli\electronvolt}$ at the order-of-magnitude level (the
-$\mathcal{O}(1)$ prefactor is deferred to Phase~6); (iii)~the
-Klinkhamer--Volovik oscillating vacuum is in $2.9$--$4.4\sigma$ tension
-with DESI~DR2 $(w_0, w_a)$, so the DE-dynamics claim is withdrawn while
-the $\Lambda$-magnitude claim is retained; (iv)~big-bang-nucleosynthesis
+(ii)~a tetrad-determinant equilibrium cancels the vacuum energy of empty
+Minkowski space and does not predict the observed dark-energy density,
+and the de~Sitter temperature $H/\pi$ is more than $10^{30}$ times
+smaller than the observed scale; (iii)~the Klinkhamer--Volovik
+oscillating vacuum expands like matter at its equilibrium chemical
+potential, in conflict with the observed acceleration, and is not fitted
+to DESI~DR2 here; (iv)~big-bang-nucleosynthesis
 (BBN) classification of Phase~5x DM candidates establishes
 $\mu \gtrsim \SI{}{\mega\electronvolt}$ at $T \approx \SI{1}{\mega\electronvolt}$
 as the necessary sufficiency condition for the fracton p-wave dipole
@@ -204,48 +204,99 @@ SM-singlet character of all candidates (key DM consequence) is derived
 in \texttt{FractonNonAbelian.lean} via the fracton--Yang--Mills
 incompatibility theorem.
 
-\subsection{ADW Cosmological-constant magnitude}
+\subsection{Vacuum energy and the de~Sitter temperature}
 \label{subsec:adw-cc}
 
-The Abrikosov--Diakonov--Wetterich (ADW)~\cite{ADW2019,Diakonov2011,Vergeles2025} tetrad-condensation gap
-equation, formalized in \texttt{ADWMechanism.lean} and
-\texttt{CosmologicalConstant.lean}, exhibits a Volovik-style~\cite{Volovik2006,KV2008} equilibrium
-in which the tetrad determinant self-tunes to $\Lambda_{\rm eff} = 0$ in
-perfect Minkowski vacuum. Thermal perturbation by the matter sector
-generates a residual $\rho_{\rm vac} \sim T^4$ at the de Sitter
-temperature $T_{\rm dS} = H/\pi$ (which differs from the Gibbons--Hawking
-temperature by a factor of two). Quantitatively
-\begin{equation}
-\rho_{\rm vac}^{1/4} \approx \mathcal{O}(1) \times T_{\rm dS}
-\sim \SI{}{\milli\electronvolt},
-\end{equation}
-versus the observed $(\SI{2.3}{\milli\electronvolt})^4$. The mechanism
-reproduces the \emph{scale} of $\rho_{\rm vac}^{1/4}$ at the meV level
-without tuning; the specific $\mathcal{O}(1)$ coefficient requires a
-full $V_{\rm eff}$ parameterization and is deferred to Phase~6;
-see the CAUTION block in \texttt{CosmologicalConstant.lean}~L21--23. A
-prior ``$\approx 2.8$~meV'' / ``$20\%$ agreement'' claim is withdrawn
-in this revision (paper~17 Wave~10 remediation; D5 lift~2026-05-01).
+The Akama--Diakonov--Wetterich (ADW)
+program~\cite{Diakonov2011,Vergeles2025} builds the metric from a
+composite tetrad. In the determinant-based model of
+Ref.~\cite{Volovik2021CombinedLorentz}, stationarity gives zero vacuum
+energy in matter-free Minkowski equilibrium when the matter action and
+the gravitational coupling do not depend on the tetrad determinant. Related
+thermodynamic arguments reach the same cancellation~\cite{Volovik2006,KV2008}.
+These arguments address why the vacuum energy is not large.
+Refs.~\cite{Volovik2006,KV2008} also argue that perturbations such as
+matter induce a small nonzero vacuum energy. They compute it for static or
+nongravitating matter, and Ref.~\cite{Volovik2006} estimates its order of
+magnitude for the expanding universe, which it describes as comparable
+with the observed dark energy. None of these works predicts the value of the
+present density.
 
-The companion KV oscillating-vacuum mechanism predicts an oscillating
-$w(z)$. DESI~DR2 excludes $(w_0, w_a) = (-1, 0)$ at $2.9\sigma$
-(Pantheon+) and $4.4\sigma$ (DESY5); KV oscillations occur at
-Planck-scale period (${\sim}\SI{e-44}{\second}$), so $w_{\rm eff}$
-during any accessible epoch is $0$ (CDM-like), not phantom-crossing.
-For provenance: the quoted significances are single-parameter $w_0$
-distances of the KV effective-CDM prediction $(w_0, w_a) = (-1, 0)$
-from the DESI~DR2 $w_0 w_a$CDM posteriors~\cite{DESI2025}, whose BAO
-constraints extend the DR1 analysis~\cite{DESI2024},
+For an expanding universe, Ref.~\cite{Volovik2024DeSitterThermodynamics}
+assigns the vacuum the local temperature $T_{\rm dS}=H/\pi$, twice the
+Gibbons--Hawking temperature (\texttt{T\_dS\_double\_TGH}). Its Eq.~(22)
+gives, in units $\hbar=c=k_B=1$,
+\begin{equation}
+ \rho_{\rm vac}=\frac{3H^2}{8\pi G}
+              =\frac{3\pi}{8G}T_{\rm dS}^2 .
+ \label{eq:d5-ds-density}
+\end{equation}
+This relation is the flat Friedmann equation written in terms of the
+temperature. It holds for every expansion rate
+(\texttt{hubbleSquared\_eq\_iff\_vacuumDensity}), so it returns the
+critical density for whatever rate is supplied and predicts no value. It is
+also quadratic in the temperature. No constant $c$ makes $c\,T_{\rm dS}^4$
+equal to this density at all positive expansion rates
+(\texttt{not\_exists\_quartic\_vacuum\_law}).
+
+The temperature itself lies far below the observed scale
+(Table~\ref{tab:vacuum-scales}). The two scales differ by a factor of
+about $5\times10^{30}$, so $T_{\rm dS}^4$ is about $123$ orders of
+magnitude below the observed density. The theorem \texttt{scale\_gap}
+states the gap for the intervals of measured inputs in the table: for
+every Hubble rate and every vacuum scale within them, the ratio lies
+between $10^{30}$ and $10^{31}$. A prefactor that closed the gap would
+have to exceed $10^{30}$ (\texttt{scale\_prefactor\_gt}), so no
+coefficient of order one can do it. The cosmic microwave background does
+not supply the missing density either. Its photon energy density is below
+$10^{-4}$ of the observed vacuum density
+(\texttt{photon\_density\_lt}). These statements are in
+\texttt{DeSitterVacuumScale.lean}. The measured values enter them as
+hypotheses.
+
+\begin{table}[t]
+\centering
+\caption{\label{tab:vacuum-scales}
+The de~Sitter temperature against the observed vacuum density. Values use
+the Hubble constant and vacuum fraction of the Planck~2018 $\Lambda$CDM
+fit that includes baryon acoustic oscillations, and the
+microwave-background temperature adopted there~\cite{Planck2018}, with
+$\hbar=c=k_B=1$. The last column gives the intervals of measured inputs
+that the Lean theorems assume, and the bounds they prove for the three
+ratios.}
+\input{tables/vacuum_scales.tex}
+\end{table}
+
+The 2008 Klinkhamer--Volovik (KV) oscillating-vacuum
+model~\cite{KV2008b} couples a four-form field to a field-dependent
+gravitational coupling. At the equilibrium chemical potential its
+large-time averaged energy density scales as $a^{-3}$, and the combined
+response of field and gravity mimics cold dark matter, with an effective
+$w=0$. The four-form field alone has $w=-1$. The authors leave the
+clustering properties open. They note that this branch gives neither the
+observed acceleration nor the radiation-like expansion needed at
+nucleosynthesis. Their abstract reports that the average vacuum energy
+density, extrapolated to the present age of the Universe, agrees in order
+of magnitude with the observed value. The estimate, their Eq.~(5.16), is
+$\rho_V\sim E_{\rm Planck}^2/t^2$ with the measured age as input. It has
+the same $H^2/G$ scaling as Eq.~(\ref{eq:d5-ds-density}), so it is of the order of the
+critical density at all late times. The authors state that this $1/t^2$ decay
+contradicts the observed acceleration. A small shift of the chemical potential away from
+equilibrium can lead to a late de~Sitter stage instead. A later
+scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
+$w\approx-1$ on each plateau. Neither paper quotes a pair $(w_0,w_a)$ for
+dark energy.
+
+The DESI~DR2 analysis~\cite{DESI2025}, which extends the DR1
+analysis~\cite{DESI2024}, fits the $w_0w_a$CDM model. It finds
 $w_0 = -0.838 \pm 0.055$, $w_a = -0.62^{+0.22}_{-0.19}$
 (DESI+CMB+Pantheon$+$, Eq.~(26) of arXiv:2503.14738) and
 $w_0 = -0.752 \pm 0.057$, $w_a = -0.86^{+0.23}_{-0.20}$
-(DESI+CMB+DESY5, Eq.~(28)), i.e.\
-$|{-1} - \bar{w}_0| / \sigma_{w_0} \simeq 2.9$ and $4.4$ respectively;
-DESI's own two-parameter $\Delta\chi^2_{\rm MAP}$ preference for
-$w_0 w_a$CDM over $\Lambda$CDM in the same data combinations is
-$2.8\sigma$ and $4.2\sigma$.
-The bundle therefore retains the $\Lambda$-magnitude claim and
-withdraws the DE-dynamics claim.
+(DESI+CMB+DESY5, Eq.~(28)). The preference for $w_0w_a$CDM over
+$\Lambda$CDM in these combinations is $2.8\sigma$ and $4.2\sigma$. These
+significances compare two parametrized models with each other. They are
+not exclusion levels for the KV model, which requires its own expansion
+history and likelihood.
 
 \subsection{Honesty boundary: Derived vs MCC vs Heuristic}
 \label{subsec:honesty}
@@ -332,9 +383,7 @@ $G/G_c = 0.5$ (pre-geometric, dashed), $G/G_c = 1.0$ (critical, dotted),
 and $G/G_c = 2.0$ (full tetrad, solid). The full-tetrad branch develops
 a non-trivial minimum at $C/\Lambda \simeq 0.45$, signalling spontaneous
 emergence of the tetrad VEV. Critical-coupling positivity is established
-in Lean by \texttt{ADWMechanism.critical\_coupling\_pos}. In perfect
-Minkowski vacuum the Volovik tetrad-determinant self-tuning absorbs the
-condensate energy to $\Lambda_{\rm eff} = 0$. Lifted from paper17.}
+in Lean by \texttt{ADWMechanism.critical\_coupling\_pos}. Lifted from paper17.}
 \end{figure}
 
 %% ─── End lift from paper17_dark_sector ───
@@ -478,22 +527,19 @@ $|\theta| \lesssim 10^{-9}$ bound. The Lean module
 \texttt{Real.cos\_le\_one}; $\pi^2 / 3$ misalignment correction;
 SN1987A axion bound below the Planck-DM cosmological window).
 
-\subsection{Combined-mechanism falsifier (mutual-exclusivity)}
+\subsection{Adding a $q$-theory contribution to the topological estimate}
 \label{subsec:combined-mechanism-falsifier}
 
-The substrate program's ADW-tetrad-condensation $\rho_{\rm vac}$
-contribution (§\ref{subsec:adw-cc}) and the Zhitnitsky topological
-contribution are both candidates for the observed $\rho_{\rm DE}$. The
-Lean theorem \texttt{H\_BothActiveGivesInconsistency} (tracked Prop)
-encodes the mutual-exclusivity falsifier: if both mechanisms are
-simultaneously active and additive without cancellation, the combined
-DE density exceeds $\rho_{\rm DE,obs}$ by at least one order of
-magnitude. The Lean Prop body uses
-\texttt{rho\_DE\_combined > zhitnitskyDE\_eV4 0.1} as the strict
-threshold, with \texttt{linarith} discharge consuming a strict-positivity
-hypothesis on the QCD-topological contribution. This is a Derived
-content theorem (load-bearing under the mutual-exclusivity hypothesis),
-not MCC.
+The Zhitnitsky topological estimate and a $q$-theory vacuum energy are
+separate candidate contributions to $\rho_{\rm DE}$. At
+$\Lambda_{\rm QCD}=0.1$~GeV the topological estimate is already about
+$240$ times the observed value quoted in Sec.~\ref{subsec:zhitnitsky}.
+Any positive contribution that adds to it without cancellation makes the excess larger. The Lean theorem
+\texttt{combined\_zhitnitsky\_qtheory\_exceeds\_observation} proves this
+additive step for a positive $q$-theory term. Its threshold, in the
+predicate \texttt{H\_BothActiveGivesInconsistency}, is the topological
+estimate itself and not the observed density. The theorem does not
+determine the size of the $q$-theory term.
 
 \subsection{Substrate-silent on $\bar\theta$ (cross-bridge to paper~43)}
 \label{subsec:substrate-silent-thetabar}
@@ -655,30 +701,26 @@ live in \texttt{MicroscopicCoefficientMatch.lean} +
 and a companion Python pipeline reproduces the natural-parameter scan
 and verdict-band figure (resolved / intermediate / reproduced phases).
 
-\subsection{D5 implication: heat-kernel $a_0$ does not substitute for
-ADW Volovik self-tuning}
+\subsection{D5 implication: heat-kernel $a_0$ does not give the
+observed vacuum density}
 \label{subsec:42b-d5-implication}
 
 The Sakharov--Adler induced Newton-constant calibration
 ($G_N^{\rm emerg}$ from heat-kernel $a_2$) gives $G_N$ at the right
 scale to within a $\mathcal{O}(1)$ prefactor (D3~§17 + Decision Gate~E.2).
-But the cosmological-constant scale
-$\Lambda_{\rm obs} \sim \rho_{\rm vac}^{1/4} \sim \SI{}{\milli\electronvolt}$
-\emph{requires} either the §\ref{subsec:adw-cc} Volovik
-tetrad-determinant self-tuning, the §\ref{sec:paper32} Zhitnitsky
-topological-DE mechanism, or an analogous substrate-level cancellation;
-the heat-kernel expansion alone does not deliver it. This is the D5
-``CC-channel constraint'' verdict: the $a_0$ coefficient is the
-\emph{wrong} candidate for the observed CC; the substrate program's
-positive predictions sit elsewhere (vestigial-tetrad self-tuning at
-meV; topological-vacuum suppression at 120 orders below $M_P^4$).
+The observed vacuum density is a separate problem, and the heat-kernel
+expansion alone does not deliver it. At natural parameters the $a_0$
+contribution fails to reproduce the observed value. That failure does not
+validate another mechanism or its amplitude. The equilibrium argument of
+§\ref{subsec:adw-cc} cancels the vacuum energy of empty Minkowski space
+without predicting a present density, and the topological mechanism of
+§\ref{sec:paper32} has to be assessed on its own terms.
 
 Together with Wave~1's Decision Gate~E.2 (heat-kernel
 $\leftrightarrow$ linearized-EFE Newton-constant calibration), Decision
 Gate~E.4 closes the structural assessment of the heat-kernel approach to
 the dark-sector CC channel: the program reproduces the classical CC
-problem on this channel, leaving the §\ref{subsec:adw-cc} +
-§\ref{sec:paper32} mechanisms as the load-bearing CC predictions.
+problem on this channel.
 
 \begin{figure}[t]
 \centering
@@ -1374,18 +1416,36 @@ L.~Berezhiani, G.~Cintia, V.~De~Luca, and J.~Khoury,
 Physics Reports (in press, accepted 2026), arXiv:2505.23900.
 
 \bibitem{Volovik2006}
-G.~E.~Volovik, ``Cosmological constant and vacuum energy,''
-JETP Lett.\ \textbf{82}, 319 (2005), arXiv:gr-qc/0604062.
+G.~E.~Volovik, ``Vacuum Energy: Myths and Reality,''
+Int.\ J.\ Mod.\ Phys.\ D \textbf{15}, 1987 (2006), arXiv:gr-qc/0604062.
 
 \bibitem{KV2008}
 F.~R.~Klinkhamer and G.~E.~Volovik, ``Self-tuning vacuum variable and
 cosmological constant,''
 Phys.\ Rev.\ D \textbf{77}, 085015 (2008), arXiv:0711.3170.
 
-\bibitem{ADW2019}
-A.~A.~Abrikosov~Jr.\ and F.~R.~Klinkhamer,
-``Tetrad condensation and emergent gravity,''
-Phys.\ Rev.\ D \textbf{99}, 105009 (2019).
+\bibitem{KV2008b}
+F.~R.~Klinkhamer and G.~E.~Volovik, ``Dynamic vacuum variable and
+equilibrium approach in cosmology,''
+Phys.\ Rev.\ D \textbf{78}, 063528 (2008), arXiv:0806.2805.
+
+\bibitem{KV2011Plateaux}
+F.~R.~Klinkhamer and G.~E.~Volovik, ``Dynamics of the quantum vacuum:
+Cosmology as relaxation to the equilibrium state,''
+J.\ Phys.\ Conf.\ Ser.\ \textbf{314}, 012004 (2011), arXiv:1102.3152.
+
+\bibitem{Volovik2021CombinedLorentz}
+G.~E.~Volovik, ``Combined Lorentz Symmetry: Lessons from Superfluid
+${}^3$He,'' J.\ Low Temp.\ Phys.\ \textbf{206}, 1--15 (2022),
+arXiv:2011.06466. The determinant argument is in Sec.~XI of the arXiv
+version.
+
+\bibitem{Volovik2024DeSitterThermodynamics}
+G.~E.~Volovik, ``Thermodynamics and Decay of de Sitter Vacuum,''
+Symmetry \textbf{16}(6), 763 (2024), arXiv:2312.02292. Equation numbers
+refer to version~16 of the arXiv text.
+
+\bibitem{Planck2018} Planck Collaboration, A\&A \textbf{641}, A6 (2020).
 
 \bibitem{Diakonov2011}
 D.~Diakonov,

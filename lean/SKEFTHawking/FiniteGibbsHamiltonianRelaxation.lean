@@ -35,6 +35,14 @@ theorem ham_block (E : n → ℝ) (ell : κ → n → ℝ) (X : Matrix n n ℂ) 
   ext i j
   by_cases h : rate ell i j=0 <;> simp [ham_entry, blockExpectation, h]
 
+/-- The Hamiltonian part is antisymmetric for the trace pairing. -/
+theorem trace_ham_mul (E : n → ℝ) (A X : Matrix n n ℂ) :
+    (ham E A * X).trace = -(A * ham E X).trace := by
+  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, ham_entry,
+    ← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  ring
+
 theorem generator_state (E : n → ℝ) (ell : κ → n → ℝ) (w : n → ℝ)
     (hw : ∀ i,0 ≤ w i) (hn : ∑ i,w i=1) (γ η : ℝ) (hγ : 0 ≤ γ) (hη : 0 ≤ η)
     (X : Matrix n n ℂ) :
@@ -135,6 +143,22 @@ theorem unitary_adjoint (E : n → ℝ) (t : ℝ) : (unitary E t)ᴴ=unitary E (
 theorem unitary_cancel (E : n → ℝ) (t : ℝ) : unitary E t * unitary E (-t)=1 := by
   unfold unitary
   simpa using FiniteGibbsClock.expCoeff_cancel (density E) (-Complex.I*t)
+
+/-- The state unitary of a diagonal Hamiltonian is diagonal. -/
+theorem unitary_eq_diagonal (E : n → ℝ) (t : ℝ) :
+    unitary E t = diagonal fun i => Complex.exp (-Complex.I * t * E i) := by
+  rw [unitary, FiniteGibbsClock.expCoeff, density, ← Matrix.diagonal_smul,
+    Matrix.exp_diagonal]
+  congr 1
+  funext i
+  simp [← Complex.exp_eq_exp_ℂ]
+
+/-- The state unitary of a diagonal Hamiltonian is unitary. -/
+theorem unitary_mem_unitaryGroup (E : n → ℝ) (t : ℝ) :
+    unitary E t ∈ Matrix.unitaryGroup n ℂ := by
+  rw [Matrix.mem_unitaryGroup_iff]
+  change unitary E t * (unitary E t)ᴴ = 1
+  rw [unitary_adjoint, unitary_cancel]
 
 theorem rotation_sandwich (E : n → ℝ) (t : ℝ) (X : Matrix n n ℂ) :
     rotation E (-t) X=unitary E t*X*(unitary E t)ᴴ := by

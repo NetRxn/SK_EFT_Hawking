@@ -4,6 +4,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{siunitx}
+\DeclareSIUnit{\parsec}{pc}
 \usepackage{hyperref}
 
 % Canonical counts from scripts/update_counts.py.
@@ -25,14 +26,13 @@ infrastructure developed in the SK-EFT Hawking research program (%
 Schwinger--Keldysh dissipative EFT, tetrad condensation (ADW), vestigial
 gravity phase structure, $\mathbb{Z}_{16}$ anomaly computation, and
 fracton formalization) constrains dark matter (DM) and dark energy (DE).
-Four connections are quantitative and machine-verified: (i)~$\mathbb{Z}_{16}$
+We obtain four results: (i)~$\mathbb{Z}_{16}$
 anomaly cancellation forces a hidden sector of charge $+3 \bmod 16$, with
 Wang's topological order (T-0) and three sterile Weyl fermions (S-0) as
-the minimal solutions; (ii)~ADW tetrad-condensation equilibrium yields
-$\rho_{\rm vac} \sim T^4 \sim (\mathrm{meV})^4$, reproducing the
-observed cosmological-constant scale at the order-of-magnitude level
-(the $\mathcal{O}(1)$ prefactor is deferred to Phase 6; a prior
-``$20\%$'' agreement claim is withdrawn in this revision); (iii)~fracton dark
+the minimal solutions; (ii)~a tetrad-determinant equilibrium cancels the
+vacuum energy of empty Minkowski space and does not predict the observed
+dark-energy density, and the de~Sitter temperature $H/\pi$ is more than
+$10^{30}$ times smaller than the observed scale; (iii)~fracton dark
 matter is compatible with $3{+}1$D gravity through the gapless p-wave
 dipole superfluid phase, subject to a condensate condition $\mu \gtrsim
 \SI{}{\mega\electronvolt}$ at big bang nucleosynthesis (BBN); and
@@ -45,9 +45,9 @@ smoking gun. Every Phase 5x dark-matter candidate is Standard-Model gauge single
 given deep-research $\sigma_{\rm DD}$ bounds for each candidate,
 collectively below the current nuclear-recoil direct detection floor,
 $\log_{10}\sigma_{\rm DD}(\SI{}{\centi\meter\squared}) \leq -50$.
-The Klinkhamer--Volovik (KV) oscillating vacuum is in $2.9{-}4.4\sigma$
-tension with DESI DR2 $(w_0, w_a)$; we retain the $\Lambda$-magnitude
-prediction and withdraw the DE-dynamics claim. Structural claims split
+The Klinkhamer--Volovik (KV) oscillating vacuum expands like matter at
+its equilibrium chemical potential, in conflict with the observed
+acceleration, and is not fitted to DESI DR2 here. Structural claims split
 into two Lean classes: \emph{derived} theorems whose proofs consume
 physics assumptions (SM-singlet from fracton--YM, equation-of-state
 distinctness from the rationals $w\!\in\!\{-1, 0, 1/3\}$, FG tree-level
@@ -77,7 +77,7 @@ that is increasingly free of ad-hoc assumptions: Unruh--Visser acoustic
 metrics~\cite{Unruh1981,Visser1998}, the Crossley--Glorioso--Liu
 Schwinger-Keldysh framework for dissipative corrections~\cite{CGL2017a,CGL2017b},
 and Volovik's tetrad-condensation viewpoint on vacuum
-energy~\cite{Volovik2006,KV2008}. Meanwhile, machine-verified mathematics
+energy~\cite{Volovik2021CombinedLorentz}. Meanwhile, machine-verified mathematics
 has matured to the point where topological quantum field theory, bordism
 invariants, and anomaly classification are within reach of interactive
 theorem provers~\cite{Lean4,Mathlib}. Papers~1--16 of this series formalized
@@ -85,7 +85,7 @@ each of these components as Lean~4 theorems with zero \texttt{sorry}.
 
 This paper asks which dark-sector (DM + DE) claims are derivable from the
 verified program, and which are heuristic extrapolations that use it only
-as a motivation. We find four derivable results and one heuristic one,
+as a motivation. We discuss four connections and one phenomenological model,
 organized by the underlying theoretical structure:
 \begin{itemize}
 \item \emph{Anomaly cancellation.}~The $\mathbb{Z}_{16}$ global anomaly of
@@ -94,11 +94,13 @@ hidden sector of charge~$+3 \bmod 16$, the remainder after three generations
 contribute~$-3$. The hidden sector can be a topologically-ordered gapped
 phase (T-0) or a minimal particle solution (S-0: three sterile Weyl
 fermions).
-\item \emph{Tetrad condensation and the cosmological constant.}~The ADW
-gap equation~\cite{ADW2019,Diakonov2011} (a Volovik-style mean-field
-equation for emergent gravity) has a critical point at $C_0 = \Lambda
-e^{-1/4}$ with $V_{\rm eff}(C_0) = -\Lambda^4 / (4e)$. The residual
-equilibrium value after thermal perturbation is~$\rho_{\rm vac} \sim T^4$.
+\item \emph{Tetrad condensation and the cosmological constant.}~The
+mean-field gap equation this program uses for the tetrad model of
+Ref.~\cite{Diakonov2011} has a critical point at $C_0 = \Lambda
+e^{-1/4}$ with $V_{\rm eff}(C_0) = -\Lambda^4 / (4e)$. A separate
+equilibrium argument~\cite{Volovik2021CombinedLorentz} cancels the vacuum
+energy of empty Minkowski space. It does not fix the present density
+(Sec.~\ref{sec:adw-cc}).
 \item \emph{Fracton dark matter.}~Our earlier formalization of
 non-Abelian fracton obstructions~\cite{FractonNonAbelian2025} proves that fracton
 topological phases cannot support Yang--Mills, so any fracton DM must be
@@ -117,12 +119,12 @@ $3{-}5\sigma$ detection of the sonic-boom feature, a forecast the
 recent BK review~\cite{BK2025} explicitly omits.
 \end{itemize}
 
-The heuristic claim is the KV oscillating-vacuum mechanism for dynamical
-dark energy. It predicts~$(w_0, w_a) = (-1, 0)$ under cosmological
-averaging, which is in~$2.9{-}4.4\sigma$ tension with DESI
-DR2~\cite{DESI2024,DESI2025}. We therefore separate the $\Lambda$-magnitude
-claim (kept) from the DE-dynamics claim (withdrawn), and point to QCD
-topological dark energy~\cite{VanWaerbeke2025} as a DESI-compatible bridge.
+The phenomenological model is the KV oscillating
+vacuum~\cite{KV2008b}. At its equilibrium chemical potential the averaged
+energy density scales as $a^{-3}$ and mimics cold dark matter. Its
+authors note that this conflicts with the observed acceleration, and they
+give no dark-energy pair $(w_0, w_a)$. Comparing it with
+DESI~\cite{DESI2024,DESI2025} requires a fit of the model itself.
 
 An additional driver for re-examining the dark sector comes from the $H_0$
 tension. The H0DN Collaboration (April 2026) reports
@@ -196,12 +198,12 @@ is itself a publishable result: the anomaly constrains but does not
 determine the dark sector, and the constraint surface is now machine-verified.
 
 %% ================================================================
-\section{Cosmological Constant from Tetrad Condensation}
+\section{Vacuum Energy and the de~Sitter Temperature}
 \label{sec:adw-cc}
 
-The ADW mean-field gap equation~\cite{ADW2019,Diakonov2011} describes
-emergent gravity as a condensate of tetrad bilinears. The effective
-potential is
+The tetrad model of Ref.~\cite{Diakonov2011} describes gravity in terms
+of fermion bilinears. This program studies it in a mean-field
+approximation. The effective potential is
 \begin{equation}
 V_{\rm eff}(C) = \frac{C^4}{4} \ln \frac{C}{\Lambda} - \frac{C^4}{16},
 \end{equation}
@@ -209,9 +211,9 @@ with critical point at $C_0 = \Lambda e^{-1/4}$ and depth
 $V_{\rm eff}(C_0) = -\Lambda^4 / (4e)$. The Lean theorem
 \texttt{critical\_coupling\_pos} in \texttt{ADWMechanism.lean} (21
 theorems, shipped in Phase~5) verifies positivity of the critical
-coupling; Phase 5x Wave~3 adds
-\texttt{CosmologicalConstant.lean} with the Volovik-style equilibrium
-residual, pinning the quantitative $\Lambda$-magnitude assessment.
+coupling. The modules \texttt{CosmologicalConstant.lean} and
+\texttt{DeSitterVacuumScale.lean} contain the temperature identities and
+the comparison with the observed density used below.
 
 \begin{figure}[t]
 \centering
@@ -219,57 +221,93 @@ residual, pinning the quantitative $\Lambda$-magnitude assessment.
 \caption{\label{fig:adw_veff}
 ADW effective potential $V_{\rm eff}(C)$ from the gap equation. Critical
 point at $C_0 = \Lambda e^{-1/4}$ (Lean:
-\texttt{critical\_coupling\_pos}); depth $-\Lambda^4/(4e)$. In perfect
-Minkowski vacuum Volovik's tetrad-determinant self-tuning absorbs this to
-$\Lambda_{\rm eff} = 0$.}
+\texttt{critical\_coupling\_pos}); depth $-\Lambda^4/(4e)$.}
 \end{figure}
 
-Volovik's key observation~\cite{Volovik2006,KV2008} is that in perfect
-Minkowski vacuum the tetrad determinant self-adjusts so that
-$\Lambda_{\rm eff} = 0$. Thermal perturbation by the matter sector
-generates a residual $\rho_{\rm vac} \sim T^4$ at the scale of the
-effective cosmological horizon. Quantitatively, at
-$T = T_{\rm dS} = H/\pi$ (which differs from the Gibbons--Hawking
-temperature by a factor of two, a point on which deep research
-agrees), the residual is
-\begin{equation}
-\rho_{\rm vac}^{1/4} \approx \mathcal{O}(1) \times T_{\rm dS}
-\sim \mathrm{meV}
-\end{equation}
-versus the observed $(\SI{2.3}{\milli\electronvolt})^4$. The mechanism
-reproduces the \emph{scale} of $\rho_{\rm vac}^{1/4}$ at the meV level
-without tuning; the specific $\mathcal{O}(1)$ coefficient requires a
-full $V_{\rm eff}$ parameterization and is deferred to Phase 6. See
-the CAUTION block in \texttt{CosmologicalConstant.lean} L21--23
-(``the specific numerical identity requires a particular $V_{\rm eff}$
-parameterization and is deferred pending full ADW renormalization
-infrastructure''). Previous drafts quoted ``$\approx 2.8$~meV'' and
-``$20\%$ agreement'' without disclosing that the $\mathcal{O}(1)$
-prefactor is fit rather than computed; we withdraw that number in this
-revision (paper 17 Wave 10 remediation). Cross-reference:
-\texttt{T\_dS\_double\_TGH} proves $T_{\rm dS} = 2 T_{\rm GH}$ and
-\texttt{lambda\_magnitude\_ratio\_pos} proves positivity of the
-magnitude ratio (for $T_p, T_o > 0$) in \texttt{CosmologicalConstant.lean}.
-The tautological \texttt{lambda\_magnitude\_ratio\_exact}
-($\Lambda(T,T)/\Lambda(T,T) = 1$, i.e., the magnitude-ratio
-function composed with equal arguments) does \emph{not} support the
-physics agreement claim and was erroneously cited in a prior draft.
+In the determinant-based model of Ref.~\cite{Volovik2021CombinedLorentz},
+stationarity gives zero vacuum energy in matter-free Minkowski
+equilibrium when the matter action and the gravitational coupling do not
+depend on the tetrad determinant. Related
+thermodynamic arguments reach the same cancellation~\cite{Volovik2006,KV2008}. These arguments address why the vacuum energy is not large.
+Refs.~\cite{Volovik2006,KV2008} also argue that perturbations such as
+matter induce a small nonzero vacuum energy. They compute it for static or
+nongravitating matter, and Ref.~\cite{Volovik2006} estimates its order of
+magnitude for the expanding universe, which it describes as comparable
+with the observed dark energy. None of these works predicts the value of the
+present density.
 
-\paragraph*{KV and DESI, honest reframe.}
-The companion KV oscillating-vacuum mechanism~\cite{KV2008} would
-predict an oscillating $w(z)$. But DESI DR2~\cite{DESI2024,DESI2025}
-excludes $(w_0, w_a) = (-1, 0)$ (KV's time-averaged prediction) at
-$2.9\sigma$ (Pantheon+) and $4.4\sigma$ (DESY5). KV oscillations are
-Planck-scale in period (${\sim}\SI{e-44}{\second}$), not cosmological;
-so $w_{\rm eff}$ during any accessible epoch is~$0$ (CDM-like), not
-phantom-crossing. Resolutions in the RVM family~\cite{Sola2023} with
-$\nu \sim \num{e-3}$ can accommodate DESI, but Volovik-motivated
-$\nu \sim \num{e-122}$ is too small by~$10^{82}$. We therefore
-\emph{withdraw} the ``KV explains DESI dynamics'' claim and \emph{keep}
-the~$\Lambda$-magnitude claim. The strongest DESI-compatible bridge
-from the ADW framework is the QCD topological dark
-energy of Van~Waerbeke--Zhitnitsky~\cite{VanWaerbeke2025} with zero
-free parameters; DESI DR3 (2026--2027) will be decisive.
+For an expanding universe, Ref.~\cite{Volovik2024DeSitterThermodynamics}
+assigns the vacuum the local temperature $T_{\rm dS}=H/\pi$, twice the
+Gibbons--Hawking temperature (\texttt{T\_dS\_double\_TGH}). Its Eq.~(22)
+gives, in units $\hbar=c=k_B=1$,
+\begin{equation}
+ \rho_{\rm vac}=\frac{3H^2}{8\pi G}
+              =\frac{3\pi}{8G}T_{\rm dS}^2 .
+ \label{eq:ds-density}
+\end{equation}
+This relation is the flat Friedmann equation written in terms of the
+temperature. It holds for every expansion rate
+(\texttt{hubbleSquared\_eq\_iff\_vacuumDensity}), so it returns the
+critical density for whatever rate is supplied and predicts no value. It is
+also quadratic in the temperature. No constant $c$ makes $c\,T_{\rm dS}^4$
+equal to this density at all positive expansion rates
+(\texttt{not\_exists\_quartic\_vacuum\_law}).
+
+The temperature itself lies far below the observed scale
+(Table~\ref{tab:vacuum-scales}). The two scales differ by a factor of
+about $5\times10^{30}$, so $T_{\rm dS}^4$ is about $123$ orders of
+magnitude below the observed density. The theorem \texttt{scale\_gap}
+states the gap for the intervals of measured inputs in the table: for
+every Hubble rate and every vacuum scale within them, the ratio lies
+between $10^{30}$ and $10^{31}$. A prefactor that closed the gap would
+have to exceed $10^{30}$ (\texttt{scale\_prefactor\_gt}), so no
+coefficient of order one can do it. The cosmic microwave background does
+not supply the missing density either. Its photon energy density is below
+$10^{-4}$ of the observed vacuum density
+(\texttt{photon\_density\_lt}). These statements are in
+\texttt{DeSitterVacuumScale.lean}. The measured values enter them as
+hypotheses.
+
+\begin{table}[t]
+\centering
+\caption{\label{tab:vacuum-scales}
+The de~Sitter temperature against the observed vacuum density. Values use
+the Hubble constant and vacuum fraction of the Planck~2018 $\Lambda$CDM
+fit that includes baryon acoustic oscillations, and the
+microwave-background temperature adopted there~\cite{Planck2018}, with
+$\hbar=c=k_B=1$. The last column gives the intervals of measured inputs
+that the Lean theorems assume, and the bounds they prove for the three
+ratios.}
+\input{tables/vacuum_scales.tex}
+\end{table}
+
+\paragraph*{The oscillating vacuum and DESI.}
+The 2008 Klinkhamer--Volovik (KV) oscillating-vacuum
+model~\cite{KV2008b} couples a four-form field to a field-dependent
+gravitational coupling. At the equilibrium chemical potential its
+large-time averaged energy density scales as $a^{-3}$, and the combined
+response of field and gravity mimics cold dark matter, with an effective
+$w=0$. The four-form field alone has $w=-1$. The authors leave the
+clustering properties open. They note that this branch gives neither the
+observed acceleration nor the radiation-like expansion needed at
+nucleosynthesis. Their abstract reports that the average vacuum energy
+density, extrapolated to the present age of the Universe, agrees in order
+of magnitude with the observed value. The estimate, their Eq.~(5.16), is
+$\rho_V\sim E_{\rm Planck}^2/t^2$ with the measured age as input. It has
+the same $H^2/G$ scaling as Eq.~(\ref{eq:ds-density}), so it is of the order of the
+critical density at all late times. The authors state that this $1/t^2$ decay
+contradicts the observed acceleration. A small shift of the chemical potential away from
+equilibrium can lead to a late de~Sitter stage instead. A later
+scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
+$w\approx-1$ on each plateau. Neither paper quotes a pair $(w_0,w_a)$ for
+dark energy.
+
+The DESI analyses~\cite{DESI2024,DESI2025} fit specified cosmological
+models. The dark-energy significances they report compare those models with each
+other and cannot be assigned to the KV model, which requires its own expansion
+history and likelihood. QCD topological dark
+energy~\cite{VanWaerbeke2025} is a separate proposal. Its authors compare
+it with the DESI results qualitatively.
 
 %% ================================================================
 \section{Fracton Dark Matter and the Viability Matrix}
@@ -581,7 +619,7 @@ scoring function; see Table~\ref{tab:honesty}.}
 3 & EP violation, STEP-class & $\eta \sim \num{e-18}$ (vestigial) &
   STEP mission & Phase 6 (W6 gated) & blocked (MC gate) \\
 4 & DESI DR3 $w(z)$ & evolving dark energy & DESI 2026--2027 & W3 &
-  KV withdrawn; QCD-topological bridge \\
+  KV comparison needs a model fit \\
 5 & Direct nuclear recoil & null result & DARWIN & all kinds (CC2) &
   predicted null \\
 \bottomrule
@@ -688,7 +726,8 @@ author-supplied data is internally consistent or the stated ordering
 agrees with the hand-assigned priorities; \emph{not} a derivation of
 physics content from a smaller set of assumptions); ``Heuristic'' =
 physically motivated but non-rigorous; ``Empirical'' =
-measurement-driven. See~\S\ref{sec:formal-verification} for the
+measurement-driven; ``Not computed'' = this paper reports no
+calculation of the quantity. See~\S\ref{sec:formal-verification} for the
 MCC--vs--Derived boundary.}
 \begin{tabular}{@{}ll@{}}
 \toprule
@@ -716,8 +755,10 @@ Fracton cosmological $w=0$ (dust)
   & MCC (\texttt{fracton\_cosmo\_dust\_pressureless}; $w$ defined to zero) \\
 SFDM merger S/N matches W1b Table~6 & Empirical (calibration) \\
 BK has no quantitative merger forecast & Empirical (literature) \\
-KV oscillating vacuum in Level D tension with DESI & Empirical (W1b) \\
-ADW Volovik $\Lambda$-magnitude at the meV scale & Heuristic (W3 memo; $\mathcal{O}(1)$ prefactor Phase 6) \\
+KV oscillating vacuum compared with DESI & Not computed (needs a model fit) \\
+$T_{\rm dS}=H/\pi$ lies $10^{30}$--$10^{31}$ times below the observed scale
+  & Derived (\texttt{scale\_gap}; measured inputs as interval hypotheses) \\
+Present vacuum density from tetrad condensation & Not computed \\
 Fracton DM viable in p-wave phase (BBN) & Heuristic (W7 Drilldown) \\
 $\mathbb{Z}_{16}$ forces vestigial relics to carry~$+3$ & Heuristic (Phase~6) \\
 \bottomrule
@@ -762,7 +803,7 @@ The SK-EFT Hawking program occupies an unusual position in the
 dark-sector literature: its strongest results are machine-verified
 theorems, not experimental discoveries or heuristic model-building.
 Paper~17 \emph{exports} those theorems into the DM/DE literature,
-with four measurable consequences.
+with four consequences.
 
 First, the hidden-sector classification is a falsifiable constraint
 surface: any future discovery of a non-singlet candidate violating
@@ -774,14 +815,13 @@ collected in Table~\ref{tab:honesty} (MCC entries), to be invisible to
 nuclear-recoil direct detection. Strengthening these bounds from
 classification-level (MCC) to derivation-level is a Phase~6 target.
 
-Second, the ADW $\Lambda$-magnitude result reproduces the meV scale of
-$\rho_{\rm vac}^{1/4}$ without tuning. We withdraw the prior
-``$20\%$-agreement'' quantification pending a Phase~6 full-$V_{\rm eff}$
-calculation of the $\mathcal{O}(1)$ coefficient; for now the claim is
-scale-matching (``the meV scale emerges naturally from the condensation
-equilibrium, without fine-tuning''). We honestly separate this scale-
-matching from the withdrawn KV dynamics claim and note the
-QCD-topological-DE pathway as a DESI-compatible alternative.
+Second, tetrad condensation does not predict the size of dark energy in
+the form studied here. The equilibrium argument cancels the vacuum energy
+of empty Minkowski space. The de~Sitter temperature is thirty orders of
+magnitude too small to supply the observed scale, and the quadratic
+relation in Eq.~(\ref{eq:ds-density}) restates the Friedmann equation. A
+prediction would need a dynamical model that fixes the present expansion
+rate or density from independent inputs.
 
 Third, the SFDM cluster-merger forecast is the Paper~17 money plot and
 fills a confirmed gap in the most recent comprehensive BK review.
@@ -827,23 +867,25 @@ p-wave programs whose results Paper~17 synthesizes.
 \bibitem{Visser1998} M.~Visser, Class.\ Quant.\ Grav.\ \textbf{15}, 1767 (1998), arXiv:gr-qc/9712010.
 \bibitem{CGL2017a} M.~Crossley, P.~Glorioso, H.~Liu, JHEP \textbf{09}, 095 (2017).
 \bibitem{CGL2017b} P.~Glorioso, M.~Crossley, H.~Liu, JHEP \textbf{09}, 096 (2017).
-\bibitem{Volovik2006} G.~E.~Volovik, JETP Lett.\ \textbf{82}, 319 (2005).
+\bibitem{Volovik2006} G.~E.~Volovik, ``Vacuum Energy: Myths and Reality,'' Int.\ J.\ Mod.\ Phys.\ D \textbf{15}, 1987 (2006), arXiv:gr-qc/0604062.
 \bibitem{KV2008} F.~R.~Klinkhamer and G.~E.~Volovik, Phys.\ Rev.\ D \textbf{77}, 085015 (2008).
+\bibitem{KV2008b} F.~R.~Klinkhamer and G.~E.~Volovik, ``Dynamic vacuum variable and equilibrium approach in cosmology,'' Phys.\ Rev.\ D \textbf{78}, 063528 (2008), arXiv:0806.2805.
+\bibitem{KV2011Plateaux} F.~R.~Klinkhamer and G.~E.~Volovik, ``Dynamics of the quantum vacuum: Cosmology as relaxation to the equilibrium state,'' J.\ Phys.\ Conf.\ Ser.\ \textbf{314}, 012004 (2011), arXiv:1102.3152.
+\bibitem{Volovik2021CombinedLorentz} G.~E.~Volovik, ``Combined Lorentz Symmetry: Lessons from Superfluid ${}^3$He,'' J.\ Low Temp.\ Phys.\ \textbf{206}, 1--15 (2022), arXiv:2011.06466. The determinant argument is in Sec.~XI of the arXiv version.
+\bibitem{Volovik2024DeSitterThermodynamics} G.~E.~Volovik, ``Thermodynamics and Decay of de Sitter Vacuum,'' Symmetry \textbf{16}(6), 763 (2024), arXiv:2312.02292. Equation numbers refer to version~16 of the arXiv text.
 \bibitem{Lean4} L.~de~Moura and S.~Ullrich, CADE \textbf{28}, 625 (2021).
 \bibitem{Mathlib} The mathlib Community, CPP \textbf{2020}, 367 (2020).
 \bibitem{Wan2019} Z.~Wan, J.~Wang, and Y.~Zheng, Phys.\ Rev.\ D \textbf{100}, 085012 (2019).
 \bibitem{Wang2020} J.~Wang, Phys.\ Rev.\ Research \textbf{2}, 013189 (2020).
 \bibitem{Wang2021} J.~Wang, Mod.\ Phys.\ Lett.\ A \textbf{36}, 2130008 (2021).
 \bibitem{Garcia-Etxebarria2019} I.~Garc{\'i}a-Etxebarria and M.~Montero, JHEP \textbf{08}, 003 (2019).
-\bibitem{ADW2019} A.~A.~Abrikosov~Jr.\ and F.~R.~Klinkhamer, Phys.\ Rev.\ D \textbf{99}, 105009 (2019).
 \bibitem{Diakonov2011} D.~Diakonov, Mod.\ Phys.\ Lett.\ A \textbf{26}, 2439 (2011).
 \bibitem{BK2015} L.~Berezhiani and J.~Khoury, Phys.\ Rev.\ D \textbf{92}, 103510 (2015), arXiv:1507.01019.
 \bibitem{BK2025} L.~Berezhiani, G.~Cintia, V.~De~Luca, and J.~Khoury, Phys.\ Rep.\ (2025) arXiv:2505.23900.
 \bibitem{BKWang2017} L.~Berezhiani, J.~Khoury, and J.~Wang, Phys.\ Rev.\ D \textbf{95}, 123530 (2017).
 \bibitem{DESI2024} DESI Collaboration, arXiv:2404.03002.
 \bibitem{DESI2025} DESI Collaboration, arXiv:2503.14738.
-\bibitem{Sola2023} J.~Sol{\`a}~Peracaula, Class.\ Quant.\ Grav.\ \textbf{40}, 215004 (2023).
-\bibitem{VanWaerbeke2025} L.~Van~Waerbeke and A.~R.~Zhitnitsky, ``QCD topological dark energy,'' arXiv:2506.14182 (2025).
+\bibitem{VanWaerbeke2025} L.~Van~Waerbeke and A.~R.~Zhitnitsky, ``DESI results and Dark Energy from QCD topological sectors,'' arXiv:2506.14182 (2025).
 \bibitem{Planck2018} Planck Collaboration, A\&A \textbf{641}, A6 (2020).
 \bibitem{FangGu2021} X.-Y.~Fang and Z.-C.~Gu, arXiv:2106.10242.
 \bibitem{Pretko2017} M.~Pretko, Phys.\ Rev.\ B \textbf{95}, 115139 (2017).

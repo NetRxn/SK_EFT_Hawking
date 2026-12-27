@@ -1,0 +1,292 @@
+{
+ "upstreams": {
+  "lgt": {
+   "repository": "https://github.com/mrdouglasny/lgt",
+   "commit": "b8793ccf6a51e00e9e2b1685ba191b8626e37137",
+   "license": "Apache-2.0"
+  },
+  "markov-semigroups": {
+   "repository": "https://github.com/mrdouglasny/markov-semigroups",
+   "commit": "acf649108ea2222f4a8544a2782f448cb502492a",
+   "license": "Apache-2.0"
+  },
+  "gaussian-field": {
+   "repository": "https://github.com/mrdouglasny/gaussian-field",
+   "commit": "dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33",
+   "license": "Apache-2.0"
+  }
+ },
+ "upstream_toolchain": "leanprover/lean4:v4.30.0",
+ "port": {
+  "lean": "4.36.0",
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+ },
+ "target": [
+  "SKEFTHawking.LatticeGauge.unitary_strongCoupling_decay_uniform",
+  "SKEFTHawking.MarkovSemigroups.TensorGibbs.covariance_decay",
+  "SKEFTHawking.ClassicalIsing.ising_spin_covariance_decay",
+  "SKEFTHawking.LatticeGauge.specialUnitary_strongCoupling_decay_uniform",
+  "SKEFTHawking.LatticeGauge.compactGroup_strongCoupling_decay_uniform"
+ ],
+ "modules": [
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Convergence/Doeblin.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Convergence/Doeblin.lean",
+   "upstream_sha256": "8ca5c1efed17f50226509c969d1b0c412cb06969485026e0b9f070d9aa6afd74",
+   "port_sha256": "b7efcaff3990f3187d64725fec778cdc541abd3ed6e3cfb232b86117bf5bc5e1"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Convergence/IntegralBounds.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Convergence/IntegralBounds.lean",
+   "upstream_sha256": "8508c58185aa62c665d9405b090216806dd53a937191393334f9868a63b45ef8",
+   "port_sha256": "90293c0837657c614ad0f84ae8ad0c169d29edb54321a8f096a93dd09639de2b"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Coupling/CanonicalCoupling.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Coupling/CanonicalCoupling.lean",
+   "upstream_sha256": "a8f28e72de31c09a7a59963a0ad1bf2404e073f8e404a59606562139852f5243",
+   "port_sha256": "ba08fd7c9c665973d9bb520537ae57d8aa362a1596602910bb76f9f9520177db"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Coupling/DobrushinCoupling.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Coupling/DobrushinCoupling.lean",
+   "upstream_sha256": "f79188d76cbd1fdba7d7fa32d3adf54093b3f705dd56710076ef99cfe40cf262",
+   "port_sha256": "6dcc3a78078901301ef6c3e93fda049ce2c8db98d82482aa2d2c08c420758d2f"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Coupling/ProkhorovCoupling.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Coupling/ProkhorovCoupling.lean",
+   "upstream_sha256": "5e394407f4fd8965f20d07cf72fd900b32aacede185e36a6b0c5d5737ea7023c",
+   "port_sha256": "922338cbbb5fe6eb0d9035f6916dc6ae76e79971fdd6ff36d1884092e1e8ba0f"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Coupling/TVCoupling.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Coupling/TVCoupling.lean",
+   "upstream_sha256": "686bf8a3a199595125242f4f3fec05c68774753af2e30bf13688f3c854f4da8e",
+   "port_sha256": "8d0969b2d1b164cb3d89d05bda79335fac95762e98891c806b28218183d97733"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/CondKernelDLR.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Dobrushin/CondKernelDLR.lean",
+   "upstream_sha256": "06b7ffb59b4126923cfdb3132e407763c11f8ecf6fc037d6964bbe9405f22849",
+   "port_sha256": "32bf2b4a322cab9e702e16ae17c6e68cc75ba62926b79936e10defb09c079ed9"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/CondTVBridge.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Dobrushin/CondTVBridge.lean",
+   "upstream_sha256": "367ce90ba3a49df407b7af571669f5bbadb4cb21936f669de93bcfc3998c6da8",
+   "port_sha256": "5032eb3d467f3579b10ccb7f5bc14caa78ba74183bd709f62159fe3110245d99"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/CovarianceBound.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Dobrushin/CovarianceBound.lean",
+   "upstream_sha256": "b23b661ad78eae9bea44593bdeb581bdee8273b1b0e7b56ab784358dd03b54cb",
+   "port_sha256": "82cf01b452488618c94f56ef2b15ac5021cf3ccf7003df5ddfefd4ee3d228352"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/CovarianceBoundMultisite.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Dobrushin/CovarianceBoundMultisite.lean",
+   "upstream_sha256": "0032dfee0ecdca0437950c5c80757965fb980948931d133e478f2bdd133bc60e",
+   "port_sha256": "135b81ae6c3c8a040258d0b1197fd733f2a5b4141d96632ae1a8efbad53d8f4f"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/NeumannSeries.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Dobrushin/NeumannSeries.lean",
+   "upstream_sha256": "6ceac13db72fea087dc58061ec3e906e140d2468f36874cc211d0dbed5ca446f",
+   "port_sha256": "0ab3a7a8075045859a5c820a04038e29a1678a7869340d2371c51a6798491981"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/Specification.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Dobrushin/Specification.lean",
+   "upstream_sha256": "1e6407ba1619aef4567c3389a123266283fa5999a587bb0ce56ec871c838476f",
+   "port_sha256": "a9ec64a4bec8b8adbcab7ebb129626f8c600ec253c952fbea98ddc42013c7795"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Dobrushin/Uniqueness.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Dobrushin/Uniqueness.lean",
+   "upstream_sha256": "e8793e2fa36c6b7253454da33e7577620a6900421c42a0988049f4449be89f7b",
+   "port_sha256": "e2e1a9dd19b4450821c953daf596cd375302831b8a8508ebf3aec8ed9a8e30d0"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/TensorDobrushin.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/Bridge/TensorDobrushin.lean",
+   "upstream_sha256": "47bd737ef7cc701b65ad8d83514bde7cee25b6d762c87c9823faf7fc1e7488dc",
+   "port_sha256": "2ef33d23da89f1bcd0644d9ad8fcfb39c4be0b2b05c4dbc35cedfd9574e6687b"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/TensorGibbsSpec.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/Bridge/TensorGibbsSpec.lean",
+   "upstream_sha256": "b41d4fd2ca1d3d2e01b621650114f446c7ff650a0386b23a809f3a14db4b8671",
+   "port_sha256": "9f8667105f5177a232540dd8650be32b7aa5acc84e5e69dc80fdc167cef4344f"
+  },
+  {
+   "path": "lean/SKEFTHawking/MarkovSemigroups/Tools/SingleSiteDisintegration.lean",
+   "upstream": "markov-semigroups",
+   "upstream_path": "MarkovSemigroups/Tools/SingleSiteDisintegration.lean",
+   "upstream_sha256": "f1a8eee98104a73a6fec96bec86ba9303c9fd04f8a5a864580dcbf3d389d3ac0",
+   "port_sha256": "d215706c3c5f0a6f95d0ce5b0bb3a1f73a70642abc51a439227ce6e9c6ab941b"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/GaugeField/Connection.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/GaugeField/Connection.lean",
+   "upstream_sha256": "19292c525d51fb46c8cb50340ba847f83d8f6d9ed3578c19e25399ec757c0024",
+   "port_sha256": "6a68a8e9db1d7250826760fa3f8999fb8bae1695d27a659f0fcfb2b6951e2af4"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/GaugeField/GaugeGroup.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/GaugeField/GaugeGroup.lean",
+   "upstream_sha256": "48245614dcdd798e63e325e88cd631471148b18983fadab9e6146eb28c90fc58",
+   "port_sha256": "26cf36697afd86ec3efed56d87b83bd86fd0e1fd21188e79a6228f1b64e9a598"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/GaugeField/UnitaryGroup.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/GaugeField/UnitaryGroup.lean",
+   "upstream_sha256": "7f03bcf7b7a044679b6d3b93a6eb2494c45003bd24c84c4249b921612e136b5a",
+   "port_sha256": "8d59d713ff13ba32a9b6c7220fa65b9f1fab87df4fd9274e30de2f38d47ae7b8"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/Gibbs/YMDobrushin.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/Gibbs/YMDobrushin.lean",
+   "upstream_sha256": "a1f81bdeaddfe562cbbc37c44485cbcf556cfba5fe334fc311f8dc8702eebad3",
+   "port_sha256": "722c8835524997ee284adecf8c15d5d72cef762c49bae97ae8837ced553946cf"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/Gibbs/YMIsGibbs.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/Gibbs/YMIsGibbs.lean",
+   "upstream_sha256": "6f855d8a19fc7ae8fdcd7b40dc77e1f5de4fd0ca0487ec90ad79e00014afe862",
+   "port_sha256": "92cec60befb9bdd27f37230cc7d252175c53424ac26f52ddc7aa4290a44fbfc4"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/Gibbs/YMSpec.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/Gibbs/YMSpec.lean",
+   "upstream_sha256": "c13e11434254009df42015b23503c4e4b73e72069cd5edc241c58fe50fa5e2cd",
+   "port_sha256": "fa2f3f1281dbee129f518d0122870979bf23f9c7181e9c9ecea0b06f2639ab03"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/Lattice/CellComplex.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/Lattice/CellComplex.lean",
+   "upstream_sha256": "9c6636593a1c35bf71f9fc9fd9b7f999ff3d5b295ddfc5d7b8886b7ccaddbd62",
+   "port_sha256": "d527410c7b46aae8e659de89929cb6ac638a46632f457ec1d438d96cd5674004",
+   "also_from": {
+    "upstream": "gaussian-field",
+    "upstream_path": "Torus/AsymmetricTorus.lean",
+    "upstream_sha256": "418852332084f801eebffbafe3619967f57afac16b9691f5888f5d42967ef567",
+    "taken": "the AsymLatticeSites definition and its Fintype instance"
+   }
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/Lattice/LatticeDistance.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/Lattice/LatticeDistance.lean",
+   "upstream_sha256": "e333f4399e08d470794cd4cecf5d8746041a591358a38ab25e3d1f098d0cd8be",
+   "port_sha256": "ecde867e9aab390f1d349843ea546e6e439146fc47347a43b9ea641d42f6b266"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/Lattice/Sites.lean",
+   "upstream": "gaussian-field",
+   "upstream_path": "Lattice/Sites.lean",
+   "upstream_sha256": "e75af99b835f3a3c4bfd315568a699531229815c0032ec552541f1d2142066e1",
+   "port_sha256": "f76014b363b9abdc90555d228baa6da1f1300a86f89975bf838957188e2773b9"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/DobrushinVerification.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/DobrushinVerification.lean",
+   "upstream_sha256": "fc3e316cc01210c1715fd72d51d8f595c957c8eadc13894f1c33a5a1f48d97f3",
+   "port_sha256": "08da30dd15bf373097176d207d4478414a57a6813eac3ea267ce7546a2bfb297"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/DoeblinCondition.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/DoeblinCondition.lean",
+   "upstream_sha256": "7d5f6e2d60abefb127743c31178a1bdc3b28b0b4b4849dc8b68cdac733c01637",
+   "port_sha256": "c7e71d939a3eb1e86d001eaabcb7f36111a3bc29f1d4a791edd3a466e449b2d1"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/GaugeFixing.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/GaugeFixing.lean",
+   "upstream_sha256": "eceddee9fe3bb239462abe7858b8a7a82b8d23ca9f23e62b017d1a9684282baa",
+   "port_sha256": "bde3240fd8689db6e3ae48c61c15f61e5a2458a2f8d05821ab6f93c9b0440c89"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/Integrability.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/Integrability.lean",
+   "upstream_sha256": "095faa855cef049faaa8dc9deef02ff68ff6b68d099a40fc8c16a04c669dc1de",
+   "port_sha256": "6c18bf4702adf1396c69f82d467d9ad48c48e31866a34038648040ff6916cb90"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/MassGap3D.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/MassGap3D.lean",
+   "upstream_sha256": "5dbb42b2283b0b10fb217b315d6f9ecd79bd99b2eee7b8ba603bb88ec8a8e44a",
+   "port_sha256": "20e19f95a0e08b89e9ae4b9eb1eaf909b2ec5b5a23f54fb298457acfa45f46d9"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/SingleSiteKernel.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/SingleSiteKernel.lean",
+   "upstream_sha256": "91129cc0e372068712af5d6262ee801dc5be764400f476ddd5f0f2f2c9a35f8e",
+   "port_sha256": "fc7d2c8bf3d263b2b3691adf699af352911a7f7f8ec181eb685806fd28922c67"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/StrongCoupling.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/StrongCoupling.lean",
+   "upstream_sha256": "b94ede83ae5a50984792b92516077f32a706e7b94b0486de1fbfd8766eba694d",
+   "port_sha256": "a06994386122e29eba80ff7aacc82cd0ed9661bf62d5654c12ffb2c790e012b6"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/TransferMatrix.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/TransferMatrix.lean",
+   "upstream_sha256": "2eec51f7c6303b13ecca22e8671b6f4328ba75ec052fc686f1fe87efaf0dcc6e",
+   "port_sha256": "836e7e2c1c11cf0e1ddbdab981ee6e35eca9678d0f21da18ff6bd56345f9d6ea"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/MassGap/YMMeasure.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/MassGap/YMMeasure.lean",
+   "upstream_sha256": "fbeb4e5153b97c66aecb968c33efcd0ad0d385d866a52e814bdfc7b507f69287",
+   "port_sha256": "fa24b636ffcb4d3da91b81f696de082055334b0f69733110e6bdef04bb6e3d37"
+  },
+  {
+   "path": "lean/SKEFTHawking/LatticeGauge/WilsonAction/GaugeInvariance.lean",
+   "upstream": "lgt",
+   "upstream_path": "LGT/WilsonAction/GaugeInvariance.lean",
+   "upstream_sha256": "27a4db60985f87785490d9b01fe1907c05fb1e65376774d3cc028094c399775b",
+   "port_sha256": "854fc0ecf3f776fdf41932ca44d5e002494887c1b00218efed02627dec67dcee"
+  }
+ ],
+ "original_modules": [
+  "lean/SKEFTHawking/MarkovSemigroups/Compat.lean",
+  "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean",
+  "lean/SKEFTHawking/LatticeGauge/UnitaryStrongCouplingDecay.lean",
+  "lean/SKEFTHawking/ClassicalIsingDecay.lean",
+  "lean/SKEFTHawking/LatticeGauge/CompactGroupStrongCouplingDecay.lean"
+ ],
+ "port_modifications": "Described per kind of edit in README.md, section \"The port\". Every ported file differs from upstream."
+}

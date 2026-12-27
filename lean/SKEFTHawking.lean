@@ -4257,6 +4257,11 @@ import SKEFTHawking.FiniteQubitPauliHistory
 import SKEFTHawking.FiniteReflectedProcess
 import SKEFTHawking.FiniteReflectedSchedule
 import SKEFTHawking.FiniteQubitPauliProcess
+import SKEFTHawking.FiniteKMSIsometry
+import SKEFTHawking.FiniteDephasingPhase
+import SKEFTHawking.FiniteDephasingPhaseLindblad
+import SKEFTHawking.FiniteDiagonalSectors
+import SKEFTHawking.FiniteQubitPauliPhase
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -5624,6 +5629,10 @@ import SKEFTHawking.SymTFT.VecGLinear
 import SKEFTHawking.MertensCancellationBackport
 import SKEFTHawking.PowerLogTail
 import SKEFTHawking.MagnetizedLayer
+import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
+import SKEFTHawking.ClassicalIsingDecay
+import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.SupertranslationBound
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
