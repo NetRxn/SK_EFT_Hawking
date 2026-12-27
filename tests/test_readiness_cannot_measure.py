@@ -29,6 +29,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 SK_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SK_ROOT / "scripts"))
 
@@ -105,7 +107,7 @@ class TestUncomputableGatesWithholdGreen:
     def test_green_withheld_when_unverified(self, monkeypatch):
         """FIRES — a bundle with zero findings must NOT render GREEN while the P1
         gates are unknown. This is the false-GREEN the helper exists to prevent."""
-        monkeypatch.setattr(br, "_blocked_p1_gates_by_paper", lambda: None)
+        monkeypatch.setattr(br, "_blocked_p1_gates_by_paper", lambda graph=None: None)
         monkeypatch.setattr(br, "_VALID_BUNDLE_TARGETS", {"D1"})
         monkeypatch.setattr(br, "resolve_stage13_reviews",
                             lambda *, backfill: {"D1": {"date": "2026-01-01"}})
@@ -143,7 +145,7 @@ class TestStage13EvidenceKindWithholdsGreen:
     """
 
     def _agg(self, monkeypatch, rev, *, claims_review=True, tmp_path=None):
-        monkeypatch.setattr(br, "_blocked_p1_gates_by_paper", lambda: {})
+        monkeypatch.setattr(br, "_blocked_p1_gates_by_paper", lambda graph=None: {})
         monkeypatch.setattr(br, "_VALID_BUNDLE_TARGETS", {"D1"})
         monkeypatch.setattr(br, "resolve_stage13_reviews", lambda *, backfill: {"D1": rev})
         if tmp_path is not None:
@@ -193,3 +195,47 @@ class TestStage13EvidenceKindWithholdsGreen:
         two sets drifted, a verdict the writer rejected could still show GREEN."""
         import record_review as rr
         assert br._KINDS_SUFFICIENT_FOR_GREEN == rr.KINDS_SUFFICIENT_FOR_GREEN
+
+
+class TestSuppliedGraph:
+    """A caller's graph is evaluated as given: no rebuild, and no false GREEN."""
+
+    REVIEW = {"X1": {"date": "2026-10-15", "kind": "full-adversarial"}}
+
+    def _aggregate(self, monkeypatch, tmp_path, graph):
+        import build_graph
+
+        def unexpected(*args, **kwargs):
+            raise AssertionError("a supplied graph must not trigger a build")
+
+        monkeypatch.setattr(build_graph, "build_graph_json", unexpected)
+        monkeypatch.setattr(rg, "GATES", [("FixPropagation", 2, rg._eval_fix_propagation)])
+        monkeypatch.setattr(br, "_VALID_BUNDLE_TARGETS", ("X1",))
+        monkeypatch.setattr(br, "PAPERS_DIR", tmp_path)
+        (tmp_path / "X1").mkdir()
+        (tmp_path / "X1" / "claims_review.json").write_text("{}")
+        return br.aggregate_by_bundle({}, {}, self.REVIEW, graph)["X1"]
+
+    PAPER = {"id": "paper:X1", "type": "Paper", "meta": {}}
+
+    def test_clear_graph_allows_green(self, monkeypatch, tmp_path):
+        row = self._aggregate(monkeypatch, tmp_path, {"nodes": [self.PAPER], "links": []})
+        assert row["readiness"] == "GREEN"
+
+    def test_blocked_gate_in_the_supplied_graph_withholds_green(self, monkeypatch, tmp_path):
+        finding = {"id": "review:f", "type": "ReviewFinding",
+                   "meta": {"status": "open", "severity": "major"}}
+        link = {"source": "review:f", "target": "paper:X1", "type": "FLAGS"}
+        row = self._aggregate(monkeypatch, tmp_path,
+                              {"nodes": [self.PAPER, finding], "links": [link]})
+        assert row["readiness"] == "YELLOW"
+        assert row["blocked_p1_gates"] == ["FixPropagation"]
+
+    @pytest.mark.parametrize("graph", [
+        {}, {"nodes": [], "links": []}, {"nodes": [PAPER]},
+        {"nodes": [{"id": "gate:X1:G", "type": "ReadinessGate"}], "links": []},
+    ], ids=["empty", "no-nodes", "no-links", "no-papers"])
+    def test_unusable_graph_is_unverified_not_clear(self, monkeypatch, tmp_path, graph):
+        row = self._aggregate(monkeypatch, tmp_path, graph)
+        assert row["readiness"] == "YELLOW"
+        assert "UNVERIFIED" in row["readiness_display"]

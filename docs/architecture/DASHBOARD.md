@@ -172,6 +172,12 @@ verdicts at the render layer would undo, invisibly, the refusal the data layer i
 around. On failure the panes render an **error**, never an empty pane — `flow_board()` itself
 raises rather than returning a board with no rows.
 
+A Flow request takes one graph from `get_cached_graph` and passes it to both the gate cells and
+`bundle_readiness.aggregate_by_bundle`, so an unchanged tree is served without a rebuild. The
+cache key covers every loaded repository module, so the board's readers are imported at module
+load; a reader first imported during the request would invalidate the graph it had just used. A
+supplied graph with no papers or no links leaves the gate downgrade unverified, which withholds green.
+
 ### Paper Provenance v2 _(Phase 5v Wave 10)_
 
 Sentence-level chain-of-backing inspector. Renders the prose of a chosen paper as a stream of `Sentence` nodes (`sentence:<paper>:<section_slug>:<sha8>`), each with its chain to Formula / LeanTheorem / Parameter / PrimarySource / Hypothesis / AristotleRun / ProductionRun artifacts.

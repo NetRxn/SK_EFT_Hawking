@@ -241,3 +241,41 @@ class TestTheSeam:
                 "a finding was filed and the dashboard's graph does not contain it")
         restored = pd.get_cached_graph(sync_pg=False)
         assert expected not in {n["id"] for n in restored["nodes"]}
+
+
+_COUNT_FLOW_BUILDS = """
+import sys
+sys.path[:0] = [{root!r}, {root!r} + "/scripts"]
+import build_graph
+real, builds = build_graph.build_graph_json, []
+def counted(*args, **kwargs):
+    builds.append(1)
+    return real(*args, **kwargs)
+build_graph.build_graph_json = counted
+import provenance_dashboard as pd
+pd.app.config["PG_SYNC_ENABLED"] = False
+def refuse(*args):
+    raise AssertionError("this test must not write to the database")
+build_graph.write_graph_to_pg = pd._schedule_pg_sync = refuse
+client = pd.app.test_client()
+for _ in range(2):
+    before = len(builds)
+    response = client.get("/?tab=flow")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200 and "failed to build the flow pane" not in html
+    assert 'class="data-table flow-coverage"' in html
+    print("BUILDS", len(builds) - before)
+"""
+
+
+@pytest.mark.slow
+def test_a_flow_request_builds_the_graph_once_and_then_reuses_it():
+    """Fresh interpreter: a reader already imported by another test would hide a
+    lazy import that moves the cache key during the first request."""
+    import subprocess
+    result = subprocess.run(
+        [sys.executable, "-B", "-c", _COUNT_FLOW_BUILDS.format(root=str(PROJECT_ROOT))],
+        cwd=PROJECT_ROOT, text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr[-4000:]
+    assert [line for line in result.stdout.splitlines() if line.startswith("BUILDS")] == [
+        "BUILDS 1", "BUILDS 0"]
