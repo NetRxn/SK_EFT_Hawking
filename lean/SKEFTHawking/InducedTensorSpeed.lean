@@ -32,10 +32,12 @@ proper-time integrals. This module proves the algebra that follows:
   Laplacian of the slice) and a dispersion whose first correction is `q^k`,
   with no correction of lower order, the coefficient is negative for every
   `k ≥ 3` (`tensorSpeedCoeff_neg`) and positive at `k = 2`;
-- the sign is a property of the completion: with a curvature coupling in the
-  higher-derivative term the scalar coefficient is `scalarCompletionCoeff`
-  and the Dirac one `diracCompletionCoeff`, each vanishing at one value of
-  the coupling (`1/9` and `17/9` at `k = 2`);
+- the sign is a property of the completion: `scalarCompletionCoeff` and
+  `diracCompletionCoeff` are defined as the minimal coefficient plus the
+  shift a curvature coupling in the higher-derivative term produces (the
+  shifts are inputs from the induced-action calculation, not derived here),
+  and each vanishes at one value of the coupling (`1/9` and `17/9` at
+  `k = 2`);
 - the limits on `x` that the GW170817 interval places on the first-order
   model `1 + κ x`, at the six sharp-cutoff coefficients.
 
@@ -311,9 +313,10 @@ theorem scalar_neg_dirac_pos {k : ℕ} (hk : 3 ≤ k) :
     tensorSpeedCoeff k < 0 ∧ 0 < diracSpeedCoeff k :=
   ⟨tensorSpeedCoeff_neg hk, diracSpeedCoeff_pos (by omega)⟩
 
-/-- First-order coefficient for `N_s` scalar and `N_D` Dirac fields. Each
-    species is weighted by its share of the induced Newton constant, in which
-    a Dirac field counts twice. -/
+/-- First-order coefficient for `N_s` scalar and `N_D` Dirac fields, sharp
+    cutoff and minimal completions. Each species is weighted by its share of
+    the induced Newton constant, in which a Dirac field counts twice. The
+    weighting rule is a definition here, not derived. -/
 noncomputable def mixedSpeedCoeff (k : ℕ) (N_s N_D : ℝ) : ℝ :=
   (N_s * tensorSpeedCoeff k + 2 * N_D * diracSpeedCoeff k) / (N_s + 2 * N_D)
 
@@ -329,7 +332,9 @@ theorem mixedSpeedCoeff_dirac_only (k : ℕ) {N_D : ℝ} (h : N_D ≠ 0) :
   simp only [zero_mul, zero_add]
   exact mul_div_cancel_left₀ _ (mul_ne_zero two_ne_zero h)
 
-/-- At cubic order the two species cancel exactly when `13 N_s = 170 N_D`. -/
+/-- For the sharp cutoff, the minimal completions and a cubic first
+    correction with no quadratic one, `mixedSpeedCoeff` vanishes exactly when
+    `13 N_s = 170 N_D`. -/
 theorem mixedSpeedCoeff_three_eq_zero_iff {N_s N_D : ℝ}
     (h : N_s + 2 * N_D ≠ 0) :
     mixedSpeedCoeff 3 N_s N_D = 0 ↔ 13 * N_s = 170 * N_D := by
@@ -403,7 +408,10 @@ The coefficients above belong to the minimal completions: the scalar
 dispersion function acts on the scalar Laplacian of the slice, and the Dirac
 one on the square of the spatial Dirac operator. A completion that adds the
 spatial curvature to the argument of the higher-derivative term changes the
-gradient coefficient and leaves the kinetic one unchanged. -/
+gradient coefficient and leaves the kinetic one unchanged. The resulting
+shifts, `−12 v a_k / k` and `−6 η (k − 1) a_k / k` with `a_k = momentA k`, are
+written into the two definitions below. They are inputs from the
+induced-action calculation; no theorem here derives them. -/
 
 /-- Scalar loop with the operator `−∂_τ² + F(Δ) + v R⁽³⁾ Δ^(k−1) / M^(2k−2)`:
     first-order coefficient as a function of the curvature coupling `v`. -/
@@ -616,8 +624,8 @@ theorem scalar_three_hierarchy_suffices {x : ℝ} (hx : 0 ≤ x) (h : x ≤ 1.84
   norm_num at h ⊢
   linarith
 
-/-- Dirac loop, `k = 3`, sharp cutoff, minimal completion: the
-    upper end of the interval requires `x ≤ 6.6e-17`. -/
+/-- Dirac loop, `k = 3`, sharp cutoff, minimal completion, no
+    correction of lower order than `q^3`: the upper end of the interval requires `x ≤ 6.6e-17`. -/
 theorem dirac_three_hierarchy {x : ℝ} (hx : 0 ≤ x)
     (h : PropagationCone.GW170817Interval
       (Real.sqrt (firstOrderSpeedSq (diracSpeedCoeff 3) x) - 1)) : x ≤ 6.6e-17 := by
@@ -662,8 +670,8 @@ theorem scalar_four_hierarchy_suffices {x : ℝ} (hx : 0 ≤ x) (h : x ≤ 1.75e
   norm_num at h ⊢
   linarith
 
-/-- Dirac loop, `k = 4`, sharp cutoff, minimal completion: the
-    upper end of the interval requires `x ≤ 1.12e-17`. -/
+/-- Dirac loop, `k = 4`, sharp cutoff, minimal completion, no
+    correction of lower order than `q^4`: the upper end of the interval requires `x ≤ 1.12e-17`. -/
 theorem dirac_four_hierarchy {x : ℝ} (hx : 0 ≤ x)
     (h : PropagationCone.GW170817Interval
       (Real.sqrt (firstOrderSpeedSq (diracSpeedCoeff 4) x) - 1)) : x ≤ 1.12e-17 := by

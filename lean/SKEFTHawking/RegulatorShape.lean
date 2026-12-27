@@ -303,7 +303,10 @@ theorem pauliVillarsMinimal_mem (t : ℝ) :
   · exact ⟨le_rfl, zero_le_one⟩
 
 /-- The weight lies in `[0, 1]`, yet its `k`-th moment is infinite for every
-    `k ≥ 2`: the first-order coefficient does not exist for it. -/
+    `k ≥ 2`, so the first-order coefficient does not exist for it. The
+    integral in `invMoment` is then zero by convention, so `shapeFactor` and
+    `shapedCoeff` carry no meaning for this weight; the sign and magnitude
+    theorems exclude it through their integrability hypothesis. -/
 theorem pauliVillarsMinimal_not_integrable {k : ℕ} (hk : 2 ≤ k) :
     ¬ IntegrableOn (fun t => t ^ (k - 1) * pauliVillarsMinimal t) (Ioi 0) := by
   intro h

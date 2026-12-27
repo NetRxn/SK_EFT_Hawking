@@ -15,9 +15,8 @@ parts gives the first-order equation
 
 This module proves, for any function `y` on `(0, ∞)` that satisfies this
 equation, is positive, and starts below the barrier, that
-`barrierP t (y t) > 0` for all `t > 0` (`barrierP_pos`), and that this is
-exactly the condition for `g` to be strictly decreasing
-(`gFun_strictAntiOn`).
+`barrierP t (y t) > 0` for all `t > 0` (`barrierP_pos`), and that this
+implies `g` is strictly decreasing (`gFun_strictAntiOn`).
 
 ## Scope
 
