@@ -71,9 +71,11 @@ input-referred NEP equals the feedback-unaware one (`johnsonNEP_eq_naive`). A se
 resistor's EMF is off the island and carries `loadJohnsonTransfer = (1−ℒ)/(1+ℒ)`, so its
 feedback-unaware budget is off by `|1 − ℒ|` (`loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive`).
 Both factors are derived from one circuit and heat-balance pair
-(`solvesCoupledNoiseBalance_of_circuit`, `coupledNoiseBalance_current`). They agree with T. de Haan,
-arXiv:2509.01850, Eqs. (7)–(10), and with the Irwin–Hilton NEPs quoted in M. De Lucia et al.,
-arXiv:2411.01968, Eqs. (41)–(42), at `β = 0` and low frequency.
+(`solvesCoupledNoiseBalance_of_circuit`, `coupledNoiseBalance_current`). They agree with the
+small-parasitic limits T. de Haan states below Eqs. (9) and (10) of arXiv:2509.01850, and with the
+Irwin–Hilton NEPs quoted in M. De Lucia et al., arXiv:2411.01968, Eqs. (41)–(42), at `β = 0` and low
+frequency. De Haan's loop gain, his Eq. (6), contains the series impedance and equals this file's
+`ℒ` only when that impedance vanishes, so his finite-impedance expressions are not cited here.
 
 Giving the sensor the load's factor misplaces the detector error floor: too high for `ℒ < 0` or
 `ℒ > 2`, too low for `0 < ℒ < 2` (`loadTransfer_misassigned_floor_gt_iff`,
@@ -470,7 +472,9 @@ theorem coupledNoiseBalance_current (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G �
 
 for **every** `R_L`. A series resistance rescales the signal and the noise currents by the same
 denominator, so the input-referred NEPs below, although written with the stiff-bias (`R_L = 0`)
-responsivity, hold at any `R_L` for which the circuit has a nonzero response. -/
+responsivity, hold at any `R_L` with `R·(1+ℒ) + R_L·(1−ℒ) ≠ 0`, provided `ℒ ≠ 0` and `1 + ℒ ≠ 0`.
+The last condition is a limit of the *definitions*, not of the circuit: at `ℒ = −1` they divide by
+zero and return `0`, an optimistic junk value, although a circuit with `R_L ≠ 0` still responds. -/
 theorem coupledNoiseBalance_inputReferred (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
     {R_L pSig vOwn vLoad δI δT δT' : ℝ}
     (hsig : m.SolvesCoupledNoiseBalance R_L pSig 0 0 δI δT)
@@ -530,28 +534,38 @@ theorem coupledNoiseBalance_signal_eq_responsivityETF (m : ETFModel) (hR : m.R �
   unfold responsivityETF currentTempSlope effectiveConductance
   field_simp
 
-/-- **The coupled pair is solvable at every bias point off the marginal one**, for any sources, so
-the transfer theorems above are not vacuous. -/
+/-- **The coupled pair is solvable for any sources and any series resistance** with
+`R·(1+ℒ) + R_L·(1−ℒ) ≠ 0`, so the transfer theorems above are not vacuous. -/
 theorem exists_solvesCoupledNoiseBalance (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
-    (hL : 1 + m.loopGain ≠ 0) (pSig vOwn vLoad : ℝ) :
-    ∃ δI δT, m.SolvesCoupledNoiseBalance 0 pSig vOwn vLoad δI δT := by
-  have hℒ : m.loopGain * (m.R ^ 2 * m.G) = m.V ^ 2 * m.dRdT := by
+    {R_L : ℝ} (hD : m.R * (1 + m.loopGain) + R_L * (1 - m.loopGain) ≠ 0)
+    (pSig vOwn vLoad : ℝ) :
+    ∃ δI δT, m.SolvesCoupledNoiseBalance R_L pSig vOwn vLoad δI δT := by
+  have hV : 2 * m.V = 2 * (m.V / m.R * m.R) := by rw [div_mul_cancel₀ _ hR]
+  have hℒ : m.G * m.loopGain = (m.V / m.R) ^ 2 * m.dRdT := by
     unfold loopGain; field_simp
-  have hD : m.R * (m.G * (1 + m.loopGain)) ≠ 0 := mul_ne_zero hR (mul_ne_zero hG hL)
-  refine ⟨(vOwn + vLoad - m.V / m.R * m.dRdT *
-      ((m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn)
-        / (m.R * (m.G * (1 + m.loopGain))))) / m.R,
-    (m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn)
-      / (m.R * (m.G * (1 + m.loopGain))), ?_, ?_⟩
-  · field_simp
+  -- the determinant of the pair is `G` times the denominator of the current response
+  have hdet : (m.R + R_L) * (m.G - (m.V / m.R) ^ 2 * m.dRdT)
+      + 2 * m.V * (m.V / m.R * m.dRdT) ≠ 0 := by
+    have : (m.R + R_L) * (m.G - (m.V / m.R) ^ 2 * m.dRdT) + 2 * m.V * (m.V / m.R * m.dRdT)
+        = m.G * (m.R * (1 + m.loopGain) + R_L * (1 - m.loopGain)) := by
+      rw [hV]; linear_combination (R_L - m.R) * hℒ
+    rw [this]; exact mul_ne_zero hG hD
+  set det := (m.R + R_L) * (m.G - (m.V / m.R) ^ 2 * m.dRdT)
+    + 2 * m.V * (m.V / m.R * m.dRdT) with hdef
+  refine ⟨((m.G - (m.V / m.R) ^ 2 * m.dRdT) * (vOwn + vLoad)
+      - m.V / m.R * m.dRdT * (pSig - m.V / m.R * vOwn)) / det,
+    ((m.R + R_L) * (pSig - m.V / m.R * vOwn) + 2 * m.V * (vOwn + vLoad)) / det, ?_, ?_⟩
+  · generalize m.V / m.R = i at *
+    rw [mul_div_assoc', mul_div_assoc', ← add_div, div_eq_iff hdet, hdef]
     ring
-  · set x := (m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn)
-      / (m.R * (m.G * (1 + m.loopGain))) with hx
-    have hx' : x * (m.R * (m.G * (1 + m.loopGain)))
-        = m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn := by
-      rw [hx]; exact div_mul_cancel₀ _ hD
-    field_simp
-    linear_combination m.R * hx' - x * hℒ
+  · generalize m.V / m.R = i at *
+    rw [← sub_eq_zero]
+    have : ∀ a b : ℝ, m.G * (b / det) - (pSig + 2 * m.V * (a / det)
+        + i ^ 2 * m.dRdT * (b / det) - i * vOwn)
+        = ((m.G - i ^ 2 * m.dRdT) * b - 2 * m.V * a - (pSig - i * vOwn) * det) / det := by
+      intro a b; field_simp; ring
+    rw [this, div_eq_zero_iff]
+    left; rw [hdef]; ring
 
 /-- **Johnson NEP of the sensor's own resistance, referred to input power.**
 
@@ -576,7 +590,8 @@ noncomputable def loadJohnsonCurrentPSD (m : ETFModel) (kB T_L R_L : ℝ) : ℝ 
     NEP_L = √(4·k_B·T_L·R_L/R²) · |(1−ℒ)/(1+ℒ)| / |R_etf|
 
 By `coupledNoiseBalance_inputReferred` this is not restricted to `R_L ≪ R`: the series resistance
-cancels between signal and noise. -/
+cancels between signal and noise, under the conditions stated there. The physical range is
+`0 ≤ R_L`, `0 ≤ T_L`; a negative product `T_L·R_L` makes the PSD negative and `√` returns `0`. -/
 noncomputable def loadJohnsonNEP (m : ETFModel) (kB T_L R_L : ℝ) : ℝ :=
   nepOfPSD (m.loadJohnsonCurrentPSD kB T_L R_L) * |m.loadJohnsonTransfer| / |m.responsivityETF|
 
@@ -655,7 +670,9 @@ theorem johnsonNEP_sq_eq (m : ETFModel) {kB T : ℝ} (hR : m.R ≠ 0) (hG : m.G 
   field_simp
 
 /-- **The load-resistor Johnson NEP in closed form:**
-`NEP_L² = 4·k_B·T_L·R_L·I₀²·(1−ℒ)²/ℒ²`, `I₀ = V/R`. -/
+`NEP_L² = 4·k_B·T_L·R_L·I₀²·(1−ℒ)²/ℒ²`, `I₀ = V/R`.
+
+At `ℒ = 0` there is no signal path and both sides are Lean's total-division `0`. -/
 theorem loadJohnsonNEP_sq_eq (m : ETFModel) {kB T_L R_L : ℝ} (hR : m.R ≠ 0) (hG : m.G ≠ 0)
     (hL : 1 + m.loopGain ≠ 0) (hnnL : 0 ≤ m.loadJohnsonCurrentPSD kB T_L R_L) :
     m.loadJohnsonNEP kB T_L R_L ^ 2
@@ -802,9 +819,7 @@ Two bias points share the correction factor `|1 − ℒ| = 4` on **opposite side
 dichotomy: `johnsonQuietWitness` (`ℒ = 5`, every perturbation decays) and
 `johnsonDivergentWitness` (`ℒ = −3`, `PerturbationsDecay` fails). Both satisfy `1 + ℒ ≠ 0`, so
 `loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive` applies at each and the shared number is the
-correction factor, not merely the value of an expression. `|1 − a| = |1 − b|` with `a ≠ b` forces
-`a + b = 2`, so a stable/divergent pair with `b < −1` needs `a > 3`; `(5, −3)` is the smallest in
-integers. Correcting a load budget is not certifying an operating point: `etf_stable_iff` remains
+correction factor, not merely the value of an expression. Correcting a load budget is not certifying an operating point: `etf_stable_iff` remains
 mandatory. -/
 theorem loadJohnsonNEP_correction_magnitude_loses_stability_information :
     (1 + johnsonQuietWitness.loopGain ≠ 0 ∧ 1 + johnsonDivergentWitness.loopGain ≠ 0) ∧
@@ -1199,8 +1214,8 @@ theorem loadTransfer_misassigned_floor_gt_iff (m : ETFModel) {kB T Tw : ℝ} {s 
     nlinarith [mul_nonneg hc.1 (sub_nonneg.mpr hc.2)]
   · rintro (h | h) <;> nlinarith
 
-/-- **…and too LOW iff `0 < ℒ < 2`**, with the largest error at `ℒ = 1`, where the misassigned
-Johnson term vanishes. -/
+/-- **…and too LOW iff `0 < ℒ < 2`.** At `ℒ = 1` the misassigned Johnson term vanishes entirely and
+only the phonon floor is left. -/
 theorem loadTransfer_misassigned_floor_lt_iff (m : ETFModel) {kB T Tw : ℝ} {s : ℝ → ℝ}
     (hkB : 0 < kB) (hT : 0 < T) (hG : 0 < m.G) (hJ : 0 < m.johnsonNEP kB T)
     (hE : 0 < ∫ x in (0:ℝ)..Tw, s x ^ 2) :
