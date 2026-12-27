@@ -112,3 +112,10 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: Issue #243. The source figure and caption now describe the positive Weyl-node Lie closure and the separate continuum anomaly input. Reviewed against the existing D2 module registration.
+
+## 2026-12-26: Reader-facing constraint wording and the sixteenfold way
+
+- Stage-13 redo required: no change to the pending status. No review stage is claimed as passed.
+- The text states its constraints, theorem limits and open hypotheses directly. It no longer describes earlier drafts. The equations, tables, figures and theorem statements are unchanged. The wording comes from commit 721863e83.
+- Claims that earlier drafts made and that stay withdrawn: two independent derivations of `N_f = 3`; the `lcm(16,3) = 48` composition, which mixed the framing condition at sixteen components with the anomaly residue at fifteen; the hidden-sector conclusion drawn from an additive-inverse statement; the discharge of hypothesis H2; a `Z -> Z_16` reduction for interacting Majorana chains, where the modulus is 8 and eight chains can be gapped; and the attribution of the sixteenfold way to the period-eight free-fermion table.
+- The two sixteenfold-way passages now say that the anyon statistics depend on `nu mod 16` and that the central charge `nu/2` is further data. Checked against Kitaev 2006 (arXiv:cond-mat/0506438v3), Sec. 9.
