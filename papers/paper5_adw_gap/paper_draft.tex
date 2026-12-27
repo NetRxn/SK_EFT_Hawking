@@ -31,12 +31,13 @@ the tetrad acquires a nonzero vacuum expectation value with automatically
 Lorentzian signature, producing 2 massless spin-2 graviton modes as Higgs
 bosons of the tetrad order parameter. We verify the Vergeles mode counting
 (16 = 6 + 4 + 2 + 4) and formalize key results in Lean~4. However, we
-identify four structural obstacles (a ${\sim}6{,}000\times$ perturbative coupling
-deficit from Wen's emergent QED, the spin-connection gap, Grassmann-bosonic
+identify five structural obstacles (a perturbative coupling from Wen's emergent
+QED that we estimate at about $1/3{,}100$ of the critical coupling of the mass-gap
+model, the spin-connection gap, Grassmann-bosonic
 incompatibility, Nielsen-Ninomiya doubling, and the cosmological constant
 problem) that prevent a complete emergent fermion bootstrap at this level.
-The critical coupling $G_c$ is NLO-exact ($\alpha_1 = 0$), and an Abelian
-instanton mechanism may bypass the perturbative deficit.
+An Abelian instanton mechanism may give a larger coupling than the perturbative
+estimate.
 All structural theorems are formally verified in \texttt{ADWMechanism.lean}
 (21 theorems, zero \texttt{sorry}; 1 proved by Aristotle run \texttt{f8de66d1}).
 The gap equation is formalized in \texttt{TetradGapEquation.lean} and its
@@ -79,9 +80,9 @@ H = U \sum_{\rm links} \hat{n}_{ij}^2
     + g \sum_{\rm vertices} ({\rm div}\, \hat{n})^2.
 \end{equation}
 In the Coulomb (deconfined) phase ($t > U$), string-net condensation
-produces emergent QED$_{3+1}$ with $N_f = 4$ four-component Dirac fermions
-(from the Nielsen-Ninomiya theorem: $2^3 = 8$ Weyl species at Brillouin
-zone corners) and an emergent U(1) gauge field.
+produces an emergent U(1) gauge field. With a further hopping term that has
+$\pi$ flux through each plaquette, the low-energy theory is QED$_{3+1}$ with
+four massless four-component Dirac fermions~\cite{Wen2006}.
 
 Bare lattice anisotropy breaks Lorentz symmetry, but the Herbut velocity
 equalization mechanism~\cite{Roy2016} drives all velocities ($v_F$, $v_B$,
@@ -294,18 +295,28 @@ massless graviton, and massive Higgs modes.}
 
 \section{Structural Obstacles for Emergent Fermions}
 
-While the gap equation succeeds at mean-field level, four structural
+While the gap equation has a solution at mean-field level, five structural
 obstacles prevent a complete emergent fermion bootstrap:
 
 \begin{enumerate}
-\item \textbf{Perturbative coupling deficit (${\sim}6{,}000\times$)}: The
-  perturbative 4-fermion coupling from one-loop box diagrams in compact QED
-  yields $G_{4f} \sim \alpha^2/(4\pi\Lambda^2) \approx 6 \times 10^{-4}$ at
-  the confinement transition ($\alpha_{\rm max} \approx 0.20$,
-  Jersák et al.~1983), versus $G_c \approx 4.0$ in lattice units. The gauged
-  NJL critical line~\cite{Kondo1989} offers only ${\sim}10\%$ reduction. This is
-  formalized in \texttt{EmergentGravityBounds.lean} (\texttt{coupling\_ratio\_small}:
-  $G_{4f}/G_c < 1/1000$, proved).
+\item \textbf{Weak perturbative coupling}: We estimate the
+  4-fermion coupling from one-loop box diagrams in compact QED as
+  $G_{4f} \sim \alpha^2/(4\pi\Lambda^2)$. At the confinement transition
+  ($\alpha_{\rm max} \approx 0.20$, Jersák et al.~1983) and with $\Lambda=\pi$ in
+  lattice units this is $3.2\times10^{-4}$. The critical coupling of the mass-gap
+  model for four Dirac fermions ($N_f=8$) is $G_c=1.0$ in the same units. The
+  ratio $G_{4f}/G_c=\alpha^2N_f/(32\pi^3)\approx1/3{,}100$ does not depend on
+  $\Lambda$ (\texttt{wen\_adw\_ratio\_eq} in \texttt{EmergentGravityBounds.lean}).
+  It is below $1/1000$ for every $0\le\alpha\le0.20$ and $N_f\le10$
+  (\texttt{coupling\_deficit}). The gauged
+  NJL critical line~\cite{Kondo1989} offers only ${\sim}10\%$ reduction. The
+  numerical factor of the box diagram in the tetrad channel is not computed here.
+
+  This comparison applies to the mass-gap model only. If a uniform tetrad
+  multiplies the kinetic term and the cutoff is fixed, the potential has its
+  minimum at a nonzero tetrad for every coupling
+  (\texttt{KineticTetradPotential.lean}). There is then no threshold to reach, and
+  a weak coupling gives a small tetrad.
 
 \item \textbf{Spin-connection gap}: Wen's models produce emergent U(1),
   not the SO(3,1) spin connection required by ADW. Selch \& Zubkov~\cite{Selch2025}
@@ -318,31 +329,31 @@ obstacles prevent a complete emergent fermion bootstrap:
   UV completion of Wen's emergent fermions is bosonic.
 
 \item \textbf{Nielsen-Ninomiya doubling}: Lattice fermions are non-chiral
-  ($N_f = 4$ Dirac fermions), incompatible with the Standard Model's chiral
+  (here four Dirac fermions), incompatible with the Standard Model's chiral
   structure.
 
 \item \textbf{Cosmological constant}: The ADW cosmological term generically
   predicts $\Lambda_{\rm cc} \sim M_P^4$.
 \end{enumerate}
 
-\subsection{Instanton bypass and NLO robustness}
+\subsection{Instantons and corrections beyond leading order}
 
-Two findings partially mitigate the coupling deficit. First, Csáki et
+A non-perturbative coupling could be larger. Csáki et
 al.~\cite{Csaki2024} demonstrated that Abelian instantons in Dirac monopole
 backgrounds generate unsuppressed 't~Hooft vertices with $2|qn|N_f$ fermion
-legs. For minimal charge $|qn|=1$ and $N_f = 4$: exactly 8 fermion legs,
-matching the ADW structure (\texttt{instanton\_vertex\_legs}: $2 \cdot 1 \cdot 4 = 8$, proved).
+legs, where $N_f$ here counts Dirac flavors. For $|qn|=1$ and $N_f = 4$ this gives
+8 fermion legs, the number in the ADW interaction.
 Whether the monopole-mediated coupling reaches $O(1)$ before confinement
 destroys the fermion description remains an open quantitative question.
 
-Second, $G_c$ is formally unchanged at next-to-leading order in the
-$1/N_f$ expansion: the NLO correction coefficient $\alpha_1 = 0$ because
-meson-loop corrections are computed perturbatively around the leading-order
-gap solution without modifying the gap equation itself~\cite{Oertel2000}.
-This means our one-loop result $G_c = 8\pi^2/(N_f\Lambda^2)$ is exact
-through NLO (\texttt{nlo\_correction\_zero}, proved). The self-consistent CJT
-treatment does shift $G_c$ by ${\sim}20\text{--}30\%$, but the sign is
-scheme-dependent.
+The value $G_c = 8\pi^2/(N_f\Lambda^2)$ is a leading-order result. In a strict
+$1/N$ expansion of the Nambu--Jona-Lasinio model the corrections are built from
+the leading-order solution, and the gap equation is left unchanged by
+construction. The authors of that calculation note that the scheme holds only
+where the corrections are small and does not describe chiral symmetry restoration
+itself~\cite{Oertel2000}. It therefore does not show that $G_c$ is free of
+corrections. In a self-consistent treatment the gap equation changes. We have not
+computed the shift of $G_c$ for the tetrad.
 
 \subsection{Alternative routes}
 
@@ -402,13 +413,13 @@ Higgs bosons of the tetrad order parameter. The Vergeles mode counting is
 verified both numerically and formally (37 theorems across two Lean modules,
 zero \texttt{sorry}).
 
-However, the emergent fermion bootstrap at Level~2 faces four structural
-obstacles, the most quantitatively severe being the ${\sim}6{,}000\times$
-perturbative coupling deficit (\texttt{coupling\_ratio\_small}, proved).
-This is a \emph{qualified positive result}: the mechanism works at
-mean-field level (and is NLO-exact: $\alpha_1 = 0$), but the perturbative
-path from Wen's emergent QED to ADW condensation is closed. Two non-perturbative
-routes remain open: (1)~Abelian instantons in monopole backgrounds generating
+However, the emergent fermion bootstrap at Level~2 faces five structural
+obstacles. In the mass-gap model, the coupling that we estimate from Wen's
+emergent QED is about $1/3{,}100$ of the critical coupling, so perturbation theory
+does not reach condensation there. A model in which the tetrad multiplies the
+kinetic term has no such threshold at a fixed cutoff, so for it the other
+obstacles decide. The missing spin connection remains in both cases. Two
+non-perturbative routes to a stronger coupling remain open: (1)~Abelian instantons in monopole backgrounds generating
 unsuppressed 8-fermion vertices~\cite{Csaki2024}, and (2)~the Volovik
 Fermi-point route where topology rather than coupling strength drives gauge
 emergence.

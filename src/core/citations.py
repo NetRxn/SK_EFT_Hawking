@@ -1224,20 +1224,25 @@ CITATION_REGISTRY = {
 
     'LevinWen2006': {
         'authors': 'Levin, M. A., Wen, X.-G.',
-        'title': 'String-net condensation: A physical mechanism for topological phases',
+        'title': 'Quantum ether: Photons and electrons from a rotor model',
         'journal': 'PRB',
         'volume': 73,
         'page': '035122',
         'year': 2006,
         'doi': '10.1103/PhysRevB.73.035122',
-        'arxiv': 'cond-mat/0404617',
+        'arxiv': 'hep-th/0507118',
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5d/primary-sources/LevinWen2006.pdf',
         'used_in': ['papers/paper5_adw_gap/paper_draft.tex',
                     'src/adw/wen_model.py'],
         'provides': [],
-        'notes': 'String-net condensation, rotor models.',
+        'notes': (
+            'Rotor model on the cubic lattice with emergent QED. Section IV.D: a pi-flux hopping '
+            'term gives four massless four-component Dirac fermions. The stored PDF is a different '
+            'paper by the same authors (arXiv:cond-mat/0404617, Phys. Rev. B 71, 045110) and must '
+            'be replaced.'
+        ),
     },
 
     # ════════════════════════════════════════════════════════════════
@@ -7651,20 +7656,20 @@ CITATION_REGISTRY = {
     },
 
     'Wen2006': {
-        'authors': 'M.~Levin and X.-G.~Wen, Phys.\\ Rev.\\ B , 035122 (2006)',
-        'title': '',
-        'journal': None,
+        'authors': 'Levin, M. A., Wen, X.-G.',
+        'title': 'Quantum ether: Photons and electrons from a rotor model',
+        'journal': 'PRB',
         'volume': 73,
-        'page': None,
+        'page': '035122',
         'year': 2006,
-        'doi': None,
-        'arxiv': None,
+        'doi': '10.1103/PhysRevB.73.035122',
+        'arxiv': 'hep-th/0507118',
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': None,
         'used_in': ['papers/paper5_adw_gap/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper5_adw_gap/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Same paper as LevinWen2006, under the key that paper 5 uses.',
     },
 
     'Wetterich2005': {
