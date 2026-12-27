@@ -70,12 +70,28 @@ def _initial_moments(a_end: float) -> tuple[list[float], float]:
     return [float((mid**4 * dtau * (total - tau) ** k).sum()) for k in range(4)], total
 
 
+def _conformal_grid(steps: int) -> np.ndarray:
+    """Scale factors at `steps` equal steps of conformal time, for matter and radiation alone.
+
+    The conformal time is `2 (sqrt(MATTER a + RADIATION) - sqrt(RADIATION)) / MATTER`.
+    """
+    low, high = np.sqrt(RADIATION), np.sqrt(MATTER + RADIATION)
+    root = low + (high - low) * np.arange(1, steps + 1) / steps
+    return (root**2 - RADIATION) / MATTER
+
+
 def simulate(alpha: float, runs: int, rng: np.random.Generator,
-             redshifts: tuple[float, ...] = (), steps: int = STEPS) -> Histories:
-    """Run `runs` histories and keep the rate and comoving distance at `redshifts`."""
+             redshifts: tuple[float, ...] = (), steps: int = STEPS,
+             conformal_steps: bool = False) -> Histories:
+    """Run `runs` histories and keep the rate and comoving distance at `redshifts`.
+
+    The steps are equal in the logarithm of the scale factor, or in the conformal time of matter
+    and radiation if `conformal_steps` is set. Then `steps` counts them from the big bang.
+    """
     wanted = (0.0, *redshifts)
     stored = [1.0 / (1.0 + z) for z in wanted]
-    grid = np.unique(np.concatenate([np.geomspace(START, 1.0, steps + 1)[:-1], stored]))
+    spaced = _conformal_grid(steps) if conformal_steps else np.geomspace(START, 1.0, steps + 1)
+    grid = np.unique(np.concatenate([[START], spaced[(spaced > START) & (spaced < 1.0)], stored]))
     at_step: dict[int, list[int]] = {}
     for row, a in enumerate(stored):
         at_step.setdefault(int(np.searchsorted(grid, a)), []).append(row)
