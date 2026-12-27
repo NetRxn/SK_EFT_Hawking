@@ -3950,6 +3950,7 @@ PAPER_DEPENDENCIES = {
             'phonon_psd', 'phonon_psd_gamma', 'phonon_psd_gradient_factor',
             'poisson_avg_error_floor', 'poisson_bhattacharyya_coefficient',
             'poisson_dark_baseline_miss_optimum',
+            'poisson_miss_floor', 'poisson_miss_floor_relative_entropy',
             # Completed 2026-08-01 (D12 round-13 A21). The list was 23 of 27 while the
             # paragraph describing it said "the full 23-formula domain surface" — so the
             # description was of the curation again, one round after that same defect was

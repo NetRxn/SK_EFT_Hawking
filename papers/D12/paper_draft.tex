@@ -167,17 +167,15 @@ probability at least $e^{-N_a}$, and the unit-threshold counter attains this
 
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/d12_fig1_poisson_floor_vs_folklore.png}
-\caption{The expression $e^{-(N_a-N_b)}$ (dashed; labelled ``folklore'' in the legend) against two
-error quantities. \textbf{(A)} The unit-threshold counter misses with probability $e^{-N_a}$, below
-the expression by the factor $e^{N_b}$, certified at $148\times$ for $(N_b,N_a) = (5,10)$. At
-$N_b=5$ this counter also fires on more than $99\,\%$ of background-only windows, so the panel shows
-what happens when the false-alarm rate is left free, not a useful operating point.
-\textbf{(B)} As an average-error floor at $N_b=50$: beyond the crossover at
-$N_a = \protect\input{tables/folklore_fail_open_crossover.tex}\protect\unskip$ the
-expression lies below the proved floor of Eq.~\eqref{eq:lecam}, so a screen built on it admits
-configurations that floor forbids (shaded). \textbf{(C)} The exponent gap
-$2\sqrt{N_b}(\sqrt{N_a}-\sqrt{N_b})$ of \thm{folkloreGap\_split}, with the $\log 4$ threshold and
-the certified point $(N_b,N_a) = (50,60)$.}
+\caption{Photon counting over a bright background. \textbf{(A)} Miss probability against
+false-alarm probability $\alpha$ at $(N_b,N_a)=(5,10)$. The optimal randomized count rule (solid, computed
+numerically) lies on or above both proved floors: Eq.~\eqref{eq:ratio} (dashed) and
+Eq.~\eqref{eq:constrained} (dotted). The unit-threshold counter (diamond) lies on
+Eq.~\eqref{eq:ratio} and below the expression $e^{-(N_a-N_b)}$ (long dashes), by the factor $e^{N_b}$.
+\textbf{(B)} Average error at $N_b=50$. Beyond the crossover at
+$N_a = \protect\input{tables/folklore_fail_open_crossover.tex}\protect\unskip$ the expression
+$e^{-(N_a-N_b)}$ lies below the proved floor of Eq.~\eqref{eq:lecam}, and the shaded error values are
+excluded by that floor alone.}
 \label{fig:folklore}
 \end{figure*}
 
@@ -293,7 +291,7 @@ $f$-divergence; we give a short self-contained proof instead.
 \caption{Left: the window product $\mathrm{ENBW}\cdot T$ for the matched boxcar, which saturates the
 floor $1/2$, and for the DC-matched ramp, which does not.
 Right: the Gaussian tail $Q(z)$ between the Chernoff and Mills upper bounds and the lower bound of
-Eq.~\eqref{eq:gordon}, which the legend labels Birnbaum--Feller. The upper curves are \emph{bounds}, not probabilities: the Mills ratio $\varphi(z)/z$
+Eq.~\eqref{eq:gordon}. The upper curves are \emph{bounds}, not probabilities: the Mills ratio $\varphi(z)/z$
 exceeds $1$ for $z \lesssim \protect\input{tables/mills_vacuity_root.tex}\protect\unskip$, where it is vacuous.}
 \label{fig:enbw}
 \end{figure*}

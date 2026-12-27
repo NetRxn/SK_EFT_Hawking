@@ -11611,6 +11611,36 @@ def poisson_dark_baseline_miss_optimum(n_a: float) -> float:
     return float(np.exp(-n_a))
 
 
+def poisson_miss_floor(n_a: float, n_b: float, alpha: float) -> float:
+    """
+    Miss-probability floor at false-alarm probability alpha, for n_b <= n_a:
+
+        (1 - alpha) * exp(-(n_a - n_b))
+
+    Attained by the unit-threshold counter, whose alpha is 1 - exp(-n_b).
+
+    Lean: poisson_miss_ge, poisson_miss_unit_eq (Detection/PoissonFalseAlarm.lean)
+    """
+    return (1.0 - alpha) * float(np.exp(-(n_a - n_b)))
+
+
+def poisson_miss_floor_relative_entropy(n_a: float, n_b: float, alpha: float) -> float:
+    """
+    Relative-entropy miss floor at false-alarm probability alpha < 1, n_a, n_b > 0:
+
+        exp(-(D + h(alpha)) / (1 - alpha)),  D = n_a - n_b - n_b ln(n_a / n_b)
+
+    with h the binary entropy in nats.
+
+    Lean: poisson_miss_ge_relEntropy, ratio_le_relEntropy_iff
+          (Detection/PoissonFalseAlarm.lean)
+    """
+    d = n_a - n_b - n_b * float(np.log(n_a / n_b))
+    h = 0.0 if alpha <= 0.0 else -(alpha * float(np.log(alpha))
+                                   + (1.0 - alpha) * float(np.log1p(-alpha)))
+    return float(np.exp(-(d + h) / (1.0 - alpha)))
+
+
 def gaussian_q(z: float) -> float:
     """
     Upper standard-normal tail Q(z) = ∫_z^∞ φ(x) dx.

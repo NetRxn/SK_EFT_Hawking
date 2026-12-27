@@ -762,3 +762,30 @@ class TestRecurrenceThresholdAgainstFrozenPairs:
             f"{_RECURRENCE_MIN_OVERLAP}; update this pin and the guard's docstring, which "
             f"currently says it detects none")
 
+
+
+class TestPoissonMissFloors:
+    """Miss floors at a fixed false-alarm probability, against the exact optimal test."""
+
+    @staticmethod
+    def _optimal_miss(na, nb, alpha):
+        # Neyman-Pearson: randomize between neighbouring count thresholds.
+        from scipy.stats import poisson
+        k = np.arange(0, 200)
+        return float(np.interp(alpha, poisson.sf(k - 1, nb)[::-1], poisson.cdf(k - 1, na)[::-1]))
+
+    @pytest.mark.parametrize("na,nb", [(10.0, 5.0), (6.0, 5.0), (60.0, 50.0), (3.0, 0.5)])
+    def test_both_floors_lie_below_the_optimal_test(self, na, nb):
+        for alpha in (1e-3, 0.01, 0.1, 0.5, 0.9):
+            best = self._optimal_miss(na, nb, alpha)
+            assert F.poisson_miss_floor(na, nb, alpha) <= best * (1 + 1e-9)
+            assert F.poisson_miss_floor_relative_entropy(na, nb, alpha) <= best * (1 + 1e-9)
+
+    def test_unit_threshold_counter_attains_the_first_floor(self):
+        na, nb = 10.0, 5.0
+        alpha = 1.0 - np.exp(-nb)
+        assert F.poisson_miss_floor(na, nb, alpha) == pytest.approx(np.exp(-na), rel=1e-9)
+
+    def test_values_at_one_percent_false_alarm(self):
+        assert F.poisson_miss_floor(10.0, 5.0, 0.01) == pytest.approx(0.00667, abs=5e-5)
+        assert F.poisson_miss_floor_relative_entropy(10.0, 5.0, 0.01) == pytest.approx(0.20, abs=5e-3)
