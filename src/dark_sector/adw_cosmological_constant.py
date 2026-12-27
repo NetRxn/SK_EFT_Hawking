@@ -41,17 +41,6 @@ import math
 from dataclasses import dataclass, field
 from enum import Enum
 
-#: Legacy illustrative scale (meV), not an independently derived prediction.
-#: Historical name/value retained for compatibility; never a default input.
-T_ADW_PREDICTED_meV = 2.8
-
-#: Legacy reference energy scale (meV), not T_CMB or local T_dS.
-#: This value does not construct or validate an independent prediction.
-T_OBSERVED_meV = 2.3
-
-#: Legacy illustrative fourth-power ratio, not a model result or accuracy grade.
-LAMBDA_RATIO_ADW_OBSERVED = (T_ADW_PREDICTED_meV / T_OBSERVED_meV) ** 4
-
 
 def gibbons_hawking_temperature(H: float) -> float:
     """Gibbons-Hawking temperature arithmetic, T_GH = H/(2*pi).
@@ -89,11 +78,20 @@ def lambda_magnitude_ratio(T_predicted_meV: float, T_observed_meV: float) -> flo
     This algebra establishes neither input provenance nor an ADW prediction.
     Lean: ``CosmologicalConstant.lambda_magnitude_ratio``.
     """
-    if T_predicted_meV <= 0 or T_observed_meV <= 0:
+    if not all(
+        math.isfinite(value) and value > 0
+        for value in (T_predicted_meV, T_observed_meV)
+    ):
         raise ValueError(
-            "Both T_predicted_meV and T_observed_meV must be positive"
+            "Both T_predicted_meV and T_observed_meV must be finite and positive"
         )
-    return (T_predicted_meV / T_observed_meV) ** 4
+    try:
+        ratio = (T_predicted_meV / T_observed_meV) ** 4
+    except OverflowError as exc:
+        raise ValueError("The scale ratio is out of floating-point range") from exc
+    if not (math.isfinite(ratio) and ratio > 0):
+        raise ValueError("The scale ratio is out of floating-point range")
+    return ratio
 
 
 def lambda_energy_density_meV4(T_meV: float) -> float:
@@ -104,8 +102,8 @@ def lambda_energy_density_meV4(T_meV: float) -> float:
     This metric prefix is not an SI J/m^3 conversion; a physical density
     conversion requires explicit hbar/c unit conventions.
     """
-    if T_meV <= 0:
-        raise ValueError("T_meV must be positive")
+    if not (math.isfinite(T_meV) and T_meV > 0):
+        raise ValueError("T_meV must be finite and positive")
     return T_meV**4
 
 
@@ -122,14 +120,16 @@ class KlinkhamerVolovikBranch(str, Enum):
 class KlinkhamerVolovikPrediction:
     """Branch-scoped source report; the historical public name is retained.
 
-    For arXiv:0806.2805v7 §V A/C/E, bare-F w=-1 differs from the
-    equilibrium coupled F+G asymptotic homogeneous w=0; clustering is open.
-    A perturbed chemical potential can give late de Sitter expansion.
-    The stepwise scenario (arXiv:1102.3152v4 §5/6, pp5–9 and Fig1)
-    describes locally approximately vacuum-like plateaux (w approximately -1),
-    with schematic transitions and a conditional neutrino-remnant proposal.
-    It is distinct from the 2008 equilibrium CDM asymptotics; an ideal exact
-    constant plateau would be an additional assumption, not a fitted result.
+    2008 model (arXiv:0806.2805v7 §V A and C to F): the bare field has w=-1,
+    while the equilibrium coupled system averages to w=0; clustering is open.
+    Extrapolated to the present age, Eq. (5.16) gives the observed order of
+    magnitude, but §V F says the 1/t^2 decay contradicts cosmic acceleration.
+    A perturbed chemical potential (§V D) can give late de Sitter expansion.
+
+    2011 stepwise scenario (arXiv:1102.3152v4 §5/6 and Fig. 1): the vacuum
+    energy relaxes in plateaux with w approximately -1. The authors expect the
+    lowest plateau to outlast the present age, and say one version corresponds
+    to standard Lambda-CDM. The transitions are schematic.
 
     No CPL parameters, calibrated SI period or model likelihood are computed.
     Legacy numerical attributes remain readable as None and cannot be supplied
@@ -277,7 +277,9 @@ def assess_cosmological_constant_status(
         branch_note = (
             "At mu=mu0 near equilibrium and asymptotically late times, the "
             "coupled F+G homogeneous expansion is CDM-like (effective w=0); "
-            "bare-field w=-1 is distinct and clustering is not established."
+            "bare-field w=-1 is distinct and clustering is not established. The "
+            "authors state that this branch contradicts the observed cosmic "
+            "acceleration (arXiv:0806.2805, Sec. V F)."
         )
     elif kv.branch is KlinkhamerVolovikBranch.DYNAMIC_2008_PERTURBED:
         branch_note = (
@@ -287,9 +289,10 @@ def assess_cosmological_constant_status(
     elif kv.branch is KlinkhamerVolovikBranch.STEPWISE_2011_PLATEAU:
         branch_note = (
             "The 2011 stepwise scenario describes locally approximately vacuum-like "
-            "plateaux (w approximately -1), schematic transitions and conditional "
-            "remnants. It is not the 2008 equilibrium CDM branch or an exact "
-            "constant-plateau CPL prediction; no fit or likelihood is computed."
+            "plateaux (w approximately -1), with schematic transitions. The authors "
+            "expect the lowest plateau to outlast the present age, so the model "
+            "is close to a cosmological constant today. It is not the 2008 "
+            "equilibrium CDM branch; no fit or likelihood is computed here."
         )
     else:
         branch_note = "No KV model/regime has been selected."

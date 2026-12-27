@@ -21,9 +21,6 @@ from dataclasses import FrozenInstanceError, asdict
 import pytest
 
 from src.dark_sector.adw_cosmological_constant import (
-    LAMBDA_RATIO_ADW_OBSERVED,
-    T_ADW_PREDICTED_meV,
-    T_OBSERVED_meV,
     CosmologicalConstantAssessment,
     KlinkhamerVolovikBranch,
     KlinkhamerVolovikPrediction,
@@ -75,23 +72,33 @@ class TestDeSitterTemperatures:
 class TestLambdaMagnitude:
     """Lean anchor: lambda_magnitude_ratio."""
 
-    def test_legacy_example_is_supplied_scale_arithmetic(self):
-        """Legacy values exercise arithmetic, not a physical prediction."""
-        expected = (T_ADW_PREDICTED_meV / T_OBSERVED_meV) ** 4
-        assert lambda_magnitude_ratio(
-            T_ADW_PREDICTED_meV, T_OBSERVED_meV
-        ) == pytest.approx(expected)
+    def test_ratio_is_fourth_power(self):
+        assert lambda_magnitude_ratio(3.0, 2.0) == pytest.approx(81.0 / 16.0)
+
+    def test_present_de_sitter_temperature_is_far_below_a_meV(self):
+        """The withdrawn claim set T_dS ~ meV. H0 = 67.4 km/s/Mpc is 1.44e-33 eV."""
+        hbar_eV_s, metres_per_Mpc = 6.582119569e-16, 3.0856775814913673e22
+        H0_eV = 67.4e3 / metres_per_Mpc * hbar_eV_s
+        assert H0_eV == pytest.approx(1.438e-33, rel=1e-3)
+        assert de_sitter_temperature_volovik(H0_eV) / 2.3e-3 == pytest.approx(1.99e-31, rel=1e-2)
+
+    @pytest.mark.parametrize("scales", [
+        (math.nan, 2.3), (2.3, math.nan), (math.inf, 2.3), (2.3, math.inf),
+        (1e200, 1.0), (1e-200, 1.0), (1.0, 1e-320),
+    ])
+    def test_rejects_scales_without_a_finite_positive_ratio(self, scales):
+        with pytest.raises(ValueError):
+            lambda_magnitude_ratio(*scales)
+
+    @pytest.mark.parametrize("scale", [math.nan, math.inf])
+    def test_energy_density_rejects_nonfinite_scale(self, scale):
+        with pytest.raises(ValueError):
+            lambda_energy_density_meV4(scale)
 
     def test_equal_inputs_give_one(self):
         """Lean lambda_magnitude_ratio_exact: identical inputs give 1."""
         assert lambda_magnitude_ratio(2.3, 2.3) == pytest.approx(1.0)
         assert lambda_magnitude_ratio(42.0, 42.0) == pytest.approx(1.0)
-
-    def test_canonical_constant_matches(self):
-        """Legacy example constant is arithmetic, not a default prediction."""
-        assert LAMBDA_RATIO_ADW_OBSERVED == pytest.approx(
-            lambda_magnitude_ratio(T_ADW_PREDICTED_meV, T_OBSERVED_meV)
-        )
 
     def test_default_helper_leaves_physical_prediction_uncomputed(self):
         assert adw_predicted_vs_observed_energy_ratio() is None
@@ -262,6 +269,9 @@ class TestCosmologicalConstantAssessment:
         assert "independent provenance" in notes
         assert "2.9" not in notes and "4.4" not in notes
         assert "strongest" not in notes
+        assert "no independent adw magnitude is computed" in notes
+        for withdrawn in ("2.8", "2.3", "20%", "mev", "predicts"):
+            assert withdrawn not in notes
 
     @pytest.mark.parametrize("branch", list(KlinkhamerVolovikBranch))
     def test_actual_synthesis_preserves_unknown_and_unrelated_reports(self, branch):

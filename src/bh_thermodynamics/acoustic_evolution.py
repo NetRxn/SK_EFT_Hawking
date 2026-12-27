@@ -13,8 +13,9 @@ arXiv:gr-qc/0405098, Eq. (Tsonic), gives a local affine temperature
 correction with coefficient 563/(720π). The calculation concerns a
 constant-sound-speed sonic hole in a Laval nozzle in a short-time,
 near-horizon approximation. Its `t ~ 1/T³` discussion is an explicit
-extrapolation, not the exponential defined here. The authors defer the
-Bose-Einstein-condensate case, where `c ∝ ρ^(1/2)`. Cooling in that case
+extrapolation, not the exponential defined here.
+It is not a Bose-Einstein-condensate result; the authors defer that case,
+where `c ∝ ρ^(1/2)`. Cooling there
 requires a separate derivation; the constant-sound-speed result does
 not establish its sign automatically. Calibration to source parameters,
 control of the local approximation's remainder and a physical evolution

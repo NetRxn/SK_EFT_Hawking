@@ -56,8 +56,8 @@ from src.dark_sector.z16_hidden_sector import (
 EOS_FG_TRACELESS: float = 1.0 / 3.0
 
 #: ADW cosmological-constant sector EoS (W3).
-#: This vacuum-sector coefficient is not the coupled KV equilibrium component
-#: effective homogeneous EoS or a fitted dark-energy CPL parameter.
+#: This is the vacuum-sector coefficient. It is neither the averaged equation of
+#: state of the coupled KV equilibrium branch nor a fitted CPL parameter.
 #: Matches Lean ``DarkSectorSynthesis.eos_cosmological_constant``.
 EOS_COSMOLOGICAL_CONSTANT: float = -1.0
 
