@@ -7,7 +7,7 @@ import Mathlib
 
 The supertranslation algebra without boosts,
 `{Q_α, Q̄_β} = 2 (H δ_αβ + c σ^a_αβ P_a)`, restricted to states of energy `E`
-and momentum of modulus `p` along the third axis, reads
+and momentum `p` along the third axis, has the diagonal components
 
 * `Q₁ Q₁† + Q₁† Q₁ = 2 (E + c p)`,
 * `Q₂ Q₂† + Q₂† Q₂ = 2 (E − c p)`.
@@ -22,7 +22,7 @@ two relations.
    (`anticommutator_eigen_eq_zero_iff`).
 2. **Cone bound.** `|c p| ≤ E` on every such state (`cone_bound`).
 3. **No slower excitation.** A linear dispersion `E = v p` with `p > 0` has
-   `c ≤ v` (`speed_ge_of_linear_dispersion`).
+   `|c| ≤ v` (`speed_ge_of_linear_dispersion`).
 4. **A state annihilated by one supercharge pair sits on the cone.** If `Q₂`
    and `Q₂†` annihilate the state then `E = c p`, and a linear dispersion
    `E = v p` has `v = c` (`energy_eq_of_annihilated`, `speed_eq_of_annihilated`).
@@ -33,7 +33,13 @@ two relations.
 
 The supercharges enter as a pair of linear maps `Q`, `Qd` on a complex inner
 product space with `⟪Q x, y⟫ = ⟪x, Qd y⟫`; no completeness or boundedness is
-assumed, so the space may be a common invariant domain. The reduction of the
+assumed, so the space may be a common invariant domain. `SuperState` assumes
+only the two diagonal anticommutator relations, with `E`, `p` and `c` real
+parameters of either sign: `{Q, Q} = 0`, the off-diagonal relations and the
+statement that `E` and `p` are eigenvalues of operators `H` and `P` are not
+assumed, and none is needed for the bounds. "On the cone" means `E = c p`
+for the pair whose relation carries `E − c p`; for `c p ≥ 0` that is
+`E = |c p|`. The reduction of the
 algebra to the two relations above, the identification of a state annihilated
 by one pair with a multiplet of two helicities, and the existence of a theory
 realising the algebra on a given excitation are not formalized here.
@@ -97,8 +103,10 @@ theorem anticommutator_eigen_eq_zero_iff {Q Qd : V →ₗ[ℂ] V} (h : IsFormalA
     have : a * ‖ψ‖ ^ 2 = 0 := by simpa using hn
     exact (mul_eq_zero.mp this).resolve_right hpos.ne'
 
-/-- The two relations of the boost-free supertranslation algebra on a state
-of energy `E` and momentum modulus `p`, with algebra speed `c`. -/
+/-- The two diagonal anticommutator relations of the boost-free
+supertranslation algebra, with real parameters `E` (energy), `p` (momentum
+along the third axis) and `c` (algebra speed). Nothing else of the algebra is
+assumed. -/
 structure SuperState (Q₁ Q₁d Q₂ Q₂d : V →ₗ[ℂ] V) (c E p : ℝ) (ψ : V) : Prop where
   adj₁ : IsFormalAdjoint Q₁ Q₁d
   adj₂ : IsFormalAdjoint Q₂ Q₂d
@@ -115,14 +123,12 @@ theorem cone_bound (S : SuperState Q₁ Q₁d Q₂ Q₂d c E p ψ) : |c * p| ≤
   rw [abs_le]; constructor <;> linarith
 
 /-- **No slower excitation.** A linear dispersion `E = v p` at `p > 0` has
-`c ≤ v`. -/
+`|c| ≤ v`. -/
 theorem speed_ge_of_linear_dispersion (S : SuperState Q₁ Q₁d Q₂ Q₂d c E p ψ)
-    {v : ℝ} (hp : 0 < p) (hE : E = v * p) : c ≤ v := by
-  have h2 := anticommutator_eigen_nonneg S.adj₂ S.ne_zero S.rel₂
-  rw [hE] at h2
-  by_contra hlt
-  push Not at hlt
-  nlinarith
+    {v : ℝ} (hp : 0 < p) (hE : E = v * p) : |c| ≤ v := by
+  have h := cone_bound S
+  rw [hE, abs_mul, abs_of_pos hp] at h
+  exact le_of_mul_le_mul_right h hp
 
 /-- A state annihilated by the second supercharge pair sits on the cone. -/
 theorem energy_eq_of_annihilated (S : SuperState Q₁ Q₁d Q₂ Q₂d c E p ψ)
@@ -149,8 +155,27 @@ supercharge pair, have the same speed. -/
 theorem speeds_eq_of_both_annihilated {E' p' : ℝ} {φ : V}
     (S : SuperState Q₁ Q₁d Q₂ Q₂d c E p ψ) (S' : SuperState Q₁ Q₁d Q₂ Q₂d c E' p' φ)
     (hQ : Q₂ ψ = 0) (hQd : Q₂d ψ = 0) (hQ' : Q₂ φ = 0) (hQd' : Q₂d φ = 0)
-    {vT vγ : ℝ} (hp : 0 < p) (hp' : 0 < p') (hE : E = vT * p) (hE' : E' = vγ * p') :
-    vT = vγ := by
+    {v v' : ℝ} (hp : 0 < p) (hp' : 0 < p') (hE : E = v * p) (hE' : E' = v' * p') :
+    v = v' := by
   rw [speed_eq_of_annihilated S hQ hQd hp hE, speed_eq_of_annihilated S' hQ' hQd' hp' hE']
+
+/-- The relations are satisfiable strictly inside the cone: on `ℂ` with
+`Q₁ = 2`, `Q₂ = 1`, `c = 1`, `E = 5/2`, `p = 3/2`. -/
+example : SuperState (V := ℂ) ((2 : ℂ) • LinearMap.id) ((2 : ℂ) • LinearMap.id)
+    LinearMap.id LinearMap.id 1 (5 / 2) (3 / 2) 1 where
+  adj₁ := by intro x y; simp; ring
+  adj₂ := by intro x y; rfl
+  ne_zero := one_ne_zero
+  rel₁ := by simp; norm_num
+  rel₂ := by simp; norm_num
+
+/-- The relations are satisfiable on the cone: on `ℂ` with `Q₁ = 1`,
+`Q₂ = 0`, `c = 1`, `E = p = 1/2`. -/
+example : SuperState (V := ℂ) LinearMap.id LinearMap.id 0 0 1 (1 / 2) (1 / 2) 1 where
+  adj₁ := by intro x y; rfl
+  adj₂ := by intro x y; simp
+  ne_zero := one_ne_zero
+  rel₁ := by simp; norm_num
+  rel₂ := by simp
 
 end SKEFTHawking.SupertranslationBound
