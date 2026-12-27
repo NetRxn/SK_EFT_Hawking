@@ -204,6 +204,10 @@ def test_cached_records_follow_everything_they_display(tmp_path):
         ("unfolded", "type", "def Op := (a : Nat) → Nat", "def Op := {a : Nat} → Nat"),
         ("dotted", "type", "def Point.twice", "@[pp_nodot] def Point.twice"),
         ("Colour", "name_deps_project", "| red", "| red | green"),
+        ("retagged", "kind", "theorem retagged", "def retagged"),
+        # `marker` moves from the statement to the proof. The displayed type stays the same.
+        ("moved", "value_deps_project", "@hide marker = 0 := have _ := 0; Eq.refl (0 : Nat)",
+         "@hide 0 = 0 := have _ := marker; Eq.refl (0 : Nat)"),
     ]
     module = """
 def Old := Nat
@@ -229,6 +233,10 @@ def Point.twice (p : Point) : Nat := p.x + p.x
 theorem dotted (p : Point) : p.twice = p.twice := rfl
 inductive Colour : Type where
   | red
+theorem retagged : True := trivial
+def marker : Nat := 0
+def hide {_a : Nat} : Nat := 0
+theorem moved : @hide marker = 0 := have _ := 0; Eq.refl (0 : Nat)
 theorem unchanged : True := trivial
 """
     project = SmallProject(tmp_path)
@@ -261,6 +269,30 @@ theorem unchanged : True := trivial
              if warm.get(name, {}).get(field) != row[field]]
     assert not stale
     assert list(warm) == list(cold)
+    assert cold["moved"]["type"] == before["moved"]["type"]
+    assert cold["moved"]["name_deps_project"] == before["moved"]["name_deps_project"]
+
+
+def test_new_axiom_in_an_imported_repository_library_is_reported(tmp_path):
+    """Only pinned packages may keep a cached axiom closure. NavierStokes is source in this repo."""
+    project = SmallProject(tmp_path)
+    library = tmp_path / "NavierStokes.lean"
+    module = "import NavierStokes\ntheorem dependent : True := base\n"
+
+    library.write_text("theorem base : True := trivial\n")
+    project.compile(library.name)
+    project.build(module)
+    _, before, pin = project.extract()
+    assert before["dependent"]["axiom_deps_core"] == []
+
+    library.write_text("axiom added : True\ntheorem base : True := added\n")
+    project.compile(library.name)
+    project.build(module)
+    _, warm, edited_pin = project.extract()
+    assert edited_pin == pin
+    assert warm["dependent"]["axiom_deps_core"] == ["added"]
+    _, cold, _ = project.extract(project.cold_dir("cold"))
+    assert warm == cold
 
 
 class TestComputeLeanHash:

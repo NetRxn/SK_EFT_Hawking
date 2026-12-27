@@ -139,6 +139,8 @@ def test_graph_drift_reports_added_and_removed_declarations(artifacts):
     renamed = {**row, "name": "renamed"}
     assert check._row_differences([row], [renamed]) == (
         "2 declarations differ: example (no longer extracted); renamed (not stored)")
+    assert "example (extra)" in check._row_differences([row], [{**row, "extra": None}])
+    assert len(check._row_differences([row], [{**row, "name": "n" * 5000}])) < 500
     assert "order or repetition" in check._row_differences([row, renamed], [renamed, row])
 
 

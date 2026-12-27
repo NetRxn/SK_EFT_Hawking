@@ -88,6 +88,9 @@ def _check_atlas(deps: list[dict]) -> None:
     _compare(atlas_heatmap.HEATMAP_PATH, atlas_heatmap.render(atlas).encode("utf-8"))
 
 
+_ABSENT = object()
+
+
 def _row_differences(stored: list[dict], fresh: list[dict], limit: int = 10) -> str:
     """Name the differing declarations and fields, never their contents."""
     old, new = ({row["name"]: row for row in rows} for rows in (stored, fresh))
@@ -98,13 +101,14 @@ def _row_differences(stored: list[dict], fresh: list[dict], limit: int = 10) -> 
         elif name not in old:
             found.append(f"{name} (not stored)")
         elif old[name] != new[name]:
-            keys = sorted(old[name].keys() | new[name].keys())
-            fields = [key for key in keys if old[name].get(key) != new[name].get(key)]
+            fields = [key for key in sorted(old[name].keys() | new[name].keys())
+                      if old[name].get(key, _ABSENT) != new[name].get(key, _ABSENT)]
             found.append(f"{name} ({', '.join(fields)})")
     if not found:
         return "The records match but their order or repetition differs."
     more = f"; and {len(found) - limit} more" if len(found) > limit else ""
-    return f"{len(found)} declarations differ: {'; '.join(found[:limit])}{more}"
+    shown = "; ".join(item if len(item) <= 300 else item[:300] + "…" for item in found[:limit])
+    return f"{len(found)} declarations differ: {shown}{more}"
 
 
 def _check_graph() -> None:
@@ -137,7 +141,7 @@ def _check_graph() -> None:
     stored = store.canonical_bytes(extract_lean_deps.JSON_PATH)
     if stored != store.serialize_deps(rows).encode("ascii"):
         raise ValueError("lean_deps.json differs from the canonical generator output. "
-                         + _row_differences(json.loads(stored), rows))
+                         + _row_differences(_validate_rows(json.loads(stored)), rows))
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -65,6 +65,17 @@ private def inSKPackage (env : Environment) (n : Name) : Bool :=
     else false
   | none => false
 
+/-- The libraries whose source lives in this repository. They can change under an unchanged producer
+pin, so their axiom closures are recomputed on every run and never cached. A test compares this list
+with the `lean_lib` entries of `lakefile.toml`. -/
+private def localLibraries : List Name := [`SKEFTHawking, `NavierStokes]
+
+/-- Is this declaration compiled from source in this repository, rather than from a pinned package? -/
+private def isLocalSource (env : Environment) (n : Name) : Bool :=
+  match (env.getModuleIdxFor? n).bind fun idx => env.header.modules[idx.toNat]? with
+  | some m => localLibraries.any (·.isPrefixOf m.module)
+  | none => false
+
 /-- Check if a Name is an auxiliary/internal name (contains `._` component). -/
 private def isAuxName (n : Name) : Bool :=
   n.isInternal
@@ -441,7 +452,7 @@ private def extractAll (env : Environment) (valCache : Std.HashMap Name (UInt64 
   -- — no separate proof-term walk (ADR-005 D-G). Mathlib consts in `mathlibCache` are walk leaves.
   let (closures, immDeps, newCache, newMathlib) ←
     SKEFTHawking.AxiomClosure.axiomClosuresWithDepsCached (declNames.map (·.1))
-      (fun n => inSKPackage env n) valCache mathlibCache
+      (isLocalSource env) valCache mathlibCache
   let mut results : Array String := #[]
   let mut newJsonCache : Std.HashMap Name (UInt64 × String) := {}
   let types ← renderTypes declNames
