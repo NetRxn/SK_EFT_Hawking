@@ -64,6 +64,9 @@ def check(workspace: Path, *args: str, code: int, says: str = "", env: dict | No
 
 
 def test_consistent_workspace_passes(workspace):
+    packages = workspace / "Substrate/lean/.lake/packages"
+    packages.mkdir()
+    (packages / ".DS_Store").touch()
     out = check(workspace, code=0, says=f"Lean {NEW}: 2 live checkouts, 2 compiled files")
     assert "FAIL" not in out and "WARN" not in out
     assert check(workspace, "--quiet", code=0) == ""

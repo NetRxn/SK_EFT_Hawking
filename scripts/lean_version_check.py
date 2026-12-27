@@ -76,7 +76,8 @@ def owner_pin(path: str) -> str:
 
 def oleans(folder: Path) -> Iterator[Path]:
     def failed(error: OSError) -> None:
-        if not isinstance(error, FileNotFoundError):  # A running build replaces folders.
+        # A running build replaces folders, and a stray file is not a package.
+        if not isinstance(error, (FileNotFoundError, NotADirectoryError)):
             raise error
 
     for parent, _, names in os.walk(folder, onerror=failed):
