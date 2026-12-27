@@ -50,6 +50,20 @@ This project was developed with extensive assistance from AI tools. Varying degr
   for Mathlib contribution, located in `NetRxn/lean-tensor-categories/`.
   See that library's ATTRIBUTION.md for extraction-specific provenance.
 
+## Third-Party Lean Sources
+
+- **hyllios/lean_dft** (Apache-2.0, arXiv:2611.32370) — `lean/SKEFTHawking/KatoRellichLowerBound.lean`
+  is adapted from its `QM/Schrodinger/KatoRellichLowerBound.lean` and keeps its copyright
+  header. That file remains under Apache-2.0; the licence text is at
+  `docs/third-party/lean_dft-Apache-2.0.txt`, lean_dft ships no NOTICE file, and the only
+  changes are the header and module docstring. Papers using the molecular lower bound credit
+  lean_dft for that lemma.
+  `lean/SKEFTHawking/KineticSobolevDomain.lean` is adapted from its
+  `QM/Schrodinger/Kinetic.lean` under the same terms; its header lists the changes, which are
+  the names and argument order of unitary conjugation in the PhysLib revision pinned here.
+  Papers stating that the kinetic operator's closure has the Sobolev space `H²` as domain
+  credit lean_dft for that theorem.
+
 ## Provenance Tracking
 
 - Every experimental parameter traced to a published source via

@@ -1,14 +1,16 @@
 /-
 SK_EFT_Hawking Phase 6p Wave 1b.4: Chernoff (Union-Bound) Wrappers
 
-Lean wrappers for the elementary pair-failure union bound used in the AGP
-concatenated-Steane threshold theorem (Wave 1b.3 AGP/Threshold.lean).
+Lean wrappers for the elementary pair-failure union bound used in the pair-only
+recursion for the concatenated Steane code (`AGP/Threshold.lean`).
 
 Substantive content: for n iid Bernoulli(p ≤ ε) trials, the probability that
 at least 2 of them succeed is at most C(n,2) · ε² (elementary union bound +
-independence). This is what the AGP concatenation level recursion consumes;
+independence). This is the pair term of the AGP concatenation level recursion,
+which also has a cubic term for triples (`AGP/PublishedRecursion.lean`);
 sub-Gaussian Chernoff (Mathlib.Probability.Moments.SubGaussian) is the
-substrate-level statement but the AGP proof only uses the pairwise form.
+substrate-level statement but the AGP proof uses union bounds over pairs and
+triples, not the moment-generating-function form.
 
 Module name retained for DR §6 module-decomposition compatibility; the
 "Chernoff" label here refers to the abstract pair-failure bound class, not
@@ -104,8 +106,9 @@ theorem pairFailureBound_le_nsq (n : ℕ) (ε : ℝ) :
 
 /-! ## 2. Bridge to the AGP per-ex-Rec failure rate
 
-The AGP threshold theorem at level L bounds the per-ex-Rec failure rate as:
+The pair-only recursion at level L bounds the per-ex-Rec failure rate as:
   ε_{L+1} ≤ A · ε_L²
+(the source's recursion has an additional cubic term)
 where A = A_CNOT is the malignant-pair count over the Steane CNOT ex-Rec.
 
 This is exactly pairFailureBound(M, ε_L) for M the number of locations in the
