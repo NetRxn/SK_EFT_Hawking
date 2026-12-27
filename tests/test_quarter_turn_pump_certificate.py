@@ -144,11 +144,18 @@ def test_closed_form_on_the_published_family():
 
 def test_antiperiodic_sector_has_no_symmetric_momentum():
     """For even L no antiperiodic momentum has Δ = 0, so those sectors have θ = 1."""
-    for L in (4, 6, 8, 10):
+    for L in (2, 4, 6, 8, 10):
         for orbit in cert.momentum_orbits(L, 1):
-            pump_kind = cert.OrbitPump(L, 2, 1, 1, 1, "site", orbit).kind if L == 4 else None
+            pump_kind = cert.OrbitPump(L, 2, 1, 1, 1, "site", orbit).kind if L <= 4 else None
             assert pump_kind in (None, "generic")
             assert len(orbit) == 4
+
+
+def test_closed_form_on_other_sizes():
+    for L, J, mu, centre in ((2, 2, 1, "plaquette"), (6, 2, 2, "site"), (4, 8, -1, "site")):
+        for eps in (1, -1):
+            exact, _ = cert.sector_phase(L, J, mu, 0, eps, centre)
+            assert exact == cert.closed_form_exponent(J, mu, eps, centre)
 
 
 def test_generic_momentum_identities_hold_for_every_size():
@@ -177,6 +184,15 @@ def test_generic_momentum_identities_hold_for_every_size():
         block = reduce(step.extract([1, 3], [1, 3]) - x * sympy.eye(2))
         assert block[0, 0] == 0 and block[1, 1] == 0      # off-diagonal between the layers
         assert reduce(block ** 2) == reduce(-x * (1 - x) * sympy.eye(2))
+    # Nambu symmetry and covariance under the quarter turn (Δ(−k) = −Δ, Δ(Rk) = iΔ).
+    swap = sympy.Matrix([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 0, 1], [0, 0, 1, 0]])
+    conjugate = WQ.subs({d: db, db: d}, simultaneous=True)
+    negated = WQ.subs({d: -d, db: -db}, simultaneous=True)
+    assert (swap * conjugate * swap - negated).applyfunc(sympy.simplify) == sympy.zeros(4)
+    eta = sympy.exp(sympy.I * sympy.pi / 4)
+    Phi = sympy.diag(eta, 1 / eta, 1 / eta, eta)
+    turned = WQ.subs({d: sympy.I * d, db: -sympy.I * db}, simultaneous=True)
+    assert (Phi * WQ * Phi.inv() - turned).applyfunc(sympy.simplify) == sympy.zeros(4)
     whole = reduce(dagger(step2) * WQ)
     assert all(whole[i, j] == 0 for i in range(4) for j in range(4) if i % 2 != j % 2)
     assert any(whole[i, j] != 0 for i in range(4) for j in range(4) if i != j)
