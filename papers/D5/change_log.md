@@ -245,3 +245,11 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - §2.2 states the de Sitter horizon entropy relation that follows from the double-Hawking temperature, proved in `DeSitterHorizonEntropy.lean`.
 - §2.2 compares a matter-like vacuum-energy expansion with the DESI DR2 distance ratios `D_M/D_H` (arXiv:2503.14738, Table IV). The ratio does not depend on the sound horizon or the Hubble constant. `AlcockPaczynskiBound.lean` proves the exclusion at z = 0.934. The table `tables/distance_ratios.tex` is generated.
 - `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-26: The QCD topological density has an uncomputed coefficient
+
+- §5 gives the self-consistent density `c_H^2 (8 pi/3) Lambda_QCD^6/M_P^2`, Eq. (2) of arXiv:2506.14182, and proves it from the flat Friedmann equation (`deSitter_selfconsistent_iff`). The former text used the bare scale `Lambda_QCD^6/M_P^2` and called it a prediction without free parameters. The coefficient `c_H` is not computed in the source.
+- Observation requires `0.021 < c_H < 0.022` at `Lambda_QCD = 0.1 GeV`. The suggested quark-mass factor 0.05 gives five to six times the observed density.
+- The observed density is 2.55e-11 eV^4, from the Planck 2018 fit. The former value was 2.8e-11.
+- The bound on a combined topological and q-theory density no longer reads as an exclusion of the pair. The figure and its caption show the dependence on `c_H`.
+- `stage13_redo_required` stays true. No review stage is claimed as passed.
