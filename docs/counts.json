@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-26T19:04:53.369849",
+  "generated": "2026-12-26T19:29:59.485741",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 53119,
-    "theorems_total": 29467,
-    "theorems_substantive": 29441,
+    "total_declarations": 53148,
+    "theorems_total": 29489,
+    "theorems_substantive": 29463,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 29374,
+    "theorems_kernel_substantive": 29396,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2437,
+    "modules": 2438,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -87,6 +87,7 @@
       "SKEFTHawking.APSEta.SubstrateBulkAsymmetry",
       "SKEFTHawking.APSEta.SymTFTBridge",
       "SKEFTHawking.AcousticBlochOperator",
+      "SKEFTHawking.AcousticCoolingLaw",
       "SKEFTHawking.AcousticMetric",
       "SKEFTHawking.AcyclicProjectiveContractionInt",
       "SKEFTHawking.AdaptiveRetainedClockInstrument",
@@ -2455,8 +2456,8 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 16197,
-    "structures": 550,
+    "definitions": 16201,
+    "structures": 551,
     "instances": 1032,
     "inductives": 132,
     "native_decide_decl_closure": 428,
@@ -2470,7 +2471,7 @@
   "python": {
     "python_modules": 138,
     "test_files": 223,
-    "pytest_cases": 8002,
+    "pytest_cases": 8065,
     "notebooks": 91,
     "papers": 42,
     "figures": 171
