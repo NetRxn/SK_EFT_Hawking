@@ -87,6 +87,28 @@ theorem krausMap_tensorKraus_congr {K : Fin m₁ → Matrix (Fin n) (Fin n) ℂ}
   ext ⟨y, α⟩ ⟨y', β⟩
   rw [krausMap_tensorKraus_apply, krausMap_tensorKraus_apply, h]
 
+/-- The set defining `diamondDistGen` is bounded above, for arbitrary Kraus families. -/
+theorem diamondDistGen_bddAbove (K₁ : Fin m₁ → Matrix (Fin n) (Fin n) ℂ)
+    (K₂ : Fin m₂ → Matrix (Fin n) (Fin n) ℂ) :
+    BddAbove {d | ∃ ρ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, IsDensityOperator ρ ∧
+      d = traceDist (krausMap (tensorKraus K₁) ρ) (krausMap (tensorKraus K₂) ρ)} := by
+  have hcont : Continuous (fun ρ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ => (1 / 2 : ℝ) *
+        traceNorm (krausMap (tensorKraus K₁) ρ - krausMap (tensorKraus K₂) ρ)) :=
+    continuous_const.mul (continuous_traceNorm.comp
+      ((continuous_krausMap _).sub (continuous_krausMap _)))
+  obtain ⟨B, hB⟩ := (isCompact_isDensityOperator.image hcont).bddAbove
+  refine ⟨B, ?_⟩
+  rintro d ⟨σ, hσ, rfl⟩
+  exact hB ⟨σ, hσ, rfl⟩
+
+/-- Every input gives a lower bound on `diamondDistGen`. -/
+theorem le_diamondDistGen (K₁ : Fin m₁ → Matrix (Fin n) (Fin n) ℂ)
+    (K₂ : Fin m₂ → Matrix (Fin n) (Fin n) ℂ)
+    {ρ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ} (hρ : IsDensityOperator ρ) :
+    traceDist (krausMap (tensorKraus K₁) ρ) (krausMap (tensorKraus K₂) ρ)
+      ≤ diamondDistGen K₁ K₂ :=
+  le_csSup (diamondDistGen_bddAbove K₁ K₂) ⟨ρ, hρ, rfl⟩
+
 /-- **The distance depends only on the two maps**, not on the Kraus families or their counts. -/
 theorem diamondDistGen_congr {K₁ : Fin m₁ → Matrix (Fin n) (Fin n) ℂ}
     {K₂ : Fin m₂ → Matrix (Fin n) (Fin n) ℂ} {K₁' : Fin m₁' → Matrix (Fin n) (Fin n) ℂ}
