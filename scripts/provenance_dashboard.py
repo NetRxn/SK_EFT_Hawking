@@ -38,7 +38,8 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 # Datastar SDK glue (Phase 5v Wave 9h). See docs/references/Datastar_Dashboard_Reference.md
 from datastar_helpers import SSE, is_datastar_request, read_signals, sse_response, esc
-from dashboard_flow import flow_board as build_flow_board
+from dashboard_attention import label_of as _label_of
+from dashboard_flow import flow_board as build_flow_board, load_aggregate
 from lean_dep_store import SHARD_DIR, coordination_lock_path
 
 app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
@@ -1409,7 +1410,6 @@ def index():
     # The Attention pane resolves each item's label through the PRODUCER's map, since the
     # five feeds are five stores with five different label keys. Passing the resolver keeps
     # that vocabulary next to the code that mints the sources.
-    from dashboard_attention import label_of as _label_of
     _panes = {'attention': ('dashboard_attention', 'attention'),
               'loops': ('dashboard_loops', 'loops_panel')}
     if tab == 'flow' or tab in _panes:
@@ -1417,11 +1417,11 @@ def index():
             if tab == 'flow':
                 # Use the prewarmed, freshness-checked graph instead of starting
                 # a second graph build alongside it on this request.
-                gate_nodes = [
-                    node for node in get_cached_graph(sync_pg=False)['nodes']
-                    if node['type'] == 'ReadinessGate'
-                ]
-                _built = build_flow_board(gate_nodes=gate_nodes)
+                graph = get_cached_graph(sync_pg=False)
+                _built = build_flow_board(
+                    by_bundle=load_aggregate(graph=graph),
+                    gate_nodes=[node for node in graph['nodes']
+                                if node['type'] == 'ReadinessGate'])
             else:
                 import importlib
                 _modname, _fn = _panes[tab]
