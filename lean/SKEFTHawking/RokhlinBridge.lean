@@ -185,7 +185,7 @@ For N_f generations, the gravitational anomaly index in Z₁₆ is:
 
 With ν_R the Z₁₆ anomaly cancels for every N_f, so it gives no constraint and the framing condition
 (3 | N_f) is the only one. Without ν_R it requires 16 | N_f; the framing condition then changes too
-(see `lcm_sixteen_three`).
+(see `constraints_without_nu_R`).
 -/
 theorem z16_anomaly_always_cancels_with_nu_R (N_f : ℕ) :
     (16 * N_f : ZMod 16) = 0 := by
@@ -219,20 +219,36 @@ theorem z16_anomaly_without_nu_R (N_f : ℕ) :
 to several of the sixteens listed above; no such connection is stated or proved here. -/
 theorem bott_period : 8 * 2 = (16 : ℕ) := by norm_num
 
-/--
-The arithmetic fact `3 ∣ 3`. Context: with right-handed neutrinos (16 components per generation) the
-Z₁₆ condition holds for every `N_f` and the framing condition is `3 ∣ N_f`, which `N_f = 3` satisfies.
--/
-theorem constraints_with_nu_R :
-    (3 : ℕ) ∣ 3 := dvd_refl 3
+/-! ### With and without right-handed neutrinos
+
+`N_f` generations carry `n = 16N_f` Majorana–Weyl fermions with `ν_R` and
+`n = 15N_f` without. The conditions on `n` are proved one by one in
+`EvenUnimodularRanks.lean` (`with_nuR_conditions`, `without_nuR_conditions`):
+
+* `16 ∣ n` (ℤ₁₆ anomaly) always holds with `ν_R`, and is `16 ∣ N_f` without.
+* `24 ∣ n` (the framing condition of the fermionic theory) is `3 ∣ N_f` with
+  `ν_R`, and `8 ∣ N_f` without.
+
+So the smallest count is 3 with `ν_R` and 16 without, and three generations
+satisfy both conditions only with `ν_R`. -/
+
+/-- With `ν_R` the two conditions together are `3 ∣ N`. -/
+theorem constraints_with_nu_R (N : ℕ) :
+    (16 ∣ 16 * N ∧ 24 ∣ 16 * N) ↔ 3 ∣ N := by omega
+
+/-- Without `ν_R` the two conditions together are `16 ∣ N`, the `ℤ₁₆` condition
+alone: it implies `24 ∣ 15N`, and `N = 8` shows that the converse fails. -/
+theorem constraints_without_nu_R :
+    (∀ N : ℕ, (16 ∣ 15 * N ∧ 24 ∣ 15 * N) ↔ 16 ∣ N) ∧
+      (24 ∣ 15 * 8 ∧ ¬ 16 ∣ 15 * 8) :=
+  ⟨fun N => by omega, by decide⟩
 
 /--
 The arithmetic fact `lcm(16, 3) = 48`. It is NOT the constraint on `N_f` without right-handed
 neutrinos. That reading combined `16 ∣ N_f` (Z₁₆, fifteen components) with `3 ∣ N_f`, but `3 ∣ N_f`
 was derived from `c₋ = 8 N_f`, the sixteen-component value.
 
-With fifteen components per generation the conditions are (`EvenUnimodularRanks.without_nuR_conditions`,
-`without_nuR_z16_implies_T_sq`):
+With fifteen components per generation the conditions are (`constraints_without_nu_R`):
   * Z₁₆ anomaly: `16 ∣ 15 N_f`, that is `16 ∣ N_f`;
   * framing of the fermionic theory: `24 ∣ 15 N_f`, that is `8 ∣ N_f`, which the first implies.
 Together they are `16 ∣ N_f`, so the smallest positive solution is 16, not 48. Three generations
@@ -240,9 +256,6 @@ without right-handed neutrinos are excluded by either condition alone.
 -/
 theorem lcm_sixteen_three :
     Nat.lcm 16 3 = 48 := by decide
-
-@[deprecated (since := "2026-12-27")]
-alias constraints_without_nu_R := lcm_sixteen_three
 
 /-! ## 6. Module summary
 
