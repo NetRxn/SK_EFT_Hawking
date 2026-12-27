@@ -889,19 +889,39 @@ declared integers is mutually consistent; it does not prove a
 correspondence between two constructions, and we do not present it as
 doing so.
 
-\subsection{Lower-dimensional evidence for the $4{+}1$d conjecture}
+\subsection{The gapped-interface principle}
 
-The chirality-wall program rests on one genuinely open hypothesis: that a
-$4{+}1$d SPT slab admits a gapped interface trivialisation exactly when
-its bulk anomaly cancels. The tracked \texttt{Prop}
-\texttt{TPFConjecture} in \texttt{SPTClassification} stands in for the
-forward direction of this statement, and downstream theorems take it as
-an explicit hypothesis. It is a placeholder for the conjecture and not a
-formalisation of it: locality, symmetry and uniqueness of the ground
-state are unconstrained propositions in its record types, tied to no
-Hamiltonian. The physical conjecture remains open.
+The open step in the construction of Ref.~\cite{TPF2026} is an interface
+principle in $4{+}1$ dimensions. It says that a free-fermion model and a
+commuting-projector model in the same symmetry-protected phase have a
+gapped, symmetric interface without topological order. The authors argue
+for it and do not prove it~\cite[Sec.~4, step (ii)]{TPF2026}. Anomaly
+cancellation enters only in their next step, at the opposite boundary.
+The construction also assumes that their two models are in the same
+phase, which they infer from equal topological responses.
 
-Supporting evidence exists in lower dimensions.
+We state the principle in Lean for lattice models, as
+\texttt{FreeCommutingInterface} in \texttt{GappedInterfaceStatement}. A
+model there is a finite-range Hamiltonian on $\mathbb{Z}^D$ with an
+on-site symmetry. Its sites may be infinite-dimensional, as the rotors of
+the source require. Uniqueness of the ground state and the gap are
+properties of the infinite-volume dynamics. The case of the source has
+symmetry $U(1) \times U(1)$ and three spatial dimensions at the
+interface. Interfaces and paths of models have exactly finite range,
+which is stricter than the usual notion of a phase. The statement is not
+proved. We prove that one model with a single occupied site meets the
+definitions (\texttt{siteModel\_uniquelyGapped}), and that two conserved
+local unitaries that commute only up to a phase exclude a unique gapped
+ground state (\texttt{not\_uniquelyGapped\_of\_projective}).
+
+An older \texttt{Prop}, \texttt{TPFConjecture} in
+\texttt{SPTClassification}, is a hypothesis of four theorems in that
+module. Its record types leave locality, symmetry and the ground state as
+unconstrained propositions, so it holds without any construction
+(\texttt{tpfConjecture\_holds}). Those four theorems therefore say
+nothing about chiral gauge theories, and we do not use them.
+
+Related results exist in lower dimensions.
 Fidkowski and Kitaev~\cite{FidkowskiKitaev2010} show that the free-fermion
 $\mathbb{Z}$ classification of a $1{+}1$d Majorana chain with
 $\hat T^2 = 1$ is broken to $\mathbb{Z}_8$ by interactions, and the
@@ -1205,9 +1225,8 @@ is reported as such in
 
 Four algebraic-topology results enter as tracked hypotheses. All are
 established mathematics with standard published proofs, tracked only
-because Mathlib lacks the corresponding infrastructure; their epistemic
-status is entirely different from that of the genuinely open
-\texttt{TPFConjecture}.
+because Mathlib lacks the corresponding infrastructure. The interface
+principle \texttt{FreeCommutingInterface} is different: it is open.
 \begin{itemize}
 \item \textbf{H1}: the ko-cohomology computation~\cite{Adams1974}.
 \item \textbf{H2}: the Hom-tensor change-of-rings adjunction
@@ -1227,10 +1246,10 @@ kernel-pure, and we do not include it in the kernel-purity claim made for
 Section~\ref{sec:signatures}.
 
 The two Golterman--Shamir conditions C4 and C5 are physics conjectures
-encoded as \texttt{Prop} fields on the condition record. The $4{+}1$d
-gapped-interface statement is the tracked \texttt{Prop}
-\texttt{TPFConjecture}. Neither is a Lean \texttt{axiom}; the project's
-axiom tally is \axiomcount{}.
+encoded as \texttt{Prop} fields on the condition record. The
+gapped-interface principle is the \texttt{Prop}
+\texttt{FreeCommutingInterface}. Neither is a Lean \texttt{axiom}; the
+project's axiom tally is \axiomcount{}.
 
 \figuredeferred{fig:d2-hypothesis-budget}{a hypothesis-budget diagram over the phase sequence; \texttt{ExtractDeps} does not currently emit per-phase attribution of tracked hypotheses, so the per-phase series cannot be derived rather than asserted}
 
