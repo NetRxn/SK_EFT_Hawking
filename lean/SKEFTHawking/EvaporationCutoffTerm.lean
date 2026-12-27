@@ -1,0 +1,243 @@
+import Mathlib
+
+/-!
+# The next cutoff term of the one-loop evaporation law
+
+`EvaporationTurnoverNoGo` shows that cooling from the critical mass `M_c`
+needs a term of relative order `1/(r_h Λ)⁴` far larger than the first-order
+one. This module takes the value of that term from the one-loop determinant
+and states what it implies.
+
+## Inputs (not derived here)
+
+* **The one-loop free energy.** For massless fields with a proper-time
+  cutoff, `β F = I_cl + W`, with `W = ∓ ½ ∫ ds/s · w(s Λ²) · Tr e^{−sD}`
+  (upper sign for a real scalar) and heat-kernel expansion
+  `Tr e^{−sD} = (4πs)⁻² Σ_k s^k A_k`. On Euclidean Schwarzschild at inverse
+  temperature `β`: the `A₁` term induces `G`, the `A₂` term gives the
+  logarithm whose coefficient is Fursaev's `σ`, and the `A₃` term gives
+  `C/β²`. Curvature-squared terms are inert. The mass is
+  `M = ∂_β (β F)`, as in Fursaev (hep-th/9412161).
+* **The coefficient `A₃`.** From the `a₆` formula of Gilkey as given in
+  Vassilevich, Phys. Rept. 388, 279 (hep-th/0306138), Eq. (4.29), evaluated
+  on Schwarzschild: `A₃ β² = 32π⁴/945` for a real scalar and `128π⁴/945` for
+  a Dirac spinor. For a sharp cutoff this gives the reduced coefficients
+  `γ = 1/1260` per real scalar and `γ = −1/630` per two-component fermion.
+* **The regulator.** For a weight `w` increasing from 0 to 1, `G` fixes the
+  first moment and the `A₃` term carries the inverse moment, so `γ` is
+  multiplied by `ρ = E[u] · E[1/u] ≥ 1` (`spread_ge_one`), the mean taken
+  over the measure `dw`. `ρ = 1` for a sharp cutoff. The sign of `γ` is the
+  same for every such weight; its size is bounded only from below.
+
+## Derived here
+
+In the reduced variables `x = 2 G M Λ`, `t = 4π T / Λ`, the one-loop law to
+this order is `x = massOfTemp a γ t = 1/t − a t − γ t³`, with `a = 6ζ`.
+At large species number this is the leading order, and it is exact in `a`
+and `γ`: no re-expansion is involved.
+
+* `γ ≥ 0`: the mass is strictly decreasing in the temperature at every
+  temperature; there is no turnover (`massOfTemp_strictAntiOn_of_nonneg`).
+  This covers scalar-dominated content, for every regulator of the class.
+* `|γ| ≤ 1/3`: every mass `x ≥ 2` is reached exactly once on `0 < t ≤ 1`,
+  where the mass is strictly decreasing in the temperature
+  (`exists_unique_temp`). The hole heats as it loses mass at and above `M_c`.
+  For fermions this holds for regulator spread `ρ ≤ 210`.
+* The contributions of two real scalars and one two-component fermion
+  cancel (`cutoffGamma_chiral_multiplet`), as a cubic curvature term must
+  in a supersymmetric multiplet.
+* The size is not regulator independent: a fermion law with `ρ = 1500` is
+  not monotone above `x = 2` (`fermion_broad_regulator_turnover`).
+
+## What this does not show
+
+* `γ` is the on-shell value of a local cubic-curvature operator. It is a
+  prediction only if the whole gravitational action is induced, that is, if
+  no bare cubic term is added at the cutoff. A non-monotone weight
+  (Pauli–Villars subtractions) can change its sign, and a weight whose
+  inverse moment diverges gives a logarithm in place of `γ`.
+* The terms `A_k`, `k ≥ 4`, are not computed, and the series is asymptotic.
+  At `M_c` the expansion in `1/(βΛ)²` is at the edge of its range, so a
+  turnover found at `t` of order one is outside it.
+* The state is the heat-bath state; the energy of the surrounding radiation
+  is set aside, as in the first-order law.
+-/
+
+namespace SKEFTHawking.EvaporationCutoffTerm
+
+open Set
+
+/-- The mass as a function of the temperature, in reduced variables:
+`x = 1/t − a t − γ t³`. -/
+noncomputable def massOfTemp (a γ t : ℝ) : ℝ := 1 / t - a * t - γ * t ^ 3
+
+theorem massOfTemp_sub {a γ s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
+    massOfTemp a γ s - massOfTemp a γ t =
+      (t - s) * (1 / (s * t) + a + γ * (s ^ 2 + s * t + t ^ 2)) := by
+  unfold massOfTemp
+  field_simp
+  ring
+
+/-- **No turnover for `γ ≥ 0`.** The mass is strictly decreasing in the
+temperature at every temperature. -/
+theorem massOfTemp_strictAntiOn_of_nonneg {a γ : ℝ} (ha : 0 ≤ a) (hγ : 0 ≤ γ) :
+    StrictAntiOn (massOfTemp a γ) (Ioi 0) := by
+  intro s hs t ht hst
+  have hs0 : 0 < s := hs
+  have ht0 : 0 < t := ht
+  rw [← sub_pos, massOfTemp_sub hs0 ht0]
+  refine mul_pos (sub_pos.2 hst) ?_
+  have h1 : 0 < 1 / (s * t) := by positivity
+  have h2 : 0 ≤ γ * (s ^ 2 + s * t + t ^ 2) := by positivity
+  linarith
+
+/-- For negative `γ` the mass is still strictly decreasing in the
+temperature up to any `t₀` with `3 |γ| t₀⁴ ≤ 1`. -/
+theorem massOfTemp_strictAntiOn_Ioc {a γ t₀ : ℝ} (ha : 0 ≤ a) (ht₀ : 0 < t₀)
+    (h : -γ * 3 * t₀ ^ 4 ≤ 1) : StrictAntiOn (massOfTemp a γ) (Ioc 0 t₀) := by
+  intro s hs t ht hst
+  have hs0 : 0 < s := hs.1
+  have ht0 : 0 < t := ht.1
+  rw [← sub_pos, massOfTemp_sub hs0 ht0]
+  refine mul_pos (sub_pos.2 hst) ?_
+  have hst0 : 0 < s * t := mul_pos hs0 ht0
+  have hstlt : s * t < t₀ ^ 2 := by nlinarith [ht.2, hs.2]
+  have hS : s ^ 2 + s * t + t ^ 2 ≤ 3 * t₀ ^ 2 := by nlinarith [ht.2, hs.2]
+  have hS0 : 0 ≤ s ^ 2 + s * t + t ^ 2 := by positivity
+  by_cases hγ : 0 ≤ γ
+  · have h1 : 0 < 1 / (s * t) := by positivity
+    have h2 : 0 ≤ γ * (s ^ 2 + s * t + t ^ 2) := by positivity
+    linarith
+  · push Not at hγ
+    have hinv : 1 / t₀ ^ 2 < 1 / (s * t) := one_div_lt_one_div_of_lt hst0 hstlt
+    have hb : -γ * (s ^ 2 + s * t + t ^ 2) ≤ -γ * (3 * t₀ ^ 2) :=
+      mul_le_mul_of_nonneg_left hS (by linarith)
+    have hc : -γ * (3 * t₀ ^ 2) ≤ 1 / t₀ ^ 2 := by
+      rw [le_div_iff₀ (by positivity)]
+      nlinarith
+    linarith
+
+/-- **Heating at and above the critical mass.** For `a ≥ 0` and
+`|γ| ≤ 1/3`, every `x ≥ 2` is the mass of exactly one temperature in
+`0 < t ≤ 1`, and on that range the mass is strictly decreasing in the
+temperature. -/
+theorem exists_unique_temp {a γ : ℝ} (ha : 0 ≤ a) (hγ : |γ| ≤ 1 / 3) {x : ℝ}
+    (hx : 2 ≤ x) : ∃! t, t ∈ Ioc (0 : ℝ) 1 ∧ massOfTemp a γ t = x := by
+  obtain ⟨hγl, hγu⟩ := abs_le.1 hγ
+  have hanti : StrictAntiOn (massOfTemp a γ) (Ioc 0 1) :=
+    massOfTemp_strictAntiOn_Ioc ha one_pos (by nlinarith)
+  set t₁ : ℝ := 1 / (x + a + 1) with ht₁
+  have hden : 0 < x + a + 1 := by linarith
+  have ht₁0 : 0 < t₁ := by positivity
+  have ht₁1 : t₁ ≤ 1 := by
+    rw [ht₁, div_le_one hden]
+    linarith
+  have hinv : ContinuousOn (fun t : ℝ => t⁻¹) (Icc t₁ 1) :=
+    continuousOn_inv₀.mono (fun t ht => (lt_of_lt_of_le ht₁0 ht.1).ne')
+  have hpoly : Continuous (fun t : ℝ => a * t + γ * t ^ 3) := by fun_prop
+  have hcont : ContinuousOn (massOfTemp a γ) (Icc t₁ 1) := by
+    have heq : massOfTemp a γ = fun t : ℝ => t⁻¹ - (a * t + γ * t ^ 3) := by
+      funext t
+      unfold massOfTemp
+      rw [one_div]
+      ring
+    rw [heq]
+    exact hinv.sub hpoly.continuousOn
+  have hlow : massOfTemp a γ 1 ≤ x := by
+    unfold massOfTemp
+    norm_num
+    linarith
+  have hhigh : x ≤ massOfTemp a γ t₁ := by
+    have h1 : 1 / t₁ = x + a + 1 := by rw [ht₁]; field_simp
+    have h3 : t₁ ^ 3 ≤ 1 := pow_le_one₀ ht₁0.le ht₁1
+    have h3' : 0 ≤ t₁ ^ 3 := by positivity
+    unfold massOfTemp
+    rw [h1]
+    nlinarith
+  obtain ⟨t, ht, hxt⟩ := intermediate_value_Icc' ht₁1 hcont ⟨hlow, hhigh⟩
+  have htmem : t ∈ Ioc (0 : ℝ) 1 := ⟨lt_of_lt_of_le ht₁0 ht.1, ht.2⟩
+  refine ⟨t, ⟨htmem, hxt⟩, ?_⟩
+  rintro s ⟨hs, hxs⟩
+  exact hanti.injOn hs htmem (hxs.trans hxt.symm)
+
+/-! ## The coefficient for a field content -/
+
+/-- The sharp-cutoff coefficient for `n₀` real scalars and `nh`
+two-component fermions: `(n₀/1260 − nh/630)/(n₀ + nh)`. Input. -/
+noncomputable def cutoffGamma (n₀ nh : ℝ) : ℝ := (n₀ / 1260 - nh / 630) / (n₀ + nh)
+
+theorem cutoffGamma_scalar {n : ℝ} (hn : n ≠ 0) : cutoffGamma n 0 = 1 / 1260 := by
+  unfold cutoffGamma
+  rw [div_eq_div_iff (by simpa using hn) (by norm_num)]
+  ring
+
+theorem cutoffGamma_fermion {n : ℝ} (hn : n ≠ 0) : cutoffGamma 0 n = -1 / 630 := by
+  unfold cutoffGamma
+  rw [div_eq_div_iff (by simpa using hn) (by norm_num)]
+  ring
+
+/-- Two real scalars and one two-component fermion cancel. -/
+theorem cutoffGamma_chiral_multiplet : cutoffGamma 2 1 = 0 := by
+  unfold cutoffGamma
+  norm_num
+
+/-- The coefficient is nonnegative exactly when there are at least twice
+as many real scalars as two-component fermions. -/
+theorem cutoffGamma_nonneg_iff {n₀ nh : ℝ} (hN : 0 < n₀ + nh) :
+    0 ≤ cutoffGamma n₀ nh ↔ 2 * nh ≤ n₀ := by
+  unfold cutoffGamma
+  rw [le_div_iff₀ hN]
+  constructor <;> intro h <;> linarith
+
+/-- For mixed scalar and fermion content the sharp-cutoff coefficient lies
+between the two pure values. -/
+theorem cutoffGamma_bounds {n₀ nh : ℝ} (h₀ : 0 ≤ n₀) (hh : 0 ≤ nh) (hN : 0 < n₀ + nh) :
+    -1 / 630 ≤ cutoffGamma n₀ nh ∧ cutoffGamma n₀ nh ≤ 1 / 1260 := by
+  unfold cutoffGamma
+  constructor
+  · rw [le_div_iff₀ hN]; linarith
+  · rw [div_le_iff₀ hN]; linarith
+
+/-- **No turnover at or above the critical mass for regulator spread
+`ρ ≤ 210`,** for any mixed scalar and fermion content and any `a ≥ 0`. -/
+theorem heating_above_critical_of_spread {n₀ nh a ρ : ℝ} (h₀ : 0 ≤ n₀) (hh : 0 ≤ nh)
+    (hN : 0 < n₀ + nh) (ha : 0 ≤ a) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 210) {x : ℝ} (hx : 2 ≤ x) :
+    ∃! t, t ∈ Ioc (0 : ℝ) 1 ∧ massOfTemp a (ρ * cutoffGamma n₀ nh) t = x := by
+  obtain ⟨hl, hu⟩ := cutoffGamma_bounds h₀ hh hN
+  refine exists_unique_temp ha (abs_le.2 ⟨?_, ?_⟩) hx <;> nlinarith
+
+/-- **The size depends on the regulator.** For fermion content (`a = 7/30`)
+and spread `ρ = 1500` the law is not monotone above `x = 2`: the hotter of
+two states with masses above `M_c` is the heavier. -/
+theorem fermion_broad_regulator_turnover :
+    2 ≤ massOfTemp (7 / 30) (1500 * (-1 / 630)) (13 / 20) ∧
+      massOfTemp (7 / 30) (1500 * (-1 / 630)) (13 / 20) <
+        massOfTemp (7 / 30) (1500 * (-1 / 630)) (7 / 10) := by
+  unfold massOfTemp
+  constructor <;> norm_num
+
+/-! ## The regulator spread -/
+
+/-- **The spread is at least one.** For weights `p i ≥ 0` summing to one
+and positive scales `u i`, `(Σ p u)(Σ p/u) ≥ 1`, with equality for a single
+scale. This is the discrete form of `E[u] · E[1/u] ≥ 1`. -/
+theorem spread_ge_one {ι : Type*} (S : Finset ι) (p u : ι → ℝ) (hp : ∀ i ∈ S, 0 ≤ p i)
+    (hu : ∀ i ∈ S, 0 < u i) (hsum : ∑ i ∈ S, p i = 1) :
+    1 ≤ (∑ i ∈ S, p i * u i) * (∑ i ∈ S, p i / u i) := by
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq S (fun i => √(p i * u i)) (fun i => √(p i / u i))
+  have h1 : ∑ i ∈ S, √(p i * u i) * √(p i / u i) = 1 := by
+    rw [← hsum]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    rw [← Real.sqrt_mul (mul_nonneg (hp i hi) (hu i hi).le)]
+    have : p i * u i * (p i / u i) = p i ^ 2 := by
+      have := (hu i hi).ne'
+      field_simp
+    rw [this, Real.sqrt_sq (hp i hi)]
+  have h2 : ∑ i ∈ S, √(p i * u i) ^ 2 = ∑ i ∈ S, p i * u i :=
+    Finset.sum_congr rfl fun i hi => Real.sq_sqrt (mul_nonneg (hp i hi) (hu i hi).le)
+  have h3 : ∑ i ∈ S, √(p i / u i) ^ 2 = ∑ i ∈ S, p i / u i :=
+    Finset.sum_congr rfl fun i hi => Real.sq_sqrt (div_nonneg (hp i hi) (hu i hi).le)
+  rw [h1, h2, h3] at hcs
+  simpa using hcs
+
+end SKEFTHawking.EvaporationCutoffTerm

@@ -1812,6 +1812,7 @@ import SKEFTHawking.HorizonWittBoundary
 import SKEFTHawking.BHThermodynamicsFourLaws
 import SKEFTHawking.AcousticCoolingLaw
 import SKEFTHawking.EvaporationTurnoverNoGo
+import SKEFTHawking.EvaporationCutoffTerm
 import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor
