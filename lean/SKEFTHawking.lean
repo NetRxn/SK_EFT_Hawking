@@ -1796,6 +1796,10 @@ import SKEFTHawking.VestigialEOS
 import SKEFTHawking.ClassificationTableDark
 import SKEFTHawking.CausalSetDarkEnergy
 import SKEFTHawking.EntropicGravityDarkEnergy
+import SKEFTHawking.HolographicDarkEnergy
+import SKEFTHawking.FRScreening
+import SKEFTHawking.EmergentVacuumEnergy
+import SKEFTHawking.VestigialFreeFall
 import SKEFTHawking.JacobsonThermoGRDarkEnergy
 import SKEFTHawking.DarkSectorClassificationExtension
 import SKEFTHawking.LinearizedEFE
