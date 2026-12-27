@@ -71,9 +71,10 @@ of the two reported operating points, which localizes the failure in the
 identification rather than in the mathematics and is what a falsifiable
 certificate is for. Supporting this, the corpus supplies the
 finite-dimensional distinguishability calculus (both Fuchs--van de Graaf
-inequalities, the two-sided Choi sandwich, the Watrous semidefinite
-program with attainment of both optima, and exact diamond distances for
-the named channel families a benchmark targets), the sharp Audenaert
+inequalities, the two-sided Choi sandwich, Watrous's semidefinite
+program for channels between systems of any two dimensions with both
+optima attained, and exact diamond distances for the named channel
+families a benchmark targets), the sharp Audenaert
 continuity constant $\ln(d-1)$ in unconditional form, a constructive
 derivation of the average-gate-fidelity identity, and max-flow/min-cut
 strong duality built in project.
@@ -163,12 +164,16 @@ axiom, and it certifies nothing about an amplifier. Every floor and
 ceiling in Sec.~\ref{sec:params} has this shape, with more mathematics
 attached and the same rule applied.
 
-\paragraph*{Scope of the survey claims.} Two claims in this paper are of
-the form ``to our knowledge, the first''. The scope searched is the
-Lean~4 and Mathlib ecosystem including its quantum-information
-developments (Sec.~\ref{sec:related}), the Coq/Rocq quantum verification
-line, and Isabelle/HOL quantum formalizations, by library index and by
-publication title. Unpublished repositories were not searched.
+\paragraph*{Scope of the survey claims.} Statements in this paper about
+what other formalizations do or do not contain are survey statements. The
+scope searched is the Lean~4 and Mathlib ecosystem including its
+quantum-information developments (Sec.~\ref{sec:related}), the Coq/Rocq
+quantum verification line, and Isabelle/HOL quantum formalizations, by
+library index and by publication title. For the diamond norm and the
+Fannes--Audenaert inequality the search also covered public code
+repositories, on 27 December 2026, and it found independent
+formalizations of both; Sec.~\ref{sec:related} lists them. We claim
+priority for neither.
 
 \paragraph*{Verification status in one sentence.} Every theorem named
 here is verified to the Lean~4 kernel with the axiom set
@@ -420,9 +425,11 @@ $\theta \to 0$. The ratio $\ddist/(1-F_{\mathrm{avg}})$ therefore
 diverges, and any admissible bound must degrade at least as
 $\sqrt{1-F_{\mathrm{avg}}}$. We state this as an argument, not as a
 formalized theorem. The corpus supplies both halves of the arithmetic,
-Theorem~\ref{thm:avgfid} and the unitary conversion
-\lean{diamondDist\_unitaryKraus\_le}, but does not assemble them into a
-kernel-checked counterexample family, and by this paper's own rule an
+Theorem~\ref{thm:avgfid} and the exact distance between two unitary
+channels (\lean{diamondDist\_unitaryKraus\_eq}, with
+\lean{unitaryOverlap\_diagonal} for a diagonal rotation), which gives
+$\ddist = \sin(\theta/2)$ here for $0 \le \theta \le \pi$, but does not
+assemble them into a kernel-checked counterexample family, and by this paper's own rule an
 unformalized argument is not reported as verified content.
 
 % TODO: dimension-dependent upper bounds relating the diamond distance to
@@ -483,8 +490,8 @@ benchmark in the first place: twirl into a Pauli channel and read the
 exact value off Table~\ref{tab:exact}, or reconstruct the Choi matrix and
 exhibit one dual witness against Theorem~\ref{thm:sdp}. The second is the
 more general and the attainment result is what makes it practical, since
-a certificate is then a single matrix rather than an optimization anyone
-has to trust.
+a certificate for the budget is then a single matrix rather than an
+optimization anyone has to trust.
 
 \section{From channel error to protocol guarantees}
 \label{sec:protocol}
@@ -501,7 +508,10 @@ $\mathrm{Matrix}\;(\mathrm{Fin}\,n)\;(\mathrm{Fin}\,n)\;\mathbb{C}$ with
 no Stinespring dilation and no abstract $C^*$-algebra detour.
 Throughout, $\ddist$ is the halved diamond norm,
 $\ddist(\Phi_1,\Phi_2) = \tfrac12\dnorm{\Phi_1-\Phi_2}$, so that it is
-$[0,1]$-valued on channel pairs. Density operators are
+$[0,1]$-valued on channel pairs. The formal definition is a supremum over
+density operators; that it equals half the supremum over all inputs of
+trace norm at most one, Hermitian or not, is a theorem
+(\lean{rectDiamondDist\_eq\_sSup\_traceNorm\_le\_one}). Density operators are
 \lean{IsDensityOperator} (positive-semidefinite, unit trace), the
 Schatten-1 norm is \lean{traceNorm}, and the trace distance is
 $D(\rho,\sigma)=\tfrac12\trnorm{\rho-\sigma}$. The linchpin
@@ -573,16 +583,41 @@ n\,\opnorm{J(\Phi_1)-J(\Phi_2)}.
 \end{theorem}
 
 \begin{theorem}[Watrous semidefinite program,
-\lean{diamondDist\_eq\_choiSDP}]
+\lean{isLeast\_rectDual}, \lean{isGreatest\_rectPrimal}]
 \label{thm:sdp}
-For Kraus channels $\Phi_1,\Phi_2$ on an $n$-dimensional system,
-\[
-\ddist(\Phi_1,\Phi_2) \;=\;
-\inf\{\opnorm{\mathrm{Tr}_2 W} :
-W \succeq 0,\; W \succeq J(\Phi_1)-J(\Phi_2)\},
-\]
-and the infimum is attained.
+Let $\Phi_1,\Phi_2$ be channels from an $n$-dimensional to a
+$k$-dimensional system, given by finite Kraus families that need not have
+the same length, and let $J=J(\Phi_1)-J(\Phi_2)$ with the input factor
+first. Then
+\begin{align*}
+\ddist(\Phi_1,\Phi_2)
+&= \min\{\opnorm{\mathrm{Tr}_{\mathrm{out}} W} :
+W \succeq 0,\; W \succeq J\}\\
+&= \max\{\mathrm{Re}\operatorname{tr}(JX) :
+0 \preceq X \preceq \sigma\otimes\mathbf 1\},
+\end{align*}
+where $\sigma$ ranges over density operators on the input system. Both
+optima are attained.
 \end{theorem}
+
+The program and its duality are due to Watrous~\cite{Watrous2018}; what
+this corpus contributes is a machine-checked proof, and it is not the
+only one (Sec.~\ref{sec:related}). Four companion statements fix its
+scope. The distance is attained on a pure input
+(\lean{exists\_pure\_rectDiamondDist\_eq}); this is an existence
+statement, and it names no optimal input for a given pair. Every
+ancilla of dimension at least $n$ gives the same value
+(\lean{ancillaDiamondDist\_eq\_rectDiamondDist}), and a smaller one can
+give strictly less
+(\lean{ancillaDiamondDist\_one\_lt\_benentiStrini}, on the pair of Pauli
+channels of Ref.~\cite{BenentiStrini2010}). Both programs hold, with
+$\ddist(\Phi_1,\Phi_2)$ replaced by $\tfrac12\dnorm{\Phi}$ and $J$ by
+$J(\Phi)$, for every linear map $\Phi$ that preserves Hermiticity and
+annihilates the trace (\lean{isLeast\_halfDiamondNorm\_dual},
+\lean{isGreatest\_halfDiamondNorm\_primal}). The trace condition cannot
+be dropped from the dual program: for the identity map the half norm is
+$\tfrac12$ and the dual program has value $1$
+(\lean{halfDiamondNorm\_id\_and\_dual}).
 
 The sandwich's lower bound comes from the maximally entangled input
 (\lean{diamondDist\_ge\_maxEntangled},
@@ -590,13 +625,20 @@ The sandwich's lower bound comes from the maximally entangled input
 (\lean{diamondDist\_le\_choi\_opNorm}) from a vectorization identity that
 moves the Helstrom pairing onto the Choi matrix, which is the
 formalizable content of the Watrous Choi characterization with no conic
-duality required. The program itself is proven unconditionally, via
-geometric Hahn--Banach separation over a self-adjoint-matrix
-inner-product carrier whose Riesz vector is the optimal dual witness;
-weak duality (\lean{diamondDist\_le\_dual\_witness}) is elementary and
-attainment of the dual infimum is \lean{exists\_choiDualValue\_eq}, so
-both sides are genuine optima and either can be certified by exhibiting a
-witness. The norm throughout is the spectral norm, matching the
+duality required. The program is proven first for two channels on one
+$n$-dimensional system with Kraus families of equal length
+(\lean{diamondDist\_eq\_choiSDP}): weak duality
+(\lean{diamondDist\_le\_dual\_witness}) is elementary, and strong duality
+is a geometric Hahn--Banach separation, described in
+Sec.~\ref{sec:owned-sdp}. The general case reduces to that one by
+embedding both systems in dimension $n+k$
+(\lean{rectDiamondDist\_eq\_choiSDP}). A feasible $W$ certifies an upper
+bound and a feasible pair $(X,\sigma)$ certifies a lower bound, and
+attainment says that neither certificate loses anything. For two channels
+on one system, with Gaussian-rational Kraus matrices and Kraus families
+of equal length, the corpus also has a checker that turns such
+certificates into a two-sided rational enclosure of $\ddist$ by integer
+arithmetic (\lean{diamondDist\_ratKraus\_mem\_Icc}). The norm throughout is the spectral norm, matching the
 convention of Ref.~\cite{Watrous2018}, not an entrywise surrogate. That
 attainment is what makes Theorem~\ref{thm:sdp} usable as the worst-case
 route promised in Sec.~\ref{sec:rb}.
@@ -611,7 +653,14 @@ weight $1-p_0$ (\lean{diamondDist\_pauliKraus\_eq}). The same formula holds
 for any unitary error basis, with $U_0 = 1$ and Hilbert--Schmidt
 orthogonality (\lean{diamondDist\_errorBasisKraus\_eq}). This covers
 two-qubit Pauli (\lean{diamondDist\_twoQubitPauliKraus\_eq}) and qutrit
-Weyl--Heisenberg channels (\lean{diamondDist\_weylKraus\_eq}). The
+Weyl--Heisenberg channels (\lean{diamondDist\_weylKraus\_eq}). Between
+two channels $\Phi_p,\Phi_q$ that mix the same unitary error basis with
+probability vectors $p$ and $q$, the distance is the total-variation
+distance,
+$\ddist(\Phi_p,\Phi_q)=\tfrac12\sum_i|p_i-q_i|$
+(\lean{diamondDist\_errorBasisKraus\_pair}), which includes any two Pauli
+channels on $N$ qubits (\lean{diamondDist\_pauliStringKraus}); this
+formalizes a published formula~\cite{MagesanGambettaEmerson2012}. The
 pattern is worth naming: for a channel whose Kraus operators form a
 unitary error basis, the worst-case channel error is exactly the total
 probability of a non-identity Kraus branch, which is the number a
@@ -622,9 +671,8 @@ average.
 
 \begin{table}
 \caption{Exact diamond distances to the identity, closed by an explicit
-dual witness. Every row is an equality, not a bound. The last two rows
-are the non-covariant cases, where equality is not available and the
-entry is what is proven.}
+dual witness. Every row except the last is an equality, not a bound. The
+last row is a lower bound, which is what is proven for that family.}
 \label{tab:exact}
 \begin{ruledtabular}
 \footnotesize
@@ -632,15 +680,14 @@ entry is what is proven.}
 \end{ruledtabular}
 \end{table}
 
-Where the channel is not covariant the corpus reports bounds rather than
-exact values, and the two available cases are not of the same quality.
-Amplitude damping has a genuine two-sided bracket,
-$\gamma/2 \le \ddist(\mathcal A_\gamma,\mathrm{id}) \le
-\gamma + 1 - \sqrt{1-\gamma}$ (\lean{diamondDist\_ampDamp\_ge},
-\lean{diamondDist\_ampDamp\_le}), both endpoints depending on $\gamma$.
+The method does not need covariance. Amplitude damping is not covariant,
+and an explicit diagonal dual witness together with the excited-state
+input gives its exact value,
+$\ddist(\mathcal A_\gamma,\mathrm{id}) = \gamma$ for $0\le\gamma\le1$
+(\lean{diamondDist\_ampDamp\_eq}).
 Generalized amplitude damping toward a bath of excited population $N$ has
 a \emph{lower} bound only, $(1-N)\gamma \le
-\ddist(\Phi_{\gamma,N},\mathrm{id})$, achievable and recovering $\gamma$
+\ddist(\Phi_{\gamma,N},\mathrm{id})$, recovering the exact value $\gamma$
 at $N=0$ (\lean{diamondDist\_genAmpDamp\_bracket}). The upper endpoint
 proven alongside it in that declaration is the universal range bound
 $\ddist \le 1$, which every channel pair satisfies and which therefore
@@ -655,7 +702,14 @@ identity (\lean{diamondDist\_dephasing\_after\_depolarizing\_le}),
 discharged from the exact per-stage values above. The unitary-channel
 conversion $\ddist(\Phi_U,\Phi_V) \le \lVert U-V\rVert_{\mathrm{op}}$
 (\lean{diamondDist\_unitaryKraus\_le}) is the entry point for a compiled
-gate, and its composition with a verified compiler into an end-to-end
+gate. The exact value is
+$\ddist(\Phi_U,\Phi_V)=\sqrt{1-\delta^2}$ with
+$\delta=\inf_\sigma|\operatorname{tr}(\sigma V^{\dagger}U)|$ over density
+operators $\sigma$ (\lean{diamondDist\_unitaryKraus\_eq}), a form of a
+known result~\cite{JohnstonKribsPaulsen2007}; the corpus evaluates
+$\delta$ on the convex hull of the eigenvalues only when $V^{\dagger}U$
+is diagonal (\lean{unitaryOverlap\_diagonal}). The operator-norm bound
+is what a compiler supplies, and its composition with a verified compiler into an end-to-end
 compiled-gate certificate is reported in
 Ref.~\cite{CompanionCompilation}, which consumes this layer.
 
@@ -1102,9 +1156,9 @@ that a sorting-dependent Mirsky would have forced into the statement is
 absent. Both terms of Theorem~\ref{thm:audenaert} are in nats, matching
 the formal statement; Sec.~\ref{sec:protocol} uses the bits-normalized
 $h_2$ for key rates, and the two are not interchangeable in a numerical
-evaluation. Within the survey scope of Sec.~\ref{sec:intro} this is, to
-our knowledge, the first machine-checked discharge of the sharp
-Audenaert constant.
+evaluation. Independent Lean proofs of the sharp inequality now exist
+elsewhere, without the restriction $T\le 1-1/d$; Sec.~\ref{sec:related}
+cites them.
 
 \subsection{The average-gate-fidelity identity, constructively}
 
@@ -1157,34 +1211,43 @@ the real Frobenius form
 $\langle A,B\rangle = \mathrm{Re}\operatorname{tr}(AB)$
 (\lean{SelfAdjointInnerProduct}). Working over $\mathbb{R}$ rather than
 $\mathbb{C}$ is what makes the separation theorem available: the
-positive-semidefinite matrices form a proper convex cone in that real
-space, and Mathlib's hyperplane separation for proper cones applies
-directly. The dual value is the honest infimum
+positive-semidefinite matrices form a self-dual proper cone in that real
+space, and Mathlib's geometric Hahn--Banach theorem for a compact and a
+closed convex set applies directly. The dual value is the honest infimum
 \[
-\inf\{\opnorm{\mathrm{Tr}_2 W} : W \succeq 0,\;
+\inf\{\opnorm{\mathrm{Tr}_{\mathrm{out}} W} : W \succeq 0,\;
 W \succeq J(\Phi_1)-J(\Phi_2)\}
 \]
 over a set proven nonempty by exhibiting the positive part of the Choi
-difference as a feasible witness (\lean{choiDualValue\_set\_nonempty}),
-which is also what keeps the infimum from being $-\infty$ and lets
-\lean{le\_csInf} do the weak-duality half in three lines.
+difference as a feasible witness (\lean{choiDualValue\_set\_nonempty}).
+Nonemptiness is not a formality here: the infimum of the empty set of
+reals is $0$ by convention in Mathlib, so an infeasible program would
+report a value without complaint.
 
-The substantive half is the reverse inequality, and it is where the
-separation enters: a point strictly below the primal optimum is
-separated from the feasible cone by a hyperplane whose Riesz
-representative, transported back through the Frobenius form, is a matrix
-that is dual-feasible and achieves the value. That construction gives
-strong duality and attainment (\lean{exists\_choiDualValue\_eq}) in one
-step, where the textbook argument gives duality from Slater and
-attainment from a separate compactness argument. The primal side is
-attained by the same compactness route used for the diamond distance
-itself (\lean{exists\_diamondDist\_eq}), resting on the Lipschitz
-continuity of the trace norm (\lean{continuous\_traceNorm}) rather than
-on continuity of individual eigenvalues, which does not hold.
+The substantive half is the inequality that the dual value is at most the
+diamond distance (\lean{choiDualValue\_le\_diamondDist}), and it is where
+the separation enters. Suppose some $\delta$ lay strictly between the
+distance and the dual value. Then the operator-norm ball of radius
+$\delta$, which is compact and convex, misses the closed convex set of
+partial traces $\mathrm{Tr}_{\mathrm{out}} W$ of dual-feasible $W$. A
+separating functional is represented through the Frobenius form by a
+matrix, self-duality of the cone makes that matrix positive semidefinite,
+and after regularization and normalization it determines an input on which
+the two channels are further apart than their diamond distance, a
+contradiction.
+Attainment is not a by-product of this step. The dual minimum
+(\lean{exists\_choiDualValue\_eq}) is a separate compactness argument on
+a closed and bounded set of feasible $W$, and the primal maximum
+(\lean{exists\_primalSDP\_optimum}) is built from an input that attains
+the diamond distance (\lean{exists\_diamondDist\_eq}), again by
+compactness, resting on the Lipschitz continuity of the trace norm
+(\lean{continuous\_traceNorm}) rather than on continuity of individual
+eigenvalues.
 
-Two consequences matter for use. First, both optima are attained, so a
-diamond-distance claim can be certified by exhibiting a single matrix on
-either side, which is what makes Theorem~\ref{thm:sdp} a practical
+Two consequences matter for use. First, both optima are attained, so an
+upper bound on a diamond distance can be certified by exhibiting a single
+matrix $W$ and a lower bound by exhibiting a pair $(X,\sigma)$, with no
+loss on either side. That is what makes Theorem~\ref{thm:sdp} a practical
 worst-case route rather than an existence statement. Second, the norm
 throughout is the spectral norm, on the L2-operator instance rather than
 any entrywise surrogate; that is a convention it would be easy to get
@@ -1351,10 +1414,35 @@ are used at matrix level throughout Secs.~\ref{sec:protocol}
 and~\ref{sec:owned}. The concrete quantities are defined in
 \lean{QuantumRelativeEntropy} and \lean{VonNeumannEntropy}.
 
+Several Lean libraries now overlap with the distinguishability layer, and
+two of them prove the semidefinite program of Theorem~\ref{thm:sdp} in
+greater generality. Qatlib~\cite{Qatlib2026} proves that the diamond norm
+of an arbitrary linear map between matrix algebras is the common value of
+a primal and a dual semidefinite program, with both optima attained, and
+gives a search procedure with a proven error bound for Gaussian-rational
+Choi matrices. The Formal Papers library~\cite{FormalPapers2026} proves
+strong duality and an attained optimum for every Hermiticity-preserving
+map, with no trace condition, in the form that minimizes over
+decompositions of the Choi matrix into positive parts. Lean-QIT~\cite{LeanQIT2026} has
+the Fuchs--van de Graaf inequalities and diamond-norm upper bounds, and
+QICLean~\cite{QICLean2026} has the diamond norm with its stabilization
+and tensor properties. The sharp Fannes--Audenaert inequality is proved
+in the Formal Papers collection~\cite{FormalPapers2026} and in
+Ref.~\cite{KuprelQuantum2026}, in both cases for every value of the trace
+distance. We read the statements of the program and of the entropy bound
+in these repositories, and only the module descriptions of Lean-QIT and
+QICLean, and we built none of them. The square case of
+Theorem~\ref{thm:sdp} entered this repository on 3 June 2026 and
+Theorem~\ref{thm:audenaert} on 9 June 2026; the corresponding files in
+the other repositories first appear in December 2026 in the histories we
+could read. The general form of Theorem~\ref{thm:sdp} is dated 27
+December 2026, after those files. We make no priority claim for either
+result.
+
 Within the survey scope of Sec.~\ref{sec:intro} we find no formalization,
-in any assistant, of a protocol-level quantum-network fidelity statement,
-of the sharp Audenaert constant, or of a device-parameter-to-interval
-certification chain of the kind reported here. We claim novelty for no
+in any assistant, of a protocol-level quantum-network fidelity statement
+or of a device-parameter-to-interval certification chain of the kind
+reported here. We claim novelty for no
 individual inequality: the diamond-norm calculus, the entropy
 inequalities and the entanglement measures are standard, and the
 contribution is that they are machine-checked at full strength and wired
@@ -1649,6 +1737,46 @@ Phys. Rev. Lett. \textbf{114}, 240501 (2015).
 A.~Meiburg, L.~A. Lessa, and R.~R. Soldati,
 ``A formalization of the generalized quantum Stein's lemma in Lean,''
 arXiv:2510.08672 (2025).
+
+\bibitem{MagesanGambettaEmerson2012}
+E.~Magesan, J.~M. Gambetta, and J.~Emerson,
+``Characterizing quantum gates via randomized benchmarking,''
+Phys. Rev. A \textbf{85}, 042311 (2012).
+
+\bibitem{BenentiStrini2010}
+G.~Benenti and G.~Strini,
+``Computing the distance between quantum channels: Usefulness of the Fano representation,''
+J. Phys. B \textbf{43}, 215508 (2010).
+
+\bibitem{JohnstonKribsPaulsen2007}
+N.~Johnston, D.~W. Kribs, and V.~I. Paulsen,
+``Computing stabilized norms for quantum operations via the theory of completely bounded maps,''
+arXiv:0711.3636 (2007).
+
+\bibitem{Qatlib2026}
+Qatlib Contributors,
+``Qatlib: The Lean Library for Formalized Quantum Computing and Quantum Information,''
+software repository, \texttt{github.com/quantum-atlas-ai/qatlib} (2026).
+
+\bibitem{FormalPapers2026}
+The Formal Papers Authors,
+``Formal Papers: A Shared Lean 4 Library and Formalized Paper Corpus,''
+software repository, \texttt{github.com/google-deepmind/formal-papers} (2026).
+
+\bibitem{LeanQIT2026}
+C.~Zhu, Z.~Tang, G.~Zhen, Y.~Cao, Y.~Zhao, R.~Chen, X.~Zhao, L.~Zhang, and X.~Wang,
+``Lean-QIT: Towards a Formal Infrastructure for Quantum Information Theory,''
+arXiv:2607.09632 (2026).
+
+\bibitem{QICLean2026}
+QICLean contributors,
+``QICLean,''
+software repository, \texttt{github.com/LionSR/QICLean} (2026).
+
+\bibitem{KuprelQuantum2026}
+Kuprel,
+``quantum,''
+software repository, \texttt{github.com/Kuprel/quantum} (2026).
 
 \end{thebibliography}
 

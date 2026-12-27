@@ -20,7 +20,7 @@ _EXACT_ROWS = (
     ('Unitary error basis', '$1-p_0$', r"\lean{diamondDist\_errorBasisKraus\_eq}"),
     ('Cyclic-shift leakage', 'leakage prob.', r"\lean{diamondDist\_shiftLeakage\_eq}"),
     ('Readout bit-flip $q$', '$q$', r"\lean{diamondDist\_spamBitFlip\_eq}"),
-    (r"Amp.\ damping $\gamma$", r"$[\gamma/2,\,\gamma{+}1{-}\sqrt{1{-}\gamma}]$", r"\lean{diamondDist\_ampDamp\_ge}, \lean{\ldots\_le}"),
+    (r"Amp.\ damping $\gamma$", r"$\gamma$", r"\lean{diamondDist\_ampDamp\_eq}"),
     (r"Gen.\ amp.\ damping", r"$\ge (1-N)\gamma$", r"\lean{diamondDist\_genAmpDamp\_bracket}"),
 )
 

@@ -97,3 +97,20 @@ narrate the correction; this entry is the record):
 certification against published transmon parameters, the results the formalization owns, the
 failure taxonomy, and related formalizations. Cut: the five-layer framing, the QEC interface
 subsection, the library-contribution appendix. Compiles clean at 14 pages (advisory floor 24).
+
+## 2026-12-27 — Distinguishability layer matched to the current Lean statements
+
+- Theorem `thm:sdp` is stated for channels from dimension n to dimension k with any two Kraus
+  counts, with both optima attained (`isLeast_rectDual`, `isGreatest_rectPrimal`). The text
+  states the pure-input, ancilla and trace-annihilating forms and the counterexample that
+  shows the trace condition is needed.
+- Amplitude damping is reported at its exact value (`diamondDist_ampDamp_eq`), in the text and
+  in `tab:exact`.
+- Added: distance between two mixtures over one unitary error basis, distance between two
+  unitary channels, and the rational certificate checker, each with its limits.
+- The proof description separates Hahn--Banach (strong duality) from compactness (attainment);
+  a lower-bound certificate is the pair (X, sigma), not a single matrix.
+- The coherent-error argument cites the exact unitary distance; the operator-norm upper bound
+  it cited before does not bound the distance from below.
+- Related work cites the independent Lean formalizations of the program and of the sharp
+  Fannes--Audenaert inequality. The "first machine-checked" claim for the latter is withdrawn.
