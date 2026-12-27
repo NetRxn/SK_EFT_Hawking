@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-27T03:13:04.353846",
+  "generated": "2026-12-27T03:16:59.777946",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 54619,
-    "theorems_total": 30433,
-    "theorems_substantive": 30407,
+    "total_declarations": 54651,
+    "theorems_total": 30453,
+    "theorems_substantive": 30427,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 30340,
+    "theorems_kernel_substantive": 30360,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2495,
+    "modules": 2496,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -187,6 +187,7 @@
       "SKEFTHawking.CollarDefiningFunction",
       "SKEFTHawking.CollarNeighbourhood",
       "SKEFTHawking.CommonOrigin",
+      "SKEFTHawking.CondensationGravityRatio",
       "SKEFTHawking.CondensedMatterAnalog",
       "SKEFTHawking.ContMDiffPartitionOfUnity",
       "SKEFTHawking.ContinuousRetainedModular",
@@ -2513,7 +2514,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 16526,
+    "definitions": 16534,
     "structures": 566,
     "instances": 1070,
     "inductives": 133,
