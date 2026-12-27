@@ -19,7 +19,8 @@ WHERE THE ASSUMPTION WOULD COME FROM. For the intersection form of a closed smoo
 factor is supplied by the evenness of the Â-genus (Atiyah–Singer) or by the Guillou–Marin /
 Freedman–Kirby characteristic-surface congruence. `GMRokhlinDischarge.lean` and
 `CharSurfaceRokhlinAssembly.lean` derive `topo` from that congruence together with
-`β = 0` or the characteristic-surface leaf hypotheses, all assumed there and jointly equivalent to it.
+`β = 0` or the characteristic-surface leaf hypotheses, all assumed there. Given `β = 0` or those leaf
+hypotheses, the congruence is equivalent to `16 ∣ σ`.
 
 The signature is the genuine `latticeSig form` (`LatticeSignature.lean`), not a free integer.
 

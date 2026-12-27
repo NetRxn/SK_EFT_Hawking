@@ -49,7 +49,7 @@ theorem sixteen_dvd_sig_of_gm_null {σ F_F : ℤ} {ι : Type*} [Fintype ι] [Dec
 
 /-- `2 ∣ σ/8` from the congruence `GMrelation M.sig 0 Q` and `β(Q) = 0`. `M` is lattice data and already
 carries this conclusion as its field `topo`, so the hypotheses are not needed for it; the point is the
-implication. The two hypotheses together are equivalent to `16 ∣ M.sig`, so this restates Rokhlin's
+implication. Given `β(Q) = 0`, the congruence is equivalent to `16 ∣ M.sig`, so this restates Rokhlin's
 divisibility in Guillou–Marin form and does not prove it. The Guillou–Marin theorem for actual
 characteristic surfaces is cited, not formalized. -/
 theorem topo_of_gm_null (M : EvenUnimodularFormWithTwoDvd) {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -58,9 +58,9 @@ theorem topo_of_gm_null (M : EvenUnimodularFormWithTwoDvd) {ι : Type*} [Fintype
   two_dvd_div_eight_of_sixteen_dvd (sixteen_dvd_sig_of_gm_null hgm rfl hQ)
 
 /-- An even unimodular form with an ASSUMED Guillou–Marin congruence for some `ℤ/4`-quadratic form `Q`,
-together with `F·F = 0` and `β(Q) = 0`. It contains no manifold and no surface. The three assumed fields
-together are equivalent to `16 ∣ σ` (compare `CharSurfaceFKVacuity.gm_realization_hypothesis_iff_conclusion`),
-so the record carries the conclusion in another form. Intended reading: a closed smooth spin 4-manifold
+together with `F·F = 0` and `β(Q) = 0`. It contains no manifold and no surface. Given
+`F·F = 0` and `β(Q) = 0`, the field `gm` is equivalent to `16 ∣ σ` (`gmrelation_null_iff_sixteen_dvd` in
+`CharSurfaceFKVacuity`), so the record carries the conclusion in another form. Intended reading: a closed smooth spin 4-manifold
 with a null characteristic surface. -/
 structure SpinCharSurfaceData where
   /-- rank of `H²(M; ℤ)`. -/
@@ -96,8 +96,8 @@ def SpinCharSurfaceData.toEvenUnimodularFormWithTwoDvd (D : SpinCharSurfaceData)
   topo := two_dvd_div_eight_of_sixteen_dvd
     (sixteen_dvd_sig_of_gm_null D.gm D.spin_FdotF D.spin_brown)
 
-/-- `16 ∣ σ` for a `SpinCharSurfaceData`, from its assumed fields. Not Rokhlin's theorem: those fields
-are equivalent to the conclusion and the record contains no manifold. -/
+/-- `16 ∣ σ` for a `SpinCharSurfaceData`, from its assumed fields. Not Rokhlin's theorem: given the
+other two fields, `gm` is equivalent to the conclusion, and the record contains no manifold. -/
 theorem SpinCharSurfaceData.sixteen_dvd_latticeSig (D : SpinCharSurfaceData) :
     16 ∣ latticeSig D.form :=
   D.toEvenUnimodularFormWithTwoDvd.sixteen_dvd_sig
