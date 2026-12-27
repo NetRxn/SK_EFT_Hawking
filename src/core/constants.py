@@ -6218,15 +6218,13 @@ COSMOLOGICAL_PERTURBATIONS_PARAMS = {
 EFT_PARAMS = {
     # c_1 in delta_disp = -c_1 * D^2, D = xi*kappa/c_s.
     #
-    # ⚠️ A DECLARED NORMALIZATION, NOT A DERIVED CONSTANT. The D^2 scaling is
-    # established (Coutant & Weinfurtner, PRD 2017 — parametric, KdV, adiabatic
-    # regime); the coefficient is not, and no universal value exists. For a
-    # locally linear velocity profile the near-horizon calculation gives
-    # T = kappa/2pi EXACTLY with no D^2 term (Coutant & Parentani, PRD 90,
-    # 121501(R), 2014); the leading dispersive term is cubic in omega with a
-    # magnitude set by a fourth-order coefficient of the velocity profile, so it
-    # is profile-dependent. Do NOT attribute pi/6 to Corley & Jacobson 1996 or
-    # to Finazzi & Parentani 2012 — neither contains it.
+    # ⚠️ ADOPTED MODEL, NOT A DERIVED LAW. Neither the power 2 nor the coefficient
+    # is derived for the platforms here. Coutant & Weinfurtner (PRD 97, 025005,
+    # 2018) find exponentially small, not polynomial, deviations for their solvable
+    # KdV profile; Coutant & Parentani (PRD 90, 121501(R), 2014) find T = kappa/2pi
+    # for a locally linear profile within a weak-dispersion WKB approximation. Do NOT
+    # attribute pi/6 to Corley & Jacobson 1996 or to Finazzi & Parentani 2012;
+    # neither contains it.
     #
     # Consumed by formulas.DISPERSIVE_C1 / formulas.dispersive_correction, and
     # mirrored by the Lean definition KappaScaling.dispersiveCorrection. Moving

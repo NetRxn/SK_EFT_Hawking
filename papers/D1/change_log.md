@@ -167,3 +167,10 @@ deliberately not green while they stand. Findings at
 - Align fourteen apex claim descriptions with their actual source hypotheses and conclusions. Preserve the disclosed definitional Hawking-temperature identity, the conditional effective-temperature and FDR statements, and the scope of turning-point, attenuation, occupation/noise-floor and conductance identities. Algebraic identities do not certify independent physical derivations, state impurity, high-momentum robustness or a spectral crossover.
 - Retain fullSecondOrder_uniqueness as the action-representation result and separately register the existing combined_positivity_constraint for the coefficient-sum relation under positivity of the specified truncated imaginary action. The omitted imaginary terms remain a limitation of that relation.
 - Preserve all prior apex names/declaration dates and every other metadata field, including pending review stages and stale/redo status. The manuscript already describes the main formal limitations accurately and is unchanged. This source correction addresses existing D1 findings1.2,2.1 and2.6; it does not close those findings, repair the separately identified historical decider defects or certify a fresh Lean build, physical model, paper stage or publication readiness.
+
+## 2026-12-26 — Standing of the quadratic dispersive law
+
+- State the quadratic law, power and coefficient, as an adopted model. Coutant and Weinfurtner's solvable profile gives an exponentially small departure from the Hawking temperature, not a leading $D^2$ term, and the Coutant and Parentani result holds within its stated approximations.
+- Correct the $\kappa$ dependence of the correction ratio. The fractional dissipative shift is linear in $\kappa$, so the ratio is proportional to $\kappa$.
+- State the stimulated gain and its photon-number estimate as an ideal readout model that needs greybody, transfer and noise calibration.
+- Definitions, theorem references and benchmark numbers are unchanged. Stage 13 redo remains required.

@@ -20,7 +20,7 @@
 %%   §II   measured device parameters -> kappa, D, T_H            [derives]
 %%   §III  the perturbative-dissipation criterion, evaluated       [derives]
 %%   §IV   the stimulated-gain spectrum and its threshold          [spends]
-%%   §V    noise floor and the falsifiable window                  [spends]
+%%   §V    noise floor and the working window                      [spends]
 %%   §VI   what we need measured
 %%   §VII  conclusion
 %% ═══════════════════════════════════════════════════════════════════
@@ -54,9 +54,8 @@ device has $\Gamma_{\rm pol}/\kappa = \input{tables/lkb_ratio_standard.tex}\unsk
 so the weak-dissipation expansion that licenses these numbers fails
 by more than an order of magnitude and holds only for
 $\tau_{\rm cav} \gtrsim \input{tables/lkb_tau_required_ps.tex}\unskip\,\si{\pico\second}$.
-We give the predicted spectrum, its falsifiable window
-$\omega \lesssim 0.3\,\kappa$, and the two measurements that would
-close it.
+We give the conditional spectrum, a working window
+$\omega \lesssim 0.3\,\kappa$, and the calibrations a test requires.
 \end{abstract}
 
 \maketitle
@@ -68,9 +67,10 @@ Atomic Bose-Einstein condensates yield analog Hawking radiation at
 $T_H \approx \SI{0.35}{\nano\kelvin}$, recovered through density-density
 correlations over thousands of realizations~\cite{Steinhauer2016,deNova2019}.
 Polariton sound speeds exceed those of dilute atomic gases by some eight
-orders of magnitude. Optically written horizons permit large, adjustable
-velocity gradients and predicted temperatures of
-\SI{0.1}{\kelvin} to \SI{1}{\kelvin}~\cite{Gerace2012,Nguyen2015}.
+orders of magnitude, and optically written horizons permit large, adjustable
+velocity gradients. Stationary polariton horizons were proposed and then
+realised~\cite{Gerace2012,Nguyen2015}; comparing temperatures between devices
+requires each device's profile and surface-gravity convention.
 
 Falque \emph{et al.}~\cite{Falque2025} optically shaped a subsonic-to-supersonic
 microcavity flow, measured two horizon steepnesses, and resolved
@@ -107,26 +107,26 @@ horizon steepnesses are reported: a smooth configuration at
 $\kappa = \input{tables/lkb_kappa_smooth.tex}\unskip\,\mathrm{s}^{-1}$ and a steep one at
 $\kappa = \input{tables/lkb_kappa_steep.tex}\unskip\,\mathrm{s}^{-1}$.
 
-That sound speed is not a reservoir-free Bogoliubov estimate
-rescaled after the fact: the dark excitonic reservoir is already
-inside it, carried as $g_r n_r \approx 1.84\,gn$ through the
-dispersion from which $c_s$ is extracted. Reservoir-free estimates
-for this class of device reach
-$\sim \SI{1.0}{\micro\meter/\pico\second}$, so the reservoir costs a
-factor of about two and a half, but that reduction is the primary
-source's result rather than
-ours~\cite{Estrecho2021,Stepanov2019,Claude2023}.
+Falque \emph{et al.}'s sound-speed reconstruction already includes
+the reservoir: their spectral fit uses
+$g_r n_r \approx 1.84\,gn$ to recover the condensate interaction
+energy~\cite{Falque2025,Claude2023}. We use the reported sound
+speed directly. Reservoir-induced differences between dynamical
+sound speeds and estimates based on the total blueshift also
+occur under other excitation conditions~\cite{Estrecho2021,Stepanov2019};
+those devices do not establish a matched reservoir-free comparison
+for the adopted Paris parameters.
 
 \begin{center}
 \input{tables/lkb_device_params.tex}
 \end{center}
 
-The dimensionless ratio $D = \xi\kappa/c_s$ compares the horizon's
-gradient scale to the healing length and controls how far the
-hydrodynamic description can be trusted. It is
+The dimensionless ratio $D = \xi\kappa/c_s$ compares the healing
+length to the horizon's gradient scale; the hydrodynamic limit
+requires this scale separation. It is
 $\input{tables/lkb_D_smooth.tex}\unskip$ at the smooth horizon and
-$\input{tables/lkb_D_steep.tex}\unskip$ at the steep one. We take the leading
-dispersive correction to be
+$\input{tables/lkb_D_steep.tex}\unskip$ at the steep one. We adopt a
+phenomenological parametrization of a possible dispersive shift,
 \begin{equation}
 \delta_{\rm disp} = -c_1 D^2 ,
 \qquad c_1 \equiv \frac{\pi}{6},
@@ -135,28 +135,32 @@ dispersive correction to be
 giving $\input{tables/lkb_delta_disp_smooth.tex}\unskip$ and
 $\input{tables/lkb_delta_disp_steep.tex}\unskip$ respectively.
 
-The $D^2$ scaling is the established one: Coutant and Weinfurtner obtain
-the leading correction to the effective temperature as
-$O(\xi^2\kappa^2/c_s^2)$ in the adiabatic regime. The \emph{coefficient}
-is not. No derivation of a universal $c_1$ exists, and none is possible in
-the form Eq.~\eqref{eq:delta_disp} suggests: for a locally linear
-velocity profile the near-horizon calculation returns
-$\beta_\omega = e^{-\pi\omega/\kappa}\alpha_\omega$ exactly, so the
-temperature is $\kappa/2\pi$ with no $D^2$ term at all, and a correction
-appears only through the profile's non-linear part~\cite{Coutant2014}.
+Neither the quadratic form nor its coefficient is derived here for
+this device. In the weakly dispersive Korteweg--de Vries (KdV) model, Coutant and
+Weinfurtner obtain a profile-specific low-frequency temperature
+ratio $\tanh(\pi q_r)$ in their profile parameter $q_r$, with an
+exponentially small departure from
+the Hawking value in their smooth-profile limit~\cite{CoutantWeinfurtner2018KdV}.
+That result does not establish a nonzero leading $D^2$ temperature term.
+For a locally linear velocity profile, Coutant and Parentani obtain
+$\beta_\omega = e^{-\pi\omega/\kappa}\alpha_\omega$ within their
+near-horizon, weak-dispersion momentum-space WKB approximation
+neglecting left-moving-mode coupling;
+departures from linearity affect the mixing through the broadened
+horizon region~\cite{Coutant2014}.
 Corley and Jacobson, correspondingly, report numerically fitted powers
 $(T_H/k_0)^p$ whose exponent is itself profile-dependent, $p \simeq 3$ and
 $2$ for smooth profiles and $p \simeq 1$ for kinked
-ones~\cite{CorleyJacobson1996}. What that literature establishes is the
-robustness of $T_H$, not a coefficient. The value $c_1 = \pi/6$ is
-therefore fixed here as a declared normalization of an $O(1)$
-profile-dependent quantity. It is the single value carried by this
-project's computational and formal substrate, so that every $\delta_{\rm
-disp}$ quoted below and in the companion papers is the same statement
-about the same definition. A reader who prefers a different $O(1)$
+ones~\cite{CorleyJacobson1996}. These results concern robustness in
+specified models, rather than a derivation of Eq.~\eqref{eq:delta_disp}.
+The quadratic law and $c_1 = \pi/6$ are adopted here for comparison.
+This definition is used throughout the
+computational and formal definitions, so every $\delta_{\rm disp}$
+quoted below and in the companion papers uses the same normalization.
+A reader who prefers a different $O(1)$
 normalization should rescale every dispersive number in this paper by
-$c_1/(\pi/6)$; the quadratic $\kappa$-scaling and the
-dispersive-versus-dissipative ordering are unaffected.
+$c_1/(\pi/6)$. The defined quadratic dependence survives that
+rescaling, but the crossover with dissipation can move.
 
 The Hawking temperature follows from the surface gravity alone,
 \begin{equation}
@@ -179,7 +183,8 @@ $\input{tables/lkb_T_H_falque_norm_K.tex}\unskip\,\si{\kelvin}$ and reproduces t
 flux values they report. It exceeds Eq.~\eqref{eq:T_H} by
 $(2\pi)^2 \approx \input{tables/lkb_norm_ratio.tex}\unskip$. We use
 Eq.~\eqref{eq:T_H}, the convention of the analog-gravity literature
-the same paper cites~\cite{Visser1998,Unruh1981,Barcelo2011}, and we
+the same paper cites~\cite{Visser1998,Unruh1981,Barcelo2011}, where the
+2011 review's acceleration notation gives $\kappa=g_H/c_H$, and we
 flag the factor here so that a reader holding \SI{3}{\kelvin} in
 mind does not read
 $\input{tables/lkb_T_H_smooth_mK.tex}\unskip\,\si{\milli\kelvin}$ as a
@@ -349,7 +354,7 @@ G(\omega) = \frac{\Gamma(\omega)}{e^{2\pi\omega/\kappa_{\rm eff}} - 1},
 \end{equation}
 with $\Gamma(\omega)$ the greybody transmission factor and
 $\kappa_{\rm eff} = \kappa\,(1 + \delta_{\rm disp})$ the surface
-gravity carrying the dispersive correction of
+gravity defined by the adopted dispersive ansatz of
 Eq.~\eqref{eq:delta_disp}. At the smooth horizon
 $\kappa_{\rm eff}/\kappa = \input{tables/lkb_kappa_eff_ratio_smooth.tex}\unskip$.
 
@@ -383,9 +388,9 @@ it sits at $\omega_{1/2} = \input{tables/lkb_gain_threshold_absolute.tex}\unskip
 at the smooth horizon, and the difference between
 $\input{tables/lkb_gain_threshold.tex}\unskip$ and
 $\input{tables/lkb_gain_threshold_absolute.tex}\unskip$ is exactly the dispersive
-correction. A measurement that locates the half-gain frequency
-therefore measures $\delta_{\rm disp}$, and through it $D$, without
-needing an absolute calibration of the probe.
+correction. Within the adopted model, and once $\Gamma(\omega)$ and the
+gain scale are calibrated, locating the half-gain frequency therefore
+measures $\delta_{\rm disp}$.
 
 \begin{figure}[t]
 \centering
@@ -420,54 +425,47 @@ stimulated measurement trades that repetition count for probe
 power.
 
 %% ══════════════════════════════════════════════════════════════════
-\section{Noise floor and the falsifiable window}
+\section{Noise floor and the working window}
 
 The polariton fluid is not cold. Its mean-field energy scale
 corresponds to
 \begin{equation}
 T_{\rm noise} = \frac{m^* c_s^2}{k_B} = \input{tables/lkb_T_noise_K.tex}\unskip\,\si{\kelvin},
 \end{equation}
-an order of magnitude above $T_H$: in a spontaneous measurement the
-Hawking occupation would have to be dug out of a background ten
-times larger.
+an order of magnitude above $T_H$. This is an energy scale, not a mode
+occupation or a detected noise spectrum, so the ratio does not give a
+background-to-signal ratio; that requires a measured in-band noise budget.
 
 The broadband background is phase-incoherent with the probe. The
 phase-locked response of Eq.~\eqref{eq:gain} allows narrowband rejection
 by the ratio of background to detection bandwidth. Paris-LKB already
 modulates the probe at \SI{5}{\mega\hertz} and detects in a
 \SI{300}{\hertz} bandwidth~\cite{Falque2025}. The SNR assumes probe shot
-noise. Condensate amplitude fluctuations enter as a spectrally flat
-background across this window~\cite{Amelio2020}, distinguishable from
-the Planckian gain.
+noise. Condensate fluctuations~\cite{Amelio2020} add a background whose
+spectrum across this window must be measured.
 
-That shape is what makes the prediction falsifiable. We give the
-window
+We give the window
 \begin{equation}
 \boxed{\;\omega/\kappa \lesssim 0.30\;}
 \label{eq:window}
 \end{equation}
-at the smooth horizon. The upper edge is derived: above it $D$ is
-no longer small against the frequencies being probed, the
-$\mathcal{O}(\omega^2/\kappa^2)$ greybody corrections that
-Eq.~\eqref{eq:gain} neglects stop being negligible, and
-$G$ has fallen to $\input{tables/lkb_gain_at_0p3.tex}\unskip$, near the point where
-the returned signal is no longer a large fraction of the probe. The
-lower edge is set by the apparatus, not by the theory: $G$ grows
-without bound as $\omega \to 0$, and what stops the window there is
-the frequency resolution of the probe scan and the finite spatial
-extent of the fluid. We do not fix it here, because fixing it
-requires the resolution figures for the tailored-profile
-configuration rather than for the one already
-published.
+at the smooth horizon. The upper edge is a working choice, not a
+derived hydrodynamic or greybody error bound. At that edge the
+saturated-greybody gain is
+$\input{tables/lkb_gain_at_0p3.tex}\unskip$. The usable interval must
+also satisfy measured dispersion, transmission and noise limits.
+Its lower edge depends on probe-scan resolution, fluid extent and
+low-frequency response; the model's divergence as $\omega\to0$
+does not establish an experimentally accessible signal there.
 
-Inside the window the prediction is over-determined, which is what
-gives it teeth. The three measured quantities $(c_s, \xi, \kappa)$
-enter $G(\omega)$ only through the single combination
-$\kappa_{\rm eff}$, so a measured gain profile is a one-parameter
-fit to a three-parameter set already fixed independently.
-Disagreement in the \emph{shape} of $G(\omega)$, as opposed to its
-overall scale, cannot be absorbed into the greybody factor, and
-falsifies the framework.
+Once $c_s$, $\xi$ and $\kappa$ are measured, the adopted quadratic
+model fixes $\kappa_{\rm eff}$. A gain-shape comparison is
+then a test of this conditional model only after independent
+calibration of the frequency-dependent greybody factor, transfer
+function and background. An unknown $\Gamma(\omega)$ in
+Eq.~\eqref{eq:gain} can change the shape as well as the scale.
+A discrepancy without those controls cannot isolate a failure of
+the predicted thermal factor.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{What would settle it}
@@ -582,6 +580,10 @@ Phys.\ Rev.\ D \textbf{90}, 121501(R) (2014).
 \bibitem{Jacquet2023QNM}
 M.~Jacquet \emph{et al.},
 Phys.\ Rev.\ Lett.\ \textbf{130}, 111501 (2023).
+
+\bibitem{CoutantWeinfurtner2018KdV}
+A.~Coutant and S.~Weinfurtner,
+Phys.\ Rev.\ D \textbf{97}, 025005 (2018).
 
 \bibitem{Amelio2020}
 I.~Amelio and I.~Carusotto,

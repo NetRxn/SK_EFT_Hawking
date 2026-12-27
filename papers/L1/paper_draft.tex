@@ -277,12 +277,14 @@ only at the observable:
 two endpoints, and
 \verb|H_VestigialModeIsGraviton_fails_at_zero| and
 \verb|H_VestigialModeIsGraviton_fails_at_quarter| refute it at
-$\chivest \in \{0, 1/4\}$, which are outside the natural range and
-establish that the failure is not an endpoint artefact. The one value
-that survives is the singleton:
-\verb|ligo_satisfied_at_chi_one| proves \verb|LigoSatisfied| holds at
-$\chivest = 1$, and \verb|c_GW_deviation_zero_iff_chi_one| makes that
-the exact biconditional.
+$\chivest = 0$, outside the natural range, and at $\chivest = 1/4$,
+inside it, so the failure is not an endpoint artefact. What survives
+is the narrow window $[(1-\tau)^2,(1+\tau)^2]$ around $\chivest = 1$,
+of width $4\tau$ (\verb|ligo_window_width_eq|), and
+\verb|ligo_satisfied_at_chi_one| proves that it contains $\chivest = 1$.
+The deviation is exactly zero only at $\chivest = 1$
+(\verb|c_GW_deviation_zero_iff_chi_one|), but the datum has a finite
+tolerance and does not single that value out.
 
 \begin{figure}[t]
   \centering
@@ -309,7 +311,7 @@ the exact biconditional.
 \paragraph{Tracked-hypothesis bundle.} Per the project's discipline
 for non-derived identifications, we bundle the structural properties
 of ``the vestigial mode is the graviton'' into a Lean Prop with
-three independently load-bearing conjuncts:
+three conjuncts:
 \begin{equation*}
   \verb|H_VestigialModeIsGraviton|(\chivest)
   \equiv \chivest > 0
@@ -317,24 +319,23 @@ three independently load-bearing conjuncts:
   \wedge |\dccap(\chivest)| < 1/2,
 \end{equation*}
 demanding positivity (P1), GW170817 compatibility (P2), and
-sub-half-deviation $|\dccap| < 1/2$ as P3'. P3' is genuinely
-independent of P1 (e.g.\ $\chivest = 1/10$ satisfies P1 with
+sub-half-deviation $|\dccap| < 1/2$ (P3'). The conjuncts are not
+independent. The cap $\tau = 3\times10^{-15}$ is far below $1/2$, so P2
+forces $\sqrt{\chivest}$ close to one and implies both P1 and P3': the
+bundle is equivalent to the GW170817 cap alone
+(\verb|H_VestigialModeIsGraviton_iff_ligoSatisfied|). P1 does not imply
+P3' (e.g.\ $\chivest = 1/10$ has
 $|\dccap| \approx 0.684 \not< 1/2$). The bundle is discharged at
 $\chivest = 1$ (\texttt{H\_VestigialModeIsGraviton\_at\_one}) and
-\emph{four} explicit falsifier theorems prove non-vacuity:
-\verb|*_fails_at_natural_lower| (P2),
-\verb|*_fails_at_natural_upper| (P2),
-\verb|*_fails_at_zero| (P1), and
-\verb|*_fails_at_quarter| (P3'; at $\chivest = 1/4$ the deviation is
-exactly $\dccap = -1/2$, saturating the bound and isolating P3'
-independence). The bundle's support over the natural-range prior has
-measure $4\tau \approx 1.2\times 10^{-14}$ (vanishingly small, but
-non-empty, and containing $\chivest = 1$) and that is the
-load-bearing falsifiability claim. (The
-original Wave-2 P3 = $\forall c{>}0,\,\cGW(\chivest, c) > 0$ was
-removed in the 2026-04-25 post-Wave-2 audit as redundant given P1;
-P3' replaces it with a load-bearing quantitative constraint per the
-project's preemptive-strengthening discipline.)
+\emph{four} explicit falsifier theorems show that it can fail:
+\verb|*_fails_at_natural_lower|,
+\verb|*_fails_at_natural_upper|,
+\verb|*_fails_at_zero| (where P1 also fails), and
+\verb|*_fails_at_quarter| (where the deviation is exactly
+$\dccap = -1/2$, so P3' also fails). The bundle's support over the
+natural-range prior has measure $4\tau \approx 1.2\times 10^{-14}$
+(vanishingly small, but non-empty, and containing $\chivest = 1$), and
+that is the falsifiable content of the bundle.
 
 \paragraph{Phase~5y H1 caveat as a Lean endpoint theorem.} The
 Phase 5y H1 deep research established that the Volovik identification

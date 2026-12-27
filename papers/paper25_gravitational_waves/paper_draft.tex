@@ -293,27 +293,29 @@ $\cGW$ via $\sqrt{\chivest} > 0$ for $\chivest > 0$ and $c > 0$).
 The project's preemptive-strengthening discipline (see
 \texttt{feedback\_post\_wave\_strengthening\_audit.md} P2 bundle-
 redundancy rule) requires removing redundant conjuncts. We replace
-P3 with the load-bearing quantitative constraint
-P3' (sub-half-deviation):
+P3 with the quantitative constraint P3' (sub-half-deviation):
 \begin{equation*}
 \verb|H_VestigialModeIsGraviton|(\chivest) \;\equiv\;
 \chivest > 0 \,\wedge\, \verb|LigoSatisfied|(\dccap(\chivest))
 \,\wedge\, |\dccap(\chivest)| < 1/2.
 \end{equation*}
 P1 demands positive susceptibility, P2 is the GW170817 compatibility,
-and P3' is the load-bearing sub-half-deviation bound (genuinely
-independent of P1: $\chivest = 1/10$ satisfies P1 but
-$|\dccap(1/10)| = |{\sqrt{1/10}}-1| \approx 0.684$ violates P3').
+and P3' is the sub-half-deviation bound. P1 does not imply P3'
+($\chivest = 1/10$ satisfies P1 but
+$|\dccap(1/10)| = |{\sqrt{1/10}}-1| \approx 0.684$ violates P3'), but
+P2 implies both P1 and P3', because its cap is far below $1/2$. The
+bundle is therefore equivalent to P2 alone
+(\verb|H_VestigialModeIsGraviton_iff_ligoSatisfied|).
 
 \textbf{Theorem~E}~(\verb|H_VestigialModeIsGraviton_at_one|).
 $\chivest = 1$ discharges the bundle.
 
-\textbf{Falsifier theorems} (four; the fourth isolates P3'
-independence).
+\textbf{Falsifier theorems} (four; at the fourth, P1 holds and both
+P2 and P3' fail).
 \verb|H_VestigialModeIsGraviton_fails_at_natural_lower| (P2 fails),
 \verb|H_VestigialModeIsGraviton_fails_at_natural_upper| (P2 fails),
 \verb|H_VestigialModeIsGraviton_fails_at_zero| (P1 fails),
-\verb|H_VestigialModeIsGraviton_fails_at_quarter| (P3' fails: at
+\verb|H_VestigialModeIsGraviton_fails_at_quarter| (P3' also fails: at
 $\chivest = 1/4$, $\dccap = -1/2$ saturates the bound).
 
 The natural-range falsifiers are non-trivial: they demonstrate
