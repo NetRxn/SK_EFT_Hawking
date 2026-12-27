@@ -1234,7 +1234,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5d/primary-sources/LevinWen2006.pdf',
-        'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex', 'papers/paper5_adw_gap/paper_draft.tex',
+        'used_in': ['papers/paper5_adw_gap/paper_draft.tex', 'papers/paper3_gauge_erasure/paper_draft.tex',
                     'src/adw/wen_model.py'],
         'provides': [],
         'notes': (
