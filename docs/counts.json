@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-26T18:00:37.521923",
+  "generated": "2026-12-26T18:42:11.272694",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 52925,
-    "theorems_total": 29345,
-    "theorems_substantive": 29319,
+    "total_declarations": 53119,
+    "theorems_total": 29467,
+    "theorems_substantive": 29441,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 29252,
+    "theorems_kernel_substantive": 29374,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2433,
+    "modules": 2437,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -127,6 +127,7 @@
       "SKEFTHawking.BraidGroup",
       "SKEFTHawking.BrownInvariant",
       "SKEFTHawking.BrownMetabolic",
+      "SKEFTHawking.BrownPumpGate",
       "SKEFTHawking.BrownSurgeryReduction",
       "SKEFTHawking.BundleRiemann",
       "SKEFTHawking.BundleRiemannAux",
@@ -782,6 +783,9 @@
       "SKEFTHawking.FinitePositiveKernelDynamics",
       "SKEFTHawking.FinitePositiveKernelTransfer",
       "SKEFTHawking.FiniteQubitPauliHistory",
+      "SKEFTHawking.FiniteQubitPauliProcess",
+      "SKEFTHawking.FiniteReflectedProcess",
+      "SKEFTHawking.FiniteReflectedSchedule",
       "SKEFTHawking.FocalPoint",
       "SKEFTHawking.FractonDarkMatter",
       "SKEFTHawking.FractonFormulas",
@@ -2451,9 +2455,9 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 16143,
-    "structures": 549,
-    "instances": 1031,
+    "definitions": 16197,
+    "structures": 550,
+    "instances": 1032,
     "inductives": 132,
     "native_decide_decl_closure": 428,
     "native_decide_clusters": {
@@ -2466,7 +2470,7 @@
   "python": {
     "python_modules": 138,
     "test_files": 222,
-    "pytest_cases": 7856,
+    "pytest_cases": 7868,
     "notebooks": 91,
     "papers": 42,
     "figures": 171
