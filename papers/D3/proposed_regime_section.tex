@@ -2,6 +2,11 @@
 %% Written in the corrected normalisation G = 6 pi alpha/(N_f Lambda^2) for N_f Dirac fields (PR 487).
 %% Integrate only together with the matching change of eq:sakharov-closed-form and eq:g-n-emerg,
 %% and after EvaporationCutoffTerm (PR 531) is on main.
+%% New bibliography entry needed (register and cache the source first):
+%% \bibitem{Fursaev1995} D.~V. Fursaev, Temperature and entropy of a quantum black hole and
+%%   conformal anomaly, Phys. Rev. D \textbf{51}, 5352 (1995), arXiv:hep-th/9412161.
+%% Fursaev (preprint p. 8) says Lousto and Sanchez, Phys. Lett. B 212, 411 (1988), already
+%% mention a temperature maximum. Read that paper before saying who was first.
 
 \section{The critical mass and the one-loop temperature law}
 \label{sec:regime}
@@ -70,8 +75,6 @@ Loops of massless fields add a logarithm to the entropy of a Schwarzschild hole,
 $S = 4\pi G M^2 + C\ln M$. For $n_S$ minimally coupled real scalars, $n_F$ Dirac
 fields and one graviton loop, $C = (2n_S + 7n_F + 424)/90$, the last term being
 the graviton's (\cite{Sen2013Schwarzschild}, Eqs.~(1.2) and (1.4)).
-% TODO: cite Fursaev, Phys. Rev. D 51, 5352 (hep-th/9412161), for priority on this
-% temperature law and its maximum, once the full text is cached and read.
 Here $S(M)$ counts the states of all angular momenta per unit interval of the
 mass $M$ of the hole, with the thermal gas around it subtracted
 (\cite{Sen2013Schwarzschild}, Eq.~(1.3) and App.~B).
@@ -86,7 +89,10 @@ T \;=\; \frac{\Lambda_{\mathrm{UV}}}{4\pi}\,\frac{1}{x}
 \zeta \;=\; \frac{C\,G_N^{\mathrm{emerg}}\Lambda_{\mathrm{UV}}^2}{12\pi}\,,
 \end{equation}
 whose leading term is Hawking's $1/(8\pi G_N^{\mathrm{emerg}}
-M)$~\cite{Hawking1975}. The law describes a hole in equilibrium with thermal
+M)$~\cite{Hawking1975}. The law is Fursaev's (\cite{Fursaev1995}, Eq.~(24)), who
+obtains it with $M$ the total energy of the hole and its radiation and notes both
+that it has a maximum and that one loop is not reliable there. What is added here
+is its evaluation at the induced coupling and at $M_c$. The law describes a hole in equilibrium with thermal
 radiation, and we apply it to slow mass loss; the state of an evaporating hole
 is not treated separately. The entropy logarithm is an input here. It is not the state-count logarithm of
 \S\ref{sec:entropy}, which refers to rotational singlets. In that ensemble the
@@ -125,8 +131,20 @@ and the maxima sit at $0.32\,M_c$ and $0.42\,M_c$
 one third, where a first-order law is not reliable, so we draw no conclusion
 from them.
 
+\paragraph{Dependence on how the first-order result is written.}
+The value $2/9$ belongs to the form \eqref{eq:first-order-temperature}. Two other
+forms agree with it to first order in $\zeta$. Expanding the inverse temperature
+instead (\cite{Fursaev1995}, Eq.~(23)) gives $x/(x^2 + 6\zeta)$, which is
+decreasing for $x^2 \ge 6\zeta$, so that heating down to $M_c$ requires only
+$\zeta \le 2/3$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}beta\lb{}Form\lb{}Temp\_\lb{}lt\_\lb{}of\_\lb{}lt}).
+Expanding the mass in the temperature gives the first law of
+\eqref{eq:two-completions}, which has no maximum at all. The condition
+$\zeta \le 2/9$ therefore suffices in all three forms. Where it fails, the
+first-order result no longer decides the question.
+
 \paragraph{Limits.}
-The conclusion fails outside the following ranges.
+The bound $\zeta \le 2/9$ holds only in the following ranges.
 \begin{itemize}
 \item \emph{Coupling.} It requires $\alpha_{\mathrm{ADW}} \le 10$ for scalars
 (\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}scalar\_\lb{}iff})
