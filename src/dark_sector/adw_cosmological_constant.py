@@ -200,10 +200,9 @@ def quartic_CW_critical_point(A: float, B: float) -> tuple[float, float]:
     For `V_CW(C) = -A·C² + B·C⁴` with A, B > 0, returns the pair
     (C₀, V_eff(C₀)) where C₀² = A/(2B) and V_eff(C₀) = -A²/(4B).
 
-    Algebraic backbone of the ADW effective-potential minimum;
-    the specific ADW identity `V_eff(C₀) = -Λ⁴/(4e)` at
-    `C₀ = Λ·e^(-1/4)` requires fitting the full one-loop
-    logarithmic potential to this quartic form, which is deferred.
+    The tetrad mean-field potential has a logarithm in place of the constant
+    `B`. Its minimum is proved in `ADWEffectivePotential.lean` and computed by
+    `src/adw/gap_equation.py`.
 
     Lean: ``CosmologicalConstant.quartic_CW_critical_point``.
     """
