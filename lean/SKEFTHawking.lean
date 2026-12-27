@@ -5542,6 +5542,9 @@ import SKEFTHawking.PinEnhancementTorsor
 -- relation (arXiv:2311.05674 eq. 87) on `Z4Quadratic` forms gives the T, CS and CCZ exponents, with
 -- the gate written in the Clifford+T matrices of FKLW/RossSelinger.
 import SKEFTHawking.BrownPumpGate
+-- The same gate exponent for a pump carried around a torus-bundle seam: an odd number of eighths
+-- exactly when the dual order-two class has self-linking 1/2.
+import SKEFTHawking.TorusBundlePump
 -- Phase 5q.H — the blueprint's [G2]/[Q1] MEMBRANE INDEX `D·F + O(D) + d(C)`, constructed from
 -- geometric data rather than declared as a field: the ambient Freedman-Kirby membrane, its three
 -- summands as computed quantities, and the pin-minus class extracted from the index.
