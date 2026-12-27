@@ -3074,7 +3074,7 @@ CITATION_REGISTRY = {
                  'verified (Phase 6e Wave 5 SHIPPED 2026-04-28). Registry '
                  'entry created during Wave 6 to satisfy Gate 1 '
                  'CitationIntegrity for paper43 references to the Wave-5 '
-                 '`gNMicroscopic_eq_G_N_emerg_at_quarter_alpha` cross-bridge. '
+                 '`gNMicroscopic_eq_G_N_emerg_at_half_alpha` cross-bridge. '
                  'Flag as `year: 2026, journal: in preparation` until '
                  'paper42b is submitted and a journal venue is assigned.',
     },
@@ -3471,7 +3471,8 @@ CITATION_REGISTRY = {
         'used_in': ['papers/paper23_linearized_efe/paper_draft.tex',
                     'papers/paper42b_cc_emergent/paper_draft.tex'],
         'provides': ['Sakharov-Adler one-loop coefficient: G_N = 12π/(N_f Λ²) '
-                     '(Eq. 3.3, hard-cutoff Dirac fermions)'],
+                     '(Eq. 3.3); used here with N_f counting two-component fermions or real '
+                     'scalars, a Dirac field counting twice'],
         'notes': 'Canonical induced-gravity review. Sets the 12π normalization '
                  'used as the Sakharov-Adler reference value for the ADW α_ADW '
                  'coefficient.',

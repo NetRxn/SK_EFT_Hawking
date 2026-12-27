@@ -10229,10 +10229,10 @@ def fig_a2_vs_linearized_G_N():
 
     Left panel: relative error |G_N_HK − G_N_lin| / G_N_lin as a
     function of α_ADW over [0.05, 5.0] for the GUT-anchor parameters
-    (Λ_UV, N_f) = (10¹⁶ GeV, 15). Exact zero at α_ADW = 1 (Sakharov-
-    Adler baseline); ±50 % tolerance band shaded; the natural-parameter
-    band α_ADW ∈ [0.5, 1.5] (per `GRAV_PARAMS.G_N_MATCH_TOLERANCE`)
-    sits inside the green pass region.
+    (Λ_UV, N_f) = (10¹⁶ GeV, 15). Exact zero at α_ADW = 1/2 (the Dirac
+    value against the two-component form at one count); ±50 % tolerance
+    band shaded (per `GRAV_PARAMS.G_N_MATCH_TOLERANCE`). The relative
+    error is |1/(2 α_ADW) − 1|, so the pass region is α_ADW ∈ [1/3, 1].
 
     Right panel: log-log plot of G_N(Λ_UV) at fixed N_f = 15 over the
     GRAV_PARAMS Λ_UV range [10¹⁰, 10¹⁹] GeV, with horizontal line at
@@ -10241,8 +10241,8 @@ def fig_a2_vs_linearized_G_N():
     heat-kernel calibration reproduces Sakharov's induced-gravity scale
     anchor up to the species-multiplicity prefactor.
 
-    Lean: HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov,
-          a2_matches_GNemerg_iff_alpha_ADW_quarter,
+    Lean: HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov,
+          a2_matches_GNemerg_iff_alpha_ADW_half,
           G_N_from_a2_at_GUT_inverse,
           G_N_from_a2_inverse_at_GUT_below_planck_squared.
     Source: Vassilevich Phys. Rep. 388, 279 (2003) Eq. (4.38);
@@ -10308,6 +10308,20 @@ def fig_a2_vs_linearized_G_N():
         type="line",
         x0=1.0, x1=1.0, y0=0, y1=1.05,
         line=dict(color=COLORS["amber"], width=1.5, dash="dot"),
+        row=1, col=1,
+    )
+    fig.add_shape(
+        type="line",
+        x0=0.5, x1=0.5, y0=0, y1=1.05,
+        line=dict(color=COLORS["steel_blue"], width=1.5, dash="dot"),
+        row=1, col=1,
+    )
+    fig.add_annotation(
+        x=0.5, y=0.2,
+        text="α_ADW = 1/2<br>exact match",
+        showarrow=False,
+        font=dict(size=10, color=COLORS["steel_blue"]),
+        xanchor="right",
         row=1, col=1,
     )
     fig.add_annotation(
