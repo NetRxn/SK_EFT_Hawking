@@ -20,8 +20,8 @@ A named hypothesis is useful only if some data satisfy it, some data violate it,
 its name says. This module proves these facts for hypotheses that papers use, where the defining
 modules do not already have them.
 
-* **Weaker than described.** `H_MR_FromADWSubstrate_BCS_LNV` has a free coupling for each
-  generation, so it only bounds the masses (`MajoranaRung.MR_BCS_form_iff`).
+* **Empty without its input.** `H_MR_FromPairingGap` fixes the heavy masses if the couplings are known. Every
+  set of masses has couplings that produce it (`MajoranaRung.exists_pairing_couplings`).
 * **False at the model's own benchmark.** `H_KLRS_SM_Crossover` fails for `smBenchmarkParams`
   (`klrs_fails_at_benchmark`). It is a condition on one leading-order coefficient, and the Higgs
   mass does not occur in it. `EWBaryogenesisChiralityWall.H_LatticeEndpoint` states the lattice
@@ -31,8 +31,8 @@ modules do not already have them.
   (`exists_indexing_not_cancels`). `H_RegimePartition` constrains a number that is not tied to the
   black hole (`exists_regimePartition`). `H_VacuumStableUnderRG` has a free lower bound and holds for
   every parameter set (`vacuumStable_self`).
-* **Only a bound.** `H_MR_FromSMGGap` says that the masses are at most the cutoff
-  (`MR_smg_form_iff`).
+* **Only a bound.** `H_GapFromSMG` says that the gaps are positive and at most the SMG scale
+  (`MajoranaRungSMG.gapFromSMG_iff`).
 * **One equation.** For positive parameters and nonzero density, the matching hypothesis of the
   nonlinear field equations holds exactly at `α = 1` (`nonlinearEFE_iff`). The Einstein-Cartan
   hypothesis implies `α = 1` (`einsteinCartan_alpha_eq_one`) and also needs the torsion bound, which
@@ -49,19 +49,15 @@ open Real
 
 open MajoranaRung
 
-/-- One coupling for all generations makes the three masses equal, so the hypothesis has one for
-    each. -/
-theorem masses_eq_of_shared_coupling {m : MajoranaRungData} {Λ g : ℝ}
-    (h : ∀ i, m.M_R i = Λ * exp (-1 / (2 * (g - 1)))) (i j : Fin 3) : m.M_R i = m.M_R j := by
-  rw [h i, h j]
+/-- One coupling for all generations makes the three masses equal. -/
+theorem masses_eq_of_shared_coupling {m : MajoranaRungData} {Λ N g : ℝ} (hΛ : 0 < Λ) (hN : 0 < N)
+    (hg : 0 < g) (h : H_MR_FromPairingGap m Λ N fun _ => g) (i j : Fin 3) : m.M_R i = m.M_R j :=
+  LeptonNumberPairing.mass_unique hΛ hN hg (m.M_R_pos i) (m.M_R_pos j) (h i) (h j)
 
-/-- The hypothesis is satisfiable with three different masses. -/
-theorem exists_mr_bcs : ∃ m : MajoranaRungData, H_MR_FromADWSubstrate_BCS_LNV m 4 1 ∧
-    Function.Injective m.M_R := by
-  refine ⟨⟨fun i => (i : ℝ) + 1, fun i => by positivity⟩,
-    (MR_BCS_form_iff (by norm_num)).2 ⟨one_ne_zero, fun i => ?_⟩, fun i j h => ?_⟩
-  · fin_cases i <;> norm_num
-  · exact Fin.ext (by exact_mod_cast add_right_cancel h)
+/-- The hypothesis fails at the critical coupling. -/
+theorem not_pairing_at_critical (m : MajoranaRungData) {Λ N : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) :
+    ¬ H_MR_FromPairingGap m Λ N fun _ => ADWMechanism.critical_coupling Λ N := fun h =>
+  lt_irrefl _ (critical_lt_of_pairing hΛ hN (fun _ => ADWMechanism.critical_coupling_pos hΛ hN) h 0)
 
 /-! ## Neutrino mixing -/
 
@@ -198,13 +194,6 @@ theorem nonempty_hasSpectralGap (α : Type*) : Nonempty (HasSpectralGap α) :=
   ⟨⟨1, one_pos, 1, rfl, 1, one_pos, le_rfl⟩⟩
 
 /-! ## Further hypotheses that papers name -/
-
-/-- The mass hypothesis of the symmetric-mass-generation form says only that the masses are at most the
-    cutoff. -/
-theorem MR_smg_form_iff {m : MajoranaRungData} {Λ : ℝ} (hΛ : 0 < Λ) :
-    MajoranaRungSMG.H_MR_FromSMGGap m Λ ↔ ∀ i, m.M_R i ≤ Λ :=
-  ⟨MajoranaRungSMG.M_R_le_substrate_under_SMG_form m Λ hΛ, fun h i =>
-    ⟨m.M_R i / Λ, div_pos (m.M_R_pos i) hΛ, (div_le_one hΛ).2 (h i), by field_simp⟩⟩
 
 /-- The lower bound in the vacuum-stability hypothesis is a free number, not the result of a running
     coupling, so every parameter set satisfies the hypothesis with its own coupling. -/

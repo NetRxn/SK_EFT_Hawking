@@ -7827,11 +7827,9 @@ def majorana_rung_z16_compatibility_index(n_nu_r):
 # Phase 5z Wave 4: Symmetric-Mass-Generation route to the Majorana rung
 #                  (MajoranaRungSMG.lean)
 # ════════════════════════════════════════════════════════════════════
-# Parallel substrate-bridge to the Wave 2 BCS-exponential form, anchored
-# in Hasenfratz-Witzel SU(3) N_f=8 lattice SMG evidence (arXiv:2412.10322
-# + 2511.22678). SMG gaps fermions WITHOUT requiring lepton-number
-# violation, structurally bypassing the Wave 2a no-go theorem
-# `lepton_number_symmetry_obstructs_BCS_form`. Substrate-specific c_SMG
+# Symmetric gap of the right-handed neutrinos, anchored in Hasenfratz-Witzel
+# SU(3) N_f=8 lattice SMG evidence (arXiv:2412.10322 + 2511.22678). SMG gaps fermions without breaking the symmetry, so the
+# gap is not a Majorana mass (LeptonNumberPairing). Substrate-specific c_SMG
 # closed form is OPEN-W4-1 (Lit-Search/Tasks/Phase5z_W4_smg_substrate_phase_diagram.md).
 # ════════════════════════════════════════════════════════════════════
 
@@ -7883,23 +7881,20 @@ def smg_gap_substrate(lambda_uv_gev, c_smg=1.0e-7):
 
 
 def m_r_smg_from_gap(lambda_smg_gev, c_i=1.0):
-    """Per-generation Majorana mass M_R from SMG gap scale Λ_SMG.
+    """Symmetric gap of one generation of right-handed neutrinos.
 
-        M_R_i = c_i · Λ_SMG,    c_i ∈ (0, 1]
+        gap_i = c_i · Λ_SMG,    c_i ∈ (0, 1]
 
-    The c_i ∈ (0, 1] generation-dependent weighting reflects that the
-    SMG-induced Majorana scale is bounded above by Λ_SMG (the gap
-    saturates at c_i = 1) and may be suppressed for lighter generations.
+    The gap is at most Λ_SMG, reached at c_i = 1.
     Substrate-specific c_i are OPEN-W4-2; default c_i = 1 returns the
     saturated upper-edge value.
 
-    Crucially: this formula does NOT require lepton-number violation as
-    input — SMG gaps fermions through composite-fermion condensates that
-    are SM-symmetric (Razamat-Tong 2021, Catterall 2024). This is the
-    structural bypass of the Wave 2 BCS L-symmetry obstruction theorem
-    `lepton_number_symmetry_obstructs_BCS_form`.
+    The gap is not a Majorana mass. A phase that keeps lepton number or its
+    ℤ₄ subgroup has no Majorana condensate
+    (`LeptonNumberPairing.expectation_eq_zero_of_odd`), so the result must
+    not be used as M_R in the seesaw formula.
 
-    Lean: MajoranaRungSMG.H_MR_FromSMGGap
+    Lean: MajoranaRungSMG.H_GapFromSMG
     Aristotle: pending
     Source: Razamat & Tong, PRX 11:011063 (2021); Catterall, SciPost Phys.
         16:108 (2024); Hasenfratz & Witzel, arXiv:2412.10322 (2024).

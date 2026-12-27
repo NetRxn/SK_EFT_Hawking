@@ -275353,7 +275353,7 @@
       "dependent_theorems": []
     },
     {
-      "id": "hyp:H_MR_FromADWSubstrate_BCS_LNV",
+      "id": "hyp:H_MR_FromPairingGap",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "PLANNED",
       "tier": "discharge_future",
@@ -275364,7 +275364,7 @@
       "dependent_theorems": []
     },
     {
-      "id": "hyp:H_MR_FromSMGGap",
+      "id": "hyp:H_GapFromSMG",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "PLANNED",
       "tier": "discharge_future",
@@ -276125,6 +276125,14 @@
       "is_apex": false
     },
     {
+      "id": "hyp:H_GapFromSMG",
+      "frontier_impact": 0,
+      "status": "PLANNED",
+      "tier": "discharge_future",
+      "eliminability": "hard",
+      "is_apex": false
+    },
+    {
       "id": "hyp:H_HSCovariantBosonisation",
       "frontier_impact": 0,
       "status": "STATED",
@@ -276141,15 +276149,7 @@
       "is_apex": false
     },
     {
-      "id": "hyp:H_MR_FromADWSubstrate_BCS_LNV",
-      "frontier_impact": 0,
-      "status": "PLANNED",
-      "tier": "discharge_future",
-      "eliminability": "hard",
-      "is_apex": false
-    },
-    {
-      "id": "hyp:H_MR_FromSMGGap",
+      "id": "hyp:H_MR_FromPairingGap",
       "frontier_impact": 0,
       "status": "PLANNED",
       "tier": "discharge_future",
@@ -283033,8 +283033,8 @@
       "apex_count": 0,
       "node_ids": [
         "hyp:H_DESICompatibility",
-        "hyp:H_MR_FromADWSubstrate_BCS_LNV",
-        "hyp:H_MR_FromSMGGap",
+        "hyp:H_GapFromSMG",
+        "hyp:H_MR_FromPairingGap",
         "hyp:H_ScalarChannelIsTetradBifurcationOutput",
         "hyp:H_SubstrateNearSMGFixedPoint",
         "hyp:H_VestigialRelicCarriesZ16Charge",

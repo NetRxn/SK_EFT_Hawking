@@ -4179,19 +4179,20 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'source': 'Wan–Wang ℤ₁₆ classification.', 'risk': 'Tracked anomaly-cancellation hypothesis; parallel to the CenterFunctor center-functor Props.',
         'circularity_note': 'None.', 'prose': 'Mixed-charge hidden-sector anomaly cancellation under the Wan-Wang ℤ₁₆⊕ℤ₄ scheme.',
     },
-    'H_MR_FromADWSubstrate_BCS_LNV': {
-        'statement': 'Each heavy Majorana mass has the BCS-exponential form with its own supercritical coupling G_M > 1, and lepton number is violated (G_LV ≠ 0). The couplings are free, so for Λ_ADW > 0 this holds exactly when G_LV ≠ 0 and every M_R i < Λ_ADW (MR_BCS_form_iff).',
+    'H_MR_FromPairingGap': {
+        'statement': 'Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. This fixes each mass from its coupling (MR_pairing_iff). Every set of masses has couplings that produce it (exists_pairing_couplings).',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRung',
-        'source': 'WAVE2-OPEN-1b; projected Majorana-channel NJL gap equation.', 'risk': 'Conditional on explicit substrate-L violation; tracked.',
-        'circularity_note': 'None.', 'prose': 'BCS M_R form for the Majorana rung, gated on lepton-number violation.',
+        'elimination_path': 'Compute the coupling of the ν_R pairing channel for each generation from the microscopic interaction.',
+        'source': 'Gap equation of TetradGapEquation in the ν_R pairing channel; symmetry conditions in LeptonNumberPairing.', 'risk': 'Predicts no mass until the three couplings are computed.',
+        'circularity_note': 'None.', 'prose': 'The heavy Majorana masses come from pairing that breaks lepton number spontaneously.',
     },
-    'H_MR_FromSMGGap': {
-        'statement': 'The per-generation Majorana mass M_R i arises from the substrate SMG gap scale via M_R i = c_i · Λ_SMG for c_i ∈ (0,1] (no lepton-number-violation precondition).',
+    'H_GapFromSMG': {
+        'statement': 'Each generation of right-handed neutrinos has a symmetric gap c_i · Λ_SMG with c_i ∈ (0,1]. For Λ_SMG > 0 this says that each gap is positive and at most Λ_SMG (gapFromSMG_iff). The gap is not a Majorana mass.',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRungSMG',
-        'source': 'WAVE4-OPEN-2; substrate SMG gap.', 'risk': 'Tracked seesaw-scale hypothesis.',
-        'circularity_note': 'None.', 'prose': 'M_R from the SMG gap scale; the unconditional companion to H_MR_FromADWSubstrate_BCS_LNV.',
+        'source': 'Symmetric mass generation.', 'risk': 'A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses.',
+        'circularity_note': 'None.', 'prose': 'The size of the symmetric gap of the right-handed neutrinos.',
     },
     'H_SubstrateNearSMGFixedPoint': {
         'statement': 'The substrate parameters sit in the seesaw-restricted SMG window AND Λ_SMG = c_SMG·Λ_UV with c_SMG ∈ [10⁻¹⁰, 10⁻⁴] (NJL-derived band).',

@@ -2,6 +2,7 @@ import SKEFTHawking.Basic
 import SKEFTHawking.Z16AnomalyComputation
 import SKEFTHawking.HiddenSectorClassification
 import SKEFTHawking.SMFermionData
+import SKEFTHawking.LeptonNumberPairing
 import Mathlib
 
 /-!
@@ -26,8 +27,9 @@ The three core identifications:
 
 2. **Type-I seesaw m_ν = y² v² / M_R.** Algebraic positivity, monotonicity,
    and zero-iff-Yukawa-vanishes follow directly from the seesaw relation as
-   stated. The substrate-bridge `M_R = Λ_ADW` is *not* derived in any
-   primary source; encoded as a tracked hypothesis (WAVE2-OPEN-1).
+   stated. The substrate does not supply `M_R` here. `H_MR_FromPairingGap`
+   states the gap equation that pairing would impose, with the couplings as
+   inputs.
 
 3. **Falsifiability anchor.** The decidable predicate `IsObservedSeesawMatch`
    compares `seesawNeutrinoMass` to NuFit-6.0 m_ν data within an operational
@@ -44,15 +46,10 @@ chosen path rather than "open" — relabeled accordingly during Wave 2a:
 
 ### Load-bearing under Embedding III (Wave 2 chosen path)
 
-- **WAVE2-OPEN-1**: BCS-exponential substrate bridge for `M_R`,
-  conditional on lepton-number violation (Antusch-Kersten-Lindner-
-  Ratz Nucl. Phys. B 658 (2003) 203, hep-ph/0211385). Wave 2b
-  encoded as the canonical strong-form predicate
-  `H_MR_FromADWSubstrate_BCS_LNV` with the L-symmetry obstruction
-  theorem `lepton_number_symmetry_obstructs_BCS_form`. The Wave 2a
-  channel-projection deep-research return (delivered 2026-04-25)
-  confirmed that no primary source closes the derivation; the open
-  derivation is the substrate-level coupling `G_M`.
+- **WAVE2-OPEN-1**: the couplings of the pairing channel. Given these, the
+  masses follow from `H_MR_FromPairingGap`. No primary source computes them
+  for this substrate. The lepton-number conditions are in
+  `LeptonNumberPairing`.
 - **WAVE2-OPEN-2**: PMNS angles from substrate overlaps (especially
   `θ₂₃ ≈ π/4` from a putative substrate μ-τ symmetry). Encoded in
   `NeutrinoMixing.H_PMNSAnglesFromSubstrate_eps` as a tolerance-
@@ -104,7 +101,7 @@ not "open" under our chosen path, just not relevant.
 ## Scope lock
 
 IN SCOPE: structural Embedding III seesaw mass, ℤ₁₆-singlet-branch bridge,
-substrate-bridge tracked hypothesis, Type-I-seesaw falsifiability anchor.
+pairing hypothesis for `M_R`, Type-I-seesaw falsifiability anchor.
 
 OUT OF SCOPE (deferred to NeutrinoMixing.lean or Phase 6 follow-up): full
 PMNS phenomenology, Majorana CP phases, leptogenesis dynamics, 0νββ NME
@@ -141,12 +138,11 @@ def z16Charge (_ : SterileNeutrino) : ZMod 16 := 1
 /-! ## 2. Heavy Majorana mass — the ℤ₂-graded rung input -/
 
 /-- Microscopic data for the Majorana rung on a single generation. The heavy
-Majorana mass `M_R i` is a per-generation positive real. In Embedding III, it
-is identified with the ℤ₁₆-invariant ADW condensate scale `Λ_ADW` (not
-derived; tracked hypothesis `H_MR_FromADWSubstrate_BCS_LNV`).
+Majorana mass `M_R i` is a per-generation positive real. Its value is an input;
+`H_MR_FromPairingGap` states what pairing would require of it.
 
-The bilinear `½ M_R ν_R^T C ν_R` carries ℤ₄ charge 2, anomaly-trivial under
-the proved ℤ₁₆ structure (deep research §1.2).
+The bilinear `½ M_R ν_R^T C ν_R` carries ℤ₄ charge 2, so a nonzero mass breaks ℤ₄
+to fermion parity.
 
 Parameters:
 - `M_R : Fin 3 → ℝ` — heavy Majorana mass per generation.
@@ -162,179 +158,63 @@ structure MajoranaRungData where
 theorem majoranaBilinear_nontrivial (m : MajoranaRungData) (i : Fin 3) :
     0 < m.M_R i := m.M_R_pos i
 
-/-! ## 3. WAVE2-OPEN-1: substrate-bridge tracked hypothesis (BCS-exponential strong form)
+/-! ## 3. Lepton number and the pairing hypothesis for `M_R`
 
-The Wave 2a deep-research return on channel projection of the gap equation
-(see `Lit-Search/Phase-5z/Phase 5z Wave 2a — Majorana-Channel Projection of
-the Tetrad Gap Equation.md`, verdict 2026-04-25, ~90% confidence) confirms
-that no primary source closes `Λ_ADW → M_R`, but surfaces a clean
-**structural obstruction theorem** rooted in lepton-number symmetry.
-
-The Majorana bilinear `½ ν_R^T C ν_R` carries `ΔL = 2`. If the substrate
-preserves U(1)_L (or its discrete remnant ℤ_{4,X}), the four-fermion
-Majorana-channel coupling `G_M (ν_R^T C ν_R)(ν_R^T C ν_R)*` is forbidden
-by symmetry. Antusch-Kersten-Lindner-Ratz (Nucl. Phys. B 658 (2003)
-203, hep-ph/0211385) state this explicitly:
-
-> "We have included huge Majorana masses for the right-handed neutrinos,
->  since there is no protective symmetry"
-
-i.e. they put `M_R` in by hand because no symmetry forbids it once L is
-not gauged. The contrapositive is the obstruction: if the substrate
-preserves L, then `G_M ≡ 0` and the projected NJL/BCS gap equation has
-only the trivial solution `M_R = 0`.
-
-The qualitative form of `M_R` under explicit substrate-LNV is the
-**BCS-exponential**:
-
-```
-M_R ≈ Λ_UV · exp( −1 / (2·(G_M·N_f·Λ_UV²/(2π²) − 1)) )
-```
-
-(Antusch et al. 2003 eq. (5)–(8); structurally identical to BHL
-top-condensate Phys. Rev. D 41 (1990) 1647 eq. (2.14)). The
-**canonical hypothesis** is `H_MR_FromADWSubstrate_BCS_LNV` below; all
-downstream consumers (`Wave2OpenManifest`, falsifiability witnesses,
-paper 21 §4) bind to this strong form.
-
-Project precedent: `ScalarRungInterpretation.H_ScalarChannelIsTetradBifurcation
-Output`, `HiddenSectorMixedCharge.H_MixedChannelZ16Cancels`,
-`DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge`.
+The bilinear `½ ν_R^T C ν_R` changes lepton number by two. `LeptonNumberPairing` proves what follows.
+An explicit mass term is forbidden if lepton number is conserved. The pairing interaction is not
+forbidden. Its condensate breaks lepton number spontaneously, and a state that keeps lepton number, or
+only its `ℤ₄` subgroup, has no Majorana mass.
 -/
 
-/-- **WAVE2-OPEN-1a (Wave 2b, Stage-13 strengthened 2026-04-25)**:
-tracked predicate that the substrate Lagrangian explicitly violates
-lepton number. Parameterized over `G_LV : ℝ`, the substrate's
-ΔL = 2 four-fermion Wilson coefficient (the coupling of the
-Majorana-channel operator `(ν_R^T C ν_R)(ν_R^T C ν_R)*`). The predicate
-holds iff this coefficient is non-zero — the textbook content of
-"substrate violates U(1)_L" in the symmetry-current sense.
-
-Stage-13 history: the prior encoding `: Prop := True` was vacuous
-(Stage-13 BLOCKER 5.1, 2026-04-25 paper21 review) — `¬True`
-uninhabited, so `lepton_number_symmetry_obstructs_BCS_form` discharged
-no obstruction. Re-parameterizing over `G_LV` makes the no-go theorem
-genuinely non-vacuous: any substrate with `G_LV = 0` falsifies LNV and
-the BCS form cannot hold. The channel-projection deep research
-remains open on the *value* of `G_LV` from substrate microphysics; the
-predicate's role here is to thread that input through the module. -/
+/-- Lepton number is violated in the low-energy theory. `G_LV` is the size of a `ΔL = 2` coefficient there.
+    It can come from an explicit term or from a condensate that breaks the symmetry. -/
 def H_LeptonNumberViolated (G_LV : ℝ) : Prop := G_LV ≠ 0
 
-/-- **WAVE2-OPEN-1b (Wave 2b)**: strengthened tracked hypothesis
-encoding the BCS-exponential M_R form derived from the projected
-Majorana-channel NJL gap equation. Conditional on
-`H_LeptonNumberViolated G_LV`: without explicit substrate-L violation
-(`G_LV = 0`), the projected coupling `G_M ≡ 0` and no non-trivial M_R
-can be derived.
+/-- **The heavy masses solve the pairing gap equation.** `G i` is the coupling of generation `i`, `N` the
+    number of two-component fermions in the loop, and `Λ` the cutoff. The couplings are inputs. They are
+    not computed from the substrate. -/
+def H_MR_FromPairingGap (m : MajoranaRungData) (Λ N : ℝ) (G : Fin 3 → ℝ) : Prop :=
+  ∀ i, TetradGapEquation.gapOperator (G i) N Λ (m.M_R i) = m.M_R i
 
-Form (Antusch et al. 2003, schematically; supercriticality requires the
-dimensionless coupling exceed unity in our normalization where
-`G_c = 1`):
+/-- **What the hypothesis says.** It fixes each coupling from the mass, and so each mass from the
+    coupling. -/
+theorem MR_pairing_iff {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ) (hN : 0 < N)
+    (hG : ∀ i, 0 < G i) : H_MR_FromPairingGap m Λ N G ↔ ∀ i, G i =
+      ADWMechanism.critical_coupling Λ N /
+        (1 - ADWEffectivePotential.slope ((m.M_R i / Λ) ^ 2)) :=
+  forall_congr' fun i => LeptonNumberPairing.gap_iff_coupling hΛ hN (hG i) (m.M_R_pos i)
 
-  ∀ i, ∃ G_M > 1, M_R i = Λ_ADW · exp( −1 / (2·(G_M − 1)) )
+/-- Every coupling is above the critical one. At or below it the gap equation has no positive mass. -/
+theorem critical_lt_of_pairing {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
+    (hN : 0 < N) (hG : ∀ i, 0 < G i) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
+    ADWMechanism.critical_coupling Λ N < G i := by
+  rw [(MR_pairing_iff hΛ hN hG).1 h i]
+  exact LeptonNumberPairing.critical_lt_coupling hΛ hN (m.M_R_pos i)
 
-Each generation has its own coupling. One coupling for all of them would make the three masses
-equal. The couplings are not computed from the substrate, so for `Λ_ADW > 0` the hypothesis holds
-exactly when `G_LV ≠ 0` and every mass lies below `Λ_ADW` (`MR_BCS_form_iff`).
+/-- **Without the couplings the hypothesis predicts nothing.** Every set of three masses has couplings that
+    produce it. -/
+theorem exists_pairing_couplings (m : MajoranaRungData) {Λ N : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) :
+    ∃ G : Fin 3 → ℝ, (∀ i, ADWMechanism.critical_coupling Λ N < G i) ∧
+      H_MR_FromPairingGap m Λ N G := by
+  have hc := ADWMechanism.critical_coupling_pos hΛ hN
+  have h i := LeptonNumberPairing.critical_lt_coupling hΛ hN (m.M_R_pos i)
+  exact ⟨fun i => ADWMechanism.critical_coupling Λ N /
+      (1 - ADWEffectivePotential.slope ((m.M_R i / Λ) ^ 2)), h,
+    (MR_pairing_iff hΛ hN fun i => hc.trans (h i)).2 fun _ => rfl⟩
 
-The `G_M > 1` precondition encodes supercriticality; below it,
-`M_R = 0`. The exponential factor is the BCS dimensional-transmutation
-suppression characteristic of NJL-type gap equations. The `G_LV`
-parameter threads the substrate L-violation coefficient through the
-hypothesis. -/
-def H_MR_FromADWSubstrate_BCS_LNV
-    (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) : Prop :=
-  H_LeptonNumberViolated G_LV ∧
-  ∀ i, ∃ G_M : ℝ, 1 < G_M ∧
-    m.M_R i = Λ_ADW * Real.exp (-1 / (2 * (G_M - 1)))
+/-- A mass is below the cutoff exactly when its coupling is below `G_c/(1 − log 2)`. -/
+theorem M_R_lt_cutoff_iff {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
+    (hN : 0 < N) (hG : ∀ i, 0 < G i) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
+    m.M_R i < Λ ↔ G i < ADWMechanism.critical_coupling Λ N / (1 - Real.log 2) :=
+  LeptonNumberPairing.lt_cutoff_iff hΛ hN (hG i) (m.M_R_pos i) (h i)
 
-/-- **WAVE2-OPEN-1 obstruction theorem (Wave 2b)**: if the substrate does
-NOT violate lepton number (`G_LV = 0`), the strong BCS-exponential M_R
-hypothesis cannot hold. This formalizes Antusch-Kersten-Lindner-Ratz's
-symmetry argument and is the cleanest no-go content available from the
-deep research.
-
-The symmetry chain is: `¬ H_LeptonNumberViolated G_LV` ⇒ no four-fermion
-Majorana coupling at the substrate scale ⇒ projected gap equation has
-only trivial solution ⇒ `H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV`
-cannot be satisfied.
-
-Stage-13 strengthening (2026-04-25): under the strengthened
-`H_LeptonNumberViolated G_LV := G_LV ≠ 0`, this theorem now has
-genuine content — every `G_LV = 0` substrate falsifies the strong
-form. -/
-theorem lepton_number_symmetry_obstructs_BCS_form
-    (m : MajoranaRungData) (Λ_ADW G_LV : ℝ)
-    (h_no_LNV : ¬ H_LeptonNumberViolated G_LV) :
-    ¬ H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV := by
-  intro ⟨h_LNV, _⟩
-  exact h_no_LNV h_LNV
-
-/-- Direct corollary: a substrate with `G_LV = 0` can never satisfy the
-strong BCS-exponential M_R form. The non-vacuous instance of the no-go
-theorem at the obstruction-archetype point. -/
-theorem L_conserving_substrate_obstructs_BCS_form
-    (m : MajoranaRungData) (Λ_ADW : ℝ) :
-    ¬ H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW 0 :=
-  lepton_number_symmetry_obstructs_BCS_form m Λ_ADW 0
-    (by unfold H_LeptonNumberViolated; simp)
-
-/-- **Wave 2b refinement chain**: the strong BCS-exponential hypothesis
-implies that `M_R i` is positive for all generations, since the
-exponential of any real is positive and `Λ_ADW > 0` is required for the
-hypothesis to be physically meaningful. This is the strong-form positivity
-content that follows from the substrate bridge. -/
-theorem M_R_pos_under_BCS_form
-    (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) (h_pos : 0 < Λ_ADW)
-    (h_strong : H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV) :
-    ∀ i, 0 < m.M_R i := by
-  intro i
-  obtain ⟨G_M, _hG_M, h_eq⟩ := h_strong.2 i
-  rw [h_eq]
-  exact mul_pos h_pos (Real.exp_pos _)
-
-/-- **Wave 2b**: under the strong BCS-exponential form, `M_R i` is
-*strictly less than* `Λ_ADW` (the BCS exponential is bounded above by 1).
-This shows that the substrate scale strictly dominates the Majorana
-scale — the qualitative content of dimensional transmutation, and the
-strong-form upper-bound theorem replacing the deleted weak-form linear
-upper bound. -/
-theorem M_R_lt_substrate_under_BCS_form
-    (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) (h_pos : 0 < Λ_ADW)
-    (h_strong : H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV) :
-    ∀ i, m.M_R i < Λ_ADW := by
-  intro i
-  obtain ⟨G_M, hG_M, h_eq⟩ := h_strong.2 i
-  rw [h_eq]
-  -- exp(-1/(2(G_M-1))) < 1 since the exponent is strictly negative
-  have h_denom_pos : 0 < 2 * (G_M - 1) := by linarith
-  have h_arg_neg : -1 / (2 * (G_M - 1)) < 0 :=
-    div_neg_of_neg_of_pos (by linarith) h_denom_pos
-  have h_exp_lt_one : Real.exp (-1 / (2 * (G_M - 1))) < 1 := by
-    have := Real.exp_lt_one_iff.mpr h_arg_neg
-    exact this
-  nlinarith [Real.exp_pos (-1 / (2 * (G_M - 1))), h_exp_lt_one, h_pos]
-
-/-- **What the BCS form assumes.** The couplings are free, so the form says that lepton number is
-violated and that each mass is below the scale, and nothing more. A prediction for `M_R` needs the
-couplings from the substrate. -/
-theorem MR_BCS_form_iff {m : MajoranaRungData} {Λ_ADW G_LV : ℝ} (h_pos : 0 < Λ_ADW) :
-    H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV ↔ G_LV ≠ 0 ∧ ∀ i, m.M_R i < Λ_ADW := by
-  refine ⟨fun h => ⟨h.1, M_R_lt_substrate_under_BCS_form m Λ_ADW G_LV h_pos h⟩,
-    fun h => ⟨h.1, fun i => ?_⟩⟩
-  have hr : 0 < m.M_R i / Λ_ADW := div_pos (m.M_R_pos i) h_pos
-  have hl : Real.log (m.M_R i / Λ_ADW) < 0 := Real.log_neg hr ((div_lt_one h_pos).2 (h.2 i))
-  refine ⟨1 - 1 / (2 * Real.log (m.M_R i / Λ_ADW)), ?_, ?_⟩
-  · have : 1 / (2 * Real.log (m.M_R i / Λ_ADW)) < 0 := one_div_neg.2 (by linarith)
-    linarith
-  · have : -1 / (2 * (1 - 1 / (2 * Real.log (m.M_R i / Λ_ADW)) - 1)) =
-        Real.log (m.M_R i / Λ_ADW) := by
-      generalize Real.log (m.M_R i / Λ_ADW) = l at hl
-      have := hl.ne
-      field_simp
-      ring
-    rw [this, Real.exp_log hr]
-    field_simp
+/-- The exponential `Λ·exp(−1/(2(G/G_c − 1)))` is smaller than the mass, so it does not solve the gap
+    equation. -/
+theorem exponential_lt_M_R {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
+    (hN : 0 < N) (hG : ∀ i, 0 < G i) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
+    Λ * Real.exp (-1 / (2 * (G i / ADWMechanism.critical_coupling Λ N - 1))) < m.M_R i :=
+  LeptonNumberPairing.exponential_lt_gap hΛ hN (critical_lt_of_pairing hΛ hN hG h i)
+    (m.M_R_pos i) (h i)
 
 /-! ## 4. Type-I seesaw mass formula -/
 
@@ -487,91 +367,6 @@ theorem not_isObservedSeesawMatch_of_M_R_too_large
   have h1 : seesawNeutrinoMass m y v i - m_nu_obs ≤ -(tol * m_nu_obs) := by
     have : (1 - tol) * m_nu_obs - m_nu_obs = -(tol * m_nu_obs) := by ring
     linarith
-  linarith
-
-/-! ## 7. Wave-2 open-problem manifest
-
-Surface the load-bearing-under-Embedding-III WAVE2-OPEN derivations as an
-explicit `Prop`-conjunction so downstream consumers can pattern-match on
-which open derivations they inherit. Promotes the prior
-`True := trivial` placeholder to genuine content (item 5 of the Wave 2a
-accuracy round, 2026-04-27).
-
-The manifest is *parameterized* over the relevant data so it isn't a
-trivial-true marker. Only the three load-bearing-under-Embedding-III
-flags appear:
-
-  - WAVE2-OPEN-1: `H_MR_FromADWSubstrate_BCS_LNV` — strong BCS-exponential
-    substrate-bridge for `M_R` (load-bearing under Embedding III, with the
-    lepton-number-violation precondition explicit per Wave 2b).
-  - WAVE2-OPEN-2: `NeutrinoMixing.H_PMNSAnglesFromSubstrate_eps` — PMNS
-    angles from substrate symmetries (encoded in `NeutrinoMixing.lean` to
-    avoid a circular import here; surfaced via this marker by name only).
-  - WAVE2-OPEN-5: ν_R-as-substrate-bound-state IR-equivalence between
-    Embeddings I and III. Closed quantitatively in
-    `MajoranaRungDecoupling.lean` via the AC bound; surfaced via name only.
-
-The original WAVE2-OPEN-3 (Majorana phases from composite ops) and
-WAVE2-OPEN-4 (m_ββ from single condensate) are Embedding-II-only and were
-**relabeled OUT-OF-SCOPE under Embedding III** during the Wave 2a accuracy
-round. They do NOT appear in this manifest — their absence is the formal
-encoding of the scope decision. See the file header for the full taxonomy.
--/
-
-/-- Wave 2b strong-form manifest: the load-bearing OPEN flags for
-Embedding III are exactly OPEN-1 (substrate-bridge for `M_R`,
-parameterized as `H_MR_FromADWSubstrate_BCS_LNV` per the Wave 2b
-strengthening) and OPEN-5 (Embedding-I-vs-III IR-equivalence,
-parameterized as the existence of a positive substrate scale `Λ_ADW`).
-OPEN-3 and OPEN-4 are Embedding-II-only and are explicitly out-of-scope
-under Embedding III; their absence from this conjunction is the formal
-encoding of that scope decision. -/
-def Wave2OpenManifest (m : MajoranaRungData) : Prop :=
-  -- OPEN-1 is non-vacuous parametric: there exist a substrate scale
-  -- `Λ_ADW > 0` and an L-violation coefficient `G_LV ≠ 0` for which the
-  -- strong BCS-exponential substrate-bridge holds. (The substrate
-  -- physics determining the LNV-conditioned coupling G_M is open; see
-  -- Wave 2a channel-projection deep research delivered 2026-04-25.)
-  (∃ Λ_ADW G_LV : ℝ, 0 < Λ_ADW ∧
-      H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV) ∧
-  -- OPEN-5 is non-vacuous parametric: the substrate scale is positive
-  -- (the decoupling regime requires E ≪ Λ_ADW; positivity is the minimum
-  -- non-trivial content surfaced here).
-  (∃ Λ_ADW : ℝ, 0 < Λ_ADW)
-
-/-- The Wave 2 open-problem manifest is consistent — there exist
-`MajoranaRungData` satisfying both load-bearing open hypotheses under
-the Wave 2b strong form. The proof constructs `M_R i = exp(-1/(2·1)) = exp(-1/2)`
-(with `G_M = 2`, supercritical above `G_c = 1`), `Λ_ADW = 1`, and a
-non-zero L-violation coefficient `G_LV = 1`, satisfying the
-BCS-exponential equality at every generation. This shows the strong
-manifest is non-vacuous; it does NOT close the underlying derivations
-(which remain open per the deep-research returns). -/
-theorem wave2_open_manifest_consistent :
-    ∃ m : MajoranaRungData, Wave2OpenManifest m := by
-  -- Use M_R i = exp(-1/2) for all i, Λ_ADW = 1, G_LV = 1, G_M = 2 → exponent = -1/2
-  refine ⟨⟨fun _ => Real.exp (-1 / 2), fun _ => Real.exp_pos _⟩, ?_, ?_⟩
-  · -- OPEN-1: take Λ_ADW = 1, G_LV = 1 (L-violating), G_M = 2 (supercritical)
-    refine ⟨1, 1, one_pos, ?_, fun i => ⟨2, by norm_num, ?_⟩⟩
-    · -- H_LeptonNumberViolated 1 := (1 ≠ 0)
-      unfold H_LeptonNumberViolated; norm_num
-    · simp only
-      ring_nf
-  · -- OPEN-5: take Λ_ADW = 1
-    exact ⟨1, one_pos⟩
-
-/-- **WAVE2-OPEN-1 falsifiability witness**: a `MajoranaRungData` with
-`M_R i ≥ Λ_ADW` rules out the strong BCS-exponential substrate hypothesis
-at *any* L-violation coefficient. Direct contrapositive of
-`M_R_lt_substrate_under_BCS_form`: the BCS exponential is strictly
-bounded above by 1, hence `M_R < Λ_ADW` always under the strong form;
-any data with `M_R ≥ Λ_ADW` falsifies it. -/
-theorem strong_BCS_excludes_substrate_dominant_M_R
-    (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) (h_pos : 0 < Λ_ADW) (i : Fin 3)
-    (h_dominant : Λ_ADW ≤ m.M_R i) :
-    ¬ H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV := by
-  intro h_strong
-  have h_lt := M_R_lt_substrate_under_BCS_form m Λ_ADW G_LV h_pos h_strong i
   linarith
 
 end SKEFTHawking.MajoranaRung
