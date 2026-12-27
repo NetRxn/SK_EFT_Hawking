@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-27T04:10:44.623141",
+  "generated": "2026-12-27T04:15:53.659170",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 57658,
-    "theorems_total": 32387,
-    "theorems_substantive": 32361,
+    "total_declarations": 57670,
+    "theorems_total": 32396,
+    "theorems_substantive": 32370,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 32294,
+    "theorems_kernel_substantive": 32303,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2580,
+    "modules": 2581,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -976,6 +976,7 @@
       "SKEFTHawking.KibbleZurekUnruh",
       "SKEFTHawking.KineticEssentialSelfAdjoint",
       "SKEFTHawking.KineticSobolevDomain",
+      "SKEFTHawking.KineticTetradPotential",
       "SKEFTHawking.KitaevSixteenFold",
       "SKEFTHawking.KroneckerRedCompat",
       "SKEFTHawking.KspExt",
@@ -2598,7 +2599,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17203,
+    "definitions": 17206,
     "structures": 581,
     "instances": 1099,
     "inductives": 135,
