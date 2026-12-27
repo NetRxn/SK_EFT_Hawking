@@ -188,14 +188,17 @@ weight depends only on the variables its factor touches and the partition sum is
 nonzero, the normalized single-variable beliefs then equal the exact marginals.
 On any graph with a cycle there are nonnegative binary factors with positive
 partition sum, and positive initial messages, for which a normalized belief never
-converges. The forest results are classical on paper, and the oscillation extends
-a single-loop example of Mooij and Kappen to arbitrary cyclic graphs. We use the
-characterization to test a statistic built to detect the convergent regime, a
+converges. If the factors are required to be strictly positive, one cycle is
+harmless: for binary variables every normalized belief converges, for all such
+factors and initial messages, exactly when each connected component of the graph
+has at most one cycle. The convergence halves are known or follow from known
+results. We use the characterizations to test a statistic built to detect the convergent regime, a
 large-deviation rate in the density $p$ of 4-cycles. The rate equals
 $-\log(1-p)$ and vanishes exactly on 4-cycle-free graphs, but it does not detect
 the regime. It is zero for every model whose factors have distinct scopes of at most two variables.
-These include a triangle on which belief propagation can fail when factors have zeros,
-and a four-variable model on which it fails with strictly positive factors. Its
+These include the complete graph of pair couplings on
+four variables, where belief propagation can fail even with strictly positive
+factors. Its
 normalization also makes the density of a fixed motif fall with
 system size. Nothing here bounds a runtime, a bond dimension or an approximation
 error.
@@ -256,6 +259,11 @@ messages and for arbitrary real weights, and the normalized single-variable
 beliefs are then the exact marginals. On every finite graph with a cycle there is
 a choice of nonnegative factors for which some normalized belief never converges.
 
+\item The same question for strictly positive factors, with binary variables
+(Sec.~\ref{sec:positive}). Every normalized belief converges for every choice of
+factors exactly when each component has at most one cycle. Otherwise some choice
+makes a belief alternate forever between at most $1/3$ and at least $2/3$.
+
 \item A reusable engine behind the forest half: any iteration on a finite
 coordinate type whose one-round update at a coordinate reads only coordinates of
 strictly smaller rank reaches a fixed point after
@@ -279,9 +287,10 @@ four-variable model on which it fails with strictly positive ones.
 
 No theorem here states that a system is classically simulable, or that a
 quantum processor holds an advantage on it. No theorem bounds a runtime, an
-approximation error, or a bond dimension. The non-convergence theorem is a worst case over factors: it says
-nothing about a given model on a graph with cycles, and the factors it constructs
-take the value zero. Weights and messages are real, so the complex tensors of a
+approximation error, or a bond dimension. Both non-convergence theorems are worst
+cases over factors: they say nothing about a given model on a graph with cycles.
+The factors constructed for the forest theorem take the value zero, and those of
+Sec.~\ref{sec:positive} are strictly positive. Weights and messages are real, so the complex tensors of a
 quantum state are outside every statement here. The Bethe free energy is defined and given boundary and congruence
 properties; it is not shown to be stationary at belief-propagation fixed
 points.
@@ -594,7 +603,7 @@ Fix a simple cycle of the incidence graph. Each factor on it has weight one if
 its two neighbours on the cycle are in the same state and zero otherwise; every
 other factor has constant weight one. All initial messages are $(1,1)$, except
 that one directed edge of the cycle carries $(1,2)$. A cycle factor passes the
-ratio of the two entries on unchanged, and a cycle variable multiplies it by
+ratio of the entries on unchanged, and a cycle variable multiplies it by
 ratios equal to one. After $n$ sweeps the ratio $2$ has therefore moved $n$ edges
 along the cycle, whatever is attached to the cycle elsewhere. The belief at a
 cycle variable is $2/3$ when the ratio arrives from a factor and $1/2$ otherwise
@@ -650,6 +659,51 @@ each message on this graph is fed by two others. The normalized single-variable
 beliefs oscillate as well: with the initial messages of the formal statement they take the values $8/9$, $1/9$, $1/9$, $8/9$ and
 repeat, by direct computation. What is added is a
 kernel-checked orbit.
+
+\subsection{Strictly positive factors}
+\label{sec:positive}
+
+That example is typical of graphs with more than one cycle, and only of those.
+
+\begin{thm}[\texttt{atMostOneCycle\_iff\_\allowbreak{}positive\_beliefs\_converge}]
+\label{thm:positive}
+For a finite factor graph with binary variables the following are equivalent.
+\begin{enumerate}
+\item Each connected component of the incidence graph has at most one cycle.
+\item For all strictly positive scope-local weights and all strictly positive
+initial messages, every normalized variable belief converges.
+\end{enumerate}
+\end{thm}
+
+If the first condition holds, the limit does not depend on the initial messages,
+and scope locality is not needed (\texttt{AtMostOneCycle.\allowbreak{}beliefs\_converge}). If
+it fails, there are weights, initial messages and a variable whose belief in
+state $1$ is at most $1/3$ after every even number of sweeps and at least $2/3$
+after every odd number (\texttt{exists\_positive\_oscillation}).
+
+\begin{proof}[Idea of the proof]
+\emph{Convergence.} In terms of the logarithm of the ratio of its entries, a
+variable-to-factor message is a sum of incoming ones. A strictly positive factor
+changes its outgoing log-ratios by at most $\kappa<1$ times the total change of
+the incoming ones. When a component has at most one cycle, the directed edges can
+be ranked so that at most one of the messages feeding an edge has the rank of
+that edge and all others have lower rank. A maximum norm weighted by rank then
+shrinks by a fixed factor at every sweep.
+
+\emph{Failure.} A component with two cycles contains a connected subgraph $H$
+with minimum degree two and a vertex of degree at least three. Counting
+non-backtracking walks in $H$ gives positive integers $l(e)$ on its directed
+edges for which the values on the edges feeding $e$ sum to at least $l(e)+1$.
+Give each factor weight one when its neighbours in $H$ agree and a small
+$\varepsilon>0$ otherwise. The messages with ratio at least $2^{l(e)}$, and those
+with ratio at most $2^{-l(e)}$, are then each preserved from one family to the
+other. Starting the two message families on opposite sides makes them exchange
+sides at every sweep.
+\end{proof}
+
+The failure uses the simultaneous update of both message families. The theorem
+says nothing about damped or sequential schedules, about larger alphabets, or
+about a particular model on a graph with two cycles.
 
 \subsection{Scope}
 \label{sec:conv-scope}
@@ -807,7 +861,10 @@ convergence, even together with nonnegative weights. The zeros matter on the
 triangle, where the spectral criterion of Mooij and
 Kappen~\cite{MooijKappen2007Convergence} (Corollary~3) gives convergence for all
 strictly positive binary pair factors. They do not matter in general: the
-strictly positive four-variable model of Sec.~\ref{sec:cycles} also has $I_G(0)=0$.
+strictly positive four-variable model of Sec.~\ref{sec:cycles} also has
+$I_G(0)=0$, and by Theorem~\ref{thm:positive} a strictly positive model of this
+kind exists on every graph of distinct pair couplings that has a component with
+two cycles.
 
 Four-cycle-freeness is necessary for a certificate, since acyclicity implies it.
 The proof exhibits the two distinct length-two paths a 4-cycle would
@@ -964,20 +1021,24 @@ find, a published statement that every graph with a cycle admits factors on whic
 belief propagation fails to converge. The search was limited, and the argument is
 short enough that it may well be known.
 
+The convergence half of Theorem~\ref{thm:positive} is known. Mooij and
+Kappen~\cite{MooijKappen2007Convergence} (Theorem~4) prove convergence to a unique
+fixed point when a matrix built from the factors has spectral radius below one.
+For strictly positive binary factors its entries are below one, and with at most
+one cycle in each component so is its spectral radius. For the other half,
+Watanabe and Fukumizu~\cite{WatanabeFukumizu2010} (Corollary~2) show for pairwise
+models that the Bethe free energy is not convex once a connected graph has two independent cycles, which concerns
+fixed points and not the iteration. We did not find the equivalence of
+Theorem~\ref{thm:positive} stated for general binary factor graphs in the sources
+we could read, and we do not claim priority for it.
+
 We make no claim about the order in which such results were first formalized.
 
 \section{What would have to be proved}
 \label{sec:outlook}
 
-Three statements would bring this development closer to a criterion for
+Two statements would bring this development closer to a criterion for
 simulability.
-
-\paragraph{Strictly positive factors.}
-On which graphs do strictly positive factors exist for which the normalized beliefs
-do not converge? The computation in Sec.~\ref{sec:cycles} shows that the
-complete graph on four variables has them. The single-loop example behind Theorem~\ref{thm:never} converges
-once its zeros are removed, and so does every positive binary pair model on a triangle. So
-a single cycle does not suffice there.
 
 \paragraph{A loop-series observable.}
 A statistic on the generalized loops of Chertkov and Chernyak with
@@ -999,10 +1060,12 @@ implies one. A simulability criterion is a quantitative object, and no result he
 Belief propagation has to settle on a finite graph, for all nonnegative factors
 and positive initial messages, exactly when the graph has no cycle. On a forest it settles
 in a bounded number of sweeps on the exact single-variable marginals, and on any
-graph with a cycle some choice of factors makes a belief oscillate forever. The
-density of 4-cycles does not see this distinction: it is zero on
-a triangle of pair couplings and on a four-variable model where the iteration can
-fail, and zero on the lattice models that motivated it. A useful screen for the accuracy of belief propagation on a loopy
+graph with a cycle some choice of factors makes a belief oscillate forever. For
+strictly positive factors and binary variables the dividing line moves by one
+cycle: every such model settles exactly when no component has two. The density of
+4-cycles sees neither line. It is zero on the complete graph of pair couplings on
+four variables, where the iteration can fail, and zero on the lattice models that
+motivated it. A useful screen for the accuracy of belief propagation on a loopy
 lattice must depend on the factors as well as on the graph.
 
 \appendix
@@ -1299,6 +1362,11 @@ C.~Lucibello,
 \emph{Finite Size Corrections to Disordered Systems: mean field results and
 applications to finite dimensional models},
 Ph.D.\ thesis, Sapienza University of Rome (2015), arXiv:1502.02471.
+
+\bibitem{WatanabeFukumizu2010}
+Y.~Watanabe and K.~Fukumizu,
+\emph{Graph zeta function in the Bethe free energy and loopy belief propagation},
+arXiv:1002.3307 (2010).
 
 \bibitem{Cao2021Thesis}
 M.~X.~Cao,

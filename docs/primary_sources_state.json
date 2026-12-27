@@ -7294,6 +7294,17 @@
       "size_bytes": 8346904,
       "url_used": "https://arxiv.org/pdf/2403.00910",
       "note": null
+    },
+    "WatanabeFukumizu2010": {
+      "bibkey": "WatanabeFukumizu2010",
+      "phase": "Phase-6w",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/WatanabeFukumizu2010.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T07:09:00+00:00",
+      "size_bytes": 322332,
+      "url_used": "https://arxiv.org/pdf/1002.3307",
+      "note": null
     }
   }
 }

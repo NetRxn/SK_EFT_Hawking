@@ -116,5 +116,11 @@ _Created 2026-06-10 with the review-2026-06-05 D7-EV3 remediation. Append histor
 - PR 266 also edits this draft. Its path special case is covered by the forest theorem and its triangle example is in Sec. III.
 - Independent read done (verdict: revise; no false formal claim). Applied: the triangle can fail only when factors have zeros, since Mooij and Kappen's Corollary 3 gives convergence for strictly positive pair factors there; the four-variable model is the strictly positive failure; its belief values are marked as a direct computation; the complete loop sum is the local one multiplied by a constant; Lucibello's iteration order, Leifer and Poulin p. 30 and Cao Corollary 1.10 are cited for what they state; Appendix A lists selected statements.
 - Removed: the dissection of the combined analog-Hawking statement, with its two apex entries, and the topological-marker material with its two citations.
-- `bundle_counts.tex` is to be regenerated after PRs 544 and 550 merge.
+- `bundle_counts.tex` regenerated after PRs 544, 550 and 576 merged.
 - Open: no Stage-13 pass.
+
+## 2026-12-27 (later) — Strictly positive factors (#559)
+
+- New section and theorem: with strictly positive binary factors, all beliefs converge for every choice of factors and start exactly when each component has at most one cycle (`BeliefPropagationOneCycleGraph`, `BeliefPropagationPositiveFailure`, `BeliefPropagationPositiveConvergence`, PR 576). Abstract, contributions, related work and conclusion follow it.
+- No priority claim. The convergence half follows from Mooij and Kappen's Theorem 4; Watanabe and Fukumizu's Corollary 2 is close to the failure half for pairwise models. Several sources could not be opened and code repositories have not been searched (#559).
+- The scope paragraph now says which non-convergence theorem uses factors with zeros.

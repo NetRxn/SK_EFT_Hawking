@@ -121,6 +121,21 @@
       "name": "SKEFTHawking.BeliefPropagation.PositiveOscillation.screen_passes_and_never_settles",
       "claims": "Sec. III + Sec. V -- one strictly positive pairwise model with zero rate whose iterates have period four",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.PositiveCycle.atMostOneCycle_iff_positive_beliefs_converge",
+      "claims": "for strictly positive binary factors, every belief converges for every choice of factors and starting messages exactly when each component has at most one cycle",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.PositiveCycle.AtMostOneCycle.beliefs_converge",
+      "claims": "convergence when each component has at most one cycle",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.BeliefPropagation.PositiveCycle.exists_positive_oscillation",
+      "claims": "otherwise some strictly positive factors make a belief alternate forever",
+      "declared": "2026-12-27"
     }
   ],
   "tier": 1,

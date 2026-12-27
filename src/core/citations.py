@@ -7509,6 +7509,18 @@ CITATION_REGISTRY = {
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper3_gauge_erasure/paper_draft.tex`.',
     },
 
+    'WatanabeFukumizu2010': {
+        'authors': 'Watanabe, Y. and Fukumizu, K.',
+        'title': 'Graph Zeta Function in the Bethe Free Energy and Loopy Belief Propagation',
+        'journal': 'Advances in Neural Information Processing Systems',
+        'volume': '22', 'page': None, 'year': 2009,
+        'doi': None, 'arxiv': '1002.3307', 'doi_verified': None, 'arxiv_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6w/primary-sources/WatanabeFukumizu2010.pdf',
+        'used_in': ['papers/D7/paper_draft.tex'],
+        'provides': ['Corollary 2: for pairwise binary models, the limit of the Hessian determinant of the Bethe free energy; its sign shows the free energy is not convex once a connected graph has two or more independent cycles'],
+        'notes': 'Read in arXiv v1 (2010).',
+    },
     'Wang2024': {
         'authors': 'Wang, J.',
         'title': 'Family Puzzle, Framing Topology, $c_- = 24$ and $3(E_8)_1$ Conformal Field Theories: $48/16 = 45/15 = 24/8 = 3$',
