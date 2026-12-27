@@ -293218,6 +293218,19 @@
       ]
     },
     {
+      "id": "hyp:H_LatticeEndpoint",
+      "atlas_kind": "UNKNOWN",
+      "atlas_status": "STATED",
+      "tier": "external_boundary",
+      "eliminability": "hard",
+      "module": "EWBaryogenesisChiralityWall",
+      "is_apex": false,
+      "frontier_impact": 1,
+      "dependent_theorems": [
+        "SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint"
+      ]
+    },
+    {
       "id": "hyp:H_KLRS_SM_Crossover",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "STATED",
@@ -293394,7 +293407,7 @@
       "dependent_theorems": []
     },
     {
-      "id": "hyp:H_MR_FromADWSubstrate_BCS_LNV",
+      "id": "hyp:H_MR_FromPairingGap",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "PLANNED",
       "tier": "discharge_future",
@@ -293405,7 +293418,7 @@
       "dependent_theorems": []
     },
     {
-      "id": "hyp:H_MR_FromSMGGap",
+      "id": "hyp:H_GapFromSMG",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "PLANNED",
       "tier": "discharge_future",
@@ -293788,6 +293801,11 @@
       "target": "SKEFTHawking.SpinSigmaRouteDoor.omega4PinPlusGMTied_equiv_zmod16_via_sigma_route_full"
     },
     {
+      "source": "hyp:H_LatticeEndpoint",
+      "type": "ASSUMED_BY",
+      "target": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint"
+    },
+    {
       "source": "hyp:H_KLRS_SM_Crossover",
       "type": "ASSUMED_BY",
       "target": "SKEFTHawking.EWBaryogenesisChiralityWall.sm_with_3nu_R_ewbg_forbidden_under_klrs"
@@ -294089,6 +294107,14 @@
       "is_apex": false
     },
     {
+      "id": "hyp:H_LatticeEndpoint",
+      "frontier_impact": 1,
+      "status": "STATED",
+      "tier": "external_boundary",
+      "eliminability": "hard",
+      "is_apex": false
+    },
+    {
       "id": "hyp:abp_splitting_degree4_spin_bordism",
       "frontier_impact": 1,
       "status": "PLANNED",
@@ -294153,6 +294179,14 @@
       "is_apex": false
     },
     {
+      "id": "hyp:H_GapFromSMG",
+      "frontier_impact": 0,
+      "status": "PLANNED",
+      "tier": "discharge_future",
+      "eliminability": "hard",
+      "is_apex": false
+    },
+    {
       "id": "hyp:H_HSCovariantBosonisation",
       "frontier_impact": 0,
       "status": "STATED",
@@ -294169,15 +294203,7 @@
       "is_apex": false
     },
     {
-      "id": "hyp:H_MR_FromADWSubstrate_BCS_LNV",
-      "frontier_impact": 0,
-      "status": "PLANNED",
-      "tier": "discharge_future",
-      "eliminability": "hard",
-      "is_apex": false
-    },
-    {
-      "id": "hyp:H_MR_FromSMGGap",
+      "id": "hyp:H_MR_FromPairingGap",
       "frontier_impact": 0,
       "status": "PLANNED",
       "tier": "discharge_future",
@@ -301041,8 +301067,8 @@
       "apex_count": 0,
       "node_ids": [
         "hyp:H_DESICompatibility",
-        "hyp:H_MR_FromADWSubstrate_BCS_LNV",
-        "hyp:H_MR_FromSMGGap",
+        "hyp:H_GapFromSMG",
+        "hyp:H_MR_FromPairingGap",
         "hyp:H_ScalarChannelIsTetradBifurcationOutput",
         "hyp:H_SubstrateNearSMGFixedPoint",
         "hyp:H_VestigialRelicCarriesZ16Charge",
@@ -301058,13 +301084,14 @@
       ]
     },
     "external_boundary": {
-      "open_count": 13,
-      "total_impact": 23,
+      "open_count": 14,
+      "total_impact": 24,
       "apex_count": 0,
       "node_ids": [
         "hyp:H_CasiniHuerta_Bound_Valid",
         "hyp:H_HorizonBoundaryCondition",
         "hyp:H_KLRS_SM_Crossover",
+        "hyp:H_LatticeEndpoint",
         "hyp:H_RT_Formula_Valid",
         "hyp:H_RegimePartition",
         "hyp:H_Sakharov",
@@ -301102,8 +301129,8 @@
   },
   "summary": {
     "theorem_nodes": 32560,
-    "unknown_nodes": 48,
-    "implies_edges": 72,
+    "unknown_nodes": 49,
+    "implies_edges": 73,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
@@ -301115,12 +301142,12 @@
       "TRUE:PROVED": 31943,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
-      "UNKNOWN:STATED": 20,
+      "UNKNOWN:STATED": 21,
       "UNKNOWN:SUPERSEDED": 5
     },
     "by_tier": {
       "discharge_future": 15,
-      "external_boundary": 13,
+      "external_boundary": 14,
       "headline": 1,
       "local": 7
     }

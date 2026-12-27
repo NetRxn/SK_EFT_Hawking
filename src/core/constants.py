@@ -1539,7 +1539,7 @@ REVIEW_CORPUS_DOC_FLOOR = 404
 #: A RATCHET: bundles hard-fail, legacy drafts are frozen and may only shrink. A NEW
 #: broken legacy draft FAILS; raising this needs a stated reason in the same commit.
 #: PR #252 restored compilation for legacy papers 7 and 8.
-LEGACY_DRAFT_LATEX_BROKEN_CEILING = 10
+LEGACY_DRAFT_LATEX_BROKEN_CEILING = 8
 
 #: Legacy (non-bundle) drafts carrying a `\ref` whose `\label` exists nowhere in the
 #: draft's input closure — each renders as a literal `??` to a reader.
@@ -3017,7 +3017,7 @@ COUNT_LITERAL_CEILING = 81       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 67
+SPELLED_CENSUS_CEILING = 66
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -4008,9 +4008,23 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'risk': 'Extremely low — standard result in algebraic topology.',
         'circularity_note': 'CAUTION: The ABP computation historically used facts equivalent to Rokhlin theorem. Using this to DERIVE Rokhlin creates a logical dependency chain where A proves B but A was originally proved using B. The mathematical content is not circular (ABP can be proved independently of Rokhlin via Adams spectral sequence), but the historical provenance is tangled. If used, should be clearly documented as an independent route, not as "proving" Rokhlin from more basic facts.',
     },
+    'H_LatticeEndpoint': {
+        'tier': 'external_boundary',
+        'statement': 'The first-order jump of the Standard Model electroweak transition, as a function of the Higgs mass, is zero above the lattice endpoint of 72.4 GeV.',
+        'status': 'active',
+        'eliminability': 'hard',
+        'elimination_path': 'Needs a rigorous continuum limit of the lattice electroweak theory at finite temperature. Out of scope for the Lean library.',
+        'dependent_theorems': [
+            'SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint',
+        ],
+        'module': 'EWBaryogenesisChiralityWall',
+        'source': 'Csikor, Fodor, Heitger, PRL 82, 21 (1999), arXiv:hep-ph/9809291: endpoint 72.4 ± 1.7 GeV. First evidence for the endpoint: Kajantie, Laine, Rummukainen, Shaposhnikov, PRL 77, 2887 (1996), arXiv:hep-ph/9605288.',
+        'risk': 'Low. The observed Higgs mass of 125.20 GeV is about 31 standard deviations of the lattice result above the endpoint.',
+        'circularity_note': 'None. The hypothesis is a published lattice result and does not use a theorem of this library.',
+    },
     'H_KLRS_SM_Crossover': {
         'tier': 'external_boundary',
-        'statement': 'The full thermal-resummed SM electroweak phase transition is a crossover (not first-order) at the physical Higgs mass m_H = 125.20 GeV. Equivalently: the strict-LO smBenchmarkParams cubic coefficient E = 0.01 is driven below the crossover threshold by full thermal corrections at m_H ≫ KLRS endpoint 72.4 GeV.',
+        'statement': 'The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.01). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.',
         'status': 'active',
         'eliminability': 'hard',
         'elimination_path': 'Requires formalizing finite-temperature lattice thermodynamics infrastructure (Wilson-flow gradient + dimensional reduction at T ≳ T_c + lattice artifact extrapolation) to derive the KLRS 1996 / CFH 1999 endpoint at m_H = 72.4 ± 1.7 GeV from continuum perturbation theory. Out of scope for the Lean library; replication is the standard validation path. The quantitative anchor sm_klrs_overshoot_ratio_gt_threshold (1.5 < 125.20/72.4 ≈ 1.73) provides a falsifiable physical-input lever: if a future lattice study revises the endpoint upward to m_H > 83.5 GeV, the overshoot would drop below 1.5 and the hypothesis would weaken.',
@@ -4113,12 +4127,12 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'A 5-condition bundle Prop carrying a companion HorizonModularData (S-matrix + c₋); consumed by the microscopic-entropy and QEC-holography bridges. Wave 8: modularInvariant := md.modular, anomalyMatch := (8 ∣ c₋) — no longer True placeholders.',
     },
     'H_Sakharov': {
-        'statement': 'Sakharov induction condition: the physical Newton constant is fully induced by N_f Dirac fermion loops (no bare gravitational action), G_N = G_N_from_a2 = 3π/(N_f Λ²). Consumed by the Frolov–Fursaev induced-gravity 1/4 conditional (Phase 6a Wave 9, frolov_fursaev_quarter_coefficient).',
+        'statement': 'Sakharov induction condition: the physical Newton constant is fully induced by N_f Dirac fermion loops (no bare gravitational action), G_N = G_N_from_a2 = 6π/(N_f Λ²). Consumed by the Frolov–Fursaev induced-gravity 1/4 conditional (Phase 6a Wave 9, frolov_fursaev_quarter_coefficient).',
         'status': 'active', 'tier': 'external_boundary', 'eliminability': 'hard',
         'module': 'InducedGravityEntropy',
         'source': 'Sakharov 1967 induced gravity; Adler 1982; Frolov–Fursaev–Zelnikov, Nucl. Phys. B 486 (1997), hep-th/9607104.',
         'risk': 'Standard induced-gravity premise (no bare action); equivalent to α_ADW = 1 (δG = 0) via matchResidual_eq_zero_iff_alpha_unity (bridge H_Sakharov_iff_alpha_unity). Independent of the BH-entropy normalization — does NOT assume S = A/4G.',
-        'circularity_note': 'None — Sakharov induction (G_N from loops) is independent of demanding S = A/4G; bridged to α_ADW = 1, and the 1/4 emerges from the shared Seeley–DeWitt a₂ ratio (48:12), not a tuning.',
+        'circularity_note': 'None — Sakharov induction (G_N from loops) is independent of demanding S = A/4G; bridged to α_ADW = 1, and the 1/4 emerges from the shared Seeley–DeWitt a₂ ratio (24:6), not a tuning.',
         'prose': 'The fully-induced-G_N condition consumed by frolov_fursaev_quarter_coefficient to derive κ = 1/(4 G_N) (Gate A.2). Witnessed (Dirac, frolov_fursaev_dirac_witness) and falsified (wrong heat-kernel coefficient, frolov_fursaev_falsifier_wrong_coeff).',
     },
     'H_RegimePartition': {
@@ -4165,26 +4179,27 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'source': 'Index formula: Hsieh, arXiv:1808.02881; Wan and Wang, arXiv:2512.25038, Sec. I B.', 'risk': 'A theorem that takes this equation for a free φ as a hypothesis does not show that the sector cancels the index.',
         'circularity_note': 'None.', 'prose': 'Cancellation of the Standard Model index by a mixed-charge hidden sector, for a given indexing.',
     },
-    'H_MR_FromADWSubstrate_BCS_LNV': {
-        'statement': 'The BCS-exponential M_R form derived from the projected Majorana-channel NJL gap equation, conditional on H_LeptonNumberViolated G_LV (G_LV=0 ⟹ G_M≡0).',
+    'H_MR_FromPairingGap': {
+        'statement': 'Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. Each mass determines its coupling (MR_pairing_iff), and each coupling determines at most one mass (TetradGapEquation.positive_fixed_unique). Every set of masses has couplings that produce it (exists_pairing_couplings).',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRung',
-        'source': 'WAVE2-OPEN-1b; projected Majorana-channel NJL gap equation.', 'risk': 'Conditional on explicit substrate-L violation; tracked.',
-        'circularity_note': 'None.', 'prose': 'BCS M_R form for the Majorana rung, gated on lepton-number violation.',
+        'elimination_path': 'Compute the coupling of the ν_R pairing channel for each generation from the microscopic interaction.',
+        'source': 'Gap equation of TetradGapEquation in the ν_R pairing channel; symmetry conditions in LeptonNumberPairing.', 'risk': 'Predicts no mass until the three couplings are computed.',
+        'circularity_note': 'None.', 'prose': 'The heavy Majorana masses come from pairing that breaks lepton number spontaneously.',
     },
-    'H_MR_FromSMGGap': {
-        'statement': 'The per-generation Majorana mass M_R i arises from the substrate SMG gap scale via M_R i = c_i · Λ_SMG for c_i ∈ (0,1] (no lepton-number-violation precondition).',
+    'H_GapFromSMG': {
+        'statement': 'Each generation of right-handed neutrinos has a symmetric gap c_i · Λ_SMG with c_i ∈ (0,1]. For Λ_SMG > 0 this says that each gap is positive and at most Λ_SMG (gapFromSMG_iff). The gap is not a Majorana mass.',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRungSMG',
-        'source': 'WAVE4-OPEN-2; substrate SMG gap.', 'risk': 'Tracked seesaw-scale hypothesis.',
-        'circularity_note': 'None.', 'prose': 'M_R from the SMG gap scale; the unconditional companion to H_MR_FromADWSubstrate_BCS_LNV.',
+        'source': 'Symmetric mass generation.', 'risk': 'A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses. Three right-handed neutrinos have ℤ₁₆ class 3, so a phase that gaps only them and keeps ℤ₄ needs a symmetric topological sector of odd class, which is excluded (arXiv:1912.13069). A phase that keeps B−L is excluded by its cubic anomaly. The hypothesis needs further fermions or a broken symmetry.',
+        'circularity_note': 'None.', 'prose': 'The size of the symmetric gap of the right-handed neutrinos.',
     },
     'H_SubstrateNearSMGFixedPoint': {
         'statement': 'The substrate parameters sit in the seesaw-restricted SMG window AND Λ_SMG = c_SMG·Λ_UV with c_SMG ∈ [10⁻¹⁰, 10⁻⁴] (NJL-derived band).',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRungSMG',
         'source': 'WAVE4-OPEN-1; NJL seesaw-restricted band.', 'risk': 'Tracked window hypothesis.',
-        'circularity_note': 'None.', 'prose': 'Substrate-near-SMG-fixed-point window for the Majorana-rung seesaw.',
+        'circularity_note': 'None.', 'prose': 'Window for the scale of the symmetric gap.',
     },
     'H_DecouplingBoundDim6': {
         'statement': 'The amplitude-difference amp_diff(E) between Embedding III (substrate-bound ν_R) and Embedding I (fundamental ν_R) is bounded above by the natural Wilson coefficient × (E/Λ_ADW)² at every energy.',
@@ -6065,8 +6080,9 @@ GRAV_PARAMS = {
     'ALPHA_ADW_LOWER': 0.1,
     'ALPHA_ADW_UPPER': 10.0,
     # ── Sakharov-Adler one-loop coefficient ───────────────────────────
-    # G_N = (12π) / (N_f Λ²) is the standard result for N_f Dirac
-    # fermions integrated at one loop with hard cutoff Λ. See Adler 1982
+    # G_N = (12π) / (N Λ²) is the one-loop result for N two-component
+    # fermions or real scalars with a proper-time cutoff Λ (N Dirac
+    # fields give 6π / (N Λ²)). See Adler 1982
     # Eq. (3.3) for the explicit derivation; modern treatment in Visser
     # Mod. Phys. Lett. A17, 977 (2002).
     'SAKHAROV_COEFFICIENT': 12.0 * float(np.pi),  # 12π ≈ 37.699
@@ -6236,15 +6252,13 @@ COSMOLOGICAL_PERTURBATIONS_PARAMS = {
 EFT_PARAMS = {
     # c_1 in delta_disp = -c_1 * D^2, D = xi*kappa/c_s.
     #
-    # ⚠️ A DECLARED NORMALIZATION, NOT A DERIVED CONSTANT. The D^2 scaling is
-    # established (Coutant & Weinfurtner, PRD 2017 — parametric, KdV, adiabatic
-    # regime); the coefficient is not, and no universal value exists. For a
-    # locally linear velocity profile the near-horizon calculation gives
-    # T = kappa/2pi EXACTLY with no D^2 term (Coutant & Parentani, PRD 90,
-    # 121501(R), 2014); the leading dispersive term is cubic in omega with a
-    # magnitude set by a fourth-order coefficient of the velocity profile, so it
-    # is profile-dependent. Do NOT attribute pi/6 to Corley & Jacobson 1996 or
-    # to Finazzi & Parentani 2012 — neither contains it.
+    # ⚠️ ADOPTED MODEL, NOT A DERIVED LAW. Neither the power 2 nor the coefficient
+    # is derived for the platforms here. Coutant & Weinfurtner (PRD 97, 025005,
+    # 2018) find exponentially small, not polynomial, deviations for their solvable
+    # KdV profile; Coutant & Parentani (PRD 90, 121501(R), 2014) find T = kappa/2pi
+    # for a locally linear profile within a weak-dispersion WKB approximation. Do NOT
+    # attribute pi/6 to Corley & Jacobson 1996 or to Finazzi & Parentani 2012;
+    # neither contains it.
     #
     # Consumed by formulas.DISPERSIVE_C1 / formulas.dispersive_correction, and
     # mirrored by the Lean definition KappaScaling.dispersiveCorrection. Moving
@@ -6489,16 +6503,18 @@ BH_THERMODYNAMICS_PARAMS = {
 # not proportional to the published spin-1/2 triple and disagrees with
 # it in two of three signs.
 #
-# Cross-calibration: integrating Λ²·a_2 over volume gives the
-# Einstein-Hilbert coefficient -(1/(16π G_N)) ∫ R √g d⁴x, fixing
-#   G_N_from_a2 = 3π / (N_f Λ²)
-# which is exactly ONE QUARTER of Phase 6a.1
-# LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) — the factor is the Dirac
-# index trace.  Phase 6a.1's value is stated independently (Adler 1982
-# Eq. 3.3) and is NOT changed here; the exact ratio is recorded by the
-# Lean theorem G_N_from_a2_eq_quarter_G_N_sakharov.  The Decision Gate
-# E.2 matching locus therefore moved from α_ADW = 1 to α_ADW = 1/4
-# (Lean: a2_matches_GNemerg_iff_alpha_ADW_quarter).
+# Cross-calibration: the Λ²-divergent part of the regulated Dirac
+# effective action +(1/2) ∫ ds/s Tr exp(-s D²) is (1/2) Λ² a_2; matching
+# the Einstein-Hilbert coefficient -(1/(16π G_N)) ∫ R √g d⁴x fixes
+#   G_N_from_a2 = 6π / (N_f Λ²)
+# for N_f Dirac fields.  LinearizedEFE.G_N_sakharov = 12π/(N Λ²) is the
+# two-component form (N two-component fermions or real scalars), so the
+# Dirac value is G_N_sakharov at 2 N_f, and half of it at the same count
+# (Lean: G_N_from_a2_eq_G_N_sakharov_two_mul,
+# G_N_from_a2_eq_half_G_N_sakharov).  The Decision Gate E.2 match is at
+# α_ADW = 1 for the two-component count and α_ADW = 1/2 for the Dirac
+# count (Lean: a2_matches_GNemerg_two_component_iff_alpha_ADW_unity,
+# a2_matches_GNemerg_iff_alpha_ADW_half).
 #
 # References:
 # - Gilkey, "Invariance Theory, the Heat Equation, and the Atiyah-Singer
@@ -6539,20 +6555,18 @@ HEAT_KERNEL_PARAMS = {
     # Gaussian integral on the cotangent space.  In 4D this is (4π)².
     'FOUR_PI_SQ': float((4.0 * np.pi) ** 2),  # (4π)² ≈ 157.91367
     # ── Einstein-Hilbert prefactor from the traced a_2 ────────────────
-    # G_N_from_a2 = 3π / (N_f Λ²) appears here as the value
-    # 1/(16π G_N) = N_f Λ² / (3 · 16π²) = N_f Λ² / (48 π²); the
-    # prefactor 48 π² = 3 (4π)² is the link.  (Corrected 2026-08-15 from
-    # 12·(4π)², the untraced value; the key name is kept so downstream
-    # readers can see the move.  Contrast GRAV_PARAMS.SAKHAROV_COEFFICIENT
-    # = 12π, which is Phase 6a.1's independently-stated Adler value and
-    # is deliberately unchanged.)
-    'EH_PREFACTOR_TWELVE_FOUR_PI_SQ': 3.0 * float((4.0 * np.pi) ** 2),
+    # 1/(16π G_N) = N_f Λ² / (6 · 16π²) = N_f Λ² / (96 π²) for N_f Dirac
+    # fields: the traced a_2 with the one half of ln det(γ·D) =
+    # (1/2) ln det D².  The prefactor is 6 (4π)².  GRAV_PARAMS.
+    # SAKHAROV_COEFFICIENT = 12π is the two-component form.
+    'EH_PREFACTOR_SIX_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
+    # Same number under the key the Phase 6e.1 notebook reads.
+    'EH_PREFACTOR_TWELVE_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
     # ── Mean-field validity band on a_2 vs G_N^emerg (correctness-push) ─
-    # Decision Gate E.2: the traced a_2 calibration matches 6a.1
-    # G_N_sakharov *exactly* at α_ADW = 1/4 (was α_ADW = 1 before the
-    # trace correction); the "natural-parameter band" matches within ±50%
-    # (matches GRAV_PARAMS.G_N_MATCH_TOLERANCE).
-    'A2_GN_MATCH_ALPHA_ADW': 0.25,
+    # Decision Gate E.2: the Dirac value matches G_N_sakharov evaluated
+    # at the same count exactly at α_ADW = 1/2; the ±50% tolerance
+    # (GRAV_PARAMS.G_N_MATCH_TOLERANCE) is the band α_ADW ∈ [1/3, 1].
+    'A2_GN_MATCH_ALPHA_ADW': 0.5,
     'A2_GN_MATCH_TOLERANCE': 0.5,
     # ── Gauss-Bonnet sanity coefficient ───────────────────────────────
     # In 4D the Euler density 𝒢 = R² - 4 R_μν R^μν + R_μνρσ R^μνρσ is
@@ -6745,8 +6759,9 @@ DIFF_INVARIANCE_PARAMS = {
 NONLINEAR_EFE_PARAMS = {
     # ── α_ADW calibration band ───────────────────────────────────────
     # Per LinearizedEFE.G_N_emerg: G_N_emerg = α_ADW · G_N_sakharov.
-    # Decision Gate E.2 anchored α_ADW = 1 as the Sakharov-Adler
-    # baseline (heat-kernel a_2 ↔ G_N_emerg agreement). Wave 4
+    # α_ADW = 1 is the Sakharov-Adler baseline: G_N_emerg equals the
+    # two-component form, which is the heat-kernel a_2 value for half
+    # as many Dirac fields (Decision Gate E.2). Wave 4
     # observable signatures vanish at α_ADW = 1 by construction;
     # the natural-parameter band is [0.1, 10] (covers SM N_f).
     'ALPHA_ADW_CALIBRATED': 1.0,
@@ -6906,8 +6921,8 @@ EINSTEIN_CARTAN_PARAMS = {
     # ── α_EC (Einstein-Cartan dimensionless coefficient) ─────────────
     # Inherited from the Wave 1–5 ADW Sakharov-Adler calibration:
     # α_EC = α_ADW.  At α_EC = 1 the EC torsion-amplitude prediction
-    # equals G_N_emerg(Λ_UV, N_f, 1) · n_spin (cross-bridge to Phase
-    # 6a.1's `G_N_emerg_at_alpha_one`).  The natural-parameter band
+    # equals G_N_emerg(Λ_UV, N_f, 1/2) · n_spin (cross-bridge to Phase
+    # 6a.1 through `gNMicroscopic_eq_G_N_emerg_at_half_alpha`).  The natural-parameter band
     # is [0.1, 10] (matches Wave 4 NONLINEAR_EFE_PARAMS).
     'ALPHA_EC_CALIBRATED': 1.0,
     'ALPHA_EC_NATURAL_MIN': 0.1,
@@ -6922,8 +6937,8 @@ EINSTEIN_CARTAN_PARAMS = {
     # ── Decision-Gate-style verdict labels (correctness-push) ─────────
     # Wave 6 correctness-push: at natural microscopic parameters
     # (Λ_UV ≃ M_Pl, N_f = 16, α_EC = 1, n_s = cosmological), the
-    # predicted torsion amplitude |T_EC| ~ G_N_emerg · n_s ~ 1e-114 GeV
-    # — far below Kostelecky's 1e-31 GeV by ~80 orders of magnitude.
+    # predicted torsion amplitude |T_EC| = α_EC · 6π/(N_f Λ²) · n_s is
+    # about 1.0e-77 GeV, some 46 orders below Kostelecky's 1e-31 GeV.
     # "Bound satisfied" = ratio < 1; "bound violated" = ratio ≥ 1.
     'TORSION_VERDICT_BOUND_SATISFIED': 'torsion_below_bound',
     'TORSION_VERDICT_BOUND_VIOLATED': 'torsion_above_bound',
