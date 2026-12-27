@@ -40,8 +40,8 @@ We report a Lean~4 formalization that places the sterile-neutrino
 right-handed Weyl field $\SterileNu$ as a $\mathbb{Z}_2$-graded rung on
 the same fermionic substrate that hosts the scalar (Higgs) and tetrad
 condensates of our Phase 5z program (Wave 1, \texttt{ScalarRungInterpretation.lean})
-and Phase 4y program (\texttt{TetradGapEquation.lean}). The new module
-\texttt{MajoranaRung.lean} ($14$ substantive theorems, zero sorry, zero
+and Phase 4y program (\texttt{TetradGapEquation.lean}). The module
+\texttt{MajoranaRung.lean} (zero sorry, zero
 new axioms) realizes the \emph{Embedding-III hybrid} construction
 recommended by our deep-research scoping report: $\SterileNu$ is a
 fundamental Lean field carrying $\mathbb{Z}_{16}$ charge $+1$, and the
@@ -62,7 +62,7 @@ sector. The Type-I seesaw mass relation $\LightNu = y^2 v^2 / \HeavyMaj$
 is formalized algebraically with a strict-monotonicity-in-$\HeavyMaj$
 theorem and a falsifiability-anchor predicate
 \texttt{IsObservedSeesawMatch}. A companion module
-\texttt{NeutrinoMixing.lean} ($11$ theorems) provides a
+\texttt{NeutrinoMixing.lean} provides a
 HepLean-style structure note for the PMNS matrix as a
 $3\!\times\!3$ unitary on $\mathbb{C}$, with tracked hypotheses
 \texttt{H\_PMNSAnglesFromExactSubstrate} (exact-symmetry limit) and
@@ -122,8 +122,8 @@ tetrad rungs, plus a structure-note PMNS module. We adopt the
 \emph{Embedding-III hybrid} prescription recommended by our deep-research
 scoping report: $\SterileNu$ is a fundamental Lean field whose UV
 interpretation as an ADW-substrate bound state acts only on amplitudes
-and not on the Lean type signature. The $\HeavyMaj = \LambdaADW$
-identification is an explicit \emph{tracked Prop hypothesis}, not a
+and not on the Lean type signature. The origin of $\HeavyMaj$ in
+pairing is an explicit hypothesis (\texttt{H\_MR\_FromPairingGap}), not a
 theorem.
 
 %% ================================================================
@@ -220,7 +220,12 @@ contain an explicit Majorana mass $P^\dagger + P$
 $P^\dagger P$, which is neutral (\texttt{pairing\_conserved}). In a state that
 also has the symmetry, $\langle P\rangle = 0$
 (\texttt{expectation\_eq\_zero}). A Majorana mass from an interaction that
-conserves lepton number therefore needs spontaneous breaking. This mechanism is
+conserves lepton number therefore needs spontaneous breaking. The same holds for
+the $\mathbb{Z}_4$ subgroup, under which $P$ changes sign
+(\texttt{expectation\_eq\_zero\_of\_odd}). An interaction that gaps the
+right-handed neutrinos without breaking these symmetries, as in symmetric mass
+generation, therefore gives no Majorana mass, neither to
+them nor to the light neutrinos. This mechanism is
 known for contact interactions~\cite{Abada1990,BarenboimRasero2011}. Breaking a
 $\mathbb{Z}_4$ symmetry spontaneously to give the heavy masses has also been
 proposed~\cite{KawasakiYanagida2023}.
@@ -240,8 +245,9 @@ is $\mathbb{Z}_4$, there are domain walls instead.
   x = \left(\frac{\HeavyMaj}{\LambdaADW}\right)^2 .
 \end{equation}
 Every positive mass solves it for exactly one coupling
-(\texttt{gap\_iff\_coupling}). The gap equation therefore predicts a mass only
-if the coupling is known. It also shows how close to critical the coupling must
+(\texttt{gap\_iff\_coupling}). Any three heavy masses can therefore be
+obtained from three couplings (\texttt{exists\_pairing\_couplings}), and the gap
+equation predicts a mass only if the coupling is known. It also shows how close to critical the coupling must
 be. A mass at or below one percent of the cutoff, such as
 $\HeavyMaj = 10^{14}$~GeV for $\LambdaADW = 10^{16}$~GeV, needs $G$ within
 $0.11$ percent of $G_c$ (\texttt{coupling\_lt\_of\_mass\_le}). This
@@ -446,25 +452,20 @@ pairing. Neither regime implies the other.
 \toprule
 Module & Theorems & Sorry \\
 \midrule
-\texttt{MajoranaRung.lean} (Wave 2 + 2b §3a) & $15$ & $0$ \\
-\texttt{NeutrinoMixing.lean} (Wave 2 + 2a §4 split) & $11$ & $0$ \\
-\texttt{MajoranaRungDecoupling.lean} (Wave 2b new) & $6$ & $0$ \\
+\texttt{MajoranaRung.lean} & $16$ & $0$ \\
+\texttt{LeptonNumberPairing.lean} & $20$ & $0$ \\
+\texttt{NeutrinoMixing.lean} & $11$ & $0$ \\
+\texttt{MajoranaRungDecoupling.lean} & $7$ & $0$ \\
 \midrule
-Wave 2 total (W2 + W2a + W2b) & $32$ & $0$ \\
+Total & $54$ & $0$ \\
 \bottomrule
 \end{tabular}
-\caption{Wave 2 Lean-formalization counts after Wave 2a accuracy round
-and Wave 2b strengthening. All three modules build clean under
-\texttt{lake build SKEFTHawking.ExtractDeps} (8434 jobs total
-post-Wave-2b). Zero sorry, zero new axioms. The project total
-post-Wave-2b is \totaltheorems\ theorems across \leanmodules\
-modules with \sorrycount\ sorry and \axiomcount\ axioms
-(the formerly-asserted \texttt{gapped\_interface\_axiom} is now the
-tracked Prop \texttt{TPFConjecture}).}
+\caption{Theorems in the modules of this paper. The project total is \totaltheorems\ theorems across \leanmodules\
+modules with \sorrycount\ sorry and \axiomcount\ axioms.}
 \label{tab:formal-summary}
 \end{table}
 
-The two new Lean modules are summarized in Table~\ref{tab:formal-summary}.
+The Lean modules are summarized in Table~\ref{tab:formal-summary}.
 Beyond the load-bearing $\mathbb{Z}_{16}$ singlet-branch bridge,
 the formalization includes: (i)~five seesaw theorems (positivity,
 nonzero-positivity, zero-iff, monotonicity, defining identity);
