@@ -1093,8 +1093,9 @@ _AMBIGUOUS_MODULE_BASENAMES = frozenset({
 #: The count is now COMPARABLE ONLY TO ITSELF: do not diff it against a pre-08-11 figure.
 #: 2026-11-22: 146 after reconciling D4 empty lifts and adding exact proof
 #: provenance to D4, D8 and D9. The predicate is unchanged.
-#: 2026-12-27: 145, the live count. The predicate is unchanged.
-LEAN_MODULE_ABSENT_CEILING = 145
+#: 2026-12-27: 144. D4 names `MatrixBCHCubic` and `SolovayKitaevLengthBound` and no longer
+#: registers the modules its compilation section does not use. The predicate is unchanged.
+LEAN_MODULE_ABSENT_CEILING = 144
 
 
 def _deregistered_detail(dropped: dict[str, list[str]]) -> Detail:
@@ -3331,7 +3332,7 @@ _CLAIM_NUMERAL_RE = re.compile(r"(?<![\w.^])(\d+\.\d+|\d{2,})(?![\w])")
 #: that no machine-readable statement in their chain carries, and that can only be
 #: strengthened. Lower it by restating the claim over what the theorem proves, or by
 #: proving the quantity; never by widening the noise list above.
-APEX_CLAIM_NUMERAL_CEILING = 30
+APEX_CLAIM_NUMERAL_CEILING = 29
 
 #: Down-only floor on how many apex claims this check actually SCORES.
 #:
