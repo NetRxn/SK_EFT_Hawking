@@ -39,8 +39,8 @@
 
 > All 6 deep research tasks (Wave 1) and 3 follow-up tasks (Wave 1b) are **COMPLETE**. Results are in `Lit-Search/Phase-5x/`. The following key findings reshape the wave structure, deliverables, and priorities. **Wave 1b updates are marked with ⚡W1b.**
 
-### Finding 1: Wang's Topological Order (T-0) Is the Preferred Hidden Sector
-The ℤ₁₆ anomaly admits multiple solutions, but Wang's Ultra Unification identifies a **K-gauge TQFT with zero particle content** (solution T-0) as physically preferred when ν_R is absent. This means the hidden sector is a gapped anyon system — completely invisible to LZ, XENONnT, and all planned direct detection. The minimal *particle* solution is S-0 (3 sterile neutrinos). There are 24,576 total deformation classes of the SM. 7 near-term Lean theorems (T1-T3, T8, T10-T12) are achievable with existing Mathlib.
+### Finding 1: Three Sterile Neutrinos Cancel the Anomaly, Topological Order Alone Does Not
+Without right-handed neutrinos the Standard Model needs a hidden sector of ℤ₁₆ index 3. Three sterile neutrinos of charge 5 (S-0) have this index. A symmetric topological field theory has an even index, so topological order alone (T-0) does not cancel the anomaly, and topological order of index 2 needs one sterile neutrino as well. The eight-fermion set (C-1) has index 8. See `MixedChargeAnomalyIndex.lean` and `DarkSectorSynthesis.lean`.
 - **Source:** `Lit-Search/Phase-5x/ℤ₁₆ Anomaly-Forced Hidden Sector  Dark Matter Candidate Constraints.md`
 
 ### Finding 2: Volovik CC mechanism and model-scoped KV interpretation
@@ -111,7 +111,7 @@ L=6,8 MC data is **insufficient** to determine transition order (first vs second
 
 | Module | Theorems | Key Names | Dark Sector Relevance |
 |---|---|---|---|
-| **Z16AnomalyComputation.lean** | 23 | `hidden_sector_required`, `three_gen_is_neg3`, `dai_freed_spin_z4` | Forces hidden sector with anomaly +3 mod 16 (3 gen, no ν_R). Deep research confirms Wang's T-0 (topological order) is preferred solution. |
+| **Z16AnomalyComputation.lean** | 23 | `hidden_sector_required`, `three_gen_is_neg3`, `dai_freed_spin_z4` | Forces hidden sector with anomaly +3 mod 16 (3 gen, no ν_R). Topological order alone (T-0) does not have this index. |
 | **SMFermionData.lean** | 18 | `sm_z4_all_odd`, `total_components_with_nu_R` | Constrains what hidden sector can couple to; all SM fermions odd under ℤ₄ |
 | **GenerationConstraint.lean** | 4 | `generation_mod3_constraint`, `chiral_central_charge_coeff` | N_f ≡ 0 mod 3 independent of ℤ₁₆ (deep research confirms independence: T12) |
 | **ADWMechanism.lean** | 21 | `critical_coupling_pos`, `vergeles_mode_count`, `zero_C_with_fluct_gives_vestigial`, `pos_C_gives_full_tetrad` | Condensation/vestigial-phase structure; the specific V_eff(C₀) identification and nonzero vacuum magnitude require separate physical inputs. Generic potential results do not derive a present meV scale |
@@ -132,7 +132,7 @@ L=6,8 MC data is **insufficient** to determine transition order (first vs second
 |---|---|---|---|
 | Vestigial MC (L=6,8) | Three phases, split transition Δ ≈ 0.63 | Phase transition cosmology | **INSUFFICIENT** — must extend to L=10,12,16 with Binder cumulants to determine transition order |
 | Gap equation V_eff(C) | ~ C⁴ ln C | Vacuum energy → CC | A specific ADW potential identification requires physical/RG inputs; ideal-equilibrium cancellation does not fix a nonzero present magnitude |
-| SM anomaly computation | 45 ≡ 13 ≡ -3 mod 16 | Hidden sector fermion content | Confirmed: 24,576 deformation classes; Class B (n_νR=0, TQFT) is observationally motivated |
+| SM anomaly computation | 45 ≡ 13 ≡ -3 mod 16 | Hidden sector fermion content | Confirmed: 24,576 deformation classes; Class B (n_νR=0) needs a hidden sector with an odd index |
 
 ### Existing Deep Research References
 
@@ -174,7 +174,7 @@ The deep research findings substantially reshape the wave priorities:
 
 | # | Task File | Result File | Track | Key Outcome |
 |---|---|---|---|---|
-| 1 | `Tasks/Phase5x_z16_hidden_sector_dark_matter.md` | `Phase-5x/ℤ₁₆ Anomaly-Forced Hidden Sector  Dark Matter Candidate Constraints.md` | A | T-0 (TQFT) preferred; 7 near-term Lean theorems; 24,576 classes |
+| 1 | `Tasks/Phase5x_z16_hidden_sector_dark_matter.md` | `Phase-5x/ℤ₁₆ Anomaly-Forced Hidden Sector  Dark Matter Candidate Constraints.md` | A | S-0 has the required index, T-0 alone does not; 7 near-term Lean theorems; 24,576 classes |
 | 2 | `Tasks/Phase5x_adw_cosmological_constant_dark_energy.md` | `Phase-5x/ADW Emergent Gravity and the Cosmological Constant  Dark Energy from Condensation Equilibrium.md` | A | T_dS = H/π; 6 proposed Lean targets. The memo's meV magnitude and DESI compatibility claims are withdrawn: T_dS is about 31 orders of magnitude below a meV and ρ_vac scales as T²/G. The D5 and Paper 17 drafts still state the magnitude claim (issue 403) |
 | 3 | `Tasks/Phase5x_fang_gu_torsion_dark_matter.md` | `Phase-5x/Fang-Gu Torsion Dark Matter  Phenomenology from Topological Gravity.md` | B | σ ~ 10⁻⁹⁰ cm²; R=0; mass undetermined; 4 priority gaps |
 | 4 | `Tasks/Phase5x_superfluid_dark_matter_sk_eft.md` | `Phase-5x/SK-EFT Dissipative Framework Applied to Superfluid Dark Matter  Feasibility Study.md` | C | T_H unobservable → redirect to MOND/FDR; 6 Lean theorems |
@@ -215,10 +215,10 @@ The deep research findings substantially reshape the wave priorities:
 
 **Deep Research Findings to Incorporate:**
 
-- **T-0 (K-gauge TQFT) is the preferred hidden sector** when ν_R is absent — zero particle content, gapped anyon DM, invisible to LZ/XENONnT/DARWIN. This is the primary candidate.
+- **T-0 (K-gauge TQFT)** has an even index and does not cancel the anomaly without a sterile neutrino.
 - **S-0 (3 sterile neutrinos)** is the minimal particle solution. Warm DM at 1-50 keV; constrained by X-ray telescopes (sin²(2θ) < 10⁻¹⁰ at ~7 keV).
 - **S-1 (19 singlet Weyl)** compatible with dark QCD (SU(N)_D with 19 quarks).
-- **C-1 (7+1 mixed-charge fermions)** compatible with 8-flavor dark SU(3).
+- **C-1 (7+1 mixed-charge fermions)** has index 8 under Spin ×_{ℤ₂} ℤ₄ and does not cancel the anomaly.
 - **Mirror matter FAILS** (SM + mirror has index 26 ≡ 10 mod 16 ≠ 0).
 - **24,576 deformation classes** of the SM; Class B (n_νR=0) is the observationally motivated starting point.
 - **SMG threshold at 16 Weyl** — Hasenfratz-Witzel (Nov 2025) confirms SU(3) N_f=8 has genuine SMG phase in continuum limit.
@@ -260,7 +260,7 @@ The deep research findings substantially reshape the wave priorities:
 
 ### Wave 2b — Non-Singlet Channels: Mixed-Charge (C-1) & Topological (T-0) [Pipeline: Stages 1-5]
 
-**Origin (2026-04-22):** Wave 2 test suite caught that C-1 (Wan-Wang Table IV mixed-charge candidate, 7 q=-2 + 1 q=+6 = 8 Weyl) does **not** satisfy `N mod 16 == 3`. Its cancellation works via ℤ₁₆ ⊕ ℤ₄ joint charge algebra. T-0 (K-gauge TQFT, 0 particles) uses a different mechanism again — bordism-invariant carrying +3 directly. Wave 2 formalized only the SM-singlet channel; this wave extends to the remaining two channels so the full DM-candidate taxonomy is covered rigorously rather than informally.
+**Origin (2026-04-22):** Wave 2 test suite caught that C-1 (Wan-Wang Table IV mixed-charge candidate, 7 q=-2 + 1 q=+6 = 8 Weyl) does **not** satisfy `N mod 16 == 3`. The charges in the source belong to a different symmetry group (`c1_index_source_charges`, `c1_extended_index`). T-0 (K-gauge TQFT, 0 particles) has an even index and cannot supply 3. Wave 2 formalized only the SM-singlet channel; this wave extends to the remaining two channels so the full DM-candidate taxonomy is covered rigorously rather than informally.
 
 **Goal:** Extend the ℤ₁₆ formalism in `HiddenSectorClassification.lean` to cover (a) the mixed-charge channel (U(1)_X-charge-tracked hidden fermions satisfying joint ℤ₁₆ ⊕ ℤ₄ cancellation), and (b) the topological channel (K-gauge TQFT carrying the +3 anomaly without particle content, deferred-infrastructure tracking).
 
@@ -280,7 +280,7 @@ Lean Formalization Targets:
 | X2 | `u1x_cubic_sum_zero` | ∑ (q_i)³ ≡ 0 mod 4 is necessary for U(1)_X³ perturbative anomaly cancellation | Easy (ZMod arithmetic) |
 | X3 | `u1x_gravity_sum_zero` | ∑ q_i ≡ 0 mod 4 (or 2 for ℤ₂-twisted) is necessary for U(1)_X × gravity² mixed anomaly | Easy |
 | X4 | `mixed_channel_joint_constraint` | A hidden sector cancels the full SM ℤ₁₆ anomaly iff (a) SM+hidden ℤ₁₆ sum ≡ 0 AND (b) ∑ q³ ≡ 0 mod 4 AND (c) ∑ q ≡ 0 mod 4 | Medium (conjunction of constraints) |
-| X5 | `C1_wan_wang_cancellation` | The Wan-Wang C-1 assignment (7 copies q=-2, 1 copy q=+6) satisfies X4 jointly | Medium (decide over concrete ℤ₄ arithmetic) |
+| X5 | `C1_wan_wang_cancellation` | The Wan-Wang C-1 assignment (7 copies q=-2, 1 copy q=+6) satisfies X4 for one indexing only; its index under Spin ×_{ℤ₂} ℤ₄ is 8 | Medium (decide over concrete ℤ₄ arithmetic) |
 | X6 | `mixed_channel_orthogonal_to_singlet` | The singlet sub-channel (`HiddenSectorClassification.hidden_sector_anomaly_value`) and the joint constraint X4 are independent: there exist hidden sectors satisfying one but not the other (strengthens T11 with explicit C-1 witness) | Medium |
 
 **Deliverables:**
@@ -347,7 +347,7 @@ Lean Formalization Targets:
 |---|---|---|---|
 | T1 | `double_temperature_dS` | T_dS = 2 × T_GH exactly, given modified translation symmetry | Medium (needs de Sitter axioms + KMS condition) |
 | T2 | `volovik_equilibrium` | ρ_vac(e_eq) = 0 given δS/δe = 0 in Minkowski vacuum | Medium |
-| T3 | `v_eff_critical_point` | C₀ = Λ·e^{-1/4} and V_eff(C₀) = -Λ⁴/(4e) | Easy |
+| T3 | `v_eff_critical_point` | The minimum C₀ solves 1 − G_c/G = z ln(1 + 1/z) with z = (C₀/Λ)² (`ADWEffectivePotential.lean`) | Easy |
 | T4 | `vestigial_ep_violation` | In vestigial phase: bosons follow g_μν geodesics; fermions have no gravitational coupling | Medium-Hard |
 | T5 | `holographic_consistency` | S_volume(V_H) = S_horizon(A) in 3+1 de Sitter at T = H/π | Hard |
 | T6 | `transition_sequence` | disorder → GR → ECSK is strict hierarchy as symmetry breaking | Hard |
@@ -681,7 +681,7 @@ Lean Formalization Targets:
 
 **Paper structure (⚡revised based on W1b outcomes):**
 1. Introduction: emergent gravity programs and the dark sector — the unique position of machine-verified constraints. ⚡**H₀ tension hook: BK-Wang (2017) phonon-mediated acceleration connects SFDM phonon EFT to H₀ tension; >5σ (H0DN April 2026) strengthens motivation for phonon-sector observational testing**
-2. **Machine-verified anomaly constraints on the hidden sector** (ℤ₁₆): 3 gen → +3 mod 16; minimal solutions (S-0, T-0); Wang T-0 as preferred candidate; 24,576 deformation classes
+2. **Machine-verified anomaly constraints on the hidden sector** (ℤ₁₆): 3 gen → +3 mod 16; minimal solution S-0; topological order alone excluded; 24,576 deformation classes
 3. **Cosmological constant from tetrad condensation equilibrium** (ADW): retain temperature/algebraic content; distinguish KV source models/regimes and uncomputed fits. Do not transfer ΛCDM/CPL statistics to KV; ADW magnitude and QCD provenance remain separate open work.
 4. **Fracton dark matter from machine-verified gauge constraints**: YM incompatibility → SM singlet; z=4 subdiffusion → core-cusp; σ_eff = 0 → Bullet Cluster; ⚡**Drilldown: p-wave dipole superfluid thermodynamically stable in d=3 at T>0 (Kapustin-Spodyneiko, Jensen-Raz); BBN relaxed to μ ≳ MeV; Dark QCD UV completion; VIABLE (conditional)**
 5. ⚡**PROMOTED: SFDM cluster merger sonic boom forecast** — Rankine-Hugoniot analysis; 5 canonical targets; stacking strategy for 3–5σ detection; condensate fraction; Euclid/Roman S/N; **Paper 17's "money plot"** (fills confirmed BK literature gap)
@@ -743,7 +743,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 
 | Deep Research Result | Waves | Key Content |
 |---|---|---|
-| `Lit-Search/Phase-5x/ℤ₁₆ Anomaly-Forced Hidden Sector  Dark Matter Candidate Constraints.md` | W2, W8, W9 | T-0 preferred; 24,576 classes; 7 near-term Lean theorems; SMG threshold; Wang N_f=3 uniqueness |
+| `Lit-Search/Phase-5x/ℤ₁₆ Anomaly-Forced Hidden Sector  Dark Matter Candidate Constraints.md` | W2, W8, W9 | T-0 alone excluded by its even index; 24,576 classes; 7 near-term Lean theorems; SMG threshold; Wang N_f=3 uniqueness |
 | `Lit-Search/Phase-5x/ADW Emergent Gravity and the Cosmological Constant  Dark Energy from Condensation Equilibrium.md` | W3, W8, W9 | Historical research memo; source-scoped equilibrium/local-temperature arguments require distinct scales and independent magnitude inputs. KV branches/plateaux and likelihood remain separately scoped; 6 proposed Lean targets |
 | `Lit-Search/Phase-5x/Fang-Gu Torsion Dark Matter  Phenomenology from Topological Gravity.md` | W4, W8, W9 | σ~10⁻⁹⁰; R=0 from traceless T^μν; two torsion channels; mass undetermined; 4 priority gaps |
 | `Lit-Search/Phase-5x/SK-EFT Dissipative Framework Applied to Superfluid Dark Matter  Feasibility Study.md` | W5, W8, W9 | T_H unobservable → MOND/FDR/merger payoff; full parameter mapping; 6 Lean theorems; distinction from FDM |
@@ -784,7 +784,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 
 | Risk | Pre-Research | Post-Research | Impact | Mitigation | Status |
 |------|-------------|---------------|--------|------------|--------|
-| ℤ₁₆ hidden sector has no unique DM candidate | Medium | **Confirmed: non-unique** | Medium | T-0 (TQFT, preferred) and S-0 (3 ν_R) both viable. Non-uniqueness IS publishable: "anomaly constrains but does not determine" with Lean-verified bounds | Mitigated |
+| ℤ₁₆ hidden sector has no unique DM candidate | Medium | **Confirmed: non-unique** | Medium | S-0 (3 ν_R) is viable and T-0 alone is not. With gauged U(1)_X there are further fermion sectors with five or more fields (`eq_sterile_of_card_lt_five`) | Mitigated |
 | ADW CC mechanism is heuristic, not rigorous | High | **Confirmed: heuristic** | Medium | Distinguish physical scales, specify a response/evolution model and justify independent inputs before a nonzero magnitude or accuracy claim. Generic algebra is insufficient. | Open input/model debt |
 | Fang-Gu torsion DM mass scale is Planck-scale (unobservable) | Medium | **Confirmed: mass undetermined** | High | Mass parametrically undetermined → BLOCKER for quant. predictions. Wave 4 shortened to assessment. | Partially mitigated |
 | SFDM sonic horizons impossible | Medium | **Resolved: T_H real but unobservable** | Low | T_H exists (10⁻²³-10⁻²⁹ K) but too cold. Redirect to MOND corrections, FDR noise, cluster mergers → HIGHER payoff. | Fully mitigated |
@@ -792,7 +792,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 
 | Risk | Pre-Research | Post-Research | ⚡Post-W1b | Impact | Mitigation | Status |
 |------|-------------|---------------|-----------|--------|------------|--------|
-| ℤ₁₆ hidden sector has no unique DM candidate | Medium | **Confirmed: non-unique** | Unchanged | Medium | T-0 (TQFT, preferred) and S-0 (3 ν_R) both viable. Non-uniqueness IS publishable: "anomaly constrains but does not determine" with Lean-verified bounds | Mitigated |
+| ℤ₁₆ hidden sector has no unique DM candidate | Medium | **Confirmed: non-unique** | Unchanged | Medium | S-0 (3 ν_R) is viable and T-0 alone is not. With gauged U(1)_X there are further fermion sectors with five or more fields (`eq_sterile_of_card_lt_five`) | Mitigated |
 | ADW CC mechanism is heuristic, not rigorous | High | **Confirmed: heuristic** | Unchanged | Medium | Distinguish physical scales, specify a response/evolution model and justify independent inputs before a nonzero magnitude or accuracy claim. Generic algebra is insufficient. | Open input/model debt |
 | **KV model interpretation and comparison** | Medium | "Marginally compatible" (historical) | Historical Level D label superseded | High | Select model/regime, distinguish bare/effective/plateau statements, and specify forward model/likelihood. ADW magnitude/QCD provenance is separate. | **Open fit debt** |
 | Fang-Gu torsion DM mass scale is Planck-scale (unobservable) | Medium | **Confirmed: mass undetermined** | Unchanged | High | Mass parametrically undetermined → BLOCKER for quant. predictions. Wave 4 shortened to assessment. | Partially mitigated |
@@ -856,7 +856,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 | Phase 3 (WKB/ADW) | Gap equation → CC (W3); WKB → SFDM sonic horizons (W5) | ADW source assessment: ideal-equilibrium cancellation is conditional; a nonzero present magnitude is uncomputed. Generic temperature identities do not validate physical inputs. |
 | Phase 4 (fractons) | Fracton formalization → fracton DM (W7); string-net excitations → DM candidates | Fracton deep research: 86 existing theorems directly reusable. NEW: finite-T 3D no-go (Krishna et al. 2024) — kinetic stability is the viable path. |
 | Phase 5 (topological gravity) | Fang-Gu torsion DM (W4); emergent gravity → dark sector | FG deep research: σ~10⁻⁹⁰ rules out direct detection; two torsion channels (FG + Boos-Hehl); mass undetermined = BLOCKER. |
-| Phase 5b (hydrodynamic wall) | Wang ℤ₁₆ → hidden sector (W2); SMG threshold | ℤ₁₆ deep research: T-0 (TQFT) preferred; 24,576 deformation classes; N_f=3 uniqueness proof. |
+| Phase 5b (hydrodynamic wall) | Wang ℤ₁₆ → hidden sector (W2); SMG threshold | ℤ₁₆ deep research: three sterile neutrinos cancel the anomaly, T-0 alone does not; 24,576 deformation classes; N_f=3 uniqueness proof. |
 | Phase 5d (ADW MC) | Vestigial phase diagram → relics (W6); finite-size scaling → transition order | Vestigial deep research: L=6,8 data insufficient for transition order → MC extension to L≥10 is GATE for Wave 6b. |
 | Phase 5e (ℤ₁₆ anomaly) | Z16AnomalyComputation.lean → hidden sector DM (W2) | 23 existing theorems + 18 SMFermionData + 4 GenConstraint provide foundation; 7 new near-term, 5 deferred. |
 | Phase 5w (graphene) | Independent — but both use SK-EFT framework; graphene results may inform SFDM phonon EFT (W5) | SFDM phonon-roton EFT (Berezhiani-Khoury) structurally identical to SK-EFT phonon sector formalized in Phase 5w. |

@@ -156,8 +156,9 @@ $X=5(B-L)-4Y$. The statements below about sums of indices are proved in
 \item \emph{Three sterile neutrinos} (S-0), each of charge $5$, have index
   $3$ and cancel the anomaly.
 \item \emph{Topological order without particles} (T-0) cannot cancel it. A
-  gapped phase that preserves the symmetry has an even
-  index~\cite{CordovaOhmori2020,Wang2021}, and no even index equals $3$.
+  gapped phase that preserves the symmetry and is described by a topological
+  field theory has an even index~\cite{CordovaOhmori2020,Wang2021}, and no even
+  index equals $3$.
   Topological order of index $2$ together with one sterile neutrino has the
   required index~\cite{Wang2020}.
 \item \emph{The eight-fermion set} (C-1) does not cancel it. Its charges,
@@ -178,8 +179,10 @@ respects $\mathbb{Z}_4$ pairs a charge $1$ with a charge $3 \bmod 4$. In
 every sector with odd charges and index $3$, such terms among the hidden
 fermions leave at least three of them massless
 (\texttt{three\_le\_finrank\_ker}). These can become massive when the symmetry
-breaks. The Higgs field has charge $-2$, so the electroweak vacuum already
-allows masses that join them to the neutrinos. Under $\mathbb{Z}_4$ alone the
+breaks. If $\mathbb{Z}_4$ is the only symmetry, the electroweak vacuum already
+allows masses that join them to the neutrinos, because the Higgs field has
+charge $-2$. If $U(1)_X$ is a symmetry, neither these masses nor the pair masses
+are allowed until it breaks. Under $\mathbb{Z}_4$ alone the
 seven-fermion sector is the same as three sterile neutrinos and two such
 pairs. We have not computed a mass, an abundance or a signal for either.
 
@@ -332,14 +335,15 @@ scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
 $w\approx-1$ on each plateau. Neither paper quotes a pair $(w_0,w_a)$ for
 dark energy.
 
-Lean bounds give these estimates a size
-(\texttt{VacuumMagnitudeRoutes.lean}). A flat universe that contains only
+These estimates can be bounded (\texttt{VacuumMagnitudeRoutes.lean}). A flat universe that contains only
 matter has, at the measured age, between $0.69$ and $0.73$ of the observed
 vacuum density (\texttt{matter\_age\_density}). The averaged oscillating
-vacuum holds half of the total if the other matter has positive pressure,
-Eq.~(5.17) of Ref.~\cite{KV2008b}. That is between $0.34$ and $0.37$ of the
-observed density (\texttt{oscillating\_vacuum\_density}). The measured age is
-an input to both.
+vacuum density is smaller than $3\langle H\rangle^2/(8\pi\langle G\rangle)$,
+because $H$ and $G$ oscillate. The factor is $1/2$ if the other matter has
+positive pressure (Eq.~(5.17) of Ref.~\cite{KV2008b}) and smaller if it has
+none. With the factor $1/2$ and the measured age as inputs, the density is
+between $0.34$ and $0.37$ of the observed value
+(\texttt{oscillating\_vacuum\_density}).
 
 A different route ties the density to the electroweak scale.
 Reference~\cite{KV2011Plateaux} quotes a remnant of order
@@ -352,8 +356,8 @@ physics at the TeV scale, as its authors say, and a calculated coefficient.
 
 The condensation energy of the potential in Eq.~\eqref{eq:adw-potential} takes every
 positive value as the coupling varies (\texttt{depth\_attained}). To equal
-the observed density with a cutoff of at least $10^{27}$~eV, the coupling
-would have to satisfy $1-G_c/G<2\times10^{-55}$
+the observed density with at least one fermion species and a cutoff of at least
+$10^{27}$~eV, the coupling would have to satisfy $1-G_c/G<2\times10^{-55}$
 (\texttt{tuning\_at\_observed\_density}). None of these routes derives the
 observed magnitude without a measured or adjusted input.
 
@@ -379,8 +383,8 @@ mixture of them. Table~\ref{tab:distance-ratios} compares the bound with
 the DESI~DR2 measurements~\cite{DESI2025}. The measured ratio lies below it
 at all six redshifts. A fit of the matter-like history to the thirteen
 distances, with one free scale, has $\chi^2$ above $10^3$. The equilibrium
-branch therefore cannot be the vacuum energy of the present universe, in
-agreement with its authors' own conclusion. The branch with a shifted chemical
+branch therefore cannot be the dark energy, as its authors also conclude. They
+suggest that it could contribute to the cold dark matter. The branch with a shifted chemical
 potential is not tested here.
 
 \begin{table}[t]
@@ -830,7 +834,7 @@ SFDM vs fracton cored-profile mechanisms
 Merger sonic boom is the top-ranked hook
   & MCC (\texttt{empirical\_hook\_ranking\_strict}; priorities hand-assigned) \\
 T-0 and C-1 excluded, S-0 allowed by the anomaly
-  & Derived (\texttt{phase5x\_candidates\_viability\_matrix}; index formula and even index of gapped phases cited) \\
+  & Derived (\texttt{phase5x\_candidates\_viability\_matrix}; index formula and even index of topological field theories cited) \\
 Torsion and fracton viability flags
   & MCC (\texttt{phase5x\_candidates\_viability\_matrix}; flags hand-assigned) \\
 FG torsion obstructed at CDM level (tree)
@@ -893,8 +897,7 @@ with four consequences.
 
 First, the hidden-sector classification is a falsifiable constraint
 surface: if the $\mathbb{Z}_4$ is exact and right-handed neutrinos are
-absent, a complete dark sector whose index is not $3$ is excluded. No such discovery is indicated by LZ, XENONnT, or
-DARWIN projections. Every candidate in our program is
+absent, a complete dark sector whose index is not $3$ is excluded. Every candidate in our program is
 expected, on the strength of deep-research per-candidate bounds
 collected in Table~\ref{tab:honesty} (MCC entries), to be invisible to
 nuclear-recoil direct detection. Strengthening these bounds from

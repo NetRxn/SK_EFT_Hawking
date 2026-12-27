@@ -1421,7 +1421,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         function="fig_zhitnitsky_de_theta_scan",
         caption=(
             "QCD topological vacuum density c_H²(8π/3)Λ_QCD⁶/M_P² "
-            "(arXiv:2506.14182, Eq. (2)). Left: against Λ_QCD for c_H = 1, 0.05 "
+            "(arXiv:2506.14182, Eq. (7)). Left: against Λ_QCD for c_H = 1, 0.05 "
             "and the value that matches observation. Right: ratio to the observed "
             "density against c_H at Λ_QCD = 100 MeV. Lean: "
             "StrongCPTopologicalDE.coefficient_of_observed + "

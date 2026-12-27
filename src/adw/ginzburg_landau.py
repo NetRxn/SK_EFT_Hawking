@@ -405,8 +405,9 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     #   beta_5 = beta_1 (real-field identity)
     #
     # The truncated form F = alpha n C^2 + beta_eff n^2 C^4 has its minimum at
-    # -alpha^2 / (4 n beta_eff), which is lower for fewer condensed directions n. The ground
-    # state is therefore taken from the full potential, n V_eff(C), which is lowest at n = 4.
+    # -alpha^2 / (4 beta_eff) for every number n of condensed directions, so it does not
+    # select a phase. The ground state is taken from the full potential, n V_eff(C), which is
+    # lowest at n = 4.
 
     # Distribute beta_eff among the five invariants.
     # The CW potential structure (via det(e) and Tr(e e^T)) gives:
@@ -433,57 +434,6 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
 # ═══════════════════════════════════════════════════════════════════
 # Phase Classification
 # ═══════════════════════════════════════════════════════════════════
-
-
-def _gl_free_energy(alpha: float, beta_eff: float, C: float,
-                    n_condensed: int) -> float:
-    """GL free energy for an ansatz with n_condensed equal eigenvalues.
-
-    For e^a_mu = C * diag(1,...,1, 0,...,0) with n_condensed nonzero entries:
-        F = alpha * n * C^2 + beta_eff * n^2 * C^4
-
-    where n = n_condensed and the quartic invariants evaluate to n^2 C^4.
-
-    Args:
-        alpha: Quadratic GL coefficient
-        beta_eff: Effective quartic coefficient
-        C: Tetrad magnitude per condensed direction
-        n_condensed: Number of condensed directions (4=B, 3=A, 2=polar)
-
-    Returns:
-        GL free energy.
-    """
-    n = n_condensed
-    return alpha * n * C**2 + beta_eff * n**2 * C**4
-
-
-def _gl_minimized_free_energy(alpha: float, beta_eff: float,
-                               n_condensed: int) -> float:
-    """GL free energy minimized over C for fixed ansatz type.
-
-    Minimizing F = alpha * n * C^2 + beta_eff * n^2 * C^4:
-        C_min^2 = -alpha / (2 * n * beta_eff)     (requires alpha < 0, beta_eff > 0)
-        F_min = -alpha^2 * n / (4 * n^2 * beta_eff) = -alpha^2 / (4 * n * beta_eff)
-
-    Lower n gives lower (more negative) F_min, so the A-phase and polar
-    phases have more negative GL free energy per invariant count.
-    HOWEVER, this is the GL approximation. The full CW potential (which
-    includes the logarithmic running) favors the B-phase because the
-    fermion determinant is maximized by equal eigenvalues.
-
-    Args:
-        alpha: Quadratic GL coefficient (must be < 0 for condensation)
-        beta_eff: Effective quartic coefficient (must be > 0 for stability)
-        n_condensed: Number of condensed directions
-
-    Returns:
-        Minimized GL free energy (negative for condensed phase).
-    """
-    if alpha >= 0 or beta_eff <= 0:
-        return 0.0
-
-    n = n_condensed
-    return -alpha**2 / (4.0 * n * beta_eff)
 
 
 def _full_cw_free_energy(G: float, Lambda: float, N_f: int,

@@ -8543,7 +8543,8 @@ def topological_vacuum_density(c_h: float, lambda_qcd: float, planck_mass: float
     are in the same unit.
 
     Lean: StrongCPTopologicalDE.deSitter_selfconsistent_iff
-    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eq. (2)
+    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eq. (7)
+        (Eq. (2) in versions 1 to 3)
     """
     return c_h ** 2 * (8.0 * np.pi / 3.0) * lambda_qcd ** 6 / planck_mass ** 2
 

@@ -27,17 +27,17 @@ Phase 6c took the project's emergent-gravity / dark-sector machinery and built f
 
 ### What we found
 
-Van Waerbeke and Zhitnitsky (arXiv:2506.14182) propose a dark energy produced by the topological sectors of QCD. Its density is $\rho_{DE}=c_H^2(8\pi/3)\Lambda_{QCD}^6/M_P^2$, where the coefficient $c_H$ is unknown. The estimate does not depend on $\theta$, so it does not explain the small strong-CP angle.
+Van Waerbeke and Zhitnitsky (arXiv:2506.14182) propose a dark energy produced by the topological sectors of QCD. Its density is $\rho_{DE}=c_H^2(8\pi/3)\Lambda_{QCD}^6/M_P^2$, where the coefficient $c_H$ is unknown. The formula does not contain $\theta$, so it does not explain the small strong-CP angle.
 
 The project encodes the QCD $\theta$-vacuum with the Pendlebury 2015 EDM bound as a structural invariant — any Lean construction at $\theta = 1$ raises a contradiction, mirroring the falsification at $\sim 9$ orders above bound.
 
 The theorem `combined_zhitnitsky_qtheory_exceeds_observation` proves that the bare scale $\Lambda_{QCD}^6/M_P^2$ plus any positive density exceeds the bare scale. It does not exclude the topological and q-theory mechanisms from acting together.
 
-**Lean verification:** 8 theorems in `StrongCPTopologicalDE.lean` (zero sorry, zero new axioms). Cross-bridges to `Z16AnomalyComputation.sm_anomaly_with_nu_R` (right-handed-neutrino anomaly cancellation pillar) and `ModularInvarianceConstraint.framing_anomaly_constraint 24` (SM chiral central charge consistency).
+**Lean verification:** `deSitter_selfconsistent_iff` and `coefficient_of_observed` in `StrongCPTopologicalDE.lean` (zero sorry, zero new axioms). Cross-bridges to `Z16AnomalyComputation.sm_anomaly_with_nu_R` (right-handed-neutrino anomaly cancellation pillar) and `ModularInvarianceConstraint.framing_anomaly_constraint 24` (SM chiral central charge consistency).
 
 ### Why it matters
 
-Two independent fine-tuning problems with one explanation, no anthropic selection, no new physics. The $\sim 3$-order match is honestly within the claimed precision of the no-free-parameters formula; it is not an exact fit, and competing one-parameter dark-energy models can match the observed value exactly. **The honest scope:** if future cosmology requires $w(z) \neq -1$ at high redshift via two distinct DE mechanisms, the bridge collapses.
+The density has the right form to act as dark energy, and its size depends on one number, $c_H$. It matches the observed value at $\Lambda_{QCD}=0.1$ GeV only for $0.021<c_H<0.022$. A lattice calculation of $c_H$ would test it.
 
 ---
 

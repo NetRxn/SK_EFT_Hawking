@@ -41,7 +41,7 @@ The 32 existing drafts in `papers/paperN_*/`. For each: title, status before str
 | `paper17_dark_sector` | Dark-sector connections | PRD | **D5 §2** (DM classification + SFDM forecast) + **D5 §3** (DE structural NO-GO architecture) + **F §8** | Lift-section |
 | `paper18_doublon_gate` | Geometric quantum gate (Fermi-Hubbard) | PRX | **D4 §6** (doublon SWAP + Berry-phase + first sym-protected gate) + **F §7** | Lift-section |
 | `paper20_scalar_rung` (Phase 5z W1) | Scalar rung (Higgs identification) | (draft) | **D3 §11** (scalar rung + Higgs mass band) + **F §6** | Lift-section |
-| `paper21_majorana_rung` (Phase 5z W2) | Majorana rung (seesaw + BCS no-go) | (draft) | **D3 §12** (Majorana rung + BCS no-go) + **F §6, §10** | Lift-section |
+| `paper21_majorana_rung` (Phase 5z W2) | Majorana rung (seesaw + pairing gap equation) | (draft) | **D3 §12** (Majorana rung + pairing gap equation) + **F §6, §10** | Lift-section |
 | `paper22_ew_phase_transition` (Phase 5z W3) | EW phase transition | (draft) | **D3 §13** (EW transition + crossover-excludes-baryogenesis) + **F §6, §10** | Lift-section |
 | `paper23_linearized_efe` (Phase 6a W1+W4) | Linearized EFE + FLRW | PRD | **D3 §5** (linearized EFE + FLRW) + **F §6** | Lift-section |
 | `paper25_gravitational_waves` (Phase 6a W2) | GW170817 vs vestigial graviton | PRD | **L1** (PRL splash, voucher candidate) + **D3 §6** (GW propagation full content) + **F §6, §10** | Lift-letter |

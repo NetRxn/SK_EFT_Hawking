@@ -96,7 +96,7 @@ Anomaly cancellation requires either three additional $\nu_R$ Weyl
 fermions (each carrying $\mathbb{Z}_{16}$ charge $+1$, restoring
 $48 \equiv 0 \pmod{16}$)~\cite{KawasakiYanagida2023} or another hidden sector of index
 $+3 \pmod{16}$. Topological order alone is not such a sector, because a
-gapped phase that preserves the symmetry has an even
+symmetric topological field theory has an even
 index~\cite{CordovaOhmori2020,Wang2020}. Our prior
 formalization (\texttt{Z16AnomalyComputation.lean},
 \texttt{HiddenSectorClassification.lean}) proved both halves of this
@@ -109,8 +109,8 @@ $\LightNu = y^2 v^2 / \HeavyMaj$ with $\HeavyMaj$ in the
 $10^9$--$10^{15}$~GeV range~\cite{MohapatraSmirnov2006}. Within the
 Akama-Diakonov-Wetterich substrate framework that hosts the tetrad
 gap equation of Phase~3-4 (\texttt{TetradGapEquation.lean},
-\texttt{ADWMechanism.lean}), $\HeavyMaj$ admits a natural identification
-with the $\mathbb{Z}_{16}$-invariant condensate scale $\LambdaADW$.
+\texttt{ADWMechanism.lean}), $\HeavyMaj$ could be identified
+with a condensate scale $\LambdaADW$ that breaks lepton number.
 However, no primary source in the
 ADW~\cite{ADW}, Wetterich-spinor-gravity~\cite{WetterichSpinor2013,WetterichSpinor2022},
 or Volovik fermionic-quartet~\cite{Volovik2024Spinor} literature closes
@@ -207,7 +207,7 @@ band runs between the atmospheric mass anchor $m_3 \approx 0.05$~eV
 \end{figure}
 
 %% ================================================================
-\section{WAVE2-OPEN-1: A Majorana Mass from Pairing}
+\section{A Majorana Mass from Pairing}
 \label{sec:open-1}
 
 We know of no source that derives $\HeavyMaj$ from the ADW substrate. This
@@ -244,9 +244,10 @@ Every positive mass solves it for exactly one coupling
 if the coupling is known. It also shows how close to critical the coupling must
 be. A mass at or below one percent of the cutoff, such as
 $\HeavyMaj = 10^{14}$~GeV for $\LambdaADW = 10^{16}$~GeV, needs $G$ within
-$0.11$ percent of $G_c$ (\texttt{coupling\_lt\_of\_mass\_le}). There is no
-exponential suppression of the type $e^{-1/(2(G/G_c-1))}$, which needs a Fermi
-surface. That expression is smaller than the solution at every coupling above
+$0.11$ percent of $G_c$ (\texttt{coupling\_lt\_of\_mass\_le}). This
+four-dimensional cutoff model has no exponential suppression of the type
+$e^{-1/(2(G/G_c-1))}$, a form familiar from pairing at a Fermi surface. That
+expression is smaller than the solution at every coupling above
 $G_c$ (\texttt{exponential\_lt\_gap}).
 
 \paragraph{What is open.} The sign and the size of the pairing coupling have not

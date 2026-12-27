@@ -72,7 +72,7 @@ def test_zhitnitsky_DE_positive() -> None:
 
 
 def test_zhitnitsky_DE_at_pdg_lambda_within_3_orders() -> None:
-    """At PDG Λ_QCD = 0.1 GeV, prediction within 3 orders of observed.
+    """The bare scale at Λ_QCD = 0.1 GeV, without the coefficient c_H² 8π/3.
 
     Mirrors Lean `zhitnitsky_DE_at_lambda_qcd_within_3_orders`.
     """
@@ -103,13 +103,13 @@ def test_anomaly_matching_chain_witness_at_cp_symmetric() -> None:
     """Witness: CP-symmetric vacuum + PDG Λ_QCD satisfies all 3 pillars.
 
     Mirrors Lean `IsAnomalyMatchingCompatible_witness`. (Pillars (a) and (b)
-    are structural in Python; pillar (c) is the numerical Zhitnitsky check.)
+    are structural in Python; pillar (c) is a bound on the bare scale.)
     """
     cp_sym = ThetaVacuum(theta=0.0)
     # Pillar (a): structurally always true (Z16 anomaly cancellation upstream)
     # Pillar (b): theta within bound
     assert abs(cp_sym.theta) <= NEUTRON_EDM_BOUND
-    # Pillar (c): Zhitnitsky within 3 orders
+    # Pillar (c): the bare scale is below 1e-7 eV⁴
     assert zhitnitsky_within_three_orders_of_observation()
 
 
@@ -182,7 +182,7 @@ def test_full_estimate_is_the_bare_scale_times_its_prefactor() -> None:
 
 
 def test_full_estimate_reproduces_the_published_value() -> None:
-    """Eq. (3) of arXiv:2506.14182 gives (3.4 meV)^4 for the quark-mass coefficient."""
+    """The estimate of arXiv:2506.14182 is (3.4 meV)^4 for the quark-mass coefficient."""
     assert topological_de_eV4(QUARK_MASS_COEFFICIENT) ** 0.25 == pytest.approx(3.4e-3, abs=0.05e-3)
 
 
