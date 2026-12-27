@@ -7,12 +7,13 @@ square root of the state times the projector of the outcome, divided by three ti
 square root of the weight of the outcome's effect. Together they form an instrument whose
 branches are the measure-and-prepare state maps. With slices of reset and dephasing as gaps
 this is a realization, so the chronological weights of the reflected process are positive
-semidefinite for every central slice; with a central slice of twice the duration of a slice
-they are the form kernel of the Pauli history effects under the Heisenberg action of that
-slice, and the space reconstructed from those weights has dimension four. At depth one the
-weight of the outcome `Z+` on both halves is `(256 + 144 α) / 5625`, where `α` is the scalar
-of the centered retained sector for the central slice; it is at most `16/225` and lies
-strictly above the product `(16/75)^2` of the two outcome probabilities. -/
+semidefinite for every central slice; with a central slice of the same rates as a slice and
+twice its duration they are the form kernel of the Pauli history effects under the
+Heisenberg action of that slice, and the space reconstructed from those weights has
+dimension four. At depth one the weight of the outcome `Z+` on both halves is
+`(256 + 144 α) / 5625`, where `α` is the scalar of the centered retained sector for the central slice; it
+is at most `16/225` and lies strictly above the product `(16/75)^2` of the two outcome
+probabilities. -/
 
 noncomputable section
 open Matrix
@@ -138,9 +139,9 @@ theorem pauliProcess_kernel_posSemidef (c : Slice) (rs : List Slice) :
     (pauliProcess.kernel c rs).PosSemidef :=
   sliceRealization_kernel_posSemidef _ _ _ _ _ _ _ _ _ c rs
 
-/-- With a central slice of twice the duration of a slice, the chronological weights of
-the reflected Pauli process are the form kernel of its history effects under the
-Heisenberg action of that slice. -/
+/-- With a central slice of the same rates as a slice and twice its duration, the
+chronological weights of the reflected Pauli process are the form kernel of its history
+effects under the Heisenberg action of that slice. -/
 theorem pauliProcess_kernel_twice (h : Slice) (rs : List Slice) :
     pauliProcess.kernel h.twice rs =
       qubitRoot.formKernel fun u => observable qubitDephasing [h] (pauliProcess.effect rs u) := by
@@ -174,8 +175,16 @@ theorem pauliProcess_kernel_zz (c : Slice) :
 strictly above the product `(16/75)^2` of the two outcome probabilities, for every central
 slice. -/
 theorem pauliProcess_kernel_zz_bounds (c : Slice) :
-    (16 / 75 : ℝ) ^ 2 < (256 + 144 * alpha [c]) / 5625 ∧
-      (256 + 144 * alpha [c]) / 5625 ≤ 16 / 225 := by
+    (16 / 75 : ℝ) ^ 2 < (pauliProcess.kernel c [] ((4, ()) : History 6 1)
+        ((4, ()) : History 6 1)).re ∧
+      (pauliProcess.kernel c [] ((4, ()) : History 6 1)
+        ((4, ()) : History 6 1)).re ≤ 16 / 225 := by
+  have h : pauliProcess.kernel c [] ((4, ()) : History 6 1) ((4, ()) : History 6 1) =
+      (((256 + 144 * alpha [c]) / 5625 : ℝ) : ℂ) := by
+    rw [pauliProcess_kernel_zz]
+    push_cast
+    rfl
+  rw [h, Complex.ofReal_re]
   have h1 := alpha_pos [c]
   have h2 := alpha_le_one [c]
   constructor <;> nlinarith
@@ -191,8 +200,9 @@ theorem span_pauliProcess (h : Slice) (rs : List Slice) :
   obtain ⟨r, -, rfl⟩ := List.mem_map.mp hg
   exact pauliProcess.gap_one r
 
-/-- The space reconstructed from the chronological weights of the reflected Pauli process
-has dimension four. -/
+/-- With a central slice of the same rates as a slice and twice its duration, the space
+reconstructed from the chronological weights of the reflected Pauli process has dimension
+four. -/
 theorem finrank_pauliProcess (h : Slice) (rs : List Slice) :
     Module.finrank ℂ (Space (pauliProcess.kernel h.twice rs)
       (pauliProcess_kernel_posSemidef h.twice rs)) = 4 := by

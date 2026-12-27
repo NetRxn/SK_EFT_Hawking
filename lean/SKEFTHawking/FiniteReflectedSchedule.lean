@@ -3,13 +3,13 @@ import SKEFTHawking.FiniteDephasingScheduleLindblad
 
 /-! Reflected intervention processes with reset and block-dephasing gaps at a diagonal
 faithful state. Each gap is one slice of a schedule, realized by the Kraus channel of the
-reset and block-dephasing propagator at the slice's rates and duration. With any
-instrument whose branches are reversible at the state, these steps form a realization. For
-every central slice the chronological weights of the reflected process are the schedule
-kernel of the history effects, hence positive semidefinite. When the central slice has
-twice the duration of a slice, they are the form kernel of the history effects under the
-Heisenberg action of that slice, and the reconstructed space has the full dimension when
-the single-intervention effects span all observables. -/
+reset and block-dephasing propagator at the slice's rates and duration. With any instrument
+whose branches are reversible at the state, these steps form a realization. For every
+central slice the chronological weights of the reflected process are the schedule kernel of
+the history effects, hence positive semidefinite. When the central slice has the same rates
+as a slice and twice its duration, they are the form kernel of the history effects under the
+Heisenberg action of that slice, and the reconstructed space has the full dimension when the
+single-intervention effects span all observables. -/
 
 noncomputable section
 open scoped ComplexOrder
@@ -34,8 +34,8 @@ def Slice.twice (h : Slice) : Slice where
   eta_nonneg := h.eta_nonneg
   duration_nonneg := mul_nonneg zero_le_two h.duration_nonneg
 
-/-- The Heisenberg action of a slice of twice the duration is the action of the slice
-applied twice. -/
+/-- The Heisenberg action of the slice with the same rates and twice the duration is the
+action of the slice applied twice. -/
 theorem observable_twice {n : Type*} [Fintype n] [DecidableEq n] {S : Root n}
     (T : Dephasing S) (h : Slice) (A : Matrix n n ℂ) :
     observable T [h.twice] A = observable T [h] (observable T [h] A) := by
@@ -99,9 +99,9 @@ theorem sliceRealization_kernel_posSemidef (c : Slice) (rs : List Slice) :
   rw [sliceRealization_kernel]
   exact FiniteDephasingSchedule.kernel_posSemidef _ _ _
 
-/-- With a central slice of twice the duration of a slice, the chronological weights of
-the reflected process are the form kernel of the history effects under the Heisenberg
-action of that slice. -/
+/-- With a central slice of the same rates as a slice and twice its duration, the
+chronological weights of the reflected process are the form kernel of the history effects
+under the Heisenberg action of that slice. -/
 theorem sliceRealization_kernel_twice (h : Slice) (rs : List Slice) :
     (sliceRealization ell w hw hsum I Φ J hJ hI).kernel h.twice rs =
       (Root.ofWeights w hw hsum).formKernel fun u =>
@@ -110,8 +110,8 @@ theorem sliceRealization_kernel_twice (h : Slice) (rs : List Slice) :
   Realization.kernel_eq_formKernel _ _ _ (schedulePair _ [h]).form_symm (observable_twice _ h)
 
 /-- When the single-intervention effects span all observables, the space reconstructed
-from the chronological weights with a central slice of twice the duration of a slice has
-the full dimension. -/
+from the chronological weights with a central slice of the same rates as a slice and twice
+its duration has the full dimension. -/
 theorem finrank_sliceRealization (h : Slice) (rs : List Slice)
     (hspan : Submodule.span ℂ (Set.range fun k => J k 1) = ⊤) :
     Module.finrank ℂ (Space ((sliceRealization ell w hw hsum I Φ J hJ hI).kernel h.twice rs)

@@ -5,7 +5,7 @@ import SKEFTHawking.QuantumNetwork.FiniteAdaptiveKrausRealization
 realization gives, at a faithful state, branches and gaps that are reversible pairs,
 together with process steps on the system that act as their state maps. The positive half of
 the process starts with the central gap and runs the interventions outward in time; the
-negative half runs the same interventions and gaps in the opposite order. Run from the
+negative half runs the same interventions and the other gaps in the opposite order. Run from the
 state, the negative half produces the weighted history effect of its outcomes, and the trace
 of the positive half on any input is the pairing of the input with the history effect of its
 outcomes under the central gap. The kernel of chronological weights of the whole reflected
@@ -351,9 +351,9 @@ theorem kernel_posSemidef (c : α) (rs : List α)
   rw [P.kernel_eq_formKernel c rs hψ hc]
   exact S.formKernel_posSemidef _
 
-/-- For every central gap, the kernel reindexed by the lists of Heisenberg maps is the
-kernel, with the gap inserted, of the history effects of the Heisenberg branches and
-gaps. -/
+/-- For every central gap, the kernel reindexed by the histories for the list of
+Heisenberg maps is the kernel, with the gap inserted, of the history effects of the
+Heisenberg branches and gaps. -/
 theorem kernel_relabel (c : α) (rs : List α) :
     (P.kernel c rs).submatrix (P.relabel rs).symm (P.relabel rs).symm =
       S.insertedKernel (FiniteHistoryEffects.effect P.branch (rs.map P.gap)) (P.gap c) := by
