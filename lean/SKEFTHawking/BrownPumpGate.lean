@@ -63,7 +63,8 @@ follow this project's Brown-invariant convention (`brown_shift`) and land on the
 `T†` and `CS` with `CS†`. Only exponents are derived for `CCZ`; no three-qubit matrix is built.
 That `CS` is not a Clifford gate is not proved here.
 
-Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`/`native_decide`/`maxHeartbeats`/axiom.
+Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`, `native_decide`,
+`maxHeartbeats` or axiom.
 -/
 import Mathlib
 import SKEFTHawking.PinEnhancementTorsor
@@ -131,8 +132,8 @@ theorem brown_val_two (Q : Z4Quadratic ι) :
   unfold brown
   rw [val_two_brown_formula, ZMod.natCast_val, ZMod.cast_natCast (by decide : 2 ∣ 8)]
 
-private lemma val_two_val_four : ∀ b : ZMod 8, (((b.val : ZMod 4)).val : ZMod 2) = (b.val : ZMod 2) := by
-  decide
+private lemma val_two_val_four : ∀ b : ZMod 8,
+    (((b.val : ZMod 4)).val : ZMod 2) = (b.val : ZMod 2) := by decide
 
 /-- The self-pairing of the characteristic class is the rank mod 2: `B(v,v) ≡ dim (mod 2)`. For a
 closed surface this is `∫ w₁² ≡ χ (mod 2)`. -/
@@ -557,7 +558,8 @@ theorem rp2_shift_pump_exists :
 
 /-- The Kitaev-chain gate of `ℝP²` is `ω · S†` (arXiv:2311.05674, after eq. 75). -/
 theorem rp2_chainGate :
-    diag1 (chainPhase (stdQuadratic 1) 0) (chainPhase (stdQuadratic 1) 1) = omegaPow 1 • sPow 3 := by
+    diag1 (chainPhase (stdQuadratic 1) 0) (chainPhase (stdQuadratic 1) 1)
+      = omegaPow 1 • sPow 3 := by
   rw [chainGate_one, brown_stdQuadratic]
   rfl
 
