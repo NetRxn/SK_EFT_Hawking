@@ -10,8 +10,8 @@ Heisenberg map of the list inserted. It depends on the list only through its sta
 so one channel with the same action gives the same kernel, and a list of slices of reset
 and block dephasing gives the schedule kernel. A list run in reverse order and then in
 order gives a positive semidefinite kernel when each step is symmetric for the form of the
-state, whether or not the steps commute. For any steps that leave the state unchanged the
-same holds with the reversed steps in the first half. -/
+state, whether or not the steps commute. When each step leaves the state unchanged, the
+same holds with the reversals of the steps, in the opposite order, as the first half. -/
 
 noncomputable section
 open Matrix
@@ -195,21 +195,26 @@ theorem form_gapHeisenberg_reverseGap (S : Root n) (Gs : List (Unread n))
 
 /-- An instrument whose outcome is not read, as an unread step. -/
 def Unread.ofInstrument {q : ℕ} (I : FiniteInstrument n q) : Unread n where
-  arity := q * I.count
-  kraus i := I.operators (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2
+  arity := _
+  kraus := (I.relabel fun _ => (0 : Fin 1)).operators 0
   isChannel := by
-    change ∑ i, _ = 1
-    rw [finProdFinEquiv.symm.sum_comp fun p : Fin q × Fin I.count =>
-      (I.operators p.1 p.2)ᴴ * I.operators p.1 p.2, Fintype.sum_prod_type]
-    exact I.normalized
+    simpa [IsKrausChannel] using (I.relabel fun _ => (0 : Fin 1)).normalized
 
 /-- The Kraus map of an instrument whose outcome is not read is the sum of its branches. -/
 theorem Unread.krausMap_ofInstrument {q : ℕ} (I : FiniteInstrument n q) (X : Matrix n n ℂ) :
     krausMap (Unread.ofInstrument I).kraus X = ∑ a, I.branch a X := by
-  refine (finProdFinEquiv.symm.sum_comp fun p : Fin q × Fin I.count =>
-    I.operators p.1 p.2 * X * (I.operators p.1 p.2)ᴴ).trans ?_
-  rw [Fintype.sum_prod_type]
-  rfl
+  refine (I.relabel_branch (fun _ => (0 : Fin 1)) 0 X).trans ?_
+  simp
+
+/-- The Heisenberg map of an instrument whose outcome is not read is the sum of the
+Heisenberg maps of its outcomes. -/
+theorem Unread.heisenberg_ofInstrument {q : ℕ} (I : FiniteInstrument n q)
+    (A : Matrix n n ℂ) : Channel.heisenberg (Unread.ofInstrument I).kraus A =
+      ∑ a, Channel.heisenberg (I.operators a) A := by
+  refine heisenberg_eq_of_dual _ fun X => ?_
+  rw [Unread.krausMap_ofInstrument, Matrix.mul_sum, Matrix.trace_sum, Matrix.sum_mul,
+    Matrix.trace_sum]
+  exact Finset.sum_congr rfl fun a _ => (heisenberg_trace (I.operators a) A X).symm
 
 end Action
 
@@ -524,8 +529,8 @@ theorem appendedKernel_reverseGap_append_posSemidef
   exact S.formKernel_posSemidef _
 
 /-- An unread step that fixes the effects after the later steps of the gap can be left out
-without changing the kernel. For an instrument whose outcome is not read this merges the
-two parts of the gap around it. -/
+without changing the kernel. In particular an instrument whose outcome is not read can be
+left out when its summed Heisenberg map fixes those effects. -/
 theorem appendedKernel_eq_of_fixed (G : Unread n) (Hs : List (Unread n))
     (h : ∀ v, Channel.heisenberg G.kraus (gapHeisenberg Hs (effect T v)) =
       gapHeisenberg Hs (effect T v)) :

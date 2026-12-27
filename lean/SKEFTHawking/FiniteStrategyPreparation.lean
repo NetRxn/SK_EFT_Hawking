@@ -9,7 +9,8 @@ most `d`, whose total variation is at most `d`, and whose pairings with function
 unread steps in the gap. Run from the stationary state the table is the reflected kernel.
 When that kernel is positive semidefinite, the pairing of a function bounded by `C` with
 itself in the table of a preparation `σ` has real part at least `-2 d C ^ 2` and imaginary
-part at most `2 d C ^ 2`, with `d` the trace distance of `σ` from the stationary state. -/
+part at most `2 d C ^ 2` in absolute value, with `d` the trace distance of `σ` from the
+stationary state. -/
 
 noncomputable section
 open Matrix
@@ -184,8 +185,9 @@ theorem re_pairing_preparedKernel_self_ge (hσ : IsDensityOperator σ)
   nlinarith
 
 /-- When the kernel at the stationary state is positive semidefinite, the pairing of a
-function bounded by `C` with itself in the table of a preparation has imaginary part at most
-`2 C ^ 2` times the trace distance of the preparation from the stationary state. -/
+function bounded by `C` with itself in the table of a preparation has imaginary part at
+most, in absolute value, `2 C ^ 2` times the trace distance of the preparation from the
+stationary state. -/
 theorem abs_im_pairing_preparedKernel_self_le (hσ : IsDensityOperator σ)
     (hpos : (appendedKernel S T ho hT Gs).PosSemidef) {f : History o k → ℂ} {C : ℝ}
     (hf : ∀ u, ‖f u‖ ≤ C) :
