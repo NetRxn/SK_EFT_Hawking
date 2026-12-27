@@ -16,6 +16,15 @@
 \newcommand{\PMNSMatrix}{U_{\rm PMNS}}
 \newcommand{\mbb}{m_{\beta\beta}}
 
+% Characters used in the Lean listings.
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2102}{\ensuremath{\mathbb{C}}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+
 \begin{document}
 
 \title{The Majorana Rung on the SK-EFT Hawking Substrate:\\
@@ -37,10 +46,11 @@ new axioms) realizes the \emph{Embedding-III hybrid} construction
 recommended by our deep-research scoping report: $\SterileNu$ is a
 fundamental Lean field carrying $\mathbb{Z}_{16}$ charge $+1$, and the
 heavy Majorana mass $\HeavyMaj$ is identified with a
-$\mathbb{Z}_{16}$-invariant condensate scale of the Akama-Diakonov-Wetterich
-(ADW) substrate, an identification that no primary source closes, and
-that we therefore encode as a \emph{tracked Prop hypothesis}
-(\texttt{H\_MR\_FromADWSubstrate\_BCS\_LNV}) rather than a derived theorem. The
+condensate scale of the Akama-Diakonov-Wetterich (ADW) substrate. No source
+derives this identification, and we do not claim it. We prove what it requires:
+a pairing interaction may conserve lepton number, but its vacuum must break it,
+and a mass at one percent of the cutoff needs a coupling within $0.11$ percent
+of the critical one. The
 $\mathbb{Z}_{16}$ singlet-branch bridge to our prior
 \texttt{HiddenSectorClassification.lean} and \texttt{Z16AnomalyComputation.lean}
 infrastructure is proved directly: three fundamental
@@ -197,66 +207,55 @@ band runs between the atmospheric mass anchor $m_3 \approx 0.05$~eV
 \end{figure}
 
 %% ================================================================
-\section{WAVE2-OPEN-1: The BCS-Exponential Substrate Bridge with
-Lepton-Number-Violation Obstruction}
+\section{WAVE2-OPEN-1: A Majorana Mass from Pairing}
 \label{sec:open-1}
 
-A focussed Wave 2a deep-research return on channel projection of the
-NJL/Wetterich gap equation onto the lepton-Majorana
-sector~\cite{AntuschKerstenLindnerRatz2003,Hill2024Bilocal} confirms
-that no primary source closes $\LambdaADW \to \HeavyMaj$, and surfaces a
-clean \emph{structural obstruction theorem} rooted in lepton-number
-symmetry. The Majorana bilinear $\nu_R^T C \nu_R$ carries $\Delta L = 2$;
-if the substrate preserves $U(1)_L$ (or its discrete remnant
-$\mathbb{Z}_{4,X}$), the four-fermion Majorana-channel coupling
-$G_M (\nu_R^T C \nu_R)(\nu_R^T C \nu_R)^*$ is forbidden by symmetry.
-Antusch-Kersten-Lindner-Ratz~\cite{AntuschKerstenLindnerRatz2003}
-state this explicitly: \emph{``We have included huge Majorana masses for
-the right-handed neutrinos, since there is no protective symmetry.''} The
-contrapositive is the obstruction: under substrate-$L$ preservation,
-$G_M \equiv 0$ and the projected gap equation has only $\HeavyMaj = 0$.
+We know of no source that derives $\HeavyMaj$ from the ADW substrate. This
+section states what such a derivation has to supply.
 
-When the substrate explicitly violates $U(1)_L$, the qualitative form of
-$\HeavyMaj$ is the standard NJL/BCS \emph{dimensional-transmutation}
-exponential~\cite{AntuschKerstenLindnerRatz2003}, formalized as the
-strong tracked hypothesis
-\texttt{MajoranaRung.H\_MR\_FromADWSubstrate\_BCS\_LNV}, parameterized
-over the substrate $\Delta L = 2$ Wilson coefficient $G_{LV}$:
-\begin{verbatim}
-def H_LeptonNumberViolated (G_LV : ℝ) : Prop :=
-  G_LV ≠ 0
+\paragraph{Symmetry.} The Majorana bilinear $P = \nu_R^T C \nu_R$ carries
+lepton number $-2$. A substrate that conserves lepton number therefore cannot
+contain an explicit Majorana mass $P^\dagger + P$
+(\texttt{mass\_term\_conserved\_iff}). It can contain the pairing interaction
+$P^\dagger P$, which is neutral (\texttt{pairing\_conserved}). In a state that
+also has the symmetry, $\langle P\rangle = 0$
+(\texttt{expectation\_eq\_zero}). A Majorana mass from an interaction that
+conserves lepton number therefore needs spontaneous breaking. This mechanism is
+known for contact interactions~\cite{Abada1990,BarenboimRasero2011}. Breaking a
+$\mathbb{Z}_4$ symmetry spontaneously to give the heavy masses has also been
+proposed~\cite{KawasakiYanagida2023}.
 
-def H_MR_FromADWSubstrate_BCS_LNV
-    (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) : Prop :=
-  H_LeptonNumberViolated G_LV ∧
-  ∃ G_M : ℝ, 1 < G_M ∧
-    ∀ i, m.M_R i = Λ_ADW * Real.exp(-1/(2*(G_M-1)))
-\end{verbatim}
+\paragraph{Mean field.} For an attractive interaction, the one-loop potential
+with cutoff $\LambdaADW$ is a function of $|\Delta|$, where $\Delta$ is the
+complex gap. Above the critical coupling $G_c$ its minima form a circle
+$|\Delta| = \HeavyMaj > 0$, and a rotation by lepton number moves each minimum
+to another one (\texttt{exists\_minimum\_circle},
+\texttt{broken\_in\_mean\_field}). If the symmetry is a global $U(1)$, a
+Goldstone boson follows. If it is gauged, the gauge boson becomes massive. If it
+is $\mathbb{Z}_4$, there are domain walls instead.
 
-The L-violation predicate is genuinely non-trivial: it holds iff the
-substrate carries a non-vanishing $\Delta L = 2$ four-fermion coefficient,
-the textbook content of "substrate violates $U(1)_L$" in the
-symmetry-current sense. The conjunction with
-\texttt{H\_LeptonNumberViolated $G_{LV}$} encodes the symmetry obstruction;
-$G_M > 1$ encodes supercriticality (in units where the critical coupling
-is normalized to unity). The Wave 2b Lean module ships the obstruction
-theorem
-\texttt{lepton\_number\_symmetry\_obstructs\_BCS\_form} as a direct
-consequence (\emph{without LNV, the strong BCS hypothesis cannot hold})
-and the non-vacuous corollary
-\texttt{L\_conserving\_substrate\_obstructs\_BCS\_form} discharging the
-obstruction at the archetype point $G_{LV} = 0$ (no inhabitant exists
-because $0 \neq 0$ is false).
+\paragraph{Size of the mass.} The gap equation gives
+\begin{equation}
+  \frac{G}{G_c} = \frac{1}{1 - x\ln(1 + 1/x)}, \qquad
+  x = \left(\frac{\HeavyMaj}{\LambdaADW}\right)^2 .
+\end{equation}
+Every positive mass solves it for exactly one coupling
+(\texttt{gap\_iff\_coupling}). The gap equation therefore predicts a mass only
+if the coupling is known. It also shows how close to critical the coupling must
+be. A mass at or below one percent of the cutoff, such as
+$\HeavyMaj = 10^{14}$~GeV for $\LambdaADW = 10^{16}$~GeV, needs $G$ within
+$0.11$ percent of $G_c$ (\texttt{coupling\_lt\_of\_mass\_le}). There is no
+exponential suppression of the type $e^{-1/(2(G/G_c-1))}$, which needs a Fermi
+surface. That expression is smaller than the solution at every coupling above
+$G_c$ (\texttt{exponential\_lt\_gap}).
 
-Two further refinement theorems are shipped:
-\texttt{M\_R\_pos\_under\_BCS\_form} (the BCS exponential is strictly
-positive, hence so is $\HeavyMaj$) and
-\texttt{M\_R\_lt\_substrate\_under\_BCS\_form} (the BCS exponential is
-strictly bounded above by 1, hence $\HeavyMaj < \LambdaADW$, the
-qualitative content of dimensional transmutation).
+\paragraph{What is open.} The sign and the size of the pairing coupling have not
+been computed for the ADW action, so we do not claim that the substrate produces
+a Majorana mass. The theorems are in \texttt{LeptonNumberPairing.lean}. They
+treat the mean-field potential, not its derivation from a four-fermion action.
 
-This Wave 2b strengthening pattern follows the project's tracked-hypothesis
-precedent~\cite{TooBySmithHepLean}: the
+Other parts of the program that are not derived are stated as named
+hypotheses~\cite{TooBySmithHepLean}: the
 \texttt{H\_ScalarChannelIsTetradBifurcationOutput} hypothesis in
 \texttt{ScalarRungInterpretation.lean} and the
 \texttt{H\_VestigialRelicCarriesZ16Charge} hypothesis in
@@ -431,10 +430,10 @@ of decoupling is therefore the same as ordinary Type-I seesaw. It is the
 \texttt{dim6\_tighter\_than\_dim5\_in\_decoupling\_regime} establishes
 $(E/\LambdaADW)^2 \le E/\LambdaADW$ in the decoupling regime, confirming that
 the dim-6 bound is \emph{tighter} (smaller upper bound) than dim-5. The two
-bounds therefore apply in different physical regimes (dim-6 when the substrate
-preserves $U(1)_L$ and the dim-5 channel is symmetry-forbidden, dim-5 when the
-substrate violates $U(1)_L$ and the Weinberg operator is allowed) and are NOT
-in an implication relation.
+bounds apply in different regimes. The dim-6 bound applies when both the action
+and the vacuum preserve $U(1)_L$, which forbids the Weinberg operator. The dim-5
+bound applies when either of them breaks it, as it does for a seesaw mass from
+pairing. Neither regime implies the other.
 
 %% ================================================================
 \section{Formal Verification Summary}
@@ -468,9 +467,8 @@ The two new Lean modules are summarized in Table~\ref{tab:formal-summary}.
 Beyond the load-bearing $\mathbb{Z}_{16}$ singlet-branch bridge,
 the formalization includes: (i)~five seesaw theorems (positivity,
 nonzero-positivity, zero-iff, monotonicity, defining identity);
-(ii)~three substrate-bridge theorems (the \texttt{H\_MR\_FromADWSubstrate\_BCS\_LNV}
-tracked hypothesis, $\HeavyMaj < \LambdaADW$ under the bridge,
-and the bridge-falsifiability witness); (iii)~the
+(ii)~the theorems on pairing and the gap equation of
+Sec.~\ref{sec:open-1}; (iii)~the
 \texttt{IsObservedSeesawMatch} falsifiability anchor with its
 $M_R$-too-large witness, mirroring Wave 1's $v$-too-large anchor for
 the Higgs prediction.
@@ -508,11 +506,10 @@ We surface five WAVE2-OPEN flags drawn from the deep-research scoping
 report; none of these is closed in primary literature.
 
 \begin{enumerate}
-\item[\textbf{O-1}] $\HeavyMaj = c \cdot \LambdaADW$ for any
-  per-generation coefficient $c \in (0, 1]$. Substrate parameters
+\item[\textbf{O-1}] The pairing coupling of the ADW substrate in the
+  Majorana channel, its sign included. The parameters
   $(\Lambda_{\rm UV}, N_f, G_c)$ leave $\HeavyMaj$ as a fit parameter
   in all current sources~\cite{ADW,WetterichSpinor2013,Volovik2024Spinor}.
-  Encoded as \texttt{H\_MR\_FromADWSubstrate\_BCS\_LNV}.
 \item[\textbf{O-2}] PMNS angles from substrate overlaps. In particular
   $\theta_{23} \approx \pi/4$ from a substrate $\mu$-$\tau$ exchange
   symmetry. The closest published results are texture-level
@@ -635,11 +632,16 @@ J.~Tooby-Smith, ``HepLean: digitalising high energy physics,''
 Comput.~Phys.~Commun.~\textbf{308}, 109457 (2025); arXiv:2405.08863;
 DOI:~\href{https://doi.org/10.1016/j.cpc.2024.109457}{10.1016/j.cpc.2024.109457}.
 
-\bibitem{AntuschKerstenLindnerRatz2003}
-S.~Antusch, J.~Kersten, M.~Lindner and M.~Ratz, ``Dynamical
-electroweak symmetry breaking by a neutrino condensate,''
-Nucl.~Phys.~B~\textbf{658}, 203 (2003); hep-ph/0211385;
-DOI:~\href{https://doi.org/10.1016/S0550-3213(03)00188-3}{10.1016/S0550-3213(03)00188-3}.
+\bibitem{Abada1990}
+A.~Abada, A.~Le~Yaouanc, L.~Oliver, O.~P\`ene and J.-C.~Raynal,
+``Dynamical generation of Majorana masses,''
+Phys.~Rev.~D~\textbf{42}, 1699 (1990);
+DOI:~\href{https://doi.org/10.1103/PhysRevD.42.1699}{10.1103/PhysRevD.42.1699}.
+
+\bibitem{BarenboimRasero2011}
+G.~Barenboim and J.~Rasero, ``Baryogenesis from a right-handed neutrino
+condensate,'' JHEP~\textbf{03}, 097 (2011); arXiv:1009.3024;
+DOI:~\href{https://doi.org/10.1007/JHEP03(2011)097}{10.1007/JHEP03(2011)097}.
 
 \bibitem{AppelquistCarazzone1975}
 T.~Appelquist and J.~Carazzone, ``Infrared singularities and

@@ -2783,6 +2783,38 @@ CITATION_REGISTRY = {
     #     Kersten, Lindner, Ratz (NOT Kingman/Wetterich, which were
     #     hallucinated). Journal-ref Nucl.Phys.B658:203-216 (2003) confirmed.
     # ────────────────────────────────────────────────────────────────
+    'Abada1990': {
+        'authors': 'Abada, A., Le Yaouanc, A., Oliver, L., Pene, O., Raynal, J.-C.',
+        'title': 'Dynamical generation of Majorana masses',
+        'journal': 'Phys. Rev. D',
+        'volume': 42,
+        'page': '1699',
+        'year': 1990,
+        'doi': '10.1103/PhysRevD.42.1699',
+        'arxiv': None,
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': None,
+        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Contact interactions that conserve lepton number give Majorana masses by spontaneous breaking. DOI checked with Crossref 2026-12-27. Only the abstract has been read.',
+    },
+    'BarenboimRasero2011': {
+        'authors': 'Barenboim, G., Rasero, J.',
+        'title': 'Baryogenesis from a right-handed neutrino condensate',
+        'journal': 'JHEP',
+        'volume': '03',
+        'page': '097',
+        'year': 2011,
+        'doi': '10.1007/JHEP03(2011)097',
+        'arxiv': '1009.3024',
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': None,
+        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Pairing of right-handed neutrinos above a critical coupling breaks lepton number and gives a Majorana mass. DOI from arXiv 2026-12-27.',
+    },
     'AntuschKerstenLindnerRatz2003': {
         'authors': 'Antusch, S., Kersten, J., Lindner, M., Ratz, M.',
         'title': 'Dynamical Electroweak Symmetry Breaking by a Neutrino Condensate',
@@ -2795,18 +2827,9 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/AntuschKerstenLindnerRatz2003.pdf',
-        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex',
-                    'lean/SKEFTHawking/MajoranaRung.lean'],
+        'used_in': ['lean/SKEFTHawking/MajoranaRung.lean'],
         'provides': [],
-        'notes': 'Source for Wave 2b H_MR_FromADWSubstrate_BCS_LNV form: '
-                 'coupled Dirac-Majorana NJL gap equations with M_R as '
-                 'external input + supercritical bifurcation. Cited '
-                 'verbatim in MajoranaRung §3a for the lepton-number-symmetry '
-                 'obstruction theorem. Verified via arXiv abstract 2026-04-25 '
-                 '(corrected: prior bibkey "AntuschKingmanLindnerWetterich2003" '
-                 'had hallucinated authors — actual authors are Antusch, '
-                 'Kersten, Lindner, Ratz; journal-ref Nucl.Phys.B658:203-216 '
-                 'confirmed).',
+        'notes': 'Coupled Dirac-Majorana gap equations with M_R as an external input. The four-fermion term is a Dirac channel. The paper has no exponential formula for M_R and no statement about a pairing interaction of right-handed neutrinos (issue 508). Read in the arXiv source 2026-12-27.',
     },
     'AppelquistCarazzone1975': {
         'authors': 'Appelquist, T., Carazzone, J.',
@@ -5792,7 +5815,7 @@ CITATION_REGISTRY = {
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/Antusch2003.pdf',
-        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper33_ewbg_chirality_wall/paper_draft.tex`.',
     },
