@@ -4625,6 +4625,9 @@ import SKEFTHawking.MolecularHamiltonian
 import SKEFTHawking.HohenbergKohnUniqueness
 import SKEFTHawking.HohenbergKohnVariational
 import SKEFTHawking.LevyLiebFunctional
+import SKEFTHawking.ElectronDensity
+import SKEFTHawking.ExternalPotentialEnergy
+import SKEFTHawking.LevyLiebElectrons
 import SKEFTHawking.LindbladGenerator
 import SKEFTHawking.GKSLStructure
 import SKEFTHawking.LindbladSemigroup
