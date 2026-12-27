@@ -303,4 +303,53 @@ theorem ligoSatisfied_of_common_cone {F_T G_T Z_E Z_B : ℝ}
   rw [h]
   exact GravitationalWaves.ligo_satisfied_at_chi_one
 
+/-! ## 4. The asymmetric GW170817 interval -/
+
+/-- The GW170817 interval for the fractional speed difference between
+    gravitational waves and light, `−3×10⁻¹⁵ ≤ δ ≤ 7×10⁻¹⁶`
+    (Astrophys. J. Lett. 848, L13, Eq. (1)). `LigoSatisfied` is its
+    symmetric relaxation. -/
+def GW170817Interval (δ : ℝ) : Prop := -(3e-15 : ℝ) ≤ δ ∧ δ ≤ (7e-16 : ℝ)
+
+theorem ligoSatisfied_of_GW170817Interval {δ : ℝ} (h : GW170817Interval δ) :
+    GravitationalWaves.LigoSatisfied δ := by
+  unfold GravitationalWaves.LigoSatisfied GravitationalWaves.tolGW170817
+  rw [abs_le]
+  obtain ⟨h1, h2⟩ := h
+  constructor <;> norm_num at h1 h2 ⊢ <;> linarith
+
+/-- The asymmetric interval, applied to the speed ratio `√r`, confines `r` to
+    `[(1 − 3×10⁻¹⁵)², (1 + 7×10⁻¹⁶)²]`. -/
+theorem GW170817Interval_sqrt_iff {r : ℝ} (hr : 0 ≤ r) :
+    GW170817Interval (Real.sqrt r - 1) ↔
+      (1 - (3e-15 : ℝ)) ^ 2 ≤ r ∧ r ≤ (1 + (7e-16 : ℝ)) ^ 2 := by
+  unfold GW170817Interval
+  have hlo : (0 : ℝ) ≤ 1 - 3e-15 := by norm_num
+  have hhi : (0 : ℝ) ≤ 1 + 7e-16 := by norm_num
+  constructor
+  · rintro ⟨h1, h2⟩
+    have h1' : 1 - (3e-15 : ℝ) ≤ Real.sqrt r := by linarith
+    have h2' : Real.sqrt r ≤ 1 + (7e-16 : ℝ) := by linarith
+    refine ⟨?_, ?_⟩
+    · calc (1 - (3e-15 : ℝ)) ^ 2 ≤ Real.sqrt r ^ 2 := pow_le_pow_left₀ hlo h1' 2
+        _ = r := Real.sq_sqrt hr
+    · calc r = Real.sqrt r ^ 2 := (Real.sq_sqrt hr).symm
+        _ ≤ (1 + (7e-16 : ℝ)) ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg r) h2' 2
+  · rintro ⟨h1, h2⟩
+    refine ⟨?_, ?_⟩
+    · have := Real.sqrt_le_sqrt h1
+      rw [Real.sqrt_sq hlo] at this
+      linarith
+    · have := Real.sqrt_le_sqrt h2
+      rw [Real.sqrt_sq hhi] at this
+      linarith
+
+/-- A squared speed above one is allowed only up to `(1 + 7×10⁻¹⁶)²`: the
+    upper side of the interval is the one that bounds a faster tensor mode. -/
+theorem GW170817Interval_upper {r : ℝ} (hr : 0 ≤ r)
+    (h : GW170817Interval (Real.sqrt r - 1)) : r - 1 ≤ 1.5e-15 := by
+  have h2 := ((GW170817Interval_sqrt_iff hr).mp h).2
+  nlinarith
+
+
 end SKEFTHawking.PropagationCone
