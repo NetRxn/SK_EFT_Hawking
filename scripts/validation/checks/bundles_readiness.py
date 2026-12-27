@@ -1093,7 +1093,8 @@ _AMBIGUOUS_MODULE_BASENAMES = frozenset({
 #: The count is now COMPARABLE ONLY TO ITSELF: do not diff it against a pre-08-11 figure.
 #: 2026-11-22: 146 after reconciling D4 empty lifts and adding exact proof
 #: provenance to D4, D8 and D9. The predicate is unchanged.
-LEAN_MODULE_ABSENT_CEILING = 146
+#: 2026-12-27: 145, the live count. The predicate is unchanged.
+LEAN_MODULE_ABSENT_CEILING = 145
 
 
 def _deregistered_detail(dropped: dict[str, list[str]]) -> Detail:
