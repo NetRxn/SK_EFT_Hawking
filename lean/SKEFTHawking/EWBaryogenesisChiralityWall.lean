@@ -7,41 +7,34 @@ import SKEFTHawking.GaugingStep
 import SKEFTHawking.ChiralityWallMaster
 
 /-!
-# Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall
+# Electroweak baryogenesis and the ℤ₁₆ anomaly
 
-## Goal
+Two separate conditions on the Standard Model, and their conjunction.
 
-Formal bridge: **electroweak baryogenesis (EWBG) is forbidden in the
-SM-as-is** under two independent obstructions:
+1. **The transition.** Standard electroweak baryogenesis needs a strong first-order transition. The
+   lattice finds no transition at the measured Higgs mass (`H_LatticeEndpoint`), and the leading-order
+   potential gives one that is too weak (`EWPhaseTransition.sm_benchmark_not_viable`,
+   `ElectroweakTransitionStrength.lam_lt_of_strong`). This is the reason that the standard scenario
+   fails. It holds with and without right-handed neutrinos.
+2. **The anomaly.** The class of the fermion content in ℤ₁₆ is a mixed anomaly between gravity and the
+   discrete ℤ₄ symmetry `X = 5(B−L) − 4Y`. It has to vanish if that symmetry is gauged. Three
+   generations have `45 ≠ 0`, and with three right-handed neutrinos `48 = 0`. Gauging ℤ₄ is an
+   assumption that goes beyond the Standard Model.
 
-1. **Chirality-wall obstruction (gauging step).** SM-no-ν_R has Z₁₆
-   anomaly 3 × 15 = 45 ≡ 13 ≠ 0 (mod 16) — the chirality-wall
-   cancellation requirement (`gauging_requires_z16_cancellation`,
-   GaugingStep.lean) is violated, blocking consistent lattice
-   gauging. Even though the SM is well-defined perturbatively, the
-   non-perturbative regulator required to compute the sphaleron rate
-   from first principles is unavailable.
-2. **Crossover transition (Sakharov's third condition).** SM m_H =
-   125.20 GeV > KLRS lattice threshold m_H = 72.4 GeV (CFH 1999 /
-   KLRS 1996). The full SM EW phase transition is a *crossover*, not
-   first-order, so out-of-equilibrium sphaleron decoupling is
-   structurally impossible. This consumes
-   `EWPhaseTransition.crossover_excludes_baryogenesis` (Phase 5z.3).
+The anomaly is not a reason against baryogenesis. If ℤ₄ is a global symmetry the Standard Model is
+consistent, and its sphaleron rate has been computed on the lattice, in an effective theory of the
+gauge and Higgs fields (D'Onofrio, Rummukainen and Tranberg, arXiv:1404.3565). `EWBGViable` is the conjunction of the two
+conditions, so the theorems that use an uncancelled anomaly follow from its first part by definition.
 
 ## Module structure
 
 - §1: Sphaleron suppression structural form (`sphaleronSuppression`)
   + sphaleron-decoupling predicate
-- §2: Chirality-wall obstruction predicate `WallIntact` /
-  `WallCracked` over `ZMod 16`; cross-bridges to
-  `Z16AnomalyComputation.three_gen_anomalous` and
-  `sm_anomaly_with_nu_R`
-- §3: Compound `EWBGViable` predicate
-- §4: Bridge theorems —
-  `ewbg_forbidden_iff_wall_intact_or_not_viable`
-  (load-bearing biconditional)
-- §5: SM benchmark — `H_KLRS_SM_Crossover` tracked Prop;
-  `sm_no_nu_R_ewbg_doubly_forbidden` (correctness-push punchline)
+- §2: the anomaly condition `WallIntact` / `WallCracked` over `ZMod 16`
+- §3: the conjunction `EWBGViable`
+- §4: consequences of the two parts
+- §5: Standard Model benchmark and `H_KLRS_SM_Crossover`
+- §6: the lattice endpoint as a hypothesis about the full theory
 
 ## References
 
@@ -49,9 +42,9 @@ SM-as-is** under two independent obstructions:
   Nucl. Part. Sci. 43, 27 (1993) — sphaleron decoupling threshold
 - Kajantie, Laine, Rummukainen, Shaposhnikov, "Is there a hot
   electroweak phase transition at m_H ≳ m_W?", PRL 77, 2887 (1996)
-  — lattice crossover threshold m_H = 72 ± 2 GeV
+  — no transition for m_H above about 80 GeV
 - Csikor, Fodor, Heitger, "Endpoint of the hot electroweak phase
-  transition," PRL 82, 21 (1999) — refined m_H = 72.4 ± 1.7 GeV
+  transition," PRL 82, 21 (1999) — endpoint at m_H = 72.4 ± 1.7 GeV
 - Phase 5z.3 `EWPhaseTransition.lean` — `IsFirstOrderEW`,
   `IsBaryogenesisViable`, `crossover_excludes_baryogenesis`
 - Phase 5e `Z16AnomalyComputation.lean` — `three_gen_anomalous`,
@@ -59,16 +52,11 @@ SM-as-is** under two independent obstructions:
 - Phase 5p `GaugingStep.lean` — `gauging_requires_z16_cancellation`
 - Phase 5a Wave 4 `ChiralityWallMaster.lean` — three-pillar synthesis
 
-## Scope lock
+## Not covered
 
-IN SCOPE: structural sphaleron suppression formula; chirality-wall
-predicate as Z₁₆-anomaly nonzero; bridge of crossover + intact-wall
-to EWBG-forbidden verdict; KLRS-crossover hypothesis as tracked Prop.
-
-OUT OF SCOPE: derivation of sphaleron rate from first principles;
-deriving the KLRS lattice result from continuum perturbation theory;
-the gapped-interface conjecture (already axiomatized as
-`gapped_interface_axiom`); CP-violation magnitude (Sakharov #2).
+The sphaleron rate, the lattice result (it enters as a hypothesis), the gapped-interface conjecture, and
+the size of CP violation, which is the other published reason against the standard scenario (Gavela et
+al., hep-ph/9312215; Huet and Sather, hep-ph/9404302).
 -/
 
 noncomputable section
@@ -121,15 +109,12 @@ def SphaleronsDecoupled (v T threshold : ℝ) : Prop :=
 
 /-! ## 2. Chirality-wall obstruction predicate -/
 
-/-- The chirality wall is *intact* for a fermion content with a
-nontrivial Z₁₆ anomaly: the gauging step (per
-`GaugingStep.gauging_requires_z16_cancellation`) requires the anomaly
-to vanish. A non-zero residue blocks consistent lattice gauging. -/
+/-- The ℤ₁₆ anomaly of the fermion content is not cancelled, so the discrete ℤ₄ symmetry cannot be
+gauged with this content alone. A global ℤ₄ is not excluded. -/
 def WallIntact (anomaly : ZMod 16) : Prop := anomaly ≠ 0
 
-/-- The chirality wall is *cracked* when the Z₁₆ anomaly cancels —
-the gauging step proceeds, the chiral theory has a non-perturbative
-regulator, and sphaleron computations have first-principles meaning. -/
+/-- The ℤ₁₆ anomaly of the fermion content cancels. This is a necessary condition for gauging ℤ₄. It
+does not give a non-perturbative regulator of the chiral theory. -/
 def WallCracked (anomaly : ZMod 16) : Prop := anomaly = 0
 
 /-- Wall-intact and wall-cracked are mutually exclusive. -/
@@ -196,13 +181,9 @@ theorem sm_with_3nu_R_wall_cracks :
 
 /-! ## 3. Compound predicates -/
 
-/-- `EWBGViable` is the conjunction of the two necessary conditions:
-(a) the chirality wall cracks (consistent gauging exists), and (b)
-the EW phase transition is first-order with sphaleron-decoupling
-strength (per `EWPhaseTransition.IsBaryogenesisViable`).
-
-This is the formal bridge between the chirality-wall pillar and the
-phase-transition pillar. EWBG can fail at either. -/
+/-- The conjunction of two independent conditions: (a) the ℤ₁₆ anomaly cancels, and (b) the transition
+is first-order and strong enough (`EWPhaseTransition.IsBaryogenesisViable`). Only (b) is a condition
+for baryogenesis. Condition (a) belongs to models that gauge the discrete ℤ₄ symmetry. -/
 def EWBGViable (anomaly : ZMod 16)
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams)
     (threshold : ℝ) : Prop :=
@@ -211,10 +192,8 @@ def EWBGViable (anomaly : ZMod 16)
 
 /-! ## 4. Bridge theorems -/
 
-/-- **Bridge: an intact chirality wall forbids EWBG (regardless of
-transition order).** If the Z₁₆ anomaly does not cancel, the
-gauging step fails non-perturbatively, and the sphaleron rate
-calculation has no first-principles foundation. -/
+/-- An uncancelled anomaly contradicts the first part of `EWBGViable`. This follows from the
+definition. It is not a statement about sphalerons. -/
 theorem ewbg_forbidden_if_wall_intact
     (anomaly : ZMod 16)
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams)
@@ -224,13 +203,8 @@ theorem ewbg_forbidden_if_wall_intact
   rintro ⟨h_cr, _⟩
   exact h_int h_cr
 
-/-- **Bridge: a crossover transition forbids EWBG (regardless of
-chirality wall).** Even with a cracked wall (consistent gauging),
-a crossover EW transition has zero latent heat; bubble walls do not
-form, and sphaleron decoupling cannot occur. Substantive cross-
-bridge — invokes
-`EWPhaseTransition.crossover_excludes_baryogenesis` (Phase 5z.3) in
-the proof body. -/
+/-- Without a cubic term the second part of `EWBGViable` fails, for every anomaly
+(`EWPhaseTransition.crossover_excludes_baryogenesis`). -/
 theorem ewbg_forbidden_if_transition_crossover
     (anomaly : ZMod 16)
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams)
@@ -241,13 +215,7 @@ theorem ewbg_forbidden_if_transition_crossover
   exact SKEFTHawking.EWPhaseTransition.crossover_excludes_baryogenesis
     p threshold h_co h_via
 
-/-- **Substantive correctness-push (biconditional): EWBG-forbidden
-iff wall-intact OR not-viable.** The structurally non-trivial
-direction is (LHS → RHS): de-Morganing the failure of the EWBGViable
-conjunction requires a case-split on `anomaly = 0`. The
-biconditional makes failure-mode attribution explicit — every
-breakdown of EWBG is the chirality wall, the phase transition, or
-both. -/
+/-- `EWBGViable` fails exactly when one of its two parts fails. -/
 theorem ewbg_forbidden_iff_wall_intact_or_not_viable
     (anomaly : ZMod 16)
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams)
@@ -272,7 +240,7 @@ theorem ewbg_forbidden_iff_wall_intact_or_not_viable
 
 /-- **The leading-order crossover condition.** It says that the cubic coefficient of the
 leading-order potential `p` is zero. The Higgs mass does not occur in it, and it fails for the
-Standard Model benchmark `EWPhaseTransition.smBenchmarkParams`, whose cubic coefficient is `0.01`
+Standard Model benchmark `EWPhaseTransition.smBenchmarkParams`, whose cubic coefficient is `0.029`
 (`HypothesisAudit.klrs_fails_at_benchmark`).
 
 The lattice result is a statement about the full theory. `H_LatticeEndpoint` states it, and
@@ -304,8 +272,7 @@ surfaces as provenance drift rather than as a silently-still-true
 theorem sm_klrs_overshoot_ratio_gt_threshold :
     (1.5 : ℝ) < 125.20 / 72.4 := by norm_num
 
-/-- The SM-no-ν_R `EWBGViable` predicate is unconditionally false:
-the chirality wall is intact, regardless of transition order. -/
+/-- Without right-handed neutrinos the first part of `EWBGViable` fails. -/
 theorem sm_no_nu_R_ewbg_blocked
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams)
     (threshold : ℝ) :
@@ -324,12 +291,8 @@ theorem sm_with_3nu_R_ewbg_iff_first_order_strong
   unfold EWBGViable
   refine ⟨And.right, fun h => ⟨sm_with_3nu_R_wall_cracks, h⟩⟩
 
-/-- **Full punchline (SM + 3 ν_R, KLRS hypothesis): SM EWBG fails
-even with the right-handed-neutrino completion.** The crossover
-nature of the full SM transition rules out sphaleron decoupling;
-adding ν_R to crack the wall does not rescue EWBG. Substantive
-cross-bridge — invokes `ewbg_forbidden_if_transition_crossover`
-which itself calls `EWPhaseTransition.crossover_excludes_baryogenesis`. -/
+/-- With three right-handed neutrinos the second part of `EWBGViable` fails if the potential has no
+cubic term. `sm_ewbg_forbidden_of_lattice_endpoint` has the lattice result as its hypothesis. -/
 theorem sm_with_3nu_R_ewbg_forbidden_under_klrs
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams)
     (threshold : ℝ)
@@ -337,12 +300,9 @@ theorem sm_with_3nu_R_ewbg_forbidden_under_klrs
     ¬ EWBGViable (48 : ZMod 16) p threshold :=
   ewbg_forbidden_if_transition_crossover (48 : ZMod 16) p threshold h_klrs
 
-/-- **Doubly forbidden — the correctness-push punchline.** SM-as-is
-fails BOTH conditions simultaneously: the chirality wall is intact
-(Z₁₆ ≠ 0) AND under the KLRS hypothesis the transition is crossover.
-The redundant exclusion is *not* P2 bundle redundancy: the two
-conjuncts apply to *different* fermion contents (no-ν_R vs +3ν_R),
-each blocked by an independent failure mode. -/
+/-- Two statements about two fermion contents. With 45 components the first part of `EWBGViable` fails,
+and with 48 the second part fails under `h_klrs`. It does not say that one content fails for two
+reasons. -/
 theorem sm_no_nu_R_ewbg_doubly_forbidden
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams)
     (threshold : ℝ)
@@ -368,13 +328,12 @@ theorem exists_latticeEndpoint : ∃ s : ℝ → ℝ, H_LatticeEndpoint s ∧ 0 
 theorem not_latticeEndpoint {s : ℝ → ℝ} (h : 0 < s 125.20) : ¬ H_LatticeEndpoint s :=
   fun H => h.ne' (H _ (by norm_num))
 
-/-- **Electroweak baryogenesis fails in the Standard Model at the observed Higgs mass.** Without
-right-handed neutrinos the anomaly is not cancelled. With three of them it is, but the jump of the
-order parameter does not exceed any nonnegative threshold. -/
+/-- **Electroweak baryogenesis fails in the Standard Model at the observed Higgs mass.** The jump of the
+order parameter does not exceed any nonnegative threshold. The anomaly does not occur in the statement. -/
 theorem sm_ewbg_forbidden_of_lattice_endpoint {strength : ℝ → ℝ} (h : H_LatticeEndpoint strength)
-    {threshold : ℝ} (ht : 0 ≤ threshold) :
-    ¬ WallCracked (45 : ZMod 16) ∧ WallCracked (48 : ZMod 16) ∧ ¬ threshold < strength 125.20 :=
-  ⟨sm_no_nu_R_wall_intact, sm_with_3nu_R_wall_cracks, by rw [h _ (by norm_num)]; exact not_lt.2 ht⟩
+    {threshold : ℝ} (ht : 0 ≤ threshold) : ¬ threshold < strength 125.20 := by
+  rw [h _ (by norm_num)]
+  exact not_lt.2 ht
 
 end SKEFTHawking.EWBaryogenesisChiralityWall
 

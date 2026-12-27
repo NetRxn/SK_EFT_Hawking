@@ -90,7 +90,7 @@ open EWPhaseTransition EWBaryogenesisChiralityWall
     positive. -/
 theorem klrs_fails_at_benchmark : ¬ H_KLRS_SM_Crossover smBenchmarkParams := by
   unfold H_KLRS_SM_Crossover IsCrossoverEW smBenchmarkParams
-  norm_num
+  norm_num [smCubicCoefficient]
 
 /-- It holds for parameters without a cubic term. -/
 theorem exists_klrs : ∃ p, H_KLRS_SM_Crossover p :=
