@@ -41,9 +41,12 @@ Two things remain pinned, and both are deliberate:
   published model. `hstruct` has the pair route only; the source's rectangles
   also fail through triples with no malignant pair, which adds a cubic term.
   `hsubmul` asks for pairwise sub-multiplicativity at every level; the source's
-  hypothesis is local stochastic noise at the physical level (every `r`
-  locations fail jointly with probability at most `ε^r`), and the two are
-  incomparable (`localStoch_not_submul`, `pairwise_at_base_not_sufficient`).
+  theorems assume independent stochastic noise, and its §11.1 remarks that the
+  proof needs only local stochastic noise at the physical level (every `r`
+  locations fail jointly with probability at most `ε^r`). Local stochastic
+  noise does not give `hsubmul` (`localStoch_not_submul`), and `hsubmul` at the
+  physical level alone does not give the conclusion
+  (`pairwise_at_base_not_sufficient`).
   The derivation from local stochastic noise, with pairs and triples, is
   `localStoch_level` in `LocalStochastic.lean`; the published recursion and
   threshold are in `AGP/PublishedRecursion.lean`.
@@ -149,7 +152,7 @@ theorem levelFailure_le_agpSeq
 /-! ## 3. What the composition buys
 
 The two statements a reader of D6 §7 wants, now about a probability rather than
-about a sequence: double-exponential suppression, and — below the Steane
+about a sequence: double-exponential suppression, and — below the pair-only
 threshold — a failure probability driven to zero.
 -/
 

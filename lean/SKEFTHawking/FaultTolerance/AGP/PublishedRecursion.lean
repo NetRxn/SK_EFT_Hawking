@@ -134,6 +134,32 @@ theorem cond_fail_le {μ : Measure Ω} {failed acc : Set Ω} (hacc : MeasurableS
   rw [cond_apply hacc, div_eq_mul_inv, mul_comm]
   exact mul_le_mul' hJ (ENNReal.inv_le_inv.mpr ha)
 
+/-- **Conditioned failure with independent acceptance events.** A joint bound
+`J` on failure with acceptance of all `n` blocks, independent acceptance events
+and per-block rejection probability at most `c` give conditional failure
+probability at most `J / (1 - c) ^ n`. -/
+theorem conditioned_failure_le_of_indep {n : ℕ} {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (acc : Fin n → Set Ω) (hmeas : ∀ i, MeasurableSet (acc i)) (hind : iIndepSet acc μ)
+    {failed : Set Ω} {J c : ℝ≥0∞} (hJ : μ ((⋂ i, acc i) ∩ failed) ≤ J)
+    (hrej : ∀ i, μ (acc i)ᶜ ≤ c) :
+    μ[failed | ⋂ i, acc i] ≤ J / (1 - c) ^ n := by
+  refine cond_fail_le (MeasurableSet.iInter hmeas) hJ
+    (accept_all_ge_of_indep acc hind fun i => ?_)
+  have h1 : μ (acc i) = 1 - μ (acc i)ᶜ := by
+    have := prob_compl_eq_one_sub (μ := μ) (hmeas i).compl
+    rwa [compl_compl] at this
+  rw [h1]
+  exact tsub_le_tsub_left (hrej i) 1
+
+/-- **Conditioned failure without independence.** The same with the union
+bound: conditional failure probability at most `J / (1 - n c)`. -/
+theorem conditioned_failure_le_union {n : ℕ} {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (acc : Fin n → Set Ω) (hmeas : ∀ i, MeasurableSet (acc i))
+    {failed : Set Ω} {J c : ℝ≥0∞} (hJ : μ ((⋂ i, acc i) ∩ failed) ≤ J)
+    (hrej : ∀ i, μ (acc i)ᶜ ≤ c) :
+    μ[failed | ⋂ i, acc i] ≤ J / (1 - (n : ℝ≥0∞) * c) :=
+  cond_fail_le (MeasurableSet.iInter hmeas) hJ (accept_all_ge_union acc hmeas hrej)
+
 /-- The real-number form of the conditioned step: a joint bound `A' p²`, an
 acceptance probability at least `a > 0`, and `A' ≤ A'' a` give `A'' p²`. -/
 theorem conditioned_step_le {J acc a A' A'' p : ℝ} (hA'' : 0 ≤ A'') (ha : 0 < a)
@@ -209,16 +235,31 @@ conditioned on acceptance. Suppose that whenever `e L ≤ 1/A'` the next level
 satisfies the recursion with the cubic term divided by an acceptance
 probability `(1 − C e L)ⁿ`, that `A'` absorbs the cubic term, and that `A''`
 absorbs the acceptance factor. Then for a physical rate `e 0 ≤ 1/A''`,
-`A'' e L ≤ (A'' e 0) ^ 2 ^ L`. -/
+`A'' e L ≤ (A'' e 0) ^ 2 ^ L`.
+
+`hstep` is a hypothesis on a sequence of real numbers: it is eq. (33)–(34) of
+the source taken as given. `conditioned_failure_le_of_indep` and
+`conditioned_failure_le_union` derive its right-hand side for one level from a
+joint bound and per-block rejection bounds on a probability space. -/
 theorem published_recursion_double_exp
     {A B C A' A'' : ℝ} {n : ℕ} (e : ℕ → ℝ)
-    (hA' : 0 < A') (hB : 0 ≤ B) (hC : 0 ≤ C) (hCA : C / A' < 1) (hAA : A' ≤ A'')
+    (hA' : 0 < A') (hB : 0 ≤ B) (hC : 0 ≤ C) (hCA : C / A' < 1)
     (habs : A + B / A' ≤ A') (hacc : A' ≤ A'' * (1 - C / A') ^ n)
     (he : ∀ L, 0 ≤ e L) (h0 : e 0 ≤ 1 / A'')
     (hstep : ∀ L, e L ≤ 1 / A' →
       e (L + 1) ≤ (A * e L ^ 2 + B * e L ^ 3) / (1 - C * e L) ^ n) :
     ∀ L, A'' * e L ≤ (A'' * e 0) ^ 2 ^ L := by
-  have hA'' : 0 < A'' := hA'.trans_le hAA
+  have hbase0 : 0 < 1 - C / A' := by linarith
+  have hfac0 : 0 < (1 - C / A') ^ n := pow_pos hbase0 n
+  have hfac1 : (1 - C / A') ^ n ≤ 1 :=
+    pow_le_one₀ hbase0.le (by linarith [div_nonneg hC hA'.le])
+  have hA'' : 0 < A'' := by
+    by_contra hneg
+    have h1 : A'' * (1 - C / A') ^ n ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (not_lt.mp hneg) hfac0.le
+    linarith
+  have hAA : A' ≤ A'' :=
+    hacc.trans (by simpa using mul_le_mul_of_nonneg_left hfac1 hA''.le)
   have hinv : 1 / A'' ≤ 1 / A' := one_div_le_one_div_of_le hA' hAA
   have hquad : ∀ L, e L ≤ 1 / A'' → e (L + 1) ≤ A'' * e L ^ 2 := by
     intro L hL
@@ -252,12 +293,31 @@ theorem steane_published_recursion (e : ℕ → ℝ) (he : ∀ L, 0 ≤ e L)
     ∀ L, 36511 * e L ≤ (36511 * e 0) ^ 2 ^ L :=
   published_recursion_double_exp (A := 35235) (B := 31519775) (C := 50)
     (A' := 36108) (A'' := 36511) (n := 8) e (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) steane_cubic_absorb steane_acceptance_indep he h0 hstep
+    (by norm_num) steane_cubic_absorb steane_acceptance_indep he h0 hstep
+
+/-- **The Steane recursion without independence of the ancilla blocks.** With
+the union bound over the eight blocks the acceptance probability is at least
+`1 − 8 · 50 · e L`, and the same closed bound holds with `36513` below
+`1/36513`. -/
+theorem steane_published_recursion_union (e : ℕ → ℝ) (he : ∀ L, 0 ≤ e L)
+    (h0 : e 0 ≤ steaneUnionBoundThreshold)
+    (hstep : ∀ L, e L ≤ 1 / 36108 →
+      e (L + 1) ≤ (35235 * e L ^ 2 + 31519775 * e L ^ 3) / (1 - 8 * 50 * e L)) :
+    ∀ L, 36513 * e L ≤ (36513 * e 0) ^ 2 ^ L := by
+  refine published_recursion_double_exp (A := 35235) (B := 31519775) (C := 8 * 50)
+    (A' := 36108) (A'' := 36513) (n := 1) e (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) steane_cubic_absorb ?_ he h0 ?_
+  · simpa using steane_acceptance_union
+  · simpa using hstep
 
 /-! ## 5. From local stochastic noise to the closed bound
 
-Without the acceptance conditioning: the level-reduction theorem gives the
-cubic recursion for a genuine failure probability, and absorption closes it.
+The level-reduction theorem gives the recursion with pairs and triples for a
+failure probability, with no post-selection, and absorption closes it. The
+source's count `35,235` is of pairs that cause failure together with acceptance
+of all ancillas, and its rates are conditioned on acceptance; the theorem below
+uses the same two counts as hypotheses on the witnessing sets and does not model
+acceptance. It is not a statement of the source.
 -/
 
 /-- The cubic recursion sequence is dominated by the quadratic sequence with
@@ -289,9 +349,9 @@ theorem agpCubicSeq_le_agpLevelSequence (A B : ℕ) {A' : ℝ} (ε₀ : NNReal)
 /-- **Threshold from local stochastic noise, with pairs and triples.** Local
 stochastic noise at rate `ε₀ ≤ 1/36108` on the physical locations, and the
 pair-and-triple structure with the Steane counts at every level, give
-`36108 · P[level-L rectangle fails] ≤ (36108 · ε₀) ^ 2 ^ L`. This bounds the
-unconditioned failure probability; the acceptance conditioning of the source is
-`steane_published_recursion`. -/
+`36108 · P[level-L rectangle fails] ≤ (36108 · ε₀) ^ 2 ^ L`. This is the recursion
+without post-selection at those counts; the source's recursion, conditioned on
+ancilla acceptance, is `steane_published_recursion`. -/
 theorem steane_localStoch_failure_double_exp
     {μ : Measure Ω} {Loc : ℕ → Type*} [∀ L, DecidableEq (Loc L)]
     (fail : ∀ L, Loc L → Set Ω)

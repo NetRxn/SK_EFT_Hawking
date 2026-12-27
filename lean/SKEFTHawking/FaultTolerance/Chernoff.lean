@@ -6,7 +6,8 @@ concatenated-Steane threshold theorem (Wave 1b.3 AGP/Threshold.lean).
 
 Substantive content: for n iid Bernoulli(p ≤ ε) trials, the probability that
 at least 2 of them succeed is at most C(n,2) · ε² (elementary union bound +
-independence). This is what the AGP concatenation level recursion consumes;
+independence). This is the pair term of the AGP concatenation level recursion,
+which also has a cubic term for triples (`AGP/PublishedRecursion.lean`);
 sub-Gaussian Chernoff (Mathlib.Probability.Moments.SubGaussian) is the
 substrate-level statement but the AGP proof only uses the pairwise form.
 

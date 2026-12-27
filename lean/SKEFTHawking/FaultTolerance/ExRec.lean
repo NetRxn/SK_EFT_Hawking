@@ -38,13 +38,14 @@ namespace SKEFTHawking.FaultTolerance
 /-! ## 1. Extended rectangle (ex-Rec) location data
 
 An ex-Rec is characterized by the number of locations its circuit contains.
-For Steane [[7,1,3]] CNOT ex-Rec (encode + transversal CNOT + decode), this is
-in the low hundreds (AGP 2006 Table V / Reichardt 2006).
+For the Steane [[7,1,3]] CNOT ex-Rec this is 575: four error-correction gadgets
+of 142 locations each and the 7 transversal CNOT gates (AGP 2006 §8.3).
 -/
 
 /-- An extended rectangle's location count: the total number of locations
-    (each subject to independent failure with rate ε in the local-stochastic
-    model). -/
+    (each failing with probability at most ε; independently in the
+    independent stochastic model, and with every `r` locations failing jointly
+    with probability at most `ε^r` in the local stochastic model). -/
 structure ExRec where
   /-- Total location count. -/
   M : ℕ

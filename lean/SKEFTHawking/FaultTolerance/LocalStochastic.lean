@@ -3,9 +3,13 @@ Level reduction for local stochastic noise.
 
 A family of failure events is *local stochastic* at rate `p` when every finite
 set `R` of locations fails jointly with probability at most `p ^ R.card`. No
-independence is assumed. This is the hypothesis of the published threshold
-proofs (Aliferis–Gottesman–Preskill, arXiv:quant-ph/0504218, §11.1; Aliferis,
-PhD thesis, Def. 4 and Lemma 3; Gottesman, arXiv:0904.2557, Def. 12 and Thm. 9).
+independence is assumed. This is Definition 12 of Gottesman's review
+(arXiv:0904.2557), whose Theorem 9 is level reduction for it. The threshold
+theorems of Aliferis–Gottesman–Preskill (arXiv:quant-ph/0504218, Theorems 1–3)
+are stated for *independent* stochastic noise; their §11.1 remarks that the
+proof works when each fault path with `r` faulty locations has probability at
+most `ε^r`. The theorems here derive the recursion of that paper (eq. 16) from
+the weaker `p ^ r` hypothesis.
 
 Level reduction: if every level-`(L+1)` rectangle fails only when all members
 of one of its witnessing sets of level-`L` constituents fail, the witnessing
@@ -13,21 +17,27 @@ sets of distinct rectangles are disjoint, and the level-`L` failures are local
 stochastic at rate `p`, then the level-`(L+1)` failures are local stochastic at
 rate `∑ S, p ^ S.card`, the sum over the witnessing sets of one rectangle. With
 at most `A` pairs and at most `B` triples as witnessing sets this is the
-published recursion `A p² + B p³` (eq. 16 of the first source).
+recursion `A p² + B p³`.
 
-What the index types must mean. The disjointness hypothesis is about the
-constituents of *distinct* level-`(L+1)` rectangles. Adjacent extended
-rectangles of a circuit share an error-correction block, so it holds for
-truncated rectangles (the published proofs truncate the earlier of two
-overlapping ones) and not for full overlapping ones. `Loc (L+1)` is therefore an
-index set of rectangles with pairwise disjoint constituent sets.
+Scope of the disjointness hypothesis. `localStoch_levelReduction` and the
+theorems over levels take one fixed assignment of witnessing sets with the sets
+of distinct rectangles disjoint. That holds for rectangles built from disjoint
+blocks of constituents. It does not hold for the extended rectangles of a
+circuit, where adjacent ones share an error-correction block; the published
+proofs handle the overlap by truncating one of two overlapping rectangles, and
+which one is truncated depends on the fault path. `localStoch_levelReduction_local`
+is the form for that situation: the witnessing sets may be chosen separately for
+each finite set `R` of rectangles, and need be disjoint only within `R`. That a
+concrete circuit's rectangles admit such a choice with the published counts is
+not proved here.
 
 Two no-go theorems show that the pairwise hypothesis of
 `levelFailure_le_agpSeq` is neither implied by local stochastic noise nor
 sufficient at level 0 alone:
 
-* `localStoch_not_submul`: a local stochastic model in which a pair's joint
-  failure probability exceeds the product of its marginals;
+* `localStoch_not_submul`: a local stochastic model in which the joint failure
+  probability of any two distinct locations exceeds the product of their
+  marginals;
 * `pairwise_at_base_not_sufficient`: a model with the base rate, the pair
   structure at every level and pairwise sub-multiplicativity at level 0, in
   which all level-1 rectangles fail together and the failure probability stays
@@ -71,7 +81,7 @@ theorem LocalStoch.measure_inter_le {μ : Measure Ω} {fail : ι → Set Ω} {p 
   rwa [Finset.set_biInter_insert, Finset.set_biInter_singleton,
     Finset.card_pair hij] at this
 
-/-- The rate can be raised, provided it stays at most `1`. -/
+/-- The rate can be raised. -/
 theorem LocalStoch.mono {μ : Measure Ω} {fail : ι → Set Ω} {p q : ℝ≥0∞}
     (h : LocalStoch μ fail p) (hpq : p ≤ q) : LocalStoch μ fail q :=
   fun R => (h R).trans (pow_le_pow_left' hpq _)
@@ -154,6 +164,39 @@ theorem localStoch_levelReduction
   have h := localStoch_levelReduction_aux W hloc hstruct hdisj hsum R ∅
     (fun _ _ _ _ => Finset.disjoint_empty_left _)
   simpa using h
+
+/-- **Level reduction with witnessing sets chosen per set of rectangles.** For
+each finite set `R` of rectangles there is an assignment of witnessing sets,
+valid for the joint failure of `R` and disjoint across distinct members of `R`.
+This is the form that allows overlapping rectangles, where the choice depends
+on which rectangles are considered together. -/
+theorem localStoch_levelReduction_local
+    {μ : Measure Ω} {fail : ι → Set Ω} {fail' : κ → Set Ω} {p q : ℝ≥0∞}
+    (hloc : LocalStoch μ fail p)
+    (h : ∀ R : Finset κ, ∃ W : κ → Finset (Finset ι),
+      ((⋂ j ∈ R, fail' j) ⊆ ⋂ j ∈ R, ⋃ S ∈ W j, ⋂ i ∈ S, fail i) ∧
+      (∀ j ∈ R, ∀ j' ∈ R, j ≠ j' → ∀ S ∈ W j, ∀ S' ∈ W j', Disjoint S S') ∧
+      (∀ j ∈ R, ∑ S ∈ W j, p ^ S.card ≤ q)) :
+    LocalStoch μ fail' q := by
+  classical
+  intro R
+  obtain ⟨W, hsub, hdisj, hsum⟩ := h R
+  -- Apply the fixed-assignment theorem to the rectangles of `R` only.
+  have hred : LocalStoch μ (fun j : R => ⋃ S ∈ W j, ⋂ i ∈ S, fail i) q :=
+    localStoch_levelReduction (fun j : R => W j) hloc (fun _ => subset_rfl)
+      (fun j j' hjj' S hS S' hS' =>
+        hdisj j j.2 j' j'.2 (fun e => hjj' (Subtype.ext e)) S hS S' hS')
+      (fun j => hsum j j.2)
+  have hR := hred Finset.univ
+  have hset : (⋂ j ∈ (Finset.univ : Finset R), ⋃ S ∈ W j, ⋂ i ∈ S, fail i)
+      = ⋂ j ∈ R, ⋃ S ∈ W j, ⋂ i ∈ S, fail i := by
+    ext ω
+    simp only [Finset.mem_univ, Set.iInter_true, Set.mem_iInter, Subtype.forall]
+  rw [hset] at hR
+  calc μ (⋂ j ∈ R, fail' j) ≤ μ (⋂ j ∈ R, ⋃ S ∈ W j, ⋂ i ∈ S, fail i) :=
+        measure_mono hsub
+    _ ≤ q ^ (Finset.univ : Finset R).card := hR
+    _ = q ^ R.card := by simp
 
 /-- The weight of a witnessing family made of at most `A` pairs and at most `B`
 triples is at most `A p² + B p³`. -/
@@ -344,19 +387,20 @@ theorem allOrNothing_localStoch (N : ℕ) {p : ℝ≥0∞} (hp : p ≤ 1) :
     exact pow_le_pow_right_of_le_one' hp (by simpa using R.card_le_univ)
 
 /-- **Local stochastic noise does not supply sub-multiplicativity.** For
-`0 < p < 1` and `N ≥ 1` locations, the all-or-nothing model is local stochastic
-at rate `p`, and the joint failure probability of any two locations is strictly
-larger than the product of their marginals. -/
-theorem localStoch_not_submul (N : ℕ) (hN : 1 ≤ N) {p : ℝ≥0∞} (hp0 : 0 < p)
+`0 < p < 1` and `N ≥ 2` locations, the all-or-nothing model is local stochastic
+at rate `p`, and the joint failure probability of any two distinct locations is
+strictly larger than the product of their marginals. In this model all failure
+events coincide: the locations fail together or not at all. -/
+theorem localStoch_not_submul (N : ℕ) (hN : 2 ≤ N) {p : ℝ≥0∞} (hp0 : 0 < p)
     (hp1 : p < 1) :
-    LocalStoch (allOrNothing (p ^ N)) (fun _ : Fin N => ({true} : Set Bool)) p ∧
-      ∀ i j : Fin N,
-        allOrNothing (p ^ N) ((fun _ : Fin N => ({true} : Set Bool)) i)
-            * allOrNothing (p ^ N) ((fun _ : Fin N => ({true} : Set Bool)) j)
-          < allOrNothing (p ^ N)
-              ((fun _ : Fin N => ({true} : Set Bool)) i
-                ∩ (fun _ : Fin N => ({true} : Set Bool)) j) := by
-  refine ⟨allOrNothing_localStoch N hp1.le, fun _ _ => ?_⟩
+    ∃ fail : Fin N → Set Bool,
+      LocalStoch (allOrNothing (p ^ N)) fail p ∧
+      (∃ i j : Fin N, i ≠ j) ∧
+      ∀ i j : Fin N, i ≠ j →
+        allOrNothing (p ^ N) (fail i) * allOrNothing (p ^ N) (fail j)
+          < allOrNothing (p ^ N) (fail i ∩ fail j) := by
+  refine ⟨fun _ => {true}, allOrNothing_localStoch N hp1.le,
+    ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp [Fin.ext_iff]⟩, fun _ _ _ => ?_⟩
   simp only [Set.inter_self, allOrNothing_true]
   have hq0 : p ^ N ≠ 0 := pow_ne_zero N hp0.ne'
   have hq1 : p ^ N < 1 := pow_lt_one' hp1 (by omega)
@@ -482,5 +526,27 @@ theorem pairwise_at_base_not_sufficient :
     show _ < twoBits {(true, true)}
     rw [twoBits_both, ← hquarter]
     exact ENNReal.coe_lt_coe.mpr (agpSeq_one_half_succ_succ_lt L)
+
+/-- The conclusion of `levelFailure_le_agpSeq` fails for the copied-pattern
+model, whose base rate `1/2` is below the pair-only threshold `1/A = 1`: the
+sub-multiplicativity hypothesis at levels `≥ 1` cannot be dropped. -/
+theorem copied_conclusion_fails :
+    ¬ ∀ L i, twoBits (copiedFail L i) ≤ ((agpSeq 1 2⁻¹ L : NNReal) : ℝ≥0∞) := by
+  intro h
+  exact absurd (h 2 (false, false))
+    (not_le.mpr (pairwise_at_base_not_sufficient.2.2.2.2.2.2 0 (false, false)))
+
+/-- The level-0 failures of the copied-pattern model are not local stochastic
+at their base rate `1/2`: the two copies of a location fail together. -/
+theorem copied_not_localStoch : ¬ LocalStoch twoBits (copiedFail 0) 2⁻¹ := by
+  intro h
+  have h2 := h.measure_inter_le (i := (false, false)) (j := (true, false)) (by decide)
+  have hset : copiedFail 0 (false, false) ∩ copiedFail 0 (true, false)
+      = {ω | ω.1 = true} := Set.inter_self _
+  rw [hset, twoBits_first] at h2
+  have hlt : ((2 : ℝ≥0∞)⁻¹) ^ 2 < 2⁻¹ := by
+    rw [← ENNReal.inv_pow]
+    exact ENNReal.inv_lt_inv.mpr (by norm_num)
+  exact absurd h2 (not_le.mpr hlt)
 
 end SKEFTHawking.FaultTolerance

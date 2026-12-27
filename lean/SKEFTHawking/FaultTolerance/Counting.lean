@@ -72,7 +72,7 @@ def steaneGateExRecs : GateExRecs steaneCode :=
 
 `A_CNOT = 35,235` is the source's malignant-pair count for the CNOT rectangle.
 The pair-only threshold `1/A_CNOT` exceeds `2.73 × 10⁻⁵` exactly when
-`A_CNOT < 36,632`. The other three counts are placeholders.
+`A_CNOT ≤ 36,630`. The other three counts are placeholders.
 -/
 
 /-- The Steane malignant-pair counts: the source's `A_CNOT = 35235`, and
@@ -105,7 +105,10 @@ theorem steaneMalignancyCounts_A_gate1_le_choose_two :
   show 16000 ≤ (295 : ℕ).choose 2
   rw [Nat.choose_two_right]; decide
 
-/-! ## 3. AGP-rigorous attestations for Steane -/
+/-! ## 3. Attestations for Steane
+
+Only the CNOT attestation carries the source's count; the other three carry
+placeholder counts. -/
 
 /-- The Steane CNOT malignant-pair attestation. -/
 def steaneCNOTAttestation : MalignantPairAttestation steaneCNOTExRec :=

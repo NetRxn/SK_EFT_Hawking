@@ -1,5 +1,5 @@
 /-
-SK_EFT_Hawking Phase 6p Wave 1b.3: AGP Concatenated-Steane Threshold Theorem
+SK_EFT_Hawking Phase 6p Wave 1b.3: the pair-only recursion for concatenated Steane
 
 The closed form of the PAIR-ONLY recursion `ε_{L+1} = A · ε_L²` for the
 concatenated Steane [[7,1,3]] code, with `A = A_CNOT = 35,235` malignant pairs.
@@ -74,12 +74,12 @@ theorem steaneAGPThreshold_gt :
   show (1 : ℝ) / (steaneMalignancyCounts.A_CNOT : ℝ) > 2.73e-5
   exact agp_threshold_steane_bound
 
-/-- The Steane AGP threshold is positive. -/
+/-- The pair-only threshold is positive. -/
 theorem steaneAGPThreshold_pos : 0 < steaneAGPThreshold := by
   have : (0 : ℝ) < 2.73e-5 := by norm_num
   linarith [steaneAGPThreshold_gt]
 
-/-- The Steane AGP threshold is at most 1 (in fact much less). -/
+/-- The pair-only threshold is at most 1 (in fact much less). -/
 theorem steaneAGPThreshold_le_one : steaneAGPThreshold ≤ 1 := by
   unfold steaneAGPThreshold agpThreshold
   have h_A_pos : (0 : ℝ) < (steaneMalignancyCounts.A_CNOT : ℝ) := by
@@ -91,7 +91,7 @@ theorem steaneAGPThreshold_le_one : steaneAGPThreshold ≤ 1 := by
   rw [div_le_one h_A_pos]
   exact h_A_ge_one
 
-/-! ## 2. The headline AGP threshold theorem for Steane [[7,1,3]]
+/-! ## 2. The closed form of the pair-only recursion for Steane [[7,1,3]]
 
 For per-location failure rate ε satisfying `A_CNOT · ε < 1` (equivalently
 `ε < ε₀ = 1 / A_CNOT`), the concatenated-Steane level-L logical error rate
@@ -117,12 +117,9 @@ theorem agp_threshold_steane (ε : ℝ) (hε : 0 ≤ ε) :
   · exact hε
 
 /-- **Below-threshold strict bound.** If the per-location rate is strictly
-    below the AGP threshold `ε₀ = 1 / A_CNOT`, then for every level `L ≥ 1`,
-    the rescaled logical-error rate is strictly less than 1, i.e., the
-    logical error rate stays below the threshold inverse-A.
-
-    This is the AGP threshold theorem in the "useful" form: under-threshold
-    physical rates suppress logical errors arbitrarily by concatenation. -/
+    below the pair-only threshold `1 / A_CNOT`, then for every level `L ≥ 1`
+    the rescaled term of the pair-only recursion sequence is strictly less
+    than 1. -/
 theorem agp_threshold_steane_strict (ε : ℝ) (hε : 0 ≤ ε)
     (h_below : ε < steaneAGPThreshold) :
     ∀ L, 1 ≤ L →
@@ -152,13 +149,13 @@ theorem agp_threshold_steane_numerical :
 
 /-! ## 4. Module summary
 
-AGP/Threshold.lean: the AGP concatenated-Steane threshold theorem.
+AGP/Threshold.lean: the pair-only recursion for the concatenated Steane code.
 
   - `agpThreshold A := 1 / A` — the pair-only threshold for pair count `A`.
   - `steaneAGPThreshold` — the Steane [[7,1,3]] pair-only threshold `1/35235`.
   - `steaneAGPThreshold_gt` — `> 2.73 × 10⁻⁵`.
   - `steaneAGPThreshold_pos`, `steaneAGPThreshold_le_one`.
-  - **`agp_threshold_steane`** — the headline theorem (closed-form bound).
+  - **`agp_threshold_steane`** — the closed-form bound for the pair-only sequence.
   - **`agp_threshold_steane_strict`** — the strict below-threshold form.
   - **`agp_threshold_steane_numerical`** — numerical certificate.
 
