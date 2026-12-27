@@ -43,7 +43,6 @@
 %% Bundle: D2 (tier 1, target PRD | JHEP)
 %% Source manifest: papers/D2/source_manifest.md
 %% Change log: papers/D2/change_log.md
-%% The two constraints are not independent derivations of N_f = 3.
 
 \begin{document}
 
@@ -57,38 +56,31 @@ Two Constraints, Their Composition, and What a Proof Kernel Certifies}
 \date{\today}
 
 \begin{abstract}
-Two anomaly-theoretic constraints on Standard-Model fermion content are
-audited inside a single Lean~4 library, and their composition is
-computed. The first is a \emph{generation} constraint: under Wang's
-proposal that the Standard Model's chiral content reduces to a $1{+}1$d
-theory of chiral central charge $c_{-}$, framing-anomaly consistency
-requires $24 \mid c_{-}$, and with the sixteen left-handed Weyl
-components of a $\nu_R$-completed generation, $c_{-} = 8 N_f$ forces
-$N_f \equiv 0 \pmod 3$. The second is a \emph{content} constraint: the
-Garc\'ia-Etxebarria--Montero $\mathbb{Z}_{16}$ Dai--Freed anomaly of a
-$\mathrm{Spin}^{\mathbb{Z}_4}$ structure vanishes exactly when the number
-of Weyl components is a multiple of sixteen, which fixes the content of
-one generation and places no condition at all on their number. These are
-constraints on different quantities, not two independent derivations of
-$N_f=3$. What they do jointly is exclude the $\nu_R$-free Standard Model:
-at fifteen components per generation the framing constraint reads
-$48 \mid 15 N_f$, equivalently $16 \mid N_f$, which is \emph{the same}
-condition the $\mathbb{Z}_{16}$ anomaly imposes, and either one alone
-already excludes the observed $N_f = 3$. The two conditions coincide
-rather than compose, so the relevant modulus is sixteen and not the
-$\operatorname{lcm}(16,3) = 48$. Wang treats this
-case himself and supplies the missing $c_{-} = 3/2$ from an additional
-sector rather than reporting a contradiction. Independently of all of
-this, we give a kernel-complete, hypothesis-free proof that $8$ divides
-the signature of every even unimodular integer form, with both classical
-inputs (a local--global statement for indefinite forms and level-one
-theta modularity for definite ones) discharged as theorems in the same
-library, and we prove that the residual factor of two separating this
-bound from Rokhlin's theorem cannot be supplied by the lattice Arf
-invariant. The library builds clean with \axiomcount{} project-local
-axioms and zero \texttt{sorry}; a closing section states, theorem by
-theorem, which of this bundle's declared results carry the physics content
-their names suggest and which do not.
+A Standard Model with three generations and no right-handed neutrinos fails
+two separate anomaly-theoretic conditions, and we determine how the two
+are related. In Wang's proposal the chiral fermions reduce to $n$
+Majorana--Weyl fermions in $1{+}1$ dimensions. Their character is
+invariant under the modular transformations preserving its spin structure
+if and only if $24 \mid n$. With sixteen Weyl components per generation
+this gives $3 \mid N_f$. The Garc\'ia-Etxebarria--Montero
+$\mathbb{Z}_{16}$ anomaly vanishes if and only if $16 \mid n$, which holds
+for every number of such generations. Without right-handed neutrinos,
+$n = 15N_f$: the framing condition becomes $8 \mid N_f$ and the
+$\mathbb{Z}_{16}$ condition becomes $16 \mid N_f$. The second implies the
+first, so the smallest generation count satisfying both is sixteen. The two
+agree if one instead imposes $24 \mid c_{-}$, that is $48 \mid n$, as Wang
+writes the condition, or if the $1{+}1$-dimensional theory must also
+bosonize to a theory with a single character. For fermions, $24 \mid n$ is the condition for the anomaly to be trivial
+on manifolds with string structure; Wang does not state it. The
+reduction and the demand for strict invariance are physical assumptions;
+the phase criterion and the divisibility results are machine-checked in
+Lean~4.
+Independently of these assumptions, we give a machine-checked proof that
+$8$ divides the signature of every even unimodular integer form, with both
+classical inputs, a local--global statement for indefinite forms and
+level-one theta modularity for definite ones, proved in the same library.
+We also prove that the remaining factor of two in Rokhlin's theorem cannot
+be supplied by the lattice Arf invariant.
 \end{abstract}
 
 \maketitle
@@ -107,8 +99,8 @@ The first line is Wang's~\cite{Wang2024}. It proposes that the
 Standard Model's chiral fermion content can be reduced, through a
 sequence of sign-reversing mass domain walls, to a $1{+}1$d theory whose
 total chiral central charge is $c_{-} = 8 N_f$ for $N_f$ generations of
-sixteen Weyl components. Framing-anomaly consistency of that boundary
-theory requires $c_{-} \equiv 0 \pmod{24}$, whence $3 \mid N_f$. This is
+sixteen Weyl components. Requiring that theory to be free
+of the framing anomaly gives $c_{-} \equiv 0 \pmod{24}$, whence $3 \mid N_f$. This is
 a constraint on the \emph{number} of generations, and it is conditional
 on the proposal: Wang's own summary describes his constraints as
 \emph{favouring} $N_f \in 3\mathbb{Z}$, not as forcing it, and the
@@ -131,47 +123,40 @@ neutrino, $16 N_f \equiv 0 \pmod{16}$ for \emph{every} $N_f$. The
 $\mathbb{Z}_{16}$ argument places no condition whatever on the number of
 generations.
 
-\paragraph{Scope of the generation-count constraints.}
-Table~\ref{tab:branches} distinguishes the two chains. They do not
-independently force $N_f=3$. The $\mathbb{Z}_{16}$ chain constrains
-fermion content and, in the $\nu_R$-free branch, the generation count;
-it never yields $N_f\in3\mathbb{Z}$. The framing constraint in that
-branch gives the same condition rather than an independent one.
+Table~\ref{tab:branches} compares the two. The $\mathbb{Z}_{16}$ condition
+never yields $3 \mid N_f$, so the count of three is not obtained twice.
 
 \begin{table}[t]
-\caption{The two constraints, by branch. The $\mathbb{Z}_{16}$ condition
-constrains content per generation; only in the $\nu_R$-free branch does it
-bite on the count, and there the framing constraint gives the same
-condition rather than an independent one.}
+\caption{The conditions on $N_f$ generations, with and without a
+right-handed neutrino. Here $n$ is the number of Weyl components, equal to
+$16N_f$ or $15N_f$. The framing condition is that of
+Sec.~\ref{sec:framing-condition}. The last condition in each group adds the
+requirement that the $1{+}1$d theory bosonize to a theory with a single
+character.}
 \label{tab:branches}
 \begin{ruledtabular}
 \input{tables/branches.tex}
 \end{ruledtabular}
 \end{table}
 
-What the two lines do jointly is narrower and, we think, more
-interesting. In the $\nu_R$-free branch they say the \emph{same thing}.
-Fifteen Weyl components give $c_{-} = 15 N_f / 2$, so integrality
-requires $N_f$ even and $24 \mid c_{-}$ becomes $48 \mid 15 N_f$;
-since $\gcd(15,48) = 3$ this is $16 \mid 5 N_f$, and since $\gcd(5,16)=1$
-it is $16 \mid N_f$, which is exactly the $\mathbb{Z}_{16}$ condition
-$15 N_f \equiv 0 \pmod{16}$. Either constraint alone excludes the
-observed $N_f = 3$. Section~\ref{sec:composition} derives this equivalence
-and explains why combining $16\mid N_f$ with $3\mid N_f$ mixes the
-framing constraint evaluated at \emph{sixteen} components with the
-$\mathbb{Z}_{16}$ residue evaluated at \emph{fifteen}. Those are two
-different spectra and the arithmetic does not compose across them.
+Without right-handed neutrinos both conditions constrain the number of
+generations, and they are not the same condition. The framing condition
+$24 \mid 15N_f$ is $8 \mid N_f$; the $\mathbb{Z}_{16}$ condition
+$16 \mid 15N_f$ is $16 \mid N_f$, which implies it. Each excludes the
+observed $N_f = 3$. The two agree if the condition is taken as
+$24 \mid c_{-}$, as Wang writes it, or if the $1{+}1$d theory must also
+bosonize, which by itself requires $16 \mid n$.
+Section~\ref{sec:composition} works this out.
 
-The exclusion is also not ours to claim against Wang. He treats the
+Wang does not present this case as an exclusion. He treats the
 $\nu_R$-free case explicitly, notes the $45/15 = 3$ ratio in his own
 title, obtains $c_{-} = 45/2$ and observes that the missing $c_{-} = 3/2$
 suggests an additional Pfaffian-like non-abelian sector supplying it. He
 does not report a contradiction, and he explicitly disowns any reliance
 on the $\mathbb{Z}_{16}$ anomaly: \emph{``we requires no
 $\mathbb{Z}_{4,X}$ symmetry's $\mathbb{Z}_{16}$ nonperturbative anomaly
-in 4d.''} The exclusion below is therefore \emph{our} composition of
-his modular constraint with an obstruction he sets aside, and we state it
-that way.
+in 4d.''} The comparison below, and the extension of the framing condition to
+fifteen components, are ours.
 
 \paragraph{What is unconditional here.}
 Section~\ref{sec:signatures} is independent of every physical hypothesis
@@ -189,7 +174,7 @@ deleted.
 Section~\ref{sec:modular} gives the framing-constraint derivation and its
 formal backing. Section~\ref{sec:z16-drinfeld} gives the
 $\mathbb{Z}_{16}$ content constraint, including a reconciliation of the
-$\mathbb{Z}_4$ generator's normalisation with the source's. Section~\ref{sec:composition} composes them.
+$\mathbb{Z}_4$ generator's normalisation with the source's. Section~\ref{sec:composition} compares the two.
 Section~\ref{sec:signatures} is the signature theorem.
 Section~\ref{sec:chirality-wall} audits the lattice chirality-wall
 material. Section~\ref{sec:sixteens} collects the several distinct
@@ -199,222 +184,320 @@ does and does not certify, theorem by theorem, and
 Section~\ref{sec:outlook} closes.
 
 Throughout, ``machine-verified'' means the named Lean declaration's
-\emph{statement} says what the surrounding prose says. Several
-declarations in this bundle do not meet that bar, and
-Section~\ref{sec:ledger} names them rather than quoting them as support.
+\emph{statement} says what the surrounding prose says. The prefix of a Lean
+name identifies its source module or namespace and is not always part of
+the fully qualified name. Some declarations in the library do not meet that bar, and
+Section~\ref{sec:ledger} names them.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{The framing constraint on the generation count}
 \label{sec:modular}
 
+Under Wang's proposal~\cite{Wang2024}, the number of generations of a
+$\nu_R$-completed Standard Model satisfies $3 \mid N_f$. One statement
+about free fermions carries the arithmetic: the antiperiodic torus
+character of $n$ Majorana--Weyl fermions of one chirality is strictly
+invariant under the modular transformations that preserve its spin
+structure if and only if $24 \mid n$. With sixteen Weyl components per
+generation this is $3 \mid N_f$. Two physical inputs are hypotheses and
+are not derived here: that the $3{+}1$d fermions reduce to such a
+$1{+}1$d theory, and that strict invariance, rather than covariance, is
+to be required of it. The transformation laws of the characters and the
+divisibility statements are classical. They are machine-checked in Lean~4,
+except for one case noted below \eqref{eq:fermion-character}.
+
 \subsection{Central charge from Weyl content}
 
-Under Wang's reduction~\cite{Wang2024}, each left-handed Weyl component
-of the $3{+}1$d theory contributes one Majorana--Weyl mode to the
-$1{+}1$d boundary theory, hence $1/2$ to its chiral central charge. The
-project encodes this as $c_{-}(n) = n/2$ for $n$ Weyl components
-(\texttt{WangBridge.weyl\_central\_charge}). Counting components in one
-$\nu_R$-completed generation,
+Wang's reduction sends each left-handed Weyl fermion in $3{+}1$d to one
+Majorana--Weyl fermion in $1{+}1$d, which carries $c_{-} = 1/2$
+(Ref.~\cite{Wang2024}, Sec.~II\,A, Eqs.~(6)--(12)). For $n$ Weyl
+components with all domain walls oriented alike, $c_{-} = n/2$. One
+$\nu_R$-completed generation has
 \begin{equation}
-n_{\rm Weyl} = \underbrace{6}_{Q_L} + \underbrace{3}_{\bar u_R}
-             + \underbrace{3}_{\bar d_R} + \underbrace{2}_{L}
-             + \underbrace{1}_{\bar e_R} + \underbrace{1}_{\bar\nu_R}
-             = 16 ,
+n = \underbrace{6}_{Q_L} + \underbrace{3}_{\bar u_R}
+  + \underbrace{3}_{\bar d_R} + \underbrace{2}_{L}
+  + \underbrace{1}_{\bar e_R} + \underbrace{1}_{\bar\nu_R}
+  = 16
 \label{eq:sixteen-count}
 \end{equation}
-which is \texttt{SMFermionData.total\_components\_with\_nu\_R}, and
-therefore
+components, so
 \begin{equation}
 c_{-}^{(N_f)} = 8 N_f \qquad (\text{with } \nu_R).
 \label{eq:c-from-Nf}
 \end{equation}
-The one-generation instance is
-\texttt{WangBridge.fermion\_count\_gives\_central\_charge}, whose
-statement is exactly
-$c_{-}\bigl(\sum_f \mathrm{components}(f)\bigr) = 8$: the sum over the
-six species is taken inside the theorem, so the theorem does depend on
-the species table and not merely on the numeral $16$. Dropping $\nu_R$
-leaves fifteen components and
+For one generation the formal counterpart is
+\texttt{WangBridge.fermion\_count\_gives\_central\_charge}. It takes
+$c_{-} = n/2$ as a definition and evaluates it on the sum over the six
+species; the reduction itself is not formalized. Without $\nu_R$ there
+are fifteen components and
 \begin{equation}
 c_{-}^{\text{no }\nu_R} = \tfrac{15}{2}\, N_f ,
 \label{eq:c-no-nuR}
 \end{equation}
-which is \texttt{WangBridge.chiral\_charge\_without\_nu\_R} at
-$N_f = 1$. That it is not an integer at $N_f=1$ is
-\texttt{central\_charge\_fractional\_without\_nu\_R}, stated as
-$\neg\,\exists\, n \in \mathbb{Z},\; c_{-}(15) = n$.
+which is not an integer at $N_f = 1$
+(\texttt{WangBridge.central\_charge\_fractional\_without\_nu\_R}).
 
-\subsection{Framing anomaly and $24 \mid c_{-}$}
+\subsection{The framing condition}
+\label{sec:framing-condition}
 
-A chiral $1{+}1$d theory's torus partition function acquires the phase
-$Z(\tau+1) = e^{2\pi i c_{-}/24} Z(\tau)$ under the modular
-$T$-transformation, the exponent being the framing
-anomaly~\cite{diFrancesco1997}. Consistency on the torus, for a theory
-that is to be a boundary of a framing-anomaly-free bulk, requires that
-phase to be trivial. The Lean statement is an equivalence, not an
-implication:
+\paragraph{The character of $n$ fermions.}
+In the sector that is antiperiodic around both cycles of the torus, $n$
+Majorana--Weyl fermions of one chirality have the character
+\begin{equation}
+\chi_n = \Bigl[ q^{-1/48} \prod_{m \ge 1}
+         \bigl(1 + q^{\,m-1/2}\bigr) \Bigr]^{n}
+       = \left(\frac{\theta_3}{\eta}\right)^{\!n/2} ,
+\label{eq:fermion-product}
+\end{equation}
+with $q = e^{2\pi i \tau}$. The shift $T:\tau\to\tau+1$ maps this sector
+to another spin structure. The transformations that preserve it are
+generated by $S:\tau\to-1/\tau$ and $T^2$, under which
+\begin{equation}
+\begin{split}
+\chi_n(-1/\tau) &= \chi_n(\tau) ,\\
+\chi_n(\tau+2) &= e^{-2\pi i n/24}\, \chi_n(\tau) .
+\end{split}
+\label{eq:fermion-character}
+\end{equation}
+The phase is trivial if and only if $24 \mid n$, for $n$ of either
+parity
+(\texttt{EvenUnimodularRanks.mwCharacter\_pow\_T\_sq\_invariant\_iff}).
+In terms of the central charge this is $12 \mid c_{-}$. The $T^2$ law is
+formalized for every $n$. The $S$ law is formalized for
+$(\theta_3/\eta)^{c}$ with integer $c = n/2$
+(\texttt{EvenUnimodularRanks.fermionCharacter\_S}). The product identity in
+\eqref{eq:fermion-product}, and hence the $S$ law for odd $n$, is classical
+and is not formalized.
+
+\paragraph{Bosonizable theories.}
+A bosonic theory with a single character exists only when $8 \mid c_{-}$
+(Ref.~\cite{Schellekens1993}, Sec.~1), that is, when $16 \mid n$. The
+lattice examples are the positive-definite even unimodular lattices
+$\Lambda$ of rank $c_{-}$. With theta function $\Theta_\Lambda$, the
+character $\chi_\Lambda = \Theta_\Lambda/\eta^{c_{-}}$ satisfies
+\begin{equation}
+\begin{split}
+\chi_\Lambda(-1/\tau) &= \chi_\Lambda(\tau) ,\\
+\chi_\Lambda(\tau+1) &= e^{-2\pi i c_{-}/24}\, \chi_\Lambda(\tau) .
+\end{split}
+\label{eq:lattice-character}
+\end{equation}
+(\texttt{EvenUnimodularRanks.latticeCharacter\_S} and
+\texttt{latticeCharacter\_add\_one}). The relevant divisor is now $24$, since
 \begin{equation}
 \forall c \in \mathbb{Z}, \quad
 e^{2\pi i c/24} = 1 \iff 24 \mid c
 \label{eq:framing}
 \end{equation}
-(\texttt{ModularInvarianceConstraint.framing\_anomaly\_constraint}), with
-the underlying $T$-shift of the Dedekind-$\eta$ $q$-parameter,
-$e^{2\pi i (z+1)/h} = e^{2\pi i /h}\, e^{2\pi i z/h}$, proved from
-Mathlib's \texttt{Complex.exp\_add}
-(\texttt{ModularInvarianceConstraint.qParam\_shift}). Both are
-kernel-pure.
+(\texttt{ModularInvarianceConstraint.framing\_anomaly\_constraint}). When
+$8 \mid c_{-}$, however, $24 \mid c_{-}$ and $12 \mid c_{-}$ are
+equivalent. The bosonic statement is therefore the fermionic one
+restricted to bosonizable theories, not a second condition.
 
-Combining \eqref{eq:c-from-Nf} with \eqref{eq:framing},
+\paragraph{Covariance does not give 24.}
+Positive-definite even unimodular lattices exist exactly at the ranks
+divisible by $8$, a classical fact~\cite{MilnorHusemoller1973}
+(\texttt{EvenUnimodularRanks.evenUnimodular\_posDef\_rank\_iff}).
+The smallest is $E_8$. By \eqref{eq:lattice-character} its character is
+exactly $S$-invariant and is multiplied by $e^{-2\pi i/3}$ under $T$.
+Modular covariance thus holds at $c_{-} = 8$, and it holds for every $n$
+in \eqref{eq:fermion-character}. Strict invariance is a selection
+principle, not a consistency requirement. Nor does it remove every
+anomaly: Wang notes below his Eq.~(17) that a theory with nonzero
+$c_{-} \in 24\mathbb{Z}$ still has a perturbative gravitational anomaly.
+
+\paragraph{Relation to the framing anomaly.}
+The framing anomaly is the phase $e^{2\pi i f c_{-}/24}$ acquired by the
+partition function of the $2{+}1$d bulk theory when the framing of the
+three-manifold is changed by $f \in \mathbb{Z}$
+(Ref.~\cite{Wang2024}, Eq.~(34)). Wang states the condition for its
+absence as $c_{-} \equiv 0 \pmod{24}$. For fermions the relevant
+statement is his Eq.~(39), which maps invertible theories on spin
+manifolds to the string (equivalently, framed) cobordism group
+$\mathbb{Z}_{24}$ by reduction modulo $24$, and sends the bosonic
+generator, with $c_{-} = 8$, to $16$. The spin generator is a single Majorana--Weyl fermion, with $c_{-} = 1/2$,
+and it generates $\mathbb{Z}_{24}$. The anomaly of $n$ such fermions, with
+anomaly polynomial $-n p_1/48$, can therefore be cancelled on manifolds
+with string structure exactly when $24 \mid n$
+(Ref.~\cite{Tachikawa2021}, Eqs.~(1.3)--(1.5) and Sec.~2.1). Wang does not
+write this criterion for fermions. It is weaker than the triviality of Eq.~(34) at every integer
+$f$, which would require $48 \mid n$; it corresponds to even $f$, just as
+\eqref{eq:fermion-character} involves $T^2$ and not $T$. The two criteria
+coincide whenever $16 \mid n$, and so for every $\nu_R$-completed
+spectrum. We call $24 \mid n$ the framing condition below and point out
+where the difference matters.
+
+\subsection{The generation count}
+\label{sec:generation-count}
+
+\paragraph{With the right-handed neutrino.}
+Here $n = 16N_f$, so $16 \mid n$ is automatic. Wang bosonizes these
+fermions to $N_f$ copies of the $(E_8)_1$ theory (Ref.~\cite{Wang2024},
+Eq.~(13)); obtaining this product requires the sum over spin structures
+to be taken generation by generation. The framing condition reads
+\begin{equation}
+24 \mid 16 N_f \iff 24 \mid 8N_f \iff 3 \mid N_f .
+\label{eq:three-labelled}
+\end{equation}
+The direction that constrains the generation count,
 \begin{equation}
 24 \mid 8 N_f \;\Longrightarrow\; 3 \mid N_f
-\qquad (N_f > 0),
+\qquad (N_f > 0) ,
 \label{eq:three-divides}
 \end{equation}
-which is \texttt{GenerationConstraint.generation\_mod3\_constraint},
-closed by the Aristotle automated prover (run \texttt{a1dfcbde}) and
-kernel-pure. Figure~\ref{fig:d2-generation-constraint} shows the
-resulting spectrum of admissible central charges, and
-Figure~\ref{fig:d2-modular-phase} shows the same statement on the unit
-circle: the $T$-phase returns to $1$ exactly on $N_f \in 3\mathbb{Z}$.
+is \texttt{GenerationConstraint.generation\_mod3\_constraint}.
+Figure~\ref{fig:d2-generation-constraint} shows the admissible central
+charges and Fig.~\ref{fig:d2-modular-phase} the corresponding phases.
 
 \begin{figure}[t]
 \includegraphics[width=\columnwidth]{figures/d2_fig1_generation_constraint.png}
-\caption{The framing constraint on the generation count. Bars give
-$c_{-} = 8 N_f$ for a $\nu_R$-completed spectrum; dashed lines mark the
-multiples of $24$ admitted by \eqref{eq:framing}. Highlighted bars are
-the admissible $N_f$, i.e.\ $N_f \in 3\mathbb{Z}$, of which $N_f = 3$ is
-the smallest positive solution. The figure is a rendering of
-\texttt{generation\_mod3\_constraint}; it asserts nothing the theorem does
-not.}
+\caption{Central charge $c_{-} = 8 N_f$ of the reduced theory for a
+$\nu_R$-completed spectrum. Dashed lines mark multiples of $24$.
+Highlighted bars are the admissible counts $N_f > 0$ with $3 \mid N_f$,
+of which $N_f = 3$ is the smallest.}
 \label{fig:d2-generation-constraint}
 \end{figure}
 
 \begin{figure}[t]
 \includegraphics[width=\columnwidth]{figures/d2_fig3_modular_invariance_phase.png}
-\caption{The same constraint as a phase. Each point is
-$e^{2\pi i c_{-}/24}$ with $c_{-} = 8 N_f$; the three distinct values are
-the cube roots of unity, and modular invariance selects the branch at
-$+1$. Points at $N_f \equiv 1$ and $N_f \equiv 2 \pmod 3$ sit at the
-other two cube roots and are excluded.}
+\caption{The phase $e^{2\pi i c_{-}/24}$ at $c_{-} = 8N_f$, the complex
+conjugate of the $T$-phase in \eqref{eq:lattice-character}. It takes only
+the three cube-root-of-unity values. All three are compatible with
+modular covariance; strict invariance selects the value $+1$, reached
+exactly when $3 \mid N_f$.}
 \label{fig:d2-modular-phase}
 \end{figure}
+
+\paragraph{Without the right-handed neutrino.}
+Here $n = 15N_f$, and the framing condition is $8 \mid N_f$.
+Bosonization to a single-character theory requires $16 \mid 15N_f$, that
+is, $16 \mid N_f$. On that set $c_{-}$ is a multiple of $120$, so the
+framing condition is automatic. The condition $24 \mid c_{-}$, as Wang
+writes it, also gives $16 \mid N_f$. At $N_f = 8$, for example,
+$c_{-} = 60$ satisfies the framing condition but is not a multiple of
+$8$, so no single-character bosonic theory exists there. None of these
+conditions admits $N_f = 3$. The condition $16 \mid N_f$ is the one that
+Sec.~\ref{sec:composition} compares with the $\mathbb{Z}_{16}$ anomaly.
+
+\paragraph{Additional singlets.}
+The condition constrains the total number of aligned Weyl fermions, not
+the number of generations as such. With $s$ further singlets it reads
+$24 \mid 16N_f + s$ or $24 \mid 15N_f + s$. A single $\nu_R$-completed
+generation with eight extra singlets has $n = 24$ and satisfies it; with
+$32$ extra singlets, $n = 48$ and $24 \mid c_{-}$ holds as well. Wang
+likewise states that only the total number of Weyl fermions is crucial to
+his solution (Ref.~\cite{Wang2024}, above Eq.~(5)), and he leaves open
+that there are ``0, 1, 2, 3, or more than 3 sterile neutrinos''
+(footnote~5). The conclusion $3 \mid N_f$ therefore assumes exactly
+sixteen aligned components per generation.
 
 \subsection{The status of the constraint}
 \label{sec:modular-status}
 
-Equation~\eqref{eq:three-divides} is a theorem of arithmetic. What is
-\emph{not} a theorem is that the Standard Model satisfies its hypothesis.
-Three inputs are physical:
+That the Standard Model satisfies the hypotheses of
+\eqref{eq:three-labelled} is not a theorem. Three inputs are physical:
 \begin{enumerate}
-\item that the $3{+}1$d chiral content reduces to a $1{+}1$d boundary
-theory in the manner Wang describes;
-\item that the resulting $c_{-}$ is the framing anomaly of a theory
-required to be modular-invariant on the torus;
-\item that the counting convention assigning $1/2$ per Weyl component is
-the right one for that boundary theory.
+\item the $3{+}1$d chiral content reduces to a $1{+}1$d theory in the
+manner Wang describes;
+\item that theory is required to be strictly invariant, and not merely
+modular covariant;
+\item each Weyl component contributes $1/2$ to $c_{-}$ with the same
+sign, and there is exactly one right-handed neutrino per generation and
+no further aligned singlet.
 \end{enumerate}
-None is formalised, and none can be, in the sense that each is a
-statement about a physical construction rather than about a
-mathematical object in the library. They are registered in
-\texttt{src/core/constants.py::HYPOTHESIS\_REGISTRY} under the keys
-\texttt{modular\_invariance\_framing} and \texttt{c\_minus\_equals\_8Nf},
-each with its own falsifier set. A referee who rejects Wang's
-proposal loses \eqref{eq:three-divides} entirely, and nothing in this
-paper argues otherwise.
+A reader who rejects the proposal loses the conclusion $3 \mid N_f$, and
+nothing in this paper argues otherwise.
 
-We also record Wang's own hedge, because the difference matters for what
-follows. His abstract writes that he \emph{derives} the family-number
-constraint within his proposal; his closing discussion writes that
-his constraints \emph{``still favor the $N_f \in 3\mathbb{Z}$ family,''}
-and considers a fourth family not excluded by experiment if it acquires
-mass by symmetric mass generation rather than the Higgs mechanism. The
-constraint is a proposal's consequence, offered as a preferred solution
-to the family puzzle.
+The factor of three enters through the second input, which Wang describes
+in two registers. His abstract says that ``we derive the family number
+constraint,'' and Sec.~II\,A states that modular invariance demands an
+invariant torus partition function (Eqs.~(15)--(17)). The reason given
+below Eq.~(17) is that invariance makes spin and angular momentum
+integer, ``which is nice quantum mechanically.'' Section~III\,C presents
+the same condition as a choice: ``We shall impose framing anomaly-free in
+3d TQFT,'' and, below Eq.~(34), one ``which we like to impose.''
 
-\subsection{A structural reading: $c = 24$ holomorphic VOAs}
+His conclusion (Sec.~IV) is correspondingly measured. It describes
+$N_f \in 3\mathbb{Z}$ as favored. Item~1 allows further families that do
+not couple to the Higgs field or gain mass from it, provided they are
+heavier than $m_Z/2$, and it considers it more likely that
+$N_f \in 3\mathbb{Z}$ constrains mainly the lower-energy spectrum. We
+read the constraint accordingly, as the consequence of a proposed
+selection principle.
+
+\subsection{Context: holomorphic theories at $c = 24$}
 \label{sec:schellekens-chain}
 
-The divisibility $24 \mid c_{-}$ can be read as more than a
-Dedekind-$\eta$ identity. Niemeier's classification of the
-twenty-four positive-definite even self-dual lattices of rank
-$24$~\cite{Niemeier1973} is the algebraic spine of the $c = 24$
-holomorphic-VOA classification; Schellekens' enumeration of $71$
-meromorphic $c = 24$ theories~\cite{Schellekens1993} was completed at
-the VOA level, in the strongly-rational weight-one-non-trivial subset of
-$70$ algebras, by M\"oller and Scheithauer~\cite{MollerScheithauer2024}.
-On that reading the integer central charges realised by a
-strongly-rational holomorphic VOA in the classified family are multiples
-of $24$, and $24 \mid c_{-}$ becomes a corollary of published
-classification rather than a free consistency condition. The
-Frenkel--Lepowsky--Meurman moonshine VOA, at $c = 24$ with trivial
-weight-one space, lies outside the M\"oller--Scheithauer scope and is a
-not-applicable witness rather than a counterexample.
+The distinction between covariance and invariance is familiar from
+theories with a single primary field. Their central charge is a multiple
+of $8$, and the character is itself a modular-invariant partition
+function when $24 \mid c$ (Ref.~\cite{Schellekens1993}, Sec.~1). Such
+theories exist at $c = 8$ and $16$, where they are only $T$-covariant;
+$c = 24$ is the first positive value at which $T$-invariance holds. There
+the lattice examples come from the $24$ lattices classified by
+Niemeier~\cite{Niemeier1973}. Schellekens' enumeration suggested $71$
+theories in all~\cite{Schellekens1993}. By the work of many authors, with
+a uniform proof by M\"oller and Scheithauer, it is now a theorem that
+exactly $70$ strongly rational holomorphic vertex operator algebras with
+$c = 24$ have a nonzero weight-one space
+(Ref.~\cite{MollerScheithauer2024}, Sec.~1). The remaining candidate is
+the monster module, whose weight-one space vanishes; Schellekens counted
+it as one theory by assuming the conjectured uniqueness.
+% TODO: Niemeier1973 is cached as metadata only (no full text). The count of
+% 24 lattices is confirmed in Schellekens1993 Sec. 1 and
+% MollerScheithauer2024 Sec. 1, not at Niemeier's own pages.
+These classifications take $c = 24$ as their starting point, so they do
+not supply a reason for $24 \mid c_{-}$. We cite them as context only.
 
-We are careful about what the library carries here. The chain ships in
-\texttt{lean/SKEFTHawking/Schellekens/} at the \emph{predicate} level:
-\texttt{NiemeierLattice.lean} and \texttt{HolomorphicVOAc24.lean} encode
-the two Mathlib-absent classification results as program-tracked
-predicates, and the composed statement
-\texttt{Schellekens.schellekensChain\_implies\_24\_divides\_c\_minus\_iff\_3\_divides\_N\_gen}
-has the shape
-\begin{equation}
-\begin{split}
-&\mathrm{IsSchellekensChainComposed} \;\to\; \\
-&\qquad \bigl(\forall N_f,\; 24 \mid 8 N_f \iff 3 \mid N_f\bigr) ,
-\end{split}
-\end{equation}
-whose antecedent is a predicate discharged by \texttt{trivial} and whose
-consequent is the arithmetic equivalence already available from
-\eqref{eq:three-labelled}. The scaffold therefore records the intended
-structure of the argument; it does not verify the classifications, and
-the load-bearing $3 \mid N_f$ result of \S\ref{sec:modular} does not
-depend on it. We include the reading because it identifies where the
-constraint's mathematical weight actually sits, and we flag the Lean
-status because the theorem's name does not.
-
-%% a stable anchor for the arithmetic equivalence quoted above
-\begin{equation}
-24 \mid 8N_f \iff 3 \mid N_f .
-\label{eq:three-labelled}
-\end{equation}
-
-\subsection{The algebraic core: $\mathrm{Ext}_{A(1)}$ through degree five}
+\subsection{A machine-checked input to $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}}$}
 \label{sec:ext}
 
-The bordism computation underlying \S\ref{sec:z16-drinfeld} runs, in the
-Adams-spectral-sequence route, through the cohomology of the Steenrod
-subalgebra $A(1)$. The relevant $E_2$-page input is
-\begin{equation}
-\dim_{\mathbb{F}_2}
-\mathrm{Ext}^n_{A(1)}(\mathbb{F}_2,\mathbb{F}_2)
-= 1,\,2,\,2,\,2,\,3,\,4
-\qquad (n = 0,\dots,5),
-\label{eq:ext-dims}
-\end{equation}
-and the library computes it. The construction has three layers.
-\texttt{A1Ring} presents $A(1)$ as
-$\mathbb{F}_2[Sq^1,Sq^2]$ modulo the Adem relations, with the Cartan
-formula; \texttt{A1Resolution} builds an explicit minimal free
-resolution, each connecting map a matrix over $A(1)$ with entries
-polynomial in $\{Sq^1,Sq^2\}$, and verifies $d^2 = 0$ by
-row-reduced-echelon kernel witnesses; \texttt{A1Ext} reads
-\eqref{eq:ext-dims} off as homology.
+Section~\ref{sec:z16-drinfeld} uses the bordism group
+$\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$. We cite it.
+Tachikawa and Yonekura~\cite{TachikawaYonekura2018} (Sec.~3.4) derive it from
+the Smith homomorphism to $\Omega_4^{\mathrm{Pin}^+} \cong \mathbb{Z}_{16}$
+together with a bound from the Atiyah--Hirzebruch spectral sequence.
+Campbell~\cite{Campbell2017} (Theorem~7.9) obtains the same group from the
+Adams spectral sequence. The algebraic input to that second route is
+formalized here, as an independent check.
 
-Two qualifications belong on the page rather than in a footnote. First,
-this is a computation at the resolution, chain-complex and rank-witness
-level: it establishes the dimensions of the Ext groups, not the
-multiplicative structure of the $E_2$-page, and it does not by itself
-give the bordism group. The passage from \eqref{eq:ext-dims} to
-$\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}}$ needs the Adams convergence
-theorem (H3) and the Anderson--Brown--Peterson splitting (H4), both
-tracked hypotheses. Second, the Adem-relation identities and the
-$d^2 = 0$ witnesses are closed by \texttt{native\_decide}. That is a
-compiler-evaluated decision procedure, not a kernel reduction, and it
-places \texttt{Lean.ofReduceBool} in the axiom set of every declaration
-downstream of it. Section~\ref{sec:signatures} makes a kernel-purity
-claim; \eqref{eq:ext-dims} is outside it, and we do not extend the claim
-to cover this computation.
+A $\mathrm{Spin}^{\mathbb{Z}_4}$ structure with $\mathbb{Z}_2$ class $a$ has
+$w_2 = a^2$. The relevant module over the subalgebra $A(1)$ generated by
+$Sq^1$ and $Sq^2$ is therefore $M = \mathbb{F}_2[a]\,U$ with
+\begin{equation}
+Sq^1(a^iU) = i\,a^{i+1}U, \qquad
+Sq^2(a^iU) = \Bigl[\tbinom{i}{2}+1\Bigr] a^{i+2}U .
+\label{eq:twisted-module}
+\end{equation}
+The library constructs a minimal free resolution of $M$ in closed form and
+proves it exact in every homological degree. Write $s$ for the homological
+degree, $t$ for the internal degree and $t-s$ for the stem. The bigraded
+groups computed from this resolution satisfy
+\begin{equation}
+\dim_{\mathbb{F}_2}\mathrm{Ext}^{s,\,s+5}_{A(1)}(M,\mathbb{F}_2) =
+\begin{cases} 1 & 0 \le s \le 3,\\ 0 & s \ge 4,\end{cases}
+\label{eq:ext-stem-five}
+\end{equation}
+and they vanish in stem $6$ for every $s$
+(\texttt{A1.SpinZ4.finrank\_stem\_five}, \texttt{finrank\_stem\_six}). The four
+classes in stem $5$ are joined by coefficients $Sq^1$ in the differential of
+the resolution (\texttt{stem\_five\_h0\_tower}). This is how multiplication by
+$h_0$, which detects multiplication by $2$, appears in a minimal resolution.
+Four classes joined in this way are what a summand $\mathbb{Z}_{16}$ requires.
+
+No Adams differential changes stem $5$. We give this argument on paper. None
+enters, because stem $6$ is zero. Stem $4$ has one class for each $s \ge 2$,
+again joined by $h_0$, and stem $3$ is zero, so multiplication by $h_0$ is
+injective on stem $4$. A differential $d_r$ leaving stem $5$ commutes with
+$h_0$. Since $h_0^4$ is zero on stem $5$, the image of $d_r$ is zero, by
+induction on $r$.
+
+The step from \eqref{eq:ext-stem-five} to the bordism group is not
+formalized. It uses the identification of the bordism group with a homotopy
+group of $\mathrm{MSpin} \wedge \Sigma^{-2}\mathbb{RP}^{\infty}_{2}$, the
+Anderson--Brown--Peterson splitting (H4), change of rings (H2), convergence of
+the Adams spectral sequence (H3), and the absence of odd torsion and of a free
+part. The Lean statements in this subsection use only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{The $\mathbb{Z}_{16}$ constraint on generation content}
@@ -444,9 +527,7 @@ charge is
 X_{\rm ours} \;=\; 5(B-L) - 4Y
 \label{eq:our-generator}
 \end{equation}
-(\texttt{SMFermionData.z4ChargeRaw}). Its relation to
-\cite{GarciaEtxebarria2019}'s eq.~(4.13) requires accounting for the
-different charge normalisations and conjugate multiplets.
+(\texttt{SMFermionData.z4ChargeRaw}). The two agree as follows.
 
 Reading Table~2 against the project's assignments species by species, the
 source's integer charges are
@@ -508,7 +589,7 @@ anomaly of a spectrum is its Weyl-component count modulo $16$. By
 $16 \equiv 0$, and a generation without $\nu_R$ contributes
 $15 \equiv -1$
 (\texttt{SMFermionData.total\_components\_without\_nu\_R};
-\texttt{Z16AnomalyComputation.sm\_anomaly\_without\_nu\_R}).
+\texttt{Z16AnomalyComputation.sm\_anomaly\_is\_neg\_one}).
 Figure~\ref{fig:d2-z16} is the component census.
 
 \begin{figure}[t]
@@ -595,8 +676,8 @@ $\mathbb{Z}_4$ is the centre of $\mathrm{Spin}(10)$ and the result
 follows instead from $\Omega_5^{\mathrm{Spin}}(\mathrm{Spin}(10)) = 0$.
 
 \paragraph{What the library does not establish here.}
-\texttt{Z16AnomalyComputation.hidden\_sector\_required} has the entire
-statement
+The hidden-sector conclusion is not proved in the library. The theorem
+\texttt{Z16AnomalyComputation.hidden\_sector\_required} states only
 \begin{equation}
 \forall a \in \mathbb{Z}/16,\; a \neq 0 \;\to\;
 \exists b,\; b \neq 0 \wedge a + b = 0 ,
@@ -619,59 +700,61 @@ nothing. The isomorphism is an input to this paper, taken
 from~\cite{GarciaEtxebarria2019}.
 
 %% ══════════════════════════════════════════════════════════════════
-\section{Composing the two constraints}
+\section{Comparing the two constraints}
 \label{sec:composition}
 
-\subsection{The $\nu_R$-free branch: one condition, not two}
+\subsection{Without right-handed neutrinos}
 
-The two constraints of Sections~\ref{sec:modular}
-and~\ref{sec:z16-drinfeld} are constraints on different quantities, and
-in the physical ($\nu_R$-completed) branch only one of them bites. It is
-in the $\nu_R$-free branch that both bite, and there they say the same
-thing.
-
-At fifteen Weyl components per generation, \eqref{eq:c-no-nuR} gives
-$c_{-} = 15 N_f/2$. The framing constraint requires this to be an integer
-divisible by $24$, i.e.
+Both constraints are divisibility conditions on the number $n$ of Weyl
+components, so they can be compared once they are evaluated on the same
+spectrum. At $n = 15N_f$,
 \begin{equation}
-48 \mid 15 N_f .
+\begin{split}
+24 \mid 15 N_f &\iff 8 \mid N_f , \\
+16 \mid 15 N_f &\iff 16 \mid N_f , \\
+48 \mid 15 N_f &\iff 16 \mid N_f
+\end{split}
 \label{eq:no-nuR-framing}
 \end{equation}
-Since $\gcd(15,48) = 3$, \eqref{eq:no-nuR-framing} is equivalent to
-$16 \mid 5 N_f$, and since $\gcd(5,16) = 1$ it is equivalent to
+(\texttt{EvenUnimodularRanks.without\_nuR\_conditions}). The first line is
+the framing condition of Sec.~\ref{sec:framing-condition}. The second is
+the $\mathbb{Z}_{16}$ condition \eqref{eq:z16-count}, and it is also the
+condition for the $1{+}1$d theory to bosonize to a theory with a single
+character. The third is $24 \mid c_{-}$, the form in which Wang writes his
+constraint, evaluated at $c_{-} = 15N_f/2$.
+
+The $\mathbb{Z}_{16}$ condition therefore implies the framing condition,
+and it is strictly stronger
+(\texttt{EvenUnimodularRanks.without\_nuR\_z16\_implies\_T\_sq}). Eight
+generations separate them: $n = 120 = 5 \times 24$ satisfies the framing
+condition, while $120 \equiv 8 \pmod{16}$ leaves a $\mathbb{Z}_{16}$
+anomaly. Together the two conditions are
 \begin{equation}
-16 \mid N_f .
+16 \mid N_f ,
 \label{eq:sixteen-divides}
 \end{equation}
-This is precisely \eqref{eq:z16-count}, the $\mathbb{Z}_{16}$ condition.
-The smallest positive solution is $N_f = 16$; the reader may check that
-$N_f = 8$ gives $c_{-} = 60$ and $N_f = 24$ gives $c_{-} = 180$, neither
-divisible by $24$, while $N_f = 16$ gives $c_{-} = 120 = 5 \times 24$.
+whose smallest positive solution is $N_f = 16$.
 
-So in the $\nu_R$-free branch the framing constraint and the
-$\mathbb{Z}_{16}$ anomaly impose the identical condition
-\eqref{eq:sixteen-divides}, and \emph{either one alone} already excludes
-the observed $N_f = 3$. There is no composition to perform and no gain
-from having two arguments; there is one condition, reached twice.
+If the $1{+}1$d theory is in addition required to bosonize, as in Wang's
+$(E_8)_1$ construction, the framing side also becomes
+\eqref{eq:sixteen-divides}. The agreement with the $\mathbb{Z}_{16}$
+condition then comes from bosonizability. The remaining factor of three in
+$48 = 16 \times 3$ is supplied by the fifteen components themselves.
+Imposing $24 \mid c_{-}$ literally, the third line of
+\eqref{eq:no-nuR-framing}, gives the same result without assuming
+bosonization.
 
-\subsection{Why the two spectra do not yield a modulus-forty-eight constraint}
+Three generations have $n = 45$, which none of $16$, $24$ and $48$ divides
+(\texttt{EvenUnimodularRanks.three\_generations\_without\_nuR\_excluded}).
+The observed count is excluded under every one of these conditions.
 
-Combining the $\mathbb{Z}_{16}$ condition $16 \mid N_f$ and the framing
-condition $3 \mid N_f$ into $N_f \in 48\mathbb{Z}$ is invalid, because
-the two conditions belong to different spectra.
-$3 \mid N_f$ comes from $c_{-} = 8 N_f$, which presupposes
-\emph{sixteen} components per generation; $16 \mid N_f$ comes from the
-$\mathbb{Z}_{16}$ residue at \emph{fifteen}. One cannot take
-$\nu_R$ out of the anomaly and leave it in the central charge. Done
-consistently at fifteen components, as above, the framing constraint
-gives $16 \mid N_f$ and not $3 \mid N_f$, and the correct modulus is
-sixteen, not forty-eight. Either constraint separately excludes $N_f=3$.
+\subsection{With right-handed neutrinos}
 
-The library does not support the inference either.
-\texttt{RokhlinBridge.constraints\_without\_nu\_R} has the complete
-statement $\operatorname{lcm}(16,3) = 48$. It is a fact about two numerals
-and says nothing about $N_f$; no theorem in the library derives
-$48 \mid N_f$.
+At $n = 16N_f$ the $\mathbb{Z}_{16}$ condition holds for every $N_f$, and
+$24 \mid n$ and $48 \mid n$ both reduce to $3 \mid N_f$
+(\texttt{EvenUnimodularRanks.with\_nuR\_conditions}). The choice between them does not matter here. The condition $3 \mid N_f$ belongs to
+this spectrum only. It cannot be combined with $16 \mid N_f$, which
+belongs to the spectrum of fifteen components, to give a multiple of $48$.
 
 \subsection{What the exclusion is, and whose it is}
 
@@ -679,8 +762,7 @@ Stated carefully, the result is this. \emph{If} Wang's reduction and its
 framing constraint are granted, and \emph{if} the
 Garc\'ia-Etxebarria--Montero $\mathbb{Z}_{16}$ obstruction is applied to
 the same spectrum, then a Standard Model with three generations and no
-right-handed neutrino is excluded by each of the two, independently,
-and at modulus sixteen.
+right-handed neutrino is excluded by each of the two separately.
 
 This is a composition we perform, not one either source endorses. Wang
 explicitly declines to use the $\mathbb{Z}_{16}$ anomaly, and his
@@ -696,10 +778,7 @@ that the low-energy $\nu_R$ Majorana mass breaks $B-L$ and hence breaks
 the $\mathbb{Z}_4$ explicitly, leaving fifteen massless fermions, so
 the obstruction is a statement about the ultraviolet completion.
 
-A referee should therefore take from this section a conditional
-exclusion with two named hypotheses and one honest deficit, not a
-prediction of $N_f = 3$. The one number this paper does not derive is
-three.
+The result is a conditional exclusion, not a prediction of $N_f = 3$.
 
 %% ══════════════════════════════════════════════════════════════════
 %% §5 — recovered verbatim from papers/D2/_sections/signatures-section.md,
@@ -787,8 +866,8 @@ Hamiltonian on $(\mathbb{Z}/L)^3$ realising an exact chiral symmetry. In
 Brillouin-zone coordinates $p = (p_1,p_2,p_3)$,
 \begin{align}
 H_{\rm BdG}(p) &= \sin(p_1)\,\sigma_1 \otimes \mathbf{1}_2
- + \sin(p_2)\,\sigma_3 \otimes \mathbf{1}_2
- + \sigma_2 \otimes h_{\rm eff}(p),
+ + \sin(p_2)\,\sigma_3 \otimes \mathbf{1}_2 \nonumber\\
+ &\quad + \sigma_2 \otimes h_{\rm eff}(p),
 \label{eq:gt-bdg}\\
 h_{\rm eff}(p) &= r\,W(p)\,\mathbf{1}_2 + \sin(p_3)\,\tau_z
  + \bigl(1 - \cos(p_3)\bigr)\,\tau_x ,
@@ -807,8 +886,8 @@ chiral-charge operator
 $q_A(p) = \mathbf{1}_\sigma \otimes
 \bigl[\tfrac{1+\cos p_3}{2}\tau_z + \tfrac{\sin p_3}{2}\tau_x\bigr]$:
 \begin{equation}
-H_{\rm BdG}(p)\,q_A(p) - q_A(p)\,H_{\rm BdG}(p) = 0
-\qquad \forall\, r, p_1, p_2, p_3 \in \mathbb{R} .
+[H_{\rm BdG}(p),\,q_A(p)] = 0
+\quad \forall\, r, p_1, p_2, p_3 \in \mathbb{R} .
 \label{eq:gt-commutation}
 \end{equation}
 This is \texttt{GTCommutation.gt\_commutation\_4x4}, universally
@@ -944,11 +1023,10 @@ dangling Majorana modes for the case of 8 Majorana chains.''} Where the
 construction fails is at four chains, where the only available quartic
 interaction leaves a doubly degenerate ground state.
 
-This interacting-chain reduction has modulus $8$, not $16$, and eight
-chains are the case that \emph{can} be gapped. The $\mathbb{Z}_{16}$ of
+The modulus here is $8$, not $16$. The $\mathbb{Z}_{16}$ of
 this paper belongs to the $\mathrm{Spin}^{\mathbb{Z}_4}$ five-bordism
-computation, a different object in a different dimension and symmetry
-class.
+computation and is a different object in a different dimension and
+symmetry class.
 
 The library's model of the eight-Majorana system is a $16 \times 16$
 integer matrix $W$ (\texttt{FKGappedInterface}) with genuinely computed
@@ -1125,14 +1203,12 @@ is not established by anything in this section.
 \section{What the formalisation certifies}
 \label{sec:ledger}
 
-This bundle's declared closure is \bundleTheorems{} Lean theorems across
+The results of this paper rest on \bundleTheorems{} Lean theorems across
 \bundleModules{} modules, built by \texttt{lake build} against Mathlib
 \mathlibcommit{} on toolchain \leantoolchain{}, with \axiomcount{}
 project-local axioms and zero \texttt{sorry}. Those numbers say that
-everything type-checks. They do not say that every declaration's
-statement means what its name suggests, and for a paper of this kind the
-second question is the one a referee should ask. This section answers it
-for the declarations this bundle registers.
+everything type-checks. They do not say that every declaration's statement
+means what its name suggests. This section addresses that second question.
 
 \subsection{Statements that carry their prose}
 
@@ -1144,11 +1220,17 @@ statement is the mathematical content claimed for it:
 states that $\forall c \in \mathbb{Z},\; e^{2\pi i c/24} = 1 \iff 24 \mid c$.
 \item \texttt{GenerationConstraint.generation\_mod3\_constraint} states that
 $\forall N_f > 0,\; 24 \mid 8 N_f \to 3 \mid N_f$.
+\item \texttt{EvenUnimodularRanks.mwCharacter\_pow\_T\_sq\_invariant\_iff}
+states that the antiperiodic character of $n$ Majorana--Weyl fermions is
+invariant under $\tau \to \tau + 2$ if and only if $24 \mid n$.
+\item \texttt{EvenUnimodularRanks.without\_nuR\_conditions} states the
+three equivalences \eqref{eq:no-nuR-framing}. Which physical requirement
+corresponds to which divisor is an input, not part of the theorem.
 \item \texttt{WangBridge.fermion\_count\_gives\_central\_charge} states that
 $c_{-}\bigl(\sum_f \mathrm{components}(f)\bigr) = 8$, with the species sum
 inside the statement.
 \item \texttt{WangBridge.central\_charge\_fractional\_without\_nu\_R} states that
-$\neg\exists n \in \mathbb{Z},\; c_{-}(15) = n$.
+$\neg\exists n \in \mathbb{N},\; c_{-}(15) = n$.
 \item \texttt{Z16AnomalyComputation.generation\_anomaly\_period} states that
 $\forall n,\; 16 \mid 15n \iff 16 \mid n$.
 \item \texttt{SMFermionData.sm\_z4\_all\_odd} and the six per-species
@@ -1169,35 +1251,21 @@ declarations are enumerated there.
 \subsection{Statements that do not, and are not cited as backing}
 \label{sec:vacuity-ledger}
 
-The following are registered in this bundle's metadata as apex theorems
-with claims attached. Their statements do not support those claims, and
-this manuscript cites none of them as evidence. We list them because a
-reader comparing this text to the bundle's machine-readable metadata
-will otherwise find the two disagreeing, and because the metadata is
-where the overclaim is durable.
+The names of the following declarations suggest more than their statements
+say, and no result of this paper rests on them.
 
 \begin{itemize}
 \item \texttt{ChangeOfRings.hom\_tensor\_adjunction\_dim}. Statement:
 $\operatorname{Hom}_A(A^{\mathrm{rank}}, \mathbb{F}_2)$ has
 $\mathbb{F}_2$-dimension $\mathrm{rank}$. This counts homomorphisms from a
-free module; it is not an isomorphism of $\mathrm{Ext}$ groups. It is registered as substantively discharging
-hypothesis H2, the $A(1) \to A$ change-of-rings adjunction. The Lean
-module's own docstring states that H2 is \textbf{open} and that all four
-tracked hypotheses remain, and it carries a companion declaration
-explicitly renamed \texttt{h2\_discharged\_TODO : True} so that the name
-could not be misread. All four tracked hypotheses H1--H4 remain;
-in particular, \textbf{H2 is open} and is not discharged by this count.
+free module. It does not prove the $A(1) \to A$ change-of-rings adjunction,
+hypothesis H2 below, which remains open.
 \item \texttt{Z16AnomalyComputation.hidden\_sector\_required}. Statement:
 every nonzero element of $\mathbb{Z}/16$ has a nonzero additive inverse.
-Registered as a statement about Standard-Model field content.
 \item \texttt{Z16AnomalyComputation.dai\_freed\_spin\_z4}. Statement:
 $\exists\varphi,\ \mathrm{Bijective}(\varphi)$, witnessed by the identity
-equivalence. Registered as
+equivalence. It does not establish
 $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$.
-\item \texttt{RokhlinBridge.constraints\_without\_nu\_R}. Statement:
-$\operatorname{lcm}(16,3) = 48$. Registered as forcing
-$N_f \in 48\mathbb{Z}$; see \S\ref{sec:composition} for why the
-composition is wrong independently of the theorem.
 \item \texttt{RokhlinBridge.rokhlin\_strictly\_stronger}. Statement:
 $\neg(16 \mid 8)$.
 \item \texttt{E8Lattice.e8\_sigma\_div\_8}. Statement:
@@ -1226,13 +1294,6 @@ Section~\ref{sec:signatures} cites the kernel-pure literal-matrix chain
 instead.
 \end{itemize}
 
-None of the above is a defect in the mathematics of
-Sections~\ref{sec:modular}--\ref{sec:signatures}, because none of it is
-load-bearing there. It is a defect in the bundle's registration, and it
-is reported as such in
-\texttt{papers/}\allowbreak\texttt{AutomatedReviews/}\allowbreak
-\texttt{2026-08-15-d2-stage10-redraft/}\allowbreak\texttt{D2.md}.
-
 \subsection{Tracked hypotheses and open conjectures}
 
 Four algebraic-topology results enter as tracked hypotheses. All are
@@ -1250,14 +1311,9 @@ $\mathrm{Hom}_A(A \otimes_{A(1)} M, N) \cong \mathrm{Hom}_{A(1)}(M,N)$.
 \item \textbf{H4}: the Anderson--Brown--Peterson splitting of
 $\mathrm{MSpin}$ at the prime $2$~\cite{ABP1967}.
 \end{itemize}
-Separately, the $\mathrm{Ext}^n_{A(1)}(\mathbb{F}_2,\mathbb{F}_2)$
-computation through degree five, with dimensions
-$1,2,2,2,3,4$, is formalised at the resolution, chain-complex and
-rank-witness level in \texttt{A1Ring}, \texttt{A1Resolution} and
-\texttt{A1Ext}. The Adem-relation and $d^2 = 0$ verifications there are
-closed by \texttt{native\_decide}, so that computation is not
-kernel-pure, and we do not include it in the kernel-purity claim made for
-Section~\ref{sec:signatures}.
+The $\mathrm{Ext}$ computation of Section~\ref{sec:ext} is not among these. It is
+proved, with standard axioms only. The isomorphism
+$\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$ is cited.
 
 The two Golterman--Shamir conditions C4 and C5 are physics conjectures
 encoded as \texttt{Prop} fields on the condition record. The
@@ -1276,11 +1332,13 @@ Lean \texttt{axiom}; the project's axiom tally is \axiomcount{}.
 The claims of this paper fail in different ways, and separating them is
 the point of the preceding section.
 
-The generation constraint $3 \mid N_f$ falls if Wang's reduction is
-wrong, or if the boundary theory's framing anomaly is not $c_{-}$, or if
-the per-Weyl-component counting convention is not $1/2$. It also has a
+The generation constraint $3 \mid N_f$ falls if Wang's reduction is wrong, if
+strict invariance is not required of the reduced theory, if a Weyl
+component does not contribute $1/2$ to $c_{-}$, or if further aligned
+singlets are present. It also has a
 direct observational falsifier: an internally consistent Standard-Model
-extension with $N_f \not\equiv 0 \pmod 3$. Wang himself notes that a
+extension with $N_f \not\equiv 0 \pmod 3$ and exactly sixteen aligned
+components per generation. Wang himself notes that a
 fourth family acquiring mass by symmetric mass generation rather than the
 Higgs mechanism is not excluded by present experiment, so this is not an
 idle hypothetical.
@@ -1291,10 +1349,11 @@ if the $\mathbb{Z}_4$ of \S\ref{sec:z4-generator} is not a symmetry of
 the ultraviolet completion, and Garc\'ia-Etxebarria and Montero note
 that the low-energy $\nu_R$ Majorana mass breaks it explicitly.
 
-The exclusion of \S\ref{sec:composition} falls with either of the above,
-since it is their composition; and it is weakened, without being
-refuted, by any additional sector supplying the missing $c_{-} = 3/2$,
-which is what Wang proposes.
+The exclusion of \S\ref{sec:composition} holds for each condition separately,
+so it survives the loss of either one. An additional sector supplying the
+missing $c_{-} = 3/2$, as Wang proposes, avoids it on the framing side. On
+the $\mathbb{Z}_{16}$ side, a sector of anomaly $+3$ or an explicit breaking
+of the $\mathbb{Z}_4$ avoids it.
 
 The signature theorem of \S\ref{sec:signatures} does not fall with any of
 these. It falls only if the Lean kernel is unsound or the statement is
@@ -1311,18 +1370,14 @@ turn \texttt{dai\_freed\_spin\_z4} from a placeholder into a theorem and
 would make item 2 of \S\ref{sec:sixteens} internal rather than imported.
 The Smith homomorphism together with
 $\Omega_4^{\mathrm{Pin}^+} \cong \mathbb{Z}_{16}$ would decide whether
-items 3 and 4 of \S\ref{sec:sixteens} are related to items 1 and 2 at
-all; an enumeration of occurrences does not establish such a
-relationship.
+items 3 and 4 of \S\ref{sec:sixteens} are related to items 1 and 2 at all.
 
-\subsection{Cross-bundle scope}
+\subsection{Companion papers}
 
 Companion papers cover material presupposed or extended here. The
 $Z(\mathrm{Vec}_{S_3})$ Drinfeld centre and the Hopf-algebra structure
 supporting the qubit-encoding results are developed
-in~\cite{Roehm2026D4}. A four-page Letter treatment of the framing
-constraint is~\cite{Roehm2026L2}. The Lean library is described
-in~\cite{Roehm2026I2} and the verification methodology
+in~\cite{Roehm2026D4}. The verification methodology is described
 in~\cite{Roehm2026I1}.
 
 \bigskip
@@ -1363,6 +1418,12 @@ J.~Wang,
 \emph{Family Puzzle, Framing Topology, $c_- = 24$ and $3(E_8)_1$
 Conformal Field Theories: $48/16 = 45/15 = 24/8 = 3$},
 arXiv:2312.14928 (2023).
+
+\bibitem{Tachikawa2021}
+Y.~Tachikawa,
+\emph{Topological modular forms and the absence of a heterotic global
+anomaly},
+arXiv:2103.12211 (2021).
 
 \bibitem{GarciaEtxebarria2019}
 I.~Garc\'ia-Etxebarria and M.~Montero,
@@ -1485,6 +1546,17 @@ H.~B.~Nielsen and M.~Ninomiya,
 \emph{Absence of neutrinos on a lattice. II.~Intuitive topological proof},
 Nucl.~Phys.~B \textbf{193}, 173 (1981).
 
+\bibitem{TachikawaYonekura2018}
+Y.~Tachikawa and K.~Yonekura,
+\emph{Why are fractional charges of orientifolds compatible with Dirac
+quantization?},
+SciPost Phys.\ \textbf{7}, 058 (2019), arXiv:1805.02772.
+
+\bibitem{Campbell2017}
+J.~A.~Campbell,
+\emph{Homotopy theoretic classification of symmetry protected phases},
+arXiv:1708.04264 (2017).
+
 \bibitem{Adams1974}
 J.~F.~Adams,
 \emph{Stable Homotopy and Generalised Homology},
@@ -1520,10 +1592,6 @@ Noncentrosymmetric NbRe through Inverse Spin-Valve Effects,''
 Phys.\ Rev.\ Lett.\ \textbf{135}, 226002 (2025)
 [arXiv:2510.08110], doi:10.1103/q1nb-cvh6.
 
-\bibitem{Roehm2026L2}
-J.~Roehm, ``Three Generations of Standard-Model Fermions from
-Modular Invariance'', PRL letter splash (2026).
-
 \bibitem{Roehm2026D4}
 J.~Roehm, ``Topological Quantum Computation Foundations'', PRD
 companion paper (2026).
@@ -1531,10 +1599,6 @@ companion paper (2026).
 \bibitem{Roehm2026I1}
 J.~Roehm, ``Formal Verification at Scale in Theoretical Physics'',
 CPC methodology paper (2026).
-
-\bibitem{Roehm2026I2}
-J.~Roehm, ``Verified Statistical Estimators and the
-\texttt{lean-tensor-categories} Library'', JOSS software paper (2026).
 
 \end{thebibliography}
 

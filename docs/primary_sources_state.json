@@ -7250,6 +7250,39 @@
       "size_bytes": 537745,
       "url_used": "https://arxiv.org/pdf/2312.02292v16",
       "note": null
+    },
+    "Tachikawa2021": {
+      "bibkey": "Tachikawa2021",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Tachikawa2021.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T07:04:00+00:00",
+      "size_bytes": 284673,
+      "url_used": "https://arxiv.org/pdf/2103.12211",
+      "note": null
+    },
+    "TachikawaYonekura2018": {
+      "bibkey": "TachikawaYonekura2018",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/TachikawaYonekura2018.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T07:25:00+00:00",
+      "size_bytes": 686676,
+      "url_used": "https://arxiv.org/pdf/1805.02772",
+      "note": null
+    },
+    "Campbell2017": {
+      "bibkey": "Campbell2017",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Campbell2017.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T07:25:00+00:00",
+      "size_bytes": 498857,
+      "url_used": "https://arxiv.org/pdf/1708.04264",
+      "note": null
     }
   }
 }

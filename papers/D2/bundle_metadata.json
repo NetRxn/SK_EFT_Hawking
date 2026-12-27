@@ -67,9 +67,34 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.constraints_without_nu_R",
-      "claims": "§2.4 — ⚠️ RETRACTED CLAIM, CLOSED ARITHMETIC AS STATED. The statement is `Nat.lcm 16 3 = 48` and nothing else. The 48Z reading it was declared for is WITHDRAWN: `3 | N_f` already follows from the sixteen-component spectrum, and at fifteen components modular invariance gives `16 | N_f`, which is the Z16 condition itself — so the two conditions do not compose to lcm(16,3); the minimum is 16, and each condition excludes N_f = 3 on its own",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.EvenUnimodularRanks.mwCharacter_pow_T_sq_invariant_iff",
+      "claims": "ABSTRACT + framing section: the antiperiodic character of n Majorana-Weyl fermions is T^2-invariant iff 24 | n",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvenUnimodularRanks.evenUnimodular_posDef_rank_iff",
+      "claims": "framing section: positive-definite even unimodular lattices exist exactly at ranks divisible by 8 (classical)",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvenUnimodularRanks.without_nuR_conditions",
+      "claims": "ABSTRACT + composition section: at n = 15 N_f, 24 | n iff 8 | N_f, 16 | n iff 16 | N_f, 48 | n iff 16 | N_f. The physical reading of each divisor is an input",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvenUnimodularRanks.without_nuR_z16_implies_T_sq",
+      "claims": "ABSTRACT + composition section: the Z16 condition implies the framing condition and is strictly stronger; together they are 16 | N_f",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvenUnimodularRanks.with_nuR_conditions",
+      "claims": "composition section: at n = 16 N_f every definition gives 3 | N_f, and 16 | n always holds",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.EvenUnimodularRanks.three_generations_without_nuR_excluded",
+      "claims": "ABSTRACT + composition section: 15 * 3 components are divisible by none of 16, 24, 48",
+      "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.rokhlin_strictly_stronger",
@@ -266,7 +291,7 @@
     "ceiling": 45,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 18,
+  "compiled_pages": 19,
   "compile_gate_ok": true,
   "critical_open": 3
 }

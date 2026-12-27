@@ -121,3 +121,16 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - The two sixteenfold-way passages now say that the anyon statistics depend on `nu mod 16` and that the central charge `nu/2` is further data. Checked against Kitaev 2006 (arXiv:cond-mat/0506438v3), Secs. 9 and 10. The source-check note on that passage is resolved.
 - `hom_tensor_adjunction_dim` is described by its current statement, a dimension count for homomorphisms from a free module. The text describes the open step of arXiv:2601.04304 (Sec. 4, step (ii)) as the source does, states the general principle behind it as `FreeCommutingInterface`, and says that `TPFConjecture` holds without a construction (#477). It does not state the principle as an equivalence with anomaly cancellation.
 - The disclosure counts five cited sources that are not held in full text, all in the signature section.
+
+## 2026-12-27 — Generation conditions compared on the same spectrum (#522)
+
+- Trigger: independent source check (#416, #522). The draft said that without right-handed neutrinos the framing condition and the Z16 condition are the same condition. That holds only if the framing condition is read as 24 | c_-, or if bosonization to a one-character theory is also required. Neither was stated.
+- Now stated: the character of n Majorana-Weyl fermions is invariant under the spin-structure-preserving transformations iff 24 | n. Without right-handed neutrinos this is 8 | N_f, implied by the Z16 condition 16 | N_f. Three generations are excluded under every reading. With right-handed neutrinos every reading gives 3 | N_f.
+- Rewritten: abstract, introduction, Table 1, the framing section, the composition section, the ledger entries that depend on them, and the falsifier list. The criterion 24 | n for fermions is cited to Tachikawa (arXiv:2103.12211); Wang does not state it.
+- Backing: `EvenUnimodularRanks`. The metadata entry `constraints_without_nu_R` (statement `Nat.lcm 16 3 = 48`) is replaced by six entries from that module.
+- Not formalized, and said so in the text: the product identity for the character, and S-invariance for odd n.
+- Removed: passages that described earlier versions of this manuscript, and the Niemeier/Schellekens chain as support for 24 | c_-; those classifications take c = 24 as given.
+- Independent read of the revised parts: seven required changes, all applied.
+- Paper 10 corrected in the same change: smallest count without right-handed neutrinos 16, not 48; the E8 manifold is not smoothable (the text said not spin).
+- Ext passage: the paper used Ext over A(1) of F_2, which has nothing in stem 5 and so is not the input to the Spin-Z4 bordism group. It now uses the module F_2[a]U with w_2 = a^2, proved in `SpinZ4Homotopy`, `SpinZ4Resolution` and `SpinZ4Ext` (#547). The group Z_16 is cited to Tachikawa and Yonekura (arXiv:1805.02772, Sec. 3.4); Campbell (arXiv:1708.04264, Thm. 7.9) is cited for the Adams route. Both were read at the cited places. The step from the Ext groups to the bordism group is an argument on paper.
+- Merged with main at 79106df34. The citations of L2 (to be retired once this text is merged, #413) and of I2 (which no longer describes the Lean library) are removed. Milnor and Husemoller is registered as a textbook. Three equations reset to fit the column.
