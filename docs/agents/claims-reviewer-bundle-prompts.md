@@ -476,9 +476,11 @@ against current Lean state at lift time, 2026-06-10).
   coherence ceiling `avgGateFidelity_coherenceChannel`
   (½ + ⅙e^{−t/T₁} + ⅓e^{−t/(2T₁)−t/T₂}, exact about the MODEL
   channel); RB-style two-sided certificate
-  `avgGateFidelity_diamondDist_two_sided`; quantum FDT floor
+  `avgGateFidelity_diamondDist_two_sided`; oscillator mean energy
   `qho_meanEnergy` ((ℏω/2)·coth(βℏω/2), DERIVED from the PhysLib
-  canonical ensemble — verify "derived, not posited" framing); 6AQ
+  canonical ensemble) and the quantum noise floor `quantumJohnsonPSD`
+  (4σ⟨E⟩, DEFINED by the Callen–Welton relation — verify the draft
+  calls only the energy derived); 6AQ
   readout envelopes `readoutDecayProb` (range/strict-mono/antitone/
   endpoints/`readoutDecayProb_enclosure`) and `thermalExcitedPop`
   (DERIVED via `twoState_excited_probability` from PhysLib twoState;
@@ -520,7 +522,7 @@ against current Lean state at lift time, 2026-06-10).
   model identification cited). Any sentence that reads a model
   theorem as an unconditional device fact is a BLOCKER.
 - **The Caves wall ships as a HYPOTHESIS, never an axiom.** The
-  amplifier added-noise bound A ≥ ℏω/2 is the explicit hypothesis
+  amplifier added-noise bound A ≥ ℏω/2 (high gain) is the explicit hypothesis
   `hcaves` of `fdt_noise_floor_amplifier` (`QuantumFDTFloor.lean`); the
   bosonic CCR ladder algebra is absent from PhysLib/Mathlib at the
   pin (documented wall, Phase 6AM/6AN roadmaps). Verify the draft

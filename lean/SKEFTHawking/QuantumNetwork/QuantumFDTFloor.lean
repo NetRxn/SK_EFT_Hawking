@@ -18,11 +18,12 @@ already contains the classical noise, so the two are not added.
 
 * `fdt_quantum_noise_floor`: the quantum density exceeds the classical one, by less than the
   zero-point density `2 ℏω σ`.
-* `tendsto_quantumJohnsonPSD_zeroPoint`: at zero temperature the quantum density tends to
-  `2 ℏω σ` and the classical one to zero.
+* `tendsto_quantumJohnsonPSD_zeroPoint`: as the temperature falls to zero, the quantum density
+  tends to `2 ℏω σ` and the classical one to zero.
 * `fdt_noise_floor_amplifier`: the floor with the noise of a phase-insensitive amplifier. The
-  Caves bound `A ≥ ℏω/2` on the added noise is a hypothesis. A proof needs the bosonic ladder
-  algebra `[a,a†]=1`, which PhysLib does not provide.
+  Caves bound in the high-gain limit, `A ≥ ℏω/2`, is a hypothesis. At power gain `G` the bound is
+  `(ℏω/2)(1 − 1/G)`. Deriving it needs the bosonic ladder algebra `[a,a†]=1`, which PhysLib does
+  not provide.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
@@ -165,22 +166,20 @@ theorem qho_meanEnergy {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.v
     ← qho_coth_identity hβE, ← hr_def]
   field_simp
 
+/-- The mean energy of the oscillator is larger than its zero-point energy. -/
+theorem zeroPoint_lt_qho_meanEnergy {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.val) :
+    E0 / 2 < (qhoEnsemble E0).meanEnergy kB_SI T := by
+  have hx : 0 < (T.β kB_SI : ℝ) * E0 / 2 :=
+    half_pos (mul_pos (Temperature.beta_pos kB_SI T hT) hE0)
+  rw [qho_meanEnergy hE0 hT]
+  exact lt_mul_of_one_lt_right (half_pos hE0)
+    ((one_lt_div (Real.sinh_pos_iff.mpr hx)).mpr (Real.sinh_lt_cosh _))
+
 /-- The mean energy is bounded below by the **zero-point energy** `ℏω/2` (`coth ≥ 1`), whereas the
 classical value `k_B T` tends to zero with the temperature. -/
 theorem qho_meanEnergy_ge_zeroPoint {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.val) :
-    E0 / 2 ≤ (qhoEnsemble E0).meanEnergy kB_SI T := by
-  rw [qho_meanEnergy hE0 hT]
-  have hx : 0 < (T.β kB_SI : ℝ) * E0 / 2 := by
-    have := mul_pos (Temperature.beta_pos kB_SI T hT) hE0; linarith
-  have hsinh : 0 < Real.sinh ((T.β kB_SI : ℝ) * E0 / 2) := by
-    rw [Real.sinh_eq]
-    have : Real.exp (-((T.β kB_SI : ℝ) * E0 / 2)) < Real.exp ((T.β kB_SI : ℝ) * E0 / 2) :=
-      Real.exp_lt_exp.mpr (by linarith)
-    linarith
-  have hcoth : 1 ≤ Real.cosh ((T.β kB_SI : ℝ) * E0 / 2) / Real.sinh ((T.β kB_SI : ℝ) * E0 / 2) := by
-    rw [le_div_iff₀ hsinh, one_mul]
-    nlinarith [Real.cosh_sub_sinh ((T.β kB_SI : ℝ) * E0 / 2), Real.exp_pos (-((T.β kB_SI : ℝ) * E0 / 2))]
-  nlinarith [hcoth, hE0]
+    E0 / 2 ≤ (qhoEnsemble E0).meanEnergy kB_SI T :=
+  (zeroPoint_lt_qho_meanEnergy hE0 hT).le
 
 /-- The mean energy is **strictly positive** for every `ℏω > 0`, `T > 0`. -/
 theorem qho_meanEnergy_pos {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.val) :
@@ -256,21 +255,13 @@ theorem qho_meanEnergy_lt_thermal_add_zeroPoint {E0 : ℝ} {T : Temperature} (hE
   rw [qho_meanEnergy hE0 hT, half_eq_thermal_mul hT, mul_assoc]
   linarith [mul_lt_mul_of_pos_left h hk]
 
-/-- The mean energy of the oscillator is larger than its zero-point energy. -/
-theorem zeroPoint_lt_qho_meanEnergy {E0 : ℝ} {T : Temperature} (hE0 : 0 < E0) (hT : 0 < T.val) :
-    E0 / 2 < (qhoEnsemble E0).meanEnergy kB_SI T := by
-  have hx : 0 < (T.β kB_SI : ℝ) * E0 / 2 :=
-    half_pos (mul_pos (Temperature.beta_pos kB_SI T hT) hE0)
-  rw [qho_meanEnergy hE0 hT]
-  exact lt_mul_of_one_lt_right (half_pos hE0)
-    ((one_lt_div (Real.sinh_pos_iff.mpr hx)).mpr (Real.sinh_lt_cosh _))
-
 /-! ## One-sided current-noise densities -/
 
-/-- The one-sided symmetrized equilibrium current-noise density `4 σ ⟨E⟩` of a conductance `σ`
-at the quantum energy `E0 = ℏω`, in A²/Hz for `E0` in joules and `σ` in siemens. That a
-conductance has this density is the Callen–Welton relation, used here as the definition. It
-takes the place of the classical `4 k_B T σ` and is not added to it. -/
+/-- The one-sided symmetrized equilibrium current-noise density `4 σ ⟨E⟩` at the quantum energy
+`E0 = ℏω`, where `σ` is the real part of the conductance at the frequency `ω`. It is in
+A²/Hz for `E0` in joules and `σ` in siemens. That a conductance has this density is the
+Callen–Welton relation, used here as the definition. It takes the place of the classical
+`4 k_B T σ` and is not added to it. -/
 noncomputable def quantumJohnsonPSD (E0 sigma_Q : ℝ) (T : Temperature) : ℝ :=
   4 * sigma_Q * (qhoEnsemble E0).meanEnergy kB_SI T
 
@@ -297,34 +288,51 @@ theorem zeroPoint_lt_quantumJohnsonPSD {E0 sigma_Q : ℝ} {T : Temperature} (hE0
   linarith
 
 open Filter Topology in
-/-- As the temperature falls to zero through positive values, the quantum density tends to the
-zero-point density `2 E0 σ`, while the classical density tends to zero. -/
-theorem tendsto_quantumJohnsonPSD_zeroPoint {E0 sigma_Q : ℝ} (hE0 : 0 < E0) (hσ : 0 < sigma_Q) :
-    Tendsto (quantumJohnsonPSD E0 sigma_Q) (comap Temperature.toReal (𝓝[>] 0))
-        (𝓝 (2 * E0 * sigma_Q)) ∧
-      Tendsto (fun T : Temperature => johnsonNyquistPSD ((kB_SI : ℝ) * T.toReal) sigma_Q)
-        (comap Temperature.toReal (𝓝[>] 0)) (𝓝 0) := by
-  have hc : Tendsto (fun T : Temperature => johnsonNyquistPSD ((kB_SI : ℝ) * T.toReal) sigma_Q)
-      (comap Temperature.toReal (𝓝[>] 0)) (𝓝 0) := by
-    have h : Tendsto (fun t : ℝ => 4 * ((kB_SI : ℝ) * t) * sigma_Q) (𝓝 0) (𝓝 0) := by
-      have h0 : Continuous fun t : ℝ => 4 * ((kB_SI : ℝ) * t) * sigma_Q := by fun_prop
-      simpa using h0.tendsto 0
+/-- As the temperature falls to zero through positive values, the mean energy tends to the
+zero-point energy. -/
+theorem tendsto_qho_meanEnergy_zeroPoint {E0 : ℝ} (hE0 : 0 < E0) :
+    Tendsto (fun T => (qhoEnsemble E0).meanEnergy kB_SI T) (comap Temperature.toReal (𝓝[>] 0))
+      (𝓝 (E0 / 2)) := by
+  have hc : Tendsto (fun T : Temperature => (kB_SI : ℝ) * T.toReal + E0 / 2)
+      (comap Temperature.toReal (𝓝[>] 0)) (𝓝 (E0 / 2)) := by
+    have h0 : Continuous fun t : ℝ => (kB_SI : ℝ) * t + E0 / 2 := by fun_prop
+    have h := h0.tendsto 0
+    rw [mul_zero, zero_add] at h
     exact (h.mono_left nhdsWithin_le_nhds).comp tendsto_comap
   have hpos : ∀ᶠ T : Temperature in comap Temperature.toReal (𝓝[>] 0), 0 < T.val := by
     filter_upwards [preimage_mem_comap (self_mem_nhdsWithin (a := (0 : ℝ)))] with T hT
     exact NNReal.coe_pos.mp hT
-  have hu := hc.add_const (2 * E0 * sigma_Q)
-  rw [zero_add] at hu
-  refine ⟨tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu ?_ ?_, hc⟩
-  · filter_upwards [hpos] with T hT using (zeroPoint_lt_quantumJohnsonPSD hE0 hσ hT).le
-  · filter_upwards [hpos] with T hT using (fdt_quantum_noise_floor hE0 hσ hT).2.le
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hc ?_ ?_
+  · filter_upwards [hpos] with T hT using (zeroPoint_lt_qho_meanEnergy hE0 hT).le
+  · filter_upwards [hpos] with T hT using (qho_meanEnergy_lt_thermal_add_zeroPoint hE0 hT).le
+
+open Filter Topology in
+/-- As the temperature falls to zero through positive values, the quantum density tends to the
+zero-point density `2 E0 σ`, while the classical density tends to zero. The conductance may be
+any real number. -/
+theorem tendsto_quantumJohnsonPSD_zeroPoint {E0 : ℝ} (hE0 : 0 < E0) (sigma_Q : ℝ) :
+    Tendsto (quantumJohnsonPSD E0 sigma_Q) (comap Temperature.toReal (𝓝[>] 0))
+        (𝓝 (2 * E0 * sigma_Q)) ∧
+      Tendsto (fun T : Temperature => johnsonNyquistPSD ((kB_SI : ℝ) * T.toReal) sigma_Q)
+        (comap Temperature.toReal (𝓝[>] 0)) (𝓝 0) := by
+  constructor
+  · have h := (tendsto_qho_meanEnergy_zeroPoint hE0).const_mul (4 * sigma_Q)
+    rwa [show 4 * sigma_Q * (E0 / 2) = 2 * E0 * sigma_Q by ring] at h
+  · have h0 : Continuous fun t : ℝ => johnsonNyquistPSD ((kB_SI : ℝ) * t) sigma_Q := by
+      unfold johnsonNyquistPSD
+      fun_prop
+    have h := h0.tendsto 0
+    rw [show johnsonNyquistPSD ((kB_SI : ℝ) * 0) sigma_Q = 0 by simp [johnsonNyquistPSD]] at h
+    exact (h.mono_left nhdsWithin_le_nhds).comp tendsto_comap
 
 /-- **Amplifier noise with the Caves bound as a hypothesis.** Let `addedNoise` be the noise
-that a phase-insensitive amplifier adds, referred to its input and expressed as an energy, so
-that it contributes the one-sided density `4 σ addedNoise` at the source conductance `σ`. If it
-is at least the half quantum `E0 / 2` (Caves' bound in the high-gain limit, assumed here), the
-total is larger than the classical density plus `2 E0 σ`, and larger than `4 E0 σ`, which is
-twice the zero-point density of the source. -/
+that a phase-insensitive amplifier adds, as an energy referred to its input. Two modelling
+assumptions enter the statement. The added noise is uncorrelated with the source noise, so the
+densities add, and it becomes a current density with the same factor `4 σ` as the source. The
+hypothesis `hcaves` is Caves' bound in the high-gain limit. At power gain `G` the bound is
+`(E0 / 2) (1 - 1 / G)`, so an amplifier of low gain need not satisfy `hcaves`. The total is then
+larger than the classical density plus `2 E0 σ`, and larger than `4 E0 σ`, which is twice the
+zero-point density of the source. -/
 theorem fdt_noise_floor_amplifier {E0 sigma_Q addedNoise : ℝ} {T : Temperature} (hE0 : 0 < E0)
     (hσ : 0 < sigma_Q) (hT : 0 < T.val) (hcaves : E0 / 2 ≤ addedNoise) :
     johnsonNyquistPSD ((kB_SI : ℝ) * T.toReal) sigma_Q + 2 * E0 * sigma_Q <
