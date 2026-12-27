@@ -737,6 +737,20 @@ class TestChainBackingTargetsResolve:
         detail = next(d for d in r.details if d.name == "unresolvable")
         assert int(detail.message.split()[0]) == rv.UNRESOLVED_CHAIN_LINK_CEILING + 1
 
+    def test_a_cited_hypothesis_marked_eliminated_fails(self, monkeypatch, chain_backing_result):
+        """The key survives an `eliminated` edit, so only the live citations can catch it."""
+        from src.core.constants import HYPOTHESIS_REGISTRY
+
+        assert chain_backing_result.passed is True
+        cited = HYPOTHESIS_REGISTRY["rokhlin_sigma_mod_16"]
+        monkeypatch.setitem(cited, "status", "discharged")
+        assert rv.check_chain_backing_targets_resolve().passed is True
+        monkeypatch.setitem(cited, "status", "eliminated")
+        r = rv.check_chain_backing_targets_resolve()
+        assert r.passed is False
+        detail = next(d for d in r.details if d.name == "eliminated_hypotheses")
+        assert not detail.passed and "rokhlin_sigma_mod_16" in detail.message
+
     def test_the_seeding_test_leaves_the_corpus_byte_identical(self):
         """The reason the rewrite above exists. Reading the tracked file after the
         seam-seeded run must show no trace of the mutation."""

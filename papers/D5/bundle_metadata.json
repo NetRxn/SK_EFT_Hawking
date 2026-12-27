@@ -2,8 +2,28 @@
   "bundle_target": "D5",
   "apex_theorems": [
     {
+      "name": "SKEFTHawking.DeSitterVacuumScale.scale_gap",
+      "claims": "§2.2: for a Hubble rate and an observed scale in the stated measurement intervals, the scale lies between 10^30 and 10^31 times H/pi",
+      "declared": "2026-12-26"
+    },
+    {
+      "name": "SKEFTHawking.DeSitterVacuumScale.hubbleSquared_eq_iff_vacuumDensity",
+      "claims": "§2.2: rho = 3 pi T^2/(8G) with T = H/pi is equivalent to the flat Friedmann equation for every H",
+      "declared": "2026-12-26"
+    },
+    {
+      "name": "SKEFTHawking.DeSitterVacuumScale.not_exists_quartic_vacuum_law",
+      "claims": "§2.2: no constant c makes c T^4 equal that density at all positive H",
+      "declared": "2026-12-26"
+    },
+    {
+      "name": "SKEFTHawking.DeSitterVacuumScale.photon_density_lt",
+      "claims": "§2.2: photon energy density at T <= 2.35e-4 eV is below 1e-4 of the observed vacuum density",
+      "declared": "2026-12-26"
+    },
+    {
       "name": "SKEFTHawking.ADWMechanism.critical_coupling_pos",
-      "claims": "§2.2 — ADW critical-coupling positivity underwriting the Volovik tetrad self-tuning CC claim — critical_coupling_pos",
+      "claims": "§2.2 — positivity of the ADW critical coupling — critical_coupling_pos",
       "declared": "2026-08-07"
     },
     {

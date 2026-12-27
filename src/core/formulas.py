@@ -8425,6 +8425,44 @@ def acceleration_flrw(rho, p, g_n):
     return float(-(4.0 * np.pi * g_n / 3.0) * (rho + 3.0 * p))
 
 
+def de_sitter_vacuum_density(temperature, g_n):
+    """
+    Energy density rho = 3 pi T^2 / (8 G) of a flat universe with de Sitter temperature T = H/pi.
+
+    This is the Friedmann equation in terms of T, so it takes the Hubble rate as input and
+    does not predict a density.
+
+    Lean: DeSitterVacuumScale.hubbleSquared_eq_iff_vacuumDensity
+    Aristotle: manual
+    Source: Volovik, arXiv:2312.02292v16, Eq. (22)
+
+    Args:
+        temperature: de Sitter temperature H/pi, natural units
+        g_n: Newton constant, natural units
+
+    Returns:
+        Energy density in the matching natural units
+    """
+    return 3.0 * np.pi * temperature ** 2 / (8.0 * g_n)
+
+
+def photon_energy_density(temperature):
+    """
+    Black-body photon energy density rho = (pi^2 / 15) T^4 in natural units.
+
+    Lean: DeSitterVacuumScale.photonDensity, bounded by photon_density_lt
+    Aristotle: manual
+    Source: Standard black-body result for two polarizations
+
+    Args:
+        temperature: photon temperature, natural units
+
+    Returns:
+        Energy density in the matching natural units
+    """
+    return np.pi ** 2 / 15.0 * temperature ** 4
+
+
 def conservation_flrw_rate(rho, p, hubble):
     """FLRW conservation: ρ̇ = -3 H (ρ + p).
 

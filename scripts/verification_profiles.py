@@ -24,7 +24,7 @@ _INPUTS = {
         "scripts/templates/*", "scripts/provenance_dashboard.py", "scripts/dashboard_*.py",
         "scripts/datastar_*.py", "scripts/build_graph.py", "scripts/extract_lean_deps.py",
         "scripts/lean_dep_store.py",
-        "scripts/graph_integrity.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
+        "scripts/graph_integrity.py", "scripts/paper_artifacts.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
         "scripts/sentence_findings.py", "scripts/sentence_state.py", "scripts/verification_state.py",
         "src/core/citations.py", "src/core/constants.py", "src/core/formulas.py",
         "src/core/provenance.py", "src/core/provenance_writer.py", "tests/e2e/*",
@@ -142,7 +142,7 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     review = []
     controls = []
     reasons = set()
-    if proof_constants not in ("ceiling", "registry") or "src/core/constants.py" not in paths:
+    if proof_constants not in ("ceiling", "registry", "hypotheses") or "src/core/constants.py" not in paths:
         proof_constants = None
     graph_code = paths & _GRAPH_CODE
     if proof_constants:
@@ -152,13 +152,17 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                       "tests/test_substrate_integrity_gates.py::test_native_decide_metric_in_counts_and_under_ceiling"))
         checks.update(("native_decide_regression",
                        "architecture_inventory_fresh", "module_census_fresh", "counts_fresh"))
-    if proof_constants == "registry":
+    if proof_constants in ("registry", "hypotheses"):
         reasons.add("proof registry")
         tests.update(_GRAPH_CONSUMERS)
         tests.add("tests/test_d5_lean_statements.py::TestNogoSubstrateIntegrity")
         checks.update(("nogo_substrate_integrity", "atlas_integrity", "theorem_census_agrees"))
         controls.append(("generated no-go declarations",
                          ["uv", "run", "python", "scripts/gen_kernel_nogos_module.py", "--check"]))
+    if proof_constants == "hypotheses":
+        reasons.add("tracked hypotheses")
+        tests.update(("tests/test_d5_lean_substrate.py", "tests/test_substrate_integrity_gates.py"))
+        checks.update(("tracked_hypothesis_ledger", "tracked_hypotheses_fresh"))
     if merge:
         if paths & _POLICY:
             reasons.add("verification policy")
@@ -207,6 +211,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                     checks.add("counts_fresh")
                 if path.startswith("docs/adrs/"):
                     active.add("architecture")
+                continue
+            if path == "docs/PERMANENT_TRACKED_HYPOTHESES.md":
+                checks.update(("tracked_hypothesis_ledger", "tracked_hypotheses_fresh"))
                 continue
             if path in _GRAPH_READONLY_CLIS:
                 tests.add("scripts/tests/test_lean_dep_store.py")
@@ -330,6 +337,9 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
             checks.update(("formula_grounding", "native_decide_regression", "placeholder_not_cited"))
         if "papers" in active:
             checks.add("placeholder_not_cited")
+        if "src/core/constants.py" in paths:
+            checks.update(("tracked_hypothesis_ledger", "tracked_hypotheses_fresh",
+                           "chain_backing_targets_resolve"))
     for name in active:
         selected = _TESTS.get(name, ())
         if merge and name == "lean-deep" and not paths & _EXTRACTOR:
@@ -350,7 +360,7 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
         parity = []
         if merge and "lean-deep" in active:
             parity.append("--graph")
-        if graph_code or paths & _GRAPH_DATA or "lean-deep" in active or proof_constants == "registry":
+        if graph_code or paths & _GRAPH_DATA or "lean-deep" in active or proof_constants in ("registry", "hypotheses"):
             parity.append("--atlas")
         if "counts_fresh" in checks or paths & _COUNTS:
             parity.append("--counts")

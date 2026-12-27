@@ -53,6 +53,29 @@ inert — and the correction is worth keeping because *"the artifact is missing"
 does not work"* are exactly the two readings that a missing file cannot distinguish between.
 The log is a runtime artifact and is gitignored, alongside the harness's other per-run logs.
 
+## Paper artifact boundary
+
+`scripts/paper_artifacts.py` is the one boundary for reading a paper's draft TeX,
+claims review, figure review, prose state and audit log. It resolves the selected
+directory and the final file under resolved `papers/`, for direct dashboard reads,
+graph ingestion, readiness and sentence-state prerequisites. Other files under
+`papers/`, such as automated reviews, claim clusters, bundle metadata and generated
+tables, are read at fixed or globbed paths and are outside this boundary. The module
+uses the standard library only, so `sentence_state.py` runs without the project
+environment. Preserve lexical paper
+identity, in-root links and each consumer's missing/empty/unmeasured result.
+Escaping, cyclic or unreadable targets must be refused before parsing. A paper whose
+draft is refused keeps its graph node, and every gate that judges the draft's text
+reports unmeasured. Gates that read only other artifacts keep their own verdict. This
+resolve-then-read contract assumes cooperative local writers; it is not a
+descriptor-based defense against concurrent malicious link replacement.
+
+Sentence-state remains the sole prose/audit writer. Its read prerequisites use
+the same boundary without replacing lexical write destinations. Preserve locking,
+validation, audit-first mutation, atomic prose replacement and replay. Unsafe
+prerequisites fail before successful mutation or an escaping lock is created.
+Explicit CLI source-file arguments retain their separate input contract.
+
 ## Quick Start
 
 ```bash
@@ -274,6 +297,7 @@ Schema spans Phase 1 / 1.5 base types + Phase 5v Wave 2a readiness-system types 
 | File | Purpose |
 |------|---------|
 | `scripts/provenance_dashboard.py` | Flask app, data loading, API endpoints |
+| `scripts/datastar_helpers.py` | Datastar event streaming and request negotiation; connection framing belongs to the HTTP server |
 | `scripts/templates/dashboard.html` | Main template (nav + the tabs with no partial) |
 | `scripts/templates/partials/graph_tab.html` | D3 knowledge graph visualization |
 | `scripts/templates/partials/bundles_tab.html` · `chains_tab.html` · `paper_provenance_tab.html` · `qi_tab.html` · `readiness_tab.html` | the Datastar-driven tab bodies |
@@ -308,6 +332,9 @@ The Bundles tab consumes the same per-bundle aggregation that this script writes
 
 The Paper Provenance v2 tab and the Bundles tab both rely on a tightly enforced write-path discipline:
 
+- **Sentence control transport:** With the pinned Datastar action API, verification buttons, keyboard shortcuts and cluster propagation send explicit state/actor data with `payload`, then await the mutation before refreshing paper provenance. The HTTP handler validates the same JSON schema and still delegates to the sole sentence-state writer. One stable window-keyboard element dispatches an explicit `evt.key` switch, preserving the existing keys/actions. Arrow defaults are prevented only for matching arrows. Each accepted key except Escape waits for the previous one, because Datastar cancels an element's earlier request when the same element starts another. A page change stops blocking the queue after five seconds, and a save that then runs replaces it, so a slower page change can be lost; a save is always waited for. Escape clears the selection at the key press and drops page changes that have not run; a ratification keeps the sentence that was active at the key press, and mutation requests are never cancelled. The switch ignores a key pressed with Ctrl, Cmd or Alt, a held-down repeat, and any key typed into an input, textarea, select or editable element, because three of the keys write a ratification. Cluster propagation captures its source sentence before interpolated action URLs so the pinned expression rewriter resolves that signal.
+- **Disposable browser isolation:** The test server classifies lexical corpus origin and artifact identity before following links, then checks the resolved target against its disposable papers root. Refused attempts record both identities before raising. Relative artifact opens with an unknown directory context are refused without inventing a current-directory origin. Negative controls exercise renamed escaping targets, corpus-origin links and ambiguous directory-relative opens alongside allowed ordinary and in-root linked reads.
+- **SSE transport:** The shared response helper sets the event-stream type, disables caching and proxy buffering, and preserves generator streaming. It leaves the hop-by-hop Connection header to the HTTP server so a server that closes a response does not advertise conflicting keep-alive semantics.
 - **Sole writer for prose / audit state:** `scripts/sentence_state.py` (CLI). All mutations to `papers/<paper>/prose_state.json` and `papers/<paper>/audit_log.jsonl` route through this command — no free-form JSON edits, no ad-hoc scripts. Schema validation, file-lock, and atomic writes are enforced at this chokepoint.
 - **Cross-tab change-bus:** verification actions on artifacts (parameters / citations / axioms / hypotheses / aristotle runs / production runs) flow through `scripts/verification_state.py` → `docs/verification_log.jsonl`. ⚠️ **That store is a gitignored runtime artifact, absent from a clean checkout and written on first use** — measured 2026-08-12, when the ADR-012 P9a browser test clicked Confirm and the bus wrote its first event. This bullet read *"that file does not exist … a design that has never carried an event"*, which was a claim about the **mechanism** derived from the **artifact**, and those are the two readings a missing file cannot distinguish. What is genuinely unexercised is everything downstream: nothing yet *consumes* the events. The Parameters tab's confirm/reject flow and Paper Provenance v2's per-link verify buttons are both delegates of this same library API. Each event annotates `meta.last_modified_explicit` on the corresponding KG node, propagating upstream so dependent `Sentence` nodes flip to `NEEDS_RECHECK` automatically when their backing artifacts re-verify.
 - **`triggered_by` for cross-tab provenance:** verification events fired from a sentence's per-link UI carry `triggered_by: <source_sentence_id>`, so the audit trail surfaces "fired from sentence X's chain inspector" vs an opaque "Parameter X confirmed". Audit-log diffs render an inline `⚲ self` (self-triggered) or `↗ <other_sid>` badge. Field is `null` for events from the Parameters tab or the CLI.

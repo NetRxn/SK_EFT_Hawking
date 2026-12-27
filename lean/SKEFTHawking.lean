@@ -1798,6 +1798,7 @@ import SKEFTHawking.NonlinearEFE
 import SKEFTHawking.MicroscopicCoefficientMatch
 import SKEFTHawking.EinsteinCartanExtension
 import SKEFTHawking.FLRWDynamics
+import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
@@ -4252,6 +4253,9 @@ import SKEFTHawking.FiniteDephasingGenerator
 import SKEFTHawking.FiniteDephasingGeneratorLindblad
 import SKEFTHawking.FiniteHistoryEffects
 import SKEFTHawking.FiniteQubitPauliHistory
+import SKEFTHawking.FiniteReflectedProcess
+import SKEFTHawking.FiniteReflectedSchedule
+import SKEFTHawking.FiniteQubitPauliProcess
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -5439,6 +5443,10 @@ import SKEFTHawking.GMTripleLayerForcing
 -- transitive, so the polar form plus ONE H^1(F;Z/2)-class determines the Guillou-Marin residue
 -- completely, and [FK] at general sigma re-types as a condition on that class.
 import SKEFTHawking.PinEnhancementTorsor
+-- The Brown invariant of a dual surface decides the diagonal gate of a fermionic pump: the pump
+-- relation (arXiv:2311.05674 eq. 87) on `Z4Quadratic` forms gives the T, CS and CCZ exponents, with
+-- the gate written in the Clifford+T matrices of FKLW/RossSelinger.
+import SKEFTHawking.BrownPumpGate
 -- Phase 5q.H — the blueprint's [G2]/[Q1] MEMBRANE INDEX `D·F + O(D) + d(C)`, constructed from
 -- geometric data rather than declared as a field: the ambient Freedman-Kirby membrane, its three
 -- summands as computed quantities, and the pin-minus class extracted from the index.
