@@ -7,19 +7,28 @@ import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 A checker that turns exact witnesses for the diamond-distance semidefinite program into a
 kernel-checked enclosure `lower ≤ diamondDist K₁ K₂ ≤ upper`.
 
-All witness data are matrices over the Gaussian integers `GaussianInt` (`ℤ[i]`) together with natural-number
-denominators, so every hypothesis of the two bounds is a decidable statement about integer
-matrices. Nothing is assumed about how the witnesses were found; a numerical solver followed by
-rounding is enough, because only feasibility is checked and feasibility alone gives a bound.
+All witness data are matrices over the Gaussian integers `GaussianInt` (`ℤ[i]`) together with
+natural-number denominators, so the validity of a certificate is a decidable statement about
+integer matrices. Nothing is assumed about how the witnesses were found; a numerical solver
+followed by rounding is enough, because only feasibility is checked and feasibility alone gives a
+bound.
+
+Scope. `diamondDist` is half the diamond norm of the difference, for two channels on the same
+`n`-dimensional system (`n ≥ 1`) given with the same number of Kraus operators, with an ancilla
+of dimension `n`. The general bounds take trace preservation of the two Kraus families and the
+identity `N • (J(Φ₁) − J(Φ₂)) = C` as hypotheses over `ℂ`; they apply whenever the Choi difference
+is Gaussian-rational. For Gaussian-rational Kraus operators those hypotheses become integer
+identities as well (`diamondDist_ratKraus_mem_Icc`), and then every hypothesis is decidable.
 
 * `PSDCert` is a positive-semidefiniteness certificate `c • M = Bᴴ * diag(d) * B` with `c > 0` and
-  `d ≥ 0` (an exact `LDLᴴ` factorization cleared of denominators). `PSDCert.posSemidef` turns it
+  `d ≥ 0`; an exact `LDLᴴ` factorization cleared of denominators is one way to produce it, and
+  no triangular shape is required. `PSDCert.posSemidef` turns it
   into `Matrix.PosSemidef` of the complex matrix.
 * `DualCert` holds a dual point `W / w` and the bound `a / b`. Its validity says
   `W ⪰ 0`, `W / w ⪰ C / N` and `Tr₂ (W / w) ⪯ (a / b) • 1`, where `C / N` is the difference of
   the two Choi matrices. `DualCert.diamondDist_le` gives `diamondDist K₁ K₂ ≤ a / b`.
-* `PrimalCert` holds a primal pair `(X / x, S / s)`. Its validity says `X ⪰ 0`, `S ⪰ 0`,
-  `tr S = s` and `X / x ⪯ (S / s) ⊗ 1`. `PrimalCert.le_diamondDist` gives
+* `PrimalCert` holds a primal pair `(X / x, S / s)`. Its validity says `X ⪰ 0`, `tr S = s` and
+  `X / x ⪯ (S / s) ⊗ 1`; positivity of `S` follows. `PrimalCert.le_diamondDist` gives
   `Re tr(C X) / (N x) ≤ diamondDist K₁ K₂`.
 * `diamondDist_mem_Icc_of_certs` combines the two.
 
@@ -30,7 +39,8 @@ and the trace-preservation condition are themselves integer identities:
 irrational Kraus operators and a rational Choi matrix is covered by the general form.
 
 The upper bound is weak duality (`diamondDist_le_dual_witness`). The lower bound is the primal
-reduction `re_trace_choiDiff_mul_le_diamondDist`. Neither uses strong duality.
+reduction `re_trace_choiDiff_mul_le_diamondDist`. Neither depends on the strong-duality theorem
+`diamondDist_eq_choiSDP`.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
@@ -179,6 +189,13 @@ def ofFlat {R : Type*} (A : Matrix (Fin (n * n)) (Fin (n * n)) R) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) R :=
   A.submatrix finProdFinEquiv finProdFinEquiv
 
+open scoped Kronecker in
+/-- Tracing the second factor out of `σ ⊗ 1` leaves `n • σ`. -/
+theorem ptrace2_kronecker_one (σ : Matrix (Fin n) (Fin n) ℂ) :
+    ptrace2 (σ ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℂ)) = ((n : ℝ) : ℂ) • σ := by
+  ext a b
+  simp [ptrace2, Matrix.kroneckerMap_apply, mul_comm]
+
 /-! ## The dual certificate: an upper bound -/
 
 /-- Exact data for an upper bound on the diamond distance. The dual point is `witness / den`
@@ -300,18 +317,17 @@ structure PrimalCert (n : ℕ) where
   stateDen : ℕ
   /-- Certificate for `X ⪰ 0`. -/
   psdPoint : PSDCert (Fin n × Fin n)
-  /-- Certificate for `σ ⪰ 0`. -/
-  psdState : PSDCert (Fin n)
   /-- Certificate for `X / pointDen ⪯ (σ / stateDen) ⊗ 1`. -/
   psdSlack : PSDCert (Fin n × Fin n)
 
 namespace PrimalCert
 
-/-- Validity: positive denominators, `tr S = stateDen`, `X ⪰ 0`, `S ⪰ 0` and
-`pointDen • (S ⊗ 1) − stateDen • X ⪰ 0`. Every clause is decidable integer arithmetic. -/
+/-- Validity: positive denominators, `tr S = stateDen`, `X ⪰ 0` and
+`pointDen • (S ⊗ 1) − stateDen • X ⪰ 0`. Every clause is decidable integer arithmetic.
+Positivity of `S` is not a clause: it follows from the other two by a partial trace. -/
 def Valid (P : PrimalCert n) : Prop :=
   0 < P.pointDen ∧ 0 < P.stateDen ∧ P.state.trace = gaussNat P.stateDen ∧
-    P.psdPoint.Checks P.point ∧ P.psdState.Checks P.state ∧
+    P.psdPoint.Checks P.point ∧
     P.psdSlack.Checks (gaussNat P.pointDen • (P.state ⊗ₖ (1 : Matrix (Fin n) (Fin n) GaussianInt))
       - gaussNat P.stateDen • P.point)
 
@@ -331,7 +347,7 @@ theorem le_diamondDist [NeZero n] {K₁ K₂ : Fin m → Matrix (Fin n) (Fin n) 
     (hC : (N : ℂ) • (choiMatrix (krausMap K₁) - choiMatrix (krausMap K₂)) = gaussCast C)
     {P : PrimalCert n} (hP : P.Valid) :
     (P.lower N C : ℝ) ≤ diamondDist K₁ K₂ := by
-  obtain ⟨hx, hs, htr, hX, hS, hslack⟩ := hP
+  obtain ⟨hx, hs, htr, hX, hslack⟩ := hP
   have hxR : (0 : ℝ) < P.pointDen := by exact_mod_cast hx
   have hsR : (0 : ℝ) < P.stateDen := by exact_mod_cast hs
   have hNR : (0 : ℝ) < N := by exact_mod_cast hN
@@ -341,15 +357,12 @@ theorem le_diamondDist [NeZero n] {K₁ K₂ : Fin m → Matrix (Fin n) (Fin n) 
     (((P.stateDen : ℝ)⁻¹ : ℝ) : ℂ) • gaussCast P.state with hσc
   have hXpsd : Xc.PosSemidef :=
     (PSDCert.posSemidef hX).smul (Complex.zero_le_real.mpr (inv_nonneg.mpr hxR.le))
-  have hσpsd : σc.PosSemidef :=
-    (PSDCert.posSemidef hS).smul (Complex.zero_le_real.mpr (inv_nonneg.mpr hsR.le))
   have hσtr : σc.trace = 1 := by
     rw [hσc, Matrix.trace_smul, gaussCast_trace, htr, smul_eq_mul]
     have hsC : (P.stateDen : ℂ) ≠ 0 := by exact_mod_cast hs.ne'
     rw [gaussNat_toComplex]
     push_cast
     exact inv_mul_cancel₀ hsC
-  have hσ : IsDensityOperator σc := ⟨hσpsd, hσtr⟩
   have hle : (σc ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℂ) - Xc).PosSemidef := by
     apply posSemidef_of_pos_smul (mul_pos hxR hsR)
     have hEq : (((P.pointDen : ℝ) * (P.stateDen : ℝ) : ℝ) : ℂ)
@@ -367,6 +380,14 @@ theorem le_diamondDist [NeZero n] {K₁ K₂ : Fin m → Matrix (Fin n) (Fin n) 
         field_simp
     rw [hEq]
     exact (PSDCert.posSemidef hslack)
+  have hσpsd : σc.PosSemidef := by
+    have hkron : (σc ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℂ)).PosSemidef := by
+      have := hle.add hXpsd
+      rwa [sub_add_cancel] at this
+    have hpt := ptrace2_posSemidef hkron
+    rw [ptrace2_kronecker_one] at hpt
+    exact posSemidef_of_pos_smul (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne n)) hpt
+  have hσ : IsDensityOperator σc := ⟨hσpsd, hσtr⟩
   have hmain := re_trace_choiDiff_mul_le_diamondDist hK₁ hK₂ hσ hXpsd hle
   have hval : (P.lower N C : ℝ)
       = ((choiMatrix (krausMap K₁) - choiMatrix (krausMap K₂)) * Xc).trace.re := by
