@@ -1808,6 +1808,7 @@ import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
 import SKEFTHawking.HorizonWittBoundary
 import SKEFTHawking.BHThermodynamicsFourLaws
+import SKEFTHawking.AcousticCoolingLaw
 import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor

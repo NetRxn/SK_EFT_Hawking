@@ -1,24 +1,31 @@
 """Backreaction of Hawking radiation on BEC acoustic black holes.
 
-Acoustic black holes in BEC condensates cool as they radiate Hawking phonons,
-approaching extremality (kappa -> 0) asymptotically. This is the opposite of
-Schwarzschild black holes and structurally analogous to near-extremal
-Reissner-Nordstrom evaporation. The conserved mass flux J = rho * v * A
-plays the role of electric charge, enforcing a negative-feedback loop.
+Acoustic black holes in BEC condensates cool as they radiate Hawking phonons.
+This is the opposite of Schwarzschild black holes and structurally analogous to
+near-extremal Reissner-Nordstrom evaporation. The conserved mass flux
+J = rho * v * A plays the role of electric charge.
 
 The calculation chain:
     1. Compute energy flux F_H from the exact WKB spectrum
     2. Backreaction: energy flux modifies the BEC density and sound speed
     3. Temperature evolution: T_H(t) decreases as the BH loses energy
-    4. Approach to extremality: kappa(t) ~ kappa_0 * exp(-t/tau_cool)
+    4. Cooling law: exponential when the horizon width follows the healing
+       length, faster when it is fixed (``_kappa_from_density``)
     5. Platform-specific timescales for Steinhauer, Heidelberg, Trento
 
 Key physics (Balbinot et al. 2005, 2025):
     - c_s = sqrt(g * n_BEC / m), so as density drops, c_s drops
     - kappa depends on the velocity gradient at the horizon,
       which weakens as the background flow is modified
-    - The Hawking luminosity L_H ~ T_H^2, so cooling is self-limiting
-    - Exact extremality (kappa = 0) is never reached: analog third law
+    - The Hawking luminosity L_H ~ T_H^2, so the flux falls as T_H falls
+    - kappa = 0 is never reached if kappa falls at least as fast as the
+      density. For a horizon of fixed width the rate equation reaches zero
+      density at tau_cool, but it stops applying earlier, once the healing
+      length has grown to the horizon width
+
+Assumptions: the radiated energy is taken from the interaction energy
+g n^2 L / 2 at fixed length L and charged entirely to the density. The kinetic
+energy of the flow is left out.
 
 Scope of the 2005 Balbinot anchors (clarified 2026-08-15): PRD 71, 064019
 computes a SONIC hole in a Laval nozzle at CONSTANT sound speed, and its
@@ -52,6 +59,7 @@ from src.wkb.spectrum import (
     ALL_PLATFORMS,
 )
 from src.core.formulas import (
+    acoustic_cooling_half_life, acoustic_density_fraction,
     damping_rate, decoherence_parameter, fdr_noise_floor, hawking_temperature,
 )
 
@@ -60,7 +68,10 @@ from src.core.formulas import (
 # Physical constants (from single source of truth)
 # ═══════════════════════════════════════════════════════════════════
 
-from src.core.constants import HBAR as _HBAR, K_B as _K_B, ATOMS
+from src.core.constants import HBAR as _HBAR, K_B as _K_B
+from src.core.transonic_background import (
+    BECParameters, heidelberg_K39, steinhauer_Rb87, trento_spin_sonic,
+)
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -87,6 +98,16 @@ class SIPlatformParams:
         chemical_potential: mu = g * n_1D [J].
         bec_lifetime: Experimental BEC lifetime [s].
         description: Human-readable description.
+        kappa_density_exponent: p in kappa = kappa_0 (n/n_0)^p. A horizon
+            width that follows the healing length gives p = 1; a width fixed
+            by the trap gives p = 1/2.
+
+    Raises:
+        ValueError: if p is not positive, if mu differs from m c_s^2, or if
+            T_H differs from hbar kappa / (2 pi k_B). The evolution recomputes
+            c_s from mu and T_H from kappa, so a mismatch would appear as a
+            jump at the first step (Lean for c_s:
+            AcousticCoolingLaw.soundSpeed_restart).
     """
     name: str
     kappa_si: float
@@ -99,76 +120,100 @@ class SIPlatformParams:
     chemical_potential: float
     bec_lifetime: float
     description: str = ""
+    kappa_density_exponent: float = 1.0
+
+    def __post_init__(self):
+        p = self.kappa_density_exponent
+        if not (np.isfinite(p) and p > 0):
+            raise ValueError(f"{self.name}: kappa_density_exponent must be positive")
+        for label, given, derived in (
+            ("chemical_potential", self.chemical_potential,
+             self.mass * self.c_s_si**2),
+            ("T_H_si", self.T_H_si, hawking_temperature(self.kappa_si)),
+        ):
+            if not np.isclose(given, derived, rtol=1e-6, atol=0.0):
+                raise ValueError(
+                    f"{self.name}: {label} = {given:.4g} is inconsistent with "
+                    f"the other inputs, which give {derived:.4g}"
+                )
+
+
+def _si_params(
+    background: BECParameters,
+    *,
+    name: str,
+    kappa_si: float,
+    n_atoms: int,
+    bec_lifetime: float,
+    description: str,
+) -> SIPlatformParams:
+    """Combine the canonical condensate state with horizon and lifetime inputs.
+
+    Density, sound speed, healing length and chemical potential come from
+    ``constants.EXPERIMENTS`` through ``transonic_background``.
+    """
+    return SIPlatformParams(
+        name=name,
+        kappa_si=kappa_si,
+        c_s_si=float(background.sound_speed_upstream),
+        xi_si=float(background.healing_length),
+        T_H_si=float(hawking_temperature(kappa_si)),
+        n_atoms=n_atoms,
+        n_1D=background.density_upstream,
+        mass=background.mass,
+        chemical_potential=float(background.chemical_potential),
+        bec_lifetime=bec_lifetime,
+        description=description,
+    )
 
 
 def steinhauer_si() -> SIPlatformParams:
     """Steinhauer 87Rb BEC parameters in SI units.
 
-    PROVENANCE WARNING: These SI values differ from constants.EXPERIMENTS['Steinhauer']
-    which gives kappa=21.9, c_s=1.151mm/s, T_H=0.027nK via the transonic solver.
-    The values here (kappa=290, T_H=0.35nK) match Steinhauer's published results
-    (Nature 2019) directly, suggesting the EXPERIMENTS params may use different
-    conventions (quasi-1D vs 3D density, different profile width). This discrepancy
-    needs reconciliation — see Phase 5 roadmap 9C-4.
-
-    Sources: Steinhauer, Nature 569, 688 (2019); Nature Phys. 17, 362 (2021).
-    Deep research: Balbinot backreaction timescale analysis.
+    kappa = 290 s^-1 corresponds to the measured T_H of about 0.35 nK
+    (Steinhauer, Nature 569, 688 (2019)). It is an input here because the
+    transonic solver gives a much smaller gradient for the same condensate.
     """
-    return SIPlatformParams(
+    return _si_params(
+        steinhauer_Rb87(),
         name="Steinhauer_Rb87",
         kappa_si=290.0,
-        c_s_si=0.5e-3,
-        xi_si=1.5e-6,
-        T_H_si=0.35e-9,
         n_atoms=8000,
-        n_1D=5e7,
-        mass=ATOMS['Rb87']['mass'],
-        chemical_potential=3.6e-32,
         bec_lifetime=0.1,
         description="Steinhauer 87Rb waterfall BEC (Technion)",
     )
 
 
 def heidelberg_si() -> SIPlatformParams:
-    """Heidelberg 39K BEC parameters in SI units.
+    """Projected Heidelberg 39K parameters in SI units.
 
-    Sources: Viermann et al., Nature 611, 260 (2022);
-    Sparn et al., PRL 133, 260201 (2024).
-    Projected transonic flow parameters.
+    PROJECTED: the group's published work is analog cosmology (Viermann et
+    al., Nature 611, 260 (2022); Sparn et al., PRL 133, 260201 (2024)). No
+    sonic-horizon experiment gives kappa for this platform.
     """
-    return SIPlatformParams(
+    return _si_params(
+        heidelberg_K39(),
         name="Heidelberg_K39",
         kappa_si=580.0,
-        c_s_si=3.0e-3,
-        xi_si=0.25e-6,
-        T_H_si=0.70e-9,
         n_atoms=100000,
-        n_1D=3e7,
-        mass=ATOMS['K39']['mass'],
-        chemical_potential=5.8e-32,
         bec_lifetime=1.0,
-        description="Heidelberg 39K Feshbach-tunable BEC",
+        description="Heidelberg 39K Feshbach-tunable BEC (projected)",
     )
 
 
 def trento_si() -> SIPlatformParams:
-    """Trento 23Na spin-sonic BEC parameters in SI units.
+    """Projected Trento 23Na spin-sonic parameters in SI units.
 
-    Sources: Berti et al., Comptes Rendus Physique (2025).
-    Projected spin-sonic transonic flow parameters.
+    PROJECTED: Berti et al., Comptes Rendus Physique (2025) is a theoretical
+    proposal in dimensionless units. No experiment gives kappa here.
     """
-    return SIPlatformParams(
+    return _si_params(
+        trento_spin_sonic(),
         name="Trento_Na23",
         kappa_si=200.0,
-        c_s_si=1.6e-3,
-        xi_si=0.8e-6,
-        T_H_si=0.24e-9,
         n_atoms=500000,
-        n_1D=1e8,
-        mass=ATOMS['Na23']['mass'],
-        chemical_potential=2.1e-32,
         bec_lifetime=5.0,
-        description="Trento 23Na spin-sonic BEC proposal",
+        description="Trento 23Na spin-sonic BEC proposal (projected)",
     )
 
 
@@ -356,10 +401,8 @@ class BackreactionEvolution:
     quasi-static (adiabatic): at each timestep, the Hawking spectrum
     is recomputed for the updated background.
 
-    The surface gravity decreases as energy is radiated. The form
-    kappa_0 * exp(-t/tau) is an illustrative comparison, not a derived law;
-    ``rational_cooling_model`` gives the solution kappa_0 / (1 + t/tau) of the
-    simplified rate equation.
+    The surface gravity decreases as energy is radiated. ``cooling_model``
+    gives the closed form that the steps converge to.
 
     Attributes:
         times: Time array [s].
@@ -403,39 +446,32 @@ def _kappa_from_density(
     n_1D: float,
     n_1D_0: float,
     kappa_0: float,
-    c_s_0: float,
-    mass: float,
-    g_int: float,
+    p: float,
 ) -> float:
-    """Compute surface gravity from modified density.
+    """Surface gravity at a depleted density: kappa = kappa_0 (n/n_0)^p.
 
-    The surface gravity depends on the velocity gradient at the
-    horizon. Under backreaction, as the density changes, the sound
-    speed changes as c_s = sqrt(g * n / m), and the velocity
-    gradient at the horizon adjusts to maintain the conserved
-    mass flux J = n * v.
+    kappa is a velocity gradient. For a Mach profile of fixed shape it is c_s
+    divided by the horizon width:
 
-    The leading-order scaling is:
-        kappa / kappa_0 ~ (c_s / c_s_0)^2 ~ n / n_0
+    - width proportional to the healing length, about hbar / (m c_s):
+      kappa ~ m c_s^2 / hbar, proportional to n, so p = 1;
+    - width fixed by the trap or nozzle: kappa ~ c_s, proportional to
+      sqrt(n), so p = 1/2.
 
-    This follows from kappa ~ (dv/dx - dc_s/dx) at the horizon,
-    and both derivatives scale linearly with c_s ~ sqrt(n).
+    Which one applies is a modelling choice. This module does not derive it.
 
     Args:
         n_1D: Current density [m^-1].
         n_1D_0: Initial density [m^-1].
         kappa_0: Initial surface gravity [s^-1].
-        c_s_0: Initial sound speed [m/s].
-        mass: Atomic mass [kg].
-        g_int: 1D interaction strength [J*m].
+        p: Density exponent.
 
     Returns:
         Surface gravity [s^-1].
     """
     if n_1D <= 0 or n_1D_0 <= 0:
         return 0.0
-    c_s = _sound_speed_from_density(n_1D, mass, g_int)
-    return kappa_0 * (c_s / c_s_0) ** 2
+    return kappa_0 * (n_1D / n_1D_0) ** p
 
 
 def backreaction_evolution(
@@ -448,17 +484,17 @@ def backreaction_evolution(
     At each timestep:
         1. Compute the Hawking luminosity L_H ~ (k_B * T_H)^2 / hbar
         2. Energy lost per timestep: dE = L_H * dt
-        3. Density change: dn = -dE / (mu * L_condensate)
-           where mu is the chemical potential per atom and
-           L_condensate is the condensate length
+        3. Density change: dn = -dE / (mu(n) * L_condensate), where
+           mu(n) = g n is the chemical potential at the current density. This
+           takes dE from the interaction energy g n^2 L_condensate / 2
         4. Update c_s, kappa, T_H from the new density
 
     The quasi-static approximation is valid when tau_BR >> 1/kappa,
     which is overwhelmingly satisfied for macroscopic BECs.
 
-    This evolves the coupled equations above and assumes no closed form for
-    kappa(t); ``rational_cooling_model`` solves a simplified rate equation that
-    decays hyperbolically. Balbinot et al. (2005), Eq. (Tsonic), gives a cooling law that
+    This steps the equations above forward and assumes no closed form. In the
+    limit of small steps the density is ``acoustic_density_fraction``, which is
+    exp(-t/tau_cool) at p = 1 and 1 - t/tau_cool at p = 1/2. Balbinot et al. (2005), Eq. (Tsonic), gives a cooling law that
     is linear in t at short times, for a constant-sound-speed nozzle. It does
     not give an exponential, and it does not treat a condensate.
 
@@ -486,17 +522,11 @@ def backreaction_evolution(
     N = si_params.n_atoms
     L_cond = N / n_0 if n_0 > 0 else 1.0
 
-    # Energy per condensate atom
-    E_per_atom = mu
-
-    # Total condensate energy
-    E_total = N * E_per_atom
-
     # Initial luminosity for timescale estimate
     L_H_0 = hawking_luminosity_1d(T_H_0)
 
     # Cooling timescale estimate
-    tau_cool = E_total / L_H_0 if L_H_0 > 0 else 1e10
+    tau_cool = N * mu / L_H_0 if L_H_0 > 0 else 1e10
 
     if t_max is None:
         t_max = 5.0 * tau_cool
@@ -535,23 +565,17 @@ def backreaction_evolution(
             # Energy radiated in this timestep
             dE = L_H * dt
 
-            # Density change: atoms lost from condensate
-            # Each atom carries energy ~ mu, so dN = dE / mu
-            if E_per_atom > 0:
-                dN = dE / E_per_atom
-                dn = dN / L_cond if L_cond > 0 else 0.0
-            else:
-                dn = 0.0
-
-            # Update density (ensure positivity)
-            n_current = max(n_current - dn, n_0 * 1e-10)
+            # Each lost atom gives up mu(n) = g n
+            mu_current = g_int * n_current
+            if mu_current > 0 and L_cond > 0:
+                n_current = max(n_current - dE / (mu_current * L_cond), 0.0)
 
             # Update sound speed
             c_s_current = _sound_speed_from_density(n_current, mass, g_int)
 
             # Update surface gravity
             kappa_current = _kappa_from_density(
-                n_current, n_0, kappa_0, c_s_0, mass, g_int,
+                n_current, n_0, kappa_0, si_params.kappa_density_exponent,
             )
 
             # Update Hawking temperature
@@ -583,15 +607,15 @@ def backreaction_evolution(
 class CoolingTimescale:
     """Characteristic timescales for acoustic black hole cooling.
 
-    ``T_H_half_life`` is the exponential-profile estimate tau_cool * ln(2).
-    ``rational_cooling_model``, the solution of the simplified rate equation,
-    halves at tau_cool instead.
+    ``T_H_half_life`` is the halving time of the model that
+    ``backreaction_evolution`` steps forward: tau_cool * ln(2) at p = 1, and
+    3 tau_cool / 4 at p = 1/2.
 
     Attributes:
         tau_cool: Characteristic cooling timescale [s].
-        T_H_half_life: Exponential-profile estimate of the halving time [s].
+        T_H_half_life: Time at which T_H has fallen to half [s].
         final_T_H: Asymptotic T_H (formally zero) [K].
-        E_total: Total condensate energy [J].
+        E_total: Interaction energy N mu / 2 [J].
         L_H_initial: Initial Hawking luminosity [W].
         tau_over_lifetime: tau_cool / BEC lifetime.
         is_observable: Whether backreaction is observable within BEC lifetime.
@@ -610,8 +634,10 @@ class CoolingTimescale:
 def cooling_timescale(si_params: SIPlatformParams) -> CoolingTimescale:
     """Compute the cooling timescale for an acoustic black hole.
 
-    tau_cool = E_BEC / L_H
+    tau_cool = N * mu / L_H
              = N * mu / [(pi/12) * (k_B * T_H)^2 / hbar]
+
+    This is twice the interaction energy E_total divided by the luminosity.
 
     The adiabatic ratio tau_cool * kappa >> 1 confirms the
     quasi-static approximation is valid.
@@ -632,15 +658,16 @@ def cooling_timescale(si_params: SIPlatformParams) -> CoolingTimescale:
     kappa = si_params.kappa_si
     t_life = si_params.bec_lifetime
 
-    E_total = N * mu
+    E_total = N * mu / 2
     L_H = hawking_luminosity_1d(T_H)
 
     if L_H > 0:
-        tau_cool = E_total / L_H
+        tau_cool = N * mu / L_H
     else:
         tau_cool = float('inf')
 
-    T_H_half_life = tau_cool * np.log(2.0)
+    T_H_half_life = acoustic_cooling_half_life(
+        tau_cool, si_params.kappa_density_exponent)
 
     tau_over_lifetime = tau_cool / t_life if t_life > 0 else float('inf')
 
@@ -653,7 +680,7 @@ def cooling_timescale(si_params: SIPlatformParams) -> CoolingTimescale:
     return CoolingTimescale(
         tau_cool=tau_cool,
         T_H_half_life=T_H_half_life,
-        final_T_H=0.0,  # Asymptotically zero (analog third law)
+        final_T_H=0.0,
         E_total=E_total,
         L_H_initial=L_H,
         tau_over_lifetime=tau_over_lifetime,
@@ -734,82 +761,50 @@ def all_platform_backreaction(
 # Analytic approximations
 # ═══════════════════════════════════════════════════════════════════
 
-def rational_cooling_model(
+def cooling_model(
     kappa_0: float,
     tau_cool: float,
     times: np.ndarray,
+    p: float = 1.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Exact rational cooling model for acoustic black hole backreaction.
+    """Closed-form cooling law, kappa(t) = kappa_0 (n(t)/n_0)^p.
 
-    The exact solution of d(kappa)/dt = -kappa²/C gives:
-        kappa(t) = kappa_0 / (1 + t/tau_cool)
+    p = 1 gives kappa_0 exp(-t/tau_cool), and p = 1/2 gives
+    kappa_0 sqrt(1 - t/tau_cool) until the condensate is used up.
 
-    This is hyperbolic decay (not exponential). The exponential
-    approximation kappa ~ kappa_0 exp(-t/tau_cool) is valid only
-    for t << tau_cool.
-
-    Lean: backreaction_cooling_monotone (WKBConnection.lean)
+    Lean: SKEFTHawking.AcousticCoolingLaw.surfaceGravity_exp,
+      SKEFTHawking.AcousticCoolingLaw.surfaceGravity_sqrt
     Aristotle: manual
 
     Args:
         kappa_0: Initial surface gravity [s^-1].
         tau_cool: Cooling timescale [s].
         times: Time array [s].
+        p: Density exponent of kappa.
 
     Returns:
         Tuple of (kappa_array, T_H_array in Kelvin).
     """
-    kappa_arr = kappa_0 / (1.0 + times / tau_cool)
-    T_H_arr = hawking_temperature(kappa_arr)
-    return kappa_arr, T_H_arr
-
-
-# Backwards compatibility alias
-exponential_cooling_model = rational_cooling_model
-
-
-def extremality_parameter_analytic(
-    t: float | np.ndarray,
-    tau_cool: float,
-) -> float | np.ndarray:
-    """Analytic extremality parameter kappa(t)/kappa(0).
-
-    Uses the exact rational solution:
-        kappa(t)/kappa(0) = 1 / (1 + t/tau_cool)
-
-    This approaches zero as t -> infinity but never reaches it,
-    implementing the analog of the third law of black hole mechanics.
-
-    Args:
-        t: Time [s] (scalar or array).
-        tau_cool: Cooling timescale [s].
-
-    Returns:
-        Extremality parameter (1 at t=0, -> 0 as t -> inf).
-    """
-    return 1.0 / (1.0 + t / tau_cool)
+    kappa_arr = kappa_0 * acoustic_density_fraction(times, tau_cool, p) ** p
+    return kappa_arr, hawking_temperature(kappa_arr)
 
 
 def density_depletion_fraction(
     t: float,
     tau_cool: float,
+    p: float = 1.0,
 ) -> float:
-    """Fraction of condensate density depleted by Hawking radiation.
+    """Fraction of the condensate density lost to Hawking radiation.
 
-    At leading order, the density change is:
-        delta_n / n_0 ~ t / tau_cool  (for t << tau_cool)
-
-    For the exact evolution:
-        delta_n / n_0 = 1 - (1 + t/tau_cool)^(-1)
-
-    This fraction must remain small (< 0.1) for the Bogoliubov
-    approximation to remain valid.
+    This is close to t / tau_cool for t << tau_cool, whatever p is. It must
+    stay small (< 0.1) for the Bogoliubov approximation to hold.
 
     Args:
         t: Time [s].
         tau_cool: Cooling timescale [s].
+        p: Density exponent of kappa.
 
     Returns:
-        Fractional density depletion (0 at t=0, -> 1 as t -> inf).
+        Fractional density depletion (0 at t = 0).
     """
-    return 1.0 - 1.0 / (1.0 + t / tau_cool)
+    return 1.0 - acoustic_density_fraction(t, tau_cool, p)
