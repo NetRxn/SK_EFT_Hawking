@@ -300,7 +300,7 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - Holographic and entropic dark energy: the count of eight excluded candidates is removed. The published comparisons are tabulated with their data and statistic, and the direction of the crossing of w = -1 is proved.
 - f(R): the fits are tabulated with the deviation 1 - f'(R). The former text called the exponential and arctanh forms the strongest survivors. All fits that improve on LambdaCDM are unscreened in galaxies and clusters.
 - Two quantum fluids: the four-condition criterion is removed. The vacuum energy of 3He-A and of a dilute condensate is stated from the sources, with the properties proved in Lean.
-- Equivalence principle: the former text assigned an Eotvos ratio of 1 to the vestigial phase. The new text derives the ratio for a given difference of the two potentials and states that its size in vestigial gravity is not known. A limit for relics as the source of the field is added from torsion balances.
+- Equivalence principle: the former text assigned an Eotvos ratio of 1 to the vestigial phase. The new text derives the ratio for a given difference of the two potentials and states that its size in vestigial gravity is not known. Limits for the Galaxy and its dark matter as the source are added from supernova 1987A and from torsion balances. The completed fractions of the causal-set histories are stated to depend on the step size, against the published statement that they level off.
 - The paragraph on operator growth in polaritons is removed. It did not concern the dark sector.
 - The title names the subject instead of the project.
 - Extra radiation: the allowed excess is 0.28. The former text used the upper error bar, 0.34.

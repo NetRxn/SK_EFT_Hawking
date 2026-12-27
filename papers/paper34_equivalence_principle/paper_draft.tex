@@ -22,12 +22,13 @@ effect to the difference $\delta$ between the potentials that the two kinds feel
 bodies whose energies are in fermions to the fractions $s_1$ and $s_2$ have an
 E\"otv\"os ratio of at least $\delta\,|s_1-s_2|$. The final MICROSCOPE result then
 requires $\delta\le10^{-11}$ for ordinary matter as the source of the field, if the
-fractions differ by an assumed $10^{-3}$. If dark matter consists of relics of the
-vestigial phase, their field is tested separately. Torsion balances that compare
-the pull of the galactic dark matter on beryllium, titanium and aluminium allow
-$\delta$ up to $0.2$ under the same assumption. No theory yet gives $\delta$, so
-neither limit excludes vestigial gravity, and no null result can show that $\delta$ is
-zero. The statements about $\delta$ are proved in Lean~4.
+fractions differ by an assumed $10^{-3}$. The limit extends to dark matter if one
+long-range field carries gravity. If a second one does, dark matter has to be tested
+separately. The arrival of light and neutrinos from supernova 1987A then requires
+$|\delta|\le0.005$ for the field of the Galaxy, with no assumption about nuclei. No theory
+yet gives $\delta$, so these limits do not exclude vestigial gravity, and no null result
+can show that $\delta$ is zero. The relations between $\delta$ and the E\"otv\"os ratio are
+proved in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -81,7 +82,7 @@ bodies have the ratio
  \label{eq:eotvos}
 \end{equation}
 (\texttt{eotvos\_acceleration}). It vanishes exactly if $\delta=0$ or the two fractions
-agree (\texttt{eotvos\_eq\_zero\_iff}). For $\delta\ge0$ it obeys
+agree (\texttt{eotvos\_eq\_zero\_iff}). For $\delta\ge0$, when fermions fall no faster than bosons, it obeys
 \begin{equation}
  |\eta|\ge\delta\,|s_1-s_2|
  \label{eq:lower}
@@ -100,17 +101,23 @@ contains fermions that do fall.
 \label{sec:limits}
 
 By Eq.~\eqref{eq:lower} a limit on $|\eta|$ is a limit on $\delta\,|s_1-s_2|$
-(\texttt{share\_le}). Table~\ref{tab:limits} gives it for five measurements. The two
-halves of the table answer different questions, because $\delta$ can depend on what
-produces the field.
+(\texttt{share\_le}). Table~\ref{tab:limits} gives it for five measurements. For
+negative $\delta$ the limits on its size are nearly the same.
 
-\begin{table}[t]
-\caption{Limits from measured E\"otv\"os ratios at two standard deviations. The fourth
-column assumes that the fermion fractions of the two bodies differ by $10^{-3}$. The
-rows for dark matter use an estimated acceleration of $5\times10^{-11}$~m/s$^2$ toward
-the galactic dark matter~\cite{Wagner2012}.}
+\begin{table*}[t]
+\caption{Measured E\"otv\"os ratios and the limits they give at two standard deviations for
+$\delta\ge0$. The fifth column assumes that the fermion fractions of the two bodies differ by
+$10^{-3}$. The rows for dark matter use an estimated acceleration of
+$5\times10^{-11}$~m/s$^2$ toward the galactic dark matter~\cite{Wagner2012}.}
 \label{tab:limits}
 \input{tables/free_fall_limits.tex}
+\end{table*}
+
+\begin{table}[t]
+\caption{Estimated nuclear energies as parts of the rest energy, in units of $10^{-3}$, from the
+semi-empirical mass formula.}
+\label{tab:nuclear}
+\input{tables/nuclear_energies.tex}
 \end{table}
 
 \paragraph*{Ordinary matter as the source.} In the field of the Earth the MICROSCOPE
@@ -119,21 +126,37 @@ difference $|s_1-s_2|\ge10^{-3}$ and a ratio of at most $10^{-14}$, the limit is
 $\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). The two parts of the metric in
 Eq.~\eqref{eq:metric} must then respond to ordinary matter almost equally.
 
-\paragraph*{Dark matter as the source.} Regions left over from the vestigial phase could
-form dark matter. We do not estimate their abundance. If they do, their field may act differently on fermions and
-bosons even when the field of ordinary matter does not. A test in the field of the Earth
-does not see this. Torsion balances do, because the direction to the galactic centre
-rotates with respect to the laboratory. The limits on $\delta$ for this source are weak,
-between $0.1$ and $0.2$ for the assumed difference in composition. They still exclude
-that the field of such relics acts on bosons only, for the same
-assumption (\texttt{le\_abs\_eotvos\_one}). The estimated acceleration assumes a standard dark halo.
-
 \paragraph*{Composition.} The difference $|s_1-s_2|$ is not known for any of these
-pairs. The electrostatic energy of the nuclei gives about $2\times10^{-3}$ between
-titanium and platinum, and the surface energy gives a contribution of the same size and
-the opposite sign. How the nuclear binding energy divides between fermions and
-bosons has not been calculated. A cancellation in one pair of materials would weaken its limit,
-and the use of several pairs protects against that.
+pairs. Table~\ref{tab:nuclear} shows the size of the nuclear
+energies on which it could depend. The first two differences nearly cancel if they
+couple alike, so the assumed $10^{-3}$ is not a lower bound. How the nuclear binding
+energy divides between fermions and bosons has not been calculated. If the fractions of
+titanium and platinum agreed, the beryllium pairs would still give about
+$4\times10^{-10}$ for the field of the Earth under the same assumption.
+
+\paragraph*{Dark matter as the source.} Regions left over from the vestigial phase could
+form dark matter. We do not estimate their abundance. If one long-range field carries
+gravity, $\delta$ is the same for every source, and the limit from the Earth applies to
+dark matter too. If the two parts of the metric have a second long-range field between
+them, $\delta$ can depend on the source, and a test in the field of the Earth does not
+limit it for dark matter.
+
+The strongest test in that case uses light and neutrinos. They are a boson and a
+fermion, so $|s_1-s_2|=1$ up to the small mass of the neutrino, and no nuclear estimate is
+needed. Both crossed the potential of the Galaxy on their way from supernova 1987A. If the
+same share $\delta$ applies to the temporal and the spatial part of the metric
+perturbation, the gravitational delay of the neutrinos is $1-\delta$ times that of the
+light. The two delays agree to at least $0.5\%$~\cite{KraussTremaine1988}, or about
+$0.2\%$ in another analysis~\cite{Longo1988}. Hence $|\delta|\le0.005$ for the Galaxy as the
+source. The delay depends on the poorly known mass in the outer Galaxy, most of which is dark
+matter. If only dark matter had a nonzero $\delta$, the limit would weaken by the
+inverse of its part in the delay.
+
+Torsion balances give an independent limit, because the direction to the galactic centre
+rotates with respect to the laboratory. It is between $0.1$ and $0.2$ for the assumed
+difference in composition. For $|s_1-s_2|$ above the value in the fourth
+column of Table~\ref{tab:limits} and the estimated acceleration, these data alone exclude a field that acts on bosons only
+(\texttt{le\_abs\_eotvos}).
 
 \section{What a prediction needs}
 \label{sec:open}
@@ -145,13 +168,23 @@ with composition-dependent couplings predict one.
 
 Two calculations would turn the limits into a test. The first is the linear response of
 the two parts of the metric to a source, which gives $\delta$. The equations of motion of
-the tetrad model determine it, and a lattice simulation could measure it from the
+the tetrad model should determine it, and a lattice simulation could measure it from the
 correlations of the metric with the energy of fermions and of bosons. The second is the
 fraction of the energy of a nucleus that couples to the tetrad, which gives $s_1-s_2$.
 Most of that energy is in the fields of the strong interaction, so it needs
 an assumption about how gluons couple to the two parts.
 
 \begin{thebibliography}{99}
+
+\bibitem{KraussTremaine1988}
+L.~M.~Krauss and S.~Tremaine,
+``Test of the weak equivalence principle for neutrinos and photons,''
+Phys.\ Rev.\ Lett.\ \textbf{60}, 176 (1988).
+
+\bibitem{Longo1988}
+M.~J.~Longo,
+``New precision tests of the Einstein equivalence principle from SN1987A,''
+Phys.\ Rev.\ Lett.\ \textbf{60}, 173 (1988).
 
 \bibitem{Touboul2022}
 P.~Touboul \emph{et al.\/} (MICROSCOPE Collaboration),

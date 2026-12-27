@@ -590,20 +590,41 @@ alloys and found $\eta=[-1.5\pm2.3\pm1.5]\times10^{-15}$, with the statistical a
 systematic error~\cite{Touboul2022}. We use $|\eta|\le10^{-14}$, so that
 $\delta\le10^{-14}/|s_1-s_2|$ (\texttt{share\_le}).
 
-The difference $|s_1-s_2|$ is not known for these materials. Coulomb energy alone gives
-about $2\times10^{-3}$. The surface and asymmetry terms of the nuclear binding energy are
-of the same size, and how they divide between fermions and bosons has not been
-calculated. For an illustrative difference of $10^{-3}$ the limit is
-$\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). A cancellation in this pair of
-materials would weaken it.
+The difference $|s_1-s_2|$ is not known for these materials. Table~\ref{tab:d5-nuclear}
+shows the size of the nuclear energies on which it could depend. The first two differences nearly
+cancel if they couple alike, and how these energies divide between fermions and bosons has
+not been calculated. For an illustrative difference of $10^{-3}$ the limit is
+$\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). A smaller difference would weaken it.
 
-The share $\delta$ can depend on what produces the field. If dark matter consists of relics
-of the vestigial phase, a test in the field of the Earth says nothing about the field of
-the relics. Torsion balances compared the pull of the galactic dark matter on beryllium,
-titanium and aluminium, with E\"otv\"os ratios of $(-4.2\pm6.2)\times10^{-5}$ and
-$(-2.4\pm5.2)\times10^{-5}$~\cite{Wagner2012}. At two standard deviations and for the same
-illustrative difference in composition, $\delta$ for this source is at most $0.2$
-(\texttt{share\_le}).
+If one long-range field carries gravity, $\delta$ is the same for every source, and this
+limit applies to dark matter too. If the two parts of the metric have a second long-range
+field between them, $\delta$ can depend on what produces the field, and a test in the
+field of the Earth then does not limit it for relics of the vestigial phase. Light and
+neutrinos from supernova 1987A do. They are a boson and a fermion, so no nuclear estimate is needed, and they
+crossed the potential of the Galaxy, which is largely due to dark matter in its outer
+parts. Their delays in that potential agree to at least $0.5\%$~\cite{KraussTremaine1988}, or
+about $0.2\%$ in another analysis~\cite{Longo1988}. If the same share applies to the whole
+metric perturbation, $|\delta|\le0.005$ for the Galaxy as the source. Torsion balances give an
+independent but weaker limit. They compared the pull of the galactic dark matter on
+beryllium, titanium and aluminium~\cite{Wagner2012}. For $\delta\ge0$ and the same illustrative
+difference in composition, $\delta\le0.2$ at two standard deviations (Table~\ref{tab:d5-free-fall},
+\texttt{share\_le}).
+
+\begin{table*}[t]
+\caption{Measured E\"otv\"os ratios and the limits they give at two standard deviations for
+$\delta\ge0$. The fifth column assumes that the fermion fractions of the two bodies differ by
+$10^{-3}$. The rows for dark matter use an estimated acceleration of
+$5\times10^{-11}$~m/s$^2$ toward the galactic dark matter~\cite{Wagner2012}.}
+\label{tab:d5-free-fall}
+\input{tables/free_fall_limits.tex}
+\end{table*}
+
+\begin{table}[t]
+\caption{Estimated nuclear energies as parts of the rest energy, in units of $10^{-3}$, from the
+semi-empirical mass formula.}
+\label{tab:d5-nuclear}
+\input{tables/nuclear_energies.tex}
+\end{table}
 
 No null result can show that $\delta=0$. For every positive limit on $|\eta|$ some
 $\delta>0$ stays below it for all pairs of bodies (\texttt{exists\_share\_below}). A
@@ -673,7 +694,7 @@ scale factor. It ends without a result when $H^2$ becomes negative.
 \begin{table}[t]
 \caption{Simulated histories against the $13$ DESI~DR2 distances, with one
 scale fitted to each history. ``Completed'' is the fraction that reaches the
-present. The last columns give the lowest $\chi^2$ and the numbers of
+present with $3000$ steps. The last columns give the lowest $\chi^2$ and the numbers of
 completed histories below three thresholds, the first of which is flat $\Lambda$CDM. Flat $\Lambda$CDM has
 $\chi^2=10.5$, and matter alone has $1456$.}
 \label{tab:everpresent}
@@ -686,16 +707,16 @@ $\alpha=0.005$ the fluctuations are usually too small to give the observed
 acceleration, and above $0.012$ few histories reach the present. In total $74$
 histories have $\chi^2<20$, about one in $65\,000$ of those that completed.
 
-The simulation reproduces the published statistics of the
-model~\cite{DasNasiriYazdi2023}. At $\alpha=0.005$, $0.01$ and $0.012$ the completed
-fractions are $100\%$, $32\%$ and $5\%$, and the published ones are $99.9\%$, $32.3\%$ and
-$5.4\%$. The mean Hubble constant is close to $40$ in units of
-km\,s$^{-1}$\,Mpc$^{-1}$ in both, because $\Lambda$ fluctuates about zero.
-
-The number of steps changes how many histories complete but not how well the completed ones
-fit. At $\alpha=0.009$ the completed fraction is $60\%$, $57\%$ and $51\%$ for $1000$,
-$3000$ and $10^4$ steps. The share of completed histories with $\chi^2<100$ is
-$0.35\%$, $0.33\%$ and $0.35\%$.
+With $3000$ steps the completed fractions at $\alpha=0.005$, $0.01$ and $0.012$ are
+$100\%$, $32\%$ and $5\%$, close to the published $99.9\%$, $32.3\%$ and
+$5.4\%$~\cite{DasNasiriYazdi2023}. Only the first is independent of the step. At
+$\alpha=0.01$ the fraction is $36\%$, $32\%$ and $26\%$ for $1000$, $3000$ and $10^4$
+steps and falls further with finer steps, whereas the source reports that it levels off.
+The completed fractions in Table~\ref{tab:everpresent} therefore belong to this step
+size. The mean Hubble constant, close to $40$ in units of km\,s$^{-1}$\,Mpc$^{-1}$ as in
+the source, and the quality of the completed histories do not depend on it. At
+$\alpha=0.009$ the share of completed histories with $\chi^2<100$ is $0.35\%$, $0.33\%$ and
+$0.35\%$ for $1000$, $3000$ and $10^4$ steps.
 
 These numbers say how typical a good history is. They do not exclude the model,
 since a rare history can be the one we live in. They also depend on the
@@ -804,9 +825,9 @@ Ref.~\cite{Yerokhin2026} finds at most one crossing, from above to below.
 If $R$ is the event horizon itself, $w$ falls at every time for $0<k\le2$
 (\texttt{deriv\_w\_neg\_of\_isEventHorizon}). For $k=2$ this follows from Li's formula
 $w=-\frac13-\frac{2}{3c}\sqrt{\Omega_{\rm DE}}$~\cite{Li2004HDE}. The trend is therefore
-opposite to that of the DESI fits even where no crossing occurs. None of these
-statements depends on the Hubble constant or on the sound horizon that calibrates the
-galaxy distances.
+opposite to that of the DESI fits even where no crossing occurs. The direction
+found for the model depends on neither the Hubble constant nor the sound horizon that
+calibrates the galaxy distances.
 
 With the Hubble length as horizon the density is $\rho=B\,H^{s}$, with
 $s=4-2\delta$. For $s\le2$, $w$ stays on one side of $-1$ at all times
@@ -851,7 +872,7 @@ do not test their dark energy separately.
 \label{sec:phase6m-track-c}
 
 Several $f(R)$ models fit recent distance data better than $\Lambda$CDM. At the
-fitted parameters, all fits that improve on $\Lambda$CDM also predict an extra force
+fitted parameters, all fits in Table~\ref{tab:fr-comparisons} that improve on $\Lambda$CDM also predict an extra force
 that neither galaxies nor clusters can suppress. Tests of gravity on those scales
 therefore decide whether the improvement is physical.
 
@@ -901,7 +922,7 @@ Hu--Sawicki fits with $b$ between $0.2$ and $0.3$, the Starobinsky fits with $b$
 $0.7$ and $0.9$, and the exponential and hyperbolic-tangent fits to DESI~DR2,
 $1-f'(R)$ exceeds $0.007$ for every curvature between $3.5\Lambda$ and
 $5.5\Lambda$ (\texttt{fitted\_deviations}). No body with $\Phi\le0.01$ can then suppress the
-force today (\texttt{not\_canScreen}). The remaining fits that improve on $\Lambda$CDM are the
+force today (\texttt{not\_canScreen}). The other fits in Table~\ref{tab:fr-comparisons} that improve on $\Lambda$CDM are the
 arctanh fits and the exponential and hyperbolic-tangent fits to older distances. For them
 we have only the numerical values of Table~\ref{tab:fr-comparisons}, which are $0.019$ or
 larger. The Hu--Sawicki fit with $b=0.000066$ is far below the limit. At that central value
@@ -1333,6 +1354,16 @@ JETP Lett.\ \textbf{119}, 330 (2024), arXiv:2312.09435.
 P.~Touboul \emph{et al.},
 ``MICROSCOPE mission: final results of the test of the equivalence principle,''
 Phys.\ Rev.\ Lett.\ \textbf{129}, 121102 (2022), arXiv:2209.15487.
+
+\bibitem{KraussTremaine1988}
+L.~M.~Krauss and S.~Tremaine,
+``Test of the weak equivalence principle for neutrinos and photons,''
+Phys.\ Rev.\ Lett.\ \textbf{60}, 176 (1988).
+
+\bibitem{Longo1988}
+M.~J.~Longo,
+``New precision tests of the Einstein equivalence principle from SN1987A,''
+Phys.\ Rev.\ Lett.\ \textbf{60}, 173 (1988).
 
 \bibitem{Wagner2012}
 T.~A.~Wagner, S.~Schlamminger, J.~H.~Gundlach, and E.~G.~Adelberger,

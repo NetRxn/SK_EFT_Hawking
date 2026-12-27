@@ -5,8 +5,9 @@ If fermions feel `1 - delta` of the potential that bosons feel, two bodies with 
 therefore limits that product.
 Lean: `VestigialFreeFall.le_abs_eotvos`, `VestigialFreeFall.share_le`.
 
-The attractor matters. A test in the field of the Earth limits `delta` for ordinary matter as the
-source. Only a test in the field of the galactic dark matter limits it for a dark-matter source.
+If one long-range field carries gravity, `delta` is the same for every source. With a second one it
+can depend on the source, and a test in the field of the Earth then limits it only for ordinary
+matter.
 """
 
 import math
@@ -51,3 +52,21 @@ TESTS = (
     FreeFallTest(_DM, 'Be, Ti', -4.2, 6.2, 1e-5, 'Wagner2012'),
     FreeFallTest(_DM, 'Be, Al', -2.4, 5.2, 1e-5, 'Wagner2012'),
 )
+
+
+# Coefficients of the semi-empirical mass formula in MeV (Coulomb, surface, asymmetry).
+# Rounded values: the differences below are meant to one significant figure.
+_COULOMB, _SURFACE, _ASYMMETRY = 0.711, 17.8, 23.7
+_NUCLEON = 931.5
+TITANIUM, PLATINUM = (22, 47.87), (78, 195.08)
+"""Charge number and mean mass number."""
+
+
+def nuclear_energy_fractions(charge: int, mass: float) -> dict[str, float]:
+    """Terms of the nuclear binding energy as fractions of the rest energy."""
+    rest = mass * _NUCLEON
+    return {
+        'Electrostatic': _COULOMB * charge * (charge - 1) / mass ** (1 / 3) / rest,
+        'Surface': _SURFACE * mass ** (2 / 3) / rest,
+        'Asymmetry': _ASYMMETRY * (mass - 2 * charge) ** 2 / mass / rest,
+    }

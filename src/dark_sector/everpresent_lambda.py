@@ -8,8 +8,10 @@ ends without result when its squared expansion rate turns negative.
 
 The logarithm of the scale factor advances in equal steps. Equal steps in the scale factor itself
 are too coarse at early times: the volume of the light cone grows many times over in one step, and
-too many histories end there. With 3000 logarithmic steps the completed fractions agree with the
-published ones (`PUBLISHED_COMPLETED`).
+too many histories end there. With 3000 logarithmic steps the completed fractions are close to the
+published ones (`PUBLISHED_COMPLETED`), but above an amplitude of about 0.009 they still fall with
+finer steps, so they belong to this step size. The share of completed histories that fit does not
+change with the step (`STEP_CHECK`).
 
 Rates are in units of 100 km/s/Mpc. The comparison uses the shape of the distances only: one
 scale is fitted for each history.

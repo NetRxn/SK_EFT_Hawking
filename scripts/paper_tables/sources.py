@@ -843,6 +843,8 @@ def everpresent_rows() -> list[dict]:
 
 def free_fall_rows() -> list[dict]:
     """Limits on a composition-dependent potential, by source of the field (D5, paper 34)."""
+    import math
+
     from src.dark_sector.free_fall_limits import ILLUSTRATIVE_DIFFERENCE, TESTS
 
     rows, last = [], None
@@ -851,12 +853,22 @@ def free_fall_rows() -> list[dict]:
         rows.append({
             'source': t.source_of_field if t.source_of_field != last else '',
             'bodies': t.bodies,
+            'measured': rf'$({t.ratio}\pm{t.error:.1f})\times10^{{{round(math.log10(t.scale))}}}$',
             'product': _format_sci(t.limit, 1),
             'share': f'${share:.2f}$' if share > 0.01 else _format_sci(share, 1),
             'reference': rf'\cite{{{t.reference}}}',
         })
         last = t.source_of_field
     return rows
+
+
+def nuclear_energy_rows() -> list[dict]:
+    """Nuclear energies of titanium and platinum per unit rest energy (D5, paper 34)."""
+    from src.dark_sector.free_fall_limits import PLATINUM, TITANIUM, nuclear_energy_fractions
+
+    ti, pt = nuclear_energy_fractions(*TITANIUM), nuclear_energy_fractions(*PLATINUM)
+    return [{'term': k, 'ti': f'{1e3 * ti[k]:.1f}', 'pt': f'{1e3 * pt[k]:.1f}',
+             'difference': f'${1e3 * (pt[k] - ti[k]):+.1f}$'} for k in ti]
 
 
 def merger_cluster_rows() -> list[dict]:
