@@ -5703,6 +5703,10 @@ import SKEFTHawking.FaultTolerance.Malignant
 import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
 import SKEFTHawking.FaultTolerance.LocalStochastic
+import SKEFTHawking.FaultTolerance.ConnectedSetCount
+import SKEFTHawking.FaultTolerance.MinWeightClusters
+import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
+import SKEFTHawking.FaultTolerance.ToricCodeThreshold
 import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode

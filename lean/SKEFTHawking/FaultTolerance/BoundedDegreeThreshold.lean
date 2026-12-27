@@ -1,0 +1,287 @@
+/-
+A noise threshold for CSS codes with bounded check and qubit degree.
+
+Setting. Qubits suffer local stochastic noise at rate `p`: every finite set
+`R` of qubits is faulty with probability at most `p ^ R.card`, with no
+independence assumed. The syndrome is measured perfectly, once. Each of the
+two check matrices is decoded separately by a minimum-weight decoder.
+
+Result. If every qubit shares a check with at most `Δ = k + 1` others, `k ≥ 1`,
+then below `p₀ = 1 / (2ek)²` a code on `n` qubits whose nontrivial zero-syndrome
+vectors have weight at least `d` fails with probability at most
+`(n / k) (p / p₀)^(d/2) / (1 - (p / p₀)^(1/2))` per check matrix
+(`measure_decodingFailure_le`, `CSSCode.measure_failure_le`).
+
+This is a CSS version, with separate decoding of the two types, of Gottesman's
+theorem for low-density parity-check stabilizer codes under local stochastic
+noise (arXiv:1310.2984). His proof gives `p₀ = 1/(2eΔ)²` for minimum-weight
+decoding of general stabilizer codes; the cluster count used here has `Δ - 1` in
+place of `Δ`. The cluster argument goes back to Kovalev and Pryadko
+(arXiv:1208.2317), who treat independent noise. A wrong outcome needs a
+connected set of `m ≥ d` qubits with errors on at least half of them. There are
+at most `n (ek)^m / k` such sets and at most `2^m` choices of the half.
+
+`localStoch_of_iIndepSet`: independent failures of probability at most `p` are
+an instance of the noise model.
+
+Not covered: noisy or repeated syndrome measurement, circuit-level noise,
+efficient decoding. The constant is not optimized.
+-/
+
+import SKEFTHawking.FaultTolerance.MinWeightClusters
+import SKEFTHawking.FaultTolerance.LocalStochastic
+
+namespace SKEFTHawking.FaultTolerance
+
+open Finset Matrix MeasureTheory
+open scoped ENNReal NNReal
+
+variable {ι ρ ρ' : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Checks of weight at most `w` and qubits in at most `c` checks give a qubit
+graph of degree at most `c (w - 1)`. -/
+theorem degree_qubitGraph_le [Fintype ρ] {H : Matrix ρ ι (ZMod 2)}
+    [DecidableRel (qubitGraph H).Adj] {w c : ℕ}
+    (hrow : ∀ r, (univ.filter fun i => H r i ≠ 0).card ≤ w)
+    (hcol : ∀ i, (univ.filter fun r => H r i ≠ 0).card ≤ c) (i : ι) :
+    (qubitGraph H).degree i ≤ c * (w - 1) := by
+  classical
+  have hsub : (qubitGraph H).neighborFinset i ⊆
+      (univ.filter fun r => H r i ≠ 0).biUnion
+        fun r => (univ.filter fun j => H r j ≠ 0).erase i := by
+    intro j hj
+    obtain ⟨hne, r, h1, h2⟩ := (SimpleGraph.mem_neighborFinset _ _ _).1 hj
+    simp only [mem_biUnion, mem_filter, mem_univ, true_and, mem_erase]
+    exact ⟨r, h1, hne.symm, h2⟩
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  refine (card_le_card hsub).trans ((card_biUnion_le_card_mul _ _ (w - 1) fun r hr => ?_).trans
+    (Nat.mul_le_mul_right _ (hcol i)))
+  rw [card_erase_of_mem (by simpa using hr)]
+  exact Nat.sub_le_sub_right (hrow r) 1
+
+/-- The rate `1 / (2ek)²`: a threshold for qubit graphs of degree at most `k + 1`. -/
+noncomputable def clusterThreshold (k : ℕ) : ℝ := 1 / (2 * Real.exp 1 * k) ^ 2
+
+theorem clusterThreshold_pos {k : ℕ} (hk : 1 ≤ k) : 0 < clusterThreshold k := by
+  have : (0 : ℝ) < k := by exact_mod_cast hk
+  unfold clusterThreshold; positivity
+
+/-- `√(p / p₀) = 2ek√p`. -/
+theorem sqrt_div_clusterThreshold (k : ℕ) (p : ℝ) :
+    √(p / clusterThreshold k) = 2 * Real.exp 1 * k * √p := by
+  rw [clusterThreshold, div_div_eq_mul_div, div_one, mul_comm,
+    Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
+
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Independent failures, each of probability at most `p`, are local stochastic
+noise at rate `p`. -/
+theorem localStoch_of_iIndepSet {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0∞}
+    (hind : ProbabilityTheory.iIndepSet fail μ) (hp : ∀ i, μ (fail i) ≤ p) :
+    LocalStoch μ fail p := fun R => by
+  rw [hind.meas_biInter]
+  exact prod_le_pow_card _ _ _ fun i _ => hp i
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- The probability that some half of a set of `m` qubits is faulty. -/
+theorem LocalStoch.measure_half_le {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0∞}
+    (h : LocalStoch μ fail p) (K : Finset ι) :
+    μ (⋃ R ∈ K.powersetCard ((K.card + 1) / 2), ⋂ i ∈ R, fail i) ≤
+      (2 : ℝ≥0∞) ^ K.card * p ^ ((K.card + 1) / 2) := by
+  calc _ ≤ ∑ R ∈ K.powersetCard ((K.card + 1) / 2), μ (⋂ i ∈ R, fail i) :=
+        measure_biUnion_finset_le _ _
+    _ ≤ ∑ _R ∈ K.powersetCard ((K.card + 1) / 2), p ^ ((K.card + 1) / 2) :=
+        sum_le_sum fun R hR => (h R).trans_eq (by rw [(mem_powersetCard.1 hR).2])
+    _ = ((K.card.choose ((K.card + 1) / 2) : ℕ) : ℝ≥0∞) * p ^ ((K.card + 1) / 2) := by
+        rw [sum_const, card_powersetCard, nsmul_eq_mul]
+    _ ≤ _ := by
+        gcongr
+        exact_mod_cast Nat.choose_le_two_pow _ _
+
+/-- The contribution of the clusters of size `m` through one qubit. -/
+private theorem cluster_term_le {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m) {p : ℝ≥0} (hp : p ≤ 1) :
+    (((m * k + 1).choose (m - 1) : ℕ) : ℝ≥0∞) *
+        ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) ≤
+      ENNReal.ofReal (√(p / clusterThreshold k) ^ m / k) := by
+  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+  have h1 := mul_choose_le_exp_pow hk hm
+  have hs0 : 0 ≤ √(p : ℝ) := Real.sqrt_nonneg _
+  have hs1 : √(p : ℝ) ≤ 1 := Real.sqrt_le_one.2 (by exact_mod_cast hp)
+  have h2 : (p : ℝ) ^ ((m + 1) / 2) ≤ √(p : ℝ) ^ m := by
+    calc (p : ℝ) ^ ((m + 1) / 2) = √(p : ℝ) ^ (2 * ((m + 1) / 2)) := by
+          rw [pow_mul, Real.sq_sqrt p.coe_nonneg]
+      _ ≤ √(p : ℝ) ^ m := pow_le_pow_of_le_one hs0 hs1 (by omega)
+  have hreal : (((m * k + 1).choose (m - 1) : ℕ) : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) ≤
+      √(p / clusterThreshold k) ^ m / k := by
+    rw [le_div_iff₀ hk', sqrt_div_clusterThreshold]
+    calc _ = ((k : ℝ) * ((m * k + 1).choose (m - 1) : ℝ)) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2)) := by
+          ring
+      _ ≤ (Real.exp 1 * k) ^ m * (2 ^ m * √(p : ℝ) ^ m) := by gcongr
+      _ = _ := by rw [← mul_pow, ← mul_pow]; congr 1; ring
+  calc _ = ENNReal.ofReal
+        ((((m * k + 1).choose (m - 1) : ℕ) : ℝ) * (2 ^ m * (p : ℝ) ^ ((m + 1) / 2))) := by
+        rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
+          ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_pow p.coe_nonneg,
+          ENNReal.ofReal_natCast, ENNReal.ofReal_coe_nnreal]
+        norm_num
+    _ ≤ _ := ENNReal.ofReal_le_ofReal hreal
+
+/-- **Threshold for one check matrix.** Let the qubit graph of `H` have degree
+at most `k + 1`, and let every zero-syndrome vector outside `W` have weight at
+least `d`. If the errors `e ω` are supported on qubits that fail with local
+stochastic noise at rate `p < p₀ = 1/(2ek)²`, then minimum-weight decoding
+leaves a residual outside `W` with probability at most
+`(n/k) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`. -/
+theorem measure_decodingFailure_le {H : Matrix ρ ι (ZMod 2)} [DecidableRel (qubitGraph H).Adj]
+    {W : Submodule (ZMod 2) (ι → ZMod 2)} {d k : ℕ} (hk : 1 ≤ k)
+    (hdeg : ∀ i, (qubitGraph H).degree i ≤ k + 1)
+    (hd : ∀ c : ι → ZMod 2, H *ᵥ c = 0 → c ∉ W → d ≤ (binSupp c).card)
+    {D : (ρ → ZMod 2) → ι → ZMod 2} (hD : IsMinWeightDecoder H D)
+    {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : (p : ℝ) < clusterThreshold k)
+    {e : Ω → ι → ZMod 2} (he : ∀ ω i, e ω i ≠ 0 → ω ∈ fail i) :
+    μ {ω | e ω + D (H *ᵥ e ω) ∉ W} ≤
+      ENNReal.ofReal (Fintype.card ι / k * (√(p / clusterThreshold k) ^ d /
+        (1 - √(p / clusterThreshold k)))) := by
+  classical
+  have hk' : (0 : ℝ) < k := by exact_mod_cast hk
+  have hp0 := clusterThreshold_pos hk
+  set x := √(p / clusterThreshold k) with hx
+  have hx0 : 0 ≤ x := Real.sqrt_nonneg _
+  have hx1 : x < 1 := by
+    rw [hx, Real.sqrt_lt' one_pos, one_pow, div_lt_one hp0]; exact hp
+  have hp1 : p ≤ 1 := by
+    have h1 : clusterThreshold k ≤ 1 := by
+      have h2 : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp zero_le_one
+      have h3 : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      rw [clusterThreshold, div_le_one (by positivity)]
+      exact one_le_pow₀ (by nlinarith)
+    exact_mod_cast hp.le.trans h1
+  let fam : ι → ℕ → Finset (Finset ι) := fun v m =>
+    univ.filter fun K => v ∈ K ∧ K.card = m ∧ NoCut (qubitGraph H) K
+  let bad : Finset ι → Set Ω := fun K =>
+    ⋃ R ∈ K.powersetCard ((K.card + 1) / 2), ⋂ i ∈ R, fail i
+  let I : Finset ℕ := (Ico d (Fintype.card ι + 1)).filter (1 ≤ ·)
+  have hsub : {ω | e ω + D (H *ᵥ e ω) ∉ W} ⊆
+      ⋃ v ∈ (univ : Finset ι), ⋃ m ∈ I, ⋃ K ∈ fam v m, bad K := by
+    intro ω hω
+    obtain ⟨K, hcut, ⟨v, hv⟩, hdK, hhalf⟩ := exists_cluster hd hD hω
+    obtain ⟨R, hRK, hR⟩ := exists_subset_card_eq
+      (show (K.card + 1) / 2 ≤ (binSupp (e ω) ∩ K).card by omega)
+    simp only [bad, Set.mem_iUnion]
+    refine ⟨v, mem_univ v, K.card, ?_, K, ?_, R, ?_, ?_⟩
+    · have := card_le_univ K
+      have := card_pos.2 ⟨v, hv⟩
+      simp only [I, mem_filter, mem_Ico]; omega
+    · simp [fam, hv, hcut]
+    · exact mem_powersetCard.2 ⟨hRK.trans inter_subset_right, hR⟩
+    · simp only [Set.mem_iInter]
+      exact fun i hi => he ω i (mem_binSupp.1 (mem_inter.1 (hRK hi)).1)
+  have hterm : ∀ v, ∀ m ∈ I, μ (⋃ K ∈ fam v m, bad K) ≤ ENNReal.ofReal (x ^ m / k) := by
+    intro v m hm
+    have hm1 : 1 ≤ m := (mem_filter.1 hm).2
+    calc _ ≤ ∑ K ∈ fam v m, μ (bad K) := measure_biUnion_finset_le _ _
+      _ ≤ ∑ _K ∈ fam v m, (2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2) :=
+          sum_le_sum fun K hK => by
+            have hcard : K.card = m := (mem_filter.1 hK).2.2.1
+            have := hloc.measure_half_le K
+            simpa only [bad, hcard] using this
+      _ = ((fam v m).card : ℝ≥0∞) * ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
+          rw [sum_const, nsmul_eq_mul]
+      _ ≤ (((m * k + 1).choose (m - 1) : ℕ) : ℝ≥0∞) *
+            ((2 : ℝ≥0∞) ^ m * (p : ℝ≥0∞) ^ ((m + 1) / 2)) := by
+          gcongr
+          exact card_noCut_le _ hdeg v _ fun K hK => (mem_filter.1 hK).2
+      _ ≤ _ := cluster_term_le hk hm1 hp1
+  have hsum : ∑ m ∈ I, x ^ m / k ≤ x ^ d / (1 - x) / k := by
+    rw [← sum_div]
+    gcongr
+    exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => pow_nonneg hx0 _).trans
+      (geom_sum_Ico_le_of_lt_one hx0 hx1)
+  calc μ {ω | e ω + D (H *ᵥ e ω) ∉ W}
+      ≤ ∑ v : ι, ∑ m ∈ I, μ (⋃ K ∈ fam v m, bad K) :=
+        (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans
+          (sum_le_sum fun v _ => measure_biUnion_finset_le _ _))
+    _ ≤ ∑ _v : ι, ∑ m ∈ I, ENNReal.ofReal (x ^ m / k) :=
+        sum_le_sum fun v _ => sum_le_sum fun m hm => hterm v m hm
+    _ ≤ ∑ _v : ι, ENNReal.ofReal (x ^ d / (1 - x) / k) := sum_le_sum fun v _ => by
+        rw [← ENNReal.ofReal_sum_of_nonneg fun m _ => by positivity]
+        exact ENNReal.ofReal_le_ofReal hsum
+    _ = ENNReal.ofReal (Fintype.card ι / k * (x ^ d / (1 - x))) := by
+        rw [sum_const, card_univ, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+          ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
+        congr 1; ring
+
+/-- The bound in the form `(p / p₀)^(d/2)`. -/
+theorem sqrt_div_pow_eq_rpow {k : ℕ} (hk : 1 ≤ k) (p : ℝ≥0) (d : ℕ) :
+    √(p / clusterThreshold k) ^ d = ((p : ℝ) / clusterThreshold k) ^ ((d : ℝ) / 2) := by
+  have : 0 ≤ (p : ℝ) / clusterThreshold k := div_nonneg p.coe_nonneg (clusterThreshold_pos hk).le
+  rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul this]
+  congr 1; ring
+
+/-- A CSS code on the qubits `ι`: two binary check matrices with orthogonal
+rows. The rows of `HX` are the `X`-type stabilizer generators and detect `Z`
+errors; the rows of `HZ` are the `Z`-type generators and detect `X` errors. -/
+structure CSSCode (ρ ρ' ι : Type*) [Fintype ι] where
+  HX : Matrix ρ ι (ZMod 2)
+  HZ : Matrix ρ' ι (ZMod 2)
+  orthogonal : HX * HZᵀ = 0
+
+namespace CSSCode
+
+/-- The trivial operators of one type: combinations of the rows. -/
+def rowSpace (H : Matrix ρ ι (ZMod 2)) : Submodule (ZMod 2) (ι → ZMod 2) :=
+  Submodule.span (ZMod 2) (Set.range H)
+
+/-- Every nontrivial logical operator of `X` type and of `Z` type has weight at
+least `d`. -/
+def DistanceAtLeast (Q : CSSCode ρ ρ' ι) (d : ℕ) : Prop :=
+  (∀ c : ι → ZMod 2, Q.HZ *ᵥ c = 0 → c ∉ rowSpace Q.HX → d ≤ (binSupp c).card) ∧
+    ∀ c : ι → ZMod 2, Q.HX *ᵥ c = 0 → c ∉ rowSpace Q.HZ → d ≤ (binSupp c).card
+
+/-- The outcome is wrong: after correcting the `X` part `eX` and the `Z` part
+`eZ` of the error, a nontrivial logical operator of one of the types is left. -/
+def LogicalFailure (Q : CSSCode ρ ρ' ι) (DX : (ρ' → ZMod 2) → ι → ZMod 2)
+    (DZ : (ρ → ZMod 2) → ι → ZMod 2) (eX eZ : ι → ZMod 2) : Prop :=
+  eX + DX (Q.HZ *ᵥ eX) ∉ rowSpace Q.HX ∨ eZ + DZ (Q.HX *ᵥ eZ) ∉ rowSpace Q.HZ
+
+/-- **Threshold for CSS codes of bounded degree.** Let every check have weight
+at most `w`, let every qubit lie in at most `c` checks of each type, and let
+`c(w-1) ≤ k + 1`. If the qubits fail with local stochastic noise at rate `p`
+below `p₀ = 1/(2ek)²`, separate minimum-weight decoding of the two types fails
+with probability at most `(2n/k) (p/p₀)^(d/2) / (1 - (p/p₀)^(1/2))`. -/
+theorem measure_failure_le [Fintype ρ] [Fintype ρ'] (Q : CSSCode ρ ρ' ι) {d w c k : ℕ}
+    (hd : Q.DistanceAtLeast d) (hk : 1 ≤ k) (hwc : c * (w - 1) ≤ k + 1)
+    (hrowX : ∀ r, (univ.filter fun i => Q.HX r i ≠ 0).card ≤ w)
+    (hcolX : ∀ i, (univ.filter fun r => Q.HX r i ≠ 0).card ≤ c)
+    (hrowZ : ∀ r, (univ.filter fun i => Q.HZ r i ≠ 0).card ≤ w)
+    (hcolZ : ∀ i, (univ.filter fun r => Q.HZ r i ≠ 0).card ≤ c)
+    {DX : (ρ' → ZMod 2) → ι → ZMod 2} (hDX : IsMinWeightDecoder Q.HZ DX)
+    {DZ : (ρ → ZMod 2) → ι → ZMod 2} (hDZ : IsMinWeightDecoder Q.HX DZ)
+    {μ : Measure Ω} {fail : ι → Set Ω} {p : ℝ≥0} (hloc : LocalStoch μ fail p)
+    (hp : (p : ℝ) < clusterThreshold k)
+    {eX eZ : Ω → ι → ZMod 2} (heX : ∀ ω i, eX ω i ≠ 0 → ω ∈ fail i)
+    (heZ : ∀ ω i, eZ ω i ≠ 0 → ω ∈ fail i) :
+    μ {ω | Q.LogicalFailure DX DZ (eX ω) (eZ ω)} ≤
+      ENNReal.ofReal (2 * Fintype.card ι / k *
+        (((p : ℝ) / clusterThreshold k) ^ ((d : ℝ) / 2) /
+          (1 - √(p / clusterThreshold k)))) := by
+  classical
+  have h1 := measure_decodingFailure_le hk
+    (fun i => (degree_qubitGraph_le hrowZ hcolZ i).trans hwc) hd.1 hDX hloc hp heX
+  have h2 := measure_decodingFailure_le hk
+    (fun i => (degree_qubitGraph_le hrowX hcolX i).trans hwc) hd.2 hDZ hloc hp heZ
+  have hx1 : √((p : ℝ) / clusterThreshold k) < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow, div_lt_one (clusterThreshold_pos hk)]; exact hp
+  refine (measure_union_le _ _).trans ((add_le_add h1 h2).trans_eq ?_)
+  have hnn : 0 ≤ (Fintype.card ι : ℝ) / k *
+      (√((p : ℝ) / clusterThreshold k) ^ d /
+        (1 - √((p : ℝ) / clusterThreshold k))) :=
+    mul_nonneg (by positivity) (div_nonneg (by positivity) (by linarith))
+  rw [← ENNReal.ofReal_add hnn hnn, ← sqrt_div_pow_eq_rpow hk]
+  congr 1; ring
+
+end CSSCode
+
+end SKEFTHawking.FaultTolerance
