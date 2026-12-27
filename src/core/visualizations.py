@@ -15143,6 +15143,44 @@ def fig_d12_etf_stability() -> go.Figure:
 # ============================================================
 
 
+def fig_d12_energy_resolution() -> go.Figure:
+    """D12 (energy resolution): the limit [x (gamma + x)]^(1/4), x = xi/(alpha L), on
+    one dimensionless curve, with three published optical sensors placed at
+    xi = 1 + 2 beta. Widths are FWHM / (2 sqrt(2 ln 2) sqrt(4 k_B T^2 C))."""
+    from src.core import formulas as F
+    from src.core.constants import OPTICAL_TES_BATH_TEMPERATURE, OPTICAL_TES_DEVICES
+    k_b, e = 1.380649e-23, 1.602176634e-19
+    blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
+    gammas = {n: F.link_factor_long_mean_free_path(
+        d["T"] / OPTICAL_TES_BATH_TEMPERATURE, d["n"]) for n, d in OPTICAL_TES_DEVICES.items()}
+    g = sum(gammas.values()) / len(gammas)
+    inv_x = np.logspace(2.7, 4.5, 200)
+    curve = [np.sqrt(F.calorimeter_energy_variance_floor(0.25, 1.0, 1.0, g, 1.0, v)) for v in inv_x]
+    fig = go.Figure(go.Scatter(x=inv_x, y=curve, mode="lines",
+                               line=dict(color=blue, width=3.5),
+                               name=f"limit, γ = {g:.2f}"))
+    names = list(OPTICAL_TES_DEVICES)
+    devs = [OPTICAL_TES_DEVICES[n] for n in names]
+    px = [d["alpha"] * d["loop_gain"] / (1.0 + 2.0 * d["beta"]) for d in devs]
+
+    def scaled(key: str) -> list[float]:
+        return [d[key] * 1e-3 * e / (2.0 * np.sqrt(2.0 * np.log(2.0)))
+                / np.sqrt(4.0 * k_b * d["T"] ** 2 * d["C"]) for d in devs]
+
+    fig.add_trace(go.Scatter(x=px, y=scaled("fwhm_from_noise"), mode="markers",
+                             marker=dict(color=amber, size=12, symbol="square"),
+                             name="from measured noise"))
+    fig.add_trace(go.Scatter(x=px, y=scaled("fwhm_measured"), mode="markers+text",
+                             text=names, textposition="top center",
+                             marker=dict(color=carmine, size=13, symbol="diamond"),
+                             name="measured with photons"))
+    fig.update_xaxes(type="log", title_text="αℒ/ξ", tickvals=[500, 1000, 3000, 10000, 30000],
+                     ticktext=["500", "1000", "3000", "10 000", "30 000"])
+    fig.update_yaxes(title_text="scaled energy width", rangemode="tozero")
+    return _bundle_layout(fig, "Energy resolution of three optical sensors",
+                          width=560, height=430, legend_y=-0.24, bottom=120)
+
+
 def fig_d11_phononic_band_gap() -> go.Figure:
     """D11 (phononic) — the certified band gap of the diatomic mass-spring
     chain (m₁, m₂, κ, a) = (1, 2, 1, 1).

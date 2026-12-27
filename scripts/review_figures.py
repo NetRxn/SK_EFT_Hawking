@@ -1990,6 +1990,21 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         physics_checks=["johnson_factor_two_at_loopgain_three", "stability_blind_pair"],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
+    FigureSpec(
+        name="d12_fig4_energy_resolution",
+        function="fig_d12_energy_resolution",
+        caption=(
+            "D12: energy-resolution limit [x(gamma+x)]^(1/4) on one dimensionless "
+            "curve, with three published optical sensors placed at xi = 1 + 2 beta: "
+            "width from measured noise and width measured with photons. All points "
+            "lie above the curve."
+        ),
+        needs_experiments=False,
+        expected_traces=3,
+        expected_axes={"xaxis": "αℒ/ξ", "yaxis": "scaled energy width"},
+        physics_checks=["all_points_above_limit"],
+        color_keys=["steel_blue", "amber", "carmine"],
+    ),
 ]
 
 

@@ -169,7 +169,8 @@ def check_bundle_figure_integrity() -> CheckResult:
                 ("d11_fig4_effective_medium", "fig_d11_effective_medium")],
         "D12": [("d12_fig1_poisson_floor_vs_folklore", "fig_d12_poisson_floor_vs_folklore"),
                 ("d12_fig2_enbw_matched_filter", "fig_d12_enbw_matched_filter"),
-                ("d12_fig3_etf_stability", "fig_d12_etf_stability")],
+                ("d12_fig3_etf_stability", "fig_d12_etf_stability"),
+                ("d12_fig4_energy_resolution", "fig_d12_energy_resolution")],
     }
 
     from PIL import Image

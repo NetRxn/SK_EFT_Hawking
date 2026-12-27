@@ -33,9 +33,10 @@ From Photon Statistics to Composite Fidelity Ceilings}
 
 \begin{abstract}
 We give machine-checked error budgets for two kinds of readout: photon counting, and a voltage-biased
-bolometer with electrothermal feedback followed by a linear filter and a threshold decision. Every
-step is a theorem in \Lean{} with its hypotheses explicit, and each budget ends in an upper bound on
-assignment fidelity. For two Poisson count distributions the average error is at least
+bolometer with electrothermal feedback followed by a linear filter and a threshold decision. The error
+bounds are theorems in \Lean{} with explicit hypotheses, and the readout budgets end in upper bounds on
+assignment fidelity. Closed forms for the thermal-link factor and for the effect of a current-dependent
+resistance on the noise are quoted and not proved. For two Poisson count distributions the average error is at least
 $\tfrac14 e^{-(\sqrt{N_a}-\sqrt{N_b})^2}$ for every randomized count rule. For two Gaussians of equal
 width it is at least $Q(\Delta\mu/2\sigma)$ for every threshold, attained at the midpoint. A filter of
 duration $T$ has noise bandwidth satisfying $\mathrm{ENBW}\cdot T\ge 1/2$, and the signed filtered
@@ -78,16 +79,14 @@ development climbs the chain in physical order. Section~\ref{sec:poisson} treats
 the photon-statistics layer, where an arriving count must be turned into a decision.
 Section~\ref{sec:filter} treats the filtered-readout layer, where realizability bounds the
 noise-equivalent bandwidth from below. Section~\ref{sec:etf} treats the electrothermal layer, where
-a voltage-biased bolometer's feedback loop sets both its stability and its responsivity.
-Section~\ref{sec:control} treats two-level control, where the rotating-wave reduction is an
-inequality with an explicit remainder; that section stands apart from the detector chain, and no
-ceiling below uses it. Section~\ref{sec:composite} composes the others: a single chain of
+a voltage-biased bolometer's feedback loop sets both its stability and its responsivity, and ends in
+Section~\ref{sec:resolution} with the energy resolution of single-photon sensors. Section~\ref{sec:composite} composes the others: a single chain of
 inequalities carrying an electrothermal power spectral density through a matched-filter budget and
 out to a threshold error floor.
 
 The parts we regard as the paper's content are the electrothermal model of Section~\ref{sec:etf},
-including the separation of the two Johnson-noise sources in the bias circuit, and the composed
-ceilings of Section~\ref{sec:composite}. The discrimination floors of Section~\ref{sec:poisson} and
+including the separation of the two Johnson-noise sources in the bias circuit and the proof of the
+energy-resolution limit, and the composed ceilings of Section~\ref{sec:composite}. The discrimination floors of Section~\ref{sec:poisson} and
 the filter bounds of Section~\ref{sec:filter} are classical.
 
 \paragraph{What is classical.} The Poisson average-error floor follows from the equal-prior identity
@@ -177,7 +176,7 @@ Eq.~\eqref{eq:ratio} and below the expression $e^{-(N_a-N_b)}$ (long dashes), by
 \textbf{(B)} Average error at $N_b=50$. Beyond the crossover at
 $N_a = \protect\input{tables/folklore_fail_open_crossover.tex}\protect\unskip$ the expression
 $e^{-(N_a-N_b)}$ lies below the proved floor of Eq.~\eqref{eq:lecam}, and the shaded error values are
-excluded by that floor alone.}
+excluded by that floor (dash-dotted) alone.}
 \label{fig:folklore}
 \end{figure*}
 
@@ -369,7 +368,7 @@ template saturates Cauchy--Schwarz in magnitude while sitting at \emph{minus} th
 condition cannot be weakened to a multiple of either sign
 (\thm{unsigned\_saturation\_characterization\_false}). The condition belongs to the signed ratio. For
 the power ratio the sign drops out and only $c=0$ is excluded
-(\thm{power\_unsigned\_characterization\_false}).
+(\thm{powerSNR\_smul\_eq\_budget\_sq}, \thm{power\_unsigned\_characterization\_false}).
 
 \section{Electrothermal detector physics}
 \label{sec:etf}
@@ -571,22 +570,24 @@ density $S(f)$ and a template with spectrum $P(f)$, every linear filter obeys
 \mathrm{SNR}^2\;\le\;4\int_0^\infty\frac{|P(f)|^2}{S(f)}\,df ,
 \label{eq:colored}
 \end{equation}
-with equality for the filter $P/S$ (\thm{colored\_signal\_sq\_le}, \thm{colored\_signal\_sq\_eq}).
+provided its output variance and the integral are finite, with equality for the filter $P/S$ (\thm{colored\_signal\_sq\_le}, \thm{colored\_signal\_sq\_eq}).
 
 The noise density follows from the same circuit. Let $C$ be the heat capacity and $\tau=C/G$. In the
 linearized equations at angular frequency $\omega$ (\thm{SolvesHarmonicBalance}), the power that drives
 the same current as a detector voltage $v$ satisfies
 $|p|^2=\bigl(I_0\,dR/dT\bigr)^{-2}G^2(1+\omega^2\tau^2)\,|v|^2$, whatever the series impedance
 (\thm{harmonicBalance\_inputReferred}). The detector's Johnson noise referred to input power is therefore
-$\mathrm{NEP}_J^2\,(1+\omega^2\tau^2)$ (\thm{johnson\_inputReferred\_sq}), while the thermal-link noise is
-white. With $A=4\gamma k_BT^2G$ and $B=\mathrm{NEP}_J^2$, every linear filter that returns the energy of
-an instantaneous deposit without bias has variance
+$\mathrm{NEP}_J^2\,(1+\omega^2\tau^2)$ (\thm{johnson\_inputReferred\_sq}). The thermal-link noise is
+taken to be white. Let $A=4\gamma k_BT^2G$ and $B=\mathrm{NEP}_J^2$, with $\mathcal{L}\neq 0,-1$, and
+assume that the total noise density is at least $A+B(1+\omega^2\tau^2)$. Then every linear filter of
+finite output variance that returns the energy of an instantaneous deposit without bias has variance
 \begin{equation}
 \sigma_E^2\,\ge\,\tau\sqrt{B(A+B)}
 \,=\,4k_BT^2C\sqrt{x(\gamma+x)}
 \label{eq:resolution}
 \end{equation}
-with $x=1/(\alpha\mathcal{L})$ (\thm{energy\_resolution\_floor}). A filter that uses the whole record, before and after the deposit,
+with $x=1/(\alpha\mathcal{L})$. The first form is \thm{energy\_resolution\_floor}; the second follows on
+inserting $\mathrm{NEP}_J^2$ and $V^2/R=\mathcal{L}GT/\alpha$. A filter that uses the whole record, before and after the deposit,
 attains it (\thm{resolution\_variance\_attained}). Noise added by the load or the amplifier can only
 raise the variance. Equation~\eqref{eq:resolution} is the small-signal limit of Irwin and
 Hilton~\cite{IrwinHilton2005} without load and amplifier noise. What is added here is the proof.
@@ -594,15 +595,32 @@ A resistance that depends on current multiplies $B$ by a factor $\xi$, and hence
 when $\alpha$ and $\mathcal{L}$ are taken at constant current. In the linear approximation
 of~\cite{IrwinHilton2005} $\xi=1+2\beta$, so for $\beta\ge0$ the value at $\xi=1$ remains a lower bound.
 
-Swordy \emph{et al.}\ report three tungsten sensors for single optical photons, with every parameter in
-Eq.~\eqref{eq:resolution} measured~\cite{Swordy2026}. Table~\ref{tab:resolution} compares the limit with
+Swordy \emph{et al.}\ report three tungsten sensors for single optical photons, with the device
+parameters in Eq.~\eqref{eq:resolution} determined from measurements~\cite{Swordy2026}. We use their
+transition temperature as the operating temperature. They quote no uncertainties for the parameters. Table~\ref{tab:resolution} and Fig.~\ref{fig:resolution} compare the limit with
 their results at a photon energy of $0.8$~eV. We take $\gamma=\tfrac12(1+r^{-(n+1)})$, the form those
 authors use, and their bath temperature of $50$~mK. With $\xi=1+2\beta$ the limit agrees with the authors'
 own evaluation of the device model, which is a check on the arithmetic and not an independent test. The
-measured widths lie above the limit for each sensor, by a factor of
-$\input{tables/resolution_measured_over_limit_mc.tex}\unskip$ for the best one. The width expected from
-the measured noise accounts for part of the difference. The authors attribute the rest mainly to energy
-that leaves the sensor as athermal phonons, which a model with one thermal body does not contain.
+measured widths exceed the proved bound, $\xi=1$, by factors of
+$\input{tables/resolution_ratio_proved_mc.tex}\unskip$,
+$\input{tables/resolution_ratio_proved_m.tex}\unskip$ and
+$\input{tables/resolution_ratio_proved_s.tex}\unskip$ for MC, M and S. They exceed the value at
+$\xi=1+2\beta$, which is not formalized, by factors of
+$\input{tables/resolution_ratio_beta_mc.tex}\unskip$,
+$\input{tables/resolution_ratio_beta_m.tex}\unskip$ and
+$\input{tables/resolution_ratio_beta_s.tex}\unskip$. The width expected from
+the measured noise accounts for part of the difference. The authors identify the loss of athermal phonons
+as the likely main cause of the rest, which a model with one thermal body does not contain.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/d12_fig4_energy_resolution.png}
+\caption{The energy-resolution limit on one curve. The vertical axis is
+$\sigma_E/\sqrt{4k_BT^2C}$, for which the limit is $[x(\gamma+x)]^{1/4}$ with
+$x=\xi/(\alpha\mathcal{L})$ (line, at the mean $\gamma$ of the three sensors). Points are the widths
+of~\cite{Swordy2026} in Table~\ref{tab:resolution}, placed at $\xi=1+2\beta$: from the measured noise
+(squares) and measured with photons (diamonds).}
+\label{fig:resolution}
+\end{figure}
 
 \begin{table}[t]
 \caption{Full width at half maximum of the energy resolution, in meV, for the sensors
@@ -614,39 +632,6 @@ width they compute from the measured noise, and ``Pulses'' the width measured wi
 \input{tables/energy_resolution.tex}
 \end{ruledtabular}
 \end{table}
-
-\section{Two-level control}
-\label{sec:control}
-
-\subsection{The rotating-wave reduction as an inequality}
-
-This section bounds the error of the rotating-wave approximation. It is independent of the detector
-chain: none of the ceilings of Section~\ref{sec:composite} uses it.
-\thm{interactionHamiltonian\_decomp} splits the interaction-picture Hamiltonian exactly into a
-co-rotating part and a counter-rotating remainder, and \thm{bsAntiderivative\_norm\_le} bounds the
-integral of the remainder by $2(\Omega/\omega)(|a|+|b|+|c|+|d|)$, with $\Omega$ the drive amplitude,
-$\omega$ its frequency and $a,b,c,d$ the Pauli components of the drive operator.
-\thm{rwa\_propagator\_difference\_bound\_physical} converts this into a bound on the difference between
-the exact and rotating-wave propagators that is first order in $\Omega/\omega$ and grows linearly with
-the duration. The rotating-wave propagator solves its own equation (\thm{rwaPropagator\_ode},
-uniquely by \thm{rwaPropagator\_unique}), using the identity \thm{rwaGenerator\_sq}.
-
-Two limits apply. The theorem takes as hypotheses upper bounds on the norms of the two propagators and the two
-generators, and its instances with those bounds discharged, \thm{diagonal\_drive\_propagator\_bound} among
-them, have a purely longitudinal drive ($b=c=0$). For the transverse drive that the
-approximation is normally used for, the norm bounds are left to the user. And the statement is an
-upper bound, not a proof that the propagators differ: for a longitudinal drive the exact factorization
-\thm{diagonalExactPropagator\_factor} shows that they coincide at $t=2\pi/\omega$.
-
-The norm in these bounds is the $\ell^\infty$ operator norm. It is not unitarily invariant:
-\thm{norm\_rwaPropagator\_quarter\_turn} computes the value $\sqrt{2}$ for the rotating-wave
-propagator at $t=\pi/(2\Omega)$, so the propagator bounds cannot be taken to be $1$.
-
-Calibration algebra (\thm{calibrated\_duration\_transverse}, \thm{rwaAxisPhasor},
-\thm{envelope\_phase\_alignment}) and Kramers degeneracy (\thm{kramers\_degeneracy}) complete the
-layer. By \thm{trace\_blind\_to\_rotation\_direction} the trace
-does not distinguish rotation direction, so a trace-only calibration check cannot detect a sign
-error.
 
 \section{Composite readout ceilings}
 \label{sec:composite}
@@ -701,7 +686,10 @@ $Q(1) = \input{tables/gaussian_q_one.tex}\unskip$. The composites with relaxatio
 $22/25$ (\thm{relaxation\_filtered\_ceiling\_bites},
 \thm{relaxation\_detector\_chain\_ceiling\_bites}); their proofs keep only the detection branch, so
 the number is not improved by the composition, although for
-$t/T_1 > \input{tables/relaxation_crossover.tex}\unskip$ the relaxation branch is the larger one.
+$x=t/T_1 > \input{tables/relaxation_crossover_exact.tex}\unskip$ the relaxation floor
+$\tfrac12(1-e^{-x})$ is the larger one. The theorems use that floor in the weaker form
+$\tfrac12\,x/(1+x)$, for which the crossover is at
+$x=\input{tables/relaxation_crossover.tex}\unskip$.
 
 These theorems take the value of the budget as a hypothesis, along with the noise and readout
 hypotheses, so by themselves they do not show that the hypotheses can hold together. That is a
@@ -745,8 +733,6 @@ readout whose composed white PSD dominates the phonon PSD obeys the phonon floor
 remove the floor set by the phonon channel, at $\gamma=1$. The corresponding statement at general
 $\gamma$ is \thm{phonon\_error\_floor\_gamma}.
 
-\figuredeferred{fig:d12-composite-ceiling}{the end-to-end assignment-fidelity ceiling composing relaxation, thermal, photon-budget and detector floors; the composition has no numerical instance for a published device}
-
 \section{Scope and prior art}
 \label{sec:scope}
 
@@ -774,10 +760,10 @@ figure of merit for a material, neither of which is a bandwidth bound for a filt
 thermal circuit.
 
 \paragraph{What we claim.} The contribution is the formal electrothermal model with its two
-Johnson-noise sources, and the composed chain from detector parameters to an assignment-fidelity
-ceiling, each with explicit hypotheses. The search of Mathlib and PhysLib at the pinned revisions
-found no bolometer or electrothermal model, no noise-equivalent power or bandwidth, no matched filter,
-no photon-counting error probabilities, and no rotating-wave bound. We make no claim of priority. In
+Johnson-noise sources, the formal proof of the classical energy-resolution limit within it, and the
+composed chain from detector parameters to an assignment-fidelity ceiling, each with explicit hypotheses. The search of Mathlib and PhysLib at the pinned revisions
+found no bolometer or electrothermal model, no noise-equivalent power or bandwidth, no matched filter
+and no photon-counting error probabilities. We make no claim of priority. In
 particular, statistical testing is under active formalization in Lean outside Mathlib: the
 maintainers of \textsc{TestingLowerBounds} report that its code has moved to a library named
 Statlib~\cite{LuccioliDegenne2024}. We did not survey Statlib, the Isabelle Archive of Formal Proofs
@@ -789,7 +775,9 @@ or the Coq \texttt{infotheo} library, and we assert no absence there.
 \thm{IsShotFilteredMoments}, \thm{IsThermalFluctuationLimited},
 \thm{IsThermalFluctuationLimitedGamma}, \thm{SolvesHeatBalance}, \thm{SolvesDrivenBalance},
 \thm{SolvesSinusoidalBalance}, \thm{SolvesCoupledNoiseBalance} and \thm{SolvesHarmonicBalance}, together with
-\thm{PerturbationsDecay}, which is the conclusion of \thm{etf\_stable\_iff}. The composites with
+\thm{PerturbationsDecay}, which is the conclusion of \thm{etf\_stable\_iff}. The definitions
+\thm{coloredSignal} and \thm{coloredVariance} likewise contain the spectral representation of the
+filter output. The composites with
 relaxation add the hypothesis $1-e^{-t/T_1}\le e_1$ discussed in Section~\ref{sec:composite}.
 
 The two most substantial are \thm{IsWhiteFilteredVariance}, in whose \emph{definition} the Parseval step and
@@ -834,7 +822,7 @@ switch applied consistently to noise density and bandwidth cancels.
 For the energy of a single photon the white-noise assumption can be dropped, and the resulting limit can
 be evaluated from published device parameters. The measured widths of three optical sensors lie above it.
 Two effects outside the model would tighten the comparison: the loss of energy to athermal phonons, and
-the noise of the load and the amplifier.
+amplifier noise. For the quoted shunt resistance the load noise is negligible.
 
 \begin{acknowledgments}
 Formalization was carried out in \Lean{} against Mathlib and PhysLib. We thank the Mathlib and

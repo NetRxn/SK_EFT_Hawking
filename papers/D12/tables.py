@@ -195,6 +195,11 @@ SCALARS = {
                        'exceeds the detection term, to four places.',
         'value': lambda: _relaxation_crossover(4),
     },
+    'relaxation_crossover_exact': {
+        'description': 'D12: x = t/T_1 at which (1 - exp(-x))/2 = Q(1), the crossover '
+                       'of the relaxation floor in its exponential form.',
+        'value': lambda: _fmt(-math.log(1.0 - 2.0 * gaussian_q(1.0)), 3),
+    },
     'relaxation_crossover_precise': {
         'description': 'D12 §4: the same crossover x = 2Q(1)/(1-2Q(1)) to five '
                        'places.',
@@ -288,14 +293,19 @@ def _resolution_rows() -> list[dict[str, str]]:
     } for name, d in OPTICAL_TES_DEVICES.items()]
 
 
-SCALARS['resolution_measured_over_limit_mc'] = {
-    'description': 'D12: measured width of sensor MC over the computed limit with '
-                   'Johnson factor 1 + 2 beta.',
-    'value': lambda: _fmt(
-        OPTICAL_TES_DEVICES['MC']['fwhm_measured']
-        / _fwhm_mev(OPTICAL_TES_DEVICES['MC'],
-                    1.0 + 2.0 * OPTICAL_TES_DEVICES['MC']['beta']), 1),
-}
+def _ratio(name: str, with_beta: bool) -> str:
+    d = OPTICAL_TES_DEVICES[name]
+    xi = 1.0 + 2.0 * d['beta'] if with_beta else 1.0
+    return _fmt(d['fwhm_measured'] / _fwhm_mev(d, xi), 1)
+
+
+for _name in OPTICAL_TES_DEVICES:
+    for _tag, _beta in (('proved', False), ('beta', True)):
+        SCALARS[f'resolution_ratio_{_tag}_{_name.lower()}'] = {
+            'description': f'D12: measured width of sensor {_name} over the limit at '
+                           + ('xi = 1 + 2 beta.' if _beta else 'xi = 1.'),
+            'value': lambda n=_name, b=_beta: _ratio(n, b),
+        }
 
 TABLES = {
     'energy_resolution': {
