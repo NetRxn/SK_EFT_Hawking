@@ -4278,6 +4278,7 @@ import SKEFTHawking.FiniteStrategySchedule
 import SKEFTHawking.FiniteQubitPauliStrategy
 import SKEFTHawking.FiniteKMSCompression
 import SKEFTHawking.FiniteQubitPauliCompression
+import SKEFTHawking.FiniteStrategyAppended
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
