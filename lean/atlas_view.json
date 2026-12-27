@@ -270994,8 +270994,8 @@
       "id": "hyp:H_MixedChannelZ16Cancels",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "STATED",
-      "tier": "external_boundary",
-      "eliminability": "hard",
+      "tier": "local",
+      "eliminability": "algebraic",
       "module": "HiddenSectorMixedCharge",
       "is_apex": false,
       "frontier_impact": 0,
@@ -271796,8 +271796,8 @@
       "id": "hyp:H_MixedChannelZ16Cancels",
       "frontier_impact": 0,
       "status": "STATED",
-      "tier": "external_boundary",
-      "eliminability": "hard",
+      "tier": "local",
+      "eliminability": "algebraic",
       "is_apex": false
     },
     {
@@ -277946,14 +277946,13 @@
       ]
     },
     "external_boundary": {
-      "open_count": 14,
+      "open_count": 13,
       "total_impact": 23,
       "apex_count": 0,
       "node_ids": [
         "hyp:H_CasiniHuerta_Bound_Valid",
         "hyp:H_HorizonBoundaryCondition",
         "hyp:H_KLRS_SM_Crossover",
-        "hyp:H_MixedChannelZ16Cancels",
         "hyp:H_RT_Formula_Valid",
         "hyp:H_RegimePartition",
         "hyp:H_Sakharov",
@@ -277975,7 +277974,7 @@
       ]
     },
     "local": {
-      "open_count": 6,
+      "open_count": 7,
       "total_impact": 0,
       "apex_count": 0,
       "node_ids": [
@@ -277984,6 +277983,7 @@
         "hyp:H_CFZ2_sq_e",
         "hyp:H_DecouplingBoundDim6",
         "hyp:H_HSCovariantBosonisation",
+        "hyp:H_MixedChannelZ16Cancels",
         "hyp:IsCurveTheoreticPenroseHypothesis"
       ]
     }
@@ -278008,9 +278008,9 @@
     },
     "by_tier": {
       "discharge_future": 15,
-      "external_boundary": 14,
+      "external_boundary": 13,
       "headline": 1,
-      "local": 6
+      "local": 7
     }
   }
 }
