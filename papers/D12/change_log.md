@@ -30,3 +30,21 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
   stated for each range of loop gain: down for ℒ > 2 or ℒ < 0, up for 0 < ℒ < 2, no change for the
   phonon-only floor. No printed numeral changes: the 22/25 and 1/2 ceilings are conditional on the
   matched budget. Citations deHaan2025 and DeLucia2024 added. Stage 9, 10 and 13 redo required.
+
+- 2026-12-27 — **REVISION** Source, scope and claim corrections on top of PR 537 (issues 426, 528, 529).
+  - Sources. Loop gain now cites Irwin--Hilton Eq. (13), read in full. The link factor cites McCammon Eqs. (18)--(19) and Irwin--Hilton Eq. (93) and the text after Eq. (70). Load and detector Johnson noise cite Irwin--Hilton Eqs. (90) and (92). The discussion of how Mather's 30% figure is to be read is removed. The TestingLowerBounds paragraph states what its documentation contains.
+  - Library statements moved to Lean v4.36.0, Mathlib fc4f59e5, PhysLib 75b21373. Mathlib's total-variation distance and Bayes-risk data processing are listed as present. No priority claim remains; Statlib, the Isabelle AFP and infotheo are named as not surveyed.
+  - Abstract and text no longer say that published criteria are wrong. The matched-filter equality condition is a strictly positive multiple of the template.
+  - The bright-baseline example states its false-alarm rate (99.3%) and average error (0.497).
+  - Gordon and Birnbaum tail bounds are attributed separately (Duembgen, arXiv:1012.2063).
+  - Electrothermal scope: the noise results use the model without inductance; low-frequency noise values; undefined input-referred noise at zero loop gain.
+  - Each composed floor is listed with the Johnson sources it contains.
+  - The relaxation hypothesis is stated and restricted to time before signal is recorded, with the 88 ns readout of Walter et al. as the example that violates the other reading.
+  - The rotating-wave section states that its norm constants are caller-supplied for a transverse drive, that it is an upper bound only, and that no ceiling uses it.
+  - Budget-2 theorems are no longer described as showing that their hypotheses can hold.
+  - Citations removed: Irwin1995, DeLucia2024, Kailath1967, LeCam1986, Gabor1946, BlochSiegert1940. Added: McCammon2005, Tsang2021, Duembgen2010, Tsujino2010, Walter2017, Gambetta2007.
+  - Open: Tsang2021, Duembgen2010, Tsujino2010 and WangRenner2012 are not yet in `CITATION_REGISTRY` and have no filed source; figures 1--3 need regenerated labels; new decimals in the text are typed by hand and need generated tables.
+  - Photon counting: the miss bound at a given false-alarm probability, its attainment and the relative-entropy bound are now cited as theorems (`Detection/PoissonFalseAlarm`); the abstract and conclusion state the bound that holds, not only the one that fails.
+  - Electrothermal: floors at general link factor and the attainment theorem (`Electrothermal/GeneralLinkFloors`) show that the hypotheses hold together and that the floor is attained. Needs PR 583.
+  - Citation added: WangRenner2012.
+  - Stability with inductance, series resistance and current sensitivity is now a theorem (`Electrothermal/InductiveStability`).

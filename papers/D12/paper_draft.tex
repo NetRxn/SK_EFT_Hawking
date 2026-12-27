@@ -1,13 +1,5 @@
-% Class option: `prx`, NOT `prxquantum`. revtex4-2 as shipped in TeX Live 2026 has no
-% PRX Quantum substyle and silently drops `prxquantum` as an unused global option
-% ("Unused global option(s): [prxquantum]"; `prx`/`prb`/`prl` produce no such warning).
-% ⚠️ CORRECTION 2026-07-31 (D12 round-9): the first version of this note claimed the drop
-% meant "every page count and Overfull reading was against the wrong configuration". That
-% was wrong, and I asserted it without compiling both. Compiling both gives IDENTICAL
-% extracted text (same md5), 10 pages and 0 Overfull either way — `aps4-2.rtx` defines
-% `\rtx@apsprx` as a no-op, so no Stage-9 measurement was invalidated. `prx` is used here
-% because it is what revtex actually recognises for a PRX-family target; the final PRX
-% Quantum submission must still be re-measured against the journal's own class.
+% Class option: `prx`. revtex4-2 as shipped in TeX Live 2026 has no PRX Quantum substyle
+% and ignores `prxquantum`. Re-measure layout against the journal's own class before submission.
 \documentclass[aps,prx,reprint,nofootinbib,superscriptaddress]{revtex4-2}
 
 \usepackage{graphicx}
@@ -15,16 +7,10 @@
 \usepackage{amsmath, amssymb}
 \usepackage{booktabs}
 
-%% Bundle target: D12 (tier 1, journal PRX Quantum | Quantum | Phys. Rev. Applied)
-%% Sources: Phases 6EA (discrimination floors) + 6EB (filtered-readout floors)
-%%          + 6EC (electrothermal) + 6EE (control + composite ceilings).
-%% Novelty backing: papers/D12/prior_art_novelty.md (research-scout 2026-07-30).
-%% ⛔ TWO BLOCKING PRE-SUBMISSION PRIOR-ART CHECKS — see prior_art_novelty.md §3.
-%% Provenance of typeset names: \thm{} = a live declaration in lean/SKEFTHawking/;
-%% \mthm{} = a live Mathlib declaration at our pin (NOT ours). Corrected 2026-08-01:
-%% this line previously claimed ALL names were project-local, which was false for the
-%% four Mathlib names cited in the scope section.
-%% Counting convention: source-authored declarations (NOT lean_deps.json).
+%% Target: PRX Quantum | Quantum | Phys. Rev. Applied.
+%% Prior-art record: papers/D12/prior_art_novelty.md.
+%% \thm{} = a live declaration in lean/SKEFTHawking/; \mthm{} = a live Mathlib declaration
+%% at the pinned revision, not one of ours.
 
 %% Long Lean names are unbreakable \texttt{} tokens and overflow a revtex
 %% two-column measure. Make the underscore a legal breakpoint so they wrap
@@ -46,32 +32,26 @@ From Photon Statistics to Composite Fidelity Ceilings}
 \author{John Roehm}
 
 \begin{abstract}
-Every physical readout chain is bounded twice over: by floors no decision rule can beat,
-and by ceilings no filter can exceed. We prove both, machine-checked in \Lean{} against
-Mathlib, for photon-counting and bolometric detection, and in the course of it show
-that three criteria in current use are wrong.
-
-The folklore photon-counting miss floor $e^{-N_{\rm diff}}$ fails in two opposite
-directions: it is false-strict against a realizable counter, and exponentially fail-open
-when used as an average-error screen. A magnitude-only electrothermal stability criterion
-is unsound; stability is instead an exact dichotomy in the loop gain. And the sign-free
-characterization of matched-filter saturation is false: equality holds iff the filter
-agrees almost everywhere with its own DC average times the boxcar, a multiple that must be
-nonzero but need not be positive.
-
-The floors that survive are distribution-free. For Poisson discrimination we prove a
-Le Cam/Bhattacharyya average-error floor valid for every randomized count rule, with no
-false-alarm constraint and no likelihood-ratio assumption, together with the zero-false-alarm
-dark-baseline optimum. For Gaussian readout we prove a separation-budget floor uniform over
-threshold placement, sandwiched by Chernoff, Mills and Birnbaum--Feller tails. On the filter
-side, realizability forces $\mathrm{ENBW}\cdot T \ge 1/2$, sharp as a least element, and
-matched filtering is optimal as a greatest element. For two-level control the rotating-wave
-reduction is an inequality with an explicit remainder at Bloch--Siegert scale, never an
-equality, which propagates to end-to-end assignment-fidelity ceilings.
-
-All results are unconditional given their stated hypotheses and carry no project-local
-axioms. Section~\ref{sec:scope} states what we do not claim, including two results whose
-relationship to existing Mathlib developments is a sharpening rather than a first.
+We give machine-checked error budgets for two kinds of readout: photon counting, and a voltage-biased
+bolometer with electrothermal feedback followed by a linear filter and a threshold decision. Every
+step is a theorem in \Lean{} with its hypotheses explicit, and each budget ends in an upper bound on
+assignment fidelity. For two Poisson count distributions the average error is at least
+$\tfrac14 e^{-(\sqrt{N_a}-\sqrt{N_b})^2}$ for every randomized count rule. For two Gaussians of equal
+width it is at least $Q(\Delta\mu/2\sigma)$ for every threshold, attained at the midpoint. A filter of
+duration $T$ has noise bandwidth satisfying $\mathrm{ENBW}\cdot T\ge 1/2$, and the signed filtered
+signal-to-noise ratio reaches its maximum exactly for strictly positive multiples of the template.
+The bolometer model has one thermal body. Under ideal voltage bias a bias point is stable exactly when
+the signed loop gain satisfies $\mathcal{L}>-1$; with inductance, series resistance and a
+current-dependent resistance, stability is equivalent to two explicit inequalities. The
+detector's own Johnson noise and that of a series load are derived from one circuit and heat-balance
+pair. Referred to the input, the first needs no feedback correction and vanishes at strong feedback,
+while the second carries the factor $|1-\mathcal{L}|$ and does not vanish.
+We also mark where three simple formulas stop applying: for photon counting over a bright
+baseline, the miss probability is bounded by $e^{-(N_a-N_b)}$ only after multiplication by the
+probability of rejecting background correctly, stability cannot
+be read from $|\mathcal{L}|$, and matched-filter optimality of a signed ratio needs a positive
+multiple. The mathematics of the individual bounds is classical; what is offered is their exact
+hypotheses and their composition.
 \end{abstract}
 
 \maketitle
@@ -81,14 +61,13 @@ relationship to existing Mathlib developments is a sharpening rather than a firs
 
 A single-shot measurement of a quantum system is the end of a physical chain: photons arrive and are
 counted, a current is filtered, a thermal circuit responds, and a threshold is applied. Each stage
-imposes a floor on the achievable error, and the floors compose. The engineering literature contains
-these floors in abundance, but often as folklore, with conventions left implicit and validity
-conditions unstated, and occasionally in forms that are simply wrong.
+imposes a floor on the achievable error, and the floors compose. The formulas for these floors are
+standard, but they are spread over several literatures, each with its own conventions for
+one-sided spectra, bandwidth and loop gain, and a composed budget inherits every mismatch.
 
-This paper reports a formalization of that stack, machine-checked to the logical kernel. Our aim is
-not to derive new detector physics but to establish an unambiguous reference layer: statements whose
-hypotheses are explicit, whose conventions are pinned, and whose failure modes are exhibited rather
-than assumed away.
+This paper formalizes that chain in \Lean{}. We do not derive new detector physics. The aim is a
+reference in which each hypothesis is explicit, each convention is fixed, and the point at which a
+formula stops applying is shown by an example.
 
 \paragraph{Where this sits.} These floors are the layer \emph{beneath} the channel- and
 device-level envelopes of quantum-network certification: those envelopes take a detector's error as
@@ -99,42 +78,32 @@ Section~\ref{sec:filter} treats the filtered-readout layer, where realizability 
 noise-equivalent bandwidth from below. Section~\ref{sec:etf} treats the electrothermal layer, where
 a voltage-biased bolometer's feedback loop sets both its stability and its responsivity.
 Section~\ref{sec:control} treats two-level control, where the rotating-wave reduction is an
-inequality rather than an equality. Section~\ref{sec:composite} composes them: a single chain of
+inequality with an explicit remainder; that section stands apart from the detector chain, and no
+ceiling below uses it. Section~\ref{sec:composite} composes the others: a single chain of
 inequalities carrying an electrothermal power spectral density through a matched-filter budget and
 out to a threshold error floor.
 
-The two layers we regard as the paper's principal new content are the electrothermal one, which to
-our knowledge is the first formalization of an electrothermal device model in any proof assistant,
-and the composite ceilings that assemble the chain end to end. The discrimination floors of
-Section~\ref{sec:poisson} are the most classical material here, and Section~\ref{sec:scope} is
-correspondingly careful about what is and is not new about them.
+The parts we regard as the paper's content are the electrothermal model of Section~\ref{sec:etf},
+including the separation of the two Johnson-noise sources in the bias circuit, and the composed
+ceilings of Section~\ref{sec:composite}. The discrimination floors of Section~\ref{sec:poisson} and
+the filter bounds of Section~\ref{sec:filter} are classical.
 
-\paragraph{Scope, stated up front.} Section~\ref{sec:scope} sets out what we do \emph{not} claim.
-Two items matter most. First, the Poisson average-error floor of
-Section~\ref{sec:poisson} is the classical Le Cam two-point bound instantiated at Poisson: it
-follows from the equal-prior identity $P_e = \tfrac{1}{2}(1 - \mathrm{TV})$, the Fuchs--van de
-Graaf inequality $\mathrm{TV} \le \sqrt{1-\rho^2}$, and the closed form
-$\rho(\mathrm{Poi}(a),\mathrm{Poi}(b)) = e^{-(\sqrt{a}-\sqrt{b})^2/2}$~\cite{FuchsvandeGraaf1999}.
-What is ours is the kernel-verified statement and its framing (distribution-free over randomized count rules, with no false-alarm constraint and no likelihood-ratio assumption), not the inequality. Second, our Gaussian Chernoff bound is a factor-two sharpening of a sub-Gaussian bound
-already in Mathlib, not a first kernel-checked Chernoff bound, and the quantum hypothesis-testing
-machinery this work sits beside is already formalized elsewhere.
+\paragraph{What is classical.} The Poisson average-error floor follows from the equal-prior identity
+$P_e = \tfrac{1}{2}(1 - \mathrm{TV})$ and the inequality $\mathrm{TV} \le \sqrt{1-\rho^2}$, which
+are Eqs.~(42) and~(43) of~\cite{FuchsvandeGraaf1999}, together with the closed form
+$\rho(\mathrm{Poi}(a),\mathrm{Poi}(b)) = e^{-(\sqrt{a}-\sqrt{b})^2/2}$, which is Eq.~(3.13)
+of~\cite{Tsang2021} at $s=1/2$. The Gaussian tail bounds are due to Gordon, and a stronger lower
+bound is due to Birnbaum~\cite{Duembgen2010}. We claim the formal statements and their composition,
+not these inequalities. Section~\ref{sec:scope} states the scope in full.
 
-\paragraph{Substrate summary.} Thirteen root-imported modules. Kernel purity was verified from the
-project's extracted axiom closures for \emph{every} declaration in all thirteen modules (not from spot checks), with no project-local axioms and the core axiom set exactly
-$\{\texttt{propext},\allowbreak \texttt{Classical.choice},\allowbreak \texttt{Quot.sound}\}$. There
-are no \texttt{sorry}, no \texttt{native\_decide}, and no \texttt{maxHeartbeats} directives. All
-statements about library contents in this paper (including every negative one in Section~\ref{sec:scope}) are scoped to Lean toolchain \texttt{v4.32.0}, Mathlib revision
-\texttt{81a5d257} and PhysLib revision \texttt{c4843367}, and were established by direct inspection
-of those checkouts rather than from documentation.
+\paragraph{Formal development.} No declaration in the modules reported here uses \texttt{sorry},
+\texttt{native\_decide} or a project-local axiom; the axioms that appear are among
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Statements about
+library contents refer to Lean toolchain \texttt{v4.36.0}, Mathlib revision
+\texttt{fc4f59e5} and PhysLib revision \texttt{75b21373}, and were checked by text search of those
+sources. PhysLib enters only through imports: no theorem here uses a PhysLib result.
 
-\paragraph{A scoping note on PhysLib.} We build against Mathlib and PhysLib, but we should be precise
-about the second: PhysLib enters this development through the \emph{import closure} of the
-composite-ceiling layer, not because any D12 theorem consumes a PhysLib result. The quantum
-machinery our ceilings touch (the POVM and Helstrom bounds of Section~\ref{sec:poisson}) is the
-project's own network-certification substrate. This matters because Section~\ref{sec:scope}
-disclaims novelty against precisely the PhysLib results we do not use.
-
-\section{The two-layer posture and rational-enclosure certification}
+\section{What is proved and what is assumed}
 \label{sec:posture}
 
 Every result below is stated under one discipline, and it is worth setting out before any physics.
@@ -154,9 +123,8 @@ can be, one hypothesis at a time.
 \paragraph{Certification without floating point.} Numerical content is certified by rational
 enclosure. Where a bound must be evaluated at a device operating point, we bracket the transcendental
 parts by rationals and discharge the comparison by \texttt{norm\_num}, so the certificate is exact
-and kernel-checkable rather than the output of a floating-point evaluation. The same technique
-supplies non-vacuity: each ceiling in \S\ref{sec:composite} carries witnesses on both sides,
-establishing that the hypotheses are satisfiable and that the bound is not attained trivially.
+and kernel-checkable rather than the output of a floating-point evaluation. The numerical ceilings
+of \S\ref{sec:composite} are obtained this way at stated values of the matched budget.
 
 \section{Poisson discrimination floors}
 \label{sec:poisson}
@@ -169,13 +137,13 @@ error branches are \thm{falseAlarm} and \thm{missProb}, both as \texttt{tsum}s a
 measure. Working on the measure carrier rather than a deprecated density is deliberate: every
 statement is phrased through \thm{hasSum\_poissonMeasureReal}.
 
-The Bhattacharyya coefficient~\cite{Kailath1967} \thm{affinity} obeys a data-processing inequality
+The Bhattacharyya coefficient \thm{affinity} obeys a data-processing inequality
 (\thm{affinity\_le\_binaryAffinity}): any randomized rule collapses the experiment to two outcomes,
 and the affinity cannot decrease. Combining it with the two-outcome arithmetic-geometric bound
-\thm{binaryAffinity\_sq\_le\_two\_mul\_add} yields the general Le Cam two-point floor~\cite{LeCam1986}
+\thm{binaryAffinity\_sq\_le\_two\_mul\_add} yields a two-point floor, often named after Le Cam, that holds for any two count distributions:
 \thm{avgError\_ge\_affinity\_sq}. For the Poisson family the coefficient has a closed form,
 \thm{poissonBhattacharyya\_hasSum}, needing no positivity hypothesis, and the two combine into the
-headline bound
+bound
 \begin{equation}
 P_e \;\ge\; \tfrac{1}{4}\exp\!\big(-(\sqrt{N_a}-\sqrt{N_b})^2\big),
 \label{eq:lecam}
@@ -186,107 +154,136 @@ structure. The quantifier is non-vacuous: \thm{isCountRule\_thresholdRule} confi
 deterministic threshold counter is admissible.
 
 Two companions calibrate it. \thm{poisson\_avgError\_equalRates\_eq\_half} shows that at coincident
-rates the average error is \emph{exactly} $1/2$ for every admissible rule, which measures the factor-2
-slack in the Le Cam constant. And \thm{poisson\_darkBaseline\_miss\_floor} gives the one regime in
-which a bare exponential is exact: against a dark baseline with zero false alarm, the miss
-probability is at least $e^{-N_a}$, attained by the unit-threshold rule
-(\thm{poisson\_darkBaseline\_miss\_optimum}). The zero-false-alarm hypothesis is not decorative: \thm{darkBaseline\_zeroFalseAlarm\_load\_bearing} exhibits a rule that beats the floor without it.
+rates the average error is exactly $1/2$ for every admissible rule, while Eq.~\eqref{eq:lecam} gives
+$1/4$. The inequality of~\cite{FuchsvandeGraaf1999} used directly, without the final arithmetic step,
+gives the stronger floor $\tfrac12\bigl(1-\sqrt{1-\rho^2}\bigr)$, which is exact there; the
+formal development proves only the weaker form. For a dark baseline,
+\thm{poisson\_darkBaseline\_miss\_floor} shows that a rule with zero false-alarm probability misses with
+probability at least $e^{-N_a}$, and the unit-threshold counter attains this
+(\thm{poisson\_darkBaseline\_miss\_optimum}). The zero-false-alarm hypothesis cannot be dropped
+(\thm{darkBaseline\_zeroFalseAlarm\_load\_bearing}).
 
-\subsection{The folklore floor fails in two directions}
+\subsection{Scope of the vacuum-baseline exponential}
 
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/d12_fig1_poisson_floor_vs_folklore.png}
-\caption{Both failure directions. \textbf{(A)} False-strict as a miss bound: the realizable
-unit-threshold counter misses with probability $e^{-N_a}$, strictly \emph{below} the folklore value,
-undershooting it by the factor $e^{N_b}$: certified at $148\times$ for $(N_b,N_a) = (5,10)$.
-\textbf{(B)} Fail-open as an average-error screen: beyond the crossover at
-$N_a = \protect\input{tables/folklore_fail_open_crossover.tex}\protect\unskip$ (at $N_b = 50$) the
-folklore value falls \emph{below} the true Le Cam floor of Eq.~\eqref{eq:lecam}, so a screen built
-on it admits configurations the true floor forbids (shaded). Below that crossover the folklore form
-is merely conservative, which is \emph{not} direction (A). \textbf{(C)} The exact exponent gap
+\caption{The expression $e^{-(N_a-N_b)}$ (dashed; labelled ``folklore'' in the legend) against two
+error quantities. \textbf{(A)} The unit-threshold counter misses with probability $e^{-N_a}$, below
+the expression by the factor $e^{N_b}$, certified at $148\times$ for $(N_b,N_a) = (5,10)$. At
+$N_b=5$ this counter also fires on more than $99\,\%$ of background-only windows, so the panel shows
+what happens when the false-alarm rate is left free, not a useful operating point.
+\textbf{(B)} As an average-error floor at $N_b=50$: beyond the crossover at
+$N_a = \protect\input{tables/folklore_fail_open_crossover.tex}\protect\unskip$ the
+expression lies below the proved floor of Eq.~\eqref{eq:lecam}, so a screen built on it admits
+configurations that floor forbids (shaded). \textbf{(C)} The exponent gap
 $2\sqrt{N_b}(\sqrt{N_a}-\sqrt{N_b})$ of \thm{folkloreGap\_split}, with the $\log 4$ threshold and
-the certified witness at $(N_b,N_a) = (50,60)$.}
+the certified point $(N_b,N_a) = (50,60)$.}
 \label{fig:folklore}
 \end{figure*}
 
-A widely repeated rule of thumb states the photon-counting miss floor as $e^{-N_{\rm diff}}$ with
-$N_{\rm diff} = N_a - N_b$. We prove it wrong twice over, in senses that are genuinely distinct.
+For on-off keying against vacuum, a counter that reports a signal on any click has average error
+$\tfrac12 e^{-|\alpha|^2}$ at equal priors (Eq.~(1) of~\cite{Tsujino2010}): its false-alarm
+probability is zero and its miss probability is $e^{-N_a}$. This does not extend to a bright baseline
+$N_b>0$ by putting the difference $N_a-N_b$ in the exponent. We are not aware of a published source
+that makes this substitution; we record how it fails because the two failures have opposite signs.
+Identifiers containing \texttt{folklore} name the expression $e^{-(N_a-N_b)}$ and nothing more.
 
-\paragraph{False-strict as a miss bound.} \thm{folklore\_miss\_floor\_false} states that for
-\emph{every} bright baseline $N_b > 0$ and every $N_a$, the ideal unit-threshold counter misses
-strictly less often than the folklore value. That counter is admissible, so this is not an artefact
-of an exotic rule: it undershoots by the factor $e^{N_b}$. The quantitative form
-\thm{folklore\_missFloor\_beaten\_148fold} certifies a factor of $148$ at the operating point
-$(N_b,N_a) = (5,10)$, against the true
-$e^5 = \input{tables/folklore_undershoot_exact.tex}\unskip\ldots$ The correct constrained statement is
-\thm{poisson\_darkBaseline\_miss\_floor}, which the folklore form omits the hypothesis of.
+\paragraph{As a miss bound with no false-alarm constraint.} \thm{folklore\_miss\_floor\_false} states
+that for every $N_b > 0$ and every $N_a$ the unit-threshold counter misses with probability strictly
+below $e^{-(N_a-N_b)}$. The factor is $e^{N_b}$, and \thm{folklore\_missFloor\_beaten\_148fold}
+certifies $148$ at $(N_b,N_a) = (5,10)$, where
+$e^5 = \input{tables/folklore_undershoot_exact.tex}\unskip\ldots$ The counter pays for this in false
+alarms. It fires on background alone with probability $1-e^{-N_b}$, so the factor $e^{N_b}$ is the
+reciprocal of its probability of staying silent; at $N_b=5$ it fires on $99.3\,\%$ of
+background-only windows and its average error is $0.497$. The theorem therefore shows that a miss
+bound must state its false-alarm constraint, not that such a counter is a good detector. The next paragraph gives the
+bound with the constraint kept.
 
-\paragraph{Exponentially fail-open as an average-error screen.} The algebraic core is an identity,
-\thm{folkloreGap\_split}:
+\paragraph{As a miss bound at a given false-alarm probability.} Let $\alpha$ be the false-alarm
+probability of a count rule. If $N_b\le N_a$, then
 \begin{equation}
-(N_a - N_b) - (\sqrt{N_a}-\sqrt{N_b})^2 \;=\; 2\sqrt{N_b}\,(\sqrt{N_a}-\sqrt{N_b}),
+P(\text{miss}) \;\ge\; (1-\alpha)\,e^{-(N_a-N_b)}
+\label{eq:ratio}
 \end{equation}
-so the Le Cam exponent beats the folklore exponent by exactly twice the baseline amplitude times the
-amplitude separation. \thm{folklore\_avgFloor\_unsound\_of\_bright} then characterizes the failure:
-whenever that gap exceeds $\log 4$, the \emph{true} floor strictly \emph{exceeds} the folklore value,
-so a screen built on the folklore form admits configurations the true floor forbids. At
-$(N_b,N_a) = (50,60)$ the certified ratio is over $1000$
-(\thm{folklore\_avgFloor\_unsound\_factor1000}), against a true ratio of
-$\input{tables/folklore_bright_ratio.tex}\unskip\ldots$; the
-arithmetic core is \thm{brightGap\_5060}. Fig.~\ref{fig:folklore} plots both failures.
+for every randomized count rule (\thm{poisson\_miss\_ge}). The reason is short: the likelihood ratio
+of the two distributions at count $n$ is $e^{-(N_a-N_b)}(N_a/N_b)^n$, which is smallest at $n=0$. The
+unit-threshold counter attains Eq.~\eqref{eq:ratio} for every $N_b$
+(\thm{poisson\_miss\_unit\_eq}). The vacuum-baseline expression therefore extends to a bright
+baseline with exactly one added factor, and the counter of the previous paragraph shows that this
+factor cannot be dropped.
 
-The two are not the same defect. The first says the folklore value is too large to be a miss bound;
-the second says it is too small to be an average-error screen. Which one bites depends on which
-quantity a practitioner thought they were bounding, and the folklore statement does not say.
+When false alarms are rare a second bound is usually stronger. For $N_a,N_b>0$ and $\alpha<1$, data
+processing for the relative entropy~\cite{WangRenner2012} gives
+\begin{equation}
+P(\text{miss}) \;\ge\; \exp\!\left(-\frac{D+h(\alpha)}{1-\alpha}\right),
+\label{eq:constrained}
+\end{equation}
+where $D = N_a-N_b-N_b\ln(N_a/N_b)$ and $h$ is the binary entropy in nats (\thm{poisson\_miss\_ge\_relEntropy}). For $\alpha>0$ it is at
+least as strong as Eq.~\eqref{eq:ratio} exactly when
+$\alpha\,(N_a-N_b+\ln(1/\alpha))\le N_b\ln(N_a/N_b)$ (\thm{ratio\_le\_relEntropy\_iff}). At
+$(N_b,N_a)=(5,10)$ and $\alpha=0.01$, Eq.~\eqref{eq:ratio} gives $0.0067$ and
+Eq.~\eqref{eq:constrained} gives $0.20$.
+
+\paragraph{As an average-error floor.} The identity \thm{folkloreGap\_split} is the exponential form of
+\begin{equation}
+(N_a - N_b) - (\sqrt{N_a}-\sqrt{N_b})^2 \;=\; 2\sqrt{N_b}\,(\sqrt{N_a}-\sqrt{N_b}).
+\end{equation}
+Whenever this gap exceeds $\log 4$, the floor of Eq.~\eqref{eq:lecam} strictly exceeds
+$e^{-(N_a-N_b)}$ (\thm{folklore\_avgFloor\_unsound\_of\_bright}), so a screen built on the latter
+admits configurations that are impossible for every count rule. This failure does not depend on the
+false-alarm rate. At $(N_b,N_a) = (50,60)$ the certified ratio is over $1000$
+(\thm{folklore\_avgFloor\_unsound\_factor1000}); its value is
+$\input{tables/folklore_bright_ratio.tex}\unskip\ldots$ Fig.~\ref{fig:folklore} plots both cases.
 
 \subsection{Gaussian thresholds}
 
-For a Gaussian readout we define the tail \thm{gaussianQ} project-locally (Mathlib has no error function at our pin, and while its generic \mthm{cdf} does apply to \mthm{gaussianReal} (Section~\ref{sec:scope}), it carries no Gaussian closed form and, decisively for us, no tail bound), together with the two branch errors \thm{thrErr0} and \thm{thrErr1}. The headline is the sharp separation-budget floor
-\thm{avgError\_ge\_gaussianQ\_sharp}: no threshold placement achieves an average error below
-$Q\!\left(\Delta\mu/2\sigma\right)$. The sharp constant ($Q$, not $Q/2$) comes from
-\thm{gaussianQ\_two\_le\_add}, which says the centred window carries the most Gaussian mass, and the
-optimum is attained at the midpoint (\thm{midpoint\_threshold\_symmetric}).
+For a Gaussian readout we define the upper tail \thm{gaussianQ} and the two branch errors
+\thm{thrErr0} and \thm{thrErr1} of a threshold test with common width $\sigma$. The floor
+\thm{avgError\_ge\_gaussianQ\_sharp} states that no threshold achieves an average error below
+$Q\!\left(\Delta\mu/2\sigma\right)$. The constant comes from \thm{gaussianQ\_two\_le\_add}: among
+windows of fixed width, the centred one carries the most Gaussian mass. The value is attained at the
+midpoint (\thm{midpoint\_threshold\_symmetric}).
 
-That ``probability'' is meant literally is itself a theorem: \thm{gaussianQ\_eq\_measure},
-\thm{thrErr0\_eq\_measure} and \thm{thrErr1\_eq\_measure} identify these quantities with measures of
-half-lines under Mathlib's own Gaussian, so the word is not merely a docstring gloss.
+These quantities are probabilities in Mathlib's sense: \thm{gaussianQ\_eq\_measure},
+\thm{thrErr0\_eq\_measure} and \thm{thrErr1\_eq\_measure} identify them with measures of
+half-lines under Mathlib's own Gaussian.
 
 The tail is bracketed on both sides (Fig.~\ref{fig:enbw}, right). Above:
-\thm{gaussianTail\_chernoff} for every $z \ge 0$, and \thm{gaussianTail\_mills}. Below: the sharp
-Birnbaum--Feller bound \thm{gaussianTail\_birnbaum}, at \emph{every} real $z$ with no sign
-hypothesis, and the parametric \thm{gaussianTail\_ge\_window}. Both directions rest on the shared
-moment identity \thm{gaussianPDF\_moment\_Ioi}. Rational brackets \thm{gaussianQ\_two\_le\_rational}
-and \thm{gaussianQ\_two\_ge\_rational} pin a worked value.
+\thm{gaussianTail\_chernoff} for every $z \ge 0$, and \thm{gaussianTail\_mills} for $z>0$. Below:
+\begin{equation}
+\frac{z}{1+z^2}\,\varphi(z) \;\le\; Q(z)
+\label{eq:gordon}
+\end{equation}
+(\thm{gaussianTail\_birnbaum}), and the parametric \thm{gaussianTail\_ge\_window}.
+Equation~\eqref{eq:gordon} for $z>0$ is Gordon's bound of 1941. The identifier notwithstanding, it is
+weaker than Birnbaum's 1942 bound $\bigl(\sqrt{4+z^2}-z\bigr)\varphi(z)/2$, which we have not
+formalized; both attributions follow~\cite{Duembgen2010}, Eqs.~(3) and~(4). For $z\le 0$ the
+left side of Eq.~\eqref{eq:gordon} is not positive and the statement is trivial. The upper Mills bound
+and Eq.~\eqref{eq:gordon} rest on the moment identity \thm{gaussianPDF\_moment\_Ioi}. Rational
+brackets \thm{gaussianQ\_two\_le\_rational} and \thm{gaussianQ\_two\_ge\_rational} fix a worked value.
 
-\subsection{The classical--quantum seam}
+\subsection{Relation to quantum discrimination}
 
-Shot noise connects the classical floor to the quantum discrimination bound.
 \thm{diagonalState\_sqrtFidelity\_eq\_affinity} shows that the root fidelity of two diagonal states
-is exactly the classical Bhattacharyya coefficient $\sum_i \sqrt{p_i q_i}$, resting on
-\thm{psdSqrt\_diagonal}. The statement assumes only non-negativity of $p$ and $q$, not
-normalisation, so it covers sub-normalised (filtered) weights as well as states.
+is the classical Bhattacharyya coefficient $\sum_i \sqrt{p_i q_i}$, for non-negative weights that need
+not be normalized. PhysLib defines the fidelity and lists this correspondence among its open items, at
+\texttt{QuantumInfo/States/Mixed/Fidelity.lean}.
 
-This correspondence is, to our knowledge, not carried by either library we build on. PhysLib
-defines root fidelity and calls it ``the quantum version of the Bhattacharyya coefficient'' in its
-docstring, but the correspondence itself sits in an open \texttt{TODO} list at
-\texttt{QuantumInfo/States/Mixed/Fidelity.lean} in the pinned revision; the normalisation-free form
-proved here is in any case more general than the state-bound form contemplated there.
+\thm{povmAvgError\_diagonal\_eq\_avgAssignmentError} identifies the classical average error with a
+value of the quantum error functional on diagonal two-outcome states, and
+\thm{poissonFloor\_le\_diagonalQuantumBound} places Eq.~\eqref{eq:lecam} below the
+fidelity bound \thm{quarter\_sqrtFidelity\_sq\_le\_povmAvgError} for the two-outcome
+states that a count rule induces, with \thm{IsBinaryPOVM} the admissibility predicate. These are
+consistency statements between a classical and a quantum formula. They say nothing about collective or
+non-diagonal measurements.
 
-\thm{povmAvgError\_diagonal\_eq\_avgAssignmentError} is then hypothesis-free Born-rule algebra: the
-classical average assignment error \emph{is} a value of the quantum error functional. The result is
-shipped as a sandwich, \thm{poissonFloor\_le\_diagonalQuantumBound}, whose left conjunct is
-classical data processing and whose right conjunct is the project's own Helstrom/Fuchs--van~de~Graaf
-bound \thm{quarter\_sqrtFidelity\_sq\_le\_povmAvgError}, with \thm{IsBinaryPOVM} the admissibility
-predicate. Both live in this project's own network-certification substrate, not in an external
-library, and no quantum hypothesis-testing rate is consumed (Section~\ref{sec:scope}).
-
-\paragraph{Attribution of the data-processing step.} The affinity's data-processing inequality
-\thm{affinity\_le\_binaryAffinity} is proved here self-contained, but we do not claim it as new. The
-squared Hellinger distance is an $f$-divergence with generator $f(t) = (\sqrt{t}-1)^2$, and the
-affinity is its complement, so the general $f$-divergence data-processing inequality of the
-\textsc{TestingLowerBounds} development~\cite{LuccioliDegenne2024} (the project from which Mathlib's Kullback--Leibler divergence itself came~\cite{Degenne2025Kernels}) plausibly subsumes
-it. We have not been able to inspect that development directly, so we state the relationship rather
-than a comparison; see Section~\ref{sec:scope}.
+\paragraph{Attribution of the data-processing step.} The squared Hellinger distance is an
+$f$-divergence and the affinity is its complement. A data-processing inequality for
+$f$-divergences is proved in the Lean development \textsc{TestingLowerBounds}, whose
+documentation also lists definitions of the total-variation and R\'enyi divergences and of the
+risk of an estimation problem~\cite{LuccioliDegenne2024,Degenne2025Kernels}. The general inequality
+implies ours, \thm{affinity\_le\_binaryAffinity}, once the affinity is written as an
+$f$-divergence; we give a short self-contained proof instead.
 
 \section{Filtered-readout floors}
 \label{sec:filter}
@@ -294,14 +291,14 @@ than a comparison; see Section~\ref{sec:scope}.
 \begin{figure*}[t]
 \includegraphics[width=\textwidth]{figures/d12_fig2_enbw_matched_filter.png}
 \caption{Left: the window product $\mathrm{ENBW}\cdot T$ for the matched boxcar, which saturates the
-floor $1/2$, and for the DC-matched ramp, which does not: the floor is a screen with real slack.
-Right: the Gaussian tail $Q(z)$ inside its certified Chernoff/Mills upper and Birnbaum--Feller lower
-envelopes. The upper curves are \emph{bounds}, not probabilities: the Mills ratio $\varphi(z)/z$
+floor $1/2$, and for the DC-matched ramp, which does not.
+Right: the Gaussian tail $Q(z)$ between the Chernoff and Mills upper bounds and the lower bound of
+Eq.~\eqref{eq:gordon}, which the legend labels Birnbaum--Feller. The upper curves are \emph{bounds}, not probabilities: the Mills ratio $\varphi(z)/z$
 exceeds $1$ for $z \lesssim \protect\input{tables/mills_vacuity_root.tex}\protect\unskip$, where it is vacuous.}
 \label{fig:enbw}
 \end{figure*}
 
-\subsection{A realizability floor, proved sharp}
+\subsection{A duration--bandwidth floor}
 
 With \thm{enbw} defined in the one-sided, DC-normalized convention, the central result is
 \thm{enbw\_mul\_window\_ge\_half}: for every admissible filter with nonvanishing DC gain,
@@ -328,20 +325,14 @@ The definitional payoff is \thm{variance\_eq\_psd\_mul\_enbw}, and composing it 
 Johnson--Nyquist source gives the physical floor
 \thm{johnsonNyquist\_filteredVariance\_floor}, whose prefactor is convention-pinned end to end.
 
-\paragraph{Relation to the classical uncertainty product.} We cite Gabor's variance-based
-time--bandwidth product~\cite{Gabor1946} as the classical antecedent, but our statement is a
-different Cauchy--Schwarz consequence about a filter impulse response, not about the variances of a
-signal and its transform. The $\mathrm{ENBW}\cdot T$ relation itself circulates in the instrument
-literature as a convention attached to particular filters ($t_{\rm int} = 1/(2\,\mathrm{ENBW})$, and $\mathrm{ENBW} = 1/(4\tau)$ for a single-pole lock-in filter of time constant $\tau$) rather than as a proved inequality with a sharpness characterization. (The time constant is written $\tau$, not $T$, and the
-distinction is not merely notational: \thm{enbw} and $1/(4\tau)$ are different
-\emph{functionals}, not one functional at two arguments. \thm{enbw} is a time-domain ratio taken
-over the same finite window $T$ that then multiplies it, whereas $1/(4\tau)$ is a frequency-domain
-bandwidth of an infinite-support response. Evaluating \thm{enbw} on a single-pole response over
-$[0,T]$ gives $\tfrac{u}{4}\,\tfrac{1+e^{-u}}{1-e^{-u}}$ with $u = T/\tau$, which is
-$\ge \tfrac12$ for every $u > 0$ and $\to \tfrac12$ as $u \to 0$, so it never approaches
-$1/4$, and no choice of window reconciles the two. The theorem does not contradict the convention;
-it is about a different quantity.) We found no canonical primary source for either form, and prove the
-inequality here self-contained.
+\paragraph{Relation to the lock-in convention.} The bandwidth \thm{enbw} is a ratio of integrals over
+the finite window $[0,T]$ that then multiplies it. It is a different functional from the bandwidth
+$1/(4\tau)$ of a single-pole filter with time constant $\tau$, which integrates an infinite response.
+Evaluated on a single-pole response over $[0,T]$, $\mathrm{ENBW}\cdot T$ is
+$\tfrac{u}{4}\,\tfrac{1+e^{-u}}{1-e^{-u}}$ with $u = T/\tau$, which is at least $\tfrac12$ and tends to
+$\tfrac12$ as $u \to 0$. The bound itself is one application of the Cauchy--Schwarz inequality. In a
+search dated 27 December 2026 we did not find it stated with its equality case, and we make no claim
+that it is new.
 
 \subsection{Noise-equivalent power and matched filtering}
 
@@ -371,15 +362,14 @@ Matched filtering is stated as an extremal property: \thm{filteredSNR\_le\_match
 signed filtered SNR of every admissible filter by a \emph{template-only, filter-free} quantity
 \thm{matchedBudget}, and \thm{matchedFilter\_isGreatest} makes it the greatest element.
 
-\paragraph{A false characterization.} Saturation holds \emph{iff} the filter is a
+\paragraph{The sign condition.} The maximum is attained \emph{iff} the filter is a
 \emph{strictly positive} multiple of the template (\thm{filteredSNR\_eq\_budget\_iff}), and the
 positivity is not removable: \thm{filteredSNR\_neg\_matched\_eq\_neg\_budget} shows the negated
 template saturates Cauchy--Schwarz in magnitude while sitting at \emph{minus} the budget. The
-sign-free characterization is therefore false, formalized as
-\thm{unsigned\_saturation\_characterization\_false}. That refutation is stated \emph{within} the
-admissible class, since refuting a universally quantified statement is not the same as refuting its
-class-restricted form. In the power domain the sign does drop out, but $c = 0$ does not, which is
-\thm{power\_unsigned\_characterization\_false}.
+condition cannot be weakened to a multiple of either sign
+(\thm{unsigned\_saturation\_characterization\_false}). The condition belongs to the signed ratio. For
+the power ratio the sign drops out and only $c=0$ is excluded
+(\thm{power\_unsigned\_characterization\_false}).
 
 \section{Electrothermal detector physics}
 \label{sec:etf}
@@ -404,20 +394,17 @@ stability-blind.}
 voltage and the \emph{signed} temperature coefficient. Positivity is deliberately not a field, so
 that degenerate branches can be discussed rather than excluded by construction.
 
-The loop gain \thm{loopGain} is signed, and \thm{loopGain\_eq\_irwinHilton} proves it equals the
-instrument-literature convention as stated in~\cite{Irwin1995}. We attach~\cite{IrwinHilton2005} as
-the standard review in which the same convention is presented, on the same provisional footing it
-carries for the gradient factor below: we hold that source only as a resolved DOI record and have
-not inspected its text, so its half of this attribution should be read as provisional. That it is
-the right object is
+The basic model has one thermal body, ideal voltage bias, no inductance and a resistance that
+depends on temperature alone. The loop gain \thm{loopGain} is signed, and \thm{loopGain\_eq\_irwinHilton} proves
+it equal to $P_J\alpha/(GT)$ with $P_J=V^2/R$ and $\alpha=(T/R)\,dR/dT$, the low-frequency loop gain
+of Eq.~(13) of~\cite{IrwinHilton2005}. Its role is fixed by
 \thm{linearizedSlope\_eq\_neg\_effectiveConductance}: the total slope of the heat-balance
 right-hand side is exactly minus the effective conductance. The minus sign in the bias-power
 linearization is \emph{derived} from the quotient rule over an arbitrary differentiable
 resistance--temperature curve (\thm{biasPower\_hasDerivAt}), not posited.
 
-The central result is an exact dichotomy, \thm{etf\_stable\_iff}: for a model with positive heat
-capacity and positive thermal conductance (both carried as explicit binders, not assumed away), every perturbation decays \emph{if and only if} $\mathcal{L} > -1$. Both directions carry content, and the trichotomy is
-completed by \thm{etf\_diverges\_of\_loopGain\_lt\_neg\_one} and
+The stability statement is \thm{etf\_stable\_iff}: for a model with positive heat capacity and
+positive thermal conductance, every perturbation decays \emph{if and only if} $\mathcal{L} > -1$. The remaining cases are \thm{etf\_diverges\_of\_loopGain\_lt\_neg\_one} and
 \thm{etf\_marginal\_of\_loopGain\_eq\_neg\_one}, which shows the perturbation is frozen exactly at
 the boundary. Quantifying over \emph{all} trajectories is legitimate because
 \thm{solution\_unique} establishes uniqueness by an integrating factor. Speed-up and slow-down follow
@@ -425,11 +412,38 @@ from \thm{effectiveTimeConstant\_eq\_div}; on the unstable branch
 \thm{effectiveTimeConstant\_neg\_of\_unstable} records that $\tau_{\rm eff}$ is negative
 (Fig.~\ref{fig:etf}, left).
 
-\paragraph{Two unsound criteria.} It is tempting to test stability on magnitudes.
-\thm{magnitudeOnly\_criterion\_unsound} exhibits an unstable model that becomes stable when the
-temperature coefficient is replaced by its absolute value, and
-\thm{absLoopGain\_criterion\_unsound} exhibits two models with equal $|\mathcal{L}|$ on opposite
-sides of the boundary. The sign of the temperature coefficient cannot be discarded.
+\paragraph{Inductance and series resistance.} The noise results below use the model without
+inductance. Its stability criterion extends. Let the bias circuit have inductance $L>0$ and series
+resistance $R_L$, and let the sensor have current sensitivity $\beta=(I/R)\,\partial R/\partial I$.
+The linearized equations for the current and temperature perturbations are
+\begin{align}
+L\,\dot{\delta I} &= -[R_L+R(1+\beta)]\,\delta I-\frac{V}{R}\frac{\partial R}{\partial T}\,\delta T,
+\nonumber\\
+C\,\dot{\delta T} &= V(2+\beta)\,\delta I+G(\mathcal{L}-1)\,\delta T,
+\label{eq:inductive}
+\end{align}
+with $V$ the voltage across the sensor. For positive $C$, $G$ and $R$, every solution decays exactly
+when
+\begin{align}
+R_L+R(1+\beta)+\mathcal{L}(R-R_L)&>0,\nonumber\\
+L\,G\,(\mathcal{L}-1)&<C\,[R_L+R(1+\beta)]
+\label{eq:inductive-stable}
+\end{align}
+(\thm{inductive\_stable\_iff}). The two lines state that the determinant of the linear system is
+positive and that its trace is negative; the general planar criterion is \thm{planar\_decay\_iff}.
+Both appear in the small-signal theory~\cite{IrwinHilton2005}, where they are attached to the
+overdamped and the underdamped case respectively. Stability requires both in every case. At
+$R_L=\beta=0$ they reduce to $\mathcal{L}>-1$ and $L\,G(\mathcal{L}-1)<CR$. For $\mathcal{L}>1$ the
+criterion without inductance is therefore necessary and not sufficient: a large enough inductance
+destabilizes a bias point that is stable without it (\thm{unstable\_of\_large\_inductance}).
+Oscillating decay counts as stable here, so Eq.~\eqref{eq:inductive-stable} is not a condition for
+critical damping.
+
+\paragraph{The sign matters.} The published criteria are stated in the signed loop gain, and the sign
+cannot be dropped. \thm{magnitudeOnly\_criterion\_unsound} exhibits an unstable model, with positive
+heat capacity, conductance and resistance, that becomes stable when the temperature coefficient is
+replaced by its absolute value; \thm{absLoopGain\_criterion\_unsound} exhibits two models with equal
+$|\mathcal{L}|$ and opposite stability.
 
 \subsection{Responsivity and noise floors}
 
@@ -440,10 +454,10 @@ temperature-per-power map is composed. Their ratio is \thm{responsivity\_etf\_co
 (\thm{responsivity\_opposite\_sign\_of\_unstable}), so a magnitude-only treatment loses genuine
 information (\thm{responsivity\_magnitudeOnly\_loses\_stability\_information}).
 
-For Johnson noise the two resistances of the bias circuit must be kept apart. The detector's own
+\paragraph{Two Johnson-noise sources.} The two resistances of the bias circuit enter differently. The detector's own
 resistance $R$ sits on the thermal island; a series load resistance $R_L$ does not.
-\thm{johnsonCurrentPSD\_eq\_johnsonNyquist} is a genuine fluctuation--dissipation citation at the
-detector's electrical conductance, and \thm{SolvesCoupledNoiseBalance} writes the linearized circuit
+\thm{johnsonCurrentPSD\_eq\_johnsonNyquist} takes the detector's current noise to be the
+Johnson--Nyquist value at conductance $1/R$, and \thm{SolvesCoupledNoiseBalance} writes the linearized circuit
 and heat equations once, in the low-frequency limit $\omega\tau \ll 1$ where the heat capacity drops
 out, with a fluctuating voltage $v$ in the detector, a fluctuating voltage $v_L$ in the load, and a
 signal power $p$. With $V$ the bias voltage across the detector and $I_0 = V/R$ the bias current,
@@ -461,8 +475,10 @@ bias, where the $R_L$ term in the bracket is negligible, the current transfers a
 \qquad
 \frac{\delta I}{v_L} = \frac{1}{R}\,\frac{1-\mathcal{L}}{1+\mathcal{L}}
 \end{equation}
-(\thm{ownJohnson\_transfer\_eq}, \thm{loadJohnson\_transfer\_eq}). These are the limits quoted for
-bolometer and parasitic Johnson noise in~\cite{deHaan2025}.
+(\thm{ownJohnson\_transfer\_eq}, \thm{loadJohnson\_transfer\_eq}). They are the small-parasitic
+limits stated after Eqs.~(9) and~(10) of~\cite{deHaan2025}. The first is in the direction
+reported in the abstract of Mather's nonequilibrium theory, that electrothermal feedback reduces
+Johnson noise~\cite{Mather1982}.
 
 The signal and both noise sources share the bracket in Eq.~(\ref{eq:coupled-noise}), so it cancels
 when noise is referred to the input (\thm{coupledNoiseBalance\_inputReferred}). Against a
@@ -482,132 +498,105 @@ loop gain grows at fixed bias (\thm{johnsonNEP\_sq\_tendsto\_zero}), whereas the
 $\mathrm{NEP}_L^2 = 4k_BT_L R_L I_0^2\,(1-\mathcal{L})^2/\mathcal{L}^2$ (\thm{loadJohnsonNEP\_sq\_eq})
 tends to $4k_BT_L R_L I_0^2$ (\thm{loadJohnsonNEP\_sq\_tendsto}), with $T_L$ the load temperature.
 Strong feedback therefore removes the detector's Johnson noise from the budget and leaves the load's.
-Both finite-$\mathcal{L}$ expressions agree with the low-frequency forms collected in~\cite{DeLucia2024} when the detector
-resistance depends on temperature alone, as it does here.
+Both expressions are the zero-frequency values, at $\beta=0$, of Eqs.~(90) and~(92)
+of~\cite{IrwinHilton2005}. That reference also states the physical distinction (its Sec.~2.6): the
+work the bias current does on a noise voltage inside the sensor heats the sensor, and the work done
+on an external one does not.
 
-Three features of the load factor are easy to get wrong. It is an \emph{equality}, not a direction:
-the naive budget \emph{overstates} the load channel whenever $|1-\mathcal{L}| < 1$, and
+Two approximations in this layer should be explicit. First, the published spectra carry the further
+factors $1+\omega^2\tau^2$ for the detector and $1+\omega^2\tau_I^2$ for the load, with
+$\tau_I=\tau/(1-\mathcal{L})$. Our white values are their minima over frequency. Second, assigning a
+biased, temperature-dependent resistor the spectrum $4k_BTR$ is an equilibrium ansatz, described as
+conventional but not rigorous in Sec.~2.6 of~\cite{IrwinHilton2005}. We adopt it as a hypothesis.
+At $\mathcal{L}=0$ the detector does not respond to power and both input-referred quantities diverge; the
+formal definitions return zero there, by the convention that division by zero is zero. The composed
+statements below therefore describe a bolometer only for $\mathcal{L}\neq 0$ and
+$\mathcal{L}\neq -1$.
+
+The load factor can go either way. The feedback-unaware budget \emph{overstates} the load channel whenever $|1-\mathcal{L}| < 1$, and
 \thm{loadJohnsonNEPNaive\_lt\_loadJohnsonNEP\_iff} states the boundary exactly, with the extreme case
 \thm{loadJohnsonNEP\_null\_at\_unit\_loopGain}, where the load noise cancels and the detector's does
 not. The factor is $|1-\mathcal{L}|$ and not $|1+\mathcal{L}|$, because the load voltage also
 perturbs the dissipated Joule power and returns through $dI/dT$, and the two electrothermal effects
 partially cancel. At $\mathcal{L}=3$ a feedback-unaware budget for the load is therefore low by
-exactly two, not four (\thm{speedupWitness\_loadJohnsonNEP\_double}). And the factor is
-stability-blind: \thm{loadJohnsonNEP\_correction\_magnitude\_loses\_stability\_information} exhibits
+a factor of two (\thm{speedupWitness\_loadJohnsonNEP\_double}). The factor carries no information about
+stability: \thm{loadJohnsonNEP\_correction\_magnitude\_loses\_stability\_information} exhibits
 two models with the same correction on opposite sides of \thm{etf\_stable\_iff}.
 
 \paragraph{The thermal-link gradient factor.} The phonon PSD carries a gradient factor $\gamma$
-(the $F_{\rm link}$ of the instrument literature), $S_{\rm ph} = 4\gamma k_B T^2 G$, modelled by
-\thm{phononPSDGamma} with \thm{IsThermalFluctuationLimitedGamma} as the corresponding equilibrium
-hypothesis. Referred to the bolometer temperature and to $G$ at that temperature (the convention \thm{phononPSD} fixes), $\gamma \in (0,1]$, equal to $1$ exactly in the isothermal-link limit
-(\thm{phononPSD\_eq\_phononPSDGamma\_one}) and decreasing under load. That link phonon noise is
-\emph{reduced} below the equilibrium form is Mather's result~\cite{Mather1982}; the closed form is
-the standard diffuse-conduction $F_{\rm link}$ of the transition-edge-sensor
-literature~\cite{IrwinHilton2005}. In the diffuse-conduction case
+($F$ in~\cite{IrwinHilton2005}, Eq.~(93)), $S_{\rm ph} = 4\gamma k_B T^2 G$, modelled by
+\thm{phononPSDGamma} with \thm{IsThermalFluctuationLimitedGamma} as the corresponding
+hypothesis. Here $T$ and $G$ are the bolometer temperature and the conductance at that temperature, and
+$\gamma=1$ is the isothermal-link value (\thm{phononPSD\_eq\_phononPSDGamma\_one}). For a link in
+which the carriers' mean free path is short compared with its length, McCammon gives Mather's result as
+$\frac{\beta_G+1}{2\beta_G+3}\,\frac{r^{2\beta_G+3}-1}{r^{\beta_G+1}-1}$ times the equilibrium form at the
+\emph{bath} temperature, for $G\propto T^{\beta_G}$ (Eq.~(19) of~\cite{McCammon2005}). Referring it to
+the bolometer temperature multiplies it by $r^{-(n+1)}$ with $n=\beta_G+1$, as stated after Eq.~(70)
+of~\cite{IrwinHilton2005}, so that
 \begin{equation}
 \gamma \;=\; \frac{n}{2n+1}\,\frac{r^{2n+1}-1}{r^{n}-1}\;r^{-(n+1)},
 \end{equation}
-with $r$ the bolometer-to-bath temperature ratio and $n$ the thermal-conductivity index. The
-trailing factor admits two equivalent readings, and we do not need to choose between them: it is
-simultaneously the change of variable $r = 1/t$ between the bath- and bolometer-referred ratios,
-and the physical re-referencing of $G$ via $G \propto T^{n-1}$: the two differ only in
-bookkeeping and yield the same expression, since $r^{-(n-1)}\cdot r^{-2} = r^{-(n+1)}$. Under
-either reading, substituting $t = 1/r$ makes this expression algebraically identical to the
-diffuse-conduction $F_{\rm link}(t,n)$; that identity is verified in
-\texttt{tests/test\_bundle\_formulas\_d11\_d12.py} against an independent implementation of the
-bath-referred form, not by spot-checking values. We attach~\cite{IrwinHilton2005} as the standard
-review in which this layer is presented, but we have not inspected its text: we hold that source
-only as a resolved DOI record, so the attribution of this specific closed form to it should be read
-as provisional. At $r=2$, $n=4$ it gives $\gamma = \input{tables/gamma_worked.tex}\unskip$, and as
-$r \to \infty$ it
-decreases to $n/(2n+1)$, which is $4/9 = \input{tables/gamma_limit_decimal.tex}\unskip$ at $n=4$,
-not $1/2$, and the commonly quoted
-$F_{\rm link} \in [1/2,1]$ band does not contain $\input{tables/gamma_worked.tex}\unskip$.
+with $r$ the bolometer-to-bath temperature ratio. At $r=2$, $n=4$ this is
+$\gamma = \input{tables/gamma_worked.tex}\unskip$, a
+$\input{tables/gamma_psd_reduction_pct.tex}\unskip\,\%$ reduction in power spectral density, or
+$\input{tables/gamma_amp_reduction_pct.tex}\unskip\,\%$ in amplitude. As $r \to \infty$ it decreases to
+$n/(2n+1)$, which is $4/9 = \input{tables/gamma_limit_decimal.tex}\unskip$ at $n=4$. The factor is said to
+lie typically between $0.5$ and $1$~\cite{IrwinHilton2005}. That range is the one for the opposite limit of
+a long mean free path, where Eq.~(18) of~\cite{McCammon2005} gives
+$\gamma=\tfrac12\bigl(1+r^{-(n+1)}\bigr)$; a diffusive link can fall below it. The closed
+forms for $\gamma$ are quoted, not formalized: the theorems take $\gamma$ as a parameter.
 
-\paragraph{A convention, stated because it is load-bearing.} $\gamma$ multiplies the \emph{power}
-spectral density, so $\gamma = \input{tables/gamma_worked.tex}\unskip$ is a
-$\input{tables/gamma_psd_reduction_pct.tex}\unskip\,\%$ reduction \emph{in PSD}: equivalently
-$1 - \sqrt{\input{tables/gamma_worked.tex}\unskip} =
-\input{tables/gamma_amp_reduction_pct.tex}\unskip\,\%$ in amplitude.
-Mather's ``as much as $30\,\%$''~\cite{Mather1982} is
-quoted without a stated convention, and the two readings differ by
-$\input{tables/gamma_convention_gap_points.tex}\unskip$ points
-($\input{tables/gamma_psd_reduction_pct_exact.tex}\unskip -
-\input{tables/gamma_amp_reduction_pct_exact.tex}\unskip$; the rounded figures quoted above
-give $22$), so the comparison
-cannot be made without fixing one. Read as a \emph{maximum} (which ``as much as'' invites), the
-amplitude reading is the closer fit: the largest amplitude reduction the closed form admits is
-$1 - \sqrt{n/(2n+1)} = \input{tables/gamma_sup_amp_reduction_pct.tex}\unskip\,\%$ at $n = 4$,
-against a largest PSD reduction of
-$\input{tables/gamma_sup_psd_reduction_pct.tex}\unskip\,\%$. We put it
-no more strongly than that. We have read \cite{Mather1982} in abstract only, and the closed form
-attains \emph{every} PSD reduction between $0$ and
-$\input{tables/gamma_sup_psd_reduction_pct.tex}\unskip\,\%$
-($\input{tables/gamma_psd_reduction_at_r119_pct.tex}\unskip\,\%$ at $r = 1.19$, and exactly
-$30\,\%$ at $r = \input{tables/gamma_r_at_30pct.tex}\unskip$), so no argument from the available
-range can settle the convention either way.
-
-We spell this out because both of this paragraph's predecessors were wrong: one compared the two
-figures across conventions and de-attributed the citation on that basis, and its replacement
-asserted that no PSD reduction near $30\,\%$ was available, which is false at $r = 1.19$.
-
-The direction matters, and it points the opposite way from a plausible first guess. Because
-$\gamma \le 1$, the $\gamma = 1$ expression \emph{overstates} the phonon noise, so the floor
+Because $\gamma \le 1$, the $\gamma = 1$ expression \emph{overstates} the phonon noise, so the floor
 computed from it \emph{overstates the floor} for any detector with a real gradient across its link.
-The PSD comparison is \thm{phononPSDGamma\_lt\_phononPSD} (packaged with the $\gamma = 1$ identity
-as \thm{gammaOne\_phononPSD\_overstates}), and the step from there to the floor is proved rather
-than left to prose: a lower noise PSD gives a \emph{larger} matched budget
+The PSD comparison is \thm{phononPSDGamma\_lt\_phononPSD}, and the step from there to the floor is
+also proved: a lower noise PSD gives a \emph{larger} matched budget
 (\thm{matchedBudget\_gamma\_ge}) and hence a smaller Gaussian tail, which is
-\thm{gammaOne\_phononFloor\_overstates}. That form gives $\le$, establishing only that the
-$\gamma = 1$ floor does not \emph{under}state; the strict gap the word ``overstates'' asserts (a conforming detector sitting strictly between the true floor and the shipped one) is
-\thm{gammaOne\_phononFloor\_overstates\_strict}, which additionally requires $\gamma < 1$ and a
-signal-carrying template $0 < \int_0^{T_w} s^2$. Both are load-bearing: at $\gamma = 1$ the floors
-coincide, and at zero template energy both matched budgets collapse to $\sqrt{0}$. This is the mirror
-image of the fail-open failure of Section~\ref{sec:poisson}, not an instance of it: a floor stated
-too \emph{high} yields false \emph{refutations} (a detector that genuinely meets its specification is declared impossible) rather than admitting configurations the true floor
-forbids. The theorems below remain sound because each is
-conditional on \thm{IsThermalFluctuationLimited}, which pins whiteness at the $\gamma = 1$ PSD: a
-gradient-loaded detector simply fails their hypothesis. Consumers modelling one should carry the
-general-$\gamma$ hypothesis \thm{IsThermalFluctuationLimitedGamma} instead, which we ship as a
-declared hypothesis with, as yet, no floor theorem stated at general $\gamma$.
-
-We are explicit that the in-tree identity relating the prefactor to the Johnson--Nyquist form is an
-arithmetic \emph{resemblance} and not provenance: it holds for any expression of the same
-monomial shape and is unit-incoherent, since the Johnson--Nyquist contract is a current PSD at an
-electrical conductance while $G$ here is thermal. The provenance is \cite{Mather1982}.
+\thm{gammaOne\_phononFloor\_overstates}. The inequality is strict (\thm{gammaOne\_phononFloor\_overstates\_strict}) when $\gamma < 1$ and the
+template carries energy, $0 < \int_0^{T_w} s^2$. A floor stated too high can declare impossible a
+detector that meets its specification. The theorems at $\gamma=1$
+are conditional on \thm{IsThermalFluctuationLimited}, which fixes the noise density at its
+$\gamma=1$ value, so they say nothing about such a detector. The floors for a link with its own
+$\gamma>0$ are \thm{load\_error\_floor\_gamma}, which includes the detector's Johnson noise and that
+of a series load, and \thm{phonon\_error\_floor\_gamma}, which holds for any readout of the stated
+linear class whose white noise density is at least the phonon density at $\gamma$.
 
 \section{Two-level control}
 \label{sec:control}
 
 \subsection{The rotating-wave reduction as an inequality}
 
-The rotating-wave approximation is usually presented as a replacement. We formalize it as a bound.
+This section bounds the error of the rotating-wave approximation. It is independent of the detector
+chain: none of the ceilings of Section~\ref{sec:composite} uses it.
 \thm{interactionHamiltonian\_decomp} splits the interaction-picture Hamiltonian exactly into a
-co-rotating part and a counter-rotating remainder; \thm{bsAntiderivative} and its norm bound
-\thm{bsAntiderivative\_norm\_le} control the remainder's integral at Bloch--Siegert
-scale~\cite{BlochSiegert1940}; and \thm{rwa\_propagator\_difference\_bound\_physical} converts this
-into a propagator-difference bound at an exact/co-rotating pair. The reduced dynamics is a genuine
-solution of its own equation (\thm{rwaPropagator\_ode}, with uniqueness
-\thm{rwaPropagator\_unique} via Picard--Lindel\"of), resting on the algebraic identity
-\thm{rwaGenerator\_sq}.
+co-rotating part and a counter-rotating remainder, and \thm{bsAntiderivative\_norm\_le} bounds the
+integral of the remainder by $2(\Omega/\omega)(|a|+|b|+|c|+|d|)$, with $\Omega$ the drive amplitude,
+$\omega$ its frequency and $a,b,c,d$ the Pauli components of the drive operator.
+\thm{rwa\_propagator\_difference\_bound\_physical} converts this into a bound on the difference between
+the exact and rotating-wave propagators that is first order in $\Omega/\omega$ and grows linearly with
+the duration. The rotating-wave propagator solves its own equation (\thm{rwaPropagator\_ode},
+uniquely by \thm{rwaPropagator\_unique}), using the identity \thm{rwaGenerator\_sq}.
 
-That the bound is not vacuous is \thm{norm\_rwaPropagator\_quarter\_turn}, which computes the exact
-value $\sqrt{2}$ for the propagator's $\ell^\infty$ operator norm at a quarter turn. The norm must be
-named: the propagator is unitary, so its \emph{spectral} norm is $1$, and it is the $\ell^\infty$ norm (the one the Duhamel estimate actually uses) that exceeds unity. That is what refutes the
-assumption that a unit Lipschitz constant suffices. An applied instance with all admissibility
-conditions discharged is
-\thm{diagonal\_drive\_propagator\_bound}.
+Two limits apply. The theorem takes as hypotheses upper bounds on the norms of the two propagators and the two
+generators, and its instances with those bounds discharged, \thm{diagonal\_drive\_propagator\_bound} among
+them, have a purely longitudinal drive ($b=c=0$). For the transverse drive that the
+approximation is normally used for, the norm bounds are left to the user. And the statement is an
+upper bound, not a proof that the propagators differ: for a longitudinal drive the exact factorization
+\thm{diagonalExactPropagator\_factor} shows that they coincide at $t=2\pi/\omega$.
+
+The norm in these bounds is the $\ell^\infty$ operator norm. It is not unitarily invariant:
+\thm{norm\_rwaPropagator\_quarter\_turn} computes the value $\sqrt{2}$ for the rotating-wave
+propagator at $t=\pi/(2\Omega)$, so the propagator bounds cannot be taken to be $1$.
 
 Calibration algebra (\thm{calibrated\_duration\_transverse}, \thm{rwaAxisPhasor},
 \thm{envelope\_phase\_alignment}) and Kramers degeneracy (\thm{kramers\_degeneracy}) complete the
-layer. We note that \thm{trace\_blind\_to\_rotation\_direction} records a real limitation: the trace
+layer. By \thm{trace\_blind\_to\_rotation\_direction} the trace
 does not distinguish rotation direction, so a trace-only calibration check cannot detect a sign
 error.
 
 \section{Composite readout ceilings}
 \label{sec:composite}
 
-The preceding four layers are separately certified. This section composes them: the point of
+This section composes the detection, filter and electrothermal layers: the point of
 the chain is that a bound established at the electrothermal layer survives transport through
 the filter budget and out to a decision error, with every hypothesis carried explicitly rather
 than discharged by assumption along the way.
@@ -615,83 +604,94 @@ than discharged by assumption along the way.
 \subsection{Assignment-fidelity ceilings}
 
 A floor on the average assignment error is a \emph{ceiling} on \thm{assignmentFidelity}, via
-\thm{assignmentFidelity\_le\_of\_floor} and the monotonicity \thm{avgAssignmentError\_mono}. Three substantive mechanism ceilings are shipped: \thm{photon\_budget\_ceiling} (consuming Section~\ref{sec:poisson}), \thm{filtered\_readout\_ceiling} (Section~\ref{sec:filter}) and \thm{detector\_chain\_ceiling} (Section~\ref{sec:etf}), each with a witness pair showing where it
-does and does not bite. \thm{relaxation\_ceiling} and \thm{relaxation\_thermal\_ceiling} are also
-provided, but as format anchors rather than as new results: each is a one-line re-casting of a
-pre-existing quantum-network floor into fidelity form, and we do not count them among the three.
+\thm{assignmentFidelity\_le\_of\_floor} and the monotonicity \thm{avgAssignmentError\_mono}. The mechanism ceilings are \thm{photon\_budget\_ceiling} (consuming Section~\ref{sec:poisson}), \thm{filtered\_readout\_ceiling} (Section~\ref{sec:filter}) and \thm{detector\_chain\_ceiling} (Section~\ref{sec:etf}). \thm{relaxation\_ceiling} and \thm{relaxation\_thermal\_ceiling} are also
+provided; each restates a relaxation or thermal-population floor in fidelity form.
 
 Composition comes in two forms: the unconditionally sound \thm{combined\_floor\_max}, and the sharper
 additive \thm{combined\_floor\_add}, which requires disjointness of the error events as an explicit
 binder. That the sharper form is genuinely sharper is \thm{combined\_ceiling\_gap\_witness}, derived
 by instantiating a measure rather than asserted.
 
-The composites that carry the series' headline pair a device-layer floor with a detection-layer
+The composites pair a relaxation floor with a detection-layer
 floor on one attributed readout, the attribution supplied by explicit hypotheses rather than assumed:
-\thm{relaxation\_photon\_ceiling} (device~$\times$~§\ref{sec:poisson}),
-\thm{relaxation\_filtered\_ceiling} (device~$\times$~§\ref{sec:filter}) and
-\thm{relaxation\_detector\_chain\_ceiling} (device~$\times$~§\ref{sec:etf}), the last being the
+\thm{relaxation\_photon\_ceiling} (with Section~\ref{sec:poisson}),
+\thm{relaxation\_filtered\_ceiling} (with Section~\ref{sec:filter}) and
+\thm{relaxation\_detector\_chain\_ceiling} (with Section~\ref{sec:etf}), the last being the
 deepest chain in the paper: an electrothermal PSD carried through a quadrature sum, a
 matched-filter budget and a Gaussian separation floor, then composed against relaxation. The
 transfer rules that make these possible are \thm{photon\_budget\_floor\_attributed},
 \thm{filtered\_readout\_floor\_attributed} and \thm{detector\_chain\_floor\_attributed}; each is
 monotonicity applied to a floor stated at its own mechanism's error pair.
 
-\paragraph{Where the ceilings bite.} For the filtered-readout and detector-chain ceilings we give
-biting witnesses at two operating points. At zero matched budget the ceiling collapses to $1/2$
-(\thm{filtered\_readout\_ceiling\_bites}, \thm{detector\_chain\_ceiling\_bites}): a real
-operating point, but a degenerate one, establishing only that a signal-free readout cannot
-discriminate. The substantive witnesses are at matched budget $2$, where the ceiling is $22/25$
-(\thm{filtered\_readout\_ceiling\_bites\_nondegenerate},
-\thm{detector\_chain\_ceiling\_bites\_nondegenerate}): a claimed fidelity of $0.99$ is refuted at an
-ordinary signal-carrying operating point. These rest on \thm{gaussianQ\_one\_ge\_rational}, the
-rational enclosure $Q(1) \ge 3/25$ obtained from the Birnbaum--Feller bound, which at $z = 1$ is
+\paragraph{The relaxation hypothesis.} The relaxation branch assumes that the excited-state error is
+at least $1-e^{-t/T_1}$, that is, that every decay within the time $t$ flips the outcome. This fits a
+delay $t$ between preparation and the start of an otherwise perfect measurement, the arming time of
+Sec.~I of~\cite{Gambetta2007}. It must not be applied with $t$ equal to the integration window of a
+filter, because a decay late in the window leaves most of the signal and is still assigned correctly.
+Published data show the difference. The readout of~\cite{Walter2017} has $T_1=7.6\,\mu$s and,
+at an integration time of $88$\,ns, a reported fidelity $1-P(e|g)-P(g|e)$ of $99.2\,\%$, an average
+error of $4.0\times10^{-3}$. Setting $t=88$\,ns would give a floor
+$\tfrac12(1-e^{-t/T_1})=5.8\times10^{-3}$, above the measured value. In the theorems $t$ and the filter
+window $T_w$ are separate variables, and $t$ should be read as time before signal is recorded.
+
+\paragraph{Numerical values.} The ceilings depend on the detector only through the matched budget. At
+zero budget the filtered-readout and detector-chain ceilings are $1/2$
+(\thm{filtered\_readout\_ceiling\_bites}, \thm{detector\_chain\_ceiling\_bites}). At budget $2$ they are
+at most $22/25$ (\thm{filtered\_readout\_ceiling\_bites\_nondegenerate},
+\thm{detector\_chain\_ceiling\_bites\_nondegenerate}), so a claimed fidelity of $0.99$ is excluded
+there. This uses the rational enclosure $Q(1) \ge 3/25$ (\thm{gaussianQ\_one\_ge\_rational}), obtained
+from Eq.~\eqref{eq:gordon}, which at $z = 1$ is
 $\input{tables/birnbaum_fraction_z1.tex}\unskip\,\%$ of the true
-$Q(1) = \input{tables/gaussian_q_one.tex}\unskip$, against
-$\input{tables/birnbaum_fraction_z2.tex}\unskip\,\%$ at $z = 2$: the bound loosens as $z$
-falls. (It sits at a fraction $z^2/(1+z^2)$ of the \emph{Mills} upper bound $\varphi(z)/z$, which
-is a different comparison and equals $50\,\%$ and $80\,\%$ at those two points.) The same operating point carries the two cross-layer composites of \S\ref{sec:control}:
-\thm{relaxation\_filtered\_ceiling\_bites} and
-\thm{relaxation\_detector\_chain\_ceiling\_bites} likewise reach $22/25$ at matched budget $2$.
-What that establishes is that the \emph{composite} statement, carrying its full binder list and
-concluding about the attributed error pair, is non-vacuous at a signal-carrying operating point. It
-is not a sharper bound: each proof lower-bounds the maximum by its detection branch and discards the
-relaxation term, so the numerical value $22/25$ is the single-mechanism one and holds uniformly in
-$t$ and $T_1$. (The discarded term is not negligible: for
-$t/T_1 > \input{tables/relaxation_crossover.tex}\unskip$ it is the larger of the two, which is precisely why the proofs bound rather than evaluate the maximum. The crossover
-solves $x/(2(1+x)) = Q(1)$, i.e.\ $x = 2Q(1)/(1-2Q(1)) =
-\input{tables/relaxation_crossover_precise.tex}\unskip\ldots$)
+$Q(1) = \input{tables/gaussian_q_one.tex}\unskip$. The composites with relaxation reach the same
+$22/25$ (\thm{relaxation\_filtered\_ceiling\_bites},
+\thm{relaxation\_detector\_chain\_ceiling\_bites}); their proofs keep only the detection branch, so
+the number is not improved by the composition, although for
+$t/T_1 > \input{tables/relaxation_crossover.tex}\unskip$ the relaxation branch is the larger one.
+
+These theorems take the value of the budget as a hypothesis, along with the noise and readout
+hypotheses, so by themselves they do not show that the hypotheses can hold together. That is a
+separate theorem, \thm{load\_error\_floor\_gamma\_attained}: for every detector model, every link
+factor, every load and every template of positive energy, channel variances and a readout exist that
+satisfy all hypotheses, and the average error of the matched filter with a midpoint threshold equals
+the floor. The floor therefore cannot be raised within the model. The variances in that theorem are
+constructed; that a device has white, uncorrelated channels at those densities is assumed.
+For the filtered readout alone,
+\thm{error\_floor\_twoBoxcar\_closed} is a formal instance with every hypothesis discharged, at
+budget $4$.
 
 \subsection{The composed floor}
 
 The layers compose. \thm{bolometer\_nep\_floor} assembles the total input-referred noise from the
 phonon channel and the detector's own Johnson channel through the quadrature rule of
-Section~\ref{sec:filter}, with the uncorrelatedness hypothesis intact. The capstone \thm{bolometer\_error\_floor} then runs an
+Section~\ref{sec:filter}, with the uncorrelatedness hypothesis intact. The theorem \thm{bolometer\_error\_floor} then runs an
 electrothermal PSD through the matched-filter budget and out to the Gaussian separation floor of
-Section~\ref{sec:poisson}: three phases in one inequality.
+Section~\ref{sec:poisson}.
 
-A load resistor adds a third channel. \thm{bolometer\_load\_error\_floor} carries
-$\mathrm{NEP}_L^2$ into the same inequality, and \thm{detector\_chain\_load\_ceiling} turns the
-result into a ceiling on assignment fidelity; we give no separate numerical witness for it.
+\paragraph{Which Johnson noise each floor contains.} \thm{bolometer\_nep\_floor},
+\thm{bolometer\_error\_floor}, \thm{detector\_chain\_ceiling} and
+\thm{relaxation\_detector\_chain\_ceiling} contain the detector's own Johnson noise and no load noise.
+They describe a circuit whose load is noiseless or negligible. \thm{bolometer\_load\_error\_floor} and
+\thm{detector\_chain\_load\_ceiling} add the load as a third channel with its own resistance and
+temperature. No composite with relaxation includes a load. \thm{phonon\_only\_error\_floor} has the
+detector's Johnson channel in its hypotheses and not in its conclusion. Amplifier noise and photon noise are
+in none of them. Adding an uncorrelated white channel can only raise the floor.
 
-\paragraph{Which way the attribution moves the floor.} Giving the detector's own Johnson noise the
-load factor $|1-\mathcal{L}|$ misplaces the two-channel floor, and the direction depends on the loop
-gain. For $\mathcal{L} > 2$ or $\mathcal{L} < 0$ that assignment puts the error floor too high, so the
-correct floor is lower and the fidelity ceiling is higher
-(\thm{loadTransfer\_misassigned\_floor\_gt\_iff}). For $0 < \mathcal{L} < 2$ it puts the floor too
-low, so the correct floor is higher and the ceiling is lower
-(\thm{loadTransfer\_misassigned\_floor\_lt\_iff}). Both statements are equivalences, for a
-detector with positive Johnson noise and a template of positive energy, and the two assignments agree
-at $\mathcal{L} = 2$. For $\mathcal{L} < -1$ the comparison is algebraic only, since by
-\thm{etf\_stable\_iff} no such bias point is stable. The phonon-only floor below contains no Johnson term and is the same under either
-assignment.
+\paragraph{The sources are not interchangeable.} Giving the detector's own Johnson noise the load
+factor $|1-\mathcal{L}|$ would put the two-channel error floor too high exactly when $\mathcal{L}>2$ or
+$\mathcal{L}<0$ (\thm{loadTransfer\_misassigned\_floor\_gt\_iff}), and too low exactly when
+$0<\mathcal{L}<2$ (\thm{loadTransfer\_misassigned\_floor\_lt\_iff}), for a detector with positive
+Johnson noise and a template of positive energy. At the high loop gains used in practice the error is
+therefore one of excess pessimism. For $\mathcal{L}<-1$ the comparison is algebraic only, since no
+such bias point is stable.
 
 Two structural results generalize the composed floor. \thm{phonon\_floor\_of\_psd\_ge} is channel-agnostic: any
 readout whose composed white PSD dominates the phonon PSD obeys the phonon floor. And
-\thm{phonon\_only\_error\_floor} states the layer's thesis as a theorem: the Johnson channel
-appears in the hypotheses and \emph{not} in the conclusion, so a Johnson-noise-free detector of this
-class still cannot beat the phonon floor.
+\thm{phonon\_only\_error\_floor} shows that removing the detector's Johnson noise does not
+remove the floor set by the phonon channel, at $\gamma=1$. The corresponding statement at general
+$\gamma$ is \thm{phonon\_error\_floor\_gamma}.
 
-\figuredeferred{fig:d12-composite-ceiling}{the end-to-end assignment-fidelity ceiling composing relaxation, thermal, photon-budget and detector floors; each floor is proved separately and the composition has no numerical instantiation yet}
+\figuredeferred{fig:d12-composite-ceiling}{the end-to-end assignment-fidelity ceiling composing relaxation, thermal, photon-budget and detector floors; the composition has no numerical instance for a published device}
+
 \section{Scope and prior art}
 \label{sec:scope}
 
@@ -700,177 +700,129 @@ Lean/PhysLib~\cite{MeiburgLessaSoldati2025}, in Coq/CoqQ~\cite{coqq2022}, and in
 Isabelle/HOL~\cite{UnruhCBO2025,EchenimMhalla2021}. We claim none of it.
 
 \emph{Quantum} hypothesis testing is likewise already formalized: PhysLib's optimal
-hypothesis-testing rate is a full development~\cite{MeiburgLessaSoldati2025}. Our work does not
-consume it, and cannot: a Poisson experiment on $\mathbb{N}$ is not a finite type, and an asymmetric
+hypothesis-testing rate is part of~\cite{MeiburgLessaSoldati2025}. Our work does not use it: a Poisson experiment on $\mathbb{N}$ is not a finite type, and an asymmetric
 Neyman--Pearson rate is a different object from the symmetric Bayes/Le Cam floor of
-Eq.~\eqref{eq:lecam}. The POVM layer we do consume is our own project's network-certification
-substrate.
+Eq.~\eqref{eq:lecam}.
 
-Our Gaussian Chernoff bound is a \emph{sharpening}, not a first. Mathlib carries a sub-Gaussian
-Chernoff bound at our own pin, \mthm{HasSubgaussianMGF.measure\_ge\_le}, whose own docstring names it
-a Chernoff bound; at variance proxy $c = 1$ it gives $\exp(-z^2/2)$ against our
-$\tfrac12\exp(-z^2/2)$, a factor of two weaker. What is not inherited is the two-sided bracket: the
-Birnbaum--Feller \emph{lower} bound \thm{gaussianTail\_birnbaum}, valid at every real $z$ with no
-sign hypothesis, has no Mathlib counterpart, and it is what makes the ceilings of
-Section~\ref{sec:control} bite at a finite operating point rather than only at zero budget.
+Mathlib carries a sub-Gaussian Chernoff bound, \mthm{HasSubgaussianMGF.measure\_ge\_le}. At variance
+proxy $c = 1$ it gives $\exp(-z^2/2)$, where \thm{gaussianTail\_chernoff} gives
+$\tfrac12\exp(-z^2/2)$. Mathlib also has the Kullback--Leibler divergence, a total-variation distance
+between vector measures, average, Bayes and minimax risk with a data-processing inequality
+\mthm{bayesRisk\_le\_bayesRisk\_comp}, and a cumulative distribution function \mthm{cdf} that applies
+to \mthm{gaussianReal}. A text search of the pinned revision, by name and by key term, found no
+Hellinger distance or Bhattacharyya coefficient, no $f$-divergence, no Neyman--Pearson lemma, no
+two-point testing bound, no error function, and no tail bound specific to the Gaussian measure.
 
-Mathlib's absence claims here were checked against the pinned revision by direct inspection of the
-checkout, not from documentation. What Mathlib \emph{does} carry adjacent to this work is more than
-a survey of divergence names would suggest, and we state it rather than let the absences imply a
-wider gap than exists. It has Kullback--Leibler divergence, itself developed in the
-\textsc{TestingLowerBounds} project~\cite{LuccioliDegenne2024,Degenne2025Kernels}. It has a
-decision-theoretic layer (\texttt{Mathlib/Probability/Decision/}) with average, Bayes and minimax
-risk and a Bayes-risk data-processing inequality \mthm{bayesRisk\_le\_bayesRisk\_comp}. And it has a
-general cumulative distribution function \mthm{cdf} for measures on $\mathbb{R}$, which applied to
-the standard \mthm{gaussianReal} is a Gaussian CDF, the very measure our own
-\thm{gaussianQ\_eq\_measure} identifies \thm{gaussianQ} against.
+A HOL Light formalization of transform methods and transfer functions is reported
+in~\cite{RashidHasan2017}. PhysLib formalizes operator uncertainty relations and a thermoelectric
+figure of merit for a material, neither of which is a bandwidth bound for a filter or a device
+thermal circuit.
 
-What is absent at the pin is the specialization this paper needs: no binary Bayes risk, no Le Cam
-two-point bound, no Hellinger divergence, no Bhattacharyya coefficient, no $f$-divergence, no
-Neyman--Pearson lemma, no hypothesis test, no error function, and (the operative point for us) no two-sided tail bracket on the Gaussian. \thm{gaussianQ} is defined project-locally as an upper
-tail because the bounds of Section~\ref{sec:poisson}, not the distribution function, are the
-contribution. A HOL Light formalization of transform methods and transfer-function algebra is under
-way~\cite{RashidHasan2017}, which presents itself as an ongoing project reporting the task completed
-so far together with a roadmap, so we do not read it as establishing how much of that layer is
-finished; we are aware of no stochastic noise-metrology layer above it, though HOL Light was not among the ecosystems we assessed and we do not assert absence there. PhysLib
-formalizes operator uncertainty relations, which are not bandwidth--duration bounds on a filter, and
-a thermoelectric \emph{material} figure of merit, which is not a device thermal circuit.
+\paragraph{What we claim.} The contribution is the formal electrothermal model with its two
+Johnson-noise sources, and the composed chain from detector parameters to an assignment-fidelity
+ceiling, each with explicit hypotheses. The search of Mathlib and PhysLib at the pinned revisions
+found no bolometer or electrothermal model, no noise-equivalent power or bandwidth, no matched filter,
+no photon-counting error probabilities, and no rotating-wave bound. We make no claim of priority. In
+particular, statistical testing is under active formalization in Lean outside Mathlib: the
+maintainers of \textsc{TestingLowerBounds} report that its code has moved to a library named
+Statlib~\cite{LuccioliDegenne2024}. We did not survey Statlib, the Isabelle Archive of Formal Proofs
+or the Coq \texttt{infotheo} library, and we assert no absence there.
 
-\paragraph{What we do claim, hedged.} As of the pinned library versions, and restricted to the
-ecosystems we actually assessed (Lean/Mathlib and PhysLib by direct source inspection of the pinned checkouts, and the Coq and Isabelle \emph{published literature} (not their libraries, which are treated in the next paragraph)), we are aware of no formalization of: detection-theoretic photon
-counting (miss, false alarm, dark counts); Bhattacharyya/Le Cam average-error bounds for Poisson
-hypotheses; ENBW, NEP or matched-filter optimality; an electrothermal \emph{device} model; or a
-rotating-wave approximation with an explicit error bound. We phrase this as the limit of our
-evidence rather than as an absence claim, because for the ecosystems named in the next paragraph we
-have no evidence either way. The strongest of these is the electrothermal device model, for which a
-grep across the entire package tree returns no related identifier of any kind.
-
-\paragraph{Two open checks, flagged as blocking.} First, \textsc{TestingLowerBounds}, the
-out-of-Mathlib Lean project in which Mathlib's Kullback--Leibler divergence and a general
-$f$-divergence data-processing inequality were developed~\cite{LuccioliDegenne2024,Degenne2025Kernels},
-is under active development; a Bayes-binary-risk--divergence
-lower bound there would be substantially our Le Cam floor, and it is the highest prior-art risk in
-this work. We describe that project only by the contributions we have verified against a source we
-read, which are the two named here. Second, the Isabelle Archive of Formal Proofs and the Coq \texttt{infotheo} library are
-unassessed. That is a gap in our evidence, not a finding of absence, and we do not assert absence in
-those ecosystems. For HOL4, PVS, Mizar and Agda we say only that we are aware of no relevant
-formalization. All negative claims are scoped to the pinned versions and should be re-checked before
-publication.
-
-\paragraph{Disclosed modelling hypotheses.} Thirteen propositions carry modelling or admissibility
-content. Eleven appear in the binder list of at least one consuming theorem;
-\thm{PerturbationsDecay} appears instead as the \emph{conclusion} of \thm{etf\_stable\_iff}; and
-\thm{IsThermalFluctuationLimitedGamma} is shipped for consumers with no theorem yet stated at
-general $\gamma$. They are \thm{IsWhiteFilteredVariance}, \thm{IsAdmissibleFilter},
+\paragraph{Modelling hypotheses.} The propositions that carry modelling or admissibility content are
+\thm{IsWhiteFilteredVariance}, \thm{IsAdmissibleFilter},
 \thm{IsResponsivityChain}, \thm{IsUncorrelatedAt}, \thm{IsCountRule},
 \thm{IsShotFilteredMoments}, \thm{IsThermalFluctuationLimited},
-\thm{IsThermalFluctuationLimitedGamma}, \thm{SolvesHeatBalance}, \thm{PerturbationsDecay},
-\thm{SolvesDrivenBalance}, \thm{SolvesSinusoidalBalance} and \thm{SolvesCoupledNoiseBalance}.
+\thm{IsThermalFluctuationLimitedGamma}, \thm{SolvesHeatBalance}, \thm{SolvesDrivenBalance},
+\thm{SolvesSinusoidalBalance} and \thm{SolvesCoupledNoiseBalance}, together with
+\thm{PerturbationsDecay}, which is the conclusion of \thm{etf\_stable\_iff}. The composites with
+relaxation add the hypothesis $1-e^{-t/T_1}\le e_1$ discussed in Section~\ref{sec:composite}.
 
 The two most substantial are \thm{IsWhiteFilteredVariance}, in whose \emph{definition} the Parseval step and
 spectral flatness live (not in the theorem that consumes it), and
 \thm{IsShotFilteredMoments}, in whose definition Campbell's theorem lives. We flag these because a
 reader could otherwise mistake the consuming theorems for derivations of the physics rather than
-consequences of it. Four deserve naming because they are the modelling binders of the capstone
-\thm{bolometer\_error\_floor} itself: \thm{IsThermalFluctuationLimited}, asserting the phonon
+consequences of it. The physical hypotheses of
+\thm{bolometer\_error\_floor} are \thm{IsThermalFluctuationLimited}, asserting the phonon
 channel's filtered variance is white at the $\gamma = 1$ phonon PSD; \thm{IsWhiteFilteredVariance}
 at the Johnson NEP, asserting the same of that channel; \thm{IsUncorrelatedAt}, asserting the two
 channels are uncorrelated so that they compose in quadrature; and \thm{IsAdmissibleFilter}.
 
-Two further binders belong in the same list: $\mu_1 - \mu_0 = \int_0^{T_w} h_f(x)\,s(x)\,dx$, which identifies
+Two further hypotheses identify the threshold model with the filtered channel: $\mu_1 - \mu_0 = \int_0^{T_w} h_f(x)\,s(x)\,dx$, which identifies
 the threshold model's mean separation with the filtered signal integral, and
 $\sigma = \sqrt{V_{\rm tot}(h_f)}$, which identifies its noise scale with the composed variance.
 Both are hypotheses of \thm{bolometer\_error\_floor} and both are load-bearing: the theorem is
 false without either, since nothing else in the statement ties the threshold pair
-$(\mu_0, \mu_1, \sigma)$ to the filtered channel. A seventh belongs with them:
+$(\mu_0, \mu_1, \sigma)$ to the filtered channel. The theorem also needs
 square-integrability of the template on the window, $\int_0^{T_w} s^2 < \infty$, the template-side
 counterpart of \thm{IsAdmissibleFilter}. Without it the matched budget can collapse to zero on a
 template that \thm{IsAdmissibleFilter} still admits ($s = x^{-1/2}$, $h_f = x^{1/2}$ on $[0,1]$ is such a case), and the bound fails.
 
-We deliberately do not claim this list is complete: $\mu_0 \le \mu_1$, for instance, is also a
-binder of the theorem, but it is not load-bearing for this conclusion and so is not counted among
-the seven above. The capstone's modelling binders \emph{include} the seven above; the theorem
-statement in \texttt{Electrothermal/BolometricFloors.lean} is the authority on the full list.
+This is not the full hypothesis list; the theorem statement in
+\texttt{Electrothermal/BolometricFloors.lean} is the authority.
 
 \section{Conclusion}
 
-The detector stack turns out to be a good subject for formalization precisely because so much of it
-circulates as folklore. Three of our most useful results are refutations, and each closes a way of
-being confidently wrong: the folklore photon-counting floor fails in two opposite directions
-depending on which quantity one thought was bounded; a magnitude-only electrothermal stability
-criterion inverts the physics on the unstable branch; and the sign-free characterization of
-matched-filter saturation is false because the negated template saturates in magnitude while sitting
-at minus the budget.
+A single formal chain now runs from the parameters of a voltage-biased bolometer, through its phonon and
+Johnson noise and a matched-filter budget, to an upper bound on assignment fidelity. Its hypotheses can
+be compared with an instrument one at a time, and one deserves that scrutiny first: that the
+noise is white at its low-frequency value. For a link with a temperature gradient the link's own
+$\gamma$ must be used, since the floors at $\gamma=1$ are then too high. Within the model the floor is
+attained, so a tighter bound needs further physical assumptions.
 
-What the formalization adds beyond correctness is that conventions become checkable. The one- and
-two-sided bandwidth normalizations provably disagree on the boxcar, so a convention-ambiguous
-statement of $\mathrm{ENBW}\cdot T \ge 1/2$ is wrong rather than merely imprecise, while a
-consistently applied convention switch is provably invisible, so a falsifier aimed at it would be
-vacuous. Both facts are theorems here, and neither is available to prose.
+The formalization was most useful at the boundaries of standard formulas. The detector's own Johnson
+noise and a load's respond differently to electrothermal feedback, and interchanging them moves the
+error floor in a direction that depends on the loop gain. The exponential that is exact against vacuum
+becomes a sharp miss bound for a bright baseline once it is multiplied by the probability of
+rejecting background correctly, and it is not an average-error floor there. The one- and two-sided bandwidth conventions disagree on the boxcar, while a convention
+switch applied consistently to noise density and bandwidth cancels.
 
-The floors compose, and that was the point: a single inequality carries an electrothermal power
-spectral density through a matched-filter budget to a Gaussian separation floor and out to an
-assignment-fidelity ceiling, and three cross-layer composites pair that chain with a device-layer
-relaxation floor on one attributed readout. Two of those composites are shown to bite at a
-\emph{non-degenerate} operating point (matched budget $2$, ceiling $22/25$; \thm{relaxation\_filtered\_ceiling\_bites}, \thm{relaxation\_detector\_chain\_ceiling\_bites}) and not merely at the signal-free
-zero-budget point, which is what the Birnbaum--Feller lower bound buys.
-
-Two limits are worth restating. The phonon channel is modelled at general gradient factor $\gamma$,
-but the shipped floors are stated at $\gamma = 1$ and therefore \emph{overstate} the floor for a
-gradient-loaded detector, which is why they carry the equilibrium hypothesis explicitly rather than
-silently. And two prior-art checks remain open: whether the \textsc{TestingLowerBounds} development
-carries a Le Cam average-error floor of the shape proved here, and the unassessed Isabelle
-AFP and Coq \texttt{infotheo} ecosystems.
+The remaining step toward real devices is an evaluation of the chain from the published parameters of a
+working detector, with the frequency dependence that inductance gives the noise.
 
 \begin{acknowledgments}
-Formalization was carried out in \Lean{}~4 against Mathlib and PhysLib. We thank the Mathlib and
+Formalization was carried out in \Lean{} against Mathlib and PhysLib. We thank the Mathlib and
 PhysLib communities for the underlying libraries.
 \end{acknowledgments}
 
 \begin{thebibliography}{99}
 
 \bibitem{FuchsvandeGraaf1999} C.~A. Fuchs and J.~van de Graaf, \emph{Cryptographic distinguishability measures for quantum-mechanical states}, IEEE Trans. Inf. Theory \textbf{45}, 1216 (1999), arXiv:quant-ph/9712042.
-\bibitem{Gabor1946} D.~Gabor, \emph{Theory of Communication}, J. Inst. Electr. Eng. \textbf{93},
-429 (1946). DOI:10.1049/ji-3-2.1946.0074. \emph{(Cited as the classical variance-based
-time--bandwidth antecedent; the $\mathrm{ENBW}\cdot T$ bound proved here is a distinct statement.)}
 
-\bibitem{Kailath1967} T.~Kailath, \emph{The Divergence and Bhattacharyya Distance Measures in Signal
-Selection}, IEEE Trans. Commun. Technol. \textbf{15}, 52 (1967). DOI:10.1109/TCOM.1967.1089532.
+\bibitem{Tsang2021} M.~Tsang, \emph{Poisson Quantum Information} (2021). arXiv:2103.08532.
 
-\bibitem{LeCam1986} L.~Le~Cam, \emph{Asymptotic Methods in Statistical Decision Theory}, Springer
-Series in Statistics (1986). DOI:10.1007/978-1-4612-4946-7.
+\bibitem{WangRenner2012} L.~Wang and R.~Renner, \emph{One-Shot Classical-Quantum Capacity and
+Hypothesis Testing}, Phys. Rev. Lett. \textbf{108}, 200501 (2012). arXiv:1007.5456.
 
-\bibitem{Irwin1995} K.~D.~Irwin, \emph{An application of electrothermal feedback for high resolution
-cryogenic particle detection}, Appl. Phys. Lett. \textbf{66}, 1998 (1995). DOI:10.1063/1.113674.
+\bibitem{Duembgen2010} L.~D\"umbgen, \emph{Bounding Standard Gaussian Tail Probabilities} (2010).
+arXiv:1012.2063.
+
+\bibitem{Tsujino2010} K.~Tsujino, D.~Fukuda, G.~Fujii, S.~Inoue, M.~Fujiwara, M.~Takeoka and
+M.~Sasaki, \emph{Sub-shot-noise-limit discrimination of on-off keyed coherent signals via a quantum
+receiver with a superconducting transition edge sensor} (2010). arXiv:1002.2819.
 
 \bibitem{Mather1982} J.~C.~Mather, \emph{Bolometer noise: nonequilibrium theory}, Appl. Opt.
-\textbf{21}, 1125 (1982). DOI:10.1364/AO.21.001125. \emph{(Source for the thermal-link gradient
-factor $\gamma$; establishes that link phonon noise is reduced relative to the equilibrium
-$4k_BT^2G$ form, i.e.\ $\gamma \le 1$.)}
+\textbf{21}, 1125 (1982). DOI:10.1364/AO.21.001125.
 
-\bibitem{LuccioliDegenne2024} L.~Luccioli and R.~Degenne, \emph{TestingLowerBounds} (2024).
-\url{https://github.com/RemyDegenne/testing-lower-bounds}. \emph{(Cited for the $f$-divergence
-data-processing inequality, which plausibly subsumes our affinity data-processing step. We did not
-inspect this development: both its repository host and its blueprint host lie outside the
-network policy under which this work was carried out. Author list, year, title and content are
-taken from its citation as [LD24] in Ref.~\cite{Degenne2025Kernels}, p.~26, which is the sole source
-we verified.)}
+\bibitem{McCammon2005} D.~McCammon, \emph{Thermal Equilibrium Calorimeters: An Introduction}, in
+C.~Enss (ed.), \emph{Cryogenic Particle Detection}, Topics in Applied Physics \textbf{99}, Springer
+(2005), p.~1. DOI:10.1007/10933596\_1.
+
+\bibitem{Gambetta2007} J.~Gambetta, W.~A.~Braff, A.~Wallraff, S.~M.~Girvin and R.~J.~Schoelkopf,
+\emph{Protocols for optimal readout of qubits using a continuous quantum nondemolition measurement},
+Phys. Rev. A \textbf{76}, 012325 (2007). arXiv:cond-mat/0701078.
+
+\bibitem{Walter2017} T.~Walter \emph{et al.}, \emph{Realizing Rapid, High-Fidelity, Single-Shot Dispersive
+Readout of Superconducting Qubits}, Phys. Rev. Applied \textbf{7}, 054020 (2017). arXiv:1701.06933.
+
+\bibitem{LuccioliDegenne2024} L.~Luccioli and R.~Degenne, \emph{TestingLowerBounds}, Lean library
+(2024). \url{https://github.com/RemyDegenne/testing-lower-bounds}.
 
 \bibitem{IrwinHilton2005} K.~D.~Irwin and G.~C.~Hilton, \emph{Transition-Edge Sensors}, in
 C.~Enss (ed.), \emph{Cryogenic Particle Detection}, Topics in Applied Physics \textbf{99}, Springer
 (2005), p.~63. DOI:10.1007/10933596\_3.
 
 \bibitem{deHaan2025} T.~de~Haan, \emph{Johnson Noise Suppression in AC-Biased Transition-Edge Sensor
-Bolometers: A Th\'evenin-Equivalent Circuit Analysis} (2025). arXiv:2509.01850. \emph{(Cited for the
-small-parasitic limits stated after its Eqs.~(9) and~(10).)}
-
-\bibitem{DeLucia2024} M.~De~Lucia, P.~Dal~Bo, E.~Di~Giorgi, T.~Lari, C.~Puglia and F.~Paolucci,
-\emph{Transition Edge Sensors: Physics and Applications}, Instruments (2024). arXiv:2411.01968.
-\emph{(Cited for its Eqs.~(41) and~(42), which it attributes to Ref.~\cite{IrwinHilton2005}, and for the
-factor in its Eq.~(43).)}
-
-\bibitem{BlochSiegert1940} F.~Bloch and A.~Siegert, \emph{Magnetic Resonance for Nonrotating
-Fields}, Phys. Rev. \textbf{57}, 522 (1940). DOI:10.1103/PhysRev.57.522.
+Bolometers: A Th\'evenin-Equivalent Circuit Analysis} (2025). arXiv:2509.01850.
 
 \bibitem{MeiburgLessaSoldati2025} A.~Meiburg, L.~Lessa and R.~Soldati, \emph{A Formalization of the
 Generalized Quantum Stein's Lemma in Lean} (2025). arXiv:2510.08672.
