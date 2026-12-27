@@ -2,7 +2,7 @@ import SKEFTHawking.BHThermodynamicsFourLaws
 import Mathlib
 
 /-!
-# The first-order evaporation law: no cooling branch above the critical mass
+# The first-order evaporation law: where it turns over, and what it leaves open
 
 Whether a black hole on an induced-gravity substrate changes from heating to
 cooling at the critical mass `M_c` of `BHThermodynamicsFourLaws`.
@@ -11,16 +11,20 @@ cooling at the critical mass `M_c` of `BHThermodynamicsFourLaws`.
 
 * **The first-order law.** `T = T_H(M) · [1 + σ G / (8π (G M)²)]` with
   `T_H(M) = 1/(8π G M)`: Fursaev, Phys. Rev. D 51, 5352 (hep-th/9412161),
-  Eq. (24), with `G` restored. It is a one-loop result at first order, for
-  a hole in equilibrium with a heat bath (Hartle–Hawking state), obtained by
-  imposing the first law. The evaporating (Unruh) state is not covered.
-* **The coefficient.** `σ = (−N₀ − (7/4) N_{1/2} + 13 N₁)/45` for `N₀` real
-  minimally coupled scalars, `N_{1/2}` two-component fermions and `N₁`
-  vectors: Fursaev Eq. (16).
+  Eq. (24), with `G` restored. It follows from extremality of the one-loop
+  free energy of massless fields in the mass parameter, for a hole in
+  equilibrium with its radiation (Hartle–Hawking state). `M` is the total
+  energy of the hole together with that radiation. The evaporating (Unruh)
+  state is not covered. The source states that the one-loop approximation
+  is not reliable where this law turns over.
+* **The coefficient.** `σ = (−N₀ − (7/4) N_{1/2} + 13 N₁ − 212 N₂)/45`:
+  Fursaev Eq. (16), with `N_{1/2}` counting two-component fermions.
 * **The induced coupling.** `G Λ² = 12π α / N` with
-  `N = N₀ + N_{1/2} − 4 N₁`, the heat-kernel count in which a two-component
-  fermion weighs as one real scalar and a vector as minus four. `α` is the
-  `α_ADW` of `ADWParams`.
+  `N = N₀ + N_{1/2} − 4 N₁`: the heat-kernel count for minimally coupled
+  scalars and a proper-time cutoff, in which a two-component fermion weighs
+  as one real scalar and a vector as minus four. Another regulator rescales
+  `Λ²` by a factor of order one, which `α` (the `α_ADW` of `ADWParams`)
+  absorbs. Graviton loops are left out of `N`.
 * **The critical mass.** `G M_c = 1/Λ` (`G_N_emerg_eval_mul_M_c_eq_inv_cutoff`).
 
 ## Derived here
@@ -28,35 +32,55 @@ cooling at the critical mass `M_c` of `BHThermodynamicsFourLaws`.
 With `x = 2 G M Λ` (so `x = 2 M / M_c`) and `ζ = −σ G Λ² / (12π)` the law is
 `T = (Λ/4π) · reducedTemp ζ x`, `reducedTemp ζ x = (1 − 6ζ/x²)/x`.
 
-* §1 **No-go.** `reducedTemp ζ` is strictly decreasing on `x ≥ 2` exactly
-  when `ζ ≤ 2/9` (`heating_above_critical_iff`). For `ζ > 0` its unique
-  maximum is at `x² = 18 ζ`, where the correction is one third
-  (`reducedTemp_lt_max`, `correction_at_max`).
+* §1 **Where the first-order law turns over.** `reducedTemp ζ` is strictly
+  decreasing on `x ≥ 2` exactly when `ζ ≤ 2/9` (`heating_above_critical_iff`).
+  For `ζ > 0` its unique maximum is at `x² = 18 ζ`, where the correction is
+  one third of the Hawking term (`reducedTemp_lt_max`, `correction_at_max`).
+  At `α = 1` that is `M ≈ 0.32 M_c` for scalars and `0.42 M_c` for fermions:
+  taken literally the law does cool below those masses, at a correction of
+  one third, where the source itself says it is unreliable.
 * §2 **Field content.** `ζ = 1/45` (scalars), `7/180` (fermions); `ζ` is
-  homogeneous of degree zero in the content, so the species number cancels;
-  `ζ ≤ 7/180 < 2/9` for every content of spin at most one with a positive
-  induced coupling, so vectors never reach the threshold; they lower `ζ`.
-  With `α ≠ 1` the threshold is `α ζ ≤ 2/9`.
+  homogeneous of degree zero in the content, so the species number cancels.
+  For matter of spin at most one with a positive induced coupling
+  `ζ ≤ 7/180 < 2/9`, for any vector weight `≥ −4` in the species count.
+  The exact condition is `zeta_le_two_ninths_iff`. It fails when a graviton
+  loop is included and the matter content is small (fewer than `212/9`
+  scalars or `848/33` fermions per graviton), and for scalars with curvature
+  coupling `ξ > 3/20`.
 * §3 **Bridge** to `ADWParams`, `M_c` and `classify`.
-* §4 **Truncation dependence.** The same first-order relation solved for
-  the mass, `x = 1/t − 6ζ t`, defines a law with no maximum at all, within
-  `2(6ζ)²/x⁵` of `reducedTemp`.
-* §5 **Underdetermination.** In the family `(1 − a/x² − c/x⁴)/x`, whose
-  members share the first-order coefficient `a`, the maximum is at or above
-  `x = 2` exactly when `16 ≤ 12 a + 5 c`. The member with equality cools
-  from `x = 2` down to a zero-temperature state at positive mass.
+* §4 **Truncation dependence.** Three ways of writing the same first-order
+  result: `reducedTemp` (maximum at `x² = 18ζ`), the source's β-form
+  (`betaFormTemp`, maximum at `x² = 6ζ`), and the relation solved for the
+  mass (`inverseSeriesTemp`, no maximum). They differ by `O(ζ²/x⁵)`.
+* §5 **What cooling below `M_c` would take.** In the family
+  `(1 − a/x² − c/x⁴)/x` the maximum is at or above `x = 2` exactly when
+  `16 ≤ 12 a + 5 c`. The member with equality cools from `x = 2` down to a
+  zero-temperature state at positive mass.
 * §6 **What forces cooling.** A zero-temperature state at positive mass
   below `M_c`, with continuity, forces a maximum between it and `M_c`.
-* §7 **Static lapses.** Every law not exceeding Hawking's is the
-  surface-gravity temperature of an explicit Reissner–Nordström-form lapse of
-  the same mass parameter, so §4 and §5 are realized by static geometries.
+* §7 **No kinematic obstruction.** Every law not exceeding Hawking's is
+  the surface-gravity temperature of a Reissner–Nordström-form lapse of the
+  same mass parameter.
 
 ## What this does not show
 
-Nothing here says what a hole below `M_c` does. §5 and §7 exhibit
-completions; they are not solutions of field equations, and the cooling
-member needs a second-order term about five times the first-order one at
-`M_c`. The statements are about explicit functions of `x`.
+* Nothing here says what a hole below `M_c` does.
+* The coefficient `c` of §5 is the next order in `1/x²`. On an
+  induced-gravity substrate it receives cutoff terms from the same one-loop
+  determinant that induces `G`; it is scheme dependent and is not computed
+  here. The cooling member needs `c ≈ 2.9` (scalars) or `2.6` (fermions):
+  an 18 or 16.5 per cent correction at `M_c`, against a first-order
+  correction of 3.3 or 5.8 per cent, and more than 48 times `a²`
+  (`coolingCoefficient_gt`). It is exhibited to show what cooling at `M_c`
+  costs, not as a candidate.
+* At `M_c` the horizon curvature is at the cutoff scale, so the expansion in
+  `1/x²` is at the edge of its range there, and the input law assumes
+  massless fields.
+* The lapses of §7 solve no field equation, and with the root ratio varying
+  along the family the temperature is not `dM/dS` of an area entropy. They
+  show only that neither law is excluded by the form of a static metric.
+
+All statements are about explicit functions of `x`.
 -/
 
 namespace SKEFTHawking.EvaporationTurnoverNoGo
@@ -108,6 +132,7 @@ theorem reducedTemp_strictAntiOn {ζ c : ℝ} (hc : 0 < c) (h : 18 * ζ ≤ c ^ 
   have hx0 : 0 < x := lt_of_lt_of_le hc hx
   exact reducedTemp_lt_of_lt hx0 hxy (h.trans (by nlinarith [mem_Ici.1 hx]))
 
+/-- Below the turning point; the range includes `x² < 6ζ`, where the law is negative. -/
 theorem reducedTemp_strictMonoOn {ζ c : ℝ} (h : c ^ 2 ≤ 18 * ζ) :
     StrictMonoOn (reducedTemp ζ) (Ioc 0 c) := by
   intro x hx y hy hxy
@@ -171,29 +196,37 @@ theorem correction_at_critical (ζ : ℝ) : 6 * ζ / (2 : ℝ) ^ 2 = 3 * ζ / 2 
 /-! ## §2 — Field content -/
 
 /-- Fursaev's coefficient `σ` (Eq. 16) for `n₀` real scalars, `nh`
-two-component fermions and `n₁` vectors. Input. -/
-noncomputable def sigma (n₀ nh n₁ : ℝ) : ℝ := (-n₀ - 7 / 4 * nh + 13 * n₁) / 45
+two-component fermions, `n₁` vectors and `n₂` gravitons. Input. The weight
+`7/4` is the two-component (Majorana or Weyl) value of the convention the
+paper cites; a Dirac field counts as two. -/
+noncomputable def sigma (n₀ nh n₁ n₂ : ℝ) : ℝ :=
+  (-n₀ - 7 / 4 * nh + 13 * n₁ - 212 * n₂) / 45
 
-/-- The species count entering the induced coupling `G Λ² = 12π α / N`. Input. -/
+/-- The matter species count entering the induced coupling
+`G Λ² = 12π α / N`, for minimally coupled scalars and a proper-time cutoff.
+Input. The vector weight `−4` includes the contact term; see
+`zeta_le_of_vector_weight` for other weights. Graviton loops are not counted
+in `N`: they are suppressed by `1/N` relative to the matter loops. -/
 def effectiveSpecies (n₀ nh n₁ : ℝ) : ℝ := n₀ + nh - 4 * n₁
 
 /-- `ζ = −σ/N`: the first-order coefficient at `α = 1`. -/
-noncomputable def zeta (n₀ nh n₁ : ℝ) : ℝ := -sigma n₀ nh n₁ / effectiveSpecies n₀ nh n₁
+noncomputable def zeta (n₀ nh n₁ n₂ : ℝ) : ℝ :=
+  -sigma n₀ nh n₁ n₂ / effectiveSpecies n₀ nh n₁
 
-theorem zeta_scalar {n : ℝ} (hn : n ≠ 0) : zeta n 0 0 = 1 / 45 := by
+theorem zeta_scalar {n : ℝ} (hn : n ≠ 0) : zeta n 0 0 0 = 1 / 45 := by
   unfold zeta sigma effectiveSpecies
   rw [div_eq_div_iff (by simpa using hn) (by norm_num)]
   ring
 
-theorem zeta_fermion {n : ℝ} (hn : n ≠ 0) : zeta 0 n 0 = 7 / 180 := by
+theorem zeta_fermion {n : ℝ} (hn : n ≠ 0) : zeta 0 n 0 0 = 7 / 180 := by
   unfold zeta sigma effectiveSpecies
   rw [div_eq_div_iff (by simpa using hn) (by norm_num)]
   ring
 
 /-- **The species number cancels.** Multiplying the whole content by a
 common factor leaves `ζ` unchanged. -/
-theorem zeta_smul {k : ℝ} (hk : k ≠ 0) (n₀ nh n₁ : ℝ) :
-    zeta (k * n₀) (k * nh) (k * n₁) = zeta n₀ nh n₁ := by
+theorem zeta_smul {k : ℝ} (hk : k ≠ 0) (n₀ nh n₁ n₂ : ℝ) :
+    zeta (k * n₀) (k * nh) (k * n₁) (k * n₂) = zeta n₀ nh n₁ n₂ := by
   unfold zeta sigma effectiveSpecies
   by_cases hN : n₀ + nh - 4 * n₁ = 0
   · have : k * n₀ + k * nh - 4 * (k * n₁) = 0 := by linear_combination k * hN
@@ -206,42 +239,88 @@ theorem zeta_smul {k : ℝ} (hk : k ≠ 0) (n₀ nh n₁ : ℝ) :
     rw [div_eq_div_iff this hN]
     ring
 
+/-- **The exact condition on the content.** With a positive induced
+coupling, `ζ ≤ 2/9` (the no-go of §1) holds exactly when
+`4 n₀ + 7 nh + 848 n₂ ≤ 40 N + 52 n₁`. -/
+theorem zeta_le_two_ninths_iff {n₀ nh n₁ n₂ : ℝ} (hN : 0 < effectiveSpecies n₀ nh n₁) :
+    zeta n₀ nh n₁ n₂ ≤ 2 / 9 ↔
+      4 * n₀ + 7 * nh + 848 * n₂ ≤ 40 * effectiveSpecies n₀ nh n₁ + 52 * n₁ := by
+  unfold zeta sigma
+  rw [div_le_iff₀ hN]
+  constructor <;> intro h <;> linarith
+
 /-- Mixed scalar and fermion content: `ζ` lies between the two pure values. -/
 theorem zeta_mixed_bounds {n₀ nh : ℝ} (h₀ : 0 ≤ n₀) (hh : 0 ≤ nh) (hN : 0 < n₀ + nh) :
-    1 / 45 ≤ zeta n₀ nh 0 ∧ zeta n₀ nh 0 ≤ 7 / 180 := by
+    1 / 45 ≤ zeta n₀ nh 0 0 ∧ zeta n₀ nh 0 0 ≤ 7 / 180 := by
   unfold zeta sigma effectiveSpecies
   have hN' : 0 < n₀ + nh - 4 * 0 := by linarith
   constructor
   · rw [le_div_iff₀ hN']; linarith
   · rw [div_le_iff₀ hN']; linarith
 
-/-- **Vectors do not reach the threshold.** For every content of spin at
-most one with a positive induced coupling, `ζ ≤ 7/180`. -/
+/-- **Vectors do not reach the threshold.** For every matter content of
+spin at most one with a positive induced coupling, and no graviton loop,
+`ζ ≤ 7/180`. -/
 theorem zeta_le {n₀ nh n₁ : ℝ} (h₀ : 0 ≤ n₀) (h₁ : 0 ≤ n₁)
-    (hN : 0 < effectiveSpecies n₀ nh n₁) : zeta n₀ nh n₁ ≤ 7 / 180 := by
+    (hN : 0 < effectiveSpecies n₀ nh n₁) : zeta n₀ nh n₁ 0 ≤ 7 / 180 := by
   unfold zeta sigma
   rw [div_le_iff₀ hN]
   unfold effectiveSpecies
   linarith
 
 theorem zeta_lt_two_ninths {n₀ nh n₁ : ℝ} (h₀ : 0 ≤ n₀) (h₁ : 0 ≤ n₁)
-    (hN : 0 < effectiveSpecies n₀ nh n₁) : zeta n₀ nh n₁ < 2 / 9 :=
+    (hN : 0 < effectiveSpecies n₀ nh n₁) : zeta n₀ nh n₁ 0 < 2 / 9 :=
   lt_of_le_of_lt (zeta_le h₀ h₁ hN) (by norm_num)
+
+/-- The bound `ζ ≤ 7/180` does not depend on the reading of the vector
+contact term: it holds for every vector weight `w ≥ −4` in the species
+count, in particular for `w = 2` (contact term dropped). -/
+theorem zeta_le_of_vector_weight {n₀ nh n₁ w : ℝ} (h₀ : 0 ≤ n₀) (h₁ : 0 ≤ n₁)
+    (hw : -4 ≤ w) (hN : 0 < n₀ + nh + w * n₁) :
+    -sigma n₀ nh n₁ 0 / (n₀ + nh + w * n₁) ≤ 7 / 180 := by
+  unfold sigma
+  rw [div_le_iff₀ hN]
+  nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ w + 4) h₁]
 
 /-- Enough vectors make the correction positive: the temperature then lies
 above Hawking's and there is no maximum at any mass. -/
 theorem zeta_neg_iff {n₀ nh n₁ : ℝ} (hN : 0 < effectiveSpecies n₀ nh n₁) :
-    zeta n₀ nh n₁ < 0 ↔ 4 * n₀ + 7 * nh < 52 * n₁ := by
+    zeta n₀ nh n₁ 0 < 0 ↔ 4 * n₀ + 7 * nh < 52 * n₁ := by
   unfold zeta sigma
   rw [div_lt_iff₀ hN, zero_mul]
   constructor <;> intro h <;> linarith
 
-/-- **No-go for field content.** For every content of spin at most one with
-a positive induced coupling, the first-order law is strictly decreasing on
-`x ≥ 2`. -/
+/-- **One graviton loop, scalar matter.** The no-go holds exactly when
+there are at least `212/9 ≈ 23.6` scalars. With fewer, the graviton term
+moves the first-order maximum above `x = 2`. -/
+theorem graviton_scalar_iff {n : ℝ} (hn : 0 < n) : zeta n 0 0 1 ≤ 2 / 9 ↔ 212 / 9 ≤ n := by
+  rw [zeta_le_two_ninths_iff (by unfold effectiveSpecies; linarith)]
+  unfold effectiveSpecies
+  constructor <;> intro h <;> linarith
+
+/-- **One graviton loop, fermion matter.** The no-go holds exactly when
+there are at least `848/33 ≈ 25.7` two-component fermions. -/
+theorem graviton_fermion_iff {n : ℝ} (hn : 0 < n) : zeta 0 n 0 1 ≤ 2 / 9 ↔ 848 / 33 ≤ n := by
+  rw [zeta_le_two_ninths_iff (by unfold effectiveSpecies; linarith)]
+  unfold effectiveSpecies
+  constructor <;> intro h <;> linarith
+
+/-- **Non-minimal coupling.** A scalar with curvature coupling `ξ < 1/6`
+has the same `σ` on a Ricci-flat background and weight `1 − 6ξ` in the
+species count (input), so `ζ = (1/45)/(1 − 6ξ)`. The no-go holds exactly
+for `ξ ≤ 3/20`; it fails as conformal coupling is approached, where the
+field induces no Einstein term. -/
+theorem nonminimal_scalar_iff {ξ : ℝ} (hξ : ξ < 1 / 6) :
+    (1 / 45 : ℝ) / (1 - 6 * ξ) ≤ 2 / 9 ↔ ξ ≤ 3 / 20 := by
+  rw [div_le_iff₀ (by linarith)]
+  constructor <;> intro h <;> linarith
+
+/-- **No-go for field content.** For every matter content of spin at most
+one with a positive induced coupling, the first-order law is strictly
+decreasing on `x ≥ 2`. -/
 theorem heating_above_critical_of_content {n₀ nh n₁ : ℝ} (h₀ : 0 ≤ n₀) (h₁ : 0 ≤ n₁)
     (hN : 0 < effectiveSpecies n₀ nh n₁) :
-    StrictAntiOn (reducedTemp (zeta n₀ nh n₁)) (Ici 2) :=
+    StrictAntiOn (reducedTemp (zeta n₀ nh n₁ 0)) (Ici 2) :=
   (heating_above_critical_iff _).2 (zeta_lt_two_ninths h₀ h₁ hN).le
 
 /-- With `α_ADW = α` and scalar content the no-go holds exactly for `α ≤ 10`. -/
@@ -253,6 +332,15 @@ theorem heating_above_critical_scalar_iff (α : ℝ) :
 /-- With `α_ADW = α` and fermion content the no-go holds exactly for `α ≤ 40/7`. -/
 theorem heating_above_critical_fermion_iff (α : ℝ) :
     StrictAntiOn (reducedTemp (α * (7 / 180))) (Ici 2) ↔ α ≤ 40 / 7 := by
+  rw [heating_above_critical_iff]
+  constructor <;> intro h <;> linarith
+
+/-- Counting `N_f` Dirac flavours with `G Λ² = 12π α / N_f` taken as given
+(the convention documented on `LinearizedEFE.G_N_sakharov`): each flavour is
+two two-component fermions in `σ`, so `ζ = 7α/90` and the no-go holds exactly
+for `α ≤ 20/7`. -/
+theorem heating_above_critical_dirac_iff (α : ℝ) :
+    StrictAntiOn (reducedTemp (α * (7 / 90))) (Ici 2) ↔ α ≤ 20 / 7 := by
   rw [heating_above_critical_iff]
   constructor <;> intro h <;> linarith
 
@@ -333,27 +421,31 @@ theorem firstOrderTemp_strictAntiOn (p : ADWParams) (σ : ℝ)
   have := hanti (mem_Ici.2 hx) (mem_Ici.2 (hx.trans hxy.le)) hxy
   exact mul_lt_mul_of_pos_left this (div_pos p.Λ_pos (by positivity))
 
-/-- The no-go for a substrate whose species count is the induced-coupling
-count of a spin-at-most-one content, for every `α_ADW ≤ 40/7`. -/
+/-- The no-go for a substrate whose `N_f` is the induced-coupling count
+`n₀ + nh − 4 n₁` of a matter content of spin at most one (two-component
+fermion count, no graviton loop), for every `α_ADW ≤ 40/7`. For `N_f`
+counting Dirac flavours see `heating_above_critical_dirac_iff`. -/
 theorem firstOrderTemp_strictAntiOn_of_content (p : ADWParams) {n₀ nh n₁ : ℝ}
     (h₀ : 0 ≤ n₀) (h₁ : 0 ≤ n₁) (hN : p.N_f = effectiveSpecies n₀ nh n₁)
     (hα : p.α_ADW ≤ 40 / 7) :
-    StrictAntiOn (firstOrderTemp p.G_N_emerg_eval (sigma n₀ nh n₁)) (Ici (M_c p)) := by
+    StrictAntiOn (firstOrderTemp p.G_N_emerg_eval (sigma n₀ nh n₁ 0)) (Ici (M_c p)) := by
   apply firstOrderTemp_strictAntiOn
   have hNpos : 0 < effectiveSpecies n₀ nh n₁ := hN ▸ p.N_pos
-  have hz : -sigma n₀ nh n₁ / p.N_f = zeta n₀ nh n₁ := by rw [hN]; rfl
+  have hz : -sigma n₀ nh n₁ 0 / p.N_f = zeta n₀ nh n₁ 0 := by rw [hN]; rfl
   rw [hz]
   have hle := zeta_le h₀ h₁ hNpos
-  by_cases hz0 : 0 ≤ zeta n₀ nh n₁
+  by_cases hz0 : 0 ≤ zeta n₀ nh n₁ 0
   · nlinarith [p.α_pos]
   · push Not at hz0
     nlinarith [p.α_pos]
 
 /-! ## §4 — Truncation dependence: the inverse-series law -/
 
-/-- The first-order relation solved for the mass: `x = 1/t − a t`, with
-`a = 6ζ`. Its positive solution is `t = 2/(x + √(x² + 4a))`. To first order
-in `a` this is the same data as `reducedTemp`. -/
+/-- The first-order result written with the mass as a function of the
+temperature and truncated at the same order: `x = 1/t − a t`, with
+`a = 6ζ`. Its positive solution is `t = 2/(x + √(x² + 4a))`. It agrees with
+`reducedTemp` to first order in `a`; it is a re-expansion, not an exact
+solution of that law. -/
 noncomputable def inverseSeriesTemp (a x : ℝ) : ℝ := 2 / (x + √(x ^ 2 + 4 * a))
 
 private theorem denom_pos {a x : ℝ} (ha : 0 < a) (hx : 0 ≤ x) :
@@ -396,7 +488,7 @@ theorem inverseSeriesTemp_le_hawking {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
   nlinarith [sq_nonneg (inverseSeriesTemp a x)]
 
 /-- **Same first-order data.** The inverse-series law lies above the
-first-order law by at most `2a²/x⁵`, a second-order term. -/
+first-order law by at most `2a²/x⁵`, a term of second order in `a`. -/
 theorem inverseSeriesTemp_sub_reducedTemp {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     0 ≤ inverseSeriesTemp a x - reducedTemp (a / 6) x ∧
       inverseSeriesTemp a x - reducedTemp (a / 6) x ≤ 2 * a ^ 2 / x ^ 5 := by
@@ -427,37 +519,81 @@ theorem inverseSeriesTemp_sub_reducedTemp {a x : ℝ} (ha : 0 < a) (hx : 0 < x) 
     rw [h5]
     nlinarith [mul_le_mul_of_nonneg_left this (mul_nonneg ha.le hx3.le)]
 
-/-! ## §5 — Underdetermination: the second-order family -/
+/-- Fursaev's Eq. (23), `β = 8π (M − σ/(8πM))`, in reduced form:
+`1/t = x + a/x`, with `a = 6ζ`. The source's own way of writing the same
+first-order result. -/
+noncomputable def betaFormTemp (a x : ℝ) : ℝ := x / (x ^ 2 + a)
 
-/-- A law with the first-order coefficient `a = 6ζ` and a second-order
-coefficient `c` that the first-order calculation does not fix. -/
-noncomputable def secondOrderTemp (a c x : ℝ) : ℝ := (1 - a / x ^ 2 - c / x ^ 4) / x
+theorem betaFormTemp_sub {a x y : ℝ} (ha : 0 < a) :
+    betaFormTemp a x - betaFormTemp a y =
+      (y - x) * (x * y - a) / ((x ^ 2 + a) * (y ^ 2 + a)) := by
+  have h1 : x ^ 2 + a ≠ 0 := by positivity
+  have h2 : y ^ 2 + a ≠ 0 := by positivity
+  unfold betaFormTemp
+  field_simp
+  ring
 
-theorem secondOrderTemp_zero (ζ x : ℝ) : secondOrderTemp (6 * ζ) 0 x = reducedTemp ζ x := by
-  unfold secondOrderTemp reducedTemp
+/-- The β-form heats above `x² = a = 6ζ`. -/
+theorem betaFormTemp_lt_of_lt {a x y : ℝ} (ha : 0 < a) (hx : 0 < x) (hxy : x < y)
+    (h : a ≤ x ^ 2) : betaFormTemp a y < betaFormTemp a x := by
+  rw [← sub_pos, betaFormTemp_sub ha]
+  exact div_pos (mul_pos (sub_pos.2 hxy) (by nlinarith)) (by positivity)
+
+/-- The β-form cools below `x² = a = 6ζ`: its maximum is at a third of the
+`x²` of the maximum of `reducedTemp`. -/
+theorem betaFormTemp_lt_of_lt_below {a x y : ℝ} (ha : 0 < a) (hx : 0 < x) (hxy : x < y)
+    (h : y ^ 2 ≤ a) : betaFormTemp a x < betaFormTemp a y := by
+  rw [← sub_neg, betaFormTemp_sub ha]
+  exact div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (sub_pos.2 hxy) (by nlinarith))
+    (by positivity)
+
+/-- The β-form lies above the first-order law by at most `a²/x⁵`. -/
+theorem betaFormTemp_sub_reducedTemp {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
+    0 ≤ betaFormTemp a x - reducedTemp (a / 6) x ∧
+      betaFormTemp a x - reducedTemp (a / 6) x ≤ a ^ 2 / x ^ 5 := by
+  have hkey : betaFormTemp a x - reducedTemp (a / 6) x = a ^ 2 / (x ^ 3 * (x ^ 2 + a)) := by
+    have h1 : x ^ 2 + a ≠ 0 := by positivity
+    unfold betaFormTemp reducedTemp
+    field_simp
+    ring
+  rw [hkey]
+  refine ⟨by positivity, ?_⟩
+  apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+  nlinarith [pow_pos hx 3]
+
+/-! ## §5 — Underdetermination: the next-order family -/
+
+/-- A law with the first-order coefficient `a = 6ζ` and a coefficient `c`
+at the next order in `1/x²`. The first-order coefficient does not
+determine `c`; on an induced-gravity substrate `c` also receives cutoff
+terms at one loop, which are not computed here. -/
+noncomputable def nextOrderTemp (a c x : ℝ) : ℝ := (1 - a / x ^ 2 - c / x ^ 4) / x
+
+theorem nextOrderTemp_zero (ζ x : ℝ) : nextOrderTemp (6 * ζ) 0 x = reducedTemp ζ x := by
+  unfold nextOrderTemp reducedTemp
   simp
 
 /-- Every member differs from the first-order law by exactly `c/x⁵`:
 relative to the Hawking term, `c/x⁴`, at most `c/16` on `x ≥ 2`. -/
-theorem secondOrderTemp_sub_reducedTemp (a c : ℝ) {x : ℝ} (hx : x ≠ 0) :
-    reducedTemp (a / 6) x - secondOrderTemp a c x = c / x ^ 5 := by
-  unfold secondOrderTemp reducedTemp
+theorem nextOrderTemp_sub_reducedTemp (a c : ℝ) {x : ℝ} (hx : x ≠ 0) :
+    reducedTemp (a / 6) x - nextOrderTemp a c x = c / x ^ 5 := by
+  unfold nextOrderTemp reducedTemp
   field_simp
   ring
 
-theorem secondOrderTemp_sub {a c x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
-    secondOrderTemp a c x - secondOrderTemp a c y =
+theorem nextOrderTemp_sub {a c x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    nextOrderTemp a c x - nextOrderTemp a c y =
       (y - x) * (x ^ 4 * y ^ 4 - a * x ^ 2 * y ^ 2 * (x ^ 2 + x * y + y ^ 2)
         - c * (x ^ 4 + x ^ 3 * y + x ^ 2 * y ^ 2 + x * y ^ 3 + y ^ 4)) / (x ^ 5 * y ^ 5) := by
-  unfold secondOrderTemp
+  unfold nextOrderTemp
   field_simp
   ring
 
-theorem secondOrderTemp_lt_of_lt {a c x y : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hx : 0 < x)
+theorem nextOrderTemp_lt_of_lt {a c x y : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hx : 0 < x)
     (hxy : x < y) (h : 3 * a * x ^ 2 + 5 * c ≤ x ^ 4) :
-    secondOrderTemp a c y < secondOrderTemp a c x := by
+    nextOrderTemp a c y < nextOrderTemp a c x := by
   have hy : 0 < y := hx.trans hxy
-  rw [← sub_pos, secondOrderTemp_sub hx hy]
+  rw [← sub_pos, nextOrderTemp_sub hx hy]
   refine div_pos (mul_pos (sub_pos.2 hxy) ?_) (by positivity)
   have hy4 : 0 < y ^ 4 := by positivity
   have hx2 : 0 < x ^ 2 := by positivity
@@ -493,11 +629,11 @@ theorem secondOrderTemp_lt_of_lt {a c x y : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (
       mul_lt_mul_of_pos_left hS4 hcpos
     nlinarith
 
-theorem secondOrderTemp_lt_of_lt_below {a c x y : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+theorem nextOrderTemp_lt_of_lt_below {a c x y : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)
     (hx : 0 < x) (hxy : x < y) (h : y ^ 4 ≤ 3 * a * y ^ 2 + 5 * c) :
-    secondOrderTemp a c x < secondOrderTemp a c y := by
+    nextOrderTemp a c x < nextOrderTemp a c y := by
   have hy : 0 < y := hx.trans hxy
-  rw [← sub_neg, secondOrderTemp_sub hx hy]
+  rw [← sub_neg, nextOrderTemp_sub hx hy]
   refine div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg (sub_pos.2 hxy) ?_) (by positivity)
   have hx4 : 0 < x ^ 4 := by positivity
   have hx2 : 0 < x ^ 2 := by positivity
@@ -534,13 +670,13 @@ theorem secondOrderTemp_lt_of_lt_below {a c x y : ℝ} (ha : 0 ≤ a) (hc : 0 �
     nlinarith
 
 /-- Heating at and above `x₀` when `3 a x₀² + 5 c ≤ x₀⁴`. -/
-theorem secondOrderTemp_strictAntiOn {a c x₀ : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hx₀ : 0 < x₀)
+theorem nextOrderTemp_strictAntiOn {a c x₀ : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hx₀ : 0 < x₀)
     (h : 3 * a * x₀ ^ 2 + 5 * c ≤ x₀ ^ 4) :
-    StrictAntiOn (secondOrderTemp a c) (Ici x₀) := by
+    StrictAntiOn (nextOrderTemp a c) (Ici x₀) := by
   intro x hx y _ hxy
   have hx0 : 0 < x := lt_of_lt_of_le hx₀ hx
   have hxx : x₀ ≤ x := hx
-  refine secondOrderTemp_lt_of_lt ha hc hx0 hxy ?_
+  refine nextOrderTemp_lt_of_lt ha hc hx0 hxy ?_
   have h3a : 3 * a ≤ x₀ ^ 2 := by
     by_contra hcon
     push Not at hcon
@@ -550,12 +686,12 @@ theorem secondOrderTemp_strictAntiOn {a c x₀ : ℝ} (ha : 0 ≤ a) (hc : 0 ≤
 
 /-- Cooling (temperature falling with the mass) on `(0, x₀]` when
 `x₀⁴ ≤ 3 a x₀² + 5 c`. -/
-theorem secondOrderTemp_strictMonoOn {a c x₀ : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)
+theorem nextOrderTemp_strictMonoOn {a c x₀ : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c)
     (h : x₀ ^ 4 ≤ 3 * a * x₀ ^ 2 + 5 * c) :
-    StrictMonoOn (secondOrderTemp a c) (Ioc 0 x₀) := by
+    StrictMonoOn (nextOrderTemp a c) (Ioc 0 x₀) := by
   intro x hx y hy hxy
   have hy0 : 0 < y := hx.1.trans hxy
-  refine secondOrderTemp_lt_of_lt_below ha hc hx.1 hxy ?_
+  refine nextOrderTemp_lt_of_lt_below ha hc hx.1 hxy ?_
   have hyy : y ≤ x₀ := hy.2
   have hsq : y ^ 2 ≤ x₀ ^ 2 := by nlinarith
   -- y⁴ − 3a y² ≤ 5c: if y² ≤ 3a trivial, else monotone in y²
@@ -567,9 +703,11 @@ theorem secondOrderTemp_strictMonoOn {a c x₀ : ℝ} (ha : 0 ≤ a) (hc : 0 ≤
 /-- **The condition for cooling below the critical mass.** Within the
 family, the temperature falls with the mass on the whole of `0 < x ≤ 2`
 exactly when `16 ≤ 12 a + 5 c`. With `ε₁ = a/4` and `ε₂ = c/16` the relative
-first- and second-order corrections at `x = 2`, this reads `1 ≤ 3 ε₁ + 5 ε₂`. -/
+first- and next-order corrections at `x = 2`, this reads `1 ≤ 3 ε₁ + 5 ε₂`.
+The range `0 < x ≤ 2` includes any `x` at which the member is negative;
+`cooling_completion` locates its zero. -/
 theorem cooling_below_critical_iff {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
-    StrictMonoOn (secondOrderTemp a c) (Ioc 0 2) ↔ 16 ≤ 12 * a + 5 * c := by
+    StrictMonoOn (nextOrderTemp a c) (Ioc 0 2) ↔ 16 ≤ 12 * a + 5 * c := by
   constructor
   · intro h
     by_contra hcon
@@ -591,17 +729,17 @@ theorem cooling_below_critical_iff {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
     have hturn : 3 * a * √q ^ 2 + 5 * c ≤ √q ^ 4 := by
       rw [hq4', hsq]
       nlinarith
-    have hanti := secondOrderTemp_strictAntiOn ha hc hx0 hturn
+    have hanti := nextOrderTemp_strictAntiOn ha hc hx0 hturn
     have h1 := hanti (mem_Ici.2 le_rfl) (mem_Ici.2 hx2.le) hx2
     have h2 := h ⟨hx0, hx2.le⟩ ⟨by norm_num, le_rfl⟩ hx2
     exact lt_asymm h1 h2
   · intro h
-    exact secondOrderTemp_strictMonoOn ha hc (by nlinarith)
+    exact nextOrderTemp_strictMonoOn ha hc (by nlinarith)
 
 /-- Within the family, heating on the whole of `x ≥ 2` holds exactly when
 `12 a + 5 c ≤ 16`. -/
 theorem heating_above_critical_family_iff {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) :
-    StrictAntiOn (secondOrderTemp a c) (Ici 2) ↔ 12 * a + 5 * c ≤ 16 := by
+    StrictAntiOn (nextOrderTemp a c) (Ici 2) ↔ 12 * a + 5 * c ≤ 16 := by
   constructor
   · intro h
     by_contra hcon
@@ -627,22 +765,22 @@ theorem heating_above_critical_family_iff {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤
       rw [hq4', hsq]
       exact hqturn
     have h1 := h (mem_Ici.2 le_rfl) (mem_Ici.2 hx2.le) hx2
-    have h2 := secondOrderTemp_lt_of_lt_below ha hc (by norm_num : (0 : ℝ) < 2) hx2 hturn
+    have h2 := nextOrderTemp_lt_of_lt_below ha hc (by norm_num : (0 : ℝ) < 2) hx2 hturn
     exact lt_asymm h1 h2
   · intro h
-    exact secondOrderTemp_strictAntiOn ha hc (by norm_num) (by nlinarith)
+    exact nextOrderTemp_strictAntiOn ha hc (by norm_num) (by nlinarith)
 
-/-- The second-order coefficient that puts the maximum exactly at `x = 2`. -/
+/-- The next-order coefficient that puts the maximum exactly at `x = 2`. -/
 noncomputable def coolingCoefficient (a : ℝ) : ℝ := (16 - 12 * a) / 5
 
 /-- **The cooling completion.** For `0 ≤ a < 4/3` the member with
 `c = (16 − 12a)/5` heats on `x ≥ 2`, cools on `0 < x ≤ 2`, and reaches zero
 temperature at a positive `x_e < 2`, staying positive above it. -/
 theorem cooling_completion {a : ℝ} (ha : 0 ≤ a) (ha' : a < 4 / 3) :
-    StrictAntiOn (secondOrderTemp a (coolingCoefficient a)) (Ici 2) ∧
-    StrictMonoOn (secondOrderTemp a (coolingCoefficient a)) (Ioc 0 2) ∧
-    ∃ xe : ℝ, 0 < xe ∧ xe < 2 ∧ secondOrderTemp a (coolingCoefficient a) xe = 0 ∧
-      ∀ x, xe < x → 0 < secondOrderTemp a (coolingCoefficient a) x := by
+    StrictAntiOn (nextOrderTemp a (coolingCoefficient a)) (Ici 2) ∧
+    StrictMonoOn (nextOrderTemp a (coolingCoefficient a)) (Ioc 0 2) ∧
+    ∃ xe : ℝ, 0 < xe ∧ xe < 2 ∧ nextOrderTemp a (coolingCoefficient a) xe = 0 ∧
+      ∀ x, xe < x → 0 < nextOrderTemp a (coolingCoefficient a) x := by
   have hc : 0 < coolingCoefficient a := by unfold coolingCoefficient; linarith
   have hsum : 12 * a + 5 * coolingCoefficient a = 16 := by unfold coolingCoefficient; ring
   refine ⟨(heating_above_critical_family_iff ha hc.le).2 hsum.le,
@@ -671,7 +809,7 @@ theorem cooling_completion {a : ℝ} (ha : 0 ≤ a) (ha' : a < 4 / 3) :
   · have hq4' : √q ^ 4 = q ^ 2 := by
       have : √q ^ 4 = (√q ^ 2) ^ 2 := by ring
       rw [this, hsq]
-    unfold secondOrderTemp
+    unfold nextOrderTemp
     rw [hq4', hsq]
     have : 1 - a / q - c / q ^ 2 = 0 := by
       field_simp
@@ -682,7 +820,7 @@ theorem cooling_completion {a : ℝ} (ha : 0 ≤ a) (ha' : a < 4 / 3) :
     have hx2 : q < x ^ 2 := by
       have : √q ^ 2 < x ^ 2 := pow_lt_pow_left₀ hx hxe0.le (by norm_num)
       rwa [hsq] at this
-    unfold secondOrderTemp
+    unfold nextOrderTemp
     apply div_pos _ hx0
     have hx4 : x ^ 4 = (x ^ 2) ^ 2 := by ring
     have : 1 - a / x ^ 2 - c / x ^ 4 = ((x ^ 2) ^ 2 - a * x ^ 2 - c) / x ^ 4 := by
@@ -691,32 +829,46 @@ theorem cooling_completion {a : ℝ} (ha : 0 ≤ a) (ha' : a < 4 / 3) :
     apply div_pos _ (by positivity)
     nlinarith [mul_pos (sub_pos.2 hx2) (by linarith : (0 : ℝ) < x ^ 2 + q - a)]
 
-/-- **Underdetermination.** For every first-order coefficient `0 < a < 4/3`
-there are two laws that agree with the first-order law up to a second-order
-term `C/x⁵` on `x > 0`, one heating at every mass and one cooling on the
-whole of `0 < x ≤ 2`. The first-order data do not fix the sign below `x = 2`. -/
-theorem first_order_data_underdetermine_sign {a : ℝ} (ha : 0 < a) (ha' : a < 4 / 3) :
-    ∃ Theat Tcool : ℝ → ℝ, ∃ C : ℝ,
-      (∀ x, 0 < x → |Theat x - reducedTemp (a / 6) x| ≤ C / x ^ 5) ∧
-      (∀ x, 0 < x → |Tcool x - reducedTemp (a / 6) x| ≤ C / x ^ 5) ∧
-      StrictAntiOn Theat (Ici 0) ∧
-      StrictAntiOn Tcool (Ici 2) ∧ StrictMonoOn Tcool (Ioc 0 2) := by
-  have hc : 0 < coolingCoefficient a := by unfold coolingCoefficient; linarith
-  obtain ⟨hanti, hmono, -⟩ := cooling_completion ha.le ha'
-  refine ⟨inverseSeriesTemp a, secondOrderTemp a (coolingCoefficient a),
-    max (2 * a ^ 2) (coolingCoefficient a), ?_, ?_, inverseSeriesTemp_strictAntiOn ha,
-    hanti, hmono⟩
-  · intro x hx
-    obtain ⟨h0, h1⟩ := inverseSeriesTemp_sub_reducedTemp ha hx
-    rw [abs_of_nonneg h0]
-    exact h1.trans (div_le_div_of_nonneg_right (le_max_left _ _) (by positivity))
-  · intro x hx
-    have h := secondOrderTemp_sub_reducedTemp a (coolingCoefficient a) hx.ne'
-    have hpos : 0 ≤ coolingCoefficient a / x ^ 5 := by positivity
-    rw [abs_sub_comm, h, abs_of_nonneg hpos]
-    exact div_le_div_of_nonneg_right (le_max_right _ _) (by positivity)
+/-- **The first-order coefficient does not fix the sign below `x = 2`.**
+For `0 < a < 4/3`, two explicit laws share the Hawking term and the
+first-order coefficient `a`:
 
-/-- How large the second-order term must be at the critical mass for the
+* `inverseSeriesTemp a`, within `2a²/x⁵` of the first-order law, heating at
+  every mass;
+* `nextOrderTemp a (coolingCoefficient a)`, differing from the first-order
+  law by exactly `coolingCoefficient a / x⁵`, heating on `x ≥ 2` and cooling
+  on `[x_e, 2]` down to zero temperature at a positive `x_e < 2`.
+
+The two remainders are not of the same size: the second is of order one,
+not of order `a²` (`coolingCoefficient_gt`). The statement is that the
+coefficient `a` alone leaves both behaviours open, not that both are
+equally natural. -/
+theorem first_order_data_underdetermine_sign {a : ℝ} (ha : 0 < a) (ha' : a < 4 / 3) :
+    (∀ x, 0 < x → 0 ≤ inverseSeriesTemp a x - reducedTemp (a / 6) x ∧
+      inverseSeriesTemp a x - reducedTemp (a / 6) x ≤ 2 * a ^ 2 / x ^ 5) ∧
+    StrictAntiOn (inverseSeriesTemp a) (Ici 0) ∧
+    (∀ x, 0 < x → reducedTemp (a / 6) x - nextOrderTemp a (coolingCoefficient a) x =
+      coolingCoefficient a / x ^ 5) ∧
+    StrictAntiOn (nextOrderTemp a (coolingCoefficient a)) (Ici 2) ∧
+    ∃ xe : ℝ, 0 < xe ∧ xe < 2 ∧ nextOrderTemp a (coolingCoefficient a) xe = 0 ∧
+      (∀ x, xe < x → 0 < nextOrderTemp a (coolingCoefficient a) x) ∧
+      StrictMonoOn (nextOrderTemp a (coolingCoefficient a)) (Icc xe 2) := by
+  obtain ⟨hanti, hmono, xe, hxe0, hxe2, hzero, hpos⟩ := cooling_completion ha.le ha'
+  refine ⟨fun x hx => inverseSeriesTemp_sub_reducedTemp ha hx,
+    inverseSeriesTemp_strictAntiOn ha,
+    fun x hx => nextOrderTemp_sub_reducedTemp a (coolingCoefficient a) hx.ne',
+    hanti, xe, hxe0, hxe2, hzero, hpos, ?_⟩
+  exact hmono.mono (fun x hx => ⟨lt_of_lt_of_le hxe0 hx.1, hx.2⟩)
+
+/-- The coefficient of the cooling member is not of next-order size: for
+`0 ≤ a ≤ 7/30` (scalar through fermion content at `α = 1`) it exceeds
+`48 a²`. -/
+theorem coolingCoefficient_gt {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 7 / 30) :
+    48 * a ^ 2 < coolingCoefficient a := by
+  unfold coolingCoefficient
+  nlinarith
+
+/-- How large the next-order term must be at the critical mass for the
 cooling completion: `c/16 = 1/5 − 3a/20`. For scalars (`a = 2/15`) that is
 `9/50`, against a first-order term of `1/30`; for fermions (`a = 7/30`),
 `33/200` against `7/120`. -/
@@ -732,8 +884,8 @@ theorem coolingCoefficient_values :
 strictly decreasing on `x ≥ 2`. Then `T` has a maximum over all `x ≥ x_e`
 at some `x_* ∈ (x_e, 2]`, and it is not decreasing on `[x_e, 2]`: somewhere
 between the zero-temperature state and the critical mass the hole cools as
-it loses mass. The existence of the zero-temperature state is the
-assumption; nothing here supplies it. -/
+it loses mass. The maximum may sit at `x = 2` itself. The existence of the
+zero-temperature state is the assumption; nothing here supplies it. -/
 theorem extremal_state_forces_turnover {T : ℝ → ℝ} {xe : ℝ} (hxe : xe < 2)
     (hcont : ContinuousOn T (Icc xe 2)) (h0 : T xe = 0) (hpos : 0 < T 2)
     (hanti : StrictAntiOn T (Ici 2)) :
@@ -760,7 +912,8 @@ theorem extremal_state_forces_turnover {T : ℝ → ℝ} {xe : ℝ} (hxe : xe < 
 there.** If a law has a nonzero derivative at a point, that point is not a
 local maximum. The first-order law has slope `(18ζ − 4)/16 ≠ 0` at `x = 2`
 for `ζ ≠ 2/9`; a completion with the same slope at `x = 2` does not turn
-over there. -/
+over there. The cooling member of §5 turns over at `x = 2` only by changing
+that slope by an amount of order one. -/
 theorem not_isLocalMax_of_hasDerivAt_ne_zero {T : ℝ → ℝ} {x d : ℝ}
     (h : HasDerivAt T d x) (hd : d ≠ 0) : ¬ IsLocalMax T x :=
   fun hmax => hd (hmax.hasDerivAt_eq_zero h)
@@ -806,7 +959,12 @@ theorem log_slope_at_critical_values :
     (18 * (7 / 180 : ℝ) - 4) / (4 - 6 * (7 / 180)) = -99 / 113 := by
   constructor <;> norm_num
 
-/-! ## §7 — Static lapses realizing a given temperature law -/
+/-! ## §7 — No kinematic obstruction: lapses with a given surface gravity
+
+These lapses solve no field equation. With the root ratio `w` varying
+along a family, the temperature below is not `dM/dS` of an area entropy.
+The section shows only that the form of a static metric excludes none of
+the laws above. -/
 
 /-- A Reissner–Nordström-form lapse `f(r) = (1 − h/r)(1 − k/r)` with outer
 root `h = s/(1+w)` and inner root `k = s w/(1+w)`, so that `h + k = s`.
@@ -893,7 +1051,7 @@ theorem lapse_realizes {x τ : ℝ} (hx : 0 < x) (hτ0 : 0 ≤ τ) (hτ1 : τ * 
   field_simp
   ring
 
-/-- The inverse-series (always heating) law is realized by static lapses at
+/-- The inverse-series (always heating) law is matched by static lapses at
 every mass. -/
 theorem inverseSeriesTemp_realized {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
     ∃ w h : ℝ, 0 ≤ w ∧ w ≤ 1 ∧ rnLapse x w h = 0 ∧ (∀ r, h < r → 0 < rnLapse x w r) ∧
@@ -907,17 +1065,17 @@ theorem inverseSeriesTemp_realized {a x : ℝ} (ha : 0 < a) (hx : 0 < x) :
   simpa using Real.sqrt_le_sqrt
     (show 1 - inverseSeriesTemp a x * x ≤ 1 by nlinarith [mul_nonneg hτ0 hx.le])
 
-/-- Every member of the second-order family is realized by static lapses
+/-- Every member of the next-order family is matched by static lapses
 wherever its temperature is nonnegative; at a zero of the temperature the
 lapse is extremal. -/
-theorem secondOrderTemp_realized {a c x : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hx : 0 < x)
-    (hT : 0 ≤ secondOrderTemp a c x) :
+theorem nextOrderTemp_realized {a c x : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hx : 0 < x)
+    (hT : 0 ≤ nextOrderTemp a c x) :
     ∃ w h : ℝ, 0 ≤ w ∧ w ≤ 1 ∧ rnLapse x w h = 0 ∧ (∀ r, h < r → 0 < rnLapse x w r) ∧
-      HasDerivAt (rnLapse x w) (secondOrderTemp a c x) h ∧
-      (secondOrderTemp a c x = 0 → w = 1) := by
-  have hτ1 : secondOrderTemp a c x * x ≤ 1 := by
-    have h1 : secondOrderTemp a c x * x = 1 - a / x ^ 2 - c / x ^ 4 := by
-      unfold secondOrderTemp
+      HasDerivAt (rnLapse x w) (nextOrderTemp a c x) h ∧
+      (nextOrderTemp a c x = 0 → w = 1) := by
+  have hτ1 : nextOrderTemp a c x * x ≤ 1 := by
+    have h1 : nextOrderTemp a c x * x = 1 - a / x ^ 2 - c / x ^ 4 := by
+      unfold nextOrderTemp
       field_simp
     have h2 : 0 ≤ a / x ^ 2 := by positivity
     have h3 : 0 ≤ c / x ^ 4 := by positivity
@@ -925,7 +1083,7 @@ theorem secondOrderTemp_realized {a c x : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hx
   obtain ⟨hd, hz, hp⟩ := lapse_realizes hx hT hτ1
   refine ⟨_, _, Real.sqrt_nonneg _, ?_, hz, hp, hd, ?_⟩
   · simpa using Real.sqrt_le_sqrt
-      (show 1 - secondOrderTemp a c x * x ≤ 1 by nlinarith [mul_nonneg hT hx.le])
+      (show 1 - nextOrderTemp a c x * x ≤ 1 by nlinarith [mul_nonneg hT hx.le])
   · intro h0
     rw [h0]
     simp
