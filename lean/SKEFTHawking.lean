@@ -4558,6 +4558,12 @@ import SKEFTHawking.MolecularElectronSpace
 import SKEFTHawking.KineticSobolevDomain
 import SKEFTHawking.MolecularSobolevDomain
 import SKEFTHawking.MolecularGroundState
+import SKEFTHawking.HardyInequality
+import SKEFTHawking.HydrogenFormLowerBound
+import SKEFTHawking.KatoRellichCore
+import SKEFTHawking.CoulombHardyBound
+import SKEFTHawking.HydrogenHamiltonian
+import SKEFTHawking.MolecularExplicitBound
 -- Phase 6CB (D11 materials series) — acoustic / phononic band theory
 import SKEFTHawking.AcousticBlochOperator
 import SKEFTHawking.PhononicBandGap

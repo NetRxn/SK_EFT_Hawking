@@ -69,7 +69,7 @@ identification is the one made there and is not restated as a theorem here.
   only; nothing is proved for `t > 1`. For any mixed scalar and fermion
   content this holds for `ρ ≤ 210` (`heating_above_critical_of_spread`).
   `210` is the best constant for strict decrease on all of `0 < t ≤ 1`
-  uniformly in `a ≥ 0` (not proved here). It is not the value at which the
+  uniformly in `a ≥ 0` (`not_strictAntiOn_of_spread_gt`). It is not the value at which the
   minimum mass reaches `x = 2`.
 * The input values for two real scalars and one two-component fermion
   cancel (`cutoffGamma_chiral_multiplet`), as a cubic curvature term must
@@ -246,7 +246,7 @@ critical mass, for `ρ ≤ 210`,** for any mixed scalar and fermion content and
 any `a ≥ 0`: on `0 < t ≤ 1` the mass is strictly decreasing in the
 temperature, it is below `2` at `t = 1`, and every `x ≥ 2` is reached at
 exactly one temperature of that range. `210` is the best constant for strict
-decrease on all of `0 < t ≤ 1` uniformly in `a ≥ 0` (not proved here); it is
+decrease on all of `0 < t ≤ 1` uniformly in `a ≥ 0` (`not_strictAntiOn_of_spread_gt`); it is
 not the value at which the minimum mass reaches `x = 2`. -/
 theorem heating_above_critical_of_spread {n₀ nh a ρ : ℝ} (h₀ : 0 ≤ n₀) (hh : 0 ≤ nh)
     (hN : 0 < n₀ + nh) (ha : 0 ≤ a) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 210) {x : ℝ} (hx : 2 ≤ x) :
@@ -255,6 +255,39 @@ theorem heating_above_critical_of_spread {n₀ nh a ρ : ℝ} (h₀ : 0 ≤ n₀
       ∃! t, t ∈ Ioc (0 : ℝ) 1 ∧ massOfTemp a (ρ * cutoffGamma n₀ nh) t = x := by
   obtain ⟨hl, hu⟩ := cutoffGamma_bounds h₀ hh hN
   refine exists_unique_temp ha (abs_le.2 ⟨?_, ?_⟩) hx <;> nlinarith
+
+/-- **`210` is the best constant.** For pure fermion content at `a = 0`, strict
+decrease on `0 < t ≤ 1` fails for every `ρ > 210`: the mass at
+`t = (2ρ + 210)/(3ρ)` is not above the mass at `t = 1`. -/
+theorem not_strictAntiOn_of_spread_gt {ρ : ℝ} (hρ : 210 < ρ) :
+    ¬ StrictAntiOn (massOfTemp 0 (ρ * (-1 / 630))) (Ioc 0 1) := by
+  intro h
+  have hρ0 : 0 < ρ := by linarith
+  set s : ℝ := (2 * ρ + 210) / (3 * ρ) with hs
+  have hs0 : 0 < s := by positivity
+  have hs1 : s < 1 := by rw [hs, div_lt_one (by positivity)]; linarith
+  have hρs : ρ * s = (2 * ρ + 210) / 3 := by rw [hs]; field_simp
+  have hlt := h ⟨hs0, hs1.le⟩ ⟨one_pos, le_refl _⟩ hs1
+  have hsub := massOfTemp_sub (a := 0) (γ := ρ * (-1 / 630)) hs0 one_pos
+  have hfac : 1 / (s * 1) + 0 + ρ * (-1 / 630) * (s ^ 2 + s * 1 + 1 ^ 2) ≤ 0 := by
+    have h1 : 630 ≤ ρ * s * (s ^ 2 + s + 1) := by
+      have h3 : 210 ≤ ρ * s * s ^ 2 := by
+        have : ρ * s * s ^ 2 - 210 = ρ * ((s - 1) ^ 2 * (s + 2)) + (3 * (ρ * s) - 2 * ρ - 210) := by
+          ring
+        have h0 : 0 ≤ ρ * ((s - 1) ^ 2 * (s + 2)) := by positivity
+        rw [hρs] at this
+        linarith
+      have h4 : 3 * s ^ 2 ≤ s ^ 2 + s + 1 := by nlinarith
+      have : ρ * s * (3 * s ^ 2) ≤ ρ * s * (s ^ 2 + s + 1) :=
+        mul_le_mul_of_nonneg_left h4 (by positivity)
+      linarith
+    have h2 : 1 / (s * 1) = 1 / s := by rw [mul_one]
+    rw [h2, div_add' _ _ _ hs0.ne', div_add' _ _ _ hs0.ne', div_le_iff₀ hs0]
+    nlinarith
+  have : massOfTemp 0 (ρ * (-1 / 630)) s - massOfTemp 0 (ρ * (-1 / 630)) 1 ≤ 0 := by
+    rw [hsub]
+    exact mul_nonpos_of_nonneg_of_nonpos (by linarith) hfac
+  linarith
 
 /-- **The size depends on the regulator.** For fermion content (`a = 7/30`)
 and `ρ = 1500` the law is not monotone above `x = 2`: the hotter of two

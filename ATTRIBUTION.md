@@ -63,6 +63,14 @@ This project was developed with extensive assistance from AI tools. Varying degr
   the names and argument order of unitary conjugation in the PhysLib revision pinned here.
   Papers stating that the kinetic operator's closure has the Sobolev space `H²` as domain
   credit lean_dft for that theorem.
+  `lean/SKEFTHawking/HardyInequality.lean`, `HydrogenFormLowerBound.lean`,
+  `KatoRellichCore.lean`, `CoulombHardyBound.lean` and `HydrogenHamiltonian.lean` are its
+  `ForMathlib/Analysis/Hardy.lean`, `ForMathlib/Analysis/HydrogenLower.lean`,
+  `QM/Schrodinger/KatoRellich.lean`, `QM/Schrodinger/Coulomb.lean` and
+  `QM/Schrodinger/Hydrogen.lean` under the same terms; the only changes are import lines,
+  listed in each header. Papers using the explicit molecular lower bound
+  (`MolecularExplicitBound.lean`) credit lean_dft for Hardy's inequality and the sharp
+  one-centre Coulomb inequality on which it rests.
 
 ## Provenance Tracking
 
