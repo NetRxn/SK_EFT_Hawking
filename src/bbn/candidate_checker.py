@@ -66,12 +66,12 @@ def bbn_conformance(
 
     Reference defaults (literature-cited tracked-hypothesis values for
     each candidate):
-    - Z16Topological_T0: all three δ values = 0 (no local ops, no
-      thermalization, no injection). BBN-conformant unconditionally.
-    - Z16Mixed_C1: all three δ values = 0 (dark-SU(3) confining,
-      Λ_dark > T_BBN). BBN-conformant unconditionally.
-    - FractonPWave: all three δ values = 0 (σ_eff = 0 from dipole
-      conservation). BBN-conformant unconditionally.
+    - Z16Topological_T0: all three δ values = 0 (assumes no local ops, no
+      thermalization, no injection). Does not cancel the SM ℤ₁₆ index.
+    - Z16Mixed_C1: all three δ values = 0 (assumes a confining dark SU(3)
+      with Λ_dark > T_BBN). Does not cancel the SM ℤ₁₆ index.
+    - FractonPWave: all three δ values = 0 (assumes σ_eff = 0 from dipole
+      conservation).
     - Z16Singlet_S0: δN_eff conditional on thermalization. If 3
       sterile Weyl fully thermalize, δN_eff = 3.0 ⟹ violates 0.34.
     - FGTorsion: δN_eff conditional on radiation-thermalization. If

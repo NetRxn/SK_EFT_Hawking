@@ -7249,10 +7249,10 @@ def fig_phase5x_candidate_viability_matrix():
     """Fig 108: Paper 17 §4/§8 — Phase 5x candidate viability matrix.
 
     Visual of Lean theorem ``phase5x_candidates_viability_matrix``. Five
-    emergent-gravity DM candidates are classified by basic viability; four
-    of five are viable, FG torsion DM is obstructed at the tree-level EoS
-    (w_FG = 1/3, not dust). Each candidate is tagged with the Wave that
-    produced the verdict.
+    emergent-gravity DM candidates are classified by basic viability. T-0 and
+    C-1 do not cancel the ℤ₁₆ index of the Standard Model, and FG torsion DM is
+    obstructed at the tree-level EoS (w_FG = 1/3, not dust). Each candidate is
+    tagged with the source of the verdict.
 
     Cross-refs:
         Lean: ``DarkSectorSynthesis.phase5x_candidates_viability_matrix``
@@ -9052,9 +9052,9 @@ def fig_bbn_conformance_matrix():
 
     Heatmap showing each candidate's BBN-conformance verdict across three
     independent fields (omega_b_consistent, delta_n_eff_within_bound,
-    injection_below_threshold). Three candidates pass unconditionally
-    (Z16Topological_T0, Z16Mixed_C1, FractonPWave) — the W8 collective-
-    invisibility theorem applies. Two candidates fail conditional on
+    injection_below_threshold). Three candidates pass for the assumed value
+    ΔN_eff = 0 (Z16Topological_T0, Z16Mixed_C1, FractonPWave). The first two do
+    not cancel the ℤ₁₆ index of the Standard Model. Two candidates fail conditional on
     thermalization at T_BBN (Z16Singlet_S0 via 3-sterile-Weyl-thermalization
     → ΔN_eff = 3 ≫ 0.34 Planck slack; FGTorsion via radiation-like
     thermalization → ΔN_eff ≥ 1.0).

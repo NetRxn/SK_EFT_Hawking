@@ -20,9 +20,9 @@ Each open assumption belongs to a TRACK (`tier`); `gating` is the Σ of how many
 | track | open | gating (Σ impact) | apex |
 |---|---:|---:|---:|
 | `discharge_future` | 15 | 12 |  |
-| `external_boundary` | 14 | 23 |  |
+| `external_boundary` | 13 | 23 |  |
 | `headline` | 1 | 0 | 1 |
-| `local` | 6 | 0 |  |
+| `local` | 7 | 0 |  |
 
 ## Apex (headline) targets
 
