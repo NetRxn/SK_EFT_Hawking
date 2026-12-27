@@ -29,6 +29,21 @@ two relations.
    Two excitations of this kind share the speed `c`
    (`speeds_eq_of_both_annihilated`).
 
+## Source
+
+The argument is that of Marakulin and Sibiryakov, "Linearized supergravity
+with a dynamical preferred frame", arXiv:1610.07805, Sec. 6.1: for a linear
+dispersion `E = s p` their Eq. (6.3) gives
+`{Q, Q̄} = 2E diag(1 + s⁻¹, 1 − s⁻¹)`, positivity gives `s ≥ 1`, and `s = 1`
+is the case in which one supercharge pair vanishes on the state. This module
+formalizes that positivity argument; it adds no physics to it. In the same
+paper the gravity multiplet of a linearized supersymmetric Einstein-aether
+model is enlarged by states of helicity 3/2 and 1 and has `s² = 1/(1 − C) > 1`
+(their Eq. (6.2)), so the condition "annihilated by one supercharge pair" is
+a hypothesis that a supersymmetric theory with broken boosts need not satisfy
+for the graviton. The statements below are therefore a speed bound and a
+characterisation of the equality case, not a protection theorem.
+
 ## Scope
 
 The supercharges enter as a pair of linear maps `Q`, `Qd` on a complex inner
