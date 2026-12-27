@@ -692,6 +692,10 @@ bundle_source_freshness`.
 **Gate:** every paper marked submission-pending has ZERO `BLOCKER` findings with `status != fixed`,
 and `--check readiness_submission_gate` shows no RED papers among submission candidates.
 
+### Evidence for a finding against a manuscript claim
+
+**A finding that a manuscript claim is missing, underived or wrong carries its evidence.** Before it is reported: (1) record a search of this repository by statement, hypotheses and conclusion, over `lean/lean_deps_shards` on main, every unmerged branch, and `git log --all -S` for renamed or removed proofs. A name, a comment, a draft or a `lean_local_search` miss is not evidence. (2) "Does not follow" is proved as a Lean no-go or counterexample where the claim is formal; otherwise it is worded "not found" with the search attached. (3) Before a headline claim is changed or removed, a reviewer who did not make the finding attempts to overturn it. (4) The record includes the attempt to repair or derive the claim. Cutting is the last option.
+
 ### The routing lane — who repairs this finding
 
 A finding records what is wrong. **`- **Lane:**` records who repairs it**, and it is the key the

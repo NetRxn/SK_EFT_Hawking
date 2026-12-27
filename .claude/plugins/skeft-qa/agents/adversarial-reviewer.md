@@ -123,6 +123,7 @@ absence from the frontier says nothing about whether its backing is substantive.
 
 ⚠️ **`lean_local_search` returns EMPTY for declarations that exist and are built**, silently.
 Never report a declaration as absent on that basis; the verified dependency shards indexed by `lean/lean_deps_shards/manifest.json` is the authority.
+A finding that a manuscript claim is missing, underived or wrong carries its evidence: `docs/WAVE_EXECUTION_PIPELINE.md` § Evidence for a finding against a manuscript claim.
 
 Emit superseded backing as an **advisory** finding, never a blocker — the prose is not false,
 and a bundle is never held back for modesty. But say it, because the strengthening is free.
