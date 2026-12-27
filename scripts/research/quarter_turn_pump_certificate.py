@@ -51,6 +51,59 @@ on an orbit. Each orbit is settled by one of three exact arguments.
 Also checked exactly for every orbit, on the cover with `4J` layers: the deck generator has order
 four, both step unitaries are unitary and commute with it.
 
+Closed form for the family (`closed_form_exponent`). For even `L`, even `J` and `μ` outside
+`{−4, 0, 4}`, the antiperiodic sectors have `θ = 1` and the periodic sector with deck character
+`ε = ±1` has
+
+    θ = ((−1)^{J/2−1} ε ζ₈)^{n_Γ + n_M} · (−i)^{n_X} · (−1)^{c (n_X + n_M)},
+
+where `n_Γ`, `n_X`, `n_M` are 1 when `ξ < 0` at `(0,0)`, at the pair `(0,π), (π,0)` and at
+`(π,π)` (that is, `μ > −4`, `μ > 0`, `μ > 4`), and `c = 1` for the rotation about a plaquette
+centre. The argument covers every such `L`, `J`, `μ`, given the Onishi formula and the model as
+transcribed (the matrix `W`, the deck generator, the vacuum reference state). Status of its
+parts: lemma A is checked symbolically for all sizes by the test suite; lemmas B, D and E are
+hand arguments; the code checks B on each cover it builds and D against the exact computation
+at the sizes the tests pin. The lemmas:
+
+* A (one pair of layers). As identities in `ξ`, `Δ`, `E` with `E² = ξ² + |Δ|²` and `Δ ≠ 0`
+  (the only case lemma C uses):
+  `W Q` is unitary with `(W Q − x)² = x² − 1`; its hole–hole block minus `x` is off-diagonal
+  between the two layers with square `−x(1−x)`; `σ · conj(W Q(Δ)) · σ = W Q(−Δ)` for the swap
+  `σ` of particle and hole components (Nambu symmetry); `W Q(iΔ) = Φ W Q(Δ) Φ†` with
+  `Φ = diag(η, η̄, η̄, η)` (covariance under the quarter turn, since `Δ(Rk) = iΔ(k)`); and with
+  `S = diag(1, 1, z, z)` the product `(S W Q S†)† W Q` has no particle–hole entry. The last
+  identity, with `z` a free symbol, gives entry by entry that `U₂†U₁` has no particle–hole entry
+  on the cover: an entry between two layers passes through one middle layer, and the
+  coefficients of `z⁰` and `z^{∓1}` are the two kinds of products. The test suite checks all of
+  these with `sympy`.
+* B (cover and deck generator). `U₁` is the block sum of `W Q` over the pairs `(2j, 2j+1)` and
+  `U₂` the block sum over `(2j, 2j−1)` conjugated by a sign on one layer. The deck generator
+  `G` commutes with both by the covariance in A (`J` even keeps both pairings, its antiperiodic
+  sign moves the wrap sign consistently, the plaquette phase is a scalar per momentum), with
+  the Nambu conjugation (its phases are conjugate on particle and hole, `ε` is real) and with
+  the layer parity `Λ`; it preserves the particle–hole index. So the identities of A restrict
+  to each eigenspace of `G`, and `tr(B − x) = 0` there because `Λ` anticommutes with `B − x`.
+* C (momenta with `Δ ≠ 0`). Then `0 < x < 1`, and A, B and the lemma above (Onishi formula with
+  the continuity argument) give the factor 1.
+* D (momenta with `Δ = 0`; these are `(0,0)`, `(π,π)`, `(0,π)`, `(π,0)`). For `ξ > 0`, `W Q = 1`.
+  For `ξ < 0`, `Ψ†(W Q)Ψ = 2(a†b† − b a)` on a pair with modes `a`, `b`, so step 1 is
+  `exp((π/2)(a†b† − b a))` on each pair `(2j, 2j+1)` and sends `|0⟩` to `a†b†|0⟩`, and step 2 is
+  `exp(−(π/2)(a†b† − b a))` on each pair `(2j, 2j−1)` and sends `a†b†|0⟩` to `|0⟩`. In the
+  eigenspace `G = ε` the pair that wraps the circle couples layer `0` at momentum `k` to layer
+  `J−1` at `Rk` with `b` replaced by `s b`, `s = g ε η`, where `g = e^{i(Rk)_x}` for the
+  plaquette centre and `1` for the site centre. At a momentum fixed by the quarter turn,
+  `a†_0 ⋯ a†_{J−1} = (−1)^{J/2−1} a†_0 a†_{J−1} ∏_j a†_{2j} a†_{2j−1}`, so the factor is
+  `(−1)^{J/2−1} ε ζ₈ g` with `g = 1` at `(0,0)` and `(−1)^c` at `(π,π)`. For the exchanged pair
+  the two signs `(−1)^{J/2−1}` cancel, re-pairing the two wrap pairs crosswise gives `−1`, and
+  the factor is `−s s′ = −(εη)² (−1)^c = −i (−1)^c`.
+* E (antiperiodic sectors). `Δ = 0` needs `π(2n+1)/L ∈ πℤ`, impossible for even `L`.
+
+Odd `L` and odd `J` are excluded for a reason: for odd `L` the point `(π,π)` moves to the
+antiperiodic sector, and for odd `J` the deck generator exchanges the two layers of a pair. The
+exact computation agrees with the formula in every case run, including `L = 2, 4, 6, 8` and
+`J = 2, 4, 6, 8`; the tests pin `L = 2, 4, 6, 8` and `J = 2, 4, 6, 8`. For `|μ| > 4` the formula gives `θ = 1` in every
+sector, as it must for a trivial band.
+
 Scope. This gives the phases `θ(s)` of the free-fermion pump for the `L`, `J`, `μ` and rotation
 centres it is run with; they depend on `J`. Transcribed from the paper and not derived here: the
 matrix `W`, the phases of the deck generator, and the Fock vacuum as the reference state `Ω_s`
@@ -619,6 +672,21 @@ def gate(L, J, mu, centre):
         "controlled_T_exponent": cross,
         "orbits": {f"{a}{b}": orbits[(a, b)] for (a, b) in sorted(orbits)},
     }
+
+
+def closed_form_exponent(J, mu, eps, centre, periodic=True):
+    """The closed form of `θ(s)` for the family, as an exponent of `e^{2πi/8}`.
+
+    Valid for even `J` and `μ` outside `{−4, 0, 4}`; independent of the even fibre side `L`.
+    """
+    assert J % 2 == 0 and mu not in (-4, 0, 4), "J must be even and the band gapped"
+    assert eps in (1, -1) and centre in ("site", "plaquette")
+    if not periodic:
+        return 0
+    n_gamma, n_x, n_m = int(mu > -4), int(mu > 0), int(mu > 4)
+    c = 1 if centre == "plaquette" else 0
+    fixed = 1 + (4 if eps == -1 else 0) + 4 * ((J // 2 - 1) % 2)   # (−1)^{J/2−1} ε ζ₈
+    return (fixed * (n_gamma + n_m) + 6 * n_x + 4 * c * (n_x + n_m)) % 8
 
 
 def describe(result):
