@@ -25,7 +25,7 @@ it could discharge; this loop does the discharging.
 | `hkin` (kinetic ess-s.a.) | `KineticEssentialSelfAdjoint.lean` | `molecularHamiltonian_essSelfAdjoint` | **DONE** (W1, W2: `kineticOperator_isSelfAdjoint_closure`) |
 | `hrel` (Coulomb rel-bound `a<1`) | `CoulombRelativeBound.lean` | `molecularHamiltonian_essSelfAdjoint` | **DONE** (W3: `coulomb_isRelBounded`) |
 | `hreal` (CPTP Kraus realization of `e^{tℒ}`) | `LindbladCPSemigroup.lean` | `traceDist_lindblad_monotone` | **DONE** (W4) |
-| `DensityVariational.bddBelow` / `LevyLiebData.fiber_bddBelow` | `HohenbergKohnVariational.lean`, `LevyLiebFunctional.lean` | `hohenberg_kohn_variational`, `levyLieb_*` | W5 |
+| `DensityVariational` (`bddBelow`, `ground`, `nondegen`), `LevyLiebData.fiber_bddBelow`, `GroundStateData` fields and the strict inequalities of `hohenberg_kohn_uniqueness` | `HohenbergKohnUniqueness.lean`, `HohenbergKohnVariational.lean`, `LevyLiebFunctional.lean` | `hohenberg_kohn_uniqueness`, `hohenberg_kohn_variational`, `levyLieb_*` | W5 |
 | (`hpot` — potential symmetric) | — | — | **DONE** (6BB W5, `molecularPotentialOperator_isSymmetric`) |
 
 ---
@@ -55,9 +55,9 @@ operator. `molecularHamiltonian_essSelfAdjoint` in the same file has no `hkin` o
 `LindbladCPSemigroup.lean` proves `traceDist_lindblad_monotone` from a Hermitian Hamiltonian and the jump
 operators, with no realization hypothesis.
 
-## W5 — DFT structural semiboundedness Props (`bddBelow`, `fiber_bddBelow`)
-- **Goal:** discharge the structural `BddBelow` fields of `DensityVariational` / `LevyLiebData` from the Wave-1
-  semibounded self-adjoint Hamiltonian (real spectrum bounded below).
+## W5 — DFT structural inputs (semiboundedness, ground state, non-degeneracy, energy decomposition)
+- **Goal:** discharge the inputs of the Hohenberg–Kohn and Levy–Lieb theorems (first table) from the Wave-1
+  self-adjoint Hamiltonian, after proving that it is semibounded.
 - **Route:** needs eigenvalue / spectral-measure theory connecting the self-adjoint `T̄ + V` (Wave-1) to a
   ground-state energy infimum. The PhysLib pin is past v4.30.0, so its spectral-theory additions (#1218, #1239)
   need no further bump.

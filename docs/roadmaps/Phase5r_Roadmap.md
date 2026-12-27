@@ -157,7 +157,7 @@ Tracks A, B, C are independent after Phase 5q completes. Track A is highest valu
 
 | Wave | Scope | LOE | Dependencies | Status |
 |------|-------|-----|-------------|--------|
-| Wave 1 | Deep research: A/A(1) freeness | 1-2 days | Phase 5q complete | Open. The low-degree basis is known on paper; no Lean proof |
+| Wave 1 | Deep research: A/A(1) freeness | 1-2 days | Phase 5q complete | Research returned; no Lean proof |
 | Wave 2 | Steenrod algebra in low degrees | 2-3 weeks | Wave 1 | Open |
 | Wave 3 | Change-of-rings in degree 4 | 2-4 weeks | Wave 2 + 5q W4 | **OPEN.** `ChangeOfRings.lean` compares dimensions of Hom spaces, not Ext groups. H2 is the placeholder `h2_discharged_TODO` |
 | Wave 4 | ASS collapse assessment | 1-3 weeks | Phase 5q complete | **ASSESSED** — genuinely topological, cannot be discharged algebraically. Potential d₃(h₁²) → v requires Bott periodicity to rule out. H3 stays as hypothesis. |
@@ -185,7 +185,7 @@ Tracks A, B, C are independent after Phase 5q completes. Track A is highest valu
 
 **Current status:** all four hypotheses H1 to H4 remain.
 
-**Combined with Phase 5q:** The generation constraint N_f ≡ 0 mod 3 rests on machine-checked algebra (Ext⁴ = ℤ/16, change-of-rings, modular invariance) plus two concrete topological inputs (MSpin cohomology and K3 existence). This is the strongest possible formal position short of formalizing all of algebraic topology.
+**Combined with Phase 5q:** The machine-checked part is the algebra: the dimensions of the Ext groups of A(1) in low degrees and the modular arithmetic. The bordism chain also needs H1 to H4, and none of them is proved.
 
 ---
 

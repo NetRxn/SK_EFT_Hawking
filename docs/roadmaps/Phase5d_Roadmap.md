@@ -92,15 +92,15 @@ Phase-5 vestigial research gives G_c = 8π²/(N_f Λ²). Phase-5d gap equation g
 - [x] G_c > 0 (PROVED: `criticalCoupling_pos` via unfold+positivity)
 - [x] Explicit formula 8π²/(N_f·Λ²) (PROVED: `criticalCoupling_formula` via field_simp+ring)
 - [x] Match to ADWMechanism.critical_coupling (PROVED: `criticalCoupling_eq_adw`)
-- [x] Integral bounds: I(Δ) ≤ I(0), lower bound c₄Λ⁴/(4(Λ²+Δ²)) (sorry stubs — need log inequality)
+- [x] Integral bounds: I(Δ) ≤ I(0), lower bound c₄Λ⁴/(4(Λ²+Δ²)) (PROVED)
 
 ### 1B. Phase Transition (Lean) — DONE
 - [x] Trivial solution Δ = 0 always exists (PROVED: `trivial_fixed_point`)
-- [x] For G < G_c: trivial solution is unique (sorry stub: `gap_trivial_unique_subcritical`)
-- [x] For G > G_c: nontrivial solution exists via IVT (sorry stub: `gap_nontrivial_exists`)
-- [x] Monotonicity: Δ*(G) increasing (sorry stub: `gap_solution_monotone`)
+- [x] For G < G_c: trivial solution is unique (PROVED: `gap_trivial_unique_subcritical`)
+- [x] For G > G_c: nontrivial solution exists via IVT (PROVED: `gap_nontrivial_exists`)
+- [x] Monotonicity: Δ*(G) increasing (PROVED: `gap_solution_monotone`)
 - [x] Bifurcation at G = G_c (PROVED: `bifurcation_at_Gc` via unfold+simp+field_simp+ring)
-- [ ] Solution bounded by Λ: **false for all G**. The solution reaches Λ at G = G_c/(1 − ln 2). The statement `gap_solution_bounded` stays commented out in `TetradGapEquation.lean` with its counterexample. `TetradGapNumericalBridge.lean` classifies the solution as below, at or above the cutoff.
+- [ ] Solution bounded by Λ: does not hold for every G. It holds exactly when G is below G_c/(1 − ln 2), where the solution reaches Λ. The statement `gap_solution_bounded` stays commented out in `TetradGapEquation.lean` with its counterexample. `TetradGapNumericalBridge.lean` classifies the solution as below, at or above the cutoff.
 
 ### 1C. ADW Connection (Lean) — DONE
 - [x] Gap implies full tetrad phase (PROVED: `gap_implies_full_tetrad`, direct from ADWMechanism)
