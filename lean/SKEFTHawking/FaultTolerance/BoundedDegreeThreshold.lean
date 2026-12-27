@@ -10,22 +10,24 @@ Result. If every qubit shares a check with at most `Δ = k + 1` others, `k ≥ 1
 then below `p₀ = 1 / (2ek)²` a code on `n` qubits whose nontrivial zero-syndrome
 vectors have weight at least `d` fails with probability at most
 `(n / k) (p / p₀)^(d/2) / (1 - (p / p₀)^(1/2))` per check matrix
-(`measure_decodingFailure_le`, `CSSCode.measure_failure_le`).
+(`measure_decodingFailure_le`), and at most twice that for both together
+(`CSSCode.measure_failure_le`).
 
 This is a CSS version, with separate decoding of the two types, of Gottesman's
 theorem for low-density parity-check stabilizer codes under local stochastic
-noise (arXiv:1310.2984). His proof gives `p₀ = 1/(2eΔ)²` for minimum-weight
-decoding of general stabilizer codes; the cluster count used here has `Δ - 1` in
-place of `Δ`. The cluster argument goes back to Kovalev and Pryadko
-(arXiv:1208.2317), who treat independent noise. A wrong outcome needs a
-connected set of `m ≥ d` qubits with errors on at least half of them. There are
-at most `n (ek)^m / k` such sets and at most `2^m` choices of the half.
+noise (arXiv:1310.2984), whose proof gives `p₀ = 1/(2eΔ)²` for minimum-weight
+decoding. The cluster argument goes back to Kovalev and Pryadko
+(arXiv:1208.2317), who treat independent noise and already have a constant with
+`Δ - 1` in place of `Δ`; here it holds for local stochastic noise. A wrong
+outcome needs a connected set of `m ≥ d` qubits with errors on at least half of
+them. There are at most `n (ek)^m / k` such sets and at most `2^m` choices of
+the half.
 
 `localStoch_of_iIndepSet`: independent failures of probability at most `p` are
 an instance of the noise model.
 
-Not covered: noisy or repeated syndrome measurement, circuit-level noise,
-efficient decoding. The constant is not optimized.
+Repeated faulty syndrome measurement is in `RepeatedMeasurementThreshold`. Not
+covered: circuit-level noise, efficient decoding. The constant is not optimized.
 -/
 
 import SKEFTHawking.FaultTolerance.MinWeightClusters

@@ -5707,6 +5707,7 @@ import SKEFTHawking.FaultTolerance.ConnectedSetCount
 import SKEFTHawking.FaultTolerance.MinWeightClusters
 import SKEFTHawking.FaultTolerance.BoundedDegreeThreshold
 import SKEFTHawking.FaultTolerance.ToricCodeThreshold
+import SKEFTHawking.FaultTolerance.RepeatedMeasurementThreshold
 import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
