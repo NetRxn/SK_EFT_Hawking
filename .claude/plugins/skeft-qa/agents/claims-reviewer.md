@@ -405,6 +405,7 @@ section retires those forms as "posit-based". **Both documents existed before th
    the same module or namespace.
    ⚠️ **`lean_local_search` returns EMPTY for declarations that exist and are built**, silently
    — a miss from it is not evidence of absence. `lean_deps.json` is the authority.
+   A finding that a manuscript claim is missing, underived or wrong carries its evidence: `docs/WAVE_EXECUTION_PIPELINE.md` § Evidence for a finding against a manuscript claim.
 2. Read the phase roadmap that owns the claim (`docs/roadmaps/Phase*_Roadmap.md`). A roadmap
    recording that a later wave "assembled the capstone" or "discharged the hypothesis" means a
    stronger declaration should exist; go find it.
