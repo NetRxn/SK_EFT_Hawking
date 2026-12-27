@@ -11,7 +11,7 @@ couplings and PhysLib's `ℏ`, the molecular Hamiltonian satisfies
   `re ⟨H ψ, ψ⟩ ≥ -(N Z² m / (2 ℏ²)) ‖ψ‖²`,  `Z = Σ_p max(Z_p, 0)`,
 
 on the domain of its closure, and the same bound holds on the antisymmetric subspace with
-spin. In Hartree units (`m = ℏ = 1`) this is `-N Z² / 2`.
+spin. With unit couplings one Hartree is `m / ℏ²`, so this is `-N Z² / 2` Hartree.
 
 ## Route
 
@@ -30,10 +30,9 @@ spin. In Hartree units (`m = ℏ = 1`) this is `-N Z² / 2`.
 
 ## Scope
 
-The bound ignores the electron repulsion and the exclusion principle, so it is the energy of
-`N` independent electrons each bound to the total charge `Z`. It is attained only for
-`N = 1` with one nucleus. For helium it gives `-4` Hartree; the measured value is about
-`-2.90` Hartree (quoted for comparison, not proved here).
+The bound ignores the electron repulsion and the exclusion principle: it is the value for
+`N` independent electrons, each bound to the total charge `Z` at one point. For helium that is `-4` Hartree. Nothing is proved here about how close the
+bound is to the ground-state energy, or whether it is attained.
 -/
 
 namespace SKEFTHawking.DFT

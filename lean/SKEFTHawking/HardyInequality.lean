@@ -6,7 +6,7 @@ Authors: Miguel A. L. Marques
 
 This file is `ForMathlib/Analysis/Hardy.lean` of lean_dft (commit 3f73d0f5) and remains under
 that licence. lean_dft ships no NOTICE file.
-Changes from the original: none.
+Changes from the original: this header only.
 -/
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts

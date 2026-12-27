@@ -67,8 +67,8 @@ This project was developed with extensive assistance from AI tools. Varying degr
   `KatoRellichCore.lean`, `CoulombHardyBound.lean` and `HydrogenHamiltonian.lean` are its
   `ForMathlib/Analysis/Hardy.lean`, `ForMathlib/Analysis/HydrogenLower.lean`,
   `QM/Schrodinger/KatoRellich.lean`, `QM/Schrodinger/Coulomb.lean` and
-  `QM/Schrodinger/Hydrogen.lean` under the same terms; the only changes are import lines,
-  listed in each header. Papers using the explicit molecular lower bound
+  `QM/Schrodinger/Hydrogen.lean` under the same terms; the only changes are the licence
+  headers and import lines, listed in each header. Papers using the explicit molecular lower bound
   (`MolecularExplicitBound.lean`) credit lean_dft for Hardy's inequality and the sharp
   one-centre Coulomb inequality on which it rests.
 

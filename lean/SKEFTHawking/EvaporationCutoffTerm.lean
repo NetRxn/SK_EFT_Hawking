@@ -69,8 +69,9 @@ identification is the one made there and is not restated as a theorem here.
   only; nothing is proved for `t > 1`. For any mixed scalar and fermion
   content this holds for `ρ ≤ 210` (`heating_above_critical_of_spread`).
   `210` is the best constant for strict decrease on all of `0 < t ≤ 1`
-  uniformly in `a ≥ 0` (`not_strictAntiOn_of_spread_gt`). It is not the value at which the
-  minimum mass reaches `x = 2`.
+  uniformly in `a ≥ 0` (`not_strictAntiOn_of_spread_gt`; for pure fermion
+  content at `a = 0` it is the exact threshold,
+  `fermion_strictAntiOn_iff`). It is not the value at which the minimum mass reaches `x = 2`.
 * The input values for two real scalars and one two-component fermion
   cancel (`cutoffGamma_chiral_multiplet`), as a cubic curvature term must
   in a supersymmetric multiplet. This is a check on the inputs.
@@ -288,6 +289,19 @@ theorem not_strictAntiOn_of_spread_gt {ρ : ℝ} (hρ : 210 < ρ) :
     rw [hsub]
     exact mul_nonpos_of_nonneg_of_nonpos (by linarith) hfac
   linarith
+
+/-- **The exact threshold for pure fermion content at `a = 0`.** For
+`ρ ≥ 0`, the mass is strictly decreasing in the temperature on all of
+`0 < t ≤ 1` exactly when `ρ ≤ 210`. -/
+theorem fermion_strictAntiOn_iff {nh ρ : ℝ} (hh : 0 < nh) (hρ0 : 0 ≤ ρ) :
+    StrictAntiOn (massOfTemp 0 (ρ * cutoffGamma 0 nh)) (Ioc 0 1) ↔ ρ ≤ 210 := by
+  constructor
+  · intro h
+    by_contra hρ
+    rw [cutoffGamma_fermion hh.ne'] at h
+    exact not_strictAntiOn_of_spread_gt (not_le.1 hρ) h
+  · intro hρ
+    exact (heating_above_critical_of_spread le_rfl hh.le (by linarith) le_rfl hρ0 hρ le_rfl).1
 
 /-- **The size depends on the regulator.** For fermion content (`a = 7/30`)
 and `ρ = 1500` the law is not monotone above `x = 2`: the hotter of two

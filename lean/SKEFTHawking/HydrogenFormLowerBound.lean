@@ -6,7 +6,7 @@ Authors: Codex
 
 This file is `ForMathlib/Analysis/HydrogenLower.lean` of lean_dft (commit 3f73d0f5) and remains under
 that licence. lean_dft ships no NOTICE file.
-Changes from the original: the import of its Hardy file names the module here.
+Changes from the original: this header, and the import of its Hardy file names the module here.
 Statements and proofs are unchanged.
 -/
 import SKEFTHawking.HardyInequality

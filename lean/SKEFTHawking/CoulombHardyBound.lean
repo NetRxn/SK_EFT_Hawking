@@ -6,7 +6,7 @@ Authors: Miguel A. L. Marques
 
 This file is `QM/Schrodinger/Coulomb.lean` of lean_dft (commit 3f73d0f5) and remains under
 that licence. lean_dft ships no NOTICE file.
-Changes from the original: the imports of its Hardy, kinetic and Kato–Rellich files name the modules here.
+Changes from the original: this header, and the imports of its Hardy, kinetic and Kato–Rellich files name the modules here.
 Statements and proofs are unchanged.
 -/
 import SKEFTHawking.HardyInequality
