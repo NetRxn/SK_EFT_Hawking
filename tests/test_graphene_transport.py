@@ -144,8 +144,8 @@ class TestWiedemannFranz:
         # L₀ = (π²/3)(k_B/e)² ≈ 2.44e-8 W·Ω·K⁻² = [V²/K²]. The Lorenz NUMBER
         # carries these units; only the RATIO L/L₀ is dimensionless.
         expected = (np.pi**2 / 3.0) * (K_B / E_CHARGE)**2
-        assert L_LORENZ_SOMMERFELD == pytest.approx(expected, rel=1e-12)
-        assert L_LORENZ_SOMMERFELD == pytest.approx(2.44e-8, rel=1e-2)
+        assert L_LORENZ_SOMMERFELD == pytest.approx(expected, rel=1e-12, abs=0)
+        assert L_LORENZ_SOMMERFELD == pytest.approx(2.44e-8, rel=1e-2, abs=0)
 
 
 class TestViscosityBound:

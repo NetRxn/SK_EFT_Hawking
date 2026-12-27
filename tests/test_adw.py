@@ -590,7 +590,7 @@ class TestCrossModuleConsistency:
         for C in [0.01, 0.1, 0.5]:
             v_gap = effective_potential(C, G=20.0, Lambda=1.0, N_f=4)
             v_form = adw_effective_potential(C, G=20.0, Lambda=1.0, N_f=4)
-            assert v_gap == pytest.approx(v_form)
+            assert v_gap == pytest.approx(v_form, rel=1e-6, abs=0)
 
     def test_effective_potential_even_in_C(self):
         """V_eff(-C) == V_eff(+C): every term is C^2 or C^4, incl. inside the log.
@@ -607,7 +607,7 @@ class TestCrossModuleConsistency:
         for C in [1e-3, 0.01, 0.1, 0.5, 1.0, 3.7]:
             v_pos = adw_effective_potential(C, G=20.0, Lambda=1.0, N_f=4)
             v_neg = adw_effective_potential(-C, G=20.0, Lambda=1.0, N_f=4)
-            assert v_neg == pytest.approx(v_pos, rel=1e-15), (
+            assert v_neg == pytest.approx(v_pos, rel=1e-15, abs=0), (
                 f"V_eff is even in C but V({-C}) = {v_neg} != V({C}) = {v_pos}"
             )
         # The negative branch must actually be a well, not a flat sentinel: at

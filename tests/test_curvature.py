@@ -159,7 +159,7 @@ class TestRicciAndScalar:
         for K in [0.5, 1.0, -2.0, 1e-9]:
             assert (
                 constant_sectional_scalar_predicted(K, dim=4)
-                == pytest.approx(12.0 * K)
+                == pytest.approx(12.0 * K, rel=1e-6, abs=0)
             )
 
     def test_scalar_dim_factor_n_times_n_minus_1(self):
