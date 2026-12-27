@@ -789,7 +789,7 @@ def adw_critical_coupling(Lambda, N_f):
     develops a nontrivial minimum at C ≠ 0 (tetrad condensation).
 
     Lean: critical_coupling_pos (ADWMechanism.lean)
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Derived here from the stipulated potential `adw_effective_potential`.
 
     Args:
         Lambda: UV cutoff
@@ -817,7 +817,7 @@ def adw_curvature_at_origin(G, Lambda, N_f):
 
     Lean: curvature_zero_at_Gc (ADWMechanism.lean)
     Aristotle: f8de66d1
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Derived here from the stipulated potential `adw_effective_potential`.
 
     Args:
         G: ADW coupling constant
