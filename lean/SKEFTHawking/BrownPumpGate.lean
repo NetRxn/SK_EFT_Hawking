@@ -9,8 +9,8 @@ its commutators with the logical `X` operators (their eq. 87): `X_k V† X_k V =
 eigenvalue on `|a⟩` is `exp(2πi/8 · ABK(Σ_k, a))` — the Arf–Brown–Kervaire invariant of `Σ_k` with
 the pin⁻ structure the gauge field induces (their eq. 77, 83, 84). The resulting formula is their
 eq. 26, `V = ∏ CCZ^{∫σⱼσₖσₗ} · (CS†)^{∫σⱼσₖσₖ} · T^{∫σⱼσⱼσⱼ}`, written in their eq. 88 for the
-single-fermion factor as `∏ CCZ · CS · T†` with the same exponents. Hsin (arXiv:2611.09538, Prop. 4.24) takes that
-formula as input for an explicit lattice pump and reads the gate from the linking form on the
+single-fermion factor as `∏ CCZ · CS · T†` with the same exponents. Hsin (arXiv:2611.09538,
+Prop. 4.24) takes that formula as input for an explicit lattice pump and reads the gate from the linking form on the
 2-torsion of `H₁(M;ℤ)`.
 
 This module proves the finite algebra behind that derivation, on the `ZMod 4`-quadratic forms of
@@ -27,7 +27,8 @@ abstract form of eq. 87 with eq. 84). From that single relation and `brown_shift
   `q(r d) ≡ B(r d, r d)`); the remainder is a power of `S`.
 * `IsPumpAlong.two_mul_brown`, `IsPumpAlong.B_eq_self` — a pump can exist only if
   `2β(Q) = 2·q(r e)` and `B(r a, r e) = B(r a, r a)` for every `a`: on the image of `r`, the class
-  `r e` must be characteristic. The characteristic class `v` (`B(v,x) = B(x,x)`) satisfies both: `brown_val_four_of_characteristic` is the
+  `r e` must be characteristic. The characteristic class `v` (`B(v,x) = B(x,x)`) satisfies both:
+  `brown_val_four_of_characteristic` is the
   `ZMod 4` analogue of van der Blij's lemma, `β(Q) ≡ q(v) (mod 4)`, and
   `B_self_of_characteristic` its mod-2 shadow `B(v,v) ≡ rank (mod 2)`.
 * One qubit (`pump_one_qubit`, `pump_one_qubit_T_of_selfPairing`, `pump_one_qubit_phasePauli_iff`):
