@@ -22,9 +22,10 @@ We investigate whether the Akama-Diakonov-Wetterich (ADW) mechanism for
 emergent gravity can operate with emergent Dirac fermions from Wen's
 string-net condensation. Starting from the ADW 8-fermion cosmological
 term, we perform a Hubbard-Stratonovich decomposition with the tetrad
-$e^a_\mu$ as auxiliary field, integrate out fermions at one loop to
-obtain the Coleman-Weinberg effective potential $V_{\rm eff}(C)$, and
-solve the resulting gap equation. We find a second-order phase transition
+$e^a_\mu$ as auxiliary field. We then model the fermion loop by treating the
+tetrad magnitude $C$ as a mass gap, which gives an effective potential
+$V_{\rm eff}(C)$ and a gap equation. This mass-gap model is not derived from the
+kinetic coupling of the tetrad. It has a second-order phase transition
 at critical coupling $G_c = 8\pi^2/(N_f \Lambda^2)$: for $G > G_c$,
 the tetrad acquires a nonzero vacuum expectation value with automatically
 Lorentzian signature, producing 2 massless spin-2 graviton modes as Higgs
@@ -128,7 +129,7 @@ V_{\rm eff}(C) &= \frac{C^2}{2G}
 with $z=C^2/\Lambda^2$.
 
 The curvature at the origin $d^2 V_{\rm eff}/dC^2|_{C=0}$ changes sign
-at the critical coupling:
+at the critical coupling of this mass-gap model:
 \begin{equation}
 G_c = \frac{8\pi^2}{N_f \Lambda^2}.
 \end{equation}
@@ -145,8 +146,8 @@ signature $(-,+,+,+)$ for any real $C \neq 0$ (Fig.~\ref{fig:veff}).
 \centering
 \includegraphics[width=\columnwidth]{figures/fig28_adw_effective_potential.png}
 \caption{Effective potential $V_{\rm eff}(C)$ at three coupling ratios.
-Below $G_c$: single minimum at $C = 0$ (pre-geometric). At $G_c$:
-inflection point. Above $G_c$: Mexican-hat shape with nontrivial minimum
+Below $G_c$: single minimum at $C = 0$ (pre-geometric). At $G_c$: the
+curvature at $C=0$ vanishes and $C=0$ is still the minimum. Above $G_c$: Mexican-hat shape with nontrivial minimum
 (tetrad condensation).}
 \label{fig:veff}
 \end{figure}
@@ -232,16 +233,18 @@ $G \cdot N_f \cdot I(\Delta^*) = 1$ fixes the gap.}
 \section{Phase Diagram}
 
 Following Vladimirov-Diakonov~\cite{Vladimirov2012} and
-Volovik~\cite{Volovik2024}, three gravitational phases exist:
+Volovik~\cite{Volovik2024}, three gravitational phases are possible. The
+mass-gap model above contains the first and the third. The second is a proposal,
+and this model does not test it:
 
 \begin{itemize}
 \item \textbf{Pre-geometric} ($G < G_c$): $e^a_\mu = 0$, $g_{\mu\nu} = 0$.
   No gravity.
-\item \textbf{Vestigial metric} ($G \lesssim G_c$):
+\item \textbf{Vestigial metric} (proposed, for $G$ slightly below $G_c$):
   $\langle e^a_\mu \rangle = 0$ but
   $\langle \hat{E}^a_\mu \hat{E}^b_\nu \rangle \neq 0$. The metric exists
-  but the tetrad does not. Gravity couples to bosons but not fermions. The
-  Equivalence Principle is violated.
+  but the tetrad does not. Gravity would couple to bosons but not to fermions,
+  which would violate the Equivalence Principle.
 \item \textbf{Full tetrad} ($G > G_c$): $\langle e^a_\mu \rangle \neq 0$.
   Einstein-Cartan gravity with the Equivalence Principle restored
   (Fig.~\ref{fig:phase}).

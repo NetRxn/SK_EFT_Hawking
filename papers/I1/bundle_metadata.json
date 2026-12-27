@@ -71,7 +71,7 @@
     "ceiling": 38,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 36,
+  "compiled_pages": 37,
   "compile_gate_ok": true,
   "stage13_review_doc_note": "Repointed 2026-08-14 (I1 Stage-13 finding 8.1). `last_stage13_review` previously read 2026-06-10T19:30:00Z with `stage13_review_doc` 'docs/audits/stage13_attribution_sweep_2026-06-10.md#i1' — that document has NO {#i1} anchor and no I1 section (its bundle sections are L1, D5, D1, E1, E2, D3, D8, L3, D4, D6, D7, paper10, D2/L2/F, D9). Under READINESS_GATES.md's resolution order clause (a) the metadata date wins, so the bundle was credited with a review that had no document — the S5 class I1 §10.5 itself teaches. Both fields now name the newest review on disk that actually covers I1.",
   "stage13_redo_required_note": "Set true 2026-08-14 (I1 Stage-13 finding 8.2). The draft was restructured to twelve numbered sections in fa6b91ce on 2026-08-11, and remediated again on 2026-08-14; the 2026-08-12 review predates the latter. Stage-13 green also remains procedurally unavailable while stage9_status/stage10_status are `pending` (WAVE_EXECUTION_PIPELINE.md Stage-13 rule 0, enforced by bundle_reviewer_stage_ordering) and while the draft carries work markers (bundle_todo_free_before_green reports 9). Running Stages 9 and 10, and deciding the three deferred lifts (_phase6n_W2b, _phase6o_W2a, _phase6o_W3a), are operator-reserved.",
