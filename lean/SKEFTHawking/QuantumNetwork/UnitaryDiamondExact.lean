@@ -11,18 +11,21 @@ Formalization of a known result. For unitaries `U, V` on `ℂⁿ` and `W = Vᴴ 
 
 `diamondDist Φ_U Φ_V = √(1 − δ²)`,  `δ = inf { |tr(σ W)| : σ a density operator on ℂⁿ }`,
 
-where `δ` is the distance from the origin to the set `{tr(σ W)}`, the convex hull of the numerical
-range of `W`. In the norm convention without the one half this is `‖Φ_U − Φ_V‖_◇ = 2√(1 − δ²)`.
+where `δ` is the distance from the origin to the set `{tr(σ W)}`, the numerical range of `W`. In the norm convention without the one half this is `‖Φ_U − Φ_V‖_◇ = 2√(1 − δ²)`.
 
 Source. Johnston, Kribs, Paulsen, arXiv:0711.3636, Theorem 26: for `Φ(X) = U X Uᴴ − X` the
 diamond norm is the diameter of the smallest closed disc containing the eigenvalues of `U`. For
 eigenvalues on the unit circle that diameter is `2√(1 − δ²)` with `δ` the distance from the origin
-to their convex hull, which for a normal matrix is the set above.
+to their convex hull, which for a normal matrix is the set above. The source notes that the result
+also follows from a theorem of Herrero and is stated without proof by Aharonov, Kitaev and Nisan.
+The theorem here is equivalent to the source's through unitary invariance (`W = Vᴴ U`) and the two
+steps listed under Scope.
 
 Scope. The theorem here is stated with the infimum over density operators. The identification of
 that set with the convex hull of the eigenvalues is proved for diagonal `W`
 (`unitaryOverlap_diagonal`); the reduction of a general unitary to a diagonal one (spectral
-theorem for normal matrices) is not formalized. Whether an input on the system alone attains the
+theorem for normal matrices) is not formalized, and neither is the plane-geometry identity between
+the disc diameter and `2√(1 − δ²)` used above to compare with the source. Whether an input on the system alone attains the
 value is not addressed: the lower bound here uses the purification of `σ` on system and ancilla.
 
 Proof. Upper bound: Fuchs–van de Graaf, `D ≤ √(1 − F²)`, with `F = ‖√ρ (W ⊗ 1) √ρ‖₁ ≥
@@ -205,8 +208,9 @@ theorem vecOfMatrix_inner (S S' A : Matrix (Fin n) (Fin n) ℂ) :
 
 /-! ## The overlap infimum -/
 
-/-- `δ(W) = inf { |tr(σ W)| : σ a density operator }`: the distance from the origin to the convex
-hull of the numerical range of `W`. -/
+/-- `δ(W) = inf { |tr(σ W)| : σ a density operator }`: the distance from the origin to the numerical
+range of `W`. Defined for any square `W`; the theorems here use it for unitary `W`, where it is at
+most `1`. -/
 noncomputable def unitaryOverlap (W : Matrix (Fin n) (Fin n) ℂ) : ℝ :=
   ⨅ σ : {σ : Matrix (Fin n) (Fin n) ℂ // IsDensityOperator σ}, ‖(σ.1 * W).trace‖
 
@@ -323,8 +327,9 @@ theorem sqrt_one_sub_le_diamondDist_unitaryKraus {U V : Matrix (Fin n) (Fin n) �
 
 /-- **Exact diamond distance between two unitary channels:**
 `diamondDist Φ_U Φ_V = √(1 − δ²)`, with `δ = unitaryOverlap (Vᴴ U)` the distance from the origin to
-`{tr(σ Vᴴ U) : σ a density operator}` (Johnston–Kribs–Paulsen, arXiv:0711.3636, Theorem 26, in the
-convention `diamondDist = ½‖·‖_◇` and in numerical-range form). -/
+`{tr(σ Vᴴ U) : σ a density operator}` (equivalent to Johnston–Kribs–Paulsen, arXiv:0711.3636,
+Theorem 26, in the convention `diamondDist = ½‖·‖_◇`; see the module header for the two steps of
+that equivalence that are not formalized). -/
 theorem diamondDist_unitaryKraus_eq [NeZero n] {U V : Matrix (Fin n) (Fin n) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin n) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin n) ℂ) :
     diamondDist (unitaryKraus U) (unitaryKraus V)
@@ -358,7 +363,7 @@ theorem diamondDist_unitaryKraus_eq [NeZero n] {U V : Matrix (Fin n) (Fin n) ℂ
     exact Real.sqrt_le_iff.mpr ⟨hD0, by linarith⟩
 
 /-- **Perfect distinguishability:** if some density operator `σ` has `tr(σ Vᴴ U) = 0` (the origin
-lies in the convex hull of the numerical range of `Vᴴ U`), the two unitary channels are at diamond
+lies in the numerical range of `Vᴴ U`), the two unitary channels are at diamond
 distance `1`. -/
 theorem diamondDist_unitaryKraus_eq_one {U V : Matrix (Fin n) (Fin n) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (Fin n) ℂ) (hV : V ∈ Matrix.unitaryGroup (Fin n) ℂ)
