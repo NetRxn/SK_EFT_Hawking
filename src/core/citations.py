@@ -3693,7 +3693,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Volovik2024Vestigial.abstract.txt',
         'used_in': ['papers/D5/paper_draft.tex', 'papers/paper23_linearized_efe/paper_draft.tex',
-                    'papers/paper25_gravitational_waves/paper_draft.tex'],
+                    'papers/paper25_gravitational_waves/paper_draft.tex',
+                    'papers/paper34_equivalence_principle/paper_draft.tex'],
         'provides': [],
         'notes': 'Vestigial gravity: composite ⟨ē e⟩ condenses before tetrad ⟨e⟩. '
                  'Phase 6a Wave 1 derivation is in the fully-condensed phase '
