@@ -25,7 +25,7 @@ tetrad gap model, and the exponentially small transition scale.
 * `depth_attained`: the condensation energy of the tetrad gap model takes every positive value as
   the coupling varies, so the model alone selects no magnitude.
 * `coupling_near_critical_of_depth_le`, `tuning_at_observed_density`: a small depth needs a coupling
-  close to critical. At the observed density with a cutoff of at least `10²⁷ eV`, the distance
+  close to critical. At the observed density with a cutoff of at least `10²⁷ eV` and at least one fermion species, the distance
   `1 − G_c/G` from the critical coupling is below `2·10⁻⁵⁵`.
 * `exists_unique_coupling_transition_scale`: the exponentially small scale `Λ·exp(−1/g)` also takes
   every value below the cutoff.
@@ -68,8 +68,8 @@ theorem powerLaw_density_iff {G t : ℝ} (hG : 0 < G) (ht : 0 < t) (n ρ a : ℝ
     field_simp
 
 /-- **Matter-like expansion at the measured age gives 0.69 to 0.73 of the observed density.**
-    `G` and `t` are in powers of eV, for `t` between 13.76 and 13.81 billion years. The window for `s` contains the
-    Planck 2018 values with and without baryon acoustic oscillation data. -/
+    `G` and `t` are in powers of eV, for `t` between 13.77 and 13.80 billion years. The window for `s`
+    contains the Planck 2018 central values with and without baryon acoustic oscillation data. -/
 theorem matter_age_density {G t ρ s : ℝ} (hG₁ : 6.70e-57 ≤ G) (hG₂ : G ≤ 6.72e-57)
     (ht₁ : 6.60e32 ≤ t) (ht₂ : t ≤ 6.62e32) (hs₁ : 2.50e-11 ≤ s) (hs₂ : s ≤ 2.58e-11)
     (hρ : ρ = 3 * (2 / 3) ^ 2 / (8 * π * G * t ^ 2)) : 0.69 * s < ρ ∧ ρ < 0.73 * s := by
@@ -92,7 +92,8 @@ theorem matter_age_density {G t ρ s : ℝ} (hG₁ : 6.70e-57 ≤ G) (hG₂ : G 
       _ ≤ _ := by gcongr
 
 /-- **The averaged oscillating vacuum has about a third of the observed density.** The factor
-    `1/2` is Eq. (5.17) of arXiv:0806.2805 and enters here as a hypothesis. -/
+    `1/2` is Eq. (5.17) of arXiv:0806.2805, for a matter equation of state `w > 0`. It enters here as
+    a hypothesis. -/
 theorem oscillating_vacuum_density {G t ρ ρV s : ℝ} (hG₁ : 6.70e-57 ≤ G) (hG₂ : G ≤ 6.72e-57)
     (ht₁ : 6.60e32 ≤ t) (ht₂ : t ≤ 6.62e32) (hs₁ : 2.50e-11 ≤ s) (hs₂ : s ≤ 2.58e-11)
     (hρ : ρ = 3 * (2 / 3) ^ 2 / (8 * π * G * t ^ 2)) (hV : ρV = ρ / 2) :
@@ -122,7 +123,8 @@ theorem electroweak_remnant_scale {E M s : ℝ} (hE : 0 < E) (hM₁ : 2.43e27 �
       _ ≤ 2.58e-11 * 2.44e27 ^ 4 := by gcongr
       _ < 2.4e12 ^ 8 := by norm_num
 
-/-- At the electroweak scale itself the remnant is below `2·10⁻⁸` of the observed density. -/
+/-- For `E ≤ 250 GeV` the remnant is below `2·10⁻⁸` of the observed density. The source takes the
+    electroweak scale as about 1 TeV. -/
 theorem electroweak_remnant_small {E M s : ℝ} (hE : 0 < E) (hE₂ : E ≤ 2.5e11)
     (hM₁ : 2.43e27 ≤ M) (hs₁ : 2.50e-11 ≤ s) : E ^ 8 / M ^ 4 < 2e-8 * s := by
   have hM : 0 < M := lt_of_lt_of_le (by norm_num) hM₁
@@ -256,7 +258,8 @@ theorem coupling_near_critical_of_depth_le {G Λ N C v : ℝ} (hG : 0 < G) (hΛ 
   exact ⟨slope_pos hu, slope_strictMonoOn.monotoneOn hu hv huv⟩
 
 /-- **At the observed density the coupling is critical to better than one part in `10⁵⁴`.** The
-    cutoff is in eV and the density in eV⁴; the bound covers every cutoff from `10²⁷ eV` up. -/
+    cutoff is in eV and the density in eV⁴; the bound covers every cutoff from `10²⁷ eV` up
+    and every species number `N ≥ 1`. -/
 theorem tuning_at_observed_density {G Λ N C : ℝ} (hG : 0 < G) (hΛ : 1e27 ≤ Λ) (hN : 1 ≤ N)
     (hC : 0 < C) (hgap : gapOperator G N Λ C = C)
     (hδ : -effectivePotential G Λ N C ≤ 2.4e-3 ^ 4) :
