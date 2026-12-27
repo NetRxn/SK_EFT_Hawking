@@ -88,7 +88,7 @@ def test_dummy_server_actual_audit_retains_lexical_identity(tmp_path):
 #: The gates that judge the text of the draft.
 DRAFT_GATES = {'CitationIntegrity', 'ParameterProvenance', 'AssumptionDisclosure',
                'NarrativeGrounding', 'NumericalFreshness', 'FirstClaimVerification',
-               'LeanProofSubstance', 'ProductionRunHealth'}
+               'LeanProofSubstance', 'ProductionRunHealth', 'CrossPaperConsistency'}
 
 
 @pytest.fixture
@@ -254,6 +254,13 @@ def test_commands_refuse_values_of_the_wrong_type(artifacts, capsys):
         assert state.cmd_ingest_agent_run(ingest) == 2, data
     review.write_text(json.dumps(good))
     assert state.cmd_ingest_agent_run(ingest) == 0
+
+    # `meta: null` is valid, and a malformed quote store is skipped.
+    review.write_text(json.dumps({**good, 'sentences': [{**good['sentences'][0], 'meta': None}]}))
+    for quotes in (None, [], {'gone': 3}):
+        (directory / 'prose_state.json').write_text(
+            json.dumps({'sentences': {'gone': {}}, 'tombstoned_quotes': quotes}))
+        assert state.cmd_ingest_agent_run(ingest) == 0, quotes
 
     (directory / 'prose_state.json').write_text('{"sentences": {}}')
     metas = [{'target_type': 'Sentence', 'target_id': target, 'action': action}
@@ -512,6 +519,24 @@ def test_malformed_state_is_reported_not_dropped_silently(artifacts, caplog, cap
     (directory / 'prose_state.json').write_text('{"sentences": {}}')
     state.cmd_rebuild_prose_state(argparse.Namespace(paper='paper_a', write=False))
     assert 'not an event object' in capsys.readouterr().err
+
+
+@pytest.mark.parametrize('sentence', [
+    1, {'id': 3}, {'quote': []}, {'meta': []}, {'finding_classes': 'x'},
+    {'chain_proposed': []}, {'chain_proposed': {'links': [1]}},
+    {'chain_proposed': {'links': [{'target': 1}]}},
+])
+def test_malformed_claims_review_is_ignored_with_a_warning(artifacts, caplog, sentence):
+    _, papers, dash, graph, _, _ = artifacts
+    directory = seed(papers)
+    review = directory / 'claims_review.json'
+    review.write_text(json.dumps({'sentences': [sentence]}))
+    assert graph._load_claims_review(directory) is None
+    assert dash._pp_load_claims_review('paper_a') is None
+    assert caplog.text.count('Ignoring') == 2
+    valid = {'sentences': [{'id': 's', 'meta': None, 'chain_proposed': {'links': None}}]}
+    review.write_text(json.dumps(valid))
+    assert graph._load_claims_review(directory) == dash._pp_load_claims_review('paper_a') == valid
 
 
 def test_programming_errors_keep_their_traceback(artifacts, monkeypatch):

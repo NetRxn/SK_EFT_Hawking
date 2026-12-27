@@ -87,7 +87,7 @@ from urllib.parse import quote as _urlquote     # noqa: E402 — encode redirect
 
 # The selected-directory mechanism is promoted to the shared final-target reader.
 from paper_artifacts import (  # noqa: E402
-    safe_paper_dir, paper_artifact_path, confined_paper_path,
+    claims_review_is_readable, safe_paper_dir, paper_artifact_path, confined_paper_path,
 )
 
 
@@ -2805,10 +2805,13 @@ def _pp_load_claims_review(paper_id: str) -> dict | None:
         return None
     try:
         data = json.loads(path.read_text())
-        return data if isinstance(data, dict) else None
     except Exception as exc:
         logger.warning("Failed to parse claims_review for %s: %s", paper_id, exc)
         return None
+    if not claims_review_is_readable(data):
+        logger.warning("Ignoring claims_review for %s: not a claims review object", paper_id)
+        return None
+    return data
 
 
 def _pp_load_figure_review(paper_id: str) -> dict | None:

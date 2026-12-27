@@ -55,3 +55,32 @@ def confined_paper_path(papers_root: Path, path: Path) -> Path | None:
         return paper_artifact_path(papers_root, relative.parts[0], *relative.parts[1:])
     except (OSError, ValueError, RuntimeError):
         return None
+
+
+def claims_review_is_readable(data: object) -> bool:
+    """The parts of a claims review that every reader walks have the expected types.
+
+    This is not schema validation, which `sentence_state.py` owns. A review without a
+    ``sentences`` list is the older schema and passes.
+    """
+    def objects(value: object) -> bool:
+        return value is None or (isinstance(value, list)
+                                 and all(isinstance(v, dict) for v in value))
+
+    def optional(value: object, kind: type) -> bool:
+        return value is None or isinstance(value, kind)
+
+    if not isinstance(data, dict) or not objects(data.get('sentences', [])):
+        return False
+    for sentence in data.get('sentences') or []:
+        chain = sentence.get('chain_proposed')
+        if (not optional(sentence.get('meta'), dict) or not optional(chain, dict)
+                or not all(optional(sentence.get(k), str) for k in ('id', 'quote', 'rewrite_of'))
+                or not all(optional(sentence.get(k), list)
+                           for k in ('finding_classes', 'gates_invoked'))):
+            return False
+        links = (chain or {}).get('links')
+        if not objects(links) or not all(optional(link.get(k), str)
+                                         for link in links or [] for k in ('kind', 'target')):
+            return False
+    return True

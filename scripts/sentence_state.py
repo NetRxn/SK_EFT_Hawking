@@ -761,19 +761,21 @@ def cmd_ingest_agent_run(args: argparse.Namespace) -> int:
 
     # Near-match heuristic for rewrite_of candidates (Levenshtein on normalized quotes)
     current_norms = {
-        s['id']: s.get('meta', {}).get('quote_normalized')
+        s['id']: (s.get('meta') or {}).get('quote_normalized')
                  or s.get('quote_normalized')
                  or normalize_quote(s.get('quote', ''))
         for s in data['sentences']
     }
     rewrite_candidates: list[dict] = []
-    prior_norms = prose_state.get('tombstoned_quotes', {})
+    prior_norms = prose_state.get('tombstoned_quotes')
+    if not isinstance(prior_norms, dict):
+        prior_norms = {}
     for t_id in tombstoned:
         t_norm = prior_norms.get(t_id)
-        if not t_norm:
+        if not isinstance(t_norm, str) or not t_norm:
             continue
         for c_id, c_norm in current_norms.items():
-            if c_norm and _levenshtein_ratio(t_norm, c_norm) >= 0.7:
+            if isinstance(c_norm, str) and c_norm and _levenshtein_ratio(t_norm, c_norm) >= 0.7:
                 rewrite_candidates.append({
                     'tombstoned_id': t_id,
                     'candidate_rewrite_id': c_id,

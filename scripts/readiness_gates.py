@@ -326,6 +326,9 @@ def _eval_cross_paper_consistency(paper: dict, idx: GraphIndex) -> GateResult:
     elif inconsistencies > 0:
         r.state = 'needs-recheck'
         r.notes = f'{inconsistencies} inter-paper count disagreements'
+    elif idx.paper_tex(paper_key) is None:
+        # The compared counts are read from the draft's text.
+        return _unreadable_draft(r)
     else:
         r.state = 'passed'
         r.notes = 'no contradictions detected'
