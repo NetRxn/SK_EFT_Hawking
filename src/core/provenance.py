@@ -4080,7 +4080,7 @@ PAPER_DEPENDENCIES = {
             'adw_curvature_at_origin', 'tetrad_broken_generators',
             'graviton_polarization_count',
         ],
-        'lean_modules': ['ADWMechanism'],
+        'lean_modules': ['ADWMechanism', 'ADWEffectivePotential'],
         'platforms': [],
         'key_claims': [
             'G_c = 8π²/(N_f·Λ²) (critical coupling)',
