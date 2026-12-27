@@ -1337,7 +1337,7 @@ theorem named for the thing it wanted.
 \paragraph*{Class 4: kernel-checked and empty. Invisible to the
 assistant.} A statement can be true, unconditional, kernel-pure and
 carry no information, and no proof assistant will say so, because
-checking is about truth and this is about content. Three shapes of it
+checking is about truth and this is about content. Four shapes of it
 appear in our own corpus. A \emph{trivial endpoint}: the generalized
 amplitude-damping declaration proves a bracket whose upper end is the
 universal range bound $\ddist \le 1$, so half of it says nothing about
@@ -1347,7 +1347,45 @@ Theorem~\ref{thm:caves}, whose entire physical content is its binder and
 whose deduction is addition. A \emph{closure statement read as a bound}:
 the swap-chain envelope, whose proved interval is the image of its
 hypothesis interval, so that it constrains an implementation and not the
-physics.
+physics. A \emph{name that promises more than its definition}: a class of
+functions named for large-deviation rate functions, described next. Here
+the mismatch can itself be stated and proved, but only after someone asks
+whether the members are rate functions; the assistant does not raise the
+question.
+
+The class \lean{IsLDPRateFunction} takes an inverse temperature $\beta$
+and a function $I:\mathbb R\to\mathbb R$, and asks for $I(0)=0$ and the
+Gallavotti--Cohen symmetry $I(W)-I(-W)=-\beta W$. No probability measure
+appears in it. If $\beta\ne0$ and $I$ is differentiable at $0$, the
+symmetry forces the slope $-\beta/2$ there, so $I$ is negative somewhere.
+A rate function takes values in $[0,\infty]$, so $I$ is the rate function
+of no family of measures (\lean{IsLDPRateFunction.not\_exists\_rate\_eq}).
+Differentiability is needed: $\max(-\beta W,0)$ is a nonnegative member of
+the class (\lean{isLDPRateFunction\_max}). The Gaussian member is
+$I_{\mathrm G}(W)-I_{\mathrm G}(0)$ with
+$I_{\mathrm G}(W)=(W-\beta\sigma^2/2)^2/(2\sigma^2)$ and $\sigma^2>0$. For
+$\beta\ne0$ it equals $-\beta^2\sigma^2/8$ at $W=\beta\sigma^2/2$, so it
+is excluded (\lean{not\_exists\_rate\_eq\_centered}). Theorems that place
+a function in the class are true, and they say nothing about large
+deviations.
+
+The repair is to define a rate function through the measures: a lower
+semicontinuous function with values in $[0,\infty]$ that satisfies the
+standard upper and lower large-deviation bounds (\lean{HasLDP}). The
+symmetry is then a consequence and not a requirement. If the measures
+satisfy the fluctuation relation
+$P_n(-dW)=e^{-n\beta W}P_n(dW)$, where $n$ is the speed of the
+large-deviation principle, their rate function satisfies
+$I(W)=I(-W)-\beta W$, with no smoothness assumed
+(\lean{HasLDP.gallavottiCohen}). For $\sigma^2>0$ the averages of $n$
+independent Gaussian values of the work, each with expectation
+$\beta\sigma^2/2$ and variance $\sigma^2$, obey this relation
+(\lean{detailedFluctuation\_mean}), and their rate function is
+$I_{\mathrm G}$ itself, which vanishes at the expected work
+(\lean{hasLDP\_linearResponse}); for $\beta\ne0$ it is not a member of the
+class. The mathematics is standard~\cite{Touchette2009}, and the
+definition and part of the Gaussian principle are adapted from an earlier
+Lean formalization~\cite{TauCeti2026}.
 
 The defense we have found effective is not a checker but a question asked
 of each statement before it is written: what would have to be true of the
@@ -1357,9 +1395,9 @@ the one thing here we would ask another formalization project to adopt.
 
 Two properties of Class 4 make it worse than it first sounds, and both
 were visible in our own corpus before we had a name for the class. The
-first is that it is \emph{name-driven}. In all three instances the
-declaration's name described the theorem the author intended rather than
-the theorem the author proved, and every downstream reader, including
+first is that it is \emph{name-driven}. In all four instances the
+name described what the author intended rather than what the declaration
+states, and every downstream reader, including
 prose written months later by the same author, took the name at face
 value. A name is the one part of a formal development that the kernel
 does not check, and it is therefore the part that carries the error. The
@@ -1491,28 +1529,11 @@ argument needs and that it reports as an upstream candidate; the logical
 layer of fault tolerance, Ref.~\cite{CompanionFaultTolerance}, to which
 the abstract code-distance suppression results
 (\lean{logicalErrorBound\_antitone\_distance},
-\lean{logicalErrorBound\_tendsto\_zero}) are our interface; the
-large-deviation foundations of Ref.~\cite{CompanionStochastic}; and
+\lean{logicalErrorBound\_tendsto\_zero}) are our interface; and
 runtime tooling, vendor-specific parameter fits, or experimental data
 analysis. The corpus
 is a mathematical substrate, and its numerical companion pipeline is part
 of the public repository's automated validation suite.
-
-One large-deviation statement is included, although no certificate above
-depends on it. For $\sigma^2>0$, let $W_1,W_2,\dots$ be independent
-Gaussian values of the work, each with expectation $\beta\sigma^2/2$ and
-variance $\sigma^2$, where $\beta$ is the inverse temperature. Their
-averages $\bar W_n$ satisfy a large deviation principle at speed $n$ with
-rate function
-$I(x)=(x-\beta\sigma^2/2)^2/(2\sigma^2)$ (\lean{hasLDP\_linearResponse}).
-For every $n\ge1$, $\Pr(\bar W_n\ge x)\le e^{-nI(x)}$ if
-$x\ge\beta\sigma^2/2$ (\lean{linearResponse\_tail}), and
-$\Pr(\bar W_n\le x)\le e^{-nI(x)}$ if $x\le\beta\sigma^2/2$
-(\lean{linearResponse\_tail\_below}). The principle is the Gaussian case
-of Cram\'er's theorem and the tail bounds are Chernoff bounds. Both are
-textbook material, and the principle has an earlier Lean
-formalization~\cite{TauCeti2026}. That a physical noise current follows
-such a Gaussian law is an identification and not a theorem.
 
 \section*{Methods and tools disclosure}
 The formal verification layer of this work was developed with substantial
@@ -1572,11 +1593,6 @@ internal companion manuscript, in preparation (2026).
 \bibitem{CompanionFaultTolerance}
 J.~G.~Roehm,
 ``Minimal Hypotheses for the Aliferis--Gottesman--Preskill Threshold Recursion, Machine-Checked in Lean 4,''
-internal companion manuscript, in preparation (2026).
-
-\bibitem{CompanionStochastic}
-J.~Roehm,
-``Verified Stochastic Calculus and Large-Deviation Foundations for Lean 4 / Mathlib4: A Predicate-Substrate Library for the Stochastic Integral, Quadratic Variation, It\^o's Lemma, and Large-Deviation Principles, with a Typeclass Bridge to Schwinger--Keldysh Effective Field Theory,''
 internal companion manuscript, in preparation (2026).
 
 \bibitem{Watrous2018}
@@ -1821,6 +1837,11 @@ arXiv:2610.30645 (2026).
 Tau Ceti contributors,
 ``Tau Ceti,''
 software repository, \texttt{github.com/TauCetiProject/TauCeti} (2026).
+
+\bibitem{Touchette2009}
+H.~Touchette,
+``The large deviation approach to statistical mechanics,''
+Phys. Rep. \textbf{478}, 1 (2009).
 
 \bibitem{Watrous2009}
 J.~Watrous,

@@ -235,18 +235,18 @@
       "declared": "2026-08-06"
     },
     {
+      "name": "SKEFTHawking.CrooksAnalogHawking.IsLDPRateFunction.not_exists_rate_eq",
+      "claims": "§8 — for nonzero beta, a member of IsLDPRateFunction that is differentiable at zero is the rate function of no family of measures",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.LDP.HasLDP.gallavottiCohen",
+      "claims": "§8 — a fluctuation relation on the measures implies the symmetry of their rate function",
+      "declared": "2026-12-27"
+    },
+    {
       "name": "SKEFTHawking.LDP.hasLDP_linearResponse",
-      "claims": "§10 — the linear-response function is the rate function of the mean of n independent Gaussian works",
-      "declared": "2026-12-27"
-    },
-    {
-      "name": "SKEFTHawking.LDP.linearResponse_tail",
-      "claims": "§10 — upper tail of the average work, for every n",
-      "declared": "2026-12-27"
-    },
-    {
-      "name": "SKEFTHawking.LDP.linearResponse_tail_below",
-      "claims": "§10 — lower tail of the average work, for every n",
+      "claims": "§8 — the linear-response function is the rate function of averages of independent Gaussian works, for positive variance",
       "declared": "2026-12-27"
     }
   ],

@@ -118,10 +118,10 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
   "unconditional" is dropped for it.
 - Section `sec:owned` is retitled; it lists obstructions cleared, not results owned.
 
-## 2026-12-27 — Large-deviation statement tied to measures (#479)
+## 2026-12-27 — A fourth Class 4 example, with its repair (#479, #429)
 
-- The Discussion cites `hasLDP_linearResponse`, `linearResponse_tail` and
-  `linearResponse_tail_below` for the uncentered linear-response function. The centered function
-  cited before takes negative values for nonzero beta and
-  positive variance, so it is the rate function of no family
-  of measures; its two theorems leave the declared results.
+- Sec. `sec:breaks`: the class `IsLDPRateFunction` as a kernel-checked statement whose name
+  promises more than its definition, with the theorem that for nonzero beta no member
+  differentiable at 0 is a rate function, and the measure-level definition of one.
+- The Discussion sentence on the large-deviation companion, its citation and its two listed
+  theorems are removed.
