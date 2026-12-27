@@ -1,7 +1,7 @@
 import SKEFTHawking.A1ModuleCat
 
 /-!
-# A periodic free resolution of `F₂` over `A(1)`, exact in every degree
+# A free resolution of `F₂` over the opposite of `A(1)`, exact in every degree
 
 A free resolution of the trivial module over the opposite of `A(1)` (the convention of
 `A1ModuleCat`), written in closed form in every homological degree, with a closed-form
@@ -26,7 +26,8 @@ proved here; the names only index free generators.
 
 ## Scope
 
-Ungraded: the internal degree of the Steenrod algebra is not tracked. The differential and the
+Ungraded: the internal degree of the Steenrod algebra is not tracked. The generator pattern
+repeats with period four in `k`, but no periodicity map or isomorphism is constructed. The differential and the
 homotopy were found by an exact computation outside Lean; nothing here depends on that
 computation, since both are definitions and every identity about them is proved below.
 -/
@@ -378,7 +379,7 @@ def E (i : Idx) : A1op := MulOpposite.op (e i)
 
 open Typ
 
-/-- The periodicity correction: `bᵏ⁺¹xₙ ↦ T·bᵏwₙ`. -/
+/-- The term of the differential that lowers `k`: `bᵏ⁺¹xₙ ↦ T·bᵏwₙ`. -/
 noncomputable def corr : ℕ → ℕ → Pt
   | 0, _ => 0
   | k + 1, n => single (k, w n) (E 6)

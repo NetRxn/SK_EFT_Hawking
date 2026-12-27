@@ -2,7 +2,7 @@ import SKEFTHawking.A1ExtLowDegrees
 import SKEFTHawking.A1PeriodicResolution
 
 /-!
-# Derived `Ext` over `A(1)` in every degree
+# Derived `Ext` over the opposite of `A(1)` in every degree
 
 `derived_ext_finrank`: for every `n`, Mathlib's derived `Ext n` of the trivial module over the
 opposite of `A(1)` has `F₂`-dimension `extRank n`, which is `2⌊n/4⌋ + 1` when `4 ∣ n` and
@@ -22,7 +22,7 @@ and `1` are the theorems of `A1ExtLowDegrees`. The generator count is `card_gens
 
 Ungraded and additive only: the total dimension in each homological degree. No internal grading,
 no products, no naturality of the identifications. The dimensions agree with the known ring
-`F₂[h₀, h₁, a, b]/(h₀h₁, h₁³, h₁a, a² − h₀²b)`, which is not constructed here.
+`F₂[h₀, h₁, a, b]/(h₀h₁, h₁³, h₁a, a² − h₀²b)`, which is neither constructed nor proved here.
 -/
 
 namespace SKEFTHawking.A1.Periodic
@@ -343,7 +343,7 @@ theorem finrank_ext_ker_delta (j : ℕ) : ∀ i m : ℕ, m = i + j + 3 →
     rw [← (shiftOfProjective (delta (i + 1)) (delta i) (range_delta_succ i) j).finrank_eq]
     exact ih (i + 1) m (by omega)
 
-/-- **The dimension of `Extⁿ(F₂, F₂)` over `A(1)`, in every degree.** Mathlib's derived `Ext` of
+/-- **The dimension of `Extⁿ(F₂, F₂)` over the opposite of `A(1)`, in every degree.** Mathlib's derived `Ext` of
 the trivial module over the opposite of `A(1)` has `F₂`-dimension `2⌊n/4⌋ + 1` when `4 ∣ n` and
 `2⌊n/4⌋ + 2` otherwise. Ungraded: this is the total dimension in homological degree `n`, with no
 internal grading and no products. -/
@@ -376,7 +376,9 @@ theorem derived_ext_finrank_add_four (n : ℕ) :
   rw [h4, hm]
   omega
 
-/-- The degree-five value, proved earlier by a certified matrix computation, as a special case. -/
+/-- The degree-five value as a special case. It is the same value as
+`a1op_derived_ext_five_finrank` in `A1ExtFiveDerived`, which is stated for that module's own copy
+of the trivial module; the two statements are not compared here. -/
 theorem derived_ext_five_finrank :
     Module.finrank F2 (Ext trivialModule trivialModule 5) = 4 :=
   derived_ext_finrank 5
