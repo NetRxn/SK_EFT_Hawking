@@ -26,24 +26,35 @@ the structure is constructed for `N` spin-half electrons of mass `m`:
 
 * `electronLevyLiebData`: the structure, with no hypothesis beyond `0 < m`. The state space is
   nonempty.
-* `ElectronState.energy_eq`: `⟪Ψ, H Ψ⟫ = ⟪Ψ, (T + V_ee) Ψ⟫ + ∫ n v`.
+* `densityMeasure_eq_nsmul`: by antisymmetry every electron contributes equally once spin is summed,
+  so `n = N Σ_s ∫ |Ψ_s|²` over the other electrons' positions.
+* `ElectronState.internalEnergy_eq`: the internal energy is the kinetic expectation plus
+  `∫ |Ψ|² Σ_{i<j} 1/|x_i - x_j|`, summed over spin.
+* `ElectronState.energy_eq`: `⟪Ψ, H Ψ⟫ = ⟪Ψ, (T + V_ee) Ψ⟫ + ∫ n v`, where `n v` is integrable
+  (`ElectronState.integrable_density_mul_nuclearPotential`).
 * `groundStateEnergy_eq_iInf_levyLieb`: `E₀ = inf_n (F_LL[n] + ∫ n v)`, over the densities `n` of
   these states, for every finite set of nuclei with real charges.
 
 ## Scope
 
-* States are in the operator domain, whose spin components are `H²`. The usual functional searches
-  over the form domain `H¹`; no comparison of the two is proved. The infimum in
+* States are in the operator domain, whose spin components are `H²`
+  (`mem_antisymmetricHamiltonian_closure_domain_iff_sobolev` in `MolecularSobolevDomain`). The usual
+  functional searches over the form domain `H¹`; no comparison of the two is proved here. The infimum in
   `groundStateEnergy_eq_iInf_levyLieb` is over densities of `H²` states only.
-* `F_LL n` is `0` by convention when no state has density `n`, so statements quantify over densities
-  of states. Which functions those are is not characterised.
+* `F_LL n` searches the states whose `electronDensity` is exactly the function `n`, and is `0` by
+  convention when there are none. A function equal to a density almost everywhere can therefore have
+  `F_LL n = 0`. Statements quantify over the functions `electronDensity Ψ`, which are not
+  characterised.
 * No minimiser is shown to exist, for the constrained search or for `E₀`. The Hohenberg–Kohn
   structures are not constructed.
 
-lean_dft (hyllios, Apache-2.0) has the constrained search for spinless antisymmetric states in `H¹`,
-with minimisers and Lieb duality (`DFT/Continuum/Coulomb/`), and atlas-coelestis
-(sherrylixuecheng, Apache-2.0) has the corresponding formula for the energy. The definitions and
-proofs in this file were written independently of both.
+## Prior work
+
+lean_dft (hyllios, Apache-2.0, `DFT/Continuum/Coulomb/`) has these results for spinless antisymmetric
+states: the split of the energy into internal energy and `∫ n v` and the ground energy as an infimum
+over `H²` trials (`GroundDensity`), and the constrained search in `H¹` with minimisers and Lieb
+duality. atlas-coelestis (sherrylixuecheng) has the corresponding `H¹` formula for the energy. This
+file adds spin and uses this library's Hamiltonian. It is not a port of either.
 -/
 
 namespace SKEFTHawking.DFT
@@ -107,11 +118,6 @@ noncomputable def ElectronState.energy {N m hm} (Ψ : ElectronState N m hm)
   (inner ℂ (Ψ.1 : antisymmetricSubspace N)
     (antisymmetricHamiltonianClosed N m hm nuclei ⟨Ψ.1, Ψ.mem_domain nuclei⟩)).re
 
-/-- Equal partial maps agree at equal points. -/
-lemma pmap_apply_congr {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    {A B : H →ₗ.[ℂ] H} (h : A = B) {x : H} (hA : x ∈ A.domain) (hB : x ∈ B.domain) :
-    A ⟨x, hA⟩ = B ⟨x, hB⟩ := by subst h; rfl
-
 /-- The Hamiltonian acts on each spin component as the closed kinetic operator plus the
 potential. -/
 lemma antisymmetricHamiltonianClosed_apply_component {N m hm} (Ψ : ElectronState N m hm)
@@ -128,42 +134,101 @@ lemma antisymmetricHamiltonianClosed_apply_component {N m hm} (Ψ : ElectronStat
   have h1 : (spinHamiltonian N m hm nuclei).closure ⟨Ψ.wave, Ψ.mem_domain nuclei⟩
       = copies (Fin N → Fin 2) (molecularSystem N m hm nuclei).hamiltonianOperator.closure
           ⟨Ψ.wave, hs⟩ :=
-    pmap_apply_congr (spinHamiltonian_closure N m hm nuclei) _ _
+    applyEq_of_pmap_eq (spinHamiltonian_closure N m hm nuclei) _ _
   have h2 := congrArg (fun Φ : ElectronSpace N => Φ s) h1
   refine Eq.trans h2 ?_
-  exact pmap_apply_congr (molecularHamiltonian_closure_eq N m hm nuclei) (hs s)
-    ⟨Ψ.wave_mem s, mem_potential_domain m hm nuclei ∅ (Ψ.wave_mem s)⟩
+  exact applyEq_of_pmap_eq (molecularHamiltonian_closure_eq N m hm nuclei) _ (hs s)
 
-/-- The nuclei enter the energy only through the density. -/
-theorem ElectronState.energy_eq {N m hm} (Ψ : ElectronState N m hm)
+/-- The energy is the sum over spin of a kinetic and a potential expectation. -/
+lemma ElectronState.energy_eq_sum {N m hm} (Ψ : ElectronState N m hm)
     (nuclei : Finset (Space 3 × ℝ)) :
-    Ψ.energy nuclei
-      = Ψ.internalEnergy + ∫ r, Ψ.density r * nuclearPotential nuclei r := by
-  have hform : ∀ nuclei, Ψ.energy nuclei = ∑ s,
+    Ψ.energy nuclei = ∑ s,
       ((inner ℂ (Ψ.wave s) ((molecularSystem N m hm ∅).kineticOperator.closure
           ⟨Ψ.wave s, Ψ.wave_mem s⟩)).re
         + (inner ℂ (Ψ.wave s) ((molecularSystem N m hm nuclei).potentialOperator
             ⟨Ψ.wave s, mem_potential_domain m hm nuclei ∅ (Ψ.wave_mem s)⟩)).re) := by
-    intro nuclei
-    have h : (inner ℂ (Ψ.1 : antisymmetricSubspace N)
-        (antisymmetricHamiltonianClosed N m hm nuclei ⟨Ψ.1, Ψ.mem_domain nuclei⟩) : ℂ)
-        = ∑ s, inner ℂ (Ψ.wave s)
-          (((antisymmetricHamiltonianClosed N m hm nuclei ⟨Ψ.1, Ψ.mem_domain nuclei⟩ :
-            antisymmetricSubspace N) : ElectronSpace N) s) :=
-      PiLp.inner_apply (𝕜 := ℂ) Ψ.wave _
-    refine (congrArg Complex.re h).trans ((Complex.re_sum _ _).trans ?_)
-    refine Finset.sum_congr rfl fun s _ => ?_
-    exact (congrArg (fun z => (inner ℂ (Ψ.wave s) z : ℂ).re)
-      (antisymmetricHamiltonianClosed_apply_component Ψ nuclei s)).trans
-      ((congrArg Complex.re (inner_add_right _ _ _)).trans (Complex.add_re _ _))
+  have h : (inner ℂ (Ψ.1 : antisymmetricSubspace N)
+      (antisymmetricHamiltonianClosed N m hm nuclei ⟨Ψ.1, Ψ.mem_domain nuclei⟩) : ℂ)
+      = ∑ s, inner ℂ (Ψ.wave s)
+        (((antisymmetricHamiltonianClosed N m hm nuclei ⟨Ψ.1, Ψ.mem_domain nuclei⟩ :
+          antisymmetricSubspace N) : ElectronSpace N) s) :=
+    PiLp.inner_apply (𝕜 := ℂ) Ψ.wave _
+  refine (congrArg Complex.re h).trans ((Complex.re_sum _ _).trans ?_)
+  refine Finset.sum_congr rfl fun s _ => ?_
+  exact (congrArg (fun z => (inner ℂ (Ψ.wave s) z : ℂ).re)
+    (antisymmetricHamiltonianClosed_apply_component Ψ nuclei s)).trans
+    ((congrArg Complex.re (inner_add_right _ _ _)).trans (Complex.add_re _ _))
+
+/-- The internal energy is the kinetic expectation plus the electron repulsion. -/
+theorem ElectronState.internalEnergy_eq {N m hm} (Ψ : ElectronState N m hm) :
+    Ψ.internalEnergy = ∑ s,
+      ((inner ℂ (Ψ.wave s) ((molecularSystem N m hm ∅).kineticOperator.closure
+          ⟨Ψ.wave s, Ψ.wave_mem s⟩)).re
+        + ∫ x, ‖Ψ.wave s x‖ ^ 2 * molecularCoulombPotential ∅ x) :=
+  (Ψ.energy_eq_sum ∅).trans <| Finset.sum_congr rfl fun s _ => congrArg _ <|
+    re_inner_mulOperator (molecularCoulombPotential ∅)
+      ⟨Ψ.wave s, mem_potential_domain m hm ∅ ∅ (Ψ.wave_mem s)⟩
+
+/-- The nuclei enter the energy only through the density. The integral is a genuine one, by
+`ElectronState.integrable_density_mul_nuclearPotential`. -/
+theorem ElectronState.energy_eq {N m hm} (Ψ : ElectronState N m hm)
+    (nuclei : Finset (Space 3 × ℝ)) :
+    Ψ.energy nuclei
+      = Ψ.internalEnergy + ∫ r, Ψ.density r * nuclearPotential nuclei r := by
   have h0 : Ψ.internalEnergy = Ψ.energy ∅ := rfl
   have hden := integral_mul_electronDensity Ψ.wave (measurable_nuclearPotential nuclei)
     fun s i => integrable_nuclearPotential m hm nuclei (Ψ.wave_mem s) i
   refine Eq.trans ?_ (congrArg (Ψ.internalEnergy + ·) hden.symm)
-  rw [h0, hform nuclei, hform ∅, ← Finset.sum_add_distrib]
+  rw [h0, Ψ.energy_eq_sum nuclei, Ψ.energy_eq_sum ∅, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [add_assoc]
   exact congrArg _ (re_inner_potential_eq_add m hm nuclei (Ψ.wave_mem s))
+
+/-- Every electron has the same position distribution once spin is summed. It can fail for a
+single spin label. -/
+theorem sum_electronMeasure_eq {N : ℕ} {Ψ : ElectronSpace N} (hΨ : Ψ ∈ antisymmetricSubspace N)
+    (i j : Fin N) : ∑ s, electronMeasure Ψ s i = ∑ s, electronMeasure Ψ s j := by
+  let τ := Equiv.swap i j
+  rw [← Equiv.sum_comp (Equiv.arrowCongr τ.symm (Equiv.refl (Fin 2)))
+    (fun s : Fin N → Fin 2 => electronMeasure Ψ s j)]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  change electronMeasure Ψ s i = electronMeasure Ψ (s ∘ τ) j
+  have hmp := (electronPerm τ).measurePreserving
+  have hae : (fun x => ‖Ψ s x‖ₑ ^ 2) =ᵐ[volume]
+      fun x => ‖Ψ (s ∘ τ) (electronPerm τ x)‖ₑ ^ 2 := by
+    have h := (mem_antisymmetricSubspace_iff Ψ).1 hΨ τ s
+    have h1 := lpComp_ae (electronPerm τ) (Ψ (s ∘ τ))
+    rw [h] at h1
+    filter_upwards [h1, Lp.coeFn_smul (((Equiv.Perm.sign τ : ℤ) : ℂ)) (Ψ s)] with x h2 h3
+    rw [h3] at h2
+    rw [← Function.comp_apply (f := (Ψ (s ∘ τ))), ← h2]
+    rcases Int.units_eq_one_or (Equiv.Perm.sign τ) with h | h <;> simp [h]
+  ext A hA
+  have hm1 := measurable_electronPos (N := N) i
+  have hm2 := measurable_electronPos (N := N) j
+  rw [electronMeasure, electronMeasure, Measure.map_apply hm1 hA, Measure.map_apply hm2 hA,
+    withDensity_apply _ (hm1 hA), withDensity_apply _ (hm2 hA),
+    setLIntegral_congr_fun_ae (hm1 hA) (hae.mono fun x hx _ => hx)]
+  have := hmp.setLIntegral_comp_preimage_emb (electronPerm τ).toHomeomorph.measurableEmbedding
+    (fun x => ‖Ψ (s ∘ τ) x‖ₑ ^ 2) ((fun x => electronPos x j) ⁻¹' A)
+  rw [← this]
+  congr 2
+  ext x
+  simp [electronPos_electronPerm, τ]
+
+/-- The density is `N` times the position distribution of any one electron. -/
+theorem densityMeasure_eq_nsmul {N : ℕ} {Ψ : ElectronSpace N} (hΨ : Ψ ∈ antisymmetricSubspace N)
+    (j : Fin N) : densityMeasure Ψ = N • ∑ s, electronMeasure Ψ s j := by
+  rw [densityMeasure, Finset.sum_comm,
+    Finset.sum_congr rfl fun i _ => sum_electronMeasure_eq hΨ i j]
+  simp
+
+/-- The nuclear potential is integrable against the density. -/
+theorem ElectronState.integrable_density_mul_nuclearPotential {N m hm} (Ψ : ElectronState N m hm)
+    (nuclei : Finset (Space 3 × ℝ)) :
+    Integrable fun r => Ψ.density r * nuclearPotential nuclei r :=
+  integrable_mul_electronDensity Ψ.wave (measurable_nuclearPotential nuclei)
+    fun s i => integrable_nuclearPotential m hm nuclei (Ψ.wave_mem s) i
 
 /-- **Levy–Lieb variational principle.** The ground-state energy in the field of the nuclei is
 the infimum of `F_LL[n] + ∫ n v` over the densities of antisymmetric states in the operator

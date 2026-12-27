@@ -12,6 +12,9 @@ expectation splits the same way (`re_inner_potential_eq_add`).
 * `coulomb_isRelBounded`: the domain of the closed kinetic operator lies in the domain of the
   Coulomb potential, for every choice of nuclei. Applied to one unit charge at `R` and to no nuclei,
   it gives the integrability of `|ψ|²/|x_i - R|` (`integrable_inv_electronPos`).
+
+lean_dft (hyllios, Apache-2.0) has the nuclear pairing for spinless states
+(`DFT/Continuum/Coulomb/DensityPairing.lean`). This file is not a port of it.
 -/
 
 namespace SKEFTHawking.DFT

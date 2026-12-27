@@ -16,9 +16,11 @@ measure is absolutely continuous, and `electronDensity` is its Radon-Nikodym der
 * `electronDensity_nonneg`, `integrable_electronDensity`, `integral_electronDensity`: the density is
   nonnegative and integrates to `N ‖Ψ‖²`.
 * `integral_mul_electronDensity`: `∫ n v = Σ_s Σ_i ∫ |Ψ_s(x)|² v(x_i) dx` for every measurable `v`
-  for which the terms on the right are integrable.
-* `electronDensity_eq_of_ae_eq`: densities that agree almost everywhere are equal as functions, so
-  "having the same density" needs no choice of representative.
+  for which the terms on the right are integrable. `integrable_mul_electronDensity`: `n v` is then
+  integrable, so the left side is not a default value.
+* `electronDensity_eq_of_ae_eq`: two functions of the form `electronDensity Ψ` that agree almost
+  everywhere are equal. This says nothing about other functions: one that equals a density almost
+  everywhere need not be `electronDensity` of any state.
 
 ## Scope
 
@@ -26,7 +28,7 @@ The label type is any finite type, and no antisymmetry is assumed. The sum runs 
 this is the total density, not a spin density. Which functions arise as densities is not addressed.
 
 lean_dft (hyllios, Apache-2.0) has a one-particle density for spinless antisymmetric states
-(`DFT/Continuum/Coulomb/GroundDensity.lean`); the construction here is independent of it.
+(`DFT/Continuum/Coulomb/GroundDensity.lean`). This file is not a port of it.
 -/
 
 namespace SKEFTHawking.DFT
@@ -157,8 +159,8 @@ theorem integral_electronDensity (Ψ : States) : ∫ r, electronDensity Ψ r = N
   refine (Measure.integral_toReal_rnDeriv (densityMeasure_absolutelyContinuous Ψ)).trans ?_
   rw [measureReal_def, densityMeasure_univ, ENNReal.toReal_ofReal (by positivity)]
 
-/-- The density determines the density measure, so it does not depend on a choice of
-representative: two densities that agree almost everywhere are equal. -/
+/-- The density determines the density measure, so two states whose densities agree almost
+everywhere have equal densities. -/
 theorem electronDensity_eq_of_ae_eq {Ψ Φ : States}
     (h : electronDensity Ψ =ᵐ[volume] electronDensity Φ) : electronDensity Ψ = electronDensity Φ := by
   have hc := withDensity_congr_ae (h.fun_comp ENNReal.ofReal)
@@ -186,6 +188,8 @@ lemma integral_electronMeasure (Ψ : States) (s : S) (i : Fin N) {v : Space 3 �
       (.of_forall fun x => by simp)]
   simp
 
+/-- The product of the density with a one-body potential is integrable when the potential is
+integrable against each electron's position distribution. -/
 theorem integrable_mul_electronDensity (Ψ : States) {v : Space 3 → ℝ} (hv : Measurable v)
     (h : ∀ s i, Integrable fun x => ‖Ψ s x‖ ^ 2 * v (electronPos x i)) :
     Integrable fun r => electronDensity Ψ r * v r := by
