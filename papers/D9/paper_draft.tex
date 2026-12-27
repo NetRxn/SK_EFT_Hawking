@@ -129,8 +129,9 @@ where it breaks. Three of the four classes are familiar: an
 work closes, an \emph{impossibility} that nothing closes. The fourth is
 internal to formalization and is the one this project had to learn to
 see: a statement that passes the kernel and carries no information, a
-bracket whose upper endpoint is the universal range bound, an inequality
-whose conclusion is its hypothesis with a constant added. A proof
+bracket whose upper endpoint is the universal range bound, a claim about
+a device whose conclusion is its hypothesis multiplied by a constant. A
+proof
 assistant cannot detect these, because they are true.
 
 \paragraph*{The rule that makes the failure points visible.} Every result
@@ -149,20 +150,43 @@ worth more than stating the rule again:
 
 \begin{theorem}[\lean{fdt\_noise\_floor\_amplifier}]
 \label{thm:caves}
-Let $\hbar\omega > 0$ and let
-$h_{\mathrm{Caves}} : \hbar\omega/2 \le A$. Then
-$S_{\mathrm{JN}} < S_{\mathrm{JN}} + \hbar\omega/2 \le S_{\mathrm{JN}}+A$,
-where $S_{\mathrm{JN}}$ is the Johnson--Nyquist spectral density.
+Let $\hbar\omega > 0$, $\sigma > 0$ and $T > 0$, and let
+$h_{\mathrm{Caves}} : \hbar\omega/2 \le A$. Let
+$\langle E\rangle = \tfrac{\hbar\omega}{2}\coth\tfrac{\hbar\omega}{2k_BT}$
+be the mean energy of an oscillator of frequency $\omega$ at temperature
+$T$. Then
+\begin{align*}
+4k_BT\sigma + 2\hbar\omega\sigma &< 4\sigma\,(\langle E\rangle + A),\\
+4\hbar\omega\sigma &< 4\sigma\,(\langle E\rangle + A).
+\end{align*}
 \end{theorem}
 
-That is the whole theorem. The physics, the Caves half-quantum bound on
-phase-insensitive amplifier added noise~\cite{Caves1982}, is entirely in
-the binder $h_{\mathrm{Caves}}$, and what remains is arithmetic. We
-report it as a \emph{disclosure} and not as a result: it certifies that
-the corpus never assumes the bound silently and never carries it as an
-axiom, and it certifies nothing about an amplifier. Every floor and
-ceiling in Sec.~\ref{sec:params} has this shape, with more mathematics
-attached and the same rule applied.
+Here $\sigma$ is the real part of the conductance of the source at
+frequency $\omega$, and
+$A$ is the noise that a phase-insensitive amplifier adds, as an energy
+referred to its input. The right-hand side is read as a one-sided
+current-noise density. That reading makes three assumptions: the
+Callen--Welton relation, which gives the source the density
+$4\sigma\langle E\rangle$ and is used as its definition; the same factor
+$4\sigma$ for the amplifier; and no correlation between the two noises.
+These are not hypotheses of the Lean theorem: the first is a definition,
+and the other two are the form of the right-hand side.
+The proof derives facts about the source. The mean energy comes from the
+canonical ensemble over the oscillator levels (\lean{qho\_meanEnergy}),
+and it exceeds both $k_BT$ (\lean{thermal\_lt\_qho\_meanEnergy}) and
+$\hbar\omega/2$ (\lean{zeroPoint\_lt\_qho\_meanEnergy}). The source
+density therefore exceeds the classical $4k_BT\sigma$, and the excess is
+less than $2\hbar\omega\sigma$ (\lean{fdt\_quantum\_noise\_floor}). The
+physics of
+the amplifier, the Caves bound on added noise~\cite{Caves1982}, is
+entirely in the binder $h_{\mathrm{Caves}}$. It is the bound in the limit
+of high gain. At power gain $G\ge1$ the bound is
+$\tfrac{\hbar\omega}{2}(1-1/G)$, so an amplifier that works at the
+quantum limit with finite gain does not satisfy $h_{\mathrm{Caves}}$. We
+report the theorem as a \emph{disclosure} and not as a result about
+amplifiers: it shows the bound as a hypothesis in the statement, neither
+assumed silently nor carried as an axiom. The floors and ceilings in
+Sec.~\ref{sec:params} follow the same rule.
 
 \paragraph*{Scope of the survey claims.} Statements in this paper about
 what other formalizations do or do not contain are survey statements. The
@@ -1285,17 +1309,20 @@ this work.
 \paragraph*{Class 1: identification. Closed by literature.} A
 mathematical object must be read as a physical one, and the reading is
 citable but not provable. Identifications~\ref{id:coh},~\ref{id:relax}
-and~\ref{id:therm} are of this class, and so is
-Theorem~\ref{thm:caves}: the Caves half-quantum bound requires the
-bosonic ladder algebra $[a,a^{\dagger}]=1$, absent from the libraries at
-our pin, and is carried as a named binder rather than as an axiom. The
+and~\ref{id:therm} are of this class, and so is the reading of
+Theorem~\ref{thm:caves} as a statement about noise densities. The
 cost of this class is bounded and visible, because the reader can count
 the hypotheses, and Sec.~\ref{sec:worked} shows the payoff: when a
 certificate fails, the failure has an address.
 
 \paragraph*{Class 2: library gap. Closed by work.} A step is provable
-but the substrate for it does not exist yet. Max-flow/min-cut was of this
-class and is now closed. LOCC is of this class and is open: the corpus
+but this corpus does not yet contain it. Max-flow/min-cut was of this
+class and is now closed. The finite-gain form of the
+bound in Theorem~\ref{thm:caves} is of this class. It follows from the
+bosonic commutators of the signal and output modes when the added-noise
+operator commutes with the signal mode, and the community physics library
+has $[a,a^{\dagger}]=1$ for the harmonic oscillator. The hypothesis
+$h_{\mathrm{Caves}}$ is its high-gain limit. LOCC is of this class and is open: the corpus
 has no LOCC development, so its entanglement monotonicity results, the
 one-shot distillation no-go (\lean{no\_local\_distillation\_to\_bellPair},
 that a state with $\trnorm{\rho^{\Gamma}} < 2$ cannot be mapped to a Bell
@@ -1343,8 +1370,9 @@ amplitude-damping declaration proves a bracket whose upper end is the
 universal range bound $\ddist \le 1$, so half of it says nothing about
 the channel family it names, and reporting it as two-sided overstates by
 exactly that half. A \emph{hypothesis wearing a conclusion}:
-Theorem~\ref{thm:caves}, whose entire physical content is its binder and
-whose deduction is addition. A \emph{closure statement read as a bound}:
+Theorem~\ref{thm:caves} read as a claim about amplifiers. That reading
+returns the binder multiplied by $4\sigma$, and what the theorem derives
+concerns the source alone. A \emph{closure statement read as a bound}:
 the swap-chain envelope, whose proved interval is the image of its
 hypothesis interval, so that it constrains an implementation and not the
 physics. A \emph{name that promises more than its definition}: a class of
@@ -1448,9 +1476,9 @@ subadditivity and subadditivity read back as statements about our density
 operators (\lean{repo\_strong\_subadditivity},
 \lean{repo\_subadditivity}). The bridge is an identification of
 representations, not a Choi reconstruction, and its kernel purity is
-verified by axiom audit; the derived quantum fluctuation--dissipation
-floor and the derived thermal occupancy of Sec.~\ref{sec:params} are
-worked demonstrations that bridging beats re-deriving. Where we do
+verified by axiom audit; the derived mean energy in
+Theorem~\ref{thm:caves} and the derived thermal occupancy of
+Sec.~\ref{sec:params} are worked demonstrations that bridging beats re-deriving. Where we do
 re-prove on our own concrete carrier the reason is the same each time:
 the Klein inequality (\lean{relativeEntropy\_nonneg}), subadditivity
 (\lean{vonNeumannEntropy\_subadditive}), concavity
@@ -1512,8 +1540,8 @@ structurally unable to detect it.
 
 Both conclusions argue for the same discipline. Separating the formula
 layer from the identification layer is what let us notice that
-Theorem~\ref{thm:caves} was a binder and that half of a bracket was a
-range bound, and it is what made the failed certificate of
+the amplifier claim of Theorem~\ref{thm:caves} is a hypothesis and that
+half of a bracket is a range bound, and it is what made the failed certificate of
 Sec.~\ref{sec:worked} diagnostic rather than merely wrong. The rule costs
 one hypothesis per physical claim and a certain flatness of tone. What it
 buys is that a reader can audit the boundary of the deductive content

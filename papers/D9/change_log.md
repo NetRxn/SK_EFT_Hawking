@@ -133,3 +133,14 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: The draft used this module only for the large-deviation tail bound fdt_rare_event_tail, cited in the Discussion sentence on the companion paper. That sentence is removed. The amplifier-floor theorem the draft states is in QuantumFDTFloor, which stays registered.
+
+## 2026-12-27 — The amplifier theorem as proved (#467)
+
+- `thm:caves` states `fdt_noise_floor_amplifier`: two inequalities between current-noise densities.
+  The printed statement added an energy to a density.
+- The text names the assumptions of the density reading, credits the derived mean energy, and says that
+  the Caves hypothesis is the high-gain limit, which a quantum-limited amplifier of finite gain does not
+  satisfy.
+- The finite-gain Caves bound is listed under Class 2 instead of Class 1. The community physics library
+  has the bosonic commutator it follows from.
+- The Class 4 example, the bridge paragraph, the introduction and the Discussion match the new statement.
