@@ -1492,14 +1492,27 @@ layer of fault tolerance, Ref.~\cite{CompanionFaultTolerance}, to which
 the abstract code-distance suppression results
 (\lean{logicalErrorBound\_antitone\_distance},
 \lean{logicalErrorBound\_tendsto\_zero}) are our interface; the
-large-deviation foundations of Ref.~\cite{CompanionStochastic}, whose
-compatibility with our linear-response rate function is
-\lean{linearResponseRateFunctionCentered\_is\_ldp\_certified} and whose
-tail bound away from the fluctuation-dissipation-pinned mean is
-\lean{fdt\_rare\_event\_tail\_is\_ldp\_certified}; and runtime tooling,
-vendor-specific parameter fits, or experimental data analysis. The corpus
+large-deviation foundations of Ref.~\cite{CompanionStochastic}; and
+runtime tooling, vendor-specific parameter fits, or experimental data
+analysis. The corpus
 is a mathematical substrate, and its numerical companion pipeline is part
 of the public repository's automated validation suite.
+
+One large-deviation statement is included, although no certificate above
+depends on it. For $\sigma^2>0$, let $W_1,W_2,\dots$ be independent
+Gaussian values of the work, each with expectation $\beta\sigma^2/2$ and
+variance $\sigma^2$, where $\beta$ is the inverse temperature. Their
+averages $\bar W_n$ satisfy a large deviation principle at speed $n$ with
+rate function
+$I(x)=(x-\beta\sigma^2/2)^2/(2\sigma^2)$ (\lean{hasLDP\_linearResponse}).
+For every $n\ge1$, $\Pr(\bar W_n\ge x)\le e^{-nI(x)}$ if
+$x\ge\beta\sigma^2/2$ (\lean{linearResponse\_tail}), and
+$\Pr(\bar W_n\le x)\le e^{-nI(x)}$ if $x\le\beta\sigma^2/2$
+(\lean{linearResponse\_tail\_below}). The principle is the Gaussian case
+of Cram\'er's theorem and the tail bounds are Chernoff bounds. Both are
+textbook material, and the principle has an earlier Lean
+formalization~\cite{TauCeti2026}. That a physical noise current follows
+such a Gaussian law is an identification and not a theorem.
 
 \section*{Methods and tools disclosure}
 The formal verification layer of this work was developed with substantial
@@ -1803,6 +1816,11 @@ arXiv:2610.17286 (2026).
 R.~Deng, Z.~Ji, J.~Zhang, and L.~Zhou,
 ``FVQKD: A Formal Verification of Quantum Key Distribution Security in Rocq,''
 arXiv:2610.30645 (2026).
+
+\bibitem{TauCeti2026}
+Tau Ceti contributors,
+``Tau Ceti,''
+software repository, \texttt{github.com/TauCetiProject/TauCeti} (2026).
 
 \bibitem{Watrous2009}
 J.~Watrous,
