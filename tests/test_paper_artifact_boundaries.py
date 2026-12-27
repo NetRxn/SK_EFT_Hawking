@@ -85,6 +85,12 @@ def test_dummy_server_actual_audit_retains_lexical_identity(tmp_path):
     assert result.returncode == 0, result.stderr
 
 
+#: The gates that judge the text of the draft.
+DRAFT_GATES = {'CitationIntegrity', 'ParameterProvenance', 'AssumptionDisclosure',
+               'NarrativeGrounding', 'NumericalFreshness', 'FirstClaimVerification',
+               'LeanProofSubstance', 'ProductionRunHealth'}
+
+
 @pytest.fixture
 def artifacts(tmp_path, monkeypatch):
     monkeypatch.setenv('SK_EFT_GRAPH_SOURCE', 'json')
@@ -191,10 +197,73 @@ def test_tex_family_routes_discovery_and_readiness_refuse(artifacts, tmp_path, k
     assert graph.extract_cites_source_edges({'paper:paper_a', 'source:Dummy2026'}) == []
     assert readiness.GraphIndex({'nodes': [], 'links': []}).paper_tex('paper_a') is None
     nodes = [n for n in graph.extract_paper_nodes() if n['id'] == 'paper:paper_a']
-    assert [n['meta']['draft_readable'] for n in nodes] == ([] if kind == 'missing' else [False])
+    assert [n['meta']['draft_confined'] for n in nodes] == ([] if kind == 'missing' else [False])
     if nodes:
         gates = {g.gate: g for g in readiness.evaluate_all_gates({'nodes': nodes, 'links': []})}
-        assert gates['CitationIntegrity'].measured is False
+        assert {name for name, gate in gates.items() if not gate.measured} == DRAFT_GATES
+
+
+def test_refused_paper_keeps_its_audit_log_and_is_named_in_a_warning(artifacts, tmp_path, caplog):
+    _, papers, _, graph, _, _ = artifacts
+    directory = seed(papers)
+    tex = directory / 'paper_draft.tex'; tex.unlink(); tex.symlink_to(tmp_path / 'missing.tex')
+    (papers / 'paper_gone').symlink_to(tmp_path / 'missing_directory')
+    nodes = {n['id']: n['meta'] for n in graph.extract_paper_nodes()}
+    for name in ('paper_a', 'paper_gone'):
+        assert nodes[f'paper:{name}']['draft_confined'] is False
+        assert f'Refused {papers / name / "paper_draft.tex"}' in caplog.text
+    assert [n['id'] for n in graph.extract_audit_event_nodes()] == ['dummy']
+
+
+@pytest.mark.parametrize('prose', [{'sentences': {'SID': 1}}, {'sentences': {'SID': None}}])
+def test_mark_refuses_a_malformed_sentence_entry(artifacts, capsys, prose):
+    _, papers, dash, _, _, _ = artifacts
+    directory = seed(papers)
+    sid = 'sentence:paper_a:abstract:12345678'
+    (directory / 'claims_review.json').write_text(json.dumps({'sentences': [{'id': sid}]}))
+    (directory / 'prose_state.json').write_text(json.dumps(prose).replace('SID', sid))
+    before = (directory / 'audit_log.jsonl').read_text()
+    response = dash.app.test_client().post(f'/api/papers/paper_a/sentences/{sid}/verify',
+                                           json={'state': 'verified', 'actor': 'user:test'})
+    assert response.status_code == 400
+    assert 'malformed' in response.json['stderr']
+    assert (directory / 'audit_log.jsonl').read_text() == before
+
+
+def test_commands_refuse_values_of_the_wrong_type(artifacts, capsys):
+    from scripts.test_helpers import make_v2_review, make_v2_sentence
+    _, papers, _, _, _, state = artifacts
+    directory = seed(papers)
+    review = directory / 'claims_review.json'
+    sid = 'sentence:paper_a:abstract:12345678'
+    review.write_text(json.dumps({'sentences': [{'id': [sid]}]}))
+    assert state.cmd_mark(argparse.Namespace(sentence_id=sid, state='verified',
+                                             actor='user:test', notes='')) == 1
+
+    ingest = argparse.Namespace(path=str(review), dry_run=True)
+    good = make_v2_review('paper_a', [make_v2_sentence('paper_a', quote='Dummy')])
+    broken = [[], 'text', {**good, 'reviewer_version': 3}, {**good, 'reviewer_model': [1]},
+              {**good, 'non_reproducing_prior_findings': [1]}]
+    for key, value in (('type', []), ('agent_verdict', {}), ('finding_classes', [[]]),
+                       ('chain_proposed', [1]), ('chain_proposed', {'links': [1]}),
+                       ('quote', 3), ('meta', []), ('lift_action', []),
+                       ('bundle_destination', [[]])):
+        broken.append({**good, 'sentences': [{**good['sentences'][0], key: value}]})
+    for data in broken:
+        review.write_text(json.dumps(data))
+        assert state.cmd_ingest_agent_run(ingest) == 2, data
+    review.write_text(json.dumps(good))
+    assert state.cmd_ingest_agent_run(ingest) == 0
+
+    (directory / 'prose_state.json').write_text('{"sentences": {}}')
+    metas = [{'target_type': 'Sentence', 'target_id': target, 'action': action}
+             for target, action in ((['x'], 'verify'), (7, 'verify'), ('x', ['verify']), ('x', 'verify'))]
+    (directory / 'audit_log.jsonl').write_text(''.join(json.dumps({'meta': m}) + '\n' for m in metas))
+    capsys.readouterr()
+    assert state.cmd_rebuild_prose_state(argparse.Namespace(paper='paper_a', write=False)) == 1
+    out = capsys.readouterr()
+    assert out.err.count('not an event object') == 3
+    assert json.loads(out.out)['drift']['added'] == ['x']
 
 
 def test_in_root_links_keep_lexical_identity_and_empty_read(artifacts):
@@ -350,7 +419,7 @@ def test_actual_tex_graph_extractors_and_sentence_ingestion(artifacts, monkeypat
     assert graph.extract_reports_edges(ids) == []
     # The paper stays visible with an unreadable draft; its gates then report unmeasured.
     node = next(n for n in graph.extract_paper_nodes() if n['id'] == 'paper:paper_a')
-    assert node['meta']['draft_readable'] is False
+    assert node['meta']['draft_confined'] is False
 
 
 def test_delegated_dashboard_writer_refuses_claims_and_prose_escapes(artifacts, tmp_path):

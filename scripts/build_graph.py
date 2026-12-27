@@ -197,18 +197,24 @@ def discover_paper_draft_paths(papers_dir: Path) -> list[Path]:
         return []
     # Keep lexical paths for IDs and metadata, after checking final targets.
     return [path for path in _paper_draft_entries(papers_dir)
-            if _draft_is_readable(papers_dir, path)]
+            if _draft_is_confined(papers_dir, path)]
 
 
 def _paper_draft_entries(papers_dir: Path) -> list[Path]:
-    """Every ``papers/*/paper_draft.tex`` directory entry, a refused link included."""
+    """Every ``papers/*/paper_draft.tex`` directory entry, a refused link included.
+
+    A paper directory that is itself a dangling link is included too, because whether it
+    held a draft is unknown.
+    """
     if not papers_dir.exists():
         return []
     return sorted(d / "paper_draft.tex" for d in papers_dir.iterdir()
-                  if os.path.lexists(d / "paper_draft.tex"))
+                  if os.path.lexists(d / "paper_draft.tex")
+                  or (d.is_symlink() and not d.exists()))
 
 
-def _draft_is_readable(papers_dir: Path, path: Path) -> bool:
+def _draft_is_confined(papers_dir: Path, path: Path) -> bool:
+    """The draft is a file under ``papers/``. Its text may still be unreadable."""
     target = paper_artifact_path(papers_dir, path.parent.name, "paper_draft.tex")
     return target is not None and target.is_file()
 
@@ -1067,13 +1073,13 @@ def extract_paper_nodes() -> list[dict]:
 
     # Start from filesystem (ground truth)
     if papers_dir.exists():
-        # A refused draft keeps its node, so its gates report UNMEASURED instead of
+        # A refused draft keeps its node, so the gates on its text report UNMEASURED instead of
         # disappearing with the paper.
         for tex_path in _paper_draft_entries(papers_dir):
-            readable = _draft_is_readable(papers_dir, tex_path)
-            if not readable:
+            confined = _draft_is_confined(papers_dir, tex_path)
+            if not confined:
                 logger.warning("Refused %s: its target is missing, cyclic or outside papers/; "
-                               "the paper keeps its node and its gates are unmeasured", tex_path)
+                               "the paper keeps its node and the gates on its text are unmeasured", tex_path)
             key = tex_path.parent.name  # e.g. "paper1_first_order"
             entry = PAPER_DEPENDENCIES.get(key, {})
             title = (
@@ -1096,7 +1102,7 @@ def extract_paper_nodes() -> list[dict]:
                     'platforms': entry.get('platforms', []),
                     'n_claims': len(entry.get('key_claims', [])),
                     'tex_path': str(tex_path.relative_to(PROJECT_ROOT)),
-                    'draft_readable': readable,
+                    'draft_confined': confined,
                     'has_provenance_entry': bool(entry),
                 },
             })
@@ -3006,15 +3012,10 @@ def _iter_paper_dirs():
     """Yield (key, dir) for every legacy `papers/paper*_*/` draft AND every
     publication-bundle directory (`D1`…`D12`, `L1`–`L3`, `I1`–`I3`, `E1`, `E2`, `F`).
 
-    ⚠️ **This must route through `discover_paper_draft_paths`, and until 2026-08-06 it
-    did not.** That helper's own docstring states the contract — *"All node/edge
-    extractors route through this one helper so discovery cannot drift between them"* —
-    and this function was the one that didn't, keeping a bare ``startswith('paper')``
-    that predated the bundle roster. It is the sole directory iterator behind the
-    Sentence layer, the BACKED_BY chain, the AuditEvent log and LOGGED_BY, so the drift
-    was expensive: **20 of 49 `claims_review.json` files — 1 316 of 3 432 v2 sentences —
-    were invisible to the graph.** Measured 2026-08-06
-    (`docs/architecture/END_TO_END_MAP.md` §6).
+    This iterates `_paper_draft_entries`, the population `discover_paper_draft_paths`
+    filters, so a refused draft does not hide the paper's sentence artifacts. It is the
+    sole directory iterator behind the Sentence layer, the BACKED_BY chain, the
+    AuditEvent log and LOGGED_BY (`docs/architecture/END_TO_END_MAP.md` §6).
 
     Deriving the population from the artifact (a directory holding a `paper_draft.tex`)
     rather than from a NAME is the point: a name filter has to be widened every time the

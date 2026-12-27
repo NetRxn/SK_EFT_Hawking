@@ -160,3 +160,56 @@ def test_keys_pressed_during_a_slow_save_do_not_cancel_it(page, console_errors, 
     saved = json.loads((paper / "prose_state.json").read_text())
     assert saved["sentences"][sid]["human_state"] == "human_interpretive"
     assert console_errors == [], console_errors
+
+
+@pytest.mark.e2e
+def test_escape_during_a_slow_save_takes_effect_at_once(page, console_errors, dummy_paper_dashboard):
+    """A key after Escape must not ratify the sentence that Escape deselected."""
+    import time
+
+    url, root = dummy_paper_dashboard["url"], dummy_paper_dashboard["root"]
+    paper = root / "papers" / "paper_a"
+    sentence = page.locator("#pp-paper-body .pp-sentence")
+    buttons = page.locator("#pp-sentence-inspector .pp-state-btn")
+    page.goto(url + "/?tab=paper&paper=paper_a", wait_until="load")
+    sentence.click()
+    expect(buttons).to_have_count(4)
+    before = len((paper / "audit_log.jsonl").read_text().splitlines())
+    navigations = []
+    page.on("request", lambda r: navigations.append(r.url) if "nav=" in r.url else None)
+
+    def slow(route):
+        time.sleep(1)
+        route.continue_()
+
+    page.route("**/verify", slow)
+    with page.expect_response("**/verify", timeout=15000):
+        for key in ("v", "ArrowRight", "Escape", "r"):
+            page.keyboard.press(key)
+    page.wait_for_timeout(1000)
+    audit = [json.loads(line) for line in (paper / "audit_log.jsonl").read_text().splitlines()][before:]
+    assert [e["meta"]["new_state"] for e in audit] == ["human_verified"]
+    assert navigations == []
+    expect(buttons).to_have_count(0)
+
+    sentence.click()
+    expect(buttons).to_have_count(4)
+    with page.expect_response("**/verify", timeout=15000):
+        page.keyboard.press("v")
+        page.keyboard.press("Escape")
+        sentence.click()
+    page.wait_for_timeout(1000)
+    expect(buttons).to_have_count(4)
+    assert console_errors == [], console_errors
+
+
+@pytest.mark.e2e
+def test_a_page_change_that_never_answers_does_not_block_later_keys(page, dummy_paper_dashboard):
+    url = dummy_paper_dashboard["url"]
+    page.goto(url + "/?tab=paper&paper=paper_a", wait_until="load")
+    page.locator("#pp-paper-body .pp-sentence").click()
+    expect(page.locator("#pp-sentence-inspector .pp-state-btn")).to_have_count(4)
+    page.route("**/provenance?nav=next*", lambda route: None)
+    with page.expect_response("**/verify", timeout=10000):
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("v")
