@@ -231,7 +231,11 @@ Form (Antusch et al. 2003, schematically; supercriticality requires the
 dimensionless coupling exceed unity in our normalization where
 `G_c = 1`):
 
-  ∃ G_M > 1, ∀ i, M_R i = Λ_ADW · exp( −1 / (2·(G_M − 1)) )
+  ∀ i, ∃ G_M > 1, M_R i = Λ_ADW · exp( −1 / (2·(G_M − 1)) )
+
+Each generation has its own coupling. One coupling for all of them would make the three masses
+equal. The couplings are not computed from the substrate, so for `Λ_ADW > 0` the hypothesis holds
+exactly when `G_LV ≠ 0` and every mass lies below `Λ_ADW` (`MR_BCS_form_iff`).
 
 The `G_M > 1` precondition encodes supercriticality; below it,
 `M_R = 0`. The exponential factor is the BCS dimensional-transmutation
@@ -241,8 +245,8 @@ hypothesis. -/
 def H_MR_FromADWSubstrate_BCS_LNV
     (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) : Prop :=
   H_LeptonNumberViolated G_LV ∧
-  ∃ G_M : ℝ, 1 < G_M ∧
-    ∀ i, m.M_R i = Λ_ADW * Real.exp (-1 / (2 * (G_M - 1)))
+  ∀ i, ∃ G_M : ℝ, 1 < G_M ∧
+    m.M_R i = Λ_ADW * Real.exp (-1 / (2 * (G_M - 1)))
 
 /-- **WAVE2-OPEN-1 obstruction theorem (Wave 2b)**: if the substrate does
 NOT violate lepton number (`G_LV = 0`), the strong BCS-exponential M_R
@@ -284,8 +288,8 @@ theorem M_R_pos_under_BCS_form
     (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) (h_pos : 0 < Λ_ADW)
     (h_strong : H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV) :
     ∀ i, 0 < m.M_R i := by
-  obtain ⟨_, G_M, _hG_M, h_eq⟩ := h_strong
   intro i
+  obtain ⟨G_M, _hG_M, h_eq⟩ := h_strong.2 i
   rw [h_eq]
   exact mul_pos h_pos (Real.exp_pos _)
 
@@ -299,8 +303,8 @@ theorem M_R_lt_substrate_under_BCS_form
     (m : MajoranaRungData) (Λ_ADW G_LV : ℝ) (h_pos : 0 < Λ_ADW)
     (h_strong : H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV) :
     ∀ i, m.M_R i < Λ_ADW := by
-  obtain ⟨_, G_M, hG_M, h_eq⟩ := h_strong
   intro i
+  obtain ⟨G_M, hG_M, h_eq⟩ := h_strong.2 i
   rw [h_eq]
   -- exp(-1/(2(G_M-1))) < 1 since the exponent is strictly negative
   have h_denom_pos : 0 < 2 * (G_M - 1) := by linarith
@@ -310,6 +314,27 @@ theorem M_R_lt_substrate_under_BCS_form
     have := Real.exp_lt_one_iff.mpr h_arg_neg
     exact this
   nlinarith [Real.exp_pos (-1 / (2 * (G_M - 1))), h_exp_lt_one, h_pos]
+
+/-- **What the BCS form assumes.** The couplings are free, so the form says that lepton number is
+violated and that each mass is below the scale, and nothing more. A prediction for `M_R` needs the
+couplings from the substrate. -/
+theorem MR_BCS_form_iff {m : MajoranaRungData} {Λ_ADW G_LV : ℝ} (h_pos : 0 < Λ_ADW) :
+    H_MR_FromADWSubstrate_BCS_LNV m Λ_ADW G_LV ↔ G_LV ≠ 0 ∧ ∀ i, m.M_R i < Λ_ADW := by
+  refine ⟨fun h => ⟨h.1, M_R_lt_substrate_under_BCS_form m Λ_ADW G_LV h_pos h⟩,
+    fun h => ⟨h.1, fun i => ?_⟩⟩
+  have hr : 0 < m.M_R i / Λ_ADW := div_pos (m.M_R_pos i) h_pos
+  have hl : Real.log (m.M_R i / Λ_ADW) < 0 := Real.log_neg hr ((div_lt_one h_pos).2 (h.2 i))
+  refine ⟨1 - 1 / (2 * Real.log (m.M_R i / Λ_ADW)), ?_, ?_⟩
+  · have : 1 / (2 * Real.log (m.M_R i / Λ_ADW)) < 0 := one_div_neg.2 (by linarith)
+    linarith
+  · have : -1 / (2 * (1 - 1 / (2 * Real.log (m.M_R i / Λ_ADW)) - 1)) =
+        Real.log (m.M_R i / Λ_ADW) := by
+      generalize Real.log (m.M_R i / Λ_ADW) = l at hl
+      have := hl.ne
+      field_simp
+      ring
+    rw [this, Real.exp_log hr]
+    field_simp
 
 /-! ## 4. Type-I seesaw mass formula -/
 
@@ -527,11 +552,10 @@ theorem wave2_open_manifest_consistent :
   -- Use M_R i = exp(-1/2) for all i, Λ_ADW = 1, G_LV = 1, G_M = 2 → exponent = -1/2
   refine ⟨⟨fun _ => Real.exp (-1 / 2), fun _ => Real.exp_pos _⟩, ?_, ?_⟩
   · -- OPEN-1: take Λ_ADW = 1, G_LV = 1 (L-violating), G_M = 2 (supercritical)
-    refine ⟨1, 1, one_pos, ?_, 2, by norm_num, ?_⟩
+    refine ⟨1, 1, one_pos, ?_, fun i => ⟨2, by norm_num, ?_⟩⟩
     · -- H_LeptonNumberViolated 1 := (1 ≠ 0)
       unfold H_LeptonNumberViolated; norm_num
-    · intro i
-      simp only
+    · simp only
       ring_nf
   · -- OPEN-5: take Λ_ADW = 1
     exact ⟨1, one_pos⟩

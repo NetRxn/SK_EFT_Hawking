@@ -270,21 +270,13 @@ theorem ewbg_forbidden_iff_wall_intact_or_not_viable
 
 /-! ## 5. SM benchmark — the punchline -/
 
-/-- **Tracked Prop hypothesis: the full SM is a crossover.** The
-strict-LO `EWPhaseTransition.smBenchmarkParams` has cubic
-coefficient `E = 0.01 > 0` (first-order at LO), but lattice studies
-(KLRS 1996, CFH 1999) establish that *thermal corrections beyond LO*
-drive the cubic coefficient below the crossover threshold for
-m_H > m_H_crit ≈ 72.4 GeV. Since SM m_H = 125.20 GeV ≫ 72.4 GeV,
-the full SM transition is a crossover.
+/-- **The leading-order crossover condition.** It says that the cubic coefficient of the
+leading-order potential `p` is zero. The Higgs mass does not occur in it, and it fails for the
+Standard Model benchmark `EWPhaseTransition.smBenchmarkParams`, whose cubic coefficient is `0.01`
+(`HypothesisAudit.klrs_fails_at_benchmark`).
 
-Encoded here as a tracked Prop because:
-- The KLRS / CFH result is a lattice computation, not derived in our
-  framework
-- The strict-LO `smBenchmarkParams` is first-order; the LO → full
-  thermal corrections gap is the load-bearing physics input
-- Discharging this hypothesis would require formalizing the lattice
-  thermodynamics infrastructure (out of scope) -/
+The lattice result is a statement about the full theory. `H_LatticeEndpoint` states it, and
+`sm_ewbg_forbidden_of_lattice_endpoint` draws the conclusion from it. -/
 def H_KLRS_SM_Crossover
     (p : SKEFTHawking.EWPhaseTransition.EWFiniteTParams) : Prop :=
   SKEFTHawking.EWPhaseTransition.IsCrossoverEW p
@@ -292,8 +284,7 @@ def H_KLRS_SM_Crossover
 /-- **Quantitative anchor:** SM m_H = 125.20 GeV exceeds the lattice
 crossover endpoint m_H = 72.4 GeV by a factor greater than 1.5 —
 explicit margin separating SM from the lattice transition boundary.
-This is the load-bearing physics input behind `H_KLRS_SM_Crossover`:
-SM is not within ±5% of threshold.
+`sm_ewbg_forbidden_of_lattice_endpoint` uses the same two values.
 
 **Provenance of both literals** (`src/core/provenance.py`,
 `PARAMETER_PROVENANCE`), so that a revision to either published value
@@ -360,6 +351,30 @@ theorem sm_no_nu_R_ewbg_doubly_forbidden
     ¬ EWBGViable (48 : ZMod 16) p threshold :=
   ⟨sm_no_nu_R_ewbg_blocked p threshold,
    sm_with_3nu_R_ewbg_forbidden_under_klrs p threshold h_klrs⟩
+
+/-! ## 6. The lattice endpoint -/
+
+/-- **The lattice endpoint as a hypothesis about the full theory.** `strength m` is the jump
+`v(T_c)/T_c` of the order parameter in the Standard Model with Higgs mass `m` in GeV. Above the
+endpoint `72.4 GeV` (Csikor, Fodor and Heitger 1999) there is no first-order transition, so the jump
+is zero. -/
+def H_LatticeEndpoint (strength : ℝ → ℝ) : Prop := ∀ m, 72.4 < m → strength m = 0
+
+/-- A jump that is present below the endpoint and absent above it satisfies the hypothesis. -/
+theorem exists_latticeEndpoint : ∃ s : ℝ → ℝ, H_LatticeEndpoint s ∧ 0 < s 60 :=
+  ⟨fun m => if 72.4 < m then 0 else 1, fun _ h => ite_eq_left h, by norm_num⟩
+
+/-- A transition that is strong at the observed Higgs mass violates the hypothesis. -/
+theorem not_latticeEndpoint {s : ℝ → ℝ} (h : 0 < s 125.20) : ¬ H_LatticeEndpoint s :=
+  fun H => h.ne' (H _ (by norm_num))
+
+/-- **Electroweak baryogenesis fails in the Standard Model at the observed Higgs mass.** Without
+right-handed neutrinos the anomaly is not cancelled. With three of them it is, but the jump of the
+order parameter does not exceed any nonnegative threshold. -/
+theorem sm_ewbg_forbidden_of_lattice_endpoint {strength : ℝ → ℝ} (h : H_LatticeEndpoint strength)
+    {threshold : ℝ} (ht : 0 ≤ threshold) :
+    ¬ WallCracked (45 : ZMod 16) ∧ WallCracked (48 : ZMod 16) ∧ ¬ threshold < strength 125.20 :=
+  ⟨sm_no_nu_R_wall_intact, sm_with_3nu_R_wall_cracks, by rw [h _ (by norm_num)]; exact not_lt.2 ht⟩
 
 end SKEFTHawking.EWBaryogenesisChiralityWall
 

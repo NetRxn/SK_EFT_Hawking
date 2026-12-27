@@ -702,6 +702,8 @@ import SKEFTHawking.FigureEightKnot
 import SKEFTHawking.IsingHopfTrace
 import SKEFTHawking.EmergentGravityBounds
 import SKEFTHawking.SPTClassification
+import SKEFTHawking.GappedInterfaceStatement
+import SKEFTHawking.HypothesisAudit
 import SKEFTHawking.GaugingStep
 import SKEFTHawking.FermiPointTopology
 import SKEFTHawking.PolyQuotQ
