@@ -10229,8 +10229,9 @@ def fig_a2_vs_linearized_G_N():
 
     Left panel: relative error |G_N_HK − G_N_lin| / G_N_lin as a
     function of α_ADW over [0.05, 5.0] for the GUT-anchor parameters
-    (Λ_UV, N_f) = (10¹⁶ GeV, 15). Exact zero at α_ADW = 1 (Sakharov-
-    Adler baseline); ±50 % tolerance band shaded; the natural-parameter
+    (Λ_UV, N_f) = (10¹⁶ GeV, 15). Exact zero at α_ADW = 1/2 (the Dirac
+    value against the two-component form at one count); ±50 % tolerance
+    band shaded; the natural-parameter
     band α_ADW ∈ [0.5, 1.5] (per `GRAV_PARAMS.G_N_MATCH_TOLERANCE`)
     sits inside the green pass region.
 

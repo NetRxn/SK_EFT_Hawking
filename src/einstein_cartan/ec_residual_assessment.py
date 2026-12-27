@@ -5,7 +5,7 @@ The EC match residual
     residual(Λ_UV, N_f, α_EC, n_spin)
         = torsion_amplitude_ec(Λ_UV, N_f, α_EC, n_spin)
           - torsion_amplitude_ec(Λ_UV, N_f, 1, n_spin)
-        = (α_EC - 1) · G_N_sakharov(Λ_UV, N_f) · n_spin
+        = (α_EC - 1) · G_N_from_a2(Λ_UV, N_f) · n_spin
 
 vanishes iff ``α_EC = 1`` under positive ``(Λ_UV, N_f, n_spin)``.  This
 is the Wave 6 expression of Decision Gate E.2 (the Wave 1 closure

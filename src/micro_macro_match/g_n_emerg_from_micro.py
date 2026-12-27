@@ -31,7 +31,7 @@ class GNMatchResult:
         Lambda_UV_GeV: Microscopic UV cutoff in GeV.
         N_f: Dirac fermion species count.
         alpha_ADW: ADW substrate-rescaling parameter.
-        g_n_micro_GeVm2: Microscopic G_N^emerg = α_ADW · G_N_sakharov.
+        g_n_micro_GeVm2: Microscopic G_N = α_ADW · G_N_from_a2.
         g_n_baseline_GeVm2: Baseline G_N_from_a2 (heat-kernel).
         match_residual: g_n_micro − g_n_baseline = (α-1) · G_N_baseline.
         bundle_holds: bool — does ``H_MicroscopicCoefficientMatch`` hold?

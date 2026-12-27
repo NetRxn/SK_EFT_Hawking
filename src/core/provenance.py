@@ -2400,8 +2400,8 @@ PARAMETER_PROVENANCE = {
         'tier': 'DERIVED',
         'source': 'Sakharov-Adler one-loop calculation (Adler RMP 54, 729 (1982) Eq. 3.3)',
         'detail': 'The numerical coefficient 12π ≈ 37.699 in G_N = 12π / (N_f Λ²) is the '
-                  'standard Sakharov-Adler result for N_f Dirac fermions integrated at one loop '
-                  'with a hard UV cutoff Λ. It comes from the loop-momentum integral '
+                  'one-loop induced-gravity result for N_f two-component fermions or real scalars '
+                  'with a proper-time cutoff Λ (N Dirac fields give 6π/(N Λ²)). It comes from the loop-momentum integral '
                   '∫ d⁴k / (2π)⁴ · 1/(k² + m²)² evaluated at hard cutoff.',
         'doi': '10.1103/RevModPhys.54.729',
         'llm_verified_date': '2026-04-25',
@@ -4339,7 +4339,7 @@ PAPER_DEPENDENCIES = {
                 'correctness-push, nonlinear analogue of Wave 1 Decision Gate E.2)',
             'Substantive cross-bridge to Wave 1 + Phase 6a.1: at the Dirac+Sakharov '
                 'calibration α=1, the EFE residual at G_N = G_N_emerg(Λ, N_f, 1) '
-                '= G_N_from_a2(Λ, N_f) is identically zero '
+                '= 2·G_N_from_a2(Λ, N_f) is identically zero '
                 '(Lean: efeResidualTrace_at_dirac_calibration_vanishes — invokes '
                 'G_N_emerg_at_alpha_one + G_N_from_a2_eq_half_G_N_sakharov by name)',
             'Light deflection ratio: δθ_ADW/δθ_GR = α_ADW '

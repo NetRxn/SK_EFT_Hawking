@@ -116,7 +116,8 @@ the Phase 6a.1 ADW substrate-rescaling parameter `α_ADW`:
 At `α_ADW = 1` this matches `G_N_from_a2` definitionally; it matches
 `LinearizedEFE.G_N_emerg` at *half* the ADW coefficient (via
 `G_N_from_a2_eq_half_G_N_sakharov`, witnessed in §4 below) — the
-factor being the Dirac index trace carried by the corrected `a_2`. -/
+factor being the ratio of a Dirac field to a two-component field at the
+same numerical count. -/
 def gNMicroscopic (Λ_UV N_f α_ADW : ℝ) : ℝ :=
   α_ADW * G_N_from_a2 Λ_UV N_f
 
@@ -278,8 +279,7 @@ theorem matchResidual_eq_zero_iff_alpha_unity
 
 /-! ## §4. Cross-bridges to Phase 6a.1, Wave 1, and Wave 2 -/
 
-/-- **Substantive cross-bridge (Phase 6a.1 + Wave 1), corrected
-2026-08-15 — and strengthened from a point statement to an identity in
+/-- **Substantive cross-bridge (Phase 6a.1 + Wave 1), an identity in
 `α_ADW`.**  For *every* `α_ADW`, the microscopic Newton constant at
 `α_ADW` is the Phase 6a.1 emergent Newton constant at `α_ADW / 2`:
 
@@ -290,8 +290,7 @@ the same count (`HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov`):
 the induced `G_N` of `N_f` Dirac fields is `6π/(N_f Λ²)`, and
 `G_N_sakharov Λ N_f = 12π/(N_f Λ²)` counts two-component fields.
 
-This replaces `gNMicroscopic_at_alpha_one_eq_G_N_emerg`, which asserted
-agreement at `α_ADW = 1` and is false under the correction.  Proof body
+Proof body
 invokes `HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov` and
 `LinearizedEFE.G_N_emerg` by name — drift-protection per
 `feedback_python_lean_refs_drift.md` (P6 cross-module bridge

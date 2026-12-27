@@ -322,13 +322,13 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov",
-      "claims": "ABSTRACT + §1 + §17.2 — THE single-coefficient identity: the traced heat-kernel a2 gives G_N = 3 pi/(N_f Lambda^2), exactly one quarter of the independently-stated Sakharov-Adler 12 pi/(N_f Lambda^2). Everything else in the bundle consumes this",
+      "name": "SKEFTHawking.HeatKernelExpansion.inv_G_N_from_a2_eq_half_cutoff_sq_a2",
+      "claims": "ABSTRACT + §1 + §17.2 — THE single-coefficient identity: matching half Lambda^2 times the traced heat-kernel a2 to the Einstein-Hilbert term gives G_N = 6 pi/(N_f Lambda^2) for N_f Dirac fields, which is the two-component Sakharov-Adler form 12 pi/(N Lambda^2) at N = 2 N_f. Everything else in the bundle consumes this",
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.HeatKernelExpansion.a2_matches_GNemerg_iff_alpha_ADW_quarter",
-      "claims": "§17.2 — DECISION GATE E.2: the heat-kernel-calibrated G_N matches the Sakharov form iff alpha_ADW = 1/4",
+      "name": "SKEFTHawking.HeatKernelExpansion.a2_matches_GNemerg_iff_alpha_ADW_half",
+      "claims": "§17.2 — DECISION GATE E.2: the heat-kernel-calibrated G_N for N_f Dirac fields matches the two-component Sakharov form evaluated at the same count iff alpha_ADW = 1/2, and at twice the count iff alpha_ADW = 1",
       "declared": "2026-08-07"
     },
     {

@@ -284,10 +284,10 @@ theorem efeResidualTrace_eq_zero_iff_alpha_unity
     rw [h]; ring
 
 /-- **Substantive structure-consuming calibration witness.**
-At the Sakharov-Adler calibration `α_ADW = 1`, the ADW emergent
-Newton constant equals the heat-kernel-derived Newton constant from
-Wave 1, and the EFE residual at `(G_N_emerg(Λ, N_f, 1), ρ_ADW, 1)`
-vanishes.  Substantive cross-bridges: invokes both
+At the Sakharov-Adler calibration `α_ADW = 1`, the EFE residual at
+`(G_N_emerg(Λ, N_f, 1), ρ_ADW, 1)` vanishes, where `G_N_emerg(Λ, N_f, 1)`
+is the two-component form and is twice the heat-kernel-derived Dirac
+constant of Wave 1 at the same numerical count.  Substantive cross-bridges: invokes both
 `LinearizedEFE.G_N_emerg_at_alpha_one` (Phase 6a.1) and
 `HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov` (Wave 1) by
 name — drift-protection per `feedback_python_lean_refs_drift.md`.

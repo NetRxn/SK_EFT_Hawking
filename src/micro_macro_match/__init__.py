@@ -4,7 +4,8 @@ Numerical companion to ``lean/SKEFTHawking/MicroscopicCoefficientMatch.lean``.
 
 Combines the Wave 1 heat-kernel result ``a_0(N_f) = 4 N_f / (4π)²`` with
 the Wave 2 Stelle-basis higher-curvature triple ``(α, β, γ)`` and the
-Phase 6a.1 ADW-rescaling ``G_N^emerg = α_ADW · G_N_sakharov`` into a
+microscopic constant ``α_ADW · G_N_from_a2`` (half of the Phase 6a.1
+``α_ADW · G_N_sakharov`` at the same numerical count) into a
 unified microscopic prediction surface and assesses the **Decision Gate
 E.4** outcome:
 

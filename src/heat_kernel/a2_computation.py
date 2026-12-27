@@ -1,13 +1,15 @@
 """Phase 6e Wave 1: Decision Gate E.2 calibration — heat-kernel a_2 vs
 Phase 6a.1 LinearizedEFE.G_N_sakharov.
 
-Integrating the Λ²-divergent part of ``a_2`` against the Einstein-
-Hilbert action ``-1/(16π G_N) ∫ R √g d⁴x`` gives
+Matching the Λ²-divergent part ``½ Λ² a_2`` of the regulated action to
+the Einstein-Hilbert term ``-1/(16π G_N) ∫ R √g d⁴x`` gives, for N_f
+Dirac fields,
 
-    1 / (16 π G_N) = N_f Λ² / (192 π²)
-  ⇒ G_N = 12 π / (N_f Λ²)  ≡  LinearizedEFE.G_N_sakharov(Λ, N_f).
+    1 / (16 π G_N) = N_f Λ² / (96 π²)
+  ⇒ G_N = 6 π / (N_f Λ²)  ≡  LinearizedEFE.G_N_sakharov(Λ, 2 N_f).
 
-The match is **exact** at α_ADW = 1, the Sakharov-Adler baseline.
+Against ``G_N_emerg(Λ, N_f, α_ADW)`` at the same numerical count the
+match is **exact** at α_ADW = 1/2.
 The natural-parameter band α_ADW ∈ [0.5, 1.5] gives ≤50% relative
 deviation, matching the ``GRAV_PARAMS.G_N_MATCH_TOLERANCE`` policy.
 """

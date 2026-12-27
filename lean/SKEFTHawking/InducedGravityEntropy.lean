@@ -24,8 +24,10 @@ their ratio is exactly 4. So the `1/4` emerges algebraically, not by tuning γ
 (Bianchi arXiv:1204.5122 corroborates γ-independence; the LQG counting `−3/2` is Wave 7B).
 
 **Both prefactors come from one supertrace.** In a single proper-time regulator the curvature
-term and the conical surface term of the heat kernel carry the same supertrace, so `1/G` and
-`S_ent` move together under any change of field content and their ratio is fixed at 4. For
+term and the conical surface term of the heat kernel carry the same supertrace for minimally
+coupled scalars and spin-½ fields, to first order in the deficit angle, so within that class
+`1/G` and `S_ent` move together and their ratio is fixed at 4. (A non-minimal `ξ R φ²` coupling
+changes `1/G` and not `S_ent`, and gauge fields carry a contact term.) For
 `N_f` Dirac fields the values are `6π/(N_f Λ²)` and `N_f Λ²/(24π)`
 (`InducedNewtonConstant.inducedG_dirac`, `InducedNewtonConstant.entanglementArea_dirac`).
 
@@ -51,11 +53,18 @@ coefficient is the FFZ/Susskind–Uglum result — the SAME `a₂` that induces 
 (`HeatKernelExpansion.G_N_from_a2 = 6π/(N_f Λ²)`), with the heat-kernel-to-EH ratio fixed to 4
 (`24 = 4·6`). [The prefactor is a documented physical input, not derived here — see the
 module header and `frolov_fursaev_falsifier_wrong_coeff`. It is twice the real-scalar value
-`Λ²/(48π)`: four components, the fermion sign, and the one half of the squared operator, as in
-`InducedNewtonConstant.entanglementArea_dirac`.]
+`Λ²/(48π)`: four components at `1/12` each against one at `1/6`
+(`entanglementEntropyAreaLeading_eq_entanglementArea_dirac`).]
 -/
 noncomputable def entanglementEntropyAreaLeading (N_f Λ A : ℝ) : ℝ :=
   N_f * Λ ^ 2 / (24 * Real.pi) * A
+
+/-- The area density is the supertrace form of `InducedNewtonConstant` for `N_f` Dirac
+fields. -/
+theorem entanglementEntropyAreaLeading_eq_entanglementArea_dirac (N_f Λ A : ℝ) :
+    entanglementEntropyAreaLeading N_f Λ A
+      = InducedNewtonConstant.entanglementArea (InducedNewtonConstant.strK1Dirac N_f) Λ A := by
+  rw [InducedNewtonConstant.entanglementArea_dirac]; rfl
 
 /-- **Sakharov induction condition.** The physical Newton constant is the fully-induced value
 (no bare gravitational action): `G_N = G_N_from_a2 Λ N_f = 6π/(N_f Λ²)`. -/
@@ -70,9 +79,9 @@ theorem H_Sakharov_iff_alpha_unity {Λ N_f α_ADW : ℝ} (hΛ : 0 < Λ) (hN : 0 
       MicroscopicCoefficientMatch.matchResidual, H_Sakharov, sub_eq_zero]
 
 /-- **The 1/4 ratio (substantive content).** The Frolov–Fursaev entanglement area density equals
-`A/(4 · G_N^induced)` — i.e. the heat-kernel `a₂` ratio is `12 : 3 = 4 : 1`. This is the
-algebraic heart: the `1/4` is forced by the shared `a₂`, with no free parameter, and it is
-invariant under the 2026-08-15 trace correction that rescaled both prefactors. -/
+`A/(4 · G_N^induced)` — i.e. the heat-kernel `a₂` ratio is `24 : 6 = 4 : 1`. This is the
+algebraic heart: the `1/4` is forced by the shared `a₂`, with no free parameter, and it does
+not depend on the field count. -/
 theorem entanglement_area_eq_quarter_inv_G_induced (A Λ N_f : ℝ) (hΛ : 0 < Λ) (hN : 0 < N_f) :
     entanglementEntropyAreaLeading N_f Λ A
       = A / (4 * HeatKernelExpansion.G_N_from_a2 Λ N_f) := by
@@ -87,7 +96,7 @@ theorem entanglement_area_eq_quarter_inv_G_induced (A Λ N_f : ℝ) (hΛ : 0 < �
 **Frolov–Fursaev induced-gravity quarter coefficient (THE conditional, Gate A.2).** Given the
 Sakharov induction condition (`G_N` fully induced) and the entanglement identification
 (`S_BH = S_ent`), with the Frolov–Fursaev heat-kernel `S_ent` coefficient, the black-hole entropy
-is exactly `A/(4 G_N)` — the `1/4` from the `48:12` `a₂` ratio, NOT tuned. None of the three
+is exactly `A/(4 G_N)` — the `1/4` from the `24:6` `a₂` ratio, NOT tuned. None of the three
 antecedents contains `S = A/4G`.
 -/
 theorem frolov_fursaev_quarter_coefficient

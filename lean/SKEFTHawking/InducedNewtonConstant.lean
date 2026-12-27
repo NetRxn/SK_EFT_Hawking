@@ -22,8 +22,12 @@ The supertrace is `1/6` for a real minimally coupled scalar,
 - `N` real scalars or two-component fermions: `G = 12π / (N Λ²)`;
 - `N_f` Dirac fields: `G = 6π / (N_f Λ²)`.
 
-The convention is that of M. Visser, Mod. Phys. Lett. A 17, 977 (2002),
-Eqs. (7), (10), (21).
+The magnitudes and the proper-time regulator are those of M. Visser, Mod.
+Phys. Lett. A 17, 977 (2002), Eqs. (7), (10), (21) and Table 1. The sign is
+not: that paper writes the effective action with the opposite overall sign
+against the same `−R/(16πG)` term, so its Eq. (21) reads
+`1/G = −strK1 · Λ²/(2π)`. This module uses the Euclidean sign above, in which
+minimally coupled scalars and spin-½ fields both give `G > 0`.
 
 ## Consumers
 
@@ -33,12 +37,17 @@ Eqs. (7), (10), (21).
 
 ## Entanglement entropy
 
-For minimally coupled fields the surface term of the heat kernel on a cone
-carries the same supertrace as the curvature term, so the leading area-law
-coefficient is `strK1 · Λ² / (8π)` per unit area: `Λ²/(48π)` for a real scalar
-and `Λ²/(24π)` for a Dirac field. That equals `1/(4G)` with the induced `G`
-for every field content (`entanglementArea_eq_quarter_inv_inducedG`). The
-identification of the conical supertrace with `strK1` is an input.
+For minimally coupled real scalars and spin-½ fields, to first order in the
+deficit angle, the surface term of the heat kernel on a cone carries the same
+supertrace as the curvature term. The leading area-law coefficient is then
+`strK1 · Λ² / (8π)` per unit area: `Λ²/(48π)` for a real scalar and
+`Λ²/(24π)` for a Dirac field, which equals `1/(4G)` with the induced `G`
+(`entanglementArea_eq_quarter_inv_inducedG`). The identification of the
+conical supertrace with `strK1` is an input, and it fails outside that class:
+for a scalar with coupling `ξ R φ²` the induced `1/G` carries `1/6 − ξ` while
+the entanglement entropy does not depend on `ξ`, and gauge fields carry a
+contact term. `entanglementArea` is defined through `strK1`, so the theorem
+records the consequence of the identification and does not test it.
 
 ## Scope
 
@@ -62,8 +71,9 @@ noncomputable def kOneSpinorComponent : ℝ := 1 / 6 - 1 / 4
 /-- Supertrace for `N` real scalars. -/
 noncomputable def strK1Scalar (N : ℝ) : ℝ := N * kOneScalar
 
-/-- Supertrace for `N_W` two-component fermions: two components each, the
-    fermion sign, and the factor one half from squaring the operator. -/
+/-- Supertrace for `N_W` two-component fermions: two components each and the
+    fermion sign. The one half of `½ ln det` is common to every species and
+    sits in the `2π` of `inducedG`, not here. -/
 noncomputable def strK1Weyl (N_W : ℝ) : ℝ := -(2 * N_W * kOneSpinorComponent)
 
 /-- Supertrace for `N_f` Dirac fields: four components each. -/
@@ -104,14 +114,22 @@ theorem inducedG_dirac {N_f Λ : ℝ} (hN : N_f ≠ 0) (hΛ : Λ ≠ 0) :
     inducedG (strK1Dirac N_f) Λ = 6 * π / (N_f * Λ ^ 2) := by
   rw [strK1Dirac_eq]; unfold inducedG; field_simp; ring
 
-/-- The induced constant is positive for a positive supertrace: minimally
-    coupled scalars and fermions both induce attraction. -/
+/-- The induced constant is positive for a positive supertrace. The
+    supertrace is positive for minimally coupled scalars, two-component
+    fermions and Dirac fields (`strK1Scalar_pos`, `strK1Weyl_pos`,
+    `strK1Dirac_pos`). -/
 theorem inducedG_pos {strK1 Λ : ℝ} (hs : 0 < strK1) (hΛ : 0 < Λ) :
     0 < inducedG strK1 Λ := by
   unfold inducedG; positivity
 
 theorem strK1Dirac_pos {N_f : ℝ} (h : 0 < N_f) : 0 < strK1Dirac N_f := by
   rw [strK1Dirac_eq]; positivity
+
+theorem strK1Scalar_pos {N : ℝ} (h : 0 < N) : 0 < strK1Scalar N := by
+  rw [strK1Scalar_eq]; positivity
+
+theorem strK1Weyl_pos {N_W : ℝ} (h : 0 < N_W) : 0 < strK1Weyl N_W := by
+  rw [strK1Weyl_eq]; positivity
 
 /-- The induced constant of `N_f` Dirac fields is that of `2 N_f`
     two-component fermions. -/
@@ -123,8 +141,10 @@ theorem inducedG_dirac_eq_weyl (N_f Λ : ℝ) :
     fields with curvature supertrace `strK1`. -/
 noncomputable def entanglementArea (strK1 Λ A : ℝ) : ℝ := strK1 * Λ ^ 2 / (8 * π) * A
 
-/-- The area-law coefficient is one quarter of the inverse induced Newton
-    constant, for every field content. -/
+/-- With the area-law coefficient taken as `strK1 · Λ²/(8π)`, it is one
+    quarter of the inverse induced Newton constant for any supertrace. The
+    physical content is the identification of that coefficient, which holds
+    for minimal scalars and spin-½ fields (module header). -/
 theorem entanglementArea_eq_quarter_inv_inducedG {strK1 Λ : ℝ} (A : ℝ)
     (hs : strK1 ≠ 0) (hΛ : Λ ≠ 0) :
     entanglementArea strK1 Λ A = A / (4 * inducedG strK1 Λ) := by

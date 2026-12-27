@@ -302,6 +302,44 @@ theorem G_N_from_a2_eq_inducedG_dirac {Λ N_f : ℝ} (hN : N_f ≠ 0) (hΛ : Λ 
       = InducedNewtonConstant.inducedG (InducedNewtonConstant.strK1Dirac N_f) Λ := by
   rw [InducedNewtonConstant.inducedG_dirac hN hΛ]; rfl
 
+/-- **The Newton constant follows from `a_2`.** Matching the `Λ²` part of the
+regulated action, `½ Λ² a_2ᴿ`, to the Einstein-Hilbert coefficient
+`−1/(16π G_N)` is the statement
+
+  `1/(16π G_N) = −½ Λ² a_2ᴿ(N_f)`,
+
+and `G_N_from_a2` satisfies it with the traced `a2_R_coefficient`. This
+fixes both the spinor trace (through `a2_R_coefficient`) and the one half. -/
+theorem inv_G_N_from_a2_eq_half_cutoff_sq_a2 {Λ N_f : ℝ} (hN : N_f ≠ 0)
+    (hΛ : Λ ≠ 0) :
+    1 / (16 * Real.pi * G_N_from_a2 Λ N_f)
+      = -(1 / 2) * Λ ^ 2 * a2_R_coefficient N_f := by
+  unfold G_N_from_a2 a2_R_coefficient fourPiSqInv fourPiSq
+  have hπ : Real.pi ≠ 0 := Real.pi_ne_zero
+  field_simp
+  ring
+
+/-- The matching condition determines the constant: any `G` with
+`1/(16π G) = −½ Λ² a_2ᴿ(N_f)` is `G_N_from_a2 Λ N_f`. In particular the
+values `3π/(N_f Λ²)` and `12π/(N_f Λ²)` do not satisfy it. -/
+theorem G_N_from_a2_unique {Λ N_f G : ℝ} (hN : 0 < N_f) (hΛ : 0 < Λ)
+    (hG : 1 / (16 * Real.pi * G) = -(1 / 2) * Λ ^ 2 * a2_R_coefficient N_f) :
+    G = G_N_from_a2 Λ N_f := by
+  have h := inv_G_N_from_a2_eq_half_cutoff_sq_a2 hN.ne' hΛ.ne'
+  have hpos : 0 < G_N_from_a2 Λ N_f := G_N_from_a2_pos hΛ hN
+  have h16 : (16 * Real.pi) ≠ 0 := by positivity
+  have e : 1 / (16 * Real.pi * G) = 1 / (16 * Real.pi * G_N_from_a2 Λ N_f) := by
+    rw [hG, h]
+  have hne : 16 * Real.pi * G_N_from_a2 Λ N_f ≠ 0 := mul_ne_zero h16 hpos.ne'
+  have hG0 : 16 * Real.pi * G ≠ 0 := by
+    intro h0
+    rw [h0, div_zero] at e
+    exact (one_div_ne_zero hne) e.symm
+  have h2 : 16 * Real.pi * G = 16 * Real.pi * G_N_from_a2 Λ N_f := by
+    rw [one_div, one_div] at e
+    exact inv_injective e
+  exact mul_left_cancel₀ h16 h2
+
 /-- **Decision Gate E.2 anchor.** The Dirac value is the two-component
 Sakharov form at twice the count: `6π/(N_f Λ²) = 12π/((2 N_f) Λ²)`.
 The proof body invokes `SKEFTHawking.LinearizedEFE.G_N_sakharov` by
@@ -338,7 +376,9 @@ theorem DiracHeatKernelAsymptotic.a2_eq_closed_form {N_f : ℝ}
 /-! ## §6. Quantitative anchor at fiducial parameters -/
 
 /-- **Quantitative anchor (substantive — not pure rfl).** At the
-fiducial GUT-scale parameters `(Λ_UV, N_f) = (10¹⁶ GeV, 15)`, the
+fiducial GUT-scale parameters `(Λ_UV, N_f) = (10¹⁶ GeV, 15)`, with `15`
+read here as a nominal count of Dirac fields (one Standard Model
+generation has 15 two-component fields, which is 7.5 in this count), the
 *inverse* heat-kernel Newton constant equals `15 · 10³² / (6 π) ≈
 0.80 · 10³² GeV²`. This is the EH-action coefficient anchor: the
 closed-form inversion of `G_N_from_a2` exposes the load-bearing Λ²

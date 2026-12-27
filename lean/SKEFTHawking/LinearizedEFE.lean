@@ -24,9 +24,10 @@ species count, and the dimensionless coefficient α_ADW.
 3. **Linearized Einstein tensor in momentum space + de Donder gauge.**
    `G^(1)_μν(k) = -(1/2) k² h̄_μν` is purely algebraic; symmetric;
    linear in `h̄`.
-4. **Sakharov–Adler closed form.** `G_N^Sakharov = 12π / (N_f · Λ²)`,
-   tied to `ADWMechanism.critical_coupling` via the algebraic identity
-   `G_N^Sakharov = (3 / (2π)) · G_c`.
+4. **Sakharov–Adler closed form.** `G_N^Sakharov = 12π / (N · Λ²)`, with
+   `N` a count of two-component fermions or real scalars, tied to
+   `ADWMechanism.critical_coupling` via the algebraic identity
+   `G_N^Sakharov = (3 / (2π)) · G_c` at equal numerical count.
 5. **ADW emergent G_N.** `G_N^emerg(Λ, N_f, α_ADW) = α_ADW · G_N^Sakharov`;
    positivity, sign theorem, vanishing at α_ADW = 0.
 6. **Correctness-push biconditional.** `G_N^emerg = G_N^obs` iff a
@@ -225,9 +226,10 @@ theorem linEinstein_trace_eq (k_sq : ℝ) (h : Fin 4 → Fin 4 → ℝ) :
 
     A four-component Dirac field counts twice: for `N_f` Dirac fields the
     induced constant is `G_N_sakharov Λ (2 N_f) = 6π / (N_f Λ²)`
-    (`G_N_sakharov_two_mul_eq_inducedG_dirac`). The convention is that of
-    Visser, Mod. Phys. Lett. A17, 977 (2002), Eqs. (7), (10), (21); the
-    source of the supertrace is `InducedNewtonConstant`. -/
+    (`G_N_sakharov_two_mul_eq_inducedG_dirac`). The magnitude and regulator
+    are those of Visser, Mod. Phys. Lett. A17, 977 (2002), Eqs. (7), (10),
+    (21); the sign convention is the Euclidean one stated in
+    `InducedNewtonConstant`, which is the source of the supertrace. -/
 noncomputable def G_N_sakharov (Λ N_f : ℝ) : ℝ :=
   12 * Real.pi / (N_f * Λ ^ 2)
 
@@ -261,7 +263,13 @@ theorem G_N_sakharov_pos {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
     Both share the same `1/(N_f Λ²)` structure; the ratio is exactly
     `3/(2π)`:
         `G_N^Sakharov / G_c^ADW = (12π) / (8π²) = 3 / (2π)`.
-    Hence `G_N^Sakharov = (3/(2π)) · G_c^ADW`. -/
+    Hence `G_N^Sakharov = (3/(2π)) · G_c^ADW`.
+
+    The identity is at equal numerical argument. `critical_coupling` counts
+    Dirac fields and `G_N_sakharov` counts two-component fields, so for one
+    field content of `N_f` Dirac fields the ratio is
+    `G_N_sakharov Λ (2 N_f) / G_c Λ N_f = 3/(4π)`
+    (`G_N_sakharov_two_mul_eq_ratio_critical_coupling`). -/
 theorem G_N_sakharov_eq_ratio_critical_coupling
     {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
     G_N_sakharov Λ N_f =
@@ -272,6 +280,20 @@ theorem G_N_sakharov_eq_ratio_critical_coupling
   have hN' : N_f ≠ 0 := ne_of_gt hN
   have hΛ' : Λ ≠ 0 := ne_of_gt hΛ
   have hΛsq : Λ^2 ≠ 0 := pow_ne_zero _ hΛ'
+  field_simp
+  ring
+
+/-- For one field content of `N_f` Dirac fields, the induced constant
+    `G_N_sakharov Λ (2 N_f)` is `3/(4π)` times the critical coupling
+    `critical_coupling Λ N_f`. -/
+theorem G_N_sakharov_two_mul_eq_ratio_critical_coupling
+    {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
+    G_N_sakharov Λ (2 * N_f) =
+    (3 / (4 * Real.pi)) * SKEFTHawking.ADWMechanism.critical_coupling Λ N_f := by
+  unfold G_N_sakharov SKEFTHawking.ADWMechanism.critical_coupling
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  have hN' : N_f ≠ 0 := ne_of_gt hN
+  have hΛ' : Λ ≠ 0 := ne_of_gt hΛ
   field_simp
   ring
 

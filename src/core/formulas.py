@@ -8244,13 +8244,15 @@ def G_N_emergent_at_coupling(lambda_uv_gev, n_f, g_over_g_c, alpha_func=None):
 def G_N_sakharov(lambda_uv_gev, n_f):
     """Sakharov-Adler induced-gravity formula: G_N = 12π / (N_f · Λ²).
 
-    The standard one-loop free-fermion result for the induced Newton
-    constant in natural units (ℏ=c=1, [G_N] = GeV⁻²). For N_f Dirac
-    fermions integrated at one loop with hard cutoff Λ, the leading-
-    order Einstein-Hilbert kinetic operator coefficient yields this
-    closed form.
+    The one-loop induced Newton constant in natural units (ℏ=c=1,
+    [G_N] = GeV⁻²), in its two-component form: ``n_f`` counts
+    two-component (Weyl or Majorana) fermions or real minimally coupled
+    scalars, with a proper-time cutoff Λ. A Dirac field counts twice, so
+    N Dirac fields give ``G_N_sakharov(Λ, 2N) = 6π/(N Λ²)``, which is
+    ``G_N_from_seeley_dewitt(Λ, N)``.
 
-    Lean: LinearizedEFE.G_N_sakharov_pos
+    Lean: LinearizedEFE.G_N_sakharov_pos,
+        LinearizedEFE.G_N_sakharov_two_mul_eq_inducedG_dirac
     Aristotle: manual
     Source: Sakharov, Sov. Phys. Dokl. 12, 1040 (1968); Adler,
         Rev. Mod. Phys. 54, 729 (1982), Eq. (3.3).
@@ -8260,7 +8262,8 @@ def G_N_sakharov(lambda_uv_gev, n_f):
     lambda_uv_gev : float
         UV cutoff Λ_UV in GeV. Must be positive.
     n_f : float
-        Number of Dirac fermion species N_f. Must be positive.
+        Number of two-component fermions or real scalars. Must be
+        positive.
 
     Returns
     -------
@@ -8291,7 +8294,8 @@ def G_N_emergent(lambda_uv_gev, n_f, alpha_adw=1.0):
     lambda_uv_gev : float
         UV cutoff Λ_UV in GeV. Must be positive.
     n_f : float
-        Number of Dirac fermion species N_f. Must be positive.
+        Number of two-component fermions or real scalars (see
+        ``G_N_sakharov``). Must be positive.
     alpha_adw : float, default=1.0
         ADW-specific dimensionless coefficient α_ADW. Sakharov-Adler
         limit at α_ADW = 1.
@@ -9296,7 +9300,9 @@ def seeley_dewitt_a2_R_coefficient(N_f):
 
     Integrating Λ² · a_2 over volume reproduces the Einstein-Hilbert
     action with coefficient ``-1/(16 π G_N)``, fixing the induced
-    Newton constant ``G_N_from_a2 = 3 π / (N_f Λ²)``.
+    Newton constant ``G_N_from_a2 = 6 π / (N_f Λ²)`` once the one half
+    of ``½ ln det`` is included (Lean
+    ``inv_G_N_from_a2_eq_half_cutoff_sq_a2``).
     The minus sign is the spin-1/2 Lichnerowicz convention.
 
     ⚠️ Corrected 2026-08-15: this returned ``-N_f/(12 (4π)²)``, the
@@ -10052,7 +10058,7 @@ def g_n_microscopic(Lambda_UV, N_f, alpha_ADW=1.0):
     with the Phase 6a.1 ADW rescaling
     `G_N^emerg = α_ADW · G_N_sakharov = α_ADW · 12π/(N_f Λ²)`.  The two
     coincide at `α_ADW = 1/2` when both use the Dirac count (Decision Gate E.2);
-    more generally `g_n_microscopic(Λ, N_f, α) = G_N_emerg(Λ, N_f, α/4)`.
+    more generally `g_n_microscopic(Λ, N_f, α) = G_N_emerg(Λ, N_f, α/2)`.
 
     Lean: MicroscopicCoefficientMatch.gNMicroscopic + the cross-bridge
           theorem
@@ -10183,12 +10189,12 @@ def torsion_amplitude_ec(Lambda_UV, N_f, alpha_EC, n_spin):
     closed form
 
         |T_EC|(Λ_UV, N_f, α_EC, n_spin)
-            = G_N^emerg(Λ_UV, N_f, α_EC) · n_spin
-            = α_EC · 6π/(N_f · Λ_UV²) · n_spin.
+            = α_EC · G_N_from_a2(Λ_UV, N_f) · n_spin
+            = α_EC · 6π/(N_f · Λ_UV²) · n_spin,
 
-    At the Sakharov-Adler calibration `α_EC = 1` this matches the
-    `G_N^emerg(·, ·, 1) · n_spin` reference (cross-bridge to Phase 6a.1
-    `G_N_emerg_at_alpha_one`).  The cosmological-background-bath
+    with `N_f` a count of Dirac fields.  For every `α_EC` this equals
+    `G_N^emerg(Λ_UV, N_f, α_EC/2) · n_spin` (cross-bridge to Phase 6a.1,
+    Lean `torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n`).  The cosmological-background-bath
     spin density is `n_s ~ T_CMB³ ≃ 1.3×10⁻³⁹ GeV³` (from
     EINSTEIN_CARTAN_PARAMS).
 
@@ -10274,7 +10280,7 @@ def ec_match_residual(Lambda_UV, N_f, alpha_EC, n_spin):
     The deviation channel of the Wave 6 torsion amplitude relative to
     the Sakharov-Adler calibration:
 
-        residual = (α_EC − 1) · G_N_sakharov(Λ_UV, N_f) · n_spin.
+        residual = (α_EC − 1) · G_N_from_a2(Λ_UV, N_f) · n_spin.
 
     Vanishes iff `α_EC = 1` under positive `(Λ_UV, N_f, n_spin)` —
     the Wave 6 expression of Decision Gate E.2 (Wave 1

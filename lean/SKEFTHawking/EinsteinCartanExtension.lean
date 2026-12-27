@@ -113,7 +113,8 @@ open SKEFTHawking.MicroscopicCoefficientMatch
 /-- **Microscopic Einstein-Cartan torsion amplitude.**  The Hehl-style
 algebraic Cartan torsion equation gives `T = G_N · S` for the
 spin-current source; in the ADW emergent-gravity formulation
-`G_N = G_N^emerg = α_EC · G_N_sakharov`.  The Wave 6 scalar amplitude
+`G_N = α_EC · G_N_from_a2`, the induced constant of `N_f` Dirac fields
+(half of `G_N_sakharov` at the same numerical count).  The Wave 6 scalar amplitude
 is therefore
 
   `torsionAmplitude(Λ_UV, N_f, α_EC, n_spin)
@@ -257,16 +258,13 @@ theorem ecResidual_eq_zero_iff_alpha_unity
 
 /-! ## §4. Cross-bridge to Phase 6a.1 + Wave 1 -/
 
-/-- **Substantive cross-bridge (Phase 6a.1 + Wave 1), corrected
-2026-08-15 and strengthened to an identity in `α_EC`.**  For *every*
-`α_EC`, the torsion amplitude equals `G_N_emerg(Λ_UV, N_f, α_EC/4) ·
-n_spin` — the Phase-6a.1 emergent Newton constant at half of the
-EC coefficient, times the spin density.
+/-- **Substantive cross-bridge (Phase 6a.1 + Wave 1), an identity in
+`α_EC`.**  For *every* `α_EC`, the torsion amplitude equals
+`G_N_emerg(Λ_UV, N_f, α_EC/2) · n_spin` — the Phase-6a.1 emergent
+Newton constant at half of the EC coefficient, times the spin density.
 
-The half is the ratio of the Dirac value to the two-component form.
-This replaces `torsionAmplitude_at_alpha_one_eq_G_N_emerg_times_n`,
-which identified the two at `α_EC = 1` and is false under the
-correction.  Proof body invokes Wave 5's
+The half is the ratio of the Dirac value to the two-component form at
+the same numerical count.  Proof body invokes Wave 5's
 `gNMicroscopic_eq_G_N_emerg_at_half_alpha` by name —
 drift-protection per `feedback_python_lean_refs_drift.md` (P6
 cross-module integrity: the Wave-6 prediction at calibration is
@@ -280,7 +278,7 @@ theorem torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n
 
 /-- **Specialization at the EC calibration `α_EC = 1`.**  The Wave-6
 torsion amplitude at `α_EC = 1` is the Phase-6a.1 emergent Newton
-constant at `α_ADW = 1/4`, times the spin density. -/
+constant at `α_ADW = 1/2`, times the spin density. -/
 theorem torsionAmplitude_at_alpha_one_eq_G_N_emerg_at_half_times_n
     (Λ_UV N_f n_spin : ℝ) :
     torsionAmplitude Λ_UV N_f 1 n_spin =

@@ -4113,12 +4113,12 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'A 5-condition bundle Prop carrying a companion HorizonModularData (S-matrix + c₋); consumed by the microscopic-entropy and QEC-holography bridges. Wave 8: modularInvariant := md.modular, anomalyMatch := (8 ∣ c₋) — no longer True placeholders.',
     },
     'H_Sakharov': {
-        'statement': 'Sakharov induction condition: the physical Newton constant is fully induced by N_f Dirac fermion loops (no bare gravitational action), G_N = G_N_from_a2 = 3π/(N_f Λ²). Consumed by the Frolov–Fursaev induced-gravity 1/4 conditional (Phase 6a Wave 9, frolov_fursaev_quarter_coefficient).',
+        'statement': 'Sakharov induction condition: the physical Newton constant is fully induced by N_f Dirac fermion loops (no bare gravitational action), G_N = G_N_from_a2 = 6π/(N_f Λ²). Consumed by the Frolov–Fursaev induced-gravity 1/4 conditional (Phase 6a Wave 9, frolov_fursaev_quarter_coefficient).',
         'status': 'active', 'tier': 'external_boundary', 'eliminability': 'hard',
         'module': 'InducedGravityEntropy',
         'source': 'Sakharov 1967 induced gravity; Adler 1982; Frolov–Fursaev–Zelnikov, Nucl. Phys. B 486 (1997), hep-th/9607104.',
         'risk': 'Standard induced-gravity premise (no bare action); equivalent to α_ADW = 1 (δG = 0) via matchResidual_eq_zero_iff_alpha_unity (bridge H_Sakharov_iff_alpha_unity). Independent of the BH-entropy normalization — does NOT assume S = A/4G.',
-        'circularity_note': 'None — Sakharov induction (G_N from loops) is independent of demanding S = A/4G; bridged to α_ADW = 1, and the 1/4 emerges from the shared Seeley–DeWitt a₂ ratio (48:12), not a tuning.',
+        'circularity_note': 'None — Sakharov induction (G_N from loops) is independent of demanding S = A/4G; bridged to α_ADW = 1, and the 1/4 emerges from the shared Seeley–DeWitt a₂ ratio (24:6), not a tuning.',
         'prose': 'The fully-induced-G_N condition consumed by frolov_fursaev_quarter_coefficient to derive κ = 1/(4 G_N) (Gate A.2). Witnessed (Dirac, frolov_fursaev_dirac_witness) and falsified (wrong heat-kernel coefficient, frolov_fursaev_falsifier_wrong_coeff).',
     },
     'H_RegimePartition': {
@@ -6065,8 +6065,9 @@ GRAV_PARAMS = {
     'ALPHA_ADW_LOWER': 0.1,
     'ALPHA_ADW_UPPER': 10.0,
     # ── Sakharov-Adler one-loop coefficient ───────────────────────────
-    # G_N = (12π) / (N_f Λ²) is the standard result for N_f Dirac
-    # fermions integrated at one loop with hard cutoff Λ. See Adler 1982
+    # G_N = (12π) / (N Λ²) is the one-loop result for N two-component
+    # fermions or real scalars with a proper-time cutoff Λ (N Dirac
+    # fields give 6π / (N Λ²)). See Adler 1982
     # Eq. (3.3) for the explicit derivation; modern treatment in Visser
     # Mod. Phys. Lett. A17, 977 (2002).
     'SAKHAROV_COEFFICIENT': 12.0 * float(np.pi),  # 12π ≈ 37.699
@@ -6529,6 +6530,8 @@ HEAT_KERNEL_PARAMS = {
     # fields: the traced a_2 with the one half of ln det(γ·D) =
     # (1/2) ln det D².  The prefactor is 6 (4π)².  GRAV_PARAMS.
     # SAKHAROV_COEFFICIENT = 12π is the two-component form.
+    'EH_PREFACTOR_SIX_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
+    # Earlier key for the same number, read by the Phase 6e.1 notebook.
     'EH_PREFACTOR_TWELVE_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
     # ── Mean-field validity band on a_2 vs G_N^emerg (correctness-push) ─
     # Decision Gate E.2: the Dirac value matches G_N_sakharov evaluated
@@ -6888,8 +6891,8 @@ EINSTEIN_CARTAN_PARAMS = {
     # ── α_EC (Einstein-Cartan dimensionless coefficient) ─────────────
     # Inherited from the Wave 1–5 ADW Sakharov-Adler calibration:
     # α_EC = α_ADW.  At α_EC = 1 the EC torsion-amplitude prediction
-    # equals G_N_emerg(Λ_UV, N_f, 1) · n_spin (cross-bridge to Phase
-    # 6a.1's `G_N_emerg_at_alpha_one`).  The natural-parameter band
+    # equals G_N_emerg(Λ_UV, N_f, 1/2) · n_spin (cross-bridge to Phase
+    # 6a.1 through `gNMicroscopic_eq_G_N_emerg_at_half_alpha`).  The natural-parameter band
     # is [0.1, 10] (matches Wave 4 NONLINEAR_EFE_PARAMS).
     'ALPHA_EC_CALIBRATED': 1.0,
     'ALPHA_EC_NATURAL_MIN': 0.1,

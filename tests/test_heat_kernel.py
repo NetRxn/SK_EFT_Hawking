@@ -354,9 +354,40 @@ class TestConstantsConsistency:
         """6 · (4π)² appears in `1/(16π G_N) = N_f Λ² / (6 (4π)²)` for
         N_f Dirac fields: the traced a_2 with the one half of the squared
         Dirac operator."""
-        assert HEAT_KERNEL_PARAMS["EH_PREFACTOR_TWELVE_FOUR_PI_SQ"] == pytest.approx(
+        assert HEAT_KERNEL_PARAMS["EH_PREFACTOR_SIX_FOUR_PI_SQ"] == pytest.approx(
             6.0 * FOUR_PI_SQ
         )
+        assert (
+            HEAT_KERNEL_PARAMS["EH_PREFACTOR_TWELVE_FOUR_PI_SQ"]
+            == HEAT_KERNEL_PARAMS["EH_PREFACTOR_SIX_FOUR_PI_SQ"]
+        )
+
+    def test_dirac_value_is_two_component_form_at_twice_the_count(self):
+        """N Dirac fields induce the constant of 2N two-component fields.
+        Fails for a 3π or a 12π Dirac value."""
+        from src.core.formulas import G_N_sakharov
+        for Lambda, N in [(1e16, 15.0), (1e19, 24.0), (3.0, 1.0)]:
+            assert G_N_from_seeley_dewitt(Lambda, N) == pytest.approx(
+                G_N_sakharov(Lambda, 2.0 * N), rel=1e-14
+            )
+            assert G_N_from_seeley_dewitt(Lambda, N) == pytest.approx(
+                0.5 * G_N_sakharov(Lambda, N), rel=1e-14
+            )
+
+    def test_matching_condition_fixes_the_constant(self):
+        """1/(16π G) = −½ Λ² a_2ᴿ, the condition proved in Lean as
+        inv_G_N_from_a2_eq_half_cutoff_sq_a2."""
+        import math
+        for Lambda, N in [(1e16, 15.0), (2.0, 3.0)]:
+            lhs = 1.0 / (16.0 * math.pi * G_N_from_seeley_dewitt(Lambda, N))
+            rhs = -0.5 * Lambda ** 2 * seeley_dewitt_a2_R_coefficient(N)
+            assert lhs == pytest.approx(rhs, rel=1e-13)
+
+    def test_factor_two_count_error_is_detectable(self):
+        """The default ±50% band admits α_ADW = 1 at its edge, so it cannot
+        see a factor-two count error; a tighter band does."""
+        assert not a2_calibration_passes(1e16, 15, 1.0, tolerance=0.4)
+        assert a2_calibration_passes(1e16, 15, 0.5, tolerance=1e-12)
 
     def test_match_tolerance_consistent_with_GRAV(self):
         """The HK calibration band should reuse the GRAV_PARAMS band."""
