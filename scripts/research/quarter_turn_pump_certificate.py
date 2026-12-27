@@ -6,9 +6,9 @@ Hsin (arXiv:2611.09538, Proposition 4.24) pumps a p+ip layer through the quarter
 `T²_L ⋊_{C4} S¹` and reports the logical gate `V = T_τ^{∓1} · CZ_{τz} · Z_τ^ε` from a
 double-precision computation (check T21), leaving the global phase and the Clifford factors
 outside the proposition. This script recomputes the four sector phases
-`θ(s) = ⟨Ω_s| e^{-iH₂} e^{-iH₁} |Ω_s⟩` of Proposition 4.22(c) without floating point, given the Onishi
-formula and the model as transcribed below: every number is an element of a cyclotomic field `ℚ(ζ_m)` or of its extension by one
-band energy `E`, held as exact rationals.
+`θ(s) = ⟨Ω_s| e^{-iH₂} e^{-iH₁} |Ω_s⟩` of Proposition 4.22(c) without floating point, given
+the Onishi formula and the model as transcribed below: every number is an element of a
+cyclotomic field `ℚ(ζ_m)` or of its extension by one band energy `E`, held as exact rationals.
 
 Model (Lemma B.15). Fibre momenta `k`, Bloch Hamiltonian `h(k) = [[ξ, Δ], [Δ̄, −ξ]]` with
 `ξ = −2(cos kx + cos ky) − μ`, `Δ = sin kx + i sin ky`, occupied projector `P = (1 − h/E)/2`,
@@ -48,8 +48,8 @@ on an orbit. Each orbit is settled by one of three exact arguments.
   Fock-space computation in `tests/test_quarter_turn_pump_certificate.py` checks the conclusion
   without using any of the three arguments (it shares the transcription of the model).
 
-Also checked exactly for every orbit: the deck generator has order four, both step unitaries are
-unitary and commute with it.
+Also checked exactly for every orbit, on the cover with `4J` layers: the deck generator has order
+four, both step unitaries are unitary and commute with it.
 
 Scope. This gives the phases `θ(s)` of the free-fermion pump for the `L`, `J`, `μ` and rotation
 centres it is run with; they depend on `J`. Transcribed from the paper and not derived here: the

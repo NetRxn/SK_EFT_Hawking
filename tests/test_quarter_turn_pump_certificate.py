@@ -35,8 +35,8 @@ def test_exact_gate(mu, centre):
 
 
 def test_orbit_kinds():
-    """Antiperiodic sectors have only partly filled orbits; periodic ones add the inverted
-    symmetric momenta, which carry the whole phase."""
+    """Antiperiodic sectors have only partly filled orbits; periodic ones add the symmetric
+    momenta, inverted or full as the sign of μ dictates."""
     for (mu, centre) in EXPECTED:
         result = cert.gate(4, 2, mu, centre)
         inverted = [[0, 0], [0, 2]] if mu == 1 else [[0, 0]]
@@ -55,11 +55,16 @@ def test_extra_z_depends_on_layers():
     """At J = 4 the Γ point contributes ζ₈⁵ in place of ζ₈, which flips the extra Z."""
     result = cert.gate(4, 4, -1, "site")
     assert result["theta_exponents"] == {"00": 0, "01": 0, "10": 5, "11": 1}
+    assert cert.describe(result)["Z_tau_epsilon"] == 1
+    gamma = [orbit for orbit in result["orbits"]["10"] if orbit["kind"] == "x=0"]
+    assert [(orbit["orbit"], orbit["exponent_of_zeta_m"]) for orbit in gamma] == [([[0, 0]], 5)]
 
 
 def test_odd_sizes_are_rejected():
-    with pytest.raises(AssertionError):
+    with pytest.raises(AssertionError, match="must be even"):
         cert.gate(4, 3, 1, "site")
+    with pytest.raises(AssertionError, match="must be even"):
+        cert.gate(3, 2, 1, "site")
 
 
 def test_cyclotomic_field():
@@ -85,6 +90,24 @@ def test_failed_check_is_reported():
     broken[key] = R.add(broken[key], R.one)
     pump.steps[0] = broken
     with pytest.raises(AssertionError):
+        pump.contribution()
+
+
+def test_pump_that_does_not_return_the_vacuum_is_reported():
+    """Conjugating step 2 by a Nambu-symmetric phase keeps every per-step identity and is caught
+    only by the check on the whole pump."""
+    pump = cert.OrbitPump(4, 2, 1, 0, 1, "site", [(0, 1), (3, 0), (0, 3), (1, 0)])
+    R, K = pump.R, pump.K
+
+    def phase(index):
+        layer = index // (2 * len(pump.orbit))
+        if layer != 0:
+            return R.one
+        return R.lift(pump.i if index % 2 == 0 else K.neg(pump.i))
+
+    pump.steps[1] = {(i, j): R.mul(R.mul(phase(i), v), R.conj(phase(j)))
+                     for (i, j), v in pump.steps[1].items()}
+    with pytest.raises(AssertionError, match="mixes particles and holes"):
         pump.contribution()
 
 
