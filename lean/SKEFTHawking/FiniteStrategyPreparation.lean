@@ -8,8 +8,8 @@ most `d`, whose total variation is at most `d`, and whose pairings with function
 `C` and `C'` differ by at most `2 d C C'`, whatever the depth of the tree and the number of
 unread steps in the gap. Run from the stationary state the table is the reflected kernel.
 When that kernel is positive semidefinite, the pairing of a function bounded by `C` with
-itself in the table of a preparation `σ` has real part at least `-2 d C ^ 2`, with `d` the
-trace distance of `σ` from the stationary state. -/
+itself in the table of a preparation `σ` has real part at least `-2 d C ^ 2` and imaginary
+part at most `2 d C ^ 2`, with `d` the trace distance of `σ` from the stationary state. -/
 
 noncomputable section
 open Matrix
@@ -49,6 +49,11 @@ theorem isDensityOperator_joint {X : Matrix n n ℂ} (hX : IsDensityOperator X) 
 /-- The trivial environment keeps the trace distance. -/
 theorem traceDist_joint (X Y : Matrix n n ℂ) : traceDist (joint X) (joint Y) = traceDist X Y :=
   traceDist_tensor_right (A := (1 : Matrix Unit Unit ℂ)) ⟨PosSemidef.one, by simp⟩ X Y
+
+/-- With at least one outcome a complete history exists at every depth. -/
+theorem history_nonempty (ho : 0 < o) : ∀ k, Nonempty (History o k)
+  | 0 => ⟨()⟩
+  | k + 1 => ⟨(⟨0, ho⟩, (history_nonempty ho k).some)⟩
 
 variable (S : Root n) (T : Tree n Unit o k) (ho : 0 < o) (hT : Stationary S T)
 variable (Gs : List (Unread n))
@@ -126,23 +131,23 @@ theorem sum_norm_preparedKernel_sub_le (hσ : IsDensityOperator σ) (hτ : IsDen
     fun _ => rfl).le
   simp only [d, weight, appended_invalid_zero S T ho hT Gs h hh, sub_self, abs_zero]
 
-/-- The pairing of two functions of the histories in the table of a preparation. -/
-def preparedPairing (σ : Matrix n n ℂ) (f g : History o k → ℂ) : ℂ :=
-  star f ⬝ᵥ (preparedKernel S T ho hT Gs σ *ᵥ g)
-
 /-- Two preparations give pairings of functions bounded by `C` and `C'` that differ by at
 most `2 C C'` times their trace distance. -/
-theorem norm_preparedPairing_sub_le (hσ : IsDensityOperator σ) (hτ : IsDensityOperator τ)
-    {f g : History o k → ℂ} {C C' : ℝ} (hC : 0 ≤ C) (hC' : 0 ≤ C') (hf : ∀ u, ‖f u‖ ≤ C)
+theorem norm_pairing_preparedKernel_sub_le (hσ : IsDensityOperator σ) (hτ : IsDensityOperator τ)
+    {f g : History o k → ℂ} {C C' : ℝ} (hf : ∀ u, ‖f u‖ ≤ C)
     (hg : ∀ v, ‖g v‖ ≤ C') :
-    ‖preparedPairing S T ho hT Gs σ f g - preparedPairing S T ho hT Gs τ f g‖ ≤
+    ‖pairing (preparedKernel S T ho hT Gs σ) f g - pairing (preparedKernel S T ho hT Gs τ) f g‖ ≤
       2 * traceDist σ τ * (C * C') := by
+  obtain ⟨h₀⟩ := history_nonempty ho k
+  have hC : 0 ≤ C := (norm_nonneg _).trans (hf h₀)
+  have hC' : 0 ≤ C' := (norm_nonneg _).trans (hg h₀)
   let p (ω : Matrix n n ℂ) (uv : History o k × History o k) : ℝ :=
     weight n Unit _ (appendedTree S T ho hT Gs) (appendedHistory Gs uv.1 uv.2) (joint ω)
-  have e : preparedPairing S T ho hT Gs σ f g - preparedPairing S T ho hT Gs τ f g =
+  have e : pairing (preparedKernel S T ho hT Gs σ) f g -
+      pairing (preparedKernel S T ho hT Gs τ) f g =
       ∑ uv, ((p σ uv : ℂ) - p τ uv) * (star (f uv.1) * g uv.2) := by
     rw [Fintype.sum_prod_type]
-    simp only [preparedPairing, dotProduct, mulVec, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    simp only [pairing, dotProduct, mulVec, Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
     change star (f u) * ((p σ (u, v) : ℂ) * g v) - star (f u) * ((p τ (u, v) : ℂ) * g v) = _
     ring
@@ -166,16 +171,29 @@ theorem norm_preparedPairing_sub_le (hσ : IsDensityOperator σ) (hτ : IsDensit
 stationary state is positive semidefinite, the pairing of a function bounded by `C` with
 itself in the table of a preparation has real part at least `-2 C ^ 2` times the trace
 distance of the preparation from the stationary state. -/
-theorem preparedPairing_self_ge (hσ : IsDensityOperator σ)
+theorem re_pairing_preparedKernel_self_ge (hσ : IsDensityOperator σ)
     (hpos : (appendedKernel S T ho hT Gs).PosSemidef) {f : History o k → ℂ} {C : ℝ}
-    (hC : 0 ≤ C) (hf : ∀ u, ‖f u‖ ≤ C) :
-    -(2 * traceDist σ S.rho * C ^ 2) ≤ (preparedPairing S T ho hT Gs σ f f).re := by
-  have h := norm_preparedPairing_sub_le S T ho hT Gs hσ
-    ⟨S.rho_posDef.posSemidef, S.rho_trace⟩ hC hC hf hf
-  have h0 : 0 ≤ (preparedPairing S T ho hT Gs S.rho f f).re :=
+    (hf : ∀ u, ‖f u‖ ≤ C) :
+    -(2 * traceDist σ S.rho * C ^ 2) ≤ (pairing (preparedKernel S T ho hT Gs σ) f f).re := by
+  have h := norm_pairing_preparedKernel_sub_le S T ho hT Gs hσ
+    ⟨S.rho_posDef.posSemidef, S.rho_trace⟩ hf hf
+  have h0 : 0 ≤ (pairing (preparedKernel S T ho hT Gs S.rho) f f).re :=
     (Complex.le_def.mp (hpos.dotProduct_mulVec_nonneg f)).1
   have h1 := (abs_le.mp ((Complex.abs_re_le_norm _).trans h)).1
   rw [Complex.sub_re] at h1
   nlinarith
+
+/-- When the kernel at the stationary state is positive semidefinite, the pairing of a
+function bounded by `C` with itself in the table of a preparation has imaginary part at most
+`2 C ^ 2` times the trace distance of the preparation from the stationary state. -/
+theorem abs_im_pairing_preparedKernel_self_le (hσ : IsDensityOperator σ)
+    (hpos : (appendedKernel S T ho hT Gs).PosSemidef) {f : History o k → ℂ} {C : ℝ}
+    (hf : ∀ u, ‖f u‖ ≤ C) :
+    |(pairing (preparedKernel S T ho hT Gs σ) f f).im| ≤ 2 * traceDist σ S.rho * C ^ 2 := by
+  have h := (Complex.abs_im_le_norm _).trans (norm_pairing_preparedKernel_sub_le S T ho hT Gs hσ
+    ⟨S.rho_posDef.posSemidef, S.rho_trace⟩ hf hf)
+  have h0 : (pairing (preparedKernel S T ho hT Gs S.rho) f f).im = 0 :=
+    (Complex.le_def.mp (hpos.dotProduct_mulVec_nonneg f)).2.symm
+  rwa [Complex.sub_im, h0, sub_zero, ← sq] at h
 
 end SKEFTHawking.FiniteStrategyReflection

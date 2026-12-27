@@ -11,10 +11,11 @@ of dimension less than `N` from `2 N - 1` responses, and some model of dimension
 those responses. For a map on the `d × d` matrices the dimension is `d ^ 2`.
 
 A sequence that solves a linear recurrence of order `r` has Hankel matrices of rank at most
-`r`, and a nonzero geometric sequence has rank one. The determinant is stable: when the
-entries of two `N × N` matrices are bounded by `C` and differ by at most `δ`, their
-determinants differ by at most `N! N C ^ (N - 1) δ`. Hence responses known up to `δ` still
-exclude dimensions below `N` when the measured determinant exceeds that bound. -/
+`r`, and those of positive size of a nonzero geometric sequence have rank one. The
+determinant is stable: when the entries of two `N × N` matrices are bounded by `C` and
+differ by at most `δ`, their determinants differ by at most `N! N C ^ (N - 1) δ`. Hence,
+when the measured responses are bounded by `M` and known up to `δ`, a measured determinant
+above `N! N (M + δ) ^ (N - 1) δ` in norm excludes dimensions below `N`. -/
 
 noncomputable section
 open Matrix
@@ -188,7 +189,8 @@ theorem rank_hankel_geometric_le (M a : K) (p q : ℕ) :
   rw [hankel_geometric]
   exact Matrix.rank_vecMulVec_le _ _
 
-/-- A geometric sequence with a nonzero first term has Hankel matrices of rank one. -/
+/-- The Hankel matrices of positive size of a geometric sequence with a nonzero first term
+have rank one. -/
 theorem rank_hankel_geometric {M : K} (hM : M ≠ 0) (a : K) {p q : ℕ} (hp : 0 < p)
     (hq : 0 < q) : (hankel (fun m => M * a ^ m) p q).rank = 1 := by
   refine le_antisymm (rank_hankel_geometric_le M a p q) (Nat.one_le_iff_ne_zero.mpr fun h => ?_)
@@ -201,7 +203,8 @@ end Recurrence
 section Margin
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {N : ℕ}
 
-/-- The determinant is at most `N!` times the product of the largest entries of the rows. -/
+/-- The norm of the determinant is at most `N!` times the product of the largest entry norms
+of the rows. -/
 theorem norm_det_le_factorial_mul_prod (A : Fin N → Fin N → 𝕜) :
     ‖(Matrix.of A).det‖ ≤ (N ! : ℝ) * ∏ i, ‖A i‖ := by
   rw [Matrix.det_apply']
@@ -217,10 +220,13 @@ theorem norm_det_le_factorial_mul_prod (A : Fin N → Fin N → 𝕜) :
 
 /-- When the entries of two `N × N` matrices are bounded by `C` and differ by at most `δ`,
 their determinants differ by at most `N! N C ^ (N - 1) δ`. -/
-theorem norm_det_sub_det_le {A B : Matrix (Fin N) (Fin N) 𝕜} {C δ : ℝ} (hC : 0 ≤ C)
-    (hδ : 0 ≤ δ) (hA : ∀ i j, ‖A i j‖ ≤ C) (hB : ∀ i j, ‖B i j‖ ≤ C)
-    (h : ∀ i j, ‖A i j - B i j‖ ≤ δ) :
+theorem norm_det_sub_det_le {A B : Matrix (Fin N) (Fin N) 𝕜} {C δ : ℝ}
+    (hA : ∀ i j, ‖A i j‖ ≤ C) (hB : ∀ i j, ‖B i j‖ ≤ C) (h : ∀ i j, ‖A i j - B i j‖ ≤ δ) :
     ‖A.det - B.det‖ ≤ (N ! : ℝ) * N * C ^ (N - 1) * δ := by
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · simp
+  have hC : 0 ≤ C := (norm_nonneg _).trans (hA ⟨0, hN⟩ ⟨0, hN⟩)
+  have hδ : 0 ≤ δ := (norm_nonneg _).trans (h ⟨0, hN⟩ ⟨0, hN⟩)
   have hb := (Matrix.detRowAlternating (n := Fin N) (R := 𝕜)).toMultilinearMap
     |>.norm_image_sub_le_of_bound (Nat.cast_nonneg (N !)) norm_det_le_factorial_mul_prod A B
   rw [Fintype.card_fin] at hb
@@ -233,32 +239,31 @@ theorem norm_det_sub_det_le {A B : Matrix (Fin N) (Fin N) 𝕜} {C δ : ℝ} (hC
   · exact bound hδ h
 
 /-- When the responses at `0, …, 2 N - 2` are bounded by `M` and a second sequence differs
-from them by at most `δ ≤ M` there, the two `N × N` Hankel determinants differ by at most
-`N! N (2 M) ^ (N - 1) δ`. For `N = 3` the factor is `72 M ^ 2`. -/
-theorem norm_det_hankel_sub_le {f g : ℕ → 𝕜} {M δ : ℝ} (hδ : 0 ≤ δ) (hδM : δ ≤ M)
+from them by at most `δ` there, the two `N × N` Hankel determinants differ by at most
+`N! N (M + δ) ^ (N - 1) δ`. For `N = 3` and `δ ≤ M` this is at most `72 M ^ 2 δ`. -/
+theorem norm_det_hankel_sub_le {f g : ℕ → 𝕜} {M δ : ℝ}
     (hg : ∀ m, m + 1 < 2 * N → ‖g m‖ ≤ M) (h : ∀ m, m + 1 < 2 * N → ‖f m - g m‖ ≤ δ) :
-    ‖(hankel f N N).det - (hankel g N N).det‖ ≤ (N ! : ℝ) * N * (2 * M) ^ (N - 1) * δ := by
+    ‖(hankel f N N).det - (hankel g N N).det‖ ≤ (N ! : ℝ) * N * (M + δ) ^ (N - 1) * δ := by
   have hs (i j : Fin N) : (i : ℕ) + j + 1 < 2 * N := by omega
-  refine norm_det_sub_det_le (by linarith) hδ (fun i j => ?_) (fun i j => ?_) fun i j =>
-    h _ (hs i j)
+  refine norm_det_sub_det_le (fun i j => ?_) (fun i j => ?_) fun i j => h _ (hs i j)
   · have := norm_add_le (f (i + j) - g (i + j)) (g (i + j))
     rw [sub_add_cancel] at this
     exact this.trans (by linarith [hg _ (hs i j), h _ (hs i j)])
-  · exact (hg _ (hs i j)).trans (by linarith)
+  · exact (hg _ (hs i j)).trans (by linarith [(norm_nonneg _).trans (h _ (hs i j))])
 
 /-- Dimension from responses known up to an error. When the measured responses `g` at
-`0, …, 2 N - 2` are bounded by `M` and their Hankel determinant exceeds
-`N! N (2 M) ^ (N - 1) δ`, every model whose responses are within `δ ≤ M` of `g` has
+`0, …, 2 N - 2` are bounded by `M` and the norm of their Hankel determinant exceeds
+`N! N (M + δ) ^ (N - 1) δ`, every model whose responses are within `δ` of `g` there has
 dimension at least `N`. -/
 theorem le_finrank_of_det_hankel_gt {V : Type*} [AddCommGroup V] [Module 𝕜 V]
     [FiniteDimensional 𝕜 V] (U : Module.End 𝕜 V) (x : V) (l : V →ₗ[𝕜] 𝕜) (g : ℕ → 𝕜) {M δ : ℝ}
-    (hδ : 0 ≤ δ) (hδM : δ ≤ M) (hg : ∀ m, m + 1 < 2 * N → ‖g m‖ ≤ M)
+    (hg : ∀ m, m + 1 < 2 * N → ‖g m‖ ≤ M)
     (h : ∀ m, m + 1 < 2 * N → ‖l ((U ^ m) x) - g m‖ ≤ δ)
-    (hdet : (N ! : ℝ) * N * (2 * M) ^ (N - 1) * δ < ‖(hankel g N N).det‖) :
+    (hdet : (N ! : ℝ) * N * (M + δ) ^ (N - 1) * δ < ‖(hankel g N N).det‖) :
     N ≤ Module.finrank 𝕜 V := by
   refine le_finrank_of_det_hankel_ne_zero U x l (fun m => l ((U ^ m) x)) (fun h0 => ?_)
     fun _ _ => rfl
-  have hb := norm_det_hankel_sub_le hδ hδM hg h
+  have hb := norm_det_hankel_sub_le hg h
   rw [h0, zero_sub, norm_neg] at hb
   exact absurd hdet (not_lt.mpr hb)
 

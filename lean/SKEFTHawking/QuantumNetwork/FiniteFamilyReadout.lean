@@ -19,7 +19,8 @@ is the binary error of one effect and the branch distance is the trace distance.
 
 A rule may also apply an instrument to the final state and decide by a set of its outcomes.
 Its error is that of the effects of the decision sets, so instruments with any number of
-outcomes do not go below the same least error, and instruments with two outcomes attain it.
+outcomes, the same number at every history, do not go below the same least error, and
+instruments with two outcomes attain it.
 -/
 
 noncomputable section
@@ -274,8 +275,8 @@ theorem instrumentError_eq_readoutError (A B : H → Matrix ι ι ℂ)
     FiniteInstrument.sum_weight_eq_eventEffect, binaryOutcomeProb,
     Matrix.trace_mul_comm (FiniteInstrument.eventEffect _ _)]
 
-/-- For two branch families no readout by instruments, with any number of outcomes and any
-decision sets, has error below `(1 - branchDistance) / 2`. -/
+/-- For two branch families no readout by instruments, with any number of outcomes, the same
+at every history, and any decision sets, has error below `(1 - branchDistance) / 2`. -/
 theorem instrumentError_ge {A B : H → Matrix ι ι ℂ} (hA : IsBranchFamily A)
     (hB : IsBranchFamily B) (I : H → FiniteInstrument ι o) (D : H → Finset (Fin o)) :
     (1 - branchDistance A B) / 2 ≤ instrumentError A B I D := by
@@ -300,6 +301,13 @@ theorem eventEffect_effectInstrument (E : Matrix ι ι ℂ) (hE : IsBinaryPOVM E
     (psdSqrt_isHermitian _).eq, psdSqrt_mul_self, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, hc, one_nsmul]
 
+/-- Every rule of effects is a readout by instruments with the same error. -/
+theorem instrumentError_effectInstrument (A B : H → Matrix ι ι ℂ) {F : H → Matrix ι ι ℂ}
+    (hF : ∀ h, IsBinaryPOVM (F h)) :
+    instrumentError A B (fun h => effectInstrument (F h) (hF h)) (fun _ => {0}) =
+      readoutError A B F := by
+  simp only [instrumentError_eq_readoutError, eventEffect_effectInstrument]
+
 /-- For two branch families the least error over all readouts by instruments with two
 outcomes, one of them deciding for the first family, is `(1 - branchDistance) / 2`. By
 `instrumentError_ge` more outcomes do not lower it. -/
@@ -309,14 +317,14 @@ theorem instrumentError_isLeast {A B : H → Matrix ι ι ℂ} (hA : IsBranchFam
       ((1 - branchDistance A B) / 2) := by
   constructor
   · obtain ⟨F, hF, h⟩ := (readoutError_isLeast hA hB).1
-    refine ⟨fun k => effectInstrument (F k) (hF k), ?_⟩
-    simp only [instrumentError_eq_readoutError, eventEffect_effectInstrument, h]
+    exact ⟨fun k => effectInstrument (F k) (hF k),
+      (instrumentError_effectInstrument A B hF).trans h⟩
   · rintro x ⟨I, rfl⟩
     exact instrumentError_ge hA hB I _
 
 /-- A readout by instruments whose decision ignores the outcome, deciding for `A` on every
-outcome at the histories in `C` and on none elsewhere, is the rule that reads the history
-alone. -/
+outcome at the histories in `C` and on none elsewhere, has the error of the rule that reads the
+history alone. -/
 theorem instrumentError_of_history [DecidableEq H] (A B : H → Matrix ι ι ℂ)
     (I : H → FiniteInstrument ι o) (C : Finset H) :
     instrumentError A B I (fun h => if h ∈ C then Finset.univ else ∅) =

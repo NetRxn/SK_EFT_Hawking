@@ -10,7 +10,8 @@ Heisenberg map of the list inserted. It depends on the list only through its sta
 so one channel with the same action gives the same kernel, and a list of slices of reset
 and block dephasing gives the schedule kernel. A list run in reverse order and then in
 order gives a positive semidefinite kernel when each step is symmetric for the form of the
-state, whether or not the steps commute. -/
+state, whether or not the steps commute. For any steps that leave the state unchanged the
+same holds with the reversed steps in the first half. -/
 
 noncomputable section
 open Matrix
@@ -166,6 +167,49 @@ theorem form_gapHeisenberg_reverse (S : Root n) (Gs : List (Unread n))
     change S.form (gapHeisenberg Gs.reverse (Channel.heisenberg G.kraus A)) B = _
     rw [ih (fun H hH => hs H (List.mem_cons_of_mem _ hH)), hs G List.mem_cons_self,
       gapHeisenberg_cons]
+
+/-- The reversal at the state of an unread step that leaves the state unchanged. -/
+def Unread.reverse (S : Root n) (G : Unread n) (hG : krausMap G.kraus S.rho = S.rho) : Unread n :=
+  ⟨_, fun z => S.reverse (G.kraus z), (S.isKrausChannel_reverse_iff G.kraus).mpr hG⟩
+
+/-- The reversed steps of a list in the opposite order. -/
+def reverseGap (S : Root n) : (Gs : List (Unread n)) → (∀ G ∈ Gs, krausMap G.kraus S.rho = S.rho) →
+    List (Unread n)
+  | [], _ => []
+  | G :: Gs, h => reverseGap S Gs (fun K hK => h K (List.mem_cons_of_mem _ hK)) ++
+      [Unread.reverse S G (h G List.mem_cons_self)]
+
+/-- The form adjoint of the action of a list of channels that leave the state unchanged is
+the action of the reversed list. -/
+theorem form_gapHeisenberg_reverseGap (S : Root n) (Gs : List (Unread n))
+    (hG : ∀ G ∈ Gs, krausMap G.kraus S.rho = S.rho)
+    (A B : Matrix n n ℂ) :
+    S.form (gapHeisenberg (reverseGap S Gs hG) A) B = S.form A (gapHeisenberg Gs B) := by
+  induction Gs generalizing A B with
+  | nil => rfl
+  | cons G Gs ih =>
+    rw [reverseGap, gapHeisenberg_append]
+    change S.form (gapHeisenberg (reverseGap S Gs _)
+      (Channel.heisenberg (fun z => S.reverse (G.kraus z)) A)) B = _
+    rw [ih, S.form_heisenberg_reverse, gapHeisenberg_cons]
+
+/-- An instrument whose outcome is not read, as an unread step. -/
+def Unread.ofInstrument {q : ℕ} (I : FiniteInstrument n q) : Unread n where
+  arity := q * I.count
+  kraus i := I.operators (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm i).2
+  isChannel := by
+    change ∑ i, _ = 1
+    rw [finProdFinEquiv.symm.sum_comp fun p : Fin q × Fin I.count =>
+      (I.operators p.1 p.2)ᴴ * I.operators p.1 p.2, Fintype.sum_prod_type]
+    exact I.normalized
+
+/-- The Kraus map of an instrument whose outcome is not read is the sum of its branches. -/
+theorem Unread.krausMap_ofInstrument {q : ℕ} (I : FiniteInstrument n q) (X : Matrix n n ℂ) :
+    krausMap (Unread.ofInstrument I).kraus X = ∑ a, I.branch a X := by
+  refine (finProdFinEquiv.symm.sum_comp fun p : Fin q × Fin I.count =>
+    I.operators p.1 p.2 * X * (I.operators p.1 p.2)ᴴ).trans ?_
+  rw [Fintype.sum_prod_type]
+  rfl
 
 end Action
 
@@ -439,6 +483,19 @@ theorem appendedKernel_posSemidef {ψ : Matrix n n ℂ →ₗ[ℂ] Matrix n n �
   rw [← hc, ← Unread.heisenbergLinear_ofList]
   rfl
 
+/-- When the action of `Hs` is the form adjoint of the action of `Gs`, a gap that runs `Hs`
+and then `Gs` has as kernel the form kernel of the effects under the action of `Gs`. -/
+theorem appendedKernel_append_of_adjoint (Hs : List (Unread n))
+    (h : ∀ A B, S.form (gapHeisenberg Hs A) B = S.form A (gapHeisenberg Gs B)) :
+    appendedKernel S T ho hT (Hs ++ Gs) =
+      S.formKernel fun v => gapHeisenberg Gs (effect T v) := by
+  ext u v
+  have adj : S.form (effect T u) (gapHeisenberg Hs (gapHeisenberg Gs (effect T v))) =
+      S.form (gapHeisenberg Gs (effect T u)) (gapHeisenberg Gs (effect T v)) := by
+    rw [← S.form_conj_symm, h, S.form_conj_symm]
+  rw [appendedKernel_append, adj]
+  rfl
+
 /-- A gap that runs a list of unread steps in reverse order and then in order, each step
 symmetric for the form, has as kernel the form kernel of the effects under the action of
 the list. -/
@@ -446,13 +503,8 @@ theorem appendedKernel_reverse_append
     (hs : ∀ G ∈ Gs, ∀ A B, S.form (Channel.heisenberg G.kraus A) B =
       S.form A (Channel.heisenberg G.kraus B)) :
     appendedKernel S T ho hT (Gs.reverse ++ Gs) =
-      S.formKernel fun h => gapHeisenberg Gs (effect T h) := by
-  ext u v
-  have h := form_gapHeisenberg_reverse S Gs.reverse
-    (fun G hG => hs G (List.mem_reverse.mp hG)) (effect T u) (gapHeisenberg Gs (effect T v))
-  rw [List.reverse_reverse] at h
-  rw [appendedKernel_append, ← h]
-  rfl
+      S.formKernel fun h => gapHeisenberg Gs (effect T h) :=
+  appendedKernel_append_of_adjoint S T ho hT Gs _ (form_gapHeisenberg_reverse S Gs hs)
 
 /-- A gap that runs a list of unread steps in reverse order and then in order, each step
 symmetric for the form, has a positive semidefinite kernel. The steps need not commute. -/
@@ -462,6 +514,24 @@ theorem appendedKernel_reverse_append_posSemidef
     (appendedKernel S T ho hT (Gs.reverse ++ Gs)).PosSemidef := by
   rw [appendedKernel_reverse_append S T ho hT Gs hs]
   exact S.formKernel_posSemidef _
+
+/-- Any list of channels that leave the state unchanged, preceded by its reversal, gives a
+positive semidefinite kernel. -/
+theorem appendedKernel_reverseGap_append_posSemidef
+    (hG : ∀ G ∈ Gs, krausMap G.kraus S.rho = S.rho) :
+    (appendedKernel S T ho hT (reverseGap S Gs hG ++ Gs)).PosSemidef := by
+  rw [appendedKernel_append_of_adjoint S T ho hT Gs _ (form_gapHeisenberg_reverseGap S Gs hG)]
+  exact S.formKernel_posSemidef _
+
+/-- An unread step that fixes the effects after the later steps of the gap can be left out
+without changing the kernel. For an instrument whose outcome is not read this merges the
+two parts of the gap around it. -/
+theorem appendedKernel_eq_of_fixed (G : Unread n) (Hs : List (Unread n))
+    (h : ∀ v, Channel.heisenberg G.kraus (gapHeisenberg Hs (effect T v)) =
+      gapHeisenberg Hs (effect T v)) :
+    appendedKernel S T ho hT (Gs ++ G :: Hs) = appendedKernel S T ho hT (Gs ++ Hs) := by
+  ext u v
+  rw [appendedKernel_append, appendedKernel_append, gapHeisenberg_cons, h]
 
 end Appended
 
