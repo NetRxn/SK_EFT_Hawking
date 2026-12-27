@@ -14,8 +14,9 @@ of these twists is realized by a modular category is not proved here; see Drinfe
 and Ostrik, arXiv:0906.0620, Appendix B. The restriction on the twist is known: Rowell, Stong and
 Wang, arXiv:0712.1377, Example 2.2.
 
-`ising_twists_forced` shows that the family is complete: with this `S`, the modular relation fixes
-the third twist to `-1` and the middle twist to the phase.
+The family is complete: a term of `SelfDualModularData` with this `S` is `isingAny c` for its own `c`
+(`eq_isingAny`). The modular relation fixes the twists (`ising_twists_forced`), and the remaining
+fields fix the dimensions and the fusion coefficients.
 -/
 
 open Finset
@@ -28,7 +29,7 @@ by `S Sᵀ = 1`. -/
 noncomputable def SelfDualModularData.fsIndicator (D : SelfDualModularData) (m : Fin D.n) : ℂ :=
   ∑ i, ∑ j, (D.N i j m : ℂ) * D.S D.vac i * D.S D.vac j * (D.θ i / D.θ j) ^ 2
 
-/-- **The Ising family is complete.** For the Ising `S` matrix, the modular relation with phase `ζ`
+/-- **The twists of the Ising family are forced.** For the Ising `S` matrix, the modular relation with phase `ζ`
 forces the twists `1, ζ, -1`, given that the first is `1` and the middle one is nonzero. -/
 theorem ising_twists_forced (θ : Fin 3 → ℂ) (ζ : ℂ) (h0 : θ 0 = 1) (h1 : θ 1 ≠ 0)
     (h : ∀ i j, θ i * (∑ l, (S_k2 i l : ℂ) * θ l * (S_k2 l j : ℂ)) * θ j = ζ * (S_k2 i j : ℂ)) :
@@ -138,5 +139,47 @@ theorem isingAny_three_halves_indicator : (isingAny (3 / 2)).fsIndicator (1 : Fi
   have h0 : ((√2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0:ℝ) < 2)).ne'
   simp only [Matrix.cons_val_one, Matrix.cons_val_zero, e, indicator_exp, hc]
   push_cast; field_simp
+
+/-- The matrix relation `(S T)³ = ζ S²` gives the entrywise relation `T S T S T = ζ S` when `S² = 1`.
+This is the converse of `SelfDualModularData.rel_of_entries`. -/
+theorem entries_of_rel {n : ℕ} (S : Matrix (Fin n) (Fin n) ℂ) (θ : Fin n → ℂ) (ζ : ℂ)
+    (hS : S * S = 1) (h : (S * Matrix.diagonal θ) ^ 3 = ζ • S ^ 2) (i j : Fin n) :
+    θ i * (∑ l, S i l * θ l * S l j) * θ j = ζ * S i j := by
+  have h1 : Matrix.diagonal θ * (S * Matrix.diagonal θ * S) * Matrix.diagonal θ = ζ • S := by
+    calc Matrix.diagonal θ * (S * Matrix.diagonal θ * S) * Matrix.diagonal θ
+        = S * S * (Matrix.diagonal θ * (S * Matrix.diagonal θ * S) * Matrix.diagonal θ) := by
+          rw [hS, one_mul]
+      _ = S * (S * Matrix.diagonal θ) ^ 3 := by
+          simp only [pow_succ, pow_zero, one_mul, Matrix.mul_assoc]
+      _ = ζ • S := by rw [h, Matrix.mul_smul, pow_two, hS, mul_one]
+  have h2 := congrFun (congrFun h1 i) j
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul, Matrix.mul_apply, Matrix.smul_apply,
+    smul_eq_mul] at h2
+  simpa only [Matrix.mul_diagonal] using h2
+
+/-- **The Ising family is complete.** A term of `SelfDualModularData` with the Ising `S` matrix is
+`isingAny c`, where `c` is its own central charge. -/
+theorem eq_isingAny (D : SelfDualModularData) (hn : D.n = 3)
+    (hS : ∀ i j : Fin 3, D.S (Fin.cast hn.symm i) (Fin.cast hn.symm j) = (S_k2 i j : ℂ)) :
+    D = isingAny D.c := by
+  have hsq := D.S_sq
+  obtain ⟨⟨⟨n, hn0, S, d, N⟩, hmod⟩, hsymm, horth, hpos, hne, hver, hd, θ, hθ0, hθ1, c, hrel⟩ := D
+  dsimp only at hn hS hsq
+  subst hn
+  have hS' : S = (isingAny c).S := by ext i j; exact hS i j
+  have hS0 : S = (S_k2.map Complex.ofReal) := by ext i j; exact hS i j
+  have hθ : θ = (isingAny c).θ := by
+    refine ising_twists_forced θ _ hθ0 (fun h0 => ?_) fun i j => ?_
+    · have := hθ1 1; rw [h0] at this; simp at this
+    · have := entries_of_rel S θ _ hsq hrel i j
+      rw [hS0] at this
+      exact this
+  subst hS'
+  have hd' : d = (isingAny c).d := funext fun i => (hd i).trans ((isingAny c).d_eq i).symm
+  have hN : N = (isingAny c).N := by
+    funext i j m
+    exact Nat.cast_injective (R := ℂ) ((hver i j m).trans ((isingAny c).verlinde_eq i j m).symm)
+  subst hd' hN hθ
+  rfl
 
 end SKEFTHawking
