@@ -68,6 +68,9 @@ Nothing else belongs here.
 | `src/cosmological_perturbations/planck_comparison.py` | Planck 2018 base-ΛCDM reference + admissibility verdict. |
 | `src/dark_sector/adw_cosmological_constant.py` | Phase 5x Wave 3: ADW-Derived Cosmological Constant. |
 | `src/dark_sector/bao_consistency.py` | Tests of flat expansion histories against the DESI DR2 distances. |
+| `src/dark_sector/dark_energy_comparisons.py` | Published comparisons of holographic and entropic dark energy with flat LambdaCDM. |
+| `src/dark_sector/everpresent_lambda.py` | Everpresent Lambda (Model 1) simulated and compared with the DESI DR2 distances. |
+| `src/dark_sector/fr_comparisons.py` | Published fits of f(R) dark energy to distance data, compared with flat LambdaCDM. |
 | `src/dark_sector/fracton_dm.py` | Phase 5x Wave 7: Fracton Dark Matter Phenomenology. |
 | `src/dark_sector/sfdm_merger_forecast.py` | Lensing estimate for superfluid dark matter in merging galaxy clusters. |
 | `src/dark_sector/sfdm_sk_eft.py` | Phase 5x Wave 5 — SK-EFT framework applied to Superfluid Dark Matter. |

@@ -1513,7 +1513,7 @@ LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 90
 #: the signal — I1 finding 2.1 added three well-sourced entries and the honest response
 #: under the old resolver was to raise the limit. Read a forced raise as evidence about
 #: the instrument before accepting it as evidence about the corpus.
-PROVENANCE_UNRESOLVABLE_CEILING = 58
+PROVENANCE_UNRESOLVABLE_CEILING = 55
 
 #: Population FLOOR for `seed_residue_absent`'s corpus scan: the number of
 #: `papers/AutomatedReviews/*/*.md` documents it must reach before a "no residue" verdict
@@ -1601,7 +1601,7 @@ BIBITEM_TITLE_DRIFT_CEILING = 6
 #: pushes the count over this ceiling, turning the check red. **Lower this as entries are
 #: established; back-filling `citation_class` onto the residue to lower it reproduces the very
 #: defect it records.**
-CITATION_UNDECLARED_CLASS_CEILING = 75
+CITATION_UNDECLARED_CLASS_CEILING = 74
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)
@@ -3005,7 +3005,7 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # `2026-06-08-2240-internal-adversarial:D2:9.1` predicted. Note that finding
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
-COUNT_LITERAL_CEILING = 89       # hardcoded "N theorems/modules/sorry" in paper prose
+COUNT_LITERAL_CEILING = 81       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,

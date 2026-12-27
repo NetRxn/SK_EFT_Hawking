@@ -783,7 +783,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         expected_axes={"xaxis": "side", "yaxis": "clusters"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
-    # Phase 5x Wave 8/9: Paper 17 candidate-matrix and empirical-hook ranking
+    # Phase 5x Wave 8/9: Paper 17 candidate matrix
     FigureSpec(
         name="fig_phase5x_candidate_viability_matrix",
         function="fig_phase5x_candidate_viability_matrix",
@@ -791,14 +791,6 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         needs_experiments=False, expected_traces=1,
         expected_axes={"xaxis": "viability", "yaxis": "candidate"},
         physics_checks=[], color_keys=["steel_blue", "dissipative"],
-    ),
-    FigureSpec(
-        name="fig_phase5x_empirical_hook_ranking",
-        function="fig_phase5x_empirical_hook_ranking",
-        caption="Paper 17 §9 — Five empirical hooks ranked by Phase 5x detectability + timeline. Merger sonic boom top; direct nuclear recoil last (all candidates invisible). Lean: empirical_hook_ranking_strict.",
-        needs_experiments=False, expected_traces=1,
-        expected_axes={"xaxis": "priority", "yaxis": "hook"},
-        physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
     FigureSpec(
         name="fig_doublon_gate_spectrum",
@@ -2064,7 +2056,6 @@ def generate_figures() -> dict[str, Path]:
         fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2267,7 +2258,6 @@ def generate_figures() -> dict[str, Path]:
         "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
         "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
@@ -2460,7 +2450,6 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2661,7 +2650,6 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
         "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
