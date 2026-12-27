@@ -20,15 +20,23 @@ pair factors on a triangle have no four-cycle and still give such an example
 
 Each factor on a chosen simple cycle requires its two cycle neighbours to
 agree; every other factor is constant. One directed edge of the cycle starts
-with the message `(2, 1)` and all other messages start at `(1, 1)`. Each sweep
-moves the ratio `2` one edge along the cycle, whatever is attached to it.
+with the message `(2, 1)` (value at `true`, value at `false`) and all other
+messages start at `(1, 1)`. Each sweep moves the ratio `2` one edge along the
+cycle, whatever is attached to it.
+
+On a single loop this is the example of Mooij and Kappen, "Sufficient conditions
+for convergence of the Sum-Product Algorithm", IEEE Trans. Inf. Theory 53, 4422
+(2007), arXiv:cs/0504030, Sec. IV-E.1 at `ε = 0`, where they note that the
+messages rotate around the loop. This module embeds it in an arbitrary finite
+graph with a cycle.
 
 ## Scope
 
-The factors on the cycle take the value `0`. The theorem says nothing about
-strictly positive factors, and it is a statement about the worst case over
-factors, not about any given model on the graph. Updates are parallel and
-undamped.
+The factors on the cycle take the value `0`, and nothing is proved here for
+strictly positive factors. The zeros matter: in the same example Mooij and
+Kappen show convergence on a single loop as soon as one factor has `ε > 0`. The
+theorem is about the worst case over factors, not about any given model on the
+graph. Updates are parallel and undamped.
 -/
 
 namespace SKEFTHawking.BeliefPropagation
@@ -445,6 +453,42 @@ theorem beliefTrue_eq {m : BPMessages ν α G Bool} (hm : Pos m) (v : ν) :
 
 end step
 
+/-- With nonnegative factors, a positive partition function and positive initial
+messages, the belief normalizer is positive at every sweep, on any graph. So the
+normalized beliefs below are never quotients by zero. -/
+theorem belief_normalizer_pos {G : FactorGraph ν α} (f : α → (ν → Bool) → ℝ) (m : BPMessages ν α G Bool)
+    (hn : ∀ a y, 0 ≤ f a y) (hZ : 0 < partition f)
+    (hm : Pos m) (n : ℕ) (v : ν) :
+    0 < ∑ x, variableBelief ((fun m' => bpUpdate m' f)^[n] m) v x := by
+  classical
+  obtain ⟨y, hy⟩ : ∃ y, ∀ a, 0 < f a y := by
+    by_contra h
+    push Not at h
+    refine absurd hZ (not_lt.2 (le_of_eq ?_))
+    unfold partition jointWeight
+    refine sum_eq_zero fun y _ => ?_
+    obtain ⟨a, ha⟩ := h y
+    exact prod_eq_zero (mem_univ a) (le_antisymm ha (hn a y))
+  have key : ∀ n, (∀ v a x, 0 ≤ ((fun m' => bpUpdate m' f)^[n] m).varToFactor v a x) ∧
+      (∀ a v x, 0 ≤ ((fun m' => bpUpdate m' f)^[n] m).factorToVar a v x) ∧
+      (∀ v a, 0 < ((fun m' => bpUpdate m' f)^[n] m).varToFactor v a (y v)) ∧
+      (∀ a v, 0 < ((fun m' => bpUpdate m' f)^[n] m).factorToVar a v (y v)) := by
+    intro n
+    induction n with
+    | zero => exact ⟨fun v a x => (hm.1 v a x).le, fun a v x => (hm.2 a v x).le,
+        fun v a => hm.1 v a _, fun a v => hm.2 a v _⟩
+    | succ n ih =>
+      rw [Function.iterate_succ_apply']
+      obtain ⟨h1, h2, h3, h4⟩ := ih
+      refine ⟨fun v a x => prod_nonneg fun b _ => h2 b v x,
+        fun a v x => sum_nonneg fun z _ => mul_nonneg (hn a z) (prod_nonneg fun u _ => h1 u a _),
+        fun v a => prod_pos fun b _ => h4 b v, fun a v => ?_⟩
+      exact sum_pos' (fun z _ => mul_nonneg (hn a z) (prod_nonneg fun u _ => h1 u a _))
+        ⟨y, by simp, mul_pos (hy a) (prod_pos fun u _ => h3 u a)⟩
+  obtain ⟨-, h2, -, h4⟩ := key n
+  exact sum_pos' (fun x _ => prod_nonneg fun b _ => h2 b v x)
+    ⟨y v, mem_univ _, prod_pos fun b _ => h4 b v⟩
+
 /-- **On every factor graph with a cycle, belief propagation can fail to
 settle.** There are nonnegative scope-local binary factors with positive
 partition function, positive initial messages and a variable whose normalized
@@ -507,7 +551,8 @@ theorem acyclic_iff_beliefs_settle (G : FactorGraph ν α) :
 /-- **Convergence of all beliefs characterizes forests.** The incidence graph
 is acyclic exactly when, for all nonnegative scope-local binary factors with
 positive partition function and all positive initial messages, every normalized
-variable belief converges. -/
+variable belief converges. The forest direction uses none of these conditions
+on the factors and messages. -/
 theorem acyclic_iff_beliefs_converge (G : FactorGraph ν α) :
     IsAcyclicFactorGraph G ↔
       ∀ (f : α → (ν → Bool) → ℝ) (m : BPMessages ν α G Bool),
