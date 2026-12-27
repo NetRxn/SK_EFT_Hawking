@@ -60,7 +60,7 @@ The dark-sector chain connects the project's machine-verified infrastructure (�
 ### What's next
 
 - The vestigial-relic sub-thread (DM from the metric-without-tetrad phase) is **gated on the L ≥ 8 RHMC Monte Carlo (Chain 6) resolving the phase-transition order.** Until that lands, the relic-abundance calculation is blocked.
-- **DESI DR3 (2026–2027)** is the decisive external milestone for the emergent-vacuum obstruction's DE implications. A strengthening away from `(w₀, wₐ) = (−1, 0)` would confirm the no-go; a retreat toward `(−1, 0)` would narrow but not rule out the KV frozen-plateau reframe.
+- **DESI DR3 (2026–2027)** is the decisive external milestone for the emergent-vacuum obstruction's DE implications. A strengthening away from `(w₀, wₐ) = (−1, 0)` would confirm the no-go; a retreat toward `(−1, 0)` would narrow but not rule out the KV frozen-plateau reframe. A posterior in `(w₀, wₐ)` does not by itself decide the KV family: that needs a chosen branch and its own likelihood, and none has been computed.
 - Paper 17 `papers/paper17_dark_sector/paper_draft.tex` is drafted and integrates both sub-chains.
 
 ---
