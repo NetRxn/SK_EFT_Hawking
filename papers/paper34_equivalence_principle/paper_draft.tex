@@ -18,15 +18,16 @@
 \begin{abstract}
 In vestigial gravity fermions couple to one part of the metric and bosons to all of
 it, so bodies of different composition can fall differently. We relate the size of the
-effect to the difference $\delta$ between the potentials that the two kinds feel. Two
-bodies whose energies are in fermions to the fractions $s_1$ and $s_2$ have an
-E\"otv\"os ratio of at least $\delta\,|s_1-s_2|$. The final MICROSCOPE result then
+effect to the difference $\delta$ between the potentials that the two kinds feel. If fermions fall no
+faster than bosons, two bodies whose energies are in fermions to the fractions $s_1$ and
+$s_2$ have an E\"otv\"os ratio of at least $\delta\,|s_1-s_2|$ in size. The final MICROSCOPE result then
 requires $\delta\le10^{-11}$ for ordinary matter as the source of the field, if the
 fractions differ by an assumed $10^{-3}$. The limit extends to dark matter if one
 long-range field carries gravity. If a second one does, dark matter has to be tested
 separately. The arrival of light and neutrinos from supernova 1987A then requires
-$|\delta|\le0.005$ for the field of the Galaxy, with no assumption about nuclei. No theory
-yet gives $\delta$, so these limits do not exclude vestigial gravity, and no null result
+$|\delta|\le0.005$ for the field of the Galaxy, with no assumption about nuclei, if
+$\delta$ is the same for the time and space parts of the metric. We know of no theory that
+gives $\delta$, so these limits do not exclude vestigial gravity, and no null result
 can show that $\delta$ is zero. The relations between $\delta$ and the E\"otv\"os ratio are
 proved in Lean~4.
 \end{abstract}
@@ -75,7 +76,8 @@ source makes $\delta$ nonzero.
 
 Let $s$ be the relative change of the rest energy of a body per unit potential of the
 fermions. It is the fraction of the energy that is in fermions, up to factors of order
-one from internal stresses. The body falls with acceleration $g\,(1-\delta s)$, and two
+one from internal stresses. We take $0\le s\le1$ and $\delta(s_1+s_2)<2$ for each pair of
+bodies. The body falls with acceleration $g\,(1-\delta s)$, and two
 bodies have the ratio
 \begin{equation}
  \eta=\frac{2\delta\,(s_2-s_1)}{2-\delta\,(s_1+s_2)}
@@ -123,15 +125,16 @@ semi-empirical mass formula.}
 \paragraph*{Ordinary matter as the source.} In the field of the Earth the MICROSCOPE
 satellite compared titanium and platinum alloys~\cite{Touboul2022}. For an assumed
 difference $|s_1-s_2|\ge10^{-3}$ and a ratio of at most $10^{-14}$, the limit is
-$\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). The two parts of the metric in
-Eq.~\eqref{eq:metric} must then respond to ordinary matter almost equally.
+$\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). Either $\tilde g$ is then a very
+small part of the metric in Eq.~\eqref{eq:metric}, or its two parts respond to ordinary
+matter almost equally.
 
-\paragraph*{Composition.} The difference $|s_1-s_2|$ is not known for any of these
+\paragraph*{Composition.} We know of no calculation of $|s_1-s_2|$ for these
 pairs. Table~\ref{tab:nuclear} shows the size of the nuclear
 energies on which it could depend. The first two differences nearly cancel if they
-couple alike, so the assumed $10^{-3}$ is not a lower bound. How the nuclear binding
-energy divides between fermions and bosons has not been calculated. If the fractions of
-titanium and platinum agreed, the beryllium pairs would still give about
+couple alike, so the assumed $10^{-3}$ is not a lower bound. It also depends on how the nuclear
+binding energy divides between fermions and bosons. If the fractions of
+titanium and platinum agreed, the beryllium pairs would still give $3\times10^{-10}$ to
 $4\times10^{-10}$ for the field of the Earth under the same assumption.
 
 \paragraph*{Dark matter as the source.} Regions left over from the vestigial phase could
@@ -141,9 +144,8 @@ dark matter too. If the two parts of the metric have a second long-range field b
 them, $\delta$ can depend on the source, and a test in the field of the Earth does not
 limit it for dark matter.
 
-The strongest test in that case uses light and neutrinos. They are a boson and a
-fermion, so $|s_1-s_2|=1$ up to the small mass of the neutrino, and no nuclear estimate is
-needed. Both crossed the potential of the Galaxy on their way from supernova 1987A. If the
+A test in that case that needs no nuclear estimate uses light and neutrinos. They are a boson and a
+fermion, so $|s_1-s_2|=1$ up to the small mass of the neutrino. Both crossed the potential of the Galaxy on their way from supernova 1987A. If the
 same share $\delta$ applies to the temporal and the spatial part of the metric
 perturbation, the gravitational delay of the neutrinos is $1-\delta$ times that of the
 light. The two delays agree to at least $0.5\%$~\cite{KraussTremaine1988}, or about
@@ -171,8 +173,7 @@ the two parts of the metric to a source, which gives $\delta$. The equations of 
 the tetrad model should determine it, and a lattice simulation could measure it from the
 correlations of the metric with the energy of fermions and of bosons. The second is the
 fraction of the energy of a nucleus that couples to the tetrad, which gives $s_1-s_2$.
-Most of that energy is in the fields of the strong interaction, so it needs
-an assumption about how gluons couple to the two parts.
+It needs an assumption about how gluons couple to the two parts.
 
 \begin{thebibliography}{99}
 

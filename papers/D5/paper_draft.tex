@@ -39,7 +39,7 @@ the only solution if the symmetry is part of a gauged $U(1)$.
 (ii)~If a front forms in merging superfluid halos, the published equation of
 state gives a density excess of $58\%$ to $77\%$ for five mergers if the two bodies are
 equal.
-Momentum balance alone allows up to $202\%$ with a much denser partner.
+Mass and momentum balance allow up to $202\%$ with a much denser partner.
 Between one and several hundred clusters are then needed for a $3\sigma$ lensing
 signal, because the number falls with the fourth power of the unknown size of the
 compressed region.
@@ -60,7 +60,7 @@ distances as well as flat $\Lambda$CDM. (viii)~In superfluid ${}^3$He-A and in a
 dilute condensate, whose microscopic theory is known, the zero-point energy of the
 emergent fields does not give the cosmological term.
 Finally, (ix)~if fermions and bosons couple to different parts of the metric, as in
-vestigial gravity, bodies of different composition fall differently. We relate the
+vestigial gravity, bodies of different composition can fall differently. We relate the
 size of the effect to the difference between the two potentials and show how satellite
 tests bound it.
 \end{abstract}
@@ -89,10 +89,10 @@ the compressed region in a superfluid merger (\S\ref{subsec:sfdm-merger}). There
 state which value would be needed.
 
 Sections \ref{sec:paper17} to \ref{sec:paper42b} treat candidates that arise in
-emergent gravity itself. Sections \ref{sec:phase6m-track-a} to
+emergent gravity and the topological vacuum energy of QCD. Sections \ref{sec:phase6m-track-a} to
 \ref{sec:phase6m-sakharov} treat proposals from the wider literature. The
 theorems named in the text are formal proofs in Lean~4 with its mathematics
-library~\cite{Lean4,Mathlib}. A theorem name is given wherever a statement rests on
+library~\cite{Lean4,Mathlib}. A theorem or its module is named wherever a statement rests on
 one. Statements that rest on a published fit or on an assumed value say so.
 
 \section{Hidden sectors, vacuum equilibrium and mergers}
@@ -110,7 +110,7 @@ observed vacuum density?
 Three Standard Model generations without right-handed neutrinos have
 index $45 \equiv -3 \bmod 16$ for the symmetry
 $\mathrm{Spin}\times_{\mathbb{Z}_2}\mathbb{Z}_4$~\cite{Garcia-Etxebarria2019,WanWang2020}
-(\texttt{Z16AnomalyComputation.three\_gen\_is\_neg3}).
+(\texttt{MixedChargeAnomalyIndex.smGeneration\_index}).
 If this $\mathbb{Z}_4$ is an exact symmetry, other fields must supply index
 $3$. A left-handed Weyl fermion of odd charge $q$ has index
 $(11q^3-5q)/6 \bmod 16$~\cite{Hsieh2018,WanWang2025}, which is $1$ for
@@ -126,7 +126,7 @@ $X=5(B-L)-4Y$. The statements below about sums of indices are proved in
   field theory has an even index~\cite{CordovaOhmori2020,Wang2021}, and no even
   index equals $3$.
   Topological order of index $2$ together with one sterile neutrino has the
-  required index~\cite{Wang2020}.
+  required index~\cite{Wang2021}.
 \item \emph{The eight-fermion set} (C-1) does not cancel it. Its charges,
   seven of $-1$ and one of $3$, have index $8$. They belong to a different
   symmetry in the source~\cite{WanWang2025}.
@@ -165,7 +165,7 @@ the tetrad magnitude $C$,
  \label{eq:d5-adw-potential}
 \end{equation}
 where $z=C^2/\Lambda^2$, with $N_f$ two-component fermion species, coupling
-$G$ and cutoff $\Lambda$. The bracket is the one-loop fermion integral
+$G$ and cutoff $\Lambda$. The bracket is $4/\Lambda^4$ times the one-loop fermion integral
 $\int_0^\Lambda p^3\ln(1+C^2/p^2)\,dp$ in closed form, which treats $C$ as a
 mass gap. This potential is a model. We do not derive it from the
 microscopic theory. Set $G_c=8\pi^2/(N_f\Lambda^2)$
@@ -216,8 +216,8 @@ equal to this density at all positive expansion rates
 
 The temperature does have a consistent thermodynamic meaning. Suppose the
 vacuum temperature is a fixed multiple of $H$. The density above and the
-first law then determine the entropy density, up to its value at zero
-temperature, which we set to zero (\texttt{entropyDensity\_unique}). The
+first law then determine the entropy density, if it is continuous at zero
+temperature, up to its value there, which we set to zero (\texttt{entropyDensity\_unique}). The
 entropy in one Hubble volume equals the horizon entropy $A/4G$ exactly when
 the temperature is $H/\pi$ (\texttt{hubble\_entropy\_eq\_horizon\_iff}). The
 equality is Eq.~(27) of Ref.~\cite{Volovik2024DeSitterThermodynamics}. The
@@ -344,7 +344,7 @@ difference in standard errors.}
 Table~\ref{tab:dark-matter-candidates} collects five candidates: the three hidden
 sectors above, a superfluid of fractons with conserved dipole
 moment~\cite{Pretko2017,Glodkowski2024}, and torsion loops that carry lepton number
-(FG). We compute the anomaly index. The torsion loops fail because an exactly traceless
+(FG)~\cite{FangGu2021}. We compute the anomaly index of S-0 and C-1. The torsion loops fail because an exactly traceless
 perfect fluid has $w=1/3$, whereas cold dark matter is not traceless
 (\texttt{fg\_cdm\_obstruction}). No calculation of ours decides whether the fracton
 superfluid is allowed. The extra radiation is discussed in \S\ref{sec:paper29}.
@@ -376,7 +376,7 @@ Abell~520 and MACS~J0025 we assume $2500$, $3400$, $2300$ and $2000$~km/s. All e
 sound speed. None exceeds the $3500$~km/s that the authors give for the main cluster of the
 Bullet system (\texttt{merger\_regime\_depends\_on\_halo}). They assume there that a
 significant fraction of its mass is condensed. Their estimate for free particles leaves no
-condensate at that mass for the particle mass that we use, so the main cluster may have
+condensate at that mass for the particle mass of $0.6$~eV that we use, so the main cluster may have
 none.
 
 \paragraph{Does a front form?} The sources give reasons for doubt. Below the sound
@@ -384,7 +384,10 @@ speed the superfluid cores should pass through each other with little dissipatio
 which the authors expect for the Bullet Cluster~\cite{Berezhiani2015}. Far above it,
 the collision reduces to the scattering of single particles~\cite{BK2025}. The five
 mergers lie between these limits, at $1.4$ to $2.4$ times the sound speed of the
-sub-cluster. The rest of this section assumes that a steady plane front forms.
+sub-cluster. That review limits the sound speed to about $10^{-3}$ of the speed of light, or
+$300$~km/s, from the pressure that the fluid would have when matter and radiation were equally
+dense. If this limit holds here, all five mergers are far above the sound speed and no front
+forms. The rest of this section assumes that a steady plane front forms.
 
 \paragraph{Compression.} Let the front set the condensate into motion at speed
 $w$. For the adiabatic ratio of index $3$, mass, momentum and energy conservation
@@ -469,10 +472,9 @@ neutrinos. The other three pass for values that we assume.
   $\Delta N_{\rm eff}=0$ for all three.
 \end{itemize}
 
-Whether S-0 or the torsion loops become thermal is a hypothesis in the theorems of
-\texttt{BBN.lean}, which cover the radiation density only
-(\texttt{bbn\_violators\_share\_n\_eff\_failure\_mode}). They do not treat the
-abundances of deuterium, helium and lithium or late decays. T-0 and C-1 do not cancel
+The theorem \texttt{bbn\_violators\_share\_n\_eff\_failure\_mode} in
+\texttt{BBN.lean} assumes the values $3$ and $1$ and shows that they exceed $0.34$. It does
+not treat the abundances of deuterium, helium and lithium or late decays. T-0 and C-1 do not cancel
 the $\mathbb{Z}_{16}$ anomaly (\S\ref{subsec:z16}), so their entries do not describe
 allowed hidden sectors. The five- and seven-fermion sectors of \S\ref{subsec:z16} contain
 at least three fermions that stay massless while the symmetry holds, and they meet the
@@ -502,7 +504,7 @@ equation has one solution with $H\neq0$
  \frac{\Lambda_{\rm QCD}^6}{M_P^2}.
  \label{eq:d5-topological-density}
 \end{equation}
-This is the de~Sitter density of Ref.~\cite{VanWaerbeke2025}. The authors expect the
+where $M_P=G^{-1/2}$. This is the de~Sitter density of Ref.~\cite{VanWaerbeke2025}. The authors expect the
 coefficient $c_H$ to contain a factor of about
 $m_q/\Lambda_{\rm QCD}\approx0.05$ and do not compute it. The QCD scale
 alone therefore does not predict the density.
@@ -544,7 +546,7 @@ $\Lambda_{\rm QCD}=100$~MeV.}
 \label{sec:d5-paper34_equivalence_principle}
 
 If fermions and bosons couple to different parts of the metric, bodies of different
-composition fall differently. Satellite tests then require the potentials that the
+composition can fall differently. Satellite tests then require the potentials that the
 two kinds feel to agree to about one part in $10^{11}$, for an illustrative
 difference in composition. The size of the disagreement in vestigial gravity has not
 been calculated.
@@ -584,16 +586,16 @@ metric to fall in, and the equation does not apply.
 \subsection{Bound from satellite tests}
 \label{subsec:ep-vestigial-only}
 
-For $\delta\ge0$, Eq.~\eqref{eq:d5-eotvos} gives $|\eta|\ge\delta\,|s_1-s_2|$
+For $\delta\ge0$, $s_i\ge0$ and $\delta(s_1+s_2)<2$, Eq.~\eqref{eq:d5-eotvos} gives
+$|\eta|\ge\delta\,|s_1-s_2|$
 (\texttt{le\_abs\_eotvos}). The MICROSCOPE satellite compared titanium and platinum
 alloys and found $\eta=[-1.5\pm2.3\pm1.5]\times10^{-15}$, with the statistical and the
 systematic error~\cite{Touboul2022}. We use $|\eta|\le10^{-14}$, so that
 $\delta\le10^{-14}/|s_1-s_2|$ (\texttt{share\_le}).
 
-The difference $|s_1-s_2|$ is not known for these materials. Table~\ref{tab:d5-nuclear}
+We know of no calculation of $|s_1-s_2|$ for these materials. Table~\ref{tab:d5-nuclear}
 shows the size of the nuclear energies on which it could depend. The first two differences nearly
-cancel if they couple alike, and how these energies divide between fermions and bosons has
-not been calculated. For an illustrative difference of $10^{-3}$ the limit is
+cancel if they couple alike. For an illustrative difference of $10^{-3}$ the limit is
 $\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). A smaller difference would weaken it.
 
 If one long-range field carries gravity, $\delta$ is the same for every source, and this
@@ -604,7 +606,9 @@ neutrinos from supernova 1987A do. They are a boson and a fermion, so no nuclear
 crossed the potential of the Galaxy, which is largely due to dark matter in its outer
 parts. Their delays in that potential agree to at least $0.5\%$~\cite{KraussTremaine1988}, or
 about $0.2\%$ in another analysis~\cite{Longo1988}. If the same share applies to the whole
-metric perturbation, $|\delta|\le0.005$ for the Galaxy as the source. Torsion balances give an
+metric perturbation, $|\delta|\le0.005$ for the Galaxy as the source. If only dark
+matter had a nonzero $\delta$, the limit would weaken by the inverse of its part in the
+delay. Torsion balances give an
 independent but weaker limit. They compared the pull of the galactic dark matter on
 beryllium, titanium and aluminium~\cite{Wagner2012}. For $\delta\ge0$ and the same illustrative
 difference in composition, $\delta\le0.2$ at two standard deviations (Table~\ref{tab:d5-free-fall},
@@ -709,9 +713,12 @@ histories have $\chi^2<20$, about one in $65\,000$ of those that completed.
 
 With $3000$ steps the completed fractions at $\alpha=0.005$, $0.01$ and $0.012$ are
 $100\%$, $32\%$ and $5\%$, close to the published $99.9\%$, $32.3\%$ and
-$5.4\%$~\cite{DasNasiriYazdi2023}. Only the first is independent of the step. At
-$\alpha=0.01$ the fraction is $36\%$, $32\%$ and $26\%$ for $1000$, $3000$ and $10^4$
-steps and falls further with finer steps, whereas the source reports that it levels off.
+$5.4\%$~\cite{DasNasiriYazdi2023}. Only the first is independent of the step. Our steps are
+equal in the logarithm of the scale factor and those of the source in the scale factor
+itself, so the agreement of the other two is not a test. At
+$\alpha=0.01$ the fraction is $37\%$, $32\%$ and $26\%$ for $1000$, $3000$ and $10^4$
+steps and falls further with finer steps. The source reports that it rises with finer steps
+and then levels off. We have not explained this difference.
 The completed fractions in Table~\ref{tab:everpresent} therefore belong to this step
 size. The mean Hubble constant, close to $40$ in units of km\,s$^{-1}$\,Mpc$^{-1}$ as in
 the source, and the quality of the completed histories do not depend on it. At
@@ -892,9 +899,10 @@ chronometers and FRB for fast radio bursts.}
 Table~\ref{tab:fr-comparisons} lists the published values. The preference depends
 on the data. With DESI~DR2, cosmic chronometers and Pantheon$+$ with the SH0ES
 calibration, the Starobinsky, exponential and hyperbolic-tangent forms have
-$\Delta$AIC between $-20$ and $-27$ and $\Delta$BIC between $-15$ and
+$\Delta$AIC between $-20$ and $-27$ and $\Delta$BIC between $-14$ and
 $-22$~\cite{PlazaKraiselburd2025fR}. The same
-analysis with older galaxy distances gives values between $-1.3$ and $+1.3$.
+analysis with older galaxy distances gives $\Delta$AIC between $-1.3$ and $+1.3$ and
+$\Delta$BIC between $+4.1$ and $+6.7$.
 With DESI~DR2 and Pantheon$+$ without that calibration, a second analysis finds
 $\Delta$AIC between $-4.1$ and $-5.2$ and $\Delta$BIC between $+0.3$ and $+1.4$, and its
 Bayesian evidence is inconclusive. With DESY5 supernovae and DESI~DR2 all three
@@ -925,14 +933,16 @@ $5.5\Lambda$ (\texttt{fitted\_deviations}). No body with $\Phi\le0.01$ can then 
 force today (\texttt{not\_canScreen}). The other fits in Table~\ref{tab:fr-comparisons} that improve on $\Lambda$CDM are the
 arctanh fits and the exponential and hyperbolic-tangent fits to older distances. For them
 we have only the numerical values of Table~\ref{tab:fr-comparisons}, which are $0.019$ or
-larger. The Hu--Sawicki fit with $b=0.000066$ is far below the limit. At that central value
+larger. For the Hu--Sawicki fit with $b=0.000066$, the present value of $1-f'(R)$ is far below
+$0.007$ (Table~\ref{tab:fr-comparisons}). At that central value
 massive clusters could screen (\texttt{huSawicki\_canScreen}), but at the upper end of its
 $68\%$ range they could not, and $\Lambda$CDM fits those data better.
 
 Direct tests exist for the Hu--Sawicki form. Strong lensing by galaxies requires
 $1-f'(R_0)<2.5\times10^{-6}$~\cite{BurrageSakstein2017Chameleon}, which means
-$b<3\times10^{-5}$ (\texttt{huSawicki\_b\_lt}). The shapes of galaxies give the stronger
-limit $1.4\times10^{-8}$~\cite{DesmondFerreira2020}. For the other forms we know of no
+$b<3\times10^{-5}$ for $b\le1$ and a matter fraction between $0.25$ and $0.35$
+(\texttt{huSawicki\_b\_lt}). This excludes the central value $b=0.000066$ above. The shapes of
+galaxies give the stronger limit $1.4\times10^{-8}$ at $1\sigma$~\cite{DesmondFerreira2020}. For the other forms we know of no
 published limit at the fitted parameters.
 
 That screened models cannot replace dark energy is known in general. A screened scalar
@@ -948,11 +958,12 @@ structure would test it. The proofs are in \texttt{FRScreening.lean}.
 Jacobson obtained the Einstein equations from the thermodynamics of local
 horizons~\cite{JacobsonEFE1995}. The cosmological constant enters that derivation
 as an integration constant, so the argument alone does not predict its value or
-any change with time. Its extension to $f(R)$ gravity needs entropy
-production inside the horizon~\cite{ElingGuedensJacobson2006fR}. It does not
+any change with time. Its extension to $f(R)$ gravity needs internal entropy
+production at the horizon~\cite{ElingGuedensJacobson2006fR}. It does not
 select the function $f$.
 
-Lovelock gravity is the general theory with second-order field equations. In four
+Lovelock gravity is the general theory of the metric alone with second-order field
+equations~\cite{Lovelock1971}. In four
 dimensions it reduces to general relativity with a cosmological constant, so it
 offers no separate dark energy there. The superfluid of Khoury, Sakstein and
 Solomon~\cite{KhourySaksteinSolomon2018KSS} is a mechanism that cancels a large
@@ -1044,8 +1055,7 @@ $\Lambda$ varies in space.
 \section*{Methods and tools disclosure}
 The formal verification layer of this work was developed with
 substantial machine assistance: Lean~4 proof drafting and iteration
-used LLM-based agents (Anthropic Claude-family models). Every proof is ultimately
-certified by the Lean~4 kernel via \texttt{lake build} on the public
+used LLM-based agents (Anthropic Claude-family models). Every theorem named here is ultimately certified by the Lean~4 kernel via \texttt{lake build} on the public
 repository, independently of any AI tool. Manuscript prose was AI-assisted and human-reviewed.
 
 \begin{thebibliography}{99}
@@ -1123,11 +1133,6 @@ C.~C\'ordova and K.~Ohmori,
 ``Anomaly constraints on gapped phases with discrete chiral symmetry,''
 Phys.\ Rev.\ D \textbf{102}, 025011 (2020), arXiv:1912.13069.
 
-\bibitem{Wang2020}
-J.~Wang,
-``Anomaly and Cobordism Constraints Beyond the Standard Model: Topological Force,''
-arXiv:2006.16996 (2020).
-
 \bibitem{Wang2021}
 J.~Wang,
 ``Unified model beyond grand unification,''
@@ -1158,6 +1163,10 @@ Phys.\ Rev.\ D \textbf{112}, 083515 (2025), arXiv:2503.14738.
 M.~Pretko, ``Subdimensional particle structure of higher rank
 $U(1)$ spin liquids,'' Phys.\ Rev.\ B \textbf{95}, 115139 (2017),
 arXiv:1604.05329.
+
+\bibitem{FangGu2021}
+T.~Fang and Z.-C.~Gu, ``Topological gravity in 3+1D and a possible origin of dark
+matter,'' arXiv:2106.10242 (2021).
 
 \bibitem{Glodkowski2024}
 A.~G\l{}\'odkowski, F.~Pe\~na-Ben\'itez, and P.~Sur\'owka,
@@ -1269,7 +1278,7 @@ G.~Jannes, G.~E.~Volovik,
 ``The cosmological constant: A lesson from the effective gravity of
 topological Weyl media,''
 JETP Lett.\ \textbf{96}, 215 (2012),
-DOI: 10.1134/S0021364012160059, arXiv:1108.5086.
+DOI: 10.1134/S0021364012160035, arXiv:1108.5086.
 
 %% ── Phase 6m r_d rescue-range bracketing literature ──
 
@@ -1330,6 +1339,10 @@ Phys.\ Rev.\ D \textbf{102}, 104060 (2020), arXiv:2009.08743.
 T.~Jacobson,
 ``Thermodynamics of spacetime: the Einstein equation of state,''
 Phys.\ Rev.\ Lett.\ \textbf{75}, 1260 (1995), arXiv:gr-qc/9504004.
+
+\bibitem{Lovelock1971}
+D.~Lovelock, ``The Einstein tensor and its generalizations,''
+J.\ Math.\ Phys.\ \textbf{12}, 498 (1971).
 
 \bibitem{ElingGuedensJacobson2006fR}
 C.~Eling, R.~Guedens, and T.~Jacobson,

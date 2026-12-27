@@ -39,8 +39,8 @@ A Formally Verified Survey}
 %%   across six observables) also drives the SK-EFT analog-Hawking content of
 %%   Bundle D1 (across BEC, polariton, graphene; 93\% Lean-theorem reuse),
 %%   the chirality-wall + modular-invariance content of Bundle D2
-%%   (generation count tied to D3's species count by a fixed ratio), the dark-sector comparisons of
-%%   Bundle D5, and the topological quantum-computation
+%%   (generation count tied to D3's species count by a fixed ratio), the emergent-gravity candidates for the dark
+%%   sector in Bundle D5, and the topological quantum-computation
 %%   foundations of Bundle D4. The substrate is
 %%     one object; its faces are the sibling bundles' worth of
 %%   predictive register.
@@ -60,7 +60,7 @@ propagating across six observables) also drives the SK--EFT analog-Hawking
 content of Bundle~D1 (across BEC, polariton, and graphene Dirac-fluid
 platforms; $93\%$ Lean-theorem reuse), the chirality-wall and
 modular-invariance content of Bundle~D2 (whose generation count is
-tied to D3's flavour count by a fixed ratio; see \S\ref{sec:synthesis-claim}), the dark-sector comparisons of
+tied to D3's flavour count by a fixed ratio; see \S\ref{sec:synthesis-claim}), the emergent-gravity candidates for the dark sector in
 Bundle~D5, and the topological
 quantum-computation foundations of Bundle~D4.
 The substrate is one object; its faces are the sibling bundles'
@@ -173,8 +173,8 @@ four categories.
   prediction agreeing with observation within the published
   experimental band. Examples include the four cleared decision gates
   E.1--E.4 of the emergent-gravity content (D3 \S\ref{sec:emergent-gravity}),
-  and the polariton stimulated-Hawking-gain prediction $G > 0.5$ at
-  $\omega/\kappa \approx 0.175$ (D1 with E1).
+  and the polariton stimulated-Hawking-gain prediction $G\ge0.5$ for $\omega/\kappa\le\ln3/(2\pi)\approx0.175$ (D1 with E1), which
+  awaits a measurement.
 \item \textbf{Falsified.} The substrate produces a quantitative
   prediction in tension with observation at $\geq 5\sigma$ or
   Bayes-factor $|\log\mathcal{B}| \geq 5$ (Jeffreys-decisive). Examples
@@ -189,8 +189,8 @@ four categories.
 \item \textbf{Structurally blocked.} The substrate's mechanism is
   inapplicable for a load-bearing structural reason that is independent
   of the observational target. Examples include the Gibbs--Duhem
-  relation, which fixes $w=-1$ for a vacuum variable that carries only
-  potential energy, and the fracton diffeomorphism-invariance no-go (D3
+  relation, which gives $p=-\rho$, and so $w=-1$ at nonzero density, for a vacuum
+  variable that carries only potential energy, and the fracton diffeomorphism-invariance no-go (D3
   \S\ref{sec:gauge-erasure}, citing~\cite{PretkoRadzihovsky2018}).
 \item \textbf{Reproduced (not solved).} The substrate produces a
   prediction that matches observation at the structural level (sign,
@@ -201,8 +201,9 @@ four categories.
   $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
   (rigorous Lean lower bound) or heuristically $\sim 10^{122}$. The
   substrate inherits the $a_0$ coefficient's universality across
-  emergent-gravity proposals at one-loop; emergent gravity does not
-  shelter from the cosmological-constant problem.
+  emergent-gravity proposals at one-loop. The estimate assumes that the zero-point energy
+  of the emergent fields gravitates, which does not hold in two fluids with a known
+  microscopic theory (\S\ref{sec:f-two-fluids}).
 \end{enumerate}
 
 The substrate's predictive register is the union of these four
@@ -248,8 +249,9 @@ program's sibling threads. Concretely:
 \item The horizon category in the count of black-hole entropy (D3
   \S\ref{sec:emergent-gravity}) is also the input of D4's results on topological
   entanglement entropy (\S\ref{sec:topological-qc}).
-\item The estimate of the vacuum energy from the heat kernel uses the same
-  coefficients as the induced Newton constant. In superfluid
+\item The estimate of the vacuum energy comes from the same heat-kernel expansion as the
+  induced Newton constant, with the same $N_f$ and cutoff. The coefficient $a_0$ gives the
+  first and $a_2$ the second. In superfluid
   ${}^3\mathrm{He}$-A and in a dilute condensate, where the microscopic theory is
   known, the zero-point energy of the emergent fields does not give the
   cosmological term (D5, \S\ref{sec:dark-sector}).
@@ -317,10 +319,11 @@ after six deep-research rounds of Volovik-family dark-energy
 mechanisms (q-theory in four realisations, vestigial-gravity equation
 of state, second-sound graviton), all returned NO-GO for DESI~DR2
 compatibility. For a vacuum
-variable that carries only potential energy the Gibbs--Duhem relation gives
-$w=-1$ (\texttt{GibbsDuhemTheorem.lean}). The oscillating vacuum of Klinkhamer and
-Volovik has kinetic energy as well. Averaged over an oscillation it expands like
-matter, in conflict with the observed acceleration.
+variable that carries only potential energy the Gibbs--Duhem relation is
+$p=-\rho$, so $w=-1$ wherever $\rho\ne0$ (\texttt{GibbsDuhemTheorem.lean}). In the
+oscillating vacuum of Klinkhamer and Volovik the coupling to gravity induces an effective
+kinetic term. At its equilibrium chemical potential it then expands like matter when averaged
+over an oscillation, in conflict with the observed acceleration.
 
 The Phase 5y closure is a sharpening of scope, not a retreat: the
 architecture remains intact for SM-plus-GR physics; it is explicit
@@ -351,12 +354,14 @@ verdict.
   $\Lambda$CDM. This says how typical a good history is and does not exclude the model.
 \item \textbf{Holographic and entropic dark energy.} No published comparison that we
   collected prefers these models to $\Lambda$CDM. The strength of the preference for
-  $\Lambda$CDM ranges from inconclusive to decisive. On the future event horizon, $w$ can cross
-  $-1$ only from above to below (\texttt{HolographicDarkEnergy.lean}), the opposite of
+  $\Lambda$CDM ranges from inconclusive to decisive. On the future event horizon, a density
+  that falls as a fixed power of the horizon size and does not exchange energy with matter
+  lets $w$ cross $-1$ only from above to below (\texttt{HolographicDarkEnergy.lean}), the opposite of
   the direction that the DESI fits prefer.
 \item \textbf{$f(R)$ gravity.} Several forms fit recent distances better than
   $\Lambda$CDM. At the fitted parameters they also predict an extra force that neither
-  galaxies nor clusters can suppress (\texttt{FRScreening.lean}). Whether the improvement
+  galaxies nor clusters can suppress (proved for four of the forms in
+  \texttt{FRScreening.lean}). Whether the improvement
   is physical has to be decided together with tests of gravity on those scales.
 \end{itemize}
 
@@ -1244,9 +1249,9 @@ synthesis §3.5.3 task~\#8) is:
 \section{Dark sector under substrate constraints}
 \label{sec:dark-sector}
 
-Bundle~D5~\cite{Roehm2026D5} compares dark-matter and dark-energy candidates of
-emergent gravity with published data and proves the statements that decide each
-case. This section summarizes the results for dark energy.
+Bundle~D5~\cite{Roehm2026D5} compares dark-matter and dark-energy candidates, from
+emergent gravity and from the wider literature, with published data. It proves the statements
+that decide some of the cases and names the missing calculation in others. This section summarizes the results for dark energy.
 
 \subsection{The substrate's dark-sector predictive scope}
 
@@ -1267,9 +1272,9 @@ substrate's structural answer to the dark-matter-mechanism question.
 The Phase~5y closure (2026-04-23) reports NO-GO across all four
 tested KV q-theory realisations plus vestigial-gravity equation of
 state and second-sound graviton. For a vacuum variable with only potential energy
-the Gibbs--Duhem relation gives $w=-1$ (\texttt{GibbsDuhemTheorem.lean}). The
-oscillating vacuum of Klinkhamer and Volovik expands like matter on average, which
-conflicts with the observed acceleration.
+the Gibbs--Duhem relation is $p=-\rho$, so $w=-1$ wherever $\rho\ne0$
+(\texttt{GibbsDuhemTheorem.lean}). At its equilibrium chemical potential the
+oscillating vacuum of Klinkhamer and Volovik expands like matter on average, which conflicts with the observed acceleration.
 
 The Phase~5y closure is methodologically validated:
 \cite{Roehm2026D5} demonstrated that the program can execute a
@@ -1286,18 +1291,20 @@ model and compared $4.8$ million completed histories with the DESI~DR2 distances
 fit as well as flat $\Lambda$CDM, and $74$ have $\chi^2<20$. A rare history can still be
 the one we live in, so the count does not exclude the model. If distant patches of
 the sky have independent values of $\Lambda$, the isotropy of the microwave background
-excludes a density of the observed size. How $\Lambda$ varies in space is not settled.
+excludes a density of the observed size (D5). How $\Lambda$ varies in space is not settled.
 
 \subsection{Holographic and entropic dark energy}
 
 Published comparisons differ in the horizon that sets the density, in the data and in
 the statistic. None that we collected prefers these models to $\Lambda$CDM. For
 densities set by the future event horizon the preference for $\Lambda$CDM is
-between inconclusive and decisive and changes with the supernova sample. The largest values
+between inconclusive and decisive and changes with the supernova sample. Among densities set by the event horizon,
+the Hubble length or the apparent horizon, the largest values
 occur for a modified entropy of the apparent horizon.
 
-The direction in which $w$ changes can be proved. For $\rho\propto R^{-k}$ with $R$
-the future event horizon, $w$ can cross $-1$ only from above to below
+The direction in which $w$ changes can be proved. In a flat universe, take $\rho\propto R^{-k}$
+with constant $k>0$, $R$ the future event horizon and no exchange of energy with matter.
+Then $w$ can cross $-1$ only from above to below
 (\texttt{crossing\_is\_downward}). The DESI~DR2 fits prefer the opposite
 direction. A model without the preferred trend can still fit the distances
 acceptably, so this does not exclude it.
@@ -1311,8 +1318,8 @@ uncertainties of the mass profiles are included~\cite{HalenkaMiller2020}.
 
 Several $f(R)$ forms fit distances that include DESI~DR2 better than $\Lambda$CDM, by up to
 $27$ in the Akaike criterion with one combination of data and by $4.1$ to $5.2$ with another.
-The fitted parameters imply $1-f'(R)>0.007$ today for all the fits compared
-there that improve on $\Lambda$CDM. A body of Newtonian potential $\Phi$ can suppress the extra scalar force only if
+The fitted parameters imply $1-f'(R)>0.007$ today for all the fits collected in
+D5 that improve on $\Lambda$CDM. A body of Newtonian potential $\Phi$ can suppress the extra scalar force only if
 $1-f'(R)$ is below $2\Phi/3$, and $\Phi$ is at most about $10^{-4}$ for clusters
 (\texttt{not\_canScreen}). These models therefore predict stronger gravity between galaxies,
 which a joint fit to distances and to the growth of structure would test.
@@ -1616,8 +1623,9 @@ reason at the following locations:
 
 \begin{itemize}
 \item \textbf{Gibbs--Duhem relation.} A vacuum variable that carries only
-  potential energy has $w=-1$ (\texttt{GibbsDuhemTheorem.lean}). A variable that
-  oscillates also has kinetic energy, and the relation does not apply to its average.
+  potential energy has $p=-\rho$, so $w=-1$ wherever $\rho\ne0$
+  (\texttt{GibbsDuhemTheorem.lean}). When the variable oscillates and couples to gravity,
+  the average of the coupled system can behave like matter instead (D5).
 \item \textbf{Higher-form-symmetry erasure.} Only $U(1)$ survives the
   fluid layer; non-Abelian one-form symmetries are structurally
   erased by hydrodynamic coarse-graining (D3 \S 3 with
@@ -1631,15 +1639,15 @@ structural level but failing to solve the corresponding fine-tuning
 problem at the following locations:
 
 \begin{itemize}
-\item \textbf{Cosmological-constant problem.} The substrate's
+\item \textbf{Cosmological-constant problem}~\cite{Weinberg1989}\textbf{.} The substrate's
   Sakharov coefficient predicts an effective $\Lambda$ that
   overshoots the observed value by
   $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
   (rigorous Lean lower bound; heuristically $\sim 10^{122}$).
   D3 \S 21. The substrate inherits the $a_0$ heat-kernel
   coefficient's universality across emergent-gravity proposals at
-  one-loop; emergent gravity does not shelter from the
-  cosmological-constant problem~\cite{Weinberg1989}.
+  one-loop. The estimate assumes that the zero-point energy of the emergent fields
+  gravitates (\S\ref{sec:f-two-fluids}).
 \end{itemize}
 
 \subsection{Open under tracked hypothesis}
@@ -1725,8 +1733,7 @@ self-cites. The full submission roll-out is on the Phase 8 roadmap.
 
 \subsection{Phase 6 deferred targets}
 
-Phase 6 has produced
-sub-phases 6a through 6m to date. Several Phase 6 deferred targets
+Several Phase 6 deferred targets
 remain on the Phase 8 outlook roadmap:
 
 \begin{itemize}
@@ -1791,9 +1798,9 @@ horizons:
   theories by Thorngren, Preskill and Fidkowski needs a gapped symmetric interface in 4+1
   dimensions. \texttt{FreeCommutingInterface} states the general principle behind it. A proof or a
   counterexample would settle whether that route is open.
-\item \textbf{Do $f(R)$ models survive a joint test?} The fits to distances and
-  the tests of gravity between galaxies have not been combined for the exponential
-  and hyperbolic-tangent forms.
+\item \textbf{Do $f(R)$ models survive a joint test?} We know of no
+  work that combines the fits to distances with the tests of gravity between galaxies for
+  the exponential and hyperbolic-tangent forms.
 \end{enumerate}
 
 The substrate program is at a coherent intermediate state. Its
@@ -1833,8 +1840,8 @@ the F-unique synthesis content:
   reuse: the substrate is platform-agnostic at the formal level.
 \item The horizon category of D3's entropy count is also the input of D4's results on
   topological entanglement entropy (D4 \S\ref{sec:topological-qc}).
-\item The heat-kernel coefficients that give the induced Newton constant also give the
-  estimate of the vacuum energy. Two fluids with a known microscopic theory show that this
+\item The heat-kernel expansion that gives the induced Newton constant ($a_2$) also gives the
+  estimate of the vacuum energy ($a_0$). Two fluids with a known microscopic theory show that this
   estimate need not be the cosmological term (\S\ref{sec:f-two-fluids}).
 \end{itemize}
 
@@ -1851,8 +1858,8 @@ fails predictively at definite locations, and the substrate succeeds
 predictively at definite locations, and both kinds of result are
 load-bearing.
 
-The cleared register includes the four cleared decision gates of D3 and
-the polariton stimulated-Hawking-gain prediction of D1+E1. The falsified
+The cleared register includes the four cleared decision gates of D3. The
+polariton stimulated-Hawking-gain prediction of D1+E1 awaits a measurement. The falsified
 register includes the GW170817 vestigial-graviton falsification of
 D3+L1 at $\sim 7\times 10^{14}$, the Wen--ADW factor-$6000$ deficit
 of D3, and the abelian-MTC entropy falsifier of D3+D4. The structurally-blocked

@@ -3764,17 +3764,6 @@
       "url_used": "https://arxiv.org/pdf/hep-th/0405231",
       "note": null
     },
-    "Krishna2024": {
-      "bibkey": "Krishna2024",
-      "phase": "Phase-5x",
-      "tier_achieved": "arxiv-pdf",
-      "primary_source_path": "Lit-Search/Phase-5x/primary-sources/Krishna2024.pdf",
-      "verdict": "success",
-      "fetched_at": "2026-05-11T16:13:06+00:00",
-      "size_bytes": 1437157,
-      "url_used": "https://arxiv.org/pdf/2407.09625",
-      "note": null
-    },
     "KubiznakMann2012PV": {
       "bibkey": "KubiznakMann2012PV",
       "phase": "Phase-6a",
@@ -5480,17 +5469,6 @@
       "url_used": "https://arxiv.org/pdf/0912.0208",
       "note": null
     },
-    "Shen2022": {
-      "bibkey": "Shen2022",
-      "phase": "Phase-5x",
-      "tier_achieved": "crossref-json",
-      "primary_source_path": "Lit-Search/Phase-5x/primary-sources/Shen2022.json",
-      "verdict": "success",
-      "fetched_at": "2026-05-11T16:13:05+00:00",
-      "size_bytes": 10019,
-      "url_used": "https://api.crossref.org/works/10.1103/PhysRevB.106.045103",
-      "note": "no arxiv id"
-    },
     "ShimizuKuramashi2014": {
       "bibkey": "ShimizuKuramashi2014",
       "phase": "Phase-1-and-Background",
@@ -6193,17 +6171,6 @@
       "fetched_at": "2026-05-11T16:11:54+00:00",
       "size_bytes": 1703295,
       "url_used": "https://arxiv.org/pdf/1605.01027",
-      "note": null
-    },
-    "Wang2020": {
-      "bibkey": "Wang2020",
-      "phase": "Phase-5x",
-      "tier_achieved": "arxiv-pdf",
-      "primary_source_path": "Lit-Search/Phase-5x/primary-sources/Wang2020.pdf",
-      "verdict": "success",
-      "fetched_at": "2026-05-11T16:12:49+00:00",
-      "size_bytes": 658389,
-      "url_used": "https://arxiv.org/pdf/1910.14664",
       "note": null
     },
     "Wang2021": {
