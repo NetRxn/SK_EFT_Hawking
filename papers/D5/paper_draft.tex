@@ -209,7 +209,32 @@ incompatibility theorem.
 
 The Akama--Diakonov--Wetterich (ADW)
 program~\cite{Diakonov2011,Vergeles2025} builds the metric from a
-composite tetrad. In the determinant-based model of
+composite tetrad. The deep paper studies it with a mean-field potential for
+the tetrad magnitude $C$,
+\begin{equation}
+ V(C)=\frac{C^2}{2G}-\frac{N_f}{16\pi^2}\left[\Lambda^2C^2
+ -C^4\ln\!\left(1+\frac{\Lambda^2}{C^2}\right)\right],
+ \label{eq:d5-adw-potential}
+\end{equation}
+with $N_f$ fermion species, coupling $G$ and cutoff $\Lambda$. This
+potential is a model. We do not derive it from the microscopic theory. Set
+$G_c=8\pi^2/(N_f\Lambda^2)$ and $z=C^2/\Lambda^2$. A nonzero stationary
+point satisfies
+\begin{equation}
+ 1-\frac{G_c}{G}=2z\ln\!\left(1+\frac1z\right)-\frac{z}{1+z}.
+ \label{eq:d5-adw-potential-stationary}
+\end{equation}
+The Lean module \texttt{ADWEffectivePotential.lean} proves what this
+implies. For $G\le G_c$ the origin is the only minimum
+(\texttt{effectivePotential\_pos\_of\_le}). For $G>G_c$ there is exactly one
+positive minimum $C_0$, and its depth is negative
+(\texttt{exists\_minimum}). It lies below the cutoff only if
+$1-G_c/G<2\ln2-\tfrac12$ (\texttt{lt\_cutoff\_iff}), which means
+$G<8.8\,G_c$. At $G=2G_c$ it lies between $0.40\,\Lambda$ and
+$0.41\,\Lambda$ (\texttt{minimum\_at\_twice\_critical}). The cutoff sets the
+depth, so the depth is not a prediction of the present vacuum density.
+
+In the determinant-based model of
 Ref.~\cite{Volovik2021CombinedLorentz}, stationarity gives zero vacuum
 energy in matter-free Minkowski equilibrium when the matter action and
 the gravitational coupling do not depend on the tetrad determinant. Related
@@ -238,6 +263,17 @@ critical density for whatever rate is supplied and predicts no value. It is
 also quadratic in the temperature. No constant $c$ makes $c\,T_{\rm dS}^4$
 equal to this density at all positive expansion rates
 (\texttt{not\_exists\_quartic\_vacuum\_law}).
+
+The temperature does have a consistent thermodynamic meaning. Suppose the
+vacuum temperature is a fixed multiple of $H$. The density above and the
+first law then determine the entropy density, up to its value at zero
+temperature, which we set to zero (\texttt{entropyDensity\_unique}). The
+entropy in one Hubble volume equals the horizon entropy $A/4G$ exactly when
+the temperature is $H/\pi$ (\texttt{hubble\_entropy\_eq\_horizon\_iff}). The
+equality is Eq.~(27) of Ref.~\cite{Volovik2024DeSitterThermodynamics}. The
+Gibbons--Hawking temperature gives twice the horizon entropy
+(\texttt{hubble\_entropy\_gibbons\_hawking}). This relation also holds for
+every $H$, so it does not select a density.
 
 The temperature itself lies far below the observed scale
 (Table~\ref{tab:vacuum-scales}). The two scales differ by a factor of
@@ -297,6 +333,34 @@ $\Lambda$CDM in these combinations is $2.8\sigma$ and $4.2\sigma$. These
 significances compare two parametrized models with each other. They are
 not exclusion levels for the KV model, which requires its own expansion
 history and likelihood.
+
+The equilibrium branch can be tested without such a fit, because it expands
+like matter once averaged over the oscillations. In a flat universe the
+ratio of the transverse comoving distance $D_M$ to the Hubble distance
+$D_H$ depends on neither the Hubble constant nor the sound horizon. If
+$H(z)/(1+z)^{3/2}$ does not decrease with redshift, then
+\begin{equation}
+ \frac{D_M(z)}{D_H(z)}\ge 2\left[(1+z)^{3/2}-(1+z)\right]
+ \label{eq:d5-matter-ratio}
+\end{equation}
+(\texttt{dust\_bound} in \texttt{AlcockPaczynskiBound.lean}). The condition
+holds for matter, radiation, a vacuum that dilutes like matter, and any
+mixture of them. Table~\ref{tab:distance-ratios} compares the bound with
+the DESI~DR2 measurements~\cite{DESI2025}. The measured ratio lies below it
+at all six redshifts. A fit of the matter-like history to the thirteen
+distances, with one free scale, has $\chi^2$ above $10^3$. The equilibrium
+branch therefore cannot be the vacuum energy of the present universe, in
+agreement with its authors' own conclusion. The branch with a shifted chemical
+potential is not tested here.
+
+\begin{table}[t]
+\centering
+\caption{\label{tab:distance-ratios}
+Distance ratio $D_M/D_H$ measured by DESI~DR2~\cite{DESI2025}, the least
+value that matter-like expansion allows (Eq.~\eqref{eq:d5-matter-ratio}), and the
+difference in standard errors.}
+\input{tables/distance_ratios.tex}
+\end{table}
 
 \subsection{Honesty boundary: Derived vs MCC vs Heuristic}
 \label{subsec:honesty}
@@ -377,13 +441,11 @@ and CDM (null). Five canonical mergers plotted as diamonds. Lean:
 \centering
 \includegraphics[width=\columnwidth]{figures/fig28_adw_effective_potential.png}
 \caption{\label{fig:adw-veff}
-ADW effective potential $V_{\rm eff}(C/\Lambda)/\Lambda^4$ from the
-Coleman--Weinberg gap equation, plotted for three coupling ratios:
-$G/G_c = 0.5$ (pre-geometric, dashed), $G/G_c = 1.0$ (critical, dotted),
-and $G/G_c = 2.0$ (full tetrad, solid). The full-tetrad branch develops
-a non-trivial minimum at $C/\Lambda \simeq 0.45$, signalling spontaneous
-emergence of the tetrad VEV. Critical-coupling positivity is established
-in Lean by \texttt{ADWMechanism.critical\_coupling\_pos}. Lifted from paper17.}
+Mean-field potential of the tetrad magnitude, Eq.~\eqref{eq:d5-adw-potential},
+in units of the cutoff, for $N_f=4$ and three couplings: $G/G_c=0.5$
+(dashed), $1$ (dotted) and $2$ (solid). At and below the critical coupling
+the origin is the minimum. At $G=2G_c$ the minimum lies at
+$C_0\simeq0.40\,\Lambda$.}
 \end{figure}
 
 %% ─── End lift from paper17_dark_sector ───

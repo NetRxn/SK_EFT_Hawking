@@ -204,8 +204,12 @@ def solve_gap_equation(params: GapEquationParams) -> GapEquationResult:
     global_min = trivial
 
     if ratio > 1.0:
-        # Nontrivial solution exists: find it by minimizing V_eff
-        C_max = Lambda  # Search up to the cutoff scale
+        # Nontrivial solution exists: find it by minimizing V_eff. Above G = 8.8 G_c the
+        # minimum lies beyond the cutoff (Lean: ADWEffectivePotential.lt_cutoff_iff), so
+        # double the range until V_eff rises again.
+        C_max = Lambda
+        while effective_potential_derivative(C_max, G, Lambda, N_f) <= 0:
+            C_max *= 2.0
         result = minimize_scalar(
             lambda c: effective_potential(c, G, Lambda, N_f),
             bounds=(1e-6 * Lambda, C_max),

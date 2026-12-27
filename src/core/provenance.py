@@ -2549,6 +2549,21 @@ PARAMETER_PROVENANCE = {
         'human_verified_notes': '',
         'notes': 'Photon energy density in the vacuum-scale table of D5 and paper 17.',
     },
+    'DESI_DR2_BAO': {
+        'value': 'Table IV: one isotropic and six anisotropic distance measurements',
+        'unit': 'units of the sound horizon r_d',
+        'tier': 'MEASURED',
+        'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
+        'detail': 'D_V/r_d at z = 0.295 and (D_M/r_d, D_H/r_d, correlation) at z = 0.510, '
+                  '0.706, 0.934, 1.321, 1.484 and 2.330.',
+        'doi': '10.48550/arXiv.2503.14738',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read in the cached DESI DR2 PDF. The D_M/D_H column of the table '
+                              'is reproduced from the other columns in tests/test_bao_consistency.py.',
+        'human_verified_date': None,
+        'human_verified_notes': '',
+        'notes': 'Distance-ratio test of matter-like vacuum energy in D5 and paper 17.',
+    },
     'FLRW.W_MATTER': {
         'value': 0.0,
         'unit': 'dimensionless',

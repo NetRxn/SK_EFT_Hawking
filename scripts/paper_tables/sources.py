@@ -777,3 +777,14 @@ def de_sitter_vacuum_rows() -> list[dict]:
          'interval': f"$<10^{{{round(log10(box['photon_fraction_max']))}}}$"},
     ]
     return [{'interval': '', **row} for row in rows]
+
+
+def distance_ratio_rows() -> list[dict]:
+    """D_M/D_H from DESI DR2 against the least value for matter-like expansion."""
+    from src.core.formulas import matter_like_distance_ratio
+    from src.dark_sector.bao_consistency import measured_distance_ratios
+
+    return [{'z': f'${z:.3f}$', 'measured': f'${ratio:.3f} \\pm {error:.3f}$',
+             'bound': f'${matter_like_distance_ratio(z):.3f}$',
+             'gap': f'${(matter_like_distance_ratio(z) - ratio) / error:.1f}$'}
+            for z, ratio, error in measured_distance_ratios()]

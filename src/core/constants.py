@@ -6119,6 +6119,22 @@ FLRW_PARAMS = {
     'FLRW_NUMERICAL_TOLERANCE': 1.0e-9,   # Friedmann ODE residual tolerance
 }
 
+#: DESI DR2 distance measurements, Table IV of arXiv:2503.14738.
+#: `anisotropic` rows are (z_eff, D_M/r_d, error, D_H/r_d, error, correlation).
+#: `isotropic` rows are (z_eff, D_V/r_d, error). These are the 13 values DESI uses
+#: for cosmology; the separate LRG3 and ELG1 rows of the table repeat the combined one.
+DESI_DR2_BAO = {
+    'isotropic': ((0.295, 7.942, 0.075),),
+    'anisotropic': (
+        (0.510, 13.588, 0.167, 21.863, 0.425, -0.459),
+        (0.706, 17.351, 0.177, 19.455, 0.330, -0.404),
+        (0.934, 21.576, 0.152, 17.641, 0.193, -0.416),
+        (1.321, 27.601, 0.318, 14.176, 0.221, -0.434),
+        (1.484, 30.512, 0.760, 12.817, 0.516, -0.500),
+        (2.330, 38.988, 0.531, 8.632, 0.101, -0.431),
+    ),
+}
+
 
 # ════════════════════════════════════════════════════════════════════
 # Phase 6b Wave 2: Cosmological perturbation theory

@@ -755,7 +755,7 @@ def adw_effective_potential(C, G, Lambda, N_f):
     The second term is the one-loop Coleman-Weinberg contribution
     from integrating out N_f Dirac fermions in the tetrad background.
 
-    Lean: critical_coupling_pos (ADWMechanism.lean) — V_eff structure verified via G_c positivity
+    Lean: ADWEffectivePotential.exists_minimum, ADWEffectivePotential.effectivePotential_pos_of_le
     Aristotle: manual
     Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
 
@@ -8461,6 +8461,18 @@ def photon_energy_density(temperature):
         Energy density in the matching natural units
     """
     return np.pi ** 2 / 15.0 * temperature ** 4
+
+
+def matter_like_distance_ratio(z: float) -> float:
+    """Least D_M/D_H of a flat universe that expands like matter or more steeply.
+
+        D_M/D_H >= 2 [(1+z)^{3/2} - (1+z)]
+
+    with equality for matter alone.
+
+    Lean: AlcockPaczynskiBound.apRatio_dust, AlcockPaczynskiBound.dust_bound
+    """
+    return 2.0 * ((1.0 + z) ** 1.5 - (1.0 + z))
 
 
 def conservation_flrw_rate(rho, p, hubble):
