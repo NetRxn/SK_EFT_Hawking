@@ -159,7 +159,7 @@ class TestDMCandidateMatrix:
             )
 
     def test_mixed_and_topological_candidates_not_singlet(self):
-        """C-1 and T-0 are flagged as non-singlet (different cancellation)."""
+        """C-1 and T-0 do not follow the singlet rule and do not cancel the index."""
         assert not DM_CANDIDATE_MATRIX["C-1"].singlet_cancellation
         assert not DM_CANDIDATE_MATRIX["T-0"].singlet_cancellation
 
@@ -261,17 +261,18 @@ class TestZ4XCubicAnomaly:
 
 
 class TestMixedChargeChannel:
-    """Lean anchor: HiddenSectorMixedCharge (Phase 5x Wave 2b Track X).
+    """Lean anchor: HiddenSectorMixedCharge.
 
-    Verifies the Wan-Wang ℤ₁₆ ⊕ ℤ₄ mixed-charge channel's two
-    *decidable* conditions:
+    Verifies two sums of the C-1 charges modulo 4:
 
     - (b) ∑ Xᵢ³ ≡ 0 mod 4 (U(1)_X³ cubic)
     - (c) ∑ Xᵢ   ≡ 0 mod 4 (U(1)_X × gravity² linear)
 
-    The third condition (ℤ₁₆ cancellation via the ℤ₁₆ ⊕ ℤ₄ mechanism)
-    is the Lean tracked hypothesis ``H_MixedChannelZ16Cancels`` and is
-    NOT exercised by these tests.
+    They do not imply that the ℤ₁₆ index cancels. The charges of C-1 are
+    even, and fermions of this symmetry have odd charge.
+    ``MixedChargeAnomalyIndex`` proves that neither these charges nor those
+    of the source cancel the index (``c1_not_cancels``,
+    ``c1SourceSector_not_cancels``).
     """
 
     def test_c1_linear_sum(self):
