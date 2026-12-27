@@ -4539,6 +4539,9 @@ import SKEFTHawking.BeliefPropagationProbability
 import SKEFTHawking.BeliefPropagationPathMarginal
 import SKEFTHawking.BeliefPropagationTriangle
 import SKEFTHawking.BeliefPropagationCycle
+import SKEFTHawking.BeliefPropagationOneCycleGraph
+import SKEFTHawking.BeliefPropagationPositiveFailure
+import SKEFTHawking.BeliefPropagationPositiveConvergence
 
 -- Phase 6w Wave 6w.3 LDP-controlled classical-simulability headline
 -- (A1a follow-up; review-2026-06-05 D7-EV3 continuous-rate upgrade).
