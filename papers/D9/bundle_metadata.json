@@ -80,6 +80,41 @@
       "declared": "2026-12-27"
     },
     {
+      "name": "SKEFTHawking.QuantumNetwork.isLeast_halfDiamondNorm_dual",
+      "claims": "§4 — the attained dual program for a linear map that preserves Hermiticity and annihilates the trace",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.rectDiamondDist_eq_sSup_traceNorm_le_one",
+      "claims": "§4 — the distance is half the supremum over all inputs of trace norm at most one, Hermitian or not",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.exists_pure_rectDiamondDist_eq",
+      "claims": "§4 — the distance is attained on a pure input (existence only)",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_ampDamp_eq",
+      "claims": "§4 — exact distance of amplitude damping from the identity",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_errorBasisKraus_pair",
+      "claims": "§4 — two mixtures over one unitary error basis are at the total-variation distance of their probability vectors",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_unitaryKraus_eq",
+      "claims": "§4 — exact distance between two unitary channels, as an infimum over density operators",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_ratKraus_mem_Icc",
+      "claims": "§4 — two-sided enclosure from exact certificates, for square channels with Gaussian-rational Kraus matrices and equal Kraus counts",
+      "declared": "2026-12-27"
+    },
+    {
       "name": "SKEFTHawking.QuantumNetwork.exists_diamondDist_eq",
       "claims": "§2 — the diamond-distance supremum is ATTAINED by an optimal input state",
       "declared": "2026-08-06"

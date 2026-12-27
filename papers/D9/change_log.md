@@ -114,3 +114,6 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
   it cited before does not bound the distance from below.
 - Related work cites the independent Lean formalizations of the program and of the sharp
   Fannes--Audenaert inequality. The "first machine-checked" claim for the latter is withdrawn.
+- `quantum_fannes_audenaert_sharp` is described with its range T <= 1 - 1/d; the word
+  "unconditional" is dropped for it.
+- Section `sec:owned` is retitled; it lists obstructions cleared, not results owned.

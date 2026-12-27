@@ -5,7 +5,7 @@ from scripts.paper_tables import Col
 _WHAT_CERTIFIES_ROWS = (
     ('Readout error prob.', 'exactly', r"Table~\ref{tab:exact}"),
     ('Pauli error weights', 'exactly', r"Table~\ref{tab:exact}"),
-    ('Reconstructed Choi', 'from above', r"Thm.~\ref{thm:sdp}"),
+    ('Reconstructed Choi', 'exactly', r"Thm.~\ref{thm:sdp}"),
     ('Choi, spectral bound only', 'from above, loosely', r"Thm.~\ref{thm:sandwich}"),
     (r"Compiler accuracy $\varepsilon$", 'from above', r"\lean{diamondDist\_unitaryKraus\_le}"),
     (r"$F_{\mathrm{avg}}$ (benchmark)", r"\emph{from below only}", r"Thm.~\ref{thm:rblower}"),
