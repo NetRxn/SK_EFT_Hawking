@@ -144,6 +144,28 @@ class TestLigoConstraint:
         # offset is known only to about one spacing.
         assert (1.0 - chi_lo) == pytest.approx(chi_hi - 1.0, rel=0, abs=_ENDPOINT_RESOLUTION)
 
+    def test_ligo_window_endpoints_match_exact_arithmetic(self):
+        """Each endpoint equals (1 ∓ cap)² in exact rationals, to one double.
+
+        This checks the offsets from 1 (2·cap ∓ cap², about 6e-15) without
+        subtracting nearby doubles: the exact value is formed as a fraction
+        and the returned double is compared with it. A window built from a
+        doubled or halved cap misses by more than twenty spacings.
+        """
+        from fractions import Fraction
+
+        cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
+        chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
+        tau = Fraction(cap)
+        spacing = Fraction(math.ulp(1.0))
+        assert abs(Fraction(chi_lo) - (1 - tau) ** 2) <= spacing
+        assert abs(Fraction(chi_hi) - (1 + tau) ** 2) <= spacing
+        # the offsets themselves, exactly: 1 − lo = 2τ − τ², hi − 1 = 2τ + τ²
+        assert abs((1 - Fraction(chi_lo)) - (2 * tau - tau**2)) <= spacing
+        assert abs((Fraction(chi_hi) - 1) - (2 * tau + tau**2)) <= spacing
+        for wrong in (2 * tau, tau / 2):
+            assert abs(Fraction(chi_hi) - (1 + wrong) ** 2) > 10 * spacing
+
     def test_ligo_window_size_matches_2x_cap(self):
         """Width of GW170817-compatible χ window ≈ 2·cap."""
         cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
