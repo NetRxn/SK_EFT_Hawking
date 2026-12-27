@@ -1799,6 +1799,9 @@ import SKEFTHawking.MicroscopicCoefficientMatch
 import SKEFTHawking.EinsteinCartanExtension
 import SKEFTHawking.FLRWDynamics
 import SKEFTHawking.DeSitterVacuumScale
+import SKEFTHawking.DeSitterHorizonEntropy
+import SKEFTHawking.AlcockPaczynskiBound
+import SKEFTHawking.ADWEffectivePotential
 import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
