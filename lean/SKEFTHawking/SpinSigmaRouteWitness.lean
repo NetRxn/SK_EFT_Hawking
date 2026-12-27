@@ -28,7 +28,7 @@ geometric atom** — the additive order of the forgetful image of the generator:
 
 **Honest residual.** `hg` (the `σ = −16` K3 generator) is NOT dischargeable kernel-pure for an
 abstract presentation `R`: an abstract `SpinSigmaPresentation` carries no `σ = −16` class (the
-in-tree `trivialPresentation` has `sig = 0`; the in-tree `RokhlinBridge.rokhlin_sharp` σ = −16 lives
+in-tree `trivialPresentation` has `sig = 0`; the in-tree `RokhlinBridge.spinManifold4_signature_neg_sixteen_exists` σ = −16 lives
 on the unrelated `SpinManifold4.signature`, not `R.sig` on `DataBordismGrp ξ`). Per the DR route
 (`Omega4Spin_Z_formalization_route_20260706.md`: "K3, abstract — no hand-built K3 needed") `g`/`hg`
 are consumed as the disclosed generator datum. Building a synthetic `σ = −16` presentation (or a

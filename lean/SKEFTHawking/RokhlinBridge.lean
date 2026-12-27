@@ -1,18 +1,20 @@
 /-
-Phase 5b Wave 6: Rokhlin Bridge — The "16 Convergence"
+Phase 5b Wave 6: Rokhlin Bridge, an enumeration of four occurrences of 16
 
-The number 16 appears independently in four areas of mathematics and physics:
+The number 16 appears in four places:
   1. SM Weyl fermion count: 16 components per generation (SMFermionData.lean)
   2. Z₁₆ bordism: Ω₅^{Spin^{Z₄}} ≅ Z₁₆ (Z16Classification.lean)
-  3. Rokhlin's theorem: σ(M) ≡ 0 mod 16 for spin 4-manifolds (axiomatized here)
+  3. Rokhlin's theorem: σ(M) ≡ 0 mod 16 for closed smooth spin 4-manifolds
   4. Kitaev's 16-fold way: Z₁₆ classification of topological superconductors
 
-All four are connected through the spin structure of spacetime. This module:
-  - Axiomatizes Rokhlin's theorem as a well-established result (1952)
-  - Proves the "16 convergence" — formal statement that all four 16s are the same
-  - Derives the alternative topological path to 24 | c₋:
-    24 = 16 + 8, where 16 is gravitational (Rokhlin) and 8 is perturbative (fermions)
-  - Connects to the Atiyah-Singer index theorem (axiomatized)
+What this module contains:
+  - `SpinManifold4`, a record holding one integer called `signature`. It is not a manifold.
+  - `sixteen_enumeration_of_rokhlin_hyp`: the four statements side by side, with Rokhlin's theorem
+    entering as the hypothesis `h_rokhlin` and returned unchanged as a conjunct. It does not prove
+    Rokhlin's theorem and does not show that the four 16s have a common origin.
+  - Arithmetic about 8, 16 and 24 used in the generation constraint.
+
+Rokhlin's theorem is cited, not formalized, anywhere in this repository.
 
 References:
   Rokhlin, Dokl. Akad. Nauk SSSR 84, 221 (1952)
@@ -31,26 +33,19 @@ import SKEFTHawking.KitaevSixteenFold
 
 namespace SKEFTHawking
 
-/-! ## 1. Rokhlin's Theorem (axiomatized)
+/-! ## 1. Rokhlin's theorem (cited, not formalized)
 
-Rokhlin's theorem (1952): If M is a closed, oriented, smooth, spin 4-manifold,
-then its signature σ(M) is divisible by 16.
-
-This is a deep result in 4-manifold topology. The standard proof uses the
-Arf invariant of the intersection form on H₂(M; Z/2). We axiomatize it
-because the proof requires:
-  - Intersection forms on 4-manifolds (not in Mathlib)
-  - The Arf invariant (not in Mathlib)
-  - Freedman's classification of simply-connected topological 4-manifolds
-
-The axiom is well-established: Rokhlin (1952), with modern proofs by
-Freedman-Kirby (1978), Guillou-Marin (1986), and Furuta (2001).
+Rokhlin's theorem (1952): if M is a closed, oriented, smooth, spin 4-manifold, then its signature
+σ(M) is divisible by 16. Modern proofs: Freedman–Kirby (1978), Guillou–Marin (1986), and via the
+evenness of the Â-genus (Atiyah–Singer). It is not an axiom here and it is not proved here; it
+enters `sixteen_enumeration_of_rokhlin_hyp` as an explicit hypothesis.
 -/
 
 /--
-A SpinManifold4 is an abstract type representing a closed, oriented,
-smooth, spin 4-manifold. We don't need the full manifold structure —
-only the signature invariant.
+A record holding a single integer, named `signature`. It stands in for the signature of a closed
+smooth spin 4-manifold, but it carries no manifold, no intersection form and no constraint: every
+integer is the `signature` of some `SpinManifold4`. A hypothesis `∀ M : SpinManifold4, 16 ∣ M.signature`
+is therefore false as stated (take `signature := 1`), so theorems that assume it are vacuous.
 -/
 structure SpinManifold4 where
   /-- The signature σ(M) of the intersection form on H₂(M; ℤ) -/
@@ -59,7 +54,7 @@ structure SpinManifold4 where
 /-
 Rokhlin's theorem (1952): σ(M) ≡ 0 mod 16 for spin 4-manifolds.
 Source: Rokhlin, Dokl. Akad. Nauk SSSR 84, 221 (1952)
-REMOVED as axiom (2026-04-04): enters as hypothesis in sixteen_convergence_full.
+REMOVED as axiom (2026-04-04): enters as hypothesis in sixteen_enumeration_of_rokhlin_hyp.
 Previously: axiom rokhlin_theorem (M : SpinManifold4) : (16 : ℤ) ∣ M.signature -/
 
 /-! ## 2. The "16 Convergence" -/
@@ -79,7 +74,10 @@ The four occurrences:
    external cobordism fact, see `Z16AnomalyComputation.dai_freed_spin_z4`.
 
 3. **Rokhlin signature:** σ(M) ≡ 0 mod 16 for spin 4-manifolds
-   (Rokhlin 1952). Enters as the hypothesis `h_rokhlin`.
+   (Rokhlin 1952). Enters as the hypothesis `h_rokhlin`. Because `SpinManifold4`
+   is a bare integer record, `h_rokhlin` is false (`not_forall_sixteen_dvd_signature`),
+   so this theorem holds vacuously; the version whose third conjunct is satisfiable is
+   `sixteen_enumeration_given_two_dvd` in `SpinRokhlinInterface.lean`.
 
 4. **Kitaev 16-fold way:** 2D topological superconductors in symmetry
    class D (particle-hole symmetry, NO time-reversal) have a free-fermion
@@ -115,7 +113,7 @@ require cobordism theory that is not currently in Mathlib.
 not a formal unification.** Suggested phrasing: "formally recorded" or
 "enumerated in Lean", never "formally verified convergence".
 -/
-theorem sixteen_convergence_full
+theorem sixteen_enumeration_of_rokhlin_hyp
     (h_rokhlin : ∀ M : SpinManifold4, (16 : ℤ) ∣ M.signature) :
     -- SM Weyl count = 16
     (∑ f : SMFermion, components f) = 16 ∧
@@ -128,6 +126,9 @@ theorem sixteen_convergence_full
         = Kitaev16.kitaevCentralCharge ν + 8) :=
   ⟨total_components_with_nu_R, by decide, h_rokhlin,
    Kitaev16.kitaevCentralCharge_period16⟩
+
+@[deprecated (since := "2026-12-27")]
+alias sixteen_convergence_full := sixteen_enumeration_of_rokhlin_hyp
 
 /-! ## 3. The topological path to 24 | c₋ -/
 
@@ -148,20 +149,29 @@ theorem twenty_four_as_lcm : Nat.lcm 8 24 = 24 := by decide
 theorem twenty_four_coprime_factors : Nat.Coprime 8 3 := by decide
 
 /--
-The Rokhlin bound is sharp: the K3 surface has σ = −16.
-This means 16 is the SMALLEST positive signature of a spin 4-manifold.
+Some `SpinManifold4` record has `signature = -16`. Since the record is a bare integer this is
+immediate and says nothing about manifolds. The fact it is named after, that the K3 surface is a
+closed smooth spin 4-manifold with σ = −16, so that Rokhlin's bound is attained, is cited and not
+formalized here. (The K3 lattice itself is in-tree: `PinPlusKTLemma53Wave.k3Spin`.)
 -/
-theorem rokhlin_sharp : ∃ M : SpinManifold4, M.signature = -16 :=
+theorem spinManifold4_signature_neg_sixteen_exists : ∃ M : SpinManifold4, M.signature = -16 :=
   ⟨⟨-16⟩, rfl⟩
 
-/--
-The E8 manifold has σ = 8, but it is NOT spin (it has a non-trivial
-Stiefel-Whitney class w₂). This is why 8 | σ is not sufficient —
-the spin condition strengthens 8 → 16.
+/-- The hypothesis `∀ M : SpinManifold4, 16 ∣ M.signature` is false: the record admits any integer. -/
+theorem not_forall_sixteen_dvd_signature : ¬ ∀ M : SpinManifold4, (16 : ℤ) ∣ M.signature := by
+  intro h
+  have h1 : (16 : ℤ) ∣ 1 := h ⟨1⟩
+  omega
 
-We record this as: 8 divides the signature of any oriented 4-manifold
-(Hirzebruch signature theorem), but Rokhlin strengthens this to 16
-for spin manifolds.
+@[deprecated (since := "2026-12-27")]
+alias rokhlin_sharp := spinManifold4_signature_neg_sixteen_exists
+
+/--
+The arithmetic fact `8 ∣ 16`. Context, cited and not formalized: an even unimodular form has
+`8 ∣ σ` (van der Blij; proved in-tree as `eight_dvd_latticeSig`), and the `E₈` form has `σ = 8`.
+Freedman's `E₈` manifold is a closed topological spin 4-manifold with that form; it has no smooth
+structure, which is what Rokhlin's theorem excludes. (The signature of a general oriented
+4-manifold need not be divisible by 8: `CP²` has `σ = 1`.)
 -/
 theorem hirzebruch_weaker : (8 : ℤ) ∣ (16 : ℤ) := ⟨2, by ring⟩
 

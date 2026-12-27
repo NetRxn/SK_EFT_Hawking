@@ -46,7 +46,7 @@ So the bridge would read `1 ≡ 0 (mod 2)` — false (`lattice_arf_bridge_refute
   contradicts. That contradiction is exactly why no such manifold exists; it is not a computed `Arf=1`.)
 - Hence `16∣σ` for smooth spin 4-manifolds carries exactly ONE irreducible topological input, by
   mathematical necessity (E₈ is the even-unimodular counterexample with σ=8). The project carries it as
-  the tracked hypothesis `SmoothSpinManifold4.topo : 2∣σ/8` (ADR-003). It CANNOT be re-expressed as a
+  the tracked hypothesis `EvenUnimodularFormWithTwoDvd.topo : 2∣σ/8` (ADR-003). It CANNOT be re-expressed as a
   lattice-algebraic `Arf=0`; the only honest `Arf=0` form is the geometric one (ADR-003 Phase-2 frontier).
 
 The `redQuad`/`gaussSum` machinery in `EvenLatticeForm.lean`/`ArfInvariant.lean` is itself correct and
@@ -74,7 +74,7 @@ open SKEFTHawking SKEFTHawking.EvenLattice Matrix
 mod-2 quadratic refinement `redQuad M`, read off the sign of its genus-`g` Gauss sum
 (`gaussSum (redQuad M) = 2^g·(−1)^{Arf}`, so a positive Gauss sum ↔ `Arf = 0`). This is the exact object
 the (false) Phase-5q.C roadmap bridge proposed as a replacement for the tracked topological input
-`SmoothSpinManifold4.topo : 2 ∣ σ/8`. It is well-defined and kernel-pure, but — as the theorems below
+`EvenUnimodularFormWithTwoDvd.topo : 2 ∣ σ/8`. It is well-defined and kernel-pure, but — as the theorems below
 show — it is **identically `0`** on even unimodular lattices and does NOT equal `σ/8 mod 2`. -/
 noncomputable def arfOfForm {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ) : ZMod 2 :=
   if 0 < Arf.gaussSum (redQuad M) then 0 else 1
@@ -129,7 +129,7 @@ theorem arfOfForm_neg_e8lit_eq_zero : arfOfForm (-E8lit) = 0 := by
 refuted by `E₈`: an even unimodular lattice with `σ/8 = 1` (odd) but `arfOfForm = 0`. Equivalently, the
 mod-16 factor of Rokhlin's theorem is irreducibly geometric and cannot be carried by any lattice Arf
 invariant (the lattice `L/2L` Arf is identically `0`). The honest carrier remains
-`SmoothSpinManifold4.topo : 2 ∣ σ/8` (ADR-003); van der Blij gives only `8 ∣ σ`
+`EvenUnimodularFormWithTwoDvd.topo : 2 ∣ σ/8` (ADR-003); van der Blij gives only `8 ∣ σ`
 (`SKEFTHawking.eight_dvd_latticeSig`). -/
 theorem lattice_arf_bridge_refuted :
     ¬ (∀ {n : ℕ} (M : Matrix (Fin n) (Fin n) ℤ), IsEvenUnimodular M →

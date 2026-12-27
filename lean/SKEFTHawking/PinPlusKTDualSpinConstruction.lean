@@ -20,7 +20,7 @@ KT "only if": a closed spin `M⁴` that Pin⁺-bounds does so via a Pin⁺ `W⁵
 `w₁(W)`; `V` is SPIN (`w₁(V) = w₁(W)|V − w₁(ν) = 0`, `ν` the normal line bundle with
 `w₁(ν) = w₁(W)|V`; `w₂(V) = 0` by the Pin⁺ Wu relation); `∂E(V)` (the boundary of `V`'s tubular
 neighbourhood) is the `w₁(ν)`-classified double cover, so `σ(M) = σ(∂E) = 2·σ(V)`; Rokhlin
-`16 ∣ σ(V)` (banked, `SmoothSpinManifold4.rokhlin`) ⟹ `32 ∣ σ(M)`.
+`16 ∣ σ(V)` (banked, `EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`) ⟹ `32 ∣ σ(M)`.
 
 ## THE ORIENTABILITY ADJUDICATION (a load-bearing finding for the lead — get it right, state it)
 
@@ -39,7 +39,7 @@ The scout sets up "a Pin⁺ `W⁵` with **orientable** `∂W = M`". Precisely:
   `σ(M) = 0` and never see K3.
 * **`V` is SPIN, hence ORIENTABLE.** `w₁(V) = 0` (the `w₁(ν) = w₁(W)|V` cancellation via Whitney) and
   `w₂(V) = 0` (Pin⁺ Wu). So `V` is a genuine closed spin 4-manifold with an honest signature and
-  Rokhlin `16 ∣ σ(V)` applies (this module's `Vspin : SmoothSpinManifold4`).
+  Rokhlin `16 ∣ σ(V)` applies (this module's `Vspin : EvenUnimodularFormWithTwoDvd`).
 * **`∂E(V) → V` is the `w₁(ν) = w₁(W)|V`-classified double cover** — NOT the orientation double cover
   of `V` (which is trivial, since `V` is orientable): `w₁(ν)` is a distinct class that need not
   vanish even though `w₁(TV) = 0`. `σ(∂E(V)) = 2·σ(V)` holds by Hirzebruch signature-multiplicativity
@@ -55,10 +55,10 @@ The scout sets up "a Pin⁺ `W⁵` with **orientable** `∂W = M`". Precisely:
   constructed data (`Vspace`/`ιV`/`hclosed` — the codim-1 closed embedding), inherited from
   `DualSpinFromW`. STAYS A LEAF.
 * **atom (b) — `V` is spin**: the Wu/duality certificate `w₁(V) = w₂(V) = 0`. Its OUTPUT is
-  `Vspin : SmoothSpinManifold4` (even-unimodular form + the Rokhlin topological factor — the spin
+  `Vspin : EvenUnimodularFormWithTwoDvd` (even-unimodular form + the Rokhlin topological factor — the spin
   certificate's arithmetic content). The characteristic-class vanishing is the docstring-named
   geometric justification; the lattice output is carried. STAYS A LEAF (the vanishing), DISCHARGED
-  (the `16 ∣ σ(V)` consequence, via `Vspin.rokhlin`).
+  (the `16 ∣ σ(V)` consequence, via `Vspin.sixteen_dvd_sig`).
 * **atom (c) — the double-cover σ-doubling**, OPENED into two steps:
   * (c.1) `hcob : σ(M) = σ(∂E(V))` — cobordism invariance (`M`, `∂E(V)` cobound orientable
     `W ∖ E(V)`). STAYS A LEAF (the geometric content).
@@ -80,7 +80,7 @@ real and the machineries are separate.
 ## NON-CIRCULARITY (fork `geometric-phi-does-not-close-hfwd-fakeability`, round-10/11 audit)
 Every proof here consumes ZERO facts about `k₀ = 8•[ℝP⁴]` (`ktKernelRep`), `KTNonSplit`, or the row's
 `hΦg`. The new content uses only: `latticeSig_blockDiag` / `isEvenUnimodular_blockDiag` (banked lattice
-algebra), `SmoothSpinManifold4.rokhlin` (banked Rokhlin), and the inherited `DualSpinFromW` projection
+algebra), `EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig` (`16 ∣ σ` from the record's assumed factor), and the inherited `DualSpinFromW` projection
 onto the already-audited `hfwd_of_row_of_supplyGeo`. The `hfwd` derivation still routes through
 `KerPhiSubDoubles` (a PURE SPIN-SIDE statement), non-circular by proof inspection.
 
@@ -120,30 +120,30 @@ variable {k : WithTop ℕ∞}
 `∂E(V)`, the `w₁(ν)`-classified 2-fold cover of the spin `V`, has `σ(∂E(V)) = 2·σ(V)` by Hirzebruch
 signature-multiplicativity. `edgeDoubleSpin V` is the CANONICAL lattice realization of that σ-value:
 the even-unimodular block-double `V.form ⊕ V.form` (`latticeSig` `= 2·σ(V)`, banked). It IS spin (a
-cover of the spin `V`), so it carries a genuine `SmoothSpinManifold4` datum. -/
+cover of the spin `V`), so it carries a genuine `EvenUnimodularFormWithTwoDvd` datum. -/
 
 /-- **The lattice realization of `∂E(V)`** — the double-cover 4-manifold whose intersection form is the
 even-unimodular block-double of `V`'s, with `σ = 2·σ(V)`. The `topo` factor is inherited from `V`'s
 Rokhlin `16 ∣ σ(V)`. This BANKS the lattice core of atom (c.2). -/
-noncomputable def edgeDoubleSpin (V : SmoothSpinManifold4) : SmoothSpinManifold4 where
+noncomputable def edgeDoubleSpin (V : EvenUnimodularFormWithTwoDvd) : EvenUnimodularFormWithTwoDvd where
   rank := V.rank + V.rank
   form := blockDiag V.form V.form
   even_unimod := isEvenUnimodular_blockDiag _ _ V.even_unimod V.even_unimod
   topo := by
     have hd : latticeSig (blockDiag V.form V.form) = 2 * V.sig := by
       rw [latticeSig_blockDiag _ _ V.even_unimod V.even_unimod]
-      simp only [SmoothSpinManifold4.sig]; ring
+      simp only [EvenUnimodularFormWithTwoDvd.sig]; ring
     rw [hd]
-    obtain ⟨c, hc⟩ := V.rokhlin
+    obtain ⟨c, hc⟩ := V.sixteen_dvd_sig
     rw [hc]
     omega
 
 /-- **The banked σ-doubling** — `σ(∂E(V)) = 2·σ(V)` on the canonical double, via `latticeSig_blockDiag`.
 This is the DISCHARGED lattice content of atom (c.2). -/
-@[simp] theorem edgeDoubleSpin_sig (V : SmoothSpinManifold4) : (edgeDoubleSpin V).sig = 2 * V.sig := by
+@[simp] theorem edgeDoubleSpin_sig (V : EvenUnimodularFormWithTwoDvd) : (edgeDoubleSpin V).sig = 2 * V.sig := by
   show latticeSig (blockDiag V.form V.form) = 2 * V.sig
   rw [latticeSig_blockDiag _ _ V.even_unimod V.even_unimod]
-  simp only [SmoothSpinManifold4.sig]; ring
+  simp only [EvenUnimodularFormWithTwoDvd.sig]; ring
 
 /-! ## §2. The opened construction — `DualSpinConstruction`, the three named atoms with (c) split. -/
 
@@ -153,9 +153,9 @@ bundles as finished data:
 
 * atom (a): `Vspace`/`ιV`/`hclosed` — `V` as a CLOSED codim-1 subspace of the ambient `W` (the
   transversal `w₁(W)`-dual representative; deep leaf, inherited).
-* atom (b): `Vspin : SmoothSpinManifold4` — `V`'s spin lattice (Wu-certificate output).
+* atom (b): `Vspin : EvenUnimodularFormWithTwoDvd` — `V`'s spin lattice (Wu-certificate output).
 * atom (c), SPLIT into its two geometric steps against the tethered `W`:
-  * `edge : SmoothSpinManifold4` — `∂E(V)`, the `w₁(ν)`-cover of `V`, as a closed spin 4-manifold.
+  * `edge : EvenUnimodularFormWithTwoDvd` — `∂E(V)`, the `w₁(ν)`-cover of `V`, as a closed spin 4-manifold.
   * `hcover : edge.sig = 2 · Vspin.sig` — the 2-fold-cover σ-multiplicativity (BANKABLE on the
     canonical double `edgeDoubleSpin`, `edgeDoubleSpin_sig`).
   * `hcob : sigM = edge.sig` — cobordism invariance `σ(M) = σ(∂E(V))` (the deep geometric leaf: `M`
@@ -171,9 +171,9 @@ structure DualSpinConstruction (W : Type) [TopologicalSpace W] (sigM : ℤ) wher
   /-- atom (a): `V` is a CLOSED submanifold of `W` (the codim-1 `w₁`-dual). -/
   hclosed : IsClosedEmbedding ⇑ιV
   /-- atom (b): `V`'s spin lattice datum (even-unimodular form + Rokhlin topological factor). -/
-  Vspin : SmoothSpinManifold4
+  Vspin : EvenUnimodularFormWithTwoDvd
   /-- atom (c): `∂E(V)`, the `w₁(ν)`-classified double cover of `V`, as a closed spin 4-manifold. -/
-  edge : SmoothSpinManifold4
+  edge : EvenUnimodularFormWithTwoDvd
   /-- atom (c.2): the double-cover σ-multiplicativity `σ(∂E(V)) = 2·σ(V)` (bankable on the canonical
       double via `edgeDoubleSpin_sig`). -/
   hcover : edge.sig = 2 * Vspin.sig

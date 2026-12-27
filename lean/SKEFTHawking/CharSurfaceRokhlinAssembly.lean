@@ -1,20 +1,20 @@
 /-
 # Phase 5q.H (E2 · the general-M assembly wire) — connecting the CharSurface tower's minimal
-geometric leaves to `SmoothSpinManifold4.topo` (`2 ∣ σ/8`), the impact-11 Rokhlin node
+geometric leaves to `EvenUnimodularFormWithTwoDvd.topo` (`2 ∣ σ/8`), the impact-11 Rokhlin node
 
 The CharSurface tower (`CharSurfaceBounding` → `CharSurfaceMembrane` → `CharSurfaceNormalShadow` →
 `CharSurfaceRealization`) EXACTLY decomposed the null-bordant Guillou–Marin leg `GMrelation 0 0 C.Q`
 into a minimal set of honest geometric leaves, and `GMRokhlinDischarge` reduced
-`SmoothSpinManifold4.topo` (a bare divisibility posit) to the [FK] congruence `GMrelation σ 0 Q` plus `β(Q) = 0`
+`EvenUnimodularFormWithTwoDvd.topo` (a bare divisibility posit) to the [FK] congruence `GMrelation σ 0 Q` plus `β(Q) = 0`
 (`sixteen_dvd_sig_of_gm_metabolic`). But the two halves were NOT wired: nothing composed the tower's
-finest leaves with the `SmoothSpinManifold4`-level discharge, so `topo` never actually consumed the
+finest leaves with the `EvenUnimodularFormWithTwoDvd`-level discharge, so `topo` never actually consumed the
 decomposition. **This module is that wire.**
 
 It provides the general-M assembly: given a smooth spin 4-manifold `M` presented with a bounded
 characteristic-surface datum (`PinCharSurface` + `Bounding`), the single M-specific input — the
 Freedman–Kirby / Guillou–Marin congruence `GMrelation M.sig 0 C.Q` (the [FK] node, irreducibly
 geometric per `RokhlinArfNoGo`: the lattice cannot see it, E₈ has `σ/8 = 1`) — together with the
-tower's finest kernel-pure-composable geometric leaves discharges `SmoothSpinManifold4.topo`:
+tower's finest kernel-pure-composable geometric leaves discharges `EvenUnimodularFormWithTwoDvd.topo`:
 
 * `sixteen_dvd_sig_of_gm_taylorKernel` — the base wire: [FK] + Taylor Thm 1.1 (`TaylorKernelVanishing`)
   + half-lives-half-dies (`KernelHalfLivesHalfDies`) ⟹ `16 ∣ σ`, through
@@ -27,7 +27,7 @@ tower's finest kernel-pure-composable geometric leaves discharges `SmoothSpinMan
   `MembraneSpinKill`, the Lagrangian package), so the whole non-[FK] residue is exactly the tower's
   pin-free classical-topology leaves plus the ONE pin⁻ atom.
 * `topo_of_bounded_charSurface` / `rokhlin_of_bounded_charSurface` — the headline: the same leaves
-  discharge `SmoothSpinManifold4.topo` (`2 ∣ latticeSig form / 8`) and hence `16 ∣ latticeSig form`,
+  discharge `EvenUnimodularFormWithTwoDvd.topo` (`2 ∣ latticeSig form / 8`) and hence `16 ∣ latticeSig form`,
   routing the concrete Rokhlin conclusion through the decomposed geometry rather than the bare
   `topo` posit. This is the general-M `hdvd`/N2 input the `SpinSigmaRoute` σ-route consumes: `hdvd`
   is exactly `∀ p, 16 ∣ latticeSig (form p)`, one `rokhlin_of_bounded_charSurface` per manifold.
@@ -69,7 +69,7 @@ for a manifold of signature `σ`, together with Taylor Theorem 1.1 (`TaylorKerne
 the metabolizer) and half-lives-half-dies (`KernelHalfLivesHalfDies`: the metabolizer is Lagrangian),
 gives `16 ∣ σ`. The metabolic theorem forces `β(C.Q) = 0` from the two frozen Props, and the [FK]
 congruence then reads `σ ≡ 2·β = 0 (mod 16)`. This is the missing composition of the CharSurface
-tower's frozen bounding statements with the `SmoothSpinManifold4`-level Rokhlin discharge. -/
+tower's frozen bounding statements with the `EvenUnimodularFormWithTwoDvd`-level Rokhlin discharge. -/
 theorem sixteen_dvd_sig_of_gm_taylorKernel (b : C.Bounding J) {σ : ℤ}
     (hgm : GMrelation σ 0 C.Q) (hq : b.TaylorKernelVanishing) (hmax : b.KernelHalfLivesHalfDies) :
     (16 : ℤ) ∣ σ :=
@@ -113,16 +113,16 @@ theorem sixteen_dvd_sig_of_gm_realization (b : C.Bounding J) {σ : ℤ}
   sixteen_dvd_sig_of_gm_membranes b hgm
     (membraneRealizes_of_kernelClassesEmbedded b h1 h2) hspin hlag.1 hlag.2
 
-/-! ## The headline: discharging `SmoothSpinManifold4.topo` through the decomposed geometry -/
+/-! ## The headline: discharging `EvenUnimodularFormWithTwoDvd.topo` through the decomposed geometry -/
 
-/-- **`SmoothSpinManifold4.topo` from a bounded characteristic surface** (PROVED): for a smooth spin
+/-- **`EvenUnimodularFormWithTwoDvd.topo` from a bounded characteristic surface** (PROVED): for a smooth spin
 4-manifold `M`, the [FK] congruence `GMrelation M.sig 0 C.Q` for a bounded characteristic surface plus
 the tower's finest geometric leaves discharge the tracked topological factor `2 ∣ σ/8`. This routes
 `topo` (the impact-11 Rokhlin node `hyp:rokhlin_sigma_mod_16`) through the CharSurface tower's
 decomposition rather than the bare posit — the general-M assembly point the tower was building
 toward. The residual is EXACTLY the [FK] congruence (the M-specific, irreducibly-geometric input) plus
 the tower's pin-free/pin⁻ leaves. -/
-theorem topo_of_bounded_charSurface (M : SmoothSpinManifold4) (b : C.Bounding J)
+theorem topo_of_bounded_charSurface (M : EvenUnimodularFormWithTwoDvd) (b : C.Bounding J)
     (hgm : GMrelation M.sig 0 C.Q) (h1 : b.KernelClassesEmbedded) (h2 : b.KernelCirclesBound)
     (hspin : b.MembraneSpinKill) (hlag : b.KernelLagrangianForB) :
     (2 : ℤ) ∣ latticeSig M.form / 8 :=
@@ -130,10 +130,10 @@ theorem topo_of_bounded_charSurface (M : SmoothSpinManifold4) (b : C.Bounding J)
 
 /-- **`16 ∣ latticeSig form` from a bounded characteristic surface** (PROVED): the concrete Rokhlin
 conclusion for `M`, obtained by feeding the discharged `topo` back through
-`SmoothSpinManifold4.rokhlin`. This is the general-M `16 ∣ σ` in the exact shape the `SpinSigmaRoute`
+`EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`. This is the general-M `16 ∣ σ` in the exact shape the `SpinSigmaRoute`
 σ-route consumes as its `hdvd` binder: `hdvd = ∀ p, 16 ∣ latticeSig (form p)`, one instance per
 structured spin manifold presented with a bounded characteristic surface. -/
-theorem rokhlin_of_bounded_charSurface (M : SmoothSpinManifold4) (b : C.Bounding J)
+theorem rokhlin_of_bounded_charSurface (M : EvenUnimodularFormWithTwoDvd) (b : C.Bounding J)
     (hgm : GMrelation M.sig 0 C.Q) (h1 : b.KernelClassesEmbedded) (h2 : b.KernelCirclesBound)
     (hspin : b.MembraneSpinKill) (hlag : b.KernelLagrangianForB) :
     (16 : ℤ) ∣ latticeSig M.form :=
