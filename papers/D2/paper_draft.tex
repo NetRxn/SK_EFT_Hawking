@@ -43,10 +43,7 @@
 %% Bundle: D2 (tier 1, target PRD | JHEP)
 %% Source manifest: papers/D2/source_manifest.md
 %% Change log: papers/D2/change_log.md
-%% Stage-10 full redraft 2026-08-15. The superseded draft's spine — "the
-%% generation count N_f = 3 is forced through two completely independent
-%% algebraic chains" — is arithmetically false and is not reproduced here; see
-%% papers/AutomatedReviews/2026-08-15-d2-stage10-redraft/D2.md.
+%% The two constraints are not independent derivations of N_f = 3.
 
 \begin{document}
 
@@ -660,11 +657,8 @@ from having two arguments; there is one condition, reached twice.
 \subsection{Why the two spectra do not yield a modulus-forty-eight constraint}
 
 Combining the $\mathbb{Z}_{16}$ condition $16 \mid N_f$ and the framing
-condition $3 \mid N_f$ into $N_f \in 48\mathbb{Z}$ is invalid for two
-reasons. Neither this cross-spectrum inference nor its physical
-interpretation follows from \texttt{RokhlinBridge.constraints\_without\_nu\_R}.
-
-First, the two conditions being composed belong to different spectra.
+condition $3 \mid N_f$ into $N_f \in 48\mathbb{Z}$ is invalid, because
+the two conditions belong to different spectra.
 $3 \mid N_f$ comes from $c_{-} = 8 N_f$, which presupposes
 \emph{sixteen} components per generation; $16 \mid N_f$ comes from the
 $\mathbb{Z}_{16}$ residue at \emph{fifteen}. One cannot take
@@ -673,9 +667,11 @@ consistently at fifteen components, as above, the framing constraint
 gives $16 \mid N_f$ and not $3 \mid N_f$, and the correct modulus is
 sixteen, not forty-eight. Either constraint separately excludes $N_f=3$.
 
-Second, \texttt{constraints\_without\_nu\_R} has the complete statement
-$\operatorname{lcm}(16,3) = 48$. It is a fact about two numerals. It
-forces nothing about $N_f$, and no theorem in the library does.
+The library does not support the inference either.
+\texttt{RokhlinBridge.constraints\_without\_nu\_R} has the complete
+statement $\operatorname{lcm}(16,3) = 48$. It is a fact about two numerals
+and says nothing about $N_f$; no theorem in the library derives
+$48 \mid N_f$.
 
 \subsection{What the exclusion is, and whose it is}
 
@@ -897,10 +893,13 @@ doing so.
 
 The chirality-wall program rests on one genuinely open hypothesis: that a
 $4{+}1$d SPT slab admits a gapped interface trivialisation exactly when
-its bulk anomaly cancels. In the library this is the tracked
-\texttt{Prop} \texttt{TPFConjecture} in \texttt{SPTClassification},
-consumed by downstream theorems as an
-explicit hypothesis parameter.
+its bulk anomaly cancels. The tracked \texttt{Prop}
+\texttt{TPFConjecture} in \texttt{SPTClassification} stands in for the
+forward direction of this statement, and downstream theorems take it as
+an explicit hypothesis. It is a placeholder for the conjecture and not a
+formalisation of it: locality, symmetry and uniqueness of the ground
+state are unconstrained propositions in its record types, tied to no
+Hamiltonian. The physical conjecture remains open.
 
 Supporting evidence exists in lower dimensions.
 Fidkowski and Kitaev~\cite{FidkowskiKitaev2010} show that the free-fermion
@@ -1015,8 +1014,8 @@ sixteen, and $c_- = \nu/2$ retains information beyond that residue.
 arithmetic stated in item 4; it does not classify full physical phases.
 We cite it accordingly and retain
 \cite{Kitaev2009} only for the free-fermion periodic table itself.
-% Source checked against arXiv:cond-mat/0506438v3 (1 January 2008), Sec. 9 and
-% its closing remarks; publication metadata is Ann. Phys. 321 (2006).
+% Source checked against arXiv:cond-mat/0506438v3 (1 January 2008), Secs. 9
+% and 10; publication metadata is Ann. Phys. 321 (2006).
 
 \paragraph{On the enumeration theorems.}
 The library ships \texttt{RokhlinBridge.sixteen\_convergence\_full} and
@@ -1147,14 +1146,15 @@ where the overclaim is durable.
 
 \begin{itemize}
 \item \texttt{ChangeOfRings.hom\_tensor\_adjunction\_dim}. Statement:
-$\forall\,\mathrm{rank} \in \mathbb{N},\ \mathrm{rank} = \mathrm{rank}$,
-by \texttt{rfl}. It is registered as substantively discharging
+$\operatorname{Hom}_A(A^{\mathrm{rank}}, \mathbb{F}_2)$ has
+$\mathbb{F}_2$-dimension $\mathrm{rank}$. This counts homomorphisms from a
+free module; it is not an isomorphism of $\mathrm{Ext}$ groups. It is registered as substantively discharging
 hypothesis H2, the $A(1) \to A$ change-of-rings adjunction. The Lean
 module's own docstring states that H2 is \textbf{open} and that all four
 tracked hypotheses remain, and it carries a companion declaration
 explicitly renamed \texttt{h2\_discharged\_TODO : True} so that the name
 could not be misread. All four tracked hypotheses H1--H4 remain;
-in particular, \textbf{H2 is open} and is not discharged by this identity.
+in particular, \textbf{H2 is open} and is not discharged by this count.
 \item \texttt{Z16AnomalyComputation.hidden\_sector\_required}. Statement:
 every nonzero element of $\mathbb{Z}/16$ has a nonzero additive inverse.
 Registered as a statement about Standard-Model field content.
@@ -1314,9 +1314,10 @@ suite reports, for every draft, any numerical value written inline in
 prose rather than sourced from a generated table; that report is the
 authority on this manuscript's numerical provenance.
 
-Four sources cited in Section~\ref{sec:signatures} are not held in full
-text in the project's primary-source cache. Every claim resting on them is marked with a
-\texttt{\% TODO} comment at its point of use in the manuscript source,
+Five sources cited in Section~\ref{sec:signatures}, and the
+Atiyah--Singer index parity used there without a citation, are not held in
+full text in the project's primary-source cache. Every claim resting on
+them is marked with a \texttt{\% TODO} comment at its point of use in the manuscript source,
 recording that the attribution is stated from the source's standard
 formulation and is unverified against the original. Those markers are
 deliberate and are not to be removed by a later pass that has not
@@ -1402,12 +1403,8 @@ L.~Fidkowski and A.~Kitaev,
 \emph{The effects of interactions on the topological classification of
 free fermion systems},
 Phys.~Rev.~B \textbf{81}, 134509 (2010), arXiv:0904.2197.
-%% [2026-08-15 correction: this entry previously read "Topological phases of
-%%  fermions in one dimension, PRB 83, 075103 (2011), arXiv:1008.4138", which
-%%  is a DIFFERENT paper by the same two authors. The paper held at
-%%  primary_source_path, and the one CITATION_REGISTRY['FidkowskiKitaev2010']
-%%  describes, is arXiv:0904.2197 -- the Z -> Z_8 result. Verified against
-%%  the cached PDF's title page.]
+%% Checked against the title page of the held PDF. Not arXiv:1008.4138, a
+%% different paper by the same authors.
 
 \bibitem{Witten1982}
 E.~Witten,
