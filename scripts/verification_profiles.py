@@ -57,7 +57,7 @@ _INPUTS = {
     "slots": (
         "scripts/slotctl.py", "scripts/lean_slots/*", "scripts/setup_lean_worktree_slots.sh",
         "config/lean-slots*.json", ".codex/*", "AGENTS.md", "tests/test_lean_slots.py",
-        "tests/test_codex_lean_slot_policy.py",
+        "tests/test_codex_lean_slot_policy.py", "tests/test_public_primary_guard.py",
     ),
     "architecture": ("docs/architecture/*", "docs/adrs/*"),
 }
@@ -78,7 +78,8 @@ _TESTS = {
                  "tests/test_flags_ratchet_seam.py", "tests/test_native_decide_ratchet.py",
                  "tests/test_d5_bundles_readiness.py::TestTheOpenRequiredPopulationRatchets"),
     "plugin": (PLUGIN_TESTS, "tests/test_plugin_lifecycle.py", "tests/test_plugin_prompt_code_refs.py"),
-    "slots": ("tests/test_lean_slots.py", "tests/test_codex_lean_slot_policy.py"),
+    "slots": ("tests/test_lean_slots.py", "tests/test_codex_lean_slot_policy.py",
+              "tests/test_public_primary_guard.py"),
     "architecture": ("tests/test_architecture_claims.py", "tests/test_architecture_inventory.py"),
 }
 _CHECKS = {

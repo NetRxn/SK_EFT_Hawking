@@ -46,14 +46,16 @@ def require_primary() -> None:
     for value in (args.inventory, os.environ.get("LEAN_SLOT_CONFIG")):
         if value and Path(value).expanduser().resolve() != inventory:
             raise ValueError(f"inventory {value} does not belong to {REPO_ROOT}")
+    # A shell prepared by `session env` for the primary must not direct a build elsewhere
+    # into the primary's epochs.
+    state = os.environ.get("LEAN_SLOT_STATE_DIR")
+    if state and Path(state).expanduser().resolve() != (REPO_ROOT.parent / ".lean-slots").resolve():
+        raise ValueError(f"state directory {state} does not belong to {REPO_ROOT}")
     if args.command == "build":
         return
-    primary = registry / name / REPO_ROOT.name
+    primary = registry / name / "SK_EFT_Hawking"
     if REPO_ROOT != primary.resolve():
         raise ValueError(f"refusing {args.command} from {REPO_ROOT}; use {primary}")
-    state = os.environ.get("LEAN_SLOT_STATE_DIR")
-    if state and Path(state).expanduser().resolve() != (primary.parent / ".lean-slots").resolve():
-        raise ValueError(f"state directory {state} does not belong to {primary}")
 
 
 if __name__ == "__main__":

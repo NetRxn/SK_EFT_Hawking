@@ -30,9 +30,9 @@ INSPECTIONS = [
 ]
 
 
-def checkout(parent: Path) -> Path:
+def checkout(parent: Path, name: str = "SK_EFT_Hawking") -> Path:
     """Copy the real entry point and parser; replace only the controller call."""
-    repo = parent / "Substrate"
+    repo = parent / name
     (repo / "scripts").mkdir(parents=True)
     shutil.copyfile(ROOT / "scripts/slotctl.py", repo / "scripts/slotctl.py")
     shutil.copytree(ROOT / "scripts/lean_slots", repo / "scripts/lean_slots",
@@ -93,7 +93,8 @@ def test_selected_primary_on_the_wrong_version_is_refused(managed):
     invoke(selected, ("supervisor", "start"), allowed=False)
 
 
-@pytest.mark.parametrize("text", [None, "{", "{}", "null", '{"coordinator": "..", "toolchain": "x"}'])
+@pytest.mark.parametrize("text", [None, "{", "{}", "null", json.dumps({"coordinator": "..", "toolchain": PIN}),
+                                  json.dumps({"coordinator": f"x/{SELECTED}", "toolchain": PIN})])
 def test_missing_or_invalid_selection_blocks_every_checkout(managed, text):
     ordinary, selected, marker = managed
     marker.unlink() if text is None else marker.write_text(text)
@@ -108,7 +109,31 @@ def test_foreign_inventory_and_state_are_refused(managed):
     start = ("supervisor", "start")
     invoke(selected, ("--inventory", foreign, *start), allowed=False)
     invoke(selected, start, allowed=False, env={"LEAN_SLOT_CONFIG": foreign})
+    invoke(ordinary, ("build",), allowed=False,
+           env={"LEAN_SLOT_CONFIG": str(selected / "config/lean-slots.public.json")})
+    state = str(selected.parent / ".lean-slots")
+    invoke(ordinary, ("build",), allowed=False, env={"LEAN_SLOT_STATE_DIR": state})
     invoke(selected, start, allowed=False, env={"LEAN_SLOT_STATE_DIR": str(ordinary)})
+
+
+def test_own_inventory_and_state_are_accepted(managed):
+    _, selected, _ = managed
+    own = str(selected / "config/lean-slots.public.json")
+    env = {"LEAN_SLOT_CONFIG": own, "LEAN_SLOT_STATE_DIR": str(selected.parent / ".lean-slots")}
+    # The supervisor starts every front door in exactly this form.
+    invoke(selected, ("--inventory", own, "_proxy", *SLOT), allowed=True, env=env)
+
+
+def test_another_clone_beside_the_primary_is_refused(managed):
+    _, selected, _ = managed
+    copy = checkout(selected.parent, "SK_EFT_Hawking-copy")
+    invoke(copy, ("supervisor", "start"), allowed=False)
+
+
+def test_dangling_registry_link_does_not_disable_the_guard(tmp_path):
+    repo = checkout(tmp_path)
+    (tmp_path / ".lean-coordinators").symlink_to(tmp_path / "missing")
+    invoke(repo, ("supervisor", "start"), allowed=False)
 
 
 @pytest.mark.parametrize("args", [*MUTATIONS, ("build",)])

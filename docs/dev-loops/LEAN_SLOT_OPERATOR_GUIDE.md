@@ -112,8 +112,8 @@ server, and the semaphore caps that at three.
 ## One-time activation
 
 From the primary `SK_EFT_Hawking` checkout — **always the primary**, never a worktree.
-`slotctl` resolves its inventory, state root and lease directory from the current working
-directory, so running it inside a slot addresses a different control plane and reports every
+`slotctl` resolves its inventory, state root and lease directory from the checkout that holds the
+script, so running a slot's copy addresses a different control plane and reports every
 slot `FREE`.
 
 In a managed workspace (a parent folder contains `.lean-coordinators/`), the primary is the
@@ -123,11 +123,16 @@ checkout named by `.lean-coordinators/public-primary.json`:
 {"coordinator": "<folder under .lean-coordinators>", "toolchain": "<lean-toolchain text>"}
 ```
 
-`slotctl` refuses slot, supervisor, client-configuration and session commands from any other checkout, and from the primary
-when its `lean-toolchain` differs from that file. `build` runs from any checkout on the
-selected version, so merge-gate clones keep working. `status`, `doctor`,
-`dispatch-check`, `supervisor status` and `supervisor stop` work everywhere. If the file is missing or invalid, changes are refused in every checkout of that
-workspace. Update the file in the same step as a toolchain bump or a move to a new primary.
+From any other checkout, or from the primary when its `lean-toolchain` differs from that file,
+`slotctl` refuses every command that changes slots, supervisors, sessions, client configuration
+or dispatches a worker. An inventory or state directory that belongs to another checkout is
+refused too. `build` runs from any checkout on the selected version, so merge-gate clones keep
+working. `status`, `doctor`, `dispatch-check`, `supervisor status` and `supervisor stop` work
+everywhere. If the file is missing or invalid, changes are refused in every checkout of that
+workspace.
+
+For a toolchain change, wait until every slot is released, set the new version in the file, gate
+the candidate, then move the primary to it. The primary accepts no changes in between.
 
 ```bash
 uv run python scripts/slotctl.py config render --scope both          # Codex
@@ -157,7 +162,7 @@ Bearer authentication is banked for a future shared-user deployment. To use it, 
 launching shell. Token rotation is invalid in trusted-local mode and must never occur while
 leases are active.
 
-Changing `server.client_auth` — **or editing anything under `scripts/lean_slots/`** — requires
+Changing `server.client_auth` — **or editing `scripts/slotctl.py` or anything under `scripts/lean_slots/`** — requires
 a front-door restart so the proxies load the new code: `supervisor stop`, then
 `supervisor start`. The supervisor fingerprints the loaded proxy implementation and inventory,
 so a plain `supervisor start` fails closed rather than silently reusing stale policy.
