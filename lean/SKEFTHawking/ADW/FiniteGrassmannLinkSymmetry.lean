@@ -13,17 +13,19 @@ integrand that is odd under such a flip integrates to zero.
   multiplied by any cofactor the flip fixes, has zero Berezin–Haar integral.
 * `even_use_rule`: with the flip of one link, a product of coframe parts integrates to zero
   unless every link is used an even number of times.
-* `line_rule`: a product of coframes with an odd number of coframes on one axis line
-  integrates to zero.
+* `line_rule`: a product of coframes with an odd number of coframes of axis `μ₀` on one
+  lattice line along `μ₀` integrates to zero.
 * `plaquetteClosed_flip`: the sign of the closed curvature word under an arbitrary flip is the
   product of the signs of its four edges. The flip of every link of one axis in one layer
   fixes both curvature words (`plaquetteClosed_flip_layer`, `plaquettePrinted_flip_layer`),
-  so `layer_rule` holds with any function of the closed words as cofactor. The flips of a
-  single link and of a line negate the closed word based there
+  so `layer_rule` holds with any function of the closed words as cofactor. For
+  `k ≠ l` and extent above one along `l`, the flip of the link `(x, k)` and the flip of the
+  `k`-line through `x` negate the closed word at `x` in the plane `(k, l)`
   (`plaquetteClosed_flip_link`, `plaquetteClosed_flip_line`), so the even-use and line rules
   are statements about words of coframes without a curvature insertion.
 * `word_integrable`, `coframe_word_integrable`, `flip_rule_integrable`: the integrands are
-  continuous on the compact link space (for `flip_rule`, when the cofactor is), so the
+  continuous on the compact link space (for `flip_rule` and `layer_rule`, when the cofactor
+  is), so the
   vanishing is not the convention for non-integrable functions.
 * `coframe_gauge`: under site rotations of the fermions and `U(x, μ) ↦ g(x+μ) U(x, μ) g(x)⁻¹`
   the coframe at `x` is mapped to a real combination of the coframes at `x`, with
@@ -31,7 +33,8 @@ integrand that is odd under such a flip integrates to zero.
   is a rotation is not stated.
 * `plaquetteClosed_gauge`: the closed word transforms by conjugation with `g x` under the same
   link action. `plaquettePrinted_not_gauge_covariant` gives a site rotation and a link field
-  for which the printed word is not a conjugate by any frame. The printed word is the closed
+  for which the rotated printed word is not a conjugate of the original by any `Spin(4)`
+  frame. The printed word is the closed
   loop of the opposite link convention, the one of `LatticeGauge.holonomy_gauge_covariant`.
 
 No partition function, metric correlator or thermodynamic limit is evaluated here.
@@ -540,13 +543,15 @@ theorem bilinear_smul_sum (L : Torus) (y z : Site L) (r : Fin 4 → ℂ)
 
 /-- **The coframe is gauge covariant.** Rotating the fermions and the links by the same site
 frames maps the coframe at `x` to a real combination of the coframes at `x`, with
-coefficients independent of the axis and of the links. -/
-theorem coframe_gauge (L : Torus) (g : Site L → Spin4) (x : Site L) (C : Fin 4) :
-    ∃ r : Fin 4 → ℝ, ∀ (U : Links L) (μ : Fin 4),
-      TipGauge.gauge L g (coframe L (gauge L g U) x μ C) =
-        ∑ D, (r D : ℂ) • coframe L U x μ D := by
-  obtain ⟨r, hr⟩ := rotGamma_expand (g x) C
-  refine ⟨r, fun U μ ↦ ?_⟩
+coefficients that depend only on `g x` and the internal index. -/
+theorem coframe_gauge (a : Spin4) (C : Fin 4) :
+    ∃ r : Fin 4 → ℝ, ∀ (L : Torus) (g : Site L → Spin4) (x : Site L), g x = a →
+      ∀ (U : Links L) (μ : Fin 4),
+        TipGauge.gauge L g (coframe L (gauge L g U) x μ C) =
+          ∑ D, (r D : ℂ) • coframe L U x μ D := by
+  obtain ⟨r, hr⟩ := rotGamma_expand a C
+  refine ⟨r, fun L g x hg U μ ↦ ?_⟩
+  subst hg
   have hc : ∀ (a : Spin4) (X : Matrix (Fin 4) (Fin 4) ℂ), (dirac a)ᴴ * (dirac a * X) = X :=
     fun a X ↦ by rw [← mul_assoc, dirac_conj_mul, one_mul]
   unfold coframe
