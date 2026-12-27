@@ -152,8 +152,8 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.Metamaterial.effectiveMedium_hashinShtrikman_enclosure",
-      "claims": "§5 + Fig.3 — the worked instance at (1, 4, 1/2) gives exactly 2. NAME IS HISTORICAL: the draft states explicitly that neither the Wiener nor the Hashin-Shtrikman family is formalized here and that this theorem entails neither",
+      "name": "SKEFTHawking.Metamaterial.maxwellGarnett_one_four_half_eq_two",
+      "claims": "§5 + Fig.3 — the Maxwell-Garnett formula at (1, 4, 1/2) equals exactly 2. A value, not a bound",
       "declared": "2026-08-07"
     },
     {

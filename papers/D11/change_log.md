@@ -20,9 +20,9 @@ _Initial bookkeeping created 2026-07-30T21:52:22Z by `scripts/bundle_source_mani
 - Admissibility: at `m = 5` the `4 × 4` link data satisfy the FHS admissibility condition and the
   lattice value is still wrong, so that condition on sampled links is not a certificate.
 - Pins moved to Mathlib `fc4f59e5` and PhysLib `75b21373`.
-- Fifteen theorems added to the declared apex set. Bundle counts must be regenerated from a full build.
+- Fifteen theorems added to the declared apex set.
 - Stage-9, Stage-10 and Stage-13 reviews predate this text and must be repeated.
 - Fig. 4 (`d11_fig3_haldane_chern.png`) shows the continuum values beside the `4 × 4` ones; Figs. 2 and 4
   re-rendered.
-- Open before submission: regenerate the module, line and theorem counts after a full build, since the
-  Haldane comparison modules join the import closure.
+- The printed module, line and theorem counts are regenerated from `docs/counts.tex` and include the
+  Haldane comparison modules.

@@ -106,7 +106,7 @@ class TestPTExceptionalPoint:
 
 
 class TestEffectiveMedium:
-    """Lean: effectiveMedium_hashinShtrikman_enclosure,
+    """Lean: maxwellGarnett_one_four_half_eq_two,
     effectiveMedium_constituent_bounds, voigt_sub_reuss_eq,
     maxwellGarnett_host_recovery."""
 

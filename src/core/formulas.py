@@ -12102,7 +12102,7 @@ def maxwell_garnett(eps_host: float, eps_incl: float, fill: float) -> float:
 
     Lean: maxwellGarnett, maxwellGarnett_clausius_mossotti,
           maxwellGarnett_host_recovery, effectiveMedium_constituent_bounds,
-          effectiveMedium_hashinShtrikman_enclosure
+          maxwellGarnett_one_four_half_eq_two
           (MaxwellGarnett.lean, EffectiveMediumBounds.lean)
     """
     num = eps_host * (eps_incl + 2.0 * eps_host + 2.0 * fill * (eps_incl - eps_host))
