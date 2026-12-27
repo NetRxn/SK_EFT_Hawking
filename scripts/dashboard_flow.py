@@ -62,7 +62,8 @@ presentation; this module owns truth. Every expensive input is injectable so a c
 already holds the graph pays for it once:
 
     board = flow_board(gate_nodes=[n for n in graph["nodes"]
-                                   if n["type"] == "ReadinessGate"])
+                                   if n["type"] == "ReadinessGate"],
+                       by_bundle=load_aggregate(graph=graph))
 """
 from __future__ import annotations
 

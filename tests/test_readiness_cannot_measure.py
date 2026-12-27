@@ -219,7 +219,8 @@ class TestSuppliedGraph:
     PAPER = {"id": "paper:X1", "type": "Paper", "meta": {}}
 
     def test_clear_graph_allows_green(self, monkeypatch, tmp_path):
-        row = self._aggregate(monkeypatch, tmp_path, {"nodes": [self.PAPER], "links": []})
+        link = {"source": "paper:X1", "target": "theorem:t", "type": "CITES"}
+        row = self._aggregate(monkeypatch, tmp_path, {"nodes": [self.PAPER], "links": [link]})
         assert row["readiness"] == "GREEN"
 
     def test_blocked_gate_in_the_supplied_graph_withholds_green(self, monkeypatch, tmp_path):
@@ -233,8 +234,9 @@ class TestSuppliedGraph:
 
     @pytest.mark.parametrize("graph", [
         {}, {"nodes": [], "links": []}, {"nodes": [PAPER]},
+        {"nodes": [PAPER], "links": []},
         {"nodes": [{"id": "gate:X1:G", "type": "ReadinessGate"}], "links": []},
-    ], ids=["empty", "no-nodes", "no-links", "no-papers"])
+    ], ids=["empty", "no-nodes", "no-links-key", "empty-links", "no-papers"])
     def test_unusable_graph_is_unverified_not_clear(self, monkeypatch, tmp_path, graph):
         row = self._aggregate(monkeypatch, tmp_path, graph)
         assert row["readiness"] == "YELLOW"

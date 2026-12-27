@@ -478,7 +478,7 @@ def _blocked_p1_gates_by_paper(graph: dict | None = None) -> dict[str, list[str]
         from build_graph import build_graph_json
         if graph is None:
             graph = build_graph_json()
-        if "links" not in graph or not any(n["type"] == "Paper" for n in graph["nodes"]):
+        if not graph.get("links") or not any(n["type"] == "Paper" for n in graph["nodes"]):
             raise ValueError("graph has no links or no Paper nodes")
         out: dict[str, list[str]] = {}
         for r in evaluate_all_gates(graph):

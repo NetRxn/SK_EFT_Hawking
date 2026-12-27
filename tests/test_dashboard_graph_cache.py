@@ -275,7 +275,7 @@ def test_a_flow_request_builds_the_graph_once_and_then_reuses_it():
     import subprocess
     result = subprocess.run(
         [sys.executable, "-B", "-c", _COUNT_FLOW_BUILDS.format(root=str(PROJECT_ROOT))],
-        cwd=PROJECT_ROOT, text=True, capture_output=True)
+        cwd=PROJECT_ROOT, text=True, capture_output=True, timeout=600)
     assert result.returncode == 0, result.stderr[-4000:]
     assert [line for line in result.stdout.splitlines() if line.startswith("BUILDS")] == [
         "BUILDS 1", "BUILDS 0"]
