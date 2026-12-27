@@ -9,7 +9,8 @@ For matrices `B : κ × ι` and `B' : κ' × ι` with `Bᴴ B = B'ᴴ B'` and an
 
 although the two matrices may have different sizes. In particular an isometry `V` (`Vᴴ V = 1`)
 preserves the trace norm, `‖V Y Vᴴ‖₁ = ‖Y‖₁`. This is the tool for comparing stabilized outputs
-across ancilla and output spaces of different dimension.
+across ancilla and output spaces of different dimension. `traceNorm_reindex_equiv` is the special
+case of relabelling the index set.
 
 Proof. `‖Z‖₁` is the sum of square roots of the roots of the characteristic polynomial of `Zᴴ Z`
 (`traceNorm_eq_sqrtRootSum`). For `Z = B Y Bᴴ`, `Zᴴ Z = B · (Yᴴ G Y Bᴴ)` with `G = Bᴴ B`, and
@@ -61,5 +62,13 @@ theorem traceNorm_isometry_conj {V : Matrix κ ι ℂ} (hV : Vᴴ * V = 1) (Y : 
     traceNorm (V * Y * Vᴴ) = traceNorm Y := by
   have h : Vᴴ * V = (1 : Matrix ι ι ℂ)ᴴ * 1 := by rw [hV, Matrix.conjTranspose_one, Matrix.one_mul]
   rw [traceNorm_congruence_congr h Y, Matrix.one_mul, Matrix.conjTranspose_one, Matrix.mul_one]
+
+/-- The trace norm is unchanged by reindexing along an equivalence of index types. -/
+theorem traceNorm_reindex_equiv {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    [DecidableEq κ] (e : κ ≃ ι) (A : Matrix ι ι ℂ) : traceNorm (A.submatrix e e) = traceNorm A := by
+  rw [traceNorm_eq_sqrtRootSum, traceNorm_eq_sqrtRootSum, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv]
+  congr 1
+  exact Matrix.charpoly_reindex e.symm (Aᴴ * A)
 
 end SKEFTHawking.QuantumNetwork

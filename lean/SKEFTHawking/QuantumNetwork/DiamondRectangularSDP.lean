@@ -14,7 +14,10 @@ Kraus operators. Here it is proved for channels `ℂⁿ → ℂᵏ` with any two
 
 For `k = n` the Choi matrix and partial trace here are `choiMatrix` and `ptrace2` by definition
 (`rectChoi_eq_choiMatrix`, `ptraceOut_eq_ptrace2`), so `diamondDist_eq_choiSDP` is the special case
-`diamondDist_eq_choiSDP_of_rect`.
+`diamondDist_eq_choiSDP_of_rect`; `diamondDistGen_eq_choiSDP_of_rect` and
+`primalSDPValue_eq_diamondDist_of_rect` do the same for two Kraus counts and for the primal value.
+These are consistency checks, not independent proofs: the rectangular theorems are derived from the
+square ones.
 
 Method: the square theorem in dimension `n + k` applied to the families `embedKraus A`. Their Choi
 difference is `V C Vᴴ` with `V = E_in ⊗ E_out` an isometry (`choiDiff_embedKraus`), feasible points
@@ -221,16 +224,25 @@ theorem exists_square_reduction [NeZero k] {A₁ : Fin m₁ → Matrix (Fin k) (
   · rw [rectDiamondDist_eq_diamondDistGen_embedKraus, diamondDistGen_eq_pad]
   · rw [krausMap_padKraus, krausMap_padKrausLeft, choiDiff_embedKraus]
 
+/-- A trace-preserving family on a nonzero input space has a nonzero output space. -/
+theorem IsRectKrausChannel.neZero [NeZero n] {A : Fin m → Matrix (Fin k) (Fin n) ℂ}
+    (hA : IsRectKrausChannel A) : NeZero k := by
+  refine ⟨fun hk => ?_⟩
+  subst hk
+  have h := congrFun (congrFun hA 0) 0
+  simp [Matrix.sum_apply] at h
+
 /-! ## The dual program -/
 
 /-- **The dual program is attained and its value is the diamond distance:**
 `rectDiamondDist = min { ‖Tr_out W‖ : W ⪰ 0, W ⪰ J(Φ₁) − J(Φ₂) }` for two channels `ℂⁿ → ℂᵏ`. -/
-theorem isLeast_rectDual [NeZero n] [NeZero k] {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ}
+theorem isLeast_rectDual [NeZero n] {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ}
     {A₂ : Fin m₂ → Matrix (Fin k) (Fin n) ℂ} (hA₁ : IsRectKrausChannel A₁)
     (hA₂ : IsRectKrausChannel A₂) :
     IsLeast {r | ∃ W : Matrix (Fin n × Fin k) (Fin n × Fin k) ℂ, W.PosSemidef ∧
       (W - (rectChoi (rectKrausMap A₁) - rectChoi (rectKrausMap A₂))).PosSemidef ∧
       r = ‖ptraceOut W‖} (rectDiamondDist A₁ A₂) := by
+  have : NeZero k := hA₁.neZero
   have : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
   obtain ⟨K₁, K₂, hK₁, hK₂, hD, hC⟩ := exists_square_reduction hA₁ hA₂
   set C := rectChoi (rectKrausMap A₁) - rectChoi (rectKrausMap A₂) with hCdef
@@ -264,7 +276,7 @@ theorem isLeast_rectDual [NeZero n] [NeZero k] {A₁ : Fin m₁ → Matrix (Fin 
 
 /-- **Semidefinite program for channels `ℂⁿ → ℂᵏ` with Kraus counts `m₁`, `m₂`:**
 `rectDiamondDist Φ₁ Φ₂ = inf { ‖Tr_out W‖ : W ⪰ 0, W ⪰ J(Φ₁) − J(Φ₂) }`. -/
-theorem rectDiamondDist_eq_choiSDP [NeZero n] [NeZero k] {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ}
+theorem rectDiamondDist_eq_choiSDP [NeZero n] {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ}
     {A₂ : Fin m₂ → Matrix (Fin k) (Fin n) ℂ} (hA₁ : IsRectKrausChannel A₁)
     (hA₂ : IsRectKrausChannel A₂) :
     rectDiamondDist A₁ A₂
@@ -279,17 +291,27 @@ theorem diamondDist_eq_choiSDP_of_rect [NeZero n] {K₁ K₂ : Fin m → Matrix 
     diamondDist K₁ K₂ = choiDualValue K₁ K₂ :=
   rectDiamondDist_eq_choiSDP (A₁ := K₁) (A₂ := K₂) hK₁ hK₂
 
+/-- The square theorem `diamondDistGen_eq_choiSDP` for two Kraus counts is the case `k = n`. -/
+theorem diamondDistGen_eq_choiSDP_of_rect [NeZero n] {K₁ : Fin m₁ → Matrix (Fin n) (Fin n) ℂ}
+    {K₂ : Fin m₂ → Matrix (Fin n) (Fin n) ℂ} (hK₁ : IsKrausChannel K₁) (hK₂ : IsKrausChannel K₂) :
+    diamondDistGen K₁ K₂
+      = sInf {r | ∃ W : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, W.PosSemidef ∧
+          (W - (choiMatrix (krausMap K₁) - choiMatrix (krausMap K₂))).PosSemidef ∧
+          r = ‖ptrace2 W‖} :=
+  rectDiamondDist_eq_choiSDP hK₁ hK₂
+
 /-! ## The primal program -/
 
 /-- **The primal program is attained and its value is the diamond distance:**
 `rectDiamondDist = max { Re tr((J(Φ₁) − J(Φ₂)) X) : 0 ⪯ X ⪯ σ ⊗ 1, σ a density operator }`. -/
-theorem isGreatest_rectPrimal [NeZero n] [NeZero k] {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ}
+theorem isGreatest_rectPrimal [NeZero n] {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ}
     {A₂ : Fin m₂ → Matrix (Fin k) (Fin n) ℂ} (hA₁ : IsRectKrausChannel A₁)
     (hA₂ : IsRectKrausChannel A₂) :
     IsGreatest {r | ∃ (X : Matrix (Fin n × Fin k) (Fin n × Fin k) ℂ) (σ : Matrix (Fin n) (Fin n) ℂ),
       X.PosSemidef ∧ IsDensityOperator σ ∧ (σ ⊗ₖ (1 : Matrix (Fin k) (Fin k) ℂ) - X).PosSemidef ∧
       r = ((rectChoi (rectKrausMap A₁) - rectChoi (rectKrausMap A₂)) * X).trace.re}
       (rectDiamondDist A₁ A₂) := by
+  have : NeZero k := hA₁.neZero
   have : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
   obtain ⟨K₁, K₂, hK₁, hK₂, hD, hC⟩ := exists_square_reduction hA₁ hA₂
   set C := rectChoi (rectKrausMap A₁) - rectChoi (rectKrausMap A₂) with hCdef
@@ -355,5 +377,11 @@ theorem isGreatest_rectPrimal [NeZero n] [NeZero k] {A₁ : Fin m₁ → Matrix 
       calc V * C * Vᴴ * (V * X * Vᴴ) = V * C * (Vᴴ * V) * X * Vᴴ := by simp only [Matrix.mul_assoc]
         _ = _ := by rw [embChoi_isometry, Matrix.mul_one]; simp only [Matrix.mul_assoc]
     rw [e, Matrix.trace_mul_comm (V * (C * X)), ← Matrix.mul_assoc, embChoi_isometry, Matrix.one_mul]
+
+/-- The square theorem `primalSDPValue_eq_diamondDist` is the case `k = n`, `m₁ = m₂`. -/
+theorem primalSDPValue_eq_diamondDist_of_rect [NeZero n] {K₁ K₂ : Fin m → Matrix (Fin n) (Fin n) ℂ}
+    (hK₁ : IsKrausChannel K₁) (hK₂ : IsKrausChannel K₂) :
+    primalSDPValue K₁ K₂ = diamondDist K₁ K₂ :=
+  (isGreatest_rectPrimal (A₁ := K₁) (A₂ := K₂) hK₁ hK₂).csSup_eq
 
 end SKEFTHawking.QuantumNetwork

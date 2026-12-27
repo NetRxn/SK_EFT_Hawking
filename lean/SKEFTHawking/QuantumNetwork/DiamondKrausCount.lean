@@ -18,7 +18,9 @@ semidefinite-program value and attainment on a pure input.
 * `exists_pure_diamondDistGen_eq` : it is attained on a pure input.
 * `exists_primalSDP_optimum` : the primal program `sup { Re tr(C X) : 0 ⪯ X ⪯ σ ⊗ 1, σ a density }`
   is attained by a feasible pair `(X, σ)`, with value `diamondDist`. The pair is the one built
-  inside `diamondDist_le_primalSDPValue`; here it is stated. Common Kraus count only.
+  inside `diamondDist_le_primalSDPValue`; here it is stated. Common Kraus count only;
+  for counts `m₁`, `m₂` and dimensions `n`, `k` see `isGreatest_rectPrimal`
+  (`DiamondRectangularSDP.lean`).
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.

@@ -11,15 +11,18 @@ stated for one linear map `Φ` from `n × n` to `k × k` matrices that preserves
 * `stabMap Φ ρ` : `(Φ ⊗ id_α)(ρ)`, by blocks.
 * `halfDiamondNorm α Φ` : the supremum of `½ ‖(Φ ⊗ id_α)(ρ)‖₁` over density operators `ρ` on
   `ℂⁿ ⊗ ℂ^α`. For the maps considered here inputs of trace norm at most one, Hermitian or not, do
-  no better (`half_traceNorm_stabMap_le`), so this is half the diamond norm.
+  no better, so this is half the diamond norm in the usual definition
+  (`half_traceNorm_stabMap_le`, `sSup_traceNorm_le_one_eq_halfDiamondNorm`).
 * `exists_channels_of_traceAnnihilating` : such a `Φ` is `c • (Φ₁ − Φ₂)` for two channels and a
-  real `c > 0`. This is the converse of the remark that a difference of channels has both properties.
+  real `c > 0`. Conversely a difference of channels has both properties
+  (`rectKrausMap_conjTranspose`, `trace_rectKrausMap`), and its half norm is `rectDiamondDist`
+  (`halfDiamondNorm_sub`).
 * `isLeast_halfDiamondNorm_dual` : `halfDiamondNorm = min { ‖Tr_out W‖ : W ⪰ 0, W ⪰ J(Φ) }`.
 * `isGreatest_halfDiamondNorm_primal` :
   `halfDiamondNorm = max { Re tr(J(Φ) X) : 0 ⪯ X ⪯ σ ⊗ 1, σ a density }`.
 * `exists_pure_halfDiamondNorm_eq`, `halfDiamondNorm_eq_of_card_le` : a pure input attains it, and
   every ancilla of dimension at least `n` gives the same value.
-* `halfDiamondNorm_id_ne_dual` : trace annihilation cannot be dropped. For the identity map, which
+* `halfDiamondNorm_id_and_dual` : trace annihilation cannot be dropped. For the identity map, which
   preserves Hermiticity, the supremum is `1/2` and the dual program has value `1`.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
@@ -104,6 +107,25 @@ theorem halfDiamondNorm_sub (A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ)
       = rectDiamondDist A₁ A₂ := by
   rw [halfDiamondNorm_eq_mul zero_le_one (A₁ := A₁) (A₂ := A₂) (fun X => by simp), one_mul,
     ancillaDiamondDist_fin]
+
+/-- **The rectangular distance depends only on the two maps**, not on their Kraus families. -/
+theorem rectDiamondDist_congr {m₁' m₂' : ℕ} {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ}
+    {A₂ : Fin m₂ → Matrix (Fin k) (Fin n) ℂ} {B₁ : Fin m₁' → Matrix (Fin k) (Fin n) ℂ}
+    {B₂ : Fin m₂' → Matrix (Fin k) (Fin n) ℂ} (h₁ : rectKrausMap A₁ = rectKrausMap B₁)
+    (h₂ : rectKrausMap A₂ = rectKrausMap B₂) : rectDiamondDist A₁ A₂ = rectDiamondDist B₁ B₂ := by
+  rw [← halfDiamondNorm_sub, ← halfDiamondNorm_sub, h₁, h₂]
+
+/-- A Kraus map preserves Hermiticity. -/
+theorem rectKrausMap_conjTranspose (A : Fin m → Matrix (Fin k) (Fin n) ℂ)
+    (X : Matrix (Fin n) (Fin n) ℂ) : rectKrausMap A Xᴴ = (rectKrausMap A X)ᴴ := by
+  simp [rectKrausMap, Matrix.conjTranspose_sum, Matrix.mul_assoc]
+
+/-- A channel preserves the trace. -/
+theorem trace_rectKrausMap {A : Fin m → Matrix (Fin k) (Fin n) ℂ} (hA : IsRectKrausChannel A)
+    (X : Matrix (Fin n) (Fin n) ℂ) : (rectKrausMap A X).trace = X.trace := by
+  unfold rectKrausMap
+  rw [Matrix.trace_sum, Finset.sum_congr rfl fun j _ => Matrix.trace_mul_cycle _ _ _,
+    ← Matrix.trace_sum, ← Matrix.sum_mul, hA, Matrix.one_mul]
 
 /-! ## A Hermiticity-preserving, trace-annihilating map is a scaled difference of channels -/
 
@@ -242,14 +264,6 @@ theorem ptraceOut_smul (c : ℂ) (W : Matrix (Fin n × Fin k) (Fin n × Fin k) �
   ext a b
   simp only [ptraceOut, Matrix.smul_apply, Finset.smul_sum]
 
-/-- The trace norm is unchanged by reindexing along an equivalence of index types. -/
-theorem traceNorm_reindex_equiv {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
-    [DecidableEq κ] (e : κ ≃ ι) (A : Matrix ι ι ℂ) : traceNorm (A.submatrix e e) = traceNorm A := by
-  rw [traceNorm_eq_sqrtRootSum, traceNorm_eq_sqrtRootSum, Matrix.conjTranspose_submatrix,
-    Matrix.submatrix_mul_equiv]
-  congr 1
-  exact Matrix.charpoly_reindex e.symm (Aᴴ * A)
-
 /-! ## The programs -/
 
 section Programs
@@ -351,8 +365,7 @@ theorem half_traceNorm_stabMap_le_of_isHermitian {H : Matrix (Fin n × α) (Fin 
   linarith
 
 /-- **Density operators suffice.** For every input `X` on `ℂⁿ ⊗ ℂ^α`, Hermitian or not,
-`½ ‖(Φ ⊗ id)(X)‖₁ ≤ ‖X‖₁ · halfDiamondNorm Φ`. So `halfDiamondNorm Φ` is half the diamond norm of
-`Φ` in the usual definition (supremum over all inputs of trace norm at most one). The proof applies
+`½ ‖(Φ ⊗ id)(X)‖₁ ≤ ‖X‖₁ · halfDiamondNorm Φ`. The proof applies
 the Hermitian case to `[[0, X], [Xᴴ, 0]]` with the doubled ancilla `α ⊕ α`. -/
 theorem half_traceNorm_stabMap_le (X : Matrix (Fin n × α) (Fin n × α) ℂ) :
     1 / 2 * traceNorm (stabMap Φ X) ≤ traceNorm X * halfDiamondNorm (Fin n) Φ := by
@@ -376,11 +389,60 @@ theorem half_traceNorm_stabMap_le (X : Matrix (Fin n × α) (Fin n × α) ℂ) :
     traceNorm_dilate] at h
   linarith
 
+/-- **The usual definition of the diamond norm.** With an ancilla of dimension at least `n`, the
+supremum of `½ ‖(Φ ⊗ id)(X)‖₁` over all `X` with `‖X‖₁ ≤ 1` equals `halfDiamondNorm Φ`. -/
+theorem sSup_traceNorm_le_one_eq_halfDiamondNorm (hα : n ≤ Fintype.card α) :
+    sSup {d | ∃ X : Matrix (Fin n × α) (Fin n × α) ℂ, traceNorm X ≤ 1 ∧
+      d = 1 / 2 * traceNorm (stabMap Φ X)} = halfDiamondNorm (Fin n) Φ := by
+  have h0 : 0 ≤ halfDiamondNorm (Fin n) Φ := Real.sSup_nonneg (by
+    rintro d ⟨ρ, -, rfl⟩; exact mul_nonneg (by norm_num) (traceNorm_nonneg _))
+  have hb : ∀ d ∈ {d | ∃ X : Matrix (Fin n × α) (Fin n × α) ℂ, traceNorm X ≤ 1 ∧
+      d = 1 / 2 * traceNorm (stabMap Φ X)}, d ≤ halfDiamondNorm (Fin n) Φ := by
+    rintro d ⟨X, hX, rfl⟩
+    exact (half_traceNorm_stabMap_le Φ hΦ hΦ0 X).trans (mul_le_of_le_one_left h0 hX)
+  refine le_antisymm (Real.sSup_le hb h0) ?_
+  rw [← halfDiamondNorm_eq_of_card_le (α := α) Φ hΦ hΦ0 hα]
+  refine Real.sSup_le ?_ (Real.sSup_nonneg (by
+    rintro d ⟨ρ, -, rfl⟩; exact mul_nonneg (by norm_num) (traceNorm_nonneg _)))
+  rintro d ⟨ρ, hρ, rfl⟩
+  exact le_csSup ⟨_, hb⟩ ⟨ρ, (traceNorm_density_eq_one hρ).le, rfl⟩
+
 end Programs
+
+/-- **`rectDiamondDist` of two channels is half the diamond norm of their difference** in the usual
+definition, over all inputs of trace norm at most one. -/
+theorem rectDiamondDist_eq_sSup_traceNorm_le_one [NeZero n]
+    {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ} {A₂ : Fin m₂ → Matrix (Fin k) (Fin n) ℂ}
+    (hA₁ : IsRectKrausChannel A₁) (hA₂ : IsRectKrausChannel A₂) :
+    rectDiamondDist A₁ A₂
+      = sSup {d | ∃ X : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, traceNorm X ≤ 1 ∧
+          d = 1 / 2 * traceNorm (stabOut A₁ X - stabOut A₂ X)} := by
+  have : NeZero k := hA₁.neZero
+  let Φ : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin k) (Fin k) ℂ :=
+    { toFun := fun X => rectKrausMap A₁ X - rectKrausMap A₂ X
+      map_add' := fun X Y => by
+        simp only [rectKrausMap, Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]; abel
+      map_smul' := fun c X => by
+        simp only [rectKrausMap, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum, smul_sub,
+          RingHom.id_apply] }
+  have hst : ∀ X : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ,
+      stabMap Φ X = stabOut A₁ X - stabOut A₂ X := fun X => by
+    rw [← stabMap_rectKrausMap, ← stabMap_rectKrausMap]; rfl
+  have h := sSup_traceNorm_le_one_eq_halfDiamondNorm (α := Fin n) Φ
+    (fun X => by
+      change rectKrausMap A₁ Xᴴ - rectKrausMap A₂ Xᴴ = (rectKrausMap A₁ X - rectKrausMap A₂ X)ᴴ
+      rw [rectKrausMap_conjTranspose, rectKrausMap_conjTranspose, Matrix.conjTranspose_sub])
+    (fun X => by
+      change (rectKrausMap A₁ X - rectKrausMap A₂ X).trace = 0
+      rw [Matrix.trace_sub, trace_rectKrausMap hA₁, trace_rectKrausMap hA₂, sub_self])
+    (by rw [Fintype.card_fin])
+  simp only [hst] at h
+  rw [h]
+  exact (halfDiamondNorm_sub A₁ A₂).symm
 
 /-- **Trace annihilation cannot be dropped.** The identity map preserves Hermiticity; its half norm
 is `1/2` and the dual program has value `1`, in every dimension `n ≥ 1`. -/
-theorem halfDiamondNorm_id_ne_dual [NeZero n] :
+theorem halfDiamondNorm_id_and_dual [NeZero n] :
     halfDiamondNorm (Fin n) (LinearMap.id : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] _) = 1 / 2 ∧
       sInf {r | ∃ W : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ, W.PosSemidef ∧
         (W - rectChoi (LinearMap.id : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] _)).PosSemidef ∧

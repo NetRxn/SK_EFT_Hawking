@@ -1,5 +1,6 @@
 import SKEFTHawking.QuantumNetwork.TraceNormCongruence
 import SKEFTHawking.QuantumNetwork.DiamondKrausCount
+import SKEFTHawking.QuantumNetwork.AncillaNecessity
 
 /-!
 # Diamond distance for channels between systems of different dimension, with any ancilla
@@ -10,16 +11,18 @@ dimension `n`. Here the distance is defined for Kraus families `ℂⁿ → ℂ�
 * `stabOut A ρ` : the stabilized output `∑ⱼ (Aⱼ ⊗ 1) ρ (Aⱼ ⊗ 1)ᴴ`, any index types.
 * `rectDiamondDist` : supremum over density operators on `ℂⁿ ⊗ ℂⁿ` of the trace distance of the
   outputs on `ℂᵏ ⊗ ℂⁿ`. For `k = n` it is `diamondDistGen` by definition
-  (`rectDiamondDist_eq_diamondDistGen`). As for `diamondDist`, it is half the diamond norm.
+  (`rectDiamondDist_eq_diamondDistGen`). For two channels it is half the diamond norm of the
+  difference in the usual definition, over all inputs of trace norm at most one
+  (`rectDiamondDist_eq_sSup_traceNorm_le_one`, `DiamondHermitianPreserving.lean`).
 * `ancillaDiamondDist α` : the same with ancilla `ℂ^α`. No finite ancilla does better than `ℂⁿ`
   (`ancillaDiamondDist_le_rectDiamondDist`), and every ancilla of dimension at least `n` gives the
   same value (`ancillaDiamondDist_eq_rectDiamondDist`). A smaller one can give less:
-  `benentiStrini_ancilla_gap`.
+  `ancillaDiamondDist_one_lt_benentiStrini`.
 * `exists_pure_rectDiamondDist_eq` : the supremum is attained on a pure input.
 * `rectDiamondDist_eq_diamondDistGen_embedKraus` : it is the square distance, in dimension
   `n + k`, of the families `embedKraus A`. This carries square theorems to the rectangular case.
 
-None of the statements about the distances needs trace preservation. The ancilla bound is the
+No statement in this file about the distances needs trace preservation. The ancilla bound is the
 Schmidt-decomposition argument in the form: `φ = (1 ⊗ M)|Ω⟩`, and the trace norm of
 `(1 ⊗ M) Y (1 ⊗ M)ᴴ` depends only on `Mᴴ M` (`traceNorm_congruence_congr`), so `M` can be replaced
 by the `n × n` matrix `√(Mᴴ M)`.
@@ -589,5 +592,28 @@ theorem rectDiamondDist_eq_diamondDistGen_embedKraus [NeZero k]
       linarith
     refine (traceDist_stabOut_le A₁ A₂ (hρ.1.mul_mul_conjTranspose_same C)).trans ?_
     exact mul_le_of_le_one_left (ancillaDiamondDist_nonneg (α := Fin n) A₁ A₂) hle
+
+/-- **A smaller ancilla can give less.** For the pair of Benenti and Strini a one-dimensional
+ancilla (that is, none) gives strictly less than the ancilla of the input dimension. -/
+theorem ancillaDiamondDist_one_lt_benentiStrini :
+    ancillaDiamondDist (Fin 1) (pauliKraus benentiStriniP) (pauliKraus benentiStriniQ)
+      < rectDiamondDist (pauliKraus benentiStriniP) (pauliKraus benentiStriniQ) := by
+  have h1 : rectDiamondDist (pauliKraus benentiStriniP) (pauliKraus benentiStriniQ) = 1 :=
+    diamondDist_benentiStrini
+  rw [h1]
+  refine lt_of_le_of_lt (b := 3 / 4) (Real.sSup_le ?_ (by norm_num)) (by norm_num)
+  rintro d ⟨ρ, hρ, rfl⟩
+  let e : Fin 2 ≃ Fin 2 × Fin 1 := (Equiv.prodUnique (Fin 2) (Fin 1)).symm
+  have hσ : IsDensityOperator (ρ.submatrix e e) := ⟨hρ.1.submatrix _, by
+    rw [← hρ.2]; simp [Matrix.trace, Fintype.sum_prod_type, e]⟩
+  have hs : ∀ {m} (A : Fin m → Matrix (Fin 2) (Fin 2) ℂ),
+      krausMap A (ρ.submatrix e e) = (stabOut A ρ).submatrix e e := fun A => by
+    ext i j
+    simp [krausMap, stabOut, Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_prod_type, e]
+  have h := traceDist_benentiStrini_le hσ
+  unfold traceDist at h ⊢
+  rw [hs, hs] at h
+  rw [← traceNorm_reindex_equiv e]
+  exact h
 
 end SKEFTHawking.QuantumNetwork
