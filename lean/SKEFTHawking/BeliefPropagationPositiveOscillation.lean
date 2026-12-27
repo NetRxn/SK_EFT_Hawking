@@ -18,6 +18,16 @@ fixed point.
 
 The statement concerns this model and this start. It does not say that every
 start oscillates, and damping or a sequential schedule is not considered.
+
+The model is a known case. It is the fully connected Ising model on four spins
+with uniform coupling `J = log (2/7) / 2` and no field, so `|tanh J| = 5/9`.
+Mooij and Kappen, *Sufficient conditions for convergence of the sum-product
+algorithm* (arXiv:cs/0504030, Sec. VI-A and Fig. 4), report that parallel belief
+propagation does not converge in the antiferromagnetic region where the Gibbs
+measure on the computation tree is not unique. At zero field that region is
+`|tanh J| > 1/2`. They credit the result to N. Taga and S. Mase, IEICE Trans.
+Fundamentals E89-A, 575 (2006), which was not consulted here. What this module
+adds is an explicit rational orbit checked in Lean.
 -/
 
 namespace SKEFTHawking.BeliefPropagation.PositiveOscillation
