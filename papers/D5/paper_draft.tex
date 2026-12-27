@@ -39,11 +39,12 @@ consolidated. The analysis yields five results:
 charge $+3 \bmod 16$, with Wang's topological order (T-0) and three
 sterile Weyl fermions (S-0) as the minimal anomaly-canceling solutions;
 (ii)~a tetrad-determinant equilibrium cancels the vacuum energy of empty
-Minkowski space but does not predict the observed dark-energy density,
-since the de~Sitter temperature $H/\pi$ is more than $10^{30}$ times
+Minkowski space and does not predict the observed dark-energy density,
+and the de~Sitter temperature $H/\pi$ is more than $10^{30}$ times
 smaller than the observed scale; (iii)~the Klinkhamer--Volovik
-oscillating vacuum expands like matter at equilibrium, so a DESI~DR2
-test needs its own fit; (iv)~big-bang-nucleosynthesis
+oscillating vacuum expands like matter at its equilibrium chemical
+potential, in conflict with the observed acceleration, and has not been
+fitted to DESI~DR2; (iv)~big-bang-nucleosynthesis
 (BBN) classification of Phase~5x DM candidates establishes
 $\mu \gtrsim \SI{}{\mega\electronvolt}$ at $T \approx \SI{1}{\mega\electronvolt}$
 as the necessary sufficiency condition for the fracton p-wave dipole
@@ -213,8 +214,12 @@ Ref.~\cite{Volovik2021CombinedLorentz}, stationarity gives zero vacuum
 energy in matter-free Minkowski equilibrium when the matter action and
 the gravitational coupling do not depend on the tetrad determinant. Related
 thermodynamic arguments reach the same cancellation~\cite{Volovik2006,KV2008}.
-These arguments address why the vacuum energy is not large. They do not
-supply a nonzero present density.
+These arguments address why the vacuum energy is not large.
+Refs.~\cite{Volovik2006,KV2008} also argue that perturbations such as
+matter induce a small nonzero vacuum energy. They compute it for static or
+nongravitating matter, and Ref.~\cite{Volovik2006} estimates its order of
+magnitude for the expanding universe. None of these works predicts the
+value of the present density.
 
 For an expanding universe, Ref.~\cite{Volovik2024DeSitterThermodynamics}
 assigns the vacuum the local temperature $T_{\rm dS}=H/\pi$, twice the
@@ -234,10 +239,10 @@ equal to this density at all positive expansion rates
 (\texttt{not\_exists\_quartic\_vacuum\_law}).
 
 The temperature itself lies far below the observed scale. A Hubble
-constant of $67.4$~km/s/Mpc corresponds to
+constant of $67.4$~km/s/Mpc~\cite{Planck2018} corresponds to
 $H_0\simeq 1.44\times10^{-33}$~eV and
 $T_{\rm dS}\simeq 4.6\times10^{-34}$~eV, whereas the observed density
-gives $\rho_{\rm vac}^{1/4}\simeq 2.3$~meV. The two scales differ by a
+in the same fit gives $\rho_{\rm vac}^{1/4}\simeq 2.2$~meV. The two scales differ by a
 factor of about $5\times10^{30}$, so $T_{\rm dS}^4$ is about $123$ orders
 of magnitude below the observed density. The theorem
 \texttt{scale\_gap} states the gap for intervals of measured inputs: for
@@ -260,7 +265,13 @@ response of field and gravity mimics cold dark matter, with an effective
 $w=0$. The four-form field alone has $w=-1$. The authors leave the
 clustering properties open. They note that this branch gives neither the
 observed acceleration nor the radiation-like expansion needed at
-nucleosynthesis. A small shift of the chemical potential away from
+nucleosynthesis. Their abstract reports that the average vacuum energy
+density, extrapolated to the present age of the Universe, agrees in order
+of magnitude with the observed value. The estimate, their Eq.~(5.16), is
+$\rho_V\sim E_{\rm Planck}^2/t^2$ with the measured age as input. It has
+the same $H^2/G$ scaling as Eq.~(\ref{eq:d5-ds-density}), so it is of the order of the
+critical density at any epoch. The authors state that this $1/t^2$ decay
+contradicts the observed acceleration. A small shift of the chemical potential away from
 equilibrium can lead to a late de~Sitter stage instead. A later
 scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
 $w\approx-1$ on each plateau. Neither paper fixes a pair $(w_0,w_a)$ for
@@ -362,9 +373,7 @@ $G/G_c = 0.5$ (pre-geometric, dashed), $G/G_c = 1.0$ (critical, dotted),
 and $G/G_c = 2.0$ (full tetrad, solid). The full-tetrad branch develops
 a non-trivial minimum at $C/\Lambda \simeq 0.45$, signalling spontaneous
 emergence of the tetrad VEV. Critical-coupling positivity is established
-in Lean by \texttt{ADWMechanism.critical\_coupling\_pos}. In perfect
-Minkowski vacuum the Volovik tetrad-determinant self-tuning absorbs the
-condensate energy to $\Lambda_{\rm eff} = 0$. Lifted from paper17.}
+in Lean by \texttt{ADWMechanism.critical\_coupling\_pos}. Lifted from paper17.}
 \end{figure}
 
 %% ─── End lift from paper17_dark_sector ───
@@ -511,21 +520,17 @@ SN1987A axion bound below the Planck-DM cosmological window).
 \subsection{Combined-mechanism falsifier (mutual-exclusivity)}
 \label{subsec:combined-mechanism-falsifier}
 
-The substrate program's ADW-tetrad-condensation $\rho_{\rm vac}$
-contribution (§\ref{subsec:adw-cc}) and the Zhitnitsky topological
-contribution are both candidates for the observed $\rho_{\rm DE}$. The
-size of the ADW contribution is not computed here, and the following
-conditional theorem does not determine it. The
-Lean theorem \texttt{H\_BothActiveGivesInconsistency} (tracked Prop)
-encodes the mutual-exclusivity falsifier: if both mechanisms are
-simultaneously active and additive without cancellation, the combined
-DE density exceeds $\rho_{\rm DE,obs}$ by at least one order of
-magnitude. The Lean Prop body uses
-\texttt{rho\_DE\_combined > zhitnitskyDE\_eV4 0.1} as the strict
-threshold, with \texttt{linarith} discharge consuming a strict-positivity
-hypothesis on the QCD-topological contribution. This is a Derived
-content theorem (load-bearing under the mutual-exclusivity hypothesis),
-not MCC.
+The Zhitnitsky topological estimate and a $q$-theory vacuum energy are
+separate candidate contributions to $\rho_{\rm DE}$. At
+$\Lambda_{\rm QCD}=0.1$~GeV the topological estimate is
+$6.7\times10^{-9}$~eV$^4$, already about $240$ times the observed
+$2.8\times10^{-11}$~eV$^4$. Any positive contribution that adds to it
+without cancellation makes the excess larger. The Lean theorem
+\texttt{combined\_zhitnitsky\_qtheory\_exceeds\_observation} proves this
+additive step for a positive $q$-theory term. Its threshold, in the
+predicate \texttt{H\_BothActiveGivesInconsistency}, is the topological
+estimate itself and not the observed density. The theorem does not
+determine the size of the $q$-theory term.
 
 \subsection{Substrate-silent on $\bar\theta$ (cross-bridge to paper~43)}
 \label{subsec:substrate-silent-thetabar}
@@ -687,8 +692,8 @@ live in \texttt{MicroscopicCoefficientMatch.lean} +
 and a companion Python pipeline reproduces the natural-parameter scan
 and verdict-band figure (resolved / intermediate / reproduced phases).
 
-\subsection{D5 implication: heat-kernel $a_0$ does not substitute for
-ADW Volovik self-tuning}
+\subsection{D5 implication: heat-kernel $a_0$ does not give the
+observed vacuum density}
 \label{subsec:42b-d5-implication}
 
 The Sakharov--Adler induced Newton-constant calibration
@@ -1430,6 +1435,8 @@ version.
 G.~E.~Volovik, ``Thermodynamics and Decay of de Sitter Vacuum,''
 Symmetry \textbf{16}(6), 763 (2024), arXiv:2312.02292. Equation numbers
 refer to version~16 of the arXiv text.
+
+\bibitem{Planck2018} Planck Collaboration, A\&A \textbf{641}, A6 (2020).
 
 \bibitem{Diakonov2011}
 D.~Diakonov,

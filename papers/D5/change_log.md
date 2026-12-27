@@ -229,9 +229,12 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 
 ## 2026-12-26: Dark-energy magnitude claim withdrawn, DESI wording corrected
 
-- Abstract (ii), §2.2, §5 (combined-mechanism falsifier) and §7 (heat-kernel implication) no longer say that the ADW equilibrium reproduces the size of dark energy. The former text put `rho_vac^(1/4) ~ T_dS ~ meV`. With H_0 = 67.4 km/s/Mpc, T_dS = H_0/pi is 4.6e-34 eV, about 5e30 times below 2.3 meV.
+- Abstract (ii), §2.2, §5 (combined-mechanism falsifier) and §7 (heat-kernel implication) no longer say that the ADW equilibrium reproduces the size of dark energy. The former text put `rho_vac^(1/4) ~ T_dS ~ meV`. With H_0 = 67.4 km/s/Mpc, T_dS = H_0/pi is 4.6e-34 eV, about 5e30 times below the observed 2.2 meV.
 - The cited relation is Eq. (22) of arXiv:2312.02292v16, `rho = 3 pi T^2/(8G)`. It is the Friedmann equation in terms of the temperature and predicts no value. The manuscript now cites the theorems of `DeSitterVacuumScale.lean` for this and for the size of the gap.
 - The 2.9 and 4.4 sigma figures are distances of w_0 = -1 from DESI posteriors. They were presented as a tension with the Klinkhamer-Volovik model, which was never fitted. The draft now states what the 2008 and 2011 papers derive and that a comparison needs its own fit.
 - Bibliography: `Volovik2006` now names the source that is held (Int. J. Mod. Phys. D 15, 1987). `ADW2019` is removed: its DOI belongs to an unrelated paper on accelerated two-level atoms. Four sources are added: `KV2008b`, `KV2011Plateaux`, `Volovik2021CombinedLorentz`, `Volovik2024DeSitterThermodynamics`.
 - The equilibrium, oscillating-vacuum and DESI passages start from the text of pull request 91.
+- §2.2 also reports what the cited works say about a nonzero value: Volovik 2006 and KV 2008 argue for a small induced vacuum energy, and KV 2008b states order-of-magnitude agreement from `rho ~ E_Planck^2/t^2` with the measured age as input. That estimate has the same H^2/G scaling as Eq. (22), and its authors say it contradicts the observed acceleration.
+- §5 (combined-mechanism falsifier) described the Lean threshold as the observed density and the added term as QCD-topological. The threshold in `H_BothActiveGivesInconsistency` is the Zhitnitsky estimate at 0.1 GeV, about 240 times the observed density, and the added term is the q-theory contribution. The text now says this.
+- The figure caption no longer says that self-tuning absorbs the gap-equation condensate energy. No cited source derives that.
 - `stage13_redo_required` stays true. No review stage is claimed as passed.
