@@ -23,31 +23,57 @@ and states what it implies.
   on Schwarzschild: `A₃ β² = 32π⁴/945` for a real scalar and `128π⁴/945` for
   a Dirac spinor. For a sharp cutoff this gives the reduced coefficients
   `γ = 1/1260` per real scalar and `γ = −1/630` per two-component fermion.
+  The proper-time integral of the `A₃` term diverges at large `s`; the
+  coefficient is its cutoff-dependent part.
+* **Normalisation.** These values are for `G Λ² = 12π / N`, that is `α = 1`
+  in the convention of `EvaporationTurnoverNoGo`. For general `α` the
+  coefficient `a` carries `α` through `ζ`, and `γ` is multiplied by `α`,
+  because it is proportional to `G Λ² N`. The multiplier `ρ` in the theorems
+  below then stands for `α` times the regulator spread.
 * **The regulator.** For a weight `w` increasing from 0 to 1, `G` fixes the
   first moment and the `A₃` term carries the inverse moment, so `γ` is
-  multiplied by `ρ = E[u] · E[1/u] ≥ 1` (`spread_ge_one`), the mean taken
-  over the measure `dw`. `ρ = 1` for a sharp cutoff. The sign of `γ` is the
+  multiplied by `ρ = E[u] · E[1/u] ≥ 1`, the mean taken over the measure
+  `dw`. `spread_ge_one` proves the inequality for finitely many scales; the
+  link between `ρ` and `γ` is an input. `ρ = 1` for a sharp cutoff. The sign of `γ` is the
   same for every such weight; its size is bounded only from below.
+
+## The law and the meaning of a turnover
+
+In the reduced variables `x = 2 G M Λ`, `t = 4π T / Λ`, the inputs give the
+one-loop law to this order as `x = massOfTemp a γ t = 1/t − a t − γ t³`, with
+`a = 6ζ`. `massOfTemp` is a definition taken from the inputs. At large
+species number this is the leading order, and no re-expansion in `a` or `γ`
+is made.
+
+A turnover here is a fold of `x` as a function of `t`: a temperature at
+which the mass stops decreasing. For `γ < 0` that is a minimum mass, beyond
+which a second, hotter branch has mass increasing with temperature. It is
+not the maximum of the temperature as a function of the mass studied in
+`EvaporationTurnoverNoGo`. The critical mass is `x = 2`; that
+identification is the one made there and is not restated as a theorem here.
 
 ## Derived here
 
-In the reduced variables `x = 2 G M Λ`, `t = 4π T / Λ`, the one-loop law to
-this order is `x = massOfTemp a γ t = 1/t − a t − γ t³`, with `a = 6ζ`.
-At large species number this is the leading order, and it is exact in `a`
-and `γ`: no re-expansion is involved.
-
-* `γ ≥ 0`: the mass is strictly decreasing in the temperature at every
-  temperature; there is no turnover (`massOfTemp_strictAntiOn_of_nonneg`).
-  This covers scalar-dominated content, for every regulator of the class.
-* `|γ| ≤ 1/3`: every mass `x ≥ 2` is reached exactly once on `0 < t ≤ 1`,
-  where the mass is strictly decreasing in the temperature
-  (`exists_unique_temp`). The hole heats as it loses mass at and above `M_c`.
-  For fermions this holds for regulator spread `ρ ≤ 210`.
-* The contributions of two real scalars and one two-component fermion
+* `a ≥ 0`, `γ ≥ 0`: the mass is strictly decreasing in the temperature at
+  every temperature; there is no turnover
+  (`massOfTemp_strictAntiOn_of_nonneg`). For scalar-dominated content this
+  holds for every multiplier `ρ ≥ 0` (`scalar_dominated_strictAntiOn`).
+* `a ≥ 0`, `|γ| ≤ 1/3`: on `0 < t ≤ 1` the mass is strictly decreasing in
+  the temperature, it has fallen below `x = 2` at `t = 1`, and every mass
+  `x ≥ 2` is reached at exactly one temperature of that range
+  (`exists_unique_temp`). So the branch connected to large mass is monotone
+  and covers every mass at and above `M_c`. Uniqueness is on `0 < t ≤ 1`
+  only: for `γ < 0` the same mass is reached again at `t > 1`. For any mixed
+  scalar and fermion content this holds for `ρ ≤ 210`
+  (`heating_above_critical_of_spread`); `210` is a sufficient bound, not a
+  threshold.
+* The input values for two real scalars and one two-component fermion
   cancel (`cutoffGamma_chiral_multiplet`), as a cubic curvature term must
-  in a supersymmetric multiplet.
-* The size is not regulator independent: a fermion law with `ρ = 1500` is
-  not monotone above `x = 2` (`fermion_broad_regulator_turnover`).
+  in a supersymmetric multiplet. This is a check on the inputs.
+* The size is not regulator independent: for fermion content and
+  `ρ = 1500` every temperature has mass above `x = 2`
+  (`fermion_broad_regulator_minMass`), and the law is not monotone there
+  (`fermion_broad_regulator_turnover`).
 
 ## What this does not show
 
@@ -78,8 +104,8 @@ theorem massOfTemp_sub {a γ s t : ℝ} (hs : 0 < s) (ht : 0 < t) :
   field_simp
   ring
 
-/-- **No turnover for `γ ≥ 0`.** The mass is strictly decreasing in the
-temperature at every temperature. -/
+/-- **No turnover for `a ≥ 0`, `γ ≥ 0`.** The mass is strictly decreasing in
+the temperature at every temperature. -/
 theorem massOfTemp_strictAntiOn_of_nonneg {a γ : ℝ} (ha : 0 ≤ a) (hγ : 0 ≤ γ) :
     StrictAntiOn (massOfTemp a γ) (Ioi 0) := by
   intro s hs t ht hst
@@ -91,8 +117,8 @@ theorem massOfTemp_strictAntiOn_of_nonneg {a γ : ℝ} (ha : 0 ≤ a) (hγ : 0 �
   have h2 : 0 ≤ γ * (s ^ 2 + s * t + t ^ 2) := by positivity
   linarith
 
-/-- For negative `γ` the mass is still strictly decreasing in the
-temperature up to any `t₀` with `3 |γ| t₀⁴ ≤ 1`. -/
+/-- For `a ≥ 0` and negative `γ` the mass is still strictly decreasing in
+the temperature up to any `t₀` with `3 |γ| t₀⁴ ≤ 1`. -/
 theorem massOfTemp_strictAntiOn_Ioc {a γ t₀ : ℝ} (ha : 0 ≤ a) (ht₀ : 0 < t₀)
     (h : -γ * 3 * t₀ ^ 4 ≤ 1) : StrictAntiOn (massOfTemp a γ) (Ioc 0 t₀) := by
   intro s hs t ht hst
@@ -118,14 +144,17 @@ theorem massOfTemp_strictAntiOn_Ioc {a γ t₀ : ℝ} (ha : 0 ≤ a) (ht₀ : 0 
     linarith
 
 /-- **Heating at and above the critical mass.** For `a ≥ 0` and
-`|γ| ≤ 1/3`, every `x ≥ 2` is the mass of exactly one temperature in
-`0 < t ≤ 1`, and on that range the mass is strictly decreasing in the
-temperature. -/
+`|γ| ≤ 1/3`: on `0 < t ≤ 1` the mass is strictly decreasing in the
+temperature, at `t = 1` it is below `2`, and every `x ≥ 2` is the mass of
+exactly one temperature in `0 < t ≤ 1`. Nothing is said about `t > 1`. -/
 theorem exists_unique_temp {a γ : ℝ} (ha : 0 ≤ a) (hγ : |γ| ≤ 1 / 3) {x : ℝ}
-    (hx : 2 ≤ x) : ∃! t, t ∈ Ioc (0 : ℝ) 1 ∧ massOfTemp a γ t = x := by
+    (hx : 2 ≤ x) :
+    StrictAntiOn (massOfTemp a γ) (Ioc 0 1) ∧ massOfTemp a γ 1 < 2 ∧
+      ∃! t, t ∈ Ioc (0 : ℝ) 1 ∧ massOfTemp a γ t = x := by
   obtain ⟨hγl, hγu⟩ := abs_le.1 hγ
   have hanti : StrictAntiOn (massOfTemp a γ) (Ioc 0 1) :=
     massOfTemp_strictAntiOn_Ioc ha one_pos (by nlinarith)
+  refine ⟨hanti, by unfold massOfTemp; norm_num; linarith, ?_⟩
   set t₁ : ℝ := 1 / (x + a + 1) with ht₁
   have hden : 0 < x + a + 1 := by linarith
   have ht₁0 : 0 < t₁ := by positivity
@@ -198,17 +227,32 @@ theorem cutoffGamma_bounds {n₀ nh : ℝ} (h₀ : 0 ≤ n₀) (hh : 0 ≤ nh) (
   · rw [le_div_iff₀ hN]; linarith
   · rw [div_le_iff₀ hN]; linarith
 
-/-- **No turnover at or above the critical mass for regulator spread
-`ρ ≤ 210`,** for any mixed scalar and fermion content and any `a ≥ 0`. -/
+/-- **No turnover for scalar-dominated content.** With at least twice as
+many real scalars as two-component fermions, the mass is strictly decreasing
+in the temperature at every temperature, for every multiplier `ρ ≥ 0`. -/
+theorem scalar_dominated_strictAntiOn {n₀ nh a ρ : ℝ} (hN : 0 < n₀ + nh)
+    (hdom : 2 * nh ≤ n₀) (ha : 0 ≤ a) (hρ0 : 0 ≤ ρ) :
+    StrictAntiOn (massOfTemp a (ρ * cutoffGamma n₀ nh)) (Ioi 0) :=
+  massOfTemp_strictAntiOn_of_nonneg ha
+    (mul_nonneg hρ0 ((cutoffGamma_nonneg_iff hN).2 hdom))
+
+/-- **No turnover on the branch that covers the masses at and above the
+critical mass, for `ρ ≤ 210`,** for any mixed scalar and fermion content and
+any `a ≥ 0`: on `0 < t ≤ 1` the mass is strictly decreasing in the
+temperature, it is below `2` at `t = 1`, and every `x ≥ 2` is reached at
+exactly one temperature of that range. `210` is sufficient, not sharp. -/
 theorem heating_above_critical_of_spread {n₀ nh a ρ : ℝ} (h₀ : 0 ≤ n₀) (hh : 0 ≤ nh)
     (hN : 0 < n₀ + nh) (ha : 0 ≤ a) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 210) {x : ℝ} (hx : 2 ≤ x) :
-    ∃! t, t ∈ Ioc (0 : ℝ) 1 ∧ massOfTemp a (ρ * cutoffGamma n₀ nh) t = x := by
+    StrictAntiOn (massOfTemp a (ρ * cutoffGamma n₀ nh)) (Ioc 0 1) ∧
+      massOfTemp a (ρ * cutoffGamma n₀ nh) 1 < 2 ∧
+      ∃! t, t ∈ Ioc (0 : ℝ) 1 ∧ massOfTemp a (ρ * cutoffGamma n₀ nh) t = x := by
   obtain ⟨hl, hu⟩ := cutoffGamma_bounds h₀ hh hN
   refine exists_unique_temp ha (abs_le.2 ⟨?_, ?_⟩) hx <;> nlinarith
 
 /-- **The size depends on the regulator.** For fermion content (`a = 7/30`)
-and spread `ρ = 1500` the law is not monotone above `x = 2`: the hotter of
-two states with masses above `M_c` is the heavier. -/
+and `ρ = 1500` the law is not monotone above `x = 2`: the hotter of two
+states with masses above `M_c` is the heavier. Both lie on the hot branch,
+at temperatures where the expansion is outside its range. -/
 theorem fermion_broad_regulator_turnover :
     2 ≤ massOfTemp (7 / 30) (1500 * (-1 / 630)) (13 / 20) ∧
       massOfTemp (7 / 30) (1500 * (-1 / 630)) (13 / 20) <
@@ -216,11 +260,25 @@ theorem fermion_broad_regulator_turnover :
   unfold massOfTemp
   constructor <;> norm_num
 
+/-- For fermion content and `ρ = 1500` the law has a minimum mass above the
+critical mass: every temperature has `x > 2`. -/
+theorem fermion_broad_regulator_minMass {t : ℝ} (ht : 0 < t) :
+    2 < massOfTemp (7 / 30) (1500 * (-1 / 630)) t := by
+  unfold massOfTemp
+  have key : 0 < 1 - 2 * t - 7 / 30 * t ^ 2 + 50 / 21 * t ^ 4 := by
+    nlinarith [sq_nonneg (t - 5 / 8), sq_nonneg (t ^ 2 - 25 / 64), sq_nonneg (t + 5 / 8),
+      mul_nonneg (sq_nonneg (t - 5 / 8)) (sq_nonneg (t + 5 / 8))]
+  have h : 1 / t - 7 / 30 * t - 1500 * (-1 / 630) * t ^ 3 - 2
+      = (1 - 2 * t - 7 / 30 * t ^ 2 + 50 / 21 * t ^ 4) / t := by
+    field_simp; ring
+  have : 0 < (1 - 2 * t - 7 / 30 * t ^ 2 + 50 / 21 * t ^ 4) / t := div_pos key ht
+  linarith
+
 /-! ## The regulator spread -/
 
 /-- **The spread is at least one.** For weights `p i ≥ 0` summing to one
-and positive scales `u i`, `(Σ p u)(Σ p/u) ≥ 1`, with equality for a single
-scale. This is the discrete form of `E[u] · E[1/u] ≥ 1`. -/
+and positive scales `u i`, `(Σ p u)(Σ p/u) ≥ 1`. This is the form of
+`E[u] · E[1/u] ≥ 1` for finitely many scales. -/
 theorem spread_ge_one {ι : Type*} (S : Finset ι) (p u : ι → ℝ) (hp : ∀ i ∈ S, 0 ≤ p i)
     (hu : ∀ i ∈ S, 0 < u i) (hsum : ∑ i ∈ S, p i = 1) :
     1 ≤ (∑ i ∈ S, p i * u i) * (∑ i ∈ S, p i / u i) := by
