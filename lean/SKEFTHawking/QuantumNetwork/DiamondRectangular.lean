@@ -317,4 +317,85 @@ theorem traceDist_stabOut_le_of_trace_le_one [NeZero k] (A₁ : Fin m₁ → Mat
     rw [heq]
     nlinarith [traceDist_nonneg (stabOut A₁ ρ) (stabOut A₂ ρ)]
 
+/-! ## A larger ancilla does not help -/
+
+theorem one_kronecker_conjTranspose_mul {γ α β : Type*} [Fintype γ] [DecidableEq γ] [Fintype α]
+    [Fintype β] (R : Matrix α β ℂ) :
+    ((1 : Matrix γ γ ℂ) ⊗ₖ R)ᴴ * ((1 : Matrix γ γ ℂ) ⊗ₖ R) = (1 : Matrix γ γ ℂ) ⊗ₖ (Rᴴ * R) := by
+  rw [Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one, ← Matrix.mul_kronecker_mul,
+    Matrix.one_mul]
+
+/-- **Every pure input of the embedded channels is matched by the rectangular distance.** The
+compressed input is a vector on `ℂⁿ ⊗ ℂ^(n+k)`; writing it as `(1 ⊗ M)|Ω⟩` and replacing `M` by
+`√(Mᴴ M)` moves it to `ℂⁿ ⊗ ℂⁿ` without changing the trace norm of the output difference
+(`traceNorm_congruence_congr`). -/
+theorem traceDist_embedKraus_pure_le [NeZero k] (A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ)
+    (A₂ : Fin m₂ → Matrix (Fin k) (Fin n) ℂ)
+    {ψ : Matrix (Fin (n + k) × Fin (n + k)) (Fin 1) ℂ} (hψ : ψᴴ * ψ = 1) :
+    traceDist (krausMap (tensorKraus (embedKraus A₁)) (ψ * ψᴴ))
+        (krausMap (tensorKraus (embedKraus A₂)) (ψ * ψᴴ))
+      ≤ rectDiamondDist A₁ A₂ := by
+  rw [traceDist_embedKraus]
+  set C := (embIn n k)ᴴ ⊗ₖ (1 : Matrix (Fin (n + k)) (Fin (n + k)) ℂ) with hC
+  obtain ⟨φ, hφ⟩ : ∃ φ : Matrix (Fin n × Fin (n + k)) (Fin 1) ℂ, φ = C * ψ := ⟨_, rfl⟩
+  have hin : C * (ψ * ψᴴ) * Cᴴ = φ * φᴴ := by
+    rw [hφ, Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
+  rw [hin]
+  obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin (n + k)) (Fin n) ℂ, M = Matrix.of fun a i => φ (i, a) 0 :=
+    ⟨_, rfl⟩
+  have hvec : φ = ((1 : Matrix (Fin n) (Fin n) ℂ) ⊗ₖ M) * omegaVec n := by
+    ext ⟨i, a⟩ z
+    rw [Subsingleton.elim z 0]
+    simp [hM, Matrix.mul_apply, omegaVec, Matrix.kroneckerMap_apply, Matrix.one_apply,
+      Fintype.sum_prod_type]
+  have hG : (Mᴴ * M).PosSemidef := Matrix.posSemidef_conjTranspose_mul_self M
+  obtain ⟨S, hS⟩ : ∃ S : Matrix (Fin n) (Fin n) ℂ, S = psdSqrt hG := ⟨_, rfl⟩
+  have hSS : Sᴴ * S = Mᴴ * M := by
+    rw [hS, (psdSqrt_isHermitian hG).eq, psdSqrt_mul_self]
+  set Ω := omegaVec n * (omegaVec n)ᴴ with hΩ
+  have hφφ : φ * φᴴ = ((1 : Matrix (Fin n) (Fin n) ℂ) ⊗ₖ M) * Ω
+      * ((1 : Matrix (Fin n) (Fin n) ℂ) ⊗ₖ M)ᴴ := by
+    rw [hvec, Matrix.conjTranspose_mul, hΩ]; simp only [Matrix.mul_assoc]
+  obtain ⟨τ, hτ⟩ : ∃ τ : Matrix (Fin n × Fin n) (Fin n × Fin n) ℂ,
+      τ = ((1 : Matrix (Fin n) (Fin n) ℂ) ⊗ₖ S) * Ω * ((1 : Matrix (Fin n) (Fin n) ℂ) ⊗ₖ S)ᴴ :=
+    ⟨_, rfl⟩
+  have hcong : ∀ (γ : Type) [Fintype γ] [DecidableEq γ],
+      ((1 : Matrix γ γ ℂ) ⊗ₖ M)ᴴ * ((1 : Matrix γ γ ℂ) ⊗ₖ M)
+        = ((1 : Matrix γ γ ℂ) ⊗ₖ S)ᴴ * ((1 : Matrix γ γ ℂ) ⊗ₖ S) := fun γ _ _ => by
+    rw [one_kronecker_conjTranspose_mul, one_kronecker_conjTranspose_mul, hSS]
+  have heq : traceDist (stabOut A₁ (φ * φᴴ)) (stabOut A₂ (φ * φᴴ))
+      = traceDist (stabOut A₁ τ) (stabOut A₂ τ) := by
+    unfold traceDist
+    rw [hφφ, hτ, stabOut_conj_ancilla, stabOut_conj_ancilla, stabOut_conj_ancilla,
+      stabOut_conj_ancilla, ← Matrix.sub_mul, ← Matrix.mul_sub, ← Matrix.sub_mul,
+      ← Matrix.mul_sub, traceNorm_congruence_congr (hcong (Fin k))]
+  rw [heq]
+  have hτpsd : τ.PosSemidef := by
+    rw [hτ, hΩ]
+    have h := (Matrix.posSemidef_self_mul_conjTranspose (omegaVec n)).conjTranspose_mul_mul_same
+      ((1 : Matrix (Fin n) (Fin n) ℂ) ⊗ₖ S)ᴴ
+    rwa [Matrix.conjTranspose_conjTranspose] at h
+  refine traceDist_stabOut_le_of_trace_le_one A₁ A₂ hτpsd ?_
+  -- the trace of `τ` is the squared norm of the compressed vector, at most one
+  have h1 : τ.trace = (φ * φᴴ).trace := by
+    rw [hτ, hφφ, Matrix.trace_mul_comm, ← Matrix.mul_assoc, ← hcong (Fin n), Matrix.mul_assoc,
+      ← Matrix.trace_mul_comm]
+    simp only [Matrix.mul_assoc]
+  set Q := embOut n k ⊗ₖ (1 : Matrix (Fin (n + k)) (Fin (n + k)) ℂ) with hQ
+  have hCQ : Cᴴ * C = 1 - Q * Qᴴ := by
+    rw [hC, hQ, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_kronecker,
+      Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_one, ← Matrix.mul_kronecker_mul,
+      ← Matrix.mul_kronecker_mul, Matrix.one_mul, ← Matrix.one_kronecker_one,
+      ← Matrix.sub_kronecker, ← embIn_mul_add_embOut_mul, add_sub_cancel_right]
+  have h2 : (φ * φᴴ).trace = 1 - ((Qᴴ * ψ)ᴴ * (Qᴴ * ψ)).trace := by
+    rw [hφ, Matrix.conjTranspose_mul, Matrix.trace_mul_comm,
+      show ψᴴ * Cᴴ * (C * ψ) = ψᴴ * (Cᴴ * C) * ψ by simp only [Matrix.mul_assoc], hCQ,
+      Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hψ, Matrix.trace_sub, Matrix.trace_one,
+      Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    simp [Matrix.mul_assoc]
+  have h3 := (Complex.nonneg_iff.mp
+    (Matrix.posSemidef_conjTranspose_mul_self (Qᴴ * ψ)).trace_nonneg).1
+  rw [h1, h2, Complex.sub_re, Complex.one_re]
+  linarith
+
 end SKEFTHawking.QuantumNetwork
