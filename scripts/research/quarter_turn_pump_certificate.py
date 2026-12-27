@@ -1,4 +1,4 @@
-"""Certify the logical gate of the quarter-turn p+ip pump of arXiv:2611.09538 in exact arithmetic.
+"""Check the sector phases of the quarter-turn p+ip pump of arXiv:2611.09538 in exact arithmetic.
 
 Usage: uv run python scripts/research/quarter_turn_pump_certificate.py [--L 4] [--J 2] [--json]
 
@@ -6,8 +6,8 @@ Hsin (arXiv:2611.09538, Proposition 4.24) pumps a p+ip layer through the quarter
 `T²_L ⋊_{C4} S¹` and reports the logical gate `V = T_τ^{∓1} · CZ_{τz} · Z_τ^ε` from a
 double-precision computation (check T21), leaving the global phase and the Clifford factors
 outside the proposition. This script recomputes the four sector phases
-`θ(s) = ⟨Ω_s| e^{-iH₂} e^{-iH₁} |Ω_s⟩` of Proposition 4.22(c) with no floating point in the
-argument: every number is an element of a cyclotomic field `ℚ(ζ_m)` or of its extension by one
+`θ(s) = ⟨Ω_s| e^{-iH₂} e^{-iH₁} |Ω_s⟩` of Proposition 4.22(c) without floating point, given the Onishi
+formula and the model as transcribed below: every number is an element of a cyclotomic field `ℚ(ζ_m)` or of its extension by one
 band energy `E`, held as exact rationals.
 
 Model (Lemma B.15). Fibre momenta `k`, Bloch Hamiltonian `h(k) = [[ξ, Δ], [Δ̄, −ξ]]` with
@@ -40,24 +40,30 @@ on an orbit. Each orbit is settled by one of three exact arguments.
   `B₂` of the two step unitaries are checked to satisfy `(B − x)² = −x(1−x)` and
   `tr(B − x) = 0`, and the step unitaries themselves to satisfy `(A − x)² = x² − 1` and the
   Nambu symmetry, so each block has eigenvalues `x ± i√(x(1−x))` in equal numbers and both
-  `⟨0|e^{-iH₁}|0⟩` and `⟨0|e^{iH₂}|0⟩` equal the same positive number. Since
-  `e^{-iH₁}|0⟩ = θ e^{iH₂}|0⟩`, the orbit contributes `θ = 1`. The Onishi formula is the one
-  input taken from the literature; the floating-point Fock-space computation in
-  `tests/test_quarter_turn_pump_certificate.py` checks the conclusion independently.
+  `⟨0|e^{-iH₁}|0⟩` and `⟨0|e^{iH₂}|0⟩` equal the same positive number. The
+  single-particle unitary `A₂†A₁` of the whole pump is checked to have no entry between a
+  particle and a hole component, so the pump maps annihilators to annihilators and returns the
+  vacuum up to a phase: `e^{-iH₁}|0⟩ = θ e^{iH₂}|0⟩`. Hence the orbit contributes `θ = 1`. The
+  Onishi formula is taken from the literature and is not proved here; the floating-point
+  Fock-space computation in `tests/test_quarter_turn_pump_certificate.py` checks the conclusion
+  without using any of the three arguments (it shares the transcription of the model).
 
 Also checked exactly for every orbit: the deck generator has order four, both step unitaries are
 unitary and commute with it.
 
-Scope. This certifies the phases `θ(s)` of the free-fermion pump as defined in the paper, for the
-listed `L`, `J`, `μ` and rotation centres. It takes from the paper that the gauged pump acts on
-the code space by `|s⟩ ↦ θ(s)|s⟩` (Proposition 4.22) and it does not build the qubit code.
+Scope. This gives the phases `θ(s)` of the free-fermion pump for the `L`, `J`, `μ` and rotation
+centres it is run with; they depend on `J`. Transcribed from the paper and not derived here: the
+matrix `W`, the phases of the deck generator, and the Fock vacuum as the reference state `Ω_s`
+of every sector. Taken from the literature: the Onishi formula, used on the orbits with
+`0 < x < 1`. Taken from the paper: that the gauged pump acts on the code space by
+`|s⟩ ↦ θ(s)|s⟩` (Proposition 4.22). The qubit code is not built here.
 """
 
 import argparse
 import itertools
 import json
 from fractions import Fraction
-from math import gcd, lcm
+from math import lcm
 
 # --------------------------------------------------------------------------------------------
 # Exact arithmetic: the cyclotomic field Q(zeta_m) and its extension by E with E^2 = e.
@@ -292,6 +298,7 @@ class OrbitPump:
     def __init__(self, L, J, mu, half, eps, centre, orbit):
         self.L, self.J, self.mu, self.half, self.eps, self.centre = L, J, mu, half, eps, centre
         self.orbit = orbit
+        assert L % 2 == 0 and J % 2 == 0, "L and J must be even"
         self.N = 4 * J
         m = lcm(8, 2 * L)
         self.K = K = CyclotomicField(m)
@@ -474,6 +481,9 @@ class OrbitPump:
                     if i == j:
                         trace = R.add(trace, v)
                 assert R.is_zero(trace), "tr(B − x) ≠ 0: eigenvalues are not paired"
+            whole = mat_mul(R, mat_dagger(R, self.steps[1]), self.steps[0])
+            assert all(i % 2 == j % 2 for i, j in whole), \
+                "the pump mixes particles and holes: the vacuum is not returned"
             return K.one
         return self._fock_contribution()
 
@@ -507,6 +517,7 @@ class OrbitPump:
                 mode_b, create_b = nambu(b)
                 mode_a, create_a = nambu(a)
                 part = apply_mode(apply_mode(state, mode_b, create_b), mode_a, not create_a)
+                assert not any(coeff[1]), "generator has a component along E"
                 c = K.scale(Fraction(1, 2), coeff[0])
                 for bits, v in part.items():
                     w = K.mul(c, v)
@@ -626,7 +637,6 @@ def main():
     parser.add_argument("--J", type=int, default=2, help="layers of the quotient (even)")
     parser.add_argument("--json", action="store_true", help="print the full record as JSON")
     args = parser.parse_args()
-    assert args.L % 2 == 0 and args.J % 2 == 0 and gcd(args.L, 2) == 2
     results = [gate(args.L, args.J, mu, centre)
                for mu in (1, -1) for centre in ("site", "plaquette")]
     if args.json:

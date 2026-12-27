@@ -1,4 +1,8 @@
-"""Check the exact quarter-turn pump certificate against a floating-point Fock-space run."""
+"""Check the exact quarter-turn pump phases against a floating-point Fock-space run.
+
+The floating-point run does not use the three exact arguments of the script. It shares the
+transcription of the model (the matrix W, the deck generator, the vacuum reference state).
+"""
 
 import itertools
 
@@ -30,14 +34,32 @@ def test_exact_gate(mu, centre):
     assert form["Z_tau_epsilon"] == (1 if (mu, centre) == (1, "plaquette") else 0)
 
 
-def test_phase_comes_from_inverted_symmetric_momenta():
-    """Every orbit with 0 < x ≤ 1 contributes 1; the phase comes from the x = 0 orbits."""
-    for mu, centre in EXPECTED:
+def test_orbit_kinds():
+    """Antiperiodic sectors have only partly filled orbits; periodic ones add the inverted
+    symmetric momenta, which carry the whole phase."""
+    for (mu, centre) in EXPECTED:
         result = cert.gate(4, 2, mu, centre)
-        for orbits in result["orbits"].values():
-            for orbit in orbits:
-                if orbit["kind"] != "x=0":
-                    assert orbit["exponent_of_zeta_m"] == 0
+        inverted = [[0, 0], [0, 2]] if mu == 1 else [[0, 0]]
+        for label, orbits in result["orbits"].items():
+            kinds = {orbit["kind"] for orbit in orbits}
+            found = sorted(orbit["orbit"][0] for orbit in orbits if orbit["kind"] == "x=0")
+            if label[0] == "0":
+                assert kinds == {"generic"}
+            else:
+                assert found == inverted
+                x_full = [orbit["orbit"][0] for orbit in orbits if orbit["kind"] == "x=1"]
+                assert ([2, 2] in x_full) and (mu == 1 or [0, 2] in x_full)
+
+
+def test_extra_z_depends_on_layers():
+    """At J = 4 the Γ point contributes ζ₈⁵ in place of ζ₈, which flips the extra Z."""
+    result = cert.gate(4, 4, -1, "site")
+    assert result["theta_exponents"] == {"00": 0, "01": 0, "10": 5, "11": 1}
+
+
+def test_odd_sizes_are_rejected():
+    with pytest.raises(AssertionError):
+        cert.gate(4, 3, 1, "site")
 
 
 def test_cyclotomic_field():
@@ -66,7 +88,7 @@ def test_failed_check_is_reported():
         pump.contribution()
 
 
-# --- independent floating-point computation in the Fock space of each orbit ---------------------
+# --- floating-point computation in the Fock space of each orbit, same model transcription -----
 
 
 def _float_sector_phase(L, J, mu, half, eps, plaquette):

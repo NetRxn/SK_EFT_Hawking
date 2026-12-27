@@ -16,10 +16,14 @@ triangle between consecutive layers is cut into the tetrahedra `(a₀ b₀ c₀ 
 `(a₀ a₁ b₁ c₁)`, and layer `J` is glued to layer `0` by the quarter turn. The result is an
 ordered Δ-complex (two simplices may share a vertex set), which is what the cup products need.
 
-Scope. `n` and `k` depend only on the manifold and on the checks being of this form, not on the
-choice of ordering, so they are comparable with the paper's `[[24 L² J, 2, ·]]`. The paper does
-not state its edge-orientation rule; the distance does depend on the triangulation and is not
-computed here.
+Scope. `k` is `dim H²(M; F₂)`, which depends only on the manifold: the rank splits into the rank
+of the tetrahedron checks and the rank of the `X` parts of the edge checks, so `k` does not test
+the decoration `λ_e`. The cup-1 formula is tested only through the commutation of the checks,
+which some other formulas also pass. `n` counts the triangles of this triangulation and equals
+the paper's `24 L² J` because the cell counts agree. `k = n − rank` assumes the signs of the
+checks are chosen so that `−1` is not in the group they generate; the script carries no signs.
+The paper does not state its edge-orientation rule; the distance depends on the triangulation
+and is not computed here.
 """
 
 import argparse
