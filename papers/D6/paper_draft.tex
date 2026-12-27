@@ -325,13 +325,15 @@ $\varepsilon^2$. Isolating it makes visible that the rewrite is an equality and
 the conclusion an inequality, so the hypothesis is stronger than the proof
 consumes. The general form drops it:
 
-\begin{lemma}[\texttt{exRecFailure\_le\_agpRecursionStep\_of\_submul}]
+\begin{lemma}[Union bound]
 \label{lem:submul}
 Suppose $\mu(\mathrm{fail}_i) \le \varepsilon$ for every location $i$, and that
 every pair in $F$ is sub-multiplicative, $\mu(\mathrm{fail}_i \cap
 \mathrm{fail}_j) \le \mu(\mathrm{fail}_i)\,\mu(\mathrm{fail}_j)$. Then
 Eq.~\eqref{eq:union-bound} holds.
 \end{lemma}
+\noindent In Lean this is
+\texttt{exRecFailure\_le\_\allowbreak agpRecursionStep\_of\_submul}.
 
 Sub-multiplicativity is implied by independence, so nothing that had the stronger
 hypothesis loses anything; the converse fails, and the models in the gap are the
@@ -505,8 +507,8 @@ path. The form
 each finite set of rectangles and asks for disjointness only within that set. That
 a circuit's rectangles admit such a choice with AGP's counts is not proved here.
 
-Two theorems show that the pairwise condition Eq.~\eqref{eq:submul} cannot take
-the place of Eq.~\eqref{eq:locstoch}.
+The pairwise condition Eq.~\eqref{eq:submul} cannot take the place of
+Eq.~\eqref{eq:locstoch}, for the following reasons.
 \begin{enumerate}
 \item \texttt{localStoch\_not\_submul}. For every $0 < p < 1$ and $N \ge 2$ there
   is a local stochastic model at rate $p$ on $N$ locations in which every two
@@ -661,18 +663,21 @@ probability conditioned on acceptance, the recursion is
 \end{equation}
 The corrections are absorbed into the constant of a purely quadratic recursion,
 \begin{equation}
+  \begin{gathered}
   A_{\rm CNOT} = 35\,235
-  \;\longrightarrow\; A'_{\rm CNOT} = 36\,108
+  \;\longrightarrow\; A'_{\rm CNOT} = 36\,108 \\
   \;\longrightarrow\; A''_{\rm CNOT} = 36\,511 ,
+  \end{gathered}
   \label{eq:agp-chain}
 \end{equation}
 and both steps are checked: $36\,108$ is the least integer with
 $A_{\rm CNOT} + B_{\rm CNOT}/A' \le A'$, and $36\,511$ is the least integer with
 $A' \le A''(1 - C/A')^{8}$. The threshold is
 \begin{equation}
-  \varepsilon_{\rm th} \;:=\; \frac{1}{A''_{\rm CNOT}} \;=\; \frac{1}{36\,511},
-  \qquad
+  \begin{gathered}
+  \varepsilon_{\rm th} \;:=\; \frac{1}{A''_{\rm CNOT}} \;=\; \frac{1}{36\,511}, \\
   2.73 \times 10^{-5} \;<\; \varepsilon_{\rm th} \;<\; 2.739 \times 10^{-5} .
+  \end{gathered}
   \label{eq:threshold-def}
 \end{equation}
 
@@ -900,7 +905,7 @@ than presenting them as part of the proved chain. Their
 content is the vocabulary of Section~\ref{sec:model}, and the boundary between
 vocabulary and theorem is the subject of Section~\ref{sec:steane:half}.
 
-Two modules carry the statements that do not pass through this capstone.
+The remaining statements do not pass through this capstone.
 \verb|LocalStochastic| contains Theorem~\ref{thm:locstoch} and the two
 counterexamples of Section~\ref{sec:locstoch}. \verb|AGP/PublishedRecursion|
 contains Theorems~\ref{thm:published} and~\ref{thm:steane-locstoch} and the

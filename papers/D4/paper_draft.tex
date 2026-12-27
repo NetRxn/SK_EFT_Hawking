@@ -301,10 +301,13 @@ closure also contains the one-parameter subgroup of the bracket $[X_1, X_2]$.
 These three directions span $\mathfrak{su}(2)$, so the closure contains a
 neighbourhood of the identity and is all of $\mathrm{SU}(2)$.
 
-The Lean entry point for density is
-\texttt{fibonacci\_density\_F21\_unconditional} in
-\texttt{SU2BCHBracketClosure}. Its proof uses the Cartan argument in
-\texttt{OneParameterSubgroupSU2}. The project dependencies include the
+The Lean entry point for density is the theorem
+\begin{center}
+\texttt{fibonacci\_density\_F21\_unconditional}
+\end{center}
+in \texttt{SU2BCHBracketClosure}. Its proof uses the Cartan argument in
+\texttt{OneParameterSubgroupSU2} and, for the bracket step, the third-order
+estimate in \texttt{MatrixBCHCubic}. The project dependencies include the
 explicit braid matrices in \texttt{FibSU2LieBundle} and the traceless
 skew-Hermitian subspace from \texttt{SU2LieAlgebra}. It consumes nothing
 from the quantum-group presentation of Sec.~\ref{sec:qgroups}, the
@@ -360,9 +363,9 @@ $0 < \varepsilon \le 1/1000$,
 \]
 \end{quote}
 
-The Lean names are \texttt{fibonacci\_cover} and
-\texttt{fibonacci\_word\_length}, in \texttt{FibonacciNumericBound}. The function
-in (b) is obtained by choice. It is an existence statement about short braids and
+In Lean, part (a) is \texttt{fibonacci\_cover} and part (b) is
+\texttt{fibonacci\_word\_length}, both in \texttt{FibonacciNumericBound}. The
+function in (b) is obtained by choice. It is an existence statement about short braids and
 not an algorithm that finds them.
 
 \subsection{The exponent}
@@ -373,7 +376,7 @@ c \;=\; \frac{\log 5}{\log(3/2)} \;\approx\; 3.9694 ,
 \]
 which is the value the formalisation defines and reasons with. Two
 sentinel results bracket it without appeal to a decimal expansion:
-$3 < c$ and $c < 4$. These are worth having explicitly, because the
+$3 < c$ and $c < 4$, both in \texttt{SolovayKitaevLengthBound}. These are worth having explicitly, because the
 exponent enters the length bound as a real power and a formalisation
 that only ever manipulated a numeral would not have established that the
 quantity it manipulates lies where the analysis needs it.

@@ -16,7 +16,8 @@
 %% theorem rather than a Lean identifier.
 %% All headline theorems kernel-pure {propext, Classical.choice, Quot.sound}; 0 project-local axioms.
 
-\newcommand{\lean}[1]{\texttt{#1}}
+% Long Lean names may break after an underscore.
+\newcommand{\lean}[1]{\texttt{\renewcommand{\_}{\textunderscore\allowbreak}#1}}
 \newcommand{\su}[1]{\mathrm{SU}(#1)}
 \newcommand{\sud}{\mathfrak{su}(d)}
 \newcommand{\opn}[1]{\lVert #1 \rVert}
@@ -153,7 +154,7 @@ Table~\ref{tab:results} is the map.
 their hypotheses in the theorem statement; unconditional ones have none.}
 \label{tab:results}
 \begin{ruledtabular}
-\input{tables/sk_results.tex}
+{\small\setlength{\tabcolsep}{4pt}\input{tables/sk_results.tex}}
 \end{ruledtabular}
 \end{table}
 
@@ -235,12 +236,12 @@ Definition~\ref{def:wordlen}. Then there exist $\varepsilon_0 > 0$, a constant
 $c > 0$, and a function
 $\mathrm{compile} \colon \su d \times \mathbb{R} \to W$
 such that for every $U \in \su d$ and every $\varepsilon \in (0, \varepsilon_0]$,
-\[
+\begin{gather*}
   \opn{\rho\big(\mathrm{compile}(U,\varepsilon)\big) - U} \;\le\; \varepsilon
-  \qquad\text{and}\qquad
+  \quad\text{and} \\
   \lvert \mathrm{compile}(U,\varepsilon)\rvert \;\le\;
     c\,\big(\log (1/\varepsilon)\big)^{\gamma},
-\]
+\end{gather*}
 where $\lvert\cdot\rvert$ is the reduced free-group word length and
 $\gamma = \log 5/\log(3/2)$.
 \end{theorem}
@@ -1302,6 +1303,7 @@ project-local axioms. No statement is discharged by an axiom or by compiled
 evaluation; every finite check in the corpus is kernel-checked
 (Sec.~\ref{sec:trust}).
 
+{\raggedright
 Theorem~\ref{thm:substrate} is \lean{GenericSU2} and \lean{GenericSUd}
 \lean{SolovayKitaevHeadline}; Theorem~\ref{thm:accpt} is
 \lean{cliffordT\_accPt\_one\_unconditional}; Theorem~\ref{thm:cliffordt} is
@@ -1349,6 +1351,7 @@ tensor-with-identity operator norm bound in \lean{QuantumNetwork/KroneckerOpNorm
 Theorem~\ref{thm:capstone} is \lean{diamondDist\_cliffordTCompile\_le}, using
 the row-sum to operator norm estimate in \lean{QuantumNetwork/MatrixNormBridge}; and
 Lemma~\ref{lem:somekills} is \lean{someKills\_of\_orthogonal}.
+\par}
 
 \section{Reusable components}
 \label{app:reusable}
@@ -1360,7 +1363,7 @@ Mathlib at the pin used here.
 \caption{Components with use beyond this development.}
 \label{tab:reusable}
 \begin{ruledtabular}
-\input{tables/reusable_components.tex}
+{\footnotesize\setlength{\tabcolsep}{2pt}\input{tables/reusable_components.tex}}
 \end{ruledtabular}
 \end{table}
 

@@ -142,3 +142,18 @@ All four recorded in `docs/review_finding_supersessions.json`. Post-remediation:
 - Section 3 restated for braid words: 133 letters at 1/1000 and 15/4 (ln(1/(25 eps)))^3.97 below it (#418, #536, #562). The earlier statement bounded a recursion counter and not the braid word.
 - Added the citation KliuchnikovBocharovSvore2014.
 - Apex theorems for the superseded statement removed; bundle counts need regeneration.
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Registers the modules behind the explicit compilation theorem.
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `FibonacciEpsilonNet`, `GroupCommutator`, `SU2BalancedCommutator`, `SolovayKitaevApplications`, `SolovayKitaevPathA`, `SolovayKitaevQuantitative`, `SolovayKitaevRecursion`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The compilation section states the explicit recursion and the numerical cover from SolovayKitaevExplicit and FibonacciNumericBound. The draft no longer states or cites a result from these modules, whose recursion uses larger constants and an existential base cover. The modules stay in the library and in the D8 development.

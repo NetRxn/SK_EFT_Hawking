@@ -100,3 +100,11 @@ _Initial bookkeeping created 2026-05-31T14:04:05Z by `scripts/bundle_source_mani
 - Constants stated per dimension; SU(2) counter values no longer appear under the general theorem (#520).
 - Added the explicit-constant theorem and the numerical Clifford+T bound.
 - Bundle counts need regeneration.
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Registers the modules behind the explicit-constant and Clifford+T numerical theorems.
