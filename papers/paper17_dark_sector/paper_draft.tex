@@ -47,7 +47,7 @@ collectively below the current nuclear-recoil direct detection floor,
 $\log_{10}\sigma_{\rm DD}(\SI{}{\centi\meter\squared}) \leq -50$.
 The Klinkhamer--Volovik (KV) oscillating vacuum expands like matter at
 its equilibrium chemical potential, in conflict with the observed
-acceleration, and has not been fitted to DESI DR2. Structural claims split
+acceleration, and is not fitted to DESI DR2 here. Structural claims split
 into two Lean classes: \emph{derived} theorems whose proofs consume
 physics assumptions (SM-singlet from fracton--YM, equation-of-state
 distinctness from the rationals $w\!\in\!\{-1, 0, 1/3\}$, FG tree-level
@@ -232,8 +232,9 @@ thermodynamic arguments reach the same cancellation~\cite{Volovik2006,KV2008}. T
 Refs.~\cite{Volovik2006,KV2008} also argue that perturbations such as
 matter induce a small nonzero vacuum energy. They compute it for static or
 nongravitating matter, and Ref.~\cite{Volovik2006} estimates its order of
-magnitude for the expanding universe. None of these works predicts the
-value of the present density.
+magnitude for the expanding universe, which it finds comparable with the
+observed dark energy. None of these works predicts the value of the
+present density.
 
 For an expanding universe, Ref.~\cite{Volovik2024DeSitterThermodynamics}
 assigns the vacuum the local temperature $T_{\rm dS}=H/\pi$, twice the
@@ -247,29 +248,36 @@ gives, in units $\hbar=c=k_B=1$,
 This relation is the flat Friedmann equation written in terms of the
 temperature. It holds for every expansion rate
 (\texttt{hubbleSquared\_eq\_iff\_vacuumDensity}), so it returns the
-observed density only when the measured Hubble rate is supplied. It is
+critical density for whatever rate is supplied and predicts no value. It is
 also quadratic in the temperature. No constant $c$ makes $c\,T_{\rm dS}^4$
 equal to this density at all positive expansion rates
 (\texttt{not\_exists\_quartic\_vacuum\_law}).
 
-The temperature itself lies far below the observed scale. A Hubble
-constant of $67.4$~km/s/Mpc~\cite{Planck2018} corresponds to
-$H_0\simeq 1.44\times10^{-33}$~eV and
-$T_{\rm dS}\simeq 4.6\times10^{-34}$~eV, whereas the observed density
-in the same fit gives $\rho_{\rm vac}^{1/4}\simeq 2.2$~meV. The two scales differ by a
-factor of about $5\times10^{30}$, so $T_{\rm dS}^4$ is about $123$ orders
-of magnitude below the observed density. The theorem
-\texttt{scale\_gap} states the gap for intervals of measured inputs: for
-every $H$ between $1.4\times10^{-33}$ and $1.6\times10^{-33}$~eV and every
-scale between $2.2$ and $2.4$~meV, the ratio lies between $10^{30}$ and
-$10^{31}$. A prefactor that closed the gap would have to exceed $10^{30}$
-(\texttt{scale\_prefactor\_gt}), so no coefficient of order one can do it.
-The cosmic microwave background does not supply the missing density
-either: at $T\leq 2.35\times10^{-4}$~eV its photon energy density is below
+The temperature itself lies far below the observed scale
+(Table~\ref{tab:vacuum-scales}). The two scales differ by a factor of
+about $5\times10^{30}$, so $T_{\rm dS}^4$ is about $123$ orders of
+magnitude below the observed density. The theorem \texttt{scale\_gap}
+states the gap for the intervals of measured inputs in the table: for
+every Hubble rate and every vacuum scale within them, the ratio lies
+between $10^{30}$ and $10^{31}$. A prefactor that closed the gap would
+have to exceed $10^{30}$ (\texttt{scale\_prefactor\_gt}), so no
+coefficient of order one can do it. The cosmic microwave background does
+not supply the missing density either. Its photon energy density is below
 $10^{-4}$ of the observed vacuum density
 (\texttt{photon\_density\_lt}). These statements are in
 \texttt{DeSitterVacuumScale.lean}. The measured values enter them as
 hypotheses.
+
+\begin{table}[t]
+\centering
+\caption{\label{tab:vacuum-scales}
+The de~Sitter temperature against the observed vacuum density. Values use
+the Hubble constant, vacuum fraction and microwave-background temperature
+of the Planck~2018 analysis~\cite{Planck2018}, with $\hbar=c=k_B=1$. The last column gives the intervals of measured inputs
+that the Lean theorems assume, and the bounds they prove for the two
+ratios.}
+\input{tables/vacuum_scales.tex}
+\end{table}
 
 \paragraph*{The oscillating vacuum and DESI.}
 The 2008 Klinkhamer--Volovik (KV) oscillating-vacuum
@@ -285,19 +293,19 @@ density, extrapolated to the present age of the Universe, agrees in order
 of magnitude with the observed value. The estimate, their Eq.~(5.16), is
 $\rho_V\sim E_{\rm Planck}^2/t^2$ with the measured age as input. It has
 the same $H^2/G$ scaling as Eq.~(\ref{eq:ds-density}), so it is of the order of the
-critical density at any epoch. The authors state that this $1/t^2$ decay
+critical density at all late times. The authors state that this $1/t^2$ decay
 contradicts the observed acceleration. A small shift of the chemical potential away from
 equilibrium can lead to a late de~Sitter stage instead. A later
 scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
-$w\approx-1$ on each plateau. Neither paper fixes a pair $(w_0,w_a)$ for
+$w\approx-1$ on each plateau. Neither paper quotes a pair $(w_0,w_a)$ for
 dark energy.
 
 The DESI analyses~\cite{DESI2024,DESI2025} fit specified cosmological
-models. The significances they report compare those models with each other
-and cannot be assigned to the KV model, which requires its own expansion
+models. The dark-energy significances they report compare those models with each
+other and cannot be assigned to the KV model, which requires its own expansion
 history and likelihood. QCD topological dark
-energy~\cite{VanWaerbeke2025} is a separate proposal that its authors
-compare with DESI data.
+energy~\cite{VanWaerbeke2025} is a separate proposal. Its authors compare
+it with the DESI results qualitatively.
 
 %% ================================================================
 \section{Fracton Dark Matter and the Viability Matrix}
@@ -716,7 +724,8 @@ author-supplied data is internally consistent or the stated ordering
 agrees with the hand-assigned priorities; \emph{not} a derivation of
 physics content from a smaller set of assumptions); ``Heuristic'' =
 physically motivated but non-rigorous; ``Empirical'' =
-measurement-driven. See~\S\ref{sec:formal-verification} for the
+measurement-driven; ``Not computed'' = this program contains no
+calculation of the quantity. See~\S\ref{sec:formal-verification} for the
 MCC--vs--Derived boundary.}
 \begin{tabular}{@{}ll@{}}
 \toprule

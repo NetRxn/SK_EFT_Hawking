@@ -43,8 +43,8 @@ Minkowski space and does not predict the observed dark-energy density,
 and the de~Sitter temperature $H/\pi$ is more than $10^{30}$ times
 smaller than the observed scale; (iii)~the Klinkhamer--Volovik
 oscillating vacuum expands like matter at its equilibrium chemical
-potential, in conflict with the observed acceleration, and has not been
-fitted to DESI~DR2; (iv)~big-bang-nucleosynthesis
+potential, in conflict with the observed acceleration, and is not fitted
+to DESI~DR2 here; (iv)~big-bang-nucleosynthesis
 (BBN) classification of Phase~5x DM candidates establishes
 $\mu \gtrsim \SI{}{\mega\electronvolt}$ at $T \approx \SI{1}{\mega\electronvolt}$
 as the necessary sufficiency condition for the fracton p-wave dipole
@@ -218,8 +218,9 @@ These arguments address why the vacuum energy is not large.
 Refs.~\cite{Volovik2006,KV2008} also argue that perturbations such as
 matter induce a small nonzero vacuum energy. They compute it for static or
 nongravitating matter, and Ref.~\cite{Volovik2006} estimates its order of
-magnitude for the expanding universe. None of these works predicts the
-value of the present density.
+magnitude for the expanding universe, which it finds comparable with the
+observed dark energy. None of these works predicts the value of the
+present density.
 
 For an expanding universe, Ref.~\cite{Volovik2024DeSitterThermodynamics}
 assigns the vacuum the local temperature $T_{\rm dS}=H/\pi$, twice the
@@ -233,29 +234,36 @@ gives, in units $\hbar=c=k_B=1$,
 This relation is the flat Friedmann equation written in terms of the
 temperature. It holds for every expansion rate
 (\texttt{hubbleSquared\_eq\_iff\_vacuumDensity}), so it returns the
-observed density only when the measured Hubble rate is supplied. It is
+critical density for whatever rate is supplied and predicts no value. It is
 also quadratic in the temperature. No constant $c$ makes $c\,T_{\rm dS}^4$
 equal to this density at all positive expansion rates
 (\texttt{not\_exists\_quartic\_vacuum\_law}).
 
-The temperature itself lies far below the observed scale. A Hubble
-constant of $67.4$~km/s/Mpc~\cite{Planck2018} corresponds to
-$H_0\simeq 1.44\times10^{-33}$~eV and
-$T_{\rm dS}\simeq 4.6\times10^{-34}$~eV, whereas the observed density
-in the same fit gives $\rho_{\rm vac}^{1/4}\simeq 2.2$~meV. The two scales differ by a
-factor of about $5\times10^{30}$, so $T_{\rm dS}^4$ is about $123$ orders
-of magnitude below the observed density. The theorem
-\texttt{scale\_gap} states the gap for intervals of measured inputs: for
-every $H$ between $1.4\times10^{-33}$ and $1.6\times10^{-33}$~eV and every
-scale between $2.2$ and $2.4$~meV, the ratio lies between $10^{30}$ and
-$10^{31}$. A prefactor that closed the gap would have to exceed $10^{30}$
-(\texttt{scale\_prefactor\_gt}), so no coefficient of order one can do it.
-The cosmic microwave background does not supply the missing density
-either: at $T\leq 2.35\times10^{-4}$~eV its photon energy density is below
+The temperature itself lies far below the observed scale
+(Table~\ref{tab:vacuum-scales}). The two scales differ by a factor of
+about $5\times10^{30}$, so $T_{\rm dS}^4$ is about $123$ orders of
+magnitude below the observed density. The theorem \texttt{scale\_gap}
+states the gap for the intervals of measured inputs in the table: for
+every Hubble rate and every vacuum scale within them, the ratio lies
+between $10^{30}$ and $10^{31}$. A prefactor that closed the gap would
+have to exceed $10^{30}$ (\texttt{scale\_prefactor\_gt}), so no
+coefficient of order one can do it. The cosmic microwave background does
+not supply the missing density either. Its photon energy density is below
 $10^{-4}$ of the observed vacuum density
 (\texttt{photon\_density\_lt}). These statements are in
 \texttt{DeSitterVacuumScale.lean}. The measured values enter them as
 hypotheses.
+
+\begin{table}[t]
+\centering
+\caption{\label{tab:vacuum-scales}
+The de~Sitter temperature against the observed vacuum density. Values use
+the Hubble constant, vacuum fraction and microwave-background temperature
+of the Planck~2018 analysis~\cite{Planck2018}, with $\hbar=c=k_B=1$. The last column gives the intervals of measured inputs
+that the Lean theorems assume, and the bounds they prove for the two
+ratios.}
+\input{tables/vacuum_scales.tex}
+\end{table}
 
 The 2008 Klinkhamer--Volovik (KV) oscillating-vacuum
 model~\cite{KV2008b} couples a four-form field to a field-dependent
@@ -270,11 +278,11 @@ density, extrapolated to the present age of the Universe, agrees in order
 of magnitude with the observed value. The estimate, their Eq.~(5.16), is
 $\rho_V\sim E_{\rm Planck}^2/t^2$ with the measured age as input. It has
 the same $H^2/G$ scaling as Eq.~(\ref{eq:d5-ds-density}), so it is of the order of the
-critical density at any epoch. The authors state that this $1/t^2$ decay
+critical density at all late times. The authors state that this $1/t^2$ decay
 contradicts the observed acceleration. A small shift of the chemical potential away from
 equilibrium can lead to a late de~Sitter stage instead. A later
 scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
-$w\approx-1$ on each plateau. Neither paper fixes a pair $(w_0,w_a)$ for
+$w\approx-1$ on each plateau. Neither paper quotes a pair $(w_0,w_a)$ for
 dark energy.
 
 The DESI~DR2 analysis~\cite{DESI2025}, which extends the DR1
@@ -517,14 +525,13 @@ $|\theta| \lesssim 10^{-9}$ bound. The Lean module
 \texttt{Real.cos\_le\_one}; $\pi^2 / 3$ misalignment correction;
 SN1987A axion bound below the Planck-DM cosmological window).
 
-\subsection{Combined-mechanism falsifier (mutual-exclusivity)}
+\subsection{Adding a $q$-theory contribution to the topological estimate}
 \label{subsec:combined-mechanism-falsifier}
 
 The Zhitnitsky topological estimate and a $q$-theory vacuum energy are
 separate candidate contributions to $\rho_{\rm DE}$. At
-$\Lambda_{\rm QCD}=0.1$~GeV the topological estimate is
-$6.7\times10^{-9}$~eV$^4$, already about $240$ times the observed
-$2.8\times10^{-11}$~eV$^4$. Any positive contribution that adds to it
+$\Lambda_{\rm QCD}=0.1$~GeV the topological estimate is already about
+$240$ times the observed density (Sec.~\ref{subsec:zhitnitsky}). Any positive contribution that adds to it
 without cancellation makes the excess larger. The Lean theorem
 \texttt{combined\_zhitnitsky\_qtheory\_exceeds\_observation} proves this
 additive step for a positive $q$-theory term. Its threshold, in the
