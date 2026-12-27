@@ -17,7 +17,7 @@ Combined with our existing infrastructure:
   - GenerationConstraint.lean: 24|c₋ → 3|N_f
   - WangBridge.lean: c₋ = 8N_f from SM fermions
 
-The full Wang chain: bordism hyps → 16|σ → c₋=8N_f → 24|c₋ → 3|N_f.
+The generation constraint c₋ = 8N_f, 24|c₋ → 3|N_f is separate and does not use 16|σ.
 
 HYPOTHESIS TRACKING:
   Both inputs are registered in HYPOTHESIS_REGISTRY (constants.py):
@@ -119,14 +119,7 @@ theorem anomaly_without_nu_R (N_f : ℤ) : 15 * N_f % 16 = (-N_f) % 16 := by ome
 /-- For N_f = 3 without ν_R: anomaly = -3 mod 16 = 13. -/
 theorem anomaly_three_gen_no_nu_R : 15 * 3 % 16 = 13 := by norm_num
 
-/-! ## 4. The full Wang chain (conditional)
-
-Given spin bordism data:
-  Rokhlin (16 | σ) → c₋ = 8N_f (SM content) → 24 | c₋ (modular invariance) → 3 | N_f.
-
-The first link is proved above. The remaining links are in WangBridge.lean
-and GenerationConstraint.lean with their own hypotheses (framing anomaly, SM content).
--/
+/-! ## 4. The arithmetic step of the generation constraint -/
 
 /-- `24 ∣ 8 N_f` implies `3 ∣ N_f`: the last, arithmetic step of the chain. The hypothesis is the
 framing condition `24 ∣ c₋` with `c₋ = 8 N_f`. No bordism datum and no signature enters. -/
