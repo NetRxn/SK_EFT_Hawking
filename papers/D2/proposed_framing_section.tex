@@ -1,0 +1,206 @@
+%% Proposed replacement for the first four subsections of the section
+%% "The framing constraint on the generation count" of papers/D2/paper_draft.tex.
+%% Not integrated. New theorems are cited without identifiers until they are on the main branch.
+
+\section{The framing constraint on the generation count}
+\label{sec:modular}
+
+Under Wang's proposal~\cite{Wang2024}, the number of generations of a
+$\nu_R$-completed Standard Model satisfies $3 \mid N_f$. The mathematics
+behind this is a condition on how a torus character transforms under
+$\tau \to \tau+1$. We establish it in a bosonic and in a fermionic form,
+and both select the same $N_f$. The physical inputs are hypotheses: that
+the $3{+}1$d fermions reduce to a chiral $1{+}1$d theory with
+$c_{-} = 8N_f$, and that this theory must be free of the framing anomaly.
+Neither is derived here. The transformation laws used below are
+classical. The statements about characters and divisibility in this
+section are machine-checked in Lean~4.
+
+\subsection{Central charge from Weyl content}
+
+Wang's reduction sends each left-handed Weyl fermion in $3{+}1$d to one
+Majorana--Weyl fermion in $1{+}1$d, which carries $c_{-} = 1/2$
+(Ref.~\cite{Wang2024}, Sec.~II\,A, Eqs.~(6)--(12)). For $n$ Weyl
+components with all domain walls oriented alike, $c_{-}(n) = n/2$. One
+$\nu_R$-completed generation has
+\begin{equation}
+n_{\rm Weyl} = \underbrace{6}_{Q_L} + \underbrace{3}_{\bar u_R}
+             + \underbrace{3}_{\bar d_R} + \underbrace{2}_{L}
+             + \underbrace{1}_{\bar e_R} + \underbrace{1}_{\bar\nu_R}
+             = 16
+\label{eq:sixteen-count}
+\end{equation}
+components, so
+\begin{equation}
+c_{-}^{(N_f)} = 8 N_f \qquad (\text{with } \nu_R).
+\label{eq:c-from-Nf}
+\end{equation}
+The formal counterpart
+(\texttt{WangBridge.fermion\_count\_gives\_central\_charge}) takes
+$c_{-}(n) = n/2$ as a definition and evaluates it on the sum over the six
+species; the reduction itself is not formalized. Without $\nu_R$ there
+are fifteen components and
+\begin{equation}
+c_{-}^{\text{no }\nu_R} = \tfrac{15}{2}\, N_f ,
+\label{eq:c-no-nuR}
+\end{equation}
+which is not an integer at $N_f = 1$
+(\texttt{WangBridge.central\_charge\_fractional\_without\_nu\_R}).
+
+\subsection{The framing condition in two forms}
+
+\paragraph{Bosonic form.}
+Wang bosonizes the $16N_f$ Majorana--Weyl fermions, summing over spin
+structures, to $N_f$ copies of the $(E_8)_1$ theory
+(Ref.~\cite{Wang2024}, Eq.~(13)). More generally, let $\Lambda$ be a
+positive-definite even unimodular lattice of rank $d$ with theta function
+$\Theta_\Lambda$. Its character $\chi_\Lambda = \Theta_\Lambda/\eta^d$
+satisfies, on the upper half-plane,
+\begin{equation}
+\begin{split}
+\chi_\Lambda(-1/\tau) &= \chi_\Lambda(\tau) ,\\
+\chi_\Lambda(\tau+1) &= e^{-2\pi i d/24}\, \chi_\Lambda(\tau) .
+\end{split}
+\label{eq:lattice-character}
+\end{equation}
+The phase is trivial exactly when $24 \mid d$, since
+\begin{equation}
+\forall c \in \mathbb{Z}, \quad
+e^{2\pi i c/24} = 1 \iff 24 \mid c
+\label{eq:framing}
+\end{equation}
+(\texttt{ModularInvarianceConstraint.framing\_anomaly\_constraint}).
+With $d = c_{-} = 8N_f$ this gives
+\begin{equation}
+24 \mid 8 N_f \;\Longrightarrow\; 3 \mid N_f
+\qquad (N_f > 0)
+\label{eq:three-divides}
+\end{equation}
+(\texttt{GenerationConstraint.generation\_mod3\_constraint}).
+Figure~\ref{fig:d2-generation-constraint} shows the admissible central
+charges.
+
+\paragraph{Modular covariance does not give 24.}
+Positive-definite even unimodular lattices exist at every rank divisible
+by $8$ and at no other rank, a classical fact that has also been
+formalized independently elsewhere. The $E_8$ lattice, at $d = 8$, is the
+smallest case. By \eqref{eq:lattice-character} its character is exactly
+invariant under $S:\tau\to-1/\tau$ and is multiplied by $e^{-2\pi i/3}$
+under $T:\tau\to\tau+1$, so it is modular covariant but not
+$T$-invariant. The same holds for one generation in the bosonic form. For
+any such lattice of rank $8N_f$ the $T$-phase is a cube root of unity,
+equal to $1$ if and only if $3 \mid N_f$
+(Fig.~\ref{fig:d2-modular-phase}). Modular covariance therefore permits
+every $N_f$. The generation condition is precisely the stronger demand of
+strict $T$-invariance, that is, of a vanishing framing anomaly.
+
+\paragraph{Fermionic form.}
+The conclusion does not depend on bosonizing. For integer $c$, the
+antiperiodic-sector character of $2c$ Majorana--Weyl fermions is
+$(\theta_3/\eta)^c$. The shift $T$ maps this sector to a different spin
+structure, so the relevant transformations are $S$ and $T^2$. The
+character is $S$-invariant for every $c$, while
+\begin{equation}
+\left(\frac{\theta_3}{\eta}\right)^{\!c}\!(\tau+2)
+= e^{-2\pi i c/12} \left(\frac{\theta_3}{\eta}\right)^{\!c}\!(\tau) ,
+\label{eq:fermion-character}
+\end{equation}
+which is $T^2$-invariant if and only if $12 \mid c$. The divisor differs
+from the bosonic one, but at $c_{-} = 8N_f$ the two conditions agree:
+\begin{equation}
+24 \mid 8N_f \iff 12 \mid 8N_f \iff 3 \mid N_f .
+\label{eq:three-labelled}
+\end{equation}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/d2_fig1_generation_constraint.png}
+\caption{Central charge $c_{-} = 8 N_f$ of the reduced theory for a
+$\nu_R$-completed spectrum. Dashed lines mark multiples of $24$, where
+the bosonic character is $T$-invariant. Highlighted bars are the
+admissible counts $N_f \in 3\mathbb{Z}$, of which $N_f = 3$ is the
+smallest positive one.}
+\label{fig:d2-generation-constraint}
+\end{figure}
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/d2_fig3_modular_invariance_phase.png}
+\caption{The phase $e^{2\pi i c_{-}/24}$ at $c_{-} = 8N_f$, which is the
+complex conjugate of the $T$-phase in \eqref{eq:lattice-character}. It
+takes only the three cube-root-of-unity values. All three are compatible
+with modular covariance; strict $T$-invariance selects the value $+1$,
+reached exactly when $3 \mid N_f$.}
+\label{fig:d2-modular-phase}
+\end{figure}
+
+\subsection{Without the right-handed neutrino}
+
+At $c_{-} = 15N_f/2$ the two forms no longer agree. The bosonic condition
+$24 \mid c_{-}$ is equivalent to $16 \mid N_f$, and the fermionic
+condition $12 \mid c_{-}$ is equivalent to $8 \mid N_f$. At $N_f = 8$,
+for example, $c_{-} = 60$ is divisible by $12$ but not by $24$. Neither
+condition singles out multiples of three, and neither admits $N_f = 3$.
+The statement $3 \mid N_f$ thus belongs to the $\nu_R$-completed spectrum
+alone. Section~\ref{sec:composition} compares the $\nu_R$-free case with
+the $\mathbb{Z}_{16}$ anomaly.
+
+\subsection{The status of the constraint}
+\label{sec:modular-status}
+
+The mathematical statements above have a definite scope. The lattice
+results cover positive-definite even unimodular lattices, and the
+fermionic character result covers integer $c$; for half-integer $c_{-}$
+only the divisibility arithmetic is used. That the Standard Model
+satisfies their hypotheses is not a theorem. Three inputs are physical:
+\begin{enumerate}
+\item the $3{+}1$d chiral content reduces to a $1{+}1$d theory in the
+manner Wang describes;
+\item that theory is required to be free of the framing anomaly, and not
+merely modular covariant;
+\item each Weyl component contributes $1/2$ to $c_{-}$ with the same
+sign, which gives $c_{-} = 8N_f$ with $\nu_R$.
+\end{enumerate}
+A reader who rejects the proposal loses the conclusion $3 \mid N_f$, and
+nothing in this paper argues otherwise.
+
+The second input is where the factor of three enters, and Wang's paper
+describes it in two registers. The abstract says that ``we derive the
+family number constraint'' from framing-anomaly freedom, modular
+invariance and bordism classes, and Sec.~II\,A states that modular
+invariance demands an invariant torus partition function, which holds at
+$c_{-} \equiv 0 \pmod{24}$ (Eqs.~(15)--(17)). Section~III\,C, below
+Eq.~(34), instead introduces the same condition as one ``which we like to
+impose.'' Wang also notes, below Eq.~(17), that a theory with nonzero
+$c_{-} \in 24\mathbb{Z}$ still has a perturbative gravitational anomaly,
+so the condition is not the cancellation of every anomaly. The bordism
+arguments of Sec.~III\,D ask for a trivial class and lead to the same
+multiples of $24$.
+
+The conclusion of that paper (Sec.~IV) is correspondingly measured. It
+describes $N_f \in 3\mathbb{Z}$ as favored, and says that the constraints
+``still favor the $N_f \in 3\mathbb{Z}$ family'' when all symmetry and
+gauge structure is discarded (item~3). It also allows that further
+families gapped by symmetric mass generation, rather than by the Higgs
+mechanism, are not excluded by experiment (item~1). We read the
+constraint accordingly: it is the consequence of a proposed selection
+principle, not a consistency requirement on the Standard Model.
+
+\subsection{Context: holomorphic theories at $c = 24$}
+\label{sec:schellekens-chain}
+
+The distinction between covariance and invariance is familiar from
+theories with a single primary field. Their central charge must be a
+multiple of $8$, and the character is itself a modular-invariant
+partition function when $24 \mid c$ (Ref.~\cite{Schellekens1993},
+Sec.~1). Such theories exist at $c = 8$ and $16$, where they are only
+$T$-covariant; $c = 24$ is the first positive value at which
+$T$-invariance holds. There the lattice examples come from the $24$
+lattices classified by Niemeier~\cite{Niemeier1973}. Schellekens'
+enumeration suggested $71$ theories in all~\cite{Schellekens1993}, and it
+is now a theorem, with a uniform proof by M\"oller and Scheithauer, that
+exactly $70$ strongly rational holomorphic vertex operator algebras with
+$c = 24$ have a nonzero weight-one space~\cite{MollerScheithauer2024}.
+% TODO: Niemeier1973 is cached as metadata only (no full text). The count of
+% 24 lattices is confirmed in Schellekens1993 Sec. 1 and
+% MollerScheithauer2024 Sec. 1, not at Niemeier's own pages.
+These classifications take $c = 24$ as their starting point, so they do
+not supply a reason for $24 \mid c_{-}$. We cite them as context only.
