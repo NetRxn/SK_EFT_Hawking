@@ -4642,13 +4642,28 @@ def rokhlin_sixteen_convergence():
 def generation_constraints_with_without_nu_R(N_f):
     """Compare generation constraints with and without right-handed neutrinos.
 
-    With ν_R: Z₁₆ anomaly automatically cancels → only modular inv. constrains N_f.
-    Without ν_R: Z₁₆ requires 16|N_f AND modular inv. requires 3|N_f → lcm(16,3)=48.
+    N_f generations carry n Majorana-Weyl fermions, with n = 16*N_f if each has
+    a right-handed neutrino and n = 15*N_f if not. Three conditions on n:
 
-    Lean: z16_anomaly_always_cancels_with_nu_R, z16_anomaly_without_nu_R,
-          constraints_without_nu_R (RokhlinBridge.lean)
+      z16_ok      16 | n  the Z16 anomaly vanishes. Also the condition for the
+                          fermionic theory to bosonize to a one-character theory.
+      modular_ok  24 | n  the fermionic character is invariant under T^2. This is
+                          the framing condition with the spin structure kept.
+      bosonic_ok  48 | n  the bosonized character is invariant under T.
+
+    With nu_R:    z16_ok always holds; modular_ok and bosonic_ok are 3 | N_f.
+    Without nu_R: z16_ok is 16 | N_f, modular_ok is 8 | N_f, bosonic_ok is
+                  16 | N_f. The Z16 condition implies the other two, so the
+                  smallest N_f that passes is 16.
+
+    Lean: without_nuR_conditions, without_nuR_z16_implies_T_sq,
+          with_nuR_conditions, without_nuR_fermionic_T_sq_invariant_iff,
+          with_nuR_fermionic_T_sq_invariant_iff (EvenUnimodularRanks.lean);
+          z16_anomaly_always_cancels_with_nu_R, z16_anomaly_without_nu_R
+          (RokhlinBridge.lean)
     Aristotle: b54f9611 (z16_anomaly_without_nu_R)
-    Source: García-Etxebarria & Montero, JHEP 08, 003 (2019); Wang, PRD 110, 125028 (2024)
+    Source: García-Etxebarria & Montero, JHEP 08, 003 (2019); Wang, PRD 110, 125028 (2024);
+            Tachikawa, arXiv:2103.12211 (the 24 | n condition)
 
     Args:
         N_f: number of fermion generations
@@ -4656,24 +4671,21 @@ def generation_constraints_with_without_nu_R(N_f):
     Returns:
         dict with constraint satisfaction for both scenarios
     """
-    import math
-    z16_with_nu_R = True  # 16*N_f ≡ 0 mod 16 always
-    z16_without_nu_R = N_f % 16 == 0  # 15*N_f ≡ 0 mod 16 iff 16|N_f
-    modular_inv = (8 * N_f) % 24 == 0  # 3|N_f
+    def conditions(n):
+        z16, fermionic, bosonic = n % 16 == 0, n % 24 == 0, n % 48 == 0
+        return {
+            'z16_ok': z16,
+            'modular_ok': fermionic,
+            'bosonic_ok': bosonic,
+            'all_ok': z16 and fermionic,
+        }
+
     return {
         'N_f': N_f,
-        'with_nu_R': {
-            'z16_ok': z16_with_nu_R,
-            'modular_ok': modular_inv,
-            'all_ok': z16_with_nu_R and modular_inv,
-        },
-        'without_nu_R': {
-            'z16_ok': z16_without_nu_R,
-            'modular_ok': modular_inv,
-            'all_ok': z16_without_nu_R and modular_inv,
-        },
+        'with_nu_R': conditions(16 * N_f),
+        'without_nu_R': conditions(15 * N_f),
         'minimal_with_nu_R': 3,
-        'minimal_without_nu_R': math.lcm(16, 3),  # = 48
+        'minimal_without_nu_R': 16,
     }
 
 
