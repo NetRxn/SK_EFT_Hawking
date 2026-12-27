@@ -7239,6 +7239,17 @@
       "size_bytes": 537745,
       "url_used": "https://arxiv.org/pdf/2312.02292v16",
       "note": null
+    },
+    "Touchette2009": {
+      "bibkey": "Touchette2009",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Touchette2009.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T09:00:00+00:00",
+      "size_bytes": 1121975,
+      "url_used": "https://arxiv.org/pdf/0804.0327",
+      "note": null
     }
   }
 }

@@ -1265,8 +1265,8 @@ theorem named for the thing it wanted.
 \paragraph*{Class 4: kernel-checked and empty. Invisible to the
 assistant.} A statement can be true, unconditional, kernel-pure and
 carry no information, and no proof assistant will say so, because
-checking is about truth and this is about content. Three shapes of it
-appear in our own corpus. A \emph{trivial endpoint}: the generalized
+checking is about truth and this is about content. It takes several
+shapes in our own corpus. A \emph{trivial endpoint}: the generalized
 amplitude-damping declaration proves a bracket whose upper end is the
 universal range bound $\ddist \le 1$, so half of it says nothing about
 the channel family it names, and reporting it as two-sided overstates by
@@ -1277,6 +1277,27 @@ the swap-chain envelope, whose proved interval is the image of its
 hypothesis interval, so that it constrains an implementation and not the
 physics.
 
+A fourth shape is a \emph{definition whose name outruns it}, and here the
+emptiness is itself a theorem. A large deviation rate function $I$ governs
+probabilities that decay as $e^{-nI(w)}$, so it takes values in
+$[0,\infty]$. When the underlying laws obey a fluctuation relation with
+parameter $\beta$, it satisfies the Gallavotti--Cohen symmetry
+$I(w)-I(-w)=-\beta w$~\cite{Touchette2009}. A class in our corpus,
+\lean{IsLDPRateFunction}, asks a real function only for this symmetry and
+for $I(0)=0$. If $\beta\neq0$ and $I$ is differentiable at $0$, the
+symmetry forces the slope $-\beta/2$ there. Then $I$ is negative on one
+side of $0$ and is the rate function of no family of measures
+(\lean{IsLDPRateFunction.not\_exists\_rate\_eq}). Differentiability is
+needed, since $\max(-\beta w,0)$ is a nonnegative member of the class. The
+repair is to define the object through the measures. If a family of laws
+satisfies a large deviation principle with rate function $I$, and the laws
+obey the fluctuation relation, then the symmetry follows
+(\lean{HasLDP.gallavottiCohen}). The property that the class assumed
+becomes a consequence. The means of $n$ independent Gaussian variables of
+mean $\beta\sigma^2/2$ and variance $\sigma^2$ satisfy both hypotheses
+(\lean{hasLDP\_linearResponse}, \lean{detailedFluctuation\_mean}). Their
+rate function vanishes at the mean and is positive at $0$.
+
 The defense we have found effective is not a checker but a question asked
 of each statement before it is written: what would have to be true of the
 world for this to be false? A statement for which the answer is
@@ -1285,7 +1306,7 @@ the one thing here we would ask another formalization project to adopt.
 
 Two properties of Class 4 make it worse than it first sounds, and both
 were visible in our own corpus before we had a name for the class. The
-first is that it is \emph{name-driven}. In all three instances the
+first is that it is \emph{name-driven}. In every instance above the
 declaration's name described the theorem the author intended rather than
 the theorem the author proved, and every downstream reader, including
 prose written months later by the same author, took the name at face
@@ -1393,12 +1414,7 @@ argument needs and that it reports as an upstream candidate; the logical
 layer of fault tolerance, Ref.~\cite{CompanionFaultTolerance}, to which
 the abstract code-distance suppression results
 (\lean{logicalErrorBound\_antitone\_distance},
-\lean{logicalErrorBound\_tendsto\_zero}) are our interface; the
-large-deviation foundations of Ref.~\cite{CompanionStochastic}, whose
-compatibility with our linear-response rate function is
-\lean{linearResponseRateFunctionCentered\_is\_ldp\_certified} and whose
-tail bound away from the fluctuation-dissipation-pinned mean is
-\lean{fdt\_rare\_event\_tail\_is\_ldp\_certified}; and runtime tooling,
+\lean{logicalErrorBound\_tendsto\_zero}) are our interface; and runtime tooling,
 vendor-specific parameter fits, or experimental data analysis. The corpus
 is a mathematical substrate, and its numerical companion pipeline is part
 of the public repository's automated validation suite.
@@ -1463,10 +1479,10 @@ J.~G.~Roehm,
 ``Minimal Hypotheses for the Aliferis--Gottesman--Preskill Threshold Recursion, Machine-Checked in Lean 4,''
 internal companion manuscript, in preparation (2026).
 
-\bibitem{CompanionStochastic}
-J.~Roehm,
-``Verified Stochastic Calculus and Large-Deviation Foundations for Lean 4 / Mathlib4: A Predicate-Substrate Library for the Stochastic Integral, Quadratic Variation, It\^o's Lemma, and Large-Deviation Principles, with a Typeclass Bridge to Schwinger--Keldysh Effective Field Theory,''
-internal companion manuscript, in preparation (2026).
+\bibitem{Touchette2009}
+H.~Touchette,
+``The large deviation approach to statistical mechanics,''
+Phys. Rep. \textbf{478}, 1 (2009), arXiv:0804.0327.
 
 \bibitem{Watrous2018}
 J.~Watrous,

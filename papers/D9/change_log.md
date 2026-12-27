@@ -97,3 +97,8 @@ narrate the correction; this entry is the record):
 certification against published transmon parameters, the results the formalization owns, the
 failure taxonomy, and related formalizations. Cut: the five-layer framing, the QEC interface
 subsection, the library-contribution appendix. Compiles clean at 14 pages (advisory floor 24).
+
+## 2026-12-27: the rate-function class as an example of an empty certified statement (#429)
+
+- Added a fourth shape to the empty-statement class: `IsLDPRateFunction` and its repair through `HasLDP`. Needs PR 570 on main.
+- Removed the Discussion clause and citation for the stochastic-calculus companion, which is recommended for retirement in #429, and the two apex entries behind it. The theorems stay in the library.

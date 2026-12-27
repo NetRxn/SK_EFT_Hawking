@@ -188,14 +188,14 @@
       "declared": "2026-08-06"
     },
     {
-      "name": "SKEFTHawking.QuantumNetwork.linearResponseRateFunctionCentered_is_ldp_certified",
-      "claims": "§1, §4.2 — the consumption claim's certification half: the very rate function D9's tail bound is about is the one I3's LDP layer certifies as LDPCompatibleSKEFT. Split out from the theorem above, where it was a hypothesis-independent conjunct",
-      "declared": "2026-08-09"
+      "name": "SKEFTHawking.CrooksAnalogHawking.IsLDPRateFunction.not_exists_rate_eq",
+      "claims": "a differentiable member of the class IsLDPRateFunction with nonzero beta is the rate function of no family of measures",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.QuantumNetwork.fdt_rare_event_tail_is_ldp_certified",
-      "claims": "§1, §4.2 — the consumption claim's substantive half: D9's rare-event tail bounded strictly below by the explicit centering constant β²σ²/8, off the FDT-pinned mean",
-      "declared": "2026-08-09"
+      "name": "SKEFTHawking.LDP.HasLDP.gallavottiCohen",
+      "claims": "a large deviation principle and a fluctuation relation on the measures imply the symmetry of the rate function",
+      "declared": "2026-12-27"
     }
   ],
   "length_target": {
@@ -204,7 +204,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 14,
+  "compiled_pages": 15,
   "compile_gate_ok": true,
   "critical_open": 0
 }

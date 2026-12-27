@@ -7941,6 +7941,24 @@ CITATION_REGISTRY = {
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper14_braided_mtc/paper_draft.tex`.',
     },
 
+    'Touchette2009': {
+        'authors': 'Touchette, H.',
+        'title': 'The large deviation approach to statistical mechanics',
+        'journal': 'Phys. Rep.',
+        'volume': '478',
+        'page': '1-69',
+        'year': 2009,
+        'doi': None,
+        'arxiv': '0804.0327',
+        'doi_verified': None,
+        'arxiv_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Touchette2009.pdf',
+        'used_in': ['papers/D9/paper_draft.tex'],
+        'provides': ['Rate functions; Sec. VI.C.3: a fluctuation relation gives the symmetry of the rate function'],
+        'notes': '',
+    },
+
     'rt1991': {
         'authors': 'N.~Reshetikhin, V.~Turaev, Invent.\\ Math.\\ , 547 (1991)',
         'title': '',
