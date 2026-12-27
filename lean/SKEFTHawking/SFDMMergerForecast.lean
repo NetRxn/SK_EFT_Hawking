@@ -5,7 +5,9 @@ Compression of a Berezhiani–Khoury condensate across a steady plane front, and
 the signal-to-noise of the weak-lensing feature it would leave. The front is an
 assumption. Berezhiani and Khoury do not derive one, and for the Bullet cluster
 they expect dissipation between the superfluid cores to be suppressed
-(arXiv:1507.01019, section 9).
+(arXiv:1507.01019, section 9). For infall much faster than sound,
+arXiv:2505.23900, section 5.1, treats the collision as scattering of single
+particles.
 
 ## Contents
 
@@ -18,12 +20,14 @@ they expect dissipation between the superfluid cores to be suppressed
    (`merger_regime_depends_on_halo`).
 3. **Compression across a front.** The three conservation laws give the ratio
    `(γ+1)M²/((γ-1)M²+2)` (`density_jump_of_conservation`). Mass and momentum
-   balance alone give `r(r² + r + 1) ≤ 3M²` (`compression_bound`). `M` is the
-   Mach number of the front, which differs from infall speed over sound speed.
-4. **Compression for a given collision speed.** A front that sets the fluid
-   into motion at speed `w` has excess `w/√(w² + c²)`
-   (`excess_of_driven_speed`), and at most the solution of
-   `c²(r³-1)(r-1) = 3w²r` (`compression_bound_driven`).
+   balance, with a pressure behind the front no lower than that of the cold
+   fluid at the same density, give `r(r² + r + 1) ≤ 3M²` (`compression_bound`).
+   `M` is the Mach number of the front. It equals infall speed over sound speed
+   for a steady bow shock on its axis, and differs for a plane collision.
+4. **Compression for a given collision speed.** For the adiabatic ratio of
+   index 3, a front that sets the fluid into motion at speed `w` has excess
+   `w/√(w² + c²)` (`excess_of_driven_speed`). In general the ratio obeys
+   `c²(r³-1)(r-1) ≤ 3w²r` (`compression_bound_driven`).
 5. **Signal-to-noise.** Scaling with the size of the feature
    (`lensing_snr_scales`) and the number of clusters for 3σ (`three_sigma_iff`).
 
@@ -73,7 +77,7 @@ def condensate_frac_subcluster : ℚ := 59 / 100
 gives `T > T_c`. -/
 def condensate_frac_main_cluster : ℚ := 0
 
-/-- Condensate fraction at `10¹³ M☉` (group), from the same equations. -/
+/-- Condensate fraction at `10¹³ h⁻¹ M☉` (group), from the same equations. -/
 def condensate_frac_group : ℚ := 96 / 100
 
 theorem c_s_subcluster_pos : 0 < c_s_subcluster_kms_fiducial := by
@@ -188,7 +192,12 @@ theorem landau_supersonic (v_infall_kms c_s_kms : ℚ)
     landau_classify v_infall_kms c_s_kms = .Supersonic := by
   unfold landau_classify; simp [not_lt.mpr (le_of_lt h), ne_of_gt h]
 
-/-! ## 4. Five merging clusters -/
+/-! ## 4. Five merging clusters
+
+The speed of the Bullet Cluster is the estimate quoted in arXiv:1507.01019,
+section 9. The other four are inputs collected for this project, and the
+theorems below hold for the values as listed.
+-/
 
 /-- A merging cluster with the relative speed of its halos in km/s. -/
 structure CanonicalMerger where
@@ -198,8 +207,9 @@ structure CanonicalMerger where
   v_infall_kms : ℚ
   deriving Inhabited
 
-/-- Infall speed over the sound speed of the sub-cluster. This is not the Mach
-number of a front: see `front_mach_of_driven_speed`. -/
+/-- Infall speed over the sound speed of the sub-cluster. This is the Mach
+number of the front only for a steady bow shock on its axis. For a plane
+collision see `front_mach_of_driven_speed`. -/
 def CanonicalMerger.speedRatio (merger : CanonicalMerger) : ℚ :=
   merger.v_infall_kms / c_s_subcluster_kms_fiducial
 
@@ -441,8 +451,9 @@ theorem density_jump_two_exceeds_bound_iff {M : ℝ} (h1 : 1 < M) :
     positivity
   rw [← sub_pos, h, mul_pos_iff_of_pos_left hp, sub_pos]
 
-/-- In a condensate with `P = Kρ³` the compression lies below the ratio of index
-2 for `1 < M` and `M⁴ < 6M² + 4`. Index 2 would need a pressure behind the front
+/-- If the pressure behind a steady plane front in a condensate with `P = Kρ³` is
+at least that of the cold fluid, the compression lies below the ratio of index 2
+for `1 < M` and `M⁴ < 6M² + 4`. Index 2 would need a pressure behind the front
 below that of the cold fluid. -/
 theorem compression_lt_index_two {K ρ₁ P₂ v₁ v₂ r M : ℝ} (hK : 0 < K) (hρ : 0 < ρ₁)
     (hr : 1 < r)
@@ -502,13 +513,18 @@ theorem delta_rho_corrected_nonneg (mach gamma f_c : ℝ)
 /-! ### Compression for a given collision speed
 
 The front sets the condensate into motion at speed `w = v₁ - v₂` relative to the
-undisturbed fluid. Two equal bodies that collide at relative speed `u` stop each
-other, so `w = u/2`. A much denser partner is hardly slowed, and `w` is close to
-`u`. The Mach number of the front then follows from `w`.
+undisturbed fluid. In plane geometry two equal bodies that collide at relative
+speed `u` stop each other, so `w = u/2`, and a much denser partner is hardly
+slowed, so `w` is close to `u`. The Mach number of the front then follows from
+`w`.
+
+This assumes that each fluid is stopped by the other and that a front forms. The
+relations hold for every `w > 0`, also below the velocity threshold of section
+3, so they do not show that a front exists.
 -/
 
-/-- The front Mach number for index 3 satisfies `M² - 1 = 2(w/c)M`. For equal
-bodies, `w = u/2`, it exceeds the speed ratio `u/c`. -/
+/-- The front Mach number for the adiabatic ratio of index 3 satisfies
+`M² - 1 = 2(w/c)M`. -/
 theorem front_mach_of_driven_speed {c w M v₁ v₂ : ℝ} (hc : 0 < c) (hM : 0 < M)
     (hv : v₁ = M * c) (mass : v₁ = rh_density_jump M 3 * v₂) (hw : w = v₁ - v₂) :
     M ^ 2 - 1 = 2 * (w / c) * M := by
@@ -521,8 +537,9 @@ theorem front_mach_of_driven_speed {c w M v₁ v₂ : ℝ} (hc : 0 < c) (hM : 0 
   field_simp
   ring
 
-/-- For equal bodies the front Mach number exceeds infall speed over sound
-speed. -/
+/-- For equal bodies and the adiabatic ratio of index 3, the front Mach number
+exceeds infall speed over sound speed. With heat loss it can be lower, once the
+ratio passes 2. -/
 theorem speed_ratio_lt_front_mach {c u M : ℝ} (hM : 0 < M)
     (h : M ^ 2 - 1 = 2 * (u / 2 / c) * M) : u / c < M := by
   have h' : M * (M - u / c) = 1 := by linear_combination h
