@@ -4252,6 +4252,9 @@ import SKEFTHawking.FiniteDephasingGenerator
 import SKEFTHawking.FiniteDephasingGeneratorLindblad
 import SKEFTHawking.FiniteHistoryEffects
 import SKEFTHawking.FiniteQubitPauliHistory
+import SKEFTHawking.FiniteReflectedProcess
+import SKEFTHawking.FiniteReflectedSchedule
+import SKEFTHawking.FiniteQubitPauliProcess
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
