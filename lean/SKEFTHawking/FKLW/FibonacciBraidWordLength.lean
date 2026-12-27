@@ -7,8 +7,8 @@ Authors: John Roehm
 
 The Fibonacci Solovay-Kitaev headline in `SolovayKitaevPathA` pairs an error bound on the compiled
 braid with a bound on the recursion counter `skLength (skLevel_polylog ε)`. The counter depends on
-`ε` alone, and the compiled object is an element of the quotient group `BraidGroup 3`, which carries
-no length. This module states the bound on the word itself.
+`ε` alone, and the compiled object is an element of the quotient group `BraidGroup 3`, for
+which no word length is defined here. This module states the bound on the word itself.
 
 The alphabet is the free group on the two braid generators. A word is sent to its braid by the
 presentation map and then to `SU(2)` by `ρ_Fib_SU2`. Density of that composite is the Fibonacci
