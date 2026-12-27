@@ -891,35 +891,47 @@ doing so.
 
 \subsection{The gapped-interface principle}
 
-The open step in the construction of Ref.~\cite{TPF2026} is an interface
-principle in $4{+}1$ dimensions. It says that a free-fermion model and a
-commuting-projector model in the same symmetry-protected phase have a
-gapped, symmetric interface without topological order. The authors argue
-for it and do not prove it~\cite[Sec.~4, step (ii)]{TPF2026}. Anomaly
-cancellation enters only in their next step, at the opposite boundary.
-The construction also assumes that their two models are in the same
-phase, which they infer from equal topological responses.
+The open step in the construction of Ref.~\cite{TPF2026} is a gapped
+interface in $4{+}1$ dimensions. It joins a free-fermion model to the
+authors' commuting-projector model, preserves the symmetry and has no
+topological order. The authors argue that it exists and state that this
+is a conjecture~\cite[Sec.~4, step (ii), and Sec.~4.1]{TPF2026}. They
+motivate it by a general principle: two models in the same
+symmetry-protected phase should have such an interface. They expect their
+two models to be in the same phase because the Chern--Simons responses
+are equal. This step does not use anomaly cancellation for the gauged
+subgroup. That enters in step (iii), at the opposite boundary.
 
-We state the principle in Lean for lattice models, as
+We state the general principle in Lean for lattice models, as
 \texttt{FreeCommutingInterface} in \texttt{GappedInterfaceStatement}. A
 model there is a finite-range Hamiltonian on $\mathbb{Z}^D$ with an
 on-site symmetry. Its sites may be infinite-dimensional, as the rotors of
-the source require. Uniqueness of the ground state and the gap are
-properties of the infinite-volume dynamics. The case of the source has
-symmetry $U(1) \times U(1)$ and three spatial dimensions at the
-interface. Interfaces and paths of models have exactly finite range,
-which is stricter than the usual notion of a phase. The statement is not
-proved. We prove that one model with a single occupied site meets the
-definitions (\texttt{siteModel\_uniquelyGapped}), and that two conserved
-local unitaries that commute only up to a phase exclude a unique gapped
-ground state (\texttt{not\_uniquelyGapped\_of\_projective}).
+the source require. The gap and the uniqueness of the ground state are
+properties of the infinite-volume dynamics, and uniqueness stands in for
+the absence of topological order. The case of the source has symmetry
+$U(1) \times U(1)$ and three spatial dimensions at the interface. Two
+models are in the same phase if a gapped symmetric path connects them
+after each is stacked with a product model. Paths and interfaces have
+exactly finite range, while the usual notion of a phase allows
+quasi-local tails. This restricts both the hypothesis and the conclusion,
+so the Lean statement is not simply weaker or stronger than the claim of
+the source. The library neither proves nor refutes it, and does not show
+that the two models of the source satisfy its hypotheses.
 
-An older \texttt{Prop}, \texttt{TPFConjecture} in
+Two results test the definitions. A commuting-projector model with one
+nontrivial site and trivial symmetry action has a unique gapped ground
+state (\texttt{siteModel\_uniquelyGapped}). Two conserved local unitaries
+that commute only up to a nontrivial phase exclude one
+(\texttt{not\_uniquelyGapped\_of\_projective}). The second result covers
+point-like defects and not the extended interface of the source.
+
+A separate \texttt{Prop}, \texttt{TPFConjecture} in
 \texttt{SPTClassification}, is a hypothesis of four theorems in that
 module. Its record types leave locality, symmetry and the ground state as
 unconstrained propositions, so it holds without any construction
-(\texttt{tpfConjecture\_holds}). Those four theorems therefore say
-nothing about chiral gauge theories, and we do not use them.
+(\texttt{GappedInterfaceStatement.}\allowbreak\texttt{tpfConjecture\_holds}).
+Those four theorems therefore say nothing about chiral gauge theories, and
+we do not use them.
 
 Related results exist in lower dimensions.
 Fidkowski and Kitaev~\cite{FidkowskiKitaev2010} show that the free-fermion
@@ -1226,7 +1238,9 @@ is reported as such in
 Four algebraic-topology results enter as tracked hypotheses. All are
 established mathematics with standard published proofs, tracked only
 because Mathlib lacks the corresponding infrastructure. The interface
-principle \texttt{FreeCommutingInterface} is different: it is open.
+principle \texttt{FreeCommutingInterface} is different. It is not
+established mathematics, the library neither proves nor refutes it, and
+no theorem here assumes it.
 \begin{itemize}
 \item \textbf{H1}: the ko-cohomology computation~\cite{Adams1974}.
 \item \textbf{H2}: the Hom-tensor change-of-rings adjunction
@@ -1247,9 +1261,9 @@ Section~\ref{sec:signatures}.
 
 The two Golterman--Shamir conditions C4 and C5 are physics conjectures
 encoded as \texttt{Prop} fields on the condition record. The
-gapped-interface principle is the \texttt{Prop}
-\texttt{FreeCommutingInterface}. Neither is a Lean \texttt{axiom}; the
-project's axiom tally is \axiomcount{}.
+gapped-interface principle is stated as a \texttt{Prop} for each symmetry
+group and dimension, \texttt{FreeCommutingInterface}. None of these is a
+Lean \texttt{axiom}; the project's axiom tally is \axiomcount{}.
 
 \figuredeferred{fig:d2-hypothesis-budget}{a hypothesis-budget diagram over the phase sequence; \texttt{ExtractDeps} does not currently emit per-phase attribution of tracked hypotheses, so the per-phase series cannot be derived rather than asserted}
 
