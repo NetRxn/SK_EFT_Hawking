@@ -678,6 +678,10 @@ import SKEFTHawking.QSqrt2
 import SKEFTHawking.QSqrt5
 import SKEFTHawking.SU2kMTC
 import SKEFTHawking.FibonacciMTC
+import SKEFTHawking.QuadraticGaussSumEven
+import SKEFTHawking.SU2kSineSMatrix
+import SKEFTHawking.SU2kSMatrixSine
+import SKEFTHawking.SelfDualModularData
 import SKEFTHawking.Uqsl2AffineHopf
 import SKEFTHawking.VerifiedStatistics
 import SKEFTHawking.KerrSchild
