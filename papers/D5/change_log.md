@@ -241,7 +241,7 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 
 ## 2026-12-26: One effective potential, the horizon entropy relation and a DESI distance test
 
-- The text, the figure, `formulas.py` and the captions of D5 and paper 17 now use one mean-field potential, `V(C) = C^2/(2G) - (N_f/16 pi^2)[Lambda^2 C^2 - C^4 ln(1 + Lambda^2/C^2)]`, which is `adw_effective_potential`. The former text gave a different potential from the code and the figure. The correction starts from the text of pull request 91. The minimum is proved in `ADWEffectivePotential.lean`.
+- The text, the figure, `formulas.py` and the captions of D5 and paper 17 now use one mean-field potential, `V(C) = C^2/(2G) - (N_f/16 pi^2)[Lambda^2 C^2 - C^4 ln(1 + Lambda^2/C^2)]`, which is `adw_effective_potential`. The former text of paper 17 gave `(C^4/4) ln(C/Lambda) - C^4/16`, which neither the code nor the figure uses. The D5 caption placed the minimum at `C/Lambda = 0.45`; it is near 0.40. The correction starts from the text of pull request 91. The minimum is proved in `ADWEffectivePotential.lean`.
 - §2.2 states the de Sitter horizon entropy relation that follows from the double-Hawking temperature, proved in `DeSitterHorizonEntropy.lean`.
 - §2.2 compares a matter-like vacuum-energy expansion with the DESI DR2 distance ratios `D_M/D_H` (arXiv:2503.14738, Table IV). The ratio does not depend on the sound horizon or the Hubble constant. `AlcockPaczynskiBound.lean` proves the exclusion at z = 0.934. The table `tables/distance_ratios.tex` is generated.
 - `stage13_redo_required` stays true. No review stage is claimed as passed.
