@@ -1792,6 +1792,7 @@ import SKEFTHawking.JacobsonThermoGRDarkEnergy
 import SKEFTHawking.DarkSectorClassificationExtension
 import SKEFTHawking.LinearizedEFE
 import SKEFTHawking.HeatKernelExpansion
+import SKEFTHawking.InducedNewtonConstant
 import SKEFTHawking.HigherCurvatureStructure
 import SKEFTHawking.NonlinearDiffInvariance
 import SKEFTHawking.NonlinearEFE
