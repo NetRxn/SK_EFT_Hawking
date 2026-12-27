@@ -21,7 +21,8 @@ Explanation, not proved here: for a fixed input the program's objective is the t
 positive part of the output difference `T`, and `tr T₊ = ½(‖T‖₁ + tr T)`, which is `½‖T‖₁` when
 `tr T = 0`. The output difference is traceless for every input when `Tr₂ (J(Φ₁) − J(Φ₂)) = 0`
 (`ptrace2_choiDiff_eq_zero` for two channels). In both examples the difference is `±id`, whose
-outputs have trace `±1`.
+outputs have trace `±1`. The positive statement for one linear map, with the hypothesis that it
+annihilates the trace, is `isLeast_halfDiamondNorm_dual` (`DiamondHermitianPreserving.lean`).
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.

@@ -4170,6 +4170,10 @@ import SKEFTHawking.QuantumNetwork.AncillaNecessity
 import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
 import SKEFTHawking.QuantumNetwork.DiamondPureAttainment
 import SKEFTHawking.QuantumNetwork.DiamondKrausCount
+import SKEFTHawking.QuantumNetwork.TraceNormCongruence
+import SKEFTHawking.QuantumNetwork.DiamondRectangular
+import SKEFTHawking.QuantumNetwork.DiamondRectangularSDP
+import SKEFTHawking.QuantumNetwork.DiamondHermitianPreserving
 import SKEFTHawking.QuantumNetwork.DiamondSDPChannelHypothesis
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
