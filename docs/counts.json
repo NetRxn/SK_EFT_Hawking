@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-26T21:25:10.767834",
+  "generated": "2026-12-26T23:20:39.978241",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 54198,
-    "theorems_total": 30094,
-    "theorems_substantive": 30068,
+    "total_declarations": 54250,
+    "theorems_total": 30127,
+    "theorems_substantive": 30101,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 30001,
+    "theorems_kernel_substantive": 30034,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2484,
+    "modules": 2485,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1165,6 +1165,7 @@
       "SKEFTHawking.MembraneIndex",
       "SKEFTHawking.MertensCancellationBackport",
       "SKEFTHawking.MicroscopicCoefficientMatch",
+      "SKEFTHawking.MixedChargeAnomalyIndex",
       "SKEFTHawking.ModularInvarianceConstraint",
       "SKEFTHawking.ModularityTheorem",
       "SKEFTHawking.MolecularHamiltonian",
@@ -2502,9 +2503,9 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 16471,
+    "definitions": 16483,
     "structures": 566,
-    "instances": 1070,
+    "instances": 1072,
     "inductives": 133,
     "native_decide_decl_closure": 428,
     "native_decide_clusters": {
