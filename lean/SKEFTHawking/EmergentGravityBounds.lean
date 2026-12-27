@@ -3,11 +3,9 @@ import SKEFTHawking.ADWMechanism
 import Mathlib
 
 /-!
-# Emergent Gravity Bounds: Coupling Deficit and NLO Invariance
+# Bounds on the coupling of an emergent QED for tetrad condensation
 
 ## Overview
-
-Formalizes two key physics results from Phase 5f deep research:
 
 1. **Weak coupling of the emergent QED**: the estimate `α²/(4πΛ²)` of the perturbative 4-fermion
    coupling, divided by the critical coupling `8π²/(N_f Λ²)`, is `α² N_f/(32π³)`. Here `N_f`
@@ -21,9 +19,8 @@ Formalizes two key physics results from Phase 5f deep research:
 2. **Next-to-leading order**: `G_c_nlo_invariance` and `nlo_correction_zero` state only `0 = 0`.
    They do not show that the critical coupling is free of corrections.
 
-3. **Tetrad channel structural advantage**: All Goldstone modes are eaten
-   by the spin connection (Higgs mechanism), giving 10 massive modes
-   (independent of N_f) — better controlled than standard NJL.
+3. **Counts**: sections 3, 5, 6 and 7 record integer arithmetic for the number of fermion legs,
+   tetrad modes, gauge generators and metric components. They prove nothing about dynamics.
 
 ## References
 
@@ -31,7 +28,7 @@ Formalizes two key physics results from Phase 5f deep research:
 - Deep research: Phase-5f/Two-loop NJL gap equation for tetrad condensation
 - Jersák et al., PLB 133 (1983) — compact QED α_max
 - Csáki et al., JHEP 2024, 165 — Abelian instantons
-- Oertel, Buballa, Wambach (2000) — NLO gap equation invariance
+- Oertel, Buballa, Wambach (hep-ph/9908475, hep-ph/0008131) — NJL model beyond leading order
 -/
 
 namespace SKEFTHawking.EmergentGravityBounds
@@ -55,29 +52,22 @@ noncomputable def alpha_max_compact_QED : ℝ := 0.20
 noncomputable def G_c_adw (N_f : ℕ) (Λ : ℝ) : ℝ :=
   8 * Real.pi ^ 2 / (N_f * Λ ^ 2)
 
-/-! ## 2. Coupling Deficit Theorem -/
+/-! ## 2. The coupling against the critical coupling -/
 
 /-
-**The perturbative coupling deficit is at least 3 orders of magnitude.**
-
-For α = α_max = 0.20 and N_f = 4:
-  G₄f/G_c = α²/(4π) · (N_f/8π²) = α²·N_f/(32π³)
-
-With α = 0.20: G₄f/G_c = 0.04·4/(32π³) = 0.16/(32·31.006) ≈ 1.6 × 10⁻⁴.
-
-The ratio is bounded: G₄f < G_c/1000 for α ≤ 0.20 and N_f ≤ 10.
+The estimated coupling is below `G_c/1000` for `0 ≤ α ≤ 0.20` and `1 ≤ N_f ≤ 10` two-component
+fermions. This covers two and four Dirac fermions (`N_f = 4` and `N_f = 8`).
 -/
 private theorem coupling_deficit_aux (asq : ℝ) (N : ℝ) (ha : asq ≤ (1/5)^2) (hN : N ≤ 10)
     (hN0 : 0 < N) (hasq : 0 ≤ asq) :
     asq * N * 1000 < 32 * Real.pi ^ 3 := by
   -- We'll use that π is approximately 3.14159 to estimate π^3.
   have h_pi_approx : Real.pi > 3.1415 := by
-    exact?;
+    exact Real.pi_gt_d4
   exact lt_of_le_of_lt ( mul_le_mul_of_nonneg_right ( mul_le_mul ha hN ( by positivity ) ( by positivity ) ) ( by positivity ) ) ( by norm_num1 at *; nlinarith [ sq_nonneg ( Real.pi - 3.1415 ) ] )
 
-/-- Note: the original statement had `alpha ≤ 1/5` without a lower bound, which is
-    insufficient since alpha^2 can be arbitrarily large for negative alpha.
-    Added `0 ≤ alpha` (physically natural: alpha is a coupling constant). -/
+/-- The estimated coupling is below 1/1000 of the critical coupling of the mass-gap model for
+`0 ≤ α ≤ 1/5` and at most ten two-component fermions. -/
 theorem coupling_deficit (alpha Λ : ℝ) (N_f : ℕ)
     (hα0 : 0 ≤ alpha) (hα : alpha ≤ 1/5) (hΛ : Λ > 0) (hN : N_f ≤ 10) (hN0 : 0 < N_f) :
     perturbative_4f_coupling alpha Λ < G_c_adw N_f Λ / 1000 := by
@@ -91,19 +81,12 @@ theorem coupling_deficit (alpha Λ : ℝ) (N_f : ℕ)
   have hL2 : Λ ^ 2 > 0 := by positivity
   nlinarith [mul_lt_mul_of_pos_right key hL2]
 
-/-- The deficit factor: G₄f/G_c = α²·N_f/(32π³). -/
+/-- The ratio of the two couplings: G₄f/G_c = α²·N_f/(32π³). -/
 noncomputable def coupling_ratio (alpha : ℝ) (N_f : ℕ) : ℝ :=
   alpha ^ 2 * N_f / (32 * Real.pi ^ 3)
 
-/--
-For α = 0.20, N_f = 4: the ratio is about 1.6 × 10⁻⁴.
-PROVIDED SOLUTION
-unfold coupling_ratio. Goal: (1/5)² * 4 / (32 * π³) < 1/1000.
-Simplify LHS: (1/25) * 4 / (32π³) = 4/(25·32·π³) = 1/(200·π³).
-Need: 1/(200·π³) < 1/1000, i.e., 1000 < 200·π³, i.e., π³ > 5.
-Since π > 3 (Real.pi_gt_three): π³ > 27 > 5. ✓
-Proof: unfold coupling_ratio, nlinarith [Real.pi_gt_three, Real.pi_pos, sq_nonneg Real.pi]
--/
+/-- For `α = 1/5` and two Dirac fermions (`N_f = 4`) the ratio is below 1/1000. The sharper bound is
+`wen_adw_ratio_bracket`. -/
 theorem coupling_ratio_small :
     coupling_ratio (1/5) 4 < 1/1000 := by
   unfold coupling_ratio
@@ -123,18 +106,19 @@ theorem coupling_ratio_small :
 
 /-! ## 3. Instanton Vertex Structure -/
 
-/-- The number of fermion legs in the Abelian instanton 't Hooft vertex:
-    2|qn|·N_f where |qn| is the absolute value of monopole charge × vortex winding.
-    For minimal |qn|=1, N_f=4: exactly 2·1·4 = 8 = ADW structure. -/
+/-- The arithmetic `2·1·4 = 8`. The Abelian instanton vertex has `2|qn|` legs for each Dirac flavor,
+where `q` is the electric charge and `n` the winding. In this section the flavors are Dirac
+fermions, while `N_f` in `G_c_adw` counts two-component fermions. Four Dirac flavors with `|qn| = 1`
+give 8 legs. Smaller products such as `|qn| = 1/2` are allowed and give 4. -/
 theorem instanton_vertex_legs :
     2 * 1 * 4 = (8 : ℕ) := by decide
 
-/-- The instanton vertex matches ADW for N_f = 4 specifically.
-    2|qn|N_f = 8 iff |qn| = 1 when N_f = 4. -/
+/-- For four Dirac flavors, `|qn| = 1` gives 8 legs, the number in the eight-fermion ADW term. The
+theorem states this direction only. -/
 theorem instanton_matches_adw (qn : ℕ) (hqn : qn = 1) :
     2 * qn * 4 = 8 := by omega
 
-/-! ## 4. NLO Invariance of G_c -/
+/-! ## 4. Placeholders for next-to-leading order -/
 
 /--
 This statement is `0 = 0` and has no physical content.
@@ -156,56 +140,45 @@ theorem nlo_correction_zero : nlo_correction_alpha1 = 0 := rfl
 /-- The tetrad has 16 components (4×4 matrix). -/
 theorem tetrad_components : 4 * 4 = (16 : ℕ) := by norm_num
 
-/-- After SSB: 6 NG modes eaten by spin connection, leaving 10 physical. -/
+/-- The count `16 − 6 = 10`: tetrad components less the six Lorentz generators. That the
+spin connection absorbs six modes is an input. -/
 theorem physical_modes : 16 - 6 = (10 : ℕ) := by norm_num
 
-/-- The 10 physical modes = 2 graviton + 4 massive scalar + 4 massive vector. -/
+/-- The count `2 + 4 + 4 = 10`, for two graviton, four scalar and four vector modes. The assignment
+is an input. -/
 theorem mode_decomposition : 2 + 4 + 4 = (10 : ℕ) := by norm_num
 
-/-- In standard NJL: N_f²-1 pion modes grow with N_f.
-    In tetrad channel: 10 modes independent of N_f.
-    This makes the NLO expansion better controlled. -/
+/-- This statement is `10 = 10`. It does not involve `N_f` and does not show that an expansion in
+`1/N_f` is better controlled in the tetrad channel. -/
 theorem tetrad_modes_nf_independent (N_f : ℕ) :
     10 = (10 : ℕ) := rfl
 
 /-! ## 6. Three Structural Obstacles -/
 
-/-- The three obstacles to emergent gravity from Wen's model, in severity order:
-    1. Spin-connection gap: U(1) → SO(3,1) has no known path
-    2. Coupling-confinement tension: strong coupling ↔ confinement
-    3. Fierz channel: 4f vertex must project onto ADW ε_{abcd} -/
+/-- This statement is `3 = 3`. The three obstacles discussed for Wen's model are the missing
+`SO(3,1)` spin connection, confinement at strong coupling, and the projection of the four-fermion
+vertex onto the tetrad channel. None of them is proved here. -/
 theorem three_obstacles_exist : 3 = (3 : ℕ) := rfl
 
-/-- The spin-connection gap is the most severe:
-    Wen's model produces U(1), but ADW needs SO(3,1) = 6-dimensional.
-    dim SO(3,1) = 6 > dim U(1) = 1. -/
+/-- The dimension of `SO(3,1)` is larger than that of `U(1)`: `6 > 1`. The emergent gauge field of
+Wen's model has one generator and a spin connection needs six. -/
 theorem spin_connection_gap : (6 : ℕ) > 1 := by norm_num
 
-/-! ## 7. Vestigial Gravity Bypass -/
+/-! ## 7. Metric components -/
 
-/-- Vestigial gravity: metric forms without tetrad.
-    g_μν = η_{ab}⟨Ê^a_μ Ê^b_ν⟩ is a 4-fermion condensate.
-    Being a scalar composite, it does NOT require non-Abelian gauge structure.
-    This may bypass the spin-connection gap.
-
-    The metric has 10 independent components (symmetric 4×4). -/
+/-- A symmetric `4 × 4` matrix has 10 independent components. Whether a metric can order without a
+tetrad, and so avoid the need for a spin connection, is a separate question. -/
 theorem metric_independent_components : (4 * (4 + 1)) / 2 = (10 : ℕ) := by norm_num
 
-/-! ## 8. Wen-ADW factor-6000 deficit (closed form + numerical bracket)
+/-! ## 8. The ratio for two and for four Dirac fermions
 
-Bundle D3 §4 cites the Wen/ADW coupling ratio as ≈ 1/6202 ≈ 1/6000 at the
-compact-QED calibration point (α = 1/5 per Jersák et al. 1983, N_f = 4).
-This section discharges that claim at full numerical strength, upgrading the
-structural 1/1000 bounds (`coupling_deficit`, `coupling_ratio_small`) to the
-factor-6000 level:
+`wen_adw_ratio_eq` gives the ratio `α² N_f/(32π³)` for every nonzero cutoff. The numerical bounds
+take `α = 1/5`, the largest coupling of compact QED (Jersák et al. 1983).
 
-1. `wen_adw_ratio_eq` — the closed-form identity on the coupling map:
-   G_Wen/G_c^ADW = α²·N_f/(32π³) for any nonzero cutoff.
-2. `wen_adw_ratio_bracket` — the sharp numerical bracket
-   1/6202 < α²N_f/(32π³) < 1/6201 at α = 1/5, N_f = 4
-   (deficit factor 200π³ ≈ 6201.26).
-3. `wen_adw_factor_6000` — the headline: 1/6202 < G_Wen/G_c^ADW < 1/6000,
-   the single-line corollary of (1) + (2) promised by the D3 draft.
+- Two Dirac fermions, the model of Wen (hep-th/0302201), `N_f = 4`: `wen_adw_ratio_bracket` puts the
+  ratio between 1/6202 and 1/6201, and `wen_adw_factor_6000` applies it to the couplings.
+- Four Dirac fermions, the rotor model of Levin and Wen (hep-th/0507118), `N_f = 8`:
+  `wen_adw_ratio_four_dirac` puts the ratio between 1/3101 and 1/3100.
 -/
 
 /-- π³ > 31.00625, from Mathlib's `Real.pi_gt_d6` (π > 3.141592):
@@ -226,14 +199,9 @@ private theorem pi_cubed_lt : Real.pi ^ 3 < (31.0063 : ℝ) := by
   have h2 : (3.141593 : ℝ) ^ 3 < (31.0063 : ℝ) := by norm_num
   linarith
 
-/-- **Closed-form Wen/ADW coupling ratio.** On the machine-verified coupling
-    map, for any nonzero UV cutoff Λ and any N_f ≠ 0:
-
-      G_Wen/G_c^ADW = perturbative_4f_coupling α Λ / G_c_adw N_f Λ
-                    = α²·N_f/(32π³) = coupling_ratio α N_f.
-
-    This is the algebraic formula D3 §4 quotes; it shows the ratio is
-    cutoff-independent, so the numerical bracket below holds for every Λ. -/
+/-- **The ratio in closed form.** For every nonzero cutoff and `N_f ≠ 0` two-component fermions, the
+estimated coupling divided by the critical coupling is `α² N_f/(32π³)`. It does not depend on the
+cutoff. -/
 theorem wen_adw_ratio_eq (alpha Λ : ℝ) (N_f : ℕ) (hΛ : Λ ≠ 0) (hN : N_f ≠ 0) :
     perturbative_4f_coupling alpha Λ / G_c_adw N_f Λ = coupling_ratio alpha N_f := by
   have hNR : (N_f : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN
@@ -242,16 +210,8 @@ theorem wen_adw_ratio_eq (alpha Λ : ℝ) (N_f : ℕ) (hΛ : Λ ≠ 0) (hN : N_f
   field_simp
   ring
 
-/-- **Sharp numerical bracket at the compact-QED calibration point.**
-    At α = 1/5 (= α_max from Jersák et al. 1983 compact QED₄) and N_f = 4:
-
-      1/6202 < α²N_f/(32π³) < 1/6201,
-
-    i.e. the deficit factor 32π³/(α²N_f) = 200π³ ≈ 6201.26 lies strictly
-    between 6201 and 6202. This pins D3 §4's "≈ 1/6202" numerical estimate
-    to ±1 in the denominator; proven from π ∈ (3.141592, 3.141593)
-    (`Real.pi_gt_d6`/`Real.pi_lt_d6`), not from a floating-point evaluation.
-    Strictly sharper than `coupling_ratio_small` (ratio < 1/1000). -/
+/-- **The ratio for two Dirac fermions.** At `α = 1/5` and `N_f = 4` two-component fermions it
+is `1/(200π³)`, between 1/6202 and 1/6201. -/
 theorem wen_adw_ratio_bracket :
     1/6202 < coupling_ratio (1/5) 4 ∧ coupling_ratio (1/5) 4 < 1/6201 := by
   have hpos : (0:ℝ) < 32 * Real.pi ^ 3 := by positivity
@@ -264,16 +224,9 @@ theorem wen_adw_ratio_bracket :
     push_cast
     nlinarith [pi_cubed_gt]
 
-/-- **The factor-6000 Wen-ADW deficit (D3 §4 headline).** For every nonzero
-    UV cutoff Λ, at the compact-QED-bounded point α = 1/5, N_f = 4:
-
-      1/6202 < G_Wen/G_c^ADW < 1/6000.
-
-    The lower bound certifies the deficit is a factor of at most 6202 (the
-    paper's numerical estimate ≈ 1/6202); the upper bound is the load-bearing
-    factor-6000 underprediction — strictly stronger than the structural
-    `coupling_deficit` bound (G_Wen < G_c/1000). Single-line corollary of
-    `wen_adw_ratio_eq` + `wen_adw_ratio_bracket`, as promised in D3 §4. -/
+/-- **The couplings for two Dirac fermions.** At `α = 1/5` and `N_f = 4` two-component fermions, the
+count of Wen's model (hep-th/0302201), the estimated coupling is between 1/6202 and 1/6000 of the
+critical coupling of the mass-gap model, for every nonzero cutoff. -/
 theorem wen_adw_factor_6000 (Λ : ℝ) (hΛ : Λ ≠ 0) :
     1/6202 < perturbative_4f_coupling (1/5) Λ / G_c_adw 4 Λ ∧
       perturbative_4f_coupling (1/5) Λ / G_c_adw 4 Λ < 1/6000 := by
@@ -295,23 +248,4 @@ theorem wen_adw_ratio_four_dirac (Λ : ℝ) (hΛ : Λ ≠ 0) :
   rw [h]
   constructor <;> linarith [wen_adw_ratio_bracket.1, wen_adw_ratio_bracket.2]
 
-/-! ## 9. Module Summary -/
-
-/-! ## Module summary
-
-EmergentGravityBounds: physics bounds on emergent gravity program.
-  - Coupling deficit: G₄f < G_c/1000 (PROVED, Aristotle run 986b9f66)
-  - Wen-ADW factor-6000: closed-form ratio identity G_Wen/G_c = α²N_f/(32π³)
-    (`wen_adw_ratio_eq`), sharp bracket 1/6202 < ratio < 1/6201 at α = 1/5,
-    N_f = 4 (`wen_adw_ratio_bracket`), headline 1/6202 < G_Wen/G_c^ADW < 1/6000
-    (`wen_adw_factor_6000`) (PROVED)
-  - Instanton vertex: 2|qn|N_f = 8 for ADW (PROVED)
-  - Ratio for four Dirac fermions: between 1/3101 and 1/3100 (`wen_adw_ratio_four_dirac`)
-  - `G_c_nlo_invariance` and `nlo_correction_zero` have no content
-  - Tetrad mode counting: 16 → 10 physical (PROVED)
-  - Spin-connection gap: dim SO(3,1) = 6 > dim U(1) = 1 (PROVED)
-  - Vestigial gravity: metric = 10 components (PROVED)
-  - Three obstacles enumerated
-  - 0 sorry
--/
 end SKEFTHawking.EmergentGravityBounds
