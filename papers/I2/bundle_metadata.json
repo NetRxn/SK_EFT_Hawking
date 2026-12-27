@@ -42,8 +42,8 @@
       "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.ising_twists_forced",
-      "claims": "with the Ising S-matrix the modular relation forces the other twists, so the family is complete",
+      "name": "SKEFTHawking.eq_isingAny",
+      "claims": "every term of the structure with the Ising S-matrix is a member of the family",
       "declared": "2026-12-27"
     },
     {

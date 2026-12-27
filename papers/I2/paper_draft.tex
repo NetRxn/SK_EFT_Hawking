@@ -512,9 +512,11 @@ $(STS)_{00}=\frac14(1+2x-1)=x\,S_{00}$. The twists $1$ and $-1$ of the two
 invertible objects cancel, and the middle object, of dimension $\sqrt2$,
 supplies the whole Gauss sum. The relation holds for a continuum of twists.
 The terms of the structure are those with $x=e^{2\pi i c/8}$ for rational $c$,
-since $c$ is rational by definition. The family is complete: with this $S$ and
-$\theta_0=1$, the modular relation with phase $\zeta$ forces the twists
-$1,\zeta,-1$ (\texttt{ising\_twists\_forced}).
+since $c$ is rational by definition. The family is complete: every term of
+the structure with this $S$ is the member of the family at its own $c$
+(\texttt{eq\_isingAny}). Since $S^2=1$, the modular relation is equivalent to
+$TSTST=\zeta S$. Two entries of that equation force $\theta_2=-1$ and
+$\theta_1=\zeta$, and the remaining fields determine $d$ and $N$ from $S$.
 
 One further condition removes the freedom. In a modular category with self-dual
 simple objects the second Frobenius--Schur indicator~\cite{Bantay1997}
@@ -535,8 +537,9 @@ at $c=3/2$ it is $-1$.
 The four nonzero terms of $\nu_1$ each contain one factor $x^{\pm2}$, which
 gives the formula. Then $\nu_1^2=1$ reads $x^4+x^{-4}=0$, so $x^8=-1$, and for
 $x=e^{2\pi i c/8}$ this says $e^{2\pi i c}=-1$. The condition therefore leaves
-the classes $c=\nu/2$ modulo $8$ with $\nu$ odd. The restriction of the
-twist to these values is stated in~\cite{rowell2009}.
+the classes $c=\nu/2$ modulo $8$ with $\nu$ odd. Rowell, Stong and Wang
+state that $x$ must be a 16th root of unity~\cite[Example~2.2]{rowell2009} and
+list the odd values with their indicators in Section~5 of the same paper.
 
 All eight are realized. Drinfeld, Gelaki, Nikshych and Ostrik classify the
 modular categories with this fusion rule~\cite[App.~B]{DGNO2010}: the braided
