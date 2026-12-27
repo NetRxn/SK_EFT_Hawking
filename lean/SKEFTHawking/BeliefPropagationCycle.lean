@@ -1,4 +1,5 @@
 import SKEFTHawking.BeliefPropagationProbability
+import SKEFTHawking.BeliefPropagationTriangle
 
 /-!
 # Belief propagation on factor graphs with a cycle
@@ -11,7 +12,9 @@ positive partition function, and positive initial messages, for which some
 normalized variable belief equals `2/3` at arbitrarily late sweeps and `1/2` at
 arbitrarily late sweeps (`exists_never_settles`). So convergence of all
 normalized beliefs, for all such factors and initial messages, holds exactly on
-forests (`acyclic_iff_beliefs_converge`, `acyclic_iff_beliefs_settle`).
+forests (`acyclic_iff_beliefs_converge`, `acyclic_iff_beliefs_settle`). Three
+pair factors on a triangle have no four-cycle and still give such an example
+(`fourCycleFree_never_settles`).
 
 ## Construction
 
@@ -525,6 +528,40 @@ theorem acyclic_iff_beliefs_converge (G : FactorGraph ν α) :
       (Filter.frequently_atTop.2 fun N => (hN N).2.imp fun _ hn => ⟨hn.1, hn.2.symm⟩)
     rw [← e₂] at e₁
     norm_num at e₁
+
+/-- Three pair factors on the three edges of a triangle are four-cycle-free. -/
+theorem triangle_fourCycleFree : IsFourCycleFreeFactorGraph BinaryTriangle.graph := by
+  unfold IsFourCycleFreeFactorGraph BinaryTriangle.graph BinaryTriangle.endpoints
+  decide
+
+/-- The incidence graph of the triangle is a six-cycle, so it is not a forest. -/
+theorem triangle_not_acyclic : ¬ IsAcyclicFactorGraph BinaryTriangle.graph := by
+  intro h
+  have e : ∀ v a, BinaryTriangle.graph.incidence a v = true →
+      (incidenceGraph BinaryTriangle.graph).Adj (Sum.inl v) (Sum.inr a) :=
+    fun v a hv => (incidenceGraph_inl_inr_adj _ v a).2 hv
+  have e00 := e 0 0 (by decide)
+  have e10 := e 1 0 (by decide)
+  have e11 := e 1 1 (by decide)
+  have e21 := e 2 1 (by decide)
+  have e22 := e 2 2 (by decide)
+  have e02 := e 0 2 (by decide)
+  refine h (.cons e00 (.cons e10.symm (.cons e11 (.cons e21.symm (.cons e22 (.cons e02.symm .nil)))))) ?_
+  rw [SimpleGraph.Walk.isCycle_def, SimpleGraph.Walk.isTrail_def]
+  simp
+
+/-- **A vanishing four-cycle count does not make belief propagation settle.**
+On the triangle there are nonnegative scope-local binary factors with positive
+partition function, and positive initial messages, for which some normalized
+variable belief never converges. -/
+theorem fourCycleFree_never_settles :
+    IsFourCycleFreeFactorGraph BinaryTriangle.graph ∧
+    ∃ (f : Fin 3 → (Fin 3 → Bool) → ℝ) (m : BPMessages (Fin 3) (Fin 3) BinaryTriangle.graph Bool)
+      (v : Fin 3),
+      ScopeLocal BinaryTriangle.graph f ∧ (∀ a y, 0 ≤ f a y) ∧ 0 < partition f ∧ Pos m ∧
+      ∀ N, (∃ n ≥ N, beliefTrue ((fun m' => bpUpdate m' f)^[n] m) v = 2 / 3) ∧
+        ∃ n ≥ N, beliefTrue ((fun m' => bpUpdate m' f)^[n] m) v = 1 / 2 :=
+  ⟨triangle_fourCycleFree, exists_never_settles triangle_not_acyclic⟩
 
 end CycleRotation
 end SKEFTHawking.BeliefPropagation
