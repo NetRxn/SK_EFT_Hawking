@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-27T01:49:44.742683",
+  "generated": "2026-12-27T02:18:53.093984",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 53119,
-    "theorems_total": 29467,
-    "theorems_substantive": 29441,
+    "total_declarations": 53133,
+    "theorems_total": 29477,
+    "theorems_substantive": 29451,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 29374,
+    "theorems_kernel_substantive": 29384,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2437,
+    "modules": 2438,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -247,6 +247,7 @@
       "SKEFTHawking.DarkEnergyObstructionPrinciple",
       "SKEFTHawking.DarkSectorClassificationExtension",
       "SKEFTHawking.DarkSectorSynthesis",
+      "SKEFTHawking.DeSitterVacuumScale",
       "SKEFTHawking.Detection.FilterFloors",
       "SKEFTHawking.Detection.GaussianThreshold",
       "SKEFTHawking.Detection.MatchedFilter",
@@ -2455,7 +2456,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 16197,
+    "definitions": 16199,
     "structures": 550,
     "instances": 1032,
     "inductives": 132,
@@ -2469,8 +2470,8 @@
   },
   "python": {
     "python_modules": 138,
-    "test_files": 225,
-    "pytest_cases": 8022,
+    "test_files": 224,
+    "pytest_cases": 8019,
     "notebooks": 91,
     "papers": 42,
     "figures": 171

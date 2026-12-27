@@ -93,10 +93,9 @@ theorem grapheneAdiabaticity_pos (kappa l_ee c_s : ℝ)
 /-- The dispersive correction is bounded by D²:
     |δ_disp| ≤ (π/6) D².
 
-    This is the Coutant-Parentani result applied to graphene.
-    The correction is negative (cooling) for both subluminal and
-    superluminal dispersion. For subluminal (graphene), the correction
-    is MORE robust because high-momentum modes cannot escape. -/
+    An algebraic bound on the adopted law δ_disp = −(π/6)D², whose standing is
+    recorded at `KappaScaling.dispersiveCorrection`. The sign is part of that
+    law; it is not derived from graphene's dispersion relation. -/
 theorem graphene_dispersive_correction_bounded (D : ℝ) :
     |-(Real.pi / 6 * D ^ 2)| ≤ Real.pi / 6 * D ^ 2 := by
   rw [abs_neg, abs_of_nonneg (by positivity)]
