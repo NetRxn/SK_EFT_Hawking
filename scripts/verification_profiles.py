@@ -24,7 +24,7 @@ _INPUTS = {
         "scripts/templates/*", "scripts/provenance_dashboard.py", "scripts/dashboard_*.py",
         "scripts/datastar_*.py", "scripts/build_graph.py", "scripts/extract_lean_deps.py",
         "scripts/lean_dep_store.py",
-        "scripts/graph_integrity.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
+        "scripts/graph_integrity.py", "scripts/paper_artifacts.py", "scripts/qi_register.py", "scripts/readiness_gates.py",
         "scripts/sentence_findings.py", "scripts/sentence_state.py", "scripts/verification_state.py",
         "src/core/citations.py", "src/core/constants.py", "src/core/formulas.py",
         "src/core/provenance.py", "src/core/provenance_writer.py", "tests/e2e/*",

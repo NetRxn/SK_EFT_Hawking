@@ -19,7 +19,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from src.core.paper_artifacts import paper_artifact_path
+from paper_artifacts import paper_artifact_path
 
 
 def test_dummy_server_actual_audit_retains_lexical_identity(tmp_path):
@@ -190,6 +190,11 @@ def test_tex_family_routes_discovery_and_readiness_refuse(artifacts, tmp_path, k
     assert graph.extract_has_figure_edges({'paper:paper_a', 'figure:dummy'}) == []
     assert graph.extract_cites_source_edges({'paper:paper_a', 'source:Dummy2026'}) == []
     assert readiness.GraphIndex({'nodes': [], 'links': []}).paper_tex('paper_a') is None
+    nodes = [n for n in graph.extract_paper_nodes() if n['id'] == 'paper:paper_a']
+    assert [n['meta']['draft_readable'] for n in nodes] == ([] if kind == 'missing' else [False])
+    if nodes:
+        gates = {g.gate: g for g in readiness.evaluate_all_gates({'nodes': nodes, 'links': []})}
+        assert gates['CitationIntegrity'].measured is False
 
 
 def test_in_root_links_keep_lexical_identity_and_empty_read(artifacts):
@@ -343,7 +348,9 @@ def test_actual_tex_graph_extractors_and_sentence_ingestion(artifacts, monkeypat
     tex = directory / 'paper_draft.tex'; tex.unlink(); tex.symlink_to(outside)
     assert graph.extract_cites_theorem_edges(ids) == []
     assert graph.extract_reports_edges(ids) == []
-    assert not any(n['id'] == 'paper:paper_a' for n in graph.extract_paper_nodes())
+    # The paper stays visible with an unreadable draft; its gates then report unmeasured.
+    node = next(n for n in graph.extract_paper_nodes() if n['id'] == 'paper:paper_a')
+    assert node['meta']['draft_readable'] is False
 
 
 def test_delegated_dashboard_writer_refuses_claims_and_prose_escapes(artifacts, tmp_path):
@@ -409,3 +416,38 @@ def test_readiness_unsafe_tex_retains_unmeasured_propagation(artifacts, tmp_path
                       readiness._eval_numerical_freshness):
         result = evaluator(paper, idx)
         assert result.measured is False and 'UNMEASURED' in result.notes
+
+
+def test_sentence_state_runs_on_the_standard_library_alone():
+    """The writer is a recovery tool, so it must start without the project environment."""
+    result = subprocess.run(
+        [sys.executable, '-S', '-B', str(ROOT / 'scripts' / 'sentence_state.py'), '--help'],
+        capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
+
+
+def test_malformed_state_is_reported_not_dropped_silently(artifacts, caplog, capsys):
+    _, papers, dash, graph, _, state = artifacts
+    directory = seed(papers)
+    (directory / 'claims_review.json').write_text('{"sentences": {}}')
+    (directory / 'prose_state.json').write_text('{"sentences": {"s": 1}}')
+    (directory / 'audit_log.jsonl').write_text('[]\n{"id": "kept", "meta": {}}\n')
+    assert graph._load_claims_review(directory) is None
+    assert graph._load_prose_state(directory) == {'sentences': {}}
+    assert [e['id'] for e in graph._load_audit_log(directory)] == ['kept']
+    assert [e['id'] for e in dash._pp_load_audit_log('paper_a')] == ['kept']
+    for name in ('claims_review.json', 'prose_state.json', 'audit_log.jsonl', 'audit_log paper_a'):
+        assert name in caplog.text
+    assert state.cmd_reconcile(argparse.Namespace(paper='paper_a')) == 1
+    assert 'claims review' in capsys.readouterr().err
+    (directory / 'prose_state.json').write_text('{"sentences": {}}')
+    state.cmd_rebuild_prose_state(argparse.Namespace(paper='paper_a', write=False))
+    assert 'not an event object' in capsys.readouterr().err
+
+
+def test_programming_errors_keep_their_traceback(artifacts, monkeypatch):
+    _, papers, _, _, _, state = artifacts
+    seed(papers)
+    monkeypatch.setattr(state, '_read_claims_review', lambda path: None)
+    with pytest.raises(AttributeError):
+        state.cmd_reconcile(argparse.Namespace(paper='paper_a'))

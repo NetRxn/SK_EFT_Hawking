@@ -924,42 +924,48 @@
     <div id="pp-audit-pane" data-show="$showAudit"></div>
 
     {# One keyboard surface. v, i and r write a ratification, so keys typed into a
-       field, browser shortcuts such as Cmd+R, and key repeats are ignored. #}
+       field, browser shortcuts such as Cmd+R, and key repeats are ignored.
+       Datastar cancels an element's previous request when it starts another, so each
+       key waits for the one before it. A ratification names the sentence that was
+       active when the key was pressed. #}
     <div id="pp-keyboard-shortcuts" data-on:keydown__window="
         const paper = $activePaper;
         const sentence = $activeSentence;
         const typing = evt.target instanceof Element
             && evt.target.closest('input, textarea, select, [contenteditable]');
         if (paper && !typing && !evt.repeat && !evt.ctrlKey && !evt.metaKey && !evt.altKey) {
-            const provenance = '/api/papers/' + paper + '/provenance';
+            const show = (query) => () => @get('/api/papers/' + $activePaper + '/provenance' + query);
+            let run = null;
             switch (evt.key) {
-                case 'ArrowRight':
-                    evt.preventDefault(); @get(provenance + '?nav=next'); break;
-                case 'ArrowLeft':
-                    evt.preventDefault(); @get(provenance + '?nav=prev'); break;
+                case 'ArrowRight': evt.preventDefault(); run = show('?nav=next'); break;
+                case 'ArrowLeft': evt.preventDefault(); run = show('?nav=prev'); break;
                 case 'ArrowDown':
-                    if (sentence) { evt.preventDefault(); @get(provenance + '?nav=link-next'); }
+                    if (sentence) { evt.preventDefault(); run = show('?nav=link-next'); }
                     break;
                 case 'ArrowUp':
-                    if (sentence) { evt.preventDefault(); @get(provenance + '?nav=link-prev'); }
+                    if (sentence) { evt.preventDefault(); run = show('?nav=link-prev'); }
                     break;
                 case 'v':
                 case 'i':
                 case 'r':
                     if (sentence) {
                         const state = {v: 'verified', i: 'interpretive', r: 'needs_recheck'}[evt.key];
-                        @post('/api/papers/' + paper + '/sentences/' + sentence + '/verify',
-                            {contentType: 'json', payload: {state: state, actor: 'user:dashboard'}})
-                            .then(() => @get('/api/papers/' + $activePaper + '/provenance'));
+                        run = () => @post('/api/papers/' + paper + '/sentences/' + sentence + '/verify',
+                            {contentType: 'json', payload: {state: state, actor: 'user:dashboard'},
+                             requestCancellation: 'disabled'}).then(show(''));
                     }
                     break;
-                case 'f': @get(provenance + '?nav=FAIL'); break;
-                case 'w': @get(provenance + '?nav=WARN'); break;
+                case 'f': run = show('?nav=FAIL'); break;
+                case 'w': run = show('?nav=WARN'); break;
                 case 'Escape':
-                    $filterLayers = ($filterLayers && $filterLayers.length) ? [] : $filterLayers;
-                    $activeClaim = ''; $activeSentence = ''; $activeLinkIdx = -1; $gateFilter = '';
-                    @get(provenance); break;
+                    run = () => {
+                        $filterLayers = ($filterLayers && $filterLayers.length) ? [] : $filterLayers;
+                        $activeClaim = ''; $activeSentence = ''; $activeLinkIdx = -1; $gateFilter = '';
+                        return show('')();
+                    };
+                    break;
             }
+            if (run) { el.shortcutQueue = (el.shortcutQueue || Promise.resolve()).then(run, run); }
         }
     "></div>
 </div>

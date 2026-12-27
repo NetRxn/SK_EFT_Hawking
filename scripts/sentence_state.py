@@ -72,13 +72,15 @@ PAPERS_ROOT = PROJECT_ROOT / "papers"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 from bundle_registry import VALID_BUNDLE_TARGETS  # noqa: E402
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-from src.core.paper_artifacts import safe_paper_dir, paper_artifact_path
+from paper_artifacts import safe_paper_dir, paper_artifact_path  # noqa: E402
 
 
 class _UnsafePaperArtifact(ValueError):
-    pass
+    """The selected paper or one of its artifacts resolves outside ``papers/``."""
+
+
+class _MalformedPaperArtifact(ValueError):
+    """An artifact is readable but does not have the shape this command needs."""
 
 
 def _read_prerequisite(paper: str, name: str) -> Path:
@@ -89,12 +91,16 @@ def _read_prerequisite(paper: str, name: str) -> Path:
 
 
 def _paper_read_errors(command):
-    """Refuse unavailable/malformed prerequisites before a successful command."""
+    """Report an unavailable or malformed artifact as a refusal with exit code 1.
+
+    Only errors about the artifacts are caught. A programming error keeps its traceback.
+    """
     @wraps(command)
     def guarded(args):
         try:
             return command(args)
-        except (OSError, ValueError, RuntimeError, TypeError, KeyError, AttributeError) as exc:
+        except (_UnsafePaperArtifact, _MalformedPaperArtifact, OSError,
+                json.JSONDecodeError, UnicodeDecodeError) as exc:
             print(f"sentence_state: unavailable or malformed paper prerequisite: {exc}",
                   file=sys.stderr)
             return 1
@@ -426,13 +432,25 @@ def validate_claims_review(data: dict) -> list[str]:
 # prose_state.json helpers
 # ────────────────────────────────────────────────────────────────────────────
 
+def _read_claims_review(path: Path) -> dict:
+    with open(path) as f:
+        review = json.load(f)
+    if (not isinstance(review, dict)
+            or not all(isinstance(review.get(key, []), list)
+                       and all(isinstance(item, dict) for item in review.get(key, []))
+                       for key in ("sentences", "non_reproducing_prior_findings"))
+            or any("id" not in s for s in review.get("sentences", []))):
+        raise _MalformedPaperArtifact(f"{path} is not a claims review object")
+    return review
+
+
 def _load_prose_state(paper: str) -> dict:
     p = _read_prerequisite(paper, "prose_state.json")
     if p.exists():
         with open(p) as f:
             state = json.load(f)
         if not isinstance(state, dict) or not isinstance(state.get('sentences'), dict):
-            raise ValueError("invalid prose state")
+            raise _MalformedPaperArtifact(f"{p} is not a prose state object")
         return state
     return {
         'paper': paper,
@@ -609,8 +627,7 @@ def cmd_mark(args: argparse.Namespace) -> int:
                 file=sys.stderr,
             )
             return 1
-        with open(cr_path) as f:
-            cr = json.load(f)
+        cr = _read_claims_review(cr_path)
         sentence_ids = {s['id'] for s in cr.get('sentences', [])}
         if sentence_id not in sentence_ids:
             print(
@@ -896,8 +913,7 @@ def cmd_tombstone_sweep(args: argparse.Namespace) -> int:
     if not cr_path.exists():
         print(f"sentence_state: no claims_review.json at {cr_path}", file=sys.stderr)
         return 1
-    with open(cr_path) as f:
-        cr = json.load(f)
+    cr = _read_claims_review(cr_path)
     current_ids = {s['id'] for s in cr.get('sentences', [])}
     state = _load_prose_state(paper)
     prior_ids = set(state.get('sentences', {}).keys())
@@ -959,8 +975,12 @@ def cmd_rebuild_prose_state(args: argparse.Namespace) -> int:
                 continue
             try:
                 event = json.loads(line)
-                if isinstance(event, dict) and isinstance(event.get('meta', {}), dict):
+                if (isinstance(event, dict) and isinstance(event.get('meta', {}), dict)
+                        and isinstance(event.get('meta', {}).get('timestamp', ''), str)):
                     events.append(event)
+                else:
+                    print("sentence_state rebuild: skipping a line that is not an event object",
+                          file=sys.stderr)
             except json.JSONDecodeError as exc:
                 print(f"sentence_state rebuild: skipping malformed line: {exc}",
                       file=sys.stderr)
@@ -1050,8 +1070,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
     if not cr_path.exists():
         print(f"sentence_state: no claims_review.json at {cr_path}", file=sys.stderr)
         return 1
-    with open(cr_path) as f:
-        cr = json.load(f)
+    cr = _read_claims_review(cr_path)
     nrpf = cr.get('non_reproducing_prior_findings', [])
     candidates = [f for f in nrpf if f.get('status') == 'candidate_for_supersession']
     print(json.dumps({

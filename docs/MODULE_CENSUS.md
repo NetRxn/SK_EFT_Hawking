@@ -56,7 +56,6 @@ Nothing else belongs here.
 | `src/core/citations.py` | Citation Registry — Canonical bibliography for the SK-EFT Hawking project. |
 | `src/core/constants.py` | Single source of truth for physical constants, experimental parameters, and the Plotly color palette used across the SK-EFT Hawking project. It is also the home of the Aristotle theorem registry (ARISTOTLE_THEOREMS). |
 | `src/core/formulas.py` | Canonical implementations of every formula verified by Lean/Aristotle. |
-| `src/core/paper_artifacts.py` | Canonical final-target boundary for paper-derived artifact reads. |
 | `src/core/provenance.py` | Parameter Provenance Registry |
 | `src/core/provenance_writer.py` | The single per-entry writer for `PARAMETER_PROVENANCE` human-verification fields. |
 | `src/core/sm_anomaly.py` | Standard Model Anomaly Computation in ℤ₁₆. |
@@ -268,6 +267,7 @@ Nothing else belongs here.
 | `scripts/merge_pytest.py` | Require evidence from each selected pytest target during scoped merge checks. |
 | `scripts/module_census.py` | Derive the census — the one answer to "what is this module, script or notebook". |
 | `scripts/orchestrate.py` | Plan a remediation wave — what can be dispatched right now, and what must not be. |
+| `scripts/paper_artifacts.py` | Canonical final-target boundary for paper-derived artifact reads. |
 | `scripts/paper_precommit.py` | Give index-scoped paper feedback without running the submission suite. |
 | `scripts/paper_tables/__init__.py` | Paper tables framework (Phase 5v). |
 | `scripts/paper_tables/sources.py` | Row-generator functions for paper table autogen (Phase 5v). |

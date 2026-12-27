@@ -46,8 +46,9 @@ dashboard's canonical final-artifact boundary under resolved `papers/`, includin
 indirect readiness `paper_tex` reads. Validate the final target before parsing;
 preserve lexical paper identity when an allowed link reaches another paper in
 that root. Refused/unreadable text remains distinct from a readable empty draft,
-and readiness retains its existing unmeasured result. No separately unconfined
-ingestion path is an exception to this paper-artifact family contract.
+and readiness retains its existing unmeasured result: a paper whose draft is
+refused keeps its Paper node. Other files under `papers/` are outside this
+boundary; the dashboard document names them.
 
 The boundary assumes cooperative local writers and does not promise a consistent
 multi-file snapshot or confinement against concurrent hostile link replacement.

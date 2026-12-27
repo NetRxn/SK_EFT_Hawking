@@ -86,7 +86,7 @@ from urllib.parse import quote as _urlquote     # noqa: E402 — encode redirect
 
 
 # The selected-directory mechanism is promoted to the shared final-target reader.
-from src.core.paper_artifacts import (  # noqa: E402
+from paper_artifacts import (  # noqa: E402
     safe_paper_dir, paper_artifact_path, confined_paper_path,
 )
 
@@ -2885,6 +2885,9 @@ def _pp_load_audit_log(paper_id: str, *, limit: int = 0) -> list[dict]:
                     if (isinstance(event, dict) and isinstance(event.get('meta', {}), dict)
                             and isinstance(event.get('target', {}), dict)):
                         events.append(event)
+                    else:
+                        logger.warning("audit_log %s line %d is not an event object",
+                                       paper_id, lineno)
                 except json.JSONDecodeError as exc:
                     logger.warning(
                         "audit_log %s line %d malformed: %s", paper_id, lineno, exc
@@ -4853,7 +4856,7 @@ def _pp_v2_sentence_inspector_html(data: dict, active_sentence: str) -> str:
         post_expr = (
             f"@post(`/api/papers/${{$activePaper}}/sentences/{esc(sid)}/verify`, "
             f"{{contentType:'json', payload: {{state:'{short}', "
-            f"actor:'user:dashboard'}}}}).then(() => "
+            f"actor:'user:dashboard'}}, requestCancellation:'disabled'}}).then(() => "
             f"@get(`/api/papers/${{$activePaper}}/provenance`))"
         )
         btn_html_parts.append(
@@ -4942,7 +4945,8 @@ def _pp_v2_sentence_inspector_html(data: dict, active_sentence: str) -> str:
             "if (st && ['verified','interpretive','needs_fix','needs_recheck'].includes(st)) {{ "
             "@post(`/api/papers/${{$activePaper}}/clusters/{cid}/propagate`, "
             "{{contentType:'json', payload: {{state: st, "
-            "source_sentence: sourceSentence, actor: 'user:dashboard'}}}}).then(() => "
+            "source_sentence: sourceSentence, actor: 'user:dashboard'}}, "
+            "requestCancellation:'disabled'}}).then(() => "
             "@get(`/api/papers/${{$activePaper}}/provenance`)); "
             "}}"
         ).format(

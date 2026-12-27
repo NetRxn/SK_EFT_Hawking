@@ -123,3 +123,40 @@ def test_sentence_controls_persist_only_to_dummy_papers(
     assert (escaped / "audit_log.jsonl").read_bytes() == b""
     assert not list(escaped.glob("*.lock"))
     assert console_errors == [], console_errors
+
+
+@pytest.mark.e2e
+def test_keys_pressed_during_a_slow_save_do_not_cancel_it(page, console_errors, dummy_paper_dashboard):
+    """All shortcuts share one element, and Datastar cancels an element's earlier request."""
+    import time
+
+    url, root = dummy_paper_dashboard["url"], dummy_paper_dashboard["root"]
+    sid = dummy_paper_dashboard["sentences"]["paper_a"]
+    paper = root / "papers" / "paper_a"
+    page.goto(url + "/?tab=paper&paper=paper_a", wait_until="load")
+    page.locator("#pp-paper-body .pp-sentence").click()
+    expect(page.locator("#pp-sentence-inspector .pp-state-btn")).to_have_count(4)
+    before = len((paper / "audit_log.jsonl").read_text().splitlines())
+
+    seen, failed = [], []
+
+    def slow(route):
+        time.sleep(0.7)
+        route.continue_()
+
+    page.route("**/verify", slow)
+    page.on("requestfinished", lambda r: seen.append((r.method, r.url)) if "/api/papers/" in r.url else None)
+    page.on("requestfailed", lambda r: failed.append((r.method, r.url)))
+    with page.expect_response(lambda r: "nav=next" in r.url, timeout=15000):
+        page.keyboard.press("v")
+        page.keyboard.press("i")
+        page.keyboard.press("ArrowRight")
+    page.wait_for_timeout(500)
+
+    assert failed == []
+    assert [method for method, _ in seen] == ["POST", "GET", "POST", "GET", "GET"]
+    audit = [json.loads(line) for line in (paper / "audit_log.jsonl").read_text().splitlines()][before:]
+    assert [e["meta"]["new_state"] for e in audit] == ["human_verified", "human_interpretive"]
+    saved = json.loads((paper / "prose_state.json").read_text())
+    assert saved["sentences"][sid]["human_state"] == "human_interpretive"
+    assert console_errors == [], console_errors
