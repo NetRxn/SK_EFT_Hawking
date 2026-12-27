@@ -102,7 +102,7 @@ theorem sixteen_enumeration_given_two_dvd :
 
 /-! ## Deprecated names
 
-Kept only because manuscripts and the hypothesis registry still cite them. They assert nothing
+Kept only because manuscripts and older documents still cite them. They assert nothing
 beyond the declarations above. -/
 
 /-- Deprecated name of `EvenUnimodularFormWithTwoDvd`. The record contains no manifold. -/
