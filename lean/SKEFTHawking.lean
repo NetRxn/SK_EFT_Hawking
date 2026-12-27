@@ -4170,6 +4170,7 @@ import SKEFTHawking.QuantumNetwork.AncillaNecessity
 import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
 import SKEFTHawking.QuantumNetwork.DiamondPureAttainment
 import SKEFTHawking.QuantumNetwork.DiamondKrausCount
+import SKEFTHawking.QuantumNetwork.DiamondSDPChannelHypothesis
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
 -- Phase 6AK Wave 6AK.5 (2026-06-03): code-distance error-suppression / threshold theorem (abstract QEC).
