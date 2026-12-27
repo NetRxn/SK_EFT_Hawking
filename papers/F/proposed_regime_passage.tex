@@ -1,5 +1,6 @@
 %% Proposed replacement for the F passage on the critical mass and the four laws. Not integrated.
 %% Corrected Newton constant (PR 487): N_f Dirac fields count as N = 2 N_f.
+%% Needs \bibitem{Fursaev1995} in F as well; see the header of the D3 proposal.
 
 \subsection{The critical mass and the one-loop temperature law}
 
@@ -13,13 +14,14 @@ behaves. The four laws of black-hole
 mechanics~\cite{BardeenCarterHawking1973} are not derived on the substrate.
 
 \paragraph{Above the critical mass.} To first order in the one-loop correction
-to Hawking's temperature~\cite{Hawking1975}, for a hole in equilibrium with
-thermal radiation, the temperature rises as the mass falls all the way down to
-$M_c$ if the anomaly coefficient of the field content satisfies $\zeta \le 2/9$.
-For the law expanded in powers of $1/M$ this condition is also necessary
+to Hawking's temperature~\cite{Hawking1975}, a law due to
+Fursaev~\cite{Fursaev1995} for a hole in equilibrium with thermal radiation, the temperature rises as the mass falls all the way down to
+$M_c$ if the anomaly coefficient of the field content satisfies
+$0 < \zeta \le 2/9$. For the law expanded in powers of $1/M$ the upper bound is also necessary
 (\texttt{EvaporationTurnoverNoGo.heating\_above\_critical\_iff}). Minimally
 coupled scalars and fermions satisfy this at $\alpha_{\mathrm{ADW}} = 1$ when the graviton loop is
-left out. It fails for $\alpha_{\mathrm{ADW}}$ above $10$ (scalars) or $40/7$ (fermions), for scalars with curvature coupling
+left out. It fails for $\alpha_{\mathrm{ADW}}$ above $10$ (scalars) or $40/7$ (fermions). At
+$\alpha_{\mathrm{ADW}} = 1$ it also fails for scalars with curvature coupling
 $3/20 < \xi < 1/6$, and, once a graviton loop is included, for fewer than
 $24$ real scalars or $13$ Dirac flavours; $N_f = 16$ passes at $84\%$ of the
 bound (Ref.~\cite{Roehm2026D3}).
@@ -28,7 +30,8 @@ bound (Ref.~\cite{Roehm2026D3}).
 this order. Two explicit laws share the first-order coefficient, one heating at
 every mass and one cooling from $M_c$ to a zero-temperature state
 (\texttt{EvaporationTurnoverNoGo.first\_order\_data\_underdetermine\_sign}).
-The next cutoff term does not supply the cooling law
+For scalar and fermion content, with a monotone proper-time regulator and no bare
+cubic-curvature term, the next cutoff term does not supply the cooling law
 (Ref.~\cite{Roehm2026D3}).
 
 \paragraph{Extremality in other systems.} Kehle and Unger's counterexamples to

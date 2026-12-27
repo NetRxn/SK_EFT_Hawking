@@ -2,6 +2,8 @@
 %% Written in the corrected normalisation G = 6 pi alpha/(N_f Lambda^2) for N_f Dirac fields (PR 487).
 %% Integrate only together with the matching change of eq:sakharov-closed-form and eq:g-n-emerg,
 %% and after EvaporationCutoffTerm (PR 531) is on main.
+%% The header of EvaporationTurnoverNoGo.lean still quotes Dirac values in the old
+%% normalisation (7 alpha/90, 20/7); update it when PR 487 lands.
 %% New bibliography entry needed (register and cache the source first):
 %% \bibitem{Fursaev1995} D.~V. Fursaev, Temperature and entropy of a quantum black hole and
 %%   conformal anomaly, Phys. Rev. D \textbf{51}, 5352 (1995), arXiv:hep-th/9412161.
@@ -15,7 +17,7 @@ To first order in the one-loop correction, a black hole on this substrate gets
 hotter as it loses mass all the way down to a critical mass $M_c$, provided one
 coefficient, fixed by the field content and by $\alpha_{\mathrm{ADW}}$, is at most
 $2/9$. Minimally coupled scalars and fermions satisfy the bound at
-$\alpha_{\mathrm{ADW}} = 1$. Below $M_c$ the sign of
+$\alpha_{\mathrm{ADW}} = 1$ when the graviton loop is left out. Below $M_c$ the sign of
 $dT/dM$ is not determined at this order. The critical mass itself is a
 definition: it marks where the gravitational length of the hole reaches the
 cutoff length, and it carries no dynamical statement of its own.
@@ -74,7 +76,8 @@ so every astrophysical hole lies far above $M_c$.
 Loops of massless fields add a logarithm to the entropy of a Schwarzschild hole,
 $S = 4\pi G M^2 + C\ln M$. For $n_S$ minimally coupled real scalars, $n_F$ Dirac
 fields and one graviton loop, $C = (2n_S + 7n_F + 424)/90$, the last term being
-the graviton's (\cite{Sen2013Schwarzschild}, Eqs.~(1.2) and (1.4)).
+the graviton's (\cite{Sen2013Schwarzschild}, Eqs.~(1.2) and (1.4)). The same coefficient
+appears as $-\sigma$ in \cite{Fursaev1995}, Eqs.~(16) and (25).
 Here $S(M)$ counts the states of all angular momenta per unit interval of the
 mass $M$ of the hole, with the thermal gas around it subtracted
 (\cite{Sen2013Schwarzschild}, Eq.~(1.3) and App.~B).
@@ -139,9 +142,11 @@ decreasing for $x^2 \ge 6\zeta$, so that heating down to $M_c$ requires only
 $\zeta \le 2/3$
 (\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}beta\lb{}Form\lb{}Temp\_\lb{}lt\_\lb{}of\_\lb{}lt}).
 Expanding the mass in the temperature gives the first law of
-\eqref{eq:two-completions}, which has no maximum at all. The condition
-$\zeta \le 2/9$ therefore suffices in all three forms. Where it fails, the
-first-order result no longer decides the question.
+\eqref{eq:two-completions}, which has no maximum at all. For
+$0 < \zeta \le 2/9$ the hole therefore heats down to $M_c$ in all three forms.
+Above $2/9$ the forms disagree, and the first-order result no longer decides the
+question. For $\zeta < 0$, which vector fields can produce, the statement holds
+for \eqref{eq:first-order-temperature} but is not claimed for the other two.
 
 \paragraph{Limits.}
 The bound $\zeta \le 2/9$ holds only in the following ranges.
@@ -196,11 +201,14 @@ If a zero-temperature state exists below $M_c$, and the temperature is continuou
 down to it, positive at $M_c$ and decreasing in the mass above $M_c$, then the
 temperature has a maximum above that state and at or below $M_c$
 (\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}extremal\_\lb{}state\_\lb{}forces\_\lb{}turnover}). The
-existence of such a state is an assumption, and nothing here supplies it.
+existence of such a state is an assumption here. The first-order law,
+extrapolated, vanishes at $x = \sqrt{6\zeta}$, as Fursaev
+notes~\cite{Fursaev1995}, but that point is outside its range.
 
 Deciding between the two behaviours requires terms beyond first order.
 The next term in the cutoff expansion has been computed for proper-time
-regulators that switch on monotonically, on the assumption that no bare
+regulators that switch on monotonically and have a finite inverse moment, on the
+assumption that the gravitational action is wholly induced, so that no bare
 cubic-curvature term is added at the cutoff. In terms of $t = 4\pi
 T/\Lambda_{\mathrm{UV}}$ the mass becomes
 $x = 1/t - 6\zeta\,t - \rho\,\gamma\,t^3$, where $\gamma = 1/1260$ for scalars,
@@ -214,10 +222,17 @@ With more fermions than that the term has the opposite sign. For $\rho \le 210$
 every mass at and above $M_c$ still lies on a branch, $0 < t \le 1$, on which
 the hole heats as it loses mass
 (\texttt{Evaporation\lb{}Cutoff\lb{}Term.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}of\_\lb{}spread}).
-A much larger $\rho$ produces a fold above $M_c$, a minimum mass with a second,
-hotter branch; for pure fermion content at $\alpha_{\mathrm{ADW}} = 1$ this needs
-$\rho \approx 1.4\times10^{3}$. A fold of this kind is not a branch on which the
-hole cools below $M_c$.
+% Optional once the exact threshold (follow-up to PR 531, issue 483) is on main:
+% for pure fermion content the mass decreases with t on all of 0 < t <= 1 exactly
+% when rho <= 210(1 + 6 zeta), which is 259 at alpha = 1.
+For large enough $\rho$ such content gives the truncated law a minimum mass, with
+a second, hotter branch on which the hole cools as it loses mass. For pure fermion
+content at $\alpha_{\mathrm{ADW}} = 1$ we find numerically that this minimum is
+present for $\rho \gtrsim 8.6$ and reaches $M_c$ only at
+$\rho \approx 1.4\times10^{3}$. The hotter branch ends at the minimum mass at a
+non-zero temperature, so it is not the second law of \eqref{eq:two-completions}.
+For $\rho \le 259$ the minimum lies at $t \ge 1$, where the temperature is at
+the cutoff scale and the expansion is not reliable.
 At $M_c$ the horizon radius is only two cutoff lengths, so the expansion is at
 the edge of its range there.
 
