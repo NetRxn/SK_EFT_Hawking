@@ -18,13 +18,22 @@ cooling at the critical mass `M_c` of `BHThermodynamicsFourLaws`.
   state is not covered. The source states that the one-loop approximation
   is not reliable where this law turns over.
 * **The coefficient.** `σ = (−N₀ − (7/4) N_{1/2} + 13 N₁ − 212 N₂)/45`:
-  Fursaev Eq. (16), with `N_{1/2}` counting two-component fermions.
+  Fursaev Eq. (16) with its spin-3/2 term (`+(233/4) N_{3/2}`) set to zero,
+  and `N_{1/2}` counting two-component fermions.
 * **The induced coupling.** `G Λ² = 12π α / N` with
   `N = N₀ + N_{1/2} − 4 N₁`: the heat-kernel count for minimally coupled
   scalars and a proper-time cutoff, in which a two-component fermion weighs
   as one real scalar and a vector as minus four. Another regulator rescales
   `Λ²` by a factor of order one, which `α` (the `α_ADW` of `ADWParams`)
-  absorbs. Graviton loops are left out of `N`.
+  absorbs. Graviton loops are left out of `N`, as subleading in `1/N`; the
+  graviton thresholds of §2 sit at `N ≈ 24`, where that is a rough guide.
+  All content statements assume `N > 0`.
+* **Fermion counting.** Fermion figures below use the two-component count.
+  `LinearizedEFE.G_N_sakharov` and `ADWParams.N_f` document `N_f` as a Dirac
+  flavour count; read that way with the same formula for `G`, `ζ = 7α/90`,
+  and at `α = 1` the correction at `M_c` is `7/60`, the maximum is at
+  `0.59 M_c`, and the bound on `α` is `20/7`
+  (`heating_above_critical_dirac_iff`).
 * **The critical mass.** `G M_c = 1/Λ` (`G_N_emerg_eval_mul_M_c_eq_inv_cutoff`).
 
 ## Derived here
@@ -36,9 +45,10 @@ With `x = 2 G M Λ` (so `x = 2 M / M_c`) and `ζ = −σ G Λ² / (12π)` the la
   decreasing on `x ≥ 2` exactly when `ζ ≤ 2/9` (`heating_above_critical_iff`).
   For `ζ > 0` its unique maximum is at `x² = 18 ζ`, where the correction is
   one third of the Hawking term (`reducedTemp_lt_max`, `correction_at_max`).
-  At `α = 1` that is `M ≈ 0.32 M_c` for scalars and `0.42 M_c` for fermions:
-  taken literally the law does cool below those masses, at a correction of
-  one third, where the source itself says it is unreliable.
+  At `α = 1`, for pure scalar or pure fermion content, that is
+  `M ≈ 0.32 M_c` or `0.42 M_c`: taken literally the law does cool below
+  those masses, at a correction of one third, where the source itself says
+  it is unreliable. The maximum moves up to `M_c` as `α ζ` approaches `2/9`.
 * §2 **Field content.** `ζ = 1/45` (scalars), `7/180` (fermions); `ζ` is
   homogeneous of degree zero in the content, so the species number cancels.
   For matter of spin at most one with a positive induced coupling
@@ -46,7 +56,7 @@ With `x = 2 G M Λ` (so `x = 2 M / M_c`) and `ζ = −σ G Λ² / (12π)` the la
   The exact condition is `zeta_le_two_ninths_iff`. It fails when a graviton
   loop is included and the matter content is small (fewer than `212/9`
   scalars or `848/33` fermions per graviton), and for scalars with curvature
-  coupling `ξ > 3/20`.
+  coupling `3/20 < ξ < 1/6`.
 * §3 **Bridge** to `ADWParams`, `M_c` and `classify`.
 * §4 **Truncation dependence.** Three ways of writing the same first-order
   result: `reducedTemp` (maximum at `x² = 18ζ`), the source's β-form
@@ -71,7 +81,8 @@ With `x = 2 G M Λ` (so `x = 2 M / M_c`) and `ζ = −σ G Λ² / (12π)` the la
   here. The cooling member needs `c ≈ 2.9` (scalars) or `2.6` (fermions):
   an 18 or 16.5 per cent correction at `M_c`, against a first-order
   correction of 3.3 or 5.8 per cent, and more than 48 times `a²`
-  (`coolingCoefficient_gt`). It is exhibited to show what cooling at `M_c`
+  (`coolingCoefficient_gt`), with the sign opposite to that of the
+  `1/x⁴` term of the β-form. It is exhibited to show what cooling at `M_c`
   costs, not as a candidate.
 * At `M_c` the horizon curvature is at the cutoff scale, so the expansion in
   `1/x²` is at the edge of its range there, and the input law assumes
@@ -196,7 +207,8 @@ theorem correction_at_critical (ζ : ℝ) : 6 * ζ / (2 : ℝ) ^ 2 = 3 * ζ / 2 
 /-! ## §2 — Field content -/
 
 /-- Fursaev's coefficient `σ` (Eq. 16) for `n₀` real scalars, `nh`
-two-component fermions, `n₁` vectors and `n₂` gravitons. Input. The weight
+two-component fermions, `n₁` vectors and `n₂` gravitons, with the spin-3/2
+term of that equation set to zero. Input. The weight
 `7/4` is the two-component (Majorana or Weyl) value of the convention the
 paper cites; a Dirac field counts as two. -/
 noncomputable def sigma (n₀ nh n₁ n₂ : ℝ) : ℝ :=
