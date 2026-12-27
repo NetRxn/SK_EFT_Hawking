@@ -69,9 +69,10 @@ identification is the one made there and is not restated as a theorem here.
   only; nothing is proved for `t > 1`. For any mixed scalar and fermion
   content this holds for `ρ ≤ 210` (`heating_above_critical_of_spread`).
   `210` is the best constant for strict decrease on all of `0 < t ≤ 1`
-  uniformly in `a ≥ 0` (`not_strictAntiOn_of_spread_gt`; for pure fermion
-  content at `a = 0` it is the exact threshold,
-  `fermion_strictAntiOn_iff`). It is not the value at which the minimum mass reaches `x = 2`.
+  uniformly in `a ≥ 0` (`not_strictAntiOn_of_spread_gt`). For pure
+  fermion content the exact threshold is `210 (1 + a)`
+  (`fermion_strictAntiOn_iff`), which is `259` at `a = 7/30`. Neither is the
+  value at which the minimum mass reaches `x = 2`.
 * The input values for two real scalars and one two-component fermion
   cancel (`cutoffGamma_chiral_multiplet`), as a cubic curvature term must
   in a supersymmetric multiplet. This is a check on the inputs.
@@ -97,7 +98,7 @@ identification is the one made there and is not restated as a theorem here.
 
 namespace SKEFTHawking.EvaporationCutoffTerm
 
-open Set
+open Set Filter Topology
 
 /-- The mass as a function of the temperature, in reduced variables:
 `x = 1/t − a t − γ t³`. -/
@@ -290,19 +291,44 @@ theorem not_strictAntiOn_of_spread_gt {ρ : ℝ} (hρ : 210 < ρ) :
     exact mul_nonpos_of_nonneg_of_nonpos (by linarith) hfac
   linarith
 
-/-- **The exact threshold for pure fermion content at `a = 0`.** For
+/-- **The exact threshold for pure fermion content.** For every `a` and every
 `ρ ≥ 0`, the mass is strictly decreasing in the temperature on all of
-`0 < t ≤ 1` exactly when `ρ ≤ 210`. -/
-theorem fermion_strictAntiOn_iff {nh ρ : ℝ} (hh : 0 < nh) (hρ0 : 0 ≤ ρ) :
-    StrictAntiOn (massOfTemp 0 (ρ * cutoffGamma 0 nh)) (Ioc 0 1) ↔ ρ ≤ 210 := by
+`0 < t ≤ 1` exactly when `ρ ≤ 210 (1 + a)`. At `a = 0` this is `210`; at the
+value `a = 7/30` of the inputs at `α = 1` it is `259`. -/
+theorem fermion_strictAntiOn_iff {nh a ρ : ℝ} (hh : 0 < nh) (hρ0 : 0 ≤ ρ) :
+    StrictAntiOn (massOfTemp a (ρ * cutoffGamma 0 nh)) (Ioc 0 1) ↔ ρ ≤ 210 * (1 + a) := by
+  rw [cutoffGamma_fermion hh.ne']
   constructor
   · intro h
-    by_contra hρ
-    rw [cutoffGamma_fermion hh.ne'] at h
-    exact not_strictAntiOn_of_spread_gt (not_le.1 hρ) h
-  · intro hρ
-    exact (heating_above_critical_of_spread le_rfl hh.le (by linarith) le_rfl hρ0 hρ le_rfl).1
-
+    have hpt : ∀ s ∈ Ioo (0 : ℝ) 1, ρ / 630 * (s ^ 2 + s + 1) ≤ s⁻¹ + a := by
+      intro s hs
+      have hlt := h ⟨hs.1, hs.2.le⟩ ⟨one_pos, le_rfl⟩ hs.2
+      rw [← sub_pos, massOfTemp_sub hs.1 one_pos] at hlt
+      have := pos_of_mul_pos_right hlt (sub_pos.2 hs.2).le
+      simp only [mul_one, one_div, one_pow] at this
+      linarith
+    have hev : ∀ᶠ s in 𝓝[<] (1 : ℝ), ρ / 630 * (s ^ 2 + s + 1) ≤ s⁻¹ + a :=
+      Filter.mem_of_superset (Ioo_mem_nhdsLT one_pos) hpt
+    have hl : Tendsto (fun s : ℝ => ρ / 630 * (s ^ 2 + s + 1)) (𝓝[<] 1)
+        (𝓝 (ρ / 630 * (1 ^ 2 + 1 + 1))) :=
+      ((by fun_prop : Continuous fun s : ℝ => ρ / 630 * (s ^ 2 + s + 1)).tendsto 1).mono_left
+        nhdsWithin_le_nhds
+    have hr : Tendsto (fun s : ℝ => s⁻¹ + a) (𝓝[<] 1) (𝓝 (1⁻¹ + a)) :=
+      ((tendsto_inv₀ one_ne_zero).add_const a).mono_left nhdsWithin_le_nhds
+    have := le_of_tendsto_of_tendsto hl hr hev
+    norm_num at this
+    linarith
+  · intro hρ s hs t ht hst
+    rw [← sub_pos, massOfTemp_sub hs.1 ht.1]
+    refine mul_pos (sub_pos.2 hst) ?_
+    have hs1 : s < 1 := hst.trans_le ht.2
+    have hst1 : s * t < 1 := by nlinarith [hs.1, ht.1, ht.2]
+    have h1 : 1 < 1 / (s * t) := (one_lt_div (mul_pos hs.1 ht.1)).2 hst1
+    have hS : s ^ 2 + s * t + t ^ 2 ≤ 3 := by nlinarith [hs.1, ht.1, ht.2]
+    have h2 : ρ * (s ^ 2 + s * t + t ^ 2) ≤ 210 * (1 + a) * 3 := by
+      have : ρ * (s ^ 2 + s * t + t ^ 2) ≤ ρ * 3 := mul_le_mul_of_nonneg_left hS hρ0
+      linarith
+    linarith
 /-- **The size depends on the regulator.** For fermion content (`a = 7/30`)
 and `ρ = 1500` the law is not monotone above `x = 2`: the hotter of two
 states with masses above `M_c` is the heavier. Both lie on the hot branch,

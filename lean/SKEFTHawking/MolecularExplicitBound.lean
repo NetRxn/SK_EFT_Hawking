@@ -1,3 +1,12 @@
+/-
+Portions adapted from lean_dft (https://github.com/hyllios/lean_dft, commit 3f73d0f5),
+Copyright (c) 2026 Miguel A. L. Marques and lean_dft contributors, Apache 2.0; a copy of the
+licence is at docs/third-party/lean_dft-Apache-2.0.txt. Changed here:
+`integrable_norm_fderiv_sq'` is its `integrable_norm_fderiv_sq` for any finite-dimensional
+space; `molecularHamiltonian_energy_ge`, the opening of `schwartz_energy_ge` and
+`molecularHamiltonian_closure_energy_ge` follow the proofs of its
+`coulombHamiltonian_bddBelow_schwartz` and `coulombHamiltonian_bddBelow`, for `N` electrons.
+-/
 import SKEFTHawking.MolecularGroundState
 import SKEFTHawking.HydrogenHamiltonian
 import SKEFTHawking.HydrogenFormLowerBound
@@ -17,7 +26,8 @@ spin. With unit couplings one Hartree is `m / ℏ²`, so this is `-N Z² / 2` Ha
 
 * `hydrogen_lower_scaled`: the sharp one-centre inequality
   `2 c ∫ |f|²/|x - a| ≤ ∫ |f|² + c² ∫ |∇f|²` for every `c > 0`, from the `c = 1` case
-  (`SchwartzMap.hydrogen_lower_partialSqOf`, adapted from lean_dft) by dilation.
+  (`SchwartzMap.hydrogen_lower_partialSqOf`, taken from lean_dft) by dilation. That the
+  constant cannot be improved is not proved here.
 * `attraction_le`: the same for electron `i` and a nucleus at `R` in the configuration space,
   with only the three derivatives of electron `i` on the right.
 * `schwartz_energy_ge`: the repulsion is dropped, each charge is replaced by its positive

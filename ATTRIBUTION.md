@@ -71,6 +71,9 @@ This project was developed with extensive assistance from AI tools. Varying degr
   headers and import lines, listed in each header. Papers using the explicit molecular lower bound
   (`MolecularExplicitBound.lean`) credit lean_dft for Hardy's inequality and the sharp
   one-centre Coulomb inequality on which it rests.
+  `MolecularExplicitBound.lean` also adapts parts of the proofs in lean_dft's Hardy and hydrogen
+  files; its header lists them. Authors of the lean_dft files used here, as named in their
+  headers: Miguel A. L. Marques and the lean_dft contributors.
 
 ## Provenance Tracking
 
@@ -85,6 +88,7 @@ This project was developed with extensive assistance from AI tools. Varying degr
 
 All rights reserved. Individual components may be released under
 open-source licenses (see lean-tensor-categories for Apache 2.0).
+Files and portions listed under Third-Party Lean Sources remain under the licenses named there.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
