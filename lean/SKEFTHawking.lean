@@ -625,6 +625,7 @@ import SKEFTHawking.Z16AnomalyComputation
 import SKEFTHawking.GenerationConstraint
 import SKEFTHawking.HiddenSectorClassification
 import SKEFTHawking.HiddenSectorMixedCharge
+import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.QuasiOneDReduction
 import SKEFTHawking.DrinfeldCenterBridge
