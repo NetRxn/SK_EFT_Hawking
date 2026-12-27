@@ -192,20 +192,13 @@ class GraphIndex:
     def paper_tex(self, paper_key: str) -> str | None:
         """`paper_draft.tex` contents, or **None** when it cannot be read.
 
-        ⚠️ This returned `''` for missing, unreadable, and genuinely-empty alike.
-        **Seven call sites consume it; six reached a positive verdict on `''`, and
-        `_eval_citation_integrity` is the only one that already branched.** Two of
-        the six stated it outright: `_eval_parameter_provenance` concluded "no
-        inline unit-bearing literals in body prose" and `_eval_narrative_grounding`
-        emitted "and the draft has no abstract block" — a false statement about the
-        draft, offered as the gate's own evidence. `None` forces each caller to
-        decide.
-
-        (This docstring said "two consumers" and `_unreadable_draft`'s said "three
-        evaluators", in the same commit, for the same defect. Neither was the
-        count. Enumerated here once, authoritatively.)
+        `None` is not `''`. A missing or unreadable draft must not give a gate the
+        verdict of an empty one, so every caller returns `_unreadable_draft` on `None`.
         """
-        tex_path = PAPERS_DIR / paper_key / "paper_draft.tex"
+        from paper_artifacts import paper_artifact_path
+        tex_path = paper_artifact_path(PAPERS_DIR, paper_key, "paper_draft.tex")
+        if tex_path is None:
+            return None
         try:
             return tex_path.read_text()
         except (OSError, UnicodeDecodeError):
@@ -216,9 +209,7 @@ def _unreadable_draft(r: GateResult) -> GateResult:
     """The one shape every evaluator uses when `paper_tex` returns None.
 
     ⚠️ `measured=False` is the load-bearing part. Without it an unreadable draft is
-    a YELLOW gate indistinguishable from real outstanding work. For the count of
-    affected consumers see `GraphIndex.paper_tex`, which owns that enumeration —
-    this docstring used to carry a second, different count of the same thing.
+    a YELLOW gate indistinguishable from real outstanding work.
     """
     r.state = 'open'
     r.measured = False
@@ -335,6 +326,9 @@ def _eval_cross_paper_consistency(paper: dict, idx: GraphIndex) -> GateResult:
     elif inconsistencies > 0:
         r.state = 'needs-recheck'
         r.notes = f'{inconsistencies} inter-paper count disagreements'
+    elif idx.paper_tex(paper_key) is None:
+        # The compared counts are read from the draft's text.
+        return _unreadable_draft(r)
     else:
         r.state = 'passed'
         r.notes = 'no contradictions detected'
@@ -883,6 +877,8 @@ def _eval_first_claim_verification(paper: dict, idx: GraphIndex) -> GateResult:
     """
     paper_key = paper['id'].replace('paper:', '', 1)
     r = GateResult(gate='FirstClaimVerification', paper=paper_key, priority=2)
+    if idx.paper_tex(paper_key) is None:
+        return _unreadable_draft(r)
 
     prose_claims = [n for n in idx.by_type.get('ProseClaim', [])
                     if n.get('meta', {}).get('paper') == paper_key]

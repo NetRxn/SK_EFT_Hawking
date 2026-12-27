@@ -233,6 +233,80 @@ def hawking_temperature(kappa):
     return HBAR * kappa / (2 * np.pi * K_B)
 
 
+def _cooling_inputs(tau_cool, p):
+    """Reject a non-positive timescale or density exponent."""
+    if not (np.isfinite(tau_cool) and tau_cool > 0):
+        raise ValueError("tau_cool must be positive and finite")
+    if not (np.isfinite(p) and p > 0):
+        raise ValueError("the density exponent p must be positive and finite")
+
+
+def acoustic_density_fraction(t, tau_cool, p=1.0):
+    """
+    Condensate density n(t)/n_0 left by one-dimensional Hawking cooling.
+
+    The radiated energy comes from the interaction energy g n^2 l / 2, the
+    luminosity is proportional to kappa^2, and kappa = kappa_0 (n/n_0)^p. Then
+    x = n/n_0 obeys dx/dt = -x^(2p - 1) / tau_cool:
+
+        p = 1:  x = exp(-t / tau_cool)
+        else:   x = (1 + 2 (p - 1) t / tau_cool)^(-1 / (2 (p - 1)))
+
+    For p < 1 the density reaches zero at tau_cool / (2 (1 - p)) and is zero
+    afterwards.
+
+    Lean: SKEFTHawking.AcousticCoolingLaw.density_rate,
+      SKEFTHawking.AcousticCoolingLaw.IsDepletion.rpow_eq,
+      SKEFTHawking.AcousticCoolingLaw.IsDepletion.eq_exp,
+      SKEFTHawking.AcousticCoolingLaw.burnout_attained
+    Aristotle: manual
+    Source: solution of the model stated above
+
+    Args:
+        t: time since the start [s], non-negative
+        tau_cool: N mu_0 / L_0 [s]
+        p: exponent of kappa in the density, positive
+
+    Returns:
+        n(t)/n_0 [dimensionless]
+    """
+    _cooling_inputs(tau_cool, p)
+    s = np.asarray(t, dtype=float) / tau_cool
+    if not np.all(s >= 0):
+        raise ValueError("t must be non-negative")
+    if p == 1:
+        return np.exp(-s)
+    base = 1.0 + 2 * (p - 1) * s
+    if p > 1:
+        return base ** (-1.0 / (2 * (p - 1)))
+    return np.maximum(base, 0.0) ** (1.0 / (2 * (1 - p)))
+
+
+def acoustic_cooling_half_life(tau_cool, p=1.0):
+    """
+    Time at which kappa, and so T_H, falls to half its initial value.
+
+        p = 1:  tau_cool ln 2
+        else:   tau_cool (2^(2 (p - 1)/p) - 1) / (2 (p - 1))
+
+    Lean: SKEFTHawking.AcousticCoolingLaw.half_life_exp,
+      SKEFTHawking.AcousticCoolingLaw.half_life
+    Aristotle: manual
+    Source: solution of the model in acoustic_density_fraction
+
+    Args:
+        tau_cool: N mu_0 / L_0 [s]
+        p: exponent of kappa in the density, positive
+
+    Returns:
+        half-life [s]
+    """
+    _cooling_inputs(tau_cool, p)
+    if p == 1:
+        return tau_cool * np.log(2.0)
+    return tau_cool * (2 ** (2 * (p - 1) / p) - 1) / (2 * (p - 1))
+
+
 # First-order dissipative correction (WKBAnalysis.lean)
 # ════════════════════════════════════════════════════════════════════
 

@@ -12,9 +12,10 @@ assembled from the shipped fluctuation-dissipation substrate:
   current-noise PSD of a linear device at finite positive temperature/conductance is strictly
   positive — it can never be noiseless. The floor rises monotonically with temperature
   (`johnsonNyquistPSD_mono_temp`) and conductance (`johnsonNyquistPSD_mono_conductance`).
-* **Worked operating points** — `fdt_noise_floor_detector` (one-sided thermal floor plus
-  the Hawking excess folded onto positive frequencies, strictly above the floor)
-  and `fdt_noise_floor_amplifier` (Caves quantum-limited added noise `≥ ℏω/2`).
+* **Worked operating point** — `fdt_noise_floor_detector` (one-sided thermal floor plus
+  the Hawking excess folded onto positive frequencies, strictly above the floor). The amplifier
+  operating point needs the quantum density and is `fdt_noise_floor_amplifier` in
+  `QuantumFDTFloor.lean`.
 * **Rare-event tail (LDP) companion** — `fdt_rare_event_tail`: the linear-response large-deviation
   rate function `linearResponseRateFunction β σ² W = (W − βσ²/2)²/(2σ²)` is *strictly positive* for
   every noise current `W` away from the FDT-pinned mean `βσ²/2` (`fdt_noise_current_mean`), so all
@@ -64,16 +65,6 @@ theorem fdt_noise_floor_detector {kB_T sigma_Q hbar_omega greybody n_H : ℝ}
     johnsonNyquistPSD kB_T sigma_Q
       < johnsonNyquistPSD kB_T sigma_Q + 2 * hawkingNoisePSD hbar_omega sigma_Q greybody n_H :=
   lt_add_of_pos_right _ (mul_pos two_pos (hawkingNoisePSD_pos _ _ _ _ hω hσ hg hn))
-
-/-- **Worked amplifier operating point (quantum limit).** A phase-insensitive linear amplifier adds
-at least a half-quantum of noise (Caves' bound `A ≥ ℏω/2 > 0`), so its total output noise sits
-strictly above the thermal floor, by at least one half-quantum. -/
-theorem fdt_noise_floor_amplifier {kB_T sigma_Q hbar_omega addedNoise : ℝ}
-    (hω : 0 < hbar_omega) (hcaves : hbar_omega / 2 ≤ addedNoise) :
-    johnsonNyquistPSD kB_T sigma_Q < johnsonNyquistPSD kB_T sigma_Q + hbar_omega / 2
-      ∧ johnsonNyquistPSD kB_T sigma_Q + hbar_omega / 2
-          ≤ johnsonNyquistPSD kB_T sigma_Q + addedNoise :=
-  ⟨by linarith, by linarith⟩
 
 /-! ## Rare-event tail: linear-response large-deviation rate function -/
 

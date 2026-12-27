@@ -39,6 +39,12 @@ def planckOccupation (E : ℝ) (T : Temperature) : ℝ :=
 The factor `2 * σ` is the assumed two-sided FDT calibration. -/
 def thermalPSD (E σ : ℝ) (T : Temperature) : ℝ := 2 * σ * (qhoEnsemble E).meanEnergy kB_SI T
 
+/-- The one-sided density `quantumJohnsonPSD` is twice the two-sided density `thermalPSD`. -/
+theorem quantumJohnsonPSD_eq_two_mul_thermalPSD (E σ : ℝ) (T : Temperature) :
+    quantumJohnsonPSD E σ T = 2 * thermalPSD E σ T := by
+  unfold quantumJohnsonPSD thermalPSD
+  ring
+
 private theorem coth_half {x : ℝ} (hx : 0 < x) :
     Real.cosh (x / 2) / Real.sinh (x / 2) = 1 + 2 * (Real.exp (-x) / (1 - Real.exp (-x))) := by
   have hq : Real.exp (-x) < 1 := Real.exp_lt_one_iff.mpr (by linarith)

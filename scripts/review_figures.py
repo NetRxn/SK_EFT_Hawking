@@ -515,10 +515,10 @@ FIGURE_REGISTRY: list[FigureSpec] = [
     FigureSpec(
         name="fig43_backreaction_cooling",
         function="fig_backreaction_cooling",
-        caption="Acoustic BH cooling toward extremality.",
+        caption="Acoustic BH cooling: kappa proportional to n (solid) or sqrt(n) (dashed).",
         needs_experiments=False,
-        expected_traces=3,
-        expected_axes={"xaxis": "\u03c4"},
+        expected_traces=6,
+        expected_axes={"xaxis": "Time"},
         physics_checks=[],
         color_keys=["Steinhauer", "Heidelberg", "Trento"],
     ),

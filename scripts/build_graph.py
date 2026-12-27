@@ -38,6 +38,7 @@ import importlib
 import importlib.util
 import json
 import logging
+import os
 import re
 import sys
 import threading
@@ -163,6 +164,18 @@ _LEAN_SHORT_INDEX: dict[str, list[str]] = {}
 _TEST_MODULE_ALIASES: dict[str, set[str]] = {}
 
 
+from paper_artifacts import (
+    claims_review_is_readable, confined_paper_path, paper_artifact_path,
+)
+
+
+def _paper_read_path(path: Path) -> Path:
+    target = confined_paper_path(PROJECT_ROOT / "papers", path)
+    if target is None:
+        raise OSError("unavailable paper artifact")
+    return target
+
+
 def discover_paper_draft_paths(papers_dir: Path) -> list[Path]:
     """All publication-target paper drafts on disk: every ``papers/*/paper_draft.tex``.
 
@@ -184,7 +197,28 @@ def discover_paper_draft_paths(papers_dir: Path) -> list[Path]:
     """
     if not papers_dir.exists():
         return []
-    return sorted(papers_dir.glob("*/paper_draft.tex"))
+    # Keep lexical paths for IDs and metadata, after checking final targets.
+    return [path for path in _paper_draft_entries(papers_dir)
+            if _draft_is_confined(papers_dir, path)]
+
+
+def _paper_draft_entries(papers_dir: Path) -> list[Path]:
+    """Every ``papers/*/paper_draft.tex`` directory entry, a refused link included.
+
+    A paper directory that is itself a dangling link is included too, because whether it
+    held a draft is unknown.
+    """
+    if not papers_dir.exists():
+        return []
+    return sorted(d / "paper_draft.tex" for d in papers_dir.iterdir()
+                  if os.path.lexists(d / "paper_draft.tex")
+                  or (d.is_symlink() and not d.exists()))
+
+
+def _draft_is_confined(papers_dir: Path, path: Path) -> bool:
+    """The draft is a file under ``papers/``. Its text may still be unreadable."""
+    target = paper_artifact_path(papers_dir, path.parent.name, "paper_draft.tex")
+    return target is not None and target.is_file()
 
 
 # Seen-ambiguity dedup: log each unique ambiguous short name at WARNING
@@ -1007,7 +1041,7 @@ def extract_primary_source_nodes() -> list[dict]:
 def _parse_tex_title(tex_path: Path) -> str | None:
     """Pull \\title{...} from a .tex file. Returns None if not found."""
     try:
-        text = tex_path.read_text()
+        text = _paper_read_path(tex_path).read_text()
     except (OSError, UnicodeDecodeError):
         return None
     # Title text up to the first '}' (backslashes included — they're not '}').
@@ -1041,7 +1075,13 @@ def extract_paper_nodes() -> list[dict]:
 
     # Start from filesystem (ground truth)
     if papers_dir.exists():
-        for tex_path in discover_paper_draft_paths(papers_dir):
+        # A refused draft keeps its node, so the gates on its text report UNMEASURED instead of
+        # disappearing with the paper.
+        for tex_path in _paper_draft_entries(papers_dir):
+            confined = _draft_is_confined(papers_dir, tex_path)
+            if not confined:
+                logger.warning("Refused %s: its target is missing, cyclic or outside papers/; "
+                               "the paper keeps its node and the gates on its text are unmeasured", tex_path)
             key = tex_path.parent.name  # e.g. "paper1_first_order"
             entry = PAPER_DEPENDENCIES.get(key, {})
             title = (
@@ -1064,6 +1104,7 @@ def extract_paper_nodes() -> list[dict]:
                     'platforms': entry.get('platforms', []),
                     'n_claims': len(entry.get('key_claims', [])),
                     'tex_path': str(tex_path.relative_to(PROJECT_ROOT)),
+                    'draft_confined': confined,
                     'has_provenance_entry': bool(entry),
                 },
             })
@@ -1230,7 +1271,7 @@ def extract_paper_claim_nodes() -> list[dict]:
             declared_count += len(claims)
         else:
             try:
-                tex = tex_path.read_text()
+                tex = _paper_read_path(tex_path).read_text()
             except (OSError, UnicodeDecodeError):
                 continue
             claims = _auto_extract_paper_claims(tex)
@@ -1415,7 +1456,7 @@ def extract_prose_claim_nodes() -> list[dict]:
     for tex_path in discover_paper_draft_paths(papers_dir):
         paper_key = tex_path.parent.name
         try:
-            text = tex_path.read_text()
+            text = _paper_read_path(tex_path).read_text()
         except (OSError, UnicodeDecodeError):
             continue
         abstract_match = _ABSTRACT_BLOCK_RE.search(text)
@@ -2973,60 +3014,64 @@ def _iter_paper_dirs():
     """Yield (key, dir) for every legacy `papers/paper*_*/` draft AND every
     publication-bundle directory (`D1`…`D12`, `L1`–`L3`, `I1`–`I3`, `E1`, `E2`, `F`).
 
-    ⚠️ **This must route through `discover_paper_draft_paths`, and until 2026-08-06 it
-    did not.** That helper's own docstring states the contract — *"All node/edge
-    extractors route through this one helper so discovery cannot drift between them"* —
-    and this function was the one that didn't, keeping a bare ``startswith('paper')``
-    that predated the bundle roster. It is the sole directory iterator behind the
-    Sentence layer, the BACKED_BY chain, the AuditEvent log and LOGGED_BY, so the drift
-    was expensive: **20 of 49 `claims_review.json` files — 1 316 of 3 432 v2 sentences —
-    were invisible to the graph.** Measured 2026-08-06
-    (`docs/architecture/END_TO_END_MAP.md` §6).
+    This iterates `_paper_draft_entries`, the population `discover_paper_draft_paths`
+    filters, so a refused draft does not hide the paper's sentence artifacts. It is the
+    sole directory iterator behind the Sentence layer, the BACKED_BY chain, the
+    AuditEvent log and LOGGED_BY (`docs/architecture/END_TO_END_MAP.md` §6).
 
     Deriving the population from the artifact (a directory holding a `paper_draft.tex`)
     rather than from a NAME is the point: a name filter has to be widened every time the
     roster grows, and the failure is silent each time. This picks up `paper*_*` drafts,
     all 21 bundles and `note_rt_ch_bounds` with no list to maintain.
     """
-    for tex_path in discover_paper_draft_paths(PROJECT_ROOT / "papers"):
+    # The sentence artifacts are confined one by one, so a refused draft does not hide them.
+    for tex_path in _paper_draft_entries(PROJECT_ROOT / "papers"):
         yield tex_path.parent.name, tex_path.parent
 
 
 def _load_claims_review(paper_dir: Path) -> dict | None:
     """Load claims_review.json for a paper; return None if missing or v1 schema."""
-    cr = paper_dir / "claims_review.json"
-    if not cr.exists():
+    cr = confined_paper_path(paper_dir.parent, paper_dir / "claims_review.json")
+    if cr is None:
         return None
     try:
         with open(cr) as f:
             data = json.load(f)
-    except (json.JSONDecodeError, OSError) as exc:
+    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
         logger.warning("Failed to parse %s: %s", cr, exc)
         return None
     # Only consume v2 schema (sentences[] present). v1 files with typed
     # sections are ignored until they're regenerated by claims-reviewer-v2.
-    if 'sentences' not in data:
+    if isinstance(data, dict) and 'sentences' not in data:
+        return None
+    if not claims_review_is_readable(data) or data['sentences'] is None:
+        logger.warning("Ignoring %s: not a claims review with a list of sentence objects", cr)
         return None
     return data
 
 
 def _load_prose_state(paper_dir: Path) -> dict:
     """Load prose_state.json for a paper, or return empty shell."""
-    ps = paper_dir / "prose_state.json"
-    if not ps.exists():
+    ps = confined_paper_path(paper_dir.parent, paper_dir / "prose_state.json")
+    if ps is None:
         return {'sentences': {}}
     try:
         with open(ps) as f:
-            return json.load(f)
-    except (json.JSONDecodeError, OSError) as exc:
+            data = json.load(f)
+        if (isinstance(data, dict) and isinstance(data.get('sentences', {}), dict)
+                and all(isinstance(v, dict) for v in data.get('sentences', {}).values())):
+            return data
+        logger.warning("Ignoring %s: not a prose state object keyed by sentence", ps)
+        return {'sentences': {}}
+    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
         logger.warning("Failed to parse %s: %s", ps, exc)
         return {'sentences': {}}
 
 
 def _load_audit_log(paper_dir: Path) -> list[dict]:
     """Load audit_log.jsonl for a paper as list of event dicts."""
-    al = paper_dir / "audit_log.jsonl"
-    if not al.exists():
+    al = confined_paper_path(paper_dir.parent, paper_dir / "audit_log.jsonl")
+    if al is None:
         return []
     events = []
     try:
@@ -3036,11 +3081,15 @@ def _load_audit_log(paper_dir: Path) -> list[dict]:
                 if not line:
                     continue
                 try:
-                    events.append(json.loads(line))
+                    event = json.loads(line)
+                    if isinstance(event, dict) and isinstance(event.get('meta', {}), dict):
+                        events.append(event)
+                    else:
+                        logger.warning("Skipping audit_log line %d in %s: not an event object", i, al)
                 except json.JSONDecodeError as exc:
                     logger.warning("Skipping malformed audit_log line %d in %s: %s",
                                    i, al, exc)
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         logger.warning("Failed to read %s: %s", al, exc)
     return events
 
@@ -3907,7 +3956,7 @@ def extract_has_figure_edges(node_ids: set) -> list[dict]:
         if paper_id not in node_ids:
             continue
         try:
-            text = tex_path.read_text()
+            text = _paper_read_path(tex_path).read_text()
         except (OSError, UnicodeDecodeError):
             continue
         for m in include_re.finditer(text):
@@ -4077,7 +4126,7 @@ def extract_cites_source_edges(node_ids: set) -> list[dict]:
         if paper_id not in node_ids:
             continue
         try:
-            text = tex_path.read_text()
+            text = _paper_read_path(tex_path).read_text()
         except (OSError, UnicodeDecodeError):
             continue
         for m in re.finditer(r'\\bibitem\{([^}]+)\}', text):
@@ -4149,7 +4198,7 @@ def extract_cites_theorem_edges(node_ids: set) -> list[dict]:
         if paper_id not in node_ids:
             continue
         try:
-            text = tex_path.read_text()
+            text = _paper_read_path(tex_path).read_text()
         except (OSError, UnicodeDecodeError):
             continue
         for m in ref_re.finditer(text):
@@ -4211,7 +4260,7 @@ def extract_reports_edges(node_ids: set) -> list[dict]:
         if paper_id not in node_ids:
             continue
         try:
-            text = tex_path.read_text()
+            text = _paper_read_path(tex_path).read_text()
         except (OSError, UnicodeDecodeError):
             continue
         for pattern, target_id in _REPORTS_PATTERNS:

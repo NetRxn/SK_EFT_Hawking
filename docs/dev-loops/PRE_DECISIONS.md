@@ -106,7 +106,7 @@ bias that re-seeds the thrash.
 1. **Zoom out.** Re-read the goal condition, roadmap, and lab-notebook **INDEX** (FRONTIER +
    DECISIONS & DEAD-ENDS — settled forks / kernel-checked no-gos live there); open a shard only for
    load-bearing detail, and read the source then, not a summary.
-2. **Search before concluding.** Lean: `lean_local_search` → `lean_leansearch` / `loogle`. Prior
+2. **Search before concluding.** Lean: the dependency shards (authority for existence), then `lean_local_search` → `lean_leansearch` / `loogle`. Prior
    decisions: the roadmap + the relevant `Lit-Search/Phase-*/` deep-research file — **read it
    directly; do not delegate depth-reading to a subagent** (summaries drop coefficient identities /
    sector architectures).
