@@ -7239,6 +7239,94 @@
       "size_bytes": 537745,
       "url_used": "https://arxiv.org/pdf/2312.02292v16",
       "note": null
+    },
+    "MagesanGambettaEmerson2012": {
+      "bibkey": "MagesanGambettaEmerson2012",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/MagesanGambettaEmerson2012.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:40:00+00:00",
+      "size_bytes": 317018,
+      "url_used": "https://arxiv.org/pdf/1109.6887",
+      "note": null
+    },
+    "BenentiStrini2010": {
+      "bibkey": "BenentiStrini2010",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/BenentiStrini2010.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:40:00+00:00",
+      "size_bytes": 247474,
+      "url_used": "https://arxiv.org/pdf/1004.4110",
+      "note": null
+    },
+    "JohnstonKribsPaulsen2007": {
+      "bibkey": "JohnstonKribsPaulsen2007",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/JohnstonKribsPaulsen2007.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:40:00+00:00",
+      "size_bytes": 244402,
+      "url_used": "https://arxiv.org/pdf/0711.3636",
+      "note": null
+    },
+    "LeanQIT2026": {
+      "bibkey": "LeanQIT2026",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/LeanQIT2026.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:40:00+00:00",
+      "size_bytes": 2240620,
+      "url_used": "https://arxiv.org/pdf/2607.09632",
+      "note": null
+    },
+    "BenShahar2026": {
+      "bibkey": "BenShahar2026",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/BenShahar2026.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:40:00+00:00",
+      "size_bytes": 556796,
+      "url_used": "https://arxiv.org/pdf/2610.17286",
+      "note": null
+    },
+    "FVQKD2026": {
+      "bibkey": "FVQKD2026",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/FVQKD2026.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:40:00+00:00",
+      "size_bytes": 978377,
+      "url_used": "https://arxiv.org/pdf/2610.30645",
+      "note": null
+    },
+    "Watrous2009": {
+      "bibkey": "Watrous2009",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Watrous2009.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:40:00+00:00",
+      "size_bytes": 163240,
+      "url_used": "https://arxiv.org/pdf/0901.4709",
+      "note": null
+    },
+    "Touchette2009": {
+      "bibkey": "Touchette2009",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Touchette2009.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T09:00:00+00:00",
+      "size_bytes": 1121975,
+      "url_used": "https://arxiv.org/pdf/0804.0327",
+      "note": null
     }
   }
 }
