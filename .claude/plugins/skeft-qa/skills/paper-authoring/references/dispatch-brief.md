@@ -49,6 +49,7 @@ because a raw-token grep is exactly what the discipline below says not to trust.
 | we hold a source | the citation registry's **held** state (ADR-014) | the presence of a file named for the bibkey |
 | a count, ratio or population | the command that produced it, quoted | a number carried from another document, including one you wrote |
 | a gate's state | a run of that gate, on `main` if the worktree cannot run it | its name, or a remembered result |
+| a manuscript claim is missing, underived or wrong | the evidence record required by `docs/WAVE_EXECUTION_PIPELINE.md` § Evidence for a finding against a manuscript claim | a search by name, a comment, or a draft |
 
 A claim you cannot source is not forbidden — **mark it.** `⚠️ UNVERIFIED:` in front of it tells the
 agent to establish it before relying on it, which is a cheap and honest instruction. What is

@@ -233,6 +233,80 @@ def hawking_temperature(kappa):
     return HBAR * kappa / (2 * np.pi * K_B)
 
 
+def _cooling_inputs(tau_cool, p):
+    """Reject a non-positive timescale or density exponent."""
+    if not (np.isfinite(tau_cool) and tau_cool > 0):
+        raise ValueError("tau_cool must be positive and finite")
+    if not (np.isfinite(p) and p > 0):
+        raise ValueError("the density exponent p must be positive and finite")
+
+
+def acoustic_density_fraction(t, tau_cool, p=1.0):
+    """
+    Condensate density n(t)/n_0 left by one-dimensional Hawking cooling.
+
+    The radiated energy comes from the interaction energy g n^2 l / 2, the
+    luminosity is proportional to kappa^2, and kappa = kappa_0 (n/n_0)^p. Then
+    x = n/n_0 obeys dx/dt = -x^(2p - 1) / tau_cool:
+
+        p = 1:  x = exp(-t / tau_cool)
+        else:   x = (1 + 2 (p - 1) t / tau_cool)^(-1 / (2 (p - 1)))
+
+    For p < 1 the density reaches zero at tau_cool / (2 (1 - p)) and is zero
+    afterwards.
+
+    Lean: SKEFTHawking.AcousticCoolingLaw.density_rate,
+      SKEFTHawking.AcousticCoolingLaw.IsDepletion.rpow_eq,
+      SKEFTHawking.AcousticCoolingLaw.IsDepletion.eq_exp,
+      SKEFTHawking.AcousticCoolingLaw.burnout_attained
+    Aristotle: manual
+    Source: solution of the model stated above
+
+    Args:
+        t: time since the start [s], non-negative
+        tau_cool: N mu_0 / L_0 [s]
+        p: exponent of kappa in the density, positive
+
+    Returns:
+        n(t)/n_0 [dimensionless]
+    """
+    _cooling_inputs(tau_cool, p)
+    s = np.asarray(t, dtype=float) / tau_cool
+    if not np.all(s >= 0):
+        raise ValueError("t must be non-negative")
+    if p == 1:
+        return np.exp(-s)
+    base = 1.0 + 2 * (p - 1) * s
+    if p > 1:
+        return base ** (-1.0 / (2 * (p - 1)))
+    return np.maximum(base, 0.0) ** (1.0 / (2 * (1 - p)))
+
+
+def acoustic_cooling_half_life(tau_cool, p=1.0):
+    """
+    Time at which kappa, and so T_H, falls to half its initial value.
+
+        p = 1:  tau_cool ln 2
+        else:   tau_cool (2^(2 (p - 1)/p) - 1) / (2 (p - 1))
+
+    Lean: SKEFTHawking.AcousticCoolingLaw.half_life_exp,
+      SKEFTHawking.AcousticCoolingLaw.half_life
+    Aristotle: manual
+    Source: solution of the model in acoustic_density_fraction
+
+    Args:
+        tau_cool: N mu_0 / L_0 [s]
+        p: exponent of kappa in the density, positive
+
+    Returns:
+        half-life [s]
+    """
+    _cooling_inputs(tau_cool, p)
+    if p == 1:
+        return tau_cool * np.log(2.0)
+    return tau_cool * (2 ** (2 * (p - 1) / p) - 1) / (2 * (p - 1))
+
+
 # First-order dissipative correction (WKBAnalysis.lean)
 # ════════════════════════════════════════════════════════════════════
 
@@ -8423,6 +8497,44 @@ def acceleration_flrw(rho, p, g_n):
         ä/a (in inverse-time-squared units).
     """
     return float(-(4.0 * np.pi * g_n / 3.0) * (rho + 3.0 * p))
+
+
+def de_sitter_vacuum_density(temperature, g_n):
+    """
+    Energy density rho = 3 pi T^2 / (8 G) of a flat universe with de Sitter temperature T = H/pi.
+
+    This is the Friedmann equation in terms of T, so it takes the Hubble rate as input and
+    does not predict a density.
+
+    Lean: DeSitterVacuumScale.hubbleSquared_eq_iff_vacuumDensity
+    Aristotle: manual
+    Source: Volovik, arXiv:2312.02292v16, Eq. (22)
+
+    Args:
+        temperature: de Sitter temperature H/pi, natural units
+        g_n: Newton constant, natural units
+
+    Returns:
+        Energy density in the matching natural units
+    """
+    return 3.0 * np.pi * temperature ** 2 / (8.0 * g_n)
+
+
+def photon_energy_density(temperature):
+    """
+    Black-body photon energy density rho = (pi^2 / 15) T^4 in natural units.
+
+    Lean: DeSitterVacuumScale.photonDensity, bounded by photon_density_lt
+    Aristotle: manual
+    Source: Standard black-body result for two polarizations
+
+    Args:
+        temperature: photon temperature, natural units
+
+    Returns:
+        Energy density in the matching natural units
+    """
+    return np.pi ** 2 / 15.0 * temperature ** 4
 
 
 def conservation_flrw_rate(rho, p, hubble):

@@ -210,6 +210,8 @@ The agent verdict is PURELY about chain-resolution + recomputation agreement. Th
 | `UNGROUNDED` | Claim is verifiable in principle (type ∈ {numeric, theorem-ref, citation, parameter, formal-claim}) but no chain could be proposed. Flag for coverage-gap attention. |
 | `TRANSITION` | Sentence carries no claim (type ∈ {transition, methodology, metaclaim} with no additional substantive content). Auto-passes; never blocks. |
 
+A finding that a manuscript claim is missing, underived or wrong carries its evidence: `docs/WAVE_EXECUTION_PIPELINE.md` § Evidence for a finding against a manuscript claim.
+
 ---
 
 # Part C — Six finding classes
