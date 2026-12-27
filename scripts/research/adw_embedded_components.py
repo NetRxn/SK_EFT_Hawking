@@ -14,9 +14,10 @@ component, on three families that separate what a proof may and may not use.
    labelled symmetries of the cube is evaluated, and tested for whether it embeds in a
    rectangular lattice.
 
-3. Components of the 4^4 lattice with a given number of sites in each parity class. A set of
-   sites carries such a component exactly when every axis line meets it in 0, 2 adjacent or
-   4 sites; a line met in 4 sites has two pairings. The sets are listed and sampled.
+3. Components of the 4^4 lattice. A set of sites is the site set of a union of components
+   exactly when every axis line meets it in 0, 2 adjacent or 4 sites; it then has the same
+   number of sites in each parity class, and a line met in 4 sites has two pairings. The
+   sets are listed and sampled. Such a set need not carry a connected component.
 
 Embedding. Write a site of a rectangular lattice with even extents as p = v + 2q with v in
 {0,1}^4. A step along axis a changes v_a and leaves q_b alone for every b other than a. So
@@ -308,10 +309,13 @@ def cube_lifts_trivially(voltage, axis, side):
 def embeds(voltage):
     """Does the two-sheeted covering occur as a component of a rectangular lattice with even extents?
 
-    The two sites over v must differ in a coordinate q_b that is constant along the axes
-    other than b, which is possible exactly when the 3-cube through v perpendicular to b
-    lifts trivially. Every vertex has such an axis exactly when some axis has both of its
-    3-cubes trivial: otherwise the vertex on the nontrivial side of every axis has none.
+    Necessary: the two sites over v differ in a coordinate q_b that is constant along the
+    axes other than b, so the 3-cube through v perpendicular to b lifts trivially. Every
+    vertex has such an axis exactly when some axis has both of its 3-cubes trivial:
+    otherwise the vertex that lies, for every axis, on the side whose 3-cube does not lift
+    trivially has none. Sufficient: with both 3-cubes of axis b trivial the voltage can be
+    moved onto the edges of b, which is a single-axis re-pairing in a lattice of extent 4
+    along b.
     """
     trivial = {(b, c): cube_lifts_trivially(voltage, b, c) for b in range(DIM) for c in (0, 1)}
     by_vertex = all(any(trivial[(b, v >> b & 1)] for b in range(DIM)) for v in range(16))
@@ -385,6 +389,16 @@ def site_sets(sheets, anchored=True):
     yield from place(0)
 
 
+def site_set(points):
+    """The fibre masks {v: mask} of a set of points of the 4^4 lattice."""
+    fibre = dict.fromkeys(range(16), 0)
+    for p in points:
+        v = sum((p[a] % 2) << a for a in range(DIM))
+        q = sum((p[a] // 2 % 2) << a for a in range(DIM))
+        fibre[v] |= 1 << q
+    return fibre
+
+
 def lattice_lines(fibre):
     """(sites, forced pairs, full lines) of a site set.
 
@@ -404,13 +418,14 @@ def lattice_lines(fibre):
                     continue
                 q1 = q0 | 1 << a
                 line = [(v0, q0), (v1, q0), (v0, q1), (v1, q1)]
-                present = [index[s] for s in line if s in index]
-                if len(present) == 2:
+                places = [k for k, s in enumerate(line) if s in index]
+                present = [index[line[k]] for k in places]
+                if len(present) == 2 and (places[1] - places[0]) % 4 in (1, 3):
                     forced.append((a, *present))
                 elif len(present) == 4:
                     full.append((a, present))
                 elif present:
-                    raise ValueError("a line meets the site set in an odd number of sites")
+                    raise ValueError("a line meets the site set in 1, 3 or 2 separated sites")
     return sites, forced, full
 
 
@@ -421,6 +436,21 @@ def lattice_graph(sites, forced, full, shifts):
     for (a, line), shift in zip(full, shifts, strict=True):
         _pair_line(nbr, a, line, shift)
     return nbr, [bin(v).count("1") % 2 for v, _ in sites]
+
+
+def two_axis_48():
+    """(nbr, parity) of a 48-site component of the 4^4 lattice tiled along axes 0 and 3.
+
+    Its sites are the points with coordinates 1 and 2 in {0, 1} and, when coordinate 0 is
+    2 or 3, coordinate 3 in {1, 2}. Its count, 8,832,129,024, is the smallest known at 48
+    sites and lies below every value of the three- and four-axis samples.
+    """
+    points = [p for p in itertools.product(range(4), (0, 1), (0, 1), range(4)) if p[0] < 2 or p[3] in (1, 2)]
+    sites, forced, full = lattice_lines(site_set(points))
+    return lattice_graph(sites, forced, full, TWO_AXIS_48_SHIFTS)
+
+
+TWO_AXIS_48_SHIFTS = [1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 0]
 
 
 def sample_components(sheets, sets, pairings, seed, min_sites=48):

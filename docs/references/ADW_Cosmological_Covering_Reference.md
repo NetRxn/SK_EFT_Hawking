@@ -11,7 +11,8 @@ uv run python scripts/research/adw_matching_contraction.py            # matching
 uv run python scripts/research/adw_matching_contraction.py --tori 4 5 15                       # §7 item 9, first table
 uv run python scripts/research/adw_matching_contraction.py --tori 4 8 32 --cube-covers --by-orbit --max-states 6000000   # second table (about 15 min, 6 GB)
 uv run python -m pytest tests/test_adw_matching_contraction.py -q
-uv run python scripts/research/adw_embedded_components.py --tori 16 28    # §7 item 10
+uv run python scripts/research/adw_embedded_components.py --tori 16 16 --max-lines 16   # §7 item 10, 16 sites
+uv run python scripts/research/adw_embedded_components.py --tori 18 28    # §7 item 10, other rows
 uv run python scripts/research/adw_embedded_components.py --double-covers # §7 item 11
 uv run python scripts/research/adw_embedded_components.py --site-sets 4 --sample 300 --seed 1   # §7 item 12
 uv run python -m pytest tests/test_adw_embedded_components.py -q
@@ -246,9 +247,11 @@ lattice it is the sign of `(−1)^(n/2) N_G` (§4). Items 1–4 are replayed by 
 script, items 5–9 by the matching-contraction script and items 10–12 by the
 embedded-components script. The answer is no on some
 sheared tori `Z⁴/Λ`: the staggered components of negative weight found there have
-`Λ′ = Λ ∩ A₃` not inside `2Z⁴`, and so do not cover the 4-cube (item 9). It is open for
-components that cover the 4-cube, and hence for the rectangular lattices of the
-declared construction (§8).
+`Λ′ = Λ ∩ A₃` not inside `2Z⁴`, and so do not cover the 4-cube (item 9). Covering the
+4-cube is not sufficient either: two-sheeted coverings of the cube with the lifted
+labelling can have `N_G < 0`, but none of them is a component of a rectangular lattice
+(item 11). The question is open for the components of rectangular lattices with even
+extents, which are those of the declared construction (§8).
 
 1. **The sign of a colouring is constant on Kempe classes (proved).** A Kempe switch
    exchanges two colours along an alternating cycle, which transposes the colours at every
@@ -395,7 +398,10 @@ declared construction (§8).
    one of the 32-cell row, the staggered components of `6 × 2³` and `8 × 2³`.
 
    The negative examples above are therefore not evidence about the declared rectangular
-   lattices, and no component that covers the cube has been found with negative weight.
+   lattices, and no component of a torus `Z⁴/Λ` that covers the cube has been found with
+   negative weight. Coverings of the cube that are not lattice components can be
+   negative (item 11); whether one of those occurs on a sheared torus with `Λ ⊂ 2Z⁴` is
+   not examined.
 
    On a rectangular lattice with even extents the fully staggered covering exists as
    well. With an extent 2 allowed its component is the cube on `2⁴`, a single-axis
@@ -404,11 +410,12 @@ declared construction (§8).
    torus `A₃/4A₃` with 64 cells, which is not evaluated: a cut between two layers of
    cells has 16 legs of each parity.
 
-10. **The all-linear total can be negative without reflection planes (computed, two
-    methods).** For every torus `Z⁴/Λ` of item 9's kind with 16 to 28 sites, up to axis
-    permutations and reversals, take the sum over the coverings in which every site is
-    linear, each weighted by the product of `(−1)^(n/2) N_G` over its components. Classes
-    with more than 14 lines are left out.
+10. **The all-linear total can be negative without reflection planes (table computed;
+    the negative total by two methods).** For every torus `Z⁴/Λ` of item 9's kind with
+    16 to 28 sites, up to axis permutations and reversals, take the sum over the
+    coverings in which every site is linear, each weighted by the product of
+    `(−1)^(n/2) N_G` over its components. Classes with more than 14 lines are left out,
+    except at 16 sites, where the two classes with 16 lines are evaluated.
 
     | Sites | Classes evaluated | Classes with a covering of negative weight | Smallest average sign | Total |
     |---|---|---|---|---|
@@ -423,12 +430,12 @@ declared construction (§8).
     The average sign is the total divided by the sum of the absolute weights. The negative
     case has Hermite rows `(1,0,1,2)`, `(0,1,1,4)`, `(0,0,3,3)`, `(0,0,0,6)`: twelve lines
     of length 6 and 4,096 coverings, each a single 18-site component, 2,304 of them of
-    negative weight. Its total was recomputed by direct enumeration of the colourings of
-    all 4,096 coverings (the compiled enumerator of the script, in the slow tests). On a
-    rectangular lattice the same total is strictly positive by
-    §5 item 5, so that positivity belongs to the reflection planes and not to the model.
-    The coefficient `c_V` of this torus also contains the mixed and doubled
-    configurations, which are not computed here.
+    negative weight. No reflection of a single axis maps this `Λ` to itself. Its total
+    was recomputed by direct enumeration of the colourings of all 4,096 coverings (the
+    compiled enumerator of the script, in the slow tests). On a rectangular lattice the
+    same total is strictly positive by §5 item 5, so that positivity belongs to the
+    reflection planes and not to the model. The coefficient `c_V` of this torus also
+    contains the mixed and doubled configurations, which are not computed here.
 11. **Two-sheeted coverings of the cube: 36 classes are negative, and none of them embeds
     (computed, exhaustive; criterion proved).** A two-sheeted covering of `Q4` with the
     lifted axis labelling is a `Z₂` voltage on the 32 edges up to exchanging the sheets
@@ -444,12 +451,14 @@ declared construction (§8).
     edges of the axes other than `b`, and two sites over the same `v` differ in some
     `q_b`. For two sheets this says that the 3-cube through `v` perpendicular to `b`
     lifts to two disjoint copies. If no axis had both of its 3-cubes of that kind, the
-    vertex on the other side of every axis would have none, so some axis `b` has both:
-    the component is two pairs of 3-cubes joined along `b`, a single-axis re-pairing,
-    positive by §5 item 4. Conversely those embed in a lattice of extent 4 along `b`.
+    vertex that lies, for every axis, on the side whose 3-cube does not lift trivially
+    would have no such axis; so some axis `b` has both. The voltage can then be moved
+    onto the edges of `b`: the component is, as a labelled graph, two pairs of 3-cubes
+    joined along `b`, a single-axis re-pairing, positive by §5 item 4. Conversely those
+    embed in a lattice of extent 4 along `b`.
 
-    The 14 classes of this kind (the trivial covering and 13 connected ones) are positive,
-    with values from `13,510,656` to `434,006,016`. A direct list of every 32-site
+    The 14 classes of this kind are positive: the trivial covering, two cubes, and 13
+    connected ones with values from `13,510,656` to `434,006,016`. A direct list of every 32-site
     component of the `4⁴` lattice (item 12 with two sheets: 16,800 components with one
     site fixed) takes exactly these 13 values. None of the 36 negative classes embeds.
     So covering the cube with the lifted labelling does not make `N_G` non-negative; an
@@ -457,17 +466,20 @@ declared construction (§8).
     the cube are not all of the embedding kind: the 32-site value `22,603,776` belongs to
     a covering that does not embed.
 12. **Components of the `4⁴` lattice with 48 and 64 sites (computed, sample).** A set of
-    sites with `k` sites in each parity class carries a component exactly when every
-    axis line meets it in 0, 2 adjacent or 4 sites; a line met in 4 sites has two
-    pairings. With one site fixed there are 16 such sets for `k = 1` (the cubes), 2,864
-    for `k = 2`, 178,512 for `k = 3` and 5,264,888 for `k = 4`, the last with up to 32
-    full lines. Random sets and pairings for `k = 4` gave 12,883 distinct components with
-    48 or 64 sites, nearly all changing sheet along three or four axes, which the
-    two-axis family of items 3 and 8 does not reach. All are positive; the smallest are
-    `40,686,606,336 ≈ 7.4 × 10⁻⁴ N_Q4³` and `20,110,605,340,416 ≈ 9.6 × 10⁻⁶ N_Q4⁴`.
-    These runs were made with the prototype of the script and are not in the test suite;
-    the slow tests repeat a sample of 150 sets. The two-axis blocks remain the smallest
-    known at 64 sites.
+    sites is the site set of a union of components exactly when every axis line meets it
+    in 0, 2 adjacent or 4 sites; it then has the same number `k` of sites in each parity
+    class, and a line met in 4 sites has two pairings. With one site fixed there are 16
+    such sets for `k = 1` (the cubes), 2,864 for `k = 2`, 178,512 for `k = 3` and
+    5,264,888 for `k = 4`, the last with up to 32 full lines. Such a set need not carry
+    a connected component: for `k = 2`, 1,792 of the 2,864 sets do. Random sets and
+    pairings for `k = 4` gave 12,883 components with 48 or 64 sites, distinct as
+    labelled subgraphs with the fixed site. All are positive. The smallest values in
+    that sample are `40,686,606,336 ≈ 7.4 × 10⁻⁴ N_Q4³` and
+    `20,110,605,340,416 ≈ 9.6 × 10⁻⁶ N_Q4⁴`; they are not minima over the lattice. A
+    48-site component tiled along two axes has `8,832,129,024 ≈ 1.6 × 10⁻⁴ N_Q4³` (in
+    the fast tests), and the two-axis family of items 3 and 8 holds the smallest values
+    known at 64 sites. The sample of 12,883 was made with the prototype of the script and is not in
+    the test suite; the slow tests repeat a sample of 150 sets.
 
 ## 8. Open
 

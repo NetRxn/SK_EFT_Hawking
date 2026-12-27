@@ -77,6 +77,14 @@ def test_one_covering_of_the_negative_torus_three_ways():
     assert survey.contract(nbr) == value
 
 
+def test_no_axis_reflection_preserves_the_negative_torus():
+    form = ec.NEGATIVE_TORUS
+    assert all(mc._reduce(tuple(row), form) == (0, 0, 0, 0) for row in form)
+    for axis in range(4):
+        images = [tuple(-c if i == axis else c for i, c in enumerate(row)) for row in form]
+        assert any(mc._reduce(image, form) != (0, 0, 0, 0) for image in images)
+
+
 @pytest.mark.slow
 def test_all_linear_total_is_negative_on_an_18_site_torus():
     result = ec.all_linear_total(ec.Torus(ec.NEGATIVE_TORUS))
@@ -90,10 +98,9 @@ def test_all_linear_totals_on_16_and_20_site_tori():
     rows = {16: [], 20: []}
     for sites in rows:
         for form, size in ec.bipartite_tori(sites).items():
-            result = ec.all_linear_total(ec.Torus(form), max_lines=8)
-            rows[sites].append((size, None if result is None else (result["negative_coverings"], result["total"])))
-    # The two classes with 16 lines are left out here; the note records them.
-    assert sorted(rows[16], key=str) == sorted([(48, (0, 979200)), (24, (0, 8279040)), (12, None), (2, None)], key=str)
+            result = ec.all_linear_total(ec.Torus(form), max_lines=16)
+            rows[sites].append((size, (result["negative_coverings"], result["total"])))
+    assert sorted(rows[16]) == [(2, (0, 1552711680)), (12, (4864, 564848640)), (24, (0, 8279040)), (48, (0, 979200))]
     assert sorted(rows[20]) == [(48, (0, 5756160)), (48, (48, 24734976)), (192, (30, 24065280))]
 
 
@@ -212,16 +219,32 @@ def test_sampled_components_with_48_sites_are_positive():
     assert all(n == 48 and value > 0 for n, value in found.values())
 
 
+def test_a_small_48_site_component_tiled_along_two_axes():
+    nbr, parity = ec.two_axis_48()
+    assert len(ec._components(nbr)) == 1 and len(nbr) == 48
+    assert mc.count(nbr, parity)[0] == 8832129024
+
+
+def test_a_line_met_in_two_separated_sites_is_refused():
+    fibre = ec.site_set([(0, 0, 0, 0), (2, 0, 0, 0)])
+    with pytest.raises(ValueError):
+        ec.lattice_lines(fibre)
+
+
 @pytest.mark.slow
 def test_every_32_site_component_of_the_lattice():
-    values, cache = collections.Counter(), {}
+    values, cache, connected_sets = collections.Counter(), {}, 0
     for fibre in ec.site_sets(2):
         sites, forced, full = ec.lattice_lines(fibre)
+        before = sum(values.values())
         for shifts in itertools.product((0, 1), repeat=len(full)):
             nbr, parity = ec.lattice_graph(sites, forced, full, shifts)
             if len(ec._components(nbr)) == 1:
                 ((_, _, value),) = ec._component_values(nbr, parity, cache, labels=sites)
                 values[value] += 1
+        connected_sets += sum(values.values()) > before
+    # Of the 2,864 site sets, the others carry two cubes for every pairing.
+    assert connected_sets == 1792
     assert sum(values.values()) == 16800
     assert sorted(values) == EMBEDDING_VALUES
 
