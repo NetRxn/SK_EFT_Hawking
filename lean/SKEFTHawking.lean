@@ -5623,6 +5623,7 @@ import SKEFTHawking.SymTFT.VecGLinear
 import SKEFTHawking.MertensCancellationBackport
 import SKEFTHawking.PowerLogTail
 import SKEFTHawking.MagnetizedLayer
+import SKEFTHawking.SupertranslationBound
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
