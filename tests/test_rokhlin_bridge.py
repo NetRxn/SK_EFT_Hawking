@@ -4,7 +4,6 @@ Lean module: RokhlinBridge.lean (14 theorems, 0 axioms, 0 sorry)
 """
 
 import pytest
-import math
 from src.core.formulas import (
     rokhlin_sixteen_convergence,
     generation_constraints_with_without_nu_R,
@@ -51,23 +50,51 @@ class TestWithWithoutNuR:
         assert r['without_nu_R']['z16_ok'] is False
         assert r['without_nu_R']['all_ok'] is False
 
-    def test_n48_without_nu_R(self):
-        """N_f=48 without ν_R: passes both (lcm(16,3) = 48)."""
-        r = generation_constraints_with_without_nu_R(48)
+    def test_n8_without_nu_R(self):
+        """N_f=8 without ν_R: 120 fermions pass 24 | n and fail 16 | n."""
+        r = generation_constraints_with_without_nu_R(8)
+        assert r['without_nu_R']['modular_ok'] is True
+        assert r['without_nu_R']['z16_ok'] is False
+        assert r['without_nu_R']['bosonic_ok'] is False
+        assert r['without_nu_R']['all_ok'] is False
+
+    def test_n16_without_nu_R(self):
+        """N_f=16 without ν_R: 240 fermions pass every condition."""
+        r = generation_constraints_with_without_nu_R(16)
+        assert r['without_nu_R']['bosonic_ok'] is True
         assert r['without_nu_R']['z16_ok'] is True
         assert r['without_nu_R']['modular_ok'] is True
         assert r['without_nu_R']['all_ok'] is True
 
-    def test_minimal_with_nu_R(self):
-        """Minimal N_f with ν_R is 3."""
-        r = generation_constraints_with_without_nu_R(1)
-        assert r['minimal_with_nu_R'] == 3
+    @pytest.mark.parametrize('scenario, key', [
+        ('with_nu_R', 'minimal_with_nu_R'),
+        ('without_nu_R', 'minimal_without_nu_R'),
+    ])
+    def test_reported_minimum_is_the_first_count_that_passes(self, scenario, key):
+        """The reported minimum equals a direct search from N_f = 1."""
+        first = next(n for n in range(1, 200)
+                     if generation_constraints_with_without_nu_R(n)[scenario]['all_ok'])
+        assert generation_constraints_with_without_nu_R(1)[key] == first
 
-    def test_minimal_without_nu_R(self):
-        """Minimal N_f without ν_R is 48 = lcm(16, 3)."""
+    def test_minima(self):
+        """3 with ν_R, 16 without."""
         r = generation_constraints_with_without_nu_R(1)
-        assert r['minimal_without_nu_R'] == 48
-        assert math.lcm(16, 3) == 48
+        assert (r['minimal_with_nu_R'], r['minimal_without_nu_R']) == (3, 16)
+
+    def test_each_condition_without_nu_R(self):
+        """`without_nuR_conditions`: 16 | N_f, 8 | N_f and 16 | N_f."""
+        for n in range(1, 200):
+            c = generation_constraints_with_without_nu_R(n)['without_nu_R']
+            assert c['z16_ok'] == (n % 16 == 0)
+            assert c['modular_ok'] == (n % 8 == 0)
+            assert c['bosonic_ok'] == (n % 16 == 0)
+
+    def test_each_condition_with_nu_R(self):
+        """`with_nuR_conditions`: always, 3 | N_f and 3 | N_f."""
+        for n in range(1, 200):
+            c = generation_constraints_with_without_nu_R(n)['with_nu_R']
+            assert c['z16_ok'] is True
+            assert c['modular_ok'] == c['bosonic_ok'] == (n % 3 == 0)
 
     def test_z16_always_cancels_with_nu_R(self):
         """With ν_R, Z₁₆ anomaly cancels for ALL N_f."""
@@ -81,14 +108,14 @@ class TestWithWithoutNuR:
             r = generation_constraints_with_without_nu_R(n)
             assert r['with_nu_R']['all_ok'] == (n % 3 == 0)
 
-    def test_only_mod48_pass_without_nu_R(self):
-        """Without ν_R, only multiples of 48 satisfy all constraints."""
+    def test_only_mod16_pass_without_nu_R(self):
+        """Without ν_R, only multiples of 16 satisfy all constraints."""
         for n in range(1, 100):
             r = generation_constraints_with_without_nu_R(n)
-            assert r['without_nu_R']['all_ok'] == (n % 48 == 0)
+            assert r['without_nu_R']['all_ok'] == (n % 16 == 0)
 
-    def test_observed_n3_implies_nu_R(self):
-        """N_f=3 observed → ν_R must exist (since 3 fails without ν_R)."""
+    def test_three_generations_need_more_than_fifteen_components(self):
+        """N_f=3 passes with ν_R and fails without it."""
         r = generation_constraints_with_without_nu_R(3)
         assert r['with_nu_R']['all_ok'] is True
         assert r['without_nu_R']['all_ok'] is False
