@@ -15,27 +15,32 @@ from src.core.formulas import (
     ew_finite_t_potential,
     ew_thermal_mass_sq,
     ew_critical_temperature,
+    ew_gauge_cubic,
     ew_latent_heat,
+    ew_transition_strength,
+    ew_transition_temperature,
 )
 from src.ew_phase_transition import (
     finite_t_potential,
     thermal_mass_sq,
     critical_temperature,
     latent_heat,
+    transition_strength,
+    transition_temperature,
     is_first_order_ew,
-    is_crossover_ew,
+    is_continuous_ew,
     transition_order_grid,
     is_baryogenesis_viable,
     sphaleron_decoupling_threshold,
 )
 
 
-# Standard SM benchmark: mu^2 = (88 GeV)^2, lam = 0.13, c_T = 0.4, E = 0.01
+# Lean: smBenchmarkParams. mu^2 = (88 GeV)^2, lam = 0.13, c_T = 0.4, E = 0.029
 SM_BENCHMARK = {
     "mu_sq": 88.0 ** 2,    # 7744 GeV^2
     "lam": 0.13,
     "c_T": 0.4,
-    "E": 0.01,
+    "E": 0.029,
 }
 
 
@@ -100,26 +105,80 @@ class TestCriticalTemperature:
         assert T_c2 / T_c1 == pytest.approx(math.sqrt(2.0), rel=1e-12)
 
 
+def _numeric_transition(p):
+    """Transition found from the potential alone, without the formulas."""
+    def depth(T):
+        phi = np.linspace(1e-3, 3.0, 60001) * T
+        V = (0.5 * (p["c_T"] * T ** 2 - p["mu_sq"]) * phi ** 2
+             - p["E"] * T * phi ** 3 / 3.0 + 0.25 * p["lam"] * phi ** 4)
+        k = int(np.argmin(V))
+        return V[k], phi[k]
+    lo = ew_critical_temperature(p["mu_sq"], p["c_T"])
+    hi = 2.0 * lo
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if depth(mid)[0] < 0 else (lo, mid)
+    return lo, depth(lo)[1]
+
+
+STRONG = {**SM_BENCHMARK, "E": 0.3}
+
+
+class TestTransition:
+    """Strength and temperature against the potential itself."""
+
+    @pytest.mark.parametrize("p", [SM_BENCHMARK, STRONG])
+    def test_matches_potential(self, p):
+        T, phi = _numeric_transition(p)
+        assert ew_transition_temperature(**p) == pytest.approx(T, rel=1e-5)
+        assert ew_transition_strength(p["E"], p["lam"]) == pytest.approx(phi / T, rel=1e-3)
+
+    def test_no_cubic_term(self):
+        p = {**SM_BENCHMARK, "E": 0.0}
+        assert ew_transition_strength(0.0, p["lam"]) == 0.0
+        assert ew_transition_temperature(**p) == pytest.approx(
+            ew_critical_temperature(p["mu_sq"], p["c_T"]))
+
+    def test_rejects_large_cubic(self):
+        with pytest.raises(ValueError):
+            ew_transition_temperature(5.0, 7744.0, 0.13, 0.4)
+
+    def test_gauge_cubic(self):
+        # Lean: smCubicCoefficient_near
+        E = ew_gauge_cubic(80.4, 91.2, 246.0)
+        assert abs(E - SM_BENCHMARK["E"]) < 3e-4
+
+    def test_standard_model_strength(self):
+        # Lean: strength_sm_lt, higgs_mass_lt_of_strong
+        E = ew_gauge_cubic(80.4, 91.2, 246.0)
+        assert ew_transition_strength(E, 125.2 ** 2 / (2 * 246.0 ** 2)) < 0.15
+        assert ew_transition_strength(E, 49.0 ** 2 / (2 * 246.0 ** 2)) < 1.0
+        assert ew_transition_strength(E, 48.0 ** 2 / (2 * 246.0 ** 2)) > 1.0
+
+
 class TestLatentHeat:
-    """Latent heat: L = E^2 T_c^2 / (2 lam)."""
+    """Latent heat `T d(Delta V)/dT` at the transition."""
 
-    def test_zero_for_crossover(self):
-        L = ew_latent_heat(0.0, SM_BENCHMARK["mu_sq"], SM_BENCHMARK["lam"],
-                           SM_BENCHMARK["c_T"])
-        assert L == pytest.approx(0.0, abs=1e-12)
+    @pytest.mark.parametrize("p", [SM_BENCHMARK, STRONG])
+    def test_matches_potential(self, p):
+        # Lean: latentHeat_eq
+        T = ew_transition_temperature(**p)
+        phi = ew_transition_strength(p["E"], p["lam"]) * T
+        h = 1e-4 * T
+        slope = (ew_finite_t_potential(phi, T + h, **p)
+                 - ew_finite_t_potential(phi, T - h, **p)) / (2 * h)
+        assert ew_latent_heat(**p) == pytest.approx(T * slope, rel=1e-5)
 
-    def test_positive_for_first_order(self):
-        L = ew_latent_heat(SM_BENCHMARK["E"], SM_BENCHMARK["mu_sq"],
-                           SM_BENCHMARK["lam"], SM_BENCHMARK["c_T"])
-        assert L > 0
+    @pytest.mark.parametrize("k", [2.0, 1000.0])
+    def test_is_an_energy_density(self, k):
+        # In units k times smaller every energy grows by k.
+        p = SM_BENCHMARK
+        scaled = {**p, "mu_sq": k ** 2 * p["mu_sq"]}
+        assert ew_latent_heat(**scaled) == pytest.approx(
+            k ** 4 * ew_latent_heat(**p), rel=1e-12)
 
-    def test_quadratic_in_E(self):
-        # L ~ E^2: doubling E should quadruple L
-        L1 = ew_latent_heat(0.01, SM_BENCHMARK["mu_sq"], SM_BENCHMARK["lam"],
-                            SM_BENCHMARK["c_T"])
-        L2 = ew_latent_heat(0.02, SM_BENCHMARK["mu_sq"], SM_BENCHMARK["lam"],
-                            SM_BENCHMARK["c_T"])
-        assert L2 / L1 == pytest.approx(4.0, rel=1e-12)
+    def test_zero_without_cubic_term(self):
+        assert ew_latent_heat(0.0, 7744.0, 0.13, 0.4) == 0.0
 
     def test_rejects_nonpositive(self):
         with pytest.raises(ValueError):
@@ -127,19 +186,19 @@ class TestLatentHeat:
 
 
 class TestTransitionOrderClassifier:
-    """First-order vs crossover predicates."""
+    """First-order and continuous transitions."""
 
     def test_first_order_at_positive_E(self):
         assert is_first_order_ew(0.01) is True
         assert is_first_order_ew(0.5) is True
         assert is_first_order_ew(1e-10) is True
 
-    def test_crossover_at_zero_E(self):
-        assert is_crossover_ew(0.0) is True
+    def test_continuous_at_zero_E(self):
+        assert is_continuous_ew(0.0) is True
 
     def test_disjoint(self):
         for E in [0.01, 0.1, 1.0]:
-            assert not (is_first_order_ew(E) and is_crossover_ew(E))
+            assert not (is_first_order_ew(E) and is_continuous_ew(E))
 
     def test_grid_classifier(self):
         E_range = np.array([0.0, 0.005, 0.01, 0.05, 0.1])
@@ -170,26 +229,25 @@ class TestBaryogenesisViability:
         assert is_baryogenesis_viable(-0.01, **{k: v for k, v in SM_BENCHMARK.items()
                                                 if k != "E"}) is False
 
-    def test_sm_benchmark_E_001_below_threshold(self):
-        # SM-like E = 0.01 is well below the lambda * T_c ~ 0.13 * 139 ~ 18 threshold
-        viable = is_baryogenesis_viable(0.01, **{k: v for k, v in SM_BENCHMARK.items()
-                                                  if k != "E"})
-        assert viable is False  # canonical SM crossover
+    def test_sm_benchmark_too_weak(self):
+        # Lean: sm_benchmark_not_viable
+        assert is_baryogenesis_viable(**SM_BENCHMARK) is False
 
-    def test_strong_first_order_viable(self):
-        # E sufficiently large → above threshold
-        # threshold is 1 * lam * T_c = 1 * 0.13 * 139.13 ≈ 18.09
-        # so need E > 18.09
-        viable = is_baryogenesis_viable(20.0, **{k: v for k, v in SM_BENCHMARK.items()
-                                                  if k != "E"})
-        assert viable is True
+    def test_boundary(self):
+        # v/T = 2E/(3 lam) exceeds 1 for E > 3 lam / 2
+        edge = 1.5 * SM_BENCHMARK["lam"]
+        assert is_baryogenesis_viable(**{**SM_BENCHMARK, "E": 1.01 * edge}) is True
+        assert is_baryogenesis_viable(**{**SM_BENCHMARK, "E": 0.99 * edge}) is False
 
-    def test_baryogenesis_threshold_override(self):
-        # Lower threshold → more permissive
-        viable = is_baryogenesis_viable(0.5, **{k: v for k, v in SM_BENCHMARK.items()
-                                                 if k != "E"}, threshold=0.01)
-        # threshold 0.01 * 0.13 * 139 ~ 0.18, E = 0.5 > 0.18
-        assert viable is True
+    @pytest.mark.parametrize("E", [0.029, 0.19, 0.2, 0.5])
+    @pytest.mark.parametrize("k", [1e-3, 1.0, 1e3])
+    def test_does_not_depend_on_the_unit_of_energy(self, E, k):
+        p = {**SM_BENCHMARK, "E": E}
+        assert is_baryogenesis_viable(**{**p, "mu_sq": k ** 2 * p["mu_sq"]}) \
+            == is_baryogenesis_viable(**p)
+
+    def test_threshold_override(self):
+        assert is_baryogenesis_viable(**SM_BENCHMARK, threshold=0.1) is True
 
 
 class TestLeanCrossReferences:
@@ -217,7 +275,7 @@ class TestLeanCrossReferences:
     def test_lean_thm_first_order_and_crossover_disjoint(self):
         # Lean: first_order_and_crossover_disjoint
         for E in [0.0, 1e-10, 0.001, 1.0]:
-            assert not (is_first_order_ew(E) and is_crossover_ew(E))
+            assert not (is_first_order_ew(E) and is_continuous_ew(E))
 
     def test_lean_thm_crossover_has_zero_latent_heat(self):
         # Lean: crossover_has_zero_latent_heat
@@ -226,8 +284,8 @@ class TestLeanCrossReferences:
         assert L == 0.0
 
     def test_lean_thm_first_order_has_positive_latent_heat(self):
-        # Lean: first_order_has_positive_latent_heat
-        for E in [0.001, 0.01, 0.1, 1.0]:
+        # Lean: first_order_has_positive_latent_heat (needs 2 E^2 < 9 lam c_T)
+        for E in [0.001, 0.01, 0.1, 0.4]:
             L = ew_latent_heat(E, SM_BENCHMARK["mu_sq"], SM_BENCHMARK["lam"],
                                SM_BENCHMARK["c_T"])
             assert L > 0
@@ -266,3 +324,8 @@ class TestModuleWrappers:
         L_wrapper = latent_heat(SM_BENCHMARK["E"], SM_BENCHMARK["mu_sq"],
                                  SM_BENCHMARK["lam"], SM_BENCHMARK["c_T"])
         assert L_canonical == L_wrapper
+
+    def test_transition_wrappers_match_canonical(self):
+        p = SM_BENCHMARK
+        assert transition_strength(p["E"], p["lam"]) == ew_transition_strength(p["E"], p["lam"])
+        assert transition_temperature(**p) == ew_transition_temperature(**p)

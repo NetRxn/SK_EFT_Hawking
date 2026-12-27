@@ -1,27 +1,27 @@
-"""EW baryogenesis viability classifier.
+"""Strength condition for electroweak baryogenesis.
 
-A first-order transition is viable for baryogenesis (sphaleron decoupling)
-iff ``E / (lambda T_c) > threshold``. Conventional sphaleron-decoupling
-threshold is ~1.
+Sphalerons have to be slow after the bubble walls pass, or they remove the
+baryon number again. The condition is `v/T > threshold` after the
+transition, with `v/T = 2E/(3 lambda)` in the leading-order potential.
 """
 
 from __future__ import annotations
 
-from src.core.formulas import ew_critical_temperature
+from src.core.constants import EWBG_PARAMS
+from src.core.formulas import ew_transition_strength
 
 
 def sphaleron_decoupling_threshold():
-    """Sphaleron decoupling threshold for EW baryogenesis: 1.0.
+    """Lower bound on `v/T` after the transition: 1.0.
 
-    Per Cohen-Kaplan-Nelson, the EW phase transition is strong enough
-    to suppress sphaleron rates after the bubble walls pass iff
-    `v(T_c) / T_c > 1` equivalently `E / (lambda T_c) > 1`.
+    Published values are between about 1.0 and 1.3 (Cohen, Kaplan and
+    Nelson 1993; Quiros, hep-ph/9901312).
     """
-    return 1.0
+    return EWBG_PARAMS['SPHALERON_DECOUPLING_THRESHOLD']
 
 
 def is_baryogenesis_viable(E, mu_sq, lam, c_T, threshold=None):
-    """First-order transition + threshold satisfied.
+    """The transition is first-order and strong enough.
 
     Lean: EWPhaseTransition.IsBaryogenesisViable
 
@@ -30,18 +30,18 @@ def is_baryogenesis_viable(E, mu_sq, lam, c_T, threshold=None):
     E : float
         Cubic coefficient.
     mu_sq, lam, c_T : float
-        Other potential parameters (mu_sq > 0, lam > 0, c_T > 0).
+        Other potential parameters. The strength depends only on `E` and
+        `lam`.
     threshold : float, optional
-        Sphaleron decoupling threshold, default 1.0.
+        Lower bound on v/T, default 1.0.
 
     Returns
     -------
     bool
-        True if the transition is first-order AND strong enough.
+        True if `E > 0` and `2E/(3 lam) > threshold`.
     """
+    if mu_sq <= 0 or c_T <= 0:
+        raise ValueError("mu_sq and c_T must be positive.")
     if threshold is None:
         threshold = sphaleron_decoupling_threshold()
-    if E <= 0:
-        return False  # crossover — excluded by `crossover_excludes_baryogenesis`
-    T_c = ew_critical_temperature(mu_sq, c_T)
-    return float(E) > threshold * lam * T_c
+    return E > 0 and ew_transition_strength(E, lam) > threshold

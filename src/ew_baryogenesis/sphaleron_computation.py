@@ -8,19 +8,13 @@ Cohen-Kaplan-Nelson (1993) decoupling condition: ``v(T_c)/T_c > 1``.
 
 from __future__ import annotations
 
-import math
-
-from src.core.formulas import sphaleron_suppression as _sphaleron_suppression
-
-
-def sphaleron_decoupling_threshold():
-    """Cohen-Kaplan-Nelson sphaleron-decoupling threshold: 1.0.
-
-    ``v(T_c) / T_c > 1`` is the conventional condition for sphaleron
-    decoupling in the broken phase (Cohen, Kaplan, Nelson, Annu. Rev.
-    Nucl. Part. Sci. 43, 27 (1993)).
-    """
-    return 1.0
+from src.core.formulas import (
+    sphaleron_baryon_fraction,
+    sphaleron_suppression as _sphaleron_suppression,
+)
+from src.ew_phase_transition.baryogenesis_compatibility import (
+    sphaleron_decoupling_threshold,
+)
 
 
 def sphaleron_suppression(v, T):

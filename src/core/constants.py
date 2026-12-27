@@ -4010,7 +4010,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     },
     'H_KLRS_SM_Crossover': {
         'tier': 'external_boundary',
-        'statement': 'The full thermal-resummed SM electroweak phase transition is a crossover (not first-order) at the physical Higgs mass m_H = 125.20 GeV. Equivalently: the strict-LO smBenchmarkParams cubic coefficient E = 0.01 is driven below the crossover threshold by full thermal corrections at m_H ≫ KLRS endpoint 72.4 GeV.',
+        'statement': 'The leading-order potential has no cubic term, E = 0, so its transition is continuous and not first-order. This is a condition on one coefficient of the leading-order potential. It is false for smBenchmarkParams, where E = 0.029 (HypothesisAudit.klrs_fails_at_benchmark), and it is weaker than the lattice result that there is no transition at m_H = 125.20 GeV. The lattice result is stated as H_LatticeEndpoint.',
         'status': 'active',
         'eliminability': 'hard',
         'elimination_path': 'Requires formalizing finite-temperature lattice thermodynamics infrastructure (Wilson-flow gradient + dimensional reduction at T ≳ T_c + lattice artifact extrapolation) to derive the KLRS 1996 / CFH 1999 endpoint at m_H = 72.4 ± 1.7 GeV from continuum perturbation theory. Out of scope for the Lean library; replication is the standard validation path. The quantitative anchor sm_klrs_overshoot_ratio_gt_threshold (1.5 < 125.20/72.4 ≈ 1.73) provides a falsifiable physical-input lever: if a future lattice study revises the endpoint upward to m_H > 83.5 GeV, the overshoot would drop below 1.5 and the hypothesis would weaken.',
@@ -4020,7 +4020,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         ],
         'module': 'EWBaryogenesisChiralityWall',
         'source': 'Kajantie, Laine, Rummukainen, Shaposhnikov, PRL 77, 2887 (1996), arXiv:hep-ph/9605288 (initial endpoint); refined by Csikor, Fodor, Heitger, PRL 82, 21 (1999), arXiv:hep-ph/9809291 (m_H endpoint = 72.4 ± 1.7 GeV).',
-        'risk': 'Extremely low — KLRS / CFH are well-established lattice results, replicated by independent groups (Aoki et al., Bödeker et al.) and consistent with continuum dimensional-reduction analyses. The crossover verdict at m_H = 125.20 GeV is universally accepted in the EWBG community.',
+        'risk': 'Extremely low — KLRS / CFH are well-established lattice results, replicated by independent groups (Aoki et al., Bödeker et al.) and consistent with continuum dimensional-reduction analyses. The hypothesis itself describes only the leading-order potential.',
         'circularity_note': 'None. The hypothesis is a downstream lattice result that takes the SM gauge + Higgs sector as input and produces a thermodynamic verdict; no logical dependency on theorems within the project.',
     },
     'H_ScalarChannelIsTetradBifurcationOutput': {
@@ -5996,8 +5996,8 @@ EWBG_PARAMS = {
     'SM_M_H_GEV': 125.20,
     # ── Z₁₆ anomaly representatives ──────────────────────────────────
     # SM-no-ν_R: 3 generations × 15 components each = 45; 45 mod 16 = 13 (= -3 mod 16).
-    'SM_Z16_ANOMALY_NO_NU_R': 13,             # = 3 × 15 mod 16; chirality wall intact
-    # SM+3ν_R: 3 × 16 = 48; 48 mod 16 = 0. Chirality wall cracks.
+    'SM_Z16_ANOMALY_NO_NU_R': 13,             # = 3 × 15 mod 16
+    # SM+3ν_R: 3 × 16 = 48; 48 mod 16 = 0.
     'SM_Z16_ANOMALY_WITH_3NU_R': 0,
     # ── EWBG verdict thresholds ──────────────────────────────────────
     # SM m_H (125.20 GeV) > KLRS threshold (72.4 GeV) by ~73% → SM transition

@@ -829,22 +829,17 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_ew_transition_phase_diagram",
         function="fig_ew_transition_phase_diagram",
         caption=(
-            "Phase 5z Wave 3 — EW phase transition. Left panel: V_T(φ) "
-            "at three temperatures (T = 0 broken phase, T = T_c/2, "
-            "T = 1.5 T_c symmetric phase) at the SM benchmark "
-            "(m_H = 125 GeV, λ = 0.13, c_T = 0.4, E = 0.01); "
-            "T_c ≈ 139 GeV. Curves normalized to unit max-abs for clarity. "
-            "Right panel: first-order vs crossover partition over the "
-            "(m_H, E) plane: shaded region (E > 0) is first-order; "
-            "white line at E = 0 is crossover. Star: SM benchmark "
-            "(m_H = 125.20, E = 0.01). Vertical dashed line at m_H = 72 GeV "
-            "(Kajantie-Laine-Rummukainen-Shaposhnikov 1996 lattice "
-            "crossover threshold). Lean: thermalMassSq_neg_below_T_c, "
-            "first_order_and_crossover_disjoint, "
-            "crossover_excludes_baryogenesis."
+            "Electroweak transition in the leading-order potential. Left: "
+            "V/T⁴ just above, at and just below the transition "
+            "temperature, with the measured masses and couplings. At the "
+            "transition the two minima have the same depth. Right: the "
+            "strength v/T = 2E/(3λ) against the cubic coefficient at the "
+            "measured λ. The Standard Model value (star) is about 0.15, "
+            "and baryogenesis needs about 1 (dashed line). Lean: "
+            "degenerate_iff, isMinOn_zero_iff_le, strength_sm_lt."
         ),
         needs_experiments=False, expected_traces=5,
-        expected_axes={"xaxis": "φ", "yaxis": "V_T"},
+        expected_axes={"xaxis": "φ", "yaxis": "V"},
         physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
     ),
     FigureSpec(
@@ -1215,26 +1210,19 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_ewbg_allowed_region",
         function="fig_ewbg_allowed_region",
         caption=(
-            "Phase 6c Wave 2 — EW baryogenesis verdict over the "
-            "(chirality wall × transition order) decomposition. Left "
-            "panel: 2×2 outcome matrix. Wall × transition combinations "
-            "give one allowed quadrant (cracked wall + first-order "
-            "strong, BSM target marker, gold star) and three forbidden "
-            "quadrants (gray): SM-as-is sits at (intact wall + "
-            "crossover), doubly forbidden (red ✗); SM+3ν_R at (cracked "
-            "wall + crossover), transition-blocked under H_KLRS "
-            "(steel-blue diamond). Right panel: the (m_H, cubic E) "
-            "phase diagram with the KLRS lattice endpoint at "
-            "m_H = 72.4 GeV (CFH 1999, refining KLRS 1996). The full "
-            "SM at m_H = 125.20 GeV sits to the right of the endpoint "
-            "(overshoot ratio ≈ 1.73); strict-LO E = 0.01 first-order "
-            "is moot because lattice corrections drive E → 0 for "
-            "m_H > endpoint. Lean: ewbg_forbidden_iff_wall_intact_or_"
-            "not_viable, sm_no_nu_R_ewbg_doubly_forbidden, "
-            "sm_klrs_overshoot_ratio_gt_threshold."
+            "Electroweak baryogenesis and sphaleron conversion. Left: "
+            "leading-order v/T against the Higgs mass. The shaded region "
+            "is above the endpoint of the first-order line on the lattice "
+            "at 72.4 GeV (Csikor, Fodor and Heitger 1999), where there is "
+            "no transition. The measured mass (star) is inside it. "
+            "Baryogenesis needs v/T of about 1 (dashed line). Right: the "
+            "fraction of B−L that is in baryons while sphalerons are fast, "
+            "against φ/T. For one Higgs doublet it falls from 28/79 "
+            "towards 12/37. Lean: strength_sm, higgs_mass_lt_of_strong, "
+            "baryon_eq_at, fraction_sm_mem."
         ),
-        needs_experiments=False, expected_traces=6,
-        expected_axes={"xaxis": "m_H", "yaxis": "E"},
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "m_H", "yaxis": "v / T"},
         physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
     ),
     FigureSpec(

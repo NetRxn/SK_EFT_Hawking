@@ -1,29 +1,25 @@
-"""Phase 6c Wave 2: tests for the EW baryogenesis ↔ chirality wall bridge.
+"""Tests for electroweak baryogenesis and the separate Z₁₆ condition.
 
-Mirrors ``lean/SKEFTHawking/EWBaryogenesisChiralityWall.lean``. Validates:
-- sphaleron suppression structural form (positivity, ≤ 1 in broken phase)
-- chirality-wall predicate at SM-no-ν_R (wall intact) + SM+3ν_R (wall cracks)
-- compound EWBG viability under {wall intact, crossover} verdict
-- numerical anchor: SM m_H / KLRS-threshold > 1.5
-- structured SM verdict: doubly forbidden under H_KLRS
+Mirrors ``EWBaryogenesisChiralityWall.lean`` and ``SphaleronEquilibrium.lean``.
 """
 
 from __future__ import annotations
 
-import math
-
+import numpy as np
 import pytest
 
 from src.core.constants import EW_PARAMS, EWBG_PARAMS
 from src.core.formulas import (
-    chirality_wall_blocks_ewbg,
     ewbg_viable,
     sphaleron_suppression,
+    z16_anomaly_nonzero,
 )
+from src.ew_baryogenesis.bridge_check import SMEWBGVerdict
 from src.ew_baryogenesis import (
     sm_ewbg_verdict,
     sm_no_nu_R_z16_anomaly,
     sm_with_3nu_R_z16_anomaly,
+    sphaleron_baryon_fraction,
     sphaleron_decoupling_threshold,
     sphalerons_decoupled,
     wall_cracked,
@@ -69,7 +65,7 @@ class TestSphaleronSuppression:
 
 
 # ════════════════════════════════════════════════════════════════════
-# §2: Chirality-wall predicate
+# §2: The Z₁₆ class
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -80,7 +76,7 @@ class TestChiralityWall:
         assert a == 13
         assert wall_intact(a)
         assert not wall_cracked(a)
-        assert chirality_wall_blocks_ewbg(a)
+        assert z16_anomaly_nonzero(a)
 
     def test_sm_with_3nu_R_wall_cracks(self):
         """Lean: sm_with_3nu_R_wall_cracks (48 ≡ 0 mod 16)."""
@@ -88,12 +84,12 @@ class TestChiralityWall:
         assert a == 0
         assert wall_cracked(a)
         assert not wall_intact(a)
-        assert not chirality_wall_blocks_ewbg(a)
+        assert not z16_anomaly_nonzero(a)
 
     def test_canonical_representative_45_eq_13(self):
         """45 mod 16 = 13 ≡ -3 (sm_no_nu_R_anomaly_eq_neg_three bridge)."""
         assert 45 % 16 == 13
-        assert chirality_wall_blocks_ewbg(45) == chirality_wall_blocks_ewbg(13)
+        assert z16_anomaly_nonzero(45) == z16_anomaly_nonzero(13)
 
     def test_chirality_wall_decidable(self):
         """Wall is intact OR cracked, never both (wall_intact_or_cracked)."""
@@ -104,52 +100,35 @@ class TestChiralityWall:
 
 
 # ════════════════════════════════════════════════════════════════════
-# §3: Compound EWBG viability predicate
+# §3: Both conditions together
 # ════════════════════════════════════════════════════════════════════
 
 
-SM_BENCH = dict(E=0.01, mu_sq=7744.0, lam=0.13, c_T=0.4)
+SM_BENCH = dict(E=0.029, mu_sq=7744.0, lam=0.13, c_T=0.4)
 
 
 class TestEWBGViability:
-    def test_intact_wall_blocks_ewbg(self):
-        """Lean: ewbg_forbidden_if_wall_intact."""
-        # SM-no-ν_R: wall intact → never viable, regardless of transition
-        for E in [0.0, 0.01, 0.5]:
-            params = {**SM_BENCH, 'E': E}
-            assert not ewbg_viable(13, **params)
+    def test_needs_both(self):
+        """Lean: ewbg_forbidden_iff_wall_intact_or_not_viable."""
+        strong = {**SM_BENCH, 'E': 0.3}
+        for n in (0, 48):
+            assert ewbg_viable(n, **strong)
+        for n in (13, 45):
+            assert not ewbg_viable(n, **strong)
 
-    def test_crossover_blocks_ewbg(self):
-        """Lean: ewbg_forbidden_if_transition_crossover.
-        With cracked wall (anomaly = 0) BUT crossover (E = 0):
-        EWBG is still blocked.
-        """
-        crossover_params = {**SM_BENCH, 'E': 0.0}
-        assert not ewbg_viable(0, **crossover_params)
-        assert not ewbg_viable(48, **crossover_params)
+    def test_no_cubic_term(self):
+        """Lean: ewbg_forbidden_if_transition_crossover."""
+        for n in (0, 13, 45, 48):
+            assert not ewbg_viable(n, **{**SM_BENCH, 'E': 0.0})
 
-    def test_first_order_strong_with_cracked_wall(self):
-        """Wall cracks AND first-order strong → viable."""
-        # Need E > threshold * lam * T_c
-        # T_c = sqrt(7744 / 0.4) = sqrt(19360) ≈ 139.14
-        # threshold * lam * T_c = 1.0 * 0.13 * 139.14 ≈ 18.09
-        # So choose E > 18.09 to make it viable
-        strong_first_order = {**SM_BENCH, 'E': 25.0}
-        assert ewbg_viable(0, **strong_first_order)
-        assert ewbg_viable(48, **strong_first_order)
-        # But SM-no-ν_R wall still blocks
-        assert not ewbg_viable(13, **strong_first_order)
-
-    def test_strict_lo_sm_benchmark_not_strong_enough(self):
-        """SM benchmark E=0.01 is first-order at LO but below sphaleron-
-        decoupling threshold (E = 0.01 << λ·T_c ≈ 18). EWBG still fails."""
-        # Even with cracked wall, the SM benchmark E=0.01 is too weak
-        assert not ewbg_viable(0, **SM_BENCH)
-        assert not ewbg_viable(48, **SM_BENCH)
+    def test_benchmark_too_weak(self):
+        """Lean: sm_benchmark_not_viable."""
+        for n in (0, 48):
+            assert not ewbg_viable(n, **SM_BENCH)
 
 
 # ════════════════════════════════════════════════════════════════════
-# §4: Quantitative anchors (KLRS overshoot)
+# §4: The lattice endpoint
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -179,51 +158,76 @@ class TestKLRSOvershoot:
 
 
 # ════════════════════════════════════════════════════════════════════
-# §5: SM EWBG verdict — the punchline
+# §5: The Standard Model
 # ════════════════════════════════════════════════════════════════════
 
 
 class TestSMEWBGVerdict:
-    def test_sm_no_nu_R_blocked(self):
-        """Lean: sm_no_nu_R_ewbg_blocked."""
-        verdict = sm_ewbg_verdict(sm_full_is_crossover=True)
-        assert verdict.sm_no_nu_R_wall_intact
-        assert verdict.sm_no_nu_R_ewbg_blocked
+    def test_transition_is_the_reason(self):
+        """Lean: sm_ewbg_forbidden_of_lattice_endpoint."""
+        v = sm_ewbg_verdict()
+        assert v.lattice_crossover
+        assert v.leading_order_strength == pytest.approx(0.148, abs=0.001)
+        assert v.leading_order_strength < v.threshold
+        assert not v.baryogenesis_possible
 
-    def test_sm_with_3nu_R_wall_cracks_but_klrs_blocks(self):
-        """Lean: sm_with_3nu_R_ewbg_forbidden_under_klrs."""
-        verdict = sm_ewbg_verdict(sm_full_is_crossover=True)
-        assert verdict.sm_with_3nu_R_wall_cracks
-        assert not verdict.sm_with_3nu_R_ewbg_under_klrs
+    def test_anomaly_is_recorded_separately(self):
+        v = sm_ewbg_verdict()
+        assert not v.z16_cancels_without_nu_R
+        assert v.z16_cancels_with_3nu_R
 
-    def test_doubly_forbidden(self):
-        """Lean: sm_no_nu_R_ewbg_doubly_forbidden — the correctness-push
-        punchline. SM-as-is fails BOTH conditions."""
-        verdict = sm_ewbg_verdict(sm_full_is_crossover=True)
-        assert verdict.doubly_forbidden()
+    def test_anomaly_does_not_enter_the_verdict(self):
+        """A model without the crossover and with a strong transition passes,
+        whatever its Z₁₆ class is."""
+        for cancels in (False, True):
+            v = SMEWBGVerdict(cancels, cancels, False, 1.2, 1.0, 0.5)
+            assert v.baryogenesis_possible
 
-    def test_overshoot_ratio_in_verdict(self):
-        """Verdict surfaces the KLRS overshoot ratio."""
-        verdict = sm_ewbg_verdict(sm_full_is_crossover=True)
-        assert verdict.klrs_overshoot_ratio > 1.5
+    def test_constants(self):
+        assert EWBG_PARAMS['SM_Z16_ANOMALY_NO_NU_R'] == 45 % 16
+        assert EWBG_PARAMS['SM_Z16_ANOMALY_WITH_3NU_R'] == 48 % 16
+        assert EWBG_PARAMS['SM_M_H_GEV'] == EW_PARAMS['M_H_GEV']
 
-    def test_strict_lo_first_order_branch(self):
-        """If we'd assumed the strict-LO first-order prediction,
-        SM+3ν_R would still need transition strength to be viable.
-        Here we only check the wall-cracked branch evaluates differently
-        from H_KLRS branch."""
-        v_klrs = sm_ewbg_verdict(sm_full_is_crossover=True)
-        v_first_order = sm_ewbg_verdict(sm_full_is_crossover=False)
-        # SM-no-ν_R blocking is independent of transition assumption
-        assert v_klrs.sm_no_nu_R_ewbg_blocked == v_first_order.sm_no_nu_R_ewbg_blocked
-        # SM+3ν_R differs: KLRS blocks, strict-LO does not (wall cracks)
-        assert not v_klrs.sm_with_3nu_R_ewbg_under_klrs
-        assert v_first_order.sm_with_3nu_R_ewbg_under_klrs
 
-    def test_constants_consistency(self):
-        """EWBG_PARAMS values match what the predicates expect."""
-        assert EWBG_PARAMS['SM_Z16_ANOMALY_NO_NU_R'] == 13
-        assert EWBG_PARAMS['SM_Z16_ANOMALY_WITH_3NU_R'] == 0
-        assert EWBG_PARAMS['SPHALERON_DECOUPLING_THRESHOLD'] == 1.0
-        assert EWBG_PARAMS['KLRS_M_H_CROSSOVER_THRESHOLD_GEV'] == 72.4
-        assert EWBG_PARAMS['SM_M_H_GEV'] == 125.20
+# ════════════════════════════════════════════════════════════════════
+# §6: Baryons from B-L
+# ════════════════════════════════════════════════════════════════════
+
+
+def _solve_equilibrium(N, m, x):
+    """Solve the equilibrium conditions numerically for B-L = 1.
+
+    The unknowns are the potentials of q, u, d, l, e, h and w.
+    """
+    y = 3.0 * x ** 2
+    A = np.array([
+        [1, -1, 0, 0, 0, 1, 0],
+        [1, 0, -1, 0, 0, -1, 0],
+        [0, 0, 0, 1, -1, -1, 0],
+        [3, 0, 0, 1, 0, 0, 0],
+        [N, 2 * N, -N, -N, -N, 2 * m + y, -y / 2],
+        [0, 0, 0, 0, 0, -y, (2 * N + m + 4) + y / 2],
+        [2 * N, N, N, -2 * N, -N, 0, 0],
+    ], dtype=float)
+    q, u, d, *_ = np.linalg.solve(A, [0, 0, 0, 0, 0, 0, 1.0])
+    return N * (2 * q + u + d)
+
+
+class TestSphaleronConversion:
+    def test_symmetric_phase(self):
+        """Lean: baryon_eq_sm, fraction_zero."""
+        assert sphaleron_baryon_fraction() == pytest.approx(28 / 79)
+        assert sphaleron_baryon_fraction(3, 2) == pytest.approx(32 / 92)
+
+    @pytest.mark.parametrize("x", [0.0, 0.3, 1.0, 4.0])
+    @pytest.mark.parametrize("N,m", [(3, 1), (3, 2), (4, 1)])
+    def test_solves_the_equilibrium_conditions(self, N, m, x):
+        """Lean: baryon_eq_at."""
+        assert sphaleron_baryon_fraction(N, m, x) == pytest.approx(
+            _solve_equilibrium(N, m, x))
+
+    def test_range(self):
+        """Lean: fraction_sm_mem."""
+        values = [sphaleron_baryon_fraction(x=x) for x in np.linspace(0, 100, 400)]
+        assert all(12 / 37 < f <= 28 / 79 for f in values)
+        assert values[-1] == pytest.approx(12 / 37, abs=1e-4)

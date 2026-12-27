@@ -7785,131 +7785,90 @@ def fig_bhl_bilocal_correction():
 # ============================================================
 
 def fig_ew_transition_phase_diagram():
-    """Phase 5z Wave 3: EW phase transition order classifier.
+    """The electroweak transition in the leading-order potential.
 
     Two panels:
-    - Left: V_T(phi, T) at three temperatures (T = 0, T = T_c/2, T = 1.5*T_c)
-      showing the symmetric → broken transition for the SM benchmark
-    - Right: first-order vs crossover partition over the (E, m_H) plane
-      with the SM (m_H = 125 GeV, E ≈ 0.01) marked, plus the
-      Kajantie-Laine-Rummukainen-Shaposhnikov crossover threshold m_H ≈ 72 GeV
-      as horizontal reference
+    - Left: V_T(phi, T) near the transition at the Standard Model values.
+      At the transition temperature the two minima have the same depth.
+    - Right: the strength v/T = 2E/(3 lambda) against the cubic coefficient
+      E, with the bound for baryogenesis and the Standard Model value.
 
     viz-ref: Phase5z Paper 22 §transition-order
     """
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
+    from src.core.constants import EW_PARAMS, EWBG_PARAMS
     from src.core.formulas import (
         ew_finite_t_potential,
-        ew_critical_temperature,
+        ew_gauge_cubic,
+        ew_transition_strength,
+        ew_transition_temperature,
     )
 
-    # SM benchmark
-    mu_sq = 88.0 ** 2
-    lam = 0.13
-    c_T = 0.4
-    E = 0.01
-    T_c = ew_critical_temperature(mu_sq, c_T)
+    v = EW_PARAMS['V_EW_GEV']
+    lam = EW_PARAMS['M_H_GEV'] ** 2 / (2.0 * v ** 2)
+    mu_sq = lam * v ** 2
+    c_T = (3.0 * EW_PARAMS['G_SU2'] ** 2 + EW_PARAMS['G_U1Y'] ** 2
+           + 4.0 * EW_PARAMS['Y_TOP'] ** 2) / 16.0
+    E = ew_gauge_cubic(EW_PARAMS['M_W_GEV'], EW_PARAMS['M_Z_GEV'], v)
+    T_t = ew_transition_temperature(E, mu_sq, lam, c_T)
+    strength = ew_transition_strength(E, lam)
 
     fig = make_subplots(
         rows=1, cols=2,
-        subplot_titles=(
-            f"V_T(φ, T) at three T values; T_c ≈ {T_c:.1f} GeV",
-            "First-order vs crossover partition",
-        ),
+        subplot_titles=("Potential near the transition",
+                        "Strength of the transition"),
         horizontal_spacing=0.13,
     )
-
-    # Panel 1: V_T(phi) at three temperatures, extended to ±300 GeV so the
-    # broken-phase wells (located at ~±180 GeV at the SM benchmark) are
-    # fully visible and don't clip at the panel edge.
-    phi_grid = np.linspace(-300.0, 300.0, 240)
-    T_values = [(0.0, "T = 0 (broken)", COLORS["amber"]),
-                (0.5 * T_c, f"T = T_c/2 (≈{0.5*T_c:.0f} GeV)", COLORS["steel_blue"]),
-                (1.5 * T_c, f"T = 1.5 T_c (symmetric)", COLORS["cross"])]
-    for T, label, color in T_values:
-        v_grid = np.array([ew_finite_t_potential(p, T, mu_sq, lam, c_T, E)
-                           for p in phi_grid])
-        v_norm = v_grid / max(abs(v_grid.max()), abs(v_grid.min()), 1e-12)
+    x_grid = np.linspace(0.0, 0.25, 200)
+    for ratio, label, color, dash in [
+        (1.0006, "0.06% above", COLORS["cross"], "dot"),
+        (1.0, "at the transition", COLORS["steel_blue"], "solid"),
+        (0.9994, "0.06% below", COLORS["amber"], "dash"),
+    ]:
+        T = ratio * T_t
         fig.add_trace(go.Scatter(
-            x=phi_grid, y=v_norm,
-            mode="lines",
-            line=dict(color=color, width=2.5),
-            name=label,
+            x=x_grid,
+            y=[1e6 * ew_finite_t_potential(x * T, T, mu_sq, lam, c_T, E) / T ** 4
+               for x in x_grid],
+            mode="lines", line=dict(color=color, width=2.5, dash=dash),
+            name=f"T {label}",
         ), row=1, col=1)
+    fig.update_xaxes(title_text="φ / T", range=[0, 0.25], row=1, col=1)
+    fig.update_yaxes(title_text="10⁶ V / T⁴", row=1, col=1)
 
-    fig.update_xaxes(title_text="φ [GeV]", range=[-300, 300], row=1, col=1)
-    fig.update_yaxes(title_text="V_T(φ) (normalized)", row=1, col=1)
-
-    # Panel 2: phase-order partition over (m_H, E) plane.
-    # Use a 3-stop colorscale: white (E < threshold) → amber band (E > threshold).
-    # The narrow eps band centred on E_threshold = 0.005 makes the boundary visible.
-    n_grid = 60
-    E_grid = np.linspace(0.0, 1.0, n_grid)
-    m_h_grid = np.linspace(50.0, 200.0, n_grid)
-    E_threshold = 0.005
-    Z = np.zeros((n_grid, n_grid))
-    for i, e_val in enumerate(E_grid):
-        for j, _ in enumerate(m_h_grid):
-            Z[i, j] = 1.0 if e_val > E_threshold else 0.0
-
-    fig.add_trace(go.Heatmap(
-        x=m_h_grid, y=E_grid, z=Z,
-        colorscale=[[0, "rgb(245,245,245)"],
-                    [0.499, "rgb(245,245,245)"],
-                    [0.5, "rgba(241, 143, 1, 0.45)"],
-                    [1, "rgba(241, 143, 1, 0.45)"]],
-        showscale=False,
-        name="first-order region (E > threshold)",
-        showlegend=True,
-    ), row=1, col=2)
-
-    # Explicit horizontal line at E = E_threshold so the crossover boundary
-    # (white-on-white in heatmap above) is unambiguously visible.
-    fig.add_hline(
-        y=E_threshold,
-        line=dict(color=COLORS["steel_blue"], width=2, dash="solid"),
-        annotation_text=f"E = {E_threshold:g} (crossover boundary)",
-        annotation_position="bottom right",
-        row=1, col=2,
-    )
-
-    # SM marker: m_H = 125.20, E ≈ 0.01 — just above the crossover boundary
+    E_grid = np.linspace(0.0, 0.3, 60)
     fig.add_trace(go.Scatter(
-        x=[125.20], y=[0.01],
-        mode="markers+text",
-        marker=dict(color=COLORS["amber"], size=14, symbol="star"),
-        text=["  SM (LO first-order; lattice → crossover)"],
-        textposition="middle right",
-        showlegend=False,
+        x=E_grid, y=[ew_transition_strength(e, lam) for e in E_grid],
+        mode="lines", line=dict(color=COLORS["steel_blue"], width=2.5),
+        name="v/T = 2E/(3λ), measured λ",
     ), row=1, col=2)
-
-    # CFH 1999 lattice crossover endpoint (m_H = 72 GeV)
-    fig.add_vline(x=72.0, line=dict(color=COLORS["cross"], width=2, dash="dash"),
-                  annotation_text="CFH 1999 endpoint m_H = 72 GeV",
-                  annotation_position="top left",
-                  row=1, col=2)
-
-    fig.update_xaxes(title_text="m_H [GeV]", range=[50, 200], row=1, col=2)
-    # y-range extends slightly below 0 so the E_threshold = 0.005 line is fully
-    # visible inside the panel rather than clipping the bottom edge.
-    fig.update_yaxes(title_text="cubic coefficient E", range=[-0.05, 1.0], row=1, col=2)
-
+    fig.add_trace(go.Scatter(
+        x=[E], y=[strength], mode="markers",
+        marker=dict(color=COLORS["amber"], size=15, symbol="star",
+                    line=dict(color="black", width=1)),
+        name=f"Standard Model, v/T = {strength:.2f}",
+    ), row=1, col=2)
+    fig.add_hline(
+        y=EWBG_PARAMS['SPHALERON_DECOUPLING_THRESHOLD'],
+        line=dict(color=COLORS["cross"], width=2, dash="dash"),
+        annotation_text="needed for baryogenesis",
+        annotation_position="top left", row=1, col=2,
+    )
+    fig.update_xaxes(title_text="cubic coefficient E", range=[0, 0.3], row=1, col=2)
+    fig.update_yaxes(title_text="v / T after the transition", range=[0, 1.5], row=1, col=2)
     apply_layout(
         fig,
-        margin=dict(t=120, b=70, l=80, r=40),
-        title=dict(
-            text=(
-                "Phase 5z Wave 3 — EW phase transition: V_T(φ) profiles + (m_H, E) phase partition<br>"
-                "<sub>Lean: <i>thermalMassSq_neg_below_T_c</i>, "
-                "<i>first_order_and_crossover_disjoint</i>, "
-                "<i>crossover_excludes_baryogenesis</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=560,
-        width=1100,
+        margin=dict(t=90, b=110, l=80, r=40),
+        title=dict(text="Electroweak transition in the leading-order potential",
+                   font=TITLE_FONT),
+        legend=dict(orientation="h", y=-0.2, x=0.5, xanchor="center"),
+        height=560, width=1100,
     )
+    axis = dict(showline=True, mirror=True, linecolor="black", ticks="outside",
+                showgrid=True, gridcolor="rgba(0,0,0,0.08)")
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
     return fig
 
 
@@ -7918,207 +7877,89 @@ def fig_ew_transition_phase_diagram():
 # ============================================================
 
 def fig_ewbg_allowed_region():
-    """Phase 6c Wave 2: EW baryogenesis allowed-region under
-    chirality-wall × phase-transition decomposition.
+    """Why the standard scenario fails, and what sphalerons still allow.
 
     Two panels:
-    - Left: 2×2 outcome matrix over (chirality wall × transition order)
-      with EWBG verdict per quadrant. SM-as-is (intact wall +
-      crossover under H_KLRS) marker on the doubly-forbidden quadrant;
-      SM+3ν_R (cracked wall + crossover) on the transition-blocked
-      quadrant; BSM (cracked wall + first-order strong) on the
-      allowed quadrant.
-    - Right: (m_H, cubic E) phase diagram with the KLRS lattice
-      crossover endpoint at m_H = 72.4 GeV. SM marker at
-      (m_H = 125.20, E = 0.01) — strict-LO first-order but full SM
-      under H_KLRS is to the right of the endpoint, hence crossover.
+    - Left: leading-order v/T against the Higgs mass, with the bound for
+      baryogenesis, the endpoint of the first-order line found on the
+      lattice, and the measured mass.
+    - Right: the fraction of B-L that is in baryons while sphalerons are
+      fast, for one and two Higgs doublets.
 
     viz-ref: Phase6c Paper 33 §ewbg-allowed-region
     """
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
     from src.core.constants import EW_PARAMS, EWBG_PARAMS
+    from src.core.formulas import (
+        ew_gauge_cubic,
+        ew_transition_strength,
+        sphaleron_baryon_fraction,
+    )
+
+    v = EW_PARAMS['V_EW_GEV']
+    m_h = EW_PARAMS['M_H_GEV']
+    endpoint = EWBG_PARAMS['KLRS_M_H_CROSSOVER_THRESHOLD_GEV']
+    E = ew_gauge_cubic(EW_PARAMS['M_W_GEV'], EW_PARAMS['M_Z_GEV'], v)
+
+    def strength(m):
+        return ew_transition_strength(E, m ** 2 / (2.0 * v ** 2))
 
     fig = make_subplots(
         rows=1, cols=2,
-        subplot_titles=(
-            "EWBG verdict over (wall × transition)",
-            "(m_H, E) phase diagram with KLRS endpoint",
-        ),
-        horizontal_spacing=0.15,
-        column_widths=[0.45, 0.55],
+        subplot_titles=("Transition strength", "Baryons from B−L"),
+        horizontal_spacing=0.13,
     )
-
-    # ── Panel 1: 2×2 outcome matrix ────────────────────────────────
-    # Row index 0 = wall intact, 1 = wall cracked
-    # Col index 0 = crossover, 1 = first-order strong
-    # Z = 0 (forbidden, gray), 1 (allowed, amber)
-    Z = np.array([
-        [0.0, 0.0],  # intact + crossover (doubly forbidden) | intact + FO (wall blocks)
-        [0.0, 1.0],  # cracked + crossover (transition blocks) | cracked + FO (allowed)
-    ])
-
-    fig.add_trace(go.Heatmap(
-        x=["crossover", "first-order strong"],
-        y=["wall intact", "wall cracked"],
-        z=Z,
-        colorscale=[[0, "rgba(108, 117, 125, 0.30)"],
-                    [0.5, "rgba(108, 117, 125, 0.30)"],
-                    [0.501, "rgba(241, 143, 1, 0.55)"],
-                    [1, "rgba(241, 143, 1, 0.55)"]],
-        showscale=False,
-        hoverinfo="text",
-        text=[["DOUBLY FORBIDDEN", "WALL BLOCKS"],
-              ["TRANSITION BLOCKS", "EWBG ALLOWED"]],
-        showlegend=False,
-    ), row=1, col=1)
-
-    # Quadrant labels as top-of-cell annotations (Stage-13 R4 fix —
-    # frees the cell center for the SM / SM+3ν_R / BSM markers).
-    quadrant_labels = [
-        ("crossover",          "wall cracked", "TRANSITION BLOCKS"),
-        ("first-order strong", "wall cracked", "EWBG ALLOWED"),
-        ("crossover",          "wall intact",  "DOUBLY FORBIDDEN"),
-        ("first-order strong", "wall intact",  "WALL BLOCKS"),
-    ]
-    for x_label, y_label, text_label in quadrant_labels:
-        fig.add_annotation(
-            x=x_label, y=y_label,
-            text=f"<b>{text_label}</b>",
-            yshift=42,
-            showarrow=False,
-            font=dict(size=12, color="black"),
-            xref="x1", yref="y1",
-        )
-
-    # Marker-only mode (Stage-13 R4 fix). The bold quadrant labels
-    # (DOUBLY FORBIDDEN / TRANSITION BLOCKS / WALL BLOCKS / EWBG
-    # ALLOWED) already occupy each cell center; placing in-figure
-    # textlabels alongside the SM / SM+3ν_R / BSM markers caused
-    # bleed-over into adjacent cells. The legend on the right names
-    # each marker.
+    m_grid = np.linspace(35.0, 150.0, 150)
     fig.add_trace(go.Scatter(
-        x=["crossover"], y=["wall intact"],
-        mode="markers",
-        marker=dict(color="rgb(196, 30, 58)", size=22, symbol="x",
-                    line=dict(color="black", width=2)),
-        showlegend=True, name="SM-as-is",
-        hoverinfo="text",
-        hovertext="SM-no-ν_R: Z₁₆ ≡ 13 (mod 16) ≠ 0 + KLRS crossover",
+        x=m_grid, y=[strength(m) for m in m_grid], mode="lines",
+        line=dict(color=COLORS["steel_blue"], width=2.5),
+        name="leading order",
     ), row=1, col=1)
-
     fig.add_trace(go.Scatter(
-        x=["crossover"], y=["wall cracked"],
-        mode="markers",
-        marker=dict(color=COLORS["steel_blue"], size=20, symbol="diamond",
-                    line=dict(color="black", width=1.5)),
-        showlegend=True, name="SM+3ν_R (under H_KLRS)",
-        hoverinfo="text",
-        hovertext="SM+3ν_R: Z₁₆ ≡ 0 (mod 16), wall cracks, but KLRS crossover blocks",
+        x=[m_h], y=[strength(m_h)], mode="markers",
+        marker=dict(color=COLORS["amber"], size=15, symbol="star",
+                    line=dict(color="black", width=1)),
+        name=f"measured Higgs mass, v/T = {strength(m_h):.2f}",
     ), row=1, col=1)
-
-    fig.add_trace(go.Scatter(
-        x=["first-order strong"], y=["wall cracked"],
-        mode="markers",
-        marker=dict(color=COLORS["amber"], size=22, symbol="star",
-                    line=dict(color="black", width=1.5)),
-        showlegend=True, name="BSM target",
-        hoverinfo="text",
-        hovertext="BSM with extra scalar(s) producing strong first-order EWPT",
-    ), row=1, col=1)
-
-    fig.update_xaxes(title_text="Phase transition order", row=1, col=1)
-    fig.update_yaxes(title_text="Chirality wall", row=1, col=1)
-
-    # ── Panel 2: (m_H, E) plane with KLRS endpoint ─────────────────
-    n_grid = 60
-    m_h_grid = np.linspace(50.0, 200.0, n_grid)
-    E_grid = np.linspace(0.0, 0.05, n_grid)
-    # Roughly: at m_H > 72.4, lattice corrections drive E → 0 (crossover);
-    # at m_H < 72.4, the cubic survives → first-order. Visualize as a
-    # threshold partition.
-    m_h_klrs = EWBG_PARAMS['KLRS_M_H_CROSSOVER_THRESHOLD_GEV']
-
-    # Crossover region: m_H > m_h_klrs (any E becomes ineffective at full thermal corrections)
-    # First-order region: m_H < m_h_klrs (E > E_threshold)
-    Z2 = np.zeros((n_grid, n_grid))
-    E_threshold = 0.005
-    for i, e_val in enumerate(E_grid):
-        for j, m_val in enumerate(m_h_grid):
-            # First-order if BOTH m_H < endpoint AND E > threshold
-            if m_val < m_h_klrs and e_val > E_threshold:
-                Z2[i, j] = 1.0
-
-    fig.add_trace(go.Heatmap(
-        x=m_h_grid, y=E_grid, z=Z2,
-        colorscale=[[0, "rgba(108, 117, 125, 0.20)"],
-                    [0.499, "rgba(108, 117, 125, 0.20)"],
-                    [0.5, "rgba(241, 143, 1, 0.50)"],
-                    [1, "rgba(241, 143, 1, 0.50)"]],
-        showscale=False,
-        showlegend=True, name="first-order strong (full thermal)",
-    ), row=1, col=2)
-
-    # KLRS endpoint. annotation_position="bottom right" places the
-    # endpoint label inside the axes and away from the subplot title
-    # band — clears the Stage-13 R1 collision (subplot title vs vline
-    # annotation) and the R2 y-tick crowding side-effect.
-    fig.add_vline(
-        x=m_h_klrs,
+    fig.add_vrect(
+        x0=endpoint, x1=150, fillcolor="rgba(108, 117, 125, 0.20)",
+        line_width=0, annotation_text="crossover on the lattice",
+        annotation_position="top right", row=1, col=1,
+    )
+    fig.add_hline(
+        y=EWBG_PARAMS['SPHALERON_DECOUPLING_THRESHOLD'],
         line=dict(color=COLORS["cross"], width=2, dash="dash"),
-        annotation_text=f"KLRS endpoint<br>m_H = {m_h_klrs} GeV",
-        annotation_position="bottom right",
-        annotation=dict(
-            font=dict(size=10, color="black"),
-            bgcolor="rgba(255,255,255,0.85)",
-        ),
-        row=1, col=2,
+        annotation_text="needed for baryogenesis",
+        annotation_position="bottom right", row=1, col=1,
     )
+    fig.update_xaxes(title_text="m_H [GeV]", range=[35, 150], row=1, col=1)
+    fig.update_yaxes(title_text="v / T after the transition", range=[0, 2], row=1, col=1)
 
-    # SM marker (m_H = 125.20, E_LO = 0.01) — to the right of KLRS endpoint
-    sm_m_h = EW_PARAMS['M_H_GEV']
-    fig.add_trace(go.Scatter(
-        x=[sm_m_h], y=[0.01],
-        mode="markers+text",
-        marker=dict(color="rgb(196, 30, 58)", size=14, symbol="x"),
-        text=[f"SM (m_H = {sm_m_h})"], textposition="top right",
-        textfont=dict(size=10, color="black"),
-        showlegend=True, name="SM (LO first-order, full → crossover)",
-    ), row=1, col=2)
-
-    # Annotation showing overshoot ratio. Black text + white bgcolor
-    # (Stage-13 R3 fix) — original COLORS["cross"] light-grey on grey
-    # crossover fill was low-contrast.
-    overshoot = EWBG_PARAMS['M_H_OVERSHOOT_RATIO']
-    fig.add_annotation(
-        x=160, y=0.04,
-        text=f"SM overshoot: {overshoot:.2f}× KLRS<br>(>1.5×, well into crossover)",
-        showarrow=False,
-        font=dict(size=11, color="black"),
-        bgcolor="rgba(255,255,255,0.85)",
-        bordercolor=COLORS["cross"],
-        borderwidth=1,
-        row=1, col=2,
-    )
-
-    fig.update_xaxes(title_text="m_H [GeV]", range=[50, 200], row=1, col=2)
-    fig.update_yaxes(title_text="cubic coefficient E", range=[0, 0.05], row=1, col=2)
-
+    x_grid = np.linspace(0.0, 5.0, 120)
+    for m, label, color, dash in [
+        (1, "one Higgs doublet", COLORS["steel_blue"], "solid"),
+        (2, "two Higgs doublets", COLORS["amber"], "dash"),
+    ]:
+        fig.add_trace(go.Scatter(
+            x=x_grid, y=[sphaleron_baryon_fraction(3, m, x) for x in x_grid],
+            mode="lines", line=dict(color=color, width=2.5, dash=dash),
+            name=label,
+        ), row=1, col=2)
+    fig.update_xaxes(title_text="φ / T", range=[0, 5], row=1, col=2)
+    fig.update_yaxes(title_text="B / (B−L)", range=[0.31, 0.37], row=1, col=2)
     apply_layout(
         fig,
-        margin=dict(t=120, b=70, l=110, r=40),
-        title=dict(
-            text=(
-                "Phase 6c Wave 2 — EWBG verdict: chirality-wall × transition decomposition<br>"
-                "<sub>Lean: <i>EWBGViable</i>, "
-                "<i>ewbg_forbidden_iff_wall_intact_or_not_viable</i>, "
-                "<i>sm_no_nu_R_ewbg_doubly_forbidden</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=560,
-        width=1200,
+        margin=dict(t=90, b=110, l=80, r=40),
+        title=dict(text="Electroweak baryogenesis and sphaleron conversion",
+                   font=TITLE_FONT),
+        legend=dict(orientation="h", y=-0.2, x=0.5, xanchor="center"),
+        height=560, width=1100,
     )
+    axis = dict(showline=True, mirror=True, linecolor="black", ticks="outside",
+                showgrid=True, gridcolor="rgba(0,0,0,0.08)")
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
     return fig
 
 
