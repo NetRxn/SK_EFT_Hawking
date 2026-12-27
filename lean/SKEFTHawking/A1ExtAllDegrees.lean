@@ -376,9 +376,7 @@ theorem derived_ext_finrank_add_four (n : ℕ) :
   rw [h4, hm]
   omega
 
-/-- The degree-five value as a special case. It is the same value as
-`a1op_derived_ext_five_finrank` in `A1ExtFiveDerived`, which is stated for that module's own copy
-of the trivial module; the two statements are not compared here. -/
+/-- The degree-five value as a special case. -/
 theorem derived_ext_five_finrank :
     Module.finrank F2 (Ext trivialModule trivialModule 5) = 4 :=
   derived_ext_finrank 5
