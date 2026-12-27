@@ -174,6 +174,8 @@ def dispersive_correction(D):
     Aristotle: d65e3bba, 3eedcabb
     Source standing: adopted parametrization; see
         PARAMETER_PROVENANCE['EFT.DISPERSIVE_C1'].
+    A near-horizon Hamilton-Jacobi argument on why no universal coefficient
+    exists is in the docstring of ``KappaScaling.dispersiveCorrection``.
 
     Args:
         D: adiabaticity parameter (dimensionless)
@@ -6906,8 +6908,10 @@ def dean_adiabaticity_parameter(kappa, l_disp, c_s):
 
     D = κ · l_disp / c_s
 
-    D < 1 places the horizon in the adiabatic regime where dispersive
-    corrections to the Hawking temperature are O(D⁴). D ∼ 1 is the
+    D < 1 places the horizon in the adiabatic regime. The order in D of the
+    dispersive correction to the Hawking temperature is not derived here: an
+    O(D⁴) form is the tracked assumption
+    ``QuasiOneDReduction.H_AdiabaticRegimeCorrection``. D ∼ 1 is the
     abrupt regime with strong modifications. For the Dean graphene
     nozzle D = 0.232 (adiabatic).
 

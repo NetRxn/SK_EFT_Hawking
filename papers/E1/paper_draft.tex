@@ -107,9 +107,7 @@ $g_r n_r \approx 1.84\,gn$ to recover the condensate interaction
 energy~\cite{Falque2025,Claude2023}. We use the reported sound
 speed directly. Reservoir-induced differences between dynamical
 sound speeds and estimates based on the total blueshift also
-occur under other excitation conditions~\cite{Estrecho2021,Stepanov2019};
-those devices do not establish a matched reservoir-free comparison
-for the adopted Paris parameters.
+occur under other excitation conditions~\cite{Estrecho2021,Stepanov2019}.
 
 \begin{center}
 \input{tables/lkb_device_params.tex}
@@ -317,10 +315,12 @@ expansion passes through, coarsest at top.}
 
 Two consequences separate cleanly, and the rest of this Letter
 depends on the separation. What does \emph{not} depend on the
-cavity is anything fixed by $\kappa$ alone: the horizon exists, its
-steepness is measured, and Eqs.~\eqref{eq:T_H} and~\eqref{eq:gain}
-set the temperature and the shape of the gain spectrum, including
-the frequency at which the gain crosses any given threshold. What
+cavity is the horizon itself: it exists, its steepness $\kappa$ is
+measured, and Eq.~\eqref{eq:T_H} sets the temperature. Within the
+adopted dispersive law and at $\Gamma(\omega)\equiv1$,
+Eq.~\eqref{eq:gain} then sets the shape of the gain spectrum,
+including the frequency at which the gain crosses any given
+threshold. What
 \emph{does} depend on the cavity is the claim that those leading-order
 expressions are the whole answer, and with it the quoted gain
 magnitudes, the recovery of an intrinsic occupation through
@@ -354,14 +354,11 @@ $\kappa_{\rm eff}/\kappa = \input{tables/lkb_kappa_eff_ratio_smooth.tex}\unskip$
 
 Every number below assumes the greybody-saturation limit
 $\Gamma(\omega) \equiv 1$, and the statements that follow are
-universal in $\kappa$ only within that limit. The assumption is
-defensible in the low-frequency window
-$\omega \lesssim 0.3\,\kappa$ of interest here, where greybody
-corrections enter at $\mathcal{O}(\omega^2/\kappa^2)$ in the
-hydrodynamic regime and leave the plateau
-flat~\cite{Finazzi2012,Jacquet2023QNM}; it is not defensible outside
-it, and a measured $\Gamma(\omega)$ profile is one of the things the
-experiment would deliver.
+universal in $\kappa_{\rm eff}$ only within that limit. It is a working
+assumption. The transmission of a real horizon depends on frequency
+and on the flow profile~\cite{Finazzi2012,Jacquet2023QNM}, and we
+have not computed it for this device. A measured $\Gamma(\omega)$
+profile is one of the things the experiment would deliver.
 
 Under it the gain falls monotonically from a low-frequency
 divergence: $G = \input{tables/lkb_gain_at_0p1.tex}\unskip$ at
@@ -435,8 +432,8 @@ phase-locked response of Eq.~\eqref{eq:gain} allows narrowband rejection
 by the ratio of background to detection bandwidth. Paris-LKB already
 modulates the probe at \SI{5}{\mega\hertz} and detects in a
 \SI{300}{\hertz} bandwidth~\cite{Falque2025}. The SNR assumes probe shot
-noise. Condensate fluctuations~\cite{Amelio2020} add a background whose
-spectrum across this window must be measured.
+noise. Condensate fluctuations add a background whose spectrum across
+this window must be measured.
 
 We give the window
 \begin{equation}
@@ -446,7 +443,8 @@ We give the window
 at the smooth horizon. The upper edge is a working choice, not a
 derived hydrodynamic or greybody error bound. At that edge the
 saturated-greybody gain is
-$\input{tables/lkb_gain_at_0p3.tex}\unskip$. The usable interval must
+$\input{tables/lkb_gain_at_window_edge.tex}\unskip$, because
+$\omega = 0.30\,\kappa$ lies at $\omega/\kappa_{\rm eff} > 0.30$. The usable interval must
 also satisfy measured dispersion, transmission and noise limits.
 Its lower edge depends on probe-scan resolution, fluid extent and
 low-frequency response; the model's divergence as $\omega\to0$
@@ -578,10 +576,6 @@ Phys.\ Rev.\ Lett.\ \textbf{130}, 111501 (2023).
 \bibitem{CoutantWeinfurtner2018KdV}
 A.~Coutant and S.~Weinfurtner,
 Phys.\ Rev.\ D \textbf{97}, 025005 (2018).
-
-\bibitem{Amelio2020}
-I.~Amelio and I.~Carusotto,
-Phys.\ Rev.\ B \textbf{101}, 064505 (2020).
 
 \bibitem{WangKimBZHe2026PennTMDPolariton}
 Z.~Wang, B.~Kim, B.~Zhen, and L.~He,

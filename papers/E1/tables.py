@@ -88,8 +88,8 @@ def _delta_disp(kappa: float) -> float:
     ``kappa_eff/kappa = 1 + delta_disp``, which is
     ``formulas.dispersive_hawking_correction`` — as of 2026-08-15 the same
     function, since the duplicate that hardcoded ``c_1 = 1.0`` was removed
-    (E1 finding 2.1). ``c_1 = pi/6`` is a DECLARED PROJECT NORMALIZATION of
-    an O(1) profile-dependent coefficient, not a derived constant; the draft
+    (E1 finding 2.1). The quadratic form and ``c_1 = pi/6`` are both adopted
+    modelling choices, not derived results; the draft
     says so at Eq. (delta_disp) and the standing is recorded in
     ``PARAMETER_PROVENANCE['EFT.DISPERSIVE_C1']``.
     """
@@ -290,6 +290,13 @@ SCALARS = {
     'lkb_gain_at_0p3': {
         'description': 'E1 §4: G at omega = 0.3 kappa_eff, greybody-saturated.',
         'value': lambda: f'{stimulated_hawking_gain(0.3, 1.0):.2f}',
+    },
+    'lkb_gain_at_window_edge': {
+        'description': 'E1 §5: G at the window edge omega = 0.30 kappa (bare kappa) at '
+                       'the smooth horizon, greybody-saturated.',
+        'value': lambda: (
+            f'{stimulated_hawking_gain(0.30, 1.0 + _delta_disp(_KAPPA_SMOOTH)):.2f}'
+        ),
     },
     'lkb_gain_at_1': {
         'description': 'E1 §4: G at omega = kappa_eff, greybody-saturated. Two '

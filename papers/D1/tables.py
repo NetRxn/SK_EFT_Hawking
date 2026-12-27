@@ -104,7 +104,7 @@ _STATUS_ROWS = (
     (r"\texttt{firstOrder\_uniqueness}", r"\ref{sec:eft-first}", 'derived'),
     (r"\texttt{deltaDissFromTransport\_eq}", r"\ref{sec:eft-first}", 'definitional'),
     (r"\texttt{deltaDissFromTransport\_zero\_iff}", r"\ref{sec:eft-first}", 'derived'),
-    (r"\texttt{hawking\_universality}", r"\ref{sec:eft-universality}", 'derived'),
+    (r"\texttt{hawking\_universality}", r"\ref{sec:eft-universality}", 'definitional'),
     (r"\texttt{transport\_coefficient\_count}", r"\ref{sec:higher-count}", 'derived'),
     (r"\texttt{firstOrder\_count}, \texttt{secondOrder\_count}", r"\ref{sec:higher-count}", 'derived'),
     (r"\texttt{thirdOrder\_count}", r"\ref{sec:higher-count}", 'derived'),
