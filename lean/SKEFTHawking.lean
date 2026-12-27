@@ -566,6 +566,8 @@ import SKEFTHawking.LDP.Contraction
 import SKEFTHawking.LDP.CramerLowerBound
 import SKEFTHawking.LDP.Varadhan
 import SKEFTHawking.LDP.LDPCompatibleSKEFT
+import SKEFTHawking.LDP.Principle
+import SKEFTHawking.LDP.FluctuationSymmetry
 import SKEFTHawking.HigherOrderSK
 import SKEFTHawking.AcousticMetric
 import SKEFTHawking.L3StationaryNozzle
