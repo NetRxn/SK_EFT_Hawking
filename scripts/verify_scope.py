@@ -243,8 +243,10 @@ def main(argv: list[str] | None = None) -> int:
             steps, notices = _plan(paths, proof_constants=_proof_constants_only(paths, base))
 
         if args.merge_gate or args.full_gate:
-            steps = [("Lean version across live checkouts",
-                      ["uv", "run", "python", "scripts/lean_version_check.py", "--candidate", "."]), *steps]
+            # A toolchain change replaces the compiled files, so check them after any build.
+            after = next((i for i, (_, argv) in enumerate(steps, 1) if "scripts/slotctl.py" in argv), 0)
+            steps.insert(after, ("Lean version of the candidate and live checkouts",
+                                 ["uv", "run", "python", "scripts/lean_version_check.py", "--candidate", "."]))
 
         commands = {}
         for label, args_list in steps:
@@ -286,7 +288,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{label} — exit {result.returncode}, {time.monotonic() - start:.2f} s", flush=True)
             if result.returncode:
                 failed.append(label)
-                if args.merge_gate or "scripts/slotctl.py" in command or "scripts/verify_generated.py" in command:
+                stops = {"scripts/slotctl.py", "scripts/lean_version_check.py", "scripts/verify_generated.py"}
+                if args.merge_gate or stops & set(command):
                     break
         after = _tree_state()
         if candidate and _commit(candidate[0]) != candidate[1]:
