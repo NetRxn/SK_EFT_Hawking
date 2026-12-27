@@ -220,3 +220,5 @@ unsupported prior-art claims, licence statement, external repository, contributi
 stale "sorry" and "pseudovalue" docstrings in `VerifiedStatistics`/`VerifiedJackknife`.
 - Associativity of the fusion rule at every level is now a corollary (`su2kFusion_assoc`).
 - Figures: the five earlier PNGs and their generators are removed. `i2_fig1_gauss_partial_sums` and `i2_fig2_ising_twist_circle` replace them. `figures/figure_review_report.json` describes the removed figures; the new ones need their own review.
+- Second independent read applied: the spiral's centre, the count of Ising hexagon equations, attribution of `ising_family_rel` and `transpose_eq_of_rel`, placement of the Lean names, figure labels.
+- Added the Frobenius-Schur condition (`FrobeniusSchurIndicator`, stacked on PR 577). Rowell, Stong and Wang, Example 2.2, already describe this family and its restriction and are credited. This text needs that pull request merged as well.

@@ -37,6 +37,16 @@
       "declared": "2026-12-27"
     },
     {
+      "name": "SKEFTHawking.isingAny_indicator_iff",
+      "claims": "the Frobenius-Schur condition holds in the Ising family exactly when c is half an odd integer",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.ising_twists_forced",
+      "claims": "with the Ising S-matrix the modular relation forces the other twists, so the family is complete",
+      "declared": "2026-12-27"
+    },
+    {
       "name": "SKEFTHawking.ising_vs_su2k2",
       "claims": "Ising and SU(2)_2 share S and N and differ in the twist",
       "declared": "2026-12-27"

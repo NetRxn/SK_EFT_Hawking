@@ -13608,7 +13608,7 @@ def fig_i2_gauss_partial_sums(M: int = 60) -> "go.Figure":
     fig.add_trace(go.Scatter(x=[0, end.real], y=[0, end.imag], mode="lines+markers",
                              name="e<sup>\u03c0i/4</sup>\u221aM",
                              line=dict(color=COLORS["amber"], width=3, dash="dash"),
-                             marker=dict(size=12, symbol="diamond")))
+                             marker=dict(size=[0, 12], symbol="diamond")))
     ax = _i2_axis("real part", lim)
     ay = {**_i2_axis("imaginary part", lim), "scaleanchor": "x"}
     ax["range"] = ay["range"] = [-0.1 * lim, lim]
@@ -13632,9 +13632,9 @@ def fig_i2_ising_twist_circle() -> "go.Figure":
     fig.add_trace(go.Scatter(x=w.real, y=w.imag, mode="markers", name="realized by a category",
                              marker=dict(color=COLORS["amber"], size=17, line=dict(color="black", width=1))))
     for v, label in ((1, "Ising, c = 1/2"), (3, "SU(2)<sub>2</sub>, c = 3/2")):
-        q = 0.93 * np.exp(1j * np.pi * v / 8)
-        fig.add_annotation(x=q.real, y=q.imag, text=label, showarrow=False, xanchor="right",
-                           yanchor="top", font=dict(size=21))
+        q = np.exp(1j * np.pi * v / 8)
+        fig.add_annotation(x=q.real, y=q.imag, text=label, showarrow=True, arrowhead=0, standoff=9,
+                           ax=-95, ay=65, font=dict(size=21))
     ax = _i2_axis("real part of the middle twist", 1.2)
     ay = {**_i2_axis("imaginary part", 1.2), "scaleanchor": "x"}
     return apply_layout(fig, xaxis=ax, yaxis=ay, width=640, height=690, font={**FONT, "size": 21},

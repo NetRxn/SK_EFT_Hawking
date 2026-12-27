@@ -54,9 +54,9 @@ $\sum_{r=0}^{M-1}e^{\pi i r^2/M}=e^{\pi i/4}\sqrt M$, obtained from the Jacobi
 theta function at the cusp $1/M$. We give the proofs in outline. The theorems
 concern numerical modular data: they verify necessary conditions on the
 modular data of a self-dual modular category, and no category is constructed.
-We also show how much these conditions leave open. With the Ising $S$ matrix
-they are satisfied at every rational central charge, while categories realize
-only the eight classes $c=\nu/2$ modulo $8$ with $\nu$ odd. Ising and
+We also show how much these conditions leave open. With the Ising $S$ matrix they are satisfied at every rational central charge,
+and adding the Frobenius--Schur condition leaves exactly the classes
+$c=\nu/2$ modulo $8$, $\nu$ odd, that categories realize. Ising and
 $\SU(2)_2$ have the same $S$ matrix, dimensions and fusion rule, and are
 separated by one twist and by $c$. For the Ising and Fibonacci models we
 verify in addition the pentagon and hexagon equations in exact arithmetic. We
@@ -91,8 +91,8 @@ Section~\ref{sec:data} collects the identities in a Lean structure,
 \texttt{SelfDualModularData}, with a term for every $k$ and terms for Ising
 and Fibonacci. Section~\ref{sec:undetermined} asks what the identities do not
 determine. They admit a
-term with the Ising $S$ matrix at every rational central charge, and they
-hold for Ising and for $\SU(2)_2$ with the same $S$ and different twists.
+term with the Ising $S$ matrix at every rational central charge, of which the
+Frobenius--Schur condition keeps finitely many modulo $8$, and they hold for Ising and for $\SU(2)_2$ with the same $S$ and different twists.
 Section~\ref{sec:anyons} descends one level, to the $F$ and $R$ symbols of
 Ising and Fibonacci, and verifies their pentagon and hexagon equations.
 Section~\ref{sec:trust} states what the proofs depend on.
@@ -147,6 +147,12 @@ For every natural number $k$ and all labels $i,j,m$, the matrix $S$ of
 with $N_{ij}^{m}$ the rule \eqref{eq:fusion}.
 \end{theorem}
 
+In Lean the parts of Theorem~\ref{thm:verlinde} are \texttt{sineS\_symm}, \texttt{sineS\_vacuum\_pos},
+\texttt{sineS\_mul\_transpose} and \texttt{sineS\_verlinde}. The right side
+of \eqref{eq:verlinde} is the natural number defined by \eqref{eq:fusion},
+cast to $\R$, so the theorem includes the integrality and non-negativity of
+the left side.
+
 The rule \eqref{eq:fusion} is given by inequalities, and its associativity is
 not visible from them. It follows from the theorem.
 
@@ -156,15 +162,8 @@ $\sum_m N_{ij}^{m}N_{mp}^{n}=\sum_m N_{jp}^{m}N_{im}^{n}$ for all labels
 $i,j,p,n$.
 \end{corollary}
 
-This is \texttt{su2kFusion\_assoc}. By \eqref{eq:verlinde} and orthogonality both
-sides equal $\sum_l S_{il}S_{jl}S_{pl}S_{nl}/S_{0l}^2$, which is symmetric in
+This is \texttt{su2kFusion\_assoc}. By \eqref{eq:character} and \eqref{eq:verlinde} both sides equal $\sum_l S_{il}S_{jl}S_{pl}S_{nl}/S_{0l}^2$, which is symmetric in
 $i,j,p$.
-
-In Lean these are \texttt{sineS\_symm}, \texttt{sineS\_vacuum\_pos},
-\texttt{sineS\_mul\_transpose} and \texttt{sineS\_verlinde}. The right side
-of \eqref{eq:verlinde} is the natural number defined by \eqref{eq:fusion},
-cast to $\R$, so the theorem includes the integrality and non-negativity of
-the left side.
 
 \begin{theorem}[Modular relation, every $k$]
 \label{thm:modular}
@@ -200,7 +199,8 @@ sums for one modulus.
 \centering
 \includegraphics[width=0.6\textwidth]{figures/i2_fig1_gauss_partial_sums.png}
 \caption{Partial sums of \eqref{eq:gauss} for $M=60$. The path winds in towards the
-midpoint of the dashed segment and then unwinds to its end point
+point $\frac12(1+e^{\pi i/4}\sqrt{60})$, half a unit to the right of the midpoint of
+the dashed segment, and then unwinds to its end point
 $e^{\pi i/4}\sqrt{60}$. The
 modulus $\sqrt M$ is elementary. The phase, which fixes the central charge
 modulo $8$, is the harder part.}
@@ -452,7 +452,7 @@ positive and $S_{0l}$ is real as well.
 
 The condition $\mathrm{Re}\,S_{00}>0$ fixes the overall sign of $S$, which
 the modular relation would otherwise trade for a shift of $c$ by $4$. The
-condition $S^{\T}=S$ also follows from the modular relation
+condition $S^{\T}=S$ also follows from $SS^{\T}=1$ and the modular relation
 (\texttt{transpose\_eq\_of\_rel}) and is kept as a field for convenience.
 
 \subsection{The models}
@@ -490,7 +490,9 @@ and in the central charge.}
 
 \subsection{A family with the Ising fusion rule}
 
-Let $S$ be the Ising matrix and let the middle twist be free,
+Rowell, Stong and Wang~\cite{rowell2009} (Example~2.2) use the following family
+to show that these identities do not suffice for a category. Let $S$ be the
+Ising matrix and let the middle twist be free,
 \begin{equation}
 S=\frac12\begin{pmatrix}1&\sqrt2&1\\\sqrt2&0&-\sqrt2\\1&-\sqrt2&1
 \end{pmatrix},\qquad T=\mathrm{diag}(1,x,-1).
@@ -498,7 +500,8 @@ S=\frac12\begin{pmatrix}1&\sqrt2&1\\\sqrt2&0&-\sqrt2\\1&-\sqrt2&1
 
 \begin{proposition}
 \label{prop:family}
-For every $x\in\C$, $(ST)^3=x\,S^2$ (\texttt{ising\_family\_rel}).
+For every $x\in\C$, $(ST)^3=x\,S^2$ (\texttt{ising\_family\_rel}
+entrywise, with \texttt{rel\_of\_entries}).
 Consequently, for every rational $c$ there is a term of
 \texttt{SelfDualModularData} with this $S$, the Ising fusion rule, middle
 twist $e^{2\pi i c/8}$ and central charge $c$ (\texttt{isingAny}).
@@ -509,30 +512,54 @@ $(STS)_{00}=\frac14(1+2x-1)=x\,S_{00}$. The twists $1$ and $-1$ of the two
 invertible objects cancel, and the middle object, of dimension $\sqrt2$,
 supplies the whole Gauss sum. The relation holds for a continuum of twists.
 The terms of the structure are those with $x=e^{2\pi i c/8}$ for rational $c$,
-since $c$ is rational by definition.
+since $c$ is rational by definition. The family is complete: with this $S$ and
+$\theta_0=1$, the modular relation with phase $\zeta$ forces the twists
+$1,\zeta,-1$ (\texttt{ising\_twists\_forced}).
 
-Categories are far more rigid. Drinfeld, Gelaki, Nikshych and Ostrik classify
-the modular categories with this fusion rule~\cite[App.~B]{DGNO2010}: the
-braided ones correspond to the solutions $\zeta$ of $\zeta^8=-1$, each has two
+One further condition removes the freedom. In a modular category with self-dual
+simple objects the second Frobenius--Schur indicator~\cite{Bantay1997}
+\begin{equation}
+\nu_m=\sum_{i,j}N_{ij}^{m}\,S_{0i}S_{0j}\Bigl(\frac{\theta_i}{\theta_j}\Bigr)^2
+\label{eq:fs}
+\end{equation}
+is $1$ or $-1$ for every $m$~\cite[Prop.~2.3]{rowell2009}.
+
+\begin{proposition}
+\label{prop:fs}
+In the Ising family $\nu_0=\nu_2=1$ and $\nu_1=(x^2+x^{-2})/\sqrt2$. All three
+are $\pm1$ if and only if $c$ is half an odd integer
+(\texttt{isingAny\_indicator\_iff}). At $c=1/2$ the middle indicator is $1$, and
+at $c=3/2$ it is $-1$.
+\end{proposition}
+
+The four nonzero terms of $\nu_1$ each contain one factor $x^{\pm2}$, which
+gives the formula. Then $\nu_1^2=1$ reads $x^4+x^{-4}=0$, so $x^8=-1$, and for
+$x=e^{2\pi i c/8}$ this says $e^{2\pi i c}=-1$. The condition therefore leaves
+the classes $c=\nu/2$ modulo $8$ with $\nu$ odd. The restriction of the
+twist to these values is stated in~\cite{rowell2009}.
+
+All eight are realized. Drinfeld, Gelaki, Nikshych and Ostrik classify the
+modular categories with this fusion rule~\cite[App.~B]{DGNO2010}: the braided
+ones correspond to the solutions $\zeta$ of $\zeta^8=-1$, each has two
 spherical structures, and the twist of the middle object is $\zeta^{-1}$ or
 $-\zeta^{-1}$ accordingly. Requiring $d_\sigma=+\sqrt2$, as our $S$ does,
-leaves the eight twists $\theta_\sigma=e^{\pi i\nu/8}$ with $\nu$ odd. So only
-the eight classes $c=\nu/2$ modulo $8$, $\nu$ odd, are realized. Within a
-class $c$ and $c+8$ give the same $S$ and the same twists, and the numerical
-data do not distinguish them. The classification is cited and is not
-formalized here.
+selects one spherical structure for each $\zeta$ and leaves the eight twists
+$\theta_\sigma=e^{\pi i\nu/8}$ with $\nu$ odd. This classification is cited and
+is not formalized here. Within a class, $c$ and $c+8$ give the same $S$ and the
+same twists, and the numerical data do not distinguish them.
 
-The structure therefore has infinitely many terms, distinct modulo $c\mapsto
-c+8$, that are not the data of any category. Figure~\ref{fig:twists} compares
-the two sets.
+Without the indicator condition the structure has infinitely many terms,
+distinct modulo $c\mapsto c+8$, that are not the data of any category.
+Figure~\ref{fig:twists} compares the two sets.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.6\textwidth]{figures/i2_fig2_ising_twist_circle.png}
 \caption{Middle twists for the Ising $S$ matrix. The conditions of
 Definition~\ref{def:sdmd} hold at $e^{2\pi i c/8}$ for every rational $c$, a dense
-subset of the circle (Proposition~\ref{prop:family}). Modular categories realize the
-eight marked points~\cite{DGNO2010}.}
+subset of the circle (Proposition~\ref{prop:family}). The indicator condition of
+Proposition~\ref{prop:fs} leaves the eight marked points, and modular categories
+realize them~\cite{DGNO2010}.}
 \label{fig:twists}
 \end{figure}
 
@@ -599,8 +626,12 @@ R^{\psi\psi}_{\one}=-1,\quad
 \label{eq:isingR}
 \end{equation}
 These are the values of Kitaev's Table~1 at $\nu=1$~\cite{Kitaev2006}. The
-module \texttt{IsingBraiding} proves the six nontrivial hexagon equations for
-$R$, the four ribbon conditions relating squares of $R$ to twists, and the
+module \texttt{IsingBraiding} proves six hexagon equations for $R$ and four
+ribbon conditions relating squares of $R$ to twists. The three remaining
+nontrivial hexagon equations are $(R^{\sigma\psi}_\sigma)^2=-1$ and
+$(R^{\psi\psi}_{\one})^2=1$, which are two of the ribbon conditions, and
+$(R^{\sigma\psi}_\sigma)^2=R^{\psi\psi}_{\one}$, which is the first of these with
+the value $R^{\psi\psi}_{\one}=-1$ inserted. The module also proves the
 Gauss sum $\sum_a d_a^2\theta_a=2\zeta_{16}$. The second family of hexagon
 equations, for $R^{-1}$, is not stated.
 
@@ -691,7 +722,7 @@ traces \eqref{eq:hopf}; the Fibonacci hexagons for $R$ and $R^{-1}$; and the
 density statement in the remark of Section~\ref{sec:anyons}.
 \item \emph{Checked by compiled evaluation}, through
 \texttt{native\_decide}: the pentagons \texttt{ising\_pentagon\_Q} and
-\texttt{fib\_pentagon}; the six Ising hexagon equations
+\texttt{fib\_pentagon}; six of the Ising hexagon equations
 (\texttt{hexagon\_I}, \texttt{hexagon\_II}, \texttt{hexagon\_III},
 \texttt{hexagon\_pss\_one}, \texttt{hexagon\_pss\_psi},
 \texttt{hexagon\_spp}); and the four Ising ribbon conditions
@@ -777,94 +808,78 @@ categories~\cite{ViCAR2025}.
 
 \begin{thebibliography}{99}
 
-% "Verified" below means that the bibliographic data were compared with the named page
-% or record. It does not mean that the whole source was read.
-
-% Verified: Crossref record.
 \bibitem{Verlinde1988} E.~Verlinde, ``Fusion rules and modular
 transformations in 2D conformal field theory,'' \emph{Nucl.\ Phys.\ B}
 \textbf{300}, 360--376 (1988).
 
-% UNVERIFIED IN CONTENT: title, journal, volume and pages match the search record
-% (doi 10.1016/0001-8708(84)90032-X). The host of the full text was refused, so the
-% statement that this paper computes S has not been checked against its text.
 \bibitem{KacPeterson1984} V.~G.~Kac and D.~H.~Peterson,
 ``Infinite-dimensional Lie algebras, theta functions and modular forms,''
 \emph{Adv.\ Math.}\ \textbf{53}, 125--264 (1984).
 
-% Verified: AMS bookstore record via search. Book not opened.
 \bibitem{bakalov2001} B.~Bakalov and A.~Kirillov Jr.,
 \emph{Lectures on Tensor Categories and Modular Functors},
 American Mathematical Society University Lecture Series 21 (2001).
 
-% Verified: library catalogue record via search. Book not opened.
 \bibitem{turaev2010} V.~G.~Turaev, \emph{Quantum Invariants of Knots
 and 3-Manifolds}, de Gruyter Studies in Mathematics 18, 2nd revised ed.\
 (de Gruyter, 2010).
 
-% Verified: arXiv page; Appendix B read in the arXiv version (Cor. B.16, Lemma B.18,
-% Sec. B.5); journal data from the Springer record via search.
 \bibitem{DGNO2010} V.~Drinfeld, S.~Gelaki, D.~Nikshych, and V.~Ostrik, ``On
 braided fusion categories~I,'' \emph{Selecta Math.}\ \textbf{16}, 1--119
 (2010); arXiv:0906.0620.
 
-% Verified: arXiv page; Table 1 read.
+\bibitem{rowell2009} E.~Rowell, R.~Stong, and Z.~Wang, ``On classification of
+modular tensor categories,'' \emph{Commun.\ Math.\ Phys.}\ \textbf{292},
+343--389 (2009); arXiv:0712.1377.
+
+\bibitem{Bantay1997} P.~Bantay, ``The Frobenius--Schur indicator in conformal
+field theory,'' \emph{Phys.\ Lett.\ B} \textbf{394}, 87--88 (1997);
+arXiv:hep-th/9610192.
+
 \bibitem{Kitaev2006} A.~Kitaev, ``Anyons in an exactly solved model and
 beyond,'' \emph{Ann.\ Phys.}\ \textbf{321}, 2--111 (2006);
 arXiv:cond-mat/0506438.
 
-% Verified: arXiv page (volume and first page).
 \bibitem{Nayak2008} C.~Nayak, S.~H.~Simon, A.~Stern, M.~Freedman, and
 S.~Das~Sarma, ``Non-Abelian anyons and topological quantum computation,''
 \emph{Rev.\ Mod.\ Phys.}\ \textbf{80}, 1083 (2008); arXiv:0707.1889.
 
-% Verified: authors' PDF header and Springer record via search.
 \bibitem{lean4} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and
 programming language,'' in \emph{Automated Deduction, CADE~28}, LNAI 12699,
 625--635 (2021).
 
-% Verified: arXiv page.
 \bibitem{mathlib4} The mathlib Community, ``The Lean mathematical
 library,'' in \emph{Proc.\ CPP 2020} (2020); arXiv:1910.09336.
 
-% Verified: Springer record via search. Book not opened, equation numbers not checked.
 \bibitem{diFrancesco1997} P.~Di~Francesco, P.~Mathieu, and
 D.~S\'en\'echal, \emph{Conformal Field Theory} (Springer, 1997).
 
-% Verified: journal PDF header via search, and arXiv page.
 \bibitem{FreedmanLarsenWang2002} M.~H.~Freedman, M.~Larsen, and Z.~Wang,
 ``A modular functor which is universal for quantum computation,''
 \emph{Commun.\ Math.\ Phys.}\ \textbf{227}, 605--622 (2002);
 arXiv:quant-ph/0001108.
 
-% Verified: nLab record via search. Paper not opened.
 \bibitem{Drinfeld1986} V.~G.~Drinfeld, ``Quantum groups,'' in \emph{Proc.\
 International Congress of Mathematicians, Berkeley 1986}, Vol.~1, 798--820.
 
-% Verified: DOI record via search. Paper not opened.
 \bibitem{Jimbo1986} M.~Jimbo, ``A $q$-analogue of $U(\mathfrak{gl}(N+1))$,
 Hecke algebra, and the Yang--Baxter equation,'' \emph{Lett.\ Math.\ Phys.}\
 \textbf{11}, 247--252 (1986).
 
-% Verified: arXiv page, abstract read.
 \bibitem{LoefflerStoll2025} D.~Loeffler and M.~Stoll, ``Formalizing zeta and
 L-functions in Lean,'' \emph{Ann.\ Formalized Math.}\ \textbf{1} (2025);
 arXiv:2503.00959.
 
-% Verified: Archive of Formal Proofs entry page and its proof outline.
 \bibitem{RayaEberl2019} R.~Raya and M.~Eberl, ``Gauss sums and the
 P\'olya--Vinogradov inequality,'' \emph{Archive of Formal Proofs} (2019),
 \url{https://www.isa-afp.org/entries/Gauss_Sums.html}.
 
-% Verified: arXiv page and title page.
 \bibitem{Pous2026} D.~Pous, ``String diagrams for monoidal categories, in
 Rocq,'' arXiv:2602.19806 (2026).
 
-% Verified: arXiv page, abstract read.
 \bibitem{Carlier2026} R.~Carlier, ``Unbiasing symmetric monoidal categories in
 Lean,'' arXiv:2603.00896 (2026).
 
-% Verified: arXiv listing via search.
 \bibitem{ViCAR2025} B.~Shah, W.~Spencer, L.~Zielinski, B.~Caldwell,
 A.~Lehmann, and R.~Rand, ``ViCAR: visualizing categories with automated
 rewriting in Coq,'' \emph{EPTCS} \textbf{429}, 234--248 (2025);

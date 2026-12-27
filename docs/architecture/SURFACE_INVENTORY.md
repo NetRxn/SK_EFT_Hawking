@@ -218,7 +218,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 0 |
 | `provenance.PARAMETER_PROVENANCE` | 212 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 682 |
+| `citations.CITATION_REGISTRY` | 691 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
@@ -241,7 +241,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `L2` | 2 | 8 | Three generations from modular invariance |
 | `L3` | 2 | 13 | BCH four laws by regime |
 | `I1` | 3 | 6 | Verification methodology with worked cases |
-| `I2` | 3 | 20 | Verified statistical estimators + lean-tensor-categories |
+| `I2` | 3 | 15 | Modular data of SU(2)_k at every level in Lean 4 |
 | `I3` | 3 | 12 | Verified Stochastic Calculus for Mathlib4 — Stochastic Integ |
 | `E1` | 4 | 4 | Paris-LKB polariton letter |
 | `E2` | 4 | 5 | Dean-Kim-Lucas graphene letter |

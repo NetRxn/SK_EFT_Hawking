@@ -7078,13 +7078,13 @@
     "rowell2009": {
       "bibkey": "rowell2009",
       "phase": "Phase-5o",
-      "tier_achieved": null,
-      "primary_source_path": null,
-      "verdict": "no-source",
-      "fetched_at": "2026-08-14T04:03:05+00:00",
-      "size_bytes": 0,
-      "url_used": null,
-      "note": "no arxiv id and no doi; manual fill required (no arxiv id)"
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-5o/primary-sources/rowell2009.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 496141,
+      "url_used": "https://arxiv.org/pdf/0712.1377",
+      "note": null
     },
     "rt1991": {
       "bibkey": "rt1991",
@@ -7316,6 +7316,17 @@
       "size_bytes": 13780,
       "url_used": "https://api.crossref.org/works/10.1016/0001-8708(84)90032-X",
       "note": "no arxiv id"
+    },
+    "Bantay1997": {
+      "bibkey": "Bantay1997",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Bantay1997.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 45770,
+      "url_used": "https://arxiv.org/pdf/hep-th/9610192",
+      "note": null
     }
   }
 }
