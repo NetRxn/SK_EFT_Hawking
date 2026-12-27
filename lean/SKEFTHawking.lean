@@ -1802,6 +1802,7 @@ import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.PropagationCone
 import SKEFTHawking.InducedTensorSpeed
+import SKEFTHawking.RegulatorExtremal
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
