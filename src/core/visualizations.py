@@ -15174,11 +15174,11 @@ def fig_d12_energy_resolution() -> go.Figure:
                              text=names, textposition="top center",
                              marker=dict(color=carmine, size=13, symbol="diamond"),
                              name="measured with photons"))
-    fig.update_xaxes(type="log", title_text="αℒ/ξ", tickvals=[500, 1000, 3000, 10000, 30000],
-                     ticktext=["500", "1000", "3000", "10 000", "30 000"])
+    fig.update_xaxes(type="log", title_text="αℒ/ξ", tickvals=[1000, 3000, 10000],
+                     ticktext=["1000", "3000", "10 000"])
     fig.update_yaxes(title_text="scaled energy width", rangemode="tozero")
     return _bundle_layout(fig, "Energy resolution of three optical sensors",
-                          width=560, height=430, legend_y=-0.24, bottom=120)
+                          width=430, height=400, legend_y=-0.24, bottom=125)
 
 
 def fig_d11_phononic_band_gap() -> go.Figure:
