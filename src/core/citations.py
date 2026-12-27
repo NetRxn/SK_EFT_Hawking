@@ -11796,7 +11796,7 @@ CITATION_REGISTRY = {
         'provides': [
             'Johnson NEP of a transition-edge sensor by source: 4 k_B T_bias I_0^2 R_bias (L-1)^2/L^2 '
             'for the bias resistor and 4 k_B T I_0^2 R (1 + 2 beta)/L^2 for the sensor, at low '
-            'frequency (Eqs. 41-43), attributed there to Irwin and Hilton.',
+            'frequency (Eqs. 41-42, attributed there to Irwin and Hilton; Eq. 43 defines the beta factor).',
         ],
         'notes': (
             'Read at the page (arXiv v1, pp. 26-27). D12 has no current dependence of R, so beta = 0. '

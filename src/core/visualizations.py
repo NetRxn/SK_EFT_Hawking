@@ -15105,7 +15105,7 @@ def fig_d12_etf_stability() -> go.Figure:
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
     fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.12, subplot_titles=(
         "(left) stability dichotomy  τ_eff = τ/(1+ℒ)",
-        "(right) Johnson noise by source: load |1 − ℒ|, detector 1"))
+        "(right) Johnson noise by source: load |1 − ℒ|, detector = 1"))
 
     stable = np.linspace(-0.94, 6.0, 400)
     unstable = np.linspace(-6.0, -1.06, 400)

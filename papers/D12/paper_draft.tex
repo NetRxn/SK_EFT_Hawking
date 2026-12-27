@@ -390,7 +390,8 @@ class-restricted form. In the power domain the sign does drop out, but $c = 0$ d
 stability dichotomy \thm{etf\_stable\_iff}. On the unstable branch it is \emph{negative}; reading it
 through an absolute value inverts the physics. Right: the ratio of the true input-referred Johnson
 noise-equivalent power to the feedback-unaware one, for each of the two resistances in the bias
-circuit. The detector's own noise has ratio exactly one at every loop gain (dotted). The noise of a
+circuit. The detector's own noise has ratio exactly one wherever both are defined
+($\mathcal{L} \neq 0, -1$; dotted). The noise of a
 series load resistor has ratio $|1-\mathcal{L}|$ (solid), which is an equality rather than a
 direction (the feedback-unaware budget \emph{overstates} that channel on $0 < \mathcal{L} < 2$) and which is
 stability-blind.}
@@ -443,8 +444,9 @@ For Johnson noise the two resistances of the bias circuit must be kept apart. Th
 resistance $R$ sits on the thermal island; a series load resistance $R_L$ does not.
 \thm{johnsonCurrentPSD\_eq\_johnsonNyquist} is a genuine fluctuation--dissipation citation at the
 detector's electrical conductance, and \thm{SolvesCoupledNoiseBalance} writes the linearized circuit
-and heat equations once, with a fluctuating voltage $v$ in the detector, a fluctuating voltage $v_L$
-in the load, and a signal power $p$. With $I_0 = V/R$ the bias current,
+and heat equations once, in the low-frequency limit $\omega\tau \ll 1$ where the heat capacity drops
+out, with a fluctuating voltage $v$ in the detector, a fluctuating voltage $v_L$ in the load, and a
+signal power $p$. With $V$ the bias voltage across the detector and $I_0 = V/R$ the bias current,
 \thm{coupledNoiseBalance\_current} gives the current response
 \begin{equation}
 \bigl[R(1+\mathcal{L}) + R_L(1-\mathcal{L})\bigr]\,\delta I
@@ -464,8 +466,8 @@ bolometer and parasitic Johnson noise in~\cite{deHaan2025}.
 
 The signal and both noise sources share the bracket in Eq.~(\ref{eq:coupled-noise}), so it cancels
 when noise is referred to the input (\thm{coupledNoiseBalance\_inputReferred}). Against a
-feedback-unaware budget, which divides each source's current noise by the responsivity without
-feedback, the results are
+feedback-unaware budget, which divides each source's current noise, computed without feedback, by
+the responsivity without feedback, the results are
 \begin{equation}
 \mathrm{NEP}_J = \mathrm{NEP}_J^{\rm naive},
 \qquad
@@ -477,9 +479,10 @@ $1+\mathcal{L}\neq 0$). The detector's own noise needs no correction: feedback s
 and the signal current by the same factor. In absolute terms
 $\mathrm{NEP}_J^2 = 4k_BT\,(V^2/R)/\mathcal{L}^2$ (\thm{johnsonNEP\_sq\_eq}), which vanishes as the
 loop gain grows at fixed bias (\thm{johnsonNEP\_sq\_tendsto\_zero}), whereas the load contribution
+$\mathrm{NEP}_L^2 = 4k_BT_L R_L I_0^2\,(1-\mathcal{L})^2/\mathcal{L}^2$ (\thm{loadJohnsonNEP\_sq\_eq})
 tends to $4k_BT_L R_L I_0^2$ (\thm{loadJohnsonNEP\_sq\_tendsto}), with $T_L$ the load temperature.
 Strong feedback therefore removes the detector's Johnson noise from the budget and leaves the load's.
-Both expressions agree with the low-frequency forms collected in~\cite{DeLucia2024} when the detector
+Both finite-$\mathcal{L}$ expressions agree with the low-frequency forms collected in~\cite{DeLucia2024} when the detector
 resistance depends on temperature alone, as it does here.
 
 Three features of the load factor are easy to get wrong. It is an \emph{equality}, not a direction:
@@ -668,7 +671,7 @@ Section~\ref{sec:poisson}: three phases in one inequality.
 
 A load resistor adds a third channel. \thm{bolometer\_load\_error\_floor} carries
 $\mathrm{NEP}_L^2$ into the same inequality, and \thm{detector\_chain\_load\_ceiling} turns the
-result into a ceiling on assignment fidelity.
+result into a ceiling on assignment fidelity; we give no separate numerical witness for it.
 
 \paragraph{Which way the attribution moves the floor.} Giving the detector's own Johnson noise the
 load factor $|1-\mathcal{L}|$ misplaces the two-channel floor, and the direction depends on the loop
@@ -678,7 +681,8 @@ correct floor is lower and the fidelity ceiling is higher
 low, so the correct floor is higher and the ceiling is lower
 (\thm{loadTransfer\_misassigned\_floor\_lt\_iff}). Both statements are equivalences, for a
 detector with positive Johnson noise and a template of positive energy, and the two assignments agree
-at $\mathcal{L} = 2$. The phonon-only floor below contains no Johnson term and is the same under either
+at $\mathcal{L} = 2$. For $\mathcal{L} < -1$ the comparison is algebraic only, since by
+\thm{etf\_stable\_iff} no such bias point is stable. The phonon-only floor below contains no Johnson term and is the same under either
 assignment.
 
 Two structural results generalize the composed floor. \thm{phonon\_floor\_of\_psd\_ge} is channel-agnostic: any
@@ -862,7 +866,8 @@ small-parasitic limits stated after its Eqs.~(9) and~(10).)}
 
 \bibitem{DeLucia2024} M.~De~Lucia, P.~Dal~Bo, E.~Di~Giorgi, T.~Lari, C.~Puglia and F.~Paolucci,
 \emph{Transition Edge Sensors: Physics and Applications}, Instruments (2024). arXiv:2411.01968.
-\emph{(Cited for its Eqs.~(41)--(43), which it attributes to Ref.~\cite{IrwinHilton2005}.)}
+\emph{(Cited for its Eqs.~(41) and~(42), which it attributes to Ref.~\cite{IrwinHilton2005}, and for the
+factor in its Eq.~(43).)}
 
 \bibitem{BlochSiegert1940} F.~Bloch and A.~Siegert, \emph{Magnetic Resonance for Nonrotating
 Fields}, Phys. Rev. \textbf{57}, 522 (1940). DOI:10.1103/PhysRev.57.522.
