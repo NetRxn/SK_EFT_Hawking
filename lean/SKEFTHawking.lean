@@ -1824,6 +1824,7 @@ import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.DeSitterHorizonEntropy
 import SKEFTHawking.AlcockPaczynskiBound
 import SKEFTHawking.ADWEffectivePotential
+import SKEFTHawking.KineticTetradPotential
 import SKEFTHawking.ADWDoubledLogPotential
 import SKEFTHawking.VacuumMagnitudeRoutes
 import SKEFTHawking.GravitationalWaves
