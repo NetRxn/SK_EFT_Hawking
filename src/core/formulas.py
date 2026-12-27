@@ -7824,13 +7824,14 @@ def majorana_rung_z16_compatibility_index(n_nu_r):
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 5z Wave 4: Symmetric-Mass-Generation route to the Majorana rung
+# Phase 5z Wave 4: Symmetric gap of the right-handed neutrinos
 #                  (MajoranaRungSMG.lean)
 # ════════════════════════════════════════════════════════════════════
 # Symmetric gap of the right-handed neutrinos, anchored in Hasenfratz-Witzel
-# SU(3) N_f=8 lattice SMG evidence (arXiv:2412.10322 + 2511.22678). SMG gaps fermions without breaking the symmetry, so the
-# gap is not a Majorana mass (LeptonNumberPairing). Substrate-specific c_SMG
-# closed form is OPEN-W4-1 (Lit-Search/Tasks/Phase5z_W4_smg_substrate_phase_diagram.md).
+# SU(3) N_f=8 lattice SMG evidence (arXiv:2412.10322 + 2511.22678). SMG gaps
+# fermions without breaking the symmetry, so the gap is not a Majorana mass
+# (LeptonNumberPairing). The substrate-specific c_SMG closed form is OPEN-W4-1
+# (Lit-Search/Tasks/Phase5z_W4_smg_substrate_phase_diagram.md).
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7880,7 +7881,7 @@ def smg_gap_substrate(lambda_uv_gev, c_smg=1.0e-7):
     return c_smg * lambda_uv_gev
 
 
-def m_r_smg_from_gap(lambda_smg_gev, c_i=1.0):
+def symmetric_gap_from_smg(lambda_smg_gev, c_i=1.0):
     """Symmetric gap of one generation of right-handed neutrinos.
 
         gap_i = c_i · Λ_SMG,    c_i ∈ (0, 1]
