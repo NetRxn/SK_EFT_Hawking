@@ -1,1016 +1,875 @@
 \documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{hyperref}
-\usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{listings}
+\usepackage{graphicx}
 \usepackage{array}
 \usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
 
-\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single}
-
-%% Bundle target: I2 (tier 3, journal JOSS | CPC)
-%% Schema: docs/BUNDLE_DIRECTORY_SCHEMA.md
-%% Source manifest: papers/I2/source_manifest.md (sourceless from
-%%   PAPER_DRAFT_MAPPING.md per Phase 7a sub-wave 7a.3)
-%% Append log: papers/I2/append_log.json
-%% Change log: papers/I2/change_log.md
-%% This bundle is fresh-authored from Lean-module substrate (Phase 5c
-%% VerifiedJackknife + Phase 5o Wave 4 lean-tensor-categories library
-%% extraction + Phase 5o Wave 5 Mathlib upstream coordination).
 \input{../../docs/counts.tex}
 
-\title{Verified Statistical Estimators and a Modular-Tensor-Category
-Library for Lean~4: Software Infrastructure for Computational
-Physics, with Formalizations of Quantum Groups, Hopf Algebras, and
-Decidable Algebraic Number Fields}
+% Allow long Lean identifiers to break after an underscore.
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\emergencystretch=2.5em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\slt}{\mathfrak{sl}_2}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\T}{\mathsf{T}}
+
+\title{Modular data of $\SU(2)_k$ at every level in Lean~4}
 
 \author{John Roehm}
-\date{Draft: Phase 7a, May 2026}
+\date{Draft, December 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-We describe two pieces of formally verified Lean~4 software
-infrastructure developed for the SK--EFT Hawking research program
-and released for general reuse.
-\textbf{(1) VerifiedJackknife}: formally verified jackknife
-and integrated-autocorrelation estimators, including the
-jackknife-variance-non-negative theorem,
-the autocovariance non-negativity bound, and the integrated
-autocorrelation lower bound $\tau_{\mathrm{int}} \geq 1/2$ for
-non-negatively correlated data. The estimators are implemented
-purely as deterministic functions on finite samples, using neither
-probability theory nor measure theory, with proofs that exercise
-only finite-arithmetic Lean tactics. \textbf{(2)
-\texttt{lean-tensor-categories}}: a 27-module library
-(1233 declarations across theorems, definitions,
-structures, classes, and inductives) covering the categorical
-hierarchy
-(Pivotal $\to$ Spherical $\to$ Balanced $\to$ Ribbon $\to$
-Semisimple $\to$ Fusion $\to$ Modular), Hopf-algebra extensions
-(Quasitriangular bialgebras, Ribbon Hopf algebras, the standard
-quantum groups $U_q(\mathfrak{sl}_2)$, $U_q(\widehat{\mathfrak{sl}}_2)$,
-$U_q(\mathfrak{sl}_3)$), nine decidable algebraic number fields
-(including $\mathbb{Q}(\sqrt{2})$, $\mathbb{Q}(\sqrt{5})$,
-$\mathbb{Q}(\zeta_5)$, $\mathbb{Q}(\zeta_{16})$ and a
-\texttt{ComputableAdjoinRoot}-style bridge to Mathlib's abstract
-\texttt{AdjoinRoot} planned for atomic upstream PR), and concrete
-modular-tensor-category instances ($\mathrm{SU}(2)_k$ fusion at
-$k=1{\ldots}5$, $\mathrm{SU}(3)_k$ at $k=1, 2$, the Ising MTC, and
-the Fibonacci MTC).
-The library formalizes a non-trivial Hopf algebra ($U_q(\mathfrak{sl}_2)$,
-together with its affine variant $U_q(\widehat{\mathfrak{sl}}_2)$
-and the rank-2 case $U_q(\mathfrak{sl}_3)$),
-a ribbon category and modular tensor category as typeclasses, a
-fusion-category instance derived from a quantum group ($\mathrm{SU}(2)_k$
-fusion at $k=1,\ldots,5$), and a decidable algebraic-number-field bridge
-supporting both $\sqrt{n}$ extensions and the cyclotomic ring
-$\mathbb{Z}[\zeta_n]$ in the same library with composable decidable
-equality.
-We document the architecture, the design choices that make the
-library reusable outside SK--EFT Hawking, the upstream-coordination
-plan with Mathlib's maintainer community, and the interfaces by
-which downstream Lean projects in topological quantum computation,
-analog-gravity verification, lattice statistics, and emergent-MTC
-black-hole-entropy formalization can adopt it without rebuilding
-the substrate from scratch. The library is released under
-Apache~2.0; the upstream-PR cycle is scoped for an explicit
-AI-tool-assistance disclosure protocol (the R1/R2/R3 gate framework
-of Section~\ref{sec:upstream}).
+We prove in Lean~4, for every natural number $k$, that the matrix
+$S_{ij}=\sqrt{2/(k+2)}\,\sin\bigl((i+1)(j+1)\pi/(k+2)\bigr)$ is real,
+symmetric and orthogonal, that the Verlinde formula applied to it returns the
+truncated Clebsch--Gordan rule, and that with the twists
+$\theta_j=\exp\bigl(2\pi i\,j(j+2)/(4(k+2))\bigr)$ it satisfies
+$(ST)^3=e^{2\pi i c/8}S^2$ with $c=3k/(k+2)$. The last statement rests on a
+Lean proof of the even quadratic Gauss sum
+$\sum_{r=0}^{M-1}e^{\pi i r^2/M}=e^{\pi i/4}\sqrt M$, obtained from the Jacobi
+theta function at the cusp $1/M$. We give the proofs in outline. The theorems
+concern numerical modular data: they verify necessary conditions on the
+modular data of a self-dual modular category, and no category is constructed.
+We also show how much these conditions leave open. With the Ising $S$ matrix
+they are satisfied at every rational central charge, while categories realize
+only the eight classes $c=\nu/2$ modulo $8$ with $\nu$ odd. Ising and
+$\SU(2)_2$ have the same $S$ matrix, dimensions and fusion rule, and are
+separated by one twist and by $c$. For the Ising and Fibonacci models we
+verify in addition the pentagon and hexagon equations in exact arithmetic. We
+state for each part what is proved and which proofs rely on compiled
+evaluation in addition to the Lean kernel.
 \end{abstract}
 
-%% ─────────────────────────────────────────────────────────────────
-%% §1 Introduction
 %% ─────────────────────────────────────────────────────────────────
 
 \section{Introduction}
 \label{sec:intro}
 
-Formally verified mathematical infrastructure for computational
-physics is sparse. Lattice Monte Carlo codes have been published for
-forty years; their statistical estimators (jackknife, bootstrap,
-integrated autocorrelation time) appear in textbooks and
-review-paper appendices, but the proof-assistant ecosystem (Mathlib,
-Coq/Rocq, Isabelle, Agda) has not, as of our 2026 prior-art sweep,
-shipped formalized counterparts at the same scope. The categorical
-infrastructure for topological quantum computation
-(modular tensor categories, fusion categories, ribbon categories,
-quantum groups, $S$- and $T$-matrices, Verlinde formulas) has been
-the subject of a thirty-year mathematical literature anchored on
-Bakalov--Kirillov~\cite{bakalov2001},
-Turaev~\cite{turaev2010}, EGNO~\cite{egno2015}, and
-Kassel~\cite{kassel1995}; here too the formalization has lagged
-the mathematical maturity, in part because
-the immediate audience for the formalization (formal-verification
-researchers) and the immediate audience for the mathematical content
-(topological-QFT physicists, computational-condensed-matter theorists)
-do not currently overlap.
+A modular tensor category determines a pair of finite matrices, $S$ and $T$,
+and a table of fusion coefficients. The three are tied together by a short
+list of identities: orthogonality of $S$, the Verlinde
+formula~\cite{Verlinde1988}, and the relations of the modular
+group~\cite{bakalov2001,turaev2010}. The identities are what a physicist uses
+when computing with anyons~\cite{Kitaev2006,Nayak2008}, and for a given model
+they are finite statements about algebraic numbers. For the family
+$\SU(2)_k$ they contain a free parameter, so that a check at any number of
+levels leaves infinitely many open. This paper proves them for all levels at
+once, in Lean~4~\cite{lean4} on top of Mathlib~\cite{mathlib4}.
 
-The SK--EFT Hawking research program (a multi-paper line on
-substrate-emergent fluid-based approaches to fundamental physics)
-required both bodies of infrastructure. The verified statistical
-estimators were necessary to ground the program's lattice-Monte-Carlo
-predictions: an illustrative claim of the form ``the integrated
-autocorrelation time at this lattice spacing is
-$\tau_{\mathrm{int}} = 17.4 \pm 0.3$'' (a worked-example value, not
-a measured one in this paper) required a formal handle on what
-$\tau_{\mathrm{int}}$ \emph{is} as a deterministic function of a
-finite sample. The categorical
-infrastructure was necessary for the program's
-topological-quantum-computation papers: claims of the form ``the
-$\mathrm{SU}(2)_k$ fusion category at $k=4$ is modular and admits
-the Verlinde formula'' required formal definitions of all four
-adjectives (modular, fusion, $\mathrm{SU}(2)_k$, Verlinde) and
-formal proofs of all the conditional statements those definitions
-imply.
+Section~\ref{sec:su2k} states the theorems and Section~\ref{sec:proofs} gives
+their proofs in outline, following the Lean text. Two steps carry the weight.
+The Verlinde formula reduces to a telescoping sum of cosines in which the
+truncation of the fusion rule at $m=2k-i-j$ is absorbed by the periodicity of
+the cosine. The modular relation reduces to one quadratic Gauss sum, whose
+argument produces the central charge.
 
-This paper documents the resulting two pieces of software. The
-intended audience splits in two halves. The first half is the
-applied-physics audience: theorists who need verified
-infrastructure for their own lattice-statistics work or
-topological-QFT formalization, who want to know whether what we
-have ships, what its scope is, what it costs to adopt, and where
-its boundaries are. The second half is the formal-verification
-audience: researchers in proof-assistant mathematical libraries
-(Mathlib, Coq's \texttt{Math-Components}, Isabelle/AFP) who care
-about the upstream-PR strategy, the AI-tool-assistance disclosure
-protocol the project operates under, and the engineering decisions
-(module organization, decidability through computability, vendored
-vs. upstreamed dependency boundaries) that distinguish reusable
-infrastructure from project-internal substrate.
-
-Section~\ref{sec:jackknife} describes \texttt{VerifiedJackknife}.
-Sections~\ref{sec:categorical}--\ref{sec:instances} describe
-\texttt{lean-tensor-categories}: the categorical hierarchy
-(Section~\ref{sec:categorical}), Hopf-algebra extensions
-(Section~\ref{sec:hopf}), decidable algebraic number fields
-(Section~\ref{sec:numberfields}), and concrete modular-tensor-category
-instances (Section~\ref{sec:instances}).
-Section~\ref{sec:upstream} describes the Mathlib upstream
-coordination plan, the AI-tool-assistance disclosure protocol, and
-the atomic-PR sequencing.
-Section~\ref{sec:reusability} describes downstream applications.
-Section~\ref{sec:discussion} closes with a discussion of related work,
-limitations, and future extensions.
+Section~\ref{sec:data} collects the identities in a Lean structure,
+\texttt{SelfDualModularData}, with a term for every $k$ and terms for Ising
+and Fibonacci. Section~\ref{sec:undetermined} asks what the identities do not
+determine. They admit a
+term with the Ising $S$ matrix at every rational central charge, and they
+hold for Ising and for $\SU(2)_2$ with the same $S$ and different twists.
+Section~\ref{sec:anyons} descends one level, to the $F$ and $R$ symbols of
+Ising and Fibonacci, and verifies their pentagon and hexagon equations.
+Section~\ref{sec:trust} states what the proofs depend on.
+Section~\ref{sec:discussion} discusses scope and related work.
 
 %% ─────────────────────────────────────────────────────────────────
-%% §2 VerifiedJackknife
-%% ─────────────────────────────────────────────────────────────────
 
-\section{Verified Statistical Estimators: \texttt{VerifiedJackknife}}
-\label{sec:jackknife}
-
-The \texttt{VerifiedJackknife} module
-(\texttt{lean/SKEFTHawking/VerifiedJackknife.lean}) implements
-seven definitions and four theorems covering the jackknife variance
-estimator (Efron~\cite{efron1982}) and the
-integrated-autocorrelation-time estimator with the
-Madras--Sokal--Wolff window prescription
-(Wolff~\cite{wolff2004}), the two estimators that dominate
-practical lattice-Monte-Carlo error analysis.
+\section{\texorpdfstring{$\SU(2)_k$ modular data at every level}{SU(2)k modular data at every level}}
+\label{sec:su2k}
 
 \subsection{Definitions}
 
-The seven definitions are deliberately purely arithmetic:
-
-\begin{itemize}
-\item \texttt{sampleMean (n : $\mathbb{N}$) (x : Fin n $\to$
-$\mathbb{R}$)}: the sample mean
-$\bar{x} = \frac{1}{n} \sum_i x_i$.
-\item \texttt{deleteOneSum}: the delete-one partial sum used by
-the jackknife.
-\item \texttt{jackknifeMeanStat}: the jackknife pseudovalue
-mean.
-\item \texttt{jackknifeVariance}: the jackknife variance
-estimator
-$\sigma^2_{\mathrm{JK}} = \frac{n-1}{n} \sum_i (\theta_i - \bar{\theta})^2$
-with the textbook bias-correction factor.
-\item \texttt{autocovariance (n : $\mathbb{N}$) (x : Fin n $\to$
-$\mathbb{R}$) (t : $\mathbb{N}$) (ht : t < n)}:
-the unnormalized autocovariance
-$C(t) = \sum_i (x_i - \bar{x})(x_{i+t} - \bar{x})$.
-\item \texttt{intAutocorrTime (n : $\mathbb{N}$) (x : Fin n $\to$
-$\mathbb{R}$) (W : $\mathbb{N}$) (hW : W + 1 < n)}:
-the integrated autocorrelation time with finite window $W$.
-\item \texttt{effectiveSampleSize}: the effective sample size
-$N_{\mathrm{eff}} = N / (2 \tau_{\mathrm{int}})$.
-\end{itemize}
-
-The library uses Lean's natural-number boundedness type
-\texttt{Fin n} rather than a separate \texttt{Vector n} or
-indexed-list machinery. The trade-off is intentional: the boundedness
-proofs that arise during induction collapse into automation
-(\texttt{omega}, \texttt{linarith}) when the index type is
-\texttt{Fin}, while a separate \texttt{Vector} type would require
-manual length-tracking lemmas. The downside is that \texttt{Fin}
-arithmetic is slightly less ergonomic for lattice-style traversal;
-a planned \texttt{VerifiedJackknife.Helpers} sub-module is
-intended to expose convenience wrappers for the common patterns
-(future extension, not currently shipped).
+Fix a natural number $k$ and label the simple objects by
+$i\in\{0,1,\ldots,k\}$, twice the spin. In Lean the labels form the type
+\texttt{Fin (k + 1)}. The fusion rule \texttt{su2kFusion} is the truncated
+Clebsch--Gordan rule in this labelling,
+\begin{equation}
+N_{ij}^{m}=
+\begin{cases}
+1 & \text{if } |i-j|\le m\le \min(i+j,\,2k-i-j)
+\text{ and } i+j+m \text{ is even,}\\
+0 & \text{otherwise.}
+\end{cases}
+\label{eq:fusion}
+\end{equation}
+It is defined by this case distinction on natural numbers. The $S$ matrix and
+the twists are
+\begin{equation}
+S_{ij}=\sqrt{\tfrac{2}{k+2}}\;\sin\frac{(i+1)(j+1)\pi}{k+2},
+\qquad
+\theta_j=\exp\!\Bigl(2\pi i\,\frac{j(j+2)}{4(k+2)}\Bigr).
+\label{eq:ST}
+\end{equation}
+The matrix $S$ is the one by which $\tau\mapsto-1/\tau$ acts on the level-$k$
+characters of affine $\slt$, computed by Kac and
+Peterson~\cite{KacPeterson1984}, and the pair is the standard data of the
+$\SU(2)_k$ Wess--Zumino--Witten model~\cite{diFrancesco1997}. In Lean they
+are \texttt{sineS} and \texttt{su2kTheta} in the module
+\texttt{SU2kSineSMatrix}, defined by the formulas \eqref{eq:ST}. The
+characters themselves are not formalized.
 
 \subsection{Theorems}
 
-The four theorems are:
+\begin{theorem}[Orthogonality and Verlinde formula, every $k$]
+\label{thm:verlinde}
+For every natural number $k$ and all labels $i,j,m$, the matrix $S$ of
+\eqref{eq:ST} is symmetric, $S_{0l}>0$ for all $l$, $SS^{\T}=1$, and
+\begin{equation}
+\sum_{l=0}^{k}\frac{S_{il}S_{jl}S_{ml}}{S_{0l}}=N_{ij}^{m},
+\label{eq:verlinde}
+\end{equation}
+with $N_{ij}^{m}$ the rule \eqref{eq:fusion}.
+\end{theorem}
 
-\begin{enumerate}
-\item \textbf{\texttt{jackknifeVariance\_nonneg}}
-(\texttt{VerifiedJackknife.lean} lines~50--58). The jackknife
-variance is non-negative for sample size $n \geq 1$.
+The rule \eqref{eq:fusion} is given by inequalities, and its associativity is
+not visible from them. It follows from the theorem.
+
+\begin{corollary}[Associativity, every $k$]
+\label{cor:assoc}
+$\sum_m N_{ij}^{m}N_{mp}^{n}=\sum_m N_{jp}^{m}N_{im}^{n}$ for all labels
+$i,j,p,n$.
+\end{corollary}
+
+This is \texttt{su2kFusion\_assoc}. By \eqref{eq:verlinde} and orthogonality both
+sides equal $\sum_l S_{il}S_{jl}S_{pl}S_{nl}/S_{0l}^2$, which is symmetric in
+$i,j,p$.
+
+In Lean these are \texttt{sineS\_symm}, \texttt{sineS\_vacuum\_pos},
+\texttt{sineS\_mul\_transpose} and \texttt{sineS\_verlinde}. The right side
+of \eqref{eq:verlinde} is the natural number defined by \eqref{eq:fusion},
+cast to $\R$, so the theorem includes the integrality and non-negativity of
+the left side.
+
+\begin{theorem}[Modular relation, every $k$]
+\label{thm:modular}
+For every natural number $k$ and all labels $i,j$,
+\begin{equation}
+\theta_i\Bigl(\sum_{l=0}^{k}S_{il}\,\theta_l\,S_{lj}\Bigr)\theta_j
+=\exp\!\Bigl(\frac{2\pi i}{8}\cdot\frac{3k}{k+2}\Bigr)S_{ij}.
+\label{eq:modular}
+\end{equation}
+Consequently, with $T=\mathrm{diag}(\theta_0,\ldots,\theta_k)$,
+$(ST)^3=e^{2\pi i c/8}S^2$ for $c=3k/(k+2)$.
+\end{theorem}
+
+This is \texttt{sineS\_modular}. The matrix form follows by multiplying
+\eqref{eq:modular} by $S$ on the left (\texttt{rel\_of\_entries}). Here $T$ is
+the matrix of twists without the factor $e^{-2\pi i c/24}$, which is why the
+central charge appears in the relation.
+
+\begin{theorem}[Even quadratic Gauss sum]
+\label{thm:gauss}
+For every even natural number $M>0$,
+\begin{equation}
+\sum_{r=0}^{M-1}e^{\pi i r^2/M}=e^{\pi i/4}\sqrt{M}.
+\label{eq:gauss}
+\end{equation}
+\end{theorem}
+
+This is \texttt{gaussSum\_even} in the module
+\texttt{QuadraticGaussSumEven}, which imports only Mathlib. Figure~\ref{fig:gauss} shows the partial
+sums for one modulus.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/i2_fig1_gauss_partial_sums.png}
+\caption{Partial sums of \eqref{eq:gauss} for $M=60$. The path winds in towards the
+midpoint of the dashed segment and then unwinds to its end point
+$e^{\pi i/4}\sqrt{60}$. The
+modulus $\sqrt M$ is elementary. The phase, which fixes the central charge
+modulo $8$, is the harder part.}
+\label{fig:gauss}
+\end{figure}
+
+\subsection{\texorpdfstring{Explicit matrices at $k=1,\ldots,5$}{Explicit matrices at k = 1 to 5}}
+\label{sec:explicit}
+
+Calculations at a fixed level usually start from explicit algebraic entries.
+The module \texttt{SU2kSMatrix} defines such matrices for $k=1,\ldots,5$, in
+square roots for $k\le 4$ and in $c_7=2\cos(\pi/7)$ for $k=5$, where
+$c_7^3=c_7^2+2c_7-1$ is proved from the multiple-angle identities
+(\texttt{c7\_cubed}). The module \texttt{SU2kSMatrixSine} proves that each
+explicit matrix equals the sine matrix in every entry
+(\texttt{S\_k1\_eq\_sine} through \texttt{S\_k5\_eq\_sine}), so the theorems
+above apply to them. Table~\ref{tab:levels} lists the data. 
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}ccll@{}}
+\toprule
+$k$ & $c$ & Quantum dimensions $d_i=S_{0i}/S_{00}$ & Field of the $d_i$\\
+\midrule
+$1$ & $1$ & $1,\,1$ & $\Q$\\
+$2$ & $3/2$ & $1,\,\sqrt2,\,1$ & $\Q(\sqrt2)$\\
+$3$ & $9/5$ & $1,\,\varphi,\,\varphi,\,1$ & $\Q(\sqrt5)$\\
+$4$ & $2$ & $1,\,\sqrt3,\,2,\,\sqrt3,\,1$ & $\Q(\sqrt3)$\\
+$5$ & $15/7$ & $1,\,c_7,\,c_7^2-1,\,c_7^2-1,\,c_7,\,1$ & $\Q(c_7)$\\
+\bottomrule
+\end{tabular}
+\caption{$\SU(2)_k$ data at the levels with explicit matrices, with
+$\varphi=(1+\sqrt5)/2$ and $c_7=2\cos(\pi/7)$. The central charges are
+\texttt{su2k\_central\_charges}, and the dimensions are the $d$ fields of
+\texttt{su2k1Modular} through \texttt{su2k5Modular}. The last column names the
+real field generated by the dimensions. The Lean statements are over $\R$ and
+$\C$.}
+\label{tab:levels}
+\end{table}
+
+%% ─────────────────────────────────────────────────────────────────
+
+\section{Proofs}
+\label{sec:proofs}
+
+Write $N=k+2$, and for labels $i,j$ put $a=i+1$, $b=j+1$. For $m\in\mathbb{Z}$
+let $\chi_m(r)=e^{\pi i m r/N}$, a character of $\mathbb{Z}/2N$ in $r$. All
+sums over labels are first turned into sums over the full period
+$0\le r<2N$.
+
+\begin{lemma}[\texttt{sum\_fold}, \texttt{two\_sum}]
+\label{lem:fold}
+Let $W$ be a function on $\{0,\ldots,2N\}$ with $W(2N-r)=W(r)$. Then
+\begin{equation}
+\sum_{l=0}^{k}W(l+1)\,\sin\frac{a(l+1)\pi}{N}\,\sin\frac{b(l+1)\pi}{N}
+=\frac18\sum_{r=0}^{2N-1}W(r)\bigl(\chi_{a-b}+\chi_{b-a}-\chi_{a+b}-\chi_{-a-b}\bigr)(r).
+\label{eq:fold}
+\end{equation}
+\end{lemma}
+
+The summand on the left vanishes at $r=0$ and $r=N$ and is invariant under
+$r\mapsto 2N-r$, so the sum over $1\le r\le N-1$ is half of the sum over a
+period. The rest is the product formula for sines.
+
+\subsection{Orthogonality}
+
+Take $W=1$ in \eqref{eq:fold}. The sum $\sum_{r<2N}\chi_m(r)$ is $2N$ when
+$2N$ divides $m$ and zero otherwise (\texttt{sum\_ch}). Since
+$2\le a+b\le 2N-2$ and $|a-b|<2N$, the characters $\chi_{\pm(a+b)}$ contribute
+nothing, and $\chi_{\pm(a-b)}$ contribute only when $a=b$. The right side of
+\eqref{eq:fold} is therefore $\frac{N}{2}\delta_{ij}$, and multiplication by
+$2/N$ gives $SS^{\T}=1$.
+
+\subsection{The Verlinde formula}
+
+The formula is a consequence of orthogonality and of the statement that the
+normalized columns of $S$ are characters of the fusion rule.
+
+\begin{proposition}[\texttt{sineS\_character}]
+For all labels $i,j,l$,
+\begin{equation}
+S_{il}S_{jl}=S_{0l}\sum_{p=0}^{k}N_{ij}^{p}\,S_{pl}.
+\label{eq:character}
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Put $x=(l+1)\pi/N$. After removing the common factor $2/N$ the claim is
+\begin{equation}
+\sin(ax)\sin(bx)=\sum_{p}N_{ij}^{p}\,\sin(x)\sin((p+1)x),
+\label{eq:sinfusion}
+\end{equation}
+which is \texttt{sin\_fusion}. With $g(t)=\frac12\cos(tx)$ one has
+$\sin(x)\sin((p+1)x)=g(p)-g(p+2)$. By \eqref{eq:fusion} the index $p$ runs
+over $\mathrm{lo},\mathrm{lo}+2,\ldots,\mathrm{hi}$ with
+$\mathrm{lo}=|i-j|$ and $\mathrm{hi}=\min(i+j,2k-i-j)$. The sum telescopes to
+$g(\mathrm{lo})-g(\mathrm{hi}+2)$. There are two cases.
+
+If $\mathrm{hi}=i+j$, then $\mathrm{hi}+2=a+b$, and
+$\frac12\cos((a-b)x)-\frac12\cos((a+b)x)$ is the left side of
+\eqref{eq:sinfusion}.
+
+If $\mathrm{hi}=2k-i-j$, the fusion rule is truncated, and
+$\mathrm{hi}+2=2N-(a+b)$. Because $x$ is a multiple of $\pi/N$, the number
+$2Nx$ is a multiple of $2\pi$, so
+$g(2N-(a+b))=g(a+b)$ and the value is the same as in the first case.
+\end{proof}
+
+The truncation of the fusion rule is thus the reflection $t\mapsto2N-t$ of
+the cosine at the points $x=(l+1)\pi/N$. For the Verlinde formula, divide
+\eqref{eq:character} by $S_{0l}>0$, multiply by $S_{ml}$, sum over $l$, and
+exchange the two sums. Orthogonality leaves
+\begin{equation}
+\sum_{l}\frac{S_{il}S_{jl}S_{ml}}{S_{0l}}
+=\sum_{p}N_{ij}^{p}\sum_{l}S_{pl}S_{ml}=N_{ij}^{m}.
+\end{equation}
+
+\subsection{The Gauss sum}
+
+Let $\vartheta(\tau)=\sum_{n\in\mathbb{Z}}e^{\pi i n^2\tau}$ for
+$\mathrm{Im}\,\tau>0$. Mathlib provides the transformation law
+$\vartheta(\tau)=(-i\tau)^{-1/2}\vartheta(-1/\tau)$. We compute
+\begin{equation}
+L=\lim_{\varepsilon\to0^+}\sqrt{\varepsilon}\,M\,
+\vartheta\Bigl(\frac1M+i\varepsilon\Bigr)
+\label{eq:limit}
+\end{equation}
+in two ways.
+
+\emph{First evaluation: residue classes.} Write $n=qM+r$ with $0\le r<M$.
+Then $n^2/M=q^2M+2qr+r^2/M$, and because $M$ is even the first two terms
+contribute an even integer. Hence (\texttt{jacobiTheta\_near\_cusp})
+\begin{equation}
+\vartheta\Bigl(\frac1M+i\varepsilon\Bigr)=\sum_{r=0}^{M-1}e^{\pi i r^2/M}\,
+K_{r/M}(\varepsilon M^2),\qquad
+K_\alpha(y)=\sum_{q\in\mathbb{Z}}e^{-\pi(q+\alpha)^2y}.
+\end{equation}
+The function $K_\alpha$ is Mathlib's \texttt{evenKernel}. It satisfies the
+functional equation
 \[
-n \geq 1 \implies \sigma^2_{\mathrm{JK}}(n, \theta) \geq 0.
+K_\alpha(y)=y^{-1/2}\sum_{q\in\mathbb{Z}}e^{2\pi i q\alpha}e^{-\pi q^2/y},
 \]
-The proof factors $\sigma^2_{\mathrm{JK}}$ into the prefactor
-$(n-1)/n$ (non-negative for $n \geq 1$ by \texttt{linarith}) and
-the sum of squared deviations (non-negative by
-\texttt{Finset.sum\_nonneg} applied pointwise to
-\texttt{sq\_nonneg}). The statement is non-trivial in the sense
-that the pseudovalue construction
-$\theta_i = n \bar{x} - (n-1) \bar{x}_{(i)}$ has a sign-flip
-asymmetry between the leave-one-out and the resampled-mean parts;
-without the formal pipeline an off-by-one error in the prefactor
-is not caught structurally, only by a numerical regression test
-on a sample known to produce a small variance. The library
-includes such a numerical test for redundancy
-(\texttt{tests/test\_verified\_statistics.py}).
+and the sum on the right tends to $1$ as $y\to0^+$, by an exponential bound that Mathlib
+provides. So $\sqrt\varepsilon\,M\,K_{r/M}(\varepsilon M^2)\to1$
+for each of the finitely many $r$, and $L$ is the left side of
+\eqref{eq:gauss}.
 
-\item \textbf{\texttt{autocovariance\_zero\_nonneg}}
-(\texttt{VerifiedJackknife.lean} lines~82--86). The autocovariance
-at lag zero is non-negative:
-$C(0) = \sum_i (x_i - \bar{x})^2 \geq 0$.
+\emph{Second evaluation: the modular group.} Put
+$\tau=\frac1M+i\varepsilon$, $w=(1+iM\varepsilon)^{-1}$ and
+$\delta=iM^2\varepsilon w$. Then
+\begin{equation}
+-\frac1\tau=-M+\delta,\qquad
+-\frac1\delta=-\frac1M+\frac{i}{M^2\varepsilon}.
+\end{equation}
+For even $M$ one has $\vartheta(\delta-M)=\vartheta(\delta)$
+(\texttt{jacobiTheta\_sub\_even}). Applying the transformation law to $\tau$,
+then this periodicity, then the transformation law to $\delta$, and using
+$(-i\delta)^{1/2}=\sqrt\varepsilon\,M\,w^{1/2}$, we get
+\begin{equation}
+\sqrt\varepsilon\,M\,\vartheta(\tau)=(-i\tau)^{-1/2}\,w^{-1/2}\,
+\vartheta\Bigl(-\frac1M+\frac{i}{M^2\varepsilon}\Bigr).
+\end{equation}
+As $\varepsilon\to0^+$ the argument of the last factor goes to $i\infty$,
+where $\vartheta\to1$, and $w\to1$. Therefore
+$L=(-i/M)^{-1/2}=e^{\pi i/4}\sqrt M$. Limits are unique, which proves
+\eqref{eq:gauss}. The square roots are principal branches, and the
+factorization of $(-i\delta)^{1/2}$ is valid because $\sqrt\varepsilon\,M>0$.
 
-\item \textbf{\texttt{intAutocorrTime\_uncorrelated}}
-(\texttt{VerifiedJackknife.lean} lines~109--114). For uncorrelated
-data ($C(t) = 0$ for $t > 0$),
-$\tau_{\mathrm{int}}(W) = 1/2$ exactly for any window $W$ with
-$W + 1 < n$. This is
-the theoretical minimum; deviations above it are the diagnostic
-that motivates the integrated-autocorrelation-time analysis in the
-first place.
+\subsection{The modular relation}
 
-\item \textbf{\texttt{intAutocorrTime\_ge\_half}}
-(\texttt{VerifiedJackknife.lean} lines~119--124). For data with
-non-negative autocovariance at every lag and $C(0) > 0$,
-$\tau_{\mathrm{int}}(W) \geq 1/2$ for every window $W < n - 1$.
-The lower bound is the formal counterpart of the standard
-``$N_{\mathrm{eff}} \leq N$'' identity in lattice-Monte-Carlo
-analysis: positive autocorrelation cannot reduce the variance
-below the uncorrelated case.
-\end{enumerate}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.85\linewidth]{figures/i2_fig4_jackknife_dependencies.png}
-\caption{\texttt{VerifiedJackknife} theorem dependency graph. The four
-project theorems
-(\texttt{jackknifeVariance\_nonneg},
-\texttt{autocovariance\_zero\_nonneg},
-\texttt{intAutocorrTime\_uncorrelated},
-\texttt{intAutocorrTime\_ge\_half}; amber) reduce to a small set of
-elementary Mathlib lemmas (\texttt{mul\_nonneg},
-\texttt{Finset.sum\_nonneg}, \texttt{sq\_nonneg},
-\texttt{mul\_self\_nonneg}; steel blue) and one project definition
-(\texttt{autocovariance}; cool grey). Each project theorem has a
-corresponding test in \texttt{tests/test\_verified\_statistics.py}
-that exercises its numerical instantiation; the test names are
-listed in the prose (Section~\ref{sec:jackknife}) rather than
-overlaid on each node to keep the dependency graph readable.}
-\label{fig:i2-jackknife-deps}
-\end{figure}
-
-\subsection{What is \emph{not} formalized}
-
-The library is deliberately probability-theory-free. The estimators
-are functions of finite samples, not random variables. Statements
-of the form ``the jackknife variance is an unbiased estimator of
-the underlying population variance'' require a probability measure
-on the sample space and are not part of \texttt{VerifiedJackknife};
-they would belong to a future
-\texttt{Mathlib.Probability.Statistics} extension that does not yet
-exist at the relevant scope. The library's claim is that the
-estimators are deterministically what they are claimed to be
-(non-negative, ordered correctly, with the right textbook prefactors),
-not that they are unbiased estimators of population quantities
-the user did not ask the library to know about. This is the
-appropriate scope for formal infrastructure: ground the symbolic
-content; leave the inferential semantics to consumers who have a
-particular probability model in mind.
+Completing the square and shifting the summation variable modulo $2N$ turns
+Theorem~\ref{thm:gauss} at $M=2N$ into (\texttt{sum\_gw\_ch})
+\begin{equation}
+\sum_{r=0}^{2N-1}e^{\pi i r^2/(2N)}\,\chi_m(r)
+=e^{-\pi i m^2/(2N)}\,e^{\pi i/4}\sqrt{2N}\qquad(m\in\mathbb{Z}).
+\label{eq:shifted}
+\end{equation}
+The twists are
+$\theta_l=e^{-\pi i/(2N)}\,e^{\pi i(l+1)^2/(2N)}$, because
+$l(l+2)=(l+1)^2-1$. Apply \eqref{eq:fold} with $W(r)=e^{\pi i r^2/(2N)}$,
+which satisfies $W(2N-r)=W(r)$, and evaluate the four character sums by
+\eqref{eq:shifted} at $m=\pm(a-b)$ and $m=\pm(a+b)$. Since
+$(a\mp b)^2=a^2+b^2\mp2ab$,
+\begin{align}
+\sum_{l}S_{il}\,\theta_l\,S_{lj}
+&=\frac2N\,e^{-\pi i/(2N)}\cdot\frac{e^{\pi i/4}\sqrt{2N}}{4}\,
+e^{-\pi i(a^2+b^2)/(2N)}
+\bigl(e^{\pi i ab/N}-e^{-\pi i ab/N}\bigr)\notag\\
+&=e^{3\pi i/4}\,e^{-\pi i/(2N)}\,e^{-\pi i(a^2+b^2)/(2N)}\,S_{ij}.
+\end{align}
+The difference of exponentials has become the sine of $S_{ij}$. The
+product of the two outer twists is
+$\theta_i\theta_j=e^{-\pi i/N}e^{\pi i(a^2+b^2)/(2N)}$. Multiplying by it
+cancels the remaining dependence on $a$ and $b$ and leaves the constant
+\begin{equation}
+\exp\Bigl(\frac{3\pi i}{4}-\frac{3\pi i}{2N}\Bigr)
+=\exp\Bigl(\frac{2\pi i}{8}\cdot\frac{3(N-2)}{N}\Bigr),
+\end{equation}
+which is \eqref{eq:modular}. The central charge is assembled from the
+argument $\pi/4$ of the Gauss sum, the factor $i$ of the sine, and the three
+offsets $-\pi/(2N)$ of the twists.
 
 %% ─────────────────────────────────────────────────────────────────
-%% §3 Categorical hierarchy
-%% ─────────────────────────────────────────────────────────────────
 
-\section{Categorical Hierarchy:
-Pivotal $\to$ Spherical $\to$ Balanced $\to$ Ribbon $\to$ Fusion
-$\to$ Modular}
-\label{sec:categorical}
+\section{Self-dual modular data as a Lean structure}
+\label{sec:data}
 
-The four files of the categorical core are
-\texttt{KLinearCategory.lean} (40 declarations),
-\texttt{FusionCategory.lean} (39 declarations including 24 theorems),
-\texttt{SphericalCategory.lean} (38 declarations), and
-\texttt{RibbonCategory.lean} (38 declarations). Together they
-encode the standard mathematical hierarchy from
-Bakalov--Kirillov~\cite{bakalov2001}, Kassel~\cite{kassel1995},
-\emph{Lectures on Tensor Categories and Modular Functor} and the
-Etingof--Gelaki--Nikshych--Ostrik (EGNO) text \emph{Tensor
-Categories}~\cite{egno2015}. The library uses
-Mathlib's~\cite{mathlib4} existing
-\texttt{MonoidalCategory} and \texttt{BraidedCategory} as
-substrate; everything above the braided layer is original to this
-library.
+\subsection{The structure}
 
-\begin{figure}[h]
+\begin{definition}
+\label{def:sdmd}
+A term of \texttt{SelfDualModularData} consists of a number $n>0$ of labels, a
+complex $n\times n$ matrix $S$, dimensions $d_i\in\C$, fusion coefficients
+$N_{ij}^m\in\mathbb{N}$, twists $\theta_i\in\C$ and a rational number $c$,
+such that $S^{\T}=S$ and $SS^{\T}=1$, $\mathrm{Re}\,S_{00}>0$ and
+$S_{0l}\neq0$ for all $l$, the Verlinde formula \eqref{eq:verlinde} holds,
+$d_i=S_{0i}/S_{00}$, $\theta_0=1$ and $|\theta_i|=1$, and
+$(ST)^3=e^{2\pi i c/8}S^2$ with $T=\mathrm{diag}(\theta_i)$.
+\end{definition}
+
+These are necessary conditions on the modular data of a self-dual modular
+category, that is, one in which every simple object is its own dual, which is
+why orthogonality takes the form $SS^{\T}=1$. Finite order of the twists and
+the Frobenius--Schur indicator condition are not imposed. A term is finite
+numerical data. It carries no associator and no braiding, and it asserts
+nothing about the existence of a category with that data.
+
+\subsection{Consequences of the conditions}
+
+For any term of the structure the library proves:
+\begin{itemize}
+\item the vacuum acts as the unit, $N_{0j}^m=\delta_{jm}$
+(\texttt{fusion\_unit}), and \eqref{eq:character} holds
+(\texttt{character});
+\item the dimensions are consistent, $d_id_j=\sum_m N_{ij}^m d_m$
+(\texttt{dimConsistent});
+\item $S$ has real entries (\texttt{S\_real}) and is therefore unitary,
+$SS^{\dagger}=1$ (\texttt{S\_unitary});
+\item the normalized Gauss sum gives the central charge,
+$S_{00}\sum_l d_l^2\theta_l=e^{2\pi i c/8}$ (\texttt{gauss\_sum}), so $c$ is
+determined modulo $8$ by $S$ and the twists.
+\end{itemize}
+Reality is the least obvious of these, since only $SS^{\T}=1$ is assumed. By
+the Verlinde formula $N_{ij}^m$ is symmetric in $j$ and $m$, so for fixed $i$
+the matrix $(N_{ij}^m)_{jm}$ is real symmetric. Column $l$ of $S$ is an
+eigenvector of it with eigenvalue $S_{il}/S_{0l}$, which is therefore real.
+Orthogonality gives $S_{0l}^2\sum_i(S_{il}/S_{0l})^2=1$, so $S_{0l}^2$ is
+positive and $S_{0l}$ is real as well.
+
+The condition $\mathrm{Re}\,S_{00}>0$ fixes the overall sign of $S$, which
+the modular relation would otherwise trade for a shift of $c$ by $4$. The
+condition $S^{\T}=S$ also follows from the modular relation
+(\texttt{transpose\_eq\_of\_rel}) and is kept as a field for convenience.
+
+\subsection{The models}
+
+Table~\ref{tab:models} lists the terms. \texttt{su2kModular} is a function of
+$k$ and packages Theorems~\ref{thm:verlinde} and~\ref{thm:modular}. The terms
+\texttt{su2k1Modular} to \texttt{su2k5Modular} use the explicit matrices and
+dimensions of Table~\ref{tab:levels}.
+
+\begin{table}[t]
 \centering
-\includegraphics[width=0.75\linewidth]{figures/i2_fig1_categorical_hierarchy.png}
-\caption{Categorical hierarchy as a Hasse-diagram poset. Mathlib's
-existing \texttt{MonoidalCategory} and \texttt{BraidedCategory} (steel
-blue, lower) provide the substrate. The library-original additions
-\texttt{BalancedCategory}, \texttt{PivotalCategory},
-\texttt{RibbonCategory}, and \texttt{FusionCategory} (amber) extend
-the braided layer along two routes that converge in
-\texttt{ModularTensorData}: one through the
-balanced$\to$pivotal$\to$ribbon chain in
-\texttt{RibbonCategory.lean}, and one through fusion (finite
-semisimplicity) in \texttt{FusionCategory.lean}. An MTC is a fusion
-category with ribbon structure satisfying the non-degeneracy
-condition $\det S \neq 0$.}
-\label{fig:i2-categorical-hierarchy}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+Model & Lean term & Dimensions & Twists & $c$\\
+\midrule
+$\SU(2)_k$, all $k$ & \texttt{su2kModular} & $S_{0i}/S_{00}$ &
+$e^{2\pi i j(j+2)/(4(k+2))}$ & $3k/(k+2)$\\
+$\SU(2)_2$ & \texttt{su2k2Modular} & $1,\sqrt2,1$ &
+$1,\,e^{3\pi i/8},\,-1$ & $3/2$\\
+Ising & \texttt{isingModular} & $1,\sqrt2,1$ &
+$1,\,e^{\pi i/8},\,-1$ & $1/2$\\
+Fibonacci & \texttt{fibModular} & $1,\varphi$ &
+$1,\,e^{4\pi i/5}$ & $14/5$\\
+\bottomrule
+\end{tabular}
+\caption{Terms of \texttt{SelfDualModularData}. Every row satisfies all
+conditions of Definition~\ref{def:sdmd}, including the full Verlinde table.
+The $\SU(2)_2$ and Ising rows differ only in the twist of the middle object
+and in the central charge.}
+\label{tab:models}
+\end{table}
+
+\section{What the conditions do not determine}
+\label{sec:undetermined}
+
+\subsection{A family with the Ising fusion rule}
+
+Let $S$ be the Ising matrix and let the middle twist be free,
+\begin{equation}
+S=\frac12\begin{pmatrix}1&\sqrt2&1\\\sqrt2&0&-\sqrt2\\1&-\sqrt2&1
+\end{pmatrix},\qquad T=\mathrm{diag}(1,x,-1).
+\end{equation}
+
+\begin{proposition}
+\label{prop:family}
+For every $x\in\C$, $(ST)^3=x\,S^2$ (\texttt{ising\_family\_rel}).
+Consequently, for every rational $c$ there is a term of
+\texttt{SelfDualModularData} with this $S$, the Ising fusion rule, middle
+twist $e^{2\pi i c/8}$ and central charge $c$ (\texttt{isingAny}).
+\end{proposition}
+
+The proof is a finite computation, and one entry shows the mechanism:
+$(STS)_{00}=\frac14(1+2x-1)=x\,S_{00}$. The twists $1$ and $-1$ of the two
+invertible objects cancel, and the middle object, of dimension $\sqrt2$,
+supplies the whole Gauss sum. The relation holds for a continuum of twists.
+The terms of the structure are those with $x=e^{2\pi i c/8}$ for rational $c$,
+since $c$ is rational by definition.
+
+Categories are far more rigid. Drinfeld, Gelaki, Nikshych and Ostrik classify
+the modular categories with this fusion rule~\cite[App.~B]{DGNO2010}: the
+braided ones correspond to the solutions $\zeta$ of $\zeta^8=-1$, each has two
+spherical structures, and the twist of the middle object is $\zeta^{-1}$ or
+$-\zeta^{-1}$ accordingly. Requiring $d_\sigma=+\sqrt2$, as our $S$ does,
+leaves the eight twists $\theta_\sigma=e^{\pi i\nu/8}$ with $\nu$ odd. So only
+the eight classes $c=\nu/2$ modulo $8$, $\nu$ odd, are realized. Within a
+class $c$ and $c+8$ give the same $S$ and the same twists, and the numerical
+data do not distinguish them. The classification is cited and is not
+formalized here.
+
+The structure therefore has infinitely many terms, distinct modulo $c\mapsto
+c+8$, that are not the data of any category. Figure~\ref{fig:twists} compares
+the two sets.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/i2_fig2_ising_twist_circle.png}
+\caption{Middle twists for the Ising $S$ matrix. The conditions of
+Definition~\ref{def:sdmd} hold at $e^{2\pi i c/8}$ for every rational $c$, a dense
+subset of the circle (Proposition~\ref{prop:family}). Modular categories realize the
+eight marked points~\cite{DGNO2010}.}
+\label{fig:twists}
 \end{figure}
 
-\subsection{Ribbon and modular tensor categories}
+\subsection{\texorpdfstring{Ising and $\SU(2)_2$}{Ising and SU(2)2}}
 
-\texttt{RibbonCategory.lean} introduces three load-bearing
-declarations:
+The Ising model and $\SU(2)_2$ are easily conflated, because their $S$
+matrices, dimensions and fusion rules coincide. The theorem
+\texttt{ising\_vs\_su2k2} states this coincidence together with the
+difference: the two terms agree in $S$, $d$ and $N$, while
+$\theta_\sigma=e^{\pi i/8}$ and $c=1/2$ for Ising and
+$\theta_1=e^{3\pi i/8}$ and $c=3/2$ for $\SU(2)_2$. The modular relation ties
+the twist to the central charge: with the Ising twists it fails at $c=3/2$
+(\texttt{ising\_rejects\_c\_three\_halves}). In Kitaev's sixteenfold family
+the two are the members $\nu=1$ and $\nu=3$, with
+$\theta_\sigma=e^{\pi i\nu/8}$ and $c=\nu/2$~\cite{Kitaev2006}. A formal
+statement about one of these models that mentions only $S$ and the fusion rule
+is a statement about both.
+
+%% ─────────────────────────────────────────────────────────────────
+
+\section{Ising and Fibonacci: pentagon and hexagon}
+\label{sec:anyons}
+
+Modular data contain neither the associator nor the braiding. For Ising and
+Fibonacci the library also contains $F$ and $R$ symbols and verifies their
+equations by exact computation. Table~\ref{tab:status} summarizes what is
+proved.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& $\SU(2)_k$ & Ising & Fibonacci\\
+\midrule
+Simple objects & $k+1$ & $3$ & $2$\\
+All conditions of Definition~\ref{def:sdmd} & every $k$ & yes & yes\\
+Pentagon for $F$ & not included & yes & yes\\
+Hexagon for $R$ & not included & yes & yes\\
+Hexagon for $R^{-1}$ & not included & not stated & yes\\
+$F$ of hexagon proved equal to $F$ of pentagon & not included & no & no\\
+Field used for $F$ in the pentagon & none & $\Q(\sqrt2)$ & $\Q(\sqrt5)$\\
+Field used in the hexagon & none & $\Q(\zeta_{16})$ & $\Q(\zeta_5)$\\
+\bottomrule
+\end{tabular}
+\caption{What is proved for each model. ``Every $k$'' means that the Lean
+statement quantifies over the level.}
+\label{tab:status}
+\end{table}
+
+\subsection{Ising}
+
+The simple objects are $\one,\sigma,\psi$ with
+$\sigma\otimes\sigma=\one\oplus\psi$, $\sigma\otimes\psi=\sigma$ and
+$\psi\otimes\psi=\one$. The $F$ symbols \texttt{isingF\_Q} lie in
+$\Q(\sqrt2)$, and the pentagon equation is checked on all $3^9$ index
+assignments (\texttt{ising\_pentagon\_Q}). The braiding eigenvalues lie in
+$\Q(\zeta_{16})$, with $\zeta_{16}=e^{\pi i/8}$:
+\begin{equation}
+R^{\sigma\sigma}_{\one}=e^{-\pi i/8},\quad
+R^{\sigma\sigma}_{\psi}=e^{3\pi i/8},\quad
+R^{\sigma\psi}_{\sigma}=-i,\quad
+R^{\psi\psi}_{\one}=-1,\quad
+\theta_\sigma=e^{\pi i/8},\quad \theta_\psi=-1.
+\label{eq:isingR}
+\end{equation}
+These are the values of Kitaev's Table~1 at $\nu=1$~\cite{Kitaev2006}. The
+module \texttt{IsingBraiding} proves the six nontrivial hexagon equations for
+$R$, the four ribbon conditions relating squares of $R$ to twists, and the
+Gauss sum $\sum_a d_a^2\theta_a=2\zeta_{16}$. The second family of hexagon
+equations, for $R^{-1}$, is not stated.
+
+The hexagon file enters the values of $F$ again, as the constants
+$\pm1/\sqrt2$ and signs in $\Q(\zeta_{16})$. They agree with
+\texttt{isingF\_Q} by inspection, and no theorem identifies the two. The
+pentagon and the hexagon are therefore two verified statements about tables
+that a reader has to compare.
+
+The braiding does determine the $S$ matrix, and this link is proved. For
+every pair $a,b$ of Ising objects, the fusion-weighted trace of the double
+braid satisfies
+\begin{equation}
+\sum_{m}N_{ab}^{m}\,d_m\,R^{ab}_{m}R^{ba}_{m}=2\,S_{ab},
+\label{eq:hopf}
+\end{equation}
+where the left side is evaluated in $\Q(\zeta_{16})$, sent to $\C$ by
+$\zeta_{16}\mapsto e^{\pi i/8}$, and compared with the real $S$ matrix of
+Section~\ref{sec:explicit} at $k=2$ (\texttt{evalIsing\_hopf\_trace}). The
+entry $S_{\sigma\sigma}=0$ is the cancellation of two opposite numbers, one
+from each fusion channel.
+
+\subsection{Fibonacci}
+
+The simple objects are $\one,\tau$ with $\tau\otimes\tau=\one\oplus\tau$ and
+$d_\tau=\varphi$. In a gauge where the $F$ symbols are rational in $\sqrt5$,
+the pentagon equation is checked on all $2^9=512$ index assignments
+(\texttt{fib\_pentagon}). The braiding eigenvalues and the twist lie in
+$\Q(\zeta_5)$, with $\zeta_5=e^{2\pi i/5}$,
+\begin{equation}
+R^{\tau\tau}_{\one}=\zeta_5^{3}=e^{-4\pi i/5},\qquad
+R^{\tau\tau}_{\tau}=-\zeta_5^{4}=e^{3\pi i/5},\qquad
+\theta_\tau=\zeta_5^{2}=e^{4\pi i/5}.
+\label{eq:fibR}
+\end{equation}
+The hexagon equations are proved for this braiding and for its inverse
+(\texttt{fib\_hexagon\_R\_00} to \texttt{fib\_hexagon\_R\_11} with
+\texttt{fib\_hexagon\_R\_vacuum}, and the corresponding
+\texttt{fib\_hexagon\_Rinv} statements). As for Ising, the hexagon file
+enters $F$ as constants, here in the type for $\Q(\zeta_5)$, while the
+pentagon uses the type for $\Q(\sqrt5)$, and no theorem identifies the two
+tables.
+
+\begin{remark}
+The associated braid representation is dense. Let
+$\rho\colon B_3\to\SU(2)$ be the homomorphism with
+$\rho(\sigma_1)=e^{\pi i/10}\,\mathrm{diag}(e^{-4\pi i/5},e^{3\pi i/5})$ and
+$\rho(\sigma_2)=F\rho(\sigma_1)F$, where $F$ is the symmetric unitary matrix
+with rows $(\varphi^{-1},\varphi^{-1/2})$ and
+$(\varphi^{-1/2},-\varphi^{-1})$. For every $U\in\SU(2)$ and $\varepsilon>0$
+there is a braid $b$ with $|\rho(b)_{ij}-U_{ij}|<\varepsilon$ for all $i,j$
+(\texttt{FKLW.fibonacci\_density\_F21\_unconditional}). This is the
+single-qubit instance of the density phenomenon of Freedman, Larsen and
+Wang~\cite{FreedmanLarsenWang2002}. The matrices of $\rho$ are defined over
+$\C$, and no theorem identifies them with the tables of this subsection.
+\end{remark}
+
+\subsection{The arithmetic behind the checks}
+\label{sec:fields}
+
+Equality in Mathlib's \texttt{AdjoinRoot} is not decided by computation. The
+library represents an element of a number field of degree $n$ by its $n$
+rational coordinates in a power basis, multiplies by a fixed reduction rule,
+and derives decidable equality from that of $\Q$. The types used here are
+\texttt{QSqrt2}, \texttt{QSqrt5}, \texttt{QCyc5} and \texttt{QCyc16}. An
+identity checked in one of them is an identity between coordinate vectors
+under the stated rule. None of the types has a \texttt{Field} instance, only
+\texttt{QCyc5} has a \texttt{CommRing} instance, and for none is there a
+proved isomorphism with the corresponding Mathlib field. The evaluation map
+used in \eqref{eq:hopf} is defined on coordinates, and its multiplicativity is
+not proved.
+
+%% ─────────────────────────────────────────────────────────────────
+
+\section{Verification status}
+\label{sec:trust}
+
+The library builds with Lean~\leantoolchain{} against Mathlib commit
+\texttt{\mathlibrev}. It declares \axiomcount{} axioms and contains
+\sorrycount{} uses of \texttt{sorry}. The proofs cited in this paper fall into
+two groups.
 
 \begin{itemize}
-\item \texttt{class BalancedCategory}: a braided monoidal
-category equipped with a twist
-$\theta : \mathbf{1} \Rightarrow \mathbf{1}$ satisfying the
-balancing axiom
-$\theta_{X \otimes Y} = (\theta_X \otimes \theta_Y) \circ
-\beta_{Y, X} \circ \beta_{X, Y}$.
-\item \texttt{class RibbonCategory} (extending
-\texttt{BalancedCategory}, with \texttt{RigidCategory} as a
-typeclass parameter): a balanced rigid category with the
-twist--dual compatibility $\theta_{X^*} = (\theta_X)^*$. The class
-hierarchy carries duals through the \texttt{RigidCategory}
-parameter rather than via \texttt{PivotalCategory} inheritance; a
-refactor to align with the textbook ``balanced + pivotal''
-presentation of Bakalov--Kirillov / EGNO is a separate planned task.
-\item \texttt{structure ModularTensorData}: the structural data
-for an MTC: a finite set of simple objects, an $S$-matrix, a
-$T$-matrix (the twist read on the simple-object basis), and the
-non-degeneracy condition $\det S \neq 0$ that promotes a fusion
-category to a modular tensor category.
+\item \emph{Checked by the kernel}, using only Lean's three standard axioms:
+every theorem of Sections~\ref{sec:su2k} to~\ref{sec:undetermined}, including
+the fusion tables at $k\le5$; the Ising Gauss sum in $\Q(\zeta_{16})$ and the
+traces \eqref{eq:hopf}; the Fibonacci hexagons for $R$ and $R^{-1}$; and the
+density statement in the remark of Section~\ref{sec:anyons}.
+\item \emph{Checked by compiled evaluation}, through
+\texttt{native\_decide}: the pentagons \texttt{ising\_pentagon\_Q} and
+\texttt{fib\_pentagon}; the six Ising hexagon equations
+(\texttt{hexagon\_I}, \texttt{hexagon\_II}, \texttt{hexagon\_III},
+\texttt{hexagon\_pss\_one}, \texttt{hexagon\_pss\_psi},
+\texttt{hexagon\_spp}); and the four Ising ribbon conditions
+(\texttt{ribbon\_ss\_1}, \texttt{ribbon\_ss\_psi},
+\texttt{ribbon\_sp\_sigma}, \texttt{ribbon\_pp\_1}).
 \end{itemize}
 
-\texttt{BalancedCategory}, \texttt{RibbonCategory}, and
-\texttt{ModularTensorData} are introduced here as Lean~4
-typeclasses and structures suitable for downstream consumers in
-topological-quantum-computation formalization.
+The second group trusts the Lean compiler in addition to the kernel, and Lean
+records this as an extra axiom attached to each such theorem. The command
+\texttt{\#print axioms} shows the group to which any theorem belongs. No
+theorem in the first group depends on one in the second.
 
-\subsection{Spherical and pivotal structure}
-
-\texttt{SphericalCategory.lean} (38 declarations including
-26 theorems) builds the pivotal structure
-$\mathrm{ev}_X^L : X^* \otimes X \to \mathbf{1}$ and
-$\mathrm{coev}_X^L : \mathbf{1} \to X \otimes X^*$ together with
-their right-handed duals, the snake equations, and the spherical
-condition (left and right dimensions agree). The dimension function
-$\dim_L X = \mathrm{tr}_L(\mathrm{id}_X)$ that downstream MTC
-machinery depends on is defined here.
-
-\subsection{Fusion structure}
-
-\texttt{FusionCategory.lean} (39 declarations including 24 theorems)
-encodes finite semisimplicity: a finite set of isomorphism classes
-of simple objects, a unique simple unit, and the assertion that
-every object is a finite direct sum of simples. The fusion
-multiplicities $N_{XY}^Z$ satisfy associativity through the
-6-$j$ symbols (encoded separately in module-specific F-symbol
-files; see Section~\ref{sec:instances}).
+The source is available at \url{https://github.com/NetRxn/SK_EFT_Hawking}.
+Proofs in the library were developed with substantial AI-tool assistance under
+human direction, and their correctness rests on the checks described here.
 
 %% ─────────────────────────────────────────────────────────────────
-%% §4 Hopf algebra extensions
-%% ─────────────────────────────────────────────────────────────────
 
-\section{Hopf-Algebra Extensions and Quantum Groups}
-\label{sec:hopf}
-
-The library extends Mathlib's \texttt{HopfAlgebra} typeclass with
-three quantum-group instances and two structural extensions
-(quasitriangularity and the ribbon Hopf-algebra structure). Total
-yield across four files: 119 declarations.
-
-\subsection{$U_q(\mathfrak{sl}_2)$}
-
-\texttt{Uqsl2Hopf.lean} (29 declarations) ships a Lean~4
-formalization of the $U_q(\mathfrak{sl}_2)$ Hopf algebra. The algebra
-generators $E$, $F$, $K$, $K^{-1}$ are encoded via Mathlib's
-\texttt{RingQuot} construction on the free algebra modulo the
-$U_q(\mathfrak{sl}_2)$ relations. The Hopf-algebra structure is
-defined component-wise: coproduct
-$\Delta(K) = K \otimes K$, $\Delta(E) = E \otimes K + 1 \otimes E$,
-$\Delta(F) = F \otimes 1 + K^{-1} \otimes F$; counit
-$\varepsilon(K) = 1$, $\varepsilon(E) = \varepsilon(F) = 0$;
-antipode $S(K) = K^{-1}$, $S(E) = -EK^{-1}$, $S(F) = -KF$. The
-file proves the four Hopf axioms (counit-coproduct compatibility,
-antipode--multiplication compatibility, antipode--counit
-compatibility, and coassociativity) component-wise on the
-generators and lifts to the full algebra by induction on the
-\texttt{RingQuot} construction.
-
-The library exposes $U_q(\mathfrak{sl}_2)$ in two concrete
-specializations: $q = 1$ (the classical limit, where the Hopf
-structure reduces to the universal-enveloping-algebra Hopf
-structure on $\mathfrak{sl}_2$) and a generic transcendental $q$
-suitable for the $\mathrm{SU}(2)_k$ fusion category (with
-$q = e^{i\pi/(k+2)}$).
-
-\subsection{$U_q(\widehat{\mathfrak{sl}}_2)$}
-
-\texttt{Uqsl2AffineHopf.lean} (25 declarations) extends the
-construction to the affine quantum group, with central element $c$
-and loop generators.
-
-\subsection{$U_q(\mathfrak{sl}_3)$}
-
-\texttt{Uqsl3Hopf.lean} (40 declarations) ships the rank-2 case. The
-generators are $E_1, E_2, F_1, F_2, K_1, K_2$ and their inverses;
-the relations include the quantum Serre relations
-$E_1^2 E_2 - [2]_q E_1 E_2 E_1 + E_2 E_1^2 = 0$
-(and the analogous $F$ relation).
-
-\subsection{Structural extensions: Quasitriangular bialgebras and
-Ribbon Hopf algebras}
-
-\texttt{QuantumGroupHopf.lean} (25 declarations) defines the generic
-quantum-group Hopf-algebra interface and structural lemmas. The
-project's planned upstream PR-3 (Section~\ref{sec:upstream}) will
-extract a typeclass \texttt{QuasitriangularBialgebra} (a Hopf
-algebra equipped with an $R$-matrix satisfying the Yang--Baxter
-and quasi-cocommutativity axioms) and a typeclass
-\texttt{RibbonHopfAlgebra} (extending
-\texttt{QuasitriangularBialgebra} with a central ribbon element
-compatible with the antipode and the $R$-matrix). The Mathlib
-PR will be accompanied by an instance proving that
-$U_q(\mathfrak{sl}_2)$ satisfies
-\texttt{QuasitriangularBialgebra} with the explicit $R$-matrix
-$R = q^{H \otimes H/2} \sum_{n \geq 0} \frac{(q - q^{-1})^n}{[n]_q!}
-q^{n(n-1)/2} (E^n \otimes F^n)$ in the universal closure. The
-project-internal version of this content lives within
-\texttt{QuantumGroupHopf.lean} as supporting lemmas; the
-typeclass extraction is the upstream-PR target rather than a
-shipped project artifact.
-
-%% ─────────────────────────────────────────────────────────────────
-%% §5 Decidable algebraic number fields
-%% ─────────────────────────────────────────────────────────────────
-
-\section{Decidable Algebraic Number Fields}
-\label{sec:numberfields}
-
-The categorical instances above need explicit field structure for
-the eigenvalue and dimension computations
-($d = \frac{1+\sqrt{5}}{2}$ for the Fibonacci anyon's quantum
-dimension; $\zeta_{16}$ for the $\mathbb{Z}_{16}$-graded
-$\mathrm{SU}(2)_4$ Verlinde ring; $\zeta_5$ for Fibonacci's
-$T$-matrix). Mathlib's \texttt{NumberField} and
-\texttt{IsCyclotomicExtension} are abstract; the library needed
-\emph{decidable} arithmetic on these fields to support
-\texttt{decide} and \texttt{native\_decide} tactics in the
-fusion-instance proofs. We built nine decidable algebraic-number-field
-modules.
-
-\subsection{The $\mathbb{Q}(\sqrt{n})$ family}
-
-\texttt{QSqrt2.lean} (32 declarations including 11 theorems),
-\texttt{QSqrt3.lean} (37 declarations), and \texttt{QSqrt5.lean}
-(29 declarations) implement the quadratic-extension fields with
-explicit decidable equality. \texttt{QSqrt2} additionally exposes
-decidable-arithmetic primitives that allow downstream code to use
-\texttt{decide}-blocked equality on
-$\mathbb{Q}(\sqrt{2})$-coefficient $S$-matrix entries without
-opening Mathlib's abstract \texttt{AdjoinRoot} API. The planned
-\texttt{ComputableAdjoinRoot}-style bridge between these two
-representations (not yet shipped as a separate file but
-implicit in \texttt{QSqrt2.lean}'s structure) is the leading
-proposed Mathlib upstream PR (Section~\ref{sec:upstream}).
-
-\subsection{The cyclotomic family}
-
-\texttt{QCyc3.lean} (14), \texttt{QCyc5.lean} (118),
-\texttt{QCyc5Ext.lean} (79), \texttt{QCyc15.lean} (21),
-\texttt{QCyc15SqrtPhi.lean} (13), and \texttt{QCyc16.lean} (35)
-implement the cyclotomic extensions $\mathbb{Q}(\zeta_n)$ for the
-specific $n$ values needed by the project's MTC instances:
-$\zeta_3$ for $\mathrm{SU}(3)_k=2$ centre, $\zeta_5$ for the
-Fibonacci anyon, $\zeta_{15}$ for the
-$\mathrm{SU}(2)_3 \times \mathrm{SU}(3)_1$ product, and
-$\zeta_{16}$ for the project's $\mathbb{Z}_{16}$ anomaly
-classification. \texttt{QCyc5Ext.lean} extends $\mathbb{Q}(\zeta_5)$
-by $\sqrt{\varphi}$ (with $\varphi = (1 + \sqrt{5})/2$ the golden
-ratio), the smallest extension in which Fibonacci's
-$T$-matrix can be diagonalized over a single field with decidable
-arithmetic.
-
-The cumulative count is 378 declarations across the nine
-algebraic-number-field modules. The decidability structure
-integrates decidable-cyclotomic and decidable-quadratic-extension
-arithmetic in a single library: Mathlib provides each
-separately, but supporting both $\sqrt{n}$ and $\zeta_n$ in the
-same library with composable decidable equality is original to
-this library.
-
-%% ─────────────────────────────────────────────────────────────────
-%% §6 Concrete MTC instances
-%% ─────────────────────────────────────────────────────────────────
-
-\section{Concrete Modular-Tensor-Category Instances}
-\label{sec:instances}
-
-The instances are organized by anyon family. Total yield across
-ten files: 581 declarations.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.95\linewidth]{figures/i2_fig3_mtc_instances.png}
-\caption{Shipped-component status across the eight concrete
-modular-tensor-category instances in the library:
-$\mathrm{SU}(2)_{k}$ for $k = 1, \ldots, 5$, $\mathrm{SU}(3)_2$, the
-Ising MTC, and the Fibonacci MTC. Columns track simple-object count,
-representative quantum dimensions, and which of the
-$S$-matrix, $T$-matrix, $F$-symbols, and Verlinde-formula are
-formalized; the final column lists the underlying decidable algebraic
-number field (Section~\ref{sec:numberfields}). Steel-blue cells mark
-shipped components ($\checkmark$); amber, partial; cool grey, not yet
-formalized.}
-\label{fig:i2-mtc-instances}
-\end{figure}
-
-\subsection{$\mathrm{SU}(2)_k$ at $k = 1, \ldots, 5$}
-
-\texttt{SU2kFusion.lean} (47 declarations including 46 theorems) is
-the centerpiece. The fusion rules are encoded via a universal
-truncated Clebsch--Gordan rule: for $0 \leq j_1, j_2 \leq k/2$,
-\[
-N_{j_1 j_2}^{j_3} = \begin{cases} 1 & \text{if } |j_1 - j_2| \leq j_3
-\leq \min(j_1 + j_2, k - j_1 - j_2), \; j_1 + j_2 + j_3 \in
-\mathbb{Z} \\ 0 & \text{otherwise.} \end{cases}
-\]
-The file proves fusion associativity at every $k = 1, 2, 3, 4, 5$
-by \texttt{decide}, leveraging the decidable-arithmetic
-infrastructure of Section~\ref{sec:numberfields}. The library
-computes the $\mathrm{SU}(2)_k$ MTC fusion rule \emph{from} the
-$U_q(\mathfrak{sl}_2)$ quantum-group structure of
-Section~\ref{sec:hopf} rather than postulating it as a separate
-combinatorial datum.
-
-\texttt{SU2kMTC.lean} (17 declarations) instantiates
-\texttt{ModularTensorData} for each $k$. \texttt{SU2kSMatrix.lean}
-(259 declarations including 245 theorems) computes the explicit
-$S$-matrix
-$S_{j_1 j_2} = \sqrt{\frac{2}{k+2}}
-\sin\!\frac{(2j_1+1)(2j_2+1)\pi}{k+2}$ and proves the Verlinde
-formula
-$N_{j_1 j_2}^{j_3} = \sum_{j} \frac{S_{j_1 j} S_{j_2 j}
-\overline{S_{j_3 j}}}{S_{0 j}}$ at every $k = 1, \ldots, 5$:
-representative cases at $k = 1, 2$
-(theorems \texttt{verlinde\_k1\_11\_0}, \texttt{verlinde\_k1\_11\_1},
-\texttt{verlinde\_k2\_sigma\_sq\_vacuum},
-\texttt{verlinde\_k2\_sigma\_sq\_no\_sigma},
-\texttt{verlinde\_k2\_sigma\_sq\_psi},
-\texttt{verlinde\_k2\_psi\_sq\_vacuum}), and the \emph{complete}
-fusion tables at $k = 3, 4, 5$
-(\texttt{verlinde\_k3\_full} / \texttt{verlinde\_k4\_full} /
-\texttt{verlinde\_k5\_full}: all $4^3 = 64$, $5^3 = 125$, and
-$6^3 = 216$ index triples respectively, each fiber checked against
-the truncated Clebsch--Gordan coefficients of
-\texttt{SU2kFusion.lean}), together with
-$S S^{\mathsf{T}} = I$ unitarity and $\det S \neq 0$ modularity at
-each level. The $k = 3, 4$ tables reduce in
-$\mathbb{Q}(\varphi) = \mathbb{Q}(\sqrt{5})$ and
-$\mathbb{Q}(\sqrt{3})$ respectively, while the $k = 5$ entries live
-in the totally real cubic field $\mathbb{Q}(2\cos(\pi/7))$, whose
-generator admits no quadratic radical form (casus irreducibilis) and
-whose cubic minimal polynomial $c^3 = c^2 + 2c - 1$ is itself proven
-from the double- and triple-angle identities and drives all power
-reduction. All of these proofs are kernel-pure
-(\texttt{decide} / \texttt{norm\_num} / \texttt{ring} /
-\texttt{linear\_combination}; no \texttt{native\_decide}).
-
-\subsection{$\mathrm{SU}(3)_k$ at $k = 1, 2$}
-
-\texttt{SU3kFusion.lean} (62 declarations) ships the rank-2 fusion
-rules. \texttt{SU3k2SMatrix.lean} (27 declarations) and
-\texttt{SU3k2FSymbols.lean} (12 declarations) ship the
-$\mathrm{SU}(3)_k=2$ specialization, including the F-matrix on the
-Fibonacci sub-block (the $F^2 = I$ involution is proven; the full
-$120$-entry F-symbol catalog and the full hexagon and pentagon
-equation discharges are deferred per the module's docstring) and
-the explicit $T$-matrix diagonalizable over
-$\mathbb{Q}(\zeta_3, \zeta_5)$.
-
-\subsection{Ising MTC}
-
-\texttt{IsingBraiding.lean} (34 declarations including 24 theorems)
-ships the Ising MTC (central charge $c = 1/2$): the three simple
-objects $\{\mathbf{1}, \sigma, \psi\}$, the fusion rules
-$\sigma \otimes \sigma = \mathbf{1} \oplus \psi$,
-$\psi \otimes \psi = \mathbf{1}$, and the $R$-matrices
-$R^{\sigma \sigma}_{\mathbf{1}} = e^{i\pi/8}$,
-$R^{\sigma \sigma}_\psi = e^{-3i\pi/8}$ that encode the
-Majorana-fermion braiding. \texttt{IsingGates.lean} (36
-declarations) is the topological-quantum-computation sidebar:
-explicit braid matrices that implement the Clifford gates by
-$\sigma$-anyon braiding.
-
-\subsection{Fibonacci MTC}
-
-\texttt{FibonacciBraiding.lean} (69 declarations including 44
-theorems) is the second-largest instance file in the library
-(after \texttt{SU2kSMatrix.lean}). The
-two simple objects are $\mathbf{1}$ and $\tau$ (the Fibonacci
-anyon, with quantum dimension $d_\tau = \varphi$). The fusion rule
-$\tau \otimes \tau = \mathbf{1} \oplus \tau$ is the source of the
-Fibonacci recurrence (number of fusion outcomes for $n$ copies of
-$\tau$). The R-matrices and F-symbols are computed in
-$\mathbb{Q}(\zeta_5)[\sqrt{\varphi}]$ via the
-\texttt{QCyc5Ext.lean} infrastructure of
-Section~\ref{sec:numberfields}. \texttt{FibonacciMTC.lean}
-(18 declarations) wraps the result as a \texttt{ModularTensorData}
-instance and proves the pentagon identity (theorem
-\texttt{fib\_pentagon}, line~106) by \texttt{native\_decide} on the
-512-case F-symbol catalog. The hexagon identity is shipped in both
-braiding orientations as named, kernel-pure theorems in
-\texttt{FibonacciBraiding.lean}: the $d = \tau$ sector
-entry-by-entry (\texttt{fib\_hexagon\_R\_00} through
-\texttt{fib\_hexagon\_R\_11}) plus the vacuum sector
-\texttt{fib\_hexagon\_R\_vacuum} (the eigenvalue relation
-$R_\tau^2 = R_{\mathbf{1}}$), and the inverse-braiding counterparts
-\texttt{fib\_hexagon\_Rinv\_00} through
-\texttt{fib\_hexagon\_Rinv\_11} with
-\texttt{fib\_hexagon\_Rinv\_vacuum}, against proven inverses
-$R_{\mathbf{1}}^{-1} = \theta_\tau$ and $R_\tau^{-1} = -\zeta_5$;
-the pentagon remains hosted in \texttt{FibonacciMTC.lean}, the
-hexagon in \texttt{FibonacciBraiding.lean} because the $R$-symbols
-are complex phases that live in $\mathbb{Q}(\zeta_5)$ rather than
-the real field $\mathbb{Q}(\sqrt{5})$ of the F-matrix.
-
-%% ─────────────────────────────────────────────────────────────────
-%% §7 Mathlib upstream coordination
-%% ─────────────────────────────────────────────────────────────────
-
-\section{Mathlib Upstream Coordination Plan}
-\label{sec:upstream}
-
-The library is currently vendored within the SK--EFT Hawking
-project as
-\texttt{lean/SKEFTHawking/\{KLinearCategory, FusionCategory, ...\}}
-and mirrored in the open-source extraction repository
-\texttt{NetRxn/lean-tensor-categories} as a standalone Lake project
-under Apache~2.0. The mid-term plan is to upstream the
-content into Mathlib through a sequence of atomic pull requests.
-This section documents the plan for transparency.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.95\linewidth]{figures/i2_fig2_module_dependencies.png}
-\caption{Dependency graph of the 27 modules that comprise the
-\texttt{lean-tensor-categories} library, organized into four
-architectural tiers: the categorical core (steel blue;
-Section~\ref{sec:categorical}), the Hopf-algebra layer (berry;
-Section~\ref{sec:hopf}), the decidable-algebraic-number-field family
-(steel blue, mid; Section~\ref{sec:numberfields}), and the ten
-concrete MTC-instance modules (amber; Section~\ref{sec:instances};
-the table-figure of Section~\ref{sec:instances} surveys the eight
-distinct anyon families covered by these ten files). Sankey
-flows go from each instance through the number-field and Hopf layers
-to the categorical foundation, illustrating how the layered
-architecture lets each MTC instance be expressed as a thin
-specialization of the substrate.}
-\label{fig:i2-module-deps}
-\end{figure}
-
-\subsection{Relationship-building gate}
-
-Before any pull request is filed, three relationship-building
-conditions must be met:
-
-\begin{itemize}
-\item \textbf{R1: Mathlib Zulip introduction.} A formal
-introduction in Mathlib's Zulip
-\texttt{\#mathlib4 > new contributors} stream and
-\texttt{\#mathlib4 > maths > category theory} stream describing
-the project, the proposed scope, and the invitation to discussion.
-\item \textbf{R2: AI-tool-assistance disclosure.} Transparent
-disclosure that Lean theorems in the proposed library were
-generated with ``substantive AI-tool assistance under human
-direction'' (the project's standard attribution language). The
-disclosure invites discussion on attribution, review protocols,
-and acceptance policy. The library's
-\texttt{ATTRIBUTION.md} file in the extraction repo carries the
-attribution language that the discussion will reference.
-\item \textbf{R3: PR-strategy discussion.} Agreed sub-PR
-sequencing with the relevant Mathlib maintainers (currently the
-category-theory and number-theory maintainers; AlgebraicGeometry
-maintainers may join the discussion when the cyclotomic content
-is reached).
-\end{itemize}
-
-\subsection{Atomic-PR sequence}
-
-The proposed sequence is:
-
-\begin{enumerate}
-\item \textbf{PR-1: \texttt{QSqrt2 + ComputableAdjoinRoot bridge}.}
-The narrowest, highest-utility PR. Adds a decidable-arithmetic
-bridge to \texttt{Mathlib.NumberTheory.QuadraticField.Basic}.
-Self-contained, broad utility (number theory, algebraic geometry).
-\item \textbf{PR-2: \texttt{PivotalCategory}, \texttt{RibbonCategory}.}
-New files under \texttt{Mathlib.CategoryTheory.Monoidal}; extends
-existing \texttt{MonoidalCategory} and \texttt{BraidedCategory}.
-\item \textbf{PR-3: \texttt{QuasitriangularBialgebra},
-\texttt{RibbonHopfAlgebra}.} New file under
-\texttt{Mathlib.RingTheory.HopfAlgebra}; extends Mathlib's
-existing \texttt{HopfAlgebra} typeclass.
-\item \textbf{PR-4+: MTC instances.} \texttt{Ising}, Fibonacci,
-$\mathrm{SU}(2)_k$. Lower priority; may stay project-local at
-maintainer discretion.
-\end{enumerate}
-
-\subsection{The AI-tool-assistance disclosure protocol}
-
-Mathlib's contribution policy on AI-generated content was, as of
-2026-04-30, in flux. The protocol the project operates under is:
-(i)~every PR description discloses ``drafted with AI-tool assistance
-under human review and direction''; (ii)~every theorem in the
-library has been re-read by a human contributor before commit;
-(iii)~every PR is accompanied by a separate cover memo in the
-relevant Zulip thread describing which subsystems received the
-heaviest assistance and the human-review protocol applied to them.
-The protocol is not a request for special treatment; it is
-disclosure that lets reviewers calibrate effort. We expect Mathlib's
-acceptance threshold to be the same for AI-assisted contributions
-as for unassisted ones: the standard is correctness, mathematical
-relevance, and engineering quality, not the provenance of the
-typing.
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.95\linewidth]{figures/i2_fig5_mathlib_upstream_flow.png}
-\caption{Mathlib upstream coordination flow. Three sequential
-relationship-building gates (R1: Mathlib Zulip introduction;
-R2: AI-tool-assistance disclosure; R3: PR-strategy discussion with
-maintainers) precede the atomic-PR chain: PR-1 \texttt{QSqrt2 +
-ComputableAdjoinRoot} bridge, PR-2 \texttt{PivotalCategory +
-RibbonCategory}, PR-3 \texttt{QuasitriangularBialgebra +
-RibbonHopfAlgebra}, and PR-4+ MTC instances. The cool-grey branch
-shows the fallback path: if the gate is delayed beyond approximately
-six months, the library ships as a software-only artifact through
-this paper, with the Mathlib-acceptance hook handled later as a
-separate JOSS-record update.}
-\label{fig:i2-mathlib-upstream-flow}
-\end{figure}
-
-\subsection{Conditional path: software-only release}
-
-If Mathlib's AI-content acceptance is delayed beyond approximately
-six months (the I2 timeline window), the library ships as a
-software-only artifact through this paper without the
-Mathlib-acceptance hook. The upstream cycle becomes a separate
-update to the JOSS record. The library's standalone Lake project
-in \texttt{NetRxn/lean-tensor-categories} is structured to support
-this fallback: the dependency on the SK--EFT Hawking codebase is
-zero; the dependency on Mathlib is at a stable pinned commit; the
-test suite and CI run independently.
-
-%% ─────────────────────────────────────────────────────────────────
-%% §8 Reusability and downstream applications
-%% ─────────────────────────────────────────────────────────────────
-
-\section{Reusability and Downstream Applications}
-\label{sec:reusability}
-
-The library was developed for the SK--EFT Hawking program but is
-deliberately scoped for general reuse. The design choices that
-support this:
-
-\begin{itemize}
-\item \textbf{Zero physics-specific imports.} The library does not
-import \texttt{constants.py}, \texttt{formulas.py}, or any
-SK--EFT Hawking module. Every theorem is a statement of mathematics,
-not of substrate-emergent fluid dynamics.
-\item \textbf{Mathlib-pinned, not Mathlib-dependent at HEAD.} The
-\texttt{lean-toolchain} pin is on a fixed Mathlib commit, not on
-\texttt{main}. Downstream consumers can pin the same commit
-without inheriting the rest of SK--EFT Hawking's vendored stack.
-\item \textbf{Decidable arithmetic is composable.} The
-$\mathbb{Q}(\sqrt{n})$ and $\mathbb{Q}(\zeta_n)$ infrastructures
-are designed to compose: a downstream consumer can extend
-$\mathbb{Q}(\zeta_5)$ by $\sqrt{\varphi}$ in the same idiom as
-$\mathbb{Q}$ extends to $\mathbb{Q}(\sqrt{2})$, and the resulting
-\texttt{decide}-blocked tactics behave the same way.
-\end{itemize}
-
-The intended downstream applications include:
-
-\begin{itemize}
-\item \textbf{Topological-QFT formalization.} Anyon-Wilson-line
-algebras, partition-function evaluations on closed 3-manifolds,
-Reshetikhin--Turaev surgery formulas~\cite{turaev2010}. The
-library's MTC instances
-(Ising, Fibonacci, $\mathrm{SU}(2)_k$) are the standard testbeds.
-\item \textbf{Fault-tolerant quantum-computing infrastructure.} The
-Ising-anyon braid matrices in
-\texttt{IsingGates.lean} match the structure of gates targeted by
-non-Abelian-anyon topological-quantum-computing roadmaps in the
-broader research community pursuing Majorana-fermion-based
-non-Abelian-anyon platforms (including industrial proposals such
-as Microsoft Quantum's and academic/national-lab
-Majorana-detection experiments); the
-Fibonacci universality infrastructure in
-\texttt{FibonacciBraiding.lean} (R-matrix non-trivial-eigenvalue
-checks, $\sigma$-matrix orders, density-of-image conditions) is
-the formal substrate from which the textbook universality result
-that motivates topological-QC research can be assembled. The
-companion module \texttt{FibonacciUniversality.lean} formalizes
-the Lie-algebra-spanning argument (compact-Lie-group iterated
-commutators of $\sigma_1, \sigma_2$ spanning $\mathfrak{su}(2)$
-imply dense generation of $\mathrm{SU}(2)$) following
-Freedman--Larsen--Wang and Kuperberg; the explicit density
-theorem (``the shipped iterated-commutator spanning condition
-implies $\overline{\langle \sigma_1, \sigma_2 \rangle} = \mathrm{SU}(2)$'')
-is not shipped as a single named theorem. A formally verified
-gate compiler can build on the library without re-deriving the
-categorical substrate.
-\item \textbf{Lattice statistics.} \texttt{VerifiedJackknife} is
-immediately usable by any lattice-Monte-Carlo project: the
-estimators are deterministic functions on finite samples, so
-adopting them in another physics codebase is a matter of importing
-the module and verifying the lattice-style traversal helpers.
-\item \textbf{Emergent-MTC black-hole-entropy formalization.} The
-Kaul--Majumdar SU$(2)_k$ decomposition of the
-Bekenstein--Hawking entropy can be formalized using
-\texttt{SU2kMTC.lean} as the substrate; the
-$-\frac{3}{2} \log(A/(4G_N))$ correction term is then a
-consequence of the formal MTC structure modulo the
-\texttt{IsolatedHorizonHypotheses} structure declared in
-\texttt{lean/SKEFTHawking/RTReplicaTrickOnMTC.lean}, which
-packages the loop-quantum-gravity isolated-horizon assumptions
-explicitly (mean-curvature gauge, generator-vector-field gauge,
-spin-network-basis admissibility) rather than treating them as
-hidden inputs to the MTC calculation. The SK--EFT Hawking
-program's emergent-gravity deep paper (bundle D3) documents the
-full dependency.
-\item \textbf{Anomaly classification.} The
-$\mathbb{Z}_{16}$-graded structure on
-$\mathrm{SU}(2)_4 \times \mathrm{SU}(2)_4$ is encoded via
-\texttt{QCyc16.lean} and used in the project's anomaly-constraints
-deep paper (D2 in the project's bundle architecture).
-\end{itemize}
-
-%% ─────────────────────────────────────────────────────────────────
-%% §9 Discussion
-%% ─────────────────────────────────────────────────────────────────
-
-\section{Discussion: Related Work, Limitations, Future Extensions}
+\section{Discussion}
 \label{sec:discussion}
+
+\subsection{What the all-level theorem adds}
+
+At a fixed level, the Verlinde formula and the modular relation are finite
+checks in a number field whose degree grows with $k$. The all-level proofs
+replace these checks by three uniform arguments: a sum over roots of unity, a
+telescoping sum, and one Gauss sum. The result can be used where the level is
+a variable, as in statements about large $k$. It also removes a modelling gap
+at the levels where explicit matrices exist, because the entries in radicals
+are proved to be the values of the sine formula. The Gauss sum of
+Theorem~\ref{thm:gauss} is independent of the application and is the part most
+suited to a general library.
+
+\subsection{Scope}
+
+For $\SU(N)$ with $N\ge3$ conjugation is nontrivial, $S^2$ is a permutation
+matrix instead of the identity, and Definition~\ref{def:sdmd} would have to be
+extended accordingly. For $\SU(3)_2$ the library proves that the fusion table
+is commutative and associative and that the matrix $15\,S$ over
+$\Q(\zeta_{15})$ is symmetric, and it proves neither orthogonality nor the
+Verlinde formula.
+
+The rule \eqref{eq:fusion} is taken as a definition. It is known to arise from
+the representations of the quantum group
+$U_q(\slt)$~\cite{Drinfeld1986,Jimbo1986} at
+$q=e^{\pi i/(k+2)}$~\cite{bakalov2001,turaev2010}, and it is not derived from
+them here. The library contains a Hopf-algebra structure on $U_q(\slt)$ over
+Laurent polynomials in a formal $q$ (\texttt{Uqsl2Hopf}). It contains no
+specialization to a root of unity, no universal $R$-matrix, and no category of
+representations, so nothing in this paper depends on that module.
+
+The step from data to a category is open in the same way for the models of
+Section~\ref{sec:anyons}. The library defines classes for pivotal, balanced
+and ribbon categories above Mathlib's monoidal, braided and rigid ones, and it
+constructs no instance of them. An instance built from the Ising or Fibonacci
+symbols would need one table of $F$ symbols used in both the pentagon and the
+hexagon, both families of hexagon equations, and an arithmetic type known to
+be a field.
 
 \subsection{Related work}
 
-Mathlib's existing categorical infrastructure
-(\texttt{MonoidalCategory}, \texttt{BraidedCategory}, monoidal
-functors) is the substrate this library extends. The Coq/Rocq
-ecosystem has \texttt{UniMath}, an extensive univalent-foundations
-library that includes monoidal and (some) bicategory infrastructure
-but does not (as of our 2026 prior-art sweep) ship a non-trivial
-Hopf algebra, a Ribbon Hopf algebra typeclass, or modular tensor
-categories \emph{as such}; the Agda \texttt{categories} library
-covers similar foundational categorical content with comparable
-scope. The content shipped here that complements rather than
-duplicates those ecosystems (documented by the prior-art search
-in the SK--EFT Hawking project's \texttt{Lit-Search/Phase-5o/}
-dossier) comprises: a non-trivial Hopf algebra in three
-specializations ($U_q(\mathfrak{sl}_2)$,
-$U_q(\widehat{\mathfrak{sl}}_2)$, $U_q(\mathfrak{sl}_3)$); the
-Ribbon and Modular Tensor Category typeclasses; an MTC fusion-rule
-instance computed from a quantum group ($\mathrm{SU}(2)_k$ and
-$\mathrm{SU}(3)_k=2$); and a decidable algebraic-number-field bridge
-supporting both $\sqrt{n}$ extensions and $\zeta_n$ in the same
-library with composable decidable equality.
+The mathematics is standard, and this paper makes no claim of priority for
+its formalization. For $\SU(2)_k$ we follow the
+literature~\cite{KacPeterson1984,Verlinde1988,diFrancesco1997}, and for
+categories the texts~\cite{bakalov2001,turaev2010}. The theta function and the
+even kernel used in Section~\ref{sec:proofs} are part of Mathlib's
+number-theory library, in which Loeffler and Stoll formalized the Riemann zeta
+function and Dirichlet $L$-functions~\cite{LoefflerStoll2025}. Raya and Eberl
+formalized Gauss sums of Dirichlet characters and the P\'olya--Vinogradov
+inequality in Isabelle/HOL~\cite{RayaEberl2019}. The sum \eqref{eq:gauss} has
+a quadratic exponential in place of a character.
 
-For verified statistical estimators, the closest prior work we
-found is the lattice-QCD validation in the
-\texttt{Math-Components} \texttt{ssreflect} ecosystem of basic
-arithmetic identities used in lattice analysis; this does not
-include the jackknife or autocorrelation estimators themselves.
-Outside the proof-assistant world, the lattice-QCD community
-operates on extensively-tested but unverified C++ implementations
-(the SciDAC/USQCD Chroma codebase being a representative example
-of unverified production lattice-QCD software);
-\texttt{VerifiedJackknife} is an addition to that ecosystem, not
-a replacement.
-
-\subsection{Limitations}
-
-The categorical library is at the structural-level scope:
-typeclasses, instances on small examples, and the explicit fusion /
-S-matrix / F-symbol computations. The library does not yet ship:
-
-\begin{itemize}
-\item \textbf{The Drinfeld center construction.} The library has
-the prerequisite typeclass machinery to define
-$\mathcal{Z}(\mathcal{C})$ but the construction is not in this
-release. Phase 5q of the SK--EFT Hawking project shipped a
-project-internal Drinfeld-center module; that module is targeted
-for a follow-up extraction.
-\item \textbf{The Reshetikhin--Turaev partition-function-on-3-manifolds
-construction.} The MTC machinery is sufficient for it, but the
-3-manifold-handle-decomposition substrate is itself a separate
-infrastructure project that the SK--EFT Hawking program touches
-only at the structural-Prop scoping level
-(see SK--EFT Hawking paper~I1 §13 for the structural-Prop scoping
-discipline).
-\item \textbf{The probability-theory layer for
-\texttt{VerifiedJackknife}.} Statements about unbiasedness or
-asymptotic distributions require Mathlib's
-\texttt{Probability.Statistics} layer at a scope that does not
-yet exist; the library's claim is the deterministic structural
-content only.
-\end{itemize}
-
-\subsection{Future extensions}
-
-Three extensions are planned for subsequent development:
-
-\begin{itemize}
-\item \textbf{Drinfeld center.} The categorical-center construction
-$\mathcal{Z}(\mathcal{C})$ for a finite tensor category
-$\mathcal{C}$, with the modular-double universality theorem
-$\mathcal{Z}(\mathcal{C})$ is modular when $\mathcal{C}$ is fusion.
-\item \textbf{$\mathrm{SU}(2)_k$ at $k = 6, 7, 8$.} The current
-library ships $k = 1, \ldots, 5$; extensions to higher levels
-require additional cyclotomic-extension infrastructure that is
-straightforwardly composable from the existing nine number-field
-modules.
-\item \textbf{The \texttt{LinearAlgebra.Eigenvalues.Concrete}
-extension.} The library uses Mathlib's abstract eigenvalue API in
-several places; a concrete-eigenvalue extension that supports
-\texttt{decide}-blocked eigenvalue extraction over algebraic
-number fields would simplify several
-$\mathrm{SU}(2)_k$ S-matrix computations and is itself a
-candidate Mathlib upstream PR.
-\end{itemize}
-
-The library is open-source, scoped for general reuse, and ready
-for adoption by any Lean~4 project requiring verified
-modular-tensor-category infrastructure, verified jackknife or
-autocorrelation estimators, or the decidable algebraic-number-field
-substrate that supports them.
+Other formal developments treat the categorical side, which this paper does
+not. Pous gives a Rocq library for monoidal categories with a decision
+procedure for equality of morphisms and support for string
+diagrams~\cite{Pous2026}. Carlier formalizes in Lean and Mathlib the passage
+from a symmetric monoidal category to its unbiased form, a pseudofunctor on
+spans of finite sets~\cite{Carlier2026}. ViCAR, by Shah and coauthors,
+provides Coq type classes, rewriting tactics and visualization for monoidal
+categories~\cite{ViCAR2025}.
 
 %% ─────────────────────────────────────────────────────────────────
 
 \begin{thebibliography}{99}
-\bibitem{efron1982} B.~Efron, \emph{The Jackknife, the Bootstrap,
-and Other Resampling Plans}, SIAM CBMS-NSF Regional Conference
-Series in Applied Mathematics 38 (1982).
-\bibitem{wolff2004} U.~Wolff, ``Monte Carlo
-errors with less errors,''
-\emph{Comput. Phys. Commun.}\ \textbf{156}, 143--153 (2004);
-arXiv:hep-lat/0306017.
-\bibitem{bakalov2001} B.~Bakalov and A.~Kirillov,
-\emph{Lectures on Tensor Categories and Modular Functor},
+
+% "Verified" below means that the bibliographic data were compared with the named page
+% or record. It does not mean that the whole source was read.
+
+% Verified: Crossref record.
+\bibitem{Verlinde1988} E.~Verlinde, ``Fusion rules and modular
+transformations in 2D conformal field theory,'' \emph{Nucl.\ Phys.\ B}
+\textbf{300}, 360--376 (1988).
+
+% UNVERIFIED IN CONTENT: title, journal, volume and pages match the search record
+% (doi 10.1016/0001-8708(84)90032-X). The host of the full text was refused, so the
+% statement that this paper computes S has not been checked against its text.
+\bibitem{KacPeterson1984} V.~G.~Kac and D.~H.~Peterson,
+``Infinite-dimensional Lie algebras, theta functions and modular forms,''
+\emph{Adv.\ Math.}\ \textbf{53}, 125--264 (1984).
+
+% Verified: AMS bookstore record via search. Book not opened.
+\bibitem{bakalov2001} B.~Bakalov and A.~Kirillov Jr.,
+\emph{Lectures on Tensor Categories and Modular Functors},
 American Mathematical Society University Lecture Series 21 (2001).
-\bibitem{egno2015} P.~Etingof, S.~Gelaki, D.~Nikshych, and
-V.~Ostrik, \emph{Tensor Categories}, AMS Mathematical Surveys and
-Monographs 205 (2015).
+
+% Verified: library catalogue record via search. Book not opened.
 \bibitem{turaev2010} V.~G.~Turaev, \emph{Quantum Invariants of Knots
-and 3-Manifolds}, de Gruyter Studies in Mathematics 18 (de Gruyter,
-2010 ed.).
-\bibitem{kassel1995} C.~Kassel, \emph{Quantum Groups}, Springer
-Graduate Texts in Mathematics 155 (1995).
-\bibitem{mathlib4} The Mathlib Community, ``The Lean Mathematical
-Library,'' \emph{Proc.\ CPP 2020} (2020); current pin in
-SK--EFT Hawking's \texttt{lean/lakefile.toml}.
+and 3-Manifolds}, de Gruyter Studies in Mathematics 18, 2nd revised ed.\
+(de Gruyter, 2010).
+
+% Verified: arXiv page; Appendix B read in the arXiv version (Cor. B.16, Lemma B.18,
+% Sec. B.5); journal data from the Springer record via search.
+\bibitem{DGNO2010} V.~Drinfeld, S.~Gelaki, D.~Nikshych, and V.~Ostrik, ``On
+braided fusion categories~I,'' \emph{Selecta Math.}\ \textbf{16}, 1--119
+(2010); arXiv:0906.0620.
+
+% Verified: arXiv page; Table 1 read.
+\bibitem{Kitaev2006} A.~Kitaev, ``Anyons in an exactly solved model and
+beyond,'' \emph{Ann.\ Phys.}\ \textbf{321}, 2--111 (2006);
+arXiv:cond-mat/0506438.
+
+% Verified: arXiv page (volume and first page).
+\bibitem{Nayak2008} C.~Nayak, S.~H.~Simon, A.~Stern, M.~Freedman, and
+S.~Das~Sarma, ``Non-Abelian anyons and topological quantum computation,''
+\emph{Rev.\ Mod.\ Phys.}\ \textbf{80}, 1083 (2008); arXiv:0707.1889.
+
+% Verified: authors' PDF header and Springer record via search.
+\bibitem{lean4} L.~de~Moura and S.~Ullrich, ``The Lean~4 theorem prover and
+programming language,'' in \emph{Automated Deduction, CADE~28}, LNAI 12699,
+625--635 (2021).
+
+% Verified: arXiv page.
+\bibitem{mathlib4} The mathlib Community, ``The Lean mathematical
+library,'' in \emph{Proc.\ CPP 2020} (2020); arXiv:1910.09336.
+
+% Verified: Springer record via search. Book not opened, equation numbers not checked.
+\bibitem{diFrancesco1997} P.~Di~Francesco, P.~Mathieu, and
+D.~S\'en\'echal, \emph{Conformal Field Theory} (Springer, 1997).
+
+% Verified: journal PDF header via search, and arXiv page.
+\bibitem{FreedmanLarsenWang2002} M.~H.~Freedman, M.~Larsen, and Z.~Wang,
+``A modular functor which is universal for quantum computation,''
+\emph{Commun.\ Math.\ Phys.}\ \textbf{227}, 605--622 (2002);
+arXiv:quant-ph/0001108.
+
+% Verified: nLab record via search. Paper not opened.
+\bibitem{Drinfeld1986} V.~G.~Drinfeld, ``Quantum groups,'' in \emph{Proc.\
+International Congress of Mathematicians, Berkeley 1986}, Vol.~1, 798--820.
+
+% Verified: DOI record via search. Paper not opened.
+\bibitem{Jimbo1986} M.~Jimbo, ``A $q$-analogue of $U(\mathfrak{gl}(N+1))$,
+Hecke algebra, and the Yang--Baxter equation,'' \emph{Lett.\ Math.\ Phys.}\
+\textbf{11}, 247--252 (1986).
+
+% Verified: arXiv page, abstract read.
+\bibitem{LoefflerStoll2025} D.~Loeffler and M.~Stoll, ``Formalizing zeta and
+L-functions in Lean,'' \emph{Ann.\ Formalized Math.}\ \textbf{1} (2025);
+arXiv:2503.00959.
+
+% Verified: Archive of Formal Proofs entry page and its proof outline.
+\bibitem{RayaEberl2019} R.~Raya and M.~Eberl, ``Gauss sums and the
+P\'olya--Vinogradov inequality,'' \emph{Archive of Formal Proofs} (2019),
+\url{https://www.isa-afp.org/entries/Gauss_Sums.html}.
+
+% Verified: arXiv page and title page.
+\bibitem{Pous2026} D.~Pous, ``String diagrams for monoidal categories, in
+Rocq,'' arXiv:2602.19806 (2026).
+
+% Verified: arXiv page, abstract read.
+\bibitem{Carlier2026} R.~Carlier, ``Unbiasing symmetric monoidal categories in
+Lean,'' arXiv:2603.00896 (2026).
+
+% Verified: arXiv listing via search.
+\bibitem{ViCAR2025} B.~Shah, W.~Spencer, L.~Zielinski, B.~Caldwell,
+A.~Lehmann, and R.~Rand, ``ViCAR: visualizing categories with automated
+rewriting in Coq,'' \emph{EPTCS} \textbf{429}, 234--248 (2025);
+arXiv:2404.08163.
+
 \end{thebibliography}
-
-
-%% ─── Lifted from _phase6n_W1b_lean_only (§5) — 2026-05-06T15:43:01Z ───
-%% \section{SymTFT audit substrate}
-%% \label{sec:i2-_phase6n_W1b_lean_only}
-
-%% Insertion point hint from PAPER_DRAFT_MAPPING.md: §5
-%% Lift notes: D.2 sidebar: Phase 6n W1b lean-tensor-categories companion (SymTFTAudit substrate is Mathlib-grade in-program build; Phase 5o W5 cross-bridge)
-%% TODO: lift content from papers/_phase6n_W1b_lean_only/paper_draft.tex
-%% TODO: ensure all numerical claims trace via formulas.py / counts.tex
-%% TODO: ensure all citations have primary-source cache entries
-
-%% (Section heading + label commented out 2026-05-06 Session 2: empty post-bibliography stub from bundle_append.py default-insertion; bookkeeping anchor preserved as LaTeX comment, no rendered content. Append-log entry retains source-contribution registration.)
-%% ─── End lift from _phase6n_W1b_lean_only ───
 
 \end{document}
