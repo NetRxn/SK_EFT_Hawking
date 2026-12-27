@@ -51676,7 +51676,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.EmergentGravityBounds.wen_adw_ratio_eq",
@@ -51685,7 +51685,16 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.EmergentGravityBounds.wen_adw_ratio_four_dirac",
+      "module": "SKEFTHawking.EmergentGravityBounds",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.EnergyConditions.DEC_implies_NEC_under_continuity",
@@ -299625,7 +299634,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 32396,
+    "theorem_nodes": 32397,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -299636,7 +299645,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 617,
-      "TRUE:PROVED": 31779,
+      "TRUE:PROVED": 31780,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 20,
