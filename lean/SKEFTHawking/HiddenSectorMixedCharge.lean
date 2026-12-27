@@ -112,13 +112,8 @@ sector a ℤ₁₆ anomaly contribution. The physical one is
 abbrev Z16Indexing := MixedChargeHiddenSector → ZMod 16
 
 /--
-Tracked `Prop` hypothesis for the Wan-Wang ℤ₁₆ ⊕ ℤ₄ joint-charge
-cancellation of a mixed-charge hidden sector. Parallel to
-`H_CF1_center_functor` / `H_CF2_center_equivalence` in
-`CenterFunctor.lean`.
+The equation `13 + φ h = 0` for an indexing φ: the sector `h` cancels the Standard Model index.
 
-Parameterized by a choice of `Z16Indexing` φ — the hypothesis asserts
-that SM's +13 ≡ -3 mod 16 is cancelled by φ's assignment to `h`.
 For a free φ the equation has no content, because every sector has an indexing that satisfies it. For
 the physical index `MixedChargeAnomalyIndex.sectorIndex` it is decidable. It is false for
 `c1_wan_wang` (`c1_not_cancels`) and true for `mixedSector` (`mixed_cancels`).
@@ -210,11 +205,8 @@ theorem mixed_channel_orthogonal_to_singlet :
 
 Summary theorem for the Mixed-Charge Hidden Sector module.
 
-    This module adds 6 substantive targets (X1-X6) formalizing the
-    mixed-charge channel of Phase 5x Wave 2b Track X. Combined with
-    `HiddenSectorClassification` (singlet channel) this covers two of
-    the three channels in the Wan / Wan-Wang / García-Etxebarria
-    taxonomy; the topological channel (T-0, K-gauge TQFT) is deferred
-    to Track Y pending Mathlib bordism infrastructure.
+    Data for the mixed-charge sectors and their charge sums mod 4. The index is in
+    `MixedChargeAnomalyIndex`. Topological order alone is excluded in
+    `DarkSectorSynthesis.topological_order_alone_not_cancels`.
 -/
 end SKEFTHawking

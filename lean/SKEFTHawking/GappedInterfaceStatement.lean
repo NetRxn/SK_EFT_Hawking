@@ -33,12 +33,13 @@ The content of both statements depends on `R`. For some choices they hold by def
 when `R` says that a gapped interface exists. The source's relation is "representatives of the same
 SPT phase", and `SamePhase` is the definition of it here, which does not mention interfaces. The
 closed form is `FreeCommutingInterface`. The source argues from equal topological responses that its
-two models are in the same phase. That response is not defined here. `InterfaceStatement` does not mention anomaly cancellation, because the source uses that
-only in step (iii), for the opposite boundary. The `4+1`-dimensional case is `InterfaceStatement`
-with `D = 3`.
+two models are in the same phase. That response is not defined here. `InterfaceStatement` does not
+mention anomaly cancellation, because the source uses that only in step (iii), for the opposite
+boundary. The case of the source is `FreeCommutingInterface (Circle × Circle) 3`.
 
-Paths in `SamePhase` have a finite range at every time. This is stricter than quasi-local paths, so
-`FreeCommutingInterface` assumes more than the source and is somewhat weaker. The dimension of a site
+Paths and interfaces have exactly finite range, where the usual notion of a phase allows quasi-local
+tails. This makes both the hypothesis and the conclusion of `FreeCommutingInterface` stricter, so it is
+neither weaker nor stronger than the claim of the source in an obvious way. The dimension of a site
 has no uniform bound, so the strip of an interface can have sites of growing dimension.
 
 ## Results
@@ -418,8 +419,10 @@ def InterfaceStatement (R : LatticeModel G (D + 1) → LatticeModel G (D + 1) �
   ∀ M N : LatticeModel G (D + 1), M.IsFreeFermion → N.IsCommutingProjector →
     M.UniquelyGapped → N.UniquelyGapped → R M N → HasGappedInterface M N
 
-/-- **Step (ii) of the source.** It is an open statement. The papers may assume it, and nothing here
-    proves it. -/
+/-- **The general form of step (ii) of the source**, for the definitions in this file. To apply it to a
+    given pair, one must also show that the two models satisfy its hypotheses, including `SamePhase`.
+    The source expects that for its pair and does not prove it. Nothing here proves or refutes this
+    statement. -/
 def FreeCommutingInterface (G : Type) [Group G] [TopologicalSpace G] (D : ℕ) : Prop :=
   InterfaceStatement (G := G) (D := D) SamePhase
 

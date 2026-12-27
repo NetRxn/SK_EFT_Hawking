@@ -373,8 +373,8 @@ right-handed neutrinos the anomaly is not cancelled. With three of them it is, b
 order parameter does not exceed any nonnegative threshold. -/
 theorem sm_ewbg_forbidden_of_lattice_endpoint {strength : ℝ → ℝ} (h : H_LatticeEndpoint strength)
     {threshold : ℝ} (ht : 0 ≤ threshold) :
-    ¬ WallCracked (45 : ZMod 16) ∧ ¬ threshold < strength 125.20 :=
-  ⟨sm_no_nu_R_wall_intact, by rw [h _ (by norm_num)]; exact not_lt.2 ht⟩
+    ¬ WallCracked (45 : ZMod 16) ∧ WallCracked (48 : ZMod 16) ∧ ¬ threshold < strength 125.20 :=
+  ⟨sm_no_nu_R_wall_intact, sm_with_3nu_R_wall_cracks, by rw [h _ (by norm_num)]; exact not_lt.2 ht⟩
 
 end SKEFTHawking.EWBaryogenesisChiralityWall
 

@@ -1,4 +1,5 @@
 import SKEFTHawking.MajoranaRung
+import SKEFTHawking.MajoranaRungSMG
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.EWBaryogenesisChiralityWall
 import SKEFTHawking.HiddenSectorMixedCharge
@@ -28,9 +29,14 @@ modules do not already have them.
 * **Free function or number.** `H_MixedChannelZ16Cancels` holds for every hidden sector with a
   suitable indexing (`exists_indexing_cancels`), and fails with another
   (`exists_indexing_not_cancels`). `H_RegimePartition` constrains a number that is not tied to the
-  black hole (`exists_regimePartition`).
-* **Equivalent to one equation.** The matching hypotheses of the nonlinear and the Einstein-Cartan
-  field equations hold exactly at `α = 1` (`nonlinearEFE_iff`, `einsteinCartan_alpha_eq_one`).
+  black hole (`exists_regimePartition`). `H_VacuumStableUnderRG` has a free lower bound and holds for
+  every parameter set (`vacuumStable_self`).
+* **Only a bound.** `H_MR_FromSMGGap` says that the masses are at most the cutoff
+  (`MR_smg_form_iff`).
+* **One equation.** For positive parameters and nonzero density, the matching hypothesis of the
+  nonlinear field equations holds exactly at `α = 1` (`nonlinearEFE_iff`). The Einstein-Cartan
+  hypothesis implies `α = 1` (`einsteinCartan_alpha_eq_one`) and also needs the torsion bound, which
+  fails for a low cutoff (`not_einsteinCartan`).
 * **Satisfiable.** Examples for the mixing-angle, dark-energy, dimension-five and adiabatic
   hypotheses, and failing examples where these were missing.
 -/
@@ -114,8 +120,8 @@ theorem exists_regimePartition (b : BHData) (p : ADWParams) :
   positivity
 
 /-- The hypothesis can fail: above `M_c` a nonpositive rate violates it. -/
-theorem not_regimePartition {b : BHData} {p : ADWParams} (h : M_c p < b.M) (T δ : ℝ) :
-    ¬ H_RegimePartition b p T 0 δ := fun H => lt_irrefl _ (H.evap_dT_dt_above h)
+theorem not_regimePartition {b : BHData} {p : ADWParams} (h : M_c p < b.M) {r : ℝ} (hr : r ≤ 0)
+    (T δ : ℝ) : ¬ H_RegimePartition b p T r δ := fun H => (H.evap_dT_dt_above h).not_ge hr
 
 /-! ## Field-equation matching -/
 
@@ -190,5 +196,52 @@ theorem exists_gappedInterfaceConjecture (d : SMGSymmetryData) (h : d.anomaly_fr
 /-- Every type has a `HasSpectralGap` instance, because the gap is a free number. -/
 theorem nonempty_hasSpectralGap (α : Type*) : Nonempty (HasSpectralGap α) :=
   ⟨⟨1, one_pos, 1, rfl, 1, one_pos, le_rfl⟩⟩
+
+/-! ## Further hypotheses that papers name -/
+
+/-- The mass hypothesis of the symmetric-mass-generation form says only that the masses are at most the
+    cutoff. -/
+theorem MR_smg_form_iff {m : MajoranaRungData} {Λ : ℝ} (hΛ : 0 < Λ) :
+    MajoranaRungSMG.H_MR_FromSMGGap m Λ ↔ ∀ i, m.M_R i ≤ Λ :=
+  ⟨MajoranaRungSMG.M_R_le_substrate_under_SMG_form m Λ hΛ, fun h i =>
+    ⟨m.M_R i / Λ, div_pos (m.M_R_pos i) hΛ, (div_le_one hΛ).2 (h i), by field_simp⟩⟩
+
+/-- The lower bound in the vacuum-stability hypothesis is a free number, not the result of a running
+    coupling, so every parameter set satisfies the hypothesis with its own coupling. -/
+theorem vacuumStable_self (p : EWPhaseTransition.EWFiniteTParams) :
+    EWPhaseTransition.H_VacuumStableUnderRG p p.lam :=
+  ⟨le_rfl, p.lam_pos⟩
+
+/-- The positivity hypothesis can fail. -/
+theorem not_vergelesPositivity : ¬ LinearizedEFE.H_VergelesPositivity fun _ => 0 :=
+  fun h => lt_irrefl _ (h 2 (by norm_num))
+
+/-- The pointlike limit is satisfiable. -/
+theorem exists_bilocalPointlikeLimit : ∃ b, BHLGaugeEmbedding.H_BilocalPointlikeLimit b :=
+  ⟨⟨1, 1, one_pos, one_pos⟩, by
+    unfold BHLGaugeEmbedding.H_BilocalPointlikeLimit BHLGaugeEmbedding.bilocalDilution
+    norm_num⟩
+
+/-- The dimension-six bound can fail, whenever the electroweak energy is below the cutoff. -/
+theorem not_decouplingBoundDim6 (s : MajoranaRungDecoupling.SubstrateData)
+    (h : MajoranaRungDecoupling.DecouplingRegime 80 s.Λ_ADW) :
+    ¬ MajoranaRungDecoupling.H_DecouplingBoundDim6
+      (fun E => MajoranaRungDecoupling.naturalC s * (E / s.Λ_ADW) ^ 2 + 1) s := fun H => by
+  have := (le_abs_self _).trans (H 80 h)
+  linarith
+
+/-- `α = 1` is not sufficient for the Einstein-Cartan hypothesis. -/
+theorem not_einsteinCartan : ∃ Λ N : ℝ, 0 < Λ ∧ 0 < N ∧
+    ¬ EinsteinCartanExtension.H_EinsteinCartanExtensionHolds Λ N 1 := by
+  refine ⟨1 / 10 ^ 5, 1, by norm_num, one_pos, fun h => ?_⟩
+  have h3 := h.2.2
+  have hpi := Real.pi_gt_three
+  unfold EinsteinCartanExtension.torsionAtCosmologicalBackground
+    EinsteinCartanExtension.torsionAmplitude
+    EinsteinCartanExtension.torsionBoundKostelecky
+    EinsteinCartanExtension.cosmologicalSpinDensityGeV3 at h3
+  simp only [MicroscopicCoefficientMatch.gNMicroscopic, HeatKernelExpansion.G_N_from_a2] at h3
+  norm_num at h3
+  nlinarith
 
 end SKEFTHawking.HypothesisAudit

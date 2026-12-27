@@ -5,7 +5,7 @@ import SKEFTHawking.HiddenSectorMixedCharge
 
 `HiddenSectorMixedCharge` leaves the `ℤ₁₆` index of a hidden sector as a free function. This module
 uses the index of a left-handed Weyl fermion of charge `q` under `Spin ×_{ℤ₂} ℤ₄`,
-`(11q³ − 5q)/6 mod 16` (arXiv:2512.25038, Sec. I.2; Hsieh, arXiv:1808.02881). The charge `q` is odd,
+`(11q³ − 5q)/6 mod 16` (arXiv:2512.25038, Sec. I B; Hsieh, arXiv:1808.02881). The charge `q` is odd,
 because the square of the `ℤ₄` generator is fermion parity.
 
 ## Results
@@ -20,6 +20,28 @@ because the square of the `ℤ₄` generator is fermion parity.
   Model itself can cancel. If only `ℤ₄` is a symmetry, there is no such condition.
 * `mixed_cancels`, `mixed_u1_cancels`: seven fermions with the charges `1, 1, 1, 1, 1, 3, 7` cancel the
   Standard Model index, and with the Standard Model also both `U(1)` anomalies exactly.
+* `eq_sterile_of_card_lt_five`: a sector of fewer than five fermions with odd charges that cancels both
+  `U(1)` anomalies is the sector of three sterile neutrinos.
+* `fiveSector_cancels`: five fermions with the charges `−23, −13, 17, 17, 17` cancel all of them, so five
+  is the smallest number for any other sector.
+
+## Normalization and scope
+
+The charge is `X = 5(B − L) − 4Y` for left-handed fields. For fields without Standard Model charges it
+is `5(B − L)`, so the conjugate of a right-handed neutrino has charge `5`. With `B − L` gauged, the
+conditions here are the usual ones, `∑ n = 3` and `∑ n³ = 3` for `n = X/5`. Their integer solutions are
+well studied (arXiv:1905.13729, arXiv:1912.04804). `CancelsU1` states only these two sums. The mixed
+sums with the Standard Model gauge groups do not involve such fields.
+
+A sector with an odd index has no gapped phase that preserves the symmetry. Pairs of fermions whose
+charges add to `0 mod 4` can still get a mass. In the seven-fermion sector these are `1 + 3` and `1 + 7`,
+and three fermions of charge `1` stay massless unless `ℤ₄` breaks. So under `ℤ₄` alone this sector is
+three sterile neutrinos and two such pairs. It differs from them only if the `U(1)` with charge `X` is
+also a symmetry, and then the pairs are massless too until that `U(1)` breaks. Nothing here says that
+such a sector is dark matter.
+
+## Further results
+
 * `singlet_not_cancels`: fermions of charge `0` have index zero. The sterile neutrinos of the
   three-singlet sector have the charge `5` (`three_sterile_cancel`).
 * The eight-fermion assignment `C-1` does not cancel the Standard Model index. The source lists it as
@@ -154,7 +176,7 @@ theorem c1_not_cancels : ¬ H_MixedChannelZ16Cancels sectorIndex c1_wan_wang := 
   unfold H_MixedChannelZ16Cancels
   decide
 
-/-- The two indices `(q³ mod 16, (q − q³)/2 mod 4)` for `Spin × ℤ₁₆` (arXiv:2512.25038, Sec. I.2). -/
+/-- The two indices `(q³ mod 16, (q − q³)/2 mod 4)` for `Spin × ℤ₁₆` (arXiv:2512.25038, Sec. I B). -/
 def extendedIndex (q : ℤ) : ZMod 16 × ZMod 4 := ((q ^ 3 : ℤ), ((q - q ^ 3) / 2 : ℤ))
 
 /-- Each fermion of `C-1` has index `(8, 3)`, as in Table 4 of the source. -/
@@ -170,8 +192,8 @@ theorem c1_extended_index : ∑ i, extendedIndex (c1_wan_wang.x_charges i) = 0 :
 
 /-! ## Sectors that work
 
-The charge is `X = 5(B − L) − 4Y`. In each generation the left-handed Standard Model fermions form ten
-components of charge `1` and five of charge `−3` (arXiv:2012.15860). -/
+In each generation the left-handed Standard Model fermions form ten components of charge `1` and five of
+charge `−3` (arXiv:2012.15860). -/
 
 /-- The left-handed charges of one generation without a right-handed neutrino. -/
 def smGeneration : MixedChargeHiddenSector :=
@@ -205,7 +227,14 @@ theorem not_cancels_of_even_index {a : ZMod 16} (ha : Even a) : 13 + a ≠ 0 := 
 /-- Topological order of index `2` together with one sterile neutrino has the required index. -/
 theorem topological_index_two_and_one_sterile : 13 + (2 + weylIndex 5) = 0 := by decide
 
-/-- Seven Weyl fermions with small mixed charges. -/
+/-- The hidden sector cancels the cubic and the gravitational `U(1)` anomaly of three generations. -/
+def CancelsU1 (h : MixedChargeHiddenSector) : Prop :=
+  3 * ∑ i, smGeneration.x_charges i ^ 3 + ∑ i, h.x_charges i ^ 3 = 0 ∧
+  3 * ∑ i, smGeneration.x_charges i + ∑ i, h.x_charges i = 0
+
+/-- Seven Weyl fermions with small mixed charges. A computer search, which is not part of this file,
+    finds no other sector with seven or fewer charges of size at most `7`, apart from sectors that
+    contain a pair of opposite charges and the three sterile neutrinos. -/
 def mixedSector : MixedChargeHiddenSector := ⟨7, ![1, 1, 1, 1, 1, 3, 7]⟩
 
 /-- **A mixed-charge sector that cancels the Standard Model index.** -/
@@ -214,13 +243,88 @@ theorem mixed_cancels : OddCharges mixedSector ∧ H_MixedChannelZ16Cancels sect
   constructor <;> decide
 
 /-- With three generations it also cancels the cubic and the gravitational `U(1)` anomaly exactly. -/
-theorem mixed_u1_cancels :
-    3 * ∑ i, smGeneration.x_charges i ^ 3 + ∑ i, mixedSector.x_charges i ^ 3 = 0 ∧
-    3 * ∑ i, smGeneration.x_charges i + ∑ i, mixedSector.x_charges i = 0 := by
+theorem mixed_u1_cancels : CancelsU1 mixedSector := by
+  unfold CancelsU1 mixedSector
   constructor <;> decide
 
-/-- Three fermions of charge `1`, the charge of three sterile neutrinos, cancel the Standard Model
-    index. -/
+theorem cancelsU1_iff (h : MixedChargeHiddenSector) :
+    CancelsU1 h ↔ ∑ i, h.x_charges i ^ 3 = 375 ∧ ∑ i, h.x_charges i = 15 := by
+  have h3 : ∑ i, smGeneration.x_charges i ^ 3 = -125 := by decide
+  have h1 : ∑ i, smGeneration.x_charges i = -5 := by decide
+  unfold CancelsU1
+  rw [h3, h1]
+  constructor <;> rintro ⟨a, b⟩ <;> constructor <;> linarith
+
+/-- Three odd charges with these sums are all `5`. -/
+theorem three_charges_eq_five {a b c : ℤ} (ha : Odd a) (hb : Odd b) (hc : Odd c)
+    (h3 : a ^ 3 + b ^ 3 + c ^ 3 = 375) (h1 : a + b + c = 15) : a = 5 ∧ b = 5 ∧ c = 5 := by
+  obtain ⟨k, rfl⟩ := ha
+  obtain ⟨l, rfl⟩ := hb
+  obtain ⟨m, rfl⟩ := hc
+  obtain rfl : m = 6 - k - l := by linarith
+  have hp : (7 - k) * ((7 - l) * (k + l + 1)) = 125 := by
+    have : 24 * ((7 - k) * ((7 - l) * (k + l + 1))) = 24 * 125 := by linear_combination -h3
+    linarith
+  have key : ∀ x : ℤ, x ∣ 125 → x = 1 ∨ x = 5 ∨ x = 25 ∨ x = 125 ∨ x = -1 ∨ x = -5 ∨ x = -25 ∨
+      x = -125 := by
+    intro x hx
+    have h' : x.natAbs ∈ Nat.divisors 125 :=
+      Nat.mem_divisors.2 ⟨Int.natAbs_dvd_natAbs.2 hx, by norm_num⟩
+    rw [show Nat.divisors 125 = {1, 5, 25, 125} by decide] at h'
+    simp only [Finset.mem_insert, Finset.mem_singleton] at h'
+    omega
+  have hk := key (7 - k) (Dvd.intro _ hp)
+  have hl := key (7 - l) (Dvd.intro ((7 - k) * (k + l + 1)) (by linear_combination hp))
+  have ek : k = 7 - (7 - k) := by ring
+  have el : l = 7 - (7 - l) := by ring
+  rcases hk with h | h | h | h | h | h | h | h <;> rw [h] at ek <;> subst ek <;>
+    rcases hl with h' | h' | h' | h' | h' | h' | h' | h' <;> rw [h'] at el <;> subst el <;>
+    first | (exfalso; norm_num at hp; done) | norm_num
+
+/-- A sector with odd charges that cancels both `U(1)` anomalies has an odd number of fermions. -/
+theorem odd_card_of_cancelsU1 {h : MixedChargeHiddenSector} (ho : OddCharges h)
+    (hc : CancelsU1 h) : Odd h.n_weyl := by
+  have h1 := ((cancelsU1_iff h).1 hc).2
+  have h2 : ((∑ i, h.x_charges i : ℤ) : ZMod 2) = h.n_weyl := by
+    push_cast
+    rw [Finset.sum_congr rfl fun i _ => (ZMod.intCast_eq_one_iff_odd.2 (ho i))]
+    simp
+  rw [h1] at h2
+  rw [← ZMod.natCast_eq_one_iff_odd, ← h2]
+  decide
+
+/-- **Fewer than five fermions.** The only such sector has three fermions of charge `5`, which are the
+    sterile neutrinos. -/
+theorem eq_sterile_of_card_lt_five {h : MixedChargeHiddenSector} (ho : OddCharges h)
+    (hc : CancelsU1 h) (hn : h.n_weyl < 5) : h = ⟨3, fun _ => 5⟩ := by
+  have hodd := odd_card_of_cancelsU1 ho hc
+  obtain ⟨h3, h1⟩ := (cancelsU1_iff h).1 hc
+  obtain ⟨n, x⟩ := h
+  dsimp only at *
+  interval_cases n
+  · simp at hodd
+  · simp only [Fin.sum_univ_one] at h3 h1
+    rw [h1] at h3
+    norm_num at h3
+  · exact absurd hodd (by decide)
+  · simp only [Fin.sum_univ_three] at h3 h1
+    obtain ⟨a, b, c⟩ := three_charges_eq_five (ho 0) (ho 1) (ho 2) h3 h1
+    congr
+    funext i
+    fin_cases i <;> assumption
+  · exact absurd hodd (by decide)
+
+/-- Five fermions, none with the charge of a sterile neutrino. -/
+def fiveSector : MixedChargeHiddenSector := ⟨5, ![-23, -13, 17, 17, 17]⟩
+
+/-- **Five fermions are enough.** -/
+theorem fiveSector_cancels : OddCharges fiveSector ∧ CancelsU1 fiveSector ∧
+    H_MixedChannelZ16Cancels sectorIndex fiveSector ∧ ∀ i, fiveSector.x_charges i ≠ 5 := by
+  unfold OddCharges CancelsU1 H_MixedChannelZ16Cancels fiveSector
+  refine ⟨?_, ⟨?_, ?_⟩, ?_, ?_⟩ <;> decide
+
+/-- Three fermions of charge `1` cancel the Standard Model index. They do not cancel the `U(1)`
+    anomalies. -/
 theorem three_unit_charges_cancel : H_MixedChannelZ16Cancels sectorIndex ⟨3, fun _ => 1⟩ := by
   unfold H_MixedChannelZ16Cancels
   decide

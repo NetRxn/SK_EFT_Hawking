@@ -456,23 +456,23 @@ structure DarkSectorCandidate where
   basic_viability : Bool
   deriving DecidableEq, Inhabited
 
-/-- Topological order alone cancels the Standard Model index if some even index does. A gapped phase
+/-- Some even index cancels the Standard Model index. Topological order alone needs this: a gapped phase
 that preserves the symmetry, with topological order and no particles, has an even index: see
 arXiv:1912.13069 for the obstruction and arXiv:2006.16996, Sec. 5.2, for this symmetry. That input is
 cited, not proved here. -/
-def TopologicalOrderCancels : Prop := ∃ r : ZMod 16, 13 + (r + r) = 0
+def SomeEvenIndexCancels : Prop := ∃ r : ZMod 16, 13 + (r + r) = 0
 
-instance : Decidable TopologicalOrderCancels :=
+instance : Decidable SomeEvenIndexCancels :=
   inferInstanceAs (Decidable (∃ r : ZMod 16, 13 + (r + r) = 0))
 
 /-- Topological order alone does not cancel the index of three generations. -/
-theorem topological_order_alone_not_cancels : ¬ TopologicalOrderCancels := by decide
+theorem topological_order_alone_not_cancels : ¬ SomeEvenIndexCancels := by decide
 
 /-- The five candidates of Phase 5x. Sectors that cancel the index and are not in this list are in
 `MixedChargeAnomalyIndex` (`mixed_cancels`, `topological_index_two_and_one_sterile`). Their
 phenomenology is not assessed. -/
 def candidate_T0 : DarkSectorCandidate :=
-  ⟨.Z16Topological_T0, decide TopologicalOrderCancels⟩
+  ⟨.Z16Topological_T0, decide SomeEvenIndexCancels⟩
 def candidate_S0 : DarkSectorCandidate :=
   ⟨.Z16Singlet_S0, decide (H_MixedChannelZ16Cancels sectorIndex ⟨3, fun _ => 5⟩)⟩
 def candidate_C1 : DarkSectorCandidate :=
