@@ -45,7 +45,7 @@ distinguishes three from one, two, or four.
 Wang~\cite{Wang2024} proposed that a global condition does. Under
 dimensional reduction the Standard Model's Weyl content fixes the
 chiral central charge of a two-dimensional theory at $c_- = 8 N_f$,
-while modular invariance of that theory's torus partition function
+while strict modular invariance of its bosonized form
 requires $24 \mid c_-$. The two conditions meet in the factorization
 $24 = 8 \times 3$: the physical factor cancels and the residue
 $N_f \equiv 0 \pmod 3$ survives, with $N_f = 3$ the smallest nonzero
@@ -56,9 +56,9 @@ invariance demands the second (Sec.~II\,A), and later calls it a condition
 ``which we like to impose'' (Sec.~III\,C).
 
 This Letter reports that chain checked by the Lean~4 kernel against
-Mathlib, and two things the check makes precise. The coefficient $8$ is
-derived rather than supplied: the theorem that produces it takes the
-sum over the Standard Model's multiplets as its argument, not the
+Mathlib, and two points about it. Given a central charge of $1/2$ per
+component, the coefficient $8$ follows from the sum over the Standard
+Model's multiplets, which the theorem takes as its argument in place of the
 numeral $16$. And without right-handed neutrinos the condition
 $24 \mid c_-$ and the global anomaly give the same divisibility, so each
 excludes three generations without help from the other. Throughout, $c_-$ denotes the
@@ -89,7 +89,8 @@ $1/2$~\cite[Eqs.~(6)--(11)]{Wang2024}, so one generation contributes
 $16 \times \tfrac{1}{2} = 8$ and $N_f$ generations contribute
 $c_- = 8 N_f$.
 
-The coefficient $8$ is not an input. The multiplet content is declared
+The value $1/2$ per component enters the formalization as a definition.
+Given that, the coefficient $8$ follows from the multiplet content. This content is declared
 in \texttt{SMFermionData.lean} as an inductive type together with a
 component-count function, and the central charge is the function
 $n \mapsto n/2$ on that count. The theorem
@@ -101,7 +102,7 @@ $n \mapsto n/2$ on that count. The theorem
 \end{equation*}
 the sum running over those multiplets. Its argument is that sum and not
 the numeral $16$, so the $8$ is the value the content takes under the
-reduction rather than a coefficient supplied by hand. The formalization
+assumed reduction. The formalization
 fixes the per-generation value, and the passage to $c_- = 8 N_f$ is the
 additivity of the central charge over $N_f$ identical copies; that last
 step is arithmetic we do not machine-check.
@@ -156,7 +157,8 @@ requirement is exactly a divisibility:
 \texttt{framing\_anomaly\_constraint}, in the same module, states
 $e^{2\pi i c/24} = 1 \iff 24 \mid c$ for integer $c$, and a phase equals $1$ exactly when its conjugate does. For
 the fermionic theory $T$ changes the spin structure, and the invariance of the
-antiperiodic character under $S$ and $T^2$ requires $12 \mid c_-$. With
+antiperiodic character under $S$ and $T^2$ requires $12 \mid c_-$
+(\texttt{fermionCharacter\_S\_T\_sq\_invariant\_iff}). With
 $c_-=8N_f$ either form gives $3 \mid N_f$.
 
 Substituting $c_- = 8 N_f$ turns the condition into arithmetic,
@@ -165,7 +167,8 @@ Substituting $c_- = 8 N_f$ turns the condition into arithmetic,
 \label{eq:gen_constraint}
 \end{equation}
 \texttt{modular\_generation\_constraint} discharges this step, taking
-$24 \mid 8 N_f$ as a hypothesis and returning $3 \mid N_f$. The modular
+$24 \mid 8 N_f$ as a hypothesis and returning $3 \mid N_f$, and
+\texttt{generation\_constraint\_iff} gives both directions. The modular
 condition is physical input to that theorem rather than a consequence
 of it; what the kernel certifies is the arithmetic passage.
 
@@ -173,23 +176,22 @@ The step is sharp at the bottom of the range, one and two generations
 being excluded by the same computation that admits three
 (\texttt{constraint\_sharpness}, and Fig.~\ref{fig:phase}).
 \texttt{twenty\_four\_decomposition} records the factorization
-$24 = 8 \times 3$ with $\gcd(8,3) = 1$, separating the two inputs: $24$
-is mathematical, fixed by zeta regularization and carried by the eta
-prefactor, while $8$ is physical, fixed by the multiplet content of
-Sec.~\ref{sec:central_charge}. Because $3$ is coprime to $8$, the
-residue that survives cancellation constrains the generation count
-alone and adds nothing the fermion count already implies.
+$24 = 8 \times 3$. The $24$ enters through the assumed condition and the
+$8$ through the multiplet content of Sec.~\ref{sec:central_charge}. Since
+$24/\gcd(24,8) = 3$, the condition becomes $3 \mid N_f$ at sixteen
+components per generation.
 
 Three is therefore the minimal nonzero solution
 (\texttt{generation\_minimal\_nontrivial}, in
 \texttt{GenerationConstraint.lean}). The observed
 $N_f = 3$ is the minimum of the set that
-Eq.~\eqref{eq:gen_constraint} leaves, given the two assumptions.
+Eq.~\eqref{eq:gen_constraint} leaves, given the two assumptions
+and sixteen components per generation.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig75_modular_invariance_phase.png}
-\caption{The phase $e^{2\pi i c_-/24}$, the conjugate of the $T$-phase, at
+\caption{The conjugate $e^{2\pi i c_-/24}$ of the $T$-phase, at
 $c_- = 8 N_f$, which reduces to $e^{2\pi i N_f/3}$ and so takes only
 the three cube roots of unity. The phase equals $1$ (blue ring, modular
 invariant) exactly for $N_f \in \{3,6,9,12\}$; the grey markers carry
@@ -204,7 +206,7 @@ $N_f \in \{2,5,8,11\}$.}
 
 A second global condition concerns the right-handed neutrino directly. With a right-handed neutrino present every Standard-Model
 fermion carries charge $1 \bmod 4$ under the $\mathbb{Z}_4$ combination
-$X = -2Y + 5(B-L)$, so the Standard Model admits a
+$X = -2Y + 5(B-L)$, with $Y$ normalized so that $Q = T_3 + Y/2$, so the Standard Model admits a
 $\mathrm{Spin}^{\mathbb{Z}_4}$ structure and its global anomaly is
 classified by $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong
 \mathbb{Z}_{16}$~\cite[Sec.~4.3]{GarciaEtxebarria2019}, an interacting
@@ -232,7 +234,7 @@ becomes $24 \mid 15 m$, and since $5$ is a unit modulo $8$ this is
 again $16 \mid N_f$. The two conditions therefore coincide, and each
 excludes $N_f = 3$ on its own. The coincidence depends on the form of the
 first condition: the fermionic form $12 \mid c_-$ gives $8 \mid N_f$, which
-also excludes three.
+also excludes three (\texttt{without\_nuR\_conditions} proves both).
 
 Under either condition, $N_f = 3$ is thus incompatible with a spectrum of exactly
 fifteen Weyl components per generation \emph{and nothing else}. The
@@ -244,11 +246,10 @@ coupling to a suitable topological field theory, and
 Wang~\cite{Wang2024} identifies the concrete candidate for the case at
 hand, a Pfaffian-like non-Abelian quantum Hall sector supplying the
 missing $c_- = 3/2$ in the reduced bulk, which is the per-generation
-shortfall $8 - 15/2 = 1/2$ taken three times. The constraint therefore reads
-as a disjunction: either right-handed neutrinos are present, or a
-compensating sector carries the deficit. Both horns are sharp, and
-distinguishing them is a question about physics beyond the Standard
-Model rather than about the derivation. One scope condition attaches to
+shortfall $8 - 15/2 = 1/2$ taken three times. If either condition is imposed, three generations therefore need
+right-handed neutrinos or some other sector that carries the deficit.
+Which of the two holds is a question about physics beyond the Standard
+Model. One scope condition attaches to
 the $\mathbb{Z}_{16}$ leg throughout: a Majorana mass for $\nu_R$
 breaks $B-L$, and electroweak symmetry breaking breaks $X$ as well, so
 the classification constrains the ultraviolet spectrum rather than the
@@ -264,9 +265,11 @@ the Hasse--Minkowski and theta-modularity inputs discharged. The extra
 factor of two is assumed rather than derived, as it must be:
 $16 \mid \sigma$ is false for general even unimodular forms, $E_8$
 having $\sigma = 8$, and a closed topological $4$-manifold carrying
-that form consequently admits no smooth structure. Granting evenness of
-the $\hat{A}$-genus, \texttt{SmoothSpinManifold4.rokhlin} proves
-$16 \mid \sigma$ on Lean's standard axioms alone; the K3 surface
+that form consequently admits no smooth structure. For an even
+unimodular form with the added assumption $2 \mid \sigma/8$, which for a
+smooth spin manifold is Rokhlin's theorem,
+\texttt{EvenUnimodular\-FormWithTwoDvd.\allowbreak{}sixteen\_dvd\_sig} records $16 \mid \sigma$. This
+is an arithmetic step and not a proof of Rokhlin's theorem. The K3 surface
 saturates the bound at $\sigma = -16$. The route from
 $\mathbb{Z}_{16}$ down to that signature statement runs through ko
 cohomology of a point~\cite{Adams1974}, convergence of the Adams

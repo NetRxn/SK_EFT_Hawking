@@ -5054,7 +5054,7 @@ def fig_drinfeld_equivalence_structure() -> go.Figure:
 
 
 def fig_modular_invariance_phase() -> go.Figure:
-    """Modular T-transformation phase vs number of SM generations.
+    """Conjugate of the modular T-transformation phase vs number of SM generations.
 
     Shows e^{2πi·c₋/24} for c₋ = 8N_f. The phase is 1 (modular invariant)
     only when N_f is a multiple of 3. Visualizes WHY N_f = 3 is special.
@@ -5132,16 +5132,16 @@ def fig_modular_invariance_phase() -> go.Figure:
 
     # Constraint annotation
     fig.add_annotation(
-        x=1.25, y=0.25,
+        x=1.04, y=0.12,
         text="<b>24 | c₋</b><br>N<sub>f</sub> ≡ 0 mod 3",
         showarrow=True, arrowhead=2, arrowcolor=COLORS["Rb87"],
-        ax=40, ay=-30,
+        ax=30, ay=-70,
         font=dict(size=13, color=COLORS["Rb87"], family=FONT['family']),
         align='left',
     )
 
     fig.update_layout(
-        title=dict(text="Framing Anomaly: T-Phase e<sup>2πi·c₋/24</sup> vs Generation Count",
+        title=dict(text="Framing Anomaly: Conjugate T-Phase e<sup>2πi·c₋/24</sup> vs Generation Count",
                    font=TITLE_FONT),
         xaxis=dict(title="Re(phase)", range=[-1.4, 1.6], scaleanchor="y",
                    showgrid=True, gridcolor="rgba(0,0,0,0.08)",
