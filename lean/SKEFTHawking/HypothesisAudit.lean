@@ -222,7 +222,7 @@ theorem exists_bilocalPointlikeLimit : ∃ b, BHLGaugeEmbedding.H_BilocalPointli
     unfold BHLGaugeEmbedding.H_BilocalPointlikeLimit BHLGaugeEmbedding.bilocalDilution
     norm_num⟩
 
-/-- The dimension-six bound can fail, whenever the electroweak energy is below the cutoff. -/
+/-- The dimension-six bound can fail, whenever an energy of 80 GeV is in the decoupling regime. -/
 theorem not_decouplingBoundDim6 (s : MajoranaRungDecoupling.SubstrateData)
     (h : MajoranaRungDecoupling.DecouplingRegime 80 s.Λ_ADW) :
     ¬ MajoranaRungDecoupling.H_DecouplingBoundDim6

@@ -23,7 +23,9 @@ because the square of the `ℤ₄` generator is fermion parity.
 * `eq_sterile_of_card_lt_five`: a sector of fewer than five fermions with odd charges that cancels both
   `U(1)` anomalies is the sector of three sterile neutrinos.
 * `fiveSector_cancels`: five fermions with the charges `−23, −13, 17, 17, 17` cancel all of them, so five
-  is the smallest number for any other sector.
+  is the smallest number for any other sector with odd charges.
+* `three_le_finrank_ker`: in a sector that cancels the Standard Model index, every mass matrix that
+  respects `ℤ₄` has at least three zero modes.
 
 ## Normalization and scope
 
@@ -35,10 +37,11 @@ sums with the Standard Model gauge groups do not involve such fields.
 
 A sector with an odd index has no gapped phase that preserves the symmetry. Pairs of fermions whose
 charges add to `0 mod 4` can still get a mass. In the seven-fermion sector these are `1 + 3` and `1 + 7`,
-and three fermions of charge `1` stay massless unless `ℤ₄` breaks. So under `ℤ₄` alone this sector is
-three sterile neutrinos and two such pairs. It differs from them only if the `U(1)` with charge `X` is
-also a symmetry, and then the pairs are massless too until that `U(1)` breaks. Nothing here says that
-such a sector is dark matter.
+and three fermions of charge `1` get no mass term unless `ℤ₄` breaks. Topological order is not a mass
+term. With index `2` it can replace two of these three fermions, and one remains. So under `ℤ₄` alone
+this sector is three sterile neutrinos and two such pairs. It differs from them only if the `U(1)` with
+charge `X` is also a symmetry, and then the pairs are massless too until that `U(1)` breaks. Nothing
+here says that such a sector is dark matter.
 
 ## Further results
 
@@ -59,6 +62,8 @@ such a sector is dark matter.
 -/
 
 namespace SKEFTHawking.MixedChargeAnomalyIndex
+
+open Module
 
 /-- The index `(11q³ − 5q)/6 mod 16` of a Weyl fermion of charge `q`. -/
 def weylIndex (q : ℤ) : ZMod 16 := ((11 * q ^ 3 - 5 * q) / 6 : ℤ)
@@ -153,6 +158,78 @@ theorem not_cancels_of_u1_anomaly_free {h : MixedChargeHiddenSector}
   rw [sectorIndex_eq_zero_of_u1_anomaly_free h3 h1]
   decide
 
+/-! ## Mass terms that respect `ℤ₄` -/
+
+/-- If a matrix sends the coordinates in `A` only to the coordinates in `B`, its kernel has dimension
+    at least `|A| - |B|`. -/
+theorem card_le_card_add_finrank_ker {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (A B : Finset (Fin n))
+    (hM : ∀ i j, j ∈ A → M i j ≠ 0 → i ∈ B) :
+    A.card ≤ B.card + finrank ℂ (LinearMap.ker M.mulVecLin) := by
+  let N : Matrix B A ℂ := M.submatrix (↑) (↑)
+  let e : (A → ℂ) →ₗ[ℂ] (Fin n → ℂ) := Function.ExtendByZero.linearMap ℂ ℂ (↑)
+  have e1 : ∀ v (j : A), e v j = v j := fun v j =>
+    Subtype.val_injective.extend_apply _ _ _
+  have he : ∀ (v : A → ℂ) i, M.mulVec (e v) i = ∑ j : A, M i j * v j := fun v i => by
+    have h0 : ∀ j ∉ A, e v j = 0 := fun j hj =>
+      Function.extend_apply' _ _ _ fun ⟨a, ha⟩ => hj (ha ▸ a.2)
+    rw [Matrix.mulVec, dotProduct, ← Finset.sum_subset A.subset_univ fun j _ hj => by
+      rw [h0 j hj, mul_zero], ← Finset.sum_coe_sort]
+    exact Finset.sum_congr rfl fun j _ => by rw [e1]
+  have hk : ∀ v ∈ LinearMap.ker N.mulVecLin, e v ∈ LinearMap.ker M.mulVecLin := fun v hv => by
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hv ⊢
+    ext i
+    rw [he]
+    by_cases hi : i ∈ B
+    · exact congrFun hv ⟨i, hi⟩
+    · exact Finset.sum_eq_zero fun j _ => by
+        rw [not_not.1 fun h => hi (hM i j j.2 h), zero_mul]
+  have hinj : Function.Injective e := fun v w h => funext fun j => by
+    have := congrFun h j
+    rwa [e1, e1] at this
+  have h1 := LinearMap.finrank_le_finrank_of_injective
+    (f := e.restrict hk) fun v w h => Subtype.ext (hinj (congrArg Subtype.val h))
+  have h2 := N.mulVecLin.finrank_range_add_finrank_ker
+  have h3 := Submodule.finrank_le (LinearMap.range N.mulVecLin)
+  simp only [finrank_fintype_fun_eq_card, Fintype.card_coe] at h2 h3
+  omega
+
+/-- **Three fermions get no mass.** In a sector that cancels the Standard Model index, every mass
+    matrix that respects `ℤ₄` has at least three zero modes. A mass term for two fermions respects
+    `ℤ₄` if their charges add to `0 mod 4`. -/
+theorem three_le_finrank_ker {h : MixedChargeHiddenSector} (ho : OddCharges h)
+    (hc : H_MixedChannelZ16Cancels sectorIndex h) (M : Matrix (Fin h.n_weyl) (Fin h.n_weyl) ℂ)
+    (hM : ∀ i j, M i j ≠ 0 → (h.x_charges i + h.x_charges j) % 4 = 0) :
+    3 ≤ finrank ℂ (LinearMap.ker M.mulVecLin) := by
+  let A := Finset.univ.filter fun i => h.x_charges i % 4 = 1
+  let B := Finset.univ.filter fun i => h.x_charges i % 4 = 3
+  have hidx : sectorIndex h = ((A.card - B.card : ℤ) : ZMod 16) := by
+    have : ∀ i, weylIndex (h.x_charges i) = (if h.x_charges i % 4 = 1 then 1 else 0)
+        - (if h.x_charges i % 4 = 3 then 1 else 0) := fun i => by
+      obtain ⟨k, hk⟩ := ho i
+      rcases (by omega : h.x_charges i % 4 = 1 ∨ h.x_charges i % 4 = 3) with h1 | h3
+      · rw [weylIndex_of_mod_four_eq_one h1, h1]; norm_num
+      · rw [weylIndex_of_mod_four_eq_three h3, h3]; norm_num
+    unfold sectorIndex
+    rw [Finset.sum_congr rfl fun i _ => this i, Finset.sum_sub_distrib, Finset.sum_boole,
+      Finset.sum_boole]
+    push_cast
+    rfl
+  have hAB := card_le_card_add_finrank_ker M A B fun i j hj hij => by
+    have := hM i j hij
+    simp only [A, B, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+    omega
+  have hBA := card_le_card_add_finrank_ker M B A fun i j hj hij => by
+    have := hM i j hij
+    simp only [A, B, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
+    omega
+  unfold H_MixedChannelZ16Cancels at hc
+  rw [hidx] at hc
+  have h16 : (16 : ℤ) ∣ 13 + (A.card - B.card) := by
+    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ 16).1 ?_
+    push_cast at hc ⊢
+    exact hc
+  omega
+
 /-! ## The assignment `C-1` -/
 
 /-- The eight fermions with the charges that the source gives before the extension. -/
@@ -233,7 +310,7 @@ def CancelsU1 (h : MixedChargeHiddenSector) : Prop :=
   3 * ∑ i, smGeneration.x_charges i + ∑ i, h.x_charges i = 0
 
 /-- Seven Weyl fermions with small mixed charges. A computer search, which is not part of this file,
-    finds no other sector with seven or fewer charges of size at most `7`, apart from sectors that
+    finds no other sector with seven or fewer odd charges of size at most `7`, apart from sectors that
     contain a pair of opposite charges and the three sterile neutrinos. -/
 def mixedSector : MixedChargeHiddenSector := ⟨7, ![1, 1, 1, 1, 1, 3, 7]⟩
 
