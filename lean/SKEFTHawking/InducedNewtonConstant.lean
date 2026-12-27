@@ -1,5 +1,3 @@
-import SKEFTHawking.LinearizedEFE
-import SKEFTHawking.HeatKernelExpansion
 import Mathlib
 
 /-!
@@ -27,14 +25,20 @@ The supertrace is `1/6` for a real minimally coupled scalar,
 The convention is that of M. Visser, Mod. Phys. Lett. A 17, 977 (2002),
 Eqs. (7), (10), (21).
 
-## Relation to the constants defined elsewhere
+## Consumers
 
-- `LinearizedEFE.G_N_sakharov Λ N` is `12π/(N Λ²)`: the two-component value.
-  Read with `N` a Dirac count it is twice the induced constant
-  (`G_N_sakharov_eq_two_mul_dirac`).
-- `HeatKernelExpansion.G_N_from_a2 Λ N_f` is `3π/(N_f Λ²)`: half the Dirac
-  value (`G_N_from_a2_eq_half_dirac`). It uses the traced coefficient without
-  the factor one half of the squared operator.
+`LinearizedEFE.G_N_sakharov` is the two-component (or real-scalar) form
+`12π/(N Λ²)` and `HeatKernelExpansion.G_N_from_a2` is the Dirac form
+`6π/(N_f Λ²)`; each module proves its own identification with `inducedG`.
+
+## Entanglement entropy
+
+For minimally coupled fields the surface term of the heat kernel on a cone
+carries the same supertrace as the curvature term, so the leading area-law
+coefficient is `strK1 · Λ² / (8π)` per unit area: `Λ²/(48π)` for a real scalar
+and `Λ²/(24π)` for a Dirac field. That equals `1/(4G)` with the induced `G`
+for every field content (`entanglementArea_eq_quarter_inv_inducedG`). The
+identification of the conical supertrace with `strK1` is an input.
 
 ## Scope
 
@@ -109,25 +113,36 @@ theorem inducedG_pos {strK1 Λ : ℝ} (hs : 0 < strK1) (hΛ : 0 < Λ) :
 theorem strK1Dirac_pos {N_f : ℝ} (h : 0 < N_f) : 0 < strK1Dirac N_f := by
   rw [strK1Dirac_eq]; positivity
 
-/-- `G_N_sakharov` is the two-component (or real-scalar) value. -/
-theorem G_N_sakharov_eq_weyl {N Λ : ℝ} (hN : N ≠ 0) (hΛ : Λ ≠ 0) :
-    LinearizedEFE.G_N_sakharov Λ N = inducedG (strK1Weyl N) Λ := by
-  rw [inducedG_weyl hN hΛ]; rfl
-
-/-- Read with a Dirac count, `G_N_sakharov` is twice the induced constant. -/
-theorem G_N_sakharov_eq_two_mul_dirac {N_f Λ : ℝ} (hN : N_f ≠ 0) (hΛ : Λ ≠ 0) :
-    LinearizedEFE.G_N_sakharov Λ N_f = 2 * inducedG (strK1Dirac N_f) Λ := by
-  rw [inducedG_dirac hN hΛ]; unfold LinearizedEFE.G_N_sakharov; field_simp; ring
-
-/-- `G_N_from_a2` is half the induced constant of `N_f` Dirac fields. -/
-theorem G_N_from_a2_eq_half_dirac {N_f Λ : ℝ} (hN : N_f ≠ 0) (hΛ : Λ ≠ 0) :
-    HeatKernelExpansion.G_N_from_a2 Λ N_f = inducedG (strK1Dirac N_f) Λ / 2 := by
-  rw [inducedG_dirac hN hΛ]; unfold HeatKernelExpansion.G_N_from_a2; field_simp; ring
-
 /-- The induced constant of `N_f` Dirac fields is that of `2 N_f`
     two-component fermions. -/
 theorem inducedG_dirac_eq_weyl (N_f Λ : ℝ) :
     inducedG (strK1Dirac N_f) Λ = inducedG (strK1Weyl (2 * N_f)) Λ := by
   rw [strK1Dirac_eq_weyl]
+
+/-- Leading area-law entanglement entropy across a surface of area `A`, for
+    fields with curvature supertrace `strK1`. -/
+noncomputable def entanglementArea (strK1 Λ A : ℝ) : ℝ := strK1 * Λ ^ 2 / (8 * π) * A
+
+/-- The area-law coefficient is one quarter of the inverse induced Newton
+    constant, for every field content. -/
+theorem entanglementArea_eq_quarter_inv_inducedG {strK1 Λ : ℝ} (A : ℝ)
+    (hs : strK1 ≠ 0) (hΛ : Λ ≠ 0) :
+    entanglementArea strK1 Λ A = A / (4 * inducedG strK1 Λ) := by
+  unfold entanglementArea inducedG
+  have hπ : π ≠ 0 := Real.pi_ne_zero
+  field_simp
+  ring
+
+theorem entanglementArea_scalar (N Λ A : ℝ) :
+    entanglementArea (strK1Scalar N) Λ A = N * Λ ^ 2 / (48 * π) * A := by
+  rw [strK1Scalar_eq]; unfold entanglementArea
+  have hπ : π ≠ 0 := Real.pi_ne_zero
+  field_simp; ring
+
+theorem entanglementArea_dirac (N_f Λ A : ℝ) :
+    entanglementArea (strK1Dirac N_f) Λ A = N_f * Λ ^ 2 / (24 * π) * A := by
+  rw [strK1Dirac_eq]; unfold entanglementArea
+  have hπ : π ≠ 0 := Real.pi_ne_zero
+  field_simp; ring
 
 end SKEFTHawking.InducedNewtonConstant

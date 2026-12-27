@@ -22,7 +22,7 @@ load-bearing parametric content of the Wave 6 model is the closed form
 
   `|T_EC|(Λ_UV, N_f, α_EC, n_spin)
       = G_N^emerg(Λ_UV, N_f, α_EC) · n_spin
-      = α_EC · 3π/(N_f · Λ_UV²) · n_spin`.
+      = α_EC · 6π/(N_f · Λ_UV²) · n_spin`.
 
 The **load-bearing correctness-push** is a quantitative observational-
 bound theorem: at the natural microscopic point `(Λ_UV, N_f, α_EC) =
@@ -44,7 +44,7 @@ the Wave 6 expression of Decision Gate E.2.
   cross-bridges)
 - §3: EC-residual theorems (Decision-Gate-style biconditional)
 - §4: Cross-bridge to Phase 6a.1 (`G_N_emerg_at_alpha_one`) +
-  Wave 1 (`G_N_from_a2_eq_quarter_G_N_sakharov`)
+  Wave 1 (`G_N_from_a2_eq_half_G_N_sakharov`)
 - §5: Quantitative observational-bound theorems (correctness-push
   Decision-Gate-E.6 anchor + cross-channel chaining)
 - §6: Tracked-Prop bundle `H_EinsteinCartanExtensionHolds` +
@@ -79,9 +79,9 @@ the Wave 6 expression of Decision Gate E.2.
   rotational-axial-torsion bound `T < 10⁻²⁹ GeV`.
 - Phase 6a.1 LinearizedEFE.lean — `G_N_emerg`, `G_N_emerg_at_alpha_one`
 - Phase 6e Wave 1 HeatKernelExpansion.lean — `G_N_from_a2`,
-  `G_N_from_a2_pos`, `G_N_from_a2_eq_quarter_G_N_sakharov`
+  `G_N_from_a2_pos`, `G_N_from_a2_eq_half_G_N_sakharov`
 - Phase 6e Wave 5 MicroscopicCoefficientMatch.lean — `gNMicroscopic`,
-  `gNMicroscopic_eq_G_N_emerg_at_quarter_alpha`
+  `gNMicroscopic_eq_G_N_emerg_at_half_alpha`
 
 ## Scope lock
 
@@ -118,7 +118,7 @@ is therefore
 
   `torsionAmplitude(Λ_UV, N_f, α_EC, n_spin)
       = gNMicroscopic(Λ_UV, N_f, α_EC) · n_spin
-      = α_EC · 3π/(N_f · Λ_UV²) · n_spin`.
+      = α_EC · 6π/(N_f · Λ_UV²) · n_spin`.
 
 Defined through Wave 5's `gNMicroscopic` for *structural* P6
 cross-module integrity: any future change to the ADW G_N rescaling
@@ -159,7 +159,7 @@ torsion amplitude relative to the Sakharov-Adler calibration:
 
 Vanishes iff `α_EC = 1` (under positive `(Λ_UV, N_f, n_spin)`).
 The Wave 6 expression of Decision Gate E.2 (the Wave 1 closure
-`a2_matches_GNemerg_iff_alpha_ADW_quarter` lifted to the EC sector). -/
+`a2_matches_GNemerg_iff_alpha_ADW_half` lifted to the EC sector). -/
 def ecResidual (Λ_UV N_f α_EC n_spin : ℝ) : ℝ :=
   torsionAmplitude Λ_UV N_f α_EC n_spin
     - torsionAmplitude Λ_UV N_f 1 n_spin
@@ -229,7 +229,7 @@ anchor).**  Under positive cutoff and species count and *non-zero*
 spin density, the EC residual vanishes iff the ADW coefficient is at
 the Sakharov-Adler calibration `α_EC = 1`.  This is the Wave 6
 expression of Decision Gate E.2 — Wave 1's
-`a2_matches_GNemerg_iff_alpha_ADW_quarter` lifted to the EC sector.
+`a2_matches_GNemerg_iff_alpha_ADW_half` lifted to the EC sector.
 
 Substantive: forward direction uses positivity of `G_N_from_a2`
 (`G_N_from_a2_pos`, Wave 1) plus non-vanishing of `n_spin` to flip
@@ -260,33 +260,33 @@ theorem ecResidual_eq_zero_iff_alpha_unity
 /-- **Substantive cross-bridge (Phase 6a.1 + Wave 1), corrected
 2026-08-15 and strengthened to an identity in `α_EC`.**  For *every*
 `α_EC`, the torsion amplitude equals `G_N_emerg(Λ_UV, N_f, α_EC/4) ·
-n_spin` — the Phase-6a.1 emergent Newton constant at a quarter of the
+n_spin` — the Phase-6a.1 emergent Newton constant at half of the
 EC coefficient, times the spin density.
 
-The quarter is the Dirac index trace carried by the corrected `a_2`.
+The half is the ratio of the Dirac value to the two-component form.
 This replaces `torsionAmplitude_at_alpha_one_eq_G_N_emerg_times_n`,
 which identified the two at `α_EC = 1` and is false under the
 correction.  Proof body invokes Wave 5's
-`gNMicroscopic_eq_G_N_emerg_at_quarter_alpha` by name —
+`gNMicroscopic_eq_G_N_emerg_at_half_alpha` by name —
 drift-protection per `feedback_python_lean_refs_drift.md` (P6
 cross-module integrity: the Wave-6 prediction at calibration is
 structurally identified with the Phase-6a.1 emergent G_N). -/
-theorem torsionAmplitude_eq_G_N_emerg_at_quarter_alpha_times_n
+theorem torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n
     (Λ_UV N_f α_EC n_spin : ℝ) :
     torsionAmplitude Λ_UV N_f α_EC n_spin =
-      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (α_EC / 4) * n_spin := by
+      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (α_EC / 2) * n_spin := by
   unfold torsionAmplitude
-  rw [SKEFTHawking.MicroscopicCoefficientMatch.gNMicroscopic_eq_G_N_emerg_at_quarter_alpha]
+  rw [SKEFTHawking.MicroscopicCoefficientMatch.gNMicroscopic_eq_G_N_emerg_at_half_alpha]
 
 /-- **Specialization at the EC calibration `α_EC = 1`.**  The Wave-6
 torsion amplitude at `α_EC = 1` is the Phase-6a.1 emergent Newton
 constant at `α_ADW = 1/4`, times the spin density. -/
-theorem torsionAmplitude_at_alpha_one_eq_G_N_emerg_at_quarter_times_n
+theorem torsionAmplitude_at_alpha_one_eq_G_N_emerg_at_half_times_n
     (Λ_UV N_f n_spin : ℝ) :
     torsionAmplitude Λ_UV N_f 1 n_spin =
-      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (1 / 4) * n_spin := by
+      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (1 / 2) * n_spin := by
   simpa using
-    torsionAmplitude_eq_G_N_emerg_at_quarter_alpha_times_n Λ_UV N_f 1 n_spin
+    torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n Λ_UV N_f 1 n_spin
 
 /-! ## §5. Quantitative observational-bound theorems (correctness-push) -/
 
@@ -321,11 +321,8 @@ Kostelecky-Russell-Tasson published bound `1/10³¹ GeV`.
 
 Concretely we prove `torsionAtCosmologicalBackground planckMassGeV
 16 1 < torsionBoundKostelecky`.  The natural-parameter prediction is
-`|T_EC| = 3π/(16 · planckMassGeV²) · 13/10⁴⁰ ≃ 5.3×10⁻⁷⁸ GeV`,
-which sits ~46 orders of magnitude below the bound.  (The 2026-08-15
-`a_2` trace correction divided `G_N_from_a2` — and with it this
-amplitude — by four; the bound was and remains passed by a wide
-margin.)
+`|T_EC| = 6π/(16 · planckMassGeV²) · 13/10⁴⁰ ≃ 1.1×10⁻⁷⁷ GeV`,
+which sits ~46 orders of magnitude below the bound.
 
 **Substantive Decision-Gate-style anchor:** quantitatively connects
 the Wave 6 microscopic prediction to the published observational

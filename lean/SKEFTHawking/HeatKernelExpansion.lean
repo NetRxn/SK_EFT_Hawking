@@ -1,6 +1,7 @@
 import Mathlib
 import SKEFTHawking.Basic
 import SKEFTHawking.LinearizedEFE
+import SKEFTHawking.InducedNewtonConstant
 
 /-!
 # Phase 6e Wave 1: Seeley-DeWitt Heat-Kernel Expansion
@@ -21,19 +22,16 @@ four-component Dirac species. `a_0` always carried this factor; `a_2`
 and `a_4` previously did not, and now do. `a2_R_coefficient_eq_gilkey_trace`
 pins `a_2` to `a_0`'s trace factor so the two can no longer drift apart.
 
-The **load-bearing correctness-push** is the *Decision Gate E.2*
-calibration: integrating the Λ²-divergent part of `a_2` over the
-manifold gives the heat-kernel-induced Newton constant
-`G_N_from_a2 = 3 π / (N_f Λ²)`, which is exactly **one quarter** of the
-Phase 6a.1 `LinearizedEFE.G_N_sakharov = 12 π / (N_f Λ²)`
-(`G_N_from_a2_eq_quarter_G_N_sakharov`). The ADW rescaling that makes
-the two agree is therefore `α_ADW = 1/4`, not `1`
-(`a2_matches_GNemerg_iff_alpha_ADW_quarter`).
-
-⚠️ The factor of four is precisely the Dirac index trace. Phase 6a.1's
-`G_N_sakharov` is stated independently (Adler RMP 54, 729 (1982),
-Eq. (3.3)) and is **not** touched here; whether it carries the same
-untraced defect is an open question for that module, not this one.
+The **Decision Gate E.2** calibration is the induced Newton constant.
+With the regulated effective action `+½ ∫ ds/s Tr e^{−sD²}` of a Dirac
+field (the one half is `ln det(γ·D) = ½ ln det D²`) and a proper-time
+cutoff `s ≥ 1/Λ²`, the Λ²-divergent part of the traced `a_2` gives
+`G_N_from_a2 = 6 π / (N_f Λ²)` for `N_f` Dirac fields. This is
+`LinearizedEFE.G_N_sakharov` at the two-component count `2 N_f`
+(`G_N_from_a2_eq_G_N_sakharov_two_mul`), and half of `G_N_sakharov`
+evaluated at `N_f` (`G_N_from_a2_eq_half_G_N_sakharov`). The source of
+the constant is `InducedNewtonConstant`
+(`G_N_from_a2_eq_inducedG_dirac`).
 
 ## Module structure
 
@@ -45,12 +43,14 @@ untraced defect is an open question for that module, not this one.
   (PDE-level existence; witnessed externally per Vassilevich 2003
   Theorem 4.1)
 - §5: `G_N_from_a2` — Newton constant by EH-action matching;
-  cross-bridge `G_N_from_a2_eq_quarter_G_N_sakharov` to 6a.1
+  cross-bridges `G_N_from_a2_eq_G_N_sakharov_two_mul` and
+  `G_N_from_a2_eq_half_G_N_sakharov` to 6a.1
 - §6: Quantitative anchor at fiducial `(Λ_UV, N_f) = (10¹⁶ GeV, 15)`
 - §7: `a_4` higher-curvature basis (R², Ricci², Riemann²) with the
   Christensen-Duff spin-1/2 rational coefficients
 - §8: Correctness-push biconditional
-  `a2_matches_GNemerg_iff_alpha_ADW_quarter`
+  `a2_matches_GNemerg_iff_alpha_ADW_half` and its two-component form
+  `a2_matches_GNemerg_two_component_iff_alpha_ADW_unity`
 
 ## References
 
@@ -272,21 +272,19 @@ theorem DiracHeatKernelAsymptotic.a2_neg {N_f : ℝ}
 
 /-! ## §5. Sakharov-Adler calibration (correctness-push anchor) -/
 
-/-- Newton constant from integrating the Λ²·a_2 mass-dimension term
-of the heat-kernel effective action against `R √g d⁴x` and matching
-the Einstein-Hilbert coefficient `-1/(16π G_N)`:
+/-- Newton constant induced by `N_f` Dirac fields. The Λ²-divergent
+part of the regulated effective action `+½ ∫_{1/Λ²} ds/s Tr e^{−sD²}` is
+`½ Λ² a_2`, with the traced `a_2ᴿ = −(N_f/3)(4π)⁻²`; matching the
+Einstein-Hilbert coefficient `−1/(16π G_N)` gives
 
-  `1/(16π G_N) = N_f Λ² / (3 (4π)²) = N_f Λ² / (48 π²)`,
+  `1/(16π G_N) = N_f Λ² / (6 (4π)²) = N_f Λ² / (96 π²)`,
 
 so
 
-  `G_N = 3 π / (N_f Λ²).`
+  `G_N = 6 π / (N_f Λ²).`
 
-This is the Decision Gate E.2 anchor. The matching rule is unchanged
-from the module's original formulation — only `a2_R_coefficient` moved,
-by the Dirac fibre-trace factor of four, and `G_N` moved inversely with
-it (`12 π → 3 π`). -/
-def G_N_from_a2 (Λ N_f : ℝ) : ℝ := 3 * Real.pi / (N_f * Λ ^ 2)
+The one half is the square root in `det(γ·D) = (det D²)^{1/2}`. -/
+def G_N_from_a2 (Λ N_f : ℝ) : ℝ := 6 * Real.pi / (N_f * Λ ^ 2)
 
 /-- `G_N_from_a2` is positive when both arguments are positive. -/
 theorem G_N_from_a2_pos {Λ N_f : ℝ}
@@ -297,29 +295,29 @@ theorem G_N_from_a2_pos {Λ N_f : ℝ}
   · linarith [Real.pi_pos]
   · exact mul_pos hN (sq_pos_of_pos hΛ)
 
-/-- **Correctness-push anchor (Decision Gate E.2), corrected
-2026-08-15.** The Newton constant derived from the *traced* heat-kernel
-`a_2` coefficient is exactly **one quarter** of the Sakharov-Adler
-induced-gravity Newton constant stated in Phase 6a.1: `3π/(N_f Λ²)`
-against `12π/(N_f Λ²)`.
-
-The factor is not a tolerance and not a convention gap — it is the
-Dirac index trace `tr_V 𝟙 = 4`. Phase 6a.1's `G_N_sakharov` is stated
-independently (Adler RMP 54, 729 (1982), Eq. (3.3)) and is deliberately
-left untouched by this correction, so the discrepancy is recorded here
-as an *exact ratio* rather than hidden: whichever of the two carries
-the trace correctly, the quotient is 4 and this theorem says so.
-
-This replaces the former `G_N_from_a2_eq_G_N_sakharov`, which asserted
-equality and is false under the traced `a_2`.
-
-**Substantive cross-bridge:** the proof body invokes
-`SKEFTHawking.LinearizedEFE.G_N_sakharov` by name — drift-protection
-per `feedback_python_lean_refs_drift.md` (P6 cross-module bridge
-integrity). -/
-theorem G_N_from_a2_eq_quarter_G_N_sakharov (Λ N_f : ℝ) :
+/-- `G_N_from_a2` is the induced constant of `N_f` Dirac fields as
+defined from the supertrace in `InducedNewtonConstant`. -/
+theorem G_N_from_a2_eq_inducedG_dirac {Λ N_f : ℝ} (hN : N_f ≠ 0) (hΛ : Λ ≠ 0) :
     G_N_from_a2 Λ N_f
-      = (1 / 4) * SKEFTHawking.LinearizedEFE.G_N_sakharov Λ N_f := by
+      = InducedNewtonConstant.inducedG (InducedNewtonConstant.strK1Dirac N_f) Λ := by
+  rw [InducedNewtonConstant.inducedG_dirac hN hΛ]; rfl
+
+/-- **Decision Gate E.2 anchor.** The Dirac value is the two-component
+Sakharov form at twice the count: `6π/(N_f Λ²) = 12π/((2 N_f) Λ²)`.
+The proof body invokes `SKEFTHawking.LinearizedEFE.G_N_sakharov` by
+name. -/
+theorem G_N_from_a2_eq_G_N_sakharov_two_mul {Λ N_f : ℝ} (hN : N_f ≠ 0)
+    (hΛ : Λ ≠ 0) :
+    G_N_from_a2 Λ N_f = SKEFTHawking.LinearizedEFE.G_N_sakharov Λ (2 * N_f) := by
+  unfold G_N_from_a2 SKEFTHawking.LinearizedEFE.G_N_sakharov
+  field_simp
+  ring
+
+/-- Evaluated at the same count, the Dirac value is half the
+two-component form. -/
+theorem G_N_from_a2_eq_half_G_N_sakharov (Λ N_f : ℝ) :
+    G_N_from_a2 Λ N_f
+      = (1 / 2) * SKEFTHawking.LinearizedEFE.G_N_sakharov Λ N_f := by
   unfold G_N_from_a2 SKEFTHawking.LinearizedEFE.G_N_sakharov
   ring
 
@@ -341,16 +339,16 @@ theorem DiracHeatKernelAsymptotic.a2_eq_closed_form {N_f : ℝ}
 
 /-- **Quantitative anchor (substantive — not pure rfl).** At the
 fiducial GUT-scale parameters `(Λ_UV, N_f) = (10¹⁶ GeV, 15)`, the
-*inverse* heat-kernel Newton constant equals `15 · 10³² / (3 π) ≈
-1.59 · 10³² GeV²`. This is the EH-action coefficient anchor: the
+*inverse* heat-kernel Newton constant equals `15 · 10³² / (6 π) ≈
+0.80 · 10³² GeV²`. This is the EH-action coefficient anchor: the
 closed-form inversion of `G_N_from_a2` exposes the load-bearing Λ²
 scaling that makes the heat-kernel calibration drift-detectable
-against off-by-one errors in the `(4π)²`/3 normalization. The proof
+against off-by-one errors in the `(4π)²`/6 normalization. The proof
 clears the nested division via `one_div_div`, exposing the EH
 prefactor directly. -/
 theorem G_N_from_a2_at_GUT_inverse :
     1 / G_N_from_a2 (10 ^ 16 : ℝ) 15 =
-      15 * (10 ^ 16 : ℝ) ^ 2 / (3 * Real.pi) := by
+      15 * (10 ^ 16 : ℝ) ^ 2 / (6 * Real.pi) := by
   unfold G_N_from_a2
   rw [one_div_div]
 
@@ -366,12 +364,12 @@ theorem G_N_from_a2_inverse_at_GUT_below_planck_squared :
   rw [one_div_div]
   have hπ_pos : 0 < Real.pi := Real.pi_pos
   have hπ_gt_3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
-  have h3π_pos : 0 < 3 * Real.pi := by linarith
-  rw [div_lt_iff₀ h3π_pos]
-  -- Reduce to: 15 · 10³² < 10³⁸ · 3π.
-  -- Sufficient: 15 · 10³² < 10³⁸ · 9 (since 3π > 9 because π > 3).
+  have h6π_pos : 0 < 6 * Real.pi := by linarith
+  rw [div_lt_iff₀ h6π_pos]
+  -- Reduce to: 15 · 10³² < 10³⁸ · 6π.
+  -- Sufficient: 15 · 10³² < 10³⁸ · 9 (since 6π > 9 because π > 3).
   have h_rhs_lower :
-      (10 ^ 19 : ℝ) ^ 2 * 9 < (10 ^ 19 : ℝ) ^ 2 * (3 * Real.pi) := by
+      (10 ^ 19 : ℝ) ^ 2 * 9 < (10 ^ 19 : ℝ) ^ 2 * (6 * Real.pi) := by
     apply mul_lt_mul_of_pos_left _ (by positivity)
     linarith
   have h_easy : (15 : ℝ) * (10 ^ 16 : ℝ) ^ 2 < (10 ^ 19 : ℝ) ^ 2 * 9 := by
@@ -486,41 +484,42 @@ theorem a4_gauss_bonnet_combination (N_f : ℝ) :
 
 /-! ## §8. Correctness-push biconditional -/
 
-/-- **Decision-Gate-E.2 calibration biconditional, corrected
-2026-08-15.** The heat-kernel-derived Newton constant agrees with the
-linearized ADW emergent Newton constant (`LinearizedEFE.G_N_emerg`)
-iff the dimensionless ADW coefficient `α_ADW` equals **`1/4`** —
-*exactly*, with no tolerance.
-
-The locus moved from `α_ADW = 1` to `α_ADW = 1/4` because the traced
-`a_2` gives `G_N_from_a2 = 3π/(N_f Λ²)`, one quarter of the
-`G_N_sakharov = 12π/(N_f Λ²)` that `G_N_emerg` rescales. The
-biconditional is exactly as sharp as before — a single point in `α` —
-and it is now the *true* one. The former statement
-(`a2_matches_GNemerg_iff_alpha_ADW_unity`, `↔ α = 1`) is false under the
-correction and is replaced, not weakened: this version still pins `α` to
-a unique value and still consumes both cross-module definitions.
-
-Forward (→): if the two Newton constants agree, then
-`3π/(N_f Λ²) = α · 12π/(N_f Λ²)`, forcing `α = 1/4` (using `Λ, N_f > 0`).
-
-Backward (←): at `α = 1/4`, `G_N_emerg = (1/4) · G_N_sakharov` and the
-heat-kernel result is `(1/4) · G_N_sakharov` by
-`G_N_from_a2_eq_quarter_G_N_sakharov`, so they agree.
-
-Substantive cross-bridge: invokes `LinearizedEFE.G_N_sakharov_pos` and
-`LinearizedEFE.G_N_emerg` by name. -/
-theorem a2_matches_GNemerg_iff_alpha_ADW_quarter
+/-- **Decision-Gate-E.2 calibration biconditional.** The induced
+constant of `N_f` Dirac fields agrees with the linearized ADW emergent
+constant `LinearizedEFE.G_N_emerg Λ N α = α · G_N_sakharov Λ N`,
+evaluated at the two-component count `N = 2 N_f`, iff `α = 1`. The
+statement pins `α` to a single value and consumes both cross-module
+definitions. -/
+theorem a2_matches_GNemerg_two_component_iff_alpha_ADW_unity
     {Λ N_f α : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
     G_N_from_a2 Λ N_f =
-      SKEFTHawking.LinearizedEFE.G_N_emerg Λ N_f α ↔ α = 1 / 4 := by
-  have hG : SKEFTHawking.LinearizedEFE.G_N_sakharov Λ N_f ≠ 0 :=
-    ne_of_gt (SKEFTHawking.LinearizedEFE.G_N_sakharov_pos hΛ hN)
-  rw [G_N_from_a2_eq_quarter_G_N_sakharov]
+      SKEFTHawking.LinearizedEFE.G_N_emerg Λ (2 * N_f) α ↔ α = 1 := by
+  have hG : SKEFTHawking.LinearizedEFE.G_N_sakharov Λ (2 * N_f) ≠ 0 :=
+    ne_of_gt (SKEFTHawking.LinearizedEFE.G_N_sakharov_pos hΛ (by linarith))
+  rw [G_N_from_a2_eq_G_N_sakharov_two_mul hN.ne' hΛ.ne']
   unfold SKEFTHawking.LinearizedEFE.G_N_emerg
   constructor
   · intro h
-    -- h : (1/4) * G = α * G, with G ≠ 0
+    have h' : 1 * SKEFTHawking.LinearizedEFE.G_N_sakharov Λ (2 * N_f)
+        = α * SKEFTHawking.LinearizedEFE.G_N_sakharov Λ (2 * N_f) := by
+      rw [one_mul]; exact h
+    exact (mul_right_cancel₀ hG h').symm
+  · intro hα
+    rw [hα, one_mul]
+
+/-- With `G_N_emerg` evaluated at the Dirac count `N_f` itself, the
+match is at `α = 1/2`: `G_N_sakharov Λ N_f` is the two-component form,
+which is twice the Dirac value at the same count. -/
+theorem a2_matches_GNemerg_iff_alpha_ADW_half
+    {Λ N_f α : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
+    G_N_from_a2 Λ N_f =
+      SKEFTHawking.LinearizedEFE.G_N_emerg Λ N_f α ↔ α = 1 / 2 := by
+  have hG : SKEFTHawking.LinearizedEFE.G_N_sakharov Λ N_f ≠ 0 :=
+    ne_of_gt (SKEFTHawking.LinearizedEFE.G_N_sakharov_pos hΛ hN)
+  rw [G_N_from_a2_eq_half_G_N_sakharov]
+  unfold SKEFTHawking.LinearizedEFE.G_N_emerg
+  constructor
+  · intro h
     exact (mul_right_cancel₀ hG h).symm
   · intro hα
     rw [hα]

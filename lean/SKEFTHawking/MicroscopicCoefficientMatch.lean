@@ -34,7 +34,7 @@ The load-bearing **Decision Gate E.4** result is:
   Decision-Gate-style biconditional `δG = 0 ↔ α_ADW = 1` (the
   Wave 5 expression of Decision Gate E.2)
 - §4: Cross-bridges to Phase 6a.1 (`G_N_emerg`),
-  Wave 1 (`G_N_from_a2_eq_quarter_G_N_sakharov`), and Wave 2 (Stelle
+  Wave 1 (`G_N_from_a2_eq_half_G_N_sakharov`), and Wave 2 (Stelle
   coefficient sign aggregate)
 - §5: Bundled tracked-Prop `H_MicroscopicCoefficientMatch` with
   Dirac witness + perturbed-α falsifier
@@ -65,7 +65,7 @@ The load-bearing **Decision Gate E.4** result is:
 - Planck 2018 (Aghanim et al., A&A 641, A6, 2020) — `Λ_obs`.
 - Phase 6a.1 LinearizedEFE.lean — `G_N_emerg`, `G_N_emerg_at_alpha_one`
 - Phase 6e Wave 1 HeatKernelExpansion.lean — `a0_dirac`,
-  `G_N_from_a2`, `G_N_from_a2_eq_quarter_G_N_sakharov`
+  `G_N_from_a2`, `G_N_from_a2_eq_half_G_N_sakharov`
 - Phase 6e Wave 2 HigherCurvatureStructure.lean — `a4_alpha`,
   `a4_beta`, `a4_gamma`, sign theorems
 -/
@@ -114,8 +114,8 @@ the Phase 6a.1 ADW substrate-rescaling parameter `α_ADW`:
   `gNMicroscopic(Λ_UV, N_f, α_ADW) = α_ADW · G_N_from_a2(Λ_UV, N_f)`.
 
 At `α_ADW = 1` this matches `G_N_from_a2` definitionally; it matches
-`LinearizedEFE.G_N_emerg` at *a quarter* of the ADW coefficient (via
-`G_N_from_a2_eq_quarter_G_N_sakharov`, witnessed in §4 below) — the
+`LinearizedEFE.G_N_emerg` at *half* the ADW coefficient (via
+`G_N_from_a2_eq_half_G_N_sakharov`, witnessed in §4 below) — the
 factor being the Dirac index trace carried by the corrected `a_2`. -/
 def gNMicroscopic (Λ_UV N_f α_ADW : ℝ) : ℝ :=
   α_ADW * G_N_from_a2 Λ_UV N_f
@@ -128,7 +128,7 @@ the heat-kernel-induced baseline:
 
 Vanishes iff `α_ADW = 1` (under positive `(Λ_UV, N_f)`); this is the
 Wave 5 expression of Decision Gate E.2 (the Wave 1 closure
-`a2_matches_GNemerg_iff_alpha_ADW_quarter` re-expressed at the
+`a2_matches_GNemerg_iff_alpha_ADW_half` re-expressed at the
 microscopic-coefficient level).  Both sides of this residual are
 heat-kernel quantities and moved together under the 2026-08-15 trace
 correction, so its `α_ADW = 1` locus is unchanged. -/
@@ -254,7 +254,7 @@ Under positive cutoff and species count, the match residual vanishes
 iff the ADW coefficient is at the Sakharov-Adler calibration
 `α_ADW = 1`.  This is the Wave 5 expression of Decision Gate E.2
 — the Wave 1 closure
-`a2_matches_GNemerg_iff_alpha_ADW_quarter` re-stated at the
+`a2_matches_GNemerg_iff_alpha_ADW_half` re-stated at the
 microscopic-coefficient level.  Both sides of this residual are
 heat-kernel quantities, so its locus is `α_ADW = 1` and is *not* moved
 by the 2026-08-15 trace correction.
@@ -281,39 +281,39 @@ theorem matchResidual_eq_zero_iff_alpha_unity
 /-- **Substantive cross-bridge (Phase 6a.1 + Wave 1), corrected
 2026-08-15 — and strengthened from a point statement to an identity in
 `α_ADW`.**  For *every* `α_ADW`, the microscopic Newton constant at
-`α_ADW` is the Phase 6a.1 emergent Newton constant at `α_ADW / 4`:
+`α_ADW` is the Phase 6a.1 emergent Newton constant at `α_ADW / 2`:
 
-  `gNMicroscopic Λ N_f α = G_N_emerg Λ N_f (α/4)`.
+  `gNMicroscopic Λ N_f α = G_N_emerg Λ N_f (α/2)`.
 
-The quarter is the Dirac index trace carried by the corrected `a_2`
-(`HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov`): the
-heat-kernel-induced `G_N` is `3π/(N_f Λ²)` against Phase 6a.1's
-`12π/(N_f Λ²)`.
+The half is the ratio of the Dirac value to the two-component form at
+the same count (`HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov`):
+the induced `G_N` of `N_f` Dirac fields is `6π/(N_f Λ²)`, and
+`G_N_sakharov Λ N_f = 12π/(N_f Λ²)` counts two-component fields.
 
 This replaces `gNMicroscopic_at_alpha_one_eq_G_N_emerg`, which asserted
 agreement at `α_ADW = 1` and is false under the correction.  Proof body
-invokes `HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov` and
+invokes `HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov` and
 `LinearizedEFE.G_N_emerg` by name — drift-protection per
 `feedback_python_lean_refs_drift.md` (P6 cross-module bridge
 integrity). -/
-theorem gNMicroscopic_eq_G_N_emerg_at_quarter_alpha
+theorem gNMicroscopic_eq_G_N_emerg_at_half_alpha
     (Λ_UV N_f α_ADW : ℝ) :
     gNMicroscopic Λ_UV N_f α_ADW =
-      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (α_ADW / 4) := by
+      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (α_ADW / 2) := by
   unfold gNMicroscopic SKEFTHawking.LinearizedEFE.G_N_emerg
-  rw [SKEFTHawking.HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov
+  rw [SKEFTHawking.HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov
         Λ_UV N_f]
   ring
 
 /-- **Specialization at the ADW calibration `α_ADW = 1`.**  The
 microscopic Newton constant at `α_ADW = 1` is the Phase 6a.1 emergent
-Newton constant at `α_ADW = 1/4` — the corrected form of the old
-Decision-Gate E.2 coincidence. -/
-theorem gNMicroscopic_at_alpha_one_eq_G_N_emerg_at_quarter
+Newton constant at `α_ADW = 1/2`, because `G_N_emerg Λ N_f α` rescales
+the two-component form evaluated at the Dirac count. -/
+theorem gNMicroscopic_at_alpha_one_eq_G_N_emerg_at_half
     (Λ_UV N_f : ℝ) :
     gNMicroscopic Λ_UV N_f 1 =
-      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (1 / 4) := by
-  simpa using gNMicroscopic_eq_G_N_emerg_at_quarter_alpha Λ_UV N_f 1
+      SKEFTHawking.LinearizedEFE.G_N_emerg Λ_UV N_f (1 / 2) := by
+  simpa using gNMicroscopic_eq_G_N_emerg_at_half_alpha Λ_UV N_f 1
 
 /-- **Stelle-basis sum closed form.**  The aggregate `α + β + γ` of
 the Wave 2 Stelle coefficients evaluates in closed form to
