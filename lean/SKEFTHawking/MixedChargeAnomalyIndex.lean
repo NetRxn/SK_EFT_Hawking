@@ -15,8 +15,13 @@ because the square of the `ℤ₄` generator is fermion parity.
 * `not_cancels_of_even`: a sector with an even number of Weyl fermions never cancels the Standard
   Model index `−3`, for any odd charges.
 * `sectorIndex_eq_zero_of_u1_anomaly_free`: a sector whose cubic and linear `U(1)` anomalies vanish
-  as integers has index zero. A hidden sector that cancels the Standard Model index must therefore
-  carry a perturbative `U(1)` anomaly, which other fields must cancel.
+  as integers has index zero. If the `ℤ₄` symmetry is part of a `U(1)` with these charges, a hidden
+  sector that cancels the Standard Model index has a perturbative `U(1)` anomaly, which the Standard
+  Model itself can cancel. If only `ℤ₄` is a symmetry, there is no such condition.
+* `mixed_cancels`, `mixed_u1_cancels`: seven fermions with the charges `1, 1, 1, 1, 1, 3, 7` cancel the
+  Standard Model index, and with the Standard Model also both `U(1)` anomalies exactly.
+* `singlet_not_cancels`: fermions of charge `0` have index zero. The sterile neutrinos of the
+  three-singlet sector have the charge `5` (`three_sterile_cancel`).
 * The eight-fermion assignment `C-1` does not cancel the Standard Model index. The source lists it as
   seven fermions of charge `−1` and one of charge `3` with symmetry `Spin ×_{ℤ₂} ℤ₈`, and gives the
   charges `−2` and `6` after the extension to `Spin × ℤ₁₆`, where the anomaly is trivial.
@@ -24,6 +29,11 @@ because the square of the `ℤ₄` generator is fermion parity.
   second charges are not allowed for `Spin ×_{ℤ₂} ℤ₄`. `c1_extended_index` gives index zero for them
   in the extended group.
 * `three_unit_charges_cancel`: three fermions of charge `1` cancel the Standard Model index.
+* `not_cancels_of_even_index`: a sector with an even index does not cancel the Standard Model index. A
+  gapped phase that preserves the symmetry and has no particles has an even index (arXiv:2006.16996
+  and arXiv:2512.25038, Table 6; obstruction in arXiv:1912.13069), so topological order alone is not
+  enough for three generations. `topological_index_two_and_one_sterile` gives the combination that
+  arXiv:2006.16996 proposes instead.
 -/
 
 namespace SKEFTHawking.MixedChargeAnomalyIndex
@@ -138,6 +148,12 @@ theorem c1_charges_even : ∀ i, Even (c1_wan_wang.x_charges i) := by
   unfold c1_wan_wang c1_charges
   decide
 
+/-- With the formula applied to them anyway, the charges `−2` and `6` do not cancel the Standard Model
+    index either. -/
+theorem c1_not_cancels : ¬ H_MixedChannelZ16Cancels sectorIndex c1_wan_wang := by
+  unfold H_MixedChannelZ16Cancels
+  decide
+
 /-- The two indices `(q³ mod 16, (q − q³)/2 mod 4)` for `Spin × ℤ₁₆` (arXiv:2512.25038, Sec. I.2). -/
 def extendedIndex (q : ℤ) : ZMod 16 × ZMod 4 := ((q ^ 3 : ℤ), ((q - q ^ 3) / 2 : ℤ))
 
@@ -152,7 +168,55 @@ theorem c1_extended_index : ∑ i, extendedIndex (c1_wan_wang.x_charges i) = 0 :
   rw [Finset.sum_congr rfl fun i _ => c1_extended_each i]
   decide
 
-/-! ## A sector that works -/
+/-! ## Sectors that work
+
+The charge is `X = 5(B − L) − 4Y`. In each generation the left-handed Standard Model fermions form ten
+components of charge `1` and five of charge `−3` (arXiv:2012.15860). -/
+
+/-- The left-handed charges of one generation without a right-handed neutrino. -/
+def smGeneration : MixedChargeHiddenSector :=
+  ⟨15, ![1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -3, -3, -3, -3, -3]⟩
+
+/-- One generation has index `15`, so three have `45 = −3`. -/
+theorem smGeneration_index : 3 * sectorIndex smGeneration = 13 := by decide
+
+/-- The conjugates of three right-handed neutrinos have charge `5`. -/
+theorem three_sterile_cancel : H_MixedChannelZ16Cancels sectorIndex ⟨3, fun _ => 5⟩ := by
+  unfold H_MixedChannelZ16Cancels
+  decide
+
+/-- Fermions of charge `0` have index zero. The charge is even, so they are not allowed for
+    `Spin ×_{ℤ₂} ℤ₄`, and they do not cancel the Standard Model index. -/
+theorem singlet_not_cancels (n : ℕ) :
+    ¬ H_MixedChannelZ16Cancels sectorIndex (singletMixedSector n) := by
+  have h : sectorIndex (singletMixedSector n) = 0 := Finset.sum_eq_zero fun i _ => by
+    show weylIndex 0 = 0
+    decide
+  unfold H_MixedChannelZ16Cancels
+  rw [h]
+  decide
+
+/-- An even index does not cancel the Standard Model index. -/
+theorem not_cancels_of_even_index {a : ZMod 16} (ha : Even a) : 13 + a ≠ 0 := by
+  revert a
+  decide
+
+/-- Topological order of index `2` together with one sterile neutrino has the required index. -/
+theorem topological_index_two_and_one_sterile : 13 + (2 + weylIndex 5) = 0 := by decide
+
+/-- Seven Weyl fermions with small mixed charges. -/
+def mixedSector : MixedChargeHiddenSector := ⟨7, ![1, 1, 1, 1, 1, 3, 7]⟩
+
+/-- **A mixed-charge sector that cancels the Standard Model index.** -/
+theorem mixed_cancels : OddCharges mixedSector ∧ H_MixedChannelZ16Cancels sectorIndex mixedSector := by
+  unfold OddCharges H_MixedChannelZ16Cancels mixedSector
+  constructor <;> decide
+
+/-- With three generations it also cancels the cubic and the gravitational `U(1)` anomaly exactly. -/
+theorem mixed_u1_cancels :
+    3 * ∑ i, smGeneration.x_charges i ^ 3 + ∑ i, mixedSector.x_charges i ^ 3 = 0 ∧
+    3 * ∑ i, smGeneration.x_charges i + ∑ i, mixedSector.x_charges i = 0 := by
+  constructor <;> decide
 
 /-- Three fermions of charge `1`, the charge of three sterile neutrinos, cancel the Standard Model
     index. -/

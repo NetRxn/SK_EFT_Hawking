@@ -30,19 +30,24 @@ step (ii), for lattice models.
 ## Which relation
 
 The content of both statements depends on `R`. For some choices they hold by definition, for example
-when `R` says that a gapped interface exists. The source expects `R` to be equality of the
-topological response, which is not defined here. `SamePhase` is a definition that does not mention
-interfaces. `InterfaceStatement` does not mention anomaly cancellation, because the source uses that
+when `R` says that a gapped interface exists. The source's relation is "representatives of the same
+SPT phase", and `SamePhase` is the definition of it here, which does not mention interfaces. The
+closed form is `FreeCommutingInterface`. The source argues from equal topological responses that its
+two models are in the same phase. That response is not defined here. `InterfaceStatement` does not mention anomaly cancellation, because the source uses that
 only in step (iii), for the opposite boundary. The `4+1`-dimensional case is `InterfaceStatement`
 with `D = 3`.
+
+Paths in `SamePhase` have a finite range at every time. This is stricter than quasi-local paths, so
+`FreeCommutingInterface` assumes more than the source and is somewhat weaker. The dimension of a site
+has no uniform bound, so the strip of an interface can have sites of growing dimension.
 
 ## Results
 
 * `not_uniquelyGapped_of_projective`: two conserved local unitaries that commute only up to a phase
   exclude a unique gapped ground state. They have finite support, so this applies to interfaces
   between chains and to other point-like defects, not to the edge of a higher-dimensional model.
-* `siteModel_uniquelyGapped`: a commuting-projector model on a Hilbert space of any dimension
-  satisfies the definition.
+* `siteModel_uniquelyGapped`: a commuting-projector model with one occupied site, whose Hilbert space
+  is any nonzero separable one, satisfies the definition. The symmetry acts trivially on it.
 * `hasGappedInterface_self`, `samePhase_refl`: a uniquely gapped model has a gapped interface with
   itself and is in the same phase as itself.
 -/
@@ -87,7 +92,8 @@ structure LatticeSystem (G : Type) [Group G] [TopologicalSpace G] (D : ℕ) wher
   loc_mono : Monotone loc
   loc_empty : loc ∅ = ⊥
   exists_loc : ∀ a, ∃ X, a ∈ loc X
-  /-- The observables of a region are all bounded operators on a separable Hilbert space. -/
+  /-- The observables of a region are all bounded operators on a separable Hilbert space. A site with
+      a single Majorana mode is excluded. Majorana modes must be grouped in pairs. -/
   loc_type_one : ∀ X, ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H)
     (_ : CompleteSpace H) (_ : TopologicalSpace.SeparableSpace H),
     Nonempty (loc X ≃⋆ₐ[ℂ] (H →L[ℂ] H))
@@ -384,11 +390,14 @@ structure IsStack (M A P : LatticeModel G D) where
   sym_eq : ∀ g X, P.sym g X = left (M.sym g X) * right (A.sym g X)
   term_eq : ∀ X, P.term X = left (M.term X) + right (A.term X)
 
-/-- A continuous path of symmetric interactions with a uniform range and a uniform gap. -/
+/-- A continuous path of symmetric interactions with a uniform range and a uniform gap. Continuity is
+    uniform over the regions. Otherwise a path could shift layers to infinity in a finite time and
+    connect a stack of layers to a product model. -/
 structure GappedPath (P Q : LatticeModel G D) where
   system : LatticeSystem G D
   path : unitInterval → Interaction system
-  continuous : ∀ X, Continuous fun t => (path t).term X
+  continuous : ∀ ε > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ s t, dist s t < δ →
+    ∀ X, ‖(path s).term X - (path t).term X‖ < ε
   finite_range : ∃ R : ℤ, ∀ t X, (path t).term X ≠ 0 → ∀ x ∈ X, ∀ y ∈ X, ∀ i, |x i - y i| ≤ R
   bounded : ∃ J : ℝ, ∀ t X, ‖(path t).term X‖ ≤ J
   gapped : ∃ γ : ℝ, 0 < γ ∧ ∀ t, LatticeModel.UniquelyGappedBy ⟨system, path t⟩ γ
@@ -404,15 +413,20 @@ def SamePhase (M N : LatticeModel G D) : Prop :=
 /-! ## The statements -/
 
 /-- **The interface statement.** A free-fermion model and a commuting-projector model that are
-    related by `R` have a gapped symmetric interface with a unique ground state. The step (ii) of
-    the source has equality of the topological response for `R`. -/
+    related by `R` have a gapped symmetric interface with a unique ground state. -/
 def InterfaceStatement (R : LatticeModel G (D + 1) → LatticeModel G (D + 1) → Prop) : Prop :=
   ∀ M N : LatticeModel G (D + 1), M.IsFreeFermion → N.IsCommutingProjector →
     M.UniquelyGapped → N.UniquelyGapped → R M N → HasGappedInterface M N
 
+/-- **Step (ii) of the source.** It is an open statement. The papers may assume it, and nothing here
+    proves it. -/
+def FreeCommutingInterface (G : Type) [Group G] [TopologicalSpace G] (D : ℕ) : Prop :=
+  InterfaceStatement (G := G) (D := D) SamePhase
+
 /-- **The trivialization statement.** A uniquely gapped model has a gapped interface with some
     product model exactly when it satisfies `R`. The papers state this form, with "the bulk anomaly
-    cancels" for `R`. -/
+    cancels" for `R`. Here `M` is any uniquely gapped model, so `R` must include gravitational
+    anomalies. -/
 def TrivializationStatement (R : LatticeModel G (D + 1) → Prop) : Prop :=
   ∀ M : LatticeModel G (D + 1), M.UniquelyGapped →
     ((∃ P : LatticeModel G (D + 1), P.IsProduct ∧ P.UniquelyGapped ∧ HasGappedInterface M P) ↔ R M)
@@ -657,8 +671,8 @@ private theorem siteState_energy (hv : ‖v‖ = 1) (a : H →L[ℂ] H) :
     ← inner_conj_symm (a v) v, RCLike.mul_conj]
   push_cast; rfl
 
-/-- **A commuting-projector model on a separable Hilbert space of any dimension has a unique gapped
-    ground state.** The gap is `1`. -/
+/-- **The site model on any nonzero separable Hilbert space has a unique gapped ground state.** The
+    gap is `1`. -/
 theorem siteModel_uniquelyGapped (hv : ‖v‖ = 1) : (𝓜).UniquelyGapped := by
   classical
   refine ⟨1, one_pos, siteState v hv, fun a => ?_, fun a ha => ?_, fun ω hω => ?_⟩
@@ -845,7 +859,7 @@ theorem samePhase_refl {M : LatticeModel G D} (h : M.UniquelyGapped) : SamePhase
   exact ⟨A, A, M, M, hA, hA, ⟨S⟩, ⟨S⟩, ⟨
     { system := M.toLatticeSystem
       path := fun _ => M.toInteraction
-      continuous := fun _ => continuous_const
+      continuous := fun ε hε => ⟨1, one_pos, fun _ _ _ _ => by simpa using hε⟩
       finite_range := M.finite_range.imp fun _ h _ => h
       bounded := M.bounded.imp fun _ h _ => h
       gapped := ⟨γ, hγ, fun _ => hM⟩
