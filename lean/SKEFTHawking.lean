@@ -1803,6 +1803,7 @@ import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.PropagationCone
 import SKEFTHawking.InducedTensorSpeed
 import SKEFTHawking.RegulatorExtremal
+import SKEFTHawking.RegulatorShape
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
