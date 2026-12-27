@@ -10,8 +10,8 @@ eigenvalue on `|a⟩` is `exp(2πi/8 · ABK(Σ_k, a))` — the Arf–Brown–Ker
 the pin⁻ structure the gauge field induces (their eq. 77, 83, 84). The resulting formula is their
 eq. 26, `V = ∏ CCZ^{∫σⱼσₖσₗ} · (CS†)^{∫σⱼσₖσₖ} · T^{∫σⱼσⱼσⱼ}`, written in their eq. 88 for the
 single-fermion factor as `∏ CCZ · CS · T†` with the same exponents. Hsin (arXiv:2611.09538,
-Prop. 4.24) takes that formula as input for an explicit lattice pump and reads the gate from the linking form on the
-2-torsion of `H₁(M;ℤ)`.
+Prop. 4.24) takes that formula as input for an explicit lattice pump and reads the gate from the
+linking form on the 2-torsion of `H₁(M;ℤ)`.
 
 This module proves the finite algebra behind that derivation, on the `ZMod 4`-quadratic forms of
 `BrownInvariant` and the Clifford+T matrices of `FKLW/RossSelinger`. A phase function
