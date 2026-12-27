@@ -11782,7 +11782,7 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.ADWEffectivePotential.existsUnique_minimum",
+      "fqn": "SKEFTHawking.ADWEffectivePotential.exists_minimum",
       "module": "SKEFTHawking.ADWEffectivePotential",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -11806,7 +11806,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.ADWEffectivePotential.hasDerivAt_effectivePotential",
@@ -11863,22 +11863,13 @@
       "frontier_impact": 3
     },
     {
-      "fqn": "SKEFTHawking.ADWEffectivePotential.lt_cutoff_iff",
-      "module": "SKEFTHawking.ADWEffectivePotential",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
       "fqn": "SKEFTHawking.ADWEffectivePotential.lt_slope",
       "module": "SKEFTHawking.ADWEffectivePotential",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ADWEffectivePotential.minimum_at_twice_critical",
@@ -11897,15 +11888,6 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
-    },
-    {
-      "fqn": "SKEFTHawking.ADWEffectivePotential.not_gap_of_le",
-      "module": "SKEFTHawking.ADWEffectivePotential",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.ADWEffectivePotential.one_sub_inv_lt_log",
@@ -11959,7 +11941,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.ADWMechanism.GapParams.G_pos",
@@ -240370,7 +240352,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TetradGapEquation.exists_supercritical_initial_bracket",
@@ -240469,7 +240451,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.TetradGapEquation.gap_solution_monotone",
@@ -273030,7 +273012,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 29521,
+    "theorem_nodes": 29519,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -273041,7 +273023,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 545,
-      "TRUE:PROVED": 28976,
+      "TRUE:PROVED": 28974,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 20,
