@@ -9,15 +9,20 @@ probability vectors `p, q`, the channels `Φ_p(ρ) = ∑ᵢ pᵢ Uᵢ ρ Uᵢᴴ
 `diamondDist Φ_p Φ_q = ½ ∑ᵢ |pᵢ − qᵢ|`,
 
 the total-variation distance of the probability vectors. In the norm convention without the one
-half this is `‖Φ_p − Φ_q‖_◇ = ∑ᵢ |pᵢ − qᵢ|`: Magesan, Gambetta, Emerson, arXiv:1109.6887, Sec. V.A,
-Eq. (5.4), who prove it with the primal and dual points used here and attribute the result to
-Sacchi, arXiv:quant-ph/0505183. The lower bound is attained on the maximally entangled input, as in
-Sacchi's argument (`diamondDist_ge_choi_traceNorm` evaluates that input).
+half this is `‖Φ_p − Φ_q‖_◇ = ∑ᵢ |pᵢ − qᵢ|`: Magesan, Gambetta, Emerson, arXiv:1109.6887, subsection
+"Calculating the Diamond Norm Distance Between Generalized Pauli Channels" (Eq. (5.4) of the arXiv
+version), who give a semidefinite-programming proof and cite M. Sacchi, J. Opt. B 7 (2005), for the
+result. The upper bound uses their dual point, the positive part of the Choi difference. The lower
+bound uses the equivalent form of their primal point: the maximally entangled input, through the
+Choi trace norm (`diamondDist_ge_choi_traceNorm`).
 
 Scope. `UnitaryErrorBasis` carries the identity at index `0`, which the cited statement does not
-require; the family need not be a complete basis. The Pauli strings on any number of qubits are an
+require and the proof of the pair formula does not use (it is inherited from the structure). The
+source assumes a complete basis of `n²` operators; here any orthogonal family of unitaries is
+allowed. The Pauli strings on any number of qubits are an
 instance (`PauliStringDiamond.lean`).
 
+* `krausMap_errorBasisKraus` : the channel is `ρ ↦ ∑ᵢ pᵢ Uᵢ ρ Uᵢᴴ`.
 * `diamondDist_errorBasisKraus_pair` : the equality.
 * `errorBasisKraus_pure_zero` and `diamondDist_errorBasisKraus_eq_of_pair` : the identity channel
   is the point mass at index `0`, and the earlier value `1 − p₀` against the identity is the
@@ -33,6 +38,15 @@ open Matrix
 open scoped ComplexOrder Matrix.Norms.L2Operator
 
 variable {n M : ℕ}
+
+/-- The action of an error-basis channel: `ρ ↦ ∑ᵢ pᵢ Uᵢ ρ Uᵢᴴ`. -/
+theorem krausMap_errorBasisKraus {n M : ℕ} (E : UnitaryErrorBasis n M) {p : Fin (M + 1) → ℝ}
+    (hp : ∀ i, 0 ≤ p i) (ρ : Matrix (Fin n) (Fin n) ℂ) :
+    krausMap (errorBasisKraus E p) ρ = ∑ i, (p i : ℂ) • (E.op i * ρ * (E.op i)ᴴ) := by
+  unfold krausMap errorBasisKraus
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
+    Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, Real.mul_self_sqrt (hp i)]
 
 /-- The Choi difference of two channels in the same basis: `∑ᵢ (pᵢ − qᵢ) Bᵢ`. -/
 theorem eb_choi_diff_pair (E : UnitaryErrorBasis n M) {p q : Fin (M + 1) → ℝ}
@@ -121,11 +135,14 @@ theorem errorBasisKraus_pure_zero (E : UnitaryErrorBasis n M) :
   · subst h; simp [E.op_zero]
   · simp [h]
 
-/-- The value `1 − p₀` against the identity (`diamondDist_errorBasisKraus_eq`) is the special case
-`q = δ₀` of the pair formula. -/
+/-- The value `1 − p₀` against the identity is the special case `q = δ₀` of the pair formula. This
+re-derives `diamondDist_errorBasisKraus_eq` without its hypothesis `p 0 ≤ 1`, which follows from
+the other two. -/
 theorem diamondDist_errorBasisKraus_eq_of_pair (E : UnitaryErrorBasis n M) [NeZero n]
-    {p : Fin (M + 1) → ℝ} (h0 : ∀ i, 0 ≤ p i) (h1 : p 0 ≤ 1) (hsum : ∑ i, p i = 1) :
+    {p : Fin (M + 1) → ℝ} (h0 : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1) :
     diamondDist (errorBasisKraus E p) (idKrausPad M n) = 1 - p 0 := by
+  have h1 : p 0 ≤ 1 :=
+    hsum ▸ Finset.single_le_sum (fun i _ => h0 i) (Finset.mem_univ 0)
   rw [← errorBasisKraus_pure_zero E,
     diamondDist_errorBasisKraus_pair E h0 (fun i => by split_ifs <;> norm_num) hsum (by simp),
     sum_abs_eb_coeff h0 h1 hsum]

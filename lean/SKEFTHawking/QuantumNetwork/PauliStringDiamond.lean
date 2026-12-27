@@ -3,8 +3,8 @@ import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
 /-!
 # Diamond distance between Pauli channels on any number of qubits
 
-Formalization of a known result (Magesan, Gambetta, Emerson, arXiv:1109.6887, Eq. (5.4);
-attributed there to Sacchi, arXiv:quant-ph/0505183): for two Pauli channels on `N` qubits with
+Formalization of a known result (Magesan, Gambetta, Emerson, arXiv:1109.6887, Eq. (5.4) of the
+arXiv version, who cite M. Sacchi, J. Opt. B 7 (2005), for it): for two Pauli channels on `N` qubits with
 probability vectors `p, q` indexed by the `4ᴺ` Pauli strings,
 
 `diamondDist Φ_p Φ_q = ½ ∑ₛ |pₛ − qₛ|`.
@@ -18,6 +18,7 @@ phases, so no operator is repeated.
 * `pauliStringUEB` : the `4ᴺ` strings form a unitary error basis on `ℂ^(2ᴺ)`.
 * `krausMap_pauliStringKraus` : the channel is `ρ ↦ ∑ₛ pₛ Pₛ ρ Pₛᴴ`.
 * `diamondDist_pauliStringKraus` : the total-variation formula.
+* `diamondDist_pauliStringKraus_one` : for `N = 1` it agrees with the single-qubit `pauliKraus`.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.
@@ -68,8 +69,9 @@ theorem trace_siteTensor (A : Fin N → Matrix (Fin d) (Fin d) ℂ) :
 
 /-! ## Pauli strings -/
 
-/-- The Pauli string `σ_{s 0} ⊗ ⋯ ⊗ σ_{s (N−1)}` as a `2ᴺ × 2ᴺ` matrix (configurations of `N`
-bits are numbered by `finFunctionFinEquiv`). -/
+/-- The Pauli string with `σ_{s k}` on qubit `k`, as a `2ᴺ × 2ᴺ` matrix. Configurations of `N`
+bits are numbered by `finFunctionFinEquiv`, in which qubit `0` is the least significant bit, so
+in the usual numbering the matrix is the Kronecker product `σ_{s (N−1)} ⊗ ⋯ ⊗ σ_{s 0}`. -/
 noncomputable def pauliString (s : Fin N → Fin 4) : Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ :=
   Matrix.reindex finFunctionFinEquiv finFunctionFinEquiv (siteTensor fun k => pauliOp (s k))
 
@@ -132,14 +134,10 @@ theorem krausMap_pauliStringKraus {p : (Fin N → Fin 4) → ℝ} (hp : ∀ s, 0
     (ρ : Matrix (Fin (2 ^ N)) (Fin (2 ^ N)) ℂ) :
     krausMap (pauliStringKraus N p) ρ
       = ∑ s, (p s : ℂ) • (pauliString s * ρ * (pauliString s)ᴴ) := by
-  unfold krausMap pauliStringKraus errorBasisKraus
-  rw [← (pauliIdx N).sum_comp fun s => (p s : ℂ) • (pauliString s * ρ * (pauliString s)ᴴ)]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  show ((Real.sqrt (p (pauliIdx N i)) : ℂ) • pauliString (pauliIdx N i)) * ρ
-      * ((Real.sqrt (p (pauliIdx N i)) : ℂ) • pauliString (pauliIdx N i))ᴴ = _
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
-    Complex.star_def,
-    Complex.conj_ofReal, ← Complex.ofReal_mul, Real.mul_self_sqrt (hp _)]
+  unfold pauliStringKraus
+  rw [krausMap_errorBasisKraus _ (fun i => hp _),
+    ← (pauliIdx N).sum_comp fun s => (p s : ℂ) • (pauliString s * ρ * (pauliString s)ᴴ)]
+  rfl
 
 /-- **Diamond distance between two Pauli channels on `N` qubits is the total-variation distance
 of their probability vectors:** `½ ∑ₛ |pₛ − qₛ|` (Magesan–Gambetta–Emerson, arXiv:1109.6887,
@@ -151,5 +149,24 @@ theorem diamondDist_pauliStringKraus {p q : (Fin N → Fin 4) → ℝ}
   rw [diamondDist_errorBasisKraus_pair (pauliStringUEB N) (fun i => hp _) (fun i => hq _)
     (by rw [(pauliIdx N).sum_comp p]; exact hpsum) (by rw [(pauliIdx N).sum_comp q]; exact hqsum),
     (pauliIdx N).sum_comp fun s => |p s - q s|]
+
+/-! ## One qubit: agreement with the single-qubit Pauli channel -/
+
+/-- On one qubit the Pauli string is the Pauli matrix. -/
+theorem pauliString_one (s : Fin 1 → Fin 4) (x y : Fin 1 → Fin 2) :
+    pauliString s (finFunctionFinEquiv x) (finFunctionFinEquiv y) = pauliOp (s 0) (x 0) (y 0) := by
+  simp [pauliString, siteTensor]
+
+/-- For `N = 1` the formula gives the same value as the single-qubit Pauli channels
+`pauliKraus p`, `pauliKraus q`. -/
+theorem diamondDist_pauliStringKraus_one {p q : Fin 4 → ℝ} (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i)
+    (hps : ∑ i, p i = 1) (hqs : ∑ i, q i = 1) :
+    diamondDist (pauliStringKraus 1 fun s => p (s 0)) (pauliStringKraus 1 fun s => q (s 0))
+      = diamondDist (pauliKraus p) (pauliKraus q) := by
+  have key : ∀ f : Fin 4 → ℝ, ∑ s : Fin 1 → Fin 4, f (s 0) = ∑ i, f i := fun f =>
+    Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin 4)) _ _ (fun s => rfl)
+  rw [diamondDist_pauliStringKraus (fun s => hp _) (fun s => hq _)
+    (by rw [key p]; exact hps) (by rw [key q]; exact hqs), key fun i => |p i - q i|]
+  exact (diamondDist_errorBasisKraus_pair pauliUEB hp hq hps hqs).symm
 
 end SKEFTHawking.QuantumNetwork

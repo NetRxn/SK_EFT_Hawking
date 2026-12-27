@@ -3,9 +3,10 @@ import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
 /-!
 # A pair of channels that an ancilla distinguishes better
 
-The stabilized (diamond) distance is needed: there are channels whose distinguishability on the
-system alone is strictly below their diamond distance. The pair is that of Benenti and Strini,
-arXiv:1004.4110, Eq. (30), a special case of the Pauli channels treated by Sacchi:
+Formalization of a known example. There are channels whose largest output trace distance over
+inputs on the system alone is strictly below their diamond distance, so an entangled ancilla
+strictly improves on every unassisted input. The pair is that of Benenti and Strini,
+arXiv:1004.4110, Eq. (30) of the arXiv version:
 
 `E₁(ρ) = ½ ρ + ¼ X ρ X + ¼ Y ρ Y`,  `E₂(ρ) = Z ρ Z`.
 
@@ -28,15 +29,6 @@ namespace SKEFTHawking.QuantumNetwork
 
 open Matrix
 open scoped ComplexOrder
-
-/-- The action of an error-basis channel: `ρ ↦ ∑ᵢ pᵢ Uᵢ ρ Uᵢᴴ`. -/
-theorem krausMap_errorBasisKraus {n M : ℕ} (E : UnitaryErrorBasis n M) {p : Fin (M + 1) → ℝ}
-    (hp : ∀ i, 0 ≤ p i) (ρ : Matrix (Fin n) (Fin n) ℂ) :
-    krausMap (errorBasisKraus E p) ρ = ∑ i, (p i : ℂ) • (E.op i * ρ * (E.op i)ᴴ) := by
-  unfold krausMap errorBasisKraus
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
-    Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, Real.mul_self_sqrt (hp i)]
 
 /-- If `Aᴴ A = c² • 1` with `c ≥ 0`, every singular value of `A` is `c`, so `‖A‖₁ = card · c`. -/
 theorem traceNorm_of_conjTranspose_mul_self_eq_smul_one {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -195,8 +187,10 @@ theorem traceDist_benentiStrini_plus :
   rw [h]
   exact Real.sqrt_sq (by norm_num)
 
-/-- **The ancilla is necessary.** Every one-qubit input, used without an ancilla, falls short of
-the diamond distance by at least `1/4`. -/
+/-- **An entangled ancilla strictly helps.** For every one-qubit input, used without an ancilla,
+the output trace distance falls short of the diamond distance by at least `1/4` (unassisted
+maximum `3/4`, diamond distance `1`). The link from trace distance to discrimination probability
+is not formalized here. -/
 theorem benentiStrini_ancilla_gap {ρ : Matrix (Fin 2) (Fin 2) ℂ} (hρ : IsDensityOperator ρ) :
     traceDist (krausMap (pauliKraus benentiStriniP) ρ) (krausMap (pauliKraus benentiStriniQ) ρ)
       + 1 / 4 ≤ diamondDist (pauliKraus benentiStriniP) (pauliKraus benentiStriniQ) := by
