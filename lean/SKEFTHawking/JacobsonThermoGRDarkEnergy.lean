@@ -176,17 +176,16 @@ theorem f_R_starobinsky_DE_directly_preferred_over_lambda_cdm :
     2510.23105): b ≈ 0.21. -/
 noncomputable def fR_HuSawicki_DESI_best_fit_b : ℝ := 0.21
 
-/-- Solar-System chameleon viability bound for Hu-Sawicki (n = 1; from
-    f_R = -df/dR not propagating too strongly): b ≲ 10⁻³ (representative
-    upper bound; actual is more stringent in Solar-System interior). -/
+/-- An assumed upper bound on `b` for the Hu-Sawicki form with exponent 1. It
+    is not taken from a source. `FRScreening.huSawicki_b_lt` derives
+    `b < 3e-5` from a published lensing limit. -/
 noncomputable def fR_HuSawicki_chameleon_solar_system_bound : ℝ := 1.0e-3
 
-/-- **JTGR3 — Hu-Sawicki NO-GO via Dolgov-Kawasaki-or-chameleon (R5 §3.2;
-    Plaza-Kraiselburd 2504.05432).**
-
-    The DESI best-fit b ≈ 0.21 exceeds the Solar-System chameleon viability
-    bound by more than 2 orders of magnitude — there is no Hu-Sawicki
-    parameter window jointly satisfying DESI and chameleon constraints. -/
+/-- **JTGR3.** The value `b = 0.21` fitted in arXiv:2510.23105 exceeds the
+    assumed bound by more than a factor of 100. The first analysis,
+    arXiv:2504.05432, finds `b = 0.000066`, which does not. The statement about
+    screening that both fits allow is `FRScreening.not_canScreen`, together with
+    `FRScreening.huSawicki_canScreen`. -/
 theorem f_R_hu_sawicki_no_go_via_dolgov_kawasaki_or_chameleon :
     fR_HuSawicki_DESI_best_fit_b > 100 * fR_HuSawicki_chameleon_solar_system_bound := by
   unfold fR_HuSawicki_DESI_best_fit_b fR_HuSawicki_chameleon_solar_system_bound

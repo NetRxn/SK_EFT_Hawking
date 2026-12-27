@@ -680,6 +680,11 @@ import SKEFTHawking.QSqrt2
 import SKEFTHawking.QSqrt5
 import SKEFTHawking.SU2kMTC
 import SKEFTHawking.FibonacciMTC
+import SKEFTHawking.QuadraticGaussSumEven
+import SKEFTHawking.SU2kSineSMatrix
+import SKEFTHawking.SU2kSMatrixSine
+import SKEFTHawking.SelfDualModularData
+import SKEFTHawking.FrobeniusSchurIndicator
 import SKEFTHawking.Uqsl2AffineHopf
 import SKEFTHawking.VerifiedStatistics
 import SKEFTHawking.KerrSchild
@@ -1791,6 +1796,10 @@ import SKEFTHawking.VestigialEOS
 import SKEFTHawking.ClassificationTableDark
 import SKEFTHawking.CausalSetDarkEnergy
 import SKEFTHawking.EntropicGravityDarkEnergy
+import SKEFTHawking.HolographicDarkEnergy
+import SKEFTHawking.FRScreening
+import SKEFTHawking.EmergentVacuumEnergy
+import SKEFTHawking.VestigialFreeFall
 import SKEFTHawking.JacobsonThermoGRDarkEnergy
 import SKEFTHawking.DarkSectorClassificationExtension
 import SKEFTHawking.LinearizedEFE
@@ -4539,6 +4548,9 @@ import SKEFTHawking.BeliefPropagationProbability
 import SKEFTHawking.BeliefPropagationPathMarginal
 import SKEFTHawking.BeliefPropagationTriangle
 import SKEFTHawking.BeliefPropagationCycle
+import SKEFTHawking.BeliefPropagationOneCycleGraph
+import SKEFTHawking.BeliefPropagationPositiveFailure
+import SKEFTHawking.BeliefPropagationPositiveConvergence
 
 -- Phase 6w Wave 6w.3 LDP-controlled classical-simulability headline
 -- (A1a follow-up; review-2026-06-05 D7-EV3 continuous-rate upgrade).

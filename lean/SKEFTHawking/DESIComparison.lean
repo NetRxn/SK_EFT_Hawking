@@ -11,14 +11,15 @@ for the CPL (Chevallier-Polarski-Linder) dark-energy parameterization
 
 From the DESI DR2 BAO data combined with CMB and supernovae samples:
 
-| Dataset combination         | `(w₀, w_a)` central       | Source |
-| DESI DR2 BAO + CMB          | `(−0.42 ± 0.21, −1.75 ± 0.58)` | arXiv:2503.14738 |
-| DESI DR2 + CMB + DESY5      | `(−0.75, −0.86)` tight errors | Nature Astronomy 2025 |
-| DESI DR2 + CMB + Pantheon+  | `(−0.84, −0.44)`              | arXiv:2503.14738 |
-| DESI DR2 + CMB + Union3     | `(−0.73, −1.05) ± (0.07, 0.3)` | Nature Astronomy 2025 companion |
+| Dataset combination | `w₀` | `w_a` | arXiv:2503.14738 |
+|---|---|---|---|
+| DESI DR2 + CMB | `−0.42 ± 0.21` | `−1.75 ± 0.58` | equation (25) |
+| DESI DR2 + CMB + Pantheon+ | `−0.838 ± 0.055` | `−0.62 +0.22 −0.19` | equation (26) |
+| DESI DR2 + CMB + Union3 | `−0.667 ± 0.088` | `−1.09 +0.31 −0.27` | equation (27) |
+| DESI DR2 + CMB + DESY5 | `−0.752 ± 0.057` | `−0.86 +0.23 −0.20` | equation (28) |
 
-All combinations show **phantom crossing** near `z ≈ 0.5` with `w(z) > −1`
-today and `w(z) < −1` at `z ∼ 0.75` (the "quintom-B" region).
+At the central values `w(z) > −1` today and `w(z) < −1` at high redshift (the
+"quintom-B" region). The crossing lies between `z ≈ 0.35` and `z ≈ 0.5`.
 
 ## 1σ and 3σ envelopes
 
