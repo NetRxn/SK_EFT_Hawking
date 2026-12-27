@@ -226,9 +226,10 @@ def test_a_small_48_site_component_tiled_along_two_axes():
 
 
 def test_a_line_met_in_two_separated_sites_is_refused():
-    fibre = ec.site_set([(0, 0, 0, 0), (2, 0, 0, 0)])
-    with pytest.raises(ValueError):
-        ec.lattice_lines(fibre)
+    # Axis-0 lines meet this set in coordinates {0, 2}; every other line meets it in 2 adjacent sites.
+    points = [(p0, a, b, c) for p0 in (0, 2) for a in (0, 1) for b in (0, 1) for c in (0, 1)]
+    with pytest.raises(ValueError, match="separated"):
+        ec.lattice_lines(ec.site_set(points))
 
 
 @pytest.mark.slow

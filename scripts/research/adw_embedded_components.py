@@ -25,7 +25,8 @@ in a component the coordinate q_b is constant along the edges of the axes other 
 the sites over one vertex v of the cube are told apart by such coordinates. For two sheets
 this forces an axis b for which both 3-cubes perpendicular to b lift trivially.
 
-    uv run python scripts/research/adw_embedded_components.py --tori 16 22
+    uv run python scripts/research/adw_embedded_components.py --tori 16 16 --max-lines 16
+    uv run python scripts/research/adw_embedded_components.py --tori 18 28
     uv run python scripts/research/adw_embedded_components.py --double-covers
     uv run python scripts/research/adw_embedded_components.py --site-sets 2
     uv run python scripts/research/adw_embedded_components.py --sample 300 --seed 1
@@ -439,11 +440,14 @@ def lattice_graph(sites, forced, full, shifts):
 
 
 def two_axis_48():
-    """(nbr, parity) of a 48-site component of the 4^4 lattice tiled along axes 0 and 3.
+    """(nbr, parity) of a 48-site component of the 4^4 lattice, re-paired along axes 0 and 3
+    and tiled along axes 1 and 2.
 
     Its sites are the points with coordinates 1 and 2 in {0, 1} and, when coordinate 0 is
-    2 or 3, coordinate 3 in {1, 2}. Its count, 8,832,129,024, is the smallest known at 48
-    sites and lies below every value of the three- and four-axis samples.
+    2 or 3, coordinate 3 in {1, 2}. Its count, 8,832,129,024, is the smallest known for a
+    48-site component of the 4^4 lattice and lies below every value of the random samples
+    of item 12. Smaller 48-site counts occur off that lattice: 7,046,332,416 for the
+    staggered component of 6 x 2^3 and 3,760,490,496 in the 24-cell row of item 9.
     """
     points = [p for p in itertools.product(range(4), (0, 1), (0, 1), range(4)) if p[0] < 2 or p[3] in (1, 2)]
     sites, forced, full = lattice_lines(site_set(points))

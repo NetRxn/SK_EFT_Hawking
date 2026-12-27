@@ -249,7 +249,7 @@ embedded-components script. The answer is no on some
 sheared tori `Z⁴/Λ`: the staggered components of negative weight found there have
 `Λ′ = Λ ∩ A₃` not inside `2Z⁴`, and so do not cover the 4-cube (item 9). Covering the
 4-cube is not sufficient either: two-sheeted coverings of the cube with the lifted
-labelling can have `N_G < 0`, but none of them is a component of a rectangular lattice
+labelling can have `N_G < 0`, but none of those is a component of a rectangular lattice
 (item 11). The question is open for the components of rectangular lattices with even
 extents, which are those of the declared construction (§8).
 
@@ -399,8 +399,8 @@ extents, which are those of the declared construction (§8).
 
    The negative examples above are therefore not evidence about the declared rectangular
    lattices, and no component of a torus `Z⁴/Λ` that covers the cube has been found with
-   negative weight. Coverings of the cube that are not lattice components can be
-   negative (item 11); whether one of those occurs on a sheared torus with `Λ ⊂ 2Z⁴` is
+   negative weight. Coverings of the cube that are not components of a rectangular
+   lattice can be negative (item 11); whether one of those occurs on a sheared torus is
    not examined.
 
    On a rectangular lattice with even extents the fully staggered covering exists as
@@ -430,7 +430,8 @@ extents, which are those of the declared construction (§8).
     The average sign is the total divided by the sum of the absolute weights. The negative
     case has Hermite rows `(1,0,1,2)`, `(0,1,1,4)`, `(0,0,3,3)`, `(0,0,0,6)`: twelve lines
     of length 6 and 4,096 coverings, each a single 18-site component, 2,304 of them of
-    negative weight. No reflection of a single axis maps this `Λ` to itself. Its total
+    negative weight. No reflection of a single axis maps this `Λ` to itself, and no
+    signed permutation of the axes that does is a reflection. Its total
     was recomputed by direct enumeration of the colourings of all 4,096 coverings (the
     compiled enumerator of the script, in the slow tests). On a rectangular lattice the
     same total is strictly positive by §5 item 5, so that positivity belongs to the
@@ -451,7 +452,7 @@ extents, which are those of the declared construction (§8).
     edges of the axes other than `b`, and two sites over the same `v` differ in some
     `q_b`. For two sheets this says that the 3-cube through `v` perpendicular to `b`
     lifts to two disjoint copies. If no axis had both of its 3-cubes of that kind, the
-    vertex that lies, for every axis, on the side whose 3-cube does not lift trivially
+    a vertex that lies, for every axis, on a side whose 3-cube does not lift trivially
     would have no such axis; so some axis `b` has both. The voltage can then be moved
     onto the edges of `b`: the component is, as a labelled graph, two pairs of 3-cubes
     joined along `b`, a single-axis re-pairing, positive by §5 item 4. Conversely those
@@ -473,12 +474,13 @@ extents, which are those of the declared construction (§8).
     5,264,888 for `k = 4`, the last with up to 32 full lines. Such a set need not carry
     a connected component: for `k = 2`, 1,792 of the 2,864 sets do. Random sets and
     pairings for `k = 4` gave 12,883 components with 48 or 64 sites, distinct as
-    labelled subgraphs with the fixed site. All are positive. The smallest values in
+    labelled subgraphs of the lattice (site sets anchored at one site). All are positive. The smallest values in
     that sample are `40,686,606,336 ≈ 7.4 × 10⁻⁴ N_Q4³` and
     `20,110,605,340,416 ≈ 9.6 × 10⁻⁶ N_Q4⁴`; they are not minima over the lattice. A
-    48-site component tiled along two axes has `8,832,129,024 ≈ 1.6 × 10⁻⁴ N_Q4³` (in
-    the fast tests), and the two-axis family of items 3 and 8 holds the smallest values
-    known at 64 sites. The sample of 12,883 was made with the prototype of the script and is not in
+    48-site component re-paired along two axes and tiled in the other two has
+    `8,832,129,024 ≈ 1.6 × 10⁻⁴ N_Q4³` (in the fast tests), and the two-axis family of
+    items 3 and 8 holds the smallest values known for 64-site components of the `4⁴`
+    lattice. The sample of 12,883 was made with the prototype of the script and is not in
     the test suite; the slow tests repeat a sample of 150 sets.
 
 ## 8. Open
