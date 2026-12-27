@@ -5646,6 +5646,7 @@ import SKEFTHawking.SupertranslationBound
 import SKEFTHawking.EvenUnimodularRanks
 import SKEFTHawking.A1ExtLowDegrees
 import SKEFTHawking.A1PeriodicResolution
+import SKEFTHawking.A1ExtAllDegrees
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
