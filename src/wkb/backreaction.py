@@ -356,8 +356,10 @@ class BackreactionEvolution:
     quasi-static (adiabatic): at each timestep, the Hawking spectrum
     is recomputed for the updated background.
 
-    The key result: kappa(t) ~ kappa_0 * exp(-t/tau), corresponding
-    to exponential cooling toward extremality.
+    The surface gravity decreases as energy is radiated. The form
+    kappa_0 * exp(-t/tau) is an illustrative comparison, not a derived law;
+    ``rational_cooling_model`` gives the solution kappa_0 / (1 + t/tau) of the
+    simplified rate equation.
 
     Attributes:
         times: Time array [s].
@@ -454,10 +456,11 @@ def backreaction_evolution(
     The quasi-static approximation is valid when tau_BR >> 1/kappa,
     which is overwhelmingly satisfied for macroscopic BECs.
 
-    Uses the analytic approximation from Balbinot et al. (2005):
-        kappa(t) ~ kappa_0 * exp(-t/tau_cool)
-    but evolves the full coupled equations rather than assuming the
-    exponential form.
+    This evolves the coupled equations above and assumes no closed form for
+    kappa(t); ``rational_cooling_model`` solves a simplified rate equation that
+    decays hyperbolically. Balbinot et al. (2005), Eq. (Tsonic), gives a cooling law that
+    is linear in t at short times, for a constant-sound-speed nozzle. It does
+    not give an exponential, and it does not treat a condensate.
 
     Args:
         si_params: SI-unit platform parameters.
@@ -580,12 +583,13 @@ def backreaction_evolution(
 class CoolingTimescale:
     """Characteristic timescales for acoustic black hole cooling.
 
-    The cooling follows kappa(t) ~ kappa_0 * exp(-t/tau_cool),
-    so T_H halves in time t_half = tau_cool * ln(2).
+    ``T_H_half_life`` is the exponential-profile estimate tau_cool * ln(2).
+    ``rational_cooling_model``, the solution of the simplified rate equation,
+    halves at tau_cool instead.
 
     Attributes:
         tau_cool: Characteristic cooling timescale [s].
-        T_H_half_life: Time for T_H to halve [s].
+        T_H_half_life: Exponential-profile estimate of the halving time [s].
         final_T_H: Asymptotic T_H (formally zero) [K].
         E_total: Total condensate energy [J].
         L_H_initial: Initial Hawking luminosity [W].
