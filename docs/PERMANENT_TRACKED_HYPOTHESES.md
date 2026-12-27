@@ -4,7 +4,7 @@
 
 **Purpose.** Catalogue the project's load-bearing tracked-hypothesis Props — Lean predicates consumed by substantive theorems but NOT independently derived. Each is a *constructive* alternative to a global `axiom`: the claim is packaged as a `def … : Prop` and taken as an explicit hypothesis, making the project's assumption surface visible at the type-signature level (Pipeline Invariant #15/#16).
 
-**Count.** 49 tracked hypotheses 4 headline, 16 external_boundary, 23 discharge_future, 6 local.
+**Count.** 49 tracked hypotheses 4 headline, 15 external_boundary, 23 discharge_future, 7 local.
 
 ---
 
@@ -93,15 +93,6 @@
 - **Risk.** Low. The observed Higgs mass of 125.20 GeV is about 31 standard deviations of the lattice result above the endpoint.
 - **Circularity.** None. The hypothesis is a published lattice result and does not use a theorem of this library.
 - **Consumers.** `SKEFTHawking.EWBaryogenesisChiralityWall.sm_ewbg_forbidden_of_lattice_endpoint`
-
-### `H_MixedChannelZ16Cancels`
-
-**Statement.** Wan–Wang ℤ₁₆ ⊕ ℤ₄ joint-charge cancellation of a mixed-charge hidden sector (parameterized by a ℤ₁₆ indexing φ; SM +13 ≡ −3 mod 16).
-
-- status `active` · eliminability `hard` · module `HiddenSectorMixedCharge`
-- **Posture.** Mixed-charge hidden-sector anomaly cancellation under the Wan-Wang ℤ₁₆⊕ℤ₄ scheme.
-- **Source.** Wan–Wang ℤ₁₆ classification.
-- **Risk.** Tracked anomaly-cancellation hypothesis; parallel to the CenterFunctor center-functor Props.
 
 ### `H_RT_Formula_Valid`
 
@@ -514,6 +505,15 @@
 - **Posture.** Gauge-covariance + hypercharge of the HS auxiliary field in the BHL embedding.
 - **Source.** BHL gauge embedding; HS bosonisation.
 - **Risk.** Non-trivial (hypercharge could be 0 or +1).
+
+### `H_MixedChannelZ16Cancels`
+
+**Statement.** The equation 13 + φ h = 0 in ℤ/16 for a hidden sector h and an indexing φ. For a free φ it has no content. For the index of fermions with odd charges (MixedChargeAnomalyIndex.sectorIndex) it is decided: the eight-fermion assignment C-1 fails it (c1_not_cancels) and seven fermions with charges 1, 1, 1, 1, 1, 3, 7 satisfy it (mixed_cancels).
+
+- status `active` · eliminability `algebraic` · module `HiddenSectorMixedCharge`
+- **Posture.** Cancellation of the Standard Model index by a mixed-charge hidden sector, for a given indexing.
+- **Source.** Index formula: Hsieh, arXiv:1808.02881; Wan and Wang, arXiv:2512.25038, Sec. I B.
+- **Risk.** A theorem that takes this equation for a free φ as a hypothesis does not show that the sector cancels the index.
 
 ### `IsCurveTheoreticPenroseHypothesis`
 
