@@ -79,11 +79,9 @@ $\Lambda$CDM in any published comparison that we collected, at a strength that
 depends on the horizon and on the supernova sample.
 The cosmological-constant problem is \emph{reproduced} (not solved) at
 $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
-(the rigorous Lean lower bound; heuristically $\sim 10^{122}$). All
-load-bearing claims ship with Lean~4 modules at zero \texttt{sorry}
-and zero project-local axioms; the single non-trivial hypothesis,
-the 4+1D gapped-interface conjecture, is carried as the
-tracked-hypothesis \texttt{Prop} \texttt{TPFConjecture}.
+(the rigorous Lean lower bound; heuristically $\sim 10^{122}$). The Lean~4 library behind this survey has no \texttt{sorry} and no project-local axioms.
+The 4+1D gapped-interface conjecture, on which a lattice construction of chiral gauge theories
+rests, is stated there and is neither proved nor refuted.
 \end{abstract}
 
 \maketitle
@@ -751,17 +749,13 @@ applicability of the Nielsen--Ninomiya obstruction: a chiral lattice
 gauge theory with manifest gauge invariance satisfying all nine
 kinematical conditions must be vector-like. The substrate's chirality
 wall exits this applicability scope (rather than contradicting a
-theorem) through a topological-phase-factor (TPF) construction
-that breaks gauge invariance manifestly while preserving the
-topological invariant (D2 \S 4).
+theorem) through the construction of Thorngren, Preskill and Fidkowski (TPF), whose
+rotors have infinite-dimensional local spaces (D2 \S 4).
 
-\paragraph{Pillar 2 (Gioia--Thorngren positive construction).} A
-positive construction of the chirality wall is provided by the
-Gioia--Thorngren mechanism: a 4+1D gapped interface between a trivial
-$\mathbb{Z}_2$-symmetry-protected topological (SPT) phase and a
-non-trivial $\mathbb{Z}_4$-anomalous boundary supports the
-Standard-Model chiral fermion content as the boundary excitation
-spectrum.
+\paragraph{Pillar 2 (Gioia--Thorngren construction).} Gioia and Thorngren give a
+three-dimensional lattice Hamiltonian with an exact chiral symmetry. That the Hamiltonian
+commutes with the chiral charge for all parameters is proved in Lean
+(\texttt{gt\_commutation\_4x4}, D2).
 
 \paragraph{Pillar 3 (Weyl-node algebra and anomaly scope).} The
 projected positive-node charge matrices generate $\mathfrak{su}(2)$
@@ -770,37 +764,20 @@ physical chiral representation. The Pin$^+$ bordism classification
 and the Spin--$\mathbb{Z}_4$ criterion involving $\nu_R$ concern
 separate hypotheses.
 
-The three pillars synthesise into the chirality-wall theorem: the
-4+1D gapped-interface conjecture (the tracked-hypothesis
-\texttt{Prop} \texttt{TPFConjecture}) is
-the unique structural ingredient required, and the substrate's
-fermion content is the unique 4-manifold-boundary spectrum consistent
-with that hypothesis.
+The pillars are separate results. No theorem combines them into a chiral gauge theory.
 
-\subsection{The tracked-hypothesis \texttt{Prop} \texttt{TPFConjecture}}
+\subsection{The open step: a gapped interface}
 
-The chirality-wall program rests on a single non-trivial hypothesis:
-that any 4+1D SPT slab admits a gapped interface trivialisation iff
-its bulk anomaly cancels: the gapped interface required by
-Pillar~2. In the Lean library this is the tracked-hypothesis
-\texttt{Prop} \texttt{TPFConjecture} (in \texttt{SPTClassification};
-formerly \texttt{axiom gapped\_interface\_axiom}, converted to a
-tracked \texttt{Prop} on 2026-05-19, so that the library declares
-\axiomcount{} project-local axioms). It is the only undischarged
-ingredient of the chirality-wall chain at the Lean-formalisation
-scope; with the conversion, the entire program ships
-\axiomcount{} project-local axioms. All load-bearing substrate claims
-are theorems with zero \texttt{sorry}; content downstream of the
-conjecture carries \texttt{TPFConjecture} as an explicit hypothesis
-rather than consuming an axiom.
-
-The hypothesis's status is partial in a specific sense: it is a
-mathematical conjecture (existence of a particular gapped-interface
-construction) that mathematicians have not yet proved, rather than a
-physical postulate. Its discharge is a Mathlib-upstream cycle target
-(see Bundle~I2~\cite{Roehm2026Strategy}) and is on the Phase 8 outlook
-roadmap. Bundle~D4 consumes the same tracked hypothesis and
-introduces no axioms of its own (\S\ref{sec:topological-qc}).
+The TPF construction needs an interface in 4+1 dimensions between a free-fermion model and a
+commuting-projector model. The interface has to be gapped, keep the symmetry and have no
+topological order. Its authors argue that it exists and call this a conjecture. They
+motivate it by a general principle, by which two models in the same symmetry-protected phase
+should have such an interface (D2). The Lean statement of this principle for lattice
+Hamiltonians is \texttt{FreeCommutingInterface}. The library neither proves nor refutes it, and
+no theorem in this survey assumes it. An older proposition, \texttt{TPFConjecture}, leaves
+locality, symmetry and the ground state as free propositions. It is provable without a
+construction (\texttt{tpfConjecture\_holds}), so it is not a form of the conjecture, and
+theorems that assume it say nothing about chiral gauge theories.
 
 \subsection{The L2 PRL splash}
 
@@ -1271,13 +1248,8 @@ topological-quantum-computation register:
 
 \subsection{Inheritance and axiom budget}
 
-D4 inherits Bundle~D2's single non-trivial hypothesis, the
-tracked-hypothesis \texttt{Prop} \texttt{TPFConjecture} (formerly
-\texttt{axiom gapped\_interface\_axiom}, converted to a tracked
-\texttt{Prop} on 2026-05-19; the 4+1D conjecture sitting at the
-intersection of mechanisms (ii) and (iii) of D2). \emph{No axioms are
-introduced in D4; the project carries \axiomcount{} project-local
-axioms.} The
+D4 introduces no axioms, and its theorems do not use the gapped-interface conjecture of
+\S\ref{sec:chirality-wall-modular}. The
 \texttt{H\_HorizonBoundaryCondition} structure is a tracked-hypothesis
 Prop record (three substantive fields: \texttt{positivity},
 \texttt{areaLeading}, \texttt{secondLaw}; two \texttt{True}-placeholder
@@ -1827,12 +1799,7 @@ Total program output at flagship close-out:
 $\sim \substantivetheorems$ substantive Lean theorems across
 \leanmodules{} modules with \axiomcount{} project-local axioms and
 $\sorrycount$ \texttt{sorry}.
-The single non-trivial hypothesis is the tracked-hypothesis
-\texttt{Prop} \texttt{TPFConjecture} (formerly
-\texttt{axiom gapped\_interface\_axiom}, converted to a tracked
-\texttt{Prop} on 2026-05-19), the 4+1D gapped-interface conjecture
-from Bundle~D2's chirality-wall pillar 2.
-All load-bearing claims are theorems.
+The gapped-interface conjecture (\texttt{FreeCommutingInterface}) is stated there and not proved.
 
 \subsection{Submission roll-out}
 
@@ -1917,13 +1884,10 @@ horizons:
   the Tier-4 experimental letters give the device-parameter audit.
   Phase 8 collaboration with the Paris--LKB and Dean--Kim--Lucas
   groups is on the roadmap.
-\item \textbf{Is the chirality-wall hypothesis dischargeable?} The
-  single non-trivial hypothesis, the tracked-hypothesis
-  \texttt{Prop} \texttt{TPFConjecture} (formerly
-  \texttt{axiom gapped\_interface\_axiom}), is a mathematical
-  conjecture (existence of a particular gapped-interface
-  construction). Its discharge is a Mathlib-upstream-cycle target
-  but may also depend on independent mathematical-topology research.
+\item \textbf{Does the gapped interface exist?} The lattice construction of chiral gauge
+  theories by Thorngren, Preskill and Fidkowski needs a gapped symmetric interface in 4+1
+  dimensions. \texttt{FreeCommutingInterface} states the general principle behind it. A proof or a
+  counterexample would settle whether that route is open.
 \item \textbf{Do $f(R)$ models survive a joint test?} The fits to distances and
   the tests of gravity between galaxies have not been combined for the exponential
   and hyperbolic-tangent forms.
@@ -2018,9 +1982,8 @@ flagship review (Bundle~F) integrates the twenty sibling threads
 into a single survey with substrate-identity synthesis claim. NO-GO results are reported as first-class predictive
 content rather than absences. All load-bearing claims ship with Lean
 4 modules at zero \texttt{sorry} and \axiomcount{} project-local
-axioms; the single non-trivial hypothesis, the 4+1D
-gapped-interface conjecture, is carried as the tracked-hypothesis
-\texttt{Prop} \texttt{TPFConjecture}. The architecture is
+axioms. The 4+1D gapped-interface conjecture is stated and not
+proved. The architecture is
 intentionally append-friendly: new
 Tier-2 PRL splashes can be added if a future Phase 6X wave produces
 a 4-page-PRL-shaped headline.
