@@ -454,7 +454,7 @@ class TestHawkingTemperatures:
         """Direct: T_H = ℏκ/(2π k_B)."""
         # For κ = 2e-11 s⁻¹ (MW Bondi), T_H ≈ 2.4e-23 K
         T_H = analog_hawking_temperature_K(2e-11)
-        assert T_H == pytest.approx(2.4e-23, rel=0.15)
+        assert T_H == pytest.approx(2.4e-23, rel=0.15, abs=0)
 
     def test_five_scenarios_listed(self):
         assert len(SFDM_HORIZON_SCENARIOS) == 5

@@ -53,7 +53,7 @@ def test_measured_values_satisfy_the_hypotheses_and_the_conclusions():
 def test_density_is_the_friedmann_density_of_the_supplied_rate():
     v = de_sitter_vacuum_scales()
     density = de_sitter_vacuum_density(v['temperature'], v['g_n'])
-    assert hubble_squared_flrw(density, v['g_n']) == pytest.approx(v['hubble'] ** 2)
+    assert hubble_squared_flrw(density, v['g_n']) == pytest.approx(v['hubble'] ** 2, rel=1e-6, abs=0)
     # An independent route: the tabulated critical density in SI units.
     joule_per_ev, hbar_c = 1.602176634e-19, 1.973269804e-7
     si = FLRW_PARAMS['RHO_CRIT_KG_M3'] * 299792458.0 ** 2 / joule_per_ev * hbar_c ** 3

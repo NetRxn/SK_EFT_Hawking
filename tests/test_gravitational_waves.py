@@ -33,6 +33,12 @@ from src.gravitational_waves import (
     ligo_falsification_summary,
 )
 
+# Two window endpoints, each rounded to the nearest double near 1 (spacing at
+# most one machine epsilon), give an offset or a width known to two epsilons.
+# The quantities compared are about 6e-15 and 1.2e-14, so a doubled or halved
+# expectation fails by a wide margin.
+_ENDPOINT_RESOLUTION = 2 * np.finfo(float).eps
+
 
 # =====================================================================
 # c_GW core formulas
@@ -133,14 +139,16 @@ class TestLigoConstraint:
         cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
         chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
         assert chi_lo < 1.0 < chi_hi
-        # window is symmetric around 1 to leading order
-        assert (1.0 - chi_lo) == pytest.approx(chi_hi - 1.0, rel=1e-3)
+        # window is symmetric around 1 to leading order. The endpoints sit
+        # within 6e-15 of 1, where doubles are spaced 2.2e-16 apart, so each
+        # offset is known only to about one spacing.
+        assert (1.0 - chi_lo) == pytest.approx(chi_hi - 1.0, rel=0, abs=_ENDPOINT_RESOLUTION)
 
     def test_ligo_window_size_matches_2x_cap(self):
         """Width of GW170817-compatible χ window ≈ 2·cap."""
         cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
         chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
-        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=1e-3)
+        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=0, abs=_ENDPOINT_RESOLUTION)
 
 
 # =====================================================================
@@ -258,13 +266,13 @@ class TestDispersionCorrection:
         d1 = dispersion_correction_from_GammaH(omega, gamma1)
         d2 = dispersion_correction_from_GammaH(omega, gamma2)
         d_sum = dispersion_correction_from_GammaH(omega, gamma1 + gamma2)
-        assert d_sum == pytest.approx(d1 + d2, rel=1e-15)
+        assert d_sum == pytest.approx(d1 + d2, rel=1e-15, abs=0)
 
     def test_dispersion_at_default_gamma(self):
         omega = GW_PARAMS["GW170817_PEAK_FREQ_HZ"]
         result = leading_dispersion_correction(omega)
         # Default γ_H is 1e-30 placeholder, ω=100 Hz → δ = 1e-28
-        assert result == pytest.approx(1e-30 * 100.0, rel=1e-15)
+        assert result == pytest.approx(1e-30 * 100.0, rel=1e-15, abs=0)
 
     def test_dispersion_grid_shape(self):
         freqs, corrections = dispersion_correction_grid()
@@ -324,7 +332,7 @@ class TestVestigialModeIsGravitonBundle:
         cap = GW_PARAMS["C_GW_TWO_SIDED_CAP"]
         chi_lo, chi_hi = chi_vest_window_compatible_with_ligo(cap)
         # (1+tol)^2 - (1-tol)^2 = 4·tol
-        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=1e-9)
+        assert (chi_hi - chi_lo) == pytest.approx(4.0 * cap, rel=0, abs=_ENDPOINT_RESOLUTION)
 
 
 # =====================================================================
@@ -398,7 +406,7 @@ class TestStrengtheningPass:
         # Boundary: γ at threshold passes
         gamma_at_threshold = threshold
         result_at = dispersion_correction_from_GammaH(omega, gamma_at_threshold)
-        assert abs(result_at) == pytest.approx(tol, rel=1e-12)
+        assert abs(result_at) == pytest.approx(tol, rel=1e-12, abs=0)
 
         # Just below: passes
         gamma_below = 0.5 * threshold

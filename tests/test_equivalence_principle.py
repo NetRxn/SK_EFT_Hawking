@@ -144,7 +144,7 @@ class TestCrossMechanismTension:
 class TestNumericalConstants:
     def test_microscope_bound_published_value(self):
         # Touboul et al., PRL 119, 231101 (2017): η < 1e-15.
-        assert MICROSCOPE_BOUND == pytest.approx(1e-15)
+        assert MICROSCOPE_BOUND == pytest.approx(1e-15, rel=1e-6, abs=0)
 
     def test_step_target_below_microscope(self):
         # STEP-class satellite mission must improve on MICROSCOPE.

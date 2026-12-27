@@ -227,12 +227,12 @@ class TestWave2bDecouplingHelpers:
         # Paper 21 §6: dim-5 LNV suppression ≈ 8e-13 at E = M_W = 80 GeV,
         # Λ_ADW = 10^14 GeV
         result = majorana_decoupling_suppression(80.0, 1.0e14, k=1)
-        assert result == pytest.approx(8.0e-13, rel=1e-6)
+        assert result == pytest.approx(8.0e-13, rel=1e-6, abs=0)
 
     def test_dim6_suppression_at_ew_scale(self):
         # Paper 21 §6: dim-6 generic suppression ≈ 6e-25 at the same point
         result = majorana_decoupling_suppression(80.0, 1.0e14, k=2)
-        assert result == pytest.approx(6.4e-25, rel=1e-6)
+        assert result == pytest.approx(6.4e-25, rel=1e-6, abs=0)
 
     def test_dim6_tighter_than_dim5_in_decoupling_regime(self):
         # Lean theorem: dim6_tighter_than_dim5_in_decoupling_regime

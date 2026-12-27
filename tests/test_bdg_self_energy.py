@@ -627,7 +627,7 @@ def test_envelope_borel_transform_bound_decays_super_geometrically() -> None:
     """
     bound_at_10 = envelope_borel_transform_bound(KIN_DISP_ENVELOPE, n=10)
     expected = (0.25**10) / math.factorial(10)
-    assert bound_at_10 == pytest.approx(expected, rel=1e-12)
+    assert bound_at_10 == pytest.approx(expected, rel=1e-12, abs=0)
     # Decay is super-geometric: ratio of consecutive bounds → 0
     bound_n10 = envelope_borel_transform_bound(KIN_DISP_ENVELOPE, n=10)
     bound_n11 = envelope_borel_transform_bound(KIN_DISP_ENVELOPE, n=11)
