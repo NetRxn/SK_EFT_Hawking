@@ -4,7 +4,10 @@ import SKEFTHawking.QuantumNetwork.NamedChannels
 
 /-! The six Pauli effects at the qubit state with weights `16/25` and `9/25`. The effects
 are thirds of the projectors onto the two signs of each Pauli matrix; they are positive,
-sum to the identity, have nonzero weight in the state and span all observables. For unital
+sum to the identity, have nonzero weight in the state and span all observables. The
+projectors of the two signs of one Pauli matrix are orthogonal and sum to the identity;
+the dephasing map sends the `X` and `Y` projectors to half the identity and fixes the `Z`
+projectors. For unital
 gaps the history effects of their measure-and-prepare instrument reversed at the state
 span all observables at every depth, so the reconstructed history space has dimension four
 after a reset and dephasing map with nonzero scalars and dimension one after a full reset.
@@ -72,6 +75,64 @@ theorem pauliEffect_posSemidef (k : Fin 6) : (pauliEffect k).PosSemidef := by
       ring
   rw [h]
   exact (Matrix.posSemidef_conjTranspose_mul_self _).smul (by norm_num)
+
+/-- The six projectors have trace one. -/
+theorem pauliProjector_trace (k : Fin 6) : (pauliProjector k).trace = 1 := by
+  fin_cases k <;> simp [pauliProjector, pauliX, pauliY, pauliZ, Matrix.trace_fin_two]
+
+/-- The six projectors are positive semidefinite. -/
+theorem pauliProjector_posSemidef (k : Fin 6) : (pauliProjector k).PosSemidef := by
+  have h : pauliProjector k = (3 : ℂ) • pauliEffect k := by
+    rw [pauliEffect, smul_smul]
+    norm_num
+  rw [h]
+  exact (pauliEffect_posSemidef k).smul (by norm_num)
+
+/-- The outcome of the opposite sign of the same Pauli matrix. -/
+def pauliOpposite : Fin 6 → Fin 6 := ![1, 0, 3, 2, 5, 4]
+
+/-- The opposite of the opposite outcome is the outcome. -/
+theorem pauliOpposite_pauliOpposite (k : Fin 6) : pauliOpposite (pauliOpposite k) = k := by
+  fin_cases k <;> rfl
+
+/-- An outcome is one of the four `X` and `Y` outcomes, which have index below four,
+exactly when the opposite outcome is. -/
+theorem pauliOpposite_lt_four (k : Fin 6) : (pauliOpposite k).val < 4 ↔ k.val < 4 := by
+  fin_cases k <;> simp [pauliOpposite]
+
+/-- The projectors of opposite outcomes are orthogonal. -/
+theorem pauliProjector_opposite_mul (k : Fin 6) :
+    pauliProjector (pauliOpposite k) * pauliProjector k = 0 := by
+  fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [pauliOpposite, pauliProjector, pauliX, pauliY, pauliZ, Matrix.mul_apply,
+      Fin.sum_univ_two] <;>
+    ring_nf <;> simp [Complex.I_sq]
+
+/-- The projectors of opposite outcomes sum to the identity. -/
+theorem pauliProjector_add_opposite (k : Fin 6) :
+    pauliProjector k + pauliProjector (pauliOpposite k) = 1 := by
+  fin_cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp [pauliOpposite, pauliProjector, pauliX, pauliY, pauliZ] <;> ring
+
+/-- The dephasing map of the qubit sends the projectors of the four `X` and `Y` outcomes,
+which have index below four, to half the identity. -/
+theorem qubitDephasing_pauliProjector_of_lt {k : Fin 6} (hk : k.val < 4) :
+    qubitDephasing.D (pauliProjector k) = (1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  change diagonalPart (pauliProjector k) = _
+  rw [diagonalPart_apply]
+  fin_cases k <;> first
+    | exact absurd hk (by decide)
+    | (ext i j; fin_cases i <;> fin_cases j <;> simp [pauliProjector, pauliX, pauliY, pauliZ])
+
+/-- The dephasing map of the qubit fixes the projectors of the two `Z` outcomes, which
+have index four and five. -/
+theorem qubitDephasing_pauliProjector_of_le {k : Fin 6} (hk : 4 ≤ k.val) :
+    qubitDephasing.D (pauliProjector k) = pauliProjector k := by
+  change diagonalPart (pauliProjector k) = _
+  rw [diagonalPart_apply]
+  fin_cases k <;> first
+    | exact absurd hk (by decide)
+    | (ext i j; fin_cases i <;> fin_cases j <;> simp [pauliProjector, pauliX, pauliY, pauliZ])
 
 /-- The weights of the six effects in the state. -/
 theorem pauliEffect_weight (k : Fin 6) :

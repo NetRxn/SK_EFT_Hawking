@@ -2,15 +2,15 @@
 
 > **Auto-generated** by `scripts/atlas_heatmap.py` from `atlas_view.build_atlas()` — a VIEW over `lean_deps.json` ∪ `HYPOTHESIS_REGISTRY`. Do not hand-edit; regenerate with `uv run python scripts/atlas_heatmap.py --write`.
 
-_Source: 30184 theorem nodes, 49 tracked open assumptions, 73 IMPLIES edges._
+_Source: 30409 theorem nodes, 48 tracked open assumptions, 72 IMPLIES edges._
 
 ## Landscape
 
 | | count |
 |---|---:|
-| ✅ TRUE (proved) | 29633 |
-| ⛔ OBSTRUCTION (no-go) | 551 |
-| ❓ open (tracked assumptions) | 49 |
+| ✅ TRUE (proved) | 29796 |
+| ⛔ OBSTRUCTION (no-go) | 613 |
+| ❓ open (tracked assumptions) | 48 |
 | ★ apex (headline open targets) | 1 |
 
 ## Open frontier by track ("separate areas")
@@ -20,7 +20,7 @@ Each open assumption belongs to a TRACK (`tier`); `gating` is the Σ of how many
 | track | open | gating (Σ impact) | apex |
 |---|---:|---:|---:|
 | `discharge_future` | 15 | 12 |  |
-| `external_boundary` | 15 | 24 |  |
+| `external_boundary` | 14 | 23 |  |
 | `headline` | 1 | 0 | 1 |
 | `local` | 6 | 0 |  |
 
@@ -44,11 +44,11 @@ Each open assumption belongs to a TRACK (`tier`); `gating` is the Σ of how many
 | 2 | `hyp:H_KLRS_SM_Crossover` | external_boundary | hard | STATED |
 | 2 | `hyp:H_ScalarChannelIsTetradBifurcationOutput` | discharge_future | hard | PLANNED |
 | 2 | `hyp:modular_invariance_framing` | external_boundary | hard | STATED |
-| 1 | `hyp:H_LatticeEndpoint` | external_boundary | hard | STATED |
 | 1 | `hyp:abp_splitting_degree4_spin_bordism` | discharge_future | very_hard | PLANNED |
 | 1 | `hyp:c_minus_equals_8Nf` | external_boundary | algebraic | STATED |
 | 0 | `hyp:H_BilocalPointlikeLimit` | local | hard | STATED |
 | 0 | `hyp:H_CFZ2_sq_a` | local | hard | STATED |
 | 0 | `hyp:H_CFZ2_sq_e` | local | hard | STATED |
 | 0 | `hyp:H_CasiniHuerta_Bound_Valid` | external_boundary | hard | STATED |
+| 0 | `hyp:H_DESICompatibility` | discharge_future | hard | PLANNED |
 
