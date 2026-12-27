@@ -8,7 +8,7 @@ torsion observational bounds:
 - ``TORSION_BOUND_HUGHES_DREVER_GEV = 1×10⁻²⁹ GeV`` (PRD 64, 084014 (2001))
 
 At the natural microscopic point ``(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)``
-the prediction sits ~83 orders of magnitude below Kostelecky — i.e.
+the prediction sits ~46 orders of magnitude below Kostelecky — i.e.
 trivially satisfied at all natural parameter points.
 
 Lean: ``EinsteinCartanExtension.torsionBoundKostelecky``,

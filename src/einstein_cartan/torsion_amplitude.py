@@ -4,8 +4,10 @@ The Hehl-style algebraic Cartan torsion equation ``T = G_N · S`` gives
 the scalar-amplitude Wave 6 prediction
 
     |T_EC|(Λ_UV, N_f, α_EC, n_spin)
-        = α_EC · 12π/(N_f · Λ_UV²) · n_spin
-        = G_N^emerg(Λ_UV, N_f, α_EC) · n_spin.
+        = α_EC · 6π/(N_f · Λ_UV²) · n_spin
+        = G_N^emerg(Λ_UV, N_f, α_EC/2) · n_spin,
+
+with ``N_f`` a count of Dirac fields.
 
 This module wraps ``src.core.formulas.torsion_amplitude_ec`` in a
 ``TorsionPrediction`` dataclass and exposes parameter-grid scans for

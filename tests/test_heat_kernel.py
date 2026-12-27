@@ -3,7 +3,8 @@
 Mirrors ``lean/SKEFTHawking/HeatKernelExpansion.lean``. Validates:
 - closed-form a_0 / a_2 / a_4 coefficients (Christensen-Duff)
 - Decision Gate E.2: a_2 calibration to Phase 6a.1 G_N_sakharov (exact
-  at α_ADW = 1)
+  at α_ADW = 1/2 for one numerical count; a Dirac field is two
+  two-component fields)
 - positivity / sign structure
 - linearity in N_f
 - Gauss-Bonnet local-algebra identity
@@ -40,6 +41,20 @@ from src.heat_kernel.a2_computation import G_N_linearized_at_alpha, planck_ancho
 FOUR_PI_SQ = (4.0 * math.pi) ** 2
 
 
+
+def _approx(expected, rel=None, abs=None, **kw):
+    """``pytest.approx`` with no absolute tolerance for a nonzero scalar.
+
+    The default absolute tolerance is 1e-12, which makes any two values of
+    order 1e-30 compare equal; the Newton constants here are that small.
+    """
+    if abs is None and isinstance(expected, (int, float)) and expected != 0:
+        abs = 0.0
+        if rel is None:
+            rel = 1e-9
+    return pytest.approx(expected, rel=rel, abs=abs, **kw)
+
+
 # ════════════════════════════════════════════════════════════════════
 # §1: Leading coefficient a_0
 # ════════════════════════════════════════════════════════════════════
@@ -49,7 +64,7 @@ class TestA0:
     def test_a0_closed_form(self):
         """Lean: a0_dirac (definition)."""
         for N_f in [1.0, 4.0, 15.0, 45.0]:
-            assert seeley_dewitt_a0(N_f) == pytest.approx(
+            assert seeley_dewitt_a0(N_f) == _approx(
                 4 * N_f / FOUR_PI_SQ
             )
 
@@ -63,11 +78,11 @@ class TestA0:
         a0_3 = seeley_dewitt_a0(3.0)
         a0_15 = seeley_dewitt_a0(15.0)
         # 15 = 5 * 3
-        assert a0_15 == pytest.approx(5.0 * a0_3)
+        assert a0_15 == _approx(5.0 * a0_3)
 
     def test_a0_at_unit_species(self):
         """a_0(1) = 4/(4π)² = 1/(4π²)."""
-        assert seeley_dewitt_a0(1.0) == pytest.approx(1.0 / (4.0 * math.pi**2))
+        assert seeley_dewitt_a0(1.0) == _approx(1.0 / (4.0 * math.pi**2))
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -82,7 +97,7 @@ class TestA2:
             # Vassilevich Eq. (4.27) with tr_V 𝟙 = 4 N_f, E = -R/4:
             # (1/6)(4 N_f)(-1/2) = -N_f/3.  (Was -N_f/12 — the untraced
             # value — before the 2026-08-15 correction.)
-            assert seeley_dewitt_a2_R_coefficient(N_f) == pytest.approx(
+            assert seeley_dewitt_a2_R_coefficient(N_f) == _approx(
                 -N_f / (3.0 * FOUR_PI_SQ)
             )
 
@@ -106,7 +121,7 @@ class TestG_N_Calibration:
     def test_G_N_closed_form(self):
         """Lean: G_N_from_a2 (definition)."""
         Lambda, N_f = 1e16, 15
-        assert G_N_from_seeley_dewitt(Lambda, N_f) == pytest.approx(
+        assert G_N_from_seeley_dewitt(Lambda, N_f) == _approx(
             6 * math.pi / (N_f * Lambda**2)
         )
 
@@ -132,7 +147,7 @@ class TestG_N_Calibration:
         for Lambda in [1e10, 1e16]:
             for N_f in [1, 15]:
                 assert a2_calibration_relative_error(
-                    Lambda, N_f, 1.0) == pytest.approx(0.5, rel=1e-12)
+                    Lambda, N_f, 1.0) == _approx(0.5, rel=1e-12)
 
     def test_calibration_fails_at_alpha_far_from_half(self):
         """Lean: a2_matches_GNemerg_iff_alpha_ADW_half (→ direction).
@@ -148,7 +163,7 @@ class TestG_N_Calibration:
     def test_calibration_boundary_at_tolerance(self):
         """At α_ADW = 1, rel err = 0.5 exactly = tolerance (≤ → True)."""
         rel_err = a2_calibration_relative_error(1e16, 15, 1.0)
-        assert rel_err == pytest.approx(0.5, rel=1e-12)
+        assert rel_err == _approx(0.5, rel=1e-12)
         assert a2_calibration_passes(1e16, 15, 1.0)
 
     def test_explicit_tolerance_override(self):
@@ -223,7 +238,7 @@ class TestA4Basis:
         """a_4 Riemann² coefficient = -42/(12·180) · N_f / (4π)²."""
         for N_f in [1.0, 15.0]:
             expected = N_f * (-42.0 / (12.0 * 180.0)) / FOUR_PI_SQ
-            assert seeley_dewitt_a4_basis(N_f)["Riemann_sq"] == pytest.approx(expected)
+            assert seeley_dewitt_a4_basis(N_f)["Riemann_sq"] == _approx(expected)
 
     def test_a4_reproduces_dirac_weyl_anomaly_coefficients(self):
         """Lean: HigherCurvatureStructure.a4_density_eq_dirac_weyl_anomaly_form.
@@ -271,14 +286,14 @@ class TestGaussBonnet:
         for N_f in [1.0, 15.0, 45.0]:
             gb = gauss_bonnet_combination(N_f)
             expected = N_f * (180.0 / (12.0 * 180.0)) / FOUR_PI_SQ
-            assert gb == pytest.approx(expected, rel=1e-12)
+            assert gb == _approx(expected, rel=1e-12)
 
     def test_gauss_bonnet_simplified_form(self):
         """The combination = +N_f / (12 (4π)²)."""
         for N_f in [1.0, 15.0]:
             gb = gauss_bonnet_combination(N_f)
             simplified = N_f / (12.0 * FOUR_PI_SQ)
-            assert gb == pytest.approx(simplified, rel=1e-12)
+            assert gb == _approx(simplified, rel=1e-12)
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -288,17 +303,20 @@ class TestGaussBonnet:
 
 class TestQuantitativeAnchors:
     def test_GUT_anchor_value(self):
-        """Lean: G_N_from_a2_at_GUT_anchor."""
-        # G_N(GUT, 15) = 12π/(15·10³²)
+        """Lean: G_N_from_a2_at_GUT_inverse."""
+        # G_N(GUT, 15) = 6π/(15·10³²) for a nominal count of 15 Dirac fields
         Lambda, N_f = 1e16, 15
-        assert G_N_from_seeley_dewitt(Lambda, N_f) == pytest.approx(
-            12.0 * math.pi / (N_f * Lambda**2), rel=1e-12
+        assert G_N_from_seeley_dewitt(Lambda, N_f) == _approx(
+            6.0 * math.pi / (N_f * Lambda**2), rel=1e-12
+        )
+        assert 1.0 / G_N_from_seeley_dewitt(Lambda, N_f) == _approx(
+            15.0 * Lambda**2 / (6.0 * math.pi), rel=1e-12
         )
 
     def test_GUT_inverse_below_planck_squared(self):
         """Lean: G_N_from_a2_inverse_at_GUT_below_planck_squared.
 
-        1/G_N(GUT, 15) = 15·10³²/(12π) ≈ 3.98e31.
+        1/G_N(GUT, 15) = 15·10³²/(6π) ≈ 7.96e31.
         Should be (much) smaller than 10³⁸ = M_Pl_anchor².
         """
         Lambda, N_f = 1e16, 15
@@ -331,7 +349,7 @@ class TestConstantsConsistency:
 
     def test_a2_R_coef_is_neg_one_third(self):
         """Traced Vassilevich Eq. (4.27) value; was -1/12 (untraced)."""
-        assert HEAT_KERNEL_PARAMS["A2_DIRAC_R_COEF"] == pytest.approx(-1.0 / 3.0)
+        assert HEAT_KERNEL_PARAMS["A2_DIRAC_R_COEF"] == _approx(-1.0 / 3.0)
 
     def test_a2_carries_the_same_fibre_trace_as_a0(self):
         """Lean: a2_R_coefficient_eq_gilkey_trace.
@@ -342,19 +360,19 @@ class TestConstantsConsistency:
         alone — so the pair cannot drift apart again.
         """
         for N_f in [1.0, 15.0, 27.0]:
-            assert seeley_dewitt_a2_R_coefficient(N_f) == pytest.approx(
+            assert seeley_dewitt_a2_R_coefficient(N_f) == _approx(
                 (1.0 / 6.0) * (6.0 * (-0.25) + 1.0) * seeley_dewitt_a0(N_f),
                 rel=1e-12,
             )
 
     def test_four_pi_sq_consistency(self):
-        assert HEAT_KERNEL_PARAMS["FOUR_PI_SQ"] == pytest.approx(FOUR_PI_SQ)
+        assert HEAT_KERNEL_PARAMS["FOUR_PI_SQ"] == _approx(FOUR_PI_SQ)
 
     def test_eh_prefactor_consistency(self):
         """6 · (4π)² appears in `1/(16π G_N) = N_f Λ² / (6 (4π)²)` for
         N_f Dirac fields: the traced a_2 with the one half of the squared
         Dirac operator."""
-        assert HEAT_KERNEL_PARAMS["EH_PREFACTOR_SIX_FOUR_PI_SQ"] == pytest.approx(
+        assert HEAT_KERNEL_PARAMS["EH_PREFACTOR_SIX_FOUR_PI_SQ"] == _approx(
             6.0 * FOUR_PI_SQ
         )
         assert (
@@ -367,10 +385,10 @@ class TestConstantsConsistency:
         Fails for a 3π or a 12π Dirac value."""
         from src.core.formulas import G_N_sakharov
         for Lambda, N in [(1e16, 15.0), (1e19, 24.0), (3.0, 1.0)]:
-            assert G_N_from_seeley_dewitt(Lambda, N) == pytest.approx(
+            assert G_N_from_seeley_dewitt(Lambda, N) == _approx(
                 G_N_sakharov(Lambda, 2.0 * N), rel=1e-14
             )
-            assert G_N_from_seeley_dewitt(Lambda, N) == pytest.approx(
+            assert G_N_from_seeley_dewitt(Lambda, N) == _approx(
                 0.5 * G_N_sakharov(Lambda, N), rel=1e-14
             )
 
@@ -381,7 +399,7 @@ class TestConstantsConsistency:
         for Lambda, N in [(1e16, 15.0), (2.0, 3.0)]:
             lhs = 1.0 / (16.0 * math.pi * G_N_from_seeley_dewitt(Lambda, N))
             rhs = -0.5 * Lambda ** 2 * seeley_dewitt_a2_R_coefficient(N)
-            assert lhs == pytest.approx(rhs, rel=1e-13)
+            assert lhs == _approx(rhs, rel=1e-13)
 
     def test_factor_two_count_error_is_detectable(self):
         """The default ±50% band admits α_ADW = 1 at its edge, so it cannot
@@ -404,7 +422,7 @@ class TestConstantsConsistency:
 
     def test_four_pi_sq_inv_helper(self):
         """coefficient_overall_factor = 1/(4π)²."""
-        assert coefficient_overall_factor() == pytest.approx(1.0 / FOUR_PI_SQ)
+        assert coefficient_overall_factor() == _approx(1.0 / FOUR_PI_SQ)
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -413,15 +431,17 @@ class TestConstantsConsistency:
 
 
 class TestLinearizedSideParity:
-    def test_G_N_linearized_at_alpha_one_equals_heat_kernel(self):
-        """At α=1, the linearized formula matches the heat-kernel form."""
+    def test_G_N_linearized_matches_heat_kernel_at_half_alpha(self):
+        """At one numerical count the two-component form matches the Dirac
+        heat-kernel value at α = 1/2, and is twice it at α = 1."""
         Lambda, N_f = 1e16, 15
-        assert G_N_linearized_at_alpha(Lambda, N_f, 1.0) == pytest.approx(
-            G_N_from_seeley_dewitt(Lambda, N_f)
-        )
+        hk = G_N_from_seeley_dewitt(Lambda, N_f)
+        assert G_N_linearized_at_alpha(Lambda, N_f, 0.5) == _approx(hk, rel=1e-12)
+        assert G_N_linearized_at_alpha(Lambda, N_f, 1.0) == _approx(2.0 * hk, rel=1e-12)
+        assert G_N_linearized_at_alpha(Lambda, 2 * N_f, 1.0) == _approx(hk, rel=1e-12)
 
     def test_G_N_linearized_scales_with_alpha(self):
         """G_N_emerg = α · G_N_sakharov; linear in α."""
         Lambda, N_f = 1e16, 15
         base = G_N_linearized_at_alpha(Lambda, N_f, 1.0)
-        assert G_N_linearized_at_alpha(Lambda, N_f, 2.5) == pytest.approx(2.5 * base)
+        assert G_N_linearized_at_alpha(Lambda, N_f, 2.5) == _approx(2.5 * base)

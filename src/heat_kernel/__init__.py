@@ -14,7 +14,8 @@ provides higher-level evaluators / cross-check routines:
 
 The Decision Gate E.2 calibration anchor:
 
-  G_N^Sakharov = 12 π / (N_f Λ²) at α_ADW = 1
+  G_N = 6 π / (N_f Λ²) for N_f Dirac fields
+      = G_N^Sakharov(Λ, 2 N_f), the two-component form 12 π / (N Λ²)
   ⇕  (heat-kernel a_2 integration matches linearized 6a.1)
   ⇒ ADW mean-field gravity emergence is self-consistent.
 """

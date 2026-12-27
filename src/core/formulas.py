@@ -9305,9 +9305,9 @@ def seeley_dewitt_a2_R_coefficient(N_f):
     ``inv_G_N_from_a2_eq_half_cutoff_sq_a2``).
     The minus sign is the spin-1/2 Lichnerowicz convention.
 
-    ⚠️ Corrected 2026-08-15: this returned ``-N_f/(12 (4π)²)``, the
-    value obtained when the fibre trace is omitted while ``a_0`` takes
-    it.  Lean ``a2_R_coefficient_eq_gilkey_trace`` now binds the two.
+    Omitting the fibre trace gives ``-N_f/(12 (4π)²)``, which is not the
+    coefficient of the operator whose ``a_0`` carries ``4 N_f``.  Lean
+    ``a2_R_coefficient_eq_gilkey_trace`` binds the two.
 
     Lean: HeatKernelExpansion.a2_R_coefficient, a2_R_coefficient_neg,
           a2_R_coefficient_eq_gilkey_trace

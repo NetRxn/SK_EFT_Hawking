@@ -2401,8 +2401,8 @@ PARAMETER_PROVENANCE = {
         'source': 'Sakharov-Adler one-loop calculation (Adler RMP 54, 729 (1982) Eq. 3.3)',
         'detail': 'The numerical coefficient 12π ≈ 37.699 in G_N = 12π / (N_f Λ²) is the '
                   'one-loop induced-gravity result for N_f two-component fermions or real scalars '
-                  'with a proper-time cutoff Λ (N Dirac fields give 6π/(N Λ²)). It comes from the loop-momentum integral '
-                  '∫ d⁴k / (2π)⁴ · 1/(k² + m²)² evaluated at hard cutoff.',
+                  'with a proper-time cutoff Λ (N Dirac fields give 6π/(N Λ²)). It is the Λ² coefficient of the curvature term of '
+                  'the proper-time regulated one-loop effective action.',
         'doi': '10.1103/RevModPhys.54.729',
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Numerical value matches direct evaluation 12π = 37.6991... and '

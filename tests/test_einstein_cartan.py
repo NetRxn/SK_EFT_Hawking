@@ -48,6 +48,20 @@ ALPHA_CAL = 1.0
 # ────────────────────────────────────────────────────────────────────
 
 
+
+def _approx(expected, rel=None, abs=None, **kw):
+    """``pytest.approx`` with no absolute tolerance for a nonzero scalar.
+
+    The default absolute tolerance is 1e-12, which makes any two values of
+    order 1e-30 compare equal; the Newton constants here are that small.
+    """
+    if abs is None and isinstance(expected, (int, float)) and expected != 0:
+        abs = 0.0
+        if rel is None:
+            rel = 1e-9
+    return pytest.approx(expected, rel=rel, abs=abs, **kw)
+
+
 class TestTorsionAmplitudeClosedForm:
     """Closed-form ``torsion_amplitude_ec`` matches Lean's
     ``α_EC · G_N_from_a2 · n_spin`` definition."""

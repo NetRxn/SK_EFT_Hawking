@@ -6531,12 +6531,12 @@ HEAT_KERNEL_PARAMS = {
     # (1/2) ln det D².  The prefactor is 6 (4π)².  GRAV_PARAMS.
     # SAKHAROV_COEFFICIENT = 12π is the two-component form.
     'EH_PREFACTOR_SIX_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
-    # Earlier key for the same number, read by the Phase 6e.1 notebook.
+    # Same number under the key the Phase 6e.1 notebook reads.
     'EH_PREFACTOR_TWELVE_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
     # ── Mean-field validity band on a_2 vs G_N^emerg (correctness-push) ─
     # Decision Gate E.2: the Dirac value matches G_N_sakharov evaluated
-    # at the same count exactly at α_ADW = 1/2; the "natural-parameter
-    # band" matches within ±50% (matches GRAV_PARAMS.G_N_MATCH_TOLERANCE).
+    # at the same count exactly at α_ADW = 1/2; the ±50% tolerance
+    # (GRAV_PARAMS.G_N_MATCH_TOLERANCE) is the band α_ADW ∈ [1/3, 1].
     'A2_GN_MATCH_ALPHA_ADW': 0.5,
     'A2_GN_MATCH_TOLERANCE': 0.5,
     # ── Gauss-Bonnet sanity coefficient ───────────────────────────────
@@ -6730,8 +6730,9 @@ DIFF_INVARIANCE_PARAMS = {
 NONLINEAR_EFE_PARAMS = {
     # ── α_ADW calibration band ───────────────────────────────────────
     # Per LinearizedEFE.G_N_emerg: G_N_emerg = α_ADW · G_N_sakharov.
-    # Decision Gate E.2 anchored α_ADW = 1 as the Sakharov-Adler
-    # baseline (heat-kernel a_2 ↔ G_N_emerg agreement). Wave 4
+    # α_ADW = 1 is the Sakharov-Adler baseline: G_N_emerg equals the
+    # two-component form, which is the heat-kernel a_2 value for half
+    # as many Dirac fields (Decision Gate E.2). Wave 4
     # observable signatures vanish at α_ADW = 1 by construction;
     # the natural-parameter band is [0.1, 10] (covers SM N_f).
     'ALPHA_ADW_CALIBRATED': 1.0,

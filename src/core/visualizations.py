@@ -10231,9 +10231,8 @@ def fig_a2_vs_linearized_G_N():
     function of α_ADW over [0.05, 5.0] for the GUT-anchor parameters
     (Λ_UV, N_f) = (10¹⁶ GeV, 15). Exact zero at α_ADW = 1/2 (the Dirac
     value against the two-component form at one count); ±50 % tolerance
-    band shaded; the natural-parameter
-    band α_ADW ∈ [0.5, 1.5] (per `GRAV_PARAMS.G_N_MATCH_TOLERANCE`)
-    sits inside the green pass region.
+    band shaded (per `GRAV_PARAMS.G_N_MATCH_TOLERANCE`). The relative
+    error is |1/(2 α_ADW) − 1|, so the pass region is α_ADW ∈ [1/3, 1].
 
     Right panel: log-log plot of G_N(Λ_UV) at fixed N_f = 15 over the
     GRAV_PARAMS Λ_UV range [10¹⁰, 10¹⁹] GeV, with horizontal line at

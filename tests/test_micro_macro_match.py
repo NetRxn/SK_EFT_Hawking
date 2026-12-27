@@ -41,6 +41,20 @@ LAMBDA_OBS = MICRO_MACRO_PARAMS["LAMBDA_OBSERVED_GEV4"]
 RESOLUTION_LOCUS = MICRO_MACRO_PARAMS["LAMBDA_UV_RESOLUTION_LOCUS_DIAGNOSTIC_GEV"]
 
 
+
+def _approx(expected, rel=None, abs=None, **kw):
+    """``pytest.approx`` with no absolute tolerance for a nonzero scalar.
+
+    The default absolute tolerance is 1e-12, which makes any two values of
+    order 1e-30 compare equal; the Newton constants here are that small.
+    """
+    if abs is None and isinstance(expected, (int, float)) and expected != 0:
+        abs = 0.0
+        if rel is None:
+            rel = 1e-9
+    return pytest.approx(expected, rel=rel, abs=abs, **kw)
+
+
 # ════════════════════════════════════════════════════════════════════
 # Λ^emerg correctness + structural identities
 # ════════════════════════════════════════════════════════════════════
@@ -51,7 +65,7 @@ class TestLambdaEmergMicroscopic:
 
     def test_closed_form(self):
         # Λ^emerg = a_0(N_f) · Λ_UV^4
-        assert lambda_emerg_microscopic(2.0, 4.0) == pytest.approx(
+        assert lambda_emerg_microscopic(2.0, 4.0) == _approx(
             seeley_dewitt_a0(4.0) * 2.0 ** 4
         )
 
@@ -77,11 +91,11 @@ class TestLambdaEmergMicroscopic:
         ratio = lambda_emerg_microscopic(4.0, N_F_SM) / lambda_emerg_microscopic(
             1.0, N_F_SM
         )
-        assert ratio == pytest.approx(256.0)
+        assert ratio == _approx(256.0)
 
     def test_doubling_N_f_doubles_lambda_emerg(self):
         # Λ^emerg ∝ N_f (via a_0)
-        assert lambda_emerg_microscopic(M_PL, 2.0) == pytest.approx(
+        assert lambda_emerg_microscopic(M_PL, 2.0) == _approx(
             2.0 * lambda_emerg_microscopic(M_PL, 1.0), rel=1e-12
         )
 
@@ -141,7 +155,7 @@ class TestGnMicroscopic:
     def test_g_n_at_alpha_one_matches_baseline(self):
         # Lean: gNMicroscopic_eq_G_N_emerg_at_half_alpha
         baseline = G_N_from_seeley_dewitt(M_PL, N_F_SM)
-        assert g_n_microscopic(M_PL, N_F_SM, 1.0) == pytest.approx(
+        assert g_n_microscopic(M_PL, N_F_SM, 1.0) == _approx(
             baseline, rel=1e-12
         )
 
@@ -149,7 +163,7 @@ class TestGnMicroscopic:
         # gNMicroscopic Λ N_f α = α · G_N_from_a2
         baseline = G_N_from_seeley_dewitt(M_PL, N_F_SM)
         for a in [0.5, 1.0, 2.0, 10.0]:
-            assert g_n_microscopic(M_PL, N_F_SM, a) == pytest.approx(
+            assert g_n_microscopic(M_PL, N_F_SM, a) == _approx(
                 a * baseline, rel=1e-12
             )
 
@@ -163,7 +177,7 @@ class TestGnMicroscopic:
         for a in [0.1, 0.5, 0.99, 1.01, 2.0, 10.0]:
             expected = (a - 1.0) * baseline
             actual = microscopic_macroscopic_match_residual(M_PL, N_F_SM, a)
-            assert actual == pytest.approx(expected, rel=1e-12, abs=1e-50)
+            assert actual == _approx(expected, rel=1e-12, abs=1e-50)
 
     def test_match_residual_zero_iff_alpha_unity(self):
         # Lean: matchResidual_eq_zero_iff_alpha_unity
@@ -201,15 +215,15 @@ class TestHigherCurvatureStelle:
         for N in [1.0, 4.0, N_F_SM, 100.0]:
             a, b, g = higher_curvature_microscopic_stelle(N)
             expected = -(7.0 * N / 360.0) / (4.0 * math.pi) ** 2
-            assert (a + b + g) == pytest.approx(expected, rel=1e-12)
+            assert (a + b + g) == _approx(expected, rel=1e-12)
 
     def test_stelle_linearity_in_N_f(self):
         # All three coefficients are linear in N_f
         a4, b4, g4 = higher_curvature_microscopic_stelle(4.0)
         a8, b8, g8 = higher_curvature_microscopic_stelle(8.0)
-        assert a8 == pytest.approx(2.0 * a4, rel=1e-12)
-        assert b8 == pytest.approx(2.0 * b4, rel=1e-12)
-        assert g8 == pytest.approx(2.0 * g4, rel=1e-12)
+        assert a8 == _approx(2.0 * a4, rel=1e-12)
+        assert b8 == _approx(2.0 * b4, rel=1e-12)
+        assert g8 == _approx(2.0 * g4, rel=1e-12)
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -261,7 +275,7 @@ class TestLambdaEmergPredictionDataClass:
         assert p.N_f == float(N_F_SM)
         assert p.lambda_emerg_GeV4 > 0.0
         assert p.ratio_to_observed > 0.0
-        assert p.log10_ratio == pytest.approx(math.log10(p.ratio_to_observed))
+        assert p.log10_ratio == _approx(math.log10(p.ratio_to_observed))
         assert p.verdict == MICRO_MACRO_PARAMS["DG_E4_VERDICT_REPRODUCED"]
 
     def test_zero_lambda_uv_returns_intermediate(self):
@@ -368,7 +382,7 @@ class TestLeanBridge:
     def test_lambda_observed_matches_lean_constant(self):
         # Lean: lambdaObservedGeV4 := 26 / 10^48
         expected = 26.0 / 10.0 ** 48
-        assert LAMBDA_OBS == pytest.approx(expected, rel=1e-6)
+        assert LAMBDA_OBS == _approx(expected, rel=1e-6)
 
     def test_planck_anchor_matches_lean_constant(self):
         # Lean: planckMassGeV := 12 * 10^18  (conservative under-estimate)

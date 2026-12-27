@@ -131,8 +131,8 @@ Vanishes iff `α_ADW = 1` (under positive `(Λ_UV, N_f)`); this is the
 Wave 5 expression of Decision Gate E.2 (the Wave 1 closure
 `a2_matches_GNemerg_iff_alpha_ADW_half` re-expressed at the
 microscopic-coefficient level).  Both sides of this residual are
-heat-kernel quantities and moved together under the 2026-08-15 trace
-correction, so its `α_ADW = 1` locus is unchanged. -/
+heat-kernel quantities at one count, so its locus is `α_ADW = 1`
+whatever the value of the induced constant. -/
 def matchResidual (Λ_UV N_f α_ADW : ℝ) : ℝ :=
   gNMicroscopic Λ_UV N_f α_ADW - G_N_from_a2 Λ_UV N_f
 
@@ -257,8 +257,8 @@ iff the ADW coefficient is at the Sakharov-Adler calibration
 — the Wave 1 closure
 `a2_matches_GNemerg_iff_alpha_ADW_half` re-stated at the
 microscopic-coefficient level.  Both sides of this residual are
-heat-kernel quantities, so its locus is `α_ADW = 1` and is *not* moved
-by the 2026-08-15 trace correction.
+heat-kernel quantities at one count, so its locus is `α_ADW = 1`
+whatever the value of the induced constant.
 
 Substantive: forward direction uses positivity of `G_N_from_a2`
 (`G_N_from_a2_pos`, Wave 1) to flip `mul_eq_zero`; reverse is

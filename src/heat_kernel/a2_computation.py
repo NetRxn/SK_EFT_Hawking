@@ -10,8 +10,10 @@ Dirac fields,
 
 Against ``G_N_emerg(Λ, N_f, α_ADW)`` at the same numerical count the
 match is **exact** at α_ADW = 1/2.
-The natural-parameter band α_ADW ∈ [0.5, 1.5] gives ≤50% relative
-deviation, matching the ``GRAV_PARAMS.G_N_MATCH_TOLERANCE`` policy.
+The relative deviation is |1/(2 α_ADW) − 1|, so the ±50% band of
+``GRAV_PARAMS.G_N_MATCH_TOLERANCE`` is α_ADW ∈ [1/3, 1].  The Planck
+anchor passes the count ``N_F_THREE_GEN_NO_NU_R = 45`` as a nominal
+number of Dirac fields; read as two-component fields it is 22.5.
 """
 
 from __future__ import annotations

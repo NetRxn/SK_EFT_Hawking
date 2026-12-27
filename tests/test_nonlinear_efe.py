@@ -44,6 +44,20 @@ from src.nonlinear_efe import (
 # Stress-energy: emergent vs matter trace
 # ────────────────────────────────────────────────────────────────────
 
+
+def _approx(expected, rel=None, abs=None, **kw):
+    """``pytest.approx`` with no absolute tolerance for a nonzero scalar.
+
+    The default absolute tolerance is 1e-12, which makes any two values of
+    order 1e-30 compare equal; the Newton constants here are that small.
+    """
+    if abs is None and isinstance(expected, (int, float)) and expected != 0:
+        abs = 0.0
+        if rel is None:
+            rel = 1e-9
+    return pytest.approx(expected, rel=rel, abs=abs, **kw)
+
+
 class TestStressEnergyComparison:
     """Substantive content of ``T_emerg`` and the deviation channel."""
 
@@ -58,7 +72,7 @@ class TestStressEnergyComparison:
     def test_deviation_eq_alpha_minus_one_times_rho(self, alpha):
         rho = 3.7
         dev = formulas.emergent_minus_matter_stress_energy_trace(rho, alpha)
-        assert dev == pytest.approx((alpha - 1.0) * rho, rel=1e-12)
+        assert dev == _approx((alpha - 1.0) * rho, rel=1e-12)
 
     def test_emergent_pos_iff_alpha_pos(self):
         rho = 2.0
@@ -73,10 +87,10 @@ class TestStressEnergyComparison:
 
     def test_compare_record_consistent(self):
         rec = compare_emergent_vs_matter(rho_ADW=2.0, alpha_ADW=1.5)
-        assert rec.T_emerg == pytest.approx(3.0)
-        assert rec.T_matter == pytest.approx(2.0)
-        assert rec.deviation == pytest.approx(1.0)
-        assert rec.deviation_relative == pytest.approx(0.5)
+        assert rec.T_emerg == _approx(3.0)
+        assert rec.T_matter == _approx(2.0)
+        assert rec.deviation == _approx(1.0)
+        assert rec.deviation_relative == _approx(0.5)
 
     def test_compare_record_zero_density(self):
         rec = compare_emergent_vs_matter(rho_ADW=0.0, alpha_ADW=2.0)
@@ -107,7 +121,7 @@ class TestEFEResidual:
     def test_residual_linear_in_alpha_minus_one(self, alpha):
         G_N, rho = 1.0, 1.0
         expected = 8.0 * math.pi * G_N * rho * (alpha - 1.0)
-        assert formulas.efe_residual_trace(G_N, rho, alpha) == pytest.approx(
+        assert formulas.efe_residual_trace(G_N, rho, alpha) == _approx(
             expected, rel=1e-12
         )
 
@@ -139,7 +153,7 @@ class TestEFEResidual:
         # All non-None slopes equal 8π
         for s in slopes:
             if s is not None:
-                assert s == pytest.approx(8.0 * math.pi, rel=1e-12)
+                assert s == _approx(8.0 * math.pi, rel=1e-12)
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -192,7 +206,7 @@ class TestBackgroundCurvatures:
         )
         assert efe_residual_at_background(
             bg, G_N=1.0, rho_ADW=1.0, alpha_ADW=2.0
-        ) == pytest.approx(8.0 * math.pi, rel=1e-12)
+        ) == _approx(8.0 * math.pi, rel=1e-12)
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -235,7 +249,7 @@ class TestHigherCurvatureCorrection:
         c_at_24 = formulas.higher_curvature_correction_at_background(
             24, bg.R_sq, bg.Ricci_sq, bg.Riemann_sq,
         )
-        assert c_at_24 == pytest.approx(24.0 * c_at_1, rel=1e-12)
+        assert c_at_24 == _approx(24.0 * c_at_1, rel=1e-12)
 
 
 # ────────────────────────────────────────────────────────────────────
@@ -253,8 +267,8 @@ class TestObservableSignatures:
 
     def test_precession_at_alpha_one_eq_GR(self):
         sig = precession_signature(1.0)
-        assert sig.ratio == pytest.approx(1.0, rel=1e-12)
-        assert sig.deviation == pytest.approx(0.0, abs=1e-12)
+        assert sig.ratio == _approx(1.0, rel=1e-12)
+        assert sig.deviation == _approx(0.0, abs=1e-12)
         assert sig.detectable is False
 
     def test_ringdown_at_alpha_one_eq_GR(self):
@@ -266,7 +280,7 @@ class TestObservableSignatures:
     def test_precession_eq_2alpha_plus_1_div_3(self, alpha):
         # PPN combination: (2 + 2γ - β)/3 with γ=α, β=1 ⇒ (2α + 1)/3
         expected = (2.0 * alpha + 1.0) / 3.0
-        assert formulas.precession_ratio(alpha) == pytest.approx(
+        assert formulas.precession_ratio(alpha) == _approx(
             expected, rel=1e-12
         )
 
@@ -275,7 +289,7 @@ class TestObservableSignatures:
         """Cross-channel structural claim — Wave 4 anchor."""
         defl = formulas.deflection_ratio(alpha) - 1.0
         prec = formulas.precession_ratio(alpha) - 1.0
-        assert prec == pytest.approx((2.0 / 3.0) * defl, rel=1e-12)
+        assert prec == _approx((2.0 / 3.0) * defl, rel=1e-12)
 
     def test_deflection_deviation_above_VLBI_floor(self):
         # 5% α-deviation greatly exceeds the 3e-4 VLBI floor
@@ -303,9 +317,9 @@ class TestObservableSignatures:
         defl = next(s for s in sigs if s.channel == "deflection")
         prec = next(s for s in sigs if s.channel == "precession")
         ring = next(s for s in sigs if s.channel == "ringdown")
-        assert defl.deviation == pytest.approx(0.05)
-        assert prec.deviation == pytest.approx((2.0 / 3.0) * 0.05, rel=1e-12)
-        assert ring.deviation == pytest.approx(0.05)
+        assert defl.deviation == _approx(0.05)
+        assert prec.deviation == _approx((2.0 / 3.0) * 0.05, rel=1e-12)
+        assert ring.deviation == _approx(0.05)
 
     def test_deviation_below_observation_floor_at_calib(self):
         # At α = 1 exactly, all three channels are below observation floors
@@ -425,7 +439,7 @@ class TestConstantsIntegrity:
         # Sanity: R² = R · R for de Sitter
         R = NONLINEAR_EFE_PARAMS['DE_SITTER_R_AT_UNIT_H']
         R_sq = NONLINEAR_EFE_PARAMS['DE_SITTER_R_SQ_AT_UNIT_H']
-        assert R_sq == pytest.approx(R ** 2)
+        assert R_sq == _approx(R ** 2)
 
     def test_benchmark_backgrounds_complete(self):
         bgs = NONLINEAR_EFE_PARAMS['BENCHMARK_BACKGROUNDS']

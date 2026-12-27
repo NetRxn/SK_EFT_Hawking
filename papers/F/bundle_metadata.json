@@ -18,7 +18,7 @@
     },
     {
       "name": "SKEFTHawking.HeatKernelExpansion.inv_G_N_from_a2_eq_half_cutoff_sq_a2",
-      "claims": "ABSTRACT + §6.1 — the SINGLE heat-kernel coefficient: matching half Lambda_UV^2 times the traced a2 to the Einstein-Hilbert term gives G_N = 6*pi/(N_f Lambda_UV^2) for N_f Dirac fields, the two-component Sakharov-Adler form 12*pi/(N Lambda_UV^2) at N = 2 N_f. The substrate-identity claim's load-bearing object: the same N_f appears here and in D2's modular-invariance derivation",
+      "claims": "ABSTRACT + §6.1 — the SINGLE heat-kernel coefficient: matching half Lambda_UV^2 times the traced a2 to the Einstein-Hilbert term gives G_N = 6*pi/(N_f Lambda_UV^2) for N_f Dirac fields, the two-component Sakharov-Adler form 12*pi/(N Lambda_UV^2) (HeatKernelExpansion.G_N_from_a2_eq_G_N_sakharov_two_mul gives N = 2 N_f)",
       "declared": "2026-08-07"
     },
     {

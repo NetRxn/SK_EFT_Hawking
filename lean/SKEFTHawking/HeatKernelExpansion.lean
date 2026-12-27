@@ -308,8 +308,9 @@ regulated action, `½ Λ² a_2ᴿ`, to the Einstein-Hilbert coefficient
 
   `1/(16π G_N) = −½ Λ² a_2ᴿ(N_f)`,
 
-and `G_N_from_a2` satisfies it with the traced `a2_R_coefficient`. This
-fixes both the spinor trace (through `a2_R_coefficient`) and the one half. -/
+and `G_N_from_a2` satisfies it with the traced `a2_R_coefficient`. The
+one half is part of the matching condition, an input from the form of the
+regulated action; the spinor trace enters through `a2_R_coefficient`. -/
 theorem inv_G_N_from_a2_eq_half_cutoff_sq_a2 {Λ N_f : ℝ} (hN : N_f ≠ 0)
     (hΛ : Λ ≠ 0) :
     1 / (16 * Real.pi * G_N_from_a2 Λ N_f)
