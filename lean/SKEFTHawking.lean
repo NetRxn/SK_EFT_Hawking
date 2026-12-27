@@ -4553,6 +4553,8 @@ import SKEFTHawking.BeliefPropagationCycle
 import SKEFTHawking.BPLDPSimulability
 import SKEFTHawking.BeliefPropagationTreeHorizon
 import SKEFTHawking.BeliefPropagationPositiveOscillation
+import SKEFTHawking.BeliefPropagationCertified
+import SKEFTHawking.BeliefPropagationCertifiedUpdate
 
 -- Phase 6w Wave 6w.4 substrate (Antão-Sun-Fumega-Lado, PRL 136, 156601
 -- (2026); DOI 10.1103/hhdf-xpwg; arXiv:2506.05230). First-kind Chebyshev
