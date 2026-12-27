@@ -27,7 +27,8 @@ header and names its source file and commit in its first lines.
 ## What the theorems say
 
 - `SKEFTHawking.LatticeGauge.unitary_strongCoupling_decay_uniform`: for Wilson lattice
-  gauge theory with gauge group `U(n)` on the periodic lattice `(Z/N)^d`, `d ≥ 2`, at
+  gauge theory with gauge group `U(n)`, `n ≥ 1`, on the periodic lattice `(Z/N)^d`,
+  `N ≥ 3`, `d ≥ 2`, at
   `0 < β < 1/(32 n (d-1))`, the connected two-point function of plaquette observables
   decays exponentially in the plaquette distance, with a rate and prefactor that depend
   on `(n, d, β)` and not on `N`. The measure is built from Haar measure on `U(n)`.
@@ -35,7 +36,8 @@ header and names its source file and commit in its first lines.
   for any nearest-neighbour finite-spin model on a finite graph of bounded degree under
   Dobrushin's condition.
 - `SKEFTHawking.ClassicalIsing.ising_spin_covariance_decay`: the zero-field Ising model
-  on any finite connected graph of maximum degree `Δ`, for `Δ (1 - exp(-4K)) < 1`.
+  on any finite connected graph of maximum degree `Δ`, for `K ≥ 0` with
+  `Δ (1 - exp(-4K)) < 1`.
 
 These are fixed-lattice statements in the strong-coupling (high-temperature) regime, the
 regime of Dobrushin uniqueness. They involve no continuum limit, no weak coupling and no
@@ -68,7 +70,8 @@ No retained upstream statement or definition is changed. The edits are:
 - The concrete lattice-distance checks use `decide` in place of native evaluation.
 - `Dir2D` has a hand-written `Fintype` instance in place of `deriving`.
 - `haveI` and `letI` on propositions are `have` and `let`.
-- Comments describing a step as unfinished are reworded where the step is proved.
+- Comments that named an unfinished-proof placeholder are reworded where the step is
+  proved. Other upstream commentary is kept verbatim.
 - `AsymLatticeSites` is inlined in `Lattice/CellComplex.lean`, which removes the dependency
   on the torus development of `gaussian-field`.
 - `influenceCoeff_self_eq_zero` and `influenceCoeff_le_indicator` in
@@ -87,6 +90,14 @@ No retained upstream statement or definition is changed. The edits are:
   declares an axiom.
 - Upstream uses "mass gap" (`ym_mass_gap_*`, the `MassGap/` directory) for exponential
   decay of the plaquette two-point function on a fixed finite lattice at strong coupling.
+- `dobrushin_uniqueness` and `tvDist_contraction` (`Dobrushin/Uniqueness.lean`) and
+  `dobrushin_correlation_decay_nn` (`Dobrushin/NeumannSeries.lean`) are conditional: each
+  takes an explicit bridge hypothesis (`hMargToFull`, `hCov`). The three theorems above go
+  through `Dobrushin/CovarianceBoundMultisite.lean` and assume none of these.
+- Upstream commentary is retained, including remarks about work in progress, notes on
+  tool-assisted review, and references to upstream planning files that are not vendored
+  (`PLAN_B2.md`, `PLAN_PHASE3.md`). Where a comment and the code disagree, the code and
+  this file govern.
 - The ported files declare their own Borel `MeasurableSpace` and `BorelSpace` instances
   on `Matrix.unitaryGroup (Fin n) ℂ`. Mathlib also provides subtype instances there. They
   are equal but not definitionally equal, and the theorems are stated with the ported
