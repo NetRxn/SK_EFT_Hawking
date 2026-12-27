@@ -152,7 +152,8 @@ def test_antiperiodic_sector_has_no_symmetric_momentum():
 
 
 def test_closed_form_on_other_sizes():
-    for L, J, mu, centre in ((2, 2, 1, "plaquette"), (6, 2, 2, "site"), (4, 8, -1, "site")):
+    for L, J, mu, centre in ((2, 2, 1, "plaquette"), (6, 2, 2, "site"), (4, 8, -1, "site"),
+                              (8, 2, -1, "plaquette")):
         for eps in (1, -1):
             exact, _ = cert.sector_phase(L, J, mu, 0, eps, centre)
             assert exact == cert.closed_form_exponent(J, mu, eps, centre)

@@ -59,10 +59,14 @@ Closed form for the family (`closed_form_exponent`). For even `L`, even `J` and 
 
 where `n_Γ`, `n_X`, `n_M` are 1 when `ξ < 0` at `(0,0)`, at the pair `(0,π), (π,0)` and at
 `(π,π)` (that is, `μ > −4`, `μ > 0`, `μ > 4`), and `c = 1` for the rotation about a plaquette
-centre. This is a proof for every such `L`, `J`, `μ`, given the Onishi formula and the model as
-transcribed (the matrix `W`, the deck generator, the vacuum reference state). The lemmas:
+centre. The argument covers every such `L`, `J`, `μ`, given the Onishi formula and the model as
+transcribed (the matrix `W`, the deck generator, the vacuum reference state). Status of its
+parts: lemma A is checked symbolically for all sizes by the test suite; lemmas B, D and E are
+hand arguments; the code checks B on each cover it builds and D against the exact computation
+at the sizes the tests pin. The lemmas:
 
-* A (one pair of layers). As polynomial identities in `ξ`, `Δ`, `E` with `E² = ξ² + |Δ|²`:
+* A (one pair of layers). As identities in `ξ`, `Δ`, `E` with `E² = ξ² + |Δ|²` and `Δ ≠ 0`
+  (the only case lemma C uses):
   `W Q` is unitary with `(W Q − x)² = x² − 1`; its hole–hole block minus `x` is off-diagonal
   between the two layers with square `−x(1−x)`; `σ · conj(W Q(Δ)) · σ = W Q(−Δ)` for the swap
   `σ` of particle and hole components (Nambu symmetry); `W Q(iΔ) = Φ W Q(Δ) Φ†` with
@@ -97,7 +101,7 @@ transcribed (the matrix `W`, the deck generator, the vacuum reference state). Th
 Odd `L` and odd `J` are excluded for a reason: for odd `L` the point `(π,π)` moves to the
 antiperiodic sector, and for odd `J` the deck generator exchanges the two layers of a pair. The
 exact computation agrees with the formula in every case run, including `L = 2, 4, 6, 8` and
-`J = 2, 4, 6, 8`; the tests pin `J = 2, 4, 6`. For `|μ| > 4` the formula gives `θ = 1` in every
+`J = 2, 4, 6, 8`; the tests pin `L = 2, 4, 6, 8` and `J = 2, 4, 6, 8`. For `|μ| > 4` the formula gives `θ = 1` in every
 sector, as it must for a trivial band.
 
 Scope. This gives the phases `θ(s)` of the free-fermion pump for the `L`, `J`, `μ` and rotation
