@@ -63,7 +63,6 @@ def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
     warm, warm_status = extract("warm-references.json")
     assert "immref cache 0->" not in warm_status
     assert "mathlib leaf cache 0->" not in warm_status
-    assert "typestr cache 0->" not in warm_status
     assert "json cache 0->" in warm_status
     assert filecmp.cmp(cold, warm, shallow=False)
 
@@ -72,18 +71,60 @@ def test_persisted_cache_preserves_hygienic_dependencies(tmp_path):
     assert filecmp.cmp(cold, fully_warm, shallow=False)
 
 
+CACHES = (
+    ".lean_immref_cache.json", ".lean_mathlib_closure_cache.json", ".lean_json_cache.json",
+)
+EXTRACTOR = Path("SKEFTHawking/ExtractDeps.lean")
+TRAVERSAL = Path("SKEFTHawking/AxiomClosure.lean")
+CONFIGURATION = ("lean-toolchain", "lake-manifest.json", "lakefile.toml")
+
+
+class SmallProject:
+    """The real extractor over one small module, isolated from the repository's .olean path."""
+
+    def __init__(self, path):
+        self.path = path
+        (path / "SKEFTHawking").mkdir()
+        for name in (EXTRACTOR, TRAVERSAL, *CONFIGURATION):
+            shutil.copyfile(PROJECT_ROOT / "lean" / name, path / name)
+        self.env = dict(os.environ, LEAN_PATH=str(path))
+        self.compile(TRAVERSAL)
+
+    def lean(self, cwd, *args):
+        return subprocess.run(
+            ["lean", *map(str, args)], cwd=cwd, env=self.env, check=True,
+            capture_output=True, text=True, timeout=120,
+        )
+
+    def compile(self, relative):
+        self.lean(self.path, "-o", Path(relative).with_suffix(".olean"), relative)
+
+    def build(self, module):
+        (self.path / "SKEFTHawking.lean").write_text(module)
+        self.compile("SKEFTHawking.lean")
+        self.compile(EXTRACTOR)
+
+    def extract(self, cwd=None):
+        cwd = cwd or self.path
+        run = self.lean(cwd, "--run", EXTRACTOR)
+        rows = {row["name"]: row for row in json.loads(run.stdout)}
+        saved = [json.loads((cwd / name).read_text()) for name in CACHES]
+        assert len({(row["version"], row["pin"]) for row in saved}) == 1
+        return run, rows, saved[0]["pin"]
+
+    def cold_dir(self, name):
+        directory = self.path / name
+        (directory / "SKEFTHawking").mkdir(parents=True)
+        for relative in (EXTRACTOR, *CONFIGURATION):
+            shutil.copyfile(self.path / relative, directory / relative)
+        return directory
+
+
 @pytest.mark.parametrize("swap", ["producer", "same-pin-json-row"])
 def test_persisted_cache_rejects_cross_producer_rows(tmp_path, swap):
     """Run the real extractor against a small compiled project with two traversal controls."""
-    lean_root = PROJECT_ROOT / "lean"
-    source = tmp_path / "SKEFTHawking"
-    source.mkdir()
-    extract_rel = Path("SKEFTHawking/ExtractDeps.lean")
-    helper_rel = Path("SKEFTHawking/AxiomClosure.lean")
-    for name in (extract_rel, helper_rel, "lean-toolchain", "lake-manifest.json", "lakefile.toml"):
-        shutil.copyfile(lean_root / name, tmp_path / name)
+    project = SmallProject(tmp_path)
     # The first edge changes its axiom closure. The second is a pure edge change.
-    root = tmp_path / "SKEFTHawking.lean"
     module = (
         "axiom cacheAxiom : True\n"
         "theorem cacheViaAxiom : True := cacheAxiom\n"
@@ -91,49 +132,16 @@ def test_persisted_cache_rejects_cross_producer_rows(tmp_path, swap):
         "theorem cacheSpare : True := True.intro\n"
         "theorem cacheViaPlain : True := cachePlain\n"
     )
-    root.write_text(module)
-    env = dict(os.environ, LEAN_PATH=str(tmp_path))
-    # Isolate from the repository's .olean search path while using the same pinned Lean.
-    def lean(cwd, *args):
-        return subprocess.run(
-            ["lean", *map(str, args)], cwd=cwd, env=env, check=True,
-            capture_output=True, text=True, timeout=120,
-        )
-
-    def compile_module(relative):
-        lean(tmp_path, "-o", Path(relative).with_suffix(".olean"), relative)
-
-    caches = (
-        ".lean_immref_cache.json", ".lean_mathlib_closure_cache.json",
-        ".lean_typestr_cache.json", ".lean_json_cache.json",
-    )
-
-    def extract(cwd):
-        run = lean(cwd, "--run", extract_rel)
-        rows = {row["name"]: row for row in json.loads(run.stdout)}
-        pin_fields = [json.loads((cwd / name).read_text()) for name in caches]
-        assert len({(row["version"], row["pin"]) for row in pin_fields}) == 1
-        return run, rows, pin_fields[0]["pin"]
-
-    def cold_dir(name):
-        directory = tmp_path / name
-        (directory / "SKEFTHawking").mkdir(parents=True)
-        for relative in (extract_rel, "lean-toolchain", "lake-manifest.json", "lakefile.toml"):
-            shutil.copyfile(tmp_path / relative, directory / relative)
-        return directory
-
-    compile_module(root.name)
-    compile_module(helper_rel)
-    compile_module(extract_rel)
-    first, rows, old_pin = extract(tmp_path)
+    project.build(module)
+    first, rows, old_pin = project.extract()
     assert "cacheAxiom" in rows["cacheViaAxiom"]["axiom_deps_project"]
     assert "cachePlain" in rows["cacheViaPlain"]["name_deps_project"]
     assert not rows["cacheViaPlain"]["axiom_deps_project"]
-    old_render = json.loads((tmp_path / caches[-1]).read_text())
-    same, _, _ = extract(tmp_path)
+    old_render = json.loads((tmp_path / CACHES[-1]).read_text())
+    same, _, _ = project.extract()
     assert same.stdout == first.stdout and "immref cache 0->" not in same.stderr
 
-    original = (tmp_path / helper_rel).read_text()
+    original = (tmp_path / TRAVERSAL).read_text()
     prefix = "| some (.thmInfo v)    => ((v.type.getUsedConstantsAsSet.union v.value.getUsedConstantsAsSet).toArray, false)"
     assert original.count(prefix) == 1
     revised = (
@@ -141,13 +149,13 @@ def test_persisted_cache_rejects_cross_producer_rows(tmp_path, swap):
         "    let refs := (v.type.getUsedConstantsAsSet.union v.value.getUsedConstantsAsSet).toArray\n"
         "    (refs.filter (fun n => n != `cacheAxiom && n != `cachePlain), false)"
     )
-    (tmp_path / helper_rel).write_text(original.replace(prefix, revised))
-    compile_module(helper_rel)
-    compile_module(extract_rel)
-    different, rows, new_pin = extract(tmp_path)
+    (tmp_path / TRAVERSAL).write_text(original.replace(prefix, revised))
+    project.compile(TRAVERSAL)
+    project.compile(EXTRACTOR)
+    different, rows, new_pin = project.extract()
     assert old_pin != new_pin
     assert all(f"{cache} cache 0->" in different.stderr
-               for cache in ("immref", "mathlib leaf", "typestr", "json"))
+               for cache in ("immref", "mathlib leaf", "json"))
     assert "cacheAxiom" not in rows["cacheViaAxiom"]["axiom_deps_project"]
     assert "cachePlain" not in rows["cacheViaPlain"]["name_deps_project"]
     assert not rows["cacheViaPlain"]["axiom_deps_project"]
@@ -155,33 +163,104 @@ def test_persisted_cache_rejects_cross_producer_rows(tmp_path, swap):
         # Simulate an obsolete rendered row with the same producer identity.
         # The pure-edge case must miss the row key even with unchanged axioms.
         old_render["pin"] = new_pin
-        (tmp_path / caches[-1]).write_text(json.dumps(old_render))
-        different, _, _ = extract(tmp_path)
+        (tmp_path / CACHES[-1]).write_text(json.dumps(old_render))
+        different, _, _ = project.extract()
         assert "json cache 0->" not in different.stderr
-    independent, _, _ = extract(cold_dir("independent"))
+    independent, _, _ = project.extract(project.cold_dir("independent"))
     assert different.stdout == independent.stdout
 
     # An ordinary proof edit still updates just the affected rows under the same pin.
-    root.write_text(module.replace(":= cachePlain", ":= cacheSpare"))
-    compile_module(root.name)
-    compile_module(extract_rel)
-    changed, rows, edited_pin = extract(tmp_path)
+    project.build(module.replace(":= cachePlain", ":= cacheSpare"))
+    changed, rows, edited_pin = project.extract()
     assert edited_pin == new_pin
     assert rows["cacheViaPlain"]["name_deps_project"] == ["cacheSpare"]
-    independent, _, _ = extract(cold_dir("edited"))
+    independent, _, _ = project.extract(project.cold_dir("edited"))
     assert changed.stdout == independent.stdout
 
     # A missing producer input admits neither reads nor writes of persisted rows.
-    missing = cold_dir("missing")
+    missing = project.cold_dir("missing")
     (missing / "lake-manifest.json").unlink()
-    for name in caches:
+    for name in CACHES:
         shutil.copyfile(tmp_path / name, missing / name)
-    before = [(missing / name).read_bytes() for name in caches]
-    without_pin = lean(missing, "--run", extract_rel)
+    before = [(missing / name).read_bytes() for name in CACHES]
+    without_pin = project.lean(missing, "--run", EXTRACTOR)
     assert without_pin.stdout == changed.stdout
     assert all(f"{cache} cache 0->" in without_pin.stderr
-               for cache in ("immref", "mathlib leaf", "typestr", "json"))
-    assert before == [(missing / name).read_bytes() for name in caches]
+               for cache in ("immref", "mathlib leaf", "json"))
+    assert before == [(missing / name).read_bytes() for name in CACHES]
+
+
+def test_cached_records_follow_everything_they_display(tmp_path):
+    """Edits that keep a declaration's name, and often its `Expr.hash`, must still reach its record."""
+    # (record, field of the record that must change, text before, text after)
+    edits = [
+        ("Datum", "structure_fields", "real : Old → Nat", "real : New → Nat"),
+        ("Parent", "structure_fields", "size : Nat", "size : Old"),
+        ("Klass", "structure_fields", "op : α → Old", "op : α → New"),
+        ("Box", "structure_fields", "structure Box", "class Box"),
+        ("ownName", "type", "ownName (x : Nat) : x = x", "ownName (y : Nat) : y = y"),
+        ("ownKind", "type", "ownKind (x : Nat)", "ownKind {x : Nat}"),
+        ("applied", "type", "def apply (a : Nat) (b", "def apply {a : Nat} (b"),
+        ("unfolded", "type", "def Op := (a : Nat) → Nat", "def Op := {a : Nat} → Nat"),
+        ("dotted", "type", "def Point.twice", "@[pp_nodot] def Point.twice"),
+        ("Colour", "name_deps_project", "| red", "| red | green"),
+    ]
+    module = """
+def Old := Nat
+def New := Nat
+structure Parent where
+  size : Nat
+structure Datum extends Parent where
+  real : Old → Nat
+class Klass (α : Type) where
+  op : α → Old
+structure Box where
+  item : Nat
+theorem ownName (x : Nat) : x = x := rfl
+theorem ownKind (x : Nat) : x = x := rfl
+def apply (a : Nat) (b : Nat) : Nat := a + b
+theorem applied : @apply 1 2 = 3 := rfl
+def Op := (a : Nat) → Nat
+axiom op : Op
+theorem unfolded : @op 1 = @op 1 := rfl
+structure Point where
+  x : Nat
+def Point.twice (p : Point) : Nat := p.x + p.x
+theorem dotted (p : Point) : p.twice = p.twice := rfl
+inductive Colour : Type where
+  | red
+theorem unchanged : True := trivial
+"""
+    project = SmallProject(tmp_path)
+    project.build(module)
+    _, before, pin = project.extract()
+
+    # Mark one cached record. The mark reaches the output only if that record is reused.
+    cache = tmp_path / CACHES[-1]
+    saved = json.loads(cache.read_text())
+    marked = [row for row in saved["entries"] if row[0] == ["unchanged"]]
+    assert len(marked) == 1
+    original = marked[0][2]
+    marked[0][2] = original.replace('"kind":"theorem"', '"kind":"reused"')
+    assert marked[0][2] != original
+    cache.write_text(json.dumps(saved))
+
+    for _, _, old, new in edits:
+        assert module.count(old) == 1, old
+        module = module.replace(old, new)
+    project.build(module)
+    _, warm, edited_pin = project.extract()
+    assert edited_pin == pin
+    assert warm["unchanged"].pop("kind") == "reused"
+
+    _, cold, _ = project.extract(project.cold_dir("cold"))
+    assert cold["unchanged"].pop("kind") == "theorem"
+    for name, field, *_ in edits:
+        assert cold[name][field] != before[name][field], f"the edit no longer changes {name}.{field}"
+    stale = [(name, field) for name, row in cold.items() for field in row
+             if warm.get(name, {}).get(field) != row[field]]
+    assert not stale
+    assert list(warm) == list(cold)
 
 
 class TestComputeLeanHash:

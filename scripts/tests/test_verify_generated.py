@@ -121,6 +121,27 @@ def test_drift_fails_at_the_production_comparison(tmp_path, artifacts, capsys, f
     assert path.read_bytes() == mutated
 
 
+def test_graph_drift_names_declarations_and_fields_but_not_contents(artifacts, monkeypatch, capsys):
+    stored = [{**artifacts[0], "name": name, "type": "secret"} for name in ("gone", "kept", *"abcdefghijk")]
+    fresh = [{**row, "type": "True", "name_deps_project": ["hidden"]} for row in stored[1:]]
+    check.extract_lean_deps.JSON_PATH.write_text(check.extract_lean_deps.serialize_deps(stored))
+    monkeypatch.setattr(check.subprocess, "run", lambda *args, **kwargs: subprocess.CompletedProcess(
+        args, 0, json.dumps(fresh, separators=(",", ":")), ""))
+    assert check.main(["--graph"]) == 1
+    message = capsys.readouterr().err
+    assert "13 declarations differ" in message and "and 3 more" in message
+    assert "a (name_deps_project, type)" in message
+    assert "secret" not in message and "hidden" not in message
+
+
+def test_graph_drift_reports_added_and_removed_declarations(artifacts):
+    row = artifacts[0]
+    renamed = {**row, "name": "renamed"}
+    assert check._row_differences([row], [renamed]) == (
+        "2 declarations differ: example (no longer extracted); renamed (not stored)")
+    assert "order or repetition" in check._row_differences([row, renamed], [renamed, row])
+
+
 @pytest.mark.parametrize("state", ["stale", "missing", "empty"])
 def test_unusable_snapshot_fails_before_collection(tmp_path, monkeypatch, artifacts, state):
     if state == "stale":
