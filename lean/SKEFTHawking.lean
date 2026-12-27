@@ -4586,6 +4586,10 @@ import SKEFTHawking.TopologicalBand.SphereAreaTorusFlux
 import SKEFTHawking.TopologicalBand.HaldaneContinuumField
 import SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy
 import SKEFTHawking.TopologicalBand.HaldaneContinuumChern
+import SKEFTHawking.TopologicalBand.HaldaneMeshCertificate
+import SKEFTHawking.TopologicalBand.HaldaneChernOne
+import SKEFTHawking.TopologicalBand.HaldaneChernFive
+import SKEFTHawking.TopologicalBand.HaldaneChernComparison
 import SKEFTHawking.TopologicalBand.WilsonDiracTrivial
 import SKEFTHawking.TopologicalBand.WilsonDiracPositive
 import SKEFTHawking.TopologicalBand.OccupiedPauliArea
