@@ -24,7 +24,8 @@ abstract form of eq. 87 with eq. 84). From that single relation and `brown_shift
   `2·q(r d) + 4·B(r a, r d)` and the constant `4·B(r d', r d)`. So the `T`, `CS` and `CCZ`
   exponents are `−β(Q) ∈ ZMod 8`, `q(r d) ∈ ZMod 4` and `B(r d', r d) ∈ ZMod 2`. The first two
   refine the triple products of eq. 26 and reduce to them mod 2 (`β ≡ B(r e, r e)`,
-  `q(r d) ≡ B(r d, r d)`); the remainder is a power of `S`.
+  `q(r d) ≡ B(r d, r d)`); the remainder is a power of `S` for the `T` exponent and of
+  `CZ = CS²` for the `CS` exponent.
 * `IsPumpAlong.two_mul_brown`, `IsPumpAlong.B_eq_self` — a pump can exist only if
   `2β(Q) = 2·q(r e)` and `B(r a, r e) = B(r a, r a)` for every `a`: on the image of `r`, the class
   `r e` must be characteristic. The characteristic class `v` (`B(v,x) = B(x,x)`) satisfies both:
@@ -45,8 +46,8 @@ abstract form of eq. 87 with eq. 84). From that single relation and `brown_shift
 
 Instances: the `ℝP²` form (self-pairing `1`, the case `ℤ/2` with self-linking `1/2`) gives `T†`, and
 its other enhancement gives `T` (`rp2_pump`, `rp2_shift_pump`); two rank-two forms with
-hyperbolic cross data give exactly `CS` at the base enhancement with `β = 0`
-(`kleinBase_pump_gate`) and `(S† ⊗ S†)·CS` at the one with `β = 2` (`klein_pump_gate`). These are
+hyperbolic cross data give exactly `CS` at `kleinBase`, one of the two enhancements with `β = 0`
+(`kleinBase_pump_gate`), and `(S† ⊗ S†)·CS` at the one with `β = 2` (`klein_pump_gate`). These are
 abstract data with the self-pairings of the hyperbolic linking form on `(ℤ/2)²`; no 3-manifold is
 exhibited for them.
 
@@ -57,10 +58,11 @@ Brown invariant of the induced pin⁻ structure, that the restriction of the dua
 surface is the characteristic class, that `B(r d, r d)` is the triple product `∫σ_k σ_d σ_d`,
 the linking form on 2-torsion, and which enhancement the reference spin structure induces (the
 paper normalizes the chain eigenvalue at `a = 0`, text before eq. 75; here every enhancement is
-allowed, which changes the gate by powers of `S`). Those are taken from the cited papers. Signs
-follow this project's Brown-invariant convention (`brown_shift`) and land on the eq. 88 form
-(`T†`, `CS`); eq. 26 and Prop. 4.24 are stated in the opposite chirality, which exchanges `T` with
-`T†` and `CS` with `CS†`. Only exponents are derived for `CCZ`; no three-qubit matrix is built.
+allowed, which changes the gate by powers of `S` on each qubit and by `CZ`). Those are taken from
+the cited papers. Signs follow this project's Brown-invariant convention (`brown_shift`) and land on
+the eq. 88 form (`T†`, `CS`); eq. 26 has the inverse factors (`T`, `CS†`), which corresponds to the
+opposite chirality, and Prop. 4.24 covers both signs, `T^{±1}` up to logical Clifford gates. Only
+exponents are derived for `CCZ`; no three-qubit matrix is built.
 That `CS` is not a Clifford gate is not proved here.
 
 Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`, `native_decide`,
@@ -624,7 +626,8 @@ theorem klein_pump_CS {f : ZMod 2 × ZMod 2 → ZMod 8}
   pump_two_qubit_CS_of_hyperbolic h₁ h₂ klein_hyperbolic.1 klein_hyperbolic.2.1
     klein_hyperbolic.2.2
 
-/-- The enhancement of the same polar form with `β = 0`: `stdQuadratic 2` shifted by `(0,1)`. -/
+/-- One of the two enhancements of the same polar form with `β = 0`: `stdQuadratic 2` shifted by
+`(0,1)`. The other is the shift by `(1,0)`. -/
 def kleinBase : Z4Quadratic (Fin 2) := (stdQuadratic 2).shift ![0, 1]
 
 theorem kleinBase_brown : kleinBase.brown = 0 := by
@@ -645,7 +648,7 @@ private lemma kleinBase_table₂ : ∀ a : ZMod 2 × ZMod 2,
     csPhase a - csPhase (a + (0, 1)) = 0 - 2 * ((kleinBase.q (kleinR₂ a)).val : ZMod 8) := by
   decide
 
-/-- **The hyperbolic data have a pump at the enhancement with `β = 0`**: `csPhase`. -/
+/-- **The hyperbolic data have a pump at `kleinBase`**: `csPhase`. -/
 theorem kleinBase_pump :
     IsPumpAlong kleinBase kleinR₁ (1, 0) csPhase ∧
       IsPumpAlong kleinBase kleinR₂ (0, 1) csPhase := by
@@ -655,7 +658,7 @@ theorem kleinBase_pump :
 
 private lemma embed_tPow_zero : embedFst (tPow 0) * embedSnd (tPow 0) = 1 := by decide +kernel
 
-/-- **The hyperbolic form on `(ℤ/2)²` gives `CS`**: at the enhancement with `β = 0`, every pump is
+/-- **The hyperbolic form on `(ℤ/2)²` gives `CS`**: at the enhancement `kleinBase`, every pump is
 the controlled-`S` gate up to a phase. -/
 theorem kleinBase_pump_gate {f : ZMod 2 × ZMod 2 → ZMod 8}
     (h₁ : IsPumpAlong kleinBase kleinR₁ (1, 0) f) (h₂ : IsPumpAlong kleinBase kleinR₂ (0, 1) f) :
