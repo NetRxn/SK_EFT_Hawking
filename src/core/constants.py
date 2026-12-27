@@ -7253,3 +7253,20 @@ def get_all_experiments():
         bg = solve_transonic_background(params)
         results[name] = (params, bg)
     return results
+
+
+# Optical transition-edge sensors of Swordy et al., arXiv:2611.17350v1, Table I
+# (bias points of footnote d; bath 50 mK). alpha, beta and the loop gain are at
+# constant current. Widths are FWHM in meV at a photon energy of 0.8 eV.
+OPTICAL_TES_BATH_TEMPERATURE = 0.050  # K
+OPTICAL_TES_DEVICES = {
+    'MC': {'T': 0.114, 'n': 4.16, 'C': 0.183e-15, 'alpha': 237.0, 'beta': 1.43,
+           'loop_gain': 54.2, 'fwhm_device_model': 19.0, 'fwhm_from_noise': 21.0,
+           'fwhm_measured': 34.0},
+    'M': {'T': 0.109, 'n': 4.04, 'C': 0.204e-15, 'alpha': 200.0, 'beta': 1.73,
+          'loop_gain': 47.3, 'fwhm_device_model': 21.0, 'fwhm_from_noise': 28.0,
+          'fwhm_measured': 40.0},
+    'S': {'T': 0.105, 'n': 4.8, 'C': 0.219e-15, 'alpha': 205.0, 'beta': 1.18,
+          'loop_gain': 41.4, 'fwhm_device_model': 20.0, 'fwhm_from_noise': 30.0,
+          'fwhm_measured': 54.0},
+}

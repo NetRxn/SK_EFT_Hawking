@@ -37,12 +37,16 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
+from scripts.paper_tables import Col
+from src.core.constants import OPTICAL_TES_BATH_TEMPERATURE, OPTICAL_TES_DEVICES
 from src.core.formulas import (
+    calorimeter_energy_variance_floor,
     folklore_gap_exponent,
     folklore_miss_floor,
     gaussian_q,
     gaussian_tail_birnbaum_lower,
     gaussian_tail_mills_upper,
+    link_factor_long_mean_free_path,
     phonon_psd_gradient_factor,
     poisson_avg_error_floor,
 )
@@ -255,5 +259,55 @@ SCALARS = {
                        'near 30 % is attained and so the available range settles '
                        'the convention neither way.',
         'value': lambda: _fmt(100.0 * (1.0 - phonon_psd_gradient_factor(1.19, _N_INDEX)), 2),
+    },
+}
+
+
+# ── Energy resolution of published optical sensors ──────────────────────────
+
+_K_B = 1.380649e-23          # J/K, exact in the SI
+_E_CHARGE = 1.602176634e-19  # C, exact in the SI
+
+
+def _fwhm_mev(device: dict, xi: float) -> float:
+    gamma = link_factor_long_mean_free_path(
+        device['T'] / OPTICAL_TES_BATH_TEMPERATURE, device['n'])
+    var = calorimeter_energy_variance_floor(
+        _K_B, device['T'], device['C'], gamma, device['alpha'], device['loop_gain'], xi)
+    return 2.0 * math.sqrt(2.0 * math.log(2.0) * var) / _E_CHARGE * 1e3
+
+
+def _resolution_rows() -> list[dict[str, str]]:
+    return [{
+        'device': name,
+        'floor': f"{_fwhm_mev(d, 1.0):.1f}",
+        'floor_beta': f"{_fwhm_mev(d, 1.0 + 2.0 * d['beta']):.1f}",
+        'model': f"{d['fwhm_device_model']:.0f}",
+        'noise': f"{d['fwhm_from_noise']:.0f}",
+        'measured': f"{d['fwhm_measured']:.0f}",
+    } for name, d in OPTICAL_TES_DEVICES.items()]
+
+
+SCALARS['resolution_measured_over_limit_mc'] = {
+    'description': 'D12: measured width of sensor MC over the computed limit with '
+                   'Johnson factor 1 + 2 beta.',
+    'value': lambda: _fmt(
+        OPTICAL_TES_DEVICES['MC']['fwhm_measured']
+        / _fwhm_mev(OPTICAL_TES_DEVICES['MC'],
+                    1.0 + 2.0 * OPTICAL_TES_DEVICES['MC']['beta']), 1),
+}
+
+TABLES = {
+    'energy_resolution': {
+        'description': 'D12: energy-resolution limit against published optical sensors',
+        'columns': [
+            Col('device', 'Sensor', align='l'),
+            Col('floor', r'$\xi=1$', align='r'),
+            Col('floor_beta', r'$\xi=1+2\beta$', align='r'),
+            Col('model', 'Model', align='r'),
+            Col('noise', 'Noise', align='r'),
+            Col('measured', 'Pulses', align='r'),
+        ],
+        'rows': _resolution_rows,
     },
 }

@@ -28,6 +28,60 @@ import numpy as np
 
 PARAMETER_PROVENANCE = {
 
+    'OPTICAL_TES_MC_FWHM': {
+        'value': 34.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES MC at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'OPTICAL_TES_M_FWHM': {
+        'value': 40.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES M at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'OPTICAL_TES_S_FWHM': {
+        'value': 54.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES S at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
     # ── Fundamental constants ──────────────────────────────────────
 
     'MATHER_1982_GRADIENT_REDUCTION': {
@@ -3946,6 +4000,7 @@ PAPER_DEPENDENCIES = {
             'gaussian_tail_birnbaum_lower', 'gaussian_tail_chernoff_upper',
             'gaussian_tail_mills_upper',
             'johnson_current_psd', 'johnson_nep_correction_factor',
+            'calorimeter_energy_variance_floor', 'link_factor_long_mean_free_path',
             'matched_budget', 'nep_quadrature',
             'phonon_psd', 'phonon_psd_gamma', 'phonon_psd_gradient_factor',
             'poisson_avg_error_floor', 'poisson_bhattacharyya_coefficient',
@@ -3975,7 +4030,8 @@ PAPER_DEPENDENCIES = {
         'platforms': [],
         # Explicit — D12 depends on no BEC platform, so the platform mechanism reaches
         # nothing here. Registered 2026-07-31 (round-8 finding 2.4).
-        'parameters': ['MATHER_1982_GRADIENT_REDUCTION'],
+        'parameters': ['MATHER_1982_GRADIENT_REDUCTION', 'OPTICAL_TES_MC_FWHM',
+                       'OPTICAL_TES_M_FWHM', 'OPTICAL_TES_S_FWHM'],
         'key_claims': [
             "Mather's \"as much as 30 %\" is quoted with no stated convention; the PSD and "
             "amplitude readings differ by 21.5 points at gamma(2,4).",

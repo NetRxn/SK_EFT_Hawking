@@ -11983,6 +11983,40 @@ def johnson_current_psd(k_B: float, temperature: float, resistance: float) -> fl
     return 4.0 * k_B * temperature / resistance
 
 
+def link_factor_long_mean_free_path(temp_ratio: float, n_index: float) -> float:
+    """
+    Thermal-link factor for carriers with a mean free path long compared with the
+    link: gamma = (1 + r^-(n+1)) / 2, r = T_bolo / T_bath.
+
+    Source: McCammon (2005), Eq. (18), referred to the bolometer temperature.
+    Lean: phononPSDGamma (gamma enters the theorems as a parameter)
+          (Electrothermal/BolometricFloors.lean)
+    """
+    return 0.5 * (1.0 + temp_ratio ** (-(n_index + 1.0)))
+
+
+def calorimeter_energy_variance_floor(
+    k_B: float, temperature: float, heat_capacity: float, gamma: float,
+    alpha: float, loop_gain: float, xi: float = 1.0,
+) -> float:
+    """
+    Least variance of an unbiased linear estimate of an instantaneous energy
+    deposit, tau sqrt(B (A + B)), written in device parameters:
+
+        4 k_B T^2 C sqrt(x (gamma + x)),   x = xi / (alpha * loop_gain)
+
+    with A = 4 gamma k_B T^2 G, B = xi * 4 k_B T P_J / L^2, P_J = L G T / alpha and
+    tau = C / G. alpha and the loop gain are taken at constant current; xi is the
+    Johnson-noise factor (1 for beta = 0, 1 + 2 beta in the linear approximation).
+
+    Lean: resolution_variance_ge, resolution_variance_attained
+          (Detection/ColoredMatchedFilter.lean),
+          energy_resolution_floor (Electrothermal/EnergyResolution.lean)
+    """
+    x = xi / (alpha * loop_gain)
+    return 4.0 * k_B * temperature ** 2 * heat_capacity * float(np.sqrt(x * (gamma + x)))
+
+
 def johnson_nep_correction_factor(loop_gain: float) -> float:
     """
     Ratio of a series LOAD resistor's ETF-aware Johnson NEP to its ETF-unaware

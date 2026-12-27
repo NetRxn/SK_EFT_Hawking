@@ -43,9 +43,10 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
   - The rotating-wave section states that its norm constants are caller-supplied for a transverse drive, that it is an upper bound only, and that no ceiling uses it.
   - Budget-2 theorems are no longer described as showing that their hypotheses can hold.
   - Citations removed: Irwin1995, DeLucia2024, Kailath1967, LeCam1986, Gabor1946, BlochSiegert1940. Added: McCammon2005, Tsang2021, Duembgen2010, Tsujino2010, Walter2017, Gambetta2007.
-  - Open: Tsang2021, Duembgen2010, Tsujino2010 and WangRenner2012 are not yet in `CITATION_REGISTRY` and have no filed source; new decimals in the text are typed by hand and need generated tables.
+  - Open: Tsang2021, Duembgen2010, Tsujino2010, WangRenner2012 and Swordy2026 are not yet in `CITATION_REGISTRY` and have no filed source; new decimals in the text are typed by hand and need generated tables.
   - Photon counting: the miss bound at a given false-alarm probability, its attainment and the relative-entropy bound are now cited as theorems (`Detection/PoissonFalseAlarm`); the abstract and conclusion state the bound that holds, not only the one that fails.
   - Electrothermal: floors at general link factor and the attainment theorem (`Electrothermal/GeneralLinkFloors`) show that the hypotheses hold together and that the floor is attained. Needs PR 583.
   - Citation added: WangRenner2012.
   - Stability with inductance, series resistance and current sensitivity is now a theorem (`Electrothermal/InductiveStability`).
   - Figures. Figure 1 is redrawn: miss probability against false-alarm probability with the optimal rule and both proved floors, and average error at a bright background. Labels in figures 2 and 3 are revised. `poisson_miss_floor` and `poisson_miss_floor_relative_entropy` are added to `formulas.py`.
+  - Energy resolution: new subsection with the limit for frequency-dependent noise (`Detection/ColoredMatchedFilter`, `Electrothermal/EnergyResolution`) and a comparison with three published optical sensors. Values come from `tables.py`. Citation added: Swordy2026.

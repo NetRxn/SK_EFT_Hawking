@@ -46,6 +46,8 @@ current-dependent resistance, stability is equivalent to two explicit inequaliti
 detector's own Johnson noise and that of a series load are derived from one circuit and heat-balance
 pair. Referred to the input, the first needs no feedback correction and vanishes at strong feedback,
 while the second carries the factor $|1-\mathcal{L}|$ and does not vanish.
+With the noise kept at every frequency, the same circuit gives the classical limit on the energy
+resolution of a calorimeter, which we compare with three published optical sensors.
 We also mark where three simple formulas stop applying: for photon counting over a bright
 baseline, the miss probability is bounded by $e^{-(N_a-N_b)}$ only after multiplication by the
 probability of rejecting background correctly, stability cannot
@@ -558,6 +560,61 @@ $\gamma>0$ are \thm{load\_error\_floor\_gamma}, which includes the detector's Jo
 of a series load, and \thm{phonon\_error\_floor\_gamma}, which holds for any readout of the stated
 linear class whose white noise density is at least the phonon density at $\gamma$.
 
+\subsection{Energy resolution, and three published sensors}
+\label{sec:resolution}
+
+A calorimeter that absorbs single photons receives its energy as a short pulse of power. White noise at
+the low-frequency value then gives no useful bound, since the energy of the power template grows without
+limit as the pulse shortens. The frequency dependence of the noise has to be kept. For a one-sided noise
+density $S(f)$ and a template with spectrum $P(f)$, every linear filter obeys
+\begin{equation}
+\mathrm{SNR}^2\;\le\;4\int_0^\infty\frac{|P(f)|^2}{S(f)}\,df ,
+\label{eq:colored}
+\end{equation}
+with equality for the filter $P/S$ (\thm{colored\_signal\_sq\_le}, \thm{colored\_signal\_sq\_eq}).
+
+The noise density follows from the same circuit. Let $C$ be the heat capacity and $\tau=C/G$. In the
+linearized equations at angular frequency $\omega$ (\thm{SolvesHarmonicBalance}), the power that drives
+the same current as a detector voltage $v$ satisfies
+$|p|^2=\bigl(I_0\,dR/dT\bigr)^{-2}G^2(1+\omega^2\tau^2)\,|v|^2$, whatever the series impedance
+(\thm{harmonicBalance\_inputReferred}). The detector's Johnson noise referred to input power is therefore
+$\mathrm{NEP}_J^2\,(1+\omega^2\tau^2)$ (\thm{johnson\_inputReferred\_sq}), while the thermal-link noise is
+white. With $A=4\gamma k_BT^2G$ and $B=\mathrm{NEP}_J^2$, every linear filter that returns the energy of
+an instantaneous deposit without bias has variance
+\begin{equation}
+\sigma_E^2\,\ge\,\tau\sqrt{B(A+B)}
+\,=\,4k_BT^2C\sqrt{x(\gamma+x)}
+\label{eq:resolution}
+\end{equation}
+with $x=1/(\alpha\mathcal{L})$ (\thm{energy\_resolution\_floor}). A filter that uses the whole record, before and after the deposit,
+attains it (\thm{resolution\_variance\_attained}). Noise added by the load or the amplifier can only
+raise the variance. Equation~\eqref{eq:resolution} is the small-signal limit of Irwin and
+Hilton~\cite{IrwinHilton2005} without load and amplifier noise. What is added here is the proof.
+A resistance that depends on current multiplies $B$ by a factor $\xi$, and hence $x$ by the same factor,
+when $\alpha$ and $\mathcal{L}$ are taken at constant current. In the linear approximation
+of~\cite{IrwinHilton2005} $\xi=1+2\beta$, so for $\beta\ge0$ the value at $\xi=1$ remains a lower bound.
+
+Swordy \emph{et al.}\ report three tungsten sensors for single optical photons, with every parameter in
+Eq.~\eqref{eq:resolution} measured~\cite{Swordy2026}. Table~\ref{tab:resolution} compares the limit with
+their results at a photon energy of $0.8$~eV. We take $\gamma=\tfrac12(1+r^{-(n+1)})$, the form those
+authors use, and their bath temperature of $50$~mK. With $\xi=1+2\beta$ the limit agrees with the authors'
+own evaluation of the device model, which is a check on the arithmetic and not an independent test. The
+measured widths lie above the limit for each sensor, by a factor of
+$\input{tables/resolution_measured_over_limit_mc.tex}\unskip$ for the best one. The width expected from
+the measured noise accounts for part of the difference. The authors attribute the rest mainly to energy
+that leaves the sensor as athermal phonons, which a model with one thermal body does not contain.
+
+\begin{table}[t]
+\caption{Full width at half maximum of the energy resolution, in meV, for the sensors
+of~\cite{Swordy2026} at $0.8$~eV. The columns $\xi=1$ and $\xi=1+2\beta$ are Eq.~\eqref{eq:resolution}
+with $x=\xi/(\alpha\mathcal{L})$. ``Model'' is the authors' limit from device parameters, ``Noise'' the
+width they compute from the measured noise, and ``Pulses'' the width measured with single photons.}
+\label{tab:resolution}
+\begin{ruledtabular}
+\input{tables/energy_resolution.tex}
+\end{ruledtabular}
+\end{table}
+
 \section{Two-level control}
 \label{sec:control}
 
@@ -731,7 +788,7 @@ or the Coq \texttt{infotheo} library, and we assert no absence there.
 \thm{IsResponsivityChain}, \thm{IsUncorrelatedAt}, \thm{IsCountRule},
 \thm{IsShotFilteredMoments}, \thm{IsThermalFluctuationLimited},
 \thm{IsThermalFluctuationLimitedGamma}, \thm{SolvesHeatBalance}, \thm{SolvesDrivenBalance},
-\thm{SolvesSinusoidalBalance} and \thm{SolvesCoupledNoiseBalance}, together with
+\thm{SolvesSinusoidalBalance}, \thm{SolvesCoupledNoiseBalance} and \thm{SolvesHarmonicBalance}, together with
 \thm{PerturbationsDecay}, which is the conclusion of \thm{etf\_stable\_iff}. The composites with
 relaxation add the hypothesis $1-e^{-t/T_1}\le e_1$ discussed in Section~\ref{sec:composite}.
 
@@ -774,8 +831,10 @@ becomes a sharp miss bound for a bright baseline once it is multiplied by the pr
 rejecting background correctly, and it is not an average-error floor there. The one- and two-sided bandwidth conventions disagree on the boxcar, while a convention
 switch applied consistently to noise density and bandwidth cancels.
 
-The remaining step toward real devices is an evaluation of the chain from the published parameters of a
-working detector, with the frequency dependence that inductance gives the noise.
+For the energy of a single photon the white-noise assumption can be dropped, and the resulting limit can
+be evaluated from published device parameters. The measured widths of three optical sensors lie above it.
+Two effects outside the model would tighten the comparison: the loss of energy to athermal phonons, and
+the noise of the load and the amplifier.
 
 \begin{acknowledgments}
 Formalization was carried out in \Lean{} against Mathlib and PhysLib. We thank the Mathlib and
@@ -818,6 +877,9 @@ Readout of Superconducting Qubits}, Phys. Rev. Applied \textbf{7}, 054020 (2017)
 \bibitem{IrwinHilton2005} K.~D.~Irwin and G.~C.~Hilton, \emph{Transition-Edge Sensors}, in
 C.~Enss (ed.), \emph{Cryogenic Particle Detection}, Topics in Applied Physics \textbf{99}, Springer
 (2005), p.~63. DOI:10.1007/10933596\_3.
+
+\bibitem{Swordy2026} L.~Swordy \emph{et al.}, \emph{Energy resolving optical transition-edge sensor
+approaching fundamental limits} (2026). arXiv:2611.17350.
 
 \bibitem{deHaan2025} T.~de~Haan, \emph{Johnson Noise Suppression in AC-Biased Transition-Edge Sensor
 Bolometers: A Th\'evenin-Equivalent Circuit Analysis} (2025). arXiv:2509.01850.
