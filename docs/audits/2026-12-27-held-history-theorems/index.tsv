@@ -1721,7 +1721,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	59	preparedJoin
 lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	63	equilibrium_output_budget	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	71	warm_equilibrium_stability	setup	general, not ported	FiniteFamilyReadout FiniteStrategyPolicy	readout error after a warm-up: the triangle inequality with the bounds of FiniteRelaxation and FiniteFamilyReadout
 lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	89	warm_paired_errors_stability	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	112	warm_paired_mixture_stability	setup	general, not ported	FiniteFamilyReadout FiniteStrategyPolicy	readout error after a warm-up under a noise mixture: the triangle inequality with the bounds of FiniteRelaxation and FiniteFamilyReadout
+lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	112	warm_paired_mixture_stability	setup	general, not ported	FiniteFamilyReadout FiniteStrategyPolicy	readout error after a warm-up under a noise mixture: the triangle inequality with the bounds of FiniteRelaxation, FiniteFamilyReadout and FiniteAdaptiveMixtureSurvival
 lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	145	three_input_density	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	147	three_family	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteAdaptiveGibbsReadout.lean	150	three_diagonal	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
@@ -1815,8 +1815,8 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	181	family
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	183	familyA_valid	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	184	familyB_valid	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	186	full_laws	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	193	pre_qubit_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	203	pre_joint_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	193	pre_qubit_distance	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	203	pre_joint_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	213	family_factor	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	223	observed_distance_upper	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialCoherentReadout.lean	237	first_event_separation	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -1999,11 +1999,11 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	548	schedu
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	551	schedule_spectatorState_stationary	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	553	schedule_spectator_distance	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	556	schedule_no_global_strict_contraction	control	generalized on main	FiniteRelaxation	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	566	shared_tree_traceDist	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	576	continueFamily_valid	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	583	continueFamily_contraction	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	590	scheduleFamily_downstream_contraction	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	597	scheduleFamily_downstream_readout_lower	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	566	shared_tree_traceDist	general	covered on main	FiniteAdaptiveMapPerturbation	tree_contraction
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	576	continueFamily_valid	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	583	continueFamily_contraction	general	covered on main	FiniteAdaptiveMapPerturbation	tree_contraction
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	590	scheduleFamily_downstream_contraction	general	covered on main	FiniteAdaptiveMapPerturbation FiniteRetainedReadout	tree_contraction with branchDistance_retained_le
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	597	scheduleFamily_downstream_readout_lower	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	607	schedule_zero_dose	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	618	schedule_zero_duration	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	622	schedule_zero_rates	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
@@ -2011,7 +2011,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	627	schedu
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	635	imaginary_tensor_not_hermitian	control	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	642	schedule_no_global_alpha_contraction	control	instance of a general statement	FiniteRelaxation	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	649	continueFamily_same_marginal	value	instance of a general statement	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	656	schedule_after_localTree_contraction	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialEnvironmentLift.lean	656	schedule_after_localTree_contraction	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialInterventionProcess.lean	17	history_half_split_positive_trace	value	archived	FiniteReflectedProcess FiniteHistoryEffects FiniteQubitPauliProcess	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialInterventionProcess.lean	40	history_half_split_normalized	value	archived	FiniteReflectedProcess FiniteHistoryEffects FiniteQubitPauliProcess	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialInterventionProcess.lean	49	history_split_indicator_effect	general	in a partly covered group	FiniteReflectedProcess FiniteHistoryMoments	depth group: outer and interior marginals covered, extension maps not
@@ -2082,7 +2082,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	280	terminal
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	286	branch_difference	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	299	histories_exhaustive	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	307	impossible_branches	control	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	310	strict_error	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	310	strict_error	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	318	history_improvement	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	322	terminal_improvement	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryReadout.lean	328	literal_table_sums	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -2168,8 +2168,8 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	480
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	484	environmentX_product	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	488	order_products	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	496	order_qubit_difference	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	506	order_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	521	order_distance_strict	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	506	order_distance	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	521	order_distance_strict	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	531	imaginary_trace	control	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	533	imaginary_diagonal	control	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialMemoryScheduleControls.lean	536	imaginary_weighted_trace	control	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -2251,8 +2251,8 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	207	observed_
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	218	first_event_separation	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	223	observed_distance_lower	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	228	observed_distance_upper	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	231	pre_qubit_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	235	pre_joint_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	231	pre_qubit_distance	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	235	pre_joint_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	242	tree_output_distance	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	248	tree_history_variation	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	258	decisionProjection_hermitian	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
@@ -2271,16 +2271,16 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	323	optimalSc
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	328	all_effect_isLeast	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	333	randomized_isLeast	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	340	probability_zero	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	346	covariant_full_laws	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	346	covariant_full_laws	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	354	covariant_branches	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	361	covariant_distances	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	365	covariant_attains	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	361	covariant_distances	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	365	covariant_attains	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	368	quarter_probabilities	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	372	quarter_family_equal	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	377	quarter_erasure	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	384	quarter_every_effect	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	388	quarter_every_readout	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	392	quarter_every_history	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	372	quarter_family_equal	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	377	quarter_erasure	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	384	quarter_every_effect	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	388	quarter_every_readout	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	392	quarter_every_history	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	396	half_rule_worse	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	408	zero_cosine_tie	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	411	zero_readout	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
@@ -2334,11 +2334,11 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	765	witness_p
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	768	witness_nonzero_H	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	769	witness_actual_GKSL	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	775	witness_noise_action	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	782	witness_actual_families	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	782	witness_actual_families	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	789	witness_complete_tables	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	799	witness_named_rules	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	806	witness_effect_optimum	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	814	witness_history_optimum	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	806	witness_effect_optimum	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	814	witness_history_optimum	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	829	diagonalResetKeep_normalized	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	831	diagonalResetFlip_normalized	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	845	reset_after_phase_tensor	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
@@ -2353,8 +2353,8 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	909	diagonalS
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	916	diagonalSystemFlip_tensor	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	923	diagonal_system_families	general	not covered		not classified by the name rules
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	933	computational_laws_equal	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	936	quarter_optima	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	944	covariant_optima	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	936	quarter_optima	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	944	covariant_optima	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	952	reset_valid	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	955	reset_every_effect	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	959	reset_every_instrument	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
@@ -2388,11 +2388,11 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1121	diagonal
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1131	diagonal_stationary_tables	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1136	diagonal_stationary_same_tree	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1140	side_null_score_nonzero	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1144	covariant_named_history_attainment	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1144	covariant_named_history_attainment	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1147	fixture_distances	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1156	fixture_named_history_rules	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1163	witness_named_history_rules	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1171	pre_evolution_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1171	pre_evolution_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialPhaseReadout.lean	1180	computational_physical_laws	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	44	normalized	general	covered on main	FiniteReflectedProcess FiniteReflectedSchedule	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	52	state_nil	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
@@ -2415,8 +2415,8 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	142	alpha_nil	gen
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	143	beta_nil	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	144	alpha_cons	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	148	beta_cons	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	154	alpha_append	general	in a partly covered group	FiniteReflectedProcess FiniteHistoryMoments	depth group: outer and interior marginals covered, extension maps not
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	156	beta_append	general	in a partly covered group	FiniteReflectedProcess FiniteHistoryMoments	depth group: outer and interior marginals covered, extension maps not
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	154	alpha_append	general	covered on main	FiniteDephasingSchedule	on main under the same name
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	156	beta_append	general	covered on main	FiniteDephasingSchedule	on main under the same name
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	160	alpha_product	general	covered on main	FiniteReflectedProcess FiniteReflectedSchedule	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	165	beta_product	general	covered on main	FiniteReflectedProcess FiniteReflectedSchedule	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	170	coefficients	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
@@ -2452,7 +2452,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	381	zero_duration
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	385	zero_rate_doses	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	393	zero_rate_actions	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	397	zero_dephasing_actions	general	covered on main	FiniteKMSGeometry FiniteKMSSectors FiniteDephasingSchedule FiniteHistoryEffects	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	406	logTwo_coefficients	value	archived	FiniteDephasingSchedule FiniteDephasingGenerator FiniteQubitPauliHistory	
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	406	logTwo_coefficients	value	instance of a general statement	FiniteDephasingSchedule	on main under the same name
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialSchedule.lean	418	imaginary_offDiagonal	control	archived	FiniteDephasingSchedule FiniteDephasingGenerator FiniteQubitPauliHistory	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	39	ham_left_right	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	45	ham_exp	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
@@ -2465,14 +2465,14 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	93	scaledH_tw
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	100	noise_generator	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	106	actual_generator	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	113	ham_noise_commute	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	129	V_diagonal	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	135	V_adjoint	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	138	V_mul_neg	restatement	archived, restatement		restates a general result at a fixed depth, or linearity of a map
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	141	V_unitary	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	129	V_diagonal	general	covered on main	FiniteNontracialThermalRotation	on main under the same name
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	135	V_adjoint	general	covered on main	FiniteNontracialThermalRotation	on main under the same name
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	138	V_mul_neg	general	covered on main	FiniteNontracialThermalRotation	on main under the same name
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	141	V_unitary	general	covered on main	FiniteNontracialThermalRotation	on main under the same name
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	146	phase_normalized	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	151	phase_action	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	154	phase_observable	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	158	C_entry	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	158	C_entry	general	covered on main	FiniteNontracialThermalRotation	on main under the same name
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	163	C_zero	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	165	C_group	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	167	C_inverse	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
@@ -2519,7 +2519,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	329	C_half_E0
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	331	C_half_nontrivial	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	336	C_half_pauliX	value	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	341	phase_not_injective	control	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	346	C_diagonal	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	346	C_diagonal	general	covered on main	FiniteNontracialThermalRotation	on main under the same name
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	351	C_rho	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	355	C_diagonalPart	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	358	diagonalPart_C	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
@@ -2553,8 +2553,8 @@ lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	481	timed_app
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	486	timed_observable_cons	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	489	timed_dual	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	492	timed_observable_append	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	497	elapsed_nonneg	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
-lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	501	elapsed_append	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	497	elapsed_nonneg	general	covered on main	FiniteDephasingSchedule	on main under the same name
+lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	501	elapsed_append	general	covered on main	FiniteDephasingSchedule	on main under the same name
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	505	schedule_C	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	512	timed_factor	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
 lean/SKEFTHawking/QuantumNetwork/FiniteNontracialThermalPhase.lean	521	timed_observable_factor	general	in a partly covered group	FiniteDephasingPhase FiniteKMSIsometry FiniteDiagonalSectors	phase group: about two thirds covered
@@ -2639,9 +2639,9 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	125	contro
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	152	physicalStep_action	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	161	physicalStep_GKSL	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	207	compiler_mixture	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	223	compiler_errors	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	223	compiler_errors	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	244	noisyStep_four	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	253	compiled_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	253	compiled_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	260	compiled_additive	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	269	compiled_history	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	276	compiled_terminal	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
@@ -2697,15 +2697,15 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	752	ideal_
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	758	noisy_history_optimum	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	766	ideal_nonfeedback_difference	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	781	noisy_nonfeedback_difference	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	796	frame_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	796	frame_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	807	frame_difference_norm	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	814	ideal_nonfeedback_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	820	noisy_nonfeedback_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	814	ideal_nonfeedback_distance	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	820	noisy_nonfeedback_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	829	feedback_event_change	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	835	feedback_event_strict	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	842	compiled_stability	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	861	compiled_additive_stability	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	880	compiled_attained_optima	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	880	compiled_attained_optima	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	896	compiled_six_tables	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	912	arbitrary_readout_effect	setup	generalized on main	FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	918	physical_family_optimum	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
@@ -2717,18 +2717,18 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	955	noisy_
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	961	choice_tables_normalized	value	generalized on main	FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	967	nominal_error	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	981	quarter_contrast	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	984	quarter_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	991	quarter_transported_error	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1005	quarter_sign_error	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1019	quarter_physical_optimum	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	984	quarter_distance	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	991	quarter_transported_error	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1005	quarter_sign_error	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1019	quarter_physical_optimum	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1028	quarter_strict_history_gain	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1042	ideal_root_marginal	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1048	noisy_root_marginal	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1062	noisy_root_difference	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1072	noisy_root_variation	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1072	noisy_root_variation	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1084	half_readout_contrast	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1087	half_readout_distances	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1098	half_evolution_erases	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1087	half_readout_distances	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1098	half_evolution_erases	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1106	compiled_physical_inputs	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1125	witness_decay	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1127	witness_actual_input	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
@@ -2753,7 +2753,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1347	evolu
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1363	instrument_noise_action	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1371	instrument_noise_changes_action	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1382	compiled_zero_depth	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1392	compiled_zero_noise_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1392	compiled_zero_noise_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1398	psd_zero_trace_input	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1401	compiled_zero_trace_branches	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1408	same_policy_equilibrium	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
@@ -2762,26 +2762,26 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1422	pure_
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1434	pure_initial_evolved_endpoint	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1439	decay_finite	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1443	explicit_pulse_at_zero_wait	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1449	compiled_history_optima	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1449	compiled_history_optima	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1463	compiled_hermitian_contraction	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1470	compiled_budget_domains	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1477	evolved_aligned	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1482	experiment_physical_inputs	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1494	equal_terminal_error	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1505	feedback_terminal_every_effect	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1505	feedback_terminal_every_effect	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1512	full_evolution_reversal	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1522	full_instrument_relabels	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1528	half_readout_retains_history	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1537	full_rate_compiler_bound	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1544	impossible_histories_retained	control	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1551	noise_populates_zero_cell	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1564	root_family_valid	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1576	root_family_variation	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1581	root_family_history_error	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1591	first_label_optimum	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1564	root_family_valid	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1576	root_family_variation	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1581	root_family_history_error	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1591	first_label_optimum	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1600	quarter_compiler_additive	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1625	witness_terminal_and_comparator	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1638	witness_error_changes	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1638	witness_error_changes	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1654	witness_physical_H	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1658	full_noise_distinguishes	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1667	psd_real_trace_zero	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
@@ -2792,14 +2792,14 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1693	evolv
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1719	zero_attenuation_controls	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1723	full_channel_third_gaps	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1740	zero_rate_preserves_physical_phase	setup	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1744	compiled_physical_optima	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1762	witness_prepared_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1744	compiled_physical_optima	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1762	witness_prepared_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1773	quarter_signed_matrices	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1786	choice_history_error	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1798	strict_choice_attains	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1786	choice_history_error	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1798	strict_choice_attains	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1816	signal_choice_is_strict	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1823	signal_choice_optimal	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1831	signal_decision_cells	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1823	signal_choice_optimal	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1831	signal_decision_cells	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1843	concrete_six_tables	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1859	quarter_signal_choice	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelAdaptiveReadout.lean	1867	witness_feedback_events	value	archived	FiniteFamilyReadout FiniteStrategyPolicy	
@@ -3038,13 +3038,13 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	541	all_ef
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	549	randomized_isLeast	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	562	inducedEffect_positive	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	567	inducedEffect_complement	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	573	inducedEffect_admissible	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	573	inducedEffect_admissible	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	576	inducedEffect_weight	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	584	arbitrary_instrument_effect	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	589	physical_isLeast	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	601	tree_output_distance	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	609	premeasurement_distance	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	614	covariant_attains	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	614	covariant_attains	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	621	old_computational_branches	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	627	old_computational_distance	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	635	continuation_first_equal	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
@@ -3053,11 +3053,11 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	644	termin
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	655	terminal_distance_zero	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	662	preProjection_hermitian	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	664	preProjection_square	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	666	preProjection_admissible	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	666	preProjection_admissible	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	670	preProjection_weight	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	676	pre_effect_attains	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	686	pre_physical_attains	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	693	pre_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	676	pre_effect_attains	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	686	pre_physical_attains	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	693	pre_isLeast	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	704	family_tie	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	716	tie_every_effect	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	723	tie_every_instrument	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
@@ -3081,18 +3081,18 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	811	fixed_
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	816	covariant_nine_branches	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	821	fixed_eighteen_entries	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	827	covariant_eighteen_entries	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	837	witness_fixed_errors	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	843	witness_best_errors	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	850	witness_covariant_errors	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	837	witness_fixed_errors	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	843	witness_best_errors	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	850	witness_covariant_errors	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	859	witness_best_formula	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	862	witness_covariant_formula	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	864	witness_effect_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	871	witness_randomized_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	878	witness_physical_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	885	witness_covariant_effect_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	893	witness_covariant_randomized_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	901	witness_covariant_physical_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	909	witness_decision_laws	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	864	witness_effect_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	871	witness_randomized_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	878	witness_physical_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	885	witness_covariant_effect_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	893	witness_covariant_randomized_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	901	witness_covariant_physical_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	909	witness_decision_laws	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	916	witness_third_mass	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	921	witness_third_positive	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	927	covariant_same_retention	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -3101,20 +3101,20 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	938	zero_p
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	942	zero_time_preparation	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	945	zero_rate_preparation	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	948	pure_zero_third	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	952	quarter_erasure	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	952	quarter_erasure	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	958	half_reversal	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	973	zero_rate_half_coordinate	control	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	981	zero_rate_nonidentity	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	989	physical_preparation_contract	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	996	full_level_two_coordinates	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1004	pre_physical_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1014	witness_pre_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1021	witness_pre_physical_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1004	pre_physical_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1014	witness_pre_isLeast	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1021	witness_pre_physical_isLeast	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1028	tree_history_variation	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1035	quarter_distances	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1049	quarter_all_effects	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1035	quarter_distances	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1049	quarter_all_effects	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1056	quarter_all_instruments	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1061	quarter_all_randomized	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1061	quarter_all_randomized	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1066	zero_preparation_every_effect	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1074	zero_preparation_physical_error	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCoherentReadout.lean	1080	old_combined_branches	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -3222,7 +3222,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedMemoryObservabilityEx
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedMemoryObservabilityExamples.lean	561	baseline_ball_refutes_uniform_sign	value	archived	FiniteKMSCompression FiniteQubitPauliCompression	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedMemoryObservabilityExamples.lean	570	ordinary_event_probability	value	archived	FiniteKMSCompression FiniteQubitPauliCompression	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedMemoryObservabilityExamples.lean	580	ordinary_and_signed_distinct	value	archived	FiniteKMSCompression FiniteQubitPauliCompression	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedMemoryObservabilityExamples.lean	590	projection_and_compression_guards	control	general, not ported	FiniteKMSCompression FiniteQubitPauliCompression	counterexample in dimension three: the projection need not preserve positivity and compression need not be multiplicative; main has the exact condition for the second in FiniteKMSCompression
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedMemoryObservabilityExamples.lean	590	projection_and_compression_guards	control	general, not ported	FiniteKMSCompression FiniteQubitPauliCompression	counterexample in dimension three: the projection need not preserve positivity and compression need not be multiplicative; for the second, main has the exact condition (compression_mul_eq_iff) and a counterexample in dimension two (compression_phase_sq_ne)
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedStrategyMemory.lean	27	feature_inner	general	in a partly covered group	FiniteStrategyReflection FiniteStrategyPolicy FiniteStrategySchedule FiniteStrategyAppended	strategy group: about three quarters covered
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedStrategyMemory.lean	45	feature_projection	general	in a partly covered group	FiniteStrategyReflection FiniteStrategyPolicy FiniteStrategySchedule FiniteStrategyAppended	strategy group: about three quarters covered
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelCompressedStrategyMemory.lean	49	projection_mem	general	in a partly covered group	FiniteStrategyReflection FiniteStrategyPolicy FiniteStrategySchedule FiniteStrategyAppended	strategy group: about three quarters covered
@@ -3472,23 +3472,23 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	145	liftSt
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	147	liftState_posSemidef	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	149	liftState_isHermitian	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	151	liftState_density	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	159	thermal_normalized	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	163	thermal_spectator	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	167	thermal_density	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	173	thermal_action	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	193	thermal_difference	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	201	phaseUnitary_unitary	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	211	thermal_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	228	inducedEffect_positive	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	234	inducedEffect_sum	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	238	inducedEffect_complement	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	242	inducedEffect_admissible	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	247	inducedEffect_weight	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	256	instrumentError_effect	general	not covered		not classified by the name rules
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	159	thermal_normalized	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	163	thermal_spectator	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	167	thermal_density	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	173	thermal_action	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	193	thermal_difference	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	201	phaseUnitary_unitary	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	211	thermal_distance	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	228	inducedEffect_positive	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	234	inducedEffect_sum	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	238	inducedEffect_complement	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	242	inducedEffect_admissible	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	247	inducedEffect_weight	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	256	instrumentError_effect	general	covered on main	FiniteFamilyReadout	instrumentError_eq_readoutError
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	265	physical_isLeast	general	covered on main once example data is supplied	FiniteMemoryLift FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	273	thermal_branchFamily	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	280	thermal_branchDistance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	287	thermal_physical_isLeast	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	273	thermal_branchFamily	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	280	thermal_branchDistance	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	287	thermal_physical_isLeast	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	301	block_ext	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	308	gibbsReset_normalized	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	311	gibbsReset_action	general	covered on main once example data is supplied	FiniteMemoryLift FiniteRetainedReadout	
@@ -3497,27 +3497,27 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	327	gibbsR
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	335	reset_equal_marginal	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	339	left_block	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	344	right_block	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	350	generator_block	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	374	actual_generator	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	392	equilibrium_phase_trace	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	350	generator_block	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	374	actual_generator	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	392	equilibrium_phase_trace	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	398	channel_observable_action	general	covered on main once example data is supplied	FiniteMemoryLift FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	411	phaseUnitary_adjoint	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	416	thermal_observable_action	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	430	thermal_zero_time	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	436	thermal_zero_rate	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	441	finite_retention_positive	general	not covered		not classified by the name rules
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	411	phaseUnitary_adjoint	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	416	thermal_observable_action	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	430	thermal_zero_time	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	436	thermal_zero_rate	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	441	finite_retention_positive	general	covered on main	FiniteDephasingSchedule	positivity of the exponential
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	443	stationary_product	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	450	spectatorState_density	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	456	tensor_distance	general	covered on main once example data is supplied	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	464	spectatorState_distance	general	covered on main	FiniteMemoryLift FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	469	no_global_strict_contraction	control	generalized on main	FiniteRelaxation	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	484	swap_normalized	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	489	swap_entry	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	494	swap_tensor	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	484	swap_normalized	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	489	swap_entry	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	494	swap_tensor	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	500	swap_breaks_same_marginal	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	510	same_marginal_trace	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	516	thermal_history_equal	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	523	thermal_block_propagator	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	516	thermal_history_equal	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelEnvironmentLift.lean	523	thermal_block_propagator	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	39	Rinv_adjoint	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	44	dualState_adjoint	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	47	dualState_add	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -3557,8 +3557,8 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	326	memory_
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	333	measured_universal_lower_bound	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	341	memory_universal_lower_bound	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	349	measured_attainer_eval	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	357	memory_grouped_attainer_eval	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	364	memory_sequential_attainer_eval	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	357	memory_grouped_attainer_eval	general	not covered		the name rules found no general statement on main
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	364	memory_sequential_attainer_eval	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	371	reference_sandwich_entry	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	378	dualD_decomposition	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	397	signal_metric	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -3620,7 +3620,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	946	side_en
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	954	central_reset_independent_memory	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	969	physical_gap_domain	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	979	finite_retention_and_zero_dose	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	984	same_weights_distinct_updates	value	general, not ported	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	equal outcome weights do not force equal updated states: true already of any two instruments with the same effects
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryReadout.lean	984	same_weights_distinct_updates	value	general, not ported	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	equal outcome weights do not force equal updated states: two instruments can have the same effects and different Kraus operators; this row is one example in dimension three
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryTransfer.lean	38	synthesis_from_raw	general	covered on main once example data is supplied	FiniteGramReconstruction FiniteKMSGeometry FiniteDephasingSchedule FiniteHistoryEffects	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryTransfer.lean	42	raw_synthesis	general	covered on main once example data is supplied	FiniteGramReconstruction FiniteKMSGeometry FiniteDephasingSchedule FiniteHistoryEffects	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelHistoryTransfer.lean	48	mean_one	setup	archived	FiniteDephasingPhase FiniteDephasingPhaseLindblad FiniteQubitPauliPhase	
@@ -3960,7 +3960,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	637	P_distan
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	645	D_entries	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	649	D_spectral	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	657	D_norm	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	663	evolved_signal_distance	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	663	evolved_signal_distance	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	674	left_tensor_distance	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	681	third_distance	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	689	memory_run_history	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -3993,7 +3993,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	996	optimal_
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1005	optimal_decision_table_laws	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1016	optimal_decision_non_tie	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1022	optimal_actual_ties_A	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1031	optimal_zero_signal_ties_A	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1031	optimal_zero_signal_ties_A	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1039	optimal_zero_retention_ties_A	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1043	optimal_zero_contrast_ties_A	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1048	optimal_structural_ties_A	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
@@ -4011,11 +4011,11 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1146	sequent
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1157	sequential_normalized	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1173	sequential_zero_effect	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1184	sequential_grouped_weights	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1194	sequential_grouped_error	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1194	sequential_grouped_error	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1203	grouped_memory_trace	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1222	grouped_error	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1222	grouped_error	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1242	memory_named_attainer	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1251	memory_sequential_attainer	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1251	memory_sequential_attainer	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1259	sequential_branch_tensor	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1275	R_zero	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1280	sequential_grouped_state_distinction	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -4035,10 +4035,10 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1416	destruc
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1430	fixture_shifted_distance	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1438	fixture_shifted_error	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1446	fixture_shifted_isLeast	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1458	opposite_quarter_erasure	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1458	opposite_quarter_erasure	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1467	quarter_tables	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1478	quarter_physical_minima	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1487	pi_fixed_and_reoptimized	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1487	pi_fixed_and_reoptimized	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1497	single_arm_control	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1509	exp_quarter_pos	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1514	exp_quarter_neg	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -4102,7 +4102,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1957	full_W_
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1971	grouped_induced_effect	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1977	grouped_table	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	1992	coarse_table_identity	value	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2001	sequential_measured_decision_table	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2001	sequential_measured_decision_table	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2012	memory_all_effect_isLeast	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2023	memory_randomized_isLeast	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2031	impossible_history_counts	control	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
@@ -4111,7 +4111,7 @@ lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2040	impossi
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2045	identical_physical_error	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2052	E_reset_memory_valid	general	covered on main	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2061	E_reset_all_physical_errors	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
-lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2079	quarter_all_physical_errors	general	not covered		needs readout after a rotation, a joint step of system and memory, or feedback
+lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2079	quarter_all_physical_errors	general	not covered		the name rules found no general statement on main
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2090	zero_input_all_physical_errors	general	covered on main once example data is supplied	FiniteFamilyReadout FiniteRetainedReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2098	secondGapHalfTurn_positive	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
 lean/SKEFTHawking/QuantumNetwork/FiniteThreeLevelMemoryReadout.lean	2101	zero_rate_still_nonidentity	setup	archived	FiniteRetainedReadout FiniteMemoryLift FiniteFamilyReadout	
