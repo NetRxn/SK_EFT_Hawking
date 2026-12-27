@@ -36,8 +36,8 @@ local stochastic, which is not done here. For the toric code with independent
 noise, Dennis, Kitaev, Landahl and Preskill (arXiv:quant-ph/0110143) obtain a
 lower bound of `0.0114`, about 27 times larger, by counting self-avoiding walks.
 
-Not covered: faults inside the circuits that measure the checks, which act on
-several qubits at once, a faulty last round, and efficient decoding.
+Faults inside the circuits that measure the checks are in
+`CircuitNoiseThreshold`. Not covered: a faulty last round, efficient decoding.
 -/
 
 import SKEFTHawking.FaultTolerance.ToricCodeThreshold
@@ -90,6 +90,25 @@ omit [Fintype ι] [DecidableEq ι] [Fintype ρ] [DecidableEq ρ] in
 @[simp] theorem flips_last (h : Loc ι ρ T → ZMod 2) : flips h (Fin.last T) = 0 := by
   simp [flips]
 
+omit [Fintype ι] [DecidableEq ι] [Fintype ρ] [DecidableEq ρ] in
+theorem accumulated_zero (h : Loc ι ρ T → ZMod 2) :
+    accumulated h 0 = fun i => h (.inl (0, i)) := by
+  funext i
+  have : (Iic (0 : Fin (T + 1))) = {0} := by ext u; simp
+  simp [accumulated, this]
+
+omit [Fintype ι] [DecidableEq ι] [Fintype ρ] [DecidableEq ρ] in
+theorem accumulated_succ (h : Loc ι ρ T → ZMod 2) (u : Fin T) :
+    accumulated h u.succ = accumulated h u.castSucc + fun i => h (.inl (u.succ, i)) := by
+  funext i
+  have h2 : Iic u.succ = insert u.succ (Iic u.castSucc) := by
+    ext v
+    simp only [mem_Iic, mem_insert, Fin.le_def, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
+    omega
+  have h3 : u.succ ∉ Iic u.castSucc := by simp [Fin.le_def]
+  simp only [accumulated, Pi.add_apply]
+  rw [h2, sum_insert h3, add_comm]
+
 omit [DecidableEq ι] in
 theorem historyMatrix_mulVec (H : Matrix ρ ι (ZMod 2)) (h : Loc ι ρ T → ZMod 2)
     (t : Fin (T + 1)) (r : ρ) :
@@ -108,11 +127,7 @@ theorem historyMatrix_mulVec (H : Matrix ρ ι (ZMod 2)) (h : Loc ι ρ T → ZM
 omit [DecidableEq ι] in
 theorem historyMatrix_mulVec_zero (H : Matrix ρ ι (ZMod 2)) (h : Loc ι ρ T → ZMod 2) (r : ρ) :
     (historyMatrix H T *ᵥ h) (0, r) = record H h 0 r := by
-  have h1 : accumulated h 0 = fun i => h (.inl (0, i)) := by
-    funext i
-    have : (Iic (0 : Fin (T + 1))) = {0} := by ext u; simp
-    simp [accumulated, this]
-  rw [historyMatrix_mulVec, record, Pi.add_apply, h1]
+  rw [historyMatrix_mulVec, record, Pi.add_apply, accumulated_zero]
   congr 1
   cases T with
   | zero => simpa using (congrFun (flips_last h) r).symm
@@ -128,15 +143,6 @@ omit [DecidableEq ι] in
 theorem historyMatrix_mulVec_succ (H : Matrix ρ ι (ZMod 2)) (h : Loc ι ρ T → ZMod 2)
     (u : Fin T) (r : ρ) :
     (historyMatrix H T *ᵥ h) (u.succ, r) = record H h u.succ r + record H h u.castSucc r := by
-  have h1 : accumulated h u.succ = accumulated h u.castSucc + fun i => h (.inl (u.succ, i)) := by
-    funext i
-    have h2 : Iic u.succ = insert u.succ (Iic u.castSucc) := by
-      ext v
-      simp only [mem_Iic, mem_insert, Fin.le_def, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
-      omega
-    have h3 : u.succ ∉ Iic u.castSucc := by simp [Fin.le_def]
-    simp only [accumulated, Pi.add_apply]
-    rw [h2, sum_insert h3, add_comm]
   have h4 : (∑ v : Fin T, if v.castSucc = u.succ ∨ v.succ = u.succ then h (.inr (v, r)) else 0) =
       flips h u.succ r + flips h u.castSucc r := by
     have h5 : ∀ v : Fin T, (if v.castSucc = u.succ ∨ v.succ = u.succ then h (.inr (v, r)) else 0) =
@@ -158,7 +164,7 @@ theorem historyMatrix_mulVec_succ (H : Matrix ρ ι (ZMod 2)) (h : Loc ι ρ T �
         rw [flips_castSucc]
         simp [Fin.castSucc_inj]
     · simp
-  rw [historyMatrix_mulVec, h4, record, record, h1, mulVec_add]
+  rw [historyMatrix_mulVec, h4, record, record, accumulated_succ, mulVec_add]
   simp only [Pi.add_apply]
   linear_combination (-1 : ZMod 2) * CharTwo.add_self_eq_zero ((H *ᵥ accumulated h u.castSucc) r)
 
