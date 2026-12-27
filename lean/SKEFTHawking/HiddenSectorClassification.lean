@@ -63,8 +63,9 @@ namespace SKEFTHawking
 **T1 (anomaly_index_weyl_singlet)**: N SM-singlet Weyl fermions contribute
 a ℤ₁₆ anomaly index equal to `(N : ZMod 16)`.
 
-Each Weyl fermion contributes +1 (from `weyl_anomaly_unit`); summing N
-unit contributions in `ZMod 16` yields `(N : ZMod 16)`. This is the
+Each Weyl fermion with charge `X = 1 mod 4`, for example the conjugate of a right-handed neutrino
+with `X = 5`, contributes +1. A fermion with `X = 3 mod 4` contributes −1, and `X = 0` is not allowed
+(`MixedChargeAnomalyIndex`). Summing N unit contributions in `ZMod 16` yields `(N : ZMod 16)`. This is the
 direct formalization of the "each Weyl is a unit" folklore statement
 used informally throughout the Wang / García-Etxebarria literature.
 

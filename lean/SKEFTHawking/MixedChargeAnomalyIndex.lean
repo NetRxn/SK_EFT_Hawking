@@ -198,7 +198,8 @@ theorem singlet_not_cancels (n : ℕ) :
 
 /-- An even index does not cancel the Standard Model index. -/
 theorem not_cancels_of_even_index {a : ZMod 16} (ha : Even a) : 13 + a ≠ 0 := by
-  revert a
+  obtain ⟨r, rfl⟩ := ha
+  revert r
   decide
 
 /-- Topological order of index `2` together with one sterile neutrino has the required index. -/

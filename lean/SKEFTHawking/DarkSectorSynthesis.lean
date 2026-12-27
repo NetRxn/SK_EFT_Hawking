@@ -24,7 +24,7 @@ single Paper 17 narrative:
    (w = 0, from W7 `fracton_cosmo_dust_pressureless`) are all distinct.
    No two of them can be identified.
 
-3. **Collective invisibility to direct detection.** Wang T-0 has no
+3. **Collective invisibility to direct detection.** T-0 has no
    particle content; FG torsion DM couples only gravitationally; fracton
    DM has σ_eff = 0 (W7 `fracton_bullet_sigma_zero`). Together these
    give a thematic statement: every emergent-gravity DM candidate
@@ -96,11 +96,10 @@ single Paper 17 narrative:
 - **Synth1 `DarkSectorCandidate` + `candidate_passes_basic_viability`**:
   a synthesis structure carrying kind + viability flags, with a
   decidable predicate.
-- **Synth2 `phase5x_candidates_all_pass_basic_viability`**: the five
-  canonical Phase 5x candidates (T-0 topological, S-0 3-sterile,
-  C-1 Wan-Wang mixed-charge, FG torsion, fracton p-wave 1 MeV) all
-  pass the basic viability check, by native_decide over explicit
-  witnesses.
+- **Synth2 `phase5x_candidates_viability_matrix`**: of the five Phase 5x
+  candidates, three sterile neutrinos (S-0) and the fracton superfluid pass.
+  Topological order alone (T-0) and C-1 do not cancel the Standard Model
+  anomaly, and FG torsion is not cold dark matter.
 - **Rank1 `empirical_hook_ranking_transitive`**: the decidable linear
   order `hook_priority` is strict on the five hooks.
 - **Rank2 `merger_outranks_direct_detection`**: specialization of Rank1
@@ -122,6 +121,7 @@ import Mathlib
 import SKEFTHawking.Basic
 import SKEFTHawking.HiddenSectorClassification
 import SKEFTHawking.HiddenSectorMixedCharge
+import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.FangGuTorsionDM
 import SKEFTHawking.FractonDarkMatter
@@ -135,6 +135,7 @@ open SKEFTHawking.FractonDarkMatter
    fracton_sm_singlet_from_ym_incompat fracton_gravity_attractive
    sigma_eff_isolated_fracton FractonDMStatus is_viable_at_epoch
    dilldown_witness_1MeV dilldown_witness_viable)
+open SKEFTHawking.MixedChargeAnomalyIndex (sectorIndex three_sterile_cancel c1_not_cancels)
 open SKEFTHawking.FangGuTorsionDM
   (PerfectFluidData mink_trace eos_w is_dust poisson_source
    traceless_iff_w_one_third fg_cdm_obstruction)
@@ -225,11 +226,13 @@ theorem hidden_sector_fracton_compatible
 /-- The five emergent-gravity DM candidate kinds formalized in Phase 5x
 (all SM-singlet at the gauge level, none observable by nuclear recoil). -/
 inductive EmergentGravityDMKind where
-  /-- Wang T-0: K-gauge TQFT, zero particle content. W2 + roadmap. -/
+  /-- T-0: topological order alone. It cannot cancel the Standard Model index
+  (`topological_order_alone_not_cancels`). -/
   | Z16Topological_T0
   /-- S-0: three sterile Weyl fermions. W2 `three_singlets_satisfy_hidden_sector`. -/
   | Z16Singlet_S0
-  /-- C-1: Wan-Wang mixed-charge 7+1 candidate. W2b Track X. -/
+  /-- C-1: seven fermions of charge −2 and one of charge 6. It does not cancel the Standard Model index
+  (`MixedChargeAnomalyIndex.c1_not_cancels`). -/
   | Z16Mixed_C1
   /-- Fang-Gu torsion DM from uncondensed e-loops. W4. -/
   | FGTorsion
@@ -445,25 +448,35 @@ theorem fg_loop_distinct_from_no_source :
 
 /-! ## 8. Synthesis structure and candidate classifier -/
 
-/-- A synthesis record tracking basic per-candidate viability flags
-used in the Paper 17 ranking. The `basic_viability` flag is the
-conjunction (as a Bool) of: SM-singlet + no direct-detection signal
-above current LZ sensitivity + no tree-level CDM conflict + Phase 5x
-deep research verdict = (viable | conditional). -/
+/-- A candidate with its viability flag. For the three `ℤ₁₆` candidates the flag is the anomaly
+condition. For the other two it is an input from the literature assessment. -/
 structure DarkSectorCandidate where
   kind : EmergentGravityDMKind
   /-- Does the candidate pass the basic viability filter? -/
   basic_viability : Bool
   deriving DecidableEq, Inhabited
 
-/-- The five canonical Phase 5x candidates. Each entry's
-`basic_viability` reflects the roadmap verdict at Wave 8. -/
+/-- Topological order alone cancels the Standard Model index if some even index does. A gapped phase
+that preserves the symmetry, with topological order and no particles, has an even index: see
+arXiv:1912.13069 for the obstruction and arXiv:2006.16996, Sec. 5.2, for this symmetry. That input is
+cited, not proved here. -/
+def TopologicalOrderCancels : Prop := ∃ r : ZMod 16, 13 + (r + r) = 0
+
+instance : Decidable TopologicalOrderCancels :=
+  inferInstanceAs (Decidable (∃ r : ZMod 16, 13 + (r + r) = 0))
+
+/-- Topological order alone does not cancel the index of three generations. -/
+theorem topological_order_alone_not_cancels : ¬ TopologicalOrderCancels := by decide
+
+/-- The five candidates of Phase 5x. Sectors that cancel the index and are not in this list are in
+`MixedChargeAnomalyIndex` (`mixed_cancels`, `topological_index_two_and_one_sterile`). Their
+phenomenology is not assessed. -/
 def candidate_T0 : DarkSectorCandidate :=
-  ⟨.Z16Topological_T0, true⟩  -- W2 + deep research: PREFERRED
+  ⟨.Z16Topological_T0, decide TopologicalOrderCancels⟩
 def candidate_S0 : DarkSectorCandidate :=
-  ⟨.Z16Singlet_S0, true⟩       -- W2: viable sterile warm DM
+  ⟨.Z16Singlet_S0, decide (H_MixedChannelZ16Cancels sectorIndex ⟨3, fun _ => 5⟩)⟩
 def candidate_C1 : DarkSectorCandidate :=
-  ⟨.Z16Mixed_C1, true⟩         -- W2b Track X: Wan-Wang viable
+  ⟨.Z16Mixed_C1, decide (H_MixedChannelZ16Cancels sectorIndex c1_wan_wang)⟩
 def candidate_FG : DarkSectorCandidate :=
   ⟨.FGTorsion, false⟩          -- W4: kinematically obstructed at CDM level
 def candidate_fracton_pwave : DarkSectorCandidate :=
@@ -476,27 +489,29 @@ def candidate_passes_basic_viability (c : DarkSectorCandidate) : Prop :=
 instance : DecidablePred candidate_passes_basic_viability :=
   fun c => decEq c.basic_viability true
 
-/-- **Synth2.** Four of the five canonical Phase 5x candidates pass
-the basic viability filter; FG torsion DM fails it at the CDM level
-per W4 `fg_cdm_obstruction`. Decidable classification over the five
-explicit witnesses. -/
+/-- **Synth2.** Three sterile neutrinos and the fracton superfluid pass. Topological order alone and
+C-1 fail because they do not cancel the anomaly. FG torsion fails as cold dark matter
+(`fg_cdm_obstruction`). -/
 theorem phase5x_candidates_viability_matrix :
-    candidate_passes_basic_viability candidate_T0 ∧
+    ¬ candidate_passes_basic_viability candidate_T0 ∧
     candidate_passes_basic_viability candidate_S0 ∧
-    candidate_passes_basic_viability candidate_C1 ∧
+    ¬ candidate_passes_basic_viability candidate_C1 ∧
     ¬ candidate_passes_basic_viability candidate_FG ∧
     candidate_passes_basic_viability candidate_fracton_pwave := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · unfold candidate_passes_basic_viability candidate_T0; decide
-  · unfold candidate_passes_basic_viability candidate_S0; decide
-  · unfold candidate_passes_basic_viability candidate_C1; decide
+  · simpa [candidate_passes_basic_viability, candidate_T0] using topological_order_alone_not_cancels
+  · simpa [candidate_passes_basic_viability, candidate_S0] using three_sterile_cancel
+  · simpa [candidate_passes_basic_viability, candidate_C1] using c1_not_cancels
   · unfold candidate_passes_basic_viability candidate_FG; decide
   · unfold candidate_passes_basic_viability candidate_fracton_pwave; decide
 
-/-- Count of canonical viable candidates at Wave 8 (four of five). -/
+/-- Two of the five candidates pass. -/
 theorem phase5x_viable_candidate_count :
-    (#[candidate_T0, candidate_S0, candidate_C1,
-       candidate_fracton_pwave].size) = 4 := by rfl
+    ([candidate_T0, candidate_S0, candidate_C1, candidate_FG,
+       candidate_fracton_pwave].countP (·.basic_viability)) = 2 := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := phase5x_candidates_viability_matrix
+  unfold candidate_passes_basic_viability at h1 h2 h3 h4 h5
+  simp [h1, h2, h3, h4, h5]
 
 /-! ## 9. Empirical-hook ranking (Rank1, Rank2) -/
 
