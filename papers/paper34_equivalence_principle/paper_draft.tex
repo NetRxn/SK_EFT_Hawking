@@ -2,21 +2,13 @@
 
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{xcolor}
 \usepackage{hyperref}
-
-\newcommand{\WEP}{\textsc{wep}}
-\newcommand{\EEP}{\textsc{eep}}
-\newcommand{\SEP}{\textsc{sep}}
-\newcommand{\etaWEP}{\eta}
 
 \input{../../docs/counts.tex}
 
 \begin{document}
 
-\title{Equivalence-principle classification of dark-sector mechanisms in
-an emergent-gravity substrate: a vestigial-only violation surface}
+\title{Free fall of composite bodies in vestigial gravity}
 
 \author{John G. Roehm}
 \affiliation{Independent Researcher; \texttt{NetRxn137@gmail.com}}
@@ -24,32 +16,18 @@ an emergent-gravity substrate: a vestigial-only violation surface}
 \date{\today}
 
 \begin{abstract}
-Dark-sector mechanisms in candidate emergent-gravity scenarios have
-historically been discussed in prose without explicit commitment to
-their equivalence-principle (EP) status. This paper makes that
-commitment formal: we classify six distinct mechanisms relevant to a
-recent emergent-gravity Anderson-Higgs-type Wilsonian (ADW) program by
-which level of the equivalence principle they violate, encode the
-classification as decidable predicates in Lean~4, and prove the
-structural consequences. Two mechanisms violate the weak EP and hence
-all three levels: \emph{vestigial differential coupling}, in which the
-metric and tetrad fields acquire different vacuum expectation values so
-that bosons and fermions couple to gravity through different effective
-geometries (giving the maximal $\eta = 1$, already excluded by current
-satellite tests~\cite{Touboul2017}); and \emph{vestigial relics}, which
-predict a residual $\eta \sim 10^{-18}$ from defect remnants in a
-full-tetrad phase, sub-MICROSCOPE and at the projected design
-sensitivity discussed for STEP-class satellite missions. The remaining four mechanisms (Einstein--Cartan
-torsion-trace coupling, fracton subdiffusion~\cite{Pretko2017},
-Berezhiani--Khoury Thomas--Fermi superfluid dark
-matter~\cite{Berezhiani2015}, and hidden-sector $\mathbb{Z}_{16}$
-singlets) satisfy all three EP levels. The structural conclusion is
-that EP violation in this substrate is \emph{vestigial-only}: any
-positive EP-violation result implies vestigial physics, and any
-null result at sub-$10^{-19}$ precision excludes vestigial gravity. The
-classification ships in Lean~4 with \epThms{} substantive theorems, zero
-\texttt{sorry} statements, and zero new axioms beyond the kernel's
-three.
+In vestigial gravity fermions couple to one part of the metric and bosons to all of
+it, so bodies of different composition can fall differently. We relate the size of the
+effect to the difference $\delta$ between the potentials that the two kinds feel. Two
+bodies whose energies are in fermions to the fractions $s_1$ and $s_2$ have an
+E\"otv\"os ratio of at least $\delta\,|s_1-s_2|$. The final MICROSCOPE result then
+requires $\delta\le10^{-11}$ for ordinary matter as the source of the field, if the
+fractions differ by an assumed $10^{-3}$. If dark matter consists of relics of the
+vestigial phase, their field is tested separately. Torsion balances that compare
+the pull of the galactic dark matter on beryllium, titanium and aluminium allow
+$\delta$ up to $0.2$ under the same assumption. No theory yet gives $\delta$, so
+neither limit excludes vestigial gravity, and no null result can show that $\delta$ is
+zero. The statements about $\delta$ are proved in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -57,228 +35,138 @@ three.
 \section{Introduction}
 \label{sec:intro}
 
-The equivalence principle is the foundational symmetry of classical
-general relativity~\cite{Will2018}. It admits three nested formulations:
+The weak equivalence principle states that all bodies fall alike in a gravitational
+field, whatever they are made of. It is measured by the E\"otv\"os ratio
+\begin{equation}
+ \eta=\frac{2(a_1-a_2)}{a_1+a_2}
+\end{equation}
+of the accelerations of two bodies. In space the ratio is zero within a few
+$10^{-15}$~\cite{Touboul2022}.
 
-\begin{itemize}
-\item \textbf{Weak EP (\WEP)}: test masses follow the same trajectory in
-a gravitational field, regardless of internal composition. The
-violation parameter is $\eta = (a_1 - a_2)/\frac{1}{2}(a_1 + a_2)$. The
-MICROSCOPE satellite mission~\cite{Touboul2017} sets
-$|\eta| < 1.0 \times 10^{-15}$, the strongest current bound.
-\item \textbf{Einstein EP (\EEP)}: \WEP\ together with local Lorentz
-invariance and local position invariance.
-\item \textbf{Strong EP (\SEP)}: \EEP\ extended to gravitational
-self-energy (Nordtvedt parameter $\eta_N$), tested by lunar laser
-ranging.
-\end{itemize}
+Volovik's vestigial gravity~\cite{Volovik2024Vestigial} gives a reason why it could
+differ from zero. The metric is a pair correlation of a fluctuating tetrad $\hat E$, and it can
+be nonzero before the tetrad itself has a mean value. With a mean tetrad
+$e=\langle\hat E\rangle$ the metric is the sum
+\begin{equation}
+ g_{\mu\nu}=\eta_{ab}\,e^a_\mu e^b_\nu+\tilde g_{\mu\nu},
+ \label{eq:metric}
+\end{equation}
+where $\tilde g$ comes from the correlations. Fermions couple to the first part and
+bosons to the sum. The source concludes that the equivalence principle can be
+violated and gives no size.
 
-A mechanism that violates \WEP\ thereby violates \EEP\ and \SEP. The
-converse is not generally true: a mechanism may violate \EEP\ via
-Lorentz-invariance breaking in subsystems with degenerate
-gravitational coupling, or \SEP\ alone via composition-independent
-self-energy effects. Each mechanism therefore has a \emph{weakest}
-EP level it violates (or no violation if all three are satisfied),
-which propagates upward.
+We ask what the tests of free fall say about this. Section~\ref{sec:fall} derives the
+E\"otv\"os ratio of composite bodies, Sec.~\ref{sec:limits} applies it to the
+measurements, and Sec.~\ref{sec:open} states what is missing for a prediction. The
+theorems named in the text are in \texttt{VestigialFreeFall.lean}.
 
-The dark-sector landscape of recent emergent-gravity programs contains
-several distinct mechanisms whose EP-violation status has been
-discussed only at the prose level. This paper takes six concrete
-mechanisms (spanning vestigial gravity, Einstein--Cartan torsion,
-fracton physics, single-field superfluid dark matter, and
-hidden-sector $\mathbb{Z}_{16}$ singlets) and forces an explicit
-commitment per mechanism through a Lean~4 formalization. The
-$6\times 3$ classification matrix is the substantive output: it
-surfaces both the vestigial-only character of the project's
-EP-violation surface and the $\eta$-scale separations relevant to
-near-term satellite EP tests.
+\section{Free fall of composite bodies}
+\label{sec:fall}
 
-\section{Mechanism enumeration}
-\label{sec:enum}
+Consider a weak static field. Each kind of particle responds to the potential of its
+own metric, relative to the background of that metric. Let the potential of the
+fermions be $(1-\delta)$ times that of the bosons.
 
-The six mechanisms are:
+The size of $\tilde g$ does not fix $\delta$. If the tetrad part is a constant multiple
+of the full metric, then $\delta=0$ however large $\tilde g$ is
+(\texttt{share\_of\_proportional}). Only a difference in how the two parts respond to a
+source makes $\delta$ nonzero.
 
-\paragraph*{Vestigial differential coupling.}
-In a phase where the metric correlator is non-zero but the tetrad VEV
-vanishes, bosons couple minimally to the metric $g_{\mu\nu}$, while
-fermions require a non-zero tetrad VEV $\langle e^a_\mu \rangle$ to
-couple to gravity. The differential coupling parameter
-$\Delta_{\mathrm{EP}} = 1 - \langle e^a_\mu \rangle / \sqrt{\langle
-e^a_\mu e^b_\nu\rangle \eta_{ab}}$ takes the maximal value
-$\Delta_{\mathrm{EP}} = 1$ in this phase. The corresponding
-$\eta_{\max} = 1$ is already incompatible with any current EP precision.
+Let $s$ be the relative change of the rest energy of a body per unit potential of the
+fermions. It is the fraction of the energy that is in fermions, up to factors of order
+one from internal stresses. The body falls with acceleration $g\,(1-\delta s)$, and two
+bodies have the ratio
+\begin{equation}
+ \eta=\frac{2\delta\,(s_2-s_1)}{2-\delta\,(s_1+s_2)}
+ \label{eq:eotvos}
+\end{equation}
+(\texttt{eotvos\_acceleration}). It vanishes exactly if $\delta=0$ or the two fractions
+agree (\texttt{eotvos\_eq\_zero\_iff}). For $\delta\ge0$ it obeys
+\begin{equation}
+ |\eta|\ge\delta\,|s_1-s_2|
+ \label{eq:lower}
+\end{equation}
+(\texttt{le\_abs\_eotvos}). If fermions did not respond to the field at all, then
+$\delta=1$, and a body of bosons and a body of fermions would have $\eta=2$
+(\texttt{eotvos\_of\_no\_fermion\_response}). This is the largest value for two
+non-negative accelerations (\texttt{eotvos\_le\_two}).
 
-\paragraph*{Vestigial relics.}
-In the full-tetrad phase, residual differential coupling from
-topological-defect remnants gives $\eta \sim 10^{-18}$. This is
-sub-MICROSCOPE and at the projected design sensitivity discussed for
-STEP-class satellite missions ($\eta \sim 10^{-18}$ target).
+The vestigial phase itself has $e=0$. Fermions then have no metric to fall in, and
+Eq.~\eqref{eq:eotvos} does not apply. In particular the vestigial phase does not
+predict $\delta=1$. Its problem with observation is more basic, because ordinary matter
+contains fermions that do fall.
 
-\paragraph*{Einstein--Cartan torsion-trace coupling.}
-A torsion-loop dark-matter mechanism in Einstein--Cartan gravity. Its
-failure mode as a cold-dark-matter candidate is kinematic
-(the equation of state is $w = 1/3$ rather than $w = 0$), not an
-EP violation. The torsion-trace loop coupling is universal across
-charged species, so no species-dependent acceleration arises at tree
-level.
+\section{Limits from measurements}
+\label{sec:limits}
 
-\paragraph*{Fracton subdiffusion.}
-Pretko-style dipole-conservation enforces universal mobility decay
-across all matter species~\cite{Pretko2017}. The subdiffusion rate is
-identical for all species (the underlying constraint is a
-charge-conservation relation), so no \WEP\ violation arises.
+By Eq.~\eqref{eq:lower} a limit on $|\eta|$ is a limit on $\delta\,|s_1-s_2|$
+(\texttt{share\_le}). Table~\ref{tab:limits} gives it for five measurements. The two
+halves of the table answer different questions, because $\delta$ can depend on what
+produces the field.
 
-\paragraph*{Thomas--Fermi superfluid dark matter.}
-Berezhiani--Khoury single-field condensate dark
-matter~\cite{Berezhiani2015} with uniform coupling to gravity. The
-Thomas--Fermi profile is composition-independent; phenomenology
-appears in galactic merger sonic-boom signatures, not in EP tests.
+\begin{table}[t]
+\caption{Limits from measured E\"otv\"os ratios at two standard deviations. The fourth
+column assumes that the fermion fractions of the two bodies differ by $10^{-3}$. The
+rows for dark matter use an estimated acceleration of $5\times10^{-11}$~m/s$^2$ toward
+the galactic dark matter~\cite{Wagner2012}.}
+\label{tab:limits}
+\input{tables/free_fall_limits.tex}
+\end{table}
 
-\paragraph*{Hidden-sector $\mathbb{Z}_{16}$ singlets.}
-Standard-Model-singlet dark-matter candidates carrying the
-$\mathbb{Z}_{16}$ topological charge but no Standard-Model gauge
-charge. Decoupled from visible-sector EP tests by construction.
+\paragraph*{Ordinary matter as the source.} In the field of the Earth the MICROSCOPE
+satellite compared titanium and platinum alloys~\cite{Touboul2022}. For an assumed
+difference $|s_1-s_2|\ge10^{-3}$ and a ratio of at most $10^{-14}$, the limit is
+$\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). The two parts of the metric in
+Eq.~\eqref{eq:metric} must then respond to ordinary matter almost equally.
 
-\section{Formal classification}
-\label{sec:lean}
+\paragraph*{Dark matter as the source.} Regions left over from the vestigial phase could
+form dark matter. We do not estimate their abundance. If they do, their field may act differently on fermions and
+bosons even when the field of ordinary matter does not. A test in the field of the Earth
+does not see this. Torsion balances do, because the direction to the galactic centre
+rotates with respect to the laboratory. The limits on $\delta$ for this source are weak,
+between $0.1$ and $0.2$ for the assumed difference in composition. They still exclude
+that the field of such relics acts on bosons only, for the same
+assumption (\texttt{le\_abs\_eotvos\_one}). The estimated acceleration assumes a standard dark halo.
 
-The classification ships as a Lean~4 formalization in
-\texttt{lean/SKEFTHawking/EquivalencePrinciple.lean}. Three EP levels
-\texttt{WEP}, \texttt{EEP}, \texttt{SEP} are encoded as an inductive
-type with a numerical-order projection:
-$\texttt{WEP} \mapsto 0$, $\texttt{EEP} \mapsto 1$, $\texttt{SEP}
-\mapsto 2$. Six mechanisms form a second inductive enumeration. The
-function
-$\texttt{violationLevel} : \texttt{EPMechanism} \to \texttt{Option
-EPLevel}$
-assigns each mechanism its weakest violated level, or \texttt{none}.
-Decidable predicates $\texttt{violatesAt}$ and $\texttt{satisfiesAt}$
-implement the level propagation: a \WEP-violator violates \WEP,
-\EEP, and \SEP\ via the order projection.
+\paragraph*{Composition.} The difference $|s_1-s_2|$ is not known for any of these
+pairs. The electrostatic energy of the nuclei gives about $2\times10^{-3}$ between
+titanium and platinum, and the surface energy gives a contribution of the same size and
+the opposite sign. How the nuclear binding energy divides between fermions and
+bosons has not been calculated. A cancellation in one pair of materials would weaken its limit,
+and the use of several pairs protects against that.
 
-The substantive theorems are:
+\section{What a prediction needs}
+\label{sec:open}
 
-\begin{itemize}
-\item Six per-mechanism classifications (\texttt{*\_violates\_WEP} for
-the two vestigial mechanisms, \texttt{*\_satisfies\_all\_EP} for the
-remaining four).
-\item A central structural statement
-\texttt{ep\_violation\_is\_vestigial\_only}: among the six mechanisms,
-exactly the two vestigial-phase phenomena violate \WEP.
-\item A consistency theorem
-\texttt{vestigial\_microscope\_violation\_consistent} pinning the
-classification's commitment for vestigial gravity to the project's
-companion module on dark-sector classification.
-\item Distinguishability theorems
-\texttt{vestigial\_vs\_fangGu\_distinct\_EP\_profile} and
-\texttt{distinct\_violationLevel\_implies\_distinct\_mechanism}.
-\item A structural lemma \texttt{violatesAt\_mono} encoding the
-hierarchical subsumption of EP levels.
-\item Quantitative anchors tying the classification to the published
-$\eta$-bound constants:
-\texttt{vestigial\_phase\_eta\_violates\_microscope\_bound}
-($\eta_{\max} = 1.0 > 10^{-15}$, \texttt{norm\_num}-backed) and
-\texttt{vestigial\_relics\_below\_microscope\_bound}
-($\eta_{\mathrm{relic}} = 10^{-18} < 10^{-15}$, also \texttt{norm\_num}-backed).
-\item A cross-module bridge \texttt{fangGu\_failure\_mode\_is\_kinematic\_not\_ep},
-which imports the Einstein--Cartan torsion module and invokes the
-torsion-trace obstruction theorem to confirm that the failure mode
-of that mechanism is kinematic rather than EP-related.
-\end{itemize}
+No null result can show that $\delta$ is zero. For every positive limit on $|\eta|$ some
+$\delta>0$ stays below it for all pairs of bodies (\texttt{exists\_share\_below}). A
+measured violation would not single out vestigial gravity either, since other theories
+with composition-dependent couplings predict one.
 
-A Python mirror at \texttt{src/equivalence\_principle/} provides the
-identical classification as a dictionary lookup, \epTests{} \texttt{pytest}
-cases pinning Python and Lean to numerical agreement, and four named
-numerical constants:
-\texttt{MICROSCOPE\_BOUND} $= 1.0 \times 10^{-15}$,
-\texttt{STEP\_TARGET} $= 1.0 \times 10^{-18}$,
-\texttt{VESTIGIAL\_PHASE\_ETA\_MAX} $= 1.0$,
-\texttt{VESTIGIAL\_RELICS\_ETA} $= 1.0 \times 10^{-18}$.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.95\textwidth]{figures/fig_ep_violation_matrix.png}
-\caption{\label{fig:matrix}
-Equivalence-principle violation matrix (left) and $\eta$-scale
-comparison (right). The two vestigial mechanisms violate all three
-EP levels; the four non-vestigial mechanisms satisfy all three. The
-right panel locates the vestigial-phase $\eta_{\max} = 1$, the
-MICROSCOPE bound $\eta < 10^{-15}$~\cite{Touboul2017}, the
-vestigial-relic $\eta \sim 10^{-18}$, and the next-generation
-satellite-test target $\eta \sim 10^{-18}$ on a common log scale.
-}
-\end{figure*}
-
-\section{Cross-mechanism structure}
-\label{sec:tensions}
-
-The matrix surfaces three structural facts:
-
-\paragraph*{Vestigial-only violation surface.}
-Among six mechanisms spanning four distinct dark-sector physics
-families, only the two vestigial-phase phenomena violate the
-equivalence principle. This is the load-bearing substantive content:
-any positive EP-violation result at $\eta \in [10^{-19}, 10^{-15}]$
-implies vestigial physics within this dark-sector landscape.
-
-\paragraph*{Two distinct vestigial $\eta$ scales.}
-Within the vestigial family, the in-phase mechanism
-($\eta_{\max} = 1$, already excluded) and the relic mechanism
-($\eta \sim 10^{-18}$, sub-MICROSCOPE) sit at very different scales.
-The MICROSCOPE bound separates them: vestigial-phase coupling is
-ruled out at current precision, while vestigial relics await a
-next-generation satellite test at $\eta \sim 10^{-18}$ precision.
-
-\paragraph*{Cross-mechanism distinguishability.}
-The four non-violating mechanisms are degenerate by EP status alone
-(all satisfy all three levels), so EP tests alone cannot distinguish
-them; distinguishability requires additional kinematic
-equation-of-state signatures, cosmological core-profile constraints,
-or direct-detection floors. EP tests \emph{do}, however, distinguish
-the vestigial family from the rest.
-
-\section{Outlook}
-\label{sec:outlook}
-
-A positive next-generation satellite-EP-test result at
-$\eta \sim 10^{-18}$ would corroborate the vestigial-relics mechanism
-and place a bound on the underlying defect-remnant density. A null
-result at $\eta \lesssim 10^{-19}$ excludes vestigial-relic-induced
-violations and forces a re-examination of which late-time
-emergent-gravity phase the substrate occupies. The four non-vestigial
-mechanisms make no testable EP prediction at any precision, so EP
-tests alone are agnostic to them.
-
-The next steps integrate this classification with cosmological
-perturbation constraints (different EP profiles produce distinct
-CMB-polarization signatures via differential coupling of photons
-versus neutrinos) and with energy-condition analyses, since
-mechanisms violating \SEP\ may also violate the dominant energy
-condition on the relevant emergent stress-energy tensor, opening
-loopholes for cosmological-singularity theorems.
+Two calculations would turn the limits into a test. The first is the linear response of
+the two parts of the metric to a source, which gives $\delta$. The equations of motion of
+the tetrad model determine it, and a lattice simulation could measure it from the
+correlations of the metric with the energy of fermions and of bosons. The second is the
+fraction of the energy of a nucleus that couples to the tetrad, which gives $s_1-s_2$.
+Most of that energy is in the fields of the strong interaction, so it needs
+an assumption about how gluons couple to the two parts.
 
 \begin{thebibliography}{99}
 
-\bibitem{Will2018}
-C.~M.~Will,
-\emph{Theory and Experiment in Gravitational Physics}, 2nd ed.\
-(Cambridge University Press, 2018).
-
-\bibitem{Touboul2017}
+\bibitem{Touboul2022}
 P.~Touboul \emph{et al.\/} (MICROSCOPE Collaboration),
-``MICROSCOPE Mission: First Results of a Space Test of the Equivalence
-Principle,''
-Phys.\ Rev.\ Lett.\ \textbf{119}, 231101 (2017); arXiv:1712.01176.
+``MICROSCOPE mission: final results of the test of the equivalence principle,''
+Phys.\ Rev.\ Lett.\ \textbf{129}, 121102 (2022); arXiv:2209.15487.
 
-\bibitem{Pretko2017}
-M.~Pretko,
-``Subdimensional particle structure of higher rank U(1) spin liquids,''
-Phys.\ Rev.\ B \textbf{95}, 115139 (2017); arXiv:1604.05329.
+\bibitem{Volovik2024Vestigial}
+G.~E.~Volovik,
+``Fermionic quartet and vestigial gravity,''
+JETP Lett.\ \textbf{119}, 330 (2024); arXiv:2312.09435.
 
-\bibitem{Berezhiani2015}
-L.~Berezhiani and J.~Khoury,
-``Theory of dark matter superfluidity,''
-Phys.\ Rev.\ D \textbf{92}, 103510 (2015); arXiv:1507.01019.
+\bibitem{Wagner2012}
+T.~A.~Wagner, S.~Schlamminger, J.~H.~Gundlach, and E.~G.~Adelberger,
+``Torsion-balance tests of the weak equivalence principle,''
+Class.\ Quantum Grav.\ \textbf{29}, 184002 (2012); arXiv:1207.2442.
 
 \end{thebibliography}
 

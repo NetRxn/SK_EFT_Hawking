@@ -72,6 +72,7 @@ Nothing else belongs here.
 | `src/dark_sector/everpresent_lambda.py` | Everpresent Lambda (Model 1) simulated and compared with the DESI DR2 distances. |
 | `src/dark_sector/fr_comparisons.py` | Published fits of f(R) dark energy to distance data, compared with flat LambdaCDM. |
 | `src/dark_sector/fracton_dm.py` | Phase 5x Wave 7: Fracton Dark Matter Phenomenology. |
+| `src/dark_sector/free_fall_limits.py` | Limits on a composition-dependent potential from tests of free fall. |
 | `src/dark_sector/sfdm_merger_forecast.py` | Lensing estimate for superfluid dark matter in merging galaxy clusters. |
 | `src/dark_sector/sfdm_sk_eft.py` | Phase 5x Wave 5 — SK-EFT framework applied to Superfluid Dark Matter. |
 | `src/dark_sector/synthesis.py` | Phase 5x Wave 8 — Dark Sector Synthesis and Cross-Connections. |

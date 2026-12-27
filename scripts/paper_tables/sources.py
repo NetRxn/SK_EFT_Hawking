@@ -841,6 +841,24 @@ def everpresent_rows() -> list[dict]:
             for r in RESULTS]
 
 
+def free_fall_rows() -> list[dict]:
+    """Limits on a composition-dependent potential, by source of the field (D5, paper 34)."""
+    from src.dark_sector.free_fall_limits import ILLUSTRATIVE_DIFFERENCE, TESTS
+
+    rows, last = [], None
+    for t in TESTS:
+        share = t.share_limit(ILLUSTRATIVE_DIFFERENCE)
+        rows.append({
+            'source': t.source_of_field if t.source_of_field != last else '',
+            'bodies': t.bodies,
+            'product': _format_sci(t.limit, 1),
+            'share': f'${share:.2f}$' if share > 0.01 else _format_sci(share, 1),
+            'reference': rf'\cite{{{t.reference}}}',
+        })
+        last = t.source_of_field
+    return rows
+
+
 def merger_cluster_rows() -> list[dict]:
     """Merging clusters needed for 3 sigma, for each shape of the compressed region (D5)."""
     from src.dark_sector.sfdm_merger_forecast import FEATURE_SHAPES, detection_requirements
