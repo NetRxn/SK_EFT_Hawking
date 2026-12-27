@@ -73,8 +73,8 @@
     }
   ],
   "tier": 2,
-  "title": "GW170817 / vestigial-graviton",
-  "target_journal": "PRL",
+  "title": "Induced gravity with Lorentz-violating matter: the graviton does not ride the matter cone",
+  "target_journal": "PRD",
   "phase7_subphase": "7b",
   "stage9_status": "pending",
   "stage10_status": "pending",
@@ -105,18 +105,12 @@
   "readiness": "RED",
   "readiness_last_computed": "2026-08-15",
   "length_target": {
-    "unit": "word_equivalents",
-    "ceiling": 3750,
-    "source": "PRL author guide (3750 word equivalents: text + 300/figure + tables + captions + refs)",
-    "abstract_ceiling": {
-      "unit": "characters",
-      "ceiling": 600,
-      "source": "PRL author guide — abstract of roughly 600 characters",
-      "source_verified": false,
-      "source_note": "UNVERIFIED against the primary. A 2026-08-15 research-scout pass could not reach journals.aps.org: its robots.txt disallows automated agents and every author-guide fetch returned 403. This figure is the one recorded in papers/AutomatedReviews/2026-08-15-l3-stage10-redraft/L3.md §5.1, not one read off the APS author guide. Confirm by hand before treating a pass here as venue conformance; the current abstracts are 2-5x over, so the exact figure does not change any live verdict."
-    }
+    "unit": "pages",
+    "floor": 8,
+    "ceiling": 14,
+    "source": "Regular article in Physical Review D; no length limit applies, range set for a single-result paper"
   },
-  "compiled_pages": 4,
+  "compiled_pages": 12,
   "compile_gate_ok": true,
   "critical_open": 0,
   "stage13_review_kind": "full-adversarial",

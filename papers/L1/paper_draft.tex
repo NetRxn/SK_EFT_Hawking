@@ -1,28 +1,14 @@
-\documentclass[aps,prl,reprint,nofootinbib,superscriptaddress]{revtex4-2}
+\documentclass[aps,prd,reprint,nofootinbib,superscriptaddress]{revtex4-2}
 
 \usepackage{graphicx}
 \usepackage{hyperref}
-\usepackage{amsmath, amssymb, amsthm}
-\usepackage{booktabs}
-\usepackage{siunitx}
-
-\newtheorem{theorem}{Theorem}
-
-%% Bundle: L1 (Tier 2; PRL splash; Phase 7b sub-wave 7b.0)
-%% Generated 2026-05-01; lifted from paper25_gravitational_waves
-%% (Phase 6a Wave 2). Schema: docs/BUNDLE_DIRECTORY_SCHEMA.md.
-%% Source manifest: papers/L1/source_manifest.md.
-
-\input{../../docs/counts.tex}
-
-\newcommand{\cGW}{c_{\rm GW}}
-\newcommand{\chivest}{\chi_{\rm vest}}
-\newcommand{\dccap}{\Delta c/c}
+\usepackage{amsmath, amssymb}
+\usepackage{slashed}
 
 \begin{document}
 
-\title{GW170817 confines the vestigial-second-sound graviton
-identification to one part in $10^{15}$ of its natural range}
+\title{Induced gravity with Lorentz-violating matter:\\
+the graviton does not ride the matter cone}
 
 \author{John G.\ Roehm}
 \affiliation{NetRxn Foundation}
@@ -30,509 +16,1256 @@ identification to one part in $10^{15}$ of its natural range}
 \date{\today}
 
 \begin{abstract}
-Several emergent-gravity programs identify the spin-2 graviton with
-the second-sound mode of a fermionic vestigial fluid, predicting a
-gravitational-wave propagation speed
-$\cGW = c\sqrt{\chivest}$ where $\chivest$ is the metric-channel
-susceptibility of the broken-symmetry phase. We formalize this
-identification and confront it with the multi-messenger
-GW170817~\cite{Abbott2017GW170817} bound
-$-3\times 10^{-15} \leq \dccap \leq +7\times 10^{-16}$
-(conservatively two-sided: $|\dccap| \leq 3\times 10^{-15}$). The
-result is sharp: over the natural susceptibility range
-$\chivest \in [0.1, 10]$ (a project-adopted order-unity
-naturalness window about the random-phase-approximation
-bubble-integral scale) the
-deviation $\dccap = \sqrt{\chivest} - 1$ sweeps $[-0.68, +2.16]$,
-vanishing only at $\chivest = 1$ and exceeding the GW170817 cap by
-$\sim 7\times 10^{14}$ at the endpoints. The
-GW170817-compatible window
-$\chivest \in [(1-\tau)^2,(1+\tau)^2]$ with $\tau = 3\times 10^{-15}$
-has measure $4\tau \approx 1.2\times 10^{-14}$, vanishingly small
-under any natural-range prior. The result is a Lean 4 formal proof
-(\texttt{GravitationalWaves.lean}, 32 theorems, zero \texttt{sorry},
-zero new axioms): a biconditional locating the compatible window plus
-two endpoint falsifier theorems witnessed at $\chivest \in \{0.1,
-10\}$, and the Phase~5y H1 underdetermination caveat. The compatible
-window is not disjoint from the natural range but strictly nested
-inside it, meeting it at $\chivest = 1$; the datum \emph{confines}
-$\chivest$ to that window, while no speed-of-light rescaling admits
-either endpoint. The identification therefore survives only on a
-sub-interval narrower than the natural range by more than 14 orders of
-magnitude. The constraint is local to the leading-
-order kinematic identification; we identify three avenues by which
-emergent-gravity programs may yet recover GW170817 compatibility
-(symmetry-driven $\chivest \to 1$ fixed point; distinct
-metric-channel identification decoupled from second sound;
-frequency-dependent $\chivest$ at higher derivative order).
+In induced gravity the graviton inherits its kinetic and gradient terms from
+matter loops, and it need not inherit the matter light cone. For matter with the
+dispersion $\omega^2 = p^2 + p^{2k}/M^{2k-2}$ and a one-loop action cut off at a
+proper-time scale $\Lambda \ll M$, the transverse-traceless mode has
+$c_T^2 - 1 = \kappa_k (\Lambda/M)^{2k-2}$ in units of the low-energy matter
+speed. For a real scalar the coefficients are $\kappa_k = 1/2$, $-13/4$ and
+$-273/8$ at $k = 2, 3, 4$; they follow from the induced couplings computed by
+Nesterov and Solodukhin. For a Dirac field we find $17/4$, $85/4$ and $4011/32$,
+positive for every $k$. We determine how the coefficients depend on the
+regulator, give the premises under which the shift is the leading effect, and
+identify what removes it: a common boost, or supersymmetry that acts on the
+gravitational sector. The arrival times of GW170817 and GRB~170817A then require
+$M \gtrsim 5.5\times10^{7}\,\Lambda$ for a Dirac loop at $k = 2$, with $\Lambda$
+fixed by Newton's constant. If the photon is induced by charged species that
+share the electron cone, tests comparing photons with matter are tighter. The
+algebra from the loop coefficients to these statements is checked in Lean~4.
 \end{abstract}
 
 \maketitle
 
-%% ================================================================
 \section{Introduction}
 \label{sec:intro}
 
-Emergent gravity from fermionic-condensate substrates has converged on
-a tantalizing kinematic identification: the spin-2 graviton of the
-broken-symmetry phase is the second-sound mode of the vestigial
-fluid. Volovik's 2024 vestigial-fluid review~\cite{Volovik2024Vestigial}
-proposes this directly; Volovik~\cite{Volovik2022Counting} earlier
-made the spin counting explicit (six Goldstone modes absorbed by the
-spin connection in the Akama--Diakonov--Wetterich
-formulation~\cite{Akama1978,Diakonov2011,VladimirovDiakonov2012,%
-HebeckerWetterich2003,Wetterich2022}; two propagating helicities
-remain, identified with $h_+, h_\times$). The hydrodynamic claim is
-that the propagation equation of these two modes is the second-sound
-wave equation.
-
-\paragraph{Whose claim is Eq.~\eqref{eq:cGW}.} The \emph{identification}
-is Volovik's; the susceptibility-dependent speed is ours. He advances
-it in~\cite{Volovik2026SecondSound,Volovik2024VacuumDecay} (not in
-the vestigial-gravity note~\cite{Volovik2024Vestigial}, which concerns
-the two-step transition), and on his own de~Sitter two-fluid
-background the Landau formula yields $s_2 = c$ \emph{exactly},
-independent of $H$: a structural consequence of the stiff-matter
-equation of state $w_n = 1$, not a tunable parameter, and hence
-GW170817-compatible at leading order. He leaves the spin assignment
-open, describing a scalar mode; the spin-2 assignment above comes from
-the ADW Goldstone counting and is likewise ours. Transplanting the
-identification onto the ADW substrate, whose metric-channel
-susceptibility we compute independently and which does \emph{not} fix
-$\chivest$, is what produces a $\chivest$-dependent speed:
+In induced gravity the gravitational action is not postulated. It is the
+one-loop effective action of matter on a background metric, and Newton's
+constant follows from the matter content and the cutoff. This is
+Sakharov's proposal, reviewed in Ref.~\cite{Visser2002} (Secs.~2 and 4). If
+the matter is exactly Lorentz invariant, the induced graviton shares its
+light cone. We ask what the graviton inherits when the matter is Lorentz
+invariant only at low energy, with the dispersion relation
 \begin{equation}
-  \cGW^2(\chivest) = c^2 \cdot \chivest, \qquad
-  \cGW(\chivest) = c\sqrt{\chivest},
-  \label{eq:cGW}
+  \omega^2 = p^2 + \frac{p^{2k}}{M^{2k-2}}, \qquad k \ge 2 ,
+  \label{eq:intro-dispersion}
 \end{equation}
-where $\chivest$ is the metric-channel susceptibility of the
-vestigial phase. It is a \emph{free parameter} here, and constraining
-it is what this Letter does; the random-phase-approximation form our
-substrate models it with is set out in
-\texttt{VestigialSusceptibility.lean}, but no value of $\chivest$ is
-derived there or anywhere else in the project. The underlying
-lattice-fermion framework is the one whose unitarity Vergeles
-establishes~\cite{Vergeles2025}. The identification is appealing in its
-brevity. As established by the present project's Phase~5y H1
-deep-research finding, however, it has \emph{never} been derived as
-a propagating degree of freedom from first principles. The
-identification is \emph{kinematic}, not dynamical: it specifies the
-dispersion relation of an assumed mode without deriving the mode
-itself.
+in units where the low-energy matter speed is one.
 
-The 2017 binary-neutron-star merger
-GW170817~\cite{Abbott2017GW170817} placed an extraordinarily tight
-bound on $\cGW$: comparing the gravitational-wave arrival time at
-LIGO/Virgo against the gamma-ray-burst signal at Fermi/INTEGRAL,
-the multi-messenger collaboration constrained
-$-3 \times 10^{-15} \leq \dccap \leq +7 \times 10^{-16}$.
-Conservatively two-sided, $|\dccap| \leq \tau$ with
-$\tau = 3 \times 10^{-15}$.
+The answer is that the graviton leaves the matter cone. For a loop cut off
+at a proper-time scale $\Lambda \ll M$, the speed $c_T$ of the
+transverse-traceless mode obeys
+\begin{equation}
+  c_T^2 - 1 = \kappa_k \left(\frac{\Lambda}{M}\right)^{2k-2}
+  \label{eq:intro-result}
+\end{equation}
+to leading order, with a computable coefficient $\kappa_k$ that depends on
+the matter species. No infrared scale suppresses the shift. It is small
+only if the scale $\Lambda$ that sets Newton's constant lies far below the
+scale $M$ at which the matter dispersion bends.
 
-This Letter formalizes Eq.~\eqref{eq:cGW}, places it head-to-head
-against GW170817, and reports the result. The conclusion is sharp:
-the leading-order Volovik identification survives GW170817 only on a
-sub-interval of the natural range $\chivest \in [0.1, 10]$ narrower
-than that range by more than 14 orders of magnitude. The
-GW170817-compatible window $[(1-\tau)^2, (1+\tau)^2]$ has measure
-$\sim 4\tau$ in $\chivest$, vanishingly small under any natural-range
-prior, and sits strictly interior to $[0.1, 10]$ about the anchor
-$\chivest = 1$. The result is a fine-tuning constraint on one specific
-kinematic identification, not a refutation of emergent
-gravity nor of the ADW program; we discuss three Phase~6 recovery
-paths in Sec.~\ref{sec:discussion}.
+The qualitative effect is due to Volovik~\cite{Volovik2009LifshitzHorava}.
+For fermions with the spectrum~(\ref{eq:intro-dispersion}) he argued that
+the induced action is not covariant even at low energy, and that the
+limiting velocity of low-frequency gravitons does not coincide with the
+fermionic speed of light (Sec.~5). His estimate of Newton's constant there
+takes the cutoff far above $M$. He also noted that non-covariant terms would be
+suppressed by the squared ratio of the Planck scale to the
+Lorentz-violating scale if the latter were much larger (Sec.~6). That is
+the regime studied here. He gave no coefficient.
 
-\paragraph{Relation to the 2017 constraint sweep.} Using GW170817 to
-eliminate a gravity model is not new. Within months of the detection,
-four back-to-back Letters established what the bound
-kills: Baker \emph{et al.}~\cite{BakerBellini2017} covered general
-scalar-tensor and vector-tensor theories and bounded the graviton mass
-in bimetric gravity; Creminelli and
-Vernizzi~\cite{CreminelliVernizzi2017} showed that avoiding tuning
-requires $\cGW$ to be unaffected on \emph{nearby} cosmological
-solutions, collapsing quartic and quintic beyond-Horndeski theories to a
-single function; Sakstein and Jain~\cite{SaksteinJain2017} combined the
-bound with cluster and M87 strong-equivalence-principle data to render
-the quartic galileon cosmologically irrelevant; and Ezquiaga and
-Zumalac\'arregui~\cite{EzquiagaZumalacarregui2017} extended the
-conclusion to Einstein-aether, Ho\v{r}ava, Generalized Proca and TeVeS.
+The scalar coefficients are also not new. Nesterov and
+Solodukhin~\cite{NesterovSolodukhin2010} computed the two-derivative
+gravitational couplings induced by a scalar field with a general spatial
+dispersion [Eqs.~(6.4) and (6.24)--(6.27)], and
+Eq.~(\ref{eq:intro-dispersion}) is their example (1.5). They observed that
+the relation between the couplings required by Lorentz invariance does not
+survive (Sec.~6.1). Our scalar values of $\kappa_k$ are the first-order
+expansion, for $\Lambda \ll M$, of a ratio of their couplings. They did not
+form that ratio or interpret it as a graviton speed.
 
-The present result is not a further entry in that list, and the
-difference is structural rather than one of degree. Every theory the
-2017 sweep reached has a Lagrangian from which a varying $\cGW$ is
-\emph{derived}; the constraint therefore lands on operator coefficients,
-and each Letter reports which coefficients survive. The
-vestigial-second-sound identification has no such Lagrangian. As
-Sec.~\ref{sec:intro} notes, $\cGW = c\sqrt{\chivest}$ is asserted
-kinematically: the mode is assumed rather than derived, so there are no
-operator coefficients for the bound to constrain and nothing to tune.
-What the bound can do instead is fix $\chivest$ itself, and the content
-of this Letter is that it fixes $\chivest$ to a part in $10^{15}$ of
-the order-unity window the identification's own microscopic origin
-would predict, a value that window contains, but does not favour. The
-2017 sweep constrained \emph{theories}; this constrains an
-\emph{identification}, which is why it is stated as a ratio of two
-interval widths rather than as a surviving region of parameter space.
+Related calculations address other regimes. Giribet, L\'opez Nacir and
+Mazzitelli~\cite{GiribetLopezNacirMazzitelli2010} obtained the counterterms
+for a scalar with up to six spatial derivatives, and the logarithmic
+running of the kinetic and spatial-curvature couplings in dimensional
+regularization [Eqs.~(21) and (23)]. An earlier power-counting analysis
+established which adiabatic orders of the scalar stress tensor
+diverge~\cite{LopezNacirMazzitelli2008} [Eq.~(34)]. D'Odorico, Goossens and
+Saueressig~\cite{DOdoricoGoossensSaueressig2015} gave the couplings induced
+by a scalar whose spatial operator is a pure power of the Laplacian
+(Secs.~3 and 4). For a Dirac operator with a rescaled spatial speed $c_1$
+and no higher derivatives, Lopes, Mamiya and
+Pinzul~\cite{LopesMamiyaPinzul2015} found, in the spectral-action approach,
+that the spatial curvature acquires a factor $c_1^2$ relative to
+$K_{ij}K^{ij}$ [Eq.~(12)]. In that marginal case the tensor mode moves on
+the fermion's own cone.
 
-A corollary worth stating plainly: because the argument never uses a
-Lagrangian, it is insensitive to the operator-level escape routes those
-Letters catalogue. Conformal rescaling, coefficient compensation and
-restriction to Horndeski's simplest terms all act on terms that the
-kinematic identification does not have. The three recovery paths in
-Sec.~\ref{sec:discussion} are correspondingly different in kind, and
-each requires replacing the identification rather than repairing it.
+A parallel literature concerns limiting speeds in the matter sector. Loops
+that reach a Lorentz-violating cutoff generically split the speeds of
+different fields by an amount set by their couplings, with no power
+suppression~\cite{CollinsEtAl2004}. Interactions can instead drive
+initially different speeds together, though in simple models only
+logarithmically. The weakness of gravity then makes the graviton speed the
+most sensitive test~\cite{AnberDonoghue2011} (Secs.~7 and 9). Pospelov and
+Shang~\cite{PospelovShang2010} studied the reverse transmission, from a
+Lorentz-violating gravity sector to relativistic matter. They found no good
+argument in that theory for matter and gravity to share an infrared speed,
+and suggested that supersymmetry might make the speed universal (Sec.~6).
 
-%% ================================================================
-\section{Formal setup and result}
+This paper gives the tensor speed induced by scalar and Dirac loops in the
+regime $\Lambda \ll M$ and compares it with observation. The Dirac
+coefficients are, to our knowledge, new. For the operator defined in
+Sec.~\ref{sec:setup} they are $\kappa^{D}_{k} = 17/4$, $85/4$ and $4011/32$
+for $k = 2$, $3$ and $4$, and they are positive for every $k \ge 2$. The
+scalar coefficient is positive at $k = 2$ and negative for every
+$k \ge 3$. We determine how these values depend on the regulator, and we
+state the premises under which Eq.~(\ref{eq:intro-result}) is the leading
+effect. Chief among them are a purely induced action, a common low-energy
+cone for all species and the photon, and no propagating modes above
+$\Lambda$. We also give an argument, to our knowledge not made before, that
+unbroken supersymmetry acting on the gravity sector forces the graviton
+onto the matter cone if each graviton helicity has a single gravitino
+partner (Sec.~\ref{sec:protection}).
+
+The coincident arrival of GW170817 and GRB~170817A restricts the fractional
+difference between the speeds of gravity and light to between
+$-3\times10^{-15}$ and
+$+7\times10^{-16}$~\cite{Abbott2017GW170817} [Eq.~(1)]. This interval has
+been used to bound the couplings of Ho\v{r}ava
+gravity~\cite{GumrukcuogluSaravaniSotiriou2017} [Eq.~(14)]. Here it becomes
+a bound on a ratio of microscopic scales. With a sharp proper-time cutoff,
+a Dirac loop with $k = 2$ requires $M \gtrsim 5.5\times10^{7}\,\Lambda$. To
+our knowledge this is the first bound from GW170817 on the ratio of the
+cutoff to the scale at which the matter dispersion bends. It is not always
+the strongest constraint: if the photon is itself induced by many charged
+species that share the electron cone, tests comparing photons with matter
+are tighter (Sec.~\ref{sec:constraints}).
+
+These statements of novelty rest on a survey of work on induced and
+emergent gravity, on matter loops in Ho\v{r}ava--Lifshitz and
+Einstein-aether gravity, and on loop-induced Lorentz violation in the
+matter and gauge sectors. The survey did not cover the lists of papers
+citing Refs.~\cite{Volovik2009LifshitzHorava,NesterovSolodukhin2010}, nor
+did it search systematically the effective-field-theory literature on
+Lorentz violation in the gravity sector.
+
+
+\section{Setup}
+\label{sec:setup}
+
+\subsection{Matter operator and cutoff}
+\label{sec:setup-operator}
+
+We take free massless matter fields on a classical background metric with a preferred
+time foliation. In Euclidean signature and in the gauge of vanishing shift,
+\begin{equation}
+  ds^2 = \mathcal{N}^2 d\tau^2 + g_{ij}\,dx^i dx^j ,
+  \label{eq:metric}
+\end{equation}
+and a real scalar has the operator
+\begin{equation}
+  \mathcal{D} = \Delta_\tau + F(\Delta_x), \qquad
+  F(q) = q + \frac{q^k}{M^{2k-2}}, \qquad k \ge 2 ,
+  \label{eq:operator}
+\end{equation}
+where $\Delta_\tau$ and $\Delta_x$ are the temporal and spatial Laplacians of the
+metric~(\ref{eq:metric}). In flat space, with real frequency $\omega$ and spatial
+momentum $p$, this is the dispersion relation
+\begin{equation}
+  \omega^2 = p^2 + \frac{p^{2k}}{M^{2k-2}} .
+  \label{eq:dispersion}
+\end{equation}
+The low-energy matter speed is one, and $M$ is the scale at which the dispersion bends
+away from the light cone. The correction is taken with a positive sign, so the dispersion
+bends upward; the opposite sign reverses the sign of every first-order shift below. Operators of the form~(\ref{eq:operator}) and the
+dispersion~(\ref{eq:dispersion}) are those of Nesterov and Solodukhin
+[Ref.~\cite{NesterovSolodukhin2010}, Eqs.~(1.5) and (6.2)].
+
+For a Dirac field we use $\gamma^0\partial_\tau + iH$ with Hermitian gamma matrices and
+\begin{equation}
+  H = \slashed{D}_3\, f(\slashed{D}_3^{\,2}), \qquad q\,f(q)^2 = F(q) ,
+  \label{eq:dirac-operator}
+\end{equation}
+where $\slashed{D}_3$ is the Dirac operator of the spatial slice, normalized so that
+$\slashed{D}_3^{\,2} = \Delta_x + R^{(3)}/4$ at $\mathcal{N}=1$. Then
+$H^2 = F(\slashed{D}_3^{\,2})$, and the flat dispersion is again
+Eq.~(\ref{eq:dispersion}). Equation~(\ref{eq:dirac-operator}) also fixes how the
+higher-derivative term is completed on a curved slice. The flat dispersion alone does not
+determine that completion, and the coefficients of Sec.~\ref{sec:result} depend on it. We
+include no operators built from the extrinsic curvature in either matter action.
+
+The one-loop effective action is regulated by a proper-time cutoff,
+\begin{equation}
+  W = -\frac12 \int_{1/\Lambda^2}^{\infty} \frac{ds}{s}\,
+      \mathrm{Tr}\, e^{-s\mathcal{D}}
+  \label{eq:effective-action}
+\end{equation}
+for a real scalar. A Dirac field enters with the opposite sign and with $\mathcal{D}$
+replaced by the square $(\gamma^0\partial_\tau+iH)^\dagger(\gamma^0\partial_\tau+iH)$.
+This regulator preserves spatial diffeomorphisms and time reparametrizations.
+
+\subsection{Induced action and tensor speed}
+\label{sec:setup-speed}
+
+Up to two derivatives of the metric, the induced action has the form
+[Ref.~\cite{NesterovSolodukhin2010}, Eq.~(6.4)]
+\begin{equation}
+  W = \int d\tau\, d^3x\, \mathcal{N}\sqrt{g}\,
+  \Bigl[ -\lambda + b_1 R^{(3)} + b_2 K_{ij}K^{ij} + b_3 K^2
+  + b_4 \frac{(\nabla \mathcal{N})^2}{\mathcal{N}^2} \Bigr] ,
+  \label{eq:induced-action}
+\end{equation}
+with $K_{ij} = \partial_\tau g_{ij}/(2\mathcal{N})$ and $K = g^{ij}K_{ij}$. For the scalar,
+the couplings that enter the tensor sector are
+[Ref.~\cite{NesterovSolodukhin2010}, Eqs.~(6.24)--(6.27) in four dimensions]
+\begin{gather}
+  b_j = -\frac12 \int_{1/\Lambda^2}^{\infty}\frac{ds}{s}\,B_j(s), \qquad
+  B_1(s) = \frac{s^{-1/2}}{(4\pi)^2}\,\frac{P_1(s)}{6} , \nonumber\\
+  B_2(s) = -\frac{s^{-1/2}}{(4\pi)^2}\,
+  \frac{s\,P_3(s) + s^2\,\widetilde P_7(s)}{6} ,
+  \label{eq:B-functions}
+\end{gather}
+in terms of the moments
+\begin{align}
+  P_n(s) &= \frac{1}{\Gamma(n/2)}\int_0^\infty\! dq\, q^{n/2-1}\, e^{-sF(q)} ,
+  \nonumber\\
+  \widetilde P_n(s) &= \frac{1}{\Gamma(n/2)}\int_0^\infty\! dq\, q^{n/2-1}\,
+  F''(q)\, e^{-sF(q)} .
+  \label{eq:moments}
+\end{align}
+
+A gravitational wave is the transverse-traceless perturbation $\mathcal{N}=1$,
+$g_{ij} = \delta_{ij} + h_{ij}$ with $\partial_i h_{ij} = h_{ii} = 0$. Rotation symmetry
+keeps the lapse and shift out of its quadratic action. To second order in $h$ one has
+$K_{ij}K^{ij} = \frac14 \dot h_{ij}^2$, $K^2 = 0$, and
+$\sqrt{g}\,R^{(3)} = -\frac14 (\partial_l h_{ij})^2$ up to a total derivative. The
+two-derivative action is therefore
+\begin{equation}
+  W_{TT} = \frac{b_2}{4}\int d\tau\, d^3x\,
+  \bigl[\, \dot h_{ij}^2 + c_T^2\, (\partial_l h_{ij})^2 \,\bigr], \qquad
+  c_T^2 = \frac{-b_1}{b_2} .
+  \label{eq:cT-definition}
+\end{equation}
+For $\Lambda \ll M$ both $-b_1$ and $b_2$ are positive, so the mode has a healthy kinetic
+term. For the scalar loop,
+\begin{equation}
+  c_T^2 = \frac{\displaystyle\int_{1/\Lambda^2}^{\infty} ds\, s^{-3/2}\, P_1(s)}
+  {\displaystyle\int_{1/\Lambda^2}^{\infty} ds\, s^{-1/2}
+  \bigl[ P_3(s) + s\,\widetilde P_7(s) \bigr]} .
+  \label{eq:cT-scalar}
+\end{equation}
+Here $c_T$ is measured in units of the low-energy matter speed. Both coefficients come
+from one action in one time coordinate, so a rescaling of time that acts on matter and
+gravity together leaves $c_T$ in these units unchanged. For $F(q)=q$ the moments are
+$P_n = s^{-n/2}$ and $\widetilde P_n = 0$, and $c_T = 1$ exactly.
+
+\subsection{Newton's constant}
+\label{sec:setup-newton}
+
+The cutoff is fixed by Newton's constant. We match Eq.~(\ref{eq:induced-action}) to the
+Euclidean Einstein--Hilbert action, $-(16\pi G)^{-1}\int\! d^4x\,\sqrt{g_4}\,R^{(4)}$ with
+$g_4$ the determinant of the metric~(\ref{eq:metric}). At leading order in $\Lambda/M$ this
+gives $-b_1 = b_2 = 1/(16\pi G)$, and a real scalar contributes $\Lambda^2/(192\pi^2)$.
+For $N$ real scalars or two-component fermions,
+\begin{equation}
+  \frac{1}{16\pi G} = \frac{N\Lambda^2}{192\pi^2}, \qquad
+  \Lambda^2 = \frac{12\pi}{N G} ,
+  \label{eq:newton}
+\end{equation}
+and a Dirac field counts twice. With $N_s$ real scalars and $N_D$ Dirac fields,
+$N = N_s + 2N_D$. The magnitudes agree with the proper-time result of Visser
+[Ref.~\cite{Visser2002}, Eqs.~(7), (10) and (21), with the species coefficients of
+Table~1]. In the sign convention of Eq.~(\ref{eq:effective-action}), minimally coupled
+scalars and spin-$\frac12$ fields both induce $G>0$. Reference~\cite{Visser2002} writes the
+one-loop action with the opposite overall sign against the same $-R/(16\pi G)$ term, which
+is the origin of the minus sign in its Eq.~(21). The numerical factor in
+Eq.~(\ref{eq:newton}) is specific to the proper-time cutoff.
+
+\subsection{Premises}
+\label{sec:setup-premises}
+
+The results below rest on six premises.
+{\renewcommand{\theenumi}{P\arabic{enumi}}%
+\renewcommand{\labelenumi}{(\theenumi)}%
+\begin{enumerate}
+  \item\label{prem:induced} \emph{Purely induced action.} There is no bare gravitational
+  term. A bare $\dot h_{ij}^2$ or $(\partial_l h_{ij})^2$ term would change the ratio in
+  Eq.~(\ref{eq:cT-definition}).
+  \item\label{prem:flat} \emph{Flat background.} The cosmological term is tuned so that flat
+  space is a solution. The term $-\lambda\sqrt{g}$ in Eq.~(\ref{eq:induced-action})
+  otherwise contributes $\frac14\lambda h_{ij}^2$. The same tuning is needed when the matter
+  is Lorentz invariant.
+  \item\label{prem:hierarchy} \emph{Hierarchy.} $\Lambda \ll M$, and no mode above $\Lambda$
+  contributes to the loop. If loops reach momenta of order $M$, the Lorentz violation they
+  transmit is not suppressed by $\Lambda/M$.
+  \item\label{prem:cone} \emph{Common low-energy cone.} Every species in the loop, and the
+  photon, has the same limiting speed at low energy. Differences between these speeds shift
+  $c_T$ with no suppression by $\Lambda/M$ (Sec.~\ref{sec:protection}).
+  \item\label{prem:curvature} \emph{No marginal curvature coupling.} If the scalar operator
+  contains $\xi_R R^{(3)} + \xi_K K_{ij}K^{ij}$, then $\xi_R + \xi_K = 0$. A covariant
+  coupling $\xi R^{(4)}$ satisfies this condition, with $\xi_R = \xi$ and $\xi_K = -\xi$ in
+  Euclidean signature. The scalar coefficients of Sec.~\ref{sec:result} are for minimal
+  coupling, $\xi_R = \xi_K = 0$. No analogous premise is needed for Dirac fields
+  (Sec.~\ref{sec:protection}).
+  \item\label{prem:completion} \emph{Completion of the Dirac operator.} On a curved slice the
+  higher-derivative term of the Dirac operator is completed as in
+  Eq.~(\ref{eq:dirac-operator}), and the operators of dimension five and six that couple a
+  Dirac bilinear to the extrinsic curvature are absent. The Dirac coefficients of
+  Sec.~\ref{sec:result}, including their sign, refer to this completion
+  (Secs.~\ref{sec:signs} and~\ref{sec:curvature}).
+\end{enumerate}}
+
+
+\section{Result}
 \label{sec:result}
 
-\paragraph{Vestigial-susceptibility natural range.}
-Our substrate models the vestigial-phase metric-channel susceptibility
-by the RPA \emph{resummation}
-$\chi_{\rm RPA} = \chi_0/(1 - \gamma_\star \chi_0)$ in the standard
-Hertz--Millis convention, where $\chi_0$ is the bubble integral. The
-two are distinct, and $\chi_{\rm RPA}$ is not itself a bubble integral.
-\texttt{VestigialSusceptibility.lean} formalizes that closed form and
-its stability properties; it evaluates neither $\chi_0$ nor
-$\gamma_\star$, so it fixes no numerical $\chivest$, which is why
-$\chivest$ enters Eq.~\eqref{eq:cGW} as a free parameter. The natural range
-$\chivest \in [0.1, 10]$ (in units of inverse $\Lambda_{\rm UV}^2$)
-is a \emph{project-adopted} naturalness window: the one-loop bubble
-normalization is $\mathcal{O}(\Lambda_{\rm UV}^2/16\pi^2)$ by
-dimensional analysis, and we take the $\pm 1$-decade window about
-the resulting unit-normalized central value. We emphasize the
-provenance: the window is a modeling choice of this project, not a
-published derivation: the Vergeles lattice
-analysis~\cite{Vergeles2025} establishes unitarity of the underlying
-Einstein--Cartan--Palatini lattice theory but does not itself
-compute $\chivest$ or assign it a range. The window matches the
-linearized-EFE wave's ADW microscopic-coefficient
-$\alpha_{\rm ADW} \in [0.1, 10]$ natural
-range~\cite{Roehm2026LinearizedEFE}, which we treat as the
-project-internal anchor for the order-of-magnitude prior.
+Under the premises (\ref{prem:induced})--(\ref{prem:completion}), a matter loop with
+dispersion $\omega^2=p^2+p^{2k}/M^{2k-2}$ induces a tensor mode with
+\begin{equation}
+  c_T^2-1=\kappa_k\left(\frac{\Lambda}{M}\right)^{2k-2},\qquad k\ge 2,
+  \label{eq:main}
+\end{equation}
+to leading order in $\Lambda/M$, in units where the low-energy matter speed is one.
+For a real scalar field and for a Dirac field the coefficients are
+\begin{align}
+  \kappa^{S}_k&=\frac{\Gamma(k+\tfrac12)}{\Gamma(\tfrac12)}
+  \left[2-\frac{8}{15}(k-1)\left(k+\tfrac12\right)\right],
+  \label{eq:kappaS}\\
+  \kappa^{D}_k&=\frac{\Gamma(k+\tfrac12)}{\Gamma(\tfrac12)}\,
+  \frac{16k^3+4k^2+16k-6}{15k}.
+  \label{eq:kappaD}
+\end{align}
+Table~\ref{tab:kappa} lists the first three values. They are the values for the sharp
+proper-time cutoff; Sec.~\ref{sec:regulator} gives their dependence on the regulator.
 
-\paragraph{The leading-order $\cGW$.} Equation~\eqref{eq:cGW} ships in
-\texttt{GravitationalWaves.lean} as
-\verb|c_GW(chi, c) := c * Real.sqrt(chi)|, with the
-positivity / monotonicity / anchor lemmas \verb|c_GW_pos|,
-\verb|c_GW_at_chi_one|, \verb|c_GW_deviation|,
-\verb|c_GW_deviation_strict_mono|.
+The scalar coefficients follow from published couplings. Nesterov and Solodukhin computed
+the two-derivative gravitational action induced by a scalar field with a general spatial
+function $F$ [Ref.~\cite{NesterovSolodukhin2010}, Eqs.~(6.24)--(6.27)], and
+Eq.~(\ref{eq:kappaS}) is obtained by forming the ratio of two of their couplings and
+expanding it for $\Lambda\ll M$. The Dirac coefficients are computed here.
 
-\paragraph{The GW170817 correctness-push.} Define
-$\dccap(\chivest) = \sqrt{\chivest} - 1$ and the predicate
-$\verb|LigoSatisfied|(\delta) \equiv |\delta| \leq \tau$. The
-correctness-push biconditional is
+\begin{table}[b]
+\caption{First-order coefficients $\kappa_k$ of Eq.~(\ref{eq:main}) for the sharp
+proper-time cutoff.}
+\label{tab:kappa}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+ & $k=2$ & $k=3$ & $k=4$ \\
+\colrule
+Real scalar, $\kappa^S_k$ & $1/2$ & $-13/4$ & $-273/8$ \\
+Dirac field, $\kappa^D_k$ & $17/4$ & $85/4$ & $4011/32$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
 
-\begin{theorem}[\texttt{c\_GW\_match\_iff\_chi\_close\_to\_one}]
-  \label{thm:bicond}
-  For $\chivest \geq 0$,
-  $\verb|LigoSatisfied|(\dccap(\chivest))
-  \;\Longleftrightarrow\;
-  \chivest \in [(1-\tau)^2, (1+\tau)^2]$.
-\end{theorem}
+\subsection{Scalar loop}
+\label{sec:scalar}
 
-The proof is a $\sqrt{\cdot}$/squaring round-trip via
-\verb|Real.sqrt_le_sqrt| and \verb|Real.sqrt_sq|, with
-\verb|nlinarith| supplied the hint
-$\sqrt{\chivest}^2 = \chivest$. The compatible $\chivest$
-window has width $\sim 4\tau = 1.2\times 10^{-14}$.
+Write $q=p^2$, $F(q)=q+q^k/M^{2k-2}$ and $x=(\Lambda/M)^{2k-2}$. In four dimensions the
+couplings of Ref.~\cite{NesterovSolodukhin2010} are built from the functions
+\begin{equation}
+\begin{aligned}
+  P_n(s)&=\frac{1}{\Gamma(n/2)}\int_0^\infty\! dq\,q^{n/2-1}e^{-sF(q)},\\
+  \widetilde P_n(s)&=\frac{1}{\Gamma(n/2)}\int_0^\infty\! dq\,q^{n/2-1}F''(q)\,e^{-sF(q)}.
+\end{aligned}
+\label{eq:Pn}
+\end{equation}
+The curvature coupling $b_1$ involves $P_1$, and the coupling $b_2$ of $K_{ij}K^{ij}$
+involves $P_3$ and $\widetilde P_7$. The speed $c_T^2=-b_1/b_2$ is therefore
+\begin{equation}
+  c_T^2=\frac{\displaystyle\int_{1/\Lambda^2}^\infty\! ds\,s^{-3/2}P_1(s)}
+  {\displaystyle\int_{1/\Lambda^2}^\infty\! ds\,s^{-1/2}
+  \bigl[P_3(s)+s\,\widetilde P_7(s)\bigr]} .
+  \label{eq:scalarratio}
+\end{equation}
+For $F(q)=q$ both integrals equal $\Lambda^2$ and $c_T=1$.
 
-\paragraph{Natural-range fine-tuning.} The natural range $[0.1,10]$
-has width $9.9$ (\texttt{natural\_range\_width\_eq}); the
-GW170817-compatible window has width exactly $4\tau =
-1.2\times 10^{-14}$ (\texttt{ligo\_window\_width\_eq}) and is nested
-strictly inside it
-(\texttt{ligo\_window\_subset\_natural\_range}), not disjoint from it.
-Scaling the window up by $10^{14}$ still leaves it the narrower
-(\texttt{ligo\_window\_width\_lt\_natural\_range\_width\_by\_1e14}):
-that ratio, not a disjointness, is the fine-tuning claim.
-Two endpoint-falsifier theorems sharpen the exclusion of the extremes.
+To first order in $1/M^{2k-2}$, each power $q^j$ under the integral at fixed $s$ becomes a
+ratio of Gamma functions times $s^{-j}$. The remaining integral over $s$ then supplies
+a factor $1/k$ relative to the leading term. With
+$a_k=\Gamma(k+\tfrac12)/\Gamma(\tfrac12)$,
+\begin{equation}
+\begin{aligned}
+  -b_1&\propto 1-\frac{a_k}{k}\,x,\\
+  b_2&\propto 1-\frac{a_k}{k}
+  \left[(2k+1)-\frac{8}{15}k(k-1)\left(k+\tfrac12\right)\right]x ,
+\end{aligned}
+\label{eq:scalarexp}
+\end{equation}
+with a common positive prefactor. The ratio gives Eq.~(\ref{eq:kappaS}). The $F''$ term
+raises the kinetic coefficient and grows fastest with $k$, which is why the sign of
+$\kappa^S_k$ changes between $k=2$ and $k=3$.
 
-\begin{theorem}[\texttt{natural\_lower\_violates\_ligo}]
-  \label{thm:falsifier-lower}
-  At $\chivest = 0.1$, $\dccap = \sqrt{0.1} - 1 \approx -0.6838$,
-  hence $|\dccap|/\tau \approx 2.28\times 10^{14}$ and
-  \verb|LigoSatisfied| is false.
-\end{theorem}
+\subsection{Dirac loop}
+\label{sec:dirac}
 
-\begin{theorem}[\texttt{natural\_upper\_violates\_ligo}]
-  \label{thm:falsifier-upper}
-  At $\chivest = 10$, $\dccap = \sqrt{10} - 1 \approx +2.1623$,
-  hence $|\dccap|/\tau \approx 7.21\times 10^{14}$ and
-  \verb|LigoSatisfied| is false.
-\end{theorem}
+The Dirac operator is $\mathcal D=\gamma^0\partial_\tau+iH$ with
+$H=\slashed{D}_3\,f(\slashed{D}_3^{\,2})$ and $q\,f(q)^2=F(q)$, so that
+$H^2=F(\slashed{D}_3^2)$ and the flat dispersion is the same as for the scalar. The fermion
+loop contributes $+\tfrac12\int ds\,s^{-1}\,{\rm Tr}\,e^{-s\mathcal D^\dagger\mathcal D}$ to
+the effective action, opposite in sign to the bosonic term.
 
-The proofs use $\sqrt{1/10} \leq \sqrt{1/4} = 1/2$ and
-$\sqrt{10} \geq \sqrt{4} = 2$, both via \verb|Real.sqrt_le_sqrt|
-and \verb|Real.sqrt_sq|, closed by \verb|linarith|. These are
-\emph{decidable} inequalities at the level of Lean's real-number
-type. The bundled corollary
-\verb|vestigial_natural_range_violates_ligo| asserts both endpoints
-fail \verb|LigoSatisfied| simultaneously.
+\emph{Gradient coefficient.} Since $\slashed{D}_3^2=\Delta+R^{(3)}/4$, the curvature term of
+the spatial heat kernel is $R^{(3)}/6-R^{(3)}/4=-R^{(3)}/12$ for each spinor component. Four
+components and the fermion sign make $-b_1$ twice the scalar value, with the same
+dependence on $F$.
 
-The identification hypothesis itself is refuted pointwise rather than
-only at the observable:
-\verb|H_VestigialModeIsGraviton_fails_at_natural_lower| and
-\verb|H_VestigialModeIsGraviton_fails_at_natural_upper| refute it at the
-two endpoints, and
-\verb|H_VestigialModeIsGraviton_fails_at_zero| and
-\verb|H_VestigialModeIsGraviton_fails_at_quarter| refute it at
-$\chivest \in \{0, 1/4\}$, which are outside the natural range and
-establish that the failure is not an endpoint artefact. The one value
-that survives is the singleton:
-\verb|ligo_satisfied_at_chi_one| proves \verb|LigoSatisfied| holds at
-$\chivest = 1$, and \verb|c_GW_deviation_zero_iff_chi_one| makes that
-the exact biconditional.
+\emph{Kinetic coefficient.} For a homogeneous transverse-traceless $h_{ij}(\tau)$ and
+spatial momentum $p_i$,
+\begin{equation}
+  \mathcal D^\dagger\mathcal D=-\partial_\tau^2+F(q)-i\gamma^0\gamma^a v_a ,
+  \label{eq:DdD}
+\end{equation}
+where $q=g^{ij}(\tau)p_ip_j$ and, to first order in $h$,
+\begin{equation}
+  v_a=-\tfrac12\,\dot h_{ai}p_i\,f(q)-p_a\,f'(q)\,\dot h_{ij}p_ip_j .
+  \label{eq:va}
+\end{equation}
+The spin connection does not contribute at this order. Its time-space part enters through
+the trace of the extrinsic curvature, which vanishes for this mode, and its space-space part
+multiplies a traceless matrix. In the one-dimensional heat trace the scalar potential
+gives $-(s^3/12)F'^2(\dot h_{ij}p_ip_j)^2$ per component, as for a scalar field, and the
+matrix term adds $(s^2/2)\,v_av_a$. Averaging over the directions of $p_i$ gives
+\begin{equation}
+\begin{aligned}
+  \langle v_av_a\rangle&=\left[\frac{F}{20}+\frac{q^2F'^2}{30F}\right]\dot h_{ij}\dot h_{ij},\\
+  \bigl\langle(\dot h_{ij}p_ip_j)^2\bigr\rangle&=\frac{2q^2}{15}\,\dot h_{ij}\dot h_{ij}.
+\end{aligned}
+\label{eq:averages}
+\end{equation}
+The Dirac analogue of Eq.~(\ref{eq:scalarratio}) has the same numerator, and
+$P_3+s\widetilde P_7$ in the denominator is replaced by
+\begin{equation}
+\begin{aligned}
+  Q(s)=\frac{1}{\Gamma(\tfrac32)}\int_0^\infty\! dq\,q^{1/2}e^{-sF}
+  \Bigl[&\frac{6}{5}\,sF+\frac{4}{5}\,\frac{s\,q^2F'^2}{F}\\
+  &-\frac{8}{15}\,s^2q^2F'^2\Bigr].
+\end{aligned}
+\label{eq:diracratio}
+\end{equation}
+For $F(q)=q$ this reduces to $s^{-3/2}$. The Lorentz-invariant limit is then $c_T=1$, and a
+Dirac field counts as two real scalars in Newton's constant. To first order in $x$,
+\begin{equation}
+  b_2\propto 1-\frac{a_k}{k}\,\frac{(2k+1)(8k^2-2k+9)}{15}\,x ,
+  \label{eq:diracexp}
+\end{equation}
+and the ratio with $-b_1$ gives Eq.~(\ref{eq:kappaD}). A rescaled linear dispersion
+$F=(1+\mu)q$ corresponds to $k=1$ with $x=\mu$. There $\kappa^S_1=\kappa^D_1=1$, so the
+tensor mode follows the rescaled cone, as it must.
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.96\columnwidth]{figures/fig_c_GW_vs_ligo_constraint.png}
-  \caption{\textbf{Headline result.} The
-  $\dccap = \sqrt{\chivest} - 1$ deviation across the natural
-  $\chivest \in [0.1,10]$ range (pale blue band, dashed blue border)
-  versus the GW170817~\cite{Abbott2017GW170817} multi-messenger cap
-  $|\dccap| \leq 3\times 10^{-15}$ (amber, drawn at $\dccap = 0$ because
-  the cap's own width is far below one pixel at this scale). Over the
-  natural range $\dccap$ sweeps $[-0.68, +2.16]$, exceeding the cap by
-  $\sim 10^{14}\times$ \emph{at the endpoints} (orange callouts) and
-  vanishing at $\chivest = 1$. The compatible $\chivest$ window
-  $[(1-\tau)^2,(1+\tau)^2]$ is $10^{14}$ times narrower than the
-  natural range and so renders as the single gold star. Note that it
-  sits \emph{inside} the band, not beside it: the datum confines
-  $\chivest$, it does not exclude the range. Lean witnesses:
-  \texttt{ligo\_confines\_chi\_vest\_within\_natural\_range},
-  \texttt{ligo\_window\_subset\_natural\_range},
-  \texttt{vestigial\_natural\_range\_violates\_ligo}.}
-  \label{fig:cGW}
-\end{figure}
+\subsection{Signs and mixed matter content}
+\label{sec:signs}
 
-\paragraph{Tracked-hypothesis bundle.} Per the project's discipline
-for non-derived identifications, we bundle the structural properties
-of ``the vestigial mode is the graviton'' into a Lean Prop with
-three independently load-bearing conjuncts:
-\begin{equation*}
-  \verb|H_VestigialModeIsGraviton|(\chivest)
-  \equiv \chivest > 0
-  \wedge \verb|LigoSatisfied|(\dccap(\chivest))
-  \wedge |\dccap(\chivest)| < 1/2,
-\end{equation*}
-demanding positivity (P1), GW170817 compatibility (P2), and
-sub-half-deviation $|\dccap| < 1/2$ as P3'. P3' is genuinely
-independent of P1 (e.g.\ $\chivest = 1/10$ satisfies P1 with
-$|\dccap| \approx 0.684 \not< 1/2$). The bundle is discharged at
-$\chivest = 1$ (\texttt{H\_VestigialModeIsGraviton\_at\_one}) and
-\emph{four} explicit falsifier theorems prove non-vacuity:
-\verb|*_fails_at_natural_lower| (P2),
-\verb|*_fails_at_natural_upper| (P2),
-\verb|*_fails_at_zero| (P1), and
-\verb|*_fails_at_quarter| (P3'; at $\chivest = 1/4$ the deviation is
-exactly $\dccap = -1/2$, saturating the bound and isolating P3'
-independence). The bundle's support over the natural-range prior has
-measure $4\tau \approx 1.2\times 10^{-14}$ (vanishingly small, but
-non-empty, and containing $\chivest = 1$) and that is the
-load-bearing falsifiability claim. (The
-original Wave-2 P3 = $\forall c{>}0,\,\cGW(\chivest, c) > 0$ was
-removed in the 2026-04-25 post-Wave-2 audit as redundant given P1;
-P3' replaces it with a load-bearing quantitative constraint per the
-project's preemptive-strengthening discipline.)
+The two species shift the tensor speed differently. A Dirac loop makes the tensor mode
+faster than matter for every $k$, because the polynomial in Eq.~(\ref{eq:kappaD}) is positive
+for all $k\ge1$. A scalar loop makes it faster at $k=2$ and slower for every integer
+$k\ge3$, where the bracket in Eq.~(\ref{eq:kappaS}) is negative. These signs refer to a
+dispersion that bends upward. Reversing the sign of the $p^{2k}$ term reverses both.
 
-\paragraph{Phase~5y H1 caveat as a Lean endpoint theorem.} The
-Phase 5y H1 deep research established that the Volovik identification
-is not a \emph{derivation}: there is no first-principles bound fixing
-the graviton-mode normalization in terms of the second-sound DOF.
-We formalize this caveat as the endpoint theorem
-\texttt{natural\_endpoints\_violate\_ligo\_window}: for $\chivest$
-at either natural-range endpoint $\{0.1, 10\}$, no $c$-rescaling
-gives a GW170817-compatible $\dccap$. The frame-independent form
-\texttt{natural\_endpoints\_violate\_ligo\_for\_every\_c}
-quantifies over all $c > 0$ explicitly, resting on
-\texttt{c\_GW\_relative\_deviation\_eq}. Both concern the two
-endpoints only; neither excludes interior values, and $\chivest = 1$
-satisfies the cap (\texttt{ligo\_satisfied\_at\_chi\_one}).
+The Dirac sign also refers to the operator $H=\slashed{D}_3\,f(\slashed{D}_3^{\,2})$. If $f$ acts
+on the spinor Laplacian $\slashed{D}_3^2-R^{(3)}/4$ instead, the flat dispersion and the
+kinetic coefficient are unchanged and
+$\kappa^D_k$ shifts by $-6(k-1)a_k/k$. The values become $2$, $55/4$ and $1533/16$ for
+$k=2,3,4$, which are still positive. Section~\ref{sec:protection} treats the general
+curvature coupling.
 
-%% ================================================================
+For $N_s$ real scalars and $N_D$ Dirac fields with common $k$, $M$ and $\Lambda$, the
+coefficients $b_1$ and $b_2$ add. Each species is then weighted by its share of Newton's
+constant:
+\begin{equation}
+  \kappa_k=\frac{N_s\,\kappa^S_k+2N_D\,\kappa^D_k}{N_s+2N_D}.
+  \label{eq:mixed}
+\end{equation}
+At $k=2$ both terms are positive and no cancellation is possible. At $k=3$ the
+first-order shift vanishes exactly when
+\begin{equation}
+  13\,N_s=170\,N_D ,
+  \label{eq:locus}
+\end{equation}
+about thirteen real scalars for each Dirac field. The smallest nonzero integer solution has
+170 real scalars and 13 Dirac fields.
+
+\subsection{Checks}
+\label{sec:checks}
+
+We tested the result in three ways, which share progressively less with the derivation above.
+
+\emph{Unexpanded quadrature.} Table~\ref{tab:quad} compares $\kappa_k$ with
+$(c_T^2-1)(M/\Lambda)^{2k-2}$, evaluated by numerical integration of the full ratios. This
+tests the expansion and the Gamma-function algebra. It uses the same coefficient functions,
+so it does not test them.
+
+\begin{table}
+\caption{Unexpanded one-loop ratio, $(c_T^2-1)(M/\Lambda)^{2k-2}$, by numerical quadrature,
+compared with the first-order coefficient $\kappa_k$.}
+\label{tab:quad}
+\begin{ruledtabular}
+\begin{tabular}{cccc}
+$k$ & $M/\Lambda$ & Scalar & Dirac \\
+\colrule
+2 & 30  & $0.50236$  & $4.22647$ \\
+2 & 300 & $0.50002$  & $4.24976$ \\
+2 & $\kappa_2$ & $0.5$ & $4.25$ \\
+\colrule
+3 & 30  & $-3.24940$ & $21.24799$ \\
+3 & 300 & $-3.25000$ & $21.25000$ \\
+3 & $\kappa_3$ & $-3.25$ & $21.25$ \\
+\colrule
+4 & 100 & $-34.1250$ & $125.3438$ \\
+4 & $\kappa_4$ & $-34.125$ & $125.34375$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\emph{Blind re-derivations.} The scalar and Dirac coefficients were each derived a second
+time from the operator and the definition of the effective action alone, without
+knowledge of the expected answer. Both closed forms were reproduced. The scalar
+re-derivation used no published coefficient. It obtained the gradient term from a
+second-order momentum-space calculation as well as from the heat kernel, and the kinetic
+term from a second-order divided difference in frequency as well as from the
+one-dimensional heat trace. The re-derivations share with the main text the operator, the
+proper-time cutoff and the premises, so they do not test those choices.
+
+\emph{Explicit matrices.} For the Dirac loop, both coefficients were also computed by
+second-order perturbation theory at finite external momentum with explicit $4\times4$ gamma
+matrices, at $\Lambda/M$ of order one. No heat-kernel coefficient enters and no expansion in
+$\Lambda/M$ is made, so this tests the coefficient functions themselves.
+Table~\ref{tab:brute} shows agreement to better than one part in $10^{4}$ in every entry,
+and to a few parts in $10^{6}$ or better in all but one. This check shares one argument with
+the derivation: the vanishing of the spin-connection terms stated below Eq.~(\ref{eq:va}).
+
+\begin{table*}
+\caption{Kinetic and gradient coefficients of the Dirac loop at $\Lambda=1$, normalized as
+the coefficients of $\dot h_{ij}^2$ and $(\partial_l h_{ij})^2$ in the effective action. The
+columns labeled ``formula'' use the unexpanded proper-time integrals; the columns labeled
+``matrices'' use explicit gamma matrices and no heat-kernel input.}
+\label{tab:brute}
+\begin{ruledtabular}
+\begin{tabular}{lcccc}
+ & \multicolumn{2}{c}{Kinetic coefficient ($10^{-4}$)}
+ & \multicolumn{2}{c}{Gradient coefficient ($10^{-4}$)} \\
+Dispersion & Formula & Matrices & Formula & Matrices \\
+\colrule
+$F=q$          & $2.638572$ & $2.638573$ & $2.638572$ & $2.638573$ \\
+$k=2$, $M=1$   & $0.874110$ & $0.874073$ & $2.247154$ & $2.247152$ \\
+$k=2$, $M=2$   & $1.515093$ & $1.515089$ & $2.475238$ & $2.475237$ \\
+$k=3$, $M=2$   & $1.680766$ & $1.680769$ & $2.578899$ & $2.578900$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+The algebra that follows from the first-order coefficients is machine-checked in Lean~4: the
+combination of Gamma functions into Eqs.~(\ref{eq:kappaS}) and~(\ref{eq:kappaD}), the values
+in Table~\ref{tab:kappa}, the signs for all $k$, and the cancellation condition
+(\ref{eq:locus}) for the rule (\ref{eq:mixed}). The heat-kernel coefficients and the
+proper-time moment integrals enter as inputs. In particular, the formal development
+defines a truncated squared speed as the ratio of the two first-order expressions, and that
+this ratio is the leading term of the one-loop result is established by the calculation above
+and not by the formal proof. Section~\ref{sec:formal} lists the statements.
+
+
+\section{Regulator dependence}
+\label{sec:regulator}
+
+The magnitude of the shift depends on the regulator. Its sign, and the ratio
+of the shifts of two species, do not within a class that we now specify.
+Every regulator considered here is a function of the full operator, so it is a
+weight $w(s\Lambda^2)$ in the proper-time integral. The sharp cutoff is
+$w(u)=\theta(u-1)$. A cutoff on spatial momentum alone is not of this form,
+and we make no statement about it.
+
+\paragraph{Leading order.}
+Define $m_j=\int_0^\infty du\,u^{-j-1}w(u)$, and define $\Lambda_G$ through the
+induced Newton constant, $\Lambda_G^2\equiv 12\pi/(NG)$, with a Dirac field
+counting twice in $N$. If $m_1$ and $m_k$ are finite, the first-order result
+becomes
+\begin{equation}
+  c_T^2-1=\kappa_k\,\frac{k\,m_k}{m_1^{\,k}}
+  \left(\frac{\Lambda_G}{M}\right)^{2k-2},
+  \label{eq:regfactor}
+\end{equation}
+and the same factor multiplies $\kappa^{D}_k$. The scalar $\kappa_k$ is the
+first-order expansion of the couplings in Eqs.~(6.24)--(6.27) of
+Ref.~\cite{NesterovSolodukhin2010}. For a non-negative weight the
+factor is positive, so $k$ and the species fix the sign. The factor also
+cancels in the ratio of two species regulated alike:
+$\kappa^{D}_2/\kappa_2=17/2$ and $\kappa^{D}_3/\kappa_3=-85/13$ for
+every such weight. If in addition $0\le w\le1$, the factor is at least one,
+because at fixed $m_1$ the moment $m_k$ is smallest when the weight sits at the
+largest possible $u$. At this order the sharp cutoff therefore gives the
+smallest magnitude for every $k$ and both species.
+
+\paragraph{Beyond leading order.}
+When $\Lambda_G/M$ is not small, a further condition is needed. Write
+$c_T^2=\int w\beta\,ds/\int w\alpha\,ds$, where $\alpha$ and $\beta$ are the
+kinetic and gradient densities at fixed proper time, and let $r=\beta/\alpha$
+as a function of $t=1/(sM^2)$. Suppose that $\alpha>0$ and that $r$ increases
+with $t$. Then, among weights with $0\le w\le1$ and the same induced Newton
+constant, the sharp cutoff gives the largest kinetic coefficient and the
+smallest $c_T^2$. This implication is formally verified
+(\texttt{sharp\_cutoff\_maximizes\_kinetic},
+\texttt{sharp\_cutoff\_minimizes\_ratio}). Monotonicity enters those theorems
+as a hypothesis, in the form of a threshold: $\beta\le\rho\alpha$ on the
+support of the sharp cutoff and $\beta\ge\rho\alpha$ off it, for some
+$\rho>0$. Whether it holds depends on the dispersion and the species:
+\begin{itemize}
+\item \emph{Scalar, $k=2$, and Dirac, $k=2$: proved analytically.} For the
+  scalar, $r=15/(2g)$ with $g=[(21t+2)(1-y)/2-1]/t$. Here $y$ is a ratio of
+  moments that obeys $4t^2y'=t(1-y)(3-y)-y$. A barrier argument shows that $g$
+  decreases for all $t>0$. That argument is formally verified
+  (\texttt{barrierP\_pos}, \texttt{gFun\_strictAntiOn}) for any positive
+  solution of this equation that starts below the barrier; that the moment
+  ratio is such a solution is proved outside the formalization. The Dirac proof
+  is not formalized.
+\item \emph{Dirac, $k=3$: certified by computer.} Interval arithmetic covers
+  all $t>0$. We have no analytic proof.
+\item \emph{Scalar, $k=3,4$, and Dirac, $k=4$: the condition fails
+  numerically.} The scalar $r$ first falls, to minima of $0.972$ and $0.892$,
+  and then rises. The Dirac kinetic density at $k=4$ is negative for
+  $0.18\lesssim t\lesssim7.9$. We claim no bound in these cases.
+\end{itemize}
+In the first three cases the sharp-cutoff values at $M=\Lambda$ become lower
+bounds. Since $F(q)\ge q$, the correction lowers the gradient coefficient, so
+the sharp cutoff that reproduces a given $G$ has $\Lambda\ge\Lambda_G$. Its
+$c_T^2$ is an average of $r$ over $t\le\Lambda^2/M^2$ and grows with $\Lambda$.
+Hence, at $M=\Lambda_G$ and for every weight with $0\le w\le1$,
+$c_T^2\ge1.36$ for the scalar and $2.57$ for the Dirac field at $k=2$, and
+$c_T^2\ge3.37$ for the Dirac field at $k=3$.
+
+\paragraph{Pauli--Villars regulators.}
+Finite moments are a real restriction. Take two regulator fields with squared
+masses $\Lambda^2$ and $2\Lambda^2$ and weights $-2$ and $+1$. This is the
+minimal scheme, in which the sum of the weights and the mass-weighted sum both
+vanish. It corresponds to $w(u)=(1-e^{-u})^2$, which lies between zero and
+one, so the bounds above apply. However, $w\sim u^2$ at small $u$, so $m_k$
+diverges for every $k\ge2$ and Eq.~(\ref{eq:regfactor}) does not.
+Table~\ref{tab:regulator} compares it with the sharp cutoff.
+
+\begin{table}[b]
+\caption{Squared tensor speed at $M=\Lambda$, in units of the low-energy matter
+speed, by numerical quadrature of the unexpanded coefficients. For the sharp
+cutoff $\Lambda^{-2}$ is the smallest proper time; for Pauli--Villars
+$\Lambda$ is the lighter regulator mass. The columns therefore do not compare
+regulators at equal $G$.}
+\label{tab:regulator}
+\begin{ruledtabular}
+\begin{tabular}{lcccc}
+ & \multicolumn{2}{c}{Sharp cutoff} & \multicolumn{2}{c}{Pauli--Villars}\\
+$k$ & scalar & Dirac & scalar & Dirac\\
+\hline
+2 & 1.363 & 2.571 & 1.582 & 3.125\\
+3 & 1.124 & 3.371 & 1.320 & 4.110\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+The rate at which the shift decays also changes. For the Dirac loop at $k=3$,
+$(c_T^2-1)(M/\Lambda)^2$ is $6.5$, $7.1$ and $7.2$ at $M/\Lambda=10$, $30$ and
+$100$: the decay is $(\Lambda/M)^2$, not $(\Lambda/M)^4$. At $k=2$ the same
+product grows from $13$ to $38$ over this range, consistent with a logarithm.
+More generally, write $c_T^2-1\propto(\Lambda/M)^p$ and let $n+1$ be the number
+of Pauli--Villars conditions. The slopes measured for the Dirac loop between
+$M/\Lambda=100$ and $300$, for two, three and four conditions and $k=2,3,4$,
+follow
+\begin{equation}
+  p=\min(2k-2,\,2n),
+  \label{eq:pvexponent}
+\end{equation}
+with a logarithm when the two entries coincide. Equation~(\ref{eq:pvexponent})
+summarizes these measurements; we do not derive it. The sharp-cutoff exponent
+is thus the most favorable case for hiding the effect. At $k=3$ the Dirac
+bound of Sec.~\ref{sec:constraints} requires $M/\Lambda\gtrsim10^{4.05}$ with
+the sharp cutoff and $10^{7.86}$ with the minimal Pauli--Villars scheme. The
+sign at finite hierarchy is not protected either. For the scalar at $k=3$ in
+this scheme, $c_T^2-1$ is positive for $M\lesssim10\Lambda$ and negative
+beyond.
+
+Weights that take negative values lie outside both statements. With three
+regulator fields and two conditions, one weight remains free. We find
+numerically that it can be chosen so that $c_T=1$ at $M=\Lambda$ with both
+coefficients positive, for the scalar at $k=2,3$ and the Dirac field at $k=2$.
+These are isolated tuned values, but they exclude any claim that the shift is
+independent of the regulator.
+
+\paragraph{Comparable scales.}
+A shift of order one at $M\sim\Lambda$ means that no small parameter suppresses
+it there. It does not mean that the shift has a universal value or that it
+cannot vanish. With the sharp cutoff the scalar speed at $k=3$ passes through
+the matter speed at $M=1.64\,\Lambda$, and at $k=4$, $M=\Lambda$ it gives
+$c_T^2=0.986$. A lower bound at comparable scales is available only in the
+three cases listed above. The first-order formula does not apply in this
+regime, and the induced theory need not be healthy there: for the Dirac loop at
+$k=6$ the kinetic coefficient itself is negative in part of the range
+$M/\Lambda=0.3$--$0.7$, so no tensor speed is defined.
+
+
+\section{What protects equal speeds, and what does not}
+\label{sec:protection}
+
+The shift of Sec.~\ref{sec:result} is the leading effect only if no larger one is present. This section
+identifies what forces the tensor and matter speeds to agree, and which couplings move the tensor speed
+without any suppression by $\Lambda/M$.
+
+\subsection{A boost acting on both sectors}
+
+A boost symmetry shared by the two sectors makes their speeds equal. If the quadratic form
+$a\,\omega^2-b\,k^2$ of a wave sector, with $a\neq0$, is invariant under one nontrivial boost of
+invariant speed $c$, then $b/a=c^2$ (\texttt{speedSq\_of\_boost\_invariant}). Two sectors
+invariant under the same boost therefore have speed ratio one
+(\texttt{coneRatio\_eq\_one\_of\_common\_cone}). In both statements the invariance of the quadratic
+forms is a hypothesis; it is not derived from a microscopic theory. The equivalence
+\texttt{quadratic\_boost\_invariant\_iff} says that, for a given $c$, invariance under such a boost holds
+exactly when $b=ac^2$. It does not say that a boost is the only symmetry able to relate $a$ and $b$, and
+Sec.~\ref{sec:susy} describes another.
+
+Without a symmetry of this kind the two coefficients are independent. The spatial curvature $R^{(3)}$ and
+$K_{ij}K^{ij}$, with $K_{ij}$ the extrinsic curvature of the slices, are separately invariant under
+foliation-preserving diffeomorphisms.
+
+\subsection{Curvature couplings}
+\label{sec:curvature}
+
+\paragraph{Scalars.}
+A scalar admits two marginal couplings that break Lorentz symmetry. Adding
+$\xi_R R^{(3)}+\xi_K K_{ij}K^{ij}$ to the operator of a scalar with exactly linear dispersion gives, for
+the quadratically divergent two-derivative term,
+\begin{equation}
+  c_T^2=\frac{1-6\xi_R}{1+6\xi_K},
+  \label{eq:xi-speed}
+\end{equation}
+with no dependence on any scale. Both induced coefficients are positive for $\xi_R<1/6$ and
+$\xi_K>-1/6$. The speeds are equal if and only if $\xi_R+\xi_K=0$. The covariant coupling
+$\xi R^{(4)}\phi^2$ satisfies this condition, since it has $\xi_R=\xi$ and $\xi_K=-\xi$ in Euclidean
+signature. A coupling to $K^2$ does not enter the transverse-traceless sector at quadratic order.
+
+If the photon shares the matter cone, the GW170817 interval
+$-3\times10^{-15}\le c_T/c-1\le7\times10^{-16}$ [Eq.~(1) of Ref.~\cite{Abbott2017GW170817}] bounds the
+Lorentz-violating combination directly:
+\begin{equation}
+  -2.3\times10^{-16}\;\le\;\frac{\xi_R+\xi_K}{1+6\xi_K}\;\le\;1.0\times10^{-15}.
+  \label{eq:xi-bound}
+\end{equation}
+The scalar results of Sec.~\ref{sec:result} assume $\xi_R+\xi_K=0$.
+
+\paragraph{Dirac fields.}
+No operator of dimension four or less couples a Dirac bilinear to the transverse-traceless $K_{ij}$. Such
+an operator would need a bilinear without derivatives that is a symmetric traceless spatial tensor. Under
+spatial rotations the sixteen Dirac matrices form four scalars and four triplets, with no spin-two part. A
+bilinear multiplied by $R^{(3)}$ has dimension five or more. The marginal curvature couplings that must be
+excluded for scalars therefore have no Dirac counterpart.
+
+The lowest operators that do contribute are of dimension five,
+$(g/M)K_{ij}\bar\psi\Gamma^i iD^j\psi$, and of dimension six. The first enter at second order, with
+$|c_T^2-1|$ of order $g^2\Lambda^2/M^2$. The second enter linearly, at order $g\Lambda^2/M^2$. These are
+parametric estimates, because the numerical factors depend on the regulator. The estimates are of the same
+order as the effect of the dispersion at $k=2$ and parametrically larger for $k\ge3$. We set these
+operators to zero.
+
+\paragraph{Are the scalar couplings generated?}
+A free field on a fixed background generates no matter-curvature operator, because its effective action
+depends on the background alone. Interactions do generate the combination $\xi_R+\xi_K$, but with a power
+and a loop suppression. For a scalar with self-interaction $(\lambda/4!)\phi^4$, the dispersion of
+Sec.~\ref{sec:setup} with $k=n+1$, and loops cut off at $\Lambda\ll M$, the tadpole gives
+\begin{equation}
+  \delta(\xi_R+\xi_K)=\frac{\lambda}{16\pi^2}\,\frac{C_n}{12n}
+  \left(\frac{\Lambda}{M}\right)^{2n},
+  \qquad C_1=1,\quad C_2=-\frac{39}{4}.
+  \label{eq:tadpole}
+\end{equation}
+This has the same power of $\Lambda/M$ as the direct shift and is smaller by the loop factor. In the
+Lorentz-invariant theory the running of $\xi_R+\xi_K$ is homogeneous, so the value zero is preserved. The
+condition $\xi_R+\xi_K=0$ is thus stable under these corrections, but its bare value remains a free
+parameter that the foliation symmetry does not fix.
+
+This stability relies on $\Lambda\ll M$ and on a regulator that respects the low-energy Lorentz symmetry.
+If loops reach the scale at which the symmetry is broken, Lorentz violation of dimension four appears at
+the order of the squared coupling with no power suppression, as Collins \emph{et al.} show for a
+self-energy graph [Eq.~(A.2) of Ref.~\cite{CollinsEtAl2004}]. The argument also treats the metric as
+non-dynamical. Graviton loops generate $\phi^2R$ at order $\Lambda^2/M_P^2$, with $M_P$ the Planck mass.
+
+\subsection{Species speeds}
+\label{sec:species}
+
+Differences between the low-energy speeds of the fields in the loop are marginal, and their effect on the
+graviton is unsuppressed. A fermion with spatial speed $v$ is an ordinary Dirac field on a rescaled
+metric, so by itself it induces $c_T=v$. This single-species case is contained in the work of Lopes,
+Mamiya, and Pinzul~\cite{LopesMamiyaPinzul2015}. For a Dirac operator with spatial coefficient $c_1$,
+their induced action [Eq.~(12)] contains $c_1^2R^{(3)}-K_{\mu\nu}K^{\mu\nu}$, which gives $c_T=c_1$ in
+the tensor sector.\footnote{Comparing Eqs.~(12) and (13) of Ref.~\cite{LopesMamiyaPinzul2015} gives
+$\xi=c_1^2$ for the coefficient $\xi$ of $R^{(3)}$. Their Eq.~(14) prints this identification as
+$\sqrt{c_1}=\xi$. We use the relation that follows from Eqs.~(12) and (13).}
+
+For several species with speeds $v_a$, cutoffs $\Lambda_a$, and positive weights $c_a$ that count
+their components,
+\begin{equation}
+  c_T^2=\frac{\sum_a c_a\Lambda_a^2\,v_a^{-1}}{\sum_a c_a\Lambda_a^2\,v_a^{-3}} .
+  \label{eq:species}
+\end{equation}
+This is the mean of $v_a^2$ with weights $c_a\Lambda_a^2v_a^{-3}$, and it lies between the smallest and
+the largest $v_a^2$. Relative to any one species, or to light, the shift is generically of the order of
+the speed differences themselves. A chiral splitting already gives a single Dirac field two cones. The
+absence of a marginal curvature coupling for fermions therefore protects the tensor speed only relative
+to one common cone. That common cone, shared by every species in the loop and by the photon, is a premise
+of this paper and not a result.
+
+\subsection{Supersymmetry}
+\label{sec:susy}
+
+Supersymmetry can relate the graviton and matter cones without a boost, but only under assumptions that
+include the gravitational sector. Pospelov and Shang find no good argument in Ho\v{r}ava-type gravity for
+equal graviton and matter speeds in the infrared, and suggest that supersymmetry may make the speed
+universal for gravitons as well as matter~\cite[Sec.~6, pp.~16--17]{PospelovShang2010}. They give no
+derivation. Groot Nibbelink and Pospelov classify Lorentz-violating operators for chiral and vector
+superfields under exact supersymmetry~\cite[Secs.~II and V]{GrootNibbelinkPospelov2005}. Their analysis
+does not include gravity.
+
+\paragraph{Unbroken supersymmetry.}
+Assume that the supertranslation algebra
+$\{Q_\alpha,\bar Q_{\dot\beta}\}=2(H+c\,\boldsymbol{\sigma}\cdot\mathbf{P})_{\alpha\dot\beta}$,
+$\{Q,Q\}=0$, $[\mathbf{P},Q]=0$ is an exact symmetry of the full theory, gravity included; that the vacuum
+is supersymmetric and the state space has positive norm; and that the only gapless partner of each
+graviton helicity is one helicity-$3/2$ state. On states of momentum $\mathbf{p}$, positivity of
+$\{Q,Q^\dagger\}$ gives $E\ge c|\mathbf{p}|$. A multiplet with a single partner is short, and it saturates
+the bound. Under these assumptions the graviton obeys $\omega=c|\mathbf{p}|$ exactly. The photon does too
+if it has a single photino partner, and then $c_T=c_\gamma=c$ without tuning.
+
+A dispersion $\omega^2=c^2p^2+p^{2k}/M^{2k-2}$ is possible only in a long multiplet, such as a chiral
+multiplet, and its low-energy speed is the same $c$. The form of this dispersion is an input here: for a
+long multiplet the algebra alone requires only $E\ge c|\mathbf{p}|$. If the graviton instead belongs to a
+long multiplet, with a second gapless gravitino and a degenerate vector, the algebra gives only
+$c_T\ge c$.
+
+Supersymmetry of the flat matter spectrum alone does not have this effect. We consider a chiral multiplet
+of two real scalars and one two-component fermion with a common bent dispersion, realized in two ways. In
+model A the correction to the dispersion comes from a momentum-dependent Majorana mass, and the algebra is
+the one above. In model B the algebra is deformed by a function of the momentum, and the model is
+restricted to free fields. When the curvature couplings that accompany the higher-derivative terms are set
+to zero, the coefficient of $(\Lambda/M)^{2k-2}$ in $c_T^2-1$ is $2,\,2,\,-21/2$ in model A and
+$7/4,\,59/12,\,609/32$ in model B for $k=2,3,4$.
+
+\paragraph{Soft breaking.}
+To estimate the effect of breaking we make one further assumption: before breaking, the curvature
+couplings of the multiplet are such that $c_T^2=1$ for every $\Lambda$. This is an assumption about a
+supergravity coupling that we do not construct. It fixes only the difference between the scalar and
+fermion couplings to $R^{(3)}$. With $q$ the squared momentum, we write the fermion coupling as
+$v_f\,q^{k-1}/M^{2k-2}$, where the number $v_f$ remains free. We then give both scalars a mass $m$ and
+leave the fermion and the couplings unchanged. For $m\ll\Lambda\ll M$ the leading shift is
+\begin{align}
+  c_T^2-1&=C_k\left(\frac{m}{\Lambda}\right)^{2}\left(\frac{\Lambda}{M}\right)^{2k-2},
+  \label{eq:soft}\\
+  C_k&=\frac{8\,\Gamma(k+\tfrac12)}{\sqrt{\pi}\,(k-1)}\,(v_f+a_k),
+  \nonumber
+\end{align}
+with $a_k=k(13+10k-2k^2)/90$ in model A and $a_k=(8k^3+2k^2+8k-3)/180$ in model B. At $v_f=0$ this gives
+$C_2=10/3$ and $C_3=25/4$ in model A, and $C_2=17/6$ and $C_3=85/8$ in model B.
+
+Three consequences follow within this assumption. First, the shift is of the form $(m/M)^2$ only for
+$k=2$. For $k\ge3$ the breaking multiplies the unprotected power $(\Lambda/M)^{2k-2}$ by $(m/\Lambda)^2$
+and does nothing more. Second, once $m\gtrsim\Lambda$ the scalars decouple, and the shift returns to its
+unprotected size. Third, the sign is that of $v_f+a_k$, which the assumption does not fix, so a graviton
+slower than matter is allowed after breaking.
+
+With $C_k$ of order one to ten, and with the photon on the matter cone, GW170817 requires
+$m/M\lesssim10^{-8}$ for $k=2$ and $m\Lambda/M^2\lesssim10^{-8}$ for $k=3$, up to factors of a few. At
+$v_f=0$ the limits on $m/M$ are $2.0\times10^{-8}$ (model A) and $2.2\times10^{-8}$ (model B), and those
+on $m\Lambda/M^2$ are $1.5\times10^{-8}$ and $1.1\times10^{-8}$. These requirements do not cover breaking
+that also moves the fermion or the curvature couplings, the effect of a gravitino mass, or interactions.
+
+Whether a microscopic lattice model can supply any of the relations assumed in this section is an open
+question that we do not address.
+
+
+\section{Constraints}
+\label{sec:constraints}
+
+\subsection{GW170817}
+
+The arrival times of GW170817 and GRB~170817A bound the first-order shift
+$c_T^2-1=\kappa x$, with $x\equiv(\Lambda/M)^{2k-2}$, and hence the hierarchy
+$\Lambda/M$. The published constraint is~\cite{Abbott2017GW170817}
+\begin{equation}
+  -3\times10^{-15}\;\le\;\frac{v_{\rm GW}-v_{\rm EM}}{v_{\rm EM}}
+  \;\le\;+7\times10^{-16}
+  \label{eq:gw170817}
+\end{equation}
+[their Eq.~(1), Sec.~4.1]. It takes a distance of $26$~Mpc, the lower end of
+the $90\%$ credible interval on the luminosity distance. The upper limit
+assumes that the peak of the gravitational-wave signal and the first photons
+were emitted together. The lower limit assumes that the photons left $10$~s
+later. No confidence level is attached to the interval. The same reference notes
+that emission delays between $-100$~s and $1000$~s, possible in exotic
+scenarios, would widen it by two orders of magnitude on either side.
+
+Equation~(\ref{eq:gw170817}) bounds a speed, whereas our result is for a
+squared speed. If photons travel on the low-energy matter cone, as assumed in
+Sec.~\ref{sec:setup}, then
+\begin{equation}
+  -6.0\times10^{-15}\;\le\;c_T^2-1\;\le\;1.4\times10^{-15}.
+  \label{eq:ct2window}
+\end{equation}
+The exact form, $(1-3\times10^{-15})^2\le c_T^2\le(1+7\times10^{-16})^2$, is
+the Lean theorem \texttt{GW170817Interval\_sqrt\_iff}. The interval is
+asymmetric, so the sign of the coefficient matters. A faster graviton is held
+by the upper end, which is about four times tighter than the lower end that
+holds a slower one.
+
+For the scalar loop at $k=2$, where $\kappa_2=1/2$, the upper end gives
+\begin{equation}
+  \left(\frac{\Lambda}{M}\right)^{2}\le 2.8\times10^{-15},
+  \qquad M\ge 1.9\times10^{7}\,\Lambda .
+\end{equation}
+For the Dirac loop at $k=2$, where $\kappa^{D}_2=17/4$, it gives
+\begin{equation}
+  \kappa^{D}_2\left(\frac{\Lambda}{M}\right)^{2}\le 1.4\times10^{-15},
+  \qquad M\ge 5.5\times10^{7}\,\Lambda .
+\end{equation}
+At $k=3$ the shift falls as $(\Lambda/M)^4$ and the required hierarchy is
+smaller: $M\ge1.1\times10^{4}\,\Lambda$ for the Dirac loop. The scalar loop at
+$k=3$ has $\kappa_3=-13/4$, so the lower end applies and
+$M\ge4.8\times10^{3}\,\Lambda$. For mixed field content the same limits apply
+to the weighted coefficient of Sec.~\ref{sec:result}. They disappear at
+leading order where that coefficient vanishes.
+
+The scale $\Lambda$ is not free. With $\Lambda^2=12\pi/(NG)$, where $N$ counts
+real scalars and two-component fermions and a Dirac field counts twice,
+$\Lambda=7.5\times10^{19}~{\rm GeV}/\sqrt{N}$. The limits on $M/\Lambda$ then
+become the limits on $M$ in Table~\ref{tab:bounds}. At $k=2$ the scale at which
+the matter dispersion bends must exceed $10^{27}~{\rm GeV}/\sqrt{N}$.
+
+These numbers are for the sharp proper-time cutoff. Within the class of weights
+between zero and one, at fixed $G$, that cutoff gives the smallest first-order
+coefficient, so the other weights in the class give stronger limits. Regulators
+with a power-law tail can lower the exponent, in which case a larger hierarchy
+is needed at $k\ge3$ (Sec.~\ref{sec:regulator}).
+
+\begin{table*}
+\caption{First-order limits on $x=(\Lambda/M)^{2k-2}$ for the sharp proper-time
+cutoff and the minimal completions. ``End'' is the end of the interval in
+Eq.~(\ref{eq:gw170817}) that applies. $N$ is the field count in Newton's
+constant. The last three columns hold only if the photon is induced by many
+charged species that share the electron cone. They use $L=100$ and the
+air-shower limits of Refs.~\cite{DuenkelNiechciolRisse2021,DuenkelNiechciolRisse2023}.
+``Ratio'' is the GW170817 limit on $x$ divided by the matter--photon limit.}
+\label{tab:bounds}
+\begin{ruledtabular}
+\begin{tabular}{lccccccccc}
+ & & \multicolumn{5}{c}{GW170817} & \multicolumn{3}{c}{Induced photon} \\
+Loop & $k$ & $\kappa$ & End & $x\le$ & $M/\Lambda\ge$ & $\sqrt{N}M\,[{\rm GeV}]\ge$
+ & $\sigma$ & $x\le$ & Ratio \\
+\hline
+Scalar & 2 & $1/2$   & upper & $2.8\times10^{-15}$ & $1.9\times10^{7}$ & $1.4\times10^{27}$
+ & $-1$     & $6.0\times10^{-18}$ & 470 \\
+Dirac  & 2 & $17/4$  & upper & $3.3\times10^{-16}$ & $5.5\times10^{7}$ & $4.1\times10^{27}$
+ & $11/4$   & $4.4\times10^{-19}$ & 750 \\
+Scalar & 3 & $-13/4$ & lower & $1.8\times10^{-15}$ & $4.8\times10^{3}$ & $3.6\times10^{23}$
+ & $-51/8$  & $9.4\times10^{-19}$ & 2000 \\
+Dirac  & 3 & $85/4$  & upper & $6.6\times10^{-17}$ & $1.1\times10^{4}$ & $8.3\times10^{23}$
+ & $27/4$   & $1.8\times10^{-19}$ & 370 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\subsection{Gravitational Cherenkov radiation}
+
+A graviton slower than matter is also constrained by cosmic rays, because a
+particle that outruns gravity loses energy to gravitational Cherenkov
+radiation. This applies to scalar loops with $k\ge3$. It does not apply to
+Dirac loops of the minimal completion, or to the scalar loop at $k=2$, for
+which the graviton is the faster of the two.
+
+Moore and Nelson assume a proton of about $3\times10^{11}$~GeV that has
+travelled about $10$~kpc and radiates through partons carrying a tenth of its
+momentum. They obtain $(c-c_g)/c\lesssim2\times10^{-15}$
+[Ref.~\cite{MooreNelson2001}, Eq.~(4.1)]. If those partons share the matter
+cone, then $1-c_T^2\lesssim4\times10^{-15}$. At $k=3$ this gives
+$x\lesssim1.2\times10^{-15}$ and $M\gtrsim5.3\times10^{3}\,\Lambda$, slightly
+stronger than the GW170817 limit. Their much tighter Eq.~(4.2),
+$1.3\times10^{-19}$, is for neutrinos in a scenario they describe as model
+dependent, and we do not use it.
+
+Kosteleck\'y and Tasson analyze 299 cosmic-ray events above $60$~EeV, assuming
+iron primaries and a path of $10$~Mpc. They find the one-sided limit
+$\overline{s}{}^{(4)}_{00}>-3\times10^{-14}$ on the isotropic coefficient
+[Ref.~\cite{KosteleckyTasson2015}, Table~2]. With their Eqs.~(10) and (45) this
+is $c_T/c-1>-4.2\times10^{-15}$, or $x<2.6\times10^{-15}$ at $k=3$. The three
+limits on a slower graviton therefore agree within a factor of about two, and
+they rest on different assumptions.
+
+\subsection{Comparison with matter--photon tests}
+
+The same loops can shift the photon, and matter--photon tests are far more
+precise than Eq.~(\ref{eq:gw170817}). Whether they constrain $x$ depends on how
+the photon arises. Three cases must be kept apart.
+
+\paragraph{Induced photon.}
+Suppose the Maxwell term is induced by many charged species that share the
+electron cone. With the same proper-time cutoff, and in units of the low-energy
+matter speed,
+\begin{equation}
+  c_\gamma^2-1=\sigma_k\,\frac{x}{L},\qquad L=\ln\frac{\Lambda^2}{m^2},
+  \label{eq:photonshift}
+\end{equation}
+to first order. The coefficients are $\sigma_2=-1$ and $\sigma_3=-51/8$ for
+charged scalars, and $\sigma^{D}_2=11/4$ and $\sigma^{D}_3=27/4$ for Dirac
+fields. A scalar loop makes the photon slower than matter at every $k\ge2$, and
+a Dirac loop makes it faster. The values and signs are proved in Lean
+(\texttt{scalar\_neg\_dirac\_pos} in \texttt{InducedPhotonSpeed}) from
+momentum-moment expressions that are inputs there. For $m$ equal to the
+electron mass, $L\simeq107-\ln N$, and we take $L=100$.
+
+The relevant tests are phrased in terms of the isotropic parameter
+$\tilde\kappa_{\rm tr}\simeq-(c_\gamma^2-1)/2$. A slower photon allows vacuum
+Cherenkov emission by electrons and positrons in air showers, whose absence
+gives $\tilde\kappa_{\rm tr}<3\times10^{-20}$
+[Ref.~\cite{DuenkelNiechciolRisse2023}, Eq.~(9)]. A faster photon can decay to
+an electron--positron pair, and air showers give
+$\tilde\kappa_{\rm tr}>-6\times10^{-21}$
+[Ref.~\cite{DuenkelNiechciolRisse2021}, Eq.~(7)]. Both limits are at $98\%$
+confidence level. They are consistent with the order-of-magnitude sensitivity
+of $10^{-20}$ in the summary Table~S3 of
+Ref.~\cite{KosteleckyRussell2026Tables}. Coleman and Glashow's earlier
+vacuum-Cherenkov limit, $1-c_\gamma^2<10^{-23}$
+[Ref.~\cite{ColemanGlashow1998}, Sec.~1], takes the highest-energy primaries to
+be protons. We use the electron limits, which refer to a fundamental particle
+and scan over the primary composition.
+
+In this case matter--photon tests bound $x$ between 250 and 2000 times more
+tightly than GW170817 for $k=2,3,4$ (Table~\ref{tab:bounds} lists $k=2,3$). For
+the Dirac loop this conclusion rests on the air-shower analysis, which depends
+on models of hadronic interactions. The limit
+$\tilde\kappa_{\rm tr}>-9\times10^{-16}$ from primary gamma rays
+[Ref.~\cite{DuenkelNiechciolRisse2021}, Eq.~(5)] would give only
+$x<6.5\times10^{-14}$ at $k=2$, weaker than GW170817. The photon's own shift
+changes the GW170817 entries of Table~\ref{tab:bounds} by at most $2\%$.
+
+\paragraph{Bare photon.}
+If the Maxwell term is not induced but the fields with the modified dispersion
+are charged, their loops still shift the photon, now by an amount of order
+$\alpha x$. For one unit-charge species, setting this shift alone against the
+same air-shower limits suggests a sensitivity to $x$ about 10 to 60 times
+better than that of GW170817. This is an order-of-magnitude estimate and not a
+limit. Photon exchange moves the matter cone at the same order. The sign and
+the order-one factor of $c_\gamma-c_m$, where $c_m$ is the shifted matter speed,
+then depend on the completion of the dispersion in a gauge field, on the shape
+of the dispersion near the cutoff, and on how the photon line is cut off.
+
+The estimate becomes a bound only in a restricted class. The class contains one
+unit-charge Dirac field with $\omega^2=p^2+p^{2k}/M^{2k-2}$ exactly up to the
+cutoffs, with the spatial operator a function of the gauge-covariant Dirac
+operator, so that the magnetic-moment coupling is fixed. The bare photon has no
+Lorentz-violating operators of relative size
+$x_\gamma=(\Lambda_\gamma/M)^{2k-2}$ at its own cutoff $\Lambda_\gamma$. The
+photon line carries a non-negative form factor that depends only on the
+invariant four-momentum squared. Within this class $c_\gamma>c_m$ for every
+$\Lambda_\gamma/\Lambda$, and the photon-decay limit gives
+$x<5.6\times10^{-18}$ at $k=2$. A further premise is that the loop-induced
+shift exceeds the electron's own tree-level dispersion at the photon energy
+$E_\gamma$ of the test, which requires $\Lambda\gtrsim11\,E_\gamma$ at $k=2$.
+The result describes electrodynamics with one charged species, not the physical
+electron. In the Standard Model, other charged species contribute to the photon
+shift, and weak-boson exchange contributes to the electron cone, at the same
+order.
+
+\paragraph{Neutral fields.}
+If the fields with the modified dispersion carry no electric charge, their
+loops do not shift the photon at this order, and the matter--photon tests do
+not constrain $x$. The limits from GW170817 then stand alone, joined for a
+slower graviton by the gravitational Cherenkov limits.
+
+The gravity-sector limit is therefore not the tightest one in every model. Its
+value is that it does not depend on how the gauge sector arises, given the
+common low-energy cone. It is the limit that remains when the fields are
+neutral, and it does not rely on the model-dependent estimate that replaces the
+matter--photon bound when the photon is not induced.
+
+
+\section{Formal verification and scope}
+\label{sec:formal}
+
+The algebra that turns the loop coefficients into speeds is checked in Lean~4
+with Mathlib. The loop calculation itself is not. This section states what the
+theorems say and where they stop.
+
+\emph{Speeds and speed bounds.} For the kernel $a\omega^2-bk^2-m^2$, whose
+squared speed is $b/a$, no function of the static uniform response returns the
+speed (\texttt{no\_speed\_from\_static\_response}), and neither does any
+functional of the full static response at all $k$
+(\texttt{no\_speed\_from\_static\_response\_function}). If the massless form is
+invariant under a nontrivial boost of invariant speed $c$, its squared speed is
+$c^2$ (\texttt{speedSq\_of\_boost\_invariant}). The theorem shows what a boost
+implies; it does not show that only a boost can relate the two coefficients.
+For a squared speed ratio $r\ge 0$, the GW170817 interval of
+Ref.~\cite{Abbott2017GW170817}, Eq.~(1), holds for $\sqrt r-1$ if and only if
+$(1-3\times10^{-15})^2\le r\le(1+7\times10^{-16})^2$
+(\texttt{GW170817Interval\_sqrt\_iff}). The bounds on $\Lambda/M$ in
+Sec.~\ref{sec:constraints} combine this interval with the coefficients by hand.
+
+\emph{Coefficients.} The Gamma-function moments combine to the closed forms of
+$\kappa_k$ and $\kappa^{D}_k$ for every $k\ge1$
+(\texttt{moment\_combination\_eq}, \texttt{dirac\_moment\_combination\_eq}).
+The values at $k=2,3,4$ are proved, as are $\kappa_k<0$ for all $k\ge3$
+(\texttt{tensorSpeedCoeff\_neg}) and $\kappa^{D}_k>0$ for all $k\ge1$
+(\texttt{diracSpeedCoeff\_pos}). With the mixed coefficient defined as the
+average weighted by each field's share of $1/G$, it vanishes at $k=3$ if and
+only if $13N_s=170N_D$ (\texttt{mixedSpeedCoeff\_three\_eq\_zero\_iff}). The
+corresponding photon coefficients are negative for a scalar loop and positive
+for a Dirac loop at every $k\ge2$
+(\texttt{scalarPhotonCoeff\_neg}, \texttt{diracPhotonCoeff\_pos}).
+With the induced constant defined by $G=2\pi/(\mathcal{S}\Lambda^2)$, where
+$\mathcal{S}$ is the supertrace of the curvature coefficient, $N$ real scalars
+or two-component fermions give $G=12\pi/(N\Lambda^2)$ and $N_f$ Dirac fields
+give $G=6\pi/(N_f\Lambda^2)$ (\texttt{inducedG\_scalar},
+\texttt{inducedG\_weyl}, \texttt{inducedG\_dirac}).
+
+\emph{Regulators.} Let $\alpha$ and $\beta$ be the kinetic and gradient
+densities at fixed proper time. Suppose that a set $S$ and a constant $\rho>0$
+exist with $\beta\le\rho\alpha$ on $S$ and $\rho\alpha\le\beta$ off it. Then,
+among weights with values in $[0,1]$ that give the same gradient coefficient,
+the sharp cutoff on $S$ gives the smallest ratio of gradient to kinetic
+coefficient (\texttt{sharp\_cutoff\_minimizes\_ratio}). The theorem also assumes
+that the integrals exist, that the gradient coefficient is non-negative and
+that the kinetic coefficient is positive. The threshold condition is a
+hypothesis. For the scalar loop at $k=2$ a second theorem supplies the core of
+the monotonicity argument behind it (\texttt{gFun\_strictAntiOn}). It assumes
+that the relevant moment ratio obeys a first-order differential equation, is
+positive, and starts on the correct side of a barrier near zero.
+
+\emph{Limits.} The heat-kernel coefficients and the one-loop integrals are
+inputs and are not formalized. For the scalar loop they are Eqs.~(6.24)--(6.27)
+of Ref.~\cite{NesterovSolodukhin2010}. The first-order speeds are defined as
+ratios of truncated coefficients, and no theorem derives them from an action or
+identifies them as the expansion of the full ratio. Of the moments that enter
+the tensor coefficients, only two, $\Gamma(k+\frac12)/\Gamma(\frac12)$ and
+$\Gamma(k+\frac32)/\Gamma(\frac32)$, are tied to proper-time integrals. The
+moment of the $F''$ term, the Dirac kinetic moment and the factor $1/k$ from
+the proper-time integration are not.
+Every theorem cited in this paper uses only the three
+standard axioms of Lean (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}).
+
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What this rules out.} GW170817 does not exclude the
-leading-order vestigial-second-sound identification outright: it
-survives at $\chivest = 1$. What it rules out is the identification as
-a \emph{generic} consequence of the natural range. Eq.~\eqref{eq:cGW}
-requires $\chivest = 1 \pm 3\times 10^{-15}$, a fine-tuning so extreme
-it cannot follow from a generic UV theory, so any surviving version
-of the identification owes an account of why $\chivest$ sits exactly
-at unity.
+The sign of the shift is set by the field content and by the order at which the
+dispersion first bends. For the dispersion and the curved-space operators of
+Sec.~\ref{sec:setup}, and a non-negative proper-time weight with a finite
+$k$-th inverse moment, a Dirac loop raises the tensor speed above the matter
+cone at every $k$. A scalar loop raises it at $k=2$ and lowers it at every
+$k\ge3$. At $k=2$ both coefficients are positive, so no mixture of the two
+cancels. At $k=3$ the first-order shift vanishes when $13N_s=170N_D$, that is,
+for 170 real scalars to every 13 Dirac fields. This is a condition on the
+number of fields, and it removes only the leading term.
 
-\paragraph{What this does not rule out.} Three Phase~6 paths remain
-open:
-\begin{enumerate}
-\item \textbf{Symmetry-driven $\chivest \to 1$ fixed point.} If a
-deep-IR symmetry (e.g.\ Lorentz invariance of the emergent metric
-sector) makes $\chivest = 1$ an exact fixed point of the RG flow, the
-fine-tuning is structural rather than tuned. The present evidence
-most favours this path: Volovik's own background returns $s_2 = c$
-exactly, i.e.\ $\chivest = 1$, structurally. The value GW170817
-selects is thus the value his construction already produces. The
-datum corroborates his result and indicts our substrate's failure to
-reproduce it, not the identification. Phase~6 should examine
-whether such a fixed point is realized in the ADW broken phase.
-\item \textbf{Distinct metric-channel identification.} The
-``vestigial mode'' may not be the second-sound DOF at all but a
-separate UV-input metric channel whose susceptibility is naturally
-pinned to unity. This was floated in~\cite{Volovik2022Counting} and
-reads as the more likely interpretation under the Phase~5y H1
-negative-evidence result. Phase~6e (full nonlinear emergent action)
-is the natural venue for the disambiguation.
-\item \textbf{Frequency-dependent $\chivest$.} Eq.~\eqref{eq:cGW} is
-the leading term in a derivative expansion. If $\chivest$ varies
-with frequency, the leading-order constraint could in principle be
-relaxed by a near-cancellation in the LIGO band. The
-SK--EFT dispersion correction is the leading frequency dependence in
-the present framework, and this path is \emph{not} closed. What we
-can say is conditional.
-\texttt{vestigial\_dispersion\_below\_ligo\_at\_inspiral\_peak}
-takes $|\gamma| \leq 10^{-30}$ on $\Gamma_H/\cGW^2$ as a
-\emph{hypothesis} and proves that under it the correction at the
-$100\,\mathrm{Hz}$ inspiral peak stays inside the GW170817 tolerance.
-It proves nothing about whether that bound holds: $10^{-30}$ is a
-Phase~6a scaffold value, chosen so the correction would sit well below
-the cap, and it is neither derived nor measured. So a
-placeholder-sized correction would not relax the constraint; a larger
-one is not excluded. The general form is
-\texttt{dispersion\_within\_ligo\_iff}, a biconditional exchanging the
-correction's tolerance for $|\gamma| \leq \mathrm{tol}/\omega$;
-\texttt{dispersion\_correction\_abs\_bound},
-\texttt{dispersion\_correction\_linear\_in\_gamma} and
-\texttt{dispersion\_correction\_zero\_at\_no\_dissipation} fix its
-magnitude, additivity and no-dissipation limit. A derivation of
-$\Gamma_H$ from a microscopic matching is open.
-\end{enumerate}
+Four changes to the premises would change the conclusion. A bare gravitational
+term adds to the kinetic and gradient coefficients and moves their ratio away
+from the induced value. A difference between the low-energy speeds of the
+species in the loop is marginal: the tensor speed squared becomes a weighted
+mean of the squared species speeds, and its offset from any one cone carries no
+power of $\Lambda/M$. Supersymmetry can remove the shift, but only if it is
+unbroken, acts on the gravitational sector, and gives the graviton a single
+helicity-$\frac32$ state as its only gapless partner; supersymmetry of the flat
+matter spectrum alone does not. Finally, the regulator matters. A proper-time
+weight that changes sign can reverse the sign of the shift. A weight that falls
+off only as a power at short proper time can make the $k$-th inverse moment
+diverge, and the shift then decays more slowly with the hierarchy than
+$(\Lambda/M)^{2k-2}$.
 
-\paragraph{Comparison to the linearized-EFE wave.} The companion
-linearized-EFE wave~\cite{Roehm2026LinearizedEFE} ships an
-emergent-gravity identification \emph{compatible} with observation at
-the natural-range level: the Sakharov--Adler form
-$G_{\rm N,emerg} = \alpha_{\rm ADW} \cdot 12\pi/(N_f \Lambda_{\rm UV}^2)$
-at $\Lambda_{\rm UV} = M_{\rm Pl}$ produces
-$\alpha_{\rm ADW}^\star \in [0.40, 1.27]$ for SM $N_f$, sitting
-inside the natural range $[0.1,10]$. The asymmetry between the two
-waves is a feature of the program: the linearized-EFE
-$G_{\rm N,emerg}$ depends on the Sakharov--Adler kernel computed at
-the linearized level, where the relevant scale is $M_{\rm Pl}$;
-$\cGW$ depends on the metric-channel susceptibility, where the
-relevant scale is the dimensionless $\chivest$ which the natural
-range happens to pin around 1 only by coincidence. GW170817 sees
-the latter, and its bound is too tight to absorb the natural-range
-spread.
+Two questions remain open. The lower bound on the shift for weights in $[0,1]$
+at fixed induced $G$ rests on monotonicity of the fixed-proper-time ratio. That
+is proved for scalar and Dirac loops at $k=2$ and certified by interval
+arithmetic for the Dirac loop at $k=3$. It fails numerically for the scalar loop
+at $k=3$ and $4$ and for the Dirac loop at $k=4$, and we have no bound there.
+A derivation of the tensor speed from a microscopic lattice model, starting from
+the two-point function of its composite metric, is also open.
 
-\paragraph{Reproducibility.} The result is reproducible in two
-layers. The Lean layer is \texttt{GravitationalWaves.lean} (32
-theorems, zero \texttt{sorry}, zero new axioms, zero
-\texttt{maxHeartbeats} overrides) at the project's pinned
-Mathlib4 commit; the Python layer is \texttt{src/gravitational\_waves/}
-with 49 \texttt{pytest} cases cross-checking every numeric quoted
-in the abstract and figure caption. The headline figure
-(\texttt{src/core/visualizations.py:fig\_c\_GW\_vs\_ligo\_constraint})
-and its underlying numerics are committed-pinned.
+Within the stated premises, the low-energy matter cone does not fix the speed of
+the induced graviton. The two agree only up to
+$c_T^2-1=\kappa_k(\Lambda/M)^{2k-2}$, where $\Lambda$ is set by Newton's
+constant and $\kappa_k$ by the spin content of the loop.
 
-%% ================================================================
 \begin{thebibliography}{99}
 
-\bibitem{Volovik2024Vestigial}
-G.~E.~Volovik, ``Fermionic Quartet and Vestigial Gravity,''
-JETP Lett.\ \textbf{119}, 330 (2024);
-DOI: 10.1134/S002136402460006X.
+\bibitem{Visser2002}
+M.~Visser, ``Sakharov's induced gravity: a modern perspective,''
+Mod.\ Phys.\ Lett.\ A \textbf{17}, 977 (2002); arXiv:gr-qc/0204062.
 
-\bibitem{Volovik2022Counting}
-G.~E.~Volovik, ``Gravity from Symmetry Breaking Phase Transition,''
-J.~Low Temp.\ Phys.\ \textbf{207}, 127 (2022);
-DOI: 10.1007/s10909-022-02694-z.
+\bibitem{Volovik2009LifshitzHorava}
+G.~E.~Volovik, ``$z = 3$ Lifshitz--Ho\v{r}ava model and Fermi-point scenario of
+emergent gravity,'' arXiv:0904.4113.
 
-\bibitem{Volovik2026SecondSound}
-G.~E.~Volovik, ``Massless graviton in de Sitter as second sound,''
-arXiv:2601.00639 (2026). \emph{The source of the
-second-sound--graviton identification; derives $s_2 = c$ exactly and
-leaves the graviton type open.}
+\bibitem{NesterovSolodukhin2010}
+D.~Nesterov and S.~N.~Solodukhin, ``Gravitational effective action and
+entanglement entropy in UV modified theories with and without Lorentz symmetry,''
+arXiv:1007.1246.
 
-\bibitem{Volovik2024VacuumDecay}
-G.~E.~Volovik, ``From Landau two-fluid model to de Sitter Universe,''
-arXiv:2410.04392 (2024).
+\bibitem{GiribetLopezNacirMazzitelli2010}
+G.~Giribet, D.~L\'opez Nacir, and F.~D.~Mazzitelli, ``Counterterms in
+semiclassical Ho\v{r}ava--Lifshitz gravity,'' arXiv:1006.2870.
 
-\bibitem{Akama1978}
-K.~Akama, Prog.\ Theor.\ Phys.\ \textbf{60}, 1900 (1978);
-DOI: 10.1143/PTP.60.1900.
+\bibitem{LopezNacirMazzitelli2008}
+D.~L\'opez Nacir and F.~D.~Mazzitelli, ``Renormalization in theories with
+modified dispersion relations: weak gravitational fields,'' arXiv:0810.2922.
 
-\bibitem{Diakonov2011}
-D.~Diakonov, ``Towards lattice-regularized quantum gravity'',
-arXiv:1109.0091 (2011).
+\bibitem{DOdoricoGoossensSaueressig2015}
+G.~D'Odorico, J.-W.~Goossens, and F.~Saueressig, ``Covariant computation of
+effective actions in Ho\v{r}ava--Lifshitz gravity,'' arXiv:1508.00590.
 
-\bibitem{VladimirovDiakonov2012}
-A.~A.~Vladimirov and D.~Diakonov,
-Phys.\ Rev.\ D \textbf{86}, 104019 (2012);
-DOI: 10.1103/PhysRevD.86.104019.
+\bibitem{LopesMamiyaPinzul2015}
+D.~V.~Lopes, A.~Mamiya, and A.~Pinzul, ``IR Ho\v{r}ava--Lifshitz gravity coupled
+to Lorentz violating matter: a spectral action approach,'' arXiv:1508.00137.
 
-\bibitem{HebeckerWetterich2003}
-A.~Hebecker and C.~Wetterich,
-Phys.\ Lett.\ B \textbf{574}, 269 (2003);
-DOI: 10.1016/j.physletb.2003.09.010.
+\bibitem{CollinsEtAl2004}
+J.~Collins, A.~Perez, D.~Sudarsky, L.~Urrutia, and H.~Vucetich, ``Lorentz
+invariance and quantum gravity: an additional fine-tuning problem?,''
+arXiv:gr-qc/0403053.
 
-\bibitem{Wetterich2022}
-C.~Wetterich, JHEP \textbf{06}, 069 (2022);
-DOI: 10.1007/JHEP06(2022)069.
+\bibitem{AnberDonoghue2011}
+M.~M.~Anber and J.~F.~Donoghue, ``The emergence of a universal limiting speed,''
+arXiv:1102.0789.
 
-\bibitem{Vergeles2025}
-S.~N.~Vergeles, Phys.\ Rev.\ D \textbf{112}, 054509 (2025);
-DOI: 10.1103/PhysRevD.112.054509.
+\bibitem{PospelovShang2010}
+M.~Pospelov and Y.~Shang, ``On Lorentz violation in Ho\v{r}ava--Lifshitz type
+theories,'' arXiv:1010.5249.
+
+\bibitem{GrootNibbelinkPospelov2005}
+S.~Groot Nibbelink and M.~Pospelov, ``Lorentz violation in supersymmetric field
+theories,'' arXiv:hep-ph/0404271.
 
 \bibitem{Abbott2017GW170817}
-B.~P.~Abbott \emph{et al.}\ (LIGO/Virgo, Fermi GBM, INTEGRAL),
-Astrophys.\ J.\ Lett.\ \textbf{848}, L13 (2017);
-DOI: 10.3847/2041-8213/aa920c.
+B.~P.~Abbott \emph{et al.}\ (LIGO Scientific Collaboration, Virgo Collaboration,
+Fermi Gamma-ray Burst Monitor, and INTEGRAL), ``Gravitational waves and
+gamma-rays from a binary neutron star merger: GW170817 and GRB~170817A,''
+Astrophys.\ J.\ Lett.\ \textbf{848}, L13 (2017).
 
-\bibitem{BakerBellini2017}
-T.~Baker, E.~Bellini, P.~G.~Ferreira, M.~Lagos, J.~Noller and I.~Sawicki,
-Phys.\ Rev.\ Lett.\ \textbf{119}, 251301 (2017);
-DOI: 10.1103/PhysRevLett.119.251301.
+\bibitem{GumrukcuogluSaravaniSotiriou2017}
+A.~E.~G\"umr\"uk\c{c}\"uo\u{g}lu, M.~Saravani, and T.~P.~Sotiriou,
+``Ho\v{r}ava gravity after GW170817,'' arXiv:1711.08845.
 
-\bibitem{CreminelliVernizzi2017}
-P.~Creminelli and F.~Vernizzi,
-Phys.\ Rev.\ Lett.\ \textbf{119}, 251302 (2017);
-DOI: 10.1103/PhysRevLett.119.251302.
+\bibitem{MooreNelson2001}
+G.~D.~Moore and A.~E.~Nelson, ``Lower bound on the propagation speed of gravity
+from gravitational Cherenkov radiation,'' arXiv:hep-ph/0106220.
 
-\bibitem{SaksteinJain2017}
-J.~Sakstein and B.~Jain,
-Phys.\ Rev.\ Lett.\ \textbf{119}, 251303 (2017);
-DOI: 10.1103/PhysRevLett.119.251303.
+\bibitem{KosteleckyTasson2015}
+V.~A.~Kosteleck\'y and J.~D.~Tasson, ``Constraints on Lorentz violation from
+gravitational \v{C}erenkov radiation,'' arXiv:1508.07007.
 
-\bibitem{EzquiagaZumalacarregui2017}
-J.~M.~Ezquiaga and M.~Zumalac\'arregui,
-Phys.\ Rev.\ Lett.\ \textbf{119}, 251304 (2017);
-DOI: 10.1103/PhysRevLett.119.251304.
+\bibitem{DuenkelNiechciolRisse2021}
+F.~Duenkel, M.~Niechciol, and M.~Risse, ``Photon decay in UHE air showers:
+stringent bound on Lorentz violation,'' arXiv:2106.01012.
 
-\bibitem{Roehm2026LinearizedEFE}
-J.~G.~Roehm, ``Linearized Einstein Equations from
-Anderson--Higgs Tetrad Condensation'',
-\emph{SK--EFT-Hawking project, in preparation}, 2026
-(\texttt{papers/paper23\_linearized\_efe/}).
+\bibitem{DuenkelNiechciolRisse2023}
+F.~Duenkel, M.~Niechciol, and M.~Risse, ``A new bound on Lorentz violation based
+on the absence of vacuum Cherenkov radiation in ultra-high energy air showers,''
+arXiv:2303.05849.
+
+\bibitem{ColemanGlashow1998}
+S.~Coleman and S.~L.~Glashow, ``High-energy tests of Lorentz invariance,''
+arXiv:hep-ph/9812418.
+
+\bibitem{KosteleckyRussell2026Tables}
+V.~A.~Kosteleck\'y and N.~Russell, ``Data tables for Lorentz and CPT
+violation,'' arXiv:0801.0287 (January 2026 edition).
 
 \end{thebibliography}
-
-
-%% ─── Lifted from _phase6o_W1b_lean_only (§4) — 2026-05-06T15:42:03Z ───
-%% \section{G4 Kerr-Schild double-copy on Petrov-D analog gravity}
-%% \label{sec:l1-_phase6o_W1b_lean_only}
-
-%% Insertion point hint from PAPER_DRAFT_MAPPING.md: §4
-%% Lift notes: D.2 absorption: Phase 6o W1b Kerr-Schild single-copy as alternative substrate context to vestigial graviton; cross-ref-only
-%% NOTE: absorption DECLINED 2026-05-06; see papers/L1/append_log.json. The
-%% three work markers formerly here were vestigial bookkeeping from that
-%% abandoned lift, not outstanding work on L1, and were removed 2026-08-14
-%% (review:2026-08-14-l1-stage13:L1:7.1). Had the lift proceeded it would
-%% have owed: content from papers/_phase6o_W1b_lean_only/paper_draft.tex,
-%% numerical claims traced via formulas.py / counts.tex, and primary-source
-%% cache entries for its citations.
-
-%% (Section heading + label commented out 2026-05-06 Session 2: empty post-bibliography stub from bundle_append.py default-insertion; bookkeeping anchor preserved as LaTeX comment, no rendered content. Append-log entry retains source-contribution registration.)
-%% ─── End lift from _phase6o_W1b_lean_only ───
 
 \end{document}
