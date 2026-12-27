@@ -107,57 +107,56 @@ class TestG_N_Calibration:
         """Lean: G_N_from_a2 (definition)."""
         Lambda, N_f = 1e16, 15
         assert G_N_from_seeley_dewitt(Lambda, N_f) == pytest.approx(
-            3 * math.pi / (N_f * Lambda**2)
+            6 * math.pi / (N_f * Lambda**2)
         )
 
-    def test_calibration_exact_at_alpha_quarter(self):
-        """Lean: G_N_from_a2_eq_quarter_G_N_sakharov.
+    def test_calibration_exact_at_alpha_half(self):
+        """Lean: G_N_from_a2_eq_half_G_N_sakharov.
 
-        At α_ADW = 1/4, the heat-kernel a_2 calibration matches the
-        Sakharov-Adler linearized G_N exactly — no tolerance needed.
-        The locus is 1/4, not 1: the traced a_2 gives
-        G_N_from_a2 = 3π/(N_f Λ²) against Phase 6a.1's 12π/(N_f Λ²).
+        At α_ADW = 1/2 the Dirac value matches the two-component form
+        evaluated at the same count exactly: 6π/(N_f Λ²) against
+        (1/2)·12π/(N_f Λ²).
         """
         for Lambda in [1e10, 1e16, 1e19]:
             for N_f in [1, 15, 45]:
-                assert a2_calibration_relative_error(Lambda, N_f, 0.25) == 0.0
-                assert a2_calibration_passes(Lambda, N_f, 0.25)
+                assert a2_calibration_relative_error(Lambda, N_f, 0.5) == 0.0
+                assert a2_calibration_passes(Lambda, N_f, 0.5)
 
     def test_calibration_not_exact_at_alpha_one(self):
-        """The old α_ADW = 1 locus is now a factor-of-four mismatch.
+        """At α_ADW = 1 with the Dirac count the mismatch is a factor of two.
 
-        Ratchet against a silent regression to the untraced a_2:
-        rel err = |3π − 12π| / 12π = 3/4 exactly.
+        Ratchet against dropping the one half of the squared operator or
+        the spinor trace: rel err = |6π − 12π| / 12π = 1/2 exactly, which
+        distinguishes 6π from both 3π (3/4) and 12π (0).
         """
         for Lambda in [1e10, 1e16]:
             for N_f in [1, 15]:
                 assert a2_calibration_relative_error(
-                    Lambda, N_f, 1.0) == pytest.approx(0.75, rel=1e-12)
-                assert not a2_calibration_passes(Lambda, N_f, 1.0)
+                    Lambda, N_f, 1.0) == pytest.approx(0.5, rel=1e-12)
 
-    def test_calibration_fails_at_alpha_far_from_quarter(self):
-        """Lean: a2_matches_GNemerg_iff_alpha_ADW_quarter (→ direction).
+    def test_calibration_fails_at_alpha_far_from_half(self):
+        """Lean: a2_matches_GNemerg_iff_alpha_ADW_half (→ direction).
 
-        At α_ADW well outside the natural band around 1/4, the
-        heat-kernel calibration disagrees with the linearized form.
+        At α_ADW well outside the band around 1/2, the heat-kernel
+        calibration disagrees with the linearized form.
         """
-        # alpha = 5 → rel err = |0.25 - 5|/5 = 0.95 > 0.5
+        # alpha = 5 → rel err = |0.5 - 5|/5 = 0.9 > 0.5
         assert not a2_calibration_passes(1e16, 15, 5.0)
-        # alpha = 0.025 → rel err = |0.25 - 0.025|/0.025 = 9.0 > 0.5
-        assert not a2_calibration_passes(1e16, 15, 0.025)
+        # alpha = 0.05 → rel err = |0.5 - 0.05|/0.05 = 9.0 > 0.5
+        assert not a2_calibration_passes(1e16, 15, 0.05)
 
     def test_calibration_boundary_at_tolerance(self):
-        """At α_ADW = 0.5, rel err = 0.5 exactly = tolerance (≤ → True)."""
-        rel_err = a2_calibration_relative_error(1e16, 15, 0.5)
+        """At α_ADW = 1, rel err = 0.5 exactly = tolerance (≤ → True)."""
+        rel_err = a2_calibration_relative_error(1e16, 15, 1.0)
         assert rel_err == pytest.approx(0.5, rel=1e-12)
-        assert a2_calibration_passes(1e16, 15, 0.5)
+        assert a2_calibration_passes(1e16, 15, 1.0)
 
     def test_explicit_tolerance_override(self):
-        """Tighten tolerance to reject α = 0.375 (rel err = 1/3)."""
-        # default tol 0.5 → 0.375 passes
-        assert a2_calibration_passes(1e16, 15, 0.375)
+        """Tighten tolerance to reject α = 0.75 (rel err = 1/3)."""
+        # default tol 0.5 → 0.75 passes
+        assert a2_calibration_passes(1e16, 15, 0.75)
         # tighter tol 0.1 → fails
-        assert not a2_calibration_passes(1e16, 15, 0.375, tolerance=0.1)
+        assert not a2_calibration_passes(1e16, 15, 0.75, tolerance=0.1)
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -352,11 +351,11 @@ class TestConstantsConsistency:
         assert HEAT_KERNEL_PARAMS["FOUR_PI_SQ"] == pytest.approx(FOUR_PI_SQ)
 
     def test_eh_prefactor_consistency(self):
-        """3 · (4π)² appears in `1/G_N = N_f Λ² / (3 (4π)²)` after
-        absorbing the EH `-1/(16π G_N)` sign convention.  (Corrected
-        2026-08-15 from 12·(4π)²; the key name is retained.)"""
+        """6 · (4π)² appears in `1/(16π G_N) = N_f Λ² / (6 (4π)²)` for
+        N_f Dirac fields: the traced a_2 with the one half of the squared
+        Dirac operator."""
         assert HEAT_KERNEL_PARAMS["EH_PREFACTOR_TWELVE_FOUR_PI_SQ"] == pytest.approx(
-            3.0 * FOUR_PI_SQ
+            6.0 * FOUR_PI_SQ
         )
 
     def test_match_tolerance_consistent_with_GRAV(self):

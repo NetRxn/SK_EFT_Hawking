@@ -4140,7 +4140,7 @@ PAPER_DEPENDENCIES = {
         'topic': 'Seeley-DeWitt heat-kernel expansion of the Dirac fermion determinant. '
                  'Closed-form Christensen-Duff a₀, a₂, a₄ Dirac coefficients in 4D '
                  'vacuum; Decision Gate E.2 calibration biconditional that matches the '
-                 'a₂ coefficient to LinearizedEFE.G_N_sakharov iff α_ADW = 1/4; '
+                 'a₂ coefficient to LinearizedEFE.G_N_sakharov iff α_ADW = 1/2 at the Dirac count; '
                  'tracked-hypothesis structure DiracHeatKernelAsymptotic for the PDE-level '
                  'asymptotic existence (deferred to Mathlib spin-bundle infrastructure)',
         'formulas': [
@@ -4164,15 +4164,15 @@ PAPER_DEPENDENCIES = {
                 '(4π)², equivalently (1/360)[5R² - 8Ric² - 7Riem²] '
                 '(Lean: a4_R_sq_coef, a4_Ricci_sq_coef, a4_Riemann_sq_coef + '
                 'sign theorems _pos/_neg/_neg)',
-            'Heat-kernel closed form: G_N_from_a2 = 3π/(N_f Λ²), exactly one '
-                'quarter of LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) — the factor '
-                'is the Dirac index trace (Lean: G_N_from_a2_eq_quarter_G_N_sakharov '
+            'Heat-kernel closed form: G_N_from_a2 = 6π/(N_f Λ²) for N_f Dirac fields, '
+                'half of the two-component form LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) '
+                'at the same count (Lean: G_N_from_a2_eq_half_G_N_sakharov '
                 '— substantive cross-bridge invokes LinearizedEFE.G_N_sakharov by '
                 'name)',
             'Decision Gate E.2 biconditional: G_N_from_a2 = G_N_emerg(Λ, N_f, α) '
-                'iff α = 1/4 (Lean: a2_matches_GNemerg_iff_alpha_ADW_quarter)',
+                'iff α = 1/2 (Lean: a2_matches_GNemerg_iff_alpha_ADW_half)',
             'GUT-anchor inverse: 1/G_N_from_a2 at (Λ, N_f) = (10¹⁶, 15) = '
-                '15·10³²/(3π) ≈ 1.59·10³² GeV² (Lean: G_N_from_a2_at_GUT_inverse)',
+                '15·10³²/(6π) ≈ 0.80·10³² GeV² (Lean: G_N_from_a2_at_GUT_inverse)',
             'GUT inverse below Planck-squared: 1/G_N_from_a2(GUT) < (10¹⁹)² '
                 '(Lean: G_N_from_a2_inverse_at_GUT_below_planck_squared via '
                 'norm_num + Real.pi_gt_three)',
@@ -4341,7 +4341,7 @@ PAPER_DEPENDENCIES = {
                 'calibration α=1, the EFE residual at G_N = G_N_emerg(Λ, N_f, 1) '
                 '= G_N_from_a2(Λ, N_f) is identically zero '
                 '(Lean: efeResidualTrace_at_dirac_calibration_vanishes — invokes '
-                'G_N_emerg_at_alpha_one + G_N_from_a2_eq_quarter_G_N_sakharov by name)',
+                'G_N_emerg_at_alpha_one + G_N_from_a2_eq_half_G_N_sakharov by name)',
             'Light deflection ratio: δθ_ADW/δθ_GR = α_ADW '
                 '(Lean: deflectionRatio); deviation linear in (α-1) '
                 '(Lean: deflectionRatio_minus_one_eq)',

@@ -10241,8 +10241,8 @@ def fig_a2_vs_linearized_G_N():
     heat-kernel calibration reproduces Sakharov's induced-gravity scale
     anchor up to the species-multiplicity prefactor.
 
-    Lean: HeatKernelExpansion.G_N_from_a2_eq_quarter_G_N_sakharov,
-          a2_matches_GNemerg_iff_alpha_ADW_quarter,
+    Lean: HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov,
+          a2_matches_GNemerg_iff_alpha_ADW_half,
           G_N_from_a2_at_GUT_inverse,
           G_N_from_a2_inverse_at_GUT_below_planck_squared.
     Source: Vassilevich Phys. Rep. 388, 279 (2003) Eq. (4.38);

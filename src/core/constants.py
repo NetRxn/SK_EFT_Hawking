@@ -6473,16 +6473,18 @@ BH_THERMODYNAMICS_PARAMS = {
 # not proportional to the published spin-1/2 triple and disagrees with
 # it in two of three signs.
 #
-# Cross-calibration: integrating Λ²·a_2 over volume gives the
-# Einstein-Hilbert coefficient -(1/(16π G_N)) ∫ R √g d⁴x, fixing
-#   G_N_from_a2 = 3π / (N_f Λ²)
-# which is exactly ONE QUARTER of Phase 6a.1
-# LinearizedEFE.G_N_sakharov = 12π/(N_f Λ²) — the factor is the Dirac
-# index trace.  Phase 6a.1's value is stated independently (Adler 1982
-# Eq. 3.3) and is NOT changed here; the exact ratio is recorded by the
-# Lean theorem G_N_from_a2_eq_quarter_G_N_sakharov.  The Decision Gate
-# E.2 matching locus therefore moved from α_ADW = 1 to α_ADW = 1/4
-# (Lean: a2_matches_GNemerg_iff_alpha_ADW_quarter).
+# Cross-calibration: the Λ²-divergent part of the regulated Dirac
+# effective action +(1/2) ∫ ds/s Tr exp(-s D²) is (1/2) Λ² a_2; matching
+# the Einstein-Hilbert coefficient -(1/(16π G_N)) ∫ R √g d⁴x fixes
+#   G_N_from_a2 = 6π / (N_f Λ²)
+# for N_f Dirac fields.  LinearizedEFE.G_N_sakharov = 12π/(N Λ²) is the
+# two-component form (N two-component fermions or real scalars), so the
+# Dirac value is G_N_sakharov at 2 N_f, and half of it at the same count
+# (Lean: G_N_from_a2_eq_G_N_sakharov_two_mul,
+# G_N_from_a2_eq_half_G_N_sakharov).  The Decision Gate E.2 match is at
+# α_ADW = 1 for the two-component count and α_ADW = 1/2 for the Dirac
+# count (Lean: a2_matches_GNemerg_two_component_iff_alpha_ADW_unity,
+# a2_matches_GNemerg_iff_alpha_ADW_half).
 #
 # References:
 # - Gilkey, "Invariance Theory, the Heat Equation, and the Atiyah-Singer
@@ -6523,20 +6525,16 @@ HEAT_KERNEL_PARAMS = {
     # Gaussian integral on the cotangent space.  In 4D this is (4π)².
     'FOUR_PI_SQ': float((4.0 * np.pi) ** 2),  # (4π)² ≈ 157.91367
     # ── Einstein-Hilbert prefactor from the traced a_2 ────────────────
-    # G_N_from_a2 = 3π / (N_f Λ²) appears here as the value
-    # 1/(16π G_N) = N_f Λ² / (3 · 16π²) = N_f Λ² / (48 π²); the
-    # prefactor 48 π² = 3 (4π)² is the link.  (Corrected 2026-08-15 from
-    # 12·(4π)², the untraced value; the key name is kept so downstream
-    # readers can see the move.  Contrast GRAV_PARAMS.SAKHAROV_COEFFICIENT
-    # = 12π, which is Phase 6a.1's independently-stated Adler value and
-    # is deliberately unchanged.)
-    'EH_PREFACTOR_TWELVE_FOUR_PI_SQ': 3.0 * float((4.0 * np.pi) ** 2),
+    # 1/(16π G_N) = N_f Λ² / (6 · 16π²) = N_f Λ² / (96 π²) for N_f Dirac
+    # fields: the traced a_2 with the one half of ln det(γ·D) =
+    # (1/2) ln det D².  The prefactor is 6 (4π)².  GRAV_PARAMS.
+    # SAKHAROV_COEFFICIENT = 12π is the two-component form.
+    'EH_PREFACTOR_TWELVE_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
     # ── Mean-field validity band on a_2 vs G_N^emerg (correctness-push) ─
-    # Decision Gate E.2: the traced a_2 calibration matches 6a.1
-    # G_N_sakharov *exactly* at α_ADW = 1/4 (was α_ADW = 1 before the
-    # trace correction); the "natural-parameter band" matches within ±50%
-    # (matches GRAV_PARAMS.G_N_MATCH_TOLERANCE).
-    'A2_GN_MATCH_ALPHA_ADW': 0.25,
+    # Decision Gate E.2: the Dirac value matches G_N_sakharov evaluated
+    # at the same count exactly at α_ADW = 1/2; the "natural-parameter
+    # band" matches within ±50% (matches GRAV_PARAMS.G_N_MATCH_TOLERANCE).
+    'A2_GN_MATCH_ALPHA_ADW': 0.5,
     'A2_GN_MATCH_TOLERANCE': 0.5,
     # ── Gauss-Bonnet sanity coefficient ───────────────────────────────
     # In 4D the Euler density 𝒢 = R² - 4 R_μν R^μν + R_μνρσ R^μνρσ is

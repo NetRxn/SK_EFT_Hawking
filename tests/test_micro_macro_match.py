@@ -139,7 +139,7 @@ class TestGnMicroscopic:
     """Lean: ``gNMicroscopic``, ``matchResidual``."""
 
     def test_g_n_at_alpha_one_matches_baseline(self):
-        # Lean: gNMicroscopic_eq_G_N_emerg_at_quarter_alpha
+        # Lean: gNMicroscopic_eq_G_N_emerg_at_half_alpha
         baseline = G_N_from_seeley_dewitt(M_PL, N_F_SM)
         assert g_n_microscopic(M_PL, N_F_SM, 1.0) == pytest.approx(
             baseline, rel=1e-12
