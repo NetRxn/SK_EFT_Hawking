@@ -289,6 +289,39 @@ class TestEffectivePotential:
         assert effective_potential(0.99, G, 1.0, 4) > effective_potential(0.5, G, 1.0, 4)
 
 
+class TestPotentialMatchesGapEquation:
+    """The potential is the fermion loop whose stationary point is the gap-equation root."""
+
+    @pytest.mark.parametrize("Lambda,N_f", [(1.0, 4), (2.5, 2)])
+    @pytest.mark.parametrize("x", [0.01, 0.3, 1.0, 2.0])
+    def test_loop_term_is_the_cutoff_integral(self, Lambda, N_f, x):
+        from scipy.integrate import quad
+        C = x * Lambda
+        loop, _ = quad(lambda p: p**3 * np.log1p((C / p)**2), 0, Lambda, epsabs=0, epsrel=1e-11)
+        assert adw_effective_potential(C, np.inf, Lambda, N_f) == pytest.approx(
+            -N_f / (8 * np.pi**2) * loop, rel=1e-9)
+
+    # Values of C/Lambda from the implicit equation z ln(1 + 1/z) = 1 - G_c/G, z = (C/Lambda)^2.
+    @pytest.mark.parametrize("ratio,expected", [
+        (1.1, 0.155880), (1.5, 0.418434), (2.0, 0.630835), (3.0, 0.934934), (5.0, 1.362655)])
+    def test_direct_minimum_is_the_gap_root(self, ratio, expected):
+        from scipy.optimize import minimize_scalar
+        Lambda, N_f = 2.0, 6
+        G = ratio * critical_coupling(Lambda, N_f)
+        direct = minimize_scalar(lambda c: adw_effective_potential(c, G, Lambda, N_f),
+                                 bounds=(1e-3 * Lambda, 4 * Lambda), method="bounded",
+                                 options={"xatol": 1e-9})
+        assert direct.x / Lambda == pytest.approx(expected, rel=2e-5)
+        solved = full_gap_analysis(G, Lambda, N_f).global_minimum
+        assert solved.C / Lambda == pytest.approx(expected, rel=1e-5)
+        assert solved.V_eff == pytest.approx(direct.fun, rel=1e-9)
+
+    def test_no_condensate_at_the_critical_coupling(self):
+        G_c = critical_coupling(1.0, 4)
+        for G in (G_c, np.nextafter(G_c, np.inf)):
+            assert full_gap_analysis(G, 1.0, 4).nontrivial_solution is None
+
+
 class TestCriticalCoupling:
     """Test the critical coupling G_c."""
 
@@ -595,13 +628,6 @@ class TestCrossModuleConsistency:
     def test_effective_potential_even_in_C(self):
         """V_eff(-C) == V_eff(+C): every term is C^2 or C^4, incl. inside the log.
 
-        Regression guard. The guard read `if C < 1e-15: return 0.0`, which caught
-        every negative tetrad magnitude and flattened the whole negative branch of
-        a DOUBLE WELL to zero (V(-0.5) == 0.0 while V(+0.5) == -0.4987...). It
-        survived because `test_effective_potential_matches_formulas` above samples
-        only C in [0.01, 0.1, 0.5] — all positive — and every production caller
-        sweeps C >= 0, so nothing exercised the broken half.
-
         Deleting the `abs()` in `formulas.adw_effective_potential` must fail this.
         """
         for C in [1e-3, 0.01, 0.1, 0.5, 1.0, 3.7]:
@@ -659,7 +685,7 @@ class TestCrossModuleConsistency:
 
 
 class TestNJLContinuationConsumer:
-    """Canonical NJL curve/integral propagation; separate from ADW scalar physics."""
+    """Canonical NJL curve/integral propagation."""
     def test_actual_njl_producer_labels_and_raw_integral_ordinate(self):
         from src.core.formulas import tetrad_gap_integral
         from src.core.visualizations import fig_tetrad_gap_curve, fig_tetrad_gap_integral

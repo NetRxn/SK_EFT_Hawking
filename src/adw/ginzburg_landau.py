@@ -38,7 +38,6 @@ from enum import Enum
 import numpy as np
 
 from src.core.formulas import (
-    adw_effective_potential as effective_potential,
     adw_critical_coupling as critical_coupling,
     adw_curvature_at_origin as curvature_at_origin,
 )
@@ -352,12 +351,12 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     The quartic coefficient comes from the fourth derivative of V_eff at C=0.
     For the Coleman-Weinberg potential with logarithmic running:
 
-        V_eff(C) = C^2/(2G) - (N_f/16pi^2)[Lambda^2 C^2 - C^4 ln(Lambda^2/C^2 + 1)]
+        V_eff(C) = C^2/(2G) - (N_f/32pi^2)[Lambda^2 C^2 + Lambda^4 ln(1 + C^2/Lambda^2)
+                                           - C^4 ln(1 + Lambda^2/C^2)]
 
-    Expanding ln(Lambda^2/C^2 + 1) = ln(Lambda^2/C^2) + C^2/Lambda^2 + ...
-    for C << Lambda:
+    Expanding for C << Lambda:
 
-        V_eff ~ (alpha/2) C^2 + (N_f / 16 pi^2) C^4 [ln(C^2/Lambda^2) - 1/2]
+        V_eff ~ (alpha/2) C^2 + (N_f / 32 pi^2) C^4 [ln(Lambda^2/C^2) + 1/2]
 
     The quartic part has logarithmic running, so we evaluate the effective
     beta at the condensation scale C ~ C_min.
@@ -388,31 +387,11 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     # alpha = d^2 V_eff / dC^2 |_{C=0} = 1/G - N_f Lambda^2 / (8 pi^2)
     alpha = curvature_at_origin(G, Lambda, N_f)
 
-    # Quartic coefficient from CW potential fourth derivative
-    # d^4 V_eff / dC^4 |_{C->0} ~ (N_f / 4 pi^2) * [ln(Lambda^2/C^2) - 3]
-    # This has a logarithmic divergence as C -> 0, reflecting the
-    # Coleman-Weinberg logarithmic running. We regulate by evaluating
-    # at C_eval = epsilon * Lambda where epsilon is a small scale.
-    #
-    # For the GL analysis what matters is the SIGN and relative magnitudes
-    # of the beta_i, not their absolute values. We extract the effective
-    # quartic coupling by fitting V_eff near the minimum.
-    prefactor_cw = N_f / (16.0 * np.pi**2)
-
-    # Effective quartic coefficient at the condensation scale
-    # From V_eff expansion: beta_eff ~ (N_f / 4 pi^2) * ln(Lambda / C_min)
-    # For G > G_c, the condensation scale is C_min / Lambda ~ exp(-1/(2*epsilon))
-    # where epsilon = (G - G_c) / G_c
-    #
-    # We compute beta_eff from the CW potential:
-    # The quartic term in V_eff = prefactor * C^4 * ln(Lambda^2/C^2 + 1)
-    # Evaluate at C_eval = 0.1 * Lambda — a convention choice that places
-    # the evaluation point deep inside the GL regime (C << Lambda).
-    # The beta_eff depends logarithmically on C_eval/Lambda, so the
-    # qualitative phase structure is insensitive to this choice.
+    # Coefficient of C^4 in the small-C expansion. It runs logarithmically with C, so it is
+    # evaluated at C = 0.1 Lambda. That scale is a convention; the sign and the ratios
+    # between the invariants do not depend on it.
     C_eval = 0.1 * Lambda
-    ratio = Lambda / C_eval
-    beta_eff = prefactor_cw * np.log(ratio**2 + 1.0)
+    beta_eff = N_f / (32.0 * np.pi**2) * (np.log((Lambda / C_eval)**2) + 0.5)
 
     # Distribution among invariants:
     # For the real tetrad, only 3 invariants are independent (I_1=I_5, I_2=I_3).
@@ -425,19 +404,9 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     #   beta_4: Tr((e^T e)^2) — from internal Lorentz contraction
     #   beta_5 = beta_1 (real-field identity)
     #
-    # The relative weight favoring B-phase over A-phase:
-    # F_B = alpha * 4C^2 + beta_eff * 16 C^4
-    # F_A = alpha * 3C^2 + beta_eff * 9 C^4
-    # The B-phase has lower energy when alpha < 0 and beta_eff > 0,
-    # because |alpha|/beta_eff determines the condensation magnitude:
-    # C_min^2 = |alpha| / (2 * 4 * beta_eff) for B-phase (4 equal components)
-    # C_min^2 = |alpha| / (2 * 3 * beta_eff) for A-phase (3 equal components)
-    # V_min_B = -alpha^2 / (4 * 4 * beta_eff) = -alpha^2 / (16 beta_eff)
-    # V_min_A = -alpha^2 / (4 * 3 * beta_eff) = -alpha^2 / (12 beta_eff)
-    # Since 1/16 < 1/12, the B-phase has LOWER free energy.
-    #
-    # This is the ADW analog of weak-coupling He-3 where the B-phase is
-    # also the ground state.
+    # The truncated form F = alpha n C^2 + beta_eff n^2 C^4 has its minimum at
+    # -alpha^2 / (4 n beta_eff), which is lower for fewer condensed directions n. The ground
+    # state is therefore taken from the full potential, n V_eff(C), which is lowest at n = 4.
 
     # Distribute beta_eff among the five invariants.
     # The CW potential structure (via det(e) and Tr(e e^T)) gives:
@@ -526,7 +495,7 @@ def _full_cw_free_energy(G: float, Lambda: float, N_f: int,
     nonzero entries.
 
     The full V_eff for an ansatz with n condensed directions each at scale C:
-        V = n * [C^2/(2G) - (N_f/16pi^2)(Lambda^2 C^2 - C^4 ln(Lambda^2/C^2 + 1))]
+        V = n * V_eff(C)
 
     The factor of n accounts for the trace over condensed directions.
 
@@ -543,25 +512,8 @@ def _full_cw_free_energy(G: float, Lambda: float, N_f: int,
     if n == 0:
         return 0.0
 
-    # For n condensed directions, each carrying VEV C:
-    # V_total = n * V_eff_per_direction(C)
-    # where V_eff_per_direction is the single-component CW potential.
-    # Find the minimum over C.
-
-    from scipy.optimize import minimize_scalar
-
-    def v_total(C):
-        if C < 1e-15:
-            return 0.0
-        v_per = effective_potential(C, G, Lambda, N_f)
-        return n * v_per
-
-    result = minimize_scalar(v_total, bounds=(1e-8 * Lambda, Lambda),
-                              method='bounded')
-
-    if result.success and result.fun < 0:
-        return float(result.fun)
-    return 0.0
+    params = GapEquationParams(G=G, Lambda=Lambda, N_f=N_f)
+    return n * float(solve_gap_equation(params).global_minimum.V_eff)
 
 
 def classify_gl_phases(coefficients: GLCoefficients) -> list[PhaseClassification]:
@@ -976,7 +928,7 @@ def compute_fluctuation_corrections(
     # the susceptibility divergence. Far from it, they are suppressed.
     #
     # For the real tetrad CW potential, the quartic vertex is:
-    #   V^(4) ~ (N_f / 16 pi^2) * [4 ln(Lambda^2/C^2 + 1) - ...]
+    #   V^(4) ~ (N_f / 32 pi^2) * [ln(Lambda^2/C^2) + 1/2]
     #
     # The one-loop correction from Gaussian fluctuations around the
     # mean-field saddle point involves the quartic vertex contracted

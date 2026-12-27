@@ -122,12 +122,15 @@ where $G$ is the ADW four-fermion coupling. The one-loop fermion
 determinant contributes a Coleman-Weinberg effective potential
 \begin{equation}
 \Veff(C) = \frac{C^2}{2G}
-  - \frac{\Nf}{16\pi^2}\!\left[\Lambda^2 C^2
-  - C^4\ln\!\left(\frac{\Lambda^2}{C^2}+1\right)\right],
+  - \frac{\Nf\Lambda^4}{32\pi^2}\!\left[z + \ln(1+z)
+  - z^2\ln\!\left(1+\frac{1}{z}\right)\right],
 \label{eq:veff}
 \end{equation}
-where $C = |\det(e)|^{1/4}$ and $\Lambda$ is the UV cutoff (lattice
-scale). The critical coupling at which the origin becomes unstable is
+where $C = |\det(e)|^{1/4}$, $z=C^2/\Lambda^2$ and $\Lambda$ is the UV cutoff (lattice
+scale). The bracket is the fermion loop with a sharp momentum cutoff, with
+$C$ treated as a mass gap; a four-component species counts twice in $\Nf$. This is
+a model for the magnitude $C$; we do not derive it from the lattice action.
+The critical coupling at which the origin becomes unstable is
 \begin{equation}
 \Gc = \frac{8\pi^2}{\Nf\,\Lambda^2}.
 \label{eq:Gc}
@@ -181,10 +184,12 @@ and verify that they are positive-definite throughout the vestigial phase.
 \subsection{Gap equation}
 
 The tetrad VEV $C = \vev{e^a_{\ \mu}}\delta_a^{\ \mu}$ satisfies the
-gap equation $\partial\Veff/\partial C = 0$. For $G > \Gc$, the
-effective potential~\eqref{eq:veff} develops a nontrivial minimum at
-$C_{\min} > 0$ with $\Veff(C_{\min}) < 0$ (see Fig.~\ref{fig:veff}).
-For $G < \Gc$, the only minimum is at $C = 0$.
+gap equation $\partial\Veff/\partial C = 0$. For $C>0$ this is
+$z\ln(1+1/z)=1-\Gc/G$. For $G > \Gc$ it has exactly one positive solution
+$C_{\min}$, which is the global minimum of the effective
+potential~\eqref{eq:veff}, with $\Veff(C_{\min}) < 0$ (see
+Fig.~\ref{fig:veff}). For $G \leq \Gc$, the only global minimum is at
+$C = 0$. Both statements are proved in \texttt{ADWEffectivePotential.lean}.
 
 \subsection{Metric correlator from fluctuations}
 
@@ -237,7 +242,7 @@ $G/\Gc = 0.5$: strong positive curvature at the origin (pre-geometric).
 $G/\Gc = 0.9$: curvature nearly vanishes, enabling vestigial metric
 fluctuations.
 $G/\Gc = 2.0$: Mexican-hat potential with nontrivial minimum at
-$C_{\min}/\Lambda \approx 0.35$ (full tetrad condensation).}
+$C_{\min}/\Lambda \approx 0.63$ (full tetrad condensation).}
 \label{fig:veff}
 \end{figure}
 

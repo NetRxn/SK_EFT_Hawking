@@ -20,8 +20,9 @@ Reference: Vladimirov-Diakonov, PRD 86, 104019 (2012) — cavity method
 
 from dataclasses import dataclass
 import numpy as np
-from scipy.optimize import minimize_scalar, brentq
-from src.adw.gap_equation import effective_potential, critical_coupling
+from src.adw.gap_equation import (
+    GapEquationParams, critical_coupling, effective_potential, solve_gap_equation,
+)
 from src.core.formulas import adw_curvature_at_origin
 
 
@@ -91,25 +92,8 @@ def mean_field_gap_equation(params: MeanFieldParams) -> float:
     Returns:
         C_tetrad (tetrad VEV magnitude, 0 if below G_c).
     """
-    G, Lambda, N_f = params.G, params.Lambda, params.N_f
-    G_c = params.G_c
-
-    if params.coupling_ratio <= 1.0:
-        return 0.0
-
-    # Find minimum of V_eff(C)
-    result = minimize_scalar(
-        lambda c: effective_potential(c, G, Lambda, N_f),
-        bounds=(1e-6 * Lambda, Lambda),
-        method='bounded',
-    )
-
-    if result.success and result.x > 1e-10 * Lambda:
-        V_min = effective_potential(result.x, G, Lambda, N_f)
-        if V_min < 0:
-            return result.x
-
-    return 0.0
+    result = solve_gap_equation(GapEquationParams(params.G, params.Lambda, params.N_f))
+    return result.global_minimum.C
 
 
 def mean_field_metric_correlator(params: MeanFieldParams) -> float:

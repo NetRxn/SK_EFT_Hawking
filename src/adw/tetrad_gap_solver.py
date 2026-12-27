@@ -1,7 +1,8 @@
 """Scalar NJL gap curves with finite-precision failure propagation.
 
-The integral model shares a threshold, not the positive roots of the
-regulated scalar potential. Microscopic ADW identification is uncomputed.
+The positive root is the minimum of `adw_effective_potential`
+(Lean: ADWEffectivePotential.deriv_eq_zero_iff_gap). Microscopic ADW
+identification is uncomputed.
 Conditional vestigial metadata below remains a separate model component;
 no new physical phase, native result or figure acceptance is supplied.
 """
