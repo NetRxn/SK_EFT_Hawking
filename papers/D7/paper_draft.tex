@@ -47,7 +47,116 @@
 \draw[-latex,thick,draw=black!70] (6.9,0) -- (7.9,0);
 \end{tikzpicture}}
 
-\input{../../docs/figuredeferred.tex}
+\newcommand{\oscillationpicture}{%
+\begin{tikzpicture}
+\begin{scope}[yshift=4cm]
+\draw[thin] (0,0) -- (6.1,0);
+\draw[thin] (0,0) -- (0,2.7);
+\draw[thin] (0.00,0) -- ++(0,-2pt) node[below] {\footnotesize 0};
+\draw[thin] (0.84,0) -- ++(0,-2pt) node[below] {\footnotesize 2};
+\draw[thin] (1.68,0) -- ++(0,-2pt) node[below] {\footnotesize 4};
+\draw[thin] (2.52,0) -- ++(0,-2pt) node[below] {\footnotesize 6};
+\draw[thin] (3.36,0) -- ++(0,-2pt) node[below] {\footnotesize 8};
+\draw[thin] (4.20,0) -- ++(0,-2pt) node[below] {\footnotesize 10};
+\draw[thin] (5.04,0) -- ++(0,-2pt) node[below] {\footnotesize 12};
+\draw[thin] (5.88,0) -- ++(0,-2pt) node[below] {\footnotesize 14};
+\draw[thin] (0,0.00) -- ++(-2pt,0) node[left] {\footnotesize 0};
+\draw[thin] (0,1.30) -- ++(-2pt,0) node[left] {\footnotesize 0.5};
+\draw[thin] (0,2.60) -- ++(-2pt,0) node[left] {\footnotesize 1};
+\node[anchor=west] at (0.1,2.85) {\footnotesize (a) triangle, factors with zeros};
+\draw[thick,draw=black!80] (0.00,1.300) -- (0.42,1.733) -- (0.84,1.300) -- (1.26,1.300) -- (1.68,1.300) -- (2.10,1.300) -- (2.52,1.300) -- (2.94,1.733) -- (3.36,1.300) -- (3.78,1.300) -- (4.20,1.300) -- (4.62,1.300) -- (5.04,1.300) -- (5.46,1.733) -- (5.88,1.300);
+\fill[black!80] (0.00,1.300) circle (1.6pt);
+\fill[black!80] (0.42,1.733) circle (1.6pt);
+\fill[black!80] (0.84,1.300) circle (1.6pt);
+\fill[black!80] (1.26,1.300) circle (1.6pt);
+\fill[black!80] (1.68,1.300) circle (1.6pt);
+\fill[black!80] (2.10,1.300) circle (1.6pt);
+\fill[black!80] (2.52,1.300) circle (1.6pt);
+\fill[black!80] (2.94,1.733) circle (1.6pt);
+\fill[black!80] (3.36,1.300) circle (1.6pt);
+\fill[black!80] (3.78,1.300) circle (1.6pt);
+\fill[black!80] (4.20,1.300) circle (1.6pt);
+\fill[black!80] (4.62,1.300) circle (1.6pt);
+\fill[black!80] (5.04,1.300) circle (1.6pt);
+\fill[black!80] (5.46,1.733) circle (1.6pt);
+\fill[black!80] (5.88,1.300) circle (1.6pt);
+\end{scope}
+\draw[thin] (0,0) -- (6.1,0);
+\draw[thin] (0,0) -- (0,2.7);
+\draw[thin] (0.00,0) -- ++(0,-2pt) node[below] {\footnotesize 0};
+\draw[thin] (0.84,0) -- ++(0,-2pt) node[below] {\footnotesize 2};
+\draw[thin] (1.68,0) -- ++(0,-2pt) node[below] {\footnotesize 4};
+\draw[thin] (2.52,0) -- ++(0,-2pt) node[below] {\footnotesize 6};
+\draw[thin] (3.36,0) -- ++(0,-2pt) node[below] {\footnotesize 8};
+\draw[thin] (4.20,0) -- ++(0,-2pt) node[below] {\footnotesize 10};
+\draw[thin] (5.04,0) -- ++(0,-2pt) node[below] {\footnotesize 12};
+\draw[thin] (5.88,0) -- ++(0,-2pt) node[below] {\footnotesize 14};
+\draw[thin] (0,0.00) -- ++(-2pt,0) node[left] {\footnotesize 0};
+\draw[thin] (0,1.30) -- ++(-2pt,0) node[left] {\footnotesize 0.5};
+\draw[thin] (0,2.60) -- ++(-2pt,0) node[left] {\footnotesize 1};
+\node[anchor=west] at (0.1,2.85) {\footnotesize (b) four coupled variables, positive factors};
+\draw[thick,draw=black!80] (0.00,2.080) -- (0.42,2.080) -- (0.84,0.520) -- (1.26,0.520) -- (1.68,2.080) -- (2.10,2.080) -- (2.52,0.520) -- (2.94,0.520) -- (3.36,2.080) -- (3.78,2.080) -- (4.20,0.520) -- (4.62,0.520) -- (5.04,2.080) -- (5.46,2.080) -- (5.88,0.520);
+\fill[black!80] (0.00,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (0.42,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (0.84,0.520) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (1.26,0.520) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (1.68,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (2.10,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (2.52,0.520) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (2.94,0.520) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (3.36,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (3.78,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (4.20,0.520) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (4.62,0.520) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (5.04,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (5.46,2.080) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\fill[black!80] (5.88,0.520) +(-1.5pt,-1.5pt) rectangle +(1.5pt,1.5pt);
+\node at (2.94,-0.85) {\footnotesize sweep $n$};
+\end{tikzpicture}}
+
+\newcommand{\ratecurvepicture}{%
+\begin{tikzpicture}
+\draw[thin] (0,0) -- (6.1,0);
+\draw[thin] (0,0) -- (0,3.2);
+\draw[thin] (0.40,0) -- ++(0,-2pt) node[below] {\footnotesize 2};
+\draw[thin] (1.25,0) -- ++(0,-2pt) node[below] {\footnotesize 3};
+\draw[thin] (2.10,0) -- ++(0,-2pt) node[below] {\footnotesize 4};
+\draw[thin] (2.95,0) -- ++(0,-2pt) node[below] {\footnotesize 5};
+\draw[thin] (3.80,0) -- ++(0,-2pt) node[below] {\footnotesize 6};
+\draw[thin] (4.65,0) -- ++(0,-2pt) node[below] {\footnotesize 7};
+\draw[thin] (5.50,0) -- ++(0,-2pt) node[below] {\footnotesize 8};
+\draw[thin] (0,0.00) -- ++(-2pt,0) node[left] {\footnotesize $10^{-4}$};
+\draw[thin] (0,0.80) -- ++(-2pt,0) node[left] {\footnotesize $10^{-3}$};
+\draw[thin] (0,1.60) -- ++(-2pt,0) node[left] {\footnotesize $10^{-2}$};
+\draw[thin] (0,2.40) -- ++(-2pt,0) node[left] {\footnotesize $10^{-1}$};
+\draw[thin] (0,3.20) -- ++(-2pt,0) node[left] {\footnotesize $10^{0}$};
+\draw[thick,draw=black!80] (0.40,2.767) -- (1.25,2.164) -- (2.10,1.758) -- (2.95,1.446) -- (3.80,1.192) -- (4.65,0.978) -- (5.50,0.792);
+\fill[black!80] (0.40,2.767) circle (1.8pt);
+\fill[black!80] (1.25,2.164) circle (1.8pt);
+\fill[black!80] (2.10,1.758) circle (1.8pt);
+\fill[black!80] (2.95,1.446) circle (1.8pt);
+\fill[black!80] (3.80,1.192) circle (1.8pt);
+\fill[black!80] (4.65,0.978) circle (1.8pt);
+\fill[black!80] (5.50,0.792) circle (1.8pt);
+\node at (3,-0.85) {\footnotesize variables and factors, $N=M$};
+\node[rotate=90] at (-1.05,1.6) {\footnotesize rate $I(0)$};
+\end{tikzpicture}}
+
+%% Ranks on the five-node path, for Fig. \ref{fig:d7-rank-freeze}.
+\newcommand{\rankfreezepicture}{%
+\begin{tikzpicture}[scale=0.82]
+\node[var] (v0) at (0,0) {$v_0$};
+\node[fac] (a0) at (2,0) {$a_0$};
+\node[var] (v1) at (4,0) {$v_1$};
+\node[fac] (a1) at (6,0) {$a_1$};
+\node[var] (v2) at (8,0) {$v_2$};
+\foreach \x/\y/\n in {v0/a0/0,a0/v1/1,v1/a1/2,a1/v2/3}
+  \draw[-latex,thick,draw=black!70] (\x) to[bend left=28] node[above,inner sep=2pt] {\n} (\y);
+\foreach \x/\y/\n in {v2/a1/0,a1/v1/1,v1/a0/2,a0/v0/3}
+  \draw[-latex,thick,draw=black!70] (\x) to[bend left=28] node[below,inner sep=2pt] {\n} (\y);
+\draw[-latex,thick,dashed,draw=black!70] (v2) to[bend left=52] node[below,inner sep=2pt] {4} (a0);
+\end{tikzpicture}}
+
 \input{bundle_counts.tex}
 
 \emergencystretch=3em
@@ -60,8 +169,8 @@
 
 \begin{document}
 
-\title{A machine-checked finite-horizon convergence theorem for belief
-propagation, and why 4-cycle density does not screen for it}
+\title{When belief propagation must settle: a machine-checked
+characterization, and why 4-cycle density does not screen for it}
 
 \author{John G.~Roehm}
 \affiliation{Independent research, USA}
@@ -69,32 +178,26 @@ propagation, and why 4-cycle density does not screen for it}
 \date{\today}
 
 \begin{abstract}
-We prove, in the Lean~4 proof assistant and with kernel-only axiom closure,
-that synchronous belief propagation on a finite factor graph reaches a fixed
-point of the message-update map within a bounded number of sweeps, from any
-initial bundle and for arbitrary real factor weights, including negative ones,
-whenever the directed message endpoints carry a topological rank certificate.
-The map as formalized sums over complete assignments rather than over the
-factor's scope, and fixedness is an exact equality of message bundles, not a
-numerical tolerance. Each endpoint freezes at its own rank plus one, not the
-whole bundle at the supremum, and the order-theoretic statement carrying that
-mentions no messages. Rank locality
-is discharged from the cavity neighbourhoods of the actual updates, and a
-certificate is proven to force 4-cycle-freeness, so the hypothesis is not empty.
-Our result about the statistic the development builds to detect that regime, a
-large-deviation rate function in the 4-cycle density $p$, is negative. The rate
-admits a closed Legendre evaluation $-\log(1-p)$, vanishes exactly on
-4-cycle-free graphs, is strictly monotone off them, and takes the kernel-checked
-value $\log(4/3)$ on the complete bipartite $2{\times}2$ graph. But
-4-cycle-freeness does not imply acyclicity, and holds automatically for every
-model whose factors couple at most two variables on a simple interaction graph
-(\texttt{fourCycleFree\_of\_pairwise\_factors}, kernel-checked); the first limit
-is argued on paper, the second in Lean. The rate is therefore identically
-zero across the lattice families of the tensor-network simulations that motivate
-it, and its normalization by the ambient tuple space makes a fixed motif's
-density fall with system size. One step separates the convergence theorem from an
-unconditional statement about trees: the existence of a rank certificate on an
-acyclic bipartite incidence graph is assumed, not derived.
+Synchronous belief propagation settles on every finite forest and can fail to
+settle on every finite graph that has a cycle. We prove both halves in the
+Lean~4 proof assistant, for the message-update map itself. On a finite forest the
+iteration reaches an exact fixed point within
+$\max(1,|\nu|+|\alpha|)$ sweeps, where $|\nu|$ and $|\alpha|$ count variables and
+factors, from any initial messages and for arbitrary real factor weights. If each
+weight depends only on the variables its factor touches and the partition sum is
+nonzero, the normalized single-variable beliefs then equal the exact marginals.
+On any graph with a cycle there are nonnegative binary factors with positive
+partition sum, and positive initial messages, for which a normalized belief never
+converges. The forest results are classical on paper, and the oscillation extends
+a single-loop example of Mooij and Kappen to arbitrary cyclic graphs. We use the
+characterization to test a statistic built to detect the convergent regime, a
+large-deviation rate in the density $p$ of 4-cycles. The rate equals
+$-\log(1-p)$ and vanishes exactly on 4-cycle-free graphs, but it does not detect
+the regime. It is zero for every model whose factors have distinct scopes of at
+most two variables, including a triangle on which belief propagation can fail to
+settle, and its normalization makes the density of a fixed motif fall with
+system size. Nothing here bounds a runtime, a bond dimension or an approximation
+error.
 \end{abstract}
 
 \maketitle
@@ -117,16 +220,19 @@ the D-Wave Advantage2 annealer on the same instances; on the dimerized cubic
 lattice the two are comparable. Separately, they simulated a system of over
 $300$ qubits and used the resulting scaling collapse of the correlation
 function to extract a Kibble--Zurek exponent consistent with independent Monte
-Carlo estimates. Two features of that work
-matter for what follows. The first is that plain belief propagation was not
-accurate enough: the authors report that standard belief-propagation
-contraction, successful on tree-like systems, does not suffice for the lattices
-they study, and they use loop-corrected belief propagation and matrix-product-state
-message passing instead. The second is that they attribute a specific error
-increase in the dimerized cubic geometry to a loop of size three created by the
-periodic boundary, and remove inherent loops by pairing dimers into single
-tensors so that the structure becomes ``more tree-like''. Loop content, at a
-specific size, is the operative variable.
+Carlo estimates. Three features of that work
+matter for what follows. Plain belief propagation was not
+accurate enough for measurement: the authors report that standard
+belief-propagation contraction, successful on tree-like systems, does not suffice
+for the lattices they study, and they use loop-corrected belief propagation and
+matrix-product-state message passing instead. They pair the two spins of each
+dimer into a single tensor, which removes the loops formed by the $z$-direction
+couplings between spins in the dimers and, they state, improves accuracy; no unpaired
+comparison is reported. In the network that results they name a loop of size
+three, created by the periodic boundary of their small dimerized cubic lattices,
+as the likely reason its error is only comparable to the annealer's, and they
+anticipate a smaller error on larger lattices where the shortest loop has size
+four. Loop content is the variable they reason with.
 
 Antão, Sun, Fumega and Lado~\cite{AntaoSunFumegaLado2026PRL136} computed local
 topological markers on quasicrystalline systems of up to $268$ million sites.
@@ -142,10 +248,10 @@ about $80$ sites.
 
 A demarcation criterion separating these regimes would have to be a statement
 about the interaction structure that predicts, in advance, whether the classical
-method suffices. This paper does not supply one. What it supplies is a
-machine-checked theorem about when the message-passing iteration itself
-terminates, and a machine-checked account of why the combinatorial statistic we
-built to detect that condition does not do the job it was named for.
+method suffices. This paper does not supply one. It supplies a machine-checked
+characterization of the graphs on which the message-passing iteration must
+settle, whatever the factors, and a machine-checked account of why a natural
+combinatorial statistic does not detect them.
 
 \subsection{Contributions}
 
@@ -155,16 +261,18 @@ Yedidia--Freeman--Weiss convention~\cite{YedidiaFreemanWeiss2003}, including
 the message updates, their cavity neighbourhoods, the fixed-point predicate,
 beliefs, and a Bethe free energy (Sec.~\ref{sec:bp}).
 
-\item A finite-horizon convergence theorem for synchronous belief propagation
-(Sec.~\ref{sec:convergence}). Its mathematical core is a self-contained
-statement about any iteration on a finite coordinate type whose one-round
-update at a coordinate reads only coordinates of strictly smaller rank: such an
-iteration freezes coordinate by coordinate and reaches a genuine fixed point
-after $\sup(\mathrm{rank})+1$ rounds. The belief-propagation instantiation
-supplies rank locality from the actual update rule, and the rank certificate
-that supplies it is proven to force 4-cycle-freeness, so it is not a vacuous
-hypothesis. An explicit certificate on a three-node tree witnesses that the
-theorem fires.
+\item A characterization of forests by convergence
+(Sec.~\ref{sec:convergence}). On a finite forest the synchronous iteration
+reaches an exact fixed point in a bounded number of sweeps, from any initial
+messages and for arbitrary real weights, and the normalized single-variable
+beliefs are then the exact marginals. On every finite graph with a cycle there is
+a choice of nonnegative factors for which some normalized belief never converges.
+
+\item A reusable engine behind the forest half: any iteration on a finite
+coordinate type whose one-round update at a coordinate reads only coordinates of
+strictly smaller rank reaches a fixed point after
+$\sup(\mathrm{rank})+1$ rounds. A rank of this kind exists for the
+belief-propagation messages exactly when the graph is a forest.
 
 \item A large-deviation rate function on finite factor graphs
 (Sec.~\ref{sec:rate}), constructed as the Legendre transform at zero deviation
@@ -174,18 +282,19 @@ $-\log(1-p)$ is proven by an explicit least-upper-bound argument, and the
 resulting object is strictly monotone in loop density rather than
 $\{0,1\}$-valued.
 
-\item A negative result about that rate function (Sec.~\ref{sec:limits}). It is
-the paper's main finding, and it disqualifies the criterion the development was
-built to support.
+\item A negative result about that rate function (Sec.~\ref{sec:limits}). It
+vanishes on every model with distinct scopes of at most two variables, among them
+a triangle on which belief propagation can fail to settle.
 \end{itemize}
 
 \subsection{What is not claimed}
 
 No theorem here states that a system is classically simulable, or that a
 quantum processor holds an advantage on it. No theorem bounds a runtime, an
-approximation error, or a bond dimension. The convergence theorem is
-conditional on a supplied rank certificate and is silent about which graphs
-admit one. The Bethe free energy is defined and given boundary and congruence
+approximation error, or a bond dimension. The non-convergence theorem is a worst case over factors: it says
+nothing about a given model on a graph with cycles, and the factors it constructs
+take the value zero. Weights and messages are real, so the complex tensors of a
+quantum state are outside every statement here. The Bethe free energy is defined and given boundary and congruence
 properties; it is not shown to be stationary at belief-propagation fixed
 points. Nothing in the development computes, approximates or bounds a Chern
 number, a local Chern marker, or any other topological invariant.
@@ -251,28 +360,28 @@ and \texttt{IsBPFixedPoint}\,$m\ f$ is the proposition
 $\texttt{bpUpdate}\ m\ f = m$, an equality of message bundles rather than a
 numerical tolerance.
 
-\subsection{What is absent}
+\subsection{Beliefs and what is absent}
 
-The development additionally defines variable and factor beliefs, a Shannon
-entropy on the belief simplex, a factor energy with a relative-entropy
-decomposition, and a Bethe free energy with a vacuum boundary value and a
-congruence property. None of that is consumed by any result in this paper.
-It is stated in Appendix~\ref{app:statements} and flagged here for what it
-lacks: there is no theorem asserting that the Bethe free energy is stationary
+The variable belief is the product of the factor-to-variable messages arriving at a
+variable, and the factor belief is the weight times the messages arriving at the
+factor; both are used in Sec.~\ref{sec:marginals}. The development additionally
+defines a Shannon entropy on the belief simplex, a factor energy with a
+relative-entropy decomposition, and a Bethe free energy with a vacuum boundary
+value and a congruence property. No result in this paper uses these. There is no
+theorem asserting that the Bethe free energy is stationary
 at belief-propagation fixed points, which is the property that makes the Bethe
-construction interesting. Presenting the free-energy layer as support for the
-convergence theorem would be presenting inventory as argument.
+construction interesting. 
 
-\section{Rank-local iteration and finite-horizon convergence}
+\section{Convergence on forests and failure on cycles}
 \label{sec:convergence}
 
-Belief propagation on a tree converges in a number of sweeps set by the
-diameter, and the reason is a topological ordering: a message is determined by
+Belief propagation on a tree converges in finitely many sweeps because of a
+topological ordering: a message is determined by
 the messages behind it, and on an acyclic graph ``behind'' is a well-founded
-relation. This section proves that statement in the form the argument actually
-needs, separating the order-theoretic content from the belief-propagation
-content so that the first is reusable and the second is checked against the
-real update rule.
+relation. This section separates the order-theoretic content of that argument from the
+belief-propagation content, shows that the ordering exists exactly on forests,
+identifies the limit, and proves that every graph with a cycle admits factors on
+which the iteration does not settle.
 
 \subsection{The abstract engine}
 
@@ -303,8 +412,8 @@ goal to an application of rank locality, whose hypothesis is discharged by the
 induction hypothesis at each strictly smaller rank: coordinate $e'$ has already
 frozen by round $\mathrm{rank}\ e' + 1$, and both $m$ and $\mathrm{rank}\ e$
 exceed that bound. Rank-zero coordinates freeze after one round because their
-rank-locality hypothesis is vacuous, and every higher coordinate freezes exactly
-one round after everything it reads.
+rank-locality hypothesis is vacuous, and every higher coordinate is frozen at the latest one round
+after everything it reads.
 
 \begin{defn}
 $\mathrm{convergenceHorizon}\ \mathrm{rank} = \bigl(\sup_{e \in E} \mathrm{rank}\ e\bigr) + 1$.
@@ -384,98 +493,193 @@ reading carefully: the initial bundle is arbitrary, the factor weight is
 arbitrary, the fixed point is an exact equality of bundles, and the bound is
 uniform in both.
 
-\subsection{The certificate is not a vacuous hypothesis}
+\subsection{A certificate exists exactly on forests}
+\label{sec:forests}
 
-A convergence theorem conditional on a hypothesis is worth only as much as the
-hypothesis. Two results pin it down.
+The bipartite incidence graph of $G$ has the variables and factors as vertices
+and the incidences as edges. $G$ is \emph{acyclic}, or a forest, when that graph
+has no cycle in Mathlib's sense.
 
-\begin{thm}[\texttt{isFourCycleFree\_of\_bpRankCert}]
-\label{thm:certc4}
-If $G$ admits a rank certificate then $G$ is 4-cycle-free.
+\begin{thm}[\texttt{nonempty\_bpRankCert\_iff\_acyclic}]
+\label{thm:certforest}
+A finite factor graph admits a rank certificate if and only if it is acyclic.
 \end{thm}
 
-A 4-cycle $u\,a\,v\,b$ would give, by two applications each
-of~\eqref{eq:vargt} and~\eqref{eq:facgt}, the chain
-$r(\mathrm{inr}(a,v)) < r(\mathrm{inl}(v,b)) < r(\mathrm{inr}(b,u)) <
-r(\mathrm{inl}(u,a)) < r(\mathrm{inr}(a,v))$, which no rank into $\mathbb{N}$
-admits. So a certificate carries genuine loop-freeness content rather than
-being satisfiable by fiat.
+On a forest, the rank of a message is computed from the part of the graph behind
+it, which each cavity message sees a strictly smaller piece of. Conversely, two
+consecutive edges of a cycle are compared by~\eqref{eq:vargt}
+or~\eqref{eq:facgt}, so going once around would make a rank smaller than itself.
+Theorem~\ref{thm:bpconv} then loses its hypothesis.
 
-\begin{prop}[\texttt{bpRankCertStar}, \texttt{bp\_converges\_on\_star}]
-\label{prop:star}
-The factor graph on two variables and one factor, with the factor incident to
-both, carries the explicit certificate $r(\mathrm{inl}(\cdot)) = 0$,
-$r(\mathrm{inr}(\cdot)) = 1$. Its bipartite incidence graph is the three-node
-path, a genuine tree, and Theorem~\ref{thm:bpconv} applied to it yields a
-fixed point for every factor weight and every initial bundle.
-\end{prop}
+\begin{thm}[\texttt{bp\_converges\_on\_forest}]
+\label{thm:forest}
+Let $G$ be a finite acyclic factor graph, $f$ any real factor weight, $m$ any
+initial message bundle, and $N=\max(1,|\nu|+|\alpha|)$. Every sweep count
+$n\ge N$ gives the same bundle as $N$ sweeps, and that bundle satisfies
+\texttt{IsBPFixedPoint}.
+\end{thm}
 
-Proposition~\ref{prop:star} is stated as a non-vacuity witness and must be read
-with its limitation attached. On that graph~\eqref{eq:facgt} is discharged
-substantively, by $0 < 1$ at a real incidence, but~\eqref{eq:vargt} is
-discharged vacuously: there is only one factor, so no $b \neq a$ is incident to
-either variable. The witness therefore certifies half of
-Definition~\ref{def:cert} against a real instance and the other half against an
-empty quantifier.
+The fixed point is unique whenever a certificate exists
+(\texttt{bpFixedPoint\_unique}), hence on every finite forest.
+
+\begin{figure}
+\centering
+\rankfreezepicture
+\caption{A rank certificate on the path $v_0\,a_0\,v_1\,a_1\,v_2$. Each arrow is a
+message and carries its rank; a message of rank $r$ is frozen after $r+1$ sweeps.
+The messages along edges freeze within four sweeps, the diameter of the path. The
+dashed message from $v_2$ to $a_0$ belongs to a pair that is not incident. The
+bundle carries it all the same, it reads the rank-3 message from $a_1$ to $v_2$,
+and it can change at the fifth sweep.}
+\label{fig:d7-rank-freeze}
+\end{figure}
+
+The bound $N$ is safe rather than sharp. For the whole bundle the diameter of the
+graph is not a valid bound either. On the five-node path of
+Fig.~\ref{fig:d7-rank-freeze} the diameter is four, but an explicit initial
+bundle is not fixed after four sweeps
+(\texttt{fiveNodePath\_not\_fixed\_at\_four}). The late coordinate is a message
+between a variable and a factor that are not incident. No belief reads such a
+coordinate. Counted on incident pairs alone, the diameter is exactly right.
+
+\begin{thm}[\texttt{incident\_horizon\_isLeast\_diam}]
+\label{thm:diam}
+Let the incidence graph of a finite factor graph $G$ be a tree. Its diameter is
+the least number of sweeps after which the messages between incident pairs no
+longer change, for every nonnegative scope-local binary model with $Z>0$ and every
+positive initial bundle.
+\end{thm}
+
+That many sweeps also suffice for every finite alphabet, real weight and initial
+bundle (\texttt{incident\_fixed\_of\_maxDist\_le}). The upper bound is classical; Lucibello~\cite{Lucibello2015Thesis}
+states it with one further iteration. The count is a worst case, and a given model can settle earlier.
+
+\subsection{The limit is the exact marginal}
+\label{sec:marginals}
+
+Equation~\eqref{eq:facupdate} sums over complete assignments, and the weight
+$f_a$ is allowed to be a function of all variables. The textbook rule sums over
+assignments to $\partial a$, the set of variables the factor touches. The two
+are related when $f$ is \emph{scope-local}, that is, when each $f_a$ depends only
+on the variables in $\partial a$. The complete sum then
+exceeds the local one by the constant $|X|^{|\nu|-|\partial a|}$
+(\texttt{bpFactorUpdate\_scope\_reduction}, for $v\in\partial a$). These
+constants change the messages but cancel in a normalized belief. Write
+$Z=\sum_y\prod_a f_a(y)$ for the partition sum.
+
+\begin{thm}[\texttt{normalized\_variableBelief\_eq\_\allowbreak{}global\_marginal}]
+\label{thm:marginal}
+Let $G$ be a finite acyclic factor graph, $f$ a scope-local real weight with
+$Z\neq0$, and $m$ any initial bundle. After any number
+$n\ge\max(1,|\nu|+|\alpha|)$ of sweeps, the normalized belief at every variable
+$v$ and state $x$ is
+$\frac{1}{Z}\sum_{y:\,y(v)=x}\prod_a f_a(y)$.
+\end{thm}
+
+The weights may be negative, in which case the ratio need not be a probability.
+For nonnegative weights with $Z>0$ it is one
+(\texttt{normalized\_variableBelief\_isProbability}). Scope locality cannot be
+dropped: a weight that reads a variable outside its scope gives a fixed point on
+a four-node path with a wrong belief
+(\texttt{nonlocalControl\_counterexample}). The theorem concerns single
+variables; no statement is proved here for the factor beliefs on a general
+forest.
+
+On a graph with a cycle, a fixed point need not be exact. Put weight $1/3$ on
+equal and $1/6$ on unequal neighbours along each edge of a binary triangle. The
+all-ones bundle is then a fixed point, and its factor belief gives each pair of
+equal neighbours probability $1/3$ and each unequal pair $1/6$. Enumerating
+the eight assignments gives $5/14$ and $1/7$
+(\texttt{BinaryTriangle.\allowbreak{}fixed\_point\_inexact}). The single-variable beliefs are
+correct in this example, by symmetry.
+
+\subsection{Every cycle admits factors that never settle}
+\label{sec:cycles}
+
+\begin{thm}[\texttt{exists\_never\_settles}]
+\label{thm:never}
+Let $G$ be a finite factor graph with a cycle. There are nonnegative scope-local
+binary weights with $Z>0$, a bundle of positive initial messages and a variable
+$v$ such that the normalized belief at $v$ in state $1$ equals $2/3$ at
+arbitrarily late sweeps and $1/2$ at arbitrarily late sweeps.
+\end{thm}
+
+\begin{proof}[Construction]
+Fix a simple cycle of the incidence graph. Each factor on it has weight one if
+its two neighbours on the cycle are in the same state and zero otherwise; every
+other factor has constant weight one. All initial messages are $(1,1)$, except
+that one directed edge of the cycle carries $(1,2)$. A cycle factor passes the
+ratio of the two entries on unchanged, and a cycle variable multiplies it by
+ratios equal to one. After $n$ sweeps the ratio $2$ has therefore moved $n$ edges
+along the cycle, whatever is attached to the cycle elsewhere. The belief at a
+cycle variable is $2/3$ when the ratio arrives from a factor and $1/2$ otherwise
+(Fig.~\ref{fig:d7-oscillation}(a)).
+\end{proof}
+
+On a single loop this is an example of Mooij and
+Kappen~\cite{MooijKappen2007Convergence}, who note that with identity pair
+factors the messages rotate around the loop. The theorem places it in an
+arbitrary graph. Together with Theorem~\ref{thm:forest} it gives a
+characterization.
+
+\begin{thm}[\texttt{acyclic\_iff\_beliefs\_converge}]
+\label{thm:iff}
+A finite factor graph is acyclic if and only if, for all nonnegative scope-local
+binary weights with $Z>0$ and all positive initial messages, every normalized
+variable belief converges.
+\end{thm}
+
+Under these hypotheses the normalizer of every belief is positive at every sweep
+(\texttt{belief\_normalizer\_pos}), so no belief is a quotient by zero.
+The zeros in the construction matter. In the same single-loop example Mooij and Kappen show
+convergence as soon as one of the identity factors is replaced by
+$\bigl(\begin{smallmatrix}1&\varepsilon\\ \varepsilon&1\end{smallmatrix}\bigr)$ with $\varepsilon>0$. Theorem~\ref{thm:iff} is
+therefore a statement about nonnegative factors, for parallel updates without
+damping.
+
+\begin{figure}
+\centering
+\oscillationpicture
+\caption{Two exact iterations that never settle. (a) Normalized belief of one variable
+on a triangle of pair factors, each equal to one when its two variables agree and
+zero otherwise. One message of the initial bundle is $(1,2)$ and all others are
+$(1,1)$. The belief is $2/3$ once in every six sweeps. (b) A normalized
+variable-to-factor message in the strictly positive model on four coupled
+variables. It takes the values $4/5$ and $1/5$ with period four.}
+\label{fig:d7-oscillation}
+\end{figure}
+
+Strictly positive factors can still fail on graphs with several cycles. Take four
+binary variables, all six pairs coupled, with weight $1/30$ on equal and $7/60$ on
+unequal neighbours. From an explicit positive initial bundle the iterates repeat
+with least period four, and a normalized message has no limit
+(Fig.~\ref{fig:d7-oscillation}(b);
+\texttt{PositiveOscillation.\allowbreak{}screen\_passes\_and\_never\_settles}). The same model
+has a positive fixed point, so what fails is the iteration and not the existence of a
+fixed point. The model is the fully connected Ising model on four
+spins with uniform coupling $J=\tfrac12\log(2/7)$ and no field, for which $|\tanh J|=5/9>1/2$. This lies in
+the antiferromagnetic region where Mooij and
+Kappen~\cite{MooijKappen2007Convergence} (Sec.~VI-A), crediting Taga and Mase,
+report that parallel belief propagation does not converge. What is added is a
+kernel-checked orbit.
 
 \subsection{Scope}
 \label{sec:conv-scope}
 
-Four statements bound what Theorem~\ref{thm:bpconv} establishes, and each is a
-gap rather than a caveat.
-
-First, Eq.~\eqref{eq:facupdate} carries a deviation from the textbook rule that
-a reader must be told about. The factor weight is typed
-$f : \alpha \to (\nu \to X) \to \mathbb{R}$, a function of a complete
-assignment to \emph{all} variables, and the sum accordingly ranges over all
-$y : \nu \to X$ with $y(v) = x$ rather than over assignments to $\partial a$,
-the set of variables the factor touches. The product is correctly restricted to
-the cavity $\partial a \setminus \{v\}$, so locality of the message in the
-\emph{messages} is exact, which is what Theorem~\ref{thm:ranklocal} needs.
-Locality in the \emph{weights} is not: if
-$f_a$ depends on a variable outside $\partial a$, the message
-$m_{a \to v}$ depends on it too. When $f_a$ does factor through
-$\partial a$, the sum overcounts the textbook sum by the constant
-$|X|^{|\nu| - |\partial a|}$, which rescales each factor message by a
-per-endpoint constant. Since the development works with unnormalized messages
-and states fixed points as exact equalities, that rescaling is not neutral for
-\texttt{IsBPFixedPoint}, and no theorem here relates the fixed points of
-\eqref{eq:facupdate} to those of the restricted rule.
-
-Second, the existence of a rank certificate is a hypothesis and is not derived
-from acyclicity. The development defines the bipartite incidence graph, defines
-acyclicity and tree-ness through Mathlib's acyclicity and tree predicates on
-simple graphs, and proves that acyclicity implies
-4-cycle-freeness. It does not prove that an acyclic factor graph admits a
-certificate. That construction is a finite well-founded one, by leaf stripping
-on the forest, and until it lands the theorem reads ``given a topological order
-on message endpoints, the iteration freezes'', with the graph theory sitting in
-the assumption.
-
-Third, $\mathrm{convergenceHorizon}$ is $\sup(\mathrm{rank}) + 1$ for the
-supplied certificate and nothing proves it equals the diameter of the incidence
-graph. Since Definition~\ref{def:cert} constrains only the two strict
-inequalities, a certificate with unnecessarily spread ranks is still a
-certificate and still gives a valid but weaker bound. The diameter reading is
-correct for the subtree-depth certificate specifically; that certificate is the
-one not yet constructed.
-
-Fourth, the end-to-end statement that couples convergence to the structural
-predicates carries a redundant hypothesis. It takes a certificate and a
-tree-simulability hypothesis (tree-ness, non-negative weights, a vanishing
-scalar) and returns three conclusions, but all three are reachable from the
-certificate together with the two non-structural conjuncts, because
-Theorem~\ref{thm:certc4} already supplies 4-cycle-freeness from the
-certificate alone. The tree hypothesis does no work there.
-
-\figuredeferred{fig:d7-rank-freeze}{the unconstructed subtree-depth certificate, which is what assigns a rank to any tree deeper than the three-node path.}
+Two limits of this section need stating. First, messages and weights are real. The rank argument of
+Theorem~\ref{thm:converges} allows any value type, but the
+belief-propagation statements are not proved for the complex tensors of a quantum
+state. Second, the development contains an end-to-end statement that couples
+convergence to a tree-simulability predicate (tree-ness, nonnegative weights and
+a vanishing scalar). Its tree hypothesis is redundant, because the certificate
+it also assumes already forces acyclicity by Theorem~\ref{thm:certforest}.
 
 \section{A Cram\'er rate for 4-cycle density}
 \label{sec:rate}
 
-Theorem~\ref{thm:bpconv} is conditional on a certificate, and
-Theorem~\ref{thm:certc4} says a certificate forces 4-cycle-freeness. That
-invites a graded statistic: not the yes-or-no question of whether a 4-cycle
+An acyclic factor graph has no 4-cycle
+(\texttt{isAcyclicFactorGraph\_imp\_fourCycleFree}), and 4-cycles are easy to
+count. That invites a graded statistic: not the yes-or-no question of whether a 4-cycle
 exists, but a real number that vanishes exactly when none does and grows with
 how many there are. This section constructs one as a large-deviation rate
 function and proves its contract.
@@ -548,9 +752,9 @@ For every finite factor graph $G$:
 \begin{enumerate}
 \item $I_G(0) \geq 0$ \textup{(\texttt{loopCorrectionRate\_nonneg})};
 \item $I_G(0) = 0$ iff $G$ is 4-cycle-free
-  \textup{(\texttt{loopCorrectionRate\_eq\_zero\_iff\_fourCycleFree})};
+  \textup{(\texttt{loopCorrectionRate\_eq\_zero\_\allowbreak{}iff\_fourCycleFree})};
 \item $I_G(0) > 0$ if $G$ is not 4-cycle-free
-  \textup{(\texttt{loopCorrectionRate\_pos\_of\_not\_fourCycleFree})};
+  \textup{(\texttt{loopCorrectionRate\_pos\_\allowbreak{}of\_not\_fourCycleFree})};
 \item for graphs $G_1, G_2$ over possibly \emph{different} index types,
   $p(G_1) < p(G_2)$ implies $I_{G_1}(0) < I_{G_2}(0)$
   \textup{(\texttt{loopCorrectionRate\_lt\_of\_loopDensity\_lt})};
@@ -585,7 +789,7 @@ $\log$ of a power.
 
 \subsection{A worked value}
 
-\begin{prop}[\texttt{loopCorrectionRate\_completeBipartite22}]
+\begin{prop}[\texttt{loopCorrectionRate\_\allowbreak{}completeBipartite22}]
 For the complete bipartite factor graph on two variables and two factors,
 $|\mathrm{fourCycles}| = 4$ by kernel decision over the $16$-element tuple
 space, $p = 1/4$, and $I(0) = \log(4/3) \approx 0.2877$.
@@ -596,39 +800,37 @@ and $1$ and it is computed by the kernel, so a change to
 Definition~\ref{def:density} that preserved the zero-rate boundary but altered
 the scale would break it.
 
-\figuredeferred{fig:d7-rate-curves}{an unbuilt enumeration of $|\mathrm{fourCycles}|$ across growing index types, which is what the size-dependence panel plots.}
-
 \section{What the 4-cycle rate does not measure}
 \label{sec:limits}
 
 Theorem~\ref{thm:contract} is a correct theorem about $I_G(0)$. This section
 argues that $I_G(0)$ is not the quantity the construction was built to supply,
-and it is the paper's principal finding. Three independent problems are stated,
-in increasing order of severity, followed by an anatomy of the combined
+and it is a negative finding. Three independent problems are stated, followed by an anatomy of the combined
 statement that was intended to be the payoff.
 
 \subsection{4-cycle-freeness is not acyclicity}
 
-The zero-rate boundary is 4-cycle-freeness, and belief-propagation exactness
-requires a tree. The gap is not a technicality.
+The rate vanishes on 4-cycle-free graphs, while convergence for all nonnegative
+weights needs a forest (Theorem~\ref{thm:iff}). Longer cycles pass the screen, and
+the iteration can fail on them.
 
-\begin{prop}[not formalized]
+\begin{prop}[\texttt{fourCycleFree\_never\_settles}]
 \label{prop:sixcycle}
-The bipartite 6-cycle $v_0\,a_0\,v_1\,a_1\,v_2\,a_2\,v_0$ is 4-cycle-free
-and is not acyclic. Consequently $I_G(0) = 0$ on it.
+The factor graph with three variables and one pair factor on each edge of a
+triangle, whose incidence graph is a 6-cycle, is 4-cycle-free, so $I_G(0)=0$ on
+it. There are nonnegative scope-local binary weights with $Z>0$ and positive initial
+messages on it for which a normalized belief never converges.
 \end{prop}
 
-No two distinct factors of that graph are incident to two common variables, so
-the 4-cycle screen passes; the length-six cycle is nonetheless a cycle
-(Fig.~\ref{fig:d7-incidence-and-cycles}(c)). The
-implication that does hold is one-directional and is proven: acyclicity implies
-4-cycle-freeness (\texttt{isAcyclicFactorGraph\_imp\_fourCycleFree}), by
-exhibiting the two distinct length-two paths a 4-cycle would create between the
-same endpoints and contradicting Mathlib's path-uniqueness characterization of
-acyclicity. The converse is false, and 4-cycle-freeness additionally imposes
-no connectivity condition at all, so it does not even characterize forests.
-A vanishing rate is therefore a necessary condition for a certificate, by
-Theorem~\ref{thm:certc4}, and is not sufficient for one.
+No two of the three factors touch two common variables, so the screen passes
+(Fig.~\ref{fig:d7-incidence-and-cycles}(c)); the graph has a cycle, so
+Theorem~\ref{thm:never} applies. The rate condition is therefore not sufficient for
+convergence, even together with nonnegative weights. Strict positivity does not
+repair it: the four-variable model of Sec.~\ref{sec:cycles} also has $I_G(0)=0$. It is necessary for a
+certificate, since acyclicity implies 4-cycle-freeness. The proof of
+that implication exhibits the two distinct length-two paths a 4-cycle would
+create between the same endpoints and contradicts the uniqueness of paths in an
+acyclic graph.
 
 \begin{figure*}
 \centering
@@ -641,8 +843,8 @@ gives $p = 1/4$ and $I_G(0) = \log(4/3)$. (b) A two-body model on three
 variables with one factor per bond, drawn as its interaction graph. (c) The
 bipartite incidence graph of (b). No two factors share two variables, so
 $p = 0$ and $I_G(0) = 0$ by Theorem~\ref{thm:contract}\,(2); the graph is
-nonetheless a 6-cycle and therefore not acyclic, which is
-Proposition~\ref{prop:sixcycle}.}
+nonetheless a 6-cycle, and belief propagation can fail to settle on it
+(Proposition~\ref{prop:sixcycle}).}
 \label{fig:d7-incidence-and-cycles}
 \end{figure*}
 
@@ -655,7 +857,7 @@ that motivate it.
 \begin{prop}
 \label{prop:pairwise}
 Let $G$ be a factor graph in which every factor is incident to at most two
-variables, and in which no two distinct factors have the same pair of incident
+variables, and in which no two distinct factors have the same set of incident
 variables. Then $G$ is 4-cycle-free, hence $p(G) = 0$ and $I_G(0) = 0$.
 \end{prop}
 
@@ -673,28 +875,30 @@ Both hypotheses are load-bearing. Dropping the second admits two parallel factor
 on one bond (a 4-cycle assembled entirely from arity-2 factors), so the
 result is about simple interaction graphs, not about pairwise coupling alone.
 
-The hypothesis of Proposition~\ref{prop:pairwise} is satisfied by every
-two-body Hamiltonian on a simple interaction graph with one factor per bond,
-which includes every model simulated
+Take spins as variables and one factor per coupling. The hypothesis of
+Proposition~\ref{prop:pairwise} is then satisfied by every two-body Hamiltonian on
+a simple interaction graph, which includes every model simulated
 in~\cite{TindallMelloFishmanStoudenmireSels2026Science392}: the disordered
 transverse-field Ising couplings $J_{ij}\sigma^z_i\sigma^z_j$ over nearest
-neighbours of the cylindrical, diamond cubic and dimerized cubic lattices. The
-rate is identically zero on all of them.
+neighbours of the cylindrical, diamond cubic and dimerized cubic lattices. The rate is zero on all of them in this encoding.
 
-The same conclusion survives the other natural encoding, in which the variables
-are the virtual bonds of the tensor network and the factors are its tensors. A
-4-cycle then requires two tensors sharing two distinct virtual bonds, which the
-lattice geometries of that work do not have. That last step is an observation
-about the encoding rather than a theorem, and nothing below rests on more than
-the observation. This is where the failure becomes concrete rather than formal.
-The loop of size three that Sec.~\ref{sec:intro} records as the source of a
-specific error increase is a 6-cycle in the bipartite incidence graph
-(Fig.~\ref{fig:d7-incidence-and-cycles}), exactly the configuration
-Proposition~\ref{prop:sixcycle} shows the screen cannot see. The statistic
-assigns zero loop-correction rate to the geometry whose loop correction that
-work had to compute, and assigns the same zero to the geometry from which the
-loops were removed, so it does not distinguish the two cases whose difference
-was measured.
+The value depends on the encoding. In the dimerized cubic model of King
+\emph{et al.}~\cite{King2025BeyondClassical}, two couplers join each pair of
+dimers that are neighbours along $z$ (Supplement, Sec.~II.A.2). With dimers as
+variables and one factor per coupler, those two factors share both their
+variables, so $p>0$. The encoding closest to the tensor network of
+Ref.~\cite{TindallMelloFishmanStoudenmireSels2026Science392} takes the virtual
+bonds as variables and the tensors as factors, with one bond between neighbouring
+tensors. A 4-cycle then needs two tensors joined by two bonds, which does not
+occur, and $p=0$ again. This paragraph is an observation about encodings, not a
+theorem.
+
+In that last encoding the size-three loop of Sec.~\ref{sec:intro} is three
+tensors joined pairwise by three bonds, a 6-cycle
+(Fig.~\ref{fig:d7-incidence-and-cycles}(c)). It is the feature those authors hold likely responsible for
+their larger error on the dimerized lattice, and the rate assigns it the
+value zero. It assigns the same zero to the larger lattices, with shortest loop of
+size four, on which they anticipate a smaller error.
 
 \subsection{The normalization is size-dependent}
 \label{sec:normalization}
@@ -704,15 +908,27 @@ induces. The denominator of Definition~\ref{def:density} is
 $|\nu|^2|\alpha|^2$, the full tuple space, so a fixed loop motif contributes a
 density that falls as the ambient graph grows. Embedding a single 4-cycle in a
 graph on $N$ variables and $M$ factors gives $|\mathrm{fourCycles}| = 4$ and
-$p = 4/(N^2M^2)$, hence $I(0) = -\log(1 - 4/(N^2M^2)) \to 0$.
+$p = 4/(N^2M^2)$, hence $I(0) = -\log(1 - 4/(N^2M^2)) \to 0$
+(Fig.~\ref{fig:d7-rate-curves}).
+
+\begin{figure}
+\centering
+\ratecurvepicture
+\caption{The same single 4-cycle embedded in larger graphs with no other incidences. The
+rate $I(0)=-\log(1-4/N^4)$ falls from $\log(4/3)$ at $N=2$ to about $10^{-3}$ at
+$N=8$, although the loop is unchanged. The count of four tuples was confirmed by
+enumeration at every size shown.}
+\label{fig:d7-rate-curves}
+\end{figure}
 
 Theorem~\ref{thm:contract}\,(4) is stated across different index types, and
 that generality is what makes the consequence visible. With $N = M = 3$ the
 single embedded 4-cycle gives $p = 4/81$ and $I(0) \approx 0.0506$, strictly
 below the $\log(4/3) \approx 0.2877$ of the complete bipartite $2 \times 2$
 graph, whose incidence structure is entirely 4-cycles. The rate ranks a larger
-graph containing a genuine loop below a smaller one, and the gap widens without
-bound as $N$ and $M$ grow. What item~4 orders is the density of 4-cycles in the
+graph containing a genuine loop below a smaller one. As $N$ and $M$ grow the
+difference approaches $\log(4/3)$ and the ratio of the two rates grows without
+bound. What item~4 orders is the density of 4-cycles in the
 tuple space, which is a property of the pair (motif, ambient size), and not the
 loop content of the graph.
 
@@ -728,11 +944,11 @@ Bundling 4-cycle-freeness with a sign condition on the weights gives
 $\texttt{IsFourCycleFreeNonnegWeighted}\ G\ f =
 \texttt{IsFourCycleFreeFactorGraph}\ G \wedge \forall a\,y,\ 0 \leq f_a(y)$,
 which Theorem~\ref{thm:contract}\,(2) upgrades to
-\begin{equation}
+\begin{multline}
 \label{eq:structbicond}
-\texttt{IsFourCycleFreeNonnegWeighted}\ G\ f
+\texttt{IsFourCycleFreeNonnegWeighted}\ G\ f\\
 \iff I_G(0) = 0 \wedge \forall a\,y,\ 0 \leq f_a(y)
-\end{equation}
+\end{multline}
 (\texttt{fourCycleFree\_nonneg\_iff\_ldp\_rate\_zero}); the non-negativity
 conjunct passes through unchanged on both sides, so all of the content
 of~\eqref{eq:structbicond} is Theorem~\ref{thm:contract}\,(2). The development
@@ -781,12 +997,12 @@ The intended object is the weight of the loop corrections themselves. In the
 loop-series expansion of Chertkov and
 Chernyak~\cite{ChertkovChernyak2006LoopSeries}, the exact partition function is
 the belief-propagation estimate times a sum over generalized loops of the
-factor graph, with each term a product of message-dependent factors, and the
-belief-propagation estimate is exact precisely when that sum collapses to its
-empty term. The correct rate function is a large-deviation rate for a
-distribution on that series, whose parameters are the messages at the
-belief-propagation fixed point, and whose vanishing is the collapse of the
-series. The Bernoulli loop-presence observable used here is the combinatorial
+factor graph, with each term a product of message-dependent factors, and the belief-propagation estimate is exact precisely when the terms
+beyond the empty one sum to zero. That can happen by cancellation between nonzero terms, so a
+vanishing total correction is weaker than the absence of corrections. The terms
+can be negative, so they do not form a probability distribution as they stand. A
+statistic built on them has to use their magnitudes, or bound them, with the
+messages at a belief-propagation fixed point as input. The Bernoulli loop-presence observable used here is the combinatorial
 shadow of that construction at a single cycle length, evaluated on the graph
 rather than on the message space, and Secs.~\ref{sec:pairwise}
 and~\ref{sec:normalization} are the price of both simplifications.
@@ -795,77 +1011,69 @@ and~\ref{sec:normalization} are the price of both simplifications.
 \label{sec:related}
 
 The update rule formalized here is the sum-product algorithm in the
-presentation of Yedidia, Freeman and Weiss~\cite{YedidiaFreemanWeiss2003},
-whose account of Bethe free energy and of exactness on trees is the reference
-for both the convention and the claim Sec.~\ref{sec:convergence} formalizes.
-That exactness on trees is classical, and Theorem~\ref{thm:bpconv} is not new
-mathematics; what is new is that it is checked by a kernel against the actual
-update, with the order-theoretic content isolated in a form
-(Theorem~\ref{thm:converges}) that applies to any rank-local iteration and does
-not mention messages.
+presentation of Yedidia, Freeman and Weiss~\cite{YedidiaFreemanWeiss2003}.
 
-On prior formalization, we make no priority claim. Probabilistic graphical
-models and message passing have been mechanized in several settings, and the
-narrow statement we are willing to defend is that we are not aware of a
-proof-assistant development that proves finite-horizon convergence of the
-sum-product updates themselves against a topological ordering of directed
-message endpoints. A reader should treat the claim as a statement about our
-search rather than about the literature.
+The forest half of the characterization is known on paper in several forms.
+Lucibello~\cite{Lucibello2015Thesis} (Teorema~1, p.~23) states that on a tree of
+diameter $t_*$ normalized messages reach the unique fixed point in at most
+$t_*+1$ iterations from any initial condition, with exact marginals. Mooij and
+Kappen~\cite{MooijKappen2007Convergence} (Corollary~5) obtain convergence on trees
+from any initial messages for strictly positive factors, as a case of a general
+spectral criterion. Cao~\cite{Cao2021Thesis} (Theorem~1.8) proves existence,
+uniqueness and exactness of the unnormalized messages on acyclic graphs for
+real-valued factors. Leifer and Poulin~\cite{LeiferPoulin2008} (Lemma~5.3) bound
+the time at which each message freezes by the depth of the tree behind it, for
+quantum networks. What Theorems~\ref{thm:forest} and~\ref{thm:marginal} add is a
+machine-checked proof for the update as defined, with weights of either sign,
+zeros, unnormalized messages and arbitrary initial data together.
+
+For the converse, the rotating single loop is due to Mooij and
+Kappen~\cite{MooijKappen2007Convergence} (Sec.~IV-E). We searched for, and did not
+find, a published statement that every graph with a cycle admits factors on which
+belief propagation fails to converge. The search was limited, and the argument is
+short enough that it may well be known.
+
+We make no claim about the order in which such results were first formalized.
 
 \section{What would have to be proved}
 \label{sec:outlook}
 
-Four obligations separate this development from the criterion it set out to
-supply. Each is stated as the Lean statement that would discharge it.
+Three statements would bring this development closer to a criterion for
+simulability.
 
-\paragraph{Certificate existence.}
-$\texttt{IsAcyclicFactorGraph}\ G \to \mathrm{Nonempty}\ (\texttt{BPRankCert}\ G)$.
-This is the one that converts Theorem~\ref{thm:bpconv} from a conditional
-statement into ``belief propagation converges on forests'', and it is a finite
-well-founded construction: strip leaves from the bipartite incidence graph and
-take the subtree depth behind each directed edge as the rank, checking that
-Eqs.~\eqref{eq:vargt} and~\eqref{eq:facgt} hold because each cavity message sits
-strictly deeper. Until it lands, the graph theory is in the hypothesis and
-Sec.~\ref{sec:limits} is a demolition of a screen for a condition that is
-itself still assumed.
-
-\paragraph{Diameter identification.}
-For the subtree-depth certificate, $\mathrm{convergenceHorizon}\ \mathrm{cert.rank}$
-equals the diameter of the incidence graph. Without it the bound is uniform but
-uninterpreted, and no statement in this paper should be read as giving a
-diameter-sized round count.
+\paragraph{Strictly positive factors.}
+On which graphs do strictly positive factors exist for which the normalized beliefs
+do not converge? The four-variable example of Sec.~\ref{sec:cycles} shows that some
+graphs have them. The single-loop example behind Theorem~\ref{thm:never} converges
+once its zeros are removed, so the answer is not every graph with a cycle by the
+same construction.
 
 \paragraph{A loop-series observable.}
-A rate function whose Bernoulli or empirical measure is supported on the
-generalized loops of Chertkov and Chernyak with message-dependent weights,
-together with the theorem that its vanishing is equivalent to the collapse of
-the series. This is the replacement for
-Definition~\ref{def:density} that Sec.~\ref{sec:limits} argues for, and it
-requires the belief-propagation fixed point as an input, so it depends on the
-first obligation.
+A statistic on the generalized loops of Chertkov and Chernyak with
+message-dependent weights, together with a theorem that bounds the error of the
+belief-propagation estimate by it. This is the replacement for
+Definition~\ref{def:density} that Sec.~\ref{sec:limits} argues for. It needs a
+fixed point on a graph with cycles, whose existence no theorem here supplies.
 
 \paragraph{A quantitative statement.}
 Any of: an error bound for the belief-propagation estimate in terms of a loop
 statistic; a bond-dimension requirement; a runtime. The development contains no
 theorem of this shape, and no combination of the theorems it does contain
-implies one. A simulability criterion is a quantitative object, and until one
-of these exists the honest description of this work is a convergence theorem
-and an audit.
+implies one. A simulability criterion is a quantitative object, and no result here is one.
 
-\figuredeferred{fig:d7-obligation-graph}{certificate existence, the first obligation.}
+
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-The result of this work is a kernel-checked statement about the
-belief-propagation iteration itself: synchronous message passing on a finite
-factor graph whose directed endpoints admit a topological rank reaches an exact
-fixed point in a bounded number of sweeps, from any starting bundle and for
-arbitrary real factor weights. The finding of this work is that the
-combinatorial statistic built alongside it to detect that regime does not
-detect it. Both belong in the same paper. A formalization is worth reading
-for what it settles, and one of the things it settled here is that a criterion
-we proposed does not work.
+Belief propagation has to settle on a finite graph, for all nonnegative factors
+and positive initial messages, exactly when the graph has no cycle. On a forest it settles
+in a bounded number of sweeps on the exact single-variable marginals, and on any
+graph with a cycle some choice of factors makes a belief oscillate forever. The
+density of 4-cycles does not see this distinction: it is zero on a triangle of
+pair couplings where the iteration can fail, and zero on the lattice models that
+motivated it. A useful screen for the accuracy of belief propagation on a loopy
+lattice must depend on the factors as well as on the graph.
 
 \appendix
 
@@ -876,12 +1084,9 @@ The theorems the body's results rest on, in source form, each preceded by the
 one thing it contributes. Names are as they appear in the development; all are
 proven with no \texttt{sorry} and no project-local axiom.
 
-One numbered statement in the body is not machine-checked and is not in this
-list: Proposition~\ref{prop:sixcycle}, that the bipartite 6-cycle is
-4-cycle-free and not acyclic. It is marked \textup{(not formalized)} where it is
-stated and carries a pen-and-paper proof. Every other numbered statement in the body
-names the declaration that discharges it, including
-Proposition~\ref{prop:star} and the worked value of Sec.~\ref{sec:rate}.
+Every numbered statement in the body names the declaration that discharges it.
+The remarks on encodings in Sec.~\ref{sec:pairwise} and the embedding formula of
+Sec.~\ref{sec:normalization} are not machine-checked.
 
 Per-coordinate stabilization, the strong induction that carries the whole engine.
 
@@ -937,27 +1142,88 @@ theorem bp_converges_on_ranked_acyclic
 \end{verbatim}
 }
 
-The certificate's own loop-freeness content, which is what makes it a real hypothesis.
+A certificate exists exactly on forests.
 
 {\footnotesize
 \begin{verbatim}
-theorem isFourCycleFree_of_bpRankCert
-  (G : FactorGraph v a) (cert : BPRankCert G) :
-  IsFourCycleFreeFactorGraph G
+theorem nonempty_bpRankCert_iff_acyclic
+  (G : FactorGraph v a) :
+  Nonempty (BPRankCert G) <-> IsAcyclicFactorGraph G
 \end{verbatim}
 }
 
-The non-vacuity witness, on a graph whose incidence graph is the three-node path.
+Convergence on every finite forest, with no certificate in the hypotheses.
 
 {\footnotesize
 \begin{verbatim}
-theorem bp_converges_on_star
-  (factorWeight : Fin 1 -> (Fin 2 -> X) -> R)
-  (m : BPMessages (Fin 2) (Fin 1) starFactorGraph X) :
-  IsBPFixedPoint
-    ((fun m' => bpUpdate m' factorWeight)^[
-       convergenceHorizon bpRankCertStar.rank] m)
-    factorWeight
+theorem bp_converges_on_forest
+  (G : FactorGraph v a) (hG : IsAcyclicFactorGraph G)
+  (factorWeight : a -> (v -> X) -> R)
+  (m : BPMessages v a G X) :
+  (forall n, max 1 (card v + card a) <= n ->
+     (fun m' => bpUpdate m' factorWeight)^[n] m
+       = (fun m' => bpUpdate m' factorWeight)^[
+           max 1 (card v + card a)] m)
+  /\ IsBPFixedPoint
+       ((fun m' => bpUpdate m' factorWeight)^[
+          max 1 (card v + card a)] m)
+       factorWeight
+\end{verbatim}
+}
+
+The limit, for weights of either sign.
+
+{\footnotesize
+\begin{verbatim}
+theorem normalized_variableBelief_eq_global_marginal
+  (G : FactorGraph v a) (hG : IsAcyclicFactorGraph G)
+  (f : a -> (v -> X) -> R) (hf : ScopeLocal G f)
+  (hZ : partition f != 0)
+  (m : BPMessages v a G X) (n : N)
+  (hn : max 1 (card v + card a) <= n)
+  (i : v) (x : X) :
+  variableBelief
+      ((fun m' => bpUpdate m' f)^[n] m) i x
+    / (sum y, variableBelief
+        ((fun m' => bpUpdate m' f)^[n] m) i y)
+    = normalizedMarginal f i x
+\end{verbatim}
+}
+
+The failure on every graph with a cycle. \texttt{beliefTrue} is the normalized
+belief in state \texttt{true}, and \texttt{Pos} says that all messages are positive.
+
+{\footnotesize
+\begin{verbatim}
+theorem exists_never_settles
+  (hG : not IsAcyclicFactorGraph G) :
+  exists (f : a -> (v -> Bool) -> R)
+         (m : BPMessages v a G Bool) (i : v),
+    ScopeLocal G f /\ (forall b y, 0 <= f b y)
+    /\ 0 < partition f /\ Pos m
+    /\ forall N,
+      (exists n >= N, beliefTrue
+        ((fun m' => bpUpdate m' f)^[n] m) i = 2/3)
+      /\ exists n >= N, beliefTrue
+        ((fun m' => bpUpdate m' f)^[n] m) i = 1/2
+\end{verbatim}
+}
+
+The characterization.
+
+{\footnotesize
+\begin{verbatim}
+theorem acyclic_iff_beliefs_converge
+  (G : FactorGraph v a) :
+  IsAcyclicFactorGraph G <->
+    forall (f : a -> (v -> Bool) -> R)
+           (m : BPMessages v a G Bool),
+      ScopeLocal G f -> (forall b y, 0 <= f b y) ->
+      0 < partition f -> Pos m ->
+      forall i, exists L, Tendsto
+        (fun n => beliefTrue
+          ((fun m' => bpUpdate m' f)^[n] m) i)
+        atTop (nhds L)
 \end{verbatim}
 }
 
@@ -1096,8 +1362,8 @@ decidable \texttt{Finset} filter, which is what allows the kernel to evaluate
 $|\mathrm{fourCycles}| = 4$ on the complete bipartite $2 \times 2$ graph by
 decision.
 
-The development builds against Lean \texttt{v4.32.0} with Mathlib pinned at
-revision \texttt{81a5d257}. Reproduction is \texttt{lake build} in the
+The development builds against Lean \texttt{v4.36.0} with Mathlib pinned at
+revision \texttt{fc4f59e5}. Reproduction is \texttt{lake build} in the
 \texttt{lean} directory, which must complete with no error and no warning about
 an unproven declaration; axiom closure is checked per declaration with
 \texttt{\#print axioms}.
@@ -1134,6 +1400,35 @@ DOI 10.1088/1742-5468/2006/06/P06009, arXiv:cond-mat/0603189.
 R.~Bianco, R.~Resta,
 \emph{Mapping topological order in coordinate space},
 Phys.\ Rev.\ B \textbf{84}, 241106(R) (2011).
+
+\bibitem{MooijKappen2007Convergence}
+J.~M.~Mooij, H.~J.~Kappen,
+\emph{Sufficient conditions for convergence of the Sum-Product Algorithm},
+IEEE Trans.\ Inf.\ Theory \textbf{53}, 4422 (2007),
+DOI 10.1109/TIT.2007.909166, arXiv:cs/0504030.
+
+\bibitem{Lucibello2015Thesis}
+C.~Lucibello,
+\emph{Finite Size Corrections to Disordered Systems: mean field results and
+applications to finite dimensional models},
+Ph.D.\ thesis, Sapienza University of Rome (2015), arXiv:1502.02471.
+
+\bibitem{Cao2021Thesis}
+M.~X.~Cao,
+\emph{Factor Graphs for Quantum Information Processing},
+Ph.D.\ thesis, The Chinese University of Hong Kong (2021), arXiv:2203.12413.
+
+\bibitem{LeiferPoulin2008}
+M.~Leifer, D.~Poulin,
+\emph{Quantum Graphical Models and Belief Propagation},
+Ann.\ Phys.\ \textbf{323}, 1899 (2008),
+DOI 10.1016/j.aop.2007.10.001, arXiv:0708.1337.
+
+\bibitem{King2025BeyondClassical}
+A.~D.~King \emph{et al.},
+\emph{Beyond-classical computation in quantum simulation},
+Science \textbf{388}, 199 (2025),
+DOI 10.1126/science.ado6285, arXiv:2403.00910.
 
 \end{thebibliography}
 

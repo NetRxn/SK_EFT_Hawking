@@ -101,3 +101,17 @@ _Created 2026-06-10 with the review-2026-06-05 D7-EV3 remediation. Append histor
   `bundle_cross_references_resolve`, `bundle_figure_adequacy`, `paper_provenance`,
   `bundle_apex_resolves`, `bundle_native_decide_debt` and `bundle_counts_fresh` all clean
   for D7; `bundle_sentence_length` back at its main-checkout baseline.
+
+## 2026-12-27 — Restated around the forest characterization (#421, #516)
+
+- Trigger: independent claim check (#421), which found the forest hypothesis provable and several sentences false or too weak. New substrate: `BeliefPropagationForest`, `BeliefPropagationProbability` and `BeliefPropagationTriangle` (on main), `BeliefPropagationCycle` (PR 544), `BeliefPropagationTreeHorizon` and `BeliefPropagationPositiveOscillation` (PR 550). This text needs both PRs merged first.
+- Retitled. Headline is now `acyclic_iff_beliefs_converge` with exact marginals on forests; the rate result is second.
+- "Assumed, not derived" removed for rank certificates: `nonempty_bpRankCert_iff_acyclic`.
+- The unformalized 6-cycle proposition is replaced by `fourCycleFree_never_settles`.
+- Horizon: the diameter is exact for incident messages (`incident_horizon_isLeast_diam`) and false for the whole bundle (`fiveNodePath_not_fixed_at_four`). Figure 1 changed from an 11-node path to this path.
+- Corrected: the gap between the two embedded rates approaches log(4/3) and only the ratio is unbounded; exactness is a vanishing sum of loop terms, which cancellation allows; the zero rate on lattice models depends on the encoding, and the dimer-variable encoding of the dimerized cubic model has p > 0; the size-3 loop of Tindall et al. lies in the already paired network.
+- Prior art added after reading each source: Mooij and Kappen, Lucibello, Cao, Leifer and Poulin; King et al. for the couplings. The four-variable oscillator is an instance of a known non-convergent region (Mooij and Kappen Sec. VI-A, crediting Taga and Mase). No priority claim is made. Sources that could not be opened are listed on #421.
+- New figures: two oscillating iterations (exact rational simulation of the update; panel b agrees with `normalizedEntry_state`) and the rate of one embedded 4-cycle against size (tuple count enumerated for N = 2 to 8). The latter replaces the deferred rate-curves figure.
+- Removed: star example, deferred obligation-graph figure, outlook items on forest certificates.
+- PR 266 also edits this draft. Its path special case is covered by the forest theorem and its triangle example is in Sec. III.
+- Open: no independent read of this version yet; no Stage-13 pass.
