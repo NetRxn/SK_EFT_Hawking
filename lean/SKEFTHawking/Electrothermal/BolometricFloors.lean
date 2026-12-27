@@ -7,7 +7,8 @@ import SKEFTHawking.Detection.MatchedFilter
 The closing wave of the `6E*` detector-side stack. Wave 1 fixed the linearized electrothermal
 model and its stability dichotomy; Wave 2 derived the responsivity and its `(1+ℒ)` correction.
 This wave supplies the two noise channels a thermal detector actually has — **phonon**
-(thermal-fluctuation) noise and **Johnson** noise referred to input power — composes them in
+(thermal-fluctuation) noise and the sensor's own **Johnson** noise referred to input power, with a
+series load resistor's Johnson noise as an optional third — composes them in
 quadrature through 6EB's algebra, and hands the result to 6EB's matched-filter budget and 6EA's
 Gaussian threshold floor.
 
@@ -50,24 +51,33 @@ Responsivities are **signed** (Wave 2, Guardrail 2); NEPs and PSDs are **magnitu
 `nepOfPSD S = √S ≥ 0`). Every referral in this file therefore divides by `|responsivityETF|`, and
 as of 2026-07-29 Wave 2's own NEP transfers do too, so the two waves no longer disagree at the
 seam. The magnitude is the right object for a noise density — but it carries **no** stability
-information, which `johnsonNEP_correction_magnitude_loses_stability_information` proves rather
-than asserts (two published bias points, identical `|1 − ℒ| = 2`, opposite sides of Wave 1's
-dichotomy). Correcting a Johnson budget is not certifying an operating point.
+information, which `loadJohnsonNEP_correction_magnitude_loses_stability_information` proves rather
+than asserts (two bias points, identical `|1 − ℒ| = 4`, opposite sides of Wave 1's dichotomy).
+Correcting a load budget is not certifying an operating point.
 
 ## Conventions (inherited, not re-chosen)
 
 One-sided PSD throughout, from 6EB Wave 1's `IsWhiteFilteredVariance`. The phonon channel's
 one-sided PSD is `4·k_B·T²·G` and the Johnson *current* PSD is `4·k_B·T/R`.
 
-**Only the Johnson channel is referred through the responsivity.** Thermal-fluctuation noise
+**Only the Johnson channels are referred through the responsivity.** Thermal-fluctuation noise
 enters the heat balance at exactly the point the signal does, so it is already an input-referred
 *power* and needs no responsivity step (`phononPSD`'s docstring); dividing it by the responsivity
 would double-refer it. The asymmetry is physics, not an oversight.
 
-The Johnson channel carries **two** distinct ETF effects — the ETF-corrected responsivity *and*
-the noise source's own thermal feedback `johnsonTransfer = (1−ℒ)/(1+ℒ)` — whose net effect is that
-an ETF-unaware budget understates this channel by `|1 − ℒ|`
-(`johnsonNEP_eq_abs_one_sub_loopGain_mul_naive`).
+**Where a Johnson source sits decides its transfer factor.** The sensor's own EMF is on the thermal
+island and is suppressed exactly as the signal is, by `ownJohnsonTransfer = 1/(1+ℒ)`, so its
+input-referred NEP equals the feedback-unaware one (`johnsonNEP_eq_naive`). A series load
+resistor's EMF is off the island and carries `loadJohnsonTransfer = (1−ℒ)/(1+ℒ)`, so its
+feedback-unaware budget is off by `|1 − ℒ|` (`loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive`).
+Both factors are derived from one circuit and heat-balance pair
+(`solvesCoupledNoiseBalance_of_circuit`, `coupledNoiseBalance_current`). They agree with T. de Haan,
+arXiv:2509.01850, Eqs. (7)–(10), and with the Irwin–Hilton NEPs quoted in M. De Lucia et al.,
+arXiv:2411.01968, Eqs. (41)–(42), at `β = 0` and low frequency.
+
+Giving the sensor the load's factor misplaces the detector error floor: too high for `ℒ < 0` or
+`ℒ > 2`, too low for `0 < ℒ < 2` (`loadTransfer_misassigned_floor_gt_iff`,
+`loadTransfer_misassigned_floor_lt_iff`).
 
 ## Roadmap UNKNOWN-2, resolved as pre-decided
 
@@ -359,48 +369,216 @@ theorem isThermalFluctuationLimitedGamma_one_iff {Vph : (ℝ → ℝ) → ℝ} {
   unfold IsThermalFluctuationLimitedGamma IsThermalFluctuationLimited
   rw [m.phononPSD_eq_phononPSDGamma_one kB T]
 
-/-! ## The Johnson channel, referred to input power -/
+/-! ## The Johnson channels, referred to input power
+
+Two resistors generate Johnson noise in a voltage-biased bolometer circuit: the sensor itself, on
+the thermal island, and whatever sits in series with it off the island (a load, shunt or parasitic
+resistance). Their EMFs enter the current loop identically. They enter the **heat balance**
+differently, and that is what separates their transfer factors:
+
+* the power delivered to the island is `I · V_island`, and the sensor's own EMF is inside the
+  island, so `V_island = I·R − v_own` and the EMF contributes `−I₀·v_own` directly;
+* an off-island EMF contributes no direct term; it acts only through the current it drives.
+
+`SolvesCoupledNoiseBalance` is the linearized pair, `solvesCoupledNoiseBalance_of_circuit` derives
+it from the nonlinear loop and heat-balance equations, and both transfer factors are read off its
+solution. -/
 
 /-- **One-sided Johnson current-noise PSD** of the bias-point resistance: `4·k_B·T/R`. Stated in
 the same convention as `phononPSD` (both are `johnsonNyquistPSD`-shaped; here the conductance is
 the electrical `1/R`). -/
 noncomputable def johnsonCurrentPSD (m : ETFModel) (kB T : ℝ) : ℝ := 4 * kB * T / m.R
 
-/-- **The Johnson source's electrothermal transfer factor**, `(1 − ℒ)/(1 + ℒ)`.
+/-- **The linearized low-frequency circuit and heat-balance pair**, with a series resistance `R_L`
+off the thermal island, an absorbed signal power `pSig`, the sensor's own Johnson EMF `vOwn` and
+the series resistor's EMF `vLoad`:
 
-Under voltage bias the Johnson EMF `v_n` does **not** merely add to the output current: it also
-perturbs the dissipated Joule power (`P = (V+v_n)²/R`, so `∂P/∂v_n = 2·I₀`), which drives the
-thermal circuit and feeds back through `dI/dT`. Eliminating `δT` from the coupled pair
+    (R + R_L)·δI + I₀·(dR/dT)·δT = vOwn + vLoad
+    G·δT = pSig + 2·V·δI + I₀²·(dR/dT)·δT − I₀·vOwn          (I₀ = V/R)
 
-    δI   = v_n/R + (dI/dT)·δT
-    C·δṪ = 2·I₀·v_n − G_eff·δT        (steady state: δT = 2·I₀·v_n/G_eff)
+`V` is the bias voltage across the sensor. The sensor's resistance depends on temperature only
+(`β = 0`), as everywhere in this model. `solvesCoupledNoiseBalance_of_circuit` derives the pair. -/
+structure SolvesCoupledNoiseBalance (m : ETFModel) (R_L pSig vOwn vLoad δI δT : ℝ) : Prop where
+  loop : (m.R + R_L) * δI + m.V / m.R * m.dRdT * δT = vOwn + vLoad
+  heat : m.G * δT
+    = pSig + 2 * m.V * δI + (m.V / m.R) ^ 2 * m.dRdT * δT - m.V / m.R * vOwn
 
-gives `δI/v_n = (1/R)·(1 − ℒ)/(1 + ℒ)` (`johnson_transfer_eq`, derived below rather than
-asserted). Sanity: at `ℒ = 0` the factor is `1` (no feedback), and the strong-feedback limit
-recovers the standard `NEP_J² → 4·k_B·T·P_J`. -/
-noncomputable def johnsonTransfer (m : ETFModel) : ℝ :=
+/-- **The linearized pair is the first-order part of the nonlinear circuit.**
+
+`cur` and `temp` are the current and temperature as functions of a perturbation strength `ε`.
+Near `ε = 0` they satisfy Kirchhoff's voltage law and the steady heat balance,
+
+    I·(R(T) + R_L) = V_b + ε·vOwn + ε·vLoad
+    P_bath(T)      = P₀ + ε·pSig + I·(I·R(T) − ε·vOwn),
+
+where `I·R(T) − ε·vOwn` is the voltage across the island. Differentiating both at `ε = 0` gives
+`SolvesCoupledNoiseBalance`. The `−I₀·vOwn` heating term, which distinguishes the sensor's own
+noise from a load resistor's, comes out of the derivative of `I · V_island`. -/
+theorem solvesCoupledNoiseBalance_of_circuit (m : ETFModel) (hR : m.R ≠ 0)
+    {Rf Pbath cur temp : ℝ → ℝ} {T₀ R_L Vb P₀ pSig vOwn vLoad δI δT : ℝ}
+    (hRf : HasDerivAt Rf m.dRdT T₀) (hRf₀ : Rf T₀ = m.R) (hPb : HasDerivAt Pbath m.G T₀)
+    (hI : HasDerivAt cur δI 0) (hI₀ : cur 0 = m.V / m.R)
+    (hθ : HasDerivAt temp δT 0) (hθ₀ : temp 0 = T₀)
+    (hloop : ∀ᶠ ε in nhds (0 : ℝ),
+      cur ε * (Rf (temp ε) + R_L) = Vb + ε * vOwn + ε * vLoad)
+    (hheat : ∀ᶠ ε in nhds (0 : ℝ),
+      Pbath (temp ε) = P₀ + ε * pSig + cur ε * (cur ε * Rf (temp ε) - ε * vOwn)) :
+    m.SolvesCoupledNoiseBalance R_L pSig vOwn vLoad δI δT := by
+  subst hθ₀
+  have hRθ : HasDerivAt (fun ε => Rf (temp ε)) (m.dRdT * δT) 0 := hRf.comp 0 hθ
+  have hPθ : HasDerivAt (fun ε => Pbath (temp ε)) (m.G * δT) 0 := hPb.comp 0 hθ
+  have hlin : ∀ c : ℝ, HasDerivAt (fun ε : ℝ => ε * c) c 0 := fun c => by
+    simpa using (hasDerivAt_id (0 : ℝ)).mul_const c
+  constructor
+  · have hl := hI.fun_mul (hRθ.add_const R_L)
+    have hr := ((hlin vOwn).const_add Vb).fun_add (hlin vLoad)
+    have h := hl.unique (hr.congr_of_eventuallyEq hloop)
+    rw [hI₀, hRf₀] at h
+    linear_combination h
+  · have hr := ((hlin pSig).const_add P₀).fun_add
+      (hI.fun_mul ((hI.fun_mul hRθ).fun_sub (hlin vOwn)))
+    have h := hPθ.unique (hr.congr_of_eventuallyEq hheat)
+    rw [hI₀, hRf₀] at h
+    have hV : m.V / m.R * m.R = m.V := div_mul_cancel₀ _ hR
+    linear_combination h + 2 * δI * hV
+
+/-- **The current response to every source at once, for any series resistance.**
+
+    δI · ( R·(1+ℒ) + R_L·(1−ℒ) ) = vOwn + (1−ℒ)·vLoad − (V·(dR/dT)/(R·G))·pSig
+
+All three transfer factors below are the `R_L = 0` readings of this identity. -/
+theorem coupledNoiseBalance_current (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
+    {R_L pSig vOwn vLoad δI δT : ℝ}
+    (h : m.SolvesCoupledNoiseBalance R_L pSig vOwn vLoad δI δT) :
+    δI * (m.R * (1 + m.loopGain) + R_L * (1 - m.loopGain))
+      = vOwn + (1 - m.loopGain) * vLoad - m.V * m.dRdT / (m.R * m.G) * pSig := by
+  have hℒ : m.loopGain = (m.V / m.R) ^ 2 * m.dRdT / m.G := by
+    unfold loopGain; field_simp
+  have hs : m.V * m.dRdT / (m.R * m.G) = m.V / m.R * m.dRdT / m.G := by field_simp
+  have hV : m.V = m.V / m.R * m.R := (div_mul_cancel₀ _ hR).symm
+  obtain ⟨hloop, hheat⟩ := h
+  rw [hℒ, hs]
+  generalize m.V / m.R = i at *
+  rw [hV] at hheat
+  field_simp
+  linear_combination (m.G - i ^ 2 * m.dRdT) * hloop - i * m.dRdT * hheat
+
+/-- **Input-referring removes the series resistance.** If a signal power `pSig` and a pair of EMFs
+`(vOwn, vLoad)` drive the same current through the same circuit, then
+
+    (V·(dR/dT)/(R·G)) · pSig = −( vOwn + (1−ℒ)·vLoad )
+
+for **every** `R_L`. A series resistance rescales the signal and the noise currents by the same
+denominator, so the input-referred NEPs below, although written with the stiff-bias (`R_L = 0`)
+responsivity, hold at any `R_L` for which the circuit has a nonzero response. -/
+theorem coupledNoiseBalance_inputReferred (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
+    {R_L pSig vOwn vLoad δI δT δT' : ℝ}
+    (hsig : m.SolvesCoupledNoiseBalance R_L pSig 0 0 δI δT)
+    (hnoise : m.SolvesCoupledNoiseBalance R_L 0 vOwn vLoad δI δT') :
+    m.V * m.dRdT / (m.R * m.G) * pSig = -(vOwn + (1 - m.loopGain) * vLoad) := by
+  have h₁ := m.coupledNoiseBalance_current hR hG hsig
+  have h₂ := m.coupledNoiseBalance_current hR hG hnoise
+  linear_combination h₁ - h₂
+
+/-- **Transfer factor of the sensor's own Johnson noise**, `1/(1 + ℒ)`.
+
+The sensor's EMF does work on the island as well as driving current. The two heating terms
+`2·V·δI` and `−I₀·vOwn` leave exactly the suppression electrothermal feedback applies to a signal
+(`ownJohnson_transfer_eq`). At `ℒ = 0` the factor is `1`; at strong feedback it vanishes. -/
+noncomputable def ownJohnsonTransfer (m : ETFModel) : ℝ := 1 / (1 + m.loopGain)
+
+/-- **Transfer factor of a series load resistor's Johnson noise**, `(1 − ℒ)/(1 + ℒ)`.
+
+The load's EMF is off the thermal island, so it heats the sensor only through the current it
+drives (`loadJohnson_transfer_eq`). The factor vanishes at `ℒ = 1` and tends to `−1` at strong
+feedback: electrothermal feedback does **not** suppress noise from outside the island. -/
+noncomputable def loadJohnsonTransfer (m : ETFModel) : ℝ :=
   (1 - m.loopGain) / (1 + m.loopGain)
 
-/-- **Johnson NEP, referred to input power through the ETF-corrected responsivity, *with* the
-electrothermal transfer of the noise source itself.**
+/-- **The own-noise transfer factor, derived.** Under stiff voltage bias (`R_L = 0`) the current
+driven by the sensor's own EMF is `(1/R)·1/(1+ℒ)` per volt. -/
+theorem ownJohnson_transfer_eq (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
+    (hL : 1 + m.loopGain ≠ 0) {v δI δT : ℝ}
+    (h : m.SolvesCoupledNoiseBalance 0 0 v 0 δI δT) :
+    δI = m.ownJohnsonTransfer / m.R * v := by
+  have h' := m.coupledNoiseBalance_current hR hG h
+  unfold ownJohnsonTransfer
+  field_simp
+  linear_combination h'
 
-    NEP_J = √(4·k_B·T/R) · |(1−ℒ)/(1+ℒ)| / |R_etf|
+/-- **The load-noise transfer factor, derived.** In the limit of a small series resistance
+(`R_L = 0` in the loop) the current driven by the load's EMF is `(1/R)·(1−ℒ)/(1+ℒ)` per volt. -/
+theorem loadJohnson_transfer_eq (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
+    (hL : 1 + m.loopGain ≠ 0) {v δI δT : ℝ}
+    (h : m.SolvesCoupledNoiseBalance 0 0 0 v δI δT) :
+    δI = m.loadJohnsonTransfer / m.R * v := by
+  have h' := m.coupledNoiseBalance_current hR hG h
+  unfold loadJohnsonTransfer
+  field_simp
+  linear_combination h'
 
-Two distinct ETF effects are present and both are needed — omitting either is a first-order error
-in the wave whose entire subject is electrothermal feedback:
+/-- **The same pair returns the ETF responsivity for a signal**, so the noise and the signal are
+referred through one circuit model rather than two. -/
+theorem coupledNoiseBalance_signal_eq_responsivityETF (m : ETFModel) (hR : m.R ≠ 0)
+    (hG : m.G ≠ 0) (hL : 1 + m.loopGain ≠ 0) {p δI δT : ℝ}
+    (h : m.SolvesCoupledNoiseBalance 0 p 0 0 δI δT) :
+    δI = m.responsivityETF * p := by
+  have h' := m.coupledNoiseBalance_current hR hG h
+  have h'' : δI * (m.R * (1 + m.loopGain)) = -(m.V * m.dRdT / (m.R * m.G) * p) := by
+    linear_combination h'
+  rw [eq_div_of_mul_eq (mul_ne_zero hR hL) h'']
+  unfold responsivityETF currentTempSlope effectiveConductance
+  field_simp
 
-* the **responsivity** is the ETF-corrected `responsivityETF`, never `responsivityBare`;
-* the **source** couples to the thermal circuit through `johnsonTransfer`, derived in
-  `johnson_transfer_eq`.
+/-- **The coupled pair is solvable at every bias point off the marginal one**, for any sources, so
+the transfer theorems above are not vacuous. -/
+theorem exists_solvesCoupledNoiseBalance (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
+    (hL : 1 + m.loopGain ≠ 0) (pSig vOwn vLoad : ℝ) :
+    ∃ δI δT, m.SolvesCoupledNoiseBalance 0 pSig vOwn vLoad δI δT := by
+  have hℒ : m.loopGain * (m.R ^ 2 * m.G) = m.V ^ 2 * m.dRdT := by
+    unfold loopGain; field_simp
+  have hD : m.R * (m.G * (1 + m.loopGain)) ≠ 0 := mul_ne_zero hR (mul_ne_zero hG hL)
+  refine ⟨(vOwn + vLoad - m.V / m.R * m.dRdT *
+      ((m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn)
+        / (m.R * (m.G * (1 + m.loopGain))))) / m.R,
+    (m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn)
+      / (m.R * (m.G * (1 + m.loopGain))), ?_, ?_⟩
+  · field_simp
+    ring
+  · set x := (m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn)
+      / (m.R * (m.G * (1 + m.loopGain))) with hx
+    have hx' : x * (m.R * (m.G * (1 + m.loopGain)))
+        = m.R * pSig + 2 * m.V * (vOwn + vLoad) - m.V * vOwn := by
+      rw [hx]; exact div_mul_cancel₀ _ hD
+    field_simp
+    linear_combination m.R * hx' - x * hℒ
 
-Their net effect against an ETF-unaware budget is a single factor `|1 − ℒ|`, quantified in
-`johnsonNEP_eq_abs_one_sub_loopGain_mul_naive`.
+/-- **Johnson NEP of the sensor's own resistance, referred to input power.**
 
-The phonon channel needs no analogue: thermal-fluctuation noise enters the heat balance at exactly
-the point the signal does, so it is unchanged when input-referred. That asymmetry is the physics,
-and it is why only this channel carries a transfer factor. -/
+    NEP_J = √(4·k_B·T/R) · |1/(1+ℒ)| / |R_etf|
+
+Electrothermal feedback suppresses the sensor's own Johnson current and the signal current by the
+same factor `1 + ℒ`, so the input-referred value is the one a feedback-unaware budget computes
+(`johnsonNEP_eq_naive`), and `NEP_J² = 4·k_B·T·P_J/ℒ²` with `P_J = V²/R` (`johnsonNEP_sq_eq`).
+
+**Scope.** Low frequency, `β = 0`. A current-dependent resistance multiplies the source PSD by a
+non-equilibrium factor (`1 + 2β` to first order) that this model does not carry. -/
 noncomputable def johnsonNEP (m : ETFModel) (kB T : ℝ) : ℝ :=
-  nepOfPSD (m.johnsonCurrentPSD kB T) * |m.johnsonTransfer| / |m.responsivityETF|
+  nepOfPSD (m.johnsonCurrentPSD kB T) * |m.ownJohnsonTransfer| / |m.responsivityETF|
+
+/-- **Current PSD of a series load resistor's Johnson noise at stiff bias, before feedback**:
+the load's EMF PSD `4·k_B·T_L·R_L` over `R²`. The load has its own resistance and temperature. -/
+noncomputable def loadJohnsonCurrentPSD (m : ETFModel) (kB T_L R_L : ℝ) : ℝ :=
+  4 * kB * T_L * R_L / m.R ^ 2
+
+/-- **Johnson NEP of a series load resistor, referred to input power.**
+
+    NEP_L = √(4·k_B·T_L·R_L/R²) · |(1−ℒ)/(1+ℒ)| / |R_etf|
+
+By `coupledNoiseBalance_inputReferred` this is not restricted to `R_L ≪ R`: the series resistance
+cancels between signal and noise. -/
+noncomputable def loadJohnsonNEP (m : ETFModel) (kB T_L R_L : ℝ) : ℝ :=
+  nepOfPSD (m.loadJohnsonCurrentPSD kB T_L R_L) * |m.loadJohnsonTransfer| / |m.responsivityETF|
 
 /-- **The Johnson current PSD is the repo-canonical Johnson–Nyquist declaration**, at the
 *electrical* conductance `1/R` — a genuine citation with matching units, unlike a rearrangement
@@ -435,132 +613,169 @@ theorem johnsonCurrentPSD_of_R_eq_zero (m : ETFModel) (kB T : ℝ) (hR : m.R = 0
   unfold johnsonCurrentPSD
   rw [hR, div_zero]
 
-/-- **The transfer factor, derived from the coupled small-signal equations.**
-
-Given the current response `δI = v_n/R + (dI/dT)·δT` and the steady-state thermal response to the
-Johnson-driven Joule perturbation `δT = 2·I₀·v_n/G_eff`, the net current-per-EMF is
-`(1/R)·(1 − ℒ)/(1 + ℒ)`. Stated as the identity between the composed expression and
-`johnsonTransfer/R`, so the definition above is *derived* rather than posited. -/
-theorem johnson_transfer_eq (m : ETFModel) (hR : m.R ≠ 0) (hG : m.G ≠ 0)
-    (hL : 1 + m.loopGain ≠ 0) :
-    1 / m.R + m.currentTempSlope * (2 * (m.V / m.R) / m.effectiveConductance)
-      = m.johnsonTransfer / m.R := by
-  unfold johnsonTransfer currentTempSlope effectiveConductance loopGain
-  have hRsq : m.R ^ 2 ≠ 0 := pow_ne_zero 2 hR
-  -- `1 + ℒ = (R²G + V²·dRdT)/(R²G)`, so the cleared denominator is nonzero
-  have hD : m.V ^ 2 * m.dRdT + m.R ^ 2 * m.G ≠ 0 := by
-    intro h
-    apply hL
-    unfold loopGain
-    field_simp
-    linarith
-  have hGL : m.G * (1 + m.V ^ 2 * m.dRdT / (m.R ^ 2 * m.G)) ≠ 0 := by
-    intro h
-    apply hL
-    unfold loopGain
-    rcases mul_eq_zero.mp h with h' | h'
-    · exact absurd h' hG
-    · linarith
-  have hDinv : (m.V ^ 2 * m.dRdT + m.R ^ 2 * m.G)
-      * (m.V ^ 2 * m.dRdT + m.R ^ 2 * m.G)⁻¹ = 1 := mul_inv_cancel₀ hD
-  field_simp
-  linear_combination -hDinv
-
 /-- **The naive Johnson budget** — bare responsivity, and no electrothermal transfer on the noise
 source. This is what a budget written without ETF awareness computes. -/
 noncomputable def johnsonNEPNaive (m : ETFModel) (kB T : ℝ) : ℝ :=
   nepOfPSD (m.johnsonCurrentPSD kB T) / |m.responsivityBare|
 
-/-- **The two Johnson budgets differ by exactly the factor `|1 − ℒ|`.**
+/-- **The naive load-resistor budget** — bare responsivity, no electrothermal transfer. -/
+noncomputable def loadJohnsonNEPNaive (m : ETFModel) (kB T_L R_L : ℝ) : ℝ :=
+  nepOfPSD (m.loadJohnsonCurrentPSD kB T_L R_L) / |m.responsivityBare|
 
-    NEP_J = |1 − ℒ| · NEP_J^naive
+/-- **For the sensor's own Johnson noise the naive budget is already right:** `NEP_J = NEP_J^naive`.
 
-**This is an equality, not a direction.** The naive budget understates the true one exactly when
-`|1 − ℒ| > 1` — i.e. for `ℒ > 2` or `ℒ < 0` — and *overstates* it otherwise. At `ℒ = 1` the
-electrothermal transfer vanishes outright and the true Johnson NEP is `0` while the naive budget
-is not (`johnsonNEP_naive_overstates_at_unit_loopGain`). The direction is therefore pinned by a
-separate biconditional, `johnsonNEPNaive_lt_johnsonNEP_iff`, under its own hypothesis, exactly as
-Wave 2 pins its own transfer with `nep_bare_lt_nep_etf_of_loopGain_pos`. *(This theorem was named
-`…_naive_understates_by_one_sub_loopGain` until 2026-07-29; the name asserted a direction the
-statement does not carry and which is false on `0 < ℒ < 2`.)*
+The bare responsivity overstates the signal current by `1 + ℒ`, and ignoring the source's own
+feedback overstates the noise current by the same `1 + ℒ`. The two omissions cancel exactly.
+This is specific to a source on the thermal island; a load resistor keeps a residual factor
+(`loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive`).
 
-Two ETF effects partially cancel, and the surviving factor is `|1 − ℒ|`, **not** `|1 + ℒ|`:
-the bare responsivity overstates the response by `(1 + ℒ)`, which alone would understate NEP by
-that factor, but the Johnson source's own thermal feedback contributes `|(1−ℒ)/(1+ℒ)|`, and the
-`(1+ℒ)` cancels. At the published `ℒ = 3` bias point the naive budget is therefore a factor of
-**2** low — not 4.
+Only `1 + ℒ ≠ 0` is carried, for the reason given at `responsivity_etf_correction`. -/
+theorem johnsonNEP_eq_naive (m : ETFModel) (kB T : ℝ) (hL : 1 + m.loopGain ≠ 0) :
+    m.johnsonNEP kB T = m.johnsonNEPNaive kB T := by
+  unfold johnsonNEP johnsonNEPNaive ownJohnsonTransfer
+  rw [responsivity_etf_correction m hL, abs_mul, abs_div, abs_one]
+  have hL' : |1 + m.loopGain| ≠ 0 := abs_ne_zero.mpr hL
+  field_simp
 
-*(Corrected 2026-07-29 after adversarial review: the first version of this theorem omitted the
-source's thermal feedback entirely and claimed `|1+ℒ|`. The omission was a first-order error in
-the wave whose subject is electrothermal feedback; it was built out, not disclosed around.)*
+/-- **The own-noise Johnson NEP in closed form:** `NEP_J² = 4·k_B·T·P_J/ℒ²`, `P_J = V²/R`.
 
-**Why magnitudes here are correct, and what they still cannot do.** Wave 2's
-`responsivity_magnitudeOnly_loses_stability_information` declares the magnitude-only reading of
-the *responsivity correction* unsound. That verdict does not transfer to this statement, and the
-distinction is not a matter of taste: a **noise density is intrinsically non-negative** (6EB fixes
-`nepOfPSD S = √S ≥ 0`), so `|·|` is the only well-typed object on both sides here — a signed
-"NEP" is not a noise density in any convention. What *does* transfer is the warning attached to
-it: this correction factor **carries no stability information whatever**, and
-`johnsonNEP_correction_magnitude_loses_stability_information` proves it by exhibiting two bias
-points with the identical factor `|1 − ℒ| = 2` on **opposite sides** of Wave 1's dichotomy. A
-consumer that corrects a Johnson budget by this factor has therefore learned nothing about
-whether the operating point is stable, and must pair it with `etf_stable_iff`. *(Wave-3 discharge
-of the phase's Definition-of-Done guardrail (b), added 2026-07-29.)*
+Units: `k_B·T` is an energy and `P_J` a power, so the right side is power squared per bandwidth.
+At `ℒ = 0` there is no signal path and both sides are Lean's total-division `0`. -/
+theorem johnsonNEP_sq_eq (m : ETFModel) {kB T : ℝ} (hR : m.R ≠ 0) (hG : m.G ≠ 0)
+    (hL : 1 + m.loopGain ≠ 0) (hnnJ : 0 ≤ m.johnsonCurrentPSD kB T) :
+    m.johnsonNEP kB T ^ 2 = 4 * kB * T * (m.V ^ 2 / m.R) / m.loopGain ^ 2 := by
+  rw [m.johnsonNEP_eq_naive kB T hL]
+  unfold johnsonNEPNaive nepOfPSD
+  rw [div_pow, Real.sq_sqrt hnnJ, sq_abs]
+  unfold johnsonCurrentPSD responsivityBare currentTempSlope loopGain
+  rcases eq_or_ne m.V 0 with hV | hV
+  · simp [hV]
+  rcases eq_or_ne m.dRdT 0 with hd | hd
+  · simp [hd]
+  field_simp
 
-**Hypotheses are minimal.** Only `1 + ℒ ≠ 0` is carried — a `G ≠ 0` binder was dropped along with
-the one in `responsivity_etf_correction`, since at `G = 0` both NEPs collapse to Lean's
-total-division `0` and the identity holds as a junk coincidence
-(`Electrothermal.ETFModel.responsivity_of_G_eq_zero`).
+/-- **The load-resistor Johnson NEP in closed form:**
+`NEP_L² = 4·k_B·T_L·R_L·I₀²·(1−ℒ)²/ℒ²`, `I₀ = V/R`. -/
+theorem loadJohnsonNEP_sq_eq (m : ETFModel) {kB T_L R_L : ℝ} (hR : m.R ≠ 0) (hG : m.G ≠ 0)
+    (hL : 1 + m.loopGain ≠ 0) (hnnL : 0 ≤ m.loadJohnsonCurrentPSD kB T_L R_L) :
+    m.loadJohnsonNEP kB T_L R_L ^ 2
+      = 4 * kB * T_L * R_L * (m.V / m.R) ^ 2 * (1 - m.loopGain) ^ 2 / m.loopGain ^ 2 := by
+  have hresp : m.responsivityETF = -(m.V * m.dRdT) / (m.R ^ 2 * m.G * (1 + m.loopGain)) := by
+    unfold responsivityETF currentTempSlope effectiveConductance
+    field_simp
+  unfold loadJohnsonNEP nepOfPSD
+  rw [div_pow, mul_pow, Real.sq_sqrt hnnL, sq_abs, sq_abs, hresp]
+  unfold loadJohnsonCurrentPSD loadJohnsonTransfer
+  rcases eq_or_ne m.V 0 with hV | hV
+  · simp [hV]
+  rcases eq_or_ne m.dRdT 0 with hd | hd
+  · simp [hd, loopGain]
+  generalize hℓ : m.loopGain = ℓ at *
+  have hℒ : ℓ = m.V ^ 2 * m.dRdT / (m.R ^ 2 * m.G) := by rw [← hℓ]; rfl
+  have hℓ0 : ℓ ≠ 0 := by rw [hℒ]; positivity
+  have hVd : m.V * m.dRdT = ℓ * (m.R ^ 2 * m.G) / m.V := by rw [hℒ]; field_simp
+  rw [hVd]
+  field_simp
 
-Consumes `responsivity_etf_correction`, so this is a computation across the wave boundary. -/
-theorem johnsonNEP_eq_abs_one_sub_loopGain_mul_naive (m : ETFModel) (kB T : ℝ)
+/-- **Strong feedback removes the sensor's own Johnson noise.** As `dR/dT → ∞` at fixed `C, G, R, V`
+(so `ℒ → ∞`), the input-referred own-noise power density tends to `0`. -/
+theorem johnsonNEP_sq_tendsto_zero (m : ETFModel) {kB T : ℝ} (hkB : 0 < kB) (hT : 0 < T)
+    (hR : 0 < m.R) (hG : 0 < m.G) (hV : m.V ≠ 0) :
+    Filter.Tendsto (fun d => ({m with dRdT := d} : ETFModel).johnsonNEP kB T ^ 2)
+      Filter.atTop (nhds 0) := by
+  have hc : 0 < m.V ^ 2 / (m.R ^ 2 * m.G) := by positivity
+  have hℓ : ∀ d, ({m with dRdT := d} : ETFModel).loopGain
+      = m.V ^ 2 / (m.R ^ 2 * m.G) * d := fun d => by
+    unfold loopGain; ring
+  have hlim : Filter.Tendsto (fun d : ℝ => 4 * kB * T * (m.V ^ 2 / m.R)
+      / (m.V ^ 2 / (m.R ^ 2 * m.G) * d) ^ 2) Filter.atTop (nhds 0) :=
+    ((Filter.tendsto_pow_atTop two_ne_zero).comp
+      (Filter.tendsto_id.const_mul_atTop hc)).const_div_atTop _
+  refine hlim.congr' ?_
+  filter_upwards [Filter.eventually_gt_atTop 0] with d hd
+  have hpos : 0 < m.V ^ 2 / (m.R ^ 2 * m.G) * d := mul_pos hc hd
+  rw [johnsonNEP_sq_eq ({m with dRdT := d} : ETFModel) hR.ne' hG.ne'
+    (by rw [hℓ]; linarith) (by unfold johnsonCurrentPSD; positivity), hℓ]
+
+/-- **Strong feedback does not remove a load resistor's Johnson noise.** In the same limit the
+input-referred load density tends to `4·k_B·T_L·R_L·I₀²`, the load's own Johnson density at the
+bias current, which no loop gain reduces. -/
+theorem loadJohnsonNEP_sq_tendsto (m : ETFModel) {kB T_L R_L : ℝ} (hkB : 0 < kB) (hT : 0 < T_L)
+    (hRL : 0 ≤ R_L) (hR : 0 < m.R) (hG : 0 < m.G) (hV : m.V ≠ 0) :
+    Filter.Tendsto (fun d => ({m with dRdT := d} : ETFModel).loadJohnsonNEP kB T_L R_L ^ 2)
+      Filter.atTop (nhds (4 * kB * T_L * R_L * (m.V / m.R) ^ 2)) := by
+  have hc : 0 < m.V ^ 2 / (m.R ^ 2 * m.G) := by positivity
+  have hℓ : ∀ d, ({m with dRdT := d} : ETFModel).loopGain
+      = m.V ^ 2 / (m.R ^ 2 * m.G) * d := fun d => by
+    unfold loopGain; ring
+  have hinv : Filter.Tendsto (fun d : ℝ => (m.V ^ 2 / (m.R ^ 2 * m.G) * d)⁻¹)
+      Filter.atTop (nhds 0) :=
+    tendsto_inv_atTop_zero.comp (Filter.tendsto_id.const_mul_atTop hc)
+  have hlim := ((hinv.sub_const 1).pow 2).const_mul (4 * kB * T_L * R_L * (m.V / m.R) ^ 2)
+  rw [show 4 * kB * T_L * R_L * (m.V / m.R) ^ 2 * (0 - 1) ^ 2
+    = 4 * kB * T_L * R_L * (m.V / m.R) ^ 2 by ring] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [Filter.eventually_gt_atTop 0] with d hd
+  have hpos : 0 < m.V ^ 2 / (m.R ^ 2 * m.G) * d := mul_pos hc hd
+  rw [loadJohnsonNEP_sq_eq ({m with dRdT := d} : ETFModel) hR.ne' hG.ne'
+    (by rw [hℓ]; linarith) (by unfold loadJohnsonCurrentPSD; positivity), hℓ]
+  generalize m.V ^ 2 / (m.R ^ 2 * m.G) * d = ℓ at hpos ⊢
+  field_simp
+
+/-- **The two load-resistor budgets differ by exactly the factor `|1 − ℒ|`.**
+
+    NEP_L = |1 − ℒ| · NEP_L^naive
+
+An equality, not a direction: `loadJohnsonNEPNaive_lt_loadJohnsonNEP_iff` pins the direction. The
+bare responsivity overstates the signal current by `1 + ℒ`, while the load's noise current is
+rescaled by `(1−ℒ)/(1+ℒ)`; the `1 + ℒ` cancels and `|1 − ℒ|` survives.
+
+**This factor belongs to noise sources off the thermal island.** The sensor's own Johnson noise
+has no such factor (`johnsonNEP_eq_naive`).
+
+A noise density is non-negative, so the absolute value is the right object here, but the factor
+carries no stability information
+(`loadJohnsonNEP_correction_magnitude_loses_stability_information`). -/
+theorem loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive (m : ETFModel) (kB T_L R_L : ℝ)
     (hL : 1 + m.loopGain ≠ 0) :
-    m.johnsonNEP kB T = |1 - m.loopGain| * m.johnsonNEPNaive kB T := by
-  unfold johnsonNEP johnsonNEPNaive johnsonTransfer
+    m.loadJohnsonNEP kB T_L R_L = |1 - m.loopGain| * m.loadJohnsonNEPNaive kB T_L R_L := by
+  unfold loadJohnsonNEP loadJohnsonNEPNaive loadJohnsonTransfer
   rw [responsivity_etf_correction m hL, abs_mul, abs_div]
   have hL' : |1 + m.loopGain| ≠ 0 := abs_ne_zero.mpr hL
   field_simp
 
-/-- **The direction of the Johnson-budget error, pinned — and its exact boundary.**
+/-- **The direction of the load-budget error, and its exact boundary.**
 
-The naive budget is strictly below the true one **iff** `|1 − ℒ| > 1`:
+    NEP_L^naive < NEP_L   ↔   1 < |1 − ℒ|,
 
-    NEP_J^naive < NEP_J   ↔   1 < |1 − ℒ|.
-
-This is the Wave-3 analogue of Wave 2's `nep_bare_lt_nep_etf_of_loopGain_pos`, and it is stated as
-a biconditional rather than a one-way implication because the boundary is the falsifiable content:
-`|1 − ℒ| > 1` cuts the bias line into `ℒ < 0` and `ℒ > 2` (understated) versus `0 ≤ ℒ ≤ 2`
-(overstated, or exact at `ℒ ∈ {0, 2}`). A budget on the `0 < ℒ < 2` branch that "corrects" its
-Johnson channel upward has moved *away* from the truth.
-
-The positivity hypothesis is on the naive budget itself rather than on its ingredients, because
-that is precisely what the ordering needs and it keeps the statement free of `R`/`G`/`kB`/`T` sign
-bookkeeping. -/
-theorem johnsonNEPNaive_lt_johnsonNEP_iff (m : ETFModel) (kB T : ℝ)
-    (hL : 1 + m.loopGain ≠ 0) (hpos : 0 < m.johnsonNEPNaive kB T) :
-    m.johnsonNEPNaive kB T < m.johnsonNEP kB T ↔ 1 < |1 - m.loopGain| := by
-  rw [johnsonNEP_eq_abs_one_sub_loopGain_mul_naive m kB T hL]
+i.e. the naive load budget is too low for `ℒ < 0` and `ℒ > 2`, and not too low for `0 ≤ ℒ ≤ 2`. -/
+theorem loadJohnsonNEPNaive_lt_loadJohnsonNEP_iff (m : ETFModel) (kB T_L R_L : ℝ)
+    (hL : 1 + m.loopGain ≠ 0) (hpos : 0 < m.loadJohnsonNEPNaive kB T_L R_L) :
+    m.loadJohnsonNEPNaive kB T_L R_L < m.loadJohnsonNEP kB T_L R_L
+      ↔ 1 < |1 - m.loopGain| := by
+  rw [loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive m kB T_L R_L hL]
   exact lt_mul_iff_one_lt_left hpos
 
-/-- **At `ℒ = 1` the naive Johnson budget OVERSTATES — the falsifier for the old name.**
+/-- **At `ℒ = 1` a load resistor's noise is nulled and the sensor's own is not.**
 
-At the bias point `C = G = R = V = dR/dT = 1` the loop gain is exactly `1`, so the electrothermal
-transfer `(1 − ℒ)/(1 + ℒ)` vanishes and the true Johnson NEP is `0`, while the naive budget reads
-`2` (at `kB = T = 1`). So the naive budget is not merely a factor low — on this branch it is
-**high**, and the theorem above cannot be read as an "understates" claim.
-
-This is the concrete counterexample behind the 2026-07-29 rename of
-`johnsonNEP_eq_abs_one_sub_loopGain_mul_naive`. -/
-theorem johnsonNEP_naive_overstates_at_unit_loopGain :
+At `C = G = R = V = dR/dT = 1` with a unit load at unit temperature (`k_B = 1`), the load channel's
+input-referred NEP is `0` while its naive value is `2`; the sensor's own NEP is `2`. So the null at
+unit loop gain is a property of the load channel alone, and a budget that gives the sensor the
+load's transfer factor reports a noiseless resistor. -/
+theorem loadJohnsonNEP_null_at_unit_loopGain :
     (⟨1, 1, 1, 1, 1⟩ : ETFModel).loopGain = 1 ∧
-      (⟨1, 1, 1, 1, 1⟩ : ETFModel).johnsonNEP 1 1 = 0 ∧
-      (⟨1, 1, 1, 1, 1⟩ : ETFModel).johnsonNEPNaive 1 1 = 2 := by
-  norm_num [ETFModel.loopGain, ETFModel.johnsonNEP, ETFModel.johnsonNEPNaive,
-    ETFModel.johnsonTransfer, ETFModel.johnsonCurrentPSD, ETFModel.responsivityETF,
+      (⟨1, 1, 1, 1, 1⟩ : ETFModel).loadJohnsonNEP 1 1 1 = 0 ∧
+      (⟨1, 1, 1, 1, 1⟩ : ETFModel).loadJohnsonNEPNaive 1 1 1 = 2 ∧
+      (⟨1, 1, 1, 1, 1⟩ : ETFModel).johnsonNEP 1 1 = 2 := by
+  have h4 : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)
+  norm_num [ETFModel.loopGain, ETFModel.johnsonNEP, ETFModel.loadJohnsonNEP,
+    ETFModel.loadJohnsonNEPNaive, ETFModel.ownJohnsonTransfer, ETFModel.loadJohnsonTransfer,
+    ETFModel.johnsonCurrentPSD, ETFModel.loadJohnsonCurrentPSD, ETFModel.responsivityETF,
     ETFModel.responsivityBare, ETFModel.currentTempSlope, ETFModel.effectiveConductance,
-    Detection.nepOfPSD]
+    Detection.nepOfPSD, h4]
 
-/-- Johnson-channel witness on the **relaxing** side, `ℒ = +5`: `1 + ℒ = 6 ≠ 0`, so the Johnson
+/-- Johnson-channel witness on the **relaxing** side, `ℒ = +5`: `1 + ℒ = 6 ≠ 0`, so the load-channel
 correction identity applies, and `|1 − ℒ| = 4`.
 
 Wave 1's published witnesses cannot serve here. The equal-factor condition `|1 − a| = |1 − b|`
@@ -580,29 +795,18 @@ theorem johnsonQuietWitness_loopGain : johnsonQuietWitness.loopGain = 5 := by
 theorem johnsonDivergentWitness_loopGain : johnsonDivergentWitness.loopGain = -3 := by
   unfold ETFModel.loopGain johnsonDivergentWitness; norm_num
 
-/-- **The `|1 − ℒ|` Johnson correction carries NO stability information** — the Wave-3 analogue of
-Wave 2's `responsivity_magnitudeOnly_loses_stability_information`, and the reason the magnitude
-form above must never be read as a certificate.
+/-- **The load channel's `|1 − ℒ|` correction carries NO stability information** — the analogue of
+Wave 2's `responsivity_magnitudeOnly_loses_stability_information`.
 
-Two bias points share the identical correction factor `|1 − ℒ| = 4` while sitting on **opposite
-sides** of Wave 1's dichotomy: `johnsonQuietWitness` (`ℒ = 5`, every perturbation decays) and
-`johnsonDivergentWitness` (`ℒ = −3`, `PerturbationsDecay` fails). So a budget that has applied the
-factor `4` to its Johnson channel has learned nothing about which side it is on, and in particular
-cannot rule out a non-relaxing operating point.
-
-**Both witnesses satisfy `1 + ℒ ≠ 0`, and the theorem says so.** That conjunct is not decoration:
-without it the pair would exhibit the factor at a point where
-`johnsonNEP_eq_abs_one_sub_loopGain_mul_naive` does not apply, and `|1 − ℒ|` there would be the
-value of an expression rather than *the correction factor* — which is exactly the defect this
-statement had until 2026-07-29, when it used `marginalWitness` (`ℒ = −1`, where `1 + ℒ = 0` and
-the correction identity has no content). The pair is in fact **forced**: `|1 − a| = |1 − b|` with
-`a ≠ b` requires `a + b = 2`, so a stable/divergent pair with `b < −1` needs `a > 3`; `(5, −3)` is
-the smallest such pair in integers.
-
-This is not the claim that the magnitude is the *wrong object* for a noise density — it is the
-right object (see `johnsonNEP_eq_abs_one_sub_loopGain_mul_naive`'s docstring). It is the claim
-that the noise correction is **not** a stability screen, so `etf_stable_iff` remains mandatory. -/
-theorem johnsonNEP_correction_magnitude_loses_stability_information :
+Two bias points share the correction factor `|1 − ℒ| = 4` on **opposite sides** of Wave 1's
+dichotomy: `johnsonQuietWitness` (`ℒ = 5`, every perturbation decays) and
+`johnsonDivergentWitness` (`ℒ = −3`, `PerturbationsDecay` fails). Both satisfy `1 + ℒ ≠ 0`, so
+`loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive` applies at each and the shared number is the
+correction factor, not merely the value of an expression. `|1 − a| = |1 − b|` with `a ≠ b` forces
+`a + b = 2`, so a stable/divergent pair with `b < −1` needs `a > 3`; `(5, −3)` is the smallest in
+integers. Correcting a load budget is not certifying an operating point: `etf_stable_iff` remains
+mandatory. -/
+theorem loadJohnsonNEP_correction_magnitude_loses_stability_information :
     (1 + johnsonQuietWitness.loopGain ≠ 0 ∧ 1 + johnsonDivergentWitness.loopGain ≠ 0) ∧
       |1 - johnsonQuietWitness.loopGain| = |1 - johnsonDivergentWitness.loopGain| ∧
       johnsonQuietWitness.PerturbationsDecay ∧ ¬ johnsonDivergentWitness.PerturbationsDecay := by
@@ -618,24 +822,22 @@ theorem johnsonNEP_correction_magnitude_loses_stability_information :
       (by norm_num [johnsonDivergentWitness]), johnsonDivergentWitness_loopGain]
     norm_num
 
-/-- **The Johnson budget error at the published bias point, as a rational number.** At Wave 1's
-`speedupWitness` (`ℒ = 3`) the ETF-unaware Johnson budget is low by exactly a factor of **2** — not
-the factor `4` a responsivity-only correction would predict, because the noise source's own
-thermal feedback cancels one power of `(1+ℒ)`.
-
-Backs the numeric claim in `johnsonNEP_eq_abs_one_sub_loopGain_mul_naive`'s docstring with a
-theorem, in the same style as Wave 2's `speedupWitness_nep_quarter`; falsifiable by arithmetic,
-with no floating point anywhere. -/
-theorem speedupWitness_johnsonNEP_double (kB T : ℝ) :
-    speedupWitness.johnsonNEP kB T = 2 * speedupWitness.johnsonNEPNaive kB T := by
-  rw [johnsonNEP_eq_abs_one_sub_loopGain_mul_naive speedupWitness kB T
+/-- **The load-budget error at the published bias point, as a rational number.** At Wave 1's
+`speedupWitness` (`ℒ = 3`) the naive load-resistor budget is low by exactly a factor of **2**, for
+every load resistance and temperature. The sensor's own Johnson budget there is exact
+(`johnsonNEP_eq_naive`). -/
+theorem speedupWitness_loadJohnsonNEP_double (kB T_L R_L : ℝ) :
+    speedupWitness.loadJohnsonNEP kB T_L R_L
+      = 2 * speedupWitness.loadJohnsonNEPNaive kB T_L R_L := by
+  rw [loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive speedupWitness kB T_L R_L
     (by rw [speedupWitness_loopGain]; norm_num), speedupWitness_loopGain]
   norm_num
 
 /-! ## Quadrature composition — 6EB's algebra, consumed -/
 
 /-- **The two-channel bolometer NEP family**, indexed so it plugs directly into 6EB's
-`nep_quadrature_two`: channel `0` is phonon, channel `1` is Johnson. -/
+`nep_quadrature_two`: channel `0` is phonon, channel `1` is the sensor's own Johnson
+noise. A series load resistor is a third channel, `bolometerLoadNEP`. -/
 noncomputable def bolometerNEP (m : ETFModel) (kB T : ℝ) : Fin 2 → ℝ
   | 0 => m.phononNEP kB T
   | 1 => m.johnsonNEP kB T
@@ -675,7 +877,7 @@ theorem bolometer_nep_floor (m : ETFModel) {kB T Tw : ℝ} {Vtot : (ℝ → ℝ)
 
 /-- **The Johnson NEP is the spectral NEP of the input-referred Johnson PSD.**
 
-    NEP_J = √( S_I · |(1−ℒ)/(1+ℒ)|² / R_etf² )
+    NEP_J = √( S_I · |1/(1+ℒ)|² / R_etf² )
 
 i.e. referring the Johnson *current* PSD to the input plane through the transfer factor and the
 ETF responsivity, and then taking 6EB's `nepOfPSD`, gives exactly `johnsonNEP`. Needs
@@ -684,7 +886,7 @@ the screen below be phrased on **NEPs** in 6EB's own functional rather than on t
 theorem johnsonNEP_eq_nepOfPSD (m : ETFModel) {kB T : ℝ}
     (hnnJ : 0 ≤ m.johnsonCurrentPSD kB T) :
     m.johnsonNEP kB T
-      = nepOfPSD (m.johnsonCurrentPSD kB T * m.johnsonTransfer ^ 2
+      = nepOfPSD (m.johnsonCurrentPSD kB T * m.ownJohnsonTransfer ^ 2
           / m.responsivityETF ^ 2) := by
   unfold johnsonNEP nepOfPSD
   rw [Real.sqrt_div (by positivity), Real.sqrt_mul hnnJ, Real.sqrt_sq_eq_abs,
@@ -717,7 +919,7 @@ both sides are false and the equivalence still holds. -/
 theorem phononLimited_iff_psd_lt (m : ETFModel) {kB T : ℝ}
     (hnnJ : 0 ≤ m.johnsonCurrentPSD kB T) :
     m.johnsonNEP kB T < m.phononNEP kB T
-      ↔ m.johnsonCurrentPSD kB T * m.johnsonTransfer ^ 2 / m.responsivityETF ^ 2
+      ↔ m.johnsonCurrentPSD kB T * m.ownJohnsonTransfer ^ 2 / m.responsivityETF ^ 2
           < m.phononPSD kB T := by
   rw [m.johnsonNEP_eq_nepOfPSD hnnJ]
   unfold phononNEP nepOfPSD
@@ -726,8 +928,8 @@ theorem phononLimited_iff_psd_lt (m : ETFModel) {kB T : ℝ}
 /-- **The phonon-limited regime is INHABITED** — a concrete bias point at which the screen fires.
 
 Wave 1's published `speedupWitness` (`C=G=R=V=1`, `dR/dT=3`, hence `ℒ = 3`, `R_etf = −3/4`,
-`johnsonTransfer = −1/2`) at `k_B = T = 1`: the input-referred Johnson PSD is
-`4·(1/4)/(9/16) = 16/9`, comfortably under the phonon PSD `4`. So the detector is
+`ownJohnsonTransfer = 1/4`) at `k_B = T = 1`: the input-referred Johnson PSD is
+`4·(1/16)/(9/16) = 4/9`, comfortably under the phonon PSD `4`. So the detector is
 phonon-limited — the irreducible thermal-fluctuation channel dominates.
 
 Without a witness the `iff` above would be an empty decision procedure; 6EB's `shotLimited_witness`
@@ -738,7 +940,7 @@ theorem phononLimited_witness :
     speedupWitness.johnsonNEP 1 1 < speedupWitness.phononNEP 1 1 := by
   rw [speedupWitness.phononLimited_iff_psd_lt (by
     unfold johnsonCurrentPSD speedupWitness; norm_num)]
-  unfold johnsonCurrentPSD johnsonTransfer phononPSD responsivityETF currentTempSlope
+  unfold johnsonCurrentPSD ownJohnsonTransfer phononPSD responsivityETF currentTempSlope
     effectiveConductance loopGain speedupWitness
   norm_num
 
@@ -906,6 +1108,117 @@ theorem phonon_only_error_floor (m : ETFModel) {kB T Tw : ℝ} {Vtot : (ℝ → 
     simpa [Fin.sum_univ_two, bolometerNEP] using this
   exact m.phonon_floor_of_psd_ge hkB hT hG hwhite
     (by nlinarith [sq_nonneg (m.johnsonNEP kB T)]) hTw hadm hs hσ hμle hμ hσV
+
+/-! ## A series load resistor as a third channel -/
+
+/-- **The three-channel NEP family**: phonon, the sensor's own Johnson noise, and the Johnson noise
+of a series load of resistance `R_L` at temperature `T_L`. -/
+noncomputable def bolometerLoadNEP (m : ETFModel) (kB T T_L R_L : ℝ) : Fin 3 → ℝ
+  | 0 => m.phononNEP kB T
+  | 1 => m.johnsonNEP kB T
+  | 2 => m.loadJohnsonNEP kB T_L R_L
+
+/-- **The composed error floor with a noisy load.** The two-channel floor `bolometer_error_floor`
+with the load's `NEP_L²` added to the noise power. The three channels are uncorrelated by
+hypothesis and each is white at its own input-referred density. -/
+theorem bolometer_load_error_floor (m : ETFModel) {kB T T_L R_L Tw : ℝ} {Vtot : (ℝ → ℝ) → ℝ}
+    {V : Fin 3 → (ℝ → ℝ) → ℝ}
+    {s hf : ℝ → ℝ} {μ₀ μ₁ σ t : ℝ}
+    (hkB : 0 < kB) (hT : 0 < T) (hG : 0 < m.G)
+    (hindep : IsUncorrelatedAt Finset.univ Vtot V)
+    (hphonon : IsThermalFluctuationLimited (V 0) m kB T Tw)
+    (hjohnson : IsWhiteFilteredVariance (V 1) (m.johnsonNEP kB T ^ 2) Tw)
+    (hload : IsWhiteFilteredVariance (V 2) (m.loadJohnsonNEP kB T_L R_L ^ 2) Tw)
+    (hTw : 0 ≤ Tw)
+    (hadm : IsAdmissibleFilter Tw s hf)
+    (hs : IntervalIntegrable (fun x => s x ^ 2) volume 0 Tw)
+    (hσ : 0 < σ) (hμle : μ₀ ≤ μ₁)
+    (hμ : μ₁ - μ₀ = ∫ x in (0:ℝ)..Tw, hf x * s x) (hσV : σ = Real.sqrt (Vtot hf)) :
+    gaussianQ (matchedBudget (m.phononNEP kB T ^ 2 + m.johnsonNEP kB T ^ 2
+        + m.loadJohnsonNEP kB T_L R_L ^ 2) Tw s / 2)
+      ≤ avgAssignmentError (thrErr0 μ₀ σ t) (thrErr1 μ₁ σ t) := by
+  have hch : ∀ i, IsWhiteFilteredVariance (V i) (m.bolometerLoadNEP kB T T_L R_L i ^ 2) Tw := by
+    intro i
+    match i with
+    | 0 => exact isWhite_of_thermalFluctuationLimited hphonon (m.phononPSD_pos hkB hT hG).le
+    | 1 => exact hjohnson
+    | 2 => exact hload
+  have hwhite : IsWhiteFilteredVariance Vtot (m.phononNEP kB T ^ 2 + m.johnsonNEP kB T ^ 2
+      + m.loadJohnsonNEP kB T_L R_L ^ 2) Tw := by
+    have := nep_quadrature_add hindep (fun i _ => hch i)
+    simpa [Fin.sum_univ_three, bolometerLoadNEP] using this
+  exact error_floor_from_budget hwhite
+    (add_pos_of_pos_of_nonneg (m.bolometer_psd_pos hkB hT hG) (sq_nonneg _))
+    hTw hadm hs hσ hμle hμ hσV
+
+/-! ## What the wrong transfer factor does to the floor -/
+
+/-- The Gaussian floor is strictly monotone in the noise PSD, given a signal-carrying template. -/
+theorem gaussianQ_matchedBudget_lt_iff {S S' Tw : ℝ} {s : ℝ → ℝ} (hS : 0 < S) (hS' : 0 < S')
+    (hE : 0 < ∫ x in (0:ℝ)..Tw, s x ^ 2) :
+    gaussianQ (matchedBudget S Tw s / 2) < gaussianQ (matchedBudget S' Tw s / 2) ↔ S < S' := by
+  have key : ∀ {a b : ℝ}, 0 < a → a < b →
+      gaussianQ (matchedBudget a Tw s / 2) < gaussianQ (matchedBudget b Tw s / 2) := by
+    intro a b ha hab
+    refine gaussianQ_strictAnti ?_
+    have : matchedBudget b Tw s < matchedBudget a Tw s := by
+      have hb : 0 < b := ha.trans hab
+      unfold matchedBudget
+      refine Real.sqrt_lt_sqrt (by positivity) ?_
+      gcongr
+    linarith
+  refine ⟨fun h => ?_, key hS⟩
+  by_contra hle
+  rcases (not_lt.mp hle).lt_or_eq with h' | h'
+  · exact absurd h (key hS' h').le.not_gt
+  · rw [h'] at h; exact lt_irrefl _ h
+
+/-- **Giving the sensor the load's transfer factor puts the floor too HIGH iff `ℒ < 0` or `ℒ > 2`.**
+
+The left side is the two-channel floor with the sensor's own Johnson noise. The right side is the
+same floor with that noise scaled by `|1 − ℒ|`, which is what the load factor `(1−ℒ)/(1+ℒ)` yields
+when applied to the sensor's own source. A floor stated too high is an overclaim: it declares
+impossible a detector that is not. -/
+theorem loadTransfer_misassigned_floor_gt_iff (m : ETFModel) {kB T Tw : ℝ} {s : ℝ → ℝ}
+    (hkB : 0 < kB) (hT : 0 < T) (hG : 0 < m.G) (hJ : 0 < m.johnsonNEP kB T)
+    (hE : 0 < ∫ x in (0:ℝ)..Tw, s x ^ 2) :
+    gaussianQ (matchedBudget (m.phononNEP kB T ^ 2 + m.johnsonNEP kB T ^ 2) Tw s / 2)
+        < gaussianQ (matchedBudget (m.phononNEP kB T ^ 2
+            + (|1 - m.loopGain| * m.johnsonNEP kB T) ^ 2) Tw s / 2)
+      ↔ m.loopGain < 0 ∨ 2 < m.loopGain := by
+  have hph : 0 < m.phononNEP kB T ^ 2 := by
+    rw [m.phononNEP_sq (m.phononPSD_pos hkB hT hG).le]
+    exact m.phononPSD_pos hkB hT hG
+  have hJ2 : 0 < m.johnsonNEP kB T ^ 2 := by positivity
+  rw [gaussianQ_matchedBudget_lt_iff (by positivity) (by positivity) hE, add_lt_add_iff_left,
+    mul_pow, sq_abs, lt_mul_iff_one_lt_left hJ2]
+  constructor
+  · intro h
+    by_contra hc
+    push Not at hc
+    nlinarith [mul_nonneg hc.1 (sub_nonneg.mpr hc.2)]
+  · rintro (h | h) <;> nlinarith
+
+/-- **…and too LOW iff `0 < ℒ < 2`**, with the largest error at `ℒ = 1`, where the misassigned
+Johnson term vanishes. -/
+theorem loadTransfer_misassigned_floor_lt_iff (m : ETFModel) {kB T Tw : ℝ} {s : ℝ → ℝ}
+    (hkB : 0 < kB) (hT : 0 < T) (hG : 0 < m.G) (hJ : 0 < m.johnsonNEP kB T)
+    (hE : 0 < ∫ x in (0:ℝ)..Tw, s x ^ 2) :
+    gaussianQ (matchedBudget (m.phononNEP kB T ^ 2
+            + (|1 - m.loopGain| * m.johnsonNEP kB T) ^ 2) Tw s / 2)
+        < gaussianQ (matchedBudget (m.phononNEP kB T ^ 2 + m.johnsonNEP kB T ^ 2) Tw s / 2)
+      ↔ 0 < m.loopGain ∧ m.loopGain < 2 := by
+  have hph : 0 < m.phononNEP kB T ^ 2 := by
+    rw [m.phononNEP_sq (m.phononPSD_pos hkB hT hG).le]
+    exact m.phononPSD_pos hkB hT hG
+  have hJ2 : 0 < m.johnsonNEP kB T ^ 2 := by positivity
+  rw [gaussianQ_matchedBudget_lt_iff (by positivity) (by positivity) hE, add_lt_add_iff_left,
+    mul_pow, sq_abs, mul_lt_iff_lt_one_left hJ2]
+  constructor
+  · intro h
+    constructor <;> nlinarith [sq_nonneg (m.loopGain), sq_nonneg (m.loopGain - 2)]
+  · rintro ⟨h0, h2⟩
+    nlinarith [mul_pos h0 (sub_pos.mpr h2)]
 
 end ETFModel
 

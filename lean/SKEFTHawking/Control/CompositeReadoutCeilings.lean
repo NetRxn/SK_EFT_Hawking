@@ -289,7 +289,8 @@ open MeasureTheory in
 so every link of the chain — detector NEP → filter → Gaussian error → fidelity — is actually
 traversed. What distinguishes it from the 6EB ceiling is that the noise budget is the bolometer's
 own phonon ⊕ Johnson quadrature sum rather than a free parameter, and `m` is genuinely load-bearing
-(it supplies `G`, `phononNEP`, `johnsonNEP`). -/
+(it supplies `G`, `phononNEP`, `johnsonNEP`). The Johnson term is the sensor's own resistance only;
+`detector_chain_load_ceiling` adds a noisy series load. -/
 theorem detector_chain_ceiling (m : Electrothermal.ETFModel) {kB T Tw : ℝ}
     {Vtot : (ℝ → ℝ) → ℝ} {V : Fin 2 → (ℝ → ℝ) → ℝ} {s hf : ℝ → ℝ} {μ₀ μ₁ σ t : ℝ}
     (hkB : 0 < kB) (hT : 0 < T) (hG : 0 < m.G)
@@ -305,6 +306,28 @@ theorem detector_chain_ceiling (m : Electrothermal.ETFModel) {kB T Tw : ℝ}
         (Detection.matchedBudget (m.phononNEP kB T ^ 2 + m.johnsonNEP kB T ^ 2) Tw s / 2) :=
   assignmentFidelity_le_of_floor
     (m.bolometer_error_floor hkB hT hG hindep hphonon hjohnson hTw hadm hs hσ hμle hμ hσV)
+
+open MeasureTheory in
+/-- **Detector-chain ceiling with a noisy series load.** `detector_chain_ceiling` with the Johnson
+noise of a load of resistance `R_L` at temperature `T_L` as a third uncorrelated channel. Derived by
+calling `Electrothermal.ETFModel.bolometer_load_error_floor`. -/
+theorem detector_chain_load_ceiling (m : Electrothermal.ETFModel) {kB T T_L R_L Tw : ℝ}
+    {Vtot : (ℝ → ℝ) → ℝ} {V : Fin 3 → (ℝ → ℝ) → ℝ} {s hf : ℝ → ℝ} {μ₀ μ₁ σ t : ℝ}
+    (hkB : 0 < kB) (hT : 0 < T) (hG : 0 < m.G)
+    (hindep : Detection.IsUncorrelatedAt Finset.univ Vtot V)
+    (hphonon : Electrothermal.ETFModel.IsThermalFluctuationLimited (V 0) m kB T Tw)
+    (hjohnson : Detection.IsWhiteFilteredVariance (V 1) (m.johnsonNEP kB T ^ 2) Tw)
+    (hload : Detection.IsWhiteFilteredVariance (V 2) (m.loadJohnsonNEP kB T_L R_L ^ 2) Tw)
+    (hTw : 0 ≤ Tw) (hadm : Detection.IsAdmissibleFilter Tw s hf)
+    (hs : IntervalIntegrable (fun x => s x ^ 2) volume 0 Tw)
+    (hσ : 0 < σ) (hμle : μ₀ ≤ μ₁)
+    (hμ : μ₁ - μ₀ = ∫ x in (0:ℝ)..Tw, hf x * s x) (hσV : σ = Real.sqrt (Vtot hf)) :
+    assignmentFidelity (Detection.thrErr0 μ₀ σ t) (Detection.thrErr1 μ₁ σ t)
+      ≤ 1 - Detection.gaussianQ
+        (Detection.matchedBudget (m.phononNEP kB T ^ 2 + m.johnsonNEP kB T ^ 2
+          + m.loadJohnsonNEP kB T_L R_L ^ 2) Tw s / 2) :=
+  assignmentFidelity_le_of_floor
+    (m.bolometer_load_error_floor hkB hT hG hindep hphonon hjohnson hload hTw hadm hs hσ hμle hμ hσV)
 
 /-! ## 3.5 End-to-end: TWO NAMED mechanism floors on ONE attributed readout
 
