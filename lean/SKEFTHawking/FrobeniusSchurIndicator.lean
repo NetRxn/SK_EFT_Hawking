@@ -8,8 +8,14 @@ Frobenius-Schur indicator. In a modular category with self-dual simple objects i
 values `1` and `-1`. `SelfDualModularData` does not include that condition.
 
 For the Ising `S` matrix with middle twist `exp(2πi c/8)` the condition is restrictive: it holds
-exactly when `c` is half an odd integer (`isingAny_indicator_iff`). It is `1` at
-the Ising twist (`c = 1/2`) and `-1` at the SU(2)_2 twist (`c = 3/2`). The statement that these values are realized by categories is not proved here.
+exactly when `c` is half an odd integer (`isingAny_indicator_iff`). The
+indicator of the middle label is `1` at `c = 1/2` (Ising) and `-1` at `c = 3/2` (SU(2)_2). That each
+of these twists is realized by a modular category is not proved here; see Drinfeld, Gelaki, Nikshych
+and Ostrik, arXiv:0906.0620, Appendix B. The restriction on the twist is known: Rowell, Stong and
+Wang, arXiv:0712.1377, Example 2.2.
+
+`ising_twists_forced` shows that the family is complete: with this `S`, the modular relation fixes
+the third twist to `-1` and the middle twist to the phase.
 -/
 
 open Finset
@@ -17,9 +23,35 @@ open scoped Real
 
 namespace SKEFTHawking
 
-/-- Bantay's formula for the second Frobenius-Schur indicator of the label `m`. -/
+/-- Bantay's formula for the second Frobenius-Schur indicator of the label `m`, with `S` normalized
+by `S Sᵀ = 1`. -/
 noncomputable def SelfDualModularData.fsIndicator (D : SelfDualModularData) (m : Fin D.n) : ℂ :=
   ∑ i, ∑ j, (D.N i j m : ℂ) * D.S D.vac i * D.S D.vac j * (D.θ i / D.θ j) ^ 2
+
+/-- **The Ising family is complete.** For the Ising `S` matrix, the modular relation with phase `ζ`
+forces the twists `1, ζ, -1`, given that the first is `1` and the middle one is nonzero. -/
+theorem ising_twists_forced (θ : Fin 3 → ℂ) (ζ : ℂ) (h0 : θ 0 = 1) (h1 : θ 1 ≠ 0)
+    (h : ∀ i j, θ i * (∑ l, (S_k2 i l : ℂ) * θ l * (S_k2 l j : ℂ)) * θ j = ζ * (S_k2 i j : ℂ)) :
+    θ = ![1, ζ, -1] := by
+  have h2 : ((√2 : ℝ) : ℂ) ^ 2 = 2 := by
+    rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have e11 := h 1 1
+  have e01 := h 0 1
+  simp [Fin.sum_univ_three, S_k2, h0] at e11 e01
+  have hs : ((√2 : ℝ) : ℂ) ≠ 0 := by intro h'; rw [h'] at h2; norm_num at h2
+  have hy : θ 2 = -1 := by
+    field_simp at e11
+    have : 1 + θ 2 = 0 := by
+      rcases e11 with (h' | h') | h'
+      · exact absurd h' h1
+      · simpa using h'
+      · exact absurd h' h1
+    linear_combination this
+  have hx : θ 1 = ζ := by
+    rw [hy] at e01
+    field_simp at e01
+    linear_combination (1 / 2 : ℂ) * e01
+  ext i; fin_cases i <;> simp [h0, hx, hy]
 
 /-- The same sum for the Ising `S` matrix with an arbitrary nonzero middle twist `x`. -/
 theorem ising_family_indicator (x : ℂ) (hx : x ≠ 0) (m : Fin 3) :
@@ -66,8 +98,8 @@ theorem isingAny_indicator (c : ℚ) (m : Fin 3) :
         (Complex.exp (2 * π * Complex.I * (c : ℂ) / 8) ^ 2)⁻¹) / (√2 : ℝ), 1] m :=
   ising_family_indicator _ (Complex.exp_ne_zero _) m
 
-/-- **The Frobenius-Schur condition cuts the Ising family to eight classes modulo 8.** Every
-indicator of `isingAny c` is `1` or `-1` exactly when `c` is half an odd integer. -/
+/-- **The Frobenius-Schur condition on the Ising family.** Every indicator of `isingAny c` is `1` or
+`-1` exactly when `c` is half an odd integer, which is eight values of `c` modulo 8. -/
 theorem isingAny_indicator_iff (c : ℚ) :
     (∀ m : Fin 3, (isingAny c).fsIndicator m = 1 ∨ (isingAny c).fsIndicator m = -1) ↔
       ∃ n : ℤ, c = (2 * n + 1) / 2 := by
