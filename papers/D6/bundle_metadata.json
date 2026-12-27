@@ -168,12 +168,12 @@
     },
     {
       "name": "SKEFTHawking.FaultTolerance.AGP.steanePublishedThreshold_gt",
-      "claims": "ABSTRACT + Sec. 5: 1/36511 > 2.73e-5",
+      "claims": "ABSTRACT + Sec. 5: the threshold of the published recursion is above 2.73e-5",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FaultTolerance.AGP.steanePublishedThreshold_lt",
-      "claims": "Sec. 5: 1/36511 < 2.739e-5",
+      "claims": "Sec. 5: the threshold of the published recursion is below 2.739e-5",
       "declared": "2026-12-27"
     }
   ],
