@@ -1,4 +1,5 @@
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveReadoutRobustness
+import SKEFTHawking.StoppingRetainedClockRobustness
 
 /-!
 # Binary readout of two branch families
@@ -15,6 +16,10 @@ When the branch differences of a second pair are a nonnegative multiple `c` of t
 first, the least error of the second pair is `(1 - c * branchDistance) / 2`. For two
 adaptive trees the branch distance is the output distance. With a single history the error
 is the binary error of one effect and the branch distance is the trace distance.
+
+A rule may also apply an instrument to the final state and decide by a set of its outcomes.
+Its error is that of the effects of the decision sets, so instruments with any number of
+outcomes do not go below the same least error, and instruments with two outcomes attain it.
 -/
 
 noncomputable section
@@ -244,6 +249,83 @@ theorem exists_history_rule_of_variation_eq {A B : H → Matrix ι ι ℂ} (hA :
       historyError A B a = (1 - branchDistance A B) / 2 := by
   obtain ⟨a, ha, h⟩ := (historyError_isLeast hA hB).1
   exact ⟨a, ha, by rw [h, hv]⟩
+
+section Instrument
+variable {o : ℕ}
+
+/-- The effects of a set of outcomes and of its complement sum to the identity. -/
+theorem one_sub_eventEffect (I : FiniteInstrument ι o) (D : Finset (Fin o)) :
+    1 - I.eventEffect D = I.eventEffect Dᶜ := by
+  rw [sub_eq_iff_eq_add', ← I.normalized]
+  exact (Finset.sum_add_sum_compl D _).symm
+
+/-- Equal-prior error of the rule that applies the instrument `I h` to the final state at
+history `h` and decides for `A` when the outcome lies in `D h`. -/
+def instrumentError (A B : H → Matrix ι ι ℂ) (I : H → FiniteInstrument ι o)
+    (D : H → Finset (Fin o)) : ℝ :=
+  ((∑ h, ∑ a ∈ D h, (I h).weight a (B h)) + ∑ h, ∑ a ∈ (D h)ᶜ, (I h).weight a (A h)) / 2
+
+/-- The error of a readout by instruments is the error of the effects of its decision
+sets. -/
+theorem instrumentError_eq_readoutError (A B : H → Matrix ι ι ℂ)
+    (I : H → FiniteInstrument ι o) (D : H → Finset (Fin o)) :
+    instrumentError A B I D = readoutError A B fun h => (I h).eventEffect (D h) := by
+  simp only [instrumentError, readoutError, one_sub_eventEffect,
+    FiniteInstrument.sum_weight_eq_eventEffect, binaryOutcomeProb,
+    Matrix.trace_mul_comm (FiniteInstrument.eventEffect _ _)]
+
+/-- For two branch families no readout by instruments, with any number of outcomes and any
+decision sets, has error below `(1 - branchDistance) / 2`. -/
+theorem instrumentError_ge {A B : H → Matrix ι ι ℂ} (hA : IsBranchFamily A)
+    (hB : IsBranchFamily B) (I : H → FiniteInstrument ι o) (D : H → Finset (Fin o)) :
+    (1 - branchDistance A B) / 2 ≤ instrumentError A B I D := by
+  rw [instrumentError_eq_readoutError]
+  exact readoutError_ge hA hB fun h => (I h).eventEffect_binaryPOVM (D h)
+
+/-- An instrument with two outcomes whose outcome `0` has the effect `E`: its Kraus
+operators are the square roots of `E` and of `1 - E`. -/
+def effectInstrument (E : Matrix ι ι ℂ) (hE : IsBinaryPOVM E) : FiniteInstrument ι 2 where
+  count := 1
+  operators a _ := if a = 0 then psdSqrt hE.1 else psdSqrt hE.2
+  normalized := by
+    simp [Fin.sum_univ_two, (psdSqrt_isHermitian _).eq, psdSqrt_mul_self]
+
+/-- Every effect of a binary measurement is the effect of an outcome of an instrument. -/
+theorem eventEffect_effectInstrument (E : Matrix ι ι ℂ) (hE : IsBinaryPOVM E) :
+    (effectInstrument E hE).eventEffect {0} = E := by
+  have h (k : Fin (effectInstrument E hE).count) :
+      (effectInstrument E hE).operators 0 k = psdSqrt hE.1 := by simp [effectInstrument]
+  have hc : (effectInstrument E hE).count = 1 := rfl
+  simp only [FiniteInstrument.eventEffect, Finset.sum_singleton, h,
+    (psdSqrt_isHermitian _).eq, psdSqrt_mul_self, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, hc, one_nsmul]
+
+/-- For two branch families the least error over all readouts by instruments with two
+outcomes, one of them deciding for the first family, is `(1 - branchDistance) / 2`. By
+`instrumentError_ge` more outcomes do not lower it. -/
+theorem instrumentError_isLeast {A B : H → Matrix ι ι ℂ} (hA : IsBranchFamily A)
+    (hB : IsBranchFamily B) :
+    IsLeast {x : ℝ | ∃ I : H → FiniteInstrument ι 2, instrumentError A B I (fun _ => {0}) = x}
+      ((1 - branchDistance A B) / 2) := by
+  constructor
+  · obtain ⟨F, hF, h⟩ := (readoutError_isLeast hA hB).1
+    refine ⟨fun k => effectInstrument (F k) (hF k), ?_⟩
+    simp only [instrumentError_eq_readoutError, eventEffect_effectInstrument, h]
+  · rintro x ⟨I, rfl⟩
+    exact instrumentError_ge hA hB I _
+
+/-- A readout by instruments whose decision ignores the outcome, deciding for `A` on every
+outcome at the histories in `C` and on none elsewhere, is the rule that reads the history
+alone. -/
+theorem instrumentError_of_history [DecidableEq H] (A B : H → Matrix ι ι ℂ)
+    (I : H → FiniteInstrument ι o) (C : Finset H) :
+    instrumentError A B I (fun h => if h ∈ C then Finset.univ else ∅) =
+      historyError A B fun h => if h ∈ C then 1 else 0 := by
+  rw [instrumentError, historyError]
+  congr 2 <;> refine Finset.sum_congr rfl fun h _ => ?_ <;>
+    by_cases hh : h ∈ C <;> simp [hh, FiniteInstrument.sum_weight]
+
+end Instrument
 
 section Map
 
