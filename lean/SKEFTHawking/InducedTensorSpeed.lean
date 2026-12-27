@@ -30,6 +30,13 @@ follows from those two expressions:
 
 ## Scope
 
+Every coefficient here is the value for the sharp proper-time cutoff. The
+power `(Λ/M)^(2k−2)` and the coefficients belong to regulators that suppress
+momenta above `Λ` exponentially. A regulator with a power-law tail, such as
+Pauli--Villars with the minimal subtraction conditions, gives a correction
+that decays as `(Λ/M)²` for every `k`, and its first-order expansion in
+`1/M^(2k−2)` does not exist.
+
 The heat-kernel coefficients and the moment integrals are inputs, taken from
 the induced-action calculation (Nesterov and Solodukhin, arXiv:1007.1246,
 Eqs. (6.24)–(6.27)). They are not formalized here.
