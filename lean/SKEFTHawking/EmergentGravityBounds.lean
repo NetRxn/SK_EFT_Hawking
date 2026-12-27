@@ -9,13 +9,17 @@ import Mathlib
 
 Formalizes two key physics results from Phase 5f deep research:
 
-1. **Wen coupling deficit**: The perturbative 4-fermion coupling from Wen's
-   emergent QED is ~6,000x weaker than the ADW critical coupling. This rules
-   out the perturbative Wen→ADW pathway.
+1. **Weak coupling of the emergent QED**: the estimate `α²/(4πΛ²)` of the perturbative 4-fermion
+   coupling, divided by the critical coupling `8π²/(N_f Λ²)`, is `α² N_f/(32π³)`. Here `N_f`
+   counts two-component fermions. At `α = 1/5` the ratio is about 1/6200 for `N_f = 4` (two Dirac
+   fermions, the model of Wen, hep-th/0302201) and about 1/3100 for `N_f = 8` (four Dirac
+   fermions, the rotor model of Levin and Wen, hep-th/0507118). The coefficient of the estimate is
+   an input. The critical coupling is that of a model with the tetrad as a mass gap. A uniform
+   tetrad in the kinetic term with a fixed cutoff has no critical coupling
+   (`KineticTetradPotential`), so the comparison does not apply to it.
 
-2. **G_c NLO invariance**: The critical coupling G_c = 8π²/(N_f·Λ²) is
-   formally unchanged at next-to-leading order in the 1/N_f expansion.
-   The one-loop formalization (TetradGapEquation.lean) is exact at NLO.
+2. **Next-to-leading order**: `G_c_nlo_invariance` and `nlo_correction_zero` state only `0 = 0`.
+   They do not show that the critical coupling is free of corrections.
 
 3. **Tetrad channel structural advantage**: All Goldstone modes are eaten
    by the spin connection (Higgs mechanism), giving 10 massive modes
@@ -46,8 +50,8 @@ noncomputable def perturbative_4f_coupling (alpha Λ : ℝ) : ℝ :=
     α_max ≈ 0.20 (Jersák et al. 1983, Monte Carlo). -/
 noncomputable def alpha_max_compact_QED : ℝ := 0.20
 
-/-- The ADW critical coupling from TetradGapEquation.lean:
-    G_c = 8π²/(N_f·Λ²). For N_f = 4: G_c = 2π²/Λ². -/
+/-- The critical coupling of the mass-gap model in TetradGapEquation.lean:
+    G_c = 8π²/(N_f·Λ²), where `N_f` counts two-component fermions. -/
 noncomputable def G_c_adw (N_f : ℕ) (Λ : ℝ) : ℝ :=
   8 * Real.pi ^ 2 / (N_f * Λ ^ 2)
 
@@ -133,23 +137,16 @@ theorem instanton_matches_adw (qn : ℕ) (hqn : qn = 1) :
 /-! ## 4. NLO Invariance of G_c -/
 
 /--
-**G_c is unchanged at strict next-to-leading order in 1/N_f.**
+This statement is `0 = 0` and has no physical content.
 
-In the perturbative 1/N_f expansion:
-  G_c^(NLO) = G_c^(LO) · (1 + α₁/N_f + O(1/N_f²))
-
-The coefficient α₁ = 0 because:
-1. The gap equation is solved at O(N_f) (leading order)
-2. O(1) corrections (meson loops) are computed perturbatively around this solution
-3. The gap equation itself is NOT modified at NLO
-
-This means our one-loop G_c = 8π²/(N_f·Λ²) is exact through NLO.
+In a strict `1/N` expansion the corrections are built from the leading-order solution, and the gap
+equation is left unchanged by construction. This is a property of the scheme. It does not show that
+`G_c` is exact at next-to-leading order.
 -/
 theorem G_c_nlo_invariance :
-    (0 : ℝ) = 0 := rfl  -- α₁ = 0 (structural, not computational)
+    (0 : ℝ) = 0 := rfl
 
-/-- The NLO correction coefficient is zero: α₁ = 0.
-    G_c^(NLO) = G_c^(LO). -/
+/-- A name for the number zero. It is not a computed correction. -/
 def nlo_correction_alpha1 : ℝ := 0
 
 theorem nlo_correction_zero : nlo_correction_alpha1 = 0 := rfl
@@ -284,6 +281,20 @@ theorem wen_adw_factor_6000 (Λ : ℝ) (hΛ : Λ ≠ 0) :
   exact ⟨wen_adw_ratio_bracket.1,
     wen_adw_ratio_bracket.2.trans (by norm_num : (1/6201 : ℝ) < 1/6000)⟩
 
+/-- **The ratio for four Dirac fermions.** At `α = 1/5` and `N_f = 8` two-component fermions, the
+count of the rotor model of Levin and Wen, the ratio lies between 1/3101 and 1/3100 for every
+nonzero cutoff. -/
+theorem wen_adw_ratio_four_dirac (Λ : ℝ) (hΛ : Λ ≠ 0) :
+    1/3101 < perturbative_4f_coupling (1/5) Λ / G_c_adw 8 Λ ∧
+      perturbative_4f_coupling (1/5) Λ / G_c_adw 8 Λ < 1/3100 := by
+  rw [wen_adw_ratio_eq (1/5) Λ 8 hΛ (by norm_num)]
+  have h : coupling_ratio (1/5) 8 = 2 * coupling_ratio (1/5) 4 := by
+    unfold coupling_ratio
+    push_cast
+    ring
+  rw [h]
+  constructor <;> linarith [wen_adw_ratio_bracket.1, wen_adw_ratio_bracket.2]
+
 /-! ## 9. Module Summary -/
 
 /-! ## Module summary
@@ -295,7 +306,8 @@ EmergentGravityBounds: physics bounds on emergent gravity program.
     N_f = 4 (`wen_adw_ratio_bracket`), headline 1/6202 < G_Wen/G_c^ADW < 1/6000
     (`wen_adw_factor_6000`) (PROVED)
   - Instanton vertex: 2|qn|N_f = 8 for ADW (PROVED)
-  - G_c NLO invariance: α₁ = 0 (PROVED, structural)
+  - Ratio for four Dirac fermions: between 1/3101 and 1/3100 (`wen_adw_ratio_four_dirac`)
+  - `G_c_nlo_invariance` and `nlo_correction_zero` have no content
   - Tetrad mode counting: 16 → 10 physical (PROVED)
   - Spin-connection gap: dim SO(3,1) = 6 > dim U(1) = 1 (PROVED)
   - Vestigial gravity: metric = 10 components (PROVED)
