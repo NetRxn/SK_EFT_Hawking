@@ -240,3 +240,4 @@ stale "sorry" and "pseudovalue" docstrings in `VerifiedStatistics`/`VerifiedJack
 
 - The apex list names theorems only. `su2kModular`, `isingAny` and `fibModular` are definitions and were removed from it.
 - `bundle_counts.tex` regenerated after PRs 577 and 581 merged.
+- The three tables are generated from `tables.py`, which checks each closed form against `formulas.py`.

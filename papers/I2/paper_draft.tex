@@ -3,7 +3,6 @@
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{array}
 \usepackage[margin=1in]{geometry}
@@ -221,17 +220,7 @@ above apply to them. Table~\ref{tab:levels} lists the data.
 
 \begin{table}[t]
 \centering
-\begin{tabular}{@{}ccll@{}}
-\toprule
-$k$ & $c$ & Quantum dimensions $d_i=S_{0i}/S_{00}$ & Field of the $d_i$\\
-\midrule
-$1$ & $1$ & $1,\,1$ & $\Q$\\
-$2$ & $3/2$ & $1,\,\sqrt2,\,1$ & $\Q(\sqrt2)$\\
-$3$ & $9/5$ & $1,\,\varphi,\,\varphi,\,1$ & $\Q(\sqrt5)$\\
-$4$ & $2$ & $1,\,\sqrt3,\,2,\,\sqrt3,\,1$ & $\Q(\sqrt3)$\\
-$5$ & $15/7$ & $1,\,c_7,\,c_7^2-1,\,c_7^2-1,\,c_7,\,1$ & $\Q(c_7)$\\
-\bottomrule
-\end{tabular}
+\input{tables/su2k_levels.tex}
 \caption{$\SU(2)_k$ data at the levels with explicit matrices, with
 $\varphi=(1+\sqrt5)/2$ and $c_7=2\cos(\pi/7)$. The central charges are
 \texttt{su2k\_central\_charges}, and the dimensions are the $d$ fields of
@@ -464,20 +453,7 @@ dimensions of Table~\ref{tab:levels}.
 
 \begin{table}[t]
 \centering
-\begin{tabular}{@{}llllc@{}}
-\toprule
-Model & Lean term & Dimensions & Twists & $c$\\
-\midrule
-$\SU(2)_k$, all $k$ & \texttt{su2kModular} & $S_{0i}/S_{00}$ &
-$e^{2\pi i j(j+2)/(4(k+2))}$ & $3k/(k+2)$\\
-$\SU(2)_2$ & \texttt{su2k2Modular} & $1,\sqrt2,1$ &
-$1,\,e^{3\pi i/8},\,-1$ & $3/2$\\
-Ising & \texttt{isingModular} & $1,\sqrt2,1$ &
-$1,\,e^{\pi i/8},\,-1$ & $1/2$\\
-Fibonacci & \texttt{fibModular} & $1,\varphi$ &
-$1,\,e^{4\pi i/5}$ & $14/5$\\
-\bottomrule
-\end{tabular}
+\input{tables/modular_models.tex}
 \caption{Terms of \texttt{SelfDualModularData}. Every row satisfies all
 conditions of Definition~\ref{def:sdmd}, including the full Verlinde table.
 The $\SU(2)_2$ and Ising rows differ only in the twist of the middle object
@@ -593,20 +569,7 @@ proved.
 
 \begin{table}[t]
 \centering
-\begin{tabular}{@{}lccc@{}}
-\toprule
-& $\SU(2)_k$ & Ising & Fibonacci\\
-\midrule
-Simple objects & $k+1$ & $3$ & $2$\\
-All conditions of Definition~\ref{def:sdmd} & every $k$ & yes & yes\\
-Pentagon for $F$ & not included & yes & yes\\
-Hexagon for $R$ & not included & yes & yes\\
-Hexagon for $R^{-1}$ & not included & not stated & yes\\
-$F$ of hexagon proved equal to $F$ of pentagon & not included & no & no\\
-Field used for $F$ in the pentagon & none & $\Q(\sqrt2)$ & $\Q(\sqrt5)$\\
-Field used in the hexagon & none & $\Q(\zeta_{16})$ & $\Q(\zeta_5)$\\
-\bottomrule
-\end{tabular}
+\input{tables/proof_status.tex}
 \caption{What is proved for each model. ``Every $k$'' means that the Lean
 statement quantifies over the level.}
 \label{tab:status}
