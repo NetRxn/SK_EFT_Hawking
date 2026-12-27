@@ -410,7 +410,7 @@ parked there have explicit discharge paths registered below.
 | Topic | File | Status |
 |-------|------|--------|
 | TQFT axioms in Lean 4 | Phase-5f/TQFT axioms in Lean 4.md | **COMPLETE** — partition functions verified |
-| Wen effective coupling | Phase-5f/Wen's rotor model falls short.md | **COMPLETE** — 6000x deficit, instanton bypass |
+| Wen effective coupling | Phase-5f/Wen's rotor model falls short.md | **COMPLETE** — coupling ratio about 1/3,100 in the mass-gap model, instanton route open |
 | Two-loop NJL gap equation | Phase-5f/Two-loop NJL gap equation.md | **COMPLETE** — G_c unchanged at NLO |
 | Braid group + RT invariants | Phase-5f/Braid groups and RT invariants.md | **COMPLETE** — figure-eight computed |
 | Genus-g partition functions | Phase-5f/Genus-g partition functions.md | **COMPLETE** — Ising+Fibonacci verified |

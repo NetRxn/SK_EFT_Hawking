@@ -54,20 +54,20 @@ Phase 5e completed the **categorical** story: fusion → braiding → ribbon →
 **Why:** The central question of the emergent gravity program. Does the effective coupling from Wen's string-net condensation reach the ADW critical coupling G_c?
 
 ### Wave 3 — Wen Effective Coupling — **DEEP RESEARCH COMPLETE (negative result)**
-**Finding:** G_Wen ≈ 0.0006 vs G_c ≈ 4.0 — **~6,000x too weak perturbatively.**
+**Finding:** for four Dirac fermions G_Wen/G_c ≈ 1/3,100, an estimate for the model with the tetrad as a mass gap (issue #598).
 
 - [x] Deep research: perturbative 4-fermion coupling from box diagram
 - [x] Gauged NJL critical line: only ~10% reduction in G_c
 - [x] **Key discovery:** Abelian instantons in monopole backgrounds generate unsuppressed 8-fermion ADW vertices for N_f=4 (Csáki et al. 2024)
 - [x] **True showstopper:** spin-connection gap (U(1) → SO(3,1) has no known path)
 - [x] Volovik vestigial gravity (metric without tetrad) as potential bypass
-- [ ] Formalize the coupling deficit as a Lean theorem (G₄f < G_c by factor ~6000)
+- [x] Formalize the coupling ratio as a Lean theorem (`coupling_deficit`, `wen_adw_factor_6000`, `wen_adw_ratio_four_dirac`)
 - [ ] Document instanton mechanism in Paper 5 discussion
 
 **Impact:** Changes the research program — perturbative Wen→ADW path is closed. Instanton and vestigial gravity paths remain open. Paper 5 needs updated discussion.
 
 ### Wave 4 — Two-Loop Gap Equation — **DEEP RESEARCH COMPLETE (G_c unchanged at NLO)**
-**Finding:** G_c is formally unchanged at strict NLO in 1/N_f expansion (α₁ = 0).
+**Finding:** a strict 1/N expansion leaves the gap equation unchanged by construction. This does not show that G_c is free of corrections (issue #598).
 
 - [x] Deep research: two-loop = one-meson-loop correction (NLO in 1/N_f)
 - [x] Strict perturbative 1/N_f: gap equation NOT modified → G_c unchanged

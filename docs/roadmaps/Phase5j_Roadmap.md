@@ -12,7 +12,7 @@
 
 The Critical Review v3 identifies Volovik's Fermi-point scenario as the "most promising route" to non-Abelian gauge structure from fermionic condensed matter. For |N|=1 (³He-A): U(1) gauge + Weyl fermions (experimentally confirmed). For |N|=2: SU(2) gauge + spin connection co-emerges (Volovik-Zubkov 2014).
 
-The spin-connection co-emergence at |N|=2 is exactly what ADW needs for tetrad gravity. This could bypass the spin-connection gap identified in the Wen coupling analysis (Phase 5f: G_Wen is 6000x too weak, but the spin-connection gap is the true showstopper).
+The spin-connection co-emergence at |N|=2 is exactly what ADW needs for tetrad gravity. This could bypass the spin-connection gap identified in the Wen coupling analysis (Phase 5f: G_Wen is about 1/3,100 of G_c in the mass-gap model, and the spin-connection gap is a separate obstacle).
 
 **Deep research COMPLETE:** `Lit-Search/Phase-5j/Volovik |N|>1 Fermi-Point → SU(2) Gauge Emergence.md`
 

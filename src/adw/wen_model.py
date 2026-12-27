@@ -3,7 +3,8 @@ completion the ADW emergent-gravity programme rests on.
 
 Implements the Levin-Wen rotor model on a 3D cubic lattice that produces
 emergent QED_{3+1} in the deconfined (Coulomb) phase: N_f=4 Dirac fermions
-coupled to an emergent U(1) gauge field.
+coupled to an emergent U(1) gauge field. They come from a further hopping
+term with pi flux through each plaquette (Levin and Wen, hep-th/0507118, Sec. IV.D).
 
 The Herbut velocity equalization mechanism (Roy-Juricic-Herbut 2016) then
 drives the bare lattice anisotropy toward emergent Lorentz invariance in
@@ -12,7 +13,7 @@ the deep IR.
 Key physics:
     - Rotor model: H = U sum n^2 - t sum cos(Delta theta) + g sum (div n)^2
     - Coulomb phase: string-net condensation -> emergent QED
-    - N_f = 4 four-component Dirac fermions (Nielsen-Ninomiya doubling)
+    - N_f = 4 four-component Dirac fermions (pi-flux hopping term)
     - Non-chiral: left and right chiralities couple identically
     - RG flow: v_F, v_B, c -> terminal velocity v_t
 
