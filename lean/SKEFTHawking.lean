@@ -4305,6 +4305,13 @@ import SKEFTHawking.FiniteStrategySchedule
 import SKEFTHawking.FiniteQubitPauliStrategy
 import SKEFTHawking.FiniteKMSCompression
 import SKEFTHawking.FiniteQubitPauliCompression
+import SKEFTHawking.FiniteStrategyAppended
+import SKEFTHawking.FiniteStrategyPreparation
+import SKEFTHawking.FiniteRelaxation
+import SKEFTHawking.FiniteKMSComparison
+import SKEFTHawking.FiniteHistoryMoments
+import SKEFTHawking.ResponseSequenceDimension
+import SKEFTHawking.FiniteProjectiveRepeat
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
