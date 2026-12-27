@@ -31,7 +31,7 @@ class GapCurveResult:
         Delta_values: Array of gap solutions Δ*(G)
         G_c: Critical coupling
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
     """
     G_values: np.ndarray
     Delta_values: np.ndarray
@@ -101,7 +101,7 @@ def compute_phase_diagram(
 
     Args:
         Lambda: UV cutoff (default from ADW_VESTIGIAL constants)
-        N_f: Dirac fermion species (default from ADW_VESTIGIAL constants)
+        N_f: Two-component fermion species (default from ADW_VESTIGIAL constants)
         n_points: Points in the gap curve
 
     Returns:

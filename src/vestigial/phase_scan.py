@@ -273,7 +273,7 @@ def mf_guided_scan_params(
 
     Args:
         Lambda: UV cutoff (lattice: π/a with a=1)
-        N_f: Dirac fermion species
+        N_f: Two-component fermion species
         width_factor: Scan window as fraction of G_c
 
     Returns:

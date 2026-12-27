@@ -32,7 +32,7 @@ class LatticeParams:
         L: Linear lattice size (L^d hypercube).
         d: Spacetime dimension.
         G: ADW coupling constant.
-        N_f: Number of Dirac fermion species.
+        N_f: Number of two-component fermion species (a Dirac field counts twice).
         euclidean: If True, use Euclidean signature (no sign problem).
         beta_lattice: Inverse temperature for the lattice action (1/G rescaled).
     """

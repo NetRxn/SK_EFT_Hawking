@@ -33,7 +33,7 @@ class MeanFieldParams:
     Attributes:
         G: ADW coupling constant.
         Lambda: UV cutoff (lattice scale).
-        N_f: Number of Dirac fermion species.
+        N_f: Number of two-component fermion species (a Dirac field counts twice).
         d: Spacetime dimension.
         temperature: Finite temperature for thermal fluctuations.
         L: Lattice size (sites per dimension). Volume = L^d.

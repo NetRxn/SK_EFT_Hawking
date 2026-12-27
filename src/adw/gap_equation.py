@@ -56,7 +56,7 @@ class GapEquationParams:
     Attributes:
         G: ADW coupling constant
         Lambda: UV cutoff (lattice scale or Planck scale)
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
     """
     G: float
     Lambda: float
@@ -298,7 +298,7 @@ def effective_potential_landscape(G: float, Lambda: float, N_f: int,
     Args:
         G: ADW coupling constant
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
         n_points: Number of evaluation points
 
     Returns:
@@ -326,7 +326,7 @@ def full_gap_analysis(G: float, Lambda: float, N_f: int) -> GapEquationResult:
     Args:
         G: ADW coupling constant
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
 
     Returns:
         GapEquationResult with complete analysis.

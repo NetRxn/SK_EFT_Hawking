@@ -533,7 +533,7 @@ NJL_FSS = {
 # ════════════════════════════════════════════════════════════════════
 
 ADW_VESTIGIAL = {
-    'N_f': 2,                     # Dirac fermion species in ADW
+    'N_f': 2,                     # two-component fermion species in ADW
     'D': 4,                       # internal SO(4) dimension
     'Lambda': np.pi,              # UV cutoff (lattice: π/a with a=1)
     # Channel multiplicity factors from index contraction:

@@ -838,7 +838,7 @@ def adw_effective_potential(C, G, Lambda, N_f):
         C: Tetrad magnitude (order parameter)
         G: ADW coupling constant
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
 
     Returns:
         V_eff(C)
@@ -867,7 +867,7 @@ def adw_critical_coupling(Lambda, N_f):
 
     Args:
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
 
     Returns:
         G_c (positive)
@@ -896,7 +896,7 @@ def adw_curvature_at_origin(G, Lambda, N_f):
     Args:
         G: ADW coupling constant
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
 
     Returns:
         d²V_eff/dC²|_{C=0}
@@ -2233,7 +2233,7 @@ def adw_quartic_coupling_metric(N_f, D=4):
             adapted to ADW via Diakonov arXiv:1109.0091 quartic vertex
 
     Args:
-        N_f: Number of Dirac fermion species
+        N_f: Number of fermion species, counted as in `adw_critical_coupling`
         D: Internal SO(D) dimension (default 4)
 
     Returns:

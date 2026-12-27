@@ -72,7 +72,7 @@ class GLCoefficients:
         T_c_analog: Critical "temperature" analog (G_c)
         G: ADW coupling constant
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
     """
     alpha: float
     beta_1: float
@@ -376,7 +376,7 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     Args:
         G: ADW coupling constant
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
 
     Returns:
         GLCoefficients with the computed values.
@@ -452,7 +452,7 @@ def _full_cw_free_energy(G: float, Lambda: float, N_f: int,
     Args:
         G: ADW coupling
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
         n_condensed: Number of condensed directions
 
     Returns:
@@ -576,7 +576,7 @@ def compute_phase_diagram(Lambda: float, N_f: int,
 
     Args:
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermion species (a Dirac field counts twice)
         n_points: Number of coupling values to scan
 
     Returns:

@@ -124,7 +124,7 @@ parameterization is
    \aADW \cdot \frac{12\pi}{\Nf\,\Lambdauv^{2}},
 \end{equation}
 where the prefactor $12\pi/(\Nf\,\Lambdauv^{2})$ is the standard
-Sakharov--Adler one-loop result for $\Nf$ Dirac fermions integrated
+Sakharov--Adler one-loop result for $\Nf$ two-component fermions integrated
 with hard cutoff $\Lambdauv$~\cite{Sakharov1968,Adler1982}, and
 the dimensionless $\aADW$ is the ADW-specific deviation from the
 free-fermion baseline. The Sakharov--Adler limit corresponds to
@@ -240,7 +240,7 @@ coupling.
 \label{sec:sakharov-adler}
 
 The Sakharov--Adler one-loop induced Einstein--Hilbert action from
-$\Nf$ free Dirac fermions with hard cutoff $\Lambdauv$
+$\Nf$ free two-component fermions with a proper-time cutoff at $1/\Lambdauv^{2}$
 is~\cite{Sakharov1968,Adler1982,Visser2002}
 \begin{equation}
 \label{eq:Gsakharov}
@@ -267,7 +267,8 @@ prefactor only:
 \label{eq:Gsak-Gc-ratio}
 \frac{\GNsak}{\Gc} = \frac{12\pi}{8\pi^{2}} = \frac{3}{2\pi}.
 \end{equation}
-This algebraic identity is the Lean theorem
+Both constants count two-component fermions. A Dirac field counts twice in both, so
+the ratio is the same for either field. This algebraic identity is the Lean theorem
 \texttt{G\_N\_sakharov\_eq\_ratio\_critical\_coupling}, and ties the
 new linearized-EFE wave directly to the existing ADW infrastructure.
 

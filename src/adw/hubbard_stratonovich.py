@@ -250,7 +250,7 @@ def fermion_effective_action(tetrad: TetradField, N_f: int, Lambda: float,
 
     Args:
         tetrad: The background tetrad field.
-        N_f: Number of Dirac fermion species.
+        N_f: Number of two-component fermion species (a Dirac field counts twice).
         Lambda: UV cutoff.
         G: ADW coupling constant.
 
