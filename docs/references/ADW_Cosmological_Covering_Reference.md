@@ -8,6 +8,8 @@ uv run python scripts/replay_adw_cosmological_reference.py --rings    # adds the
 uv run python -m pytest tests/test_adw_cosmological_reference.py -q
 uv run python scripts/research/adw_covering_sign_survey.py            # sign survey of §7, items 1–4
 uv run python scripts/research/adw_matching_contraction.py            # matching basis and §7, items 5–9
+uv run python scripts/research/adw_matching_contraction.py --tori 4 5 15                       # §7 item 9, first table
+uv run python scripts/research/adw_matching_contraction.py --tori 4 8 32 --cube-covers --by-orbit --max-states 6000000   # second table (about 15 min, 6 GB)
 uv run python -m pytest tests/test_adw_matching_contraction.py -q
 ```
 
@@ -74,7 +76,9 @@ edge (two independent links between the same sites) every factor `1/16` becomes 
 ## 3. Occupancy classes on a nearest-neighbour lattice (proved)
 
 Assume every periodic extent is at least 3, so the forward and backward neighbours and
-their links are distinct. Each coframe is a tail piece plus a head piece; a piece is linear
+their links are distinct. The argument uses only that: it holds on any periodic lattice
+`Z⁴/Λ` on which the eight neighbours `x ± e_μ` of a site are distinct from each other and
+from the site. Each coframe is a tail piece plus a head piece; a piece is linear
 in one link and uses one generator at each end.
 
 - *Link parity.* The centre `Ω → −Ω` of each link forces an even number of pieces on it.
@@ -110,14 +114,19 @@ bipartite and its number of sites is a multiple of 16.
 Haar measure is a product over links, the pieces are even, and the eight-generator site
 blocks commute, so each configuration factorizes into link moments and site integrals.
 
-**All-linear component `G` with `n` sites (all extents even).** Each link contributes
+**All-linear component `G` with `n` sites, on a bipartite lattice** (all extents even, or
+more generally `Z⁴/Λ` with `Λ` inside the even sublattice and distinct neighbours as in
+§3)**.** Each link contributes
 `C/16` and each site `t ε`. Applying `C` to all four legs of one site tensor gives
 `det C · ε`, and on a bipartite graph every edge has exactly one end in each part, so
 absorbing the `C` of every edge into the sites of one part turns the `C`-network into
 `(det C)^(n/2) N_G`, hence
 
-    w(G) = (3/16)^n (−1)^(n/2) N_G = (3/16)^n N_G,
+    w(G) = (3/16)^n (−1)^(n/2) N_G,
     N_G = Σ_(proper 4-edge-colourings c of G) Π_x sgn(axis ↦ colour at x).
+
+On a rectangular lattice with even extents `n` is a multiple of 16 and the sign factor is
+`+1`; on a general bipartite lattice `n/2` can be odd, and the factor is kept.
 
 Up to the fixed sign that makes the axis colouring positive, `N_G` is the multilinear
 coefficient of `Π_e w_e` in `det(B_w)⁴` for the weighted biadjacency matrix `B_w`, an
@@ -227,9 +236,13 @@ Taylor factorial each change it (`81/8`, `−81/4`, `−27/8`).
 
 ## 7. Sign of a component: structure and evidence
 
-The question is whether `N_G ≥ 0` for every all-linear lattice component. Items 1–4 are
-replayed by the survey script and items 5–9 by the matching-contraction script. The answer
-is no on general periodic lattices (item 9) and open on hypercubic ones (§8).
+The question is whether the weight of every all-linear lattice component is non-negative.
+On a rectangular lattice with even extents that is `N_G ≥ 0`; on a general bipartite
+lattice it is the sign of `(−1)^(n/2) N_G` (§4). Items 1–4 are replayed by the survey
+script and items 5–9 by the matching-contraction script. The answer is no on sheared tori
+`Z⁴/Λ` with `Λ` not inside `2Z⁴`, whose components do not cover the 4-cube (item 9). It is
+open for components that cover the 4-cube, and hence for the rectangular lattices of the
+declared construction (§8).
 
 1. **The sign of a colouring is constant on Kempe classes (proved).** A Kempe switch
    exchanges two colours along an alternating cycle, which transposes the colours at every
@@ -270,8 +283,9 @@ is no on general periodic lattices (item 9) and open on hypercubic ones (§8).
    legs, the half-lattice amplitude takes both signs as the pattern varies.
 
 5. **Matching basis (proved).** Give every even site an upper epsilon and every odd site a
-   lower one. Every edge then joins an upper index to a lower index, so any partial
-   contraction of a component is an `SL(4)` invariant, and
+   lower one. Every edge then joins an upper index to a lower index, so a partial
+   contraction of a component over equally many even and odd sites is an `SL(4)`
+   invariant with equally many open legs of each parity, and
 
        ε^(a₁a₂a₃c) ε_(b₁b₂b₃c) = Σ_(σ ∈ S₃) sgn(σ) δ^(a₁)_(b_σ(1)) δ^(a₂)_(b_σ(2)) δ^(a₃)_(b_σ(3))
 
@@ -286,34 +300,40 @@ is no on general periodic lattices (item 9) and open on hypercubic ones (§8).
    changes the count from `16α + 4β` to `4α + 16β`. If `α` and `β` were never negative the
    ratio would stay within `[1/4, 4]` and positivity would follow line by line from the
    tiled covering. It does not: with odd first-axis lines `(0,0,0)` and `(1,0,0)` and
-   second-axis patterns `(224, 136)` of item 3, flipping one second-axis line takes
+   second-axis patterns `(224, 136)` (the bit masks of item 3 for the two halves, as read
+   by `second_axis_lines`), flipping the second-axis line of bit 0 in the first half takes
    `10,060,181,236,875,264` to `2,139,371,870,355,456`, a ratio of `4.70`, so `β < 0`
    there. The matching coefficients of a cut component are not sign-definite.
 7. **Three dimensions: the analogous count can be negative (computed).** Replace `ε_abcd`
    by `ε_abc` on a three-dimensional lattice. In the family of a `4 × 4` plane with one
-   tiled axis, exactly 4 of the 65,536 members are negative. They are the *staggered*
-   coverings, in which every even site is paired with its forward neighbour along both
-   plane axes, and their count is `−1,680` against `24⁴` for the tiled covering. On the
+   tiled axis, exactly 4 of the 65,536 members are negative. One is the *staggered*
+   covering, in which every even site is paired with its forward neighbour along both
+   plane axes; the other three are its images under reversing one or both plane axes.
+   Their count is `−1,680` against `24⁴` for the tiled covering. On the
    full `4³` lattice the staggered covering has two 32-site components, each a honeycomb
    lattice on a torus with the same count `−1,680`. Positivity is therefore not a property
    of geometric labellings in every dimension, and an argument for it has to use dimension
    four.
-8. **Four dimensions, two-axis family, further members (computed).** The first 2,000
-   configurations of `--sample 2000 --seed 11`, with every line of both axes odd
-   independently, are all positive; the smallest is `≈ 9.3 × 10⁻⁷ N_Q4⁴`. The staggered
+8. **Four dimensions, two-axis family, further members (computed; not in the test
+   suite).** The first 2,000 configurations of `--sample 2000 --seed 11`, with every line
+   of both axes odd independently, are all positive; the smallest is
+   `≈ 9.3 × 10⁻⁷ N_Q4⁴`. The run of 2,000 was made with the prototype of the script; the
+   script reproduces its first 100 values. The staggered
    covering of the `4 × 4 × 2 × 2` torus, a single 64-site component of this family, has
    `N = 518,763,933,696 ≈ 2.48 × 10⁻⁷ N_Q4⁴` (`--wide`), the smallest value met in the
    family and still positive.
-9. **General periodic lattices: components of negative weight exist (computed, three
-   methods).** Let `Λ` be a sublattice of the even sublattice of `Z⁴` such that the eight
+9. **Sheared tori: components of negative weight exist (`N_G` computed by three methods;
+   the weight follows from §3–§4, which are proved, and has no independent numerical
+   control).** Let `Λ` be a sublattice of the even sublattice of `Z⁴` such that the eight
    neighbours `x ± e_μ` of a site are distinct modulo `Λ`. The torus `Z⁴/Λ` is bipartite
    with distinct links, which is all that §3 and §4 use, so the occupancy classes and the
    component weight `(3/16)ⁿ (−1)^(n/2) N_G` hold there. Its *fully staggered* covering
    pairs every even site with its forward neighbour along every axis. The even sites of
    one component are the points of `{x : Σ x_μ = c}` modulo `Λ`, so a component is the
-   diamond lattice on a three-dimensional torus, with one *cell* per even site and its
-   four bond directions as axis labels. Over all sublattices of `{x : Σ x_μ = 0}` of a
-   given index for which the four neighbours of a site are distinct (no count vanishes):
+   diamond lattice on a three-dimensional torus `A₃/Λ′`, `A₃ = {x : Σ x_μ = 0}`,
+   `Λ′ = Λ ∩ A₃`, with one *cell* per even site and its four bond directions as axis
+   labels. Over all sublattices `Λ′` of `A₃` of a given index for which the four
+   neighbours of a site are distinct (no count vanishes):
 
    | Cells (sites) | Sublattices | With negative weight | Smallest and largest `N_G` |
    |---|---|---|---|
@@ -330,29 +350,62 @@ is no on general periodic lattices (item 9) and open on hypercubic ones (§8).
    | 15 (30) | 270 | 48 | `−44,435,136` … `11,985,024` |
 
    An odd number of cells gives `(−1)^(n/2) = −1`, so there the weight is negative where
-   `N_G` is positive. The smallest case with an even number of cells is the 24-site
-   component with sublattice rows `(1,0,3)`, `(0,1,4)`, `(0,0,12)` in the basis
-   `e_i − e_0`: `N_G = −297,024`, from 753,600 positive and 1,050,624 negative colourings.
-   Its lattice `Z⁴/Λ` has 48 sites and two such components. The three methods are the
-   matching basis, the dense contraction of the survey script and direct enumeration.
+   `N_G` is positive, and its sign rests on `det C = −1`. With an even number of cells
+   `(det C)^(n/2) = +1` and the sign of the weight is that of `N_G` alone. The smallest
+   such case is the 24-site component with `Λ′` rows `(1,0,3)`, `(0,1,4)`, `(0,0,12)` in
+   the basis `e_i − e_0`: `N_G = −297,024`, from 753,600 positive and 1,050,624 negative
+   colourings. The three methods are the matching basis, the dense contraction of the
+   survey script and direct enumeration. Its host lattice is `Z⁴/Λ` with
+   `Λ = Λ′ + Z·(4,0,0,0)`, which has 48 sites, quotient group `Z₄ × Z₁₂` and two such
+   components, one on each class of `Σ x_μ mod 4` in `{0,1}` and `{2,3}`.
 
-   On a hypercubic lattice with even extents the fully staggered covering exists as well.
-   With an extent 2 allowed its component is the cube on `2⁴`, a single-axis re-pairing on
-   `4 × 2³` and the 64-site component of item 8 on `4 × 4 × 2 × 2`, all positive. On
-   `4 × 4 × 4 × 2` and on `4⁴` it is one and the same 128-site graph (64 cells), which is
-   not evaluated: a cut between two layers of cells has 16 legs of each parity.
+   *A configuration of negative weight.* On that 48-site lattice take one class linear
+   and staggered and make the other a doubled component, with its even sites doubled and
+   its odd sites empty. The doubled component has loop sum `W_G = 15,526,746` over 94,362
+   spanning 2-factors (`two_factor_loop_sum` of the replay script, in the slow tests), so
+   the configuration has weight
+   `(3/16)²⁴ · (−297,024) · (3/1024)¹² · 15,526,746 ≈ −6.6 × 10⁻³⁶`. The expansion of
+   `c_V` on a sheared torus therefore has terms of both signs.
+
+   *Scope.* None of these components covers the 4-cube. A component on a rectangular
+   lattice with even extents does (§3), and so does the staggered component on `Z⁴/Λ`
+   exactly when `Λ′ ⊂ 2Z⁴`, that is when `Λ′` is a sublattice of `2A₃`; its number of
+   cells is then a multiple of 8. Over all such sublattices (`N_G` is constant on orbits
+   of the axis permutations, and one member of each orbit is evaluated):
+
+   | Cells (sites) | Sublattices of `2A₃` | With negative weight | Smallest and largest `N_G` |
+   |---|---|---|---|
+   | 8 (16) | 1 | 0 | `38,016` (the cube) |
+   | 16 (32) | 7 | 0 | `13,510,656` … `22,603,776` |
+   | 24 (48) | 13 | 0 | `3,760,490,496` … `69,831,131,136` |
+   | 32 (64) | 31 of 35 | 0 | `457,421,177,856` … `281,823,630,852,096` |
+
+   At 32 cells four sublattices, in two orbits, are too wide for the script. The 64-site
+   component of item 8 is one of the 31.
+
+   The negative examples above are therefore not evidence about the declared rectangular
+   lattices, and no component that covers the cube has been found with negative weight.
+
+   On a rectangular lattice with even extents the fully staggered covering exists as
+   well. With an extent 2 allowed its component is the cube on `2⁴`, a single-axis
+   re-pairing on `4 × 2³` and the 64-site component of item 8 on `4 × 4 × 2 × 2`, all
+   positive. On `4 × 4 × 4 × 2` and on `4⁴` it is one and the same 128-site graph, the
+   torus `A₃/4A₃` with 64 cells, which is not evaluated: a cut between two layers of
+   cells has 16 legs of each parity.
 
 ## 8. Open
 
-- **Sign of a component on a hypercubic lattice.** Components of negative weight exist on
-  general periodic lattices (§7 item 9), so termwise positivity is not a property of the
-  model. On hypercubic lattices with even extents every component evaluated so far is
-  positive (§5, §7). The decisive untested case is the 128-site component of the fully
-  staggered covering at `L = 4`: it is the hypercubic member of the family that turns
-  negative elsewhere. If it is negative, `c_V > 0` cannot follow from signs alone and
-  needs a bound on the mixed configurations. In either case `c_V > 0` for even `L ≥ 4` is
-  **not** established; what is proved is that the all-linear total and the doubled total
-  are each strictly positive.
+- **Sign of a component that covers the cube.** Components of negative weight exist on
+  sheared tori (§7 item 9), but those do not cover the 4-cube. Every component evaluated
+  that does is positive: the families of §5 and §7 on rectangular lattices and the
+  staggered tori of the second table in §7 item 9. No proof is known, and item 7 shows
+  that one has to use dimension four, while item 9 shows that it has to use the covering
+  of the cube and not only bipartiteness and the geometric labelling. The smallest
+  untested member of the staggered family on a rectangular lattice is the 128-site
+  component at `L = 4`. If some component that covers the cube is negative, `c_V > 0`
+  cannot follow from signs alone and needs a bound on the mixed configurations. In either
+  case `c_V > 0` for even `L ≥ 4` is **not** established; what is proved is that the
+  all-linear total and the doubled total are each strictly positive.
 - **Wide components.** The matching basis reaches cuts with about ten legs of each parity.
   The 128-site staggered component and a generic covering of all 256 sites (such as the
   pseudo-random fixture in the issue) need more: a transfer method that uses the

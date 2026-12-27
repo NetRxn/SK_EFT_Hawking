@@ -18,7 +18,7 @@ leg merges two matched pairs, or closes a loop worth d. No pairing of two legs o
 parity ever appears.
 
 Arithmetic is exact: coefficients are carried modulo several primes below 2^31 and recombined.
-The number of primes must cover the result; `count` asserts the bound that the caller passes.
+The primes cover twice the number of proper colourings, which bounds |N_G|.
 
 The module also builds the graphs used in the reference note
 docs/references/ADW_Cosmological_Covering_Reference.md: the two-axis family at L = 4, the
@@ -28,6 +28,7 @@ Run it for the checks recorded in the note:
 
     uv run python scripts/research/adw_matching_contraction.py
     uv run python scripts/research/adw_matching_contraction.py --tori 4 5 15
+    uv run python scripts/research/adw_matching_contraction.py --tori 4 16 48 --cube-covers
     uv run python scripts/research/adw_matching_contraction.py --sample 2000 --seed 11
 """
 
@@ -41,8 +42,23 @@ import time
 
 import numpy as np
 
-PRIMES = [2147483647, 2147483629, 2147483587, 2147483579, 2147483563, 2147483549]
 N_Q4 = 38016
+
+
+def _primes_below(limit, how_many):
+    found, n = [], limit - 1
+    while len(found) < how_many:
+        if n % 2 and all(n % q for q in range(3, math.isqrt(n) + 1, 2)):
+            found.append(n)
+        n -= 1
+    return found
+
+
+PRIMES = _primes_below(2**31, 12)
+
+
+class TooWide(RuntimeError):
+    """The contraction needs more matchings, or more primes, than this module carries."""
 
 
 def signed_perms(k):
@@ -88,20 +104,23 @@ def _order(supers, sup_of, nbr, axes):
     return min(greedy(s) for s in range(len(supers)))[1]
 
 
-def count(nbr, parity, bound, pair_axis=None, max_states=30_000_000):
+def count(nbr, parity, pair_axis=None, max_states=30_000_000):
     """N_G and the largest number of matchings held at once.
 
     nbr[v][axis] is the neighbour of v along that axis; parity[v] is 0 or 1 and every edge
-    joins a 0 to a 1. `bound` is an upper bound on |N_G|; it fixes the number of primes.
+    joins a 0 to a 1. A proper colouring is fixed by the permutations at the even vertices,
+    so |N_G| <= (d!)^(n/2); the primes are chosen to cover twice that.
     """
     n, dim = len(nbr), len(nbr[0])
+    bound = colouring_bound(nbr)
     pair_axis = dim - 1 if pair_axis is None else pair_axis
     k = dim - 1
     axes = [a for a in range(dim) if a != pair_axis]
     supers = [(v, nbr[v][pair_axis]) for v in range(n) if parity[v] == 0]
     for v in range(n):
         for a in range(dim):
-            assert parity[nbr[v][a]] != parity[v] and nbr[nbr[v][a]][a] == v
+            if parity[nbr[v][a]] == parity[v] or nbr[nbr[v][a]][a] != v:
+                raise ValueError("not a bipartite axis-labelled graph")
     sup_of = {}
     for i, (e, o) in enumerate(supers):
         sup_of[e] = sup_of[o] = i
@@ -111,7 +130,8 @@ def count(nbr, parity, bound, pair_axis=None, max_states=30_000_000):
             break
         primes.append(p)
         modulus *= p
-    assert modulus > 2 * bound, "bound too large for the available primes"
+    if modulus <= 2 * bound:
+        raise TooWide("too many sites for the available primes")
     pr = np.array(primes, dtype=np.int64)[:, None]
     perms = signed_perms(k)
     upper, lower = [], []  # open legs, each a (vertex, axis)
@@ -152,6 +172,8 @@ def count(nbr, parity, bound, pair_axis=None, max_states=30_000_000):
             match[match > d] -= 1
             del upper[u], lower[d]
         m = match.shape[1]
+        if m > 16:
+            raise TooWide("more than 16 open legs of each parity: the key would overflow")
         if m:
             key = np.zeros(match.shape[0], dtype=np.uint64)
             for j in range(m):
@@ -169,9 +191,10 @@ def count(nbr, parity, bound, pair_axis=None, max_states=30_000_000):
             coef = coef.sum(axis=1, keepdims=True) % pr
             match = match[:1]
         peak = max(peak, match.shape[0])
-        assert m <= 16, "more than 16 open upper legs: the key would overflow"
-        assert match.shape[0] <= max_states, "too wide for the matching basis"
-    assert not upper and not lower
+        if match.shape[0] > max_states:
+            raise TooWide("more matchings than max_states")
+    if upper or lower:
+        raise ValueError("open legs left over")
     return crt([int(c) for c in coef[:, 0]], primes), peak
 
 
@@ -345,6 +368,44 @@ def hermite_forms(rank, index):
     return out
 
 
+def _hermite(rows):
+    """Hermite normal form, in the convention of hermite_forms, of a full-rank square matrix."""
+    rows = [list(r) for r in rows]
+    rank = len(rows)
+    for j in range(rank):
+        while True:
+            live = sorted((i for i in range(j, rank) if rows[i][j]), key=lambda i: abs(rows[i][j]))
+            if len(live) <= 1:
+                break
+            for i in live[1:]:
+                q = rows[i][j] // rows[live[0]][j]
+                rows[i] = [x - q * y for x, y in zip(rows[i], rows[live[0]])]
+        rows[j], rows[live[0]] = rows[live[0]], rows[j]
+        if rows[j][j] < 0:
+            rows[j] = [-x for x in rows[j]]
+        for i in range(j):
+            q = rows[i][j] // rows[j][j]
+            rows[i] = [x - q * y for x, y in zip(rows[i], rows[j])]
+    return rows
+
+
+def axis_orbit(form):
+    """The Hermite forms of the images of a sublattice under the permutations of the axes.
+
+    A permutation of the axes multiplies the sign at every site by its own sign, and the number
+    of sites is even, so N_G is the same for every member of the orbit.
+    """
+    dim = len(form) + 1
+    images = set()
+    for perm in itertools.permutations(range(dim)):
+        rows = []
+        for row in form:
+            x = [-sum(row), *row]
+            rows.append([x[perm[a]] for a in range(1, dim)])
+        images.add(tuple(tuple(r) for r in _hermite(rows)))
+    return sorted(images)
+
+
 def _reduce(v, form):
     v = list(v)
     for i in range(len(v)):
@@ -403,30 +464,49 @@ def colouring_bound(nbr):
     return math.factorial(len(nbr[0])) ** (len(nbr) // 2)
 
 
-# ---------------------------------------------------------------------------
-# Reports
-# ---------------------------------------------------------------------------
-
-
-def tori_table(dim, lo, hi, max_states=400_000):
+def tori_table(dim, lo, hi, max_states=400_000, cube_covers=False, by_orbit=False):
     """Fully staggered components on every torus with lo..hi cells: values and weight signs.
 
     The component weight is (3/16)^n (-1)^(n/2) N_G with n sites, so its sign is the sign of
     N_G when the number of cells n/2 is even and the opposite when it is odd.
+
+    With cube_covers only the sublattices inside 2 Z^dim are kept. Those are the tori whose
+    component covers the cube, as every component of a rectangular lattice with even extents
+    does; their number of cells is a multiple of 2^(dim-1).
+
+    With by_orbit one member of every orbit under the permutations of the axes is evaluated
+    and its value is recorded for the whole orbit. The width of the contraction depends on
+    the member, so the members are tried with a small state cap first.
     """
     rows = []
     for cells in range(lo, hi + 1):
         values, skipped = {}, 0
-        for form in hermite_forms(dim - 1, cells):
-            graph = staggered_torus(dim, form)
-            if graph is None:
+        if cube_covers:
+            if cells % 2 ** (dim - 1):
                 continue
-            try:
-                value = count(*graph, bound=colouring_bound(graph[0]), max_states=max_states)[0]
-            except AssertionError:
-                skipped += 1
+            forms = [[[2 * x for x in row] for row in f] for f in hermite_forms(dim - 1, cells // 2 ** (dim - 1))]
+        else:
+            forms = hermite_forms(dim - 1, cells)
+        done = set()
+        for form in forms:
+            if staggered_torus(dim, form) is None or tuple(map(tuple, form)) in done:
                 continue
-            values.setdefault(value, []).append(form)
+            orbit = [[list(r) for r in member] for member in axis_orbit(form)] if by_orbit else [form]
+            done.update(tuple(map(tuple, member)) for member in orbit)
+            value = None
+            for cap in (max_states // 100, max_states // 10, max_states) if by_orbit else (max_states,):
+                for member in orbit:
+                    try:
+                        value = count(*staggered_torus(dim, member), max_states=cap)[0]
+                    except TooWide:
+                        continue
+                    break
+                if value is not None:
+                    break
+            if value is None:
+                skipped += len(orbit)
+            else:
+                values.setdefault(value, []).extend(orbit)
         flip = -1 if cells % 2 else 1
         negative = {v: forms for v, forms in values.items() if flip * v < 0}
         rows.append(
@@ -449,6 +529,9 @@ COUNTEREXAMPLE = [[1, 0, 3], [0, 1, 4], [0, 0, 12]]  # 12 cells, 24 sites, N = -
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n", maxsplit=1)[0])
     parser.add_argument("--tori", nargs=3, type=int, metavar=("DIM", "LO", "HI"))
+    parser.add_argument("--cube-covers", action="store_true", help="with --tori: only tori that cover the cube")
+    parser.add_argument("--by-orbit", action="store_true", help="with --tori: one evaluation per orbit of axis permutations")
+    parser.add_argument("--max-states", type=int, default=400_000)
     parser.add_argument("--sample", type=int, default=0, help="random members of the two-axis family")
     parser.add_argument("--seed", type=int, default=11)
     parser.add_argument("--wide", action="store_true", help="also the staggered 4x4x2x2 torus (minutes, 2 GB)")
@@ -456,7 +539,7 @@ def main():
 
     if args.tori:
         dim, lo, hi = args.tori
-        for row in tori_table(dim, lo, hi):
+        for row in tori_table(dim, lo, hi, max_states=args.max_states, cube_covers=args.cube_covers, by_orbit=args.by_orbit):
             print(
                 f"d = {dim}, {row['cells']} cells, {2 * row['cells']} sites: {row['tori']} tori, "
                 f"negative weight {row['negative_weight']}, zero {row['zero']}, "
@@ -472,7 +555,7 @@ def main():
             p = rng.choice([0.5, 0.5, 0.3, 0.7])
             first = {line for line in LINES if rng.random() < p}
             second = {line for line in LINES if rng.random() < p}
-            value = count(*two_axis(first, second), bound=N_Q4**4)[0]
+            value = count(*two_axis(first, second))[0]
             nonpositive += value <= 0
             if smallest is None or value < smallest[0]:
                 smallest = (value, sorted(first), sorted(second))
@@ -481,18 +564,18 @@ def main():
         print(f"{args.sample} random configurations, nonpositive = {nonpositive}, smallest {smallest}")
         return
 
-    print("4-cube:", count(*hypercube(4), bound=N_Q4)[0])
+    print("4-cube:", count(*hypercube(4))[0])
     graph = staggered((4, 4, 2))
-    print("three dimensions, staggered 4x4x2 (32 sites):", count(*graph, bound=colouring_bound(graph[0]))[0])
+    print("three dimensions, staggered 4x4x2 (32 sites):", count(*graph)[0])
     graph = component(*staggered((4, 4, 4)))
-    print("three dimensions, staggered component at L = 4 (32 sites):", count(*graph, bound=colouring_bound(graph[0]))[0])
+    print("three dimensions, staggered component at L = 4 (32 sites):", count(*graph)[0])
     graph = staggered_torus(4, COUNTEREXAMPLE)
-    value = count(*graph, bound=colouring_bound(graph[0]))[0]
+    value = count(*graph)[0]
     print(f"four dimensions, staggered torus {COUNTEREXAMPLE} ({len(graph[0])} sites): N = {value}")
     print("  direct enumeration (N, positive, negative):", enumerate_colourings(graph[0]))
     if args.wide:
         graph = staggered((4, 4, 2, 2))
-        print("four dimensions, staggered 4x4x2x2 (64 sites):", count(*graph, bound=N_Q4**4)[0])
+        print("four dimensions, staggered 4x4x2x2 (64 sites):", count(*graph)[0])
 
 
 if __name__ == "__main__":
