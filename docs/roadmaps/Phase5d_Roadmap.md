@@ -100,7 +100,7 @@ Phase-5 vestigial research gives G_c = 8π²/(N_f Λ²). Phase-5d gap equation g
 - [x] For G > G_c: nontrivial solution exists via IVT (sorry stub: `gap_nontrivial_exists`)
 - [x] Monotonicity: Δ*(G) increasing (sorry stub: `gap_solution_monotone`)
 - [x] Bifurcation at G = G_c (PROVED: `bifurcation_at_Gc` via unfold+simp+field_simp+ring)
-- [x] Solution bounded by Λ (sorry stub: `gap_solution_bounded`)
+- [ ] Solution bounded by Λ: **false for all G**. The solution reaches Λ at G = G_c/(1 − ln 2). The statement `gap_solution_bounded` stays commented out in `TetradGapEquation.lean` with its counterexample. `TetradGapNumericalBridge.lean` classifies the solution as below, at or above the cutoff.
 
 ### 1C. ADW Connection (Lean) — DONE
 - [x] Gap implies full tetrad phase (PROVED: `gap_implies_full_tetrad`, direct from ADWMechanism)
