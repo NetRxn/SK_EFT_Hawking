@@ -1,13 +1,14 @@
 """Coupling scan for the 4D ADW phase diagram.
 
 Scans the Einstein-Hilbert coupling at fixed cosmological coupling,
-measuring tetrad and metric order parameters via fermion-bag MC.
-The Binder cumulant crossings between different lattice sizes
-locate phase transitions and diagnose the vestigial metric phase.
+measuring the averaged tetrad and metric via fermion-bag MC, and finds where
+their Binder cumulants for different lattice sizes cross.
 
-Go/no-go criterion (from Phase 5 roadmap):
-  If two distinct Binder cumulant crossings appear (T_metric > T_tetrad),
-  the vestigial phase exists.
+Two separate crossings do not establish a vestigial phase. The averaged tetrad
+is not invariant under a local sign symmetry of the lattice model, so it is not
+an order parameter. A phase has to be identified with invariant quantities, such
+as the traceless metric, products of two field components on one link, and closed
+loops of the field.
 
 References:
     Volovik, JETP Lett. 119, 330 (2024) — vestigial metric phase
@@ -121,7 +122,8 @@ class BinderCrossing4DResult:
         tetrad_crossing: estimated g_EH at tetrad Binder crossing (or None)
         metric_crossing: estimated g_EH at metric Binder crossing (or None)
         vestigial_window: width of vestigial phase window (or None)
-        vestigial_detected: True if two distinct crossings found
+        vestigial_detected: True if two distinct crossings found. This flag is
+            not evidence for a vestigial phase (see the module docstring).
     """
     g_cosmo: float
     lattice_sizes: list[int]
@@ -170,8 +172,8 @@ def binder_crossing_analysis(g_cosmo: float = ADW_4D_COUPLING_SCAN['g_cosmo'],
     """Multi-size Binder cumulant crossing analysis.
 
     Runs coupling scans at multiple lattice sizes and finds the crossing
-    points. Two distinct crossings (metric before tetrad as coupling
-    increases) indicate a vestigial phase.
+    points. Two distinct crossings do not indicate a vestigial phase, because
+    the averaged tetrad is not an order parameter of the lattice model.
 
     Args:
         g_cosmo: fixed cosmological coupling

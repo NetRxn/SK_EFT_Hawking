@@ -174,6 +174,8 @@ Phase-5 vestigial research gives G_c = 8π²/(N_f Λ²). Phase-5d gap equation g
 
 **Goal:** Run lattice MC at L=4, 6, 8 targeting the gap equation's predicted critical region.
 
+> **The averaged tetrad is not an order parameter of the lattice model (issue 474).** It is not invariant under a local sign symmetry of that model, so its average is zero at every coupling, and a crossing of its Binder cumulant does not locate a transition. Use quantities that are invariant: the traceless metric, products of two field components on one link, and closed loops of the field. The lattice model also does not test the continuum gap equation, which does not have this symmetry.
+
 ### Strategy (from deep research):
 1. **L=4 broad scan:** Map coupling space with tetrad susceptibility and metric correlator
 2. **L=4,6,8 targeted:** Binder cumulant analysis near identified transitions
@@ -206,9 +208,9 @@ Phase-5 vestigial research gives G_c = 8π²/(N_f Λ²). Phase-5d gap equation g
 - [ ] Update notebooks with MC results
 
 ### Success criteria:
-- **Confirms feasibility:** Nontrivial Binder crossing at O(1) coupling, spatial correlator C(r) ~ 1/r² or slower
-- **Rules out:** No transition at any coupling, or only first-order (no continuum limit)
-- **Vestigial detection:** Metric order parameter nonzero with zero tetrad order parameter
+- **Metric order:** The second moment of the invariant traceless metric grows with the volume at fixed coupling
+- **No metric order:** That moment stays at the value of independent links as the volume grows
+- **Not a criterion:** A zero average of the tetrad. The sign symmetry forces it in every phase
 
 ---
 

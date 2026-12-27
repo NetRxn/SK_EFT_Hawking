@@ -94,8 +94,11 @@ class FiniteSizeResult:
         susceptibility_peaks_tetrad: Peak locations for tetrad chi.
         susceptibility_peaks_metric: Peak locations for metric chi.
         tetrad_crossing: G/G_c where tetrad Binder cumulants cross (if found).
+            The averaged tetrad is not invariant under the local sign symmetry of
+            the lattice model, so this crossing does not locate a phase transition.
         metric_crossing: G/G_c where metric Binder cumulants cross (if found).
-        vestigial_survives: Whether the vestigial phase window persists at all L.
+        vestigial_survives: Whether the two crossings stay apart at all L. This alone
+            does not establish a vestigial phase.
         split_transition: Whether tetrad and metric transitions are at different G/G_c.
     """
     lattice_sizes: list[int]

@@ -76,7 +76,7 @@ Three bottlenecks block the research program:
 - [ ] Configure coupling grid with critical region (g=3-5)
 - [ ] Run via `run_rhmc_epochs.sh --l 12 --n-md-steps 60`
 - [ ] Preliminary analysis
-- [ ] Binder crossing: L=8 vs L=12
+- [ ] Size dependence at L=8 and 12 of invariant quantities. The averaged tetrad is not an order parameter of the lattice model (issue 474)
 
 **Deliverables:**
 - L=12 data in `data/rhmc/L12_g*.npz`

@@ -524,7 +524,7 @@ PROCESS RED FLAG worth institutionalizing: Phase 6v (rank 12) and Phase 6r-prime
 
 **Why it ranks here:** roadmap-b5/b6/b7: Papers 5/6/13's headline numerical vestigial-phase result was never delivered — the analytical existence proof (G_ves<G_c) stands but the MC confirmation is open, blocked on RHMC plagued by convergence pathologies (CG bottleneck at κ≈6000, sign reweighting avg_sign=0.0 for L≥5). Multiple prior 'split transition detected' claims were invalidated as uncoupled-site bugs. The vestigial window is exponentially narrow (exponent ≈−1125) and may be unresolvable at L≤8/workstation scale. High headline impact, hard (compute-bound + genuine numerical hard problems).
 
-**Remediation:** Complete L=8 (and L≥12 via sparse CG/Metal) RHMC; extract Binder crossing + metric order parameter. If the exponentially-narrow window is unresolvable at workstation scale, document as a meaningful negative/limitation result. Keep the analytical existence proof as the defensible headline; frame MC as confirmation-pending.
+**Remediation:** Complete L=8 (and L≥12 via sparse CG/Metal) RHMC; extract Binder crossing + metric order parameter. If the exponentially-narrow window is unresolvable at workstation scale, document as a meaningful negative/limitation result. The averaged tetrad is not invariant under a local sign symmetry of the lattice model, so its Binder crossing is not a test (issue 474). `G_ves < G_c` is an inequality in a mean-field model and does not prove that a vestigial phase exists in the lattice model.
 
 **Sources:** roadmap-b5 (Phase5 Waves 7C/7D/8/9C), roadmap-b6 (Phase5d Wave 3), roadmap-b7 (Phase5g Track A Wave 3)
 

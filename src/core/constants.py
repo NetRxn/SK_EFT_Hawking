@@ -477,6 +477,8 @@ ADW_4D_FSS = {
     'coupling_range': (1.0, 50.0),          # |g_EH| range for FSS scan (mapped to negative g_EH)
     'n_couplings': 40,                      # coupling points
     'sign_check_couplings': [1.0, 5.0, 10.0, 15.0, 20.0, 30.0, 50.0],
+    # Separations of Binder crossings. The averaged tetrad is not invariant under the local
+    # sign symmetry of the lattice model, so its crossing does not locate a transition.
     'vestigial_window_threshold': 0.01,     # min Binder crossing separation
     'split_threshold': 0.05,                # min susceptibility peak separation
 }

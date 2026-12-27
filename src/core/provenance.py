@@ -1130,8 +1130,10 @@ PARAMETER_PROVENANCE = {
                               'test_gauge.py::TestKramersPfaffianSignAcrossConfigs.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. Theoretical input (no experimental measurement to verify); value is fixed by the cited paper\'s framework. LLM-verified against the paper\'s stated convention.',
-        'notes': 'Lean: kramers_anticommutation, kramers_pfaffian_definite_sign, '
-                 'adw_sign_problem_free (MajoranaKramers.lean). All proved, zero sorry.',
+        'notes': 'The sign of the Pfaffian rests on Wei et al., Theorem 2, and on the '
+                 'computed checks in the tests. The Lean lemmas kramers_anticommutation and '
+                 'kramers_pfaffian_definite_sign (MajoranaKramers.lean) are statements about '
+                 'real numbers. They do not contain the matrix J₂ or a Pfaffian.',
     },
     'MAJORANA_J3': {
         'value': 'antisymmetric 8×8 matrix, J₃ = J₁·J₂',

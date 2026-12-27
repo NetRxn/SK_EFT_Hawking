@@ -25,19 +25,19 @@ No other group worldwide has any quantum group structure in a proof assistant. T
 | Paper | Status | Target | Timeline |
 |-------|--------|--------|----------|
 | Paper 5 (ADW gap) | Updated with gap equation | PRD | After MC results |
-| Paper 6 (vestigial) | Awaiting MC data | PRD or PRL | After L=8 analysis |
+| Paper 6 (vestigial) | Being rewritten around sign-invariant observables (issue 474) | PRD | After the rewrite |
 | Paper 11 (quantum group) | Updated with Waves 6,9,10 | Communications in Mathematical Physics | Ready for submission |
 | Paper 12 (polariton) | Draft complete, claims review running | PRL | After human provenance verification |
 
 ## Risk Assessment
 
 ### Positive risks (upside scenarios)
-- L=8 MC shows clear Binder crossing at predicted G_c -> first lattice evidence for tetrad condensation (PRL-worthy)
+- A lattice study of invariant quantities finds metric order. The averaged tetrad is not invariant under a local sign symmetry of the lattice model, so it is not an order parameter (issue 474). A Binder crossing of the averaged tetrad would not be evidence for condensation
 - Polariton experimentalists use our predictions -> direct experimental validation of EFT corrections
 - Aristotle resolves all 22 sorry -> first complete MTC instances in any proof assistant
 
 ### Negative risks (downside scenarios)
-- L=8 MC shows no transition -> gap equation fails at lattice level (still publishable as quantitative no-go)
+- L=8 MC shows no order in the invariant metric. This does not test the continuum gap equation, because the lattice model has a sign symmetry that the gap equation does not have
 - Vestigial window unresolvable at L<=8 -> need L>=16 (resource-limited)
 - Polariton c_s has additional corrections we haven't accounted for -> predictions off by factor
 

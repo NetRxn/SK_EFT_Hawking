@@ -487,6 +487,7 @@ Paper 6 figures, both Vestigial notebooks, visualizations.py fig_vestigial_phase
 
 **Estimated LOE:** Medium
 **Risk:** Medium — the thermodynamic limit may not cleanly separate the phases in mean-field; may need Monte Carlo confirmation
+**Limit of this approach:** The averaged tetrad is not invariant under a local sign symmetry of the lattice model, so it is not an order parameter (issue 474). A phase of the lattice model has to be identified with quantities that are invariant under it.
 **Status:** `pending`
 
 ---

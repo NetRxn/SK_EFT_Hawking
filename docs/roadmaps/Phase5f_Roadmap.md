@@ -91,7 +91,7 @@ Phase 5e completed the **categorical** story: fusion → braiding → ribbon →
 
 - [x] Preliminary 4-panel diagnostic: `fig_rhmc_l8_preliminary` (acceptance, m², h², |ΔH|)
 - [ ] Full analysis with verified_analysis.py after 500 traj complete
-- [ ] Binder cumulant U₄ vs coupling
+- [ ] Binder cumulant U₄ vs coupling for invariant quantities. The averaged tetrad is not an order parameter of the lattice model (issue 474)
 - [ ] Autocorrelation analysis → effective sample sizes
 - [ ] Phase transition identification (if present)
 - [ ] Comparison to mean-field G_c prediction
@@ -117,7 +117,7 @@ See `docs/references/production_rhmc.md` for the complete guide.
 **Prerequisite:** Free cores after L=8 completes.
 
 - [ ] L=6 production via `run_rhmc_epochs.sh --l 8 --n-md-steps 40`
-- [ ] Binder crossing analysis: L=4 vs L=6 vs L=8
+- [ ] Size dependence at L=4, 6 and 8 of invariant quantities. The averaged tetrad is not an order parameter of the lattice model (issue 474)
 - [ ] Finite-size scaling if transition identified
 - [ ] Update Papers 5, 6 with MC results
 

@@ -130,4 +130,4 @@ The verified analysis uses `jackknife_variance`, `autocovariance`, `integrated_a
 - **Phase 5d Wave 3**: MC production scoped, MF-guided scan parameters
 - **Phase 5f Waves 5-6**: L=8 analysis + L=6 finite-size scaling
 - **Paper 5**: ADW gap equation + MC results
-- **Paper 6**: Vestigial metric phase (Binder crossing, phase boundary)
+- **Paper 6**: Metric order in the lattice model. The averaged tetrad is not invariant under a local sign symmetry of the lattice model, so it is not an order parameter (issue 474). The analysis uses the traceless metric and products on one link
