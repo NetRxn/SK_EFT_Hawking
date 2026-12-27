@@ -39529,6 +39529,87 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.density_prefactor_gt",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.hubbleSquared_eq_iff_vacuumDensity",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.mul_quartic_lt_vacuumDensity",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.not_exists_quartic_vacuum_law",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.photon_density_lt",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.quartic_eq_vacuumDensity_iff",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.quartic_lt_vacuumDensity",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.scale_gap",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.DeSitterVacuumScale.scale_prefactor_gt",
+      "module": "SKEFTHawking.DeSitterVacuumScale",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.Detection.IsAdmissibleFilter.mul_integrable",
       "module": "SKEFTHawking.Detection.MatchedFilter",
       "atlas_kind": "TRUE",
@@ -67291,7 +67372,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.FLRWDynamics.hubbleSquared_open_gt_flat",
@@ -88142,6 +88223,15 @@
       "module": "SKEFTHawking.GravitationalWaves",
       "atlas_kind": "OBSTRUCTION",
       "atlas_status": "OBSTRUCTION",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GravitationalWaves.H_VestigialModeIsGraviton_iff_ligoSatisfied",
+      "module": "SKEFTHawking.GravitationalWaves",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
@@ -239542,7 +239632,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.TangentialBordism.TangentialBordismGrp.add_assoc",
@@ -272544,7 +272634,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 29467,
+    "theorem_nodes": 29477,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -272555,7 +272645,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 545,
-      "TRUE:PROVED": 28922,
+      "TRUE:PROVED": 28932,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 20,
