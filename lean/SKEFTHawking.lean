@@ -5624,6 +5624,7 @@ import SKEFTHawking.PowerLogTail
 import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
+import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

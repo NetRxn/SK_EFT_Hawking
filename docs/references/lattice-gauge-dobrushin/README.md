@@ -11,9 +11,10 @@ Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
 | `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
 | `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
 
-Four modules are original to this repository: `MarkovSemigroups/Compat.lean`,
+Five modules are original to this repository: `MarkovSemigroups/Compat.lean`,
 `MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean`,
-`LatticeGauge/UnitaryStrongCouplingDecay.lean` and `ClassicalIsingDecay.lean`. The chain
+`LatticeGauge/UnitaryStrongCouplingDecay.lean`,
+`LatticeGauge/CompactGroupStrongCouplingDecay.lean` and `ClassicalIsingDecay.lean`. The chain
 lemma `condDist_cylinder_eq_of_agree_on_zero_influence` in `CovarianceDecay.lean` restates
 an argument from upstream `LGT/MassGap/StrongCoupling.lean` for a general specification.
 
@@ -32,6 +33,13 @@ header and names its source file and commit in its first lines.
   `0 < β < 1/(32 n (d-1))`, the connected two-point function of plaquette observables
   decays exponentially in the plaquette distance, with a rate and prefactor that depend
   on `(n, d, β)` and not on `N`. The measure is built from Haar measure on `U(n)`.
+- `SKEFTHawking.LatticeGauge.compactGroup_strongCoupling_decay_uniform`: the same statement
+  for any compact second-countable Hausdorff topological group with a continuous
+  `n`-dimensional representation whose real trace lies in `[-n, n]`, and
+  `specialUnitary_strongCoupling_decay_uniform`: its instance for `SU(n)` with Haar
+  measure. The window and constants are those of `U(n)`. For a general group the
+  reference measure is any probability measure supplied through `HasHaarProbability`;
+  for `SU(n)` it is the normalised Haar measure.
 - `SKEFTHawking.MarkovSemigroups.TensorGibbs.covariance_decay`: the same kind of bound
   for any nearest-neighbour finite-spin model on a finite graph of bounded degree under
   Dobrushin's condition.
