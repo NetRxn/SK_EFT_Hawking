@@ -378,6 +378,7 @@ def test_merge_plan_identifies_revisions_and_verifies_policy(repo, capsys):
     for ref in ("main", "HEAD"):
         assert git(repo, "rev-parse", ref).stdout.decode().strip() in out
     assert "tests/test_verify_scope.py" in out and "-p scripts.merge_pytest" in out
+    assert "scripts/lean_version_check.py --candidate ." in out
     assert "tests/e2e" not in out
     (repo / "untracked").touch()
     assert verify_scope.main(["--merge-gate", "--plan"]) == 2
@@ -443,3 +444,18 @@ def test_graph_writer_is_required_unless_only_extractor_bodies_changed(repo, cha
     out = capsys.readouterr().out
     assert "tests/test_build_graph.py" in out
     assert ("--deselect=tests/test_build_graph.py::TestPGWrite::" in out) == exclude_pg
+
+
+@pytest.mark.parametrize("build", [True, False])
+def test_version_check_follows_the_build_in_both_gates(repo, monkeypatch, capsys, build):
+    commit_policy(repo)
+    steps = [("build", ["uv", "run", "python", "scripts/slotctl.py", "build"])] if build else []
+    steps += [("other", ["uv", "run", "python", "other.py"])]
+    monkeypatch.setattr(verify_scope, "_plan", lambda *_, **__: (list(steps), []))
+    monkeypatch.setattr(verify_scope, "_full_plan", lambda: list(steps))
+    for gate in ("--merge-gate", "--full-gate"):
+        assert verify_scope.main([gate, "--plan"]) == 0
+        out = capsys.readouterr().out
+        check = out.index("lean_version_check.py --candidate .")
+        assert check < out.index("other.py")
+        assert not build or out.index("slotctl.py build") < check
