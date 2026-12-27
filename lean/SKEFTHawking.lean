@@ -4285,6 +4285,13 @@ import SKEFTHawking.FiniteQubitPauliPhase
 import SKEFTHawking.FiniteMemoryLift
 import SKEFTHawking.FiniteRetainedReadout
 import SKEFTHawking.FiniteQubitPauliReadout
+import SKEFTHawking.FiniteKMSReversal
+import SKEFTHawking.FiniteStrategyReflection
+import SKEFTHawking.FiniteStrategyPolicy
+import SKEFTHawking.FiniteStrategySchedule
+import SKEFTHawking.FiniteQubitPauliStrategy
+import SKEFTHawking.FiniteKMSCompression
+import SKEFTHawking.FiniteQubitPauliCompression
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
