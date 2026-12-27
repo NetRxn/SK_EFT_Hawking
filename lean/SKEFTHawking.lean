@@ -3683,6 +3683,10 @@ import SKEFTHawking.FKLW.SolovayKitaevExplicitDense
 import SKEFTHawking.FKLW.SolovayKitaevExplicitInstances
 import SKEFTHawking.FKLW.CliffordTRotationNet
 import SKEFTHawking.FKLW.CliffordTNumericBound
+import SKEFTHawking.FKLW.FibonacciRotationNet
+import SKEFTHawking.FKLW.FibonacciNetDiagonal
+import SKEFTHawking.FKLW.FibonacciNetMiddle
+import SKEFTHawking.FKLW.FibonacciNumericBound
 -- Phase 6y Track S (Session 52, 2026-05-27): UNCONDITIONAL `expIsud` at SU(d≥2).
 -- Composes Session 42's `expIsud_of_det_predicate` with Session 49's substantive
 -- `expIsud_det_eq_one_predicate_holds` — removes the det-hypothesis from
