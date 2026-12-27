@@ -13,13 +13,14 @@ For any UV modification of the phonon dispersion relation satisfying:
 the effective temperature extracted from the asymptotic occupation number
 satisfies:
 
-  T_eff = T_H (1 + O(T_H/Λ)²)
+  T_eff = T_H (1 + O(T_H/Λ)²)   (the adopted form of the correction)
 
 The ROBUSTNESS of T_H against high-frequency dispersion — the leading term —
 is the Corley-Jacobson (1996) / Coutant-Parentani (PRD 90, 121501(R), 2014)
-result. The O(·)² SCALING of the leading correction is Coutant-Weinfurtner
-(PRD 2017), parametric, in the KdV approximation and the adiabatic regime.
-Neither supplies the COEFFICIENT; see `KappaScaling.dispersiveCorrection`.
+result. The quadratic form of the correction, power and coefficient alike, is
+an ADOPTED MODEL: Coutant-Weinfurtner (PRD 97, 025005, 2018) find exponentially
+small, not polynomial, deviations for their solvable KdV profile. See
+`KappaScaling.dispersiveCorrection`.
 Extended here to include dissipative modifications.
 
 ⚠️ TWO DIFFERENT PARAMETERS ARE CALLED `D` IN THIS LITERATURE, and conflating
@@ -34,8 +35,8 @@ not the same quantity and F-P results may not be transported across.
 The trans-Planckian problem: Hawking quanta at late times originated from
 exponentially blue-shifted modes near the horizon, with frequencies far
 above the EFT cutoff Λ ~ 1/ξ. The universality theorem shows that despite
-this, the Hawking temperature depends only on the surface gravity κ, with
-corrections suppressed by powers of (T_H/Λ)².
+this, the Hawking temperature depends at leading order only on the surface
+gravity κ. In the adopted model the correction is of order (T_H/Λ)².
 
 This is precisely the statement we need for the paper: the dissipative
 correction δ_diss must similarly be computable within the EFT without
@@ -222,7 +223,7 @@ noncomputable def effectiveTemp (omega : ℝ) (_kappa : ℝ) (bogo : BogoliubovC
 ## The Universality Theorem
 
 This is the main result: the Hawking temperature is universal at leading
-order, with corrections suppressed by (T_H/Λ)².
+order, with the adopted dispersive correction of order (T_H/Λ)².
 -/
 
 /-- **Standard Hawking Result (Unruh 1981).**

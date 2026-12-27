@@ -187,7 +187,7 @@ noncomputable def hawkingTemp (kappa : ℝ) : ℝ := kappa / (2 * Real.pi)
 /-- The effective temperature with all corrections:
     T_eff = T_H · (1 + δ_diss + δ_disp + δ_cross)
 
-    - δ_disp: dispersive correction ~ O((ξ/λ_H)²), known (Coutant-Parentani)
+    - δ_disp: dispersive correction, adopted model (`KappaScaling.dispersiveCorrection`)
     - δ_diss: dissipative correction ~ O(γ/(κξ²)), NEW (this paper)
     - δ_cross: cross-term between dispersion and dissipation -/
 structure EffectiveTemperature where
