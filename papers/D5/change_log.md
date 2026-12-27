@@ -262,3 +262,10 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - BBN: the three candidates that pass do so for an assumed `Delta N_eff = 0`. The bound on direct detection does not decide this, and the text no longer says so.
 - Bibliography: `Wan2019` is removed. `WanWang2020`, `Garcia-Etxebarria2019`, `Hsieh2018`, `WanWang2025`, `CordovaOhmori2020`, `CostaDobrescuFox2019` and `AllanachGripaiosToobySmith2020` are added. `Wang2020` and `Wang2021` named DOIs of unrelated papers and are corrected.
 - `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `HiddenSectorMixedCharge`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The hidden-sector section now states the index of odd-charge sectors, which is proved in MixedChargeAnomalyIndex. The eight-fermion set of HiddenSectorMixedCharge has index 8 and does not cancel the anomaly, so the draft no longer rests on that module.
