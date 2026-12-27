@@ -295,6 +295,24 @@ def test_new_axiom_in_an_imported_repository_library_is_reported(tmp_path):
     assert warm == cold
 
 
+def test_package_name_redeclared_in_the_repository_drops_the_cached_closure(tmp_path):
+    project = SmallProject(tmp_path)
+    package = tmp_path / "Package.lean"
+    package.write_text("theorem base : True := trivial\n")
+    project.compile(package.name)
+    project.build("import Package\ntheorem dependent : True := base\n")
+    _, before, pin = project.extract()
+    assert before["dependent"]["axiom_deps_project"] == []
+
+    project.build("axiom added : True\ntheorem base : True := added\n"
+                  "theorem dependent : True := base\n")
+    _, warm, edited_pin = project.extract()
+    assert edited_pin == pin
+    assert warm["dependent"]["axiom_deps_project"] == ["added"]
+    _, cold, _ = project.extract(project.cold_dir("cold"))
+    assert warm == cold
+
+
 class TestComputeLeanHash:
     """Tests for staleness hash computation."""
 

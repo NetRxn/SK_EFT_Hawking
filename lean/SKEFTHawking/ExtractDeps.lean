@@ -452,7 +452,9 @@ private def extractAll (env : Environment) (valCache : Std.HashMap Name (UInt64 
   -- — no separate proof-term walk (ADR-005 D-G). Mathlib consts in `mathlibCache` are walk leaves.
   let (closures, immDeps, newCache, newMathlib) ←
     SKEFTHawking.AxiomClosure.axiomClosuresWithDepsCached (declNames.map (·.1))
-      (isLocalSource env) valCache mathlibCache
+      (isLocalSource env) valCache
+      -- A cached package name may since have been declared in this repository instead.
+      (mathlibCache.filter fun name _ => !isLocalSource env name)
   let mut results : Array String := #[]
   let mut newJsonCache : Std.HashMap Name (UInt64 × String) := {}
   let types ← renderTypes declNames
