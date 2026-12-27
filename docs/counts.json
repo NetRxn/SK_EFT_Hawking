@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-27T00:18:00.447781",
+  "generated": "2026-12-27T00:36:43.731253",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 54912,
-    "theorems_total": 30554,
-    "theorems_substantive": 30528,
+    "total_declarations": 54920,
+    "theorems_total": 30566,
+    "theorems_substantive": 30540,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 30461,
+    "theorems_kernel_substantive": 30473,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2498,
+    "modules": 2499,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -1113,6 +1113,7 @@
       "SKEFTHawking.LatticeSignature",
       "SKEFTHawking.LatticeSignatureCongr",
       "SKEFTHawking.LatticeTheta",
+      "SKEFTHawking.LeptonNumberPairing",
       "SKEFTHawking.LeviCivita",
       "SKEFTHawking.LevyLiebFunctional",
       "SKEFTHawking.LightQuarkHierarchyFallthrough",
@@ -2516,7 +2517,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 16635,
+    "definitions": 16630,
     "structures": 577,
     "instances": 1070,
     "inductives": 133,
