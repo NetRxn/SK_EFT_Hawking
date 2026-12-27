@@ -2522,18 +2522,32 @@ PARAMETER_PROVENANCE = {
         'notes': 'Flat-universe default; Wave 4 LinearizedEFE → Friedmann reduction assumes flat.',
     },
     'FLRW.RHO_CRIT_KG_M3': {
-        'value': 8.620e-27,
+        'value': 8.601e-27,
         'unit': 'kg/m³',
         'tier': 'DERIVED',
         'source': 'Critical density ρ_crit = 3 H₀² / (8π G_N) at Planck 2018 H₀',
-        'detail': 'ρ_crit = 3·(2.193e-18)² / (8π · 6.6743e-11) ≈ 8.62 × 10⁻²⁷ kg/m³. Standard '
+        'detail': 'ρ_crit = 3·(2.193e-18)² / (8π · 6.6743e-11) ≈ 8.601 × 10⁻²⁷ kg/m³. Standard '
                   'reference value at the Planck 2018 Hubble parameter.',
         'doi': '10.1051/0004-6361/201833910',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'DERIVED — direct algebraic computation from H₀ and G_N.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'DERIVED — recomputed from H₀ and G_N in tests/test_de_sitter_vacuum_scales.py.',
+        'human_verified_date': None,
+        'human_verified_notes': '',
         'notes': 'Friedmann I normalization.',
+    },
+    'FLRW.T_CMB_K': {
+        'value': 2.7255,
+        'unit': 'K',
+        'tier': 'MEASURED',
+        'source': 'Fixsen, ApJ 707, 916 (2009), adopted by Planck Collaboration, A&A 641, A6 (2020)',
+        'detail': 'CMB monopole temperature 2.7255 ± 0.0006 K. Planck 2018 states "We take '
+                  'T0 = 2.7255K (Fixsen 2009)".',
+        'doi': '10.1051/0004-6361/201833910',
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read in the cached Planck 2018 PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': '',
+        'notes': 'Photon energy density in the vacuum-scale table of D5 and paper 17.',
     },
     'FLRW.W_MATTER': {
         'value': 0.0,

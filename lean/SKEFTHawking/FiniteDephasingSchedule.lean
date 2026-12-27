@@ -2,7 +2,7 @@ import SKEFTHawking.FiniteKMSSectors
 
 /-! Reset and dephasing for a faithful state with a compatible dephasing map. A
 `Dephasing` is a positive unital idempotent that is its own state map for the state; the
-diagonal part for a diagonal state is one. Neither complete positivity nor the bimodule
+diagonal part for a diagonal faithful state is one. Neither complete positivity nor the bimodule
 law of a conditional expectation is assumed. The observables split into three sectors for
 the symmetric form: the multiples of the identity, the centered retained observables and
 the dephased observables. The map `heisenberg a b` scales the second sector by `a` and the
@@ -313,7 +313,7 @@ theorem norm_transfer_sub_le (a b : ℝ) (z : Space K hK) :
   · simp
   · simp
 
-/-- A centered retained class attains the first scalar. -/
+/-- A centered retained class attains the modulus of the first scalar. -/
 theorem norm_transfer_sub_of_centered (a b : ℝ) {z : Space K hK}
     (hd : T.D (S.coordinates hK hKM z) = S.coordinates hK hKM z)
     (he : expectation S (S.coordinates hK hKM z) = 0) :
@@ -324,7 +324,7 @@ theorem norm_transfer_sub_of_centered (a b : ℝ) {z : Space K hK}
   rw [LinearMap.sub_apply, hP, sub_zero, T.transfer_of_centered hK hKM hE hD a b hd he,
     norm_smul, Complex.norm_real, Real.norm_eq_abs]
 
-/-- A dephased class attains the second scalar. -/
+/-- A dephased class attains the modulus of the second scalar. -/
 theorem norm_transfer_sub_of_dephased (a b : ℝ) {z : Space K hK}
     (hd : T.D (S.coordinates hK hKM z) = 0) :
     ‖(T.transfer hK hKM hE hD a b - T.scalarProjection hK hKM hE hD) z‖ = |b| * ‖z‖ := by
@@ -684,7 +684,7 @@ theorem trace_mul_diagonalPart (A X : Matrix n n ℂ) :
 
 variable (w : n → ℝ) (hw : ∀ i, 0 < w i) (hsum : ∑ i, w i = 1)
 
-/-- The diagonal part is a compatible dephasing map for a diagonal state. -/
+/-- The diagonal part is a compatible dephasing map for a diagonal faithful state. -/
 def diagonalDephasing : Dephasing (Root.ofWeights w hw hsum) where
   D := diagonalPart
   pair :=

@@ -940,12 +940,15 @@ _LEAN_LINK_KINDS = frozenset({"theorem", "axiom", "lemma"})
 
 
 @register_check("chain_backing_targets_resolve",
-                "Every Lean target named in a claims-review chain of backing exists")
+                "Claims-review backing links name Lean targets that exist and no eliminated hypothesis")
 def check_chain_backing_targets_resolve() -> CheckResult:
     """Gate the resolver that `chain_canonicalize --report` already runs but never blocks on.
 
     Fails when the unresolvable count exceeds the ratchet — i.e. when a review round ADDS a
     dangling reference. The standing population is reported by paper every run.
+
+    Also fails when a link cites a hypothesis whose registry status is `eliminated`. The key
+    still exists, but `build_graph` drops its node, so the citation loses its backing.
     """
     try:
         import chain_canonicalize as _cc
@@ -954,6 +957,9 @@ def check_chain_backing_targets_resolve() -> CheckResult:
             "resolver", False,
             f"SKIPPED — chain_canonicalize unimportable ({exc}); the chain backing is "
             f"UNVERIFIED, not passing")])
+
+    from src.core.constants import HYPOTHESIS_REGISTRY
+    eliminated = {k for k, h in HYPOTHESIS_REGISTRY.items() if h.get("status") == "eliminated"}
 
     try:
         idx = _cc.GraphIndex(lean_only=True)
@@ -965,7 +971,10 @@ def check_chain_backing_targets_resolve() -> CheckResult:
     total = 0
     unresolvable: dict[str, int] = {}
     by_paper: dict[str, int] = {}
-    for paper, _sid, kind, target in _cc._iter_links():
+    retired: list[str] = []
+    for paper, sid, kind, target in _cc._iter_links():
+        if kind == "hypothesis" and (target or "").strip().split(".")[-1] in eliminated:
+            retired.append(f"{paper}:{sid} cites {target}")
         if kind not in _LEAN_LINK_KINDS:
             continue
         total += 1
@@ -999,7 +1008,11 @@ def check_chain_backing_targets_resolve() -> CheckResult:
             "ratchet", True,
             f"population fell to {n_bad} — lower UNRESOLVED_CHAIN_LINK_CEILING to match, "
             f"or the ratchet regains headroom and stops being able to fire"))
-    return CheckResult(passed=within, details=details)
+    details.append(Detail(
+        "eliminated_hypotheses", not retired,
+        f"{len(retired)} link(s) cite a hypothesis marked eliminated"
+        + (": " + "; ".join(retired[:10]) if retired else "")))
+    return CheckResult(passed=within and not retired, details=details)
 
 #: Ledger records whose `finding_id` matches no minted node. **A RATCHET: may only shrink.**
 #:
