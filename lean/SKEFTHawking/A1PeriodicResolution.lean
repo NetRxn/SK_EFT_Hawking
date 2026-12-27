@@ -26,6 +26,10 @@ proved here; the names only index free generators.
 
 ## Scope
 
+In the basis `E` the opposite algebra `A1op` has the standard Milnor product (`E 1 * E 2 = E 3`, that
+is `Sq¹Sq² = Sq³`), because the matrix product of `A1sub` is the reverse one. So `A1op` is `A(1)` in the
+usual convention.
+
 Ungraded: the internal degree of the Steenrod algebra is not tracked. The generator pattern
 repeats with period four in `k`, but no periodicity map or isomorphism is constructed. The differential and the
 homotopy were found by an exact computation outside Lean; nothing here depends on that

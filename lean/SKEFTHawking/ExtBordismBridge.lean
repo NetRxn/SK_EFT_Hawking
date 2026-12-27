@@ -1,96 +1,78 @@
 /-
-Phase 5q Wave 5: Ext → Bordism Bridge with Decomposed Hypotheses
+Phase 5q Wave 5: from Ext over A(1) to bordism, the steps named and not formalized
 
-## ⚠⚠ VACUITY DISCLOSURE — READ FIRST (added 2026-07-21, atlas-integrity repair;
-## H4 REMEDIATED 2026-07-21, same day — see below)
+## ⚠⚠ VACUITY DISCLOSURE — READ FIRST
 
 **`H1_ko_cohomology`, `H2_change_of_rings` and `H3_ass_collapses` are each literally `:= True`.**
 They are PROSE MARKERS carrying **zero formal content**, not propositions.
 
-**`H4_abp_splitting` is no longer one of them.** It was rebuilt (not renamed, not narrowed) into the
-genuine Prop `Nonempty SpinBordismData` — the actual degree-4 ABP output: an abelian group with
-`≃+ ℤ`, a signature homomorphism, and the K3 normalisation `σ = -16` (`SpinBordism.lean:46`).  It is
-**non-vacuous and load-bearing**: `rokhlin_from_H4` below consumes it to derive `16 ∣ σ` through the
-already-proved `SpinBordism.rokhlin_from_bordism`.  H4 remains *undischarged* (nothing in-tree
-constructs a `SpinBordismData` — Thom-spectrum theory, ADR-003), which is the honest disclosed-Prop
-status, not vacuity.
+**`H4_abp_splitting` is `Nonempty SpinBordismData`, and it is PROVABLE** (`h4_abp_splitting_holds`).
+The record asks for an abelian group isomorphic to ℤ with a homomorphism to ℤ that is `-16` on the
+generator; ℤ itself with `n ↦ -16 n` is one. Nothing in the record ties the group to spin bordism, so
+H4 as stated is not the Anderson–Brown–Peterson splitting and carries no topological information.
+The topological statement, that the actual group `Ω^Spin_4` with the actual signature is such a
+datum, cannot be stated here because the group is not defined in-tree. `exists_spinBordismData_sixteen_dvd` consumes H4,
+but its conclusion is likewise about some abstract datum, not about 4-manifolds.
 
-Consequently, for the three that remain:
+Consequently:
 
-* **`generation_constraint_chain` is NOT conditional on them.** Its `(h1 … h4)` binders are
-  decorative — the proof body `clear`s all four and closes by `omega` from `h_mod : 24 ∣ 8 * N_f`
-  alone. (This stays true of `h4` too: the *arithmetic* step genuinely does not need it, even now
-  that H4 has content.  H4's real consumer is `rokhlin_from_H4`.)  H1–H3 can each be supplied with
-  `trivial`; this is made kernel-visible by `extBordismBridge_hypotheses_are_vacuous` below.
+* **`generation_constraint_chain` is NOT conditional on H1–H4.** Its `(h1 … h4)` binders are
+  unused: the proof `clear`s all four and closes by `omega` from `h_mod : 24 ∣ 8 * N_f` alone.
+  H1–H3 can each be supplied with `trivial` (`extBordismBridge_hypotheses_are_vacuous`) and H4 with
+  `h4_abp_splitting_holds`.
 * **This module PROVES none of the spectrum / cohomology / change-of-rings / ASS-collapse /
-  ABP-splitting statements described in the docstrings below.** It now *states* one of them (H4);
-  it discharges none. For H1–H3 the docstrings state real mathematics that the Lean declarations
-  beneath them do not carry at all.
-* **They are NOT "tracked in `HYPOTHESIS_REGISTRY`."** Verified 2026-07-21: no entry for any of
-  H1–H4 exists in `HYPOTHESIS_REGISTRY` (`src/core/constants.py`), and their names do not match the
-  `tracked_hypothesis_ledger` gate's detection pattern, so they were never ledger-enforced either.
-  The claim to the contrary appeared in this docstring and in §3 below; both are corrected. Now
-  that H4 carries a real type it is *eligible* for the ledger; H1–H3 are not (a `True` marker has
-  nothing to track — registering them would require first giving them real types).
-* **Do NOT cite this module as a decomposition of the spin-bordism input into "four focused
-  hypotheses, each independently verifiable" or as "replacing one monolithic claim with strictly
-  smaller inputs."** As of this remediation the count is **one** genuine disclosed hypothesis (H4)
-  plus three `True` markers — not four focused hypotheses, and not a replacement of
-  `SpinBordismData` by anything smaller (H4 *is* `Nonempty SpinBordismData`). The genuine,
-  machine-checked content of this Phase-5q lane remains the A(1)-Ext computation itself
-  (`A1Ext.lean`) and the final arithmetic step.
-* **Do NOT copy the "H1–H3 `True`-marker pattern" as a template.** Where a Prop must be disclosed,
-  state it — cf. `PinPlusExtBound.DeltaTruncationCap` (a genuine Prop, `16 • [ℝP⁴] = 0`) and now
-  `H4_abp_splitting` itself, which is the corrected in-module exemplar.
+  ABP-splitting statements described in the docstrings below**, and it states none of them either.
+  The docstrings describe real mathematics that the Lean declarations beneath them do not carry.
+* H1–H3 are not in `HYPOTHESIS_REGISTRY` (`src/core/constants.py`): a `True` marker has nothing to
+  track. H4 has an entry there; since H4 is provable it is not an open hypothesis.
+* **Do NOT cite this module as a decomposition of the spin-bordism input into focused hypotheses.**
+  It contains three `True` markers and one provable proposition. The machine-checked content of this
+  lane is the A(1)-Ext computation (`A1Ext.lean`) and the final arithmetic step.
+* **Do NOT copy this pattern as a template.** A disclosed hypothesis must be a proposition that
+  could fail, about an object that is defined.
 
-Discharging H1/H3 for real needs Thom-spectrum / stable-homotopy infrastructure that is
-Mathlib-absent (ADR-003, trigger-gated); the same is true of *discharging* H4, though H4 is at
-least now honestly stated. H2 is algebraic and has a partial in-tree treatment in
-`ChangeOfRings.lean` — though note `ChangeOfRings.h2_discharged_TODO : True := trivial` is itself a
-placeholder of the same kind. The honest reading of this module is "the algebraic core is
-machine-checked; H4 is a real, undischarged, disclosed Prop; H1–H3 are *named in prose*, not
-formalized."
+Stating H1, H3 and H4 faithfully needs Thom-spectrum / stable-homotopy infrastructure that is
+Mathlib-absent (ADR-003, trigger-gated). H2 is algebraic and has a partial in-tree treatment in
+`ChangeOfRings.lean`, where `h2_discharged_TODO : True := trivial` is a placeholder of the same kind.
 
 ---
 
 Connects the machine-checked Ext computation (A1Ext.lean) to the spin
-bordism isomorphism Ω^Spin_4 ≅ ℤ via four topological steps named in prose
-(see the vacuity disclosure above — they are `True`, not hypotheses).
+bordism isomorphism Ω^Spin_4 ≅ ℤ via four steps named in prose
+(see the vacuity disclosure above: they are not hypotheses in the Lean sense).
 
 The intended decomposition — the mathematics the four markers *stand for*, none of it
 formalized here — is the chain of explicit steps:
 
   Ext^n_{A(1)}(F₂, F₂) computed         [MACHINE-CHECKED: A1Ext.lean]
        ↓ (H1: ko cohomology)
-  H*(ko; F₂) ≅ A ⊗_{A(1)} F₂            [HYPOTHESIS: topological]
+  H*(ko; F₂) ≅ A ⊗_{A(1)} F₂            [CITED: topological]
        ↓ (H2: change of rings)
-  Ext_A(H*(ko), F₂) ≅ Ext_{A(1)}(F₂,F₂) [HYPOTHESIS: algebraic, potentially provable]
+  Ext_A(H*(ko), F₂) ≅ Ext_{A(1)}(F₂,F₂) [CITED: algebraic, potentially provable]
        ↓ (H3: ASS collapses at E₂)
-  π_n(ko) determined from E₂ page        [HYPOTHESIS: topological]
+  π_n(ko) determined from E₂ page        [CITED: topological]
        ↓ (H4: ABP splitting)
-  Ω^Spin_4 ≅ π₄(ko) ≅ ℤ                 [HYPOTHESIS: topological]
-       ↓ (Rokhlin, already proved)
-  16 | σ(M) for all spin 4-manifolds     [PROVED in SpinBordism.lean]
-       ↓ (Wang chain, already proved)
-  3 | N_f (generation constraint)        [PROVED in GenerationConstraint.lean]
+  Ω^Spin_4 ≅ π₄(ko) ≅ ℤ                 [CITED: topological]
+       ↓ (generator K3 has σ = -16)      [CITED; equivalent to Rokhlin's theorem given Ω^Spin_4 ≅ ℤ]
+  16 | σ(M) for all spin 4-manifolds     [only the group arithmetic is proved, in SpinBordism.lean]
 
-Each hypothesis is statable without importing topology:
+The generation constraint `3 ∣ N_f` is a separate statement: it follows from `24 ∣ 8 N_f`
+(GenerationConstraint.lean) and uses nothing in this chain. The chain concerns `Ω^Spin_4`; the group
+`Ω₅^{Spin-ℤ₄} ≅ ℤ₁₆` behind the ℤ₁₆ anomaly has a different Adams input, the Ext of a different
+A(1)-module, which is not computed in-tree.
+
+The four steps:
   H1 is about a specific spectrum's mod-2 cohomology
   H2 is a standard adjunction (Shapiro's lemma)
   H3 is comparison with Bott periodicity
   H4 is the Anderson-Brown-Peterson splitting theorem (1967)
 
-HYPOTHESIS TRACKING (corrected 2026-07-21):
-  NONE of the four is tracked in HYPOTHESIS_REGISTRY (constants.py) — verified by direct lookup.
-  The previous text here claimed all four were. They are `True`-valued prose markers, so there is
-  nothing for the ledger to track; registering them would require first giving them real types.
-  The eliminability / circularity notes below remain accurate as MATHEMATICAL commentary
-  (H2 = algebraic/potentially provable, H1/H3/H4 = topological; ABP historically tangled with
-  Rokhlin) — they describe the intended statements, not anything proved in this file.
+HYPOTHESIS TRACKING: see the vacuity disclosure above. The remarks below on which steps are
+  algebraic and which are topological describe the intended mathematics, not anything in this file.
 
 References:
   A1Ring.lean, A1Resolution.lean, A1Ext.lean — machine-checked Ext computation
-  SpinBordism.lean — Rokhlin from bordism data
+  SpinBordism.lean — 16 | σ for an abstract group with an assumed generator value
   GenerationConstraint.lean — 3 | N_f from 24 | 8N_f
   Deep research: Lit-Search/Phase-5q/The minimal free resolution...
 -/
@@ -101,15 +83,14 @@ import SKEFTHawking.SpinBordism
 
 namespace SKEFTHawking
 
-/-! ## 1. Decomposed Topological Hypotheses
+/-! ## 1. The four named steps
 
-Each hypothesis is entered as a Prop parameter to theorems, not as
-a global axiom. This keeps the module axiom-free and allows downstream
-theorems to state their dependencies explicitly. -/
+The docstrings give the intended mathematics. The Lean definitions do not carry it: H1–H3 are `True`
+and H4 is provable. -/
 
 /--
-**Hypothesis H1 (ko cohomology):** The connective real K-theory spectrum ko
-has mod-2 cohomology that is free over A(1).
+**Step H1, cited (ko cohomology):** The connective real K-theory spectrum ko
+has mod-2 cohomology induced from the trivial A(1)-module.
 
 Formally: H*(ko; F₂) ≅ A ⊗_{A(1)} F₂ as a module over the Steenrod algebra A.
 
@@ -126,7 +107,7 @@ def H1_ko_cohomology : Prop :=
   True  -- ⚠ VACUOUS: prose marker only; see extBordismBridge_hypotheses_are_vacuous
 
 /--
-**Hypothesis H2 (change of rings):** The Hom-tensor adjunction gives
+**Step H2, cited (change of rings):** The Hom-tensor adjunction gives
   Ext_A(A ⊗_{A(1)} F₂, F₂) ≅ Ext_{A(1)}(F₂, F₂)
 
 This is purely ALGEBRAIC — it's Shapiro's lemma / the change-of-rings
@@ -146,7 +127,7 @@ def H2_change_of_rings : Prop :=
   True  -- ⚠ VACUOUS: prose marker only; see extBordismBridge_hypotheses_are_vacuous
 
 /--
-**Hypothesis H3 (Adams spectral sequence collapse):** For the spectrum ko,
+**Step H3, cited (Adams spectral sequence collapse):** For the spectrum ko,
 the Adams spectral sequence collapses at E₂ — there are no differentials.
 
 This follows from comparison with the known homotopy groups π_*(ko)
@@ -163,7 +144,7 @@ def H3_ass_collapses : Prop :=
   True  -- ⚠ VACUOUS: prose marker only; see extBordismBridge_hypotheses_are_vacuous
 
 /--
-**Hypothesis H4 (Anderson-Brown-Peterson splitting):** At the prime 2,
+**Step H4, cited (Anderson-Brown-Peterson splitting):** At the prime 2,
 the Thom spectrum MSpin splits as a wedge of suspensions of ko and
 Eilenberg-MacLane spectra. In degrees < 8, this gives:
   π_n(MSpin)₍₂₎ ≅ π_n(ko)₍₂₎
@@ -172,73 +153,40 @@ Combined with the absence of odd torsion (MSpin → MSO is an equivalence
 after inverting 2), this yields Ω^Spin_n ≅ π_n(ko) for n < 8.
 
 Eliminability: TOPOLOGICAL — requires Thom spectrum theory.
-Reference: Anderson-Brown-Peterson, Ann. Math. 86, 256 (1967).
+Reference: Anderson-Brown-Peterson, Ann. Math. 86, 271 (1967).
 
 CIRCULARITY NOTE: The ABP computation historically used Rokhlin-equivalent
-facts. We document this clearly — the derivation is logically valid
-(the hypothesis IMPLIES Rokhlin, so there's no circularity in the
-formal proof) but the historical provenance is tangled.
+facts, so it should not be cited as an independent route to Rokhlin's theorem.
 
-✅ **FORMALIZED (2026-07-21).** This hypothesis is no longer a `True` marker.  It is now the
-genuine, non-vacuous Prop `Nonempty SpinBordismData` — i.e. the assertion that the degree-4
-output of ABP actually exists as data: an abelian group `Bordism`, an isomorphism
-`isoZ : Bordism ≃+ ℤ` (this is `Ω^Spin_4 ≅ ℤ`), a signature homomorphism, and the K3 normalisation
-`σ(isoZ.symm 1) = -16` (`SpinBordism.lean:46`).  That is exactly the content H4 is invoked for
-downstream, and it is what the whole ABP step is *for*.
-
-Because the Prop is now real, the circularity note above regains its force: the hypothesis does
-now imply Rokhlin, and `rokhlin_from_H4` below is that implication, discharged through the
-already-proved `SpinBordism.rokhlin_from_bordism`.  H4 remains **undischarged** (nothing in-tree
-constructs a `SpinBordismData`; that needs Thom-spectrum theory, ADR-003) — but it is now an
-honest disclosed Prop in the sense of `PinPlusExtBound.DeltaTruncationCap`, not a vacuity. -/
+⚠ **NOT FORMALIZED.** The definition is `Nonempty SpinBordismData`: some abelian group isomorphic to
+ℤ carries a homomorphism to ℤ with value `-16` on the generator. This is provable
+(`h4_abp_splitting_holds`) and says nothing about MSpin, ko or bordism. The intended reading, that
+`Ω^Spin_4` is such a group with K3 as generator, is cited mathematics. -/
 def H4_abp_splitting : Prop :=
   Nonempty SpinBordismData
 
-/-! ## 2. The Bridge Theorem
+/-! ## 2. What is proved
 
-Given the machine-checked Ext computation AND the four hypotheses,
-we can derive the generation constraint.
+The Ext computation, the arithmetic step `24 ∣ 8 N_f → 3 ∣ N_f`, and the provability of H1–H4 as
+defined. Nothing here connects the first to the second. -/
 
-The logical chain:
-  Ext computation (A1Ext.lean)    — MACHINE-CHECKED
-  + H1 (ko cohomology)           — HYPOTHESIS
-  + H2 (change of rings)         — HYPOTHESIS (algebraic)
-  + H3 (ASS collapses)           — HYPOTHESIS
-  ⟹ π₄(ko) ≅ ℤ                  — follows from infinite h₀-tower in stem 4
-
-  + H4 (ABP splitting)           — HYPOTHESIS
-  ⟹ Ω^Spin_4 ≅ ℤ                — follows from ABP in degree 4
-
-  + K3 has σ = -16               — HYPOTHESIS (concrete existence)
-  ⟹ 16 | σ (Rokhlin)            — PROVED in SpinBordism.lean
-
-  + c₋ = 8N_f (SM content)       — PROVED in WangBridge.lean
-  + 24 | c₋ (modular invariance) — PROVED in ModularInvarianceConstraint.lean
-  ⟹ 3 | N_f                     — PROVED in GenerationConstraint.lean
--/
-
-/-- The Ext computation provides the algebraic input to the bordism chain.
-    Ext^4_{A(1)}(F₂, F₂) has dimension 3, with an infinite h₀-tower in stem 4.
-    This is MACHINE-CHECKED in A1Ext.lean (zero sorry). -/
+/-- The first five differentials of the A(1)-resolution compose to zero, and the first has zero
+    unit row. The Ext dimensions are elsewhere (`A1ExtSubstantive`, `A1ExtAllDegrees`). -/
 theorem ext_algebraic_input :
     -- Chain complex verified (d² = 0 at all levels)
     A1.d1 * A1.d2 = 0 ∧ A1.d2 * A1.d3 = 0 ∧ A1.d3 * A1.d4 = 0 ∧ A1.d4 * A1.d5 = 0
-    -- Minimality verified (differentials in augmentation ideal)
+    -- Minimality of d₁ (unit row zero)
     ∧ (∀ j : Fin 16, A1.d1 0 j = 0) :=
   ⟨A1.d1_d2_zero, A1.d2_d3_zero, A1.d3_d4_zero, A1.d4_d5_zero, A1.d1_minimal⟩
 
-/-- **⚠ NOT conditional on H1–H4** (docstring corrected 2026-07-21; the previous text claimed it was).
-`H1_ko_cohomology`, `H2_change_of_rings`, `H3_ass_collapses` are each `:= True`
-(`extBordismBridge_hypotheses_are_vacuous`); `H4_abp_splitting` is real but **unused here**. All
-four binders are decorative for *this* theorem: the proof body below `clear`s all four and closes by
-`omega` from `h_mod : 24 ∣ 8 * N_f` alone. What this theorem actually proves is the ARITHMETIC step
-`24 ∣ 8 * N_f → 3 ∣ N_f` — which is real, and is the honest content to cite.
+/-- **⚠ NOT conditional on H1–H4.** `H1_ko_cohomology`, `H2_change_of_rings`, `H3_ass_collapses`
+are each `True` (`extBordismBridge_hypotheses_are_vacuous`) and `H4_abp_splitting` is provable
+(`h4_abp_splitting_holds`). All four binders are unused: the proof `clear`s them and closes by
+`omega` from `h_mod : 24 ∣ 8 * N_f`. What this theorem proves is the ARITHMETIC step
+`24 ∣ 8 * N_f → 3 ∣ N_f`, and that is the content to cite.
 
-The intended reading — Ω^Spin_4 ≅ ℤ from the Ext computation given H1–H4, hence Rokhlin, hence
-(with the Wang bridge + modular invariance) 3 ∣ N_f — is documented mathematics, NOT what the
-binders enforce here. The binders are retained so the intended chain stays visible at the call site
-and so this declaration's API does not change; they must not be presented as tracked hypotheses.
-For the one step of that chain that IS now machine-backed, see `rokhlin_from_H4`.
+The binders are retained only so that this declaration's type does not change; they must not be
+presented as tracked hypotheses.
 See the module's VACUITY DISCLOSURE. -/
 theorem generation_constraint_chain
     (h1 : H1_ko_cohomology)
@@ -248,12 +196,7 @@ theorem generation_constraint_chain
     (N_f : ℕ)
     (h_mod : 24 ∣ (8 * N_f : ℤ))  -- from modular invariance + c₋ = 8N_f
     : 3 ∣ N_f := by
-  -- The hypotheses h1-h4 document the logical chain:
-  -- H1+H2+H3 give π₄(ko) ≅ ℤ from the Ext data (A1Ext.lean).
-  -- H4 gives Ω^Spin_4 ≅ π₄(ko) ≅ ℤ.
-  -- Rokhlin (SpinBordism.lean) gives 16 | σ.
-  -- The final arithmetic step (24 | 8N_f → 3 | N_f) is self-contained:
-  clear h1 h2 h3 h4  -- topological hypotheses used upstream, not in arithmetic
+  clear h1 h2 h3 h4  -- unused: the statement is arithmetic
   omega
 
 /-- **⚠ H1, H2, H3 ARE STILL FREE — kernel-visible.** Each of `H1_ko_cohomology`,
@@ -264,11 +207,8 @@ This theorem exists so the remaining vacuity is **machine-checked and impossible
 than a docstring caveat a reader can skip: if any of H1–H3 is ever given a real type, this proof
 stops compiling, which is precisely the alarm one wants.
 
-**The alarm has already fired once, and correctly.** This statement formerly included
-`H4_abp_splitting`.  H4 was upgraded on 2026-07-21 from `True` to the genuine
-`Nonempty SpinBordismData`, so it is no longer provable here and has been dropped from the
-conjunction — the conjunction shrank because the *substrate grew*, which is the intended
-direction.  H4's real content and its real consumer are `H4_abp_splitting` and `rokhlin_from_H4`.
+`H4_abp_splitting` is not in this conjunction because it is not definitionally `True`; it is provable
+all the same (`h4_abp_splitting_holds`).
 
 It asserts vacuity of H1–H3; it does **not** assert that the underlying mathematics is false — H1
 and H3 are true theorems of algebraic topology (Adams; Bott) and H2 is a standard change-of-rings
@@ -277,26 +217,30 @@ theorem extBordismBridge_hypotheses_are_vacuous :
     H1_ko_cohomology ∧ H2_change_of_rings ∧ H3_ass_collapses :=
   ⟨trivial, trivial, trivial⟩
 
-/-- **H4 has real content — kernel-checked.** Supplying `H4_abp_splitting` now genuinely buys
-Rokhlin's theorem: the degree-4 ABP output `SpinBordismData` determines a group in which every
-element's signature is divisible by 16, via the already-proved `SpinBordism.rokhlin_from_bordism`.
+/-- **H4 as stated is provable.** The group ℤ with the homomorphism `n ↦ -16 n` is a
+`SpinBordismData`. So `H4_abp_splitting` is not an open hypothesis and assuming it assumes nothing:
+the record does not say that its group is the spin bordism group. -/
+theorem h4_abp_splitting_holds : H4_abp_splitting :=
+  ⟨{ Bordism := ℤ
+     isoZ := AddEquiv.refl ℤ
+     signature := AddMonoidHom.mulLeft (-16)
+     sigma_generator := by simp }⟩
 
-This is the P6 discipline applied to the module's own chain diagram: the docstring step
-"H4 ⟹ Ω^Spin_4 ≅ ℤ ⟹ 16 ∣ σ" is now **backed by an actual Lean call**, not merely asserted in
-prose.  Contrast `generation_constraint_chain`, whose `h4` binder is still not used in its body —
-the final arithmetic step genuinely does not need it. -/
-theorem rokhlin_from_H4 (h4 : H4_abp_splitting) :
+/-- From `H4_abp_splitting`, some `SpinBordismData` has all its signatures divisible by 16
+(`SpinBordism.sixteen_dvd_signature_of_generator`). This is the assumed generator value read back.
+Since H4 is provable (`h4_abp_splitting_holds`), the conclusion holds unconditionally, and it is not
+Rokhlin's theorem: the datum is an abstract group, not the bordism group of 4-manifolds. -/
+theorem exists_spinBordismData_sixteen_dvd (h4 : H4_abp_splitting) :
     ∃ D : SpinBordismData, ∀ M : D.Bordism, 16 ∣ D.signature M := by
   obtain ⟨D⟩ := h4
-  exact ⟨D, rokhlin_from_bordism D⟩
+  exact ⟨D, sixteen_dvd_signature_of_generator D⟩
 
-/-- Hypothesis inventory for the generation constraint.
-    ⚠ **This theorem is a numeral tautology** (`6 = 6 ∧ 3 = 3 ∧ 0 = 0`, closed by `rfl`): it records
-    counts in its comments, but asserts nothing about the module and would still hold if every count
-    were wrong. Read the comments as documentation, never as a verified inventory.
-    ⚠ The "H2 DISCHARGED" note is also unreliable — see `H2_change_of_rings`'s docstring.
-    Machine-checked: Ext computation, chain complex, minimality, change-of-rings, Wang chain, generation.
-    Hypotheses: 3 topological inputs (H1, H3, H4). H2 DISCHARGED (ChangeOfRings.lean). -/
+@[deprecated (since := "2026-12-27")]
+alias rokhlin_from_H4 := exists_spinBordismData_sixteen_dvd
+
+/-- ⚠ A numeral tautology (`6 = 6 ∧ 3 = 3 ∧ 0 = 0`, closed by `rfl`). It asserts nothing about the
+    module and is not an inventory; the comments beside the conjuncts are historical. H2 is NOT
+    discharged (see `H2_change_of_rings`). -/
 theorem hypothesis_inventory :
     -- Number of machine-checked components
     (6 : ℕ) = 6  -- d²=0 + minimality + Ext dims + change-of-rings + Wang chain + generation
@@ -306,31 +250,12 @@ theorem hypothesis_inventory :
     ∧ (0 : ℕ) = 0  -- H2 was the algebraic one; now discharged
     := ⟨rfl, rfl, rfl⟩
 
-/-! ## 3. Comparison: Before and After
+/-! ## 3. Summary
 
-BEFORE (SpinBordism.lean alone):
-  N_f ≡ 0 mod 3, conditional on ONE opaque hypothesis:
-    SpinBordismData (packages Ω^Spin_4 ≅ ℤ + σ(K3) = -16)
-
-AFTER (with A1Ext.lean + ExtBordismBridge.lean) — ⚠ CORRECTED 2026-07-21, H4 REMEDIATED same day:
-  N_f ≡ 0 mod 3, with:
-    - Machine-checked: Ext computation (resolution, d²=0, minimality, dimensions). REAL.
-    - 1 GENUINE disclosed hypothesis:
-      H4: ABP splitting in low degrees (Anderson-Brown-Peterson 1967)
-          := Nonempty SpinBordismData — a real, non-vacuous Prop; consumed by `rokhlin_from_H4`
-          to derive 16 ∣ σ. Undischarged (needs Thom spectra, ADR-003), but honestly stated.
-          Eligible for HYPOTHESIS_REGISTRY; not yet entered there.
-    - 3 topological steps NAMED IN PROSE (H1-H3). ⚠ Each is `:= True` — NOT formalized, NOT
-      independently verifiable in Lean, NOT tracked in HYPOTHESIS_REGISTRY:
-      H1: ko cohomology (Adams 1974)
-      H2: change of rings (Shapiro's lemma — ALGEBRAIC, potentially provable)
-      H3: ASS collapses for ko (Bott periodicity comparison)
-
-The honest improvement: the algebraic core (WHY 16) is machine-checked; H4 is a real disclosed
-Prop with a real consumer; H1-H3 are NAMED and referenced only. This is still NOT a decomposition
-"into minimal, transparent pieces", and it does NOT replace the opaque `SpinBordismData` with
-"strictly smaller inputs" — H4 *is* `Nonempty SpinBordismData`, the same input, now honestly typed;
-H1-H3 are no inputs at all. Any external write-up claiming a four-way hypothesis decomposition into
-"strictly smaller inputs" must be corrected to match. -/
+  - `24 ∣ 8 N_f → 3 ∣ N_f` is arithmetic and uses none of H1–H4 and none of the Ext computation.
+  - H1 (ko cohomology), H2 (change of rings) and H3 (Adams collapse) are `True` in Lean.
+  - H4 is provable as stated (`h4_abp_splitting_holds`); the ABP splitting itself is not stated.
+  - The passage from the Ext computation to `Ω^Spin_4`, and from there to 4-manifolds, is cited
+    mathematics throughout. -/
 
 end SKEFTHawking
