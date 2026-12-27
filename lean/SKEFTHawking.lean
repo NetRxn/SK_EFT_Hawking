@@ -1800,7 +1800,16 @@ import SKEFTHawking.MicroscopicCoefficientMatch
 import SKEFTHawking.EinsteinCartanExtension
 import SKEFTHawking.FLRWDynamics
 import SKEFTHawking.DeSitterVacuumScale
+import SKEFTHawking.DeSitterHorizonEntropy
+import SKEFTHawking.AlcockPaczynskiBound
+import SKEFTHawking.ADWEffectivePotential
 import SKEFTHawking.GravitationalWaves
+import SKEFTHawking.InducedPhotonSpeed
+import SKEFTHawking.PropagationCone
+import SKEFTHawking.InducedTensorSpeed
+import SKEFTHawking.RegulatorExtremal
+import SKEFTHawking.RegulatorShape
+import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
@@ -1808,6 +1817,7 @@ import SKEFTHawking.ContinuumCatalan
 import SKEFTHawking.HorizonWittBoundary
 import SKEFTHawking.BHThermodynamicsFourLaws
 import SKEFTHawking.AcousticCoolingLaw
+import SKEFTHawking.EvaporationTurnoverNoGo
 import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor
@@ -4162,6 +4172,14 @@ import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
 import SKEFTHawking.QuantumNetwork.ErrorBasisDiamond
+-- Certified two-sided diamond-distance bounds from exact Gaussian-integer witnesses, with worked channels.
+import SKEFTHawking.QuantumNetwork.DiamondCertificate
+import SKEFTHawking.QuantumNetwork.DiamondCertificateExamples
+-- Two channels in one unitary error basis (total-variation formula), Pauli strings on N qubits, and a pair needing an ancilla.
+import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
+import SKEFTHawking.QuantumNetwork.PauliStringDiamond
+import SKEFTHawking.QuantumNetwork.AncillaNecessity
+import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
 -- Phase 6AK Wave 6AK.5 (2026-06-03): code-distance error-suppression / threshold theorem (abstract QEC).
@@ -4222,6 +4240,7 @@ import SKEFTHawking.QuantumNetwork.FiniteAdaptiveMapPerturbation
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveMixtureSurvival
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveReadoutDiscrimination
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveReadoutRobustness
+import SKEFTHawking.QuantumNetwork.FiniteFamilyReadout
 import SKEFTHawking.QuantumNetwork.FiniteQutritPhysicalMemory
 import SKEFTHawking.QuantumNetwork.FiniteQutritInvariantCarrier
 import SKEFTHawking.QuantumNetwork.FiniteQutritInvariantReconstruction
@@ -4263,6 +4282,9 @@ import SKEFTHawking.FiniteDephasingPhase
 import SKEFTHawking.FiniteDephasingPhaseLindblad
 import SKEFTHawking.FiniteDiagonalSectors
 import SKEFTHawking.FiniteQubitPauliPhase
+import SKEFTHawking.FiniteMemoryLift
+import SKEFTHawking.FiniteRetainedReadout
+import SKEFTHawking.FiniteQubitPauliReadout
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -5633,7 +5655,12 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
+import SKEFTHawking.EvenUnimodularRanks
+import SKEFTHawking.A1ExtLowDegrees
+import SKEFTHawking.A1PeriodicResolution
+import SKEFTHawking.A1ExtAllDegrees
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

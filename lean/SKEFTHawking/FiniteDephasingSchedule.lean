@@ -75,6 +75,9 @@ theorem D_rho : T.D S.rho = S.rho := T.pair.stationary T.map_one
 theorem trace_rho (A : Matrix n n ℂ) : (S.rho * T.D A).trace = (S.rho * A).trace := by
   rw [T.pair.dual, T.D_rho]
 
+/-- The dephasing map preserves the trace. -/
+theorem trace_D (X : Matrix n n ℂ) : (T.D X).trace = X.trace := T.pair.trace_map T.map_one X
+
 theorem expectation_D (A : Matrix n n ℂ) : expectation S (T.D A) = expectation S A := by
   rw [expectation_apply, expectation_apply, T.trace_rho]
 
@@ -181,6 +184,22 @@ theorem state_convex (a b : ℝ) (X : Matrix n n ℂ) :
       (1 - (a : ℂ)) • (X.trace • S.rho) + ((a : ℂ) - (b : ℂ)) • T.D X + (b : ℂ) • X := by
   rw [state_apply]
   module
+
+/-- On a traceless matrix the reset part of the state map drops out. -/
+theorem state_of_trace_eq_zero (a b : ℝ) {W : Matrix n n ℂ} (hW : W.trace = 0) :
+    T.state a b W = ((a : ℂ) - (b : ℂ)) • T.D W + (b : ℂ) • W := by
+  rw [state_convex, hW, zero_smul, smul_zero, zero_add]
+
+/-- The state map scales a traceless matrix that the dephasing map fixes by `a`. -/
+theorem state_of_centered (a b : ℝ) {W : Matrix n n ℂ} (hW : W.trace = 0)
+    (hD : T.D W = W) : T.state a b W = (a : ℂ) • W := by
+  rw [T.state_of_trace_eq_zero a b hW, hD, ← add_smul, sub_add_cancel]
+
+/-- The state map scales a matrix that the dephasing map annihilates by `b`. -/
+theorem state_of_dephased (a b : ℝ) {W : Matrix n n ℂ} (hD : T.D W = 0) :
+    T.state a b W = (b : ℂ) • W := by
+  rw [T.state_of_trace_eq_zero a b (by rw [← T.trace_D, hD, Matrix.trace_zero]), hD,
+    smul_zero, zero_add]
 
 /-- For `0 ≤ b ≤ a ≤ 1` the state map preserves positive semidefinite operators. -/
 theorem state_posSemidef {a b : ℝ} (hb : 0 ≤ b) (hba : b ≤ a) (ha : a ≤ 1)
@@ -549,6 +568,21 @@ theorem scheduleState_trace (s : Schedule) (X : Matrix n n ℂ) :
 
 theorem scheduleState_rho (s : Schedule) : scheduleState T s S.rho = S.rho :=
   T.state_apply_rho _ _
+
+/-- On a traceless matrix the reset part of the state action drops out. -/
+theorem scheduleState_of_trace_eq_zero (s : Schedule) {W : Matrix n n ℂ} (hW : W.trace = 0) :
+    scheduleState T s W = ((alpha s : ℂ) - (beta s : ℂ)) • T.D W + (beta s : ℂ) • W :=
+  T.state_of_trace_eq_zero _ _ hW
+
+/-- The state action scales a traceless matrix that the dephasing map fixes by `alpha`. -/
+theorem scheduleState_of_centered (s : Schedule) {W : Matrix n n ℂ} (hW : W.trace = 0)
+    (hD : T.D W = W) : scheduleState T s W = (alpha s : ℂ) • W :=
+  T.state_of_centered _ _ hW hD
+
+/-- The state action scales a matrix that the dephasing map annihilates by `beta`. -/
+theorem scheduleState_of_dephased (s : Schedule) {W : Matrix n n ℂ} (hD : T.D W = 0) :
+    scheduleState T s W = (beta s : ℂ) • W :=
+  T.state_of_dephased _ _ hD
 
 section Transfer
 variable {ι : Type*} [Fintype ι] {K : Matrix ι ι ℂ} {M : ι → Matrix n n ℂ}

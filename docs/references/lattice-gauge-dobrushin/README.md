@@ -11,8 +11,9 @@ Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
 | `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
 | `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
 
-Five modules are original to this repository: `MarkovSemigroups/Compat.lean`,
+Six modules are original to this repository: `MarkovSemigroups/Compat.lean`,
 `MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean`,
+`MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean`,
 `LatticeGauge/UnitaryStrongCouplingDecay.lean`,
 `LatticeGauge/CompactGroupStrongCouplingDecay.lean` and `ClassicalIsingDecay.lean`. The chain
 lemma `condDist_cylinder_eq_of_agree_on_zero_influence` in `CovarianceDecay.lean` restates
@@ -46,6 +47,11 @@ header and names its source file and commit in its first lines.
 - `SKEFTHawking.ClassicalIsing.ising_spin_covariance_decay`: the zero-field Ising model
   on any finite connected graph of maximum degree `Δ`, for `K ≥ 0` with
   `Δ (1 - exp(-4K)) < 1`.
+- `SKEFTHawking.MarkovSemigroups.TensorGibbs.conditioning_decay` and
+  `SKEFTHawking.ClassicalIsing.ising_conditioning_decay`: in the same regime, fixing the
+  spins on a set `N` of sites changes the probability of any event at a site `y` by at
+  most `∑_{x ∈ N} α^dist(y,x) / (1 - α)`, hence by at most `|N| α^r / (1 - α)` when `N`
+  is at distance at least `r` (`conditioning_decay_of_far`). The bound is useful only where `|N| α^r` is small.
 
 These are fixed-lattice statements in the strong-coupling (high-temperature) regime, the
 regime of Dobrushin uniqueness. They involve no continuum limit, no weak coupling and no
