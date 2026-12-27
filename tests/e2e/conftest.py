@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -85,6 +86,7 @@ def dashboard_url():
         [sys.executable, str(DASHBOARD), "--port", str(port),
          "--no-browser", "--no-pg-sync"],
         cwd=str(PROJECT_ROOT),
+        env={**os.environ, 'SK_EFT_GRAPH_SOURCE': 'json'},
         stdout=log,
         stderr=subprocess.STDOUT,
     )
@@ -148,6 +150,77 @@ def console_errors(page):
     )
     page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
     return errors
+
+
+@pytest.fixture
+def dummy_paper_dashboard(tmp_path, monkeypatch):
+    """Real CLI/server with disposable papers; no production corpus or database."""
+    monkeypatch.syspath_prepend(str(PROJECT_ROOT / "scripts"))
+    from test_helpers import make_v2_review, make_v2_sentence
+
+    root = tmp_path.resolve()
+    papers = root / "papers"
+    papers.mkdir()
+    (root / "docs").mkdir()
+    (root / "lean" / "SKEFTHawking").mkdir(parents=True)
+    shutil.copytree(PROJECT_ROOT / "src", root / "src",
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    (root / "scripts").mkdir()
+    shutil.copy2(PROJECT_ROOT / "scripts" / "review_figures.py",
+                 root / "scripts" / "review_figures.py")
+    quote = "This disposable sentence tests verification controls without claiming a scientific result."
+    sentences = {}
+    for name in ("paper_a", "paper_b", "paper_escape"):
+        paper = papers / name
+        paper.mkdir()
+        sentence = make_v2_sentence(name, quote=quote)
+        sentences[name] = sentence["id"]
+        (paper / "paper_draft.tex").write_text(
+            "\\title{Dummy " + name + "}\n\\begin{abstract}\n" + quote
+            + "\nA second disposable sentence provides sufficient abstract content.\n\\end{abstract}\n")
+        (paper / "claims_review.json").write_text(json.dumps(make_v2_review(name, [sentence])))
+        (paper / "prose_state.json").write_text(json.dumps({"paper": name, "sentences": {}}))
+        (paper / "audit_log.jsonl").write_text("")
+    (papers / "paper_a" / "prose_state.json").unlink()
+    (papers / "paper_a" / "prose_state.json").symlink_to(papers / "paper_b" / "prose_state.json")
+    outside_claims = root / "outside_claims.json"
+    (papers / "paper_escape" / "claims_review.json").rename(outside_claims)
+    (papers / "paper_escape" / "claims_review.json").symlink_to(outside_claims)
+    unsafe = papers / "paper_unsafe"
+    unsafe.mkdir()
+    (root / "outside.tex").write_text("OUTSIDE_DUMMY_MARKER")
+    (unsafe / "paper_draft.tex").symlink_to(root / "outside.tex")
+    (papers / "claim_clusters.json").write_text(json.dumps({"clusters": [{
+        "id": "cluster:dummy-papers", "match_kind": "exact", "confidence": 1.0,
+        "members": [sentences["paper_a"], sentences["paper_b"]],
+        "member_papers": ["paper_a", "paper_b"], "label": "Disposable matching sentences",
+    }]}))
+    port = _free_port()
+    log_path = root / "dashboard.log"
+    with log_path.open("w") as log:
+        proc = subprocess.Popen(
+            [sys.executable, "-B", str(Path(__file__).with_name("dummy_paper_server.py")),
+             str(root), str(port)], cwd=PROJECT_ROOT,
+            env={**os.environ, "SK_EFT_GRAPH_SOURCE": "json", "PYTHONDONTWRITEBYTECODE": "1"},
+            stdout=log, stderr=subprocess.STDOUT)
+        url = f"http://localhost:{port}"
+        try:
+            _wait_until_up(url, proc, log_path)
+            yield {"url": url, "root": root, "sentences": sentences}
+        finally:
+            proc.terminate()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+            observations = json.loads((root / "server-observations.json").read_text())
+            assert observations["db_connect_attempts"] == 0
+            assert observations["violations"] == []
+            assert observations["PG_SYNC_ENABLED"] is False
+            assert observations["graph_source"] == "json"
+            assert observations["server_exit"] is True
+            assert proc.returncode == 0
 
 
 # ═══════════════════════════════════════════════════════════════════════════════════════
