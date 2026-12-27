@@ -7288,8 +7288,8 @@ def fig_phase5x_candidate_viability_matrix():
             title='Basic viability verdict',
             tickmode='array',
             tickvals=[0, 1],
-            ticktext=['NOT VIABLE', 'VIABLE'],
-            range=[-0.2, 5.5],
+            ticktext=['not viable', 'viable'],
+            range=[-0.2, 5.2],
         ),
         yaxis=dict(title='', automargin=True),
         title=dict(
@@ -7297,8 +7297,8 @@ def fig_phase5x_candidate_viability_matrix():
                   '(Lean: <i>phase5x_candidates_viability_matrix</i>)'),
             font=TITLE_FONT,
         ),
-        height=480, width=1500,
-        margin=dict(l=80, r=560, t=60, b=70),
+        height=480, width=980,
+        margin=dict(l=80, r=30, t=60, b=70),
     )
     return fig
 

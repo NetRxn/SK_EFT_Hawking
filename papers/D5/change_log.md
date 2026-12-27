@@ -278,3 +278,10 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: The hidden-sector section now states the index of odd-charge sectors, which is proved in MixedChargeAnomalyIndex. The eight-fermion set of HiddenSectorMixedCharge has index 8 and does not cancel the anomaly, so the draft no longer rests on that module.
+
+## 2026-12-27: Changes from the independent review
+
+- The statement that topological order alone cannot cancel the index is limited to symmetric topological field theories, which is what the cited sources show. A gapped fracton phase with an odd index is known (arXiv:2512.25038).
+- The tetrad potential in the text, the figure and `formulas.py` is the cutoff potential proved in `ADWEffectivePotential.lean`. The earlier expression had twice the correct coefficient of the `C^4 log` term (issue 471). The corrected derivation follows pull request 91 (Astra).
+- The viability figure is redrawn at column proportions, with the internal labels removed.
+- `stage13_redo_required` stays true.
