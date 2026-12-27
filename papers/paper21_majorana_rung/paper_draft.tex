@@ -225,7 +225,10 @@ the $\mathbb{Z}_4$ subgroup, under which $P$ changes sign
 (\texttt{expectation\_eq\_zero\_of\_odd}). An interaction that gaps the
 right-handed neutrinos without breaking these symmetries, as in symmetric mass
 generation, therefore gives no Majorana mass, neither to
-them nor to the light neutrinos. This mechanism is
+them nor to the light neutrinos. Three right-handed neutrinos cannot be gapped
+alone in this way. Their class $3 \in \mathbb{Z}_{16}$ is odd, and a gapped phase
+that keeps the symmetry would have to carry it, but a symmetric topological field
+theory has an even class~\cite{CordovaOhmori2020}. This mechanism is
 known for contact interactions~\cite{Abada1990,BarenboimRasero2011}. Breaking a
 $\mathbb{Z}_4$ symmetry spontaneously to give the heavy masses has also been
 proposed~\cite{KawasakiYanagida2023}.
@@ -453,11 +456,11 @@ pairing. Neither regime implies the other.
 Module & Theorems & Sorry \\
 \midrule
 \texttt{MajoranaRung.lean} & $16$ & $0$ \\
-\texttt{LeptonNumberPairing.lean} & $20$ & $0$ \\
+\texttt{LeptonNumberPairing.lean} & $21$ & $0$ \\
 \texttt{NeutrinoMixing.lean} & $11$ & $0$ \\
 \texttt{MajoranaRungDecoupling.lean} & $7$ & $0$ \\
 \midrule
-Total & $54$ & $0$ \\
+Total & $55$ & $0$ \\
 \bottomrule
 \end{tabular}
 \caption{Theorems in the modules of this paper. The project total is \totaltheorems\ theorems across \leanmodules\
