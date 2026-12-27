@@ -104,8 +104,8 @@ theorem hasGateCompilation (UQC : FaultTolerantUQC n d ρ ε)
       ‖ρ b i j - (U : Matrix (Fin d) (Fin d) ℂ) i j‖ < δ :=
   exists_bhsz_approximation_su ρ UQC.density U δ hδ
 
-/-- The pair-only threshold is satisfied: the level-L logical error rate decays
-    double-exponentially in `L` for any `L ≥ 1`. -/
+/-- Below the pair-only threshold the level-`L` term of the pair-only recursion
+    sequence decays double-exponentially in `L` for any `L ≥ 1`. -/
 theorem hasFaultTolerance (UQC : FaultTolerantUQC n d ρ ε) :
     ∀ L, 1 ≤ L →
       (steaneMalignancyCounts.A_CNOT : ℝ) * agpLevelSequence
@@ -118,7 +118,8 @@ end FaultTolerantUQC
 
 The substantive composition delivers a *joint* statement: BOTH universality
 (exists-braid-word approximation for any target unitary at any precision) AND
-fault-tolerance (logical-error rate below threshold-inverse at any level L ≥ 1).
+fault-tolerance (the pair-only recursion sequence stays below its
+threshold-inverse at any level L ≥ 1).
 
 Two forms are shipped:
   - `composition_conditional` — packages the hypothesis as a `FaultTolerantUQC`
@@ -161,9 +162,9 @@ level `L ≥ 1`:
 
   (2) **Fault-tolerance (logical-error suppression by concatenation):**
       A_CNOT · agpLevelSequence A_CNOT ε L < 1
-      (equivalently, the level-L logical error rate is below the threshold-
-      inverse `1 / A_CNOT`, so concatenation arbitrarily suppresses logical
-      errors when started below threshold).
+      (equivalently, the level-L term of the pair-only recursion sequence is
+      below `1 / A_CNOT`; the sequence bounds the logical error rate only in
+      the pair-only model, and the published recursion needs `ε < 1 / 36511`).
 
 This is the substantive deliverable of Phase 6p Wave 3a.3: the joint
 conjunction is what makes the stack a "fault-tolerant universal quantum
@@ -218,8 +219,8 @@ theorem fibonacci_3strand_example
 /-- **Worked example (substantive form).** The flagship Phase 6p composition
     applied to a Fibonacci 3-strand SU(3) representation: for any target
     unitary, any precision, and any AGP-concatenation level L ≥ 1, the system
-    delivers BOTH a braid-word approximation AND below-threshold logical-error
-    suppression.
+    delivers BOTH a braid-word approximation AND a pair-only recursion sequence
+    below its threshold-inverse.
 
 This is the load-bearing substantive deliverable: topological gate substrate
 (FKLW on Fibonacci qutrit) + pair-only recursion on Steane [[7,1,3]]

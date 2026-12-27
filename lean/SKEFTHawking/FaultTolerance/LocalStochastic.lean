@@ -31,7 +31,8 @@ each finite set `R` of rectangles, and need be disjoint only within `R`. That a
 concrete circuit's rectangles admit such a choice with the published counts is
 not proved here.
 
-Two no-go theorems show that the pairwise hypothesis of
+No-go theorems (`localStoch_not_submul`, `pairwise_at_base_not_sufficient`,
+`copied_conclusion_fails`, `copied_not_localStoch`) show that the pairwise hypothesis of
 `levelFailure_le_agpSeq` is neither implied by local stochastic noise nor
 sufficient at level 0 alone:
 

@@ -94,7 +94,7 @@ theorem steaneAGPThreshold_le_one : steaneAGPThreshold ≤ 1 := by
 /-! ## 2. The closed form of the pair-only recursion for Steane [[7,1,3]]
 
 For per-location failure rate ε satisfying `A_CNOT · ε < 1` (equivalently
-`ε < ε₀ = 1 / A_CNOT`), the concatenated-Steane level-L logical error rate
+`ε < ε₀ = 1 / A_CNOT`), the level-L term of the pair-only recursion sequence
 satisfies the closed-form double-exponential bound from `Concatenation.lean` ∘
 `DoubleExp.lean`.
 -/

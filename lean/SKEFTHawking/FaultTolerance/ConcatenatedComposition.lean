@@ -42,8 +42,8 @@ Two things remain pinned, and both are deliberate:
   also fail through triples with no malignant pair, which adds a cubic term.
   `hsubmul` asks for pairwise sub-multiplicativity at every level; the source's
   theorems assume independent stochastic noise, and its §11.1 remarks that the
-  proof needs only local stochastic noise at the physical level (every `r`
-  locations fail jointly with probability at most `ε^r`). Local stochastic
+  proof needs only that every `r` locations fail jointly with probability at
+  most `ε^r` (called local stochastic noise in arXiv:0904.2557). Local stochastic
   noise does not give `hsubmul` (`localStoch_not_submul`), and `hsubmul` at the
   physical level alone does not give the conclusion
   (`pairwise_at_base_not_sufficient`).

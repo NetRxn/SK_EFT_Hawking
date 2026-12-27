@@ -144,8 +144,9 @@ theorem exRecFailure_le_agpRecursionStep
 `IndepSet` is an equality, `μ (s ∩ t) = μ s * μ t`, and the union bound needs
 only `≤`, so this form also covers negatively correlated pairs.
 
-Sub-multiplicativity is NOT a consequence of local stochastic noise: the two
-hypotheses are incomparable. `localStoch_not_submul` gives a local stochastic
+Sub-multiplicativity is NOT a consequence of local stochastic noise, and
+sub-multiplicative pairs do not give local stochastic noise
+(`copied_not_localStoch`). `localStoch_not_submul` gives a local stochastic
 model in which a pair's joint failure exceeds the product of its marginals, and
 `pairwise_at_base_not_sufficient` a model with sub-multiplicative pairs at the
 base level in which the recursion fails. Under local stochastic noise use

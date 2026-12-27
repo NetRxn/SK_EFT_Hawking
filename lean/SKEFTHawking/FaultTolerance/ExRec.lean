@@ -97,13 +97,15 @@ end MalignantPairAttestation
 /-! ## 3. The level-recursion bound
 
 For an ex-Rec with `M` locations and `A` malignant pairs, the probability of
-ex-Rec failure under abstract local-stochastic noise at rate `ε` satisfies:
+ex-Rec failure at per-location rate `ε`, in the pair-only model, satisfies:
 
     P[ex-Rec fails] ≤ A · ε²   +   (higher-order terms in ε)
 
 The dominant `A · ε²` term comes from the pair-failure union bound:
 P[∃ malignant pair (i,j) with both i and j failing] ≤ A · ε². The
-higher-order terms are O(ε³) and absorbed for ε ≤ 1/A.
+higher-order terms are a cubic term `B · ε³` for triples; it is absorbed into
+`A' · ε²` for `ε ≤ 1/A'` with `A' ≥ A + B/A'`, which is larger than `A`
+(`AGP/PublishedRecursion.lean`).
 
 This is the AGP recursion at the abstract real-valued level; the formal
 probability-theoretic justification routes through `NoiseModel.jointFailureBound`.
