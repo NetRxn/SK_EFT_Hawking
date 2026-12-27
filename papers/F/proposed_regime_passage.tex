@@ -1,10 +1,11 @@
 %% Proposed replacement for the F passage on the critical mass and the four laws. Not integrated.
+%% Corrected Newton constant (PR 487): N_f Dirac fields count as N = 2 N_f.
 
 \subsection{The critical mass and the one-loop temperature law}
 
 Black holes on the substrate are classified by comparing their mass with
 \begin{equation}
-  M_c \;=\; \frac{N_f\,\Lambda_{\mathrm{UV}}}{12\pi\,\alpha_{\mathrm{ADW}}}\,,
+  M_c \;=\; \frac{N_f\,\Lambda_{\mathrm{UV}}}{6\pi\,\alpha_{\mathrm{ADW}}}\,,
 \end{equation}
 the mass defined by $G_N^{\mathrm{emerg}} M_c = 1/\Lambda_{\mathrm{UV}}$. The
 classification is definitional and does not by itself say how the temperature
@@ -12,20 +13,23 @@ behaves. The four laws of black-hole
 mechanics~\cite{BardeenCarterHawking1973} are not derived on the substrate.
 
 \paragraph{Above the critical mass.} To first order in the one-loop correction
-to Hawking's temperature~\cite{Hawking1975}, a hole that loses mass keeps heating
-down to $M_c$ if and only if the anomaly coefficient of the field content
-satisfies $\zeta \le 2/9$
+to Hawking's temperature~\cite{Hawking1975}, for a hole in equilibrium with
+thermal radiation, the temperature rises as the mass falls all the way down to
+$M_c$ if and only if the anomaly coefficient of the field content satisfies
+$\zeta \le 2/9$
 (\texttt{EvaporationTurnoverNoGo.heating\_above\_critical\_iff}). Minimally
-coupled scalars and fermions satisfy this at $\alpha_{\mathrm{ADW}} = 1$. It
-fails for $\alpha_{\mathrm{ADW}}$ above $10$ (scalars) or $20/7$ (Dirac flavours
-in the normalization of $M_c$ above), for scalars with curvature coupling
-$3/20 < \xi < 1/6$, and, once a graviton loop is included, for too few matter
-fields; the counts are given in Ref.~\cite{Roehm2026D3}.
+coupled scalars and fermions satisfy this at $\alpha_{\mathrm{ADW}} = 1$ when the graviton loop is
+left out. It fails for $\alpha_{\mathrm{ADW}}$ above $10$ (scalars) or $40/7$ (fermions), for scalars with curvature coupling
+$3/20 < \xi < 1/6$, and, once a graviton loop is included, for fewer than
+$24$ real scalars or $13$ Dirac flavours; $N_f = 16$ passes at $84\%$ of the
+bound (Ref.~\cite{Roehm2026D3}).
 
 \paragraph{Below the critical mass.} The sign of $dT/dM$ is not determined at
 this order. Two explicit laws share the first-order coefficient, one heating at
 every mass and one cooling from $M_c$ to a zero-temperature state
 (\texttt{EvaporationTurnoverNoGo.first\_order\_data\_underdetermine\_sign}).
+The next cutoff term does not supply the cooling law
+(Ref.~\cite{Roehm2026D3}).
 
 \paragraph{Extremality in other systems.} Kehle and Unger's counterexamples to
 the classical third law use the Einstein--Maxwell charged scalar
