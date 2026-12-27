@@ -4,7 +4,7 @@
 # "only if"; `dA`'s last geometric leaf, the sole open input of the banked `hfwd_of_row_of_supply`).
 
 `PinPlusKTKerPhiDoubles.KTSharpnessSupply` bundles two black-box atoms — `dualSpin : ∀ x, Φx = 0 →
-SmoothSpinManifold4` (a BARE lattice datum, no geometry visible) and `sigmaDoubling : σ(x) =
+EvenUnimodularFormWithTwoDvd` (a BARE lattice datum, no geometry visible) and `sigmaDoubling : σ(x) =
 2·σ(V)`. This module OPENS the bare `dualSpin` into its actual geometric constituents against the
 witness: a Type-valued datum that carries `V` **embedded as a closed subspace of the ambient
 null-bordism total space `W`** (`DualSpinFromW`), with the σ-doubling. The assembly back to
@@ -17,7 +17,7 @@ KT "only if": a closed spin `M⁴` that Pin⁺-bounds does so via a Pin⁺ `W⁵
 `w₁(W)`; `V` is SPIN (`w₁(V) = w₁(W)|V − w₁(ν) = 0` since the normal line bundle `ν` has
 `w₁(ν) = w₁(W)|V`; `w₂(V) = 0` by the Pin⁺ Wu relation); `∂E(V)` (the boundary of `V`'s tubular
 neighbourhood) is the orientation double cover, so `σ(M) = σ(∂E) = 2·σ(V)`; Rokhlin `16 ∣ σ(V)`
-(banked, `SmoothSpinManifold4.rokhlin`) ⟹ `32 ∣ σ(M)`.
+(cited; in Lean it follows from the record's assumed field `topo`) ⟹ `32 ∣ σ(M)`.
 
 ## Dimension bookkeeping (the Q-vs-V verdict — a load-bearing finding for the lead)
 
@@ -96,7 +96,7 @@ packages the KT "only if" datum:
 * `Vspace` + `ιV : C(Vspace, W)` + `hclosed` — the `w₁(W)`-dual submanifold `V` realized as a
   **closed subspace of the genuine ambient `W`** (the codim-1 geometry named explicitly; `V` is 4-dim,
   DISTINCT from the codim-2 characteristic membrane `Q` — see the module's Q-vs-V verdict);
-* `Vspin : SmoothSpinManifold4` — `V`'s spin lattice datum (even-unimodular form + the topological
+* `Vspin : EvenUnimodularFormWithTwoDvd` — `V`'s spin lattice datum (even-unimodular form + the topological
   factor of two), the arithmetic core;
 * `hdouble : sigM = 2 · Vspin.sig` — the tubular double-cover σ-doubling (atom b): `∂E(V)` is the
   orientation double cover rel `M`, so `σ(M) = σ(∂E) = 2·σ(V)`.
@@ -114,7 +114,7 @@ structure DualSpinFromW (W : Type) [TopologicalSpace W] (sigM : ℤ) where
   /-- `V` is a CLOSED submanifold of `W` (the codim-1 `w₁`-dual). -/
   hclosed : IsClosedEmbedding ⇑ιV
   /-- atom (a) core: `V`'s spin lattice datum (even-unimodular form + topological factor). -/
-  Vspin : SmoothSpinManifold4
+  Vspin : EvenUnimodularFormWithTwoDvd
   /-- atom (b): the double-cover σ-doubling `σ(M) = 2·σ(V)`. -/
   hdouble : sigM = 2 * Vspin.sig
 

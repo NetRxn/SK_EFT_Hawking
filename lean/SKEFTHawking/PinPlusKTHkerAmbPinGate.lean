@@ -14,7 +14,7 @@ including the genuine tethered bordism total space — so pinning `amb` buys exa
 
 ## Why (the structural reason, and why no `amb`-pin can help)
 
-`SmoothSpinManifold4` (`SpinRokhlinInterface.lean:62`) is **pure lattice data**: `rank`, `form`,
+`EvenUnimodularFormWithTwoDvd` (`SpinRokhlinInterface.lean:62`) is **pure lattice data**: `rank`, `form`,
 `even_unimod`, `topo`. It carries **no underlying space**. In `DualSpinFromW` the topological half
 (`Vspace`, `ιV`, `hclosed`) and the arithmetic half (`Vspin`, `hdouble`) are therefore **disconnected
 by construction** — nothing in the type relates the embedded space to the lattice claimed to be its
@@ -23,7 +23,7 @@ inclusion into any `W` is a closed embedding) while the arithmetic half is suppl
 engine `spinOfSigMul16`, for any `W` whatsoever.
 
 **Consequence for the `hker` lane (the honest scope of the deep atom).** `hker`'s geometric content
-cannot be carried by any shape built over `SmoothSpinManifold4` + a bare embedded `Vspace`: the
+cannot be carried by any shape built over `EvenUnimodularFormWithTwoDvd` + a bare embedded `Vspace`: the
 interface is too weak to *express* "V is the `w₁(W)`-dual submanifold AND `Vspin` is its intersection
 lattice". A genuine `hker` discharge needs an interface that carries the submanifold and DERIVES its
 lattice (the `SpinSigmaAtomPkg` pattern: fundamental class + `H²` basis + Poincaré duality on an
@@ -69,8 +69,8 @@ and pinning `amb` to the honest `b.W` adds nothing.
 
 Forward: the banked `DualSpinFromW.thirtytwo_dvd` (Rokhlin on `Vspin` + the σ-doubling). Backward: the
 empty submanifold (§1) supplies the whole topological half at any `W`, and `spinOfSigMul16` supplies a
-GENUINE `SmoothSpinManifold4` of signature `16·m` for the arithmetic half — the two halves never have
-to meet, because `SmoothSpinManifold4` has no carrier to meet on. -/
+GENUINE `EvenUnimodularFormWithTwoDvd` of signature `16·m` for the arithmetic half — the two halves never have
+to meet, because `EvenUnimodularFormWithTwoDvd` has no carrier to meet on. -/
 theorem nonempty_dualSpinFromW_iff_thirtytwo_dvd (W : Type) [TopologicalSpace W] [T2Space W]
     (sigM : ℤ) :
     Nonempty (DualSpinFromW W sigM) ↔ (32 : ℤ) ∣ sigM := by
@@ -98,7 +98,7 @@ theorem dualSpinFamily_iff_pointwise_thirtytwo_dvd {ι : Type*} (amb : ι → Ty
   ⟨fun h i => (nonempty_dualSpinFromW_iff_thirtytwo_dvd (amb i) (sg i)).mp (h i),
    fun h i => (nonempty_dualSpinFromW_iff_thirtytwo_dvd (amb i) (sg i)).mpr (h i)⟩
 
-/-- **The structural root, recorded as a theorem**: `SmoothSpinManifold4` has no carrier, so the
+/-- **The structural root, recorded as a theorem**: `EvenUnimodularFormWithTwoDvd` has no carrier, so the
 `Vspin` half of `DualSpinFromW` is entirely independent of the embedded `Vspace` half — one may swap
 in ANY lattice of the right signature without touching the embedding. Concretely: at a fixed ambient
 and a fixed signature, the datum's topological half can be the empty submanifold while `Vspin` ranges

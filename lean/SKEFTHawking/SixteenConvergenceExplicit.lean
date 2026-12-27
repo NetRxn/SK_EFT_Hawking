@@ -7,7 +7,7 @@ finite maps* gradient (see `docs/SIXTEEN_CONVERGENCE_STATUS.md`) to its honest e
 the buildable facets, and **rigorously states what the convergence is NOT** — directly
 answering whether "all the same 16" is more than coincidence-spotting.
 
-`RokhlinBridge.sixteen_convergence_full` records the bare enumeration (its own docstring
+`RokhlinBridge.sixteen_enumeration_of_rokhlin_hyp` records the bare enumeration (its own docstring
 already forbids calling it a "unification"; one conjunct is the tautology `(16:ZMod 16)=0`).
 This module supplies the *explicit maps* the enumeration gestured at — and proves the
 convergence **constrains, it does not derive**.
@@ -33,7 +33,7 @@ bordism identification. The 3-generation headline is independent of all of this.
 
 ## References
   - `KitaevSixteenFold.lean`, `Spin10Sixteen.lean` (the facet shards).
-  - `RokhlinBridge.lean::sixteen_convergence_full` (the bare enumeration this upgrades).
+  - `RokhlinBridge.lean::sixteen_enumeration_of_rokhlin_hyp` (the bare enumeration this upgrades).
   - `docs/SIXTEEN_CONVERGENCE_STATUS.md`, `docs/roadmaps/Phase5qE_SixteenConvergence_Roadmap.md`.
 -/
 

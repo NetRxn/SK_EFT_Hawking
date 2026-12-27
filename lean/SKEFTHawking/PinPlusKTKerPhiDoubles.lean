@@ -24,8 +24,8 @@ via the row's `Ω₄^{Spin} ≅ ℤ` σ/16 grading.
 
 * **Atom (a)+(b)** — `KTSharpnessSupply prov R` (Type-valued CONSTRUCTED DATA, the honest deep leaf):
   a per-kernel-element supply of
-  - `dualSpin` (atom a): the `w₁(W)`-dual SPIN submanifold `V ⊂ W` (`SmoothSpinManifold4` carries its
-    spin structure + even-unimodular intersection form — the duality certificate is what selects this
+  - `dualSpin` (atom a): the `w₁(W)`-dual SPIN submanifold `V ⊂ W` (recorded only as an
+    `EvenUnimodularFormWithTwoDvd`, lattice data with no spin structure — the duality certificate is what selects this
     `V`); and
   - `sigmaDoubling` (atom b): the tubular double-cover σ-doubling `σ(x) = 2·σ(V)`.
   The dual-submanifold extraction and the double-cover σ-doubling are geometric (unbuilt in-tree); this
@@ -104,7 +104,7 @@ def KerPhiSubDoubles : Prop :=
 honest deep leaf — NOT a completeness Prop). For each spin class `x` with `spinForgetPhi prov x = 0`
 (i.e. the empty-Σ spin datum `M` Pin⁺-bounds via a tethered `W⁵`):
 
-* `dualSpin` (atom a): the `w₁(W)`-dual SPIN submanifold `V ⊂ W`, as a `SmoothSpinManifold4` — the
+* `dualSpin` (atom a): the `w₁(W)`-dual SPIN submanifold `V ⊂ W`, as a `EvenUnimodularFormWithTwoDvd` — the
   spin structure and even-unimodular intersection form are carried by the witness; the `w₁`-duality
   certificate is what selects this `V ⊂ W`.
 * `sigmaDoubling` (atom b): the tubular double-cover σ-doubling `σ(x) = 2·σ(V)` — `∂E(V)`, the boundary
@@ -118,7 +118,7 @@ datum (`k3BoundingDatum` is the concrete anchor, `k3Spin.sig = −16`). -/
 structure KTSharpnessSupply (R : SpinSigmaPresentation (spinEmptyData prov)) where
   /-- atom (a): the `w₁(W)`-dual SPIN submanifold `V ⊂ W` (with its spin structure + even-unimodular
       intersection form) for each Pin⁺-bounding spin class. -/
-  dualSpin : ∀ x, spinForgetPhi prov x = 0 → SmoothSpinManifold4
+  dualSpin : ∀ x, spinForgetPhi prov x = 0 → EvenUnimodularFormWithTwoDvd
   /-- atom (b): the tubular double-cover σ-doubling `σ(x) = 2·σ(V)`. -/
   sigmaDoubling : ∀ x (hx : spinForgetPhi prov x = 0), R.sig x = 2 * (dualSpin x hx).sig
 

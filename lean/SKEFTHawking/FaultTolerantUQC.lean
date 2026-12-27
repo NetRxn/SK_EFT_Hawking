@@ -13,7 +13,7 @@ Statement:
     (1) FKLW closure-density (`ClosureDenseProp` — Wave 2a.3 axiom).
     (2) A physical-noise model with per-location rate `ε` such that the
         topological-noise effective per-location rate `p_eff` is strictly
-        less than the AGP threshold `p_th_AGP := 1 / A_CNOT > 2.73 × 10⁻⁵`.
+        less than the pair-only threshold `p_th_AGP := 1 / A_CNOT > 2.73 × 10⁻⁵`.
 
   Conclusion:
     The composed system admits universal quantum computation with logical
@@ -30,7 +30,7 @@ require a separate primary-source-attested specialisation, deferred to
 Wave 1c+ (and explicitly noted as a follow-up in the Phase6p_Roadmap.md).
 
 References:
-  - Aliferis-Gottesman-Preskill 2006, arXiv:quant-ph/0504218 (AGP threshold).
+  - Aliferis-Gottesman-Preskill 2006, arXiv:quant-ph/0504218 (source of the recursion and counts).
   - Freedman-Larsen-Wang 2002, arXiv:math/0103200 (FKLW density).
   - Dawson-Nielsen 2005, arXiv:quant-ph/0505030 (Solovay-Kitaev).
   - Rouabah 2020, arXiv:2008.03542 (Hadamard).
@@ -59,17 +59,23 @@ open SKEFTHawking.GateCompilation
 
 A *fault-tolerant UQC stack* combines:
   - A density witness `ClosureDenseProp` for the gate-set representation.
-  - An AGP-threshold-satisfying physical-noise rate.
+  - A physical-noise rate below the pair-only threshold.
 
 The predicate captures both ingredients.
 -/
 
-/-- The fault-tolerant universal-QC predicate: density + AGP-threshold.
+/-! The threshold used in this module, `steaneAGPThreshold = 1 / 35235`, is the
+pair-only value. The published recursion carries a cubic term and an
+ancilla-acceptance factor, with threshold `1 / 36511`
+(`FaultTolerance/AGP/PublishedRecursion.lean`). Both exceed `2.73 × 10⁻⁵`, so a
+rate below `2.73 × 10⁻⁵` is below both. -/
+
+/-- The fault-tolerant universal-QC predicate: density + pair-only threshold.
 
 Given a Fibonacci representation `ρ` and a physical per-location rate `ε`,
 the stack provides fault-tolerant UQC if:
   (1) ρ is entrywise-dense in SU(d) (FKLW density via `DenseInSpecialUnitary`).
-  (2) ε is strictly below the AGP threshold `1 / A_CNOT`.
+  (2) ε is strictly below the pair-only threshold `1 / A_CNOT`.
 
 **F2 migration (2026-05-13, user-authorized post-soundness-audit)**: the
 `density` field now uses `DenseInSpecialUnitary` instead of `ClosureDenseProp`.
@@ -80,7 +86,7 @@ structure FaultTolerantUQC (n d : ℕ)
     (ρ : BraidGroup n → Matrix (Fin d) (Fin d) ℂ) (ε : ℝ) : Prop where
   /-- The representation is entrywise-dense in SU(d) (FKLW universality). -/
   density : SKEFTHawking.FKLW.AharonovAradBridge.DenseInSpecialUnitary n d ρ
-  /-- The physical per-location rate is strictly below the AGP threshold. -/
+  /-- The physical per-location rate is strictly below the pair-only threshold. -/
   below_threshold : ε < steaneAGPThreshold
   /-- The physical rate is non-negative. -/
   ε_nonneg : 0 ≤ ε
@@ -98,8 +104,8 @@ theorem hasGateCompilation (UQC : FaultTolerantUQC n d ρ ε)
       ‖ρ b i j - (U : Matrix (Fin d) (Fin d) ℂ) i j‖ < δ :=
   exists_bhsz_approximation_su ρ UQC.density U δ hδ
 
-/-- The AGP threshold is satisfied: the level-L logical error rate decays
-    double-exponentially in `L` for any `L ≥ 1`. -/
+/-- Below the pair-only threshold the level-`L` term of the pair-only recursion
+    sequence decays double-exponentially in `L` for any `L ≥ 1`. -/
 theorem hasFaultTolerance (UQC : FaultTolerantUQC n d ρ ε) :
     ∀ L, 1 ≤ L →
       (steaneMalignancyCounts.A_CNOT : ℝ) * agpLevelSequence
@@ -112,7 +118,8 @@ end FaultTolerantUQC
 
 The substantive composition delivers a *joint* statement: BOTH universality
 (exists-braid-word approximation for any target unitary at any precision) AND
-fault-tolerance (logical-error rate below threshold-inverse at any level L ≥ 1).
+fault-tolerance (the pair-only recursion sequence stays below its
+threshold-inverse at any level L ≥ 1).
 
 Two forms are shipped:
   - `composition_conditional` — packages the hypothesis as a `FaultTolerantUQC`
@@ -129,7 +136,7 @@ Given:
     density (e.g., n = 3 strands, d = 3 SU(3) from `FibonacciQutritUniversality`,
     extended by `bridge_axiom_FKLW`).
   - A physical-noise model with per-location rate `ε ≥ 0` strictly less than
-    the AGP threshold `steaneAGPThreshold = 1/A_CNOT > 2.73 × 10⁻⁵`.
+    the pair-only threshold `steaneAGPThreshold = 1/A_CNOT > 2.73 × 10⁻⁵`.
 
 Returns a `FaultTolerantUQC` structure. The substantive consequences
 (universality + fault-tolerance) are extracted via `hasGateCompilation` +
@@ -146,7 +153,7 @@ theorem composition_conditional
 /-- **SUBSTANTIVE composition theorem: joint universality + fault-tolerance.**
 
 For a Fibonacci representation with FKLW closure-density and a physical noise
-rate ε below the AGP threshold, the system delivers **simultaneously**, for
+rate ε below the pair-only threshold, the system delivers **simultaneously**, for
 every target unitary `U`, every precision `δ > 0`, and every concatenation
 level `L ≥ 1`:
 
@@ -155,9 +162,9 @@ level `L ≥ 1`:
 
   (2) **Fault-tolerance (logical-error suppression by concatenation):**
       A_CNOT · agpLevelSequence A_CNOT ε L < 1
-      (equivalently, the level-L logical error rate is below the threshold-
-      inverse `1 / A_CNOT`, so concatenation arbitrarily suppresses logical
-      errors when started below threshold).
+      (equivalently, the level-L term of the pair-only recursion sequence is
+      below `1 / A_CNOT`; the sequence bounds the logical error rate only in
+      the pair-only model, and the published recursion needs `ε < 1 / 36511`).
 
 This is the substantive deliverable of Phase 6p Wave 3a.3: the joint
 conjunction is what makes the stack a "fault-tolerant universal quantum
@@ -181,7 +188,7 @@ theorem composition_substantive
   refine ⟨?_, ?_⟩
   · -- Universality: from FKLW density-in-SU(d)
     exact h_density U δ hδ
-  · -- Fault-tolerance: from AGP threshold theorem applied below threshold
+  · -- Fault-tolerance: from the pair-only recursion applied below its threshold
     apply agp_threshold_steane_strict ε hε _ L hL
     exact h_below
 
@@ -198,7 +205,7 @@ lifts the spanning to closure-density. -/
 
 /-- **Worked example (structure form).** Any Fibonacci 3-strand SU(3)
     representation with FKLW closure-density + physical rate ε below the
-    Steane AGP threshold (ε < 2.73e-5 suffices) admits fault-tolerant UQC. -/
+    pair-only Steane threshold (ε < 2.73e-5 suffices) admits fault-tolerant UQC. -/
 theorem fibonacci_3strand_example
     (ρ : BraidGroup 3 → Matrix (Fin 3) (Fin 3) ℂ)
     (h_density : SKEFTHawking.FKLW.AharonovAradBridge.DenseInSpecialUnitary 3 3 ρ)
@@ -212,11 +219,11 @@ theorem fibonacci_3strand_example
 /-- **Worked example (substantive form).** The flagship Phase 6p composition
     applied to a Fibonacci 3-strand SU(3) representation: for any target
     unitary, any precision, and any AGP-concatenation level L ≥ 1, the system
-    delivers BOTH a braid-word approximation AND below-threshold logical-error
-    suppression.
+    delivers BOTH a braid-word approximation AND a pair-only recursion sequence
+    below its threshold-inverse.
 
 This is the load-bearing substantive deliverable: topological gate substrate
-(FKLW on Fibonacci qutrit) + AGP threshold theorem on Steane [[7,1,3]]
+(FKLW on Fibonacci qutrit) + pair-only recursion on Steane [[7,1,3]]
 compose into a *functioning* fault-tolerant UQC stack with explicit joint
 guarantees. -/
 theorem fibonacci_3strand_example_substantive
@@ -244,7 +251,7 @@ FaultTolerantUQC.lean: conditional fault-tolerant UQC composition.
   - **`fibonacci_3strand_example`** — worked example at n=3, d=3 (paper14 anchor).
 
 **Conditional form:** the `p_eff < p_th_AGP` hypothesis is EXPLICIT. The
-unconditional implication "topological protection ⇒ AGP threshold satisfied"
+unconditional implication "topological protection ⇒ pair-only threshold satisfied"
 is community lore (Class D in Wave 3a.1 DR's evidence taxonomy), NOT a
 primary-source theorem. Deferred to Wave 1c+.
 

@@ -1,25 +1,18 @@
 /-
-SK_EFT_Hawking Phase 6t Wave 5 SHIP (2026-05-22 PM):
-**Length accounting + asymptotic composition for the Solovay-Kitaev recursion**.
+**The Solovay-Kitaev length recurrence and its polylogarithmic solution**.
 
-This module ships the length recurrence and its closed-form asymptotic solution
-for the Solovay-Kitaev recursion's braid-word output. The headline result is
-the `O(log^c(1/ε))` length bound with Dawson-Nielsen exponent
+This module solves the recurrence `L_{n+1} = 5 · L_n + L_balance` and bounds the solution at the
+recursion depth `skLevel_polylog ε` by `1000 · log(1/ε)^c`, with the Dawson-Nielsen exponent
 `c = log 5 / log(3/2) ≈ 3.97`.
 
-The length recurrence `L_{n+1} = 5 · L_n + L_balance` (where the per-level
-balanced-commutator cost `L_balance` is constant in `n`) solves to
-`L_n = O(5^n)`; combined with the level-to-error map `n(ε) ≈ log_{3/2} log(1/ε)`,
-the total length bound becomes `L(ε) = O((log(1/ε))^(log 5 / log(3/2)))`.
+The solution is a function of the depth alone. Nothing here bounds the length of a compiled word;
+for the Fibonacci alphabet that bound is `FibonacciBraidWordLength.fibonacci_braidWord_compile`.
 
 ## Phase 6t roadmap alignment
 
   - Wave 5 (this module) → consumed by Wave 6 (headline) for the length
     asymptotic + by Wave 7 (applications) for the worked-example length
     estimates.
-
-  - Per user 2026-05-22 PM lock-in §13.3 (optimal constants): `skLengthConst`
-    incorporates the Kuperberg-2009-tight `C_balance = √(1/2)` from Wave 2.
 
 ## Pipeline Invariant compliance
 
@@ -71,34 +64,28 @@ lemma skLengthExponent_pos : 0 < skLengthExponent := by
 
 /-! ## 2. The length recurrence and its closed-form solution
 
-`skLength n` is the level-`n` braid-word length upper bound. The recurrence
-`skLength (n+1) = 5 · skLength n + skBalancedDecompCost` solves to
-`skLength n ≤ skLengthBaseCase · 5^n + (geometric correction)`.
+`skLength n` is the closed-form solution of the length recurrence
+`L (n+1) = 5 · L n + skBalancedDecompCost` with `L 0 = skLengthBaseCase`. It is a function of the
+level alone. No theorem in this module relates it to the length of a compiled word; a bound on the
+compiled Fibonacci braid word is `FibonacciBraidWordLength.fibonacci_braidWord_compile`. -/
 
-For the substrate-deferred Wave 5 ship, we capture the length recurrence
-abstractly via `SkLengthRecurrence` and provide its closed-form solution
-under that hypothesis. -/
-
-/-- **The level-0 braid-word length baseline**: maximum length of any word
-in the Wave 3 ε₀-net. The value `100` is a conservative-but-rigorous upper
-bound (the ε₀-net braid words at precision `ε₀ = 1/8388608` have length
-well below 100 in practice; 100 leaves comfortable margin for arbitrary
-input targets). This is the ARTIFACT value, not a placeholder. -/
+/-- **The level-0 value of the length recurrence `skLength`.** It is a parameter of the
+recurrence, not a proved bound on any word: the ε₀-net is obtained from density by choice, so the
+lengths of its words are not computed, and `skLength` is a function of the level alone. A bound on
+the compiled Fibonacci braid word itself, with an existential constant, is
+`FibonacciBraidWordLength.fibonacci_braidWord_compile`. -/
 noncomputable def skLengthBaseCase : ℝ := 100
 
-/-- **The per-level balanced-commutator cost**: the additional braid-word
-length contributed by one level of the Dawson-Nielsen recursion's
-group-commutator composition. The value `100` is a conservative-but-rigorous
-upper bound; the actual per-level cost is bounded by 4·(level-(n-1) word
-length) + group-commutator-construction-overhead. This is the ARTIFACT value,
-not a placeholder. -/
+/-- **The additive term of the length recurrence.** A parameter of the recurrence, not a proved
+bound on the words the Dawson-Nielsen step assembles. -/
 noncomputable def skBalancedDecompCost : ℝ := 100
 
-/-- The level-`n` braid-word length upper bound (closed-form). -/
+/-- The closed-form solution of the length recurrence at level `n`. A function of the level
+alone, not a proved bound on a compiled word. -/
 noncomputable def skLength (n : ℕ) : ℝ :=
   skLengthBaseCase * (5 : ℝ) ^ n + skBalancedDecompCost * ((5 : ℝ) ^ n - 1) / 4
 
-/-- The level-`n` length is nonnegative. -/
+/-- `skLength n` is nonnegative. -/
 lemma skLength_nonneg (n : ℕ) : 0 ≤ skLength n := by
   unfold skLength skLengthBaseCase skBalancedDecompCost
   have h_5n : (1 : ℝ) ≤ (5 : ℝ) ^ n := by
@@ -111,30 +98,23 @@ lemma skLength_nonneg (n : ℕ) : 0 ≤ skLength n := by
     positivity
   linarith
 
-/-! ## 3. The headline length asymptotic
+/-! ## 3. The polylogarithmic bound on `skLength`
 
-The closed-form `skLength n = O(5^n)` composes with the level-to-error map
-`n(ε) ≈ log_{3/2} log(1/ε)` to give the `O((log(1/ε))^c)` bound.
+`skLength n = O(5^n)` composed with the depth `n(ε) ≈ log_{3/2} log(1/ε)` gives
+`O((log(1/ε))^c)`. That composition is `skLength_at_skLevel_polylog_le`. `SkLengthAtEpsilon` is a
+weaker existential statement, met at `n = 0`. -/
 
-The composition is captured by the predicate `SkLengthAtEpsilon` and its
-**UNCONDITIONAL discharge** `skLengthAtEpsilon_unconditional` (Phase 6t
-Wave 5 strengthening, 2026-05-22 PM post-compact). -/
-
-/-- **The Solovay-Kitaev length constant**. The value `1000` is the
-conservative-but-rigorous artifact value: our proof of
-`skLength_at_skLevel_polylog_le` chain ends with `625 · (log(1/ε))^c ≤
-1000 · (log(1/ε))^c` — `625` is the actual coefficient our proof derives,
-with `1000` chosen for round-number presentation and ~38% safety margin.
-This is the ARTIFACT value, not a placeholder; the proof checks under it. -/
+/-- **The constant in the polylogarithmic bound on `skLength`.** The chain in
+`skLength_at_skLevel_polylog_le` derives the coefficient `625`, and `1000` is a round number above
+it. It bounds the recurrence solution `skLength (skLevel_polylog ε)`, which depends on `ε` alone,
+and is not a constant in a bound on a compiled word. -/
 noncomputable def skLengthConst : ℝ := 1000
 
 /-- `skLengthConst` is positive. -/
 lemma skLengthConst_pos : 0 < skLengthConst := by
   unfold skLengthConst; norm_num
 
-/-- The Dawson-Nielsen exponent is less than 4: this is the key
-exponent-side bound used in the unconditional discharge of
-`SkLengthAtEpsilon` at level `n = 0`.
+/-- The Dawson-Nielsen exponent is less than 4.
 
 Proof: `(3/2)^4 = 81/16 > 5`, so `log 5 < 4 · log(3/2)`, equivalently
 `skLengthExponent = log 5 / log(3/2) < 4`. -/
@@ -162,32 +142,18 @@ lemma three_lt_skLengthExponent : 3 < skLengthExponent := by
       = Real.log ((3/2:ℝ)^(3:ℕ)) := h_pow.symm
     _ < Real.log 5 := Real.log_lt_log (by norm_num) (by norm_num)
 
-/-- **Headline predicate (Phase 6t Wave 5 — UNCONDITIONALLY DISCHARGED
-2026-05-22 PM post-compact)**: for every `ε` in the SK recursion regime
-(`0 < ε ≤ ε₀ = 1/2`), there exists a level `n` whose braid-word output has
-length bounded by `skLengthConst · (log(1/ε))^skLengthExponent`.
+/-- For every `0 < ε ≤ ε₀ = 1/8388608` some level `n` has
+`skLength n ≤ skLengthConst · (log(1/ε))^skLengthExponent`.
 
-The domain restriction `ε ≤ ε₀` is the natural Dawson-Nielsen regime: for
-`ε > ε₀` no recursion is needed (a constant-length level-0 word suffices),
-and the asymptotic `O((log(1/ε))^c)` form would degenerate as
-`log(1/ε) → 0+`. -/
+The level is not tied to `ε`, and `n = 0` suffices, so this says nothing about the precision
+reached or about any word. The bound at the depth the algorithm uses is
+`skLength_at_skLevel_polylog_le`. -/
 def SkLengthAtEpsilon : Prop :=
   ∀ (ε : ℝ), 0 < ε → ε ≤ ε₀ →
     ∃ (n : ℕ), skLength n ≤ skLengthConst * (Real.log (1 / ε)) ^ skLengthExponent
 
-/-- **HEADLINE (Phase 6t Wave 5 strengthening, UNCONDITIONALLY DISCHARGED
-2026-05-22 PM post-compact)**: the Wave-5 length asymptotic
-`SkLengthAtEpsilon` is unconditional for `ε ∈ (0, ε₀]`.
-
-Eliminates 1 of 4 Phase 6t tracked Props.
-
-Proof strategy: pick `n = 0` (the level-0 base case) and chain
-  - `skLength 0 = 100` (closed-form),
-  - `1/ε ≥ 2` from `ε ≤ ε₀ = 1/2`,
-  - `Real.log (1/ε) ≥ Real.log 2 > 0`,
-  - `(Real.log 2)^skLengthExponent ≥ (Real.log 2)^4` (base `≤ 1`, exp ↓),
-  - `(Real.log 2)^4 ≥ (0.693)^4 ≥ 1/10` (numerics),
-to conclude `100 ≤ 1000 · (Real.log (1/ε))^skLengthExponent`. -/
+/-- `SkLengthAtEpsilon` holds. Take `n = 0`: `skLength 0 = 100`, and `log(1/ε) ≥ log 4 ≥ 1` for
+`ε ≤ ε₀`, so the right-hand side is at least `1000`. -/
 theorem skLengthAtEpsilon_unconditional : SkLengthAtEpsilon := by
   intro ε hε_pos hε_le
   refine ⟨0, ?_⟩
@@ -476,28 +442,25 @@ theorem skLength_at_skLevel_polylog_le
 
 /-! ## 4. Module summary
 
-SolovayKitaevLengthBound.lean (Phase 6t Wave 5 SHIP, 2026-05-22 PM):
-**Length accounting and asymptotic composition for the SK recursion**.
+The length recurrence and the bound on its solution. No statement here is about a compiled word.
 
   *Definitions:*
   - `skLengthExponent := log 5 / log(3/2) ≈ 3.97` — Dawson-Nielsen exponent
-  - `skLength n` — closed-form level-`n` braid-word length upper bound
-  - `skLengthConst` — Kuperberg-2009-tight length constant
+  - `skLength n` — closed-form solution of the length recurrence at level `n`
+  - `skLengthConst` — the constant `1000` in the bound on `skLength`
   - `skLengthBaseCase`, `skBalancedDecompCost` — recurrence components
 
-  *Headlines (UNCONDITIONAL):*
+  *Results:*
   - `skLengthExponent_pos` — exponent positivity
   - `three_lt_skLengthExponent` — `3 < c` (from `(3/2)^3 = 27/8 < 5`)
   - `skLengthExponent_lt_four` — `c < 4` (from `(3/2)^4 = 81/16 > 5`)
-  - `skLength_nonneg` — length bound nonnegativity
-  - `skLengthConst_pos` — length constant positivity
-  - **`skLengthAtEpsilon_unconditional`** — Wave-5 length asymptotic
-    UNCONDITIONALLY DISCHARGED for `ε ∈ (0, ε₀]` (Phase 6t Wave 5
-    strengthening 2026-05-22 PM post-compact; eliminates 1 of 4 tracked Props).
+  - `skLength_nonneg` — `0 ≤ skLength n`
+  - `skLengthConst_pos` — `0 < skLengthConst`
+  - `skLengthAtEpsilon_unconditional` — `SkLengthAtEpsilon`, met at `n = 0`
+  - `skLength_at_skLevel_polylog_le` — the polylogarithmic bound at the depth `skLevel_polylog ε`
 
-  *Headline predicate:*
-  - `SkLengthAtEpsilon` — `O((log(1/ε))^c)` headline composition
-    (tightened to ε ≤ ε₀ for natural Dawson-Nielsen domain; unconditional)
+  *Predicate:*
+  - `SkLengthAtEpsilon` — some level satisfies the polylogarithmic bound, for `ε ≤ ε₀`
 
   *Pipeline Invariant compliance:*
   - Invariant #10 (no `maxHeartbeats`): RESPECTED

@@ -21,7 +21,7 @@ reciprocity). The finite Arf/Gauss-sum machinery in `ArfInvariant.lean`/`EvenLat
 correct construction of the mod-2 refinement and its Gauss sum, **but (CORRECTION 2026-06-13) it does NOT
 capture `σ/8 mod 2`**: the lattice Arf `Arf(redQuad)` is identically `0` on even unimodular forms (E₈:
 `Arf=0` but `σ/8=1`), so the once-claimed `σ/8 mod 2 = Arf(q̄)` is FALSE (`RokhlinArfNoGo.lean`). The mod-16
-factor `2∣σ/8` is irreducibly geometric (Guillou–Marin / Â-genus-even), carried as `SmoothSpinManifold4.topo`.
+factor `2∣σ/8` is irreducibly geometric (Guillou–Marin / Â-genus-even), carried as `EvenUnimodularFormWithTwoDvd.topo`.
 See the roadmap
 `docs/roadmaps/Phase5qB_SpectraFreeSpinBordism_Roadmap.md` (Wave B1) for the discharge options.
 
