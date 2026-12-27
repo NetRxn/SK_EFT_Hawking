@@ -234,7 +234,8 @@ CITATION_REGISTRY = {
         ],
         'provides': [],
         'notes': 'The concatenated distance-3 threshold theorem. D6 §7 takes the Steane '
-                 'CNOT malignant-pair count A_CNOT = 35,235 from §8.3, equation (36). '
+                 'CNOT malignant-pair count A_CNOT = 35,235 from §8.3, where it follows '
+                 'equation (32), and the corrected threshold from equation (36). '
                  'Metadata verified against the arXiv abstract page 2026-08-09; the DOI '
                  'is the arXiv DOI, no publisher DOI is listed.',
     },
@@ -6813,6 +6814,25 @@ CITATION_REGISTRY = {
         'used_in': ['papers/D8/paper_draft.tex'],
         'provides': [],
         'notes': 'Clifford+Toffoli channel-representation resource theory. D8 uses the held arXiv:2401.08950v1 for the channel entries, denominator exponent and lower-bound argument in Section 3, and the divide-and-select scope of Conjecture 4.8.',
+    },
+
+    'KliuchnikovBocharovSvore2014': {
+        'authors': 'Kliuchnikov, V. and Bocharov, A. and Svore, K. M.',
+        'title': 'Asymptotically Optimal Topological Quantum Compiling',
+        'journal': 'Physical Review Letters',
+        'volume': 112,
+        'page': '140504',
+        'year': 2014,
+        'doi': '10.1103/PhysRevLett.112.140504',
+        'arxiv': '1310.4150',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/KliuchnikovBocharovSvore2014.pdf',
+        'used_in': ['papers/D4/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Exact and approximate synthesis for Fibonacci anyon braids. D4 cites it for braid '
+                 'length O(log 1/epsilon), up to a global phase, with expected running time '
+                 'conditional on a conjecture stated in the paper. Read from the arXiv source.',
     },
 
     'KMM2013': {

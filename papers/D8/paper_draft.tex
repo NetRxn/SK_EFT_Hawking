@@ -39,17 +39,23 @@ Alphabet-Agnostic Solovay--Kitaev across Dimensions}
 \begin{abstract}
 We prove, in the Lean~4 proof assistant and checked to the kernel, a
 quantitative Solovay--Kitaev theorem at arbitrary dimension: for a generating
-set of $\su d$ that is dense and has compatible word length, every target
-$U \in \su d$ and every precision $\varepsilon$ below a fixed threshold admit a
-word approximating $U$ within $\varepsilon$ whose length is at most
-$c\,(\log 1/\varepsilon)^{\gamma}$ with $\gamma = \log 5/\log(3/2)$, both bounds
-holding of the same compiled word. To our knowledge this is the first
-kernel-verified quantitative Solovay--Kitaev theorem at general dimension in
-any proof assistant; the enabling step is a Banach-algebra matrix logarithm
-with an explicit convergence radius, which removes a circular dependency that
-blocks the naive lift. Because the two hypotheses are the only alphabet-specific
-input, a gate set enters the verified theory by supplying a density witness, and
-we discharge four such witnesses, at $\su 2$, $\su 4$ and $\su 8$. At $\su 8$ we
+set of $\su d$ that is dense and has compatible word length, every target $U \in
+\su d$ and every precision $\varepsilon$ below a fixed threshold admit a word
+approximating $U$ within $\varepsilon$ whose length is at most $c\,(\log
+1/\varepsilon)^{\gamma}$ with $\gamma = \log 5/\log(3/2)$, both bounds holding
+of the same compiled word. To our knowledge this is the first kernel-verified
+quantitative Solovay--Kitaev theorem at general dimension in any proof
+assistant; the enabling step is a Banach-algebra matrix logarithm with an
+explicit convergence radius, which removes a circular dependency that blocks the
+naive lift. A second form of the theorem makes the constants explicit: in the
+spectral norm one recursion step takes error $\varepsilon$ to at most
+$\tfrac{25}{2}\,\varepsilon^{3/2}$ in every dimension, and
+$5\,\varepsilon^{3/2}$ in $\su 2$, and the length bound depends on the gate set
+only through the word length of one base cover. For Clifford$+T$ we evaluate
+that length too: every $U \in \su 2$ is within $1/1000$ of a word of at most
+$284$ letters. Because the two hypotheses are the only alphabet-specific input,
+a gate set enters the verified theory by supplying a density witness, and we
+discharge four such witnesses, at $\su 2$, $\su 4$ and $\su 8$. At $\su 8$ we
 settle the role of the doubly controlled-$Z$ gate: it is sufficient for density
 with no $T$ gate present, it is necessary, since the Clifford group alone has
 finite image under the channel representation, and it is priced, by a
@@ -288,20 +294,29 @@ The two recurrences these produce are
   \qquad
   L(n+1) = 5\,L(n) + \beta ,
 \]
-with $K = 1024$ the composition constant of the estimate above and $\beta$ the
+with $K$ the composition constant of the estimate above and $\beta$ the
 per-level assembly overhead. They solve in closed form to
 $L(n) = \lambda\,5^n + \beta(5^n - 1)/4$, and the base threshold is
 $\varepsilon_0 = 1/(8K^2)$, chosen so that $K^2 \cdot 2\varepsilon_0 = 1/4 < 1$,
-which is the condition under which the error recurrence contracts. In the
-formalization $\lambda = \beta = 100$ and $c = 1000$; these are rigorous upper
-bounds rather than tight ones, and Sec.~\ref{sec:length} is where tightness is
-pursued by other means.
+which is the condition under which the error recurrence contracts.
+
+The constants depend on the dimension, and in this form of the theorem they are
+poor. In the $\ell^\infty$ operator norm the proof of Theorem~\ref{thm:substrate}
+has $K = 1024$ at $\su 2$ and $K_d = 1024\,d^{16}$ at $\su d$. The theorem then
+speaks only for $\varepsilon \le 2^{-23}$ at $\su 2$, for
+$\varepsilon \le 2^{-87}$ at $\su 4$ and for $\varepsilon \le 2^{-119}$ at
+$\su 8$. The constant $c$ is five times the longest word of an $\varepsilon_0$-net
+that is obtained from density by choice, so no value of it can be read off. The
+numbers $\lambda = \beta = 100$ and $c = 1000$ that appear in the $\su 2$
+development belong to the recursion counter $L(n)$ and are not bounds on a word.
+Section~\ref{sec:sud-explicit} gives a form with usable constants.
 
 The $\varepsilon_0$-net deserves an explicit caveat. In the generic substrate it
 is obtained existentially from the density witness rather than by enumeration,
 so Theorem~\ref{thm:substrate} asserts that a compilation \emph{exists} with the
-stated bounds and does not exhibit a procedure that emits it. That gap is closed
-for one alphabet, and only one, in Sec.~\ref{sec:compiler}.
+stated bounds and does not exhibit a procedure that emits it.
+Section~\ref{sec:compiler} names such a procedure for one alphabet,
+Clifford$+T$.
 
 \subsection{The alphabet-specific residue, worked once}
 \label{sec:substrate-cliffordt}
@@ -447,9 +462,9 @@ quoted $\log 5/\log 2 \approx 2.32$ corresponds to a quadratic contraction
 $\varepsilon \mapsto O(\varepsilon^2)$, which the balanced commutator does not
 provide and which this development does not claim.
 
-The poly-logarithmic bound itself is discharged in the per-alphabet
-instantiation theorems of Sec.~\ref{sec:alphabets}, not at the point where the
-exponent is defined.
+The poly-logarithmic bound is part of Theorem~\ref{thm:sud}. The per-alphabet
+theorems of Sec.~\ref{sec:alphabets} supply density and the length properties and
+inherit it.
 
 \begin{figure}
 \centering
@@ -460,6 +475,71 @@ fivefold from its base value, giving the length exponent
 $\gamma = \log 5/\log(3/2) \approx 3.97$~\cite{Selinger2015,KMM2013ancilla}.}
 \label{fig:recursion}
 \end{figure}
+
+\subsection{Explicit constants}
+\label{sec:sud-explicit}
+
+Two changes give the recursion constants of order ten: working in the spectral
+norm $\|\cdot\|_2$, in which unitaries have norm one, and choosing the balanced
+commutator with a norm bound that does not depend on the dimension. Every
+traceless anti-Hermitian $Z$ is $[X,Y]$ with $X, Y$ traceless anti-Hermitian and
+$\|X\|_2, \|Y\|_2 \le 2\sqrt{\|Z\|_2}$; for $d = 2$ the factor $2$ can be
+replaced by $1/\sqrt2$. A dimension-independent decomposition is a known problem
+in Kitaev, Shen and Vyalyi~\cite{KitaevShenVyalyi2002}; what is checked here is a
+proof with these constants.
+
+Say that words of length at most $N$ \emph{cover} $\su d$ at radius
+$\varepsilon_0$ if every $U \in \su d$ is within $\varepsilon_0$ of the image of
+one of them, in the spectral norm.
+
+\begin{theorem}[Solovay--Kitaev with explicit constants]
+\label{thm:explicit}
+Let $0 < \varepsilon_0 < 4/625$ and $d\,\varepsilon_0 \le 6$, and suppose that
+words of length at most $N$ cover $\su d$ at radius $\varepsilon_0$. Then for
+every $U \in \su d$ and every $0 < \varepsilon \le \varepsilon_0$ there is a word
+within $\varepsilon$ of $U$ in the spectral norm of length at most
+\[
+  5N \left(\frac{\ln\bigl(4/(625\,\varepsilon)\bigr)}
+                {\ln\bigl(4/(625\,\varepsilon_0)\bigr)}\right)^{\gamma} .
+\]
+For $d = 2$ the same holds for $0 < \varepsilon_0 < 1/25$ with $1/(25\,\cdot)$ in
+place of $4/(625\,\cdot)$.
+\end{theorem}
+
+One step takes a cover of radius $\varepsilon$ and length $N$ to one of radius
+$K\varepsilon^{3/2}$ and length $5N$, with $K = 25/2$ in every dimension and
+$K = 5$ at $\su 2$. The condition $d\,\varepsilon_0 \le 6$ is implied by
+$\varepsilon_0 < 4/625$ for $d \le 937$. For a dense alphabet a suitable $N$
+exists at every radius, by compactness, and the bound holds for each such $N$,
+in particular for the least. The trapped-ion alphabet at $\su 4$ and the $T$-free
+Clifford$+$CCZ alphabet at $\su 8$ are instances with $\varepsilon_0 = 1/500$.
+There the precision range is no longer the obstacle, but $N$ is not evaluated: a
+volume estimate, which we have not formalized, puts the size of such a cover above
+$10^{37}$ elements at $\su 4$. For $d \ge 4$ the theorem is about the existence of
+short words.
+
+At $\su 2$ the cover can be listed.
+
+\begin{theorem}[A numerical bound for Clifford$+T$]
+\label{thm:cliffordt-numeric}
+Every $U \in \su 2$ is within $1/1000$, in the spectral norm, of a word of at most
+$284$ letters in $H_{\mathrm{SU}}$, $T_{\mathrm{SU}}$ and their inverses. For every
+$0 < \varepsilon \le 1/1000$ there is a word within $\varepsilon$ of $U$ of at most
+\[
+  8 \left(\ln \frac{1}{25\,\varepsilon}\right)^{\gamma}
+\]
+letters.
+\end{theorem}
+
+The cover is built from $649$ words of at most $88$ letters whose matrices are
+within $1/3000$ of diagonal ones, found by a computer search outside the proof
+assistant. An Euler decomposition reduces every $U$ to three diagonal factors, and
+powers of $T_{\mathrm{SU}}$ move the angles into the window that the list serves.
+Inside the proof assistant the words are multiplied out in exact integer
+arithmetic and the intervals of angles are checked by the kernel, so the search
+itself need not be trusted. Neither $284$ nor $8$ is claimed to be optimal, and
+the exponent is that of the recursion: the mechanisms of Sec.~\ref{sec:length} do
+better asymptotically, at the prices stated there.
 
 \section{What a new alphabet costs}
 \label{sec:alphabets}
@@ -760,7 +840,9 @@ Sec.~\ref{sec:sud-exponent} solves; it is the statement that the recursion is
 poly-logarithmic. Conjunct (iii) bounds the length of the word the function
 actually returns. A reader who takes the substrate's poly-logarithmic conjunct
 to be a bound on emitted output is reading conjunct (ii) as conjunct (iii), and
-only Theorem~\ref{thm:compile} supplies the latter.
+only Theorem~\ref{thm:compile} supplies the latter for the named compiler.
+Theorem~\ref{thm:cliffordt-numeric} bounds emitted words with every constant
+evaluated, for a compilation function obtained by choice.
 
 Two limitations, stated rather than left to be found. The constant in (iii) is
 the constructive $\varepsilon_0$-cover's maximum word length, not the
@@ -1111,7 +1193,7 @@ Every theorem stated in this paper is verified to the Lean~4 kernel with axiom
 set $\{\texttt{propext},\allowbreak \texttt{Classical.choice},\allowbreak
 \texttt{Quot.sound}\}$, which is the standard Lean kernel, and with no
 project-local axioms. Conditional statements, meaning Theorems~\ref{thm:sud},
-\ref{thm:rslength} and~\ref{thm:rssynth}, carry their hypotheses in the theorem
+\ref{thm:explicit}, \ref{thm:rslength} and~\ref{thm:rssynth}, carry their hypotheses in the theorem
 statement and are kernel-checked exactly as stated.
 
 Lean offers two ways to discharge a large finite check. The tactic
@@ -1146,8 +1228,8 @@ Four places where a natural reading of a theorem's name is stronger than the
 theorem, collected here rather than left distributed.
 
 The substrate's poly-logarithmic conjunct at $\su 2$ is a bound on the
-recursion-level length function, and the bound on the emitted word is
-Theorem~\ref{thm:compile}(iii). The Toffoli lower bound
+recursion-level length function, and the bounds on the emitted word are
+Theorem~\ref{thm:compile}(iii) and Theorem~\ref{thm:cliffordt-numeric}. The Toffoli lower bound
 (Theorem~\ref{thm:toffoli}) holds for unitaries exactly implementable in
 Clifford$+$CCZ, which is where its right-hand side is defined. The
 ancilla-assisted synthesis (Theorem~\ref{thm:kmm}) is a state-level contract on
@@ -1227,6 +1309,12 @@ Theorem~\ref{thm:substrate} is \lean{GenericSU2} and \lean{GenericSUd}
 Theorem~\ref{thm:mercator} is \lean{exp\_matrixMercatorLog};
 Theorem~\ref{thm:sud} is
 \lean{solovayKitaev\_dawson\_nielsen\_quantitative\_generic\_sud\_strict\_constructive\_tight};
+Theorem~\ref{thm:explicit} is \lean{exists\_word\_of\_covers\_uniform} and
+\lean{exists\_word\_of\_covers\_two} in \lean{SolovayKitaevExplicit}, with the
+instances \lean{trappedIonSU4\_explicit} and
+\lean{cliffordCCZLiteralSU8\_explicit};
+Theorem~\ref{thm:cliffordt-numeric} is \lean{cliffordT\_cover} and
+\lean{cliffordT\_word\_length} in \lean{CliffordTNumericBound};
 Theorem~\ref{thm:literal} is \lean{cliffordCCZLiteral\_dense}. Its literal
 alphabet is \lean{cliffordCCZLiteralGeneratingSetSU8} in
 \lean{CliffordCCZSU8LiteralGeneratingSet}.

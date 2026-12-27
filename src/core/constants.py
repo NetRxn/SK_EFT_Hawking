@@ -3127,8 +3127,9 @@ SENTENCE_OVER_60_ADVISORY = 220
 # D6 §7's new threshold section states the certified bound `2.73 \times 10^{-5}`
 # inside a displayed equation. That value is not a project measurement to be routed
 # through a macro: it is the constant the Lean theorem itself asserts
-# (`steaneAGPThreshold_gt : steaneAGPThreshold > 2.73e-5`) and the published rigorous
-# bound of the primary source (AGP 2006). Moving it into `counts.tex` would make a
+# (`steanePublishedThreshold_gt : steanePublishedThreshold > 2.73e-5`, with
+# `steanePublishedThreshold = 1/36511`) and the published rigorous bound of the primary
+# source (AGP 2006, Theorem 3). `steaneAGPThreshold = 1/35235` is the pair-only value. Moving it into `counts.tex` would make a
 # theorem's own statement depend on a regenerated file.
 #
 # ⚠️ It is flagged by the `\times 10^` leg of `NUMERICAL_LITERAL_RE`, whose docstring

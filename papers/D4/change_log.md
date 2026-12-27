@@ -136,3 +136,9 @@ All four recorded in `docs/review_finding_supersessions.json`. Post-remediation:
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: The Phase 6o W3a empty lift inserted no rendered text. The current draft neither states nor relies on a result about eigenstate thermalization. The original event and upstream research remain recorded.
+
+## 2026-12-27: text corrected to the merged proofs
+
+- Section 3 restated for braid words: 133 letters at 1/1000 and 15/4 (ln(1/(25 eps)))^3.97 below it (#418, #536, #562). The earlier statement bounded a recursion counter and not the braid word.
+- Added the citation KliuchnikovBocharovSvore2014.
+- Apex theorems for the superseded statement removed; bundle counts need regeneration.
