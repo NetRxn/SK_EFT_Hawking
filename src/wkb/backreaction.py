@@ -356,8 +356,8 @@ class BackreactionEvolution:
     quasi-static (adiabatic): at each timestep, the Hawking spectrum
     is recomputed for the updated background.
 
-    The key result: kappa(t) ~ kappa_0 * exp(-t/tau), corresponding
-    to exponential cooling toward extremality.
+    The surface gravity decreases as energy is radiated. The form
+    kappa_0 * exp(-t/tau) is an illustrative comparison, not a derived law.
 
     Attributes:
         times: Time array [s].
@@ -454,10 +454,10 @@ def backreaction_evolution(
     The quasi-static approximation is valid when tau_BR >> 1/kappa,
     which is overwhelmingly satisfied for macroscopic BECs.
 
-    Uses the analytic approximation from Balbinot et al. (2005):
-        kappa(t) ~ kappa_0 * exp(-t/tau_cool)
-    but evolves the full coupled equations rather than assuming the
-    exponential form.
+    This evolves the coupled equations above and assumes no closed form for
+    kappa(t). Balbinot et al. (2005), Eq. (Tsonic), gives a cooling law that
+    is linear in t at short times, for a constant-sound-speed nozzle. It does
+    not give an exponential, and it does not treat a condensate.
 
     Args:
         si_params: SI-unit platform parameters.
