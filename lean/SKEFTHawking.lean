@@ -1806,6 +1806,7 @@ import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
 import SKEFTHawking.HorizonWittBoundary
 import SKEFTHawking.BHThermodynamicsFourLaws
+import SKEFTHawking.EvaporationTurnoverNoGo
 import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor
