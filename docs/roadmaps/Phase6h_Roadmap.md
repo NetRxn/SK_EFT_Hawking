@@ -10,7 +10,7 @@
 - The SMG branch is shown structurally distinct from the BCS branch (does NOT require lepton-number violation) AND is shown structurally consistent with the ℤ₁₆ singlet-branch via the Catterall 16-Weyl-per-generation lattice manifestation
 - Wave 4 deep-research return (`Lit-Search/Tasks/complete/Phase5z_W4_smg_substrate_phase_diagram.md`) confirms the ADW substrate plausibly sits in or near the Hasenfratz-Witzel SMG window
 
-**Status update (2026-04-27):** **Gate Z.4 closed NEGATIVE.** The Wave 4 deep research returned OPEN-AT-LITERATURE-FRONTIER on all three sub-questions, with Vladimirov-Diakonov's own mean-field tilting NEGATIVE (chiral-SSB phase, no SMG). Phase 5z Wave 4 shipped as a **second structural no-go** parallel to Wave 2's BCS no-go. **Phase 6h has NOT activated.** The roadmap stays in this file as a documented latent option. **Constraint on every wave below:** a symmetric gap keeps ⟨ν_R^T C ν_R⟩ = 0, because the bilinear changes sign under the ℤ₄ subgroup of lepton number and under ℤ_{4,X} (`LeptonNumberPairing.expectation_eq_zero_of_odd`). It gives no Majorana mass `M_R` and no Type-I seesaw. A wave that predicts `M_R` needs pairing with spontaneous breaking.
+**Status update (2026-04-27):** **Gate Z.4 closed NEGATIVE.** The Wave 4 deep research returned OPEN-AT-LITERATURE-FRONTIER on all three sub-questions, with Vladimirov-Diakonov's own mean-field tilting NEGATIVE (chiral-SSB phase, no SMG). Phase 5z Wave 4 shipped as a **second structural no-go** parallel to Wave 2's BCS no-go. **Phase 6h has NOT activated.** The roadmap stays in this file as a documented latent option.
 
 **Concrete activation criteria — published-research events that flip Gate Z.4 positive:** Per Wave 4 deep research §6 falsifier list (`Lit-Search/Tasks/complete/Phase5z_W4_smg_substrate_phase_diagram.md`), Phase 6h becomes ship-eligible if any one of the following published research events occurs:
 
@@ -76,7 +76,7 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
 
 **Anchors carried forward into Phase 6h:**
 - `MajoranaRungSMG.lean` (Phase 5z Wave 4) — structural foundation; promoted to Phase 6h Wave 3
-- `MajoranaRung.lean` (Phase 5z Wave 2) — pairing branch, `H_MR_FromPairingGap`: spontaneous breaking of lepton number, with the mass from the gap equation
+- `MajoranaRung.lean` (Phase 5z Wave 2) — BCS branch; co-existence with SMG branch is the *disjointness* content of `smg_and_BCS_apply_in_distinct_substrate_regimes`
 - `MajoranaRungDecoupling.lean` (Phase 5z Wave 2b) — Appelquist-Carazzone IR-equivalence framework
 - `Z16AnomalyComputation.lean` + `HiddenSectorClassification.lean` (Phase 5x) — ℤ₁₆ singlet-branch infrastructure; Catterall 16-Weyl unit cross-bridges into Phase 6h via lattice manifestation
 - `WetterichNJL.lean` + `BHLGaugeEmbedding.lean` (Phase 5z Waves 1/1b) — Fierz-complete substrate-channel infrastructure; Braun-Leonhardt-Pawlowski transplant template
@@ -128,13 +128,13 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
   - `structure SubstrateCouplings` — Vladimirov-Diakonov 8 dimensionless couplings (3 four-fermion + 5 eight-fermion) plus Λ_UV; positivity / hierarchy constraints
   - `inductive SubstratePhase` — `BCS | SMG | VestigialMetric | Disordered`
   - `def H_PhaseAssignment (s : SubstrateCouplings) (φ : SubstratePhase) : Prop` — tracked-hypothesis predicate that substrate parameters land in phase `φ`. Non-vacuous via:
-    - `BCS_phase_window`: `G > G_c` in the pairing channel (`MajoranaRung.critical_lt_of_pairing`)
+    - `BCS_phase_window`: explicit characterization via `H_LeptonNumberViolated G_LV ≠ 0` AND `G_M > G_c` (BCS supercriticality from `MajoranaRung.H_MR_FromADWSubstrate_BCS_LNV`)
     - `SMG_phase_window`: explicit characterization via Hasenfratz-Witzel band — strong-coupling region with merged UV-IR fixed point, characterized by `c_SMG ∈ [0.1, 1.0]` from `MajoranaRungSMG.H_SubstrateNearSMGFixedPoint`
     - `VestigialMetric_phase_window`: per Volovik 2024 — ⟨Ê^a_μ⟩ = 0 but ⟨Ê^a_μ Ê^b_ν⟩ ≠ 0; characterized by 4-fermion condensation without 2-fermion order
     - `Disordered_phase_window`: complement of all three above
   - **Phase-disjointness theorem:** `theorem substrate_phases_partition_param_space` — the four `*_phase_window` predicates are pairwise disjoint and (under documented coverage assumptions) jointly exhaustive
-  - **Bridge theorem to Wave 2 (Phase 5z) BCS branch:** `theorem BCS_phase_implies_BCS_substrate_bridge` — if substrate is in BCS phase, Wave 2's `H_MR_FromPairingGap` applies. Cross-bridge call.
-  - **Bridge theorem to Wave 4 (Phase 5z) SMG branch:** `theorem SMG_phase_implies_SMG_substrate_bridge` — if substrate is in SMG phase, Wave 4's `H_GapFromSMG` applies. Cross-bridge call.
+  - **Bridge theorem to Wave 2 (Phase 5z) BCS branch:** `theorem BCS_phase_implies_BCS_substrate_bridge` — if substrate is in BCS phase, Wave 2's `H_MR_FromADWSubstrate_BCS_LNV` applies. Cross-bridge call.
+  - **Bridge theorem to Wave 4 (Phase 5z) SMG branch:** `theorem SMG_phase_implies_SMG_substrate_bridge` — if substrate is in SMG phase, Wave 4's `H_MR_FromSMGGap` applies. Cross-bridge call.
   - **Falsifiability witness for Phase 6h:** `theorem substrate_phase_predicts_M_R_consistent_with_NuFit` — under documented phase assignment, predicted `M_R` lands in NuFit-6.0 seesaw band (10⁹–10¹⁵ GeV per `MAJORANA_PARAMS`). Quantitative `norm_num`-backed comparison.
   - **Phase-transition theorem (Vladimirov-Diakonov-flavor):** `theorem second_order_transition_at_phase_boundary` — the BCS-SMG and SMG-disordered phase boundaries are second-order continuous transitions (as in Vladimirov-Diakonov PRD 86 104019, 2012).
   - `def H_SubstrateInSMGWindow (s : SubstrateCouplings) : Prop` — load-bearing tracked hypothesis for Phase 6h consumption: substrate parameters explicitly in SMG window. Conditional on lattice-MC verification (OPEN-6h-1).
@@ -184,7 +184,7 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
   - `def H_RazamatTongSConfinement (s : SubstrateCouplings) : Prop` — tracked hypothesis that substrate's s-confinement gaps 16 Weyl fermions while preserving Spin × ℤ₄ (Razamat-Tong PRX 11 011063 2021).
   - **Razamat-Tong 16-Weyl theorem:** `theorem s_confinement_gaps_sixteen_weyl_preserving_spin_z4` — under `H_RazamatTongSConfinement`, exactly 16 Weyl fermions are gapped per generation while Spin × ℤ₄ symmetry is preserved. Cross-bridge to `Z16AnomalyComputation.three_nu_R_cancel_three_gen` via the explicit 16-count.
   - **Catterall lattice manifestation theorem:** `theorem catterall_kd_realizes_z16_unit` — Kähler-Dirac on cubic lattice with 4 reduced fields gives 16 Weyl in continuum; this is the lattice instantiation of the Phase 5x ℤ₁₆ unit. Calls `HiddenSectorClassification.three_singlets_satisfy_hidden_sector` to close the bridge.
-  - **No Majorana mass:** a symmetric gap has zero Majorana condensate (`LeptonNumberPairing.expectation_eq_zero_of_odd`).
+  - **No-LNV-required theorem:** `theorem smg_mechanism_does_not_require_LNV` — promoted from Phase 5z W4's `smg_route_does_not_require_LNV`; restated at the mechanism level (not just the M_R derivation level).
   - **Z_4 preservation theorem:** `theorem smg_preserves_z4_x` — Razamat-Tong's preservation of Spin × ℤ₄ implies preservation of Z_{4,X} = 5(B-L) - 4Y; this means SMG is consistent with Wang Ultra-Unification scenario 1c (Wang 2008.06499) WITHOUT requiring Z_{4,X} to be broken.
   - **Wan-Wang K-gauge TQFT compatibility:** `theorem smg_compatible_with_K_gauge_TQFT_extension` — the SMG mechanism is structurally compatible with Wan-Wang's K-gauge TQFT anomaly-trivialization construction (arXiv:2512.25038); SMG and K-gauge-TQFT are *parallel* mechanisms for the same ℤ₁₆ deficit, not competing.
   - `def H_MergedUVIRFixedPoint (s : SubstrateCouplings) : Prop` — load-bearing for Wave 4 (hierarchy): substrate continuum limit has the merged UV-IR fixed-point structure (Hasenfratz-Witzel arXiv:2511.22678 EPS-HEP2025).
