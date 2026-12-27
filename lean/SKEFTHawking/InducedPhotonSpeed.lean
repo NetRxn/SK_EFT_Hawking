@@ -26,18 +26,31 @@ expressions of the two coefficients:
   (`scalar_neg_dirac_pos`): a scalar loop makes the photon slower than matter
   and a Dirac loop makes it faster;
 - the values at `k = 2, 3, 4`;
-- a magnetic non-minimal coupling shifts either coefficient linearly, and the
-  value that cancels it is unique (`diracPhotonCoeff_pauli_eq_zero_iff`,
-  `scalarPhotonCoeff_nonminimal_eq_zero_iff`).
+- with a magnetic non-minimal coupling entered as a stated shift, the value
+  that cancels each coefficient (`diracPhotonCoeff_pauli_eq_zero_iff`,
+  `scalarPhotonCoeff_nonminimal_eq_zero_iff`), and the quadratic condition for
+  the first-order Dirac operator at `k = 3`
+  (`diracPhotonCoeffPauliFn_three_eq_zero_iff`);
+- charged field contents whose first-order photon shifts cancel
+  (`photon_shift_cancels_two`, `photon_shift_cancels_three`).
 
 ## Scope
 
 The reduction of the one-loop effective action to the moment expressions is an
-input, not formalized here. The scalar operator is `−D_τ² + F(−D_i D_i)`; the
-Dirac operator is `γ⁰ D_τ + i D̸₃ g(D̸₃²)` with `q g(q)² = F(q)`. The values
-belong to the sharp proper-time cutoff and to these completions of the
-dispersion. A non-negative proper-time weight multiplies both coefficients by
-one positive moment, which leaves the signs unchanged.
+input, not formalized here; so is the equality of the Dirac and scalar magnetic
+coefficients in units of their own logarithms. `truncatedPhotonSpeedSq` is
+defined from the two coefficients and no theorem derives it from an action.
+
+The scalar operator is `−D_τ² + F(−D_i D_i)`; the Dirac operator is
+`γ⁰ D_τ + i D̸₃ g(D̸₃²)` with `q g(q)² = F(q)`. The electric coefficient depends
+on the operator `H = D̸₃ g(D̸₃²)` and not only on its square. The values belong
+to the sharp proper-time cutoff, to these completions, and to the correction
+`+q^k`. A proper-time weight `w` with `∫ s^(−k) w(s) ds` finite multiplies
+every coefficient here by `(k−1) ∫ s^(−k) w(s) ds`: the signs are unchanged for
+a non-negative weight and reversed together when that moment is negative.
+
+All statements are for `k ≥ 2`. At `k = 1` the definitions divide by zero and
+carry no content; the linear rescaling `F = (1+μ) q` is not covered.
 -/
 
 namespace SKEFTHawking.InducedPhotonSpeed
@@ -147,7 +160,8 @@ theorem magnetic_of_moments {k : ℕ} (hk : 2 ≤ k) :
   ring
 
 /-- Dirac electric coefficient: the scalar-type term `−(s³/9) q F′²` plus the
-    term `(s²/2)(f² + (4/3) q f f′)` from `−iγ⁰[D_τ, H]`, normalized by the
+    term `(s²/2)(f² + (4/3) q f f′ + (4/3) q² f′²)` from `−iγ⁰[D_τ, H]`, whose
+    last piece is of second order and does not enter, normalized by the
     Lorentz-invariant value `Γ(1/2)/6`. -/
 theorem diracElectric_of_moments {k : ℕ} (hk : 2 ≤ k) :
     (-(1 / 9) * (2 * k * Gamma (k + 3 / 2) - Gamma (k + 5 / 2))
@@ -206,7 +220,7 @@ theorem dirac_truncatedPhotonSpeedSq_sub_one {k : ℕ} (hk : 2 ≤ k) (L x : ℝ
 
 /-! ## Signs -/
 
-/-- A scalar loop makes the photon slower than matter at first order. -/
+/-- The sharp-cutoff first-order scalar coefficient is negative for `k ≥ 2`. -/
 theorem scalarPhotonCoeff_neg {k : ℕ} (hk : 2 ≤ k) : scalarPhotonCoeff k < 0 := by
   have h2 := two_le_cast hk
   have hP := momentP_pos hk
@@ -221,7 +235,7 @@ theorem scalarPhotonCoeff_neg {k : ℕ} (hk : 2 ≤ k) : scalarPhotonCoeff k < 0
   · exact mul_neg_of_pos_of_neg hP hnum
   · linarith
 
-/-- A Dirac loop makes the photon faster than matter at first order. -/
+/-- The sharp-cutoff first-order Dirac coefficient is positive for `k ≥ 2`. -/
 theorem diracPhotonCoeff_pos {k : ℕ} (hk : 2 ≤ k) : 0 < diracPhotonCoeff k := by
   have h2 := two_le_cast hk
   have hP := momentP_pos hk
@@ -233,7 +247,7 @@ theorem diracPhotonCoeff_pos {k : ℕ} (hk : 2 ≤ k) : 0 < diracPhotonCoeff k :
   unfold diracPhotonCoeff
   exact div_pos (mul_pos hP hnum) (by linarith)
 
-/-- The two species pull the photon cone in opposite directions. -/
+/-- The two first-order coefficients have opposite signs for `k ≥ 2`. -/
 theorem scalar_neg_dirac_pos {k : ℕ} (hk : 2 ≤ k) :
     scalarPhotonCoeff k < 0 ∧ 0 < diracPhotonCoeff k :=
   ⟨scalarPhotonCoeff_neg hk, diracPhotonCoeff_pos hk⟩
@@ -278,7 +292,13 @@ theorem diracPhotonCoeff_four : diracPhotonCoeff 4 = 425 / 16 := by
 A Pauli-type term `ζ (k−1) e Σ·B (D̸₃²)^(k−1) / M^(2k−2)` in the squared Dirac
 operator shifts the magnetic coefficient by `−3 ζ momentP k`. A term
 `c e² B² (−D²)^(k−2) / M^(2k−2)` in the scalar operator shifts it by
-`12 c momentP k / (k−1)`. Neither involves a curvature coupling. -/
+`12 c momentP k / (k−1)`. The first-order operator
+`½{D̸₃, g(D̸₃² + ζ e Σ·B)}` has in its square the Pauli-type term and a contact
+term `(k−1)(k−2)/2 · ζ² e² B² (D̸₃²)^(k−2) / M^(2k−2)`, which together shift the
+coefficient by `−3 ζ (1 + (k−2) ζ) momentP k`.
+
+These shifts are inputs: the definitions below contain them, and the theorems
+solve the resulting equations. None involves a curvature coupling. -/
 
 /-- Dirac photon coefficient with the Pauli-type coupling `ζ`. -/
 noncomputable def diracPhotonCoeffPauli (k : ℕ) (ζ : ℝ) : ℝ :=
@@ -330,6 +350,25 @@ theorem scalarPhotonCoeff_nonminimal_eq_zero_iff {k : ℕ} (hk : 2 ≤ k) (c : �
     field_simp
     linear_combination (momentP k) * h
 
+/-- Dirac photon coefficient for the first-order operator
+    `½{D̸₃, g(D̸₃² + ζ e Σ·B)}`. -/
+noncomputable def diracPhotonCoeffPauliFn (k : ℕ) (ζ : ℝ) : ℝ :=
+  diracPhotonCoeff k - 3 * ζ * (1 + (k - 2) * ζ) * momentP k
+
+/-- At `k = 2` the contact term is absent and the two families coincide. -/
+theorem diracPhotonCoeffPauliFn_two (ζ : ℝ) :
+    diracPhotonCoeffPauliFn 2 ζ = diracPhotonCoeffPauli 2 ζ := by
+  unfold diracPhotonCoeffPauliFn diracPhotonCoeffPauli
+  norm_num
+
+/-- At `k = 3` the first-order operator cancels the shift on a quadratic
+    condition, not at the linear value `ζ = 3`. -/
+theorem diracPhotonCoeffPauliFn_three_eq_zero_iff (ζ : ℝ) :
+    diracPhotonCoeffPauliFn 3 ζ = 0 ↔ ζ ^ 2 + ζ - 3 = 0 := by
+  unfold diracPhotonCoeffPauliFn
+  rw [diracPhotonCoeff_three, momentP_three]
+  constructor <;> intro h <;> push_cast at h ⊢ <;> nlinarith
+
 theorem diracPhotonCoeffPauli_two (ζ : ℝ) :
     diracPhotonCoeffPauli 2 ζ = 11 / 4 - 3 / 2 * ζ := by
   unfold diracPhotonCoeffPauli; rw [diracPhotonCoeff_two, momentP_two]; ring
@@ -337,6 +376,29 @@ theorem diracPhotonCoeffPauli_two (ζ : ℝ) :
 theorem scalarPhotonCoeffNonminimal_two (c : ℝ) :
     scalarPhotonCoeffNonminimal 2 c = -1 + 6 * c := by
   unfold scalarPhotonCoeffNonminimal; rw [scalarPhotonCoeff_two, momentP_two]; norm_num; ring
+
+/-- The value `ζ = 17/9`, at which the curvature coupling of the same form
+    cancels the first-order tensor shift at `k = 2`, leaves a photon
+    coefficient `−1/12`. -/
+theorem diracPhotonCoeffPauli_two_at_tensor_zero :
+    diracPhotonCoeffPauli 2 (17 / 9) = -(1 / 12) := by
+  rw [diracPhotonCoeffPauli_two]; norm_num
+
+/-! ## Field contents with cancelling photon shifts
+
+With a common `x`, `N_s` complex scalars and `N_D` Dirac fields of unit charge
+contribute `N_s · scalarPhotonCoeff k + 4 N_D · diracPhotonCoeff k`. -/
+
+/-- At `k = 2`, eleven charged scalars per Dirac field cancel the shift. -/
+theorem photon_shift_cancels_two :
+    11 * scalarPhotonCoeff 2 + 4 * 1 * diracPhotonCoeff 2 = 0 := by
+  rw [scalarPhotonCoeff_two, diracPhotonCoeff_two]; norm_num
+
+/-- At `k = 3`, seventy-two charged scalars per seventeen Dirac fields cancel
+    the shift. -/
+theorem photon_shift_cancels_three :
+    72 * scalarPhotonCoeff 3 + 4 * 17 * diracPhotonCoeff 3 = 0 := by
+  rw [scalarPhotonCoeff_three, diracPhotonCoeff_three]; norm_num
 
 end SKEFTHawking.InducedPhotonSpeed
 
