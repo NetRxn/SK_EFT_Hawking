@@ -3550,51 +3550,48 @@ def fig_vestigial_phase_diagram():
 
 
 def fig_backreaction_cooling():
-    """Fig 43: Acoustic BH cooling — T_H(t) for all three platforms."""
-    from src.wkb.backreaction import all_platform_backreaction
+    """Fig 43: Acoustic BH cooling: T_H(t) for three platforms and two scalings.
 
-    results = all_platform_backreaction()
+    Solid: kappa proportional to n (horizon width follows the healing length),
+    an exponential. Dashed: kappa proportional to sqrt(n) (width fixed by the
+    trap), which reaches zero at tau_cool.
+    """
+    from src.wkb.backreaction import (
+        ALL_SI_PLATFORMS, cooling_model, cooling_timescale,
+    )
 
-    platform_colors_map = {
-        'steinhauer': COLORS['Steinhauer'],
-        'heidelberg': COLORS['Heidelberg'],
-        'trento': COLORS['Trento'],
-    }
-    platform_labels = {
-        'steinhauer': 'Steinhauer <sup>87</sup>Rb',
-        'heidelberg': 'Heidelberg <sup>39</sup>K',
-        'trento': 'Trento <sup>23</sup>Na',
+    platforms = {
+        'steinhauer': ('Steinhauer', 'Steinhauer <sup>87</sup>Rb'),
+        'heidelberg': ('Heidelberg', 'Heidelberg <sup>39</sup>K (projected)'),
+        'trento': ('Trento', 'Trento <sup>23</sup>Na (projected)'),
     }
 
     fig = go.Figure()
-
-    for name, result in results.items():
-        evo = result.evolution
-        # Normalize time by cooling timescale
-        tau = result.timescale.tau_cool
-        t_norm = np.array(evo.times) / tau if tau > 0 else np.array(evo.times)
-        T_norm = np.array(evo.T_H_values) / evo.T_H_values[0]
-
-        color = platform_colors_map.get(name, 'grey')
-        label = platform_labels.get(name, name)
-
-        fig.add_trace(go.Scatter(
-            x=t_norm, y=T_norm,
-            mode="lines",
-            name=label,
-            line=dict(color=color, width=2.5),
-        ))
-
-    fig.add_hline(y=0, line=dict(color="black", width=0.5, dash="dash"))
+    times = np.logspace(2, 8, 2000)
+    for key, factory in ALL_SI_PLATFORMS.items():
+        color, label = platforms[key]
+        si = factory()
+        tau = cooling_timescale(si).tau_cool
+        for p, dash, law in ((1.0, "solid", "\u03ba \u221d n"),
+                             (0.5, "dash", "\u03ba \u221d \u221an")):
+            _, temperature = cooling_model(si.kappa_si, tau, times, p)
+            fig.add_trace(go.Scatter(
+                x=times, y=temperature / si.T_H_si,
+                mode="lines",
+                name=f"{label}, {law}",
+                line=dict(color=COLORS[color], width=2.5, dash=dash),
+            ))
 
     apply_layout(fig,
-        height=450, width=700,
-        title=dict(text="<b>Acoustic BH Cooling: Approach to Extremality</b>",
-                   font=TITLE_FONT),
-        xaxis_title="t / \u03c4<sub>cool</sub>",
+        height=540, width=800,
+        title=dict(text="<b>Acoustic Black Hole Cooling</b>", font=TITLE_FONT),
+        xaxis_title="Time t (s)",
         yaxis_title="T<sub>H</sub>(t) / T<sub>H</sub>(0)",
-        legend=dict(x=0.65, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
+        legend=dict(orientation="h", x=0.0, y=-0.2, yanchor="top"),
+        margin=dict(b=130),
     )
+    fig.update_xaxes(type="log", exponentformat="power", dtick=1)
+    fig.update_yaxes(range=[0, 1.05])
 
     return fig
 

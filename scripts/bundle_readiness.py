@@ -159,6 +159,7 @@ def _mapping_keys() -> frozenset[str]:
 # and `tests/test_flags_ratchet_seam.py` asserts OBJECT IDENTITY, so re-authoring a second
 # implementation under this name fails rather than drifting.
 from build_graph import resolve_attribution  # noqa: E402,F401
+from qi_register import classify_finding  # noqa: E402
 
 
 def load_findings_by_paper() -> dict[str, list[dict]]:
@@ -166,7 +167,6 @@ def load_findings_by_paper() -> dict[str, list[dict]]:
     by paper, honouring what each review document DECLARES about its own
     target (see :func:`resolve_attribution`) before falling back to inference."""
     from build_graph import extract_review_finding_nodes
-    from qi_register import classify_finding
 
     findings = extract_review_finding_nodes()
     mapping_keys = _mapping_keys()
@@ -441,8 +441,11 @@ def _declared_review_kind(bundle: str) -> str | None:
 _KINDS_SUFFICIENT_FOR_GREEN = frozenset({"full-adversarial"})
 
 
-def _blocked_p1_gates_by_paper() -> dict[str, list[str]] | None:
+def _blocked_p1_gates_by_paper(graph: dict | None = None) -> dict[str, list[str]] | None:
     """Bundle/paper key -> names of its BLOCKED priority-1 ReadinessGates, or None.
+
+    ``graph`` is a complete graph the caller already holds; omitted, one is built. A
+    graph without links or Paper nodes measures nothing, so it returns ``None``, not ``{}``.
 
     Added 2026-07-31 (self-audit, corroborated by D12 Stage-13 round-7 finding 8.2).
     This module's verdict is computed from review findings ONLY, so it cannot see the
@@ -473,8 +476,12 @@ def _blocked_p1_gates_by_paper() -> dict[str, list[str]] | None:
     try:
         from readiness_gates import evaluate_all_gates
         from build_graph import build_graph_json
+        if graph is None:
+            graph = build_graph_json()
+        if not graph.get("links") or not any(n["type"] == "Paper" for n in graph["nodes"]):
+            raise ValueError("graph has no links or no Paper nodes")
         out: dict[str, list[str]] = {}
-        for r in evaluate_all_gates(build_graph_json()):
+        for r in evaluate_all_gates(graph):
             if r.state == "blocked" and r.priority == 1:
                 out.setdefault(r.paper, []).append(r.gate)
         return out
@@ -488,6 +495,7 @@ def aggregate_by_bundle(
     assignments: dict[str, dict],
     findings_by_paper: dict[str, list[dict]],
     review_info: dict[str, dict] | None = None,
+    graph: dict | None = None,
 ) -> dict[str, dict]:
     """For each bundle code, aggregate all findings from its source
     papers + collect bundle-level statistics.
@@ -500,7 +508,7 @@ def aggregate_by_bundle(
     if review_info is None:
         review_info = resolve_stage13_reviews(backfill=False)
 
-    blocked_p1 = _blocked_p1_gates_by_paper()
+    blocked_p1 = _blocked_p1_gates_by_paper(graph)
 
     by_bundle: dict[str, dict] = {}
     for b in _VALID_BUNDLE_TARGETS:
