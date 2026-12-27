@@ -40,12 +40,13 @@ sub-multiplicativity of the malignant pairs at the physical level alone does not
 give the recursion: we exhibit a model that has it and whose failure probability
 stays at $1/4$ at every level. At the counts Aliferis, Gottesman and Preskill
 report for the Steane CNOT extended rectangle, the published recursion, with its
-cubic term and its ancilla-acceptance factor, closes below
-$\varepsilon_0 = 1/36\,511 > 2.73 \times 10^{-5}$. The malignant-pair count enters
-as a literal rather than an enumeration, the lemma that a good extended rectangle
-correctly simulates its ideal gate is a hypothesis, and so is the disjointness of
-the failure routes, which adjacent extended rectangles satisfy only after a
-truncation we do not formalize. We state each of these where it arises. The
+cubic term and its ancilla-acceptance factor and taken as a hypothesis on a
+sequence of rates, closes below $1/36\,511 > 2.73 \times 10^{-5}$. The
+malignant-pair count enters as a literal rather than an enumeration, conditioning
+on accepted ancillas is not derived for a circuit, the lemma that a good extended
+rectangle correctly simulates its ideal gate is a hypothesis, and so is the
+disjointness of the failure routes, which adjacent extended rectangles satisfy
+only after a truncation we do not formalize. We state each of these where it arises. The
 development is closed under the Lean kernel's standard axioms alone.
 \end{abstract}
 
@@ -77,7 +78,7 @@ Zuliani~\cite{Lewis2021VerifQC}. Each of these certifies that a given circuit or
 program computes what it should. None of them formalizes the argument that
 makes running such a circuit reliably possible.
 
-This paper reports what happened when we did. The target is the concatenated
+This paper does so for part of it. The target is the concatenated
 Steane $[[7,1,3]]$ code under abstract local stochastic noise, following
 Aliferis, Gottesman and Preskill~\cite{AGP2006} (henceforth AGP), whose threshold
 argument is the one with a rigorously proven numerical bound attached. The
@@ -94,7 +95,7 @@ faults and remark that the proof works whenever each fault path with $r$ faulty
 locations has probability at most $\varepsilon^r$~\cite[\S11.1]{AGP2006}. We prove
 this as a theorem about events on a probability space: noise of that kind on the
 constituents of the rectangles gives noise of the same kind on the rectangles,
-at the rate of the published recursion. The hypothesis is then needed only at the
+at rate $A\varepsilon^2 + B\varepsilon^3$. The hypothesis is then needed only at the
 physical level (Section~\ref{sec:levels}).
 
 Second, two negative ones. It is tempting to ask only that the two locations of a
@@ -102,7 +103,8 @@ malignant pair fail together with probability at most the product of their
 separate probabilities, since that is all the union bound for one rectangle
 consumes. That condition neither follows from local stochastic noise nor suffices
 when it is assumed at the physical level alone; both failures are proved by
-explicit models. A recursion built on it must assume it again at every level.
+explicit models. A recursion built on it needs a further assumption above the
+physical level.
 
 Third, the malignant-pair count. Written as $|F| = A$, the hypothesis that a
 rectangle's malignant-pair set has cardinality $A$ would exclude every rectangle
@@ -169,7 +171,7 @@ and, more generally,
 \end{equation}
 \end{definition}
 
-Independence at rate $\varepsilon$ implies Eq.~\eqref{eq:locstoch}, and the
+Mutual independence at rate $\varepsilon$ implies Eq.~\eqref{eq:locstoch}, and the
 converse fails. AGP's theorems assume independence; Eq.~\eqref{eq:locstoch} is
 the condition of their \S11.1 remark. A third condition appears below because the
 union bound for a single rectangle needs no more than it:
@@ -307,8 +309,7 @@ capstone.
 \subsection{Where independence enters, and how little of it is needed}
 
 Lemma~\ref{lem:union} takes the per-pair estimate as a hypothesis. Two lemmas
-supply it, and the difference between them is this paper's first substantive
-point.
+supply it, under different assumptions.
 
 \begin{lemma}[\texttt{malignant\_pair\_indep\_le}]
 \label{lem:indep}
@@ -404,7 +405,7 @@ hypothesis:
 A level-$(L{+}1)$ extended rectangle fails only when some malignant pair of its
 level-$L$ constituents both fail. That is the AGP concatenation picture written
 in the language of the measure space, and compressing it to a single inclusion
-of events is what the formalization forced: everything else in the composition is
+of events isolates the structural hypothesis: everything else in the composition is
 Lemma~\ref{lem:submul} applied at each level with the previous level's rate.
 
 \subsection{The induction}
@@ -458,14 +459,11 @@ supplying sub-multiplicativity; Eq.~\eqref{eq:step3} is
 \texttt{agp\_bound\_mono\_card} applied to (H2), followed by the definition of
 the sequence.
 
-The shape of that chain is what makes the two hypothesis weakenings visible
-rather than incidental. Equation~\eqref{eq:step2} is the only place a joint
+The chain shows which form of each hypothesis is used. Equation~\eqref{eq:step2} is the only place a joint
 failure probability is estimated, and it consumes an inequality, so (H4) can be
 the inequality Eq.~\eqref{eq:submul} rather than independence.
 Equation~\eqref{eq:step3} is the only place the count is used, and it consumes
-monotonicity, so (H2) can be a bound rather than an equality. Neither weakening
-required rearranging the proof; both were forced by writing it down and
-observing which direction each step needed.
+monotonicity, so (H2) can be a bound rather than an equality.
 
 Hypothesis (H4) is the uncomfortable one. For $L \ge 1$ it is an assumption about
 the failures of encoded rectangles, not about the physical noise, and
@@ -500,8 +498,9 @@ rectangles, so the hypothesis propagates and nothing is assumed about the noise
 above the physical level.
 
 Disjointness is a real restriction. Adjacent extended rectangles of a circuit
-share an error-correction round, and AGP deal with the overlap by truncating one
-of the two, a choice that depends on the fault path. The form
+share an error-correction round, and AGP deal with the overlap by truncating the
+earlier of the two when the later one is bad, so the routes depend on the fault
+path. The form
 \texttt{localStoch\_levelReduction\_local} allows the routes to be chosen anew for
 each finite set of rectangles and asks for disjointness only within that set. That
 a circuit's rectangles admit such a choice with AGP's counts is not proved here.
@@ -517,8 +516,11 @@ the place of Eq.~\eqref{eq:locstoch}.
   $A = 1$ and base rate $\varepsilon_0 = 1/2 < 1/A$ that satisfies (H1)--(H3), and
   (H4) at the physical level, and in which every rectangle at every level
   $L \ge 1$ fails with probability $1/4$. The pair recursion would give
-  $2^{-2^L}$, which is smaller for every $L \ge 2$. Distinct level-one rectangles
-  of this model carry copies of one fault pattern and fail on the same event.
+  $2^{-2^L}$, which is smaller for every $L \ge 2$. Level-one rectangles of
+  this model either share their pair of locations or use copies that fail
+  together, so all of them fail on the same event. The model therefore does not
+  satisfy the disjointness hypothesis of Theorem~\ref{thm:locstoch} either;
+  Theorem~\ref{thm:levels} has no such hypothesis.
 \end{enumerate}
 The first says that a proof through (H4) does not cover local stochastic noise.
 The second says that (H4) cannot be assumed at the physical level only.
@@ -541,8 +543,8 @@ $L \ge 1$ (\texttt{agp\_double\_exp\_bound\_lt\_one}). We state
 Eq.~\eqref{eq:double-exp} flatly as standard and claim no credit for it: it is
 where the double exponential comes from, and it is not a result of this paper.
 
-What is a result of this paper is that the sequence
-Eq.~\eqref{eq:double-exp} is applied to is now known to bound a probability.
+What is a result of this paper is that the sequence to which
+Eq.~\eqref{eq:double-exp} is applied bounds a probability.
 \texttt{agpSeq\_coe\_eq\_agpLevelSequence} identifies the
 $\mathbb{R}_{\ge 0}$-valued sequence of Theorem~\ref{thm:levels} with the
 real-valued sequence the threshold chain reasons about, and the two capstones
@@ -589,10 +591,12 @@ vacuity and it is not enough for anything else, and we state the consequence
 rather than imply it: with $\mathrm{fail} \equiv \emptyset$ every probability is
 zero, so (H1) is satisfied without being exercised. The witness shows the
 hypothesis set is consistent; it does not exhibit a model in which the bound is
-approached. A model with a strictly positive base rate needs a genuine
-independent product space over the circuit's locations, which is the same
-construction as deriving the malignant-pair count itself.
-Section~\ref{sec:scope} names it as open work.
+approached. A model in which the bound is approached at a positive base rate would
+have to be built on a concrete circuit, and is not constructed here. The witness
+concerns Theorem~\ref{thm:levels} only. The hypotheses of
+Theorem~\ref{thm:locstoch} are consistent for a simpler reason, since empty
+failure events with no failure routes satisfy them, but no separate witness is
+formalized.
 
 %% ════════════════════════════════════════════════════════════════════
 \section{The Steane instance and the threshold number}
@@ -624,13 +628,15 @@ they report is
 \end{equation}
 malignant pairs, obtained as the sum of the entries of a lower-triangular
 $7 \times 7$ matrix in~\cite[\S8.3]{AGP2006}, immediately following that
-section's Eq.~(32). Like Eq.~\eqref{eq:mcnot} it is model-contingent, and the
+section's Eq.~(32). AGP count a pair when suitable faults at its two locations
+make the rectangle fail while every ancilla block passes its test, so the count
+bounds the joint probability of failure and acceptance. Like Eq.~\eqref{eq:mcnot} it is model-contingent, and the
 contingency is large: the same section gives $A_{\rm CNOT} = 22\,701$ if storage
 faults are neglected and $A_{\rm CNOT} \approx 7\,183$ for depolarizing noise
 rather than adversarial independent stochastic noise. Eq.~\eqref{eq:acnot} is
 the adversarial figure, which is the conservative one and the one matching the
 model of Section~\ref{sec:model}. The choice is not free and it moves the
-threshold by a factor of five.
+count by a factor of five.
 
 Its well-formedness is checked rather than asserted:
 \texttt{steaneMalignancyCounts\_A\_CNOT\_le\_choose\_two} proves
@@ -644,8 +650,8 @@ raise the count first~\cite[Eqs.~(30)--(36)]{AGP2006}. Three faults in the
 rectangle can also spoil it, which adds $B_{\rm CNOT}\varepsilon^3$ with
 $B_{\rm CNOT} = \binom{575}{3} = 31\,519\,775$. And the error-correction gadgets
 use eight ancilla blocks that are prepared independently and kept only when they
-pass a test, so failure probabilities are conditioned on acceptance; each block
-has $C = 50$ locations. Writing $\varepsilon_L$ for the level-$L$ failure
+pass a test, so failure probabilities are conditioned on acceptance; the circuit
+that encodes and verifies one block has $C = 50$ locations. Writing $\varepsilon_L$ for the level-$L$ failure
 probability conditioned on acceptance, the recursion is
 \begin{equation}
   \varepsilon_{L+1} \;\le\;
@@ -664,16 +670,16 @@ and both steps are checked: $36\,108$ is the least integer with
 $A_{\rm CNOT} + B_{\rm CNOT}/A' \le A'$, and $36\,511$ is the least integer with
 $A' \le A''(1 - C/A')^{8}$. The threshold is
 \begin{equation}
-  \varepsilon_0 \;:=\; \frac{1}{A''_{\rm CNOT}} \;=\; \frac{1}{36\,511},
+  \varepsilon_{\rm th} \;:=\; \frac{1}{A''_{\rm CNOT}} \;=\; \frac{1}{36\,511},
   \qquad
-  2.73 \times 10^{-5} \;<\; \varepsilon_0 \;<\; 2.739 \times 10^{-5} .
+  2.73 \times 10^{-5} \;<\; \varepsilon_{\rm th} \;<\; 2.739 \times 10^{-5} .
   \label{eq:threshold-def}
 \end{equation}
 
 \begin{theorem}[\texttt{steane\_published\_recursion}]
 \label{thm:published}
 Let $(\varepsilon_L)$ be a sequence of non-negative reals with
-$\varepsilon_0 \le 1/36\,511$ that satisfies Eq.~\eqref{eq:published-recursion}
+$\varepsilon_0 \le \varepsilon_{\rm th}$ that satisfies Eq.~\eqref{eq:published-recursion}
 whenever $\varepsilon_L \le 1/36\,108$. Then
 $36\,511\,\varepsilon_L \le (36\,511\,\varepsilon_0)^{2^L}$ for every $L$.
 \end{theorem}
@@ -689,8 +695,8 @@ that closes the recursion, and we prove separately that conditioning on accepted
 blocks divides a failure bound by the acceptance probability
 (\texttt{conditioned\_failure\_le\_of\_indep}), but we do not derive
 Eq.~\eqref{eq:published-recursion} for a circuit with post-selected ancillas. For
-the recursion without post-selection the statement about probabilities is
-complete.
+the recursion without post-selection we do have a statement about probabilities,
+under the hypotheses of Theorem~\ref{thm:locstoch}.
 
 \begin{theorem}[\texttt{steane\_localStoch\_failure\_double\_exp}]
 \label{thm:steane-locstoch}
@@ -702,6 +708,11 @@ $B = 31\,519\,775$, and for a physical rate $\varepsilon_0 \le 1/36\,108$,
 \]
 for every level $L$ and every level-$L$ rectangle.
 \end{theorem}
+
+This is not a statement of AGP. Their count is of pairs that cause failure together
+with acceptance. Here $35\,235$ and $31\,519\,775$ are hypotheses on the failure
+routes of a model without post-selection, and we do not claim that the Steane
+rectangle without post-selection satisfies them.
 
 Independence of the ancilla blocks matters little. With the union bound over the
 eight blocks in place of independent acceptance, the constant is $36\,513$
@@ -741,22 +752,21 @@ in it.}
 \end{ruledtabular}
 \end{table}
 
-Table~\ref{tab:counts} collects the constants. Two readings of it are worth
-stating. The corrections of Eq.~\eqref{eq:agp-chain} move the threshold by
-about 3.5\% in total, so they are small next to the model choice: whether
-storage faults are counted moves it by 55\%, and adversarial versus depolarizing
-noise moves it by a factor of five. And each count is an upper bound on the
-number of malignant pairs, so each inverse is a lower bound on the
-corresponding threshold: the rigorous figure is the most conservative entry, and
-any refinement of the enumeration can only raise it.
+Table~\ref{tab:counts} collects the constants. The corrections of
+Eq.~\eqref{eq:agp-chain} lower the adversarial value by about $3.5\%$, which is
+small next to the model choice. With AGP's own corrected constants, neglecting
+storage faults raises the threshold by about $53\%$, to $4.186 \times 10^{-5}$, and
+their depolarizing estimate is larger than the adversarial value by a factor of
+about $3.4$. The uncorrected inverses are not lower bounds on a threshold.
 
 \paragraph{On the number that circulates alongside it.} A threshold near
 $10^{-4}$ is frequently quoted for concatenated distance-three codes. It is a
 heuristic estimate, not a rigorous bound, and AGP are explicit that their own
 depolarizing-noise figure of $9.376 \times 10^{-5}$ is likewise ``not a rigorous
 lower bound on the accuracy threshold''. The value of
-Eq.~\eqref{eq:threshold-def} is roughly a factor of four smaller, and the gap
-between the two is a statement about proof technique rather than about hardware.
+Eq.~\eqref{eq:threshold-def} is smaller by a factor of about $3.4$. The two differ
+in the noise model, adversarial against depolarizing, and in kind: one is a proved
+bound and the other an estimate from the first level.
 
 \figuredeferred{fig:threshold-double-exp}{double-exponential suppression
 against level, with the malignant-pair count swept over the four values AGP
@@ -784,7 +794,8 @@ The second half is combinatorial and probabilistic. Taking the malignant-pair
 structure as given, it counts the malignant pairs of a concrete rectangle and
 propagates the resulting per-level bound through concatenation to a threshold.
 
-\textbf{This development formalizes the second half and not the first.}
+\textbf{This development formalizes the probabilistic part of the second half; the
+count is quoted, and the first half is not treated.}
 Malignancy enters as a record carrying a natural number $A$ together with the
 well-formedness fact $A \le \binom{M}{2}$; no predicate in the development says
 which pairs of locations are malignant, and nothing proves that a good rectangle
@@ -834,7 +845,8 @@ would supply them for a circuit, is open.
 
 \emph{Post-selection is a hypothesis.} Equation~\eqref{eq:published-recursion},
 the recursion conditioned on ancilla acceptance, is assumed of a sequence and not
-derived from a circuit. The recursion without post-selection is derived.
+derived from a circuit. The recursion without post-selection is derived, for
+disjoint failure routes.
 
 \emph{The count is conservative rather than optimal.} A smaller malignant-pair
 count raises the certified threshold, and tightening it is arithmetic on the
@@ -855,10 +867,9 @@ extended rectangle means deciding, for each of the $\binom{575}{2} = 165\,025$
 candidate pairs, whether some fault pattern on that pair leaves the rectangle
 incorrect, a decidable question about a fixed circuit and the computation AGP
 performed outside a proof assistant. Carrying it inside one would replace
-Eq.~\eqref{eq:acnot} with a derivation, and the concrete product space it
-requires over the circuit's locations is precisely the model with a strictly
-positive base rate that Section~\ref{sec:levels}'s satisfiability witness does
-not supply. Until then the recursion is machine-checked and the constant it is
+Eq.~\eqref{eq:acnot} with a derivation, and the concrete circuit it requires is
+also what a model with a positive base rate that approaches the bound would be
+built on. Until then the recursion is machine-checked and the constant it is
 evaluated at is quoted, and this paper is a step rather than a terminus.
 
 %% ════════════════════════════════════════════════════════════════════
@@ -883,9 +894,9 @@ imports.
 
 Four further modules in the same directory (\verb|ExRec|, \verb|Malignant|,
 \verb|NoiseModel| and \verb|NoiseModelMT|) carry the extended-rectangle and
-noise-model records. \verb|ExRec| is reached by the capstone through
-Theorem~\ref{thm:bridge}; the other three are not reached by it at all, and we
-report that rather than presenting them as part of the proved chain. Their
+noise-model records. None of the four is reached by the capstone, which uses
+Lemma~\ref{lem:submul} and not Theorem~\ref{thm:bridge}, and we report that rather
+than presenting them as part of the proved chain. Their
 content is the vocabulary of Section~\ref{sec:model}, and the boundary between
 vocabulary and theorem is the subject of Section~\ref{sec:steane:half}.
 

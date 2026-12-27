@@ -155,8 +155,7 @@ property. Kirby-move invariance, which is the content a reader would
 expect from a WRT section, is not proved here.
 
 Second, the layer that relates horizon modular data to quantum error
-correction (which earlier project documents described as a
-load-bearing biconditional) is, measured against its Lean statements,
+correction is, measured against its Lean statements,
 a set of definitions ($\textsf{codeDistance} := \log d_{\max}$,
 $\textsf{scramblingTimeBound} := \log \mathcal{D}^2$) whose theorems are
 the elementary theory of the logarithm on $[1,\infty)$. It carries no
@@ -169,9 +168,8 @@ they are what that section is built on.
 
 \paragraph{The layers are independent, not a chain.}
 It would be natural to present this development as a single verified
-chain running from a quantum group up to universality, and earlier
-framings of this project did. That description is not accurate and we do
-not use it. The density theorem of Sec.~\ref{sec:density} is proved from
+chain running from a quantum group up to universality. That description
+would not be accurate and we do not use it. The density theorem of Sec.~\ref{sec:density} is proved from
 an explicit pair of $2\times 2$ matrices satisfying the Yang--Baxter
 relation together with a Cartan-subgroup argument; its project-side
 dependencies touch the braid-group and $\mathrm{SU}(2)$ analysis modules
@@ -293,17 +291,15 @@ finite-dimensional space is equivalent, up to a dimensional constant, to
 agreement in any matrix norm, so nothing is lost by the concrete form;
 we record it because it is what the machine checked.
 
-The proof runs in two steps. The image
-$\overline{\rho_{\mathrm{Fib}}(B_3)}$ is a closed subgroup of the compact
-connected group $\mathrm{SU}(2)$, hence by Cartan's closed-subgroup
-theorem an embedded Lie subgroup. A Lie subgroup of $\mathrm{SU}(2)$ is
-either all of $\mathrm{SU}(2)$, or contained in a maximal torus, or
-finite. The torus branch is excluded because $\sigma_1$ and $\sigma_2$
-do not commute: $\sigma_2$ is a non-diagonal conjugate of $\sigma_1$
-by $F$, and $F$ does not preserve the eigenbasis of $\sigma_1$. The
-finite branch is excluded by a cardinality argument: the group generated
-contains elements of unbounded order, so it cannot be finite. Only the
-first alternative survives, and density follows.
+The proof runs as follows. Some braid has an image of infinite order, so the
+image is infinite, and since $\mathrm{SU}(2)$ is compact it accumulates at the
+identity. By Cartan's argument the closure of the image then contains a
+one-parameter subgroup $\exp(tX_1)$ with $X_1 \ne 0$. At least one of $\sigma_1$
+and $\sigma_2$ neither commutes nor anticommutes with $X_1$, so conjugating by it
+gives a direction $X_2$ in the closure that is linearly independent of $X_1$. The
+closure also contains the one-parameter subgroup of the bracket $[X_1, X_2]$.
+These three directions span $\mathfrak{su}(2)$, so the closure contains a
+neighbourhood of the identity and is all of $\mathrm{SU}(2)$.
 
 The Lean entry point for density is
 \texttt{fibonacci\_density\_F21\_unconditional} in
@@ -418,7 +414,8 @@ $5 \cdot 133 / (\ln 40)^{c} < 15/4$. The content is therefore the cover in part
 (a). Two facts about the representation make it a finite computation of modest
 size.
 
-First, $\sigma_1$ is diagonal, and its powers move the angle of a diagonal matrix
+First, the normalised $\sigma_1$, with diagonal entries
+$e^{\mp 7\pi i/10}$, is diagonal, and its powers move the angle of a diagonal matrix
 by all multiples of $\pi/10$. It is enough to approximate the diagonal matrices
 with angles in one window of width $\pi/10$. A list of $749$ entries, with words
 of at most $45$ letters, does this within $1/4000$.
@@ -436,7 +433,8 @@ sign can be absorbed.
 
 The lists were found by a computer search outside the proof assistant, and the
 search does not have to be trusted. The kernel multiplies the words out in exact
-arithmetic over $\mathbb{Z}[e^{i\pi/5}]$ and tests the intervals of angles they
+arithmetic over $\mathbb{Z}[e^{i\pi/5}]$, with the factor $\varphi^{-1/2}$ of the
+off-diagonal entries taken outside, and tests the intervals of angles they
 serve, with rational bounds for $\sqrt5$ and $\sin(\pi/5)$. No compiled evaluation
 is used.
 
@@ -1262,7 +1260,8 @@ The result this paper is for is the one in Sec.~\ref{sec:density}: the
 three-strand Fibonacci braid representation has dense image in
 $\mathrm{SU}(2)$, and a machine has checked it. Section~\ref{sec:sk}
 bounds the length of the approximating braid with every constant evaluated:
-$133$ letters at precision $1/1000$, and an explicit formula below it. To
+$133$ letters at precision $1/1000$, and an explicit formula for every
+finer precision. To
 our knowledge neither statement has previously been checked by a proof
 assistant for a braid representation.
 

@@ -143,37 +143,37 @@
     },
     {
       "name": "SKEFTHawking.FaultTolerance.localStoch_level",
-      "claims": "ABSTRACT + Sec. 5: local stochastic noise at the physical level gives local stochastic noise at every level",
+      "claims": "ABSTRACT + Sec. 4: local stochastic noise at the physical level gives local stochastic noise at every level",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FaultTolerance.localStoch_not_submul",
-      "claims": "ABSTRACT + Sec. 5: local stochastic noise does not imply sub-multiplicativity",
+      "claims": "ABSTRACT + Sec. 4: local stochastic noise does not imply sub-multiplicativity",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FaultTolerance.pairwise_at_base_not_sufficient",
-      "claims": "ABSTRACT + Sec. 5: sub-multiplicativity at the physical level alone does not give the recursion",
+      "claims": "ABSTRACT + Sec. 4: sub-multiplicativity at the physical level alone does not give the recursion",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FaultTolerance.AGP.steane_published_recursion",
-      "claims": "Sec. 6: the published recursion closes below 1/36511, conditional on the recursion as a hypothesis on a sequence",
+      "claims": "Sec. 5: the published recursion closes below 1/36511, conditional on the recursion as a hypothesis on a sequence",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FaultTolerance.AGP.steane_localStoch_failure_double_exp",
-      "claims": "Sec. 6: double-exponential bound on failure probabilities below 1/36108 from local stochastic noise, no post-selection",
+      "claims": "Sec. 5: double-exponential bound on failure probabilities below 1/36108 from local stochastic noise, no post-selection",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FaultTolerance.AGP.steanePublishedThreshold_gt",
-      "claims": "ABSTRACT + Sec. 6: 1/36511 > 2.73e-5",
+      "claims": "ABSTRACT + Sec. 5: 1/36511 > 2.73e-5",
       "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.FaultTolerance.AGP.steanePublishedThreshold_lt",
-      "claims": "Sec. 6: 1/36511 < 2.739e-5",
+      "claims": "Sec. 5: 1/36511 < 2.739e-5",
       "declared": "2026-12-27"
     }
   ],

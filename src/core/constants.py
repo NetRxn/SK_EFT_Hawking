@@ -3124,7 +3124,7 @@ SENTENCE_OVER_100_CEILING = 7
 #: number is advisory in both directions and never gates.
 SENTENCE_OVER_60_ADVISORY = 220
 # ⚠️ RAISED 116 -> 117 on 2026-08-09, with the rationale this block demands.
-# D6 §7's new threshold section states the certified bound `2.73 \times 10^{-5}`
+# D6's threshold section states the certified bound `2.73 \times 10^{-5}`
 # inside a displayed equation. That value is not a project measurement to be routed
 # through a macro: it is the constant the Lean theorem itself asserts
 # (`steanePublishedThreshold_gt : steanePublishedThreshold > 2.73e-5`, with

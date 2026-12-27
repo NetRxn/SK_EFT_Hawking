@@ -48,21 +48,21 @@ quantitative Solovay--Kitaev theorem at general dimension in any proof
 assistant; the enabling step is a Banach-algebra matrix logarithm with an
 explicit convergence radius, which removes a circular dependency that blocks the
 naive lift. A second form of the theorem makes the constants explicit: in the
-spectral norm one recursion step takes error $\varepsilon$ to at most
-$\tfrac{25}{2}\,\varepsilon^{3/2}$ in every dimension, and
-$5\,\varepsilon^{3/2}$ in $\su 2$, and the length bound depends on the gate set
-only through the word length of one base cover. For Clifford$+T$ we evaluate
-that length too: every $U \in \su 2$ is within $1/1000$ of a word of at most
-$284$ letters. Because the two hypotheses are the only alphabet-specific input,
-a gate set enters the verified theory by supplying a density witness, and we
-discharge four such witnesses, at $\su 2$, $\su 4$ and $\su 8$. At $\su 8$ we
-settle the role of the doubly controlled-$Z$ gate: it is sufficient for density
-with no $T$ gate present, it is necessary, since the Clifford group alone has
-finite image under the channel representation, and it is priced, by a
-machine-checked lower bound on the number of Toffoli gates in any exact
-Clifford$+$CCZ circuit for a target. Beyond existence we verify a named
-correct-by-construction Clifford$+T$ compiler; two further length mechanisms
-attaining the optimal $O(\log 1/\varepsilon)$, one conditional on a stated
+spectral norm, and below an explicit radius, one recursion step takes error
+$\varepsilon$ to at most $\tfrac{25}{2}\,\varepsilon^{3/2}$ in every dimension,
+and $5\,\varepsilon^{3/2}$ in $\su 2$, and the length bound depends on the gate
+set only through the word length of one base cover. For Clifford$+T$ we evaluate
+that length too: every $U \in \su 2$ is within $1/1000$ of a word, in the same
+norm, of at most $284$ letters. Because the two hypotheses are the only
+alphabet-specific input, a gate set enters the verified theory by supplying a
+density witness, and we discharge four such witnesses, at $\su 2$, $\su 4$ and
+$\su 8$. At $\su 8$ we settle the role of the doubly controlled-$Z$ gate: it is
+sufficient for density with no $T$ gate present, it is necessary, since the
+Clifford group alone has finite image under the channel representation, and it
+is priced, by a machine-checked lower bound on the number of Toffoli gates in
+any exact Clifford$+$CCZ circuit for a target. Beyond existence we verify a
+named Clifford$+T$ compilation function; two further length mechanisms attaining
+the optimal $O(\log 1/\varepsilon)$, one conditional on a stated
 number-theoretic hypothesis and one unconditional with ancillas; and an
 end-to-end certificate converting compiler accuracy $\varepsilon$ into
 worst-case channel error at most $\sqrt 2\,\varepsilon$. All results use the
@@ -119,8 +119,9 @@ Kliuchnikov--Maslov--Mosca ancilla route~\cite{KMM2013ancilla} reaches exponent
 $1$ unconditionally, at the price of two ancillas and a weaker form of
 contract. Between the first and second questions sits a third thing a compiler
 user wants and an existence theorem does not give: Sec.~\ref{sec:compiler}
-verifies a named compilation \emph{function}, whose error and length bounds are
-theorems about the algorithm rather than certificates checked per output.
+verifies a named compilation \emph{function} with an explicit recursion, whose
+error and length bounds are theorems about the function rather than certificates
+checked per output.
 
 The third question is Sec.~\ref{sec:diamond}, which converts a bound between
 matrices into a bound between physical channels and composes it with the
@@ -305,8 +306,9 @@ poor. In the $\ell^\infty$ operator norm the proof of Theorem~\ref{thm:substrate
 has $K = 1024$ at $\su 2$ and $K_d = 1024\,d^{16}$ at $\su d$. The theorem then
 speaks only for $\varepsilon \le 2^{-23}$ at $\su 2$, for
 $\varepsilon \le 2^{-87}$ at $\su 4$ and for $\varepsilon \le 2^{-119}$ at
-$\su 8$. The constant $c$ is five times the longest word of an $\varepsilon_0$-net
-that is obtained from density by choice, so no value of it can be read off. The
+$\su 8$. The constant $c$ is $5m+1$, where $m$ is the longest word of an
+$\varepsilon_0$-net obtained from density by choice, so no value of it can be
+read off. The
 numbers $\lambda = \beta = 100$ and $c = 1000$ that appear in the $\su 2$
 development belong to the recursion counter $L(n)$ and are not bounds on a word.
 Section~\ref{sec:sud-explicit} gives a form with usable constants.
@@ -315,8 +317,9 @@ The $\varepsilon_0$-net deserves an explicit caveat. In the generic substrate it
 is obtained existentially from the density witness rather than by enumeration,
 so Theorem~\ref{thm:substrate} asserts that a compilation \emph{exists} with the
 stated bounds and does not exhibit a procedure that emits it.
-Section~\ref{sec:compiler} names such a procedure for one alphabet,
-Clifford$+T$.
+Section~\ref{sec:compiler} fixes one compilation function for Clifford$+T$ and
+proves its recursion correct. Its base words are still obtained by choice from
+compactness, so it is not an executable procedure.
 
 \subsection{The alphabet-specific residue, worked once}
 \label{sec:substrate-cliffordt}
@@ -470,7 +473,7 @@ inherit it.
 \centering
 \includegraphics[width=\columnwidth]{figures/d8_fig3_sk_recursion.png}
 \caption{The balanced-commutator recursion. Per level the error contracts
-super-quadratically as $\varepsilon_0^{(3/2)^n}$ while the word length grows
+superlinearly as $\varepsilon_0^{(3/2)^n}$ while the word length grows
 fivefold from its base value, giving the length exponent
 $\gamma = \log 5/\log(3/2) \approx 3.97$~\cite{Selinger2015,KMM2013ancilla}.}
 \label{fig:recursion}
@@ -484,8 +487,8 @@ norm $\|\cdot\|_2$, in which unitaries have norm one, and choosing the balanced
 commutator with a norm bound that does not depend on the dimension. Every
 traceless anti-Hermitian $Z$ is $[X,Y]$ with $X, Y$ traceless anti-Hermitian and
 $\|X\|_2, \|Y\|_2 \le 2\sqrt{\|Z\|_2}$; for $d = 2$ the factor $2$ can be
-replaced by $1/\sqrt2$. A dimension-independent decomposition is a known problem
-in Kitaev, Shen and Vyalyi~\cite{KitaevShenVyalyi2002}; what is checked here is a
+replaced by $1/\sqrt2$. A decomposition with a dimension-independent constant is Problem~8.15 of
+Kitaev, Shen and Vyalyi~\cite{KitaevShenVyalyi2002}; what is checked here is a
 proof with these constants.
 
 Say that words of length at most $N$ \emph{cover} $\su d$ at radius
@@ -494,6 +497,8 @@ one of them, in the spectral norm.
 
 \begin{theorem}[Solovay--Kitaev with explicit constants]
 \label{thm:explicit}
+Let $\rho \colon W \to \su d$ be a homomorphism from a group $W$, whose elements
+we call words, with a length that is subadditive and invariant under inversion.
 Let $0 < \varepsilon_0 < 4/625$ and $d\,\varepsilon_0 \le 6$, and suppose that
 words of length at most $N$ cover $\su d$ at radius $\varepsilon_0$. Then for
 every $U \in \su d$ and every $0 < \varepsilon \le \varepsilon_0$ there is a word
@@ -507,16 +512,16 @@ place of $4/(625\,\cdot)$.
 \end{theorem}
 
 One step takes a cover of radius $\varepsilon$ and length $N$ to one of radius
-$K\varepsilon^{3/2}$ and length $5N$, with $K = 25/2$ in every dimension and
-$K = 5$ at $\su 2$. The condition $d\,\varepsilon_0 \le 6$ is implied by
+$K\varepsilon^{3/2}$ and length $5N$. Here $K = 25/2$ for $\varepsilon < 4/625$ and
+$d\,\varepsilon \le 6$, and $K = 5$ at $\su 2$ for $\varepsilon < 1/25$. The condition $d\,\varepsilon_0 \le 6$ is implied by
 $\varepsilon_0 < 4/625$ for $d \le 937$. For a dense alphabet a suitable $N$
 exists at every radius, by compactness, and the bound holds for each such $N$,
 in particular for the least. The trapped-ion alphabet at $\su 4$ and the $T$-free
 Clifford$+$CCZ alphabet at $\su 8$ are instances with $\varepsilon_0 = 1/500$.
-There the precision range is no longer the obstacle, but $N$ is not evaluated: a
-volume estimate, which we have not formalized, puts the size of such a cover above
-$10^{37}$ elements at $\su 4$. For $d \ge 4$ the theorem is about the existence of
-short words.
+There the precision range is no longer the obstacle, but $N$ is not evaluated: by
+a volume estimate, which we have not formalized, a cover of $\su 4$ already has
+more than $10^{37}$ elements at the larger radius $4/625$. In these instances the
+theorem is about the existence of short words.
 
 At $\su 2$ the cover can be listed.
 
@@ -774,14 +779,13 @@ minimum open. Mukhopadhyay's Conjecture~4.8 concerns the size of the
 intermediate sets and retention of an optimal decomposition in the
 divide-and-select search~\cite{Mukhopadhyay2024}.
 
-\section{From existence to an algorithm}
+\section{A named compilation function}
 \label{sec:compiler}
 
-Everything above certifies that a good compilation \emph{exists}. That is
-weaker than what a compiler user wants, in a specific and checkable way: an
-existence statement is compatible with there being no procedure that finds the
-word. This section closes the gap for Clifford$+T$, which is the alphabet where
-closing it matters most.
+Everything above certifies that a good compilation \emph{exists}. An existence
+statement does not say how the word is assembled. For Clifford$+T$ this section
+names one function. Its recursion is explicit; its base case is a choice function
+on a finite cover that compactness supplies and that is not computed.
 
 The object is a single named function
 \[
@@ -806,14 +810,14 @@ process.
 
 \begin{lemma}[Initialization]
 \label{lem:compile-base}
-At depth $0$ the compiler returns the word produced by the constructive base
-finder.
+At depth $0$ the compiler returns the word chosen from the finite
+$\varepsilon_0$-cover.
 \end{lemma}
 
 \begin{lemma}[Loop invariant]
 \label{lem:compile-inv}
 At every depth $n$ and for every target $U$, the depth-$n$ output approximates
-$U$ within the super-quadratically shrinking budget
+$U$ within the superlinearly shrinking budget
 $\varepsilon_n = K^{-2}\,(K^2\varepsilon_0)^{(3/2)^n}$. The invariant holds
 unconditionally, for all $n$ and all $U$ simultaneously.
 \end{lemma}
@@ -828,7 +832,7 @@ $W = \mathrm{cliffordTCompile}(U,\varepsilon)$ satisfies all three of:
 $L$ is the recursion-level length function;
 \item $\lvert W\rvert \le \Lambda\big(m, n(\varepsilon)\big)$, where $\lvert
 W\rvert$ is the reduced word length of the emitted word, $m$ is the maximum
-word length in the constructive $\varepsilon_0$-cover, and $\Lambda$ is an
+word length in the finite $\varepsilon_0$-cover, and $\Lambda$ is an
 explicit closed form in $m$ and the depth.
 \end{enumerate}
 \end{theorem}
@@ -840,12 +844,12 @@ Sec.~\ref{sec:sud-exponent} solves; it is the statement that the recursion is
 poly-logarithmic. Conjunct (iii) bounds the length of the word the function
 actually returns. A reader who takes the substrate's poly-logarithmic conjunct
 to be a bound on emitted output is reading conjunct (ii) as conjunct (iii), and
-only Theorem~\ref{thm:compile} supplies the latter for the named compiler.
+for this function Theorem~\ref{thm:compile} supplies the latter.
 Theorem~\ref{thm:cliffordt-numeric} bounds emitted words with every constant
-evaluated, for a compilation function obtained by choice.
+evaluated. Both functions use choice; only the cover behind the second is listed.
 
 Two limitations, stated rather than left to be found. The constant in (iii) is
-the constructive $\varepsilon_0$-cover's maximum word length, not the
+the finite $\varepsilon_0$-cover's maximum word length, not the
 information-theoretically optimal constant, which is precisely the gap
 Sec.~\ref{sec:length} addresses. And the accompanying worked instantiation,
 which witnesses that the contract is not vacuous, is evaluated at $U = \mathbf 1$
@@ -1192,18 +1196,18 @@ and what remains outside. This section is that account.
 Every theorem stated in this paper is verified to the Lean~4 kernel with axiom
 set $\{\texttt{propext},\allowbreak \texttt{Classical.choice},\allowbreak
 \texttt{Quot.sound}\}$, which is the standard Lean kernel, and with no
-project-local axioms. Conditional statements, meaning Theorems~\ref{thm:sud},
-\ref{thm:explicit}, \ref{thm:rslength} and~\ref{thm:rssynth}, carry their hypotheses in the theorem
+project-local axioms. Conditional statements, meaning
+Theorems~\ref{thm:substrate}, \ref{thm:sud}, \ref{thm:explicit},
+\ref{thm:rslength} and~\ref{thm:rssynth}, carry their hypotheses in the theorem
 statement and are kernel-checked exactly as stated.
 
 Lean offers two ways to discharge a large finite check. The tactic
 \lean{decide} evaluates inside the kernel. The tactic \lean{native\_decide}
 compiles the check and runs it, which extends the trusted base from the kernel
-to the Lean compiler and the host toolchain. The exact-synthesis layer beneath
-Sec.~\ref{sec:length-kmm} originally rested on four \lean{native\_decide}
-sweeps, the largest of them over roughly $16.7$ million tuples. All four have
-been replaced by structural arguments, and one of the replacements is a result
-in its own right.
+to the Lean compiler and the host toolchain. The development uses only the first.
+The finite checks beneath Sec.~\ref{sec:length-kmm}, the largest of which would
+range over roughly $16.7$ million tuples if done directly, are reduced by
+structural arguments, and one of these is a result in its own right.
 
 \begin{lemma}[Orthogonality kills a column]
 \label{lem:somekills}
@@ -1211,16 +1215,12 @@ For an orthogonal triple in the relevant $\mathbb Z[\omega]$ lattice, some
 column-reduction step strictly decreases the height.
 \end{lemma}
 
-Lemma~\ref{lem:somekills} replaces an exhaustive sweep over orthogonal triples
-with a parity argument in the style of Giles and
-Selinger~\cite{GilesSelinger2013}, and in doing so it \emph{strengthens} the
-statement: the hypothesis the sweep required is not needed by the parity
-argument and has been dropped. The other three replacements are a
-parity-and-ramification calculus for the bridge step, a torsion classification
-of small-norm $\mathbb Z[\omega]$ elements that reduces the Clifford base case
-to chunked kernel-checked \lean{decide}s, and a pairing-form calculus that
-reduces the mod-$8$ valuation algebra to two kernel-checked sweeps. The corpus
-this paper reports contains no compiled-evaluation escape.
+Lemma~\ref{lem:somekills} is proved by a parity argument in the style of Giles and
+Selinger~\cite{GilesSelinger2013}, in place of a sweep over orthogonal triples. The
+other three reductions are a parity-and-ramification calculus for the bridge step,
+a torsion classification of small-norm $\mathbb Z[\omega]$ elements that reduces
+the Clifford base case to chunked kernel-checked \lean{decide}s, and a pairing-form
+calculus that reduces the mod-$8$ valuation algebra to two kernel-checked sweeps.
 
 \subsection{What the Lean statements do and do not say}
 
@@ -1253,7 +1253,7 @@ What this paper establishes is the verified existence, universality,
 algorithm-correctness, optimal-length synthesis, and lower-bound theory of
 universal quantum gate compilation: that a compilation exists with provable
 error and length bounds at arbitrary dimension for the alphabets treated here;
-that a named compilation algorithm meets its contract as a theorem
+that a named compilation function meets its contract as a theorem
 (Sec.~\ref{sec:compiler}); that exponent-$1$ synthesis is verified along two
 further mechanisms with their conditionality made precise
 (Sec.~\ref{sec:length}); that a compiled gate carries a channel-level
