@@ -11,12 +11,19 @@ import Mathlib
 ## Overview
 
 Symmetric mass generation (SMG) gaps fermions by interactions while the symmetry stays unbroken and no
-fermion bilinear condenses. **An SMG gap is therefore not a Majorana mass.** The Majorana bilinear is odd
-under lepton number and under the generator of `ℤ₄`, so its expectation value is zero in every state that
-keeps one of these symmetries (`LeptonNumberPairing.expectation_eq_zero`,
-`LeptonNumberPairing.expectation_eq_zero_of_odd`). The light-neutrino operator `(LH)²` is odd under both as
-well. The seesaw formula `m_ν = y²v²/M_R` does not apply with `M_R` replaced by an SMG gap. Light Majorana
-neutrinos need a breaking of the symmetry from another source.
+fermion bilinear condenses. **An SMG gap is therefore not a Majorana mass.** The Majorana bilinear carries
+lepton number of magnitude two and is odd under the generator of `ℤ₄`, so its expectation value is zero in
+every state that keeps one of these symmetries (`LeptonNumberPairing.expectation_eq_zero`,
+`LeptonNumberPairing.expectation_eq_zero_of_odd`). The light-neutrino operator `(LH)²` also has lepton
+number two and is odd under `ℤ₄`, whose charge `5(B−L) − 4Y` is `−10` for it. This last statement is not
+proved in Lean. The seesaw formula `m_ν = y²v²/M_R` does not apply with `M_R` replaced by an SMG gap. Light
+Majorana neutrinos need a breaking of the symmetry from another source.
+
+**The three right-handed neutrinos cannot have such a gap alone.** Their `ℤ₁₆` class is `3`, and a gapped
+phase that keeps `ℤ₄` must carry the same class. It is odd (`three_right_handed_class_odd`), and a
+symmetric topological field theory has an even class (Cordova and Ohmori, arXiv:1912.13069). If the phase
+keeps `U(1)` of `B−L`, the cubic anomaly of the three neutrinos also excludes a gap. Such a gap therefore
+needs further fermions.
 
 This module bounds the scale of such a gap. It does not derive a neutrino mass.
 
@@ -67,8 +74,8 @@ seesaw-restricted band with `Λ_UV = M_Pl ≈ 10¹⁹` GeV.
 
 - Hasenfratz & Witzel, arXiv:2412.10322 (2024);
   arXiv:2511.22678 (2025, EPS-HEP2025) — SU(3) N_f=8 SMG continuum-limit.
-- Razamat & Tong, PRX 11 011063 (2021) — gapped chiral fermions
-  preserving Spin × ℤ₄.
+- Razamat & Tong, PRX 11 011063 (2021) — strong dynamics that would gap
+  chiral fermions without breaking the symmetry.
 - Catterall, SciPost Phys. 16 108 (2024) — Kähler–Dirac → Pati–Salam.
 - Wan & Wang, arXiv:2512.25038 (2025) — K-gauge TQFT anomaly tables.
 - Phase 5z Wave 4 roadmap §"Track B continued — SMG Alternative for the
@@ -153,27 +160,18 @@ theorem H_SubstrateNearSMGFixedPoint_consistent :
 /-! ## 3. The gap of each generation -/
 
 /-- Each generation of right-handed neutrinos has a symmetric gap, a fraction of the SMG scale. The gaps are
-    not Majorana masses. -/
+    not Majorana masses. Three right-handed neutrinos have `ℤ₁₆` class `3`, so a phase that gaps only them
+    and keeps `ℤ₄` would need a symmetric topological sector of odd class, which is excluded
+    (arXiv:1912.13069). The hypothesis therefore needs further fermions or a broken symmetry. -/
 def H_GapFromSMG (gap : Fin 3 → ℝ) (Λ_SMG : ℝ) : Prop :=
   ∀ i : Fin 3, ∃ c_i : ℝ, 0 < c_i ∧ c_i ≤ 1 ∧ gap i = c_i * Λ_SMG
 
-/-! ## 5. ℤ₁₆ singlet-branch compatibility — implicit cross-bridge
+/-- The `ℤ₁₆` class of three right-handed neutrinos is odd. -/
+theorem three_right_handed_class_odd : ¬ Even (3 : ZMod 16) := by
+  unfold Even
+  decide
 
-The SMG route saturates the SM-without-ν_R `+3 mod 16` hidden-sector
-deficit through the same iff that classifies any +3-charge sector
-(`HiddenSectorClassification.hidden_sector_anomaly_value 3`). The
-Catterall–Kähler–Dirac 16-Weyl-per-generation lattice manifestation of
-ℤ₁₆ is structurally indifferent to whether the +3 contribution comes
-from fundamental ν_R (Embedding III) or from composite SMG-gapped
-excitations. **Cross-bridge realized via file-level imports
-(`Z16AnomalyComputation`, `HiddenSectorClassification`) + reuse of
-`MajoranaRung.majorana_rung_compatible_with_hidden_singlet`** — no
-SMG-specific theorem is shipped here because the algebraic content
-(ZMod 16 saturation) is mechanism-agnostic at the Lean level (any +3
-mechanism saturates identically). Adding a trivial-decide wrapper would
-be the "definitional-unfolding-as-physics" antipattern.
-
-## 6. Quantitative anchor — Λ_SMG in the seesaw band
+/-! ## 6. Quantitative anchor — Λ_SMG in the seesaw band
 
 Under the **NJL-derived seesaw-restricted band**
 `c_SMG ∈ [10⁻¹⁰, 10⁻⁴]` AND substrate UV cutoff at the **Planck scale**
@@ -212,9 +210,7 @@ theorem smg_window_predicts_Λ_SMG_in_seesaw_band
 below the seesaw lower edge `10⁹` GeV — under the NJL-band `c_SMG ≥
 10⁻¹⁰` — is impossible. Hence any substrate with `Λ_SMG < 10⁹` GeV at
 Planck-scale UV cutoff must violate the band hypothesis (i.e., the
-substrate is **not** in the seesaw-restricted SMG window).
-Falsifiability witness — mirror of
-the band. -/
+substrate is **not** in the seesaw-restricted SMG window). -/
 theorem Λ_SMG_below_seesaw_at_Planck_UV_falsifies_NJL_band
     (s : SMGSubstrateData) (Λ_SMG : ℝ)
     (h_smg : H_SubstrateNearSMGFixedPoint s Λ_SMG)
@@ -246,8 +242,8 @@ theorem smg_gap_le_under_full_hypothesis
 
 /-! ## 8. Which decoupling bound applies -/
 
-/-- **A symmetric phase has no dimension-five term.** With no lepton-number violation the bound of
-    dimension six can hold and the bound of dimension five cannot. -/
+/-- By definition, the bound of dimension five includes lepton-number violation, so it fails for `G_LV = 0`.
+    The bound of dimension six holds for a zero amplitude difference. -/
 theorem smg_regime_selects_dim6_excludes_dim5
     (s : MajoranaRungDecoupling.SubstrateData) :
     MajoranaRungDecoupling.H_DecouplingBoundDim6 (fun _ => 0) s ∧

@@ -4180,7 +4180,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'Mixed-charge hidden-sector anomaly cancellation under the Wan-Wang ℤ₁₆⊕ℤ₄ scheme.',
     },
     'H_MR_FromPairingGap': {
-        'statement': 'Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. This fixes each mass from its coupling (MR_pairing_iff). Every set of masses has couplings that produce it (exists_pairing_couplings).',
+        'statement': 'Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. Each mass determines its coupling (MR_pairing_iff), and each coupling determines at most one mass (TetradGapEquation.positive_fixed_unique). Every set of masses has couplings that produce it (exists_pairing_couplings).',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRung',
         'elimination_path': 'Compute the coupling of the ν_R pairing channel for each generation from the microscopic interaction.',
@@ -4191,7 +4191,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'statement': 'Each generation of right-handed neutrinos has a symmetric gap c_i · Λ_SMG with c_i ∈ (0,1]. For Λ_SMG > 0 this says that each gap is positive and at most Λ_SMG (gapFromSMG_iff). The gap is not a Majorana mass.',
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRungSMG',
-        'source': 'Symmetric mass generation.', 'risk': 'A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses.',
+        'source': 'Symmetric mass generation.', 'risk': 'A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses. Three right-handed neutrinos have ℤ₁₆ class 3, so a phase that gaps only them and keeps ℤ₄ needs a symmetric topological sector of odd class, which is excluded (arXiv:1912.13069). A phase that keeps B−L is excluded by its cubic anomaly. The hypothesis needs further fermions or a broken symmetry.',
         'circularity_note': 'None.', 'prose': 'The size of the symmetric gap of the right-handed neutrinos.',
     },
     'H_SubstrateNearSMGFixedPoint': {
@@ -4199,7 +4199,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'status': 'active', 'tier': 'discharge_future', 'eliminability': 'hard',
         'module': 'MajoranaRungSMG',
         'source': 'WAVE4-OPEN-1; NJL seesaw-restricted band.', 'risk': 'Tracked window hypothesis.',
-        'circularity_note': 'None.', 'prose': 'Substrate-near-SMG-fixed-point window for the Majorana-rung seesaw.',
+        'circularity_note': 'None.', 'prose': 'Window for the scale of the symmetric gap.',
     },
     'H_DecouplingBoundDim6': {
         'statement': 'The amplitude-difference amp_diff(E) between Embedding III (substrate-bound ν_R) and Embedding I (fundamental ν_R) is bounded above by the natural Wilson coefficient × (E/Λ_ADW)² at every energy.',

@@ -22,7 +22,7 @@ re-derivation of AC but the identification of:
 
 1. The **leading operator dimension** `Δ` for the substrate-vs-fundamental
    distinction. The deep research finds `Δ = 5` (Weinberg-like dim-5
-   operator under explicit lepton-number violation, `k = 1`) or `Δ = 6`
+   operator under lepton-number violation, `k = 1`) or `Δ = 6`
    (generic dim-6 four-fermion / kinetic form-factor, `k = 2`).
 
 2. The **natural coefficient** `C ~ N_f / (16π²)` from the SILH
@@ -198,7 +198,7 @@ def H_DecouplingBoundDim6
     |amp_diff E| ≤ naturalC s * (E / s.Λ_ADW) ^ 2
 
 /-- **WAVE2-OPEN-5a (k = 1, dim-5 LNV)**: stronger tracked hypothesis
-that, under explicit lepton-number violation, the amplitude difference
+that, under lepton-number violation, the amplitude difference
 is bounded by the natural coefficient times `(E / Λ_ADW)¹`. The dim-5
 Weinberg-operator channel saturates the AC bound when LNV is allowed.
 

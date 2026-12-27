@@ -7910,7 +7910,7 @@ def m_r_smg_from_gap(lambda_smg_gev, c_i=1.0):
     Returns
     -------
     float
-        Heavy Majorana mass M_R_i [GeV].
+        Symmetric gap of the generation [GeV]. Not a Majorana mass.
     """
     if lambda_smg_gev <= 0:
         raise ValueError("SMG gap scale Λ_SMG must be positive.")

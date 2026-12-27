@@ -236,11 +236,11 @@
 - status `active` · eliminability `hard` · module `MajoranaRungSMG`
 - **Posture.** The size of the symmetric gap of the right-handed neutrinos.
 - **Source.** Symmetric mass generation.
-- **Risk.** A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses.
+- **Risk.** A bound only. A phase that keeps lepton number or its ℤ₄ subgroup gives no light Majorana neutrino masses. Three right-handed neutrinos have ℤ₁₆ class 3, so a phase that gaps only them and keeps ℤ₄ needs a symmetric topological sector of odd class, which is excluded (arXiv:1912.13069). A phase that keeps B−L is excluded by its cubic anomaly. The hypothesis needs further fermions or a broken symmetry.
 
 ### `H_MR_FromPairingGap`
 
-**Statement.** Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. This fixes each mass from its coupling (MR_pairing_iff). Every set of masses has couplings that produce it (exists_pairing_couplings).
+**Statement.** Each heavy Majorana mass solves the pairing gap equation with cutoff Λ, N fermions in the loop and the coupling of its generation. Each mass determines its coupling (MR_pairing_iff), and each coupling determines at most one mass (TetradGapEquation.positive_fixed_unique). Every set of masses has couplings that produce it (exists_pairing_couplings).
 
 - status `active` · eliminability `hard` · module `MajoranaRung`
 - **Posture.** The heavy Majorana masses come from pairing that breaks lepton number spontaneously.
@@ -264,7 +264,7 @@
 **Statement.** The substrate parameters sit in the seesaw-restricted SMG window AND Λ_SMG = c_SMG·Λ_UV with c_SMG ∈ [10⁻¹⁰, 10⁻⁴] (NJL-derived band).
 
 - status `active` · eliminability `hard` · module `MajoranaRungSMG`
-- **Posture.** Substrate-near-SMG-fixed-point window for the Majorana-rung seesaw.
+- **Posture.** Window for the scale of the symmetric gap.
 - **Source.** WAVE4-OPEN-1; NJL seesaw-restricted band.
 - **Risk.** Tracked window hypothesis.
 

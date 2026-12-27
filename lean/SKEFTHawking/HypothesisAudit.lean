@@ -51,13 +51,14 @@ open MajoranaRung
 
 /-- One coupling for all generations makes the three masses equal. -/
 theorem masses_eq_of_shared_coupling {m : MajoranaRungData} {Λ N g : ℝ} (hΛ : 0 < Λ) (hN : 0 < N)
-    (hg : 0 < g) (h : H_MR_FromPairingGap m Λ N fun _ => g) (i j : Fin 3) : m.M_R i = m.M_R j :=
-  LeptonNumberPairing.mass_unique hΛ hN hg (m.M_R_pos i) (m.M_R_pos j) (h i) (h j)
+    (h : H_MR_FromPairingGap m Λ N fun _ => g) (i j : Fin 3) : m.M_R i = m.M_R j :=
+  TetradGapEquation.positive_fixed_unique g N Λ _ _
+    (LeptonNumberPairing.coupling_pos hΛ hN (m.M_R_pos i) (h i)) hN hΛ (m.M_R_pos i) (m.M_R_pos j) (h i) (h j)
 
 /-- The hypothesis fails at the critical coupling. -/
 theorem not_pairing_at_critical (m : MajoranaRungData) {Λ N : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) :
     ¬ H_MR_FromPairingGap m Λ N fun _ => ADWMechanism.critical_coupling Λ N := fun h =>
-  lt_irrefl _ (critical_lt_of_pairing hΛ hN (fun _ => ADWMechanism.critical_coupling_pos hΛ hN) h 0)
+  lt_irrefl _ (critical_lt_of_pairing hΛ hN h 0)
 
 /-! ## Neutrino mixing -/
 

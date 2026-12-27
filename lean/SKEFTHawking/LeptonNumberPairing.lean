@@ -14,7 +14,9 @@ statements.
   Majorana mass therefore needs a state that breaks the symmetry. A discrete symmetry under which `P`
   changes sign gives the same result (`expectation_eq_zero_of_odd`). The generator of the `ℤ₄` that
   contains fermion parity is such a symmetry. A gapped phase that keeps one of these symmetries therefore
-  has no Majorana condensate, and its gap is not a Majorana mass.
+  has no Majorana condensate, and its gap is not a Majorana mass. Both theorems take the symmetry as a
+  map on the operators, so they also apply in infinite volume, where the total charge is not one of the
+  local operators.
 
 Such states occur in the mean-field model. The one-loop potential with a momentum cutoff is a function
 of a complex gap `Δ`. Above the critical coupling its minima form the circle `‖Δ‖ = C₀` with `C₀ > 0`
@@ -24,9 +26,10 @@ different one (`broken_in_mean_field`).
 The size of the mass follows from the gap equation. The formula `Λ·exp(−1/(2(G/G_c − 1)))` does not
 solve it. It is smaller than the solution at every coupling above the critical one
 (`exponential_lt_gap`). Such a form is familiar from pairing at a Fermi surface. This four-dimensional
-cutoff model does not have it. The gap equation gives every positive mass for exactly one coupling (`gap_iff_coupling`), so it predicts a
-mass only if the coupling is known. A mass at one percent of the cutoff needs a coupling within 0.11
-percent of the critical one (`coupling_lt_of_mass_le`).
+cutoff model does not have it. Every positive mass solves the gap equation for exactly one coupling
+(`gap_iff_coupling`), so the equation predicts a mass only if the coupling is known. A mass at one
+percent of the cutoff needs a coupling within 0.11 percent of the critical one
+(`coupling_lt_of_mass_le`).
 
 For `L = g P†P` with the mass term `½ΔP + h.c.`, the coupling in the potential is `G = 2g`, and `G > 0`
 means attraction. `N` counts the two-component fermions of mass `‖Δ‖`. The potential is not derived
@@ -102,42 +105,50 @@ theorem charge_of_anticommutators {a b a' b' : A}
       _ = _ := by rw [h6]; simp
   rw [p1, p2, zero_sub]
 
-omit [StarRing A] in
-/-- **A symmetric state has no Majorana condensate.** -/
-theorem expectation_eq_zero [Algebra ℂ A] (φ : A →ₗ[ℂ] ℂ) (hφ : ∀ x, φ (N * x) = φ (x * N))
-    (hP : N * P - P * N = -(2 * P)) : φ P = 0 := by
-  have h := congrArg φ hP
-  rw [map_sub, hφ, sub_self, map_neg, two_mul, map_add] at h
-  linear_combination (1 / 2) * h
+/-- The hypotheses on `N` and `P` hold in a two-level model with an empty state and a pair, where
+    `P ≠ 0`. The empty state `φ` is invariant under `N` and under the sign change `α`, with `α P = −P`. -/
+theorem exists_pair_model : ∃ (N P : Matrix (Fin 2) (Fin 2) ℂ) (φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] ℂ)
+    (α : Matrix (Fin 2) (Fin 2) ℂ → Matrix (Fin 2) (Fin 2) ℂ),
+    star N = N ∧ N * P - P * N = -(2 * P) ∧ P ≠ 0 ∧
+      φ 1 = 1 ∧ (∀ x, φ (N * x - x * N) = 0) ∧ (∀ x, φ (α x) = φ x) ∧ α P = -P := by
+  refine ⟨!![0, 0; 0, 2], !![0, 1; 0, 0], Matrix.entryLinearMap ℂ ℂ 0 0,
+    fun x => !![1, 0; 0, -1] * x * !![1, 0; 0, -1], ?_, ?_, fun h => ?_, ?_, fun x => ?_, fun x => ?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.star_apply]
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Matrix.ofNat_apply]
+  · simpa using congrFun (congrFun h 0) 1
+  · simp
+  · simp [Matrix.mul_apply, Fin.sum_univ_two, -Matrix.cons_mul]
+  · simp [Matrix.mul_apply, Fin.sum_univ_two, -Matrix.cons_mul]
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
 
-omit [StarRing A] in
-/-- **The same for a discrete symmetry.** If a symmetry `u` of the state changes the sign of `P`, the
+end Operators
+
+section States
+variable {A : Type*} [Ring A] [Algebra ℂ A] {P : A}
+
+/-- **A symmetric state has no Majorana condensate.** `δ` is the infinitesimal action of lepton number,
+    for example `δ x = N x − x N`, and `φ` is a state that it leaves unchanged. -/
+theorem expectation_eq_zero (φ : A →ₗ[ℂ] ℂ) (δ : A → A) (hφ : ∀ x, φ (δ x) = 0)
+    (hP : δ P = -(2 * P)) : φ P = 0 := by
+  have h := hφ P
+  rw [hP, map_neg, two_mul, map_add] at h
+  linear_combination -(1 / 2) * h
+
+/-- **The same for a discrete symmetry.** If a symmetry `α` of the state changes the sign of `P`, the
     condensate is zero. -/
-theorem expectation_eq_zero_of_odd [Algebra ℂ A] (φ : A →ₗ[ℂ] ℂ) (u : Aˣ)
-    (hφ : ∀ x, φ (u * x * ↑u⁻¹) = φ x) (hP : u * P * ↑u⁻¹ = -P) : φ P = 0 := by
+theorem expectation_eq_zero_of_odd (φ : A →ₗ[ℂ] ℂ) (α : A → A) (hφ : ∀ x, φ (α x) = φ x)
+    (hP : α P = -P) : φ P = 0 := by
   have h := hφ P
   rw [hP, map_neg] at h
   linear_combination -(1 / 2) * h
 
-omit [StarRing A] in
-/-- If `u` multiplies both fermion modes by a number `c` with `c² = −1`, it changes the sign of the pair
-    operator. This is the generator of `ℤ₄`. -/
-theorem pair_odd_of_quarter_turn [Algebra ℂ A] {a b : A} (u : Aˣ) {c : ℂ} (hc : c ^ 2 = -1)
-    (ha : u * a * ↑u⁻¹ = c • a) (hb : u * b * ↑u⁻¹ = c • b) :
-    u * (a * b) * ↑u⁻¹ = -(a * b) := by
-  calc u * (a * b) * ↑u⁻¹ = (u * a * ↑u⁻¹) * (u * b * ↑u⁻¹) := by simp [mul_assoc]
-    _ = (c ^ 2) • (a * b) := by rw [ha, hb, smul_mul_smul_comm, sq]
-    _ = _ := by rw [hc, neg_one_smul]
+/-- If a symmetry multiplies both fermion modes by a number `c` with `c² = −1`, it changes the sign of the
+    pair operator. This is the generator of `ℤ₄`. -/
+theorem pair_odd_of_quarter_turn {a b : A} (α : A →ₐ[ℂ] A) {c : ℂ} (hc : c ^ 2 = -1)
+    (ha : α a = c • a) (hb : α b = c • b) : α (a * b) = -(a * b) := by
+  rw [map_mul, ha, hb, smul_mul_smul_comm, ← sq, hc, neg_one_smul]
 
-/-- The hypotheses hold in a two-level model with an empty state and a pair, where `P ≠ 0`. -/
-theorem exists_pair_model : ∃ N P : Matrix (Fin 2) (Fin 2) ℂ,
-    star N = N ∧ N * P - P * N = -(2 * P) ∧ P ≠ 0 := by
-  refine ⟨!![0, 0; 0, 2], !![0, 1; 0, 0], ?_, ?_, fun h => ?_⟩
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.star_apply]
-  · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Matrix.ofNat_apply]
-  · simpa using congrFun (congrFun h 0) 1
-
-end Operators
+end States
 
 /-- The one-loop potential as a function of a complex gap. It depends only on the modulus. -/
 def pairingPotential (G Λ N : ℝ) (Δ : ℂ) : ℝ := effectivePotential G Λ N ‖Δ‖
@@ -217,47 +228,35 @@ theorem slope_exp_lt {s : ℝ} (hs : 0 < s) : ADWEffectivePotential.slope (exp (
         mul_le_mul_of_nonneg_right h1 (by positivity)
     _ < exp s := by linarith
 
-/-- **The exponential formula is smaller than the solution of the gap equation at every coupling above
-the critical one.** -/
-theorem exponential_lt_gap {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N)
-    (hlt : ADWMechanism.critical_coupling Λ N < G) (hM : 0 < M)
-    (hgap : TetradGapEquation.gapOperator G N Λ M = M) :
-    Λ * exp (-1 / (2 * (G / ADWMechanism.critical_coupling Λ N - 1))) < M := by
-  have hc := ADWMechanism.critical_coupling_pos hΛ hN
-  have hG := hc.trans hlt
-  set c := ADWMechanism.critical_coupling Λ N
-  have ht : 0 < G / c - 1 := sub_pos.2 ((one_lt_div hc).2 hlt)
-  have h1 := (gap_iff_slope hG hΛ hN hM).1 hgap
-  have h2 := slope_exp_lt (inv_pos.2 ht)
-  have h3 : 1 / (1 + (G / c - 1)⁻¹) = 1 - c / G := by
-    have : G - c ≠ 0 := (sub_pos.2 hlt).ne'
-    field_simp
-    ring
-  rw [h3, ← h1] at h2
-  have h4 : exp (-(G / c - 1)⁻¹) < (M / Λ) ^ 2 :=
-    (slope_strictMonoOn.lt_iff_lt (exp_pos _) (show 0 < (M / Λ) ^ 2 by positivity)).1 h2
-  have h5 : exp (-(G / c - 1)⁻¹) = exp (-1 / (2 * (G / c - 1))) ^ 2 := by
-    rw [← exp_nat_mul]
-    congr 1
-    push_cast
-    field_simp
-  rw [h5] at h4
-  rw [mul_comm]
-  exact (lt_div_iff₀ hΛ).1 (lt_of_pow_lt_pow_left₀ 2 (by positivity) h4)
-
 theorem slope_lt_one {u : ℝ} (hu : 0 < u) : ADWEffectivePotential.slope u < 1 := by
   have h : 1 / u ≠ 0 := by positivity
   have h1 := log_lt_sub_one_of_pos (show 0 < 1 / u + 1 by positivity) (by simpa using h)
   calc ADWEffectivePotential.slope u < u * (1 / u + 1 - 1) := mul_lt_mul_of_pos_left h1 hu
     _ = 1 := by field_simp; ring
 
+/-- A positive solution of the gap equation needs a positive coupling. -/
+theorem coupling_pos {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hM : 0 < M)
+    (hgap : TetradGapEquation.gapOperator G N Λ M = M) : 0 < G := by
+  have hI := TetradGapEquation.gapIntegral_pos M Λ hM.le hΛ
+  unfold TetradGapEquation.gapOperator at hgap
+  by_contra hG
+  have : 0 ≤ (-G) * (N * M * TetradGapEquation.gapIntegral M Λ) :=
+    mul_nonneg (by linarith) (by positivity)
+  linarith
+
 /-- **Every mass has exactly one coupling that gives it.** The coupling is
     `G_c / (1 − x·log(1 + 1/x))` with `x = (M/Λ)²`, and it is above the critical one. So the statement
     that a mass comes from pairing does not restrict the mass. Its content is the value of `G`. -/
-theorem gap_iff_coupling {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hG : 0 < G) (hM : 0 < M) :
+theorem gap_iff_coupling {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hM : 0 < M) :
     TetradGapEquation.gapOperator G N Λ M = M ↔
       G = ADWMechanism.critical_coupling Λ N / (1 - ADWEffectivePotential.slope ((M / Λ) ^ 2)) := by
   have h1 := slope_lt_one (show 0 < (M / Λ) ^ 2 by positivity)
+  have hc := ADWMechanism.critical_coupling_pos hΛ hN
+  suffices h : 0 < G → (TetradGapEquation.gapOperator G N Λ M = M ↔
+      G = ADWMechanism.critical_coupling Λ N / (1 - ADWEffectivePotential.slope ((M / Λ) ^ 2))) from
+    ⟨fun hg => (h (coupling_pos hΛ hN hM hg)).1 hg,
+      fun hg => (h (hg ▸ div_pos hc (sub_pos.2 h1))).2 hg⟩
+  intro hG
   rw [gap_iff_slope hG hΛ hN hM, eq_div_iff (sub_pos.2 h1).ne']
   constructor
   · intro h
@@ -279,37 +278,52 @@ theorem critical_lt_coupling {Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hM : 0 
   rw [lt_div_iff₀ (sub_pos.2 h1)]
   nlinarith
 
+/-- A positive solution of the gap equation needs a coupling above the critical one. -/
+theorem critical_lt_of_gap {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hM : 0 < M)
+    (hgap : TetradGapEquation.gapOperator G N Λ M = M) : ADWMechanism.critical_coupling Λ N < G :=
+  (critical_lt_coupling hΛ hN hM).trans_eq ((gap_iff_coupling hΛ hN hM).1 hgap).symm
+
+/-- **The exponential formula is smaller than the solution of the gap equation at every coupling that
+has one.** -/
+theorem exponential_lt_gap {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hM : 0 < M)
+    (hgap : TetradGapEquation.gapOperator G N Λ M = M) :
+    Λ * exp (-1 / (2 * (G / ADWMechanism.critical_coupling Λ N - 1))) < M := by
+  have hc := ADWMechanism.critical_coupling_pos hΛ hN
+  have hlt := critical_lt_of_gap hΛ hN hM hgap
+  have hG := hc.trans hlt
+  set c := ADWMechanism.critical_coupling Λ N
+  have ht : 0 < G / c - 1 := sub_pos.2 ((one_lt_div hc).2 hlt)
+  have h1 := (gap_iff_slope hG hΛ hN hM).1 hgap
+  have h2 := slope_exp_lt (inv_pos.2 ht)
+  have h3 : 1 / (1 + (G / c - 1)⁻¹) = 1 - c / G := by
+    have : G - c ≠ 0 := (sub_pos.2 hlt).ne'
+    field_simp
+    ring
+  rw [h3, ← h1] at h2
+  have h4 : exp (-(G / c - 1)⁻¹) < (M / Λ) ^ 2 :=
+    (slope_strictMonoOn.lt_iff_lt (exp_pos _) (show 0 < (M / Λ) ^ 2 by positivity)).1 h2
+  have h5 : exp (-(G / c - 1)⁻¹) = exp (-1 / (2 * (G / c - 1))) ^ 2 := by
+    rw [← exp_nat_mul]
+    congr 1
+    push_cast
+    field_simp
+  rw [h5] at h4
+  rw [mul_comm]
+  exact (lt_div_iff₀ hΛ).1 (lt_of_pow_lt_pow_left₀ 2 (by positivity) h4)
+
 /-- **The mass is below the cutoff exactly when the coupling is below `G_c/(1 − log 2)`,** which is about
-    3.26 times the critical one. -/
-theorem lt_cutoff_iff {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hG : 0 < G) (hM : 0 < M)
+    3.26 times the critical one. This is `TetradGapEquation.positive_fixed_cutoff_trichotomy` in terms of
+    the critical coupling. -/
+theorem lt_cutoff_iff {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hM : 0 < M)
     (hgap : TetradGapEquation.gapOperator G N Λ M = M) :
     M < Λ ↔ G < ADWMechanism.critical_coupling Λ N / (1 - log 2) := by
-  have hc := ADWMechanism.critical_coupling_pos hΛ hN
-  have hu : 0 < (M / Λ) ^ 2 := by positivity
-  have h2 : log 2 < 1 := by linarith [log_two_lt_d9]
-  have h1 : ADWEffectivePotential.slope 1 = log 2 := by
-    rw [ADWEffectivePotential.slope]; norm_num
-  have h3 := slope_lt_one hu
-  have h4 : M < Λ ↔ (M / Λ) ^ 2 < 1 := by
-    rw [sq_lt_one_iff₀ (by positivity), div_lt_one hΛ]
-  have h5 : ADWEffectivePotential.slope ((M / Λ) ^ 2) < ADWEffectivePotential.slope 1 ↔ (M / Λ) ^ 2 < 1 :=
-    slope_strictMonoOn.lt_iff_lt hu (show (0 : ℝ) < 1 from one_pos)
-  rw [h4, ← h5, h1,
-    (gap_iff_coupling hΛ hN hG hM).1 hgap, div_lt_div_iff_of_pos_left hc (sub_pos.2 h3) (sub_pos.2 h2)]
-  constructor <;> intro h <;> linarith
-
-/-- One coupling gives one mass. -/
-theorem mass_unique {G Λ N M M' : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hG : 0 < G) (hM : 0 < M)
-    (hM' : 0 < M') (h : TetradGapEquation.gapOperator G N Λ M = M)
-    (h' : TetradGapEquation.gapOperator G N Λ M' = M') : M = M' := by
-  have h1 := (gap_iff_slope hG hΛ hN hM).1 h
-  have h2 := (gap_iff_slope hG hΛ hN hM').1 h'
-  have h3 := slope_strictMonoOn.injOn (show 0 < (M / Λ) ^ 2 by positivity)
-    (show 0 < (M' / Λ) ^ 2 by positivity) (h1.trans h2.symm)
-  exact (div_left_inj₀ hΛ.ne').1 ((pow_left_inj₀ (by positivity) (by positivity) two_ne_zero).1 h3)
+  rw [← TetradGapEquation.criticalCoupling_eq_adw Λ N hΛ hN,
+    ← TetradGapEquation.cutoffCoupling_eq_critical_div Λ N hΛ]
+  exact (TetradGapEquation.positive_fixed_cutoff_trichotomy G N Λ M (coupling_pos hΛ hN hM hgap) hN hΛ hM
+    hgap).1
 
 /-- **A mass at one percent of the cutoff needs a coupling within 0.11 percent of the critical one.** -/
-theorem coupling_lt_of_mass_le {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hG : 0 < G) (hM : 0 < M)
+theorem coupling_lt_of_mass_le {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hM : 0 < M)
     (hle : M ≤ Λ / 100) (hgap : TetradGapEquation.gapOperator G N Λ M = M) :
     G < 1.0011 * ADWMechanism.critical_coupling Λ N := by
   have hc := ADWMechanism.critical_coupling_pos hΛ hN
@@ -328,7 +342,7 @@ theorem coupling_lt_of_mass_le {G Λ N M : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) (hG 
     linarith
   have h3 : ADWEffectivePotential.slope ((M / Λ) ^ 2) < 0.001 :=
     (slope_strictMonoOn.monotoneOn hu (show (0 : ℝ) < 0.0001 by norm_num) hx).trans_lt h1
-  rw [(gap_iff_coupling hΛ hN hG hM).1 hgap, div_lt_iff₀ (by linarith)]
+  rw [(gap_iff_coupling hΛ hN hM).1 hgap, div_lt_iff₀ (by linarith)]
   nlinarith
 
 end SKEFTHawking.LeptonNumberPairing

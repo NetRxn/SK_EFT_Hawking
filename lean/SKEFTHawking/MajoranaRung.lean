@@ -13,8 +13,8 @@ import Mathlib
 Formalizes the identification of a fundamental sterile-neutrino field
 `SterileNeutrino` with a ℤ₂-graded Majorana rung on the SK-EFT Landau hierarchy.
 Light-neutrino masses arise via the Type-I seesaw `m_ν = y² v² / M_R`, with
-heavy mass `M_R` interpreted as a ℤ₁₆-invariant condensate scale of the ADW
-substrate (Embedding III of `Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-
+heavy mass `M_R`. The mass is an input. If it comes from pairing, the condensate
+breaks ℤ₄ to fermion parity (Embedding III of `Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-
 Neutrino Embedding for the Majorana Rung.md`, verdict 2026-04-25).
 
 The three core identifications:
@@ -176,45 +176,40 @@ def H_LeptonNumberViolated (G_LV : ℝ) : Prop := G_LV ≠ 0
 def H_MR_FromPairingGap (m : MajoranaRungData) (Λ N : ℝ) (G : Fin 3 → ℝ) : Prop :=
   ∀ i, TetradGapEquation.gapOperator (G i) N Λ (m.M_R i) = m.M_R i
 
-/-- **What the hypothesis says.** It fixes each coupling from the mass, and so each mass from the
-    coupling. -/
-theorem MR_pairing_iff {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ) (hN : 0 < N)
-    (hG : ∀ i, 0 < G i) : H_MR_FromPairingGap m Λ N G ↔ ∀ i, G i =
+/-- **What the hypothesis says.** Each mass determines its coupling. A coupling determines at most one mass
+    (`TetradGapEquation.positive_fixed_unique`). -/
+theorem MR_pairing_iff {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ) (hN : 0 < N) :
+    H_MR_FromPairingGap m Λ N G ↔ ∀ i, G i =
       ADWMechanism.critical_coupling Λ N /
         (1 - ADWEffectivePotential.slope ((m.M_R i / Λ) ^ 2)) :=
-  forall_congr' fun i => LeptonNumberPairing.gap_iff_coupling hΛ hN (hG i) (m.M_R_pos i)
+  forall_congr' fun i => LeptonNumberPairing.gap_iff_coupling hΛ hN (m.M_R_pos i)
 
 /-- Every coupling is above the critical one. At or below it the gap equation has no positive mass. -/
 theorem critical_lt_of_pairing {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
-    (hN : 0 < N) (hG : ∀ i, 0 < G i) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
-    ADWMechanism.critical_coupling Λ N < G i := by
-  rw [(MR_pairing_iff hΛ hN hG).1 h i]
-  exact LeptonNumberPairing.critical_lt_coupling hΛ hN (m.M_R_pos i)
+    (hN : 0 < N) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
+    ADWMechanism.critical_coupling Λ N < G i :=
+  LeptonNumberPairing.critical_lt_of_gap hΛ hN (m.M_R_pos i) (h i)
 
 /-- **Without the couplings the hypothesis predicts nothing.** Every set of three masses has couplings that
     produce it. -/
 theorem exists_pairing_couplings (m : MajoranaRungData) {Λ N : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) :
     ∃ G : Fin 3 → ℝ, (∀ i, ADWMechanism.critical_coupling Λ N < G i) ∧
       H_MR_FromPairingGap m Λ N G := by
-  have hc := ADWMechanism.critical_coupling_pos hΛ hN
-  have h i := LeptonNumberPairing.critical_lt_coupling hΛ hN (m.M_R_pos i)
-  exact ⟨fun i => ADWMechanism.critical_coupling Λ N /
-      (1 - ADWEffectivePotential.slope ((m.M_R i / Λ) ^ 2)), h,
-    (MR_pairing_iff hΛ hN fun i => hc.trans (h i)).2 fun _ => rfl⟩
+  have h : H_MR_FromPairingGap m Λ N _ := (MR_pairing_iff hΛ hN).2 fun _ => rfl
+  exact ⟨_, critical_lt_of_pairing hΛ hN h, h⟩
 
 /-- A mass is below the cutoff exactly when its coupling is below `G_c/(1 − log 2)`. -/
 theorem M_R_lt_cutoff_iff {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
-    (hN : 0 < N) (hG : ∀ i, 0 < G i) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
+    (hN : 0 < N) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
     m.M_R i < Λ ↔ G i < ADWMechanism.critical_coupling Λ N / (1 - Real.log 2) :=
-  LeptonNumberPairing.lt_cutoff_iff hΛ hN (hG i) (m.M_R_pos i) (h i)
+  LeptonNumberPairing.lt_cutoff_iff hΛ hN (m.M_R_pos i) (h i)
 
 /-- The exponential `Λ·exp(−1/(2(G/G_c − 1)))` is smaller than the mass, so it does not solve the gap
     equation. -/
 theorem exponential_lt_M_R {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
-    (hN : 0 < N) (hG : ∀ i, 0 < G i) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
+    (hN : 0 < N) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
     Λ * Real.exp (-1 / (2 * (G i / ADWMechanism.critical_coupling Λ N - 1))) < m.M_R i :=
-  LeptonNumberPairing.exponential_lt_gap hΛ hN (critical_lt_of_pairing hΛ hN hG h i)
-    (m.M_R_pos i) (h i)
+  LeptonNumberPairing.exponential_lt_gap hΛ hN (m.M_R_pos i) (h i)
 
 /-! ## 4. Type-I seesaw mass formula -/
 
