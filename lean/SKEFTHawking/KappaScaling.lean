@@ -84,7 +84,8 @@ The EFT corrections as explicit functions of κ at fixed material parameters.
 
     This is negative (blue-shift) and quadratic in κ.
 
-    ⚠️ **`π/6` IS A DECLARED PROJECT NORMALIZATION, NOT A DERIVED CONSTANT.**
+    ⚠️ **THE QUADRATIC LAW IS AN ADOPTED MODEL.** Neither the power 2 nor the
+    coefficient `π/6` is derived from a device's dispersion relation and profile.
     Everything downstream — `crossoverKappa` (whose `6/π` is this coefficient
     inverted), `dispersive_correction_bound`, `kappa_scaling_dispersive_quadratic`,
     `HawkingUniversality.universalEffectiveTemp`, `GrapheneHawking`, and the
@@ -93,10 +94,11 @@ The EFT corrections as explicit functions of κ at fixed material parameters.
 
     What is established, and what is not:
 
-    * The **D² scaling** is supported. Coutant–Weinfurtner (PRD 2017) obtain
-      analytic expressions in the KdV approximation and find the leading
-      correction to the effective temperature is O(ξ²κ²/c_s²) = O(D²) in the
-      adiabatic regime. That is a *parametric* O(·) result.
+    * The **D² power is not derived**. Coutant–Weinfurtner (PRD 97, 025005, 2018)
+      solve one tanh-type profile in the KdV model. Their Eq. (39) gives
+      T_eff = (κ/2π)·tanh(πq_r), and Eq. (40) and the conclusion give deviations
+      from κ/2π in the smooth limit that are exponentially small, not polynomial.
+      That result supports the robustness of T_H, not a leading D² term.
     * The **coefficient is not derived anywhere, and no universal value exists.**
       A near-horizon Hamilton–Jacobi computation shows why: with
       ω = (v(x)+c_s)k + (c_sξ²/8)k³ and the inverse-profile series x(u) = Σ cᵖₙuⁿ,

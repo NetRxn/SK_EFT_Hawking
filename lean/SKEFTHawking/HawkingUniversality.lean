@@ -17,9 +17,10 @@ satisfies:
 
 The ROBUSTNESS of T_H against high-frequency dispersion — the leading term —
 is the Corley-Jacobson (1996) / Coutant-Parentani (PRD 90, 121501(R), 2014)
-result. The O(·)² SCALING of the leading correction is Coutant-Weinfurtner
-(PRD 2017), parametric, in the KdV approximation and the adiabatic regime.
-Neither supplies the COEFFICIENT; see `KappaScaling.dispersiveCorrection`.
+result. The quadratic form of the correction, power and coefficient alike, is
+an ADOPTED MODEL: Coutant-Weinfurtner (PRD 97, 025005, 2018) find exponentially
+small, not polynomial, deviations for their solvable KdV profile. See
+`KappaScaling.dispersiveCorrection`.
 Extended here to include dissipative modifications.
 
 ⚠️ TWO DIFFERENT PARAMETERS ARE CALLED `D` IN THIS LITERATURE, and conflating
