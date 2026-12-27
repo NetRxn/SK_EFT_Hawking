@@ -5,10 +5,18 @@ Formal bridge: if QCD θ-vacuum sources dark energy via the Zhitnitsky
 mechanism (Van Waerbeke-Zhitnitsky 2025, arXiv:2506.14182), then θ
 must be dynamically small (consistent with the neutron-EDM bound).
 
-The Zhitnitsky DE prediction:
-  ρ_DE_Zhitnitsky ~ (Λ_QCD)^6 / M_P^2 ~ (1.4 meV)^4
-within order of magnitude of the observed ρ_DE = (2.3 meV)^4.
-Magnitude is fixed by Λ_QCD alone — NO free parameters.
+The topological estimate of the dark-energy density:
+  ρ_DE = c_H² · (8π/3) · Λ_QCD^6 / M_P^2,
+which follows from ρ_DE = c_H·Λ_QCD³·H and the Friedmann equation
+(`deSitter_selfconsistent_iff`; Eq. (2) of the first reference). The
+dimensionless coefficient c_H is not computed there, so Λ_QCD alone does
+not fix the magnitude. At Λ_QCD = 0.1 GeV:
+  * the bare scale Λ_QCD^6 / M_P^2 is about (9 meV)^4, some 260 times the
+    observed density (`zhitnitskyDE_ratio_observed`);
+  * the reference writes c_H = 0.05·c̄_H for the quark-mass suppression and
+    leaves c̄_H free. With c̄_H = 1 the estimate is between 5 and 6 times the observed density
+    (`topologicalDE_at_quark_mass_suppression`);
+  * agreement needs 0.021 < c_H < 0.022 (`coefficient_of_observed`).
 
 The strong-CP bound: θ ≤ 1e-9 (neutron EDM, Pendlebury et al. 2015).
 
@@ -76,8 +84,9 @@ theorem theta_planck_natural_violates_edm_bound :
 /-- The Zhitnitsky DE energy density predicted from QCD topological
     sectors. Closed form: `ρ_DE ~ Λ_QCD^6 / M_P^2`.
 
-    At Λ_QCD = 100 MeV, M_P = 1.22e19 GeV, this gives ρ_DE ≈ (1.4 meV)^4
-    in eV⁴ units — within a factor of ~7 of the observed ρ_DE = (2.3 meV)^4. -/
+    This is the bare scale, without the factor `c_H²·8π/3` of the full
+    estimate `topologicalDE_eV4`. At Λ_QCD = 100 MeV and M_P = 1.22e19 GeV
+    it is 6.7e-9 eV⁴ ≈ (9 meV)^4. -/
 noncomputable def zhitnitskyDE_eV4 (Lambda_QCD_GeV : ℝ) : ℝ :=
   -- Λ_QCD^6 / M_P^2 in eV^4 units
   -- Λ_QCD^6 in (GeV)^6 = Λ_QCD^6 × (10^9)^6 eV^6 = Λ_QCD^6 × 10^54 eV^6
@@ -85,9 +94,10 @@ noncomputable def zhitnitskyDE_eV4 (Lambda_QCD_GeV : ℝ) : ℝ :=
   -- ρ = Λ_QCD^6 × 10^54 / 1.49e56 = Λ_QCD^6 × 6.71e-3 eV^4
   Lambda_QCD_GeV^6 * 6.71e-3
 
-/-- The observed dark energy density: `ρ_DE_obs = (2.3 meV)^4 ≈ 2.8e-11 eV^4`
-    (Planck 2018 + DESI DR2). -/
-noncomputable def rho_DE_observed_eV4 : ℝ := 2.8e-11
+/-- The observed dark energy density `2.55e-11 eV^4 ≈ (2.25 meV)^4`, from
+    `H₀ = 67.66 km/s/Mpc` and `Ω_Λ = 0.6889` (Planck 2018 ΛCDM fit with baryon
+    acoustic oscillations). -/
+noncomputable def rho_DE_observed_eV4 : ℝ := 2.55e-11
 
 /-- The Zhitnitsky DE prediction is positive for any positive Λ_QCD.
 
@@ -97,17 +107,13 @@ theorem zhitnitskyDE_positive (Lambda_QCD_GeV : ℝ) (h : 0 < Lambda_QCD_GeV) :
   unfold zhitnitskyDE_eV4
   positivity
 
-/-- Quantitative match: at Λ_QCD = 0.1 GeV (PDG QCD scale), the
-    Zhitnitsky DE prediction is within an order of magnitude of the
-    observed value.
+/-- At Λ_QCD = 0.1 GeV the bare scale is below `1e-7 eV⁴`, which is less than
+    four orders of magnitude above the observed density. The ratio itself is
+    bounded on both sides by `zhitnitskyDE_ratio_observed`.
 
     Numerical: ρ_predicted = (0.1)^6 × 6.71e-3 = 1e-6 × 6.71e-3
                             = 6.71e-9 eV⁴.
-    Observed: 2.8e-11 eV⁴. Ratio ≈ 240, within 3 orders of magnitude.
-
-    Substantive: this is a literature-anchored numerical claim showing
-    the no-free-parameter Zhitnitsky scale matches observation in
-    order of magnitude (Van Waerbeke-Zhitnitsky 2025 main result). -/
+    Observed: 2.55e-11 eV⁴. -/
 theorem zhitnitsky_DE_at_lambda_qcd_within_3_orders :
     zhitnitskyDE_eV4 0.1 < 1.0e-7 := by
   unfold zhitnitskyDE_eV4
@@ -126,12 +132,59 @@ theorem zhitnitsky_DE_far_below_planck :
   unfold zhitnitskyDE_eV4
   norm_num
 
+/-- At Λ_QCD = 0.1 GeV the bare scale is between 260 and 270 times the observed
+    density. -/
+theorem zhitnitskyDE_ratio_observed :
+    260 * rho_DE_observed_eV4 < zhitnitskyDE_eV4 0.1 ∧
+      zhitnitskyDE_eV4 0.1 < 270 * rho_DE_observed_eV4 := by
+  unfold zhitnitskyDE_eV4 rho_DE_observed_eV4
+  constructor <;> norm_num
+
+/-- **The self-consistent de Sitter solution.** A vacuum density `c·Λ³·H` in a flat
+    universe that it alone drives fixes both the expansion rate and the density. -/
+theorem deSitter_selfconsistent_iff {G Λ c H ρ : ℝ} (hH : H ≠ 0) :
+    (H ^ 2 = 8 * π * G / 3 * ρ ∧ ρ = c * Λ ^ 3 * H) ↔
+      (H = c * (8 * π * G / 3) * Λ ^ 3 ∧ ρ = c ^ 2 * (8 * π * G / 3) * Λ ^ 6) := by
+  constructor
+  · rintro ⟨h, rfl⟩
+    have h1 : H = c * (8 * π * G / 3) * Λ ^ 3 :=
+      mul_left_cancel₀ hH (by linear_combination h)
+    exact ⟨h1, by linear_combination c * Λ ^ 3 * h1⟩
+  · rintro ⟨h, rfl⟩
+    exact ⟨by rw [h]; ring, by rw [h]; ring⟩
+
+/-- The topological estimate in eV⁴, with the coefficient `c` of `ρ = c·Λ³·H`. -/
+noncomputable def topologicalDE_eV4 (c Lambda_QCD_GeV : ℝ) : ℝ :=
+  c ^ 2 * (8 * π / 3) * zhitnitskyDE_eV4 Lambda_QCD_GeV
+
+/-- With the quark-mass factor `c = 0.05` the estimate is between 5 and 6 times the
+    observed density. -/
+theorem topologicalDE_at_quark_mass_suppression :
+    5 * rho_DE_observed_eV4 < topologicalDE_eV4 0.05 0.1 ∧
+      topologicalDE_eV4 0.05 0.1 < 6 * rho_DE_observed_eV4 := by
+  unfold topologicalDE_eV4 zhitnitskyDE_eV4 rho_DE_observed_eV4
+  constructor <;> norm_num <;> linarith [pi_gt_d2, pi_lt_d2]
+
+/-- **Agreement with observation fixes the coefficient.** A positive `c` that reproduces
+    the observed density at `Λ_QCD = 0.1` GeV lies between 0.021 and 0.022. -/
+theorem coefficient_of_observed {c : ℝ} (hc : 0 < c)
+    (h : topologicalDE_eV4 c 0.1 = rho_DE_observed_eV4) : 0.021 < c ∧ c < 0.022 := by
+  unfold topologicalDE_eV4 zhitnitskyDE_eV4 rho_DE_observed_eV4 at h
+  norm_num at h
+  constructor
+  · by_contra! hle
+    have : c ^ 2 ≤ 0.021 ^ 2 := pow_le_pow_left₀ hc.le hle 2
+    nlinarith [pi_gt_d2, pi_lt_d2, pi_pos]
+  · by_contra! hle
+    have : (0.022 : ℝ) ^ 2 ≤ c ^ 2 := pow_le_pow_left₀ (by norm_num) hle 2
+    nlinarith [pi_gt_d2, pi_lt_d2, pi_pos]
+
 /-! ## §3. Anomaly-matching chain (Z16 ↔ strong-CP ↔ Λ) -/
 
 /-- Tracked-hypothesis predicate: the three pillars are compatible:
       (a) Z16 anomaly cancellation holds (SM with ν_R: 16 ≡ 0 mod 16)
       (b) Strong-CP bound holds (|θ| ≤ 1e-9)
-      (c) Zhitnitsky DE prediction is within 3 orders of observation
+      (c) the bare topological scale is below 1e-7 eV⁴
 
     All three are independent — the drop-conjunct test passes.
     Pillar (a) consumes Z16AnomalyComputation; (b) is a θ constraint;
@@ -141,7 +194,7 @@ def IsAnomalyMatchingCompatible (tv : ThetaVacuum) (Lambda_QCD_GeV : ℝ) : Prop
   ((16 : ZMod 16) = 0) ∧
   -- Pillar (b): θ bound (already in tv.theta_small, restate for clarity)
   |tv.theta| ≤ 1.0e-9 ∧
-  -- Pillar (c): Zhitnitsky DE within 3 orders of observed
+  -- Pillar (c): the bare topological scale is below 1e-7 eV⁴
   zhitnitskyDE_eV4 Lambda_QCD_GeV < 1.0e-7
 
 /-- Witness: the CP-symmetric vacuum at PDG Λ_QCD satisfies all three
@@ -173,30 +226,21 @@ theorem IsAnomalyMatchingCompatible_no_planck_theta
   rw [h_abs] at h_bound
   linarith
 
-/-! ## §4. Correctness-push: Zhitnitsky + q-theory both-active inconsistency -/
+/-! ## §4. A q-theory term on top of the bare scale -/
 
-/-- Tracked hypothesis: BOTH the Zhitnitsky mechanism (this wave) AND
-    a residual q-theory DE contribution (Klinkhamer-Volovik / Phase 5y)
-    are simultaneously active. The structural inconsistency is that
-    the combined contribution strictly exceeds the Zhitnitsky-alone
-    prediction at PDG Λ_QCD — and Zhitnitsky alone already saturates
-    the observed ρ_DE within an order of magnitude.
+/-- A combined density above the bare topological scale at Λ_QCD = 0.1 GeV.
 
-    Phase 6c.1 correctness-push from strategy doc §12: any positive
-    q-theory contribution on top of the load-bearing Zhitnitsky
-    prediction breaks the no-free-parameter match with observation.
-    The threshold is `> zhitnitskyDE_eV4 0.1` rather than `> 1e-10`
-    so that the Zhitnitsky term alone does NOT satisfy the predicate
-    — q-theory positivity is genuinely load-bearing. -/
+    The bare scale is already 260 to 270 times the observed density
+    (`zhitnitskyDE_ratio_observed`). The full estimate carries the free
+    coefficient `c_H`. Below the value in `coefficient_of_observed` it leaves
+    room for a positive q-theory term, so the two mechanisms do not exclude
+    each other. -/
 def H_BothActiveGivesInconsistency (rho_DE_combined : ℝ) : Prop :=
   rho_DE_combined > zhitnitskyDE_eV4 0.1
 
-/-- Concrete falsifier: combining Zhitnitsky-predicted ρ at PDG Λ_QCD
-    with any positive q-theory contribution gives a combined ρ that
-    strictly exceeds the Zhitnitsky-alone prediction at the same
-    Λ_QCD. Both `zhitnitskyDE_eV4 0.1` (the saturation point) and
-    `h_qtheory_pos` (the strict-positivity hypothesis) are
-    load-bearing in the proof body. -/
+/-- A positive q-theory term added to the bare scale exceeds the bare scale. This
+    is a statement about the bare scale only. It does not compare the full
+    estimate with observation. -/
 theorem combined_zhitnitsky_qtheory_exceeds_observation
     (rho_qtheory : ℝ) (h_qtheory_pos : 0 < rho_qtheory) :
     H_BothActiveGivesInconsistency
@@ -232,31 +276,21 @@ StrongCPTopologicalDE module summary:
   §1 ThetaVacuum: structure with |θ| ≤ 1e-9 invariant; cpSymmetricVacuum
      witness; theta_planck_natural_violates_edm_bound falsifier
   §2 Zhitnitsky DE: structural closed form Λ_QCD^6 / M_P^2;
-     positivity; quantitative match at PDG Λ_QCD = 0.1 GeV
-     (within 3 orders of observed); far below Planck-natural
+     positivity; ratio to the observed density at Λ_QCD = 0.1 GeV;
+     the full estimate with the coefficient c_H, and the c_H that
+     agreement needs; far below Planck-natural
   §3 Anomaly-matching chain: IsAnomalyMatchingCompatible 3-conjunct
      Prop (Z16 + θ-bound + Zhitnitsky); witness via CP-symmetric vacuum
      at PDG Λ_QCD; falsifier rules out θ = 1
-  §4 Correctness-push: H_BothActiveGivesInconsistency tracked hypothesis;
-     concrete falsifier shows Zhitnitsky alone gives 6.7e-9 eV⁴ exceeding
-     observed 2.8e-11 by factor ~240 — both-active is excluded
+  §4 A positive q-theory term on top of the bare scale exceeds the bare
+     scale. The factor of about 260 between the bare scale and the observed
+     density is `zhitnitskyDE_ratio_observed`
   §5 Cross-bridge: sm_framing_anomaly_consistent_with_strong_cp_bound
      (calls ModularInvarianceConstraint.framing_anomaly_constraint at
      SM c₋ = 24; combined with strong-CP bound). The Z16-anomaly
      cross-bridge is consumed by IsAnomalyMatchingCompatible_witness
      in §3 (which already calls sm_anomaly_with_nu_R upstream as
      pillar (a)).
-
-Multi-pass review:
-  Pass 1 (during writing): caught two cross-bridge issues — (i)
-    `sm_with_nu_R_consistent_with_strong_cp_bound` was subsumed by
-    `IsAnomalyMatchingCompatible_witness` (which already calls the
-    same upstream theorem); (ii) `framing_anomaly_independent_of_theta`
-    was a phantom cross-bridge with body `⟨0, by ring⟩` — never
-    actually called `framing_anomaly_constraint` upstream. Fixes:
-    REMOVED (i) as redundant; REPLACED (ii) with
-    `sm_framing_anomaly_consistent_with_strong_cp_bound` which
-    genuinely calls `framing_anomaly_constraint 24`.
 -/
 
 end SKEFTHawking.StrongCPTopologicalDE
