@@ -163,7 +163,11 @@ theorem speeds_eq_of_both_annihilated {E' p' : ℝ} {φ : V}
 `Q₁ = 2`, `Q₂ = 1`, `c = 1`, `E = 5/2`, `p = 3/2`. -/
 example : SuperState (V := ℂ) ((2 : ℂ) • LinearMap.id) ((2 : ℂ) • LinearMap.id)
     LinearMap.id LinearMap.id 1 (5 / 2) (3 / 2) 1 where
-  adj₁ := by intro x y; simp; ring
+  adj₁ := by
+    intro x y
+    have h2 : (starRingEnd ℂ) 2 = 2 := map_ofNat _ 2
+    simp [h2]
+    ring
   adj₂ := by intro x y; rfl
   ne_zero := one_ne_zero
   rel₁ := by simp; norm_num
