@@ -155,8 +155,8 @@ Nothing else belongs here.
 | `src/second_order/enumeration.py` | Second-order SK-EFT transport coefficient counting in 1+1D. |
 | `src/second_order/wkb_analysis.py` | WKB Mode Analysis Through the Dissipative Horizon. |
 | `src/strong_cp_de/__init__.py` | Phase 6c Wave 1 — Strong-CP ↔ Topological Dark Energy bridge. |
-| `src/strong_cp_de/combined_de_consistency.py` | Combined Zhitnitsky + q-theory DE consistency check — Phase 6c Wave 1. |
-| `src/strong_cp_de/zhitnitsky_eval.py` | Zhitnitsky DE prediction at QCD topological scale — Phase 6c Wave 1. |
+| `src/strong_cp_de/combined_de_consistency.py` | A positive q-theory density added to the bare QCD topological scale. |
+| `src/strong_cp_de/zhitnitsky_eval.py` | Topological dark-energy density at the QCD scale. |
 | `src/vestigial/__init__.py` | Vestigial gravity simulation package. |
 | `src/vestigial/fermion_bag.py` | Fermion-bag Monte Carlo algorithm for the 4D ADW model. |
 | `src/vestigial/finite_size.py` | Finite-size scaling analysis for the vestigial gravity simulation. |
@@ -420,7 +420,7 @@ Nothing else belongs here.
 | `notebooks/Phase5z_ScalarRung_Technical.ipynb` | Phase 5z Wave 1: Scalar-Rung Interpretation of the Higgs Bilinear — Technical Notebook — **Target:** Identify the Wetterich-NJL scalar channel with the Higgs bilinear, formally verified in Lean 4 (`ScalarRungInterpretation.lean`, 20 theorems, 0 sorry). |
 | `notebooks/Phase6b2_CosmologicalPerturbations_Stakeholder.ipynb` | Phase 6b Wave 2 — Cosmological Perturbations: A Stakeholder Walkthrough — **Question:** if the natural vestigial-DE branch fails DESI at the background level (Phase 5y NO-GO), can it still produce a sensible CMB-ℓ angular power spectrum at the linear-perturbation level? In other words: even if the *equation of state* mismatches DESI, are the *perturbations* well-behaved? |
 | `notebooks/Phase6b2_CosmologicalPerturbations_Technical.ipynb` | Phase 6b Wave 2 — Cosmological Perturbations Around Emergent Backgrounds — **Lean module:** `lean/SKEFTHawking/CosmologicalPerturbations.lean` |
-| `notebooks/Phase6c1_StrongCPDarkEnergy_Stakeholder.ipynb` | Phase 6c Wave 1: Could Two Famous Physics Mysteries Be the Same Mystery? — **A non-specialist tour of strong-CP, the cosmological-constant problem, and the Zhitnitsky bridge.** |
+| `notebooks/Phase6c1_StrongCPDarkEnergy_Stakeholder.ipynb` | Phase 6c Wave 1: The QCD Vacuum, the Strong-CP Angle and Dark Energy — **A non-specialist tour of two puzzles that involve the QCD vacuum.** |
 | `notebooks/Phase6c1_StrongCPDarkEnergy_Technical.ipynb` | Phase 6c Wave 1: Strong-CP / Topological Dark Energy — Technical Notebook — Companion to `papers/paper32_strong_cp_de/paper_draft.tex`. |
 | `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Stakeholder.ipynb` | Phase 6c Wave 2: Why the Standard Model can't make the universe's matter — Stakeholder — **The question:** Could the Standard Model alone explain why the universe contains more matter than antimatter? |
 | `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` | Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall — Technical Notebook — Companion to `papers/paper33_ewbg_chirality_wall/paper_draft.tex`. |

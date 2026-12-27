@@ -19,9 +19,9 @@ Phase 6c shifts the strategy: each wave constructs a *bridge* to a famous open p
 
 ### 1. Strong-CP / Cosmological-Constant Bridge (Wave 1)
 
-**What:** Zhitnitsky's no-free-parameters $\rho_{DE} \sim \Lambda_{QCD}^6 / M_P^2$ formula evaluated at PDG values gives $6.7 \times 10^{-9}$ eV⁴, $\sim 240\times$ the observed value. The project's correctness-push theorem `combined_zhitnitsky_qtheory_exceeds_observation` proves a structural one-mechanism inconsistency.
+**What:** the self-consistent form of the QCD topological density, $\rho_{DE}=c_H^2(8\pi/3)\Lambda_{QCD}^6/M_P^2$, with proved bounds on the coefficient $c_H$ that observation requires.
 
-**Why it matters strategically:** This is the broadest bridge — it ties two of physics's most stubborn fine-tuning puzzles to a single underlying mechanism (the QCD topological vacuum, already constrained by Pendlebury 2015 EDM data). The honest scope: the $\sim 240\times$ ratio is within Zhitnitsky's claimed precision but is not a tight match; cosmology can adjudicate via $w(z)$ measurements.
+**Why it matters strategically:** It turns the proposal into a definite target. A calculation of $c_H$ can be compared with the range $0.021$ to $0.022$ at $\Lambda_{QCD}=0.1$ GeV. The proposal itself is an assumption of the formalization.
 
 **Audience:** Cosmologists (DESI, Euclid, Roman teams), strong-CP / axion community, dark-energy modelers. The $w(z)$ adjudication is a near-term observational deliverable.
 
@@ -61,7 +61,7 @@ Phase 6c shifts the strategy: each wave constructs a *bridge* to a famous open p
 
 | Bridge | Phase 6a Status | Phase 6c Status | Next Step |
 |--------|----------------|----------------|-----------|
-| **Strong-CP / DE** | Z16 anomaly + framing-anomaly $c_- = 24$ formalized | Zhitnitsky $\rho_{DE}$ encoded; one-mechanism falsifier active | DESI DR3+ $w(z)$ adjudication |
+| **Strong-CP / DE** | Z16 anomaly + framing-anomaly $c_- = 24$ formalized | Topological density and the required $c_H$ range proved | DESI DR3+ $w(z)$ adjudication |
 | **Equivalence Principle** | Vestigial gravity infrastructure (W7) shipped | 6×3 classification matrix; STEP discriminator active | STEP / SR-POEM mission updates |
 | **Hayden-Preskill QEC** | W3 horizon MTC substrate shipped | Code-distance / scrambling biconditional active | AdS/CFT spectrum identification (deferred) |
 | **RT vs Kaul-Majumdar** | W3 Kaul-Majumdar derivation shipped | Knife-edge structural inconsistency formalized | Bulk minimal-surface construction (deferred) |
@@ -98,7 +98,7 @@ Phase 6c shifts the strategy: each wave constructs a *bridge* to a famous open p
 
 ## Experimental / Observational Engagement Priorities
 
-1. **DESI / Euclid teams (Wave 1).** $w(z)$ measurements at high redshift can adjudicate Zhitnitsky-only vs combined-DE-mechanism scenarios. The project's correctness-push proof rules out the both-active scenario; observational confirmation either supports or falsifies the bridge.
+1. **Lattice QCD groups and DESI / Euclid teams (Wave 1).** A lattice calculation of $c_H$ tests the size of the topological density. Measurements of $w(z)$ test its proportionality to $H$.
 
 2. **STEP / SR-POEM mission teams (Wave 3).** STEP-class $\eta \sim 10^{-18}$ projection now has a specific theoretical target: vestigial-relics signature. A null result at sub-$10^{-19}$ excludes vestigial gravity within the substrate.
 

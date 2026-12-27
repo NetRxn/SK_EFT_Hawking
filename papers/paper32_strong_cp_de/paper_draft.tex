@@ -23,36 +23,21 @@ and the cosmological-constant scale}
 \date{\today}
 
 \begin{abstract}
-We formalize, in the Lean 4 proof assistant, a structural bridge between
-two long-standing puzzles of the Standard Model: the smallness of the
-QCD topological angle $|\theta| \lesssim 10^{-9}$ implied by neutron
-electric-dipole-moment experiments~\cite{Pendlebury2015}, and the
-observed cosmological-constant energy density
-$\rhoDE \approx 2.8\times 10^{-11}\,\mathrm{eV}^4$
-~\cite{Planck2018,DESI2024}. The bridge is the recent topological
-dark-energy proposal of Van Waerbeke and
-Zhitnitsky~\cite{VanWaerbeke2025}, in which the cosmological-constant
-scale is sourced by the QCD topological vacuum and its predicted value,
-$\rhoDE \sim \Lqcd^6 / \MP^2$, contains \emph{no free parameters}. At
-the Particle-Data-Group QCD scale $\Lqcd = 0.1\,\mathrm{GeV}$ and
-Planck mass $\MP = 1.22 \times 10^{19}\,\mathrm{GeV}$, the prediction
-is $\rhoDE \approx 6.7 \times 10^{-9}\,\mathrm{eV}^4$, sitting within
-roughly $240\times$ of the observed value, well within the
-three-orders-of-magnitude window quoted by the Zhitnitsky proposal,
-and approximately $120$ orders of magnitude below the Planck-natural
-estimate $\MP^4 \approx 10^{112}\,\mathrm{eV}^4$. We encode the
-$\theta$-vacuum as a Lean structure carrying the experimental neutron-EDM
-constraint as a load-bearing invariant, prove that the
-naturally-$O(1)$ value $\theta = 1$ violates this invariant by nine orders
-of magnitude, and derive a structural inconsistency theorem stating that
-\emph{both} the Zhitnitsky topological mechanism \emph{and} a residual
-Klinkhamer--Volovik q-theory contribution~\cite{KlinkhamerVolovik2010}
-cannot be simultaneously active without strictly exceeding the
-Zhitnitsky-alone prediction (which already sits within roughly $240\times$
-of observation, far above the observational uncertainty band). The
-formalization carries zero
-\texttt{sorry} statements and introduces no new axioms beyond the Lean
-kernel's three.
+We formalize two quantities that depend on the topological vacuum of QCD
+in the Lean 4 proof assistant. The first is the vacuum angle, which
+neutron electric-dipole-moment experiments bound to
+$|\theta|\lesssim10^{-9}$~\cite{Pendlebury2015}. The second is the
+vacuum energy density $c_H\Lqcd^3H$ proposed by Van Waerbeke and
+Zhitnitsky~\cite{VanWaerbeke2025}. For that density we prove that the flat
+Friedmann equation fixes a self-consistent de~Sitter solution,
+$\rhoDE=c_H^2\,(8\pi/3)\,\Lqcd^6/\MP^2$. The dimensionless coefficient
+$c_H$ has not been computed, so the QCD scale alone does not predict the
+density. At $\Lqcd=0.1\,\mathrm{GeV}$ the quark-mass factor
+$c_H\approx0.05$ suggested by the authors gives between five and six times
+the density inferred from Planck data~\cite{Planck2018}, and agreement
+requires $0.021<c_H<0.022$. This range is a target for a calculation of
+$c_H$. The formalization contains no \texttt{sorry} and adds no axioms to
+the Lean kernel's three.
 \end{abstract}
 
 \maketitle
@@ -70,23 +55,18 @@ density is $\sim 120$ orders of magnitude below the Planck-natural
 estimate. Either fine-tuning is, on its own, the most severe known in
 the Standard Model.
 
-A recent line of work argues that the two puzzles are not
-independent. Klinkhamer and Volovik~\cite{KlinkhamerVolovik2010}
-proposed a q-theory equilibrium-relaxation mechanism in which the
-cosmological-constant scale is dynamically driven to the QCD scale.
-Van Waerbeke and Zhitnitsky~\cite{VanWaerbeke2025} sharpened this
-picture into a parameter-free prediction
+Two lines of work relate the vacuum energy to the QCD scale. Klinkhamer
+and Volovik~\cite{KlinkhamerVolovik2010} study the relaxation of the
+vacuum energy to a small value in q-theory. Van Waerbeke and
+Zhitnitsky~\cite{VanWaerbeke2025} propose that the topological sectors of
+QCD contribute a density linear in the expansion rate,
 \begin{equation}
-  \rhoDE \;\sim\; \frac{\Lqcd^6}{\MP^2}
-  \;\simeq\; 6.7 \times 10^{-9}\,\mathrm{eV}^4,
+  \rhoDE = c_H\,\Lqcd^3 H .
   \label{eq:zhitnitsky}
 \end{equation}
-which sits within roughly $240\times$ of the observed
-$\rhoDE \approx (2.3\,\mathrm{meV})^4 \approx 2.8 \times 10^{-11}\,\mathrm{eV}^4$
-from Planck~\cite{Planck2018} and DESI~\cite{DESI2024}, a striking
-match given that no parameters are tuned. Both proposals identify QCD topological structure as the
-common origin: the $\theta$-vacuum that suppresses the neutron EDM also
-generates the cosmological constant.
+The dimensionless coefficient $c_H$ is expected to contain a factor of
+about $m_q/\Lqcd\approx0.05$. Its value has not been computed. The
+estimate does not depend on $\theta$.
 
 This paper presents a Lean~4 formalization of the structural content of
 that bridge. We do \emph{not} re-derive Eq.~\eqref{eq:zhitnitsky} from
@@ -96,11 +76,9 @@ experimental neutron-EDM bound, the Standard-Model anomaly-cancellation
 spectrum, and the modular-invariance constraint on the gravitational
 framing anomaly. The result is a small but precise theorem set: a
 $\theta$-vacuum data type with the EDM bound built into its
-structural invariants, a numerical anchor pinning the Zhitnitsky
-prediction at the Particle-Data-Group QCD scale, and a structural
-inconsistency proof that forces the project to commit to one
-dark-energy mechanism rather than allowing both to be simultaneously
-active.
+structural invariants, the self-consistent de~Sitter solution of
+Eq.~\eqref{eq:zhitnitsky}, and bounds on the coefficient that the observed
+density requires.
 
 \section{The $\theta$-vacuum with the EDM constraint}
 \label{sec:theta}
@@ -129,63 +107,49 @@ strong-CP problem itself: it formally rules out the
 quantum-field-theoretic null hypothesis that $\theta$ is
 $\mathcal{O}(1)$.
 
-\section{Zhitnitsky topological dark-energy prediction}
+\section{Topological vacuum energy}
 \label{sec:zhitnitsky}
 
-The Zhitnitsky prediction~\eqref{eq:zhitnitsky}, in $\mathrm{eV}^4$
-units with $\Lqcd^6$ in $\mathrm{GeV}^6$, becomes
+Suppose the density~\eqref{eq:zhitnitsky} is the only energy in a flat
+universe, so that $H^2=(8\pi G/3)\rhoDE$ with $G=\MP^{-2}$. For $H\neq0$
+these two equations have one solution,
 \begin{equation}
-  \rhoDE \;\approx\; 6.71 \times 10^{-3}\;\Lqcd^6
-  \quad
-  \bigl(\mathrm{eV}^4 / \mathrm{GeV}^6\bigr),
+  H = c_H\,\frac{8\pi}{3}\frac{\Lqcd^3}{\MP^2},
+  \qquad
+  \rhoDE = c_H^2\,\frac{8\pi}{3}\frac{\Lqcd^6}{\MP^2}.
+  \label{eq:selfconsistent}
 \end{equation}
-where the prefactor absorbs the conversion $10^{54}\,(\mathrm{eV}/\mathrm{GeV})^6
-\div \MP^2 \approx 10^{54} / (1.49 \times 10^{56}\,\mathrm{eV}^2)$.
-At $\Lqcd = 0.1\,\mathrm{GeV}$ this gives
-$\rhoDE \approx 6.71 \times 10^{-9}\,\mathrm{eV}^4$. The observed value
-from joint Planck--DESI cosmological-constraint analyses is
-$\rhoDE \approx 2.8 \times 10^{-11}\,\mathrm{eV}^4$, so the prediction
-is within a factor $240\times$, well inside the three-orders-of-magnitude
-window quoted by the Zhitnitsky proposal as the precision of an estimate
-that contains no tuneable parameters.
+The theorem \verb|deSitter_selfconsistent_iff| proves the equivalence.
+Eq.~\eqref{eq:selfconsistent} is Eq.~(2) of Ref.~\cite{VanWaerbeke2025}.
 
-The formalization carries this result as a numerical anchor theorem
-\verb|zhitnitsky_DE_at_lambda_qcd_within_3_orders|, asserting
-$\rhoDE^{\mathrm{pred}}(\Lqcd = 0.1\,\mathrm{GeV}) < 10^{-7}\,\mathrm{eV}^4$
-at the Particle-Data-Group reference scale; this is a falsifiable
-\verb|norm_num|-backed inequality bounding the prediction itself
-above the observed scale by no more than four orders of magnitude
-(the realised value $6.71 \times 10^{-9}\,\mathrm{eV}^4$ sits two
-orders below the asserted upper bound). A
-companion theorem
-\verb|zhitnitsky_DE_far_below_planck| confirms that the prediction
-sits approximately $120$ orders of magnitude below the Planck-natural
-estimate $\MP^4 \approx 10^{112}\,\mathrm{eV}^4$, recovering the
-hierarchy-suppression scale that motivates the proposal.
-
-Figure~\ref{fig:zhit} visualizes the prediction across
-$\Lqcd \in [1\,\mathrm{MeV}, 1\,\mathrm{GeV}]$ alongside the observed
-$\rhoDE$ band and the cosmological-constant-problem hierarchy.
+We compare it with observation at $\Lqcd=0.1\,\mathrm{GeV}$ and
+$\MP=1.22\times10^{19}\,\mathrm{GeV}$. The Hubble constant and vacuum
+fraction of the Planck 2018 $\Lambda$CDM fit~\cite{Planck2018} give
+$\rhoDE\approx2.55\times10^{-11}\,\mathrm{eV}^4$. Three results follow.
+\begin{itemize}
+\item The bare scale $\Lqcd^6/\MP^2$, without its prefactor, is
+  $6.7\times10^{-9}\,\mathrm{eV}^4$. It lies between $260$ and $270$ times
+  the observed density (\verb|zhitnitskyDE_ratio_observed|).
+\item The value $c_H=0.05$ gives between five and six times the observed
+  density (\verb|topologicalDE_at_quark_mass_suppression|).
+\item Agreement with observation requires $0.021<c_H<0.022$
+  (\verb|coefficient_of_observed|).
+\end{itemize}
+The density varies as the sixth power of $\Lqcd$ and the square of $c_H$.
+A change in the adopted QCD scale therefore changes the required
+coefficient as $\Lqcd^{-3}$. The comparison becomes a test only when
+$c_H$ is calculated in a stated scheme for $\Lqcd$.
+Figure~\ref{fig:zhit} shows both dependences.
 
 \begin{figure*}[ht]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/fig_zhitnitsky_de_theta_scan.png}
-  \caption{
-    \emph{Zhitnitsky topological-dark-energy prediction vs.\ observed
-    $\rhoDE$.} Left: log--log scan of
-    $\rhoDE = \Lqcd^6/\MP^2$ across
-    $\Lqcd \in [1\,\mathrm{MeV}, 1\,\mathrm{GeV}]$, with the observed
-    band $(2.3\,\mathrm{meV})^4 \approx 2.8 \times 10^{-11}\,\mathrm{eV}^4$
-    highlighted in amber. The Particle-Data-Group reference
-    $\Lqcd \approx 100\,\mathrm{MeV}$ shows the prediction within
-    $240\times$ of observation (well inside the three-orders-of-magnitude
-    window claimed by the no-free-parameter estimate). Right: the
-    cosmological-constant hierarchy (Planck-natural
-    $\MP^4 \approx 10^{112}\,\mathrm{eV}^4$ vs.\ Zhitnitsky
-    $\sim 7\times 10^{-9}\,\mathrm{eV}^4$ vs.\ observed
-    $\sim 3\times 10^{-11}\,\mathrm{eV}^4$) demonstrates the
-    $\sim 120$-order suppression realized by the QCD-topological mechanism.
-  }
+  \caption{Topological vacuum density of Eq.~\eqref{eq:selfconsistent}.
+    Left: the density against $\Lqcd$ for $c_H=1$ (dashed), $0.05$ (solid)
+    and $0.021$ (dotted). The horizontal line is the observed density.
+    Right: the ratio to the observed density against $c_H$ at
+    $\Lqcd=100\,\mathrm{MeV}$. The markers show $c_H=0.05$ and the value
+    that matches observation.}
   \label{fig:zhit}
 \end{figure*}
 
@@ -197,8 +161,9 @@ through the strong-CP $\theta$-bound to the cosmological-constant scale
 ships as a three-conjunct predicate
 \verb|IsAnomalyMatchingCompatible| asserting (a) the SM anomaly content
 matches modulo $16$ in the presence of right-handed neutrinos, (b) the
-neutron-EDM bound on $\theta$ is satisfied, and (c) the Zhitnitsky
-prediction lies within the three-orders-of-magnitude observation window.
+neutron-EDM bound on $\theta$ is satisfied, and (c) the bare topological
+scale is below $10^{-7}\,\mathrm{eV}^4$. The three conditions are
+independent of one another.
 A witness ships at the Particle-Data-Group QCD scale
 $\Lqcd = 0.1\,\mathrm{GeV}$ with the CP-symmetric vacuum $\theta = 0$;
 the proof of pillar (a) invokes the Standard-Model anomaly-content
@@ -213,29 +178,17 @@ content $c_- = 24$, and the proof of this auxiliary theorem invokes the
 project's framing-anomaly constraint at the relevant integer point
 rather than restating it.
 
-\section{One-mechanism inconsistency}
+\section{Adding a q-theory density}
 \label{sec:correctness_push}
 
-The structural punch line of the formalization is a falsification:
-\emph{both the Zhitnitsky topological mechanism and a residual
-Klinkhamer--Volovik q-theory contribution cannot be simultaneously
-active.}
-
-Concretely, the theorem
-\verb|combined_zhitnitsky_qtheory_exceeds_observation| shows that
-\emph{any} positive q-theory contribution $\rho_{q} > 0$ added to the
-Zhitnitsky prediction at the Particle-Data-Group QCD scale strictly
-exceeds the Zhitnitsky-alone saturation point (which itself
-already lies within ~240$\times$ of observation). The structural
-inconsistency is encoded as a tracked-hypothesis predicate
-\verb|H_BothActiveGivesInconsistency|, a load-bearing
-\texttt{Prop} that downstream theorems can consume; positivity of
-$\rho_{q}$ is genuinely required in the proof, so the predicate is
-not vacuous. The
-implication for theory selection is direct: the project must commit to
-one dark-energy mechanism, and the Zhitnitsky topological proposal is
-preferred on parameter-economy grounds (it predicts the order of
-magnitude with no tuneable inputs).
+A q-theory density could add to the topological one. The theorem
+\verb|combined_zhitnitsky_qtheory_exceeds_observation| states that the bare
+topological scale plus any positive density exceeds the bare scale. The
+bare scale is already above the observed density, so without cancellation
+the sum exceeds it further. This does not exclude the two mechanisms from
+acting together. For $c_H<0.021$ the topological density alone falls short
+of observation at $\Lqcd=0.1\,\mathrm{GeV}$ and leaves room for a positive
+second term.
 
 \section{Formalization summary}
 \label{sec:formalization}
@@ -246,8 +199,7 @@ substantive theorems, zero \texttt{sorry} statements, and zero new
 axioms beyond the Lean~4 kernel's standard
 \texttt{propext, Classical.choice, Quot.sound}. A Python mirror in
 \texttt{src/strong\_cp\_de/} provides numerical evaluation of the
-Zhitnitsky prediction across $\Lqcd$, the combined-mechanism
-falsifier, and a \strongCpDeTests{}-case \texttt{pytest} suite cross-checking the
+topological density across $\Lqcd$ and $c_H$, and a \strongCpDeTests{}-case \texttt{pytest} suite cross-checking the
 Lean theorems against numerical agreement. The full source, including
 this paper's figure-generation code, is available at the project
 repository.
@@ -255,20 +207,13 @@ repository.
 \section{Conclusion}
 \label{sec:conclusion}
 
-Treating the strong-CP problem and the cosmological-constant problem
-as a structurally connected bridge (rather than two independent
-fine-tunings) yields a falsifiable formal account that pins down
-two precise consequences. First, the naturally-$O(1)$ value $\theta = 1$
-is structurally excluded by the experimental neutron-EDM bound. Second,
-the Klinkhamer--Volovik q-theory mechanism and the Van
-Waerbeke--Zhitnitsky topological mechanism cannot both be active
-without exceeding the observed dark-energy density. The
-no-free-parameter Zhitnitsky prediction $\Lqcd^6/\MP^2$ matches the
-observed value within three orders of magnitude at the
-Particle-Data-Group QCD scale. Whether this match is coincidence or
-signal is, of course, a question that requires further work; the
-formalization presented here clarifies what would be needed to falsify
-the bridge.
+The neutron-EDM bound excludes the value $\theta=1$ by nine orders of
+magnitude. The topological vacuum energy of QCD has a self-consistent
+de~Sitter solution, and its density is known up to the square of one
+coefficient. With the suggested quark-mass factor the density is five to
+six times the observed one at $\Lqcd=0.1\,\mathrm{GeV}$. A calculation of
+$c_H$ that excluded the range $0.021$ to $0.022$ at that scale would show
+that this vacuum energy alone does not account for the observed density.
 
 \begin{thebibliography}{99}
 
@@ -292,11 +237,6 @@ arXiv:1509.04411.
 N.~Aghanim \textit{et al.\/} (Planck Collaboration),
 \emph{Planck 2018 results.\ VI.\ Cosmological parameters},
 A\&A \textbf{641}, A6 (2020).
-
-\bibitem{DESI2024}
-A.~G.~Adame \textit{et al.\/} (DESI Collaboration),
-\emph{DESI 2024 VI: cosmological constraints from the measurements
-of baryon acoustic oscillations}, JCAP \textbf{02}, 021 (2025).
 
 \end{thebibliography}
 

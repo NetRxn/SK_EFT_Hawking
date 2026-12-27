@@ -48,7 +48,7 @@ The 32 existing drafts in `papers/paperN_*/`. For each: title, status before str
 | `paper26_bh_entropy` (Phase 6a W3) | BH entropy from MTC counting | Annals | **D3 §7** (Bekenstein-Hawking + Kaul-Majumdar) + **F §6** | Lift-section |
 | `paper27_bh_thermodynamics_four_laws` (Phase 6a W5) | BCH four laws by regime | PRD (submission-ready) | **L3** (PRL splash, ships first wave with L1) + **D3 §8** (BCH four laws + regime partition full content) + **F §6** | Lift-letter |
 | `paper29_bbn_unified` (Phase 6b W1) | BBN classification | (draft) | **D5 §4** (BBN classification of Phase 5x DM candidates) + **F §8** | Lift-section |
-| `paper32_strong_cp_de` (Phase 6c W1) | Strong-CP + topological DE | (draft) | **D5 §5** (Zhitnitsky topological-DE absorption + combined-mechanism falsifier) + **F §8, §10** | Lift-section |
+| `paper32_strong_cp_de` (Phase 6c W1) | Strong-CP + topological DE | (draft) | **D5 §5** (QCD topological density and its coefficient) + **F §8, §10** | Lift-section |
 | `paper33_ewbg_chirality_wall` (Phase 6c W2) | EW baryogenesis ↔ chirality wall (doubly forbidden) | PRL | **D3 §13.5** (EWBG-doubly-forbidden bridge: chirality-wall × crossover, extending §13 EWPT) + **F §6, §10** | Lift-section |
 | `paper34_equivalence_principle` (Phase 6c W3) | Equivalence-principle classification | (draft) | **D5 §6** (EP-violation matrix; vestigial-only verdict) + **F §8** | Lift-section |
 | `paper35_qec_holography` (Phase 6c W4) | QEC-Holography bridge | (draft) | **D4 §7** (QEC + scrambling on horizon-MTC) + **D3 §9** (cross-bridge to BH entropy) + **F §6, §7** | Lift-section (split) |

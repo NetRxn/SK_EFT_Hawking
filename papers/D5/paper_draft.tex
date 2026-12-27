@@ -548,33 +548,39 @@ conditional on thermalization at $T_{\rm BBN} \approx
 \label{sec:paper32}
 \label{sec:d5-paper32_strong_cp_de}
 
-This section consolidates the paper~32 strong-CP / topological-DE deep
-paper (Phase~6c W1) into D5. It formalises, via the
-Van Waerbeke--Zhitnitsky~\cite{VanWaerbeke2025} topological-DE mechanism, a structural bridge
-between two long-standing Standard-Model puzzles: the smallness of the
-QCD topological angle $|\theta| \lesssim 10^{-9}$ (Pendlebury~2015
-neutron EDM) and the observed cosmological-constant energy density
-$\rho_{\rm DE} \approx 2.8 \times 10^{-11}\,\text{eV}^4$
-(Planck~2018 + DESI~2024). The bridge ships in
-\texttt{StrongCPTopologicalDE.lean} as $8$ substantive theorems
+This section consolidates paper~32 into D5. It formalises two quantities
+that depend on the topological vacuum of QCD. One is the vacuum angle,
+which the neutron electric dipole moment bounds to
+$|\theta|\lesssim10^{-9}$ (Pendlebury~2015). The other is the vacuum
+density $c_H\Lambda_{\rm QCD}^3H$ proposed by Van Waerbeke and
+Zhitnitsky~\cite{VanWaerbeke2025}. The module
+\texttt{StrongCPTopologicalDE.lean} contains the theorems
 (macro $\strongCpDeThms{}$).
 
-\subsection{Zhitnitsky topological-DE prediction (no free parameters)}
+\subsection{Topological vacuum energy and its coefficient}
 \label{subsec:zhitnitsky}
 
-The mechanism predicts $\rho_{\rm DE} \sim \Lambda_{\rm QCD}^6 / M_P^2$
-with no tunable parameters. At the PDG QCD scale
-$\Lambda_{\rm QCD} = \SI{0.1}{\giga\electronvolt}$ and Planck mass
-$M_P = 1.22 \times 10^{19}\,\text{GeV}$, the prediction is
-$\rho_{\rm DE} \approx 6.7 \times 10^{-9}\,\text{eV}^4$, sitting within
-${\sim}240\times$ of the observed value (well within the
-three-orders-of-magnitude window quoted in the Zhitnitsky proposal),
-and approximately $120$ orders of magnitude below the Planck-natural
-estimate $M_P^4 \approx 10^{112}\,\text{eV}^4$. The 120-order
-suppression is the substantive structural payoff. The Lean formula
-\texttt{zhitnitskyDE\_eV4} encodes the prediction, and
-\texttt{zhitnitsky\_DE\_far\_below\_planck} bounds it strictly below
-$10^{-8}\,\text{eV}^4$ via \texttt{norm\_num}.
+If this density is the only energy in a flat universe, the Friedmann
+equation has one solution with $H\neq0$
+(\texttt{deSitter\_selfconsistent\_iff}),
+\begin{equation}
+ \rho_{\rm DE}=c_H^2\,\frac{8\pi}{3}\,
+ \frac{\Lambda_{\rm QCD}^6}{M_P^2}.
+ \label{eq:d5-topological-density}
+\end{equation}
+This is Eq.~(2) of Ref.~\cite{VanWaerbeke2025}. The authors expect the
+coefficient $c_H$ to contain a factor of about
+$m_q/\Lambda_{\rm QCD}\approx0.05$ and do not compute it. The QCD scale
+alone therefore does not predict the density.
+
+The Planck~2018 fit~\cite{Planck2018} gives an observed density of
+$2.55\times10^{-11}\,\text{eV}^4$. At $\Lambda_{\rm QCD}=0.1$~GeV the bare
+scale $\Lambda_{\rm QCD}^6/M_P^2$ is between $260$ and $270$ times this
+value (\texttt{zhitnitskyDE\_ratio\_observed}). With $c_H=0.05$ the
+density is between five and six times the observed one
+(\texttt{topologicalDE\_at\_quark\_mass\_suppression}). Agreement requires
+$0.021<c_H<0.022$ (\texttt{coefficient\_of\_observed}), which is a target
+for a calculation of $c_H$ (Fig.~\ref{fig:zhitnitsky-lambda-qcd-scan}).
 
 \subsection{$\theta$-vacuum invariant + naturally-$\mathcal{O}(1)$ violation}
 \label{subsec:theta-vacuum-load-bearing-invariant}
@@ -594,13 +600,13 @@ SN1987A axion bound below the Planck-DM cosmological window).
 
 The Zhitnitsky topological estimate and a $q$-theory vacuum energy are
 separate candidate contributions to $\rho_{\rm DE}$. At
-$\Lambda_{\rm QCD}=0.1$~GeV the topological estimate is already about
-$240$ times the observed value quoted in Sec.~\ref{subsec:zhitnitsky}.
-Any positive contribution that adds to it without cancellation makes the excess larger. The Lean theorem
+$\Lambda_{\rm QCD}=0.1$~GeV the bare topological scale is already above
+the observed value (Sec.~\ref{subsec:zhitnitsky}). Any positive
+contribution that adds to it without cancellation makes the excess larger. The Lean theorem
 \texttt{combined\_zhitnitsky\_qtheory\_exceeds\_observation} proves this
 additive step for a positive $q$-theory term. Its threshold, in the
-predicate \texttt{H\_BothActiveGivesInconsistency}, is the topological
-estimate itself and not the observed density. The theorem does not
+predicate \texttt{H\_BothActiveGivesInconsistency}, is the bare scale
+itself and not the observed density. The theorem does not
 determine the size of the $q$-theory term.
 
 \subsection{Substrate-silent on $\bar\theta$ (cross-bridge to paper~43)}
@@ -617,25 +623,18 @@ CDVW + Abel-2020 PSI neutron-EDM bound (sensitivity factor
 ${\sim}10^{11}$ above $\bar\theta < 10^{-9}$). The substantive D5
 implication: the substrate program admits Zhitnitsky topological-DE as
 a CC-channel mechanism that does \emph{not} require fine-tuning of
-$\bar\theta$; the prediction is parameter-free given $\Lambda_{\rm QCD}$
-and $M_P$.
+$\bar\theta$. Its density depends on $\Lambda_{\rm QCD}$, $M_P$ and the
+coefficient $c_H$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_zhitnitsky_de_theta_scan.png}
 \caption{\label{fig:zhitnitsky-lambda-qcd-scan}
-Zhitnitsky topological-DE prediction across $\Lambda_{\rm QCD}$ with no
-free parameters. \emph{Left:} predicted $\rho_{\rm DE}(\Lambda_{\rm QCD})
-= \Lambda_{\rm QCD}^6 / M_P^2$ on log-log scale, $\Lambda_{\rm QCD} \in
-[1\text{ MeV},\,1\text{ GeV}]$. The amber band marks the observed
-$\rho_{\rm DE,obs} \simeq 2.8 \times 10^{-11}\,\text{eV}^4$ (Planck~2018);
-the vertical dotted line marks the PDG value
-$\Lambda_{\rm QCD} \approx 100\,\text{MeV}$. \emph{Right:} bar chart
-of the cosmological-constant-problem suppression: the Zhitnitsky-predicted
-$\rho_{\rm DE}$ at PDG $\Lambda_{\rm QCD}$ sits $\sim 120$ orders of
-magnitude below the Planck-natural $M_P^4$ estimate, with the observed
-$(2.3\,\text{meV})^4$ value sitting close to the prediction (within
-$\sim 2$ orders without free parameters). Lifted from paper32.}
+Topological vacuum density, Eq.~\eqref{eq:d5-topological-density}. Left:
+against $\Lambda_{\rm QCD}$ for $c_H=1$ (dashed), $0.05$ (solid) and
+$0.021$ (dotted), with the observed density as a horizontal line. Right:
+the ratio to the observed density against $c_H$ at
+$\Lambda_{\rm QCD}=100$~MeV.}
 \end{figure}
 
 %% ─── End lift from paper32_strong_cp_de ───

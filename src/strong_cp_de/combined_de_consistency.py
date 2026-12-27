@@ -1,4 +1,4 @@
-"""Combined Zhitnitsky + q-theory DE consistency check — Phase 6c Wave 1.
+"""A positive q-theory density added to the bare QCD topological scale.
 
 Mirrors `lean/SKEFTHawking/StrongCPTopologicalDE.lean` §4.
 

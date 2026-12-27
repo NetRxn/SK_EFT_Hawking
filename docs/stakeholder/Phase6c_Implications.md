@@ -13,7 +13,7 @@
 
 Phase 6c took the project's emergent-gravity / dark-sector machinery and built four independent bridges to longstanding open problems in foundational physics. Each wave is a self-contained Lean module + Python mirror + paper, with figures and tests; each ships zero `sorry` statements and zero new axioms; each landed clean through claims-reviewer and adversarial-reviewer in a single submission cycle.
 
-1. **Strong-CP / Topological Dark Energy bridge (Wave 1).** Formalizes the Van Waerbeke–Zhitnitsky 2025 proposal that the QCD topological vacuum naturally generates the observed cosmological-constant scale via $\rho_{DE} \sim \Lambda_{QCD}^6 / M_P^2$. At PDG values this gives $6.7 \times 10^{-9}$ eV⁴, within $\sim 240\times$ of the observed $2.8 \times 10^{-11}$ eV⁴ — a no-free-parameters match within the claimed three orders of magnitude. The project's Lean theorem `combined_zhitnitsky_qtheory_exceeds_observation` proves a structural one-mechanism inconsistency: Zhitnitsky and Klinkhamer–Volovik q-theory cannot simultaneously be active.
+1. **Topological dark energy from QCD (Wave 1).** Formalizes the Van Waerbeke–Zhitnitsky 2025 proposal that the QCD topological vacuum has an energy density $c_H\Lambda_{QCD}^3H$. Its self-consistent de Sitter value is $\rho_{DE}=c_H^2(8\pi/3)\Lambda_{QCD}^6/M_P^2$. The coefficient $c_H$ has not been calculated. At $\Lambda_{QCD}=0.1$ GeV the suggested value $c_H\approx0.05$ gives five to six times the observed density, and a match requires $0.021<c_H<0.022$.
 
 2. **Equivalence-Principle classification (Wave 3).** Classifies six Phase-5x dark-matter mechanisms by which level of the equivalence principle they violate. Two violate the weak EP ($\eta = 1$ for full vestigial phase, $\eta \sim 10^{-18}$ for vestigial relics); the other four (FangGu torsion, fracton subdiffusion, SFDM Thomas-Fermi, hidden-sector ℤ₁₆) satisfy all three EP levels. Conclusion: in this substrate, EP violation is *vestigial-only*, making STEP-class precision tests a unique discriminator.
 
@@ -27,11 +27,11 @@ Phase 6c took the project's emergent-gravity / dark-sector machinery and built f
 
 ### What we found
 
-Two of physics's most stubborn fine-tuning puzzles — the strong-CP $|\theta| \lesssim 10^{-9}$ bound and the cosmological-constant $\sim 10^{-120}$ hierarchy — may be a single phenomenon. Van Waerbeke and Zhitnitsky (arXiv:2506.14182) propose $\rho_{DE} \sim \Lambda_{QCD}^6 / M_P^2$, which at PDG $\Lambda_{QCD} = 0.1$ GeV gives $\rho_{DE} \approx 6.7 \times 10^{-9}$ eV⁴. Observed: $2.8 \times 10^{-11}$ eV⁴. Ratio: $\sim 240\times$. No fitted parameter.
+Van Waerbeke and Zhitnitsky (arXiv:2506.14182) propose a dark energy produced by the topological sectors of QCD. Its density is $\rho_{DE}=c_H^2(8\pi/3)\Lambda_{QCD}^6/M_P^2$, where the coefficient $c_H$ is unknown. The estimate does not depend on $\theta$, so it does not explain the small strong-CP angle.
 
 The project encodes the QCD $\theta$-vacuum with the Pendlebury 2015 EDM bound as a structural invariant — any Lean construction at $\theta = 1$ raises a contradiction, mirroring the falsification at $\sim 9$ orders above bound.
 
-The cross-mechanism inconsistency theorem `combined_zhitnitsky_qtheory_exceeds_observation` proves: if both Zhitnitsky's mechanism and a residual Klinkhamer-Volovik q-theory contribution operate, the combined dark energy strictly exceeds Zhitnitsky-alone at PDG scale, which already lies $\sim 240\times$ above observation. This is a falsifiable forced choice between two dark-energy mechanisms.
+The theorem `combined_zhitnitsky_qtheory_exceeds_observation` proves that the bare scale $\Lambda_{QCD}^6/M_P^2$ plus any positive density exceeds the bare scale. It does not exclude the topological and q-theory mechanisms from acting together.
 
 **Lean verification:** 8 theorems in `StrongCPTopologicalDE.lean` (zero sorry, zero new axioms). Cross-bridges to `Z16AnomalyComputation.sm_anomaly_with_nu_R` (right-handed-neutrino anomaly cancellation pillar) and `ModularInvarianceConstraint.framing_anomaly_constraint 24` (SM chiral central charge consistency).
 
@@ -116,7 +116,7 @@ The result: the project's framework now has direct numerical / structural contac
 ## Outstanding Phase 6c Items
 
 - **Wave 2 (EWBaryogenesisChiralityWall).** Pre-pipeline scoping has occurred; not yet shipped. Will tie the project's chirality-wall infrastructure (Phase 5a) to electroweak-baryogenesis bounds.
-- **Open question on dark energy.** The Zhitnitsky bridge's $\sim 240\times$ ratio is *not* a tight match. Resolution is gated on observational improvements ($w(z)$ dynamics from DESI DR3+, Euclid) that can distinguish Zhitnitsky-only from one-parameter-fit alternatives.
+- **Open question on dark energy.** The coefficient $c_H$ of the topological density. A calculation outside $0.021$ to $0.022$ at $\Lambda_{QCD}=0.1$ GeV would show that this vacuum energy alone does not account for the observed density.
 - **AdS/CFT spectrum identification (W4 deferred).** A concrete identification of the horizon MTC with a specific holographic CFT would tighten the Hayden-Preskill picture significantly. Tracked for future work.
 - **Bulk minimal-surface and modular-Hamiltonian derivations (W5 deferred).** Constructive completion of $H_{RT}$ and $H_{CH}$ would convert the tracked Props into derived theorems.
 
@@ -140,7 +140,7 @@ The result: the project's framework now has direct numerical / structural contac
 
 Phase 6c's waves were chosen *not* to extend the project's internal machinery but to *export* it. The emergent-gravity framework was already a complete theoretical apparatus; what it needed was external falsifiability surface. Each wave produces a falsifier the broader physics community can act on:
 
-- **Wave 1** says: if both Zhitnitsky DE and KV q-theory operate, the combined density exceeds observation. Cosmology pinpoints this within DESI DR3+.
+- **Wave 1** gives the range of $c_H$ that the observed density requires.
 - **Wave 3** says: any MICROSCOPE-to-STEP $\eta$ detection signals vestigial physics. STEP-class missions act on it.
 - **Wave 4** says: black-hole horizons must be non-abelian-MTC-like for information recovery. Quantum-gravity model-builders inherit this.
 - **Wave 5** says: classical RT must be augmented with the microscopic log correction. Holographic-entropy practitioners act on it.
