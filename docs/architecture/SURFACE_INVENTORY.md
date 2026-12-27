@@ -93,7 +93,7 @@ checks read. See `validate._CANONICAL_ORDER`.
 | 48 | `review_verify_is_one_command` | `reviews` | Every `Verify:` line is a single runnable command and nothing else |
 | 49 | `seed_residue_absent` | `reviews` | No production review document carries test-seeded content that would mint a finding, and no seeded mutation is left unrestored |
 | 50 | `ledger_ids_resolve` | `reviews` | Supersession records name findings that exist (ratcheted) |
-| 51 | `chain_backing_targets_resolve` | `reviews` | Every Lean target named in a claims-review chain of backing exists |
+| 51 | `chain_backing_targets_resolve` | `reviews` | Claims-review backing links name Lean targets that exist and no eliminated hypothesis |
 | 52 | `bundle_metadata_matches_graph` | `bundles_readiness` | bundle_metadata.json finding counts equal the live graph's |
 | 53 | `bundle_stage13_claim_consistent` | `bundles_readiness` | No bundle claims stage13_status='green' while the graph shows open blockers |
 | 54 | `bundle_manuscript_length` | `bundles_readiness` | Every bundle's compiled manuscript is within its declared length target |
