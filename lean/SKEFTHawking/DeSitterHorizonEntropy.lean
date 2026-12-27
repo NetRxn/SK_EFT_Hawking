@@ -1,4 +1,5 @@
 import SKEFTHawking.CosmologicalConstant
+import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.FLRWDynamics
 
 /-!
@@ -11,7 +12,8 @@ Hubble volume with the horizon entropy `A/(4G)`.
 
 ## Main results
 
-* `entropyDensity_unique`: the first law and `s(0) = 0` determine the entropy density.
+* `entropyDensity_unique`: the first law and `s(0) = 0` determine the entropy density, and
+  `entropyDensity_first_law` shows that it satisfies the first law.
 * `hubble_entropy_eq`: the entropy in a Hubble volume is `1/(π·c)` times the horizon entropy.
 * `hubble_entropy_eq_horizon_iff`: the two are equal exactly when the temperature is `H/π`.
 * `hubble_entropy_gibbons_hawking`: the temperature `H/(2π)` gives twice the horizon entropy.
@@ -33,6 +35,13 @@ namespace SKEFTHawking.DeSitterHorizonEntropy
 /-- The density `3H²/(8πG)` of a flat universe, in terms of the temperature `T = c·H`. -/
 def density (G c T : ℝ) : ℝ := 3 / (8 * π * G) * (T / c) ^ 2
 
+/-- At `T = H/π` this is the density of `DeSitterVacuumScale`. -/
+theorem density_one_div_pi (G T : ℝ) :
+    density G (1 / π) T = DeSitterVacuumScale.vacuumDensity G T := by
+  have := pi_pos
+  unfold density DeSitterVacuumScale.vacuumDensity
+  field_simp
+
 /-- The entropy density `3T/(4πGc²)`. -/
 def entropyDensity (G c T : ℝ) : ℝ := 3 * T / (4 * π * G * c ^ 2)
 
@@ -53,6 +62,13 @@ theorem hasDerivAt_density (G c T : ℝ) :
     HasDerivAt (density G c) (T * (3 / (4 * π * G * c ^ 2))) T := by
   refine ((((hasDerivAt_id' T).div_const c).pow 2).const_mul (3 / (8 * π * G))).congr_deriv ?_
   push_cast; ring
+
+/-- The entropy density satisfies the first law `dρ = T ds`. -/
+theorem entropyDensity_first_law (G c T : ℝ) :
+    ∃ s', HasDerivAt (entropyDensity G c) s' T ∧ HasDerivAt (density G c) (T * s') T := by
+  refine ⟨_, ?_, hasDerivAt_density G c T⟩
+  refine (((hasDerivAt_id' T).const_mul 3).div_const (4 * π * G * c ^ 2)).congr_deriv ?_
+  ring
 
 /-- **The first law and `s(0) = 0` determine the entropy density.** -/
 theorem entropyDensity_unique {G c : ℝ} {s : ℝ → ℝ} (hcont : ContinuousOn s (Set.Ici 0))

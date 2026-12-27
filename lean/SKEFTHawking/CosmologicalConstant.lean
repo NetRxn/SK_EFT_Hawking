@@ -119,8 +119,8 @@ Canonical quartic Coleman-Weinberg-style potential
 `V_CW(C; A, B) = -A·C² + B·C⁴`.
 
 Parameters A, B > 0 produce a double-well potential. The tetrad
-mean-field potential `C²/(2G) - (N_f/16π²)[Λ²C² - C⁴·ln(Λ²/C²+1)]` has a
-logarithm in place of the constant `B`; see `ADWEffectivePotential.lean`.
+mean-field potential has logarithms in place of the constant `B`; see
+`ADWEffectivePotential.lean`.
 -/
 noncomputable def V_CW_quartic (C A B : ℝ) : ℝ :=
   -A * C^2 + B * C^4
