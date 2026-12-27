@@ -8450,7 +8450,7 @@ def photon_energy_density(temperature):
     """
     Black-body photon energy density rho = (pi^2 / 15) T^4 in natural units.
 
-    Lean: DeSitterVacuumScale.photon_density_lt
+    Lean: DeSitterVacuumScale.photonDensity, bounded by photon_density_lt
     Aristotle: manual
     Source: Standard black-body result for two polarizations
 

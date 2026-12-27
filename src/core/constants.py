@@ -6103,8 +6103,10 @@ FLRW_PARAMS = {
     'OMEGA_R_PLANCK': 9.2e-5,             # radiation (CMB + neutrinos)
     'OMEGA_K_PLANCK': 0.0,                # curvature (flat ΛCDM)
     # ── Critical density ─────────────────────────────────────────────
-    # ρ_crit = 3 H₀² / (8π G_N) ≈ 8.62e-27 kg/m³
-    'RHO_CRIT_KG_M3': 8.620e-27,
+    # ρ_crit = 3 H₀² / (8π G_N) ≈ 8.60e-27 kg/m³
+    'RHO_CRIT_KG_M3': 8.601e-27,
+    # ── Microwave background ─────────────────────────────────────────
+    'T_CMB_K': 2.7255,                    # K, the value Planck 2018 adopts (Fixsen 2009)
     # ── Equation-of-state defaults (per fluid) ───────────────────────
     'W_MATTER': 0.0,                      # dust
     'W_RADIATION': 1.0/3.0,               # photons + relativistic neutrinos

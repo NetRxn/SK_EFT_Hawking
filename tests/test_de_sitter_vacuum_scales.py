@@ -28,7 +28,14 @@ def test_intervals_are_the_ones_the_theorems_assume():
     assert (bounds['H', 'low'], bounds['H', 'high']) == BOX['hubble']
     assert (bounds['s', 'low'], bounds['s', 'high']) == BOX['vacuum_scale']
     assert tuple(float(f'1e{n}') for n in re.findall(r'10 \^ (\d+)', gap)) == BOX['ratio']
+    for name in ('scale_prefactor_gt', 'density_prefactor_gt'):
+        assumed = re.search(r'\(hH₁.*?hs₂ : [^)]*\)', _statement(name), re.S).group(0)
+        assert assumed.split() == re.search(r'\(hH₁.*?hs₂ : [^)]*\)', gap, re.S).group(0).split(), name
+    assert '(10 : ℝ) ^ 30 < c' in _statement('scale_prefactor_gt')
+    assert f"(10 : ℝ) ^ {-round(math.log10(BOX['quartic_fraction_max']))} < c" in _statement(
+        'density_prefactor_gt')
     photon = _statement('photon_density_lt')
+    assert float(re.search(r'([\d.e-]+) ≤ s\)', photon).group(1)) == BOX['vacuum_scale'][0]
     assert float(re.search(r'T ≤ ([\d.e-]+)\)', photon).group(1)) == BOX['photon_temperature_max']
     assert float(re.search(r'10 \^ (\d+)', photon).group(1)) == -math.log10(BOX['photon_fraction_max'])
 
@@ -38,7 +45,8 @@ def test_measured_values_satisfy_the_hypotheses_and_the_conclusions():
     for key in ('hubble', 'vacuum_scale', 'ratio'):
         low, high = BOX[key]
         assert low <= v[key] <= high, key
-    assert v['photon_temperature'] <= BOX['photon_temperature_max'] * (1 + 1e-12)
+    assert v['photon_temperature'] <= BOX['photon_temperature_max']
+    assert v['quartic_fraction'] < BOX['quartic_fraction_max']
     assert v['photon_fraction'] < BOX['photon_fraction_max']
 
 
@@ -49,7 +57,7 @@ def test_density_is_the_friedmann_density_of_the_supplied_rate():
     # An independent route: the tabulated critical density in SI units.
     joule_per_ev, hbar_c = 1.602176634e-19, 1.973269804e-7
     si = FLRW_PARAMS['RHO_CRIT_KG_M3'] * 299792458.0 ** 2 / joule_per_ev * hbar_c ** 3
-    assert density == pytest.approx(si, rel=5e-3)
+    assert density == pytest.approx(si, rel=1e-4)
 
 
 def test_photon_density_matches_the_measured_radiation_density():
@@ -58,9 +66,10 @@ def test_photon_density_matches_the_measured_radiation_density():
     assert ev_per_cm3 == pytest.approx(0.2606, rel=2e-3)
 
 
-def test_both_papers_input_the_same_rendered_table():
-    texts = [(ROOT / 'papers' / p / 'tables/vacuum_scales.tex').read_text()
-             for p in ('D5', 'paper17_dark_sector')]
-    assert texts[0] == texts[1]
+@pytest.mark.parametrize('paper', ['D5', 'paper17_dark_sector'])
+def test_paper_inputs_the_rendered_table(paper):
+    folder = ROOT / 'papers' / paper
+    assert r'\input{tables/vacuum_scales.tex}' in (folder / 'paper_draft.tex').read_text()
+    table = (folder / 'tables/vacuum_scales.tex').read_text()
     for row in de_sitter_vacuum_rows():
-        assert row['value'] in texts[0]
+        assert row['value'] in table and row['interval'] in table

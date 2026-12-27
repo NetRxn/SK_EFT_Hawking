@@ -715,6 +715,7 @@ DE_SITTER_SCALE_INTERVALS = {
     'hubble': (1.4e-33, 1.6e-33),
     'vacuum_scale': (2.2e-3, 2.4e-3),
     'ratio': (1e30, 1e31),
+    'quartic_fraction_max': 1e-120,
     'photon_temperature_max': 2.35e-4,
     'photon_fraction_max': 1e-4,
 }
@@ -724,8 +725,7 @@ def de_sitter_vacuum_scales() -> dict[str, float]:
     """Planck 2018 inputs in eV and the quantities compared with them (hbar = c = k_B = 1)."""
     import numpy as np
 
-    from src.core.constants import (EINSTEIN_CARTAN_PARAMS, E_CHARGE, FLRW_PARAMS,
-                                    GRAV_PARAMS, HBAR)
+    from src.core.constants import E_CHARGE, FLRW_PARAMS, GRAV_PARAMS, HBAR, K_B
     from src.core.formulas import de_sitter_vacuum_density, photon_energy_density
 
     hubble = FLRW_PARAMS['H0_INV_S'] * HBAR / E_CHARGE
@@ -733,7 +733,7 @@ def de_sitter_vacuum_scales() -> dict[str, float]:
     temperature = hubble / np.pi
     critical = de_sitter_vacuum_density(temperature, g_n)
     vacuum = FLRW_PARAMS['OMEGA_LAMBDA_PLANCK'] * critical
-    photon_temperature = EINSTEIN_CARTAN_PARAMS['T_CMB_GEV'] * 1e9
+    photon_temperature = FLRW_PARAMS['T_CMB_K'] * K_B / E_CHARGE
     return {
         'hubble': hubble,
         'g_n': g_n,
@@ -769,8 +769,9 @@ def de_sitter_vacuum_rows() -> list[dict]:
          'interval': '--'.join(f'${x * 1e3:.1f}$' for x in box['vacuum_scale'])},
         {'quantity': r'$\rho_\Lambda^{1/4}/T_{\rm dS}$', 'value': _format_sci(v['ratio'], 1),
          'interval': '--'.join(f'$10^{{{round(log10(x))}}}$' for x in box['ratio'])},
-        {'quantity': r'$T_{\rm dS}^4/\rho_\Lambda$', 'value': _format_sci(v['quartic_fraction'], 1)},
-        {'quantity': r'$T_{\rm CMB}$ [eV]', 'value': _format_sci(v['photon_temperature'], 2),
+        {'quantity': r'$T_{\rm dS}^4/\rho_\Lambda$', 'value': _format_sci(v['quartic_fraction'], 1),
+         'interval': f"$<10^{{{round(log10(box['quartic_fraction_max']))}}}$"},
+        {'quantity': r'$T_{\rm CMB}$ [eV]', 'value': _format_sci(v['photon_temperature'], 3),
          'interval': _format_sci(box['photon_temperature_max'], 2).replace('$', r'$\leq ', 1)},
         {'quantity': r'$\rho_\gamma/\rho_\Lambda$', 'value': _format_sci(v['photon_fraction'], 1),
          'interval': f"$<10^{{{round(log10(box['photon_fraction_max']))}}}$"},
