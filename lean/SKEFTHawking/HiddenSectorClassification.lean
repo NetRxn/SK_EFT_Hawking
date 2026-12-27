@@ -26,10 +26,10 @@ formalize constraints on hidden-sector fermion content derived from the
 
 ## Physical interpretation
 
-The T-0 candidate (K-gauge TQFT with zero particle content) is the
-preferred match to the observed dark sector (invisible to direct
-detection); full formalization of T-0 requires TQFT infrastructure not
-yet in Mathlib and is deferred (Phase 6 tracked in roadmap).
+Topological order alone cannot cancel the anomaly of three generations
+(`DarkSectorSynthesis.topological_order_alone_not_cancels`). Topological order
+of index 2 together with one sterile neutrino has the required index
+(`MixedChargeAnomalyIndex.topological_index_two_and_one_sterile`).
 
 Within the particle sector, T3 gives the **minimum particle content**:
 three SM-singlet Weyl fermions. This maps to the sterile-neutrino
@@ -63,8 +63,9 @@ namespace SKEFTHawking
 **T1 (anomaly_index_weyl_singlet)**: N SM-singlet Weyl fermions contribute
 a ℤ₁₆ anomaly index equal to `(N : ZMod 16)`.
 
-Each Weyl fermion contributes +1 (from `weyl_anomaly_unit`); summing N
-unit contributions in `ZMod 16` yields `(N : ZMod 16)`. This is the
+Each Weyl fermion with charge `X = 1 mod 4`, for example the conjugate of a right-handed neutrino
+with `X = 5`, contributes +1. A fermion with `X = 3 mod 4` contributes −1, and `X = 0` is not allowed
+(`MixedChargeAnomalyIndex`). Summing N unit contributions in `ZMod 16` yields `(N : ZMod 16)`. This is the
 direct formalization of the "each Weyl is a unit" folklore statement
 used informally throughout the Wang / García-Etxebarria literature.
 
