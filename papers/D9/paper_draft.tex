@@ -685,10 +685,10 @@ last row is a lower bound, which is what is proven for that family.}
 \end{ruledtabular}
 \end{table}
 
-The method does not need Pauli covariance. Amplitude damping commutes
-with conjugation by diagonal unitaries but not by $X$, and an explicit
-diagonal dual witness together with the excited-state input gives its
-exact value,
+The method does not need Pauli covariance. Amplitude damping
+(\lean{ampDampKraus}) commutes with conjugation by diagonal unitaries
+but not by $X$, and an explicit diagonal dual witness together with the
+excited-state input gives its exact value,
 $\ddist(\mathcal A_\gamma,\mathrm{id}) = \gamma$ for $0\le\gamma\le1$
 (\lean{diamondDist\_ampDamp\_eq}).
 Generalized amplitude damping toward a bath of excited population $N$ has

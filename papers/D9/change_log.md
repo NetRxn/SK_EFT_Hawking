@@ -125,3 +125,11 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
   differentiable at 0 is a rate function, and the measure-level definition of one.
 - The Discussion sentence on the large-deviation companion, its citation and its two listed
   theorems are removed.
+- The amplitude-damping passage names the Lean definition of the channel, `ampDampKraus`.
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `FDTNoiseFloor`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The draft used this module only for the large-deviation tail bound fdt_rare_event_tail, cited in the Discussion sentence on the companion paper. That sentence is removed. The amplifier-floor theorem the draft states is in QuantumFDTFloor, which stays registered.
