@@ -27,9 +27,10 @@ Schwinger--Keldysh dissipative EFT, tetrad condensation (ADW), vestigial
 gravity phase structure, $\mathbb{Z}_{16}$ anomaly computation, and
 fracton formalization) constrains dark matter (DM) and dark energy (DE).
 We obtain four results: (i)~$\mathbb{Z}_{16}$
-anomaly cancellation forces a hidden sector of charge $+3 \bmod 16$, with
-Wang's topological order (T-0) and three sterile Weyl fermions (S-0) as
-the minimal solutions; (ii)~a tetrad-determinant equilibrium cancels the
+anomaly cancellation requires a hidden sector of index $+3 \bmod 16$.
+Three sterile neutrinos supply it, topological order alone does not, and
+with odd charges and fewer than five fermions they are the only solution if the
+symmetry is part of a gauged $U(1)$; (ii)~a tetrad-determinant equilibrium cancels the
 vacuum energy of empty Minkowski space and does not predict the observed
 dark-energy density, and the de~Sitter temperature $H/\pi$ is more than
 $10^{30}$ times smaller than the observed scale; (iii)~fracton dark
@@ -89,11 +90,10 @@ as a motivation. We discuss four connections and one phenomenological model,
 organized by the underlying theoretical structure:
 \begin{itemize}
 \item \emph{Anomaly cancellation.}~The $\mathbb{Z}_{16}$ global anomaly of
-the Standard Model~\cite{Wan2019,Wang2020,Garcia-Etxebarria2019} forces a
-hidden sector of charge~$+3 \bmod 16$, the remainder after three generations
-contribute~$-3$. The hidden sector can be a topologically-ordered gapped
-phase (T-0) or a minimal particle solution (S-0: three sterile Weyl
-fermions).
+the Standard Model~\cite{WanWang2020,Garcia-Etxebarria2019} requires a
+hidden sector of index~$+3 \bmod 16$, because three generations without
+right-handed neutrinos contribute~$-3$. Three sterile neutrinos (S-0) supply
+it. A gapped phase with topological order alone (T-0) cannot.
 \item \emph{Tetrad condensation and the cosmological constant.}~The
 mean-field potential this program uses for the tetrad model of
 Ref.~\cite{Diakonov2011} has one positive minimum when the coupling exceeds
@@ -142,60 +142,62 @@ Lean-verified, and appendix-level references in the companion documents
 \section{Machine-Verified Hidden Sector Constraints from $\mathbb{Z}_{16}$}
 \label{sec:z16}
 
-The SM fermion content carries a nontrivial $\mathbb{Z}_{16}$ global
-anomaly~\cite{Wan2019,Wang2020,Garcia-Etxebarria2019} coming from the
-Dai--Freed bordism invariant $\Omega^{{\rm Spin} \times \mathbb{Z}_4}_5$.
-Three generations without right-handed neutrinos carry charge
-$-45 \equiv -3 \equiv +13 \bmod 16$, so a hidden sector of charge $+3$
-is required. In the SK-EFT program this is \texttt{hidden\_sector\_required}
-in \texttt{Z16AnomalyComputation.lean} (23 theorems) and was shipped in
-Phase~5e.
+Three Standard Model generations without right-handed neutrinos have
+index $45 \equiv -3 \bmod 16$ for the symmetry
+$\mathrm{Spin}\times_{\mathbb{Z}_2}\mathbb{Z}_4$~\cite{Garcia-Etxebarria2019,WanWang2020}.
+If this $\mathbb{Z}_4$ is an exact symmetry, other fields must supply index
+$3$. A left-handed Weyl fermion of odd charge $q$ has index
+$(11q^3-5q)/6 \bmod 16$~\cite{Hsieh2018,WanWang2025}, which is $1$ for
+$q\equiv1$ and $-1$ for $q\equiv3 \bmod 4$. We normalize the charge as
+$X=5(B-L)-4Y$. The statements below about sums of indices are proved in
+\texttt{MixedChargeAnomalyIndex.lean} and \texttt{DarkSectorSynthesis.lean}.
 
-Wave~2 of Phase~5x extends this to a \emph{classification} of the viable
-hidden sectors. The enumeration is captured by the type
-\texttt{EmergentGravityDMKind} in \texttt{DarkSectorSynthesis.lean}:
 \begin{itemize}
-\item \textbf{T-0}: Wang's topologically-ordered hidden sector~\cite{Wang2021}.
-A K-gauge TQFT with zero particle content; cross-sections vanish because
-there are no local asymptotic states. Deep research identifies this as
-the preferred SMG-compatible solution when $\nu_R$ is absent.
-\item \textbf{S-0}: three sterile Weyl fermions. Minimal particle solution;
-carries charge exactly $+3$. See
-\texttt{three\_singlets\_satisfy\_hidden\_sector} in
-\texttt{HiddenSectorClassification.lean}.
-\item \textbf{C-1}: Wan--Wang mixed-charge completion with a dark
-SU(3)~\cite{Wan2019}. Shipped in Wave~2b Track X as
-\texttt{c1\_wan\_wang\_joint\_constraint}. This theorem takes a
-tracked \texttt{Prop} hypothesis
-\texttt{H\_MixedChannelZ16Cancels} (the Wan--Wang
-$\mathbb{Z}_{16} \oplus \mathbb{Z}_4$ cancellation mechanism) as an
-assumption (paralleling how \S\ref{sec:speculative} treats
-\texttt{H\_VestigialRelicCarriesZ16Charge}). C-1 viability is therefore
-\emph{conditional on the Wan--Wang mechanism}; discharging the
-hypothesis to a genuine theorem requires the Phase~6 bordism upgrade
-of \texttt{dai\_freed\_spin\_z4} (same upgrade that unblocks the
-vestigial-relic charge claim).
+\item \emph{Three sterile neutrinos} (S-0), each of charge $5$, have index
+  $3$ and cancel the anomaly.
+\item \emph{Topological order without particles} (T-0) cannot cancel it. A
+  gapped phase that preserves the symmetry has an even
+  index~\cite{CordovaOhmori2020,Wang2021}, and no even index equals $3$.
+  Topological order of index $2$ together with one sterile neutrino has the
+  required index~\cite{Wang2020}.
+\item \emph{The eight-fermion set} (C-1) does not cancel it. Its charges,
+  seven of $-1$ and one of $3$, have index $8$. They belong to a different
+  symmetry in the source~\cite{WanWang2025}.
 \end{itemize}
-There are 24,576 total deformation classes of the SM in this
-framework~\cite{Wan2019}; Class B ($n_{\nu_R}=0$, TQFT) is
-observationally motivated because it requires no right-handed neutrino
-production mechanism.
+
+If the $\mathbb{Z}_4$ is part of a gauged $U(1)_X$, the charges of the hidden
+sector must also satisfy $\sum q=15$ and $\sum q^3=375$. The general integer
+solution of such equations is known~\cite{CostaDobrescuFox2019,AllanachGripaiosToobySmith2020}.
+For odd charges and fewer than five fermions, three sterile neutrinos are the
+only solution (\texttt{eq\_sterile\_of\_card\_lt\_five}). Five fermions with
+charges $-23,-13,17,17,17$ and seven with charges $1,1,1,1,1,3,7$ are also
+solutions.
+
+These two sectors are not yet dark-matter candidates. A mass term that
+respects $\mathbb{Z}_4$ pairs a charge $1$ with a charge $3 \bmod 4$, so in
+every sector of index $3$ at least three fermions stay massless until the
+symmetry breaks or topological order replaces them
+(\texttt{three\_le\_finrank\_ker}). Under $\mathbb{Z}_4$ alone the
+seven-fermion sector is the same as three sterile neutrinos and two such
+pairs. We have not computed a mass, an abundance or a signal for either.
+
+The finite anomaly classes of the Standard Model with this symmetry and its
+higher symmetries form a group of order
+$24576$~\cite{WangWanYou2022}. Only the $\mathbb{Z}_{16}$ factor is used here.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig20_sm_scorecard.png}
 \caption{\label{fig:sm_scorecard}
 SM anomaly scorecard. The $\mathbb{Z}_{16}$ anomaly of the three-generation
-SM (no~$\nu_R$) evaluates to $-3 \equiv +13 \bmod 16$; the hidden sector
+SM (no~$\nu_R$) is $45 \equiv -3 \bmod 16$; the hidden sector
 must supply the complementary~$+3$. Baseline Lean theorem:
 \texttt{three\_gen\_is\_neg3} in \texttt{Z16AnomalyComputation.lean}.
 }
 \end{figure}
 
-We emphasize what is \emph{not} claimed. The anomaly does not pick a
-unique hidden sector; T-0, S-0, and C-1 are all viable. Non-uniqueness
-is itself a publishable result: the anomaly constrains but does not
-determine the dark sector, and the constraint surface is now machine-verified.
+The anomaly does not pick a unique hidden sector. It constrains the dark
+sector and does not determine it.
 
 %% ================================================================
 \section{Vacuum Energy and the de~Sitter Temperature}
@@ -422,12 +424,14 @@ scenario lower bound, Hard, deferred).
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_phase5x_candidate_viability_matrix.png}
 \caption{\label{fig:candidate_matrix}
-Phase 5x candidate viability matrix. Five emergent-gravity DM candidates;
-four viable. The sole ``not viable'' entry is Fang--Gu torsion DM,
+Phase 5x candidate viability matrix. Of five emergent-gravity DM candidates
+two are viable. T-0 and C-1 do not cancel the $\mathbb{Z}_{16}$ anomaly
+(\S\ref{sec:z16}), and Fang--Gu torsion DM is
 obstructed at the tree-level equation of state ($w = 1/3$, not dust;
-see §\ref{sec:torsion}). Lean: \texttt{phase5x\_candidates\_viability\_matrix}
-is a \emph{machine-checked classification} (MCC) on the hand-assigned
-viability flags, not a derivation. See Table~\ref{tab:honesty} and
+see §\ref{sec:torsion}). Lean: \texttt{phase5x\_candidates\_viability\_matrix}.
+The three anomaly verdicts are computed from the index. The torsion and
+fracton flags are a \emph{machine-checked classification} (MCC) of
+hand-assigned values, not a derivation. See Table~\ref{tab:honesty} and
 \S\ref{sec:formal-verification} for the MCC boundary.}
 \end{figure}
 
@@ -561,7 +565,7 @@ But the deeper problem is the EoS. A traceless stress-energy tensor
 implies $w = p/\rho = 1/3$, not $w = 0$ (dust). Wave~4 formalizes this
 as \texttt{fg\_cdm\_obstruction} in \texttt{FangGuTorsionDM.lean}:
 Fang--Gu torsion cannot, at the tree level, serve as cold dark matter.
-It is the sole ``not viable'' entry in Fig.~\ref{fig:candidate_matrix}.
+It is one of the three ``not viable'' entries in Fig.~\ref{fig:candidate_matrix}.
 
 The two independent torsion channels in the combined ADW+FG tetrad
 phase (Dirac axial current (antisymmetric, Boos--Hehl) and FG
@@ -724,10 +728,9 @@ not be read as ``the physics has been re-derived in Lean'':
 \item \texttt{fracton\_cosmo\_dust\_pressureless}: verifies $w = 0$
   where $w$ is defined as $0$; physics content sourced to the
   relativistic fracton-symmetric scalar construction (arXiv:2503.14496).
-\item \texttt{phase5x\_candidates\_viability\_matrix}: verifies
-  hand-assigned \texttt{Bool} flags are consistent with the hand-
-  assigned viability conditions declared in the companion structure
-  docstring.
+\item \texttt{phase5x\_candidates\_viability\_matrix}: computes the
+  T-0, S-0 and C-1 verdicts from the anomaly index. The torsion and
+  fracton flags are hand-assigned \texttt{Bool} values.
 \item \texttt{emergent\_gravity\_dm\_invisible\_collective}: verifies
   $\max\{-999, -50, -50, -90, -999\} \leq -50$ over the five
   per-candidate hand-assigned log-$\sigma$-DD caps. Each per-candidate
@@ -799,7 +802,9 @@ SFDM vs fracton cored-profile mechanisms
   & MCC (taxonomy enum distinctness) \\
 Merger sonic boom is the top-ranked hook
   & MCC (\texttt{empirical\_hook\_ranking\_strict}; priorities hand-assigned) \\
-Four-of-five candidate viability flags
+T-0 and C-1 excluded, S-0 allowed by the anomaly
+  & Derived (\texttt{phase5x\_candidates\_viability\_matrix}; index formula and even index of gapped phases cited) \\
+Torsion and fracton viability flags
   & MCC (\texttt{phase5x\_candidates\_viability\_matrix}; flags hand-assigned) \\
 FG torsion obstructed at CDM level (tree)
   & Derived (\texttt{fg\_cdm\_obstruction} from traceless $T^{\mu\nu}$) \\
@@ -860,9 +865,8 @@ Paper~17 \emph{exports} those theorems into the DM/DE literature,
 with four consequences.
 
 First, the hidden-sector classification is a falsifiable constraint
-surface: any future discovery of a non-singlet candidate violating
-$\mathbb{Z}_{16}$ charge $+3$ would invalidate the anomaly-driven
-motivation. No such discovery is indicated by LZ, XENONnT, or
+surface: if the $\mathbb{Z}_4$ is exact and right-handed neutrinos are
+absent, a complete dark sector whose index is not $3$ is excluded. No such discovery is indicated by LZ, XENONnT, or
 DARWIN projections. Every candidate in our program is
 expected, on the strength of deep-research per-candidate bounds
 collected in Table~\ref{tab:honesty} (MCC entries), to be invisible to
@@ -929,10 +933,16 @@ p-wave programs whose results Paper~17 synthesizes.
 \bibitem{Volovik2024DeSitterThermodynamics} G.~E.~Volovik, ``Thermodynamics and Decay of de Sitter Vacuum,'' Symmetry \textbf{16}(6), 763 (2024), arXiv:2312.02292. Equation numbers refer to version~16 of the arXiv text.
 \bibitem{Lean4} L.~de~Moura and S.~Ullrich, CADE \textbf{28}, 625 (2021).
 \bibitem{Mathlib} The mathlib Community, CPP \textbf{2020}, 367 (2020).
-\bibitem{Wan2019} Z.~Wan, J.~Wang, and Y.~Zheng, Phys.\ Rev.\ D \textbf{100}, 085012 (2019).
-\bibitem{Wang2020} J.~Wang, Phys.\ Rev.\ Research \textbf{2}, 013189 (2020).
-\bibitem{Wang2021} J.~Wang, Mod.\ Phys.\ Lett.\ A \textbf{36}, 2130008 (2021).
-\bibitem{Garcia-Etxebarria2019} I.~Garc{\'i}a-Etxebarria and M.~Montero, JHEP \textbf{08}, 003 (2019).
+\bibitem{WanWang2020} Z.~Wan and J.~Wang, ``Beyond Standard Models and Grand Unifications: anomalies, topological terms, and dynamical constraints via cobordisms,'' JHEP \textbf{07}, 062 (2020), arXiv:1910.14668.
+\bibitem{Garcia-Etxebarria2019} I.~Garc\'ia-Etxebarria and M.~Montero, ``Dai-Freed anomalies in particle physics,'' JHEP \textbf{08}, 003 (2019), arXiv:1808.00009.
+\bibitem{Hsieh2018} C.-T.~Hsieh, ``Discrete gauge anomalies revisited,'' arXiv:1808.02881 (2018).
+\bibitem{WanWang2025} Z.~Wan and J.~Wang, ``Anomalous (3+1)d Fermionic Topological Quantum Field Theories via Symmetry Extension,'' arXiv:2512.25038 (2025).
+\bibitem{CordovaOhmori2020} C.~C\'ordova and K.~Ohmori, ``Anomaly constraints on gapped phases with discrete chiral symmetry,'' Phys.\ Rev.\ D \textbf{102}, 025011 (2020), arXiv:1912.13069.
+\bibitem{Wang2020} J.~Wang, ``Anomaly and Cobordism Constraints Beyond the Standard Model: Topological Force,'' arXiv:2006.16996 (2020).
+\bibitem{Wang2021} J.~Wang, ``Unified model beyond grand unification,'' Phys.\ Rev.\ D \textbf{103}, 105024 (2021), arXiv:2012.15860.
+\bibitem{CostaDobrescuFox2019} D.~B.~Costa, B.~A.~Dobrescu, and P.~J.~Fox, ``General Solution to the U(1) Anomaly Equations,'' Phys.\ Rev.\ Lett.\ \textbf{123}, 151601 (2019), arXiv:1905.13729.
+\bibitem{AllanachGripaiosToobySmith2020} B.~C.~Allanach, B.~Gripaios, and J.~Tooby-Smith, ``Geometric general solution to the $U(1)$ anomaly equations,'' JHEP \textbf{05}, 065 (2020), arXiv:1912.04804.
+\bibitem{WangWanYou2022} J.~Wang, Z.~Wan, and Y.-Z.~You, ``Cobordism and deformation class of the standard model,'' Phys.\ Rev.\ D \textbf{106}, L041701 (2022), arXiv:2112.14765.
 \bibitem{Diakonov2011} D.~Diakonov, Mod.\ Phys.\ Lett.\ A \textbf{26}, 2439 (2011).
 \bibitem{BK2015} L.~Berezhiani and J.~Khoury, Phys.\ Rev.\ D \textbf{92}, 103510 (2015), arXiv:1507.01019.
 \bibitem{BK2025} L.~Berezhiani, G.~Cintia, V.~De~Luca, and J.~Khoury, Phys.\ Rep.\ (2025) arXiv:2505.23900.

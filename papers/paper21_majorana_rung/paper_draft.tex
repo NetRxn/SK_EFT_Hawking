@@ -84,8 +84,10 @@ generation contributes $+15$ Weyl components, summing to
 $45 \equiv -3 \pmod{16}$ over three generations~\cite{GarciaEtxebarriaMontero2019,WanWang2020}.
 Anomaly cancellation requires either three additional $\nu_R$ Weyl
 fermions (each carrying $\mathbb{Z}_{16}$ charge $+1$, restoring
-$48 \equiv 0 \pmod{16}$) or a hidden TQFT/CFT sector saturating the
-$+3 \pmod{16}$ deficit~\cite{WanWang2020,KawasakiYanagida2023}. Our prior
+$48 \equiv 0 \pmod{16}$)~\cite{KawasakiYanagida2023} or another hidden sector of index
+$+3 \pmod{16}$. Topological order alone is not such a sector, because a
+gapped phase that preserves the symmetry has an even
+index~\cite{CordovaOhmori2020,Wang2020}. Our prior
 formalization (\texttt{Z16AnomalyComputation.lean},
 \texttt{HiddenSectorClassification.lean}) proved both halves of this
 ladder in Lean~4: \texttt{three\_nu\_R\_cancel\_three\_gen} and
@@ -145,12 +147,10 @@ relative to the with-$\nu_R$ branch: three fundamental $\SterileNu$
 Weyl saturate the SM-without-$\nu_R$ deficit, with no separate hidden
 TQFT/CFT content required~\cite{WanWang2020}.
 
-The Wan-Wang Ultra-Unification ladder admits the alternative
-"Embedding II" branch in which $\nu_R$ is absent and the deficit is
-saturated by an SM-singlet TQFT plus fermionic vortex zero-mode
-condensation~\cite{WanWang2020}. That branch is not formalized in
-this work; the deep-research scoping report finds no primary source
-that closes the analogous bridge to a substrate condensate.
+In an alternative branch, topological order of index $2$ together with one
+right-handed neutrino supplies the deficit~\cite{Wang2020}. We do not
+study that branch here, and we know of no source that connects it to a
+substrate condensate.
 
 %% ================================================================
 \section{The Type-I Seesaw on the Majorana Rung}
@@ -258,9 +258,7 @@ qualitative content of dimensional transmutation).
 This Wave 2b strengthening pattern follows the project's tracked-hypothesis
 precedent~\cite{TooBySmithHepLean}: the
 \texttt{H\_ScalarChannelIsTetradBifurcationOutput} hypothesis in
-\texttt{ScalarRungInterpretation.lean}, the
-\texttt{H\_MixedChannelZ16Cancels} hypothesis in
-\texttt{HiddenSectorMixedCharge.lean}, and the
+\texttt{ScalarRungInterpretation.lean} and the
 \texttt{H\_VestigialRelicCarriesZ16Charge} hypothesis in
 \texttt{DarkSectorSynthesis.lean}.
 
@@ -522,7 +520,8 @@ report; none of these is closed in primary literature.
   \texttt{H\_PMNSAnglesFromExactSubstrate} (exact-symmetry limit) and
   \texttt{H\_PMNSAnglesFromSubstrate\_eps} (tolerance-parameterized).
 \item[\textbf{O-3}] Majorana phases from composite-operator structure
-  (Embedding II claim). Unrealized in any source we located.
+  (Embedding II, in which the Majorana mass comes from a composite operator).
+  Unrealized in any source we located.
 \item[\textbf{O-4}] $\mbb$ tied algebraically to a single condensate
   scale, distinguishing Embedding II from I. The hope that the
   composite operator $\langle\nu_L^T C \nu_L\rangle$ predicts an
@@ -593,6 +592,15 @@ Z.~Wan and J.~Wang, ``Beyond Standard Models and Grand Unifications:
 anomalies, topological terms, and dynamical constraints via
 cobordisms,'' JHEP~\textbf{07}, 062 (2020); arXiv:1910.14668;
 DOI:~\href{https://doi.org/10.1007/JHEP07(2020)062}{10.1007/JHEP07(2020)062}.
+
+\bibitem{CordovaOhmori2020}
+C.~C\'ordova and K.~Ohmori, ``Anomaly constraints on gapped phases with
+discrete chiral symmetry,'' Phys.~Rev.~D~\textbf{102}, 025011 (2020);
+arXiv:1912.13069.
+
+\bibitem{Wang2020}
+J.~Wang, ``Anomaly and Cobordism Constraints Beyond the Standard Model:
+Topological Force,'' arXiv:2006.16996 (2020).
 
 \bibitem{KawasakiYanagida2023}
 M.~Kawasaki and T.~T.~Yanagida, ``Dai-Freed anomaly in the

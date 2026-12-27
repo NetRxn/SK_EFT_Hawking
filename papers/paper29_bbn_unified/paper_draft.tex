@@ -26,11 +26,12 @@ candidates: a thermalization-mediated $N_{\rm eff}$-only failure surface}
 \begin{abstract}
 We classify five Phase 5x emergent-gravity dark-matter (DM) candidates
 by their consistency with Big Bang Nucleosynthesis (BBN) and Planck
-2020 cosmological constraints. Three candidates pass BBN
-unconditionally via the W8 collective-invisibility theorem (the
+2020 cosmological constraints. Three candidates pass BBN for the
+assumed value $\dNeff=0$ (the
 Z16Topological T-0 K-gauge TQFT, the Z16Mixed C-1 dark-SU(3)
 confined-glueball candidate, and the FractonPWave dipole-conservation
-mechanism, with all $\sigma_{\rm DD} \le 10^{-50}$~cm$^2$). Two candidates
+mechanism). T-0 and C-1 do not cancel the $\mathbb{Z}_{16}$ anomaly of the
+Standard Model, so they are not hidden sectors that the anomaly allows. Two candidates
 fail conditional on thermalization at $T_{\rm BBN} \approx 1$ MeV: the
 Z16Singlet S-0 candidate (3 sterile Weyl fermions) gives
 $\dNeff = 3.0$ if fully thermalized, violating the Planck $2\sigma$
@@ -132,7 +133,7 @@ genuinely 3-conjunct.
 \includegraphics[width=0.95\textwidth]{figures/fig_bbn_conformance_matrix.png}
 \caption{\label{fig:matrix}
 Phase 6b Wave 1 BBN-conformance matrix (left) and $\dNeff$ comparison
-(right). Three candidates pass unconditionally; two candidates fail
+(right). Three candidates pass for the assumed value $\dNeff=0$; two fail
 conditional on thermalization at $T_{\rm BBN}$. The Planck $2\sigma$
 slack $\dNeff = 0.34$ is shown as the horizontal reference in the
 right panel; both violators sit orders of magnitude above. Lean:
@@ -142,19 +143,28 @@ right panel; both violators sit orders of magnitude above. Lean:
 
 The five Phase 5x candidates classify as follows:
 
-\subsection{Three unconditional conformants (BBN safe via W8 CC2)}
+\subsection{Three candidates that pass for assumed inputs}
 
 \textbf{Z16Topological T-0}, \textbf{Z16Mixed C-1}, and
-\textbf{FractonPWave} all satisfy
-$\log_{10}(\sigma_{\rm DD}/\mathrm{cm}^2) \le -50$ per the W8
-collective-invisibility theorem
+\textbf{FractonPWave} all have an assigned direct-detection bound
+$\log_{10}(\sigma_{\rm DD}/\mathrm{cm}^2) \le -50$, checked by the theorem
 (\texttt{DarkSectorSynthesis.emergent\_gravity\_dm\_invisible\_collective})
 \cite{DarkSectorSynthesisLean}. The Lean module imports and calls this
 upstream theorem directly (preemptive-strengthening Question 3:
 cross-module bridge integrity), packaging the result as
 \texttt{decoupled\_via\_w8\_collective\_invisibility\_implies\_bbn\_safe}.
-None of the three thermalize at $T_{\rm BBN}$, so $\dNeff \approx 0$
-and BBN-conformance follows.
+This bound does not decide whether a species thermalizes. We assume that
+none of the three does at $T_{\rm BBN}$, so that $\dNeff \approx 0$, and
+conformance follows from that assumption.
+
+T-0 and C-1 are kept as examples of the method. They do not cancel the
+$\mathbb{Z}_{16}$ anomaly of three generations
+(\texttt{topological\_order\_alone\_not\_cancels},
+\texttt{c1\_not\_cancels}). Other sectors that do cancel it are given in
+\texttt{MixedChargeAnomalyIndex.lean}. They are not classified here. Each
+massless Weyl fermion at the neutrino temperature adds one unit to
+$N_{\rm eff}$, so a thermalized sector with three of them fails for the same
+reason as S-0.
 
 \subsection{Two conditional violators (thermalization-dependent)}
 
@@ -293,7 +303,7 @@ this project. Provides
 
 \bibitem{HiddenSectorClassificationLean}
 \emph{lean/SKEFTHawking/HiddenSectorClassification.lean} (Phase 5x Wave 2),
-this project. Provides T-0, S-0, C-1 candidates.
+this project. Provides the counting rule for singlet sectors and S-0.
 
 \bibitem{FangGu2024}
 J.~Fang and Y.~Gu, ``Torsion-loop dark matter from

@@ -36,8 +36,9 @@ constrains dark matter (DM) and dark energy (DE). Five existing
 deep-paper drafts and one Phase~6m three-track Lean closure are
 consolidated. The analysis yields five results:
 (i)~$\mathbb{Z}_{16}$ anomaly cancellation forces a hidden dark sector of
-charge $+3 \bmod 16$, with Wang's topological order (T-0) and three
-sterile Weyl fermions (S-0) as the minimal anomaly-canceling solutions;
+index $+3 \bmod 16$. Three sterile neutrinos supply it, topological order
+alone does not, and with odd charges and fewer than five fermions they are the only
+solution if the symmetry is part of a gauged $U(1)$;
 (ii)~a tetrad-determinant equilibrium cancels the vacuum energy of empty
 Minkowski space and does not predict the observed dark-energy density,
 and the de~Sitter temperature $H/\pi$ is more than $10^{30}$ times
@@ -183,26 +184,47 @@ and discusses the open MCC$\to$Derived upgrade targets for Phase~6.
 The treatment here is condensed; the full version is the
 \texttt{papers/paper17\_dark\_sector/paper\_draft.tex} source.
 
-\subsection{$\mathbb{Z}_{16}$ hidden sector forces charge $+3 \bmod 16$}
+\subsection{$\mathbb{Z}_{16}$ anomaly requires a hidden sector of index $3$}
 \label{subsec:z16}
 
-The Standard Model's $\mathbb{Z}_{16}$ anomaly index, computed in
-\texttt{Z16AnomalyComputation.lean} (23 theorems), forces any
-ultraviolet completion that maintains anomaly cancellation under the
-SK--EFT spin--$\mathbb{Z}_4$ structure to carry exactly $+3 \bmod 16$ of
-hidden charge. The minimal Lagrangian solutions are Wang's topological~\cite{Wan2019}
-order T-0 (a $K$-gauge TQFT with no propagating particle content) and
-three sterile Weyl fermions S-0; both are tagged by the
-\texttt{DarkSectorSynthesis.lean} substrate definitions
-\texttt{candidate\_T0} / \texttt{candidate\_S0}. A third option C-1
-(Wan-Wang mixed-charge with a dark $\text{SU}(3)$, defined in
-\texttt{HiddenSectorMixedCharge.lean}) is shipped under the
-tracked hypothesis \texttt{H\_MixedChannelZ16Cancels} pending the Phase~6
-bordism upgrade of the Dai--Freed pairing
-($\Omega_5^{\text{Spin}\times\mathbb{Z}_4} \to \mathbb{Z}/16$). The
-SM-singlet character of all candidates (key DM consequence) is derived
-in \texttt{FractonNonAbelian.lean} via the fracton--Yang--Mills
-incompatibility theorem.
+Three Standard Model generations without right-handed neutrinos have
+index $45 \equiv -3 \bmod 16$ for the symmetry
+$\mathrm{Spin}\times_{\mathbb{Z}_2}\mathbb{Z}_4$~\cite{Garcia-Etxebarria2019,WanWang2020}.
+If this $\mathbb{Z}_4$ is an exact symmetry, other fields must supply index
+$3$. A left-handed Weyl fermion of odd charge $q$ has index
+$(11q^3-5q)/6 \bmod 16$~\cite{Hsieh2018,WanWang2025}, which is $1$ for
+$q\equiv1$ and $-1$ for $q\equiv3 \bmod 4$. We normalize the charge as
+$X=5(B-L)-4Y$. The statements below about sums of indices are proved in
+\texttt{MixedChargeAnomalyIndex.lean} and \texttt{DarkSectorSynthesis.lean}.
+
+\begin{itemize}
+\item \emph{Three sterile neutrinos} (S-0), each of charge $5$, have index
+  $3$ and cancel the anomaly.
+\item \emph{Topological order without particles} (T-0) cannot cancel it. A
+  gapped phase that preserves the symmetry has an even
+  index~\cite{CordovaOhmori2020,Wang2021}, and no even index equals $3$.
+  Topological order of index $2$ together with one sterile neutrino has the
+  required index~\cite{Wang2020}.
+\item \emph{The eight-fermion set} (C-1) does not cancel it. Its charges,
+  seven of $-1$ and one of $3$, have index $8$. They belong to a different
+  symmetry in the source~\cite{WanWang2025}.
+\end{itemize}
+
+If the $\mathbb{Z}_4$ is part of a gauged $U(1)_X$, the charges of the hidden
+sector must also satisfy $\sum q=15$ and $\sum q^3=375$. The general integer
+solution of such equations is known~\cite{CostaDobrescuFox2019,AllanachGripaiosToobySmith2020}.
+For odd charges and fewer than five fermions, three sterile neutrinos are the
+only solution (\texttt{eq\_sterile\_of\_card\_lt\_five}). Five fermions with
+charges $-23,-13,17,17,17$ and seven with charges $1,1,1,1,1,3,7$ are also
+solutions.
+
+These two sectors are not yet dark-matter candidates. A mass term that
+respects $\mathbb{Z}_4$ pairs a charge $1$ with a charge $3 \bmod 4$, so in
+every sector of index $3$ at least three fermions stay massless until the
+symmetry breaks or topological order replaces them
+(\texttt{three\_le\_finrank\_ker}). Under $\mathbb{Z}_4$ alone the
+seven-fermion sector is the same as three sterile neutrinos and two such
+pairs. We have not computed a mass, an abundance or a signal for either.
 
 \subsection{Vacuum energy and the de~Sitter temperature}
 \label{subsec:adw-cc}
@@ -397,11 +419,12 @@ MCC entries to Derived is a Phase~6 target.
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_phase5x_candidate_viability_matrix.png}
 \caption{\label{fig:phase5x_viability_matrix}
-Phase~5x candidate viability matrix: 4-of-5 candidates pass basic
-viability filters, the FG-torsion candidate is excluded (encoded as
+Phase~5x candidate viability matrix: two of five candidates pass the basic
+filters. T-0 and C-1 do not cancel the $\mathbb{Z}_{16}$ anomaly, and
+FG torsion has the wrong equation of state (encoded as
 \texttt{phase5x\_candidates\_viability\_matrix} in
-\texttt{DarkSectorSynthesis.lean}; honesty-table label MCC since the
-flag values are hand-assigned per W2/W4/W7 deep-research bounds).
+\texttt{DarkSectorSynthesis.lean}; the three anomaly verdicts are computed
+from the index, and the FG and fracton flags are hand-assigned).
 Lifted from paper17.}
 \end{figure}
 
@@ -464,18 +487,17 @@ and Planck~2020 cosmological constraints, ships in
 0 new axioms, and exposes a single $N_{\rm eff}$-mediated failure
 channel as the universal BBN falsifier across the candidate roster.
 
-\subsection{Three pass unconditionally; two fail conditional on thermalization}
+\subsection{Three pass for assumed inputs; two fail if they thermalize}
 \label{subsec:bbn-tally}
 
 The 5-candidate $\mathcal{O}\!\left(\Delta N_{\rm eff}\right)$ tally is:
 
 \begin{itemize}
-\item \emph{Pass unconditionally} (3 candidates) via the W8
-  collective-invisibility theorem $\sigma_{\rm DD} \leq 10^{-50}\,\text{cm}^2$:
+\item \emph{Pass for the assumed value $\Delta N_{\rm eff}=0$} (3 candidates):
   the $\mathbb{Z}_{16}$Topological T-0 $K$-gauge TQFT (no particle
-  content; $\Delta N_{\rm eff} = 0$ trivially); the $\mathbb{Z}_{16}$Mixed
-  C-1 dark-SU(3) confined-glueball mechanism (relic glueball above the
-  BBN scale; freezes out before BBN); and the FractonPWave dipole-conservation
+  content); the $\mathbb{Z}_{16}$Mixed
+  C-1 dark-SU(3) confined-glueball mechanism (relic glueball assumed above the
+  BBN scale); and the FractonPWave dipole-conservation
   mechanism (subdiffusion suppresses interaction rate below the BBN
   thermalization threshold).
 \item \emph{Fail conditional on thermalization at $T_{\rm BBN} \approx
@@ -513,7 +535,13 @@ mechanism). The Lean theorem
 universal $N_{\rm eff}$-channel mode-of-failure across the violator
 subset under default thermalization; the corresponding
 \texttt{at\_least\_three\_phase5x\_candidates\_bbn\_conformant} closes the
-$\geq 3$-of-5 unconditional pass.
+count of three candidates with the assigned direct-detection bound
+$\sigma_{\rm DD} \leq 10^{-50}\,\text{cm}^2$. T-0 and C-1 do not cancel the
+$\mathbb{Z}_{16}$ anomaly (\S\ref{subsec:z16}), so their entries do not
+describe allowed hidden sectors. The five- and seven-fermion sectors of
+\S\ref{subsec:z16} are not classified here. Each massless Weyl fermion at the
+neutrino temperature adds one unit to $N_{\rm eff}$, so a thermalized sector
+with three of them fails for the same reason as S-0.
 
 \subsection{Cross-bridge to the SFDM cluster-merger forecast}
 \label{subsec:bbn-sfdm-cross-bridge}
@@ -535,7 +563,7 @@ hypothesis, in line with the program's Phase~6 falsifier-driven discipline.
 \caption{\label{fig:bbn-conformance}
 BBN conformance matrix for the five Phase~5x DM candidates against
 Planck~$2\sigma$ slack $\Delta N_{\rm eff} \leq 0.34$: T-0, C-1, and
-FractonPWave pass unconditionally; S-0 (sterile) gives $\Delta N_{\rm
+FractonPWave pass for the assumed value $\Delta N_{\rm eff}=0$; S-0 (sterile) gives $\Delta N_{\rm
 eff} = 3.0$ (factor $\sim 7.8\times$ excess) and FGTorsion gives
 $\Delta N_{\rm eff} \geq 1.0$ as radiation-thermalized e-loops, both
 conditional on thermalization at $T_{\rm BBN} \approx
@@ -1514,10 +1542,50 @@ D.~Diakonov,
 ``Towards lattice-regularized Quantum Gravity,''
 arXiv:1109.0091 (2011).
 
-\bibitem{Wan2019}
-Z.~Wan, J.~Wang, and Y.~Zheng,
-``Quantum 4d Yang--Mills theory and time-reversal symmetric 5d higher-gauge topological field theory,''
-Phys.\ Rev.\ D \textbf{100}, 085012 (2019), arXiv:1904.00994.
+\bibitem{WanWang2020}
+Z.~Wan and J.~Wang,
+``Beyond Standard Models and Grand Unifications: anomalies, topological terms, and dynamical constraints via cobordisms,''
+JHEP \textbf{07}, 062 (2020), arXiv:1910.14668.
+
+\bibitem{Garcia-Etxebarria2019}
+I.~Garc\'ia-Etxebarria and M.~Montero,
+``Dai-Freed anomalies in particle physics,''
+JHEP \textbf{08}, 003 (2019), arXiv:1808.00009.
+
+\bibitem{Hsieh2018}
+C.-T.~Hsieh,
+``Discrete gauge anomalies revisited,''
+arXiv:1808.02881 (2018).
+
+\bibitem{WanWang2025}
+Z.~Wan and J.~Wang,
+``Anomalous (3+1)d Fermionic Topological Quantum Field Theories via Symmetry Extension,''
+arXiv:2512.25038 (2025).
+
+\bibitem{CordovaOhmori2020}
+C.~C\'ordova and K.~Ohmori,
+``Anomaly constraints on gapped phases with discrete chiral symmetry,''
+Phys.\ Rev.\ D \textbf{102}, 025011 (2020), arXiv:1912.13069.
+
+\bibitem{Wang2020}
+J.~Wang,
+``Anomaly and Cobordism Constraints Beyond the Standard Model: Topological Force,''
+arXiv:2006.16996 (2020).
+
+\bibitem{Wang2021}
+J.~Wang,
+``Unified model beyond grand unification,''
+Phys.\ Rev.\ D \textbf{103}, 105024 (2021), arXiv:2012.15860.
+
+\bibitem{CostaDobrescuFox2019}
+D.~B.~Costa, B.~A.~Dobrescu, and P.~J.~Fox,
+``General Solution to the U(1) Anomaly Equations,''
+Phys.\ Rev.\ Lett.\ \textbf{123}, 151601 (2019), arXiv:1905.13729.
+
+\bibitem{AllanachGripaiosToobySmith2020}
+B.~C.~Allanach, B.~Gripaios, and J.~Tooby-Smith,
+``Geometric general solution to the $U(1)$ anomaly equations,''
+JHEP \textbf{05}, 065 (2020), arXiv:1912.04804.
 
 \bibitem{DESI2024}
 DESI Collaboration, ``DESI 2024 VI: cosmological constraints from the
