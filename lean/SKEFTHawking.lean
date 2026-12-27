@@ -1811,6 +1811,8 @@ import SKEFTHawking.RegulatorExtremal
 import SKEFTHawking.RegulatorShape
 import SKEFTHawking.ProperTimeExpansion
 import SKEFTHawking.InducedEntropyCompletion
+import SKEFTHawking.MatrixHeatTrace
+import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy

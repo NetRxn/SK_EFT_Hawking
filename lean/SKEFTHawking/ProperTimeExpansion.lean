@@ -72,8 +72,8 @@ The heat-kernel trace formulas are inputs. They enter as the definitions
   transverse-traceless perturbations, with the angular averages
   `⟨(ḣ_ij p_i p_j)²⟩ = (2/15) q² ḣ²` and `⟨ḣ_ai p_i ḣ_aj p_j⟩ = (1/3) q ḣ²`
   taken and the polynomial in `ε` multiplied out. It is this project's own
-  calculation and is not taken from a published source. Its reduction from
-  the trace is not formalized, and no source-form identity is proved for it;
+  calculation. `DiracKineticTrace` derives it from the spinor trace of the
+  squared operator and lists the inputs that remain there;
 - the squared speed is defined as the ratio `−b₁ / b₂` of the gradient and
   kinetic coefficients. That this ratio is the speed of transverse-traceless
   modes is the quadratic action of those modes and is not derived here.
@@ -137,7 +137,7 @@ private theorem rpow_mul_pow {q : ℝ} (hq : 0 < q) (a : ℝ) (j : ℕ) :
   congr 1
   ring
 
-private theorem integrableOn_bent (k : ℕ) {a ε s : ℝ} (ha : 0 < a) (hε : 0 ≤ ε)
+theorem integrableOn_bent (k : ℕ) {a ε s : ℝ} (ha : 0 < a) (hε : 0 ≤ ε)
     (hs : 0 < s) :
     IntegrableOn (fun q : ℝ => q ^ (a - 1) * exp (-(s * (q + ε * q ^ k)))) (Ioi 0) := by
   refine Integrable.mono' (integrableOn_moment ha hs) ?_ ?_
