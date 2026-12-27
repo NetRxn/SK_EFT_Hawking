@@ -83,12 +83,20 @@ def oleans(folder: Path) -> Iterator[Path]:
         yield from (Path(parent, name) for name in names if name.endswith(".olean"))
 
 
-def stamps(root: Path) -> Counter[str]:
+def stamps(root: Path) -> Counter[str] | OSError:
     """Count the Lean versions in a checkout's own files and one file from each package."""
+    try:
+        return read_stamps(root)
+    except OSError as exc:
+        return exc
+
+
+def read_stamps(root: Path) -> Counter[str]:
     lake = root / "lean/.lake"
     files = list(oleans(lake / "build/lib/lean"))
-    for package in lake.glob("packages/*/.lake/build/lib/lean"):
-        files += islice(oleans(package), 1)
+    packages = lake / "packages"
+    for package in packages.iterdir() if packages.is_dir() else ():
+        files += islice(oleans(package / ".lake/build/lib/lean"), 1)
     found: Counter[str] = Counter()
     for path in files:
         try:
@@ -154,6 +162,11 @@ def inspect(workspace: Path, candidate: Path | None, installed: Path) -> tuple[s
     for root, found in counts.items():
         name = root.relative_to(workspace) if root.is_relative_to(workspace) else root
         report, expected = (failures, pin_of(root)) if root == candidate else (elsewhere, want)
+        if isinstance(found, OSError):
+            report.append(f"checkout {name} could not be checked: {found}")
+            continue
+        if pin_of(root) != want and root == candidate:
+            warnings.append(f"the candidate pins {pin_of(root)}, and origin/main has {want}")
         if pin_of(root) != expected or not expected.startswith(PREFIX):
             report.append(f"checkout {name} pins {pin_of(root)}")
         for version, count in sorted(found.items()):
@@ -172,6 +185,19 @@ def inspect(workspace: Path, candidate: Path | None, installed: Path) -> tuple[s
                 elsewhere.append(f"{config.relative_to(workspace)} starts a server on {owner_pin(path)}")
 
     checked = 0
+    try:
+        checked = inspect_processes(workspace, primaries, allowed, elsewhere)
+    except (OSError, subprocess.SubprocessError) as exc:
+        elsewhere.append(f"processes and ports could not be checked: {exc}")
+    files = sum(found.total() for found in counts.values() if isinstance(found, Counter))
+    summary = (f"Lean {want.removeprefix(PREFIX)}: {len(live)} live checkouts, "
+               f"{files} compiled files, {checked} processes and ports checked")
+    return summary, failures, warnings + stale_plugins(primaries, installed)
+
+
+def inspect_processes(workspace: Path, primaries: list[Path], allowed: set[str], report: list[str]) -> int:
+    """Report Lean processes, servers and slot ports off the allowed versions. Returns how many it saw."""
+    checked = 0
     lean: dict[str, tuple[str, str]] = {}
     table = subprocess.run(["ps", "-axww", "-o", "pid=,command="], capture_output=True, text=True, check=True)
     for line in table.stdout.splitlines():
@@ -184,24 +210,21 @@ def inspect(workspace: Path, candidate: Path | None, installed: Path) -> tuple[s
             if server and Path(server[1]).is_relative_to(workspace):
                 checked += 1
                 if owner_pin(server[1]) not in allowed:
-                    elsewhere.append(f"server process {pid} serves a checkout on {owner_pin(server[1])}")
+                    report.append(f"server process {pid} serves a checkout on {owner_pin(server[1])}")
     folder = folders_of([pid for pid, (_, command) in lean.items() if str(workspace) not in command])
     for pid, (version, command) in lean.items():
         if str(workspace) in command or Path(folder.get(pid, "/")).is_relative_to(workspace):
             checked += 1
             if PREFIX + version not in allowed:
-                elsewhere.append(f"process {pid} runs Lean {version}")
+                report.append(f"process {pid} runs Lean {version}")
     ports = {slot["proxy_port"] for repo in primaries for path in repo.glob("config/lean-slots.*.json")
              for slot in json.loads(path.read_text(encoding="utf-8"))["slots"].values()}
     for port in sorted(ports):
         for pid, cwd in folders_of(lsof(f"-tiTCP:{port}", "-sTCP:LISTEN")).items():
             checked += 1
             if owner_pin(cwd) not in allowed:
-                elsewhere.append(f"port {port} is served by process {pid} from {cwd} on {owner_pin(cwd)}")
-    summary = (f"Lean {want.removeprefix(PREFIX)}: {len(live)} live checkouts, "
-               f"{sum(map(Counter.total, counts.values()))} compiled files, "
-               f"{checked} processes and ports checked")
-    return summary, failures, warnings + stale_plugins(primaries, installed)
+                report.append(f"port {port} is served by process {pid} from {cwd} on {owner_pin(cwd)}")
+    return checked
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -168,24 +168,35 @@ def test_slot_port_is_judged_by_the_checkout_serving_it(workspace, version):
 
 def test_failing_lsof_cannot_pass(workspace):
     env = fake_tools(workspace, [f"{lean(NEW)} --server"], "echo broken >&2; exit 1")
-    check(workspace, code=2, says="lsof failed: broken", env=env)
+    check(workspace, code=1, says="FAIL processes and ports could not be checked: lsof failed: broken", env=env)
+    check(workspace, "--candidate", str(workspace / PRIMARY), code=0, says="WARN processes and ports", env=env)
 
 
-def test_unreadable_build_folder_cannot_pass(workspace):
+@pytest.mark.parametrize("folder", ["build/lib/lean/Closed", "packages", "packages/dep/.lake/build/lib/lean"])
+def test_unreadable_build_folder_cannot_pass(workspace, folder):
     if os.geteuid() == 0:
         pytest.skip("root can read every folder")
-    closed = workspace / "Substrate/lean/.lake/build/lib/lean/Closed"
-    closed.mkdir()
+    closed = workspace / "Substrate/lean/.lake" / folder
+    closed.mkdir(parents=True)
     closed.chmod(0)
     try:
-        check(workspace, code=2, says="could not run")
+        check(workspace, code=1, says="FAIL checkout Substrate could not be checked")
+        check(workspace, "--candidate", str(workspace / "Substrate"), code=1, says="FAIL checkout Substrate")
+        check(workspace, "--candidate", str(workspace / PRIMARY), code=0, says="WARN checkout Substrate")
     finally:
         closed.chmod(0o755)
 
 
-def test_unstamped_file_fails(workspace):
+def test_unstamped_or_nightly_file_fails(workspace):
     (workspace / "Substrate/lean/.lake/build/lib/lean/B.olean").write_bytes(b"")
-    check(workspace, code=1, says="compiled by Lean unknown")
+    compiled(workspace / "Substrate", f"{NEW}-nightly-2026-12-01", "C.olean")
+    out = check(workspace, code=1, says="compiled by Lean unknown")
+    assert f"compiled by Lean {NEW}-nightly-2026-12-01" in out
+
+
+def test_candidate_without_a_pin_fails(workspace):
+    (workspace / "Substrate/lean/lean-toolchain").unlink()
+    check(workspace, "--candidate", str(workspace / "Substrate"), code=1, says="FAIL checkout Substrate pins no pin file")
 
 
 def test_checkout_that_lost_its_pin_fails(workspace):
@@ -218,7 +229,8 @@ def test_candidate_is_judged_by_its_own_pin(workspace):
     compiled(gate, "4.40.0")
     check(workspace, code=1, says="gate/Substrate pins")
     env = fake_tools(workspace, [f"{lean('4.40.0')} {gate}/x"])
-    assert "WARN" not in check(workspace, "--candidate", str(gate), code=0, env=env)
+    out = check(workspace, "--candidate", str(gate), code=0, says="WARN the candidate pins", env=env)
+    assert out.count("WARN") == 1
     compiled(gate, NEW, "Stale.olean")
     check(workspace, "--candidate", str(gate), code=1, says=f"has 1 files compiled by Lean {NEW}")
 
