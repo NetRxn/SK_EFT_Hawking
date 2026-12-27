@@ -6,7 +6,9 @@ Coordination: [issue #241](https://github.com/NetRxn/SK_EFT_Hawking/issues/241).
 uv run python scripts/replay_adw_cosmological_reference.py            # core receipt
 uv run python scripts/replay_adw_cosmological_reference.py --rings    # adds the four-cube ring survey
 uv run python -m pytest tests/test_adw_cosmological_reference.py -q
-uv run python scripts/research/adw_covering_sign_survey.py            # sign survey of §7
+uv run python scripts/research/adw_covering_sign_survey.py            # sign survey of §7, items 1–4
+uv run python scripts/research/adw_matching_contraction.py            # matching basis and §7, items 5–9
+uv run python -m pytest tests/test_adw_matching_contraction.py -q
 ```
 
 **Status.** Exact finite-lattice mathematics with an executable exact-arithmetic replay.
@@ -14,7 +16,8 @@ Each statement below is labelled *proved* (argument given here), *computed* (exa
 or *open*. Nothing here is a Lean theorem, a lattice phase, a continuum statement or a
 claim about physical gravity. Sections 1–6 were reviewed independently with separately
 written code; the review record is on the pull request that introduced them. Section 7 was
-added afterwards and carries its own review on the pull request that added it.
+added afterwards, in two parts; each part carries its own review on the pull request that
+added it.
 
 ## 1. Object
 
@@ -151,10 +154,12 @@ site-local weights and three link states (empty, vector channel, scalar channel)
 
    At `L = 4` a line has two dimers, so a re-pairing that joins two components gives
    `N = N_(G₁) N_(G₂) / 4`. The rule does not apply when two dimers of the line lie in the
-   same component. A component cut at two edges is in general a combination
-   `α δδ + β δδ + γ δδ` of the three pairings of its four legs; its own count is
-   `16α + 4β + 4γ`, while a re-paired closure is `4α + 4β + 16γ`, and the two differ unless
-   `α = γ`.
+   same component. A component cut at the two dimers of one line has four legs, two on even
+   and two on odd sites, and by §7 item 5 it is a combination `α M₁ + β M₂` of the two
+   matchings of even legs with odd legs: `M₁` is the line's own pairing and `M₂` the
+   re-paired one. The pairing of legs of equal parity does not occur. The line's own count
+   is `16α + 4β` and the re-paired count is `4α + 16β`; the two-edge rule is the case
+   `β = 0`.
 4. **Single-axis re-pairings are positive (proved, every even `L ≥ 4`).** If only lines of
    one axis are re-paired relative to the tiled covering, the network factorizes over the
    `(L/2)³` columns of cubes along that axis. In a column, cut the set `S` of re-paired
@@ -222,8 +227,9 @@ Taylor factorial each change it (`81/8`, `−81/4`, `−27/8`).
 
 ## 7. Sign of a component: structure and evidence
 
-The open question of §8 is whether `N_G ≥ 0` for every all-linear lattice component. The
-survey script records what is known beyond §5.
+The question is whether `N_G ≥ 0` for every all-linear lattice component. Items 1–4 are
+replayed by the survey script and items 5–9 by the matching-contraction script. The answer
+is no on general periodic lattices (item 9) and open on hypercubic ones (§8).
 
 1. **The sign of a colouring is constant on Kempe classes (proved).** A Kempe switch
    exchanges two colours along an alternating cycle, which transposes the colours at every
@@ -263,17 +269,94 @@ survey script records what is known beyond §5.
 4. **Positivity there is not termwise (computed).** For fixed colours on the crossing
    legs, the half-lattice amplitude takes both signs as the pattern varies.
 
+5. **Matching basis (proved).** Give every even site an upper epsilon and every odd site a
+   lower one. Every edge then joins an upper index to a lower index, so any partial
+   contraction of a component is an `SL(4)` invariant, and
+
+       ε^(a₁a₂a₃c) ε_(b₁b₂b₃c) = Σ_(σ ∈ S₃) sgn(σ) δ^(a₁)_(b_σ(1)) δ^(a₂)_(b_σ(2)) δ^(a₃)_(b_σ(3))
+
+   makes it an integer combination of perfect matchings between its open legs on even
+   sites and its open legs on odd sites. Joining two legs merges two matched pairs or
+   closes a loop worth 4. A cut with `k` legs of each parity therefore needs at most `k!`
+   matchings instead of `(2k − 1)!!` pairings, and no pairing of two legs of equal parity
+   occurs. The script contracts any component this way in exact integers. It agrees with
+   the pairing survey of item 3, with a dense contraction and with direct enumeration of
+   colourings (computed).
+6. **No induction on lines (computed).** In the notation of §5 item 3, flipping one line
+   changes the count from `16α + 4β` to `4α + 16β`. If `α` and `β` were never negative the
+   ratio would stay within `[1/4, 4]` and positivity would follow line by line from the
+   tiled covering. It does not: with odd first-axis lines `(0,0,0)` and `(1,0,0)` and
+   second-axis patterns `(224, 136)` of item 3, flipping one second-axis line takes
+   `10,060,181,236,875,264` to `2,139,371,870,355,456`, a ratio of `4.70`, so `β < 0`
+   there. The matching coefficients of a cut component are not sign-definite.
+7. **Three dimensions: the analogous count can be negative (computed).** Replace `ε_abcd`
+   by `ε_abc` on a three-dimensional lattice. In the family of a `4 × 4` plane with one
+   tiled axis, exactly 4 of the 65,536 members are negative. They are the *staggered*
+   coverings, in which every even site is paired with its forward neighbour along both
+   plane axes, and their count is `−1,680` against `24⁴` for the tiled covering. On the
+   full `4³` lattice the staggered covering has two 32-site components, each a honeycomb
+   lattice on a torus with the same count `−1,680`. Positivity is therefore not a property
+   of geometric labellings in every dimension, and an argument for it has to use dimension
+   four.
+8. **Four dimensions, two-axis family, further members (computed).** The first 2,000
+   configurations of `--sample 2000 --seed 11`, with every line of both axes odd
+   independently, are all positive; the smallest is `≈ 9.3 × 10⁻⁷ N_Q4⁴`. The staggered
+   covering of the `4 × 4 × 2 × 2` torus, a single 64-site component of this family, has
+   `N = 518,763,933,696 ≈ 2.48 × 10⁻⁷ N_Q4⁴` (`--wide`), the smallest value met in the
+   family and still positive.
+9. **General periodic lattices: components of negative weight exist (computed, three
+   methods).** Let `Λ` be a sublattice of the even sublattice of `Z⁴` such that the eight
+   neighbours `x ± e_μ` of a site are distinct modulo `Λ`. The torus `Z⁴/Λ` is bipartite
+   with distinct links, which is all that §3 and §4 use, so the occupancy classes and the
+   component weight `(3/16)ⁿ (−1)^(n/2) N_G` hold there. Its *fully staggered* covering
+   pairs every even site with its forward neighbour along every axis. The even sites of
+   one component are the points of `{x : Σ x_μ = c}` modulo `Λ`, so a component is the
+   diamond lattice on a three-dimensional torus, with one *cell* per even site and its
+   four bond directions as axis labels. Over all sublattices of `{x : Σ x_μ = 0}` of a
+   given index for which the four neighbours of a site are distinct (no count vanishes):
+
+   | Cells (sites) | Sublattices | With negative weight | Smallest and largest `N_G` |
+   |---|---|---|---|
+   | 5 (10) | 6 | 0 | `−576` … `−576` |
+   | 6 (12) | 30 | 0 | `576` … `5,376` |
+   | 7 (14) | 20 | 0 | `−9,216` … `−2,496` |
+   | 8 (16) | 76 | 0 | `8,256` … `70,656` |
+   | 9 (18) | 63 | 3 | `−55,296` … `42,624` |
+   | 10 (20) | 120 | 0 | `8,256` … `1,069,056` |
+   | 11 (22) | 72 | 0 | `−399,936` … `−40,896` |
+   | 12 (24) | 298 | 36 | `−297,024` … `16,859,136` |
+   | 13 (26) | 110 | 8 | `−4,157,376` … `497,664` |
+   | 14 (28) | 266 | 0 | `25,344` … `268,763,136` |
+   | 15 (30) | 270 | 48 | `−44,435,136` … `11,985,024` |
+
+   An odd number of cells gives `(−1)^(n/2) = −1`, so there the weight is negative where
+   `N_G` is positive. The smallest case with an even number of cells is the 24-site
+   component with sublattice rows `(1,0,3)`, `(0,1,4)`, `(0,0,12)` in the basis
+   `e_i − e_0`: `N_G = −297,024`, from 753,600 positive and 1,050,624 negative colourings.
+   Its lattice `Z⁴/Λ` has 48 sites and two such components. The three methods are the
+   matching basis, the dense contraction of the survey script and direct enumeration.
+
+   On a hypercubic lattice with even extents the fully staggered covering exists as well.
+   With an extent 2 allowed its component is the cube on `2⁴`, a single-axis re-pairing on
+   `4 × 2³` and the 64-site component of item 8 on `4 × 4 × 2 × 2`, all positive. On
+   `4 × 4 × 4 × 2` and on `4⁴` it is one and the same 128-site graph (64 cells), which is
+   not evaluated: a cut between two layers of cells has 16 legs of each parity.
+
 ## 8. Open
 
-- **Sign of a general lattice component.** `N_G > 0` in every evaluated case with the
-  geometric labelling (§7), but no proof covers
-  an arbitrary all-linear component. Mixed configurations multiply positive doubled weights
-  by all-linear sums over a region that need not be reflection symmetric, so `c_V > 0` for
-  even `L ≥ 4` is **not** established; what is proved is that the all-linear total and the
-  doubled total are each strictly positive.
-- **Generic connected coverings.** The exact count of a covering whose cubes are joined by
-  many lines (such as the pseudo-random fixture in the issue) needs a contraction beyond
-  the frontier method used here.
+- **Sign of a component on a hypercubic lattice.** Components of negative weight exist on
+  general periodic lattices (§7 item 9), so termwise positivity is not a property of the
+  model. On hypercubic lattices with even extents every component evaluated so far is
+  positive (§5, §7). The decisive untested case is the 128-site component of the fully
+  staggered covering at `L = 4`: it is the hypercubic member of the family that turns
+  negative elsewhere. If it is negative, `c_V > 0` cannot follow from signs alone and
+  needs a bound on the mixed configurations. In either case `c_V > 0` for even `L ≥ 4` is
+  **not** established; what is proved is that the all-linear total and the doubled total
+  are each strictly positive.
+- **Wide components.** The matching basis reaches cuts with about ten legs of each parity.
+  The 128-site staggered component and a generic covering of all 256 sites (such as the
+  pseudo-random fixture in the issue) need more: a transfer method that uses the
+  translation symmetry of the staggered component, or a sign-problem-free sampler.
 - **Uniform bound.** No connected literal-metric bound uniform in `L` is attempted. A
   special finite `Z > 0` or binary support is not a zero-free region.
 - **Formalization.** The local identities of §2 and the counts of §6 are finite and
