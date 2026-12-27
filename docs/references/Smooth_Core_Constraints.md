@@ -55,6 +55,16 @@ open collar. Smoothness of χ and equality on a neighborhood give matching
 jets and no metric thin shell. The reference is generally curved in its
 transition; no Einstein equation has been solved for it.
 
+**This cap cannot carry its own gravity with ordinary matter.** Put `f=w′/R`.
+The two angular null directions give `Ric(k±,k±)=f²±f′`. Einstein's equation
+with positive coupling and a total stress obeying the null energy condition
+would need `|f′|≤f²`. Since `f=0` on the flat inner collar, Grönwall's
+inequality then forces `f=0` throughout, so w could never change. No cutoff or
+material law avoids this for the metric form above; a different metric family
+might. The argument is analytic, not Lean-proved
+([derivation](https://github.com/NetRxn/SK_EFT_Hawking/issues/258#issuecomment-7587302283)).
+The fixed-background construction below is unaffected.
+
 Choose a smooth circular velocity by prescribing `Ω=uᵠ` and setting
 `uᵗ=√(1+R²Ω²)−wΩ`. It is future unit timelike. Let Ω vanish across
 the geometric transition and turn on only in the flat `w=b` band, reaching
@@ -132,7 +142,8 @@ turns on in the field-free flat band, and the unchanged exterior has `p′=0`.
 The altered charge profile must equal the exterior on a neighborhood, so the
 remaining adverse-force support is compact. These choices imply `p′≥0`,
 `p≤0` inward and `ε=W−p≥|p|` for `W>0`. The perfect-fluid dominant,
-weak and null energy inequalities then hold; all center values are finite.
+weak and null energy inequalities then hold for this fluid on the fixed
+background; all center values are finite.
 Choose W constant on an open axis neighborhood, so ε and the isotropic
 stress are smooth in Cartesian coordinates there, rather than merely finite
 as functions of R. The strong energy condition additionally needs `ε+3p=W+2p≥0` and is
@@ -142,8 +153,11 @@ static inner region; choosing W does not specify an equation of state.
 ## Fixed constitutive laws and decision
 
 The relaxed construction survives the analytic gate with the placement and
-sign conditions above. It requires a changed reference, signed charge and
-freely chosen enthalpy/tension. It supplies neither a material prediction nor
+sign conditions above. A changed reference is necessary if the exterior Killing
+action is kept, and charge of both signs is necessary for a regular field-free
+axis with no other flux boundary. The construction also uses freely chosen
+enthalpy and tension; that choice is sufficient, and is not shown to be
+necessary. It supplies neither a material prediction nor
 dynamical or collective stability.
 
 Two fixed-law controls fail:
@@ -165,11 +179,15 @@ explicit fixed-law obstructions could be pursued. **No-go:** formalizing this
 as existence for a specified ordinary material, the original flat reference,
 a self-gravitating solution or a stable dynamical core. First specify a
 compatible sign-changing charge model and EOS (with an exterior zero-pressure
-interval), then recheck the full force balance. #255's remaining independent
+interval), then recheck the full force balance. That would settle the material
+question on the fixed background only: self-gravity needs a different metric
+family, as shown above. The [magnetized-layer note](Magnetized_Layer_Certificate.md)
+records a construction on main that includes gravity. #255's remaining independent
 acceptance controls still gate any completed matter-matching claim.
 
 Replay the bounded algebra with
 `uv run python scripts/replay_smooth_core_constraints.py`. It checks the cap
-metric and inverse, general acceleration, complete matter stress divergence,
-Maxwell flux identity, exterior force balance and the third-moment derivative.
+metric and inverse, the null Ricci contractions, velocity normalization, general
+acceleration, complete matter stress divergence, covariant Maxwell divergence,
+exterior force balance, and the third moment with its second derivative.
 There is no numerical evolution or simulation sweep.

@@ -1,5 +1,6 @@
 """Exact regression controls for the D6, D1, D7 and D4 finite-model proofs."""
 
+import cmath
 from fractions import Fraction
 from functools import reduce
 from itertools import combinations, product
@@ -102,7 +103,14 @@ def bp_controls():
         and belief == [60, 112]
         and normalized(exact) == normalized(belief)
     )
-    assert normalized(binary_marginals(path, [left, lambda _: 0], 1)[0]) is None
+    # At an endpoint one round sees only the incident factor and is not exact.
+    exact, belief = binary_marginals(path, [left, right], 0)
+    assert exact == [17, 26] and belief == [6, 8]
+    assert normalized(exact) != normalized(belief)
+    # Two nonzero factors with incompatible supports have no normalizable belief.
+    supports = [lambda s: int(s[1] == 0), lambda s: int(s[1] == 1)]
+    exact, belief = binary_marginals(path, supports, 1)
+    assert normalized(exact) is None and normalized(belief) is None
 
     # Each incident factor sums independently over the variables outside its scope.
     star = [(0, 1), (0, 2), (0, 3)]
@@ -113,8 +121,9 @@ def bp_controls():
     exact, belief = binary_marginals(path, [bad, right], 1)
     assert normalized(exact) != normalized(belief)
 
+    edge = lambda a, b: 2 if a == b else 1
     triangle = list(product((0, 1), repeat=3))
-    weights = [2 ** sum(s[i] == s[(i + 1) % 3] for i in range(3)) for s in triangle]
+    weights = [prod(edge(s[i], s[(i + 1) % 3]) for i in range(3)) for s in triangle]
     pair = [
         sum(w for s, w in zip(triangle, weights) if s[:2] == state)
         for state in product((0, 1), repeat=2)
@@ -126,12 +135,14 @@ def bp_controls():
         Fraction(5, 14),
     )
     assert Fraction(sum(weights), 6**3) == Fraction(7, 54)
-    edge_belief = normalized([2, 1, 1, 2])
+    # Unit messages leave the edge factor itself as the pair belief.
+    edge_belief = normalized([edge(a, b) for a, b in product((0, 1), repeat=2)])
+    assert edge_belief == (Fraction(1, 3), Fraction(1, 6), Fraction(1, 6), Fraction(1, 3))
     assert all(x != y for x, y in zip(normalized(pair), edge_belief))
     for i, j in ((0, 1), (1, 2), (2, 0)):
         for target, bit in product(range(3), (0, 1)):
             # The unit bundle is fixed for every factor-to-variable coordinate.
-            assert sum(Fraction(1 + (s[i] == s[j]), 6)
+            assert sum(Fraction(edge(s[i], s[j]), 6)
                        for s in triangle if s[target] == bit) == 1
     print(
         "PASS D7: path and star normalization, zero mass, nonlocal factor and loopy pair controls"
@@ -171,10 +182,23 @@ def ising_controls():
     assert [p for p, v in differences(True) if not v.is_zero] == [(1, 1)]
     # Both paths through the first pair end at sigma after the third fusion.
     assert [c for intermediate in fusion(1, 1) for c in fusion(intermediate, 1)] == [1, 1]
-    reduce_poly = lambda value: Poly(value.expand(), z).rem(modulus).as_expr()
+    reduce_poly = lambda value: Poly(value, z).rem(modulus).as_expr()
+    # The nine traces see only squared phases. These identities fix the phases themselves.
+    vacuum, fermion, mixed = (braid(1, 1, 0, False), braid(1, 1, 2, False),
+                              braid(1, 2, 1, False))
+    assert [reduce_poly(p**2) for p in (vacuum, fermion)] == [-(z**6), z**6]
+    half_root = Rational(1, 2) * dim[1]
+    assert reduce_poly(half_root * (1 + mixed) - vacuum**2) == 0
+    assert reduce_poly(half_root * (1 - mixed) - vacuum * fermion) == 0
+    # At the primitive root exp(i pi/8) the table is sqrt(2) sin(pi (a+1)(b+1)/4).
+    root = cmath.exp(1j * cmath.pi / 8)
+    for a, b in product(range(3), repeat=2):
+        value = complex(Poly(twice_s[a][b], z).eval(root))
+        assert abs(value - 2**0.5 * cmath.sin(cmath.pi * (a + 1) * (b + 1) / 4)) < 1e-12
     f_matrix = Rational(1, 2) * dim[1] * Matrix([[1, 1], [1, -1]])
-    r_matrix = Matrix.diag(-(z**7), z**3)
+    r_matrix = Matrix.diag(vacuum, fermion)
     r_inverse = Matrix.diag(z, -(z**5))
+    assert (r_matrix * r_inverse).applyfunc(reduce_poly) == Matrix.eye(2)
     second_inverse = (f_matrix * r_inverse * f_matrix).applyfunc(reduce_poly)
     word = (r_matrix * second_inverse) ** 2
     ordinary = reduce_poly(word.trace())

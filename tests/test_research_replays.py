@@ -8,7 +8,7 @@ from scripts.research import publication_bundle_controls as bundles
 
 def test_smooth_core_constraints_replay(capsys):
     smooth_core.main()
-    assert capsys.readouterr().out.count("PASS") == 3
+    assert capsys.readouterr().out.count("PASS") == 4
 
 
 @pytest.mark.parametrize(
