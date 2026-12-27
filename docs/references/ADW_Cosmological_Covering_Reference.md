@@ -11,6 +11,10 @@ uv run python scripts/research/adw_matching_contraction.py            # matching
 uv run python scripts/research/adw_matching_contraction.py --tori 4 5 15                       # §7 item 9, first table
 uv run python scripts/research/adw_matching_contraction.py --tori 4 8 32 --cube-covers --by-orbit --max-states 6000000   # second table (about 15 min, 6 GB)
 uv run python -m pytest tests/test_adw_matching_contraction.py -q
+uv run python scripts/research/adw_embedded_components.py --tori 16 28    # §7 item 10
+uv run python scripts/research/adw_embedded_components.py --double-covers # §7 item 11
+uv run python scripts/research/adw_embedded_components.py --site-sets 4 --sample 300 --seed 1   # §7 item 12
+uv run python -m pytest tests/test_adw_embedded_components.py -q
 ```
 
 **Status.** Exact finite-lattice mathematics with an executable exact-arithmetic replay.
@@ -239,7 +243,8 @@ Taylor factorial each change it (`81/8`, `−81/4`, `−27/8`).
 The question is whether the weight of every all-linear lattice component is non-negative.
 On a rectangular lattice with even extents that is `N_G ≥ 0`; on a general bipartite
 lattice it is the sign of `(−1)^(n/2) N_G` (§4). Items 1–4 are replayed by the survey
-script and items 5–9 by the matching-contraction script. The answer is no on some
+script, items 5–9 by the matching-contraction script and items 10–12 by the
+embedded-components script. The answer is no on some
 sheared tori `Z⁴/Λ`: the staggered components of negative weight found there have
 `Λ′ = Λ ∩ A₃` not inside `2Z⁴`, and so do not cover the 4-cube (item 9). It is open for
 components that cover the 4-cube, and hence for the rectangular lattices of the
@@ -399,18 +404,85 @@ declared construction (§8).
    torus `A₃/4A₃` with 64 cells, which is not evaluated: a cut between two layers of
    cells has 16 legs of each parity.
 
+10. **The all-linear total can be negative without reflection planes (computed, two
+    methods).** For every torus `Z⁴/Λ` of item 9's kind with 16 to 28 sites, up to axis
+    permutations and reversals, take the sum over the coverings in which every site is
+    linear, each weighted by the product of `(−1)^(n/2) N_G` over its components. Classes
+    with more than 14 lines are left out.
+
+    | Sites | Classes evaluated | Classes with a covering of negative weight | Smallest average sign | Total |
+    |---|---|---|---|---|
+    | 16 | 4 of 4 | 1 | `0.92` | positive in all |
+    | 18 | 2 of 2 | 2 | `−0.30` | `−18,192,384` in one, `+768,384` in the other |
+    | 20 | 3 of 3 | 2 | `0.94` | positive in all |
+    | 22 | 1 of 1 | 0 | `1` | positive |
+    | 24 | 11 of 15 | 8 | `0.68` | positive in all |
+    | 26 | 3 of 3 | 1 | `0.89` | positive in all |
+    | 28 | 10 of 10 | 7 | `0.87` | positive in all |
+
+    The average sign is the total divided by the sum of the absolute weights. The negative
+    case has Hermite rows `(1,0,1,2)`, `(0,1,1,4)`, `(0,0,3,3)`, `(0,0,0,6)`: twelve lines
+    of length 6 and 4,096 coverings, each a single 18-site component, 2,304 of them of
+    negative weight. Its total was recomputed by direct enumeration of the colourings of
+    all 4,096 coverings (the compiled enumerator of the script, in the slow tests). On a
+    rectangular lattice the same total is strictly positive by
+    §5 item 5, so that positivity belongs to the reflection planes and not to the model.
+    The coefficient `c_V` of this torus also contains the mixed and doubled
+    configurations, which are not computed here.
+11. **Two-sheeted coverings of the cube: 36 classes are negative, and none of them embeds
+    (computed, exhaustive; criterion proved).** A two-sheeted covering of `Q4` with the
+    lifted axis labelling is a `Z₂` voltage on the 32 edges up to exchanging the sheets
+    over a vertex: `2¹⁷` coverings, 560 classes under the 384 labelled symmetries of the
+    cube. Of these classes 36 have `N_G < 0`, from `−9,616,896` to `−13,824`, and none
+    has `N_G = 0`. The most negative one has voltage on the edges `(1,1)`, `(1,2)`,
+    `(1,3)`, `(2,2)`, `(5,1)` in the notation (vertex, axis) of the script; direct
+    enumeration gives 60,964,224 positive and 70,581,120 negative colourings.
+
+    *Embedding (proved).* Write a site of a rectangular lattice with even extents as
+    `p = v + 2q`, `v ∈ {0,1}⁴`. A step along axis `a` changes `v_a` and leaves `q_b`
+    alone for `b ≠ a`. In a component the function `q_b` is therefore constant along the
+    edges of the axes other than `b`, and two sites over the same `v` differ in some
+    `q_b`. For two sheets this says that the 3-cube through `v` perpendicular to `b`
+    lifts to two disjoint copies. If no axis had both of its 3-cubes of that kind, the
+    vertex on the other side of every axis would have none, so some axis `b` has both:
+    the component is two pairs of 3-cubes joined along `b`, a single-axis re-pairing,
+    positive by §5 item 4. Conversely those embed in a lattice of extent 4 along `b`.
+
+    The 14 classes of this kind (the trivial covering and 13 connected ones) are positive,
+    with values from `13,510,656` to `434,006,016`. A direct list of every 32-site
+    component of the `4⁴` lattice (item 12 with two sheets: 16,800 components with one
+    site fixed) takes exactly these 13 values. None of the 36 negative classes embeds.
+    So covering the cube with the lifted labelling does not make `N_G` non-negative; an
+    argument has to use the coordinates `q_b`. The staggered tori of item 9 that cover
+    the cube are not all of the embedding kind: the 32-site value `22,603,776` belongs to
+    a covering that does not embed.
+12. **Components of the `4⁴` lattice with 48 and 64 sites (computed, sample).** A set of
+    sites with `k` sites in each parity class carries a component exactly when every
+    axis line meets it in 0, 2 adjacent or 4 sites; a line met in 4 sites has two
+    pairings. With one site fixed there are 16 such sets for `k = 1` (the cubes), 2,864
+    for `k = 2`, 178,512 for `k = 3` and 5,264,888 for `k = 4`, the last with up to 32
+    full lines. Random sets and pairings for `k = 4` gave 12,883 distinct components with
+    48 or 64 sites, nearly all changing sheet along three or four axes, which the
+    two-axis family of items 3 and 8 does not reach. All are positive; the smallest are
+    `40,686,606,336 ≈ 7.4 × 10⁻⁴ N_Q4³` and `20,110,605,340,416 ≈ 9.6 × 10⁻⁶ N_Q4⁴`.
+    These runs were made with the prototype of the script and are not in the test suite;
+    the slow tests repeat a sample of 150 sets. The two-axis blocks remain the smallest
+    known at 64 sites.
+
 ## 8. Open
 
-- **Sign of a component that covers the cube.** Components of negative weight exist on
-  sheared tori (§7 item 9), but those do not cover the 4-cube. Every component evaluated
-  that does is positive: the families of §5 and §7 on rectangular lattices and the
-  staggered tori of the second table in §7 item 9. No proof is known, and item 7 shows
-  that one has to use dimension four, while item 9 shows that it has to use the covering
-  of the cube and not only bipartiteness and the geometric labelling. The smallest
-  untested member of the staggered family on a rectangular lattice with all extents at
-  least 4 is the 128-site component at `L = 4`. If some component that covers the cube is negative, `c_V > 0`
-  cannot follow from signs alone and needs a bound on the mixed configurations. In either
-  case `c_V > 0` for even `L ≥ 4` is **not** established; what is proved is that the
+- **Sign of a component of a rectangular lattice.** Components of negative weight exist
+  on sheared tori (§7 item 9), and coverings of the 4-cube with negative count exist
+  already with two sheets (§7 item 11), but none of them embeds in a rectangular
+  lattice. Every component evaluated that does embed is positive: the families of §5
+  and §7 items 3, 8 and 12. No proof is known. Item 7 shows that one has to use
+  dimension four, and item 11 that it has to use the embedding, that is the coordinates
+  `q_b` that are constant along the axes other than `b`, and not only the covering of
+  the cube with its labelling. The smallest untested member of the staggered family on
+  a rectangular lattice with all extents at least 4 is the 128-site component at
+  `L = 4`. If some component of a rectangular lattice is negative, `c_V > 0` cannot
+  follow from signs alone and needs a bound on the mixed configurations. In either case
+  `c_V > 0` for even `L ≥ 4` is **not** established; what is proved is that the
   all-linear total and the doubled total are each strictly positive.
 - **Wide components.** The matching basis reaches cuts with about ten legs of each parity.
   The 128-site staggered component and a generic covering of all 256 sites (such as the
