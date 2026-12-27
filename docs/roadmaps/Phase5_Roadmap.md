@@ -222,7 +222,7 @@
 - [x] Notebooks — covered by Phase5b_Synthesis notebooks (2026-03-30)
 - [x] Document sync: Inventory Index, README, src/__init__.py, constants.py, roadmap updated (2026-03-28)
 
-**Status:** COMPLETE. Infrastructure + production runs done. MC inner loops vectorized (16× speedup), multiprocessing runner (10 cores), production L=4,6,8 completed in 107 seconds. **Result: Split transition detected** — tetrad and metric susceptibility peaks at different couplings at L=6,8, consistent with vestigial phase. Full results in `docs/vestigial_mc_results/vestigial_mc_20260329T192611.json`.
+**Status:** COMPLETE. Infrastructure + production runs done. MC inner loops vectorized (16× speedup), multiprocessing runner (10 cores), production L=4,6,8 completed in 107 seconds. **Result: no evidence for a phase.** The sites in these runs were independent, so the susceptibility peaks are noise (issue #474). Full results in `docs/vestigial_mc_results/vestigial_mc_20260329T192611.json`.
 
 **Estimated LOE:** Very High (heaviest item in Phase 5)
 **Risk:** High. Novel algorithm (fermion-bag for 8-fermion vertices not done before), sign problem may appear despite SU(2) argument, vestigial phase may not exist (publishable negative result).
@@ -716,7 +716,7 @@ All prompts in `Lit-Search/Tasks/`. Results in `Lit-Search/Phase-5/`.
 - [x] I1: `fermion_bag.py` — action_mean now measured from configs with correct bond state. chi_tetrad/chi_metric added to FermionBagResult. (2026-03-31)
 - [x] I2: `phase_diagram.py` — MC branch emits warning about uncoupled model. Defaults from constants. (2026-03-31)
 
-**Impact on prior claims:** The "split transition detected" claim in Papers 5-6, roadmap 5G summary, Critical Review v3, and stakeholder docs needs to be downgraded. The vestigial phase hypothesis is still open — the corrected MC (with bond coupling) has not yet been run at production scale.
+**Impact on prior claims:** No paper or document may cite these runs as evidence for a vestigial phase. The later lattice model with an auxiliary tetrad field cannot show tetrad order, and the massless model has no critical coupling (`VestigialLatticeWeight.lean`, issue #474). The vestigial phase remains an open hypothesis.
 
 **Verification (2026-03-31):** Quick smoke tests at L=4,6,8 confirm the bond coupling is working:
 1. Observables now depend on coupling strength (no longer flat at 2/3)

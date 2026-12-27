@@ -8,7 +8,7 @@
 
 This document synthesizes all gravity results across Phases 3-4 of the SK-EFT Hawking project into a unified assessment of emergent spin-2 gravity. Three routes to emergent gravity have been investigated: the ADW tetrad condensation mechanism (Paper 5), the vestigial metric phase (Paper 6), and the fracton-gravity Kerr-Schild correspondence (item 3A). These results are organized into a three-level gravity hierarchy.
 
-**Central finding:** The vestigial metric phase (Level 1) is the most accessible and numerically confirmed form of emergent gravity. It should be the priority target for Phase 5 deepening, while the full tetrad (Level 2) and UV-complete (Level 3) targets remain contingent on resolving structural obstacles.
+**Central finding:** The vestigial metric phase (Level 1) needs the least structure of the three levels. No calculation shows yet that it exists. A test needs a lattice model with a second scale and an invariant order parameter (§2.2), while the full tetrad (Level 2) and UV-complete (Level 3) targets remain contingent on resolving structural obstacles.
 
 ---
 
@@ -39,30 +39,19 @@ This document synthesizes all gravity results across Phases 3-4 of the SK-EFT Ha
 **Code:** `src/adw/` (gap_equation.py, hubbard_stratonovich.py, fluctuations.py, wen_model.py, ginzburg_landau.py)
 **Lean:** `lean/SKEFTHawking/ADWMechanism.lean`
 
-### 2.2 Vestigial Gravity (Paper 6): Exists at Mean-Field, Euclidean Pilot Confirms
+### 2.2 Vestigial Gravity (Paper 6): Not Demonstrated
 
-**What was done:** Extended the ADW analysis to include the composite metric correlator g_mu_nu = eta_ab <E^a_mu E^b_nu>. Built a lattice model on a 4D Euclidean hypercubic lattice with Hubbard-Stratonovich-transformed ADW interaction. Ran mean-field analysis and Monte Carlo simulation on L=4 lattices, scanning coupling ratio G/G_c from 0.3 to 3.0.
+**What was done:** Extended the ADW analysis to the composite metric g_mu_nu = eta_ab <E^a_mu E^b_nu>, in mean-field theory and on a four-dimensional Euclidean lattice.
 
 **Key results:**
-- Three-phase structure confirmed by both mean-field and Monte Carlo:
-  - Phase I (pre-geometric): |M_E| = 0, |M_g| ~ 0 (uncorrelated thermal noise, curvature large)
-  - Phase II (vestigial metric): |M_E| = 0, |M_g| > 0 (correlated metric fluctuations, curvature small)
-  - Phase III (full tetrad): |M_E| > 0, |M_g| > 0 (tetrad condensation)
-- Vestigial phase identified by a curvature-based criterion: the curvature at the origin of V_eff drops below ~30% of its weak-coupling value, enabling collectively ordered metric fluctuations. Mean-field window: G/G_c ~ 0.8 to 1.0. MC shows onset at somewhat lower coupling (~0.7) due to fluctuation broadening.
-- Metric eigenvalues are positive-definite (Euclidean signature) throughout the vestigial phase
-- Equivalence Principle violation: bosons experience geometry, fermions do not
+- Mean-field theory for the magnitude of the tetrad has one transition, at G_c. It has no separate transition of the metric. A window below G_c defined by a threshold on the curvature of the potential is a convention.
+- The first Monte Carlo runs used independent sites and are not evidence for a phase.
+- In the lattice model with an auxiliary tetrad field, the averaged tetrad is zero by a local sign symmetry and is not an order parameter. The massless model has no critical coupling. The invariant quantities that can show order, the diagonal part of the traceless metric and products of the field on one link, show no sign of it at the sizes studied. The exact statements are proved in `VestigialLatticeWeight.lean` and `VestigialOrderParameter.lean`; see Paper 6 and issue #474.
+- Every even state has a nonzero mean metric and no mean tetrad. These two facts together do not identify a vestigial phase.
 
-**Significance:** The vestigial phase is the most accessible form of emergent gravity because:
-- It does not require tetrad condensation (no SSB needed)
-- It does not require fermion coupling (no spin-connection gap obstacle)
-- It can be studied numerically without confronting the fermion sign problem (Euclidean pilot)
-- The EP violation is a distinctive, testable prediction
+**What a test needs:** a model with a second scale, such as a hopping term without the tetrad, and an order parameter that vanishes in the symmetric state.
 
-**Limitations:**
-- Euclidean signature only (sign problem for Lorentzian)
-- Small lattice (L=4); finite-size scaling needed
-- Fermion determinant approximated by mean-field reweighting
-- Continuum limit not established
+**Limitations:** Euclidean signature only, and no continuum limit.
 
 **Code:** `src/vestigial/` (lattice_model.py, mean_field.py, monte_carlo.py, phase_diagram.py)
 **Lean:** `lean/SKEFTHawking/VestigialGravity.lean`
@@ -100,7 +89,7 @@ This document synthesizes all gravity results across Phases 3-4 of the SK-EFT Ha
 | Aspect | Status |
 |--------|--------|
 | Definition | g_mu_nu = eta_ab <E^a_mu E^b_nu> nonzero, <E^a_mu> = 0 |
-| Existence | Confirmed (mean-field + Euclidean MC) |
+| Existence | Not demonstrated (§2.2) |
 | Signature | Positive-definite (Euclidean pilot) |
 | Equivalence Principle | Violated (bosons see geometry, fermions do not) |
 | Graviton modes | Not defined (no tetrad SSB, no NG bosons) |
@@ -175,15 +164,15 @@ The SK-EFT dissipative framework (Papers 1-4) operates within established gravit
 | Graviton? | Yes (2 massless spin-2) | No (metric only) | Yes (linearized) |
 | Nonlinear GR? | Yes (mean-field) | No (metric without dynamics) | No (bootstrap gap) |
 | EP satisfied? | Yes | No (violated) | N/A (linearized only) |
-| Numerical evidence | Mean-field only | Mean-field + MC (Euclidean) | No simulation |
-| Structural obstacles | 4 (spin-conn, Grassmann, doubling, CC) | 2 (Euclidean only, small lattice) | 1 (bootstrap gap, fundamental) |
+| Numerical evidence | Mean-field only | None (§2.2) | No simulation |
+| Structural obstacles | 4 (spin-conn, Grassmann, doubling, CC) | Existence not demonstrated | 1 (bootstrap gap, fundamental) |
 | Formal verification | Lean (6 theorems) | Lean (structural) | Deep research only |
 | Publication readiness | Paper 5 drafted | Paper 6 drafted | Assessment only |
-| Phase 5 deepening? | Blocked (obstacles) | Ready (finite-size, Lorentzian) | Low priority |
+| Phase 5 deepening? | Blocked (obstacles) | Needs a model with a second scale | Low priority |
 
 ### Accessibility Ranking
 
-1. **Vestigial gravity (Level 1)** -- most accessible. The Euclidean pilot confirms the phase exists. Immediate next steps are well-defined (finite-size scaling, Lorentzian pilot with sign-problem mitigation) and do not require resolving any fundamental obstruction. The EP violation provides a unique experimental signature.
+1. **Vestigial gravity (Level 1)** -- needs the least structure. It does not need a coherent tetrad or a spin connection. Its existence is not demonstrated, and the next step is a lattice model that can show it. If the phase exists, it violates the equivalence principle.
 
 2. **ADW mechanism (Level 2)** -- qualified positive but blocked. The mean-field calculation works correctly, but the four structural obstacles are genuine barriers to a complete emergent fermion bootstrap. Progress requires resolving at least the spin-connection gap and Grassmann-bosonic incompatibility, which are open problems in condensed matter theory.
 
@@ -191,20 +180,17 @@ The SK-EFT dissipative framework (Papers 1-4) operates within established gravit
 
 ---
 
-## 6. Phase 5 Recommendation: Vestigial Gravity as Priority Target
+## 6. Phase 5 Recommendation
 
-Based on the synthesis above, the recommended Phase 5 gravity focus is:
+### 6.1 Primary Target: a Lattice Model That Can Show Vestigial Order
 
-### 6.1 Primary Target: Vestigial Phase Deepening
-
-**Objective:** Establish the vestigial metric phase on a firm numerical footing, sufficient for a strong PRD publication.
+**Objective:** Decide whether a vestigial metric phase exists in a lattice model of composite gravity.
 
 **Concrete next steps:**
-1. **Finite-size scaling.** Run Monte Carlo on L = 6, 8, 12 lattices. Determine whether the vestigial window survives the thermodynamic limit and measure the critical exponents at the phase boundaries.
-2. **Lorentzian pilot.** Investigate sign-problem mitigation strategies (complex Langevin, reweighting, Lefschetz thimbles) to probe the Lorentzian signature case. Even partial results (e.g., reweighting with modest sign-problem severity) would significantly strengthen the paper.
-3. **Dynamical fermions.** Replace the mean-field reweighting with exact fermion determinant computation (possible on small lattices with N_f = 4 staggered fermions). This removes the main systematic uncertainty.
-4. **Metric dynamics.** Compute the correlation function <g_mu_nu(x) g_rho_sigma(y)> in the vestigial phase. Does it exhibit massless propagation (graviton-like)? Or is the metric static (non-propagating geometry)? This is the key question for Level 1 physics.
-5. **EP violation quantification.** Compute the geodesic deviation between a bosonic and a fermionic test particle in the vestigial phase background. Quantify the EP violation as a function of coupling.
+1. **Add a second scale.** A hopping term without the tetrad, or an action with several couplings, gives a coupling that a change of scale cannot remove.
+2. **Use invariant order parameters.** Measure the diagonal part of the traceless metric and products of the field on one link, at three or more volumes.
+3. **Calculate the metric channel.** Find whether the interaction between tetrad fluctuations is attractive in the traceless metric channel. Mean-field theory for the tetrad alone cannot answer this.
+4. **Metric dynamics.** If a phase is found, compute <g_mu_nu(x) g_rho_sigma(y)> and ask whether a mode propagates.
 
 ### 6.2 Secondary Target: ADW Obstacle Reduction
 
@@ -229,8 +215,8 @@ Based on the synthesis above, the recommended Phase 5 gravity focus is:
 |--------|-------|-------|--------|-------------|
 | ADW gap equation | 3 (Wave 3) | Paper 5 | Complete | Qualified positive: mean-field works, 4 obstacles |
 | He-3 analogy deepening | 4 (Wave 1) | Paper 5 extension | Complete | B-phase ground state, GL beta_i computed |
-| Vestigial mean-field | 4 (Wave 2) | Paper 6 | Complete | Three-phase structure, vestigial window exists |
-| Vestigial MC (Euclidean) | 4 (Wave 2) | Paper 6 | Complete | Confirms mean-field, positive-definite eigenvalues |
+| Vestigial mean-field | 4 (Wave 2) | Paper 6 | Complete | One transition, at G_c; no separate metric transition |
+| Vestigial MC (Euclidean) | 4 (Wave 2) | Paper 6 | Complete | Independent sites; no evidence for a phase |
 | Fracton Layer 2 | 4 (Wave 2) | Assessment doc | Complete | Partial gauge info preservation via HSF |
 | Fracton-gravity bootstrap | 4 (Wave 3) | Assessment | Pending (3A) | Linearized equivalence, gap at 2nd order |
 | Chirality wall analysis | 4 (Wave 1) | Analysis doc | Complete | Conditional breach (TPF evades GS) |

@@ -11,7 +11,8 @@ The phase boundaries are determined by:
     G_c1: pre-geometric -> vestigial (metric susceptibility peak)
     G_c2: vestigial -> full tetrad (tetrad susceptibility peak)
 
-If G_c1 = G_c2, there is no vestigial phase (direct transition).
+In mean field G_c1 is a chosen threshold, and the `monte_carlo` module samples independent
+sites. Neither shows a separate transition of the metric.
 """
 
 from dataclasses import dataclass

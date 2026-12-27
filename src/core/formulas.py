@@ -3648,7 +3648,7 @@ def kramers_anticommutation_check(J2, A):
 
     Lean: kramers_anticommutation, kramers_pfaffian_definite_sign (MajoranaKramers.lean)
     Aristotle: manual
-    Source: Wei/Wu/Li/Zhang/Xiang, PRL 116, 250601 (2016), Theorem 1
+    Source: Wei/Wu/Li/Zhang/Xiang, PRL 116, 250601 (2016), Theorem 2
 
     Args:
         J2: Kramers operator, shape (n, n)

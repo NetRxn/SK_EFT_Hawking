@@ -196,7 +196,7 @@ Recently completed (Phase 5p, April 8 2026):
 
 **What's open:**
 - Abelian instantons (Csaki et al. 2024) generate unsuppressed 8-fermion vertices for N_f=4 — a non-perturbative mechanism that could bridge the coupling deficit. **Zero-mode counting NOW MACHINE-CHECKED** (InstantonZeroModes.lean, 9 theorems): the 4D index theorem is entirely bypassed via separation of variables (Clifford Cl(4) ≅ Cl(2) ⊗̂ Cl(2)) + 2D angular counting (6×6 diagonal ℤ matrix) + polynomial space dimension. Result: 2|qn| = 4 zero modes per flavor → 16 total for N_f=4 → 8-fermion ADW vertex. Previously RED, now GREEN. The O(1) amplitude (Schwinger model exact) remains physics, but the combinatorial input is machine-checked.
-- Volovik's vestigial gravity (metric without tetrad): mean-field confirms the vestigial window, MC pending (L=8 RHMC running, matrix-free stencil unlocks L=12+).
+- Volovik's vestigial gravity (metric without tetrad): no calculation shows yet that the phase exists. Mean-field theory for the tetrad alone has one transition. The lattice model studied so far cannot show tetrad order, and its invariant quantities show no sign of order (Paper 6, issue #474).
 - Fermi-point |N|=2 gauge emergence: formalized with explicit rigor tracking (theorem/heuristic/speculative per step). Theorem-level through step 2 only. SU(3) more speculative than SU(2) (proved). Could bypass the spin-connection gap but introduces its own unsolved chirality problem (vector coupling, not chiral).
 - The spin-connection gap (U(1) to SO(3,1)) has no known path. This is the true showstopper for the Wen-ADW route.
 
@@ -227,15 +227,15 @@ Recently completed (Phase 5p, April 8 2026):
 **Status: IN PROGRESS.**
 
 **Infrastructure built:**
-- RHMC production code (PyTorch, L=4 complete, L=8 running)
+- RHMC production code (L=4 and L=8 runs complete)
 - Matrix-free stencil Dirac operator (L=12+ feasible: 42 MB vs 220 GB dense)
 - Verified statistical estimators (jackknife variance non-negative, autocorrelation — first in any proof assistant)
 - Multiple algorithms tested: Metropolis, fermion-bag, Majorana sign-free, RHMC
 - Mean-field-guided scan parameters center MC on G_c prediction
 
-**What's blocking:** L=8 production data not yet conclusive. The vestigial phase window is exponentially narrow (BCS-like) and may require L >= 8-12 to resolve.
+**What the runs show:** In the lattice model with an auxiliary tetrad field, the averaged tetrad is zero by a local sign symmetry and is not an order parameter. The massless model has no critical coupling. The invariant quantities that can show order, the diagonal part of the traceless metric and products of the field on one link, show no sign of it at the sizes studied. The exact statements are proved in `VestigialLatticeWeight.lean` and `VestigialOrderParameter.lean`; see Paper 6 and issue #474.
 
-**Implication:** If vestigial phase confirmed numerically, it provides a concrete realization of metric-without-tetrad. If not, publishable negative result redirecting toward Fermi-point route.
+**Implication:** A larger lattice or a finer scan of this model cannot settle whether the vestigial phase exists. That needs a model with a second scale and an order parameter that vanishes in the symmetric state.
 
 ---
 
@@ -627,7 +627,7 @@ Process hardening shipped with the remediation:
 
 ### Technical blockers and outstanding work
 
-- **L=8 RHMC convergence** for the vestigial-gravity Monte Carlo. Narrow BCS-like phase window may need L ≥ 12. Matrix-free stencil Dirac operator (42 MB vs. 220 GB dense) unlocks L=12+ on workstation hardware; Phase 6A tracks Path A (sparse CG), Path B (Metal GPU), Path C (CUDA).
+- **A lattice model that can show vestigial order.** The massless model with a single composite term has no critical coupling, so larger volumes do not help. The next model needs a second scale, such as a hopping term without the tetrad, and invariant order parameters.
 - **Topological input for generation-constraint chain** — three standard textbook facts (H1/H3/H4) remain as hypotheses pending Lean algebraic-topology infrastructure.
 - **Mathlib PR pipeline** — the lean-tensor-categories extraction (20 files, 114 theorems, zero sorry) is ready but not yet upstreamed; Mathlib's AI-content policy requires a relationship-building discussion before PR.
 - **arXiv voucher** for first submission.

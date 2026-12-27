@@ -9,10 +9,15 @@ The mean-field self-consistency equations:
     C_tetrad = <e^a_mu>     (tetrad VEV)
     G_metric = <e^a_mu e^b_nu>  (metric correlator)
 
-Phase classification:
+Labels used by the classification:
     C_tetrad = 0, G_metric = 0    -> pre-geometric
     C_tetrad = 0, G_metric != 0   -> vestigial metric
     C_tetrad != 0, G_metric != 0  -> full tetrad
+
+The mean-field theory of the tetrad has one transition, at G_c. The lower edge of the
+"vestigial metric" label is a chosen threshold on the curvature at the origin and not a
+second transition. A nonzero G_metric with C_tetrad = 0 holds in every even state
+(`VestigialOrderParameter.lean`), so the label is not evidence for a phase.
 
 Reference: Volovik, JETP Lett. 119, 330 (2024) — vestigial phase
 Reference: Vladimirov-Diakonov, PRD 86, 104019 (2012) — cavity method

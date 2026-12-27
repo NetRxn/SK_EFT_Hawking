@@ -9,7 +9,7 @@
 
 ## Phase 5's Strategic Value
 
-Phase 4 validated numerically, closed dead ends, and built the experimental bridge. Phase 5 does something qualitatively different: it **establishes formal verification firsts, builds foundational mathematical infrastructure, and delivers the first production-scale evidence for vestigial gravity**. The combination of machine-checked lattice chiral fermion analysis + first-ever fusion category formalization + production MC results positions this work at the intersection of three communities: analog gravity experimentalists, lattice field theorists, and formal verification researchers.
+Phase 4 validated numerically, closed dead ends, and built the experimental bridge. Phase 5 does something qualitatively different: it **establishes formal verification firsts, and builds foundational mathematical infrastructure**. The combination of machine-checked lattice chiral fermion analysis + first-ever fusion category formalization positions this work at the intersection of three communities: analog gravity experimentalists, lattice field theorists, and formal verification researchers.
 
 ---
 
@@ -39,9 +39,9 @@ Phase 4 validated numerically, closed dead ends, and built the experimental brid
 
 ### 4. Vestigial MC Framework with Weingarten Integration
 
-**What:** Full SO(4) Weingarten multi-channel bond coupling (fundamental + adjoint representation channels) implemented and Lean-verified (14 theorems, zero sorry, Aristotle-proved). The initial product-form MC was found to be physically incorrect for the ADW model; the corrected Weingarten framework is now in production.
+**What:** Full SO(4) Weingarten multi-channel bond coupling (fundamental + adjoint representation channels) implemented and Lean-verified (14 theorems, zero sorry, Aristotle-proved). The product-form runs used independent sites and are not evidence for a vestigial phase.
 
-**Why it matters strategically:** This is the first lattice MC framework for the ADW model with correct SO(4) gauge integration physics. The Weingarten calculus is formally verified — a unique asset for publication credibility. Production simulations with the correct physics are in progress.
+**Why it matters strategically:** This is the first lattice MC framework for the ADW model with correct SO(4) gauge integration physics. The Weingarten integrals are formally verified. In the lattice model with an auxiliary tetrad field, the averaged tetrad is zero by a local sign symmetry and is not an order parameter. The massless model has no critical coupling. The invariant quantities that can show order, the diagonal part of the traceless metric and products of the field on one link, show no sign of it at the sizes studied. The exact statements are proved in `VestigialLatticeWeight.lean` and `VestigialOrderParameter.lean`; see Paper 6 and issue #474.
 
 ### 5. Polariton Platform with 10^10× Temperature Advantage
 
@@ -56,7 +56,7 @@ Phase 4 validated numerically, closed dead ends, and built the experimental brid
 | Wall | Phase 4 Status | Phase 5 Status | Next Step |
 |------|---------------|----------------|-----------|
 | **1. Non-Abelian Gauge** | Fracton route closed, standard hydro erases | Categorical foundation: Z(C) doubled → gauge erasure is a theorem of categorical algebra | Wave 4D: Fermi-point topological invariant (blocked by Bott periodicity) |
-| **2. Einstein Gravity** | Vestigial confirmed (mean-field) | Weingarten multi-channel MC framework Lean-verified; production run in progress | Weingarten + NJL production MC, finite-size scaling |
+| **2. Einstein Gravity** | First lattice study of vestigial gravity | Weingarten integrals Lean-verified; no lattice evidence for the phase | A lattice model with a second scale and invariant order parameters |
 | **3. Chirality** | 2/4 GS conditions evaded (informal) | 5/9 GS conditions formally violated; first machine-checked analysis; chirality limitation theorem | Paper 7 submission; engage GS/TPF communities |
 
 ---
@@ -75,9 +75,8 @@ Phase 4 validated numerically, closed dead ends, and built the experimental brid
 - Could be submitted as Mathlib contribution independently
 
 ### Vestigial MC (Target: PRD or JHEP)
-- Update Paper 6 with production MC results
-- Split transition at L=6,8 is the headline result
-- HPC-scale follow-up in Phase 6
+- Paper 6 states what a lattice test can show, with proofs
+- The next step is a model with a second scale
 
 ---
 
@@ -105,7 +104,6 @@ Phase 5 marks a qualitative shift in the program's maturity:
 The project now has:
 - 429 machine-checked theorems (99 by Aristotle automated prover across 27 runs)
 - 1014 automated tests with 14/14 validation checks
-- Production-scale MC evidence for the vestigial phase
 - First-ever categorical infrastructure for topological phases in a proof assistant
 - Platform-specific experimental predictions for 4 platforms (3 BEC + polariton)
 

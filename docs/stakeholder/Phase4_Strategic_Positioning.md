@@ -9,7 +9,7 @@
 
 ## Phase 4's Strategic Value
 
-Phase 3 mapped the boundaries of what fluids can and cannot produce. Phase 4 does something different: it **validates numerically, closes dead ends, and builds the experimental bridge**. By confirming the vestigial phase, closing the non-Abelian fracton route, and producing platform-specific prediction tables, Phase 4 transforms the program from "mapping boundaries" to "preparing for contact with experiment."
+Phase 3 mapped the boundaries of what fluids can and cannot produce. Phase 4 does something different: it **closes dead ends and builds the experimental bridge**. By closing the non-Abelian fracton route, and producing platform-specific prediction tables, Phase 4 transforms the program from "mapping boundaries" to "preparing for contact with experiment."
 
 ---
 
@@ -25,11 +25,11 @@ Phase 3 closed the gauge wall at the standard hydro layer (gauge erasure theorem
 
 ### Wall 2: Dynamical Einstein Gravity
 
-**Phase 4 impact: VESTIGIAL LEVEL CONFIRMED — numerical evidence for the most accessible form of emergent gravity.**
+**Phase 4 impact: first lattice study of the vestigial level. It gives no evidence for the phase.**
 
-The ADW mechanism (Phase 3) works at mean-field but faces 4 structural obstacles at the fermion bootstrap level. Phase 4 addresses this by testing the WEAKER target: vestigial gravity (Level 1). Result: vestigial phase exists in mean-field + Euclidean MC. The gravity hierarchy is now:
+The ADW mechanism (Phase 3) works at mean-field but faces 4 structural obstacles at the fermion bootstrap level. Phase 4 addresses this by testing the WEAKER target: vestigial gravity (Level 1). Result: neither the mean-field theory nor the Euclidean runs show a separate transition of the metric. The gravity hierarchy is now:
 
-- **Level 1 (vestigial):** Numerically confirmed. EP violation predicted. Lorentzian extension requires contour deformation (sign problem severe: <sign> ~ exp(-22)). Production finite-size scaling at L=4,6,8 is Phase 5 priority.
+- **Level 1 (vestigial):** Not demonstrated. EP violation is expected if the phase exists. Lorentzian extension requires contour deformation (sign problem severe: <sign> ~ exp(-22)). A test needs a lattice model with a second scale (issue #474).
 - **Level 2 (full tetrad):** Mean-field validated (Phase 3). B-phase is ground state; A-phase unstabilizable (fluctuation corrections preserve degeneracies). Four structural obstacles remain.
 - **Level 3 (UV-complete):** Blocked by chirality wall + Grassmann-bosonic incompatibility.
 
@@ -49,7 +49,7 @@ The TPF construction evades 2 of 4 GS no-go conditions (formally verified: `evad
 
 - **216 formally verified theorems** in a single analog gravity project (was 130 at Phase 3)
 - **Platform-specific spectral prediction tables** with detector requirements and kappa-scaling test
-- **Numerical evidence for vestigial gravity** (first in the literature for the ADW model)
+- **Exact constraints on lattice tests of vestigial gravity** (Paper 6)
 - **Quantified fracton-gravity bootstrap gap** (60% excess cubic vertices)
 - **Z_3 gauge coarse-graining fidelity** (concrete measure of fracton information retention)
 - **Acoustic BH cooling toward extremality** (new thermodynamic prediction)
@@ -58,7 +58,7 @@ The TPF construction evades 2 of 4 GS no-go conditions (formally verified: `evad
 
 - SK-EFT corrections to analog Hawking radiation: no competitor
 - Formal verification in analog gravity: unique methodology
-- Vestigial gravity numerical test: first in literature
+- Vestigial gravity: exact constraints on what a lattice test can show
 - Fracton Layer 2 formalization: unique chain formalization
 
 ### Where others lead
@@ -78,7 +78,7 @@ The TPF construction evades 2 of 4 GS no-go conditions (formally verified: `evad
 | Paper 3 (PRL) | Gauge erasure theorem | High | Universal structural theorem |
 | Paper 5 (PRD) | ADW gap equation | High | First mean-field test of emergent gravity with formal verification |
 | Paper 4 (PRD) | Exact WKB connection | Medium-High | Non-perturbative spectral predictions with noise floor |
-| Paper 6 (PRD) | Vestigial gravity | Medium-High | First numerical evidence for vestigial metric phase |
+| Paper 6 (PRD) | Vestigial gravity | Medium-High | Exact constraints on tetrad and metric order in a lattice model |
 | Paper 2 (PRD) | Second-order + CGL | Medium | PRD companion to Paper 1 |
 | Prediction package | Standalone tables | Medium | Platform-specific experimental targets |
 

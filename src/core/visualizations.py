@@ -3858,10 +3858,10 @@ def fig_fermion_bag_4d_phase_diagram():
 
 
 def fig_vestigial_binder_crossing() -> go.Figure:
-    """Binder cumulant U₄ vs coupling at L=4,6,8 from production MC.
+    """Binder cumulant U₄ vs coupling at L=4,6,8 for independent sites.
 
-    Shows Binder cumulants for tetrad and metric order parameters.
-    Crossing points between different L values indicate phase transitions.
+    The sites of these runs are not coupled, so the curves show the Gaussian value with
+    noise. Crossings between them do not indicate a transition.
     """
     import json
     import os
@@ -3897,7 +3897,7 @@ def fig_vestigial_binder_crossing() -> go.Figure:
         ), row=1, col=2)
 
     apply_layout(fig, height=400, width=900,
-        title=dict(text="<b>Vestigial MC: Binder Cumulants vs Coupling (L=4,6,8)</b>",
+        title=dict(text="<b>Independent-site runs: Binder cumulants at the Gaussian value</b>",
                    font=TITLE_FONT))
     fig.update_xaxes(title_text="g<sub>EH</sub>", row=1, col=1)
     fig.update_xaxes(title_text="g<sub>EH</sub>", row=1, col=2)
@@ -3907,10 +3907,10 @@ def fig_vestigial_binder_crossing() -> go.Figure:
 
 
 def fig_vestigial_susceptibility_split() -> go.Figure:
-    """Susceptibility peaks for tetrad and metric at L=4,6,8.
+    """Positions of the largest susceptibility for tetrad and metric at L=4,6,8.
 
-    The split transition: tetrad and metric peaks at different couplings
-    indicates a vestigial metric phase between pre-geometric and full tetrad.
+    The sites of these runs are not coupled, so the positions are set by noise. Their
+    difference does not indicate a vestigial phase.
     """
     import json, os
     from src.core.constants import DRINFELD_DOUBLE  # just for import test
@@ -3942,21 +3942,8 @@ def fig_vestigial_susceptibility_split() -> go.Figure:
         width=0.35, offset=0.18,
     ))
 
-    # Add split annotation at L=8
-    if len(L_values) >= 3:
-        L8 = str(L_values[-1])
-        t_peak = peaks[L8]['tetrad_peak_coupling']
-        m_peak = peaks[L8]['metric_peak_coupling']
-        if abs(t_peak - m_peak) > 0.05:
-            fig.add_annotation(
-                x=f'L={L_values[-1]}', y=max(t_peak, m_peak) + 0.15,
-                text=f"Split: Δ={abs(m_peak-t_peak):.2f}",
-                showarrow=True, arrowhead=2,
-                font=dict(size=12, color='red', family=FONT['family']),
-            )
-
     apply_layout(fig, height=450, width=600,
-        title=dict(text="<b>Split Transition: Susceptibility Peaks at Different Couplings</b>",
+        title=dict(text="<b>Independent-site runs: peak positions are set by noise</b>",
                    font=TITLE_FONT),
         yaxis=dict(title="G/G<sub>c</sub> at susceptibility peak"),
         barmode='group')

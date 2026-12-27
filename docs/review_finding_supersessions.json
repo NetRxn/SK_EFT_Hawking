@@ -305,7 +305,7 @@
       "finding_id": "review:2026-04-12:SK_EFT_Hawking — Master Systematic Update Checklist:6.5",
       "status": "fixed",
       "superseded_by": "docs/phase6i_wave3_close.md",
-      "evidence": "paper6 MC production runs are healthy: data/vestigial_mc/ has 13 successful runs out of 15 (1 non-success) since the original 2026-04-12 BrokenPipeError finding. Three vestigial-phase MC figures shipped (fig51_vestigial_binder_crossing.png, fig52_vestigial_susceptibility_split.png, fig62_vestigial_phase_diagram_mc.png). Abstract claim 'mean-field and Monte Carlo evidence' is now backed by production data plus Lean-formalized SO(4) Haar via Weingarten calculus (14 theorems, zero sorry, Aristotle-proved).",
+      "evidence": "paper6 no longer claims Monte Carlo evidence for a vestigial phase. The runs in data/vestigial_mc/ sampled independent sites and are not evidence for a phase (issue #474). The paper now states exact constraints on what a lattice test can show, proved in VestigialLatticeWeight.lean and VestigialOrderParameter.lean.",
       "date": "2026-04-29"
     },
     {

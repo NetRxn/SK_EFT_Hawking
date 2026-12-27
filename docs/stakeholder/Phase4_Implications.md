@@ -15,7 +15,7 @@ Phase 4 delivered six results that transform the research program from theoretic
 
 1. **Concrete experimental predictions** for three BEC platforms, with platform-specific spectral tables, detector requirements, and a kappa-scaling test protocol.
 
-2. **Vestigial gravity numerically confirmed** via mean-field analysis and Euclidean Monte Carlo. Three phases (pre-geometric, vestigial, full tetrad) demonstrated. EP violation is the testable prediction.
+2. **First lattice study of vestigial gravity.** It set up the observables and measured the sign problem. It is not evidence for a vestigial phase, because the sites in these runs were independent.
 
 3. **Fracton hydrodynamics formalized** as an alternative Layer 2, preserving exponentially more UV information than standard hydrodynamics. Quantified with a concrete Z_3 gauge example.
 
@@ -55,19 +55,17 @@ Experimentalists now have concrete numbers, not just "corrections are small." Th
 
 ---
 
-## Result 2: Vestigial Gravity Confirmed
+## Result 2: First Lattice Study of Vestigial Gravity
 
 ### What we found
 
-The Volovik (2024) vestigial metric phase exists in the ADW model:
-- Mean-field: vestigial phase in a coupling window below G_c
-- Euclidean MC: consistent with mean-field structure at L=4
-- Binder cumulant framework established for production-scale finite-size scaling
-- Lorentzian sign problem is severe: <sign> ~ exp(-22) at L=2
+- Mean-field theory for the tetrad has one transition, at G_c. It has no separate transition of the metric, and the lower edge of the vestigial window was a chosen threshold.
+- The Euclidean Monte Carlo runs at L=4 used independent sites, so they are not evidence for a phase.
+- The Lorentzian sign problem is severe: <sign> ~ exp(-22) at L=2.
 
 ### Why it matters
 
-This is the first numerical evidence for vestigial gravity. The EP violation prediction (bosons see geometry, fermions don't) is a testable consequence that distinguishes vestigial from full tetrad gravity. The severe sign problem is itself a meaningful result — it quantifies exactly what computational methods are needed for the Lorentzian case.
+In the lattice model with an auxiliary tetrad field, the averaged tetrad is zero by a local sign symmetry and is not an order parameter. The massless model has no critical coupling. The invariant quantities that can show order, the diagonal part of the traceless metric and products of the field on one link, show no sign of it at the sizes studied. The exact statements are proved in `VestigialLatticeWeight.lean` and `VestigialOrderParameter.lean`; see Paper 6 and issue #474. If a vestigial phase exists, bosons see geometry and fermions do not. This would distinguish it from full tetrad gravity.
 
 ---
 

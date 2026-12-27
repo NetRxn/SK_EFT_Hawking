@@ -391,7 +391,7 @@ def _pfaffian_sign_kramers(A):
     For non-Kramers matrices, use a proper Pfaffian algorithm (PFAPACK).
 
     Lean: kramers_pfaffian_definite_sign (MajoranaKramers.lean)
-    Source: Wei/Wu/Li/Zhang/Xiang, PRL 116, 250601 (2016), Theorem 1
+    Source: Wei/Wu/Li/Zhang/Xiang, PRL 116, 250601 (2016), Theorem 2
     """
     return 1
 

@@ -1,20 +1,20 @@
 """Finite-size scaling analysis for the vestigial gravity simulation.
 
-Strengthens the vestigial phase detection by:
+Tools for finite-size scaling:
 1. Running MC at multiple lattice sizes (L=4,6,8)
 2. Computing Binder cumulants for tetrad and metric order parameters
-3. Testing whether the vestigial phase window survives L → infinity
+3. Locating susceptibility maxima and Binder crossings
 4. Sign reweighting from the Euclidean ensemble to probe Lorentzian signature
 
 The Binder cumulant U_L = 1 - <m^4>/(3<m^2>^2) crosses at a universal
-value at a second-order phase transition. If the tetrad and metric Binder
-cumulant crossings occur at different couplings, the vestigial phase
-exists as a separate thermodynamic phase (not a crossover artifact).
+value at a second-order phase transition. The `monte_carlo` module samples independent
+sites, so crossings and peaks found in its output are noise and are not evidence for a phase.
+In the lattice model with an auxiliary tetrad field, the averaged tetrad is not an order
+parameter and the massless model has no critical coupling (`VestigialLatticeWeight.lean`).
 
 Sign reweighting: for the Lorentzian case, eta_ab = diag(-1,+1,+1,+1)
 and the action acquires a sign. The average sign <sign> = <exp(-Delta S)>_E
-measures whether the Lorentzian signal survives. If <sign> > 0.01, the
-vestigial phase is detectable in the Lorentzian theory.
+measures how much of the Lorentzian signal survives the reweighting.
 
 Reference: Fernandes et al., Phys. Rep. 932, 1 (2021) — vestigial order review
 Reference: Binder, Z. Phys. B 43, 119 (1981) — Binder cumulant method

@@ -130,7 +130,7 @@ L=6,8 MC data is **insufficient** to determine transition order (first vs second
 
 | Computation | Result | Dark Sector Relevance | Deep Research Update |
 |---|---|---|---|
-| Vestigial MC (L=6,8) | Three phases, split transition Δ ≈ 0.63 | Phase transition cosmology | **INSUFFICIENT** — must extend to L=10,12,16 with Binder cumulants to determine transition order |
+| Vestigial MC (L=6,8) | None: the sites were independent | Phase transition cosmology | **NOT EVIDENCE.** Larger volumes do not help. A test needs a lattice model with a second scale (issue #474) |
 | Gap equation V_eff(C) | ~ C⁴ ln C | Vacuum energy → CC | A specific ADW potential identification requires physical/RG inputs; ideal-equilibrium cancellation does not fix a nonzero present magnitude |
 | SM anomaly computation | 45 ≡ 13 ≡ -3 mod 16 | Hidden sector fermion content | Confirmed: 24,576 deformation classes; Class B (n_νR=0) needs a hidden sector with an odd index |
 
@@ -483,7 +483,7 @@ Lean Formalization Targets:
 
 **Deep Research Findings to Incorporate:**
 
-- **L=6,8 MC INSUFFICIENT** to determine transition order. The Δ ≈ 0.63 split could be (a) two second-order transitions, (b) one first-order with volume-split peaks, or (c) crossover. **Binder cumulant analysis at L=10,12,16 is the decisive gate.**
+- **The L=6,8 runs do not show a transition.** Their sites were independent, so the peak positions are noise. The order of a transition cannot be read from them, and larger volumes of the same model do not help (issue #474).
 - **GUT-scale transition (T_c ~ 10¹⁵ GeV)** required for correct relic abundance via KZ mechanism. Planck-scale → DM overproduction + domain wall problem.
 - **Relic type:** Point-like topological solitons (monopoles, skyrmions from GL(4)/SO(3,1) coset) rather than domain walls. Domain wall route viable only with rapid annihilation mechanism (requires explicit Z₂ breaking at collision interface).
 - **Relic mass:** m ~ x_c · T_c ~ 10-50 × T_c ~ 10¹⁶-10¹⁷ GeV (super-heavy, cold).
@@ -972,7 +972,7 @@ audit is unaffected.
 | 5.5 | `empirical_hook_ranking_strict` = hand-chosen priorities | LeanProofSubstance | **FIXED (via paper reframe)** | Fig. 109 caption updated. Table 1 caption updated. Honesty table row → MCC. Formal Verification Summary lists it under MCC with Phase 6 target (a `detectability` scoring function deriving the order from Euclid/Roman S/N + DESI + STEP + DARWIN sensitivities) |
 | 6.1 | `H_MixedChannelZ16Cancels` load-bearing for C-1 but not named in prose | AssumptionDisclosure | **FIXED** | §Z16 C-1 bullet now explicitly states: "This theorem takes a tracked Prop hypothesis `H_MixedChannelZ16Cancels`... C-1 viability is therefore conditional on the Wan-Wang mechanism; discharging the hypothesis requires the Phase 6 bordism upgrade" |
 | 7.1 | 11 inline count-literals (stale) | NumericalFreshness | **FIXED (macros + self-describing source)** | `paper17/paper_draft.tex` preamble now has `\input{../../docs/counts.tex}`. Abstract theorem/module counts removed from inline text; redirected to "§formal-verification and docs/counts.tex". Formal Verification Summary now uses `\leanmodules{}`, `\totaltheorems{}`, `\substantivetheorems{}`, `\placeholdertheorems{}` macros (auto-updating). Per-module counts (e.g., "DarkSectorSynthesis: 22 theorems") left inline but each is a stable Wave 8 deliverable — not subject to ambient drift. One remaining inline: "ADWMechanism.lean (21 theorems, shipped in Phase 5)" — intentional historical reference to Wave ship count |
-| 8.1 | MC evidence unlinked to successful ProductionRun | ProductionRunHealth | **BLOCKED-ON-DATA (partial fix)** | §Speculative paragraph rewritten to explicitly acknowledge the `L=6, 8` ADW MC production-run structure (three-phase, split transition Δ≈0.63), point readers at `docs/dark_sector/` + `data/rhmc/L*` + the provenance-dashboard ProductionRun nodes, and flag the current `needs-recheck` state of the ReadinessGate 8 cell. **User-action item:** link the specific `ProductionRun` graph-node UUIDs into Paper 17 via the knowledge-graph `PRODUCES` edges (or the equivalent paper-level claim→run binding in `provenance.py`). Requires data-graph access + probably a Wave 10b infrastructure touch-up |
+| 8.1 | MC evidence unlinked to successful ProductionRun | ProductionRunHealth | **BLOCKED-ON-DATA (partial fix)** | §Speculative paragraph rewritten to explicitly acknowledge the `L=6, 8` ADW MC runs (independent sites, not evidence for a phase), point readers at `docs/dark_sector/` + `data/rhmc/L*` + the provenance-dashboard ProductionRun nodes, and flag the current `needs-recheck` state of the ReadinessGate 8 cell. **User-action item:** link the specific `ProductionRun` graph-node UUIDs into Paper 17 via the knowledge-graph `PRODUCES` edges (or the equivalent paper-level claim→run binding in `provenance.py`). Requires data-graph access + probably a Wave 10b infrastructure touch-up |
 
 ### RECOMMENDED status
 

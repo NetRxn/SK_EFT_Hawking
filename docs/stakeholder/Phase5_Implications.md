@@ -25,7 +25,7 @@ Phase 5 delivered seven results that advance the research program on three front
 
 6. **First Drinfeld double formalization** — D(G) with twisted multiplication, conjugation action, anyon counting for ℤ/2 (4 anyons = toric code) and S₃ (8 anyons). Gauge emergence theorem stated: Z(Vec_G) ≅ Rep(D(G)). Chirality limitation proved: string-nets always produce non-chiral phases.
 
-7. **Vestigial MC production completed** — vectorized + multiprocessing optimization (16× speedup). Production runs at L=4,6,8 in 107 seconds. **Split transition detected**: tetrad and metric susceptibility peaks at different couplings, consistent with a genuine vestigial metric phase.
+7. **Vestigial MC production completed** — vectorized + multiprocessing optimization (16× speedup). Runs at L=4,6,8 took 107 seconds. Their sites were independent, so they are not evidence for a vestigial phase (Result 7).
 
 ---
 
@@ -33,11 +33,11 @@ Phase 5 delivered seven results that advance the research program on three front
 
 ### Phase 4 (Complete): Numerical Validation + Experimental Bridge
 
-Phase 4 tested predictions numerically, produced platform-specific tables, confirmed vestigial gravity at mean-field, and closed the non-Abelian fracton route.
+Phase 4 tested predictions numerically, produced platform-specific tables, made a first lattice study of vestigial gravity, and closed the non-Abelian fracton route.
 
 ### Phase 5 (Complete): Formal Verification + Layer 1 + Analytical Ceiling
 
-Phase 5 takes SK-EFT as far as it can go analytically, attacks the three structural walls with machine-checked formal verification, and builds the first categorical infrastructure for gauge emergence in any proof assistant. It also delivers the first production-scale Monte Carlo evidence for the vestigial phase.
+Phase 5 takes SK-EFT as far as it can go analytically, attacks the three structural walls with machine-checked formal verification, and builds the first categorical infrastructure for gauge emergence in any proof assistant.
 
 ---
 
@@ -167,19 +167,17 @@ This completes the formal verification of the three-layer architecture from micr
 
 ---
 
-## Result 7: Vestigial MC Production
+## Result 7: Vestigial Lattice Runs
 
 ### What we found
 
-The 4D fermion-bag Monte Carlo, optimized with vectorized inner loops (16× speedup) and multiprocessing (10 cores), completed production runs at L=4,6,8 in 107 seconds. Key finding:
+The 4D fermion-bag runs at L=4, 6 and 8 used independent sites. Their tetrad and metric susceptibility peaks are noise, so the distance between the peaks is not a sign of a vestigial phase.
 
-**Split transition detected:** The tetrad and metric susceptibility peaks occur at different coupling values at L=6 and L=8, consistent with a vestigial metric phase (Phase II) existing between the pre-geometric (Phase I) and full tetrad (Phase III) phases.
-
-This is the first numerical evidence from production-scale lattice simulations (not just mean-field or small-lattice tests) for the vestigial gravity mechanism.
+In the lattice model with an auxiliary tetrad field, the averaged tetrad is zero by a local sign symmetry and is not an order parameter. The massless model has no critical coupling. The invariant quantities that can show order, the diagonal part of the traceless metric and products of the field on one link, show no sign of it at the sizes studied. The exact statements are proved in `VestigialLatticeWeight.lean` and `VestigialOrderParameter.lean`; see Paper 6 and issue #474.
 
 ### Why it matters
 
-The vestigial phase is the most accessible form of emergent gravity — it requires only metric correlations, not full tetrad order. **Update (2026-03-31):** The initial production MC used a product-form bond coupling that was found to be incorrect for the ADW model. A codebase physics audit identified that the full SO(4) Weingarten multi-channel integration (fundamental + adjoint representation channels) is required. The corrected MC framework with Weingarten coupling is now implemented and Lean-verified (14 theorems, zero sorry). Production simulations with the correct physics are in progress.
+The vestigial phase would be the form of emergent gravity that needs the least structure, because it requires metric correlations and not a mean tetrad. The exact statements say what a lattice test has to contain: a second scale, and an order parameter that vanishes in the symmetric state.
 
 ---
 
@@ -191,10 +189,10 @@ The vestigial phase is the most accessible form of emergent gravity — it requi
 The gauge erasure theorem (Phase 3) is now grounded in categorical first principles: Z(C) is always non-chiral (c = 0 mod 8), meaning string-net gauge structure is intrinsically doubled. Non-abelian gauge emergence from Vec_{S₃} produces 8 anyons with non-trivial braiding, but the gauge information is still erased at the hydrodynamic boundary because of the doubling. The only route to unconstrained non-abelian gauge transport remains Layer 1 mechanisms that bypass hydrodynamics — now formally verified through the Drinfeld double formalization.
 
 ### Wall 2: Dynamical Einstein Gravity
-**Phase 5 impact: VESTIGIAL FRAMEWORK ESTABLISHED — Weingarten MC in progress.**
+**Phase 5 impact: lattice framework built. No evidence for the vestigial phase.**
 
 The gravity hierarchy:
-- **Level 1 (vestigial):** Weingarten multi-channel MC framework built and Lean-verified. Production run with correct SO(4) physics in progress. Prior product-form results invalidated.
+- **Level 1 (vestigial):** Weingarten integrals Lean-verified. The lattice model cannot show tetrad order, and its invariant quantities show no sign of order (Result 7).
 - **Level 2 (full tetrad):** ADW mechanism validated at mean-field (Phase 3). Four structural obstacles remain.
 - **Level 3 (UV-complete):** Blocked by chirality + Grassmann-bosonic incompatibility.
 
@@ -211,4 +209,4 @@ The GS no-go and TPF construction are now formally verified to operate in differ
 2. ~~**Paper 7: Chirality Wall Formal Verification**~~ — DONE. Draft complete with comprehensive figure suite.
 3. ~~**Phase 5 notebooks**~~ — DONE. 4 notebooks (chirality wall + synthesis, Technical + Stakeholder).
 4. **Wave 4D (Fermi-point)** — blocked by Bott periodicity (π₃(GL(n,ℂ)) ≅ ℤ requires ~5,000-10,000 LOC)
-5. **Phase 6** — HPC-scale vestigial MC (L=10,12), Walker-Wang Z₂, experimental collaboration
+5. **Phase 6** — a lattice model with a second scale for vestigial gravity, Walker-Wang Z₂, experimental collaboration

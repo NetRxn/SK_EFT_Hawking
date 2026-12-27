@@ -8441,20 +8441,22 @@ CITATION_REGISTRY = {
     },
 
     'WeiEtAl2016MajoranaJ2': {
-        'authors': 'Wei, B.-B., Wu, T.-X., Li, Y., Zhang, J., and Xiang, T.',
-        'title': 'Theoretical Investigation of Topological Quantum Critical Points',
+        'authors': 'Wei, Z. C., Wu, Congjun, Li, Yi, Zhang, Shiwei, and Xiang, T.',
+        'title': 'Majorana Positivity and the Fermion Sign Problem of Quantum Monte Carlo Simulations',
         'journal': 'Phys. Rev. Lett.',
         'volume': 116,
         'page': '250601',
         'year': 2016,
         'doi': '10.1103/PhysRevLett.116.250601',
-        'arxiv': '1601.01707',
+        'arxiv': '1601.01994',
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/WeiEtAl2016MajoranaJ2.pdf',
         'used_in': ['src/core/provenance.py'],
-        'provides': ['MAJORANA_J2 (Majorana J2 quantum critical exponent reference)'],
-        'notes': 'Majorana topological quantum critical points; Wave 4 registry add for Phase 5z Majorana-rung J2 anchor.',
+        'provides': ['MAJORANA_J2 (second of the two anticommuting structures in Theorem 2)'],
+        'notes': 'Theorem 2 gives a sufficient condition for a non-negative fermion weight. '
+                 'The file at primary_source_path is a different paper (arXiv:1601.01707) and '
+                 'has to be replaced by arXiv:1601.01994.',
     },
 
     'ZhaoEtAl2023BECNature': {

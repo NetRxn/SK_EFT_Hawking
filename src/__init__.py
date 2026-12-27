@@ -23,7 +23,7 @@ A unified project encompassing:
   - Phase 5 (analytical completion + chirality wall + Layer 1 formalization):
     * Kappa-scaling test predictions for all BEC platforms.
     * Polariton Tier 1 predictions (10^10× hotter T_H).
-    * 4D fermion-bag MC production: split transition detected at L=6,8.
+    * 4D fermion-bag Monte Carlo framework (independent-site runs, not evidence for a phase).
     * Chirality wall: GS 9 conditions formalized, TPF evasion machine-verified.
     * Lattice Hamiltonian framework: BZ compact, ℓ²(ℤ) ∞-dim, round discontinuous.
     * Layer 1 categorical infrastructure: PivotalCategory, SphericalCategory,
