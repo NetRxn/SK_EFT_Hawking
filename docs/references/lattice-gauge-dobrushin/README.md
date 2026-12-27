@@ -1,0 +1,100 @@
+# Lattice gauge theory and Dobrushin uniqueness
+
+The modules under `lean/SKEFTHawking/MarkovSemigroups/` and
+`lean/SKEFTHawking/LatticeGauge/` are ported from three Apache-2.0 repositories by
+Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
+
+| Location | Upstream | Commit |
+|---|---|---|
+| `LatticeGauge/` | [`mrdouglasny/lgt`](https://github.com/mrdouglasny/lgt/tree/b8793ccf6a51e00e9e2b1685ba191b8626e37137) | `b8793ccf6a51e00e9e2b1685ba191b8626e37137` |
+| `MarkovSemigroups/NearestNeighbor/TensorGibbsSpec.lean`, `TensorDobrushin.lean` | the same `lgt` commit, directory `LGT/Bridge/` | `b8793ccf6a51e00e9e2b1685ba191b8626e37137` |
+| `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
+| `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
+
+Four modules are original to this repository: `MarkovSemigroups/Compat.lean`,
+`MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean`,
+`LatticeGauge/UnitaryStrongCouplingDecay.lean` and `ClassicalIsingDecay.lean`. The chain
+lemma `condDist_cylinder_eq_of_agree_on_zero_influence` in `CovarianceDecay.lean` restates
+an argument from upstream `LGT/MassGap/StrongCoupling.lean` for a general specification.
+
+The [manifest](source-manifest.json) records the upstream path and hash and the ported
+hash of every module. The [Apache 2.0 license](LICENSE) is the `lgt` copy, verbatim.
+`markov-semigroups` carries the same text with minor wording variants, and
+`gaussian-field` the short Apache-2.0 grant that refers to the canonical text. None of
+the three repositories ships a `NOTICE` file. Each ported file keeps its copyright
+header and names its source file and commit in its first lines.
+
+## What the theorems say
+
+- `SKEFTHawking.LatticeGauge.unitary_strongCoupling_decay_uniform`: for Wilson lattice
+  gauge theory with gauge group `U(n)` on the periodic lattice `(Z/N)^d`, `d ≥ 2`, at
+  `0 < β < 1/(32 n (d-1))`, the connected two-point function of plaquette observables
+  decays exponentially in the plaquette distance, with a rate and prefactor that depend
+  on `(n, d, β)` and not on `N`. The measure is built from Haar measure on `U(n)`.
+- `SKEFTHawking.MarkovSemigroups.TensorGibbs.covariance_decay`: the same kind of bound
+  for any nearest-neighbour finite-spin model on a finite graph of bounded degree under
+  Dobrushin's condition.
+- `SKEFTHawking.ClassicalIsing.ising_spin_covariance_decay`: the zero-field Ising model
+  on any finite connected graph of maximum degree `Δ`, for `Δ (1 - exp(-4K)) < 1`.
+
+These are fixed-lattice statements in the strong-coupling (high-temperature) regime, the
+regime of Dobrushin uniqueness. They involve no continuum limit, no weak coupling and no
+spectral gap of a transfer operator. The lattice gauge result is not the continuum
+Yang–Mills mass gap. The Ising window is far from the critical temperature.
+
+## Why the source is vendored
+
+Upstream pins Lean and Mathlib v4.30.0, so it cannot be a Lake dependency of a project on
+v4.36.0. Only what the theorems above need is taken: the import closure of
+`LGT.MassGap.StrongCoupling`, and the two nearest-neighbour modules of `LGT/Bridge/`.
+Left out are the rest of `LGT/Bridge/` (`ScaleTransfer.lean`, which has unfinished
+proofs, and `O3MassGap.lean`), the upstream libraries the closure does not reach
+(`hille-yosida`, `spectral-positivity`), the nuclear-space development of
+`gaussian-field`, and the files of `markov-semigroups` that declare axioms.
+
+## The port
+
+No retained upstream statement or definition is changed. The edits are:
+
+- Mathlib v4.30.0 to v4.36.0: renamed lemmas, explicit measurability arguments where
+  Mathlib now asks for them, and `congr` steps on integrals replaced by explicit
+  congruence lemmas.
+- Declarations are placed in `SKEFTHawking.MarkovSemigroups` and
+  `SKEFTHawking.LatticeGauge`. Mathlib v4.36.0 has its own `MeasureTheory.tvDist`; the
+  upstream supremum-based `tvDist` is kept under the namespace and the two are not
+  identified here.
+- Imports are consolidated to `import Mathlib`.
+- Every `set_option maxHeartbeats` is removed; the proofs elaborate within the default limit.
+- The concrete lattice-distance checks use `decide` in place of native evaluation.
+- `Dir2D` has a hand-written `Fintype` instance in place of `deriving`.
+- `haveI` and `letI` on propositions are `have` and `let`.
+- Comments describing a step as unfinished are reworded where the step is proved.
+- `AsymLatticeSites` is inlined in `Lattice/CellComplex.lean`, which removes the dependency
+  on the torus development of `gaussian-field`.
+- `influenceCoeff_self_eq_zero` and `influenceCoeff_le_indicator` in
+  `NearestNeighbor/TensorDobrushin.lean` are public; upstream marks them private.
+- `dobrushin_correlation_decay` and `dobrushin_existence` are removed from
+  `Dobrushin/Uniqueness.lean`. Upstream states each with its conclusion as a hypothesis,
+  and nothing in the closure uses them. The proved decay results are the covariance bounds
+  in `Dobrushin/CovarianceBoundMultisite.lean` and `Dobrushin/NeumannSeries.lean`.
+- `MarkovSemigroups/Compat.lean` restates one lemma name that Mathlib v4.36.0 dropped.
+
+## Reading the upstream wording
+
+- Upstream comments and some theorem names (`dobrushin_coupling_axiom`,
+  `dobrushin_coupling_axiom_compact`, "tower-property axiom") use the word "axiom" for
+  results that were once assumed. Every one of them is a theorem here; no ported module
+  declares an axiom.
+- Upstream uses "mass gap" (`ym_mass_gap_*`, the `MassGap/` directory) for exponential
+  decay of the plaquette two-point function on a fixed finite lattice at strong coupling.
+- The ported files declare their own Borel `MeasurableSpace` and `BorelSpace` instances
+  on `Matrix.unitaryGroup (Fin n) ℂ`. Mathlib also provides subtype instances there. They
+  are equal but not definitionally equal, and the theorems are stated with the ported
+  ones. A file that mixes these modules with Mathlib measure lemmas on the unitary group
+  must mind which instance is in scope.
+
+## Building and updating
+
+From `lean/`, `lake build SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
+SKEFTHawking.ClassicalIsingDecay` builds everything here. When a ported file changes,
+update its `port_sha256` in the manifest.

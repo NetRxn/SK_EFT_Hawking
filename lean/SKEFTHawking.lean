@@ -5622,6 +5622,8 @@ import SKEFTHawking.SymTFT.VecGLinear
 import SKEFTHawking.MertensCancellationBackport
 import SKEFTHawking.PowerLogTail
 import SKEFTHawking.MagnetizedLayer
+import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
+import SKEFTHawking.ClassicalIsingDecay
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
