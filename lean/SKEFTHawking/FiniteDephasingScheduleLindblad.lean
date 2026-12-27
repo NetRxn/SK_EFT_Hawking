@@ -3,11 +3,11 @@ import SKEFTHawking.FiniteDephasingSchedule
 
 /-! The reset and dephasing schedule as time evolution. The block expectation of a finite
 signature is a compatible dephasing map for every faithful state whose square root it
-fixes, in particular for every diagonal faithful state. For a diagonal state the state
-action of a slice is the propagator of the reset and block-dephasing generator at the
-slice's rates and duration, a schedule is the composition of the propagators of its slices,
-and its Heisenberg action is their trace dual. For a signature separating the basis the
-block expectation is the diagonal part. -/
+fixes, in particular for every diagonal faithful state. For a diagonal faithful state the
+state action of a slice is the propagator of the reset and block-dephasing generator at
+the slice's rates and duration, a schedule is the composition of the propagators of its
+slices, and its Heisenberg action is their trace dual. For a signature separating the
+basis the block expectation is the diagonal part. -/
 
 noncomputable section
 open Matrix
@@ -59,11 +59,11 @@ theorem blockExpectation_eq_diagonalPart (hell : ∀ i j, rate ell i j = 0 → i
 
 variable (w : n → ℝ) (hw : ∀ i, 0 < w i) (hsum : ∑ i, w i = 1)
 
-/-- The block expectation as a dephasing map for a diagonal state. -/
+/-- The block expectation as a dephasing map for a diagonal faithful state. -/
 def diagonalBlockDephasing : Dephasing (Root.ofWeights w hw hsum) :=
   blockDephasing ell _ (by rw [Root.ofWeights_R]; exact block_diagonal ell _)
 
-/-- For a diagonal state the state action of one slice is the propagator of the reset and
+/-- For a diagonal faithful state the state action of one slice is the propagator of the reset and
 block-dephasing generator at the slice's rates, for the slice's duration. -/
 theorem scheduleState_singleton (h : Slice) (X : Matrix n n ℂ) :
     scheduleState (diagonalBlockDephasing ell w hw hsum) [h] X =
@@ -77,7 +77,7 @@ theorem scheduleState_singleton (h : Slice) (X : Matrix n n ℂ) :
 def evolve (s : Schedule) (X : Matrix n n ℂ) : Matrix n n ℂ :=
   s.foldl (fun Y h => lindbladPropagatorAction 0 (jumps ell w h.gamma h.eta) h.duration Y) X
 
-/-- For a diagonal state the state action of a schedule is the composition of the
+/-- For a diagonal faithful state the state action of a schedule is the composition of the
 propagators of its slices. -/
 theorem scheduleState_eq_evolve (s : Schedule) (X : Matrix n n ℂ) :
     scheduleState (diagonalBlockDephasing ell w hw hsum) s X = evolve ell w s X := by
@@ -88,7 +88,7 @@ theorem scheduleState_eq_evolve (s : Schedule) (X : Matrix n n ℂ) :
     rw [scheduleState_append, scheduleState_singleton, ih]
     rfl
 
-/-- For a diagonal state the Heisenberg action of a schedule is the trace dual of the
+/-- For a diagonal faithful state the Heisenberg action of a schedule is the trace dual of the
 evolution through its slices. -/
 theorem trace_mul_evolve (s : Schedule) (A X : Matrix n n ℂ) :
     (A * evolve ell w s X).trace =
