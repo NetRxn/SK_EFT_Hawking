@@ -57,7 +57,7 @@ def test_density_is_the_friedmann_density_of_the_supplied_rate():
     # An independent route: the tabulated critical density in SI units.
     joule_per_ev, hbar_c = 1.602176634e-19, 1.973269804e-7
     si = FLRW_PARAMS['RHO_CRIT_KG_M3'] * 299792458.0 ** 2 / joule_per_ev * hbar_c ** 3
-    assert density == pytest.approx(si, rel=1e-4)
+    assert density == pytest.approx(si, rel=1e-4, abs=0)
 
 
 def test_photon_density_matches_the_measured_radiation_density():

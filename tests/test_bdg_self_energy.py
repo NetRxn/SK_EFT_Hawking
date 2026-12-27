@@ -904,8 +904,8 @@ def test_stage_5_sharpened_verdict_gamma_6_gamma_7_closed_form() -> None:
         BELIAEV_LO_PREFACTOR * (+1) * math.comb(12, 6) / (16**6)
     )
     seq = verdict["kinematic_sequence"]
-    assert seq[5] == pytest.approx(expected_gamma_6, rel=1e-12)
-    assert seq[6] == pytest.approx(expected_gamma_7, rel=1e-12)
+    assert seq[5] == pytest.approx(expected_gamma_6, rel=1e-12, abs=0)
+    assert seq[6] == pytest.approx(expected_gamma_7, rel=1e-12, abs=0)
 
 
 def test_stage_5_ratio_test_decays_monotonically() -> None:

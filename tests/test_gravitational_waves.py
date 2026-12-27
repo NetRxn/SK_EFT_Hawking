@@ -33,10 +33,15 @@ from src.gravitational_waves import (
     ligo_falsification_summary,
 )
 
-# Two window endpoints, each rounded to the nearest double near 1 (spacing at
-# most one machine epsilon), give an offset or a width known to two epsilons.
-# The quantities compared are about 6e-15 and 1.2e-14, so a doubled or halved
-# expectation fails by a wide margin.
+# The window endpoints are (1 - cap)**2 and (1 + cap)**2 with cap = 3e-15.
+# 1 - cap rounds to the grid of spacing eps/2 below 1 (error at most eps/4)
+# and 1 + cap to the grid of spacing eps above 1 (error at most eps/2).
+# Squaring doubles those errors and adds no rounding of its own at this size,
+# so the lower endpoint is within eps/2 and the upper within eps of exact, and
+# an offset difference or a width is within 1.5 eps. Two eps is therefore a
+# bound, given a correctly rounded square. The quantities compared are about
+# 6e-15 and 1.2e-14, so the tests resolve the cap to a few percent, which is
+# all a double near 1 can carry.
 _ENDPOINT_RESOLUTION = 2 * np.finfo(float).eps
 
 
@@ -145,12 +150,14 @@ class TestLigoConstraint:
         assert (1.0 - chi_lo) == pytest.approx(chi_hi - 1.0, rel=0, abs=_ENDPOINT_RESOLUTION)
 
     def test_ligo_window_endpoints_match_exact_arithmetic(self):
-        """Each endpoint equals (1 ∓ cap)² in exact rationals, to one double.
+        """Each endpoint equals (1 ∓ cap)² in exact rationals, to rounding.
 
-        This checks the offsets from 1 (2·cap ∓ cap², about 6e-15) without
-        subtracting nearby doubles: the exact value is formed as a fraction
-        and the returned double is compared with it. A window built from a
-        doubled or halved cap misses by more than twenty spacings.
+        The exact value is formed as a fraction and the returned double is
+        compared with it, so no nearby doubles are subtracted. The lower
+        endpoint is within half a spacing of exact and the upper within one
+        (see the note at the top of this file); the bounds below leave a
+        factor of two. A window built from a doubled cap misses by 27
+        spacings and from a halved cap by 13.
         """
         from fractions import Fraction
 
@@ -159,12 +166,17 @@ class TestLigoConstraint:
         tau = Fraction(cap)
         spacing = Fraction(math.ulp(1.0))
         assert abs(Fraction(chi_lo) - (1 - tau) ** 2) <= spacing
-        assert abs(Fraction(chi_hi) - (1 + tau) ** 2) <= spacing
-        # the offsets themselves, exactly: 1 − lo = 2τ − τ², hi − 1 = 2τ + τ²
-        assert abs((1 - Fraction(chi_lo)) - (2 * tau - tau**2)) <= spacing
-        assert abs((Fraction(chi_hi) - 1) - (2 * tau + tau**2)) <= spacing
+        assert abs(Fraction(chi_hi) - (1 + tau) ** 2) <= 2 * spacing
         for wrong in (2 * tau, tau / 2):
             assert abs(Fraction(chi_hi) - (1 + wrong) ** 2) > 10 * spacing
+
+    def test_ligo_window_is_exact_for_a_binary_cap(self):
+        """At cap = 1/4 nothing rounds, so the formula is pinned exactly.
+
+        This catches a wrong sign, exponent or scale at the percent level,
+        which the tests at the physical cap cannot resolve.
+        """
+        assert chi_vest_window_compatible_with_ligo(0.25) == (0.5625, 1.5625)
 
     def test_ligo_window_size_matches_2x_cap(self):
         """Width of GW170817-compatible χ window ≈ 2·cap."""

@@ -58,7 +58,7 @@ class TestSeesawNeutrinoMass:
         y, v, m_nu = 0.5, 246.22, 0.05e-9
         m_r = seesaw_m_r_from_observed(y, v, m_nu)
         m_nu_back = seesaw_neutrino_mass(y, v, m_r)
-        assert m_nu_back == pytest.approx(m_nu, rel=1e-12)
+        assert m_nu_back == pytest.approx(m_nu, rel=1e-12, abs=0)
 
     def test_seesaw_monotonicity_in_M_R(self):
         # Larger M_R → smaller m_ν (Type-I seesaw signature)
@@ -67,8 +67,8 @@ class TestSeesawNeutrinoMass:
         m_nu_3 = seesaw_neutrino_mass(1.0, 246.22, 1.0e15)
         assert m_nu_1 > m_nu_2 > m_nu_3
         # Factor-of-10 in M_R should give factor-of-10 in m_ν (linear)
-        assert m_nu_1 == pytest.approx(10 * m_nu_2, rel=1e-12)
-        assert m_nu_2 == pytest.approx(10 * m_nu_3, rel=1e-12)
+        assert m_nu_1 == pytest.approx(10 * m_nu_2, rel=1e-12, abs=0)
+        assert m_nu_2 == pytest.approx(10 * m_nu_3, rel=1e-12, abs=0)
 
     def test_zero_yukawa_gives_zero_mass(self):
         assert seesaw_neutrino_mass(0.0, 246.22, 1e14) == 0.0

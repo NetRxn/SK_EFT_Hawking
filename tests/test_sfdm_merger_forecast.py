@@ -470,7 +470,7 @@ class TestMONDAndFDR:
         """a_φ = √(a_N · a_0)."""
         a_N = 1e-12
         a_phi = mond_acceleration(a_N)
-        assert a_phi == pytest.approx(math.sqrt(a_N * A_0_MOND))
+        assert a_phi == pytest.approx(math.sqrt(a_N * A_0_MOND), rel=1e-6, abs=0)
 
     def test_fdr_noise_nonneg(self):
         for T_ratio in [0.0, 0.01, 0.1]:
