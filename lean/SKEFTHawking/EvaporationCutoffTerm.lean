@@ -22,17 +22,20 @@ and states what it implies.
   Vassilevich, Phys. Rept. 388, 279 (hep-th/0306138), Eq. (4.29), evaluated
   on Schwarzschild: `A₃ β² = 32π⁴/945` for a real scalar and `128π⁴/945` for
   a Dirac spinor. For a sharp cutoff this gives the reduced coefficients
-  `γ = 1/1260` per real scalar and `γ = −1/630` per two-component fermion.
+  `γ = 1/1260` for pure scalar content and `γ = −1/630` for pure
+  two-component fermion content; `γ` is an average over the species.
   The proper-time integral of the `A₃` term diverges at large `s`; the
   coefficient is its cutoff-dependent part.
-* **Normalisation.** These values are for `G Λ² = 12π / N`, that is `α = 1`
-  in the convention of `EvaporationTurnoverNoGo`. For general `α` the
-  coefficient `a` carries `α` through `ζ`, and `γ` is multiplied by `α`,
-  because it is proportional to `G Λ² N`. The multiplier `ρ` in the theorems
-  below then stands for `α` times the regulator spread.
+* **Normalisation.** These values are for a sharp cutoff with
+  `G Λ² = 12π / N`, that is `α = 1` in the convention of
+  `EvaporationTurnoverNoGo`. In general `a` is linear in `α`, and `γ` is
+  multiplied by `α · E[1/u]`, with `u` in units of `Λ²`. When `G` is wholly
+  induced, `α = 1/E[u]` and this factor is `α² ρ` with
+  `ρ = E[u] · E[1/u]`. The multiplier `ρ` in the theorems below stands for
+  the whole factor; it equals the spread at `α = 1`.
 * **The regulator.** For a weight `w` increasing from 0 to 1, `G` fixes the
-  first moment and the `A₃` term carries the inverse moment, so `γ` is
-  multiplied by `ρ = E[u] · E[1/u] ≥ 1`, the mean taken over the measure
+  first moment and the `A₃` term carries the inverse moment, so at `α = 1`
+  `γ` is multiplied by `ρ = E[u] · E[1/u] ≥ 1`, the mean taken over the measure
   `dw`. `spread_ge_one` proves the inequality for finitely many scales; the
   link between `ρ` and `γ` is an input. `ρ = 1` for a sharp cutoff. The sign of `γ` is the
   same for every such weight; its size is bounded only from below.
@@ -56,22 +59,24 @@ identification is the one made there and is not restated as a theorem here.
 
 * `a ≥ 0`, `γ ≥ 0`: the mass is strictly decreasing in the temperature at
   every temperature; there is no turnover
-  (`massOfTemp_strictAntiOn_of_nonneg`). For scalar-dominated content this
-  holds for every multiplier `ρ ≥ 0` (`scalar_dominated_strictAntiOn`).
+  (`massOfTemp_strictAntiOn_of_nonneg`). For scalar-dominated content
+  (`n₀ ≥ 2 nh`) this holds for every multiplier `ρ ≥ 0` (`scalar_dominated_strictAntiOn`).
 * `a ≥ 0`, `|γ| ≤ 1/3`: on `0 < t ≤ 1` the mass is strictly decreasing in
   the temperature, it has fallen below `x = 2` at `t = 1`, and every mass
   `x ≥ 2` is reached at exactly one temperature of that range
   (`exists_unique_temp`). So the branch connected to large mass is monotone
   and covers every mass at and above `M_c`. Uniqueness is on `0 < t ≤ 1`
-  only: for `γ < 0` the same mass is reached again at `t > 1`. For any mixed
-  scalar and fermion content this holds for `ρ ≤ 210`
-  (`heating_above_critical_of_spread`); `210` is a sufficient bound, not a
-  threshold.
+  only; nothing is proved for `t > 1`. For any mixed scalar and fermion
+  content this holds for `ρ ≤ 210` (`heating_above_critical_of_spread`).
+  `210` is the best constant for strict decrease on all of `0 < t ≤ 1`
+  uniformly in `a ≥ 0` (not proved here). It is not the value at which the
+  minimum mass reaches `x = 2`.
 * The input values for two real scalars and one two-component fermion
   cancel (`cutoffGamma_chiral_multiplet`), as a cubic curvature term must
   in a supersymmetric multiplet. This is a check on the inputs.
-* The size is not regulator independent: for fermion content and
-  `ρ = 1500` every temperature has mass above `x = 2`
+* The size is not regulator independent: for pure fermion content at
+  `α = 1` (`a = 7/30`) and an assumed `ρ = 1500`, every temperature has mass
+  above `x = 2`, so any minimum mass is above the critical mass
   (`fermion_broad_regulator_minMass`), and the law is not monotone there
   (`fermion_broad_regulator_turnover`).
 
@@ -240,7 +245,9 @@ theorem scalar_dominated_strictAntiOn {n₀ nh a ρ : ℝ} (hN : 0 < n₀ + nh)
 critical mass, for `ρ ≤ 210`,** for any mixed scalar and fermion content and
 any `a ≥ 0`: on `0 < t ≤ 1` the mass is strictly decreasing in the
 temperature, it is below `2` at `t = 1`, and every `x ≥ 2` is reached at
-exactly one temperature of that range. `210` is sufficient, not sharp. -/
+exactly one temperature of that range. `210` is the best constant for strict
+decrease on all of `0 < t ≤ 1` uniformly in `a ≥ 0` (not proved here); it is
+not the value at which the minimum mass reaches `x = 2`. -/
 theorem heating_above_critical_of_spread {n₀ nh a ρ : ℝ} (h₀ : 0 ≤ n₀) (hh : 0 ≤ nh)
     (hN : 0 < n₀ + nh) (ha : 0 ≤ a) (hρ0 : 0 ≤ ρ) (hρ : ρ ≤ 210) {x : ℝ} (hx : 2 ≤ x) :
     StrictAntiOn (massOfTemp a (ρ * cutoffGamma n₀ nh)) (Ioc 0 1) ∧
@@ -252,7 +259,7 @@ theorem heating_above_critical_of_spread {n₀ nh a ρ : ℝ} (h₀ : 0 ≤ n₀
 /-- **The size depends on the regulator.** For fermion content (`a = 7/30`)
 and `ρ = 1500` the law is not monotone above `x = 2`: the hotter of two
 states with masses above `M_c` is the heavier. Both lie on the hot branch,
-at temperatures where the expansion is outside its range. -/
+at temperatures where the expansion is not controlled. -/
 theorem fermion_broad_regulator_turnover :
     2 ≤ massOfTemp (7 / 30) (1500 * (-1 / 630)) (13 / 20) ∧
       massOfTemp (7 / 30) (1500 * (-1 / 630)) (13 / 20) <
@@ -260,8 +267,8 @@ theorem fermion_broad_regulator_turnover :
   unfold massOfTemp
   constructor <;> norm_num
 
-/-- For fermion content and `ρ = 1500` the law has a minimum mass above the
-critical mass: every temperature has `x > 2`. -/
+/-- For fermion content and `ρ = 1500` every temperature has `x > 2`, so any
+minimum mass is above the critical mass. -/
 theorem fermion_broad_regulator_minMass {t : ℝ} (ht : 0 < t) :
     2 < massOfTemp (7 / 30) (1500 * (-1 / 630)) t := by
   unfold massOfTemp
