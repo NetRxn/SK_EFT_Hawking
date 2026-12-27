@@ -87,7 +87,7 @@ Phase-5 vestigial research gives G_c = 8π²/(N_f Λ²). Phase-5d gap equation g
 ### 1A. Gap Equation Formulation (Lean) — DONE
 - [x] Define `gapOperator G Λ Δ := G * N_f * Δ * gapIntegral Δ Λ` (analytical closed-form, not Bochner integral — simpler and sufficient)
 - [x] Define `gapIntegral` with c₄ = 1/(4π²), closed-form I(Δ) = c₄/2·[Λ²−Δ²·ln(1+Λ²/Δ²)]
-- [x] Gap operator self-mapping (sorry stub for Aristotle)
+- [x] Gap operator is nonnegative for 0 ≤ Δ ≤ Λ (PROVED: `gapOperator_self_map`). The theorem has no upper bound, so it does not show that the operator maps [0, Λ] into itself
 - [x] Define critical coupling G_c = 1/(N_f · I(0)) with formula matching V_eff
 - [x] G_c > 0 (PROVED: `criticalCoupling_pos` via unfold+positivity)
 - [x] Explicit formula 8π²/(N_f·Λ²) (PROVED: `criticalCoupling_formula` via field_simp+ring)
