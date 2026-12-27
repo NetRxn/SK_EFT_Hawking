@@ -675,6 +675,8 @@ import SKEFTHawking.LightQuarkHierarchyFallthrough
 import SKEFTHawking.CKMApexSubstrateConstraint
 import SKEFTHawking.CPPhaseSubstrate
 import SKEFTHawking.EWPhaseTransition
+import SKEFTHawking.ElectroweakTransitionStrength
+import SKEFTHawking.SphaleronEquilibrium
 import SKEFTHawking.EWBaryogenesisChiralityWall
 import SKEFTHawking.QSqrt2
 import SKEFTHawking.QSqrt5
