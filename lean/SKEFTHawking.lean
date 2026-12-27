@@ -4220,6 +4220,7 @@ import SKEFTHawking.QuantumNetwork.FiniteAdaptiveMapPerturbation
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveMixtureSurvival
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveReadoutDiscrimination
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveReadoutRobustness
+import SKEFTHawking.QuantumNetwork.FiniteFamilyReadout
 import SKEFTHawking.QuantumNetwork.FiniteQutritPhysicalMemory
 import SKEFTHawking.QuantumNetwork.FiniteQutritInvariantCarrier
 import SKEFTHawking.QuantumNetwork.FiniteQutritInvariantReconstruction
@@ -4261,6 +4262,9 @@ import SKEFTHawking.FiniteDephasingPhase
 import SKEFTHawking.FiniteDephasingPhaseLindblad
 import SKEFTHawking.FiniteDiagonalSectors
 import SKEFTHawking.FiniteQubitPauliPhase
+import SKEFTHawking.FiniteMemoryLift
+import SKEFTHawking.FiniteRetainedReadout
+import SKEFTHawking.FiniteQubitPauliReadout
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
