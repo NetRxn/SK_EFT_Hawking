@@ -4551,6 +4551,13 @@ import SKEFTHawking.LindbladCPSemigroup
 import SKEFTHawking.DampedTwoLevel
 import SKEFTHawking.KineticEssentialSelfAdjoint
 import SKEFTHawking.CoulombRelativeBound
+import SKEFTHawking.KatoRellichLowerBound
+import SKEFTHawking.MolecularHamiltonianCore
+import SKEFTHawking.SymmetrySectorSelfAdjoint
+import SKEFTHawking.MolecularElectronSpace
+import SKEFTHawking.KineticSobolevDomain
+import SKEFTHawking.MolecularSobolevDomain
+import SKEFTHawking.MolecularGroundState
 -- Phase 6CB (D11 materials series) — acoustic / phononic band theory
 import SKEFTHawking.AcousticBlochOperator
 import SKEFTHawking.PhononicBandGap
