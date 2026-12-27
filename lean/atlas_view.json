@@ -202820,8 +202820,8 @@
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -202829,8 +202829,8 @@
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -202838,8 +202838,8 @@
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -202847,8 +202847,8 @@
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -202856,8 +202856,8 @@
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -202865,8 +202865,8 @@
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -202888,6 +202888,78 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.compression_bound",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.compression_bound_driven",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.compression_eq_of_cold",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.compression_lt_index_two",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.compression_lt_of_bound",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.condensateDensity_eq",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.condensate_equation_of_state",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.condensate_sound_speed_sq",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.SFDMMergerForecast.delta_rho_corrected_nonneg",
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
@@ -202898,6 +202970,78 @@
     },
     {
       "fqn": "SKEFTHawking.SFDMMergerForecast.delta_rho_monotone_in_mach_sfdm",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.delta_rho_sfdm",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.density_jump_of_conservation",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.density_jump_three_obeys_bound",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.density_jump_two_exceeds_bound_iff",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.deriv_polytropicPressure",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.effectiveIndex_polytropic",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.excess_of_driven_speed",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.front_mach_of_driven_speed",
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -202933,12 +203077,30 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.lensing_snr_scales",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.SFDMMergerForecast.macs_j0025_lowest_mach",
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.merger_regime_depends_on_halo",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
     },
     {
@@ -202946,9 +203108,18 @@
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
-      "kernel_pure": false,
-      "native_decide": true,
+      "kernel_pure": true,
+      "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.pressure_balance",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SFDMMergerForecast.rh_density_jump_sfdm",
@@ -202957,16 +203128,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
-      "fqn": "SKEFTHawking.SFDMMergerForecast.rh_density_jump_sfdm_subtractive",
-      "module": "SKEFTHawking.SFDMMergerForecast",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.SFDMMergerForecast.sfdm_backreaction_raises_mach",
@@ -203047,10 +203209,19 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.SFDMMergerForecast.sonic_no_offset",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.speed_ratio_lt_front_mach",
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -203068,13 +203239,22 @@
       "frontier_impact": 1
     },
     {
-      "fqn": "SKEFTHawking.SFDMMergerForecast.three_sigma_threshold",
+      "fqn": "SKEFTHawking.SFDMMergerForecast.three_sigma_iff",
       "module": "SKEFTHawking.SFDMMergerForecast",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.SFDMMergerForecast.three_sigma_threshold",
+      "module": "SKEFTHawking.SFDMMergerForecast",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.SKDoubling.FirstOrderKMS.fdr_i1",
@@ -285799,7 +285979,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 30862,
+    "theorem_nodes": 30882,
     "unknown_nodes": 48,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -285810,7 +285990,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 615,
-      "TRUE:PROVED": 30247,
+      "TRUE:PROVED": 30267,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 20,
