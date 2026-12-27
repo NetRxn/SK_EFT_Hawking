@@ -658,17 +658,19 @@ class TestCrossModuleConsistency:
             assert grav_fluct == grav_form
 
     def test_wen_nf_used_in_gap_equation(self):
-        """Wen model's N_f feeds correctly into gap equation."""
+        """The gap equation takes the two-component count of the Wen model."""
         qed = wen_coulomb_phase()
-        G_c = critical_coupling(1.0, qed.N_f)
-        result = full_gap_analysis(G=2 * G_c, Lambda=1.0, N_f=qed.N_f)
+        assert qed.N_weyl == 2 * qed.N_f
+        G_c = critical_coupling(1.0, qed.N_weyl)
+        assert G_c == pytest.approx(np.pi ** 2)
+        result = full_gap_analysis(G=2 * G_c, Lambda=1.0, N_f=qed.N_weyl)
         assert result.phase == PhaseType.FULL_TETRAD
 
     def test_full_chain_consistency(self):
         """End-to-end: Wen -> gap equation -> fluctuations."""
         qed = wen_coulomb_phase()
-        G_c = critical_coupling(1.0, qed.N_f)
-        gap = full_gap_analysis(G=2 * G_c, Lambda=1.0, N_f=qed.N_f)
+        G_c = critical_coupling(1.0, qed.N_weyl)
+        gap = full_gap_analysis(G=2 * G_c, Lambda=1.0, N_f=qed.N_weyl)
         fluct = full_fluctuation_analysis()
 
         # Gap equation succeeds

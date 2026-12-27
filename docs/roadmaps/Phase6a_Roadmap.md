@@ -31,7 +31,7 @@
 > 2. Read this roadmap for wave assignments
 > 3. Read the source strategy document: [`Lit-Search/Phase-5z/Post-SK-EFT Research Program Strategy.md`](../../../Lit-Search/Phase-5z/Post-SK-EFT%20Research%20Program%20Strategy.md) §4 (6a) and §12 (correctness-push highlights)
 > 4. Wave-specific pre-reads:
->    - 6a.1 — `ADWMechanism.lean`, `KerrSchild.lean`, `FermionBag4D.lean`, Vergeles unitarity paper (cite in module); deep research `Lit-Search/Phase-5f/Wen's rotor model falls short.md` for the 6000× deficit context
+>    - 6a.1 — `ADWMechanism.lean`, `KerrSchild.lean`, `FermionBag4D.lean`, Vergeles unitarity paper (cite in module); deep research `Lit-Search/Phase-5f/Wen's rotor model falls short.md` for the estimated coupling of the emergent QED
 >    - 6a.2 — `VestigialSusceptibility.lean`, `VestigialGravity.lean`, `SecondOrderSK.lean`, Volovik 2024 two-fluid cosmological framework (`Lit-Search/Phase-5y/Phase5y_H1_second_sound_graviton.md` for negative evidence — second-sound-graviton identification is NOT derived, see O.1 below)
 >    - 6a.3 — `StimulatedHawking.lean`, `HawkingUniversality.lean`, `SphericalCategory.lean`, `FibonacciMTC.lean`, `S3CenterAnyons.lean`; deep research `Lit-Search/Phase-5f/TQFT axioms in Lean 4.md`, `Lit-Search/Phase-5f/Genus-g partition functions.md`
 >    - 6a.4 — 6a.1 (prerequisite), Phase 5y q-theory modules, `docs/stakeholder/Phase5y_Closure_Summary.md`

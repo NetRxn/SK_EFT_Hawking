@@ -64,20 +64,20 @@ Phase 5e completed the **categorical** story: fusion → braiding → ribbon →
 - [x] Formalize the coupling ratio as a Lean theorem (`coupling_deficit`, `wen_adw_factor_6000`, `wen_adw_ratio_four_dirac`)
 - [ ] Document instanton mechanism in Paper 5 discussion
 
-**Impact:** Changes the research program — perturbative Wen→ADW path is closed. Instanton and vestigial gravity paths remain open. Paper 5 needs updated discussion.
+**Impact:** In the mass-gap model the estimated perturbative coupling is below the threshold. With a tetrad in the kinetic term and a fixed cutoff there is no threshold. Instanton and vestigial gravity paths remain open. Paper 5 needs updated discussion.
 
-### Wave 4 — Two-Loop Gap Equation — **DEEP RESEARCH COMPLETE (G_c unchanged at NLO)**
+### Wave 4 — Two-Loop Gap Equation — **DEEP RESEARCH COMPLETE (corrections to G_c not known)**
 **Finding:** a strict 1/N expansion leaves the gap equation unchanged by construction. This does not show that G_c is free of corrections (issue #598).
 
 - [x] Deep research: two-loop = one-meson-loop correction (NLO in 1/N_f)
-- [x] Strict perturbative 1/N_f: gap equation NOT modified → G_c unchanged
+- [x] Strict perturbative 1/N_f: the gap equation is not modified, by construction of the scheme
 - [x] Self-consistent CJT: G_c shifts by ~20-30%, sign scheme-dependent
 - [x] Unboundedness of Δ*(G) is genuine (not cured by two loops)
 - [x] ADW tetrad channel advantage: all Goldstone modes eaten (no pion loops)
-- [ ] Lean: formalize G_c invariance at NLO as a theorem
+- Lean: there is no statement to prove about G_c at NLO. The existing `nlo_correction_zero` states only 0 = 0
 - [ ] Update Paper 5 discussion with two-loop analysis
 
-**Impact:** The one-loop formalization is MORE robust than expected. G_c = 8π²/(N_f·Λ²) holds at NLO. The disproved boundedness is a genuine UV sensitivity, not a perturbative artifact.
+**Impact:** G_c = 8π²/(N_f·Λ²) is a leading-order result. The disproved boundedness is a genuine UV sensitivity, not a perturbative artifact.
 
 ---
 

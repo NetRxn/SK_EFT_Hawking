@@ -17,7 +17,8 @@ Key physics:
     - Non-chiral: left and right chiralities couple identically
     - RG flow: v_F, v_B, c -> terminal velocity v_t
 
-Lean: ADWMechanism.lean (wen_model_nf, nielsen_ninomiya_doubling)
+A four-component Dirac fermion counts as two two-component fermions, so the
+critical coupling 8 pi^2/(N Lambda^2) takes N = N_weyl = 8 for this model.
 """
 
 from dataclasses import dataclass
@@ -89,8 +90,8 @@ class EmergentQED:
     L = -(1/4) F_{mu nu} F^{mu nu} + sum_{alpha=1}^{N_f} psi_bar gamma^mu D_mu psi
 
     Attributes:
-        N_f: Number of four-component Dirac fermions (4 from cubic lattice)
-        N_weyl: Number of Weyl species (2 * N_f = 8)
+        N_f: Number of four-component Dirac fermions (4 in the rotor model)
+        N_weyl: Number of two-component species (2 * N_f = 8)
         gauge_group: The emergent gauge group (U(1))
         is_chiral: Whether the theory is chiral (False for lattice models)
         velocities: Bare velocity structure
@@ -113,23 +114,23 @@ def wen_coulomb_phase(lattice_dim: int = 3,
                       c_lattice: float = 1.0) -> EmergentQED:
     """Construct the emergent QED theory from Wen's Coulomb phase.
 
-    On a d-dimensional cubic lattice, the Nielsen-Ninomiya theorem
-    mandates 2^d Weyl fermion species at Brillouin zone corners.
-    For d=3: 2^3 = 8 Weyl species = 4 four-component Dirac fermions.
-
-    Lean: wen_model_nf, nielsen_ninomiya_doubling
+    The rotor model on the cubic lattice, with a hopping term that has pi flux
+    through each plaquette, has four massless four-component Dirac fermions
+    (Levin and Wen, hep-th/0507118, Sec. IV.D).
 
     Args:
-        lattice_dim: Spatial dimension (3 for physical case)
+        lattice_dim: Spatial dimension. The model is defined for 3 only.
         v_F: Bare Fermi velocity
         v_B: Bare gauge boson velocity
         c_lattice: Lattice speed of light
 
     Returns:
-        EmergentQED with N_f = 2^(d-1) Dirac fermions.
+        EmergentQED with 4 Dirac fermions (8 two-component species).
     """
-    N_weyl = 2 ** lattice_dim    # Nielsen-Ninomiya: 2^d Weyl species
-    N_f = N_weyl // 2            # Pair into Dirac fermions
+    if lattice_dim != 3:
+        raise ValueError("The rotor model is defined on the cubic lattice (lattice_dim=3).")
+    N_f = 4
+    N_weyl = 2 * N_f
 
     velocities = VelocityStructure(
         v_F=v_F, v_B=v_B, c_lattice=c_lattice
@@ -195,13 +196,13 @@ def herbut_terminal_velocity(v_F: float, v_B: float, c: float,
 
 
 def nielsen_ninomiya_weyl_count(lattice_dim: int) -> int:
-    """Number of Weyl fermion species from Nielsen-Ninomiya theorem.
+    """Number of Weyl species of a naive lattice Weyl Hamiltonian.
 
-    On a d-dimensional cubic lattice, there are 2^d Brillouin zone
-    corners, each hosting one Weyl fermion. These pair into 2^(d-1)
-    four-component Dirac fermions.
+    A two-component fermion with the naive nearest-neighbour Hamiltonian on a
+    d-dimensional cubic lattice has one Weyl point at each of the 2^d momenta
+    with components 0 or pi. This is not how the rotor model gets its fermions.
 
-    Lean: nielsen_ninomiya_doubling
+    Lean: ADWMechanism.weyl_species_3d
 
     Args:
         lattice_dim: Spatial dimension
@@ -213,9 +214,9 @@ def nielsen_ninomiya_weyl_count(lattice_dim: int) -> int:
 
 
 def nielsen_ninomiya_dirac_count(lattice_dim: int) -> int:
-    """Number of Dirac fermion species from Nielsen-Ninomiya theorem.
+    """Number of Dirac fermions that the naive Weyl species pair into.
 
-    Lean: wen_model_nf
+    Lean: ADWMechanism.dirac_species_3d
 
     Args:
         lattice_dim: Spatial dimension
