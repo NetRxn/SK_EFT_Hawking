@@ -1,0 +1,366 @@
+%% Proposed replacement for the section "The vestigial mode is confined, not excluded" of papers/D3/paper_draft.tex
+%% (issue 457). Section, appendix, and new bibliography entries. Not yet integrated.
+
+%% =====================================================================
+%% S4
+%% =====================================================================
+\section{What the induced graviton inherits from non-relativistic matter}
+\label{sec:graviton-cone}
+
+An induced graviton does not automatically share the light cone of the matter
+that induces it. Its kinetic and gradient terms come from one matter loop, but
+they are separate couplings, and they renormalize differently as soon as the
+matter is relativistic only at low energy. Take the leading irrelevant
+correction to the dispersion relation,
+\begin{equation}
+\label{eq:cone-dispersion}
+\omega^{2} = p^{2} + \frac{p^{4}}{M^{2}} ,
+\end{equation}
+in units where the low-energy matter speed is one, and cut the loop off at a
+proper-time scale $\Lambda \ll M$. The speed $c_T$ of the
+transverse-traceless mode then obeys
+\begin{equation}
+\label{eq:cone-result}
+c_T^{2} - 1 = \kappa\,x + O(x^{2}),
+\qquad
+x \equiv \left(\frac{\Lambda}{M}\right)^{2} ,
+\end{equation}
+with a coefficient $\kappa$ of order one whose size and sign depend on how
+Eq.~\eqref{eq:cone-dispersion} is completed on a curved slice. The construction
+of \S\ref{sec:substrate} keeps local Lorentz invariance exact, and for it
+$c_T = 1$. The result applies to a substrate whose fermions are relativistic
+only in the infrared.
+
+The qualitative effect is Volovik's. For fermions with a dispersion of this
+type he argued that the induced action is not covariant even at low energy, so
+that the limiting velocity of gravitons does not coincide with the fermionic
+speed of light (\cite{Volovik2009LifshitzHorava}, Sec.~5), and that a
+Lorentz-violating scale far above the Planck scale would suppress the
+non-covariant terms by the squared ratio of the two (Sec.~6 there). For
+limiting speeds within the matter sector, power suppression by a cutoff below
+the Lorentz-violating scale was computed in a Yukawa model by Belenchia,
+Gambassi and Liberati (\cite{BelenchiaGambassiLiberati2016}, Eq.~(4.7)). The
+problem it addresses is that of Collins \emph{et al.}: loops that reach a
+Lorentz-violating cutoff split the speeds of different fields with no power
+suppression (\cite{CollinsEtAl2004}, p.~2 and Eq.~(A.2)).
+
+\subsection{The coefficient and its dependence on the completion}
+\label{sec:cone-coefficient}
+
+Let $K_{ij}$ be the extrinsic curvature of the spatial slices and $R^{(3)}$
+their scalar curvature. Up to two derivatives, the part of the Euclidean
+induced action that the tensor mode sees is
+$\int d\tau\,d^{3}x\,\sqrt{g}\,[\,b_1 R^{(3)} + b_2 K_{ij}K^{ij}]$. For
+$g_{ij} = \delta_{ij} + h_{ij}$ with $h_{ij}$ transverse and traceless it
+reduces to
+\begin{equation}
+\label{eq:cone-action}
+\frac{b_2}{4}\int d\tau\,d^{3}x\,
+\bigl[\,\dot h_{ij}^{2} + c_T^{2}\,(\partial_l h_{ij})^{2}\,\bigr],
+\qquad
+c_T^{2} = \frac{-b_1}{b_2} .
+\end{equation}
+Exact Lorentz invariance forces $-b_1 = b_2$. The foliation symmetry that
+survives without it does not relate the two.
+
+\paragraph{Real scalar.}
+Take the operator
+$\Delta_\tau + \Delta + (\Delta^{2} + v\,R^{(3)}\Delta)/M^{2}$, where
+$\Delta_\tau$ and $\Delta$ are the temporal and spatial Laplacians. The number
+$v$ is invisible in flat space, and $v = 0$ is the minimal choice. At $v = 0$
+the two couplings were obtained for a general spatial dispersion by Giribet,
+L\'opez Nacir and Mazzitelli
+(\cite{GiribetLopezNacirMazzitelli2010}, Eqs.~(21b) and (21c)), as counterterms
+in dimensional regularization, and by Nesterov and Solodukhin
+(\cite{NesterovSolodukhin2010}, Eqs.~(6.24)--(6.27)), with a proper-time
+cutoff. The momentum integrals of the two papers agree, and in the action of
+the first, its Eq.~(2), the coefficient $\xi$ of the spatial curvature is
+$c_T^{2}$. Expanding the ratio for $\Lambda \ll M$ gives
+$-b_1 \propto 1 - \tfrac38 x$ and $b_2 \propto 1 - \tfrac78 x$ with a common
+prefactor. The term in $v$ changes $b_1$ alone, and
+\begin{equation}
+\label{eq:cone-kappa-scalar}
+\kappa^{S}(v) = \frac12 - \frac{9v}{2} .
+\end{equation}
+
+\paragraph{Dirac field.}
+Take $\gamma^{0}\partial_\tau + iH$ with
+$H = \mathcal{D}_3\, f(\mathcal{D}_3^{2} - \tfrac{\eta}{4}R^{(3)})$, where
+$\mathcal{D}_3$ is the Dirac operator of the slice,
+$\mathcal{D}_3^{2} = \Delta + R^{(3)}/4$, and $f(q)^{2} = 1 + q/M^{2}$. The
+flat dispersion is Eq.~\eqref{eq:cone-dispersion} for every $\eta$. At
+$\eta = 0$ the higher-derivative term is built from $\mathcal{D}_3^{2}$, and at
+$\eta = 1$ from the spinor Laplacian. Appendix~\ref{app:dirac-kinetic} derives
+\begin{equation}
+\label{eq:cone-kappa-dirac}
+\kappa^{D}(\eta) = \frac{17}{4} - \frac{9\eta}{4} .
+\end{equation}
+To our knowledge this coefficient has not been given before, in a survey that
+covered induced and emergent gravity, matter loops in Ho\v{r}ava--Lifshitz and
+Einstein-aether gravity, and loop-induced Lorentz violation.
+
+The two natural Dirac completions give $17/4$ and $2$, both making the graviton
+faster than matter, but the coefficient vanishes at $\eta = 17/9$ and is
+negative beyond it. The scalar coefficient vanishes at $v = 1/9$. It equals
+$-1$ at $v = 1/3$, the value produced by using $\Delta + R^{(3)}/6$ in place of
+$\Delta$ inside the higher-derivative term only. The foliation symmetry
+fixes neither $v$ nor $\eta$, and it also allows terms of the same order built
+from $K_{ij}$, which are set to zero here. The low-energy matter cone therefore
+determines neither the size nor the sign of $c_T - 1$. Reversing the sign of
+the $p^{4}$ term reverses the sign of the shift.
+
+\subsection{What kind of statement this is}
+\label{sec:cone-scheme}
+
+Equation~\eqref{eq:cone-result} is a consistency condition, not a prediction.
+Both couplings are power divergent, and $c_T^{2} - 1$ is the ratio of a term of
+order $\Lambda^{2}x$ to one of order $\Lambda^{2}$. A bare local term of order
+$\Lambda^{2}x$ is allowed by the foliation symmetry and is as large as the
+effect. For massless fields, dimensional regularization of the loop expanded in
+$1/M^{2}$ gives no such term. The number $\kappa$ is therefore scheme data,
+attached to the proper-time cutoff and to a stated completion.
+
+Five premises make it the leading effect. The gravitational action is purely
+induced. The cosmological term is tuned so that flat space is a solution. The
+loop contains no modes above $\Lambda \ll M$. Every species in the loop, and the
+photon, shares one low-energy cone. Lorentz-violating operators of lower order
+are absent, including a scalar curvature coupling that is not Lorentz
+invariant. The fourth premise carries weight, because a difference between
+low-energy speeds feeds into $c_T$ with no suppression: a single Dirac field
+with spatial speed $c_1$ gives $c_T = c_1$, as follows from Eq.~(12) of
+Ref.~\cite{LopesMamiyaPinzul2015}. The third is restrictive as well. In
+Volovik's estimate the loop extends far above $M$, so that $M$ itself sets
+Newton's constant, and he notes that a hierarchy $M \gg E_{\mathrm{Planck}}$
+then needs a further principle (\cite{Volovik2009LifshitzHorava}, Secs.~5
+and~6).
+
+\subsection{The condition from GW170817}
+\label{sec:cone-gw}
+
+The arrival times of GW170817 and GRB~170817A restrict the fractional
+difference between the speeds of gravity and light to the interval from
+$-3\times10^{-15}$ to $+7\times10^{-16}$
+(\cite{Abbott2017GW170817}, Sec.~4.1, Eq.~(1)). The interval assumes that the
+photons left between $0$ and $10\,\mathrm{s}$ after the peak of the
+gravitational-wave signal. With the photon on the matter cone,
+\begin{equation}
+\label{eq:cone-window}
+-6.0\times10^{-15} \;\le\; c_T^{2} - 1 \;\le\; 1.4\times10^{-15} .
+\end{equation}
+For the minimal operators the shift is positive and the upper end applies:
+\begin{equation}
+\label{eq:cone-condition}
+x \le 3.3\times10^{-16}\ \ (\text{Dirac},\ \eta = 0),
+\qquad
+x \le 2.8\times10^{-15}\ \ (\text{scalar},\ v = 0).
+\end{equation}
+
+The scale $\Lambda$ in $x$ is not free, because the loop that fixes $c_T$ also
+fixes Newton's constant, as in \S\ref{sec:substrate-heat-kernel}.
+% TODO: reconcile the species count with Eq. (sakharov-closed-form). With the
+% proper-time cutoff used here a Dirac field counts twice, so N_D Dirac fields
+% give G = 6 pi/(N_D Lambda^2), whereas that equation assigns
+% 12 pi/(N_f Lambda_UV^2) to N_f Dirac species.
+With the proper-time cutoff, $\Lambda^{2} = 12\pi/(N G)$, where $N$ counts real
+scalars and two-component fermions and a Dirac field enters twice. The
+magnitude agrees with Eq.~(21) of Ref.~\cite{Visser2002}. This gives
+$\Lambda \approx 7.5\times10^{19}\,\mathrm{GeV}/\sqrt{N}$, and the minimal Dirac
+case requires $M \gtrsim 5.5\times10^{7}\,\Lambda$. The condition is thus on the
+ratio of the Lorentz-violating scale to the scale that sets $G$. It assumes that
+gravity is wholly induced with no bare term, and it is not a competing limit on
+the $p^{4}$ operator itself. A model that violates it needs a bare term, or a
+completion tuned close to a zero of $\kappa$.
+
+The algebra that combines the loop moments into the minimal Dirac coefficient
+(\texttt{Induced\lb{}Tensor\lb{}Speed.\lb{}dirac\_\lb{}moment\_\lb{}combination\_\lb{}eq})
+and the exact equivalence between the speed interval and its squared form
+(\texttt{Propagation\lb{}Cone.\lb{}GW170817\lb{}Interval\_\lb{}sqrt\_\lb{}iff})
+are machine-checked in Lean~4, while the heat-kernel coefficients, the moments
+themselves and the completion shifts are not.
+
+\subsection{Photon tests and supersymmetry}
+\label{sec:cone-other}
+
+\paragraph{Photon tests.}
+If the photon is itself induced, by charged species that share the electron
+cone, comparisons of photons with matter constrain the same $x$ more tightly.
+Non-covariant terms in an induced gauge action are discussed qualitatively in
+Sec.~6 of Ref.~\cite{Volovik2009LifshitzHorava}. For the minimal operators
+coupled to a gauge field, with the same cutoff and with
+$L = \ln(\Lambda^{2}/m^{2})$ for charged fields of mass $m$, the coefficients
+of the electric and magnetic terms are in the ratio
+$(L + \tfrac54 x) : (L + \tfrac14 x)$ for a scalar loop and
+$(L - \tfrac52 x) : (L + \tfrac14 x)$ for a Dirac loop. The photon speed is then
+$c_\gamma^{2} - 1 = -x/L$ and $11x/(4L)$, respectively. A slower photon is
+limited by the absence of vacuum Cherenkov emission in air showers,
+$\tilde\kappa_{\mathrm{tr}} < 3\times10^{-20}$
+(\cite{DuenkelNiechciolRisse2023}, Eq.~(9)), and a faster one by the absence of
+photon decay, $\tilde\kappa_{\mathrm{tr}} > -6\times10^{-21}$
+(\cite{DuenkelNiechciolRisse2021}, Eq.~(7)), where
+$\tilde\kappa_{\mathrm{tr}} \simeq -(c_\gamma^{2} - 1)/2$. With $L = 100$,
+appropriate to the electron mass, these limits on $x$ are tighter than
+Eq.~\eqref{eq:cone-condition} by factors of about $470$ for the scalar loop and
+$750$ for the Dirac loop. The Dirac figure rests on hadronic models of air
+showers. The limit from primary gamma rays,
+$\tilde\kappa_{\mathrm{tr}} > -9\times10^{-16}$
+(\cite{DuenkelNiechciolRisse2021}, Eq.~(5)), would be weaker than the
+gravitational condition. If the fields with the modified dispersion are neutral
+and have no magnetic-moment coupling, their loops do not shift the photon at
+this order and the gravitational condition stands alone. The second proviso is
+needed because a neutral fermion with a magnetic moment does shift the photon
+speed (\cite{PospelovShang2010}, Sec.~2, Eq.~(15)).
+
+\paragraph{Supersymmetry.}
+Supersymmetry does not by itself remove the condition. Marakulin and Sibiryakov
+showed that positivity of the supercharge anticommutator requires every
+linearly dispersing state to travel at least as fast as the unit speed of the
+algebra, that equality corresponds to the two-state multiplet of graviton and
+gravitino, and that a faster graviton needs two further states, of helicity
+$3/2$ and $1$ (\cite{MarakulinSibiryakov2016}, Sec.~6.1, Eq.~(6.3)). In their
+linearized supergravity with a dynamical preferred frame the graviton multiplet
+is enlarged in this way. The graviton is superluminal, with squared speed
+$1/(1 - C)$ in terms of the single Lorentz-violating coupling $C > 0$
+(Eq.~(6.2) there), and GW170817 gives $C < 1.4\times10^{-15}$ (Eq.~(6.6)
+there).
+
+%% ---------------- appendix (after \appendix) ----------------
+
+\section{The Dirac kinetic coefficient}
+\label{app:dirac-kinetic}
+
+This appendix derives Eq.~\eqref{eq:cone-kappa-dirac}. Write $q$ for the squared
+spatial momentum, $F(q) = q f(q)^{2} = q + q^{2}/M^{2}$, and set $\eta = 0$
+until the last paragraph. The fermion loop contributes
+$+\tfrac12\int_{1/\Lambda^{2}}^{\infty} ds\,s^{-1}\,
+\operatorname{Tr}e^{-sD^{\dagger}D}$ with $D = \gamma^{0}\partial_\tau + iH$
+and Hermitian gamma matrices.
+
+\paragraph{Gradient coefficient.}
+Since $\mathcal{D}_3^{2} = \Delta + R^{(3)}/4$, the curvature term of the
+spatial heat kernel is $R^{(3)}/6 - R^{(3)}/4 = -R^{(3)}/12$ per spinor
+component. Four components and the fermion sign make $-b_1$ twice the scalar
+value with the same dependence on $F$, so $-b_1 \propto 1 - \tfrac38 x$.
+
+\paragraph{Kinetic coefficient.}
+For a homogeneous transverse-traceless $h_{ij}(\tau)$ and spatial momentum
+$p_i$, $H$ anticommutes with $\gamma^{0}$, and
+\begin{equation}
+\label{eq:app-DdD}
+D^{\dagger}D = -\partial_\tau^{2} + F(q) - i\gamma^{0}\gamma^{a}v_a ,
+\qquad
+v_a = -\tfrac12\,\dot h_{ai}p_i\,f(q)
+      - p_a\,f'(q)\,\dot h_{ij}p_ip_j ,
+\end{equation}
+with $q = g^{ij}(\tau)p_ip_j$ and $v_a$ taken to first order in $h$. The spin
+connection drops out at this order. Its time component enters through the trace
+of the extrinsic curvature, which vanishes for this mode, and its spatial
+components multiply a traceless matrix. In the one-dimensional heat trace, the
+time dependence of $F$ contributes
+$-(s^{3}/12)F'^{2}(\dot h_{ij}p_ip_j)^{2}$ per component. Because
+$(-i\gamma^{0}\gamma^{a}v_a)^{2} = v_av_a$, the matrix term adds
+$(s^{2}/2)\,v_av_a$. The averages over the direction of $p_i$ are
+\begin{equation}
+\label{eq:app-averages}
+\bigl\langle(\dot h_{ij}p_ip_j)^{2}\bigr\rangle
+= \frac{2q^{2}}{15}\,\dot h_{ij}\dot h_{ij},
+\qquad
+\langle v_av_a\rangle
+= \left[\frac{F}{20} + \frac{q^{2}F'^{2}}{30F}\right]\dot h_{ij}\dot h_{ij} .
+\end{equation}
+Collecting terms, and normalizing to the Lorentz-invariant value,
+$b_2 \propto \int_{1/\Lambda^{2}}^{\infty}ds\,s^{-1/2}\,Q(s)$ with
+\begin{equation}
+\label{eq:app-Q}
+Q(s) = \frac{1}{\Gamma(\tfrac32)}\int_0^{\infty}\!dq\,q^{1/2}e^{-sF}
+\left[\frac65\,sF + \frac45\,\frac{s\,q^{2}F'^{2}}{F}
+- \frac{8}{15}\,s^{2}q^{2}F'^{2}\right] .
+\end{equation}
+For $F = q$ the three terms give $\tfrac95 + \tfrac65 - 2 = 1$ times
+$s^{-3/2}$. In that limit $c_T = 1$, and a Dirac field counts as two real
+scalars in Newton's constant. To first order in $1/M^{2}$,
+\begin{equation}
+\label{eq:app-first-order}
+Q(s) = s^{-3/2}\left[1 - \frac{37}{4}\,\frac{1}{sM^{2}}\right],
+\qquad
+b_2 \propto 1 - \frac{37}{8}\,x ,
+\end{equation}
+where the integral over $s$ supplies the factor $\tfrac12$. The ratio is
+$\kappa^{D}(0) = \tfrac{37}{8} - \tfrac38 = \tfrac{17}{4}$.
+
+\paragraph{Completion shift.}
+For $\eta \neq 0$ the kinetic coefficient is unchanged, because $R^{(3)} = 0$
+for homogeneous $h_{ij}(\tau)$. To first order in the curvature and in
+$1/M^{2}$,
+\begin{equation}
+\label{eq:app-eta}
+H^{2} = F(\mathcal{D}_3^{2})
+- \frac{\eta}{4}\,R^{(3)}\,\frac{\mathcal{D}_3^{2}}{M^{2}} ,
+\end{equation}
+so the Lorentz-invariant part of the operator is untouched. Relative to
+$-R^{(3)}/12$, the added term changes the curvature density by
+$-\tfrac92\,\eta/(sM^{2})$, hence $-b_1$ by $-\tfrac94\,\eta x$, which is
+Eq.~\eqref{eq:cone-kappa-dirac}. The scalar term
+$v\,R^{(3)}\Delta/M^{2}$, taken relative to $R^{(3)}/6$, gives
+$-9v/(sM^{2})$ and $-\tfrac92\,v x$ in the same way, which is
+Eq.~\eqref{eq:cone-kappa-scalar}.
+
+%% ---------------- new bibitems ----------------
+
+\bibitem{BelenchiaGambassiLiberati2016}
+A.~Belenchia, A.~Gambassi, and S.~Liberati,
+``Lorentz violation naturalness revisited,''
+arXiv:1601.06700.
+
+\bibitem{CollinsEtAl2004}
+J.~Collins, A.~Perez, D.~Sudarsky, L.~Urrutia, and H.~Vucetich,
+``Lorentz invariance and quantum gravity: an additional fine-tuning problem?,''
+arXiv:gr-qc/0403053.
+
+\bibitem{DuenkelNiechciolRisse2021}
+F.~Duenkel, M.~Niechciol, and M.~Risse,
+``Photon decay in UHE air showers: stringent bound on Lorentz violation,''
+arXiv:2106.01012.
+
+\bibitem{DuenkelNiechciolRisse2023}
+F.~Duenkel, M.~Niechciol, and M.~Risse,
+``A new bound on Lorentz violation based on the absence of vacuum Cherenkov
+radiation in ultra-high energy air showers,''
+arXiv:2303.05849.
+
+\bibitem{GiribetLopezNacirMazzitelli2010}
+G.~Giribet, D.~L\'opez Nacir, and F.~D.~Mazzitelli,
+``Counterterms in semiclassical Ho\v{r}ava--Lifshitz gravity,''
+arXiv:1006.2870.
+
+\bibitem{LopesMamiyaPinzul2015}
+D.~V.~Lopes, A.~Mamiya, and A.~Pinzul,
+``IR Horava--Lifshitz gravity coupled to Lorentz violating matter: A spectral
+action approach,''
+arXiv:1508.00137.
+
+\bibitem{MarakulinSibiryakov2016}
+A.~Marakulin and S.~Sibiryakov,
+``Linearized supergravity with a dynamical preferred frame,''
+arXiv:1610.07805.
+
+\bibitem{NesterovSolodukhin2010}
+D.~Nesterov and S.~N.~Solodukhin,
+``Gravitational effective action and entanglement entropy in UV modified
+theories with and without Lorentz symmetry,''
+arXiv:1007.1246.
+
+\bibitem{PospelovShang2010}
+M.~Pospelov and Y.~Shang,
+``On Lorentz violation in Ho\v{r}ava--Lifshitz type theories,''
+arXiv:1010.5249.
+
+\bibitem{Visser2002}
+M.~Visser,
+``Sakharov's induced gravity: a modern perspective,''
+arXiv:gr-qc/0204062.
+
+\bibitem{Volovik2009LifshitzHorava}
+G.~E.~Volovik,
+``$z = 3$ Lifshitz--Ho\v{r}ava model and Fermi-point scenario of emergent
+gravity,''
+arXiv:0904.4113.
