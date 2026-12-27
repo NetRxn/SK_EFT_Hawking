@@ -115,11 +115,14 @@ theorem no_speed_from_static_response_function :
   norm_num [speedSq] at h1
 
 /-- Every positive speed squared occurs at every static uniform response:
-    for fixed `m` the family `kernel 1 v m` has static response `-1 / m²`
-    and speed squared `v`. -/
-theorem every_speed_at_fixed_static_response (m v : ℝ) :
-    ∃ a b : ℝ, (kernel a b m 0 0)⁻¹ = -(m ^ 2)⁻¹ ∧ speedSq a b = v :=
-  ⟨1, v, static_response_eq 1 v m, by simp [speedSq]⟩
+    for fixed `m` and `v > 0` there are positive coefficients whose kernel
+    has static response `-1 / m²` and speed squared `v`. The static response
+    does not depend on the coefficients (`static_response_eq`), so the
+    content is that the speed is free at fixed static response. -/
+theorem every_speed_at_fixed_static_response (m : ℝ) {v : ℝ} (hv : 0 < v) :
+    ∃ a b : ℝ, 0 < a ∧ 0 < b ∧
+      (kernel a b m 0 0)⁻¹ = -(m ^ 2)⁻¹ ∧ speedSq a b = v :=
+  ⟨1, v, one_pos, hv, static_response_eq 1 v m, by simp [speedSq]⟩
 
 /-! ## 2. A boost symmetry fixes the speed -/
 

@@ -224,7 +224,9 @@ private theorem pow_invMoment_one_le_aux {k : ℕ} (hk : 1 ≤ k) {w : ℝ → �
   calc a ^ k = k * (a ^ k / k) := by field_simp
     _ ≤ k * invMoment k w := by gcongr
 
-/-- A positive first moment is a finite one. -/
+/-- A positive first moment is a finite one: the integral of a
+    non-integrable function is zero by convention, so positivity of
+    `invMoment 1 w` implies integrability of `w` on `t > 0`. -/
 theorem integrableOn_of_invMoment_one_pos {w : ℝ → ℝ} (h1 : 0 < invMoment 1 w) :
     IntegrableOn w (Ioi 0) := by
   by_contra hni
@@ -235,6 +237,7 @@ theorem integrableOn_of_invMoment_one_pos {w : ℝ → ℝ} (h1 : 0 < invMoment 
   have : invMoment 1 w = 0 := integral_undef hni'
   linarith
 
+/-- The moments see the weight only on `t > 0`. -/
 theorem invMoment_indicator (j : ℕ) (w : ℝ → ℝ) :
     invMoment j ((Ioi (0 : ℝ)).indicator w) = invMoment j w := by
   unfold invMoment
@@ -266,8 +269,9 @@ theorem pow_invMoment_one_le {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (by rw [invMoment_indicator]; exact h1)
   rwa [invMoment_indicator, invMoment_indicator] at key
 
-/-- **At least one.** For a weight with values in `[0, 1]` the factor is at
-    least one. -/
+/-- **At least one.** For a weight with values in `[0, 1]` on `t > 0`, a
+    finite `k`-th moment and a positive first moment, the factor is at least
+    one. -/
 theorem one_le_shapeFactor {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 < t → 0 ≤ w t) (hw1 : ∀ t, 0 < t → w t ≤ 1)
     (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))

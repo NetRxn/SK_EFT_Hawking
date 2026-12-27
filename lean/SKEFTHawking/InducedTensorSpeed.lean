@@ -154,15 +154,15 @@ theorem momentA_succ (k : ℕ) : momentA (k + 1) = (k + 1 / 2) * momentA k := by
   rw [show ((k + 1 : ℕ) : ℝ) + 1 / 2 = k + 3 / 2 by push_cast; ring, gamma_shift]
   ring
 
-/-- Quadratic first correction, minimal completion: the coefficient is
-    positive. -/
+/-- Quadratic first correction, minimal completion, sharp cutoff: the
+    coefficient is positive. -/
 theorem tensorSpeedCoeff_two : tensorSpeedCoeff 2 = 1 / 2 := by
   unfold tensorSpeedCoeff
   rw [momentA_two]
   norm_num
 
-/-- Cubic first correction with no quadratic one, minimal completion: the
-    coefficient is negative. -/
+/-- Cubic first correction with no quadratic one, minimal completion, sharp
+    cutoff: the coefficient is negative. -/
 theorem tensorSpeedCoeff_three : tensorSpeedCoeff 3 = -13 / 4 := by
   unfold tensorSpeedCoeff
   rw [momentA_succ 2, momentA_two]
