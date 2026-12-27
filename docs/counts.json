@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-26T23:12:08.460058",
+  "generated": "2026-12-26T23:35:13.258664",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 54588,
-    "theorems_total": 30409,
-    "theorems_substantive": 30383,
+    "total_declarations": 54620,
+    "theorems_total": 30434,
+    "theorems_substantive": 30408,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 30316,
+    "theorems_kernel_substantive": 30341,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2494,
+    "modules": 2495,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -875,6 +875,7 @@
       "SKEFTHawking.HubbardStratonovichRHMC",
       "SKEFTHawking.HyperbolicNormalForm",
       "SKEFTHawking.InducedGravityEntropy",
+      "SKEFTHawking.InducedNewtonConstant",
       "SKEFTHawking.InducedPhotonSpeed",
       "SKEFTHawking.InstantonZeroModes",
       "SKEFTHawking.IntCapProductInt",
@@ -2512,7 +2513,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 16519,
+    "definitions": 16526,
     "structures": 566,
     "instances": 1070,
     "inductives": 133,
@@ -2527,7 +2528,7 @@
   "python": {
     "python_modules": 138,
     "test_files": 228,
-    "pytest_cases": 8179,
+    "pytest_cases": 8182,
     "notebooks": 91,
     "papers": 42,
     "figures": 171
