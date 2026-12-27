@@ -265,11 +265,9 @@ theorem G_N_sakharov_pos {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
         `G_N^Sakharov / G_c^ADW = (12π) / (8π²) = 3 / (2π)`.
     Hence `G_N^Sakharov = (3/(2π)) · G_c^ADW`.
 
-    The identity is at equal numerical argument. `critical_coupling` counts
-    Dirac fields and `G_N_sakharov` counts two-component fields, so for one
-    field content of `N_f` Dirac fields the ratio is
-    `G_N_sakharov Λ (2 N_f) / G_c Λ N_f = 3/(4π)`
-    (`G_N_sakharov_two_mul_eq_ratio_critical_coupling`). -/
+    Both constants count two-component fermions when the gap is a mass with
+    tree-level term `C²/(2G)`, so this is the ratio for one field content.
+    `N_f` Dirac fields are `2 N_f` in both arguments. -/
 theorem G_N_sakharov_eq_ratio_critical_coupling
     {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
     G_N_sakharov Λ N_f =
@@ -280,20 +278,6 @@ theorem G_N_sakharov_eq_ratio_critical_coupling
   have hN' : N_f ≠ 0 := ne_of_gt hN
   have hΛ' : Λ ≠ 0 := ne_of_gt hΛ
   have hΛsq : Λ^2 ≠ 0 := pow_ne_zero _ hΛ'
-  field_simp
-  ring
-
-/-- For one field content of `N_f` Dirac fields, the induced constant
-    `G_N_sakharov Λ (2 N_f)` is `3/(4π)` times the critical coupling
-    `critical_coupling Λ N_f`. -/
-theorem G_N_sakharov_two_mul_eq_ratio_critical_coupling
-    {Λ N_f : ℝ} (hΛ : 0 < Λ) (hN : 0 < N_f) :
-    G_N_sakharov Λ (2 * N_f) =
-    (3 / (4 * Real.pi)) * SKEFTHawking.ADWMechanism.critical_coupling Λ N_f := by
-  unfold G_N_sakharov SKEFTHawking.ADWMechanism.critical_coupling
-  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  have hN' : N_f ≠ 0 := ne_of_gt hN
-  have hΛ' : Λ ≠ 0 := ne_of_gt hΛ
   field_simp
   ring
 
