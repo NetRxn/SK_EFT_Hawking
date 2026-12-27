@@ -4,9 +4,9 @@ Mirrors the four falsifier theorems in
 `lean/SKEFTHawking/BHThermodynamicsFourLaws.lean` (post-rewrite
 2026-04-26-2230 around Balbinot 2005 acoustic primary anchor):
 
-- `falsifier_acoustic_decay_form`: acoustic strict-monotone-decay
-  (Balbinot 2005 Eq. Tsonic). T_H_alt non-decreasing on [t₁, t₂]
-  falsifies the acoustic-regime identification.
+- `falsifier_acoustic_decay_form`: strict decrease of the project's chosen
+  acoustic profile. T_H_alt non-decreasing on [t₁, t₂] falsifies the
+  identification with that profile.
 - `falsifier_schwarzschild_heating`: Schwarzschild dT/dt > 0
   prediction. dT/dt_observed ≤ 0 in M > M_c regime falsifies.
 - `falsifier_third_law_form`: Israel/Reall infinite-time vs.
@@ -28,10 +28,12 @@ def falsifier_acoustic_decay_form(
     t_2: float,
     tolerance: float = 0.0,
 ) -> bool:
-    """Falsifier 1 — acoustic decay form (Balbinot 2005 Eq. Tsonic).
+    """Falsifier 1 — strict decrease of the acoustic profile.
 
-    The acoustic regime predicts strict monotone-decay of T_H(t)
-    under Hawking-radiation backreaction. A candidate `T_H_alt(t)`
+    The project's acoustic profile decreases strictly in t. Balbinot 2005
+    Eq. (Tsonic) gives cooling only locally in time, for a
+    constant-sound-speed nozzle, so this tests the profile and not that
+    paper. A candidate `T_H_alt(t)`
     that fails to be strictly decreasing on [t₁, t₂] falsifies the
     acoustic-regime identification.
 
@@ -50,7 +52,7 @@ def falsifier_acoustic_decay_form(
     Returns
     -------
     bool
-        True if the candidate is FALSIFIED against Balbinot 2005.
+        True if the candidate does not decrease, unlike the profile.
     """
     if t_1 >= t_2:
         raise ValueError(
