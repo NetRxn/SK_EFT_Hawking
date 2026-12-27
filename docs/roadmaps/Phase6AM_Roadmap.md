@@ -117,14 +117,14 @@ no Fannes/Audenaert file in the pinned tree. So adoption does **not** discharge 
 
 ### Wave 4 — quantum-FDT (Callen–Welton) amplifier/detector floor *(closes 6AN W4 residual)*
 - **What:** Phase 6AN W4 (`QuantumNetwork/FDTNoiseFloor.lean`) used the *classical* Johnson–Nyquist
-  floor `S_JN = 4 kB_T σ_Q`. Replace it with the **exact quantum (Callen–Welton) floor**
-  `(ℏω/2)·coth(ℏω / 2kB_T)` — **derived, not assumed** — by instantiating a `CanonicalEnsemble` over the
+  floor `S_JN = 4 kB_T σ_Q`. Replace it with the **quantum (Callen–Welton) density** `4σ⟨E⟩`, whose
+  mean energy `⟨E⟩ = (ℏω/2)·coth(ℏω / 2kB_T)` is **derived, not assumed**, by instantiating a `CanonicalEnsemble` over the
   quantum-harmonic-oscillator level spectrum `Eₙ = ℏω(n+½)` and computing its `meanEnergy`
   (`Z = e^{-βℏω/2}/(1−e^{-βℏω})`, `⟨E⟩ = −∂_β log Z = (ℏω/2)coth(βℏω/2)`) via PhysLib's
   `CanonicalEnsemble.{meanEnergy,partitionFunction}` (consumed by FQN).
 - **Real-world reason:** the amplifier/detector operating points that consume the 6AN W4 bound live in
   the cryogenic-mK / GHz regime where `ℏω ≳ kB_T`. There the classical `4kB_Tσ` floor is the **wrong
-  asymptote** (it → 0, missing the zero-point `ℏω/2` that actually dominates). The quantum floor is the
+  asymptote** (it → 0, missing the zero-point density `2ℏωσ` that actually dominates). The quantum floor is the
   physically correct certificate floor for that regime.
 - **Stays a cited hypothesis (the one textbook tracked hypothesis in the 6AN line — by design):** the
   **Caves** phase-insensitive-amplifier added-noise inequality `A ≥ ℏω/2`. It requires the bosonic CCR
@@ -133,8 +133,9 @@ no Fannes/Audenaert file in the pinned tree. So adoption does **not** discharge 
   disproportionate to the certificate value. So: the **floor is derived**; the **added-noise inequality
   is cited**. This is a genuine wall, not an effort deferral — document it as such.
 - **Gate (strength-pinned):** `(ℏω/2)coth(βℏω/2)` derived from the PhysLib `CanonicalEnsemble` HO mean
-  energy (FQN invoked in proof), kernel-pure; a theorem that the quantum floor **strictly exceeds** the
-  classical `4kB_Tσ`-equivalent in the `ℏω > 0` / `ℏω ≳ kB_T` regime; the 6AN detector/amplifier
+  energy (FQN invoked in proof), kernel-pure; a theorem that the one-sided quantum density `4σ⟨E⟩`
+  **strictly exceeds** the classical `4kB_Tσ` for `ℏω > 0`, by less than the zero-point density `2ℏωσ`
+  (`fdt_quantum_noise_floor`); the 6AN detector/amplifier
   operating-point results re-anchored on the quantum floor (companion theorems). `#print axioms` clean.
 - **Depends on:** W1 only (PhysLib importable). Independent of the W2/W3 QI bridge — can run in parallel.
 

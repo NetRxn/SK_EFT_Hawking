@@ -521,7 +521,7 @@ against current Lean state at lift time, 2026-06-10).
   theorem as an unconditional device fact is a BLOCKER.
 - **The Caves wall ships as a HYPOTHESIS, never an axiom.** The
   amplifier added-noise bound A ≥ ℏω/2 is the explicit hypothesis
-  `hcaves` of `fdt_noise_floor_amplifier` (`FDTNoiseFloor.lean`); the
+  `hcaves` of `fdt_noise_floor_amplifier` (`QuantumFDTFloor.lean`); the
   bosonic CCR ladder algebra is absent from PhysLib/Mathlib at the
   pin (documented wall, Phase 6AM/6AN roadmaps). Verify the draft
   says hypothesis-not-axiom, and that the zero-project-local-axiom
