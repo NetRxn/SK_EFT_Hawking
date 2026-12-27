@@ -239,12 +239,24 @@ class TestBaryogenesisViability:
         assert is_baryogenesis_viable(**{**SM_BENCHMARK, "E": 1.01 * edge}) is True
         assert is_baryogenesis_viable(**{**SM_BENCHMARK, "E": 0.99 * edge}) is False
 
-    @pytest.mark.parametrize("E", [0.029, 0.19, 0.2, 0.5])
+    @pytest.mark.parametrize("E", [0.029, 0.19, 0.2, 0.4])
     @pytest.mark.parametrize("k", [1e-3, 1.0, 1e3])
     def test_does_not_depend_on_the_unit_of_energy(self, E, k):
         p = {**SM_BENCHMARK, "E": E}
         assert is_baryogenesis_viable(**{**p, "mu_sq": k ** 2 * p["mu_sq"]}) \
             == is_baryogenesis_viable(**p)
+
+    def test_fails_without_a_transition(self):
+        # For 2E^2 >= 9 lam c_T the broken phase is stable at every temperature
+        # (Lean: not_isMinOn_zero), although 2E/(3 lam) is above 1.
+        edge = math.sqrt(4.5 * SM_BENCHMARK["lam"] * SM_BENCHMARK["c_T"])
+        below = {**SM_BENCHMARK, "E": 0.99 * edge}
+        above = {**SM_BENCHMARK, "E": 1.01 * edge}
+        assert is_baryogenesis_viable(**below) is True
+        assert ew_transition_temperature(**below) > 0
+        assert is_baryogenesis_viable(**above) is False
+        with pytest.raises(ValueError):
+            ew_transition_temperature(**above)
 
     def test_threshold_override(self):
         assert is_baryogenesis_viable(**SM_BENCHMARK, threshold=0.1) is True

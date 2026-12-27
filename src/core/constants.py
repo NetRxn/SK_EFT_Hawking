@@ -4010,18 +4010,18 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     },
     'H_KLRS_SM_Crossover': {
         'tier': 'external_boundary',
-        'statement': 'The leading-order potential has no cubic term, E = 0, so its transition is continuous and not first-order. This is a condition on one coefficient of the leading-order potential. It is false for smBenchmarkParams, where E = 0.029 (HypothesisAudit.klrs_fails_at_benchmark), and it is weaker than the lattice result that there is no transition at m_H = 125.20 GeV. The lattice result is stated as H_LatticeEndpoint.',
+        'statement': 'The leading-order potential has no cubic term, E = 0, so its transition is continuous and not first-order. This is a condition on one coefficient of the leading-order potential. It is false for smBenchmarkParams, where E = 0.029 (HypothesisAudit.klrs_fails_at_benchmark), and it is a different statement from the lattice result that there is no transition at m_H = 125.20 GeV. The lattice result is stated as H_LatticeEndpoint.',
         'status': 'active',
         'eliminability': 'hard',
-        'elimination_path': 'Requires formalizing finite-temperature lattice thermodynamics infrastructure (Wilson-flow gradient + dimensional reduction at T ≳ T_c + lattice artifact extrapolation) to derive the KLRS 1996 / CFH 1999 endpoint at m_H = 72.4 ± 1.7 GeV from continuum perturbation theory. Out of scope for the Lean library; replication is the standard validation path. The quantitative anchor sm_klrs_overshoot_ratio_gt_threshold (1.5 < 125.20/72.4 ≈ 1.73) provides a falsifiable physical-input lever: if a future lattice study revises the endpoint upward to m_H > 83.5 GeV, the overshoot would drop below 1.5 and the hypothesis would weaken.',
+        'elimination_path': 'Not dischargeable for the Standard Model, because it fails at the benchmark. Theorems about the Standard Model take H_LatticeEndpoint instead (sm_ewbg_forbidden_of_lattice_endpoint).',
         'dependent_theorems': [
             'SKEFTHawking.EWBaryogenesisChiralityWall.sm_with_3nu_R_ewbg_forbidden_under_klrs',
             'SKEFTHawking.EWBaryogenesisChiralityWall.sm_no_nu_R_ewbg_doubly_forbidden',
         ],
         'module': 'EWBaryogenesisChiralityWall',
         'source': 'Kajantie, Laine, Rummukainen, Shaposhnikov, PRL 77, 2887 (1996), arXiv:hep-ph/9605288 (initial endpoint); refined by Csikor, Fodor, Heitger, PRL 82, 21 (1999), arXiv:hep-ph/9809291 (m_H endpoint = 72.4 ± 1.7 GeV).',
-        'risk': 'Extremely low — KLRS / CFH are well-established lattice results, replicated by independent groups (Aoki et al., Bödeker et al.) and consistent with continuum dimensional-reduction analyses. The hypothesis itself describes only the leading-order potential.',
-        'circularity_note': 'None. The hypothesis is a downstream lattice result that takes the SM gauge + Higgs sector as input and produces a thermodynamic verdict; no logical dependency on theorems within the project.',
+        'risk': 'High if it is read as the lattice result. It describes only the leading-order potential, and a theorem that assumes it says nothing about parameters with E > 0, such as the Standard Model benchmark.',
+        'circularity_note': 'None. It is a condition on one parameter of the potential.',
     },
     'H_ScalarChannelIsTetradBifurcationOutput': {
         'statement': 'For a ScalarChannel s arising from the TetradGapEquation supercritical branch and a UV cutoff Λ_UV, the condensate VEV satisfies √(μ²/λ) ≤ Λ_UV (no super-UV condensates).',
@@ -5959,17 +5959,17 @@ MAJORANA_PARAMS = {
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall bridge parameters
+# Electroweak baryogenesis: threshold, lattice endpoint and ℤ₁₆ classes
 #
-# Bridges 5z.3 EWPhaseTransition (transition order) + ChiralityWallMaster
-# (Z₁₆ anomaly cancellation) to the SM EWBG verdict.
+# The threshold and the endpoint decide whether the standard scenario works.
+# The ℤ₁₆ class is a separate condition on models that gauge the discrete ℤ₄.
 #
 # Sphaleron decoupling threshold: v(T_c)/T_c > 1 (Cohen-Kaplan-Nelson 1993).
-# KLRS lattice m_H crossover threshold: m_H = 72.4 ± 1.7 GeV (Csikor-Fodor-
-# Heitger 1999, refining KLRS 1996 m_H = 72 ± 2 GeV).
-# SM Z₁₆ anomaly representatives:
-#   No ν_R: 3 × 15 = 45 ≡ 13 (mod 16) ≠ 0       → wall intact (SMFermionData)
-#   With ν_R: 3 × 16 = 48 ≡ 0 (mod 16)          → wall cracks (Z16AnomalyComputation)
+# Lattice endpoint of the first-order line: m_H = 72.4 ± 1.7 GeV
+# (Csikor-Fodor-Heitger 1999).
+# SM ℤ₁₆ anomaly representatives:
+#   No ν_R: 3 × 15 = 45 ≡ 13 (mod 16) ≠ 0       (SMFermionData)
+#   With ν_R: 3 × 16 = 48 ≡ 0 (mod 16)          (Z16AnomalyComputation)
 # ════════════════════════════════════════════════════════════════════
 
 EWBG_PARAMS = {

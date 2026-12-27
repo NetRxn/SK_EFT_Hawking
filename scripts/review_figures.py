@@ -1645,11 +1645,10 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="i1_fig6_chirality_wall_tree",
         function="fig_i1_chirality_wall_tree",
         caption=(
-            "Chirality-wall axiom decomposition tree (paper I1 §5). "
-            "The original monolithic sm_no_nu_R_ewbg_doubly_forbidden "
-            "(50-term goal, Aristotle-intractable) decomposes into 2 "
-            "obstructions × 3 sub-lemmas = 9 leaves, each ≤ 12 terms; "
-            "all 9 closed in a single Aristotle priority batch."
+            "Dependencies of sm_no_nu_R_ewbg_doubly_forbidden (paper I1). "
+            "The theorem joins one statement for 45 Weyl fermions and one for "
+            "48. Each uses two declarations of the module "
+            "EWBaryogenesisChiralityWall."
         ),
         needs_experiments=False, expected_traces=1,
         expected_axes={},

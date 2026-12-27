@@ -7932,8 +7932,8 @@ def m_r_smg_from_gap(lambda_smg_gev, c_i=1.0):
 # high-T expansion: V_T(phi, T) = (1/2) (c_T T^2 - mu^2) phi^2
 #                                 - (1/3) E T phi^3
 #                                 + (1/4) lam phi^4
-# with order parameter `E` distinguishing first-order (E > 0) from
-# crossover (E = 0).
+# For E > 0 the transition is first-order. For E = 0 it is continuous.
+# The lattice crossover cannot be seen in this potential.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7998,7 +7998,7 @@ def ew_thermal_mass_sq(T, mu_sq, c_T):
 def ew_critical_temperature(mu_sq, c_T):
     """Temperature `sqrt(mu^2 / c_T)` at which the thermal mass vanishes.
 
-    A first-order transition happens slightly above it, at
+    A first-order transition happens above it, at
     `ew_transition_temperature`.
 
     Lean: EWPhaseTransition.criticalTemperature_pos
@@ -8139,7 +8139,8 @@ def sphaleron_baryon_fraction(n_gen=3, n_higgs=1, x=0.0):
           SphaleronEquilibrium.baryon_eq_at,
           SphaleronEquilibrium.fraction_sm_mem
     Aristotle: manual
-    Source: Buchmuller, Peccei, Yanagida, hep-ph/0502169 (symmetric phase)
+    Source: Burnier, Laine, Shaposhnikov, hep-ph/0511246 (one Higgs doublet,
+        any x); Buchmuller, Peccei, Yanagida, hep-ph/0502169 (x = 0)
 
     Parameters
     ----------

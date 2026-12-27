@@ -13369,12 +13369,12 @@ def fig_i1_chirality_wall_tree() -> "go.Figure":
 
     customdata = [
         "root conjunction over two fermion contents",
-        "no right-handed neutrinos:<br>wall intact ⇒ EWBG blocked",
-        "three right-handed neutrinos:<br>forbidden under the KLRS crossover",
-        "theorem: wall intact ⇒ EWBG forbidden",
-        "theorem: the no-νR content leaves the wall intact",
-        "theorem: crossover transition ⇒ EWBG forbidden",
-        "definition: the KLRS Standard-Model crossover hypothesis",
+        "no right-handed neutrinos:<br>the anomaly condition fails",
+        "three right-handed neutrinos:<br>fails if the potential has no cubic term",
+        "theorem: anomaly not zero ⇒ conjunction fails",
+        "theorem: 45 is not zero modulo 16",
+        "theorem: no cubic term ⇒ conjunction fails",
+        "definition: the potential has no cubic term",
     ]
 
     # Root carmine, the two arms amber, the declarations they consume

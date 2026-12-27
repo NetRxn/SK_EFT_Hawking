@@ -1,8 +1,9 @@
 """Electroweak baryogenesis in the Standard Model.
 
 Numerical companion to ``lean/SKEFTHawking/EWBaryogenesisChiralityWall.lean``.
-The transition decides the question: the lattice finds a crossover at the
-measured Higgs mass, with or without right-handed neutrinos. The Z₁₆
+The transition decides the question: the lattice finds a crossover in the
+Standard Model at the measured Higgs mass. Right-handed neutrinos have no
+gauge charge, so heavy or weakly coupled ones do not change this. The Z₁₆
 anomaly is a separate condition on models that gauge the discrete Z₄
 symmetry. Sphalerons still turn a B-L asymmetry into baryons
 (`sphaleron_baryon_fraction`), which is what leptogenesis uses.

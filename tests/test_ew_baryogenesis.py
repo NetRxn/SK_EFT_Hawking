@@ -226,6 +226,14 @@ class TestSphaleronConversion:
         assert sphaleron_baryon_fraction(N, m, x) == pytest.approx(
             _solve_equilibrium(N, m, x))
 
+    @pytest.mark.parametrize("x", [0.0, 0.3, 1.0, 4.0])
+    @pytest.mark.parametrize("n", [1, 3, 4])
+    def test_matches_the_published_formula(self, n, x):
+        """chi(x) of Burnier, Laine and Shaposhnikov, hep-ph/0511246."""
+        chi = (4 * (5 + 12 * n + 4 * n ** 2 + (9 + 6 * n) * x ** 2)
+               / (65 + 136 * n + 44 * n ** 2 + (117 + 72 * n) * x ** 2))
+        assert sphaleron_baryon_fraction(n, 1, x) == pytest.approx(chi)
+
     def test_range(self):
         """Lean: fraction_sm_mem."""
         values = [sphaleron_baryon_fraction(x=x) for x in np.linspace(0, 100, 400)]
