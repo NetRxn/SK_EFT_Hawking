@@ -32,8 +32,15 @@ follows from those two expressions:
 
 The heat-kernel coefficients and the moment integrals are inputs, taken from
 the induced-action calculation (Nesterov and Solodukhin, arXiv:1007.1246,
-Eqs. (6.24)–(6.27)). They are not formalized here. The loop is a scalar loop;
-no statement is made about fermion loops or about the photon sector.
+Eqs. (6.24)–(6.27)). They are not formalized here.
+
+The Dirac section treats the operator `γ⁰∇_τ + i D̸₃ g(D̸₃²)`, whose kinetic
+coefficient carries the additional moment `diracKineticMoment`. Its
+first-order coefficient `diracSpeedCoeff` is positive for every `k ≥ 1`. The
+value belongs to that curved-space completion of the dispersion; a completion
+in which the higher-derivative function acts on a different second-order
+operator has a different gradient coefficient. No statement is made about the
+photon sector.
 -/
 
 namespace SKEFTHawking.InducedTensorSpeed
@@ -164,6 +171,116 @@ theorem tensorSpeedCoeff_pos_iff {k : ℕ} (hk : 2 ≤ k) :
   · rintro rfl
     rw [tensorSpeedCoeff_two]
     norm_num
+
+/-! ## Dirac loop -/
+
+/-- Moment of the kinetic coefficient of the Dirac loop for the operator
+    `γ⁰∇_τ + i D̸₃ g(D̸₃²)`. -/
+noncomputable def diracKineticMoment (k : ℕ) : ℝ :=
+  2 / 15 * (8 * (k : ℝ) ^ 2 - 2 * k + 9) * Gamma (k + 3 / 2) / Gamma (1 / 2)
+
+/-- First-order coefficient of the squared tensor speed for the Dirac loop. -/
+noncomputable def diracSpeedCoeff (k : ℕ) : ℝ :=
+  momentA k * (16 * (k : ℝ) ^ 3 + 4 * k ^ 2 + 16 * k - 6) / (15 * k)
+
+/-- The Dirac moments combine to the first-order coefficient. -/
+theorem dirac_moment_combination_eq (k : ℕ) (hk : k ≠ 0) :
+    (diracKineticMoment k - momentA k) / k = diracSpeedCoeff k := by
+  have hG := gamma_half_pos.ne'
+  have hk' : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk
+  unfold diracKineticMoment diracSpeedCoeff momentA
+  rw [gamma_shift]
+  field_simp
+  ring
+
+/-- Squared tensor speed of the Dirac loop from its two first-order
+    coefficients. -/
+noncomputable def diracTruncatedSpeedSq (k : ℕ) (x : ℝ) : ℝ :=
+  PropagationCone.speedSq (1 - diracKineticMoment k * x / k)
+    (1 - momentA k * x / k)
+
+theorem diracTruncatedSpeedSq_sub_one (k : ℕ) (hk : k ≠ 0) (x : ℝ)
+    (hden : 1 - diracKineticMoment k * x / k ≠ 0) :
+    diracTruncatedSpeedSq k x - 1
+      = diracSpeedCoeff k * x / (1 - diracKineticMoment k * x / k) := by
+  rw [← dirac_moment_combination_eq k hk]
+  unfold diracTruncatedSpeedSq PropagationCone.speedSq
+  have hk' : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hk
+  rw [div_sub_one hden]
+  congr 1
+  field_simp
+  ring
+
+/-- A rescaled linear dispersion `F(q) = (1 + μ) q` is the case `k = 1`, where
+    the coefficient is one: the tensor speed follows the matter speed. -/
+theorem diracSpeedCoeff_one : diracSpeedCoeff 1 = 1 := by
+  unfold diracSpeedCoeff momentA
+  have h := Gamma_add_one (s := (1 / 2 : ℝ)) (by norm_num)
+  rw [show ((1 : ℕ) : ℝ) + 1 / 2 = 1 / 2 + 1 by norm_num, h]
+  field_simp [gamma_half_pos.ne']
+  norm_num
+
+theorem diracSpeedCoeff_two : diracSpeedCoeff 2 = 17 / 4 := by
+  unfold diracSpeedCoeff
+  rw [momentA_two]
+  norm_num
+
+theorem diracSpeedCoeff_three : diracSpeedCoeff 3 = 85 / 4 := by
+  unfold diracSpeedCoeff
+  rw [momentA_succ 2, momentA_two]
+  norm_num
+
+theorem diracSpeedCoeff_four : diracSpeedCoeff 4 = 4011 / 32 := by
+  unfold diracSpeedCoeff
+  rw [momentA_succ 3, momentA_succ 2, momentA_two]
+  norm_num
+
+/-- The Dirac coefficient is positive at every order `k ≥ 1`. -/
+theorem diracSpeedCoeff_pos {k : ℕ} (hk : 1 ≤ k) : 0 < diracSpeedCoeff k := by
+  unfold diracSpeedCoeff
+  have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
+  have hpoly : 0 < 16 * (k : ℝ) ^ 3 + 4 * k ^ 2 + 16 * k - 6 := by
+    nlinarith [sq_nonneg (k : ℝ), pow_pos (by linarith : (0 : ℝ) < k) 3]
+  exact div_pos (mul_pos (momentA_pos k) hpoly) (by positivity)
+
+/-- Scalar and Dirac loops shift the tensor speed in opposite directions at
+    every order `k ≥ 3`. -/
+theorem scalar_neg_dirac_pos {k : ℕ} (hk : 3 ≤ k) :
+    tensorSpeedCoeff k < 0 ∧ 0 < diracSpeedCoeff k :=
+  ⟨tensorSpeedCoeff_neg hk, diracSpeedCoeff_pos (by omega)⟩
+
+/-- First-order coefficient for `N_s` scalar and `N_D` Dirac fields. Each
+    species is weighted by its share of the induced Newton constant, in which
+    a Dirac field counts twice. -/
+noncomputable def mixedSpeedCoeff (k : ℕ) (N_s N_D : ℝ) : ℝ :=
+  (N_s * tensorSpeedCoeff k + 2 * N_D * diracSpeedCoeff k) / (N_s + 2 * N_D)
+
+theorem mixedSpeedCoeff_scalar_only (k : ℕ) {N_s : ℝ} (h : N_s ≠ 0) :
+    mixedSpeedCoeff k N_s 0 = tensorSpeedCoeff k := by
+  unfold mixedSpeedCoeff
+  simp only [mul_zero, zero_mul, add_zero]
+  exact mul_div_cancel_left₀ _ h
+
+theorem mixedSpeedCoeff_dirac_only (k : ℕ) {N_D : ℝ} (h : N_D ≠ 0) :
+    mixedSpeedCoeff k 0 N_D = diracSpeedCoeff k := by
+  unfold mixedSpeedCoeff
+  simp only [zero_mul, zero_add]
+  exact mul_div_cancel_left₀ _ (mul_ne_zero two_ne_zero h)
+
+/-- At cubic order the two species cancel exactly when `13 N_s = 170 N_D`. -/
+theorem mixedSpeedCoeff_three_eq_zero_iff {N_s N_D : ℝ}
+    (h : N_s + 2 * N_D ≠ 0) :
+    mixedSpeedCoeff 3 N_s N_D = 0 ↔ 13 * N_s = 170 * N_D := by
+  unfold mixedSpeedCoeff
+  rw [tensorSpeedCoeff_three, diracSpeedCoeff_three, div_eq_zero_iff]
+  constructor
+  · rintro (h1 | h1)
+    · linarith
+    · exact absurd h1 h
+  · intro h1
+    left
+    linarith
+
 
 /-- With the quadratic correction, the GW170817 bound on the speed ratio
     confines the truncated squared speed to `[(1 − τ)², (1 + τ)²]`. -/
