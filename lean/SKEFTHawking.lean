@@ -1800,6 +1800,7 @@ import SKEFTHawking.EinsteinCartanExtension
 import SKEFTHawking.FLRWDynamics
 import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.GravitationalWaves
+import SKEFTHawking.InducedPhotonSpeed
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
