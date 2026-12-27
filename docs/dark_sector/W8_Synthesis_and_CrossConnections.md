@@ -194,9 +194,9 @@ Five canonical candidates, one boolean verdict each:
 
 | Candidate | Kind | Verdict | Source |
 |---|---|---|---|
-| T-0 | `Z16Topological_T0` | viable | W2 + deep research (preferred) |
-| S-0 | `Z16Singlet_S0` | viable | W2 `three_singlets_satisfy_hidden_sector` |
-| C-1 | `Z16Mixed_C1` | viable | W2b Track X `c1_wan_wang_joint_constraint` |
+| T-0 | `Z16Topological_T0` | **not viable** | `topological_order_alone_not_cancels`: its index is even, and 3 is needed |
+| S-0 | `Z16Singlet_S0` | viable | `three_sterile_cancel` |
+| C-1 | `Z16Mixed_C1` | **not viable** | `c1_not_cancels`: its charges do not give index 3 |
 | FG torsion | `FGTorsion` | **not viable** | W4 `fg_cdm_obstruction` (tree-level) |
 | Fracton p-wave @ μ=1 MeV | `FractonPWave` | viable | W7 Drilldown |
 
@@ -205,9 +205,8 @@ Theorem:
 - **Synth2** `phase5x_candidates_viability_matrix` — exact 5-tuple
   matching the table, each case discharged by `decide`.
 
-Net count: 4 of 5 basic-viable. FG is the one that fails — and it
-fails at the kinematic-EoS level per W4, not at the gauge-consistency
-level.
+Net count: 2 of 5 basic-viable. T-0 and C-1 fail because they do not cancel
+the ℤ₁₆ index of the Standard Model. FG fails at the kinematic-EoS level per W4.
 
 ### 3.8 Empirical-hook ranking (Rank1, Rank2)
 
