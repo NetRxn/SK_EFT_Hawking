@@ -1,0 +1,184 @@
+%% Proposed replacement for the D3 section labelled sec:regime (up to, not including, sec:regime-analogues). Not integrated.
+
+\section{The critical mass and the one-loop temperature law}
+\label{sec:regime}
+
+To first order in the one-loop correction, a black hole on this substrate gets
+hotter as it loses mass all the way down to a critical mass $M_c$, provided one
+coefficient fixed by the field content is at most $2/9$. Minimally coupled
+scalars and fermions satisfy the bound. Below $M_c$ the sign of
+$dT/dM$ is not determined at this order. The critical mass itself is a
+definition: it marks where the gravitational length of the hole reaches the
+cutoff length, and it carries no dynamical statement of its own.
+
+\paragraph{What is formalised of the four laws.}
+None of the four laws of black-hole
+mechanics~\cite{BardeenCarterHawking1973} is derived in this section. For
+$M > M_c$ the formal structure records that $G_N^{\mathrm{emerg}}$ is positive,
+so that the coupling $1/(8\pi G_N^{\mathrm{emerg}})$ of the first law is
+defined, and it takes as assumptions a non-negative entropy-current divergence
+and the sign of the temperature change. The first law itself, the constancy of
+the surface gravity on the horizon (zeroth law) and the unattainability of zero
+temperature (third law) are not stated in it.
+
+\subsection{The critical mass and the classification}
+\label{sec:regime-theorem}
+
+The critical mass is defined by
+% TODO: recheck against the corrected Newton constant
+\begin{equation}
+\label{eq:Mc-regime}
+M_c \;=\; \frac{N_f\,\Lambda_{\mathrm{UV}}}{12\pi\,\alpha_{\mathrm{ADW}}}\,,
+\end{equation}
+which is the mass at which $G_N^{\mathrm{emerg}} M_c = 1/\Lambda_{\mathrm{UV}}$
+(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}eval\_\lb{}mul\_\lb{}M\_\lb{}c\_\lb{}eq\_\lb{}inv\_\lb{}cutoff}).
+A hole $b$ on a substrate with parameters $p$ is classified by comparing its
+mass with $M_c$,
+\begin{equation}
+\label{eq:regime-biconditional}
+\mathrm{classify}(b,p) = \text{Schwarzschild}
+\iff M > M_c\,,
+\end{equation}
+with a second class for $M < M_c$ and the boundary case $M = M_c$
+(\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}classify\_\lb{}Schwarzschild\_\lb{}iff},
+\texttt{BHThermodynamics\lb{}Four\lb{}Laws.\lb{}classify\_\lb{}ADWExtremality\_\lb{}iff}).
+The classifier is a function of the mass and the microscopic parameters alone,
+and \eqref{eq:regime-biconditional} follows from its definition. It says nothing
+about how the temperature behaves in either class. At the fiducial point
+\begin{equation}
+\label{eq:Mc-planck}
+\frac{M_c}{M_{\mathrm{Pl}}} \;=\; \input{tables/m_c_over_planck_mass.tex}\unskip\,,
+\end{equation}
+so every astrophysical hole lies far above $M_c$.
+
+\subsection{The first-order temperature law}
+\label{sec:regime-temperature}
+
+Loops of massless fields add a logarithm to the entropy of a Schwarzschild hole,
+$S = 4\pi G M^2 + C\ln M$. For $n_S$ minimally coupled real scalars, $n_F$ Dirac
+fields and one graviton loop, $C = (2n_S + 7n_F + 424)/90$, the last term being
+the graviton's (\cite{Sen2013Schwarzschild}, Eqs.~(1.2) and (1.4)).
+% TODO: cite Fursaev, Phys. Rev. D 51, 5352 (hep-th/9412161), for priority on this
+% temperature law and its maximum, once the full text is cached and read.
+With $1/T = \partial S/\partial M$ and
+$x = 2G_N^{\mathrm{emerg}} M\Lambda_{\mathrm{UV}} = 2M/M_c$, the temperature to
+first order in $C$ is
+\begin{equation}
+\label{eq:first-order-temperature}
+T \;=\; \frac{\Lambda_{\mathrm{UV}}}{4\pi}\,\frac{1}{x}
+\left(1 - \frac{6\zeta}{x^2}\right),
+\qquad
+\zeta \;=\; \frac{C\,G_N^{\mathrm{emerg}}\Lambda_{\mathrm{UV}}^2}{12\pi}\,,
+\end{equation}
+whose leading term is Hawking's $1/(8\pi G_N^{\mathrm{emerg}}
+M)$~\cite{Hawking1975}. The law describes a hole in equilibrium with thermal
+radiation, and we apply it to slow mass loss; the state of an evaporating hole
+is not treated separately. The entropy logarithm is an input here. It is the
+loop coefficient, whose sign for this content is opposite to that of the
+state-count logarithm of \S\ref{sec:entropy}, a disagreement that
+section leaves open.
+
+The law \eqref{eq:first-order-temperature} is strictly decreasing in the mass on
+all of $x \ge 2$, that is for $M \ge M_c$, if and only if $\zeta \le 2/9$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}iff}). For
+$\zeta > 0$ it has a single maximum, at $x = \sqrt{18\zeta}$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}reduced\lb{}Temp\_\lb{}lt\_\lb{}max}), where the
+correction is one third of the Hawking term whatever the field content
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}correction\_\lb{}at\_\lb{}max}). At $M_c$ the
+correction is $3\zeta/2$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}correction\_\lb{}at\_\lb{}critical}).
+
+Without the graviton loop the number of species cancels from $\zeta$. If $N$
+fields each contribute equally to the induced coupling,
+$G\Lambda_{\mathrm{UV}}^2 = 12\pi\alpha_{\mathrm{ADW}}/N$, then at
+$\alpha_{\mathrm{ADW}} = 1$ minimally coupled real scalars give $\zeta = 1/45$
+and two-component fermions give $\zeta = 7/180$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}zeta\_\lb{}scalar},
+\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}zeta\_\lb{}fermion}). For $N_f$ Dirac flavours
+in the normalisation \eqref{eq:g-n-emerg} used in this paper,
+$\zeta = 7\alpha_{\mathrm{ADW}}/90$.
+% TODO: recheck the Dirac value and its limits against the corrected Newton constant
+All three lie well below $2/9$. At $\alpha_{\mathrm{ADW}} = 1$ the correction at
+$M_c$ is $1/30$ for scalars and $7/60$ for Dirac flavours, and the maxima sit at
+$0.32\,M_c$ and $0.59\,M_c$ (Fig.~\ref{fig:regime-partition}).
+
+\paragraph{Limits.}
+The conclusion fails outside the following ranges.
+\begin{itemize}
+\item \emph{Coupling.} It requires $\alpha_{\mathrm{ADW}} \le 10$ for scalars
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}scalar\_\lb{}iff})
+and $\alpha_{\mathrm{ADW}} \le 20/7$ for Dirac flavours in the normalisation
+\eqref{eq:g-n-emerg}
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}heating\_\lb{}above\_\lb{}critical\_\lb{}dirac\_\lb{}iff}).
+\item \emph{Curvature coupling.} A scalar with coupling $\xi R\phi^2/2$ and
+$\xi < 1/6$ satisfies the bound at $\alpha_{\mathrm{ADW}} = 1$ only for
+$\xi \le 3/20$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}nonminimal\_\lb{}scalar\_\lb{}iff}); it fails for
+$3/20 < \xi < 1/6$.
+\item \emph{Gravitons.} With one graviton loop included in $C$ and
+$\alpha_{\mathrm{ADW}} = 1$, the bound requires at least $212/9$ real scalars,
+hence $24$, or at least $848/33$ two-component fermions, hence $26$, each
+contributing equally to the induced coupling
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}graviton\_\lb{}scalar\_\lb{}iff},
+\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}graviton\_\lb{}fermion\_\lb{}iff}). In the
+normalisation \eqref{eq:g-n-emerg} the same bound reads $N_f \ge 424/13$, hence
+$33$ Dirac flavours, which the fiducial $N_f = 16$ does not meet.
+% TODO: recheck this count against the corrected Newton constant
+\end{itemize}
+
+\paragraph{Below the critical mass.}
+The first-order coefficient does not determine the sign of $dT/dM$ below $M_c$.
+For $0 < \zeta < 2/9$ two explicit laws share the Hawking term and the
+coefficient $\zeta$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}first\_\lb{}order\_\lb{}data\_\lb{}underdetermine\_\lb{}sign}).
+In units of $\Lambda_{\mathrm{UV}}/4\pi$ they are
+\begin{equation}
+\label{eq:two-completions}
+\frac{2}{x + \sqrt{x^2 + 24\zeta}}
+\qquad\text{and}\qquad
+\frac{1}{x}\left(1 - \frac{6\zeta}{x^2} - \frac{16 - 72\zeta}{5\,x^4}\right).
+\end{equation}
+The first heats at every mass. The second heats down to $M_c$ and then cools to
+zero temperature at a positive mass. The two are not equally economical: at
+$M_c$ the second needs a next-order term of relative size $1/5 - 9\zeta/10$,
+which is $18\%$ for scalars against a first-order term of $3.3\%$. At each mass
+where its temperature is non-negative, either law is the surface-gravity
+temperature of an explicit static metric of Reissner--Nordstr\"om form
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}inverse\lb{}Series\lb{}Temp\_\lb{}realized},
+\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}next\lb{}Order\lb{}Temp\_\lb{}realized}). No field
+equation is imposed on these metrics, so they show only that the form of a
+static geometry excludes neither behaviour.
+
+If a zero-temperature state exists below $M_c$, and the temperature is continuous
+down to it, positive at $M_c$ and decreasing in the mass above $M_c$, then the
+temperature has a maximum above that state and at or below $M_c$
+(\texttt{Evaporation\lb{}Turnover\lb{}No\lb{}Go.\lb{}extremal\_\lb{}state\_\lb{}forces\_\lb{}turnover}). The
+existence of such a state is an assumption, and nothing here supplies it.
+
+Deciding between the two behaviours requires terms beyond first order.
+% TODO: cite once the follow-up module is on main; remove this sentence if it is not
+The next term in the cutoff expansion has been examined for proper-time
+regulators that switch on monotonically. For scalar-dominated content the mass
+remains a strictly decreasing function of the temperature, so nothing turns
+over. For fermion-dominated content the term has the opposite sign and, if the
+regulator spans widely separated cutoff scales, produces a fold: a minimum mass
+with a second, hotter branch. That is not a cooling branch below $M_c$.
+At $M_c$ the horizon radius is only two cutoff lengths, so the expansion is at
+the edge of its range there.
+
+% TODO: regenerate the figure; this caption describes the replacement, not the
+% present file, which draws an exponential cooling curve.
+\begin{figure*}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_T_H_evolution_regime_partition.png}
+\caption{The first-order temperature law~\eqref{eq:first-order-temperature}, in
+units of $\Lambda_{\mathrm{UV}}/4\pi$, against $M/M_c$ at
+$\alpha_{\mathrm{ADW}} = 1$, for minimally coupled real scalars
+($\zeta = 1/45$) and for Dirac flavours in the normalisation
+\eqref{eq:g-n-emerg} ($\zeta = 7/90$), without the graviton loop. The dotted
+curve is Hawking's law. Markers show where each curve turns over, at
+$0.32\,M_c$ and $0.59\,M_c$; the correction there is one third of the Hawking
+term. The vertical line marks $M_c$. To its left the sign of $dT/dM$ is not
+determined at this order.}
+\label{fig:regime-partition}
+\end{figure*}
