@@ -606,6 +606,8 @@ import SKEFTHawking.DrinfeldDouble
 import SKEFTHawking.GaugeEmergence
 import SKEFTHawking.SO4Weingarten
 import SKEFTHawking.WetterichNJL
+import SKEFTHawking.VestigialLatticeWeight
+import SKEFTHawking.VestigialOrderParameter
 import SKEFTHawking.VestigialSusceptibility
 import SKEFTHawking.QuaternionGauge
 import SKEFTHawking.GaugeFermionBag
@@ -5723,6 +5725,7 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.LatticeWeightSign
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
 import SKEFTHawking.EvenUnimodularRanks
