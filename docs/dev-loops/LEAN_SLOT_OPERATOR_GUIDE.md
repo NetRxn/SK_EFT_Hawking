@@ -116,6 +116,19 @@ From the primary `SK_EFT_Hawking` checkout — **always the primary**, never a w
 directory, so running it inside a slot addresses a different control plane and reports every
 slot `FREE`.
 
+In a managed workspace (a parent folder contains `.lean-coordinators/`), the primary is the
+checkout named by `.lean-coordinators/public-primary.json`:
+
+```json
+{"coordinator": "<folder under .lean-coordinators>", "toolchain": "<lean-toolchain text>"}
+```
+
+`slotctl` refuses slot, supervisor, client-configuration and session commands from any other checkout, and from the primary
+when its `lean-toolchain` differs from that file. `build` runs from any checkout on the
+selected version, so merge-gate clones keep working. `status`, `doctor`,
+`dispatch-check`, `supervisor status` and `supervisor stop` work everywhere. If the file is missing or invalid, changes are refused in every checkout of that
+workspace. Update the file in the same step as a toolchain bump or a move to a new primary.
+
 ```bash
 uv run python scripts/slotctl.py config render --scope both          # Codex
 uv run python scripts/slotctl.py config render --client claude       # Claude
