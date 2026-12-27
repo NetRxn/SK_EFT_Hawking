@@ -22,9 +22,8 @@ to their convex hull, which for a normal matrix is the set above.
 Scope. The theorem here is stated with the infimum over density operators. The identification of
 that set with the convex hull of the eigenvalues is proved for diagonal `W`
 (`unitaryOverlap_diagonal`); the reduction of a general unitary to a diagonal one (spectral
-theorem for normal matrices) is not formalized. The source's remark that no ancilla is needed
-(a pure input on the system alone attains the value) is not formalized either: the lower bound
-here uses the purification of `σ` on system and ancilla.
+theorem for normal matrices) is not formalized. Whether an input on the system alone attains the
+value is not addressed: the lower bound here uses the purification of `σ` on system and ancilla.
 
 Proof. Upper bound: Fuchs–van de Graaf, `D ≤ √(1 − F²)`, with `F = ‖√ρ (W ⊗ 1) √ρ‖₁ ≥
 |tr((W ⊗ 1) ρ)| = |tr(σ W)|` for the two outputs, for `σ` the reduced state of `ρ`. Lower bound: on the purification of `σ`
