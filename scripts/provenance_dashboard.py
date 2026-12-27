@@ -38,7 +38,8 @@ sys.path.insert(0, str(SCRIPT_DIR))
 
 # Datastar SDK glue (Phase 5v Wave 9h). See docs/references/Datastar_Dashboard_Reference.md
 from datastar_helpers import SSE, is_datastar_request, read_signals, sse_response, esc
-from dashboard_flow import flow_board as build_flow_board
+from dashboard_attention import label_of as _label_of
+from dashboard_flow import flow_board as build_flow_board, load_aggregate
 from lean_dep_store import SHARD_DIR, coordination_lock_path
 
 app = Flask(__name__, template_folder=str(Path(__file__).parent / "templates"))
@@ -62,8 +63,8 @@ def _pp_list_papers() -> list[dict]:
     if not papers_dir.exists():
         return out
     for paper_dir in sorted(papers_dir.iterdir()):
-        tex = paper_dir / 'paper_draft.tex'
-        if not tex.exists():
+        tex = _paper_artifact(paper_dir.name, 'paper_draft.tex')
+        if tex is None or not tex.is_file():
             continue
         paper_id = paper_dir.name
         cr = _pp_load_claims_review(paper_id)
@@ -85,24 +86,18 @@ from markupsafe import escape as _esc          # noqa: E402 — HTML-escape refl
 from urllib.parse import quote as _urlquote     # noqa: E402 — encode redirect query values
 
 
+# The selected-directory mechanism is promoted to the shared final-target reader.
+from paper_artifacts import (  # noqa: E402
+    claims_review_is_readable, safe_paper_dir, paper_artifact_path, confined_paper_path,
+)
+
+
 def _safe_paper_dir(paper_id):
-    """Path-injection guard (py/path-injection). Resolve ``papers/<paper_id>``
-    and confine it under ``papers/`` via realpath + containment, rejecting any
-    id that is not a single safe path component. Returns the resolved ``Path``
-    or ``None`` (caller treats ``None`` like a missing paper). Every
-    user-``paper_id``-derived filesystem path MUST route through this."""
-    if (not isinstance(paper_id, str) or not paper_id
-            or paper_id in ('.', '..')
-            or '/' in paper_id or '\\' in paper_id or '\x00' in paper_id):
-        return None
-    papers = (PROJECT_ROOT / 'papers').resolve()
-    try:
-        target = (papers / paper_id).resolve()
-    except (OSError, ValueError):
-        return None
-    if target != papers and papers not in target.parents:
-        return None
-    return target
+    return safe_paper_dir(PROJECT_ROOT / 'papers', paper_id)
+
+
+def _paper_artifact(paper_id, *parts):
+    return paper_artifact_path(PROJECT_ROOT / 'papers', paper_id, *parts)
 
 
 def _json_error(exc, status, public_msg, **extra):
@@ -759,11 +754,14 @@ def load_paper_claims():
                     lean_names.add(name)
 
     for paper_dir in sorted(papers_dir.iterdir()):
-        tex_file = paper_dir / "paper_draft.tex"
-        if not tex_file.exists():
+        tex_file = _paper_artifact(paper_dir.name, "paper_draft.tex")
+        if tex_file is None:
             continue
 
-        tex = tex_file.read_text()
+        try:
+            tex = tex_file.read_text()
+        except (OSError, UnicodeDecodeError):
+            continue
         tex_lines = tex.splitlines()
         line_count = len(tex_lines)
 
@@ -819,8 +817,9 @@ def load_paper_claims():
             })
 
         # --- Figures ---
-        fig_dir = paper_dir / "figures"
-        fig_count = len(list(fig_dir.glob("*.png"))) if fig_dir.exists() else 0
+        safe_fig_dir = _paper_artifact(paper_dir.name, "figures")
+        fig_count = sum(_paper_artifact(paper_dir.name, "figures", f.name) is not None
+                        for f in safe_fig_dir.glob("*.png")) if safe_fig_dir else 0
         has_fbox = '\\fbox{\\parbox' in tex
 
         # --- Bibliography check ---
@@ -1411,7 +1410,6 @@ def index():
     # The Attention pane resolves each item's label through the PRODUCER's map, since the
     # five feeds are five stores with five different label keys. Passing the resolver keeps
     # that vocabulary next to the code that mints the sources.
-    from dashboard_attention import label_of as _label_of
     _panes = {'attention': ('dashboard_attention', 'attention'),
               'loops': ('dashboard_loops', 'loops_panel')}
     if tab == 'flow' or tab in _panes:
@@ -1419,11 +1417,11 @@ def index():
             if tab == 'flow':
                 # Use the prewarmed, freshness-checked graph instead of starting
                 # a second graph build alongside it on this request.
-                gate_nodes = [
-                    node for node in get_cached_graph(sync_pg=False)['nodes']
-                    if node['type'] == 'ReadinessGate'
-                ]
-                _built = build_flow_board(gate_nodes=gate_nodes)
+                graph = get_cached_graph(sync_pg=False)
+                _built = build_flow_board(
+                    by_bundle=load_aggregate(graph=graph),
+                    gate_nodes=[node for node in graph['nodes']
+                                if node['type'] == 'ReadinessGate'])
             else:
                 import importlib
                 _modname, _fn = _panes[tab]
@@ -2802,25 +2800,28 @@ def _pp_compute_stale_findings(
 
 def _pp_load_claims_review(paper_id: str) -> dict | None:
     """Load `papers/<paper>/claims_review.json` if present."""
-    d = _safe_paper_dir(paper_id)                       # path-injection guard
-    path = (d / 'claims_review.json') if d else None
+    path = _paper_artifact(paper_id, 'claims_review.json')
     if path is None or not path.exists():
         return None
     try:
-        return json.loads(path.read_text())
+        data = json.loads(path.read_text())
     except Exception as exc:
         logger.warning("Failed to parse claims_review for %s: %s", paper_id, exc)
         return None
+    if not claims_review_is_readable(data):
+        logger.warning("Ignoring claims_review for %s: not a claims review object", paper_id)
+        return None
+    return data
 
 
 def _pp_load_figure_review(paper_id: str) -> dict | None:
     """Load `papers/<paper>/figures/figure_review_report.json` if present."""
-    d = _safe_paper_dir(paper_id)                       # path-injection guard
-    path = (d / 'figures' / 'figure_review_report.json') if d else None
+    path = _paper_artifact(paper_id, 'figures', 'figure_review_report.json')
     if path is None or not path.exists():
         return None
     try:
-        return json.loads(path.read_text())
+        data = json.loads(path.read_text())
+        return data if isinstance(data, dict) else None
     except Exception as exc:
         logger.warning("Failed to parse figure_review for %s: %s", paper_id, exc)
         return None
@@ -2850,12 +2851,15 @@ def _pp_load_prose_state(paper_id: str) -> dict:
        "sentences": {<sentence_id>: {"human_state", "human_ratified_at",
                                      "human_ratified_by", "human_notes"}}}
     """
-    d = _safe_paper_dir(paper_id)                       # path-injection guard
-    path = (d / 'prose_state.json') if d else None
+    path = _paper_artifact(paper_id, 'prose_state.json')
     if path is None or not path.exists():
         return {'version': 1, 'paper': paper_id, 'sentences': {}}
     try:
         data = json.loads(path.read_text())
+        if (not isinstance(data, dict)
+                or not isinstance(data.get('sentences', {}), dict)
+                or any(not isinstance(v, dict) for v in data.get('sentences', {}).values())):
+            raise ValueError('invalid prose state')
     except Exception as exc:
         logger.warning("Failed to parse prose_state for %s: %s", paper_id, exc)
         return {'version': 1, 'paper': paper_id, 'sentences': {}}
@@ -2869,8 +2873,7 @@ def _pp_load_audit_log(paper_id: str, *, limit: int = 0) -> list[dict]:
     ``limit`` — if > 0, return only the most recent N events.
     Skips malformed lines with a warning rather than failing the whole load.
     """
-    d = _safe_paper_dir(paper_id)                       # path-injection guard
-    path = (d / 'audit_log.jsonl') if d else None
+    path = _paper_artifact(paper_id, 'audit_log.jsonl')
     if path is None or not path.exists():
         return []
     events: list[dict] = []
@@ -2881,7 +2884,13 @@ def _pp_load_audit_log(paper_id: str, *, limit: int = 0) -> list[dict]:
                 if not line.strip():
                     continue
                 try:
-                    events.append(json.loads(line))
+                    event = json.loads(line)
+                    if (isinstance(event, dict) and isinstance(event.get('meta', {}), dict)
+                            and isinstance(event.get('target', {}), dict)):
+                        events.append(event)
+                    else:
+                        logger.warning("audit_log %s line %d is not an event object",
+                                       paper_id, lineno)
                 except json.JSONDecodeError as exc:
                     logger.warning(
                         "audit_log %s line %d malformed: %s", paper_id, lineno, exc
@@ -3235,7 +3244,8 @@ def _pp_build_data_v2(paper_id: str, cr: dict, fr: dict | None,
     # Title parse — share with v1 path below
     title = ''
     try:
-        tex_src = tex_path.read_text(errors='replace')
+        target = confined_paper_path(PROJECT_ROOT / 'papers', tex_path)
+        tex_src = target.read_text(errors='replace') if target else ''
         m = re.search(r'\\title\s*\{', tex_src)
         if m:
             depth = 1
@@ -3499,8 +3509,8 @@ def api_papers_list():
     if not papers_dir.exists():
         return jsonify({'papers': []})
     for paper_dir in sorted(papers_dir.iterdir()):
-        tex = paper_dir / 'paper_draft.tex'
-        if not tex.exists():
+        tex = _paper_artifact(paper_dir.name, 'paper_draft.tex')
+        if tex is None or not tex.is_file():
             continue
         paper_id = paper_dir.name
         cr = _pp_load_claims_review(paper_id)
@@ -3528,8 +3538,8 @@ def _pp_build_data(paper_id: str) -> dict | None:
     paper_dir = _safe_paper_dir(paper_id)               # path-injection guard
     if paper_dir is None:
         return None
-    tex = paper_dir / 'paper_draft.tex'                 # confined → safe for _pp_build_data_v2 too
-    if not tex.exists():
+    tex = _paper_artifact(paper_id, 'paper_draft.tex')
+    if tex is None or not tex.is_file():
         return None
 
     cr = _pp_load_claims_review(paper_id)
@@ -4030,7 +4040,10 @@ def _pp_extract_abstract(tex_path: Path) -> str:
     """Pull `\\begin{abstract}...\\end{abstract}` from a paper .tex. Returns
     an empty string if not found or the file can't be read."""
     try:
-        src = tex_path.read_text(errors='replace')
+        target = confined_paper_path(PROJECT_ROOT / 'papers', tex_path)
+        if target is None:
+            return ''
+        src = target.read_text(errors='replace')
     except Exception:
         return ''
     m = re.search(r'\\begin\{abstract\}(.*?)\\end\{abstract\}', src, re.DOTALL)
@@ -4161,8 +4174,7 @@ def _pp_paper_body_html(data: dict, active_claim: str) -> str:
     # Render abstract; fall back to a placeholder if none available.
     # path-injection guard (defense-in-depth — paper_id is vetted upstream, but build
     # the path locally through the same confinement so it can't regress on refactor).
-    _pdir = _safe_paper_dir(paper_id)
-    tex_path = (_pdir / 'paper_draft.tex') if _pdir else None
+    tex_path = _paper_artifact(paper_id, 'paper_draft.tex')
     abstract_raw = _pp_extract_abstract(tex_path) if tex_path else ''
     if abstract_raw:
         # Build a {bibkey: claim_id} lookup so \cite{Bibkey} renders
@@ -4846,9 +4858,9 @@ def _pp_v2_sentence_inspector_html(data: dict, active_sentence: str) -> str:
     for short, label, key, hint in _PP_V2_STATE_BUTTONS:
         post_expr = (
             f"@post(`/api/papers/${{$activePaper}}/sentences/{esc(sid)}/verify`, "
-            f"{{contentType:'json', body: JSON.stringify({{state:'{short}', "
-            f"actor:'user:dashboard'}})}}); "
-            f"@get(`/api/papers/${{$activePaper}}/provenance`)"
+            f"{{contentType:'json', payload: {{state:'{short}', "
+            f"actor:'user:dashboard'}}, requestCancellation:'disabled'}}).then(() => "
+            f"@get(`/api/papers/${{$activePaper}}/provenance`))"
         )
         btn_html_parts.append(
             f'<button class="pp-state-btn pp-state-btn--{esc(short)}" '
@@ -4929,14 +4941,16 @@ def _pp_v2_sentence_inspector_html(data: dict, active_sentence: str) -> str:
         # default to the active sentence's current state. Advanced
         # one-click UX with state pre-pick is a 10f-followup.
         propagate_expr = (
+            "let sourceSentence = $activeSentence; "
             "let st = prompt('Propagate which state to other "
             "{n_other} member(s)?\\n\\nverified | interpretive | needs_fix | needs_recheck', "
             "'{cur_state}'); "
             "if (st && ['verified','interpretive','needs_fix','needs_recheck'].includes(st)) {{ "
             "@post(`/api/papers/${{$activePaper}}/clusters/{cid}/propagate`, "
-            "{{contentType:'json', body: JSON.stringify({{state: st, "
-            "source_sentence: $activeSentence, actor: 'user:dashboard'}})}}); "
-            "@get(`/api/papers/${{$activePaper}}/provenance`); "
+            "{{contentType:'json', payload: {{state: st, "
+            "source_sentence: sourceSentence, actor: 'user:dashboard'}}, "
+            "requestCancellation:'disabled'}}).then(() => "
+            "@get(`/api/papers/${{$activePaper}}/provenance`)); "
             "}}"
         ).format(
             n_other=n_other,
