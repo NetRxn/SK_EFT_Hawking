@@ -284,8 +284,8 @@ table:
 | SFDM and fracton DM produce cored profiles via distinct mechanisms | DERIVED (at the mechanism-taxonomy level) | CC5 |
 | The Paper 17 money plot is the cluster-merger sonic boom | DERIVED (ranking) | Rank1, Rank2 |
 | ℤ₁₆ anomaly forces vestigial relics to carry +3 mod 16 | HEURISTIC (Phase 6 conditional) | CC6 (conditional) |
-| ADW Volovik Λ magnitude matches observed to ~20% | HEURISTIC (W3 memo) | `adw_predicted_vs_observed_energy_ratio` |
-| KV oscillating vacuum is in 2.9-4.4σ tension with DESI DR2 | EMPIRICAL (W1b Task 7) | W3 memo |
+| ADW Volovik Λ magnitude | WITHDRAWN: T_dS = H/π is about 31 orders of magnitude below 2.3 meV, and ρ_vac scales as T²/G. The D5 and Paper 17 drafts still state the claim (issue 403) | `assess_cosmological_constant_status` |
+| w₀ = -1 lies 2.9σ (DESI+CMB+Pantheon+) and 4.4σ (DESI+CMB+DESY5) from the DESI DR2 w₀ posterior | EMPIRICAL, one parameter only; no KV model is fitted (W1b Task 7) | W3 memo |
 | Fracton DM is VIABLE conditional on p-wave phase + Dark QCD UV | HEURISTIC (W7 Drilldown) + EMPIRICAL (BBN) | W7 |
 | FG torsion DM is obstructed at the CDM level | DERIVED (tree-level) | W4 `fg_cdm_obstruction` |
 
