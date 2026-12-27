@@ -51,6 +51,36 @@ on an orbit. Each orbit is settled by one of three exact arguments.
 Also checked exactly for every orbit, on the cover with `4J` layers: the deck generator has order
 four, both step unitaries are unitary and commute with it.
 
+Closed form for the family (`closed_form_exponent`). For even `L ≥ 4`, even `J` and `μ` outside
+`{−4, 0, 4}`, the antiperiodic sectors have `θ = 1` and the periodic sector with deck character
+`ε = ±1` has
+
+    θ = ((−1)^{J/2−1} ε ζ₈)^{n_Γ + n_M} · (−i)^{n_X} · (−1)^{c (n_X + n_M)},
+
+where `n_Γ`, `n_X`, `n_M` are 1 when `ξ < 0` at `(0,0)`, at the pair `(0,π), (π,0)` and at
+`(π,π)` (that is, `μ > −4`, `μ > 0`, `μ > 4`), and `c = 1` for the rotation about a plaquette
+centre. The steps of the argument and their status:
+
+* Momenta with `Δ ≠ 0` contribute 1 for every `L` and `J`. In the Bloch basis of the layer
+  pairs the two step unitaries are `W Q` and `S W Q S†`, `S = diag(1, 1, z, z)`, and the
+  identities used above hold as polynomial identities in `ξ`, `Δ`, `E`, `z`: the hole–hole
+  block of `W Q − x` is off-diagonal between the two layers with square `−x(1−x)`, and
+  `(S W Q S†)† W Q` has no particle–hole entry. They pass to the eigenspaces of the deck
+  generator, which preserves the particle–hole grading and commutes with the layer parity that
+  anticommutes with the block. The test suite checks the polynomial identities with `sympy`.
+* At a momentum with `Δ = 0` the matrix `W Q` does not depend on `L` or `μ` beyond the sign of
+  `ξ`: it is the identity for `ξ > 0`, and for `ξ < 0` each step is a product of commuting pair
+  rotations `exp(∓(π/2)(a†b† − b a))`. Step 1 fills the pairs `(2j, 2j+1)` and step 2 empties
+  the pairs `(2j, 2j−1)`, so the factor is the sign of reordering the filled state from one
+  pairing to the other, times the phase with which the deck generator closes the pair that
+  wraps the circle. The reordering gives `(−1)^{J/2−1}` at a momentum fixed by the quarter turn
+  and no dependence on `J` for the exchanged pair. This step is a hand derivation; it is tested
+  against the exact computation at `J = 2`, `4` and `6`.
+* The closing phases (`ε ζ₈`, `−i`, and the sign `c`) are read off from the exact computation
+  at `J = 2`; they are not derived by hand.
+
+For `|μ| > 4` the formula gives `θ = 1` in every sector, as it must for a trivial band.
+
 Scope. This gives the phases `θ(s)` of the free-fermion pump for the `L`, `J`, `μ` and rotation
 centres it is run with; they depend on `J`. Transcribed from the paper and not derived here: the
 matrix `W`, the phases of the deck generator, and the Fock vacuum as the reference state `Ω_s`
@@ -619,6 +649,21 @@ def gate(L, J, mu, centre):
         "controlled_T_exponent": cross,
         "orbits": {f"{a}{b}": orbits[(a, b)] for (a, b) in sorted(orbits)},
     }
+
+
+def closed_form_exponent(J, mu, eps, centre, periodic=True):
+    """The closed form of `θ(s)` for the family, as an exponent of `e^{2πi/8}`.
+
+    Valid for even `J` and `μ` outside `{−4, 0, 4}`; independent of the even fibre side `L ≥ 4`.
+    """
+    assert J % 2 == 0 and mu not in (-4, 0, 4), "J must be even and the band gapped"
+    assert eps in (1, -1) and centre in ("site", "plaquette")
+    if not periodic:
+        return 0
+    n_gamma, n_x, n_m = int(mu > -4), int(mu > 0), int(mu > 4)
+    c = 1 if centre == "plaquette" else 0
+    fixed = 1 + (4 if eps == -1 else 0) + 4 * ((J // 2 - 1) % 2)   # (−1)^{J/2−1} ε ζ₈
+    return (fixed * (n_gamma + n_m) + 6 * n_x + 4 * c * (n_x + n_m)) % 8
 
 
 def describe(result):

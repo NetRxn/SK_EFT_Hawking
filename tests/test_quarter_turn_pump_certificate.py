@@ -111,6 +111,77 @@ def test_pump_that_does_not_return_the_vacuum_is_reported():
         pump.contribution()
 
 
+# --- the closed form for the family ------------------------------------------------------------
+
+FAMILY = [(2, mu, centre) for mu in (5, 3, 1, -1, -3, -5) for centre in ("site", "plaquette")]
+FAMILY += [(J, mu, centre) for J in (4, 6) for mu, centre in
+           ((5, "plaquette"), (1, "site"), (1, "plaquette"), (-1, "site"))]
+
+
+@pytest.mark.parametrize("J,mu,centre", FAMILY)
+def test_closed_form_matches_exact_computation(J, mu, centre):
+    for eps in (1, -1):
+        exact, _ = cert.sector_phase(4, J, mu, 0, eps, centre)
+        assert exact == cert.closed_form_exponent(J, mu, eps, centre)
+
+
+def test_closed_form_on_the_published_family():
+    for (mu, centre), expected in EXPECTED.items():
+        assert cert.closed_form_exponent(2, mu, 1, centre) == expected["10"]
+        assert cert.closed_form_exponent(2, mu, -1, centre) == expected["11"]
+        assert cert.closed_form_exponent(2, mu, 1, centre, periodic=False) == 0
+    # A trivial band gives the identity gate, and the gate has period 4 in J.
+    for J in (2, 4, 6, 8):
+        for centre in ("site", "plaquette"):
+            for eps in (1, -1):
+                assert cert.closed_form_exponent(J, 5, eps, centre) == 0
+                assert cert.closed_form_exponent(J, -5, eps, centre) == 0
+                assert (cert.closed_form_exponent(J, 1, eps, centre)
+                        == cert.closed_form_exponent(J + 4, 1, eps, centre))
+    with pytest.raises(AssertionError):
+        cert.closed_form_exponent(2, 4, 1, "site")
+
+
+def test_antiperiodic_sector_has_no_symmetric_momentum():
+    """For even L no antiperiodic momentum has Δ = 0, so those sectors have θ = 1."""
+    for L in (4, 6, 8, 10):
+        for orbit in cert.momentum_orbits(L, 1):
+            pump_kind = cert.OrbitPump(L, 2, 1, 1, 1, "site", orbit).kind if L == 4 else None
+            assert pump_kind in (None, "generic")
+            assert len(orbit) == 4
+
+
+def test_generic_momentum_identities_hold_for_every_size():
+    """The identities behind `θ = 1` at Δ ≠ 0, as polynomial identities in ξ, Δ, E and the
+    Bloch phase z of the layer pairs."""
+    sympy = pytest.importorskip("sympy")
+    xi, E, d, db, z, zb = sympy.symbols("xi E d db z zb")
+    p11, p22, p12, p21 = (1 - xi / E) / 2, (1 + xi / E) / 2, -d / (2 * E), -db / (2 * E)
+    W = sympy.Matrix([[-p22, -p12, -p12, p11], [p21, -p22, p11, p21],
+                      [-p21, p11, p22, p21], [p11, p12, -p12, p22]])
+    WQ = W * sympy.diag(-1, -1, 1, 1)
+
+    def dagger(M):
+        return M.T.subs({d: db, db: d, z: zb, zb: z}, simultaneous=True)
+
+    def reduce(M):  # impose E² = ξ² + ΔΔ̄ and |z| = 1
+        return M.applyfunc(lambda e: sympy.simplify(
+            sympy.expand(e).subs(db, (E ** 2 - xi ** 2) / d).subs(zb, 1 / z)))
+
+    S = sympy.diag(1, 1, z, z)
+    step2 = S * WQ * dagger(S)
+    x = p22
+    for step in (WQ, step2):
+        assert reduce(dagger(step) * step) == sympy.eye(4)
+        assert reduce((step - x * sympy.eye(4)) ** 2) == reduce((x * x - 1) * sympy.eye(4))
+        block = reduce(step.extract([1, 3], [1, 3]) - x * sympy.eye(2))
+        assert block[0, 0] == 0 and block[1, 1] == 0      # off-diagonal between the layers
+        assert reduce(block ** 2) == reduce(-x * (1 - x) * sympy.eye(2))
+    whole = reduce(dagger(step2) * WQ)
+    assert all(whole[i, j] == 0 for i in range(4) for j in range(4) if i % 2 != j % 2)
+    assert any(whole[i, j] != 0 for i in range(4) for j in range(4) if i != j)
+
+
 # --- floating-point computation in the Fock space of each orbit, same model transcription -----
 
 
