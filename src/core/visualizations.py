@@ -10310,6 +10310,20 @@ def fig_a2_vs_linearized_G_N():
         line=dict(color=COLORS["amber"], width=1.5, dash="dot"),
         row=1, col=1,
     )
+    fig.add_shape(
+        type="line",
+        x0=0.5, x1=0.5, y0=0, y1=1.05,
+        line=dict(color=COLORS["steel_blue"], width=1.5, dash="dot"),
+        row=1, col=1,
+    )
+    fig.add_annotation(
+        x=0.5, y=0.2,
+        text="α_ADW = 1/2<br>exact match",
+        showarrow=False,
+        font=dict(size=10, color=COLORS["steel_blue"]),
+        xanchor="right",
+        row=1, col=1,
+    )
     fig.add_annotation(
         x=1.0, y=0.02,
         text="α_ADW = 1<br>Sakharov-Adler",

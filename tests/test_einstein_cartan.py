@@ -49,18 +49,6 @@ ALPHA_CAL = 1.0
 
 
 
-def _approx(expected, rel=None, abs=None, **kw):
-    """``pytest.approx`` with no absolute tolerance for a nonzero scalar.
-
-    The default absolute tolerance is 1e-12, which makes any two values of
-    order 1e-30 compare equal; the Newton constants here are that small.
-    """
-    if abs is None and isinstance(expected, (int, float)) and expected != 0:
-        abs = 0.0
-        if rel is None:
-            rel = 1e-9
-    return pytest.approx(expected, rel=rel, abs=abs, **kw)
-
 
 class TestTorsionAmplitudeClosedForm:
     """Closed-form ``torsion_amplitude_ec`` matches Lean's
@@ -155,7 +143,7 @@ class TestCosmologicalBackground:
 
 class TestKosteleckyBound:
     """Wave 6 correctness-push: at natural params, prediction is
-    ~83 orders of magnitude below the Kostelecky bound."""
+    ~46 orders of magnitude below the Kostelecky bound."""
 
     def test_bound_value_matches_provenance(self):
         """`TORSION_BOUND_KOSTELECKY_GEV = 1×10⁻³¹` GeV (PRL 100, 111102)."""
@@ -175,12 +163,14 @@ class TestKosteleckyBound:
         )
 
     def test_natural_log10_margin_below_kostelecky(self):
-        """Margin ≃ 45 orders of magnitude below Kostelecky."""
+        """Margin ≃ 46 orders of magnitude below Kostelecky."""
         bound = EINSTEIN_CARTAN_PARAMS['TORSION_BOUND_KOSTELECKY_GEV']
         amp = torsion_amplitude_at_cosmological_background(M_PL, N_F_SM, 1.0)
         margin = math.log10(bound / amp)
-        # Predicted ~ 2.05e-77; bound = 1e-31. log10(1e-31 / 2.05e-77) ≃ 45.7
-        assert 45.0 < margin < 46.5
+        # Predicted ~ 1.03e-77; bound = 1e-31. log10(1e-31 / 1.03e-77) ≃ 45.99.
+        # The window excludes the two-component value (45.69) and the
+        # 3π value (46.29).
+        assert 45.9 < margin < 46.1
 
     def test_kostelecky_strictly_tighter_than_hughes_drever(self):
         """Lean theorem `torsionBoundKostelecky_lt_hughesDrever`."""
@@ -383,7 +373,7 @@ class TestLeanBridge:
         """
         amp = torsion_amplitude_at_cosmological_background(M_PL, N_F_SM, 1.0)
         bound = EINSTEIN_CARTAN_PARAMS['TORSION_BOUND_KOSTELECKY_GEV']
-        # Lean proves amp < 1/10^31 = 1e-31; numerical amp ≃ 2.05e-77.
+        # Lean proves amp < 1/10^31 = 1e-31; numerical amp ≃ 1.03e-77.
         assert amp < bound
         # And specifically < 10^-76 (much tighter than Lean's bound).
         assert amp < 1.0e-76

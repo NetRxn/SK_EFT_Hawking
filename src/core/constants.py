@@ -6908,8 +6908,8 @@ EINSTEIN_CARTAN_PARAMS = {
     # ── Decision-Gate-style verdict labels (correctness-push) ─────────
     # Wave 6 correctness-push: at natural microscopic parameters
     # (Λ_UV ≃ M_Pl, N_f = 16, α_EC = 1, n_s = cosmological), the
-    # predicted torsion amplitude |T_EC| ~ G_N_emerg · n_s ~ 1e-114 GeV
-    # — far below Kostelecky's 1e-31 GeV by ~80 orders of magnitude.
+    # predicted torsion amplitude |T_EC| = α_EC · 6π/(N_f Λ²) · n_s is
+    # about 1.0e-77 GeV, some 46 orders below Kostelecky's 1e-31 GeV.
     # "Bound satisfied" = ratio < 1; "bound violated" = ratio ≥ 1.
     'TORSION_VERDICT_BOUND_SATISFIED': 'torsion_below_bound',
     'TORSION_VERDICT_BOUND_VIOLATED': 'torsion_above_bound',
