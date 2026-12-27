@@ -8,7 +8,8 @@ its commutators with the logical `X` operators (their eq. 87): `X_k V† X_k V =
 `W_K(Σ_k)` is the Kitaev-chain operator on the surface `Σ_k` dual to the `k`-th class, whose
 eigenvalue on `|a⟩` is `exp(2πi/8 · ABK(Σ_k, a))` — the Arf–Brown–Kervaire invariant of `Σ_k` with
 the pin⁻ structure the gauge field induces (their eq. 77, 83, 84). The resulting formula is their
-eq. 26: `V = ∏ CCZ^{∫σσσ} · CS^{∫σσσ} · T^{∫σσσ}`. Hsin (arXiv:2611.09538, Prop. 4.24) takes that
+eq. 26, `V = ∏ CCZ^{∫σⱼσₖσₗ} · (CS†)^{∫σⱼσₖσₖ} · T^{∫σⱼσⱼσⱼ}`, written in their eq. 88 for the
+single-fermion factor as `∏ CCZ · CS · T†` with the same exponents. Hsin (arXiv:2611.09538, Prop. 4.24) takes that
 formula as input for an explicit lattice pump and reads the gate from the linking form on the
 2-torsion of `H₁(M;ℤ)`.
 
@@ -20,13 +21,16 @@ abstract form of eq. 87 with eq. 84). From that single relation and `brown_shift
 
 * `IsPumpAlong.step` — the derivative of `f` along `e` is `−β(Q) + 2·q(r a)`: a constant plus twice
   a `ZMod 4`-quadratic function. `second_diff` and `third_diff` read off the next two layers,
-  `2·q(r d) + 4·B(r a, r d)` and the constant `4·B(r d', r d)`. These are the `T`, `CS` and `CCZ` exponents of
-  eq. 26: `−β(Q)`, `q(r d)` and `B(r d', r d)`.
-* `IsPumpAlong.two_mul_brown` — a pump can exist only if `2β(Q) = 2·q(r e)`. The characteristic
-  class `v` (`B(v,x) = B(x,x)`) always satisfies this: `brown_val_four_of_characteristic` is the
+  `2·q(r d) + 4·B(r a, r d)` and the constant `4·B(r d', r d)`. So the `T`, `CS` and `CCZ`
+  exponents are `−β(Q) ∈ ZMod 8`, `q(r d) ∈ ZMod 4` and `B(r d', r d) ∈ ZMod 2`. The first two
+  refine the triple products of eq. 26 and reduce to them mod 2 (`β ≡ B(r e, r e)`,
+  `q(r d) ≡ B(r d, r d)`); the remainder is a power of `S`.
+* `IsPumpAlong.two_mul_brown`, `IsPumpAlong.B_eq_self` — a pump can exist only if
+  `2β(Q) = 2·q(r e)` and `B(r a, r e) = B(r a, r a)` for every `a`: on the image of `r`, the class
+  `r e` must be characteristic. The characteristic class `v` (`B(v,x) = B(x,x)`) satisfies both: `brown_val_four_of_characteristic` is the
   `ZMod 4` analogue of van der Blij's lemma, `β(Q) ≡ q(v) (mod 4)`, and
   `B_self_of_characteristic` its mod-2 shadow `B(v,v) ≡ rank (mod 2)`.
-* One qubit (`pump_one_qubit`, `pump_one_qubit_T_of_selfLink`, `pump_one_qubit_phasePauli_iff`):
+* One qubit (`pump_one_qubit`, `pump_one_qubit_T_of_selfPairing`, `pump_one_qubit_phasePauli_iff`):
   the gate is `T^{−β(Q)}` up to a phase. When the self-pairing `B(r 1, r 1)` is `1` it is `T` times
   a power of `S`, and conjugating `X` by it is a phase times a Pauli matrix exactly when the
   self-pairing is `0`. `exists_pump_one_qubit` shows a pump exists for every surface form.
@@ -39,17 +43,24 @@ abstract form of eq. 87 with eq. 84). From that single relation and `brown_shift
   down, in the pump whose derivative that table is.
 
 Instances: the `ℝP²` form (self-pairing `1`, the case `ℤ/2` with self-linking `1/2`) gives `T†`, and
-its other enhancement gives `T` (`rp2_pump`, `rp2_shift_pump`); two Klein-bottle forms with
-hyperbolic cross data give `(S† ⊗ S†)·CS` (`klein_pump`, `klein_pump_gate`).
+its other enhancement gives `T` (`rp2_pump`, `rp2_shift_pump`); two rank-two forms with
+hyperbolic cross data give exactly `CS` at the base enhancement with `β = 0`
+(`kleinBase_pump_gate`) and `(S† ⊗ S†)·CS` at the one with `β = 2` (`klein_pump_gate`). These are
+abstract data with the self-pairings of the hyperbolic linking form on `(ℤ/2)²`; no 3-manifold is
+exhibited for them.
 
 Scope. This is finite algebra about the invariant and the diagonal matrix it determines. It does
 not construct a pump on a code, does not prove that a fault-tolerant gate exists, and does not
 prove the geometric identifications it is modelled on: that the Kitaev-chain eigenvalue is the
 Brown invariant of the induced pin⁻ structure, that the restriction of the dual class to its own
-surface is the characteristic class, and that `B(r d, r d)` is the triple product `∫σ_k σ_d σ_d`,
-the linking form on 2-torsion. Those are taken from the cited papers. Signs follow this project's
-Brown-invariant convention (`brown_shift`); the opposite convention or chirality exchanges `T`
-with `T†` and `CS` with `CS†`. That `CS` is not a Clifford gate is not proved here.
+surface is the characteristic class, that `B(r d, r d)` is the triple product `∫σ_k σ_d σ_d`,
+the linking form on 2-torsion, and which enhancement the reference spin structure induces (the
+paper normalizes the chain eigenvalue at `a = 0`, text before eq. 75; here every enhancement is
+allowed, which changes the gate by powers of `S`). Those are taken from the cited papers. Signs
+follow this project's Brown-invariant convention (`brown_shift`) and land on the eq. 88 form
+(`T†`, `CS`); eq. 26 and Prop. 4.24 are stated in the opposite chirality, which exchanges `T` with
+`T†` and `CS` with `CS†`. Only exponents are derived for `CCZ`; no three-qubit matrix is built.
+That `CS` is not a Clifford gate is not proved here.
 
 Kernel-pure (`{propext, Classical.choice, Quot.sound}`); no `sorry`/`native_decide`/`maxHeartbeats`/axiom.
 -/
@@ -176,6 +187,12 @@ private lemma two_val_refine : ∀ (x y : ZMod 4) (c : ZMod 2),
 private lemma four_val_add : ∀ b c : ZMod 2,
     4 * ((b + c).val : ZMod 8) = 4 * (b.val : ZMod 8) + 4 * (c.val : ZMod 8) := by decide
 
+private lemma four_val_inj : ∀ b c : ZMod 2,
+    4 * (b.val : ZMod 8) = 4 * (c.val : ZMod 8) → b = c := by decide
+
+private lemma four_val_of_embed2 : ∀ (x : ZMod 4) (b : ZMod 2),
+    embed2 b = 2 * x → 4 * (x.val : ZMod 8) = 4 * (b.val : ZMod 8) := by decide
+
 namespace IsPumpAlong
 
 variable {Q : Z4Quadratic ι} {r : A →+ (ι → ZMod 2)} {e : A} {f : A → ZMod 8}
@@ -219,13 +236,26 @@ theorem two_mul_brown (h : IsPumpAlong Q r e f) (he : e + e = 0) :
   rw [he] at h1
   linear_combination h0 + h1
 
+/-- **Integrability, second condition.** On the image of `r` the class `r e` is characteristic:
+`B(r a, r e) = B(r a, r a)`. When `r` is surjective this is `IsCharacteristic Q (r e)`. -/
+theorem B_eq_self (h : IsPumpAlong Q r e f) (he : e + e = 0) (a : A) :
+    Q.B (r a) (r e) = Q.B (r a) (r a) := by
+  apply four_val_inj
+  have h1 := h.step a
+  have h2 := h.step (a + e)
+  have h3 := h.two_mul_brown he
+  rw [add_assoc, he, add_zero, map_add, Q.refine', two_val_refine] at h2
+  have h4 := four_val_of_embed2 _ _ (Q.embed2_B_self (r a))
+  have h8 : (8 : ZMod 8) = 0 := by decide
+  linear_combination (-1 : ZMod 8) * h2 - h1 + h3 - h4 - ((Q.B (r a) (r a)).val : ZMod 8) * h8
+
 /-- The Brown invariant mod 4 is the enhancement value on `r e`. -/
 theorem brown_val_four (h : IsPumpAlong Q r e f) (he : e + e = 0) :
     (Q.brown.val : ZMod 4) = Q.q (r e) :=
   val_four_of_two_mul _ _ (h.two_mul_brown he)
 
 /-- The parity of the Brown invariant is the self-pairing of `r e`. -/
-theorem brown_val_two_eq_selfLink (h : IsPumpAlong Q r e f) (he : e + e = 0) :
+theorem brown_val_two_eq_selfPairing (h : IsPumpAlong Q r e f) (he : e + e = 0) :
     (Q.brown.val : ZMod 2) = Q.B (r e) (r e) := by
   rw [← q_val_two, ← h.brown_val_four he, val_two_val_four]
 
@@ -315,8 +345,9 @@ def IsPhasePauli (M : Mat2') : Prop :=
 
 instance : DecidablePred IsPhasePauli := fun M => by unfold IsPhasePauli; infer_instance
 
-/-- **`T^k` normalizes the Pauli group exactly for even `k`**: `T^k X T^{−k}` is a phase times a
-Pauli matrix iff `k` is even. Odd powers of `T` are the non-Clifford ones. -/
+/-- **`T^k` sends `X` to a Pauli exactly for even `k`**: `T^k X T^{−k}` is a phase times a Pauli
+matrix iff `k` is even. For a diagonal gate this is the Clifford condition, so the odd powers of
+`T` are the non-Clifford ones. -/
 theorem tPow_conj_X_isPhasePauli_iff : ∀ k : ZMod 8,
     IsPhasePauli (tPow k * CliffordTGate.gateMatrix .X * tPow (-k)) ↔ (k.val : ZMod 2) = 0 := by
   decide +kernel
@@ -354,31 +385,34 @@ theorem pump_one_qubit (h : IsPumpAlong Q r 1 f) :
     diag1 (f 0) (f 1) = omegaPow (f 0) • tPow (-Q.brown) := by
   rw [← diag1_eq_smul_tPow, h.at_zero, sub_eq_add_neg]
 
-/-- **Self-pairing `1` gives `T` modulo Clifford.** If the class `r 1` has self-pairing `1` (the
-dual class has self-linking `1/2`), the pump is `ω^{f 0} · T · S^m` for some `m`. -/
-theorem pump_one_qubit_T_of_selfLink (h : IsPumpAlong Q r 1 f) (hl : Q.B (r 1) (r 1) = 1) :
+/-- **Self-pairing `1` gives `T` times a power of `S`.** If the class `r 1` has self-pairing `1`
+(the dual class has self-linking `1/2`), the pump is `ω^{f 0} · T · S^m` for some `m`. This is the
+parity corollary of `pump_one_qubit`, which gives the exact exponent `−β(Q)`. -/
+theorem pump_one_qubit_T_of_selfPairing (h : IsPumpAlong Q r 1 f) (hl : Q.B (r 1) (r 1) = 1) :
     ∃ m : ZMod 4, diag1 (f 0) (f 1) = omegaPow (f 0) • (CliffordTGate.gateMatrix .T * sPow m) := by
   have hodd : (Q.brown.val : ZMod 2) = 1 := by
-    rw [h.brown_val_two_eq_selfLink one_add_one_zmod2, hl]
+    rw [h.brown_val_two_eq_selfPairing one_add_one_zmod2, hl]
   obtain ⟨m, hm⟩ := neg_odd_eq _ hodd
   exact ⟨m, by rw [pump_one_qubit h, hm, ← tPow_mul, tPow_one, sPow]⟩
 
-/-- **Self-pairing `0` gives a Clifford gate**: the pump is `ω^{f 0} · S^m` for some `m`. -/
-theorem pump_one_qubit_S_of_selfLink (h : IsPumpAlong Q r 1 f) (hl : Q.B (r 1) (r 1) = 0) :
+/-- **Self-pairing `0` gives a power of `S`**: the pump is `ω^{f 0} · S^m` for some `m` (the
+parity corollary of `pump_one_qubit`). -/
+theorem pump_one_qubit_S_of_selfPairing (h : IsPumpAlong Q r 1 f) (hl : Q.B (r 1) (r 1) = 0) :
     ∃ m : ZMod 4, diag1 (f 0) (f 1) = omegaPow (f 0) • sPow m := by
   have heven : (Q.brown.val : ZMod 2) = 0 := by
-    rw [h.brown_val_two_eq_selfLink one_add_one_zmod2, hl]
+    rw [h.brown_val_two_eq_selfPairing one_add_one_zmod2, hl]
   obtain ⟨m, hm⟩ := neg_even_eq _ heven
   exact ⟨m, by rw [pump_one_qubit h, hm, sPow]⟩
 
-/-- **The self-pairing decides whether the pump is Clifford.** Conjugating `X` by the pump gate
-gives a phase times a Pauli matrix iff the self-pairing of `r 1` vanishes. -/
+/-- **The self-pairing decides whether the pump sends `X` to a Pauli.** Conjugating `X` by the
+pump gate gives a phase times a Pauli matrix iff the self-pairing of `r 1` vanishes (for a
+diagonal gate, the Clifford condition). -/
 theorem pump_one_qubit_phasePauli_iff (h : IsPumpAlong Q r 1 f) :
     IsPhasePauli (diag1 (f 0) (f 1) * CliffordTGate.gateMatrix .X * diag1 (-f 0) (-f 1))
       ↔ Q.B (r 1) (r 1) = 0 := by
   rw [diag1_conj, tPow_conj_X_isPhasePauli_iff, h.at_zero,
     show f 0 - Q.brown - f 0 = -Q.brown by ring, val_two_neg,
-    h.brown_val_two_eq_selfLink one_add_one_zmod2]
+    h.brown_val_two_eq_selfPairing one_add_one_zmod2]
 
 /-- The one-qubit restriction map of a class `v`: `a ↦ a • v`. -/
 def classHom (v : ι → ZMod 2) : ZMod 2 →+ (ι → ZMod 2) where
@@ -462,15 +496,16 @@ private lemma odd_of_embed2_one : ∀ s : ZMod 4, embed2 1 = 2 * s → s = 1 ∨
 /-- **Hyperbolic data give `CS` modulo diagonal Cliffords.** If both dual classes have self-pairing
 `0` on their own surfaces and the cross class has self-pairing `1` (the hyperbolic linking form on
 `(ℤ/2)²`), the pump is `ω^{f 0} · (S^m ⊗ S^n) · CS^s` with `s = 1` or `s = 3`: `CS` or `CS†` up to
-a phase and powers of `S` on each qubit. -/
+a phase and powers of `S` on each qubit. This is the parity corollary of `pump_two_qubit`, which
+gives the exact exponents `−β₁`, `−β₂` and `q₂(r₂ e₁)`. -/
 theorem pump_two_qubit_CS_of_hyperbolic
     (h₁ : IsPumpAlong Q₁ r₁ (1, 0) f) (h₂ : IsPumpAlong Q₂ r₂ (0, 1) f)
     (h11 : Q₁.B (r₁ (1, 0)) (r₁ (1, 0)) = 0) (h22 : Q₂.B (r₂ (0, 1)) (r₂ (0, 1)) = 0)
     (h12 : Q₂.B (r₂ (1, 0)) (r₂ (1, 0)) = 1) :
     ∃ m n s : ZMod 4, (s = 1 ∨ s = 3) ∧
       diag2 f = omegaPow (f 0) • (embedFst (sPow m) * embedSnd (sPow n) * csPow s) := by
-  obtain ⟨m, hm⟩ := neg_even_eq _ (by rw [h₁.brown_val_two_eq_selfLink e₁_add_e₁, h11])
-  obtain ⟨n, hn⟩ := neg_even_eq _ (by rw [h₂.brown_val_two_eq_selfLink e₂_add_e₂, h22])
+  obtain ⟨m, hm⟩ := neg_even_eq _ (by rw [h₁.brown_val_two_eq_selfPairing e₁_add_e₁, h11])
+  obtain ⟨n, hn⟩ := neg_even_eq _ (by rw [h₂.brown_val_two_eq_selfPairing e₂_add_e₂, h22])
   refine ⟨m, n, Q₂.q (r₂ (1, 0)), odd_of_embed2_one _ ?_, ?_⟩
   · have h := Q₂.embed2_B_self (r₂ (1, 0))
     rw [h12] at h
@@ -525,18 +560,26 @@ theorem rp2_chainGate :
   rw [chainGate_one, brown_stdQuadratic]
   rfl
 
-/-- Restriction to the first Klein-bottle surface: its own class goes to the characteristic class
-`(1,1)`, the other class to the one-sided curve `(1,0)`. -/
+/-- Abstract restriction data for the first of two rank-two forms with the pairing of a Klein
+bottle: the form's own class goes to its characteristic class `(1,1)`, the other class to the
+self-pairing-one class `(1,0)`. -/
 def kleinR₁ : ZMod 2 × ZMod 2 →+ (Fin 2 → ZMod 2) where
   toFun a := ![a.1 + a.2, a.1]
   map_zero' := by decide
   map_add' := by decide
 
-/-- Restriction to the second Klein-bottle surface (the roles of the two classes exchanged). -/
+/-- Abstract restriction data for the second form (the roles of the two classes exchanged). -/
 def kleinR₂ : ZMod 2 × ZMod 2 →+ (Fin 2 → ZMod 2) where
   toFun a := ![a.1 + a.2, a.2]
   map_zero' := by decide
   map_add' := by decide
+
+/-- The data are hyperbolic: self-pairing `0` for each class on its own form, `1` for the cross
+class. The polar form is shared by every enhancement, so this covers both instances below. -/
+theorem klein_hyperbolic :
+    (stdQuadratic 2).B (kleinR₁ (1, 0)) (kleinR₁ (1, 0)) = 0 ∧
+      (stdQuadratic 2).B (kleinR₂ (0, 1)) (kleinR₂ (0, 1)) = 0 ∧
+      (stdQuadratic 2).B (kleinR₂ (1, 0)) (kleinR₂ (1, 0)) = 1 := by decide
 
 /-- The phase function `(0,0) ↦ 0`, otherwise `6`. -/
 def kleinPhase : ZMod 2 × ZMod 2 → ZMod 8 := fun a => if a = 0 then 0 else 6
@@ -549,10 +592,8 @@ private lemma klein_table₂ : ∀ a : ZMod 2 × ZMod 2,
     kleinPhase a - kleinPhase (a + (0, 1))
       = ((2 : ℕ) : ZMod 8) - 2 * ((stdForm 2 (kleinR₂ a)).val : ZMod 8) := by decide
 
-/-- **The hyperbolic instance has a pump.** Two Klein-bottle forms (`stdQuadratic 2`, `β = 2`),
-each dual class restricting to the characteristic class `(1,1)` of its own surface (self-pairing
-`0`) and to a one-sided curve of the other (self-pairing `1`): `kleinPhase` is a pump in both
-directions. -/
+/-- **The hyperbolic data have a pump at the enhancement `stdQuadratic 2`** (`β = 2`):
+`kleinPhase` is a pump in both directions. -/
 theorem klein_pump :
     IsPumpAlong (stdQuadratic 2) kleinR₁ (1, 0) kleinPhase ∧
       IsPumpAlong (stdQuadratic 2) kleinR₂ (0, 1) kleinPhase := by
@@ -560,25 +601,66 @@ theorem klein_pump :
   · rw [chainPhase_eq, brown_stdQuadratic]; exact klein_table₁ a
   · rw [chainPhase_eq, brown_stdQuadratic]; exact klein_table₂ a
 
-/-- The Klein-bottle data are hyperbolic: self-pairing `0` for each dual class on its own surface,
-`1` for the cross class. So `pump_two_qubit_CS_of_hyperbolic` applies to `klein_pump`. -/
-theorem klein_hyperbolic :
-    (stdQuadratic 2).B (kleinR₁ (1, 0)) (kleinR₁ (1, 0)) = 0 ∧
-      (stdQuadratic 2).B (kleinR₂ (0, 1)) (kleinR₂ (0, 1)) = 0 ∧
-      (stdQuadratic 2).B (kleinR₂ (1, 0)) (kleinR₂ (1, 0)) = 1 := by decide
-
-/-- **The hyperbolic form on `(ℤ/2)²` gives `CS`**: the pump of `klein_pump` is
-`(S† ⊗ S†) · CS`, with `T^6 = S†`. -/
-theorem klein_pump_gate :
-    diag2 kleinPhase
-      = embedFst (tPow 6) * embedSnd (tPow 6) * ctrl 1 (CliffordTGate.gateMatrix .S) := by
-  have h := pump_two_qubit klein_pump.1 klein_pump.2
-  rw [brown_stdQuadratic] at h
-  rw [h, ← csPow_one]
+/-- **Every pump of these data is `(S† ⊗ S†) · CS` up to a phase**, with `T^6 = S†`. -/
+theorem klein_pump_gate {f : ZMod 2 × ZMod 2 → ZMod 8}
+    (h₁ : IsPumpAlong (stdQuadratic 2) kleinR₁ (1, 0) f)
+    (h₂ : IsPumpAlong (stdQuadratic 2) kleinR₂ (0, 1) f) :
+    diag2 f = omegaPow (f 0) •
+      (embedFst (tPow 6) * embedSnd (tPow 6) * ctrl 1 (CliffordTGate.gateMatrix .S)) := by
   have hq : (stdQuadratic 2).q (kleinR₂ (1, 0)) = 1 := by decide
-  have hω : omegaPow (kleinPhase 0) = 1 := by decide +kernel
-  rw [hq, hω, one_smul]
+  rw [pump_two_qubit h₁ h₂, brown_stdQuadratic, hq, csPow_one]
   rfl
+
+/-- The general hyperbolic theorem applied to these data: the parity statement of
+`klein_pump_gate`. -/
+theorem klein_pump_CS {f : ZMod 2 × ZMod 2 → ZMod 8}
+    (h₁ : IsPumpAlong (stdQuadratic 2) kleinR₁ (1, 0) f)
+    (h₂ : IsPumpAlong (stdQuadratic 2) kleinR₂ (0, 1) f) :
+    ∃ m n s : ZMod 4, (s = 1 ∨ s = 3) ∧
+      diag2 f = omegaPow (f 0) • (embedFst (sPow m) * embedSnd (sPow n) * csPow s) :=
+  pump_two_qubit_CS_of_hyperbolic h₁ h₂ klein_hyperbolic.1 klein_hyperbolic.2.1
+    klein_hyperbolic.2.2
+
+/-- The enhancement of the same polar form with `β = 0`: `stdQuadratic 2` shifted by `(0,1)`. -/
+def kleinBase : Z4Quadratic (Fin 2) := (stdQuadratic 2).shift ![0, 1]
+
+theorem kleinBase_brown : kleinBase.brown = 0 := by
+  have h := chainPhase_eq (stdQuadratic 2) ![0, 1]
+  have hq : (stdQuadratic 2).q ![0, 1] = 1 := by decide
+  rw [brown_stdQuadratic, hq] at h
+  rw [kleinBase, ← chainPhase, h]
+  decide
+
+/-- The phase function `(1,1) ↦ 2`, otherwise `0`: the table of `CS`. -/
+def csPhase : ZMod 2 × ZMod 2 → ZMod 8 := fun a => if a = (1, 1) then 2 else 0
+
+private lemma kleinBase_table₁ : ∀ a : ZMod 2 × ZMod 2,
+    csPhase a - csPhase (a + (1, 0)) = 0 - 2 * ((kleinBase.q (kleinR₁ a)).val : ZMod 8) := by
+  decide
+
+private lemma kleinBase_table₂ : ∀ a : ZMod 2 × ZMod 2,
+    csPhase a - csPhase (a + (0, 1)) = 0 - 2 * ((kleinBase.q (kleinR₂ a)).val : ZMod 8) := by
+  decide
+
+/-- **The hyperbolic data have a pump at the enhancement with `β = 0`**: `csPhase`. -/
+theorem kleinBase_pump :
+    IsPumpAlong kleinBase kleinR₁ (1, 0) csPhase ∧
+      IsPumpAlong kleinBase kleinR₂ (0, 1) csPhase := by
+  refine ⟨fun a => ?_, fun a => ?_⟩
+  · rw [chainPhase_eq, kleinBase_brown]; exact kleinBase_table₁ a
+  · rw [chainPhase_eq, kleinBase_brown]; exact kleinBase_table₂ a
+
+private lemma embed_tPow_zero : embedFst (tPow 0) * embedSnd (tPow 0) = 1 := by decide +kernel
+
+/-- **The hyperbolic form on `(ℤ/2)²` gives `CS`**: at the enhancement with `β = 0`, every pump is
+the controlled-`S` gate up to a phase. -/
+theorem kleinBase_pump_gate {f : ZMod 2 × ZMod 2 → ZMod 8}
+    (h₁ : IsPumpAlong kleinBase kleinR₁ (1, 0) f) (h₂ : IsPumpAlong kleinBase kleinR₂ (0, 1) f) :
+    diag2 f = omegaPow (f 0) • ctrl 1 (CliffordTGate.gateMatrix .S) := by
+  have hq : kleinBase.q (kleinR₂ (1, 0)) = 1 := by decide
+  rw [pump_two_qubit h₁ h₂, kleinBase_brown, neg_zero, hq, csPow_one, embed_tPow_zero]
+  congr 1
+  exact Matrix.one_mul _
 
 /-- `T^6` is the inverse of `S`. -/
 theorem S_mul_tPow_six : CliffordTGate.gateMatrix .S * tPow 6 = 1 := by decide +kernel
