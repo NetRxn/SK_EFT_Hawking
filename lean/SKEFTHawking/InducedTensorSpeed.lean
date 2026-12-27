@@ -172,6 +172,42 @@ theorem tensorSpeedCoeff_pos_iff {k : ℕ} (hk : 2 ≤ k) :
     rw [tensorSpeedCoeff_two]
     norm_num
 
+/-! ## The moments as integrals -/
+
+/-- The proper-time moment `∫₀^∞ q^(a−1) e^(−s q) dq`. -/
+noncomputable def moment (a s : ℝ) : ℝ :=
+  ∫ t in Set.Ioi (0 : ℝ), t ^ (a - 1) * Real.exp (-(s * t))
+
+theorem moment_eq {a s : ℝ} (ha : 0 < a) (hs : 0 < s) :
+    moment a s = (1 / s) ^ a * Gamma a :=
+  Real.integral_rpow_mul_exp_neg_mul_Ioi ha hs
+
+/-- Every Gamma-function ratio used above is a ratio of two proper-time
+    moments at the same `s`, rescaled by `s^k`: inserting `q^k` under the
+    integral multiplies the moment by `Γ(k + a) / (Γ(a) s^k)`. -/
+theorem gamma_ratio_eq_moment_ratio {a s : ℝ} (k : ℕ) (ha : 0 < a) (hs : 0 < s) :
+    Gamma (k + a) / Gamma a = s ^ k * moment (k + a) s / moment a s := by
+  have hka : 0 < (k : ℝ) + a := by positivity
+  rw [moment_eq hka hs, moment_eq ha hs]
+  have hG : Gamma a ≠ 0 := (Gamma_pos_of_pos ha).ne'
+  have hpow : (1 / s) ^ ((k : ℝ) + a) = (1 / s) ^ k * (1 / s) ^ a := by
+    rw [Real.rpow_add (by positivity), Real.rpow_natCast]
+  have hsa : (1 / s) ^ a ≠ 0 := (Real.rpow_pos_of_pos (by positivity) a).ne'
+  have hsk : s ^ k * (1 / s) ^ k = 1 := by
+    rw [← mul_pow, mul_one_div_cancel hs.ne', one_pow]
+  rw [hpow]
+  field_simp
+  rw [mul_comm] at hsk
+  nlinarith [hsk]
+
+theorem momentA_eq_moment_ratio (k : ℕ) {s : ℝ} (hs : 0 < s) :
+    momentA k = s ^ k * moment (k + 1 / 2) s / moment (1 / 2) s :=
+  gamma_ratio_eq_moment_ratio k (by norm_num) hs
+
+theorem momentB_eq_moment_ratio (k : ℕ) {s : ℝ} (hs : 0 < s) :
+    momentB k = s ^ k * moment (k + 3 / 2) s / moment (3 / 2) s :=
+  gamma_ratio_eq_moment_ratio k (by norm_num) hs
+
 /-! ## Dirac loop -/
 
 /-- Moment of the kinetic coefficient of the Dirac loop for the operator
