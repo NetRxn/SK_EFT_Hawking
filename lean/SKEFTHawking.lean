@@ -3664,6 +3664,9 @@ import SKEFTHawking.FKLW.CliffordCCZSU8LiteralHeadline
 -- Phase 6y Track S.6 (2026-05-28): canonical-named generic SU(d) bundled-strict headline
 -- `solovayKitaev_dawson_nielsen_quantitative_generic_sud_strict_constructive_tight`.
 import SKEFTHawking.FKLW.GenericSUdQuantitative
+-- Length of the compiled Fibonacci braid word: the generic SU(d) headline at d = 2 over the free
+-- group on the two braid generators.
+import SKEFTHawking.FKLW.FibonacciBraidWordLength
 -- Phase 6y Track S (Session 52, 2026-05-27): UNCONDITIONAL `expIsud` at SU(d≥2).
 -- Composes Session 42's `expIsud_of_det_predicate` with Session 49's substantive
 -- `expIsud_det_eq_one_predicate_holds` — removes the det-hypothesis from

@@ -71,30 +71,28 @@ lemma skLengthExponent_pos : 0 < skLengthExponent := by
 
 /-! ## 2. The length recurrence and its closed-form solution
 
-`skLength n` is the level-`n` braid-word length upper bound. The recurrence
-`skLength (n+1) = 5 · skLength n + skBalancedDecompCost` solves to
-`skLength n ≤ skLengthBaseCase · 5^n + (geometric correction)`.
+`skLength n` is the closed-form solution of the length recurrence
+`L (n+1) = 5 · L n + skBalancedDecompCost` with `L 0 = skLengthBaseCase`. It is a function of the
+level alone. No theorem in this module relates it to the length of a compiled word; a bound on the
+compiled Fibonacci braid word is `FibonacciBraidWordLength.fibonacci_braidWord_compile`.
 
 For the substrate-deferred Wave 5 ship, we capture the length recurrence
 abstractly via `SkLengthRecurrence` and provide its closed-form solution
 under that hypothesis. -/
 
-/-- **The level-0 braid-word length baseline**: maximum length of any word
-in the Wave 3 ε₀-net. The value `100` is a conservative-but-rigorous upper
-bound (the ε₀-net braid words at precision `ε₀ = 1/8388608` have length
-well below 100 in practice; 100 leaves comfortable margin for arbitrary
-input targets). This is the ARTIFACT value, not a placeholder. -/
+/-- **The level-0 value of the length recurrence `skLength`.** It is a parameter of the
+recurrence, not a proved bound on any word: the ε₀-net is obtained from density by choice, so the
+lengths of its words are not computed, and `skLength` is a function of the level alone. A bound on
+the compiled Fibonacci braid word itself, with an existential constant, is
+`FibonacciBraidWordLength.fibonacci_braidWord_compile`. -/
 noncomputable def skLengthBaseCase : ℝ := 100
 
-/-- **The per-level balanced-commutator cost**: the additional braid-word
-length contributed by one level of the Dawson-Nielsen recursion's
-group-commutator composition. The value `100` is a conservative-but-rigorous
-upper bound; the actual per-level cost is bounded by 4·(level-(n-1) word
-length) + group-commutator-construction-overhead. This is the ARTIFACT value,
-not a placeholder. -/
+/-- **The additive term of the length recurrence.** A parameter of the recurrence, not a proved
+bound on the words the Dawson-Nielsen step assembles. -/
 noncomputable def skBalancedDecompCost : ℝ := 100
 
-/-- The level-`n` braid-word length upper bound (closed-form). -/
+/-- The closed-form solution of the length recurrence at level `n`. A function of the level
+alone, not a proved bound on a compiled word. -/
 noncomputable def skLength (n : ℕ) : ℝ :=
   skLengthBaseCase * (5 : ℝ) ^ n + skBalancedDecompCost * ((5 : ℝ) ^ n - 1) / 4
 
@@ -120,12 +118,10 @@ The composition is captured by the predicate `SkLengthAtEpsilon` and its
 **UNCONDITIONAL discharge** `skLengthAtEpsilon_unconditional` (Phase 6t
 Wave 5 strengthening, 2026-05-22 PM post-compact). -/
 
-/-- **The Solovay-Kitaev length constant**. The value `1000` is the
-conservative-but-rigorous artifact value: our proof of
-`skLength_at_skLevel_polylog_le` chain ends with `625 · (log(1/ε))^c ≤
-1000 · (log(1/ε))^c` — `625` is the actual coefficient our proof derives,
-with `1000` chosen for round-number presentation and ~38% safety margin.
-This is the ARTIFACT value, not a placeholder; the proof checks under it. -/
+/-- **The constant in the polylogarithmic bound on `skLength`.** The chain in
+`skLength_at_skLevel_polylog_le` derives the coefficient `625`, and `1000` is a round number above
+it. It bounds the recurrence solution `skLength (skLevel_polylog ε)`, which depends on `ε` alone,
+and is not a constant in a bound on a compiled word. -/
 noncomputable def skLengthConst : ℝ := 1000
 
 /-- `skLengthConst` is positive. -/
