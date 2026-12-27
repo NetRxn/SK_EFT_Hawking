@@ -124,8 +124,8 @@ no Fannes/Audenaert file in the pinned tree. So adoption does **not** discharge 
   `CanonicalEnsemble.{meanEnergy,partitionFunction}` (consumed by FQN).
 - **Real-world reason:** the amplifier/detector operating points that consume the 6AN W4 bound live in
   the cryogenic-mK / GHz regime where `ℏω ≳ kB_T`. There the classical `4kB_Tσ` floor is the **wrong
-  asymptote** (it → 0, missing the zero-point density `2ℏωσ` that dominates once
-  `ℏω > ln 3 · kB_T`). For symmetrized noise, which is what a linear amplifier measures, the quantum
+  asymptote** (it → 0, missing the zero-point density `2ℏωσ`, which exceeds the classical value once
+  `ℏω > 2 kB_T`). For symmetrized noise, which is what a linear amplifier measures, the quantum
   density is the correct floor in that regime.
 - **Stays a cited hypothesis (the one textbook tracked hypothesis in the 6AN line — by design):** the
   **Caves** phase-insensitive-amplifier added-noise inequality `A ≥ ℏω/2` in the high-gain limit (at power gain
@@ -137,9 +137,9 @@ no Fannes/Audenaert file in the pinned tree. So adoption does **not** discharge 
 - **Gate (strength-pinned):** `(ℏω/2)coth(βℏω/2)` derived from the PhysLib `CanonicalEnsemble` HO mean
   energy (FQN invoked in proof), kernel-pure; a theorem that the one-sided quantum density `4σ⟨E⟩`
   **strictly exceeds** the classical `4kB_Tσ` for `ℏω > 0`, by less than the zero-point density `2ℏωσ`
-  (`fdt_quantum_noise_floor`); the 6AN amplifier
-  operating point re-anchored on the quantum density (`fdt_noise_floor_amplifier`). The detector operating
-  point `fdt_noise_floor_detector` still uses the classical density. `#print axioms` clean.
+  (`fdt_quantum_noise_floor`); the 6AN detector/amplifier
+  operating-point results re-anchored on the quantum floor (companion theorems
+  `fdt_quantum_noise_floor_detector` and `fdt_noise_floor_amplifier`). `#print axioms` clean.
 - **Depends on:** W1 only (PhysLib importable). Independent of the W2/W3 QI bridge — can run in parallel.
 
 ### Wave 5 — Ross–Selinger O(log 1/ε) optimal Clifford+T synthesis *(closes 6AN W5 residual)*

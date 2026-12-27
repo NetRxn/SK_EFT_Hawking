@@ -20,6 +20,8 @@ already contains the classical noise, so the two are not added.
   zero-point density `2 ℏω σ`.
 * `tendsto_quantumJohnsonPSD_zeroPoint`: as the temperature falls to zero, the quantum density
   tends to `2 ℏω σ` and the classical one to zero.
+* `fdt_quantum_noise_floor_detector`: the floor with the Hawking excess of a detector, whose
+  signal-to-noise ratio is smaller against the quantum density than against the classical one.
 * `fdt_noise_floor_amplifier`: the floor with the noise of a phase-insensitive amplifier. The
   Caves bound in the high-gain limit, `A ≥ ℏω/2`, is a hypothesis. At power gain `G` the bound is
   `(ℏω/2)(1 − 1/G)`. Deriving it needs the bosonic ladder algebra `[a,a†]=1`, which PhysLib does
@@ -324,6 +326,20 @@ theorem tendsto_quantumJohnsonPSD_zeroPoint {E0 : ℝ} (hE0 : 0 < E0) (sigma_Q :
     have h := h0.tendsto 0
     rw [show johnsonNyquistPSD ((kB_SI : ℝ) * 0) sigma_Q = 0 by simp [johnsonNyquistPSD]] at h
     exact (h.mono_left nhdsWithin_le_nhds).comp tendsto_comap
+
+/-- **Detector operating point on the quantum density.** The one-sided Hawking excess, twice the
+two-sided `hawkingNoisePSD`, is taken to add to the equilibrium density of the background. The
+total is larger than the quantum density alone. The ratio of the excess to the quantum density
+is smaller than `snrPerBin`, which divides the same excess by the classical density. -/
+theorem fdt_quantum_noise_floor_detector {E0 sigma_Q greybody n_H : ℝ} {T : Temperature}
+    (hE0 : 0 < E0) (hσ : 0 < sigma_Q) (hT : 0 < T.val) (hg : 0 < greybody) (hn : 0 < n_H) :
+    quantumJohnsonPSD E0 sigma_Q T <
+        quantumJohnsonPSD E0 sigma_Q T + 2 * hawkingNoisePSD E0 sigma_Q greybody n_H ∧
+      2 * hawkingNoisePSD E0 sigma_Q greybody n_H / quantumJohnsonPSD E0 sigma_Q T <
+        snrPerBin E0 sigma_Q greybody n_H ((kB_SI : ℝ) * T.toReal) := by
+  have hs := mul_pos two_pos (hawkingNoisePSD_pos _ _ _ _ hE0 hσ hg hn)
+  exact ⟨lt_add_of_pos_right _ hs, div_lt_div_of_pos_left hs
+    (johnsonNyquistPSD_pos _ _ (thermal_pos hT) hσ) (fdt_quantum_noise_floor hE0 hσ hT).1⟩
 
 /-- **Amplifier noise with the Caves bound as a hypothesis.** Let `addedNoise` be the noise
 that a phase-insensitive amplifier adds, as an energy referred to its input. Two modelling
