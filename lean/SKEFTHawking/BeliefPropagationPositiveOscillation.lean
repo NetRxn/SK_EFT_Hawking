@@ -12,8 +12,8 @@ so the four-cycle screen passes and its rate is zero.
 From a positive initial bundle the parallel, undamped `bpUpdate` returns to its
 starting bundle after four sweeps, in every coordinate. The normalized message
 from variable 0 to factor 0 takes the values `4/5` and `1/5` at arbitrarily
-late sweeps, so it has no limit. The same model has a fixed point with constant
-messages, so the failure is one of the iteration and not of the existence of a
+late sweeps, so it has no limit. The same model has a positive fixed point with
+constant messages, so the failure is one of the iteration and not of the existence of a
 fixed point.
 
 The statement concerns this model and this start. It does not say that every
@@ -143,26 +143,25 @@ theorem normalizedEntry_state (s t : Bool) :
     normalizedEntry (state s t) = if s = true then 4 / 5 else 1 / 5 := by
   cases s <;> norm_num [normalizedEntry, state, varValue, graph, endpoints]
 
+/-- Two sweeps never return to the same bundle, so four is the least period. -/
+theorem orbit_two_ne (n : ℕ) : orbit (n + 2) ≠ orbit n := by
+  intro h
+  have hs : ∀ k, orbit (n + k + 2) = orbit (n + k) := by
+    intro k
+    induction k with
+    | zero => exact h
+    | succ k ih =>
+      rw [show n + (k + 1) + 2 = n + k + 2 + 1 by ring, orbit_succ, ih, ← orbit_succ]
+      rfl
+  have e := hs (3 * n)
+  rw [show n + 3 * n = 4 * n by ring, (orbit_values n).1, (orbit_values n).2.2.1] at e
+  have := congrArg normalizedEntry e
+  norm_num [normalizedEntry_state] at this
+
 /-- No iterate is a fixed point. -/
 theorem orbit_not_fixed (n : ℕ) : ¬ IsBPFixedPoint (orbit n) weight := by
   intro h
-  have h2 : orbit (n + 2) = orbit n := by
-    rw [orbit_succ, orbit_succ, h, h]
-  have h4 : ∀ k, orbit (n + 2 * k) = orbit n := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [Nat.mul_succ, ← Nat.add_assoc, orbit_succ, orbit_succ, ih, h, h]
-  have hs : ∀ k, orbit (n + k) = orbit n := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [← Nat.add_assoc, orbit_succ, ih, h]
-  have e0 := (hs (3 * n)).trans (hs (3 * n + 2)).symm
-  rw [show n + 3 * n = 4 * n by ring, show n + (3 * n + 2) = 4 * n + 2 by ring,
-    (orbit_values n).1, (orbit_values n).2.2.1] at e0
-  have := congrArg normalizedEntry e0
-  norm_num [normalizedEntry_state] at this
+  exact orbit_two_ne n (by rw [orbit_succ, orbit_succ, h, h])
 
 /-- The normalized message has no limit. -/
 theorem normalizedEntry_no_limit (L : ℝ) :
@@ -200,7 +199,12 @@ private theorem weight_int : ∀ (a : Fin 6) (v : Fin 4) (x : Bool),
       (if y (endpoints a).1 = y (endpoints a).2 then (2 : ℤ) else 7) = 36 := by
   decide +kernel
 
-/-- A positive fixed point exists for the same factors. -/
+theorem constantFixed_pos :
+    (∀ v a x, 0 < constantFixed.varToFactor v a x) ∧
+      ∀ a v x, 0 < constantFixed.factorToVar a v x := by
+  constructor <;> intro _ _ _ <;> simp only [constantFixed] <;> split_ifs <;> positivity
+
+/-- The constant messages are a fixed point for the same factors. -/
 theorem constantFixed_fixed : IsBPFixedPoint constantFixed weight := by
   have hw : ∀ (a : Fin 6) (v : Fin 4) (x : Bool),
       ∑ y ∈ (Finset.univ : Finset (Fin 4 → Bool)).filter (fun y => y v = x),
@@ -243,20 +247,24 @@ theorem constantFixed_fixed : IsBPFixedPoint constantFixed weight := by
 
 /-- **The four-cycle screen does not give convergence, even for strictly
 positive factors.** One local, strictly positive, pairwise model passes the
-screen with zero rate and has a fixed point, while from one positive start the
-iterates repeat with period four, are never fixed, and have a normalized
+screen with zero rate and has a positive fixed point, while from one positive start the
+iterates have least period four, are never fixed, and have a normalized
 message on an incident edge with no limit. -/
 theorem screen_passes_and_never_settles :
     ScopeLocal graph weight ∧ (∀ a y, 0 < weight a y) ∧
       IsFourCycleFreeNonnegWeighted graph weight ∧ loopCorrectionRate graph = 0 ∧
-      (∃ m : BPMessages (Fin 4) (Fin 6) graph Bool, IsBPFixedPoint m weight) ∧
+      (∃ m : BPMessages (Fin 4) (Fin 6) graph Bool,
+        ((∀ v a x, 0 < m.varToFactor v a x) ∧ ∀ a v x, 0 < m.factorToVar a v x) ∧
+          IsBPFixedPoint m weight) ∧
       ((∀ v a x, 0 < (orbit 0).varToFactor v a x) ∧
         ∀ a v x, 0 < (orbit 0).factorToVar a v x) ∧
-      (∀ n, orbit (n + 4) = orbit n) ∧ (∀ n, ¬ IsBPFixedPoint (orbit n) weight) ∧
+      (∀ n, orbit (n + 4) = orbit n) ∧ (∀ n, orbit (n + 2) ≠ orbit n) ∧
+      (∀ n, ¬ IsBPFixedPoint (orbit n) weight) ∧
       graph.incidence 0 0 = true ∧
       ∀ L, ¬ Tendsto (fun n => normalizedEntry (orbit n)) atTop (nhds L) :=
   ⟨weight_scopeLocal, weight_pos, screen_passes.1, screen_passes.2,
-    ⟨_, constantFixed_fixed⟩, state_pos true true, orbit_period, orbit_not_fixed,
+    ⟨_, constantFixed_pos, constantFixed_fixed⟩, state_pos true true, orbit_period, orbit_two_ne,
+    orbit_not_fixed,
     by decide, normalizedEntry_no_limit⟩
 
 end SKEFTHawking.BeliefPropagation.PositiveOscillation

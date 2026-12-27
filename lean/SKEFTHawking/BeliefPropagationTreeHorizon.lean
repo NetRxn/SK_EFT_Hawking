@@ -12,13 +12,15 @@ incidence graph (`maxDist`), which is the diameter for a tree. For a finite
 forest:
 
 * after `D` sweeps the incident messages do not depend on the initial bundle,
-  so they are fixed from then on (`incident_agree_of_maxDist_le`), for every
-  alphabet and all real factors;
-* one nonnegative local binary model with one positive start changes a normalized
-  incident message at every sweep before `D` (`copy_not_settled`).
+  so they are fixed from then on (`incident_agree_of_maxDist_le`,
+  `incident_fixed_of_maxDist_le`), for every finite alphabet and all real factors;
+* for one nonnegative local binary model with one positive start, each of the
+  first `D` sweeps changes a normalized incident message (`copy_not_settled`).
 
 So `D` is the least number of sweeps that suffices for every model
-(`incident_horizon_isLeast`, `incident_horizon_isLeast_diam`).
+(`incident_horizon_isLeast`, `incident_horizon_isLeast_diam`). These two compare
+unnormalized messages; `copy_not_settled` shows that normalizing does not lower
+the count.
 
 One sweep is one parallel update of both message families. The count is a worst
 case: a particular model can settle earlier. The upper bound is standard for
@@ -371,13 +373,13 @@ theorem copy_lower (G : FactorGraph ν α) (n : ℕ) :
           ((ih.1 u a hu).2 w hzd (by omega)) hone
       · simp [incidenceGraph, SimpleGraph.fromRel_adj] at hz
 
-/-- Before `maxDist` sweeps the copy model changes an incident message. -/
+/-- If `n < maxDist`, sweep `n + 1` of the copy model changes an incident message. -/
 theorem copy_not_agree {G : FactorGraph ν α} (hG : IsAcyclicFactorGraph G) {n : ℕ}
     (hn : n < maxDist (incidenceGraph G)) :
     ¬ AgreeOnIncident (sweeps (copyWeight G) (n + 1) (copyStart G))
       (sweeps (copyWeight G) n (copyStart G)) := by
   intro h
-  obtain ⟨D, hD⟩ : ∃ D, maxDist (incidenceGraph G) = D + 1 := 
+  obtain ⟨D, hD⟩ : ∃ D, maxDist (incidenceGraph G) = D + 1 :=
     ⟨maxDist (incidenceGraph G) - 1, by omega⟩
   have hfix := incident_fixed_persists _ _ h (k := D) (by omega)
   let ones : BPMessages ν α G Bool := ⟨fun _ _ _ => 1, fun _ _ _ => 1⟩
@@ -413,8 +415,8 @@ private theorem eq_of_normalizedTrue_eq {g h : Bool → ℝ} (hg : g false = 1) 
   · linarith
 
 /-- **Lower bound.** On every finite forest one nonnegative local binary model
-with positive partition function and one positive start changes a *normalized*
-incident message at every sweep before `maxDist`. -/
+with positive partition function and one positive start has a *normalized*
+incident message changed by each of the first `maxDist` sweeps. -/
 theorem copy_not_settled {G : FactorGraph ν α} (hG : IsAcyclicFactorGraph G) {n : ℕ}
     (hn : n < maxDist (incidenceGraph G)) :
     ∃ v a, G.incidence a v = true ∧
@@ -482,9 +484,10 @@ theorem maxDist_of_no_incidence {ν α : Type*} [Fintype ν] [Fintype α] {G : F
   · simpa [h] using (incidenceGraph_inl_inr_adj G u a).mp hz.symm
   · simp [incidenceGraph, SimpleGraph.fromRel_adj] at hz
 
-/-- The five-node path has largest distance four, so its incident messages need
-exactly four sweeps, while `fiveNodePath_not_fixed_at_four` shows that its full
-bundle, with nonincident messages, can need five. -/
+/-- The five-node path has largest distance four. By `incident_horizon_isLeast`,
+four is the least number of sweeps that suffices for its incident messages in
+every model, while `fiveNodePath_not_fixed_at_four` shows that its full bundle,
+with nonincident messages, can need more than four. -/
 theorem fiveNodePath_maxDist : maxDist (incidenceGraph fiveNodePath) = 4 := by
   have h1 : (incidenceGraph fiveNodePath).Adj (Sum.inl 0) (Sum.inr 0) :=
     (incidenceGraph_inl_inr_adj _ _ _).mpr (by decide)
