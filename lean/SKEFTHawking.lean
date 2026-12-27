@@ -3682,6 +3682,19 @@ import SKEFTHawking.FKLW.GenericSUdQuantitative
 -- Length of the compiled Fibonacci braid word: the generic SU(d) headline at d = 2 over the free
 -- group on the two braid generators.
 import SKEFTHawking.FKLW.FibonacciBraidWordLength
+-- Solovay-Kitaev recursion in the spectral norm with explicit constants, the same step constant in
+-- every dimension, and its trapped-ion SU(4), Clifford+CCZ SU(8) and Fibonacci instances.
+import SKEFTHawking.FKLW.UnitaryCommutatorBounds
+import SKEFTHawking.FKLW.BalancedCommutatorUniform
+import SKEFTHawking.FKLW.SolovayKitaevExplicit
+import SKEFTHawking.FKLW.SolovayKitaevExplicitDense
+import SKEFTHawking.FKLW.SolovayKitaevExplicitInstances
+import SKEFTHawking.FKLW.CliffordTRotationNet
+import SKEFTHawking.FKLW.CliffordTNumericBound
+import SKEFTHawking.FKLW.FibonacciRotationNet
+import SKEFTHawking.FKLW.FibonacciNetDiagonal
+import SKEFTHawking.FKLW.FibonacciNetMiddle
+import SKEFTHawking.FKLW.FibonacciNumericBound
 -- Phase 6y Track S (Session 52, 2026-05-27): UNCONDITIONAL `expIsud` at SU(d≥2).
 -- Composes Session 42's `expIsud_of_det_predicate` with Session 49's substantive
 -- `expIsud_det_eq_one_predicate_holds` — removes the det-hypothesis from
