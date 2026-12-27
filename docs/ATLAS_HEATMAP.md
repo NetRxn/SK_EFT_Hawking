@@ -2,14 +2,14 @@
 
 > **Auto-generated** by `scripts/atlas_heatmap.py` from `atlas_view.build_atlas()` — a VIEW over `lean_deps.json` ∪ `HYPOTHESIS_REGISTRY`. Do not hand-edit; regenerate with `uv run python scripts/atlas_heatmap.py --write`.
 
-_Source: 32560 theorem nodes, 49 tracked open assumptions, 73 IMPLIES edges._
+_Source: 32763 theorem nodes, 49 tracked open assumptions, 73 IMPLIES edges._
 
 ## Landscape
 
 | | count |
 |---|---:|
-| ✅ TRUE (proved) | 31943 |
-| ⛔ OBSTRUCTION (no-go) | 617 |
+| ✅ TRUE (proved) | 32140 |
+| ⛔ OBSTRUCTION (no-go) | 623 |
 | ❓ open (tracked assumptions) | 49 |
 | ★ apex (headline open targets) | 1 |
 
