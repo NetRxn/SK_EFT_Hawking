@@ -7867,7 +7867,7 @@ def smg_gap_substrate(lambda_uv_gev, c_smg=1.0e-7):
     return c_smg * lambda_uv_gev
 
 
-def m_r_smg_from_gap(lambda_smg_gev, c_i=1.0):
+def symmetric_gap_from_smg(lambda_smg_gev, c_i=1.0):
     """Per-generation Majorana mass M_R from SMG gap scale Λ_SMG.
 
         M_R_i = c_i · Λ_SMG,    c_i ∈ (0, 1]

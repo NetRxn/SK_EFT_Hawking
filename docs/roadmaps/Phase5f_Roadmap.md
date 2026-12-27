@@ -71,9 +71,9 @@ Phase 5e completed the **categorical** story: fusion → braiding → ribbon →
 
 - [x] Deep research: two-loop = one-meson-loop correction (NLO in 1/N_f)
 - [x] Strict perturbative 1/N_f: the gap equation is not modified, by construction of the scheme
-- [x] Self-consistent CJT: G_c shifts by ~20-30%, sign scheme-dependent
+- [ ] Self-consistent CJT: the memo states a shift of G_c by ~20-30% with a scheme-dependent sign. Not verified against a source or a calculation
 - [x] Unboundedness of Δ*(G) is genuine (not cured by two loops)
-- [x] ADW tetrad channel advantage: all Goldstone modes eaten (no pion loops)
+- [ ] ADW tetrad channel: the memo states that all Goldstone modes are eaten. An assumption, not derived
 - Lean: there is no statement to prove about G_c at NLO. The existing `nlo_correction_zero` states only 0 = 0
 - [ ] Update Paper 5 discussion with two-loop analysis
 
