@@ -33,6 +33,12 @@ sectors on one background.
 
 ## Scope
 
+The boost statements characterise invariance under a boost of a given speed.
+They do not show that a boost is the only symmetry that relates the kinetic
+and gradient coefficients (`SupertranslationBound` treats one that is not a
+boost), and `coneRatio_eq_one_of_common_cone` takes the boost invariance of
+both quadratic actions as a hypothesis.
+
 No coefficient is derived here. The module states which data determine a
 propagation speed and which do not; it does not compute `a`, `b`, `F_T`,
 `G_T`, `Z_E` or `Z_B` for any model.

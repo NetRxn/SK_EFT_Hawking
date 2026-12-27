@@ -14,10 +14,10 @@ parts gives the first-order equation
   `4 t² y′ = t (1 − y)(3 − y) − y`.
 
 This module proves, for any function `y` on `(0, ∞)` that satisfies this
-equation, takes values in `(0, 1)`, and starts below the barrier, that
+equation, is positive, and starts below the barrier, that
 `barrierP t (y t) > 0` for all `t > 0` (`barrierP_pos`), and that this is
 exactly the condition for `g` to be strictly decreasing
-(`g_strictAntiOn`).
+(`gFun_strictAntiOn`).
 
 ## Scope
 

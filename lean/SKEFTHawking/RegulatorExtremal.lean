@@ -25,8 +25,9 @@ gravitational coupling.
 
 The monotonicity hypothesis is an input. Whether it holds for a given matter
 dispersion is a property of that dispersion's densities and is not proved
-here. Weights outside `[0, 1]`, such as Pauli--Villars weights of mixed sign,
-are not covered.
+here. Weights outside `[0, 1]` are not covered. The class does contain weights
+with a power-law tail, such as the minimal two-mass Pauli--Villars weight
+`(1 − e^{−u})²`; for those the integrability hypotheses are the binding ones.
 -/
 
 namespace SKEFTHawking.RegulatorExtremal
