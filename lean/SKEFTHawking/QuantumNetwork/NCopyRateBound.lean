@@ -1,5 +1,6 @@
 import SKEFTHawking.QuantumNetwork.KroneckerPower
 import SKEFTHawking.QuantumNetwork.MaxEntNegativity
+import SKEFTHawking.QuantumNetwork.TraceNormCongruence
 
 /-!
 # Regularized n-copy distillation rate bound (Phase 6AK, Wave FU-6 brick 6b)
@@ -31,12 +32,8 @@ open scoped ComplexOrder Kronecker
 `e : ι ≃ κ` (the trace norm depends only on the singular charpoly, preserved by simultaneous
 row/column reindexing). Generalizes `traceNorm_submatrix_equiv` from `ι ≃ ι` to `ι ≃ κ`. -/
 theorem traceNorm_reindex_cross {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
-    (e : ι ≃ κ) (M : Matrix κ κ ℂ) : traceNorm (M.submatrix e e) = traceNorm M := by
-  rw [traceNorm_eq_sqrtRootSum, traceNorm_eq_sqrtRootSum, Matrix.conjTranspose_submatrix,
-    Matrix.submatrix_mul_equiv]
-  congr 1
-  rw [show (Mᴴ * M).submatrix (⇑e) (⇑e) = Matrix.reindex e.symm e.symm (Mᴴ * M) by
-        simp [Matrix.reindex_apply], Matrix.charpoly_reindex]
+    (e : ι ≃ κ) (M : Matrix κ κ ℂ) : traceNorm (M.submatrix e e) = traceNorm M :=
+  traceNorm_reindex_equiv e M
 
 variable {A B A' B' : Type*} [Fintype A] [DecidableEq A] [Fintype B] [DecidableEq B]
   [Fintype A'] [DecidableEq A'] [Fintype B'] [DecidableEq B']

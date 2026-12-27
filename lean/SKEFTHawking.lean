@@ -566,6 +566,8 @@ import SKEFTHawking.LDP.Contraction
 import SKEFTHawking.LDP.CramerLowerBound
 import SKEFTHawking.LDP.Varadhan
 import SKEFTHawking.LDP.LDPCompatibleSKEFT
+import SKEFTHawking.LDP.Principle
+import SKEFTHawking.LDP.FluctuationSymmetry
 import SKEFTHawking.HigherOrderSK
 import SKEFTHawking.AcousticMetric
 import SKEFTHawking.L3StationaryNozzle
@@ -1803,12 +1805,18 @@ import SKEFTHawking.DeSitterVacuumScale
 import SKEFTHawking.DeSitterHorizonEntropy
 import SKEFTHawking.AlcockPaczynskiBound
 import SKEFTHawking.ADWEffectivePotential
+import SKEFTHawking.ADWDoubledLogPotential
+import SKEFTHawking.VacuumMagnitudeRoutes
 import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.InducedPhotonSpeed
 import SKEFTHawking.PropagationCone
 import SKEFTHawking.InducedTensorSpeed
 import SKEFTHawking.RegulatorExtremal
 import SKEFTHawking.RegulatorShape
+import SKEFTHawking.ProperTimeExpansion
+import SKEFTHawking.InducedEntropyCompletion
+import SKEFTHawking.MatrixHeatTrace
+import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
@@ -3674,6 +3682,19 @@ import SKEFTHawking.FKLW.GenericSUdQuantitative
 -- Length of the compiled Fibonacci braid word: the generic SU(d) headline at d = 2 over the free
 -- group on the two braid generators.
 import SKEFTHawking.FKLW.FibonacciBraidWordLength
+-- Solovay-Kitaev recursion in the spectral norm with explicit constants, the same step constant in
+-- every dimension, and its trapped-ion SU(4), Clifford+CCZ SU(8) and Fibonacci instances.
+import SKEFTHawking.FKLW.UnitaryCommutatorBounds
+import SKEFTHawking.FKLW.BalancedCommutatorUniform
+import SKEFTHawking.FKLW.SolovayKitaevExplicit
+import SKEFTHawking.FKLW.SolovayKitaevExplicitDense
+import SKEFTHawking.FKLW.SolovayKitaevExplicitInstances
+import SKEFTHawking.FKLW.CliffordTRotationNet
+import SKEFTHawking.FKLW.CliffordTNumericBound
+import SKEFTHawking.FKLW.FibonacciRotationNet
+import SKEFTHawking.FKLW.FibonacciNetDiagonal
+import SKEFTHawking.FKLW.FibonacciNetMiddle
+import SKEFTHawking.FKLW.FibonacciNumericBound
 -- Phase 6y Track S (Session 52, 2026-05-27): UNCONDITIONAL `expIsud` at SU(d≥2).
 -- Composes Session 42's `expIsud_of_det_predicate` with Session 49's substantive
 -- `expIsud_det_eq_one_predicate_holds` — removes the det-hypothesis from
@@ -4184,6 +4205,13 @@ import SKEFTHawking.QuantumNetwork.ErrorBasisDiamondPair
 import SKEFTHawking.QuantumNetwork.PauliStringDiamond
 import SKEFTHawking.QuantumNetwork.AncillaNecessity
 import SKEFTHawking.QuantumNetwork.UnitaryDiamondExact
+import SKEFTHawking.QuantumNetwork.DiamondPureAttainment
+import SKEFTHawking.QuantumNetwork.DiamondKrausCount
+import SKEFTHawking.QuantumNetwork.TraceNormCongruence
+import SKEFTHawking.QuantumNetwork.DiamondRectangular
+import SKEFTHawking.QuantumNetwork.DiamondRectangularSDP
+import SKEFTHawking.QuantumNetwork.DiamondHermitianPreserving
+import SKEFTHawking.QuantumNetwork.DiamondSDPChannelHypothesis
 -- Phase 6AK Wave 6AK.6 (2026-06-03): SPAM bit-flip diamond distance + process fidelity.
 import SKEFTHawking.QuantumNetwork.SpamProcessFidelity
 -- Phase 6AK Wave 6AK.5 (2026-06-03): code-distance error-suppression / threshold theorem (abstract QEC).
@@ -4296,6 +4324,13 @@ import SKEFTHawking.FiniteStrategySchedule
 import SKEFTHawking.FiniteQubitPauliStrategy
 import SKEFTHawking.FiniteKMSCompression
 import SKEFTHawking.FiniteQubitPauliCompression
+import SKEFTHawking.FiniteStrategyAppended
+import SKEFTHawking.FiniteStrategyPreparation
+import SKEFTHawking.FiniteRelaxation
+import SKEFTHawking.FiniteKMSComparison
+import SKEFTHawking.FiniteHistoryMoments
+import SKEFTHawking.ResponseSequenceDimension
+import SKEFTHawking.FiniteProjectiveRepeat
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -4585,6 +4620,12 @@ import SKEFTHawking.MolecularElectronSpace
 import SKEFTHawking.KineticSobolevDomain
 import SKEFTHawking.MolecularSobolevDomain
 import SKEFTHawking.MolecularGroundState
+import SKEFTHawking.HardyInequality
+import SKEFTHawking.HydrogenFormLowerBound
+import SKEFTHawking.KatoRellichCore
+import SKEFTHawking.CoulombHardyBound
+import SKEFTHawking.HydrogenHamiltonian
+import SKEFTHawking.MolecularExplicitBound
 -- Phase 6CB (D11 materials series) — acoustic / phononic band theory
 import SKEFTHawking.AcousticBlochOperator
 import SKEFTHawking.PhononicBandGap
@@ -4665,8 +4706,8 @@ import SKEFTHawking.CharSurfaceNormalShadow
 import SKEFTHawking.CharSurfaceRealization
 
 -- Phase 5q.H · E2 — the GENERAL-M ASSEMBLY WIRE: connects the CharSurface tower's minimal geometric
--- leaves to SmoothSpinManifold4.topo (2∣σ/8, the impact-11 Rokhlin node hyp:rokhlin_sigma_mod_16).
--- topo_of_bounded_charSurface / rokhlin_of_bounded_charSurface discharge topo off the [FK] congruence
+-- leaves to EvenUnimodularFormWithTwoDvd.topo (2∣σ/8, the impact-11 Rokhlin node hyp:rokhlin_sigma_mod_16).
+-- topo_of_bounded_charSurface / rokhlin_of_bounded_charSurface restate topo as the [FK] congruence
 -- + the tower's finest leaves; gmrelation_stdQuadratic generalizes GM_rp4 to the whole ℤ/16 tower. (wt2-built.)
 import SKEFTHawking.CharSurfaceRokhlinAssembly
 
@@ -5688,6 +5729,9 @@ import SKEFTHawking.EvenUnimodularRanks
 import SKEFTHawking.A1ExtLowDegrees
 import SKEFTHawking.A1PeriodicResolution
 import SKEFTHawking.A1ExtAllDegrees
+import SKEFTHawking.SpinZ4Homotopy
+import SKEFTHawking.SpinZ4Resolution
+import SKEFTHawking.SpinZ4Ext
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
