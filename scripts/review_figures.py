@@ -766,24 +766,24 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         needs_experiments=False, expected_traces=0,
         expected_axes={}, physics_checks=[], color_keys=["sage", "amber"],
     ),
-    # Phase 5x Wave 5: SFDM cluster-merger money plot (two panels)
+    # Phase 5x Wave 5: SFDM cluster mergers
     FigureSpec(
-        name="fig_sfdm_velocity_threshold_step",
-        function="fig_sfdm_velocity_threshold_step",
-        caption="Paper 17 money plot (left) — DM-galaxy offset vs v_infall/c_s. SFDM step function at M=1 vs SIDM smooth rise vs CDM null. 5 canonical mergers overlaid.",
-        needs_experiments=False, expected_traces=4,
-        expected_axes={"xaxis": "mach", "yaxis": "offset"},
-        physics_checks=[], color_keys=["steel_blue", "amber", "dissipative"],
-    ),
-    FigureSpec(
-        name="fig_sfdm_stacked_kappa_profile",
-        function="fig_sfdm_stacked_kappa_profile",
-        caption="Paper 17 money plot (right) — stacked S/N vs N mergers for Euclid + Roman. 3σ and 5σ thresholds marked. First 3σ ~2028.",
-        needs_experiments=False, expected_traces=2,
-        expected_axes={"xaxis": "N", "yaxis": "snr"},
+        name="fig_sfdm_merger_compression",
+        function="fig_sfdm_merger_compression",
+        caption="Density excess behind a front in the Berezhiani-Khoury condensate: adiabatic with equal bodies, and the upper bound with a dense partner, for five merging clusters.",
+        needs_experiments=False, expected_traces=7,
+        expected_axes={"xaxis": "speed", "yaxis": "excess"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
-    # Phase 5x Wave 8/9: Paper 17 candidate-matrix and empirical-hook ranking
+    FigureSpec(
+        name="fig_sfdm_merger_count",
+        function="fig_sfdm_merger_count",
+        caption="Merging clusters needed for 3 sigma against the side of the compressed region, for Euclid and Roman, shape noise only.",
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "side", "yaxis": "clusters"},
+        physics_checks=[], color_keys=["steel_blue", "amber"],
+    ),
+    # Phase 5x Wave 8/9: Paper 17 candidate matrix
     FigureSpec(
         name="fig_phase5x_candidate_viability_matrix",
         function="fig_phase5x_candidate_viability_matrix",
@@ -791,14 +791,6 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         needs_experiments=False, expected_traces=1,
         expected_axes={"xaxis": "viability", "yaxis": "candidate"},
         physics_checks=[], color_keys=["steel_blue", "dissipative"],
-    ),
-    FigureSpec(
-        name="fig_phase5x_empirical_hook_ranking",
-        function="fig_phase5x_empirical_hook_ranking",
-        caption="Paper 17 §9 — Five empirical hooks ranked by Phase 5x detectability + timeline. Merger sonic boom top; direct nuclear recoil last (all candidates invisible). Lean: empirical_hook_ranking_strict.",
-        needs_experiments=False, expected_traces=1,
-        expected_axes={"xaxis": "priority", "yaxis": "hook"},
-        physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
     FigureSpec(
         name="fig_doublon_gate_spectrum",
@@ -2060,11 +2052,10 @@ def generate_figures() -> dict[str, Path]:
         fig_fk_spectrum,
         fig_fk_dimensional_ladder,
         # Phase 5x Wave 5: SFDM merger money plot
-        fig_sfdm_velocity_threshold_step,
-        fig_sfdm_stacked_kappa_profile,
+        fig_sfdm_merger_compression,
+        fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2264,10 +2255,9 @@ def generate_figures() -> dict[str, Path]:
         "fig_a1_resolution_structure": fig_a1_resolution_structure,
         "fig_fk_spectrum": fig_fk_spectrum,
         "fig_fk_dimensional_ladder": fig_fk_dimensional_ladder,
-        "fig_sfdm_velocity_threshold_step": fig_sfdm_velocity_threshold_step,
-        "fig_sfdm_stacked_kappa_profile": fig_sfdm_stacked_kappa_profile,
+        "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
+        "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
@@ -2456,11 +2446,10 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_fk_spectrum,
         fig_fk_dimensional_ladder,
         # Phase 5x Wave 5: SFDM merger money plot
-        fig_sfdm_velocity_threshold_step,
-        fig_sfdm_stacked_kappa_profile,
+        fig_sfdm_merger_compression,
+        fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2658,10 +2647,9 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_a1_resolution_structure": fig_a1_resolution_structure,
         "fig_fk_spectrum": fig_fk_spectrum,
         "fig_fk_dimensional_ladder": fig_fk_dimensional_ladder,
-        "fig_sfdm_velocity_threshold_step": fig_sfdm_velocity_threshold_step,
-        "fig_sfdm_stacked_kappa_profile": fig_sfdm_stacked_kappa_profile,
+        "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
+        "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,

@@ -21,9 +21,9 @@ Construction from [7,4,3] Hamming code (Hamming 1950):
     Z-type stabilizers = rows of H₃ as Z-strings
 
 Substrate-only: provides the StabilizerCode + MalignancyCounts data used by
-Wave 1b.2 Counting and Wave 1b.3 AGP/Threshold. The AGP-rigorous malignant-pair
-count A_CNOT for the Steane CNOT ex-Rec is to be pinned in Wave 1b.2 per
-gates G4/G5 (the DR caveats); a placeholder value is provided here.
+`Counting.lean` and `AGP/Threshold.lean`. The malignant-pair count
+`A_CNOT = 35,235` of the Steane CNOT ex-Rec is the source's value; the counts
+for the other rectangle types are placeholders.
 
 Primary sources:
   - Steane, *Phys. Rev. Lett.* 77, 793–797 (1996); arXiv:quant-ph/9602025.
@@ -135,40 +135,34 @@ theorem steaneCode_isSingleLogical : steaneCode.isSingleLogical := by
   show steaneCode.k = 1
   rfl
 
-/-! ## 5. Steane malignant-pair counts (Wave 1b.2 will refine to AGP-rigorous values)
+/-! ## 5. Steane malignant-pair counts
 
-For the AGP threshold theorem on Steane [[7,1,3]], the key constant is `A_CNOT`,
+For the recursion on Steane [[7,1,3]], the key constant is `A_CNOT`,
 the count of malignant pairs in the level-1 CNOT extended rectangle (ex-Rec).
 
-AGP 2006 (per Wave 1a.1 DR §1, gate G4 / G5) reports A_CNOT in the low hundreds
-range (the exact value depends on the precise ex-Rec definition and the
-location-counting convention; AGP §5 + Reichardt 2006 LNCS 4051 pp. 50–61 give
-two slightly different forms). The DR-locked-in commitment for Wave 1b is:
+AGP 2006 (arXiv:quant-ph/0504218v3, §8.3, after eq. 32) reports
+`A_CNOT = 35,235` for the 575-location CNOT ex-Rec. For the pair-only
+recursion,
 
-    ε₀ > 2.73 × 10⁻⁵    ⇔    A_CNOT < 1 / 2.73e-5 ≈ 36,632
+    1 / A_CNOT > 2.73 × 10⁻⁵    ⇔    A_CNOT ≤ 36,630
 
-Wave 1b.2 (Counting.lean) pins the exact rational `A_CNOT` value via `decide`
-on Steane CNOT ex-Rec location-pair enumeration (or, per DR R1, supplies a smaller
-`decide`-checkable witness if `decide` exceeds the 30s budget).
+The source's published bound is `1/A''` with `A'' ≈ 36,511`, after the cubic
+term and the ancilla-acceptance factor (`AGP/PublishedRecursion.lean`).
 
-For Wave 1b.1 substrate purposes, we provide a *conservative* upper-bound
-placeholder so the downstream AGP/Threshold proof is type-correct; Wave 1b.2
-swaps in the rigorous value.
+The count is an external input from the source's enumeration; it is not derived
+in this tree. `Counting.lean` carries the same value in `steaneMalignancyCounts`.
 -/
 
-/-- Placeholder Steane malignant-pair counts (refined to AGP-rigorous values in Wave 1b.2).
-
-The values here are *conservative upper bounds* sufficient for the threshold
-inequality `ε₀ = 1 / A_CNOT > 2.73 × 10⁻⁵`. They are replaced by the rigorous
-Steane CNOT ex-Rec enumeration in Wave 1b.2. -/
+/-- Steane malignant-pair counts: `A_CNOT = 35235` is the source's count; the
+values `18000` for the other three rectangle types are placeholders that are
+not taken from the source. -/
 def steaneMalignancyCountsPlaceholder : MalignancyCounts steaneCode where
-  A_CNOT := 35235   -- AGP-PDF-rigorous value (arXiv:quant-ph/0504218 §8.3 Eq. 36)
-  A_prep := 18000   -- conservative upper bound (PDF value pending Wave 1b.X pin)
+  A_CNOT := 35235   -- arXiv:quant-ph/0504218v3 §8.3, stated after eq. (32)
+  A_prep := 18000   -- placeholder, not from the source
   A_meas := 18000
   A_gate1 := 18000
 
-/-- Sanity check: the AGP-rigorous A_CNOT supports the DR-locked-in threshold
-    bound `ε₀ > 2.73e-5`. -/
+/-- The inverse pair count exceeds `2.73e-5` (the pair-only threshold). -/
 theorem steaneMalignancyCounts_placeholder_threshold :
     (1 : ℝ) / (steaneMalignancyCountsPlaceholder.A_CNOT : ℝ) > 2.73e-5 := by
   show (1 : ℝ) / (35235 : ℝ) > 2.73e-5
@@ -183,12 +177,11 @@ SteaneCode.lean: concrete Steane [[7,1,3]] StabilizerCode instance.
   - `steaneLogicalX`, `steaneLogicalZ`.
   - `steaneCode : StabilizerCode` (n=7, k=1, d=3).
   - `steaneCode_is_7_1_3`, `steaneCode_isDistanceThree`, `steaneCode_isSingleLogical`.
-  - `steaneMalignancyCountsPlaceholder` (conservative upper bound; Wave 1b.2 refines).
+  - `steaneMalignancyCountsPlaceholder` (source's `A_CNOT`; other counts placeholders).
   - `steaneMalignancyCounts_placeholder_threshold`: verifies the placeholder
-    yields `ε₀ > 2.73e-5` (DR-locked-in threshold).
+    yields `1 / A_CNOT > 2.73e-5` (pair-only threshold).
 
-Consumed by Wave 1b.2 Counting (replaces placeholder with AGP-rigorous A_CNOT
-via `decide`) and Wave 1b.3 AGP/Threshold (the main theorem).
+Consumed by `Counting.lean` and `AGP/Threshold.lean`.
 
 Zero sorry. Zero axioms.
 -/

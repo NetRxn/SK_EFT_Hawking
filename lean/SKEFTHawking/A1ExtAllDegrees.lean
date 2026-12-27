@@ -20,6 +20,10 @@ and `1` are the theorems of `A1ExtLowDegrees`. The generator count is `card_gens
 
 ## Scope
 
+In the basis `E` the opposite algebra `A1op` has the standard Milnor product (`E 1 * E 2 = E 3`, that
+is `Sq¹Sq² = Sq³`), because the matrix product of `A1sub` is the reverse one. So `A1op` is `A(1)` in the
+usual convention.
+
 Ungraded and additive only: the total dimension in each homological degree. No internal grading,
 no products, no naturality of the identifications. The dimensions agree with the known ring
 `F₂[h₀, h₁, a, b]/(h₀h₁, h₁³, h₁a, a² − h₀²b)`, which is neither constructed nor proved here.
@@ -376,9 +380,7 @@ theorem derived_ext_finrank_add_four (n : ℕ) :
   rw [h4, hm]
   omega
 
-/-- The degree-five value as a special case. It is the same value as
-`a1op_derived_ext_five_finrank` in `A1ExtFiveDerived`, which is stated for that module's own copy
-of the trivial module; the two statements are not compared here. -/
+/-- The degree-five value as a special case. -/
 theorem derived_ext_five_finrank :
     Module.finrank F2 (Ext trivialModule trivialModule 5) = 4 :=
   derived_ext_finrank 5

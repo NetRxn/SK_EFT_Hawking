@@ -38,13 +38,14 @@ namespace SKEFTHawking.FaultTolerance
 /-! ## 1. Extended rectangle (ex-Rec) location data
 
 An ex-Rec is characterized by the number of locations its circuit contains.
-For Steane [[7,1,3]] CNOT ex-Rec (encode + transversal CNOT + decode), this is
-in the low hundreds (AGP 2006 Table V / Reichardt 2006).
+For the Steane [[7,1,3]] CNOT ex-Rec this is 575: four error-correction gadgets
+of 142 locations each and the 7 transversal CNOT gates (AGP 2006 §8.3).
 -/
 
 /-- An extended rectangle's location count: the total number of locations
-    (each subject to independent failure with rate ε in the local-stochastic
-    model). -/
+    (each failing with probability at most ε; independently in the
+    independent stochastic model, and with every `r` locations failing jointly
+    with probability at most `ε^r` in the local stochastic model). -/
 structure ExRec where
   /-- Total location count. -/
   M : ℕ
@@ -96,13 +97,15 @@ end MalignantPairAttestation
 /-! ## 3. The level-recursion bound
 
 For an ex-Rec with `M` locations and `A` malignant pairs, the probability of
-ex-Rec failure under abstract local-stochastic noise at rate `ε` satisfies:
+ex-Rec failure at per-location rate `ε`, in the pair-only model, satisfies:
 
     P[ex-Rec fails] ≤ A · ε²   +   (higher-order terms in ε)
 
 The dominant `A · ε²` term comes from the pair-failure union bound:
 P[∃ malignant pair (i,j) with both i and j failing] ≤ A · ε². The
-higher-order terms are O(ε³) and absorbed for ε ≤ 1/A.
+higher-order terms are a cubic term `B · ε³` for triples; it is absorbed into
+`A' · ε²` for `ε ≤ 1/A'` with `A' ≥ A + B/A'`, which is larger than `A`
+(`AGP/PublishedRecursion.lean`).
 
 This is the AGP recursion at the abstract real-valued level; the formal
 probability-theoretic justification routes through `NoiseModel.jointFailureBound`.

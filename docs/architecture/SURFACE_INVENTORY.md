@@ -216,20 +216,20 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 0 |
-| `provenance.PARAMETER_PROVENANCE` | 214 |
+| `provenance.PARAMETER_PROVENANCE` | 211 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 688 |
+| `citations.CITATION_REGISTRY` | 698 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
 | bundle | tier | apexes | title |
 |---|---:|---:|---|
-| `F` | 0 | 31 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
+| `F` | 0 | 30 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 46 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 92 | Emergent gravity through BH thermodynamics |
 | `D4` | 1 | 62 | Topological quantum computation foundations |
-| `D5` | 1 | 74 | Dark sector under substrate constraints |
+| `D5` | 1 | 29 | Dark sector under substrate constraints |
 | `D6` | 1 | 23 | Formally Verified Fault-Tolerant Quantum Computation Substra |
 | `D7` | 1 | 17 | Classical Simulability and Quantum Advantage via Tensor Netw |
 | `D8` | 1 | 35 | Kernel-Verified Universal Quantum Gate Compilation — Alphabe |

@@ -21,168 +21,88 @@
 
 \begin{document}
 
-\title{Dark Sector under Substrate Constraints:\\
-Machine-Verified Bounds on Dark Matter and Dark Energy from the
-SK--EFT Hawking Program}
+\title{Dark Matter and Dark Energy in Emergent Gravity:\\
+Machine-Verified Constraints and Comparison with Data}
 
 \author{John Roehm}
 
 \date{\today}
 
 \begin{abstract}
-We assemble a unified, formally verified assessment of how the
-substrate-condensation program developed in the SK--EFT Hawking series
-constrains dark matter (DM) and dark energy (DE). Five existing
-deep-paper drafts and one Phase~6m three-track Lean closure are
-consolidated. The analysis yields five results:
-(i)~$\mathbb{Z}_{16}$ anomaly cancellation forces a hidden dark sector of
-index $+3 \bmod 16$. Three sterile neutrinos supply it, topological order
-alone does not, and with odd charges and fewer than five fermions they are the only
-solution if the symmetry is part of a gauged $U(1)$;
-(ii)~a tetrad-determinant equilibrium cancels the vacuum energy of empty
-Minkowski space and does not predict the observed dark-energy density,
-and the de~Sitter temperature $H/\pi$ is more than $10^{30}$ times
-smaller than the observed scale; (iii)~the Klinkhamer--Volovik
-oscillating vacuum expands like matter at its equilibrium chemical
-potential, in conflict with the observed acceleration, and is not fitted
-to DESI~DR2 here; (iv)~big-bang-nucleosynthesis
-(BBN) classification of Phase~5x DM candidates establishes
-$\mu \gtrsim \SI{}{\mega\electronvolt}$ at $T \approx \SI{1}{\mega\electronvolt}$
-as the necessary sufficiency condition for the fracton p-wave dipole
-superfluid phase to be viable; and (v)~the Berezhiani--Khoury (BK)
-fiducial superfluid-DM cluster-merger forecast predicts a
-sonic-boom convergence excess at $0.83\sigma$ (Euclid Bullet) and
-$1.04\sigma$ (Roman Bullet) at single-cluster, with a velocity-threshold
-step function at $M{=}1$ as an SFDM-unique smoking gun.
-
-The Phase~6m Lean closure adds three substantive new structural
-results. (a)~Track~A causal-set DE is fully NO-GO at R5 across all four
-candidates (Sorkin everpresent-$\Lambda$ M1 + M2; phenomenological BDG; causet
-d'Alembertian via 4D gradient instability), with three publishable structural
-caveats: the Gibbs--Duhem (GD) obstruction is inapplicable to causal-set DE
-across all four admissible sprinkling prescriptions; the Barrow numerical
-upper bound is prescription-dependent at the $\geq 40\%$ level; and the BDG
-$\sigma_\Lambda(V) = \alpha_{\rm BDG}/\sqrt{V}$ first-principles
-decomposition. (b)~Track~B entropic-gravity DE (8 candidates) yields the
-\emph{first complete-mechanism-family unanimous NO-GO closure within
-the SK-EFT Hawking project} (Phase~6m)
-via two structurally distinct routes: four candidates yield
-quantitative disfavour ledgers, of which two (Tsallis~HDE,
-Odintsov-D'Onofrio-Paul) reach Jeffreys-decisive at the
-Bayes-factor level ($|\!\log\mathcal{B}| \geq 5$); one (Verlinde~2017)
-is excluded at $>5\sigma$ by galaxy-cluster mass-density tests under
-nominal profile assumptions (Halenka-Miller, PRD 102, 084007 (2020);
-the exclusion weakens once profile systematics are included); and one
-(Barrow~HDE) reaches Burnham-Anderson moderate-disfavour at the
-information-criteria level (primary-source-verified
-$\Delta\!\text{AIC} = +4.7$ from Luciano-Paliathanasis-Saridakis 2026
-Table~II, below the conventional Bayes-factor decisive cutoff but in
-the ``considerably less support'' regime). The quantitative route is
-formalized in the Lean aggregators
-\texttt{both\_decisive\_bayes\_bounds\_exceed\_jeffreys\_decisive}
-(2 of 4, the Bayes-factor cohort) and
-\texttt{all\_quantitative\_bounds\_disfavoured} (4 of 4
-under mixed, per-candidate unit-coherent thresholds:
-$\sigma$ / $\log\mathcal{B}$ / $\Delta\!\text{AIC}$ /
-$\log\mathcal{B}$); the
-remaining four (Padmanabhan/CosMIn no-Lagrangian-scalar; Hossenfelder-Verlinde
-post-Yoon-Guha; Cadoni-Tuveri DEC via the GD theorem; HDE event-horizon
-wrong-sign $w_a$) are structurally NO-GO via mechanism-specific
-obstructions. The closure is robust under the $r_d$-anchoring rescue. (c)~Track~C Jacobson-thermodynamic GR is the
-highest-survival track at R5 with at least five CLEARED-R5 candidates;
-the M3 $f(R)$ Exp and ArcTanh variants are the strongest CLEARED-R5
-of any Phase~6m track per Plaza-Kraiselburd ($\Delta\!\text{AIC} \simeq
-\Delta\!\text{BIC} \gtrsim 20$); the Hu--Sawicki variant is NO-GO via the
-chameleon Solar-System bound at $b \approx 0.21 \gg 100\times$
-the bound; and a Phase~6e cross-bridge establishes the Sakharov
-4-criterion induced-gravity test, satisfied by Volovik--Jannes
-${}^3\!\text{He-A}$ and falsified by Finazzi--Liberati--Sindoni acoustic
-BEC. A unified 7-class GD taxonomy organises this bundle's
-$\bundleTheorems$ substantive theorems under a 3-tier applicability
-gradient.
-
-Honesty discipline: load-bearing claims separate \emph{derived}
-(Lean-formalized non-trivial mathematical content) from \emph{machine-checked
-classification (MCC)} (consistency-of-author-classification verification)
-from \emph{heuristic / empirical}; the explicit MCC label is used
-throughout. The bundle ships at $\bundleTheorems$ Lean theorems across
-$\bundleModules$ modules with zero active sorry and zero project-local
-axioms (the formerly-tracked gapped-interface statement is now the
-tracked Prop \texttt{TPFConjecture}).
-
+We compare dark-matter and dark-energy candidates of emergent gravity with
+published data, and prove the statements that decide each case in Lean~4.
+For dark matter, (i)~without right-handed neutrinos, $\mathbb{Z}_{16}$ anomaly
+cancellation forces a hidden sector of index $+3 \bmod 16$ if the $\mathbb{Z}_4$
+symmetry is exact. Three sterile neutrinos supply it, topological
+order alone does not, and with odd charges and fewer than five fermions they are
+the only solution if the symmetry is part of a gauged $U(1)$.
+(ii)~If a front forms in merging superfluid halos, the published equation of
+state gives a density excess of $58\%$ to $77\%$ for five mergers if the two bodies are
+equal.
+Momentum balance alone allows up to $202\%$ with a much denser partner.
+Between one and several hundred clusters are then needed for a $3\sigma$ lensing
+signal, because the number falls with the fourth power of the unknown size of the
+compressed region.
+For dark energy, (iii)~a tetrad-determinant equilibrium cancels the vacuum energy
+of empty Minkowski space and does not predict the observed density, and the
+de~Sitter temperature $H/\pi$ is more than $10^{30}$ times smaller than the
+observed scale. (iv)~The Klinkhamer--Volovik oscillating vacuum expands like
+matter at its equilibrium chemical potential, in conflict with the observed
+acceleration. (v)~Holographic dark energy on the future event horizon can cross
+$w=-1$ only from above to below, the opposite of the direction that the DESI~DR2
+fits prefer. $\Lambda$CDM is preferred over holographic and entropic dark energy
+in every published comparison that we collected, at a strength that depends on the
+horizon and the supernova sample. (vi)~Several $f(R)$ models fit distances that include
+DESI~DR2 better than $\Lambda$CDM, but at the fitted parameters they predict an extra force between
+masses that neither galaxies nor clusters can suppress. (vii)~Of $4.8$ million
+completed histories of a fluctuating causal-set $\Lambda$, seven fit the DESI~DR2
+distances as well as flat $\Lambda$CDM. (viii)~In superfluid ${}^3$He-A and in a
+dilute condensate, whose microscopic theory is known, the zero-point energy of the
+emergent fields does not give the cosmological term.
+Finally, (ix)~if fermions and bosons couple to different parts of the metric, as in
+vestigial gravity, bodies of different composition fall differently. We relate the
+size of the effect to the difference between the two potentials and show how satellite
+tests bound it.
 \end{abstract}
 
 \maketitle
 
-%% ─────────────────────────────────────────────────────────────────────
-%% Section structure: §1 intro; §2-§3 paper17; §4 paper29 BBN;
-%% §5 paper32 Strong-CP; §6 paper34 EP; §7 paper42b CC-channel;
-%% §8 Phase 6m Track A; §9 Track B (NEW publication-novelty closure);
-%% §10 Track C; §10.5 Barrow embedded subsection;
-%% §11 Sakharov criterion cross-bridge; §11.5 Sakharov embedded;
-%% §12 unified 7-class GD taxonomy; §13 discussion + outlook.
-%% ─────────────────────────────────────────────────────────────────────
-
 \section{Introduction}
 \label{sec:intro}
 
-Dark matter and dark energy remain the two most empirically well-established
-gaps in the Standard Model of particle physics and cosmology. The SK--EFT
-Hawking research program approaches both through the lens of an emergent
-substrate: gravity arises as a low-energy effective field theory of a
-condensed-matter--like substrate (ADW tetrad condensation, vestigial-gravity
-phase, fracton dipole superfluid, $\mathbb{Z}_{16}$ topological hidden
-sector), and the dark sector is whatever the substrate's other condensation
-channels produce. The program's earlier Phase~5x deep papers (here
-consolidated as \S\ref{sec:paper17}--\S\ref{sec:paper42b}) proposed five
-specific dark-sector candidates and computed their predictions, falsifiers,
-and cross-channel orthogonality matrices. The recent Phase~6m three-track
-research-and-Lean closure (\S\ref{sec:phase6m-track-a}--\S\ref{sec:phase6m-taxonomy})
-addresses the converse question: what does each major existing
-emergent-gravity dark-energy framework in the literature predict, and
-which of them survive a precision $r_d$-anchoring DESI~DR2 falsifier?
+Dark matter and dark energy are established by observation and have no accepted
+microscopic explanation. If gravity is the low-energy theory of a condensed
+medium, both could be properties of that medium. This idea has produced many
+candidates: composite tetrads, vestigial order, fracton superfluids, topological
+hidden sectors, and models in which the vacuum energy follows from
+thermodynamics, holography or spacetime discreteness.
 
-The bundle has three goals. First, to consolidate the program's
-formally-verified DM and DE constraints under a single submission-ready
-narrative. Second, to ship the Phase~6m three-track closure as the
-program's new substantive contribution: in particular, Track~B is the
-first complete-mechanism-family unanimous NO-GO closure on
-entropic-gravity DE, with all four explicitly-quantitative disfavour
-ledgers at moderate-or-greater disfavour on their native scales (two
-Bayes-factor Jeffreys-decisive; one nominal-assumptions $5\sigma$
-galaxy-cluster exclusion; one AIC-moderate) and all eight closures
-robust under $r_d$-anchoring rescue.
-Third, to surface the structural caveats: Track~A's GD-obstruction
-inapplicability across all admissible sprinkling prescriptions, the
-Barrow-bound prescription dependence, and the Sakharov 4-criterion
-induced-gravity test in the JTGR cross-bridge, each a publishable
-short-note opportunity \emph{embedded as a D5 subsection} per Pipeline
-Invariant~\#14 (no 14th+ bundle target spawned).
+We ask of each candidate what it predicts and whether present data allow it.
+Two kinds of answer recur. Some candidates have a structural property, which we
+prove, that disagrees with the trend in the data or with tests of gravity.
+Holographic dark energy crosses $w=-1$ in the direction opposite to the DESI fits
+(\S\ref{sec:phase6m-track-b}), and the $f(R)$ models that improve the fit to
+distances cannot screen the force they add (\S\ref{sec:phase6m-track-c}). For others
+the prediction depends on a number that no one has calculated. Examples are the
+coefficient of the topological vacuum density (\S\ref{sec:paper32}) and the size of
+the compressed region in a superfluid merger (\S\ref{subsec:sfdm-merger}). There we
+state which value would be needed.
 
-The bundle imports the canonical project counts via
-\texttt{counts.tex} ($\totaltheorems$ theorems / $\leanmodules$ modules
-/ zero active sorry / zero project-local axioms; the formerly-tracked
-\texttt{gapped\_interface\_axiom} from Phase~5s, unrelated to the dark
-sector, was retired into the tracked Prop \texttt{TPFConjecture} on
-2026-05-19) and the canonical formula
-registry via \texttt{src/core/formulas.py}. Each cited Lean theorem
-resolves to a built declaration; each cited bibitem resolves to a
-\texttt{CITATION\_REGISTRY} entry with primary-source cache. The
-$\substantivetheorems$ substantive count separates the load-bearing
-content from $\placeholdertheorems$ documentation-marker
-\emph{placeholder} theorems.
+Sections \ref{sec:paper17} to \ref{sec:paper42b} treat candidates that arise in
+emergent gravity itself. Sections \ref{sec:phase6m-track-a} to
+\ref{sec:phase6m-sakharov} treat proposals from the wider literature. The
+theorems named in the text are formal proofs in Lean~4 with its mathematics
+library~\cite{Lean4,Mathlib}. A theorem name is given wherever a statement rests on
+one. Statements that rest on a published fit or on an assumed value say so.
 
-\section{Dark-sector connections (paper~17)}
+\section{Hidden sectors, vacuum equilibrium and mergers}
 \label{sec:paper17}
 \label{sec:d5-paper17_dark_sector}
 
-This section consolidates the paper~17 dark-sector deep paper (Phase~5x).
-It establishes the four substantive DM and DE connections specific to
-the substrate substrate--condensation program, separates derived from
-machine-checked-classification (MCC) content per the honesty discipline,
-and discusses the open MCC$\to$Derived upgrade targets for Phase~6.
-The treatment here is condensed; the full version is the
-\texttt{papers/paper17\_dark\_sector/paper\_draft.tex} source.
+This section treats two dark-matter questions and one dark-energy question. Which
+hidden sectors does the $\mathbb{Z}_{16}$ anomaly allow? What would a superfluid leave
+behind in a cluster merger? Can the equilibrium of a tetrad condensate explain the
+observed vacuum density?
 
 \subsection{$\mathbb{Z}_{16}$ anomaly requires a hidden sector of index $3$}
 \label{subsec:z16}
@@ -237,7 +157,7 @@ pairs. We have not computed a mass, an abundance or a signal for either.
 
 The Akama--Diakonov--Wetterich (ADW)
 program~\cite{Diakonov2011,Vergeles2025} builds the metric from a
-composite tetrad. The deep paper studies it with a mean-field potential for
+composite tetrad. We study it with a mean-field potential for
 the tetrad magnitude $C$,
 \begin{equation}
  V=\frac{C^2}{2G}-\frac{N_f\Lambda^4}{32\pi^2}\left[z+\ln(1+z)
@@ -418,79 +338,98 @@ difference in standard errors.}
 \input{tables/distance_ratios.tex}
 \end{table}
 
-\subsection{Honesty boundary: Derived vs MCC vs Heuristic}
+\subsection{Five dark-matter candidates}
 \label{subsec:honesty}
 
-The bundle inherits the paper~17 honesty discipline. Each Lean-cited
-claim is one of three types:
+Table~\ref{tab:dark-matter-candidates} collects five candidates: the three hidden
+sectors above, a superfluid of fractons with conserved dipole
+moment~\cite{Pretko2017,Glodkowski2024}, and torsion loops that carry lepton number
+(FG). We compute the anomaly index. The torsion loops fail because an exactly traceless
+perfect fluid has $w=1/3$, whereas cold dark matter is not traceless
+(\texttt{fg\_cdm\_obstruction}). No calculation of ours decides whether the fracton
+superfluid is allowed. The extra radiation is discussed in \S\ref{sec:paper29}.
 
-\begin{itemize}
-\item \emph{Derived}: the Lean theorem's proof carries non-trivial
-  mathematical content (the conclusion does not reduce to the statement
-  by \texttt{rfl} or \texttt{decide} on hand-assigned constants).
-  Examples: distinct equation-of-state values for Phase~5x sectors
-  (CC3/CC4/CC4'); FG torsion CDM obstruction (\texttt{fg\_cdm\_obstruction}
-  from traceless $T^{\mu\nu}$).
-\item \emph{MCC (machine-checked classification)}: the proof verifies
-  internal consistency of an author-supplied lookup table or enum
-  assignment. Examples: $\log_{10}\sigma_{\rm DD}(\text{candidate})
-  \leq -50$ for all five Phase~5x candidates (caps hand-assigned per
-  deep-research bound); SFDM vs fracton cored-profile mechanisms
-  (taxonomy enum distinctness); empirical-hook ranking (priorities
-  hand-assigned).
-\item \emph{Heuristic / Empirical}: physically motivated but
-  non-rigorous (Heuristic) or measurement-driven (Empirical).
-\end{itemize}
+\begin{table}[t]
+\caption{Five dark-matter candidates. The index must be $3$ to cancel the
+$\mathbb{Z}_{16}$ anomaly. $\Delta N_{\rm eff}$ is the extra radiation at nucleosynthesis if
+the candidate reaches the neutrino temperature. The zeros and the value for the torsion
+loops are assumptions.}
+\label{tab:dark-matter-candidates}
+\input{tables/dark_matter_candidates.tex}
+\end{table}
 
-The MCC label flags content where Lean machine-verifies the
-\emph{consistency} of the classification asserted in prose, but does
-not independently re-derive the underlying physics bound. Each MCC
-content item is sourced individually to its deep-research memo. Upgrading
-MCC entries to Derived is a Phase~6 target.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_phase5x_candidate_viability_matrix.png}
-\caption{\label{fig:phase5x_viability_matrix}
-Viability of five dark-matter candidates: two pass the basic
-filters. T-0 and C-1 do not cancel the $\mathbb{Z}_{16}$ anomaly, and
-FG torsion has the wrong equation of state (encoded as
-\texttt{phase5x\_candidates\_viability\_matrix} in
-\texttt{DarkSectorSynthesis.lean}; the three anomaly verdicts are computed
-from the index, and the FG and fracton flags are hand-assigned).}
-\end{figure}
-
-\subsection{SFDM cluster-merger forecast (Money Plot)}
+\subsection{Superfluid dark matter in merging clusters}
 \label{subsec:sfdm-merger}
 
-The BK-fiducial superfluid DM gives a sub-cluster sound speed
-$c_s^{\rm subcl.} = \sqrt{2\mu/m} = \SI{1525}{\kilo\meter\per\second}$
-at galaxy-cluster scale, with five canonical radio-relic mergers
-(Bullet 1.77, Pandora 2.23, A520 1.51, El Gordo 1.64, MACS J0025 1.31)
-all in the supersonic regime. A Rankine--Hugoniot analysis in the SFDM
-effective adiabatic index $\gamma=2$ regime gives
-$\delta\rho/\rho_0 = 3M^2/(M^2+2)$, monotonic in $M$
-(\texttt{delta\_rho\_monotone\_in\_mach\_sfdm}); for $M \in [1.31, 2.23]$
-the jump ranges $40\%$--$65\%$, weighted by sub-cluster condensate
-fraction $f_c = 0.59$ to a corrected $\sim 30\%$ in the condensate density
-seen by weak lensing. Single-cluster SNR forecasts at Bullet geometry
-($D_L = 830\,\text{Mpc}$, $\Delta r = 400\,\text{kpc}$)
-yield $\text{SNR}^{\text{Euclid}}_{\rm Bullet} = 0.83$ and
-$\text{SNR}^{\text{Roman}}_{\rm Bullet} = 1.04$; stacked
-$N \gtrsim 30$ radio-relic mergers reach the $3$--$5\sigma$ detection
-threshold, with the velocity-threshold step function at $M{=}1$ as the
-SFDM-unique smoking gun (\texttt{sfdm\_offset\_step\_function} in
-\texttt{SFDMMergerForecast.lean}).
+A compressed layer of superfluid between two merging clusters could be seen by
+weak lensing if it is about $400$~kpc in size, and would need tens to hundreds of clusters if
+it is $100$~kpc. No calculation yet gives the size, or shows that such a layer
+forms.
+
+In the model of Berezhiani and Khoury~\cite{Berezhiani2015} the pressure of the
+condensate grows as $P\propto\rho^3$. This follows from its pressure at given chemical
+potential $\mu$, as does the sound speed $c_s^2=2\mu/m$
+(\texttt{condensate\_equation\_of\_state}, \texttt{condensate\_sound\_speed\_sq}). A
+sub-cluster of $10^{14}M_\odot$ has $c_s\simeq1400$~km/s. For the Bullet Cluster we use
+the infall speed of $2700$~km/s that these authors quote. For El~Gordo, Abell~2744,
+Abell~520 and MACS~J0025 we assume $2500$, $3400$, $2300$ and $2000$~km/s. All exceed that
+sound speed. None exceeds the $3500$~km/s that the authors give for the main cluster of the
+Bullet system (\texttt{merger\_regime\_depends\_on\_halo}). They assume there that a
+significant fraction of its mass is condensed. Their estimate for free particles leaves no
+condensate at that mass for the particle mass that we use, so the main cluster may have
+none.
+
+\paragraph{Does a front form?} The sources give reasons for doubt. Below the sound
+speed the superfluid cores should pass through each other with little dissipation,
+which the authors expect for the Bullet Cluster~\cite{Berezhiani2015}. Far above it,
+the collision reduces to the scattering of single particles~\cite{BK2025}. The five
+mergers lie between these limits, at $1.4$ to $2.4$ times the sound speed of the
+sub-cluster. The rest of this section assumes that a steady plane front forms.
+
+\paragraph{Compression.} Let the front set the condensate into motion at speed
+$w$. For the adiabatic ratio of index $3$, mass, momentum and energy conservation
+give the density excess
+\begin{equation}
+ \frac{\delta\rho}{\rho}=\frac{w}{\sqrt{w^2+c_s^2}}
+ \label{eq:d5-front-excess}
+\end{equation}
+(\texttt{excess\_of\_driven\_speed}). Two equal bodies stop each other, so $w$ is half the
+infall speed, and the excess lies between $58\%$ and $77\%$ for the five mergers. The
+adiabatic ratio assumes that the heated fluid keeps the index of the cold one.
+Without that assumption, mass and momentum balance bound the density ratio $r$ by
+$(r^3-1)(r-1)\le3(w/c_s)^2r$, if the pressure behind the front is at least that of the
+cold fluid (\texttt{compression\_bound\_driven}). A partner so dense that $w$ equals the
+infall speed then allows an excess of up to $128\%$ to $202\%$.
+
+\paragraph{Lensing signal.} Table~\ref{tab:merger-clusters} and
+Fig.~\ref{fig:sfdm-merger-count} give the number of clusters needed for $3\sigma$. The
+estimate takes a condensate fraction of $0.59$, a density of
+$10^{-25}\,\text{g\,cm}^{-3}$ and source galaxies at redshift one. It includes only
+the noise from galaxy shapes. Projection, the lensing of the two halos and the
+search over positions would raise the numbers, so each is a lower limit for its
+shape at the assumed density, condensate fraction and source redshift. The signal-to-noise of a cube grows with the square of its side
+(\texttt{lensing\_snr\_scales}), so the number of clusters falls with the fourth
+power.
+
+A simulation of two colliding condensates with $P\propto\rho^3$ would settle both
+open points. It would show whether a front forms at these speeds, and how thick the
+compressed layer is. The proofs are in \texttt{SFDMMergerForecast.lean}.
+
+\begin{table}[t]
+\caption{Merging clusters needed for a $3\sigma$ lensing signal of the compressed
+region, if a front forms. The layer is $100$~kpc thick and $400$~kpc wide. Each range
+runs from the upper to the lower end of the compression.}
+\label{tab:merger-clusters}
+\input{tables/merger_clusters.tex}
+\end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_sfdm_velocity_threshold_step.png}
-\caption{\label{fig:sfdm-money-plot-left}
-Money plot (left): DM--galaxy offset vs $M = v_{\rm infall}/c_s$ for
-SFDM (step function at $M{=}1$, the defining signature), SIDM (smooth
-monotonic rise at $\sigma/m = \SI{1}{\centi\meter\squared\per\gram}$),
-and CDM (null). Five canonical mergers plotted as diamonds. Lean:
-\texttt{sfdm\_offset\_step\_function}. Lifted from paper17.}
+\includegraphics[width=\columnwidth]{figures/fig_sfdm_merger_count.png}
+\caption{\label{fig:sfdm-merger-count}
+Merging clusters needed for a $3\sigma$ lensing signal, against the side of a cube of
+compressed condensate. Each band covers the range of compressions in the text:
+Euclid Wide (solid) and the Roman high-latitude survey (dashed).}
 \end{figure}
 
 \begin{figure}[t]
@@ -507,116 +446,50 @@ $C_0\simeq0.63\,\Lambda$.}
 %% ─── End lift from paper17_dark_sector ───
 
 
-\section{BBN classification of Phase~5x DM candidates (paper~29)}
+\section{Extra radiation at nucleosynthesis}
 \label{sec:paper29}
 \label{sec:d5-paper29_bbn_unified}
 
-This section consolidates the paper~29 BBN-classification deep paper
-(Phase~6b W1). The framework classifies the five Phase~5x emergent-gravity
-DM candidates by their consistency with Big Bang Nucleosynthesis (BBN)
-and Planck~2020 cosmological constraints, ships in
-\texttt{BBN.lean} with $\bbnThms$ substantive theorems / 0 sorry /
-0 new axioms, and exposes a single $N_{\rm eff}$-mediated failure
-channel as the universal BBN falsifier across the candidate roster.
-
-\subsection{Three pass for assumed inputs; two fail if they thermalize}
-\label{subsec:bbn-tally}
-
-The 5-candidate $\mathcal{O}\!\left(\Delta N_{\rm eff}\right)$ tally is:
+Light hidden particles add to the radiation density when the light elements form.
+The Planck data with galaxy distances give $N_{\rm eff}=2.99^{+0.34}_{-0.33}$ at
+$95\%$~\cite{Planck2018}, which leaves room for at most $\Delta N_{\rm eff}\simeq0.28$
+above the standard value of $3.046$. Two of the five candidates of
+Table~\ref{tab:dark-matter-candidates} exceed this if they reach the temperature of the
+neutrinos. The other three pass for values that we assume.
 
 \begin{itemize}
-\item \emph{Pass for the assumed value $\Delta N_{\rm eff}=0$} (3 candidates):
-  the $\mathbb{Z}_{16}$Topological T-0 $K$-gauge TQFT (no particle
-  content); the $\mathbb{Z}_{16}$Mixed
-  C-1 dark-SU(3) confined-glueball mechanism (relic glueball assumed above the
-  BBN scale); and the FractonPWave dipole-conservation
-  mechanism (subdiffusion suppresses interaction rate below the BBN
-  thermalization threshold).
-\item \emph{Fail conditional on thermalization at $T_{\rm BBN} \approx
-  \SI{1}{\mega\electronvolt}$} (2 candidates):
-  \begin{itemize}
-  \item the $\mathbb{Z}_{16}$Singlet S-0 candidate (three sterile Weyl
-    fermions) gives $\Delta N_{\rm eff} = 3.0$ if fully thermalized,
-    violating the Planck~$2\sigma$ slack $\Delta N_{\rm eff} \leq 0.34$
-    by a factor $2.66 / 0.34 \approx 7.8$;
-  \item the FGTorsion candidate gives $\Delta N_{\rm eff} \geq 1.0$ as
-    radiation-thermalized FG e-loops.
-  \end{itemize}
+\item \emph{Three sterile neutrinos} (S-0). Each massless Weyl fermion at the neutrino
+  temperature adds one unit, so $\Delta N_{\rm eff}=3$. They are allowed only if they
+  decoupled early or never reached equilibrium.
+\item \emph{Torsion loops} (FG) are assumed to add one unit if they are thermal. A
+  single real scalar at the neutrino temperature would already add $4/7\simeq0.57$.
+\item \emph{Topological order} (T-0) has no particles, \emph{the eight-fermion set} (C-1)
+  is assumed to be confined above this temperature, and \emph{the fracton superfluid} is
+  assumed not to thermalize because its charges move only by subdiffusion. We set
+  $\Delta N_{\rm eff}=0$ for all three.
 \end{itemize}
 
-Both violators fail through the same $N_{\rm eff}$-mediated channel:
-not via abundance perturbations of the light-element ratios
-$D/H$, $Y_p$, or ${}^7\!\text{Li}$, and not via late-decay
-photodissociation of helium-4. The verdict is universal in the
-$\Delta N_{\rm eff}$ axis: BBN is sensitive only to extra
-relativistic species at $T \sim \SI{}{\mega\electronvolt}$, and the
-two violators differ from the three passers exactly on that axis.
-
-\subsection{Tracked-hypothesis structure}
-\label{subsec:bbn-hypothesis}
-
-The thermalization step is encoded as a tracked Lean hypothesis
-$H_{\rm S0\text{-}thermalized}$ / $H_{\rm FG\text{-}thermalized}$
-(decoupled per candidate) per the project's Phase~6 hypothesis-bundle
-discipline. The two violators are NO-GO under thermalization and
-PARTIAL-VIABLE if the thermalization hypothesis is falsified in some
-mechanism-specific manner (e.g., the FG e-loops decoupling above
-$\SI{1}{\mega\electronvolt}$ via a substrate-level kinetic-blocking
-mechanism). The Lean theorem
-\texttt{bbn\_violators\_share\_n\_eff\_failure\_mode} establishes the
-universal $N_{\rm eff}$-channel mode-of-failure across the violator
-subset under default thermalization; the corresponding
-\texttt{at\_least\_three\_phase5x\_candidates\_bbn\_conformant} closes the
-count of three candidates with the assigned direct-detection bound
-$\sigma_{\rm DD} \leq 10^{-50}\,\text{cm}^2$. T-0 and C-1 do not cancel the
-$\mathbb{Z}_{16}$ anomaly (\S\ref{subsec:z16}), so their entries do not
-describe allowed hidden sectors. The five- and seven-fermion sectors of
-\S\ref{subsec:z16} are not classified here. Each massless Weyl fermion at the
-neutrino temperature adds one unit to $N_{\rm eff}$, so a thermalized sector
-with three of them fails for the same reason as S-0.
-
-\subsection{Cross-bridge to the SFDM cluster-merger forecast}
-\label{subsec:bbn-sfdm-cross-bridge}
-
-The BBN-safety condition for the fracton p-wave provides the calibration
-handle for the $\mu_{\rm condensate} \gtrsim \SI{}{\mega\electronvolt}$
-constraint that anchors the §\ref{subsec:sfdm-merger} cluster-merger
-forecast. The two conditions are independent (BBN constrains the
-early-time relativistic-species count; the cluster-merger forecast
-constrains the late-time gravitational signature), but they are
-mutually consistent in the BK-fiducial parameter window. The framework
-is the program's \emph{expected-falsifier}: it disqualifies $\geq 1$
-Phase~5x DM candidate upon discharge of the thermalization tracked
-hypothesis, in line with the program's Phase~6 falsifier-driven discipline.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_bbn_conformance_matrix.png}
-\caption{\label{fig:bbn-conformance}
-BBN conformance matrix for the five Phase~5x DM candidates against
-Planck~$2\sigma$ slack $\Delta N_{\rm eff} \leq 0.34$: T-0, C-1, and
-FractonPWave pass for the assumed value $\Delta N_{\rm eff}=0$; S-0 (sterile) gives $\Delta N_{\rm
-eff} = 3.0$ (factor $\sim 7.8\times$ excess) and FGTorsion gives
-$\Delta N_{\rm eff} \geq 1.0$ as radiation-thermalized e-loops, both
-conditional on thermalization at $T_{\rm BBN} \approx
-\SI{1}{\mega\electronvolt}$. Lifted from paper29.}
-\end{figure}
+Whether S-0 or the torsion loops become thermal is a hypothesis in the theorems of
+\texttt{BBN.lean}, which cover the radiation density only
+(\texttt{bbn\_violators\_share\_n\_eff\_failure\_mode}). They do not treat the
+abundances of deuterium, helium and lithium or late decays. T-0 and C-1 do not cancel
+the $\mathbb{Z}_{16}$ anomaly (\S\ref{subsec:z16}), so their entries do not describe
+allowed hidden sectors. The five- and seven-fermion sectors of \S\ref{subsec:z16} contain
+at least three fermions that stay massless while the symmetry holds, and they meet the
+same limit as S-0 if those are thermal.
 
 %% ─── End lift from paper29_bbn_unified ───
 
 
-\section{Strong-CP and topological dark energy (paper~32)}
+\section{Topological vacuum energy of QCD}
 \label{sec:paper32}
 \label{sec:d5-paper32_strong_cp_de}
 
-This section consolidates paper~32 into D5. It formalises two quantities
-that depend on the topological vacuum of QCD. One is the vacuum angle,
-which the neutron electric dipole moment bounds to
-$|\theta|\lesssim10^{-9}$ (Pendlebury~2015). The other is the vacuum
-density $c_H\Lambda_{\rm QCD}^3H$ proposed by Van Waerbeke and
-Zhitnitsky~\cite{VanWaerbeke2025}. The module
-\texttt{StrongCPTopologicalDE.lean} contains the theorems
-(macro $\strongCpDeThms{}$).
+The topological vacuum of QCD could supply the dark energy only if its coefficient has
+a definite small value, which a calculation can test. Van~Waerbeke and
+Zhitnitsky~\cite{VanWaerbeke2025} propose the vacuum density
+$c_H\Lambda_{\rm QCD}^3H$. We derive the coefficient that the observed density requires.
+The proofs are in \texttt{StrongCPTopologicalDE.lean}.
 
 \subsection{Topological vacuum energy and its coefficient}
 \label{subsec:zhitnitsky}
@@ -629,63 +502,28 @@ equation has one solution with $H\neq0$
  \frac{\Lambda_{\rm QCD}^6}{M_P^2}.
  \label{eq:d5-topological-density}
 \end{equation}
-This is Eq.~(7) of Ref.~\cite{VanWaerbeke2025} (Eq.~(2) in arXiv versions 1 to 3). The authors expect the
+This is the de~Sitter density of Ref.~\cite{VanWaerbeke2025}. The authors expect the
 coefficient $c_H$ to contain a factor of about
 $m_q/\Lambda_{\rm QCD}\approx0.05$ and do not compute it. The QCD scale
 alone therefore does not predict the density.
 
 The Planck~2018 fit~\cite{Planck2018} gives an observed density of
-$2.55\times10^{-11}\,\text{eV}^4$. At $\Lambda_{\rm QCD}=0.1$~GeV the bare
+$(2.25\,\text{meV})^4$. At $\Lambda_{\rm QCD}=0.1$~GeV the bare
 scale $\Lambda_{\rm QCD}^6/M_P^2$ is between $260$ and $270$ times this
 value (\texttt{zhitnitskyDE\_ratio\_observed}). With $c_H=0.05$ the
 density is between five and six times the observed one
-(\texttt{topologicalDE\_at\_quark\_mass\_suppression}). Agreement requires
-$0.021<c_H<0.022$ (\texttt{coefficient\_of\_observed}), which is a target
-for a calculation of $c_H$ (Fig.~\ref{fig:zhitnitsky-lambda-qcd-scan}).
+(\texttt{topologicalDE\_at\_quark\_mass\_suppression}). If the observed density is the
+de~Sitter value, agreement requires $0.021<c_H<0.022$
+(\texttt{coefficient\_of\_observed}). If instead $c_H\Lambda_{\rm QCD}^3H$ is evaluated with
+today's expansion rate, which matter also drives, it requires $c_H\simeq0.018$. Both
+values scale as $\Lambda_{\rm QCD}^{-3}$. They are the target for a calculation of $c_H$
+(Fig.~\ref{fig:zhitnitsky-lambda-qcd-scan}).
 
-\subsection{$\theta$-vacuum invariant + naturally-$\mathcal{O}(1)$ violation}
-\label{subsec:theta-vacuum-load-bearing-invariant}
-
-The $\theta$-vacuum is encoded as a Lean structure carrying the
-experimental neutron-EDM constraint as a load-bearing invariant. A
-naturally-$\mathcal{O}(1)$ value $\theta = 1$ violates this invariant
-by nine orders of magnitude relative to the
-$|\theta| \lesssim 10^{-9}$ bound. The Lean module
-\texttt{ThetaVacuumFiniteT.lean} adds the finite-temperature behaviour
-(cosine-based free energy global minimum at $\theta = 0$ via
-\texttt{Real.cos\_le\_one}; $\pi^2 / 3$ misalignment correction;
-SN1987A axion bound below the Planck-DM cosmological window).
-
-\subsection{Adding a $q$-theory contribution to the topological estimate}
-\label{subsec:combined-mechanism-falsifier}
-
-The Zhitnitsky topological estimate and a $q$-theory vacuum energy are
-separate candidate contributions to $\rho_{\rm DE}$. At
-$\Lambda_{\rm QCD}=0.1$~GeV the bare topological scale is already above
-the observed value (Sec.~\ref{subsec:zhitnitsky}). Any positive
-contribution that adds to it without cancellation makes the excess larger. The Lean theorem
-\texttt{combined\_zhitnitsky\_qtheory\_exceeds\_observation} proves this
-additive step for a positive $q$-theory term. Its threshold, in the
-predicate \texttt{H\_BothActiveGivesInconsistency}, is the bare scale
-itself and not the observed density. The theorem does not
-determine the size of the $q$-theory term.
-
-\subsection{Substrate-silent on $\bar\theta$ (cross-bridge to paper~43)}
-\label{subsec:substrate-silent-thetabar}
-
-The paper-43 anomaly cross-bridge
-(\texttt{Z16AnomalyForcesThetaBar.lean}) carries the
-\emph{substrate-silent} verdict on $\bar\theta$: the substrate program's
-$\mathbb{Z}_{16}$ machinery does not fix $\bar\theta$ via
-channel--flavour orthogonality. Strong-CP is therefore isolated as the
-unique remaining BSM hierarchy that the program's $\mathbb{Z}_{16}$
-content cannot constrain; the Branch~$\gamma$ falsifier requires the
-CDVW + Abel-2020 PSI neutron-EDM bound (sensitivity factor
-${\sim}10^{11}$ above $\bar\theta < 10^{-9}$). The substantive D5
-implication: the substrate program admits Zhitnitsky topological-DE as
-a CC-channel mechanism that does \emph{not} require fine-tuning of
-$\bar\theta$. Its density depends on $\Lambda_{\rm QCD}$, $M_P$ and the
-coefficient $c_H$.
+The vacuum angle $\bar\theta$ of QCD is a separate quantity. It does not enter
+Eq.~\eqref{eq:d5-topological-density}, so the proposal needs no adjustment of it. The limit on
+the electric dipole moment of the neutron~\cite{Pendlebury2015} requires it to be very small. The $\mathbb{Z}_{16}$ index of
+\S\ref{subsec:z16} depends only on the charges of the fermions, so cancelling the anomaly
+does not explain why $\bar\theta$ is small.
 
 \begin{figure}[t]
 \centering
@@ -701,828 +539,514 @@ $\Lambda_{\rm QCD}=100$~MeV.}
 %% ─── End lift from paper32_strong_cp_de ───
 
 
-\section{Equivalence-principle classification (paper~34)}
+\section{Equivalence principle in vestigial gravity}
 \label{sec:paper34}
 \label{sec:d5-paper34_equivalence_principle}
 
-This section consolidates the paper~34 EP-classification deep paper
-(Phase~6c W3). The framework classifies six distinct emergent-gravity
-mechanisms by their EP-violation level, encodes the classification as
-decidable predicates in Lean~4~\cite{Lean4,Mathlib} (\texttt{EquivalencePrinciple.lean}),
-and proves the structural
-consequence that EP violation in this substrate is
-\emph{vestigial-only}: any positive EP-violation result implies vestigial
-physics, and any null result at sub-$10^{-19}$ precision excludes
-vestigial gravity.
+If fermions and bosons couple to different parts of the metric, bodies of different
+composition fall differently. Satellite tests then require the potentials that the
+two kinds feel to agree to about one part in $10^{11}$, for an illustrative
+difference in composition. The size of the disagreement in vestigial gravity has not
+been calculated.
 
-\subsection{Two violators (vestigial only); four satisfy WEP/EEP/SEP}
+\subsection{Free fall of composite bodies}
 \label{subsec:ep-tally}
 
-The 6-mechanism tally:
+With a fluctuating tetrad $\hat E$, the metric is the sum of two
+parts~\cite{Volovik2024Vestigial},
+\begin{equation}
+ g_{\mu\nu}=\eta_{ab}\,e^a_\mu e^b_\nu+\tilde g_{\mu\nu},
+ \label{eq:d5-vestigial-metric}
+\end{equation}
+where $e=\langle\hat E\rangle$ is the mean tetrad and $\tilde g$ comes from the
+correlations of $\hat E$. Fermions couple to the first part and bosons to the sum. The
+source concludes that the equivalence principle can be violated, and gives no size.
 
-\begin{itemize}
-\item \emph{Violate WEP} (and hence all three EP levels):
-  \begin{itemize}
-  \item \emph{Vestigial differential coupling}: metric and tetrad
-    fields acquire different vacuum expectation values, so bosons and
-    fermions couple to gravity through different effective geometries.
-    Predicts $\eta = 1$ (maximal); already excluded by MICROSCOPE
-    (Touboul~et~al.~2017, $\eta < 10^{-15}$ for Ti/Pt).
-  \item \emph{Vestigial relics}: residual $\eta \sim 10^{-18}$ from
-    defect remnants in a full-tetrad phase. Sub-MICROSCOPE; at the
-    projected design sensitivity for STEP-class satellite missions
-    ($\eta_{\rm STEP} \sim 10^{-18}$).
-  \end{itemize}
-\item \emph{Satisfy WEP / EEP / SEP} (4 mechanisms):
-  Einstein--Cartan torsion-trace coupling, fracton subdiffusion
-  (Pretko~2017)~\cite{Pretko2017,Glodkowski2024}, Berezhiani--Khoury~\cite{Berezhiani2015,BK2025} Thomas--Fermi superfluid DM
-  (Berezhiani \& Khoury~2015), and hidden-sector $\mathbb{Z}_{16}$
-  singlets. Each carries \texttt{violationLevel = none} in the
-  Lean classification matrix.
-\end{itemize}
+We parametrize the effect in a weak static field. Each kind responds to the potential
+of its own metric, relative to the background of that metric. Let the potential of the
+fermions be $(1-\delta)$ times that of the bosons. If the tetrad part is a constant
+multiple of the full metric, then $\delta=0$ however large $\tilde g$ is
+(\texttt{share\_of\_proportional}). Let $s$ be the relative change of the rest energy of a
+body per unit potential of the fermions. It is the fraction of the energy that is in
+fermions, up to factors of order one from internal stresses. The body falls with
+acceleration $g\,(1-\delta s)$, and two bodies have the E\"otv\"os ratio
+\begin{equation}
+ \eta=\frac{2(a_1-a_2)}{a_1+a_2}
+     =\frac{2\delta\,(s_2-s_1)}{2-\delta\,(s_1+s_2)}
+ \label{eq:d5-eotvos}
+\end{equation}
+(\texttt{eotvos\_acceleration}). If fermions did not respond to the field at all, then
+$\delta=1$, and a body of bosons and a body of fermions would have $\eta=2$, the largest
+value for two non-negative accelerations (\texttt{eotvos\_of\_no\_fermion\_response},
+\texttt{eotvos\_le\_two}). The vestigial phase itself has $e=0$. Fermions then have no
+metric to fall in, and the equation does not apply.
 
-The Lean theorem
-\texttt{vestigial\_phase\_eta\_violates\_microscope\_bound} is the
-quantitative falsifier for vestigial differential coupling
-(\texttt{norm\_num} on the comparison of the predicted $\eta = 1$
-against the MICROSCOPE bound $10^{-15}$). The substantive numerical
-falsifier is $1.0 > 10^{-15}$, factor $\sim 10^{15}$ excess.
-
-\subsection{Vestigial-only structural conclusion}
+\subsection{Bound from satellite tests}
 \label{subsec:ep-vestigial-only}
 
-The structural conclusion is the substrate program's EP verdict: of all
-six mechanisms relevant to the ADW emergent-gravity program, only the
-vestigial-gravity phase produces a measurable $\eta$-violation at any
-of the experimental sensitivity floors (MICROSCOPE, STEP, GG, sub-$10^{-19}$
-proposed missions). The vestigial-relic prediction at $\eta \sim 10^{-18}$
-is at STEP design sensitivity; vestigial differential coupling at
-$\eta = 1$ is already excluded.
+For $\delta\ge0$, Eq.~\eqref{eq:d5-eotvos} gives $|\eta|\ge\delta\,|s_1-s_2|$
+(\texttt{le\_abs\_eotvos}). The MICROSCOPE satellite compared titanium and platinum
+alloys and found $\eta=[-1.5\pm2.3\pm1.5]\times10^{-15}$, with the statistical and the
+systematic error~\cite{Touboul2022}. We use $|\eta|\le10^{-14}$, so that
+$\delta\le10^{-14}/|s_1-s_2|$ (\texttt{share\_le}).
 
-This is a positive structural result rather than a negative one: it
-establishes that the EP channel is a discriminator between the
-substrate program's vestigial-gravity content and the rest of its
-mechanism family, in contrast to the BBN channel
-(§\ref{sec:paper29}, where 2/5 candidates fail and 3/5 pass) and
-the direct-detection channel (§\ref{subsec:honesty}, where all 5
-Phase~5x DM candidates collectively pass at $\sigma_{\rm DD} \leq
-10^{-50}\,\text{cm}^2$). The Phase~5y orthogonality machinery
-applied at the EP-channel layer establishes that the
-vestigial-relic prediction is in a substrate channel distinct from the
-WEP-conformant channels of the other five mechanisms.
+The difference $|s_1-s_2|$ is not known for these materials. Table~\ref{tab:d5-nuclear}
+shows the size of the nuclear energies on which it could depend. The first two differences nearly
+cancel if they couple alike, and how these energies divide between fermions and bosons has
+not been calculated. For an illustrative difference of $10^{-3}$ the limit is
+$\delta\le10^{-11}$ (\texttt{share\_le\_microscope}). A smaller difference would weaken it.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_ep_violation_matrix.png}
-\caption{\label{fig:ep-violation-matrix}
-EP-violation matrix across six emergent-gravity mechanisms vs three EP
-levels (WEP, EEP, SEP). Two violators (vestigial differential coupling at
-$\eta = 1$, already excluded by MICROSCOPE; vestigial relics at $\eta
-\sim 10^{-18}$, at STEP design sensitivity) plus four conformant
-mechanisms (Einstein-Cartan torsion-trace, fracton subdiffusion,
-Berezhiani-Khoury SFDM, $\mathbb{Z}_{16}$ singlets) all at
-\texttt{violationLevel = none}. Lean:
-\texttt{vestigial\_phase\_eta\_violates\_microscope\_bound}. Lifted
-from paper34.}
-\end{figure}
+If one long-range field carries gravity, $\delta$ is the same for every source, and this
+limit applies to dark matter too. If the two parts of the metric have a second long-range
+field between them, $\delta$ can depend on what produces the field, and a test in the
+field of the Earth then does not limit it for relics of the vestigial phase. Light and
+neutrinos from supernova 1987A do. They are a boson and a fermion, so no nuclear estimate is needed, and they
+crossed the potential of the Galaxy, which is largely due to dark matter in its outer
+parts. Their delays in that potential agree to at least $0.5\%$~\cite{KraussTremaine1988}, or
+about $0.2\%$ in another analysis~\cite{Longo1988}. If the same share applies to the whole
+metric perturbation, $|\delta|\le0.005$ for the Galaxy as the source. Torsion balances give an
+independent but weaker limit. They compared the pull of the galactic dark matter on
+beryllium, titanium and aluminium~\cite{Wagner2012}. For $\delta\ge0$ and the same illustrative
+difference in composition, $\delta\le0.2$ at two standard deviations (Table~\ref{tab:d5-free-fall},
+\texttt{share\_le}).
+
+\begin{table*}[t]
+\caption{Measured E\"otv\"os ratios and the limits they give at two standard deviations for
+$\delta\ge0$. The fifth column assumes that the fermion fractions of the two bodies differ by
+$10^{-3}$. The rows for dark matter use an estimated acceleration of
+$5\times10^{-11}$~m/s$^2$ toward the galactic dark matter~\cite{Wagner2012}.}
+\label{tab:d5-free-fall}
+\input{tables/free_fall_limits.tex}
+\end{table*}
+
+\begin{table}[t]
+\caption{Estimated nuclear energies as parts of the rest energy, in units of $10^{-3}$, from the
+semi-empirical mass formula.}
+\label{tab:d5-nuclear}
+\input{tables/nuclear_energies.tex}
+\end{table}
+
+No null result can show that $\delta=0$. For every positive limit on $|\eta|$ some
+$\delta>0$ stays below it for all pairs of bodies (\texttt{exists\_share\_below}). A
+measured violation would not single out vestigial gravity either, since other
+theories with composition-dependent couplings predict one. The proofs are in
+\texttt{VestigialFreeFall.lean}.
 
 %% ─── End lift from paper34_equivalence_principle ───
 
 
-\section{Cosmological-constant constraint (paper~42b excerpt)}
+\section{Zero-point estimate of the vacuum energy}
 \label{sec:paper42b}
 \label{sec:d5-paper42b_cc_emergent}
 
-This section excerpts the cosmological-constant constraint contribution
-from the paper~42b emergent-CC deep paper (Phase~6e W5). The full
-Decision-Gate-E.4 closure is in D3~§21; the D5 excerpt focuses on the
-dark-sector implication.
-
-\subsection{Decision Gate E.4: the classical CC problem is reproduced}
-\label{subsec:42b-decision-gate-e4}
-
-The substantive paper~42b result is a quantitative Lean theorem: at the
-natural microscopic point $(\Lambda_{\rm UV} \simeq M_{\rm Pl},\
-N_f = 16)$, the heat-kernel-induced emergent cosmological constant
+If the vacuum energy of an emergent gravity were the zero-point energy of its fermions
+up to a cutoff, the cosmological constant problem would return in full. The leading
+heat-kernel term for $N_f$ Dirac fermions and cutoff $\Lambda_{\rm UV}$ has the magnitude
 \begin{equation}
-\Lambda^{\rm emerg}(\Lambda_{\rm UV}, N_f)
-= a_0(N_f) \cdot \Lambda_{\rm UV}^4
+\Lambda^{\rm emerg}=\frac{N_f}{4\pi^2}\,\Lambda_{\rm UV}^4 .
 \end{equation}
-\emph{exceeds} the Planck~2018 observed value
-$\Lambda_{\rm obs} \simeq 2.6 \times 10^{-47}\,\text{GeV}^4$ by more than
-$10^{100}$ -- the exponent the Lean theorem actually carries
-(\texttt{lambdaEmergMicroscopic\_at\_planck\_natural\_far\_exceeds\_observed}
-bounds the ratio below by $10^{100}$; the familiar heuristic figure is
-$\sim10^{124}$, which is NOT what is proved). The classical
-cosmological-constant problem is
-\emph{reproduced} in the emergent-gravity formulation; no fine-tuning
-of $(\Lambda_{\rm UV}, N_f)$ resolves it within the natural high-energy
-parameter band. The Lean theorem and supporting closed-form expressions
-live in \texttt{MicroscopicCoefficientMatch.lean} +
-\texttt{HeatKernelExpansion.lean}; the proof is closed at zero sorry
-and a companion Python pipeline reproduces the natural-parameter scan
-and verdict-band figure (resolved / intermediate / reproduced phases).
+For $N_f=16$ and $\Lambda_{\rm UV}=1.2\times10^{19}$~GeV this is about $10^{122}$ times the
+observed density. The theorem
+\texttt{lambdaEmergMicroscopic\_at\_planck\_\allowbreak natural\_far\_exceeds\_observed} in
+\texttt{MicroscopicCoefficientMatch.lean} gives the lower bound $10^{100}$.
 
-\subsection{D5 implication: heat-kernel $a_0$ does not give the
-observed vacuum density}
-\label{subsec:42b-d5-implication}
-
-The Sakharov--Adler induced Newton-constant calibration
-($G_N^{\rm emerg}$ from heat-kernel $a_2$) gives $G_N$ at the right
-scale to within a $\mathcal{O}(1)$ prefactor (D3~§17 + Decision Gate~E.2).
-The observed vacuum density is a separate problem, and the heat-kernel
-expansion alone does not deliver it. At natural parameters the $a_0$
-contribution fails to reproduce the observed value. That failure does not
-validate another mechanism or its amplitude. The equilibrium argument of
-§\ref{subsec:adw-cc} cancels the vacuum energy of empty Minkowski space
-without predicting a present density, and the topological mechanism of
-§\ref{sec:paper32} has to be assessed on its own terms.
-
-Together with Wave~1's Decision Gate~E.2 (heat-kernel
-$\leftrightarrow$ linearized-EFE Newton-constant calibration), Decision
-Gate~E.4 closes the structural assessment of the heat-kernel approach to
-the dark-sector CC channel: the program reproduces the classical CC
-problem on this channel.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_lambda_emerg_parameter_scan.png}
-\caption{\label{fig:lambda-emerg-scan}
-Emergent cosmological constant $\Lambda^{\rm emerg}(\Lambda_{\rm UV},
-N_f) = a_0(N_f) \cdot \Lambda_{\rm UV}^4$ from heat-kernel expansion
-across the natural $(\Lambda_{\rm UV}, N_f)$ parameter band.
-\emph{Left panel:} log-log $\Lambda^{\rm emerg}(\Lambda_{\rm UV})$ at
-fixed $N_f \in \{1, 4, 16, 100\}$ (steel-blue solid / amber dashed /
-berry dotted / cool-grey dash-dotted), with $\Lambda_{\rm obs}
-\simeq 2.6 \times 10^{-47}\,\text{GeV}^4$ as a horizontal reference and
-$M_{\rm Pl}$ + the resolution locus as vertical reference lines.
-\emph{Right panel:} continuous Cividis heatmap of
-$\log_{10}(\Lambda^{\rm emerg}/\Lambda_{\rm obs})$ over the
-$(\Lambda_{\rm UV}, N_f)$ plane, with two contour overlays: the
-\emph{resolved} boundary $|\!\log_{10}(\Lambda^{\rm emerg}/\Lambda_{\rm obs})|
-= 1$ (steel-blue) and the \emph{reproduced} boundary
-$\log_{10}(\Lambda^{\rm emerg}/\Lambda_{\rm obs}) \simeq 60$ (amber).
-At $(\Lambda_{\rm UV} \simeq M_{\rm Pl},\ N_f = 16)$ the prediction
-exceeds $\Lambda_{\rm obs}$ by $> 10^{100}$ (the rigorous bound), the classical
-cosmological-constant problem reproduced in the emergent-gravity
-formulation. Lifted from paper42b.}
-\end{figure}
+This estimate treats the fermions on a fixed background. It leaves out the response of
+the condensate, which decides the cosmological term in the two fluids of
+\S\ref{sec:phase6m-sakharov}. The equilibrium argument of \S\ref{subsec:adw-cc} removes the
+energy of empty Minkowski space without predicting a present density. The topological
+density of \S\ref{sec:paper32} is a separate contribution with its own coefficient.
 
 %% ─── End lift from paper42b_cc_emergent ───
 
 
-\section{Phase~6m Track~A: Causal-set DE (NO-GO + 3 caveats)}
+\section{A fluctuating cosmological constant from causal sets}
 \label{sec:phase6m-track-a}
 
-Phase~6m Track~A evaluates four causal-set-based DE mechanisms against
-the DESI~DR2 + sound-horizon-anchored falsifier program at R5
-(2026-04-30 closure). All four are NO-GO or NO-GO-equivalent:
+Causal-set theory suggests a cosmological constant that fluctuates about zero
+with a size set by the volume of the past~\cite{AhmedDodelsonGreeneSorkin2004}.
+We simulated the simplest version and compared each history with the
+DESI~DR2 distances. Of $4\,807\,385$ completed
+histories, seven fit as well as flat $\Lambda$CDM. A typical one fits worse than a
+universe that contains only matter.
 
-\begin{itemize}
-\item \emph{Sorkin everpresent-$\Lambda$ M1 + M2}: NO-GO at R5 via
-  the sharpened $f_{\rm DESI}$ upper bound at $95\%$ C.L.
-  ($f_{\rm DESI} < 10^{-4}$ post-Tier-(4) conditioning, sharper than
-  the raw Tier-(1) bound by at least $100\times$; Lean theorems
-  \texttt{fDESI\_R5\_sharpened\_below\_raw} (label CSDE1),
-  \texttt{fDESI\_R5\_sharpened\_below\_1em4} (label CSDE2), and
-  \texttt{everpresent\_lambda\_tier4\_sharpening\_factor\_100x} (label
-  CSDE3) in \texttt{CausalSetDarkEnergy.lean}).
-\item \emph{Phenomenological BDG} (Barrow-Diakonov-Gielen
-  ``$\sigma_\Lambda(V) = \alpha_{\rm BDG}/\sqrt{V}$''): NO-GO via the
-  Tier-1 raw upper bound itself; the BDG mechanism violates the
-  Bayesian-decisive threshold without conditioning. Publishable structural
-  caveat: $\sigma_\Lambda$ is monotone-decreasing in volume for fixed
-  $\alpha_{\rm BDG} > 0$ (\texttt{bdg\_sigma\_lambda\_alpha\_bdg\_over\_sqrt\_v}
-  / \texttt{bdg\_sigma\_lambda\_decreasing}, labels CSDE7 / CSDE8).
-\item \emph{Causet d'Alembertian DE}: NO-GO via 4D gradient instability;
-  the effective $c_s^2 < 0$ for the delta-correlated kinetic term
-  drives a sub-Hubble inconsistency
-  (\texttt{causet\_dalembertian\_4d\_gradient\_instability}, label CSDE4,
-  in \texttt{CausalSetDarkEnergy.lean}; cross-references the
-  Krishna 2024 review).
-\end{itemize}
+\subsection{The model}
+\label{subsec:phase6m-track-a-model}
 
-The Track~A NO-GO is recorded in \texttt{track\_a\_fully\_no\_go\_at\_r5}
-(label CSDE10) as the conjunction of the four per-candidate verdicts.
+In a discrete spacetime the number of elements $N$ in a volume $V$ fluctuates by
+$\sqrt N$. If $\Lambda$ is conjugate to the volume, it then has an uncertainty of
+order $1/\sqrt V$ in Planck units, which today is close to the observed value.
+In Model~1 of Ref.~\cite{AhmedDodelsonGreeneSorkin2004} the product $\Lambda V$
+performs a random walk, where $V$ is the volume of the past light cone. We follow
+the recipe of Ref.~\cite{DasNasiriYazdi2023}, in units with $G=1$:
+\begin{equation}
+ \Lambda_iV_i=\Lambda_{i-1}V_{i-1}
+ +8\pi\alpha\sqrt{V_i-V_{i-1}}\;\xi_i ,
+ \label{eq:d5-everpresent}
+\end{equation}
+with independent standard normal $\xi_i$ and one free amplitude $\alpha$. The
+Friedmann equation with matter, radiation and $\Lambda_i$ gives the next step.
+A history starts at redshift $10^4$ and takes $3000$ equal steps in the logarithm of the
+scale factor. It ends without a result when $H^2$ becomes negative.
 
-\subsection{Caveat 1: GD obstruction inapplicable to causal-set DE}
-\label{subsec:phase6m-track-a-caveat-gd}
+\subsection{Comparison with DESI~DR2}
+\label{subsec:phase6m-track-a-desi}
 
-The Phase~5y Gibbons--Duhem (GD) obstruction theorem (Lean namespace
-\texttt{SKEFTHawking.GibbsDuhemTheorem}; principal theorem
-\texttt{GibbsDuhemTheorem.gibbs\_duhem\_obstruction\_main}) does not
-apply to causal-set DE \emph{across all four admissible sprinkling
-prescriptions} (Lorentz-invariant Poisson, Krioukov causet, Bombelli-Henson
-fan, percolation lattice). The substantive obstruction is at the
-substrate-d.o.f. level: causal-set DE is built on combinatorial degrees
-of freedom (sprinkled events plus their causal partial order), not the
-Lagrangian scalar field on which GD operates. The result is encoded as
-\texttt{gibbs\_duhem\_inapplicable\_causal\_set\_robust\_under\_prescriptions}
-(label CSDE5) and the cross-bridge
-\texttt{track\_a\_outside\_gibbs\_duhem\_domain} (label CSDE5b) which
-calls the Phase~5y \texttt{DESIComparison.InDESIRegion} +
-\texttt{DarkEnergyObstructionPrinciple.IsViable} machinery directly:
-Track~A is outside the Phase~5y GD applicability domain.
+\begin{table}[t]
+\caption{Simulated histories against the $13$ DESI~DR2 distances, with one
+scale fitted to each history. ``Completed'' is the fraction that reaches the
+present with $3000$ steps. The last columns give the lowest $\chi^2$ and the numbers of
+completed histories below three thresholds, the first of which is flat $\Lambda$CDM. Flat $\Lambda$CDM has
+$\chi^2=10.5$, and matter alone has $1456$.}
+\label{tab:everpresent}
+\input{tables/everpresent_histories.tex}
+\end{table}
 
-This is a structural finding distinct from the NO-GO verdict: even if a
-new causal-set DE mechanism cleared DESI bounds, GD would still not bind
-it. The causal-set program's DE candidates require a different analytic
-toolkit, and the Phase~5y orthogonality machinery is silent on them.
+We started a million histories for each of eight amplitudes
+(Table~\ref{tab:everpresent}). Good fits are rare at every amplitude. Below
+$\alpha=0.005$ the fluctuations are usually too small to give the observed
+acceleration, and above $0.012$ few histories reach the present. In total $74$
+histories have $\chi^2<20$, about one in $65\,000$ of those that completed.
 
-\subsection{Caveat 2: Barrow bound prescription dependence}
-\label{subsec:phase6m-track-a-caveat-barrow}
+With $3000$ steps the completed fractions at $\alpha=0.005$, $0.01$ and $0.012$ are
+$100\%$, $32\%$ and $5\%$, close to the published $99.9\%$, $32.3\%$ and
+$5.4\%$~\cite{DasNasiriYazdi2023}. Only the first is independent of the step. At
+$\alpha=0.01$ the fraction is $36\%$, $32\%$ and $26\%$ for $1000$, $3000$ and $10^4$
+steps and falls further with finer steps, whereas the source reports that it levels off.
+The completed fractions in Table~\ref{tab:everpresent} therefore belong to this step
+size. The mean Hubble constant, close to $40$ in units of km\,s$^{-1}$\,Mpc$^{-1}$ as in
+the source, and the quality of the completed histories do not depend on it. At
+$\alpha=0.009$ the share of completed histories with $\chi^2<100$ is $0.35\%$, $0.33\%$ and
+$0.35\%$ for $1000$, $3000$ and $10^4$ steps.
 
-The Barrow numerical upper bound on $\Lambda$ is prescription-dependent at
-the $\geq 40\%$ level. Different sprinkling prescriptions evaluated in
-\texttt{barrow\_bound\_prescription\_dependent} (label CSDE6) and
-\texttt{barrow\_bound\_gap\_at\_least\_40\_percent} (label CSDE6\textquotesingle)
-produce numerically different upper bounds with at least $40\%$ relative
-gap. This is a publishable short-note finding (originally outlined as
-a stand-alone CQG/JCAP Letter; embedded here as the §10.5 D5 subsection
-per Pipeline Invariant~\#14 unless the user authorizes a 14th+ bundle
-target). The substrate-level cause is the prescription-dependent
-counting of sprinkling-density modes; physical observable predictions
-should hedge between the four prescriptions or motivate a substrate-level
-selection rule.
+These numbers say how typical a good history is. They do not exclude the model,
+since a rare history can be the one we live in. They also depend on the
+amplitude and the recipe. Published comparisons with other data point the same
+way for Model~1. Of $90\,000$ seeds, $16$ fit the Pantheon$+$ supernovae with the
+SH0ES calibration better than $\Lambda$CDM, while the best fit to the microwave
+background is much worse than that of $\Lambda$CDM~\cite{DasNasiriYazdi2024}. For a
+second version, in which $\Lambda$ stays below the critical density by
+construction, a search over parameters and histories finds some that fit the
+microwave background and the galaxy distances of 2015 as well as
+$\Lambda$CDM~\cite{ZwaneAfshordiSorkin2018}. We did not simulate that version.
 
-\subsection{Caveat 3: BDG $\sigma_\Lambda$ first-principles decomposition}
-\label{subsec:phase6m-track-a-caveat-bdg}
+\subsection{Variation across the sky}
+\label{subsec:phase6m-track-a-sky}
 
-The phenomenological BDG fit form
-$\sigma_\Lambda(V) = \alpha_{\rm BDG}/\sqrt{V}$ is recovered from a
-first-principles substrate decomposition: $\alpha_{\rm BDG} = \sqrt{K(M)/V}$
-where $K(M)$ is the substrate-level mode-counting parameter
-CSDE7 (\texttt{bdg\_sigma\_lambda\_alpha\_bdg\_over\_sqrt\_v}). The Lean theorem
-\texttt{bdg\_sigma\_lambda\_alpha\_bdg\_over\_sqrt\_v} establishes the
-defining property; \texttt{bdg\_sigma\_lambda\_decreasing} (label CSDE8)
-proves monotone-decrease in $V$ for fixed $\alpha_{\rm BDG} > 0$. The
-first-principles decomposition recasts BDG from a phenomenological fit
-to a substrate-derivable structural prediction, with the prescription
-dependence isolated to the $K(M)$ mode-counting parameter.
+The strongest objection to the model depends on an unsettled assumption. If each
+point has its own $\Lambda$, fixed by its own past light cone, then distant patches
+of the microwave sky have independent values. The observed isotropy limits
+such fluctuations to about $10^{-5}$ of the total density, far too little for the
+present acceleration~\cite{Barrow2007EverpresentBound}. The authors of
+Ref.~\cite{ZwaneAfshordiSorkin2018} reply that no consistent covariant model of these
+independent patches has been given. On pragmatic grounds they use perturbations of a
+fluid whose disturbances travel at the speed of light. A derivation of how $\Lambda$ varies in space would decide
+between the two.
 
-The §\ref{subsec:phase6m-track-a-caveat-barrow} and §\ref{subsec:phase6m-track-a-caveat-bdg}
-caveats together form Track~A's three publishable structural findings
-beyond the NO-GO verdict.
-
-%% Embedded subsection §10.5 — Barrow prescription dependence
-\subsection*{§10.5 Barrow prescription-dependence (embedded short note)}
-\label{subsec:barrow-short-note}
-
-The Barrow-bound prescription dependence (§\ref{subsec:phase6m-track-a-caveat-barrow})
-constitutes a publishable observation in its own right. The full
-short-note outline lives at
-\texttt{temporary/working-docs/short\_note\_barrow\_prescription\_dependence\_outline.md}
-(${\sim}\SI{18}{\kilo\byte}$, 24~references). It is embedded here per
-Pipeline Invariant~\#14 default rather than spawning a stand-alone
-CQG/JCAP Letter. The narrative covers: (i)~the four admissible sprinkling
-prescriptions and their differential mode-counting; (ii)~the
-quantitative $\geq 40\%$ gap from CSDE6\textquotesingle (\texttt{barrow\_bound\_gap\_at\_least\_40\_percent});
-(iii)~implications for the Barrow program's DE phenomenology; (iv)~
-the substrate-level selection rule needed to disambiguate the four
-prescriptions. User authorization for a 14th bundle target would
-elevate this to a stand-alone Letter.
-
-\section{Phase~6m Track~B: Entropic-gravity DE (8/8 unanimous NO-GO;
-\emph{first complete-mechanism-family closure} in Phase~6m)}
+\section{Holographic and entropic dark energy}
 \label{sec:phase6m-track-b}
 
-Phase~6m Track~B evaluates eight entropic-gravity-style DE mechanisms
-(Verlinde 2017~\cite{Verlinde2017dSEmergent}, Padmanabhan-CosMIn,
-Hossenfelder-Verlinde, Cadoni-Tuveri DEC,
-HDE event-horizon, Tsallis HDE, Barrow HDE, Odintsov-D'Onofrio-Paul) and
-delivers the \emph{first complete-mechanism-family unanimous NO-GO closure}
-in Phase~6m. The closure is robust under the $r_d$-anchoring rescue
-attempt: the partial relaxation of the sound-horizon anchor does not
-save any of the eight Class~(b) or Class~(d) mechanisms that the analysis
-distinguishes
-(\texttt{r\_d\_anchoring\_partial\_rescue\_does\_not\_save\_class\_b\_or\_class\_d}).
+None of the published comparisons collected in
+Table~\ref{tab:dark-energy-comparisons} prefers holographic or entropic dark
+energy to $\Lambda$CDM. How strongly $\Lambda$CDM is preferred depends on which
+horizon sets the density, on the supernova sample and on the statistic. For
+holographic dark energy on the future event horizon we also prove that the
+equation of state can cross $w=-1$ only in the direction opposite to the one
+the DESI fits prefer.
 
-\subsection{Per-mechanism Lean closures}
+\subsection{Published comparisons}
 \label{subsec:phase6m-track-b-bounds}
 
-The eight Track~B mechanisms split into four with explicitly-quantitative
-disfavour ledgers and four structurally NO-GO mechanisms
-(Padmanabhan/CosMIn, Hossenfelder-Verlinde, Cadoni-Tuveri~DEC, HDE
-event-horizon). The four with ledgers are two Bayes-factor
-Jeffreys-decisive ($|\!\log\mathcal{B}| \geq 5$: Tsallis~HDE,
-Odintsov-D'Onofrio-Paul; aggregated in
-\texttt{both\_decisive\_bayes\_bounds\_exceed\_jeffreys\_decisive}), one
-$\sigma$-significance (Verlinde~2017, excluded at $>5\sigma$ by
-galaxy-cluster mass densities under nominal profile assumptions), and one
-AIC-moderate (Barrow~HDE, $\Delta\!\text{AIC} = +4.7$); all four are
-aggregated unit-coherently
-($\sigma$ / $\log\mathcal{B}$ / $\Delta\!\text{AIC}$ / $\log\mathcal{B}$)
-in \texttt{all\_quantitative\_bounds\_disfavoured}. The 8 mechanism-level
-closures are listed first; two auxiliary supports for the Cadoni-Tuveri
-DEC entry follow.
+\begin{table*}[t]
+\caption{Published comparisons with $\Lambda$CDM. Positive values mean that
+$\Lambda$CDM is preferred, whatever sign the source uses. The three statistics
+are not comparable with each other. The column ``Entropy'' names the entropy
+law behind the density; Li's model uses the area law. CMB stands for the Planck
+2018 distance priors. Ref.~\cite{LiWang2025} also tests densities set by the Ricci
+curvature or coupled to matter. Their values of $-\ln\mathcal B$ are $5.8$ or more, and they
+are left out. The rows from Ref.~\cite{AdhikaryDasOdintsovPaul2025} use no DESI data.}
+\label{tab:dark-energy-comparisons}
+\input{tables/dark_energy_comparisons.tex}
+\end{table*}
+
+\paragraph{Future event horizon.} The density is $\rho=C\,R^{-k}$, where $R$ is
+the proper size of the future event horizon. Li's model~\cite{Li2004HDE} has
+$k=2$, and an entropy with Barrow exponent $\Delta$ gives $k=2-\Delta$. The
+Tsallis form has the same density law with $\delta=1+\Delta/2$
+(\texttt{tsallis\_eq\_barrow}), so the two are one model. The rows that
+separate them differ in the allowed range of the exponent. With DESI data the values of
+$-\ln\mathcal B$ lie between $1.8$ and $9.8$. With supernovae alone they lie between $0.9$ and
+$3.3$, and the authors call this approach statistically equivalent to
+$\Lambda$CDM~\cite{TyagiHaridasuBasak2024}. Within one
+analysis~\cite{TyagiHaridasuBasak2024}, the Barrow range gives $4.3$ with the
+Pantheon$+$ supernovae and $1.8$ with DESY5. The DESI~DR2
+analysis~\cite{LucianoPaliathanasisSaridakis2506} finds $\Delta$AIC of $4.2$ and
+$4.7$, although $\chi^2$ is larger by only $0.2$ and $0.7$. The rest is the
+penalty for two more parameters, and the authors describe the model as
+consistent with the data.
+
+\paragraph{Hubble length.} With the Hubble length as horizon, the Tsallis form
+gives $-\ln\mathcal B$ of $2.4$ without supernovae and $3.3$ with
+Pantheon$+$~\cite{LiWang2025}.
+
+\paragraph{Apparent horizon.} A second approach changes the entropy of the
+apparent horizon in the first law of thermodynamics, which modifies the
+Friedmann equation. The values of $-\ln\mathcal B$ with DESI data lie between
+$5.8$ and $13.8$. In the analysis that treats both approaches on the same
+data~\cite{TyagiHaridasuBasak2024}, the apparent horizon does worse than the event horizon
+whenever DESI data are used. For the
+four-parameter entropy, fits without DESI data give $\Delta$AIC near $2$ and
+$\Delta$BIC between $1.5$ and $3.2$~\cite{AdhikaryDasOdintsovPaul2025}. The large
+values for that model come from an analysis that differs in data, priors and
+statistic~\cite{TyagiHaridasuBasak2025}, so the two cannot be compared directly.
+
+\subsection{Direction of the crossing of $w=-1$}
+\label{subsec:phase6m-track-b-crossing}
+
+Consider a flat universe with dust, radiation and the density
+$\rho=C\,R^{-k}$, with constant $C>0$ and $k>0$ and no exchange of energy with
+matter. The horizon obeys $\dot R=HR-1$, and energy conservation gives
+\begin{equation}
+ w=-1+\frac{k}{3}\left(1-\frac{1}{HR}\right)
+ \label{eq:d5-hde-w}
+\end{equation}
+(\texttt{density\_conserved}). When $HR=1$, the product $HR$ is decreasing,
+because $H$ falls and $\dot R=0$. Hence $w$ can pass through $-1$ only from above
+to below (\texttt{crossing\_is\_downward}), and once $w\le-1$ it stays below
+$-1$ (\texttt{phantom\_forever}). Such a crossing does occur in an explicit
+solution with $k=2$ (\texttt{exists\_crossing}).
+
+The DESI~DR2 fits quoted in \S\ref{subsec:adw-cc} have $w_0>-1$ and $w_0+w_a<-1$,
+so $w$ rises through $-1$ on the way to the present. A model of this class that
+covers all past times cannot be at or below $-1$ at the same times as such a fit
+(\texttt{not\_quintomB}). The direction is the same for more general densities. For
+$\rho\propto F(R)/R^2$ with a smooth positive $F$ that grows more slowly than $R^2$,
+Ref.~\cite{Yerokhin2026} finds at most one crossing, from above to below.
+
+If $R$ is the event horizon itself, $w$ falls at every time for $0<k\le2$
+(\texttt{deriv\_w\_neg\_of\_isEventHorizon}). For $k=2$ this follows from Li's formula
+$w=-\frac13-\frac{2}{3c}\sqrt{\Omega_{\rm DE}}$~\cite{Li2004HDE}. The trend is therefore
+opposite to that of the DESI fits even where no crossing occurs. The direction
+found for the model depends on neither the Hubble constant nor the sound horizon that
+calibrates the galaxy distances.
+
+With the Hubble length as horizon the density is $\rho=B\,H^{s}$, with
+$s=4-2\delta$. For $s\le2$, $w$ stays on one side of $-1$ at all times
+(\texttt{one\_side}), so this model has no crossing in either direction.
+
+These results fix the sign of a trend. They do not measure the quality of a
+fit. A model without the preferred trend can still fit the distances acceptably,
+and the two parameters fitted to its distances need not equal its own $w(a)$. The preference for a rising $w$ is itself between $2.8\sigma$ and $4.2\sigma$ and
+depends on the linear form assumed for $w(a)$. The proofs are in
+\texttt{HolographicDarkEnergy.lean}.
+
+\subsection{Models without a separate test}
+\label{subsec:phase6m-track-b-untested}
+
+Four further proposals are often listed with the models above. Published data
+do not test their dark energy separately.
 
 \begin{itemize}
-\item \texttt{verlinde\_2017\_no\_go\_via\_cluster\_mass\_densities\_halenka\_miller}:
-  Verlinde 2017~\cite{Verlinde2017dSEmergent} is excluded at $>5\sigma$
-  by galaxy-cluster mass-profile shape tests: cores and outskirts of
-  23 relaxed clusters with weak-lensing total-mass and X-ray gas-mass
-  profiles, under nominal profile assumptions; the same analysis finds
-  the exclusion weakens once profile systematics are
-  included~\cite{HalenkaMiller2020} (PRD \textbf{102}, 084007 (2020);
-  arXiv v1 2018). The CMB and Bullet-cluster legs are structural
-  critiques carried from the Phase~6m dossiers
-  (no scalar perturbation theory for the CMB; apparent-DM tracks
-  baryons vs.\ the lensing--X-ray offset) and are not attributed to
-  Halenka-Miller.
-\item \texttt{padmanabhan\_cosmin\_no\_go\_no\_scalar\_perturbation\_theory}:
-  Padmanabhan/CosMIn predicts exact $\Lambda$CDM with no scalar
-  perturbation theory; the closure is structural: there is no
-  Lagrangian scalar to drive sub-Hubble dynamics.
-\item \texttt{hossenfelder\_verlinde\_no\_go\_post\_yoon\_guha}:
-  Hossenfelder-Verlinde dS-instability claim is no longer load-bearing
-  after Yoon-Guha 2304.07301~\cite{YoonGuha2023} (matter+radiation FLRW stabilizes the dS
-  attractor; $\lambda^2 \in [1.85\!\times\!10^4, 2.26\!\times\!10^4]$
-  reproduces $q \in [-0.95, -0.55]$).
-\item \texttt{cadoni\_tuveri\_dec\_no\_go\_via\_gd\_theorem\_w\_eq\_minus\_1}:
-  Cadoni-Tuveri DEC is excluded via the GD theorem at
-  $w = -1$. Two auxiliary Lean supports back this closure:
-  \texttt{dec\_cpl\_excluded\_from\_desi\_dr2\_1sigma} (the DEC CPL
-  parameterization $(w_0, w_a) = (-1, 0)$ excluded from the DESI~DR2
-  $1\sigma$ confidence region; cross-bridge to Phase~5y
-  \texttt{desiDR2\_1sigma}) and
-  \texttt{dec\_fails\_orthogonality\_principle} (DEC fails Phase~5y
-  \texttt{IsViable} via the factor-\#1 chain through the Phase~5y
-  \texttt{viability\_iff\_all\_four} chain).
-\item \texttt{hde\_event\_horizon\_no\_go\_w\_a\_sign\_mismatch\_3sigma}:
-  HDE event-horizon predicts $w_a > 0$, the wrong sign of the DESI~DR2
-  best-fit at $3\sigma$.
-\item \texttt{tsallis\_hde\_no\_go\_bayes\_factor\_tyagi\_haridasu\_basak}:
-  Tyagi-Haridasu-Basak 2504.11308~\cite{TyagiHaridasuBasak2025} reports $\Delta\!\log\mathcal{B}
-  \sim -8$ to $-13$ for the Gravity-Thermodynamic framework
-  (DESI~DR2 + Pantheon$+$); extracted as the Tsallis-limit reading,
-  $|\!\log\mathcal{B}| \gtrsim 6$ exceeds Jeffreys-decisive. The
-  registry-anchored point estimate $6.2$ is conservative within the
-  reported $-8$ to $-13$ aggregate range.
-\item \texttt{barrow\_hde\_disfavoured\_information\_criteria\_luciano\_paliathanasis\_saridakis}:
-  Luciano-Paliathanasis-Saridakis 2506.03019~\cite{LucianoPaliathanasisSaridakis2506} (JHEAp 49, 100427, 2026)
-  applies the Akaike Information Criterion (AIC) on the SN+BAO,
-  SN+OHD+BAO joint datasets and reports a max
-  $\Delta\!\text{AIC} = +4.7$ disfavouring Barrow HDE relative to
-  $\Lambda$CDM (Table~II, Barrow Entropy SN+BAO column;
-  primary-source-verified 2026-05-08 via direct PDF body fetch). This
-  falls in the Burnham-Anderson ``considerably less support'' regime
-  ($\Delta\!\text{AIC} \geq 4$) but \emph{below} the conventional
-  Bayes-factor Jeffreys-decisive cutoff ($\geq 5$). Methodology is
-  information-criteria (AIC) only (neither BIC nor Bayes factors);
-  the theorem-name's prior \texttt{bayes\_factor} suffix has been
-  retired and replaced with the methodology-honest
-  \texttt{disfavoured\_information\_criteria} form, and the historical
-  registry-anchored placeholder $5.5$ has been replaced with the
-  primary-source value $4.7$. The companion Lean theorem
-  \texttt{barrow\_aic\_delta\_below\_jeffreys\_decisive} records the
-  $4.7 < 5$ inequality explicitly.
-\item \texttt{odintsov\_donofrio\_paul\_omega\_k\_no\_go\_logB\_15\_to\_17}:
-  Odintsov-D'Onofrio-Paul 4-parameter mechanism predicts
-  $\Delta\!\log\mathcal{B} \approx -15$ to $-17$, far exceeding decisive.
+\item Padmanabhan and Padmanabhan~\cite{PadmanabhanPadmanabhan2013CosMIn} fix
+  the value of the cosmological constant by a counting postulate. The expansion
+  is that of $\Lambda$CDM, so distance data treat the two alike.
+\item Cadoni and coauthors~\cite{CadoniCasadioGiustiMuckTuveri2018} derive an
+  extra force in galaxies from the response of dark energy to baryons. They take
+  dark energy for granted, with $p=-\varepsilon$. The background is again that
+  of a cosmological constant. This model is therefore disfavoured against $w_0w_a$CDM as
+  much as $\Lambda$CDM is, by $2.8\sigma$ to $4.2\sigma$ depending on the supernova sample.
+\item Verlinde's emergent gravity~\cite{Verlinde2017dSEmergent} has been tested
+  as a replacement for dark matter. In 23 galaxy clusters it fails at more than
+  $5\sigma$ in the cores and outskirts under nominal assumptions. With the
+  systematic uncertainties of the mass profiles included, the authors conclude
+  that they cannot rule it out~\cite{HalenkaMiller2020}.
+\item Hossenfelder's covariant form of that theory~\cite{Hossenfelder2017Covariant}
+  gives late acceleration when the mass parameter of its vector field is tuned
+  to the measured deceleration~\cite{YoonGuha2023}. The authors leave the
+  comparison with supernovae and the microwave background to future work.
 \end{itemize}
-
-Seven of the eight per-candidate theorems establish their NO-GO from
-that candidate's own quantitative falsifier (six numerical exclusions
-plus the Hosssenfelder--Verlinde residual $\omega_{\mathrm{cdm}}$ CMB
-exclusion, \texttt{hossenfelder\_verlinde\_residual\_no\_go\_cmb\_absent\_cold\_dark\_matter},
-a $>5\sigma$ Planck-2018-anchored bound); the eighth
-(Padmanabhan/CosMIn) is a disclosed structural no-go (no scalar
-perturbation theory in the CosMIn axiom set; registered as
-definitional). That is where the proof load sits, and
-\texttt{entropic\_gravity\_seven\_genuine\_per\_candidate\_falsifiers}
-records the genuine conjunction. The aggregator \texttt{entropic\_gravity\_no\_go\_count\_eight}
-records the 8/8 tally, and \texttt{r\_d\_independent\_count\_eight}
-records that each of the eight bounds carries the $r_d$-anchoring-independent
-flag (no rescue across any candidate); both aggregators are bookkeeping
-over the per-candidate legs, a verified-consistent classification ledger
-rather than the proof load itself. The mixed-threshold aggregators
-\texttt{both\_decisive\_bayes\_bounds\_exceed\_jeffreys\_decisive}
-(2 of 4 quantitative ledgers, namely Tsallis and Odintsov, at
-Bayes-factor Jeffreys-decisive) and
-\texttt{all\_quantitative\_bounds\_disfavoured} (all 4 at moderate-or-greater
-disfavour on their native scales, with Verlinde at the nominal-assumptions
-$5\sigma$ cluster level and Barrow at the AIC moderate level) close the mechanism
-family at the publication-novelty level: this is the first
-complete-mechanism-family unanimous NO-GO closure in Phase~6m, and it
-is the paper's substantive new claim that distinguishes D5 from the
-Phase~5x precursor.
-
-\subsection{$r_d$-independence}
-\label{subsec:phase6m-track-b-rd-independence}
-
-The closure is $r_d$-independent: each of the eight quantitative or
-structural disfavour ledgers (two Bayes-factor decisive bounds + one
-$\sigma$-significance cluster exclusion + one
-AIC moderate-disfavour bound + four structural NO-GO mechanisms) is
-computed with the sound-horizon anchor allowed to vary across the
-$r_d \in [144, 153]$ Mpc range that the literature spans
-\cite{ParkRatra2025rd,WangYinTension2025rd}, and the
-disfavour persists. The mechanism family is excluded
-\emph{regardless of the sound-horizon assumption}, which removes the
-prior leading rescue route. Track~B's verdict is therefore final at the
-DESI~DR2 + literature-statistical-evidence level (mixed
-$\sigma$-significance / Bayes-factor / information-criteria
-methodology).
 
 %% ─── End Track B ───
 
 
-\section{Phase~6m Track~C: Jacobson thermodynamic GR (highest survival)}
+\section{$f(R)$ gravity and the thermodynamic route}
 \label{sec:phase6m-track-c}
 
-Phase~6m Track~C evaluates nine Jacobson-thermodynamic-GR DE mechanisms
-(M1~Jacobson 1995, M2/M7~Padmanabhan/CosMIn epistemic, M3~EGJ $f(R)$,
-M4~Pure Lovelock, M8~KSS Lorentz-violating superfluid,
-M9~Volovik-Jannes substrate). It is the highest-survival track at R5 with
-at least five CLEARED-R5 candidates
-(\texttt{track\_c\_at\_least\_5\_cleared\_r5} in
-\texttt{JacobsonThermoGRDarkEnergy.lean}).
+Several $f(R)$ models fit recent distance data better than $\Lambda$CDM. At the
+fitted parameters, all fits in Table~\ref{tab:fr-comparisons} that improve on $\Lambda$CDM also predict an extra force
+that neither galaxies nor clusters can suppress. Tests of gravity on those scales
+therefore decide whether the improvement is physical.
 
-\subsection{$f(R)$ Exp + ArcTanh: strongest CLEARED-R5 of any track}
+\subsection{Fits to distance data}
 \label{subsec:phase6m-track-c-fR}
 
-The M3 EGJ $f(R)$ family (Eling-Guedens-Jacobson) clears DESI~DR2 at
-R5 across multiple variants, with the Exp and ArcTanh forms being the
-\emph{strongest CLEARED-R5 of any Phase~6m track}: Plaza-Kraiselburd
-2504.05432~\cite{PlazaKraiselburd2025fR} (PRD~112, 023554, 2025) reports
-$\Delta\!\text{AIC} \simeq \Delta\!\text{BIC} \gtrsim 20$ in favour of
-the $f(R)$ form over $\Lambda$CDM
-(\texttt{f\_R\_starobinsky\_DE\_directly\_preferred\_over\_lambda\_cdm}
-captures the Starobinsky variant; the Exp and ArcTanh variants are
-documented at the docstring level pending Phase~6n quantitative
-formalization).
+\begin{table*}[t]
+\caption{Published fits of $f(R)$ models. Negative values mean that the model is
+preferred to flat $\Lambda$CDM. The parameter $b$ measures the departure from
+$\Lambda$CDM, and $b=0$ is $\Lambda$CDM. The column $1-f'(R_0)$ is our evaluation at the
+present curvature $R_0$ of a flat universe with matter fraction $0.3$. CC stands for cosmic
+chronometers and FRB for fast radio bursts.}
+\label{tab:fr-comparisons}
+\input{tables/fr_comparisons.tex}
+\end{table*}
 
-\subsection{Hu-Sawicki $f(R)$: NO-GO via chameleon}
+Table~\ref{tab:fr-comparisons} lists the published values. The preference depends
+on the data. With DESI~DR2, cosmic chronometers and Pantheon$+$ with the SH0ES
+calibration, the Starobinsky, exponential and hyperbolic-tangent forms have
+$\Delta$AIC between $-20$ and $-27$ and $\Delta$BIC between $-15$ and
+$-22$~\cite{PlazaKraiselburd2025fR}. The same
+analysis with older galaxy distances gives values between $-1.3$ and $+1.3$.
+With DESI~DR2 and Pantheon$+$ without that calibration, a second analysis finds
+$\Delta$AIC between $-4.1$ and $-5.2$ and $\Delta$BIC between $+0.3$ and $+1.4$, and its
+Bayesian evidence is inconclusive. With DESY5 supernovae and DESI~DR2 all three
+statistics prefer the $f(R)$ models. With DESY5 and older galaxy distances
+$\Delta$AIC is near $-3$ and $\Delta$BIC near
+$+2.6$~\cite{FengGongLiuYanChen2025fR}.
+
+The Hu--Sawicki form shows the same dependence. With DESI~DR2 the first analysis
+finds $b=0.000066$ with an upper error of $0.11$ at $68\%$ and $0.32$ at $95\%$, and
+disfavours the model. The second finds
+$b=0.21\pm0.08$ with Pantheon$+$ and $0.29\pm0.08$ with DESY5.
+
+\subsection{The extra force is not screened}
 \label{subsec:phase6m-track-c-hu-sawicki}
 
-The Hu-Sawicki variant of $f(R)$ is NO-GO at R5 via the chameleon
-Solar-System bound: the variant fits DESI~DR2 at $b \approx 0.21$, but
-this is more than $100\times$ the $b \lesssim 2 \times 10^{-3}$ chameleon
-Solar-System bound from the Cassini and Lunar Laser Ranging
-constraints. The Lean closure is
-\texttt{f\_R\_hu\_sawicki\_no\_go\_via\_dolgov\_kawasaki\_or\_chameleon}
-with the Phase~5y orthogonality bridge
-\texttt{hu\_sawicki\_fails\_orthogonality\_principle} which calls the
-Phase~5y \texttt{IsViable} machinery via the factor-\#4 chameleon
-chain: Hu-Sawicki fails \texttt{IsViable} not because of cosmological
-incompatibility but because of laboratory-scale Solar-System
-incompatibility, a structurally distinct failure mode.
+An $f(R)$ model contains a scalar field that strengthens gravity by up to one third.
+Inside a body the field must fall to zero for the force to be suppressed, so it has to
+change by the background value of $1-f'(R)$. A body of Newtonian potential $\Phi$
+changes it by at most $2\Phi/3$~\cite{BurrageSakstein2017Chameleon}. The potential
+is about $10^{-6}$ for galaxies and up to $10^{-4}$ for clusters. Hu and Sawicki gave
+this condition for the Galaxy~\cite{HuSawicki2007}.
 
-\subsection{Pure Lovelock: NO-GO at the 1$\sigma$-box edge}
-\label{subsec:phase6m-track-c-lovelock}
+We computed $f'(R)$ for four of the forms and evaluated it at the fitted $b$. For the
+Hu--Sawicki fits with $b$ between $0.2$ and $0.3$, the Starobinsky fits with $b$ between
+$0.7$ and $0.9$, and the exponential and hyperbolic-tangent fits to DESI~DR2,
+$1-f'(R)$ exceeds $0.007$ for every curvature between $3.5\Lambda$ and
+$5.5\Lambda$ (\texttt{fitted\_deviations}). No body with $\Phi\le0.01$ can then suppress the
+force today (\texttt{not\_canScreen}). The other fits in Table~\ref{tab:fr-comparisons} that improve on $\Lambda$CDM are the
+arctanh fits and the exponential and hyperbolic-tangent fits to older distances. For them
+we have only the numerical values of Table~\ref{tab:fr-comparisons}, which are $0.019$ or
+larger. The Hu--Sawicki fit with $b=0.000066$ is far below the limit. At that central value
+massive clusters could screen (\texttt{huSawicki\_canScreen}), but at the upper end of its
+$68\%$ range they could not, and $\Lambda$CDM fits those data better.
 
-The M4 Pure Lovelock mechanism is NO-GO at R5 via causality-respecting
-Quintom-B box constraints
-(\texttt{lovelock\_de\_no\_go\_under\_causality\_respecting\_alpha\_2\_at\_quintom\_b\_box\_edge}):
-the Camanho-Edelstein-Maldacena-Zhiboedov (CEMZ) + Brustein-Sherf
-hyperbolicity constraints give $|\tilde\alpha_2|_{\max} \approx 0.15$,
-and the resulting $(w_0, w_a) \approx (-0.99, -0.05)$ lies at the
-$1\sigma$-box edge of the DESI~DR2 best fit; the Quintom-B
-exclusion is at $\sim 3\sigma$. The CPL-form exclusion is recorded in
-\texttt{lovelock\_cpl\_excluded\_from\_desi\_dr2\_1sigma}.
+Direct tests exist for the Hu--Sawicki form. Strong lensing by galaxies requires
+$1-f'(R_0)<2.5\times10^{-6}$~\cite{BurrageSakstein2017Chameleon}, which means
+$b<3\times10^{-5}$ (\texttt{huSawicki\_b\_lt}). The shapes of galaxies give the stronger
+limit $1.4\times10^{-8}$~\cite{DesmondFerreira2020}. For the other forms we know of no
+published limit at the fitted parameters.
 
-\subsection{KSS Lorentz-violating superfluid: PARTIAL-VIABLE under
-LV-EGJ path-(a)}
-\label{subsec:phase6m-track-c-kss}
+That screened models cannot replace dark energy is known in general. A screened scalar
+of this type cannot drive the acceleration of the last Hubble
+time~\cite{WangHuiKhoury2012}, so it needs a separate dark energy such as a cosmological
+constant. The preference in Table~\ref{tab:fr-comparisons} is therefore a preference
+for unscreened models. A joint fit to distances, galaxy lensing and the growth of
+structure would test it. The proofs are in \texttt{FRScreening.lean}.
 
-The M8 KSS (Kostelecky-Shao-Schreck) Lorentz-violating superfluid DE
-mechanism is conditionally CLEARED-R5 via path-(a): the
-Arata-Liberati-Neri 2603.28851 SO(3)-restricted Jacobson construction
-recovers ADM constraints in the pathology-free regime.
-\texttt{kss\_de\_partial\_viable\_under\_lv\_egj\_path\_a} encodes the
-conditional verdict; \texttt{KSS Eqs. 5.10--5.30 anisotropic
-$c_s^2(\hat k) \geq 0$ in pathology-free regime} the substantive
-admissibility condition. The conditional CLEARED-R5 status is
-substrate-architecture-dependent: KSS requires path-(a) ADM-restoration
-to enter the viable family.
+\subsection{Other thermodynamic proposals}
+\label{subsec:phase6m-track-c-other}
 
-\subsection{Volovik-Jannes substrate}
-\label{subsec:phase6m-track-c-volovik-jannes}
+Jacobson obtained the Einstein equations from the thermodynamics of local
+horizons~\cite{JacobsonEFE1995}. The cosmological constant enters that derivation
+as an integration constant, so the argument alone does not predict its value or
+any change with time. Its extension to $f(R)$ gravity needs entropy
+production inside the horizon~\cite{ElingGuedensJacobson2006fR}. It does not
+select the function $f$.
 
-The M9 Volovik-Jannes ${}^3\!\text{He-A}$ substrate is PARTIAL-VIABLE
-under fixed $r_d$ at $\lesssim 1.5\sigma$. It serves as the cross-bridge
-anchor for the Phase~6e Sakharov 4-criterion test (§\ref{sec:phase6m-sakharov}).
+Lovelock gravity is the general theory with second-order field equations. In four
+dimensions it reduces to general relativity with a cosmological constant, so it
+offers no separate dark energy there. The superfluid of Khoury, Sakstein and
+Solomon~\cite{KhourySaksteinSolomon2018KSS} is a mechanism that cancels a large
+vacuum energy. We know of no fit of its expansion history to distance data.
 
-%% ─── End Track C ───
-
-
-\section{Sakharov criterion cross-bridge (final closure)}
+\section{Vacuum energy where the microscopic theory is known}
 \label{sec:phase6m-sakharov}
 
-Phase~6m closes the Sakharov 4-criterion induced-gravity test introduced
-in Phase~6e, providing a systematic $\Lambda_J$ vs $\Lambda_{\rm HK}$
-comparison across emergent-gravity substrates with the Sakharov
-4-criterion as discriminant. The test asks
-whether the Jacobson cosmological constant $\Lambda_J$ equals the
-Hawking-Killing $\Lambda_{\rm HK}$ value across substrate-level
-predictions; the equality holds if and only if four substrate-level
-conditions are satisfied:
-\begin{enumerate}
-\item Fermionic node structure (presence of low-energy fermion modes).
-\item Universal coupling (substrate degrees of freedom couple universally
-  to gravity).
-\item Non-zero trace of identity ($\text{tr}\, I \neq 0$).
-\item IR Lorentz recovery (the substrate's IR limit is Lorentz-invariant).
-\end{enumerate}
-The implication (Sakharov four-condition criterion implies
-$\Lambda_J = \Lambda_{HK}$, at the substrate level) is captured at the
-Boolean-projection layer in
-\texttt{sakharov\_induced\_gravity\_criterion\_implies\_lambda\_j\_eq\_lambda\_hk}
-(JTGR6, theorem renamed 2026-05-07 from the prior `\texttt{\_iff\_}'-suffix
-form to honestly reflect the one-way implication encoded at that layer).
-The Phase~6o Wave 4a substrate-derived refactor (Track 4; authorized
-2026-05-08 user-call C2) lifts this to substrate-physics-grounded
-$\mathbb{R}$-valued data via the new
-\texttt{SakharovExtended} structure: the existing four Boolean
-conditions are retained unchanged, and the structure additionally
-carries primary-source-grounded $\mathbb{R}$-valued $\lambda_J$ /
-$\lambda_{\rm HK}$ fields plus a witness-equality Prop discharging
-$\lambda_J = \lambda_{\rm HK}$ whenever Boolean condition~(iv) holds.
-The substantive (\,$\Rightarrow$\,) implication at the $\mathbb{R}$
-level is captured in JTGR12
-(\texttt{sakharov\_criterion\_implies\_lambda\_j\_eq\_lambda\_hk\_real});
-the ${}^3\!\text{He-A}$ extended substrate witness satisfies
-$\lambda_J = \lambda_{\rm HK}$ at $\mathbb{R}$ level (JTGR13,
-\texttt{volovikJannes\_he3a\_lambda\_j\_eq\_lambda\_hk\_real}); and the
-FLS BEC extended substrate witness structurally separates
-$\lambda_J \neq \lambda_{\rm HK}$ at $\mathbb{R}$ level (JTGR14,
-\texttt{flsBEC\_lambda\_j\_neq\_lambda\_hk\_real}).
+Two quantum fluids with an effective gravity allow the vacuum energy to be
+computed from the atoms up. In superfluid ${}^3$He-A the cosmological constant is the
+difference of two vacuum energies, and the term that it produces vanishes in
+equilibrium. In a dilute condensate the term in the equation of the acoustic metric is only
+a small part of the ground-state energy at a fixed ratio of the couplings. The two
+calculations define the term in different ways, so their values cannot be compared.
 
-\paragraph{Wave 4a.4 closure: biconditional retired (verdict (B)).}
-The deep-research return at
-\texttt{Lit-Search/Phase-6o/6o-Wave 4a FLS BEC Depletion-Factor
-$\Lambda$\_substrate Return.md} (returned 2026-05-06) closes the
-Wave~4a.4 deferred deliverable with verdict~(B): the
-(\,$\Leftarrow$\,)~biconditional is \emph{honestly retired} in favour
-of a one-way implication $\text{Sakharov 4-criterion} \Rightarrow
-\Lambda_J = \Lambda_{\rm HK}$ paired with a substantively-deeper
-substrate-physics encoding. Primary-source coverage of (\,$\Leftarrow$\,)
-is asymmetric: Volovik--Jannes 2012 \cite{JannesVolovik2012} (JETP
-Lett.\ 96, 215, \S\,VII) argues only \emph{forward}, from Atiyah--Bott--
-Shapiro topological protection at Weyl points to universal coupling
-and the equality $\Lambda_J \propto \Delta_0^4$ on $^3\!\text{He-A}$;
-no primary source argues the converse. The Finazzi--Liberati--Sindoni
-acoustic-BEC analogue \cite{FinazziLiberatiSindoni2012PRL,
-FinazziLiberatiSindoni2012Proc} provides an explicit substrate where
-universal coupling fails (depletion-sector atoms do not propagate on
-the BEC effective metric) \emph{and} $\Lambda_J \neq \Lambda_{\rm HK}$
-by the structurally enforced FLS Eq.~(71) depletion factor
-$\sqrt{\rho_0 a^3}$, but this only confirms the forward implication; it
-does not test (\,$\Leftarrow$\,). The depletion-factor finding is
-independently corroborated by the relativistic-BEC extension of
-Belenchia--Liberati--Mohd \cite{BelenchiaLiberatiMohd2014}. Shipping a
-genuine biconditional would constitute publication-novelty without
-primary-source precedent in either direction beyond the
-$^3\!\text{He-A}$ example; the one-way reading is the
-maximally-honest substrate-physics statement available.
+\paragraph{Superfluid ${}^3$He-A.} The quasiparticles near the nodes of the gap
+move in one effective metric $g$. At zero pressure the vacuum energy density
+is~\cite{JannesVolovik2012}
+\begin{equation}
+ \rho_{\rm vac}=\lambda\sqrt{-g_0}\,\left(r\ln r-r+1\right),\qquad
+ r=\frac{\sqrt{-g_0}}{\sqrt{-g}},
+ \label{eq:d5-he3-vacuum}
+\end{equation}
+where $g_0$ is the metric in equilibrium and $\lambda=\Delta_0^4/(6\pi^2\hbar^3)$
+is set by the gap $\Delta_0$. The bracket is positive except at $r=1$, where it is
+zero (\texttt{profile\_pos}, \texttt{profile\_eq\_zero\_iff}). It equals $1$ at $r=0$, the
+state without gravity (\texttt{profile\_zero}). Hence $\lambda\sqrt{-g_0}$ is the
+difference in energy between the vacuum without gravity and the vacuum with it.
+This formula describes changes of the transverse speed of the quasiparticles. The
+cosmological term is the derivative of $\rho_{\rm vac}$ with respect to the inverse metric. For
+$r>0$ it vanishes only at $r=1$ (\texttt{deriv\_profile\_eq\_zero\_iff}). The state without
+gravity is a second stationary point, and it is unstable~\cite{JannesVolovik2012}. The
+constant $\lambda$ is as large as the cutoff allows, yet the vacuum in equilibrium
+does not gravitate. This gravity does not obey the Einstein
+equations~\cite{JannesVolovik2012}, so the result is an analogy and not a
+prediction for the universe.
 
-The Wave~4a.4 closure ships the depletion factor as a load-bearing
-$\mathbb{R}$-valued substrate-physics field on \texttt{SakharovExtended}
-with the unconditional relation $\Lambda_J = \texttt{depletion} \cdot
-\Lambda_{\rm HK}$ (JTGR16,
-\texttt{sakharov\_depletion\_factor\_relation}). On
-$^3\!\text{He-A}$ the depletion factor is exactly~$1$ (JTGR17,
-\texttt{volovikJannes\_he3a\_depletion\_eq\_one}), reflecting universal
-coupling at the topologically protected Weyl point. On FLS BEC the
-depletion factor satisfies $0 < \texttt{depletion} < 1$ structurally
-(JTGR18, \texttt{flsBEC\_depletion\_strictly\_between\_zero\_and\_one})
-with placeholder $\sqrt{\rho_0 a^3} \approx 8 \times 10^{-3}$ for
-canonical Steinhauer-class $^{87}\text{Rb}$ parameters; the FLS p.~16
-domain-of-validity constraint $\rho_0 a^3 \ll 1$
-\cite{FinazziLiberatiSindoni2012Proc} enforces this
-strict-inequality bound non-tunably. The numeral $8 \times 10^{-3}$ is
-not a read-off of FLS Eq.~67/71. Deriving it would require that
-source's condensate density $\rho_0$ and scattering length $a$ for
-Steinhauer's canonical $^{87}\text{Rb}$ runs, an extraction this work
-has not performed; the value is recorded as
-\texttt{FLSBEC.DEPLETION\_FACTOR} at provenance tier PROJECTED with no
-human-verification record, and its primary-source derivation is
-deferred. No claim in this paper depends on its magnitude: JTGR18 and
-JTGR19 consume only $0 < \texttt{depletion} < 1$. The
-$^3\!\text{He-A}$
-vs.\ FLS~BEC depletion-factor asymmetry (JTGR19,
-\texttt{volovikJannes\_vs\_flsBEC\_depletion\_asymmetry}) is the load-
-bearing $\mathbb{R}$-valued substrate distinction the prior Boolean
-4-criterion did not capture. The composed honest-one-way closure
-(JTGR20, \texttt{wave\_4a\_4\_honest\_one\_way\_closure}) packages the
-(\,$\Rightarrow$\,) implication, the unconditional depletion-factor
-relation, the $^3\!\text{He-A}$ unit-depletion identity, and the FLS
-BEC strict-bound asymmetry into a single substantive theorem. The
-substrate-physics encoding is now load-bearing; the prior P5-anti-pattern
-Boolean projection of $\lambda_{\rm Eff}\!=\!\lambda_{\rm HK}$ has been
-strictly-extended to a witness-required $\mathbb{R}$-level identity.
+\paragraph{Dilute condensate.} Consider a condensate of density $\rho_0$ and scattering
+length $a$, whose atoms repel each other with strength $g$. A second coupling
+$\lambda'$ breaks the conservation of particle number and gives the quasiparticles a mass. In units of the leading energy density
+$g\rho_0^2/2$, the cosmological term of the acoustic gravity has the magnitude
+$\sqrt{\rho_0a^3}$ times a function of
+$\lambda'/(g\rho_0)$~\cite{FinazziLiberatiSindoni2012PRL,FinazziLiberatiSindoni2012Proc}. It comes
+from the atoms outside the condensate. At a fixed ratio of the couplings, a smaller
+$\rho_0a^3$ makes it smaller than any given fraction of the leading energy density
+(\texttt{no\_lower\_bound}). In a relativistic condensate the cosmological term has a
+different origin. It comes from the interaction and is present without this
+depletion~\cite{BelenchiaLiberatiMohd2014}.
 
-The substrate-level evaluations are:
-
-\begin{itemize}
-\item \texttt{volovik\_jannes\_he3a\_satisfies\_sakharov\_criterion}:
-  Volovik-Jannes ${}^3\!\text{He-A}$ satisfies all four conditions
-  (low-energy Weyl fermions; universal gravitational coupling via
-  the tetrad; $\text{tr}\, I = 4$; IR Lorentz recovery). The
-  substrate-derived $\Lambda$ value is
-  $\Lambda_J = \Delta_0^4 / (6\pi^2 \hbar^3)$ at
-  $\Delta_0 \approx \SI{1.6}{\milli\kelvin}$, with $\zeta = 2$.
-\item \texttt{finazzi\_liberati\_sindoni\_bec\_violates\_universal\_coupling}:
-  Finazzi-Liberati-Sindoni acoustic BEC violates condition~(ii) (universal
-  coupling): the BEC's superfluid phonon mode does not couple
-  universally to the substrate's effective gravitational sector at the
-  required order, producing $\Lambda_J \neq \Lambda_{\rm HK}$.
-\item \texttt{volovik\_jannes\_substrate\_anchors\_sakharov\_criterion}:
-  the Volovik-Jannes substrate is the natural anchor for the Sakharov
-  criterion; alternative substrates require explicit verification of
-  all four conditions.
-\end{itemize}
-
-The substrate-class assignment + unimodular $\Lambda_{\rm HK}$ escape
-route admits 5/6 Phase~6m candidates (NOT M8 KSS). The unimodular
-reformulation
-(\texttt{unimodular\_reformulation\_admits\_track\_c\_survivors}) provides
-the secondary admissibility route. Track~C M8 (KSS) does not pass
-through unimodular reformulation due to the Lorentz-violating
-substrate; it remains conditional on path-(a).
-
-\subsection*{§11.5 Sakharov $\Lambda_J$ vs $\Lambda_{\rm HK}$ (embedded short note)}
-\label{subsec:sakharov-short-note}
-
-The Sakharov 4-criterion test (§\ref{sec:phase6m-sakharov}) compares
-$\Lambda_J$ vs $\Lambda_{\rm HK}$ across emergent-gravity substrates
-with the Sakharov 4-criterion as discriminant, and constitutes a
-publishable observation in its own right. The full
-short-note outline lives at
-\texttt{temporary/working-docs/short\_note\_sakharov\_lambda\_j\_vs\_lambda\_hk\_outline.md}
-(${\sim}\SI{20}{\kilo\byte}$, 32~references). It is embedded here per
-Pipeline Invariant~\#14 default rather than spawning a stand-alone
-CQG/PRD letter. The narrative covers: (i)~the four substrate-level
-conditions and their physical content; (ii)~explicit numerics for
-${}^3\!\text{He-A}$ ($\Lambda_J = \Delta_0^4 / (6\pi^2 \hbar^3)$,
-$\Delta_0 \approx \SI{1.6}{\milli\kelvin}$, $\text{tr}\, I = 4$,
-$\zeta = 2$); (iii)~the BEC counterexample's failure mode at
-condition~(ii); (iv)~the unimodular reformulation as a $\Lambda_{\rm HK}$
-escape route admitting 5/6 substrates; (v)~implications for the wider
-emergent-gravity-DE program. User authorization for a 14th bundle
-target would elevate this to a stand-alone Letter.
-
-
-\section{Unified 7-class GD taxonomy and 3-tier applicability gradient}
-\label{sec:phase6m-taxonomy}
-
-The Phase~6m three-track closure is consolidated under a unified 7-class
-GD taxonomy in \texttt{DarkSectorClassificationExtension.lean}. Each
-mechanism is assigned to one of seven Gibbons--Duhem applicability classes:
-
-\begin{itemize}
-\item \emph{Class~0} (Track~A uniform): all causal-set DE mechanisms
-  share Class~0 membership (substrate-d.o.f.\ outside GD domain;
-  \texttt{track\_a\_uniform\_class\_0}; the membership is robust under
-  admissible prescriptions per
-  \texttt{class\_0\_membership\_robust\_under\_admissible\_prescriptions}).
-\item \emph{Class~(a)} (Track~C M8 unique): KSS-style Lorentz-violating
-  with anisotropic $c_s^2$ structure (\texttt{kss\_unique\_class\_a};
-  uniqueness within Phase~6m).
-\item \emph{Classes~(b), (c), (d)}: Track~B mechanism decomposition
-  (\texttt{track\_b\_class\_decomposition}). GD binds only for
-  Class~(c) and Class~(d) (\texttt{gd\_binds\_only\_for\_class\_c\_and\_class\_d}).
-\item \emph{Classes~(e), (f), (g)}: Track~C survivor decomposition
-  (\texttt{track\_c\_highest\_survival}); the 7-class structure
-  organises all five+ CLEARED-R5 candidates by their substrate
-  architecture.
-\end{itemize}
-
-The taxonomy supports a 3-tier applicability gradient
-(\texttt{phase6m\_class\_admits\_tier\_assignment}):
-
-\begin{itemize}
-\item \emph{Tier 1 (GD applies, NO-GO predicted)}: Classes~(c), (d),
-  i.e.\ Track~B's eight unanimous NO-GOs.
-\item \emph{Tier 2 (GD silent, alternative analytic toolkit needed)}:
-  Class~0 (causal-set DE), Class~(a) (KSS); the substrate
-  d.o.f.\ are outside GD's Lagrangian-scalar domain.
-\item \emph{Tier 3 (GD silent, geometric / cosmographic
-  applicability)}: Classes~(e), (f), (g), i.e.\ Track~C's five+ CLEARED-R5
-  survivors, where the analytic verdict comes from cosmographic
-  consistency rather than thermodynamic consistency.
-\end{itemize}
-
-The 7-class taxonomy is, to the best of our knowledge, the first
-unified organisational framework for emergent-gravity DE mechanisms.
-It sets up the
-flagship F~§8 dark-sector summary (which cites the 7-class structure as
-the substrate program's dark-sector classification framework) and the
-program's response to subsequent post-Phase-6m mechanism additions
-(any new mechanism enters via class-assignment + tier-assignment, with
-the orthogonality test against existing Phase~6m candidates following
-mechanically).
-
-The cross-bridge \texttt{class\_c\_admits\_orthogonality\_failure\_witness}
-provides the existential witness that Class~(c) admits a substrate
-configuration where the orthogonality principle fails, the mechanism
-that DEC instantiates in the Track~B closure. This is a Derived
-content theorem (the witness is constructed explicitly, not
-\texttt{decide}-on-hardcoded-flags); it is the rigorous companion to
-DEC's failure-of-\texttt{IsViable} via the factor-\#1 chain.
-
-The Phase~6m mechanism count is established by the Lean theorem
-\texttt{phase6m\_mechanism\_count}, which proves
-$|\text{allEntropicGravityCandidates}| + |\text{allJacobsonCandidates}| =
-17$, the lengths of the two enumerated lists for Tracks~B and~C
-respectively. Track~A's four candidates enter as inductive
-\texttt{CausalSetCandidate} constructors rather than as a
-\texttt{List}, so they are not summed by \texttt{phase6m\_mechanism\_count};
-counting them separately (via case-exhaustion on the inductive type)
-brings the full Phase~6m roster to $4 + 8 + 9 = 21$ mechanisms across
-all three tracks. All 21 classify into the unified 7-class GD
-taxonomy (\texttt{phase6m\_class\_admits\_tier\_assignment}), with the
-8/8 unanimous NO-GO closure on Track~B as the headline structural
-result.
+\paragraph{Consequence.} The zero-point energy of the emergent fields gives the
+cosmological term in neither fluid. The heat-kernel estimate of
+\S\ref{sec:paper42b} is an estimate of that kind, with the cutoff put in by hand.
+Its failure by a factor of about $10^{122}$ therefore does not show that an emergent
+gravity must have a large cosmological term. It shows that the term has to be
+derived together with the gravitational equations. The proofs are in
+\texttt{EmergentVacuumEnergy.lean}.
 
 
 \section{Discussion and outlook}
 \label{sec:discussion}
 
-The bundle's substantive contribution is the Phase~6m three-track
-closure (§\ref{sec:phase6m-track-a}--\S\ref{sec:phase6m-taxonomy}),
-which delivers (a)~Track~A's NO-GO+3-caveats verdict on causal-set DE,
-(b)~Track~B's complete-mechanism-family unanimous NO-GO closure on
-entropic-gravity DE, and (c)~Track~C's highest-survival verdict with
-$f(R)$ Exp+ArcTanh as the strongest CLEARED-R5 of any track. The
-Phase~6e Sakharov-criterion cross-bridge (§\ref{sec:phase6m-sakharov})
-provides a systematic $\Lambda_J$ vs $\Lambda_{\rm HK}$ test across
-emergent-gravity substrates with the Sakharov 4-criterion as
-discriminant, falsifying acoustic-BEC analog gravity at condition~(ii). The unified 7-class GD taxonomy
-(§\ref{sec:phase6m-taxonomy}) organises all $21$ mechanisms under a
-3-tier applicability gradient and sets up the response to subsequent
-mechanism additions.
+Five results carry over to other models of the dark sector.
 
-The bundle's structural caveats (Track~A GD-inapplicability under all
-admissible prescriptions; Barrow-bound prescription dependence; BDG
-$\sigma_\Lambda$ first-principles decomposition) are publishable
-short-note opportunities embedded as D5~§10.5 + §11.5 per Pipeline
-Invariant~\#14 default; user authorization would elevate them to
-stand-alone CQG/JCAP and CQG/PRD Letters respectively.
+First, a model should be compared with the direction in which $w$ changes, as well
+as with its present value. Holographic dark energy on the future event horizon
+can reach $w<-1$, but it crosses $-1$ in the direction opposite to the DESI fits.
 
-DR3 + Roman-(${\sim}2030$) cross-track forecast:
-pure-$\Lambda$ floating-$r_d$ disfavour reaches $\gtrsim 5\sigma$ at DR3
-and ${>}7\sigma$ at Roman; fixed-$r_d$ stays $<3\sigma$ throughout
-(fixed-vs-floating $r_d$ split = single empirical decider by 2030);
-$f(R)$ Exp/ArcTanh hold at $\gtrsim 5\sigma$ preference; M4 Pure Lovelock
-remains at the $1\sigma$-box edge. The closure programme thus has a
-2-3-year quantitative outlook even for the conditional CLEARED-R5
-candidates.
+Second, a better fit to distances is not enough for a theory that also changes the
+force between galaxies. The $f(R)$ models that improve the fit predict an
+unscreened force at the fitted parameters.
 
-\paragraph{Operator-growth bounds and platform scope.}
-%% Provenance: Wave 6v.3 cross-reference into D5's substrate-constraints
-%% framing. Numerical anchor: src/dkm_polariton/polariton_occupation_bound.py.
-%% Lean: SKEFTHawking.DKMBootstrap.polariton_dkm_f3_holds_at_pump_below_threshold
-%% + polariton_inherits_graphene_uniqueness_result
-%% (lean/SKEFTHawking/DKMBootstrap/PolaritonF3Bound.lean).
-A factorial-times-exponential operator-growth bound excludes
-super-factorial growth. The declaration
-\texttt{polariton\_dkm\_f3\_holds\_at\_pump\_below\_threshold}
-states this implication for an abstract commutator-norm sequence
-with $n_{\max}>0$ and the explicit hypothesis
-\texttt{IsBoundedByPolaritonPumpScale}. That hypothesis assumes
-the factorial-growth bound; it is not derived from a measured
-pump energy, photon number or pump-below-threshold condition.
+Third, a stochastic model needs a count of its histories. A causal-set
+$\Lambda$ can fit the DESI~DR2 distances, but only seven of about five million completed
+histories do so as well as $\Lambda$CDM. One well-chosen history therefore says little
+about the model.
 
-The normalized polariton, graphene and BEC parameter records all
-set $\tau=D=\chi=a=\varepsilon=1$. Their MIR witness reduces to
-$\tfrac12\le1$. The declaration
-\texttt{polariton\_inherits\_graphene\_uniqueness\_result}
-uses this witness without using its pump hypotheses.
-\texttt{PlatformBimodalOutcome} is an inclusive disjunction of that
-MIR bound and super-factorial growth; it does not establish an
-exclusive classification of physical platforms.
+Fourth, two fluids with a known microscopic theory have cosmological terms that
+the zero-point energy of their emergent fields does not give.
 
-The complementary concrete example in
-\texttt{BECBogoliubovBosonicGrowth} is the prescribed sequence
-$(2\kappa)!$. Its super-factorial-growth result concerns that
-sequence; a derivation from a BEC Hamiltonian remains a separate
-obligation. A physical platform assignment requires calibrated
-transport parameters and a justified relation between its
-Hamiltonian, occupation and operator-growth bound. A conversion
-from pulse energy to photon number does not supply that relation
-or establish a universal occupation threshold.
+Fifth, a null test of the equivalence principle bounds a composition-dependent
+coupling and cannot show that it is zero.
 
-The bundle ships at $\bundleTheorems$ Lean theorems / $\bundleModules$
-modules / zero active sorry / zero project-local axioms
-(the formerly-tracked \texttt{gapped\_interface\_axiom} from Phase~5s,
-unrelated to the dark sector, was retired into the tracked Prop
-\texttt{TPFConjecture} on 2026-05-19). The Phase~6m closure adds $50$ substantive theorems
-across 4 modules. The substantive count $\substantivetheorems$
-separates load-bearing from $\placeholdertheorems$ documentation-marker
-content.
+Four calculations would sharpen these results: the coefficient $c_H$ of the
+topological density (\S\ref{subsec:zhitnitsky}), a simulation of colliding
+condensates (\S\ref{subsec:sfdm-merger}), a joint fit of $f(R)$ models to
+distances and to the growth of structure, and a rule for how a causal-set
+$\Lambda$ varies in space.
 
 \section*{Methods and tools disclosure}
 The formal verification layer of this work was developed with
 substantial machine assistance: Lean~4 proof drafting and iteration
-used LLM-based agents (Anthropic Claude-family models) operating under
-the project's staged validation pipeline. Every proof is ultimately
+used LLM-based agents (Anthropic Claude-family models). Every proof is ultimately
 certified by the Lean~4 kernel via \texttt{lake build} on the public
 repository, independently of any AI tool. Manuscript prose was AI-assisted and human-reviewed.
-The repository's public validation suite reports, for every
-draft, any numerical value written inline in prose rather than
-sourced from a generated table; that report is the authority on
-this manuscript's numerical provenance.
 
 \begin{thebibliography}{99}
 
@@ -1664,6 +1188,40 @@ F.~Plaza and L.~Kraiselburd,
 cosmological data,''
 Phys.\ Rev.\ D \textbf{112}, 023554 (2025), arXiv:2504.05432.
 
+\bibitem{Li2004HDE}
+M.~Li, ``A model of holographic dark energy,''
+Phys.\ Lett.\ B \textbf{603}, 1 (2004), arXiv:hep-th/0403127.
+
+\bibitem{LiWang2025}
+J.-X.~Li and S.~Wang,
+``A comprehensive numerical study on four categories of holographic dark energy
+models,'' J.~Cosmol.\ Astropart.\ Phys.\ \textbf{07} (2025) 047, arXiv:2412.09064.
+
+\bibitem{TyagiHaridasuBasak2024}
+U.~K.~Tyagi, S.~Haridasu, and S.~Basak,
+``Holographic and gravity-thermodynamic approaches in entropic cosmology:
+Bayesian assessment using late-time data,''
+Phys.\ Rev.\ D \textbf{110}, 063503 (2024), arXiv:2406.07446.
+
+\bibitem{AdhikaryDasOdintsovPaul2025}
+P.~Adhikary, S.~Das, S.~D.~Odintsov, and T.~Paul,
+``Dark energy era with a resolution of Hubble tension in generalized entropic
+cosmology,'' arXiv:2507.15273 (2025).
+
+\bibitem{PadmanabhanPadmanabhan2013CosMIn}
+H.~Padmanabhan and T.~Padmanabhan,
+``CosMIn: The solution to the cosmological constant problem,''
+Int.\ J.\ Mod.\ Phys.\ D \textbf{22}, 1342001 (2013), arXiv:1302.3226.
+
+\bibitem{CadoniCasadioGiustiMuckTuveri2018}
+M.~Cadoni, R.~Casadio, A.~Giusti, W.~M\"uck, and M.~Tuveri,
+``Effective fluid description of the dark universe,''
+Phys.\ Lett.\ B \textbf{776}, 242 (2018), arXiv:1707.09945.
+
+\bibitem{Hossenfelder2017Covariant}
+S.~Hossenfelder, ``Covariant version of Verlinde's emergent gravity,''
+Phys.\ Rev.\ D \textbf{95}, 124018 (2017), arXiv:1703.01415.
+
 \bibitem{TyagiHaridasuBasak2025}
 U.~K.~Tyagi, S.~Haridasu, and S.~Basak,
 ``Constraints on Generalized Gravity-Thermodynamic Cosmology from
@@ -1715,17 +1273,107 @@ DOI: 10.1134/S0021364012160059, arXiv:1108.5086.
 
 %% ── Phase 6m r_d rescue-range bracketing literature ──
 
-\bibitem{ParkRatra2025rd}
-C.-G.~Park and B.~Ratra,
-``$r_d$ treatment as DDE-preference driver; $A_L$ freedom,''
-arXiv:2501.03480 (2025).
-
-\bibitem{WangYinTension2025rd}
-X.~Wang and Z.~Yin,
-``CMB / BAO / SN tensions and apparent DDE significance,''
-arXiv:2504.15222 (2025).
-
 %% ── Phase 6m Lean infrastructure ──
+
+%% ── fluctuating Lambda, f(R), thermodynamics, free fall ──
+
+\bibitem{AhmedDodelsonGreeneSorkin2004}
+M.~Ahmed, S.~Dodelson, P.~B.~Greene, and R.~Sorkin,
+``Everpresent $\Lambda$,''
+Phys.\ Rev.\ D \textbf{69}, 103523 (2004), arXiv:astro-ph/0209274.
+
+\bibitem{ZwaneAfshordiSorkin2018}
+N.~Zwane, N.~Afshordi, and R.~D.~Sorkin,
+``Cosmological tests of everpresent $\Lambda$,''
+Class.\ Quantum Grav.\ \textbf{35}, 195003 (2018), arXiv:1703.06265.
+
+\bibitem{DasNasiriYazdi2023}
+S.~Das, A.~Nasiri, and Y.~K.~Yazdi,
+``Aspects of everpresent $\Lambda$ (I): a fluctuating cosmological constant from
+spacetime discreteness,''
+J.~Cosmol.\ Astropart.\ Phys.\ \textbf{10} (2023) 047, arXiv:2304.03819.
+
+\bibitem{DasNasiriYazdi2024}
+S.~Das, A.~Nasiri, and Y.~K.~Yazdi,
+``Aspects of everpresent $\Lambda$ (II): cosmological tests of current models,''
+J.~Cosmol.\ Astropart.\ Phys.\ \textbf{10} (2024) 076, arXiv:2307.13743.
+
+\bibitem{Barrow2007EverpresentBound}
+J.~D.~Barrow, ``A strong constraint on ever-present Lambda,''
+Phys.\ Rev.\ D \textbf{75}, 067301 (2007), arXiv:gr-qc/0612128.
+
+\bibitem{FengGongLiuYanChen2025fR}
+S.~Feng, Y.~Gong, X.~Liu, J.-H.~Yan, and X.~Chen,
+``Constraining and comparing the dynamical dark energy and $f(R)$ modified gravity
+models with cosmological distance measurements,'' arXiv:2510.23105 (2025).
+
+\bibitem{BurrageSakstein2017Chameleon}
+C.~Burrage and J.~Sakstein, ``Tests of chameleon gravity,''
+Living Rev.\ Relativ.\ \textbf{21}, 1 (2018), arXiv:1709.09071.
+
+\bibitem{HuSawicki2007}
+W.~Hu and I.~Sawicki,
+``Models of $f(R)$ cosmic acceleration that evade solar-system tests,''
+Phys.\ Rev.\ D \textbf{76}, 064004 (2007), arXiv:0705.1158.
+
+\bibitem{WangHuiKhoury2012}
+J.~Wang, L.~Hui, and J.~Khoury,
+``No-go theorems for generalized chameleon field theories,''
+Phys.\ Rev.\ Lett.\ \textbf{109}, 241301 (2012), arXiv:1208.4612.
+
+\bibitem{DesmondFerreira2020}
+H.~Desmond and P.~G.~Ferreira,
+``Galaxy morphology rules out astrophysically relevant Hu--Sawicki $f(R)$ gravity,''
+Phys.\ Rev.\ D \textbf{102}, 104060 (2020), arXiv:2009.08743.
+
+\bibitem{JacobsonEFE1995}
+T.~Jacobson,
+``Thermodynamics of spacetime: the Einstein equation of state,''
+Phys.\ Rev.\ Lett.\ \textbf{75}, 1260 (1995), arXiv:gr-qc/9504004.
+
+\bibitem{ElingGuedensJacobson2006fR}
+C.~Eling, R.~Guedens, and T.~Jacobson,
+``Nonequilibrium thermodynamics of spacetime,''
+Phys.\ Rev.\ Lett.\ \textbf{96}, 121301 (2006), arXiv:gr-qc/0602001.
+
+\bibitem{KhourySaksteinSolomon2018KSS}
+J.~Khoury, J.~Sakstein, and A.~R.~Solomon,
+``Superfluids and the cosmological constant problem,''
+J.~Cosmol.\ Astropart.\ Phys.\ \textbf{08} (2018) 024, arXiv:1805.05937.
+
+\bibitem{Yerokhin2026}
+D.~A.~Yerokhin,
+``Phantom-divide crossing in Barrow--Tsallis holographic dark energy with a
+scale-dependent Barrow exponent,'' arXiv:2607.26089 (2026).
+
+\bibitem{Volovik2024Vestigial}
+G.~E.~Volovik, ``Fermionic quartet and vestigial gravity,''
+JETP Lett.\ \textbf{119}, 330 (2024), arXiv:2312.09435.
+
+\bibitem{Touboul2022}
+P.~Touboul \emph{et al.},
+``MICROSCOPE mission: final results of the test of the equivalence principle,''
+Phys.\ Rev.\ Lett.\ \textbf{129}, 121102 (2022), arXiv:2209.15487.
+
+\bibitem{KraussTremaine1988}
+L.~M.~Krauss and S.~Tremaine,
+``Test of the weak equivalence principle for neutrinos and photons,''
+Phys.\ Rev.\ Lett.\ \textbf{60}, 176 (1988).
+
+\bibitem{Longo1988}
+M.~J.~Longo,
+``New precision tests of the Einstein equivalence principle from SN1987A,''
+Phys.\ Rev.\ Lett.\ \textbf{60}, 173 (1988).
+
+\bibitem{Wagner2012}
+T.~A.~Wagner, S.~Schlamminger, J.~H.~Gundlach, and E.~G.~Adelberger,
+``Torsion-balance tests of the weak equivalence principle,''
+Class.\ Quantum Grav.\ \textbf{29}, 184002 (2012), arXiv:1207.2442.
+
+\bibitem{Pendlebury2015}
+J.~M.~Pendlebury \emph{et al.},
+``Revised experimental upper limit on the electric dipole moment of the neutron,''
+Phys.\ Rev.\ D \textbf{92}, 092003 (2015), arXiv:1509.04411.
 
 \bibitem{Lean4}
 L.~de~Moura and S.~Ullrich, ``The Lean 4 theorem prover and programming

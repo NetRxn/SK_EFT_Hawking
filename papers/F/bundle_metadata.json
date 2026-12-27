@@ -142,19 +142,14 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.EntropicGravityDarkEnergy.both_decisive_bayes_bounds_exceed_jeffreys_decisive",
-      "claims": "ABSTRACT + §8.4 + §10 — the genuinely Bayes-decisive PAIR (Tsallis-aggregate + Odintsov) as a single theorem. The abstract's 'two of four quantitative mechanisms exceed Jeffreys-decisive' is this theorem, and the careful wording is load-bearing",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.HolographicDarkEnergy.crossing_is_downward",
+      "claims": "Holographic dark energy: w can cross -1 only from above to below",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.EntropicGravityDarkEnergy.all_quantitative_bounds_disfavoured",
-      "claims": "§8.4 — the 4-conjunct MIXED-threshold aggregator, adding Verlinde at >= 5 sigma and Barrow at the information-criteria moderate level. Deliberately not stated as four decisive exclusions",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.EntropicGravityDarkEnergy.r_d_independent_count_eight",
-      "claims": "§8.4 — the r_d-independence count underwriting the claim that the closure survives the r_d-anchoring rescue",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.FRScreening.not_canScreen",
+      "claims": "f(R): no body of potential up to 0.01 suppresses the extra force at those fits",
+      "declared": "2026-12-27"
     }
   ],
   "tier": 0,
@@ -190,7 +185,7 @@
     "ceiling": 150,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 24,
+  "compiled_pages": 22,
   "compile_gate_ok": true,
   "critical_open": 3
 }

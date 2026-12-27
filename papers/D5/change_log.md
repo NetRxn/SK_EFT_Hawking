@@ -285,3 +285,33 @@ Phase 7b sub-wave 7b.2 ledger entry: 1 person-day effort for fresh first-pass + 
 - The tetrad potential in the text, the figure and `formulas.py` is the cutoff potential proved in `ADWEffectivePotential.lean`. The earlier expression had twice the correct coefficient of the `C^4 log` term (issue 471). The corrected derivation follows pull request 91 (Astra).
 - The viability figure is redrawn at column proportions, with the internal labels removed.
 - `stage13_redo_required` stays true.
+
+## 2026-12-27 — Deregister-lean-modules
+
+- Modules deregistered: `BBNUnified`, `CausalSetDarkEnergy`, `CosmologicalConstantEmergent`, `DarkSectorClassificationExtension`, `EntropicGravityDarkEnergy`, `EquivalencePrincipleClassification`, `FractonDarkMatter`, `HeatKernelExpansion`, `JacobsonThermoGRDarkEnergy`, `QuantumCrooks.ConcreteComplex`, `QuantumCrooks.HigherDimensional`, `QuantumCrooks.SKEFTConnection`, `ThetaVacuumFiniteT`, `VestigialPhaseEPViolation`, `Z16AnomalyForcesThetaBar`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The rewritten draft no longer rests on them. Their dark-energy theorems compared typed-in constants or assigned verdicts, and the draft now cites HolographicDarkEnergy, FRScreening, EmergentVacuumEnergy and VestigialFreeFall instead (issue 419). Four of the names were never built.
+
+## 2026-12-27: Dark-sector comparisons redone (issues 403, 419)
+
+- Mergers: the former forecast used the density jump of an ideal gas with index 2 and a signal-to-noise that was set equal to a target table. The new estimate uses index 3, which follows from the published pressure, and computes the signal from the density, the size of the compressed region and shape noise. The result depends mainly on that size. No source shows that a front forms.
+- Causal sets: assigned verdicts and typed-in constants are replaced by a simulation of Model 1 (8 million histories started, 4,807,385 completed). Its completed fractions agree with the published ones.
+- Holographic and entropic dark energy: the count of eight excluded candidates is removed. The published comparisons are tabulated with their data and statistic, and the direction of the crossing of w = -1 is proved.
+- f(R): the fits are tabulated with the deviation 1 - f'(R). The former text called the exponential and arctanh forms the strongest survivors. All fits that improve on LambdaCDM are unscreened in galaxies and clusters.
+- Two quantum fluids: the four-condition criterion is removed. The vacuum energy of 3He-A and of a dilute condensate is stated from the sources, with the properties proved in Lean.
+- Equivalence principle: the former text assigned an Eotvos ratio of 1 to the vestigial phase. The new text derives the ratio for a given difference of the two potentials and states that its size in vestigial gravity is not known. Limits for the Galaxy and its dark matter as the source are added from supernova 1987A and from torsion balances. The completed fractions of the causal-set histories are stated to depend on the step size, against the published statement that they level off.
+- The paragraph on operator growth in polaritons is removed. It did not concern the dark sector.
+- The title names the subject instead of the project.
+- Extra radiation: the allowed excess is 0.28. The former text used the upper error bar, 0.34.
+- The viability matrix, the nucleosynthesis matrix, the equivalence-principle matrix and the scan of the emergent vacuum energy are replaced by one table and by text.
+- Apex theorems follow the new text. 68 entries are removed and 23 are added.
+- `stage13_redo_required` stays true. No review stage is claimed as passed.
+
+## 2026-12-27 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Dark-energy, equivalence-principle and merger sections rewritten (issues 403 and 419).

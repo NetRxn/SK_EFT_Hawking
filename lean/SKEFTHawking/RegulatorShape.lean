@@ -36,7 +36,9 @@ The module works in the inverse variable `t = 1/u`, where
 
 That the first-order coefficient for the weight `w` is the sharp-cutoff
 coefficient times `shapeFactor k w` is the definition `shapedCoeff`; it is
-not derived from the proper-time integrals here. Finiteness of the `k`-th
+not derived from the proper-time integrals here, but in `ProperTimeExpansion`
+(`inducedSpeedSq_rescaled_hasDerivWithinAt`,
+`diracInducedSpeedSq_rescaled_hasDerivWithinAt`). Finiteness of the `k`-th
 moment appears in every sign statement as the hypothesis
 `IntegrableOn (fun t => t^(k−1) * w t) (Ioi 0)`. Weights are functions on the
 whole line; only their values on `t > 0` enter the moments, and the bounds

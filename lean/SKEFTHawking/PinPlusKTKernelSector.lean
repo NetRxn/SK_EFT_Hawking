@@ -325,11 +325,12 @@ signature story, which further decomposes as:
   MISSING: `σ : Ω₄^{Spin} → ℤ` injective (Benedetti Thm 20.14, bounded-elementary) + the ONE
   handle-trade lemma (Benedetti 20.17, deep-new; dossier K5b/K5c). Carrier-side: this is what would
   let `KernelReducesToSpin`'s spin representatives be classified by a single integer.
-* **Rokhlin `16 ∣ σ` for spin (the ÷32 BASE).** IN-TREE (E2): `GMRokhlinDischarge.sixteen_dvd_sig_of_gm_null`,
-  `SpinCharSurfaceData.rokhlin` (`16 ∣ latticeSig`), `CharacteristicSquareModSixteen`,
+* **Rokhlin `16 ∣ σ` for spin (the ÷32 BASE).** CITED, not proved here. In-tree are
+  implications from an assumed Guillou–Marin congruence or characteristic-square hypothesis: `GMRokhlinDischarge.sixteen_dvd_sig_of_gm_null`,
+  `SpinCharSurfaceData.sixteen_dvd_latticeSig` (`16 ∣ latticeSig`), `CharacteristicSquareModSixteen`,
   `sig_zmod16_of_charSq16`, `sixteen_dvd_sig_of_gm_metabolic`; the Arf–FK bridge assets
-  (`CharSurfaceRokhlinAssembly`, `GMArfVanishing`, `AlgebraicRokhlin`, `RokhlinFromHM`). The `16 ∣ σ`
-  half is essentially assembled.
+  (`CharSurfaceRokhlinAssembly`, `GMArfVanishing`, `AlgebraicRokhlin`, `RokhlinFromHM`). None of
+  them proves `16 ∣ σ` for spin manifolds.
 * **The ÷32 Pin⁺ refinement (`32 ∣ σ ⟺ spin Pin⁺-bounds`).** MISSING: no in-tree asset. Needs the
   Enriques-surface / Habegger content (`w₂(E) ≠ 0`, `π₁ = ℤ/2`, `H²(E) = ℤ¹⁰ ⊕ ℤ/2`) refining
   Rokhlin's `16 ∣ σ` to the Pin⁺ `32 ∣ σ`. This is the one genuinely-missing signature-level piece;
@@ -346,6 +347,7 @@ signature story, which further decomposes as:
       cyclic generator.
   (4) `KTNonSplit` / `KummerWitness` — the non-split lower bit (dossier §5, the critical node);
       structural option-1 `8 • [ℝP⁴] = [Kummer] ≠ 0`.
-The Rokhlin `16 ∣ σ` base and the ÷32-UPPER (`2·Kummer bounds`) are the parts already in hand. -/
+The Rokhlin `16 ∣ σ` base is cited (not formalized); the ÷32-UPPER (`2·Kummer bounds`) is the part
+already in hand. -/
 
 end SKEFTHawking.PinPlusKTKernelSector

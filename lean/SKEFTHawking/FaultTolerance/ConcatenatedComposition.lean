@@ -3,9 +3,9 @@ SK_EFT_Hawking TODO-D35, second half: the levels, composed.
 
 WHAT WAS STILL OPEN
 -------------------
-`MalignantUnionBound.lean` closed the SINGLE-level step: an ex-Rec whose
-malignant-pair set has cardinality `A`, under local stochastic noise at rate `ε`,
-fails with probability at most `A · ε²`. What it did not do is compose levels, so
+`MalignantUnionBound.lean` closed the SINGLE-level step: an ex-Rec that fails
+only when one of its `A` malignant pairs fails jointly, each pair failing
+jointly with probability at most `ε²`, fails with probability at most `A · ε²`. What it did not do is compose levels, so
 `Concatenation.agpLevelSequence` remained *defined* by `ε_{L+1} = A · ε_L²`
 rather than derived, and `DoubleExp.agp_double_exp_bound` — which already takes
 the recursion as a HYPOTHESIS rather than a definition — had that hypothesis
@@ -34,11 +34,22 @@ Two things remain pinned, and both are deliberate:
 
 * **`A` is a hypothesis, not a derivation.** `hcard` says each level's
   malignant-pair set has cardinality `A`; for the Steane CNOT ex-Rec
-  `A_CNOT = 35235` is still pinned to AGP 2006 §8.3 eq. (36) in `Counting.lean`.
+  `A_CNOT = 35235` is still pinned to AGP 2006 §8.3 (after eq. 32) in `Counting.lean`.
   Deriving it is a combinatorial enumeration over a concrete circuit.
-* **`hstruct` and `hindep` are modelling assumptions, stated as hypotheses so a
-  reader can see exactly what the derivation rests on.** They are the AGP noise
-  model's content, not consequences of it proved here.
+* **`hstruct` and `hsubmul` are modelling assumptions, stated as hypotheses so a
+  reader can see exactly what the derivation rests on.** Neither is the
+  published model. `hstruct` has the pair route only; the source's rectangles
+  also fail through triples with no malignant pair, which adds a cubic term.
+  `hsubmul` asks for pairwise sub-multiplicativity at every level; the source's
+  theorems assume independent stochastic noise, and its §11.1 remarks that the
+  proof needs only that every `r` locations fail jointly with probability at
+  most `ε^r` (called local stochastic noise in arXiv:0904.2557). Local stochastic
+  noise does not give `hsubmul` (`localStoch_not_submul`), and `hsubmul` at the
+  physical level alone does not give the conclusion
+  (`pairwise_at_base_not_sufficient`).
+  The derivation from local stochastic noise, with pairs and triples, is
+  `localStoch_level` in `LocalStochastic.lean`; the published recursion and
+  threshold are in `AGP/PublishedRecursion.lean`.
 
 ⚠️ `agp_threshold_steane` itself is a statement about real numbers and cannot
 "consume" a measure. What closes the gap is that the *probabilistic* capstone
@@ -100,17 +111,17 @@ bound applied at each level with the previous level's rate.
 probability at most `agpSeq A ε₀ L`, derived level by level from the single-level
 union bound rather than assumed.
 
-The hypotheses are exactly the AGP model: a base-level rate (`hbase`), a constant
-malignant-pair count bound (`hcard`), the concatenation structure (`hstruct`), and
-sub-multiplicativity of constituent failures (`hsubmul`).
+The hypotheses are those of the pair-only model: a base-level rate (`hbase`), a
+constant malignant-pair count bound (`hcard`), the pair-route concatenation
+structure (`hstruct`), and sub-multiplicativity of constituent failures at every
+level (`hsubmul`). `hsubmul` is assumed at each level and is not derived from a
+hypothesis on the physical noise; for that see `localStoch_level`.
 
-⚠️ Both `hcard` and `hsubmul` are deliberately the WEAKEST forms the proof uses.
-`hcard` was `= A` where only `≤ A` is needed and the bound is monotone in the
-card; `hsubmul` was full `IndepSet`, an equality, where only `μ (s ∩ t) ≤ μ s * μ t`
-is needed. Independence excludes negatively-correlated noise, and equality on the
-card excludes any ex-Rec whose malignant set is a proper subset of the available
-pairs — that is, all of them. `submul_of_indepSet` converts an independent model,
-so nothing that had the stronger hypotheses loses anything. -/
+`hcard` is `≤ A` because the bound is monotone in the card, and `A` is the
+number of malignant pairs by definition, so a rectangle type with fewer
+malignant pairs is covered. `hsubmul` asks only for `μ (s ∩ t) ≤ μ s * μ t`, which
+independence supplies (`submul_of_indepSet`) and which also holds for negatively
+correlated pairs. -/
 theorem levelFailure_le_agpSeq
     {μ : Measure Ω} {Loc : ℕ → Type*}
     (fail : ∀ L, Loc L → Set Ω)
@@ -132,15 +143,7 @@ theorem levelFailure_le_agpSeq
     refine le_trans
       (exRecFailure_le_agpRecursionStep_of_submul (μ := μ) (fail L) (malignant L j)
         (ε := ((agpSeq (A : NNReal) ε₀ L : NNReal) : ENNReal)) ih (hsubmul L j)) ?_
-    -- ⚠️ `hcard` is `≤`, not `=`, and the bound is MONOTONE in the card, which is
-    -- exactly what `agp_bound_mono_card` states — and it is CALLED here rather than
-    -- re-derived inline, because a comment naming a lemma it does not invoke is the
-    -- rot rule 3 of the preemptive-strengthening discipline exists to stop. (Its
-    -- sibling `agp_bound_mono_malignant_set` is monotone in the SET, which is a
-    -- different statement and does not apply at this call site.) A real ex-Rec's
-    -- malignant set is a SUBSET of the pairs available, so `≤ A` is what it can
-    -- supply; demanding equality made the hypothesis unsatisfiable for the models
-    -- the theorem is about.
+    -- `hcard` is `≤ A`, and the bound is monotone in the card.
     refine le_trans (agp_bound_mono_card _ (hcard L j)) ?_
     rw [agpSeq_succ]
     push_cast
@@ -149,7 +152,7 @@ theorem levelFailure_le_agpSeq
 /-! ## 3. What the composition buys
 
 The two statements a reader of D6 §7 wants, now about a probability rather than
-about a sequence: double-exponential suppression, and — below the Steane
+about a sequence: double-exponential suppression, and — below the pair-only
 threshold — a failure probability driven to zero.
 -/
 
@@ -180,11 +183,12 @@ theorem concatenated_failure_double_exp
         agpLevelSequence_double_exp_bound (A : ℝ) (ε₀ : ℝ)
           (by positivity) (by positivity) L
 
-/-- **Below the Steane threshold, the composed failure probability is suppressed
-to zero.** This is the statement whose dependency closure reaches BOTH the
-measure-theoretic union bound of `MalignantUnionBound.lean` AND the real-valued
-threshold chain of `AGP/Threshold.lean` — which is what "the recursion is
-machine-checked from the ex-Rec structure" means. -/
+/-- **Below the pair-only threshold `1/35235`, the composed failure probability
+of the pair-only model satisfies `A_CNOT · P < 1` from level 1 on.** Its
+dependency closure reaches both the measure-theoretic union bound of
+`MalignantUnionBound.lean` and the real-valued chain of `AGP/Threshold.lean`.
+The corresponding statement with the source's triples, from local stochastic
+noise and below `1/36108`, is `AGP.steane_localStoch_failure_double_exp`. -/
 theorem steane_concatenated_failure_below_threshold
     {μ : Measure Ω} {Loc : ℕ → Type*}
     (fail : ∀ L, Loc L → Set Ω)

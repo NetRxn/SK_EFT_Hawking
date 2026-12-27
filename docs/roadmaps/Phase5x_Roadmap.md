@@ -55,9 +55,9 @@ Without right-handed neutrinos the Standard Model needs a hidden sector of ℤ�
 FG e-loops source torsion but not Ricci curvature (traceless T^μν → R=0). Cross-section with nucleons is purely gravitational (~10⁻⁹⁰ cm²). Mass is **parametrically undetermined** without microscopic loop condensation model — this is a BLOCKER for quantitative predictions. Two independent torsion channels coexist in ADW+FG: fermion-sourced (Boos-Hehl) and loop-sourced (Fang-Gu). ADW structural compatibility is excellent.
 - **Source:** `Lit-Search/Phase-5x/Fang-Gu Torsion Dark Matter  Phenomenology from Topological Gravity.md`
 
-### Finding 4: SFDM Hawking Temperature Is Completely Unobservable → Redirect to MOND Corrections ⚡W1b: Merger Forecast = CONDITIONAL GO
-T_H for all SFDM astrophysical scenarios is 10⁻²³ to 10⁻²⁹ K. The **primary scientific payoff** is NOT the Hawking temperature but: (1) dissipative corrections to MOND force law, (2) FDR noise floor as irreducible scatter in RAR (~10⁻⁵-10⁻³), (3) sonic boom phenomenology in cluster mergers (detectable NOW via Euclid/Roman weak lensing), (4) backreaction driving core-cusp flattening. Full SK-EFT ↔ SFDM parameter mapping exists. 6 new Lean theorems (2 easy, 2 medium, 2 hard).
-- ⚡**W1b QUANTITATIVE MERGER FORECAST (Conditional GO):** BK fiducial (m=0.6 eV, Λ=0.2 meV) → c_s=1,525 km/s at 10¹⁴ M☉. All 5 canonical mergers supersonic: Bullet M=1.77, Pandora M=2.23, A520 M=1.51, El Gordo M=1.64, MACS J0025 M=1.31. R-H density jump ~49% (corrected for condensate fraction). Single-merger S/N 0.3–1.0; stacking ≥30 mergers → 3.5–5.7σ (Euclid/Roman). First 3σ by ~2028. **Gap confirmed: BK 2025 Physics Reports (arXiv:2505.23900, 118 pages) has NO quantitative merger forecast — Paper 17 fills this gap.** Smoking gun: velocity-threshold step function at M=1 (SFDM-unique). Condensate fraction complication: 10¹⁵ M☉ clusters 0% superfluid; 10¹³ M☉ groups 96% — group-cluster mergers may be better targets. Abell 520 dark core (Jee+2012, >10σ, M/L=588) is contested but potentially SFDM signal. El Gordo cleanest SIDM discriminant. SK-EFT shock width Δr ~ (η/ρ)/(c_s(M²-1)) is unique program contribution. Recommended Paper 17 “money plot”: two-panel figure — DM-galaxy offset vs v/c_s (step function) + stacked κ profile.
+### Finding 4: SFDM Hawking Temperature Is Completely Unobservable → Redirect to MOND Corrections
+T_H for all SFDM astrophysical scenarios is 10⁻²³ to 10⁻²⁹ K. The **primary scientific payoff** is NOT the Hawking temperature but: (1) dissipative corrections to MOND force law, (2) FDR noise floor as irreducible scatter in RAR (~10⁻⁵-10⁻³), (3) a possible front in cluster mergers, (4) backreaction driving core-cusp flattening. Full SK-EFT ↔ SFDM parameter mapping exists. 6 new Lean theorems (2 easy, 2 medium, 2 hard).
+- **Merger estimate:** 58 to 77% density excess for an adiabatic front between equal bodies; clusters needed for 3σ depend on the unknown front size. See [W5_SFDM_Merger_Forecast.md](../dark_sector/W5_SFDM_Merger_Forecast.md).
 - **Source (W1):** `Lit-Search/Phase-5x/SK-EFT Dissipative Framework Applied to Superfluid Dark Matter  Feasibility Study.md`
 - **Source (W1b):** `Lit-Search/Phase-5x/5x-SFDM Cluster Merger Sonic Boom  Observational Forecast for Euclid Roman.md`
 - ⚡**H₀ Tension Assessment (April 2026):** H0DN Collaboration H₀ = 73.50 ± 0.81 (>5σ vs Planck). **Impact on merger forecast: verdict unchanged.** Σ_cr shifts ~8% higher at H₀ = 73.5 → S/N estimates drop ~4% → well within dominant Λ uncertainty. BK-Wang (2017) phonon-mediated late-time acceleration provides thematic hook connecting SFDM phonon EFT to H₀ tension. S₈ tension (σ₈ low in WL surveys) slightly benefits shock detection — suppressed κ_cluster makes fractional SFDM perturbation more prominent. EDE resolutions do not modify BK merger predictions (different physics/epoch).
@@ -157,7 +157,7 @@ L=6,8 MC data is **insufficient** to determine transition order (first vs second
 The deep research findings substantially reshape the wave priorities:
 
 1. **Track A confirmed highest priority.** Both ℤ₁₆ (Wave 2) and ADW CC (Wave 3) have concrete formalization targets. KV branch/model selection and likelihood remain uncomputed; ADW magnitude and QCD provenance require separate validation.
-2. **Wave 5 (SFDM) reframed ⚡AND ELEVATED.** The original goal of computing T_H for galactic sonic horizons is moot — T_H is unobservable (10⁻²³-10⁻²⁹ K). Redirect entirely to: dissipative MOND corrections, FDR noise in RAR scatter, and cluster merger sonic boom phenomenology. ⚡**W1b: Merger forecast now CONDITIONAL GO with quantitative S/N (3.5–5.7σ stacked ≥30). Fills confirmed BK literature gap. Paper 17's "money plot." PROMOTED to co-primary with Track A.**
+2. **Wave 5 (SFDM) reframed.** The original goal of computing T_H for galactic sonic horizons is moot — T_H is unobservable (10⁻²³-10⁻²⁹ K). Redirect entirely to: dissipative MOND corrections, FDR noise in RAR scatter, and cluster merger sonic boom phenomenology. The merger estimate is in [W5_SFDM_Merger_Forecast.md](../dark_sector/W5_SFDM_Merger_Forecast.md).
 3. **Wave 6 (Vestigial Relics) BLOCKED by MC extension.** All downstream relic physics depends on determining the transition order. L=10,12,16 MC with Binder cumulants is the gate. Cross-reference Phase 5d (ADW/RHMC) for shared infrastructure.
 4. **Wave 7 (Fracton DM) critical vulnerability resolved ⚡Drilldown: UPGRADED to VIABLE (conditional).** 3D gapped fracton topological order destroyed at T > 0, BUT p-wave dipole superfluid is thermodynamically stable at all T > 0 in d=3 (Kapustin-Spodyneiko PRB 2022, Jensen-Raz PRL 2024). ~~⚡W1b: NON-VIABLE (weak form).~~ ⚡**Drilldown: z=4 subdiffusion survives in p-wave phase (Głódkowski et al. 2024). BBN constraint relaxed from Arrhenius M_d ≳ 10 MeV to condensate condition μ ≳ 1 MeV. Dark QCD UV completion naturally places M_d ~ Λ_dark ~ MeV–GeV. Viable window expanded from 4 decades to ~6–9 decades (MeV–TeV, conservatively). Theorem 13 split into 13a-d (+1 net new).**
 5. **Wave 4 (Fang-Gu) has limited formalization upside.** Mass parametrically undetermined; only 4 priority gaps identified. Best treated as a shorter assessment wave rather than a full 8-stage pipeline.
@@ -193,11 +193,11 @@ The deep research findings substantially reshape the wave priorities:
 |---|---|---|---|---|---|
 | 7 | `Tasks/Phase5x_klinkhamer_volovik_desi_w0wa.md` | `Phase-5x/5x-Klinkhamer-Volovik Oscillating Vacuum vs. DESI DR2  Quantitative w₀-wₐ Assessment.md` | W3, W9 | **NO KV FIT COMPUTED** | The memo assigns KV (w₀,wₐ)=(-1,0) and a 2.9-4.4σ exclusion. Those are distances of w₀=-1 from the DESI DR2 posterior, not a fit of a KV model. The memo's ~20% Λ magnitude claim and the DESI compatibility claim are withdrawn. The memo proposes QCD topological DE (Van Waerbeke-Zhitnitsky 2025) as a DESI-compatible alternative; that is not checked here. |
 | 8 | `Tasks/Phase5x_gapless_fracton_finite_T_stability.md` | `Phase-5x/5x-Gapless Fracton Liquid Stability at Finite Temperature  The Kinetic Stability Window for Fracton Dark Matter/Fracton-DM-Thermal-Stability-Assessment.md` | W7 | ~~NON-VIABLE (weak form)~~ **⚡Drilldown: VIABLE (conditional)** | ~~BBN kills eV-scale M_d.~~ Drilldown: p-wave dipole superfluid thermodynamically stable at T>0 in d=3 (Kapustin-Spodyneiko, Jensen-Raz). BBN relaxed to μ ≳ MeV. Dark QCD UV completion viable. Theorem 13 → 13a/13b/13c/13d. |
-| 9 | `Tasks/Phase5x_sfdm_cluster_merger_sonic_boom_forecast.md` | `Phase-5x/5x-SFDM Cluster Merger Sonic Boom  Observational Forecast for Euclid Roman.md` | W5, W9 | **CONDITIONAL GO** | Single S/N 0.3–1.0; stacked ≥30 mergers → 3.5–5.7σ. BK has no quantitative forecast (confirmed gap). Smoking gun: velocity-threshold step function at M=1. First 3σ ~2028. |
+| 9 | `Tasks/Phase5x_sfdm_cluster_merger_sonic_boom_forecast.md` | `Phase-5x/5x-SFDM Cluster Merger Sonic Boom  Observational Forecast for Euclid Roman.md` | W5, W9 | **Superseded** | 58 to 77% density excess for an adiabatic front between equal bodies; clusters needed for 3σ depend on the unknown front size. See [W5_SFDM_Merger_Forecast.md](../dark_sector/W5_SFDM_Merger_Forecast.md). |
 
 **Impact on downstream waves:**
 - **Wave 3:** model/branch-scoped source assessment with explicit uncomputed CPL/likelihood; separate ADW magnitude/QCD provenance work remains open.
-- **Wave 5:** Merger forecast provides Paper 17's "money plot" with concrete stacking strategy
+- **Wave 5:** The merger estimate needs a simulated front size before it can support a detection forecast
 - **Wave 7:** ~~Fracton DM assessment must include M_d > 10 MeV BBN floor.~~ ⚡Drilldown: p-wave dipole superfluid resolves finite-T vulnerability; BBN relaxed to μ ≳ MeV; Dark QCD UV completion viable; verdict upgraded to VIABLE (conditional); theorem 13 → 13a-d split
 - **Wave 9:** Paper 17 structure revised — KV claims downgraded, merger forecast elevated, fracton viability narrowed
 
@@ -407,9 +407,9 @@ Lean Formalization Targets:
 
 ---
 
-### Wave 5 — Superfluid DM with SK-EFT Framework [Pipeline: Stages 1-8] ⚡ REFRAMED ⚡W1b: MERGER CONDITIONAL GO
+### Wave 5 — Superfluid DM with SK-EFT Framework [Pipeline: Stages 1-8] ⚡ REFRAMED
 
-**Goal:** ~~Map the SK-EFT dissipative framework onto Berezhiani-Khoury superfluid dark matter. Compute analog Hawking temperature for galactic sonic horizons.~~ **REVISED:** Apply SK-EFT framework to compute dissipative corrections to MOND force law, FDR noise floor in RAR scatter, and cluster merger sonic boom dynamics. T_H computation retained for completeness but deprioritized (all values 10⁻²³-10⁻²⁹ K, unobservable). ⚡**W1b: Cluster merger sonic boom now has QUANTITATIVE forecast — Conditional GO for Paper 17's "money plot."**
+**Goal:** ~~Map the SK-EFT dissipative framework onto Berezhiani-Khoury superfluid dark matter. Compute analog Hawking temperature for galactic sonic horizons.~~ **REVISED:** Apply SK-EFT framework to compute dissipative corrections to MOND force law, FDR noise floor in RAR scatter, and cluster merger sonic boom dynamics. T_H computation retained for completeness but deprioritized (all values 10⁻²³-10⁻²⁹ K, unobservable).
 
 **Prerequisites:** Wave 1 Task 4 ✅ COMPLETE. Wave 1b Task 9 ✅ COMPLETE.
 
@@ -418,31 +418,17 @@ Lean Formalization Targets:
 - **Full SK-EFT ↔ SFDM parameter mapping exists** (deep research §Block 2 table): c_s → √(2Λ(2m)^{3/2}√ρ₀/m), ξ → ℏ/(mc_s), κ → surface gravity of NFW+BH profile, all transport coefficients expressible in terms of (m, Λ, α, ρ₀).
 - **T_H completely unobservable**: All astrophysical scenarios give 10⁻²³ to 10⁻²⁹ K. The scientific payoff is NOT Hawking radiation but the dissipative EFT consequences:
   1. **MOND force with FDR noise** (Rank 1 payoff): irreducible scatter in RAR at ~10⁻⁵-10⁻³ level from phonon FDR
-  2. **Cluster merger sonic boom** (Rank 1 observable): Landau criterion threshold — subsonic (pass-through) vs supersonic (friction); spatial density wave ~100 kpc scale visible in Euclid/Roman weak lensing
+  2. **Cluster merger sonic boom** (Rank 1 observable): Landau criterion threshold — subsonic (pass-through) vs supersonic (friction); a compressed layer of unknown size
   3. **Backreaction → core-cusp**: Hawking emission extracts energy from condensate, reducing μ and c_s, flattening density profile (acoustic BH extremality direction)
   4. **Two-fluid transport coefficients**: SK-EFT counting formula for superfluid-normal 2-fluid SFDM gives N_coeff = ⌊(N+1)/2⌋ + 1 + N_v
 - **SFDM vs Fuzzy DM discriminator**: healing length ξ_SFDM ~ sub-mm vs ξ_FDM ~ 1 kpc — SK-EFT dispersive correction δ_disp ∝ (κξ/c_s)² is negligible for SFDM but O(1) for FDM at galactic scales
 
-**⚡W1b Deep Research Findings — Cluster Merger Sonic Boom Forecast (CONDITIONAL GO):**
-
-- **BK fiducial parameters (m=0.6 eV, Λ=0.2 meV)** → c_s = 1,525 km/s at 10¹⁴ M☉. All 5 canonical mergers supersonic: Bullet M=1.77, Pandora M=2.23, A520 M=1.51, El Gordo M=1.64, MACS J0025 M=1.31.
-- **Λ sensitivity:** Λ=0.1 meV → all subsonic (no signal); Λ=0.5 meV → all highly supersonic. Paper 17 must present predictions as function of Λ.
-- **Condensate fraction complication:** 10¹⁵ M☉ clusters are 0% superfluid; 10¹⁴ M☉ subclusters 59%; 10¹³ M☉ groups 96%. **Group-cluster mergers may be better targets than cluster-cluster mergers.**
-- **R-H density jump:** δρ/ρ₀ ≈ 83% (Bullet, γ=2), corrected to 49% for condensate fraction. κ_shock ≈ 0.004–0.025 (4–25% of cluster κ~0.1). Inverse of baryonic shock signature: **lensing-bright, X-ray dark.**
-- **S/N:** Single merger: Bullet 0.83/1.03 (Euclid/Roman); A520 best at 1.00/1.25. **Stacking: ≥30 mergers → 3.5–5.7σ; ≥50 → 4.6–5.7σ.** 3σ threshold: N≈27 (Euclid), N≈19 (Roman). **First 3σ by ~2028, 5σ by 2029–2030.**
-- **Gap confirmed:** BK 2025 Physics Reports (arXiv:2505.23900, 118 pages) has **NO quantitative merger forecast** — Paper 17 fills this genuine literature gap.
-- **SFDM-unique smoking gun:** Velocity-threshold step function at M=1 — DM-galaxy offset is zero below c_s, jumps discontinuously above. No other DM model produces this.
-- **Abell 520 dark core (Jee+2012):** >10σ detection, M/L=588. Contested but potentially SFDM signal — BK (2015) identify it as normal-phase DM decelerated while superfluid cores pass through.
-- **El Gordo:** Cleanest SIDM discriminant — SIDM needs σ/m ≈ 4–5 cm²/g (above Bullet upper limit ~1 cm²/g); SFDM has no such tension.
-- **SK-EFT unique contribution:** Shock width Δr ~ (η/ρ)/(c_s(M²-1)) from dissipative transport coefficients. Existing `transonic_background.py` adaptable. `AcousticMetric.lean` (12 theorems) applies directly. FDR noise sets theoretical lower bound on shock sharpness.
-- **Recommended Paper 17 structure (8 sections from W1b §Block 12):** BK review → R-H analysis → condensate fraction → 5-target forecast → stacking statistics → SIDM/CDM discriminants → SK-EFT shock width → predictions timeline.
-- **Money plot:** Two-panel figure — DM-galaxy offset vs v/c_s (step function) + stacked κ profile for N=30/50 mergers.
-- ⚡**H₀ Tension Impact (H0DN April 2026: H₀ = 73.50 ± 0.81, >5σ vs Planck):**
-  - **Σ_cr = c²D_S/(4πG D_L D_LS):** All angular diameter distances are H₀-dependent. Shifting from Planck H₀=67.4 to H0DN H₀=73.5 increases Σ_cr by ~8% at Bullet Cluster z_L=0.296 → κ_shock estimates ~8% smaller → S/N shifts ~4%. **Not meaningful for go/no-go — well within dominant Λ uncertainty (factor of several).**
-  - **BK-Wang 2017 connection:** Berezhiani-Khoury-Wang (2017) proposes DM-baryon phonon-mediated late-time cosmic acceleration — superfluid DM approach to H₀ tension via the same phonon EFT underpinning as the merger sonic boom. As H₀ tension strengthens (>5σ confirmed April 2026), this mechanism becomes more phenomenologically interesting. **Paper 17 introduction hook: one paragraph linking phonon EFT → merger observables → H₀ tension motivation.**
-  - **S₈ tension benefit:** If σ₈ genuinely low (as in Euclid/Roman WL surveys), background κ_cluster suppressed ~5–10%, making SFDM shock perturbation fractionally *more* prominent. Minor benefit.
-  - **EDE independence:** Early Dark Energy resolutions reduce sound horizon at recombination but do not modify BK merger predictions (different physics, different epoch). BK 2015 explicitly avoided this coupling.
-  - **SFDM is NOT an H₀ resolution:** BK SFDM is pressureless on cosmological scales → inherits ΛCDM Hubble tension. The model does not help with H₀.
+**Cluster mergers.** The current estimate, its assumptions and its limits are in
+[W5_SFDM_Merger_Forecast.md](../dark_sector/W5_SFDM_Merger_Forecast.md). In short: the equation of state has
+index 3, the density excess is 58 to 77 percent for an adiabatic front between equal bodies and at most 128
+to 202 percent for a much denser partner, and the number of clusters needed for 3 sigma runs from a few to several hundred with the unknown size of the
+compressed region. Berezhiani and Khoury expect dissipation between the superfluid cores of the Bullet
+cluster to be suppressed, so the front itself is an assumption. No detection date follows.
 
 **Lean Formalization Targets (from deep research §Block 5):**
 
@@ -458,16 +444,16 @@ Lean Formalization Targets:
 **Deliverables:**
 - [x] Deep research gap analysis (completed)
 - [x] **Shipped 2026-04-22 session 4** — `src/dark_sector/sfdm_sk_eft.py` (~400 LOC): BK fiducial constants per halo mass (c_s table, condensate fraction table); sound-speed formula `c_s² = 2μ/m`; condensate fraction via BK Eq.17 (both table lookup + formula); Bondi radius + 5-scenario analog Hawking temperature (all 23-29 orders below T_CMB); MOND `a_φ = √(a_N·a_0)` + FDR noise-floor order-of-magnitude bound; `assess_sfdm_sk_eft()` structured verdict.
-- [x] **Shipped 2026-04-22 session 4** — `lean/SKEFTHawking/SFDMMergerForecast.lean` (30 theorems, 0 sorry, 0 new axioms). Covers: BK fiducial constants + monotonicity across halo masses; `sfdm_sound_speed_sq` + positivity + linear-μ / inverse-m scaling (L1); Landau criterion + decidable `MergerRegime`; 5 canonical merger structs + `all_canonical_mergers_supersonic` + `pandora_highest_mach` + `macs_j0025_lowest_mach` (native_decide); Rankine-Hugoniot density jump general + SFDM special case γ=2 + subtractive form `3−6/(M²+2)` + `delta_rho_monotone_in_mach_sfdm` + `delta_rho_corrected_nonneg`; stacked S/N scaling theorems (`snr_stacked_single`, `snr_stacked_monotone`, `snr_stacked_sq`, `three_sigma_threshold`); 5 decidable numerical S/N witnesses (Bullet/Roman at N=18/30/50, A520/Euclid at N=30/50); SFDM backreaction direction (μ↓ ⇒ c_s² ↓ ⇒ Mach↑); `sfdm_offset_step_function` smoking-gun predicate (L6 partial). L4 (MOND force derivation) + L5 (FDR noise-floor bound on RAR) deferred to Phase 6.
+- [x] `lean/SKEFTHawking/SFDMMergerForecast.lean`: sound speed, Mach numbers of five mergers, effective index 3, density jump from the conservation laws, bound on the compression, lensing signal-to-noise.
 - [~] `notebooks/sfdm_parameter_sweep.ipynb` — deferred; covered at the memo/figure level for Paper 17 purposes. Full MC-adjacent sweep is a W9 deliverable.
 - [x] **Shipped 2026-04-22 session 4** — Observable signatures ranked by detectability (`EmpiricalHook` ranking in W8 `DarkSectorSynthesis.lean`). Rank 1 merger sonic boom; Rank 2 fracton core-cusp; Rank 3 EP violation; Rank 4 DESI DR3; Rank 5 direct nuclear recoil. Strictly linearly ordered via `empirical_hook_ranking_strict`.
-- [~] SFDM vs Fuzzy DM vs SIDM comparison table — addressed at the figure level (the money-plot-left panel `fig_sfdm_velocity_threshold_step` overlays SFDM step vs SIDM smooth rise vs CDM null with the 5 canonical mergers). Full comparison table deferred to Paper 17 §9.
-- [x] **Shipped 2026-04-22 session 4** — `src/dark_sector/sfdm_merger_forecast.py` (~500 LOC): Rankine-Hugoniot density jump; condensate-fraction corrected δρ; Σ_cr in g/cm² (calibrated to Bullet W1b 0.63); shock convergence κ = δΣ/Σ_cr; 5-target single-cluster S/N (Bullet Euclid 0.83 / Roman 1.04 exactly matches W1b Table 6); stacking S/N √N scaling + `n_clusters_for_target_snr` threshold; `CANONICAL_MERGERS` dataclass catalog; `stacking_forecast_table` across N ∈ {10, 30, 50, 100, 200} × 2 surveys; H₀ sensitivity table (Planck vs H0DN, Σ_cr shifts ~9%); smoking-gun `sfdm_dm_galaxy_offset_kpc` step function vs smooth `sidm_dm_galaxy_offset_kpc` vs `cdm_dm_galaxy_offset_kpc` null; structured `assess_sfdm_merger_forecast()` returning `CONDITIONAL GO` verdict.
-- [x] **Shipped 2026-04-22 session 4** — Two new figures in `src/core/visualizations.py`: **`fig_sfdm_velocity_threshold_step` (Fig 106 — money plot LEFT)**: DM-galaxy offset vs Mach for SFDM (step at M=1) vs SIDM (smooth rise) vs CDM (null), with 5 canonical mergers overlaid as diamonds at fiducial Mach numbers; **`fig_sfdm_stacked_kappa_profile` (Fig 107 — money plot RIGHT)**: stacked S/N vs N (log-x) for Euclid and Roman at Bullet single-cluster reference, 3σ/5σ horizontal thresholds + N=30/50 vertical reference lines. Registered in `scripts/review_figures.py` `FIGURE_REGISTRY` + both `func_map` sites. 0 errors on `review_figures.py`.
-- [x] El Gordo / A520 / Bullet / Pandora / MACS J0025 comparison in shipped forecast — all 5 canonical targets have per-merger `MergerForecastResult` with per-survey S/N (Bullet Euclid 0.83 / Roman 1.04 matches W1b exactly; others within ~1.5× W1b Table 6 due to per-cluster geometry approximation). Full SIDM-tension analysis deferred to Paper 17 §5-§9.
-- [x] **Shipped 2026-04-22 session 4** — H₀ sensitivity table computed by `h0_sensitivity_table()`: Planck `H_0 = 67.4 km/s/Mpc` → Σ_cr_Bullet = 0.625 g/cm² (baseline ratio 1.000); H0DN `H_0 = 73.50 km/s/Mpc` → Σ_cr_Bullet = 0.682 g/cm² (ratio 1.091, ~9% shift). Below dominant Λ uncertainty — not meaningful for go/no-go. Fed into Paper 17 §5 via `SFDMMergerForecastAssessment.sigma_cr_ratio_h0dn_vs_planck`.
-- [x] **Shipped 2026-04-22 session 4** — Memo `docs/dark_sector/W5_SFDM_Merger_Forecast.md` (full 9-section structure): purpose, framework inputs, 30-theorem Lean roster, Python chain walkthrough, figure catalog, H₀-tension block, Paper 17 / Phase 6 deferred list, triggers-to-update, references.
-- [x] **Shipped 2026-04-22 session 4** — `tests/test_sfdm_merger_forecast.py` (86 passing): 14 test classes covering BK fiducials, sound-speed formula, condensate fraction, R-H jump, canonical mergers, single-cluster S/N, stacked S/N, stacking-forecast table, Σ_cr, H₀ sensitivity, smoking-gun step function, Hawking temperature scenarios, MOND+FDR, feature-area geometry, and explicit Python↔Lean cross-checks for every mirrored constant.
+- [ ] Comparison of superfluid, fuzzy and self-interacting dark matter in mergers.
+- [x] `src/dark_sector/sfdm_merger_forecast.py`: compression for index 3 and its bound, lens distances, shape-noise signal, clusters needed for each assumed shape.
+- [x] Two figures: `fig_sfdm_merger_compression` and `fig_sfdm_merger_count`.
+- [x] Five merging clusters in one table (`CANONICAL_MERGERS`).
+- [x] The Hubble constant cancels in the signal-to-noise of a region of fixed physical shape.
+- [x] Memo `docs/dark_sector/W5_SFDM_Merger_Forecast.md`.
+- [x] `tests/test_sfdm_merger_forecast.py`.
 
 **Lean infrastructure reuse:** WKBConnection (18), WKBAnalysis (17), HawkingUniversality (8), AcousticMetric (~12). **Estimated: 6 new theorems (2 easy, 2 medium, 2 hard).**
 
@@ -646,7 +632,7 @@ Lean Formalization Targets:
   - Deep research answer: **Vestigial relics + ℤ₁₆ cross-constraint is the most promising route** (definite prediction once ADW gap eq parameters known).
 - What is the strongest experimentally testable prediction?
   - Deep research ranking (⚡**updated with W1b quantitative results**):
-    1. **SFDM cluster merger sonic boom** (detectable NOW with Euclid/Roman) — ⚡W1b: **quantified S/N: stacked ≥30 → 3.5–5.7σ, first 3σ ~2028.** BK has no competing forecast. Paper 17 money plot.
+    1. **SFDM cluster mergers**: 58 to 77% density excess for an adiabatic front between equal bodies; clusters needed for 3σ depend on the unknown front size.
     2. Fracton DM core-cusp resolution (testable with next-gen dwarf galaxy kinematics) — ⚡W1b: survives only if M_d > 10 MeV (BBN floor)
     3. EP violation from vestigial relics (requires STEP mission at η ~ 10⁻¹⁸)
     4. N_eff constraint separating Class A vs B (CMB-S4 at σ(N_eff) ~ 0.03)
@@ -684,7 +670,7 @@ Lean Formalization Targets:
 2. **Machine-verified anomaly constraints on the hidden sector** (ℤ₁₆): 3 gen → +3 mod 16; minimal solution S-0; topological order alone excluded; 24,576 deformation classes
 3. **Cosmological constant from tetrad condensation equilibrium** (ADW): retain temperature/algebraic content; distinguish KV source models/regimes and uncomputed fits. Do not transfer ΛCDM/CPL statistics to KV; ADW magnitude and QCD provenance remain separate open work.
 4. **Fracton dark matter from machine-verified gauge constraints**: YM incompatibility → SM singlet; z=4 subdiffusion → core-cusp; σ_eff = 0 → Bullet Cluster; ⚡**Drilldown: p-wave dipole superfluid thermodynamically stable in d=3 at T>0 (Kapustin-Spodyneiko, Jensen-Raz); BBN relaxed to μ ≳ MeV; Dark QCD UV completion; VIABLE (conditional)**
-5. ⚡**PROMOTED: SFDM cluster merger sonic boom forecast** — Rankine-Hugoniot analysis; 5 canonical targets; stacking strategy for 3–5σ detection; condensate fraction; Euclid/Roman S/N; **Paper 17's "money plot"** (fills confirmed BK literature gap)
+5. SFDM cluster mergers: compression, its bound, five targets, and clusters needed against front size
 6. SK-EFT for superfluid dark matter — dissipative MOND corrections and FDR noise (complementary to §5)
 7. Torsion dark matter from topological gravity — ADW compatibility, two torsion channels (shorter section)
 8. Speculative connections: vestigial relics, EP violation, ℤ₁₆ × vestigial cross-constraint
@@ -714,7 +700,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
   ├──→ Wave 1b (3 follow-up tasks — parallel) ✅ COMPLETE
   │     ├──→ Task 7 (KV w₀-wₐ) ✅ LEVEL D ─→ Wave 3 (KV source/fit scoped; ADW nonzero magnitude uncomputed)
   │     ├──→ Task 8 (fracton finite-T) ✅ ~~NON-VIABLE (weak)~~ ⚡VIABLE (conditional) ─→ Wave 7 (p-wave phase stable, μ ≳ MeV, theorem 13→13a-d)
-  │     └──→ Task 9 (merger forecast) ✅ CONDITIONAL GO ─→ Wave 5 (money plot confirmed, fills BK gap)
+  │     └──→ Task 9 (merger forecast) ✅ ─→ Wave 5
   │
   ├──→ Task 1 ✅──→ Wave 2 (ℤ₁₆ hidden sector) ──────────────────┐
   ├──→ Task 2 ✅──→ Wave 3 (ADW CC/DE — KV reframed) ─────────────┤
@@ -756,7 +742,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 |---|---|---|---|
 | `Lit-Search/Phase-5x/5x-Klinkhamer-Volovik Oscillating Vacuum vs. DESI DR2  Quantitative w₀-wₐ Assessment.md` | W3, W9 | **NO KV FIT COMPUTED** | Memo assigns KV (w₀,wₐ)=(-1,0) at 2.9–4.4σ from the DESI DR2 posterior, with no KV model fitted; RVM ν~10⁻¹²² too small by 10⁸²; ~20% Λ magnitude claim withdrawn; QCD topological DE (arXiv:2506.14182) proposed as a DESI-compatible alternative, not checked here; 6 alternative DE models compared; Paper 17 claims table (5 claims) |
 | `Lit-Search/Phase-5x/5x-Gapless Fracton Liquid Stability at Finite Temperature  The Kinetic Stability Window for Fracton Dark Matter/Fracton-DM-Thermal-Stability-Assessment.md` | W7 | ~~NON-VIABLE (weak form)~~ ⚡**Drilldown: VIABLE (conditional)** | Shen no-go exempt for gapless U(1); ~~BBN kills eV-scale M_d~~ Drilldown: p-wave phase thermodynamically stable; Arrhenius applies only to gapped scenario; condensate condition μ ≳ MeV; Dark QCD UV completion; theorem 13 → 13a/13b/13c/13d split; 6 gapless phases surveyed |
-| `Lit-Search/Phase-5x/5x-SFDM Cluster Merger Sonic Boom  Observational Forecast for Euclid Roman.md` | W5, W9 | **CONDITIONAL GO** | c_s=1525 km/s; all 5 mergers supersonic; S/N 0.3–1.0 single, 3.5–5.7σ stacked ≥30; BK has no forecast (confirmed gap); velocity-threshold smoking gun; condensate fraction complication; A520 dark core; El Gordo SIDM discriminant; SK-EFT shock width; first 3σ ~2028 |
+| `Lit-Search/Phase-5x/5x-SFDM Cluster Merger Sonic Boom  Observational Forecast for Euclid Roman.md` | W5, W9 | **Superseded** | 58 to 77% density excess for an adiabatic front between equal bodies; clusters needed for 3σ depend on the unknown front size. See [W5_SFDM_Merger_Forecast.md](../dark_sector/W5_SFDM_Merger_Forecast.md) |
 | `Lit-Search/Phase-5x/5x-Fracton DM Kinetic Stability  Deep Drilldown on the Viability Verdict/Fracton-DM-Kinetic-Stability-Drilldown.md` | W7 | **⚡VIABLE (conditional)** | Kapustin-Spodyneiko (PRB 2022) dipole SSB allowed d≥3; Jensen-Raz (PRL 2024) SSB throughout phase diagram; Głódkowski et al. (2024) z=4 in p-wave; Feistl-Schraven-Warzel (2026) multipole MW; Dark QCD UV completion; μ ≳ MeV replaces Arrhenius; theorem 13→13a-d; supersedes W1b NON-VIABLE |
 
 ### Prior Deep Research (HIGH relevance — must read before corresponding wave)
@@ -797,7 +783,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 | **KV model interpretation and comparison** | Medium | "Marginally compatible" (historical) | Historical Level D label superseded | High | Select model/regime, distinguish bare/effective/plateau statements, and specify forward model/likelihood. ADW magnitude/QCD provenance is separate. | **Open fit debt** |
 | Fang-Gu torsion DM mass scale is Planck-scale (unobservable) | Medium | **Confirmed: mass undetermined** | Unchanged | High | Mass parametrically undetermined → BLOCKER for quant. predictions. Wave 4 shortened to assessment. | Partially mitigated |
 | SFDM sonic horizons impossible | Medium | **Resolved: T_H real but unobservable** | Unchanged | Low | T_H exists (10⁻²³-10⁻²⁹ K) but too cold. Redirect to MOND corrections, FDR noise, cluster mergers → HIGHER payoff. | Fully mitigated |
-| ⚡**SFDM merger forecast not competitive** | — | Rank 1 observable (qualitative) | **CONDITIONAL GO (quantitative)** | Low | S/N 3.5–5.7σ stacked ≥30; fills confirmed BK literature gap; first 3σ ~2028; Paper 17 money plot. H₀ tension (H0DN >5σ) shifts Σ_cr ~8%, S/N ~4% — not meaningful. | **Fully mitigated** |
+| **SFDM merger estimate** | | Rank 1 observable (qualitative) | Conditional on a front of known size | High | No simulation gives the front size, and the source expects dissipation between superfluid cores to be suppressed | **Open** |
 | Vestigial relics too speculative for publication | Medium-High | **Narrowed: coherent but gated** | Unchanged | Medium | MC extension gate (Wave 6a) resolves. If transition is 2nd order → KZ relics viable. If crossover → no relics. | Downstream resolution |
 | Fracton DM incompatible with 3+1D gravity | Medium | **Clarified: finite-T no-go for gapped 3D** | ⚡**Drilldown: VIABLE (conditional)** | **Medium** | ⚡Drilldown: p-wave dipole superfluid thermodynamically stable at T>0 in d=3 (Kapustin-Spodyneiko, Jensen-Raz). BBN relaxed to μ ≳ MeV. Dark QCD UV completion viable. Remaining gap: production mechanism. Phenomenology (σ=0, z=4, HSF) all survive. Theorem 13 → 13a-d split. | **⚡Substantially mitigated** |
 | No single connection strong enough for a focused paper | Low | **Resolved: Track A is paper-ready** | ⚡**Strengthened: Track A + W5 merger** | N/A | ℤ₁₆ + ADW CC + merger forecast + fracton DM → Paper 17 with 4 strong sections. Merger fills genuine literature gap. | Fully mitigated |
@@ -826,7 +812,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 
 **Minimum viable (Waves 2-3, ~2-3 months):**
 - [x] All 6 deep research tasks completed with gap analysis documents ✅
-- [x] ⚡All 3 Wave 1b follow-up tasks completed ✅ (KV: no model fitted, fracton NON-VIABLE weak, merger CONDITIONAL GO)
+- [x] ⚡All 3 Wave 1b follow-up tasks completed ✅ (KV: no model fitted, fracton NON-VIABLE weak, merger estimate superseded)
 - [ ] ℤ₁₆ hidden sector classification: 7 new Lean theorems (T1-T3, T8, T10-T12) + hidden sector enumeration code
 - [ ] ADW CC quantitative assessment: V_eff critical point, Volovik equilibrium and source-scoped comparison table; report KV fit as uncomputed and magnitude/QCD provenance separately open.
 - [ ] Clear, honest assessment of which connections are derivable vs speculative
@@ -835,7 +821,7 @@ Wave 1 (6 deep research tasks — parallel) ✅ COMPLETE
 - [ ] ADW cosmological constant fully assessed with SK-EFT de Sitter connection mapped
 - [ ] Fang-Gu assessment document with ADW compatibility analysis and two-torsion-channel insight
 - [ ] SFDM MOND corrections computed with FDR noise floor bound (L5 hard theorem — stretch)
-- [ ] ⚡**W1b PROMOTED:** SFDM merger forecast with 5-target S/N table, stacking strategy, and money plot (fills BK literature gap)
+- [ ] SFDM merger estimate in Paper 17, stated with its assumptions
 - [ ] Sufficient for a focused Track A paper (Paper 17 draft, sections 1-3 + ⚡merger section 5)
 
 **Full scope (all 9 waves, ~10-14 months):**
@@ -966,7 +952,7 @@ audit is unaffected.
 | # | Finding | Gate | Status | Evidence |
 |---|---|---|---|---|
 | 1.3 | `BK2025` page count 118 → 136 | CitationIntegrity | **FIXED** | `paper17/paper_draft.tex:376` now reads "136 pages" (was "118"); verified via WebFetch of arXiv:2505.23900 abstract comment field |
-| 3.1 | No `PARAMETER_PROVENANCE` entries for paper 17 parameters | ParameterProvenance | **FIXED (LLM-verified tier)** | `src/core/provenance.py` extended with SFDM.m_DM_BK (0.6 eV), SFDM.Lambda_BK (0.2 meV), SFDM.c_s_subcluster_BK (1525 km/s), SFDM.merger_Mach_canonical (dict of 5 Mach numbers). All tier THEORETICAL / DERIVED, `llm_verified_date: 2026-04-24`. **User-action item:** human_verification of per-cluster infall velocities (Bullet 2700, El Gordo 2500, Pandora 3400, A520 2300, MACS J0025 2000 km/s) required before paper-17 submission; each needs a specific per-cluster paper citation in the provenance entry. Flagged in `SFDM.merger_Mach_canonical` notes. CHECK 15 still WARN-level acceptable at draft |
+| 3.1 | No `PARAMETER_PROVENANCE` entries for paper 17 parameters | ParameterProvenance | **FIXED (LLM-verified tier)** | `src/core/provenance.py` extended with SFDM.m_DM_BK (0.6 eV), SFDM.Lambda_BK (0.2 meV), SFDM.c_s_subcluster_BK (1525 km/s), SFDM.merger_Mach_canonical (dict of 5 Mach numbers). All tier THEORETICAL / DERIVED, `llm_verified_date: 2026-04-24`. **User-action item:** human_verification of per-cluster infall velocities (Bullet 2700, El Gordo 2500, Pandora 3400, A520 2300, MACS J0025 2000 km/s) required before paper-17 submission; each needs a specific per-cluster paper citation in the provenance entry. Flagged in `SFDM.merger_speed_ratios` notes. CHECK 15 still WARN-level acceptable at draft |
 | 3.2 | `T_dS = 2 × T_GH` tuning claim undisclosed | ParameterProvenance | **FIXED** | `paper17/paper_draft.tex` §adw-cc rewritten. Removed the "(few) × T_dS ≈ 2.8 meV" number and the "20% agreement" language. New language: "reproduces the meV scale without tuning; the specific O(1) prefactor is deferred to Phase 6". Abstract + Discussion updated to match |
 | 5.4 | `torsion_channels_distinct_sources_distinct` = enum distinctness | LeanProofSubstance | **FIXED (via paper reframe)** | Honesty table row updated from "Derived" to "MCC". Formal Verification Summary lists it under MCC with full annotation (channel identification sourced to Boos-Hehl 2019 + Fang-Gu Eq. (3.6); Lorentz-irrep decomposition proof is a Phase 6 target) |
 | 5.5 | `empirical_hook_ranking_strict` = hand-chosen priorities | LeanProofSubstance | **FIXED (via paper reframe)** | Fig. 109 caption updated. Table 1 caption updated. Honesty table row → MCC. Formal Verification Summary lists it under MCC with Phase 6 target (a `detectability` scoring function deriving the order from Euclid/Roman S/N + DESI + STEP + DARWIN sensitivities) |
@@ -1034,7 +1020,7 @@ should schedule the extractor work.
 3. **Add per-cluster infall-velocity provenance** entries — each of
    Bullet / El Gordo / Pandora / A520 / MACS J0025 needs its own
    citation + v_infall value + source paper. Extend
-   `SFDM.merger_Mach_canonical` to split per-cluster, or add
+   `SFDM.merger_speed_ratios` to split per-cluster, or add
    `SFDM.merger_Bullet.v_infall`, etc.
 4. **Wave 10b — link ProductionRun nodes for paper 17**: the paper
    cites "L=6, 8 insufficient" but the graph currently has no

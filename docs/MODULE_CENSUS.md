@@ -68,8 +68,12 @@ Nothing else belongs here.
 | `src/cosmological_perturbations/planck_comparison.py` | Planck 2018 base-ΛCDM reference + admissibility verdict. |
 | `src/dark_sector/adw_cosmological_constant.py` | Phase 5x Wave 3: ADW-Derived Cosmological Constant. |
 | `src/dark_sector/bao_consistency.py` | Tests of flat expansion histories against the DESI DR2 distances. |
+| `src/dark_sector/dark_energy_comparisons.py` | Published comparisons of holographic and entropic dark energy with flat LambdaCDM. |
+| `src/dark_sector/everpresent_lambda.py` | Everpresent Lambda (Model 1) simulated and compared with the DESI DR2 distances. |
+| `src/dark_sector/fr_comparisons.py` | Published fits of f(R) dark energy to distance data, compared with flat LambdaCDM. |
 | `src/dark_sector/fracton_dm.py` | Phase 5x Wave 7: Fracton Dark Matter Phenomenology. |
-| `src/dark_sector/sfdm_merger_forecast.py` | Phase 5x Wave 5 — SFDM cluster-merger sonic-boom forecast. |
+| `src/dark_sector/free_fall_limits.py` | Limits on a composition-dependent potential from tests of free fall. |
+| `src/dark_sector/sfdm_merger_forecast.py` | Lensing estimate for superfluid dark matter in merging galaxy clusters. |
 | `src/dark_sector/sfdm_sk_eft.py` | Phase 5x Wave 5 — SK-EFT framework applied to Superfluid Dark Matter. |
 | `src/dark_sector/synthesis.py` | Phase 5x Wave 8 — Dark Sector Synthesis and Cross-Connections. |
 | `src/dark_sector/z16_hidden_sector.py` | Phase 5x Wave 2: ℤ₁₆ Hidden Sector DM Candidate Classification |
@@ -299,6 +303,7 @@ Nothing else belongs here.
 | `scripts/replay_smooth_core_constraints.py` | Bounded symbolic pressure test of the conditional smooth core in issue #258. |
 | `scripts/repo_state_probe.py` | Live repo-state probe — the LIVE ANCHOR for an autonomous /goal loop (Move 1 of the Live-Anchor redesign; spec docs/dev-loops/LIVE_ANCHOR_REDESIGN_SPEC.md). |
 | `scripts/research/adw_covering_sign_survey.py` | Sign survey for all-linear covering components of the pure-cosmological ADW reference. |
+| `scripts/research/adw_embedded_components.py` | Which coverings of the 4-cube occur as lattice components, and what their signed counts are. |
 | `scripts/research/adw_matching_contraction.py` | Exact signed colouring count of an axis-labelled bipartite regular graph, in the matching basis. |
 | `scripts/research/cylinder_optics.py` | Independent symbolic metric, geodesic, optical and timelike junction checks for #258. Coordinates: (t,r,phi,z). Unit normal points to increasing proper radius r. Ricci convention R_{mn}=d_a G^a_mn-d_n G^a_ma+G^a_ab G^b_mn-G^a_nb G^b_ma. Einstein sign G=+8πG T. Units c=1. |
 | `scripts/research/finite_lead_scattering.py` | Exact finite-device checks for SK_EFT_Hawking #218. Run with Python and SymPy. |

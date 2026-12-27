@@ -37,11 +37,9 @@ $10^{30}$ times smaller than the observed scale; (iii)~fracton dark
 matter is compatible with $3{+}1$D gravity through the gapless p-wave
 dipole superfluid phase, subject to a condensate condition $\mu \gtrsim
 \SI{}{\mega\electronvolt}$ at big bang nucleosynthesis (BBN); and
-(iv)~superfluid dark matter (SFDM) cluster mergers at the Berezhiani-Khoury
-(BK) fiducial produce a supersonic sonic-boom feature observable at
-$3{-}5\sigma$ by Euclid or Roman stacking of~$N \gtrsim 30$ radio-relic
-mergers, with a velocity-threshold step function at~$M{=}1$ as an SFDM-unique
-smoking gun. Every Phase 5x dark-matter candidate is Standard-Model gauge singlet
+(iv)~in superfluid dark matter (SFDM), a compressed layer between merging clusters
+could be seen by weak lensing if it is about $400$~kpc in size, and would need tens to hundreds
+of clusters if it is $100$~kpc. No calculation yet shows that such a layer forms. Every Phase 5x dark-matter candidate is Standard-Model gauge singlet
 (derived from the fracton--Yang--Mills incompatibility theorem) and,
 given deep-research $\sigma_{\rm DD}$ bounds for each candidate,
 collectively below the current nuclear-recoil direct detection floor,
@@ -54,8 +52,7 @@ physics assumptions (SM-singlet from fracton--YM, equation-of-state
 distinctness from the rationals $w\!\in\!\{-1, 0, 1/3\}$, FG tree-level
 CDM obstruction from traceless $T^{\mu\nu}$) and \emph{machine-checked
 classifications} (MCC) (the candidate-viability matrix, the
-collective-invisibility cap, the two-torsion-channel identification,
-and the empirical-hook priority ordering), which encode the deep-
+collective-invisibility cap and the two-torsion-channel identification), which encode the deep-
 research classifications as a Lean lookup table and verify internal
 consistency. (\emph{DarkSectorSynthesis.lean} and \emph{SFDMMergerForecast.lean}
 together ship the Phase 5x synthesis; full per-module theorem counts
@@ -108,15 +105,12 @@ SM gauge singlet. Recent work~\cite{Kapustin2022,Jensen2024,Glodkowski2024,%
 Feistl2026} establishes that the p-wave dipole superfluid phase is
 thermodynamically stable in $d{\geq}3$ at~$T{>}0$, resolving the
 earlier finite-$T$ no-go~\cite{Krishna2024}.
-\item \emph{Superfluid dark matter mergers.}~The BK~\cite{BK2015,BK2025}
-fiducial sound speed $c_s = \SI{1525}{\kilo\meter/\second}$ at the
-sub-cluster scale places all five canonical radio-relic cluster mergers
-(Bullet, El Gordo, Pandora, A520, MACS J0025) in the supersonic regime.
-A Rankine--Hugoniot analysis at the SFDM effective adiabatic index
-$\gamma_{\rm eff}{=}2$ yields a condensate density jump~${\sim}49\%$.
-Stacking~$N \gtrsim 30$ such mergers at Euclid/Roman sensitivity gives
-$3{-}5\sigma$ detection of the sonic-boom feature, a forecast the
-recent BK review~\cite{BK2025} explicitly omits.
+\item \emph{Superfluid dark matter mergers.}~In the model of Berezhiani and
+Khoury~\cite{BK2015,BK2025} the infall speeds that we use for five mergers, four of them
+assumed, exceed the sound speed of a sub-cluster condensate, about $\SI{1400}{\kilo\meter/\second}$. We estimate
+the lensing signal of the compressed condensate if a front forms. The number of
+clusters needed depends mainly on the unknown size of the compressed region
+(Sec.~\ref{sec:sfdm-merger}).
 \end{itemize}
 
 The phenomenological model is the KV oscillating
@@ -428,8 +422,7 @@ orders of magnitude.
 \paragraph*{The finite-$T$ problem resolved.}
 Krishna et~al.~\cite{Krishna2024} proved a 3D gapped no-go for fracton
 topological order at any $T > 0$. This would have ruled out a
-cosmological-scale fracton DM phase. The W1b drilldown identifies four
-papers that reframe the result:
+cosmological-scale fracton DM phase. Four papers reframe the result:
 Kapustin--Spodyneiko~\cite{Kapustin2022},
 Jensen--Raz~\cite{Jensen2024},
 G{\l}{\'o}dkowski et~al.~\cite{Glodkowski2024}, and
@@ -467,97 +460,72 @@ hand-assigned values, not a derivation. See Table~\ref{tab:honesty} and
 \end{figure}
 
 %% ================================================================
-\section{SFDM Cluster-Merger Sonic Boom (Paper 17 Money Plot)}
+\section{Superfluid Dark Matter in Merging Clusters}
 \label{sec:sfdm-merger}
 
-The SFDM Hawking temperature is unobservable under any astrophysical
-geometry ($T_H \sim \SIrange{e-29}{e-23}{\kelvin}$), as shown in the
-Wave~1 parameter-mapping assessment. The \emph{cluster-merger sonic
-boom} is, however, a nearly-detectable observable at BK
-fiducial~\cite{BK2015}: $m_{\rm DM} = \SI{0.6}{\electronvolt}$,
-$\Lambda = \SI{0.2}{\milli\electronvolt}$, sub-cluster sound speed
-\begin{equation}
-c_s^{\rm subcl.} = \sqrt{2 \mu / m} = \SI{1525}{\kilo\meter/\second}.
-\end{equation}
-All five canonical radio-relic cluster mergers exceed~$c_s$:
-Bullet~$M{=}1.77$, Pandora~$M{=}2.23$, A520~$M{=}1.51$,
-El~Gordo~$M{=}1.64$, MACS~J0025~$M{=}1.31$. Lean theorem:
-\texttt{all\_canonical\_mergers\_supersonic} in
-\texttt{SFDMMergerForecast.lean}.
+The Hawking temperature of a dark-matter superfluid is far too small to observe,
+$T_H \sim \SIrange{e-29}{e-23}{\kelvin}$. A collision of two clusters may offer a better
+test. If the infall is faster than sound in the condensate, a front may form and
+compress it, and weak lensing measures the extra mass.
 
-A Rankine--Hugoniot analysis at the SFDM effective adiabatic
-index~$\gamma_{\rm eff} = 2$ (exact from $P \propto \rho^3$ per BK)
-gives the density jump
+\paragraph*{Speeds.} In the model of Berezhiani and Khoury~\cite{BK2015} the pressure of
+the condensate grows as $P\propto\rho^3$ and its sound speed is $c_s^2=2\mu/m$, where
+$\mu$ is the chemical potential (\texttt{condensate\_equation\_of\_state},
+\texttt{condensate\_sound\_speed\_sq}). A sub-cluster of $10^{14}M_\odot$ has
+$c_s\simeq\SI{1400}{\kilo\meter/\second}$. For the Bullet Cluster we use the infall speed of
+$\SI{2700}{\kilo\meter/\second}$ quoted there. For El~Gordo, Abell~2744, Abell~520 and
+MACS~J0025 we assume $2500$, $3400$, $2300$ and $\SI{2000}{\kilo\meter/\second}$. These are
+$1.4$ to $2.4$ times the sound speed. None exceeds the $\SI{3500}{\kilo\meter/\second}$ given
+for the main cluster of the Bullet system (\texttt{merger\_regime\_depends\_on\_halo}). That
+value assumes that a significant fraction of its mass is condensed. The estimate of
+Ref.~\cite{BK2015} for free particles leaves no condensate at that mass for the particle
+mass that we use.
+
+\paragraph*{Whether a front forms.} Below the sound speed the superfluid cores should
+pass through each other with little dissipation, which Ref.~\cite{BK2015} expects for
+the Bullet Cluster. Far above it the collision reduces to the scattering of single
+particles~\cite{BK2025}. The five mergers lie between these limits. What follows assumes
+a steady plane front.
+
+\paragraph*{Compression.} If the front sets the condensate into motion at speed $w$,
+conservation of mass, momentum and energy at adiabatic index $3$ gives the density
+excess
 \begin{equation}
-\frac{\delta\rho}{\rho_0} = \frac{3 M^2}{M^2 + 2}
-= 3 - \frac{6}{M^2 + 2},
+\frac{\delta\rho}{\rho} = \frac{w}{\sqrt{w^2+c_s^2}}
 \end{equation}
-a monotonically-increasing function of~$M$
-(\texttt{delta\_rho\_monotone\_in\_mach\_sfdm}). For $M \in [1.31, 2.23]$
-the jump ranges from~$40\%$ to~$65\%$; weighting by sub-cluster
-condensate fraction~$f_c = 0.59$ gives a corrected jump~${\sim}30\%$ in
-the condensate density seen by weak lensing.
+(\texttt{excess\_of\_driven\_speed}). Two equal bodies stop each other, so $w$ is half the
+infall speed and the excess is $58\%$ to $77\%$. If the heated fluid does not keep the
+index of the cold one, mass and momentum balance still bound the compression
+(\texttt{compression\_bound\_driven}). For a partner so dense that $w$ equals the infall
+speed, the bound on the excess is $128\%$ to $202\%$.
+
+\begin{table}[t]
+\caption{\label{tab:merger-clusters}
+Merging clusters needed for a $3\sigma$ lensing signal of the compressed region, if a
+front forms. The layer is $100$~kpc thick and $400$~kpc wide. Each range runs from the
+upper to the lower end of the compression.}
+\input{tables/merger_clusters.tex}
+\end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_sfdm_velocity_threshold_step.png}
-\caption{\label{fig:money_left}
-\textbf{Money plot, left.} DM--galaxy offset as a function of
-$M = v_{\rm infall}/c_s$ for three models: SFDM (step function at $M{=}1$,
-the defining signature); SIDM (smooth monotonic rise at~$\sigma/m =
-\SI{1}{\centi\meter\squared/\gram}$); CDM (null). Canonical mergers
-plotted as diamonds. SFDM is the unique model predicting binary
-behavior tied to a threshold velocity. Lean:
-\texttt{sfdm\_offset\_step\_function}.}
+\includegraphics[width=\columnwidth]{figures/fig_sfdm_merger_count.png}
+\caption{\label{fig:sfdm-merger-count}
+Merging clusters needed for a $3\sigma$ lensing signal, against the side of a cube of
+compressed condensate. Each band covers the range of compressions in the text: Euclid
+Wide (solid) and the Roman high-latitude survey (dashed).}
 \end{figure}
 
-\paragraph*{Single-cluster S/N.}
-At Bullet geometry ($D_L = \SI{830}{\mega\parsec}$,
-$\sigma_8$-normalized $\Sigma_{\rm cr}$, fiducial shock extent
-$\Delta r = \SI{400}{\kilo\parsec}$), the sonic-boom convergence
-excess $\delta\kappa = \delta\rho \cdot \Delta r / \Sigma_{\rm cr}$
-integrated over the stacked feature area gives per-survey S/N
-\begin{align}
-{\rm SNR_{Bullet}^{Euclid}} &= 0.83, \\
-{\rm SNR_{Bullet}^{Roman}}  &= 1.04.
-\end{align}
-Both match W1b Task~9 Table~6 exactly by calibration; see
-\texttt{src/dark\_sector/sfdm\_merger\_forecast.py} for the full chain.
-
-\paragraph*{Stacked detection.}
-The stacking formula ${\rm SNR_{stacked}}(N) = {\rm SNR_{single}} \sqrt{N}$
-(Lean: \texttt{snr\_stacked\_sq}) yields the $3\sigma$ threshold
-\begin{equation}
-{\rm SNR_{stacked}} \geq 3 \iff {\rm SNR_{single}}^2 \cdot N \geq 9
-\end{equation}
-(Lean: \texttt{three\_sigma\_threshold}). With the mean 5-target S/N
-stack, Euclid reaches~$3\sigma$ at~$N \approx 20$, Roman at~$N \approx
-13$; $5\sigma$ at~$N \approx 55$ (Euclid) and~$N \approx 36$ (Roman).
-Decidable numerical witnesses in Lean:
-\texttt{bullet\_roman\_3sigma\_at\_N\_18} through
-\texttt{bullet\_roman\_5sigma\_at\_N\_50}.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_sfdm_stacked_kappa_profile.png}
-\caption{\label{fig:money_right}
-\textbf{Money plot, right.} Stacked convergence S/N versus
-number of mergers~$N$ for Euclid and Roman at Bullet-referenced
-single-cluster S/N; $3\sigma$ and $5\sigma$ thresholds marked. First
-$3\sigma$ by the end of Euclid Year~2 / Roman Y1, corresponding to
-approximately 2028.}
-\end{figure}
-
-\paragraph*{BK gap.}
-The BK 2025 Physics Reports review~\cite{BK2025} (136~pages) contains
-no quantitative merger forecast. Paper~17 fills that confirmed
-literature gap.
-
-\paragraph*{$H_0$ tension budget.}
-Switching from Planck ($H_0 = 67.4$) to H0DN ($H_0 = 73.5$) raises
-$\Sigma_{\rm cr}$ by~${\sim}9\%$ and lowers S/N by~${\sim}4\%$;
-below the dominant $\Lambda$ uncertainty (factor $2{-}5$). The
-forecast verdict \textbf{CONDITIONAL GO} is unchanged.
+\paragraph*{Lensing signal.} Table~\ref{tab:merger-clusters} and
+Fig.~\ref{fig:sfdm-merger-count} give the number of clusters for $3\sigma$. The estimate
+takes a condensate fraction of $0.59$, a density of $10^{-25}\,\text{g\,cm}^{-3}$ and
+source galaxies at redshift one, and includes only the noise from galaxy shapes.
+Projection, the lensing of the two halos and the search over positions would raise the
+numbers, so each is a lower limit for its shape at the assumed density, condensate
+fraction and source redshift. The signal-to-noise of a cube grows
+with the square of its side (\texttt{lensing\_snr\_scales}), so the number of clusters
+falls with the fourth power. A simulation of two colliding condensates with
+$P\propto\rho^3$ would show whether a front forms and how large the compressed region is.
 
 %% ================================================================
 \section{SK-EFT MOND Corrections and FDR Noise Floor}
@@ -577,10 +545,7 @@ which transport coefficient dominates.
 Both are Phase~6 deferrals. The hard theorems \texttt{mond\_force\_derivation}
 (L4) and \texttt{fdr\_noise\_bound\_rar} (L5) require formalizing the
 non-analytic $X\sqrt{|X|}$ calculus, beyond what the current Mathlib
-derivative-structure infrastructure supports. We cite the memo
-\texttt{docs/dark\_sector/W5\_SFDM\_Merger\_Forecast.md} for the
-informal derivation and the W1 SK-EFT parameter-mapping as the
-structural input.
+derivative-structure infrastructure supports.
 
 %% ================================================================
 \section{Fang--Gu Torsion Dark Matter: Short Assessment}
@@ -644,73 +609,35 @@ $\pi_{0,1,2,3}(GL(4,\mathbb{R})/SO(3,1))$ + (iii) upgrade of
 \texttt{dai\_freed\_spin\_z4} to a real bordism homomorphism
 $\Omega^{{\rm Spin}\times\mathbb{Z}_4}_5 \to \mathbb{Z}/16$.
 
-The EP-violation signature of a vestigial-phase DM component
-($\eta \sim 10^{-18}$) is below MICROSCOPE sensitivity but within reach
-of the proposed STEP mission; it is the unique distinguishing signature
-of this candidate.
+In vestigial gravity, bosons and fermions can feel different potentials, which would
+violate the equivalence principle. The size of the effect has not been calculated.
 
 %% ================================================================
 \section{Experimental Tests and Observational Predictions}
 \label{sec:experimental}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_phase5x_empirical_hook_ranking.png}
-\caption{\label{fig:hook_ranking}
-Phase 5x empirical-hook ranking. Five post-W1b+Drilldown observational
-hooks are ranked by detectability and timeline; ordering is
-author-assigned from the deep research (W1b Task 9 for the merger, W7
-Drilldown for fracton core-cusp, W2 for EP-violation STEP, W1b Task 7
-for DESI DR3, W1 for direct recoil). The merger sonic boom is the
-top-priority Paper~17 money plot. Direct nuclear recoil is the bottom:
-every candidate in this paper is SM-gauge singlet and below the
-LZ/XENONnT floor per the per-candidate deep-research bounds
-(Table~\ref{tab:honesty} MCC row). Lean: \texttt{empirical\_hook\_ranking\_strict}
-machine-checks the adjacent-differences of the hand-assigned priorities
-(MCC, not a derivation of priority from a physics score).}
-\end{figure}
-
-Table~\ref{tab:hooks} summarizes the ranked predictions. Top entry
-(merger sonic boom) is the quantitative Paper~17 money plot. The null
-prediction (direct nuclear recoil) is a \emph{collective} consequence
-of the five per-candidate $\sigma_{\rm DD}$ bounds drawn from the
-Phase 5x deep research (see §\ref{sec:z16} and §\ref{sec:fracton} for
-per-candidate sources); the theorem
-\texttt{emergent\_gravity\_dm\_invisible\_collective} is an MCC over
-that hand-assigned table. It verifies that the max of the bounds is
-$\leq -50$, not that each bound has been independently derived from
-first principles. The derivations of the individual bounds (Z-16
-gauge-singlet $\Rightarrow$ no local-operator coupling; fracton
-$\sigma_{\rm eff}=0$ from dipole conservation; FG torsion $\sigma \sim
-10^{-90}$ cm$^2$ from purely gravitational coupling) are Phase~6
-targets.
+Table~\ref{tab:hooks} lists possible tests and what each still needs. The absence of a
+nuclear-recoil signal follows from upper bounds that we assigned to the five candidates
+from the literature and did not calculate. The theorem
+\texttt{emergent\_gravity\_dm\_invisible\_collective} checks only that the largest of
+these bounds is $10^{-50}\,\text{cm}^2$.
 
 \begin{table*}[ht]
 \centering
-\caption{\label{tab:hooks}Ranked empirical hooks from Phase 5x. The
-ordering reflects our \emph{author-assigned} priority (top = highest
-near-term detectability + timeline) drawn from the W1b / Drilldown
-deep research. In Lean, \texttt{hook\_priority} encodes these
-hand-assigned priorities as $\mathbb{N}$-valued integers and
-\texttt{empirical\_hook\_ranking\_strict} machine-checks that the
-assignment is strictly decreasing across adjacent entries. This is
-MCC content, not a derivation of detectability from a physics
-scoring function; see Table~\ref{tab:honesty}.}
-\begin{tabular}{@{}clllll@{}}
+\caption{\label{tab:hooks}Possible tests of the scenarios in this paper. The order has
+no meaning.}
+\begin{tabular}{@{}llll@{}}
 \toprule
-\# & Hook & Observable & Instrument / timeline & Wave & Status \\
+Test & Observable & Instrument & What is missing \\
 \midrule
-1 & Cluster-merger sonic boom & DM--galaxy offset step at $M{=}1$;
-  stacked $\delta\kappa$ & Euclid + Roman, first $3\sigma$ ${\sim}2028$ &
-  W5 & \textbf{GO} (money plot) \\
-2 & Fracton DM core--cusp & Cored outer-halo, $z{=}4$ subdiffusion &
-  next-gen dwarfs, JWST rotation curves & W7 & viable (conditional) \\
-3 & EP violation, STEP-class & $\eta \sim \num{e-18}$ (vestigial) &
-  STEP mission & Phase 6 (W6 gated) & blocked (MC gate) \\
-4 & DESI DR3 $w(z)$ & evolving dark energy & DESI 2026--2027 & W3 &
-  KV comparison needs a model fit \\
-5 & Direct nuclear recoil & null result & DARWIN & all kinds (CC2) &
-  predicted null \\
+Merging clusters & Lensing by a compressed layer & Euclid, Roman &
+  Whether a front forms, its size \\
+Fracton dark matter & Cored halo from $z{=}4$ subdiffusion &
+  Dwarf galaxies & A calculated halo profile \\
+Equivalence principle & E\"otv\"os ratio of two materials & Satellite tests &
+  The size of the effect \\
+Evolving dark energy & $w(z)$ & DESI & A fit of the KV model \\
+Direct detection & Nuclear recoil, none expected & DARWIN & Calculated cross sections \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -736,11 +663,10 @@ produce the cited statement as output:
 \item \texttt{three\_singlets\_satisfy\_hidden\_sector},
   \texttt{c1\_wan\_wang\_joint\_constraint} (Waves 2, 2b-X):
   $\mathbb{Z}_{16}$ anomaly-cancellation witnesses.
-\item \texttt{all\_canonical\_mergers\_supersonic},
-  \texttt{delta\_rho\_monotone\_in\_mach\_sfdm}, and the merger-forecast
-  chain (Wave 5, \texttt{SFDMMergerForecast.lean}, 29 theorems):
-  Rankine--Hugoniot + sound-speed + stacking derivations at the
-  BK fiducial.
+\item \texttt{condensate\_equation\_of\_state}, \texttt{excess\_of\_driven\_speed},
+  \texttt{compression\_bound\_driven} and \texttt{lensing\_snr\_scales}
+  (\texttt{SFDMMergerForecast.lean}): equation of state, compression at a front and
+  scaling of the lensing signal.
 \end{itemize}
 
 \textbf{Machine-checked classification (MCC)}. The proof verifies
@@ -776,12 +702,6 @@ not be read as ``the physics has been re-derived in Lean'':
   Boos--Hehl (2019) and Fang--Gu~\cite{FangGu2021} Eq.~(3.6)
   respectively; a Lorentz-irreducible decomposition proof is a
   Phase~6 target.
-\item \texttt{empirical\_hook\_ranking\_strict} + \texttt{hook\_priority}:
-  verifies adjacent hand-assigned priorities differ by exactly $1$.
-  Physics content (the priority ordering) is author-assigned from
-  W1b/Drilldown detectability + timeline; a \texttt{detectability}
-  scoring function that outputs the ordering from Euclid/Roman S/N,
-  DESI sensitivity, STEP floor, etc., is a Phase~6 target.
 \item \texttt{cored\_profile\_mechanisms\_distinct} (Wave 8): enum
   distinctness. Mechanism identification (SolitonCondensate vs
   Z4Subdiffusion) is taxonomy.
@@ -803,15 +723,14 @@ for canonical counts.
 Table~\ref{tab:honesty} separates the \emph{derived} from the
 \emph{heuristic} content.
 
-\begin{table}[ht]
+\begin{table*}[ht]
 \centering
 \caption{\label{tab:honesty}Honesty table. ``Derived'' = Lean theorem
 closed whose proof carries non-trivial mathematical content (the
 conclusion does not reduce to the statement by \texttt{rfl} or
 \texttt{decide} on hand-assigned constants); ``MCC'' = machine-checked
 classification / consistency table (the Lean theorem verifies that the
-author-supplied data is internally consistent or the stated ordering
-agrees with the hand-assigned priorities; \emph{not} a derivation of
+author-supplied data is internally consistent or  \emph{not} a derivation of
 physics content from a smaller set of assumptions); ``Heuristic'' =
 physically motivated but non-rigorous; ``Empirical'' =
 measurement-driven; ``Not computed'' = this paper reports no
@@ -821,39 +740,43 @@ MCC--vs--Derived boundary.}
 \toprule
 Claim & Status \\
 \midrule
-Every emergent-gravity DM candidate is SM singlet
-  & Derived (via \texttt{fracton\_sm\_singlet\_from\_ym\_incompat}) \\
-Every candidate has $\log_{10}\sigma_{\rm DD} \leq -50$
-  & MCC (\texttt{emergent\_gravity\_dm\_invisible\_collective}; caps hand-assigned) \\
-Three Phase 5x sectors have distinct EoS
-  & Derived ($w = \{-1, 0, 1/3\}$ via CC3/CC4/CC4', \texttt{native\_decide} on rationals) \\
-Two-torsion-channel orthogonality (BH, FG in distinct Lorentz irreps)
-  & MCC (\texttt{torsion\_channels\_distinct\_sources\_distinct}; channel map hand-assigned) \\
-SFDM vs fracton cored-profile mechanisms
-  & MCC (taxonomy enum distinctness) \\
-Merger sonic boom is the top-ranked hook
-  & MCC (\texttt{empirical\_hook\_ranking\_strict}; priorities hand-assigned) \\
-T-0 and C-1 excluded, S-0 allowed by the anomaly
-  & Derived (\texttt{phase5x\_candidates\_viability\_matrix}; index formula and even index of topological field theories cited) \\
-Torsion and fracton viability flags
-  & MCC (\texttt{phase5x\_candidates\_viability\_matrix}; flags hand-assigned) \\
-FG torsion obstructed at CDM level (tree)
-  & Derived (\texttt{fg\_cdm\_obstruction} from traceless $T^{\mu\nu}$) \\
-Fracton $\sigma_{\rm eff}=0$ (Bullet-Cluster compatibility)
-  & MCC (\texttt{fracton\_bullet\_sigma\_zero}; $\sigma_{\rm eff}$ defined to zero) \\
-Fracton cosmological $w=0$ (dust)
-  & MCC (\texttt{fracton\_cosmo\_dust\_pressureless}; $w$ defined to zero) \\
-SFDM merger S/N matches W1b Table~6 & Empirical (calibration) \\
-BK has no quantitative merger forecast & Empirical (literature) \\
-KV oscillating vacuum compared with DESI & Not computed (needs a model fit) \\
-$T_{\rm dS}=H/\pi$ lies $10^{30}$--$10^{31}$ times below the observed scale
-  & Derived (\texttt{scale\_gap}; measured inputs as interval hypotheses) \\
-Present vacuum density from tetrad condensation & Not computed \\
-Fracton DM viable in p-wave phase (BBN) & Heuristic (W7 Drilldown) \\
-$\mathbb{Z}_{16}$ forces vestigial relics to carry~$+3$ & Heuristic (Phase~6) \\
+\parbox[t]{0.36\textwidth}{\raggedright Every emergent-gravity DM candidate is SM singlet\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (via \texttt{fracton\_sm\_singlet\_from\_ym\_incompat})\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Every candidate has $\log_{10}\sigma_{\rm DD} \leq -50$\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{emergent\_gravity\_dm\_invisible\_collective}; caps hand-assigned)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Three Phase 5x sectors have distinct EoS\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived ($w = \{-1, 0, 1/3\}$ via CC3/CC4/CC4', \texttt{native\_decide} on rationals)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Two-torsion-channel orthogonality (BH, FG in distinct Lorentz irreps)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{torsion\_channels\_distinct\_sources\_distinct}; channel map hand-assigned)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright SFDM vs fracton cored-profile mechanisms\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (taxonomy enum distinctness)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright T-0 and C-1 excluded, S-0 allowed by the anomaly\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{phase5x\_candidates\_viability\_matrix}; index formula and even index of topological field theories cited)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Torsion and fracton viability flags\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{phase5x\_candidates\_viability\_matrix}; flags hand-assigned)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright FG torsion obstructed at CDM level (tree)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{fg\_cdm\_obstruction} from traceless $T^{\mu\nu}$)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Fracton $\sigma_{\rm eff}=0$ (Bullet-Cluster compatibility)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{fracton\_bullet\_sigma\_zero}; $\sigma_{\rm eff}$ defined to zero)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Fracton cosmological $w=0$ (dust)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{fracton\_cosmo\_dust\_pressureless}; $w$ defined to zero)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright SFDM compression, if a front forms\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{excess\_of\_driven\_speed})\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Whether a front forms in SFDM mergers, and its size\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Not computed\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright KV oscillating vacuum compared with DESI\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Not computed (needs a model fit)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright $T_{\rm dS}=H/\pi$ lies $10^{30}$--$10^{31}$ times below the observed scale\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{scale\_gap}; measured inputs as interval hypotheses)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Present vacuum density from tetrad condensation\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Not computed\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Fracton DM viable in p-wave phase (BBN)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Heuristic (W7 Drilldown)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright $\mathbb{Z}_{16}$ forces vestigial relics to carry~$+3$\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Heuristic (Phase~6)\strut} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \paragraph*{MCC vs Derived: what the distinction means.}
 A theorem is \emph{Derived} in the honesty sense of this paper when its
@@ -882,7 +805,7 @@ not claim that upgrade. Reader caveat: MCC content machine-verifies
 the consistency of the classification we assert in the prose; it does
 not independently re-derive the physics bound. Each MCC bound is
 individually sourced to its deep-research memo (W2, W4, W7
-Drilldown, W1b) whose primary-source citations appear in~\S\ref{sec:z16},
+Drilldown) whose primary-source citations appear in~\S\ref{sec:z16},
 \S\ref{sec:fracton}, and the bibliography.
 
 %% ================================================================
@@ -911,10 +834,10 @@ relation in Eq.~(\ref{eq:ds-density}) restates the Friedmann equation. A
 prediction would need a dynamical model that fixes the present expansion
 rate or density from independent inputs.
 
-Third, the SFDM cluster-merger forecast is the Paper~17 money plot and
-fills a confirmed gap in the most recent comprehensive BK review.
-It is the only Phase 5x observable with a specific detection
-timeline: first $3\sigma$ by~${\sim}2028$.
+Third, merging clusters could test superfluid dark matter if a compressed layer of
+several hundred kiloparsecs forms. The number of clusters needed changes by a factor of
+more than a hundred between $100$ and $400$~kpc, so the size of that layer has to be
+calculated before a survey forecast means anything.
 
 Fourth, fracton dark matter (viable conditional on the p-wave phase
 and a Dark QCD UV completion with $\mu \gtrsim \SI{}{\mega\electronvolt}$

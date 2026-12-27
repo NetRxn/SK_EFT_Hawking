@@ -168,6 +168,51 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-deregister-2026-12-27T06:20:53Z",
       "notes": "The hidden-sector section now states the index of odd-charge sectors, which is proved in MixedChargeAnomalyIndex. The eight-fermion set of HiddenSectorMixedCharge has index 8 and does not cancel the anomaly, so the draft no longer rests on that module."
+    },
+    {
+      "date": "2026-12-27T08:18:03Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "BBNUnified",
+        "CausalSetDarkEnergy",
+        "CosmologicalConstantEmergent",
+        "DarkSectorClassificationExtension",
+        "EntropicGravityDarkEnergy",
+        "EquivalencePrincipleClassification",
+        "FractonDarkMatter",
+        "HeatKernelExpansion",
+        "JacobsonThermoGRDarkEnergy",
+        "QuantumCrooks.ConcreteComplex",
+        "QuantumCrooks.HigherDimensional",
+        "QuantumCrooks.SKEFTConnection",
+        "ThetaVacuumFiniteT",
+        "VestigialPhaseEPViolation",
+        "Z16AnomalyForcesThetaBar"
+      ],
+      "deregistration_rationale": "The rewritten draft no longer rests on them. Their dark-energy theorems compared typed-in constants or assigned verdicts, and the draft now cites HolographicDarkEnergy, FRScreening, EmergentVacuumEnergy and VestigialFreeFall instead (issue 419). Four of the names were never built.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-27T08:18:03Z",
+      "notes": "The rewritten draft no longer rests on them. Their dark-energy theorems compared typed-in constants or assigned verdicts, and the draft now cites HolographicDarkEnergy, FRScreening, EmergentVacuumEnergy and VestigialFreeFall instead (issue 419). Four of the names were never built."
+    },
+    {
+      "date": "2026-12-27T08:18:18Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Prose-revision-bookkeeping",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "HolographicDarkEnergy",
+        "FRScreening",
+        "EmergentVacuumEnergy",
+        "VestigialFreeFall"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-27T08:18:18Z",
+      "notes": "Dark-energy, equivalence-principle and merger sections rewritten (issues 403 and 419)."
     }
   ]
 }
