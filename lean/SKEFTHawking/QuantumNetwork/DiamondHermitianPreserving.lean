@@ -10,9 +10,10 @@ stated for one linear map `Φ` from `n × n` to `k × k` matrices that preserves
 
 * `stabMap Φ ρ` : `(Φ ⊗ id_α)(ρ)`, by blocks.
 * `halfDiamondNorm α Φ` : the supremum of `½ ‖(Φ ⊗ id_α)(ρ)‖₁` over density operators `ρ` on
-  `ℂⁿ ⊗ ℂ^α`. For the maps considered here inputs of trace norm at most one, Hermitian or not, do
-  no better, so this is half the diamond norm in the usual definition
-  (`half_traceNorm_stabMap_le`, `sSup_traceNorm_le_one_eq_halfDiamondNorm`).
+  `ℂⁿ ⊗ ℂ^α`. For the maps considered here and an ancilla of dimension at least `n`, inputs of trace
+  norm at most one, Hermitian or not, do no better, so this is then half the diamond norm in the
+  usual definition (`half_traceNorm_stabMap_le`, `sSup_traceNorm_le_one_eq_halfDiamondNorm`). For a
+  smaller ancilla neither claim is made.
 * `exists_channels_of_traceAnnihilating` : such a `Φ` is `c • (Φ₁ − Φ₂)` for two channels and a
   real `c > 0`. Conversely a difference of channels has both properties
   (`rectKrausMap_conjTranspose`, `trace_rectKrausMap`), and its half norm is `rectDiamondDist`
@@ -22,7 +23,7 @@ stated for one linear map `Φ` from `n × n` to `k × k` matrices that preserves
   `halfDiamondNorm = max { Re tr(J(Φ) X) : 0 ⪯ X ⪯ σ ⊗ 1, σ a density }`.
 * `exists_pure_halfDiamondNorm_eq`, `halfDiamondNorm_eq_of_card_le` : a pure input attains it, and
   every ancilla of dimension at least `n` gives the same value.
-* `halfDiamondNorm_id_and_dual` : trace annihilation cannot be dropped. For the identity map, which
+* `halfDiamondNorm_id_and_dual` : trace annihilation cannot be dropped from the dual program. For the identity map, which
   preserves Hermiticity, the supremum is `1/2` and the dual program has value `1`.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
@@ -389,8 +390,9 @@ theorem half_traceNorm_stabMap_le (X : Matrix (Fin n × α) (Fin n × α) ℂ) :
     traceNorm_dilate] at h
   linarith
 
-/-- **The usual definition of the diamond norm.** With an ancilla of dimension at least `n`, the
-supremum of `½ ‖(Φ ⊗ id)(X)‖₁` over all `X` with `‖X‖₁ ≤ 1` equals `halfDiamondNorm Φ`. -/
+/-- **The usual definition of the diamond norm.** For `Φ` preserving Hermiticity and
+annihilating the trace, with an ancilla of dimension at least `n`, the supremum of
+`½ ‖(Φ ⊗ id)(X)‖₁` over all `X` with `‖X‖₁ ≤ 1` equals `halfDiamondNorm (Fin n) Φ`. -/
 theorem sSup_traceNorm_le_one_eq_halfDiamondNorm (hα : n ≤ Fintype.card α) :
     sSup {d | ∃ X : Matrix (Fin n × α) (Fin n × α) ℂ, traceNorm X ≤ 1 ∧
       d = 1 / 2 * traceNorm (stabMap Φ X)} = halfDiamondNorm (Fin n) Φ := by
@@ -410,7 +412,8 @@ theorem sSup_traceNorm_le_one_eq_halfDiamondNorm (hα : n ≤ Fintype.card α) :
 end Programs
 
 /-- **`rectDiamondDist` of two channels is half the diamond norm of their difference** in the usual
-definition, over all inputs of trace norm at most one. -/
+definition: the supremum over all inputs on `ℂⁿ ⊗ ℂⁿ` (ancilla of the input dimension), Hermitian
+or not, of trace norm at most one. -/
 theorem rectDiamondDist_eq_sSup_traceNorm_le_one [NeZero n]
     {A₁ : Fin m₁ → Matrix (Fin k) (Fin n) ℂ} {A₂ : Fin m₂ → Matrix (Fin k) (Fin n) ℂ}
     (hA₁ : IsRectKrausChannel A₁) (hA₂ : IsRectKrausChannel A₂) :
@@ -440,7 +443,7 @@ theorem rectDiamondDist_eq_sSup_traceNorm_le_one [NeZero n]
   rw [h]
   exact (halfDiamondNorm_sub A₁ A₂).symm
 
-/-- **Trace annihilation cannot be dropped.** The identity map preserves Hermiticity; its half norm
+/-- **Trace annihilation cannot be dropped from the dual program.** The identity map preserves Hermiticity; its half norm
 is `1/2` and the dual program has value `1`, in every dimension `n ≥ 1`. -/
 theorem halfDiamondNorm_id_and_dual [NeZero n] :
     halfDiamondNorm (Fin n) (LinearMap.id : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] _) = 1 / 2 ∧
