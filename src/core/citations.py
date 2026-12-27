@@ -1409,21 +1409,22 @@ CITATION_REGISTRY = {
     },
     'Volovik2006': {
         'authors': 'Volovik, G. E.',
-        'title': 'Cosmological constant and vacuum energy (JETP Lett note)',
-        'journal': 'JETP Lett.',
-        'volume': 82,
-        'page': '319',
-        'year': 2005,
-        'doi': None,
+        'title': 'Vacuum Energy: Myths and Reality',
+        'journal': 'Int. J. Mod. Phys. D',
+        'volume': 15,
+        'page': '1987-2010',
+        'year': 2006,
+        'doi': '10.1142/S0218271806009431',
         'arxiv': 'gr-qc/0604062',
-        'doi_verified': None,
+        'doi_verified': '2026-12-26',
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/Volovik2006.pdf',
-        'used_in': ['papers/paper17_dark_sector/paper_draft.tex'],
+        'used_in': ['papers/paper17_dark_sector/paper_draft.tex', 'papers/D5/paper_draft.tex'],
         'provides': [],
-        'notes': 'Tetrad-determinant self-tuning of cosmological constant. '
-                 'Note: paper17 bibitem uses year 2005 (JETP Lett), arXiv '
-                 'year 2006. arXiv ID is tentative — user verify against JETP.',
+        'notes': 'Thermodynamic argument that the equilibrium vacuum energy vanishes. '
+                 'Contains no tetrad-determinant argument: for that, cite '
+                 'Volovik2021CombinedLorentz. DOI metadata checked on Crossref; title '
+                 'checked on the arXiv v4 title page.',
     },
     'KV2008': {
         'authors': 'Klinkhamer, F. R., Volovik, G. E.',
@@ -1451,8 +1452,102 @@ CITATION_REGISTRY = {
                  'of "oscillat" in the full text); the oscillating effective vacuum '
                  'energy density is KV, "Dynamic vacuum variable and equilibrium '
                  'approach in cosmology", PRD 78, 063528 (2008), arXiv:0806.2805. '
-                 'papers/paper17_dark_sector/paper_draft.tex:259 cites this key for the '
-                 '"KV oscillating-vacuum mechanism" — filed as a wrong-target citation.',
+                 'Cite KV2008b for the oscillating vacuum.',
+    },
+    'KV2008b': {
+        'authors': 'Klinkhamer, F. R., Volovik, G. E.',
+        'title': 'Dynamic vacuum variable and equilibrium approach in cosmology',
+        'journal': 'Phys. Rev. D',
+        'volume': 78,
+        'page': '063528',
+        'year': 2008,
+        'doi': '10.1103/PhysRevD.78.063528',
+        'arxiv': '0806.2805',
+        'doi_verified': '2026-10-16',
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/KV2008b.pdf',
+        'used_in': [
+            'papers/paper17_dark_sector/paper_draft.tex',
+            'papers/D5/paper_draft.tex',
+        ],
+        'provides': [],
+        'notes': ('Author preprint arXiv:0806.2805v7, 18 September 2008; '
+                  'title-page journal reference PRD 78, 063528. '
+                  'At mu=mu0 the studied asymptotic averaged density scales as a^-3; '
+                  'effective CDM-like behavior arises from F plus variable G, while '
+                  'the F-field itself has w=-1. Clustering remains open; acceleration '
+                  'and BBN limitations and a displaced-mu de Sitter branch are discussed. '
+                  'This is not a universal CPL dark-energy prediction or a DESI likelihood. '
+                  'DOI metadata verified against the official Crossref API on 2026-10-16: '
+                  'title, authors, journal, volume, article number and publication year.'),
+    },
+    'Volovik2021CombinedLorentz': {
+        'authors': 'Volovik, G. E.',
+        'title': 'Combined Lorentz Symmetry: Lessons from Superfluid 3He',
+        'journal': 'J. Low Temp. Phys.',
+        'volume': 206,
+        'page': '1-15',
+        'year': 2022,
+        'doi': '10.1007/s10909-021-02630-7',
+        'arxiv': '2011.06466',
+        'doi_verified': '2026-10-17',
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/Volovik2021CombinedLorentz.pdf',
+        'used_in': ['papers/paper17_dark_sector/paper_draft.tex', 'papers/D5/paper_draft.tex'],
+        'provides': [],
+        'notes': (
+            'Read: arXiv:2011.06466v9 (May 2021, 8 pages), titled "Combined Lorentz symmetry". '
+            'Sec. XI, Eqs. (31)-(34): with matter action and G independent of the tetrad '
+            'determinant, stationarity gives zero vacuum energy in matter-free Minkowski '
+            'equilibrium. Sec. XII treats a 4+0 thermodynamic temperature, not H/pi. Gives no '
+            'nonzero present density. The published version is longer and was not read. '
+            'Published online 29 October 2021, issue dated January 2022.'),
+    },
+    'Volovik2024DeSitterThermodynamics': {
+        'authors': 'Volovik, G. E.',
+        'title': 'Thermodynamics and Decay of de Sitter Vacuum',
+        'journal': 'Symmetry',
+        'volume': 16,
+        'page': '763',
+        'year': 2024,
+        'doi': '10.3390/sym16060763',
+        'arxiv': '2312.02292',
+        'doi_verified': '2026-10-17',
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/Volovik2024DeSitterThermodynamics.pdf',
+        'used_in': ['papers/paper17_dark_sector/paper_draft.tex', 'papers/D5/paper_draft.tex'],
+        'provides': [],
+        'notes': (
+            'Read: arXiv:2312.02292v16 (33 pages). Eq. (22): rho_vac = 3H^2/(8 pi G) = '
+            '3 pi T^2/(8G) with T = H/pi. The T^4 law in Sec. VI is for relativistic matter, '
+            'not for the vacuum density. Eqs. (70)-(73) give rho_vac ~ M_Pl^2/t^2 in a '
+            'phenomenological two-fluid scenario that the author calls speculative.'),
+    },
+    'KV2011Plateaux': {
+        'authors': 'Klinkhamer, F. R., Volovik, G. E.',
+        'title': 'Dynamics of the quantum vacuum: Cosmology as relaxation to the equilibrium state',
+        'journal': 'J. Phys. Conf. Ser.',
+        'volume': 314,
+        'page': '012004',
+        'year': 2011,
+        'doi': '10.1088/1742-6596/314/1/012004',
+        'arxiv': '1102.3152',
+        'doi_verified': '2026-10-16',
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/KV2011Plateaux.pdf',
+        'used_in': [
+            'papers/paper17_dark_sector/paper_draft.tex',
+            'papers/D5/paper_draft.tex',
+        ],
+        'provides': [],
+        'notes': ('Author preprint arXiv:1102.3152v4, 1 October 2011. '
+                  'Sections 5-6 and Figure 1 propose stepwise vacuum relaxation: '
+                  'locally approximately w=-1 plateaux and a hypothetical long-lived '
+                  'present plateau from unequilibrated vacuum contributions. '
+                  'A constant plateau over an observational interval is a conditional '
+                  'Lambda-like idealization, not a universal fitted CPL pair or a KV '
+                  'likelihood. DOI metadata verified against the official Crossref API '
+                  'on 2026-10-16: title, authors, journal, volume, page and publication year.'),
     },
     'Lean4': {
         'authors': 'de Moura, L., Ullrich, S.',
@@ -1555,23 +1650,6 @@ CITATION_REGISTRY = {
         'used_in': ['papers/paper17_dark_sector/paper_draft.tex'],
         'provides': [],
         'notes': 'Dai-Freed anomalies in Standard Model. arXiv tentative — user verify.',
-    },
-    'ADW2019': {
-        'authors': 'Abrikosov Jr., A. A., Klinkhamer, F. R.',
-        'title': 'Tetrad condensation and emergent gravity',
-        'journal': 'Phys. Rev. D',
-        'volume': 99,
-        'page': '105009',
-        'year': 2019,
-        'doi': '10.1103/PhysRevD.99.105009',
-        'arxiv': None,
-        'doi_verified': None,
-        'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/ADW2019.json',
-        'used_in': ['papers/paper17_dark_sector/paper_draft.tex'],
-        'provides': [],
-        'notes': 'ADW (Abrikosov-Diakonov-Wetterich) tetrad condensation / emergent '
-                 'gravity. Title reconstructed — user verify via DOI lookup.',
     },
     'BK2015': {
         'authors': 'Berezhiani, L., Khoury, J.',
@@ -1682,7 +1760,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': None,
-        'used_in': ['papers/paper17_dark_sector/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'RVM with nu ~ 10^-3 DESI-compatible. User verify DOI + arXiv -- OPEN TODO, and until it lands this entry is `undeclared_class` (ADR-014 D7), never exempt. An unfinished entry used to read as a canonical-textbook exemption; it no longer does.',
     },
@@ -1715,7 +1793,8 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/Planck2018.pdf',
-        'used_in': ['papers/paper17_dark_sector/paper_draft.tex',
+        'used_in': ['papers/D5/paper_draft.tex',
+                    'papers/paper17_dark_sector/paper_draft.tex',
                     'papers/paper42b_cc_emergent/paper_draft.tex'],
         'provides': [],
         'notes': 'Planck 2018 cosmological parameters (published 2020).',

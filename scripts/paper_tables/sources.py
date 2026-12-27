@@ -707,3 +707,73 @@ def platform_rows(platforms: list[str]) -> list[dict]:
     rows.append(row)
 
     return rows
+
+
+#: The measured inputs of `DeSitterVacuumScale.lean`, as the intervals its theorems assume (eV).
+#: `tests/test_de_sitter_vacuum_scales.py` checks them against the Lean source and the values.
+DE_SITTER_SCALE_INTERVALS = {
+    'hubble': (1.4e-33, 1.6e-33),
+    'vacuum_scale': (2.2e-3, 2.4e-3),
+    'ratio': (1e30, 1e31),
+    'quartic_fraction_max': 1e-120,
+    'photon_temperature_max': 2.35e-4,
+    'photon_fraction_max': 1e-4,
+}
+
+
+def de_sitter_vacuum_scales() -> dict[str, float]:
+    """Planck 2018 inputs in eV and the quantities compared with them (hbar = c = k_B = 1)."""
+    import numpy as np
+
+    from src.core.constants import E_CHARGE, FLRW_PARAMS, GRAV_PARAMS, HBAR, K_B
+    from src.core.formulas import de_sitter_vacuum_density, photon_energy_density
+
+    hubble = FLRW_PARAMS['H0_INV_S'] * HBAR / E_CHARGE
+    g_n = (GRAV_PARAMS['M_PLANCK_GEV'] * 1e9) ** -2
+    temperature = hubble / np.pi
+    critical = de_sitter_vacuum_density(temperature, g_n)
+    vacuum = FLRW_PARAMS['OMEGA_LAMBDA_PLANCK'] * critical
+    photon_temperature = FLRW_PARAMS['T_CMB_K'] * K_B / E_CHARGE
+    return {
+        'hubble': hubble,
+        'g_n': g_n,
+        'temperature': temperature,
+        'critical_scale': critical ** 0.25,
+        'vacuum_scale': vacuum ** 0.25,
+        'ratio': vacuum ** 0.25 / temperature,
+        'quartic_fraction': temperature ** 4 / vacuum,
+        'photon_temperature': photon_temperature,
+        'photon_fraction': photon_energy_density(photon_temperature) / vacuum,
+    }
+
+
+def de_sitter_vacuum_rows() -> list[dict]:
+    """The de Sitter temperature against the observed vacuum density (D5 and paper 17)."""
+    from math import log10
+
+    from src.core.constants import FLRW_PARAMS
+
+    v, box = de_sitter_vacuum_scales(), DE_SITTER_SCALE_INTERVALS
+
+    def span(key: str) -> str:
+        """`$(1.4$--$1.6) \\times 10^{-33}$`, for an interval within one decade."""
+        low, high = (_format_sci(x, 1).strip('$').split(' ', 1) for x in box[key])
+        assert low[1] == high[1], f'{key} crosses a decade'
+        return f'$({low[0]}$--${high[0]}) {low[1]}$'
+
+    rows = [
+        {'quantity': '$H_0$ [km/s/Mpc]', 'value': f"${FLRW_PARAMS['H0_KM_S_MPC']:g}$"},
+        {'quantity': '$H_0$ [eV]', 'value': _format_sci(v['hubble'], 2), 'interval': span('hubble')},
+        {'quantity': r'$T_{\rm dS}=H_0/\pi$ [eV]', 'value': _format_sci(v['temperature'], 1)},
+        {'quantity': r'$\rho_\Lambda^{1/4}$ [meV]', 'value': f"${v['vacuum_scale'] * 1e3:.2f}$",
+         'interval': '--'.join(f'${x * 1e3:.1f}$' for x in box['vacuum_scale'])},
+        {'quantity': r'$\rho_\Lambda^{1/4}/T_{\rm dS}$', 'value': _format_sci(v['ratio'], 1),
+         'interval': '--'.join(f'$10^{{{round(log10(x))}}}$' for x in box['ratio'])},
+        {'quantity': r'$T_{\rm dS}^4/\rho_\Lambda$', 'value': _format_sci(v['quartic_fraction'], 1),
+         'interval': f"$<10^{{{round(log10(box['quartic_fraction_max']))}}}$"},
+        {'quantity': r'$T_{\rm CMB}$ [eV]', 'value': _format_sci(v['photon_temperature'], 3),
+         'interval': _format_sci(box['photon_temperature_max'], 2).replace('$', r'$\leq ', 1)},
+        {'quantity': r'$\rho_\gamma/\rho_\Lambda$', 'value': _format_sci(v['photon_fraction'], 1),
+         'interval': f"$<10^{{{round(log10(box['photon_fraction_max']))}}}$"},
+    ]
+    return [{'interval': '', **row} for row in rows]

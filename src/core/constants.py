@@ -1539,7 +1539,7 @@ REVIEW_CORPUS_DOC_FLOOR = 404
 #: A RATCHET: bundles hard-fail, legacy drafts are frozen and may only shrink. A NEW
 #: broken legacy draft FAILS; raising this needs a stated reason in the same commit.
 #: PR #252 restored compilation for legacy papers 7 and 8.
-LEGACY_DRAFT_LATEX_BROKEN_CEILING = 11
+LEGACY_DRAFT_LATEX_BROKEN_CEILING = 10
 
 #: Legacy (non-bundle) drafts carrying a `\ref` whose `\label` exists nowhere in the
 #: draft's input closure — each renders as a literal `??` to a reader.
@@ -1601,7 +1601,7 @@ BIBITEM_TITLE_DRIFT_CEILING = 6
 #: pushes the count over this ceiling, turning the check red. **Lower this as entries are
 #: established; back-filling `citation_class` onto the residue to lower it reproduces the very
 #: defect it records.**
-CITATION_UNDECLARED_CLASS_CEILING = 76
+CITATION_UNDECLARED_CLASS_CEILING = 75
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)
@@ -6103,8 +6103,10 @@ FLRW_PARAMS = {
     'OMEGA_R_PLANCK': 9.2e-5,             # radiation (CMB + neutrinos)
     'OMEGA_K_PLANCK': 0.0,                # curvature (flat ΛCDM)
     # ── Critical density ─────────────────────────────────────────────
-    # ρ_crit = 3 H₀² / (8π G_N) ≈ 8.62e-27 kg/m³
-    'RHO_CRIT_KG_M3': 8.620e-27,
+    # ρ_crit = 3 H₀² / (8π G_N) ≈ 8.60e-27 kg/m³
+    'RHO_CRIT_KG_M3': 8.601e-27,
+    # ── Microwave background ─────────────────────────────────────────
+    'T_CMB_K': 2.7255,                    # K, the value Planck 2018 adopts (Fixsen 2009)
     # ── Equation-of-state defaults (per fluid) ───────────────────────
     'W_MATTER': 0.0,                      # dust
     'W_RADIATION': 1.0/3.0,               # photons + relativistic neutrinos

@@ -51,6 +51,25 @@ theorem summed_jordan (F : κ → Matrix ι ι ℂ → Matrix ι ι ℂ)
       rw [Finset.sum_add_distrib, ← Complex.re_sum, ← Complex.re_sum,
         htrace, htrace, traceNorm_hermitian_eq_pos_add_neg hA]
 
+/-- A linear map that preserves positivity and the trace does not increase the trace norm
+of a Hermitian matrix. -/
+theorem traceNorm_map_le (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ)
+    (hpos : ∀ X, X.PosSemidef → (Φ X).PosSemidef) (htr : ∀ X, (Φ X).trace = X.trace)
+    {W : Matrix ι ι ℂ} (hW : W.IsHermitian) : traceNorm (Φ W) ≤ traceNorm W := by
+  have h := summed_jordan (κ := Unit) (fun _ => Φ) (fun _ X Y => map_sub Φ X Y)
+    (fun _ => hpos) (fun X => by simp [htr]) hW
+  simpa using h
+
+/-- A combination `(a - b) • X + b • W` with `0 ≤ b ≤ a` has trace norm at most `a` times
+that of `W` when `X` has trace norm at most that of `W`. -/
+theorem traceNorm_mix_le {a b : ℝ} (hb : 0 ≤ b) (hba : b ≤ a) {X W : Matrix ι ι ℂ}
+    (h : traceNorm X ≤ traceNorm W) :
+    traceNorm (((a : ℂ) - (b : ℂ)) • X + (b : ℂ) • W) ≤ a * traceNorm W := by
+  rw [← Complex.ofReal_sub]
+  refine (traceNorm_triangle _ _).trans ?_
+  rw [traceNorm_smul_nonneg (sub_nonneg.mpr hba), traceNorm_smul_nonneg hb]
+  nlinarith [sub_nonneg.mpr hba, traceNorm_nonneg W]
+
 variable (S E : Type*) [Fintype S] [DecidableEq S] [Fintype E] [DecidableEq E] (o : ℕ)
 
 theorem branch_sub (D : Step S E o) (a : Fin o) (X Y : Matrix (S × E) (S × E) ℂ) :

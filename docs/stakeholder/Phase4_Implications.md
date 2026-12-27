@@ -19,7 +19,7 @@ Phase 4 delivered six results that transform the research program from theoretic
 
 3. **Fracton hydrodynamics formalized** as an alternative Layer 2, preserving exponentially more UV information than standard hydrodynamics. Quantified with a concrete Z_3 gauge example.
 
-4. **Acoustic black holes cool toward extremality** — the opposite of astrophysical Schwarzschild BHs. Timescale ~10^3 s for Steinhauer (unobservable in BEC lifetime but structurally significant).
+4. **Acoustic black holes cool as they radiate** — the opposite of astrophysical Schwarzschild BHs. Timescale about 6 × 10^3 s for Steinhauer, against a condensate lifetime of about 0.1 s, so it is not observable there.
 
 5. **Non-Abelian fracton route closed** — four structural obstructions prevent Yang-Mills compatibility. Combined with gauge erasure (Phase 3), the only path to SU(N) bypasses hydrodynamics entirely.
 
@@ -75,7 +75,7 @@ This is the first numerical evidence for vestigial gravity. The EP violation pre
 
 ### What we found
 
-Acoustic black holes approach extremality (kappa -> 0) as they emit Hawking radiation. This is the OPPOSITE of Schwarzschild BHs (which heat up as they shrink). The mechanism: Hawking emission depletes the BEC density, lowering c_s, lowering kappa, lowering T_H. The process is self-limiting (analog third law).
+Acoustic black holes approach extremality (kappa -> 0) as they emit Hawking radiation. This is the OPPOSITE of Schwarzschild BHs (which heat up as they shrink). The mechanism: Hawking emission depletes the BEC density, lowering c_s, lowering kappa, lowering T_H. How it cools depends on how κ follows the density n (`AcousticCoolingLaw.lean`). If the horizon width follows the healing length, κ ∝ n and κ falls exponentially, so it never reaches zero. If the trap fixes the width, κ ∝ √n and the rate equation reaches zero density after a finite time τ. It stops applying before that, because the healing length grows until it matches the horizon width. This is a model: the horizon width, the luminosity law and the energy balance are inputs, not derived.
 
 ### Why it matters
 
