@@ -18,8 +18,11 @@ step (ii), for actual lattice models.
 * `InterfaceStatement SamePhase`: a free-fermion model and a commuting-projector model in the same
   phase have a uniquely gapped interface.
 
+* `TrivializationStatement AnomalyFree`: a model has a gapped interface with a product model exactly
+  when it is anomaly-free.
+
 `SamePhase` is a parameter. The source expects it to be equality of the topological response, which
-is not defined here. The statement does not mention anomaly cancellation, because the source uses
+is not defined here. `InterfaceStatement` does not mention anomaly cancellation, because the source uses
 that only in step (iii), for the opposite boundary.
 
 Results: `not_uniquelyGapped_of_projective` (two conserved local unitaries that commute only up to
@@ -292,6 +295,17 @@ def InterfaceStatement (SamePhase : LatticeModel G (D + 1) → LatticeModel G (D
     Prop :=
   ∀ M N : LatticeModel G (D + 1), M.IsFreeFermion → N.IsCommutingProjector →
     M.UniquelyGapped → N.UniquelyGapped → SamePhase M N → HasGappedInterface M N
+
+/-- The terms of a product model act on single sites, so its ground state is a product state. -/
+def LatticeModel.IsProduct (M : LatticeModel G D) : Prop := ∀ X, M.term X ≠ 0 → X.card ≤ 1
+
+/-- **The trivialization statement.** A uniquely gapped model has a gapped interface with some
+    product model exactly when it is anomaly-free. This is the form that the papers state for the
+    `4+1`-dimensional slab. `AnomalyFree` is a parameter for the same reason as `SamePhase`. -/
+def TrivializationStatement (AnomalyFree : LatticeModel G (D + 1) → Prop) : Prop :=
+  ∀ M : LatticeModel G (D + 1), M.UniquelyGapped →
+    ((∃ P : LatticeModel G (D + 1), P.IsProduct ∧ P.UniquelyGapped ∧ HasGappedInterface M P) ↔
+      AnomalyFree M)
 
 /-- A uniquely gapped model has a gapped interface with itself. -/
 theorem hasGappedInterface_self {M : LatticeModel G (D + 1)} (h : M.UniquelyGapped) :
