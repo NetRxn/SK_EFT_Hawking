@@ -16,7 +16,7 @@ namespace SKEFTHawking.A1.SpinZ4
 
 open SKEFTHawking.A1 Finsupp
 open SKEFTHawking.A1.Periodic (E coordA coordA_E span_E_top)
-open Typ
+open Gen
 
 set_option linter.unusedSimpArgs false
 
@@ -50,17 +50,16 @@ theorem homotopy (x : Pt) : d (h x) + h (d x) + sec (epsT x) = x := by
 /-! ## `d² = 0` and the augmentation -/
 
 macro "z4_gen_case" : tactic => `(tactic|
-  ((simp [d_single, dGen, corr, epsT_single, epsGen, E_smul_u0, E_smul_u1, E_smul_u5, smul_add,
+  ((simp [d_single, dGen, epsT_single, epsGen, E_smul_u_zero, E_smul_u_one, smul_add,
       Finsupp.smul_single, single_add, Nat.add_assoc]) <;>
    (simp only [add_assoc_Pt, add_left_comm_Pt, add_comm_Pt, add_self_Pt, add_self_left_Pt,
       add_zero, zero_add])))
 
 theorem d_dGen (g : Gen) : d (dGen g) = 0 := by
-  obtain ⟨k, t⟩ := g
-  rcases k with _ | k <;> cases t with
-  | a n => rcases n with _ | _ | n <;> z4_gen_case
-  | c n => rcases n with _ | _ | n <;> z4_gen_case
-  | _ => z4_gen_case
+  cases g with
+  | tw l n => rcases l with _ | _ | l <;> rcases n with _ | _ | n <;> z4_gen_case
+  | ev l n => rcases l with _ | _ | l <;> rcases n with _ | _ | n <;> z4_gen_case
+  | od l n => rcases l with _ | _ | l <;> rcases n with _ | _ | n <;> z4_gen_case
 
 /-- **`d² = 0`.** -/
 theorem d_comp_d : d ∘ₗ d = 0 := by
@@ -72,18 +71,23 @@ theorem d_comp_d : d ∘ₗ d = 0 := by
 theorem d_d (x : Pt) : d (d x) = 0 := LinearMap.congr_fun d_comp_d x
 
 theorem u_add_self (m : Mtw) : m + m = 0 := by
-  funext r; exact CharTwo.add_self_eq_zero (R := F2) (m r)
+  rw [← two_smul F2 m, show (2 : F2) = 0 from rfl, zero_smul]
 
 theorem epsT_dGen (g : Gen) : epsT (dGen g) = 0 := by
-  obtain ⟨k, t⟩ := g
-  rcases k with _ | k <;> cases t with
-  | a n =>
-    rcases n with _ | _ | n <;>
-      simp [dGen, corr, epsT_single, epsGen, E_smul_u0, E_smul_u1, E_smul_u5, u_add_self]
-  | c n =>
-    rcases n with _ | _ | n <;>
-      simp [dGen, corr, epsT_single, epsGen, E_smul_u0, E_smul_u1, E_smul_u5, u_add_self]
-  | _ => simp [dGen, corr, epsT_single, epsGen, E_smul_u0, E_smul_u1, E_smul_u5, u_add_self]
+  cases g with
+  | tw l n => rcases l with _ | _ | l <;> rcases n with _ | _ | n <;> simp [dGen, epsT_single, epsGen, E_smul_u_zero, E_smul_u_one,
+      u_add_self, show E 1 • u 1 = u 2 from E_smul_u_one 0 1, show E 6 • u 1 = u 6 from E_smul_u_one 0 6]
+  | ev l n => rcases l with _ | _ | l <;> rcases n with _ | _ | n <;> simp [dGen, epsT_single, epsGen, E_smul_u_zero, E_smul_u_one,
+      u_add_self, show E 1 • u 1 = u 2 from E_smul_u_one 0 1, show E 6 • u 1 = u 6 from E_smul_u_one 0 6]
+  | od l n =>
+    rcases l with _ | l <;> rcases n with _ | n
+    rotate_left
+    · have h1 : E 1 • u (4 * (n + 1) + 1) = u (4 * n + 6) := E_smul_u_one (n + 1) 1
+      have h2 : E 6 • u (4 * n + 1) = u (4 * n + 6) := E_smul_u_one n 6
+      simp only [dGen, map_add, epsT_single, epsGen]
+      rw [h1, h2, u_add_self]
+    all_goals simp [dGen, epsT_single, epsGen, E_smul_u_zero, E_smul_u_one,
+      u_add_self, show E 1 • u 1 = u 2 from E_smul_u_one 0 1, show E 6 • u 1 = u 6 from E_smul_u_one 0 6]
 
 /-- **The augmentation vanishes on boundaries.** -/
 theorem epsT_d (x : Pt) : epsT (d x) = 0 := by
@@ -100,34 +104,37 @@ theorem epsT_F2_smul (c : F2) (x : Pt) : epsT (c • x) = c • epsT x := by
   · rw [zero_smul, zero_smul, map_zero]
   · rw [one_smul, one_smul]
 
-theorem epsT_secGen (i : Fin 7) : epsT (secGen i) = u i := by
-  fin_cases i <;> simp [secGen, epsT_single, epsGen, E_smul_u0, E_smul_u1, E_smul_u5]
+theorem epsT_secGen (m : ℕ) : epsT (secGen m) = u m := by
+  rcases m with _ | m
+  · rw [secGen_0, epsT_single]; exact E_smul_u_zero 0
+  · obtain ⟨n, r, rfl⟩ := four_cases m
+    rw [secGen_succ, epsT_single]
+    fin_cases r
+    · exact E_smul_u_one n 0
+    · exact E_smul_u_one n 1
+    · exact E_smul_u_one n 2
+    · exact E_smul_u_one n 4
 
 /-- **`sec` is a section of the augmentation.** -/
 theorem eps_sec (m : Mtw) : epsT (sec m) = m := by
-  rw [sec_apply, map_sum]
-  simp only [epsT_F2_smul, epsT_secGen]
-  funext r
-  refine (Finset.sum_apply (M := fun _ : Fin 7 => F2) r _ _).trans ?_
-  have key : ∀ m : Fin 7 → F2, ∑ i, m i * (Pi.single i 1 : Fin 7 → F2) r = m r := by
-    intro m; simp [Pi.single_apply]
-  exact key m
+  induction m using Finsupp.induction_linear with
+  | zero => exact (congrArg epsT (map_zero sec)).trans (map_zero epsT)
+  | add x y hx hy =>
+    exact (congrArg epsT (map_add sec (x : Mtw) y)).trans
+      ((map_add epsT _ _).trans (congrArg₂ (fun p q : Mtw => p + q) hx hy))
+  | single i c =>
+    have hc : (single i c : ℕ →₀ F2) = c • u i := (Finsupp.smul_single_one i c).symm
+    rw [hc]
+    refine (congrArg epsT (map_smul sec c (u i))).trans ?_
+    rw [epsT_F2_smul, sec_u, epsT_secGen]
 
 /-! ## Homological degree -/
 
 /-- The homological degree of a generator. -/
 def sdeg : Gen → ℕ
-  | (k, a n) => 4 * k + n
-  | (k, c n) => 4 * k + n + 2
-  | (k, p0) => 4 * k
-  | (k, p1) => 4 * k + 1
-  | (k, q0) => 4 * k
-  | (k, q1) => 4 * k + 1
-  | (k, q2) => 4 * k + 2
-  | (k, q3) => 4 * k + 3
-  | (k, r1) => 4 * k + 1
-  | (k, r2) => 4 * k + 2
-  | (k, r3) => 4 * k + 3
+  | tw l n => 2 * l + n
+  | ev l _ => 2 * l
+  | od l _ => 2 * l + 1
 
 /-- The free module `P s` on the generators of homological degree `s`, as a submodule of the
 total module. -/
@@ -149,15 +156,13 @@ macro "z4_deg_mem" : tactic => `(tactic|
   (repeat' first
     | exact zero_mem _
     | apply add_mem
-    | (apply single_mem_Pdeg; simp only [sdeg, Nat.zero_eq] at * <;> omega)))
+    | (apply single_mem_Pdeg; simp only [sdeg] at * <;> omega)))
 
 theorem dGen_mem (g : Gen) (s : ℕ) (hg : sdeg g = s + 1) : dGen g ∈ Pdeg s := by
-  obtain ⟨k, t⟩ := g
-  obtain rfl | ⟨k, rfl⟩ : k = 0 ∨ ∃ j, k = j + 1 := by cases k <;> simp
-  all_goals cases t with
-  | a n => rcases n with _ | n <;> simp only [dGen, corr] <;> z4_deg_mem
-  | c n => rcases n with _ | n <;> simp only [dGen] <;> z4_deg_mem
-  | _ => simp only [dGen]; z4_deg_mem
+  cases g with
+  | tw l n => rcases l with _ | l <;> rcases n with _ | n <;> simp only [dGen] <;> z4_deg_mem
+  | ev l n => rcases l with _ | l <;> rcases n with _ | n <;> simp only [dGen] <;> z4_deg_mem
+  | od l n => rcases l with _ | l <;> rcases n with _ | n <;> simp only [dGen] <;> z4_deg_mem
 
 /-- `d` lowers the homological degree by one. -/
 theorem d_mem_Pdeg {s : ℕ} {x : Pt} (hx : x ∈ Pdeg (s + 1)) : d x ∈ Pdeg s := by
@@ -166,11 +171,7 @@ theorem d_mem_Pdeg {s : ℕ} {x : Pt} (hx : x ∈ Pdeg (s + 1)) : d x ∈ Pdeg s
   exact (Finsupp.mem_supported A1op x).1 hx hg
 
 theorem H_mem (g : Gen) (i : Idx) : H g i ∈ Pdeg (sdeg g + 1) := by
-  obtain ⟨k, t⟩ := g
-  cases t with
-  | a n => rcases n with _ | n <;> fin_cases i <;> simp [H] <;> z4_deg_mem
-  | c n => rcases n with _ | n <;> fin_cases i <;> simp [H] <;> z4_deg_mem
-  | _ => fin_cases i <;> simp [H] <;> z4_deg_mem
+  cases g <;> rename_i l n <;> rcases n with _ | n <;> fin_cases i <;> simp [H] <;> z4_deg_mem
 
 /-- `h` raises the homological degree by one. -/
 theorem h_mem_Pdeg {s : ℕ} {x : Pt} (hx : x ∈ Pdeg s) : h x ∈ Pdeg (s + 1) := by
@@ -182,10 +183,10 @@ theorem h_mem_Pdeg {s : ℕ} {x : Pt} (hx : x ∈ Pdeg s) : h x ∈ Pdeg (s + 1)
   exact Submodule.sum_mem _ fun i _ => F2_smul_mem_Pdeg _ (H_mem g i)
 
 theorem epsGen_eq_zero (g : Gen) (hg : sdeg g ≠ 0) : epsGen g = 0 := by
-  obtain ⟨k, t⟩ := g
-  rcases k with _ | k <;> cases t with
-  | a n => rcases n with _ | n <;> simp_all [epsGen, sdeg]
-  | _ => simp_all [epsGen, sdeg]
+  cases g with
+  | tw l n => rcases l with _ | l <;> rcases n with _ | n <;> simp_all [epsGen, sdeg]
+  | ev l n => rcases l with _ | l <;> rcases n with _ | n <;> simp_all [epsGen, sdeg]
+  | od l n => rcases l with _ | l <;> rcases n with _ | n <;> simp_all [epsGen, sdeg]
 
 theorem epsT_eq_zero_of_mem_Pdeg {s : ℕ} {x : Pt} (hx : x ∈ Pdeg (s + 1)) : epsT x = 0 := by
   rw [epsT, Finsupp.linearCombination_apply]
@@ -195,10 +196,10 @@ theorem epsT_eq_zero_of_mem_Pdeg {s : ℕ} {x : Pt} (hx : x ∈ Pdeg (s + 1)) : 
   rw [epsGen_eq_zero g (by omega), smul_zero]
 
 theorem dGen_eq_zero (g : Gen) (hg : sdeg g = 0) : dGen g = 0 := by
-  obtain ⟨k, t⟩ := g
-  rcases k with _ | k <;> cases t with
-  | a n => rcases n with _ | n <;> simp_all [dGen, sdeg]
-  | _ => simp_all [dGen, sdeg]
+  cases g with
+  | tw l n => rcases l with _ | l <;> rcases n with _ | n <;> simp_all [dGen, sdeg]
+  | ev l n => rcases l with _ | l <;> rcases n with _ | n <;> simp_all [dGen, sdeg]
+  | od l n => rcases l with _ | l <;> rcases n with _ | n <;> simp_all [dGen, sdeg]
 
 /-! ## Exactness in every degree -/
 
@@ -227,21 +228,9 @@ theorem exact_zero (x : Pt) (hx : x ∈ Pdeg 0) (hε : epsT x = 0) :
 
 /-- The internal degree of a generator. -/
 def tdeg : Gen → ℕ
-  | (k, a n) => 12 * k + n
-  | (k, c n) => 12 * k + n + 6
-  | (k, p0) => 12 * k + 1
-  | (k, p1) => 12 * k + 2
-  | (k, q0) => 12 * k + 5
-  | (k, q1) => 12 * k + 6
-  | (k, q2) => 12 * k + 7
-  | (k, q3) => 12 * k + 8
-  | (k, r1) => 12 * k + 7
-  | (k, r2) => 12 * k + 9
-  | (k, r3) => 12 * k + 12
-
-/-- The degree of a Milnor basis element: `1, Sq¹, Sq², Sq³, Q₁, …` in degrees
-`0, 1, 2, 3, 3, 4, 5, 6`. -/
-def ideg : Idx → ℕ := ![0, 1, 2, 3, 3, 4, 5, 6]
+  | tw l n => 6 * l + n
+  | ev l n => 4 * (l + n) + 1 + 2 * l
+  | od l n => 4 * (l + n) + 2 + 2 * l
 
 /-- The part of the total module of internal degree `t`. -/
 noncomputable def Hdeg (t : ℕ) : Submodule F2 Pt :=
@@ -259,11 +248,10 @@ macro "z4_int_mem" : tactic => `(tactic|
 
 /-- The differential of a generator is homogeneous of the internal degree of that generator. -/
 theorem dGen_homogeneous (g : Gen) : dGen g ∈ Hdeg (tdeg g) := by
-  obtain ⟨k, t⟩ := g
-  rcases k with _ | k <;> cases t with
-  | a n => rcases n with _ | n <;> simp only [dGen, corr] <;> z4_int_mem
-  | c n => rcases n with _ | n <;> simp only [dGen] <;> z4_int_mem
-  | _ => simp only [dGen]; z4_int_mem
+  cases g with
+  | tw l n => rcases l with _ | l <;> rcases n with _ | n <;> simp only [dGen] <;> z4_int_mem
+  | ev l n => rcases l with _ | l <;> rcases n with _ | n <;> simp only [dGen] <;> z4_int_mem
+  | od l n => rcases l with _ | l <;> rcases n with _ | n <;> simp only [dGen] <;> z4_int_mem
 
 theorem E_mul_homogeneous (g : Gen) (i j : Idx) :
     single g (E i * E j) ∈ Hdeg (tdeg g + ideg j + ideg i) := by
@@ -301,16 +289,14 @@ theorem d_mem_Hdeg {t : ℕ} {x : Pt} (hx : x ∈ Hdeg t) : d x ∈ Hdeg t := by
 /-- The augmentation sends a generator of homological degree `0` to the basis element of `Mtw` of
 its internal degree. -/
 theorem epsGen_homogeneous (g : Gen) (hg : sdeg g = 0) :
-    ∃ i : Fin 7, i.val = tdeg g ∧ epsGen g = u i := by
-  obtain ⟨k, t⟩ := g
-  have hk : k = 0 := by cases t <;> simp only [sdeg] at hg <;> omega
-  subst hk
-  cases t with
-  | a n =>
-    have hn : n = 0 := by simp only [sdeg] at hg; omega
-    subst hn; exact ⟨0, rfl, rfl⟩
-  | p0 => exact ⟨1, rfl, rfl⟩
-  | q0 => exact ⟨5, rfl, rfl⟩
-  | _ => simp [sdeg] at hg
+    epsGen g = u (tdeg g) := by
+  cases g with
+  | tw l n =>
+    obtain ⟨rfl, rfl⟩ : l = 0 ∧ n = 0 := by simp only [sdeg] at hg; omega
+    rfl
+  | ev l n =>
+    obtain rfl : l = 0 := by simp only [sdeg] at hg; omega
+    simp [epsGen, tdeg]
+  | od l n => simp [sdeg] at hg
 
 end SKEFTHawking.A1.SpinZ4
