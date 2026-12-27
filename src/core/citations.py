@@ -1733,7 +1733,7 @@ CITATION_REGISTRY = {
         ],
         'notes': 'Berezhiani-Khoury superfluid dark matter framework. '
                  'BK fiducial: m_DM = 0.6 eV, Lambda = 0.2 meV, '
-                 'c_s_subcl = 1525 km/s. arXiv ID verified 2026-04-24.',
+                 'c_s_subcl = 1400 km/s (section 9). arXiv ID verified 2026-04-24.',
     },
     'BK2025': {
         'authors': 'Berezhiani, L., Cintia, G., De Luca, V., Khoury, J.',

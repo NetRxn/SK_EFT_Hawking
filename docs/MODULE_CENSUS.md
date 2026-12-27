@@ -69,7 +69,7 @@ Nothing else belongs here.
 | `src/dark_sector/adw_cosmological_constant.py` | Phase 5x Wave 3: ADW-Derived Cosmological Constant. |
 | `src/dark_sector/bao_consistency.py` | Tests of flat expansion histories against the DESI DR2 distances. |
 | `src/dark_sector/fracton_dm.py` | Phase 5x Wave 7: Fracton Dark Matter Phenomenology. |
-| `src/dark_sector/sfdm_merger_forecast.py` | Phase 5x Wave 5 — SFDM cluster-merger sonic-boom forecast. |
+| `src/dark_sector/sfdm_merger_forecast.py` | Lensing estimate for superfluid dark matter in merging galaxy clusters. |
 | `src/dark_sector/sfdm_sk_eft.py` | Phase 5x Wave 5 — SK-EFT framework applied to Superfluid Dark Matter. |
 | `src/dark_sector/synthesis.py` | Phase 5x Wave 8 — Dark Sector Synthesis and Cross-Connections. |
 | `src/dark_sector/z16_hidden_sector.py` | Phase 5x Wave 2: ℤ₁₆ Hidden Sector DM Candidate Classification |

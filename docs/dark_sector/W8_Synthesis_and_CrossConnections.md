@@ -213,7 +213,7 @@ the ℤ₁₆ index of the Standard Model. FG fails at the kinematic-EoS level p
 Five post-W1b+Drilldown empirical hooks, ranked by Phase 5x
 detectability and timeline:
 
-1. SFDM cluster-merger sonic boom (W5 pending — Paper 17 money plot)
+1. SFDM cluster-merger sonic boom (W5; no detection date, see the W5 memo)
 2. Fracton DM core-cusp resolution (W7 phenomenology)
 3. EP violation (STEP-class, Phase 6 vestigial relics)
 4. DESI DR3 (2026-2027)
@@ -226,7 +226,8 @@ Theorems:
 - **Rank2** `merger_outranks_direct_detection`.
 - **`merger_is_top_ranked`** — strict top.
 
-These pin the Paper 17 §9 ranking table to Lean-decidable ground.
+The order is an input: `hook_priority` assigns the numbers by hand, and the theorems restate them. It is
+a research priority, not a derived result.
 
 ---
 
@@ -257,7 +258,7 @@ Five hooks, strict order via `hook_priority`:
 
 | # | Hook | Instrument / timeline | Phase 5x wave |
 |---|---|---|---|
-| 1 | SFDM cluster-merger sonic boom | Euclid/Roman stacking ≥30 mergers → 3.5-5.7σ; first 3σ ~2028 | W5 (pending numerics) |
+| 1 | SFDM cluster-merger sonic boom | Euclid/Roman; 1 to 444 clusters for 3σ, depending on the unknown size of the feature | W5 |
 | 2 | Fracton DM core-cusp resolution | next-gen dwarf galaxy kinematics | W7 (phenomenology in) |
 | 3 | EP violation STEP | η ~ 10⁻¹⁸ | Phase 6 (vestigial relics) |
 | 4 | DESI DR3 | 2026-2027 w(z) evolution | W3 |
@@ -281,7 +282,7 @@ table:
 | The three Phase 5x stress-energy sectors have distinct EoS | DERIVED | CC3, CC4, CC4' |
 | Two-torsion-channel independence | DERIVED (mod channel identification) | CC7 / CC7' |
 | SFDM and fracton DM produce cored profiles via distinct mechanisms | DERIVED (at the mechanism-taxonomy level) | CC5 |
-| The Paper 17 money plot is the cluster-merger sonic boom | DERIVED (ranking) | Rank1, Rank2 |
+| The cluster-merger estimate comes first among the five hooks | CHOICE (`hook_priority` is set by hand) | Rank1, Rank2 |
 | ℤ₁₆ anomaly forces vestigial relics to carry +3 mod 16 | HEURISTIC (Phase 6 conditional) | CC6 (conditional) |
 | ADW Volovik Λ magnitude | WITHDRAWN: T_dS = H/π is about 31 orders of magnitude below 2.3 meV, and ρ_vac scales as T²/G. The D5 and Paper 17 drafts still state the claim (issue 403) | `assess_cosmological_constant_status` |
 | w₀ = -1 lies 2.9σ (DESI+CMB+Pantheon+) and 4.4σ (DESI+CMB+DESY5) from the DESI DR2 w₀ posterior | EMPIRICAL, one parameter only; no KV model is fitted (W1b Task 7) | W3 memo |

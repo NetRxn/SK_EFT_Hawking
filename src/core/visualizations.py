@@ -7100,150 +7100,92 @@ def fig_graphene_snr_frequency():
     return fig
 
 
-def fig_sfdm_velocity_threshold_step():
-    """Fig 106: Paper 17 money-plot left panel — DM-galaxy offset vs
-    v_infall/c_s for SFDM, SIDM, and CDM.
+def fig_sfdm_merger_compression():
+    """Density excess behind a front in the Berezhiani-Khoury condensate.
 
-    The defining SFDM smoking-gun observable: a step function at M=1.
-    SIDM predicts a smooth monotonic rise; CDM predicts zero offset at
-    all Mach numbers. This comparison is unique to SFDM and motivates
-    the 5-target Euclid/Roman stacking strategy.
+    Against the infall speed over the sound speed. The lower curve is adiabatic
+    with two equal bodies. The upper curve has a much denser partner and loses
+    all heat. Five merging clusters are marked.
+
+    Lean: ``SFDMMergerForecast.excess_of_driven_speed``, ``compression_bound_driven``.
     """
     from src.dark_sector.sfdm_merger_forecast import (
         CANONICAL_MERGERS,
-        MERGER_A520,
-        MERGER_BULLET,
-        MERGER_EL_GORDO,
-        MERGER_MACS_J0025,
-        MERGER_PANDORA,
-        cdm_dm_galaxy_offset_kpc,
-        mach_number,
-        sfdm_dm_galaxy_offset_kpc,
-        sidm_dm_galaxy_offset_kpc,
+        DRIVEN_FRACTION_DENSE,
+        DRIVEN_FRACTION_EQUAL,
+        adiabatic_excess,
+        maximum_excess,
+        speed_ratio,
     )
-    from src.dark_sector.sfdm_sk_eft import C_S_KMS_FIDUCIAL, HaloMassClass
 
-    c_s = C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER]
-    mach_range = np.linspace(0.3, 3.0, 300)
+    def low(x):
+        return 100 * adiabatic_excess(DRIVEN_FRACTION_EQUAL * float(x))
 
-    sfdm_offsets = [sfdm_dm_galaxy_offset_kpc(M) for M in mach_range]
-    sidm_offsets = [sidm_dm_galaxy_offset_kpc(M, sigma_over_m=1.0) for M in mach_range]
-    cdm_offsets = [cdm_dm_galaxy_offset_kpc(M) for M in mach_range]
+    def high(x):
+        return 100 * maximum_excess(DRIVEN_FRACTION_DENSE * float(x))
 
+    ratios = np.linspace(1.0, 2.8, 181)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=sfdm_offsets,
-        name='SFDM (velocity-threshold step)',
-        line=dict(color=COLORS['steel_blue'], width=3),
-    ))
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=sidm_offsets,
-        name='SIDM (σ/m = 1 cm²/g, smooth rise)',
-        line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
-    ))
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=cdm_offsets,
-        name='CDM (null)',
-        line=dict(color='grey', width=1.5, dash='dot'),
-    ))
-
-    # Overlay canonical merger Mach numbers as markers (y at 150 kpc).
-    merger_names_short = {
-        MERGER_BULLET.name: "Bullet",
-        MERGER_EL_GORDO.name: "El Gordo",
-        MERGER_PANDORA.name: "Pandora",
-        MERGER_A520.name: "A520",
-        MERGER_MACS_J0025.name: "MACS J0025",
-    }
-    x_marker = []
-    labels = []
-    for merger in CANONICAL_MERGERS:
-        M = mach_number(merger.v_infall_kms, c_s)
-        x_marker.append(M)
-        labels.append(merger_names_short.get(merger.name, merger.name))
-    fig.add_trace(go.Scatter(
-        x=x_marker, y=[160.0] * len(x_marker),
-        mode='markers+text',
-        text=labels,
-        textposition='top center',
-        marker=dict(size=10, color=COLORS['dissipative'], symbol='diamond'),
-        name='Canonical mergers (BK fiducial)',
-        showlegend=True,
-    ))
-
-    # Mark M = 1 threshold.
-    fig.add_vline(x=1.0, line_dash='solid', line_color=COLORS['horizon'],
-                  line_width=1.5, annotation_text='M = 1 (Landau threshold)',
-                  annotation_position='top right')
-
+    fig.add_trace(go.Scatter(x=ratios, y=[low(x) for x in ratios],
+                             name='Adiabatic, equal bodies',
+                             line=dict(color=COLORS['steel_blue'], width=2.5)))
+    fig.add_trace(go.Scatter(x=ratios, y=[high(x) for x in ratios],
+                             name='Upper bound, dense partner',
+                             line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
+                             fill='tonexty', fillcolor='rgba(46,134,171,0.12)'))
+    for m in CANONICAL_MERGERS:
+        x = speed_ratio(m)
+        fig.add_trace(go.Scatter(x=[x, x], y=[low(x), high(x)],
+                                 mode='lines+markers', showlegend=False,
+                                 line=dict(color='#444444', width=1.5),
+                                 marker=dict(size=8, color='#444444')))
+        fig.add_annotation(x=x, y=low(x), text=m.name, showarrow=False, textangle=-45,
+                           xanchor='right', yanchor='top', xshift=6, yshift=-6)
     apply_layout(fig,
-        xaxis=dict(title='Mach number M = v_infall / c_s',
-                   range=[0.3, 3.0]),
-        yaxis=dict(title='DM–galaxy offset (kpc)', range=[-10, 220]),
-        title=dict(text='Money Plot Left — Velocity-Threshold DM–Galaxy Offset',
-                   font=TITLE_FONT),
-        height=500, width=750,
-        showlegend=True,
+        xaxis={**LAYOUT_TEMPLATE['xaxis'], 'title': 'Infall speed / sound speed',
+               'range': [1.0, 2.8]},
+        yaxis={**LAYOUT_TEMPLATE['yaxis'], 'title': 'Density excess (%)', 'range': [0, 250]},
+        legend=dict(x=0.02, y=0.98, bgcolor='white'),
+        margin=dict(l=70, r=30, t=20, b=60), height=450, width=700,
     )
     return fig
 
 
-def fig_sfdm_stacked_kappa_profile():
-    """Fig 107: Paper 17 money-plot right panel — stacked κ profile for
-    N = 30 and N = 50 mergers across Euclid and Roman.
+def fig_sfdm_merger_count():
+    """Merging clusters needed for 3 sigma against the size of the compressed region.
 
-    Shows the expected SFDM convergence-amplitude sensitivity as a
-    function of stacking depth, with the 3σ and 5σ thresholds marked.
-    Demonstrates the "conditional GO" verdict: first 3σ achievable by
-    ~2028, 5σ by ~2029-2030.
+    A cube of compressed condensate, shape noise only. Each band runs from the
+    lower to the upper end of the compression.
+
+    Lean: ``SFDMMergerForecast.lensing_snr_scales``, ``three_sigma_iff``.
     """
-    from src.dark_sector.sfdm_merger_forecast import (
-        EUCLID_WIDE,
-        MERGER_BULLET,
-        ROMAN_HLSS,
-        forecast_single_merger,
-        stacked_snr,
-    )
+    from src.dark_sector.sfdm_merger_forecast import SURVEYS, cube, forecast_all
 
-    bullet = forecast_single_merger(MERGER_BULLET)
-    N_range = np.arange(1, 151)
-
-    stacked_euclid = [stacked_snr(bullet.snr_euclid, int(N)) for N in N_range]
-    stacked_roman = [stacked_snr(bullet.snr_roman, int(N)) for N in N_range]
-
+    sides = np.geomspace(60.0, 400.0, 60)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=N_range, y=stacked_euclid,
-        name=f'Euclid (n_gal={EUCLID_WIDE.n_gal_arcmin2:.0f}/arcmin², σ_γ={EUCLID_WIDE.shape_noise:.2f})',
-        line=dict(color=COLORS['steel_blue'], width=2.5),
-    ))
-    fig.add_trace(go.Scatter(
-        x=N_range, y=stacked_roman,
-        name=f'Roman HLSS (n_gal={ROMAN_HLSS.n_gal_arcmin2:.0f}/arcmin², σ_γ={ROMAN_HLSS.shape_noise:.2f})',
-        line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
-    ))
-
-    # 3σ and 5σ thresholds.
-    fig.add_hline(y=3.0, line_dash='dot', line_color='green',
-                  annotation_text='3σ', annotation_position='top right')
-    fig.add_hline(y=5.0, line_dash='dot', line_color='purple',
-                  annotation_text='5σ', annotation_position='top right')
-
-    # Mark N = 30 and N = 50 from W1b stacking strategy.
-    fig.add_vline(x=30.0, line_dash='dashdot', line_color='grey',
-                  annotation_text='N = 30', annotation_position='bottom left')
-    fig.add_vline(x=50.0, line_dash='dashdot', line_color='grey',
-                  annotation_text='N = 50', annotation_position='bottom')
-
+    styles = ((COLORS['steel_blue'], 'rgba(46,134,171,0.22)', 'solid'),
+              (COLORS['amber'], 'rgba(241,143,1,0.22)', 'dash'))
+    for survey, (color, fill, dash) in zip(SURVEYS, styles):
+        bounds = []
+        for attr in ('snr_max', 'snr'):
+            row = []
+            for side in sides:
+                values = [getattr(r, attr)[survey.name] for r in forecast_all(cube(float(side)))]
+                row.append(9.0 / np.mean(np.square(values)))
+            bounds.append(row)
+        for k, row in enumerate(bounds):
+            fig.add_trace(go.Scatter(x=sides, y=row, name=survey.name, showlegend=k == 1,
+                                     line=dict(color=color, width=2, dash=dash),
+                                     fill='tonexty' if k else None, fillcolor=fill))
+    log = {'type': 'log', 'zeroline': False}
     apply_layout(fig,
-        xaxis=dict(title='Number of stacked mergers N', type='log',
-                   range=[np.log10(1), np.log10(200)]),
-        yaxis=dict(title='Stacked SNR (Bullet-referenced)',
-                   range=[0, 10]),
-        title=dict(text='Money Plot Right — Stacked SFDM Sonic-Boom S/N vs N',
-                   font=TITLE_FONT),
-        height=500, width=750,
-        showlegend=True,
+        xaxis={**LAYOUT_TEMPLATE['xaxis'], **log, 'title': 'Side of the compressed region (kpc)',
+               'tickvals': [60, 100, 200, 300, 400], 'range': [np.log10(60), np.log10(400)]},
+        yaxis={**LAYOUT_TEMPLATE['yaxis'], **log, 'title': 'Clusters needed for 3σ',
+               'tickvals': [1, 10, 100, 1000, 10000],
+               'ticktext': ['1', '10', '100', '1000', '10000'], 'range': [0, 4]},
+        legend=dict(x=0.98, y=0.98, xanchor='right', bgcolor='white'),
+        margin=dict(l=70, r=30, t=20, b=60), height=450, width=700,
     )
     return fig
 
@@ -7323,7 +7265,7 @@ def fig_phase5x_empirical_hook_ranking():
 
     labels = {
         EmpiricalHook.MERGER_SONIC_BOOM:
-            "SFDM cluster-merger sonic boom (Euclid/Roman, first 3σ ~2028)",
+            "Compression front in merging clusters (weak lensing)",
         EmpiricalHook.FRACTON_CORE_CUSP:
             "Fracton DM core-cusp resolution (next-gen dwarf kinematics)",
         EmpiricalHook.EP_VIOLATION_STEP:
@@ -7334,7 +7276,7 @@ def fig_phase5x_empirical_hook_ranking():
             "Direct nuclear recoil (DARWIN — predicted null)",
     }
     waves = {
-        EmpiricalHook.MERGER_SONIC_BOOM: "W5 (PROMOTED, money plot)",
+        EmpiricalHook.MERGER_SONIC_BOOM: "Needs a feature size",
         EmpiricalHook.FRACTON_CORE_CUSP: "W7 (Drilldown)",
         EmpiricalHook.EP_VIOLATION_STEP: "Phase 6 (W6 gated)",
         EmpiricalHook.DESI_DR3: "W3 (KV reframed)",
@@ -7346,7 +7288,7 @@ def fig_phase5x_empirical_hook_ranking():
     texts = [labels[h] for h in hooks]
     wave_tags = [waves[h] for h in hooks]
 
-    # Colour top hook differently (it is the Paper 17 money plot).
+    # Colour the top hook differently.
     colors = [COLORS['steel_blue'] if i == 0 else COLORS['amber']
               for i in range(len(hooks))]
 
