@@ -35,10 +35,10 @@ defect (`EnriquesDatum` ⟺ bare `KummerWitness.1`, §5), and a stale provider r
   (G9-1) but the supply demands genuine tethers even on the `[p] = 0` fibre — extra strength =
   harder inhabitation (sound); note a future no-go against the SUPPLY would not kill KTSR.
 * **`Div32BoundingDatum`** — **PASS** (§3). The Rokhlin consumption is honest:
-  `SmoothSpinManifold4.rokhlin` is the kernel-pure `16 ∣ latticeSig form` DERIVED from
+  `EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig` is the kernel-pure `16 ∣ latticeSig form` DERIVED from
   `even_unimod` + `topo` (no free σ field, no global Rokhlin hypothesis), and the K3 witness
   (`k3Spin`, `σ = −16`, `topo` by `decide` on `2 ∣ −2`) is genuine. TWO notes: (a) the structure
-  is a LATTICE abstraction (`SmoothSpinManifold4` = rank/form/even_unimod/topo — no manifold), so
+  is a LATTICE abstraction (`EvenUnimodularFormWithTwoDvd` = rank/form/even_unimod/topo — no manifold), so
   the datum's geometric names (dual spin submanifold, double cover) are prose; its formal content
   is exactly "`sigM` = twice an even-unimodular-`topo` signature" (hence `32 ∣ sigM` — and every
   `32ℤ` value is classically realizable by `±E₈`-blocks, so the datum carries no more information

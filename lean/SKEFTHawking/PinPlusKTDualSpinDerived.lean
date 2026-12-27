@@ -14,7 +14,7 @@
   the consumed supply is *equivalent* to the `hfwd` conclusion it is supposed to establish.
 
 **The structural root**, recorded as a theorem in that same gate module
-(`dualSpin_arith_independent_of_embedding`): `SmoothSpinManifold4` (`SpinRokhlinInterface.lean:62`)
+(`dualSpin_arith_independent_of_embedding`): `EvenUnimodularFormWithTwoDvd` (`SpinRokhlinInterface.lean:62`)
 is **pure lattice data** — `rank` / `form` / `even_unimod` / `topo`, with **no underlying space**. So
 in `DualSpinFromW` the topological half (`Vspace` / `ιV` / `hclosed`) and the arithmetic half
 (`Vspin` / `hdouble`) are disconnected *by construction*: the empty submanifold closed-embeds into any
@@ -26,7 +26,7 @@ to meet, because there is no carrier for them to meet on.
 It builds the interface the gate module's verdict actually points at: **the lattice is not supplied,
 it is DERIVED from `Vspace`'s own integral (co)homology** — the `SpinSigmaAtomPkg` pattern
 (fundamental class + `H²` basis + integral Poincaré duality on an actual closed 4-manifold), rather
-than a free `SmoothSpinManifold4`.
+than a free `EvenUnimodularFormWithTwoDvd`.
 
 The point is not stylistic. §3 proves the vacuity attack that killed `DualSpinFromW` **fails** here,
 and does so *quantitatively*: `|σ(M)| ≤ 2·b₂(V)` (`abs_sig_le_two_mul_rank`). Where the refuted
@@ -79,7 +79,7 @@ Field-by-field against the refuted `DualSpinFromW`:
 |---|---|
 | `Vspace` + `[TopologicalSpace]` | `Vspace` + the full **closed-4-manifold** instance block (`T2`, `CompactSpace`, `Nonempty`, `ChartedSpace (EuclideanSpace ℝ (Fin 4))`) |
 | `ιV` / `hclosed` | unchanged |
-| **`Vspin : SmoothSpinManifold4`** (free lattice data) | **`orient` / `B` / `pd` / `heven` / `topo`** — the lattice is `interMatrix` of `Vspace`'s own `H²` basis against its own fundamental class |
+| **`Vspin : EvenUnimodularFormWithTwoDvd`** (free lattice data) | **`orient` / `B` / `pd` / `heven` / `topo`** — the lattice is `interMatrix` of `Vspace`'s own `H²` basis against its own fundamental class |
 | `hdouble : sigM = 2 * Vspin.sig` | `hdouble : sigM = 2 * latticeSig (interMatrix …)` |
 
 The instance block is doing real work: `IntOrientation` is only *stated* for a compact, nonempty,
@@ -133,18 +133,18 @@ theorem hdouble' (d : DualSpinDerivedFromW W sigM) : sigM = 2 * d.sigV := d.hdou
 Everything the refuted interface delivered still fires — the derived datum is strictly more
 informative, so nothing downstream is lost. -/
 
-/-- **The derived lattice, packaged as the banked `SmoothSpinManifold4`.** The three lattice fields
+/-- **The derived lattice, packaged as the banked `EvenUnimodularFormWithTwoDvd`.** The three lattice fields
 are now *computed* from `V`: `rank := b₂(V)`, `form := interMatrix …`. Only `topo` remains a stated
 hypothesis — and it is Rokhlin's irreducible topological input (the atlas KEYSTONE
 `hyp:rokhlin_sigma_mod_16`), asserted about an actual manifold rather than about free lattice data. -/
-def toSmoothSpinManifold4 (d : DualSpinDerivedFromW W sigM) : SmoothSpinManifold4 where
+def toEvenUnimodularFormWithTwoDvd (d : DualSpinDerivedFromW W sigM) : EvenUnimodularFormWithTwoDvd where
   rank := d.B.rank
   form := d.form
   even_unimod := d.heven
   topo := d.topo
 
-@[simp] theorem toSmoothSpinManifold4_sig (d : DualSpinDerivedFromW W sigM) :
-    d.toSmoothSpinManifold4.sig = d.sigV := rfl
+@[simp] theorem toEvenUnimodularFormWithTwoDvd_sig (d : DualSpinDerivedFromW W sigM) :
+    d.toEvenUnimodularFormWithTwoDvd.sig = d.sigV := rfl
 
 /-- **Forward compatibility: the derived datum produces the banked one.** So every consumer of
 `DualSpinFromW` — `toDiv32`, `thirtytwo_dvd`, the `KTSharpnessSupply` assembly — accepts a derived
@@ -154,7 +154,7 @@ def toDualSpinFromW (d : DualSpinDerivedFromW W sigM) : DualSpinFromW W sigM whe
   Vtop := d.Vtop
   ιV := d.ιV
   hclosed := d.hclosed
-  Vspin := d.toSmoothSpinManifold4
+  Vspin := d.toEvenUnimodularFormWithTwoDvd
   hdouble := d.hdouble
 
 /-- **`32 ∣ σ(M)`** — Rokhlin `16 ∣ σ(V)` on the derived lattice composed with the σ-doubling. -/

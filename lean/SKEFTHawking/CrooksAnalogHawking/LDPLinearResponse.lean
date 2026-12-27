@@ -511,23 +511,27 @@ theorem wave_2c_stage5_nonGaussian_closure (β k : ℝ) :
 
 /-! ## §7. Abstract LDP rate function class (Wave 2c.5c+, Session 27)
 
-Stage-5+ extension: an *abstract* typeclass `IsLDPRateFunction` capturing the
-core structural properties any large-deviation rate function in the project's
-linear-response/non-Gaussian framework must satisfy. The class unifies the
-concrete `linearResponseRateFunction` (§2 — Gaussian) and `quarticRateFunction`
-(§6 — quartic non-Gaussian) under a single abstract interface, which is the
-substrate the Falasco-Esposito 2025 RMP framework consumes.
+The class `IsLDPRateFunction` collects two properties: `I 0 = 0` and the W-form
+Gallavotti-Cohen symmetry. ⚠️ Despite the name, members are in general NOT rate
+functions of large deviation principles. A rate function is nonnegative and
+vanishes at the mean, not at `0`; a member that is differentiable at `0` and
+nonnegative near `0` has `β = 0`
+(`IsLDPRateFunction.beta_eq_zero` in `SKEFTHawking.LDP.FluctuationSymmetry`). The
+definition of a rate function is `SKEFTHawking.LDP.HasLDP`. Members include
+`quarticRateFunction` (§6) and the centered Gaussian
+`linearResponseRateFunctionCentered`, which for `σ² > 0` is a rate function minus
+its value at `0`.
 
 **Class fields:**
-1. **`zero_at_zero`** — `I(0) = 0`. The "no-cost" event has zero rate.
+1. **`zero_at_zero`** — `I(0) = 0`, a normalization of the additive constant.
 2. **`wForm_gc`** — W-form Gallavotti-Cohen at β: `I(W) - I(-W) = -β·W`.
-3. **`linear_bias_plus_even`** — structural decomposition: `I` decomposes as
-   `-β·W/2 + g(W)` for some even `g`. Equivalent to `wForm_gc` by §6's
-   characterization theorem.
+
+It follows (`linear_bias_plus_even`) that `I` decomposes as `-β·W/2 + g(W)` for
+some even `g`, which is equivalent to `wForm_gc` by §6's characterization theorem.
 
 **Substantive content:**
-- The class is non-vacuously inhabited by both Gaussian and non-Gaussian rate
-  functions.
+- The class is non-vacuously inhabited by both a Gaussian and a non-Gaussian
+  function.
 - The class predicate is *not* trivially dischargeable (the W-form GC field
   has substantive algebraic content; for the linear-response Gaussian, the
   proof uses `field_simp` + `ring` chains).
@@ -535,17 +539,17 @@ substrate the Falasco-Esposito 2025 RMP framework consumes.
   stronger than W-form GC alone (adds `zero_at_zero` regularity).
 
 This class is the *abstract* form of the Wave 2c LDP starter (§§1-5 = concrete
-Gaussian; §6 = concrete non-Gaussian). It is the substrate the full
-measure-theoretic LDP framework would extend (Cramér / Varadhan / Gärtner-Ellis
-LDP from Mathlib MeasureTheory; multi-year community PR target).
+Gaussian; §6 = concrete non-Gaussian). The measure-theoretic principle is in
+`SKEFTHawking.LDP.Principle`, and `SKEFTHawking.LDP.FluctuationSymmetry` derives
+the symmetry from a fluctuation relation on the measures.
 -/
 
-/-- **Abstract LDP rate function class.** Any rate function `I : ℝ → ℝ`
-satisfies `IsLDPRateFunction β I` if it has zero penalty at zero, satisfies
-the W-form Gallavotti-Cohen symmetry at `β`, and admits the canonical
-linear-bias-plus-even decomposition. -/
+/-- **Normalized Gallavotti-Cohen class.** `IsLDPRateFunction β I` says that `I 0 = 0` and
+that `I` satisfies the W-form Gallavotti-Cohen symmetry at `β`. It does not say that `I` is the
+rate function of a large deviation principle, and for `β ≠ 0` no member differentiable at `0` is
+one (`IsLDPRateFunction.not_exists_rate_eq` in `SKEFTHawking.LDP.FluctuationSymmetry`). -/
 class IsLDPRateFunction (β : ℝ) (I : ℝ → ℝ) : Prop where
-  /-- The rate function vanishes at the identity event (W = 0). -/
+  /-- Normalization at the no-work event (W = 0). -/
   zero_at_zero : I 0 = 0
   /-- W-form Gallavotti-Cohen symmetry at β. -/
   wForm_gc : WFormGallavottiCohen β I
@@ -563,20 +567,22 @@ end IsLDPRateFunction
 
 /-!
 **Substantive finding for the §2 linear-response Gaussian.** The §2 form
-`linearResponseRateFunction β σ² (W) := (W + β·σ²/2)² / (2·σ²)` does NOT
+`linearResponseRateFunction β σ² (W) := (W - β·σ²/2)² / (2·σ²)` does NOT
 satisfy `zero_at_zero` — at W = 0, it evaluates to `β²·σ²/8 ≠ 0` (the
-FDT-pinned mean shifts the minimum away from W=0). The honest LDP form is
-the re-centered `linearResponseRateFunctionCentered` below, which subtracts
-the constant `I(0)` so the zero-at-zero invariant holds. The W-form GC is
+FDT-pinned mean shifts the minimum away from W=0). That is as it should be: §2's
+form is, for `σ² > 0`, a genuine rate function
+(`SKEFTHawking.LDP.hasLDP_linearResponse`), and it vanishes at the mean. `linearResponseRateFunctionCentered` below subtracts
+the constant `I(0)` to satisfy `zero_at_zero`; it is negative at the mean when
+`β ≠ 0` and `σ² > 0`, so it is then not a rate function. The W-form GC is
 preserved under constant shifts.
 -/
 
-/-- **Re-centered linear-response rate function.** Subtracts `I(0)` so the
-zero-at-zero invariant holds — the rate function vanishes at the no-work event.
+/-- **Re-centered linear-response rate function.** Subtracts `I(0)` so that
+the function vanishes at the no-work event.
 
 Note: the W-form GC is preserved under constant shifts (`I(W) - C - (I(-W) - C)
 = I(W) - I(-W)`), so the re-centered form retains the same fluctuation-theorem
-content. This is the "honest LDP" form of §2's linear-response rate function.
+content. For `σ² > 0` the genuine rate function is §2's uncentered form, not this one.
 -/
 noncomputable def linearResponseRateFunctionCentered (β σ_sq : ℝ) : ℝ → ℝ :=
   fun W => linearResponseRateFunction β σ_sq W - linearResponseRateFunction β σ_sq 0
@@ -599,7 +605,7 @@ instance (β σ_sq : ℝ) [Fact (σ_sq ≠ 0)] :
   zero_at_zero := linearResponseRateFunctionCentered_zero β σ_sq
   wForm_gc := linearResponseRateFunctionCentered_satisfies_WFormGC β σ_sq Fact.out
 
-/-- **Instance: the quartic non-Gaussian rate function is an LDP rate function.**
+/-- **Instance: the quartic function belongs to `IsLDPRateFunction`.**
 
 `zero_at_zero` proof: substitution `W = 0` gives `-β·0/2 + k·0^4 = 0`. ✓
 `wForm_gc` proof: §6's `quarticRateFunction_satisfies_WFormGC`. -/
@@ -617,8 +623,8 @@ instance (β k : ℝ) :
 -- argument. `h_even`/`h_zero` are exactly that, so this witness could never have been found by
 -- synthesis; it is applied by hand below (§7 closure). Demoted to `theorem` — the statement and
 -- the call site are unchanged, only the (inoperative) `instance` attribute is dropped.
-/-- **Instance: any "linear bias + even part with `g(0) = 0`" non-Gaussian rate
-function is an LDP rate function.** Generalizes the quartic case; covers
+/-- **Any "linear bias + even part with `g(0) = 0`" function belongs to
+`IsLDPRateFunction`.** Generalizes the quartic case; covers
 arbitrary even functions `g` with `g(0) = 0` (e.g., `k·W^(2n)` for any n ≥ 1,
 `k·(cosh(W) - 1)`, etc.). -/
 theorem nonGaussianRateFunction_isLDPRateFunction
@@ -634,8 +640,10 @@ The abstract `IsLDPRateFunction` class is non-vacuously inhabited by:
 2. The quartic non-Gaussian rate function (§6).
 3. Any "linear bias + even with `g(0)=0`" non-Gaussian rate function.
 
-The class supplies the abstract LDP substrate that the Wave 2c full
-measure-theoretic LDP machinery (Mathlib upstream-PR target) would refine.
+Membership is an algebraic statement about these functions, not a large deviation
+principle: for `β ≠ 0` the first two are rate functions of no family of measures
+(`not_exists_rate_eq_centered`, `not_exists_rate_eq_quartic` in
+`SKEFTHawking.LDP.FluctuationSymmetry`; the first for `σ² ≠ 0`).
 
 This closure theorem is the substantive Wave 2c.5c+ deliverable: instead of
 discharging individual LDP cases ad hoc, downstream consumers get a uniform
@@ -644,12 +652,12 @@ new `instance` declaration. -/
 theorem wave_2c_5c_abstract_LDP_class_closure
     (β σ_sq k : ℝ) (h : σ_sq ≠ 0) (g : ℝ → ℝ)
     (h_even : ∀ W, g W = g (-W)) (h_zero : g 0 = 0) :
-    -- (1) Re-centered linear-response Gaussian is an LDP rate function.
+    -- (1) The re-centered linear-response Gaussian is in the class.
     (haveI : Fact (σ_sq ≠ 0) := ⟨h⟩
      IsLDPRateFunction β (linearResponseRateFunctionCentered β σ_sq)) ∧
-    -- (2) Quartic is an LDP rate function.
+    -- (2) The quartic function is in the class.
     IsLDPRateFunction β (quarticRateFunction β k) ∧
-    -- (3) Non-Gaussian linear-bias-plus-even (with g(0) = 0) is an LDP rate fn.
+    -- (3) So is any linear-bias-plus-even function with g(0) = 0.
     IsLDPRateFunction β (nonGaussianRateFunction β g) := by
   refine ⟨?_, ?_, ?_⟩
   · haveI : Fact (σ_sq ≠ 0) := ⟨h⟩
