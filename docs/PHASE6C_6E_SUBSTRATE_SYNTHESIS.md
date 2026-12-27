@@ -136,6 +136,11 @@ masses invert" at fixed `N`.
 > `|1−ℒ|` — the two ETF effects partially cancel — so an ETF-unaware budget at
 > the published `ℒ = 3` point is **2×** low, not 4×.
 
+The `|1−ℒ|` factor belongs to the Johnson noise of a **series load resistor**
+(`loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive`). The detector's own Johnson
+noise has current transfer `1/(1+ℒ)`, the same suppression as the signal, so its
+input-referred value needs no correction (`johnsonNEP_eq_naive`).
+
 Also retracted in the same pass: `phonon_psd_eq_johnsonNyquist_scaled` was
 relabelled from "citation" to **"resemblance"** (it constrains nothing, holding
 for any expression of the same monomial shape, and is unit-incoherent as
@@ -246,7 +251,12 @@ model's identification.*
 Any occurrence in a draft is a finding. From the 6E\* arc:
 `folklore_missFloor_beaten_sixfold`,
 `johnsonNEP_naive_understates_by_one_sub_loopGain`,
-`johnsonNEP_bare_understates_by_one_plus_loopGain`, `shot_variance_eq_mean`
+`johnsonNEP_bare_understates_by_one_plus_loopGain`, `johnsonTransfer`,
+`johnson_transfer_eq`, `johnsonNEP_eq_abs_one_sub_loopGain_mul_naive`,
+`johnsonNEPNaive_lt_johnsonNEP_iff`,
+`johnsonNEP_naive_overstates_at_unit_loopGain`,
+`johnsonNEP_correction_magnitude_loses_stability_information`,
+`speedupWitness_johnsonNEP_double`, `shot_variance_eq_mean`
 (a *claim* defect — its asserted content is refuted by its own file's
 theorems), `matched_filter_snr_optimal`, `avg_error_ge_of_z_le`, `nep_def`,
 `enbw_def`, `snr_composition`, `drivenBalance_eq_effectiveConductance_form`,

@@ -1979,9 +1979,10 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         caption=(
             "D12 — electrothermal feedback. Stability is an exact dichotomy at "
             "ℒ = −1 (etf_stable_iff); τ_eff is NEGATIVE on the unstable branch, "
-            "so reading it through |·| inverts the physics. The Johnson NEP "
-            "correction is |1 − ℒ| — an EQUALITY, giving 2 at ℒ = 3 (not 4) — "
-            "and is stability-blind: ℒ = 5 and ℒ = −3 both give 4 on opposite "
+            "so reading it through |·| inverts the physics. The detector's "
+            "own Johnson NEP needs no correction (ratio 1 at every ℒ); that of a "
+            "series load resistor is corrected by |1 − ℒ| — an EQUALITY, giving "
+            "2 at ℒ = 3 (not 4) — and is stability-blind: ℒ = 5 and ℒ = −3 both give 4 on opposite "
             "sides of the boundary."
         ),
         needs_experiments=False,

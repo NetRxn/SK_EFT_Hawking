@@ -382,7 +382,7 @@ class TestFilteredReadoutFloors:
 
 class TestElectrothermal:
     """Lean: loopGain, loopGain_eq_irwinHilton, etf_stable_iff,
-    effectiveTimeConstant_eq_div, johnsonNEP_eq_abs_one_sub_loopGain_mul_naive,
+    effectiveTimeConstant_eq_div, loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive,
     absLoopGain_criterion_unsound, phononPSD, johnsonCurrentPSD."""
 
     def test_loop_gain_closed_form(self):
@@ -407,20 +407,20 @@ class TestElectrothermal:
         assert F.etf_effective_conductance(2.0, 3.0) == pytest.approx(8.0, abs=1e-12)
 
     def test_johnson_factor_is_two_at_loop_gain_three(self):
-        # THE load-bearing one: |1 - L|, NOT |1 + L|. A post-review physics
-        # BLOCKER once already (speedupWitness_johnsonNEP_double).
+        # Load-resistor channel: |1 - L|, NOT |1 + L|
+        # (speedupWitness_loadJohnsonNEP_double).
         assert F.johnson_nep_correction_factor(3.0) == pytest.approx(2.0, abs=1e-12)
         assert F.johnson_nep_correction_factor(3.0) != 4.0
 
     def test_johnson_factor_is_stability_blind(self):
-        # johnsonNEP_correction_magnitude_loses_stability_information.
+        # loadJohnsonNEP_correction_magnitude_loses_stability_information.
         assert F.johnson_nep_correction_factor(5.0) == pytest.approx(4.0, abs=1e-12)
         assert F.johnson_nep_correction_factor(-3.0) == pytest.approx(4.0, abs=1e-12)
         assert F.etf_is_stable(5.0) is True
         assert F.etf_is_stable(-3.0) is False
 
     def test_naive_overstates_between_zero_and_two(self):
-        # johnsonNEPNaive_lt_johnsonNEP_iff boundary: |1-L| < 1 iff 0 < L < 2.
+        # loadJohnsonNEPNaive_lt_loadJohnsonNEP_iff boundary: |1-L| < 1 iff 0 < L < 2.
         for L in (0.5, 1.0, 1.5):
             assert F.johnson_nep_correction_factor(L) < 1.0
         for L in (-0.5, 2.5):

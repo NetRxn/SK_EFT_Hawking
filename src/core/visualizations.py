@@ -15095,15 +15095,17 @@ def fig_d12_etf_stability() -> go.Figure:
     Left: the stability dichotomy τ_eff = τ/(1+ℒ), an iff at ℒ = −1, with the
     unstable branch shown NEGATIVE (reading it through |·| inverts the physics).
 
-    Right: the Johnson NEP correction |1 − ℒ| — an EQUALITY, not a direction.
+    Right: true over feedback-unaware Johnson NEP for each resistance in the
+    bias circuit. The detector's own noise sits at exactly 1 for every ℒ; the
+    noise of a series load resistor follows |1 − ℒ| — an EQUALITY, not a direction.
     The stability boundary ℒ = −1 is drawn here too, so that the equal-valued
-    pair (ℒ = 5, ℒ = −3) is visibly on OPPOSITE sides of it: the correction is
+    pair (ℒ = 5, ℒ = −3) is visibly on OPPOSITE sides of it: the load factor is
     stability-blind."""
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
     fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.12, subplot_titles=(
         "(left) stability dichotomy  τ_eff = τ/(1+ℒ)",
-        "(right) Johnson correction |1 − ℒ| — stability-blind"))
+        "(right) Johnson noise by source: load |1 − ℒ|, detector 1"))
 
     stable = np.linspace(-0.94, 6.0, 400)
     unstable = np.linspace(-6.0, -1.06, 400)
@@ -15129,14 +15131,14 @@ def fig_d12_etf_stability() -> go.Figure:
     L = np.linspace(-4.0, 6.0, 600)
     corr = np.array([F.johnson_nep_correction_factor(x) for x in L])
     fig.add_vrect(x0=0.0, x1=2.0, fillcolor="rgba(241, 143, 1, 0.18)", line_width=0,
-                  annotation_text="naive overstates", annotation_position="top left",
+                  annotation_text="naive overstates load", annotation_position="top left",
                   annotation_textangle=270, layer="below", row=1, col=2,
                   exclude_empty_subplots=False)
     fig.add_trace(go.Scatter(
         x=L, y=corr, mode="lines", line=dict(color=blue, width=3),
         showlegend=False), row=1, col=2)
     fig.add_hline(y=1.0, line=dict(color=carmine, width=1.5, dash="dot"),
-                  annotation_text="naive exact", annotation_position="top right",
+                  annotation_text="detector's own noise: 1", annotation_position="top left",
                   row=1, col=2)
     # the stability boundary, so the equal-4 pair is visibly on opposite sides
     fig.add_vline(x=-1.0, line=dict(color=carmine, width=2, dash="dash"),
@@ -15156,7 +15158,7 @@ def fig_d12_etf_stability() -> go.Figure:
 
     return _bundle_layout(
         fig,
-        "Electrothermal feedback — stability dichotomy and the |1−ℒ| Johnson correction",
+        "Electrothermal feedback — stability dichotomy and Johnson noise by source",
         width=880, height=440, legend_y=-0.20, bottom=118)
 
 

@@ -7239,6 +7239,28 @@
       "size_bytes": 537745,
       "url_used": "https://arxiv.org/pdf/2312.02292v16",
       "note": null
+    },
+    "deHaan2025": {
+      "bibkey": "deHaan2025",
+      "phase": "Phase-6e",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6e/primary-sources/deHaan2025.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T05:31:21+00:00",
+      "size_bytes": 778300,
+      "url_used": "https://arxiv.org/pdf/2509.01850",
+      "note": null
+    },
+    "DeLucia2024": {
+      "bibkey": "DeLucia2024",
+      "phase": "Phase-6e",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6e/primary-sources/DeLucia2024.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T05:31:22+00:00",
+      "size_bytes": 39602594,
+      "url_used": "https://arxiv.org/pdf/2411.01968",
+      "note": null
     }
   }
 }

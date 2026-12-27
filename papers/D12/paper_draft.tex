@@ -388,8 +388,12 @@ class-restricted form. In the power domain the sign does drop out, but $c = 0$ d
 \includegraphics[width=\textwidth]{figures/d12_fig3_etf_stability.png}
 \caption{Left: the effective time constant $\tau_{\rm eff} = \tau/(1+\mathcal{L})$ across the
 stability dichotomy \thm{etf\_stable\_iff}. On the unstable branch it is \emph{negative}; reading it
-through an absolute value inverts the physics. Right: the Johnson noise-equivalent-power correction
-$|1-\mathcal{L}|$, which is an equality rather than a direction (the ETF-unaware budget \emph{overstates} on $0 < \mathcal{L} < 2$) and which is stability-blind.}
+through an absolute value inverts the physics. Right: the ratio of the true input-referred Johnson
+noise-equivalent power to the feedback-unaware one, for each of the two resistances in the bias
+circuit. The detector's own noise has ratio exactly one at every loop gain (dotted). The noise of a
+series load resistor has ratio $|1-\mathcal{L}|$ (solid), which is an equality rather than a
+direction (the feedback-unaware budget \emph{overstates} that channel on $0 < \mathcal{L} < 2$) and which is
+stability-blind.}
 \label{fig:etf}
 \end{figure*}
 
@@ -435,21 +439,59 @@ temperature-per-power map is composed. Their ratio is \thm{responsivity\_etf\_co
 (\thm{responsivity\_opposite\_sign\_of\_unstable}), so a magnitude-only treatment loses genuine
 information (\thm{responsivity\_magnitudeOnly\_loses\_stability\_information}).
 
-For noise, \thm{johnsonCurrentPSD\_eq\_johnsonNyquist} is a genuine fluctuation--dissipation citation
-at the electrical conductance, and \thm{johnson\_transfer\_eq} \emph{derives} the transfer factor
-from the coupled small-signal pair. The corrected result is
+For Johnson noise the two resistances of the bias circuit must be kept apart. The detector's own
+resistance $R$ sits on the thermal island; a series load resistance $R_L$ does not.
+\thm{johnsonCurrentPSD\_eq\_johnsonNyquist} is a genuine fluctuation--dissipation citation at the
+detector's electrical conductance, and \thm{SolvesCoupledNoiseBalance} writes the linearized circuit
+and heat equations once, with a fluctuating voltage $v$ in the detector, a fluctuating voltage $v_L$
+in the load, and a signal power $p$. With $I_0 = V/R$ the bias current,
+\thm{coupledNoiseBalance\_current} gives the current response
 \begin{equation}
-\mathrm{NEP}_J \;=\; |1 - \mathcal{L}|\cdot \mathrm{NEP}_J^{\rm naive},
+\bigl[R(1+\mathcal{L}) + R_L(1-\mathcal{L})\bigr]\,\delta I
+\;=\; v + (1-\mathcal{L})\,v_L - \frac{\mathcal{L}}{I_0}\,p .
+\label{eq:coupled-noise}
 \end{equation}
-formalized as \thm{johnsonNEP\_eq\_abs\_one\_sub\_loopGain\_mul\_naive}. Three features of it are
-easy to get wrong. It is an \emph{equality}, not a direction: the naive budget \emph{overstates}
-whenever $|1-\mathcal{L}| < 1$, and \thm{johnsonNEPNaive\_lt\_johnsonNEP\_iff} states the boundary
-exactly, with the extreme case \thm{johnsonNEP\_naive\_overstates\_at\_unit\_loopGain}. The factor
-is $|1-\mathcal{L}|$ and not $|1+\mathcal{L}|$, because Johnson noise is not pure output noise: the Johnson EMF also perturbs the dissipated Joule power and returns through $dI/dT$, and the two
-electrothermal effects partially cancel. At $\mathcal{L}=3$ an ETF-unaware budget is therefore low
-by exactly two, not four (\thm{speedupWitness\_johnsonNEP\_double}). And the factor is
-stability-blind: \thm{johnsonNEP\_correction\_magnitude\_loses\_stability\_information} exhibits two
-models with the same correction on opposite sides of \thm{etf\_stable\_iff}.
+The two sources enter differently because the detector's own fluctuating voltage also exchanges the
+work $-I_0 v$ with the island, while a source outside the island does not. Under stiff voltage
+bias, where the $R_L$ term in the bracket is negligible, the current transfers are
+\begin{equation}
+\frac{\delta I}{v} = \frac{1}{R}\,\frac{1}{1+\mathcal{L}},
+\qquad
+\frac{\delta I}{v_L} = \frac{1}{R}\,\frac{1-\mathcal{L}}{1+\mathcal{L}}
+\end{equation}
+(\thm{ownJohnson\_transfer\_eq}, \thm{loadJohnson\_transfer\_eq}). These are the limits quoted for
+bolometer and parasitic Johnson noise in~\cite{deHaan2025}.
+
+The signal and both noise sources share the bracket in Eq.~(\ref{eq:coupled-noise}), so it cancels
+when noise is referred to the input (\thm{coupledNoiseBalance\_inputReferred}). Against a
+feedback-unaware budget, which divides each source's current noise by the responsivity without
+feedback, the results are
+\begin{equation}
+\mathrm{NEP}_J = \mathrm{NEP}_J^{\rm naive},
+\qquad
+\mathrm{NEP}_{L} = |1 - \mathcal{L}|\cdot \mathrm{NEP}_{L}^{\rm naive},
+\end{equation}
+for the detector and the load respectively (\thm{johnsonNEP\_eq\_naive},
+\thm{loadJohnsonNEP\_eq\_abs\_one\_sub\_loopGain\_mul\_naive}, both under
+$1+\mathcal{L}\neq 0$). The detector's own noise needs no correction: feedback suppresses its current
+and the signal current by the same factor. In absolute terms
+$\mathrm{NEP}_J^2 = 4k_BT\,(V^2/R)/\mathcal{L}^2$ (\thm{johnsonNEP\_sq\_eq}), which vanishes as the
+loop gain grows at fixed bias (\thm{johnsonNEP\_sq\_tendsto\_zero}), whereas the load contribution
+tends to $4k_BT_L R_L I_0^2$ (\thm{loadJohnsonNEP\_sq\_tendsto}), with $T_L$ the load temperature.
+Strong feedback therefore removes the detector's Johnson noise from the budget and leaves the load's.
+Both expressions agree with the low-frequency forms collected in~\cite{DeLucia2024} when the detector
+resistance depends on temperature alone, as it does here.
+
+Three features of the load factor are easy to get wrong. It is an \emph{equality}, not a direction:
+the naive budget \emph{overstates} the load channel whenever $|1-\mathcal{L}| < 1$, and
+\thm{loadJohnsonNEPNaive\_lt\_loadJohnsonNEP\_iff} states the boundary exactly, with the extreme case
+\thm{loadJohnsonNEP\_null\_at\_unit\_loopGain}, where the load noise cancels and the detector's does
+not. The factor is $|1-\mathcal{L}|$ and not $|1+\mathcal{L}|$, because the load voltage also
+perturbs the dissipated Joule power and returns through $dI/dT$, and the two electrothermal effects
+partially cancel. At $\mathcal{L}=3$ a feedback-unaware budget for the load is therefore low by
+exactly two, not four (\thm{speedupWitness\_loadJohnsonNEP\_double}). And the factor is
+stability-blind: \thm{loadJohnsonNEP\_correction\_magnitude\_loses\_stability\_information} exhibits
+two models with the same correction on opposite sides of \thm{etf\_stable\_iff}.
 
 \paragraph{The thermal-link gradient factor.} The phonon PSD carries a gradient factor $\gamma$
 (the $F_{\rm link}$ of the instrument literature), $S_{\rm ph} = 4\gamma k_B T^2 G$, modelled by
@@ -619,12 +661,27 @@ solves $x/(2(1+x)) = Q(1)$, i.e.\ $x = 2Q(1)/(1-2Q(1)) =
 \subsection{The composed floor}
 
 The layers compose. \thm{bolometer\_nep\_floor} assembles the total input-referred noise from the
-phonon and Johnson channels through the quadrature rule of Section~\ref{sec:filter}, with the
-uncorrelatedness hypothesis intact. The capstone \thm{bolometer\_error\_floor} then runs an
+phonon channel and the detector's own Johnson channel through the quadrature rule of
+Section~\ref{sec:filter}, with the uncorrelatedness hypothesis intact. The capstone \thm{bolometer\_error\_floor} then runs an
 electrothermal PSD through the matched-filter budget and out to the Gaussian separation floor of
 Section~\ref{sec:poisson}: three phases in one inequality.
 
-Two structural results generalize it. \thm{phonon\_floor\_of\_psd\_ge} is channel-agnostic: any
+A load resistor adds a third channel. \thm{bolometer\_load\_error\_floor} carries
+$\mathrm{NEP}_L^2$ into the same inequality, and \thm{detector\_chain\_load\_ceiling} turns the
+result into a ceiling on assignment fidelity.
+
+\paragraph{Which way the attribution moves the floor.} Giving the detector's own Johnson noise the
+load factor $|1-\mathcal{L}|$ misplaces the two-channel floor, and the direction depends on the loop
+gain. For $\mathcal{L} > 2$ or $\mathcal{L} < 0$ that assignment puts the error floor too high, so the
+correct floor is lower and the fidelity ceiling is higher
+(\thm{loadTransfer\_misassigned\_floor\_gt\_iff}). For $0 < \mathcal{L} < 2$ it puts the floor too
+low, so the correct floor is higher and the ceiling is lower
+(\thm{loadTransfer\_misassigned\_floor\_lt\_iff}). Both statements are equivalences, for a
+detector with positive Johnson noise and a template of positive energy, and the two assignments agree
+at $\mathcal{L} = 2$. The phonon-only floor below contains no Johnson term and is the same under either
+assignment.
+
+Two structural results generalize the composed floor. \thm{phonon\_floor\_of\_psd\_ge} is channel-agnostic: any
 readout whose composed white PSD dominates the phonon PSD obeys the phonon floor. And
 \thm{phonon\_only\_error\_floor} states the layer's thesis as a theorem: the Johnson channel
 appears in the hypotheses and \emph{not} in the conclusion, so a Johnson-noise-free detector of this
@@ -696,15 +753,15 @@ those ecosystems. For HOL4, PVS, Mizar and Agda we say only that we are aware of
 formalization. All negative claims are scoped to the pinned versions and should be re-checked before
 publication.
 
-\paragraph{Disclosed modelling hypotheses.} Twelve propositions carry modelling or admissibility
-content. Ten appear in the binder list of at least one consuming theorem;
+\paragraph{Disclosed modelling hypotheses.} Thirteen propositions carry modelling or admissibility
+content. Eleven appear in the binder list of at least one consuming theorem;
 \thm{PerturbationsDecay} appears instead as the \emph{conclusion} of \thm{etf\_stable\_iff}; and
 \thm{IsThermalFluctuationLimitedGamma} is shipped for consumers with no theorem yet stated at
 general $\gamma$. They are \thm{IsWhiteFilteredVariance}, \thm{IsAdmissibleFilter},
 \thm{IsResponsivityChain}, \thm{IsUncorrelatedAt}, \thm{IsCountRule},
 \thm{IsShotFilteredMoments}, \thm{IsThermalFluctuationLimited},
 \thm{IsThermalFluctuationLimitedGamma}, \thm{SolvesHeatBalance}, \thm{PerturbationsDecay},
-\thm{SolvesDrivenBalance} and \thm{SolvesSinusoidalBalance}.
+\thm{SolvesDrivenBalance}, \thm{SolvesSinusoidalBalance} and \thm{SolvesCoupledNoiseBalance}.
 
 The two most substantial are \thm{IsWhiteFilteredVariance}, in whose \emph{definition} the Parseval step and
 spectral flatness live (not in the theorem that consumes it), and
@@ -798,6 +855,14 @@ we verified.)}
 \bibitem{IrwinHilton2005} K.~D.~Irwin and G.~C.~Hilton, \emph{Transition-Edge Sensors}, in
 C.~Enss (ed.), \emph{Cryogenic Particle Detection}, Topics in Applied Physics \textbf{99}, Springer
 (2005), p.~63. DOI:10.1007/10933596\_3.
+
+\bibitem{deHaan2025} T.~de~Haan, \emph{Johnson Noise Suppression in AC-Biased Transition-Edge Sensor
+Bolometers: A Th\'evenin-Equivalent Circuit Analysis} (2025). arXiv:2509.01850. \emph{(Cited for the
+small-parasitic limits stated after its Eqs.~(9) and~(10).)}
+
+\bibitem{DeLucia2024} M.~De~Lucia, P.~Dal~Bo, E.~Di~Giorgi, T.~Lari, C.~Puglia and F.~Paolucci,
+\emph{Transition Edge Sensors: Physics and Applications}, Instruments (2024). arXiv:2411.01968.
+\emph{(Cited for its Eqs.~(41)--(43), which it attributes to Ref.~\cite{IrwinHilton2005}.)}
 
 \bibitem{BlochSiegert1940} F.~Bloch and A.~Siegert, \emph{Magnetic Resonance for Nonrotating
 Fields}, Phys. Rev. \textbf{57}, 522 (1940). DOI:10.1103/PhysRev.57.522.

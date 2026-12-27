@@ -11763,6 +11763,47 @@ CITATION_REGISTRY = {
         'provides': ['The standard TES review: electrothermal loop gain, responsivity, thermal and Johnson noise budgets.'],
         'notes': 'Standard review carrying the loop-gain convention L = P_J*alpha/(G*T) that 6EC proves equivalent to its own definition (loopGain_eq_irwinHilton). ⚠️ PROVISIONAL ATTRIBUTION: this project holds this source only as a resolved DOI record and has NOT inspected its text (see the verification record at primary_source_path). Irwin1995, which is read, carries the same convention and is the citation D12 leans on; this entry is attached as the standard review, and D12 §3 says so in the prose rather than trusting it silently.',
     },
+    'deHaan2025': {
+        'authors': 'de Haan, T.',
+        'title': 'Johnson Noise Suppression in AC-Biased Transition-Edge Sensor Bolometers: A Thévenin-Equivalent Circuit Analysis',
+        'journal': None, 'volume': None, 'page': None, 'year': 2025,
+        'doi': None, 'arxiv': '2509.01850',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/deHaan2025.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': [
+            'Current response of a voltage-biased bolometer to Johnson noise on and off the thermal '
+            'island: V_b/(R_b(1+L)) for the bolometer, V_Th(1-L)/(R_b(1+L)) for a parasitic series '
+            'resistance, each in the limit of small parasitic impedance (text after Eqs. 9 and 10).',
+        ],
+        'notes': (
+            'Read at the page (pp. 3-4). Cite ONLY the small-parasitic limits. The printed '
+            'finite-impedance expressions, Eqs. (9) and (10), do not solve the linear circuit the '
+            'paper defines (R_b^2 should read |Z|^2), and its loop gain contains the series '
+            'impedance, so neither equation is evidence for the finite-R_L form in D12.'
+        ),
+    },
+    'DeLucia2024': {
+        'authors': 'De Lucia, M., Dal Bo, P., Di Giorgi, E., Lari, T., Puglia, C., Paolucci, F.',
+        'title': 'Transition Edge Sensors: Physics and Applications',
+        'journal': 'Instruments', 'volume': None, 'page': None, 'year': 2024,
+        'doi': None, 'arxiv': '2411.01968',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/DeLucia2024.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': [
+            'Johnson NEP of a transition-edge sensor by source: 4 k_B T_bias I_0^2 R_bias (L-1)^2/L^2 '
+            'for the bias resistor and 4 k_B T I_0^2 R (1 + 2 beta)/L^2 for the sensor, at low '
+            'frequency (Eqs. 41-43), attributed there to Irwin and Hilton.',
+        ],
+        'notes': (
+            'Read at the page (arXiv v1, pp. 26-27). D12 has no current dependence of R, so beta = 0. '
+            'Journal volume and article number are left empty because the preprint carries only '
+            'template placeholders for them.'
+        ),
+    },
     'BlochSiegert1940': {
         'authors': 'Bloch, F., Siegert, A.',
         'title': 'Magnetic Resonance for Nonrotating Fields',
