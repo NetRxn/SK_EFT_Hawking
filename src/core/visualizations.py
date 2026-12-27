@@ -2553,13 +2553,13 @@ def fig_adw_effective_potential() -> go.Figure:
     fig.add_hline(y=0, line=dict(color="rgba(0,0,0,0.2)", width=1))
 
     fig.update_xaxes(title_text="C / \u039B", range=[0, 1])
-    fig.update_yaxes(title_text="V<sub>eff</sub> / \u039B\u2074")
+    fig.update_yaxes(title_text="V<sub>eff</sub> / \u039B\u2074", range=[-0.0025, 0.01])
 
     apply_layout(fig,
         height=450, width=700,
         title=dict(text="<b>ADW Effective Potential: Phase Transition</b>",
                    font=TITLE_FONT),
-        legend=dict(x=0.35, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
+        legend=dict(x=0.02, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
     )
 
     return fig
@@ -2609,7 +2609,10 @@ def fig_adw_phase_diagram() -> go.Figure:
                        showarrow=False, font=dict(size=13, color=COLORS["dissipative"]))
 
     fig.update_xaxes(title_text="G / G<sub>c</sub>")
-    fig.update_yaxes(title_text="C / \u039B (tetrad VEV)", range=[0, 1.0])
+    # Above the cutoff the sharp-cutoff model is not reliable.
+    fig.add_hline(y=1.0, line=dict(color="rgba(0,0,0,0.4)", width=1, dash="dot"),
+                  annotation_text="cutoff", annotation_position="top left")
+    fig.update_yaxes(title_text="C / \u039B (tetrad VEV)", range=[0, 1.45])
 
     apply_layout(fig,
         height=450, width=700,
@@ -3445,7 +3448,7 @@ def fig_vestigial_effective_potential():
     N_f = 4
     G_c = adw_critical_coupling(Lambda, N_f)
 
-    C_range = np.linspace(0, 0.6 * Lambda, 200)
+    C_range = np.linspace(0, 0.9 * Lambda, 200)
 
     ratios = [0.5, 0.9, 2.0]
     labels = [
@@ -3474,7 +3477,7 @@ def fig_vestigial_effective_potential():
         title=dict(text="<b>Effective Potential V<sub>eff</sub>(C)</b>", font=TITLE_FONT),
         xaxis_title="C / \u039b",
         yaxis_title="V<sub>eff</sub>(C)",
-        legend=dict(x=0.35, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
+        legend=dict(x=0.98, y=0.55, xanchor="right", bgcolor="rgba(255,255,255,0.9)"),
     )
     fig.update_yaxes(range=[-0.002, 0.005])
 

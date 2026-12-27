@@ -205,26 +205,27 @@ The tetrad model of Ref.~\cite{Diakonov2011} describes gravity in terms
 of fermion bilinears. This program studies it with a mean-field potential
 for the tetrad magnitude $C$,
 \begin{equation}
- V(C)=\frac{C^2}{2G}-\frac{N_f}{16\pi^2}\left[\Lambda^2C^2
- -C^4\ln\!\left(1+\frac{\Lambda^2}{C^2}\right)\right],
+ V=\frac{C^2}{2G}-\frac{N_f\Lambda^4}{32\pi^2}\left[z+\ln(1+z)
+ -z^2\ln\!\left(1+\frac1z\right)\right],
  \label{eq:adw-potential}
 \end{equation}
-with $N_f$ fermion species, coupling $G$ and cutoff $\Lambda$. This
-potential is a model. We do not derive it from the microscopic theory. Set
-$G_c=8\pi^2/(N_f\Lambda^2)$ and $z=C^2/\Lambda^2$. A nonzero stationary
-point satisfies
+where $z=C^2/\Lambda^2$, with $N_f$ two-component fermion species, coupling
+$G$ and cutoff $\Lambda$. The bracket is the one-loop fermion integral
+$\int_0^\Lambda p^3\ln(1+C^2/p^2)\,dp$ in closed form, which treats $C$ as a
+mass gap. This potential is a model. We do not derive it from the
+microscopic theory. Set $G_c=8\pi^2/(N_f\Lambda^2)$. A nonzero stationary
+point satisfies the gap equation
 \begin{equation}
- 1-\frac{G_c}{G}=2z\ln\!\left(1+\frac1z\right)-\frac{z}{1+z}.
+ 1-\frac{G_c}{G}=z\ln\!\left(1+\frac1z\right).
  \label{eq:adw-potential-stationary}
 \end{equation}
 The Lean module \texttt{ADWEffectivePotential.lean} proves what this
-implies. For $G\le G_c$ the origin is the only minimum
-(\texttt{effectivePotential\_pos\_of\_le}). For $G>G_c$ there is exactly one
-positive minimum $C_0$, and its depth is negative
-(\texttt{exists\_minimum}). It lies below the cutoff only if
-$1-G_c/G<2\ln2-\tfrac12$ (\texttt{lt\_cutoff\_iff}), which means
-$G<8.8\,G_c$. At $G=2G_c$ it lies between $0.40\,\Lambda$ and
-$0.41\,\Lambda$ (\texttt{minimum\_at\_twice\_critical}). The cutoff sets the
+implies. For $G\le G_c$ the origin is the only global minimum
+(\texttt{effectivePotential\_pos\_of\_le}). For $G>G_c$ the gap equation has
+exactly one positive solution $C_0$. It is the global minimum, and its depth
+is negative (\texttt{exists\_minimum}). It lies below the cutoff only if
+$G<G_c/(1-\ln2)\simeq3.26\,G_c$. At $G=2G_c$ it lies between $0.63\,\Lambda$
+and $0.64\,\Lambda$ (\texttt{minimum\_at\_twice\_critical}). The cutoff sets the
 depth, so the depth is not a prediction of the present vacuum density.
 
 \begin{figure}[t]
@@ -235,7 +236,7 @@ Mean-field potential of the tetrad magnitude, Eq.~\eqref{eq:adw-potential},
 in units of the cutoff, for $N_f=4$ and three couplings: $G/G_c=0.5$
 (dashed), $1$ (dotted) and $2$ (solid). At and below the critical coupling
 the origin is the minimum. At $G=2G_c$ the minimum lies at
-$C_0\simeq0.40\,\Lambda$.}
+$C_0\simeq0.63\,\Lambda$.}
 \end{figure}
 
 In the determinant-based model of Ref.~\cite{Volovik2021CombinedLorentz},

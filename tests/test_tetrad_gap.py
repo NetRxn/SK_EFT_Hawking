@@ -2,9 +2,9 @@
 
 Validates:
 1. Gap integral properties: positivity, monotonicity, limits
-2. Critical coupling: shared V_eff threshold coefficient, correct scaling
+2. Critical coupling: same coefficient as V_eff, correct scaling
 3. Gap operator: fixed-point structure, trivial/nontrivial solutions
-4. Shared threshold coefficient only; separate nonzero model roots
+4. The positive root is the minimum of the potential
 """
 
 import numpy as np

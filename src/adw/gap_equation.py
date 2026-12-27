@@ -4,7 +4,8 @@ Solves the self-consistent gap equation for the tetrad VEV:
     delta S_eff / delta e^a_mu = 0
 
 The effective potential after one-loop fermion integration:
-    V_eff(C) = C^2/(2G) - (N_f/16pi^2)[Lambda^2 C^2 - C^4 ln(Lambda^2/C^2 + 1)]
+    V_eff(C) = C^2/(2G) - (N_f/32pi^2)[Lambda^2 C^2 + Lambda^4 ln(1 + C^2/Lambda^2)
+                                       - C^4 ln(1 + Lambda^2/C^2)]
 
 where C = |det(e)|^(1/4) parameterizes the tetrad magnitude.
 
@@ -30,12 +31,13 @@ Lean: ADWMechanism.lean (critical_coupling_pos, gap_nontrivial_above_Gc,
 from dataclasses import dataclass
 from enum import Enum
 import numpy as np
-from scipy.optimize import minimize_scalar
 
 from src.core.formulas import (
     adw_effective_potential as _canonical_V_eff,
     adw_critical_coupling as _canonical_G_c,
     adw_curvature_at_origin as _canonical_curv,
+    tetrad_gap_integral,
+    tetrad_gap_solution,
 )
 from src.adw.hubbard_stratonovich import TetradField
 
@@ -130,30 +132,15 @@ def effective_potential(C: float, G: float, Lambda: float, N_f: int) -> float:
 
 def effective_potential_derivative(C: float, G: float, Lambda: float,
                                    N_f: int) -> float:
-    """Signed derivative utility for the written scalar ansatz outside its guard.
+    """Slope of the potential, dV/dC = C (1/G - N_f I(C)), with I the gap integral.
 
-    Returns zero on |C|<1e-15, matching the flat numerical interval.
-    Outside it, the analytic expression differentiates V_exact; do not infer
-    differentiability across the guard boundary or full floating-point accuracy.
-    Evenness of the potential requires an odd signed derivative. The bounded
-    minimizer uses V_num directly and does not call this utility.
+    Zero for |C| < 1e-15, where `effective_potential` is flat.
 
-    dV/dC = C/G - (N_f/16pi²)[2Lambda²C-4C³log(1+Lambda²/C²)
-                              +2C³Lambda²/(Lambda²+C²)].
+    Lean: ADWEffectivePotential.hasDerivAt_effectivePotential
     """
     if abs(C) < 1e-15:
         return 0.0
-
-    dV_tree = C / G
-    prefactor = N_f / (16.0 * np.pi**2)
-    ratio_sq = Lambda**2 / C**2
-    dV_1loop = -prefactor * (
-        2.0 * Lambda**2 * C
-        - 4.0 * C**3 * np.log(ratio_sq + 1.0)
-        + 2.0 * C**3 * Lambda**2 / (Lambda**2 + C**2)
-    )
-
-    return dV_tree + dV_1loop
+    return C * (1.0 / G - N_f * tetrad_gap_integral(abs(C), Lambda, N_f))
 
 
 def critical_coupling(Lambda: float, N_f: int) -> float:
@@ -174,11 +161,11 @@ def solve_gap_equation(params: GapEquationParams) -> GapEquationResult:
 
     Strategy:
     1. Check if G > G_c (necessary for nontrivial solution)
-    2. Find the nontrivial minimum by minimizing V_eff(C)
+    2. Solve the gap equation for the nontrivial minimum
     3. Compare V_eff at C=0 and C=C_min to determine global minimum
     4. Classify phase and check success criteria
 
-    Lean: gap_nontrivial_above_Gc
+    Lean: ADWEffectivePotential.exists_minimum
 
     Args:
         params: Gap equation parameters (G, Lambda, N_f)
@@ -203,22 +190,13 @@ def solve_gap_equation(params: GapEquationParams) -> GapEquationResult:
     nontrivial = None
     global_min = trivial
 
-    if ratio > 1.0:
-        # Nontrivial solution exists: find it by minimizing V_eff. Above G = 8.8 G_c the
-        # minimum lies beyond the cutoff (Lean: ADWEffectivePotential.lt_cutoff_iff), so
-        # double the range until V_eff rises again.
-        C_max = Lambda
-        while effective_potential_derivative(C_max, G, Lambda, N_f) <= 0:
-            C_max *= 2.0
-        result = minimize_scalar(
-            lambda c: effective_potential(c, G, Lambda, N_f),
-            bounds=(1e-6 * Lambda, C_max),
-            method='bounded',
-        )
-
-        if result.success and result.x > 1e-10 * Lambda:
-            C_min = result.x
-            V_min = result.fun
+    # Within rounding of G_c the side of the transition is not resolved: report no condensate.
+    if ratio > 1.0 + 64 * np.finfo(float).eps:
+        # The minimum of V_eff is the positive root of the gap equation. It passes the
+        # cutoff at G = G_c/(1 - ln 2), about 3.26 G_c (Lean: cutoffCoupling_eq_critical_div).
+        C_min = tetrad_gap_solution(G, Lambda, N_f)
+        if C_min > 0:
+            V_min = effective_potential(C_min, G, Lambda, N_f)
             tetrad = TetradField.flat_spacetime(C_min)
 
             nontrivial = TetradSolution(
