@@ -5644,6 +5644,7 @@ import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
 import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
 import SKEFTHawking.EvenUnimodularRanks
+import SKEFTHawking.A1ExtLowDegrees
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
