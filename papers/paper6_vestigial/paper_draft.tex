@@ -17,546 +17,301 @@
 
 \begin{document}
 
-\title{Vestigial Metric Phase in Emergent Gravity: \\
-Lattice Evidence from the Akama-Diakonov-Wetterich Model}
+\title{Exact constraints on tetrad and vestigial metric order in a lattice model
+of composite gravity}
 
 \author{J.~Roehm}
 
 \date{\today}
 
 \begin{abstract}
-We present mean-field and Monte Carlo evidence for a \emph{vestigial metric}
-phase in the Akama-Diakonov-Wetterich (ADW) model of emergent gravity. In
-this phase the tetrad order parameter vanishes,
-$\vev{E^a_{\ \mu}} = 0$, while the composite metric correlator remains
-nonzero: $g_{\mu\nu} = \eta_{ab}\,\vev{E^a_{\ \mu}\, E^b_{\ \nu}} \neq 0$.
-Gravity exists (bosons follow geodesics of $g_{\mu\nu}$) but fermions,
-which couple to the tetrad, do not; the Equivalence Principle is violated.
-Working on a four-dimensional Euclidean hypercubic lattice with the
-Hubbard-Stratonovich--transformed ADW interaction and $\Nf=4$
-two-component fermion species, we map the three-phase structure as a function of the
-coupling ratio $G/\Gc$: a pre-geometric phase ($G \ll \Gc$) with neither
-metric nor tetrad, the vestigial phase ($G \lesssim \Gc$), and the full
-tetrad (Einstein-Cartan) phase ($G > \Gc$). We develop the lattice
-Monte Carlo framework for testing the vestigial phase prediction,
-including exact SO(4) Haar integration via Weingarten calculus
-(fundamental + adjoint representation channels) and the fermion-bag
-algorithm adapted for multi-channel bond coupling. The Weingarten
-integration is formally verified in Lean~4 (14 theorems, zero sorry,
-Aristotle-proved). We discuss the implications for the gravity
-hierarchy (the vestigial phase constitutes Level~1 of a three-level
-sequence toward UV-complete emergent gravity) and identify the
-Equivalence Principle violation as a distinctive experimental signature.
+In vestigial gravity the metric is nonzero while the mean tetrad vanishes. We ask what a
+lattice simulation can say about this state in a simple model with a composite
+tetrad. An auxiliary field with a Gaussian weight multiplies a fermion bilinear on each
+link, and the only other term is a mass regulator. Two exact statements restrict the answer. First, the
+sign of the fermions at one site can be absorbed in the field, so the mean tetrad is zero
+at every coupling, mass and volume, and tetrads on different links in one direction are
+uncorrelated if the lattice has more than two sites in that direction. Second, the coupling only rescales the field. Every Binder ratio depends on
+the coupling $g$ and the mass $m$ through $m/\sqrt g$ alone, so the massless model has no
+critical coupling. A nonzero mean metric is no signal either, because every even state has
+one. Two invariant quantities can still show order, the diagonal part of the traceless metric
+and products of the field on one link.
+%% RESULT SENTENCE
+The critical coupling of the mean-field theory comes from treating the tetrad as a mass
+gap, which this lattice model does not do. The exact statements are proved in Lean~4.
 \end{abstract}
 
 \maketitle
 
-% ============================================================
 \section{Introduction}
 \label{sec:intro}
 
-The question of whether spacetime geometry can emerge from a pre-geometric
-microscopic substrate has been given renewed impetus by two developments.
-First, the Akama-Diakonov-Wetterich (ADW) program~\cite{Akama1978,
-Diakonov2011,Wetterich2004} demonstrates that the tetrad can arise as a
-composite fermion-bilinear order parameter, with a mean-field phase
-transition at a critical coupling $\Gc$ that spontaneously generates
-Lorentzian geometry. Second, Volovik~\cite{Volovik2024} argued that an
-intermediate \emph{vestigial} phase should exist in which the metric
-tensor $g_{\mu\nu}$ (a composite of the composite tetrad) acquires a
-nonzero expectation value while the tetrad itself remains disordered.
-
-The vestigial gravity concept has a precise condensed-matter analog.
-In nematic liquid crystals, the quadrupolar (tensorial) order parameter
-$Q_{ij} \sim \vev{n_i n_j - \frac{1}{3}\delta_{ij}}$ can order while
-the director $\bm{n}$ remains disordered; the system exhibits orientational
-order without polarity. Similarly, in frustrated magnets, ``vestigial''
-or ``composite'' order parameters (products of primary order parameters)
-can condense at a higher temperature than the primary order, creating
-a hierarchy of phase transitions~\cite{Fernandes2019}.
-
-For gravity, the hierarchy reads:
-\begin{align}
-\text{Level 1:} &\quad g_{\mu\nu} \neq 0, \quad e^a_{\ \mu} = 0
-  \quad\text{(vestigial metric)}, \nonumber \\
-\text{Level 2:} &\quad e^a_{\ \mu} \neq 0
-  \quad\text{(full tetrad/Einstein-Cartan)}, \nonumber \\
-\text{Level 3:} &\quad\text{UV-complete theory}.
-\end{align}
-
-In this paper we provide the first numerical lattice evidence for the
-vestigial metric phase in the ADW model. We work with a Euclidean-signature
-pilot simulation to avoid the fermion sign problem, deferring the Lorentzian
-case to future work. Our lattice model is defined in
-Sec.~\ref{sec:lattice}. The mean-field analysis, which extends the Phase~3
-gap equation to include the metric correlator, is presented in
-Sec.~\ref{sec:mean_field}. The Monte Carlo results are given in
-Sec.~\ref{sec:mc}. The phase diagram is assembled in
-Sec.~\ref{sec:phase_diagram}. We discuss Equivalence Principle violation
-and the gravity hierarchy in Sec.~\ref{sec:discussion}, and conclude in
-Sec.~\ref{sec:conclusions}.
-
-% ============================================================
-\section{Lattice Model}
-\label{sec:lattice}
-
-\subsection{Action}
-
-We consider a $d=4$ dimensional Euclidean hypercubic lattice of linear
-extent $L$, with volume $V = L^4$. At each site $x$ we place a tetrad
-field $e^a_{\ \mu}(x)$, a real $4\times 4$ matrix with tangent-space
-index $a$ and coordinate index $\mu$.
-
-Starting from the ADW 8-fermion cosmological interaction and performing
-the Hubbard-Stratonovich (HS) decomposition with the tetrad as auxiliary
-field~\cite{VladimirovDiakonov2012}, one obtains an action quadratic in
-fermions. Integrating out the fermions yields an effective bosonic action
-for the tetrad. For the Euclidean pilot ($\eta_{ab} \to \delta_{ab}$),
-the auxiliary (tree-level) action per site is
+In the approach of Akama, Diakonov and Wetterich~\cite{Akama1978,Diakonov2011,Wetterich2004}
+gravity has no fields of its own. The tetrad is the mean value of a fermion bilinear
+$\hat E^a_\mu$. Volovik~\cite{Volovik2024} pointed out that the metric is then a product of
+four fermion fields and suggested that it can be nonzero on its own,
 \begin{equation}
-S_{\mathrm{aux}} = \sum_x \frac{1}{2G}\,
-  \tr\!\left(e^T(x)\, e(x)\right),
-\label{eq:saux}
+ \vev{\hat E^a_\mu}=0,\qquad
+ g_{\mu\nu}=\eta_{ab}\vev{\hat E^a_\mu\hat E^b_\nu}\neq0 .
+ \label{eq:vestigial}
 \end{equation}
-where $G$ is the ADW four-fermion coupling. The one-loop fermion
-determinant contributes a Coleman-Weinberg effective potential
+This is called vestigial gravity, after the vestigial orders of condensed
+matter~\cite{Fernandes2019}. Bosons couple to the metric and fermions to the tetrad, so the
+two would not fall alike.
+
+Whether a given microscopic model has such a state is a question for a lattice
+calculation. We show that symmetry and scaling answer part of it exactly for a simple
+model, in which the composite tetrad is the only term. They also decide which measured
+quantities can carry information. Section~\ref{sec:model} defines the model,
+Sec.~\ref{sec:exact} gives the exact statements, Sec.~\ref{sec:observables} lists what each
+observable can show, and Sec.~\ref{sec:sim} applies this to simulations.
+Section~\ref{sec:mf} compares with mean-field theory, and Sec.~\ref{sec:discussion}
+describes models that escape the constraints.
+
+\section{Lattice model}
+\label{sec:model}
+
+The sites $x$ form a periodic hypercubic lattice with $V=L^4$ sites. An eight-component
+real Grassmann field $\psi_x$ lives on the sites. Each link from $x$ to $x+\hat\mu$ carries the
+bilinears $\psi_x^TK^a_{x\mu}\psi_{x+\hat\mu}$ with $a=1,\dots,4$. The real matrices $K^a_{x\mu}$
+contain the gamma matrices and the gauge link. The interaction is the sum of the squares of
+these bilinears. A Gaussian field $h^a_{x\mu}$ makes it quadratic in the fermions, which
+leaves the weight
+\begin{equation}
+ W[h]=\exp\!\Big(-\frac{1}{4g}\sum_{x\mu a}(h^a_{x\mu})^2\Big)\,
+ \det\!\left(A^TA+m^2\right)^{1/4}.
+ \label{eq:weight}
+\end{equation}
+The antisymmetric matrix $A$ has the block $\sum_ah^a_{x\mu}K^a_{x\mu}$ on the link from
+$x$ to $x+\hat\mu$. At $m=0$ the second factor is the absolute value of the Pfaffian of
+$A$, and the absolute value changes nothing. On a lattice of even extent $A$ connects
+even to odd sites through a real matrix $B$, and $\mathrm{Pf}\,A=\det B$. This determinant is
+never negative (\texttt{frozen\_tetrad\_det\_nonneg}). A real matrix $J$ with $J^2=-1$
+anticommutes with every $K^a_{x\mu}$. Multiplied by a second such matrix that anticommutes
+with $J$, $B$ commutes with $J$ and is a complex matrix in disguise, so its real determinant
+is the squared modulus of a complex one~\cite{WeiEtAl2016MajoranaJ2}. The mass is a
+regulator. The field $h$ is the lattice tetrad, and
+$h^a_{x\mu}h^a_{x\nu}$ is its metric at the site $x$.
+
+The model keeps the structure that the tetrad multiplies the hopping term of the fermions.
+It is simpler than the lattice action of Diakonov~\cite{Diakonov2011}, which contains
+products of up to four bilinears. A Gaussian field with a positive weight produces products
+of two.
+
+\section{Exact statements}
+\label{sec:exact}
+
+\subsection{Sign of the fermions at one site}
+
+Change the sign of $\psi$ at a single site $z$. The matrix $A$ becomes $DAD$ with a diagonal
+matrix $D$ of signs, which leaves the determinant in Eq.~\eqref{eq:weight} unchanged. The
+same change of $A$ results from changing the sign of $h$ on every link that touches $z$.
+The Gaussian factor does not see this sign. Therefore
+\begin{equation}
+ h^a_{x\mu}\to\epsilon_x\,\epsilon_{x+\hat\mu}\,h^a_{x\mu},\qquad \epsilon_x=\pm1,
+ \label{eq:signs}
+\end{equation}
+is a symmetry of the weight for every choice of the signs, every coupling, mass and link
+configuration (\texttt{lattice\allowbreak{}Weight\_\allowbreak{}site\allowbreak{}Sign\allowbreak{}Invariant}). It is a local
+symmetry, and it has three consequences.
+
+The averaged tetrad is not invariant under a local symmetry, so it is not an order
+parameter. The sign is an element of the center of the spin group. When the
+links are dynamical they absorb it, and here, for fixed links, the field does.
+
+The mean tetrad vanishes, $\vev{h^a_{x\mu}}=0$. Tetrads on two different links in the same
+direction are uncorrelated for $L>2$, because some site belongs to only one of the links.
+The mean square of the averaged tetrad is then fixed,
+\begin{equation}
+ \Big\langle\sum_{\mu a}\Big(\frac1V\sum_xh^a_{x\mu}\Big)^2\Big\rangle=\frac{16\vev{h^2}}{V},
+ \label{eq:tetradsignal}
+\end{equation}
+where $\vev{h^2}$ is the mean square of one component
+(\texttt{tetrad\_\allowbreak{}signal\_\allowbreak{}eq}, for each component). This is the value for independent
+links. It holds in every phase, so the averaged tetrad carries no information on order.
+
+The off-diagonal elements of the metric and the determinant of $h_x$ have zero mean for the
+same reason, since each contains links that end at different neighbors of $x$. The diagonal
+elements $\sum_a(h^a_{x\mu})^2$ are invariant, and the symmetry does not restrict them.
+
+\subsection{Rescaling of the field}
+
+The fermion factor is homogeneous. Multiplying $h$ and $m$ by a number $c$ multiplies it by
+$c^{4V}$. With $h=\sqrt g\,h'$ the coupling disappears from Eq.~\eqref{eq:weight}, except
+in the ratio $m/\sqrt g$. For an order parameter $q$ of any degree in $h$, the ratio
+\begin{equation}
+ \frac{\vev{q^4}}{\vev{q^2}^2}\ \text{is a function of}\ m/\sqrt g\ \text{and}\ L\ \text{alone}
+ \label{eq:binder}
+\end{equation}
+(\texttt{lattice\_\allowbreak{}binder\_\allowbreak{}eq}). At $m=0$ the states at two couplings are dilations of
+each other. A scan in $g$ then stays in one state, and the massless model has no critical
+coupling. At fixed $m$, a scan in $g$ is a scan in the mass, and strong coupling is the
+massless limit.
+
+The same substitution fixes the mean square of the field at $m=0$. The partition function is
+proportional to $g^{(16V+4V)/2}$, and its derivative with respect to $1/g$ gives
+\begin{equation}
+ \vev{h^2}=2g\left(1+\frac{4V}{16V}\right)=\frac{5g}{2}.
+ \label{eq:hsq}
+\end{equation}
+This is an exact test of a simulation.
+
+\section{What the observables can show}
+\label{sec:observables}
+
+The following holds for one random real tetrad $e$, with the metric $e^Te$, in any model.
+
+\emph{Trace of the metric.} The mean of $\tr(e^Te)$ is positive unless $e$ vanishes with
+probability one. A state that is even in $e$ has no mean tetrad. Every such state with an
+integrable metric therefore satisfies Eq.~\eqref{eq:vestigial}, with a metric of positive trace,
+unless $e$ vanishes with probability one (\texttt{even\_\allowbreak{}state\_\allowbreak{}has\_\allowbreak{}metric\_\allowbreak{}without\_\allowbreak{}tetrad}).
+One Gaussian site is an example. In real Euclidean variables Eq.~\eqref{eq:vestigial}
+is not a criterion for a phase. A jump of the trace would still locate a first-order
+transition.
+
+\emph{Traceless part of the metric.} In a state with the reflections and exchanges of the
+lattice axes, the mean metric is a multiple of the unit matrix
+(\texttt{mean\allowbreak{}Metric\_\allowbreak{}eq\_\allowbreak{}smul\_\allowbreak{}one}). A nonzero traceless part means that this
+symmetry is broken. This matches the comparison with biaxial nematics in
+Ref.~\cite{Volovik2024}. The converse does not hold. An isotropic tetrad, a multiple of an
+orthogonal matrix, has no traceless part.
+
+\emph{Determinant.} The determinant of an isotropic tetrad is nonzero, and its mean vanishes
+in every state with one reflection of an axis. In a model without the symmetry of
+Eq.~\eqref{eq:signs}, it could detect isotropic order without a mean tetrad.
+
+Of the metric of Eq.~\eqref{eq:weight} only the diagonal elements are invariant. The
+traceless part has three of them. We define
+\begin{equation}
+ Q_\mu=\frac1V\sum_x\Big(\sum_a(h^a_{x\mu})^2-\frac14\sum_{\nu a}(h^a_{x\nu})^2\Big)
+ \label{eq:Q}
+\end{equation}
+and measure $\vev{\sum_\mu Q_\mu^2}$. With short-range correlations it falls as $1/V$. For
+independent Gaussian links its value is $24\vev{h^2}^2/V$.
+
+\emph{Products on one link.} The products $h^a_{x\mu}h^b_{x\mu}$ are invariant as well. Their
+traceless part,
+\begin{equation}
+ N_\mu^{ab}=\frac1V\sum_x\Big(h^a_{x\mu}h^b_{x\mu}
+ -\frac14\delta^{ab}\sum_c(h^c_{x\mu})^2\Big),
+ \label{eq:N}
+\end{equation}
+is nonzero for an isotropic tetrad, which $Q_\mu$ cannot see. It measures order of the internal
+index, as in a spin nematic. For independent Gaussian links
+$\vev{\sum_{\mu ab}(N_\mu^{ab})^2}=72\vev{h^2}^2/V$. Closed loops of $h$ are also
+invariant. We do not use them.
+
+\section{Simulations}
+\label{sec:sim}
+
+We test the two invariant order parameters in the model of Eq.~\eqref{eq:weight} at two
+lattice sizes.
+
+For $L=8$ and $m=0.05$ we use runs of a rational hybrid Monte Carlo program at $g=3$, 4, 5, 6
+and 8, with 16 independent replicas and 400 measured trajectories each. By
+Eq.~\eqref{eq:binder} they are five nearby values of $m/\sqrt g$ between $0.018$ and $0.029$.
+The mean square of the field approaches its value in Eq.~\eqref{eq:hsq} from below, and we
+drop the first 200 trajectories. The slowest correlation times of $Q_\mu$ are about 70
+trajectories, so we take all errors from the spread of the replicas.
+
+%% L4 PARAGRAPH
+
+Table~\ref{tab:sim} gives the results as ratios to the values for independent Gaussian links
+with the measured $\vev{h^2}$.
+
+%% L4 TABLE
+
+%% RESULT SENTENCE
+
+The checks of the exact statements hold in the same runs. %% CHECKS
+
+The runs do not exclude a first-order transition that the program could not reach from a
+disordered start, order at larger $m/\sqrt g$, or order in closed loops of $h$.
+
+\section{Comparison with mean-field theory}
+\label{sec:mf}
+
+The mean-field theory of the tetrad has a critical coupling. Its potential for the magnitude
+$C$ of the tetrad is
 \begin{equation}
 \Veff(C) = \frac{C^2}{2G}
   - \frac{\Nf\Lambda^4}{32\pi^2}\!\left[z + \ln(1+z)
   - z^2\ln\!\left(1+\frac{1}{z}\right)\right],
 \label{eq:veff}
 \end{equation}
-where $C = |\det(e)|^{1/4}$, $z=C^2/\Lambda^2$ and $\Lambda$ is the UV cutoff (lattice
-scale). The bracket is the fermion loop with a sharp momentum cutoff, with
-$C$ treated as a mass gap; a four-component species counts twice in $\Nf$. This is
-a model for the magnitude $C$; we do not derive it from the lattice action.
-The critical coupling at which the origin becomes unstable is
+with $z=C^2/\Lambda^2$, a sharp momentum cutoff $\Lambda$ and $\Nf$ species of two-component
+fermions. The minimum moves away from $C=0$ at
 \begin{equation}
-\Gc = \frac{8\pi^2}{\Nf\,\Lambda^2}.
+\Gc = \frac{8\pi^2}{\Nf\Lambda^2},
 \label{eq:Gc}
 \end{equation}
+as proved in \texttt{ADWEffectivePotential.lean} and shown in Fig.~\ref{fig:veff}. This
+potential treats $C$ as a mass gap~\cite{Paper5}.
 
-\subsection{Order parameters}
-
-We define two order parameters that distinguish the three phases:
-
-\textbf{Tetrad VEV} (vectorial, primary):
+In the lattice model the tetrad is not a gap. It multiplies the only hopping term. For a
+uniform isotropic field $h^a_{x\mu}=C\delta^a_\mu$, homogeneity turns the logarithm of the
+massless weight into
 \begin{equation}
-M_E^{a\mu} = \frac{1}{V}\sum_x e^a_{\ \mu}(x).
-\label{eq:ME}
+ \frac1V\ln W=-\frac{C^2}{g}+4\ln C+\text{const},
 \end{equation}
-Its magnitude $|M_E| = \sqrt{\sum_{a\mu}(M_E^{a\mu})^2}$ is nonzero
-only in the full tetrad phase.
+which has its maximum at $C^2=2g$ for every coupling. This leaves out the zero modes of
+the uniform field, whose share vanishes for $V\to\infty$. There is no transition at this level
+either. The uniform field is one of many that Eq.~\eqref{eq:signs} relates to each other, and
+their average has no mean tetrad. A critical coupling needs a second
+scale. The mass gives one only through $m/\sqrt g$. A hopping term without the tetrad gives
+another. The critical coupling of
+Eq.~\eqref{eq:Gc} is therefore a property of the mass-gap model and not of the massless
+lattice model.
 
-\textbf{Metric correlator} (tensorial, composite):
-\begin{equation}
-M_g^{\mu\nu} = \frac{1}{V}\sum_x \delta_{ab}\,
-  e^a_{\ \mu}(x)\, e^b_{\ \nu}(x)
-  = \frac{1}{V}\sum_x \left[e^T(x)\, e(x)\right]^{\mu\nu}.
-\label{eq:Mg}
-\end{equation}
-This is the Euclidean analog of
-$g_{\mu\nu} = \eta_{ab}\,\vev{E^a_{\ \mu}\, E^b_{\ \nu}}$ and is
-nonzero in both the vestigial and full tetrad phases.
-
-The phase classification follows from $|M_E|$ and $|M_g|$:
-\begin{itemize}
-\item \textbf{Phase I (pre-geometric):} $|M_E| = 0$, $|M_g| \approx 0$.
-\item \textbf{Phase II (vestigial metric):} $|M_E| = 0$, $|M_g| > 0$.
-\item \textbf{Phase III (full tetrad):} $|M_E| > 0$, $|M_g| > 0$.
-\end{itemize}
-
-\subsection{Metric signature}
-
-In the Euclidean pilot, the composite metric $M_g^{\mu\nu}$ is
-a real symmetric matrix with eigenvalues $\lambda_i$. A well-defined
-Euclidean geometry requires all $\lambda_i > 0$. For the Lorentzian
-case ($\eta_{ab} = \mathrm{diag}(-1,+1,+1,+1)$), one would instead
-require signature $(-,+,+,+)$, i.e., exactly one negative eigenvalue.
-
-We measure the eigenvalues of $M_g$ at each Monte Carlo configuration
-and verify that they are positive-definite throughout the vestigial phase.
-
-% ============================================================
-\section{Mean-Field Analysis}
-\label{sec:mean_field}
-
-\subsection{Gap equation}
-
-The tetrad VEV $C = \vev{e^a_{\ \mu}}\delta_a^{\ \mu}$ satisfies the
-gap equation $\partial\Veff/\partial C = 0$. For $C>0$ this is
-$z\ln(1+1/z)=1-\Gc/G$. For $G > \Gc$ it has exactly one positive solution
-$C_{\min}$, which is the global minimum of the effective
-potential~\eqref{eq:veff}, with $\Veff(C_{\min}) < 0$ (see
-Fig.~\ref{fig:veff}). For $G \leq \Gc$, the only global minimum is at
-$C = 0$. Both statements are proved in \texttt{ADWEffectivePotential.lean}.
-
-\subsection{Metric correlator from fluctuations}
-
-Even when $C = 0$, the metric correlator receives a contribution from
-thermal/quantum fluctuations:
-\begin{equation}
-\vev{e^a_{\ \mu}\, e^b_{\ \nu}}_{\mathrm{fluct}}
-  = \delta^{ab}\,\frac{d^2\, T_{\mathrm{eff}}}
-  {\partial^2\Veff/\partial C^2\big|_{C=0}},
-\label{eq:fluct}
-\end{equation}
-where $T_{\mathrm{eff}}$ is the effective temperature (lattice scale
-for the Euclidean theory) and the curvature at the origin is
-\begin{equation}
-\left.\frac{\partial^2\Veff}{\partial C^2}\right|_{C=0}
-  = \frac{1}{G} - \frac{\Nf\Lambda^2}{8\pi^2}.
-\label{eq:curvature}
-\end{equation}
-As $G \to \Gc$ from below, this curvature vanishes and the fluctuation
-contribution diverges, precisely the vestigial ordering mechanism. The
-metric correlator becomes macroscopic while the tetrad VEV remains zero
-because the curvature is positive (the origin is still a minimum), but
-small enough that fluctuations produce a significant composite order.
-
-\subsection{Phase window}
-
-Scanning the coupling ratio $G/\Gc$, we find three regimes in mean-field:
-\begin{itemize}
-\item $G/\Gc \lesssim 0.8$: Pre-geometric. The curvature at the origin
-  $\partial^2\Veff/\partial C^2|_{C=0} = 1/G - \Nf\Lambda^2/(8\pi^2)$
-  is large; the metric correlation length $\xi \sim 1/\sqrt{\text{curvature}}$
-  is short and metric fluctuations are uncorrelated thermal noise.
-\item $0.8 \lesssim G/\Gc \lesssim 1.0$: Vestigial. The curvature has
-  dropped below $\sim 30\%$ of its weak-coupling value; the correlation
-  length grows and metric fluctuations develop collective (vestigial)
-  order, producing $|M_g| > 0$ while $|M_E| = 0$.
-\item $G/\Gc > 1.0$: Full tetrad. $C_{\min} > 0$ with $\Veff < 0$.
-\end{itemize}
-The vestigial criterion is curvature-based: the origin remains a minimum
-but the restoring force is weak enough for correlated metric fluctuations.
-This is the standard condensed-matter criterion for vestigial
-order~\cite{Fernandes2019}. The qualitative three-phase structure is
-robust against the precise threshold choice.
+Mean-field theory for $C$ alone has one transition, at $\Gc$. It does not contain a
+separate transition of the metric. To find one, the interaction between fluctuations of the
+tetrad in the traceless metric channel has to be calculated and found
+attractive~\cite{Fernandes2019}. We do not have this calculation for either model.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_effective_potential.png}
-\caption{Effective potential $\Veff(C)$ at three coupling ratios.
-$G/\Gc = 0.5$: strong positive curvature at the origin (pre-geometric).
-$G/\Gc = 0.9$: curvature nearly vanishes, enabling vestigial metric
-fluctuations.
-$G/\Gc = 2.0$: Mexican-hat potential with nontrivial minimum at
-$C_{\min}/\Lambda \approx 0.63$ (full tetrad condensation).}
+\caption{Mean-field potential $\Veff(C)$ of the mass-gap model at three values of $G/\Gc$.
+Below $\Gc$ the only minimum is at $C=0$. At $G=2\Gc$ it is at
+$C\approx0.63\,\Lambda$.}
 \label{fig:veff}
 \end{figure}
 
-% ============================================================
-\section{Monte Carlo Results}
-\label{sec:mc}
-
-\subsection{Simulation parameters}
-
-We implement a vectorized Metropolis-Hastings sampler with checkerboard
-(even/odd sublattice) decomposition on lattices of size $L=4,6,8$
-(volumes $V = 256$, $1296$, $4096$ sites respectively) with $\Nf = 4$
-and Euclidean signature. The tetrad at each site is updated by a Gaussian
-proposal
-$e_{\mathrm{new}} = e_{\mathrm{old}} + \sigma\,\mathcal{N}(0,1)_{4\times 4}$
-with step size $\sigma = 0.3$, achieving acceptance rates of $40$--$60\%$.
-We thermalize for 200 sweeps and measure every 5 sweeps for 400
-measurements, using checkerboard site ordering to preserve detailed
-balance under vectorization. The fermion determinant is included via
-mean-field reweighting from the Coleman-Weinberg potential.
-
-The coupling scan covers $g_{\mathrm{EH}} \in [0.1, 4.5]$ at 20 points
-per lattice size. At each coupling we also implement the fermion-bag
-algorithm for the 8-fermion vertex, with SO(4) gauge links integrated
-analytically using the Haar measure.
-
-\subsection{Observables}
-
-At each measurement sweep we record:
-\begin{enumerate}
-\item The total auxiliary action $S_{\mathrm{aux}}$.
-\item The tetrad VEV magnitude $|M_E|$ [Eq.~\eqref{eq:ME}].
-\item The metric correlator magnitude $|M_g|$ [Eq.~\eqref{eq:Mg}].
-\item The eigenvalues of $M_g^{\mu\nu}$.
-\item The Binder cumulant $U_4 = 1 - \langle m^4\rangle/(3\langle m^2\rangle^2)$
-  for both tetrad and metric order parameters.
-\item The tetrad and metric susceptibilities $\chi = V(\langle m^2\rangle - \langle |m|\rangle^2)$.
-\end{enumerate}
-
-\subsection{Pilot results ($L=4$)}
-
-The $L=4$ Monte Carlo scan confirms the three-phase structure predicted
-by mean-field:
-
-\textit{Pre-geometric phase} ($G/\Gc \lesssim 0.7$). Both $|M_E|$ and
-$|M_g|$ are consistent with $O(1/\sqrt{V})$ fluctuations, consistent with no
-macroscopic order.
-
-\textit{Vestigial phase} ($0.7 \lesssim G/\Gc \lesssim 1.0$). The
-tetrad VEV $|M_E|$ remains consistent with zero (finite-volume
-fluctuations), while the metric correlator $|M_g|$ grows significantly
-above the pre-geometric baseline. The eigenvalues of $M_g$ are all
-positive, confirming Euclidean signature.
-
-\textit{Full tetrad phase} ($G/\Gc > 1.0$). Both $|M_E|$ and $|M_g|$
-are macroscopic, signaling full tetrad condensation.
-
-\subsection{Production results ($L=4,6,8$): split transition}
-
-At production scale, the key diagnostic for a genuine vestigial phase
-is whether the tetrad and metric order parameters undergo \emph{separate}
-phase transitions. If $G_{c,\mathrm{metric}} \neq G_{c,\mathrm{tetrad}}$
-in the thermodynamic limit, the vestigial phase occupies a finite
-coupling window.
-
-\textit{Binder cumulant analysis} (Fig.~\ref{fig:binder}). The Binder
-cumulants $U_4$ for both tetrad and metric show the expected finite-size
-behavior. At $L=4$, the cumulants are nearly degenerate. At $L=6$ and
-$L=8$, the metric Binder cumulant develops a systematic offset from the
-tetrad cumulant at intermediate couplings, consistent with the metric
-ordering at a lower coupling than the tetrad.
-
-\textit{Susceptibility splitting} (Fig.~\ref{fig:split}). The
-susceptibility peaks for the tetrad and metric order parameters appear
-at different couplings for $L \geq 6$:
-\begin{itemize}
-\item $L=4$: $\Delta(G/\Gc) \approx 0.1$ (within statistical uncertainty).
-\item $L=6$: $\Delta(G/\Gc) \approx 0.0$ (degenerate within resolution).
-\item $L=8$: $\Delta(G/\Gc) \approx 0.63$ (tetrad peak below metric peak).
-\end{itemize}
-The $L=8$ result shows the tetrad susceptibility peak at $G/\Gc \approx 1.88$
-and the metric susceptibility peak at $G/\Gc \approx 2.50$, a split of
-$\Delta = 0.63$. This is the expected signature of a vestigial phase:
-the composite (metric) order parameter transitions at a higher coupling
-than the primary (tetrad) order parameter.
-
-The split grows with $L$, consistent with a genuine thermodynamic phase
-rather than a finite-size artifact. Extrapolation to $L \to \infty$
-requires larger lattice sizes ($L = 10, 12$), which are computationally
-accessible on modest HPC resources but beyond the scope of this pilot.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig51_vestigial_binder_crossing.png}
-\caption{Binder cumulants $U_4$ for tetrad (left) and metric (right) order
-parameters at $L=4,6,8$. The metric cumulant at $L=4$ (blue) shows larger
-fluctuations due to the smaller volume. At $L=6,8$ the cumulants are more
-stable, with systematic offsets between tetrad and metric consistent with
-distinct transition temperatures.}
-\label{fig:binder}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig52_vestigial_susceptibility_split.png}
-\caption{Susceptibility peak positions for tetrad ($\chi_E$, blue) and
-metric ($\chi_g$, berry) order parameters at $L=4,6,8$. At $L=8$, the
-peaks split by $\Delta(G/\Gc) \approx 0.63$, with the tetrad peak at
-lower coupling, the signature of a vestigial phase where metric order
-persists above the tetrad disordering transition.}
-\label{fig:split}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig2_phase_diagram.png}
-\caption{Mean-field phase diagram. Left panel: tetrad VEV $|M_E|$ and
-metric correlator $|M_g|$ vs.\ coupling ratio $G/\Gc$. Right panel:
-phase classification (0 = pre-geometric, 0.5 = vestigial, 1 = full
-tetrad). The vestigial window is the region where $|M_g| > 0$ while
-$|M_E| = 0$. Dashed vertical line marks $G/\Gc = 1$.}
-\label{fig:phase_diagram}
-\end{figure}
-
-% ============================================================
-\section{Phase Diagram and Order Parameters}
-\label{sec:phase_diagram}
-
-The order parameters as functions of $G/\Gc$ (Fig.~\ref{fig:phase_diagram})
-reveal the following key features from both mean-field and Monte Carlo:
-
-\begin{enumerate}
-\item \textbf{Vestigial window.} A finite coupling window supports
-  $|M_g| \neq 0$ with $|M_E| = 0$. In mean-field, this window extends
-  from $G/\Gc \approx 0.8$ to $G/\Gc = 1.0$, defined by the curvature
-  criterion (the curvature at the origin drops below $\sim 30\%$ of its
-  weak-coupling value). The Monte Carlo data show the onset at a somewhat
-  lower coupling ($G/\Gc \approx 0.7$), reflecting the role of
-  fluctuations in broadening the vestigial window.
-
-\item \textbf{Signature stability.} Throughout the vestigial phase, the
-  eigenvalues of $M_g$ are positive-definite (Euclidean signature).
-  There is no eigenvalue crossing or sign change. The geometry is
-  well-defined throughout the vestigial window.
-
-\item \textbf{Smooth crossover vs.\ sharp transition.} The
-  pre-geometric $\to$ vestigial crossover is smooth (no susceptibility
-  divergence at finite $L$). The vestigial $\to$ full tetrad transition
-  is sharper, associated with the symmetry-breaking nature of the tetrad
-  condensation at $\Gc$.
-\end{enumerate}
-
-% Figure 3 content merged into Fig. 2 (mean-field phase diagram with
-% order parameters and phase classification in a single panel).
-
-% ============================================================
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Equivalence Principle violation}
+The constraints come from the absence of any term besides the composite tetrad. Three
+changes each avoid at least one of them. A hopping term without $h$ removes both the sign symmetry of
+Eq.~\eqref{eq:signs} and the rescaling. An action with several couplings has ratios of
+couplings that no rescaling removes. The lattice theory of Vladimirov and
+Diakonov~\cite{VladimirovDiakonov2012} is of this kind, and its mean-field phases are
+separated by surfaces in the space of couplings. A field that belongs to a site and couples
+to several links does not have the sign symmetry in the form used here, but this has to be
+checked for each action. With dynamical spin links, local rotations still make its mean zero.
 
-The vestigial phase has a striking physical consequence: the Equivalence
-Principle (EP) is violated. Bosonic fields, which couple to the metric
-$g_{\mu\nu}$, experience a well-defined geometry and follow geodesics.
-Fermionic fields, which couple to the tetrad $e^a_{\ \mu}$ through the
-Dirac operator $\gamma^a e_a^{\ \mu} D_\mu$, see no geometry because
-$\vev{e^a_{\ \mu}} = 0$.
+The tetrad of the model is real and the metric is Euclidean. A real weight that contains
+$\tr(e^Te)$ favors a positive trace from the start. Up to a factor $4g^2$, the square of the fermion
+bilinear is $\vev{h^2}$ minus the contact term $2g$ of the Gaussian field. A test of vestigial gravity in Lorentzian signature needs a different
+method, because the weight is then not positive in general.
 
-This is not merely a formal distinction. In the vestigial phase:
-\begin{itemize}
-\item Photons (bosonic) propagate on curved geodesics.
-\item Electrons (fermionic) propagate as if in flat space.
-\item Gravitational lensing of light occurs, but there is no gravitational
-  force on matter.
-\end{itemize}
+If a vestigial state exists, bosons and fermions respond to different metrics. The
+consequences for free fall are treated in a companion paper~\cite{RoehmFreeFall}. They do not
+depend on the lattice results here.
 
-The EP violation is a \emph{prediction}, not a deficiency. If the
-universe underwent a phase transition from the vestigial phase to the
-full tetrad phase at some early cosmological epoch, the vestigial
-phase would have left distinct observational signatures: gravitational
-lensing of photons without corresponding deflection of massive
-particles, and a modified gravitational wave spectrum during the
-transition.
-
-\subsection{Connection to the He-3 analogy}
-
-The vestigial phase deepens the structural parallel between the ADW model
-and He-3 superfluidity~\cite{Vollhardt2013}. In He-3, the order parameter
-is a $3\times 3$ complex matrix $A_{ai}$. The ``nematic'' phase, where
-$\vev{A_{ai}} = 0$ but $\vev{A_{ai}A^*_{bj}} \neq 0$, is precisely
-the vestigial analog. This phase has been studied in the context of
-unconventional superconductors and iron-based materials~\cite{Fernandes2019},
-where vestigial nematic order generically appears at a higher transition
-temperature than the primary (vector/matrix) order.
-
-The Ginzburg-Landau analysis of the ADW model near $\Gc$~\cite{Paper5}
-identifies the isotropic ``B-phase'' ground state
-$e^a_{\ \mu} = C\,\delta^a_{\ \mu}$ as the preferred condensation
-pattern, analogous to the Balian-Werthamer state in He-3-B.
-
-\subsection{Gravity hierarchy}
-
-The vestigial phase provides the first rung of a three-level gravity
-hierarchy:
-
-\textbf{Level 1 (vestigial metric).} Metric geometry exists. Bosonic
-geodesics are defined. EP is violated. No spin connection, no torsion.
-Accessible at mean-field + Monte Carlo level. This paper.
-
-\textbf{Level 2 (full tetrad).} Einstein-Cartan gravity. EP is restored.
-Spin connection becomes dynamical. Vergeles mode counting gives 2 massless
-spin-2 graviton polarizations~\cite{Vergeles2025}. Achieved at mean-field
-level in Paper~5~\cite{Paper5}, subject to four structural obstacles
-(spin-connection gap, Grassmann-bosonic incompatibility,
-Nielsen-Ninomiya doubling, cosmological constant).
-
-\textbf{Level 3 (UV-complete).} Requires resolution of the four
-structural obstacles from Level~2, plus a UV completion of the ADW
-coupling (or an alternative route such as fracton-gravity).
-
-\subsection{Relation to Sexty-Wetterich}
-
-Sexty and Wetterich~\cite{Sexty2013} performed a 2D lattice simulation
-of a related model (fermion bilinear condensate as vielbein). Their
-pioneering numerical study demonstrated that the vielbein VEV can be
-generated dynamically from the fermion path integral. Our work extends
-the analysis to 4D and, crucially, distinguishes the vestigial (metric
-only) phase from the full tetrad phase, a distinction that was not
-considered in their study.
-
-\subsection{Limitations and Quantitative Assessments}
-
-We have performed four additional analyses to quantify the limitations
-of the Euclidean pilot:
-
-\begin{enumerate}
-\item \textbf{Lorentzian sign problem (quantified).} Sign reweighting
-  from the Euclidean ensemble gives $\langle\text{sign}\rangle \sim
-  e^{-22}$ even at $L=2$, with $\Delta S = S_L - S_E \approx -22$.
-  This confirms that the sign problem is \emph{severe}: the average
-  sign decays exponentially with lattice volume as $\langle\text{sign}
-  \rangle \sim e^{-f \cdot L^d}$ (formally verified: the volume scales
-  as $2^d$ per doubling of~$L$). Extending to Lorentzian signature
-  requires contour deformation methods (Lefschetz thimbles or complex
-  Langevin dynamics), not naive reweighting.
-
-\item \textbf{Finite-size scaling.} Production runs at $L = 4, 6, 8$
-  show a susceptibility split $\Delta(G/\Gc) \approx 0.63$ at $L = 8$
-  (Fig.~\ref{fig:split}), consistent with distinct tetrad and metric
-  transition couplings. Extrapolation to $L \to \infty$ to confirm
-  the thermodynamic limit requires $L = 10, 12$ simulations, which
-  are feasible on modest HPC resources. The Binder cumulant crossing
-  analysis (Fig.~\ref{fig:binder}) provides a complementary check;
-  larger lattices are needed to resolve the crossing points precisely.
-
-\item \textbf{Fermion determinant.} The fermion determinant is
-  included via mean-field reweighting rather than exact computation.
-  Full dynamical fermion simulations would provide a more rigorous test.
-
-\item \textbf{Continuum limit.} The connection between the lattice
-  coupling $G$ and continuum gravitational coupling has not been
-  established; this requires studying the approach to the continuum
-  limit as $\Lambda \to \infty$ with physics held fixed.
-\end{enumerate}
-
-% ============================================================
 \section{Conclusions}
 \label{sec:conclusions}
 
-We have presented mean-field and Monte Carlo evidence for a vestigial
-metric phase in the Akama-Diakonov-Wetterich model of emergent gravity.
-The key findings are:
+In a lattice model whose only term is the composite tetrad, the mean tetrad is zero by a
+local symmetry, and the coupling can be removed by a change of scale. Neither the averaged
+tetrad nor a scan in the coupling at $m=0$ can reveal a transition, and a nonzero mean
+metric is present in every even state. %% RESULT
+A scan for a transition needs a model with a second scale and an order
+parameter that vanishes in the symmetric state. The traceless metric is one, and the
+traceless product on one link is another.
 
-\begin{enumerate}
-\item A finite coupling window supports a nonzero metric correlator
-  $g_{\mu\nu} = \delta_{ab}\,\vev{E^a_{\ \mu}\, E^b_{\ \nu}} \neq 0$
-  with vanishing tetrad VEV $\vev{E^a_{\ \mu}} = 0$.
-
-\item The metric eigenvalues in the vestigial phase are positive-definite,
-  confirming well-defined Euclidean geometry.
-
-\item The three-phase structure (pre-geometric $\to$ vestigial $\to$
-  full tetrad) is confirmed by both mean-field and production Monte Carlo
-  at $L = 4, 6, 8$.
-
-\item \textbf{Split transition detected.} At $L = 8$, the tetrad and
-  metric susceptibility peaks occur at different couplings with
-  $\Delta(G/\Gc) \approx 0.63$, consistent with a genuine vestigial
-  phase occupying a finite thermodynamic window.
-
-\item The Equivalence Principle is violated in the vestigial phase:
-  bosons experience geometry, fermions do not. This is formally verified
-  in the Lean~4 formalization (theorem \texttt{ep\_distinguishes\_phases}).
-
-\item The Lorentzian sign problem is quantifiably severe
-  ($\langle\text{sign}\rangle \sim e^{-22}$ at $L=2$), directing
-  future work toward contour deformation methods.
-
-\item All structural results are formally verified in Lean~4.
-  This paper's results are formalized in \texttt{VestigialGravity.lean}
-  (25 theorems) and \texttt{FermionBag4D.lean} (16 theorems), both
-  with zero \texttt{sorry}. The full project contains 4049 theorems
-  (1 axiom, since retired into the tracked Prop
-  \texttt{TPFConjecture}) across 170 modules, 322 proved by the Aristotle automated
-  theorem prover~\cite{Aristotle} across 44 runs.
-\end{enumerate}
-
-The vestigial metric phase represents the most accessible form of
-emergent gravity in the ADW framework (Level~1 of the gravity
-hierarchy) and provides a concrete target for deeper numerical
-investigation. The EP violation is a unique prediction that
-distinguishes the vestigial from the full tetrad phase and could serve
-as an observational test if the cosmological phase history includes a
-vestigial epoch.
+Statements marked with a theorem name are proved in
+\texttt{VestigialLatticeWeight.lean} and \texttt{VestigialOrderParameter.lean}, for finite
+lattices. The others are derived by hand or cited.
 
 \begin{acknowledgments}
 Structural results formalized in Lean~4 (v\leantoolchain) with Mathlib.
@@ -566,7 +321,7 @@ Monte Carlo implementation: \texttt{src/vestigial/} modules.
 \begin{thebibliography}{20}
 
 \bibitem{Akama1978} K.~Akama,
-  ``An Early Proposal of `Brane World,'\,''
+  ``An Attempt at Pregeometry: Gravity with Composite Metric,''
   Prog.\ Theor.\ Phys.\ \textbf{60}, 1900 (1978).
 
 \bibitem{Diakonov2011} D.~Diakonov,
@@ -582,35 +337,26 @@ Monte Carlo implementation: \texttt{src/vestigial/} modules.
   JETP Lett.\ \textbf{119}, 330 (2024);
   arXiv:2312.09435.
 
-\bibitem{VladimirovDiakonov2012} A.~A.~Vladimirov and D.~Diakonov,
-  ``Phase transitions in spinor quantum gravity on a lattice,''
-  Phys.\ Rev.\ D \textbf{86}, 104019 (2012).
-
-\bibitem{Sexty2013} D.~Sexty and C.~Wetterich,
-  ``Emergent gravity in two dimensions,''
-  Nucl.\ Phys.\ B \textbf{867}, 290 (2013).
-
 \bibitem{Fernandes2019} R.~M.~Fernandes, P.~P.~Orth, and J.~Schmalian,
   ``Intertwined vestigial order in quantum materials:
     nematicity and beyond,''
   Annu.\ Rev.\ Condens.\ Matter Phys.\ \textbf{10}, 133 (2019).
 
-\bibitem{Vergeles2025} S.~N.~Vergeles,
-  ``Unitarity of 4D Lattice Theory of Gravity,''
-  Phys.\ Rev.\ D \textbf{112}, 054509 (2025); arXiv:2506.00036.
+\bibitem{WeiEtAl2016MajoranaJ2} Z.~C.~Wei, C.~Wu, Y.~Li, S.~Zhang, and T.~Xiang,
+  ``Majorana Positivity and the Fermion Sign Problem of Quantum Monte Carlo Simulations,''
+  Phys.\ Rev.\ Lett.\ \textbf{116}, 250601 (2016); arXiv:1601.01994.
 
 \bibitem{Paper5} J.~Roehm,
-  ``Mean-field gap equation for tetrad condensation in the
-  Akama-Diakonov-Wetterich mechanism: A fermion bootstrap test
-  at Level~2,''
-  companion paper (Paper~5).
+  ``Mean-field gap equation for tetrad condensation in the Akama-Diakonov-Wetterich mechanism:   A fermion bootstrap test at Level~2,''
+  companion paper.
 
-\bibitem{Vollhardt2013} D.~Vollhardt and P.~W\"olfle,
-  \emph{The Superfluid Phases of Helium 3}
-  (Dover, New York, 2013).
+\bibitem{VladimirovDiakonov2012} A.~A.~Vladimirov and D.~Diakonov,
+  ``Phase transitions in spinor quantum gravity on a lattice,''
+  Phys.\ Rev.\ D \textbf{86}, 104019 (2012).
 
-\bibitem{Aristotle} Aristotle automated theorem prover,
-  \url{https://www.aristotle.cx/}.
+\bibitem{RoehmFreeFall} J.~Roehm,
+  ``Free fall of composite bodies in vestigial gravity,''
+  companion paper.
 
 \end{thebibliography}
 

@@ -3990,20 +3990,16 @@ PAPER_DEPENDENCIES = {
         ],
     },
     'paper6_vestigial': {
-        'title': 'Paper 6: Vestigial Gravity (PRD)',
-        'topic': 'Lattice MC, vestigial metric phase, Weingarten integration',
-        'formulas': [
-            'so4_weingarten_2nd_moment', 'so4_weingarten_4th_moment',
-            'adw_bond_weight_fundamental', 'adw_bond_weight_adjoint',
-            'adw_bond_weight_total', 'vestigial_phase_indicator',
-            'binder_cumulant', 'fermion_bag_local_weight',
-        ],
-        'lean_modules': ['VestigialGravity', 'FermionBag4D', 'SO4Weingarten'],
+        'title': 'Paper 6: Constraints on metric order in a lattice model of composite gravity (PRD)',
+        'topic': 'Lattice sign symmetry, rescaling of the coupling, invariant order parameters, HMC',
+        'formulas': ['adw_effective_potential', 'adw_critical_coupling'],
+        'lean_modules': ['VestigialLatticeWeight', 'VestigialOrderParameter',
+                         'ADWEffectivePotential'],
         'platforms': [],
         'key_claims': [
-            'SO(4) Weingarten multi-channel bond coupling',
-            'Three-phase structure: pre-geometric → vestigial → full tetrad',
-            'EP violation prediction in vestigial phase',
+            'The averaged tetrad is zero by a local sign symmetry of the lattice model',
+            'The coupling enters only through m/√g, so the massless model has no critical coupling',
+            'A positive mean metric is present in every even state and is no signal of order',
         ],
     },
     'paper7_chirality_formal': {

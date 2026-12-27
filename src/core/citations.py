@@ -969,7 +969,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/VladimirovDiakonov2012.json',
         'used_in': ['src/core/constants.py',
-                    'papers/paper42b_cc_emergent/paper_draft.tex'],
+                    'papers/paper42b_cc_emergent/paper_draft.tex',
+                    'papers/paper6_vestigial/paper_draft.tex'],
         'provides': [],
         'notes': 'ADW lattice gravity model. Basis for vestigial MC.',
     },
@@ -1201,7 +1202,6 @@ CITATION_REGISTRY = {
         'used_in': [
             'papers/D5/paper_draft.tex',
             'papers/paper5_adw_gap/paper_draft.tex',
-            'papers/paper6_vestigial/paper_draft.tex',
             'papers/paper23_linearized_efe/paper_draft.tex',
             'papers/paper25_gravitational_waves/paper_draft.tex',
             'papers/paper26_bh_entropy/paper_draft.tex',
@@ -3627,7 +3627,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5d/primary-sources/Akama1978.json',
         'used_in': ['papers/paper5_adw_gap/paper_draft.tex',
-                    'papers/paper23_linearized_efe/paper_draft.tex'],
+                    'papers/paper23_linearized_efe/paper_draft.tex',
+                    'papers/paper6_vestigial/paper_draft.tex'],
         'provides': [],
         'notes': 'Original ADW reference: composite metric from fermion bilinear. '
                  'The "A" in ADW (Akama-Diakonov-Wetterich). Original tetrad '
@@ -5910,7 +5911,7 @@ CITATION_REGISTRY = {
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': None,
-        'used_in': ['papers/paper6_vestigial/paper_draft.tex',
+        'used_in': [
                     'papers/paper7_chirality_formal/paper_draft.tex'],
         'provides': [],
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper6_vestigial/paper_draft.tex`. Title not present in source bibitem.',
@@ -7192,8 +7193,8 @@ CITATION_REGISTRY = {
     },
 
     'Paper5': {
-        'authors': "J.~Roehm, ``Mean-field gap equation for tetrad condensation in the Akama-Diakonov-Wetterich mechanism: A fermion bootstrap test at Level~2,'' companion paper (Paper~5)",
-        'title': '',
+        'authors': 'Roehm, J.',
+        'title': 'Mean-field gap equation for tetrad condensation in the Akama-Diakonov-Wetterich mechanism: A fermion bootstrap test at Level 2',
         'journal': None,
         'volume': None,
         'page': None,
@@ -7201,11 +7202,28 @@ CITATION_REGISTRY = {
         'doi': None,
         'arxiv': None,
         'doi_verified': False,
-        'inprep': False,
+        'inprep': True,
         'primary_source_path': None,
         'used_in': ['papers/paper6_vestigial/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper6_vestigial/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Companion paper, `papers/paper5_adw_gap/paper_draft.tex`.',
+    },
+
+    'RoehmFreeFall': {
+        'authors': 'Roehm, J.',
+        'title': 'Free fall of composite bodies in vestigial gravity',
+        'journal': None,
+        'volume': None,
+        'page': None,
+        'year': None,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': False,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/paper6_vestigial/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Companion paper, `papers/paper34_equivalence_principle/paper_draft.tex`.',
     },
 
     'Paper8': {
@@ -7466,23 +7484,6 @@ CITATION_REGISTRY = {
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper5_adw_gap/paper_draft.tex`. Title not present in source bibitem.',
     },
 
-    'Sexty2013': {
-        'authors': "D.~Sexty and C.~Wetterich, ``Emergent gravity in two dimensions,'' Nucl.\\ Phys.\\ B , 290 (2013)",
-        'title': '',
-        'journal': None,
-        'volume': 867,
-        'page': None,
-        'year': 2013,
-        'doi': None,
-        'arxiv': None,
-        'doi_verified': False,
-        'inprep': False,
-        'primary_source_path': None,
-        'used_in': ['papers/paper6_vestigial/paper_draft.tex'],
-        'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper6_vestigial/paper_draft.tex`. Title not present in source bibitem.',
-    },
-
     'Son2002': {
         'authors': 'Son, D. T.',
         'title': 'Low-Energy Quantum Effective Action for Relativistic Superfluids',
@@ -7654,23 +7655,6 @@ CITATION_REGISTRY = {
         'used_in': ['papers/paper5_adw_gap/paper_draft.tex'],
         'provides': [],
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper5_adw_gap/paper_draft.tex`. Title not present in source bibitem.',
-    },
-
-    'Vollhardt2013': {
-        'authors': 'D.~Vollhardt and P.~W\"olfle',
-        'title': 'The Superfluid Phases of Helium 3',
-        'journal': None,
-        'volume': None,
-        'page': None,
-        'year': None,
-        'doi': None,
-        'arxiv': None,
-        'doi_verified': False,
-        'inprep': False,
-        'primary_source_path': None,
-        'used_in': ['papers/paper6_vestigial/paper_draft.tex'],
-        'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper6_vestigial/paper_draft.tex`.',
     },
 
     'Volovik2003': {
@@ -8532,7 +8516,8 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/WeiEtAl2016MajoranaJ2.pdf',
-        'used_in': ['src/core/provenance.py'],
+        'used_in': ['src/core/provenance.py',
+                    'papers/paper6_vestigial/paper_draft.tex'],
         'provides': ['MAJORANA_J2 (second of the two anticommuting structures in Theorem 2)'],
         'notes': 'Theorem 2 gives a sufficient condition for a non-negative fermion weight. '
                  'The file at primary_source_path is a different paper (arXiv:1601.01707) and '
