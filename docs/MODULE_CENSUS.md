@@ -67,6 +67,7 @@ Nothing else belongs here.
 | `src/cosmological_perturbations/linear_perturbations.py` | Scalar linear perturbation theory around an FRW background. |
 | `src/cosmological_perturbations/planck_comparison.py` | Planck 2018 base-ΛCDM reference + admissibility verdict. |
 | `src/dark_sector/adw_cosmological_constant.py` | Phase 5x Wave 3: ADW-Derived Cosmological Constant. |
+| `src/dark_sector/bao_consistency.py` | Tests of flat expansion histories against the DESI DR2 distances. |
 | `src/dark_sector/fracton_dm.py` | Phase 5x Wave 7: Fracton Dark Matter Phenomenology. |
 | `src/dark_sector/sfdm_merger_forecast.py` | Phase 5x Wave 5 — SFDM cluster-merger sonic-boom forecast. |
 | `src/dark_sector/sfdm_sk_eft.py` | Phase 5x Wave 5 — SK-EFT framework applied to Superfluid Dark Matter. |
