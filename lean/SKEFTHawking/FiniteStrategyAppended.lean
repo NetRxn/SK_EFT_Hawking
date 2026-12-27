@@ -1,4 +1,5 @@
 import SKEFTHawking.FiniteStrategySchedule
+import SKEFTHawking.QuantumNetwork.DiamondBudget
 
 /-! Reflected strategies with several unread steps in the gap. Between the reversed
 instrument of a stationary tree and the tree itself the process may pass through a list of
@@ -7,7 +8,9 @@ resulting tree that encode a pair of histories of the original tree carry all of
 weight, and the kernel of those weights is the kernel of the effects with the composed
 Heisenberg map of the list inserted. It depends on the list only through its state action,
 so one channel with the same action gives the same kernel, and a list of slices of reset
-and block dephasing gives the schedule kernel. -/
+and block dephasing gives the schedule kernel. A list run in reverse order and then in
+order gives a positive semidefinite kernel when each step is symmetric for the form of the
+state, whether or not the steps commute. -/
 
 noncomputable section
 open Matrix
@@ -105,38 +108,13 @@ theorem gapState_posSemidef (Gs : List (Unread n)) {X : Matrix n n ℂ} (hX : X.
 
 /-- Two unread steps as one: the products of their Kraus operators, the first step acting
 first. -/
-def Unread.comp (G H : Unread n) : Unread n where
-  arity := H.arity * G.arity
-  kraus i := H.kraus (finProdFinEquiv.symm i).1 * G.kraus (finProdFinEquiv.symm i).2
-  isChannel := by
-    have h : ∀ b, ∑ a, (H.kraus a * G.kraus b)ᴴ * (H.kraus a * G.kraus b) =
-        (G.kraus b)ᴴ * G.kraus b := fun b => by
-      have hH : ∑ a, (H.kraus a)ᴴ * H.kraus a = 1 := H.isChannel
-      rw [← Matrix.mul_one (G.kraus b)ᴴ, ← hH, Matrix.mul_sum, Matrix.sum_mul]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      rw [Matrix.conjTranspose_mul]
-      simp only [Matrix.mul_assoc]
-    change ∑ i, _ = 1
-    rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    simp only [Equiv.symm_apply_apply, h]
-    exact G.isChannel
+def Unread.comp (G H : Unread n) : Unread n :=
+  ⟨_, composeKraus H.kraus G.kraus, isKrausChannel_composeKraus H.isChannel G.isChannel⟩
 
 /-- The Kraus map of two unread steps as one is the composition of their Kraus maps. -/
 theorem Unread.krausMap_comp (G H : Unread n) (X : Matrix n n ℂ) :
-    krausMap (G.comp H).kraus X = krausMap H.kraus (krausMap G.kraus X) := by
-  refine (Equiv.sum_comp (finProdFinEquiv (m := H.arity) (n := G.arity))
-    fun i => (G.comp H).kraus i * X * ((G.comp H).kraus i)ᴴ).symm.trans ?_
-  rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  change _ = H.kraus a * (∑ b, G.kraus b * X * (G.kraus b)ᴴ) * (H.kraus a)ᴴ
-  rw [Matrix.mul_sum, Matrix.sum_mul]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  change H.kraus (finProdFinEquiv.symm (finProdFinEquiv (a, b))).1 *
-    G.kraus (finProdFinEquiv.symm (finProdFinEquiv (a, b))).2 * X *
-    (H.kraus (finProdFinEquiv.symm (finProdFinEquiv (a, b))).1 *
-      G.kraus (finProdFinEquiv.symm (finProdFinEquiv (a, b))).2)ᴴ = _
-  rw [Equiv.symm_apply_apply, Matrix.conjTranspose_mul]
-  simp only [Matrix.mul_assoc]
+    krausMap (G.comp H).kraus X = krausMap H.kraus (krausMap G.kraus X) :=
+  krausMap_composeKraus H.kraus G.kraus X
 
 /-- The unread step that does nothing. -/
 def Unread.id : Unread n := ⟨1, fun _ => 1, by simp [IsKrausChannel]⟩
@@ -154,6 +132,40 @@ theorem Unread.krausMap_ofList (Gs : List (Unread n)) (X : Matrix n n ℂ) :
     change ∑ _ : Fin 1, (1 : Matrix n n ℂ) * X * (1 : Matrix n n ℂ)ᴴ = X
     simp
   | cons G Gs ih => rw [Unread.ofList, Unread.krausMap_comp, ih, gapState_cons]
+
+/-- The Heisenberg map of a list of unread steps as one step is the action of the list on
+observables. -/
+theorem Unread.heisenbergLinear_ofList (Gs : List (Unread n)) :
+    heisenbergLinear (Unread.ofList Gs).kraus = gapHeisenberg Gs := by
+  refine LinearMap.ext fun A => heisenberg_eq_of_dual _ fun X => ?_
+  rw [Unread.krausMap_ofList, trace_gapHeisenberg_mul]
+
+/-- The action of a list of unread steps on observables is the product of the Heisenberg
+maps in the order of the list. -/
+theorem gapHeisenberg_eq_prod (Gs : List (Unread n)) :
+    gapHeisenberg Gs = (Gs.map fun G => heisenbergLinear G.kraus).prod := by
+  induction Gs with
+  | nil => rfl
+  | cons G Gs ih => rw [List.map_cons, List.prod_cons, ← ih]; rfl
+
+/-- Repeating one unread step `m` times gives the `m`-th power of its Heisenberg map. -/
+theorem gapHeisenberg_replicate (G : Unread n) (m : ℕ) :
+    gapHeisenberg (List.replicate m G) = heisenbergLinear G.kraus ^ m := by
+  rw [gapHeisenberg_eq_prod, List.map_replicate, List.prod_replicate]
+
+/-- When the Heisenberg map of every unread step is symmetric for the form of a state, the
+form adjoint of the action of the list is the action of the reversed list. -/
+theorem form_gapHeisenberg_reverse (S : Root n) (Gs : List (Unread n))
+    (hs : ∀ G ∈ Gs, ∀ A B, S.form (Channel.heisenberg G.kraus A) B =
+      S.form A (Channel.heisenberg G.kraus B)) (A B : Matrix n n ℂ) :
+    S.form (gapHeisenberg Gs.reverse A) B = S.form A (gapHeisenberg Gs B) := by
+  induction Gs generalizing A B with
+  | nil => rfl
+  | cons G Gs ih =>
+    rw [List.reverse_cons, gapHeisenberg_append]
+    change S.form (gapHeisenberg Gs.reverse (Channel.heisenberg G.kraus A)) B = _
+    rw [ih (fun H hH => hs H (List.mem_cons_of_mem _ hH)), hs G List.mem_cons_self,
+      gapHeisenberg_cons]
 
 end Action
 
@@ -371,17 +383,23 @@ theorem appendedKernel_sum_right (u : History o k) :
   simp only [appendedKernel_eq_trace, ← Matrix.trace_sum, ← Matrix.sum_mul]
   rw [sum_effect, Matrix.one_mul, trace_gapState, S.trace_Gamma]
 
-/-- When the unread steps leave the state unchanged, summing the kernel over the reversed
-histories leaves the weight of the history of the tree in the state. -/
-theorem appendedKernel_sum_left (hρ : gapState Gs S.rho = S.rho) (v : History o k) :
-    ∑ u, appendedKernel S T ho hT Gs u v = (S.rho * effect T v).trace := by
+/-- Summing the kernel over the reversed histories leaves the weight of the history of the
+tree in the state after the unread steps. -/
+theorem appendedKernel_sum_left (v : History o k) :
+    ∑ u, appendedKernel S T ho hT Gs u v = (gapState Gs S.rho * effect T v).trace := by
   have hs : ∑ u, S.form (effect T u) (gapHeisenberg Gs (effect T v)) =
       S.form (∑ u, effect T u) (gapHeisenberg Gs (effect T v)) := by
     simp only [Root.form, Matrix.conjTranspose_sum, Matrix.mul_sum, Matrix.sum_mul,
       Matrix.trace_sum]
   simp only [appendedKernel_apply]
-  rw [hs, sum_effect, S.form_one_left, Matrix.trace_mul_comm, trace_gapHeisenberg_mul, hρ,
+  rw [hs, sum_effect, S.form_one_left, Matrix.trace_mul_comm, trace_gapHeisenberg_mul,
     Matrix.trace_mul_comm]
+
+/-- When the unread steps leave the state unchanged, summing the kernel over the reversed
+histories leaves the weight of the history of the tree in the state. -/
+theorem appendedKernel_sum_left_of_fixed (hρ : gapState Gs S.rho = S.rho) (v : History o k) :
+    ∑ u, appendedKernel S T ho hT Gs u v = (S.rho * effect T v).trace := by
+  rw [appendedKernel_sum_left, hρ]
 
 /-- The kernel of a concatenation of unread steps has both actions on observables
 inserted, the action of the first list applied last. -/
@@ -391,14 +409,59 @@ theorem appendedKernel_append (Hs : List (Unread n)) (u v : History o k) :
   rw [appendedKernel_apply, gapHeisenberg_append]
   rfl
 
+/-- The kernel is symmetric when the action of the unread steps on observables is symmetric
+for the form of the state. -/
+theorem appendedKernel_symm
+    (hsymm : ∀ A B, S.form (gapHeisenberg Gs A) B = S.form A (gapHeisenberg Gs B))
+    (u v : History o k) :
+    appendedKernel S T ho hT Gs u v = appendedKernel S T ho hT Gs v u := by
+  rw [appendedKernel_apply S T ho hT Gs u v, ← hsymm, ← S.form_conj_symm,
+    ← appendedKernel_apply S T ho hT Gs v u]
+  exact Complex.conj_ofReal _
+
 /-- The kernel is Hermitian when the action of the unread steps on observables is symmetric
 for the form of the state. -/
 theorem appendedKernel_isHermitian
     (hsymm : ∀ A B, S.form (gapHeisenberg Gs A) B = S.form A (gapHeisenberg Gs B)) :
-    (appendedKernel S T ho hT Gs).IsHermitian := by
-  refine Matrix.IsHermitian.ext fun u v => ?_
-  rw [appendedKernel_apply, appendedKernel_apply, ← hsymm]
-  exact S.form_conj_symm _ _
+    (appendedKernel S T ho hT Gs).IsHermitian :=
+  Matrix.IsHermitian.ext fun u v => by
+    rw [appendedKernel_symm S T ho hT Gs hsymm v u]
+    exact Complex.conj_ofReal _
+
+/-- The kernel is positive semidefinite when the action of the unread steps on observables
+is the square of a map that is symmetric for the form of the state. -/
+theorem appendedKernel_posSemidef {ψ : Matrix n n ℂ →ₗ[ℂ] Matrix n n ℂ}
+    (hψ : ∀ A B, S.form (ψ A) B = S.form A (ψ B))
+    (hc : ∀ A, gapHeisenberg Gs A = ψ (ψ A)) :
+    (appendedKernel S T ho hT Gs).PosSemidef := by
+  rw [appendedKernel_eq_kernel_ofList]
+  refine kernel_posSemidef S T ho hT _ _ hψ fun A => ?_
+  rw [← hc, ← Unread.heisenbergLinear_ofList]
+  rfl
+
+/-- A gap that runs a list of unread steps in reverse order and then in order, each step
+symmetric for the form, has as kernel the form kernel of the effects under the action of
+the list. -/
+theorem appendedKernel_reverse_append
+    (hs : ∀ G ∈ Gs, ∀ A B, S.form (Channel.heisenberg G.kraus A) B =
+      S.form A (Channel.heisenberg G.kraus B)) :
+    appendedKernel S T ho hT (Gs.reverse ++ Gs) =
+      S.formKernel fun h => gapHeisenberg Gs (effect T h) := by
+  ext u v
+  have h := form_gapHeisenberg_reverse S Gs.reverse
+    (fun G hG => hs G (List.mem_reverse.mp hG)) (effect T u) (gapHeisenberg Gs (effect T v))
+  rw [List.reverse_reverse] at h
+  rw [appendedKernel_append, ← h]
+  rfl
+
+/-- A gap that runs a list of unread steps in reverse order and then in order, each step
+symmetric for the form, has a positive semidefinite kernel. The steps need not commute. -/
+theorem appendedKernel_reverse_append_posSemidef
+    (hs : ∀ G ∈ Gs, ∀ A B, S.form (Channel.heisenberg G.kraus A) B =
+      S.form A (Channel.heisenberg G.kraus B)) :
+    (appendedKernel S T ho hT (Gs.reverse ++ Gs)).PosSemidef := by
+  rw [appendedKernel_reverse_append S T ho hT Gs hs]
+  exact S.formKernel_posSemidef _
 
 end Appended
 
@@ -424,6 +487,15 @@ theorem gapState_sliceUnread (s : Schedule) (X : Matrix n n ℂ) :
       (krausMap (timeKraus ell w c.gamma c.eta c.duration) X) = _
     rw [ih, krausMap_timeKraus ell w hw hsum, ← scheduleState_append]
     rfl
+
+/-- The action of the unread steps of a schedule on observables is the action of the
+schedule on observables. -/
+theorem gapHeisenberg_sliceUnread (s : Schedule) :
+    gapHeisenberg (s.map (sliceUnread ell w hw hsum)) =
+      observable (diagonalBlockDephasing ell w hw hsum) s := by
+  refine LinearMap.ext fun A => Matrix.ext_iff_trace_mul_right.mpr fun X => ?_
+  rw [trace_gapHeisenberg_mul, gapState_sliceUnread]
+  exact (schedulePair _ s).dual A X
 
 variable (T : Tree n Unit o k) (ho : 0 < o) (hT : Stationary (Root.ofWeights w hw hsum) T)
 
