@@ -18,7 +18,8 @@ fields (`RokhlinArfNoGo.lean` shows the lattice Arf invariant does not supply it
 WHERE THE ASSUMPTION WOULD COME FROM. For the intersection form of a closed smooth spin 4-manifold the
 factor is supplied by the evenness of the Â-genus (Atiyah–Singer) or by the Guillou–Marin /
 Freedman–Kirby characteristic-surface congruence. `GMRokhlinDischarge.lean` and
-`CharSurfaceRokhlinAssembly.lean` reduce `topo` to that named congruence, which is itself assumed there.
+`CharSurfaceRokhlinAssembly.lean` derive `topo` from that congruence together with
+`β = 0` or the characteristic-surface leaf hypotheses, all assumed there and jointly equivalent to it.
 
 The signature is the genuine `latticeSig form` (`LatticeSignature.lean`), not a free integer.
 

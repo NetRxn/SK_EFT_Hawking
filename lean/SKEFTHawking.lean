@@ -4641,7 +4641,7 @@ import SKEFTHawking.CharSurfaceRealization
 
 -- Phase 5q.H · E2 — the GENERAL-M ASSEMBLY WIRE: connects the CharSurface tower's minimal geometric
 -- leaves to EvenUnimodularFormWithTwoDvd.topo (2∣σ/8, the impact-11 Rokhlin node hyp:rokhlin_sigma_mod_16).
--- topo_of_bounded_charSurface / rokhlin_of_bounded_charSurface discharge topo off the [FK] congruence
+-- topo_of_bounded_charSurface / rokhlin_of_bounded_charSurface restate topo as the [FK] congruence
 -- + the tower's finest leaves; gmrelation_stdQuadratic generalizes GM_rp4 to the whole ℤ/16 tower. (wt2-built.)
 import SKEFTHawking.CharSurfaceRokhlinAssembly
 

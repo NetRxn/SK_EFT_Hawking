@@ -17,7 +17,7 @@ KT "only if": a closed spin `M⁴` that Pin⁺-bounds does so via a Pin⁺ `W⁵
 `w₁(W)`; `V` is SPIN (`w₁(V) = w₁(W)|V − w₁(ν) = 0` since the normal line bundle `ν` has
 `w₁(ν) = w₁(W)|V`; `w₂(V) = 0` by the Pin⁺ Wu relation); `∂E(V)` (the boundary of `V`'s tubular
 neighbourhood) is the orientation double cover, so `σ(M) = σ(∂E) = 2·σ(V)`; Rokhlin `16 ∣ σ(V)`
-(banked, `EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`) ⟹ `32 ∣ σ(M)`.
+(cited; in Lean it follows from the record's assumed field `topo`) ⟹ `32 ∣ σ(M)`.
 
 ## Dimension bookkeeping (the Q-vs-V verdict — a load-bearing finding for the lead)
 

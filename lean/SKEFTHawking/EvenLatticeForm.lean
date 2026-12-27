@@ -13,7 +13,7 @@ every even unimodular lattice (the discriminant form `L*/L` is trivial for unimo
 Arf/Gauss-sum apparatus sees only `σ mod 8`). See `RokhlinArfNoGo.lean` for the proved no-go. van der Blij
 gives only `8 ∣ σ` (`eight_dvd_latticeSig`); the mod-16 factor `2∣σ/8` is irreducibly GEOMETRIC — the
 Â-genus-even / index-theoretic input (Atiyah–Singer), equivalently the geometric Guillou–Marin Arf of a
-characteristic *surface* in the 4-manifold (Freedman–Kirby) — and is carried as the tracked hypothesis
+characteristic *surface* in the 4-manifold (Freedman–Kirby) — and is carried as the assumed field
 `EvenUnimodularFormWithTwoDvd.topo : 2∣σ/8` (ADR-003). The `redBilin`/`redQuad` construction below is correct and
 reusable (it proves `gaussSum(redQuad M) = 2^g·(−1)^{Arf}` and `Arf ≡ 0`), but it does NOT drive a σ-bridge.
 

@@ -227,24 +227,18 @@ theorem spinToPinPlusLift_add (M N : SpinManifold4) :
       spinToPinPlusLift M + spinToPinPlusLift N := by
   ext; rfl
 
-/-! ## §7. The Rokhlin-sharp witness via K3 lift
+/-! ## §7. The record with signature -16
 
-Per `RokhlinBridge.lean::spinManifold4_signature_neg_sixteen_exists`, there exists a `SpinManifold4`
-with signature -16 (the K3 surface). Lifting via `spinToPinPlusLift`
-gives a `PinPlusManifold4` with signature -16, witnessing that
-the order-16 content is sharp at the Pin⁺ level as well. -/
+`spinToPinPlusLift` applied to the `SpinManifold4` record with signature -16. -/
 
-/-- **`pinPlusK3Lift`** — the K3 surface lifted from Spin to Pin⁺.
-Per Rokhlin's theorem (sharp at K3), signature -16. This witnesses
-that the signature-mod-16 quotient at W1.2 will have non-trivial
-content: K3 ↦ 0 mod 16 but [RP⁴] ↦ 1 mod 16 in the eventual
-`Omega4PinPlusSubstantive`. -/
+/-- **`pinPlusK3Lift`**: the record with signature -16, named after K3. In this model a class is the
+recorded integer mod 16, so it maps to 0 while `[RP⁴]` maps to 1. That is not the topological value:
+K3 represents `8 [RP⁴]` in `Ω₄^{Pin⁺}` (Kirby–Taylor). -/
 def pinPlusK3Lift : PinPlusManifold4 := ⟨-16⟩
 
 @[simp] theorem pinPlusK3Lift_signature : pinPlusK3Lift.signature = -16 := rfl
 
-/-- The K3-lifted Pin⁺ representative has signature divisible by 16
-(witnesses Rokhlin's theorem at the Pin⁺ level via the Spin lift). -/
+/-- `16 ∣ -16` for this record. -/
 theorem pinPlusK3Lift_signature_dvd_sixteen :
     (16 : ℤ) ∣ pinPlusK3Lift.signature := ⟨-1, by decide⟩
 

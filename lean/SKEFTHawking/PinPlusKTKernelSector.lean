@@ -326,7 +326,7 @@ signature story, which further decomposes as:
   handle-trade lemma (Benedetti 20.17, deep-new; dossier K5b/K5c). Carrier-side: this is what would
   let `KernelReducesToSpin`'s spin representatives be classified by a single integer.
 * **Rokhlin `16 ∣ σ` for spin (the ÷32 BASE).** IN-TREE (E2): `GMRokhlinDischarge.sixteen_dvd_sig_of_gm_null`,
-  `SpinCharSurfaceData.rokhlin` (`16 ∣ latticeSig`), `CharacteristicSquareModSixteen`,
+  `SpinCharSurfaceData.sixteen_dvd_latticeSig` (`16 ∣ latticeSig`), `CharacteristicSquareModSixteen`,
   `sig_zmod16_of_charSq16`, `sixteen_dvd_sig_of_gm_metabolic`; the Arf–FK bridge assets
   (`CharSurfaceRokhlinAssembly`, `GMArfVanishing`, `AlgebraicRokhlin`, `RokhlinFromHM`). The `16 ∣ σ`
   half is essentially assembled.

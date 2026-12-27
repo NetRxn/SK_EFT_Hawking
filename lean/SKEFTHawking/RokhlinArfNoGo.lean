@@ -46,7 +46,7 @@ So the bridge would read `1 ≡ 0 (mod 2)` — false (`lattice_arf_bridge_refute
   contradicts. That contradiction is exactly why no such manifold exists; it is not a computed `Arf=1`.)
 - Hence `16∣σ` for smooth spin 4-manifolds carries exactly ONE irreducible topological input, by
   mathematical necessity (E₈ is the even-unimodular counterexample with σ=8). The project carries it as
-  the tracked hypothesis `EvenUnimodularFormWithTwoDvd.topo : 2∣σ/8` (ADR-003). It CANNOT be re-expressed as a
+  the assumed field `EvenUnimodularFormWithTwoDvd.topo : 2∣σ/8` (ADR-003). It CANNOT be re-expressed as a
   lattice-algebraic `Arf=0`; the only honest `Arf=0` form is the geometric one (ADR-003 Phase-2 frontier).
 
 The `redQuad`/`gaussSum` machinery in `EvenLatticeForm.lean`/`ArfInvariant.lean` is itself correct and

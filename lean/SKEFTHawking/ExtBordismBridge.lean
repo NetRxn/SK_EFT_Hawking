@@ -11,7 +11,7 @@ The record asks for an abelian group isomorphic to ℤ with a homomorphism to �
 generator; ℤ itself with `n ↦ -16 n` is one. Nothing in the record ties the group to spin bordism, so
 H4 as stated is not the Anderson–Brown–Peterson splitting and carries no topological information.
 The topological statement, that the actual group `Ω^Spin_4` with the actual signature is such a
-datum, cannot be stated here because the group is not defined in-tree. `rokhlin_from_H4` consumes H4,
+datum, cannot be stated here because the group is not defined in-tree. `exists_spinBordismData_sixteen_dvd` consumes H4,
 but its conclusion is likewise about some abstract datum, not about 4-manifolds.
 
 Consequently:
@@ -38,7 +38,7 @@ Mathlib-absent (ADR-003, trigger-gated). H2 is algebraic and has a partial in-tr
 ---
 
 Connects the machine-checked Ext computation (A1Ext.lean) to the spin
-bordism isomorphism Ω^Spin_4 ≅ ℤ via four topological steps named in prose
+bordism isomorphism Ω^Spin_4 ≅ ℤ via four steps named in prose
 (see the vacuity disclosure above: they are not hypotheses in the Lean sense).
 
 The intended decomposition — the mathematics the four markers *stand for*, none of it
@@ -46,13 +46,13 @@ formalized here — is the chain of explicit steps:
 
   Ext^n_{A(1)}(F₂, F₂) computed         [MACHINE-CHECKED: A1Ext.lean]
        ↓ (H1: ko cohomology)
-  H*(ko; F₂) ≅ A ⊗_{A(1)} F₂            [HYPOTHESIS: topological]
+  H*(ko; F₂) ≅ A ⊗_{A(1)} F₂            [CITED: topological]
        ↓ (H2: change of rings)
-  Ext_A(H*(ko), F₂) ≅ Ext_{A(1)}(F₂,F₂) [HYPOTHESIS: algebraic, potentially provable]
+  Ext_A(H*(ko), F₂) ≅ Ext_{A(1)}(F₂,F₂) [CITED: algebraic, potentially provable]
        ↓ (H3: ASS collapses at E₂)
-  π_n(ko) determined from E₂ page        [HYPOTHESIS: topological]
+  π_n(ko) determined from E₂ page        [CITED: topological]
        ↓ (H4: ABP splitting)
-  Ω^Spin_4 ≅ π₄(ko) ≅ ℤ                 [HYPOTHESIS: topological]
+  Ω^Spin_4 ≅ π₄(ko) ≅ ℤ                 [CITED: topological]
        ↓ (generator K3 has σ = -16)      [CITED; equivalent to Rokhlin's theorem given Ω^Spin_4 ≅ ℤ]
   16 | σ(M) for all spin 4-manifolds     [only the group arithmetic is proved, in SpinBordism.lean]
 
@@ -89,7 +89,7 @@ The docstrings give the intended mathematics. The Lean definitions do not carry 
 and H4 is provable. -/
 
 /--
-**Hypothesis H1 (ko cohomology):** The connective real K-theory spectrum ko
+**Step H1, cited (ko cohomology):** The connective real K-theory spectrum ko
 has mod-2 cohomology induced from the trivial A(1)-module.
 
 Formally: H*(ko; F₂) ≅ A ⊗_{A(1)} F₂ as a module over the Steenrod algebra A.
@@ -107,7 +107,7 @@ def H1_ko_cohomology : Prop :=
   True  -- ⚠ VACUOUS: prose marker only; see extBordismBridge_hypotheses_are_vacuous
 
 /--
-**Hypothesis H2 (change of rings):** The Hom-tensor adjunction gives
+**Step H2, cited (change of rings):** The Hom-tensor adjunction gives
   Ext_A(A ⊗_{A(1)} F₂, F₂) ≅ Ext_{A(1)}(F₂, F₂)
 
 This is purely ALGEBRAIC — it's Shapiro's lemma / the change-of-rings
@@ -127,7 +127,7 @@ def H2_change_of_rings : Prop :=
   True  -- ⚠ VACUOUS: prose marker only; see extBordismBridge_hypotheses_are_vacuous
 
 /--
-**Hypothesis H3 (Adams spectral sequence collapse):** For the spectrum ko,
+**Step H3, cited (Adams spectral sequence collapse):** For the spectrum ko,
 the Adams spectral sequence collapses at E₂ — there are no differentials.
 
 This follows from comparison with the known homotopy groups π_*(ko)
@@ -144,7 +144,7 @@ def H3_ass_collapses : Prop :=
   True  -- ⚠ VACUOUS: prose marker only; see extBordismBridge_hypotheses_are_vacuous
 
 /--
-**Hypothesis H4 (Anderson-Brown-Peterson splitting):** At the prime 2,
+**Step H4, cited (Anderson-Brown-Peterson splitting):** At the prime 2,
 the Thom spectrum MSpin splits as a wedge of suspensions of ko and
 Eilenberg-MacLane spectra. In degrees < 8, this gives:
   π_n(MSpin)₍₂₎ ≅ π_n(ko)₍₂₎
@@ -153,7 +153,7 @@ Combined with the absence of odd torsion (MSpin → MSO is an equivalence
 after inverting 2), this yields Ω^Spin_n ≅ π_n(ko) for n < 8.
 
 Eliminability: TOPOLOGICAL — requires Thom spectrum theory.
-Reference: Anderson-Brown-Peterson, Ann. Math. 86, 256 (1967).
+Reference: Anderson-Brown-Peterson, Ann. Math. 86, 271 (1967).
 
 CIRCULARITY NOTE: The ABP computation historically used Rokhlin-equivalent
 facts, so it should not be cited as an independent route to Rokhlin's theorem.
@@ -170,13 +170,12 @@ def H4_abp_splitting : Prop :=
 The Ext computation, the arithmetic step `24 ∣ 8 N_f → 3 ∣ N_f`, and the provability of H1–H4 as
 defined. Nothing here connects the first to the second. -/
 
-/-- The Ext computation provides the algebraic input to the bordism chain.
-    Ext^4_{A(1)}(F₂, F₂) has dimension 3, with an infinite h₀-tower in stem 4.
-    This is MACHINE-CHECKED in A1Ext.lean (zero sorry). -/
+/-- The first five differentials of the A(1)-resolution compose to zero, and the first has zero
+    unit row. The Ext dimensions are elsewhere (`A1ExtSubstantive`, `A1ExtAllDegrees`). -/
 theorem ext_algebraic_input :
     -- Chain complex verified (d² = 0 at all levels)
     A1.d1 * A1.d2 = 0 ∧ A1.d2 * A1.d3 = 0 ∧ A1.d3 * A1.d4 = 0 ∧ A1.d4 * A1.d5 = 0
-    -- Minimality verified (differentials in augmentation ideal)
+    -- Minimality of d₁ (unit row zero)
     ∧ (∀ j : Fin 16, A1.d1 0 j = 0) :=
   ⟨A1.d1_d2_zero, A1.d2_d3_zero, A1.d3_d4_zero, A1.d4_d5_zero, A1.d1_minimal⟩
 
@@ -231,10 +230,13 @@ theorem h4_abp_splitting_holds : H4_abp_splitting :=
 (`SpinBordism.sixteen_dvd_signature_of_generator`). This is the assumed generator value read back.
 Since H4 is provable (`h4_abp_splitting_holds`), the conclusion holds unconditionally, and it is not
 Rokhlin's theorem: the datum is an abstract group, not the bordism group of 4-manifolds. -/
-theorem rokhlin_from_H4 (h4 : H4_abp_splitting) :
+theorem exists_spinBordismData_sixteen_dvd (h4 : H4_abp_splitting) :
     ∃ D : SpinBordismData, ∀ M : D.Bordism, 16 ∣ D.signature M := by
   obtain ⟨D⟩ := h4
   exact ⟨D, sixteen_dvd_signature_of_generator D⟩
+
+@[deprecated (since := "2026-12-27")]
+alias rokhlin_from_H4 := exists_spinBordismData_sixteen_dvd
 
 /-- ⚠ A numeral tautology (`6 = 6 ∧ 3 = 3 ∧ 0 = 0`, closed by `rfl`). It asserts nothing about the
     module and is not an inventory; the comments beside the conjuncts are historical. H2 is NOT
@@ -248,20 +250,12 @@ theorem hypothesis_inventory :
     ∧ (0 : ℕ) = 0  -- H2 was the algebraic one; now discharged
     := ⟨rfl, rfl, rfl⟩
 
-/-! ## 3. Comparison: Before and After
+/-! ## 3. Summary
 
-BEFORE (SpinBordism.lean alone):
-  N_f ≡ 0 mod 3, conditional on ONE opaque hypothesis:
-    SpinBordismData (packages Ω^Spin_4 ≅ ℤ + σ(K3) = -16)
-
-AFTER (with A1Ext.lean + ExtBordismBridge.lean):
-  N_f ≡ 0 mod 3 from `24 ∣ 8 N_f` alone, with
-    - Machine-checked: the A(1)-Ext computation (resolution, d²=0, minimality, dimensions). It is not
-      an input to the theorem.
-    - Named in prose and `True` in Lean: H1 (ko cohomology), H2 (change of rings), H3 (Adams collapse).
-    - H4: provable as stated (`h4_abp_splitting_holds`); the ABP splitting itself is not stated.
-
-This is not a decomposition of the topological input into smaller hypotheses. The passage from the
-Ext computation to `Ω^Spin_4`, and from there to 4-manifolds, is cited mathematics throughout. -/
+  - `24 ∣ 8 N_f → 3 ∣ N_f` is arithmetic and uses none of H1–H4 and none of the Ext computation.
+  - H1 (ko cohomology), H2 (change of rings) and H3 (Adams collapse) are `True` in Lean.
+  - H4 is provable as stated (`h4_abp_splitting_holds`); the ABP splitting itself is not stated.
+  - The passage from the Ext computation to `Ω^Spin_4`, and from there to 4-manifolds, is cited
+    mathematics throughout. -/
 
 end SKEFTHawking

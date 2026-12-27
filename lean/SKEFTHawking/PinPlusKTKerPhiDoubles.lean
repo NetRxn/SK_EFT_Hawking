@@ -24,8 +24,8 @@ via the row's `Ω₄^{Spin} ≅ ℤ` σ/16 grading.
 
 * **Atom (a)+(b)** — `KTSharpnessSupply prov R` (Type-valued CONSTRUCTED DATA, the honest deep leaf):
   a per-kernel-element supply of
-  - `dualSpin` (atom a): the `w₁(W)`-dual SPIN submanifold `V ⊂ W` (`EvenUnimodularFormWithTwoDvd` carries its
-    spin structure + even-unimodular intersection form — the duality certificate is what selects this
+  - `dualSpin` (atom a): the `w₁(W)`-dual SPIN submanifold `V ⊂ W` (recorded only as an
+    `EvenUnimodularFormWithTwoDvd`, lattice data with no spin structure — the duality certificate is what selects this
     `V`); and
   - `sigmaDoubling` (atom b): the tubular double-cover σ-doubling `σ(x) = 2·σ(V)`.
   The dual-submanifold extraction and the double-cover σ-doubling are geometric (unbuilt in-tree); this

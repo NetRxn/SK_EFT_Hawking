@@ -20,7 +20,7 @@ KT "only if": a closed spin `M⁴` that Pin⁺-bounds does so via a Pin⁺ `W⁵
 `w₁(W)`; `V` is SPIN (`w₁(V) = w₁(W)|V − w₁(ν) = 0`, `ν` the normal line bundle with
 `w₁(ν) = w₁(W)|V`; `w₂(V) = 0` by the Pin⁺ Wu relation); `∂E(V)` (the boundary of `V`'s tubular
 neighbourhood) is the `w₁(ν)`-classified double cover, so `σ(M) = σ(∂E) = 2·σ(V)`; Rokhlin
-`16 ∣ σ(V)` (banked, `EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`) ⟹ `32 ∣ σ(M)`.
+`16 ∣ σ(V)` (cited; in Lean it follows from the record's assumed field `topo`) ⟹ `32 ∣ σ(M)`.
 
 ## THE ORIENTABILITY ADJUDICATION (a load-bearing finding for the lead — get it right, state it)
 

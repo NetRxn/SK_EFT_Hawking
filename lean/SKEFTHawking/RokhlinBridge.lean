@@ -10,7 +10,8 @@ The number 16 appears in four places:
 What this module contains:
   - `SpinManifold4`, a record holding one integer called `signature`. It is not a manifold.
   - `sixteen_enumeration_of_rokhlin_hyp`: the four statements side by side, with Rokhlin's theorem
-    entering as the hypothesis `h_rokhlin` and returned unchanged as a conjunct. It does not prove
+    replaced by a hypothesis on that record and returned unchanged as a conjunct. The hypothesis is
+    false (`not_forall_sixteen_dvd_signature`), so the theorem is vacuous. It does not prove
     Rokhlin's theorem and does not show that the four 16s have a common origin.
   - Arithmetic about 8, 16 and 24 used in the generation constraint.
 
@@ -38,7 +39,8 @@ namespace SKEFTHawking
 Rokhlin's theorem (1952): if M is a closed, oriented, smooth, spin 4-manifold, then its signature
 σ(M) is divisible by 16. Modern proofs: Freedman–Kirby (1978), Guillou–Marin (1986), and via the
 evenness of the Â-genus (Atiyah–Singer). It is not an axiom here and it is not proved here; it
-enters `sixteen_enumeration_of_rokhlin_hyp` as an explicit hypothesis.
+is not stated for manifolds either: `sixteen_enumeration_of_rokhlin_hyp` assumes its analogue for a bare
+integer record, which is false.
 -/
 
 /--
@@ -50,12 +52,6 @@ is therefore false as stated (take `signature := 1`), so theorems that assume it
 structure SpinManifold4 where
   /-- The signature σ(M) of the intersection form on H₂(M; ℤ) -/
   signature : ℤ
-
-/-
-Rokhlin's theorem (1952): σ(M) ≡ 0 mod 16 for spin 4-manifolds.
-Source: Rokhlin, Dokl. Akad. Nauk SSSR 84, 221 (1952)
-REMOVED as axiom (2026-04-04): enters as hypothesis in sixteen_enumeration_of_rokhlin_hyp.
-Previously: axiom rokhlin_theorem (M : SpinManifold4) : (16 : ℤ) ∣ M.signature -/
 
 /-! ## 2. The "16 Convergence" -/
 
@@ -74,16 +70,14 @@ The four occurrences:
    external cobordism fact, see `Z16AnomalyComputation.dai_freed_spin_z4`.
 
 3. **Rokhlin signature:** σ(M) ≡ 0 mod 16 for spin 4-manifolds
-   (Rokhlin 1952). Enters as the hypothesis `h_rokhlin`. Because `SpinManifold4`
+   (Rokhlin 1952). Represented by the hypothesis `h_rokhlin` on `SpinManifold4`. Because `SpinManifold4`
    is a bare integer record, `h_rokhlin` is false (`not_forall_sixteen_dvd_signature`),
    so this theorem holds vacuously; the version whose third conjunct is satisfiable is
    `sixteen_enumeration_given_two_dvd` in `SpinRokhlinInterface.lean`.
 
-4. **Kitaev 16-fold way:** 2D topological superconductors in symmetry
-   class D (particle-hole symmetry, NO time-reversal) have a free-fermion
-   ℤ classification that reduces to ℤ₁₆ under interactions
-   (Fidkowski-Kitaev 2010). Its arithmetic core is formalized in
-   `KitaevSixteenFold.lean` and enters conjunct 4 below.
+4. **Kitaev 16-fold way:** for 2+1D class-D superconductors with Chern number ν, the anyon theory
+   obtained by gauging fermion parity depends on ν mod 16 (Kitaev 2006), while c₋ = ν/2 depends on
+   ν itself. Its arithmetic core is formalized in `KitaevSixteenFold.lean` and enters conjunct 4.
 
 **Structural caveat — what the Lean statement actually proves.**
 
@@ -109,8 +103,8 @@ externally by Wang (2024) via the string bordism ℤ₂₄ class and the
 associated Smith homomorphism; formalizing that connection would
 require cobordism theory that is not currently in Mathlib.
 
-**Papers citing this theorem MUST describe it as a formal enumeration,
-not a formal unification.** Suggested phrasing: "formally recorded" or
+**This theorem is vacuous and must not be cited as evidence. Papers that mention it MUST describe
+it as an enumeration with an unsatisfiable hypothesis, not a formal unification.** Suggested phrasing: "formally recorded" or
 "enumerated in Lean", never "formally verified convergence".
 -/
 theorem sixteen_enumeration_of_rokhlin_hyp

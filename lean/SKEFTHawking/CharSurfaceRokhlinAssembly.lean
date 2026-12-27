@@ -29,7 +29,8 @@ tower's finest kernel-pure-composable geometric leaves discharges `EvenUnimodula
 * `topo_of_bounded_charSurface` / `rokhlin_of_bounded_charSurface` — the headline: the same leaves
   discharge `EvenUnimodularFormWithTwoDvd.topo` (`2 ∣ latticeSig form / 8`) and hence `16 ∣ latticeSig form`,
   routing the concrete Rokhlin conclusion through the decomposed geometry rather than the bare
-  `topo` posit. This is the general-M `hdvd`/N2 input the `SpinSigmaRoute` σ-route consumes: `hdvd`
+  `topo` posit. (The [FK] congruence is equivalent to the conclusion under these leaves, see
+  `CharSurfaceFKVacuity`, so this is a restatement, not a proof.) This is the general-M `hdvd`/N2 input the `SpinSigmaRoute` σ-route consumes: `hdvd`
   is exactly `∀ p, 16 ∣ latticeSig (form p)`, one `rokhlin_of_bounded_charSurface` per manifold.
 * `gmrelation_stdQuadratic` — a genuinely-additive strengthening of `GM_rp4`: the standard genus-`n`
   characteristic surface (`n` copies of `RP²`, `stdQuadratic n`, `F·F = −2n`, `σ = 0`) satisfies
@@ -115,24 +116,20 @@ theorem sixteen_dvd_sig_of_gm_realization (b : C.Bounding J) {σ : ℤ}
 
 /-! ## The headline: discharging `EvenUnimodularFormWithTwoDvd.topo` through the decomposed geometry -/
 
-/-- **`EvenUnimodularFormWithTwoDvd.topo` from a bounded characteristic surface** (PROVED): for a smooth spin
-4-manifold `M`, the [FK] congruence `GMrelation M.sig 0 C.Q` for a bounded characteristic surface plus
-the tower's finest geometric leaves discharge the tracked topological factor `2 ∣ σ/8`. This routes
-`topo` (the impact-11 Rokhlin node `hyp:rokhlin_sigma_mod_16`) through the CharSurface tower's
-decomposition rather than the bare posit — the general-M assembly point the tower was building
-toward. The residual is EXACTLY the [FK] congruence (the M-specific, irreducibly-geometric input) plus
-the tower's pin-free/pin⁻ leaves. -/
+/-- `2 ∣ σ/8` from the congruence `GMrelation M.sig 0 C.Q` and the tower's leaf hypotheses. `M` is the
+lattice record and already carries this conclusion as its field `topo`, so the content is the
+implication, not a fact about `M`. Under the leaf hypotheses the congruence is equivalent to `16 ∣ σ`
+(`gm_realization_hypothesis_iff_conclusion` in `CharSurfaceFKVacuity`): this is a restatement of
+Rokhlin's divisibility at the same strength, not a proof of it. -/
 theorem topo_of_bounded_charSurface (M : EvenUnimodularFormWithTwoDvd) (b : C.Bounding J)
     (hgm : GMrelation M.sig 0 C.Q) (h1 : b.KernelClassesEmbedded) (h2 : b.KernelCirclesBound)
     (hspin : b.MembraneSpinKill) (hlag : b.KernelLagrangianForB) :
     (2 : ℤ) ∣ latticeSig M.form / 8 :=
   two_dvd_div_eight_of_sixteen_dvd (sixteen_dvd_sig_of_gm_realization b hgm h1 h2 hspin hlag)
 
-/-- **`16 ∣ latticeSig form` from a bounded characteristic surface** (PROVED): the concrete Rokhlin
-conclusion for `M`, obtained by feeding the discharged `topo` back through
-`EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig`. This is the general-M `16 ∣ σ` in the exact shape the `SpinSigmaRoute`
-σ-route consumes as its `hdvd` binder: `hdvd = ∀ p, 16 ∣ latticeSig (form p)`, one instance per
-structured spin manifold presented with a bounded characteristic surface. -/
+/-- `16 ∣ latticeSig M.form` from the same hypotheses. Not Rokhlin's theorem: under the leaf hypotheses
+`hgm` is equivalent to the conclusion (`gm_realization_hypothesis_iff_conclusion`), and `M` is lattice
+data carrying `topo`. It has the shape of the `hdvd` binder of `SpinSigmaRoute`. -/
 theorem rokhlin_of_bounded_charSurface (M : EvenUnimodularFormWithTwoDvd) (b : C.Bounding J)
     (hgm : GMrelation M.sig 0 C.Q) (h1 : b.KernelClassesEmbedded) (h2 : b.KernelCirclesBound)
     (hspin : b.MembraneSpinKill) (hlag : b.KernelLagrangianForB) :
