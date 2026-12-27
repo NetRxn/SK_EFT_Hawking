@@ -40,7 +40,7 @@ not derived from the proper-time integrals here. Finiteness of the `k`-th
 moment appears in every sign statement as the hypothesis
 `IntegrableOn (fun t => t^(k−1) * w t) (Ioi 0)`. Weights are functions on the
 whole line; only their values on `t > 0` enter the moments, and the bounds
-`0 ≤ w ≤ 1` are assumed everywhere.
+`0 ≤ w ≤ 1` are assumed there only.
 -/
 
 namespace SKEFTHawking.RegulatorShape
@@ -93,12 +93,12 @@ theorem invMoment_sharp {j : ℕ} (hj : 1 ≤ j) : invMoment j sharp = 1 / j := 
 
 /-- A non-negative weight with positive first moment has positive `k`-th
     moment, provided that moment is finite. -/
-theorem invMoment_pos {k : ℕ} {w : ℝ → ℝ} (hw0 : ∀ t, 0 ≤ w t)
+theorem invMoment_pos {k : ℕ} {w : ℝ → ℝ} (hw0 : ∀ t, 0 < t → 0 ≤ w t)
     (hk : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h1 : 0 < invMoment 1 w) : 0 < invMoment k w := by
   have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))] fun t => t ^ (k - 1) * w t :=
     ae_restrict_of_forall_mem measurableSet_Ioi fun t ht =>
-      mul_nonneg (pow_nonneg (le_of_lt ht) _) (hw0 t)
+      mul_nonneg (pow_nonneg (le_of_lt ht) _) (hw0 t ht)
   have hge : 0 ≤ invMoment k w := integral_nonneg_of_ae hnn
   rcases hge.lt_or_eq with h | h
   · exact h
@@ -135,19 +135,14 @@ theorem shapeFactor_sharp {k : ℕ} (hk : 1 ≤ k) : shapeFactor k sharp = 1 := 
 
 /-- **Positivity.** For a non-negative weight with finite `k`-th moment and
     positive first moment the factor is positive. -/
-theorem shapeFactor_pos {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ} (hw0 : ∀ t, 0 ≤ w t)
+theorem shapeFactor_pos {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ} (hw0 : ∀ t, 0 < t → 0 ≤ w t)
     (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h1 : 0 < invMoment 1 w) : 0 < shapeFactor k w := by
   unfold shapeFactor
   have := invMoment_pos hw0 hfin h1
   positivity
 
-/-- **Bounded weights.** For a weight with values in `[0, 1]`, finite first
-    and `k`-th moments, `m₁^k ≤ k m_k`: at fixed first moment the `k`-th
-    moment is smallest for the sharp cutoff. The proof is the case
-    `β = m₁^(k−1)`, `α = 2 m₁^(k−1) − t^(k−1)` of
-    `RegulatorExtremal.sharp_cutoff_maximizes_kinetic`. -/
-theorem pow_invMoment_one_le {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
+private theorem pow_invMoment_one_le_aux {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
     (hw0 : ∀ t, 0 ≤ w t) (hw1 : ∀ t, w t ≤ 1)
     (h1i : IntegrableOn w (Ioi 0))
     (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
@@ -229,16 +224,57 @@ theorem pow_invMoment_one_le {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
   calc a ^ k = k * (a ^ k / k) := by field_simp
     _ ≤ k * invMoment k w := by gcongr
 
+/-- A positive first moment is a finite one. -/
+theorem integrableOn_of_invMoment_one_pos {w : ℝ → ℝ} (h1 : 0 < invMoment 1 w) :
+    IntegrableOn w (Ioi 0) := by
+  by_contra hni
+  have hfun : (fun t : ℝ => t ^ (1 - 1) * w t) = w := by
+    funext t; simp
+  have hni' : ¬ Integrable (fun t => t ^ (1 - 1) * w t) (volume.restrict (Ioi (0 : ℝ))) := by
+    rw [hfun]; exact hni
+  have : invMoment 1 w = 0 := integral_undef hni'
+  linarith
+
+theorem invMoment_indicator (j : ℕ) (w : ℝ → ℝ) :
+    invMoment j ((Ioi (0 : ℝ)).indicator w) = invMoment j w := by
+  unfold invMoment
+  exact setIntegral_congr_fun measurableSet_Ioi fun t ht => by
+    simp only [indicator_of_mem ht]
+
+/-- **Bounded weights.** For a weight with values in `[0, 1]` on `t > 0`,
+    positive first moment and finite `k`-th moment, `m₁^k ≤ k m_k`: at fixed
+    first moment the `k`-th moment is smallest for the sharp cutoff. The
+    proof is the case `β = m₁^(k−1)`, `α = 2 m₁^(k−1) − t^(k−1)` of
+    `RegulatorExtremal.sharp_cutoff_maximizes_kinetic`. -/
+theorem pow_invMoment_one_le {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
+    (hw0 : ∀ t, 0 < t → 0 ≤ w t) (hw1 : ∀ t, 0 < t → w t ≤ 1)
+    (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
+    (h1 : 0 < invMoment 1 w) :
+    invMoment 1 w ^ k ≤ k * invMoment k w := by
+  have h1i := integrableOn_of_invMoment_one_pos h1
+  have key := pow_invMoment_one_le_aux hk (w := (Ioi (0 : ℝ)).indicator w)
+    (fun t => by
+      by_cases ht : t ∈ Ioi (0 : ℝ)
+      · simpa [indicator_of_mem ht] using hw0 t ht
+      · simp [indicator_of_notMem ht])
+    (fun t => by
+      by_cases ht : t ∈ Ioi (0 : ℝ)
+      · simpa [indicator_of_mem ht] using hw1 t ht
+      · simp [indicator_of_notMem ht])
+    (h1i.congr_fun (fun t ht => by simp only [indicator_of_mem ht]) measurableSet_Ioi)
+    (hfin.congr_fun (fun t ht => by simp only [indicator_of_mem ht]) measurableSet_Ioi)
+    (by rw [invMoment_indicator]; exact h1)
+  rwa [invMoment_indicator, invMoment_indicator] at key
+
 /-- **At least one.** For a weight with values in `[0, 1]` the factor is at
     least one. -/
 theorem one_le_shapeFactor {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
-    (hw0 : ∀ t, 0 ≤ w t) (hw1 : ∀ t, w t ≤ 1)
-    (h1i : IntegrableOn w (Ioi 0))
+    (hw0 : ∀ t, 0 < t → 0 ≤ w t) (hw1 : ∀ t, 0 < t → w t ≤ 1)
     (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h1 : 0 < invMoment 1 w) : 1 ≤ shapeFactor k w := by
   unfold shapeFactor
   rw [le_div_iff₀ (pow_pos h1 k), one_mul]
-  exact pow_invMoment_one_le hk hw0 hw1 h1i hfin h1
+  exact pow_invMoment_one_le hk hw0 hw1 hfin h1
 
 /-! ## The first-order coefficient for a general weight -/
 
@@ -252,14 +288,14 @@ theorem shapedCoeff_sharp (κ : ℝ) {k : ℕ} (hk : 1 ≤ k) : shapedCoeff κ k
 /-- For a non-negative weight with finite `k`-th moment the coefficient has
     the sign of the sharp-cutoff coefficient. -/
 theorem shapedCoeff_pos_iff {κ : ℝ} {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
-    (hw0 : ∀ t, 0 ≤ w t)
+    (hw0 : ∀ t, 0 < t → 0 ≤ w t)
     (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h1 : 0 < invMoment 1 w) : 0 < shapedCoeff κ k w ↔ 0 < κ := by
   unfold shapedCoeff
   exact mul_pos_iff_of_pos_right (shapeFactor_pos hk hw0 hfin h1)
 
 theorem shapedCoeff_neg_iff {κ : ℝ} {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
-    (hw0 : ∀ t, 0 ≤ w t)
+    (hw0 : ∀ t, 0 < t → 0 ≤ w t)
     (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h1 : 0 < invMoment 1 w) : shapedCoeff κ k w < 0 ↔ κ < 0 := by
   unfold shapedCoeff
@@ -274,11 +310,10 @@ theorem shapedCoeff_neg_iff {κ : ℝ} {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ
 /-- For a weight with values in `[0, 1]` and finite moments the magnitude is
     at least that of the sharp cutoff. -/
 theorem abs_le_abs_shapedCoeff (κ : ℝ) {k : ℕ} (hk : 1 ≤ k) {w : ℝ → ℝ}
-    (hw0 : ∀ t, 0 ≤ w t) (hw1 : ∀ t, w t ≤ 1)
-    (h1i : IntegrableOn w (Ioi 0))
+    (hw0 : ∀ t, 0 < t → 0 ≤ w t) (hw1 : ∀ t, 0 < t → w t ≤ 1)
     (hfin : IntegrableOn (fun t => t ^ (k - 1) * w t) (Ioi 0))
     (h1 : 0 < invMoment 1 w) : |κ| ≤ |shapedCoeff κ k w| := by
-  have h := one_le_shapeFactor hk hw0 hw1 h1i hfin h1
+  have h := one_le_shapeFactor hk hw0 hw1 hfin h1
   unfold shapedCoeff
   rw [abs_mul, abs_of_pos (lt_of_lt_of_le one_pos h)]
   exact le_mul_of_one_le_right (abs_nonneg κ) h
@@ -289,6 +324,11 @@ theorem abs_le_abs_shapedCoeff (κ : ℝ) {k : ℕ} (hk : 1 ≤ k) {w : ℝ → 
     inverse variable `t = 1/u`, extended by zero to `t ≤ 0`. -/
 noncomputable def pauliVillarsMinimal (t : ℝ) : ℝ :=
   if 0 < t then (1 - Real.exp (-t⁻¹)) ^ 2 else 0
+
+/-- On `t > 0` the weight is `(1 − e^{−u})²` at `u = 1/t`. -/
+theorem pauliVillarsMinimal_eq {t : ℝ} (ht : 0 < t) :
+    pauliVillarsMinimal t = (1 - Real.exp (-t⁻¹)) ^ 2 := by
+  simp [pauliVillarsMinimal, ht]
 
 theorem pauliVillarsMinimal_mem (t : ℝ) :
     0 ≤ pauliVillarsMinimal t ∧ pauliVillarsMinimal t ≤ 1 := by

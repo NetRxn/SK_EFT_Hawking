@@ -168,6 +168,8 @@ theorem tensorSpeedCoeff_three : tensorSpeedCoeff 3 = -13 / 4 := by
   rw [momentA_succ 2, momentA_two]
   norm_num
 
+/-- Quartic first correction with no lower-order one, minimal completion,
+    sharp cutoff. -/
 theorem tensorSpeedCoeff_four : tensorSpeedCoeff 4 = -273 / 8 := by
   unfold tensorSpeedCoeff
   rw [momentA_succ 3, momentA_succ 2, momentA_two]
@@ -281,16 +283,22 @@ theorem diracSpeedCoeff_one : diracSpeedCoeff 1 = 1 := by
   field_simp [gamma_half_pos.ne']
   norm_num
 
+/-- Quadratic first correction, squared-Dirac-operator completion, sharp
+    cutoff. -/
 theorem diracSpeedCoeff_two : diracSpeedCoeff 2 = 17 / 4 := by
   unfold diracSpeedCoeff
   rw [momentA_two]
   norm_num
 
+/-- Cubic first correction with no quadratic one, squared-Dirac-operator
+    completion, sharp cutoff. -/
 theorem diracSpeedCoeff_three : diracSpeedCoeff 3 = 85 / 4 := by
   unfold diracSpeedCoeff
   rw [momentA_succ 2, momentA_two]
   norm_num
 
+/-- Quartic first correction with no lower-order one, squared-Dirac-operator
+    completion, sharp cutoff. -/
 theorem diracSpeedCoeff_four : diracSpeedCoeff 4 = 4011 / 32 := by
   unfold diracSpeedCoeff
   rw [momentA_succ 3, momentA_succ 2, momentA_two]
@@ -485,15 +493,20 @@ theorem diracCompletionCoeff_two_eq_zero_iff (η : ℝ) :
   rw [diracCompletionCoeff_two]
   constructor <;> intro h <;> linarith
 
-/-- Spinor-Laplacian completion, `η = 1`. -/
+/-- Spinor-Laplacian completion, `η = 1`, quadratic first correction, sharp
+    cutoff. -/
 theorem diracCompletionCoeff_one_two : diracCompletionCoeff 2 1 = 2 := by
   rw [diracCompletionCoeff_two]; norm_num
 
+/-- Spinor-Laplacian completion, cubic first correction with no quadratic
+    one, sharp cutoff. -/
 theorem diracCompletionCoeff_one_three : diracCompletionCoeff 3 1 = 55 / 4 := by
   unfold diracCompletionCoeff
   rw [diracSpeedCoeff_three, momentA_succ 2, momentA_two]
   norm_num
 
+/-- Spinor-Laplacian completion, quartic first correction with no
+    lower-order one, sharp cutoff. -/
 theorem diracCompletionCoeff_one_four : diracCompletionCoeff 4 1 = 1533 / 16 := by
   unfold diracCompletionCoeff
   rw [diracSpeedCoeff_four, momentA_succ 3, momentA_succ 2, momentA_two]
@@ -529,9 +542,7 @@ def firstOrderSpeedSq (κ x : ℝ) : ℝ := 1 + κ * x
 theorem GW170817Interval_firstOrder_iff_of_pos {κ x : ℝ} (hκ : 0 < κ) (hx : 0 ≤ x) :
     PropagationCone.GW170817Interval (Real.sqrt (firstOrderSpeedSq κ x) - 1) ↔
       x ≤ ((1 + (7e-16 : ℝ)) ^ 2 - 1) / κ := by
-  have hnn : 0 ≤ firstOrderSpeedSq κ x := by
-    unfold firstOrderSpeedSq; nlinarith [mul_nonneg hκ.le hx]
-  rw [PropagationCone.GW170817Interval_sqrt_iff hnn, le_div_iff₀ hκ]
+  rw [PropagationCone.GW170817Interval_sqrt_iff, le_div_iff₀ hκ]
   unfold firstOrderSpeedSq
   constructor
   · rintro ⟨_, h2⟩
@@ -543,11 +554,10 @@ theorem GW170817Interval_firstOrder_iff_of_pos {κ x : ℝ} (hκ : 0 < κ) (hx :
 
 /-- For a negative coefficient the interval is the lower-end bound
     `x ≤ (1 − (1 − 3×10⁻¹⁵)²) / (−κ)`. -/
-theorem GW170817Interval_firstOrder_iff_of_neg {κ x : ℝ} (hκ : κ < 0) (hx : 0 ≤ x)
-    (hnn : 0 ≤ firstOrderSpeedSq κ x) :
+theorem GW170817Interval_firstOrder_iff_of_neg {κ x : ℝ} (hκ : κ < 0) (hx : 0 ≤ x) :
     PropagationCone.GW170817Interval (Real.sqrt (firstOrderSpeedSq κ x) - 1) ↔
       x ≤ (1 - (1 - (3e-15 : ℝ)) ^ 2) / (-κ) := by
-  rw [PropagationCone.GW170817Interval_sqrt_iff hnn, le_div_iff₀ (neg_pos.mpr hκ)]
+  rw [PropagationCone.GW170817Interval_sqrt_iff, le_div_iff₀ (neg_pos.mpr hκ)]
   unfold firstOrderSpeedSq
   constructor
   · rintro ⟨h1, _⟩
@@ -603,11 +613,10 @@ theorem dirac_two_hierarchy_suffices {x : ℝ} (hx : 0 ≤ x) (h : x ≤ 3.29e-1
     correction of lower order than `q^3`: the lower end of the interval
     requires `x ≤ 1.85e-15`. -/
 theorem scalar_three_hierarchy {x : ℝ} (hx : 0 ≤ x)
-    (hnn : 0 ≤ firstOrderSpeedSq (tensorSpeedCoeff 3) x)
     (h : PropagationCone.GW170817Interval
       (Real.sqrt (firstOrderSpeedSq (tensorSpeedCoeff 3) x) - 1)) : x ≤ 1.85e-15 := by
   have hκ : tensorSpeedCoeff 3 < 0 := by rw [tensorSpeedCoeff_three]; norm_num
-  have := (GW170817Interval_firstOrder_iff_of_neg hκ hx hnn).mp h
+  have := (GW170817Interval_firstOrder_iff_of_neg hκ hx).mp h
   rw [tensorSpeedCoeff_three] at this
   norm_num at this ⊢
   linarith
@@ -617,9 +626,7 @@ theorem scalar_three_hierarchy_suffices {x : ℝ} (hx : 0 ≤ x) (h : x ≤ 1.84
     PropagationCone.GW170817Interval
       (Real.sqrt (firstOrderSpeedSq (tensorSpeedCoeff 3) x) - 1) := by
   have hκ : tensorSpeedCoeff 3 < 0 := by rw [tensorSpeedCoeff_three]; norm_num
-  have hnn : 0 ≤ firstOrderSpeedSq (tensorSpeedCoeff 3) x := by
-    unfold firstOrderSpeedSq; rw [tensorSpeedCoeff_three]; norm_num at h ⊢; linarith
-  refine (GW170817Interval_firstOrder_iff_of_neg hκ hx hnn).mpr ?_
+  refine (GW170817Interval_firstOrder_iff_of_neg hκ hx).mpr ?_
   rw [tensorSpeedCoeff_three]
   norm_num at h ⊢
   linarith
@@ -649,11 +656,10 @@ theorem dirac_three_hierarchy_suffices {x : ℝ} (hx : 0 ≤ x) (h : x ≤ 6.58e
     correction of lower order than `q^4`: the lower end of the interval
     requires `x ≤ 1.76e-16`. -/
 theorem scalar_four_hierarchy {x : ℝ} (hx : 0 ≤ x)
-    (hnn : 0 ≤ firstOrderSpeedSq (tensorSpeedCoeff 4) x)
     (h : PropagationCone.GW170817Interval
       (Real.sqrt (firstOrderSpeedSq (tensorSpeedCoeff 4) x) - 1)) : x ≤ 1.76e-16 := by
   have hκ : tensorSpeedCoeff 4 < 0 := by rw [tensorSpeedCoeff_four]; norm_num
-  have := (GW170817Interval_firstOrder_iff_of_neg hκ hx hnn).mp h
+  have := (GW170817Interval_firstOrder_iff_of_neg hκ hx).mp h
   rw [tensorSpeedCoeff_four] at this
   norm_num at this ⊢
   linarith
@@ -663,9 +669,7 @@ theorem scalar_four_hierarchy_suffices {x : ℝ} (hx : 0 ≤ x) (h : x ≤ 1.75e
     PropagationCone.GW170817Interval
       (Real.sqrt (firstOrderSpeedSq (tensorSpeedCoeff 4) x) - 1) := by
   have hκ : tensorSpeedCoeff 4 < 0 := by rw [tensorSpeedCoeff_four]; norm_num
-  have hnn : 0 ≤ firstOrderSpeedSq (tensorSpeedCoeff 4) x := by
-    unfold firstOrderSpeedSq; rw [tensorSpeedCoeff_four]; norm_num at h ⊢; linarith
-  refine (GW170817Interval_firstOrder_iff_of_neg hκ hx hnn).mpr ?_
+  refine (GW170817Interval_firstOrder_iff_of_neg hκ hx).mpr ?_
   rw [tensorSpeedCoeff_four]
   norm_num at h ⊢
   linarith

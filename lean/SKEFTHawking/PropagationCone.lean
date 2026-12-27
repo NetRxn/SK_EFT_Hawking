@@ -118,8 +118,8 @@ theorem no_speed_from_static_response_function :
     for fixed `m` the family `kernel 1 v m` has static response `-1 / m²`
     and speed squared `v`. -/
 theorem every_speed_at_fixed_static_response (m v : ℝ) :
-    (kernel 1 v m 0 0)⁻¹ = -(m ^ 2)⁻¹ ∧ speedSq 1 v = v := by
-  exact ⟨static_response_eq 1 v m, by simp [speedSq]⟩
+    ∃ a b : ℝ, (kernel a b m 0 0)⁻¹ = -(m ^ 2)⁻¹ ∧ speedSq a b = v :=
+  ⟨1, v, static_response_eq 1 v m, by simp [speedSq]⟩
 
 /-! ## 2. A boost symmetry fixes the speed -/
 
@@ -301,14 +301,6 @@ theorem ligoSatisfied_iff_coneRatio_mem {F_T G_T Z_E Z_B : ℝ}
       coneRatio F_T G_T Z_E Z_B ≤ (1 + GravitationalWaves.tolGW170817) ^ 2 :=
   GravitationalWaves.c_GW_match_iff_chi_close_to_one hr
 
-/-- A common cone satisfies the bound. -/
-theorem ligoSatisfied_of_common_cone {F_T G_T Z_E Z_B : ℝ}
-    (h : coneRatio F_T G_T Z_E Z_B = 1) :
-    GravitationalWaves.LigoSatisfied
-        (Real.sqrt (coneRatio F_T G_T Z_E Z_B) - 1) := by
-  rw [h]
-  exact GravitationalWaves.ligo_satisfied_at_chi_one
-
 /-! ## 4. The asymmetric GW170817 interval -/
 
 /-- The GW170817 interval for the fractional speed difference between
@@ -326,10 +318,18 @@ theorem ligoSatisfied_of_GW170817Interval {δ : ℝ} (h : GW170817Interval δ) :
 
 /-- The asymmetric interval, applied to the speed ratio `√r`, confines `r` to
     `[(1 − 3×10⁻¹⁵)², (1 + 7×10⁻¹⁶)²]`. -/
-theorem GW170817Interval_sqrt_iff {r : ℝ} (hr : 0 ≤ r) :
+theorem GW170817Interval_sqrt_iff {r : ℝ} :
     GW170817Interval (Real.sqrt r - 1) ↔
       (1 - (3e-15 : ℝ)) ^ 2 ≤ r ∧ r ≤ (1 + (7e-16 : ℝ)) ^ 2 := by
   unfold GW170817Interval
+  rcases lt_or_ge r 0 with hneg | hr
+  · rw [Real.sqrt_eq_zero_of_nonpos hneg.le]
+    constructor
+    · rintro ⟨h1, _⟩
+      norm_num at h1
+    · rintro ⟨h1, _⟩
+      have : (0 : ℝ) < (1 - (3e-15 : ℝ)) ^ 2 := by norm_num
+      linarith
   have hlo : (0 : ℝ) ≤ 1 - 3e-15 := by norm_num
   have hhi : (0 : ℝ) ≤ 1 + 7e-16 := by norm_num
   constructor
@@ -352,9 +352,9 @@ theorem GW170817Interval_sqrt_iff {r : ℝ} (hr : 0 ≤ r) :
 
 /-- A squared speed above one is allowed only up to `(1 + 7×10⁻¹⁶)²`: the
     upper side of the interval is the one that bounds a faster tensor mode. -/
-theorem GW170817Interval_upper {r : ℝ} (hr : 0 ≤ r)
+theorem GW170817Interval_upper {r : ℝ}
     (h : GW170817Interval (Real.sqrt r - 1)) : r - 1 ≤ 1.5e-15 := by
-  have h2 := ((GW170817Interval_sqrt_iff hr).mp h).2
+  have h2 := (GW170817Interval_sqrt_iff.mp h).2
   nlinarith
 
 
