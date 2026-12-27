@@ -26,7 +26,10 @@
   "SKEFTHawking.MarkovSemigroups.TensorGibbs.covariance_decay",
   "SKEFTHawking.ClassicalIsing.ising_spin_covariance_decay",
   "SKEFTHawking.LatticeGauge.specialUnitary_strongCoupling_decay_uniform",
-  "SKEFTHawking.LatticeGauge.compactGroup_strongCoupling_decay_uniform"
+  "SKEFTHawking.LatticeGauge.compactGroup_strongCoupling_decay_uniform",
+  "SKEFTHawking.MarkovSemigroups.TensorGibbs.conditioning_decay",
+  "SKEFTHawking.ClassicalIsing.ising_conditioning_decay",
+  "SKEFTHawking.MarkovSemigroups.TensorGibbs.conditioning_decay_of_far"
  ],
  "modules": [
   {
@@ -286,7 +289,8 @@
   "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean",
   "lean/SKEFTHawking/LatticeGauge/UnitaryStrongCouplingDecay.lean",
   "lean/SKEFTHawking/ClassicalIsingDecay.lean",
-  "lean/SKEFTHawking/LatticeGauge/CompactGroupStrongCouplingDecay.lean"
+  "lean/SKEFTHawking/LatticeGauge/CompactGroupStrongCouplingDecay.lean",
+  "lean/SKEFTHawking/MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean"
  ],
  "port_modifications": "Described per kind of edit in README.md, section \"The port\". Every ported file differs from upstream."
 }

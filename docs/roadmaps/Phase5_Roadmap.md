@@ -830,7 +830,7 @@ Adopt Wetterich's hypercubic lattice formulation where SO(4,ℂ) acts directly o
 - [x] No downstream claim changes needed (the claim "all EFT orders" is now true).
 
 **BR-1: `wkb/backreaction.py:716-751` — Cooling model mislabeled — FIXED (2026-03-31)**
-- [x] Fix: renamed to `rational_cooling_model`, docstring corrected, backwards-compat alias kept.
+- [x] Fix: `cooling_model` returns the solution of the evolution for either density exponent of κ (`AcousticCoolingLaw.lean`).
 - [ ] Downstream: Paper 4 §5 cooling discussion should reference correct function name
 
 **E-1: `experimental/predictions.py:578` — Kappa-scaling contradiction — FIXED (2026-03-31)**
@@ -893,7 +893,7 @@ Adopt Wetterich's hypercubic lattice formulation where SO(4,ℂ) acts directly o
 - [x] `second_order/wkb_analysis.py:84-86` — documented with SI cross-reference (2026-03-31)
 
 **Constants hardcoded (violates Invariant 2):**
-- [ ] `wkb/backreaction.py:99-155` — SI platform params hardcoded, bypass EXPERIMENTS/transonic chain
+- [x] `wkb/backreaction.py` — the condensate state (density, sound speed, healing length, chemical potential) comes from `EXPERIMENTS`. κ, atom number and lifetime stay as inputs
 - [ ] `second_order/wkb_analysis.py:519-581` — D/gamma_dim presets hardcoded
 - [x] `second_order/coefficients.py:525-527` — now uses `constants.HBAR` (2026-03-31)
 - [x] `adw/wen_model.py:147` — RG multipliers documented as schematic, not from Roy-Juricic-Herbut (2026-03-31)
@@ -1051,7 +1051,7 @@ Quality standard: every formula through the Lean + Aristotle pipeline. No docume
 
 - [x] `wkb/spectrum.py` — `planck_occupation` moved to formulas.py (array+scalar), spectrum.py delegates (2026-03-31)
 - [x] `second_order/coefficients.py` — `planck_spectrum` delegates to formulas.planck_occupation (2026-03-31)
-- [ ] `wkb/backreaction.py:99-155` — SI platform params discrepancy (10x in κ) identified, deep research task filed for Steinhauer parameter reconciliation
+- [ ] `wkb/backreaction.py` — Steinhauer κ is still an input: 290 s⁻¹ from the measured T_H, against 4.8 s⁻¹ from the transonic solver
 
 ---
 
@@ -1278,7 +1278,7 @@ This proves the metric **necessarily orders before the tetrad** whenever u_g > 0
 - [x] Paper 1 Table 1: updated c_s, ξ, κ, T_H, δ_diss for all 3 platforms + caption + a_s text + Berti citation (2026-04-03)
 - [x] `src/wkb/spectrum.py`: Invariant 2 fix — now derives D, gamma_dim from transonic solver, no hardcoded values (2026-04-03)
 - [x] `src/second_order/wkb_analysis.py`: same Invariant 2 fix — derives from solver (2026-04-03)
-- [ ] `src/wkb/backreaction.py`: resolve PROVENANCE WARNING (SI platform params still hardcoded — 9B-3 item)
+- [x] `src/wkb/backreaction.py`: PROVENANCE WARNING resolved; the condensate state comes from `EXPERIMENTS`
 - [x] README.md: Steinhauer row updated in main physics table (2026-04-03)
 - [x] `papers/experimental_predictions/prediction_tables.tex`: full update — params, spectral table, narrative, rankings, kappa-scaling regime (2026-04-03)
 - [x] Notebooks Phase1-3: confirmed execute cleanly with updated values, no stale narrative (2026-04-03)

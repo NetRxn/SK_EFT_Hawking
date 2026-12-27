@@ -625,6 +625,7 @@ import SKEFTHawking.Z16AnomalyComputation
 import SKEFTHawking.GenerationConstraint
 import SKEFTHawking.HiddenSectorClassification
 import SKEFTHawking.HiddenSectorMixedCharge
+import SKEFTHawking.MixedChargeAnomalyIndex
 import SKEFTHawking.CosmologicalConstant
 import SKEFTHawking.QuasiOneDReduction
 import SKEFTHawking.DrinfeldCenterBridge
@@ -1799,13 +1800,24 @@ import SKEFTHawking.MicroscopicCoefficientMatch
 import SKEFTHawking.EinsteinCartanExtension
 import SKEFTHawking.FLRWDynamics
 import SKEFTHawking.DeSitterVacuumScale
+import SKEFTHawking.DeSitterHorizonEntropy
+import SKEFTHawking.AlcockPaczynskiBound
+import SKEFTHawking.ADWEffectivePotential
 import SKEFTHawking.GravitationalWaves
+import SKEFTHawking.InducedPhotonSpeed
+import SKEFTHawking.PropagationCone
+import SKEFTHawking.InducedTensorSpeed
+import SKEFTHawking.RegulatorExtremal
+import SKEFTHawking.RegulatorShape
+import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
 import SKEFTHawking.HorizonWittBoundary
 import SKEFTHawking.BHThermodynamicsFourLaws
+import SKEFTHawking.AcousticCoolingLaw
+import SKEFTHawking.EvaporationTurnoverNoGo
 import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor
@@ -4235,6 +4247,7 @@ import SKEFTHawking.QuantumNetwork.FiniteAdaptiveMapPerturbation
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveMixtureSurvival
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveReadoutDiscrimination
 import SKEFTHawking.QuantumNetwork.FiniteAdaptiveReadoutRobustness
+import SKEFTHawking.QuantumNetwork.FiniteFamilyReadout
 import SKEFTHawking.QuantumNetwork.FiniteQutritPhysicalMemory
 import SKEFTHawking.QuantumNetwork.FiniteQutritInvariantCarrier
 import SKEFTHawking.QuantumNetwork.FiniteQutritInvariantReconstruction
@@ -4276,6 +4289,9 @@ import SKEFTHawking.FiniteDephasingPhase
 import SKEFTHawking.FiniteDephasingPhaseLindblad
 import SKEFTHawking.FiniteDiagonalSectors
 import SKEFTHawking.FiniteQubitPauliPhase
+import SKEFTHawking.FiniteMemoryLift
+import SKEFTHawking.FiniteRetainedReadout
+import SKEFTHawking.FiniteQubitPauliReadout
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -5646,7 +5662,12 @@ import SKEFTHawking.MagnetizedLayer
 import SKEFTHawking.LatticeGauge.UnitaryStrongCouplingDecay
 import SKEFTHawking.ClassicalIsingDecay
 import SKEFTHawking.LatticeGauge.CompactGroupStrongCouplingDecay
+import SKEFTHawking.MarkovSemigroups.NearestNeighbor.ConditioningDecay
 import SKEFTHawking.SupertranslationBound
+import SKEFTHawking.EvenUnimodularRanks
+import SKEFTHawking.A1ExtLowDegrees
+import SKEFTHawking.A1PeriodicResolution
+import SKEFTHawking.A1ExtAllDegrees
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization
