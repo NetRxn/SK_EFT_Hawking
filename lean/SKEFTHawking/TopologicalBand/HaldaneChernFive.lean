@@ -4,7 +4,7 @@ import SKEFTHawking.TopologicalBand.HaldaneMeshCertificate
 # The continuum Haldane Chern number at mass five
 
 Mass `5` lies inside the topological window `|m| < 3√3 ≈ 5.196`, close to its edge, so the gap is
-small and the certificate needs an `18 × 18` mesh. The continuum Chern number is `-1`, although
+small and the certificate uses an `18 × 18` mesh. The continuum Chern number is `-1`, although
 the `4 × 4` lattice value at the same mass is `0`.
 The integer tables below were generated outside Lean and are checked here in the kernel.
 -/

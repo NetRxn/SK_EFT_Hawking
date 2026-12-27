@@ -12,8 +12,8 @@ fields on the finite torus `ZMod N₁ × ZMod N₂`, built on the `PrincipalBran
 
 Everything here is a **finite** algebraic identity over a periodic grid. No Hamiltonian,
 eigenvector, band gap, continuum limit, or Berry curvature is used. In particular the `latticeChern`
-integer is **not** claimed equal to any continuum first Chern class (that comparison is a separate
-deferred analytic program). The two headline results are:
+integer is **not** claimed here to equal a continuum Chern number; `HaldaneContinuumChern` proves
+that equality for certified meshes of the Haldane model. The two headline results are:
 
 * `sum_plaquetteArg_eq_two_pi_mul_latticeChern` — exact integrality:
   `∑ₖ plaquetteArg = 2π · latticeChern`, with `latticeChern : ℤ` unconditional.

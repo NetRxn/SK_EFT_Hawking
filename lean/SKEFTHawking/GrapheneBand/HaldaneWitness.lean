@@ -100,17 +100,14 @@ sector calculus is precisely that it never has to decide such a question.
 
 ## Grid choice
 
-`N = 4`. The constraint is **admissibility, and it is arithmetic in `N`:** whenever `3 ∣ N` the grid
-samples the Dirac points `K = (2π/3, 4π/3)` and `K′`, where the `d`-vector is purely `±d₃`. At the
-Dirac point carrying the *negative* mass the vector sits on the south pole, so `‖d‖ + d₃ = 0`, the
-`lbVec` gauge is singular (`lbVec ![0,0,−c] = ![0,0]` for `c > 0`), and an overlap vanishes — the
-frame is not admissible at all. This kills `N = 3`, `6`, `12`, `24`, … *(An earlier version of this
-note attributed `N = 3`'s failure to a plaquette landing on the branch cut, and a companion roadmap
-table offered `6 × 6` as a clean alternative. Both were wrong: the cause is Dirac-point sampling,
-and `6 × 6` fails for exactly the same reason. Corrected 2026-07-29.)*
+`N = 4`, where every sampled `d`-vector is integral. The `lbVec` gauge used here restricts the grid:
+whenever `3 ∣ N` the grid samples the Dirac points `K = (2π/3, 4π/3)` and `K′`, where the `d`-vector
+is purely `±d₃`. At the Dirac point carrying the *negative* mass the vector sits on the south pole,
+so `‖d‖ + d₃ = 0` and the raw vector vanishes (`lbVec ![0,0,−c] = ![0,0]` for `c > 0`). That is a
+singularity of this gauge, not of the band: `TopologicalBand.exists_haldaneFrame_one` gives an
+admissible lower-band frame on the `6 × 6` grid at `m = 1`.
 
-`N = 4` is therefore the smallest admissible grid (`N = 5`, `8`, `16`, `32` are also admissible);
-exactly one of its sixteen plaquettes carries a branch correction.
+Exactly one of the sixteen `4 × 4` plaquettes carries a branch correction.
 
 ## Sign convention
 
@@ -134,9 +131,9 @@ not of the particular `lbVec` representative chosen to compute it.
 
 **⚠ Guardrail (inherited from Waves 1–2).** Every statement is about the *stated* Haldane
 tight-binding model on a *stated* finite grid. The `latticeChern` integer is the FHS lattice
-invariant; it is not claimed equal to any continuum first Chern class (that comparison is a separate
-deferred analytic program, per `FHSLatticeGauge`'s scope note). No claim about devices, transport,
-or fabrication.
+invariant; this file does not compare it with the continuum. `TopologicalBand.HaldaneChernComparison`
+does: the `4 × 4` value equals the continuum one at `m = 1` and `m = 6` and differs at `m = 5`. No
+claim about devices, transport, or fabrication.
 
 **Publication target:** bundle **D11**.
 -/

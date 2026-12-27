@@ -9,8 +9,8 @@ separates the trigonometric checks from the arithmetic ones. An `n × n` mesh on
 `2n` phases `kπ/n`, so each sine and cosine is checked once; everything else is a small
 rational inequality per cell or per triangle.
 
-The tables are untrusted input. `HaldaneMeshTables.chern_eq` turns accepted tables into the
-unconditional equality of the continuum invariant with the lattice integer.
+The tables are untrusted input. `HaldaneMeshTables.Accepted.analyticChern_eq` turns accepted tables
+into the equality of the continuum invariant with the lattice integer.
 -/
 
 namespace SKEFTHawking.TopologicalBand
@@ -167,7 +167,7 @@ theorem trigAt_accepts (hn : 0 < n)
   rw [hdiff, HaldaneTrigPair.accepts_add_two_mul]
   exact pair_accepts_mod hn h _
 
-/-- The three finite checks on a table. -/
+/-- The finite checks on a table. -/
 structure Accepted (T : HaldaneMeshTables) (n : ℕ) (m : ℚ) : Prop where
   /-- Every tabulated sine and cosine is within the Taylor tolerance. -/
   trig : ∀ k < 2 * n, (T.pair k).accepts ((k : ℚ) / n) = true

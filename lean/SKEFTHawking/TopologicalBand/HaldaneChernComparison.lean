@@ -9,8 +9,12 @@ and `6`. This file states them as Pauli integrals, equates them with the lattice
 the certifying meshes, and compares them with the `4 × 4` lattice values of `HaldaneWitness`: the
 coarse grid agrees at masses `1` and `6` and disagrees at mass `5`.
 
-The `4 × 4` grid carries no receipt of its own here. Its agreement at masses `1` and `6` follows
-from comparing two proved values, not from admissibility of that grid.
+The `4 × 4` grid has no mesh certificate of its own here. Its agreement at masses `1` and `6` follows
+from comparing two proved values, for the three named frames of `HaldaneWitness`.
+
+The sign `-1` belongs to the repository's convention: links are `arg ⟨u(k)|u(k+μ)⟩`, plaquettes run
+counterclockwise in the chart `(θ₁, θ₂)`, and the band is the lower one. A Berry connection
+`i⟨u|∂u⟩` gives the opposite sign.
 -/
 
 namespace SKEFTHawking.TopologicalBand
@@ -86,7 +90,30 @@ theorem blochLatticeChern_haldane_six (F : BlochLowerBandFrame 10 10)
   rw [haldaneAnalyticChern_six] at h
   exact_mod_cast h.symm
 
-/-! Such frames exist, so the three statements above are not vacuous. -/
+/-! The same results as equalities between the lattice integer and the continuum integral. -/
+
+/-- **Lattice equals continuum at mass one** on the `6 × 6` mesh. -/
+theorem haldane_lattice_eq_continuum_one (F : BlochLowerBandFrame 6 6)
+    (hF : F.dField = haldaneTorusField 6 1) :
+    (blochLatticeChern F.toAdmissibleBandFrame : ℝ) = haldanePauliChern 1 := by
+  rw [blochLatticeChern_haldane_one F hF, haldanePauliChern_one]
+  norm_num
+
+/-- **Lattice equals continuum at mass five** on the `18 × 18` mesh. -/
+theorem haldane_lattice_eq_continuum_five (F : BlochLowerBandFrame 18 18)
+    (hF : F.dField = haldaneTorusField 18 5) :
+    (blochLatticeChern F.toAdmissibleBandFrame : ℝ) = haldanePauliChern 5 := by
+  rw [blochLatticeChern_haldane_five F hF, haldanePauliChern_five]
+  norm_num
+
+/-- **Lattice equals continuum at mass six** on the `10 × 10` mesh. -/
+theorem haldane_lattice_eq_continuum_six (F : BlochLowerBandFrame 10 10)
+    (hF : F.dField = haldaneTorusField 10 6) :
+    (blochLatticeChern F.toAdmissibleBandFrame : ℝ) = haldanePauliChern 6 := by
+  rw [blochLatticeChern_haldane_six F hF, haldanePauliChern_six]
+  norm_num
+
+/-! Such frames exist, so the statements above are not vacuous. -/
 
 theorem exists_haldaneFrame_one :
     ∃ F : BlochLowerBandFrame 6 6, F.dField = haldaneTorusField 6 1 :=
@@ -102,7 +129,8 @@ theorem exists_haldaneFrame_six :
 
 /-! ## The `4 × 4` grid -/
 
-/-- The `4 × 4` field of `HaldaneWitness` samples the same chart field. -/
+/-- The `4 × 4` field of `HaldaneWitness` samples the chart field whose Pauli integral is taken
+above, so the comparisons below concern one model. -/
 theorem haldaneD44_eq_haldaneTorusField (m : ℚ) : haldaneD44 m = haldaneTorusField 4 m := by
   funext k
   unfold haldaneD44 haldaneTorusField
@@ -123,9 +151,14 @@ theorem haldane_four_grid_eq_continuum_six :
   norm_num
 
 /-- **A coarse grid gives the wrong invariant.** At mass five the lower band is gapped on the
-whole chart, yet the `4 × 4` lattice value differs from the continuum Chern number. -/
+whole chart and the `4 × 4` frame samples it, yet its lattice value differs from the continuum Chern
+number. -/
 theorem haldane_four_grid_ne_continuum_five :
-    (blochLatticeChern haldaneFrame5.toAdmissibleBandFrame : ℝ) ≠ haldanePauliChern 5 := by
+    (∀ p, haldaneD 1 1 (Real.pi / 2) 5 p ≠ 0) ∧ haldaneFrame5.dField = haldaneTorusField 4 5 ∧
+      (blochLatticeChern haldaneFrame5.toAdmissibleBandFrame : ℝ) ≠ haldanePauliChern 5 := by
+  have hField := haldaneD44_eq_haldaneTorusField 5
+  rw [Rat.cast_ofNat] at hField
+  refine ⟨haldaneD_five_ne_zero, hField, ?_⟩
   rw [haldane_massInversion_not_sufficient_at_N4.2, haldanePauliChern_five]
   norm_num
 
