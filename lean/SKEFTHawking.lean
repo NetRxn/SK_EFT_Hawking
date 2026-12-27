@@ -1804,6 +1804,11 @@ import SKEFTHawking.AlcockPaczynskiBound
 import SKEFTHawking.ADWEffectivePotential
 import SKEFTHawking.GravitationalWaves
 import SKEFTHawking.InducedPhotonSpeed
+import SKEFTHawking.PropagationCone
+import SKEFTHawking.InducedTensorSpeed
+import SKEFTHawking.RegulatorExtremal
+import SKEFTHawking.RegulatorShape
+import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
