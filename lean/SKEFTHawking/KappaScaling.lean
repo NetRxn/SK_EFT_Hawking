@@ -25,6 +25,10 @@ discriminant. At the crossover κ_cross = 6(γ₁+γ₂)/(πξ²), the two
 corrections are equal in magnitude. Below κ_cross dissipation dominates;
 above κ_cross dispersion dominates.
 
+The dissipative scaling follows from the EFT transport terms. The quadratic
+dispersive law is an adopted model (see `dispersiveCorrection`), so the exponent
+2, the crossover and the ordering around it are predictions of that model.
+
 ## Physical Significance
 
 The κ-scaling test is the most accessible experimental test of the SK-EFT
@@ -32,10 +36,10 @@ framework because:
 
 1. It requires only varying the flow velocity (potential step height),
    not changing the BEC atomic species or interaction strength.
-2. The prediction (quadratic vs linear) is a qualitative signature,
-   not just a quantitative correction factor.
-3. The crossover κ_cross is a sharp prediction that can be compared
-   against measurement.
+2. Within the adopted model the two terms differ in exponent (quadratic vs
+   linear), not just in a quantitative correction factor.
+3. The model fixes the crossover κ_cross, which can be compared against
+   measurement.
 
 ## References
 
@@ -96,8 +100,11 @@ The EFT corrections as explicit functions of κ at fixed material parameters.
 
     * The **D² power is not derived**. Coutant–Weinfurtner (PRD 97, 025005, 2018)
       solve one tanh-type profile in the KdV model. Their Eq. (39) gives
-      T_eff = (κ/2π)·tanh(πq_r), and Eq. (40) and the conclusion give deviations
-      from κ/2π in the smooth limit that are exponentially small, not polynomial.
+      T_eff = (κ/2π)·tanh(πq_r), where T_eff is the low-frequency limit of ω|β|²,
+      greybody factors are neglected, and q_r is the profile length times
+      √|c_r − v_r| in their units, large for a smooth profile. Eq. (40) and the
+      conclusion give deviations from κ/2π in the smooth limit that are
+      exponentially small, not polynomial.
       That result supports the robustness of T_H, not a leading D² term.
     * The **coefficient is not derived anywhere, and no universal value exists.**
       A near-horizon Hamilton–Jacobi computation shows why: with
@@ -107,11 +114,13 @@ The EFT corrections as explicit functions of κ at fixed material parameters.
       term cᵖ₁ = 1/κ gives T_H = κ/2π exactly; the first dispersive term is
       −4β cᵖ₄ ω³, cubic in ω (a non-thermal distortion, not a temperature
       rescaling) with magnitude set by cᵖ₄ — a fourth-order datum of the velocity
-      profile. Coutant–Parentani (PRD 90, 121501(R), 2014) prove the same by full
-      mode calculation: β_ω = e^{−πω/κ}α_ω exactly for a locally linear profile,
-      with a correction appearing only from the profile's non-linear part. Del
+      profile. Coutant–Parentani (PRD 90, 121501(R), 2014) agree within a
+      weak-dispersion momentum-space WKB approximation that neglects left-moving
+      modes: β_ω = e^{−πω/κ}α_ω for a locally linear profile, with a correction
+      appearing only from the profile's non-linear part. Del
       Porro–Liberati–Schneider (arXiv:2406.14603) get (3/8)α² for a specific tanh
-      profile and say the coefficient "depends crucially on the specific geometry".
+      profile, in the different parameter α = Ω/Λ, and say the coefficient
+      "depends crucially on the specific geometry".
     * **Do not attribute π/6 to Corley–Jacobson 1996** (numerical; fitted powers
       whose exponent is itself profile-dependent — p ≈ 3, 2, 1 across profiles;
       no D² law, no π/6) **or to Finazzi–Parentani 2012** (their D = κL/Λ is a
@@ -266,9 +275,8 @@ of the transport coefficients — they are the statements `src/core/formulas.py`
 
     ⚠️ This theorem was previously headed "(Corley–Jacobson 1996;
     Coutant–Parentani 2014)". That attribution is withdrawn: neither paper
-    contains a `D²` law or the constant π/6, and π/6 is a DECLARED PROJECT
-    NORMALIZATION of an O(1) profile-dependent coefficient — see
-    `dispersiveCorrection` for the standing and the sources that do apply.
+    contains a `D²` law or the constant π/6. Power and coefficient are both an
+    ADOPTED MODEL — see `dispersiveCorrection` for the standing.
 
     Companion of `kappa_scaling_dispersive_quadratic`, which fixes the same
     correction's κ-dependence at fixed material parameters. -/

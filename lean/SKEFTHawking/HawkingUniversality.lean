@@ -13,7 +13,7 @@ For any UV modification of the phonon dispersion relation satisfying:
 the effective temperature extracted from the asymptotic occupation number
 satisfies:
 
-  T_eff = T_H (1 + O(T_H/Λ)²)
+  T_eff = T_H (1 + O(T_H/Λ)²)   (the adopted form of the correction)
 
 The ROBUSTNESS of T_H against high-frequency dispersion — the leading term —
 is the Corley-Jacobson (1996) / Coutant-Parentani (PRD 90, 121501(R), 2014)
@@ -35,8 +35,8 @@ not the same quantity and F-P results may not be transported across.
 The trans-Planckian problem: Hawking quanta at late times originated from
 exponentially blue-shifted modes near the horizon, with frequencies far
 above the EFT cutoff Λ ~ 1/ξ. The universality theorem shows that despite
-this, the Hawking temperature depends only on the surface gravity κ, with
-corrections suppressed by powers of (T_H/Λ)².
+this, the Hawking temperature depends at leading order only on the surface
+gravity κ. In the adopted model the correction is of order (T_H/Λ)².
 
 This is precisely the statement we need for the paper: the dissipative
 correction δ_diss must similarly be computable within the EFT without
@@ -223,7 +223,7 @@ noncomputable def effectiveTemp (omega : ℝ) (_kappa : ℝ) (bogo : BogoliubovC
 ## The Universality Theorem
 
 This is the main result: the Hawking temperature is universal at leading
-order, with corrections suppressed by (T_H/Λ)².
+order, with the adopted dispersive correction of order (T_H/Λ)².
 -/
 
 /-- **Standard Hawking Result (Unruh 1981).**

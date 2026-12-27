@@ -158,7 +158,8 @@ theorem snr_sqrt_scaling (n_probe n_shots : ℝ) (G : ℝ)
 /--
 The dispersive correction to the effective surface gravity:
 κ_eff = κ(1 - c₁D²) where D = ξκ/c_s is the smoothness parameter
-and c₁ > 0 is a profile-dependent O(1) coefficient.
+and c₁ > 0 is the coefficient. The quadratic form is an adopted model; see
+`KappaScaling.dispersiveCorrection`.
 -/
 noncomputable def dispersiveCorrection (c1 D : ℝ) : ℝ := 1 - c1 * D ^ 2
 

@@ -66,9 +66,9 @@ those two endpoints, not over the range.
 5. **Bundled tracked hypothesis.** `H_VestigialModeIsGraviton` records
    the Volovik-Phase 5y H1 identification together with a
    constraint that `χ_vest` lies in a sub-window of the natural range
-   compatible with GW170817. The bundle is genuinely non-trivial:
-   it is satisfiable at `χ_vest = 1` and each conjunct has an explicit
-   falsifier.
+   compatible with GW170817. It is equivalent to the GW170817 cap
+   alone (`H_VestigialModeIsGraviton_iff_ligoSatisfied`), holds at
+   `χ_vest = 1` and fails at explicit values.
 7. **`c`-independence, proved.** `c_GW_relative_deviation_eq` shows
    `(c_GW χ c − c)/c = c_GW_deviation χ` for every `c ≠ 0`, tying the
    `c`-free deviation formula back to `c_GW` itself.
@@ -517,7 +517,7 @@ theorem H_VestigialModeIsGraviton_fails_at_zero :
   intro ⟨h1, _, _⟩
   exact lt_irrefl 0 h1
 
-/-- **Falsifier D — load-bearing for P3'.** χ_vest = 1/4 satisfies P1
+/-- **Falsifier D — P3' is not implied by P1.** χ_vest = 1/4 satisfies P1
     (positivity) but fails P3': `Δc/c = √(1/4) − 1 = −1/2`, so
     `|Δ| = 1/2`, violating `< 1/2`. This witnesses that P3' is not
     implied by P1 — a 1/4 susceptibility passes positivity but not
@@ -680,8 +680,9 @@ GravitationalWaves module (Phase 6a Wave 2).
     dispersion correction below tolGW170817 at GW170817 ω=100 Hz
 
   Zero sorry. Tracked hypothesis: H_VestigialModeIsGraviton
-  (= positivity ∧ LigoSatisfied ∧ sub-half-deviation), satisfiable at
-  χ_vest = 1, with a falsifier per conjunct.
+  (= positivity ∧ LigoSatisfied ∧ sub-half-deviation, equivalent to
+  LigoSatisfied alone), satisfiable at χ_vest = 1 and false at explicit
+  values.
 
   What GW170817 settles, stated precisely: the natural-range ENDPOINTS
   are excluded (`natural_endpoints_violate_ligo_window`, and for every
