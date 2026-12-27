@@ -5,6 +5,7 @@ import SKEFTHawking.ClassicalFlowForcedLocalized
 import SKEFTHawking.ClassicalFlowForcedCompact
 import SKEFTHawking.SmoothCylinderExtent
 import SKEFTHawking.ADW.FiniteGrassmannDiracBerezin
+import SKEFTHawking.ADW.FiniteGrassmannLinkSymmetry
 import SKEFTHawking.ADW.SimplicialSelection
 import SKEFTHawking.ADW.SimplicialResponse
 import SKEFTHawking.ADW.SimplicialSource
@@ -739,7 +740,6 @@ import SKEFTHawking.A1Ext
 import SKEFTHawking.A1ExtSubstantive
 import SKEFTHawking.A1Exactness
 import SKEFTHawking.A1ModuleCat
-import SKEFTHawking.A1ExtFiveDerived
 import SKEFTHawking.ArfInvariant
 import SKEFTHawking.GMArfVanishing
 import SKEFTHawking.EvenLatticeForm
@@ -1818,6 +1818,7 @@ import SKEFTHawking.HorizonWittBoundary
 import SKEFTHawking.BHThermodynamicsFourLaws
 import SKEFTHawking.AcousticCoolingLaw
 import SKEFTHawking.EvaporationTurnoverNoGo
+import SKEFTHawking.EvaporationCutoffTerm
 import SKEFTHawking.EnergyConditions
 import SKEFTHawking.Curvature
 import SKEFTHawking.EinsteinTensor
@@ -3670,6 +3671,9 @@ import SKEFTHawking.FKLW.CliffordCCZSU8LiteralHeadline
 -- Phase 6y Track S.6 (2026-05-28): canonical-named generic SU(d) bundled-strict headline
 -- `solovayKitaev_dawson_nielsen_quantitative_generic_sud_strict_constructive_tight`.
 import SKEFTHawking.FKLW.GenericSUdQuantitative
+-- Length of the compiled Fibonacci braid word: the generic SU(d) headline at d = 2 over the free
+-- group on the two braid generators.
+import SKEFTHawking.FKLW.FibonacciBraidWordLength
 -- Phase 6y Track S (Session 52, 2026-05-27): UNCONDITIONAL `expIsud` at SU(d≥2).
 -- Composes Session 42's `expIsud_of_det_predicate` with Session 49's substantive
 -- `expIsud_det_eq_one_predicate_holds` — removes the det-hypothesis from
@@ -4285,6 +4289,13 @@ import SKEFTHawking.FiniteQubitPauliPhase
 import SKEFTHawking.FiniteMemoryLift
 import SKEFTHawking.FiniteRetainedReadout
 import SKEFTHawking.FiniteQubitPauliReadout
+import SKEFTHawking.FiniteKMSReversal
+import SKEFTHawking.FiniteStrategyReflection
+import SKEFTHawking.FiniteStrategyPolicy
+import SKEFTHawking.FiniteStrategySchedule
+import SKEFTHawking.FiniteQubitPauliStrategy
+import SKEFTHawking.FiniteKMSCompression
+import SKEFTHawking.FiniteQubitPauliCompression
 import SKEFTHawking.FiniteGibbsDephasing
 import SKEFTHawking.FiniteGibbsDephasingConvergence
 import SKEFTHawking.FiniteDiagonalLindblad
@@ -4492,6 +4503,7 @@ import SKEFTHawking.BeliefPropagationForest
 import SKEFTHawking.BeliefPropagationProbability
 import SKEFTHawking.BeliefPropagationPathMarginal
 import SKEFTHawking.BeliefPropagationTriangle
+import SKEFTHawking.BeliefPropagationCycle
 
 -- Phase 6w Wave 6w.3 LDP-controlled classical-simulability headline
 -- (A1a follow-up; review-2026-06-05 D7-EV3 continuous-rate upgrade).
@@ -4504,6 +4516,8 @@ import SKEFTHawking.BeliefPropagationTriangle
 -- the loop-correction rate-function characterization (Tindall-Sels
 -- Science 392, 868 (2026) classical-simulation regime).
 import SKEFTHawking.BPLDPSimulability
+import SKEFTHawking.BeliefPropagationTreeHorizon
+import SKEFTHawking.BeliefPropagationPositiveOscillation
 
 -- Phase 6w Wave 6w.4 substrate (Antão-Sun-Fumega-Lado, PRL 136, 156601
 -- (2026); DOI 10.1103/hhdf-xpwg; arXiv:2506.05230). First-kind Chebyshev
@@ -4564,6 +4578,13 @@ import SKEFTHawking.LindbladCPSemigroup
 import SKEFTHawking.DampedTwoLevel
 import SKEFTHawking.KineticEssentialSelfAdjoint
 import SKEFTHawking.CoulombRelativeBound
+import SKEFTHawking.KatoRellichLowerBound
+import SKEFTHawking.MolecularHamiltonianCore
+import SKEFTHawking.SymmetrySectorSelfAdjoint
+import SKEFTHawking.MolecularElectronSpace
+import SKEFTHawking.KineticSobolevDomain
+import SKEFTHawking.MolecularSobolevDomain
+import SKEFTHawking.MolecularGroundState
 -- Phase 6CB (D11 materials series) — acoustic / phononic band theory
 import SKEFTHawking.AcousticBlochOperator
 import SKEFTHawking.PhononicBandGap
@@ -4600,6 +4621,10 @@ import SKEFTHawking.TopologicalBand.SphereAreaTorusFlux
 import SKEFTHawking.TopologicalBand.HaldaneContinuumField
 import SKEFTHawking.TopologicalBand.SphereHemisphereAreaHomotopy
 import SKEFTHawking.TopologicalBand.HaldaneContinuumChern
+import SKEFTHawking.TopologicalBand.HaldaneMeshCertificate
+import SKEFTHawking.TopologicalBand.HaldaneChernOne
+import SKEFTHawking.TopologicalBand.HaldaneChernFive
+import SKEFTHawking.TopologicalBand.HaldaneChernComparison
 import SKEFTHawking.TopologicalBand.WilsonDiracTrivial
 import SKEFTHawking.TopologicalBand.WilsonDiracPositive
 import SKEFTHawking.TopologicalBand.OccupiedPauliArea
@@ -5636,6 +5661,8 @@ import SKEFTHawking.FaultTolerance.CircuitFaultTripleCertificate
 import SKEFTHawking.FaultTolerance.Malignant
 import SKEFTHawking.FaultTolerance.MalignantUnionBound
 import SKEFTHawking.FaultTolerance.ConcatenatedComposition
+import SKEFTHawking.FaultTolerance.LocalStochastic
+import SKEFTHawking.FaultTolerance.AGP.PublishedRecursion
 import SKEFTHawking.FaultTolerance.StabilizerCode
 import SKEFTHawking.FaultTolerance.SteaneCode
 import SKEFTHawking.FaultTolerance.SteaneGeneratorDistance
