@@ -27,9 +27,10 @@ This module evaluates that function and its expansion to second order in `ω`:
 That the second-order term of the operator trace is this double integral is the Duhamel
 formula, which is an input: no operator semigroup or trace class statement appears here.
 
-`secondOrderResponse` contains no cross term between the potential part and the matrix part. That
-term is `s² (b/ω) tr W` times the mean product of the two oscillations, so the definition describes
-the trace when `tr W = 0` or when the two parts are a quarter period out of phase.
+`secondOrderResponse` contains no cross term between the potential part and the matrix part. In the
+same units that term is `s² (b/ω) formFactor (s ω²) tr W` times the mean product of the two
+oscillations, divided by their common mean square. It vanishes when `tr W = 0` or when the two
+parts are a quarter period out of phase, and the definition describes the trace in those cases.
 -/
 
 namespace SKEFTHawking.MatrixHeatTrace
