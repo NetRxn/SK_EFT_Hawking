@@ -160,6 +160,9 @@ def test_staggered_tori_that_cover_the_cube_are_positive():
     assert rows[8]["tori"] == 1 and rows[8]["values"] == [38016]
     assert rows[16]["tori"] == 7 and rows[16]["values"] == [13510656, 22603776]
     assert all(row["negative_weight"] == 0 and row["skipped"] == 0 for row in rows.values())
+    # One member of the 24-cell row and one of the 32-cell row, on thin rectangular tori.
+    assert n_of(mc.staggered((6, 2, 2, 2))) == 7046332416
+    assert n_of(mc.staggered((8, 2, 2, 2))) == 3982930477056
 
 
 def test_axis_orbits_carry_one_value():

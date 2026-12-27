@@ -239,9 +239,10 @@ Taylor factorial each change it (`81/8`, `−81/4`, `−27/8`).
 The question is whether the weight of every all-linear lattice component is non-negative.
 On a rectangular lattice with even extents that is `N_G ≥ 0`; on a general bipartite
 lattice it is the sign of `(−1)^(n/2) N_G` (§4). Items 1–4 are replayed by the survey
-script and items 5–9 by the matching-contraction script. The answer is no on sheared tori
-`Z⁴/Λ` with `Λ` not inside `2Z⁴`, whose components do not cover the 4-cube (item 9). It is
-open for components that cover the 4-cube, and hence for the rectangular lattices of the
+script and items 5–9 by the matching-contraction script. The answer is no on some
+sheared tori `Z⁴/Λ`: the staggered components of negative weight found there have
+`Λ′ = Λ ∩ A₃` not inside `2Z⁴`, and so do not cover the 4-cube (item 9). It is open for
+components that cover the 4-cube, and hence for the rectangular lattices of the
 declared construction (§8).
 
 1. **The sign of a colouring is constant on Kempe classes (proved).** A Kempe switch
@@ -322,8 +323,8 @@ declared construction (§8).
    covering of the `4 × 4 × 2 × 2` torus, a single 64-site component of this family, has
    `N = 518,763,933,696 ≈ 2.48 × 10⁻⁷ N_Q4⁴` (`--wide`), the smallest value met in the
    family and still positive.
-9. **Sheared tori: components of negative weight exist (`N_G` computed by three methods;
-   the weight follows from §3–§4, which are proved, and has no independent numerical
+9. **Sheared tori: components of negative weight exist (`N_G` of the 24-site example
+   computed by three methods, the tables by the matching basis; the weight follows from §3–§4, which are proved, and has no independent numerical
    control).** Let `Λ` be a sublattice of the even sublattice of `Z⁴` such that the eight
    neighbours `x ± e_μ` of a site are distinct modulo `Λ`. The torus `Z⁴/Λ` is bipartite
    with distinct links, which is all that §3 and §4 use, so the occupancy classes and the
@@ -365,9 +366,11 @@ declared construction (§8).
    spanning 2-factors (`two_factor_loop_sum` of the replay script, in the slow tests), so
    the configuration has weight
    `(3/16)²⁴ · (−297,024) · (3/1024)¹² · 15,526,746 ≈ −6.6 × 10⁻³⁶`. The expansion of
-   `c_V` on a sheared torus therefore has terms of both signs.
+   `c_V` on this sheared torus therefore has terms of both signs.
 
-   *Scope.* None of these components covers the 4-cube. A component on a rectangular
+   *Scope.* None of the components of negative weight covers the 4-cube: their numbers
+   of cells (9, 12, 13 and 15) are not multiples of 8. The only component of the first
+   table that covers it is the cube itself, at 8 cells. A component on a rectangular
    lattice with even extents does (§3), and so does the staggered component on `Z⁴/Λ`
    exactly when `Λ′ ⊂ 2Z⁴`, that is when `Λ′` is a sublattice of `2A₃`; its number of
    cells is then a multiple of 8. Over all such sublattices (`N_G` is constant on orbits
@@ -381,7 +384,10 @@ declared construction (§8).
    | 32 (64) | 31 of 35 | 0 | `457,421,177,856` … `281,823,630,852,096` |
 
    At 32 cells four sublattices, in two orbits, are too wide for the script. The 64-site
-   component of item 8 is one of the 31.
+   component of item 8 is one of the 31. The 32-cell row comes from the command in the
+   header and is not in the test suite; the 16-cell row is in the fast tests and the
+   24-cell row in the slow tests. The fast tests also pin one value of the 24-cell row and
+   one of the 32-cell row, the staggered components of `6 × 2³` and `8 × 2³`.
 
    The negative examples above are therefore not evidence about the declared rectangular
    lattices, and no component that covers the cube has been found with negative weight.
@@ -401,8 +407,8 @@ declared construction (§8).
   staggered tori of the second table in §7 item 9. No proof is known, and item 7 shows
   that one has to use dimension four, while item 9 shows that it has to use the covering
   of the cube and not only bipartiteness and the geometric labelling. The smallest
-  untested member of the staggered family on a rectangular lattice is the 128-site
-  component at `L = 4`. If some component that covers the cube is negative, `c_V > 0`
+  untested member of the staggered family on a rectangular lattice with all extents at
+  least 4 is the 128-site component at `L = 4`. If some component that covers the cube is negative, `c_V > 0`
   cannot follow from signs alone and needs a bound on the mixed configurations. In either
   case `c_V > 0` for even `L ≥ 4` is **not** established; what is proved is that the
   all-linear total and the doubled total are each strictly positive.

@@ -18,7 +18,8 @@ leg merges two matched pairs, or closes a loop worth d. No pairing of two legs o
 parity ever appears.
 
 Arithmetic is exact: coefficients are carried modulo several primes below 2^31 and recombined.
-The primes cover twice the number of proper colourings, which bounds |N_G|.
+The primes cover twice (d!)^(n/2), an upper bound on the number of proper colourings and
+so on |N_G|.
 
 The module also builds the graphs used in the reference note
 docs/references/ADW_Cosmological_Covering_Reference.md: the two-axis family at L = 4, the
@@ -28,7 +29,7 @@ Run it for the checks recorded in the note:
 
     uv run python scripts/research/adw_matching_contraction.py
     uv run python scripts/research/adw_matching_contraction.py --tori 4 5 15
-    uv run python scripts/research/adw_matching_contraction.py --tori 4 16 48 --cube-covers
+    uv run python scripts/research/adw_matching_contraction.py --tori 4 8 32 --cube-covers --by-orbit --max-states 6000000
     uv run python scripts/research/adw_matching_contraction.py --sample 2000 --seed 11
 """
 
@@ -489,7 +490,7 @@ def tori_table(dim, lo, hi, max_states=400_000, cube_covers=False, by_orbit=Fals
             forms = hermite_forms(dim - 1, cells)
         done = set()
         for form in forms:
-            if staggered_torus(dim, form) is None or tuple(map(tuple, form)) in done:
+            if tuple(map(tuple, form)) in done or staggered_torus(dim, form) is None:
                 continue
             orbit = [[list(r) for r in member] for member in axis_orbit(form)] if by_orbit else [form]
             done.update(tuple(map(tuple, member)) for member in orbit)
@@ -540,10 +541,11 @@ def main():
     if args.tori:
         dim, lo, hi = args.tori
         for row in tori_table(dim, lo, hi, max_states=args.max_states, cube_covers=args.cube_covers, by_orbit=args.by_orbit):
+            span = f"N from {row['values'][0]} to {row['values'][-1]}" if row["values"] else "none evaluated"
             print(
                 f"d = {dim}, {row['cells']} cells, {2 * row['cells']} sites: {row['tori']} tori, "
                 f"negative weight {row['negative_weight']}, zero {row['zero']}, "
-                f"N from {row['values'][0]} to {row['values'][-1]}, example {row['example']}, "
+                f"{span}, example {row['example']}, "
                 f"too wide {row['skipped']}",
                 flush=True,
             )
