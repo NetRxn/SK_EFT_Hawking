@@ -210,3 +210,30 @@ def test_lean_slot_operator_guide_routes_to_controller_observers():
     assert any("tests/test_lean_slots.py" in argv and
                "tests/test_lean_version_check.py" in argv for argv in commands)
     assert not any("scripts/slotctl.py" in argv and "build" in argv for argv in commands)
+
+
+def _merge_selection(paths):
+    steps, _ = profiles.plan(paths, merge=True)
+    commands = [argv for _, argv in steps]
+    return commands, {argv[i + 1] for argv in commands if "scripts/validate.py" in argv
+                      for i, value in enumerate(argv) if value == "--check"}
+
+
+def test_generated_paper_counts_run_their_own_check_and_not_the_paper_suites():
+    tracked = sorted(p.relative_to(profiles.ROOT).as_posix()
+                     for p in profiles.ROOT.glob("papers/*/bundle_counts.tex"))
+    assert tracked
+    commands, checks = _merge_selection(tracked)
+    assert checks == {"bundle_counts_fresh"}
+    assert not any("pytest" in argv for argv in commands)
+    assert ["--no-memo"] == [v for argv in commands for v in argv if v == "--no-memo"]
+    # The narrow route is only for the generated numbers.
+    for path in ("papers/D1/paper_draft.tex", "papers/NO_SUCH_BUNDLE/bundle_counts.tex"):
+        _, checks = _merge_selection([*tracked, path])
+        assert {"paper_latex_compiles", "bundle_counts_fresh"} <= checks, path
+
+
+@pytest.mark.parametrize("path", ["lean/SKEFTHawking/Basic.lean", "papers/D1/bundle_metadata.json",
+                                  "scripts/render_bundle_counts.py"])
+def test_everything_that_can_move_a_paper_count_checks_it(path):
+    assert "bundle_counts_fresh" in _merge_selection([path])[1]
