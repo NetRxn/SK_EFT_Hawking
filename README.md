@@ -162,7 +162,8 @@ PYTHON
 
 ## Work with the repository
 
-Contributions are welcome from any toolchain. The [quickstart](docs/onboarding/QUICKSTART.md)
+Corrections and questions are welcome as issues. Outside code can't be merged yet, because its
+terms are not set. The [quickstart](docs/onboarding/QUICKSTART.md)
 sets up Lean alone or the full stack, the [contributor guide](CONTRIBUTING.md) says how to
 choose work and what a proof needs, and the
 [toolchain guide](docs/onboarding/BYO_TOOLCHAIN.md) covers editors and coding agents.

@@ -1,6 +1,6 @@
 # Phase 6AA — Verified Quantum-Network Substrate
 
-**Status:** OPEN (seeded 2026-06-01). Bundle-target: **D6** ("Formally Verified Fault-Tolerant Quantum Computation Substrate"; extends D6 §6 where `WStateQFT`/Wave 6v.6 already lives — the sibling-bundle-vs-extend-D6 question is a Stage-1 call).
+**Status:** COMPLETE (2026-06-01; see "PHASE 6AA DONE" below). Bundle-target: **D6** ("Formally Verified Fault-Tolerant Quantum Computation Substrate"; extends D6 §6 where `WStateQFT`/Wave 6v.6 already lives — the sibling-bundle-vs-extend-D6 question is a Stage-1 call).
 
 **Trigger.** The Kyoto/Hiroshima 2025-09 single-shot projective W-state measurement (cyclic-shift symmetry → QFT on `Z_N`) is already formalized as a `Q(ζ_N)` cyclotomic decomposition in `SKEFTHawking.FaultTolerance.WStateQFT` (Wave 6v.6, D6 §6). Phase 6AA extends that point result to a **protocol-level verified-envelope substrate** for entanglement-based quantum networks: machine-checked bounds on the metrics network operators care about (entanglement-swapping fidelity, distillation yield, end-to-end fidelity under loss + decoherence).
 

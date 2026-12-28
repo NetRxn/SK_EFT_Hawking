@@ -98,6 +98,11 @@ This project was developed with extensive assistance from AI tools. Varying degr
   `lean/SKEFTHawking/LDP/Principle.lean`, at commit `c564c6809e20ce0e993ffd41f1f2b6197a11b1ac`.
   Its "Sources" section lists the adapted declarations and the changes. The licence text is the
   Apache-2.0 copy at `docs/references/lattice-gauge-dobrushin/LICENSE`.
+- **Mathlib** (Apache-2.0) by the Mathlib contributors — `lean/SKEFTHawking/ContMDiffPartitionOfUnity.lean`
+  adapts proofs from `PartitionOfUnity.lean` and `BumpFunction.lean` in `Mathlib/Geometry/Manifold/`,
+  both copyright 2021 Yury Kudryashov, at commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The changes replace smoothness of class `C^∞`
+  by class `C^n`. The licence text is the Apache-2.0 copy at
+  `docs/references/lattice-gauge-dobrushin/LICENSE`.
 - **TQSim** 0.0.2 (Apache-2.0, arXiv:2307.01892), copyright 2022 Constantine Quantum
   Technologies — the braid generator matrices in `lean/SKEFTHawking/FibonacciSextetTrueRep.lean`
   were computed with it by `scripts/extract_sigma_symbolic.py` and converted to exact form, in its

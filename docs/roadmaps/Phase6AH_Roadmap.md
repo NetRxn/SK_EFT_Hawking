@@ -1,6 +1,6 @@
 # Phase 6AH — Operational-layer strengthening & consolidation (public)
 
-**Status:** ACTIVE (opened 2026-06-02). Namespace `SKEFTHawking.QuantumNetwork.*`. Follows the
+**Status:** COMPLETE. Settled wave by wave by `avgGateFidelity_diamondDist_bound` (6AH.1), `diamondDist_pauliKraus_eq` (6AH.2), `diamondDist_composeKraus_le` (6AH.3, two segments; the sum over more follows by iteration and is not stated), `diamondDist_ampDamp_eq` (6AH.4), `avgGateFidelity_diamondDist_two_sided` (6AH.5), `dejmps_diagonal_pairing_distinguishes` (6AH.6) and `ghz3RandomizationAdvantage_eq_zero` (6AH.7, from cited rates). Opened 2026-06-02. Namespace `SKEFTHawking.QuantumNetwork.*`. Follows the
 6AA→6AG QuantumNetwork certification arc. This phase ships high-certainty *additive* channel-distance
 and fidelity substrate and closes the two rigor gaps surfaced by the cross-phase adversarial Stage-13
 sweep. The two deeper analytic frontiers (constructive diamond-SDP optimal witness; fidelity-domain

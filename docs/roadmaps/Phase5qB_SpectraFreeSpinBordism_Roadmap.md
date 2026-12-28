@@ -29,7 +29,13 @@ expedience.*
 
 ---
 
-## ✅ STATUS: GOAL MET — `16 ∣ σ` is UNCONDITIONAL, kernel-pure, and wired (2026-06-08)
+## STATUS: `8 ∣ σ` proved; Rokhlin's `16 ∣ σ` is NOT proved (corrected 2026-12-28)
+
+> `eight_dvd_latticeSig` is unconditional. `sixteen_dvd_latticeSig` assumes `2 ∣ σ/8`, which is exactly what Rokhlin's
+> theorem adds, and the library has no proof of it. The manifold record named below is now `EvenUnimodularFormWithTwoDvd`:
+> it holds a matrix and that assumption, and no manifold. Tracked in
+> [#511](https://github.com/NetRxn/SK_EFT_Hawking/issues/511). The text below is the record as written in June 2026,
+> and its "unconditional" and "complete" statements about 16 are wrong.
 
 **The leg is COMPLETE. `16 ∣ σ(M)` for closed smooth spin 4-manifolds is now a kernel-pure theorem
 (`{propext, Classical.choice, Quot.sound}` only) with NO project-local axiom and NO Rokhlin hypothesis.**

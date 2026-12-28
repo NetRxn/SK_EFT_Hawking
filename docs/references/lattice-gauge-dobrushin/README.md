@@ -11,13 +11,15 @@ Michael R. Douglas; the upstream git history also credits Fred Rajasekaran.
 | `MarkovSemigroups/` otherwise | [`mrdouglasny/markov-semigroups`](https://github.com/mrdouglasny/markov-semigroups/tree/acf649108ea2222f4a8544a2782f448cb502492a) | `acf649108ea2222f4a8544a2782f448cb502492a` |
 | `LatticeGauge/Lattice/Sites.lean`; `AsymLatticeSites` and its instance in `Lattice/CellComplex.lean` | [`mrdouglasny/gaussian-field`](https://github.com/mrdouglasny/gaussian-field/tree/dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33) | `dc2b3b8378b2b7e33eaa8b61d6e943de11ff3f33` |
 
-Six modules are original to this repository: `MarkovSemigroups/Compat.lean`,
+Six modules were written in this repository: `MarkovSemigroups/Compat.lean`,
 `MarkovSemigroups/NearestNeighbor/CovarianceDecay.lean`,
 `MarkovSemigroups/NearestNeighbor/ConditioningDecay.lean`,
 `LatticeGauge/UnitaryStrongCouplingDecay.lean`,
 `LatticeGauge/CompactGroupStrongCouplingDecay.lean` and `ClassicalIsingDecay.lean`. The chain
 lemma `condDist_cylinder_eq_of_agree_on_zero_influence` in `CovarianceDecay.lean` restates
 an argument from upstream `LGT/MassGap/StrongCoupling.lean` for a general specification.
+`UnitaryStrongCouplingDecay.lean` and `CompactGroupStrongCouplingDecay.lean` also adapt proof
+steps and statements from that upstream file.
 
 The [manifest](source-manifest.json) records the upstream path and hash and the ported
 hash of every module. The [Apache 2.0 license](LICENSE) is the `lgt` copy, verbatim.
