@@ -12,7 +12,6 @@
 \newcommand{\Nf}{N_f}
 \newcommand{\Veff}{V_{\mathrm{eff}}}
 
-%% TODO-D6: pins from generated macros, not literals.
 \input{../../docs/counts.tex}
 
 \begin{document}
@@ -36,7 +35,7 @@ the coupling $g$ and the mass $m$ through $m/\sqrt g$ alone, so the massless mod
 critical coupling. A nonzero mean metric is no signal either, because every even state has
 one. Two invariant quantities can still show order, the diagonal part of the traceless metric
 and products of the field on one link.
-%% RESULT SENTENCE
+Neither shows order in our simulations on $4^4$ and $8^4$ sites at small $m/\sqrt g$.
 The critical coupling of the mean-field theory comes from treating the tetrad as a mass
 gap, which this lattice model does not do. The exact statements are proved in Lean~4.
 \end{abstract}
@@ -214,16 +213,36 @@ The mean square of the field approaches its value in Eq.~\eqref{eq:hsq} from bel
 drop the first 200 trajectories. The slowest correlation times of $Q_\mu$ are about 70
 trajectories, so we take all errors from the spread of the replicas.
 
-%% L4 PARAGRAPH
+For $L=4$ and $m/\sqrt g=0.025$ we use a hybrid Monte Carlo program that evaluates the
+determinant in Eq.~\eqref{eq:weight} directly. It needs no rational approximation. There are eight independent chains. Four
+start from a disordered field, two from a strongly anisotropic metric and two from a nearly
+uniform isotropic tetrad. The order put in at the start is gone after ten trajectories. We
+drop the first 100 trajectories of each chain and keep between 1150 and 2500. The errors come
+from the spread of the chains.
 
 Table~\ref{tab:sim} gives the results as ratios to the values for independent Gaussian links
 with the measured $\vev{h^2}$.
 
-%% L4 TABLE
+\begin{table}[t]
+\caption{Mean squares of the diagonal traceless metric, Eq.~\eqref{eq:Q}, and of the
+traceless product on one link, Eq.~\eqref{eq:N}, divided by their values for independent
+Gaussian links. Long-range order would make a ratio grow in proportion to $L^4$. For $L=8$
+the products on one link are taken from the final states of the replicas.}
+\label{tab:sim}
+\input{tables/metric_order.tex}
+\end{table}
 
-%% RESULT SENTENCE
+Neither quantity shows order. At $L=4$ the diagonal part lies $7\%$ above the value for
+independent links, with an error of $1\%$, so tetrads on different links are weakly correlated.
+If long-range order caused this excess, it would be 16 times larger at $L=8$, and the ratio
+would be about $2.2$. The mean over the five couplings is $1.02\pm0.05$. The product on one link agrees with the
+value for independent links at $L=8$ and is half a percent below it at $L=4$.
 
-The checks of the exact statements hold in the same runs. %% CHECKS
+The exact statements hold in the same runs. The ratio $\vev{h^2}/2g$, which
+Eq.~\eqref{eq:hsq} fixes at $1.25$ for $m=0$, is $1.2498\pm0.0002$ at $L=4$ and between $1.247$ and
+$1.250$ at $L=8$. The two sides of Eq.~\eqref{eq:tetradsignal} have the ratio $1.00\pm0.02$ at
+$L=8$. The mean of $e^{-\Delta H}$, where $\Delta H$ is the energy error of a trajectory, must be 1
+and is $0.995\pm0.007$ at $L=4$.
 
 The runs do not exclude a first-order transition that the program could not reach from a
 disordered start, order at larger $m/\sqrt g$, or order in closed loops of $h$.
@@ -304,7 +323,8 @@ depend on the lattice results here.
 In a lattice model whose only term is the composite tetrad, the mean tetrad is zero by a
 local symmetry, and the coupling can be removed by a change of scale. Neither the averaged
 tetrad nor a scan in the coupling at $m=0$ can reveal a transition, and a nonzero mean
-metric is present in every even state. %% RESULT
+metric is present in every even state. The two invariant quantities that we measured show no
+order at small $m/\sqrt g$.
 A scan for a transition needs a model with a second scale and an order
 parameter that vanishes in the symmetric state. The traceless metric is one, and the
 traceless product on one link is another.
@@ -315,7 +335,8 @@ lattices. The others are derived by hand or cited.
 
 \begin{acknowledgments}
 Structural results formalized in Lean~4 (v\leantoolchain) with Mathlib.
-Monte Carlo implementation: \texttt{src/vestigial/} modules.
+The simulations use the programs \texttt{metric\_order.py} ($L=4$) and
+\texttt{hs\_rhmc\_mlx.py} ($L=8$).
 \end{acknowledgments}
 
 \begin{thebibliography}{20}

@@ -175,6 +175,7 @@ Nothing else belongs here.
 | `src/vestigial/lattice_4d.py` | 4D hypercubic lattice model for the ADW fermion-bag Monte Carlo, with the SO(4) ≅ SU(2)_L × SU(2)_R gauge integration done analytically. Provides the site/bond/total action, the tetrad and metric order parameters, and the neighbor/bond indexing. |
 | `src/vestigial/lattice_model.py` | Lattice model for vestigial gravity simulation. |
 | `src/vestigial/mean_field.py` | Mean-field analysis for vestigial gravity. The phase classification is curvature-based, via `adw_curvature_at_origin` from `formulas.py`. |
+| `src/vestigial/metric_order.py` | Invariant order parameters of the lattice model with a composite tetrad, and their measurement. |
 | `src/vestigial/monte_carlo.py` | Monte Carlo sampler for the HS-transformed bosonic tetrad model. Metropolis sweeps; measures the tetrad VEV and the metric magnitude. |
 | `src/vestigial/phase_diagram.py` | Phase diagram for the vestigial gravity model. |
 | `src/vestigial/phase_scan.py` | Coupling scan for the 4D ADW phase diagram. |

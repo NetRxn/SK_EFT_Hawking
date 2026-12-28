@@ -907,3 +907,19 @@ def dark_matter_candidate_rows() -> list[dict]:
     return [{'candidate': name, 'index': f'${index}$' if isinstance(index, int) else index,
              'radiation': f'${extra[key]:.0f}$', 'result': result}
             for key, name, index, result in spec]
+
+
+def metric_order_rows() -> list[dict]:
+    """Invariant order parameters of the composite-tetrad lattice model (paper 6)."""
+    from src.vestigial.metric_order import (LARGE_LATTICE, LARGE_MASS, SMALL_RATIO,
+                                            large_lattice_mean, small_lattice_mean)
+
+    def cell(value: tuple[float, float]) -> str:
+        return rf'${value[0]:.3f}\pm{value[1]:.3f}$'
+
+    def row(size: str, ratio: str, diagonal: tuple, link: tuple) -> dict:
+        return {'size': size, 'ratio': ratio, 'diagonal': cell(diagonal), 'link': cell(link)}
+
+    return [row('4', f'{SMALL_RATIO:.3f}', small_lattice_mean('diagonal'), small_lattice_mean('link')),
+            *(row('8', f'{LARGE_MASS / c.g**0.5:.3f}', c.diagonal, c.link) for c in LARGE_LATTICE),
+            row('8', 'mean', large_lattice_mean('diagonal'), large_lattice_mean('link'))]
