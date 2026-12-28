@@ -111328,7 +111328,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.HorizonFixedLevelCount.abs_log_levelCount_sub_le",
@@ -111346,7 +111346,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.HorizonFixedLevelCount.levelCount_eq_sum",
@@ -111355,7 +111355,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.HorizonFixedLevelCount.log_levelCount_coefficients",
@@ -111373,7 +111373,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.HorizonFixedLevelCount.spinHalf_eigenvalue",
@@ -111382,11 +111382,137 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.HorizonFixedLevelCount.sum_sineS_mul_fusion",
       "module": "SKEFTHawking.HorizonFixedLevelCount",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.angle_reflect",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.cube_div_three_le",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.exp_le_cos_sq",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.le_spinHalfCount",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.le_spinHalfCount_of_terms",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.log_ref",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.log_spinHalfCount_iff",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.mul_one_sub_pow_le",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.sin_sq_angle_ge",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.spinHalfCount_eq",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.spinHalfCount_le",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.spinHalfCount_le_exp",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.sum_one_div_le",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.HorizonLevelGrowth.term_le",
+      "module": "SKEFTHawking.HorizonLevelGrowth",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -222037,7 +222163,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.SU2kSine.sineS_character",
@@ -222100,7 +222226,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.SU2kSine.sineS_verlinde",
@@ -307202,7 +307328,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33226,
+    "theorem_nodes": 33240,
     "unknown_nodes": 49,
     "implies_edges": 73,
     "apex_nodes": 1,
@@ -307213,7 +307339,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 625,
-      "TRUE:PROVED": 32601,
+      "TRUE:PROVED": 32615,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 21,
