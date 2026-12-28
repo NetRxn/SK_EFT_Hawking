@@ -2,15 +2,15 @@
 
 > **Auto-generated** by `scripts/atlas_heatmap.py` from `atlas_view.build_atlas()` — a VIEW over `lean_deps.json` ∪ `HYPOTHESIS_REGISTRY`. Do not hand-edit; regenerate with `uv run python scripts/atlas_heatmap.py --write`.
 
-_Source: 33229 theorem nodes, 46 tracked open assumptions, 72 IMPLIES edges._
+_Source: 33277 theorem nodes, 48 tracked open assumptions, 72 IMPLIES edges._
 
 ## Landscape
 
 | | count |
 |---|---:|
-| ✅ TRUE (proved) | 32604 |
+| ✅ TRUE (proved) | 32652 |
 | ⛔ OBSTRUCTION (no-go) | 625 |
-| ❓ open (tracked assumptions) | 46 |
+| ❓ open (tracked assumptions) | 48 |
 | ★ apex (headline open targets) | 1 |
 
 ## Open frontier by track ("separate areas")
@@ -22,7 +22,7 @@ Each open assumption belongs to a TRACK (`tier`); `gating` is the Σ of how many
 | `discharge_future` | 14 | 11 |  |
 | `external_boundary` | 14 | 24 |  |
 | `headline` | 1 | 0 | 1 |
-| `local` | 5 | 0 |  |
+| `local` | 7 | 0 |  |
 
 ## Apex (headline) targets
 
@@ -46,9 +46,9 @@ Each open assumption belongs to a TRACK (`tier`); `gating` is the Σ of how many
 | 2 | `hyp:modular_invariance_framing` | external_boundary | hard | STATED |
 | 1 | `hyp:H_LatticeEndpoint` | external_boundary | hard | STATED |
 | 1 | `hyp:c_minus_equals_8Nf` | external_boundary | algebraic | STATED |
+| 0 | `hyp:H_BilocalPointlikeLimit` | local | hard | STATED |
 | 0 | `hyp:H_CFZ2_sq_a` | local | hard | STATED |
 | 0 | `hyp:H_CFZ2_sq_e` | local | hard | STATED |
 | 0 | `hyp:H_CasiniHuerta_Bound_Valid` | external_boundary | hard | STATED |
 | 0 | `hyp:H_DESICompatibility` | discharge_future | hard | PLANNED |
-| 0 | `hyp:H_DecouplingBoundDim6` | local | hard | STATED |
 

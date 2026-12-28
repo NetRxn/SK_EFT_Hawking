@@ -1,19 +1,19 @@
 {
-  "canonical_sha256": "e25b08c3f57d94b921fcbb2d71aad87952f9cb339504f77f1cf21fd8b315a7fc",
-  "rows": 59211,
+  "canonical_sha256": "00e032032da052139dc332b1005fa2d8538e54c51d86f7afcc1ab19d2e6ab23a",
+  "rows": 59307,
   "schema": 1,
   "shards": {
     "0": {
-      "rows": 3665,
-      "sha256": "98846f431d8f798baf7699a9705821204c1022ed0aa4339091d82ccaf934b994"
+      "rows": 3666,
+      "sha256": "8c2c1503b74cf1564bf42a482a7aef0d832f7825e56c087153d1f4eb055d8ec9"
     },
     "1": {
-      "rows": 3177,
-      "sha256": "02b8157cc5a19fd1afefd7975407b25b99a4b12102a656ae5eec1d9bca6c1c5a"
+      "rows": 3169,
+      "sha256": "0224f69b3643731a2de4eead6d8c9f334e18acc684d71f93deb1a4079eec548e"
     },
     "2": {
-      "rows": 3442,
-      "sha256": "947b3030f2edc85e4e056ca7c903fea6bfbd7c7162695a3854369ee5254503e3"
+      "rows": 3510,
+      "sha256": "825d68df903d70a3d2bd18ef6eb577af58aad070a0822e1e9358cc93b103fcaa"
     },
     "3": {
       "rows": 3197,
@@ -24,8 +24,8 @@
       "sha256": "25e4f0cd07e9b7cab7e6a7b5b0806c7cf31cc1f7da04f8ddb2117f54528596c8"
     },
     "5": {
-      "rows": 3434,
-      "sha256": "ad5f758f5a0b97bb6f3ca650c1894584f338fd3c8f7201e6f5d470a2c9a2038f"
+      "rows": 3438,
+      "sha256": "4fd732382ec9a954183367dd71a683c0c10e631dafc78bb883c94fd83780e1a1"
     },
     "6": {
       "rows": 3348,
@@ -40,12 +40,12 @@
       "sha256": "2488e50f6ad7f018eb848dcdef0c6bdbbaac0b117c2818302d57998c64508b1b"
     },
     "9": {
-      "rows": 3969,
-      "sha256": "ef1da3c9a627712ad6c3c3d8ae3496f7a26c9cc26472232776a0790bb8194138"
+      "rows": 3999,
+      "sha256": "5f5e6cbb86e9b58fdb7a08b6b0cfb047cfe65d70a6f2b8921f9bb8baba509e9d"
     },
     "a": {
-      "rows": 5108,
-      "sha256": "268a9a25e9e50e77c1002bd0b1081269984dd57339578e90429dc63b15468c47"
+      "rows": 5109,
+      "sha256": "3b3b20d9180f417ad090df26e06f8e9c5eb278eceae45ea69dd104fb708f696c"
     },
     "b": {
       "rows": 3345,
@@ -68,5 +68,5 @@
       "sha256": "2ea441a767246432c68c3df97d8db0d6f272798526e7d4e0be2e210893b6341d"
     }
   },
-  "source_fingerprint": "92a6b4b3b9508474"
+  "source_fingerprint": "5daf4a768d3e00b8"
 }
