@@ -1,10 +1,6 @@
-"""Bridge predicate evaluation: chirality-wall × phase-transition →
-EWBG verdict.
+"""The two conditions evaluated for the Standard Model.
 
-Mirrors the Lean predicates from
-``EWBaryogenesisChiralityWall.lean``. The full SM under the KLRS
-hypothesis is doubly forbidden: SM-no-ν_R fails the chirality-wall
-condition; SM+3ν_R cracks the wall but fails the transition condition.
+Mirrors the predicates in ``EWBaryogenesisChiralityWall.lean``.
 """
 
 from __future__ import annotations
@@ -12,27 +8,32 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from src.core.constants import EWBG_PARAMS
+from src.core.constants import EW_PARAMS, EWBG_PARAMS
 from src.core.formulas import (
-    chirality_wall_blocks_ewbg as _chirality_wall_blocks_ewbg,
+    ew_gauge_cubic,
+    ew_transition_strength,
     ewbg_viable as _ewbg_viable,
+    z16_anomaly_nonzero as _z16_anomaly_nonzero,
+)
+from src.ew_phase_transition.baryogenesis_compatibility import (
+    sphaleron_decoupling_threshold,
 )
 
 
 def wall_intact(z16_anomaly):
-    """Chirality wall is intact iff Z₁₆ anomaly is nonzero (mod 16).
+    """The Z₁₆ class is non-zero, so the discrete Z₄ cannot be gauged.
 
     Lean: ``EWBaryogenesisChiralityWall.WallIntact``.
     """
-    return _chirality_wall_blocks_ewbg(z16_anomaly)
+    return _z16_anomaly_nonzero(z16_anomaly)
 
 
 def wall_cracked(z16_anomaly):
-    """Chirality wall cracks iff Z₁₆ anomaly cancels (mod 16).
+    """The Z₁₆ class is zero.
 
     Lean: ``EWBaryogenesisChiralityWall.WallCracked``.
     """
-    return not _chirality_wall_blocks_ewbg(z16_anomaly)
+    return not _z16_anomaly_nonzero(z16_anomaly)
 
 
 def sm_no_nu_R_z16_anomaly():
@@ -45,7 +46,7 @@ def sm_no_nu_R_z16_anomaly():
 
 
 def sm_with_3nu_R_z16_anomaly():
-    """SM + 3 ν_R Z₁₆ anomaly: 3 × 16 = 48 ≡ 0 (mod 16). Wall cracks.
+    """SM + 3 ν_R Z₁₆ anomaly: 3 × 16 = 48 ≡ 0 (mod 16).
 
     Lean: bridge to ``Z16AnomalyComputation.sm_anomaly_with_nu_R``
     (single-gen) + additivity over generations.
@@ -54,7 +55,7 @@ def sm_with_3nu_R_z16_anomaly():
 
 
 def ewbg_viable(z16_anomaly, E, mu_sq, lam, c_T, threshold=None):
-    """Compound EWBG viability predicate (re-export of formulas.py).
+    """Both conditions hold (re-export of formulas.py).
 
     Lean: ``EWBaryogenesisChiralityWall.EWBGViable``.
     """
@@ -63,58 +64,44 @@ def ewbg_viable(z16_anomaly, E, mu_sq, lam, c_T, threshold=None):
 
 @dataclass(frozen=True)
 class SMEWBGVerdict:
-    """Structured SM EWBG verdict bundling the two failure modes."""
+    """The Standard Model against the two conditions."""
 
-    sm_no_nu_R_wall_intact: bool
-    sm_no_nu_R_ewbg_blocked: bool
-    sm_with_3nu_R_wall_cracks: bool
-    sm_with_3nu_R_ewbg_under_klrs: bool
-    klrs_overshoot_ratio: float
+    z16_cancels_without_nu_R: bool
+    z16_cancels_with_3nu_R: bool
+    lattice_crossover: bool
+    leading_order_strength: float
+    threshold: float
+    endpoint_ratio: float
 
-    def doubly_forbidden(self) -> bool:
-        return self.sm_no_nu_R_ewbg_blocked and (not self.sm_with_3nu_R_ewbg_under_klrs)
+    @property
+    def baryogenesis_possible(self) -> bool:
+        """Whether the transition allows the standard scenario.
+
+        It does not depend on right-handed neutrinos.
+        """
+        return (not self.lattice_crossover
+                and self.leading_order_strength > self.threshold)
 
 
-def sm_ewbg_verdict(
-    sm_full_is_crossover: bool = True,
-    threshold: Optional[float] = None,
-) -> SMEWBGVerdict:
-    """Compute the full SM EWBG verdict under the KLRS hypothesis.
+def sm_ewbg_verdict(threshold: Optional[float] = None) -> SMEWBGVerdict:
+    """Evaluate both conditions for the Standard Model.
 
-    Parameters
-    ----------
-    sm_full_is_crossover : bool, default True
-        Whether the full SM EW transition is crossover (KLRS hypothesis,
-        m_H = 125.20 GeV > KLRS threshold 72.4 GeV).
-    threshold : float, optional
-        Sphaleron-decoupling threshold (default 1.0).
-
-    Returns
-    -------
-    SMEWBGVerdict
-        Structured verdict with both failure modes evaluated.
+    The lattice condition compares the Higgs mass with the endpoint of the
+    first-order line (Csikor, Fodor and Heitger 1999). The leading-order
+    strength uses the measured masses and is not reliable at this Higgs
+    mass. It is given for comparison.
     """
-    a_no_nu = sm_no_nu_R_z16_anomaly()
-    a_with_nu = sm_with_3nu_R_z16_anomaly()
-
-    # SM-no-ν_R: wall intact independently of transition
-    sm_no_nu_R_wall = wall_intact(a_no_nu)
-    sm_no_nu_R_ewbg_ok = (not sm_no_nu_R_wall)  # never True for SM-no-ν_R
-
-    # SM+3ν_R: wall cracks; success then depends on transition order
-    sm_with_3nu_R_wall = wall_cracked(a_with_nu)
-    if sm_full_is_crossover:
-        sm_with_3nu_R_ewbg_ok = False  # crossover blocks regardless of wall
-    else:
-        # First-order at LO with smBenchmarkParams (E = 0.01 > 0):
-        # ewbg viability also depends on strength threshold; treat as True
-        # only at the strict-LO benchmark, NOT under H_KLRS
-        sm_with_3nu_R_ewbg_ok = sm_with_3nu_R_wall
-
+    if threshold is None:
+        threshold = sphaleron_decoupling_threshold()
+    v = EW_PARAMS['V_EW_GEV']
+    cubic = ew_gauge_cubic(EW_PARAMS['M_W_GEV'], EW_PARAMS['M_Z_GEV'], v)
+    lam = EW_PARAMS['M_H_GEV'] ** 2 / (2.0 * v ** 2)
+    endpoint = EWBG_PARAMS['KLRS_M_H_CROSSOVER_THRESHOLD_GEV']
     return SMEWBGVerdict(
-        sm_no_nu_R_wall_intact=sm_no_nu_R_wall,
-        sm_no_nu_R_ewbg_blocked=(not sm_no_nu_R_ewbg_ok),
-        sm_with_3nu_R_wall_cracks=sm_with_3nu_R_wall,
-        sm_with_3nu_R_ewbg_under_klrs=sm_with_3nu_R_ewbg_ok,
-        klrs_overshoot_ratio=EWBG_PARAMS['M_H_OVERSHOOT_RATIO'],
+        z16_cancels_without_nu_R=wall_cracked(sm_no_nu_R_z16_anomaly()),
+        z16_cancels_with_3nu_R=wall_cracked(sm_with_3nu_R_z16_anomaly()),
+        lattice_crossover=EW_PARAMS['M_H_GEV'] > endpoint,
+        leading_order_strength=ew_transition_strength(cubic, lam),
+        threshold=float(threshold),
+        endpoint_ratio=EWBG_PARAMS['M_H_OVERSHOOT_RATIO'],
     )

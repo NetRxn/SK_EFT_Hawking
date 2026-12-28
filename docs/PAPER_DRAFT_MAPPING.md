@@ -199,7 +199,7 @@ Plus: WAVE_EXECUTION_PIPELINE.md content; curated reviewer-driven-correction tra
 Source: Phase 5c VerifiedJackknife material; Phase 5o Wave 4 lean-tensor-categories library + Wave 5 Mathlib upstream cycle (when first PR in review).
 **+Phase 6n D.2 sidebar:** `_phase6n_W1b_lean_only` (lean-tensor-categories cross-bridge: SymTFTAudit substrate is Mathlib-grade in-program build; Phase 5o W5 companion sidebar).
 
-**I3. Verified Stochastic Calculus for Mathlib4 — Stochastic Integral, Quadratic Variation, Itô's Lemma, and Large-Deviation Foundations**
+**I3. Verified Stochastic Calculus for Mathlib4 — Stochastic Integral, Quadratic Variation, Itô's Lemma, and Large-Deviation Foundations** (retired as a paper, #429; no further lifts)
 Source: **Phase 6o W3b D.4 sourceless initial lift** (`_phase6o_W3b_lean_only`; 12 modules: Itô + LDP framework + LDPCompatibleSKEFT typeclass cross-bridge to Phase 6n W2c IsLDPRateFunction + Phase 6n W2a Glorioso-Liu monotonicity); analogous to I2's lean-tensor-categories sourceless pattern. Pipeline Invariant #14 user-auth granted Phase 6n S4 commit `a72ba68`. Bundle scoping document at `temporary/working-docs/phase6n/i3_bundle_scoping.md`.
 
 ### Tier 4 — Experimental letters
