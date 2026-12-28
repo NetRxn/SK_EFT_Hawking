@@ -571,12 +571,13 @@ def fig_hot_horizon_sound() -> go.Figure:
 
     Left: T_out/T_H against T_e/T_H for three values of gamma kappa/c^2. Lines are the leading-order law, markers the
     solution of the wave equation at omega = 0.02 kappa. Right: the bilayer graphene nozzle with l_ee = 100 nm at
-    150 K and l_ee proportional to 1/T_e^2, for T_H = 0.5 K and 2.43 K. The lines are dashed where the waves that take
-    up the noise have k l_ee > 1.
+    150 K and l_ee proportional to 1/T_e^2, for T_H = 0.5 K and 2.4 K. Dashed: viscous damping. Solid: sound mode of
+    kinetic theory. The dots mark k_d l_ee = 1.
     """
     from src.core.constants import HBAR, K_B
     from src.graphene.horizon_noise import (
-        electron_liquid_viscosity, fermi_temperature, outgoing_sound_temperature, scattering_constant)
+        coldest_fluid, electron_liquid_viscosity, fermi_temperature, kinetic_sound_temperature,
+        outgoing_sound_temperature, scattering_constant)
     from src.wkb.damped_spectrum import outgoing_temperature, outgoing_wave
 
     hawking, omega = 1 / (2 * np.pi), 0.02
@@ -593,17 +594,20 @@ def fig_hot_horizon_sound() -> go.Figure:
     speed = 4.4e5
     fermi = fermi_temperature(1e16, speed)
     a = scattering_constant(100e-9, 150.0, fermi, speed)
-    electrons = np.linspace(60, 300, 121)
-    for t_hawking, color, height in ((2.43, colors[2], 27.5), (0.5, colors[1], 12.8)):
+    electrons = np.linspace(20, 300, 57)
+    for t_hawking, color, height in ((2.4, colors[2], 26.5), (0.5, colors[1], 13.0)):
         gradient = 2 * np.pi * K_B * t_hawking / HBAR
         l_ee = a * HBAR * np.sqrt(2) * speed * fermi / (K_B * electrons**2)
-        nu = electron_liquid_viscosity(speed, l_ee)
-        sound = np.array([outgoing_sound_temperature(t, v, gradient, speed) for t, v in zip(electrons, nu)])
-        fluid = np.sqrt(2 * gradient / nu) * l_ee < 1
-        for part, dash in ((fluid, "solid"), (~fluid, "dash")):
-            fig.add_trace(go.Scatter(x=electrons[part], y=sound[part], mode="lines", showlegend=False,
-                                     line=dict(color=color, width=2.5, dash=dash)), row=1, col=2)
-        fig.add_annotation(x=180, y=height, text=f"T<sub>H</sub> = {t_hawking:g} K", showarrow=False,
+        viscous = outgoing_sound_temperature(150.0, electron_liquid_viscosity(speed, 100e-9), gradient, speed)
+        kinetic = [kinetic_sound_temperature(t, length, gradient, speed) for t, length in zip(electrons, l_ee)]
+        edge = coldest_fluid(t_hawking, fermi, a)
+        fig.add_trace(go.Scatter(x=[20, 300], y=[viscous, viscous], mode="lines", showlegend=False,
+                                 line=dict(color=color, width=2, dash="dash")), row=1, col=2)
+        fig.add_trace(go.Scatter(x=electrons, y=kinetic, mode="lines", showlegend=False,
+                                 line=dict(color=color, width=2.5)), row=1, col=2)
+        fig.add_trace(go.Scatter(x=[edge], y=[np.interp(edge, electrons, kinetic)], mode="markers", showlegend=False,
+                                 marker=dict(color=color, size=10)), row=1, col=2)
+        fig.add_annotation(x=80, y=height, text=f"T<sub>H</sub> = {t_hawking:g} K", showarrow=False,
                            font=dict(size=13, color=color), row=1, col=2)
     axis = {k: v for k, v in LAYOUT_TEMPLATE["xaxis"].items() if not k.startswith("zero")}
     fig.update_xaxes(**axis)
@@ -612,7 +616,7 @@ def fig_hot_horizon_sound() -> go.Figure:
                      row=1, col=1)
     fig.update_yaxes(title_text="T<sub>out</sub> / T<sub>H</sub>", type="log", dtick=1, exponentformat="power",
                      range=[-0.15, 2], row=1, col=1)
-    fig.update_xaxes(title_text="electron temperature (K)", range=[60, 300], row=1, col=2)
+    fig.update_xaxes(title_text="electron temperature (K)", range=[20, 300], row=1, col=2)
     fig.update_yaxes(title_text="T<sub>out</sub> (K)", range=[0, 32], row=1, col=2)
     fig.update_layout(font=FONT, plot_bgcolor="white", paper_bgcolor="white", height=380, width=900,
                       margin=dict(l=70, r=20, t=35, b=60),

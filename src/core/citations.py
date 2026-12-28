@@ -6693,6 +6693,23 @@ CITATION_REGISTRY = {
                  'identifier. Title/authors are verified against the cached primary source '
                  'by validate.py --check bibitem_title_primary_source.',
     },
+    'Hartnoll2022': {
+        'authors': 'Hartnoll, S. A., Mackenzie, A. P.',
+        'title': 'Colloquium: Planckian dissipation in metals',
+        'journal': 'Reviews of Modern Physics',
+        'volume': 94,
+        'page': '041002',
+        'year': 2022,
+        'doi': '10.1103/RevModPhys.94.041002',
+        'arxiv': '2107.07802',
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-5w/primary-sources/Hartnoll2022.pdf',
+        'used_in': ['papers/E2/paper_draft.tex'],
+        'provides': ['Section 2: the time hbar/(k_B T) as a possible lower bound for the local equilibration time.'],
+        'notes': 'Journal reference and DOI from INSPIRE. The stored file is arXiv version 3.',
+    },
+
     'Moors2026': {
         'authors': 'Moors, K., Kashuba, O., Schmidt, T. L.',
         'title': 'Voltage characteristics of hydrodynamic Dirac electron nozzles with supersonic flow',

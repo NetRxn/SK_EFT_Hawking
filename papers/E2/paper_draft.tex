@@ -14,7 +14,7 @@
 \date{\today}
 
 \begin{abstract}
-Sound that leaves a sonic horizon in a viscous fluid carries the noise of the fluid. We give its temperature for any damping law. In a hot Fermi liquid it is $\sqrt{aT_HT_F/2}$ with a number $a\approx1$. The temperature of the liquid drops out, because a colder liquid is more viscous. The noise exceeds the Hawking temperature $T_H$ at least fivefold wherever a degenerate liquid is hydrodynamic at the horizon. In a bilayer-graphene nozzle with $T_H=\SI{0.5}{\kelvin}$ the sound leaves at \SI{11}{\kelvin}, and friction stops it within a micrometer.
+Sound that leaves a sonic horizon in a viscous fluid carries the noise of the fluid. We give its temperature for any damping law. The noise hides the Hawking temperature $T_H$ unless the time between collisions is shorter than $0.28\,\hbar/k_BT$ in a fluid with the temperature $T$. In a degenerate electron liquid the noise exceeds $T_H$ about fivefold or more. It has the temperature $\sqrt{aT_HT_F/2}$ with $a\approx1$, independent of $T$. In a bilayer-graphene nozzle with $T_H=\SI{0.5}{\kelvin}$ the sound leaves with about \SI{10}{\kelvin}, and friction damps it within about a micrometer.
 \end{abstract}
 
 \maketitle
@@ -24,9 +24,9 @@ Sound that leaves a sonic horizon in a viscous fluid carries the noise of the fl
 \label{eq:TH}
 T_H=\frac{\hbar\kappa}{2\pi k_B},
 \end{equation}
-where $\kappa$ is the gradient of flow velocity plus sound velocity at the horizon \cite{Unruh1981,Visser1998}. Experiments with Bose--Einstein condensates observe correlated pairs with a spectrum of this kind \cite{Steinhauer2016,deNova2019}. Electrons in clean graphene are a second candidate. Their sound is a thousand times faster than in a condensate, and the gradients are steeper. Geurs \emph{et al.} drove electrons in bilayer graphene through a de~Laval nozzle, found a supersonic flow with a shock, and estimated $T_H\sim\SI{500}{\milli\kelvin}$ \cite{Geurs2025}. An analysis of nozzles in monolayer graphene gives about \SI{1}{\kelvin} and points out that this is a hundredth of the temperature at which the electrons are hydrodynamic \cite{Moors2026}.
+where $\kappa$ is the gradient of flow velocity plus sound velocity at the horizon \cite{Unruh1981,Visser1998}. Experiments with Bose--Einstein condensates observe correlated pairs with a spectrum of this kind \cite{Steinhauer2016,deNova2019}. Electrons in clean graphene are a second candidate. Their sound is almost a billion times faster than in a condensate, and $T_H$ is larger by a similar factor. Geurs \emph{et al.} drove electrons in bilayer graphene through a de~Laval nozzle, found a supersonic flow with a shock, and estimated $T_H\sim\SI{500}{\milli\kelvin}$ \cite{Geurs2025}. An analysis of nozzles in monolayer graphene gives about \SI{1}{\kelvin} and points out that this is a hundredth of the temperature at which the electrons are hydrodynamic \cite{Moors2026}. Cooling lengthens the path between collisions, which limits the size of the nozzle from below and $T_H$ from above \cite{Moors2026}.
 
-This Letter asks what that ratio does to the signal. A fluid with a finite temperature adds noise to the sound that it damps. At zero temperature the damping leaves $T_H$ unchanged to leading order \cite{Adamek2013,RobertsonParentani2015}, but the electrons in the nozzle are at about \SI{150}{\kelvin} \cite{Geurs2025}. For a damping rate proportional to the square of the wave number the hot limit is known \cite{Adamek2013}, and numerical spectra show the additional quanta \cite{RobertsonParentani2015}. We give the temperature of the sound for a general damping law and for all temperatures of the fluid. Then we apply it to electrons, whose viscosity depends on their temperature. The result is a limit that cooling does not remove.
+This Letter asks what that ratio does to the signal. A fluid with a finite temperature adds noise to the sound that it damps. At zero temperature the damping leaves $T_H$ unchanged to leading order \cite{Adamek2013,RobertsonParentani2015}, but the electrons in the nozzle are at about \SI{150}{\kelvin} \cite{Geurs2025}. For a damping rate proportional to the square of the wave number the hot limit is known \cite{Adamek2013}, and numerical spectra keep the Hawking form in a hot environment if the damping sets in at high enough wave numbers \cite{RobertsonParentani2015}. We give the temperature of the sound for a general damping law and for all temperatures of the fluid. For a viscous fluid this leads to a limit that contains only the temperature and the time between collisions. We apply it to electrons in graphene.
 
 \emph{Temperature of the outgoing sound.} Sound with the wave number $k$ is damped in the frame of the fluid with the amplitude rate $\Gamma(k)$. Near the horizon the gradient stretches the wave that will escape, $k\propto e^{-\kappa t}$. Followed back in time its wave number grows without bound. The number of quanta that survive from $k$ to long waves is $e^{-A(k)}$ with
 \begin{equation}
@@ -40,7 +40,7 @@ If $A$ is finite at each $k$ and grows without bound, no sound survives from the
 \end{equation}
 for the temperature $T_{\rm out}$ of the outgoing sound at low frequency. Corrections are of the relative order $\Gamma(\kappa/c)/\kappa$. At a finite frequency $\omega$ the number of quanta $n$ follows from the same integral, $n+\frac12=\frac12\coth(\pi\omega/\kappa)\,T_{\rm out}/T_H$, as long as $\omega\ll\kappa$.
 
-Three consequences follow from $1\le\coth x\le1+1/x$ and $x\coth x\geq 1$. A cold fluid gives $T_{\rm out}=T_H$ for every damping law, because the integral of $A'e^{-A}$ is 1. A warm fluid can only raise the temperature. With the mean $\langle1/k\rangle=\int A'e^{-A}k^{-1}dk$,
+Three consequences follow from $1\le\coth x\le1+1/x$ and $x\coth x\geq 1$. A cold fluid gives $T_{\rm out}=T_H$ for every damping law, because the integral of $A'e^{-A}$ is 1. Within Eq.~\eqref{eq:law} a warm fluid can only raise the temperature. If the mean $\langle1/k\rangle=\int A'e^{-A}k^{-1}dk$ is finite,
 \begin{equation}
 \label{eq:bounds}
 T_f\le T_{\rm out}\le T_H+T_f,\qquad T_f=\frac{\kappa T_e}{\pi c}\Big\langle\frac1k\Big\rangle .
@@ -50,42 +50,52 @@ The temperature $T_f$ is the noise of the fluid. For viscous damping $\Gamma=\nu
 \label{eq:viscous}
 T_f=T_e\sqrt{\frac{\nu\kappa}{2\pi c^2}} .
 \end{equation}
-Figure~\ref{fig:sound}(a) compares Eq.~\eqref{eq:law} with a numerical solution of the wave equation with Ohmic damping and noise. They agree within the stated order. The noise falls only as the square root of the viscosity. In a fluid with $T_e=300\,T_H$ it reaches $T_H$ already at $\nu\kappa/c^2=7\times10^{-5}$.
+Figure~\ref{fig:sound}(a) compares Eq.~\eqref{eq:law} with a numerical solution of the wave equation with Ohmic damping and noise. The numerical values lie lower by a relative amount of 1 to 2.5 times $\gamma\kappa/c^2$, where $\gamma=\nu/2$. The noise falls only as the square root of the viscosity. In a fluid with $T_e=300\,T_H$ it reaches $T_H$ already at $\nu\kappa/c^2=7\times10^{-5}$.
 
 \begin{figure*}[tb]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig1_hot_horizon_sound.png}
-\caption{(a) Temperature of the outgoing sound against the temperature of the fluid, for $\Gamma=\gamma k^2$ and three values of $\gamma\kappa/c^2$. Lines: Eq.~\eqref{eq:law}. Markers: numerical solution of the wave equation at $\omega=0.02\,\kappa$ for the flow $v+c=\frac12c\tanh(2\kappa x/c)$. (b) Outgoing sound in bilayer graphene with $10^{12}$ electrons per cm$^2$ and the scattering length $\ell_{ee}=\SI{100}{\nano\meter}$ at \SI{150}{\kelvin}. The dashed parts lie below the temperature of Eq.~\eqref{eq:window}, where the waves that take up the noise are shorter than $2\pi\ell_{ee}$ and viscosity does not describe their damping.}
+\caption{(a) Temperature of the outgoing sound against the temperature of the fluid, for $\Gamma=\gamma k^2$ and three values of $\gamma\kappa/c^2$. Lines: Eq.~\eqref{eq:law}. Markers: numerical solution of the wave equation at $\omega=0.02\,\kappa$ for the flow $v+c=\frac12c\tanh(2\kappa x/c)$. (b) Outgoing sound in bilayer graphene with $10^{12}$ electrons per cm$^2$ and the scattering length $\ell_{ee}=\SI{100}{\nano\meter}$ at \SI{150}{\kelvin}. Dashed: viscous damping, Eq.~\eqref{eq:law} with Eq.~\eqref{eq:lee}. Solid: Eq.~\eqref{eq:law} with the sound mode of the linear Boltzmann equation. Dots mark the temperature of Eq.~\eqref{eq:window}. Below it the waves that take up the noise are shorter than $2\pi\ell_{ee}$.}
 \label{fig:sound}
 \end{figure*}
+
+\emph{Limit for a viscous fluid.} The waves that take up the noise have the wave number $k_d=\sqrt{2\kappa/\nu}$, where $A=1$. Equation~\eqref{eq:viscous} in terms of $k_d$ is
+\begin{equation}
+\label{eq:kd}
+\frac{T_f}{T_H}=2\sqrt\pi\,\frac{k_BT_e}{\hbar ck_d} .
+\end{equation}
+The viscosity enters only through $k_d$. The Hawking temperature is visible only if one quantum of these waves has a higher energy than the thermal energy. Viscosity describes their damping only if $k_d\ell<1$ with the path $\ell$ between collisions. With the time $\tau=\ell/c$ between collisions both statements combine to
+\begin{equation}
+\label{eq:planck}
+\frac{T_f}{T_H}>2\sqrt\pi\,\frac{k_BT_e\,\tau}\hbar .
+\end{equation}
+A viscous fluid shows $T_H$ only if $\tau$ is shorter than $0.28\,\hbar/k_BT_e$. The time $\hbar/k_BT_e$, up to a number of order 1, is a possible lower bound for local equilibration in any many-body system \cite{Hartnoll2022}. The number in Eq.~\eqref{eq:planck} depends on the choice of 1 as the limit for $k_d\ell$. A condensate avoids Eq.~\eqref{eq:planck}, because its sound does not need collisions.
 
 \emph{Fermi liquid.} The viscosity of a two-dimensional electron liquid is $\nu=v_F\ell_{ee}/4$ with the mean free path $\ell_{ee}$ between electron collisions \cite{Geurs2025}. In a degenerate liquid collisions need thermally excited electrons, so
 \begin{equation}
 \label{eq:lee}
 \ell_{ee}=a\,\frac{\hbar v_FT_F}{k_BT_e^2},
 \end{equation}
-with the Fermi temperature $T_F$ and a number $a$ of order 1 that contains a logarithm of $T_F/T_e$. With $c=v_F/\sqrt2$ for a parabolic band without screening by distant charges \cite{Geurs2025}, Eq.~\eqref{eq:viscous} becomes
+with the Fermi temperature $T_F$ and a number $a$ of order 1 that contains a logarithm of $T_F/T_e$. We follow Ref.~\cite{Geurs2025} and use $c=v_F/\sqrt2$, the sound of a parabolic band without the electric field of the density wave. Equation~\eqref{eq:viscous} becomes
 \begin{equation}
 \label{eq:main}
 T_f=\sqrt{\frac{a\,T_HT_F}2} .
 \end{equation}
-The electron temperature has dropped out. Colder electrons make less noise per quantum of absorption but absorb longer waves, and the two effects cancel.
-
-Equation~\eqref{eq:main} holds while the liquid is a fluid for the waves that take up the noise. Their wave number is $k_d=\sqrt{2\kappa/\nu}$, where $A=1$. The condition $k_d\ell_{ee}<1$ is $8\kappa\ell_{ee}<v_F$, or
+Up to the logarithm in $a$ the electron temperature has dropped out. Colder electrons make less noise per quantum of absorption, but they absorb longer waves, which carry more thermal quanta. The condition $k_d\ell_{ee}<1$ is
 \begin{equation}
 \label{eq:window}
-T_e>\sqrt{16\pi a\,T_HT_F} .
+T_e>\sqrt{16\pi a\,T_HT_F} ,
 \end{equation}
-The liquid is degenerate for $T_e<T_F$. Both conditions together require $T_F>16\pi a\,T_H$, and Eq.~\eqref{eq:main} then gives
+and Eq.~\eqref{eq:planck} gives
 \begin{equation}
 \label{eq:nogo}
-\frac{T_f}{T_H}>a\sqrt{8\pi}\approx5a .
+\frac{T_f}{T_H}>2\sqrt\pi\,a\,\frac{v_F}c\,\frac{T_F}{T_e}=\sqrt{8\pi}\,a\,\frac{T_F}{T_e} .
 \end{equation}
-There is no temperature at which a degenerate electron liquid is hydrodynamic at the horizon and quiet enough to show $T_H$.
+In a degenerate liquid, $T_e<T_F$, this is more than $5a$. A gate close to the sheet raises $c$ and weakens the bound. A horizon needs a flow as fast as the sound. If the electrons cannot drift faster than $v_F$, then $c<v_F$ and at least $3.5a$ remains. Below the temperature of Eq.~\eqref{eq:window} the noise falls on cooling [Fig.~\ref{fig:sound}(b)], but the waves are no longer hydrodynamic.
 
-A neutral Dirac fluid leads to the same conclusion. Its sound velocity is $c=v/\sqrt2$, and a ratio of viscosity to entropy density of $r\hbar/4\pi k_B$ gives $\nu=r\hbar v^2/(4\pi k_BT_e)$ and $T_f=\sqrt{rT_HT_e/2\pi}$. Measurements in monolayer graphene give $r$ up to about 4 \cite{Majumdar2025}, and $r=1$ is the value of strongly coupled theories with a gravity dual \cite{KSS2005}. With $\ell_{ee}$ defined by $\nu=v\ell_{ee}/4$, the condition $k_d\ell_{ee}<1$ is $T_e>16rT_H$. It implies $T_f/T_H>r\sqrt{8/\pi}\approx1.6r$.
+A neutral Dirac fluid has a similar, weaker limit. Its sound velocity is $c=v_D/\sqrt2$ with the velocity $v_D$ of the band. A ratio of viscosity to entropy density of $r\hbar/4\pi k_B$ gives $\nu=r\hbar v_D^2/(4\pi k_BT_e)$ and $T_f=\sqrt{rT_HT_e/2\pi}$. With $\nu=v_D\ell_{ee}/4$ Eq.~\eqref{eq:planck} becomes $T_f/T_H>r\sqrt{8/\pi}\approx1.6r$. The Lorentz factor $\sqrt2$ of the flow at the horizon multiplies $T_f$ by 1.19 and leaves this bound unchanged. Measurements in monolayer graphene give $r$ up to about 4 \cite{Majumdar2025}, and $r=1$ is the value of strongly coupled theories with a gravity dual \cite{KSS2005}.
 
-\emph{Bilayer graphene nozzle.} Table~\ref{tab:nozzle} lists the numbers for the device of Ref.~\cite{Geurs2025}. The electron density is $10^{12}$ per cm$^2$, the sound velocity \SI{440}{\kilo\meter\per\second}, and the Fermi temperature that follows is \SI{421}{\kelvin}. The width of the shock is set by $\ell_{ee}\sim\SI{100}{\nano\meter}$ at an electron temperature of about \SI{150}{\kelvin}. This gives $a=1.1$ and $\nu=\SI{0.016}{\meter\squared\per\second}$. For $T_H=\SI{0.5}{\kelvin}$ the sound leaves at \SI{11}{\kelvin}. We add a hypothetical nozzle with a gradient five times steeper, $\kappa=\SI{2e12}{\per\second}$. There the fluid description fails below \SI{240}{\kelvin}. If the damping rate saturates for $k\ell_{ee}>1$ as $\nu k^2/2(1+k^2\ell_{ee}^2)$, the sound at \SI{150}{\kelvin} leaves with \SI{19}{\kelvin} instead of \SI{24}{\kelvin}, and for the nozzle with \SI{0.5}{\kelvin} the change is from 10.9 to \SI{10.2}{\kelvin}. Figure~\ref{fig:sound}(b) shows both cases.
+\emph{Bilayer graphene nozzle.} Table~\ref{tab:nozzle} lists the numbers for the device of Ref.~\cite{Geurs2025}. The electron density is $10^{12}$ per cm$^2$, the sound velocity \SI{440}{\kilo\meter\per\second}, and the Fermi temperature that follows is \SI{421}{\kelvin}. Reference~\cite{Geurs2025} gives $\ell_{ee}\sim\SI{100}{\nano\meter}$ for the width of the shock and, separately, an electron temperature of about \SI{150}{\kelvin} at high bias. We take both to hold at the horizon, which gives $a=1.1$ and $\nu=\SI{0.016}{\meter\squared\per\second}$. For $T_H=\SI{0.5}{\kelvin}$ the sound leaves with \SI{11}{\kelvin}. We add a hypothetical nozzle with a gradient five times steeper, for which the viscous description fails below \SI{240}{\kelvin}. To test it we solved the linear Boltzmann equation on a circular Fermi surface with one relaxation time and without Landau interactions. The frequency and damping of its sound mode in Eq.~\eqref{eq:law} give the solid lines in Fig.~\ref{fig:sound}(b). At \SI{150}{\kelvin} the sound is colder by \SI{5}{\percent} for the first nozzle and by \SI{15}{\percent} for the second.
 
 \begin{table}[tb]
 \caption{Outgoing sound in a bilayer-graphene nozzle at $T_e=\SI{150}{\kelvin}$. The first column has the Hawking temperature estimated in Ref.~\cite{Geurs2025}, the second a hypothetical steeper nozzle.}
@@ -93,20 +103,20 @@ A neutral Dirac fluid leads to the same conclusion. Its sound velocity is $c=v/\
 \input{tables/table1_nozzle.tex}
 \end{table}
 
-Collisions with impurities and phonons add a second obstacle. They take momentum from the fluid at a rate $\gamma_{mr}$, which damps sound of all wavelengths. From the resistance at high bias Ref.~\cite{Geurs2025} infers a mean free path of about \SI{200}{\nano\meter}, and the simulation of the device uses $700\,c/L$ with $L=\SI{40}{\micro\meter}$. These are rates of 2.2 and $\SI{7.7e12}{\per\second}$. Sound with the frequency $\omega$ that runs against a uniform flow $v$ obeys $(\omega+vk)^2+i\gamma_{mr}(\omega+vk)=c^2k^2$. At $\omega=k_BT_H/\hbar$ and half the speed of sound the amplitude falls by a factor $e$ within 0.09 to \SI{0.30}{\micro\meter} for $T_H=\SI{0.5}{\kelvin}$. The wavelength is \SI{13}{\micro\meter}. At low bias the mean free path is \SI{2}{\micro\meter} and the decay length is \SI{2.4}{\micro\meter}, still a fraction of a wavelength. Sound of this frequency does not propagate in the device. Since $\gamma_{mr}>\kappa$ at high bias, friction also acts within the time in which the horizon forms the sound, which Eq.~\eqref{eq:law} does not describe.
+Collisions with impurities and phonons add a second obstacle. They take momentum from the fluid at a rate $\gamma_{mr}$, which damps sound of all wavelengths. From the resistance at high bias Ref.~\cite{Geurs2025} infers a mean free path $\ell_{mr}\approx\SI{200}{\nano\meter}$, or $v_F/\ell_{mr}=\SI{3.1e12}{\per\second}$. The simulation of the device uses $700\,c/L$ with $L=\SI{40}{\micro\meter}$, which is $\SI{7.7e12}{\per\second}$, and a rate proportional to the density. For this law sound with the frequency $\omega$ that runs against a uniform flow $v$ obeys $(\omega+vk)^2+i\gamma_{mr}\omega=c^2k^2$. At $\omega=k_BT_H/\hbar$, $T_H=\SI{0.5}{\kelvin}$ and half the speed of sound the amplitude falls by a factor $e$ within 0.8 to \SI{1.2}{\micro\meter}. The wavelength is 4 to \SI{7}{\micro\meter}. A constant rate damps more strongly, within 0.1 to \SI{0.2}{\micro\meter}. At low bias $\ell_{mr}$ is \SI{2}{\micro\meter}, and the decay length of 2 to \SI{4}{\micro\meter} is still a fraction of a wavelength. Sound of this frequency does not propagate in the device. Since $\gamma_{mr}>\kappa$ at high bias, friction also acts within the time in which the horizon forms the sound, which Eq.~\eqref{eq:law} does not describe.
 
-\emph{What an experiment can measure.} In a fluid with little friction the noise itself is a signal of the horizon. In a uniform subsonic flow with the Mach number $M$, sound in equilibrium with the electrons leaves against the flow with the temperature $(1-M)T_e$ in the laboratory frame. Behind a horizon it has $T_f$, which is lower than $T_e/10$ under the condition \eqref{eq:window}. The horizon would appear as a drop of the noise, and $T_f\propto\sqrt\kappa$ measures the gradient. Two effects limit this. A nozzle reflects thermal sound that comes from the subsonic side. For constant $c$ and low frequency the reflected share of quanta is $[(1-M)/(1+M)]^2$ with the Mach number far from the horizon, which gives \SI{25}{\kelvin} for $M=0.5$ and \SI{150}{\kelvin}. The coupling of sound to a current or voltage probe also has to be known.
+\emph{What an experiment can measure.} In a fluid with little friction the noise itself is a signal of the horizon. In a uniform subsonic flow with the Mach number $M$, sound in equilibrium with the electrons leaves against the flow with the temperature $(1-M)T_e$ in the laboratory frame. Sound that leaves a horizon has at most $T_H+T_f$, and $T_f$ is about $T_e/10$ or less under the condition \eqref{eq:window}. The horizon would appear as a drop of the noise, and $T_f\propto\sqrt\kappa$ measures the gradient. Two effects limit this. A nozzle reflects thermal sound that comes from the subsonic side. This sound runs with the flow and has the temperature $(1+M)T_e$ in the laboratory frame. For low frequency and constant $c$ the share $[(1-M)/(1+M)]^2$ of its quanta is reflected, with the Mach number $M$ far from the horizon. That adds $(1-M)^2T_e/(1+M)$, or \SI{25}{\kelvin} for $M=0.5$ and $T_e=\SI{150}{\kelvin}$. For $c^2$ proportional to the density, as in bilayer graphene, the addition is \SI{9}{\kelvin}. The coupling of sound to a current or voltage probe also has to be known. Correlations between the two sides of the horizon were proposed to separate the Hawking signal from thermal noise \cite{Moors2026}. They can show that quanta come in pairs. Their strength contains the same factor $\coth(\hbar ck/2k_BT_e)$ \cite{Adamek2013} and follows $T_{\rm out}$, not $T_H$.
 
-The Hawking temperature requires a fluid whose damping weakens on cooling. A condensate has this property. In an electron fluid the condition for $T_f<T_H$ is
+The Hawking temperature requires a fluid whose damping weakens on cooling. A condensate has this property. For given viscosity the condition for $T_f<T_H$ is
 \begin{equation}
 \label{eq:visible}
 T_e<\frac{\hbar c}{k_B}\sqrt{\frac{\kappa}{2\pi\nu}},
 \end{equation}
-which is \SI{7}{\kelvin} for the first column of Table~\ref{tab:nozzle} at the viscosity for \SI{150}{\kelvin}. At \SI{7}{\kelvin} Eq.~\eqref{eq:lee} gives a mean free path of \SI{46}{\micro\meter}. The electrons are then ballistic and have no hydrodynamic sound.
+which is \SI{7}{\kelvin} for the first column of Table~\ref{tab:nozzle} at the viscosity for \SI{150}{\kelvin}. At \SI{7}{\kelvin} Eq.~\eqref{eq:lee} gives a mean free path of \SI{46}{\micro\meter}. This is longer than the nozzle and than the mean free path for loss of momentum, so the electrons have no hydrodynamic sound. Collisionless modes such as zero sound or plasmons can exist there, and cooling reduces their damping. They are faster than $v_F$ and outside this estimate.
 
-\emph{Limits of the calculation.} The numbers use leading order in the damping, a uniform electron temperature and a sound velocity that does not vary along the nozzle. Electrons at $k_d\ell_{ee}\approx0.7$ are at the edge of hydrodynamics, and the saturated law is an estimate. The number $a$ comes from one measured length. A gate close to the sheet makes the sound faster than $v_F/\sqrt2$, which lowers $T_f$ at a given $\kappa$ as $1/c$. We know of no earlier statement of Eqs.~\eqref{eq:main} and \eqref{eq:nogo}. The integral in Eq.~\eqref{eq:law} and its derivation are explained in Ref.~\cite{PaperIV} for a cold fluid. For the integral itself, the cold limit, the bounds \eqref{eq:bounds} and the value for viscous damping are proved in Lean~4 with Mathlib. The derivation of Eq.~\eqref{eq:law} from the wave equation and the estimates for electrons are not formalized.
+\emph{Limits of the calculation.} The numbers use leading order in the damping, a uniform electron temperature and a sound velocity that does not vary along the nozzle. The number $a$ comes from one measured length. At $T_e/T_F=0.36$ the finite temperature raises $c$ by about \SI{15}{\percent} and lowers $T_f$ by as much. Bulk viscosity and heat conduction, which we neglect, add damping and noise. The long-range electric field of the electrons turns long waves into plasmons that are faster than $c$. This lowers $T_f$, and it moves or removes the horizon for these waves. We know of no earlier statement of Eqs.~\eqref{eq:planck} and \eqref{eq:main}. The integral in Eq.~\eqref{eq:law} and its derivation are explained in Ref.~\cite{PaperIV} for a cold fluid. For the integral itself, the cold limit, the bounds \eqref{eq:bounds} and the value for viscous damping are proved in Lean~4 with Mathlib. The derivation of Eq.~\eqref{eq:law} from the wave equation and the estimates for electrons are not formalized.
 
-\emph{Conclusion.} The electrons that carry the sound also heat it. In every regime where they form a fluid at the horizon, their noise is larger than the Hawking temperature. A steeper nozzle does not help enough, because $T_f/T_H$ falls only as $T_H^{-1/2}$ and the fluid description fails before the ratio reaches 1. Electron fluids can show how a horizon filters noise. For the Hawking temperature itself, cold condensates remain the better system.
+\emph{Conclusion.} The electrons that carry the sound also heat it. In a viscous fluid their noise is larger than the Hawking temperature unless collisions are faster than about $\hbar/k_BT$. A steeper nozzle does not help enough for $c=v_F/\sqrt2$ and $a\approx1$, because $T_f/T_H$ falls only as $T_H^{-1/2}$ and the fluid description fails before the ratio reaches 1. With much less friction, electron fluids could show how a horizon filters noise. For the Hawking temperature itself, sound that does not need collisions remains the better choice.
 
 \begin{acknowledgments}
 Numerical work used Python with NumPy, SciPy and Plotly. We thank the developers of Lean 4 and Mathlib.
@@ -133,6 +143,8 @@ Numerical work used Python with NumPy, SciPy and Plotly. We thank the developers
 \bibitem{Majumdar2025} A.~Majumdar \emph{et al.}, ``Universality in quantum critical flow of charge and heat in ultra-clean graphene,'' Nature Physics \textbf{21}, 1374 (2025), arXiv:2501.03193.
 
 \bibitem{KSS2005} P.~K.~Kovtun, D.~T.~Son, and A.~O.~Starinets, Phys.\ Rev.\ Lett.\ \textbf{94}, 111601 (2005).
+
+\bibitem{Hartnoll2022} S.~A.~Hartnoll and A.~P.~Mackenzie, ``Colloquium: Planckian dissipation in metals,'' Rev.\ Mod.\ Phys.\ \textbf{94}, 041002 (2022), arXiv:2107.07802.
 
 \bibitem{PaperIV} J.~Roehm, ``Noise and absorption in the spectrum of a damped sonic horizon'' (2026), companion paper.
 

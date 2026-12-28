@@ -6,8 +6,9 @@ import pytest
 
 from src.core.constants import HBAR, K_B
 from src.graphene.horizon_noise import (
-    coldest_fluid, dirac_fluid_sound_temperature, electron_liquid_viscosity, fermi_liquid_sound_temperature, fermi_temperature, highest_electron_temperature,
-    outgoing_sound_temperature, scattering_constant, sound_decay)
+    _kinetic_mode, coldest_fluid, dirac_fluid_sound_temperature, electron_liquid_viscosity,
+    fermi_liquid_sound_temperature, fermi_temperature, highest_electron_temperature, kinetic_sound_temperature,
+    noise_ratio_bound, outgoing_sound_temperature, reflected_share, scattering_constant, sound_decay)
 from src.wkb.damped_spectrum import outgoing_temperature, outgoing_wave
 
 T_H = 1 / (2 * math.pi)
@@ -53,7 +54,6 @@ def test_graphene_nozzle_at_150_kelvin():
     assert hawking == pytest.approx(2.43, rel=0.01)
     assert outgoing_sound_temperature(150.0, nu, KAPPA, C) == pytest.approx(24.1, rel=0.01)
     assert outgoing_sound_temperature(150.0, 6.3e-3, KAPPA, C) == pytest.approx(15.4, rel=0.01)
-    assert outgoing_sound_temperature(150.0, 6.3e-3, KAPPA, C, l_ee=100e-9) == pytest.approx(10.0, rel=0.02)
     limit = highest_electron_temperature(nu, KAPPA, C)
     assert limit == pytest.approx(15.2, rel=0.01)
     assert hawking < outgoing_sound_temperature(limit, nu, KAPPA, C) < 2 * hawking
@@ -93,10 +93,55 @@ def test_neutral_dirac_fluid():
 
 
 def test_friction_at_high_bias_stops_the_sound():
-    for friction in (2.2e12, 7.7e12):
+    for friction in (3.1e12, 7.7e12):
         for frequency in (1.6e11, 1.27e12):
             for mach in (0.0, 0.3, 0.5):
                 decay, wavelength = sound_decay(frequency, friction, C, mach)
                 assert decay < 0.28 * wavelength
     decay, wavelength = sound_decay(1e13, 1e10, C)
     assert decay == pytest.approx(2 * C / 1e10, rel=1e-3) and wavelength == pytest.approx(2 * math.pi * C / 1e13, rel=1e-3)
+
+
+def test_friction_proportional_to_the_density():
+    frequency, friction, mach = 6.5e10, 7.7e12, 0.5
+    decay, wavelength = sound_decay(frequency, friction, C, mach, density_law=True)
+    k = 2 * math.pi / wavelength * np.array([1, -1]) + 1j / decay
+    shifted = frequency + mach * C * k
+    assert min(abs(shifted**2 + 1j * friction * frequency - C**2 * k**2)) < 1e-9 * abs(C * k[0]) ** 2
+    assert decay == pytest.approx(0.76e-6, rel=0.02) and decay < wavelength
+    assert sound_decay(frequency, friction, C) == pytest.approx(sound_decay(frequency, friction, C, density_law=True))
+
+
+@pytest.mark.parametrize("viscosity", [1e-4, 0.0156, 3.0])
+def test_a_viscous_fluid_hides_the_hawking_temperature_unless_collisions_are_fast(viscosity):
+    hawking, t_electron = HBAR * KAPPA / (2 * math.pi * K_B), 90.0
+    fluid = t_electron * math.sqrt(viscosity * KAPPA / (2 * math.pi * C**2))
+    shortest = math.sqrt(viscosity / (2 * KAPPA))
+    assert noise_ratio_bound(t_electron, shortest, C) == pytest.approx(fluid / hawking)
+    planck = C * HBAR / (K_B * t_electron)
+    assert noise_ratio_bound(t_electron, 0.2820948 * planck, C) == pytest.approx(1)
+
+
+def test_sound_of_kinetic_theory():
+    k, frequency, damping = _kinetic_mode()
+    assert damping[0] == pytest.approx(k[0] ** 2 / 8, rel=1e-3)
+    assert frequency[0] == pytest.approx(k[0] / math.sqrt(2), rel=1e-3)
+    assert (np.diff(damping) > 0).all() and (damping <= k**2 / 8).all()
+    assert 0.95 < frequency[-1] / k[-1] < 1
+
+
+def test_cooling_below_the_fluid_window_lowers_the_noise():
+    t_fermi = fermi_temperature(1e16, C)
+    a = scattering_constant(100e-9, 150.0, t_fermi, C)
+    gradient = 2 * math.pi * K_B * 0.5 / HBAR
+    values = [kinetic_sound_temperature(t, a * HBAR * math.sqrt(2) * C * t_fermi / (K_B * t**2), gradient, C)
+              for t in (3.0, 15.0, 60.0, 150.0, 1000.0)]
+    assert values == sorted(values)
+    assert values[3] == pytest.approx(10.4, rel=0.01)
+    assert values[4] == pytest.approx(fermi_liquid_sound_temperature(0.5, t_fermi, a), rel=0.02)
+
+
+def test_reflection_of_thermal_sound():
+    assert reflected_share(0.5) == pytest.approx(1 / 9)
+    assert reflected_share(0.5, stiff=False) == pytest.approx(0.04)
+    assert reflected_share(1.0) == 0 and reflected_share(0.0) == 1

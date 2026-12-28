@@ -30,3 +30,4 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - Withdrawn: a spectrum at the Hawking temperature with a zero-temperature noise floor, the signal-to-noise estimates, and figures 102 to 105.
 - New: the law for a general damping, a lower bound for Fermi liquids and for the Dirac fluid, and two measurements.
 - All earlier claims, figure and referee reviews apply to the withdrawn version.
+- After an independent check: a limit for every viscous fluid in terms of the collision time, kinetic theory instead of an assumed saturation, friction proportional to the density, reflection for c^2 proportional to the density, and the limits of the estimate (gate, plasmons, heat conduction, collisionless modes).

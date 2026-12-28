@@ -296,7 +296,7 @@ Length: 2–3 pages.
 
 Audience: the groups that build and analyze electron nozzles in graphene, and the analog-gravity community.
 
-Content: electron viscosity erases the incoming sound, so the noise of the electrons supplies the outgoing wave. Its temperature follows that of the electrons and not the gradient of the flow. For the bilayer nozzle with electrons at 150 K it is about 11 K for T_H = 0.5 K and 24 K for 2.4 K. In a Fermi liquid the Hawking temperature stays hidden for every electron temperature at which sound at the horizon is a hydrodynamic wave. Two noise measurements test the statement. Details: issue 767.
+Content: electron viscosity erases the incoming sound, so the noise of the electrons supplies the outgoing wave. Its temperature follows that of the electrons and not the gradient of the flow. For the bilayer nozzle with electrons at 150 K it is about 11 K for T_H = 0.5 K and 24 K for 2.4 K. A viscous fluid shows the Hawking temperature only if the time between collisions is shorter than 0.28 ħ/k_BT. Two noise measurements test the statement. Details: issue 767.
 
 ---
 

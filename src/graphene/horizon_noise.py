@@ -12,6 +12,8 @@ All quantities are in SI units.
 """
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 
 from src.core.constants import HBAR, K_B
@@ -64,18 +66,49 @@ def dirac_fluid_sound_temperature(t_hawking: float, t_electron: float, ratio: fl
     return float(np.sqrt(ratio * t_hawking * t_electron / (2 * np.pi)))
 
 
-def outgoing_sound_temperature(t_electron: float, viscosity: float, gradient: float, sound_speed: float,
-                               l_ee: float = 0.0) -> float:
-    """Temperature of the outgoing sound at low frequency, to leading order in ``viscosity * gradient / c^2``.
-
-    With ``l_ee > 0`` the damping saturates as ``nu k^2 / (2 (1 + (k l_ee)^2))``.
-    """
+def outgoing_sound_temperature(t_electron: float, viscosity: float, gradient: float, sound_speed: float) -> float:
+    """Temperature of the outgoing sound at low frequency, to leading order in ``viscosity * gradient / c^2``."""
     unit = HBAR * gradient / K_B
     g = viscosity * gradient / (2 * sound_speed**2)
-    size = l_ee * gradient / sound_speed
-    # A saturated damping absorbs the shortest waves slowly, so the range of k has to follow g and size.
-    k_max = 1e8 if not size else max(1e8, float(np.exp(min(15 * size**2 / g, 300.0))))
-    return unit * outgoing_temperature(t_electron / unit, lambda k: g * k**2 / (1 + (size * k) ** 2), k_max=k_max)
+    return unit * outgoing_temperature(t_electron / unit, lambda k: g * k**2)
+
+
+@lru_cache
+def _kinetic_mode() -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """``k l_ee``, frequency and damping rate of sound in units of ``v_F / l_ee`` from the linear Boltzmann equation.
+
+    Circular Fermi surface, one relaxation time for all harmonics except density and momentum, no Landau interaction.
+    The mode is followed from ``k l_ee -> 0``, where its frequency is ``k / sqrt(2)`` and its rate ``k^2 / 8``.
+    """
+    order, grid = 80, np.geomspace(0.02, 12, 240)
+    harmonic = np.arange(-order, order + 1)
+    decay = -1j * np.diag((abs(harmonic) > 1).astype(float))
+    hop = (np.eye(2 * order + 1, k=1) + np.eye(2 * order + 1, k=-1)) / 2
+    mode = [grid[0] / np.sqrt(2) - 1j * grid[0] ** 2 / 8]
+    for last, k in zip(np.concatenate([[grid[0]], grid]), grid):
+        roots = np.linalg.eigvals(decay + k * hop)
+        mode.append(roots[np.argmin(abs(roots - mode[-1] * k / last))])
+    return grid, np.real(mode[1:]), -np.imag(mode[1:])
+
+
+def kinetic_sound_temperature(t_electron: float, l_ee: float, gradient: float, sound_speed: float) -> float:
+    """Temperature of the outgoing sound with the frequency and damping of sound from kinetic theory.
+
+    ``v_F = sqrt(2) c``. The viscosity of this theory is ``v_F l_ee / 4``.
+    """
+    grid, frequency, damping = _kinetic_mode()
+    fermi = np.sqrt(2) * sound_speed
+    k = np.exp(np.linspace(np.log(1e-7), np.log(1e60), 400001))
+    small, large = k < grid[0], k > grid[-1]
+    rate = np.where(small, k**2 / 8, np.interp(k, grid, damping)) * fermi / l_ee
+    omega = np.where(small, k / np.sqrt(2), np.where(large, k * frequency[-1] / grid[-1],
+                                                    np.interp(k, grid, frequency))) * fermi / l_ee
+    step = np.log(k[1] / k[0])
+    absorbed = 2 / gradient * np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2) * step])
+    left = np.exp(-absorbed)
+    coth = 1 / np.tanh(np.minimum(HBAR * omega / (2 * K_B * t_electron), 300.0))
+    total = ((left[:-1] - left[1:]) * (coth[1:] + coth[:-1]) / 2).sum() + left[-1]
+    return float(HBAR * gradient / (2 * np.pi * K_B) * total)
 
 
 def highest_electron_temperature(viscosity: float, gradient: float, sound_speed: float) -> float:
@@ -86,13 +119,36 @@ def highest_electron_temperature(viscosity: float, gradient: float, sound_speed:
     return HBAR * sound_speed / K_B * float(np.sqrt(gradient / (2 * np.pi * viscosity)))
 
 
-def sound_decay(frequency: float, friction: float, sound_speed: float, mach: float = 0.0) -> tuple[float, float]:
+def sound_decay(frequency: float, friction: float, sound_speed: float, mach: float = 0.0,
+                density_law: bool = False) -> tuple[float, float]:
     """Decay length of the amplitude and wavelength of sound that runs against a uniform flow with friction.
 
-    ``(omega + v k)^2 + i Gamma_mr (omega + v k) = c^2 k^2`` with a real angular ``frequency`` and ``v = mach c``.
+    Constant friction gives ``w^2 + i Gamma_mr w = c^2 k^2`` with ``w = omega + v k`` and ``v = mach c``. Friction
+    proportional to the density (``density_law``) gives ``w^2 + i Gamma_mr omega = c^2 k^2``.
     """
     if not 0 <= mach < 1:
         raise ValueError("the sound has to run against a subsonic flow")
-    roots = np.roots([mach**2 - 1, (2 * frequency + 1j * friction) * mach, frequency**2 + 1j * friction * frequency])
+    drag = 0.0 if density_law else 1j * friction * mach
+    roots = np.roots([mach**2 - 1, 2 * frequency * mach + drag, frequency**2 + 1j * friction * frequency])
     k = next(r for r in roots if r.imag > 0) / sound_speed
     return float(1 / k.imag), float(2 * np.pi / abs(k.real))
+
+
+def noise_ratio_bound(t_electron: float, length: float, sound_speed: float) -> float:
+    """Lower bound of ``T_f / T_H`` in a viscous fluid: ``2 sqrt(pi) k_B T_e l / (hbar c)``.
+
+    ``T_f / T_H = 2 sqrt(pi) k_B T_e / (hbar c k_d)`` holds exactly for ``Gamma = nu k^2 / 2``, with the wave number
+    ``k_d = sqrt(2 kappa / nu)`` of the waves that take up the noise. Viscosity describes them if ``k_d l < 1``.
+    """
+    return 2 * float(np.sqrt(np.pi)) * K_B * t_electron * length / (HBAR * sound_speed)
+
+
+def reflected_share(mach: float, stiff: bool = True) -> float:
+    """Share of the quanta of low-frequency sound, running with the flow, that a horizon nozzle reflects.
+
+    ``mach`` is the Mach number far away. ``stiff`` means a constant sound velocity. Otherwise ``c^2`` is proportional
+    to the density, and Bernoulli's law gives ``c_h^2 / c^2 = (2 + mach^2) / 3`` at the horizon.
+    """
+    change = 1.0 if stiff else 3 / (2 + mach**2)
+    offset = mach * (1 - change)
+    return ((1 - mach + offset) / (1 + mach - offset)) ** 2
