@@ -56,7 +56,7 @@ metric-channel susceptibility narrower than an adopted natural range by more tha
 fourteen orders of magnitude, which is a fine-tuning statement rather than an
 exclusion. The subleading logarithm of the horizon entropy is derived from an
 $SU(2)$ state count rather than fitted, and it requires a Chern--Simons level that
-grows with the area. The horizon boundary condition excludes
+grows at least as fast as the square root of the area. The horizon boundary condition excludes
 every abelian category and does not determine which non-abelian one the horizon
 carries. As formalised, it is not met by this entropy or by $SU(2)_k$ alone. The calibration $\alpha_{\mathrm{ADW}} = 1$ is an
 assumption. In the mass-gap model the coefficient equals the coupling in units of
@@ -1062,8 +1062,8 @@ both what fixes that coefficient and what would refute it.
 \label{sec:entropy-result}
 
 For a non-rotating horizon of area $A$ carrying the simple-object labels of an
-$SU(2)_k$ Chern--Simons boundary theory, whose level $k$ grows with the area, the
-entropy of the substrate is
+$SU(2)_k$ Chern--Simons boundary theory, whose level $k$ grows in
+proportion to the area, the entropy of the substrate is
 \begin{equation}
 \label{eq:km-closed-form}
 S(A) \;=\; \frac{A}{4G_N} \;-\; \frac{3}{2}\,\log\!\left(\frac{A}{4G_N}\right) \;+\; c_0 ,
@@ -1092,7 +1092,10 @@ $\nu$-sum of their Eq.~(12) by an integral in the large-$k$, large-puncture-numb
 $p_0^{-1/2}$. The $-1$ is the singlet projection: the physical count is the difference
 $F(k,p_0) - F(k,p_0+2)$ of their Eq.~(11), and it is that difference which leaves the
 explicit $1/(p_0+2)$ prefactor in their Eq.~(14). Their Eq.~(15) collects both into
-$\log N_{\mathcal{P}_0} = p_0\log 2 - \tfrac{3}{2}\log p_0 - \log(2\pi) + O(p_0^{-1})$.
+$\log N_{\mathcal{P}_0} = p_0\log 2 - \tfrac{3}{2}\log p_0 - \log(2\pi) + O(p_0^{-1})$. The
+additive constant printed there differs from that of the exact count, which is
+$\tfrac12\log(8/\pi)$ in this variable by \eqref{eq:discrete-rate}. The logarithmic
+coefficient is the same.
 
 The identity \texttt{BHEntropy\lb{}Microscopic.\lb{}kaul\_\lb{}majumdar\_\lb{}log\_\lb{}coefficient} isolates the
 logarithmic term of \eqref{eq:km-closed-form} by subtracting the linear part and the
@@ -1107,14 +1110,14 @@ normalises the area term. The logarithmic coefficient is not tuned with it; thei
 concluding discussion states that the coefficient of the $\log A_H$ term is independent of
 $\beta$ and is unaffected by the inclusion of punctures with spin above one half. They
 suggest that finite $k$ does not affect it either. For spin-$\tfrac12$ punctures at large
-area this requires $k$ to grow with the area, as shown at the end of
+area this requires $k$ to grow at least as fast as the square root of the area, as shown at the end of
 \S\ref{sec:entropy-count}. \S\ref{sec:entropy-quarter} removes the tuning from the leading term by a
 route that never introduces $\beta$ at all.
 
 \subsection{The closed form is a corollary of the state count}
 \label{sec:entropy-count}
 
-Write $x(A) = A/(8G_N\log 2)$ for the puncture number at area $A$ in the sector where every
+Write $x(A) = A/(8G_N\log 2)$ for half the puncture number at area $A$ in the sector where every
 puncture carries spin one half, the sector that dominates at fixed large area by the area
 spectrum of Kaul and Majumdar's Eq.~(9). The number of $SU(2)$ singlets in
 $(\text{spin-}\tfrac12)^{\otimes 2m}$ is the Catalan number
@@ -1174,9 +1177,11 @@ and $j=k+1$ dominate, so
 $\log N_k(m) = 2m\log\bigl(2\cos\tfrac{\pi}{k+2}\bigr) + O(1)$. There is no logarithm, and
 the area coefficient per puncture is smaller than $\log 2$. When $k$ grows at least as fast as
 $\sqrt m$, the sum stays within a constant factor of $C_m$ and the $-3/2$ returns. A level
-proportional to the area meets this condition. A horizon category with a fixed, finite number
-of simple objects does not produce the logarithm of \eqref{eq:km-closed-form} from a count of
-identical punctures.
+proportional to the area meets this condition. A fixed horizon category with
+finitely many simple objects does not produce the logarithm of \eqref{eq:km-closed-form} from
+a count of distinguishable punctures that all carry one label $X$. For $n$ punctures that
+count is zero or $d_X^{\,n}$ up to a bounded factor, where $d_X$ is the Frobenius--Perron
+dimension of $X$.
 
 \subsection{The area density from induced gravity, without the Immirzi parameter}
 \label{sec:entropy-quarter}
@@ -2529,12 +2534,13 @@ equally with the full-tetrad value $c$.
 
 The horizon entropy can be tested by theory. Its
 logarithmic coefficient is derived from an $SU(2)$ state count in which the level
-grows with the area, and a macroscopic computation of the same coefficient for the same
+grows in proportion to the area, and a macroscopic computation of the same coefficient for the same
 black hole disagrees with it in sign. That disagreement is unresolved here and
 is stated because it is a direct test of the horizon category. An
 abelian horizon category fails the boundary condition before the subleading term
 is reached, so a demonstration that the substrate's horizon must carry abelian
-fusion data would remove the entropy account entirely.
+fusion data would remove the entropy account entirely. A fixed non-abelian category passes
+that test and does not give the logarithm either (\S\ref{sec:entropy-count}).
 
 The quadratic-curvature couplings clear the ceiling they
 are compared against by many tens of orders of magnitude, and any construction
