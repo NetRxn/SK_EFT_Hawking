@@ -29,7 +29,7 @@
   stdio path is retained as rollback per item 7 and is restored by
   `slotctl config render --client claude --rollback`.
 
-  **Still deferred:** retirement of the legacy stdio entries and the manual off-repo `pkill` procedure
+  **Still deferred:** retirement of the legacy stdio entries
   (Phase 5), which the deferred gate's test 7 governs. Legacy per-slot `lean-lsp-wtN` remains the rollback path until that validation runs. Codex may be enabled immediately. The local single-user deployment defaults to credential-free loopback access; optional bearer authentication remains banked for a future shared-user deployment. The shared infrastructure MUST be Claude-compatible, but Claude configuration/plugin changes MUST NOT be activated or declared verified until a live Claude Code validation window is available, no earlier than the week of 2026-07-27. Legacy Claude behavior remains the rollback path until that validation passes.
 - **Decider:** John Roehm (project owner) — approved the three-slot, orchestrator-owned-build posture and the Codex-first/Claude-later rollout on 2026-07-22.
 - **Investigation and draft:** Codex, following an adversarial review of the current workspace, the pinned `lean-lsp-mcp` implementation, and the relevant public Claude-plugin commit history.
@@ -375,7 +375,7 @@ Each phase is independently reversible. A later phase may not weaken an earlier 
 
 ### Phase 5 — legacy retirement
 
-- After an observation period with both clients, remove client-spawned stdio slot servers, obsolete manual process trimming, and superseded worker build instructions.
+- After an observation period with both clients, remove client-spawned stdio slot servers and superseded worker build instructions.
 - Retain migration diagnostics capable of identifying an old client still attempting to spawn legacy servers.
 
 ---

@@ -285,15 +285,15 @@ verification gauntlet passed.
 cd lean
 lake build                               # library only; must complete clean
 lake build SKEFTHawking.ExtractDeps      # + ExtractDeps.olean (graph_integrity, counts_fresh)
-
-# Trustworthy but slow clean baseline (after toolchain or structural changes):
-rm -rf .lake/build && lake build SKEFTHawking.ExtractDeps
 ```
 
-**Use exactly that rebuild command.** A bare `lake build` leaves `ExtractDeps.olean` missing and
+**Build the `SKEFTHawking.ExtractDeps` target by exactly that name.** A bare `lake build` leaves `ExtractDeps.olean` missing and
 breaks `graph_integrity` and `counts_fresh`; `lake build extractDeps` fails the macOS
-argument-length link limit. Clean rebuilds are rare — reserve them for pin bumps and structural
-refactors, and use incremental `lake build` otherwise.
+argument-length link limit.
+
+Lake rebuilds whatever a source, toolchain or dependency change affects, so do not delete `.lake`
+or `.lake/build`. Another session may be using them. When you need a build from scratch, for example
+as evidence for a pin bump, make it in a separate clone.
 
 Verify the total theorem count matches the `constants.py` header, and that
 `ARISTOTLE_THEOREMS` count plus manual count equals the total.
