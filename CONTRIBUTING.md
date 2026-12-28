@@ -27,18 +27,23 @@ The atlas is derived from the dependency graph of the library
 ([ADR-005](docs/adrs/ADR-005-derived-proof-atlas.md)).
 
 - [`docs/ATLAS_HEATMAP.md`](docs/ATLAS_HEATMAP.md) is the readable version. It ranks the
-  open assumptions by how much depends on each one.
-- The negative frontier holds dead ends: statements with a checked refutation. Look there
-  and in [`SETTLED_FORKS.md`](docs/dev-loops/SETTLED_FORKS.md) before you spend a weekend
-  on a route.
+  open assumptions by how much depends on each one. The
+  [tracked hypotheses](docs/PERMANENT_TRACKED_HYPOTHESES.md) explain what they say.
 - [`lean/atlas_view.json`](lean/atlas_view.json) is the full machine-readable view, if you
   want to build your own tools over it.
+- Some routes are already known to fail. Refuted statements are the entries in the
+  `obstructions` list of `atlas_view.json` that have a `false_statement`. Other settled
+  routes are in [`SETTLED_FORKS.md`](docs/dev-loops/SETTLED_FORKS.md). Look at both before
+  you spend a weekend on a route.
 
 **Claiming work.** Open an [issue](https://github.com/NetRxn/SK_EFT_Hawking/issues) that
 names the assumption you are taking. Claims are first come, and you work at your own pace.
 If someone else has an open claim, pick another or coordinate with them. A small
 self-contained lemma needs no claim, so just open the pull request. Please discuss a
 substantial change in an issue before you invest much time in it.
+
+**Sending it.** Fork the repository on GitHub, push a branch to your fork and open a pull
+request against `main`.
 
 ## What a proof needs
 
@@ -69,8 +74,8 @@ any of them for a single proof or correction.
 
 | Change | Run |
 | :--- | :--- |
-| Lean proof | `lake build SKEFTHawking.<Module>` from `lean/`, for each module you changed. Then `uv run python scripts/verify_scope.py --profile lean` from the repository root. |
-| Python | `uv run python scripts/verify_scope.py --plan` lists the checks for your change. Run the ones you can. |
+| Lean proof | `lake build SKEFTHawking.<Module>` from `lean/`, for each module you changed. Then `uv run python scripts/verify_scope.py --profile lean` from the repository root. If you have only Lean installed, run the build and say so in the pull request, and a maintainer will run the script. |
+| Python | `uv run python -m pytest -q <test files>` for the code you changed. `uv run python scripts/verify_scope.py --plan` lists every check for your change. Run the ones you can. |
 | Documentation | Read it as rendered Markdown and follow the links. |
 
 Some checks can't pass outside the maintainers' machines, because they need source papers,

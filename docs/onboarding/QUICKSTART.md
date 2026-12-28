@@ -1,7 +1,7 @@
 # Quickstart: from a clone to a theorem you checked yourself
 
 This takes you from `git clone` to checking a result, and then to a first contribution.
-There are two lanes. **Lean only** is enough for any proof contribution and needs no
+There are two lanes. **Lean only** is enough to write and check a proof, and needs no
 Python. The **full stack** adds the numerics and the validation suite.
 
 The rules for contributions are in [CONTRIBUTING.md](../../CONTRIBUTING.md). Editors and
@@ -60,7 +60,7 @@ a Rust toolchain from [`rustup`](https://rustup.rs). Installing builds a small M
 extension from source.
 
 ```bash
-cd SK_EFT_Hawking                                      # the repository root
+# from the repository root
 uv sync                                                # Python packages and the extension
 uv run python scripts/verify_scope.py --profile lean   # source checks, no Lean build needed
 uv run python scripts/verify_scope.py --plan           # list the checks your change needs

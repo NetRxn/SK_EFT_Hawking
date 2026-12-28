@@ -20,7 +20,7 @@ manuscript review have their own evidence requirements.
 | If you are a… | Start here |
 | :--- | :--- |
 | Curious visitor, journalist or non-specialist | The plain-language [Educational Companion Guide](docs/stakeholder/companion_guide.md). It assumes no physics or formal-methods background. |
-| Physicist looking for testable predictions | [E1](papers/E1/) on polaritons and [E2](papers/E2/) on graphene, then [D1](papers/D1/) on all three analog platforms. |
+| Physicist interested in analog-horizon experiments | [E1](papers/E1/) on polaritons and [E2](papers/E2/) on graphene, then [D1](papers/D1/) on all three analog platforms. |
 | Particle physicist | [D2](papers/D2/) on what anomalies require of the Standard Model's particle content, and [what is proved, assumed and refuted](docs/SIXTEEN_CONVERGENCE_STATUS.md) about the recurring number 16. |
 | Gravity or cosmology researcher | [D3](papers/D3/) on emergent gravity and [D5](papers/D5/) on the dark sector. The [predictive scope](docs/ARCHITECTURE_SCOPE.md) says what the program does not cover. |
 | Quantum computing researcher | [D8](papers/D8/) on gate synthesis, [D6](papers/D6/) on fault tolerance and [D4](papers/D4/) on topological quantum computation. |
@@ -43,8 +43,9 @@ shows how to check one theorem and list its axioms from a fresh clone, without b
 the whole library.
 
 When a result needs an assumption that is not yet proved, the assumption is written into
-the theorem's statement and [tracked](docs/PERMANENT_TRACKED_HYPOTHESES.md). When a
-proposed route turns out to be false, the refutation is kept as a theorem as well.
+the theorem's statement and [tracked](docs/PERMANENT_TRACKED_HYPOTHESES.md). When Lean can
+prove that a proposed route is false, we aim to keep that refutation as a theorem too.
+Other abandoned routes are recorded in [settled forks](docs/dev-loops/SETTLED_FORKS.md).
 
 ## Research areas
 
