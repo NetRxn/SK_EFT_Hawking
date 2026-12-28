@@ -226,7 +226,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 |---|---:|---:|---|
 | `F` | 0 | 31 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
-| `D2` | 1 | 51 | Anomaly constraints on SM particle content |
+| `D2` | 1 | 58 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 92 | Emergent gravity through BH thermodynamics |
 | `D4` | 1 | 62 | Topological quantum computation foundations |
 | `D5` | 1 | 74 | Dark sector under substrate constraints |

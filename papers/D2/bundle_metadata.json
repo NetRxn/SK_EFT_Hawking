@@ -8,7 +8,7 @@
     },
     {
       "name": "SKEFTHawking.central_charge_fractional_without_nu_R",
-      "claims": "ABSTRACT + §2.3 — without nu_R the central charge is 15/2 per generation, fractional at the observed N_f = 3. An INDEPENDENT gravitational-anomaly argument for nu_R, complementary to the usual gauge-anomaly one",
+      "claims": "framing section: without nu_R the central charge per generation, 15/2, is not a natural number",
       "declared": "2026-08-07"
     },
     {
@@ -167,23 +167,8 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.Schellekens.schellekensChain_implies_24_divides_c_minus_iff_3_divides_N_gen",
-      "claims": "§2.6 — the five-step Niemeier/Schellekens chain composed. ⚠️ PREDICATE-LEVEL SCAFFOLD: the draft states its Lean discharge is via `trivial` on predicate fields whose substantive content is tracked outside the library, and that the load-bearing 3 | N_f result does NOT depend on this scaffold",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.Schellekens.isSchellekensChainComposed_witness",
-      "claims": "§2.6 — the composed-chain witness",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.Schellekens.wave_2b_7_chain_closure",
-      "claims": "§2.6 — the wave closure over the chain",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.hidden_sector_required",
-      "claims": "ABSTRACT + §3.2 — 3 x 15 = -3 mod 16: any internally consistent SM extension omitting nu_R requires Z16-charged hidden matter or a gravitational-anomaly route",
+      "claims": "composition section: every nonzero residue modulo 16 has a nonzero additive inverse. The paper cites it for that arithmetic remark only and says that it proves nothing about hidden sectors or right-handed neutrinos",
       "declared": "2026-08-07"
     },
     {
@@ -255,6 +240,42 @@
       "name": "SKEFTHawking.FK.spectral_gap",
       "claims": "§4.4 — ⚠️ CLOSED ARITHMETIC AS STATED: the complete statement is `0 - (-14) = 14`. It names no Hamiltonian, no Majorana mode and no spectrum, so it is not machine-checked evidence for the Fidkowski-Kitaev eight-Majorana gap or for the 4+1D TPFConjecture; it records the gap's numeric value once the spectrum is supplied elsewhere",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.finrank_stem_five",
+      "claims": "Ext section: the graded cochains of the minimal resolution have dimension one in stem 5 for s at most 3 and zero above"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.subsingleton_stem_six",
+      "claims": "Ext section: stem 6 is the zero space in every homological degree"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.finrank_stem_four",
+      "claims": "Ext section: stem 4 has dimension one for every s at least 2, an input to the differential argument on paper"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.stem_five_h0_tower",
+      "claims": "Ext section: the stem-5 generators are joined by Sq1 coefficients in the differential"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.stem_four_h0_tower",
+      "claims": "Ext section: consecutive stem-4 generators are joined by Sq1 coefficients in the differential"
+    },
+    {
+      "name": "SKEFTHawking.A1.SpinZ4.exact_succ",
+      "claims": "Ext section: the resolution is exact in every positive homological degree"
+    },
+    {
+      "name": "SKEFTHawking.generation_anomaly_period",
+      "claims": "composition section: 16 divides 15 n iff 16 divides n"
+    },
+    {
+      "name": "SKEFTHawking.sm_z4_all_odd",
+      "claims": "composition section: every Standard Model Weyl fermion has odd Z4 charge"
+    },
+    {
+      "name": "SKEFTHawking.Kitaev16.kitaevCentralCharge_faithful",
+      "claims": "occurrences section: the sixteenfold way's central charge separates the sixteen classes"
     }
   ],
   "tier": 1,
