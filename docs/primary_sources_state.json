@@ -1335,9 +1335,9 @@
     },
     "ChertkovChernyak2006LoopSeries": {
       "bibkey": "ChertkovChernyak2006LoopSeries",
-      "phase": "Phase-1-and-Background",
+      "phase": "Phase-6w",
       "tier_achieved": "arxiv-pdf",
-      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/ChertkovChernyak2006LoopSeries.pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/ChertkovChernyak2006LoopSeries.pdf",
       "verdict": "success",
       "fetched_at": "2026-06-10T16:10:27+00:00",
       "size_bytes": 326281,
@@ -7304,6 +7304,72 @@
       "fetched_at": "2026-12-27T08:20:00+00:00",
       "size_bytes": 45770,
       "url_used": "https://arxiv.org/pdf/hep-th/9610192",
+      "note": null
+    },
+    "MooijKappen2007Convergence": {
+      "bibkey": "MooijKappen2007Convergence",
+      "phase": "Phase-6w",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/MooijKappen2007Convergence.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:11:00+00:00",
+      "size_bytes": 365232,
+      "url_used": "https://arxiv.org/pdf/cs/0504030",
+      "note": null
+    },
+    "Lucibello2015Thesis": {
+      "bibkey": "Lucibello2015Thesis",
+      "phase": "Phase-6w",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/Lucibello2015Thesis.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:11:00+00:00",
+      "size_bytes": 2300871,
+      "url_used": "https://arxiv.org/pdf/1502.02471",
+      "note": null
+    },
+    "Cao2021Thesis": {
+      "bibkey": "Cao2021Thesis",
+      "phase": "Phase-6w",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/Cao2021Thesis.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:11:00+00:00",
+      "size_bytes": 1868241,
+      "url_used": "https://arxiv.org/pdf/2203.12413",
+      "note": null
+    },
+    "LeiferPoulin2008": {
+      "bibkey": "LeiferPoulin2008",
+      "phase": "Phase-6w",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/LeiferPoulin2008.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:11:00+00:00",
+      "size_bytes": 725023,
+      "url_used": "https://arxiv.org/pdf/0708.1337",
+      "note": null
+    },
+    "King2025BeyondClassical": {
+      "bibkey": "King2025BeyondClassical",
+      "phase": "Phase-6w",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/King2025BeyondClassical.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T06:11:00+00:00",
+      "size_bytes": 8346904,
+      "url_used": "https://arxiv.org/pdf/2403.00910",
+      "note": null
+    },
+    "WatanabeFukumizu2010": {
+      "bibkey": "WatanabeFukumizu2010",
+      "phase": "Phase-6w",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-6w/primary-sources/WatanabeFukumizu2010.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T07:09:00+00:00",
+      "size_bytes": 322332,
+      "url_used": "https://arxiv.org/pdf/1002.3307",
       "note": null
     }
   }
