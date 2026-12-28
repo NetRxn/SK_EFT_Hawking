@@ -147,16 +147,16 @@ trace distance, CPTP channels, free-state/REE). **Validated against the filename
   `HermitianMat ↔ Matrix.IsHermitian` / `MState ↔ IsDensityOperator` bridge, axiom-check the target theorems, then
   retire the corresponding "Genuine walls" (DPI, SSA) below if they pass. Gap 1 is NOT covered by this.
 
-## 🎯 CUSTOMER-FACING GAP CLOSURE (2026-06-04, post-closure hardening)
+## 🎯 USABILITY GAP CLOSURE (2026-06-04, post-closure hardening)
 
-After C+F closure, assessed the three residual gaps from a real-customer/first-principles lens:
+After C+F closure, assessed the three residual gaps from a user/first-principles lens:
 - **Gap 3 (usability — single trace-distance hypothesis): ✅ CLOSED** (`quantum_fannes_certificate`, `451e0285`,
-  kernel-pure). HIGHEST customer value: a customer measures fidelity/trace distance, not a per-index spectral gap.
+  kernel-pure). HIGHEST practical value: an experiment measures fidelity/trace distance, not a per-index spectral gap.
   Now `‖ρ−σ‖₁ ≤ ½` (+ `d≥2`) alone ⟹ `|S(ρ)−S(σ)| ≤ d·η(‖ρ−σ‖₁/d)`; the per-index gap is discharged internally
   (`eigenvalues₀_gap_le_traceNorm`: single term ≤ ∑ ≤ `‖·‖₁` by `mirsky_unconditional`) and the Fannes-regime
   range follows from `½ ≤ 2e⁻¹ ≤ d·e⁻¹`. This is the operationally load-bearing certificate.
 - **Gap 1 (sharp Audenaert `log(d−1)` constant): RESEARCH-GRADE BY INFRASTRUCTURE — DR returned, staged follow-on.**
-  MEDIUM–HIGH customer value (tighter/standard bound for small `d`). NOT in Mathlib (has `qaryEntropy` primitives —
+  MEDIUM–HIGH practical value (tighter/standard bound for small `d`). NOT in Mathlib (has `qaryEntropy` primitives —
   continuity, `StrictConcaveOn`, `qaryEntropy q 1 = log(q−1)` — but NO entropy-difference bound) and NOT in PhysLib
   (qualitative `Sᵥₙ_continuous` only). **DR returned** (`Lit-Search/Phase-6AL/Formalizing the Sharp (Audenaert)
   Classical Fannes Bound…md`) and **corrected my earlier "simplex-optimization" framing**: the proof is
@@ -174,10 +174,10 @@ After C+F closure, assessed the three residual gaps from a real-customer/first-p
   measure-theoretic `measureEntropy` bridging → stop and keep the `log d` certificate. **Shipped meanwhile:** the
   unconditional `log d` Fannes form (`quantum_fannes_trace_distance`/`quantum_fannes_certificate`) is the operational
   certificate; `quantum_fannes_audenaert` stages the sharp constant as the named hypothesis `hAud`.
-- **Gap 2 (arbitrary-subset Lidskii `H` brick): bounded but DEFERRED.** LOW customer value (internal/foundational/
+- **Gap 2 (arbitrary-subset Lidskii `H` brick): bounded but DEFERRED.** LOW practical value (internal/foundational/
   Mathlib-contribution; not on the certificate's critical path). Needs a from-scratch eigenvalue-shift lemma
   `λ↓(A − t·1) = λ↓(A) − t` (absent from Mathlib) + Li–Mathias normalization. Reachable via the same PSD-split +
-  `eigenvalues₀_mono`; build when foundational/reputational value is prioritized.
+  `eigenvalues₀_mono`; build when foundational value is prioritized.
 
 ---
 

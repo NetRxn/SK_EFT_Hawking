@@ -2,7 +2,7 @@
 
 **Status:** OPEN (2026-06-01). Bundle-target **D6 §6**. Builds on **Phase 6AA** (DONE, Stage-13 GREEN) and **Phase 6AB** (DONE, Stage-13 GREEN). Extends the fidelity-envelope substrate with the *operational* network metrics: the BB84 secret-key rate, the multipartite (GHZ-vs-W) distillation comparison, and the Horodecki teleportation fidelity.
 
-**Inherited (do NOT re-litigate):** pin v4.29.1/5e932f97; native-build on bare Mathlib (no LQI/native_decide/LeanCert); Bell-diagonal/Werner real-parameter representation (no density matrices/traceNorm/diamond-norm); model-independent FIDELITY target; Pauli-error basis; dB-primitive attenuation. **Stage-9 wiring (root import + counts regen) is part of shipping each wave.** **Leak:** never write the hyphenated private-sibling-repo directory name in public files (literal pre-commit grep); no oracle/harness/cert/product framing.
+**Inherited (do NOT re-litigate):** pin v4.29.1/5e932f97; native-build on bare Mathlib (no LQI/native_decide/LeanCert); Bell-diagonal/Werner real-parameter representation (no density matrices/traceNorm/diamond-norm); model-independent FIDELITY target; Pauli-error basis; dB-primitive attenuation. **Stage-9 wiring (root import + counts regen) is part of shipping each wave.**
 
 ## Wave catalog
 | Wave | Content | Status |

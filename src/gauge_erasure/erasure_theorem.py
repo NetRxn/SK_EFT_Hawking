@@ -33,8 +33,11 @@ This holds universally across:
 References:
     - Grozdanov-Hofman-Iqbal: photonization theorem, U(1) survival
     - Hofman-Iqbal: higher-form symmetry hydrodynamics framework
-    - Torrieri (2020): non-Abelian obstruction in fluids
-    - Nastase-Sonnenschein (2025): non-Abelian Clebsch closure
+    - Torrieri (2020): local equilibrium with one flow frame is incompatible with
+      non-Abelian gauge symmetry at nonzero local color density
+    - Nastase-Sonnenschein (2025): classical Euler-Yang-Mills fluids with one velocity
+      per color component exist. They are outside the scope of the argument, which
+      concerns modes that follow from a global symmetry.
     - Gaiotto-Kapustin-Seiberg-Willett (2015): generalized global symmetries
 
 Lean: GaugeErasure.lean

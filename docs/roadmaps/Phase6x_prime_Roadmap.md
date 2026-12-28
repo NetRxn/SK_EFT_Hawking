@@ -195,4 +195,4 @@ throughout. No new project axioms (Inv #15); no `maxHeartbeats` in proof bodies 
 
 After each phase: `lake build SKEFTHawking.ExtractDeps` + `update_counts.py` + `validate.py --check
 counts_fresh,axiom_closure_allowlist`; update the 6x/6z/Item-L roadmaps + the consolidated review doc
-(flip the corresponding documented-residual entries to shipped). Public repo only.
+(flip the corresponding documented-residual entries to shipped).

@@ -772,7 +772,7 @@ CITATION_REGISTRY = {
         'arxiv': None,
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-5w/primary-sources/Stepanov2019.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-5w/primary-sources/Stepanov2019.pdf',
         'used_in': ['papers/paper12_polariton/paper_draft.tex'],
         'provides': [],
         'notes': 'Polariton collective excitations and reservoir effects on c_s.',
@@ -877,19 +877,19 @@ CITATION_REGISTRY = {
     },
     'Alnatah2024': {
         'authors': 'Alnatah, H. et al.',
-        'title': 'Ultra-high-quality-factor microcavity polaritons',
+        'title': 'Coherence measurements of polaritons in thermal equilibrium reveal a power law for two-dimensional condensates',
         'journal': 'Science Advances',
         'volume': 10,
         'page': 'eadk6960',
         'year': 2024,
         'doi': '10.1126/sciadv.adk6960',
-        'arxiv': None,
+        'arxiv': '2308.05100',
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5w/primary-sources/Alnatah2024.abstract.txt',
-        'used_in': ['papers/paper12_polariton/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
-        'notes': 'Ultra-high Q polariton microcavity, Q ~ 10^6.',
+        'notes': 'Coherence of a two-dimensional polariton condensate in thermal equilibrium.',
     },
     'Amo2009': {
         'authors': 'Amo, A. et al.',
@@ -1009,6 +1009,7 @@ CITATION_REGISTRY = {
         'used_in': [
             'papers/paper5_adw_gap/paper_draft.tex',
             'papers/paper6_vestigial/paper_draft.tex',
+            'papers/paper20_scalar_rung/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Vestigial metric phase concept. NOTE: same paper as '
@@ -1576,6 +1577,8 @@ CITATION_REGISTRY = {
             'papers/D5/paper_draft.tex',
             'papers/paper17_dark_sector/paper_draft.tex',
             'papers/paper18_doublon_gate/paper_draft.tex',
+            'papers/paper20_scalar_rung/paper_draft.tex',
+            'papers/paper22_ew_phase_transition/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Lean 4 citation. Conference: CADE-28, Pittsburgh 2021.',
@@ -1596,6 +1599,8 @@ CITATION_REGISTRY = {
             'papers/D5/paper_draft.tex',
             'papers/paper17_dark_sector/paper_draft.tex',
             'papers/paper18_doublon_gate/paper_draft.tex',
+            'papers/paper20_scalar_rung/paper_draft.tex',
+            'papers/paper22_ew_phase_transition/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Mathlib paper, CPP 2020 (Certified Programs and Proofs).',
@@ -1691,7 +1696,7 @@ CITATION_REGISTRY = {
         'arxiv': '2012.15860',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': None,
+        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/Wang2021.pdf',
         'used_in': ['papers/D5/paper_draft.tex', 'papers/paper17_dark_sector/paper_draft.tex', 'papers/paper21_majorana_rung/paper_draft.tex', 'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         'notes': 'arXiv title: Ultra Unification. States the obstruction for every odd index. DOI checked with Crossref 2026-12-27.',
@@ -1772,20 +1777,19 @@ CITATION_REGISTRY = {
     },
     'DESI2024': {
         'authors': 'DESI Collaboration',
-        'title': 'DESI 2024 VI: cosmological constraints from the measurements of BAO',
-        'journal': None,
-        'volume': None,
-        'page': None,
-        'year': 2024,
-        'doi': None,
+        'title': 'DESI 2024 VI: Cosmological Constraints from the Measurements of Baryon Acoustic Oscillations',
+        'journal': 'JCAP',
+        'volume': 2,
+        'page': '021',
+        'year': 2025,
+        'doi': '10.1088/1475-7516/2025/02/021',
         'arxiv': '2404.03002',
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/DESI2024.pdf',
         'used_in': ['papers/D5/paper_draft.tex', 'papers/paper17_dark_sector/paper_draft.tex'],
         'provides': [],
-        'notes': 'DESI DR1 / 2024 cosmology result. Used in paper17 KV-withdraw '
-                 'reasoning. User verify title exact form.',
+        'notes': 'First data release (DR1).',
     },
     'DESI2025': {
         'authors': 'DESI Collaboration',
@@ -1794,10 +1798,10 @@ CITATION_REGISTRY = {
         'volume': 112,
         'page': '083515',
         'year': 2025,
-        'doi': '10.1103/PhysRevD.112.083515',
+        'doi': '10.1103/tr6y-kpc6',
         'arxiv': '2503.14738',
         'arxiv_verified': True,
-        'doi_verified': None,
+        'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/DESI2025.pdf',
         'used_in': ['papers/D5/paper_draft.tex', 'papers/paper17_dark_sector/paper_draft.tex'],
@@ -1936,7 +1940,7 @@ CITATION_REGISTRY = {
         'arxiv': '2205.01132',
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/Jensen2024.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/Jensen2024.pdf',
         'used_in': ['papers/paper17_dark_sector/paper_draft.tex'],
         'provides': [],
         'notes': 'Dipole symmetry is spontaneously broken throughout the phase diagram of the large-N models. Title and arXiv number read on the arXiv page 2026-12-27.',
@@ -2094,10 +2098,9 @@ CITATION_REGISTRY = {
                     'papers/L2/paper_draft.tex',
                     'papers/paper10_modular_generation/paper_draft.tex'],
         'provides': [],
-        'notes': 'Tenfold-way periodic table of topological phases (Kitaev 2009). '
-                 'BDI class reference for Paper 18 W5 symmetry layer. used_in '
-                 'completed 2026-05-31 to all four actual consumers (D2, L2, '
-                 'paper10, paper18) per Stage-13 finding L2:1.3.',
+        'notes': 'Periodic table of topological phases by symmetry class and dimension. '
+                 'It takes the ten classes from AltlandZirnbauer and does not use the '
+                 'label BDI.',
     },
     'AltlandZirnbauer': {
         'authors': 'Altland, A., Zirnbauer, M. R.',
@@ -2114,8 +2117,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5q/primary-sources/AltlandZirnbauer.pdf',
         'used_in': ['papers/paper18_doublon_gate/paper_draft.tex'],
         'provides': [],
-        'notes': 'Foundational Altland-Zirnbauer symmetry classification. '
-                 'Original 10-fold way / BDI class definition used in Paper 18.',
+        'notes': 'Introduces classes C, CI, D and DIII. The closing section places them with the six earlier classes, BDI among them, in the scheme of Cartan. Kitaev2009 orders the classes by dimension.',
     },
 
     # ════════════════════════════════════════════════════════════════
@@ -2178,7 +2180,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/WetterichSpinor2022.pdf',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex'],
         'provides': [],
         'notes': 'Wetterich pregeometry / spontaneous time-space asymmetry. '
                  'doi_verified 2026-04-26: DOI corrected from JHEP02(2022)169 '
@@ -2202,19 +2204,9 @@ CITATION_REGISTRY = {
         'used_in': ['lean/SKEFTHawking/WetterichNJL.lean',
                     'papers/paper20_scalar_rung/paper_draft.tex'],
         'provides': [],
-        'notes': 'CORRECTED 2026-04-26. Prior entry cited a nonexistent '
-                 '"Wetterich, PLB 901, 136223 (2024) - Spinor gravity from '
-                 'a fermionic four-vertex" — CrossRef 404, INSPIRE/arXiv '
-                 'return no match, and Phase-5z O.2 deep research never '
-                 'referenced any such paper. Replaced with the canonical '
-                 "lattice version of Wetterich's NJL-type 4-fermion spinor-"
-                 'gravity construction: Ann. Phys. 327, 2184 (2012), '
-                 'arXiv:1201.6505. This paper explicitly introduces the '
-                 'nearest-neighbor bond structure formalized in '
-                 'WetterichNJL.lean. doi_verified 2026-04-26 via arXiv '
-                 'record (journal reference on arxiv.org/abs/1201.6505 '
-                 'confirms Ann. Phys. / 10.1016/j.aop.2012.04.005). '
-                 'Hallucinated-citation finding filed as Stage-13 BLOCKER.',
+        'notes': 'Lattice spinor gravity. The action is a product of twelve spinors, and the '
+                 'paper contains no four-fermion interaction. Paper 20 cites it for the '
+                 'lattice construction only. doi_verified 2026-04-26 via arXiv.',
     },
     'Fierz': {
         'authors': 'Fierz, M.',
@@ -2269,7 +2261,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/GiesScherer.pdf',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'Gies-Lippoldt RG-NJL companion. Bibkey is a project-local '
                  'shorthand (not the literal author surname). doi_verified '
@@ -2293,7 +2285,8 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/BardeenHillLindner.json',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex'],
         'provides': [],
         'notes': 'Top-quark condensate / dynamical EWSB foundational paper. '
                  'Pre-arXiv; DOI-only verification path. doi_verified '
@@ -2317,7 +2310,8 @@ CITATION_REGISTRY = {
         'provides': [],
         'notes': 'MTY second paper — explicit SU(2)_L × U(1)_R 4-fermion '
                  'operator (ψ̄_L t_R)(t̄_R ψ_L) with σ = H ∼ ψ̄_R ψ_L '
-                 'identified as SM (1,2)_{+1/2} Higgs doublet. Primary '
+                 'whose conjugate is the SM (1,2)_{+1/2} Higgs doublet (hypercharge of '
+                 'ψ̄_R ψ_L: 1/6 − 2/3 = −1/2). Primary '
                  'precedent for Scenario A in Phase 5z O.2 verdict. '
                  'Pre-arXiv. doi_verified pending — World Scientific MPLA '
                  'CrossRef route, awaiting fetch round.',
@@ -2335,15 +2329,16 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/Hill2025Redux.pdf',
         'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
-                    'lean/SKEFTHawking/BHLGaugeEmbedding.lean'],
+                    'lean/SKEFTHawking/BHLGaugeEmbedding.lean',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex'],
         'provides': [],
-        'notes': 'Hill 2025 redux: bilocal H^i(x,y) ∼ ψ̄_R(x) ψ_L^i(y) with '
-                 'internal wave-function ϕ(r). The dilution factor '
-                 'ϕ(0)/ϕ(∞) is the order parameter resolving the BHL gap '
-                 'problem; natural composite scale ~ 6 TeV with quartic λ '
-                 'consistent with m_H = 125 GeV at few-percent fine-tuning. '
-                 'Most recent load-bearing anchor for Scenario A. '
-                 'doi_verified pending — arXiv abstract fetch round.',
+        'notes': 'Bound state with an internal wave-function ϕ(r) in the Yukawa potential of a '
+                 'coloron of mass M₀. Inputs: |μ| = m_H/√2 = 88 GeV from the observed Higgs mass, '
+                 'and g_Y ≈ 1. Outputs: M₀ = 5.9 TeV (estimate, Eq. 114) or 5.23 TeV (fit to '
+                 'the numerical wave function, Eqs. 121-122), and the quartic coupling '
+                 'λ ≈ 0.23 (Eq. 131). ϕ(0) falls like √(|μ|/M₀), and the tuning is linear in '
+                 '|μ|/M₀. The paper quotes about 1%, about 1.4% and a few percent for it. It '
+                 'does not predict the Higgs mass from ϕ(0).',
     },
     # AndrianovAndrianovAfonin2020 entry REMOVED 2026-04-26 after Stage 13
     # adversarial round verified arXiv:1906.09579 actually resolves to
@@ -2364,7 +2359,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/CsikorFodorHeitger1999.pdf',
         'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex',
-                    'papers/I1/paper_draft.tex'],
+                    'papers/I1/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         'notes': 'CFH 1999 lattice analysis: refined the KLRS96 SM EWPT '
                  'crossover threshold to m_H = 72.4 ± 1.7 GeV. The 72 GeV '
@@ -2385,7 +2381,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/KLRS1996.pdf',
         'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex',
-                    'papers/I1/paper_draft.tex'],
+                    'papers/I1/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         # ⚠️ NOTE REWRITTEN TO THE SOURCE 2026-08-14 (I1 Stage-13 finding 1.3). The
         # previous note read "crossover for m_H >~ 72 GeV … canonical crossover
@@ -2412,8 +2409,9 @@ CITATION_REGISTRY = {
         'arxiv': '1508.07161',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/DOnofrioRummukainen2016.pdf',
-        'used_in': ['papers/D3/paper_draft.tex'],
+        'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/DOnofrioRummukainen2016.pdf',
+        'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         'notes': 'D\'Onofrio-Rummukainen 2016 (arXiv:1508.07161, title '
                  'title-matched against arXiv API 2026-06-10) — the lattice '
@@ -2436,7 +2434,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/ButtazzoEtAl2013.pdf',
-        'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'SM Higgs vacuum stability under RG: lambda_SM dips near '
                  'zero at ~10^11 GeV, placing SM in metastable regime. '
@@ -2456,7 +2454,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/ShaposhnikovWetterich2010.pdf',
-        'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'Asymptotic safety of gravity at NGFP yields m_H = 126 ± few '
                  'GeV via gravitational IR fixed-point on lambda. Phase 5z '
@@ -2479,11 +2477,10 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/Cvetic1999.pdf',
         'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
         'provides': [],
-        'notes': 'Canonical review of top-quark condensation (BHL/MTY/topcolor). '
-                 'Documents that the (1,2)_{+1/2} Higgs identification is generic '
-                 'to the BHL-class embedding; surveys two-doublet and '
-                 'neutrino-condensate extensions. doi_verified pending — APS '
-                 'RMP CrossRef + arXiv hep-ph/9702381 fetch round.',
+        'notes': 'Review of top-quark condensation. Table I gives m_t and m_H of the minimal '
+                 'model: quark loop only (m_H ≈ 2 m_t) and the one-loop running of Bardeen, Hill '
+                 'and Lindner (m_t = 218 GeV, m_H = 239 GeV at a cutoff of 10¹⁹ GeV). '
+                 'doi_verified pending — APS RMP CrossRef + arXiv hep-ph/9702381 fetch round.',
     },
     'PDG2024': {
         'authors': 'Navas, S. et al. (Particle Data Group)',
@@ -2498,11 +2495,15 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/PDG2024.abstract.txt',
         'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
-                    'src/core/provenance.py'],
+                    'src/core/provenance.py',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex',
+                    'papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
         'provides': [],
         'notes': 'PDG 2024 Review of Particle Physics. Source for '
-                 'EW.M_W_GEV / M_Z_GEV / M_H_GEV / V_EW_GEV / SIN2_THETA_W / '
+                 'EW.M_W_GEV / M_Z_GEV / M_H_GEV / V_EW_GEV / SIN2_THETA_W / G_SU2 / G_U1Y / '
                  'G_FERMI_GEV_M2 / Y_TOP / LAMBDA_SM_HIGGS in PARAMETER_PROVENANCE. '
+                 'Table 1.1: M_W, M_Z, sin²θ_W. Section 10: α⁻¹(M_Z) = 127.930 ± 0.008, and the '
+                 'running top mass 163.18 ± 0.54 GeV (Table 10.7). '
                  'doi_verified 2026-04-26 via pdg.lbl.gov (official PDG '
                  '2024 authors page): title, lead author (S. Navas et al.), '
                  'journal, volume, page, year all match.',
@@ -2510,6 +2511,8 @@ CITATION_REGISTRY = {
     'PeskinSchroeder': {
         'authors': 'Peskin, M. E., Schroeder, D. V.',
         'title': 'An Introduction to Quantum Field Theory',
+        'citation_class': 'textbook',
+        'exempt_reason': 'Textbook without DOI. Verified by ISBN 978-0201503975 (OpenLibrary record).',
         'journal': 'textbook',
         'volume': None,
         'page': None,
@@ -2562,7 +2565,8 @@ CITATION_REGISTRY = {
                     'src/core/provenance.py'],
         'provides': [],
         'notes': 'NuFit-6.0 global three-flavor oscillation fit; source for '
-                 'MAJORANA.DELTA_M_SQ_21 / DELTA_M_SQ_31 / THETA_12 / THETA_13 / '
+                 'MAJORANA.DELTA_M_SQ_21 / DELTA_M_SQ_31 / DELTA_M_SQ_32_IO / '
+                 'THETA_12 / THETA_13 / THETA_13_IO / '
                  'THETA_23 / DELTA_CP. Verified via CrossRef DOI lookup '
                  '2026-04-25 (corrected: arXiv 2601.14386 was a hallucination — '
                  'pointed to a different paper; correct ID is 2410.05380; '
@@ -2608,8 +2612,8 @@ CITATION_REGISTRY = {
                     'src/core/provenance.py'],
         'provides': [],
         'notes': 'LEGEND-1000 PCDR. Projected 99.7% CL discovery sensitivity '
-                 'T_{1/2} = 1.3 × 10²⁸ yr; m_ββ = 9-21 meV reach. Covers full '
-                 'inverted-ordering parameter space at 10 yr live time. '
+                 'T_{1/2} = 1.3 × 10²⁸ yr; m_ββ = 9-21 meV reach at 10 yr '
+                 'live time. The smallest m_ββ for inverted ordering is 18.4 ± 1.3 meV. '
                  'Source for MAJORANA.M_BB_LEGEND_*. Verified via arXiv abstract '
                  'page 2026-04-25.',
     },
@@ -3498,11 +3502,60 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Visser2002.pdf',
-        'used_in': ['papers/paper23_linearized_efe/paper_draft.tex'],
+        'used_in': ['papers/paper23_linearized_efe/paper_draft.tex',
+                    'papers/D3/paper_draft.tex'],
         'provides': [],
         'notes': 'Modern review of Sakharov induced gravity. Emphasizes that the '
                  'numerical coefficient is regulator-dependent; only the existence '
                  'of a finite, sign-definite induced G_N is universal.',
+    },
+    'HanischPfaeffleStephan2010': {
+        'authors': 'Hanisch, F. and Pfäffle, F. and Stephan, C. A.',
+        'title': 'The Spectral Action for Dirac Operators with skew-symmetric Torsion',
+        'journal': 'Commun. Math. Phys.',
+        'volume': 300,
+        'page': '877',
+        'year': 2010,
+        'doi': '10.1007/s00220-010-1135-3',
+        'arxiv': '0911.5074',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/HanischPfaeffleStephan2010.pdf',
+        'used_in': ['papers/D3/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Second heat-kernel coefficient of the squared Dirac operator with totally antisymmetric torsion, (1/16π²)∫[(9/2)T₀² − R/3], where T₀² = T_abc T^abc / 6. Unnumbered display after Eq. (7).',
+    },
+    'Fursaev1995': {
+        'authors': 'Fursaev, D. V.',
+        'title': 'Temperature and entropy of a quantum black hole and conformal anomaly',
+        'journal': 'Phys. Rev. D',
+        'volume': 51,
+        'page': '5352',
+        'year': 1995,
+        'doi': None,
+        'arxiv': 'hep-th/9412161',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Fursaev1995.pdf',
+        'used_in': ['papers/D3/paper_draft.tex'],
+        'provides': [],
+        'notes': 'One-loop temperature and entropy of a Schwarzschild hole from the integrated conformal anomaly. The publisher DOI was not confirmed, so none is recorded.',
+    },
+    'FrolovFursaevZelnikov1997': {
+        'authors': 'Frolov, V. P. and Fursaev, D. V. and Zelnikov, A. I.',
+        'title': 'Statistical origin of black hole entropy in induced gravity',
+        'journal': 'Nucl. Phys. B',
+        'volume': 486,
+        'page': '339',
+        'year': 1997,
+        'doi': '10.1016/S0550-3213(96)00678-5',
+        'arxiv': 'hep-th/9607104',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/FrolovFursaevZelnikov1997.pdf',
+        'used_in': ['papers/D3/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Bulk and horizon terms of the induced action, Eqs. (2.18) and (3.6): a Dirac field counts as minus two minimal scalars in both.',
     },
     'Carroll2004': {
         'authors': 'Carroll, S. M.',
@@ -3653,7 +3706,7 @@ CITATION_REGISTRY = {
         'arxiv': None,
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Volovik2022Counting.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Volovik2022Counting.pdf',
         'used_in': ['papers/paper23_linearized_efe/paper_draft.tex'],
         'provides': [],
         'notes': 'NG-mode counting for ADW symmetry breaking: 16 tetrad components → '
@@ -3670,7 +3723,7 @@ CITATION_REGISTRY = {
         'arxiv': '2312.09435',
         'doi_verified': '2026-05-11',
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Volovik2024Vestigial.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Volovik2024Vestigial.pdf',
         'used_in': ['papers/D5/paper_draft.tex', 'papers/paper23_linearized_efe/paper_draft.tex',
                     'papers/paper25_gravitational_waves/paper_draft.tex',
                     'papers/paper34_equivalence_principle/paper_draft.tex',
@@ -3758,7 +3811,7 @@ CITATION_REGISTRY = {
         'arxiv': '1710.06394',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/BakerBellini2017.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/BakerBellini2017.pdf',
         'used_in': ['papers/L1/paper_draft.tex'],
         'provides': [
             'scalar-tensor / vector-tensor elimination from the c_GW bound',
@@ -3778,7 +3831,7 @@ CITATION_REGISTRY = {
         'arxiv': '1710.05877',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/CreminelliVernizzi2017.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/CreminelliVernizzi2017.pdf',
         'used_in': ['papers/L1/paper_draft.tex'],
         'provides': [
             'no-tuning criterion: c_GW unaffected on nearby cosmological solutions',
@@ -3799,7 +3852,7 @@ CITATION_REGISTRY = {
         'arxiv': '1710.05893',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/SaksteinJain2017.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/SaksteinJain2017.pdf',
         'used_in': ['papers/L1/paper_draft.tex'],
         'provides': [
             'c_GW bound combined with cluster + M87 SEP constraints',
@@ -3819,7 +3872,7 @@ CITATION_REGISTRY = {
         'arxiv': '1710.05901',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/EzquiagaZumalacarregui2017.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/EzquiagaZumalacarregui2017.pdf',
         'used_in': ['papers/L1/paper_draft.tex'],
         'provides': [
             'broadest sweep coverage: Einstein-aether, Horava, Generalized Proca, '
@@ -3895,7 +3948,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/KaulMajumdar2000.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex',
-                    'papers/D3/paper_draft.tex'],
+                    'papers/D3/paper_draft.tex',
+                    'papers/D4/paper_draft.tex'],
         'provides': ['SU(2)_k Verlinde-formula derivation of S = A/(4G) − (3/2)logA + c0',
                      'I₀ − I₁ singlet-projection cancellation (Lean: '
                      'singletProjectionGivesExtraInverseHessian)'],
@@ -3922,8 +3976,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Kaul2012Review.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
         'provides': ['Detailed equations for the Kaul-Majumdar SU(2)_k saddle-point',
-                     'Eq. (31) magnetic-quantum-number form of the Verlinde sum',
-                     'Table 2: Domagala-Lewandowski + Meissner γ values'],
+                     'Eq. (31) magnetic-quantum-number form of the Verlinde sum'],
         'notes': 'Comprehensive review with all equations needed for the Wave 3 '
                  'closed-form sub-corollary. Cross-referenced with Kaul-Majumdar 2000.',
     },
@@ -3940,8 +3993,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/DomagalaLewandowski2004.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
-        'provides': ['Immirzi γ ≈ 0.2375 from one counting prescription'],
-        'notes': 'Distinct counting from Meissner; same −3/2 log coefficient.',
+        'provides': ['Corrected count of horizon states, with ln 2/π ≤ γ ≤ ln 3/π'],
+        'notes': 'Refers to Meissner for the value γ = 0.2375. The logarithm is −1/2 ln A, Eq. (5).',
     },
     'Meissner2004': {
         'authors': 'Meissner, K. A.',
@@ -3956,8 +4009,9 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Meissner2004.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
-        'provides': ['Immirzi γ ≈ 0.2739 (Wave 3 default)'],
-        'notes': 'Recent LQG default. Same −3/2 log coefficient as Domagala-Lewandowski.',
+        'provides': ['Immirzi γ = 0.23753295796592, Eqs. (7)-(11)'],
+        'notes': 'Same count as Domagala-Lewandowski, with logarithm −1/2 ln A, Eq. (39). The value '
+                 '0.273985635 is a remark on a different count, with 2j+1 states for spin j.',
     },
     'EngleNouiPerez2010': {
         'authors': 'Engle, J. and Noui, K. and Perez, A.',
@@ -4008,10 +4062,10 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Sen2013Schwarzschild.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex',
                     'papers/D3/paper_draft.tex', 'papers/F/paper_draft.tex'],
-        'provides': ['Heat-kernel result for 4D Schwarzschild: c_log = +(212/45 − 3) ≈ +1.71',
-                     'Explicit disagreement with the Cardy-saddle/Kaul-Majumdar −3/2'],
-        'notes': 'Falsifiability anchor — establishes that −3/2 is NOT universal. '
-                 'Wave 3 cites this as the witness against universal applicability.',
+        'provides': ['4D Schwarzschild, singlet states per unit of mass: +(212/45 − 3) ln(a), A ∝ a²',
+                     'Loop-gravity count in the same variable and ensemble: −2 ln(a)'],
+        'notes': 'Eqs. (1.5), (4.1)-(4.5) and footnote 3. The −3/2 of Kaul and Majumdar multiplies '
+                 'ln(A), so convert before comparing.',
     },
     'Solodukhin2011LivingRev': {
         'authors': 'Solodukhin, S. N.',
@@ -4101,9 +4155,11 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/Mitra2014LogVanish.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex'],
-        'provides': ['Negative result: log correction can vanish in certain LQG counting'],
-        'notes': 'Cited as a non-universality witness alongside Sen 2013. '
-                 'Title and venue verified via arXiv.org fresh-fetch 2026-04-26 '
+        'provides': ['SU(2) count: −3/2 ln A for level k → ∞, Eq. (85), and no logarithm for a '
+                     'fixed level and large area, Eq. (86)',
+                     'Immirzi γ ≈ 0.274 for 2j+1 states per puncture, Eqs. (21)-(23)'],
+        'notes': 'Earlier statement of the result that HorizonFixedLevelCount.lean proves for '
+                 'spin 1/2. Title and venue verified via arXiv.org fresh-fetch 2026-04-26 '
                  '(adversarial-review BLOCKER 1.2 fix).',
     },
     'McGoughVerlinde2013': {
@@ -4873,7 +4929,7 @@ CITATION_REGISTRY = {
     },
     'Dymnikova2018Universe': {
         'authors': 'Dymnikova, I.',
-        'title': 'The Higgs Mechanism and Cosmological Constant Today',
+        'title': 'Generic Features of Thermodynamics of Horizons in Regular Spherical Space-Times of the Kerr-Schild Class',
         'journal': 'Universe',
         'volume': 4,
         'page': 63,
@@ -5257,7 +5313,7 @@ CITATION_REGISTRY = {
         'arxiv': '2209.15487',
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/Touboul2022.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/Touboul2022.pdf',
         'used_in': [
             'papers/D5/paper_draft.tex',
             'papers/paper34_equivalence_principle/paper_draft.tex',
@@ -5310,7 +5366,7 @@ CITATION_REGISTRY = {
         'arxiv': '1207.2442',
         'doi_verified': '2026-12-27',
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/Wagner2012.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/Wagner2012.pdf',
         'used_in': ['papers/D5/paper_draft.tex',
                     'papers/paper34_equivalence_principle/paper_draft.tex'],
         'provides': ['Eotvos parameters of Be-Ti and Be-Al toward Earth, Sun and galactic dark matter'],
@@ -5605,6 +5661,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6d/primary-sources/PDG2022.abstract.txt',
         'used_in': [
             'papers/paper37_chiral_ssb/paper_draft.tex',
+            'papers/paper29_bbn_unified/paper_draft.tex',
         ],
         'provides': ['m_pi = 0.137 GeV', 'f_pi = 0.092 GeV', 'Lambda_QCD ~ 0.1 GeV'],
         'notes': 'Particle Data Group 2022 release; central values for hadron spectroscopy.',
@@ -6045,6 +6102,57 @@ CITATION_REGISTRY = {
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper16_graphene_sk_eft/paper_draft.tex`. Title not present in source bibitem.',
     },
 
+    'BuchmullerPecceiYanagida2005': {
+        'authors': 'Buchmuller, W., Peccei, R. D., and Yanagida, T.',
+        'title': 'Leptogenesis as the origin of matter',
+        'journal': 'Annu. Rev. Nucl. Part. Sci.',
+        'volume': 55,
+        'page': '311',
+        'year': 2005,
+        'doi': '10.1146/annurev.nucl.55.090704.151558',
+        'arxiv': 'hep-ph/0502169',
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/BuchmullerPecceiYanagida2005.pdf',
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Chemical-potential conditions in equilibrium (Sec. 2.5) and leptogenesis. Bibliographic data from INSPIRE record 676999.',
+    },
+
+    'BurnierLaineShaposhnikov2006': {
+        'authors': 'Burnier, Y., Laine, M., and Shaposhnikov, M.',
+        'title': 'Baryon and lepton number violation rates across the electroweak crossover',
+        'journal': 'JCAP',
+        'volume': '02',
+        'page': '007',
+        'year': 2006,
+        'doi': '10.1088/1475-7516/2006/02/007',
+        'arxiv': 'hep-ph/0511246',
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/BurnierLaineShaposhnikov2006.pdf',
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Baryon fraction of B-L for a nonzero Higgs field. Bibliographic data from INSPIRE record 698489.',
+    },
+
+    'FukugitaYanagida1986': {
+        'authors': 'Fukugita, M. and Yanagida, T.',
+        'title': 'Baryogenesis Without Grand Unification',
+        'journal': 'Phys. Lett. B',
+        'volume': 174,
+        'page': '45',
+        'year': 1986,
+        'doi': '10.1016/0370-2693(86)91126-3',
+        'arxiv': None,
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/FukugitaYanagida1986.abstract.txt',
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Leptogenesis: lepton number from Majorana masses converted by electroweak processes (abstract, INSPIRE record 226949).',
+    },
+
     'CohenKaplanNelson1993': {
         'authors': 'Cohen, A. G., Kaplan, D. B., and Nelson, A. E.',
         'title': 'Progress in Electroweak Baryogenesis',
@@ -6057,26 +6165,28 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/CohenKaplanNelson1993.pdf',
-        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex',
+                    'papers/I1/paper_draft.tex'],
         'provides': [],
         'notes': 'Phase 6i Wave 6: original auto-generated stub had a malformed hyperlink-format DOI (\"10.1146/annurev.ns.43.120193.000331}{...\") which broke Crossref verification. Cleaned to canonical DOI; arXiv hep-ph/9302210 added; doi_verified flipped to True. Primary-sources cache fetched via arxiv-pdf back-fill in Wave 6 (387 KB PDF at Phase-6c/primary-sources/CohenKaplanNelson1993.pdf).',
     },
 
     'Cooke2018': {
-        'authors': "R.~J.~Cooke, M.~Pettini, C.~C.~Steidel, ``One percent determination of the primordial deuterium abundance,'' ApJ , 102 (2018), arXiv:1710.11129",
-        'title': '',
-        'journal': 'ApJ',
+        'authors': 'R.~J.~Cooke, M.~Pettini, and C.~C.~Steidel',
+        'title': 'One percent determination of the primordial deuterium abundance',
+        'journal': 'Astrophys. J.',
         'volume': 855,
-        'page': None,
+        'page': '102',
         'year': 2018,
-        'doi': None,
+        'doi': '10.3847/1538-4357/aaab53',
         'arxiv': '1710.11129',
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6b/primary-sources/Cooke2018.pdf',
         'used_in': ['papers/paper29_bbn_unified/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper29_bbn_unified/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper29_bbn_unified/paper_draft.tex`.',
     },
 
     'Coutant2014': {
@@ -6179,20 +6289,20 @@ CITATION_REGISTRY = {
     },
 
     'Csaki2024': {
-        'authors': "C.~Cs\'aki, R.~Ovadia, O.~Telem, J.~Terning, and A.~Yankielowicz, JHEP , 165 (2024); arXiv:2406.13738",
-        'title': '',
+        'authors': "C.~Cs\\'aki, R.~Ovadia, O.~Telem, J.~Terning, and S.~Yankielowicz",
+        'title': 'Abelian Instantons and Monopole Scattering',
         'journal': 'JHEP',
-        'volume': 2024,
-        'page': None,
+        'volume': 11,
+        'page': '165',
         'year': 2024,
-        'doi': None,
+        'doi': '10.1007/JHEP11(2024)165',
         'arxiv': '2406.13738',
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5d/primary-sources/Csaki2024.pdf',
         'used_in': ['papers/paper5_adw_gap/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper5_adw_gap/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper5_adw_gap/paper_draft.tex`.',
     },
 
     'DPR1991': {
@@ -6876,7 +6986,7 @@ CITATION_REGISTRY = {
         'arxiv': 'quant-ph/0108062',
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Brylinski2002.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Brylinski2002.pdf',
         'used_in': ['papers/D8/paper_draft.tex'],
         'provides': [],
         'notes': 'Entangling-gate universality criterion; the SU(4) density witness for the trapped-ion Molmer-Sorensen alphabet. arXiv ID verified 2026-05-31.',
@@ -7094,20 +7204,20 @@ CITATION_REGISTRY = {
     },
 
     'NastaseSonnenschein2025': {
-        'authors': 'H.~Nastase and J.~Sonnenschein, arXiv:2502.13765 (2025)',
-        'title': '',
-        'journal': None,
-        'volume': None,
-        'page': None,
+        'authors': 'H.~Nastase and J.~Sonnenschein',
+        'title': 'Nonabelian fluids and helicities',
+        'journal': 'JHEP',
+        'volume': 7,
+        'page': '015',
         'year': 2025,
-        'doi': None,
+        'doi': '10.1007/JHEP07(2025)015',
         'arxiv': '2502.13765',
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-3/primary-sources/NastaseSonnenschein2025.pdf',
         'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper3_gauge_erasure/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Euler-Yang-Mills equation for a fluid with velocity in the adjoint, from a Lagrangian, with conserved non-Abelian helicities. Two direct non-Abelian versions of the Clebsch construction do not give it.',
     },
 
     'Nielsen1981a': {
@@ -7285,20 +7395,20 @@ CITATION_REGISTRY = {
     },
 
     'Planck2020VI': {
-        'authors': "Planck Collaboration, ``Planck 2020 results VI: cosmological parameters,'' A\\&A , A6 (2020), arXiv:1807.06209",
-        'title': '',
-        'journal': None,
+        'authors': 'Planck Collaboration',
+        'title': 'Planck 2018 results. VI. Cosmological parameters',
+        'journal': 'Astron. Astrophys.',
         'volume': 641,
-        'page': None,
+        'page': 'A6',
         'year': 2020,
-        'doi': None,
+        'doi': '10.1051/0004-6361/201833910',
         'arxiv': '1807.06209',
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6b/primary-sources/Planck2020VI.pdf',
         'used_in': ['papers/paper29_bbn_unified/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper29_bbn_unified/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper29_bbn_unified/paper_draft.tex`.',
     },
 
     'ProfumoRamsey2007': {
@@ -7313,7 +7423,8 @@ CITATION_REGISTRY = {
         'doi_verified': False,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6c/primary-sources/ProfumoRamsey2007.pdf',
-        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex'],
+        'used_in': ['papers/paper33_ewbg_chirality_wall/paper_draft.tex',
+                    'papers/paper22_ew_phase_transition/paper_draft.tex'],
         'provides': [],
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper33_ewbg_chirality_wall/paper_draft.tex`.',
     },
@@ -7424,13 +7535,13 @@ CITATION_REGISTRY = {
     },
 
     'Seiberg2023': {
-        'authors': 'N.~Seiberg, arXiv:2211.12543 (2023)',
-        'title': 'SciPost Phys.',
-        'journal': None,
+        'authors': 'M.~Cheng and N.~Seiberg',
+        'title': "Lieb-Schultz-Mattis, Luttinger, and 't Hooft -- anomaly matching in lattice systems",
+        'journal': 'SciPost Phys.',
         'volume': 15,
-        'page': None,
+        'page': '051',
         'year': 2023,
-        'doi': None,
+        'doi': '10.21468/SciPostPhys.15.2.051',
         'arxiv': '2211.12543',
         'doi_verified': False,
         'inprep': False,
@@ -7442,12 +7553,12 @@ CITATION_REGISTRY = {
 
     'SeibergShao2024': {
         'authors': 'N.~Seiberg and S.-H.~Shao',
-        'title': 'SciPost Phys.',
-        'journal': None,
+        'title': 'Majorana chain and Ising model -- (non-invertible) translations, anomalies, and emanant symmetries',
+        'journal': 'SciPost Phys.',
         'volume': 16,
-        'page': None,
+        'page': '064',
         'year': 2024,
-        'doi': None,
+        'doi': '10.21468/SciPostPhys.16.3.064',
         'arxiv': '2307.02534',
         'doi_verified': False,
         'inprep': False,
@@ -7544,8 +7655,8 @@ CITATION_REGISTRY = {
     },
 
     'TPF2024': {
-        'authors': 'R.~Thorngren, J.~Preskill, and L.~Fidkowski, arXiv:2601.04304 (2026)',
-        'title': '',
+        'authors': 'R.~Thorngren, J.~Preskill, and L.~Fidkowski',
+        'title': 'Chiral Lattice Gauge Theories from Symmetry Disentanglers',
         'journal': None,
         'volume': None,
         'page': None,
@@ -7557,7 +7668,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5e/primary-sources/TPF2024.pdf',
         'used_in': ['papers/paper7_chirality_formal/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper7_chirality_formal/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper7_chirality_formal/paper_draft.tex`.',
     },
 
     'TPF2026': {
@@ -7597,12 +7708,12 @@ CITATION_REGISTRY = {
     },
 
     'Terwilliger2001': {
-        'authors': 'P.~Terwilliger, arXiv:math/0307016',
-        'title': '',
+        'authors': 'P.~Terwilliger',
+        'title': 'Two relations that generalize the q-Serre relations and the Dolan-Grady relations',
         'journal': None,
         'volume': None,
         'page': None,
-        'year': None,
+        'year': 2003,
         'doi': None,
         'arxiv': 'math/0307016',
         'doi_verified': False,
@@ -7610,7 +7721,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5c/primary-sources/Terwilliger2001.pdf',
         'used_in': ['papers/paper11_quantum_group/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper11_quantum_group/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper11_quantum_group/paper_draft.tex`.',
     },
 
     'Tong2022': {
@@ -7631,20 +7742,20 @@ CITATION_REGISTRY = {
     },
 
     'Torrieri2020': {
-        'authors': 'G.~Torrieri, Phys.\\ Rev.\\ D , 076009 (2020)',
-        'title': '',
-        'journal': None,
-        'volume': 102,
-        'page': None,
+        'authors': 'G.~Torrieri',
+        'title': 'The ideal hydrodynamic limit and non-Abelian gauge symmetries',
+        'journal': 'Eur. Phys. J. A',
+        'volume': 56,
+        'page': '121',
         'year': 2020,
-        'doi': None,
-        'arxiv': None,
+        'doi': '10.1140/epja/s10050-020-00121-z',
+        'arxiv': '1810.12468',
         'doi_verified': False,
         'inprep': False,
-        'primary_source_path': None,
+        'primary_source_path': 'Lit-Search/Phase-3/primary-sources/Torrieri2020.pdf',
         'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper3_gauge_erasure/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Ideal-fluid local equilibrium with one flow frame is incompatible with non-Abelian gauge symmetry if the local color charge density is not zero.',
     },
 
     'Vladimirov2012': {
@@ -8234,13 +8345,13 @@ CITATION_REGISTRY = {
     },
 
     'kitaev2006': {
-        'authors': "A.~Kitaev, ``Anyons in an exactly solved model and beyond,''",
-        'title': 'Ann.\\ Phys.',
-        'journal': None,
+        'authors': 'A.~Kitaev',
+        'title': 'Anyons in an exactly solved model and beyond',
+        'journal': 'Ann. Phys.',
         'volume': 321,
-        'page': None,
+        'page': '2-111',
         'year': 2006,
-        'doi': None,
+        'doi': '10.1016/j.aop.2005.10.005',
         'arxiv': 'cond-mat/0506438',
         'doi_verified': False,
         'inprep': False,
@@ -8386,8 +8497,8 @@ CITATION_REGISTRY = {
     },
 
     'tpf2026': {
-        'authors': 'R.~Thorngren, J.~Preskill, and L.~Fidkowski, arXiv:2601.04304 (2026)',
-        'title': '',
+        'authors': 'R.~Thorngren, J.~Preskill, and L.~Fidkowski',
+        'title': 'Chiral Lattice Gauge Theories from Symmetry Disentanglers',
         'journal': None,
         'volume': None,
         'page': None,
@@ -8399,7 +8510,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5b/primary-sources/tpf2026.pdf',
         'used_in': ['papers/paper9_sm_anomaly_drinfeld/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper9_sm_anomaly_drinfeld/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper9_sm_anomaly_drinfeld/paper_draft.tex`.',
     },
 
     'turaev2010': {
@@ -8578,30 +8689,6 @@ CITATION_REGISTRY = {
     # cited in src/core/provenance.py must be a registered bibkey.
     # ════════════════════════════════════════════════════════════════════
 
-    'PDG2024Particle': {
-        'authors': 'Particle Data Group (Navas et al.)',
-        'title': 'Review of Particle Physics',
-        'journal': 'Prog. Theor. Exp. Phys.',
-        'volume': '2024',
-        'page': '083C01',
-        'year': 2024,
-        'doi': '10.1093/ptep/ptae163',
-        'arxiv': None,
-        'doi_verified': True,
-        'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/PDG2024Particle.abstract.txt',
-        'used_in': ['src/core/provenance.py'],
-        'provides': [
-            'EW.G_FERMI_GEV_M2 (muon-lifetime Fermi constant)',
-            'EW.G_SU2 / EW.G_U1Y (gauge couplings)',
-            'EW.LAMBDA_SM_HIGGS (Higgs quartic coupling)',
-            'EW.M_W_GEV / EW.M_Z_GEV (gauge boson masses)',
-            'EW.SIN2_THETA_W (weak mixing angle, on-shell scheme)',
-            'EW.V_EW_GEV (EW vacuum expectation value)',
-        ],
-        'notes': 'PDG 2024 master citation for SM electroweak parameters consumed by paper20/22 + Phase 5z/6c. Replaces the Wave 2 advisory residual where 7 EW.* provenance entries had this DOI but no registered bibkey.',
-    },
-
     'LIGOSensitivity2015': {
         'authors': 'Aasi, J. et al. (LIGO Scientific Collaboration)',
         'title': 'Advanced LIGO',
@@ -8642,25 +8729,6 @@ CITATION_REGISTRY = {
         'notes': 'GW170817 detection paper (PRL 119:161101). Distinct from Abbott2017GW170817 (which canonical-tracks the multimessenger speed-of-graviton paper ApJL 848:L13 used for HC_BOUND_LIGO_C_SQ in paper40). Both Abbott2017 papers cite the same event but address different physics.',
     },
 
-    'DESI2024DR2': {
-        'authors': 'DESI Collaboration (Adame et al.)',
-        'title': 'DESI 2024 III + IV: Baryon Acoustic Oscillations from Galaxies and Quasars + Cosmological Constraints',
-        'journal': 'arXiv',
-        'volume': None,
-        'page': '2404.03002',
-        'year': 2024,
-        'doi': '10.48550/arXiv.2404.03002',
-        'arxiv': '2404.03002',
-        'doi_verified': True,
-        'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/DESI2024DR2.pdf',
-        'used_in': ['src/core/provenance.py'],
-        'provides': [
-            'FLRW.W_A_DESI_DR2 (dark-energy w_a parameter from DESI DR2)',
-            'FLRW.W_DE_DESI_DR2_TODAY (w_DE present-day from DESI DR2)',
-        ],
-        'notes': 'DESI DR2 BAO + cosmological constraints. arXiv-DOI form per Crossref convention (no journal DOI yet).',
-    },
 
     'WaveDeepResearchSMG2024': {
         'authors': 'Roehm, J. (project-internal deep research)',
@@ -8684,7 +8752,7 @@ CITATION_REGISTRY = {
 
     'KamLANDZen2024': {
         'authors': 'KamLAND-Zen Collaboration (Abe et al.)',
-        'title': 'KamLAND-Zen 800 final results on neutrinoless double-beta decay (v2 March 2026)',
+        'title': 'Search for Majorana Neutrinos with the Complete KamLAND-Zen Dataset',
         'journal': 'arXiv',
         'volume': None,
         'page': '2406.11438',
@@ -8694,12 +8762,11 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/KamLANDZen2024.pdf',
-        'used_in': ['src/core/provenance.py'],
-        'provides': [
-            'MAJORANA.M_BB_KAMLAND_ZEN_MEV_LOWER (effective Majorana mass lower bound)',
-            'MAJORANA.M_BB_KAMLAND_ZEN_MEV_UPPER (effective Majorana mass upper bound)',
-        ],
-        'notes': 'KamLAND-Zen 0νββ effective Majorana mass <m_ββ> band. arXiv-DOI form (no journal DOI at this writing).',
+        'used_in': [],
+        'provides': [],
+        'notes': 'arXiv entry of the paper registered as KamLANDZen800 (Phys. Rev. Lett. 135, 262501). '
+                 'Cite KamLANDZen800. The values 28 and 122 meV are the upper limits on m_ββ for the '
+                 'largest and the smallest nuclear matrix element.',
     },
 
     'TypeISeesawJHEP2024': {
@@ -9753,13 +9820,13 @@ CITATION_REGISTRY = {
         'notes': 'BDG action 4D generalization (Phase 6m TA-R3 §7).',
     },
     'MoradiYazdiZilhao2025BDG': {
-        'authors': 'Moradi, M., Yazdi, Y. K., Zilhão, M.',
-        'title': 'Bi-action formulations of causal-set quantum gravity',
+        'authors': 'Moradi, H., Yazdi, Y. K., Zilhão, M.',
+        'title': 'Fluctuations and Correlations in Causal Set Theory',
         'journal': 'Class. Quantum Grav.',
         'volume': 42,
         'page': '045017',
         'year': 2025,
-        'doi': '10.1088/1361-6382/ada3a4',
+        'doi': '10.1088/1361-6382/adacd4',
         'arxiv': '2407.03395',
         'doi_verified': None,
         'inprep': False,
@@ -9771,20 +9838,19 @@ CITATION_REGISTRY = {
     },
     'AdamsonWallden2025BDG': {
         'authors': 'Adamson, A., Wallden, P.',
-        'title': 'Quantum-counting bi-action formulations for causal sets',
-        'journal': 'arXiv preprint',
-        'volume': None,
-        'page': None,
-        'year': 2025,
-        'doi': None,
+        'title': 'Benincasa-Dowker-Glaser causal set actions by quantum counting',
+        'journal': 'Phys. Rev. Research',
+        'volume': 8,
+        'page': '023188',
+        'year': 2026,
+        'doi': '10.1103/qdst-yrh6',
         'arxiv': '2505.22217',
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/AdamsonWallden2025BDG.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'Quantum-counting BDG actions (Phase 6m TA-R3 §5; preprint, '
-                 'Crossref DOI tba).',
+        'notes': 'The arXiv version in the cache has the title without "Glaser". Quantum counting for causal-set actions.',
     },
 
     # ──── Track A NO-GO supplementary ────
@@ -10038,7 +10104,7 @@ CITATION_REGISTRY = {
     },
     'CadoniCasadioGiustiTuveri2018PRD': {
         'authors': 'Cadoni, M., Casadio, R., Giusti, A., Tuveri, M.',
-        'title': 'Quasilocal mass and the dark universe',
+        'title': 'Emergence of a Dark Force in Corpuscular Gravity',
         'journal': 'Phys. Rev. D',
         'volume': 97,
         'page': '044047',
@@ -10088,12 +10154,12 @@ CITATION_REGISTRY = {
     },
     'CadoniSanna2020': {
         'authors': 'Cadoni, M., Sanna, A. P.',
-        'title': 'Emergent dark energy from gravitational asymptotic dynamics',
-        'journal': 'Int. J. Mod. Phys. D',
-        'volume': 29,
-        'page': '2040008',
-        'year': 2020,
-        'doi': '10.1142/S0218271820400088',
+        'title': 'Emergence of a Cosmological Constant in Anisotropic Fluid Cosmology',
+        'journal': 'Int. J. Mod. Phys. A',
+        'volume': 36,
+        'page': '2150156',
+        'year': 2021,
+        'doi': '10.1142/S0217751X21501566',
         'arxiv': '2012.08335',
         'doi_verified': None,
         'inprep': False,
@@ -10120,8 +10186,8 @@ CITATION_REGISTRY = {
                  '(Phase 6m TB-R1, TC-R1).',
     },
     'Padmanabhan2014IJMPD': {
-        'authors': 'Padmanabhan, T.',
-        'title': 'The atoms of space, gravity and the cosmological constant',
+        'authors': 'Padmanabhan, T., Padmanabhan, H.',
+        'title': 'Cosmological Constant from the Emergent Gravity Perspective',
         'journal': 'Int. J. Mod. Phys. D',
         'volume': 23,
         'page': '1430011',
@@ -10165,7 +10231,7 @@ CITATION_REGISTRY = {
         'arxiv_verified': True,
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/LiWang2025.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/LiWang2025.pdf',
         'used_in': ['papers/D5/paper_draft.tex'],
         'provides': [],
         'notes': 'Tables 5 and 6: ln B of seven holographic models against LambdaCDM with DESI DR1.',
@@ -10182,7 +10248,7 @@ CITATION_REGISTRY = {
         'arxiv_verified': True,
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/TyagiHaridasuBasak2024.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/TyagiHaridasuBasak2024.pdf',
         'used_in': ['papers/D5/paper_draft.tex'],
         'provides': [],
         'notes': 'Table 2: log B, positive when LambdaCDM is preferred. 6.2 is the gravity-thermodynamics value, not holographic dark energy.',
@@ -10199,7 +10265,7 @@ CITATION_REGISTRY = {
         'arxiv_verified': True,
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Yerokhin2026.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Yerokhin2026.pdf',
         'used_in': ['papers/D5/paper_draft.tex'],
         'provides': [],
         'notes': 'Section 3.1: at most one crossing of w = -1, from above to below.',
@@ -10216,7 +10282,7 @@ CITATION_REGISTRY = {
         'arxiv_verified': True,
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/WangHuiKhoury2012.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/WangHuiKhoury2012.pdf',
         'used_in': ['papers/D5/paper_draft.tex'],
         'provides': [],
         'notes': 'Screened scalars cannot drive self-acceleration.',
@@ -10233,7 +10299,7 @@ CITATION_REGISTRY = {
         'arxiv_verified': True,
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/HuSawicki2007.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/HuSawicki2007.pdf',
         'used_in': ['papers/D5/paper_draft.tex'],
         'provides': [],
         'notes': 'Condition for the Galaxy to stay at high curvature.',
@@ -10250,7 +10316,7 @@ CITATION_REGISTRY = {
         'arxiv_verified': True,
         'doi_verified': None,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/DesmondFerreira2020.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/DesmondFerreira2020.pdf',
         'used_in': ['papers/D5/paper_draft.tex'],
         'provides': [],
         'notes': 'f_R0 < 1.4e-8 for the Hu-Sawicki model with n = 1.',
@@ -10449,12 +10515,12 @@ CITATION_REGISTRY = {
     },
     'DaiStojkovic2017': {
         'authors': 'Dai, D.-C., Stojkovic, D.',
-        'title': 'Inconsistencies in Verlinde\'s emergent gravity',
+        'title': "Comment on 'Covariant version of Verlinde's emergent gravity'",
         'journal': 'Phys. Rev. D',
         'volume': 96,
-        'page': '044025',
+        'page': '108501',
         'year': 2017,
-        'doi': '10.1103/PhysRevD.96.044025',
+        'doi': '10.1103/PhysRevD.96.108501',
         'arxiv': '1706.07854',
         'doi_verified': None,
         'inprep': False,
@@ -10467,8 +10533,8 @@ CITATION_REGISTRY = {
     # ──── Track B supporting (DEC corpus / Bullet-Cluster / SFDM bridge) ────
 
     'Zeng2017BAOAmplitude': {
-        'authors': 'Zeng, D.',
-        'title': 'Verlinde-2017 BAO matter-power-spectrum tension',
+        'authors': 'Zeng, D.-F.',
+        'title': 'dℓ(z) and BAO in the emergent gravity and the dark universe',
         'journal': 'arXiv preprint',
         'volume': None,
         'page': None,
@@ -10747,12 +10813,12 @@ CITATION_REGISTRY = {
     },
     'AlonsoSerranoLiska2022Unimodular': {
         'authors': 'Alonso-Serrano, A., Liška, M.',
-        'title': 'Trace-free Einstein equations from entanglement equilibrium',
-        'journal': 'Phys. Rev. D',
-        'volume': 105,
-        'page': '124068',
+        'title': 'Thermodynamics of spacetime and unimodular gravity',
+        'journal': 'Int. J. Geom. Methods Mod. Phys.',
+        'volume': 19,
+        'page': '2230002',
         'year': 2022,
-        'doi': '10.1103/PhysRevD.105.124068',
+        'doi': '10.1142/S0219887822300021',
         'arxiv': '2112.06301',
         'doi_verified': None,
         'inprep': False,
@@ -10780,29 +10846,28 @@ CITATION_REGISTRY = {
                  '(Phase 6m TC-R1/R2 §3).',
     },
     'AlvarezGonzalezMartin2012Unimodular': {
-        'authors': 'Álvarez, E., González-Martín, S.',
-        'title': 'Graviton self-coupling and unimodular gravity',
+        'authors': 'Barceló, C., Carballo-Rubio, R., Garay, L. J.',
+        'title': 'Unimodular gravity and general relativity from graviton self-interactions',
         'journal': 'Phys. Rev. D',
-        'volume': None,
-        'page': None,
-        'year': 2012,
-        'doi': None,
+        'volume': 89,
+        'page': '124019',
+        'year': 2014,
+        'doi': '10.1103/PhysRevD.89.124019',
         'arxiv': '1401.2941',
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/AlvarezGonzalezMartin2012Unimodular.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'Graviton self-coupling <-> unimodular equivalence '
-                 '(Phase 6m TC-R3 §1). PRD/JHEP venue.',
+        'notes': 'The key does not name the authors. Graviton self-interactions lead to unimodular gravity as well as to general relativity.',
     },
     'Volovik2010Relaxation': {
         'authors': 'Volovik, G. E.',
-        'title': 'Vacuum energy: myths and reality / relaxation cosmology',
-        'journal': 'Ann. Phys.',
-        'volume': 14,
-        'page': '165',
-        'year': 2009,
+        'title': 'The Superfluid Universe',
+        'journal': 'Int. Ser. Monogr. Phys.',
+        'volume': 156,
+        'page': '570-618',
+        'year': 2013,
         'doi': None,
         'arxiv': '1004.0597',
         'doi_verified': None,
@@ -10810,12 +10875,11 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/Volovik2010Relaxation.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'Vacuum-energy thermodynamics; relaxation cosmology; '
-                 'SM-as-topological-medium (Phase 6m TC-R2/R3 §6, §8).',
+        'notes': 'Chapter in Novel Superfluids, Vol. 1 (Oxford University Press). arXiv version of 2010. Vacuum energy, relaxation cosmology, the Standard Model as a topological medium.',
     },
     'LiuLeeRobustnessFixedRd2025': {
-        'authors': 'Liu, Y., Lee, B.-H.',
-        'title': 'Robustness of fixed-r_d analysis: ~3 sigma DDE preference is not reproduced',
+        'authors': 'Lee, S.',
+        'title': 'Comparing ΛCDM, ωCDM, and ω0ωaCDM models with DESI DR2 BAO: Redshift-Resolved Diagnostics and the Role of r_d',
         'journal': 'arXiv preprint',
         'volume': None,
         'page': None,
@@ -10827,12 +10891,11 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/LiuLeeRobustnessFixedRd2025.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'Direct fixed-r_d robustness: ~3 sigma DDE not reproduced '
-                 '(Phase 6m TB-R2, TC-R2/R3 §3). Preprint.',
+        'notes': 'The key does not name the authors. Reanalysis of the DESI DR2 distances with model selection.',
     },
     'ParkRatra2025rd': {
         'authors': 'Park, C.-G., Ratra, B.',
-        'title': 'r_d treatment as DDE-preference driver; A_L freedom',
+        'title': 'Is excess smoothing of Planck CMB anisotropy data partially responsible for evidence for dark energy dynamics in other w(z)CDM parametrizations?',
         'journal': 'arXiv preprint',
         'volume': None,
         'page': None,
@@ -10849,10 +10912,10 @@ CITATION_REGISTRY = {
     },
     'MirpoorianJedamzikPogosian2025Recombination': {
         'authors': 'Mirpoorian, S., Jedamzik, K., Pogosian, L.',
-        'title': 'Modified recombination absorbs DESI/CMB tension within Lambda-CDM',
-        'journal': 'arXiv preprint',
-        'volume': None,
-        'page': None,
+        'title': 'Is Dynamical Dark Energy Necessary? DESI BAO and Modified Recombination',
+        'journal': 'JCAP',
+        'volume': 12,
+        'page': '050',
         'year': 2025,
         'doi': None,
         'arxiv': '2504.15274',
@@ -10862,16 +10925,16 @@ CITATION_REGISTRY = {
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
         'notes': 'Modified recombination absorbs DESI/CMB tension within Lambda-CDM '
-                 '(Phase 6m TB-R2, TC-R2). Preprint.',
+                 '(Phase 6m TB-R2, TC-R2).',
     },
     'ChakrabortyBCH2015': {
         'authors': 'Chakraborty, S.',
-        'title': 'Padmanabhan-class BCH four-laws consistency',
-        'journal': 'Eur. Phys. J. C',
-        'volume': 75,
-        'page': '593',
+        'title': 'Lanczos-Lovelock gravity from a thermodynamic perspective',
+        'journal': 'JHEP',
+        'volume': 8,
+        'page': '029',
         'year': 2015,
-        'doi': '10.1140/epjc/s10052-015-3815-9',
+        'doi': '10.1007/JHEP08(2015)029',
         'arxiv': '1505.07272',
         'doi_verified': None,
         'inprep': False,
@@ -10882,7 +10945,7 @@ CITATION_REGISTRY = {
     },
     'CaiCao2007Lovelock': {
         'authors': 'Cai, R.-G., Cao, L.-M.',
-        'title': 'Thermodynamics of apparent horizon in brane-world scenario / Lovelock thermodynamics',
+        'title': 'Thermodynamics of Apparent Horizon in Brane World Scenario',
         'journal': 'Nucl. Phys. B',
         'volume': 785,
         'page': '135',
@@ -10919,7 +10982,7 @@ CITATION_REGISTRY = {
 
     'LodhaCompanion2025DESI': {
         'authors': 'Lodha, K. et al. (DESI Collaboration)',
-        'title': 'DESI DR2: companion paper to DR2 BAO cosmological constraints',
+        'title': 'Extended Dark Energy analysis using DESI DR2 BAO measurements',
         'journal': 'arXiv preprint',
         'volume': None,
         'page': None,
@@ -10934,8 +10997,8 @@ CITATION_REGISTRY = {
         'notes': 'DESI DR2 companion paper (Phase 6m TA-R1, TC-R1). Preprint.',
     },
     'SahEtAl2025DESI': {
-        'authors': 'Sah, M. R. et al.',
-        'title': 'DESI DR2 phantom-crossing analysis',
+        'authors': 'Gu, G. et al.',
+        'title': 'Dynamical Dark Energy in light of the DESI DR2 Baryonic Acoustic Oscillations Measurements',
         'journal': 'arXiv preprint',
         'volume': None,
         'page': None,
@@ -10947,11 +11010,11 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/SahEtAl2025DESI.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'DESI DR2 phantom-crossing analysis (Phase 6m TA-R1 §3). Preprint.',
+        'notes': 'The key does not name the authors. Dark energy equation of state from DESI DR2.',
     },
     'YinWang2025SNSystematics': {
-        'authors': 'Yin, Z., Wang, X.',
-        'title': 'DESY5 low-z SN ~0.043 mag offset; <~ 2 sigma DDE under correction',
+        'authors': 'Huang, L., Cai, R.-G., Wang, S.-J.',
+        'title': 'The DESI DR1/DR2 evidence for dynamical dark energy is biased by low-redshift supernovae',
         'journal': 'Sci. China Phys. Mech. Astron.',
         'volume': None,
         'page': None,
@@ -10963,12 +11026,11 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/YinWang2025SNSystematics.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'DESY5 low-z SN ~0.043 mag offset; <~ 2 sigma DDE under correction '
-                 '(Phase 6m TB-R3 §2, TC-R2 §6).',
+        'notes': 'The key does not name the authors. Effect of the low-redshift DESY5 supernovae on the dark-energy fit.',
     },
     'WangYinTension2025rd': {
-        'authors': 'Wang, X., Yin, Z.',
-        'title': 'CMB / BAO / SN tensions and apparent DDE significance',
+        'authors': 'Wang, D., Mota, D.',
+        'title': 'Did DESI DR2 truly reveal dynamical dark energy?',
         'journal': 'arXiv preprint',
         'volume': None,
         'page': None,
@@ -10984,8 +11046,8 @@ CITATION_REGISTRY = {
                  '(Phase 6m TB-R2, TC-R2 §6). Preprint.',
     },
     'ColgainEtAl2025DESI': {
-        'authors': "Colgáin, E. Ó. et al.",
-        'title': 'DESI DR2 sensitivity to SN sample / prior ranges',
+        'authors': 'Ó Colgáin, E., Pourojaghi, S., Sheikh-Jabbari, M. M., Yin, L.',
+        'title': 'How much has DESI dark energy evolved since DR1?',
         'journal': 'arXiv preprint',
         'volume': None,
         'page': None,
@@ -11002,26 +11064,26 @@ CITATION_REGISTRY = {
     },
     'Turyshev2026DESI': {
         'authors': 'Turyshev, S. G.',
-        'title': 'DESI DR2 reanalysis',
-        'journal': 'arXiv preprint',
-        'volume': None,
-        'page': None,
+        'title': 'Dark Energy After DESI DR2: Observational Status, Reconstructions, and Physical Models',
+        'journal': 'Phys. Rev. D',
+        'volume': 113,
+        'page': '103540',
         'year': 2026,
-        'doi': None,
+        'doi': '10.1103/dqxw-yp1j',
         'arxiv': '2602.05368',
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6m/primary-sources/Turyshev2026DESI.pdf',
         'used_in': ['papers/paper45_phase6m_review/paper_draft.tex'],
         'provides': [],
-        'notes': 'DESI DR2 reanalysis (Phase 6m TA-R3 §11). Preprint.',
+        'notes': 'Review of dark energy after DESI DR2 (Phase 6m TA-R3 §11).',
     },
     'ChiangSchiveChiueh2021EridanusII': {
         'authors': 'Chiang, B.-T., Schive, H.-Y., Chiueh, T.',
-        'title': 'SFDM heating-resonance refinement of Marsh-Niemeyer',
+        'title': 'Soliton Oscillations and Revised Constraints from Eridanus II of Fuzzy Dark Matter',
         'journal': 'Phys. Rev. D',
-        'volume': None,
-        'page': None,
+        'volume': 103,
+        'page': '103019',
         'year': 2021,
         'doi': None,
         'arxiv': '2104.13359',
@@ -11600,18 +11662,18 @@ CITATION_REGISTRY = {
     'Wetterich1990': {
         'authors': 'Wetterich, C.',
         'title': 'Average action and the renormalization group equations',
-        'journal': 'Z. Phys. C',
-        'volume': 48,
-        'page': '693',
-        'year': 1990,
-        'doi': '10.1007/BF01614701',
+        'journal': 'Nucl. Phys. B',
+        'volume': 352,
+        'page': '529-584',
+        'year': 1991,
+        'doi': '10.1016/0550-3213(91)90099-J',
         'arxiv': None,
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': None,
-        'used_in': ['papers/D3/paper_draft.tex'],
+        'used_in': [],
         'provides': ['Wetterich-NJL composite-scalar channel; effective average-action framework underlying the cosmon-NJL line cited in D3 §(BHL)'],
-        'notes': 'D3 §(BHL) cites for "Wetterich-NJL scalar channel". Best-match early-1990s composite-Higgs/cosmon-NJL reference. Pre-arXiv.',
+        'notes': 'Effective average action. The Z. Phys. C 48, 693 (1990) article by the same author has another title and subject.',
     },
     'Wetterich2017': {
         'authors': 'Wetterich, C.',
@@ -12522,10 +12584,10 @@ CITATION_REGISTRY = {
         'doi': '10.1007/10933596_3', 'arxiv': None,
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/IrwinHilton2005.abstract.txt',
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/IrwinHilton2005.pdf',
         'used_in': ['papers/D12/paper_draft.tex'],
         'provides': ['The standard TES review: electrothermal loop gain, responsivity, thermal and Johnson noise budgets.'],
-        'notes': 'Standard review carrying the loop-gain convention L = P_J*alpha/(G*T) that 6EC proves equivalent to its own definition (loopGain_eq_irwinHilton). ⚠️ PROVISIONAL ATTRIBUTION: this project holds this source only as a resolved DOI record and has NOT inspected its text (see the verification record at primary_source_path). Irwin1995, which is read, carries the same convention and is the citation D12 leans on; this entry is attached as the standard review, and D12 §3 says so in the prose rather than trusting it silently.',
+        'notes': 'Standard review carrying the loop-gain convention L = P_J*alpha/(G*T) that 6EC proves equivalent to its own definition (loopGain_eq_irwinHilton). The PDF is the preprint of the chapter. Irwin1995 has the same convention.',
     },
     'deHaan2025': {
         'authors': 'de Haan, T.',
@@ -12711,11 +12773,11 @@ CITATION_REGISTRY = {
     'Audenaert2007': {
         'authors': 'K.~M.~R. Audenaert',
         'title': 'A sharp continuity estimate for the von Neumann entropy',
-        'journal': 'Math. Theor',
+        'journal': 'J. Phys. A',
         'volume': 40,
-        'page': None,
+        'page': '8127-8136',
         'year': 2007,
-        'doi': None,
+        'doi': '10.1088/1751-8113/40/28/S18',
         'arxiv': 'quant-ph/0610146',
         'doi_verified': False,
         'inprep': False,
@@ -12766,11 +12828,11 @@ CITATION_REGISTRY = {
     'BDCZ1998': {
         'authors': 'H.-J. Briegel, W.~D\\"ur, J.~I. Cirac, and P.~Zoller',
         'title': 'Quantum repeaters: the role of imperfect local operations in quantum communication',
-        'journal': 'Phys. Rev. Lett',
+        'journal': 'Phys. Rev. Lett.',
         'volume': 81,
-        'page': None,
+        'page': '5932',
         'year': 1998,
-        'doi': None,
+        'doi': '10.1103/PhysRevLett.81.5932',
         'arxiv': 'quant-ph/9803056',
         'doi_verified': False,
         'inprep': False,
@@ -13369,16 +13431,16 @@ CITATION_REGISTRY = {
         'title': 'Rapid high-fidelity single-shot dispersive readout of superconducting qubits',
         'journal': 'Phys. Rev. Applied',
         'volume': 7,
-        'page': None,
+        'page': '054020',
         'year': 2017,
-        'doi': None,
+        'doi': '10.1103/PhysRevApplied.7.054020',
         'arxiv': '1701.06933',
-        'doi_verified': False,
+        'doi_verified': '2026-12-28',
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Walter2017.pdf',
         'used_in': ['papers/D9/paper_draft.tex'],
         'provides': [],
-        'notes': 'arXiv preprint 1701.06933 (id title-matched against the arXiv API 2026-06-10). PDF cached as primary source.',
+        'notes': 'arXiv preprint 1701.06933 (id title-matched against the arXiv API 2026-06-10). PDF cached as primary source. DOI, title, volume and article number checked against Crossref 2026-12-28.',
     },
 
     'Watrous2018': {
@@ -14117,6 +14179,102 @@ CITATION_REGISTRY = {
         'used_in': ['papers/D9/paper_draft.tex'],
         'provides': ['Review of large deviations, including the relation between fluctuation relations and the symmetry of the rate function (part C.3, "Fluctuation relations and large deviations").'],
         'notes': 'Bibliographic record read from the arXiv API on 2026-12-27; the cited part read in the arXiv version.',
+    },
+    'Duembgen2010': {
+        'authors': 'Dümbgen, L.',
+        'title': 'Bounding Standard Gaussian Tail Probabilities',
+        'journal': 'arXiv:1012.2063',
+        'volume': None,
+        'page': None,
+        'year': 2010,
+        'doi': None,
+        'arxiv': '1012.2063',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/Duembgen2010.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': ['Statement and attribution of the Gordon (1941) and Birnbaum (1942) bounds on the Gaussian tail, Eqs. (3) and (4).'],
+        'notes': 'Cited equations read in arXiv version 4 (December 2026).',
+    },
+    'McCammon2005': {
+        'authors': 'McCammon, D.',
+        'title': 'Thermal Equilibrium Calorimeters: An Introduction',
+        'journal': 'Topics in Applied Physics',
+        'volume': 99,
+        'page': '1',
+        'year': 2005,
+        'doi': '10.1007/10933596_1',
+        'arxiv': None,
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/McCammon2005.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': ['Power spectral density of the thermal-link noise for a long and a short mean free path, Eqs. (18) and (19).'],
+        'notes': 'Chapter in C. Enss (ed.), Cryogenic Particle Detection, Springer. Cited equations read in the filed copy.',
+    },
+    'Swordy2026': {
+        "authors": "Swordy, L.; Hampel, B.; Szypryt, P.; Otrooshi, N.; Bennett, D. A.; Wheeler, J.; O'Neil, G.; Vissers, M. R.; Swetz, D. S.; Ullom, J. N.; Stevens, M. J.; Lita, A. E.",
+        'title': 'Energy resolving optical transition-edge sensor approaching fundamental limits',
+        'journal': 'arXiv:2611.17350',
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': '2611.17350',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/Swordy2026.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': ['Measured parameters and energy resolution of three optical transition-edge sensors.'],
+        'notes': 'Bibliographic record and Table 1 read in arXiv version 1 (5 October 2026) on 2026-12-28.',
+    },
+    'Tsang2021': {
+        'authors': 'Tsang, M.',
+        'title': 'Poisson Quantum Information',
+        'journal': 'arXiv:2103.08532',
+        'volume': None,
+        'page': None,
+        'year': 2021,
+        'doi': None,
+        'arxiv': '2103.08532',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/Tsang2021.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': ['Chernoff quantity of two Poisson distributions, Eq. (3.13).'],
+        'notes': 'Cited equation read in arXiv version 5.',
+    },
+    'Tsujino2010': {
+        'authors': 'Tsujino, K.; Fukuda, D.; Fujii, G.; Inoue, S.; Fujiwara, M.; Takeoka, M.; Sasaki, M.',
+        'title': 'Sub-shot-noise-limit discrimination of on-off keyed coherent signals via a quantum receiver with a superconducting transition edge sensor',
+        'journal': 'arXiv:1002.2819',
+        'volume': None,
+        'page': None,
+        'year': 2010,
+        'doi': None,
+        'arxiv': '1002.2819',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/Tsujino2010.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': ['Average error of a click counter for on-off keying against vacuum, Eq. (1).'],
+        'notes': 'Cited equation read in the arXiv version.',
+    },
+    'WangRenner2012': {
+        'authors': 'Wang, L.; Renner, R.',
+        'title': 'One-Shot Classical-Quantum Capacity and Hypothesis Testing',
+        'journal': 'Phys. Rev. Lett.',
+        'volume': 108,
+        'page': '200501',
+        'year': 2012,
+        'doi': None,
+        'arxiv': '1007.5456',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/WangRenner2012.pdf',
+        'used_in': ['papers/D12/paper_draft.tex'],
+        'provides': ['Data-processing argument that bounds a hypothesis test by the relative entropy.'],
+        'notes': 'Cited argument read in arXiv version 3.',
     },
     'Watrous2009': {
         'authors': 'Watrous, J.',

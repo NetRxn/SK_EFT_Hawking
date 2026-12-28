@@ -128,7 +128,7 @@ CCZ-essentiality is now settled rigorously (Clifford-alone finite; Clifford+CCZ 
 
 ### For trapped-ion and superconducting hardware-vendor research teams
 
-The SU(4) Mølmer-Sørensen instance and the SU(8) multi-qubit instances target the gate sets *actually realized* on production hardware (trapped-ion MS entangler; superconducting Clifford+T / CCZ). The verified-compiler guarantee — error and length bounds proven to the Lean kernel — is the kind of correctness assurance the field has not previously had at this dimension. (Runtime implementation, vendor-specific tuning, and length-optimality engineering are deliberately outside the verified-existence scope; see the strategic-positioning companion.)
+The SU(4) Mølmer-Sørensen instance and the SU(8) multi-qubit instances target the gate sets *actually realized* on production hardware (trapped-ion MS entangler; superconducting Clifford+T / CCZ). The verified-compiler guarantee — error and length bounds proven to the Lean kernel — is the kind of correctness assurance the field has not previously had at this dimension. (Runtime implementation, hardware-specific tuning, and length-optimality engineering are outside the scope of these existence results.)
 
 ### For the topological-quantum-computing community
 
@@ -177,7 +177,7 @@ The strongest standalone PR is the **concrete-radius matrix logarithm** (`matrix
 
 - **Ross-Selinger optimal `ℤ[ω][1/√2]` synthesis** — replaces the existential ε₀-net with a genuinely-runnable polynomial-time algorithm; queued as a Lit-Search task.
 - **Full Toffoli minimality** (Mukhopadhyay Conjecture 4.8, the matching meet-in-the-middle upper bound) — out of scope; the lower bound stands unconditionally.
-- The **runnable compiler / vendor tuning / length-optimality** engineering layer is deliberately out of the verified-existence scope.
+- **Runtime compilation, hardware-specific tuning, and length-optimality engineering** are outside the scope of these existence results.
 
 ---
 

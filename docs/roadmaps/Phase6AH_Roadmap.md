@@ -1,15 +1,14 @@
 # Phase 6AH — Operational-layer strengthening & consolidation (public)
 
-**Status:** ACTIVE (opened 2026-06-02). Public-only (`SKEFTHawking.QuantumNetwork.*`). Follows the
+**Status:** ACTIVE (opened 2026-06-02). Namespace `SKEFTHawking.QuantumNetwork.*`. Follows the
 6AA→6AG QuantumNetwork certification arc. This phase ships high-certainty *additive* channel-distance
 and fidelity substrate and closes the two rigor gaps surfaced by the cross-phase adversarial Stage-13
 sweep. The two deeper analytic frontiers (constructive diamond-SDP optimal witness; fidelity-domain
 data processing) are their own full phases **6AI** and **6AJ**.
 
-**Hygiene / leak-discipline:** this is pure QI / measure-theory substrate. All theorems are neutral
+**Framing:** this is pure QI / measure-theory substrate. All theorems are neutral
 mathematical objects (channel-distance bounds, fidelity identities, duality). Docstrings and naming
-stay neutral pure-math — no product/positioning prose. Downstream consumers reference results by FQN;
-the public side does not name or describe any downstream application.
+stay pure mathematics.
 
 **Invariants (hard):** kernel-pure `{propext, Classical.choice, Quot.sound}`; no new project-local
 axiom (user sign-off required for any); no `sorry`/`maxHeartbeats`/`native_decide`. Each wave's
@@ -88,14 +87,13 @@ the average↔worst-case relationship, not only one. **Risk:** LOW (reuses 6AH.1
 Close the adversarial-review gap: the only shipped DEJMPS theorem uses the symmetric Werner input
 where the corrected diagonal `A²+D²` pairing COINCIDES with the naive `A²+B²`, so no theorem witnesses
 the correction. `dejmps_diagonal_pairing_distinguishes` — a concrete asymmetric Bell-diagonal input
-(`B ≠ D`) on which they differ and the diagonal one is correct (`norm_num`). Defensive/credibility
-value. **Risk:** LOW.
+(`B ≠ D`) on which they differ and the diagonal one is correct (`norm_num`). **Risk:** LOW.
 
 ## Wave 6AH.7 — GHZ randomization baseline, two-sided (rigor)
 
 Close the 6AC defining-the-conclusion gap: derive the GHZ₃ randomization advantage `= 0` from an
 explicit local-randomization model so `w3_beats_ghz_randomization_advantage` is genuinely two-sided,
-or document a precise honest cited-input. Defensive/credibility value. **Risk:** LOW–MED.
+or document a precise honest cited-input. **Risk:** LOW–MED.
 
 ---
 

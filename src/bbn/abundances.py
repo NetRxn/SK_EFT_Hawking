@@ -27,10 +27,11 @@ Y_P_CENTRAL: float = 0.245
 #: PDG 2022 1σ uncertainty on `Y_p`.
 Y_P_SIGMA: float = 0.003
 
-# --- Cooke et al. 2018 (ApJ 855, 102) ---
-#: Cooke et al. 2018 deuterium-to-hydrogen ratio.
+# --- PDG 2022 BBN review, Eq. (24.2) ---
+#: Deuterium-to-hydrogen ratio: weighted mean of the 11 most precise measurements.
+#: Cooke et al. 2018 (ApJ 855, 102) give (2.527 ± 0.030)e-5.
 D_OVER_H_CENTRAL: float = 2.547e-5
-#: Cooke et al. 2018 1σ uncertainty on D/H.
+#: PDG 2022 1σ uncertainty on D/H.
 D_OVER_H_SIGMA: float = 0.025e-5
 
 # --- Sbordone et al. 2010 (A&A 522, A26) ---

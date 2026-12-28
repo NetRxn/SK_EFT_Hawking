@@ -81,9 +81,9 @@ Each wave: build the check → triage the flagged set → register-or-fix → wi
 ---
 
 ## Standing rules
-- PUBLIC repo. NEVER reference the private RD repo (its directory name trips the pre-commit hook). Parallel agents may share `main`: stage ONLY your own explicit paths (never `git add -A/-a/.`), never push.
+- Parallel agents may share `main`: stage ONLY your own explicit paths (never `git add -A/-a/.`), never push.
 - NO new project-local `axiom`; NO `native_decide`; NO `sorry`; NO `maxHeartbeats` in proof bodies. The gates must not themselves introduce the patterns they detect.
-- **No re-deriving Mathlib-walled math.** `topo`, prime-density, Caves/CCR, full MTC/APS/cobordism = tracked-hypothesis posture (disclose, don't discharge). A documented modeling assumption + ledger entry is COMPLIANT.
+- **No re-deriving Mathlib-walled math.** `topo`, prime-density, full MTC/APS/cobordism = tracked-hypothesis posture (disclose, don't discharge). The high-gain Caves bound is a disclosed hypothesis; its finite-gain form is proved (`AmplifierNoiseLimit.lean`). A documented modeling assumption + ledger entry is COMPLIANT.
 - False-positive discipline: every new detector ships with the `MODELING_ASSUMPTION_THEOREMS` whitelist + unit tests against the audit's known set, so honest documented choices pass.
 - Each new check follows the `@register_check("name", "desc")` pattern in `validate.py`; advisory-first only if a clean full-suite pass is otherwise blocked, then escalate to hard-fail in the same wave.
 
