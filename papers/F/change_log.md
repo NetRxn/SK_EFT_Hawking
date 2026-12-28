@@ -98,5 +98,8 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - GW170817 confines the vestigial graviton to a narrow interval and excludes the endpoints of the assumed band.
 - The two-branch account of the four laws is replaced by the first-order temperature law and its limits. The critical mass is stated for Dirac fields. Two uncited references are removed.
 - The torsion amplitude is 1.03e-76 GeV for the spin-density scale T_CMB^3, about 45 orders below the bound.
-- Gate E.1 is stated as conditional on alpha_ADW = 1. In the mass-gap model the coefficient equals G/G_c.
+- The four decision gates are removed. The linearised equations hold with one coupling for every alpha_ADW, so post-Newtonian tests do not measure it (issue 637). In the mass-gap model the coefficient equals G/G_c.
+- The fracton no-go is removed from the structurally blocked and falsified registers (issue 638).
+- The string-net estimate carries an uncomputed coefficient, and the ratio is indicative.
+- Apex declarations for the removed statements are deleted.
 - The open item on longer lattice runs now asks for observables that are invariant under the local symmetry.

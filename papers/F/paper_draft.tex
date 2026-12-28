@@ -178,8 +178,8 @@ four categories.
 \begin{enumerate}
 \item \textbf{Cleared.} The substrate produces a quantitative
   prediction agreeing with observation within the published
-  experimental band. Examples include the four cleared decision gates
-  E.1--E.4 of the emergent-gravity content (D3 \S\ref{sec:emergent-gravity}).
+  experimental band, or lies below every published bound. The torsion amplitude of D3
+  (\S\ref{sec:emergent-gravity}) is of the second kind.
   The polariton stimulated-Hawking-gain prediction, $G\ge0.5$ for
   $\omega/\kappa\le\ln3/(2\pi)\approx0.175$ (D1 with E1), awaits a measurement.
 \item \textbf{Falsified.} The substrate produces a quantitative
@@ -195,8 +195,7 @@ four categories.
   inapplicable for a load-bearing structural reason that is independent
   of the observational target. Examples include the Gibbs--Duhem
   relation, which gives $p=-\rho$, and so $w=-1$ at nonzero density, for a vacuum
-  variable that carries only potential energy, and the fracton diffeomorphism-invariance no-go (D3
-  \S\ref{sec:gauge-erasure}, citing~\cite{PretkoRadzihovsky2018}).
+  variable that carries only potential energy.
 \item \textbf{Reproduced (not solved).} The substrate produces a
   prediction that matches observation at the structural level (sign,
   scale, or qualitative behaviour) but fails to solve the corresponding
@@ -866,8 +865,7 @@ D3 deep-paper submission per the strategy frame~\cite{Roehm2026Strategy}.
 
 \subsection{The single Sakharov coefficient}
 
-The substrate's emergent-gravity content propagates across six
-observables through a \emph{single} closed-form coefficient
+The induced Newton constant has one closed-form coefficient,
 \begin{equation}
   G_N^{a_2} \;=\; \frac{6\pi}{N_f\,\Lambda_{\mathrm{UV}}^{2}}\,,
 \end{equation}
@@ -879,14 +877,11 @@ two-component fermions or real scalars, and a Dirac field counts twice
 (\texttt{HeatKernelExpansion.G\_N\_from\_a2\_eq\_G\_N\_sakharov\_two\_mul}).
 The value follows from the Dirac index trace
 $\operatorname{tr}_V\mathbb{1} = 4$ carried by Vassilevich Eq.~(4.27)
-and the one half of $\ln\det(\gamma\cdot D) = \tfrac12\ln\det D^2$. The
-same coefficient propagates without an additional dial across the six
-observables of D3 (the critical
-mass; the Bekenstein--Hawking entropy
-prefactor; the cosmological-constant overshoot ratio; the
-Einstein--Cartan torsion at the cosmological background; the
-gravitational-wave propagation speed; the Stelle higher-curvature
-ceilings).
+and the one half of $\ln\det(\gamma\cdot D) = \tfrac12\ln\det D^2$. Together
+with $\alpha_{\mathrm{ADW}}$ and the cutoff it sets the critical mass, the leading
+term of the horizon entropy and the Einstein--Cartan torsion amplitude of D3. The
+same expansion gives the vacuum energy from $a_0$ and the quadratic-curvature
+coefficients from $a_4$.
 
 The substrate-identity claim of this flagship leans on the
 observation that the same $N_f$ in the Sakharov coefficient is the
@@ -900,8 +895,7 @@ their $N_f$ count.
 Three independent results limit the alternatives to tetrad condensation. The
 first is structural, the second holds within one model of the tetrad, and the
 third confines a parameter. Together they do not prove that tetrad condensation
-is the only route. The fracton diffeomorphism-invariance no-go is a separate
-entry in \S\ref{sec:substrate-register}.
+is the only route.
 
 \paragraph{Limit 1: Higher-form-symmetry erasure (D3 \S 3).} Only
 $U(1)$ survives the fluid layer; non-Abelian one-form gauge fields
@@ -911,19 +905,21 @@ non-Abelian-emergent-gauge channel structurally. See
 
 \paragraph{Limit 2: The coupling induced by Wen's construction (D3 \S 4).}
 Wen~\cite{Wen2003} obtains massless Dirac fermions coupled to a $U(1)$ photon
-from a bosonic lattice model. By power counting, photon exchange at one loop
-gives a four-fermion coupling of order $G_{4f}=\alpha^2/(4\pi\Lambda^2)$. Its
-coefficient in the tetrad channel has not been computed. When the tetrad acts on
+from a bosonic lattice model. By power counting, the one-loop box diagram gives a
+four-fermion coupling $G_{4f}=\kappa\,\alpha^2/\Lambda^2$. The coefficient $\kappa$ in
+the tetrad channel has not been computed. When the tetrad acts on
 the fermions as a mass gap, condensation needs a coupling above
 $G_c^{\mathrm{ADW}}=4\pi^2/(N_f\Lambda^2)=8\pi^2/(N\Lambda^2)$, where $N=2N_f$
-counts two-component fermions. The estimate satisfies
+counts two-component fermions. The ratio is
 \begin{equation}
-  \frac{G_{4f}}{G_c^{\mathrm{ADW}}}=\frac{\alpha^2N}{32\pi^3}<\frac{1}{1000}
+  \frac{G_{4f}}{G_c^{\mathrm{ADW}}}=\kappa\,\frac{\alpha^2N}{8\pi^2}\,,
 \end{equation}
-for $0\le\alpha\le1/5$ and $1\le N\le10$
-(\texttt{EmergentGravityBounds.coupling\_deficit}). For Wen's model, with two
-four-component Dirac fermions, $N=4$, and at $\alpha=1/5$ the ratio is about
-$1/6200$. In that model of the tetrad, a coupling of the estimated size does not
+which for Wen's model, with two four-component Dirac fermions, $N=4$, is
+$2\times10^{-3}\,\kappa$ at $\alpha=1/5$. The formal bound
+$G_{4f}/G_c^{\mathrm{ADW}}<1/1000$ takes $\kappa=1/(4\pi)$, with $0\le\alpha\le1/5$ and
+$1\le N\le10$ (\texttt{EmergentGravityBounds.coupling\_deficit}). One-photon exchange is
+of first order in $\alpha$ and is not covered by this estimate, so the comparison is
+indicative and does not exclude the route. In that model of the tetrad, a coupling of the estimated size does not
 condense it. No such threshold exists for a uniform tetrad that multiplies the
 kinetic term with a fixed cutoff, where the one-loop potential has a nonzero
 minimum at every positive coupling. The ratio compares two four-fermion
@@ -955,48 +951,28 @@ ship the constraint at zero \texttt{sorry}. Bundle~L1 PRL splash
 extracts this as a stand-alone four-page submission.
 
 The three limits have different reach. Gauge erasure removes non-Abelian
-one-form gauge fields. The coupling comparison applies to a tetrad that acts as
-a mass gap. GW170817 leaves the vestigial graviton viable only if some mechanism
+one-form gauge fields. The coupling comparison is an estimate for a tetrad that acts
+as a mass gap. GW170817 leaves the vestigial graviton viable only if some mechanism
 holds $\chi_{\mathrm{vest}}$ at unity to within about $6\times10^{-15}$.
 
-\subsection{Four cleared decision gates}
+\subsection{The Einstein equations and what their tests determine}
 
-The substrate's nonlinear emergent-EFE chain ships through four
-cleared decision gates. Each gate is a closed-form Lean identity
-encoding a cross-comparison against an alternative emergent-gravity
-prediction; the substrate's prediction clears each gate, ruling out
-the alternative.
+The linearised equations of D3 contain one coupling,
+$G_N^{\mathrm{emerg}}=\alpha_{\mathrm{ADW}}\,G_N^{a_2}$, for all components of the
+metric. They hold for every positive $\alpha_{\mathrm{ADW}}$. Orbits determine the
+product of this coupling and the mass, so the post-Newtonian parameters are those of
+general relativity whatever the value of $\alpha_{\mathrm{ADW}}$, and solar-system
+tests~\cite{Will2014} do not measure it (D3 \S 3). The value matters when $G_N$ is
+compared with the cutoff, the number of fermions and the four-fermion coupling. It is
+not derived. In the mass-gap model it equals the four-fermion coupling in units of
+its critical value (\texttt{GappedPhaseCoefficient.gappedCoefficient\_eq}), which is
+one only at the threshold. Numbers in D3 are quoted at $\alpha_{\mathrm{ADW}}=1$ by
+convention.
 
-\begin{itemize}
-\item \textbf{Gate E.1 (linearised EFE).} The emergent Newton constant equals
-  the Sakharov--Adler form if and only if $\alpha_{\mathrm{ADW}}=1$ (D3 \S 2).
-  That value is an assumption. In the mass-gap model $\alpha_{\mathrm{ADW}}$
-  equals the four-fermion coupling in units of its critical value
-  (\texttt{GappedPhaseCoefficient.gappedCoefficient\_eq}), which is one only at
-  the threshold.
-\item \textbf{Gate E.2 (heat-kernel calibration).} Sakharov
-  coefficient verified character-for-character against Vassilevich
-  Eq.~4.37;
-  \texttt{LinearizedEFE.G\_N\_sakharov\_eq\_ratio\_critical\_coupling}
-  closes the comparison.
-\item \textbf{Gate E.3 (diffeomorphism invariance through $a_4$).}
-  The path-(b) framework ships
-  \texttt{NonlinearDiffInvariance.diff\_invariance\_a4\_iff\_dirac\_basis\_consistent};
-  the substrate's Dirac-fermion bundle is the unique solution
-  consistent with the diffeomorphism-invariance constraint at order
-  $a_4$ (D3 \S 19).
-\item \textbf{Gate E.4 (multi-channel PPN).} The
-  precession-ratio biconditional
-  \texttt{NonlinearEFE.precessionRatio\_eq\_one\_iff\_alpha\_unity}
-  closes the multi-channel PPN comparison against
-  Will~2014~\cite{Will2014} (D3 \S 20).
-\end{itemize}
-
-The four cleared gates each rule out an alternative emergent-gravity
-prediction without modifying the substrate's coefficient bundle.
-\emph{This is the substrate's architectural-correctness claim}: the
-substrate's prediction sits at the unique parameter point that
-clears all four gates simultaneously.
+At the next order the heat-kernel expansion gives the coefficients of the three
+quadratic curvature invariants. Each combination of these invariants is
+diffeomorphism invariant, so the coefficients do not by themselves exclude another
+matter sector.
 
 \subsection{Black-hole temperature near the critical mass}
 
@@ -1617,27 +1593,14 @@ observation within the published experimental band at the following
 locations:
 
 \begin{itemize}
-\item \textbf{Decision Gate~E.1 (linearised EFE).} The emergent Newton
-  constant equals the Sakharov--Adler form if and only if
-  $\alpha_{\mathrm{ADW}}=1$ (D3 \S 2). The agreement is conditional on that
-  value, which is an assumption.
-\item \textbf{Decision Gate~E.2 (heat-kernel calibration).} The
-  heat-kernel coefficient $G_N^{a_2} = 3\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
-  follows from Vassilevich Eq.~(4.27)~\cite{Vassilevich2003} with the
-  Dirac fibre trace, and is exactly one quarter of the Sakharov--Adler
-  $12\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$. The same coefficient propagates
-  across six observables in D3 without an additional dial.
-\item \textbf{Decision Gate~E.3 (diff invariance through $a_4$).}
-  The path-(b) order-by-order invariance failure
-  \texttt{NonlinearDiffInvariance.pathB\_residual\_a4\_dirac\_eq\_zero}
-  closes on the Dirac fermion bundle; perturbations away from the
-  Dirac basis introduce a residual linear in the perturbation
-  parameter (D3 \S 19).
-\item \textbf{Decision Gate~E.4 (multi-channel PPN).} The
-  precession-ratio biconditional
-  \texttt{NonlinearEFE.precessionRatio\_eq\_one\_iff\_alpha\_unity}
-  closes the multi-channel PPN comparison against
-  Will~2014~\cite{Will2014} (D3 \S 20).
+\item \textbf{Linearised Einstein equations.} They hold with one coupling, so the
+  post-Newtonian parameters are those of general relativity for every
+  $\alpha_{\mathrm{ADW}}$ (D3 \S 3). The agreement does not test
+  $\alpha_{\mathrm{ADW}}$.
+\item \textbf{Heat-kernel coefficient.} $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
+  for $N_f$ Dirac fields follows from the $a_2$ coefficient~\cite{Vassilevich2003}. It
+  fixes a relation among $G_N$, $N_f$ and the cutoff, and is not a prediction of the
+  measured constant.
 \item \textbf{Einstein--Cartan torsion at the cosmological background.}
   $|T_{\mathrm{EC}}| \approx 1.03\times 10^{-76}\,\mathrm{GeV}$ for a spin density
   $T_{\mathrm{CMB}}^{3}$, which is $\sim 45$ orders below the
@@ -1676,12 +1639,6 @@ following locations:
   naturalness window. A narrow interval around
   $\chi_{\mathrm{vest}}=1$ remains compatible with
   $|\Delta c/c|\le 3\times10^{-15}$~\cite{Abbott2017GW170817}.
-\item \textbf{Fracton diffeomorphism-invariance no-go.} The
-  Pretko--Radzihovsky fracton hydrodynamics
-  channel~\cite{PretkoRadzihovsky2018} fails to support full
-  diffeomorphism invariance at order $a_4$; the obstruction shows up
-  exactly at the order at which Stelle higher-curvature
-  $(\alpha,\beta,\gamma)$ live (D3 \S 4).
 \item \textbf{Abelian-MTC Bekenstein--Hawking falsifier.} The
   substrate's MTC-derived $-3/2 \log A$ correction to the
   Bekenstein--Hawking entropy~\cite{KaulMajumdar2000} is falsified
@@ -1742,9 +1699,9 @@ documented in each sibling bundle's Outlook section:
 \item The value of $\alpha_{\mathrm{ADW}}$ in the broken phase with fluctuations
   included, from the one-loop graviton two-point function (D3 \S 2 + \S 5).
 \item A lattice test of the vestigial metric phase with observables that are
-  invariant under the local symmetry. The averaged tetrad is not one of them, and
-  the invariant metric components show no order in the runs at $L=4$ and $L=8$
-  (D3 \S 10).
+  invariant under the local symmetry. The averaged tetrad is not one of them. The
+  invariant metric components show no sign of order at $L=4$ with zero bare mass or at
+  $L=8$ with bare mass $0.05$, and an excess of a few percent is not excluded (D3 \S 4).
 \item Higgs-mass back-reaction calculation
   closing the BHL bilocal mechanism (D3 \S 11).
 \item PMNS structure on the Majorana rung (D3 \S 12).
@@ -1958,12 +1915,12 @@ fails predictively at definite locations, and the substrate succeeds
 predictively at definite locations, and both kinds of result are
 load-bearing.
 
-The cleared register includes the four cleared decision gates of D3. The
+The cleared register includes the torsion amplitude and the quadratic-curvature
+coefficients of D3, which lie far below the existing bounds. The
 polariton stimulated-Hawking-gain prediction of D1+E1 awaits a measurement. The falsified
 register includes the vestigial graviton at the endpoints of its assumed band
 (D3+L1), and the abelian-MTC entropy falsifier of D3+D4. The structurally-blocked
-register includes the Gibbs--Duhem relation and the
-fracton diff-invariance no-go. The reproduced register includes the cosmological-constant
+register includes the Gibbs--Duhem relation. The reproduced register includes the cosmological-constant
 problem at $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim
 10^{100}$ (rigorous Lean lower bound) or heuristically $\sim
 10^{122}$.
