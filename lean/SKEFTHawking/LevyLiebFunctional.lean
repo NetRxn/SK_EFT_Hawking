@@ -19,10 +19,9 @@ the infimum of the kinetic-plus-interaction energy over all antisymmetric states
   within it, so `F_LL[n] = ⟨ψ₀| T + V_ee |ψ₀⟩ = F_HK[n]` (`le_antisymm`: the fiber-infimum equals the
   value at the minimiser).
 
-The fiber-semiboundedness (so the constrained infimum exists) is a **disclosed structural hypothesis**
-— expected to follow from the Wave-1 self-adjoint, semibounded `T + V_ee` and the Wave-2/3
-Hohenberg–Kohn density↔potential correspondence in a future bridging wave, but not formally connected
-to those modules here (this file does not import them). Same disclosure discipline as Wave 1.
+The fiber-semiboundedness (so the constrained infimum exists) is a field of `LevyLiebData`, not proved
+here. `LevyLiebElectrons` constructs the structure for `N` antisymmetric electrons with spin, where the
+bound comes from the molecular Hamiltonian.
 
 Invariants (Phase 6BB): kernel-pure `{propext, Classical.choice, Quot.sound}`; zero `sorry`; no new
 project-local axiom; no `maxHeartbeats`; no `native_decide`.
@@ -34,14 +33,13 @@ variable {Ψ X : Type*}
 
 /-- Data for the Levy–Lieb constrained search: the kinetic-plus-interaction energy `T + V_ee` of a
 state (`TW`), the density of a state (`density`), and the fact that each density fiber is bounded below
-in energy (from the Wave-1 semibounded Hamiltonian) — so the constrained infimum exists. -/
+in energy — so the constrained infimum exists. -/
 structure LevyLiebData (Ψ X : Type*) where
   /-- The kinetic-plus-interaction energy `⟨ψ| T + V_ee |ψ⟩`. -/
   TW : Ψ → ℝ
   /-- The single-particle density of a state. -/
   density : Ψ → (X → ℝ)
-  /-- Each density fiber is bounded below in energy (disclosed hypothesis; expected from Wave-1
-  semiboundedness). -/
+  /-- Each density fiber is bounded below in energy. -/
   fiber_bddBelow : ∀ n : X → ℝ, BddBelow (Set.range fun ψ : {ψ // density ψ = n} => TW ψ.1)
 
 /-- The **Levy–Lieb functional** `F_LL[n] = inf_{ψ ↦ n} ⟨ψ| T + V_ee |ψ⟩`. -/

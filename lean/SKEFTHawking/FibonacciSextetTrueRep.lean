@@ -573,8 +573,9 @@ explosion (max |coeff| grows ~10× per chunk-doubling, reaching ~10¹⁷ at the
 full witness — well past `native_decide`'s kernel budget for our hand-rolled
 `Mat13K_5Ext.mul`). The *structural* sector-preservation claim is the load-
 bearing topological-protection content of HZBS Fig 15; the numerical
-Frobenius distance from the target controlled-iX gate (sub-2×10⁻³ in both
-sectors) can be verified by downstream numerical pipelines.
+distance from the target controlled-iX gate (operator norm 1.78×10⁻³ and
+1.24×10⁻³, Frobenius norm 2.51×10⁻³ and 1.75×10⁻³ in the two sectors) can be
+verified by downstream numerical pipelines.
 -/
 
 /-- The identity 13×13 matrix is block-diagonal. -/
