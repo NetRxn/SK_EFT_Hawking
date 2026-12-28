@@ -274,6 +274,33 @@ epoch. Do not dispatch until `ACTIVE`; the controller does not remove a competin
 lock, even when its owner metadata is not yet visible. A failure after admission
 and mutation remains fail-closed, not a contention retry.
 
+### Resource-scoped holds and gate parallelism
+
+A lead deferring its own tests during a merge gate is not a reservation of the
+whole host or of otherwise eligible slots. A hold names the actual resource
+(e.g., a slot pair, shared mutation lock or build cache, timing-sensitive gate,
+or measured CPU/memory pressure), its owner, reason and release condition.
+An explicit coordinated transition fence still applies to every operation
+within its scope. A free slot alone is not evidence of safe admission.
+
+Before dispatch, the lead checks the current selected controller, lease and
+lock state, pinned base/dependency and matching successful epoch, and actual
+host headroom and gate isolation. When an independent slot is eligible, use
+normal controller admission and a bounded matching MCP proof check even if
+a separate gate is running, provided the check does not consume reserved
+resources or compromise the gate's correctness. A gate requiring exclusive
+host resources or timing measurements may genuinely require serialization.
+Do not start a competing heavy build or full gate, force freshness or restart
+shared services under an active conflicting hold. The existing controller
+exclusions and gate requirements are unchanged.
+
+If contention is real, preserve owned leases and pinned work, continue
+independent work and recheck promptly at the actual release or with a short
+bounded retry if that signal is unavailable. Avoid arbitrary 30-minute
+sleeps, duplicate timers and peer acknowledgement as prerequisites for
+independently safe work. Recheck live state before admission; no stale
+announcement or elapsed timer grants authority to bypass a lock or fence.
+
 ### Dispatch preflight: confirm the live slot, not cached descriptions
 
 From the **assigned public primary checkout**, use its Python 3.14 environment,
