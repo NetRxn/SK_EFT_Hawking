@@ -2,12 +2,13 @@
 
 Companion to the reference note docs/references/ADW_Cosmological_Covering_Reference.md
 (section 7, item 15). Let L be contained in L0, both inside the even sublattice of Z^4, with
-index a power of an odd prime p. The translations L0 / L act on the configurations of the
-torus Z^4 / L as a p-group, and c_V is a sum of local weights. Modulo p only the invariant
-configurations count, and
+index a power of an odd prime p, and let the eight neighbours of a site be distinct modulo L.
+The translations L0 / L act on the configurations of the torus Z^4 / L as a p-group, and c_V
+is a sum of local weights. Modulo p only the invariant configurations count, and
 
-    c_V(Z^4 / L)  =  c_V(Z^4 / L0)   modulo p.
+    c_V(Z^4 / L)  =  c(L0)   modulo p,
 
+where c(L0) is the same sum of weights on Z^4 / L0, taken link by link if links are parallel.
 Two quotients with parallel links have a known coefficient: the 2^4 torus and the two-site
 lattice. The first gives c_V != 0 on (Z / 2p^r)^4 unless p divides the numerator of c_16.
 
@@ -25,7 +26,6 @@ import importlib.util
 import sys
 from fractions import Fraction
 from pathlib import Path
-
 
 
 def _load(path):

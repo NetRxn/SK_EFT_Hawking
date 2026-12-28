@@ -42,6 +42,7 @@ def test_exceptional_primes():
         product *= prime**power
     assert product == 26811829601909037
     assert pc.odd_prime_factors(-135) == {3: 3, 5: 1}
+    assert pc.odd_prime_factors(9) == {3: 2}
     with pytest.raises(ValueError):
         pc.odd_prime_factors(0)
 
@@ -56,11 +57,12 @@ def test_congruence_on_real_tori(p, tori):
 
 
 def test_congruence_needs_an_index_that_is_a_power_of_p():
-    """18 = 2 * 9 sites is an index 9 cover: the congruence is modulo 3 only."""
+    """18 sites cover two with index 9, which gives no congruence modulo 5.
+
+    Modulo 3 every all-linear total is 0, so the congruence that does hold is empty."""
     totals = [
         pc.embedded.all_linear_total(pc.embedded.Torus(form), 14)["total"]
         for form in pc.embedded.bipartite_tori(18)
     ]
     assert sorted(totals) == [-18192384, 768384]
-    assert {t % 3 for t in totals} == {-384 % 3}
     assert any((t + 384) % 5 for t in totals)

@@ -577,15 +577,16 @@ five odd primes `p` (item 15, replayed by the prime-congruence script).
 
     as an identity between rational numbers whose denominators are powers of 2.
 
-    *Proof.* `c_V` is a sum of products of local weights. A linear site on a given parity
-    class carries `−3/16` or `3/16` times the sign of its four edge colours, a doubled site
-    carries `3/1024`, and `3^(c(H) + c(G∖H))` counts the colourings of the cycles by three
-    colours. Let `𝒯 = Λ₀/Λ` act by translation on configurations with these colours. It
+    *Proof.* `c_V` is a sum of products of local weights. A linear site carries `−3/16`
+    on one parity class and `3/16` on the other, times the sign of its four edge colours. A
+    doubled site carries `3/1024`, and `3^(c(H) + c(G∖H))` counts the ways to give each
+    cycle one of three colours, recorded on its links. Let `𝒯 = Λ₀/Λ` act by translation on configurations with these colours. It
     preserves the parity classes, the occupancy rules and the weights, and its order is a
     power of `p`, so orbits with more than one element contribute multiples of `p`. The
-    invariant configurations are the lifts of the configurations on `Z⁴/Λ₀`. A lift has the
+    invariant configurations are the lifts of the configurations on `Z⁴/Λ₀`; an invariant
+    colouring gives one colour to all cycles above a cycle of the quotient. A lift has the
     weight of the quotient configuration raised to the power `|𝒯|`, which is congruent to
-    that weight modulo `p` by Fermat's theorem.
+    that weight modulo `p` by Fermat's theorem. For `p = 3` both sides are 0.
 
     *Two known quotients.* For `Λ₀ = 2Z⁴` and for the two-site lattice every site has one
     neighbour per axis, reached by two parallel links. A linear site then has only linear
@@ -613,7 +614,9 @@ five odd primes `p` (item 15, replayed by the prime-congruence script).
     item 10 on the torus with 22 sites and on the three tori with 26 sites have these
     residues.
 
-    The congruence gives no sign, and the scope paragraph of item 14 applies here too.
+    The congruence gives neither the sign nor the size of `c_V`. As in item 14, what it
+    provides is a legitimate normalization for every `g₁ ≠ 0`, not evidence of a phase with
+    a metric.
 
 ## 8. Open
 
