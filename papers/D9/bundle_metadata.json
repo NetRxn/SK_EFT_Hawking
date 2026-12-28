@@ -8,9 +8,9 @@
   "stage10_status": "pending",
   "stage13_status": "pending",
   "stage13_redo_required": true,
-  "freshness_stale": true,
-  "source_manifest_last_regen": "2026-06-10T20:39:59Z",
-  "last_lift": "2026-06-10T20:39:59Z",
+  "freshness_stale": false,
+  "source_manifest_last_regen": "2026-12-27T09:49:52Z",
+  "last_lift": "2026-12-27T09:49:52Z",
   "last_stage9_review": "2026-06-10T20:00:00Z",
   "last_stage10_review": null,
   "last_stage13_review": "2026-06-10T20:00:00Z",
@@ -44,6 +44,8 @@
   ],
   "headline_theorems": [
     "SKEFTHawking.QuantumNetwork.diamondDist_eq_choiSDP",
+    "SKEFTHawking.QuantumNetwork.isLeast_rectDual",
+    "SKEFTHawking.QuantumNetwork.isGreatest_rectPrimal",
     "SKEFTHawking.QuantumNetwork.diamondDist_ge_maxEntangled",
     "SKEFTHawking.QuantumNetwork.diamondDist_le_choi_opNorm",
     "SKEFTHawking.QuantumNetwork.diamondDist_pauliKraus_eq",
@@ -66,6 +68,51 @@
       "name": "SKEFTHawking.QuantumNetwork.diamondDist_eq_choiSDP",
       "claims": "§2 — the full Watrous Choi-SDP primal=dual identity, proven unconditionally",
       "declared": "2026-08-06"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.isLeast_rectDual",
+      "claims": "§4 — the dual program is attained and equals the diamond distance, for channels between systems of any two dimensions",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.isGreatest_rectPrimal",
+      "claims": "§4 — the primal program is attained by a pair (X, sigma) and equals the diamond distance",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.isLeast_halfDiamondNorm_dual",
+      "claims": "§4 — the attained dual program for a linear map that preserves Hermiticity and annihilates the trace",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.rectDiamondDist_eq_sSup_traceNorm_le_one",
+      "claims": "§4 — the distance is half the supremum over all inputs of trace norm at most one, Hermitian or not",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.exists_pure_rectDiamondDist_eq",
+      "claims": "§4 — the distance is attained on a pure input (existence only)",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_ampDamp_eq",
+      "claims": "§4 — exact distance of amplitude damping from the identity",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_errorBasisKraus_pair",
+      "claims": "§4 — two mixtures over one unitary error basis are at the total-variation distance of their probability vectors",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_unitaryKraus_eq",
+      "claims": "§4 — exact distance between two unitary channels, as an infimum over density operators",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.diamondDist_ratKraus_mem_Icc",
+      "claims": "§4 — two-sided enclosure from exact certificates, for square channels with Gaussian-rational Kraus matrices and equal Kraus counts",
+      "declared": "2026-12-27"
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.exists_diamondDist_eq",
@@ -188,14 +235,19 @@
       "declared": "2026-08-06"
     },
     {
-      "name": "SKEFTHawking.QuantumNetwork.linearResponseRateFunctionCentered_is_ldp_certified",
-      "claims": "§1, §4.2 — the consumption claim's certification half: the very rate function D9's tail bound is about is the one I3's LDP layer certifies as LDPCompatibleSKEFT. Split out from the theorem above, where it was a hypothesis-independent conjunct",
-      "declared": "2026-08-09"
+      "name": "SKEFTHawking.CrooksAnalogHawking.IsLDPRateFunction.not_exists_rate_eq",
+      "claims": "§8 — for nonzero beta, a member of IsLDPRateFunction that is differentiable at zero is the rate function of no family of measures",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.QuantumNetwork.fdt_rare_event_tail_is_ldp_certified",
-      "claims": "§1, §4.2 — the consumption claim's substantive half: D9's rare-event tail bounded strictly below by the explicit centering constant β²σ²/8, off the FDT-pinned mean",
-      "declared": "2026-08-09"
+      "name": "SKEFTHawking.LDP.HasLDP.gallavottiCohen",
+      "claims": "§8 — a fluctuation relation on the measures implies the symmetry of their rate function",
+      "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.LDP.hasLDP_linearResponse",
+      "claims": "§8 — the linear-response function is the rate function of averages of independent Gaussian works, for positive variance",
+      "declared": "2026-12-27"
     }
   ],
   "length_target": {

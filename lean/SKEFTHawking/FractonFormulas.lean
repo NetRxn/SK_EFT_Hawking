@@ -84,8 +84,8 @@ theorem symmetric_tensor_components (n d : Nat) (hd : d ≥ 1) :
     Source: sk_eft.py, MultipoleCharge.n_components with order=0
 -/
 theorem charge_scalar_one_component (d : Nat) (hd : d ≥ 1) :
-    binomial (0 + d - 1) 0 = 1 := by
-  exact?
+    binomial (0 + d - 1) 0 = 1 :=
+  binomial_zero (0 + d - 1)
 
 /-
 **Charge counting: dipole (n=1) has d components.**
@@ -107,25 +107,26 @@ theorem quadrupole_3d_six_components :
     binomial 4 2 = 6 := by
   rfl
 
-/-
-PROBLEM
-**Total multipole charges: Hockey Stick identity.**
-    Sum_{n=0}^{N} C(n + d - 1, n) = C(N + d, d).
-    This is the total number of independently conserved multipole charge
-    components from order 0 through order N.
-    Source: sk_eft.py, FractonSymmetry.total_multipole_charges (line 165-174)
-
-PROVIDED SOLUTION
-: By the Hockey Stick (Christmas Stocking) identity,
-sum_{n=0}^{N} C(n + d - 1, d - 1) = C(N + d, d).
-Proof by induction on N: base case N=0 gives C(d-1, d-1) = 1 = C(d, d).
-Inductive step uses Pascal's rule: C(N+1+d, d) = C(N+d, d) + C(N+d, d-1).
-
-Unfold conserved_charges_fracton — this is literally the definition. It should be rfl or simp [conserved_charges_fracton].
--/
+/-- **Total multipole charges: the hockey-stick identity.** The components of the multipole charges of
+orders `0` to `N` in `d` dimensions, `C(n + d - 1, n)` at order `n`, add up to
+`conserved_charges_fracton d N`, which is defined as `C(N + d, d)`.
+Source: sk_eft.py, FractonSymmetry.total_multipole_charges -/
 theorem hockey_stick_charge_count (N d : Nat) (hd : d ≥ 1) :
-    conserved_charges_fracton d N = binomial (N + d) d := by
-  exact?
+    conserved_charges_fracton d N = ∑ n ∈ Finset.range (N + 1), binomial (n + d - 1) n := by
+  have hb : ∀ m k, binomial m k = m.choose k := by
+    intro m
+    induction m with
+    | zero => intro k; cases k <;> rfl
+    | succ m ih =>
+      intro k
+      cases k with
+      | zero => rfl
+      | succ k => rw [Nat.choose_succ_succ, ← ih, ← ih]; rfl
+  obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
+  unfold conserved_charges_fracton
+  rw [hb, ← add_assoc, ← Nat.sum_range_add_choose]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  rw [hb, ← add_assoc, Nat.add_sub_cancel, Nat.choose_symm_add]
 
 /-
 PROBLEM
@@ -168,8 +169,8 @@ We need conserved_charges_fracton d N + d + 1 > d + 2, i.e., conserved_charges_f
 theorem total_conserved_with_momentum_energy (N d : Nat) (hd : d ≥ 1) (hN : N ≥ 1) :
     conserved_charges_fracton d N + d + 1 > conserved_charges_standard d := by
   -- By the induction hypothesis, we know that conserved_charges_fracton d N ≥ N + 1.
-  have h_ind : conserved_charges_fracton d N ≥ N + 1 := by
-    exact?;
+  have h_ind : conserved_charges_fracton d N ≥ N + 1 :=
+    charge_count_at_least_linear N d hd
   unfold conserved_charges_standard; linarith;
 
 -- ════════════════════════════════════════════════════════════════════════════
@@ -226,8 +227,8 @@ theorem standard_linear_dispersion :
     Source: sk_eft.py, lines 511-513 vs 507-509
 -/
 theorem damping_twice_dispersion (n : Nat) :
-    damping_power n = 2 * dispersion_power n := by
-  exact?
+    damping_power n = 2 * dispersion_power n :=
+  rfl
 
 /-
 **Subdiffusive hierarchy: higher multipole order gives slower dynamics.**
@@ -281,8 +282,8 @@ theorem ucd_standard : upper_crit_dim 0 = 2 := by
 **Dipole conservation (n=1): d_c = 2.**
     Source: sk_eft.py, upper_critical_dimension(1) = 2
 -/
-theorem ucd_dipole : upper_crit_dim 1 = 2 := by
-  exact?
+theorem ucd_dipole : upper_crit_dim 1 = 2 :=
+  rfl
 
 /-
 **Quadrupole conservation (n=2): d_c = 6.**
@@ -530,8 +531,8 @@ By dof_gap_equals_d_minus_1, dof_gap d = d - 1 ≥ 1 > 0 for d ≥ 2.
 theorem dof_gap_always_positive (d : Nat) (hd : d ≥ 2) :
     dof_gap d > 0 := by
   -- By definition of dof_gap, we have dof_gap d = d - 1.
-  have h_dof_gap : dof_gap d = (d : Int) - 1 := by
-    exact?
+  have h_dof_gap : dof_gap d = (d : Int) - 1 :=
+    dof_gap_equals_d_minus_1 d hd
   rw [h_dof_gap]
   -- Since d ≥ 2, we have d - 1 > 0.
   exact Int.sub_pos_of_lt (by norm_cast)
@@ -553,8 +554,8 @@ The bootstrap_agreement function from FractonGravity.lean captures this.
     Source: gravity_connection.py, gupta_feynman_bootstrap (line 318-431)
 -/
 theorem bootstrap_diverges_all_high_orders (n : Nat) (hn : n ≥ 2) :
-    bootstrap_agreement n = AgreementStatus.diverge := by
-  exact?
+    bootstrap_agreement n = AgreementStatus.diverge :=
+  bootstrap_diverges_ge_2 n hn
 
 /-- Number of identified structural obstructions in the bootstrap gap. -/
 def n_bootstrap_obstructions : Nat := 5

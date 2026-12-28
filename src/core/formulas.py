@@ -802,15 +802,16 @@ def adw_effective_potential(C, G, Lambda, N_f):
     """
     Effective potential for tetrad condensation.
 
-    V_eff(C) = C²/(2G) - (N_f/16π²)[Λ²C² - C⁴ ln(Λ²/C² + 1)]
+    V_eff(C) = C²/(2G) - (N_f/32π²)[Λ²C² + Λ⁴ ln(1 + C²/Λ²) - C⁴ ln(1 + Λ²/C²)]
 
-    The first term is the tree-level HS potential.
-    The second term is the one-loop Coleman-Weinberg contribution
-    from integrating out N_f Dirac fermions in the tetrad background.
+    The first term is the tree-level HS potential. The second is the fermion loop with a
+    sharp momentum cutoff, -(N_f/8π²) ∫₀^Λ p³ ln(1 + C²/p²) dp. Its positive stationary
+    point is `tetrad_gap_solution`.
 
-    Lean: critical_coupling_pos (ADWMechanism.lean) — V_eff structure verified via G_c positivity
+    Lean: ADWEffectivePotential.effectivePotential_eq_integral,
+          ADWEffectivePotential.deriv_eq_zero_iff_gap, ADWEffectivePotential.exists_minimum
     Aristotle: manual
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Stipulated mean-field model with the d=4 NJL scalar kernel of `tetrad_gap_integral`.
 
     Args:
         C: Tetrad magnitude (order parameter)
@@ -821,28 +822,13 @@ def adw_effective_potential(C, G, Lambda, N_f):
     Returns:
         V_eff(C)
     """
-    # ⚠️ `abs(C)`, NOT `C`. This read `if C < 1e-15`, which caught EVERY negative
-    # tetrad magnitude and returned 0.0 — flattening the entire negative branch of a
-    # DOUBLE WELL to zero. Every term above is even in `C` (`C²`, `C⁴`, and `C²`
-    # inside the log), so `V(-C) = V(C)` identically; measured before the fix:
-    #     V(+0.5, G=1, Λ=10, N_f=4) = -0.49876809672521716
-    #     V(-0.5, …)                =  0.0
-    # The guard's only job is the `Λ²/C²` division at the origin, which is a
-    # statement about |C|.
-    #
-    # LATENT, not observed: every caller today samples C >= 0 only —
-    # `gap_equation.py:334` `np.linspace(0, Lambda, n_points)`, the minimizer's
-    # `bounds=(1e-6 * Lambda, C_max)` at `gap_equation.py:220`, and
-    # `ginzburg_landau.py:683` `np.linspace(0.5, 5.0, …)`. So no published figure
-    # or solver result was wrong. The fix is to keep it that way if a caller ever
-    # sweeps the full double well; `test_effective_potential_even_in_C` is the guard.
+    # The guard is on |C|, because V_eff is even in C and only the origin needs it.
     if abs(C) < 1e-15:
         return 0.0
     V_tree = C**2 / (2.0 * G)
-    prefactor = N_f / (16.0 * np.pi**2)
-    ratio_sq = Lambda**2 / C**2
-    V_1loop = -prefactor * (Lambda**2 * C**2 - C**4 * np.log(ratio_sq + 1.0))
-    return V_tree + V_1loop
+    z = (C / Lambda)**2
+    loop = z + np.log1p(z) - z**2 * np.log1p(1.0 / z)
+    return V_tree - N_f * Lambda**4 / (32.0 * np.pi**2) * loop
 
 
 def adw_critical_coupling(Lambda, N_f):
@@ -851,12 +837,12 @@ def adw_critical_coupling(Lambda, N_f):
 
     G_c = 8π² / (N_f · Λ²)
 
-    Derived from d²V_eff/dC²|_{C=0} = 0 with V_eff = C²/(2G) - (N_f/16π²)[...].
+    Derived from d²V_eff/dC²|_{C=0} = 0 with the V_eff of `adw_effective_potential`.
     For G > G_c, the origin becomes unstable and the effective potential
     develops a nontrivial minimum at C ≠ 0 (tetrad condensation).
 
     Lean: critical_coupling_pos (ADWMechanism.lean)
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Derived here from the stipulated potential `adw_effective_potential`.
 
     Args:
         Lambda: UV cutoff
@@ -884,7 +870,7 @@ def adw_curvature_at_origin(G, Lambda, N_f):
 
     Lean: curvature_zero_at_Gc (ADWMechanism.lean)
     Aristotle: f8de66d1
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Derived here from the stipulated potential `adw_effective_potential`.
 
     Args:
         G: ADW coupling constant
@@ -2552,8 +2538,8 @@ def tetrad_gap_integral(Delta, Lambda, N_f=1, d=4):
     an inverse-z series avoid the old large-ratio subtraction. A nonzero
     mathematical result that cannot be represented raises ArithmeticError.
     Inputs are finite real scalars, Delta>=0, Lambda,N_f>0; bools rejected.
-    This model shares a threshold with the separate regulated potential,
-    not its positive stationary roots or a microscopic ADW derivation.
+    It is the loop term in the slope of `adw_effective_potential`:
+    V'(C) = C (1/G - N_f I(C)). No microscopic ADW derivation is supplied.
 
     Lean: gapIntegral_pos, gapIntegral_strictAnti (TetradGapEquation.lean)
     Aristotle: 79e07d55
@@ -2590,9 +2576,8 @@ def tetrad_critical_coupling_integral(Lambda, N_f=1, d=4):
     """Representable positive scalar threshold 8*pi^2/(N_f*Lambda^2).
 
     Mantissa/exponent scaling avoids premature product overflow/underflow.
-    Nonrepresentable results raise ArithmeticError. Agreement with the
-    regulated model concerns this coefficient only, not full potentials,
-    positive roots, normalization derivation or physical ADW equivalence.
+    Nonrepresentable results raise ArithmeticError. Equal to
+    `adw_critical_coupling`; no microscopic ADW derivation is supplied.
 
     Lean: criticalCoupling_pos (TetradGapEquation.lean)
     Aristotle: 79e07d55
@@ -2953,7 +2938,7 @@ def fracton_total_charges(max_order, spatial_dim):
     By the Hockey Stick identity: Σ_{n=0}^{N} C(n+d-1,n) = C(N+d,d)
 
     Lean: hockey_stick_charge_count (FractonFormulas.lean)
-    Aristotle: 4528aa2b
+    Aristotle: manual
     Source: Glorioso et al., JHEP 05, 022 (2023)
 
     Args:
@@ -4622,7 +4607,7 @@ def rokhlin_sixteen_convergence():
 
     All trace to Bott periodicity: 16 = 8 × 2 (period × Pfaffian).
 
-    Lean: sixteen_convergence_full, bott_period (RokhlinBridge.lean)
+    Lean: sixteen_enumeration_given_two_dvd (SpinRokhlinInterface.lean), bott_period (RokhlinBridge.lean)
     Aristotle: manual
     Source: Rokhlin, Dokl. Akad. Nauk SSSR 84, 221 (1952); Kitaev, AIP 1134, 22 (2009)
 
@@ -7922,8 +7907,8 @@ def symmetric_gap_from_smg(lambda_smg_gev, c_i=1.0):
 # high-T expansion: V_T(phi, T) = (1/2) (c_T T^2 - mu^2) phi^2
 #                                 - (1/3) E T phi^3
 #                                 + (1/4) lam phi^4
-# with order parameter `E` distinguishing first-order (E > 0) from
-# crossover (E = 0).
+# For E > 0 the transition is first-order. For E = 0 it is continuous.
+# The lattice crossover cannot be seen in this potential.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7932,7 +7917,7 @@ def ew_finite_t_potential(phi, T, mu_sq, lam, c_T, E):
 
     Lean: EWPhaseTransition.finiteTPotential
     Aristotle: manual
-    Source: Anderson & Hall, PRD 64, 1995 (1995); Quiros lectures
+    Source: Anderson & Hall, PRD 45, 2685 (1992); Quiros lectures
         (hep-ph/9901312). Phase 5z Wave 3.
 
     Parameters
@@ -7986,7 +7971,10 @@ def ew_thermal_mass_sq(T, mu_sq, c_T):
 
 
 def ew_critical_temperature(mu_sq, c_T):
-    """Critical temperature `T_c = sqrt(mu^2 / c_T)` of the EW transition.
+    """Temperature `sqrt(mu^2 / c_T)` at which the thermal mass vanishes.
+
+    A first-order transition happens above it, at
+    `ew_transition_temperature`.
 
     Lean: EWPhaseTransition.criticalTemperature_pos
     Aristotle: manual
@@ -8008,14 +7996,94 @@ def ew_critical_temperature(mu_sq, c_T):
     return float(np.sqrt(mu_sq / c_T))
 
 
+def ew_gauge_cubic(m_W, m_Z, v):
+    """One-loop cubic coefficient of the W and Z bosons.
+
+    ``E = 3 (2 m_W^3 + m_Z^3) / (4 pi v^3)``. The factor 3 belongs to the
+    1/3 in `ew_finite_t_potential`.
+
+    Lean: ElectroweakTransitionStrength.gaugeCubic,
+          ElectroweakTransitionStrength.strength_sm
+    Aristotle: manual
+    Source: Quiros lectures, hep-ph/9901312
+
+    Parameters
+    ----------
+    m_W, m_Z, v : float
+        Boson masses and Higgs expectation value in the same unit.
+
+    Returns
+    -------
+    float
+        Cubic coefficient (dimensionless).
+    """
+    return float(3.0 * (2.0 * m_W ** 3 + m_Z ** 3) / (4.0 * np.pi * v ** 3))
+
+
+def ew_transition_strength(E, lam):
+    """Field after the transition divided by the temperature.
+
+    ``v/T = 2 E / (3 lambda)``, from the degeneracy of the two minima of
+    `ew_finite_t_potential`.
+
+    Lean: EWPhaseTransition.transitionStrength,
+          ElectroweakTransitionStrength.degenerate_iff
+    Aristotle: manual
+
+    Parameters
+    ----------
+    E : float
+        Cubic coefficient (≥ 0).
+    lam : float
+        Quartic coupling, > 0.
+
+    Returns
+    -------
+    float
+        v/T (dimensionless).
+    """
+    if lam <= 0:
+        raise ValueError("lambda must be positive.")
+    return float(2.0 * E / (3.0 * lam))
+
+
+def ew_transition_temperature(E, mu_sq, lam, c_T):
+    """Temperature at which the two minima are degenerate.
+
+    ``T = sqrt(mu^2 / (c_T - 2 E^2 / (9 lambda)))``. It exists for
+    ``2 E^2 < 9 lambda c_T`` and equals `ew_critical_temperature` for E = 0.
+
+    Lean: EWPhaseTransition.transitionTemperature,
+          ElectroweakTransitionStrength.isMinOn_zero_iff_le
+    Aristotle: manual
+
+    Parameters
+    ----------
+    E, mu_sq, lam, c_T : float
+        Potential parameters.
+
+    Returns
+    -------
+    float
+        Transition temperature [GeV].
+    """
+    if mu_sq <= 0 or lam <= 0 or c_T <= 0:
+        raise ValueError("Mass-squared, lambda, and c_T must be positive.")
+    gap = c_T - 2.0 * E ** 2 / (9.0 * lam)
+    if gap <= 0:
+        raise ValueError("The broken phase is stable at every temperature.")
+    return float(np.sqrt(mu_sq / gap))
+
+
 def ew_latent_heat(E, mu_sq, lam, c_T):
-    """Latent heat at LO: `L = E^2 T_c^2 / (2 lambda)`.
+    """Latent heat of the transition, ``mu^2 phi^2``.
 
-    Crossover (E = 0) yields zero latent heat; first-order (E > 0) yields
-    strictly positive latent heat. Order parameter directly controls
-    energy released at the transition.
+    ``phi`` is the field after the transition, `ew_transition_strength`
+    times `ew_transition_temperature`. Without a cubic term it is zero.
 
-    Lean: EWPhaseTransition.latentHeat_nonneg, latentHeat_zero_iff_crossover
+    Lean: EWPhaseTransition.latentHeat,
+          ElectroweakTransitionStrength.latentHeat_eq,
+          EWPhaseTransition.latentHeat_zero_iff_crossover
     Aristotle: manual
 
     Parameters
@@ -8030,18 +8098,51 @@ def ew_latent_heat(E, mu_sq, lam, c_T):
     float
         Latent heat [GeV^4].
     """
-    if mu_sq <= 0 or lam <= 0 or c_T <= 0:
-        raise ValueError("Mass-squared, lambda, and c_T must be positive.")
-    T_c = ew_critical_temperature(mu_sq, c_T)
-    return float(E ** 2 * T_c ** 2 / (2.0 * lam))
+    phi = ew_transition_strength(E, lam) * ew_transition_temperature(
+        E, mu_sq, lam, c_T)
+    return float(mu_sq * phi ** 2)
+
+
+def sphaleron_baryon_fraction(n_gen=3, n_higgs=1, x=0.0):
+    """Fraction of B-L that is in baryons while sphalerons are fast.
+
+    At ``x = v/T = 0`` it is ``(8N + 4m) / (22N + 13m)``. For the Standard
+    Model it falls from 28/79 to 12/37 as x grows. Baryon number is
+    therefore zero exactly when B-L is zero.
+
+    Lean: SphaleronEquilibrium.fraction,
+          SphaleronEquilibrium.baryon_eq_at,
+          SphaleronEquilibrium.fraction_sm_mem
+    Aristotle: manual
+    Source: Burnier, Laine, Shaposhnikov, hep-ph/0511246 (one Higgs doublet,
+        any x); Buchmuller, Peccei, Yanagida, hep-ph/0502169 (x = 0)
+
+    Parameters
+    ----------
+    n_gen, n_higgs : int
+        Numbers of generations and Higgs doublets.
+    x : float
+        Higgs field divided by the temperature.
+
+    Returns
+    -------
+    float
+        B / (B - L) in equilibrium.
+    """
+    N, m, y = float(n_gen), float(n_higgs), 3.0 * float(x) ** 2
+    a = 2.0 * N + m + 4.0
+    return float(
+        4.0 * ((2.0 * N + m) * (2.0 * a + y) + y * a)
+        / ((22.0 * N + 13.0 * m) * (2.0 * a + y) + 13.0 * y * a))
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall
+# Electroweak baryogenesis and the Z₁₆ anomaly
 # (EWBaryogenesisChiralityWall.lean)
 # ════════════════════════════════════════════════════════════════════
-# Bridges the chirality-wall pillar (Z₁₆ anomaly cancellation) and the
-# EW phase-transition pillar (Phase 5z.3) to the SM EWBG verdict.
+# The strength of the transition decides whether the standard scenario
+# works. The Z₁₆ anomaly is a separate condition on models that gauge the
+# discrete Z₄ symmetry.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -8075,65 +8176,61 @@ def sphaleron_suppression(v, T):
     return float(math.exp(-v / T))
 
 
-def chirality_wall_blocks_ewbg(z16_anomaly):
-    """Whether the chirality-wall obstruction blocks EWBG.
+def z16_anomaly_nonzero(z16_anomaly):
+    """Whether the Z₁₆ class of a fermion content is non-zero.
 
-    Returns True iff the Z₁₆ anomaly is nontrivial (mod 16). The
-    chirality-wall cancellation requirement (Phase 5p
-    `gauging_requires_z16_cancellation`) demands ``z16_anomaly ≡ 0
-    (mod 16)`` for the lattice gauging step to proceed.
+    A non-zero class means that the discrete Z₄ symmetry ``5(B-L) - 4Y``
+    cannot be gauged with this content alone. It is not a condition on
+    baryogenesis: a global Z₄ symmetry does not need it to vanish.
 
     Lean: EWBaryogenesisChiralityWall.WallIntact,
-          ewbg_forbidden_if_wall_intact
+          gauging_requires_z16_cancellation
     Aristotle: manual
-    Source: Wang et al., PRD 106, 045013 (2022) — Z₁₆ classification
+    Source: Garcia-Etxebarria & Montero, arXiv:1808.00009
 
     Parameters
     ----------
     z16_anomaly : int
-        Total Z₁₆ anomaly contribution (mod 16). For SM-no-ν_R:
-        45 → 13 (mod 16) ≠ 0. For SM+3ν_R: 48 → 0 (mod 16).
+        Number of Weyl fermions, or their class mod 16. It is 45 for three
+        generations and 48 with three right-handed neutrinos.
 
     Returns
     -------
     bool
-        True if the wall is intact (anomaly ≠ 0 mod 16); False if
-        the wall cracks (anomaly cancels).
+        True if the class is non-zero.
     """
     return (int(z16_anomaly) % 16) != 0
 
 
 def ewbg_viable(z16_anomaly, E, mu_sq, lam, c_T, threshold=None):
-    """Compound EWBG viability predicate: chirality wall cracks AND
-    transition is baryogenesis-viable (first-order, sphaleron-decoupled).
+    """Whether two separate conditions hold together.
 
-    Bridges the chirality-wall pillar (Z₁₆ anomaly cancellation) and
-    the phase-transition pillar (`is_baryogenesis_viable`). EWBG fails
-    if either condition fails.
+    (a) The Z₁₆ anomaly cancels, which matters if the discrete Z₄ symmetry
+    is gauged. (b) The transition is strong enough for baryogenesis
+    (`is_baryogenesis_viable`). Only (b) is a condition on baryogenesis.
 
     Lean: EWBaryogenesisChiralityWall.EWBGViable,
-          ewbg_forbidden_iff_wall_intact_or_not_viable
+          EWBaryogenesisChiralityWall.ewbg_forbidden_iff_wall_intact_or_not_viable
     Aristotle: manual
 
     Parameters
     ----------
     z16_anomaly : int
-        Total Z₁₆ anomaly contribution.
+        Number of Weyl fermions, or their class mod 16.
     E, mu_sq, lam, c_T : float
-        EW phase-transition potential parameters.
+        Potential parameters.
     threshold : float, optional
-        Sphaleron decoupling threshold, default 1.0.
+        Lower bound on v/T, default 1.0.
 
     Returns
     -------
     bool
-        True iff the wall cracks AND the transition is
-        baryogenesis-viable.
+        True if both conditions hold.
     """
     from src.ew_phase_transition.baryogenesis_compatibility import (
         is_baryogenesis_viable,
     )
-    if chirality_wall_blocks_ewbg(z16_anomaly):
+    if z16_anomaly_nonzero(z16_anomaly):
         return False
     return bool(is_baryogenesis_viable(E, mu_sq, lam, c_T, threshold=threshold))
 
@@ -8529,6 +8626,33 @@ def photon_energy_density(temperature):
         Energy density in the matching natural units
     """
     return np.pi ** 2 / 15.0 * temperature ** 4
+
+
+def matter_like_distance_ratio(z: float) -> float:
+    """Least D_M/D_H of a flat universe that expands like matter or more steeply.
+
+        D_M/D_H >= 2 [(1+z)^{3/2} - (1+z)]
+
+    with equality for matter alone.
+
+    Lean: AlcockPaczynskiBound.apRatio_dust, AlcockPaczynskiBound.dust_bound
+    """
+    return 2.0 * ((1.0 + z) ** 1.5 - (1.0 + z))
+
+
+def topological_vacuum_density(c_h: float, lambda_qcd: float, planck_mass: float) -> float:
+    """Self-consistent de Sitter density of a vacuum energy c_H Lambda^3 H.
+
+        rho = c_H^2 (8 pi/3) Lambda^6 / M_P^2
+
+    The coefficient c_H is not known. Both scales and the fourth root of the result
+    are in the same unit.
+
+    Lean: StrongCPTopologicalDE.deSitter_selfconsistent_iff
+    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eq. (7)
+        (Eq. (2) in versions 1 to 3)
+    """
+    return c_h ** 2 * (8.0 * np.pi / 3.0) * lambda_qcd ** 6 / planck_mass ** 2
 
 
 def conservation_flrw_rate(rho, p, hubble):
@@ -11953,26 +12077,25 @@ def johnson_current_psd(k_B: float, temperature: float, resistance: float) -> fl
 
 def johnson_nep_correction_factor(loop_gain: float) -> float:
     """
-    Ratio of the true ETF-aware Johnson NEP to the ETF-unaware naive value:
+    Ratio of a series LOAD resistor's ETF-aware Johnson NEP to its ETF-unaware
+    naive value:
 
-        NEP_J = |1 − ℒ| · NEP_J^naive
+        NEP_L = |1 − ℒ| · NEP_L^naive
 
-    ⚠ This is an EQUALITY, not a direction — and the factor is |1 − ℒ|, NOT
-    |1 + ℒ|. A post-review physics BLOCKER (2026-07-29) found the original
-    treatment had modelled Johnson noise as pure OUTPUT noise, omitting a
-    first-order ETF effect from the very layer whose subject is electrothermal
-    feedback. The two ETF effects partially cancel, so an ETF-unaware budget
-    at ℒ = 3 is low by exactly 2, not 4.
+    This factor belongs to noise sources off the thermal island. The bolometer's
+    own Johnson noise is suppressed by 1/(1 + ℒ), exactly as the signal is, so
+    its input-referred NEP equals the naive one and needs no correction
+    (johnsonNEP_eq_naive).
 
-    The naive value OVERSTATES whenever |1 − ℒ| < 1, i.e. 0 < ℒ < 2 — so no
-    blanket "the naive budget is optimistic" statement is available. Note
-    also that |1 − ℒ| is stability-blind: ℒ = 5 and ℒ = −3 give the same
-    factor 4 on opposite sides of the stability boundary.
+    An equality, not a direction: the naive load budget is too high for
+    0 < ℒ < 2 and too low for ℒ < 0 or ℒ > 2. |1 − ℒ| is stability-blind:
+    ℒ = 5 and ℒ = −3 give the same factor 4 on opposite sides of the
+    stability boundary.
 
-    Lean: johnsonNEP_eq_abs_one_sub_loopGain_mul_naive,
-          johnsonNEPNaive_lt_johnsonNEP_iff,
-          johnsonNEP_naive_overstates_at_unit_loopGain,
-          johnsonNEP_correction_magnitude_loses_stability_information
+    Lean: loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive,
+          loadJohnsonNEPNaive_lt_loadJohnsonNEP_iff,
+          loadJohnsonNEP_null_at_unit_loopGain,
+          loadJohnsonNEP_correction_magnitude_loses_stability_information
           (Electrothermal/BolometricFloors.lean)
     """
     return abs(1.0 - loop_gain)
@@ -12063,7 +12186,7 @@ def phononic_gap_rational_enclosure() -> tuple[float, float]:
 
 def pt_eigenvalue_splitting(g: float) -> float:
     """
-    Eigenvalue splitting of the PT-symmetric non-Hermitian Bloch Hamiltonian
+    Eigenvalue splitting of the two-level PT-symmetric model
     H(g) = [[ig, 1], [1, −ig]]:  Δ(g) = 2√(1 − g²), eigenvalues ±√(1−g²).
 
     The PT transition is a SHARP BICONDITIONAL: the spectrum is real ⟺ g² ≤ 1.
@@ -12100,7 +12223,7 @@ def maxwell_garnett(eps_host: float, eps_incl: float, fill: float) -> float:
 
     Lean: maxwellGarnett, maxwellGarnett_clausius_mossotti,
           maxwellGarnett_host_recovery, effectiveMedium_constituent_bounds,
-          effectiveMedium_hashinShtrikman_enclosure
+          maxwellGarnett_one_four_half_eq_two
           (MaxwellGarnett.lean, EffectiveMediumBounds.lean)
     """
     num = eps_host * (eps_incl + 2.0 * eps_host + 2.0 * fill * (eps_incl - eps_host))
@@ -12278,8 +12401,12 @@ def haldane_lattice_chern(semenoff_m: float, n_grid: int = 4,
     INSIDE the analytic mass-inversion window `|m| < 3√3 ≈ 5.1962` yet reads 0 —
     the reason the "nonzero exactly where the masses invert" claim was retracted.
 
-    ⚠ This is the *lattice* invariant at finite `N`. It is not proved equal to a
-    continuum first Chern class anywhere in this development.
+    This is the *lattice* invariant at finite `N`. Lean proves it equal to the continuum
+    Pauli integral at `m = 1, 5, 6` on the `6 × 6`, `18 × 18` and `10 × 10` grids, and
+    different from it at `m = 5` on the `4 × 4` grid
+    (TopologicalBand/HaldaneChernComparison.lean). This port uses the single-gauge
+    `lbVec`, so it refuses grids divisible by three; the Lean frames there are built from
+    the projector.
 
     Lean: blochLatticeChern, latticeChern, haldaneFrameTopo,
           haldaneFrameTrivial, haldaneFrame5,

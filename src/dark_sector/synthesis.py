@@ -250,13 +250,13 @@ CANDIDATE_FG = DarkSectorCandidate(
     kind=EmergentGravityDMKind.FG_TORSION,
     label="FG torsion DM (uncondensed e-loops)",
     basic_viability=False,
-    verdict_source="W4 fg_cdm_obstruction (tree-level w=1/3 kinematic)",
+    verdict_source="fg_cdm_obstruction (tree-level w=1/3 kinematic)",
 )
 CANDIDATE_FRACTON_PWAVE = DarkSectorCandidate(
     kind=EmergentGravityDMKind.FRACTON_PWAVE,
     label="Fracton p-wave dipole superfluid @ μ=1 MeV",
     basic_viability=True,
-    verdict_source="W7 Drilldown: VIABLE conditional (p-wave phase, Dark QCD UV)",
+    verdict_source="conditional on the p-wave phase and a dark-QCD origin",
 )
 
 

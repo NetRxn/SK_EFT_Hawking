@@ -670,6 +670,7 @@ import SKEFTHawking.TetradGapNumericalBridge
 import SKEFTHawking.ScalarRungInterpretation
 import SKEFTHawking.BHLGaugeEmbedding
 import SKEFTHawking.LeptonNumberPairing
+import SKEFTHawking.ScalarBubble
 import SKEFTHawking.MajoranaRung
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.MajoranaRungDecoupling
@@ -1816,6 +1817,7 @@ import SKEFTHawking.DarkSectorClassificationExtension
 import SKEFTHawking.LinearizedEFE
 import SKEFTHawking.HeatKernelExpansion
 import SKEFTHawking.CondensationGravityRatio
+import SKEFTHawking.GappedPhaseCoefficient
 import SKEFTHawking.InducedNewtonConstant
 import SKEFTHawking.HigherCurvatureStructure
 import SKEFTHawking.NonlinearDiffInvariance
@@ -1842,6 +1844,9 @@ import SKEFTHawking.MatrixHeatTrace
 import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
+import SKEFTHawking.HorizonFixedLevelCount
+import SKEFTHawking.HorizonLevelGrowth
+import SKEFTHawking.HorizonModularWitness
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
@@ -4216,6 +4221,8 @@ import SKEFTHawking.QuantumNetwork.FDTNoiseFloor
 import SKEFTHawking.QuantumNetwork.FDTLDPBridge
 -- Phase 6AM W4 (2026-06-09): quantum (Callen–Welton) coth floor — QHO CanonicalEnsemble meanEnergy from PhysLib.
 import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
+-- The Haus–Caves limit from the mode commutators, an amplifier that attains it, and the noise floor at finite gain.
+import SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit
 -- One bosonic mode: canonical thermal excess equals the vacuum-scattering excess (issue 236).
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
@@ -5582,6 +5589,8 @@ import SKEFTHawking.MembraneIndex
 -- count rules, the dark-baseline zero-false-alarm optimum, and the two-sided refutation of the
 -- folklore `miss ≥ exp(−(N_a − N_b))` form.
 import SKEFTHawking.Detection.PoissonDiscrimination
+import SKEFTHawking.Detection.PoissonFalseAlarm
+import SKEFTHawking.Detection.ColoredMatchedFilter
 -- Phase 6EA Wave 2 — Gaussian threshold discrimination algebra: the project-local upper-tail
 -- `Q` (Mathlib carries no erf/erfc/Gaussian CDF at pin), its window/Birnbaum lower tails and
 -- Mills/Chernoff upper tails, rational enclosures of `Q(2)`, and the separation-budget error
@@ -5625,6 +5634,9 @@ import SKEFTHawking.Electrothermal.ETFResponsivity
 -- quadrature composition via 6EB's algebra with the equilibrium hypothesis declared, the
 -- phonon-limited `iff` screen, and `bolometer_error_floor` — 6EC ⊕ 6EB ⊕ 6EA.
 import SKEFTHawking.Electrothermal.BolometricFloors
+import SKEFTHawking.Electrothermal.GeneralLinkFloors
+import SKEFTHawking.Electrothermal.InductiveStability
+import SKEFTHawking.Electrothermal.EnergyResolution
 -- Phase 6ED Wave 1 — honeycomb tight-binding: the structure factor in Bloch-phase coordinates
 -- (NOT chart-independent — it is the honeycomb structure factor exactly for an `IsHoneycombChart`
 -- primitive pair and its six relabelings; `structureFactor_zero_set_not_shear_invariant` refutes

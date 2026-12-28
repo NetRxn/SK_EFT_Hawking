@@ -217,6 +217,26 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-bookkeeping-2026-12-09T06:13:44Z",
       "notes": "Issue #243. The source figure and caption now describe the positive Weyl-node Lie closure and the separate continuum anomaly input. Reviewed against the existing D2 module registration."
+    },
+    {
+      "date": "2026-12-28T06:26:39Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "A1Ext",
+        "A1Resolution",
+        "A1Ring",
+        "SpinBordism",
+        "Schellekens.HolomorphicVOAc24",
+        "Schellekens.NiemeierLattice"
+      ],
+      "deregistration_rationale": "The rewritten draft cites no declaration that reaches these modules. The Ext section uses the graded minimal resolution instead of the A1 modules, and the text no longer uses the Schellekens list or the Niemeier lattices.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-28T06:26:39Z",
+      "notes": "The rewritten draft cites no declaration that reaches these modules. The Ext section uses the graded minimal resolution instead of the A1 modules, and the text no longer uses the Schellekens list or the Niemeier lattices."
     }
   ]
 }

@@ -191,6 +191,19 @@ theorem focusingTime_pos (θ₀ : ℝ) (hθ₀ : θ₀ < 0) :
   right
   exact ⟨by norm_num, hθ₀⟩
 
+/-- **The closed form solves the Riccati equation** `dθ/dλ = -θ²/3` wherever its denominator does
+not vanish. -/
+theorem riccatiSolution_hasDerivAt (θ₀ lam : ℝ) (h : 1 + θ₀ * lam / 3 ≠ 0) :
+    HasDerivAt (riccatiSolution θ₀) (-(riccatiSolution θ₀ lam) ^ 2 / 3) lam := by
+  have hd : HasDerivAt (fun l : ℝ => 1 + θ₀ * l / 3) (θ₀ / 3) lam := by
+    simpa using (((hasDerivAt_id lam).const_mul θ₀).div_const 3).const_add 1
+  have hq := (hasDerivAt_const lam θ₀).div hd h
+  have hv : (0 * (1 + θ₀ * lam / 3) - θ₀ * (θ₀ / 3)) / (1 + θ₀ * lam / 3) ^ 2
+      = -(riccatiSolution θ₀ lam) ^ 2 / 3 := by
+    rw [riccatiSolution, div_pow]; ring
+  rw [← hv]
+  exact hq
+
 /-! ## §2 — Trapped surface and Penrose hypothesis predicates
 
 The trapped-surface concept (Penrose 1965): a closed 2-surface where
@@ -331,6 +344,16 @@ theorem realLineSpacetime_no_trappedSurface_for_nonneg_expansion
   obtain ⟨h_nonempty, h_plus_neg, _⟩ := h_trapped
   obtain ⟨p, hp⟩ := h_nonempty
   exact absurd (h_plus_neg p hp) (not_lt.mpr (h_θ_plus_nonneg p))
+
+/-- **The Penrose hypotheses are consistent**: a point of the real-line spacetime with constant
+negative expansions and zero stress-energy satisfies them. The expansions are free functions here,
+so this shows that the predicates can hold together and says nothing about gravitational
+collapse. -/
+theorem penroseHypothesis_inhabited (g : MetricTensor) :
+    IsPenroseHypothesisSatisfied Spacetime.realLineSpacetime (fun _ _ => 0) g {(0 : ℝ)}
+      (fun _ => -1) (fun _ => -1) :=
+  ⟨fun _ _ => le_refl _, ⟨⟨0, rfl⟩, fun _ _ => by norm_num, fun _ _ => by norm_num⟩,
+    Spacetime.realLineSpacetime_isGloballyHyperbolic⟩
 
 /-! ## §5 — Correctness-push biconditional
 

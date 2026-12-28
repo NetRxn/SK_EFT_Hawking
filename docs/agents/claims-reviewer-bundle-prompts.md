@@ -350,15 +350,17 @@ tensor-network source papers.
 
 **Where to look:** `lean/SKEFTHawking/QuantumNetwork/`, in particular `DiamondSDPDuality`,
 `DiamondNormAttainment`, `GeneralizedAmpDamp`, `SharpFannesAudenaert`, `Envelope`,
-`QuantumFDTFloor`, `SecretKeyRate`, `NetworkCapacityStrongDuality` and `CoherenceFidelity`.
+`QuantumFDTFloor`, `AmplifierNoiseLimit`, `SecretKeyRate`, `NetworkCapacityStrongDuality` and
+`CoherenceFidelity`.
 
 **Examine:**
 - For each channel distance: exact or bracketed, for which channels, and in which normalisation of
   the diamond norm. Convert the literature value before comparing.
 - For each device statement: which part is a theorem about a model, and which part identifies the
   device with the model. The text must keep them apart.
-- Whether the amplifier noise bound is a hypothesis or a result, and whether its units are
-  consistent.
+- For the amplifier noise bound: which theorem the text relies on, whether that theorem derives the
+  bound or takes it as a hypothesis, at what gain the stated form holds, and whether its units are
+  consistent. Search the module directory for a newer statement before calling the bound assumed.
 - The regime hypothesis of each entropy inequality.
 - Which results come from PhysLib, and whether they are described as used or as re-derived.
 - For each asymptotic, optimality or converse statement, whether it is proved, cited or open.

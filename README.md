@@ -61,6 +61,7 @@ Snapshot evaluated on 2026-11-26 from [`9b5556b7`](https://github.com/NetRxn/SK_
 | [E1](papers/E1/) | 🟢 | 🟢 | 🟢 | 🟡 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🟢 | 🔴 |
 | [E2](papers/E2/) | 🟢 | 🟢 | 🟡 | 🟡 | 🟢 | 🟢 | 🟢 | 🟢 | 🟡 ↻ | 🟢 | 🟡 ↻ |
 
+I3 is retired as a paper ([issue 429](https://github.com/NetRxn/SK_EFT_Hawking/issues/429)); its Lean modules remain.
 The table is a commit-pinned snapshot. For current gate evidence and blockers,
 run the [provenance dashboard](docs/architecture/DASHBOARD.md#quick-start) and open
 [Readiness](http://localhost:8050/?tab=readiness) on your local instance.

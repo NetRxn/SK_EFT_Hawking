@@ -207,6 +207,41 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-deregister-2026-11-22T14:13:15Z",
       "notes": "The Phase 6o W3a empty lift inserted no rendered text. The current draft neither states nor relies on a result about eigenstate thermalization. The original event and upstream research remain recorded."
+    },
+    {
+      "date": "2026-12-27T09:49:13Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Prose-revision-bookkeeping",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "SolovayKitaevExplicit",
+        "FibonacciNumericBound"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-27T09:49:13Z",
+      "notes": "Registers the modules behind the explicit compilation theorem."
+    },
+    {
+      "date": "2026-12-27T09:49:22Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "FibonacciEpsilonNet",
+        "GroupCommutator",
+        "SU2BalancedCommutator",
+        "SolovayKitaevApplications",
+        "SolovayKitaevPathA",
+        "SolovayKitaevQuantitative",
+        "SolovayKitaevRecursion"
+      ],
+      "deregistration_rationale": "The compilation section states the explicit recursion and the numerical cover from SolovayKitaevExplicit and FibonacciNumericBound. The draft no longer states or cites a result from these modules, whose recursion uses larger constants and an existential base cover. The modules stay in the library and in the D8 development.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-27T09:49:22Z",
+      "notes": "The compilation section states the explicit recursion and the numerical cover from SolovayKitaevExplicit and FibonacciNumericBound. The draft no longer states or cites a result from these modules, whose recursion uses larger constants and an existential base cover. The modules stay in the library and in the D8 development."
     }
   ]
 }

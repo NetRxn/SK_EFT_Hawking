@@ -27,6 +27,8 @@ Lean: ADWMechanism.lean (hs_reduces_to_dirac, tetrad_components)
 from dataclasses import dataclass, field
 import numpy as np
 
+from src.core.formulas import adw_effective_potential
+
 
 @dataclass
 class ADWAction:
@@ -260,18 +262,8 @@ def fermion_effective_action(tetrad: TetradField, N_f: int, Lambda: float,
     # Tree-level potential: V_tree = C^2 / (2G)
     V_tree = C**2 / (2.0 * G) if G > 0 else 0.0
 
-    # One-loop Coleman-Weinberg potential from fermion determinant
-    # V_1loop = -(N_f / 16 pi^2) [Lambda^2 C^2 - C^4 ln(Lambda^2/C^2 + 1)]
-    # For C << Lambda: V_1loop ~ -(N_f / 16 pi^2) Lambda^2 C^2
-    #                            + (N_f / 16 pi^2) C^4 ln(C^2/Lambda^2)
-    prefactor = N_f / (16.0 * np.pi**2)
-
-    if C > 1e-15:
-        ratio_sq = Lambda**2 / C**2
-        V_1loop = -prefactor * (Lambda**2 * C**2 - C**4 * np.log(ratio_sq + 1.0))
-    else:
-        V_1loop = 0.0
-
+    # Fermion loop: the canonical potential without its tree term.
+    V_1loop = adw_effective_potential(C, np.inf, Lambda, N_f)
     V_eff = V_tree + V_1loop
 
     return {
