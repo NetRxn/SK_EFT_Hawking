@@ -83,3 +83,10 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: 2026-06-10 source-reconciliation pass post external-review remediation: real-delta set (paper4/6/7/8/9/11/12/15/17/18/20/21/26 + paper10 RESTRICTED) reconciled against F. Verified-consistent: zero-axiom/TPFConjecture posture, Halenka-Miller PRD 102 084007 (2020) framing, 2-of-4 Bayes-decisive Track-B ledger at the three already-swept sites, D5 module counts, Vergeles-propositions naming, L2/D2 external-hypothesis description. Fixed residuals: abstract + Section-9 register stale 3-of-4 Bayes-decisive -> 2-of-4 with Verlinde >=5-sigma Halenka-Miller exclusion; Pillar-1 GS no-go -> conditional-constraints/applicability framing (mirrors D2); chi_vest window given project-adopted-window provenance + asymmetric GW170817 bound (mirrors D3/L1); Volovik natural-range misattribution; 22+ -> 29+ validate checks. Paper10/Rokhlin 16|sigma unconditional-theorem upgrade DOCUMENTED NOT FIXED (Phase 5q.B ownership) - see change_log.md. Compile gate clean x2 (23pp). stage13_redo_required=true (substantive prose changed); freshness_stale intentionally retained.
+
+## 2026-12-27: Dark-energy summary follows the rewritten D5 (issues 403, 419)
+
+- The verdict tables of three "tracks", the count of eight excluded entropic models and the four-condition criterion are removed. They rested on typed-in constants and assigned verdicts.
+- The summary now states what the comparisons with data show: causal-set histories, holographic and entropic dark energy, f(R) fits and their unscreened force, and the vacuum energy of two quantum fluids.
+- The f(R) forms leave the list of confirmed predictions, and the entropic models leave the list of falsified ones.
+- Three apex theorems of `EntropicGravityDarkEnergy` are replaced by `HolographicDarkEnergy.crossing_is_downward` and `FRScreening.not_canScreen`.

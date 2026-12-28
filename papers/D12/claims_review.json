@@ -206,47 +206,6 @@
    }
   },
   {
-   "id": "sentence:D12:abstract:80add062",
-   "raw_id_parts": {
-    "paper": "D12",
-    "section_slug": "abstract",
-    "quote_hash": "80add062",
-    "hash_algorithm": "sha256_first_8"
-   },
-   "section": "abstract",
-   "section_ordinal": 1,
-   "tex_line_start": 39,
-   "tex_line_end": 40,
-   "quote": "(iii) \\emph{Electrothermal detector physics}: the linearized voltage-biased bolometer, with stability as an exact dichotomy in the loop gain, and the Johnson noise-equivalent-power correction.",
-   "quote_normalized": "(iii) electrothermal detector physics: the linearized voltage-biased bolometer, with stability as an exact dichotomy in the loop gain, and the johnson noise-equivalent-power correction.",
-   "type": "formal-claim",
-   "finding_classes": [],
-   "agent_verdict": "PASS",
-   "agent_notes": "Layer (iii). 'stability as an exact dichotomy in the loop gain' = etf_stable_iff (PerturbationsDecay <-> -1 < loopGain, an Iff). 'the Johnson noise-equivalent-power correction' = johnsonNEP_eq_abs_one_sub_loopGain_mul_naive. Both resolve.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
-   "gates_invoked": [
-    "Gate5_LeanProofSubstance"
-   ],
-   "rewrite_of": null,
-   "tombstone": false,
-   "bundle_destination": "D12",
-   "bundle_section_hint": "abstract",
-   "lift_action": "Lift-section",
-   "chain_proposed": {
-    "links": [
-     {
-      "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.etf_stable_iff"
-     },
-     {
-      "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_abs_one_sub_loopGain_mul_naive"
-     }
-    ],
-    "completeness": "full"
-   }
-  },
-  {
    "id": "sentence:D12:abstract:6fc80713",
    "raw_id_parts": {
     "paper": "D12",
@@ -3674,27 +3633,53 @@
    "delta_pct": 0.0
   },
   {
-   "id": "sentence:D12:electrothermal-detector-physics:c92492f0_b",
+   "id": "sentence:D12:electrothermal-detector-physics:39902206_b",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "electrothermal-detector-physics",
-    "quote_hash": "c92492f0",
+    "quote_hash": "39902206",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "electrothermal-detector-physics",
    "section_ordinal": 11,
-   "tex_line_start": 307,
-   "tex_line_end": 309,
-   "quote": "Right: the Johnson noise-equivalent-power correction $|1-\\mathcal{L}|$, which is an equality rather than a direction --- the ETF-unaware budget \\emph{overstates} on $0 < \\mathcal{L} < 2$ --- and which is stability-blind.",
-   "quote_normalized": "right: the johnson noise-equivalent-power correction $|1-\\mathcal{l}|$, which is an equality rather than a direction --- the etf-unaware budget overstates on $0 < \\mathcal{l} < 2$ --- and which is stability-blind.",
-   "type": "numeric",
+   "tex_line_start": 391,
+   "tex_line_end": 393,
+   "quote": "Right: the ratio of the true input-referred Johnson noise-equivalent power to the feedback-unaware one, for each of the two resistances in the bias circuit.",
+   "quote_normalized": "right: the ratio of the true input-referred johnson noise-equivalent power to the feedback-unaware one, for each of the two resistances in the bias circuit.",
+   "type": "metaclaim",
+   "finding_classes": [],
+   "agent_verdict": "TRANSITION",
+   "agent_notes": "Describes what the right panel plots; true/naive ordinate label agrees.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [],
+   "rewrite_of": "sentence:D12:electrothermal-detector-physics:c92492f0_b",
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "electrothermal-detector-physics",
+   "lift_action": "Lift-section"
+  },
+  {
+   "id": "sentence:D12:electrothermal-detector-physics:4b2d24d1_c",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "electrothermal-detector-physics",
+    "quote_hash": "4b2d24d1",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "electrothermal-detector-physics",
+   "section_ordinal": 11,
+   "tex_line_start": 393,
+   "tex_line_end": 394,
+   "quote": "The detector's own noise has ratio exactly one wherever both are defined ($\\mathcal{L} \\neq 0, -1$; dotted).",
+   "quote_normalized": "the detector's own noise has ratio exactly one wherever both are defined ($\\mathcal{l} \\neq 0, -1$; dotted).",
+   "type": "formal-claim",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "*** JOHNSON-FACTOR ANCHOR (c), FIGURE SITE. *** '|1-L|, which is an equality rather than a direction --- the ETF-unaware budget OVERSTATES on 0 < L < 2 --- and which is stability-blind'. Recomputed: |1-L| < 1 <=> 0 < L < 2 exactly, and the figure shades precisely x0=0, x1=2. Stability-blindness: johnson_nep_correction_factor(5) = 4.0 and (-3) = 4.0, equal values on opposite sides of L = -1. All exact.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "johnsonNEP_eq_naive under 1 + L != 0; at L = 0 there is no signal response, so neither NEP is defined, and at L = -1 the feedback-aware one is not. Both exclusions are now printed. The dotted line at 1 in the figure is drawn continuously through the two excluded points, which the caption covers. The same two exclusions apply to the load ratio in the next sentence; the body text prints 1 + L != 0 for both.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
    "gates_invoked": [
-    "Gate4_ComputationCorrectness",
-    "Gate9_NumericalFreshness"
+    "Gate5_LeanProofSubstance",
+    "Gate6_AssumptionDisclosure"
    ],
    "rewrite_of": null,
    "tombstone": false,
@@ -3705,11 +3690,50 @@
     "links": [
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_abs_one_sub_loopGain_mul_naive"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_naive"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:electrothermal-detector-physics:43e359a3_d",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "electrothermal-detector-physics",
+    "quote_hash": "43e359a3",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "electrothermal-detector-physics",
+   "section_ordinal": 11,
+   "tex_line_start": 394,
+   "tex_line_end": 397,
+   "quote": "The noise of a series load resistor has ratio $|1-\\mathcal{L}|$ (solid), which is an equality rather than a direction (the feedback-unaware budget \\emph{overstates} that channel on $0 < \\mathcal{L} < 2$) and which is stability-blind.",
+   "quote_normalized": "the noise of a series load resistor has ratio $|1-\\mathcal{l}|$ (solid), which is an equality rather than a direction (the feedback-unaware budget overstates that channel on $0 < \\mathcal{l} < 2$) and which is stability-blind.",
+   "type": "numeric",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Independently rederived: ratio |1-L|; below 1 exactly on 0 < L < 2, the band shaded in the figure. L = 5 and L = -3 both give 4 on opposite sides of L = -1.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate9_NumericalFreshness"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "electrothermal-detector-physics",
+   "lift_action": "Lift-section",
+   "delta_pct": 0.0,
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive"
      },
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_correction_magnitude_loses_stability_information"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_correction_magnitude_loses_stability_information"
      },
      {
       "kind": "formula",
@@ -3717,8 +3741,7 @@
      }
     ],
     "completeness": "full"
-   },
-   "delta_pct": 0.0
+   }
   },
   {
    "id": "sentence:D12:the-model-and-its-dichotomy:b76b412a",
@@ -4292,29 +4315,81 @@
    }
   },
   {
-   "id": "sentence:D12:responsivity-and-noise-floors:93d31acc",
+   "id": "sentence:D12:responsivity-and-noise-floors:962f98d6",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "responsivity-and-noise-floors",
-    "quote_hash": "93d31acc",
+    "quote_hash": "962f98d6",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "responsivity-and-noise-floors",
    "section_ordinal": 13,
-   "tex_line_start": 352,
-   "tex_line_end": 354,
-   "quote": "For noise, \\thm{johnsonCurrentPSD\\_eq\\_johnsonNyquist} is a genuine fluctuation--dissipation citation at the electrical conductance, and \\thm{johnson\\_transfer\\_eq} \\emph{derives} the transfer factor from the coupled small-signal pair.",
-   "quote_normalized": "for noise, johnsoncurrentpsd\\_eq\\_johnsonnyquist is a genuine fluctuation--dissipation citation at the electrical conductance, and johnson\\_transfer\\_eq derives the transfer factor from the coupled small-signal pair.",
+   "tex_line_start": 443,
+   "tex_line_end": 443,
+   "quote": "For Johnson noise the two resistances of the bias circuit must be kept apart.",
+   "quote_normalized": "for johnson noise the two resistances of the bias circuit must be kept apart.",
+   "type": "qualitative",
+   "finding_classes": [],
+   "agent_verdict": "INFO",
+   "agent_notes": "Framing sentence; borne out by the two distinct transfer factors.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section"
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:977d5a92",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "977d5a92",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 443,
+   "tex_line_end": 444,
+   "quote": "The detector's own resistance $R$ sits on the thermal island; a series load resistance $R_L$ does not.",
+   "quote_normalized": "the detector's own resistance $r$ sits on the thermal island; a series load resistance $r_l$ does not.",
+   "type": "methodology",
+   "finding_classes": [],
+   "agent_verdict": "TRANSITION",
+   "agent_notes": "Model set-up: which resistance is on the thermal island.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section"
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:4419d475",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "4419d475",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 445,
+   "tex_line_end": 449,
+   "quote": "\\thm{johnsonCurrentPSD\\_eq\\_johnsonNyquist} is a genuine fluctuation--dissipation citation at the detector's electrical conductance, and \\thm{SolvesCoupledNoiseBalance} writes the linearized circuit and heat equations once, in the low-frequency limit $\\omega\\tau \\ll 1$ where the heat capacity drops out, with a fluctuating voltage $v$ in the detector, a fluctuating voltage $v_L$ in the load, and a signal power $p$.",
+   "quote_normalized": "\\thm{johnsoncurrentpsd\\_eq\\_johnsonnyquist} is a genuine fluctuation--dissipation citation at the detector's electrical conductance, and \\thm{solvescouplednoisebalance} writes the linearized circuit and heat equations once, in the low-frequency limit $\\omega\\tau \\ll 1$ where the heat capacity drops out, with a fluctuating voltage $v$ in the detector, a fluctuating voltage $v_l$ in the load, and a signal power $p$.",
    "type": "theorem-ref",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "johnsonCurrentPSD_eq_johnsonNyquist as extracted equates johnsonCurrentPSD to GrapheneNoiseFormula.johnsonNyquistPSD (kB*T) (1/R) -- the argument 1/R IS the electrical conductance, so 'a genuine fluctuation-dissipation citation at the electrical conductance' is precise (and contrasts correctly with the phonon channel, disclaimed two paragraphs later). johnson_transfer_eq is an equality derived from the coupled small-signal pair, as claimed.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "Both declarations match: 4kT/R = johnsonNyquistPSD(kT, 1/R); the structure carries the loop and heat equations with v, v_L, p and no C term. Restoring C dT/dt replaces G by G(1 + i omega tau), so dropping it is the omega tau -> 0 limit at fixed loop gain, as now stated. (Close to L = -1 the requirement tightens to omega tau << |1 + L|, consistent with a limit.)",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
    "gates_invoked": [
     "Gate5_LeanProofSubstance",
-    "Gate8_NoveltyFraming"
+    "Gate6_AssumptionDisclosure"
    ],
-   "rewrite_of": null,
+   "rewrite_of": "sentence:D12:responsivity-and-noise-floors:93d31acc",
    "tombstone": false,
    "bundle_destination": "D12",
    "bundle_section_hint": "responsivity-and-noise-floors",
@@ -4327,34 +4402,77 @@
      },
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnson_transfer_eq"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.solvesCoupledNoiseBalance_of_circuit"
      }
     ],
     "completeness": "full"
    }
   },
   {
-   "id": "sentence:D12:responsivity-and-noise-floors:bae3e554",
+   "id": "sentence:D12:responsivity-and-noise-floors:91b7eb8b",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "responsivity-and-noise-floors",
-    "quote_hash": "bae3e554",
+    "quote_hash": "91b7eb8b",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "responsivity-and-noise-floors",
    "section_ordinal": 13,
-   "tex_line_start": 354,
-   "tex_line_end": 358,
-   "quote": "The corrected result is \\begin{equation} \\mathrm{NEP}_J \\;=\\; |1 - \\mathcal{L}|\\cdot \\mathrm{NEP}_J^{\\rm naive}, \\end{equation} formalized as \\thm{johnsonNEP\\_eq\\_abs\\_one\\_sub\\_loopGain\\_mul\\_naive}.",
-   "quote_normalized": "the corrected result is \\begin{equation} nep_j \\;=\\; |1 - \\mathcal{l}|\\cdot nep_j^{\\rm naive}, \\end{equation} formalized as johnsonnep\\_eq\\_abs\\_one\\_sub\\_loopgain\\_mul\\_naive.",
+   "tex_line_start": 449,
+   "tex_line_end": 455,
+   "quote": "With $V$ the bias voltage across the detector and $I_0 = V/R$ the bias current, \\thm{coupledNoiseBalance\\_current} gives the current response \\begin{equation} \\bigl[R(1+\\mathcal{L}) + R_L(1-\\mathcal{L})\\bigr]\\,\\delta I \\;=\\; v + (1-\\mathcal{L})\\,v_L - \\frac{\\mathcal{L}}{I_0}\\,p . \\label{eq:coupled-noise} \\end{equation}",
+   "quote_normalized": "with $v$ the bias voltage across the detector and $i_0 = v/r$ the bias current, \\thm{couplednoisebalance\\_current} gives the current response \\begin{equation} \\bigl[r(1+\\mathcal{l}) + r_l(1-\\mathcal{l})\\bigr]\\,\\delta i \\;=\\; v + (1-\\mathcal{l})\\,v_l - \\frac{\\mathcal{l}}{i_0}\\,p . \\end{equation}",
    "type": "numeric",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "Eq. (3) NEP_J = |1 - L| * NEP_J^naive matches johnsonNEP_eq_abs_one_sub_loopGain_mul_naive verbatim (binder 1 + L != 0). The factor is |1 - L|, NOT |1 + L| -- the post-review physics BLOCKER of 2026-07-29 is correctly reflected here.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "Rederived: eliminating dT from the pair gives all three coefficients and signs; V (dR/dT)/(R G) = L/I0. V is the voltage across the detector in the Lean docstring and in cur 0 = V/R of the circuit theorem, not the source voltage when R_L is nonzero; the sentence now says so. The theorem needs R, G != 0; the printed L/I0 also needs V != 0.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
    "gates_invoked": [
     "Gate4_ComputationCorrectness",
-    "Gate9_NumericalFreshness"
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": "sentence:D12:responsivity-and-noise-floors:bae3e554",
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "delta_pct": 0.0,
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.coupledNoiseBalance_current"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:223f4e32",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "223f4e32",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 456,
+   "tex_line_end": 457,
+   "quote": "The two sources enter differently because the detector's own fluctuating voltage also exchanges the work $-I_0 v$ with the island, while a source outside the island does not.",
+   "quote_normalized": "the two sources enter differently because the detector's own fluctuating voltage also exchanges the work $-i_0 v$ with the island, while a source outside the island does not.",
+   "type": "formal-claim",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Island power is I (I R - v), whose first-order part contains -I0 v; the load voltage has no such term. Derived in the cited circuit theorem.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance"
    ],
    "rewrite_of": null,
    "tombstone": false,
@@ -4365,59 +4483,333 @@
     "links": [
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_abs_one_sub_loopGain_mul_naive"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.solvesCoupledNoiseBalance_of_circuit"
      }
     ],
     "completeness": "full"
-   },
-   "delta_pct": 0.0
+   }
   },
   {
-   "id": "sentence:D12:responsivity-and-noise-floors:ed305ed6",
+   "id": "sentence:D12:responsivity-and-noise-floors:002c5183",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "responsivity-and-noise-floors",
-    "quote_hash": "ed305ed6",
+    "quote_hash": "002c5183",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "responsivity-and-noise-floors",
    "section_ordinal": 13,
-   "tex_line_start": 358,
-   "tex_line_end": 359,
-   "quote": "Three cautions attach, all of them things we got wrong first.",
-   "quote_normalized": "three cautions attach, all of them things we got wrong first.",
-   "type": "transition",
+   "tex_line_start": 457,
+   "tex_line_end": 464,
+   "quote": "Under stiff voltage bias, where the $R_L$ term in the bracket is negligible, the current transfers are \\begin{equation} \\frac{\\delta I}{v} = \\frac{1}{R}\\,\\frac{1}{1+\\mathcal{L}}, \\qquad \\frac{\\delta I}{v_L} = \\frac{1}{R}\\,\\frac{1-\\mathcal{L}}{1+\\mathcal{L}} \\end{equation} (\\thm{ownJohnson\\_transfer\\_eq}, \\thm{loadJohnson\\_transfer\\_eq}).",
+   "quote_normalized": "under stiff voltage bias, where the $r_l$ term in the bracket is negligible, the current transfers are \\begin{equation} \\frac{\\delta i}{v} = \\frac{1}{r}\\,\\frac{1}{1+\\mathcal{l}}, \\qquad \\frac{\\delta i}{v_l} = \\frac{1}{r}\\,\\frac{1-\\mathcal{l}}{1+\\mathcal{l}} \\end{equation} (\\thm{ownjohnson\\_transfer\\_eq}, \\thm{loadjohnson\\_transfer\\_eq}).",
+   "type": "theorem-ref",
    "finding_classes": [],
-   "agent_verdict": "TRANSITION",
-   "agent_notes": "Enumerative transition ('three cautions').",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
-   "gates_invoked": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Both theorems are stated at R_L = 0 with the other sources zero and need 1 + L != 0. Formulas agree with the R_L = 0 reading of the current response.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance"
+   ],
    "rewrite_of": null,
    "tombstone": false,
    "bundle_destination": "D12",
    "bundle_section_hint": "responsivity-and-noise-floors",
-   "lift_action": "Lift-section"
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.ownJohnson_transfer_eq"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnson_transfer_eq"
+     }
+    ],
+    "completeness": "full"
+   }
   },
   {
-   "id": "sentence:D12:responsivity-and-noise-floors:20ae8dbc",
+   "id": "sentence:D12:responsivity-and-noise-floors:8db91c35",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "responsivity-and-noise-floors",
-    "quote_hash": "20ae8dbc",
+    "quote_hash": "8db91c35",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "responsivity-and-noise-floors",
    "section_ordinal": 13,
-   "tex_line_start": 359,
-   "tex_line_end": 362,
-   "quote": "It is an \\emph{equality}, not a direction: the naive budget \\emph{overstates} whenever $|1-\\mathcal{L}| < 1$, and \\thm{johnsonNEPNaive\\_lt\\_johnsonNEP\\_iff} states the boundary exactly, with the extreme case \\thm{johnsonNEP\\_naive\\_overstates\\_at\\_unit\\_loopGain}.",
-   "quote_normalized": "it is an equality, not a direction: the naive budget overstates whenever $|1-\\mathcal{l}| < 1$, and johnsonnepnaive\\_lt\\_johnsonnep\\_iff states the boundary exactly, with the extreme case johnsonnep\\_naive\\_overstates\\_at\\_unit\\_loopgain.",
+   "tex_line_start": 464,
+   "tex_line_end": 465,
+   "quote": "These are the limits quoted for bolometer and parasitic Johnson noise in~\\cite{deHaan2025}.",
+   "quote_normalized": "these are the limits quoted for bolometer and parasitic johnson noise in~.",
+   "type": "citation",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Read in arXiv:2509.01850: text after Eq. (9) gives V_J,b/(R_b(1+L)); text after Eq. (10) gives V_J,Thev (1-L)/(R_b(1+L)) for small parasitic impedance.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate1_CitationIntegrity"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "citation",
+      "target": "deHaan2025"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:92418a13",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "92418a13",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 467,
+   "tex_line_end": 468,
+   "quote": "The signal and both noise sources share the bracket in Eq.~(\\ref{eq:coupled-noise}), so it cancels when noise is referred to the input (\\thm{coupledNoiseBalance\\_inputReferred}).",
+   "quote_normalized": "the signal and both noise sources share the bracket in eq.~(), so it cancels when noise is referred to the input (\\thm{couplednoisebalance\\_inputreferred}).",
+   "type": "theorem-ref",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "The theorem equates the signal power and EMF pair that drive the same current, for every R_L; the bracket is absent from its conclusion.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.coupledNoiseBalance_inputReferred"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:8152b05c",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "8152b05c",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 468,
+   "tex_line_end": 478,
+   "quote": "Against a feedback-unaware budget, which divides each source's current noise, computed without feedback, by the responsivity without feedback, the results are \\begin{equation} \\mathrm{NEP}_J = \\mathrm{NEP}_J^{\\rm naive}, \\qquad \\mathrm{NEP}_{L} = |1 - \\mathcal{L}|\\cdot \\mathrm{NEP}_{L}^{\\rm naive}, \\end{equation} for the detector and the load respectively (\\thm{johnsonNEP\\_eq\\_naive}, \\thm{loadJohnsonNEP\\_eq\\_abs\\_one\\_sub\\_loopGain\\_mul\\_naive}, both under $1+\\mathcal{L}\\neq 0$).",
+   "quote_normalized": "against a feedback-unaware budget, which divides each source's current noise, computed without feedback, by the responsivity without feedback, the results are \\begin{equation} nep_j = nep_j^{\\rm naive}, \\qquad nep_{l} = |1 - \\mathcal{l}|\\cdot nep_{l}^{\\rm naive}, \\end{equation} for the detector and the load respectively (\\thm{johnsonnep\\_eq\\_naive}, \\thm{loadjohnsonnep\\_eq\\_abs\\_one\\_sub\\_loopgain\\_mul\\_naive}, both under $1+\\mathcal{l}\\neq 0$).",
    "type": "numeric",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "'the naive budget overstates whenever |1-L| < 1' follows from Eq. (3) by inspection, and johnsonNEPNaive_lt_johnsonNEP_iff states the exact boundary in the other direction (naive < true <-> 1 < |1 - L|). johnsonNEP_naive_overstates_at_unit_loopGain is the extreme case (|1-1| = 0). Consistent.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "Both equalities match the theorems with the stated binder. The wording now matches johnsonNEPNaive and loadJohnsonNEPNaive: nepOfPSD of the current PSD without a transfer factor, over |responsivityBare|.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
    "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance",
+    "Gate9_NumericalFreshness"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "delta_pct": 0.0,
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_naive"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:9ed57779",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "9ed57779",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 478,
+   "tex_line_end": 479,
+   "quote": "The detector's own noise needs no correction: feedback suppresses its current and the signal current by the same factor.",
+   "quote_normalized": "the detector's own noise needs no correction: feedback suppresses its current and the signal current by the same factor.",
+   "type": "formal-claim",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Own current and signal current both carry 1/(1+L).",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_naive"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.ownJohnson_transfer_eq"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:3410ab89",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "3410ab89",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 479,
+   "tex_line_end": 483,
+   "quote": "In absolute terms $\\mathrm{NEP}_J^2 = 4k_BT\\,(V^2/R)/\\mathcal{L}^2$ (\\thm{johnsonNEP\\_sq\\_eq}), which vanishes as the loop gain grows at fixed bias (\\thm{johnsonNEP\\_sq\\_tendsto\\_zero}), whereas the load contribution $\\mathrm{NEP}_L^2 = 4k_BT_L R_L I_0^2\\,(1-\\mathcal{L})^2/\\mathcal{L}^2$ (\\thm{loadJohnsonNEP\\_sq\\_eq}) tends to $4k_BT_L R_L I_0^2$ (\\thm{loadJohnsonNEP\\_sq\\_tendsto}), with $T_L$ the load temperature.",
+   "quote_normalized": "in absolute terms $nep_j^2 = 4k_bt\\,(v^2/r)/\\mathcal{l}^2$ (\\thm{johnsonnep\\_sq\\_eq}), which vanishes as the loop gain grows at fixed bias (\\thm{johnsonnep\\_sq\\_tendsto\\_zero}), whereas the load contribution $nep_l^2 = 4k_bt_l r_l i_0^2\\,(1-\\mathcal{l})^2/\\mathcal{l}^2$ (\\thm{loadjohnsonnep\\_sq\\_eq}) tends to $4k_bt_l r_l i_0^2$ (\\thm{loadjohnsonnep\\_sq\\_tendsto}), with $t_l$ the load temperature.",
+   "type": "numeric",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "All four statements read in source. The printed finite-L load form is the right side of loadJohnsonNEP_sq_eq with I0 = V/R; the own form is that of johnsonNEP_sq_eq. Both rederived. Theorems need R, G != 0, 1 + L != 0 and a non-negative PSD. Limits are dR/dT -> infinity at fixed C, G, R, V, with V != 0.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance",
+    "Gate9_NumericalFreshness"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "delta_pct": 0.0,
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_eq"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_tendsto_zero"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_sq_eq"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_sq_tendsto"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:d5f50689",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "d5f50689",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 484,
+   "tex_line_end": 484,
+   "quote": "Strong feedback therefore removes the detector's Johnson noise from the budget and leaves the load's.",
+   "quote_normalized": "strong feedback therefore removes the detector's johnson noise from the budget and leaves the load's.",
+   "type": "formal-claim",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Follows from the two limits, in the low-frequency model.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_tendsto_zero"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_sq_tendsto"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:a2243dea",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "a2243dea",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 485,
+   "tex_line_end": 486,
+   "quote": "Both finite-$\\mathcal{L}$ expressions agree with the low-frequency forms collected in~\\cite{DeLucia2024} when the detector resistance depends on temperature alone, as it does here.",
+   "quote_normalized": "both finite-$\\mathcal{l}$ expressions agree with the low-frequency forms collected in~ when the detector resistance depends on temperature alone, as it does here.",
+   "type": "citation",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Read in arXiv:2411.01968 pp. 26-27: Eq. (41) at omega = 0 is 4kT_bias I0^2 R_bias (L-1)^2/L^2; Eq. (42) at omega = 0 is 4kT I0^2 R xi/L^2 with xi = 1 + 2 beta from Eq. (43), so xi = 1 here. Both printed forms agree. The source credits (41) and (42) to Irwin and Hilton and gives (43) without credit, as the revised bibliography note says. Irwin-Hilton itself was not read.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
+   "gates_invoked": [
+    "Gate1_CitationIntegrity",
     "Gate4_ComputationCorrectness"
    ],
    "rewrite_of": null,
@@ -4429,41 +4821,116 @@
     "links": [
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEPNaive_lt_johnsonNEP_iff"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_eq"
      },
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_naive_overstates_at_unit_loopGain"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_sq_eq"
+     },
+     {
+      "kind": "citation",
+      "target": "DeLucia2024"
      }
     ],
     "completeness": "full"
-   },
-   "delta_pct": 0.0
+   }
   },
   {
-   "id": "sentence:D12:responsivity-and-noise-floors:5004a587",
+   "id": "sentence:D12:responsivity-and-noise-floors:372859a8",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "responsivity-and-noise-floors",
-    "quote_hash": "5004a587",
+    "quote_hash": "372859a8",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "responsivity-and-noise-floors",
    "section_ordinal": 13,
-   "tex_line_start": 362,
-   "tex_line_end": 366,
-   "quote": "The factor is $|1-\\mathcal{L}|$ and not $|1+\\mathcal{L}|$: an earlier treatment modelled Johnson noise as pure output noise and so omitted a first-order electrothermal effect from the very layer whose subject is electrothermal feedback; the two effects partially cancel, and at $\\mathcal{L}=3$ an ETF-unaware budget is low by exactly two, not four (\\thm{speedupWitness\\_johnsonNEP\\_double}).",
-   "quote_normalized": "the factor is $|1-\\mathcal{l}|$ and not $|1+\\mathcal{l}|$: an earlier treatment modelled johnson noise as pure output noise and so omitted a first-order electrothermal effect from the very layer whose subject is electrothermal feedback; the two effects partially cancel, and at $\\mathcal{l}=3$ an etf-unaware budget is low by exactly two, not four (speedupwitness\\_johnsonnep\\_double).",
+   "tex_line_start": 488,
+   "tex_line_end": 488,
+   "quote": "Three features of the load factor are easy to get wrong.",
+   "quote_normalized": "three features of the load factor are easy to get wrong.",
+   "type": "transition",
+   "finding_classes": [],
+   "agent_verdict": "TRANSITION",
+   "agent_notes": "Enumerative lead-in.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [],
+   "rewrite_of": "sentence:D12:responsivity-and-noise-floors:ed305ed6",
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section"
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:9fdcb58a",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "9fdcb58a",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 488,
+   "tex_line_end": 492,
+   "quote": "It is an \\emph{equality}, not a direction: the naive budget \\emph{overstates} the load channel whenever $|1-\\mathcal{L}| < 1$, and \\thm{loadJohnsonNEPNaive\\_lt\\_loadJohnsonNEP\\_iff} states the boundary exactly, with the extreme case \\thm{loadJohnsonNEP\\_null\\_at\\_unit\\_loopGain}, where the load noise cancels and the detector's does not.",
+   "quote_normalized": "it is an equality, not a direction: the naive budget overstates the load channel whenever $|1-\\mathcal{l}| < 1$, and \\thm{loadjohnsonnepnaive\\_lt\\_loadjohnsonnep\\_iff} states the boundary exactly, with the extreme case \\thm{loadjohnsonnep\\_null\\_at\\_unit\\_loopgain}, where the load noise cancels and the detector's does not.",
    "type": "numeric",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "*** JOHNSON-FACTOR ANCHOR (c), PRIMARY SITE -- VERIFIED END TO END. *** 'at L = 3 an ETF-unaware budget is low by exactly two, not four (speedupWitness_johnsonNEP_double)'. Chain: speedupWitness := <C=1, G=1, R=1, V=1, dRdT=3> (ETFModel.lean:717); speedupWitness_loopGain proves its loopGain = 3 (ETFResponsivity.lean:467); |1 - 3| = 2; speedupWitness_johnsonNEP_double as extracted is 'speedupWitness.johnsonNEP kB T = 2 * speedupWitness.johnsonNEPNaive kB T'. Exactly 2, and the draft explicitly says 'not four' -- the 4 being |1 + 3|, which the same witness's responsivity theorem (speedupWitness_bare_overstates_fourfold) legitimately carries in the RESPONSIVITY channel, which is why the confusion arose. The narrative account ('modelled Johnson noise as pure output noise and so omitted a first-order electrothermal effect ... the two effects partially cancel') matches the BolometricFloors.lean:484 note.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "The iff is naive < true <-> 1 < |1-L| (for positive naive NEP); the overstating side follows from the equality. The null theorem is a unit-parameter witness: load NEP 0, naive 2, own NEP 2.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
    "gates_invoked": [
     "Gate4_ComputationCorrectness",
-    "Gate9_NumericalFreshness"
+    "Gate5_LeanProofSubstance"
    ],
-   "rewrite_of": null,
+   "rewrite_of": "sentence:D12:responsivity-and-noise-floors:20ae8dbc",
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "delta_pct": 0.0,
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEPNaive_lt_loadJohnsonNEP_iff"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_null_at_unit_loopGain"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:b5d99d27",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "b5d99d27",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 492,
+   "tex_line_end": 494,
+   "quote": "The factor is $|1-\\mathcal{L}|$ and not $|1+\\mathcal{L}|$, because the load voltage also perturbs the dissipated Joule power and returns through $dI/dT$, and the two electrothermal effects partially cancel.",
+   "quote_normalized": "the factor is $|1-\\mathcal{l}|$ and not $|1+\\mathcal{l}|$, because the load voltage also perturbs the dissipated joule power and returns through $di/dt$, and the two electrothermal effects partially cancel.",
+   "type": "formal-claim",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Consistent with the derivation: dropping the heat-path term of v_L would leave |1+L| after division by the feedback-suppressed responsivity.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness"
+   ],
+   "rewrite_of": "sentence:D12:responsivity-and-noise-floors:5004a587",
    "tombstone": false,
    "bundle_destination": "D12",
    "bundle_section_hint": "responsivity-and-noise-floors",
@@ -4472,11 +4939,54 @@
     "links": [
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.speedupWitness_johnsonNEP_double"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnson_transfer_eq"
      },
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.speedupWitness_loopGain"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:responsivity-and-noise-floors:ea96f54c",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "responsivity-and-noise-floors",
+    "quote_hash": "ea96f54c",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "responsivity-and-noise-floors",
+   "section_ordinal": 13,
+   "tex_line_start": 494,
+   "tex_line_end": 495,
+   "quote": "At $\\mathcal{L}=3$ a feedback-unaware budget for the load is therefore low by exactly two, not four (\\thm{speedupWitness\\_loadJohnsonNEP\\_double}).",
+   "quote_normalized": "at $\\mathcal{l}=3$ a feedback-unaware budget for the load is therefore low by exactly two, not four (\\thm{speedupwitness\\_loadjohnsonnep\\_double}).",
+   "type": "numeric",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "|1-3| = 2; the theorem states exactly NEP_L = 2 NEP_L^naive at the L = 3 witness for all kB, T_L, R_L.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate9_NumericalFreshness"
+   ],
+   "rewrite_of": "sentence:D12:responsivity-and-noise-floors:5004a587",
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "responsivity-and-noise-floors",
+   "lift_action": "Lift-section",
+   "delta_pct": 0.0,
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.speedupWitness_loadJohnsonNEP_double"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.speedupWitness_loopGain"
      },
      {
       "kind": "formula",
@@ -4484,32 +4994,32 @@
      }
     ],
     "completeness": "full"
-   },
-   "delta_pct": 0.0
+   }
   },
   {
-   "id": "sentence:D12:responsivity-and-noise-floors:6a9ff797",
+   "id": "sentence:D12:responsivity-and-noise-floors:5d882ee8",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "responsivity-and-noise-floors",
-    "quote_hash": "6a9ff797",
+    "quote_hash": "5d882ee8",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "responsivity-and-noise-floors",
    "section_ordinal": 13,
-   "tex_line_start": 366,
-   "tex_line_end": 368,
-   "quote": "And the factor is stability-blind: \\thm{johnsonNEP\\_correction\\_magnitude\\_loses\\_stability\\_information} exhibits two models with the same correction on opposite sides of \\thm{etf\\_stable\\_iff}.",
-   "quote_normalized": "and the factor is stability-blind: johnsonnep\\_correction\\_magnitude\\_loses\\_stability\\_information exhibits two models with the same correction on opposite sides of etf\\_stable\\_iff.",
+   "tex_line_start": 495,
+   "tex_line_end": 497,
+   "quote": "And the factor is stability-blind: \\thm{loadJohnsonNEP\\_correction\\_magnitude\\_loses\\_stability\\_information} exhibits two models with the same correction on opposite sides of \\thm{etf\\_stable\\_iff}.",
+   "quote_normalized": "and the factor is stability-blind: \\thm{loadjohnsonnep\\_correction\\_magnitude\\_loses\\_stability\\_information} exhibits two models with the same correction on opposite sides of \\thm{etf\\_stable\\_iff}.",
    "type": "theorem-ref",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "johnsonNEP_correction_magnitude_loses_stability_information resolves; the stability-blind pair is realized numerically at L = 5 and L = -3 (both give correction 4) on opposite sides of etf_stable_iff's L = -1 boundary.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "Witnesses L = 5 and L = -3 share |1-L| = 4; PerturbationsDecay holds at the first only.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
    "gates_invoked": [
-    "Gate4_ComputationCorrectness"
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance"
    ],
-   "rewrite_of": null,
+   "rewrite_of": "sentence:D12:responsivity-and-noise-floors:6a9ff797",
    "tombstone": false,
    "bundle_destination": "D12",
    "bundle_section_hint": "responsivity-and-noise-floors",
@@ -4518,7 +5028,7 @@
     "links": [
      {
       "kind": "theorem",
-      "target": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_correction_magnitude_loses_stability_information"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_correction_magnitude_loses_stability_information"
      },
      {
       "kind": "theorem",
@@ -4526,8 +5036,7 @@
      }
     ],
     "completeness": "full"
-   },
-   "delta_pct": 0.0
+   }
   },
   {
    "id": "sentence:D12:responsivity-and-noise-floors:a20a23ea",
@@ -4685,29 +5194,29 @@
    "lift_action": "Lift-section"
   },
   {
-   "id": "sentence:D12:the-composed-floor:452fc3d3",
+   "id": "sentence:D12:the-composed-floor:64921aa2",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "the-composed-floor",
-    "quote_hash": "452fc3d3",
+    "quote_hash": "64921aa2",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "the-composed-floor",
    "section_ordinal": 14,
-   "tex_line_start": 380,
-   "tex_line_end": 382,
-   "quote": "\\thm{bolometer\\_nep\\_floor} assembles the total input-referred noise from the phonon and Johnson channels through the quadrature rule of Section~\\ref{sec:filter}, with the uncorrelatedness hypothesis intact.",
-   "quote_normalized": "bolometer\\_nep\\_floor assembles the total input-referred noise from the phonon and johnson channels through the quadrature rule of section~, with the uncorrelatedness hypothesis intact.",
+   "tex_line_start": 666,
+   "tex_line_end": 668,
+   "quote": "\\thm{bolometer\\_nep\\_floor} assembles the total input-referred noise from the phonon channel and the detector's own Johnson channel through the quadrature rule of Section~\\ref{sec:filter}, with the uncorrelatedness hypothesis intact.",
+   "quote_normalized": "\\thm{bolometer\\_nep\\_floor} assembles the total input-referred noise from the phonon channel and the detector's own johnson channel through the quadrature rule of section~, with the uncorrelatedness hypothesis intact.",
    "type": "theorem-ref",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "bolometer_nep_floor's extracted binders include IsUncorrelatedAt Finset.univ Vtot V, so 'with the uncorrelatedness hypothesis intact' is verified in the type, not just asserted; its conclusion composes phononNEP^2 + johnsonNEP^2 under a square root times sqrt(enbw).",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "Conclusion is sqrt(NEP_ph^2 + NEP_J^2) sqrt(ENBW) with johnsonNEP the own-noise channel; IsUncorrelatedAt is a binder.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
    "gates_invoked": [
     "Gate5_LeanProofSubstance",
     "Gate6_AssumptionDisclosure"
    ],
-   "rewrite_of": null,
+   "rewrite_of": "sentence:D12:the-composed-floor:452fc3d3",
    "tombstone": false,
    "bundle_destination": "D12",
    "bundle_section_hint": "the-composed-floor",
@@ -4764,26 +5273,336 @@
    }
   },
   {
-   "id": "sentence:D12:the-composed-floor:879a3da6",
+   "id": "sentence:D12:the-composed-floor:38cc7bb3",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "the-composed-floor",
-    "quote_hash": "879a3da6",
+    "quote_hash": "38cc7bb3",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "the-composed-floor",
    "section_ordinal": 14,
-   "tex_line_start": 386,
-   "tex_line_end": 386,
-   "quote": "Two structural results generalize it.",
-   "quote_normalized": "two structural results generalize it.",
+   "tex_line_start": 672,
+   "tex_line_end": 672,
+   "quote": "A load resistor adds a third channel.",
+   "quote_normalized": "a load resistor adds a third channel.",
+   "type": "transition",
+   "finding_classes": [],
+   "agent_verdict": "TRANSITION",
+   "agent_notes": "Lead-in to the next sentence.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section"
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:9c5cb7ff",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "9c5cb7ff",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 672,
+   "tex_line_end": 674,
+   "quote": "\\thm{bolometer\\_load\\_error\\_floor} carries $\\mathrm{NEP}_L^2$ into the same inequality, and \\thm{detector\\_chain\\_load\\_ceiling} turns the result into a ceiling on assignment fidelity; we give no separate numerical witness for it.",
+   "quote_normalized": "\\thm{bolometer\\_load\\_error\\_floor} carries $nep_l^2$ into the same inequality, and \\thm{detector\\_chain\\_load\\_ceiling} turns the result into a ceiling on assignment fidelity; we give no separate numerical witness for it.",
+   "type": "theorem-ref",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Both statements read in source: budget at NEP_ph^2 + NEP_J^2 + NEP_L^2, three uncorrelated white channels; the ceiling is 1 minus that floor. A search of the Lean sources, src and tests finds no instantiation of the load ceiling, so the no-witness disclosure is accurate.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
+   "gates_invoked": [
+    "Gate5_LeanProofSubstance",
+    "Gate6_AssumptionDisclosure"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.bolometer_load_error_floor"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Control.detector_chain_load_ceiling"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:1219a1d3",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "1219a1d3",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 676,
+   "tex_line_end": 678,
+   "quote": "\\paragraph{Which way the attribution moves the floor.} Giving the detector's own Johnson noise the load factor $|1-\\mathcal{L}|$ misplaces the two-channel floor, and the direction depends on the loop gain.",
+   "quote_normalized": "\\paragraph{which way the attribution moves the floor.} giving the detector's own johnson noise the load factor $|1-\\mathcal{l}|$ misplaces the two-channel floor, and the direction depends on the loop gain.",
+   "type": "formal-claim",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Direction depends on L as the two iffs state; agreement at L = 2 is noted two sentences later.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_gt_iff"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_lt_iff"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:edb56bd6",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "edb56bd6",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 678,
+   "tex_line_end": 680,
+   "quote": "For $\\mathcal{L} > 2$ or $\\mathcal{L} < 0$ that assignment puts the error floor too high, so the correct floor is lower and the fidelity ceiling is higher (\\thm{loadTransfer\\_misassigned\\_floor\\_gt\\_iff}).",
+   "quote_normalized": "for $\\mathcal{l} > 2$ or $\\mathcal{l} < 0$ that assignment puts the error floor too high, so the correct floor is lower and the fidelity ceiling is higher (\\thm{loadtransfer\\_misassigned\\_floor\\_gt\\_iff}).",
+   "type": "theorem-ref",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "(1-L)^2 > 1 iff L < 0 or L > 2, and the Gaussian floor is strictly increasing in the PSD. Scope remark: on L < -1 the bias point is unstable, so the steady response is algebraic only.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_gt_iff"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:a05007e3",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "a05007e3",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 680,
+   "tex_line_end": 682,
+   "quote": "For $0 < \\mathcal{L} < 2$ it puts the floor too low, so the correct floor is higher and the ceiling is lower (\\thm{loadTransfer\\_misassigned\\_floor\\_lt\\_iff}).",
+   "quote_normalized": "for $0 < \\mathcal{l} < 2$ it puts the floor too low, so the correct floor is higher and the ceiling is lower (\\thm{loadtransfer\\_misassigned\\_floor\\_lt\\_iff}).",
+   "type": "theorem-ref",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "(1-L)^2 < 1 iff 0 < L < 2; correct floor higher, ceiling lower.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate4_ComputationCorrectness",
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_lt_iff"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:4da80a23",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "4da80a23",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 682,
+   "tex_line_end": 684,
+   "quote": "Both statements are equivalences, for a detector with positive Johnson noise and a template of positive energy, and the two assignments agree at $\\mathcal{L} = 2$.",
+   "quote_normalized": "both statements are equivalences, for a detector with positive johnson noise and a template of positive energy, and the two assignments agree at $\\mathcal{l} = 2$.",
+   "type": "formal-claim",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "Binders are 0 < kB, T, G, 0 < johnsonNEP and positive template energy. Positive johnsonNEP excludes L = 0 and L = -1, so L = 2 is the only point of agreement within the hypotheses.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate5_LeanProofSubstance",
+    "Gate6_AssumptionDisclosure"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_gt_iff"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_lt_iff"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:61f5a279",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "61f5a279",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 684,
+   "tex_line_end": 685,
+   "quote": "For $\\mathcal{L} < -1$ the comparison is algebraic only, since by \\thm{etf\\_stable\\_iff} no such bias point is stable.",
+   "quote_normalized": "for $\\mathcal{l} < -1$ the comparison is algebraic only, since by \\thm{etf\\_stable\\_iff} no such bias point is stable.",
+   "type": "theorem-ref",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "etf_stable_iff: for C, G > 0 perturbations decay iff L > -1, so L < -1 is never stable. The floor comparison still holds as algebra there, since its hypotheses do not include stability. L = -1 is excluded by the positive own Johnson NEP hypothesis.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:58:22Z",
+   "gates_invoked": [
+    "Gate5_LeanProofSubstance",
+    "Gate6_AssumptionDisclosure"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.etf_stable_iff"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_gt_iff"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:a34db873",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "a34db873",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 685,
+   "tex_line_end": 686,
+   "quote": "The phonon-only floor below contains no Johnson term and is the same under either assignment.",
+   "quote_normalized": "the phonon-only floor below contains no johnson term and is the same under either assignment.",
+   "type": "formal-claim",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "The conclusion mentions phononNEP only.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate5_LeanProofSubstance"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "the-composed-floor",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.phonon_only_error_floor"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.phonon_floor_of_psd_ge"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:the-composed-floor:2a174590",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "the-composed-floor",
+    "quote_hash": "2a174590",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "the-composed-floor",
+   "section_ordinal": 14,
+   "tex_line_start": 688,
+   "tex_line_end": 688,
+   "quote": "Two structural results generalize the composed floor.",
+   "quote_normalized": "two structural results generalize the composed floor.",
    "type": "transition",
    "finding_classes": [],
    "agent_verdict": "TRANSITION",
    "agent_notes": "Enumerative transition.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
    "gates_invoked": [],
-   "rewrite_of": null,
+   "rewrite_of": "sentence:D12:the-composed-floor:879a3da6",
    "tombstone": false,
    "bundle_destination": "D12",
    "bundle_section_hint": "the-composed-floor",
@@ -6069,33 +6888,34 @@
    "lift_action": "Lift-section"
   },
   {
-   "id": "sentence:D12:scope-and-prior-art:6f0c5708",
+   "id": "sentence:D12:scope-and-prior-art:165cc28d",
    "raw_id_parts": {
     "paper": "D12",
     "section_slug": "scope-and-prior-art",
-    "quote_hash": "6f0c5708",
+    "quote_hash": "165cc28d",
     "hash_algorithm": "sha256_first_8"
    },
    "section": "scope-and-prior-art",
    "section_ordinal": 18,
-   "tex_line_start": 482,
-   "tex_line_end": 483,
-   "quote": "\\paragraph{Disclosed modelling hypotheses.} Eleven propositions carry modelling content that the algebra cannot supply and that appear in the binder list of every consuming theorem.",
-   "quote_normalized": "\\paragraph{disclosed modelling hypotheses.} eleven propositions carry modelling content that the algebra cannot supply and that appear in the binder list of every consuming theorem.",
+   "tex_line_start": 760,
+   "tex_line_end": 761,
+   "quote": "\\paragraph{Disclosed modelling hypotheses.} Thirteen propositions carry modelling or admissibility content.",
+   "quote_normalized": "\\paragraph{disclosed modelling hypotheses.} thirteen propositions carry modelling or admissibility content.",
    "type": "numeric",
    "finding_classes": [],
    "agent_verdict": "PASS",
-   "agent_notes": "*** TRACKED-PROP DISCLOSURE, CARDINALITY VERIFIED. *** 'Eleven propositions' recounted from lean_deps.json over the 13 D12 modules: ten Prop-valued defs (IsCountRule, IsResponsivityChain, IsShotFilteredMoments, IsUncorrelatedAt, IsWhiteFilteredVariance, IsThermalFluctuationLimited, PerturbationsDecay, SolvesDrivenBalance, SolvesHeatBalance, SolvesSinusoidalBalance) plus IsAdmissibleFilter, which is a Prop-VALUED STRUCTURE (type Real -> (Real->Real) -> (Real->Real) -> Prop) and so is missed by a def-only filter. Total 11, exactly the anchor's list. Class SD clean.",
-   "agent_run_id": "claims-reviewer-v2:2026-07-30T22:15:00Z",
+   "agent_notes": "Thirteen names are listed in the third sentence of this paragraph; all resolve in the Lean source.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
    "gates_invoked": [
     "Gate6_AssumptionDisclosure",
     "Gate9_NumericalFreshness"
    ],
-   "rewrite_of": null,
+   "rewrite_of": "sentence:D12:scope-and-prior-art:6f0c5708",
    "tombstone": false,
    "bundle_destination": "D12",
    "bundle_section_hint": "scope-and-prior-art",
    "lift_action": "Lift-section",
+   "delta_pct": 0.0,
    "chain_proposed": {
     "links": [
      {
@@ -6104,20 +6924,11 @@
      },
      {
       "kind": "hypothesis",
-      "target": "SKEFTHawking.Detection.IsShotFilteredMoments"
-     },
-     {
-      "kind": "hypothesis",
-      "target": "SKEFTHawking.Detection.IsAdmissibleFilter"
-     },
-     {
-      "kind": "hypothesis",
-      "target": "SKEFTHawking.Detection.IsCountRule"
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance"
      }
     ],
     "completeness": "full"
-   },
-   "delta_pct": 0.0
+   }
   },
   {
    "id": "sentence:D12:scope-and-prior-art:39c0aa3f",
@@ -6159,6 +6970,143 @@
      {
       "kind": "theorem",
       "target": "SKEFTHawking.Detection.variance_eq_psd_mul_enbw"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:scope-and-prior-art:7d59a4f3",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "scope-and-prior-art",
+    "quote_hash": "7d59a4f3",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "scope-and-prior-art",
+   "section_ordinal": 18,
+   "tex_line_start": 761,
+   "tex_line_end": 764,
+   "quote": "Eleven appear in the binder list of at least one consuming theorem; \\thm{PerturbationsDecay} appears instead as the \\emph{conclusion} of \\thm{etf\\_stable\\_iff}; and \\thm{IsThermalFluctuationLimitedGamma} is shipped for consumers with no theorem yet stated at general $\\gamma$.",
+   "quote_normalized": "eleven appear in the binder list of at least one consuming theorem; \\thm{perturbationsdecay} appears instead as the conclusion of \\thm{etf\\_stable\\_iff}; and \\thm{isthermalfluctuationlimitedgamma} is shipped for consumers with no theorem yet stated at general $\\gamma$.",
+   "type": "numeric",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "13 - 2 = 11. SolvesCoupledNoiseBalance is a binder of coupledNoiseBalance_current and the transfer theorems; each of the other ten was found as a hypothesis binder in the Lean source.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate6_AssumptionDisclosure",
+    "Gate9_NumericalFreshness"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "scope-and-prior-art",
+   "lift_action": "Lift-section",
+   "delta_pct": 0.0,
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.IsThermalFluctuationLimitedGamma"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.coupledNoiseBalance_current"
+     },
+     {
+      "kind": "theorem",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.etf_stable_iff"
+     }
+    ],
+    "completeness": "full"
+   }
+  },
+  {
+   "id": "sentence:D12:scope-and-prior-art:217b50d0",
+   "raw_id_parts": {
+    "paper": "D12",
+    "section_slug": "scope-and-prior-art",
+    "quote_hash": "217b50d0",
+    "hash_algorithm": "sha256_first_8"
+   },
+   "section": "scope-and-prior-art",
+   "section_ordinal": 18,
+   "tex_line_start": 764,
+   "tex_line_end": 768,
+   "quote": "They are \\thm{IsWhiteFilteredVariance}, \\thm{IsAdmissibleFilter}, \\thm{IsResponsivityChain}, \\thm{IsUncorrelatedAt}, \\thm{IsCountRule}, \\thm{IsShotFilteredMoments}, \\thm{IsThermalFluctuationLimited}, \\thm{IsThermalFluctuationLimitedGamma}, \\thm{SolvesHeatBalance}, \\thm{PerturbationsDecay}, \\thm{SolvesDrivenBalance}, \\thm{SolvesSinusoidalBalance} and \\thm{SolvesCoupledNoiseBalance}.",
+   "quote_normalized": "they are \\thm{iswhitefilteredvariance}, \\thm{isadmissiblefilter}, \\thm{isresponsivitychain}, \\thm{isuncorrelatedat}, \\thm{iscountrule}, \\thm{isshotfilteredmoments}, \\thm{isthermalfluctuationlimited}, \\thm{isthermalfluctuationlimitedgamma}, \\thm{solvesheatbalance}, \\thm{perturbationsdecay}, \\thm{solvesdrivenbalance}, \\thm{solvessinusoidalbalance} and \\thm{solvescouplednoisebalance}.",
+   "type": "theorem-ref",
+   "finding_classes": [],
+   "agent_verdict": "PASS",
+   "agent_notes": "All thirteen resolve in the Lean source.",
+   "agent_run_id": "claims-reviewer-v2:2026-12-27T05:55:43Z",
+   "gates_invoked": [
+    "Gate5_LeanProofSubstance",
+    "Gate6_AssumptionDisclosure"
+   ],
+   "rewrite_of": null,
+   "tombstone": false,
+   "bundle_destination": "D12",
+   "bundle_section_hint": "scope-and-prior-art",
+   "lift_action": "Lift-section",
+   "chain_proposed": {
+    "links": [
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Detection.IsWhiteFilteredVariance"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Detection.IsAdmissibleFilter"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Detection.IsResponsivityChain"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Detection.IsUncorrelatedAt"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Detection.IsCountRule"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Detection.IsShotFilteredMoments"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.IsThermalFluctuationLimited"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.IsThermalFluctuationLimitedGamma"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesHeatBalance"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.PerturbationsDecay"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesDrivenBalance"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesSinusoidalBalance"
+     },
+     {
+      "kind": "hypothesis",
+      "target": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance"
      }
     ],
     "completeness": "full"
@@ -6556,22 +7504,22 @@
   }
  ],
  "summary": {
-  "total_sentences": 179,
+  "total_sentences": 202,
   "by_type": {
-   "metaclaim": 28,
-   "transition": 17,
-   "formal-claim": 31,
-   "qualitative": 11,
-   "methodology": 3,
-   "numeric": 25,
+   "metaclaim": 29,
+   "transition": 18,
+   "formal-claim": 38,
+   "qualitative": 12,
+   "methodology": 4,
+   "numeric": 28,
    "parameter": 1,
-   "theorem-ref": 58,
-   "citation": 5
+   "theorem-ref": 65,
+   "citation": 7
   },
   "by_verdict": {
-   "PASS": 147,
-   "TRANSITION": 22,
-   "INFO": 6,
+   "PASS": 166,
+   "TRANSITION": 25,
+   "INFO": 7,
    "WARN": 4
   },
   "by_finding_class": {
@@ -6584,7 +7532,7 @@
   "non_reproducing_count": 5,
   "non_reproducing_auto_closed": 5,
   "non_reproducing_candidates": 0,
-  "agent_text": "179 sentences | 147 PASS | 0 FAIL | 4 WARN | 6 INFO | 22 TRANSITION | 0 UNGROUNDED | ROUND-2 PASS CRITERION MET: zero FAIL. | round-1 block:1 (Class SD, 'positive multiple of the boxcar') VERIFIED FIXED at both sites and auto-closed; the added h = -boxcar / enbw_const_mul justification is itself correct in every clause | 5 of 7 round-1 advisories auto-closed on deterministic recheck (anchor+synthesis doc correction verified right: poisson_avgError_floor has exactly 2 consumers at CompositeReadoutCeilings.lean:252/:310, poisson_darkBaseline_miss_floor has 0; pin now stated and TP-clean; PhysLib import-closure scoping verified with 0 Physlib tokens in 13 modules; coqq2022 registry drift closed) | 132/132 theorem tokens resolve in lean_deps.json (Class TN 0) | all 13 stale names absent | Class TP 0: v4.32.0 / 81a5d257 / c4843367 all match live pins | Class SD 0: 13 modules, 5 ETFModel fields, 5 mechanism ceilings + 5 witness pairs, 11 tracked Props all recounted | kernel purity recomputed over all 565 declarations (axiom_deps_project empty, core exactly the three) | numerics all within 0.5%: |1-L| = 2 at L = 3 via speedupWitness (dRdT=3 -> loopGain=3), crossover 51.3959 vs 51.40 (0.008%), true ratio 3491.9554 vs 3491.96 (0.0001%), e^5 = 148.4132, ENBW*T boxcar 0.5 / ramp 2/3, Mathlib sub-Gaussian factor-2 confirmed from source | novelty framing (a) intact: no unhedged 'first', CPTP/POVM carve-out complete across 3 ecosystems, hypothesis testing not-consumed with both type-level legs, both blocking checks flagged and no absence asserted in the unassessed ecosystems | 4 honesty disclosures all present | Gabor1946 cited exactly once, as the variance-based antecedent only | figure-1 rewrite verified (panel B now exists, so 'plots both failures' is now true) and figure-2 'bounds, not probabilities' verified | 4 WARN + 9 advisories carried, one of them (nbf:1) a defect introduced by the round-1 remediation's own contrast paragraph"
+  "agent_text": "179 sentences | 147 PASS | 0 FAIL | 4 WARN | 6 INFO | 22 TRANSITION | 0 UNGROUNDED | ROUND-2 PASS CRITERION MET: zero FAIL. | round-1 block:1 (Class SD, 'positive multiple of the boxcar') VERIFIED FIXED at both sites and auto-closed; the added h = -boxcar / enbw_const_mul justification is itself correct in every clause | 5 of 7 round-1 advisories auto-closed on deterministic recheck (anchor+synthesis doc correction verified right: poisson_avgError_floor has exactly 2 consumers at CompositeReadoutCeilings.lean:252/:310, poisson_darkBaseline_miss_floor has 0; pin now stated and TP-clean; PhysLib import-closure scoping verified with 0 Physlib tokens in 13 modules; coqq2022 registry drift closed) | 132/132 theorem tokens resolve in lean_deps.json (Class TN 0) | all 13 stale names absent | Class TP 0: v4.32.0 / 81a5d257 / c4843367 all match live pins | Class SD 0: 13 modules, 5 ETFModel fields, 5 mechanism ceilings + 5 witness pairs, 11 tracked Props all recounted | kernel purity recomputed over all 565 declarations (axiom_deps_project empty, core exactly the three) | numerics all within 0.5%: |1-L| = 2 at L = 3 via speedupWitness (dRdT=3 -> loopGain=3), crossover 51.3959 vs 51.40 (0.008%), true ratio 3491.9554 vs 3491.96 (0.0001%), e^5 = 148.4132, ENBW*T boxcar 0.5 / ramp 2/3, Mathlib sub-Gaussian factor-2 confirmed from source | novelty framing (a) intact: no unhedged 'first', CPTP/POVM carve-out complete across 3 ecosystems, hypothesis testing not-consumed with both type-level legs, both blocking checks flagged and no absence asserted in the unassessed ecosystems | 4 honesty disclosures all present | Gabor1946 cited exactly once, as the variance-based antecedent only | figure-1 rewrite verified (panel B now exists, so 'plots both failures' is now true) and figure-2 'bounds, not probabilities' verified | 4 WARN + 9 advisories carried, one of them (nbf:1) a defect introduced by the round-1 remediation's own contrast paragraph | 2026-12-27: only the Johnson-noise sentences were re-reviewed (34 records added, 11 removed); all other records, and the counts earlier in this text, are from the 2026-07-30 run and were not re-checked against the current draft."
  },
  "blocking_issues": [],
  "non_blocking_followups": [

@@ -1,6 +1,6 @@
 # Bundle D9 — Source Manifest
 
-**Auto-generated:** 2026-06-10
+**Auto-generated:** 2026-12-27
 **Tool:** `scripts/bundle_source_manifest.py`
 **Source mapping:** `docs/PAPER_DRAFT_MAPPING.md`
 **Bundle anchor list:** `docs/agents/claims-reviewer-bundle-prompts.md` §`D9`
@@ -10,12 +10,12 @@
 
 | Source paper | Bundle section | Lift action | Phase / Wave | Last source modification |
 |---|---|---|---|---|
-| `D9_initial_draft` | §1–§6 | Synthesize | (see mapping) | (missing) |
+| `D9_initial_draft` | §1–§6 | (unspecified) | (see mapping) | (missing) |
 
 ## Coverage notes
 
 - Insertion points are derived from `PAPER_DRAFT_MAPPING.md`'s "New destination(s)" column.
-- "Last source modification" is the latest mtime in `papers/<source>/`, used by `validate.py --check bundle_source_freshness` (CHECK 22).
+- "Last source modification" is the latest eligible mtime in `papers/<source>/`. The separate `bundle_source_freshness` reader additionally excludes bundle metadata and append logs.
 - `Lift-flagship` rows appear in the F bundle's manifest as well as the source's primary bundle.
 - Re-run `scripts/bundle_source_manifest.py --bundle D9` after any change to `docs/PAPER_DRAFT_MAPPING.md` affecting this bundle.
 

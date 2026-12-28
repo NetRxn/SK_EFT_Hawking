@@ -12,8 +12,8 @@
 
 \begin{document}
 
-\title{Three Generations of Standard-Model Fermions from Modular Invariance:\\
-A Machine-Checked Derivation}
+\title{A Framing-Anomaly Condition on the Number of Standard-Model Generations:\\
+Machine-Checked Arithmetic for Wang's Proposal}
 
 \author{John G. Roehm}
 \affiliation{Independent Researcher}
@@ -22,15 +22,14 @@ A Machine-Checked Derivation}
 \date{\today}
 
 \begin{abstract}
-Two global conditions force the Standard Model's generation count to
-satisfy $N_f \equiv 0 \pmod 3$, with $N_f = 3$ the smallest nonzero
-solution: the chiral central charge $c_- = 8 N_f$, set by the $16$
-left-handed Weyl components per generation, and $24 \mid c_-$, from
-modular invariance of the reduced partition function. The chain is
-kernel-checked in Lean~4, with the $8$ derived from the component count
-rather than assumed. Without right-handed neutrinos the two conditions
-collapse onto one and each excludes three generations alone, so either
-they exist or a compensating sector carries the deficit.
+Wang proposed that the Standard Model's chiral fermions reduce to a
+two-dimensional theory with chiral central charge $c_- = 8 N_f$, and that this
+theory should have no framing anomaly, $24 \mid c_-$. Under both assumptions
+$N_f$ is a multiple of $3$. We check the component count and the divisibility
+steps in Lean~4. The reduction and the anomaly condition are inputs and are not
+derived. Without right-handed neutrinos the same condition gives $16 \mid N_f$,
+as does the $\mathbb{Z}_{16}$ anomaly, so three generations then need a further
+sector.
 \end{abstract}
 
 \maketitle
@@ -46,24 +45,23 @@ distinguishes three from one, two, or four.
 Wang~\cite{Wang2024} proposed that a global condition does. Under
 dimensional reduction the Standard Model's Weyl content fixes the
 chiral central charge of a two-dimensional theory at $c_- = 8 N_f$,
-while modular invariance of that theory's torus partition function
+while strict modular invariance of its bosonized form
 requires $24 \mid c_-$. The two conditions meet in the factorization
 $24 = 8 \times 3$: the physical factor cancels and the residue
 $N_f \equiv 0 \pmod 3$ survives, with $N_f = 3$ the smallest nonzero
-solution. The proposal recasts an empirical count as the minimal output
-of a consistency requirement, and it is falsifiable by any internally
-consistent extension of the Standard Model that violates it.
+solution. Two inputs are physical assumptions. The first is the reduction
+itself, with every domain wall oriented alike. The second is that the
+reduced theory be free of the framing anomaly. Wang writes that modular
+invariance demands the second (Sec.~II\,A), and later calls it a condition
+``which we like to impose'' (Sec.~III\,C).
 
 This Letter reports that chain checked by the Lean~4 kernel against
-Mathlib, and two things the check makes precise. The coefficient $8$ is
-derived rather than supplied: the theorem that produces it takes the
-sum over the Standard Model's multiplets as its argument, not the
-numeral $16$. And the counterfactual in which right-handed neutrinos
-are absent turns out to be overdetermined. Modular invariance and the
-global anomaly are usually presented as independent conditions to be
-imposed together; at fifteen Weyl components per generation they
-collapse onto the same divisibility, and each excludes three
-generations without help from the other. Throughout, $c_-$ denotes the
+Mathlib, and two points about it. Given a central charge of $1/2$ per
+component, the coefficient $8$ follows from the sum over the Standard
+Model's multiplets, which the theorem takes as its argument in place of the
+numeral $16$. And without right-handed neutrinos the condition
+$24 \mid c_-$ and the global anomaly give the same divisibility, so each
+excludes three generations without help from the other. Throughout, $c_-$ denotes the
 total chiral central charge over all $N_f$ generations, and $\sigma$
 the signature of the intersection form of a closed $4$-manifold.
 
@@ -85,13 +83,14 @@ localizes on it a massless fermion carrying half the bulk degrees of
 freedom, and iterating the construction from five dimensions down to
 two carries each $4$d Weyl component to exactly one $1+1$d
 Majorana--Weyl fermion~\cite[Sec.~II\,A]{Wang2024}. The counting is
-one-to-one at every step, which is what lets the anomaly be read off
-downstairs. Each Majorana--Weyl fermion carries chiral central charge
+one-to-one at every step. It assumes that all walls have the same
+orientation; with mixed orientations the contributions enter with both signs. Each Majorana--Weyl fermion carries chiral central charge
 $1/2$~\cite[Eqs.~(6)--(11)]{Wang2024}, so one generation contributes
 $16 \times \tfrac{1}{2} = 8$ and $N_f$ generations contribute
 $c_- = 8 N_f$.
 
-The coefficient $8$ is not an input. The multiplet content is declared
+The value $1/2$ per component enters the formalization as a definition.
+Given that, the coefficient $8$ follows from the multiplet content. This content is declared
 in \texttt{SMFermionData.lean} as an inductive type together with a
 component-count function, and the central charge is the function
 $n \mapsto n/2$ on that count. The theorem
@@ -103,7 +102,7 @@ $n \mapsto n/2$ on that count. The theorem
 \end{equation*}
 the sum running over those multiplets. Its argument is that sum and not
 the numeral $16$, so the $8$ is the value the content takes under the
-reduction rather than a coefficient supplied by hand. The formalization
+assumed reduction. The formalization
 fixes the per-generation value, and the passage to $c_- = 8 N_f$ is the
 additivity of the central charge over $N_f$ identical copies; that last
 step is arithmetic we do not machine-check.
@@ -115,7 +114,7 @@ $\texttt{weyl\_central\_charge}\,15 = 15/2$, so in that case
 $c_- = 15 N_f / 2$, a half-integer whenever $N_f$ is odd.
 
 %% ══════════════════════════════════════════════════════════════════
-\section{Modular invariance forces $3 \mid N_f$}
+\section{The framing condition selects $3 \mid N_f$}
 \label{sec:framing}
 
 The second ingredient is a divisibility on $c_-$, and together with
@@ -145,17 +144,22 @@ torus, $E_0 = -c/24$, whose $24$ traces to the zeta-regularized value
 $\zeta(-1) = -1/12$ in the Virasoro central
 term~\cite[Eq.~(16) and n.~9]{Wang2024}.
 
-The torus partition function carries the central charge in the same
-place,
+For a bosonic theory, such as the one Wang obtains by summing over spin
+structures, the torus partition function carries the central charge in the
+same place,
 $Z(\tau) = \mathrm{Tr}\, q^{L_0 - c/24}\,\bar{q}^{\bar{L}_0 -
 \bar{c}/24}$~\cite[Eq.~(15)]{Wang2024}, so under $T$ it returns
-$Z(\tau+1) = e^{2\pi i c_-/24}\,Z(\tau)$ with $c_- = c - \bar{c}$.
-Modular invariance is the requirement that this phase equal $1$, and
-that requirement is exactly a divisibility:
+$Z(\tau+1) = e^{-2\pi i c_-/24}\,Z(\tau)$ with $c_- = c - \bar{c}$ when
+the spins $L_0-\bar L_0$ are integers. Strict modular invariance is the
+requirement that this phase equal $1$. It is stronger than covariance: the
+$(E_8)_1$ theory has $c_-=8$ and is invariant only up to a phase. The
+requirement is exactly a divisibility:
 \texttt{framing\_anomaly\_constraint}, in the same module, states
-$e^{2\pi i c/24} = 1 \iff 24 \mid c$ for integer $c$, so invariance and
-divisibility are equivalent rather than one merely sufficient for the
-other.
+$e^{2\pi i c/24} = 1 \iff 24 \mid c$ for integer $c$, and a phase equals $1$ exactly when its conjugate does. For
+the fermionic theory $T$ changes the spin structure, and the invariance of the
+antiperiodic character under $S$ and $T^2$ requires $12 \mid c_-$
+(\texttt{fermionCharacter\_S\_T\_sq\_invariant\_iff}). With
+$c_-=8N_f$ either form gives $3 \mid N_f$.
 
 Substituting $c_- = 8 N_f$ turns the condition into arithmetic,
 \begin{equation}
@@ -163,7 +167,8 @@ Substituting $c_- = 8 N_f$ turns the condition into arithmetic,
 \label{eq:gen_constraint}
 \end{equation}
 \texttt{modular\_generation\_constraint} discharges this step, taking
-$24 \mid 8 N_f$ as a hypothesis and returning $3 \mid N_f$. The modular
+$24 \mid 8 N_f$ as a hypothesis and returning $3 \mid N_f$, and
+\texttt{generation\_constraint\_iff} gives both directions. The modular
 condition is physical input to that theorem rather than a consequence
 of it; what the kernel certifies is the arithmetic passage.
 
@@ -171,23 +176,22 @@ The step is sharp at the bottom of the range, one and two generations
 being excluded by the same computation that admits three
 (\texttt{constraint\_sharpness}, and Fig.~\ref{fig:phase}).
 \texttt{twenty\_four\_decomposition} records the factorization
-$24 = 8 \times 3$ with $\gcd(8,3) = 1$, separating the two inputs: $24$
-is mathematical, fixed by zeta regularization and carried by the eta
-prefactor, while $8$ is physical, fixed by the multiplet content of
-Sec.~\ref{sec:central_charge}. Because $3$ is coprime to $8$, the
-residue that survives cancellation constrains the generation count
-alone and adds nothing the fermion count already implies.
+$24 = 8 \times 3$. The $24$ enters through the assumed condition and the
+$8$ through the multiplet content of Sec.~\ref{sec:central_charge}. Since
+$24/\gcd(24,8) = 3$, the condition becomes $3 \mid N_f$ at sixteen
+components per generation.
 
 Three is therefore the minimal nonzero solution
 (\texttt{generation\_minimal\_nontrivial}, in
 \texttt{GenerationConstraint.lean}). The observed
-$N_f = 3$ is not fitted here; it is the minimum of the set that
-Eq.~\eqref{eq:gen_constraint} leaves.
+$N_f = 3$ is the minimum of the set that
+Eq.~\eqref{eq:gen_constraint} leaves, given the two assumptions
+and sixteen components per generation.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig75_modular_invariance_phase.png}
-\caption{The $T$-transformation phase $e^{2\pi i c_-/24}$ at
+\caption{The conjugate $e^{2\pi i c_-/24}$ of the $T$-phase, at
 $c_- = 8 N_f$, which reduces to $e^{2\pi i N_f/3}$ and so takes only
 the three cube roots of unity. The phase equals $1$ (blue ring, modular
 invariant) exactly for $N_f \in \{3,6,9,12\}$; the grey markers carry
@@ -200,11 +204,9 @@ $N_f \in \{2,5,8,11\}$.}
 \section{Right-handed neutrinos, or a sector carrying the deficit}
 \label{sec:nur}
 
-Modular invariance is not the only global condition the Standard Model
-must satisfy, and the second one is sensitive to exactly the field the
-first is not. With a right-handed neutrino present every Standard-Model
+A second global condition concerns the right-handed neutrino directly. With a right-handed neutrino present every Standard-Model
 fermion carries charge $1 \bmod 4$ under the $\mathbb{Z}_4$ combination
-$X = -2Y + 5(B-L)$, so the Standard Model admits a
+$X = -2Y + 5(B-L)$, with $Y$ normalized so that $Q = T_3 + Y/2$, so the Standard Model admits a
 $\mathrm{Spin}^{\mathbb{Z}_4}$ structure and its global anomaly is
 classified by $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong
 \mathbb{Z}_{16}$~\cite[Sec.~4.3]{GarciaEtxebarria2019}, an interacting
@@ -212,31 +214,29 @@ classification rather than a free-fermion one. Sixteen unit charges per
 generation then sum to zero
 in $\mathbb{Z}_{16}$ for every $N_f$, which
 \texttt{z16\_anomaly\_always\_cancels\_with\_nu\_R} records. That
-constraint is therefore empty in the with-$\nu_R$ convention, modular
-invariance is the whole of what remains, and the minimal generation
-count is $3$.
+constraint is therefore empty in the with-$\nu_R$ convention, and only the
+framing condition restricts $N_f$.
 
 Remove the right-handed neutrino and fifteen charges per generation
 must sum to zero instead. Since $15$ is a unit modulo $16$, this is a
 genuine restriction: \texttt{z16\_anomaly\_without\_nu\_R} states
 $15 N_f \equiv 0 \pmod{16}$ if and only if $16 \mid N_f$.
 
-Modular invariance does not soften that conclusion, and it does not
-combine with it either. The residue $3 \mid N_f$ of
+The condition $24 \mid c_-$ gives the same restriction. The residue $3 \mid N_f$ of
 Sec.~\ref{sec:framing} is a consequence of $c_- = 8 N_f$, which is the
 sixteen-component spectrum; at fifteen components the central charge is
-$c_- = 15 N_f/2$ instead. For odd $N_f$ that is not an integer at all,
-so at three families $c_- = 45/2$ and the theory carries a
-gravitational anomaly outright;
+$c_- = 15 N_f/2$ instead. For odd $N_f$ that is not an integer, so $24 \mid c_-$ fails; at three
+families $c_- = 45/2$, and
 \texttt{central\_charge\_fractional\_without\_nu\_R} records the
 one-generation value by deriving a contradiction from the assumption
 that $15/2$ is a natural number. For even $N_f = 2m$ the requirement
 becomes $24 \mid 15 m$, and since $5$ is a unit modulo $8$ this is
-again $16 \mid N_f$. The two conditions therefore coincide rather than
-compound, each excluding $N_f = 3$ on its own, and the smallest
-generation count consistent with either is sixteen.
+again $16 \mid N_f$. The two conditions therefore coincide, and each
+excludes $N_f = 3$ on its own. The coincidence depends on the form of the
+first condition: the fermionic form $12 \mid c_-$ gives $8 \mid N_f$, which
+also excludes three (\texttt{without\_nuR\_conditions} proves both).
 
-An observed $N_f = 3$ is thus incompatible with a spectrum of exactly
+Under either condition, $N_f = 3$ is thus incompatible with a spectrum of exactly
 fifteen Weyl components per generation \emph{and nothing else}. The
 alternative is not excluded, and both cited sources name it. A
 topological sector can absorb the deficit without adding local degrees
@@ -246,11 +246,10 @@ coupling to a suitable topological field theory, and
 Wang~\cite{Wang2024} identifies the concrete candidate for the case at
 hand, a Pfaffian-like non-Abelian quantum Hall sector supplying the
 missing $c_- = 3/2$ in the reduced bulk, which is the per-generation
-shortfall $8 - 15/2 = 1/2$ taken three times. The constraint therefore reads
-as a disjunction: either right-handed neutrinos are present, or a
-compensating sector carries the deficit. Both horns are sharp, and
-distinguishing them is a question about physics beyond the Standard
-Model rather than about the derivation. One scope condition attaches to
+shortfall $8 - 15/2 = 1/2$ taken three times. If either condition is imposed, three generations therefore need
+right-handed neutrinos or some other sector that carries the deficit.
+Which of the two holds is a question about physics beyond the Standard
+Model. One scope condition attaches to
 the $\mathbb{Z}_{16}$ leg throughout: a Majorana mass for $\nu_R$
 breaks $B-L$, and electroweak symmetry breaking breaks $X$ as well, so
 the classification constrains the ultraviolet spectrum rather than the
@@ -266,9 +265,11 @@ the Hasse--Minkowski and theta-modularity inputs discharged. The extra
 factor of two is assumed rather than derived, as it must be:
 $16 \mid \sigma$ is false for general even unimodular forms, $E_8$
 having $\sigma = 8$, and a closed topological $4$-manifold carrying
-that form consequently admits no smooth structure. Granting evenness of
-the $\hat{A}$-genus, \texttt{SmoothSpinManifold4.rokhlin} proves
-$16 \mid \sigma$ on Lean's standard axioms alone; the K3 surface
+that form consequently admits no smooth structure. For an even
+unimodular form with the added assumption $2 \mid \sigma/8$, which for a
+smooth spin manifold is Rokhlin's theorem,
+\texttt{EvenUnimodular\-FormWithTwoDvd.\allowbreak{}sixteen\_dvd\_sig} records $16 \mid \sigma$. This
+is an arithmetic step and not a proof of Rokhlin's theorem. The K3 surface
 saturates the bound at $\sigma = -16$. The route from
 $\mathbb{Z}_{16}$ down to that signature statement runs through ko
 cohomology of a point~\cite{Adams1974}, convergence of the Adams
@@ -277,30 +278,29 @@ Anderson--Brown--Peterson splitting~\cite{ABP1967}, which enter here as
 established results rather than as formalized ones.
 
 None of this reaches Secs.~\ref{sec:central_charge} and
-\ref{sec:framing}. The headline $3 \mid N_f$ rests on the fermion
-content and the modular condition alone, and carries neither the
+\ref{sec:framing}. The result $3 \mid N_f$ rests on the fermion
+content, the reduction and the framing condition, and carries neither the
 topological input nor the bridge results just disclosed.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{Discussion}
 
-The divisibility $24 \mid c_-$ admits a deeper reading, in which
-it is a corollary of the classification of meromorphic conformal field
-theories at $c = 24$~\cite{Schellekens1993}, geometrically completed
-for the strongly rational, weight-one-nontrivial subset by
-M\"oller and Scheithauer~\cite{MollerScheithauer2024}, rather than a
-stand-alone modular-consistency requirement. A companion paper on
-anomaly constraints on Standard-Model particle content carries that
-derivation~\cite{Roehm2026D2}.
+The value $c=24$ also appears in the classification of meromorphic conformal
+field theories~\cite{Schellekens1993}, completed geometrically
+for the strongly rational theories with nontrivial weight-one space by
+M\"oller and Scheithauer~\cite{MollerScheithauer2024}. That classification
+takes $c=24$ as a hypothesis and does not imply $24 \mid c_-$ for the reduced
+theory. A companion paper on anomaly constraints on Standard-Model particle
+content treats the framing condition in more detail~\cite{Roehm2026D2}.
 
-The Standard Model's generation count appears here as the smallest
-solution of a divisibility that modular invariance imposes on a
-quantity the fermion content fixes. Wang states the conclusion in that
-register, as a count the conditions favor, and observes that the
-constraint may bear on the low-energy spectrum
-alone~\cite[Sec.~IV]{Wang2024}. Read either way it is falsifiable: an
-internally consistent extension of the Standard Model whose fermion
-content violates $N_f \equiv 0 \pmod 3$ refutes it.
+What the kernel certifies is the component sum, the criterion for the phase to
+be trivial, and the divisibility. Whether the Standard Model satisfies the two
+assumptions is a physical question. Wang describes the resulting counts as
+favored, and observes that the constraint may bear on the low-energy spectrum
+alone~\cite[Sec.~IV]{Wang2024}. The condition restricts the total number of
+Weyl fermions and not the number of generations as such. Additional singlet
+fermions change the total, so the conclusion $3 \mid N_f$ assumes exactly
+sixteen components per generation.
 
 \begin{acknowledgments}
 The author thanks the Mathlib community, whose modular-forms and

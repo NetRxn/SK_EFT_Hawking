@@ -1458,7 +1458,7 @@ ARISTOTLE_REGISTRY_UNRESOLVED_CEILING = 14
 #: strictly worse than a dangling reference. The bundle drafts that supersede them (D3,
 #: F) are corrected and carry ZERO unresolved references. Lower this ceiling when the
 #: legacy corpus is retired or rewritten.
-LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 90
+LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 87
 
 #: Provenance entries with no comparable value in code (`_lookup_provenance_value`
 #: returns None, or the value is non-numeric). Frozen 2026-08-05 at the live count.
@@ -1513,7 +1513,7 @@ LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 90
 #: the signal — I1 finding 2.1 added three well-sourced entries and the honest response
 #: under the old resolver was to raise the limit. Read a forced raise as evidence about
 #: the instrument before accepting it as evidence about the corpus.
-PROVENANCE_UNRESOLVABLE_CEILING = 58
+PROVENANCE_UNRESOLVABLE_CEILING = 55
 
 #: Population FLOOR for `seed_residue_absent`'s corpus scan: the number of
 #: `papers/AutomatedReviews/*/*.md` documents it must reach before a "no residue" verdict
@@ -3005,7 +3005,8 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # `2026-06-08-2240-internal-adversarial:D2:9.1` predicted. Note that finding
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
-COUNT_LITERAL_CEILING = 90       # hardcoded "N theorems/modules/sorry" in paper prose
+# 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
+COUNT_LITERAL_CEILING = 72       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -3017,7 +3018,7 @@ COUNT_LITERAL_CEILING = 90       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 66
+SPELLED_CENSUS_CEILING = 63
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -3066,7 +3067,7 @@ SIMP_PROJECTION_ALLOWLIST = frozenset({
 #: either. Two instruments on one population, which is this project's own rule.
 SIMP_PROJECTION_CEILING = 7
 
-NUMERICAL_LITERAL_CEILING = 114  # inline unit-bearing values outside \input{tables/}
+NUMERICAL_LITERAL_CEILING = 98  # inline unit-bearing values outside \input{tables/}
 
 #: Sentences over 100 words in bundle body prose (TODO-D7, the readability half).
 #:
@@ -3101,7 +3102,9 @@ NUMERICAL_LITERAL_CEILING = 114  # inline unit-bearing values outside \input{tab
 #: measurement change — the instrument is the same one that produced the 20.
 #: 2026-11-21: 18 -> 7 after excluding standalone scalar macro definitions.
 #: The shared census input contributed the same non-rendered definitions to 16 bundles.
-SENTENCE_OVER_100_CEILING = 7
+#: 2026-12-27: 7 -> 6. The rewrite of the diamond-distance text in D9 removed one.
+#: 2026-12-27: 6 -> 4, the live count after the drafts merged that day.
+SENTENCE_OVER_100_CEILING = 4
 
 #: Advisory companion: sentences over 60 words. Reported, not gated — 60 words is
 #: long but defensible in a methods paragraph, and gating it would fire on correct
@@ -6097,6 +6100,22 @@ FLRW_PARAMS = {
     'W_A_DESI_DR2': -0.62,                # w_a = dw/dz at z=0 (DESI DR2)
     # ── Friedmann tolerance (Wave 4 correctness checks) ──────────────
     'FLRW_NUMERICAL_TOLERANCE': 1.0e-9,   # Friedmann ODE residual tolerance
+}
+
+#: DESI DR2 distance measurements, Table IV of arXiv:2503.14738.
+#: `anisotropic` rows are (z_eff, D_M/r_d, error, D_H/r_d, error, correlation).
+#: `isotropic` rows are (z_eff, D_V/r_d, error). These are the 13 values DESI uses
+#: for cosmology; the separate LRG3 and ELG1 rows of the table repeat the combined one.
+DESI_DR2_BAO = {
+    'isotropic': ((0.295, 7.942, 0.075),),
+    'anisotropic': (
+        (0.510, 13.588, 0.167, 21.863, 0.425, -0.459),
+        (0.706, 17.351, 0.177, 19.455, 0.330, -0.404),
+        (0.934, 21.576, 0.152, 17.641, 0.193, -0.416),
+        (1.321, 27.601, 0.318, 14.176, 0.221, -0.434),
+        (1.484, 30.512, 0.760, 12.817, 0.516, -0.500),
+        (2.330, 38.988, 0.531, 8.632, 0.101, -0.431),
+    ),
 }
 
 

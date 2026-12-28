@@ -63,8 +63,8 @@
       "declared": "2026-08-06"
     },
     {
-      "name": "SKEFTHawking.SmoothSpinManifold4.rokhlin",
-      "claims": "§5 — Rokhlin divisibility 16 | sigma over the SmoothSpinManifold4 interface; CONDITIONAL by disclosure (the 2 | sigma/8 topological input is a tracked hypothesis, and must be — 16 | sigma is false for general even-unimodular forms, e.g. Freedman's E_8)",
+      "name": "SKEFTHawking.EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig",
+      "claims": "16 | sigma for an even unimodular form with the assumed divisibility 2 | sigma/8. An arithmetic step, not a proof of Rokhlin's theorem; E_8 shows the assumption cannot be dropped",
       "declared": "2026-08-06"
     },
     {
