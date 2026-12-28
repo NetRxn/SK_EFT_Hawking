@@ -5788,6 +5788,11 @@ import SKEFTHawking.A1ExtAllDegrees
 import SKEFTHawking.SpinZ4Homotopy
 import SKEFTHawking.SpinZ4Resolution
 import SKEFTHawking.SpinZ4Ext
+import SKEFTHawking.QuadraticDynamicalKMS
+import SKEFTHawking.DampedHorizonTemperature
+import SKEFTHawking.HotDampedHorizon
+import SKEFTHawking.HorizonModeNoise
+import SKEFTHawking.MagneticFluxCount
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

@@ -215,37 +215,37 @@ section Ideal
 
 open QuantumMechanics QuantumMechanics.HarmonicOscillator SpaceDHilbertSpace MeasureTheory
 
-variable (Q : HarmonicOscillator 2)
+variable {d : ℕ} (Q : HarmonicOscillator d)
 
 /-- An operator on Schwartz functions, carried to the dense subspace of `L²` that they span. -/
-def onSchwartz (T : SchwartzMap (Space 2) ℂ →L[ℂ] SchwartzMap (Space 2) ℂ) :
-    Module.End ℂ (SchwartzSubmodule 2) :=
-  (schwartzEquiv (volume : Measure (Space 2))).toLinearMap ∘ₗ T.toLinearMap ∘ₗ
-    (schwartzEquiv (volume : Measure (Space 2))).symm.toLinearMap
+def onSchwartz (T : SchwartzMap (Space d) ℂ →L[ℂ] SchwartzMap (Space d) ℂ) :
+    Module.End ℂ (SchwartzSubmodule d) :=
+  (schwartzEquiv (volume : Measure (Space d))).toLinearMap ∘ₗ T.toLinearMap ∘ₗ
+    (schwartzEquiv (volume : Measure (Space d))).symm.toLinearMap
 
-theorem onSchwartz_mul (S T : SchwartzMap (Space 2) ℂ →L[ℂ] SchwartzMap (Space 2) ℂ) :
+theorem onSchwartz_mul (S T : SchwartzMap (Space d) ℂ →L[ℂ] SchwartzMap (Space d) ℂ) :
     onSchwartz S * onSchwartz T = onSchwartz (S ∘L T) := by
   ext x
   simp [onSchwartz]
 
-theorem onSchwartz_comm (S T : SchwartzMap (Space 2) ℂ →L[ℂ] SchwartzMap (Space 2) ℂ) :
+theorem onSchwartz_comm (S T : SchwartzMap (Space d) ℂ →L[ℂ] SchwartzMap (Space d) ℂ) :
     onSchwartz S * onSchwartz T - onSchwartz T * onSchwartz S = onSchwartz ⁅S, T⁆ := by
   rw [onSchwartz_mul, onSchwartz_mul]
   ext x
   simp [onSchwartz, Ring.lie_def]
 
-theorem onSchwartz_lowering_adjoint (i : Fin 2) (x y : SchwartzSubmodule 2) :
+theorem onSchwartz_lowering_adjoint (i : Fin d) (x y : SchwartzSubmodule d) :
     ⟪onSchwartz (Q.loweringCLM i) x, y⟫_ℂ = ⟪x, onSchwartz (Q.raisingCLM i) y⟫_ℂ := by
   have h := Q.loweringCLM_inner i ((schwartzEquiv volume).symm x) ((schwartzEquiv volume).symm y)
   rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h
   exact h
 
-theorem onSchwartz_raising_adjoint (i : Fin 2) (x y : SchwartzSubmodule 2) :
+theorem onSchwartz_raising_adjoint (i : Fin d) (x y : SchwartzSubmodule d) :
     ⟪onSchwartz (Q.raisingCLM i) x, y⟫_ℂ = ⟪x, onSchwartz (Q.loweringCLM i) y⟫_ℂ := by
   rw [← inner_conj_symm, ← onSchwartz_lowering_adjoint, inner_conj_symm]
 
 /-- `[aᵢ, aᵢ†] = 1` on the dense subspace. -/
-theorem onSchwartz_lowering_raising (i : Fin 2) :
+theorem onSchwartz_lowering_raising (i : Fin d) :
     onSchwartz (Q.loweringCLM i) * onSchwartz (Q.raisingCLM i) -
       onSchwartz (Q.raisingCLM i) * onSchwartz (Q.loweringCLM i) = 1 := by
   rw [onSchwartz_comm, Q.lowering_commutation_raising]
@@ -253,28 +253,35 @@ theorem onSchwartz_lowering_raising (i : Fin 2) :
   simp [onSchwartz]
 
 /-- The creator of one mode commutes with the annihilator of the other. -/
-theorem onSchwartz_raising_lowering {i j : Fin 2} (h : i ≠ j) :
+theorem onSchwartz_raising_lowering {i j : Fin d} (h : i ≠ j) :
     onSchwartz (Q.raisingCLM i) * onSchwartz (Q.loweringCLM j) =
       onSchwartz (Q.loweringCLM j) * onSchwartz (Q.raisingCLM i) := by
   rw [← sub_eq_zero, onSchwartz_comm, Q.raising_commutation_lowering, KroneckerDelta.eq_zero_of_ne h]
   ext x
   simp [onSchwartz]
 
-/-- The creators of the two modes commute. -/
-theorem onSchwartz_raising_raising (i j : Fin 2) :
+/-- The creators of two modes commute. -/
+theorem onSchwartz_raising_raising (i j : Fin d) :
     onSchwartz (Q.raisingCLM i) * onSchwartz (Q.raisingCLM j) =
       onSchwartz (Q.raisingCLM j) * onSchwartz (Q.raisingCLM i) := by
   rw [← sub_eq_zero, onSchwartz_comm, Q.raising_commutation_raising]
   ext x
   simp [onSchwartz]
 
-/-- The annihilators of the two modes commute. -/
-theorem onSchwartz_lowering_lowering (i j : Fin 2) :
+/-- The annihilators of two modes commute. -/
+theorem onSchwartz_lowering_lowering (i j : Fin d) :
     onSchwartz (Q.loweringCLM i) * onSchwartz (Q.loweringCLM j) =
       onSchwartz (Q.loweringCLM j) * onSchwartz (Q.loweringCLM i) := by
   rw [← sub_eq_zero, onSchwartz_comm, Q.lowering_commutation_lowering]
   ext x
   simp [onSchwartz]
+
+theorem norm_eigenstate (n : Fin d → ℕ) : ‖Q.eigenstate n‖ = 1 := by
+  have h : ⟪(Q.eigenstate n : Q.HS), Q.eigenstate n⟫_ℂ = 1 := by
+    rw [Q.eigenstates_orthonormal]
+    simp
+  rw [@norm_eq_sqrt_re_inner ℂ, Submodule.coe_inner, h]
+  simp
 
 /-- The mode `s a + t c†` of two commuting bosonic modes is bosonic if `s² - t² = 1`. -/
 theorem two_mode_comm {a a' c c' : Module.End ℂ V} (h0 : a * a' - a' * a = 1)
@@ -288,6 +295,8 @@ theorem two_mode_comm {a a' c c' : Module.End ℂ V} (h0 : a * a' - a' * a = 1)
     module
   rw [e, h0, h1, hl, hr, sub_self, sub_self, smul_zero, add_zero, add_zero, ← sub_smul, hst,
     one_smul]
+
+variable (Q : HarmonicOscillator 2)
 
 /-- The parametric amplifier `b = √G a₀ + √(G - 1) a₁†` on two oscillator modes. -/
 def idealAmplifier (G : ℝ) (hG : 1 ≤ G) : LinearAmplifier (SchwartzSubmodule 2) where
@@ -320,13 +329,6 @@ def idealAmplifier (G : ℝ) (hG : 1 ≤ G) : LinearAmplifier (SchwartzSubmodule
 theorem idealAmplifier_gain {G : ℝ} (hG : 1 ≤ G) : (idealAmplifier Q G hG).gain = G := by
   simp [LinearAmplifier.gain, idealAmplifier, Complex.normSq_ofReal,
     Real.mul_self_sqrt (show 0 ≤ G by linarith)]
-
-theorem norm_eigenstate (n : Fin 2 → ℕ) : ‖Q.eigenstate n‖ = 1 := by
-  have h : ⟪(Q.eigenstate n : Q.HS), Q.eigenstate n⟫_ℂ = 1 := by
-    rw [Q.eigenstates_orthonormal]
-    simp
-  rw [@norm_eq_sqrt_re_inner ℂ, Submodule.coe_inner, h]
-  simp
 
 /-- **The limit is attained.** With both modes in the vacuum the ideal amplifier adds exactly
 `(1 - 1/G) / 2` quanta, at every gain `G ≥ 1`. -/
