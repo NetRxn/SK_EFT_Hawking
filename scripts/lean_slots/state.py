@@ -185,9 +185,12 @@ def run_heavy(
 ) -> subprocess.CompletedProcess[str]:
     """Run a foreground heavy command; caller holds heavy admission.
 
-    An isolated process group makes surviving *non-detaching* descendants
-    observable even if a shell translates a signal into an ordinary status.
-    Do not assume a success return code proves the group's work has stopped.
+    The original process group is observable, not a whole process tree or
+    session. Every unfinished descendant must stay in that group, or the
+    foreground command must wait for work in other groups/sessions to stop
+    before returning. Both setpgid (even in the same session) and setsid
+    escape observation. This contract is cooperative. Do not assume a
+    success return code proves work in the original group has stopped.
     """
     with ExitStack() as stack:
         # Files (instead of pipes) allow observing leader exit without an orphan

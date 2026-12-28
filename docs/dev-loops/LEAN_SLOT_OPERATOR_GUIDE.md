@@ -414,17 +414,40 @@ intended working directory run, for example:
 python /path/to/checkout/scripts/lean_heavy.py -- lake build
 ```
 
-Use this only for a foreground command that waits for its children and does not
-detach them. Participating heavy launches use a separate POSIX process group:
-an ordinary exit releases admission only when the group is gone; direct or
-shell-translated signal exits, timeouts, surviving groups or uncertain group
-observations retain it. Do not wrap
+Use this only for a known foreground command. Every unfinished descendant must
+stay in the runner's original POSIX process group, **or** the foreground command
+must wait until all work in other groups or sessions has stopped before returning.
+The runner observes its original group, not the process tree, the session, or the
+host. `setpgid` can create another group in the same session; `setsid` creates a
+different session. Neither is observed by the original-group check. An ordinary
+exit releases admission only when the original group is gone; direct or
+shell-translated signal exits, timeouts, surviving original groups or uncertain
+group observations retain it. This is a cooperative contract, not enforcement
+against arbitrary scripts. Do not wrap
 `slotctl build`, `slotctl absorb`, `slotctl freshness`, the dependency extractor,
 or an entire `verify_scope` command: guarded child operations would reacquire
 and fail. Unwrapped raw Lake/assembly, direct extractor Lean invocations, old
 checkouts and pre-commit hooks are **not** intercepted. This admission is not a
 worker lease, and it does not grant workers permission to start builds. It does
 not replace project locks, verification, or the existing managed-host idle check.
+
+The configured public build (`lake build SKEFTHawking.ExtractDeps`), cache copy
+(`cp -c -R`), and actual extraction (`lake env lean --run SKEFTHawking/ExtractDeps.lean`)
+are direct foreground argv, not background shell dispatch. The pinned upstream
+[Lean v4.36.0 process API](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/System/IO.lean)
+defaults `SpawnArgs.setsid` to false; Lake's
+[env and build handlers](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/CLI/Main.lean)
+wait for the command/build, and its
+[standard process helper](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/Util/Proc.lean)
+uses the blocking output API. These are source-level checks, not proof of the
+workstation binary, external compiler, custom package scripts or arbitrary
+scratch assembly. Verify the actual command before admitting it.
+The separate generated graph parity extraction in `verify_generated.py --graph`
+is a synchronous `lake env`/exec path, but is not automatically admitted when a
+verification scope invokes it; direct validation builds and audit commands
+and the unchanged commit hook are also unwrapped. Coordinate unwrapped steps
+explicitly or use a separately reviewed compatible foreground wrapper; do not
+assume starting a verification scope makes all its subprocesses participate.
 
 Busy returns promptly and non-green; retry the same authorized operation after
 the holder releases. No automatic takeover, including a missing owner record.

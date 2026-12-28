@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Cooperatively admit an unguarded foreground Lean build/assembly command."""
+"""Admit a known foreground Lean command cooperatively.
+
+Every unfinished descendant must stay in the original process group or the
+foreground command must wait for other groups/sessions to stop before exit.
+This checks the original group, not the process tree or whole host.
+"""
 
 from __future__ import annotations
 

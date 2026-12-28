@@ -229,8 +229,13 @@ Any invariant failure -> QUARANTINED
   status (including conventional 128+signal status) and its group is absent.
   An ordinary nonzero status releases only with the same group check. A surviving,
   inaccessible or unobservable group, timeout, interrupted or killed owner retains
-  admission. Deliberately detached descendants are outside this cooperative
-  contract: commands must not detach, or must wait for detached work themselves.
+  admission. This observes the runner's original process group, **not** the
+  process tree, session or host. Every unfinished descendant MUST remain in that
+  original process group, or the foreground command MUST itself wait until all
+  work in other groups or sessions has stopped before returning. `setpgid` (even
+  within the same session) and `setsid` escape the group observation. An operator
+  MUST use only commands whose foreground-completion contract is known; a raw
+  wrapper cannot establish that contract for arbitrary scripts or executables.
   Only a human operator, after verifying owner and descendants
   have stopped and that no holder or acquisition is racing, may remove the stale
   lock directory. No PID/time-based auto-steal or project-state sharing.

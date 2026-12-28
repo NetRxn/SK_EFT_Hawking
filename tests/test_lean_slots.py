@@ -3365,3 +3365,81 @@ def test_machine_heavy_unobservable_group_and_copy_staging_preserved(slot_repo, 
     assert lock.is_dir()
     assert list((worktrees[2] / "lean").glob(".lake.slotctl.*/in-flight"))
     assert not (worktrees[2] / "lean/.lake").exists()
+
+
+@pytest.mark.parametrize("wait_for_other_group", [True, False])
+def test_machine_heavy_same_session_other_group_contract(tmp_path, wait_for_other_group):
+    """Supported foreground join works; setpgid without join is not observable.
+
+    The adverse row intentionally demonstrates the cooperative boundary, using
+    only fixture-owned fake processes, never a real Lean command.
+    """
+    import time
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    lock = tmp_path / "heavy.lock"
+    child_data = tmp_path / "child.json"
+    leader_data = tmp_path / "leader.json"
+    release = tmp_path / "release"
+    done = tmp_path / "done"
+    contender_ran = tmp_path / "contender"
+    child_code = (
+        "import os,sys,time,json; from pathlib import Path; "
+        "os.setpgid(0,0); "
+        "p=Path(sys.argv[1]); t=p.with_suffix('.tmp'); "
+        "t.write_text(json.dumps([os.getpid(),os.getpgrp(),os.getsid(0)])); t.replace(p); "
+        "end=time.monotonic()+15\n"
+        "while not Path(sys.argv[2]).exists() and time.monotonic()<end: time.sleep(.02)\n"
+        "Path(sys.argv[3]).touch()"
+    )
+    leader = tmp_path / "leader.py"
+    leader.write_text(
+        "import json,os,subprocess,sys,time\nfrom pathlib import Path\n"
+        f"child=subprocess.Popen([sys.executable,'-c',{child_code!r},"
+        f"{str(child_data)!r},{str(release)!r},{str(done)!r}])\n"
+        "end=time.monotonic()+10\n"
+        f"while not Path({str(child_data)!r}).exists() and time.monotonic()<end: time.sleep(.02)\n"
+        f"p=Path({str(leader_data)!r}); t=p.with_suffix('.tmp'); "
+        "t.write_text(json.dumps([os.getpid(),os.getpgrp(),os.getsid(0)])); t.replace(p)\n"
+        + ("sys.exit(child.wait())\n" if wait_for_other_group else "sys.exit(0)\n")
+    )
+    command = _heavy_entry(scripts / "lean_heavy.py", lock, "--", sys.executable, leader)
+    contender = _heavy_entry(scripts / "lean_heavy.py", lock, "--", sys.executable, "-c",
+                             f"from pathlib import Path; Path({str(contender_ran)!r}).touch()")
+    with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as owner:
+        try:
+            _wait_file(child_data)
+            _wait_file(leader_data)
+            leader_pid, leader_group, leader_session = json.loads(leader_data.read_text())
+            child_pid, child_group, child_session = json.loads(child_data.read_text())
+            assert leader_pid == leader_group == leader_session
+            assert child_pid == child_group != leader_group
+            assert child_session == leader_session  # not detached into another session
+            assert not done.exists()
+            if wait_for_other_group:
+                assert owner.poll() is None and lock.is_dir()
+                denied = subprocess.run(contender, capture_output=True, text=True, timeout=5)
+                assert denied.returncode == 2 and "machine-local heavy" in denied.stderr
+                assert not contender_ran.exists()
+            else:
+                # Unsupported: the leader has exited without joining work in
+                # its other group. This proves observing the session is NOT
+                # equivalent to observing the runner's original group.
+                assert owner.wait(timeout=5) == 0
+                assert not lock.exists() and not done.exists()
+                assert subprocess.run(contender, capture_output=True, timeout=5).returncode == 0
+                assert contender_ran.exists() and not done.exists()
+        finally:
+            release.touch()
+        assert owner.wait(timeout=5) == 0
+    _wait_file(done)
+    until = time.monotonic() + 5
+    while True:
+        ps = subprocess.run(["ps", "-o", "stat=", "-p", str(child_pid)],
+                            capture_output=True, text=True).stdout.strip()
+        if not ps or ps.startswith("Z"):
+            break
+        assert time.monotonic() < until, ps
+        time.sleep(.02)
+    assert not lock.exists()
+    assert subprocess.run(contender, capture_output=True, timeout=5).returncode == 0
+    assert contender_ran.exists()
