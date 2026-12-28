@@ -386,22 +386,19 @@ Toric code & \checkmark & \textbf{FAIL} & \checkmark & \checkmark & \checkmark \
 SU(2)$_k$, $k\geq 2$ & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{FAIL} \\
 \bottomrule
 \end{tabular}
-\caption{F1-F5 falsifier-instance status across the Wave~3 MTC zoo.
+\caption{Status of the five conditions for each category. F1 to F5 are, in this order, positivity,
+area law, second law, modular invariance and anomaly match. F1 and F3 refer to the leading term
+$S=\kappa_{\mathcal C}A$. The full Kaul--Majumdar function decreases for $A/4G_N<3/2$ and violates
+F3 there.
 \checkmark = structurally compatible (no published $d_a$ data triggers
 the corresponding F-falsifier); \textbf{FAIL} = the requirement is violated.
 F5 requires a chiral central charge that is a multiple of 8. It is $14/5$ for Fibonacci, $1/2$ for Ising
 and $3k/(k+2)$ for SU(2)$_k$, which lies between 0 and 3, so F5 fails for these three. The Drinfeld
-centers have $c_-=0$. The two F5 failures of Fibonacci and Ising are proved in Lean. With the exception of
-these, the toric-code
-F2 \textbf{FAIL} (theorem-discharged via
-\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}) and the
-Fibonacci F2 \checkmark (theorem-discharged via
-\texttt{fibonacci\_horizon\_areaLawKappa\_pos}), the per-MTC \checkmark
-entries are conjectural-structural. They reflect that the published
-quantum-dimension data and S-matrix data do not trigger F1/F3/F4
-falsifiers, not that a per-MTC \texttt{H\_HorizonBoundaryCondition}
-discharge has been formally proved. Theorem-level discharges per MTC
-are a follow-on Wave goal.}
+centers have $c_-=0$. Proved in Lean are F5 for Fibonacci and Ising, F2 for the toric code
+(\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}), and F2 and F4 for Fibonacci
+(\texttt{fibonacci\_horizon\_areaLawKappa\_pos},
+\texttt{fibonacci\_satisfies\_modularInvariant}). The other entries are elementary or follow from
+the published quantum dimensions and $S$-matrices.}
 \label{tab:instances}
 \end{table}
 
@@ -410,9 +407,9 @@ non-degeneracy condition $M.\texttt{md.modular}$ ($\det S \neq 0$), carried by t
 companion \texttt{HorizonModularData} and witnessed by
 \texttt{fibonacci\_satisfies\_modularInvariant} (via \texttt{FibonacciMTC.fib\_modular},
 proved over $\mathbb{Q}(\sqrt 5)$). The auxiliary modules \texttt{SU2kFusion.lean},
-\texttt{FibonacciMTC.lean}, \texttt{IsingBraiding.lean}, and
-\texttt{S3CenterAnyons.lean} (all zero sorry) supply the formalized $S$-matrix and
-modular data. Non-degeneracy is the data-level modularity condition from which the
+\texttt{FibonacciMTC.lean} and \texttt{IsingBraiding.lean} supply the formalized $S$-matrix and
+modular data. The $S$-matrix of $D(S_3)$ is not formalized. Its non-degeneracy is a known property
+of Drinfeld centers. Non-degeneracy is the data-level modularity condition from which the
 full $(ST)^3 = S^2$ modular-group action follows for a genuine MTC; formalizing
 that relation explicitly with the $T$-matrix is an optional strengthening
 (see \S\ref{sec:novelty}).
@@ -569,8 +566,8 @@ research-level conjectures:
   \item \textbf{NOVEL.} The application of Kaul-Majumdar Verlinde
         counting to a non-LQG, ADW / tetrad-condensate substrate.
   \item \textbf{NOVEL.} The identification of any specific finite MTC
-        (Fibonacci, Ising, $D(S_3)$, 3F-Walker-Wang) as the horizon
-        BC in 4D non-extremal black holes.
+        as the horizon BC in 4D non-extremal black holes. Of the candidates in
+        Table~\ref{tab:instances} only $D(S_3)$ is compatible with all five conditions.
   \item \textbf{NOVEL.} The Walker-Wang anomaly-inflow matching
         between a $\mathbb{Z}_2$-time-reversal-symmetric ADW bulk
         and a 3D boundary SET on the horizon.
@@ -633,7 +630,7 @@ The general-MTC tracked hypothesis is bundled as
 The toric-code abelian falsifier (F2: $\log\dmax = 0$) is proven;
 the F4 (modular invariance) entry is the genuine $S$-matrix non-degeneracy
 Prop (Wave~8), witnessed via the formalized $S$-matrices for SU(2)$_k$,
-Fibonacci, Ising, $D(S_3)$; the F5 (anomaly match) entry is the genuine
+Fibonacci and Ising; the F5 (anomaly match) entry is the genuine
 $8 \mid c_-$ Prop (Wave~8), with the \emph{physical} MTC-at-horizon
 identification remaining conjectural across the MTC zoo, in agreement with
 the deep-research return verdict
@@ -649,9 +646,8 @@ abelian-MTC falsifier (toric code), the Sen 4D Schwarzschild
 non-universality witness, and the explicit novelty-flagging of the
 ADW + MTC synthesis. Either direction of future work is publishable:
 a derivation of the horizon MTC from ADW first principles closes
-the Outcome-3 hypothesis; a falsification of any candidate MTC's
-F2 or F4 condition falsifies the Volovik-style emergent-gravity
-program at the BH-thermodynamics level.
+the Outcome-3 hypothesis. A proof that a candidate violates one of the conditions excludes that
+candidate, not the program.
 
 \begin{thebibliography}{99}
 

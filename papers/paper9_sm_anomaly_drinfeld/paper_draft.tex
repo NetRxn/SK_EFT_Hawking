@@ -78,7 +78,7 @@ where $B-L$ is baryon minus lepton number and $Y$ is weak hypercharge
 $X \bmod 4$ determines the anomaly contribution.
 
 All six SM fermion types have \emph{odd} $\mathbb{Z}_4$ charge ($X \equiv 1 \pmod{4}$),
-verified exhaustively in \texttt{SMFermionData.lean} (48 theorems, zero sorry).
+verified exhaustively in \texttt{SMFermionData.lean}.
 Each left-handed Weyl component with odd charge contributes $+1$ to the
 anomaly index valued in $\mathbb{Z}_{16}$.
 
@@ -102,7 +102,7 @@ Since $-3 \not\equiv 0$, the three-generation SM without $\nu_R$ is anomalous
 and \emph{requires either right-handed neutrinos or additional beyond-SM content}
 to cancel the anomaly~\cite{GarciaEtxebarria2019}. This is proved as
 \texttt{hidden\_sector\_required} in \texttt{Z16AnomalyComputation.lean}
-(23 theorems, zero axioms, zero sorry; manual proof).
+(no \texttt{sorry}; manual proof).
 
 \begin{figure}[t]
 \centering
@@ -135,12 +135,12 @@ Together:
 $N_f = 3$ is the minimal nontrivial solution.
 
 The bridge from fermion content to generation constraint is formalized in
-\texttt{WangBridge.lean} (10 theorems, zero sorry): the theorem
+\texttt{WangBridge.lean}: the theorem
 \texttt{fermion\_count\_gives\_central\_charge} derives $c_- = 8$ from
 \texttt{SMFermionData.total\_components\_with\_nu\_R}, and
 \texttt{central\_charge\_fractional\_without\_nu\_R} proves that 15/2 is
 not an integer ($\nu_R$ required). The algebraic constraint is in
-\texttt{GenerationConstraint.lean} (13 theorems, zero sorry,
+\texttt{GenerationConstraint.lean} (no \texttt{sorry},
 zero axioms): \texttt{generation\_mod3\_constraint} is a
 conditional \emph{if} $24 \mid 8 N_f$ \emph{then} $3 \mid N_f$, proved
 by Aristotle (run \texttt{a1dfcbde}). The modular invariance hypothesis enters
@@ -165,7 +165,7 @@ We define $\mathrm{Vec}_G$ as \texttt{GradedObject (Additive G) (ModuleCat k)}
 using Mathlib's graded object infrastructure. The monoidal structure (Day convolution)
 is proved via typeclass synthesis: \texttt{MonoidalCategory (VecG\_Cat k G)}
 synthesizes from Mathlib's \texttt{GradedObject.monoidalCategory} instance
-(\texttt{VecGMonoidal.lean}, 11 theorems, zero sorry).
+(\texttt{VecGMonoidal.lean}, no \texttt{sorry}).
 
 The Drinfeld center $Z(\mathrm{Vec}_G)$ is then automatically a braided
 monoidal category via Mathlib's \texttt{Center} construction. The braided
@@ -194,7 +194,7 @@ $\varepsilon$ (fermion) & 1 & $-1$ & 1 \\
 Fusion rules ($\mathbb{Z}/2 \times \mathbb{Z}/2$ group), associativity, and
 commutativity are proved exhaustively. The toric code signature
 $R(e,m) = -1$ (mutual $\pi$-statistics) is verified as
-\texttt{braiding\_em\_is\_minus\_one}. All 52 theorems in
+\texttt{braiding\_em\_is\_minus\_one}. All theorems in
 \texttt{ToricCodeCenter.lean} are proved without sorry.
 
 \subsection{Non-abelian center: $Z(\mathrm{Vec}_{S_3})$}
@@ -224,13 +224,13 @@ $\{(123),\ldots\}$ & $\omega^2$ & $C_3$ & 2 & 4 \\
 The non-abelian fusion rule $A_3 \otimes A_3 = A_1 \oplus A_2 \oplus A_3$
 (dimension check: $4 = 1 + 1 + 2$) is verified. The global dimension
 $D^2 = 36 = |S_3|^2$ matches the Drinfeld double formula.
-All 55 theorems in \texttt{S3CenterAnyons.lean} are proved without sorry.
+All theorems in \texttt{S3CenterAnyons.lean} are proved without sorry.
 
 \subsection{Concrete equivalence: $Z(\mathrm{Vec}_{\mathbb{Z}/2}) \leftrightarrow D(\mathbb{Z}/2)$}
 
 We verify the concrete correspondence between the 4 toric code anyons and the
 4 simple $D(\mathbb{Z}/2)$-modules: the bijection preserves grading, character,
-fusion rules, and braiding phases. All 30 theorems in
+fusion rules, and braiding phases. All theorems in
 \texttt{CenterEquivalenceZ2.lean} are proved by exhaustive case analysis (zero sorry).
 
 \subsection{D(G) as a $k$-algebra}
@@ -241,7 +241,7 @@ the twisted convolution multiplication, unit laws, associativity
 distributivity (\texttt{DrinfeldDoubleRing.lean}). A newtype wrapper \texttt{DG}
 avoids conflict with Pi's pointwise \texttt{Mul} instance. The Hopf algebra
 structure (coproduct, counit, and involutive antipode) is verified in
-\texttt{DrinfeldEquivalence.lean} (9 theorems, zero sorry).
+\texttt{DrinfeldEquivalence.lean}.
 
 \begin{figure}[t]
 \centering

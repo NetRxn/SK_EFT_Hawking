@@ -89,11 +89,8 @@ spectroscopy~\cite{Grisins2016} achieves classical-level signals
 that bypass the quantum noise floor, with quasinormal mode
 resonances~\cite{Burkhard2025} further concentrating the signal.
 
-\item \textbf{Formally verified predictions}: All spectral formulas
-derive from a Lean~4 formalization with 4049+ verified theorems
-(of which the polariton-specific bounds are in \texttt{PolaritonTier1.lean});
-ensuring internal consistency between the EFT framework and
-platform-specific predictions.
+\item \textbf{Formally verified bounds}: The polariton-specific bounds are proved in Lean~4, in
+\texttt{PolaritonTier1.lean}.
 \end{enumerate}
 
 %% ================================================================
@@ -312,10 +309,7 @@ Polariton BEC with reservoir-corrected parameters and stimulated
 Hawking detection via CW pump-probe spectroscopy offers a
 realistic pathway to analog Hawking radiation detection at
 temperatures ${\sim}10^8$ times higher than achieved in atomic BEC.
-All predictions are formally verified (4049+ Lean~4 theorems across
-the project; this paper's polariton bounds live in
-\texttt{PolaritonTier1.lean} and are traceable to specific
-computation modules).
+The polariton bounds are proved in Lean~4, in \texttt{PolaritonTier1.lean}.
 The all-optically tailored horizons at LKB
 Paris~\cite{Falque2025,Giacobino2025} provide a platform for testing
 the modeled signal once the cavity lifetime, transfer and noise have

@@ -52,11 +52,10 @@ discontinuous at $1/2$), fermion-only (bosonic rotor ancillas), finite
 local dimension ($\ell^2(\mathbb{Z})$ proved infinite-dimensional),
 extra-dimensional (4+1D SPT slab), and conditionally, no massless bosons.
 The master synthesis \texttt{tpf\_outside\_gs\_scope\_main} is a
-machine-checked five-part conjunction. The formalization comprises 54
-theorems across three Lean modules (\texttt{LatticeHamiltonian.lean},
-\texttt{GoltermanShamir.lean}, \texttt{TPFEvasion.lean}), with zero
-\texttt{sorry}, verified by \texttt{lake build}. Of these, 14 are proved
-by the Aristotle automated theorem prover across 4 runs. This work
+machine-checked five-part conjunction. The formalization consists of three Lean modules (\texttt{LatticeHamiltonian.lean},
+\texttt{GoltermanShamir.lean}, \texttt{TPFEvasion.lean}), with no
+\texttt{sorry}, verified by \texttt{lake build}. Some of the proofs were found by the Aristotle
+automated theorem prover. This work
 provides machine-checked evidence that the GS no-go and TPF construction
 operate in genuinely different mathematical frameworks. Neither proves
 nor disproves the other. A companion paper~\cite{Paper8} extends this
@@ -195,7 +194,7 @@ theorem tpf_outside_gs_scope_main :
     /\ violation_C1 /\ extra_dim
     /\ nogo_fails_with_violations
 \end{lstlisting}
-Proved in \texttt{TPFEvasion.lean} (12 theorems, zero sorry).
+Proved in \texttt{TPFEvasion.lean}, without \texttt{sorry}.
 
 %═══════════════════════════════════════════════════════════════════
 \section{Lean Infrastructure}
@@ -323,8 +322,8 @@ Layer~1 through gauge Layer~2 to hydrodynamic Layer~3.
 
 We have presented a formal verification in Lean~4 of the Golterman-Shamir
 no-go conditions and the TPF evasion mechanism.
-54 theorems (zero axioms) across three Lean~4 modules, with zero
-\texttt{sorry}, provide machine-checked evidence that the lattice
+The theorems of three Lean~4 modules, which contain no \texttt{sorry} and no project-local
+axiom, provide machine-checked evidence that the lattice
 chirality debate involves frameworks operating in different mathematical
 spaces. The existence of the gapped interface that the TPF construction
 needs is not proved here.

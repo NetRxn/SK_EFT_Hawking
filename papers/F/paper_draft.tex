@@ -60,24 +60,23 @@ propagating across six observables) also drives the SK--EFT analog-Hawking
 content of Bundle~D1 (across BEC, polariton, and graphene Dirac-fluid
 platforms; $93\%$ Lean-theorem reuse), the chirality-wall and
 modular-invariance content of Bundle~D2 (whose generation count is
-tied to D3's flavour count by a fixed ratio; see \S\ref{sec:synthesis-claim}), the emergent-gravity candidates for the dark sector in
+tied to D3's flavour count by a fixed ratio; see \S\ref{sec:synthesis-claim}), and the emergent-gravity candidates for the dark sector in
 Bundle~D5. Bundle~D4 treats the topological foundations of quantum
 computation, which do not depend on this substrate.
 The substrate is one object; its faces are the sibling bundles'
 worth of predictive register. NO-GO results are reported as
 first-class predictive content rather than absences: GW170817 falsifies
-the vestigial-second-sound graviton at $\sim 7\times 10^{14}$; an
-abelian-MTC falsifier closes the Bekenstein--Hawking entropy with the
-Kaul--Majumdar $-3/2 \log A$ correction as a kernel-pure derivation with an
-$O(1/A)$ rate (Wave~7C: faithful $\Gamma$-Catalan log-dimension, saddle a derived
-corollary) rather than by fiat; holographic and entropic dark energy is not preferred to
+the vestigial-second-sound graviton at $\sim 7\times 10^{14}$; the
+Kaul--Majumdar $-3/2 \log A$ correction to the Bekenstein--Hawking entropy is derived with an
+$O(1/A)$ rate for $\mathrm{SU}(2)_k$, which is an input, and a separate condition on the horizon
+excludes every abelian category; holographic and entropic dark energy is not preferred to
 $\Lambda$CDM in any published comparison that we collected, at a strength that
 depends on the horizon and on the supernova sample.
 The cosmological-constant problem is \emph{reproduced} (not solved) at
 $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
 (the rigorous Lean lower bound; heuristically $\sim 10^{122}$). The Lean~4 library behind this survey has no \texttt{sorry} and no project-local axioms.
 A lattice construction of chiral gauge theories rests on a conjecture about a gapped interface
-in 4+1 dimensions. The general principle behind it is stated there and is neither proved nor refuted.
+in 4+1 dimensions. The general principle behind it is stated in that library and is neither proved nor refuted.
 \end{abstract}
 
 \maketitle
@@ -215,8 +214,8 @@ partitions. \S\ref{sec:substrate-register} is the consolidated table.
 Each sibling bundle reports its own thread; this flagship reports the
 substrate as one object. The synthesis claim NEW to F (absent from any
 individual sibling bundle and load-bearing for the architectural
-argument) is that the same ADW substrate drives the
-program's sibling threads. Concretely:
+argument) is that the same ADW substrate underlies the threads of
+D1, D2, D3 and D5. The content of D4 does not depend on it. Concretely:
 
 \begin{itemize}
 \item The single heat-kernel coefficient
@@ -905,7 +904,7 @@ the alternative.
   the Sakharov-identity calibration point (D3 \S 2).
 \item \textbf{Gate E.2 (heat-kernel calibration).} Sakharov
   coefficient verified character-for-character against Vassilevich
-  Eq.~4.37;
+  Eq.~(4.27);
   \texttt{LinearizedEFE.G\_N\_sakharov\_eq\_ratio\_critical\_coupling}
   closes the comparison.
 \item \textbf{Gate E.3 (diffeomorphism invariance through $a_4$).}
@@ -975,10 +974,7 @@ The substrate's Bekenstein--Hawking entropy ships in closed form as
 \end{equation}
 where the $-3/2 \log A$ logarithmic correction is the Kaul--Majumdar
 SU(2)$_k$ Chern--Simons coefficient~\cite{KaulMajumdar2000} and the
-$O(1)$ constant follows from the substrate's MTC and horizon-boundary
-structure (its detailed identification with a specific topological-order
-anomaly-match coefficient is downstream of the substrate's MTC choice
-and is not the load-bearing content of D3 \S 7). In four-dimensional
+$O(1)$ constant depends on the horizon category, which is not known. In four-dimensional
 pure gravity Sen obtains $(212/45-3)\log a$ for the Schwarzschild
 rotation-singlet ensemble and compares it with $-2\log a$ after
 converting the loop-gravity result to the same variable and ensemble
@@ -1091,7 +1087,7 @@ mechanism.
 \section{Topological quantum-computation foundations}
 \label{sec:topological-qc}
 
-Bundle~D4 (\cite{Roehm2026D4}) consolidates the substrate's
+Bundle~D4 (\cite{Roehm2026D4}) consolidates the program's
 topological-quantum-computation infrastructure into a single
 machine-verified account. D4 ships a machine-checked construction
 of the Drinfeld quantum groups $U_q(\mathfrak{sl}_2)$ and
@@ -1100,8 +1096,7 @@ modular-tensor-category (MTC) braided structure with all six
 hexagon equations and ribbon equations, the
 Witten--Reshetikhin--Turaev partition function on
 $S^{2}\times S^{1}$ and surgery formula on three-manifolds, the
-doublon-SWAP gate as a substrate symmetry-protected
-topological quantum gate, two quantities on a horizon category that are named after the
+doublon-SWAP gate with its sign flip, two quantities on a horizon category that are named after the
 distance and the scrambling time of a code~\cite{HaydenPreskill2007}, and a statement about an
 assumed form of the entropy, by which it saturates the Casini--Huerta bound exactly when the
 category is trivial
@@ -1600,9 +1595,7 @@ following locations:
   diffeomorphism invariance at order $a_4$; the obstruction shows up
   exactly at the order at which Stelle higher-curvature
   $(\alpha,\beta,\gamma)$ live (D3 \S 4).
-\item \textbf{Abelian-MTC Bekenstein--Hawking falsifier.} The
-  substrate's MTC-derived $-3/2 \log A$ correction to the
-  Bekenstein--Hawking entropy~\cite{KaulMajumdar2000} needs a
+\item \textbf{Abelian horizon categories.} The horizon boundary condition of D3 needs a
   category with a positive area-law coefficient, which no abelian category has. This does not
   single out $\mathrm{SU}(2)_k$ (\S\ref{sec:emergent-gravity}).
 \item \textbf{Sen's logarithm in pure gravity.} For the Schwarzschild rotation-singlet
