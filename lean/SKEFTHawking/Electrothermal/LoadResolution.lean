@@ -14,6 +14,11 @@ no work directly on the sensor. Referred to input power its density is `L ((1 - 
 * `ETFModel.energy_resolution_floor_with_load`: the bound in terms of the sensor's parameters. This is the
   variance in Irwin and Hilton, *Transition-Edge Sensors* (2005), Eq. (99), for noise factor `ξ = 1`; they
   quote the full width at half maximum.
+* `ETFModel.readout_error_floor`, `decayed_deposit_floor_attained_with_load`: the error floor of a readout
+  with decay, sensor noise and load noise, and its attainment.
+* `ETFModel.InputReferred.energy_resolution_floor`, `ETFModel.InputReferred.readout_error_floor`: the same
+  floors with the noise densities given by the balance equations. `ETFModel.exists_inputReferred` shows that
+  the equations can be satisfied.
 
 The densities of the thermal link, the sensor and the load are added, so the three sources are taken to be
 uncorrelated. The linearized equations with a load voltage are the definition of the model, and
@@ -57,6 +62,18 @@ theorem solvesHarmonicLoadBalance_zero_iff (m : ETFModel) (R_L v δI δT : ℝ) 
     rw [zero_add, mul_zero, sub_zero] at h2
     refine ⟨by exact_mod_cast h1, ?_⟩
     simp only [Complex.ofReal_zero, mul_zero, zero_mul, add_zero]; exact_mod_cast h2
+
+/-- The sensor's Johnson noise referred to input power is not zero for a biased sensor. -/
+theorem johnsonNEP_ne_zero (m : ETFModel) {kB T : ℝ} (hkB : 0 < kB) (hT : 0 < T) (hR : 0 < m.R)
+    (hG : 0 < m.G) (hV : m.V ≠ 0) (hd : m.dRdT ≠ 0) (hL : 1 + m.loopGain ≠ 0) :
+    m.johnsonNEP kB T ≠ 0 := by
+  have hg : m.loopGain ≠ 0 := by unfold loopGain; positivity
+  have h := m.johnsonNEP_sq_eq (kB := kB) (T := T) hR.ne' hG.ne' hL
+    (by unfold johnsonCurrentPSD; positivity)
+  intro h0
+  rw [h0] at h
+  have : 0 < 4 * kB * T * (m.V ^ 2 / m.R) / m.loopGain ^ 2 := by positivity
+  nlinarith
 
 /-- The coefficient `L` of the load's Johnson noise referred to input power, `L ((1 - ℒ)² + (ω τ)²)`. -/
 noncomputable def loadNoiseCoeff (m : ETFModel) (kB T_L R_L : ℝ) : ℝ :=
@@ -217,5 +234,117 @@ theorem ETFModel.readout_error_floor (m : ETFModel) {kB T γ T_L R_L E p : ℝ} 
         ((decayedLaw p (gaussianReal μ₀ v) (gaussianReal (μ₀ + coloredSignal H P) v)).real (Ioi t)ᶜ) :=
   decayed_pulse_decision_floor_with_load hp0 hp1 (m.phononPSDGamma_pos hkB hT hG hγ).le (by positivity)
     (by unfold ETFModel.loadNoiseCoeff; positivity) (div_pos hC hG) hSm hPm hPE hS hH hσ hσV hv
+
+namespace ETFModel
+
+/-- Signal powers `pJ` and `pL` that drive the same current as a unit voltage in the sensor and in the
+load, at every frequency `f > 0` and for the series impedance `z`. -/
+structure InputReferred (m : ETFModel) (z pJ pL : ℝ → ℂ) : Prop where
+  sensor : ∀ f, 0 < f → ∃ δI δT δT', m.SolvesHarmonicBalance (2 * Real.pi * f) (z f) (pJ f) 0 δI δT ∧
+    m.SolvesHarmonicBalance (2 * Real.pi * f) (z f) 0 1 δI δT'
+  load : ∀ f, 0 < f → ∃ δI δT δT', m.SolvesHarmonicBalance (2 * Real.pi * f) (z f) (pL f) 0 δI δT ∧
+    m.SolvesHarmonicLoadBalance (2 * Real.pi * f) (z f) 1 δI δT'
+
+/-- For a resistance in series such powers exist. -/
+theorem exists_inputReferred (m : ETFModel) {R_L : ℝ} (hR : 0 < m.R) (hC : 0 < m.C) (hV : m.V ≠ 0)
+    (hd : m.dRdT ≠ 0) (hRL : 0 ≤ R_L) : ∃ pJ pL : ℝ → ℂ, m.InputReferred (fun _ => R_L) pJ pL := by
+  have hg : ((m.V / m.R * m.dRdT : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast mul_ne_zero (div_ne_zero hV hR.ne') hd
+  -- the determinant of the balance equations has a positive imaginary part
+  have hD : ∀ f : ℝ, 0 < f → ((m.G + Complex.I * (2 * Real.pi * f : ℝ) * m.C -
+      ((m.V / m.R) ^ 2 * m.dRdT : ℝ)) * (m.R + R_L) + 2 * m.V * (m.V / m.R * m.dRdT : ℝ) : ℂ) ≠ 0 := by
+    intro f hf h
+    have h' := congrArg Complex.im h
+    simp only [Complex.add_im, Complex.sub_im, Complex.mul_im, Complex.add_re, Complex.sub_re,
+      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.zero_im,
+      Complex.re_ofNat, Complex.im_ofNat] at h'
+    have : 0 < 2 * Real.pi * f * m.C * (m.R + R_L) := by positivity
+    ring_nf at h' this
+    linarith
+  -- a signal power exists for every current
+  have hsig : ∀ (ω : ℝ) (δI : ℂ), ∃ p δT, m.SolvesHarmonicBalance ω R_L p 0 δI δT := fun ω δI =>
+    ⟨(m.G + Complex.I * ω * m.C) * (-((m.R + R_L) * δI) / (m.V / m.R * m.dRdT : ℝ)) - 2 * m.V * δI -
+      ((m.V / m.R) ^ 2 * m.dRdT : ℝ) * (-((m.R + R_L) * δI) / (m.V / m.R * m.dRdT : ℝ)),
+      -((m.R + R_L) * δI) / (m.V / m.R * m.dRdT : ℝ),
+      by rw [mul_div_cancel₀ _ hg]; ring, by ring⟩
+  -- the response to a voltage `1` in the loop and a heat input `q`
+  have hsol : ∀ f : ℝ, 0 < f → ∀ q : ℂ, ∃ δI δT : ℂ,
+      (m.R + R_L) * δI + (m.V / m.R * m.dRdT : ℝ) * δT = 1 ∧
+      (m.G + Complex.I * (2 * Real.pi * f : ℝ) * m.C) * δT =
+        2 * m.V * δI + ((m.V / m.R) ^ 2 * m.dRdT : ℝ) * δT + q := by
+    intro f hf q
+    have h := hD f hf
+    set K : ℂ := m.G + Complex.I * (2 * Real.pi * f : ℝ) * m.C - ((m.V / m.R) ^ 2 * m.dRdT : ℝ) with hK
+    set g : ℂ := ((m.V / m.R * m.dRdT : ℝ) : ℂ)
+    set D : ℂ := K * (m.R + R_L) + 2 * m.V * g
+    have hKe : (m.G + Complex.I * (2 * Real.pi * f : ℝ) * m.C : ℂ) =
+      K + ((m.V / m.R) ^ 2 * m.dRdT : ℝ) := by rw [hK]; ring
+    refine ⟨(K - g * q) / D, (2 * m.V + (m.R + R_L) * q) / D, ?_, ?_⟩
+    · rw [mul_div_assoc', mul_div_assoc', ← add_div, div_eq_one_iff_eq h]; ring
+    · rw [hKe, add_mul, ← sub_eq_zero]
+      have : (K * (2 * m.V + (m.R + R_L) * q) - 2 * m.V * (K - g * q)) / D = q := by
+        rw [div_eq_iff h]; ring
+      linear_combination this
+  choose! IJ TJ hJ1 hJ2 using fun f (hf : 0 < f) => hsol f hf (-(m.V / m.R : ℝ))
+  choose! IL TL hL1 hL2 using fun f (hf : 0 < f) => hsol f hf 0
+  choose pJ TJ' hpJ using fun f : ℝ => hsig (2 * Real.pi * f) (IJ f)
+  choose pL TL' hpL using fun f : ℝ => hsig (2 * Real.pi * f) (IL f)
+  exact ⟨pJ, pL, ⟨fun f hf => ⟨_, _, _, hpJ f, ⟨hJ1 f hf, by rw [hJ2 f hf]; ring⟩⟩,
+    fun f hf => ⟨_, _, _, hpL f, ⟨hL1 f hf, by rw [hL2 f hf]; ring⟩⟩⟩⟩
+
+/-- The noise densities that follow from the balance equations have the form used in the floors. -/
+theorem InputReferred.density_eq {m : ETFModel} {z pJ pL : ℝ → ℂ} (h : m.InputReferred z pJ pL)
+    {kB T T_L R_L f : ℝ} (hkB : 0 < kB) (hT : 0 < T) (hR : 0 < m.R) (hG : 0 < m.G) (hV : m.V ≠ 0)
+    (hd : m.dRdT ≠ 0) (hL : 1 + m.loopGain ≠ 0) (hf : 0 < f) :
+    4 * kB * T * m.R * ‖pJ f‖ ^ 2 + 4 * kB * T_L * R_L * ‖pL f‖ ^ 2 =
+      m.johnsonNEP kB T ^ 2 * (1 + (2 * Real.pi * f * (m.C / m.G)) ^ 2) +
+      m.loadNoiseCoeff kB T_L R_L * ((1 - m.loopGain) ^ 2 + (2 * Real.pi * f * (m.C / m.G)) ^ 2) := by
+  obtain ⟨_, _, _, h1, h2⟩ := h.sensor f hf
+  obtain ⟨_, _, _, h3, h4⟩ := h.load f hf
+  have a := m.johnson_inputReferred_sq hkB hT hR hG hV hd hL one_ne_zero h1 h2
+  have b := m.load_inputReferred_sq (kB := kB) (T_L := T_L) (R_L := R_L) hR hG hV hd one_ne_zero h3 h4
+  simp only [norm_one, one_pow, div_one] at a b
+  rw [a, b]
+
+/-- **The resolution limit, from the circuit and heat-balance equations.** The noise density is at least
+the thermal-link noise plus the Johnson noise of the sensor and of the load, each referred to input power
+through the balance equations. -/
+theorem InputReferred.energy_resolution_floor {m : ETFModel} {z pJ pL : ℝ → ℂ}
+    (h : m.InputReferred z pJ pL) {kB T γ T_L R_L : ℝ} {S : ℝ → ℝ} {H : ℝ → ℂ}
+    (hkB : 0 < kB) (hT : 0 < T) (hR : 0 < m.R) (hG : 0 < m.G) (hC : 0 < m.C) (hV : m.V ≠ 0)
+    (hd : m.dRdT ≠ 0) (hL : 1 + m.loopGain ≠ 0) (hγ : 0 < γ) (hTL : 0 ≤ T_L) (hRL : 0 ≤ R_L)
+    (hS : ∀ f, 0 < f → m.phononPSDGamma kB T γ + 4 * kB * T * m.R * ‖pJ f‖ ^ 2 +
+      4 * kB * T_L * R_L * ‖pL f‖ ^ 2 ≤ S f)
+    (hHm : Measurable H) (hH : IntegrableOn (fun f => ‖H f‖ ^ 2 * S f) (Ioi 0))
+    (hu : coloredSignal H (fun _ => 1) = 1) :
+    m.C / m.G * √((m.johnsonNEP kB T ^ 2 + m.loadNoiseCoeff kB T_L R_L) * (m.phononPSDGamma kB T γ +
+      m.johnsonNEP kB T ^ 2 + m.loadNoiseCoeff kB T_L R_L * (1 - m.loopGain) ^ 2)) ≤ coloredVariance S H :=
+  m.energy_resolution_floor_with_load hkB hT hG hC hγ (m.johnsonNEP_ne_zero hkB hT hR hG hV hd hL) hTL hRL
+    (fun f hf => by
+      have := h.density_eq (T_L := T_L) (R_L := R_L) hkB hT hR hG hV hd hL hf
+      linarith [hS f hf]) hHm hH hu
+
+/-- **The readout floor, from the circuit and heat-balance equations.** -/
+theorem InputReferred.readout_error_floor {m : ETFModel} {z pJ pL : ℝ → ℂ}
+    (h : m.InputReferred z pJ pL) {kB T γ T_L R_L E p : ℝ} {S : ℝ → ℝ} {H P : ℝ → ℂ}
+    {μ₀ σ t : ℝ} {v : NNReal} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (hkB : 0 < kB) (hT : 0 < T) (hR : 0 < m.R) (hG : 0 < m.G) (hC : 0 < m.C) (hV : m.V ≠ 0)
+    (hd : m.dRdT ≠ 0) (hL : 1 + m.loopGain ≠ 0) (hγ : 0 < γ) (hTL : 0 ≤ T_L) (hRL : 0 ≤ R_L)
+    (hSm : Measurable S) (hPm : Measurable P) (hPE : ∀ f, 0 < f → ‖P f‖ ≤ E)
+    (hS : ∀ f, 0 < f → m.phononPSDGamma kB T γ + 4 * kB * T * m.R * ‖pJ f‖ ^ 2 +
+      4 * kB * T_L * R_L * ‖pL f‖ ^ 2 ≤ S f)
+    (hH : IntegrableOn (fun f => ‖H f‖ ^ 2 * S f) (Ioi 0))
+    (hσ : 0 < σ) (hσV : σ = √(coloredVariance S H)) (hv : (v : ℝ) = σ ^ 2) :
+    p / 2 + (1 - p) * gaussianQ (E / (2 * √(m.C / m.G *
+      √((m.johnsonNEP kB T ^ 2 + m.loadNoiseCoeff kB T_L R_L) * (m.phononPSDGamma kB T γ +
+        m.johnsonNEP kB T ^ 2 + m.loadNoiseCoeff kB T_L R_L * (1 - m.loopGain) ^ 2))))) ≤
+      avgAssignmentError ((gaussianReal μ₀ v).real (Ioi t))
+        ((decayedLaw p (gaussianReal μ₀ v) (gaussianReal (μ₀ + coloredSignal H P) v)).real (Ioi t)ᶜ) :=
+  m.readout_error_floor hp0 hp1 hkB hT hG hC hγ (m.johnsonNEP_ne_zero hkB hT hR hG hV hd hL) hTL hRL hSm hPm
+    hPE (fun f hf => by
+      have := h.density_eq (T_L := T_L) (R_L := R_L) hkB hT hR hG hV hd hL hf
+      linarith [hS f hf]) hH hσ hσV hv
+
+end ETFModel
 
 end SKEFTHawking.Electrothermal

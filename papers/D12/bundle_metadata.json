@@ -123,6 +123,21 @@
       "name": "SKEFTHawking.Detection.poisson_miss_ge",
       "claims": "Sec. on photon counting: every randomized count rule misses with probability at least the correct-rejection probability times exp(-(N_a - N_b)), for N_b at most N_a",
       "declared": "2026-12-28"
+    },
+    {
+      "declared": "2026-12-28",
+      "name": "SKEFTHawking.Electrothermal.ETFModel.InputReferred.energy_resolution_floor",
+      "claims": "The resolution limit with load noise, with the Johnson noise densities given by the circuit and heat-balance equations."
+    },
+    {
+      "declared": "2026-12-28",
+      "name": "SKEFTHawking.Electrothermal.ETFModel.InputReferred.readout_error_floor",
+      "claims": "The readout error floor with decay and load noise, from the circuit and heat-balance equations."
+    },
+    {
+      "declared": "2026-12-28",
+      "name": "SKEFTHawking.Electrothermal.ETFModel.exists_inputReferred",
+      "claims": "For a series resistance the balance equations have solutions at every positive frequency, so the hypothesis of the two floors is not empty."
     }
   ],
   "length_target": {
@@ -131,7 +146,7 @@
     "ceiling": 52,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 16,
+  "compiled_pages": 18,
   "compile_gate_ok": true,
   "critical_open": 0
 }

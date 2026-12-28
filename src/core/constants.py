@@ -1604,7 +1604,7 @@ BIBITEM_TITLE_DRIFT_CEILING = 6
 #: established; back-filling `citation_class` onto the residue to lower it reproduces the very
 #: defect it records.**
 #: 2026-12-28: 74 -> 72, the live count on main.
-CITATION_UNDECLARED_CLASS_CEILING = 72
+CITATION_UNDECLARED_CLASS_CEILING = 71
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)
