@@ -8136,7 +8136,7 @@ def ewbg_viable(z16_anomaly, E, mu_sq, lam, c_T, threshold=None):
 # (Adler RMP 54, 729 (1982) Eq. 3.3).
 #
 # Linearized Einstein tensor in momentum space (de Donder gauge):
-#     G^(1)_μν(k) = -(1/2) k² h̄_μν       where h̄ = h - (1/2) η · trace(h)
+#     G^(1)_μν(k) = (1/2) k² h̄_μν       where h̄ = h - (1/2) η · trace(h)
 # is purely algebraic in k_μ and h_μν — sidesteps the calculus of
 # variations entirely.
 # ════════════════════════════════════════════════════════════════════

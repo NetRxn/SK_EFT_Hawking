@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 02:41
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 03:13
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -426,7 +426,7 @@ Package color Info: Driver file: pdftex.def on input line 149.
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count333
 )
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.aux)
+(./paper_draft.aux)
 \openout1 = `paper_draft.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 22.
@@ -478,9 +478,7 @@ nslations-basic-dictionary')
 Package translations Info: loading dictionary `translations-basic-dictionary' f
 or `english'. on input line 22.
 Package hyperref Info: Link coloring OFF on input line 22.
-
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.out)
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.out)
+ (./paper_draft.out) (./paper_draft.out)
 \@outlinefile=\write4
 \openout4 = `paper_draft.out'.
 
@@ -770,7 +768,7 @@ Underfull \hbox (badness 1122) in paragraph at lines 559--562
  []
 
 No file paper_draft.bbl.
-[5] (/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.aux)
+[5] (./paper_draft.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -779,8 +777,8 @@ Package rerunfilecheck Info: File `paper_draft.out' has not changed.
 (rerunfilecheck)             Checksum: 3FE3D3D6A4738F0F729B92CA87F42B84;2864.
  ) 
 Here is how much of TeX's memory you used:
- 15882 strings out of 467525
- 300777 string characters out of 5418982
+ 15881 strings out of 467525
+ 300202 string characters out of 5418982
  716585 words of memory out of 5000000
  44566 multiletter control sequences out of 15000+600000
  637586 words of font info for 79 fonts, out of 8000000 for 9000
@@ -810,8 +808,7 @@ onts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf-dist/fo
 nts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-dist/font
 s/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2026/texmf-dist/
 fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on /private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_dr
-aft.pdf (5 pages, 468749 bytes).
+Output written on paper_draft.pdf (5 pages, 468757 bytes).
 PDF statistics:
  316 PDF objects out of 1000 (max. 8388607)
  254 compressed objects within 3 object streams

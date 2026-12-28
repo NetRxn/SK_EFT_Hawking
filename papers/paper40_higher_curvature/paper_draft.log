@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  27 APR 2026 20:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 03:13
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -573,31 +573,41 @@ Underfull \hbox (badness 10000) in paragraph at lines 181--190
 e
  []
 
-<figures/fig_higher_curvature_obs_bounds.png, id=99, 2409.0pt x 1606.0pt>
+
+Underfull \hbox (badness 1377) in paragraph at lines 201--203
+ []\OT1/cmr/m/n/10 LIGO/Virgo speed-of-graviton (GW170817 [[]]):
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 205--207
+ []\OT1/cmr/m/n/10 Hulse--Taylor binary-pulsar pe-riod de-cay
+ []
+
+<figures/fig_higher_curvature_obs_bounds.png, id=103, 2409.0pt x 1606.0pt>
 File: figures/fig_higher_curvature_obs_bounds.png Graphic file (type png)
 <use figures/fig_higher_curvature_obs_bounds.png>
 Package pdftex.def Info: figures/fig_higher_curvature_obs_bounds.png  used on i
-nput line 214.
+nput line 219.
 (pdftex.def)             Requested size: 246.0pt x 163.99117pt.
 
-Underfull \hbox (badness 1874) in paragraph at lines 225--225
+Underfull \hbox (badness 1874) in paragraph at lines 230--230
 []\OT1/cmr/m/n/9 FIG. 1. []Higher-curvature pre-dic-tions vs ob-ser-va-tional
  []
 
 
-Underfull \hbox (badness 4391) in paragraph at lines 225--225
+Underfull \hbox (badness 4391) in paragraph at lines 230--230
 \OT1/cmr/m/n/9 be-low. Lean: \OT1/cmtt/m/n/9 higher[]curvature[]below[]pulsar[]
 bound\OT1/cmr/m/n/9 ;
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 225--225
+Underfull \hbox (badness 10000) in paragraph at lines 230--230
 \OT1/cmtt/m/n/9 higher[]curvature[]predictions[]strictly[]positive\OT1/cmr/m/n/
 9 ;
  []
 
 
-Overfull \hbox (21.9223pt too wide) in paragraph at lines 225--225
+Overfull \hbox (21.9223pt too wide) in paragraph at lines 230--230
 \OT1/cmtt/m/n/9 H[]HigherCurvatureWithinObservationalBounds[]pulsar[]witness\OT
 1/cmr/m/n/9 . 
  []
@@ -610,7 +620,7 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.236 \end{verbatim}
+l.241 \end{verbatim}
                     
 You may provide a definition with
 \DeclareUnicodeCharacter 
@@ -623,13 +633,13 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.236 \end{verbatim}
+l.241 \end{verbatim}
                     
 You may provide a definition with
 \DeclareUnicodeCharacter 
 
 
-Overfull \hbox (21.74767pt too wide) in paragraph at lines 236--236
+Overfull \hbox (21.74767pt too wide) in paragraph at lines 241--241
 []  \OT1/cmtt/m/n/10 {N_f : } (hN_pos : 0 < N_f) (hN_max : N_f  100) :[] 
  []
 
@@ -641,7 +651,7 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.236 \end{verbatim}
+l.241 \end{verbatim}
                     
 You may provide a definition with
 \DeclareUnicodeCharacter 
@@ -654,7 +664,7 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.236 \end{verbatim}
+l.241 \end{verbatim}
                     
 You may provide a definition with
 \DeclareUnicodeCharacter 
@@ -662,7 +672,7 @@ You may provide a definition with
 ! Missing $ inserted.
 <inserted text> 
                 $
-l.237 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
+l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
                                                   $ from
 I've inserted a begin-math/end-math symbol since I think
 you left one out. Proceed, with fingers crossed.
@@ -670,7 +680,7 @@ you left one out. Proceed, with fingers crossed.
 ! Extra }, or forgotten $.
 \fbox  ...x {\color@begingroup \kern \fboxsep {#1}
                                                   \kern \fboxsep \color@endg...
-l.237 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
+l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
                                                   $ from
 I've deleted a group-closing symbol because it seems to be
 spurious, as in `$x}$'. But perhaps the } is legitimate and
@@ -681,7 +691,7 @@ deleted material, e.g., by typing `I$}'.
 ! Missing $ inserted.
 <inserted text> 
                 $
-l.237 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
+l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
                                                   $ from
 I've inserted a begin-math/end-math symbol since I think
 you left one out. Proceed, with fingers crossed.
@@ -689,7 +699,7 @@ you left one out. Proceed, with fingers crossed.
 ! Missing } inserted.
 <inserted text> 
                 }
-l.237 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
+l.242 ...bining (i)~the bound $\fbox{1 < (4\pi)^2}
                                                   $ from
 I've inserted something that you may have forgotten.
 (See the <inserted text> above.)
@@ -698,52 +708,67 @@ really didn't forget anything, try typing `2' now; then
 my insertion and my current dilemma will both disappear.
 
 
-Underfull \hbox (badness 4981) in paragraph at lines 237--246
+Underfull \hbox (badness 4981) in paragraph at lines 242--251
 \OT1/cmtt/m/n/10 Real.pi[]gt[]three \OT1/cmr/m/n/10 and \OT1/cmtt/m/n/10 nlinar
 ith \OT1/cmr/m/n/10 (helper lem-mas
  []
 
-
-Underfull \hbox (badness 1354) in paragraph at lines 261--269
-\OT1/cmr/m/n/10 gives $10[]\OML/cmm/m/it/10 =\OT1/cmr/m/n/10 9\OML/cmm/m/it/10 
-:\OT1/cmr/m/n/10 49 \OMS/cmsy/m/n/10 ^^B \OT1/cmr/m/n/10 10[] \OMS/cmsy/m/n/10 
-^^Y \OT1/cmr/m/n/10 10[]$, i.e. the pre-dicted
+(./tables/c_riem_anchor_at_Nf_27.tex) (./tables/c_riem_anchor_at_Nf_27.tex)
+(./tables/c_riem_pulsar_orders_below.tex)
+Underfull \hbox (badness 10000) in paragraph at lines 266--279
+\OT1/cmr/m/n/10 from \OT1/cmtt/m/n/10 papers/paper40[]higher[]curvature/tables.
+py
  []
 
 
-Underfull \hbox (badness 2435) in paragraph at lines 261--269
-\OT1/cmr/m/n/10 cou-pling sits $[]62$ or-ders of mag-ni-tude be-low the
+Underfull \hbox (badness 10000) in paragraph at lines 266--279
+\OT1/cmr/m/n/10 SCALARS spec (re-gen-er-ate via
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 266--279
+\OT1/cmtt/m/n/10 scripts/render[]paper[]tables.py\OT1/cmr/m/n/10 ); the
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 266--279
+\OT1/cmr/m/n/10 boolean-shape and golden-shape tests
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 266--279
+\OT1/cmr/m/n/10 live in \OT1/cmtt/m/n/10 tests/test[]higher[]curvature.py
  []
 
 [2{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 } <./figures/fig_higher_curvature_obs_bounds.png>]
-Underfull \hbox (badness 10000) in paragraph at lines 270--276
+Underfull \hbox (badness 10000) in paragraph at lines 280--286
 []\OT1/cmr/m/n/10 A com-ple-men-tary fal-si-fier
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 270--276
+Underfull \hbox (badness 10000) in paragraph at lines 280--286
 \OT1/cmtt/m/n/10 higher[]curvature[]predictions[]strictly[]positive
  []
 
 
-Underfull \hbox (badness 1147) in paragraph at lines 270--276
+Underfull \hbox (badness 1147) in paragraph at lines 280--286
 \OT1/cmr/m/n/10 en-sures that the bounds are \OT1/cmr/m/it/10 not \OT1/cmr/m/n/
 10 passed by triv-ial
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 277--280
+Underfull \hbox (badness 10000) in paragraph at lines 287--290
 []\OT1/cmr/m/n/10 The Lean Prop pred-i-cate
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 277--280
+Underfull \hbox (badness 10000) in paragraph at lines 287--290
 \OT1/cmtt/m/n/10 H[]HigherCurvatureWithinObservationalBounds B
  []
 
 
-Overfull \hbox (23.79005pt too wide) detected at line 286
+Overfull \hbox (23.79005pt too wide) detected at line 296
   \OMS/cmsy/m/n/10 j\OML/cmm/m/it/10 a[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 R[]\O
 T1/cmr/m/n/10 )\OMS/cmsy/m/n/10 j ^^T \OML/cmm/m/it/10 B;  \OMS/cmsy/m/n/10 j\O
 ML/cmm/m/it/10 a[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 R[]R[]\OT1/cmr/m/n/10 )\OMS
@@ -753,132 +778,126 @@ OT1/cmr/m/n/10 (\OML/cmm/m/it/10 R[]R[]\OT1/cmr/m/n/10 )\OMS/cmsy/m/n/10 j ^^T
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 286--297
+Underfull \hbox (badness 10000) in paragraph at lines 296--307
 \OT1/cmr/m/n/10 Unlike a typ-i-cal tracked-hypothesis Prop,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 286--297
+Underfull \hbox (badness 10000) in paragraph at lines 296--307
 \OT1/cmr/m/n/10 this pred-i-cate is \OT1/cmr/m/it/10 fully dis-charged \OT1/cmr
 /m/n/10 for $\OML/cmm/m/it/10 B \OT1/cmr/m/n/10 =
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 286--297
+Underfull \hbox (badness 10000) in paragraph at lines 296--307
 \OT1/cmr/m/n/10 10[]$ in-side the mod-ule: the Lean the-o-rem
  []
 
 
-Overfull \hbox (48.83739pt too wide) in paragraph at lines 286--297
+Overfull \hbox (48.83739pt too wide) in paragraph at lines 296--307
 \OT1/cmtt/m/n/10 H[]HigherCurvatureWithinObservationalBounds[]pulsar[]witness
  []
 
 
-Overfull \hbox (64.35905pt too wide) in paragraph at lines 301--304
+Overfull \hbox (64.35905pt too wide) in paragraph at lines 311--314
 []\OT1/cmr/m/n/10 The mod-ule \OT1/cmtt/m/n/10 lean/SKEFTHawking/HigherCurvatur
 eStructure.lean
  []
 
 
-Underfull \hbox (badness 3029) in paragraph at lines 305--308
+Underfull \hbox (badness 3029) in paragraph at lines 315--318
  []\OT1/cmtt/m/n/10 gaussBonnet4D\OT1/cmr/m/n/10 , \OT1/cmtt/m/n/10 weylSquared
 4D \OT1/cmr/m/n/10 def-i-ni-tions plus
  []
 
 
-Underfull \hbox (badness 7685) in paragraph at lines 305--308
+Underfull \hbox (badness 7685) in paragraph at lines 315--318
  \OT1/cmr/m/n/10 the conformal-flatness bi-con-di-tional and the
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 311--315
+Underfull \hbox (badness 10000) in paragraph at lines 321--325
  []\OT1/cmr/m/n/10 Density-level def-i-ni-tions \OT1/cmtt/m/n/10 a4[]density\OT
 1/cmr/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 311--315
+Underfull \hbox (badness 10000) in paragraph at lines 321--325
  \OT1/cmtt/m/n/10 a4[]density[]in[]RC2GB[]basis\OT1/cmr/m/n/10 , plus
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 311--315
+Underfull \hbox (badness 10000) in paragraph at lines 321--325
  \OT1/cmr/m/n/10 the sub-stan-tive basis-change iden-tity
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 311--315
+Underfull \hbox (badness 10000) in paragraph at lines 321--325
  \OT1/cmtt/m/n/10 a4[]density[]eq[]a4[]density[]in[]RC2GB[]basis
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 315--317
+Underfull \hbox (badness 10000) in paragraph at lines 325--327
  []\OT1/cmr/m/n/10 Helper bounds \OT1/cmtt/m/n/10 fourPiSq[]gt[]one\OT1/cmr/m/n
 /10 ,
  []
 
 
-Overfull \hbox (29.76993pt too wide) in paragraph at lines 318--323
+Overfull \hbox (29.76993pt too wide) in paragraph at lines 328--333
  []\OT1/cmr/m/n/10 Correctness-push \OT1/cmtt/m/n/10 higher[]curvature[]below[]
 pulsar[]bound\OT1/cmr/m/n/10 ,
  []
 
 
-Overfull \hbox (51.09018pt too wide) in paragraph at lines 318--323
+Overfull \hbox (51.09018pt too wide) in paragraph at lines 328--333
  \OT1/cmr/m/n/10 fal-si-fier \OT1/cmtt/m/n/10 higher[]curvature[]predictions[]s
 trictly[]positive\OT1/cmr/m/n/10 ,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 318--323
+Underfull \hbox (badness 10000) in paragraph at lines 328--333
  \OT1/cmr/m/n/10 plus the tracked-Prop wit-ness
  []
 
 
-Overfull \hbox (73.83739pt too wide) in paragraph at lines 318--323
+Overfull \hbox (73.83739pt too wide) in paragraph at lines 328--333
  \OT1/cmtt/m/n/10 H[]HigherCurvatureWithinObservationalBounds[]pulsar[]witness
  []
 
 
-Underfull \hbox (badness 1087) in paragraph at lines 325--333
+Underfull \hbox (badness 1087) in paragraph at lines 335--343
 []\OT1/cmr/m/n/10 The mod-ule ships zero \OT1/cmtt/m/n/10 sorry \OT1/cmr/m/n/10
  and zero new ax-
  []
 
-
-Underfull \hbox (badness 2261) in paragraph at lines 380--385
+[3]
+Underfull \hbox (badness 1430) in paragraph at lines 390--395
  []\OT1/cmr/m/n/9 X. Cal-met, S. Capozziello and D. Pryer, \OT1/cmr/m/it/9 Grav
 -i-ta-
  []
 
-[3]
+
+Underfull \hbox (badness 3009) in paragraph at lines 417--423
+ []\OT1/cmr/m/n/9 D. J. Kap-ner, E. G. Adel-berger, B. R. Heckel,
+ []
+
 No file paper_draft.bbl.
 [4] (./paper_draft.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
-
-
-LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
-
-
-Package rerunfilecheck Warning: File `paper_draft.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
-
-Package rerunfilecheck Info: Checksums for `paper_draft.out':
-(rerunfilecheck)             Before: A56E84FEBE733907CC4C4BC10110F587;2575
-(rerunfilecheck)             After:  D69ED45B0041992D70E6D9A68D2AC790;2576.
+Package rerunfilecheck Info: File `paper_draft.out' has not changed.
+(rerunfilecheck)             Checksum: D69ED45B0041992D70E6D9A68D2AC790;2576.
  ) 
 Here is how much of TeX's memory you used:
- 12254 strings out of 467525
- 181643 string characters out of 5418982
- 643151 words of memory out of 5000000
- 40993 multiletter control sequences out of 15000+600000
+ 12347 strings out of 467525
+ 183762 string characters out of 5418982
+ 643512 words of memory out of 5000000
+ 41073 multiletter control sequences out of 15000+600000
  635612 words of font info for 71 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,9n,79p,918b,604s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,9n,79p,918b,592s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></
@@ -903,10 +922,10 @@ ist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-dis
 t/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texlive/2026/texmf
 -dist/fonts/type1/public/cm-super/sfbx1000.pfb></usr/local/texlive/2026/texmf-d
 ist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on paper_draft.pdf (4 pages, 454812 bytes).
+Output written on paper_draft.pdf (4 pages, 459500 bytes).
 PDF statistics:
- 231 PDF objects out of 1000 (max. 8388607)
- 172 compressed objects within 2 object streams
- 33 named destinations out of 1000 (max. 500000)
+ 242 PDF objects out of 1000 (max. 8388607)
+ 183 compressed objects within 2 object streams
+ 37 named destinations out of 1000 (max. 500000)
  94 words of extra memory for PDF output out of 10000 (max. 10000000)
 

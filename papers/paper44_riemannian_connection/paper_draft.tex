@@ -20,8 +20,8 @@
 
 \begin{document}
 
-\title{Indefinite-signature metrics and Levi-Civita Christoffel uniqueness:
-  a Lean library closing the curvature gap above the Bonn covariant-derivative API}
+\title{Indefinite-signature metrics, curvature and Levi-Civita uniqueness:
+  a Lean library above Mathlib's covariant-derivative API}
 
 \author{John G. Roehm}
 \affiliation{Independent Researcher; \texttt{NetRxn137@gmail.com}}
@@ -41,13 +41,7 @@ witness and a Riemannian-Lorentzian signature falsifier;
 \texttt{RiemannianConnection.lean} ships the Christoffel-quadratic
 part of the Riemann tensor with an algebraic antisymmetry-in-($\mu,\nu$)
 proof, the Koszul-formula closed form for Levi-Civita Christoffels, and
-a torsion-freeness theorem under metric-partial symmetry (the substantive
-Levi-Civita uniqueness theorem (every torsion-free metric-compatible
-connection equals the Koszul Christoffel) needs the bundle-level
-Koszul-bilinear-form argument over arbitrary smooth vector fields and is
-deferred to the upstream-port wave so it lands as a substantive theorem
-rather than a predicate-level trivial-trans on a $\Gamma = \texttt{christoffelKoszul}$
-def-as-equality);
+a torsion-freeness theorem under metric-partial symmetry;
 \texttt{RiemannCoordinate.lean} ships the full coordinate Riemann tensor
 including the linear-in-$\partial \Gamma$ piece and the algebraic
 first Bianchi identity for the full Riemann under torsion-freeness on
@@ -100,8 +94,7 @@ Mathlib-shaped pull request.
 \section{Introduction}\label{sec:intro}
 
 The 2025 Massot-Rothgang-Macbeth covariant-derivative library landed
-in Mathlib in early 2026 (commit \texttt{\mathlibrev}, files dated
-April 13, 2026), supplying \texttt{IsCovariantDerivativeOn},
+in Mathlib in early 2026 (we use revision \texttt{\mathlibrev}), supplying \texttt{IsCovariantDerivativeOn},
 \texttt{CovariantDerivative}, and the torsion-tensor companion
 \cite{MassotRothgangMacbeth2025}. The HALF-ERC project's published
 scope explicitly excludes Riemann, Ricci, and scalar curvature on a
@@ -138,7 +131,7 @@ derivatives of the metric are passed as explicit input arrays
 $\partial g \in \mathrm{Fin}\,4 \to \mathrm{MetricMatrix}$
 (eventually replaced by the manifold \texttt{mfderiv} in the upstream
 port, but with the algebraic identities the same). At this scope the
-library ships fifty-two theorems and lemmas across seven modules,
+library consists of seven modules with
 zero \texttt{sorry}, zero new project axioms; all load-bearing
 theorems verify against \texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound} only. The post-wave-strengthening cut history
@@ -157,10 +150,9 @@ Section~\ref{sec:levi-civita} proves uniqueness at bundle scope: two
 torsion-free connections that preserve the same non-degenerate symmetric
 form agree on every vector field differentiable at the point, provided the
 form is differentiable there and $\mathrm{char}(\mathbb{K}) \neq 2$.
-The proof routes via the Wald
-\S 3.1 / Kobayashi-Nomizu IV.2.2 Koszul-bilinear-form derivation
-(Section~\ref{sec:levi-civita}.3), the algebraic uniqueness kernel
-(Section~\ref{sec:levi-civita}.1), and a $2$-cancellation step. We
+The proof applies the Koszul identity of Wald \S 3.1 and Kobayashi-Nomizu
+IV.2.2 to both connections, cancels the factor of two and uses
+non-degeneracy. We
 also retain the closed-form Levi-Civita Christoffel via the Koszul
 formula at coordinate scope, with torsion-freeness under
 metric-partial symmetry. On top of the
@@ -315,13 +307,14 @@ and SHIPPED in Wave 8 Sessions 5 + 5b
 algebraic uniqueness kernel + substantive $\texttt{IsLeviCivita}$
 predicate + $\texttt{koszul\_identity\_of\_isLeviCivita}$ Wald \S 3.1
 derivation + $\texttt{leviCivita\_unique\_of\_isLeviCivita}$
-composition theorem under $\mathrm{char}(\mathbb{K}) \neq 2$). At
+uniqueness theorem under $\mathrm{char}(\mathbb{K}) \neq 2$). At
 the algebraic-precedent scope of this section,
 Theorem~\ref{thm:koszul-tf} discharges the load-bearing half (the
 Koszul Christoffel \emph{is} torsion-free under metric-partial
-symmetry); the converse half (every torsion-free metric-compatible
-$\Christoffel$ \emph{is} the Koszul Christoffel) is now formalised at
-the bundle scope in \S\ref{sec:levi-civita}.
+symmetry). \S\ref{sec:levi-civita} proves that two torsion-free connections
+preserving the same form agree on differentiable fields. No theorem here
+links that result to the closed form \texttt{christoffelKoszul}: that every
+torsion-free metric-compatible $\Christoffel$ equals it is not formalized.
 
 \section{Cross-bridge: flat space has zero quadratic curvature}\label{sec:flat}
 
@@ -750,9 +743,9 @@ $\texttt{CovariantDerivative.riemann}$ + tensoriality + specialisation
 to coordinate scope on $\mathrm{EuclideanSpace}\,\mathbb{R}\,(\mathrm{Fin}\,4)$
 delivering Sessions-1+2 identities together with the load-bearing
 $\nabla^{\mu}G_{\mu\nu} = 0$ discharge for \texttt{EinsteinTensor.lean})
-is deferred as a Mathlib-PR-track follow-on; the Session 4b
-Bonn-wrapped Bianchi is already directly applicable from
-$\texttt{IsCovariantDerivativeOn}$ at consumer sites.
+is deferred as a Mathlib-PR-track follow-on. The Session 4b Bianchi
+identity applies to any torsion-free \texttt{IsCovariantDerivativeOn}
+whose six derived fields are differentiable at the point.
 
 \section{Bundle-level cyclic Jacobi and abstract first Bianchi
 (Sessions 4a + 4b)}\label{sec:bundle-bianchi}
@@ -794,10 +787,12 @@ statement is added here.
 \subsection{Abstract bundle first Bianchi (Session 4a)}
 
 For $\mathrm{cov}$ a covariant derivative on the tangent bundle that is
-torsion-free in the sense of Bonn ($\mathrm{cov}\,W\,x\,(V\,x) -
-\mathrm{cov}\,V\,x\,(W\,x) = [V, W]_x$ for all sections $V, W$ at every
-point $x$), and additive in the section argument, the cyclic Bianchi
-sum vanishes:
+torsion-free in Mathlib's sense ($\mathrm{cov}\,W\,x\,(V\,x) -
+\mathrm{cov}\,V\,x\,(W\,x) = [V, W]_x$ for all fields $V, W$
+differentiable at $x$, at every point $x$), and additive on the three pairs
+of fields that occur, the cyclic Bianchi sum vanishes for differentiable
+$X$, $Y$, $Z$ that are $C^2$ at the point, when their brackets are
+differentiable there:
 \begin{equation*}
 \mathtt{bundleRiemannAux}\,\mathrm{cov}\,X\,Y\,Z\,x +
 \mathtt{bundleRiemannAux}\,\mathrm{cov}\,Y\,Z\,X\,x +
@@ -839,10 +834,12 @@ $\texttt{IsCovariantDerivativeOn}$ directly. The
 universally-quantified abstract section-additivity hypothesis is
 replaced by per-pair pointwise differentiability hypotheses on the six
 section pairs $(\mathrm{cov}\,\cdot\,(\cdot))$ that the proof actually
-uses; each is discharged via $\mathrm{hcov.sub}$. This
-gives consumers an interface that depends only on the connection
-being a Bonn covariant derivative plus pointwise smoothness of the
-test sections, with no abstract additivity plumbing at the consumer site.
+uses; each is discharged via $\mathrm{hcov.sub}$. The differentiability of
+the three brackets follows as well, because torsion-freeness writes each
+bracket as a difference of two of the six fields. The remaining hypotheses
+are that the connection is a torsion-free covariant derivative, that $X$,
+$Y$, $Z$ are differentiable and $C^2$ at the point, and that the six fields
+are differentiable there.
 
 \subsection{Strengthening cuts (Session 4a + 4b ruthless audit)}
 
@@ -1172,20 +1169,12 @@ of a pointwise lemma without any internal or external consumer:
     ("arbitrary tangent vector $V \in T_xM$"). Substantive content
     lives in $\texttt{leviCivita\_pointwise\_unique\_of\_koszul}$
     (X-form kernel) and $\texttt{leviCivita\_unique\_of\_isLeviCivita}$
-    (composition theorem, which routes through the X-form). V-form
+    (which uses non-degeneracy directly and does not call the kernel). V-form
     lift had no consumer.
 \end{enumerate}
 
-After the cuts the library ships \textbf{fifty-two theorems and
-lemmas across seven modules} (counted by line-start
-\texttt{theorem~}/\texttt{lemma~} grep), zero \texttt{sorry}, zero new
-project axioms. Supporting structural declarations
-($\texttt{IsLorentzianSignature}$ / $\texttt{IsLorentzianMetric}$ /
-$\texttt{IsContinuousLorentzianFamily}$ / $\texttt{Christoffel}$ /
-$\texttt{IsTorsionFree}$ / $\texttt{IsLeviCivita}$ as
-\texttt{def} / \texttt{structure} declarations) ship alongside the
-named theorems and lemmas but are not counted in the 52. They are
-substrate for the counted results. The pattern
+After the cuts the library has zero \texttt{sorry} and zero new project
+axioms. The pattern
 lesson logged: section-level $\texttt{funext}$/$\texttt{extend}$ lifts
 of pointwise lemmas without an internal/external consumer
 \emph{should not ship in SK-EFT}; defer the section-level companions
@@ -1202,9 +1191,9 @@ $\Riem(X,Y)Z := \nabla_{X}(\nabla_{Y}Z) - \nabla_{Y}(\nabla_{X}Z)
 - \nabla_{[X,Y]}Z$, proves antisymmetry-in-$(X,Y)$ via the
 \texttt{TensorialAt.mkHom\textsubscript{2}} machinery already used in
 \texttt{IsCovariantDerivativeOn.torsion}, then derives Ricci, scalar
-curvature, the algebraic Bianchi identity (under torsion-free
-hypothesis), and the bundle-level Levi-Civita uniqueness via the
-Koszul-bilinear-form argument over smooth vector fields. The
+curvature and the algebraic Bianchi identity under a torsion-free
+hypothesis. Levi-Civita uniqueness is already there for Riemannian metrics;
+the port would extend it to forms that are not positive definite. The
 algebraic-precedent identities formalized here are the substantive
 inputs that survive the bundle-level upgrade.
 
@@ -1255,7 +1244,7 @@ Sessions 5 + 5b (\S\ref{sec:levi-civita}) ship
 ($\texttt{leviCivita\_pointwise\_unique\_of\_koszul}$), the
 $\texttt{IsLeviCivita}$ predicate, the
 $\texttt{koszul\_identity\_of\_isLeviCivita}$ derivation closed via
-$\texttt{linear\_combination}$, and the composition uniqueness
+$\texttt{linear\_combination}$, and the uniqueness
 theorem $\texttt{leviCivita\_unique\_of\_isLeviCivita}$ via
 $2$-cancellation under $\mathrm{char}(\mathbb{K}) \neq 2$.
 
@@ -1302,8 +1291,10 @@ post-wave review.
 \bibitem{MassotRothgangMacbeth2025}
 P.~Massot, M.~Rothgang, H.~Macbeth.
 \newblock Mathlib4 covariant derivatives library.
-\newblock \emph{Mathlib4 commit \mathlibrev}, April 2026.
-\newblock \texttt{Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.\{Basic,Torsion\}}.
+\newblock \emph{Mathlib4 revision \mathlibrev}, 2026.
+\newblock \texttt{Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative}:
+  files \texttt{Basic}, \texttt{Torsion}, \texttt{Metric} and
+  \texttt{LeviCivita}.
 
 \bibitem{Gouezel2025}
 S.~Gou\"ezel.

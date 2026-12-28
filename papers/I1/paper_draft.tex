@@ -2294,11 +2294,12 @@ distribution, the latter shipped alongside as
 \texttt{mlieBracket\_neg\_right\_apply}. On top of it,
 \texttt{bundleRiemannAux\_first\_bianchi\_torsionfree\_apply} proves the
 algebraic first Bianchi identity on the tangent bundle from
-torsion-freeness in the upstream sense plus additivity of the connection
-in its section argument. A second form of the same theorem removes the
-abstract additivity hypothesis by consuming
-\texttt{IsCovariantDerivativeOn} directly, at the cost of six pointwise
-differentiability hypotheses on the section pairs the proof forms. Two
+torsion-freeness in the upstream sense, which concerns differentiable
+fields only, plus additivity of the connection on the three pairs of
+fields that occur and differentiability of the three brackets. A second
+form of the same theorem removes the additivity and bracket hypotheses by
+consuming \texttt{IsCovariantDerivativeOn} directly, at the cost of six
+pointwise differentiability hypotheses on the fields the proof forms. Two
 root-namespace helpers written in upstream style,
 \texttt{IsCovariantDerivativeOn.neg} and
 \texttt{IsCovariantDerivativeOn.sub}, carry that discharge.
@@ -2320,16 +2321,15 @@ From it, \texttt{koszul\_identity\_of\_isLeviCivita} derives
  & + g([X,Y], Z) - g([X,Z], Y) - g([Y,Z], X),
 \label{eq:koszul}
 \end{align}
-whose right-hand side does not mention the connection. The algebraic
-kernel \texttt{leviCivita\_pointwise\_unique\_of\_koszul} converts that
-into pointwise equality of two connections, using non-degeneracy of the
-form at the point to realise an arbitrary
-tangent vector as the value of some section. Their composition,
-\texttt{leviCivita\_unique\_of\_isLeviCivita}, closes the argument under
+whose right-hand side does not mention the connection.
+\texttt{leviCivita\_unique\_of\_isLeviCivita} applies it to two
+connections, extends arbitrary tangent vectors at the point to
+differentiable fields, and concludes from non-degeneracy of the form that
+the connections agree there. It assumes
 $2 \neq 0$ in the base field, which the derivation genuinely needs: the
 factor of two in \eqref{eq:koszul} is what the cancellation removes.
 
-The composed theorem assumes that the form is non-degenerate and
+The theorem assumes that the form is non-degenerate and
 differentiable at the point and that the one field being differentiated
 is differentiable there. It cannot instead assume that every vector field
 is differentiable at the point, because

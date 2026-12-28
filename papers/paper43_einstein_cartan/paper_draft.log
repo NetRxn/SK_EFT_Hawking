@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 02:41
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 03:13
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -406,7 +406,7 @@ Class revtex4-2 Info: multicol was not loaded (OK!) on input line 26.
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count320
 )
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.aux)
+(./paper_draft.aux)
 \openout1 = `paper_draft.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
@@ -452,8 +452,7 @@ e
 ))
 Package hyperref Info: Link coloring OFF on input line 26.
 
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.out)
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.out)
+(./paper_draft.out) (./paper_draft.out)
 \@outlinefile=\write4
 \openout4 = `paper_draft.out'.
 
@@ -679,48 +678,6 @@ Underfull \hbox (badness 2343) in paragraph at lines 275--284
 ]N[]emerg
  []
 
-! Double subscript.
-<argument> ...\TEC (\LambdaUV ,\Nf ,\aEC ,\nspin _
-                                                  {\mathrm {cosmic}}) = 0\ \...
-l.293 \end{align}
-                 
-I treat `x_1_2' essentially like `x_1{}_2'.
-
-! Double subscript.
-<argument> ...TEC |(\LambdaUV ,\Nf ,\aEC ,\nspin _
-                                                  {\mathrm {cosmic}})\ \wedg...
-l.293 \end{align}
-                 
-I treat `x_1_2' essentially like `x_1{}_2'.
-
-! Double subscript.
-<argument> ...TEC |(\LambdaUV ,\Nf ,\aEC ,\nspin _
-                                                  {\mathrm {cosmic}}) < \TKost 
-l.293 \end{align}
-                 
-I treat `x_1_2' essentially like `x_1{}_2'.
-
-! Double subscript.
-<argument> ...\TEC (\LambdaUV ,\Nf ,\aEC ,\nspin _
-                                                  {\mathrm {cosmic}}) = 0\ \...
-l.293 \end{align}
-                 
-I treat `x_1_2' essentially like `x_1{}_2'.
-
-! Double subscript.
-<argument> ...TEC |(\LambdaUV ,\Nf ,\aEC ,\nspin _
-                                                  {\mathrm {cosmic}})\ \wedg...
-l.293 \end{align}
-                 
-I treat `x_1_2' essentially like `x_1{}_2'.
-
-! Double subscript.
-<argument> ...TEC |(\LambdaUV ,\Nf ,\aEC ,\nspin _
-                                                  {\mathrm {cosmic}}) < \TKost 
-l.293 \end{align}
-                 
-I treat `x_1_2' essentially like `x_1{}_2'.
-
 [2{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }]
 Underfull \hbox (badness 3803) in paragraph at lines 293--303
@@ -816,8 +773,7 @@ Underfull \hbox (badness 1270) in paragraph at lines 441--444
  \OT1/cmr/m/n/9 Lean-formalized De-ci-sion Gate on the cosmological-
  []
 
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.bbl) [4]
-(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.aux)
+(./paper_draft.bbl) [4] (./paper_draft.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -826,8 +782,8 @@ Package rerunfilecheck Info: File `paper_draft.out' has not changed.
 (rerunfilecheck)             Checksum: 96B0F96B65ACF096AD6B1DB646E8EA7D;4077.
  ) 
 Here is how much of TeX's memory you used:
- 12450 strings out of 467525
- 185595 string characters out of 5418982
+ 12449 strings out of 467525
+ 184916 string characters out of 5418982
  633892 words of memory out of 5000000
  41165 multiletter control sequences out of 15000+600000
  635441 words of font info for 71 fonts, out of 8000000 for 9000
@@ -853,8 +809,7 @@ xmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/tex
 mf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texmf
 -dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf-
 dist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on /private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_dr
-aft.pdf (4 pages, 450556 bytes).
+Output written on paper_draft.pdf (4 pages, 450578 bytes).
 PDF statistics:
  259 PDF objects out of 1000 (max. 8388607)
  207 compressed objects within 3 object streams

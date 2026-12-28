@@ -415,3 +415,10 @@ AttributionContentSweep I1 visit).
 - The novelty statement now credits the pinned Mathlib with the Koszul formula, Riemannian existence
   and uniqueness, and the Leibniz form of the Jacobi identity.
 - Stage-13 redo required: yes, for these two subsections.
+
+## 2026-12-28: Bianchi and Levi-Civita passages matched to the proofs
+
+- Torsion-freeness in the first Bianchi identity is asked of differentiable fields only, and the
+  bracket hypotheses of the abstract form are named.
+- The uniqueness proof is described as it runs: the Koszul identity for both connections, then
+  non-degeneracy. The separate algebraic kernel is not part of it.
