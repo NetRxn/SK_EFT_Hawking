@@ -211,7 +211,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 |---|---:|
 | `constants.ARISTOTLE_THEOREMS` | 322 |
 | `constants.AXIOM_METADATA` | 10 |
-| `constants.HYPOTHESIS_REGISTRY` | 48 |
+| `constants.HYPOTHESIS_REGISTRY` | 50 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
