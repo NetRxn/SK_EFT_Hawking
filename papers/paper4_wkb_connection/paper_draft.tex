@@ -1,370 +1,160 @@
-\documentclass[aps,prd,twocolumn,superscriptaddress,nofootinbib]{revtex4-2}
+\documentclass[aps,prd,twocolumn,superscriptaddress,nofootinbib,amsmath,amssymb]{revtex4-2}
 
-\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
-\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{xcolor}
+\usepackage{natbib}
 
 \begin{document}
 
-\title{Exact WKB Connection Formula for Dissipative Analog Hawking Radiation:\\
-Modified Unitarity and the Spectral Floor}
+\title{Noise and absorption in the spectrum of a damped sonic horizon}
 
-\author{J.~Roehm}
-\affiliation{Independent Researcher}
+\author{John Roehm}
+\affiliation{Theoretical Physics}
 
 \date{\today}
 
 \begin{abstract}
-We derive the exact WKB connection formula for analog Hawking radiation in
-Bose-Einstein condensates with Schwinger-Keldysh effective field theory (SK-EFT)
-dissipative corrections through third order. The connection formula maps the
-SK-EFT transport coefficients $\{\gamma_1, \gamma_2, \gamma_{2,1}, \gamma_{2,2},
-\gamma_{3,1}, \gamma_{3,2}, \gamma_{3,3}\}$ to modified Bogoliubov coefficients
-via the imaginary shift of the WKB turning point into the complex plane.
-Three non-perturbative effects emerge beyond the perturbative EFT treatment:
-(i) modified unitarity $|\alpha|^2 - |\beta|^2 = 1 - \delta_k$ with decoherence
-parameter $\delta_k = 2\Gamma_H/\kappa$, (ii) a fluctuation-dissipation (FDR)
-noise floor $n_\text{noise} = \delta_k/2$ mandated by the KMS condition, and
-(iii) a constant spectral floor where the noise dominates over Hawking radiation,
-above $6.4\,T_H$ for the potassium platform and above about $11\,T_H$ for the
-other two. We provide platform-specific predictions
-for Steinhauer (${}^{87}$Rb), Heidelberg (${}^{39}$K), and Trento (${}^{23}$Na)
-BEC experiments. All structural results are formally verified in Lean~4
-(29 theorems, zero \texttt{sorry}).
+A sonic horizon in a fluid with damping emits sound that was absorbed and replaced on its way. We ask what this does to the spectrum if the environment is at zero temperature. The commutation relation of the outgoing mode fixes how much noise the environment supplies. This noise is part of the vacuum noise and is not a number of quanta. For the damping rate $\gamma k^2$ we solve the wave equation at finite frequency. The environment supplies the whole outgoing mode for every $\gamma$, and still the spectrum is thermal up to a change of order $\gamma\kappa/c^2$, where $\kappa$ is the surface gravity and $c$ the speed of sound. The emission has no floor at high frequency. A floor appears only if sound is detected where it is still damped, and it is proportional to the damping there. With the dispersion of a Bose--Einstein condensate the absorption on the way to the horizon is finite. We give it in closed form. It exceeds one if $\gamma\kappa/c^2$ is larger than about $(\kappa\xi/c)^2/8$, with the healing length $\xi$.
 \end{abstract}
 
 \maketitle
 
-%═══════════════════════════════════════════════════════
 \section{Introduction}
-%═══════════════════════════════════════════════════════
+\label{sec:intro}
 
-The Schwinger-Keldysh effective field theory (SK-EFT) of dissipative phonon
-dynamics in Bose-Einstein condensates (BECs) provides a systematic framework
-for computing corrections to analog Hawking radiation~\cite{Unruh1981,
-Steinhauer2016, deNova2019}. In companion papers, we established the first-order
-dissipative correction $\delta_\text{diss} = \Gamma_H/\kappa$ and the
-frequency-dependent second-order correction $\delta^{(2)}(\omega)$, which grows as
-$\omega^5$ for Bogoliubov modes, arising from the SK-EFT transport coefficients.
+Sound in a fluid whose flow passes the speed of sound is emitted with a thermal spectrum of the temperature $T_H=\hbar\kappa/(2\pi k_B)$ \cite{Hawking1974,Unruh1981}. Experiments with condensates of rubidium have measured the spectrum \cite{Steinhauer2016,deNova2019}. Sound in a real fluid is damped, and damping comes with noise.
 
-These results were obtained within a perturbative framework where the
-Bogoliubov coefficients receive small corrections to the standard Hawking
-result $n_\omega = 1/(e^{2\pi\omega/\kappa} - 1)$. However, the perturbative
-treatment assumes that the standard unitarity relation
-$|\alpha|^2 - |\beta|^2 = 1$ is preserved. In an open quantum system
-coupled to a microscopic environment through dissipation, this assumption
-fails.
+It is tempting to add this noise to the thermal spectrum. If an environment absorbs the fraction $\delta$ of a mode, it supplies the symmetrized noise $\delta/2$ even at zero temperature. Read as a number of quanta this would be a constant floor, which dominates the exponentially small thermal emission at high frequency. We show that this reading is wrong, and calculate what the damping does instead.
 
-In this paper, we derive the \emph{exact} WKB connection formula that
-incorporates the full non-perturbative structure of the dissipative turning
-point. Three qualitatively new effects emerge:
+Robertson and Parentani solved this problem for an environment that falls freely with the flow \cite{RobertsonParentani2015}. They found a thermal spectrum with small changes and noted that the number of quanta is ambiguous while the wave is still damped. We add three results. The first is a statement on the noise that holds for every linear environment (Sec.~\ref{sec:noise}). The second is the share of the outgoing mode that the environment supplies and the origin of an apparent floor (Sec.~\ref{sec:spectrum}). The third is the absorption in a fluid with dispersion (Sec.~\ref{sec:dispersion}).
 
-\begin{enumerate}
-\item \textbf{Modified unitarity.} The Bogoliubov relation becomes
-$|\alpha|^2 - |\beta|^2 = 1 - \delta_k$, where the decoherence parameter
-$\delta_k = 2\Gamma_H/\kappa$ measures the probability of phonon absorption
-during horizon crossing.
+\section{Noise without quanta}
+\label{sec:noise}
 
-\item \textbf{FDR noise floor.} The fluctuation-dissipation relation (KMS
-condition) mandates a minimum occupation number
-$n_\text{noise} = \delta_k/2 = \Gamma_H/\kappa$ independent of the
-Hawking process.
-
-\item \textbf{Spectral floor.} Above $\omega_\times \approx T_H\ln(1+1/\delta_\text{diss})$,
-the noise floor dominates over the exponentially suppressed Hawking
-radiation, creating a measurable spectral floor.
-\end{enumerate}
-
-%═══════════════════════════════════════════════════════
-\section{Complex Turning Point}
-%═══════════════════════════════════════════════════════
-
-\subsection{Dissipative mode equation}
-
-The linearized phonon equation on a transonic background with SK-EFT
-dissipative corrections takes the WKB form
+In a linear system the outgoing mode of frequency $\omega$ is
 \begin{equation}
-\frac{d^2\phi}{dx^2} + Q(x)\,\phi = 0\,,
+\label{eq:mode}
+b=\sum_iu_ia_i+\sum_jv_jd_j^\dagger ,
 \end{equation}
-where the WKB potential $Q(x)$ has a zero at the sonic horizon $x_H$.
-In the co-moving frame, the local dispersion relation is
+where $a_i$ and $d_j$ are independent modes with $[a_i,a_i^\dagger]=[d_j,d_j^\dagger]=1$. Some of them are incoming sound, the others belong to the environment. The outgoing mode is a boson exactly if
 \begin{equation}
-\Omega^2 = c_s^2 k^2 F(k^2\xi^2) + i\,\Gamma(k,\omega)\,\Omega\,,
+\label{eq:comm}
+\sum_i|u_i|^2-\sum_j|v_j|^2=1 .
 \end{equation}
-where $\Omega = \omega - v(x)k$ is the co-moving frequency,
-$F(x) = 1 + x/4$ is the Bogoliubov dispersion with $\xi = \hbar/(mc_s)$, and the damping rate
-$\Gamma(k,\omega)$ includes all SK-EFT orders:
+The part of this sum that belongs to the environment is its share $\delta$. For one pair of incoming modes with the coefficients $\alpha$ and $\beta$ this gives $|\alpha|^2-|\beta|^2=1-\delta$.
+
+If the modes are uncorrelated and hold $n_i$ and $m_j$ quanta on average, the outgoing mode has
 \begin{equation}
-\Gamma = \gamma_1 k^2 + \gamma_2\frac{\omega^2}{c_s^2}
-+ \gamma_{2,1}k^3 + \gamma_{2,2}\frac{\omega^2 k}{c_s^2}
-+ \gamma_{3,1}k^4 + \cdots\,.
+\label{eq:quanta}
+\langle b^\dagger b\rangle=\sum_i|u_i|^2n_i+\sum_j|v_j|^2(m_j+1)
 \end{equation}
+quanta. If all of them are in the ground state only $\sum_j|v_j|^2$ remains. An environment adds quanta to the emission in two ways: it is not in its ground state, or it couples through $d_j^\dagger$. The second needs a component of negative frequency in the frame of the environment, which is the same mechanism that produces the Hawking radiation.
 
-\subsection{Imaginary shift}
+The symmetrized noise of the outgoing mode is $\langle b^\dagger b\rangle+\frac12$. At zero temperature an environment that couples only through $a_i$ supplies $\delta/2$ of it. The incoming sound supplies $(1-\delta)/2$, plus its own quanta. The environment replaces the vacuum noise that was absorbed, and the total vacuum noise is $\frac12$ for every $\delta$.
 
-Near the horizon, linearizing $v(x) \approx c_s + \kappa x$, the turning
-point where $Q(x) = 0$ shifts from the real axis to
-\begin{equation}
-x_\text{tp} = x_H + i\,\delta x_\text{imag}\,,\qquad
-\delta x_\text{imag} = \frac{c_s\,\Gamma_H}{2\kappa^2}\,,
-\label{eq:turning_point}
-\end{equation}
-where $\Gamma_H = (\gamma_1 + \gamma_2)(\kappa/c_s)^2$ is the first-order
-damping rate at the scale set by the horizon, $k = \kappa/c_s$ and
-$\omega = \kappa$. In this approximation the first-order damping does not
-follow the frequency of the mode, and neither does the shift.
-The higher orders enter through a separate, frequency-dependent term
-$\delta_\text{higher}(\omega)$ in Eq.~\eqref{eq:kappa_eff}. The positivity and monotonicity
-of the shift are formally verified in Lean~4
-(\texttt{turning\_point\_shift\_pos\_iff}: $\delta x > 0 \Leftrightarrow \Gamma_H > 0$).
+\section{Spectrum of the damped horizon}
+\label{sec:spectrum}
 
-\begin{figure}[htb]
+\subsection{Model}
+
+We use units with $c=\kappa=\hbar=k_B=1$. The flow $v(x)<0$ has a horizon at $x=0$, where $v+1=0$. Sound and its environment obey
+\begin{multline}
+\label{eq:wave}
+(\partial_t+\partial_xv)(\partial_t+v\partial_x)\phi-\partial_x^2\phi\\
+=2\,\partial_x\sqrt{\gamma}\,D\sqrt{\gamma}\,\partial_x\phi+\partial_x(\sqrt{\gamma}\,\eta),
+\end{multline}
+with the symmetric derivative $D=\partial_t+v\partial_x+v'/2$ along the flow. In a uniform fluid the amplitude decays at the rate $\gamma k^2$. The noise $\eta$ is that of an Ohmic bath that moves with the flow, with the temperature $T_{\rm env}$. We solve Eq.~\eqref{eq:wave} numerically for the step $v+1=D_s\tanh(x/D_s)$ with $D_s=0.5$, at frequencies $\omega$ from 0.05 to 1.25. The solution gives the amplitude of the outgoing wave for noise at each point. Its Fourier transform along the trajectories of the environment separates positive and negative frequencies, and Eqs.~\eqref{eq:comm} and \eqref{eq:quanta} give the share and the number of quanta. We let $\gamma(x)$ decrease from $\gamma$ to a smaller value $\gamma_d$ between the horizon and the detector at $x=6$.
+
+\subsection{Share of the environment}
+
+The environment supplies the whole outgoing mode. The numerical share differs from 1 by less than $10^{-3}$ for $\gamma=0.0025$, 0.01 and 0.05, which is the error of the grid. The reason is the history of the outgoing wave. Followed back in time it approaches the horizon and its wave number grows as $e^{t}$. The damping $\int\!\gamma k^2dt$ on this path has no bound. All incoming sound is absorbed, however small $\gamma$ is, and the outgoing wave consists of quanta that entered from the environment at large $k$. There is no small parameter $\delta$ that vanishes with $\gamma$.
+
+The spectrum is thermal in spite of this. The environment is in its ground state in the frame of the fluid, and so was the sound that it replaces. The pairs form later, at $k\sim1$. Reference \cite{RobertsonParentani2015} gives the same explanation for the entanglement of the pairs.
+
+\subsection{Number of quanta}
+
+\begin{figure*}[htb]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig22_complex_turning_point.png}
-\caption{Imaginary shift of the WKB turning point $\delta x_\text{imag}$
-vs.\ frequency $\omega/T_H$ for three BEC platforms: Steinhauer ${}^{87}$Rb
-(blue), Heidelberg ${}^{39}$K (berry), Trento ${}^{23}$Na (amber). The
-shift is constant in frequency and set by the damping at the horizon.}
-\label{fig:turning_point}
-\end{figure}
-
-%═══════════════════════════════════════════════════════
-\section{Exact Connection Formula}
-%═══════════════════════════════════════════════════════
-
-\subsection{Stokes geometry}
-
-For a first-order zero of $Q(x)$, three Stokes lines emerge from the
-turning point at $2\pi/3$ angular separation. The Stokes constant
-$T = i$ is invariant under the imaginary shift~\cite{Berry1989, Heading1962}.
-For the linear flow profile $v(x) \approx c_s + \kappa x$ near the horizon,
-the WKB action integral between the turning point pair can be evaluated
-analytically, yielding the effective surface gravity $\kappa_\text{eff}$
-that absorbs both dispersive and dissipative corrections.
-
-\subsection{Modified Bogoliubov coefficients}
-
-The analytic WKB connection for the linear profile gives the
-connection formula
-\begin{equation}
-\left|\frac{\beta}{\alpha}\right|^2 = e^{-2\pi\omega/\kappa_\text{eff}(\omega)}\,,
-\label{eq:connection}
-\end{equation}
-where the effective surface gravity is
-\begin{equation}
-\kappa_\text{eff}(\omega) = \frac{\kappa}{1 + \delta_\text{disp} + \delta_\text{diss}
-+ \delta_\text{higher}(\omega)}\,,
-\label{eq:kappa_eff}
-\end{equation}
-with $\delta_\text{disp} = -(\pi/6)D^2$ (dispersive, Corley-Jacobson),
-$\delta_\text{diss} = \Gamma_H/\kappa$ (dissipative, first order), and
-$\delta_\text{higher}(\omega)$ the second and third orders.
-
-%═══════════════════════════════════════════════════════
-\section{Modified Unitarity and the Spectral Floor}
-%═══════════════════════════════════════════════════════
-
-\subsection{Decoherence parameter}
-
-In the open SK-EFT system, the Bogoliubov relation is modified:
-\begin{equation}
-|\alpha|^2 - |\beta|^2 = 1 - \delta_k\,,
-\label{eq:modified_unitarity}
-\end{equation}
-where the decoherence parameter is
-\begin{equation}
-\delta_k = 2\,\frac{\Gamma_H}{\kappa} = 2\,\delta_\text{diss}\,.
-\label{eq:decoherence}
-\end{equation}
-The factor of 2 arises from the two traversals of the dissipative region
-on the SK contour (retarded and advanced branches). In the perturbative
-regime $\delta_k \ll 1$, the EFT remains valid; $\delta_k \sim 1$
-signals EFT breakdown.
-
-\subsection{FDR noise floor}
-
-The KMS condition mandates that dissipation is accompanied by noise.
-At zero environment temperature, the noise-induced occupation is
-\begin{equation}
-n_\text{noise} = \frac{\delta_k}{2} = \frac{\Gamma_H}{\kappa} = \delta_\text{diss}\,.
-\label{eq:noise_floor}
-\end{equation}
-This is the zero-point contribution from the microscopic environment,
-present even in the absence of Hawking radiation.
-
-\subsection{Total occupation number}
-
-The full phonon occupation number at frequency $\omega$ is
-\begin{equation}
-n(\omega) = \frac{|\beta|^2}{1 - \delta_k} + n_\text{noise}\,,
-\label{eq:total_occupation}
-\end{equation}
-where the first term is the Hawking contribution corrected for
-decoherence and the second is the FDR noise floor. In the limit
-$\delta_k \to 0$, this reduces to the standard Planck result
-$n = |\beta|^2$.
-
-\subsection{Spectral floor}
-
-At high frequencies $\omega \gg T_H$, the Hawking occupation
-$n_\text{Hawking} \sim e^{-\omega/T_H}$ is exponentially suppressed,
-while the noise floor $n_\text{noise} = \delta_\text{diss}$ is constant.
-The two are equal at the crossover frequency
-\begin{equation}
-\omega_\times \approx T_H \ln\!\left(1 + \frac{1}{\delta_\text{diss}}\right)\,,
-\end{equation}
-up to relative corrections of order $\delta_\text{diss}$, because the exact
-relation contains $\kappa_\text{eff}/2\pi$ in place of $T_H$.
-For Heidelberg parameters ($\gamma_\text{dim} = 1.6\times10^{-3}$),
-$\omega_\times \approx 6.4\,T_H$. Above $\omega_\times$, the spectrum
-is dominated by environment noise, not Hawking radiation. Steinhauer
-and Trento have much weaker damping ($\gamma_\text{dim} \sim 10^{-5}$),
-which moves $\omega_\times$ to $10.7\,T_H$ and $11.0\,T_H$. Both lie far below
-the UV cutoff of Table~\ref{tab:platforms}, but the occupation there is only
-about $2\times10^{-5}$.
-
-This spectral floor is a qualitative prediction of the exact WKB
-analysis absent from the perturbative treatment. It represents a
-fundamental noise limit for analog Hawking radiation experiments and
-provides an independent observable beyond the thermal Hawking spectrum.
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig25_hawking_spectrum_exact.png}
-\caption{Full Hawking spectrum with exact WKB corrections for three BEC
-platforms. Each panel shows total occupation $n(\omega)$ (solid), standard
-Planck $n_\text{Planck}$ (dashed), and FDR noise floor $n_\text{noise}$
-(dotted). The vertical line marks the crossover $\omega_\times/T_H$, above which
-$n_\text{noise} > n_\text{Hawking}$.}
+\includegraphics[width=0.95\textwidth]{figures/fig1_damped_spectrum.png}
+\caption{Outgoing sound for the step $v+c=cD_s\tanh(\kappa x/cD_s)$ with $D_s=0.5$ and an environment at zero temperature. (a) Number of quanta for $\gamma\kappa/c^2=0.01$. The dashed lines are for a damping $\gamma_d$ at the detector of 1, 0.3 and 0.1 times $\gamma$. The crosses are the extrapolation to $\gamma_d=0$. (b) Change of the temperature at each frequency, from the extrapolated numbers. The line is Eq.~\eqref{eq:low}.}
 \label{fig:spectrum}
-\end{figure}
+\end{figure*}
 
-%═══════════════════════════════════════════════════════
-\section{Platform Predictions}
-%═══════════════════════════════════════════════════════
+Figure~\ref{fig:spectrum}(a) shows the number of quanta. With $\gamma_d=\gamma$ it levels off at a few times $\gamma$ above $\omega\approx0.5$. This is not emission from the horizon. At fixed $\omega=1$ the excess is proportional to $\gamma_d$, and it grows logarithmically if the grid is refined. The momentum of an oscillator with Ohmic damping has the same logarithm, because damping without a cutoff in time couples it to the bath at all frequencies. Quanta are not well defined for a wave that is still damped.
 
-We evaluate the exact WKB formula for three BEC platforms:
+The extrapolation to $\gamma_d=0$ is free of the logarithm. It lies below the thermal spectrum at every frequency we calculated and falls exponentially. The emission has no floor.
 
-\begin{table}[h]
-\begin{ruledtabular}
-% Autogenerated by scripts/render_paper_tables.py from
-% papers/paper4_wkb_connection/tables.py (natural units, c_s=κ=1).
-\input{tables/table1_platforms.tex}
-\end{ruledtabular}
-\caption{Exact WKB parameters for three BEC platforms. All quantities
-in natural units ($c_s = 1$, $\kappa = 1$). $\omega_\text{max}$ is the
-dispersive UV cutoff.}
-\label{tab:platforms}
-\end{table}
+\subsection{Temperature at finite frequency}
 
-Steinhauer and Trento have negligible dissipative corrections
-($\gamma_\text{dim} \sim 10^{-5}$), making them clean windows onto
-the pure Hawking signal. Heidelberg has the largest damping
-($\gamma_\text{dim} \sim 10^{-3}$), making it the most promising
-platform for detecting the spectral floor. All three platforms have
-$\delta_k \ll 1$, confirming the EFT is perturbatively valid.
+We define $T_{\rm eff}(\omega)$ by $\langle b^\dagger b\rangle=1/(e^{\omega/T_{\rm eff}}-1)$. Figure~\ref{fig:spectrum}(b) shows its change divided by $\gamma\kappa/c^2$. For $\omega\to0$ it approaches the result of Ref.~\cite{PaperI} for this profile,
+\begin{equation}
+\label{eq:low}
+\frac{T_{\rm eff}}{T_H}-1=\frac{\gamma\kappa}{c^2}\left(\frac1{12}-\frac2{3D_s^2}\right).
+\end{equation}
+At higher frequency the spectrum is lower. Part of this is absorption after the emission: a wave with $k=\omega/(1+v)$ loses quanta at the rate $2\gamma k^2$ on its way through the damped region. Damping therefore makes the spectrum steeper than thermal, the opposite of a floor.
 
-The noise floor provides a new experimental observable: at frequencies
-above $\omega_\times$, the occupation number transitions from
-Planckian decay to a constant floor. Detecting
-this transition would constitute direct evidence for the open-system
-character of the analog Hawking effect.
+\section{Absorption with dispersion}
+\label{sec:dispersion}
 
-%═══════════════════════════════════════════════════════
-\section{Formal Verification}
-%═══════════════════════════════════════════════════════
+In a condensate the wave number on the path to the horizon is bounded. The frequency of sound is \cite{Corley1996}
+\begin{equation}
+\label{eq:bogoliubov}
+\omega=vk+ck\sqrt{1+\tfrac14k^2\xi^2},\qquad\xi=\frac\hbar{mc},
+\end{equation}
+and short waves are faster than $c$. The outgoing wave of low frequency comes from the supersonic side, where it has
+\begin{equation}
+\label{eq:ray}
+k^2=\frac{4m^2}{\hbar^2}\,(v^2-c^2),\qquad\frac{dx}{dt}=\frac{v^2-c^2}{|v|} .
+\end{equation}
+The speed of sound and the healing length may depend on $x$. For $\Gamma=\gamma k^2$ the factor $v^2-c^2$ cancels in $2\int\Gamma\,dt$. The incoming sound that enters the supersonic region at $x_0<0$ is absorbed with the exponent
+\begin{equation}
+\label{eq:exponent}
+\Lambda=2\int\!\Gamma\,dt=\frac{8\gamma m^2}{\hbar^2}\int_{x_0}^0|v|\,dx ,
+\end{equation}
+and the environment has the share $\delta=1-e^{-\Lambda}$ at the horizon. Direct integration of the ray confirms Eq.~\eqref{eq:exponent}. The share grows with the length of the supersonic region and is 1 for a long one.
 
-All structural results are formalized in Lean~4 using the Mathlib
-library. The module \texttt{WKBConnection.lean} contains 29 theorems
-with zero \texttt{sorry} gaps:
+Over the distance $c/\kappa$ behind the horizon $|v|\ge c$, and
+\begin{equation}
+\label{eq:threshold}
+\Lambda\gtrsim\frac{8}{D^2}\,\frac{\gamma\kappa}{c^2},\qquad D=\frac{\kappa\xi}{c}.
+\end{equation}
+For the three flows of Ref.~\cite{PaperI} $D$ is between 0.012 and 0.015. The exponent exceeds 1 at $\gamma\kappa/c^2\approx2$ to $3\times10^{-5}$. The damping at the horizon does not measure the absorption. It is smaller than $\Lambda$ by a factor of the order $D^2$.
 
-\begin{itemize}
-\item \texttt{decoherence\_nonneg}: $\delta_k \geq 0$
-\item \texttt{decoherence\_zero\_iff}: $\delta_k = 0 \Leftrightarrow \Gamma_H = 0$
-\item \texttt{unitarity\_deficit\_eq\_decoherence}: $|\alpha|^2 - |\beta|^2 = 1 - \delta_k$
-\item \texttt{standard\_unitarity\_recovered}: $\Gamma_H = 0 \Rightarrow
-  |\alpha|^2 - |\beta|^2 = 1$
-\item \texttt{noise\_floor\_nonneg}: $n_\text{noise} \geq 0$
-\item \texttt{noise\_floor\_eq\_delta\_diss}: $n_\text{noise} = \delta_\text{diss}$
-\item \texttt{occupation\_reduces\_to\_beta\_sq}: $\Gamma_H = 0 \Rightarrow
-  n = |\beta|^2$
-\item \texttt{noise\_dominates\_when\_beta\_small}: spectral floor theorem
-\item \texttt{turning\_point\_shift\_pos\_iff}: $\delta x > 0 \Leftrightarrow
-  \Gamma_H > 0$
-\end{itemize}
+The absorption is harmless if gas and incoming sound are both close to the ground state at the energy of the short waves in the frame of the fluid, $\hbar|v|k=2m|v|\sqrt{v^2-c^2}$. Near the horizon this energy is small and the gas adds quanta. That is the thermal part of the temperature in Ref.~\cite{PaperI}.
 
-Combined with the full project formalization across 170 Lean modules,
-the project contains 4049 theorems with one axiom
-(\texttt{gapped\_interface\_axiom}; since retired into the tracked
-Prop \texttt{TPFConjecture}, 2026-05-19)
-(322 Aristotle-proved across 44 runs, remainder manual), all sorry-free.
+\section{Statements proved in Lean}
+\label{sec:lean}
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig27_exact_vs_perturbative.png}
-\caption{Fractional difference between the exact WKB occupation number
-and the perturbative EFT result, $(n_\text{exact} - n_\text{pert})/n_\text{pert}$,
-vs.\ frequency for three platforms, on a logarithmic axis. The growth at high $\omega$ reflects
-the noise floor and decoherence corrections absent from the perturbative treatment.}
-\label{fig:exact_vs_pert}
-\end{figure}
+The module \texttt{HorizonModeNoise} of the library \texttt{SKEFTHawking} contains Eqs.~\eqref{eq:comm} and \eqref{eq:quanta} in Lean 4 with Mathlib. The modes are operators with the stated commutators, the averages belong to a normalized state, and a model on harmonic oscillators shows that the assumptions can be met. The wave equation, its numerical solution and Eqs.~\eqref{eq:ray}--\eqref{eq:threshold} are not formalized.
 
-%═══════════════════════════════════════════════════════
 \section{Discussion}
-%═══════════════════════════════════════════════════════
 
-The exact WKB connection formula reveals three non-perturbative effects
-that are invisible in the perturbative EFT treatment:
+A measurement at high frequency cannot find a floor from the noise of a cold environment. Quanta above the thermal spectrum have one of three origins: the environment is warm, the detector sits in a region with damping, or the flow is not stationary. The first can be tested with the temperature of the gas.
 
-\textit{Modified unitarity.} The decoherence parameter $\delta_k = 2\delta_\text{diss}$
-is numerically small for all BEC platforms ($3\times10^{-5}$ to $3\times10^{-3}$), but its
-existence is a qualitative statement about the open-system nature of analog
-Hawking radiation. It implies that Hawking pairs are partially decohered by
-the microscopic environment, with entanglement degradation $\sim \delta_k/2$.
-
-\textit{Spectral floor.} The transition from Planckian decay to a constant
-noise floor around $\omega_\times$ is a qualitative
-prediction. While the transition frequency depends on the specific damping
-rate, its existence is universal for any dissipative analog system.
-
-\textit{Consistency.} At leading order, the exact formula reduces to the
-perturbative result: $\kappa_\text{eff} = \kappa/(1 + \delta_\text{diss})$
-and $n \approx 1/(e^{2\pi\omega/\kappa_\text{eff}} - 1)$. The noise floor adds
-$\delta_\text{diss}$ to this occupation. It is small against the thermal term
-at $\omega \lesssim T_H$ and becomes significant at high frequencies or for
-strongly dissipative systems.
-
-%═══════════════════════════════════════════════════════
-\section{Conclusion}
-%═══════════════════════════════════════════════════════
-
-We have derived the exact WKB connection formula for dissipative analog
-Hawking radiation, completing the theoretical chain from SK-EFT transport
-coefficients to observable Hawking spectrum. The modified unitarity relation,
-FDR noise floor, and spectral floor constitute three qualitatively new
-predictions beyond the perturbative EFT. These results, formally verified
-in Lean~4, provide the foundation for quantitative comparison with
-next-generation BEC Hawking radiation experiments.
+The calculation without dispersion is an idealization, since $\sqrt{\gamma}$ sets the shortest length. In a condensate with $\sqrt{\gamma\kappa}/c\ll D^{2/3}$ dispersion acts first. A solution with both is open. So is the damping of the short waves in Eq.~\eqref{eq:exponent}, for which $\gamma k^2$ is an extrapolation from long waves.
 
 \begin{acknowledgments}
-This work was conducted with the assistance of Claude Code (Anthropic).
-All Lean~4 formal proofs were verified against Mathlib.
+Numerical work used Python with NumPy, SciPy and Plotly. We thank the developers of Lean 4 and Mathlib.
 \end{acknowledgments}
 
 \begin{thebibliography}{99}
-\bibitem{Unruh1981} W.~G.~Unruh, Phys.\ Rev.\ Lett.\ \textbf{46}, 1351 (1981).
-\bibitem{Steinhauer2016} J.~Steinhauer, Nat.\ Phys.\ \textbf{12}, 959 (2016).
-\bibitem{deNova2019} J.~R.~M.~de~Nova, K.~Golubkov, V.~I.~Kolobov, and J.~Steinhauer, Nature \textbf{569}, 688 (2019).
-\bibitem{Berry1989} M.~V.~Berry, Proc.\ R.\ Soc.\ A \textbf{422}, 7 (1989).
-\bibitem{Heading1962} J.~Heading, \emph{An Introduction to Phase-Integral Methods} (Wiley, 1962).
-\bibitem{CorleyJacobson1996} S.~Corley and T.~Jacobson, Phys.\ Rev.\ D \textbf{54}, 1568 (1996).
-\bibitem{CoutantParentani2012} A.~Coutant, R.~Parentani, and S.~Finazzi, Phys.\ Rev.\ D \textbf{85}, 024021 (2012).
-\bibitem{BelgiornoCacciatori2024} F.~Belgiorno, S.~L.~Cacciatori, and D.~Trevisan, Universe \textbf{10}, 412 (2024).
-\bibitem{RobertsonParentani2015} S.~Robertson and R.~Parentani, Phys.\ Rev.\ D \textbf{92}, 044043 (2015).
-\bibitem{LombardoTuriaci2012} F.~C.~Lombardo and G.~J.~Turiaci, Phys.\ Rev.\ Lett.\ \textbf{108}, 261301 (2012).
-\bibitem{JanaLoganayagam2020} S.~Jana, R.~Loganayagam, and M.~Rangamani, JHEP \textbf{2020} (2020).
-\bibitem{GiacobinoJacquet2025} A.~Giacobino and M.~J.~Jacquet, arXiv:2512.14194 (2025).
+
+\bibitem{Hawking1974} S.~W.~Hawking, \textit{Nature} \textbf{248}, 30 (1974).
+
+\bibitem{Unruh1981} W.~G.~Unruh, \textit{Phys.\ Rev.\ Lett.} \textbf{46}, 1351 (1981).
+
+\bibitem{Steinhauer2016} J.~Steinhauer, \textit{Nat.\ Phys.} \textbf{12}, 959 (2016).
+
+\bibitem{deNova2019} J.~R.~Mu\~noz de Nova, K.~Golubkov, V.~I.~Kolobov, and J.~Steinhauer, \textit{Nature} \textbf{569}, 688 (2019).
+
+\bibitem{RobertsonParentani2015} S.~Robertson and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{92}, 044043 (2015); arXiv:1506.02287.
+
+\bibitem{PaperI} J.~Roehm, ``Dissipative EFT Corrections to Analog Hawking Radiation in BEC Sonic Black Holes'' (2026), companion paper.
+
+\bibitem{Corley1996} S.~Corley and T.~Jacobson, \textit{Phys.\ Rev.\ D} \textbf{54}, 1568 (1996).
+
 \end{thebibliography}
 
 \end{document}

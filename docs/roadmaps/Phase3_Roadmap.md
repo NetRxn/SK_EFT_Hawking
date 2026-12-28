@@ -19,7 +19,7 @@
 **What Phase 3 aims to do:**
 1. Submit the Phase 1+2 papers
 2. Lock in the non-Abelian gauge erasure as a publishable negative result
-3. Complete the EFT-to-observable chain via exact WKB connection formula
+3. Complete the EFT-to-observable chain: spectrum of a damped horizon at finite frequency
 4. Test the gravity wall via the ADW mean-field gap equation
 5. Extend the EFT to third order + additional Lean enhancements
 
@@ -145,51 +145,22 @@
 
 ## 2. Wave 2 — Complete the EFT Chain (Days 4-8)
 
-### 2D. Full WKB Connection Formula [LLM + SymPy + Lean/Aristotle]
+### 2D. Noise and Absorption at a Damped Horizon
 
-**Goal:** Derive the exact WKB connection formula that maps the SK-EFT damping rate to modified Bogoliubov coefficients. This completes the theoretical chain: EFT parameters → damping rate → complex turning point → Bogoliubov coefficients → observable Hawking spectrum.
+**Goal:** Determine what damping and its noise do to the spectrum of the outgoing sound at finite frequency.
 
-**Prerequisites:** Deep research results from 1R (WKB prompt).
+**Results:**
+1. The outgoing mode b = Σ(uᵢaᵢ + vᵢaᵢ†) is bosonic exactly if Σ(|uᵢ|² − |vᵢ|²) = 1. The part of the environment in this sum is its share δ, and |α|² − |β|² = 1 − δ for the incoming sound.
+2. The number of quanta is Σ(|uᵢ|²nᵢ + |vᵢ|²(nᵢ + 1)). An environment in its ground state that enters through its annihilators adds none. Its vacuum noise δ/2 replaces the vacuum noise that was absorbed.
+3. For Γ = γk² without dispersion δ = 1 for every γ. The spectrum of a cold co-moving environment is thermal up to a change of order γκ/c², with the limit of paper 1 at ω → 0. The emission has no floor.
+4. With Bogoliubov dispersion the absorption exponent on the supersonic side is (8γm²/ħ²)∫|v|dx.
 
-**The calculation:**
+**Do not use** δ_k = 2Γ_H/κ or n_noise = δ_k/2 as a number of quanta. Neither follows from the wave equation (issue 720).
 
-*Step 1 — Dissipative mode equation:*
-Start from the linearized phonon equation on the transonic background with the SK-EFT dissipative terms included. The mode equation in the WKB regime:
-
-d²φ/dx² + [k²(x) + iΓ(k,ω,x)/c_s(x)] φ = 0
-
-where k²(x) has a zero at the horizon (the turning point) and Γ is the damping rate from Phase 2.
-
-*Step 2 — Complex turning point:*
-With dissipation, the real turning point x_h shifts to x_h + iδx_imag where δx_imag = Γ_H/(κ·c_s). Analyze the Stokes line structure around the complex turning point.
-
-*Step 3 — Connection formula:*
-Match WKB solutions across the complex turning point. The standard Hawking result n_k = 1/(e^{2πω/κ} - 1) is modified by the dissipative shift. Derive the exact modification.
-
-*Step 4 — Modified Bogoliubov coefficients:*
-Express |α_k|² and |β_k|² in terms of the EFT parameters. The standard unitarity relation |α|² - |β|² = 1 may be modified by dissipation — determine how.
-
-**Deliverables:**
-- [x] `src/wkb/connection_formula.py` — Complex turning point, Stokes geometry, exact connection formula with dissipation-shifted turning point
-- [x] `src/wkb/bogoliubov.py` — Modified Bogoliubov coefficients with broken unitarity (|α|²-|β|²=1-δ_k), decoherence parameter, FDR noise floor
-- [x] `src/wkb/spectrum.py` — Observable Hawking spectrum with platform-specific predictions (Steinhauer/Heidelberg/Trento), perturbative comparison
-- [x] `lean/SKEFTHawking/WKBConnection.lean` — 17 theorems, zero sorry: modified unitarity, decoherence, noise floor, spectral floor, turning point structure
-- [x] Aristotle submissions (not needed — all proofs done directly in Lean)
-- [x] `papers/paper4_wkb_connection/paper_draft.tex` — PRD format, standalone paper (decision: non-perturbative effects warrant standalone)
-- [x] Numerical comparison: WKB exact vs. EFT perturbative for three BEC platforms (in spectrum.py + notebooks)
-- [x] Tests in `tests/test_wkb_connection.py` — 65 tests across 12 test classes
-- [x] Notebooks: Phase3c_WKBConnection_Technical.ipynb (26 cells) + Phase3c_WKBConnection_Stakeholder.ipynb (17 cells)
-- [x] Updated `src/core/formulas.py` with decoherence_parameter() and fdr_noise_floor() (Lean-referenced)
-
-**Key question answer:** YES — three non-perturbative effects beyond perturbative EFT:
-1. Modified unitarity: |α|²-|β|²=1-δ_k (decoherence parameter δ_k=2Γ_H/κ)
-2. FDR noise floor: n_noise=δ_k/2 (KMS-mandated, independent of Hawking process)
-3. Spectral floor: noise dominates over Hawking radiation at ω≳6T_H for Steinhauer
-→ Decision: standalone Paper 4 (not folded into PRD companion)
-
-**Estimated LOE:** 3-4 days
-**Risk:** Medium. Connection formula literature is mature; dissipative extension is novel. The complex Stokes geometry could produce surprises.
-**Status:** `complete`
+**Where:**
+- `src/wkb/damped_spectrum.py`, `tests/test_damped_spectrum.py`, `fig_damped_spectrum`
+- `papers/paper4_wkb_connection/paper_draft.tex`
+- Lean: `HorizonModeNoise.lean` (issue 720)
 
 ---
 
@@ -272,7 +243,7 @@ Day 1-3 (Wave 1):
   LLM:  Third-order EFT + Lean enhancements (1C + 1E)
 
 Day 4-8 (Wave 2):
-  LLM:  Full WKB connection formula (2D)
+  LLM:  Noise and absorption at a damped horizon (2D)
   (Informed by deep research results from 1R)
 
 Day 6-12 (Wave 3, overlapping with Wave 2 tail):
@@ -288,7 +259,7 @@ Day 6-12 (Wave 3, overlapping with Wave 2 tail):
 | Paper 1 (Phase 1) | PRL | First-order SK-EFT Hawking correction | referenced across modules | 3 |
 | Paper 2 (Phase 2) | PRD | Second-order + CGL + counting formula | referenced across modules | 6 |
 | Paper 3 (1B) | PRL/PRD Rapid | Non-Abelian gauge erasure theorem | 11 + 1 axiom | 2 |
-| Paper 4 (2D) | PRD | Exact WKB connection formula | 17 | 3 |
+| Paper 4 (2D) | PRD | Noise and absorption in the spectrum of a damped sonic horizon | see `HorizonModeNoise` | 1 |
 | Paper 5 (3F) | PRD | ADW gap equation (qualified positive) | 21 | 3 |
 
 **Cumulative Lean theorems:** 130 + 1 axiom (41 Aristotle-proved + 90 manual), zero sorry, 11 modules, 2259 jobs
@@ -301,8 +272,8 @@ Day 6-12 (Wave 3, overlapping with Wave 2 tail):
 |----------|-------|---------|-------------|
 | Wave 1 | Third-order reveals new qualitative physics | Extend to fourth order before Wave 2 | **No** — parity alternation proved for general N, no 4th-order extension needed |
 | Wave 1 | Third-order pattern stabilizes | Proceed to Wave 2 as planned | **Yes** — proceeded to Wave 2 |
-| Wave 2 | WKB reveals non-perturbative effects | Write standalone paper (not fold into PRD) | **Yes** — 3 non-perturbative effects → standalone Paper 4 |
-| Wave 2 | WKB confirms EFT perturbative result | Fold into PRD companion | N/A (opposite outcome) |
+| Wave 2 | The spectrum at finite frequency has results of its own | Write standalone paper (not fold into PRD) | **Yes** — share of the environment, no floor, absorption with dispersion |
+| Wave 2 | It only confirms the perturbative result | Fold into PRD companion | N/A (opposite outcome) |
 | Wave 3 | Gap equation has nontrivial Lorentzian solution | Phase 4: vestigial simulation (G) + experimental outreach | **Yes** — nontrivial solution with Lorentzian signature for G > G_c, but 4 structural obstacles for emergent fermions |
 | Wave 3 | Gap equation fails | Publish negative result; pivot to vestigial gravity (Level 1) | N/A (opposite outcome) |
 | Wave 3 | Gap equation inconclusive (requires beyond mean-field) | Phase 4: Monte Carlo simulation (G) | N/A (mean-field succeeds) |

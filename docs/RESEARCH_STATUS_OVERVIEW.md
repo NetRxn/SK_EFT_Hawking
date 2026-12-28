@@ -30,12 +30,12 @@ Thirteen proof chains address different aspects of this question. Chains 1–6 a
 **Status: UNDER CORRECTION (issue #415). The classification of damping terms is being replaced, see #763.**
 
 **The chain:**
-Dynamical KMS condition for quadratic actions → damping terms at every derivative order → temperature of a damped horizon, for a gas that moves with the condensate (paper 1) and for one with its own velocity (paper 2) → exact WKB connection formula → modified Bogoliubov coefficients → observable Hawking spectrum with noise floor → platform-specific predictions (Steinhauer/Heidelberg/Trento/polariton)
+Dynamical KMS condition for quadratic actions → damping terms at every derivative order → temperature of a damped horizon, for a gas that moves with the condensate (paper 1) and for one with its own velocity (paper 2) → spectrum at finite frequency and the share of the environment in the outgoing mode (paper 4) → platform-specific predictions (Steinhauer/Heidelberg/Trento/polariton)
 
 **What's proved:**
 - The number of damping terms at each derivative order L: none for even L, (L+1)/2 for odd L if gas and condensate move together, L if they do not.
 - The fluctuation-dissipation relation pairs noise with the terms that are odd in frequency.
-- The exact WKB connection formula reveals three non-perturbative effects beyond the perturbative EFT: (1) broken unitarity |alpha|^2 - |beta|^2 < 1 via the decoherence parameter delta_k = 2*Gamma_H/kappa, (2) an FDR-mandated noise floor n_noise = delta_k/2, and (3) a spectral floor where noise dominates Hawking radiation above ~6*T_H.
+- The commutator of the outgoing mode gives |alpha|^2 - |beta|^2 = 1 - delta, with delta the share that the environment supplies. For the damping rate gamma k^2 without dispersion delta = 1 for every gamma, and the emission of a horizon with a cold co-moving environment is thermal up to a change of order gamma kappa/c^2. The vacuum noise delta/2 of the environment is not a number of quanta, and the spectrum has no noise floor.
 - Polariton platforms are ~10^10 x hotter than BEC systems. Tier 1 predictions computed with regime classification by cavity lifetime.
 
 **Phase 5w extension (April 2026): Graphene Dirac fluid.**

@@ -7,9 +7,9 @@
 | Paper | Tables | Autogen | Sources used |
 |---|---|---|---|
 | paper1_first_order | 1 (platform params) | **1/1** | `platform_rows` |
-| paper2_second_order | 2 (platform corrections, hierarchy taxonomy) | **2/2** | `second_order_rows`, `correction_types` |
+| paper2_second_order | 1 (velocity of the gas) | **1/1** | `moving_gas_rows` |
 | paper3_gauge_erasure | 0 | N/A | — |
-| paper4_wkb_connection | 1 (WKB platforms) | **1/1** | `wkb_platform_rows` |
+| paper4_wkb_connection | 0 | N/A | — |
 | paper5_adw_gap | 0 | N/A | — |
 | paper6_vestigial | 0 | N/A | — |
 | paper7_chirality_formal | 1 (verification summary) | **1/1** | `lean_module_summary` |
@@ -25,7 +25,7 @@
 
 ## Summary
 
-- **Papers with every table generated:** 1, 2, 4, 7, 8, 11, 12, 15
+- **Papers with every table generated:** 1, 2, 7, 8, 11, 12, 15
 - **Partly generated:** `experimental_predictions` (the polariton table is still typed)
 - **2 papers permanently paper-authored** (10, 14 — content that doesn't drift)
 

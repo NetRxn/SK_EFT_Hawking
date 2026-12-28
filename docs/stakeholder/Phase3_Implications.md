@@ -69,25 +69,21 @@ The Abelian exception (U(1) survives via the photonization theorem of Grozdanov-
 
 ---
 
-## Wave 2: Exact WKB Connection Formula
+## Wave 2: Noise and Absorption at a Damped Horizon
 
 ### What we found
 
-Phases 1-2 computed corrections perturbatively — small parameter times small parameter. Wave 2 derived the exact, non-perturbative connection formula that maps EFT transport coefficients to observable Hawking spectrum modifications.
+Sound near a horizon in a real fluid is damped, and damping comes with noise. Wave 2 asks what this does to the spectrum.
 
-Three genuinely new effects emerge:
+1. **Vacuum noise is not signal.** An environment that absorbs part of a mode replaces the vacuum noise it took away. At zero temperature this adds no quanta, and the spectrum has no constant floor.
 
-1. **Modified unitarity**: the Bogoliubov transformation that relates "in" and "out" particle states at the horizon is no longer unitary. The probability |alpha|^2 - |beta|^2 = 1 - delta_k, where delta_k measures the probability that a phonon is absorbed by the environment during horizon crossing.
+2. **The environment can supply the whole outgoing wave.** Followed back in time the wave gets shorter and is damped more strongly. Without dispersion all incoming sound is absorbed, however weak the damping is. The spectrum is thermal in spite of this, with a change proportional to the damping.
 
-2. **Noise floor**: the fluctuation-dissipation relation mandates that dissipation produces noise. This creates a minimum occupation number n_noise = delta_k/2 that is completely independent of the Hawking process — it would be there even without a horizon.
-
-3. **Spectral floor**: at high frequencies (omega > ~6 T_H for Steinhauer's setup), the noise floor exceeds the Hawking signal. The exact WKB formula quantifies precisely where this crossover occurs.
+3. **Absorption with dispersion.** In a condensate the shortest wavelength is set by the healing length. The absorbed share is then a number that follows from the length of the supersonic region and the damping. It is much larger than the damping at the horizon suggests.
 
 ### Why it matters
 
-These results produce the most precise spectral predictions ever computed for analog Hawking radiation. They tell experimentalists not just what the temperature is, but what the full spectral shape looks like, where the noise floor obscures the signal, and what detector sensitivity is needed for each frequency range.
-
-The modified unitarity result has conceptual significance beyond analog gravity: it demonstrates how open-system quantum effects (decoherence) modify the fundamental structure of particle creation in curved spacetime.
+Quanta above the thermal spectrum point to a warm environment, to damping at the detector, or to a flow that is not stationary. They cannot be blamed on the vacuum noise of the environment.
 
 ---
 
@@ -135,11 +131,11 @@ The vestigial gravity concept (Volovik 2024) — where the metric exists without
 
 Phase 3's spectral predictions are immediately relevant to three experimental programs:
 
-- **Heidelberg K-39**: Best platform for kappa-scaling test (Feshbach-tunable scattering length). Our predictions provide the exact spectral shape to fit against, including the noise floor threshold.
+- **Heidelberg K-39**: Best platform for kappa-scaling test (Feshbach-tunable scattering length).
 
 - **Trento Na-23 spin-sonic**: Two-component system with a second, slower sound. A slow sound raises the effect of damping and the ratio of healing length to horizon width by the same factor.
 
-- **Paris polariton (Falque et al.)**: Already observed negative-energy modes (PRL 2025). Spontaneous Hawking detection likely 2026-2027. Our noise floor prediction sets the detection threshold.
+- **Paris polariton (Falque et al.)**: Already observed negative-energy modes (PRL 2025). Spontaneous Hawking detection likely 2026-2027. The quanta that the driven bath adds set the detection threshold.
 
 ---
 

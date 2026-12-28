@@ -193,6 +193,7 @@ Nothing else belongs here.
 | `src/wkb/backreaction.py` | Backreaction of Hawking radiation on BEC acoustic black holes. |
 | `src/wkb/bogoliubov.py` | Modified Bogoliubov coefficients for the dissipative Hawking effect. |
 | `src/wkb/connection_formula.py` | WKB connection formula for dissipative analog Hawking radiation. |
+| `src/wkb/damped_spectrum.py` | Spectrum of the outgoing sound of a damped horizon at finite frequency, and the share the environment supplies. |
 | `src/wkb/dissipative_horizon.py` | Hawking temperature of a damped field, for damping that grows with the square of the momentum. |
 | `src/wkb/spectrum.py` | Observable Hawking spectrum with exact WKB corrections. |
 | `scripts/analyze_majorana_results.py` | Analyze Majorana 8×8 production MC results. |

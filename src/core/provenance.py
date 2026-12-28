@@ -3960,19 +3960,16 @@ PAPER_DEPENDENCIES = {
         ],
     },
     'paper4_wkb_connection': {
-        'title': 'Paper 4: Exact WKB Connection (PRD)',
-        'topic': 'Non-perturbative Bogoliubov, decoherence, noise floor',
-        'formulas': [
-            'turning_point_shift', 'decoherence_parameter', 'fdr_noise_floor',
-            'first_order_correction', 'hawking_temperature', 'planck_occupation',
-        ],
-        'lean_modules': ['WKBConnection'],
-        'platforms': ['Steinhauer', 'Heidelberg', 'Trento'],
+        'title': 'Paper 4: Noise and absorption in the spectrum of a damped sonic horizon (PRD)',
+        'topic': 'Quanta and vacuum noise of the outgoing mode, spectrum at finite frequency, absorption with dispersion',
+        'formulas': ['dissipative_temperature_shift'],
+        'lean_modules': ['HorizonModeNoise'],
+        'platforms': [],
         'key_claims': [
-            '|α|²−|β|² = 1−δ_k (modified unitarity)',
-            'Noise floor = δ_diss/(2(1−δ_diss))',
-            'Spectral floor at ω_× = T_H ln(2/δ_diss) (≈2 T_H Heidelberg, ≈12 T_H Steinhauer)',
-            'Acoustic BHs cool toward extremality',
+            '|α|²−|β|² = 1−δ, with δ the share of the environment in the commutator of the outgoing mode',
+            'An environment in its ground state that enters through its annihilators adds no quanta',
+            'For Γ = γk² without dispersion δ = 1 for every γ, and the emission has no floor',
+            'Absorption exponent with dispersion: (8γm²/ħ²) ∫|v| dx on the supersonic side',
         ],
     },
     'paper5_adw_gap': {

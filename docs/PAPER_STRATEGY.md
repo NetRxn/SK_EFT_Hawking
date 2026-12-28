@@ -75,7 +75,7 @@ Target: *Physical Review D* (long article).
 
 Audience: analog-gravity, condensed matter (BEC / polariton / Dirac-fluid graphene), gravitational-wave-adjacent.
 
-Content: damping terms at every derivative order; CGL FDR derivation; temperature of a damped horizon, for a gas that moves with the condensate and for one with its own velocity; exact WKB connection formula with the three non-perturbative effects (broken unitarity, FDR-mandated noise floor, zero-environment-temperature spectral floor n_noise = delta_diss and crossover omega_x = T_eff ln(1+1/delta_diss): Heidelberg projected 39K at 6.44 T_eff, Steinhauer 87Rb at 10.69 T_eff, Trento projected 23Na in one spin state at 11.01 T_eff; T_eff = kappa_eff(omega_x)/(2*pi), distinct from bare T_H = kappa/(2*pi) and from a fit to total occupation); BEC predictions; polariton Tier-1 with stimulated-Hawking amplification; graphene Dirac-fluid 3×3 metric block-diagonalization, 92% Lean theorem reuse, Wiedemann-Franz violation, closed-form noise spectrum from Keldysh FDT + Landauer-Büttiker. Sidebar: how Aristotle's counterexample fixed the FirstOrderKMS axiom.
+Content: damping terms at every derivative order; CGL FDR derivation; temperature of a damped horizon, for a gas that moves with the condensate and for one with its own velocity; spectrum of a damped horizon at finite frequency, the share of the environment in the outgoing mode, and its absorption with dispersion (no noise floor at zero temperature of the environment); BEC predictions; polariton Tier-1 with stimulated-Hawking amplification; graphene Dirac-fluid 3×3 metric block-diagonalization, 92% Lean theorem reuse, Wiedemann-Franz violation, closed-form noise spectrum from Keldysh FDT + Landauer-Büttiker. Sidebar: how Aristotle's counterexample fixed the FirstOrderKMS axiom.
 
 Sources: Papers 1, 2, 4, 12, 16a; Phase 5w + Phase 5d + Phase 5u material.
 
@@ -284,7 +284,7 @@ Length: 2–3 pages.
 
 Audience: the Paris LKB polariton-Hawking experimental team (Falque / Bramati / Giacobino) primarily; broader analog-gravity-experimental community secondarily.
 
-Content: The SK-EFT predicted Hawking spectrum and noise floor `n_noise = δ_k / 2` evaluated at the Paris-LKB device's published parameters. Signal-to-noise estimate for spontaneous detection at their cavity Q. Stimulated-Hawking amplification factor for stimulated-mode runs. The falsifiable frequency window where the SK-EFT noise-floor formula makes the cleanest prediction. A request for current device-parameter values to allow band-tightening.
+Content: The predicted Hawking spectrum evaluated at the Paris-LKB device's published parameters. Signal-to-noise estimate for spontaneous detection at their cavity Q. Stimulated-Hawking amplification factor for stimulated-mode runs. The quanta that the driven bath adds, from its measured occupation. The vacuum noise of the bath adds none. A request for current device-parameter values to allow band-tightening.
 
 Sources: Phase 5u Wave 21 (the new wave appended 2026-04-28); Paper 12 main material.
 

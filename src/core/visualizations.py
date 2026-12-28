@@ -515,6 +515,57 @@ def fig_moving_gas_temperature() -> go.Figure:
     return fig
 
 
+def fig_damped_spectrum() -> go.Figure:
+    """Spectrum of the outgoing sound of a damped horizon for an environment at zero temperature.
+
+    Step ``v + c = c D tanh(y/D)`` with D = 0.5. Left: quanta against frequency for gamma kappa/c^2 = 0.01, with
+    three values of the damping at the detector, the extrapolation to no damping there, and the Planck law.
+    Right: change of the temperature that belongs to the extrapolated occupation at each frequency, divided by
+    gamma kappa/c^2, for two values of gamma. The line is the first-order result for zero frequency.
+    """
+    from src.core.formulas import dissipative_temperature_shift
+    from src.wkb.damped_spectrum import outgoing_wave
+
+    height, omega = 0.5, np.linspace(0.05, 1.25, 25)
+    ratio, shown = 2 * np.pi * omega, slice(None, None, 2)
+    colors = [COLORS["Steinhauer"], COLORS["Heidelberg"], COLORS["Trento"]]
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=("(a)", "(b)"))
+    quanta = {
+        (gamma, end): np.array([outgoing_wave(w, gamma, height=height, detector=end, step=0.001).quanta
+                                for w in omega])
+        for gamma, end in ((0.01, 1.0), (0.01, 0.3), (0.01, 0.1), (0.0025, 0.3), (0.0025, 0.1))
+    }
+    emitted = {g: 1.5 * quanta[g, 0.1] - 0.5 * quanta[g, 0.3] for g in (0.01, 0.0025)}
+    fig.add_trace(go.Scatter(x=omega, y=1 / np.expm1(ratio), mode="lines", name="Planck",
+                             line=dict(color="black", width=2)), row=1, col=1)
+    for end, color, dash in zip((1.0, 0.3, 0.1), colors, ("dash", "dashdot", "dot")):
+        fig.add_trace(go.Scatter(x=omega, y=quanta[0.01, end], mode="lines", name=f"{end:g}",
+                                 line=dict(color=color, width=2.5, dash=dash)), row=1, col=1)
+    fig.add_trace(go.Scatter(x=omega[shown], y=emitted[0.01][shown], mode="markers", name="0",
+                             marker=dict(color="black", size=9, symbol="x-thin", line=dict(width=2))), row=1, col=1)
+    limit = float(dissipative_temperature_shift(1.0, 1.0, 1.0, 0.0, -2 / height**2))
+    fig.add_trace(go.Scatter(x=[0, 1.3], y=[limit, limit], mode="lines", showlegend=False,
+                             line=dict(color="black", width=2)), row=1, col=2)
+    for gamma, color, symbol in ((0.0025, colors[0], "circle"), (0.01, colors[1], "square")):
+        shift = (ratio / np.log1p(1 / emitted[gamma]) - 1) / gamma
+        fig.add_trace(go.Scatter(x=omega[shown], y=shift[shown], mode="markers", showlegend=False,
+                                 marker=dict(color=color, size=8, symbol=symbol)), row=1, col=2)
+        fig.add_annotation(x=1.0 if gamma < 0.005 else 0.98, y=-8.0 if gamma < 0.005 else -5.4,
+                           text=f"\u03b3\u03ba/c\u00b2 = {gamma}", showarrow=False, font=dict(size=13, color=color),
+                           row=1, col=2)
+    axis = {k: v for k, v in LAYOUT_TEMPLATE["xaxis"].items() if not k.startswith("zero")}
+    fig.update_xaxes(**axis, range=[0, 1.3], title_text="\u03c9 / \u03ba")
+    fig.update_yaxes(**axis)
+    fig.update_yaxes(title_text="quanta", type="log", range=[-4, 1], dtick=1, exponentformat="power", row=1, col=1)
+    fig.update_yaxes(title_text="(T<sub>eff</sub>/T<sub>H</sub> - 1) / (\u03b3\u03ba/c\u00b2)", range=[-9, 0],
+                     row=1, col=2)
+    fig.update_layout(font=FONT, plot_bgcolor="white", paper_bgcolor="white", height=380, width=900,
+                      margin=dict(l=70, r=20, t=35, b=60),
+                      legend=dict(title="damping at detector", x=0.02, y=0.03, yanchor="bottom", bgcolor="white",
+                                  font=dict(size=12)))
+    return fig
+
+
 # ============================================================
 # Figure 5: Effective Temperature Decomposition
 # ============================================================
