@@ -81,6 +81,7 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
 - New table: decision energies, load contribution and linear range of the three published sensors. The photon energy is 0.42 to 0.60 of the linear range.
 - Removed from the text: noise-equivalent-power algebra, shot noise, the quantum consistency statements, the numerical ceilings at a given matched budget, and the figure on noise bandwidth and tail bounds.
 - Figures: new `d12_fig5_decay_and_noise`; panel (B) of `d12_fig1_poisson_floor_vs_folklore` uses the factor one half.
+- Independent reading applied: the floors now also start from the circuit and heat-balance equations (`InputReferred.energy_resolution_floor`, `InputReferred.readout_error_floor`, `exists_inputReferred`); the error budget of Walter et al. at 56 ns is stated; the optical example is tied to qubits that emit optical photons, with the number for a 5 GHz qubit; thermal readout of superconducting qubits is cited; the conditions of two stability statements are complete; size, reusable parts and obstacles of the formalization are described.
 - Citations: published title of Walter2017; Lean4 and Mathlib added.
 - Added: the combined floor with load noise (`decayed_pulse_decision_floor_with_load`, `ETFModel.readout_error_floor`) and its attainment for an instantaneous deposit (`decayed_deposit_floor_attained_with_load`).
 

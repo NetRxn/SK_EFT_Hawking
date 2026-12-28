@@ -225,6 +225,21 @@ for _name in OPTICAL_TES_DEVICES:
             'value': lambda n=_name, b=_beta: _ratio(n, b),
         }
 
+# A superconducting-qubit transition for comparison with the optical sensors.
+_MICROWAVE_HZ = 5.0e9
+_H_PLANCK = 6.62607015e-34   # J s, exact in the SI
+_MICROWAVE_MEV = _H_PLANCK * _MICROWAVE_HZ / _E_CHARGE * 1e3
+
+SCALARS['microwave_quantum_uev'] = {
+    'description': 'D12: energy of a 5 GHz photon in micro-electronvolts.',
+    'value': lambda: _fmt(1e3 * _MICROWAVE_MEV, 1),
+}
+SCALARS['microwave_error'] = {
+    'description': 'D12: floor Q(E/(2 sigma_E)) of sensor MC for a 5 GHz photon, at xi = 1.',
+    'value': lambda: _fmt(gaussian_q(
+        _MICROWAVE_MEV / (2.0 * _sigma_mev(OPTICAL_TES_DEVICES['TES_MC'], 1.0))), 3),
+}
+
 _MODULES = [
     (('Detection.TwoStepReadout',),
      'Decay before detection; pulse decision floor; combined theorem; closed form of the resolution limit'),
@@ -242,7 +257,12 @@ _MODULES = [
     (('Electrothermal.BolometricFloors', 'Electrothermal.GeneralLinkFloors'),
      'White-noise floors with link, sensor and load noise'),
     (('Detection.PoissonDiscrimination', 'Detection.PoissonFalseAlarm'), 'Photon counting'),
+    (('QuantumNetwork.ReadoutRelaxationBound',), 'Definition of the average assignment error'),
+    (('Detection.NEPAlgebra',), 'Predicate for adding variances'),
 ]
+
+_CHAIN = ('Detection.TwoStepReadout', 'Detection.ColoredMatchedFilter',
+          'Electrothermal.EnergyResolution', 'Electrothermal.LoadResolution')
 
 
 def _module_rows() -> list[dict[str, str]]:
@@ -255,6 +275,20 @@ def _module_rows() -> list[dict[str, str]]:
     return [{'module': ', '.join(rf'\thm{{{n}}}' for n in names), 'content': text}
             for names, text in _MODULES]
 
+
+def _lines(names) -> str:
+    root = Path(__file__).resolve().parents[2] / 'lean' / 'SKEFTHawking'
+    return f"{sum(len((root / (n.replace('.', '/') + '.lean')).read_text().splitlines()) for n in names)}%"
+
+
+SCALARS['module_lines'] = {
+    'description': 'D12: lines of Lean in the modules of the module table.',
+    'value': lambda: _lines([n for names, _ in _MODULES for n in names]),
+}
+SCALARS['chain_lines'] = {
+    'description': 'D12: lines of Lean in the four modules of the frequency-domain chain.',
+    'value': lambda: _lines(_CHAIN),
+}
 
 TABLES = {
     'modules': {
