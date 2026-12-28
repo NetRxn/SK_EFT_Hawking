@@ -5,7 +5,7 @@ import Mathlib
 /-!
 # Horizon boundary condition — Witt-invariant strengthening (Phase 6a Wave 8B)
 
-Wave 8 gave `H_HorizonBoundaryCondition.anomalyMatch := chiralAnomalyVanishesMod8 c₋`
+`HorizonModularData.anomalyMatch` is `chiralAnomalyVanishesMod8 c₋`
 (`8 ∣ c₋`, the vanishing of the *perturbative* gravitational anomaly mod 8). For the ADW horizon
 (`c₋ = 8 N_f`, Wave 8 `adw_chiral_charge_vanishes_mod8`) that condition is **trivially satisfied
 for every `N_f`** (`8 ∣ 8 N_f` always) — see `horizon_wave8_anomalyMatch_always`. So as a constraint
