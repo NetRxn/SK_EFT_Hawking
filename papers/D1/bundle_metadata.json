@@ -147,46 +147,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.DiracFluidMetric.diracFluidMetric_y_offdiag_zero",
-      "claims": "§7.1 — the 2+1D metric BLOCK-DIAGONALISES: the y off-diagonal vanishes, so the (t,x) sector reproduces the 1+1D structure exactly. This is what makes the reuse claim possible",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.DiracFluidMetric.diracFluidMetric_gyy",
-      "claims": "§7.1 — the decoupled y-sector component",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.QuasiOneDReduction.quasi1D_validity_bound",
-      "claims": "§7.1 — the algebraic-envelope bound on the off-diagonal corrections (<= 1.8% at the Dean device parameters)",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.DiracFluidWKB.soundSpeed_lt_vF",
-      "claims": "For GrapheneWKBParams with vF>0, the defined conformal sound speed soundSpeed=vF/sqrt(2) is less than vF. This is a constant-speed algebraic inequality; it does not establish the high-momentum collective dispersion, horizon robustness or removal of a trans-Planckian problem.",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.DiracFluidWKB.dean_lowest_channel_above_four_omega_H",
-      "claims": "§7.3 — the cleanest detection band sits below the first transverse-mode resonance, so the quasi-1D reduction is preserved where it is used",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.GrapheneNoiseFormula.fdt_consistency",
-      "claims": "Definitional unit-greybody identity: for real hbar_omega, sigma_Q and n_H, hawkingNoisePSD hbar_omega sigma_Q 1 n_H=2*hbar_omega*sigma_Q*n_H. The source proof unfolds the PSD and uses ring. This theorem evaluates one adopted algebraic formula; it does not compare two independently constructed physical derivations.",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.GrapheneNoiseFormula.snr_independent_of_sigma_Q",
-      "claims": "Within the defined Hawking and Johnson-Nyquist PSDs, for sigma_Q1!=0, sigma_Q2!=0 and kB_T!=0, snrPerBin has the same value at the two conductances when all remaining arguments are fixed. This is cancellation of their shared factor; no Lorenz number, thermal conductivity or Wiedemann-Franz comparison occurs in the theorem.",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.GrapheneSingleModeNoise.thermalPSD_eq_planck",
-      "claims": "Canonical oscillator mean energy gives the symmetrized, two-sided equilibrium spectrum.",
-      "declared": "2026-12-10"
-    },
-    {
       "name": "SKEFTHawking.GrapheneSingleModeNoise.transmitted_excess",
       "claims": "A two-mode vacuum input with thermal mixing and a calibrated vacuum loss port gives the D1 excess in one mode.",
       "declared": "2026-12-10"
@@ -197,9 +157,76 @@
       "declared": "2026-12-10"
     },
     {
+      "name": "SKEFTHawking.RelativisticAcousticMetric.null_iff",
+      "claims": "Sound rays of the metric g + (1 - c^2) u u have the velocities (v + c)/(1 + vc) and (v - c)/(1 - vc).",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.RelativisticAcousticMetric.metric_tt_eq_zero_iff",
+      "claims": "The horizon of the relativistic metric lies at v^2 = c^2.",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.RelativisticAcousticMetric.hasDerivAt_ray",
+      "claims": "At the horizon the velocity of the slow ray has the gradient (v' - c')/(1 - c^2).",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.HotDampedHorizon.Damping.outgoing_tendsto_cold",
+      "claims": "Given the integral for the outgoing temperature, a fluid temperature going to zero gives the Hawking temperature.",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.HotDampedHorizon.quadratic_bounds",
+      "claims": "Given the integral, for damping proportional to k^2 the outgoing temperature lies between the larger of T_H and T_f and their sum.",
+      "declared": "2026-12-28"
+    }
+  ],
+  "apex_theorems_withdrawn": [
+    {
+      "name": "SKEFTHawking.DiracFluidMetric.diracFluidMetric_y_offdiag_zero",
+      "withdrawn": "2026-12-28",
+      "reason": "The matrix is the metric of a nonrelativistic fluid, so the statement does not describe a neutral Dirac fluid. RelativisticAcousticMetric replaces it."
+    },
+    {
+      "name": "SKEFTHawking.DiracFluidMetric.diracFluidMetric_gyy",
+      "withdrawn": "2026-12-28",
+      "reason": "The matrix is the metric of a nonrelativistic fluid, so the statement does not describe a neutral Dirac fluid. RelativisticAcousticMetric replaces it."
+    },
+    {
+      "name": "SKEFTHawking.QuasiOneDReduction.quasi1D_validity_bound",
+      "withdrawn": "2026-12-28",
+      "reason": "The section states the scale pi c_s/W of the transverse waves and no numerical bound."
+    },
+    {
+      "name": "SKEFTHawking.DiracFluidWKB.soundSpeed_lt_vF",
+      "withdrawn": "2026-12-28",
+      "reason": "The section no longer uses the statement."
+    },
+    {
+      "name": "SKEFTHawking.DiracFluidWKB.dean_lowest_channel_above_four_omega_H",
+      "withdrawn": "2026-12-28",
+      "reason": "The section no longer predicts a detection band."
+    },
+    {
+      "name": "SKEFTHawking.GrapheneNoiseFormula.fdt_consistency",
+      "withdrawn": "2026-12-28",
+      "reason": "The noise prediction it supported assumed outgoing sound at the Hawking temperature. The noise of the hot fluid exceeds that."
+    },
+    {
+      "name": "SKEFTHawking.GrapheneNoiseFormula.snr_independent_of_sigma_Q",
+      "withdrawn": "2026-12-28",
+      "reason": "The noise prediction it supported assumed outgoing sound at the Hawking temperature. The noise of the hot fluid exceeds that."
+    },
+    {
       "name": "SKEFTHawking.GrapheneNoiseFormula.snr_sigma_Q_cancels",
-      "claims": "With both signal and Johnson background expressed one-sided, their ratio is E Γ n/(kBT) for nonzero conductance and bath energy.",
-      "declared": "2026-12-10"
+      "withdrawn": "2026-12-28",
+      "reason": "The noise prediction it supported assumed outgoing sound at the Hawking temperature. The noise of the hot fluid exceeds that."
+    },
+    {
+      "name": "SKEFTHawking.GrapheneSingleModeNoise.thermalPSD_eq_planck",
+      "withdrawn": "2026-12-28",
+      "reason": "The section no longer uses the statement."
     }
   ],
   "tier": 1,
@@ -235,7 +262,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 21,
+  "compiled_pages": 19,
   "compile_gate_ok": true,
   "critical_open": 1
 }

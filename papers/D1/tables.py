@@ -1,14 +1,10 @@
 """Canonical table specifications for D1."""
 
-from math import pi, sqrt
-
 from scripts.paper_tables import Col, Span
 from scripts.paper_tables.sources import polariton_horizon_params
 
 from scripts.gen_d1_hierarchy_table import compute_bec_hierarchy, fmt_sci_latex
-from src.core.constants import GRAPHENE_PLATFORMS
-from src.core.formulas import graphene_channel_cutoff_energy, quasi1d_correction_bound
-from src.graphene.wkb_spectrum import compute_graphene_spectrum
+from papers.E2.tables import TABLES as NOZZLE
 
 
 _BEC_LABELS = {
@@ -33,45 +29,6 @@ def _hierarchy_rows() -> list[dict[str, str]]:
     rows.extend(_NON_BEC_ROWS)
     return rows
 
-def _dean_nozzle_rows() -> list[dict[str, str]]:
-    name = "Dean_bilayer_nozzle"
-    platform = GRAPHENE_PLATFORMS[name]
-    spectrum = compute_graphene_spectrum(name)
-    sound_speed = platform["c_s"]
-    width_nm = platform["channel_width_nm"]
-    throat_nm = platform["nozzle_throat_nm"]
-    mean_free_path_nm = platform["l_ee_nm"]
-    width, throat, mean_free_path = (x * 1e-9 for x in (width_nm, throat_nm, mean_free_path_nm))
-    cutoff = graphene_channel_cutoff_energy(0, width, sound_speed)
-    envelope_args = (spectrum.omega_H, cutoff, throat, width)
-    total = quasi1d_correction_bound(*envelope_args, mean_free_path)
-    transverse = quasi1d_correction_bound(*envelope_args, 0)
-    rows = (
-        (r"$c_s$ (adopted sound speed)", fmt_sci_latex(sound_speed) + r" m/s"),
-        (r"$\sqrt{2}\,c_s$ (kinematic comparison)", fmt_sci_latex(sqrt(2) * sound_speed) + r" m/s"),
-        (r"Velocity input for $\ell_{ee}$", fmt_sci_latex(platform["v_F"]) + " m/s"),
-        (r"$L$ (throat length)", f"{throat_nm:g} nm"),
-        (r"$W$ (channel width)", f"{width_nm:g} nm"),
-        (r"$T_e$ (adopted electron temperature)", f"{spectrum.T_ambient_K:g} K"),
-        (r"$\ell_{ee}$ (adopted spectral-model scale)", f"{mean_free_path_nm:.1f} nm"),
-        (r"$\kappa$ (estimated gradient)", fmt_sci_latex(spectrum.kappa) + r" s$^{-1}$"),
-        (r"$D$ (adiabaticity parameter)", f"{spectrum.D:.3f}"),
-        (r"$T_H$ (leading temperature)", f"{spectrum.T_H_K:.2f} K"),
-        (r"$\omega_H$ (angular frequency)", fmt_sci_latex(spectrum.omega_H) + r" s$^{-1}$"),
-        (r"$f_H$ (ordinary frequency)", f"{spectrum.omega_H / (2 * pi * 1e9):.1f} GHz"),
-        (r"$\omega_\perp(0)$ (first angular cutoff)", fmt_sci_latex(cutoff) + r" s$^{-1}$"),
-        (r"Surface-gravity envelope at $\omega_H$", fmt_sci_latex(total - transverse)),
-        (r"Evanescent envelope at $\omega_H$", fmt_sci_latex(transverse)),
-        (r"Sum at $\omega_H$", f"{100 * total:.2f}" + r"\%"),
-        (r"Sum at $\omega_H$ with doubled $\ell_{ee}$",
-         f"{100 * quasi1d_correction_bound(*envelope_args, 2 * mean_free_path):.2f}" + r"\%"),
-        (r"$S_{\rm JN}$ (one-sided thermal reference)", fmt_sci_latex(spectrum.S_thermal[0]) + r" A$^2$/Hz"),
-        (r"Peak sampled excess (one-sided)", fmt_sci_latex(max(spectrum.S_hawking)) + r" A$^2$/Hz"),
-        (r"Peak sampled excess / thermal", fmt_sci_latex(spectrum.peak_snr)),
-    )
-    return [dict(quantity=label, value=value) for label, value in rows]
-
-
 _NON_BEC_ROWS = [
     {
         "platform": 'LKB polariton (smooth, $D=0.59$)',
@@ -86,13 +43,6 @@ _NON_BEC_ROWS = [
         "dispersion": r"$-46\%$",
         "dissipation": r"$110\%$",
         "dominance": r"\emph{neither}",
-    },
-    {
-        "platform": 'graphene (Dean, $D=0.23$)',
-        "temperature": r"$\sim 2.4$\,K",
-        "dispersion": r"$-2.8\%$",
-        "dissipation": r"$+6.5\%$",
-        "dominance": r"\textbf{diss}",
     },
 ]
 
@@ -127,18 +77,10 @@ _STATUS_ROWS = (
     (r"\texttt{occupation\_reduces\_to\_beta\_sq}", r"\ref{sec:wkb-crossover}", 'definitional'),
     (r"\texttt{total\_occupation\_nonneg}", r"\ref{sec:wkb-crossover}", 'derived'),
     (r"\texttt{noise\_dominates\_when\_beta\_small}", r"\ref{sec:wkb-crossover}", 'definitional'),
-    (r"\texttt{diracFluidMetric\_gtt\_vanishes}", r"\ref{sec:gr-metric}", 'derived'),
-    (r"\texttt{diracFluidMetric\_y\_offdiag\_zero}", r"\ref{sec:gr-metric}", 'definitional'),
-    (r"\texttt{diracFluidMetric\_txBlock\_lorentzian\_at\_horizon}", r"\ref{sec:gr-metric}", 'derived'),
-    (r"\texttt{quasi1D\_validity\_bound}", r"\ref{sec:gr-metric}", 'conditional'),
-    (r"\texttt{soundSpeed\_lt\_vF}", r"\ref{sec:gr-subluminal}", 'derived'),
-    (r"\texttt{hawkingNoisePSD\_greybody\_mono}", r"\ref{sec:gr-noise}", 'derived'),
-    (r"\texttt{snr\_sigma\_Q\_cancels}", r"\ref{sec:gr-noise}", 'derived'),
-    (r"\texttt{snr\_independent\_of\_sigma\_Q}", r"\ref{sec:gr-noise}", 'derived'),
-    (r"\texttt{fdt\_consistency}", r"\ref{sec:gr-noise}", 'definitional'),
-    (r"\texttt{thermalPSD\_eq\_planck}", r"\ref{sec:gr-noise}", 'derived'),
-    (r"\texttt{transmitted\_excess}, \texttt{full\_noise\_offset}", r"\ref{sec:gr-noise}", 'conditional'),
-    (r"\texttt{dean\_lowest\_channel\_above\_four\_omega\_H}", r"\ref{sec:gr-detect}", 'derived'),
+    (r"\texttt{null\_iff}, \texttt{metric\_tt\_eq\_zero\_iff}", r"\ref{sec:gr-metric}", 'derived'),
+    (r"\texttt{hasDerivAt\_ray}", r"\ref{sec:gr-metric}", 'derived'),
+    (r"\texttt{outgoing\_tendsto\_cold}, \texttt{quadratic\_bounds}", r"\ref{sec:gr-noise}", 'conditional'),
+    (r"\texttt{transmitted\_excess}, \texttt{full\_noise\_offset}", r"\ref{sec:gr-detect}", 'conditional'),
     (r"\texttt{attenuation\_ge\_one}, \texttt{\_mono\_Gamma}", r"\ref{sec:pol-scope}", 'derived'),
     (r"\texttt{attenuation\_eq\_one\_at\_zero\_decay}", r"\ref{sec:pol-scope}", 'definitional'),
     (r"\texttt{polariton\_tier1\_fails\_tmds}", r"\ref{sec:pol-scope}", 'demarcation'),
@@ -158,11 +100,7 @@ def _paris_horizon_rows() -> list[dict]:
 
 
 TABLES = {
-    "dean_nozzle": {
-        "description": "Adopted Dean nozzle inputs and derived benchmark values",
-        "columns": [Col("quantity", "Quantity", align="l"), Col("value", "Value", align="r")],
-        "rows": _dean_nozzle_rows,
-    },
+    "dean_nozzle": NOZZLE["table1_nozzle"],
     "paris_horizon": {
         "description": "Paris-LKB benchmark horizon inputs",
         "columns": [

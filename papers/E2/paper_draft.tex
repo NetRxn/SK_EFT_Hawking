@@ -93,7 +93,7 @@ and Eq.~\eqref{eq:planck} gives
 \end{equation}
 In a degenerate liquid, $T_e<T_F$, this is more than $5a$. A gate close to the sheet raises $c$ and weakens the bound. A horizon needs a flow as fast as the sound. If the electrons cannot drift faster than $v_F$, then $c<v_F$ and at least $3.5a$ remains. Below the temperature of Eq.~\eqref{eq:window} the noise falls on cooling [Fig.~\ref{fig:sound}(b)], but the waves are no longer hydrodynamic.
 
-A neutral Dirac fluid has a similar, weaker limit. Its sound velocity is $c=v_D/\sqrt2$ with the velocity $v_D$ of the band. A ratio of viscosity to entropy density of $r\hbar/4\pi k_B$ gives $\nu=r\hbar v_D^2/(4\pi k_BT_e)$ and $T_f=\sqrt{rT_HT_e/2\pi}$. With $\nu=v_D\ell_{ee}/4$ Eq.~\eqref{eq:planck} becomes $T_f/T_H>r\sqrt{8/\pi}\approx1.6r$. The Lorentz factor $\sqrt2$ of the flow at the horizon multiplies $T_f$ by 1.19 and leaves this bound unchanged. Measurements in monolayer graphene give $r$ up to about 4 \cite{Majumdar2025}, and $r=1$ is the value of strongly coupled theories with a gravity dual \cite{KSS2005}.
+A neutral Dirac fluid has a similar, weaker limit. Its sound velocity is $c=v_D/\sqrt2$ with the velocity $v_D$ of the band. The velocities of fluid and sound add relativistically, so $\kappa$ is twice the gradient of the flow velocity \cite{Bilic1999}. A ratio of viscosity to entropy density of $r\hbar/4\pi k_B$ gives $\nu=r\hbar v_D^2/(4\pi k_BT_e)$ and $T_f=\sqrt{rT_HT_e/2\pi}$. With $\nu=v_D\ell_{ee}/4$ Eq.~\eqref{eq:planck} becomes $T_f/T_H>r\sqrt{8/\pi}\approx1.6r$. The Lorentz factor $\sqrt2$ of the flow at the horizon multiplies $T_f$ by 1.19 and leaves this bound unchanged. Measurements in monolayer graphene give $r$ up to about 4 \cite{Majumdar2025}, and $r=1$ is the value of strongly coupled theories with a gravity dual \cite{KSS2005}.
 
 \emph{Bilayer graphene nozzle.} Table~\ref{tab:nozzle} lists the numbers for the device of Ref.~\cite{Geurs2025}. The electron density is $10^{12}$ per cm$^2$, the sound velocity \SI{440}{\kilo\meter\per\second}, and the Fermi temperature that follows is \SI{421}{\kelvin}. Reference~\cite{Geurs2025} gives $\ell_{ee}\sim\SI{100}{\nano\meter}$ for the width of the shock and, separately, an electron temperature of about \SI{150}{\kelvin} at high bias. We take both to hold at the horizon, which gives $a=1.1$ and $\nu=\SI{0.016}{\meter\squared\per\second}$. For $T_H=\SI{0.5}{\kelvin}$ the sound leaves with \SI{11}{\kelvin}. We add a hypothetical nozzle with a gradient five times steeper, for which the viscous description fails below \SI{240}{\kelvin}. To test it we solved the linear Boltzmann equation on a circular Fermi surface with one relaxation time and without Landau interactions. The frequency and damping of its sound mode in Eq.~\eqref{eq:law} give the solid lines in Fig.~\ref{fig:sound}(b). At \SI{150}{\kelvin} the sound is colder by \SI{5}{\percent} for the first nozzle and by \SI{15}{\percent} for the second.
 
@@ -135,6 +135,8 @@ Numerical work used Python with NumPy, SciPy and Plotly. We thank the developers
 \bibitem{Geurs2025} J.~Geurs \emph{et al.}, ``Supersonic flow and hydraulic jump in an electronic de Laval nozzle,'' arXiv:2509.16321 (2025).
 
 \bibitem{Moors2026} K.~Moors, O.~Kashuba, and T.~L.~Schmidt, Phys.\ Rev.\ B \textbf{114}, 055419 (2026), arXiv:1905.01247.
+
+\bibitem{Bilic1999} N.~Bili\'c, Classical Quantum Gravity \textbf{16}, 3953 (1999), arXiv:gr-qc/9908002.
 
 \bibitem{Adamek2013} J.~Adamek, X.~Busch, and R.~Parentani, Phys.\ Rev.\ D \textbf{87}, 124039 (2013), arXiv:1301.3011.
 

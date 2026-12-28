@@ -183,3 +183,13 @@ atoms in the same |1,±1> state. The crossovers are 10.69 T_eff and
 11.01 T_eff, and the cutoffs 117 T_H and 104 T_H. The sodium row is a
 condensate in one spin state and carries that name. The order of the
 corrections is the same as before.
+
+## 2026-12-28: The electron liquid in graphene
+
+Section VI is new. The former text predicted current noise from sound at the
+Hawking temperature of 2.4 K. The fluid is at 150 K, and its noise sets the
+temperature of the outgoing sound, about 10 K for the published T_H of 0.5 K.
+The metric of a neutral Dirac fluid is the relativistic one, with a surface
+gravity of 2|dv/dx|. The former matrix was the metric of a nonrelativistic
+fluid, so the sentence on theorems that transfer under c_s -> v_F/sqrt(2) is
+gone. The hierarchy table has no graphene row. Issues 767 and 776.
