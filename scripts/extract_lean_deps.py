@@ -22,8 +22,10 @@ from pathlib import Path
 
 if __package__:
     from . import lean_dep_store as store
+    from .lean_slots.state import HeavyChildInterrupted, heavy_lock
 else:
     import lean_dep_store as store
+    from lean_slots.state import HeavyChildInterrupted, heavy_lock
 
 logger = logging.getLogger(__name__)
 
@@ -102,15 +104,17 @@ def _run_extraction() -> bool:
     orchestration layer, so direct ``load_lean_deps()`` callers (``validate.py``
     ``graph_integrity``, ``build_graph.py``, the dashboard, a swarm lead) bypassed it and
     could launch competing ~5-min extractions — the multi-agent stampede. Wrapping it here
-    means EVERY entry point inherits single-writer serialization: if another process holds
-    the lock, SKIP and let the caller proceed on the existing cache rather than racing.
+    means every entry point inherits both cross-checkout heavy admission and single-writer
+    serialization. A participating heavy holder makes admission fail non-green; the
+    existing per-artifact guard can still skip older, unwrapped regen callers.
     """
     # Local import + path guard: harness_lock lives alongside this script.
     import sys as _sys
     _sys.path.insert(0, str(Path(__file__).resolve().parent))
     import harness_lock  # noqa: E402
 
-    with harness_lock.regen_lock("lean_deps") as got:
+    # Host contention must fail fast, including same-clone callers.
+    with heavy_lock(), harness_lock.regen_lock("lean_deps") as got:
         if not got:
             # ⚠️ WARNING, not INFO. A skip means this process is about to read a
             # lean_deps.json it KNOWS is stale — `_needs_refresh()` already returned True.
@@ -142,6 +146,8 @@ def _run_extraction_locked() -> bool:
             cwd=str(LEAN_ROOT),
             timeout=1800,
         )
+        if result.returncode < 0:
+            raise HeavyChildInterrupted("dependency extraction terminated by signal")
         if result.returncode != 0:
             # Lean reports import/elaboration errors on STDOUT (stderr is often
             # empty) — surface both, or failures look blank (2026-07-13 lesson:
@@ -191,9 +197,9 @@ def _run_extraction_locked() -> bool:
         if not store.present(JSON_PATH):
             raise RuntimeError("No cached lean_deps.json and lake not available")
         return False
-    except subprocess.TimeoutExpired:
-        logger.error("ExtractDeps timed out after 600s")
-        raise
+    except subprocess.TimeoutExpired as exc:
+        logger.error("ExtractDeps timed out after 1800s")
+        raise HeavyChildInterrupted("dependency extraction timed out") from exc
 
 
 def load_lean_deps() -> list[dict]:

@@ -401,6 +401,35 @@ correct: quarantine is fail-closed by design. Capacity returns when its owner re
 The shared runtime state defaults to `<workspace>/.lean-slots/` and may be overridden for tests
 or alternate layouts with `LEAN_SLOT_STATE_DIR`.
 
+## Cross-checkout heavy operations
+
+Participating heavy operations under the same OS user on a host contend on
+`/var/tmp/skeft-lean-heavy-<uid>.lock` independently of checkout or inventory.
+The authoritative build, prepare/cache replacement, absorb and an actual
+freshness refresh or dependency extraction take this admission automatically.
+For a scratch raw build or assembly that has no automatic admission, from its
+intended working directory run, for example:
+
+```sh
+python /path/to/checkout/scripts/lean_heavy.py -- lake build
+```
+
+Use this only for a foreground command that waits for its children. Do not wrap
+`slotctl build`, `slotctl absorb`, `slotctl freshness`, the dependency extractor,
+or an entire `verify_scope` command: guarded child operations would reacquire
+and fail. Unwrapped raw Lake/assembly, direct extractor Lean invocations, old
+checkouts and pre-commit hooks are **not** intercepted. This admission is not a
+worker lease, and it does not grant workers permission to start builds. It does
+not replace project locks, verification, or the existing managed-host idle check.
+
+Busy returns promptly and non-green; retry the same authorized operation after
+the holder releases. No automatic takeover, including a missing owner record.
+For a stranded lock, an operator must inspect its owner metadata, verify the
+owner and all children are quiescent, and exclude concurrent acquisitions before
+removing the metadata and then the directory. Never remove a foreign/live lock.
+A SIGKILL or interrupted command may leave the lock deliberately. Do not use
+`LEAN_SLOT_STATE_DIR` to share project locks across independent clones.
+
 ## Upstream freshness at admission and integration (ADR-008)
 
 `slotctl freshness` reports the selected primary and any registered downstream

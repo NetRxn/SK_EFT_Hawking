@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .controller import Controller, _git, _run
-from .state import DirectoryLockBusy, Inventory, SlotError, atomic_json, now_iso, read_json
+from .state import DirectoryLockBusy, Inventory, SlotError, atomic_json, heavy_lock, now_iso, read_json
 from .supervisor import Supervisor, _port_open
 
 MAX_AGE_SECONDS = 60
@@ -303,6 +303,7 @@ def check(controller: Controller, *, refresh: bool = False,
                             stack.enter_context(controller._slot_lock(n))
                         stack.enter_context(Supervisor(inv).lifecycle())
                         stack.enter_context(controller._authoritative_build_lock())
+                        stack.enter_context(heavy_lock())
                         _idle(controllers)
                         # Read the exact frozen upstream and primary state again
                         # under all guards, without a duplicate network fetch.

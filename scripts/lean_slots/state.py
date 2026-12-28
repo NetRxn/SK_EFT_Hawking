@@ -36,6 +36,10 @@ class DirectoryLockBusy(SlotError):
     """Atomic lock-directory creation did not admit this operation."""
 
 
+class HeavyChildInterrupted(SlotError):
+    """A heavy subprocess stopped abnormally; descendants may still be running."""
+
+
 def now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -103,7 +107,9 @@ def exclusive_json(path: Path, value: dict[str, Any]) -> None:
 
 
 @contextmanager
-def directory_lock(path: Path, *, purpose: str) -> Iterator[None]:
+def directory_lock(
+    path: Path, *, purpose: str, retain_on_interruption: bool = False
+) -> Iterator[None]:
     """Portable fail-closed lock implemented by atomic directory creation."""
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -120,26 +126,55 @@ def directory_lock(path: Path, *, purpose: str) -> Iterator[None]:
         # read). Never wait on, remove, or take over its directory.
         owner = path / "owner.json"
         try:
-            detail = (
-                owner.read_text(encoding="utf-8").strip()
-                if not owner.is_symlink()
-                else "unknown"
-            )
+            # A busy directory is untrusted, particularly in /var/tmp.
+            # Never follow symlinks or block reading a foreign FIFO/socket.
+            directory_fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                detail = "unknown"
+                if os.fstat(directory_fd).st_uid == os.getuid():
+                    fd = os.open(owner.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                                 dir_fd=directory_fd)
+                    try:
+                        if stat.S_ISREG(os.fstat(fd).st_mode):
+                            detail = os.read(fd, 4096).decode("utf-8").strip()
+                    finally:
+                        os.close(fd)
+            finally:
+                os.close(directory_fd)
         except (OSError, UnicodeError):
             detail = "unknown"
         raise DirectoryLockBusy(f"{purpose} is already locked ({detail})") from exc
+    interrupted = False
     try:
         atomic_json(
             path / "owner.json",
             {"pid": os.getpid(), "purpose": purpose, "created_at": now_iso()},
         )
         yield
+    except (KeyboardInterrupt, SystemExit, HeavyChildInterrupted):
+        interrupted = True
+        raise
     finally:
-        (path / "owner.json").unlink(missing_ok=True)
-        try:
-            path.rmdir()
-        except OSError as exc:
-            raise SlotError(f"could not remove {purpose} lock {path}: {exc}") from exc
+        # A heavy subprocess may survive an interrupted parent. Retain its
+        # admission until an operator proves the entire command quiescent.
+        if not (interrupted and retain_on_interruption):
+            (path / "owner.json").unlink(missing_ok=True)
+            try:
+                path.rmdir()
+            except OSError as exc:
+                raise SlotError(f"could not remove {purpose} lock {path}: {exc}") from exc
+
+
+def heavy_lock_path() -> Path:
+    """One cooperating workstation user, independent of clone and shell environment."""
+    return Path("/var/tmp") / f"skeft-lean-heavy-{os.getuid()}.lock"
+
+
+def heavy_lock():
+    return directory_lock(
+        heavy_lock_path(), purpose="machine-local heavy Lean operation",
+        retain_on_interruption=True,
+    )
 
 
 @dataclass(frozen=True)

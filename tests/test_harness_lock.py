@@ -121,6 +121,7 @@ def test_extract_lean_deps_warns_loudly_when_it_skips(tmp_path, monkeypatch, cap
     monkeypatch.setattr(hl, "LOCKS_DIR", tmp_path)
     monkeypatch.setattr(hl, "WAIT_SECONDS", 0.2)
     eld = _load("extract_lean_deps")
+    monkeypatch.setattr("lean_slots.state.heavy_lock_path", lambda: tmp_path / "heavy.lock")
     # _run_extraction must NOT reach the real extraction on the taken-lock path.
     monkeypatch.setattr(eld, "_run_extraction_locked",
                         lambda: pytest.fail("ran the extraction despite contention"))

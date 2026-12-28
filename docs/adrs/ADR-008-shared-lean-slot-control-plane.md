@@ -207,6 +207,27 @@ Any invariant failure -> QUARANTINED
 ```
 
 - `ACQUIRED` records ownership before a worker is spawned.
+- **Cross-checkout heavy admission (same host and OS user).** Repository-local state
+  continues to own leases, epochs, lifecycle and integration. A separate cooperative
+  admission using the existing atomic directory-lock primitive at
+  `/var/tmp/skeft-lean-heavy-<uid>.lock` excludes concurrent participating heavy
+  commands even in independent clones. The path does not depend on a checkout,
+  inventory, HOME or TMPDIR; it is not a multi-user scheduler. Build and prepare/cache
+  replacement acquire it before heavy work; absorption acquires it and the existing
+  authoritative-build lock before publishing INTEGRATING or changing HEAD, and calls
+  the already-guarded build body. A paired freshness refresh retains one admission
+  across both builds. All acquisitions remain fail-fast, including when repository
+  locks are already held. Busy admission preserves the lease and existing epoch;
+  ordinary proof LSP, status, acquire against an already-current snapshot, and
+  heartbeat do not take it. The actual dependency extraction takes the same lock
+  and fails rather than reporting a stale extraction as success when busy.
+  Foreground raw build or assembly commands can explicitly use the cooperative
+  `scripts/lean_heavy.py -- COMMAND ARG...` wrapper; do not wrap an already guarded
+  command or an entire verification scope. Unwrapped Lake, assembly and hooks
+  are not covered. Normal exit releases the lock; interrupted or killed owners
+  can leave it behind. Only a human operator, after verifying owner and descendants
+  have stopped and that no holder or acquisition is racing, may remove the stale
+  lock directory. No PID/time-based auto-steal or project-state sharing.
 - `PREPARING` begins only after the shared endpoint lifecycle lock admits the operation. The authoritative-build lock protects the source cache and the integration lock excludes primary advancement through publication. A failed atomic lock acquisition before any mutation leaves the verified lease `ACQUIRED`; its same owner may retry with fresh base, ancestry, cleanliness, dependency and epoch checks. No lock takeover or stale-owner inference is permitted. The lifecycle lock covers cache/backend transition and publication of `ACTIVE`; any post-admission mutation failure is quarantined.
 - `ACTIVE` permits worker edits and MCP proof operations.
 - `READY_TO_ABSORB` requires a clean worktree and at least one committed lease-owned change, unless the worker reports no-change completion.

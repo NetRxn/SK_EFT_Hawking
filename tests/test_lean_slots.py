@@ -28,6 +28,9 @@ def run(cwd: Path, *command: str) -> str:
 def slot_repo(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[Controller, Path, list[Path]]:
+    # Never take the actual workstation-wide lock in a fixture.
+    monkeypatch.setattr("scripts.lean_slots.state.heavy_lock_path",
+                        lambda: tmp_path / "heavy.lock")
     repo = tmp_path / "primary"
     repo.mkdir()
     run(repo, "git", "init", "-b", "main")
@@ -2919,3 +2922,264 @@ def test_freshness_current_publication_excludes_other_observation(slot_repo, tmp
     lease = c.acquire(1, client="codex", base_ref="main")
     assert lease["freshness_admission"]["disposition"] == "current"
     c.release(1)
+
+
+# Cross-checkout heavy admission: real command entrypoints and subprocesses,
+# with only the machine lock location redirected into each disposable test.
+def _heavy_entry(entry, lock, *args):
+    boot = (
+        "import sys, runpy; from pathlib import Path; "
+        "entry, lock, *args = sys.argv[1:]; "
+        "sys.path.insert(0, str(Path(entry).parent)); "
+        "from lean_slots import state; state.heavy_lock_path=lambda: Path(lock); "
+        "sys.argv=[entry,*args]; runpy.run_path(entry,run_name='__main__')"
+    )
+    return [sys.executable, "-c", boot, str(entry), str(lock), *map(str, args)]
+
+
+def _wait_file(path, owner=None):
+    import time
+    until = time.monotonic() + 10
+    while not path.exists():
+        if (owner is not None and owner.poll() is not None) or time.monotonic() > until:
+            pytest.fail(f"fake heavy command did not reach {path}")
+        time.sleep(.02)
+
+
+def test_machine_heavy_cross_clone_entrypoints_and_ordinary_worker(slot_repo, tmp_path, monkeypatch):
+    import shutil
+    from scripts.lean_slots.state import heavy_lock_path
+
+    c, repo, worktrees = slot_repo
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    lock = heavy_lock_path()
+    c.build()
+    prepare(c, 1)
+    _fresh_upstream(repo, tmp_path, "normal-worker")
+    # Two real independent Git clone and project-state roots, not aliases of
+    # the active worker inventory. Give the first build a deterministic barrier.
+    starts, release = [], tmp_path / "finish"
+    calls = []
+    for n in (1, 2):
+        root = tmp_path / f"clone-{n}"
+        root.mkdir()
+        clone = root / "primary"
+        run(root, "git", "clone", str(repo), str(clone))
+        run(clone, "git", "config", "user.name", "Fixture")
+        run(clone, "git", "config", "user.email", "fixture@example.invalid")
+        inv = clone / "config/lean-slots.public.json"
+        raw = json.loads(inv.read_text())
+        start = root / "started"
+        starts.append(start)
+        code = (
+            "from pathlib import Path; import sys,time; "
+            "Path(sys.argv[1]).write_text('started'); "
+            "end=time.monotonic()+15\n"
+            "while not Path(sys.argv[2]).exists() and time.monotonic()<end: time.sleep(.02)\n"
+            "sys.exit(0 if Path(sys.argv[2]).exists() else 7)"
+        )
+        raw["build"]["command"] = [sys.executable, "-c", code, str(start), str(release)]
+        inv.write_text(json.dumps(raw))
+        # Each process enters through its own clone's copy of the controller.
+        shutil.copytree(scripts / "lean_slots", clone / "scripts/lean_slots",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copyfile(scripts / "slotctl.py", clone / "scripts/slotctl.py")
+        run(clone, "git", "add", str(inv), "scripts")
+        run(clone, "git", "commit", "-m", "fake build")
+        env = dict(os.environ, LEAN_SLOT_STATE_DIR=str(root / "state"),
+                   PYTHONDONTWRITEBYTECODE="1")
+        calls.append((_heavy_entry(clone / "scripts/slotctl.py", lock, "--inventory", inv, "build"), env, clone))
+    cmd, env, clone = calls[0]
+    with subprocess.Popen(cmd, env=env, cwd=clone, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True) as owner:
+        try:
+            _wait_file(starts[0], owner)
+            cmd2, env2, clone2 = calls[1]
+            denied = subprocess.run(cmd2, env=env2, cwd=clone2, capture_output=True,
+                                    text=True, timeout=5)
+            assert denied.returncode == 2 and "machine-local heavy Lean operation" in denied.stderr
+            assert not starts[1].exists()
+            assert not (Path(env2["LEAN_SLOT_STATE_DIR"]) / "epochs/public.json").exists()
+            # A current observation, ordinary acquisition, heartbeat and read-
+            # only MCP authorization do not wait on cross-clone admission.
+            from scripts.lean_slots import freshness
+            # Exercise full managed-epoch admission as the existing fixture
+            # does, without installing a live workspace marker or supervisor.
+            monkeypatch.setattr(freshness, "managed", lambda _: True)
+            assert freshness.check(c, refresh=True, force_fetch=True)["disposition"] == "current"
+            c.heartbeat(1)
+            admitted = c.acquire(2, client="codex", base_ref="main")
+            assert admitted["freshness_admission"]["disposition"] == "current"
+            LeaseGate(c.inventory, 1).authorize(
+                "codex", None, b'{"method":"tools/call","params":{"name":"lean_hover_info"}}')
+            before = c.inventory.lease_path(2).read_bytes()
+            with pytest.raises(DirectoryLockBusy, match="remains ACQUIRED"):
+                c.prepare(2)
+            assert c.inventory.lease_path(2).read_bytes() == before
+            assert not (worktrees[1] / "lean/.lake").exists()
+            commit(worktrees[0], "candidate.txt", "candidate\n")
+            c.ready(1)
+            ready = c.inventory.lease_path(1).read_bytes()
+            head = run(repo, "git", "rev-parse", "HEAD")
+            epoch = c.inventory.epoch_path().read_bytes()
+            with pytest.raises(DirectoryLockBusy, match="machine-local heavy"):
+                c.absorb(1)
+            assert c.inventory.lease_path(1).read_bytes() == ready
+            assert run(repo, "git", "rev-parse", "HEAD") == head
+            assert c.inventory.epoch_path().read_bytes() == epoch
+            assert not (repo / "candidate.txt").exists()
+            # The raw wrapper and actual extraction entrypoint also fail closed.
+            marker = tmp_path / "raw"
+            raw = _heavy_entry(scripts / "lean_heavy.py", lock, "--", sys.executable,
+                               "-c", f"from pathlib import Path; Path({str(marker)!r}).touch()")
+            assert subprocess.run(raw, capture_output=True, timeout=5).returncode == 2
+            assert not marker.exists()
+            extraction = tmp_path / "extract"
+            shutil.copytree(scripts / "lean_slots", extraction / "scripts/lean_slots")
+            for name in ("extract_lean_deps.py", "lean_dep_store.py", "harness_lock.py"):
+                shutil.copyfile(scripts / name, extraction / "scripts" / name)
+            (extraction / "lean").mkdir()
+            extract_marker = tmp_path / "lake-ran"
+            bin_dir = extraction / "bin"
+            bin_dir.mkdir()
+            fake = bin_dir / "lake"
+            fake.write_text(f"#!/bin/sh\ntouch '{extract_marker}'\nprintf '%s' '[{{\"name\":\"T\",\"module\":\"T\",\"kind\":\"theorem\"}}]'\n")
+            fake.chmod(0o755)
+            extract_env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"])
+            extract_cmd = _heavy_entry(extraction / "scripts/extract_lean_deps.py", lock, "--repair")
+            denied = subprocess.run(extract_cmd, env=extract_env, capture_output=True,
+                                    text=True, timeout=5)
+            assert denied.returncode != 0 and "machine-local heavy" in denied.stderr
+            assert not extract_marker.exists()
+        finally:
+            release.touch()
+        assert owner.communicate(timeout=10)[0] and owner.returncode == 0
+    assert not lock.exists()
+    assert subprocess.run(cmd2, env=env2, cwd=clone2, capture_output=True, timeout=5).returncode == 0
+    assert starts[1].exists()
+    assert subprocess.run(raw, capture_output=True, timeout=5).returncode == 0 and marker.exists()
+    done = subprocess.run(extract_cmd, env=extract_env, capture_output=True, text=True, timeout=5)
+    assert done.returncode == 0, done.stderr
+    assert extract_marker.exists()
+    c.absorb(1)  # nested authoritative build uses the already held admission.
+    assert (repo / "candidate.txt").exists()
+    assert not lock.exists()
+
+
+def test_machine_heavy_crash_foreign_and_signal_fail_closed(tmp_path, monkeypatch):
+    from scripts.lean_slots.state import heavy_lock
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    lock = tmp_path / "heavy.lock"
+    monkeypatch.setattr("scripts.lean_slots.state.heavy_lock_path", lambda: lock)
+    target = tmp_path / "foreign"
+    target.mkdir()
+    (target / "owner.json").write_text("unchanged")
+    lock.symlink_to(target, target_is_directory=True)
+    with pytest.raises(SlotError, match="invalid"):
+        with heavy_lock():
+            pytest.fail("symlink admitted")
+    assert lock.is_symlink() and (target / "owner.json").read_text() == "unchanged"
+    lock.unlink()
+    lock.mkdir()
+    os.mkfifo(lock / "owner.json")
+    with pytest.raises(DirectoryLockBusy, match="unknown"):
+        with heavy_lock():
+            pytest.fail("foreign owner FIFO admitted")
+    (lock / "owner.json").unlink()
+    lock.rmdir()
+    # Actual interruption of a foreground child leaves admission even though
+    # its parent returns nonzero. No contender may silently reclaim it.
+    child = "import os,signal; os.kill(os.getpid(),signal.SIGKILL)"
+    raw = _heavy_entry(scripts / "lean_heavy.py", lock, "--", sys.executable, "-c", child)
+    assert subprocess.run(raw, capture_output=True, timeout=5).returncode == 2
+    metadata = (lock / "owner.json").read_bytes()
+    with pytest.raises(DirectoryLockBusy):
+        with heavy_lock():
+            pytest.fail("crash admission stolen")
+    assert (lock / "owner.json").read_bytes() == metadata
+    # Test owns both processes and has observed exit, so simulate operator recovery.
+    (lock / "owner.json").unlink()
+    lock.rmdir()
+    with heavy_lock():
+        pass
+    assert not lock.exists()
+
+    # Kill the actual wrapper, not the child. The child remains alive and
+    # keeps doing work until we release the fixture's gate.
+    release = tmp_path / "release-child"
+    started = tmp_path / "child-pid"
+    done = tmp_path / "child-done"
+    code = ("import os,sys,time; from pathlib import Path; "
+            "Path(sys.argv[1]).write_text(str(os.getpid())); "
+            "end=time.monotonic()+10\n"
+            "while not Path(sys.argv[2]).exists() and time.monotonic()<end: time.sleep(.02)\n"
+            "Path(sys.argv[3]).touch()")
+    command = _heavy_entry(scripts / "lean_heavy.py", lock, "--", sys.executable,
+                           "-c", code, started, release, done)
+    with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as parent:
+        try:
+            _wait_file(started, parent)
+            parent.kill()
+            assert parent.wait(timeout=5) < 0
+            assert not done.exists()
+            assert subprocess.run(raw, capture_output=True, timeout=5).returncode == 2
+            assert lock.is_dir()
+        finally:
+            release.touch()
+        _wait_file(done)
+    # Wait for the sole orphaned child to exit (a zombie is no longer running).
+    import time
+    until = time.monotonic() + 5
+    while True:
+        child_status = subprocess.run(["ps", "-o", "stat=", "-p", started.read_text()],
+                                      capture_output=True, text=True).stdout.strip()
+        if not child_status or child_status.startswith("Z"):
+            break
+        assert time.monotonic() < until, child_status
+        time.sleep(.02)
+    (lock / "owner.json").unlink()
+    lock.rmdir()
+
+
+def test_machine_heavy_paired_refresh_busy_then_one_admission(downstream_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots.freshness import check
+    from scripts.lean_slots.state import heavy_lock, heavy_lock_path
+
+    private, public, private_repo, _ = downstream_repo
+    writer = _fresh_upstream(public.repo, tmp_path, "heavy-public")
+    _fresh_upstream(private_repo, tmp_path, "heavy-downstream")
+    public.build()
+    private.build()
+    old = run(public.repo, "git", "rev-parse", "HEAD")
+    old_epoch = public.inventory.epoch_path().read_bytes()
+    _fresh_commit(writer, "lean/Test.lean", "-- new public\n")
+    with heavy_lock():
+        deferred = check(private, refresh=True, force_fetch=True)
+        assert deferred["disposition"] == "deferred" and not deferred["builds"]
+        assert run(public.repo, "git", "rev-parse", "HEAD") == old
+        assert public.inventory.epoch_path().read_bytes() == old_epoch
+    receipts = []
+    # Observe real entry count, not just same PID/time metadata (which could
+    # be identical after a rapid release/re-acquire).
+    from scripts.lean_slots import state
+    from contextlib import contextmanager
+    actual_lock = state.directory_lock
+    admissions = []
+    @contextmanager
+    def counted(path, **kwargs):
+        if path == heavy_lock_path():
+            admissions.append(path)
+        with actual_lock(path, **kwargs):
+            yield
+    monkeypatch.setattr(state, "directory_lock", counted)
+    build = Controller._build_locked
+    def record(controller):
+        receipts.append((controller.inventory.repo_role, (heavy_lock_path() / "owner.json").read_bytes()))
+        return build(controller)
+    monkeypatch.setattr(Controller, "_build_locked", record)
+    result = check(private, refresh=True, force_fetch=True)
+    assert result["disposition"] == "refreshed"
+    assert [role for role, _ in receipts] == ["public", "downstream"]
+    assert receipts[0][1] == receipts[1][1]
+    assert len(admissions) == 1
+    assert not heavy_lock_path().exists()
