@@ -2,7 +2,7 @@
 
 ## Technical and Real-World Implications
 
-**Status:** the algebraic parts of 5q.B, 5q.E and 5q.T are done, and 5q.C ended in a disproof of its main idea. The geometric steps remain open. 5q.F and 5q.G ended in a construction that was later withdrawn. 5q.H, which rebuilds it, is active. 5q.D is deferred.
+**Status:** the algebraic parts of 5q.B and 5q.E are done, and so are the main Ext calculations of 5q.T. 5q.C ended in a disproof of its main idea. The geometric steps remain open. 5q.F and 5q.G ended in a construction that was later withdrawn. 5q.H, which rebuilds it, is active. 5q.D is deferred.
 **First written:** 2026-07-11. **Checked against the library and the D2 draft:** 2026-12-28
 **Classification:** Research overview, for technical and non-technical readers
 **Paper draft:** [D2](../../papers/D2/paper_draft.tex). It holds the full statements, sources and physical assumptions, and has not been submitted.
@@ -25,7 +25,7 @@ What the arc does deliver is firm mathematics around the third and fourth items,
 
 - **Divisibility by 8 is proved with no assumptions,** for the signature of every even unimodular integer form.
 - **The remaining factor of 2 can't come from the lattice invariant one would naturally try.** A counterexample is proved.
-- **The first model of the bordism group was wrong.** In July it looked like a finished proof of a classical theorem, that the group Ω₄^{Pin⁺} is ℤ/16. Two days after this brief was first written, a proof showed that the model told objects apart by a stored label alone. The library now contains that proof, and the classical theorem is **not** proved here.
+- **The first model of the bordism group was wrong.** In July it looked like a finished proof of a classical theorem, that the group Ω₄^{Pin⁺} is ℤ/16. Two days after this brief was first written, a proof showed that its definition of bordism was too loose, and that a follow-up model told objects apart by a stored label alone. The library now contains that proof, and the classical theorem is **not** proved here.
 - **The rebuilt model isn't ℤ/16 either.** An example with a torus proves it.
 
 Two manifolds are bordant when together they form the boundary of a manifold one dimension higher. A bordism group collects manifolds up to that relation. The Pin⁺ version keeps track of an extra structure that lets fermions live on non-orientable spaces.
@@ -42,7 +42,7 @@ An even unimodular form is a symmetric integer matrix with determinant ±1 and e
 - `evenUnimodular_posDef_rank_iff`: positive definite forms of this kind exist exactly when the rank is a multiple of 8.
 - `hasWeakIsotropicVector`, `ternary_solvable_of_local` and `hilbertGlobalProd_eq_one`: the number theory underneath, including Legendre's theorem on ternary equations and Hilbert's product formula.
 
-The divisibility result is not unique to this library. The Tau Ceti library proves a stronger congruence, van der Blij's, by a different route.
+The divisibility result is not unique to this library. The Tau Ceti library proves it too, by a different route, Milgram's theorem.
 
 `sixteen_dvd_latticeSig` gives divisibility by 16 **if** the signature divided by 8 is even. For a closed smooth spin 4-manifold, that condition is what Rokhlin's theorem adds. The library does not prove it, so Rokhlin's theorem is not proved here.
 
@@ -85,7 +85,7 @@ The rebuilt group isn't the final answer either. `torus_not_zmod16` proves that 
 The groups Ext over the algebra A(1) are the input to a standard calculation of bordism groups.
 
 - `derived_ext_finrank`: the dimensions of Ext of the trivial module with itself, in every degree.
-- `finrank_stem_five`: the dimensions in the one degree relevant to the ℤ₁₆ anomaly, for the correct module. They are 1 in the first four steps and 0 after that, which is the pattern ℤ₁₆ requires. This is newer than July. The July version used the trivial module, which is not the right input for that anomaly.
+- `finrank_stem_five`: the dimensions in the one degree relevant to the ℤ₁₆ anomaly, for the correct module. They are 1 in the first four steps and 0 after that, and `stem_five_h0_tower` links the four in a chain, which is what ℤ₁₆ requires. This is newer than July. The July version used the trivial module, which is not the right input for that anomaly.
 
 The step from this algebra to the bordism group follows Campbell and is cited, not formalized. Tachikawa and Yonekura obtain the same group by another route. D2 lists what is missing.
 

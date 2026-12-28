@@ -1,6 +1,6 @@
 # Phase 6BD — Fermionic-Simulation Substrate (Jordan–Wigner / Trotter)
 
-**Status: PLANNED (authorized 2026-06-29).** Nothing has been built yet: the library has no Jordan–Wigner module (checked 2026-12-28). To be picked up at **full strength in the near future** — no longer gated on a downstream consumer pull. Jordan–Wigner transform, Fock space, and a non-commuting Trotter–Suzuki error bound. Distinct phase in the `6B*` chemistry series.
+**Status: PLANNED (authorized 2026-06-29).** No wave has been run, and the library has no Jordan–Wigner module (checked 2026-12-28). A Lie–Trotter error bound of the kind Wave 2 asks for already exists for another purpose (`trotter_step_bound`, private, in `LindbladCPSemigroup.lean`). Jordan–Wigner transform, Fock space, and a non-commuting Trotter–Suzuki error bound. Distinct phase in the `6B*` chemistry series.
 
 > **⚠️ NOVELTY REFUTED.** QBlue (Rocq, arXiv:2509.18583, 2025) already machine-checked Trotter + Jordan–Wigner. Any result here is **"first in Lean" only, NOT first in any proof assistant** — state this in every module header and claim **no** first-in-prover headline. Its content lands in the verified-compilation arc (the **D8** family) as a simulation-resource feature; absorb into D8 via `LATE_PHASE6_ABSORPTION_PROTOCOL`.
 

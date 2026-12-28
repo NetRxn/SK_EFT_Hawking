@@ -1,6 +1,6 @@
 # Phase 6AE — General mixed-state / channel layer + diamond norm
 
-**Status:** COMPLETE (2026-06-01; see "PHASE 6AE DONE" below). The analytic results it deferred were proved later in Phases 6AF, 6AI and 6AJ. Bundle-target **D6 §6**. The deliberately-deferred "arbitrary-state certification" layer (out-of-scope through 6AD; demand-gated). Greenlit by the user with "build A then attempt B" and explicit acceptance of research risk. Builds the general density-matrix / quantum-channel substrate that the Bell-diagonal/Werner substrate (6AA–6AD) intentionally avoided.
+**Status:** COMPLETE (2026-06-01; see "PHASE 6AE DONE" below). The analytic results it deferred were proved later in Phases 6AF, 6AI and 6AJ. Bundle-target **D6 §6**. The deliberately-deferred "arbitrary-state certification" layer (out of scope through 6AD). Greenlit by the user with "build A then attempt B" and explicit acceptance of research risk. Builds the general density-matrix / quantum-channel substrate that the Bell-diagonal/Werner substrate (6AA–6AD) intentionally avoided.
 
 **Inherited:** pin v4.29.1/5e932f97; kernel-pure `{propext, Classical.choice, Quot.sound}`; **zero sorry, zero new project-local axioms** (deep theorems we cannot close are *documented as deferred*, never sorried or axiomatized); no `maxHeartbeats`; Stage-9 per wave.
 

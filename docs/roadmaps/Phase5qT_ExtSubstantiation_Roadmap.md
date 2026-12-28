@@ -254,7 +254,7 @@ deferred bottom-row frontier per [ADR-003](../adrs/ADR-003-rokhlin-leg-discharge
 and `Phase5qD`. T6 must not imply the topological realization is proven.
 
 **Trigger.** Pursue **only if** the Ext-as-E₂ corroboration narrative is judged worth the cost (it is *not* on
-any critical path; `16 ∣ σ` is already unconditional via Phase 5q.B). Otherwise leave planned.
+any critical path; `8 ∣ σ` is already unconditional via Phase 5q.B, and T6 would not supply the missing factor of 2). Otherwise leave planned.
 
 **Risk.** Low–medium (Adem-relation bookkeeping by `decide`; same newtype/diamond pattern as T2, larger basis).
 
