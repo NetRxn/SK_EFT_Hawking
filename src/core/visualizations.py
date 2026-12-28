@@ -2553,13 +2553,13 @@ def fig_adw_effective_potential() -> go.Figure:
     fig.add_hline(y=0, line=dict(color="rgba(0,0,0,0.2)", width=1))
 
     fig.update_xaxes(title_text="C / \u039B", range=[0, 1])
-    fig.update_yaxes(title_text="V<sub>eff</sub> / \u039B\u2074")
+    fig.update_yaxes(title_text="V<sub>eff</sub> / \u039B\u2074", range=[-0.0025, 0.01])
 
     apply_layout(fig,
         height=450, width=700,
         title=dict(text="<b>ADW Effective Potential: Phase Transition</b>",
                    font=TITLE_FONT),
-        legend=dict(x=0.35, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
+        legend=dict(x=0.02, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
     )
 
     return fig
@@ -2609,7 +2609,10 @@ def fig_adw_phase_diagram() -> go.Figure:
                        showarrow=False, font=dict(size=13, color=COLORS["dissipative"]))
 
     fig.update_xaxes(title_text="G / G<sub>c</sub>")
-    fig.update_yaxes(title_text="C / \u039B (tetrad VEV)", range=[0, 1.0])
+    # Above the cutoff the sharp-cutoff model is not reliable.
+    fig.add_hline(y=1.0, line=dict(color="rgba(0,0,0,0.4)", width=1, dash="dot"),
+                  annotation_text="cutoff", annotation_position="top left")
+    fig.update_yaxes(title_text="C / \u039B (tetrad VEV)", range=[0, 1.45])
 
     apply_layout(fig,
         height=450, width=700,
@@ -3445,7 +3448,7 @@ def fig_vestigial_effective_potential():
     N_f = 4
     G_c = adw_critical_coupling(Lambda, N_f)
 
-    C_range = np.linspace(0, 0.6 * Lambda, 200)
+    C_range = np.linspace(0, 0.9 * Lambda, 200)
 
     ratios = [0.5, 0.9, 2.0]
     labels = [
@@ -3474,7 +3477,7 @@ def fig_vestigial_effective_potential():
         title=dict(text="<b>Effective Potential V<sub>eff</sub>(C)</b>", font=TITLE_FONT),
         xaxis_title="C / \u039b",
         yaxis_title="V<sub>eff</sub>(C)",
-        legend=dict(x=0.35, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
+        legend=dict(x=0.98, y=0.55, xanchor="right", bgcolor="rgba(255,255,255,0.9)"),
     )
     fig.update_yaxes(range=[-0.002, 0.005])
 
@@ -7097,150 +7100,92 @@ def fig_graphene_snr_frequency():
     return fig
 
 
-def fig_sfdm_velocity_threshold_step():
-    """Fig 106: Paper 17 money-plot left panel — DM-galaxy offset vs
-    v_infall/c_s for SFDM, SIDM, and CDM.
+def fig_sfdm_merger_compression():
+    """Density excess behind a front in the Berezhiani-Khoury condensate.
 
-    The defining SFDM smoking-gun observable: a step function at M=1.
-    SIDM predicts a smooth monotonic rise; CDM predicts zero offset at
-    all Mach numbers. This comparison is unique to SFDM and motivates
-    the 5-target Euclid/Roman stacking strategy.
+    Against the infall speed over the sound speed. The lower curve is adiabatic
+    with two equal bodies. The upper curve has a much denser partner and loses
+    all heat. Five merging clusters are marked.
+
+    Lean: ``SFDMMergerForecast.excess_of_driven_speed``, ``compression_bound_driven``.
     """
     from src.dark_sector.sfdm_merger_forecast import (
         CANONICAL_MERGERS,
-        MERGER_A520,
-        MERGER_BULLET,
-        MERGER_EL_GORDO,
-        MERGER_MACS_J0025,
-        MERGER_PANDORA,
-        cdm_dm_galaxy_offset_kpc,
-        mach_number,
-        sfdm_dm_galaxy_offset_kpc,
-        sidm_dm_galaxy_offset_kpc,
+        DRIVEN_FRACTION_DENSE,
+        DRIVEN_FRACTION_EQUAL,
+        adiabatic_excess,
+        maximum_excess,
+        speed_ratio,
     )
-    from src.dark_sector.sfdm_sk_eft import C_S_KMS_FIDUCIAL, HaloMassClass
 
-    c_s = C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER]
-    mach_range = np.linspace(0.3, 3.0, 300)
+    def low(x):
+        return 100 * adiabatic_excess(DRIVEN_FRACTION_EQUAL * float(x))
 
-    sfdm_offsets = [sfdm_dm_galaxy_offset_kpc(M) for M in mach_range]
-    sidm_offsets = [sidm_dm_galaxy_offset_kpc(M, sigma_over_m=1.0) for M in mach_range]
-    cdm_offsets = [cdm_dm_galaxy_offset_kpc(M) for M in mach_range]
+    def high(x):
+        return 100 * maximum_excess(DRIVEN_FRACTION_DENSE * float(x))
 
+    ratios = np.linspace(1.0, 2.8, 181)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=sfdm_offsets,
-        name='SFDM (velocity-threshold step)',
-        line=dict(color=COLORS['steel_blue'], width=3),
-    ))
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=sidm_offsets,
-        name='SIDM (σ/m = 1 cm²/g, smooth rise)',
-        line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
-    ))
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=cdm_offsets,
-        name='CDM (null)',
-        line=dict(color='grey', width=1.5, dash='dot'),
-    ))
-
-    # Overlay canonical merger Mach numbers as markers (y at 150 kpc).
-    merger_names_short = {
-        MERGER_BULLET.name: "Bullet",
-        MERGER_EL_GORDO.name: "El Gordo",
-        MERGER_PANDORA.name: "Pandora",
-        MERGER_A520.name: "A520",
-        MERGER_MACS_J0025.name: "MACS J0025",
-    }
-    x_marker = []
-    labels = []
-    for merger in CANONICAL_MERGERS:
-        M = mach_number(merger.v_infall_kms, c_s)
-        x_marker.append(M)
-        labels.append(merger_names_short.get(merger.name, merger.name))
-    fig.add_trace(go.Scatter(
-        x=x_marker, y=[160.0] * len(x_marker),
-        mode='markers+text',
-        text=labels,
-        textposition='top center',
-        marker=dict(size=10, color=COLORS['dissipative'], symbol='diamond'),
-        name='Canonical mergers (BK fiducial)',
-        showlegend=True,
-    ))
-
-    # Mark M = 1 threshold.
-    fig.add_vline(x=1.0, line_dash='solid', line_color=COLORS['horizon'],
-                  line_width=1.5, annotation_text='M = 1 (Landau threshold)',
-                  annotation_position='top right')
-
+    fig.add_trace(go.Scatter(x=ratios, y=[low(x) for x in ratios],
+                             name='Adiabatic, equal bodies',
+                             line=dict(color=COLORS['steel_blue'], width=2.5)))
+    fig.add_trace(go.Scatter(x=ratios, y=[high(x) for x in ratios],
+                             name='Upper bound, dense partner',
+                             line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
+                             fill='tonexty', fillcolor='rgba(46,134,171,0.12)'))
+    for m in CANONICAL_MERGERS:
+        x = speed_ratio(m)
+        fig.add_trace(go.Scatter(x=[x, x], y=[low(x), high(x)],
+                                 mode='lines+markers', showlegend=False,
+                                 line=dict(color='#444444', width=1.5),
+                                 marker=dict(size=8, color='#444444')))
+        fig.add_annotation(x=x, y=low(x), text=m.name, showarrow=False, textangle=-45,
+                           xanchor='right', yanchor='top', xshift=6, yshift=-6)
     apply_layout(fig,
-        xaxis=dict(title='Mach number M = v_infall / c_s',
-                   range=[0.3, 3.0]),
-        yaxis=dict(title='DM–galaxy offset (kpc)', range=[-10, 220]),
-        title=dict(text='Money Plot Left — Velocity-Threshold DM–Galaxy Offset',
-                   font=TITLE_FONT),
-        height=500, width=750,
-        showlegend=True,
+        xaxis={**LAYOUT_TEMPLATE['xaxis'], 'title': 'Infall speed / sound speed',
+               'range': [1.0, 2.8]},
+        yaxis={**LAYOUT_TEMPLATE['yaxis'], 'title': 'Density excess (%)', 'range': [0, 250]},
+        legend=dict(x=0.02, y=0.98, bgcolor='white'),
+        margin=dict(l=70, r=30, t=20, b=60), height=450, width=700,
     )
     return fig
 
 
-def fig_sfdm_stacked_kappa_profile():
-    """Fig 107: Paper 17 money-plot right panel — stacked κ profile for
-    N = 30 and N = 50 mergers across Euclid and Roman.
+def fig_sfdm_merger_count():
+    """Merging clusters needed for 3 sigma against the size of the compressed region.
 
-    Shows the expected SFDM convergence-amplitude sensitivity as a
-    function of stacking depth, with the 3σ and 5σ thresholds marked.
-    Demonstrates the "conditional GO" verdict: first 3σ achievable by
-    ~2028, 5σ by ~2029-2030.
+    A cube of compressed condensate, shape noise only. Each band runs from the
+    lower to the upper end of the compression.
+
+    Lean: ``SFDMMergerForecast.lensing_snr_scales``, ``three_sigma_iff``.
     """
-    from src.dark_sector.sfdm_merger_forecast import (
-        EUCLID_WIDE,
-        MERGER_BULLET,
-        ROMAN_HLSS,
-        forecast_single_merger,
-        stacked_snr,
-    )
+    from src.dark_sector.sfdm_merger_forecast import SURVEYS, cube, forecast_all
 
-    bullet = forecast_single_merger(MERGER_BULLET)
-    N_range = np.arange(1, 151)
-
-    stacked_euclid = [stacked_snr(bullet.snr_euclid, int(N)) for N in N_range]
-    stacked_roman = [stacked_snr(bullet.snr_roman, int(N)) for N in N_range]
-
+    sides = np.geomspace(60.0, 400.0, 60)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=N_range, y=stacked_euclid,
-        name=f'Euclid (n_gal={EUCLID_WIDE.n_gal_arcmin2:.0f}/arcmin², σ_γ={EUCLID_WIDE.shape_noise:.2f})',
-        line=dict(color=COLORS['steel_blue'], width=2.5),
-    ))
-    fig.add_trace(go.Scatter(
-        x=N_range, y=stacked_roman,
-        name=f'Roman HLSS (n_gal={ROMAN_HLSS.n_gal_arcmin2:.0f}/arcmin², σ_γ={ROMAN_HLSS.shape_noise:.2f})',
-        line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
-    ))
-
-    # 3σ and 5σ thresholds.
-    fig.add_hline(y=3.0, line_dash='dot', line_color='green',
-                  annotation_text='3σ', annotation_position='top right')
-    fig.add_hline(y=5.0, line_dash='dot', line_color='purple',
-                  annotation_text='5σ', annotation_position='top right')
-
-    # Mark N = 30 and N = 50 from W1b stacking strategy.
-    fig.add_vline(x=30.0, line_dash='dashdot', line_color='grey',
-                  annotation_text='N = 30', annotation_position='bottom left')
-    fig.add_vline(x=50.0, line_dash='dashdot', line_color='grey',
-                  annotation_text='N = 50', annotation_position='bottom')
-
+    styles = ((COLORS['steel_blue'], 'rgba(46,134,171,0.22)', 'solid'),
+              (COLORS['amber'], 'rgba(241,143,1,0.22)', 'dash'))
+    for survey, (color, fill, dash) in zip(SURVEYS, styles):
+        bounds = []
+        for attr in ('snr_max', 'snr'):
+            row = []
+            for side in sides:
+                values = [getattr(r, attr)[survey.name] for r in forecast_all(cube(float(side)))]
+                row.append(9.0 / np.mean(np.square(values)))
+            bounds.append(row)
+        for k, row in enumerate(bounds):
+            fig.add_trace(go.Scatter(x=sides, y=row, name=survey.name, showlegend=k == 1,
+                                     line=dict(color=color, width=2, dash=dash),
+                                     fill='tonexty' if k else None, fillcolor=fill))
+    log = {'type': 'log', 'zeroline': False}
     apply_layout(fig,
-        xaxis=dict(title='Number of stacked mergers N', type='log',
-                   range=[np.log10(1), np.log10(200)]),
-        yaxis=dict(title='Stacked SNR (Bullet-referenced)',
-                   range=[0, 10]),
-        title=dict(text='Money Plot Right — Stacked SFDM Sonic-Boom S/N vs N',
-                   font=TITLE_FONT),
-        height=500, width=750,
-        showlegend=True,
+        xaxis={**LAYOUT_TEMPLATE['xaxis'], **log, 'title': 'Side of the compressed region (kpc)',
+               'tickvals': [60, 100, 200, 300, 400], 'range': [np.log10(60), np.log10(400)]},
+        yaxis={**LAYOUT_TEMPLATE['yaxis'], **log, 'title': 'Clusters needed for 3σ',
+               'tickvals': [1, 10, 100, 1000, 10000],
+               'ticktext': ['1', '10', '100', '1000', '10000'], 'range': [0, 4]},
+        legend=dict(x=0.98, y=0.98, xanchor='right', bgcolor='white'),
+        margin=dict(l=70, r=30, t=20, b=60), height=450, width=700,
     )
     return fig
 
@@ -7285,8 +7230,8 @@ def fig_phase5x_candidate_viability_matrix():
             title='Basic viability verdict',
             tickmode='array',
             tickvals=[0, 1],
-            ticktext=['NOT VIABLE', 'VIABLE'],
-            range=[-0.2, 5.5],
+            ticktext=['not viable', 'viable'],
+            range=[-0.2, 5.2],
         ),
         yaxis=dict(title='', automargin=True),
         title=dict(
@@ -7294,82 +7239,8 @@ def fig_phase5x_candidate_viability_matrix():
                   '(Lean: <i>phase5x_candidates_viability_matrix</i>)'),
             font=TITLE_FONT,
         ),
-        height=480, width=1500,
-        margin=dict(l=80, r=560, t=60, b=70),
-    )
-    return fig
-
-
-def fig_phase5x_empirical_hook_ranking():
-    """Fig 109: Paper 17 §9 — Five empirical hooks ranked by Phase 5x
-    detectability + timeline.
-
-    Visual of Lean theorem ``empirical_hook_ranking_strict``. The merger
-    sonic boom is the top-priority Phase 5x observable; direct nuclear
-    recoil is last because every candidate is invisible (CC2).
-
-    Cross-refs:
-        Lean: ``DarkSectorSynthesis.empirical_hook_ranking_strict``
-        Python: ``src.dark_sector.synthesis.HOOK_PRIORITY``
-    """
-    from src.dark_sector.synthesis import (
-        HOOK_PRIORITY,
-        EmpiricalHook,
-        ranked_empirical_hooks,
-    )
-
-    labels = {
-        EmpiricalHook.MERGER_SONIC_BOOM:
-            "SFDM cluster-merger sonic boom (Euclid/Roman, first 3σ ~2028)",
-        EmpiricalHook.FRACTON_CORE_CUSP:
-            "Fracton DM core-cusp resolution (next-gen dwarf kinematics)",
-        EmpiricalHook.EP_VIOLATION_STEP:
-            "EP violation η ~ 1e-18 (STEP, Phase 6 vestigial)",
-        EmpiricalHook.DESI_DR3:
-            "DESI DR3 w(z) evolution (2026-2027)",
-        EmpiricalHook.DIRECT_NUCLEAR_RECOIL:
-            "Direct nuclear recoil (DARWIN — predicted null)",
-    }
-    waves = {
-        EmpiricalHook.MERGER_SONIC_BOOM: "W5 (PROMOTED, money plot)",
-        EmpiricalHook.FRACTON_CORE_CUSP: "W7 (Drilldown)",
-        EmpiricalHook.EP_VIOLATION_STEP: "Phase 6 (W6 gated)",
-        EmpiricalHook.DESI_DR3: "W3 (KV reframed)",
-        EmpiricalHook.DIRECT_NUCLEAR_RECOIL: "All kinds (CC2)",
-    }
-
-    hooks = ranked_empirical_hooks()
-    priorities = [HOOK_PRIORITY[h] for h in hooks]
-    texts = [labels[h] for h in hooks]
-    wave_tags = [waves[h] for h in hooks]
-
-    # Colour top hook differently (it is the Paper 17 money plot).
-    colors = [COLORS['steel_blue'] if i == 0 else COLORS['amber']
-              for i in range(len(hooks))]
-
-    fig = go.Figure()
-    fig.add_trace(go.Bar(
-        x=priorities,
-        y=texts,
-        orientation='h',
-        marker=dict(color=colors),
-        text=wave_tags,
-        textposition='outside',
-        showlegend=False,
-    ))
-    # Reverse so that rank 1 appears at the top.
-    fig.update_yaxes(autorange="reversed")
-
-    apply_layout(fig,
-        xaxis=dict(title='Phase 5x hook priority score (5 = top)',
-                   range=[0, 7]),
-        yaxis=dict(title='', automargin=True),
-        title=dict(
-            text=('Phase 5x empirical hook ranking '
-                  '(Lean: <i>empirical_hook_ranking_strict</i>)'),
-            font=TITLE_FONT,
-        ),
-        height=460, width=900,
+        height=480, width=980,
+        margin=dict(l=80, r=30, t=60, b=70),
     )
     return fig
 
@@ -9541,144 +9412,72 @@ def fig_polyakov_loop_deconfinement():
 
 
 def fig_zhitnitsky_de_theta_scan():
-    """Phase 6c Wave 1: Zhitnitsky DE prediction across Λ_QCD with
-    correctness-push falsification of both-mechanism activation.
+    """The QCD topological density against the observed vacuum density.
 
-    Left panel: ρ_DE (Zhitnitsky) vs Λ_QCD on log scale, with horizontal
-    band at observed ρ_DE = (2.3 meV)^4 ≈ 2.8e-11 eV⁴; the predicted
-    curve crosses the observed band near Λ_QCD ≈ 40 MeV (close to the
-    PDG Λ_QCD ≈ 100 MeV — at the PDG value the Zhitnitsky prediction
-    6.71e-9 eV⁴ sits a factor ≈240 above the observed 2.8e-11 eV⁴, i.e.
-    within ~3 orders without free parameters).
+    Left: `c_H² (8π/3) Λ_QCD⁶/M_P²` against Λ_QCD for three values of the coefficient.
+    Right: its ratio to the observed density against c_H at Λ_QCD = 0.1 GeV.
 
-    Right panel: bar chart showing the cosmological-constant problem
-    suppression — the Zhitnitsky-predicted ρ_DE sits ~120 orders of
-    magnitude below the Planck-natural M_P^4 estimate, demonstrating
-    the QCD-topological-sector mechanism's solution to the hierarchy.
-
-    Lean: StrongCPTopologicalDE.zhitnitsky_DE_at_lambda_qcd_within_3_orders,
-          zhitnitsky_DE_far_below_planck,
-          combined_zhitnitsky_qtheory_exceeds_observation.
-    Source: Van Waerbeke-Zhitnitsky arXiv:2506.14182 (2025);
-            Klinkhamer-Volovik JETP Lett. 91 (2010);
-            Pendlebury PRD 92 (2015) neutron-EDM bound.
+    Lean: StrongCPTopologicalDE.deSitter_selfconsistent_iff,
+          topologicalDE_at_quark_mass_suppression, coefficient_of_observed.
+    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eqs. (2) and (3).
     viz-ref: Phase 6c Paper 32 §3
     """
     import numpy as np
-    import plotly.graph_objects as go
     from plotly.subplots import make_subplots
 
     from src.strong_cp_de import (
         LAMBDA_QCD_GEV,
+        QUARK_MASS_COEFFICIENT,
         RHO_DE_OBSERVED_EV4,
-        zhitnitsky_de_eV4,
+        coefficient_for_observed_density,
+        topological_de_eV4,
     )
 
-    fig = make_subplots(
-        rows=1, cols=2,
-        subplot_titles=(
-            "Zhitnitsky ρ_DE prediction vs Λ_QCD (no free parameters)",
-            "Cosmological-constant-problem suppression (~120 orders)",
-        ),
-        column_widths=[0.55, 0.45],
-        horizontal_spacing=0.18,
-    )
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=(
+        "Density against the QCD scale",
+        f"Ratio to observation at \u039b<sub>QCD</sub> = {LAMBDA_QCD_GEV * 1000:.0f} MeV"))
+    fitted = coefficient_for_observed_density()
 
-    # ---------- Left: rho_DE vs Lambda_QCD log-log ----------
-    lambda_grid = np.logspace(-3, 0, 100)  # 1 MeV to 1 GeV
-    rho_predicted = np.array([zhitnitsky_de_eV4(L) for L in lambda_grid])
-    fig.add_trace(
-        go.Scatter(
-            x=lambda_grid * 1000,  # MeV
-            y=rho_predicted,
-            mode="lines",
-            line=dict(color=COLORS["steel_blue"], width=2.5),
-            name="Zhitnitsky ρ_DE",
-            hovertemplate="Λ_QCD = %{x:.1f} MeV<br>ρ = %{y:.3e} eV⁴<extra></extra>",
-        ),
-        row=1, col=1,
-    )
-    # Observed band
-    fig.add_shape(
-        type="rect",
-        x0=1, x1=1000,
-        y0=RHO_DE_OBSERVED_EV4 * 0.3, y1=RHO_DE_OBSERVED_EV4 * 3,
-        fillcolor=COLORS["amber"], opacity=0.25,
-        line=dict(width=0),
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=2, y=RHO_DE_OBSERVED_EV4,
-        text=f"observed<br>ρ_DE ≈ {RHO_DE_OBSERVED_EV4:.1e} eV⁴",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["amber"]),
-        xanchor="left",
-        row=1, col=1,
-    )
-    # PDG Lambda_QCD vertical reference
-    fig.add_shape(
-        type="line",
-        x0=LAMBDA_QCD_GEV * 1000, x1=LAMBDA_QCD_GEV * 1000,
-        y0=1e-15, y1=1e-2,
-        line=dict(color=COLORS["horizon"], width=1.5, dash="dot"),
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=LAMBDA_QCD_GEV * 1000 * 1.1, y=1e-13,
-        text="PDG Λ_QCD<br>≈ 100 MeV",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["horizon"]),
-        xanchor="left",
-        row=1, col=1,
-    )
-    fig.update_xaxes(
-        title_text="Λ_QCD [MeV]", type="log",
-        range=[0, 3],  # 1 MeV (10^0) to 1 GeV (10^3)
-        row=1, col=1,
-    )
-    fig.update_yaxes(
-        title_text="ρ_DE [eV⁴]", type="log",
-        range=[-15, -2],  # 10^-15 to 10^-2 eV⁴
-        row=1, col=1,
-    )
+    scales = np.logspace(1, 3, 100)  # MeV
+    for c_h, label, color, dash in (
+        (1.0, "c<sub>H</sub> = 1", COLORS["cross"], "dash"),
+        (QUARK_MASS_COEFFICIENT, f"c<sub>H</sub> = {QUARK_MASS_COEFFICIENT:g} (quark-mass factor)",
+         COLORS["steel_blue"], "solid"),
+        (fitted, f"c<sub>H</sub> = {fitted:.3f} (matches observation)", COLORS["dissipative"], "dot"),
+    ):
+        fig.add_trace(go.Scatter(
+            x=scales, y=[topological_de_eV4(c_h, m / 1000) for m in scales],
+            mode="lines", name=label, line=dict(color=color, width=2.5, dash=dash)), row=1, col=1)
+    fig.add_hline(y=RHO_DE_OBSERVED_EV4, line=dict(color=COLORS["horizon"], width=1.5), row=1, col=1)
+    fig.add_annotation(x=1.03, y=np.log10(RHO_DE_OBSERVED_EV4), text="observed", showarrow=False,
+                       xanchor="left", yanchor="bottom", row=1, col=1)
+    fig.add_vline(x=LAMBDA_QCD_GEV * 1000, line=dict(color="rgba(0,0,0,0.35)", width=1, dash="dot"),
+                  row=1, col=1)
 
-    # ---------- Right: CC-problem suppression bar chart ----------
-    labels = [
-        "Planck-natural<br>M_P⁴",
-        "Zhitnitsky<br>(QCD topological)",
-        "Observed<br>(2.3 meV)⁴",
-    ]
-    values = [1.0e112, zhitnitsky_de_eV4(LAMBDA_QCD_GEV), RHO_DE_OBSERVED_EV4]
-    colors_right = [COLORS["amber"], COLORS["steel_blue"], COLORS["dissipative"]]
+    coefficients = np.logspace(-2.5, 0, 100)
+    fig.add_trace(go.Scatter(
+        x=coefficients, y=[topological_de_eV4(c) / RHO_DE_OBSERVED_EV4 for c in coefficients],
+        mode="lines", showlegend=False, line=dict(color=COLORS["steel_blue"], width=2.5)), row=1, col=2)
+    fig.add_trace(go.Scatter(
+        x=[fitted, QUARK_MASS_COEFFICIENT],
+        y=[1.0, topological_de_eV4(QUARK_MASS_COEFFICIENT) / RHO_DE_OBSERVED_EV4],
+        mode="markers+text", showlegend=False, textposition="bottom right",
+        text=[f"{fitted:.3f}", f"{QUARK_MASS_COEFFICIENT:g}"],
+        marker=dict(size=10, color=[COLORS["dissipative"], COLORS["steel_blue"]],
+                    line=dict(color="black", width=1))), row=1, col=2)
+    fig.add_hline(y=1.0, line=dict(color=COLORS["horizon"], width=1.5), row=1, col=2)
 
-    fig.add_trace(
-        go.Bar(
-            x=labels,
-            y=values,
-            marker_color=colors_right,
-            text=[f"{v:.2e}" for v in values],
-            textposition="outside",
-            textfont=dict(size=10),
-            showlegend=False,
-            hovertemplate="<b>%{x}</b><br>ρ = %{y:.3e} eV⁴<extra></extra>",
-        ),
-        row=1, col=2,
-    )
-    fig.update_yaxes(title_text="ρ [eV⁴]", type="log", row=1, col=2)
-
-    apply_layout(
-        fig,
-        title=dict(
-            text=(
-                "Phase 6c Wave 1 — Zhitnitsky topological dark-energy "
-                "prediction (no free parameters) vs observed ρ_DE"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=580,
-        width=1300,
-        margin=dict(t=110, b=80),
-    )
+    apply_layout(fig, height=480, width=1200, margin=dict(l=80, r=30, t=60, b=130),
+                 legend=dict(orientation="h", x=0, y=-0.2))
+    axis = dict(type="log", dtick=1, exponentformat="power", showline=True, linecolor="black",
+                mirror=True, ticks="outside", showgrid=True, gridcolor="rgba(0,0,0,0.08)")
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
+    fig.update_yaxes(dtick=3, row=1, col=1)
+    fig.update_xaxes(title_text="\u039b<sub>QCD</sub> [MeV]", row=1, col=1)
+    fig.update_yaxes(title_text="\u03c1 [eV\u2074]", row=1, col=1)
+    fig.update_xaxes(title_text="Coefficient c<sub>H</sub>", row=1, col=2)
+    fig.update_yaxes(title_text="\u03c1 / \u03c1<sub>observed</sub>", row=1, col=2)
     return fig
 
 

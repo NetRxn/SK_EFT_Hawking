@@ -766,24 +766,24 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         needs_experiments=False, expected_traces=0,
         expected_axes={}, physics_checks=[], color_keys=["sage", "amber"],
     ),
-    # Phase 5x Wave 5: SFDM cluster-merger money plot (two panels)
+    # Phase 5x Wave 5: SFDM cluster mergers
     FigureSpec(
-        name="fig_sfdm_velocity_threshold_step",
-        function="fig_sfdm_velocity_threshold_step",
-        caption="Paper 17 money plot (left) — DM-galaxy offset vs v_infall/c_s. SFDM step function at M=1 vs SIDM smooth rise vs CDM null. 5 canonical mergers overlaid.",
-        needs_experiments=False, expected_traces=4,
-        expected_axes={"xaxis": "mach", "yaxis": "offset"},
-        physics_checks=[], color_keys=["steel_blue", "amber", "dissipative"],
-    ),
-    FigureSpec(
-        name="fig_sfdm_stacked_kappa_profile",
-        function="fig_sfdm_stacked_kappa_profile",
-        caption="Paper 17 money plot (right) — stacked S/N vs N mergers for Euclid + Roman. 3σ and 5σ thresholds marked. First 3σ ~2028.",
-        needs_experiments=False, expected_traces=2,
-        expected_axes={"xaxis": "N", "yaxis": "snr"},
+        name="fig_sfdm_merger_compression",
+        function="fig_sfdm_merger_compression",
+        caption="Density excess behind a front in the Berezhiani-Khoury condensate: adiabatic with equal bodies, and the upper bound with a dense partner, for five merging clusters.",
+        needs_experiments=False, expected_traces=7,
+        expected_axes={"xaxis": "speed", "yaxis": "excess"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
-    # Phase 5x Wave 8/9: Paper 17 candidate-matrix and empirical-hook ranking
+    FigureSpec(
+        name="fig_sfdm_merger_count",
+        function="fig_sfdm_merger_count",
+        caption="Merging clusters needed for 3 sigma against the side of the compressed region, for Euclid and Roman, shape noise only.",
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "side", "yaxis": "clusters"},
+        physics_checks=[], color_keys=["steel_blue", "amber"],
+    ),
+    # Phase 5x Wave 8/9: Paper 17 candidate matrix
     FigureSpec(
         name="fig_phase5x_candidate_viability_matrix",
         function="fig_phase5x_candidate_viability_matrix",
@@ -791,14 +791,6 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         needs_experiments=False, expected_traces=1,
         expected_axes={"xaxis": "viability", "yaxis": "candidate"},
         physics_checks=[], color_keys=["steel_blue", "dissipative"],
-    ),
-    FigureSpec(
-        name="fig_phase5x_empirical_hook_ranking",
-        function="fig_phase5x_empirical_hook_ranking",
-        caption="Paper 17 §9 — Five empirical hooks ranked by Phase 5x detectability + timeline. Merger sonic boom top; direct nuclear recoil last (all candidates invisible). Lean: empirical_hook_ranking_strict.",
-        needs_experiments=False, expected_traces=1,
-        expected_axes={"xaxis": "priority", "yaxis": "hook"},
-        physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
     FigureSpec(
         name="fig_doublon_gate_spectrum",
@@ -1420,24 +1412,14 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_zhitnitsky_de_theta_scan",
         function="fig_zhitnitsky_de_theta_scan",
         caption=(
-            "Phase 6c Wave 1 — Zhitnitsky topological dark-energy "
-            "prediction (Van Waerbeke-Zhitnitsky 2025, arXiv:2506.14182) "
-            "vs observed ρ_DE. Left: ρ_DE = Λ_QCD⁶/M_P² scan over "
-            "Λ_QCD ∈ [1 MeV, 1 GeV] on log-log axes; observed band "
-            "(2.3 meV)⁴ ≈ 2.8e-11 eV⁴ from Planck 2018 + DESI DR2 "
-            "shown as amber stripe; PDG Λ_QCD ≈ 100 MeV vertical "
-            "reference shows the no-free-parameter Zhitnitsky "
-            "prediction sits ~240× above observed (within 3 orders). "
-            "Right: cosmological-constant-problem suppression bar chart "
-            "comparing Planck-natural M_P⁴ ≈ 10¹¹² eV⁴, Zhitnitsky "
-            "QCD-topological prediction ≈ 7e-9 eV⁴, and observed "
-            "≈ 3e-11 eV⁴ — Zhitnitsky realizes ~120 orders of magnitude "
-            "of the hierarchy suppression. Lean: "
-            "StrongCPTopologicalDE.zhitnitsky_DE_at_lambda_qcd_within_3_orders "
-            "+ zhitnitsky_DE_far_below_planck + "
-            "combined_zhitnitsky_qtheory_exceeds_observation."
+            "QCD topological vacuum density c_H²(8π/3)Λ_QCD⁶/M_P² "
+            "(arXiv:2506.14182, Eq. (7)). Left: against Λ_QCD for c_H = 1, 0.05 "
+            "and the value that matches observation. Right: ratio to the observed "
+            "density against c_H at Λ_QCD = 100 MeV. Lean: "
+            "StrongCPTopologicalDE.coefficient_of_observed + "
+            "topologicalDE_at_quark_mass_suppression."
         ),
-        needs_experiments=False, expected_traces=2,
+        needs_experiments=False, expected_traces=5,
         expected_axes={"xaxis": "Λ_QCD", "yaxis": "ρ_DE"},
         physics_checks=[], color_keys=["steel_blue", "amber"],
     ),
@@ -2070,11 +2052,10 @@ def generate_figures() -> dict[str, Path]:
         fig_fk_spectrum,
         fig_fk_dimensional_ladder,
         # Phase 5x Wave 5: SFDM merger money plot
-        fig_sfdm_velocity_threshold_step,
-        fig_sfdm_stacked_kappa_profile,
+        fig_sfdm_merger_compression,
+        fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2274,10 +2255,9 @@ def generate_figures() -> dict[str, Path]:
         "fig_a1_resolution_structure": fig_a1_resolution_structure,
         "fig_fk_spectrum": fig_fk_spectrum,
         "fig_fk_dimensional_ladder": fig_fk_dimensional_ladder,
-        "fig_sfdm_velocity_threshold_step": fig_sfdm_velocity_threshold_step,
-        "fig_sfdm_stacked_kappa_profile": fig_sfdm_stacked_kappa_profile,
+        "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
+        "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
@@ -2466,11 +2446,10 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_fk_spectrum,
         fig_fk_dimensional_ladder,
         # Phase 5x Wave 5: SFDM merger money plot
-        fig_sfdm_velocity_threshold_step,
-        fig_sfdm_stacked_kappa_profile,
+        fig_sfdm_merger_compression,
+        fig_sfdm_merger_count,
         # Phase 5x Wave 8/9: Paper 17 synthesis figures
         fig_phase5x_candidate_viability_matrix,
-        fig_phase5x_empirical_hook_ranking,
         # Phase 5t Wave 9: doublon-gate spectrum + scaling
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
@@ -2668,10 +2647,9 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_a1_resolution_structure": fig_a1_resolution_structure,
         "fig_fk_spectrum": fig_fk_spectrum,
         "fig_fk_dimensional_ladder": fig_fk_dimensional_ladder,
-        "fig_sfdm_velocity_threshold_step": fig_sfdm_velocity_threshold_step,
-        "fig_sfdm_stacked_kappa_profile": fig_sfdm_stacked_kappa_profile,
+        "fig_sfdm_merger_compression": fig_sfdm_merger_compression,
+        "fig_sfdm_merger_count": fig_sfdm_merger_count,
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
-        "fig_phase5x_empirical_hook_ranking": fig_phase5x_empirical_hook_ranking,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
         "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,

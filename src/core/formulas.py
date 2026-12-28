@@ -802,15 +802,16 @@ def adw_effective_potential(C, G, Lambda, N_f):
     """
     Effective potential for tetrad condensation.
 
-    V_eff(C) = C²/(2G) - (N_f/16π²)[Λ²C² - C⁴ ln(Λ²/C² + 1)]
+    V_eff(C) = C²/(2G) - (N_f/32π²)[Λ²C² + Λ⁴ ln(1 + C²/Λ²) - C⁴ ln(1 + Λ²/C²)]
 
-    The first term is the tree-level HS potential.
-    The second term is the one-loop Coleman-Weinberg contribution
-    from integrating out N_f Dirac fermions in the tetrad background.
+    The first term is the tree-level HS potential. The second is the fermion loop with a
+    sharp momentum cutoff, -(N_f/8π²) ∫₀^Λ p³ ln(1 + C²/p²) dp. Its positive stationary
+    point is `tetrad_gap_solution`.
 
-    Lean: critical_coupling_pos (ADWMechanism.lean) — V_eff structure verified via G_c positivity
+    Lean: ADWEffectivePotential.effectivePotential_eq_integral,
+          ADWEffectivePotential.deriv_eq_zero_iff_gap, ADWEffectivePotential.exists_minimum
     Aristotle: manual
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Stipulated mean-field model with the d=4 NJL scalar kernel of `tetrad_gap_integral`.
 
     Args:
         C: Tetrad magnitude (order parameter)
@@ -821,28 +822,13 @@ def adw_effective_potential(C, G, Lambda, N_f):
     Returns:
         V_eff(C)
     """
-    # ⚠️ `abs(C)`, NOT `C`. This read `if C < 1e-15`, which caught EVERY negative
-    # tetrad magnitude and returned 0.0 — flattening the entire negative branch of a
-    # DOUBLE WELL to zero. Every term above is even in `C` (`C²`, `C⁴`, and `C²`
-    # inside the log), so `V(-C) = V(C)` identically; measured before the fix:
-    #     V(+0.5, G=1, Λ=10, N_f=4) = -0.49876809672521716
-    #     V(-0.5, …)                =  0.0
-    # The guard's only job is the `Λ²/C²` division at the origin, which is a
-    # statement about |C|.
-    #
-    # LATENT, not observed: every caller today samples C >= 0 only —
-    # `gap_equation.py:334` `np.linspace(0, Lambda, n_points)`, the minimizer's
-    # `bounds=(1e-6 * Lambda, C_max)` at `gap_equation.py:220`, and
-    # `ginzburg_landau.py:683` `np.linspace(0.5, 5.0, …)`. So no published figure
-    # or solver result was wrong. The fix is to keep it that way if a caller ever
-    # sweeps the full double well; `test_effective_potential_even_in_C` is the guard.
+    # The guard is on |C|, because V_eff is even in C and only the origin needs it.
     if abs(C) < 1e-15:
         return 0.0
     V_tree = C**2 / (2.0 * G)
-    prefactor = N_f / (16.0 * np.pi**2)
-    ratio_sq = Lambda**2 / C**2
-    V_1loop = -prefactor * (Lambda**2 * C**2 - C**4 * np.log(ratio_sq + 1.0))
-    return V_tree + V_1loop
+    z = (C / Lambda)**2
+    loop = z + np.log1p(z) - z**2 * np.log1p(1.0 / z)
+    return V_tree - N_f * Lambda**4 / (32.0 * np.pi**2) * loop
 
 
 def adw_critical_coupling(Lambda, N_f):
@@ -851,12 +837,12 @@ def adw_critical_coupling(Lambda, N_f):
 
     G_c = 8π² / (N_f · Λ²)
 
-    Derived from d²V_eff/dC²|_{C=0} = 0 with V_eff = C²/(2G) - (N_f/16π²)[...].
+    Derived from d²V_eff/dC²|_{C=0} = 0 with the V_eff of `adw_effective_potential`.
     For G > G_c, the origin becomes unstable and the effective potential
     develops a nontrivial minimum at C ≠ 0 (tetrad condensation).
 
     Lean: critical_coupling_pos (ADWMechanism.lean)
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Derived here from the stipulated potential `adw_effective_potential`.
 
     Args:
         Lambda: UV cutoff
@@ -884,7 +870,7 @@ def adw_curvature_at_origin(G, Lambda, N_f):
 
     Lean: curvature_zero_at_Gc (ADWMechanism.lean)
     Aristotle: f8de66d1
-    Source: Diakonov, arXiv:1109.0091 (2011); Wetterich, PRD 70, 105004 (2004)
+    Source: Derived here from the stipulated potential `adw_effective_potential`.
 
     Args:
         G: ADW coupling constant
@@ -2552,8 +2538,8 @@ def tetrad_gap_integral(Delta, Lambda, N_f=1, d=4):
     an inverse-z series avoid the old large-ratio subtraction. A nonzero
     mathematical result that cannot be represented raises ArithmeticError.
     Inputs are finite real scalars, Delta>=0, Lambda,N_f>0; bools rejected.
-    This model shares a threshold with the separate regulated potential,
-    not its positive stationary roots or a microscopic ADW derivation.
+    It is the loop term in the slope of `adw_effective_potential`:
+    V'(C) = C (1/G - N_f I(C)). No microscopic ADW derivation is supplied.
 
     Lean: gapIntegral_pos, gapIntegral_strictAnti (TetradGapEquation.lean)
     Aristotle: 79e07d55
@@ -2590,9 +2576,8 @@ def tetrad_critical_coupling_integral(Lambda, N_f=1, d=4):
     """Representable positive scalar threshold 8*pi^2/(N_f*Lambda^2).
 
     Mantissa/exponent scaling avoids premature product overflow/underflow.
-    Nonrepresentable results raise ArithmeticError. Agreement with the
-    regulated model concerns this coefficient only, not full potentials,
-    positive roots, normalization derivation or physical ADW equivalence.
+    Nonrepresentable results raise ArithmeticError. Equal to
+    `adw_critical_coupling`; no microscopic ADW derivation is supplied.
 
     Lean: criticalCoupling_pos (TetradGapEquation.lean)
     Aristotle: 79e07d55
@@ -8529,6 +8514,33 @@ def photon_energy_density(temperature):
         Energy density in the matching natural units
     """
     return np.pi ** 2 / 15.0 * temperature ** 4
+
+
+def matter_like_distance_ratio(z: float) -> float:
+    """Least D_M/D_H of a flat universe that expands like matter or more steeply.
+
+        D_M/D_H >= 2 [(1+z)^{3/2} - (1+z)]
+
+    with equality for matter alone.
+
+    Lean: AlcockPaczynskiBound.apRatio_dust, AlcockPaczynskiBound.dust_bound
+    """
+    return 2.0 * ((1.0 + z) ** 1.5 - (1.0 + z))
+
+
+def topological_vacuum_density(c_h: float, lambda_qcd: float, planck_mass: float) -> float:
+    """Self-consistent de Sitter density of a vacuum energy c_H Lambda^3 H.
+
+        rho = c_H^2 (8 pi/3) Lambda^6 / M_P^2
+
+    The coefficient c_H is not known. Both scales and the fourth root of the result
+    are in the same unit.
+
+    Lean: StrongCPTopologicalDE.deSitter_selfconsistent_iff
+    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eq. (7)
+        (Eq. (2) in versions 1 to 3)
+    """
+    return c_h ** 2 * (8.0 * np.pi / 3.0) * lambda_qcd ** 6 / planck_mass ** 2
 
 
 def conservation_flrw_rate(rho, p, hubble):

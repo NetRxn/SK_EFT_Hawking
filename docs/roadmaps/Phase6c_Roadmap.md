@@ -56,8 +56,8 @@
 - `src/strong_cp_de/`: 3 modules (`__init__.py`, `zhitnitsky_eval.py`, `combined_de_consistency.py`) + 14 pytest cases.
 - `papers/paper32_strong_cp_de/paper_draft.tex`: short formalization paper, compiles clean.
 - `fig_zhitnitsky_de_theta_scan` + companion `Phase6c1_StrongCPDarkEnergy_Technical.ipynb` / `_Stakeholder.ipynb` shipped + `validate.py --check notebook_exec` clean.
-- ρ_DE prediction at PDG Λ_QCD = 0.1 GeV: 6.71×10⁻⁹ eV⁴ vs observed 2.8×10⁻¹¹ eV⁴ (factor ~240×, within 3-orders claim).
-- Correctness-push theorem `combined_zhitnitsky_qtheory_exceeds_observation` shipped: any positive q-theory contribution added to Zhitnitsky at PDG scale exceeds observation, forcing one-mechanism commitment.
+- Topological density at Λ_QCD = 0.1 GeV: the bare scale Λ_QCD⁶/M_P² is 6.71×10⁻⁹ eV⁴, 260 to 270 times the observed 2.55×10⁻¹¹ eV⁴. The full estimate has the uncomputed factor c_H²·8π/3, and a match requires 0.021 < c_H < 0.022.
+- `combined_zhitnitsky_qtheory_exceeds_observation`: the bare scale plus any positive density exceeds the bare scale. It does not exclude two mechanisms from acting together.
 - Cross-bridge to `Z16AnomalyComputation.sm_anomaly_with_nu_R` (anomaly-cancellation pillar) and `ModularInvarianceConstraint.framing_anomaly_constraint 24` (chiral central charge) — both load-bearing in proof bodies.
 - `PARAMETER_PROVENANCE` entries added 2026-04-29 for `LAMBDA_QCD_GEV`, `NEUTRON_EDM_BOUND`, `RHO_DE_OBSERVED_EV4` per CHECK 15 / Invariant 8.
 - Adversarial citation BLOCKERs (`KlinkhamerVolovik2010`, `VanWaerbeke2025` titles) corrected in registry + paper bibliography.
