@@ -18,6 +18,8 @@ Six modules are original to this repository: `MarkovSemigroups/Compat.lean`,
 `LatticeGauge/CompactGroupStrongCouplingDecay.lean` and `ClassicalIsingDecay.lean`. The chain
 lemma `condDist_cylinder_eq_of_agree_on_zero_influence` in `CovarianceDecay.lean` restates
 an argument from upstream `LGT/MassGap/StrongCoupling.lean` for a general specification.
+`UnitaryStrongCouplingDecay.lean` and `CompactGroupStrongCouplingDecay.lean` also adapt proof
+steps and statements from that upstream file.
 
 The [manifest](source-manifest.json) records the upstream path and hash and the ported
 hash of every module. The [Apache 2.0 license](LICENSE) is the `lgt` copy, verbatim.
