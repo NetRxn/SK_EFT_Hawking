@@ -337,7 +337,8 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
         # Preserve the deterministic soundness checks also used by pre-commit on main.
         if "lean-deep" in active or paths & {"src/core/formulas.py", "src/core/constants.py",
                                              "scripts/validation/_config.py", "scripts/validate_helpers.py"}:
-            checks.update(("formula_grounding", "native_decide_regression", "placeholder_not_cited"))
+            checks.update(("formula_grounding", "native_decide_regression", "placeholder_not_cited",
+                           "existential_witness_disclosure"))
         if "papers" in active:
             checks.add("placeholder_not_cited")
         if "src/core/constants.py" in paths:

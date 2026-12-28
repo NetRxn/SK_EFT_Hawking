@@ -4,7 +4,7 @@
 
 **Purpose.** Catalogue the project's load-bearing tracked-hypothesis Props — Lean predicates consumed by substantive theorems but NOT independently derived. Each is a *constructive* alternative to a global `axiom`: the claim is packaged as a `def … : Prop` and taken as an explicit hypothesis, making the project's assumption surface visible at the type-signature level (Pipeline Invariant #15/#16).
 
-**Count.** 48 tracked hypotheses 4 headline, 15 external_boundary, 22 discharge_future, 7 local.
+**Count.** 46 tracked hypotheses 4 headline, 15 external_boundary, 22 discharge_future, 5 local.
 
 ---
 
@@ -450,15 +450,6 @@
 
 ## Local / intermediate (module-scoped algebraic hypothesis)
 
-### `H_BilocalPointlikeLimit`
-
-**Statement.** In the pointlike limit ϕ(0)→ϕ(∞) (dilution→1) the bilocal field reduces to the pointlike SM Higgs doublet; the non-trivial content is bilocalDilution b = 1.
-
-- status `active` · eliminability `hard` · module `BHLGaugeEmbedding`
-- **Posture.** Pointlike-limit reduction of the bilocal BHL field to the SM Higgs doublet.
-- **Source.** BHL minimal embedding (bilocal → pointlike).
-- **Risk.** Non-trivial quantitative claim (any spread bilocal field has dilution<1).
-
 ### `H_CFZ2_sq_a`
 
 **Statement.** Mirror of H_CFZ2_sq_e at the (aAdd, aAdd, aAdd) index triple (hexagon double-swap identity for the Z/2 Drinfeld-center functor).
@@ -485,15 +476,6 @@
 - **Posture.** Dim-6 decoupling bound between the two ν_R embeddings.
 - **Source.** WAVE2-OPEN-5b (k=2, generic dim-6) EFT decoupling.
 - **Risk.** Tracked EFT-decoupling bound.
-
-### `H_HSCovariantBosonisation`
-
-**Statement.** Hubbard–Stratonovich bosonisation of the BHL 4-fermion operator yields an auxiliary field gauge-covariant under SU(2)_L×U(1)_Y with hypercharge +1/2.
-
-- status `active` · eliminability `hard` · module `BHLGaugeEmbedding`
-- **Posture.** Gauge-covariance + hypercharge of the HS auxiliary field in the BHL embedding.
-- **Source.** BHL gauge embedding; HS bosonisation.
-- **Risk.** Non-trivial (hypercharge could be 0 or +1).
 
 ### `H_MixedChannelZ16Cancels`
 
