@@ -2329,13 +2329,11 @@ CITATION_REGISTRY = {
         'used_in': ['papers/paper20_scalar_rung/paper_draft.tex',
                     'lean/SKEFTHawking/BHLGaugeEmbedding.lean'],
         'provides': [],
-        'notes': 'Hill 2025 redux: bilocal H^i(x,y) ∼ ψ̄_R(x) ψ_L^i(y) with '
-                 'internal wave-function ϕ(r). The dilution factor '
-                 'ϕ(0)/ϕ(∞) is the order parameter resolving the BHL gap '
-                 'problem; natural composite scale ~ 6 TeV with quartic λ '
-                 'consistent with m_H = 125 GeV at few-percent fine-tuning. '
-                 'Most recent load-bearing anchor for Scenario A. '
-                 'doi_verified pending — arXiv abstract fetch round.',
+        'notes': 'Bound state with an internal wave-function ϕ(r) in the Yukawa potential of a '
+                 'coloron of mass M₀. Inputs: |μ| = 88 GeV, which is the observed Higgs mass, '
+                 'and g_Y ≈ 1. Outputs: M₀ ≈ 6 TeV (Eqs. 115-122) and the quartic coupling '
+                 'λ ≈ 0.23 (Eq. 131). ϕ(0) falls like √(|μ|/M₀), and the tuning is linear in '
+                 '|μ|/M₀, about 1%. The paper does not predict the Higgs mass from ϕ(0).',
     },
     # AndrianovAndrianovAfonin2020 entry REMOVED 2026-04-26 after Stage 13
     # adversarial round verified arXiv:1906.09579 actually resolves to
@@ -2471,11 +2469,10 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/Cvetic1999.pdf',
         'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
         'provides': [],
-        'notes': 'Canonical review of top-quark condensation (BHL/MTY/topcolor). '
-                 'Documents that the (1,2)_{+1/2} Higgs identification is generic '
-                 'to the BHL-class embedding; surveys two-doublet and '
-                 'neutrino-condensate extensions. doi_verified pending — APS '
-                 'RMP CrossRef + arXiv hep-ph/9702381 fetch round.',
+        'notes': 'Review of top-quark condensation. Table I gives m_t and m_H of the minimal '
+                 'model: quark loop only (m_H ≈ 2 m_t) and the one-loop running of Bardeen, Hill '
+                 'and Lindner (m_t = 218 GeV, m_H = 239 GeV at a cutoff of 10¹⁹ GeV). '
+                 'doi_verified pending — APS RMP CrossRef + arXiv hep-ph/9702381 fetch round.',
     },
     'PDG2024': {
         'authors': 'Navas, S. et al. (Particle Data Group)',

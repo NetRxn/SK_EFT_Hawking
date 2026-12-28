@@ -1,147 +1,156 @@
-"""Phase 5z Wave 1b: BHL gauge-embedding numerics.
+"""Higgs and top masses from top-quark condensation, and Hill's extended bound state.
 
-Concrete numerical companions to ``lean/SKEFTHawking/BHLGaugeEmbedding.lean``.
-Implements the leading-order BHL formula `m_H = sqrt(2) * m_t`, the BHL
-gap problem demonstration, and the Hill 2025 bilocal correction recovering
-m_H = 125 GeV from BHL-overshooting predictions.
+Minimal model: the Higgs boson is a pointlike top-antitop state. Its Yukawa and quartic couplings
+diverge at the cutoff Λ, and their running fixes m_t and m_H for a given Λ.
 
-Per Phase 5z O.2 deep research verdict (Scenario A, structural-analogy
-strength 3/5).
+Extended bound state: the pair has an internal wave function ϕ(r) in the Yukawa potential of a
+gluon-like boson of mass M₀. The mass parameter |μ| and the Yukawa coupling g_Y are inputs, and M₀
+is the output.
 
 References:
-- Bardeen, Hill, Lindner, PRD 41, 1647 (1990)
-- Hill, "Natural Top Quark Condensation (a Redux)," arXiv:2503.21518 (2025)
-- Andrianov, Andrianov, Afonin, EPJ C 80, 1179 (2020)
+- Bardeen, Hill, Lindner, PRD 41, 1647 (1990), as tabulated in the next reference
+- Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381
+- Hill, arXiv:2503.21518 (2025)
 """
 
 from __future__ import annotations
 
-import numpy as np
+from functools import lru_cache
 
+import numpy as np
+from scipy.integrate import solve_ivp
+from scipy.optimize import brentq
+
+from src.core.constants import EW_PARAMS, TOP_CONDENSATION
 from src.core.formulas import (
-    bhl_higgs_mass,
-    bhl_minimal_overshoot_factor,
-    bilocal_correction_factor,
-    bilocal_corrected_higgs_mass,
+    one_loop_gauge_couplings_sq,
+    one_loop_top_higgs_running,
     pagels_stokar_vev_sq,
+    quark_loop_couplings_sq,
 )
 
+_V = EW_PARAMS["V_EW_GEV"]
+_M_Z = EW_PARAMS["M_Z_GEV"]
+_G_SQ_MZ = tuple(TOP_CONDENSATION[k] for k in ("G1_SQ_MZ", "G2_SQ_MZ", "G3_SQ_MZ"))
+# Quartic over Yukawa squared where only the terms without gauge couplings count
+_UV_RATIO = (np.sqrt(65.0) - 1.0) / 8.0
+# Beyond this radius, in units of 1/M₀, the potential e^(-2r)/r is below 1e-11
+_R_MAX = 12.0
 
-def bhl_minimal_prediction(m_t: float = 220.0) -> dict:
-    """BHL minimal prediction at the Pendleton-Ross IR fixed point.
 
-    At the canonical BHL benchmark (Λ = M_Pl, N_c = 3), m_t ≈ 220 GeV
-    saturates the compositeness boundary condition; m_H = sqrt(2) * m_t
-    follows from the Nambu sum rule at leading large-N_c.
+def quark_loop_masses(lambda_uv: float) -> tuple[float, float]:
+    """(m_t, m_H) in GeV of the minimal model when only the top loop runs the couplings."""
+    m_t = brentq(lambda m: pagels_stokar_vev_sq(3, m, lambda_uv) - _V ** 2,
+                 1.0, lambda_uv / np.e, xtol=1e-8)
+    m_h = brentq(lambda m: m - _V * np.sqrt(quark_loop_couplings_sq(m, lambda_uv)[1]),
+                 1.0, lambda_uv / np.e, xtol=1e-8)
+    return float(m_t), float(m_h)
 
-    Parameters
-    ----------
-    m_t : float
-        Top-quark mass at the BHL benchmark, default 220 GeV.
 
-    Returns
-    -------
-    dict
-        ``{'m_t_GeV': 220, 'm_H_GeV': ~311, 'm_H_over_m_t': sqrt(2)}``
+def compositeness_masses(lambda_uv: float, g_sq_mz: tuple = _G_SQ_MZ) -> tuple[float, float]:
+    """(m_t, m_H) in GeV of the minimal model with one-loop Standard Model running.
+
+    The Yukawa and quartic couplings are infinite at lambda_uv, with the ratio that the running
+    approaches there. Each mass is evaluated at its own scale.
     """
-    m_h = bhl_higgs_mass(m_t)
-    return {
-        "m_t_GeV": m_t,
-        "m_H_GeV": m_h,
-        "m_H_over_m_t": m_h / m_t,
-    }
+    if lambda_uv < 5e3:
+        raise ValueError("The cutoff must be at least 5 TeV.")
+
+    def rhs(t, y):
+        inv_y_sq, ratio = y
+        y_sq = 1.0 / inv_y_sq
+        d_y, d_lam = one_loop_top_higgs_running(
+            y_sq, ratio * y_sq, one_loop_gauge_couplings_sq(np.exp(t), g_sq_mz, _M_Z))
+        return [-d_y * inv_y_sq ** 2, (d_lam - ratio * d_y) * inv_y_sq]
+
+    run = solve_ivp(rhs, [np.log(lambda_uv), np.log(100.0)], [1e-6, _UV_RATIO],
+                    method="LSODA", rtol=1e-9, atol=1e-12, dense_output=True)
+    if not run.success:
+        raise RuntimeError(run.message)
+
+    def y_sq(m):
+        return 1.0 / run.sol(np.log(m))[0]
+
+    def lam(m):
+        return run.sol(np.log(m))[1] * y_sq(m)
+
+    hi = 0.5 * lambda_uv
+    m_t = brentq(lambda m: _V * np.sqrt(y_sq(m) / 2.0) - m, 100.0, hi)
+    m_h = brentq(lambda m: _V * np.sqrt(lam(m)) - m, 100.0, hi)
+    return float(m_t), float(m_h)
 
 
-def bhl_gap_against_pdg(m_h_pdg: float = 125.20) -> dict:
-    """Quantify the BHL gap problem against the PDG observed Higgs mass.
+def _wave_function(c: float, mu: float):
+    """u = rϕ with u″ = (μ² − c e^(−2r)/r) u and u(0) = 0, for M₀ = 1."""
+    r0 = 1e-8
+    return solve_ivp(lambda r, y: [y[1], (mu ** 2 - c * np.exp(-2.0 * r) / r) * y[0]],
+                     [r0, _R_MAX], [r0, 1.0 - c * r0], rtol=1e-10, atol=1e-13, dense_output=True)
 
-    The BHL minimal prediction (m_H ≈ 310 GeV) overshoots PDG (125.20 GeV)
-    by ~2.5×; the gap motivates the Hill bilocal correction.
 
-    Parameters
-    ----------
-    m_h_pdg : float
-        PDG observed m_H in GeV, default 125.20.
+@lru_cache(maxsize=256)
+def bilocal_coupling(mu_over_m0: float) -> float:
+    """g₀²N_c/8π² at which Hill's bound-state equation has the eigenvalue −|μ|² (Eq. 115)."""
+    if not 0 <= mu_over_m0 <= 0.3:
+        raise ValueError("The ratio |mu|/M0 must lie between 0 and 0.3.")
 
-    Returns
-    -------
-    dict
-        ``{'m_H_BHL_GeV', 'm_H_PDG_GeV', 'overshoot_factor', 'gap_GeV'}``
+    def mismatch(c):
+        u, du = _wave_function(c, mu_over_m0).y[:, -1]
+        return du + mu_over_m0 * u
+
+    return float(brentq(mismatch, 3.0, 5.0, xtol=1e-11) / np.pi)
+
+
+def bilocal_excess(mu_over_m0: float) -> float:
+    """(g₀² − g_c²)/g_c² at the ratio |μ|/M₀."""
+    return bilocal_coupling(mu_over_m0) / bilocal_coupling(0.0) - 1.0
+
+
+def bilocal_yukawa(mu_over_m0: float, n_c: int = 3) -> float:
+    """Yukawa coupling of the normalized bound state (Hill, Eq. 117)."""
+    if mu_over_m0 <= 0:
+        raise ValueError("A normalizable state needs |mu| > 0.")
+    c = np.pi * bilocal_coupling(mu_over_m0)
+    sol = _wave_function(c, mu_over_m0).sol
+    # Gauss-Legendre nodes on (0, R_MAX); outside, u falls as exp(-|mu| r)
+    x, w = np.polynomial.legendre.leggauss(400)
+    r, w = 0.5 * _R_MAX * (x + 1.0), 0.5 * _R_MAX * w
+    u = sol(r)[0]
+    norm = 4.0 * np.pi * (np.sum(w * u ** 2) + sol(_R_MAX)[0] ** 2 / (2.0 * mu_over_m0))
+    overlap = 4.0 * np.pi * np.sum(w * u * np.exp(-2.0 * r)) / np.sqrt(norm)
+    jacobian = 16.0
+    return float(np.sqrt(n_c * jacobian / 2.0) * c / n_c * overlap)
+
+
+def bilocal_scale(g_y: float = 1.0, mu: float = EW_PARAMS["M_H_GEV"] / np.sqrt(2.0)) -> float:
+    """Mass M₀ [GeV] of the binding boson for the inputs g_Y and |μ| = m_H/√2."""
+    ratio = brentq(lambda x: bilocal_yukawa(x) - g_y, 1e-4, 0.1, xtol=1e-10)
+    return float(mu / ratio)
+
+
+def higgs_mass_from_vanishing_quartic(m0: float, m_t: float = EW_PARAMS["M_TOP_GEV"],
+                                      g_sq_mz: tuple = _G_SQ_MZ) -> float:
+    """m_H [GeV] at one loop when the quartic coupling vanishes at m0.
+
+    The Yukawa coupling starts from √2 m_t/v at m_t. The result is λ^(1/2) v at the scale m_H.
     """
-    m_h_bhl = bhl_higgs_mass(220.0)
-    return {
-        "m_H_BHL_GeV": m_h_bhl,
-        "m_H_PDG_GeV": m_h_pdg,
-        "overshoot_factor": m_h_bhl / m_h_pdg,
-        "gap_GeV": m_h_bhl - m_h_pdg,
-    }
+    if m0 <= m_t:
+        raise ValueError("M0 must exceed the top mass.")
 
+    def gauge(t):
+        return one_loop_gauge_couplings_sq(np.exp(t), g_sq_mz, _M_Z)
 
-def bilocal_correction_required(
-    m_h_target: float = 125.20, m_t: float = 220.0
-) -> float:
-    """Bilocal dilution factor required to match a target m_H.
+    def d_y(t, y):
+        return [one_loop_top_higgs_running(y[0], 0.0, gauge(t))[0]]
 
-    Solves m_h_target = (φ(0)/φ(∞)) * sqrt(2) * m_t for the dilution.
+    t_top, t_uv, t_low = np.log(m_t), np.log(m0), np.log(40.0)
+    start = [2.0 * m_t ** 2 / _V ** 2]
+    up = solve_ivp(d_y, [t_top, t_uv], start, rtol=1e-9, dense_output=True).sol
+    down = solve_ivp(d_y, [t_top, t_low], start, rtol=1e-9, dense_output=True).sol
 
-    Parameters
-    ----------
-    m_h_target : float
-        Target Higgs mass (default PDG 125.20 GeV).
-    m_t : float
-        BHL benchmark top mass (default 220 GeV).
+    def d_lam(t, lam):
+        y_sq = (up if t >= t_top else down)(t)[0]
+        return [one_loop_top_higgs_running(y_sq, lam[0], gauge(t))[1]]
 
-    Returns
-    -------
-    float
-        Required dilution factor `φ(0)/φ(∞)` ∈ (0, 1).
-    """
-    return m_h_target / bhl_higgs_mass(m_t)
-
-
-def bilocal_correction_scan(
-    dilution_range: np.ndarray, m_t: float = 220.0
-) -> np.ndarray:
-    """Scan corrected Higgs mass over a range of bilocal dilutions.
-
-    Per Hill 2025, the dilution factor varies smoothly from 1
-    (pointlike, BHL minimal) to ~0 (deep bilocal, super-suppressed
-    Yukawa). The PDG value 125.20 GeV is recovered at dilution ≈ 0.402.
-
-    Parameters
-    ----------
-    dilution_range : np.ndarray
-        Values of `φ(0)/φ(∞)` to scan.
-    m_t : float
-        Top mass benchmark, default 220 GeV.
-
-    Returns
-    -------
-    np.ndarray
-        Corrected m_H values [GeV] across the scan.
-    """
-    return np.array(
-        [bilocal_corrected_higgs_mass(d, m_t) for d in dilution_range]
-    )
-
-
-def bhl_pagels_stokar_vev_check(
-    n_c: int = 3, m_t: float = 173.0, lambda_uv: float = 1.22e19
-) -> float:
-    """Check the Pagels-Stokar formula at SM benchmark values.
-
-    Parameters
-    ----------
-    n_c : int
-        Number of colors, default 3 (SM).
-    m_t : float
-        Top mass [GeV], default 173.
-    lambda_uv : float
-        UV cutoff [GeV], default M_Pl ≈ 1.22e19.
-
-    Returns
-    -------
-    float
-        Predicted v² [GeV²].
-    """
-    return pagels_stokar_vev_sq(n_c, m_t, lambda_uv)
+    lam = solve_ivp(d_lam, [t_uv, t_low], [0.0], rtol=1e-9, atol=1e-12, dense_output=True).sol
+    return float(brentq(lambda m: _V * np.sqrt(max(lam(np.log(m))[0], 0.0)) - m,
+                        40.0, 0.99 * m0))

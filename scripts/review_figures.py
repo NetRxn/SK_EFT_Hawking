@@ -1215,22 +1215,18 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
     ),
     FigureSpec(
-        name="fig_bhl_bilocal_correction",
-        function="fig_bhl_bilocal_correction",
+        name="fig_top_condensation_masses",
+        function="fig_top_condensation_masses",
         caption=(
-            "Phase 5z Wave 1b — BHL gap problem and Hill 2025 bilocal "
-            "correction. Left panel: bilocal-corrected m_H = (φ(0)/φ(∞)) "
-            "√2 m_t versus dilution at the BHL benchmark m_t = 220 GeV. "
-            "BHL minimal (dilution = 1) overshoots PDG (125.20 GeV) by "
-            "~2.5×; Hill 2025 dilution ≈ 0.402 recovers PDG within 1 GeV. "
-            "Right panel: required dilution to match PDG m_H as function "
-            "of m_t. BHL benchmark m_t = 220 GeV (dashed cross) vs. "
-            "PDG m_t = 172.57 GeV (dotted amber) frame the natural BHL "
-            "dilution range. Lean: bhl_minimal_overshoots_pdg, "
-            "bilocal_correction_can_match_pdg."
+            "Top-quark condensation. Left: top and Higgs masses of the minimal model with one-loop "
+            "running (lines) and the published values of Table I in Cvetic (1999) (points), "
+            "against the cutoff. Dashed: measured masses. Right: relative excess of the coupling "
+            "over its critical value at the observed Higgs mass, in the pointlike model and in "
+            "Hill's extended bound state. The point marks the scale at which the bound state has "
+            "a Yukawa coupling of 1."
         ),
-        needs_experiments=False, expected_traces=4,
-        expected_axes={"xaxis": "dilution", "yaxis": "m_H"},
+        needs_experiments=False, expected_traces=7,
+        expected_axes={"xaxis": "Cutoff", "yaxis": "Mass"},
         physics_checks=[], color_keys=["steel_blue", "amber", "cross"],
     ),
     FigureSpec(
@@ -1983,8 +1979,8 @@ def generate_figures() -> dict[str, Path]:
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
         fig_higgs_mass_parameter_scan,
-        # Phase 5z Wave 1b: BHL gap problem + Hill bilocal correction
-        fig_bhl_bilocal_correction,
+        # Phase 5z Wave 1b: top-quark condensation
+        fig_top_condensation_masses,
         # Phase 5z Wave 3: EW phase transition phase diagram
         fig_ew_transition_phase_diagram,
         # Phase 6c Wave 2: EWBG ↔ chirality wall verdict
@@ -2180,7 +2176,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
-        "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
+        "fig_top_condensation_masses": fig_top_condensation_masses,
         "fig_ew_transition_phase_diagram": fig_ew_transition_phase_diagram,
         "fig_ewbg_allowed_region": fig_ewbg_allowed_region,
         "fig_seesaw_y_m_r_band": fig_seesaw_y_m_r_band,
@@ -2371,8 +2367,8 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_doublon_gate_spectrum,
         # Phase 5z Wave 1: scalar-rung Higgs-mass parameter scan
         fig_higgs_mass_parameter_scan,
-        # Phase 5z Wave 1b: BHL gap problem + Hill bilocal correction
-        fig_bhl_bilocal_correction,
+        # Phase 5z Wave 1b: top-quark condensation
+        fig_top_condensation_masses,
         # Phase 5z Wave 3: EW phase transition phase diagram
         fig_ew_transition_phase_diagram,
         # Phase 6c Wave 2: EWBG ↔ chirality wall verdict
@@ -2566,7 +2562,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_phase5x_candidate_viability_matrix": fig_phase5x_candidate_viability_matrix,
         "fig_doublon_gate_spectrum": fig_doublon_gate_spectrum,
         "fig_higgs_mass_parameter_scan": fig_higgs_mass_parameter_scan,
-        "fig_bhl_bilocal_correction": fig_bhl_bilocal_correction,
+        "fig_top_condensation_masses": fig_top_condensation_masses,
         "fig_ew_transition_phase_diagram": fig_ew_transition_phase_diagram,
         "fig_ewbg_allowed_region": fig_ewbg_allowed_region,
         "fig_seesaw_y_m_r_band": fig_seesaw_y_m_r_band,

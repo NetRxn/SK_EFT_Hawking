@@ -7410,128 +7410,89 @@ def scalar_rung_quantitative_match(m_h_pred, m_h_obs=125.20, tolerance=0.5):
 
 
 # ════════════════════════════════════════════════════════════════════
-# Phase 5z Wave 1b: BHL gauge embedding (BHLGaugeEmbedding.lean)
-# ════════════════════════════════════════════════════════════════════
-# Per O.2 verdict (Scenario A 3/5): Bardeen-Hill-Lindner / Miransky-
-# Tanabashi-Yamawaki / Hill 2025 transplant onto WetterichNJL Clifford-16
-# basis. Concrete leading-order BHL formula plus Hill 2025 bilocal
-# correction recovering m_H = 125 GeV.
+# Top-quark condensation: minimal model and Hill's extended bound state
+# Quartic convention in this block: V = (λ/2)(H†H)², so m_H = √λ v and
+# m_t = g_t v/√2 with v = 246 GeV.
 # ════════════════════════════════════════════════════════════════════
 
 
-def bhl_higgs_mass(m_t):
-    """BHL leading-order Higgs mass: ``m_H = sqrt(2) * m_t``.
+def quark_loop_couplings_sq(mu, lambda_uv, n_c=3):
+    """Top Yukawa coupling squared and quartic coupling when only the top loop runs.
 
-    The Nambu sum rule at leading large-N_c. At the BHL benchmark
-    (Λ = M_Pl, N_c = 3, IR Pendleton-Ross fixed point) yields
-    m_t ≈ 220 GeV, m_H ≈ 311 GeV.
+    g_t² = 16π²/(N_c ln(Λ²/μ²)) and λ = 2 g_t², both infinite at the cutoff. The ratio gives
+    m_H = 2 m_t up to the difference between the scales m_H and m_t.
 
-    Lean: BHLGaugeEmbedding.bhlHiggsMass_eq_sqrt2_times_top
-    Aristotle: manual
-    Source: Bardeen, Hill, Lindner, PRD 41, 1647 (1990), Eqs. (3.6)-(3.8);
-        Phase 5z Wave 1b correctness-push anchor.
+    Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.10)-(2.14).
 
     Parameters
     ----------
-    m_t : float
-        Top-quark mass [GeV].
+    mu, lambda_uv : float
+        Scale and cutoff [GeV], mu < lambda_uv.
+    n_c : int
+        Number of colours.
 
     Returns
     -------
-    float
-        Predicted Higgs mass [GeV].
+    tuple of float
+        (g_t², λ) at the scale mu.
     """
-    if m_t <= 0:
-        raise ValueError("Top-quark mass must be positive.")
-    return float(np.sqrt(2.0) * m_t)
+    if not 0 < mu < lambda_uv:
+        raise ValueError("The scale must be positive and below the cutoff.")
+    g_sq = 16.0 * np.pi ** 2 / (n_c * np.log(lambda_uv ** 2 / mu ** 2))
+    return float(g_sq), float(2.0 * g_sq)
 
 
-def bhl_minimal_overshoot_factor(m_h_pdg=125.20, m_t_bhl=220.0):
-    """BHL gap problem: ratio of BHL minimal m_H to PDG observed m_H.
+def one_loop_gauge_couplings_sq(mu, g_sq_mz, m_z):
+    """Squared gauge couplings (g₁², g₂², g₃²) at the scale mu, six flavours, one loop.
 
-    Quantifies the failure of the *minimal* BHL embedding (without bilocal
-    correction). Approximately 2.48× overshoot motivates Hill 2025
-    bilocal mechanism.
+    16π² dg_i/d ln μ = b_i g_i³ with b = (41/6, −19/6, −7) and g₁ = g′.
 
-    Lean: BHLGaugeEmbedding.bhl_minimal_overshoots_pdg
-    Aristotle: manual
-    Source: PDG 2024 Higgs mass value + BHL formula. Phase 5z Wave 1b
-        falsifiability anchor.
+    Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.18)-(2.19).
+    """
+    t = np.log(mu / m_z)
+    return tuple(g / (1.0 - 2.0 * b * g * t / (16.0 * np.pi ** 2))
+                 for g, b in zip(g_sq_mz, (41.0 / 6.0, -19.0 / 6.0, -7.0)))
+
+
+def one_loop_top_higgs_running(y_sq, lam, g_sq):
+    """One-loop running (d g_t²/d ln μ, dλ/d ln μ) of the Standard Model, top Yukawa only.
+
+    Source: Cvetič, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, Eqs. (2.16)-(2.20).
 
     Parameters
     ----------
-    m_h_pdg : float
-        PDG observed m_H [GeV], default 125.20.
-    m_t_bhl : float
-        BHL benchmark top mass [GeV], default 220.
-
-    Returns
-    -------
-    float
-        ``m_H_BHL / m_H_PDG``.
+    y_sq, lam : float
+        Top Yukawa coupling squared and quartic coupling.
+    g_sq : tuple of float
+        (g₁², g₂², g₃²) at the same scale.
     """
-    return bhl_higgs_mass(m_t_bhl) / m_h_pdg
+    g1, g2, g3 = g_sq
+    k = 16.0 * np.pi ** 2
+    d_y_sq = 2.0 * y_sq * (4.5 * y_sq - 8.0 * g3 - 2.25 * g2 - 17.0 / 12.0 * g1) / k
+    d_lam = (12.0 * (lam ** 2 + y_sq * lam - y_sq ** 2) - (9.0 * g2 + 3.0 * g1) * lam
+             + 2.25 * g2 ** 2 + 1.5 * g2 * g1 + 0.75 * g1 ** 2) / k
+    return d_y_sq, d_lam
 
 
-def bilocal_correction_factor(phi_zero, phi_inf):
-    """Hill 2025 bilocal wave-function dilution factor: ``φ(0) / φ(∞)``.
+def bilocal_quartic_estimate(g_y, scale_ratio, n_c=3):
+    """Hill's one-step estimate of the quartic coupling that a top loop generates below M₀.
 
-    The order parameter resolving the BHL gap problem. Near critical
-    coupling the dilution factor is exponentially suppressed; at the
-    Hill natural composite scale ~ 6 TeV the factor takes the value
-    that recovers m_H = 125 GeV from the BHL minimal m_H ≈ 311 GeV.
+    Solves λ = (g_Y⁴ − g_Y² λ − λ²) (N_c/4π²) ln(M₀/|μ|) for the positive λ.
 
-    Lean: BHLGaugeEmbedding.bilocalDilution_pos
-    Aristotle: manual
-    Source: Hill, "Natural Top Quark Condensation (a Redux),"
-        arXiv:2503.21518 (2025), §3.
+    Source: Hill, arXiv:2503.21518, Eq. (131).
 
     Parameters
     ----------
-    phi_zero : float
-        Wave-function at zero separation, > 0.
-    phi_inf : float
-        Asymptotic wave-function value, > 0.
-
-    Returns
-    -------
-    float
-        Dilution factor in (0, 1) for spread bilocals; equals 1 in the
-        pointlike limit.
+    g_y : float
+        Yukawa coupling of the top quark.
+    scale_ratio : float
+        M₀/|μ| > 1.
     """
-    if phi_zero <= 0 or phi_inf <= 0:
-        raise ValueError("Wave-function values must be positive.")
-    return float(phi_zero / phi_inf)
-
-
-def bilocal_corrected_higgs_mass(dilution, m_t):
-    """Hill 2025 bilocal-corrected BHL Higgs mass:
-    ``m_H = (φ(0)/φ(∞)) * sqrt(2) * m_t``.
-
-    The mechanism by which BHL recovers m_H = 125 GeV: at dilution
-    ≈ 0.402 with m_t = 220 GeV, m_H ≈ 125 GeV.
-
-    Lean: BHLGaugeEmbedding.bilocalCorrectedHiggsMass_pos
-    Aristotle: manual
-    Source: Hill, arXiv:2503.21518 (2025); BHL Eq. (3.6)-(3.8) with
-        Hill bilocal correction. Phase 5z Wave 1b 125-GeV-recovery
-        mechanism.
-
-    Parameters
-    ----------
-    dilution : float
-        Wave-function dilution `φ(0)/φ(∞)` ∈ (0, 1].
-    m_t : float
-        Top-quark mass [GeV].
-
-    Returns
-    -------
-    float
-        Corrected Higgs mass [GeV].
-    """
-    if dilution <= 0 or m_t <= 0:
-        raise ValueError("Dilution and top mass must be positive.")
-    return float(dilution * bhl_higgs_mass(m_t))
+    if g_y <= 0 or scale_ratio <= 1:
+        raise ValueError("The Yukawa coupling must be positive and M0 must exceed |mu|.")
+    c = n_c / (4.0 * np.pi ** 2) * np.log(scale_ratio)
+    b = 1.0 + c * g_y ** 2
+    return float((-b + np.sqrt(b ** 2 + 4.0 * c ** 2 * g_y ** 4)) / (2.0 * c))
 
 
 def pagels_stokar_vev_sq(n_c, m_t, lambda_uv):

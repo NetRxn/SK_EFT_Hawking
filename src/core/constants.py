@@ -5906,6 +5906,15 @@ EW_PARAMS = {
 }
 
 
+# Squared gauge couplings at M_Z that Bardeen, Hill and Lindner used (1990), g₁ = g′.
+# Quoted from Cvetič, Rev. Mod. Phys. 71, 513 (1999), after Eq. (2.20).
+TOP_CONDENSATION = {
+    'G1_SQ_MZ': 0.127,
+    'G2_SQ_MZ': 0.446,
+    'G3_SQ_MZ': 1.44,
+}
+
+
 # ════════════════════════════════════════════════════════════════════
 # Phase 5z Wave 2: Majorana Rung — Sterile-Neutrino + PMNS parameters
 #

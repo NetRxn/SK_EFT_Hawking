@@ -1484,13 +1484,12 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'PDG 2024 single canonical value: m_t = 172.57 ± 0.29. '
                               'Added 2026-04-26 to resolve prior coexistence of 172.57 / '
                               '172.69 / 172.76 across paper 20, EW.Y_TOP derivation, and '
-                              'fig_bhl_bilocal_correction. This value is now the project-'
+                              'fig_top_condensation_masses. This value is now the project-'
                               'wide canonical entry.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Phase 5z Wave 1b reference value for the bilocal-correction figure '
-                  '(fig_bhl_bilocal_correction right-panel PDG marker) and Wave 1b §6 '
-                  'BHL benchmark comparison (m_t_BHL = 220 GeV vs PDG 172.57 GeV).',
+        'notes': 'Compared with the top mass of the minimal top-condensation model in '
+                 'fig_top_condensation_masses.',
     },
     'EW.Y_TOP': {
         'value': 0.9912,
@@ -1511,6 +1510,48 @@ PARAMETER_PROVENANCE = {
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
         'notes': 'Tree-level value from the top mass and v.',
+    },
+    'TOP_CONDENSATION.G1_SQ_MZ': {
+        'value': 0.127,
+        'unit': 'dimensionless',
+        'tier': 'EXTRACTED',
+        'source': 'Cvetic, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, text after Eq. (2.20)',
+        'detail': "Squared hypercharge coupling g'^2 at M_Z that Bardeen, Hill and Lindner used "
+                  'for the values in Table I of the review.',
+        'doi': '10.1103/RevModPhys.71.513',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached PDF: g_1^2(M_Z) = 0.127.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Input of 1990, kept to reproduce the published table.',
+    },
+    'TOP_CONDENSATION.G2_SQ_MZ': {
+        'value': 0.446,
+        'unit': 'dimensionless',
+        'tier': 'EXTRACTED',
+        'source': 'Cvetic, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, text after Eq. (2.20)',
+        'detail': 'Squared SU(2) coupling g_2^2 at M_Z that Bardeen, Hill and Lindner used for '
+                  'the values in Table I of the review.',
+        'doi': '10.1103/RevModPhys.71.513',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached PDF: g_2^2(M_Z) = 0.446.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Input of 1990, kept to reproduce the published table.',
+    },
+    'TOP_CONDENSATION.G3_SQ_MZ': {
+        'value': 1.44,
+        'unit': 'dimensionless',
+        'tier': 'EXTRACTED',
+        'source': 'Cvetic, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, text after Eq. (2.20)',
+        'detail': 'Squared strong coupling g_3^2 at M_Z that Bardeen, Hill and Lindner used for '
+                  'the values in Table I of the review.',
+        'doi': '10.1103/RevModPhys.71.513',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached PDF: g_3^2(M_Z) = 1.44.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Input of 1990, kept to reproduce the published table.',
     },
     'EW.LAMBDA_UV_FIDUCIAL_GEV': {
         'value': 1.0e16,
