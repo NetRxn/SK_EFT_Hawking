@@ -3682,9 +3682,9 @@
       "tier_achieved": "arxiv-pdf",
       "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/KnoopEtAl2011Na23.pdf",
       "verdict": "success",
-      "fetched_at": "2026-05-11T16:16:51+00:00",
-      "size_bytes": 298144,
-      "url_used": "https://arxiv.org/pdf/1101.5234",
+      "fetched_at": "2026-12-28T12:21:52+00:00",
+      "size_bytes": 867421,
+      "url_used": "https://arxiv.org/pdf/1102.0572",
       "note": null
     },
     "KobayashiNomizu1963": {
@@ -3704,9 +3704,9 @@
       "tier_achieved": "arxiv-pdf",
       "primary_source_path": "Lit-Search/Phase-5c/primary-sources/Kolb2014.pdf",
       "verdict": "success",
-      "fetched_at": "2026-05-11T16:16:12+00:00",
-      "size_bytes": 153613,
-      "url_used": "https://arxiv.org/pdf/1206.2117",
+      "fetched_at": "2026-12-28T12:21:45+00:00",
+      "size_bytes": 740994,
+      "url_used": "https://arxiv.org/pdf/1207.6036",
       "note": null
     },
     "Kolobov2021": {
@@ -3891,9 +3891,9 @@
       "tier_achieved": "arxiv-pdf",
       "primary_source_path": "Lit-Search/Phase-5d/primary-sources/LevinWen2006.pdf",
       "verdict": "success",
-      "fetched_at": "2026-05-11T16:12:34+00:00",
-      "size_bytes": 480920,
-      "url_used": "https://arxiv.org/pdf/cond-mat/0404617",
+      "fetched_at": "2026-12-28T12:21:42+00:00",
+      "size_bytes": 233546,
+      "url_used": "https://arxiv.org/pdf/hep-th/0507118",
       "note": null
     },
     "Lewis2021VerifQC": {
@@ -6267,9 +6267,9 @@
       "tier_achieved": "arxiv-pdf",
       "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/WeiEtAl2016MajoranaJ2.pdf",
       "verdict": "success",
-      "fetched_at": "2026-05-11T16:16:49+00:00",
-      "size_bytes": 3114412,
-      "url_used": "https://arxiv.org/pdf/1601.01707",
+      "fetched_at": "2026-12-28T12:21:48+00:00",
+      "size_bytes": 204799,
+      "url_used": "https://arxiv.org/pdf/1601.01994",
       "note": null
     },
     "Weibel1994": {
@@ -7122,13 +7122,13 @@
     "vanKempen2002": {
       "bibkey": "vanKempen2002",
       "phase": "Phase-1-and-Background",
-      "tier_achieved": "crossref-json",
-      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/vanKempen2002.json",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/vanKempen2002.pdf",
       "verdict": "success",
-      "fetched_at": "2026-05-11T16:11:56+00:00",
-      "size_bytes": 10294,
-      "url_used": "https://api.crossref.org/works/10.1103/PhysRevLett.88.093201",
-      "note": "no arxiv id"
+      "fetched_at": "2026-12-28T12:21:38+00:00",
+      "size_bytes": 120763,
+      "url_used": "https://arxiv.org/pdf/cond-mat/0110610",
+      "note": null
     },
     "wenzl1988": {
       "bibkey": "wenzl1988",

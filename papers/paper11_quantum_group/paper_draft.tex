@@ -233,7 +233,7 @@ relations $E_0^3 E_1 - [3]_q E_0^2 E_1 E_0 + \cdots = 0$.
 We define the Hopf structure on $U_q(\widehat{\mathfrak{sl}}_2)$
 following the same architecture as the finite type: coproduct, counit,
 and antipode on all 8 generators via \texttt{RingQuot.liftAlgHom}
-(\texttt{Uqsl2AffineHopf.lean}, 201 theorems, zero \sorry{}). The
+(\texttt{Uqsl2AffineHopf.lean}, 201 theorems, zero sorry). The
 \texttt{Bialgebra} and \texttt{HopfAlgebra} instances are fully wired:
 the coproduct $\Delta$, counit $\varepsilon$, and antipode $S$ have
 been proved compatible with all 11 Chevalley + Serre relations, and
@@ -268,7 +268,7 @@ $B_i = F_i + E_i K_i^{-1}$ ($i = 0,1$). The coideal property is:
 which shows $\Delta(O_q) \subseteq U_q(\widehat{\mathfrak{sl}}_2) \otimes O_q$.
 This is proved by expanding $\Delta(F_i + E_i K_i^{-1})$ using linearity of
 $\Delta$ and the relation $K_i K_i^{-1} = 1$ (\texttt{CoidealEmbedding.lean},
-6 theorems, zero \sorry{}). The counit satisfies $\varepsilon(B_i) = 0$.
+6 theorems, zero sorry). The counit satisfies $\varepsilon(B_i) = 0$.
 
 This completes the chain Onsager $\to$ $O_q$ $\to$
 $U_q(\widehat{\mathfrak{sl}}_2)$ connecting the lattice integrable system
@@ -286,7 +286,7 @@ reproduces the SU(2)$_k$ fusion rules. We verify:
 \item Fusion rules match \texttt{su2kFusion} (structural equality)
 \end{itemize}
 The Peter-Weyl theorem $\sum_{j=0}^k (j+1)^2 = (k+1)(k+2)(2k+3)/6$
-is stated and proved (\texttt{RepUqFusion.lean}, 14 theorems, zero \sorry{}).
+is stated and proved (\texttt{RepUqFusion.lean}, 14 theorems, zero sorry).
 
 %% ══════════════════════════════════════════════════════════════════
 \section{SU(2)$_k$ Fusion Rules and Modularity}
@@ -447,7 +447,7 @@ defined with verification.
 
 \textbf{Non-simply-laced types:} $B_2$ (SO(5)), $C_2$ (Sp(4)),
 $G_2$ (exceptional), and $B_3$ (SO(7)) Cartan matrices defined.
-Key structural properties verified by \nativedecide{}:
+Key structural properties verified by \texttt{native\_decide}:
 \begin{itemize}
   \item Asymmetry: $A_{12} \neq A_{21}$ for $B_2$ and $G_2$ (PROVED)
   \item Transpose: $C_2 = B_2^T$ (PROVED, all 4 entries)
@@ -615,7 +615,7 @@ P.~Baseilhac and K.~Belliard,
 Nucl.\ Phys.\ B \textbf{873}, 550 (2013) [arXiv:0906.1215].
 
 \bibitem{Kolb2014}
-S.~Kolb, Adv.\ Math.\ \textbf{267}, 395 (2014) [arXiv:1206.2117].
+S.~Kolb, Adv.\ Math.\ \textbf{267}, 395 (2014) [arXiv:1207.6036].
 
 \bibitem{Kassel1995}
 C.~Kassel, \emph{Quantum Groups} (Springer, 1995).
