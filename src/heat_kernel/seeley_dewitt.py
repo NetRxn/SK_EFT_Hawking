@@ -3,14 +3,13 @@
 Mirrors ``lean/SKEFTHawking/HeatKernelExpansion.lean``:
 
   a_0(N_f) = 4 N_f / (4π)²
-  a_2(N_f, R) = - (N_f / 12) · R / (4π)²
-  a_4(N_f, R, Ricci, Riem) = N_f / (4π)² · [
-      -5 R²/(12·180)
-    + +7 R_μν²/(12·180)
-    + -12 R_μνρσ²/(12·180)
+  a_2(N_f, R) = - (N_f / 3) · R / (4π)²
+  a_4(N_f, R, Ricci, Riem) = N_f / (360 (4π)²) · [
+      5 R² − 8 R_μν² − 7 R_μνρσ²
   ]
 
-References: Vassilevich, Phys. Rep. 388, 279 (2003), Eqs. (4.37)–(4.42);
+References: Vassilevich, Phys. Rep. 388, 279 (2003), Eqs. (4.26)–(4.28),
+(4.35) and Table 1;
 Christensen-Duff, Nucl. Phys. B154, 301 (1979).
 """
 
@@ -75,12 +74,12 @@ def asymptotic_consistency_residual(N_f: float) -> float:
 
     The Seeley-DeWitt expansion ties ``a_0``, ``a_2``, and the ``a_4``
     triple by a single overall factor ``N_f / (4π)²``. Compute the
-    coefficient-side ratio that should equal ``-12 / (180 · 12)``
+    coefficient-side ratio that should equal ``-42 / (180 · 12)``
     (the Riemann² rational) and report the residual against the
     canonical value. Used as a sanity check that the formula module
     has not silently drifted.
     """
     coefs = seeley_dewitt_coefficients(N_f)
-    canonical_riemann = -12.0 / (12.0 * 180.0)
+    canonical_riemann = -42.0 / (12.0 * 180.0)
     overall = HEAT_KERNEL_PARAMS["FOUR_PI_SQ"] * coefs.a4_Riemann_sq / N_f
     return float(overall - canonical_riemann)

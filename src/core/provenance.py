@@ -4086,11 +4086,11 @@ PAPER_DEPENDENCIES = {
         'title': 'Paper 39: Formal heat-kernel calibration of induced Newton\'s constant '
                  'from the ADW Dirac substrate (long-form formalization, Phase 6e Wave 1)',
         'topic': 'Seeley-DeWitt heat-kernel expansion of the Dirac fermion determinant. '
-                 'Closed-form Christensen-Duff a₀, a₂, a₄ Dirac coefficients in 4D '
-                 'vacuum; Decision Gate E.2 calibration biconditional that matches the '
-                 'a₂ coefficient to LinearizedEFE.G_N_sakharov iff α_ADW = 1/2 at the Dirac count; '
-                 'tracked-hypothesis structure DiracHeatKernelAsymptotic for the PDE-level '
-                 'asymptotic existence (deferred to Mathlib spin-bundle infrastructure)',
+                 'Traced a₀, a₂, a₄ coefficients of the squared Dirac operator in 4D; '
+                 'induced constant G_N = 6π/(N_f Λ²) for N_f Dirac fields with a '
+                 'proper-time cutoff; equality with LinearizedEFE.G_N_emerg iff α_ADW = 1 '
+                 'at the two-component count 2 N_f, or iff α_ADW = 1/2 at the Dirac count; '
+                 'the heat-kernel expansion itself is an input, not proved in Lean',
         'formulas': [
             'seeley_dewitt_a0',
             'seeley_dewitt_a2_R_coefficient',
@@ -4099,7 +4099,8 @@ PAPER_DEPENDENCIES = {
             'gauss_bonnet_density',
             'heat_kernel_a2_matches_GN_sakharov',
         ],
-        'lean_modules': ['HeatKernelExpansion', 'LinearizedEFE'],
+        'lean_modules': ['HeatKernelExpansion', 'LinearizedEFE',
+                         'HigherCurvatureStructure'],
         'platforms': [],
         'key_claims': [
             'a₀ = 4 N_f / (4π)² closed form (Lean: a0_dirac, a0_dirac_pos, '
@@ -4117,19 +4118,23 @@ PAPER_DEPENDENCIES = {
                 'at the same count (Lean: G_N_from_a2_eq_half_G_N_sakharov '
                 '— substantive cross-bridge invokes LinearizedEFE.G_N_sakharov by '
                 'name)',
-            'Decision Gate E.2 biconditional: G_N_from_a2 = G_N_emerg(Λ, N_f, α) '
-                'iff α = 1/2 (Lean: a2_matches_GNemerg_iff_alpha_ADW_half)',
+            'The matching condition 1/(16π G) = -½ Λ² a₂ᴿ has exactly one solution '
+                '(Lean: inv_G_N_from_a2_eq_half_cutoff_sq_a2, G_N_from_a2_unique)',
+            'G_N_from_a2(Λ, N_f) = G_N_emerg(Λ, 2 N_f, α) iff α = 1 '
+                '(Lean: a2_matches_GNemerg_two_component_iff_alpha_ADW_unity), and '
+                '= G_N_emerg(Λ, N_f, α) iff α = 1/2 '
+                '(Lean: a2_matches_GNemerg_iff_alpha_ADW_half)',
+            'a₄ = N_f (4π)⁻² [-(1/20) C² + (11/360) 𝒢], with no separate R² term '
+                '(Lean: HigherCurvatureStructure.a4_density_eq_dirac_weyl_anomaly_form, '
+                'a4_stelle_triple_unique)',
             'GUT-anchor inverse: 1/G_N_from_a2 at (Λ, N_f) = (10¹⁶, 15) = '
                 '15·10³²/(6π) ≈ 0.80·10³² GeV² (Lean: G_N_from_a2_at_GUT_inverse)',
             'GUT inverse below Planck-squared: 1/G_N_from_a2(GUT) < (10¹⁹)² '
                 '(Lean: G_N_from_a2_inverse_at_GUT_below_planck_squared via '
                 'norm_num + Real.pi_gt_three)',
-            'Gauss-Bonnet local-algebra combination: c_R - 4 c_Ricci + c_Riem = '
-                '+N_f/(12 (4π)²) (Lean: a4_gauss_bonnet_combination via ring)',
-            'Tracked-hypothesis structure DiracHeatKernelAsymptotic encodes the '
-                'PDE-level asymptotic existence (Vassilevich 2003 Theorem 4.1); '
-                'invariants a0_value/a2_R_value force consumers to commit to '
-                'textbook Christensen-Duff values',
+            'Structure DiracHeatKernelAsymptotic records the values of a₀ and a₂ '
+                'with a nonnegative function; it does not state that the function '
+                'has the asymptotic expansion',
         ],
     },
     'paper40_higher_curvature': {

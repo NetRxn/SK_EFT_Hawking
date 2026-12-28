@@ -1447,20 +1447,9 @@ ARISTOTLE_REGISTRY_UNRESOLVED_CEILING = 14
 #: `ARISTOTLE_REGISTRY_UNRESOLVED_CEILING` already tracks); exactly one is cited by a
 #: draft — `fock_space_finite_dim` in legacy paper7_chirality_formal. This is
 #: newly-VISIBLE pre-existing debt, not new debt, and no BUNDLE cites a dead key.
-#: **80 → 91, raised 2026-08-15 with cause.** The Dirac heat-kernel trace correction
-#: renamed seven theorems whose statements became false (`G_N_from_a2_eq_G_N_sakharov`,
-#: `a2_matches_GNemerg_iff_alpha_ADW_unity`, `gNMicroscopic_at_alpha_one_eq_G_N_emerg`,
-#: `torsionAmplitude_at_alpha_one_eq_G_N_emerg_times_n`, `a4_alpha_neg`,
-#: `a4_R_sq_coef_neg`, `a4_Ricci_sq_coef_pos`). Those names are cited by five LEGACY
-#: source drafts — paper39, paper40, paper42, paper42b, paper43 — in exactly 11
-#: (name, draft) pairs, which is the whole of the 80 → 91 delta. They are deliberately
-#: NOT renamed in place: those drafts also state the pre-correction numbers (12π, the
-#: (-5,+7,-12) a_4 triple, α_ADW = 1), so pointing them at the corrected theorems would
-#: make a superseded document cite a current theorem while asserting the old physics —
-#: strictly worse than a dangling reference. The bundle drafts that supersede them (D3,
-#: F) are corrected and carry ZERO unresolved references. Lower this ceiling when the
-#: legacy corpus is retired or rewritten.
-LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 86
+#: The papers on the Dirac heat kernel (paper39, paper40, paper42, paper42b, paper43)
+#: cite current theorem names, which is reflected in the value below.
+LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 66
 
 #: Provenance entries with no comparable value in code (`_lookup_provenance_value`
 #: returns None, or the value is non-numeric). Frozen 2026-08-05 at the live count.
@@ -3076,7 +3065,7 @@ SIMP_PROJECTION_ALLOWLIST = frozenset({
 #: either. Two instruments on one population, which is this project's own rule.
 SIMP_PROJECTION_CEILING = 7
 
-NUMERICAL_LITERAL_CEILING = 97  # inline unit-bearing values outside \input{tables/}
+NUMERICAL_LITERAL_CEILING = 95  # inline unit-bearing values outside \input{tables/}
 
 #: Sentences over 100 words in bundle body prose (TODO-D7, the readability half).
 #:
@@ -6464,13 +6453,10 @@ BH_THERMODYNAMICS_PARAMS = {
 #         (-42 R_μνρσ R^μνρσ - 48 R_μν R^μν + 30 R²)/12
 #                                               [Christensen-Duff spin-1/2]
 #
-# ⚠️ TRACE CONVENTION (corrected 2026-08-15).  Every coefficient here
-# carries the fibre trace tr_V of Vassilevich Eqs. (4.26)-(4.28), so
-# tr_V 𝟙 = 4 N_f for N_f four-component Dirac species.  a_0 always
-# carried it; a_2 and a_4 previously did not.  a_2 read -1/12 (the
-# untraced value) and the a_4 triple read (-5, +7, -12)/2160, which is
-# not proportional to the published spin-1/2 triple and disagrees with
-# it in two of three signs.
+# TRACE CONVENTION.  Every coefficient here carries the fibre trace tr_V
+# of Vassilevich Eqs. (4.26)-(4.28), so tr_V 𝟙 = 4 N_f for N_f
+# four-component Dirac species.  The coefficient of R in a_2 is -1/12 per
+# spinor component and -1/3 per Dirac field.
 #
 # Cross-calibration: the Λ²-divergent part of the regulated Dirac
 # effective action +(1/2) ∫ ds/s Tr exp(-s D²) is (1/2) Λ² a_2; matching
@@ -6510,7 +6496,7 @@ HEAT_KERNEL_PARAMS = {
     # leading a_0 term carries this multiplicity.
     'DIRAC_TRACE_DIM': 4,
     # ── Seeley-DeWitt coefficients for a free Dirac spinor ────────────
-    # In 4D vacuum, with E = R/4 endomorphism in D̸² = -∇² + R/4 - …
+    # With endomorphism E = -R/4 in D̸² = -(∇² + E) = -∇² + R/4
     # (Lichnerowicz), the standard rational coefficients are:
     'A0_DIRAC_RATIONAL': 4.0,                # tr 𝟙_4 = 4
     'A2_DIRAC_R_COEF': -1.0/3.0,             # coef of N_f R / (4π)² in a_2
@@ -6529,7 +6515,7 @@ HEAT_KERNEL_PARAMS = {
     # (1/2) ln det D².  The prefactor is 6 (4π)².  GRAV_PARAMS.
     # SAKHAROV_COEFFICIENT = 12π is the two-component form.
     'EH_PREFACTOR_SIX_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
-    # Same number under the key the Phase 6e.1 notebook reads.
+    # Alias of EH_PREFACTOR_SIX_FOUR_PI_SQ.
     'EH_PREFACTOR_TWELVE_FOUR_PI_SQ': 6.0 * float((4.0 * np.pi) ** 2),
     # ── Mean-field validity band on a_2 vs G_N^emerg (correctness-push) ─
     # Decision Gate E.2: the Dirac value matches G_N_sakharov evaluated

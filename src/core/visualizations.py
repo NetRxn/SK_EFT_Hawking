@@ -9533,41 +9533,31 @@ def fig_rt_ch_bounds_mtc():
 
 
 def fig_a2_vs_linearized_G_N():
-    """Phase 6e Wave 1: heat-kernel a_2 calibration to Phase 6a.1
-    LinearizedEFE.G_N_sakharov.
+    """Newton constant induced by N_f Dirac fields against the ADW form
+    G_N_emerg(Λ, N, α_ADW) = α_ADW · 12π/(N Λ²).
 
-    Left panel: relative error |G_N_HK − G_N_lin| / G_N_lin as a
-    function of α_ADW over [0.05, 5.0] for the GUT-anchor parameters
-    (Λ_UV, N_f) = (10¹⁶ GeV, 15). Exact zero at α_ADW = 1/2 (the Dirac
-    value against the two-component form at one count); ±50 % tolerance
-    band shaded (per `GRAV_PARAMS.G_N_MATCH_TOLERANCE`). The relative
-    error is |1/(2 α_ADW) − 1|, so the pass region is α_ADW ∈ [1/3, 1].
+    Left panel: |G_N_from_a2 − G_N_emerg| / G_N_emerg as a function of
+    α_ADW for two readings of the count N. With N = 2 N_f (the number of
+    two-component fermions in N_f Dirac fields) it is |1/α − 1|, zero at
+    α_ADW = 1. With N set equal to N_f it is |1/(2α) − 1|, zero at
+    α_ADW = 1/2. Neither curve depends on Λ or N_f.
 
-    Right panel: log-log plot of G_N(Λ_UV) at fixed N_f = 15 over the
-    GRAV_PARAMS Λ_UV range [10¹⁰, 10¹⁹] GeV, with horizontal line at
-    G_N^obs (CODATA 2018). At N_f = 15 the curve passes within
-    ~factor 3 of the observed line at Λ_UV ≈ M_Pl, confirming the
-    heat-kernel calibration reproduces Sakharov's induced-gravity scale
-    anchor up to the species-multiplicity prefactor.
+    Right panel: log-log plot of G_N(Λ) = 6π/(N_f Λ²) at N_f = 15 with
+    the observed G_N. The two are equal at Λ = sqrt(6π/N_f) M_P, which is
+    1.12 M_P for N_f = 15.
 
-    Lean: HeatKernelExpansion.G_N_from_a2_eq_half_G_N_sakharov,
+    Lean: HeatKernelExpansion.a2_matches_GNemerg_two_component_iff_alpha_ADW_unity,
           a2_matches_GNemerg_iff_alpha_ADW_half,
-          G_N_from_a2_at_GUT_inverse,
-          G_N_from_a2_inverse_at_GUT_below_planck_squared.
-    Source: Vassilevich Phys. Rep. 388, 279 (2003) Eq. (4.38);
-            Sakharov, Sov. Phys. Dokl. 12, 1040 (1968);
-            Adler, RMP 54, 729 (1982) Eq. (3.3);
-            Phase 6a.1 LinearizedEFE.lean (calibration target).
-    viz-ref: Phase 6e Paper 39 §3
+          G_N_from_a2_eq_G_N_sakharov_two_mul.
+    Source: Vassilevich, Phys. Rep. 388, 279 (2003), Eq. (4.27);
+            Visser, Mod. Phys. Lett. A 17, 977 (2002), Eq. (21).
+    viz-ref: Paper 39, comparison with the emergent constant
     """
     import numpy as np
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
 
-    from src.core.constants import GRAV_PARAMS, HEAT_KERNEL_PARAMS
-    from src.heat_kernel import (
-        a2_calibration_relative_error,
-    )
+    from src.core.constants import GRAV_PARAMS
     from src.heat_kernel.a2_computation import (
         G_N_from_a2,
         G_N_linearized_at_alpha,
@@ -9576,167 +9566,144 @@ def fig_a2_vs_linearized_G_N():
     fig = make_subplots(
         rows=1, cols=2,
         subplot_titles=(
-            "Heat-kernel a₂ calibration error vs α_ADW (Decision Gate E.2)",
-            "Heat-kernel G_N(Λ_UV) vs CODATA G_N^obs (anchor at Planck)",
+            "Difference from the emergent form",
+            "Induced G<sub>N</sub> for N<sub>f</sub> = 15 Dirac fields",
         ),
-        column_widths=[0.55, 0.45],
-        horizontal_spacing=0.18,
+        horizontal_spacing=0.14,
     )
 
-    # ---------- Left: rel error vs alpha ----------
-    alphas = np.logspace(np.log10(0.05), np.log10(5.0), 200)
-    Lambda_anchor = 1.0e16
-    N_f_anchor = 15
-    rel_err = np.array([
-        a2_calibration_relative_error(Lambda_anchor, N_f_anchor, a)
-        for a in alphas
-    ])
-    tol = HEAT_KERNEL_PARAMS["A2_GN_MATCH_TOLERANCE"]
+    # ---------- Left: relative difference vs alpha, two counts ----------
+    # The grid contains both zeros exactly, so each cusp reaches zero.
+    alphas = np.unique(np.concatenate([
+        np.logspace(np.log10(0.2), np.log10(5.0), 300), [0.5, 1.0],
+    ]))
+    Lambda_ref = 1.0e16
+    N_f_ref = 15
 
-    # Tolerance band (rel err <= tol = pass)
-    fig.add_shape(
-        type="rect",
-        x0=0.05, x1=5.0,
-        y0=0, y1=tol,
-        fillcolor=COLORS.get("emerald", "#2ca02c"), opacity=0.18,
-        line=dict(width=0),
-        row=1, col=1,
-    )
-    fig.add_trace(
-        go.Scatter(
-            x=alphas, y=rel_err,
-            mode="lines",
-            line=dict(color=COLORS["steel_blue"], width=2.5),
-            name="|ΔG/G|",
-            hovertemplate="α_ADW = %{x:.3f}<br>rel err = %{y:.3f}<extra></extra>",
-        ),
-        row=1, col=1,
-    )
-    # Sakharov-Adler reference (alpha = 1)
-    fig.add_shape(
-        type="line",
-        x0=1.0, x1=1.0, y0=0, y1=1.05,
-        line=dict(color=COLORS["amber"], width=1.5, dash="dot"),
-        row=1, col=1,
-    )
-    fig.add_shape(
-        type="line",
-        x0=0.5, x1=0.5, y0=0, y1=1.05,
-        line=dict(color=COLORS["steel_blue"], width=1.5, dash="dot"),
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=0.5, y=0.2,
-        text="α_ADW = 1/2<br>exact match",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["steel_blue"]),
-        xanchor="right",
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=1.0, y=0.02,
-        text="α_ADW = 1<br>Sakharov-Adler",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["amber"]),
-        xanchor="left",
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=0.07, y=tol * 0.95,
-        text=f"pass band<br>±{int(tol*100)}%",
-        showarrow=False,
-        font=dict(size=10, color=COLORS.get("emerald", "#2ca02c")),
-        xanchor="left",
-        row=1, col=1,
-    )
+    def rel_diff(count):
+        G_a2 = G_N_from_a2(Lambda_ref, N_f_ref)
+        G_em = np.array([
+            G_N_linearized_at_alpha(Lambda_ref, count, a) for a in alphas
+        ])
+        return np.abs(G_a2 - G_em) / G_em
+
+    for count, name, color, dash in (
+        (2 * N_f_ref, "N = 2N<sub>f</sub> (two-component count)",
+         COLORS["steel_blue"], "solid"),
+        (N_f_ref, "N = N<sub>f</sub> (Dirac count)",
+         COLORS["amber"], "dash"),
+    ):
+        fig.add_trace(
+            go.Scatter(
+                x=alphas, y=rel_diff(count),
+                mode="lines",
+                line=dict(color=color, width=3, dash=dash),
+                name=name,
+                hovertemplate=(
+                    "α_ADW = %{x:.3f}<br>difference = %{y:.3f}<extra></extra>"
+                ),
+            ),
+            row=1, col=1,
+        )
     fig.update_xaxes(
-        title_text="α_ADW",
+        title_text="α<sub>ADW</sub>",
         type="log",
-        tickvals=[0.05, 0.1, 0.5, 1.0, 2.0, 5.0],
-        ticktext=["0.05", "0.1", "0.5", "1.0", "2.0", "5.0"],
+        range=[np.log10(0.2), np.log10(5.0)],
+        tickvals=[0.2, 0.5, 1.0, 2.0, 5.0],
+        ticktext=["0.2", "0.5", "1", "2", "5"],
         row=1, col=1,
     )
     fig.update_yaxes(
-        title_text="|G_N_HK − G_N_lin| / G_N_lin",
-        range=[0, 1.05],
+        title_text="|G<sub>N</sub> − G<sub>N</sub><sup>emerg</sup>| / G<sub>N</sub><sup>emerg</sup>",
+        range=[0, 2.0],
         row=1, col=1,
     )
 
-    # ---------- Right: G_N vs Lambda_UV ----------
-    lam_grid = np.logspace(10, 19, 80)
-    G_curve = np.array([G_N_from_a2(L, N_f_anchor) for L in lam_grid])
+    # ---------- Right: G_N vs cutoff ----------
+    lam_grid = np.logspace(16, 21, 80)
+    G_curve = np.array([G_N_from_a2(L, N_f_ref) for L in lam_grid])
     G_obs = GRAV_PARAMS["G_N_OBS_GEV_M2"]
+    Lambda_cross = float(np.sqrt(6.0 * np.pi / (N_f_ref * G_obs)))
 
     fig.add_trace(
         go.Scatter(
             x=lam_grid, y=G_curve,
             mode="lines",
-            line=dict(color=COLORS["steel_blue"], width=2.5),
-            name="G_N(Λ_UV) at N_f = 15",
+            line=dict(color=COLORS["steel_blue"], width=3),
+            showlegend=False,
             hovertemplate=(
-                "Λ_UV = %{x:.2e} GeV<br>G_N = %{y:.3e} GeV⁻²<extra></extra>"
+                "Λ = %{x:.2e} GeV<br>G_N = %{y:.3e} GeV⁻²<extra></extra>"
             ),
         ),
         row=1, col=2,
     )
-    fig.add_shape(
-        type="line",
-        x0=1e10, x1=1e19,
-        y0=G_obs, y1=G_obs,
-        line=dict(color=COLORS["amber"], width=1.5, dash="dash"),
+    fig.add_trace(
+        go.Scatter(
+            x=[lam_grid[0], lam_grid[-1]], y=[G_obs, G_obs],
+            mode="lines",
+            line=dict(color=COLORS["amber"], width=2, dash="dash"),
+            showlegend=False,
+            hoverinfo="skip",
+        ),
+        row=1, col=2,
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=[Lambda_cross], y=[G_obs],
+            mode="markers",
+            marker=dict(color=COLORS["horizon"], size=11),
+            showlegend=False,
+            hovertemplate=(
+                "Λ = %{x:.3e} GeV<br>G_N = observed value<extra></extra>"
+            ),
+        ),
+        row=1, col=2,
+    )
+    # Annotation positions on log axes are given as log10 of the value.
+    fig.add_annotation(
+        x=16.1, y=np.log10(G_obs) - 0.45,
+        text="observed G<sub>N</sub>",
+        showarrow=False, xanchor="left",
+        font=dict(size=18, color="#333333"),
         row=1, col=2,
     )
     fig.add_annotation(
-        x=1e11, y=G_obs * 1.5,
-        text=f"CODATA<br>G_N^obs = {G_obs:.2e} GeV⁻²",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["amber"]),
-        xanchor="left",
-        row=1, col=2,
-    )
-    fig.add_shape(
-        type="line",
-        x0=GRAV_PARAMS["LAMBDA_UV_PLANCK_GEV"],
-        x1=GRAV_PARAMS["LAMBDA_UV_PLANCK_GEV"],
-        y0=1e-50, y1=1e-15,
-        line=dict(color=COLORS["horizon"], width=1.5, dash="dot"),
-        row=1, col=2,
-    )
-    fig.add_annotation(
-        x=GRAV_PARAMS["LAMBDA_UV_PLANCK_GEV"] * 0.85,
-        y=1e-45,
-        text="M_Pl<br>≈ 1.22 × 10¹⁹ GeV",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["horizon"]),
-        xanchor="right",
+        x=np.log10(Lambda_cross), y=np.log10(G_obs),
+        ax=40, ay=-60,
+        text="Λ = 1.12 M<sub>P</sub>",
+        showarrow=True, arrowhead=0, arrowwidth=1.5, xanchor="left",
+        font=dict(size=18, color="#333333"),
         row=1, col=2,
     )
     fig.update_xaxes(
-        title_text="Λ_UV [GeV]",
-        type="log",
-        exponentformat="power",
+        title_text="cutoff Λ [GeV]",
+        type="log", dtick=1, exponentformat="power",
         row=1, col=2,
     )
     fig.update_yaxes(
-        title_text="G_N [GeV<sup>-2</sup>]",
-        type="log",
-        exponentformat="power",
+        title_text="G<sub>N</sub> [GeV<sup>−2</sup>]",
+        type="log", dtick=2, exponentformat="power",
         row=1, col=2,
     )
 
     fig.update_layout(
-        title=dict(
-            text=(
-                "<b>Phase 6e Wave 1 — Seeley-DeWitt a₂ calibration to "
-                "Sakharov-Adler G_N (Decision Gate E.2)</b>"
-            ),
-            font=TITLE_FONT,
+        template=None,
+        font=dict(family=FONT["family"], size=18),
+        plot_bgcolor="white",
+        paper_bgcolor="white",
+        height=520,
+        width=1300,
+        margin=dict(l=90, r=30, t=60, b=80),
+        legend=dict(
+            x=0.42, y=0.98, xanchor="right", yanchor="top",
+            bgcolor="rgba(255,255,255,0.8)", font=dict(size=17),
         ),
-        height=580,
-        width=1400,
-        margin=dict(t=110, b=80),
-        showlegend=False,
     )
+    fig.update_xaxes(showline=True, linecolor="black", ticks="outside",
+                     gridcolor="#E6E6E6", zeroline=False)
+    fig.update_yaxes(showline=True, linecolor="black", ticks="outside",
+                     gridcolor="#E6E6E6", zeroline=False)
+    fig.update_annotations(selector=dict(yref="paper"), font_size=20)
     return fig
 
 
