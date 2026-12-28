@@ -384,8 +384,8 @@ Nothing else belongs here.
 | `notebooks/Phase2_Technical.ipynb` | A sonic horizon in a gas that moves relative to the condensate — **Paper 2, technical notebook** |
 | `notebooks/Phase3b_GaugeErasure_Stakeholder.ipynb` | Why Can't Fluids Carry Color Charge? — **Paper 3 -- Stakeholder Notebook** |
 | `notebooks/Phase3b_GaugeErasure_Technical.ipynb` | Non-Abelian Gauge Erasure: A Universal Structural Theorem — **Paper 3 — Technical Notebook** |
-| `notebooks/Phase3c_WKBConnection_Stakeholder.ipynb` | From Microscopic BEC Physics to the Observable Hawking Spectrum — **Paper 4 -- Stakeholder Notebook (Phase 3, Wave 2, Item 2D)** |
-| `notebooks/Phase3c_WKBConnection_Technical.ipynb` | Exact WKB Connection Formula for Dissipative Analog Hawking Radiation — **Phase 3 Wave 2 — Item 2D: WKB Connection Formula Technical Notebook** |
+| `notebooks/Phase3c_WKBConnection_Stakeholder.ipynb` | Does friction leave a floor in the Hawking spectrum? — **Paper 4, notebook for non-specialists** |
+| `notebooks/Phase3c_WKBConnection_Technical.ipynb` | Noise and absorption in the spectrum of a damped sonic horizon — **Paper 4, technical notebook** |
 | `notebooks/Phase3d_ADW_Stakeholder.ipynb` | Can Gravity Emerge from Quantum Fermions? — **A Stakeholder Guide to the ADW Gap Equation** |
 | `notebooks/Phase3d_ADW_Technical.ipynb` | ADW Mean-Field Gap Equation: Technical Notebook — **Phase 3 Wave 3** — Tests the gravity wall via the Akama-Diakonov-Wetterich mechanism. |
 | `notebooks/Phase4a_ExperimentalPredictions_Stakeholder.ipynb` | What Can Experiments Measure? Predictions for Analog Hawking Radiation — **Phase 4 Wave 1 — Item 1A: Experimental Prediction Package (Stakeholder Notebook)** |

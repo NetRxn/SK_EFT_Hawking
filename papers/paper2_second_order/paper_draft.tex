@@ -115,6 +115,13 @@ C_u&=\frac{w_3}3-\frac{w_2^2}2 .
 \end{align}
 The coefficients $a_j$ and $b_j$ drop out. All three noise terms give the same temperature at this order. For a flow that is linear in $x$ the constant $C_u$ vanishes. For a smooth step $v+c=cD_s\tanh(y/D_s)$ with $D_s<1$ one has $w_2=0$ and $w_3=-2/D_s^2$, and $C_u=-2/(3D_s^2)$ is negative.
 
+Both terms of Eq.~\eqref{eq:main} are Schwarzian derivatives $\{f;y\}=f'''/f'-\frac32(f''/f')^2$, taken at the horizon. With the profile $U=v/c+1$ and $h=\exp(yc\,T_{\rm gas}/|u|T_H)$ the result is
+\begin{equation}
+\label{eq:schwarzian}
+\frac{T_{\rm eff}}{T_H}-1=\frac{\gamma\kappa}{c^2}\,\frac{|u|}{3c}\left[\{U;y\}-\{h;y\}\right].
+\end{equation}
+For the noise the reason is known. In the ground state its correlations fall as $1/(y-y')^2$ along the motion of the gas, a temperature replaces $y$ by $h$, and at close points $h'(y)h'(y')/[h(y)-h(y')]^2=1/(y-y')^2+\frac16\{h;y\}$. The shift vanishes if $U$ and $h$ are related by a fractional linear map. For the step this is the case at $T_{\rm gas}/T_H=2|u|/cD_s$, where the gas compensates the shape of the flow.
+
 We evaluated Eq.~\eqref{eq:integral} for steps with equal and with unequal sides, for several velocities and for five choices of the noise. The results agree with Eq.~\eqref{eq:main} [Fig.~\ref{fig:moving}(b)]. A separate numerical solution of the wave equation at $\omega=0.01\kappa$ and $0.02\kappa$, for a step with $D_s=0.5$ and extrapolated to $\omega=0$, agrees with Eq.~\eqref{eq:integral} within $10^{-4}$.
 
 \begin{figure*}[htb]

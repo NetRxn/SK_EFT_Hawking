@@ -1,6 +1,7 @@
 """The Hawking temperature of a damped field, against the published curves and the first-order formula."""
 import numpy as np
 import pytest
+import sympy
 
 from src.core.formulas import dissipative_temperature_shift, moving_gas_temperature_shift
 from src.core.transonic_background import heidelberg_K39, solve_transonic_background, steinhauer_Rb87, trento_spin_sonic
@@ -200,3 +201,20 @@ def test_hot_gas_with_its_own_velocity():
 def test_local_friction_rejects_bad_input(kwargs):
     with pytest.raises(ValueError):
         local_friction_temperature(tanh_profile(0.5), 1e-3, **kwargs)
+
+
+@pytest.mark.parametrize("velocity", [-0.3, -1.0, -2.5])
+def test_the_shift_is_a_difference_of_schwarzian_derivatives(velocity):
+    y = sympy.Symbol("y")
+
+    def schwarzian(f):
+        d1, d2, d3 = (sympy.diff(f, y, n) for n in (1, 2, 3))
+        return float((d3 / d1 - sympy.Rational(3, 2) * (d2 / d1) ** 2).subs(y, 0))
+
+    w2, w3, t_gas = 0.7, -4.0, 1.9
+    profile = y + sympy.Rational(7, 20) * y**2 - sympy.Rational(2, 3) * y**3
+    clock = sympy.exp(sympy.Float(t_gas / abs(velocity)) * y)
+    expected = abs(velocity) / 3 * (schwarzian(profile) - schwarzian(clock))
+    assert moving_gas_temperature_shift(1, 1, 1, velocity, w2, w3, t_gas) == pytest.approx(expected)
+    # A step and the thermal map that are related by a fractional linear map cancel.
+    assert moving_gas_temperature_shift(1, 1, 1, velocity, 0.0, -2 / 0.5**2, 2 * abs(velocity) / 0.5) == pytest.approx(0)
