@@ -1,5 +1,7 @@
 # Phase 7: Bundle Drafting & Consolidation
 
+> Superseded (checked 2026-12-28). This plan is kept as a record of how the paper bundles were set up. Current structure and process: [PAPER_STRATEGY.md](../PAPER_STRATEGY.md) and [BUNDLE_LIFT_PROCEDURE.md](../BUNDLE_LIFT_PROCEDURE.md).
+
 ## Strategic Summary
 
 **Created:** 2026-04-30. **Trigger:** Phase 6m R6 Lean closure SHIPPED + Phase 6i Wave 7 bundle infrastructure SHIPPED. With Phase 6 substantively closed at the research-and-formalization level, the project enters its publication phase.

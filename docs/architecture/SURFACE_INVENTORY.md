@@ -211,20 +211,20 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 |---|---:|
 | `constants.ARISTOTLE_THEOREMS` | 322 |
 | `constants.AXIOM_METADATA` | 10 |
-| `constants.HYPOTHESIS_REGISTRY` | 48 |
+| `constants.HYPOTHESIS_REGISTRY` | 46 |
 | `constants.PLACEHOLDER_THEOREMS` | 38 |
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
 | `provenance.PARAMETER_PROVENANCE` | 216 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 758 |
+| `citations.CITATION_REGISTRY` | 764 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
 | bundle | tier | apexes | title |
 |---|---:|---:|---|
-| `F` | 0 | 33 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
+| `F` | 0 | 37 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 58 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |

@@ -1,6 +1,8 @@
 # Phase 5q.G — Genuine unconditional `Ω₄^{Pin⁺} ≅ ℤ/16` (clean-room restart of the full-strength program)
 
-**Status:** 🆕 OPENED 2026-06-24 as a **clean-room restart** of the full-strength unconditional goal that
+**Status:** SUPERSEDED by [Phase 5q.H](Phase5qH_LiteratureGradeUnconditional_Roadmap.md) (checked 2026-12-28). `rp4_dataBordismTied_equiv_zmod16` was proved, but on 2026-07-13 its model was withdrawn: the bordism relation did not require Hausdorff spaces (`bordismGrp_subsingleton`), and the ℤ/16 label was stored data. It does not prove `Ω₄^{Pin⁺} ≅ ℤ/16`. The gate log below stops at 2026-07-01 and is kept as history.
+
+Opened 2026-06-24 as a **clean-room restart** of the full-strength unconditional goal that
 5q.F pursued. 5q.F's *verified results* are inherited as bedrock; 5q.F's *in-flight L2 state* (the polluted
 route-thrash) is **left behind, not carried**. Every item seeded here was **ground-truth-vetted against Lean
 source + git + `counts.json`** (not against the 5q.F lab notebooks, which are the suspect record we are

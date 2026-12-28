@@ -1,6 +1,6 @@
 # Phase 6AI — Constructive diamond-norm optimal witness (MOONSHOT D, public)
 
-**Status:** PLANNED (opened 2026-06-02). The arc's last analytic frontier — but
+**Status:** COMPLETE (2026-06-03; `diamondDist_eq_choiSDP`, see "OUTCOME UPDATE 15" below). Opened 2026-06-02. The arc's last analytic frontier — but
 **reframed**: the primary target is a *constructive* optimal-witness extractor, not the abstract
 `diamondDist = dual-optimum` equality.
 

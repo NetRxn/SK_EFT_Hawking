@@ -105,7 +105,7 @@ matrices, **not** from `SteenrodA1.a1_mul`: the latter is in the admissible/Adem
 |---|---|
 | T1 — cohomology of the dual complex | **complete**. `A1.ext_dims_substantive` gives honest `finrank` cohomology dimensions; `A1.all_dual_coboundaries_vanish` proves the coboundaries vanish. ⚠️ The `ext_dim_n` `cols/8` proxies were **retired in T3**, not T1 — both populations were live in between. |
 | T2 — A(1) as `Ring` / `Algebra (ZMod 2)` | **complete**. Genuine instance; A(1)-linearity and full associativity over all 512 basis triples by kernel `decide`; `native_decide` in `A1Resolution` 17 → 3. `hom_tensor_adjunction_dim` and `change_of_rings_ext_dim` are real theorems, retired from `VACUOUS_STATEMENT_BASELINE`. |
-| T3 — real `Ext` via `ProjectiveResolution.isoExt` | **partial**. Sub-tasks (a)+(b) shipped, plus `A1Exactness.lean`: the resolution is proved exact from an explicit contracting homotopy, kernel-pure. **Blocked at (c)** — see below. |
+| T3 — real `Ext` | **complete** (checked 2026-12-28) by a different route: `A1.Periodic.derived_ext_finrank` gives the dimension of Mathlib's derived `Ext` of the trivial module in every degree. The obstacle to (c) described below was avoided. |
 | T4 — change of rings | **route re-planned**; see the settled routes below. |
 
 **Live notebook:** `docs/dev-loops/Phase5qT/LAB_NOTEBOOK_INDEX.md` (main checkout only — gitignored,
@@ -254,7 +254,7 @@ deferred bottom-row frontier per [ADR-003](../adrs/ADR-003-rokhlin-leg-discharge
 and `Phase5qD`. T6 must not imply the topological realization is proven.
 
 **Trigger.** Pursue **only if** the Ext-as-E₂ corroboration narrative is judged worth the cost (it is *not* on
-any critical path; `16 ∣ σ` is already unconditional via Phase 5q.B). Otherwise leave planned.
+any critical path; `8 ∣ σ` is already unconditional via Phase 5q.B, and T6 would not supply the missing factor of 2). Otherwise leave planned.
 
 **Risk.** Low–medium (Adem-relation bookkeeping by `decide`; same newtype/diamond pattern as T2, larger basis).
 
@@ -266,7 +266,7 @@ any critical path; `16 ∣ σ` is already unconditional via Phase 5q.B). Otherwi
 |------|-------|--------|------|
 | T1 | Dual-complex cohomology substantiation | **COMPLETE 2026-06-03** | — |
 | T2 | A(1) genuine Ring/Algebra instance | **COMPLETE 2026-08-15** (`0188a9b1`) | — |
-| T3 | Real `Ext` via `isoExt` | **(a),(b),exactness SHIPPED 2026-08-17**; (c) splice + (d),(e) remain | Medium |
+| T3 | Real `Ext` | **COMPLETE** (`A1.Periodic.derived_ext_finrank`, checked 2026-12-28) | — |
 | T4 | Genuine change-of-rings (H2) | Planned | Medium-high |
 | T5 | Proxy detector + integration | Planned | Low |
 | T6 | (OPTIONAL) full Steenrod A + `A//A(1)` structure | Planned — narrative-gated (ADR-003) | Low-medium |
