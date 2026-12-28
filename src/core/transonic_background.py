@@ -304,6 +304,20 @@ def solve_transonic_background(
     )
 
 
+def zero_temperature_damping(params: BECParameters, bg: TransonicBackground) -> float:
+    """Damping of phonons at zero temperature at the horizon, Gamma/kappa for k = kappa/c.
+
+    The published rate holds for a uniform gas in three dimensions. The density is that of the uniform gas
+    with the speed of sound at the horizon, n = m^2 c^2 / (4 pi hbar^2 a_s). In a trap narrow enough for
+    one-dimensional motion the decay is forbidden, and the value is an upper estimate.
+    """
+    from src.core.formulas import beliaev_rate
+
+    c = float(np.interp(bg.x_horizon, bg.x, bg.sound_speed))
+    density = params.mass**2 * c**2 / (4 * np.pi * HBAR**2 * params.scattering_length)
+    return beliaev_rate(density, params.mass, bg.surface_gravity / c) / bg.surface_gravity
+
+
 def compute_dissipative_correction(
     bg: TransonicBackground,
     params: BECParameters,

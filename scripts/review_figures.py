@@ -94,14 +94,14 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         color_keys=["Rb87", "K39", "Na23"],
     ),
     FigureSpec(
-        name="fig4_spin_sonic_enhancement",
-        function="fig_spin_sonic_enhancement",
-        caption="Spin-sonic enhancement: δ_diss × (c_dens/c_spin)².",
+        name="fig4_damped_horizon_temperature",
+        function="fig_damped_horizon_temperature",
+        caption="Temperature of a damped horizon against the temperature of the gas, for Γ = γk² and Γ_H/κ = 10⁻³.",
         needs_experiments=False,
-        expected_traces=1,   # main curve (+ markers added separately)
-        expected_axes={"xaxis": "ratio", "yaxis": "δ"},
-        physics_checks=["enhancement_monotonic"],
-        color_keys=["dissipative"],
+        expected_traces=6,   # three flows, then integral, first order, hot-gas limit
+        expected_axes={"xaxis": "gas", "yaxis": "eff"},
+        physics_checks=[],
+        color_keys=["Steinhauer", "Heidelberg", "Trento"],
     ),
     FigureSpec(
         name="fig5_temperature_decomposition",
@@ -234,16 +234,6 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         expected_axes={"xaxis": "κ", "yaxis": "Correction"},
         physics_checks=[],
         color_keys=["Steinhauer", "Heidelberg", "Trento"],
-    ),
-    FigureSpec(
-        name="fig18_spin_sonic_phase3",
-        function="fig_spin_sonic_enhancement_phase3",
-        caption="Spin-sonic enhancement with sensitivity thresholds.",
-        needs_experiments=True,
-        expected_traces=3,
-        expected_axes={"xaxis": "ratio", "yaxis": "δ"},
-        physics_checks=[],
-        color_keys=["dissipative"],
     ),
     FigureSpec(
         name="fig19_bogoliubov_connection",
@@ -1913,7 +1903,7 @@ def generate_figures() -> dict[str, Path]:
     """Generate all figures as PNG. Returns {name: path}."""
     from src.core.visualizations import (
         fig_transonic_profiles, fig_correction_hierarchy,
-        fig_parameter_space, fig_spin_sonic_enhancement,
+        fig_parameter_space, fig_damped_horizon_temperature,
         fig_temperature_decomposition, fig_kappa_scaling,
         fig_cgl_fdr_pattern, fig_even_vs_odd_kernel,
         fig_boundary_term_suppression, fig_positivity_constraint,
@@ -1921,7 +1911,7 @@ def generate_figures() -> dict[str, Path]:
         # Phase 3 Wave 1
         fig_parity_alternation, fig_damping_rate_third_order,
         fig_spectral_correction_comparison, fig_kappa_crossing_phase3,
-        fig_spin_sonic_enhancement_phase3, fig_bogoliubov_connection,
+        fig_bogoliubov_connection,
         fig_sm_scorecard, fig_erasure_survey,
         # Phase 3 Wave 2
         fig_complex_turning_point, fig_effective_surface_gravity,
@@ -2097,7 +2087,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_transonic_profiles": fig_transonic_profiles,
         "fig_correction_hierarchy": fig_correction_hierarchy,
         "fig_parameter_space": fig_parameter_space,
-        "fig_spin_sonic_enhancement": fig_spin_sonic_enhancement,
+        "fig_damped_horizon_temperature": fig_damped_horizon_temperature,
         "fig_temperature_decomposition": fig_temperature_decomposition,
         "fig_kappa_scaling": fig_kappa_scaling,
         "fig_cgl_fdr_pattern": fig_cgl_fdr_pattern,
@@ -2112,7 +2102,6 @@ def generate_figures() -> dict[str, Path]:
         "fig_damping_rate_third_order": fig_damping_rate_third_order,
         "fig_spectral_correction_comparison": fig_spectral_correction_comparison,
         "fig_kappa_crossing_phase3": fig_kappa_crossing_phase3,
-        "fig_spin_sonic_enhancement_phase3": fig_spin_sonic_enhancement_phase3,
         "fig_bogoliubov_connection": fig_bogoliubov_connection,
         "fig_sm_scorecard": fig_sm_scorecard,
         "fig_erasure_survey": fig_erasure_survey,
@@ -2304,7 +2293,7 @@ def run_structural_checks() -> list[CheckIssue]:
     """Run automated structural checks on generated figures."""
     from src.core.visualizations import (
         fig_transonic_profiles, fig_correction_hierarchy,
-        fig_parameter_space, fig_spin_sonic_enhancement,
+        fig_parameter_space, fig_damped_horizon_temperature,
         fig_temperature_decomposition, fig_kappa_scaling,
         fig_cgl_fdr_pattern, fig_even_vs_odd_kernel,
         fig_boundary_term_suppression, fig_positivity_constraint,
@@ -2312,7 +2301,7 @@ def run_structural_checks() -> list[CheckIssue]:
         # Phase 3 Wave 1
         fig_parity_alternation, fig_damping_rate_third_order,
         fig_spectral_correction_comparison, fig_kappa_crossing_phase3,
-        fig_spin_sonic_enhancement_phase3, fig_bogoliubov_connection,
+        fig_bogoliubov_connection,
         fig_sm_scorecard, fig_erasure_survey,
         # Phase 3 Wave 2
         fig_complex_turning_point, fig_effective_surface_gravity,
@@ -2487,7 +2476,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_transonic_profiles": fig_transonic_profiles,
         "fig_correction_hierarchy": fig_correction_hierarchy,
         "fig_parameter_space": fig_parameter_space,
-        "fig_spin_sonic_enhancement": fig_spin_sonic_enhancement,
+        "fig_damped_horizon_temperature": fig_damped_horizon_temperature,
         "fig_temperature_decomposition": fig_temperature_decomposition,
         "fig_kappa_scaling": fig_kappa_scaling,
         "fig_cgl_fdr_pattern": fig_cgl_fdr_pattern,
@@ -2502,7 +2491,6 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_damping_rate_third_order": fig_damping_rate_third_order,
         "fig_spectral_correction_comparison": fig_spectral_correction_comparison,
         "fig_kappa_crossing_phase3": fig_kappa_crossing_phase3,
-        "fig_spin_sonic_enhancement_phase3": fig_spin_sonic_enhancement_phase3,
         "fig_bogoliubov_connection": fig_bogoliubov_connection,
         "fig_sm_scorecard": fig_sm_scorecard,
         "fig_erasure_survey": fig_erasure_survey,

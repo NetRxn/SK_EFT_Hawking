@@ -3,22 +3,8 @@
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{mathtools}
-\usepackage{physics}
 \usepackage{xcolor}
-\usepackage{comment}
 \usepackage{natbib}
-
-% Define custom commands
-\newcommand{\bec}{BEC}
-\newcommand{\sk}{SK}
-\newcommand{\eft}{EFT}
-\newcommand{\hR}{$\mathcal{H}$}
-\newcommand{\cgl}{CGL}
-\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
-\newcommand{\pdd}[2]{\frac{\partial^2 #1}{\partial #2^2}}
-\newcommand{\todo}[1]{{\color{red}\textbf{[TODO: #1]}}}
-\newcommand{\cit}{\cite}
 
 \begin{document}
 
@@ -30,11 +16,11 @@
 \date{\today}
 
 \begin{abstract}
-We present a systematic computation of dissipative corrections to Hawking radiation in Bose--Einstein condensate (BEC) analog gravity using the Schwinger--Keldysh effective field theory framework. Starting from Son's superfluid effective action and extending it with Schwinger--Keldysh doubling to capture gradient-dominated dissipation, we derive the modified dispersion relation and compute corrections to the Hawking temperature in transonic (sonic black hole) backgrounds. The main result is the explicit formula
+Damping changes the temperature of the Hawking radiation of a sonic horizon, and the sign of the change depends on the temperature of the gas. We show this for sound whose amplitude decays at the rate $\Gamma=\gamma k^2$. In the Schwinger--Keldysh effective theory, time reversal, shift symmetry and the Kubo--Martin--Schwinger (KMS) condition leave two damping coefficients at the leading order, and only their sum $\gamma$ affects a wave in a uniform fluid. For a horizon with surface gravity $\kappa$ and speed of sound $c$ we expand a known integral for the damped field and find
 \begin{equation*}
-T_{\text{eff}} = T_H \left(1 + \delta_{\text{disp}} + \delta_{\text{diss}} + \delta_{\text{cross}}\right),
+\frac{T_{\rm eff}}{T_H}=1+\frac{\gamma\kappa}{c^2}\left[C_0+\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2\right].
 \end{equation*}
-where $\delta_{\text{diss}} = O(\Gamma_H / \kappa)$ depends on the Schwinger--Keldysh transport coefficients $\gamma_1, \gamma_2$ characterizing dissipative superfluid dynamics. For the Steinhauer $^{87}$Rb apparatus we find $\delta_{\text{diss}} \sim 10^{-5}$ (Beliaev) to $10^{-4}$ (Zaremba finite-$T$), below present sensitivity. At the higher surface gravity of the Heidelberg $^{39}$K configuration ($\kappa \approx 100~\text{s}^{-1}$), the $\kappa^2$ scaling of Beliaev damping drives $\delta_{\text{diss}}$ to ${\sim}10^{-3}$ (Beliaev) or ${\sim}10^{-2}$ (Zaremba), reaching projected and near-term detector thresholds respectively; at this platform $\delta_{\text{diss}}$ also exceeds $\delta_{\text{disp}}$ by more than an order of magnitude, making Heidelberg our strongest detection target. For projected Trento $^{23}$Na spin-sonic experiments, the $(c_{\text{density}}/c_{\text{spin}})^2$ enhancement could amplify $\delta_{\text{diss}}$ to $O(10^{-1})$. All core mathematical structures are verified via formal Lean 4 proof code. This work strengthens the universality of Hawking radiation by confirming that dissipative corrections remain suppressed as $\Gamma_H / \kappa$ at long wavelengths, providing new constraints on trans-Planckian physics.
+The number $C_0$ follows from the shape of the flow. It is $-4.1$, $-4.7$ and $-2.8$ for model flows of $^{87}$Rb, $^{39}$K and $^{23}$Na. A cold gas therefore lowers the temperature slightly, and a gas warmer than a few times $T_H$ raises it. The thermal term dominates at the temperatures of most experiments. It limits how warm the gas may be if the Hawking temperature is to be seen. Slow spin sound increases the effect of a given damping coefficient, and it increases the ratio of healing length to horizon width by the same factor. The symmetry classification and the algebra of the result are checked in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -42,461 +28,224 @@ where $\delta_{\text{diss}} = O(\Gamma_H / \kappa)$ depends on the Schwinger--Ke
 \section{Introduction}
 \label{sec:intro}
 
-The black hole information paradox and the nature of trans-Planckian physics remain central open questions in theoretical physics. Hawking's discovery that black holes radiate at a temperature $T_H = \hbar \kappa / (2\pi k_B)$ (where $\kappa$ is the surface gravity) represents one of the deepest results linking gravity, thermodynamics, and quantum mechanics \cite{Hawking1974}.
+A horizon with surface gravity $\kappa$ radiates at the temperature $T_H=\hbar\kappa/(2\pi k_B)$ \cite{Hawking1974}. The same holds for sound in a fluid whose flow passes through the speed of sound \cite{Unruh1981}. In a Bose--Einstein condensate the physics at short distance is known, so the question of how it changes the radiation can be answered \cite{Corley1996,Jacobson1996}. Experiments with $^{87}$Rb have observed the radiation of a sonic horizon and measured its temperature \cite{deNova2019}.
 
-However, the standard calculation relies on free-field quantum field theory on a fixed curved background. The high-frequency modes that determine the Hawking temperature receive trans-Planckian corrections, modifications from unknown ultraviolet (UV, i.e., short-distance/high-energy) physics at or beyond the Planck scale ($E_P \sim 10^{19}$~GeV). In the analog context, ``trans-Planckian'' refers to wavelengths shorter than the healing length $\xi$, where the continuum fluid description breaks down and atomic-scale physics dominates. Understanding these corrections requires either (i) a complete theory of quantum gravity, or (ii) systems where the short-distance physics is known and can be studied \cite{Corley1996,Jacobson1996}.
+The effect of dispersion on this temperature has been studied in detail \cite{Coutant2014,Berti2025}. Real sound is also damped. Adamek, Busch and Parentani \cite{Adamek2013} and Robertson and Parentani \cite{RobertsonParentani2015} solved a model of a field whose damping grows with momentum, and showed that the Hawking spectrum survives weak damping. We use their model to ask three questions about a condensate. Which damping terms do the symmetries of the effective theory allow? What is the leading change of the temperature, with its sign? What does this imply for an experiment?
 
-Analog gravity systems (particularly Bose--Einstein condensates in the acoustic regime) provide precisely this laboratory. In these systems, sound waves propagate according to an emergent metric, permitting controlled studies of Hawking radiation without the gravitational complications \cite{Unruh1981}. Steinhauer and collaborators have observed signatures of Hawking radiation in $^{87}$Rb BEC experiments \cite{Steinhauer2019}, opening the possibility of high-precision measurements.
+Section~\ref{sec:action} classifies the damping terms. Section~\ref{sec:rates} collects the damping rates of a dilute gas. Section~\ref{sec:temperature} derives the temperature. Sections~\ref{sec:flows} and~\ref{sec:spin} apply it to three condensate flows and to spin sound. Section~\ref{sec:lean} lists the statements that are proved in Lean.
 
-To date, analog gravity studies have primarily focused on \textit{conservative} (dispersive) corrections to Hawking radiation \cite{Coutant2014,Berti2025}. These arise from the microscopic wave-particle dispersion relations of phonons in real condensates. Yet all real systems are dissipative: viscosity, thermal conductivity, and quantum decoherence introduce \textit{dissipative} corrections that damp excitations over time.
+\section{Damping terms allowed by the symmetries}
+\label{sec:action}
 
-The present work addresses this gap by computing the \textit{first} dissipative corrections to the Hawking temperature using the Schwinger--Keldysh (SK) effective field theory formalism. We show that in the long-wavelength limit, dissipation enters at a suppressed order $O(\Gamma_H / \kappa)$, where $\Gamma_H$ is the damping rate near the Hawking frequency. This provides further evidence for the universality of Hawking radiation: dissipative trans-Planckian physics also decouples at macroscopic scales.
+\subsection{Sound and the acoustic metric}
 
-Our approach combines three recent developments:
-\begin{enumerate}
-\item \textbf{Son's superfluid EFT} \cite{Son2002}: the symmetry-breaking and EFT framework for phonons in superfluids valid in the hydrodynamic regime. Son (hep-ph/0204199) constructs this action for a \emph{relativistic} superfluid; the non-relativistic adaptation used here (the Madelung/Galilean form) follows Endlich \textit{et al.}~(\emph{Phys.\ Rev.\ D} \textbf{88}, 105001, 2013).
-\item \textbf{Schwinger--Keldysh formalism for dissipative media} \cite{Crossley2017,Jana2020}: A general framework for systematically including dissipation via gradient expansion and transport coefficients.
-\item \textbf{Analog Hawking radiation in BECs} \cite{Coutant2014,Steinhauer2019}: Controlled experiments where surface gravity, flow profiles, and microscopic properties are tunable.
-\end{enumerate}
-
-The plan of the paper is as follows. In \S\ref{sec:son}, we review Son's superfluid action and derive the acoustic metric in phonon form. In \S\ref{sec:sk}, we extend to the Schwinger--Keldysh framework and write the dissipative superfluid action in first-order form. In \S\ref{sec:background}, we establish the transonic background (sonic black hole) and derive the modified wave equation for phonons near the Hawking frequency. In \S\ref{sec:results}, we present the main analytical and numerical results. Finally, in \S\ref{sec:discussion}, we discuss implications for universality and future experiments.
-
-\section{Son's Superfluid EFT and the Acoustic Metric}
-\label{sec:son}
-
-\subsection{The Superfluid Action}
-
-Following Son's EFT framework \cite{Son2002} (originally formulated for
-a relativistic superfluid) and its non-relativistic Madelung adaptation
-\cite{Son2002}, the action of a non-relativistic superfluid starts from the
-Galilean-invariant structure of the superfluid phase and density:
-\begin{equation}
-\label{eq:son_action}
-S = \int d^3 x \, dt \left[ n(\partial_t \phi + \vec{v} \cdot \nabla \phi) - P(n, \phi) \right].
-\end{equation}
-Here $n(\vec{r}, t)$ is the superfluid density, $\phi(\vec{r}, t)$ is the superfluid phase (related to the order parameter by $\psi = \sqrt{n} e^{i\phi/\hbar}$), $\vec{v}$ is a prescribed velocity field, and $P(n, \phi)$ is the pressure function (entropy potential). In the noninteracting or weakly-interacting regime, $P$ depends on $n$ and on the phase gradient $\nabla\phi$ via the kinetic energy.
-
-Expanding around a background density $n_0$ and zero phase, one identifies small fluctuations with phonons. The linearized action governing phonon creation and annihilation becomes
-\begin{equation}
-\label{eq:phonon_lagrangian}
-\mathcal{L}_{\text{ph}} = n_0 \partial_t \delta\phi - \frac{1}{2}n_0 c_s^2 (\nabla \delta\phi)^2 + \text{(higher-order terms)},
-\end{equation}
-where $c_s = \sqrt{\partial P / \partial n}$ is the speed of sound, and we have neglected quantum pressure terms for the moment.
-
-\subsection{Acoustic Metric in Planck--Gasperini Form}
-
-For a superfluid flow with velocity $\vec{v}(\vec{r})$ and density $n(\vec{r})$ in 1+1 dimensions (along a streamline), the effective metric seen by acoustic phonons is \cite{Unruh1981}
+Long waves of the phase $\psi$ of a superfluid that flows with velocity $v(x)$ obey the wave equation of the metric \cite{Unruh1981}
 \begin{equation}
 \label{eq:acoustic_metric}
-ds^2 = \frac{n}{c_s} \left[ -(c_s^2 - v^2) dt^2 - 2v \, dt \, dx + dx^2 \right].
+ds^2=\frac{\rho}{c}\left[-(c^2-v^2)\,dt^2-2v\,dt\,dx+dx^2\right],
 \end{equation}
-This is the Planck--Gasperini form of the acoustic metric. The metric signature is $(-,+)$ for subsonic flow ($v < c_s$). The determinant is $g = -(c_s^2 - v^2)/c_s^2$.
-
-The \emph{surface gravity} at the sonic horizon (where $v = c_s$) is defined via the null geodesic condition. For a simple linear flow $v(x) = v_H + \kappa (x - x_H)$ near $x = x_H$ (the sonic horizon), the surface gravity is
+where $\rho$ is the density and $c$ the speed of sound. In these $1+1$ dimensions the determinant is $-\rho^2$, for every $v$ and $c$. The horizon is the point where $|v|=c$. Its surface gravity is
 \begin{equation}
 \label{eq:surface_gravity}
-\kappa = \left|\frac{d(v - c_s)}{dx}\right|_{x_H} = \left|\frac{dv}{dx} - \frac{dc_s}{dx}\right|_{x_H}.
+\kappa=\left|\frac{d}{dx}\bigl(|v|-c\bigr)\right|_{\rm horizon}.
 \end{equation}
-In a BEC with position-dependent flow velocity $v(x)$ and density-dependent sound speed $c_s(x) = \sqrt{g_{\text{int}} n(x)/m}$, both terms contribute: the velocity gradient steepens the flow through the horizon while the sound speed gradient (via the density profile from continuity, $n(x) = J/v(x)$) counteracts it. For a smooth tanh-type velocity profile with transition width $L \sim 30\,\xi$, the surface gravity is set by the profile slope and takes values $\kappa \sim 20$--$100$~s$^{-1}$ for typical BEC parameters.
+In a condensate both terms count, since the density falls where the flow speeds up.
 
-The Hawking temperature is then
+\subsection{The KMS condition}
+
+A theory of a damped field uses two fields: the average $\psi_r$ and the difference $\psi_a$ of the two branches of the Schwinger--Keldysh contour \cite{Crossley2017}. The part of the action linear in $\psi_a$ gives the equation of motion. The part quadratic in $\psi_a$ is $i$ times a non-negative form and describes noise. In a gas at temperature $1/\beta$ the action is invariant under the dynamical KMS map, which in the classical limit is \cite{Crossley2017II,GloriosoLiu2018TASI}
 \begin{equation}
-\label{eq:hawking_temp}
-T_H = \frac{\hbar \kappa}{2\pi k_B}.
+\label{eq:kms}
+\psi_r(t)\to\psi_r(-t),\quad
+\psi_a(t)\to\psi_a(-t)+i\beta\,(\partial_t\psi_r)(-t).
 \end{equation}
-
-\section{Schwinger--Keldysh Doubling for Dissipative Superfluids}
-\label{sec:sk}
-
-\subsection{Overview of the Schwinger--Keldysh Formalism}
-
-The Schwinger--Keldysh (SK) contour approach extends quantum field theory to include dissipation and decoherence. Instead of a single field $\phi(\vec{r}, t)$, one introduces a doubled set: the real and auxiliary fields $\{\phi_r, \phi_a\}$, with the physical field being the difference $\phi_{\text{phys}} = \phi_r - \phi_a$.
-
-The SK action is split into three parts:
+Let $K(\omega,k)$ be the kernel of the linear part and $iN(\omega,k)$ that of the noise, both on waves $e^{-i\omega t+ikx}$. We require the action to be invariant for all fields and find that this holds exactly if
 \begin{equation}
-\label{eq:sk_action_split}
-S_{\text{SK}} = S_{\text{ideal}}[\phi_r] - S_{\text{ideal}}[\phi_a] + S_{\text{diss}}[\phi_r, \phi_a],
+\label{eq:fdr}
+K(\omega,k)-K(-\omega,k)=2i\beta\omega\,N(\omega,k),
 \end{equation}
-where $S_{\text{ideal}}$ is the ideal (Hamiltonian) action for superfluids, and $S_{\text{diss}}$ encodes dissipative effects.
+and if $K$ and $N$ are even in $k$ and $N$ is even in $\omega$. Noise is tied to the part of $K$ that is odd in $\omega$. Terms with an even number of time derivatives, such as $\psi_a\partial_t^2\psi_r$ and $\psi_a\partial_x^2\psi_r$, carry no noise. They change the speed of sound and do not damp it.
 
-\subsection{Dissipative Superfluid Action: Three Axioms}
+A constant shift of the phase changes nothing, and the number of atoms is conserved. The action is then also unchanged by constant shifts of $\psi_r$ and of $\psi_a$. This excludes the noise $\psi_a^2$ and with it the friction $\psi_a\partial_t\psi_r$. Two damping terms are left with at most three derivatives:
+\begin{align}
+\label{eq:action}
+\mathcal L={}&\psi_a\left(-\partial_t^2+c^2\partial_x^2\right)\psi_r
++2\psi_a\left(\gamma_1\,\partial_t\partial_x^2+\frac{\gamma_2}{c^2}\,\partial_t^3\right)\psi_r\nonumber\\
+&+\frac{2i}{\beta}\left[\gamma_1(\partial_x\psi_a)^2+\frac{\gamma_2}{c^2}(\partial_t\psi_a)^2\right].
+\end{align}
+The noise must be non-negative, so $\gamma_1\ge0$ and $\gamma_2\ge0$. Both have the unit m$^2$/s.
 
-For a dissipative superfluid, we propose the SK action in first-order form:
+\subsection{Damping of a wave}
+
+To first order in the coefficients a sound wave has the frequency
 \begin{equation}
-\label{eq:sk_first_order}
-S_{\text{SK}} = \int d^2 x \left[ L_{\text{ideal}}(\psi_r, \psi_a) + iS_1[\psi_r, \psi_a] + \text{noise term} \right],
+\label{eq:damping}
+\omega=ck-i\Gamma,\qquad \Gamma=\gamma k^2,\qquad \gamma=\gamma_1+\gamma_2 .
 \end{equation}
-where $\psi = \sqrt{n}e^{i\phi}$ is the order parameter, and we work in 1+1 spacetime for simplicity.
+Here and below $\Gamma$ is the rate at which the amplitude decays. The number of quanta decays at $2\Gamma$. Only the sum $\gamma$ enters, because a change of variables that respects Eq.~\eqref{eq:kms} turns $(\gamma_1,\gamma_2)$ into $(\gamma,0)$ at this order. In that form the frequency $\omega=\sqrt{c^2k^2-\gamma^2k^4}-i\gamma k^2$ is exact. For $\gamma_2>0$ the cubic equation for $\omega$ has a further root near $ic^2/(2\gamma_2)$, which lies outside the range of the derivative expansion.
 
-The dissipative terms are constrained by three physical requirements (axioms):
-\begin{enumerate}
-\item \textbf{Galilean Invariance:} The action must be invariant under Galilean boosts $x \to x - vt, \phi \to \phi + m v x / \hbar$.
-\item \textbf{Gradient Expansion:} The dissipative action must be a gradient expansion: each term contributes at successively higher orders in derivatives.
-\item \textbf{Positivity of Dissipation:} The imaginary part of the action (the dissipative part) must contribute negatively to the path integral, i.e., $\text{Im}(S_{\text{SK}}) < 0$, so that fluctuations are damped.
-\end{enumerate}
-
-Under these constraints, the leading dissipative terms are
-\begin{equation}
-\label{eq:dissipative_action}
-S_{\text{diss}} = \int d^2 x \left[ i\gamma_1 \psi_a \Box \psi_r + i\gamma_2 \psi_a (u \cdot \partial)(u \cdot \partial \psi_r) + i\gamma_3 \psi_a^* \psi_r^* + \text{c.c.} + \text{noise} \right],
-\end{equation}
-where $\Box = \partial_t^2 - c_s^2 \nabla^2$ is the d'Alembertian (the wave operator generalizing the Laplacian to spacetime), $u = \vec{v}/c_s$ is the normalized velocity, and $\gamma_{1,2}$ are the transport coefficients (with dimensions of $[\text{time}]^{-1}$). The Hermitian conjugate terms ensure proper closure under complex conjugation.
-
-\subsection{Physical Interpretation: Gradient Viscosity and Thermal Effects}
-
-The coefficient $\gamma_1$ represents \textit{bulk viscous damping} at the phonon level: it damps all modes uniformly. The coefficient $\gamma_2$ encodes \textit{anisotropic dissipation} along the flow direction, related to shear viscosity in the hydrodynamic description. For a BEC with magnetic trap confinement, these transport coefficients are related to the microscopic two-body collision cross-section and the temperature via kinetic theory \cite{Zaremba1999}.
-
-In the regime of interest (low temperature, large occupation number), we have
-\begin{equation}
-\label{eq:gamma_estimates}
-\gamma_1 \sim \frac{\hbar}{m} \frac{n \sigma}{n_c}, \quad \gamma_2 \sim \frac{\hbar}{m} \frac{\eta}{n m c_s},
-\end{equation}
-where $\sigma$ is the scattering cross-section, $\eta$ is the shear viscosity (or bulk viscosity in a superfluid), and $m$ is the atomic mass. For $^{87}$Rb at $T \sim 100$~nK with scattering length $a_s = 5.24$~nm and density $n \sim 10^{15}$~cm$^{-3}$, the dominant dissipation mechanism is Beliaev damping of phonon modes, giving $\gamma_{\text{Bel}} \sim \sqrt{na_s^3}\,\omega^2/c_s$ evaluated at the Hawking frequency $\omega_H \sim \kappa$. For $^{23}$Na in the two-component spin-sonic configuration, the spin-channel dissipation is enhanced by the reduced spin sound speed $c_{\text{spin}} \ll c_{\text{density}}$, yielding transport coefficients that are effectively amplified by $(c_{\text{density}}/c_{\text{spin}})^2 \sim 100$.
-
-\section{Transonic Background and Modified Wave Equation}
-\label{sec:background}
-
-\subsection{Sonic Horizon Background}
-
-We consider a 1+1-dimensional transonic background flow:
-\begin{equation}
-\label{eq:background_flow}
-v(x) = \begin{cases}
--v_1 & x < x_H \\
-v_H + \kappa(x - x_H) & x \approx x_H \\
-v_2 & x > x_H
-\end{cases}
-\end{equation}
-with corresponding density profile $n(x)$ determined by the continuity equation and density gradient $\partial_x n(x)$.
-
-The sonic horizon is at $x = x_H$, where $v(x_H) = c_s(x_H) \equiv c_{s,H}$. Beyond this point, we enter the supersonic region where phonons cannot escape to infinity, analogous to the event horizon in a gravitational black hole.
-
-\subsection{WKB Expansion and Modified Dispersion Relation}
-
-For small-amplitude perturbations around the background, the phonon field $\phi(\vec{r}, t)$ satisfies a modified wave equation in the presence of dissipation. In the WKB (Wentzel--Kramers--Brillouin) approximation (a semiclassical method that treats the wavelength as slowly varying compared to the background), we write
-\begin{equation}
-\label{eq:wkb_ansatz}
-\phi(x, t) = A(x) e^{iS(x,t)/\hbar},
-\end{equation}
-where $S(x,t)$ is the phase. Substituting into the equation of motion (derived from the action \eqref{eq:dissipative_action}) and collecting leading-order terms in $\hbar$ gives a modified dispersion relation.
-
-The dispersion relation in the background flow is
-\begin{equation}
-\label{eq:dispersion_relation}
-(\omega - k v)^2 = c_s^2 k^2 + \text{(dispersive terms)} + \text{(dissipative terms)}.
-\end{equation}
-The dispersive terms arise from quantum pressure or higher-derivative interactions. The dissipative terms, which are new here, are
-\begin{equation}
-\label{eq:dissipative_dispersion}
-\Delta \omega_{\text{diss}} = -\frac{i}{2}\gamma_1 (|\omega - kv|^2 + c_s^2 k^2) + \text{(higher-order in } \gamma \text{)}.
-\end{equation}
-A complete derivation of the joint dispersion relation, incorporating both the Bogoliubov quartic dispersion and the SK dissipative terms through WKB matching across the horizon, will appear in a forthcoming companion paper. Here we work with the leading-order dissipative contribution, which is sufficient for the temperature correction at $O(\Gamma_H/\kappa)$.
-
-This introduces a small imaginary part in the frequency, $\omega = \omega_0 + i\Gamma$, where $\Gamma \sim \gamma_1 k^2$ is the damping rate (with $\gamma_1$ in the EFT Lagrangian convention, units [m²/s]). Modes with frequencies near the Hawking frequency $\omega_H \sim \kappa$ have wavenumber $k_H = \kappa/c_s$ from the acoustic dispersion $\omega = c_s k$, so the horizon damping rate is
+At the horizon the relevant momentum is $\kappa/c$, and we write
 \begin{equation}
 \label{eq:hawking_damping}
-\Gamma_H = (\gamma_1 + \gamma_2)\, k_H^2 = (\gamma_1 + \gamma_2)\,\frac{\kappa^2}{c_s^2}.
+\Gamma_H=\gamma\,\frac{\kappa^2}{c^2},\qquad \frac{\Gamma_H}{\kappa}=\frac{\gamma\kappa}{c^2}.
 \end{equation}
-The \mbox{$(\kappa/c_s)^2$} factor converts between EFT transport coefficients
-$\gamma_{1,2}$ (units [m$^2$/s], the Lagrangian-level coefficients of
-$\psi_a\,\Box\,\psi_r$ and $\psi_a (u\cdot\partial)^2 \psi_r$) and the
-phonon damping rate $\Gamma_H$ (units [s$^{-1}$]) evaluated at the Hawking
-wavenumber. This identification is formalized as the Lean definition
-\texttt{SKEFTHawking.SecondOrderSK.GammaH} with companion identity
-\texttt{gammaH\_def} and the closed form
-$\delta_{\mathrm{diss}} = (\gamma_1+\gamma_2)\,\kappa/c_s^2$
-(\texttt{deltaDissFromTransport\_eq}), ensuring that any caller that
-feeds EFT-convention $\gamma$'s into the numerical pipeline applies the
-conversion.
+This ratio is the small parameter of the paper.
 
-\subsection{Matching Across the Horizon}
+The classification assumes that gas and condensate are at rest with respect to each other. If the condensate moves through a gas at rest, the term $\psi_a\partial_t^2\partial_x\psi_r$ is allowed as well, with the noise $\partial_t\psi_a\partial_x\psi_a$. It gives waves along and against the flow different rates.
 
-To compute the Hawking temperature correction, we must match solutions across the sonic horizon. The standard approach (Unruh's method) solves the wave equation in the subsonic region ($x < x_H$) and in the supersonic region ($x > x_H$), then imposes regularity conditions (e.g., no negative-frequency modes crossing the horizon).
+\section{Damping in a dilute gas}
+\label{sec:rates}
 
-With dissipation, the matching conditions are modified: instead of requiring purely ingoing or outgoing waves, we allow exponentially decaying modes. This changes the relative amplitude between the Hawking-radiated modes and the vacuum fluctuations. The Bogoliubov coefficient $\beta_k$ (the amplitude relating ingoing vacuum modes to outgoing particle modes) acquires a multiplicative correction factor:
+The action~\eqref{eq:action} describes a gas in which collisions are frequent on the scale of the wave. The damping of sound in a dilute gas follows different laws in different regimes.
+
+\paragraph*{Zero temperature.}
+In a uniform three-dimensional gas of density $n$ and atomic mass $m$ one phonon decays into two at the rate \cite{Giorgini1998Damping}
 \begin{equation}
-|\beta_k|^2 = \frac{1}{e^{2\pi\omega/\kappa} - 1} \left(1 - \frac{2\Gamma_k}{\kappa} + O(\Gamma_k^2/\kappa^2)\right),
+\label{eq:beliaev}
+\Gamma=\frac{3\hbar k^5}{640\pi mn}.
 \end{equation}
-where the first factor is the standard Planckian spectrum and the correction arises from the dissipation-induced decay of modes during their transit through the near-horizon region. The effective temperature extracted from this spectrum gives the correction $\delta_{\text{diss}}$ reported below.
+For the flows of Table~\ref{tab:flows} this gives $\Gamma/\kappa$ below $10^{-10}$ at $k=\kappa/c$. In a trap so narrow that the motion is one-dimensional this decay is forbidden, and the next process is weaker still \cite{Ristivojevic2014}. Damping of phonons at zero temperature has no measurable effect on the horizon.
 
-\section{Results: Corrected Hawking Temperature}
-\label{sec:results}
-
-\subsection{Main Analytical Result}
-
-The key result of this paper is the corrected Hawking temperature including dissipative effects:
+\paragraph*{Warm gas without collisions.}
+When collisions are rare on the scale of the wave, sound is absorbed by the thermal excitations. For $k_BT_{\rm gas}\gg mc^2$ the rate is \cite{PitaevskiiStringari1997Landau}
 \begin{equation}
+\label{eq:landau}
+\Gamma=\frac{3\pi}{8}\,\frac{k_BT_{\rm gas}\,a_s}{\hbar c}\;ck,
+\end{equation}
+with the scattering length $a_s$. It is linear in $k$, so $\Gamma/\kappa$ at the horizon does not depend on $\kappa$.
+
+\paragraph*{Warm gas with collisions.}
+When collisions are frequent, sound is damped by viscosity and heat conduction and $\Gamma=\gamma k^2$. The coefficient $\gamma$ depends on the temperature and on the collision time.
+
+The dependence on $\kappa$ separates these cases. At $k=\kappa/c$ the ratio $\Gamma/\kappa$ grows as $\kappa^4$ for Eq.~\eqref{eq:beliaev}, does not change for Eq.~\eqref{eq:landau}, and grows as $\kappa$ in a gas with collisions. The rest of the paper treats the last case.
+
+\section{Temperature of a damped horizon}
+\label{sec:temperature}
+
+Let $x$ be the distance from the horizon, positive outside, and let the fluid flow inwards. An outgoing wave moves with the velocity $U(x)=c-|v|$, which is negative inside. We describe the flow near the horizon by
+\begin{equation}
+\label{eq:profile}
+U=c\left[y+\tfrac12w_2y^2+\tfrac16w_3y^3+\dots\right],\qquad y=\frac{\kappa x}{c}.
+\end{equation}
+
+Robertson and Parentani \cite{RobertsonParentani2015} couple the field to a Gaussian environment that falls freely with the fluid, such that $\Gamma=\gamma k^2$. Damping erases every initial excitation of a mode that stays near the horizon. What leaves the horizon at late times is the noise of the environment, averaged with the weight
+\begin{equation}
+\label{eq:weight}
+p(x)\propto\exp\left(-\frac1\gamma\int_0^xU\,dx'\right),
+\end{equation}
+whose width is $\sqrt{\gamma/\kappa}$. At low frequency the temperature of the outgoing quanta is, in units $c=\kappa=1$ and with all temperatures in units of $\hbar\kappa/k_B$,
+\begin{equation}
+\label{eq:integral}
+\frac{T_{\rm eff}}{T_H}=\gamma\int_{-\infty}^{\infty}\!d\Omega\,|\Omega|\coth\frac{|\Omega|}{2T_{\rm gas}}\left|\int\!dx\,\frac{p(x)}{\sqrt{-v}}\,e^{-i\Omega\tau(x)}\right|^2,
+\end{equation}
+where $\tau=\int dx/v$ is the time along the fall and $p$ is normalized to one.
+
+For small $\gamma$ the weight is narrow. We expand the profile, the time $\tau$ and the thermal factor around the horizon and obtain
+\begin{align}
 \label{eq:main_result}
-T_{\text{eff}} = T_H \left(1 + \delta_{\text{disp}} + \delta_{\text{diss}} + \delta_{\text{cross}} \right),
-\end{equation}
-where:
-\begin{itemize}
-\item $\delta_{\text{disp}} = O(\ell_c^2 k_H^2)$ is the dispersive correction, where $\ell_c$ is the healing length (or other short-scale cutoff).
-\item $\delta_{\text{diss}} = -\frac{\Gamma_H}{\kappa} \mathcal{F}(\alpha)$ is the dissipative correction, where $\Gamma_H$ is given by \eqref{eq:hawking_damping}, and $\mathcal{F}(\alpha)$ is a dimensionless function of the ratio $\alpha = \gamma_1 \kappa / c_s^2$.
-\item $\delta_{\text{cross}}$ represents cross-terms between dispersive and dissipative effects, typically much smaller.
-\end{itemize}
+\frac{T_{\rm eff}}{T_H}&=1+\frac{\Gamma_H}{\kappa}\left[C_0+\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2\right],\\
+\label{eq:c0}
+C_0&=\frac1{12}-\frac{w_2}3-\frac{w_2^2}2+\frac{w_3}3 .
+\end{align}
+We know of no earlier statement of this formula. It agrees with a numerical evaluation of Eq.~\eqref{eq:integral}, and that evaluation reproduces published curves of Ref.~\cite{RobertsonParentani2015}.
 
-The dissipative correction can be expressed more explicitly. The damping rate at the Hawking frequency is
+\paragraph*{Sign.}
+The thermal term is always positive. The sign of $C_0$ depends on the flow. For a flow that is exactly linear in $x$, $C_0=1/12$ and damping raises the temperature even at $T_{\rm gas}=0$. For a smooth step $U=cD_s\tanh(y/D_s)$ of height $D_s<1$ one has $w_2=0$, $w_3=-2/D_s^2$ and
 \begin{equation}
-\label{eq:gamma_h_explicit}
-\Gamma_H = \gamma_1 (\kappa^2 + c_s^2 k_H^2) + \gamma_2 \frac{\kappa^4}{c_s^4} + \text{(higher order)}.
+\label{eq:step}
+C_0=\frac1{12}-\frac2{3D_s^2}<0 .
 \end{equation}
-
-For the dominant contribution, we have
+A cold gas lowers the temperature. The weight~\eqref{eq:weight} then samples the flat ends of the step, where the slope is smaller than at the horizon. The correction changes sign at
 \begin{equation}
-\label{eq:delta_diss_explicit}
-\delta_{\text{diss}} \approx -\frac{\gamma_1 \kappa}{\pi c_s^2} + O\left(\frac{\gamma_1^2}{\kappa}\right),
+\label{eq:sign}
+T_{\rm gas}=\frac{2T_H}{D_s}\sqrt{1-\frac{D_s^2}8}.
 \end{equation}
-where we have integrated over the Hawking spectrum and used the mean frequency $\langle \omega \rangle \sim \pi \kappa / 2$ near threshold.
 
-\subsection{Numerical Estimates for $^{87}$Rb Steinhauer Setup}
+\paragraph*{Range of validity.}
+Equation~\eqref{eq:main_result} needs $\Gamma_H/\kappa\ll\min(1,D_s^2)$ and a small thermal term. If the thermal term is large, Eq.~\eqref{eq:integral} still applies, and for a hot gas it gives
+\begin{equation}
+\label{eq:hot}
+T_{\rm eff}\to T_{\rm gas}\sqrt{\frac{\Gamma_H}{\pi\kappa}} .
+\end{equation}
+The Hawking temperature has then dropped out. The model leaves out dispersion. Dispersion smears the horizon over $y\sim D^{2/3}$, with $D=\kappa\xi/c$ and the healing length $\xi=\hbar/(mc)$, and damping smears it over $y\sim(\Gamma_H/\kappa)^{1/2}$. By this estimate dispersion can be left out if $\Gamma_H/\kappa\gg D^{4/3}$. The result does not carry over to the linear law~\eqref{eq:landau}, nor to a gas that is at rest in the laboratory.
+
+\section{Three condensate flows}
+\label{sec:flows}
 
 \begin{table*}
 \centering
-% Data rows generated from formulas.py / transonic_background.py via
-% scripts/render_paper_tables.py. DO NOT hand-edit values; regenerate
-% after any constants/formula change. Spec: papers/paper1_first_order/tables.py
 \input{tables/table1_experimental_params.tex}
-\caption{Parameters at the sonic horizon from the transonic background solver (smooth tanh velocity profile) for three analog Hawking experiments. Heidelberg and Trento are projected configurations, and the Trento column is a $^{23}$Na condensate in one spin state. The model $\kappa$ is profile-dependent; Steinhauer's published $\kappa \approx 290$~s$^{-1}$ (step potential) gives $T_H \approx 0.35$~nK. The dissipative correction $\delta_{\mathrm{diss}}$ reported here is the zero-temperature Beliaev prediction; at experimentally realized temperatures the finite-$T$ Zaremba correction is $\sim\!10\times$ larger (see \S\ref{sec:results}). Note the non-monotonic $\delta_{\mathrm{diss}}$ trend: Beliaev $\Gamma_{\mathrm{Bel}} \propto \kappa^2/c_s$ so $\delta_{\mathrm{diss}} = \Gamma_{\mathrm{Bel}}/\kappa \propto \kappa/c_s$, amplifying at Heidelberg's larger $\kappa$.}
-\label{tab:experimental_params}
+\caption{Three model flows with a smooth velocity profile of width $30\,\xi$. The potassium and sodium columns are projections, and the sodium column is a condensate in one spin state. $C_0$ is defined in Eq.~\eqref{eq:c0}. The next row is the temperature of the gas at which the correction~\eqref{eq:main_result} changes sign. The rate at zero temperature is Eq.~\eqref{eq:beliaev} at $k=\kappa/c$ in a uniform gas and is an upper estimate for a narrow trap.}
+\label{tab:flows}
 \end{table*}
 
 \begin{figure}[htb]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_transonic_profiles.png}
-\caption{Transonic background profiles for three BEC analog Hawking experiments:
-Steinhauer ${}^{87}$Rb (blue), Heidelberg ${}^{39}$K (berry), and Trento ${}^{23}$Na
-in one spin state (amber). Panels show velocity and sound speed, Mach number, and density
-profiles near the sonic horizon.}
+\caption{Velocity and speed of sound, Mach number and density of the three flows of Table~\ref{tab:flows}: $^{87}$Rb (blue), $^{39}$K (berry) and $^{23}$Na (amber).}
 \label{fig:transonic_profiles}
 \end{figure}
 
-\begin{figure}[htb]
+\begin{figure*}[htb]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig2_correction_hierarchy.png}
-\caption{Hierarchy of corrections to the Hawking temperature: dispersive
-$\delta_{\text{disp}}$ (blue), dissipative $\delta_{\text{diss}}$ (gold, Beliaev
-$T{=}0$), and cross-term $\delta_{\text{cross}}$ (gray) for three BEC platforms
-on log scale. Dashed lines mark detector sensitivity thresholds (current
-$10^{-1}$, near-term $10^{-2}$, projected $10^{-3}$). The hierarchy is
-\emph{platform-dependent}: $\delta_{\text{disp}} > \delta_{\text{diss}}$ at
-Steinhauer (low $\kappa$) and Trento (low $\kappa$) but \emph{inverted} at
-Heidelberg, where $\Gamma_{\mathrm{Bel}} \propto \kappa^2$ with $\kappa \approx 102$~s$^{-1}$
-drives $\delta_{\text{diss}}$ to $1.6\times 10^{-3}$, a factor ${\sim}22$ above
-$\delta_{\text{disp}}$. Heidelberg is therefore the most experimentally
-relevant platform for detecting dissipative corrections in the BEC analog
-Hawking setting: $\delta_{\text{diss}}$ there sits at the projected-sensitivity
-threshold even in the pure-Beliaev limit.}
-\label{fig:correction_hierarchy}
-\end{figure}
+\includegraphics[width=0.85\textwidth]{figures/fig2_damped_horizon_temperature.png}
+\caption{Temperature of the outgoing sound at low frequency against the temperature of the gas, for $\Gamma_H/\kappa=10^{-3}$, in units of the Hawking temperature of each flow. (a)~The integral~\eqref{eq:integral} for the flows of Table~\ref{tab:flows}. A cold gas lowers the temperature and a warm gas raises it. (b)~The same integral for the potassium flow up to a hot gas (dashed), the first-order result~\eqref{eq:main_result} (dotted), and the limit~\eqref{eq:hot} (solid). The other two flows cannot be told apart from it on this scale.}
+\label{fig:temperature}
+\end{figure*}
 
-Two distinct damping mechanisms can contribute to the horizon damping rate
-$\Gamma_H$, active in different temperature regimes:
+We take a condensate whose velocity rises as a hyperbolic tangent of width $30\,\xi$ from a subsonic to a supersonic value. Continuity gives the density and the speed of sound. Table~\ref{tab:flows} and Fig.~\ref{fig:transonic_profiles} show three cases. The derivatives $w_2$ and $w_3$ follow in closed form from the Mach number upstream. For these numbers we take $\gamma$ as constant in the coordinate $\int dx/c$ and leave out the coupling of the wave to the varying density.
 
-\paragraph*{Beliaev regime ($T \to 0$).}
-The zero-temperature three-phonon decay gives
+$C_0$ is negative in all three flows. A gas well below $T_H$ lowers the temperature by a few times $\Gamma_H/\kappa$. The sign changes when the gas is between four and six times as warm as $T_H$. Above that, the correction grows with the square of the gas temperature (Fig.~\ref{fig:temperature}).
+
+The correction is therefore a thermometer for the gas more than a property of the horizon. It also sets a condition for an experiment. The Hawking temperature dominates the signal only if
 \begin{equation}
-\label{eq:gamma_beliaev}
-\Gamma_{\text{Bel}} \sim \sqrt{n a_s^3}\,\omega^2 / c_s,
+\label{eq:condition}
+\frac{\Gamma_H}{\kappa}\left(\frac{T_{\rm gas}}{T_H}\right)^2\ll6 .
 \end{equation}
-with $na_s^3$ the gas parameter ($\sim 10^{-6}$ for dilute BECs). This is the
-regime formalized in our pipeline: Table~\ref{tab:experimental_params} reports
-the Beliaev-regime $\delta_{\text{diss}}$ computed as $\Gamma_{\text{Bel}}/\kappa$
-for each platform. For typical BEC parameters this gives
-$\delta_{\text{diss}} \sim 10^{-5}$.
+For the potassium flow at 30~nK this requires $\Gamma_H/\kappa\ll10^{-4}$.
 
-\paragraph*{Zaremba regime ($T \gtrsim T_c/10$).}
-At non-zero temperature, binary collisions between phonons and the
-thermal cloud~\cite{Zaremba1999} dominate. Kinetic theory gives the
-phonon damping \emph{rate} at relevant frequencies directly:
-\begin{equation}
-\label{eq:gamma_estimates_expanded}
-\Gamma_H^{\text{(kin)}} \sim \tfrac{\hbar}{m}\, n \sigma\, (n_{\text{th}}/n)
-  \sim 10^{-3} \text{ to } 10^{-1} \text{ s}^{-1},
-\end{equation}
-where $n_{\text{th}}/n$ is the thermal-cloud fraction and the wide range
-reflects uncertainties in the scattering cross-section $\sigma$. This is
-a \emph{rate} (dimension [s$^{-1}$]), distinct from the EFT Lagrangian
-coefficients $\gamma_{1,2}$ (units [m$^2$/s]) used in
-\eqref{eq:hawking_damping}. Inserting directly into the Lean reference
-formula $\delta_{\mathrm{diss}} = \Gamma_H/\kappa$:
-\begin{equation}
-\label{eq:delta_diss_zaremba}
-\delta_{\text{diss}}^{\text{(kin)}} = \Gamma_H^{\text{(kin)}}/\kappa
-  \sim 10^{-4} \text{ to } 10^{-2}
-\end{equation}
-(using Steinhauer $\kappa \approx 4.6$ s$^{-1}$). This is $\sim 10$--$100\times$
-larger than the pure Beliaev prediction and dominates at experimentally
-realized temperatures.
+These flows are models. The measured surface gravity of the rubidium experiment is near $290$~s$^{-1}$, about 60 times that of the model in Table~\ref{tab:flows}, and corresponds to $T_H\approx0.35$~nK \cite{Steinhauer2016,deNova2019}. An earlier experiment of this kind saw no thermal atoms \cite{Steinhauer2014}. A gas that cold and dilute has few collisions, and Eq.~\eqref{eq:main_result} does not describe it.
 
-\paragraph*{Experimental reach.} The $\kappa$-dependence of $\Gamma_H$ makes
-the experimental reach strongly platform-dependent.
+\section{Slow spin sound}
+\label{sec:spin}
 
-For the \emph{Steinhauer} (low-$\kappa$) and \emph{Trento} (one spin state)
-configurations (Table~\ref{tab:experimental_params}), both Beliaev and Zaremba
-regimes give $\delta_{\text{diss}} \lesssim 10^{-4}$, comfortably below the current
-$\Delta T/T \sim 10^{-2}$ sensitivity of Steinhauer's apparatus but reaching
-near-term ($10^{-2}$) and projected ($10^{-3}$) detector thresholds only with the
-spin-sonic enhancement or the Zaremba finite-$T$ correction (discussed below).
-
-For \emph{Heidelberg}, the higher surface gravity $\kappa \approx 102$~s$^{-1}$
-amplifies $\Gamma_{\mathrm{Bel}} \propto \kappa^2$: the pure Beliaev prediction is
-already $\delta_{\text{diss}} \approx 1.6\times 10^{-3}$, at the projected
-$10^{-3}$ sensitivity floor. Adding the Zaremba finite-$T$ contribution would
-push this to the $\sim 10^{-2}$ near-term sensitivity range. \textbf{Heidelberg
-is therefore the most experimentally accessible platform in our predictions}:
-the dispersive $\delta_{\text{disp}} \approx 7\times 10^{-5}$ is much smaller than
-$\delta_{\text{diss}}$ there, so any observed correction at the $10^{-3}$ level
-would be unambiguously dissipative.
-
-A measurement of $\delta_{\text{diss}}$ would distinguish Beliaev from Zaremba
-by its temperature scaling: $\delta_{\text{diss}}^{\text{Bel}}$ is
-$T$-independent, while $\delta_{\text{diss}}^{\text{(kin)}}$ scales with the
-thermal-cloud fraction $n_{\text{th}}/n$.
-
-\paragraph*{Note on $\kappa$ profile-dependence.}
-Table~\ref{tab:experimental_params} reports $\kappa \approx 4.6$~s$^{-1}$ for the
-Steinhauer platform under our smooth \textit{tanh} velocity profile. Steinhauer's
-own published value is $\kappa \approx 290$~s$^{-1}$, obtained from a step
-potential; the $\sim\!60\times$ factor between the two values reflects entirely the
-geometric steepness of the assumed velocity profile, not a physical
-disagreement. Our smooth profile models a more idealized experimental
-configuration with reduced spectral contamination; the published step-profile
-value gives $T_H \approx 0.35$~nK in the original Steinhauer analysis.
-
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig4_spin_sonic_enhancement.png}
-\caption{Spin-sonic enhancement of dissipative corrections. The ratio
-$(c_{\text{density}}/c_{\text{spin}})^2$ amplifies $\delta_{\text{diss}}$,
-potentially bringing it within experimental reach for the Trento ${}^{23}$Na
-platform. Horizontal dashed lines mark experimental sensitivity thresholds.}
-\label{fig:spin_sonic}
-\end{figure}
-
-\subsection{Numerical Estimates for Projected $^{23}$Na Spin-Sonic Setup}
-
-A natural way to enhance dissipative corrections is to use a spin-sonic (spin-flow-acoustic) system, where phonons propagate in a spin-dependent effective metric~\cite{Berti2025}.
-
-For $^{23}$Na with a spin-dependent background, the speed of sound can be dramatically reduced by tuning the spin-orbit interaction. If the density-mode sound speed $c_{\text{density}} \sim 1$ mm/s but the spin-mode sound speed $c_{\text{spin}} \sim 0.1$ mm/s (or lower), then the enhancement factor is
+In a mixture of two spin states the sound of the spin density can be slower than that of the total density by a factor $r=c/c_{\rm spin}$ \cite{Berti2025}. At fixed $\kappa$ and $\gamma$, Eq.~\eqref{eq:hawking_damping} gives
 \begin{equation}
 \label{eq:enhancement}
-\left(\frac{c_{\text{density}}}{c_{\text{spin}}}\right)^2 \sim 100.
+\frac{\Gamma_H}{\kappa}\to r^2\,\frac{\Gamma_H}{\kappa},\qquad D\to r^2D .
 \end{equation}
-
-This amplifies $\delta_{\text{diss}}$ by $\sim 100\times$. Applied to the two
-regimes of Sec.~\ref{sec:results}:
+The second relation follows because $D=\hbar\kappa/(mc^2)$. Slow spin sound increases the effect of damping, and it brings the horizon closer to the healing length by the same factor. The two are linked for every $r$:
 \begin{equation}
-\delta_{\text{diss}}^{\text{spin, Bel}} \sim 100 \times 10^{-5} \sim 10^{-3},
-\qquad
-\delta_{\text{diss}}^{\text{spin, (kin)}} \sim 100 \times 10^{-3} \sim 10^{-1},
+\label{eq:link}
+\frac{\Gamma_H}{\kappa}=\frac{\gamma m}{\hbar}\,D .
 \end{equation}
-so at finite temperature the spin-sonic enhancement could bring
-$\delta_{\text{diss}}$ up to $O(10^{-1})$, potentially accessible if noise can
-be reduced to the $\sim 10^{-3}$ level. Even the pure Beliaev (T=0) regime
-gives $\sim 10^{-3}$ with spin-sonic enhancement, at the threshold of current
-sensitivity. Detailed numerical estimates using $^{23}$Na scattering parameters
-and projected Trento trap geometries are presented in the supplemental material
-and interactive visualization dashboard accompanying this work.
+At a given $D$ the ratio $\Gamma_H/\kappa$ is fixed by $\gamma m/\hbar$ alone, and slow sound does not raise it. A factor $r^2=100$ would take the flows of Table~\ref{tab:flows} to $D>1$, where the horizon is narrower than the healing length and the expansion does not apply. Slow spin sound helps in another way: the same effect is reached with a wider horizon and a smaller $\kappa$.
 
-\subsection{Formal Verification}
+Other laws scale differently. If $\Gamma\propto k^p$ with a coefficient that does not depend on $c$, then $\Gamma/\kappa$ at $k=\kappa/c$ grows as $r^p$.
 
-The core mathematical structures underlying the main result have been formally verified in Lean~4 proof code (v4.29.0, Mathlib). All 14 proof obligations (``sorry'' placeholders) have been machine-verified via the Aristotle automated theorem prover across nine targeted submissions, with zero remaining gaps:
+\section{Statements proved in Lean}
+\label{sec:lean}
 
-\textit{Priority-1 (algebraic):}
+The following is checked in Lean~4 with Mathlib. The library is \texttt{SKEFTHawking}.
 \begin{itemize}
-\item The acoustic metric determinant: $\det g_{\mu\nu} = -\rho^2$ (independent of $v, c_s$).
-\item The inverse metric identity: $g_{\mu\alpha}\, g^{\alpha\nu} = \delta^\nu_\mu$ for all $c_s \neq 0$, $\rho \neq 0$.
-\item Lorentzian signature: $\det g < 0$ for subsonic flow ($v^2 < c_s^2$, $\rho > 0$).
-\item SK positivity: $\mathrm{Im}\, I_{\text{SK}} \geq 0$ from $\gamma_{1,2} \geq 0$ and $\beta > 0$.
-\item Per-sector FDR decomposition: the $\gamma_1$ noise coefficient equals $\gamma_1/\beta$ and the $\gamma_2$ noise coefficient equals $\gamma_2/\beta$, each verified by evaluating the action at isolated field configurations.
+\item \texttt{AcousticMetric}: the determinant and the inverse of the metric~\eqref{eq:acoustic_metric}, and its Lorentzian signature.
+\item \texttt{QuadraticDynamicalKMS}: invariance under the map~\eqref{eq:kms} is equivalent to Eq.~\eqref{eq:fdr} and the two parity conditions. The classification up to three derivatives, the two damping terms with their signs, and Eq.~\eqref{eq:damping} to first order in the coefficients. The terms $\psi_a\partial_t^2\psi_r$ and $\psi_a\partial_x^2\psi_r$ leave the frequency real.
+\item \texttt{DampedHorizonTemperature}: the weight~\eqref{eq:weight} solves the adjoint equation of the damped field. The coefficient~\eqref{eq:c0} increases with the gas temperature. Equations~\eqref{eq:step} and~\eqref{eq:sign} follow for the smooth step.
+\item \texttt{KappaScaling}: Eqs.~\eqref{eq:enhancement} and~\eqref{eq:link}, the loss of the expansion at $r^2=100$, and the powers of $\kappa$ of the rates~\eqref{eq:beliaev} and~\eqref{eq:landau}.
 \end{itemize}
+The model of Ref.~\cite{RobertsonParentani2015}, Eq.~\eqref{eq:integral} and its expansion to Eq.~\eqref{eq:main_result} are not formalized. They enter the Lean statements as definitions.
 
-\textit{Priority-2 (structural):}
-\begin{itemize}
-\item Phonon EOM construction: the coefficient matrix of the linearized EOM equals $\rho(x) \cdot g^{\mu\nu}_{\text{inv}}$, confirming the acoustic metric emerges from the EFT expansion.
-\item Candidate term counting: 1 ideal term at order~0, 9 candidate structures (6~real + 3~imaginary) at order~1 in 1+1D.
-\end{itemize}
-
-\textit{Priority-3 (analytic):}
-\begin{itemize}
-\item D'Alembertian operator: partial derivative infrastructure with flux decomposition for curved acoustic backgrounds.
-\item Combined fluctuation-dissipation relation (FDR): KMS symmetry forces the full noise kernel to equal $(\gamma_1 / \beta) \psi_a^2 + (\gamma_2 / \beta) (\partial_t \psi_a)^2$ for all field configurations, a definitional equality proved by \texttt{rfl}.
-\item Dispersive correction bound: $\exists\, \delta_{\text{disp}} \neq 0$ with $|\delta_{\text{disp}}| \leq C \cdot D^2$, witnessed by $\delta_{\text{disp}} = -(\pi/6) D^2$.
-\item Dissipative correction existence: $\exists\, \delta_{\text{diss}}$ that vanishes iff $\gamma_1 = \gamma_2 = 0$, witnessed by $\delta_{\text{diss}} = -(\gamma_1 + \gamma_2)/(2\kappa)$.
-\item Combined Hawking universality: existence of an effective temperature decomposition satisfying all structural constraints simultaneously (nonzero corrections, bidirectional dissipation, dispersive bound).
-\item SK first-order uniqueness: any first-order action satisfying positivity and the algebraic KMS condition is determined by exactly two free parameters $(\gamma_1, \gamma_2)$.
-\end{itemize}
-
-Notably, the automated prover discovered that our original formulation of the KMS hypothesis was too weak: the general \texttt{KMSSymmetry} transform only constrains 4 of 9 field components, admitting a counterexample $c = (0,0,0,0,0,0,0,1,0)$ that satisfies positivity and KMS but does not correspond to any dissipative action. The corrected formalization introduces \texttt{FirstOrderKMS} (an algebraic structure encoding the fluctuation-dissipation relation directly on the 9 first-order coefficients) and the proof proceeds by constructing $\gamma_1 = -c_{r_2}$, $\gamma_2 = c_{r_1} + c_{r_2}$ with non-negativity guaranteed by positivity and the FDR. This correction is a concrete example of formal verification catching a subtle error in physics formalization that would likely have passed peer review.
-
-\section{Discussion and Outlook}
+\section{Discussion}
 \label{sec:discussion}
 
-\subsection{Universality of Hawking Radiation Strengthened}
+Weak damping leaves the Hawking temperature intact at leading order, as Robertson and Parentani found \cite{RobertsonParentani2015}. The first correction has a sign that can go either way. A statement that damping raises or lowers the temperature has no meaning without the temperature of the gas and the shape of the flow.
 
-Our results strengthen the case for the \textit{universality} of Hawking radiation. The key observation is that dissipative corrections, like dispersive corrections, are suppressed by powers of the ratio $\Gamma_H / \kappa$. In the limit of weak damping (low $\gamma_1, \gamma_2$), this ratio vanishes, and the Hawking temperature becomes independent of microscopic dissipative physics. This is the hallmark of infrared (IR, i.e., long-distance/low-energy) universality: the macroscopic observable $T_H$ is insensitive to UV details.
+A measurement can use this. The thermal part of $T_{\rm eff}-T_H$ is $(\gamma\kappa/c^2)\,T_{\rm gas}^2/(6T_H)$. Since $T_H\propto\kappa$, it does not depend on $\kappa$ at fixed gas temperature. The cold part goes as $\kappa^2$. A series of horizons with different $\kappa$ in the same gas would separate the two and would give $\gamma$.
 
-This provides a new perspective on the trans-Planckian problem: not only are high-frequency quantum fluctuations regulated by \textit{unknown} short-distance physics (gravity, string theory, etc.), but in the analog system, they are also exponentially damped by \textit{known} dissipative mechanisms. The combination ensures robustness of the Hawking temperature.
-
-Quantitatively, we have shown:
-\begin{enumerate}
-\item Across current and projected BEC configurations, Beliaev-regime dissipative
-  corrections span $\delta_{\text{diss}} \approx 10^{-5}$ (Steinhauer $^{87}$Rb, Trento
-  $^{23}$Na) to $10^{-3}$ (Heidelberg $^{39}$K), spanning three orders of magnitude
-  driven by the $\Gamma_{\mathrm{Bel}} \propto \kappa^2$ scaling.
-  Finite-temperature Zaremba contributions add a further $\sim\!10\times$ at
-  experimentally realized temperatures.
-\item The relative magnitude of $\delta_{\text{disp}}$ versus $\delta_{\text{diss}}$ is
-  \emph{platform-dependent}: dispersive corrections dominate for Steinhauer and Trento,
-  while dissipative corrections dominate for Heidelberg. Heidelberg is therefore our
-  strongest detection target: $\delta_{\text{diss}} \sim 10^{-3}$ (Beliaev) to $10^{-2}$
-  (Zaremba) sits at or above the projected detector sensitivity, and the dispersive
-  correction is a factor ${\sim}20$ smaller than the dissipative, so any observed
-  correction at this level is cleanly attributable to dissipation.
-\item For next-generation spin-sonic experiments, the $(c_{\mathrm{density}}/c_{\mathrm{spin}})^2$
-  enhancement raises dissipative corrections into the $O(10^{-1})$ range in the Zaremba
-  regime, potentially observable at any current sensitivity.
-\item The scaling $\delta_{\text{diss}} = \Gamma_H / \kappa$ is an IR universal derived
-  from the SK-EFT, independent of the specific microstructure (atomic species, trap
-  design) at fixed $\Gamma_H / \kappa$.
-\end{enumerate}
-
-\subsection{Connection to Dissipative Gravity and Holography}
-
-In the higher-dimensional AdS/CFT (Anti-de~Sitter/Conformal Field Theory) context (the conjectured duality between gravity in a negatively curved spacetime and a quantum field theory on its boundary) dissipative effects in the boundary theory (e.g., bulk viscosity) leave signatures in the gravitational dual as ingoing or outgoing radiation. Similarly, dissipation in a BEC analog system can be viewed as a source term on the gravity side. Our results suggest that dissipative corrections to Hawking radiation follow a universal pattern governed by the surface gravity and the damping timescale.
-
-This connection deserves further exploration, particularly in the context of recent work on dissipative transport in holographic systems \cite{Jana2020}.
-
-\subsection{Experimental Prospects}
-
-The present work opens several avenues for experimental tests:
-\begin{enumerate}
-\item \textbf{$\kappa$-scaling test (most accessible):} From Eq.~\eqref{eq:delta_diss_explicit}, the dissipative correction scales as $\delta_{\text{diss}} \propto \kappa$ while the dispersive correction scales as $\delta_{\text{disp}} \propto \kappa^2$. By varying $\kappa$ via Feshbach-tuned scattering length (feasible with $^{39}$K at Heidelberg) and plotting $\delta_{\text{total}}(\kappa)$, the distinct scaling exponents directly distinguish the two correction types. This requires only \textit{relative} precision (scaling exponent), not absolute calibration, making it the most accessible experimental test of dissipative EFT predictions.
-\item \textbf{Precision measurement of Hawking temperature:} By measuring the temperature of Hawking-like radiation in high-precision setups with reduced noise, one could detect the small dissipative correction and extract the transport coefficient $\gamma_1$.
-\item \textbf{Spin-sonic hybrid systems:} The proposed enhancement via spin-dependent sound speeds makes dissipative corrections observable, provided other systematic errors can be controlled.
-\item \textbf{Time-dependent measurements:} By monitoring the decay of Hawking radiation intensity over time (as dissipation and decoherence set in), one could directly measure $\Gamma_H$ and verify the $\gamma_1$-dependence.
-\end{enumerate}
-
-Further refinement of the theoretical predictions (e.g., exact numerical evaluation of the correction functions, inclusion of quantum corrections to the SK action) will be needed to push toward percentage-level accuracy.
-
-\subsection{Open Questions}
-
-Several theoretical questions remain:
-\begin{enumerate}
-\item What is the fate of the Hawking spectrum in the \textit{strong dissipation} regime, $\Gamma_H \gg \kappa$? Does the analog radiation process continue, or does it transition to a different mechanism?
-\item How do finite-range (non-local) dissipation models affect the results? We have assumed local dissipation here.
-\item Can dissipative corrections be systematically derived from ab initio many-body quantum mechanics, or are the transport coefficients $\gamma_{1,2}$ fundamentally emergent?
-\end{enumerate}
-
-These will be subjects of future work.
-
-\section{Conclusion}
-
-We have computed the first dissipative effective field theory corrections to Hawking radiation in BEC sonic black holes, using the Schwinger--Keldysh formalism. The main result is a suppressed temperature correction $\delta_{\text{diss}} \sim \Gamma_H / \kappa$, which is experimentally unobservable in current setups but potentially accessible in next-generation spin-sonic systems. This result reinforces the universality of Hawking radiation and provides a test of dissipative physics in analog gravity.
+Three things are missing. The coefficient $\gamma$ of a condensate in a narrow trap needs a calculation for the two-fluid regime. The linear law~\eqref{eq:landau} needs a formula of its own. Damping and dispersion are of similar importance for the flows considered here when $\Gamma_H/\kappa$ is near $10^{-3}$, so a treatment of both together is needed before a comparison with data.
 
 \begin{acknowledgments}
-We thank the developers of Lean~4 and Mathlib for the formal verification infrastructure, and the Harmonic team for access to the Aristotle automated theorem prover. Numerical computations used Python with NumPy and Plotly. We acknowledge stimulating discussions with the analog gravity and cold-atom communities.
+Numerical work used Python with NumPy, SciPy and Plotly. We thank the developers of Lean~4 and Mathlib.
 \end{acknowledgments}
 
 \begin{thebibliography}{99}
@@ -509,19 +258,31 @@ We thank the developers of Lean~4 and Mathlib for the formal verification infras
 
 \bibitem{Jacobson1996} T.~Jacobson, \textit{Phys.\ Rev.\ D} \textbf{53}, 7082 (1996).
 
-\bibitem{Son2002} D.~T.~Son, hep-ph/0204199; see also S.~Endlich, A.~Nicolis, R.~A.~Porto, and J.~Wang, \textit{Phys.\ Rev.\ D} \textbf{88}, 105001 (2013).
+\bibitem{Steinhauer2016} J.~Steinhauer, \textit{Nat.\ Phys.} \textbf{12}, 959 (2016).
 
-\bibitem{Coutant2014} O.~Coutant and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{90}, 121501(R) (2014).
+\bibitem{deNova2019} J.~R.~Mu\~noz de Nova, K.~Golubkov, V.~I.~Kolobov, and J.~Steinhauer, \textit{Nature} \textbf{569}, 688 (2019).
 
-\bibitem{Crossley2017} M.~Crossley, P.~Glorioso, and H.~Liu, \textit{JHEP} \textbf{1709}, 095 (2017).
+\bibitem{Coutant2014} A.~Coutant and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{90}, 121501(R) (2014).
 
-\bibitem{Jana2020} S.~Jana, R.~Loganayagam, and M.~Rangamani, \textit{JHEP} \textbf{2005}, 064 (2020).
+\bibitem{Berti2025} A.~Berti, L.~Fernandes, S.~Butera, A.~Recati, M.~Wouters, and I.~Carusotto, \textit{C.\ R.\ Phys.} \textbf{25} (S2), 181 (2024); arXiv:2408.17292.
 
-\bibitem{Steinhauer2019} J.~Steinhauer, \textit{Nat.\ Phys.} \textbf{12}, 959 (2016); J.~R.~Mu\~noz de Nova, K.~Golubkov, V.~I.~Kolobov, and J.~Steinhauer, \textit{Nature} \textbf{569}, 688 (2019).
+\bibitem{Adamek2013} J.~Adamek, X.~Busch, and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{87}, 124039 (2013); arXiv:1301.3011.
 
-\bibitem{Berti2025} A.~Berti, L.~Fernandes, S.~Butera, A.~Recati, M.~Wouters, and I.~Carusotto, Comptes Rendus Physique \textbf{25} (S2), 181--216 (2024 volume; online 2025); arXiv:2408.17292; DOI: 10.5802/crphys.226.
+\bibitem{RobertsonParentani2015} S.~Robertson and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{92}, 044043 (2015); arXiv:1506.02287.
 
-\bibitem{Zaremba1999} E.~Zaremba, T.~Nikuni, and A.~Griffin, \textit{J.\ Low Temp.\ Phys.} \textbf{116}, 277 (1999). [Kinetic theory for BEC.]
+\bibitem{Crossley2017} M.~Crossley, P.~Glorioso, and H.~Liu, \textit{JHEP} \textbf{09}, 095 (2017).
+
+\bibitem{Crossley2017II} P.~Glorioso, M.~Crossley, and H.~Liu, \textit{JHEP} \textbf{09}, 096 (2017).
+
+\bibitem{GloriosoLiu2018TASI} P.~Glorioso and H.~Liu, arXiv:1805.09331.
+
+\bibitem{Giorgini1998Damping} S.~Giorgini, \textit{Phys.\ Rev.\ A} \textbf{57}, 2949 (1998).
+
+\bibitem{Ristivojevic2014} Z.~Ristivojevic and K.~A.~Matveev, \textit{Phys.\ Rev.\ B} \textbf{89}, 180507 (2014); arXiv:1312.5322.
+
+\bibitem{PitaevskiiStringari1997Landau} L.~P.~Pitaevskii and S.~Stringari, \textit{Phys.\ Lett.\ A} \textbf{235}, 398 (1997).
+
+\bibitem{Steinhauer2014} J.~Steinhauer, \textit{Nat.\ Phys.} \textbf{10}, 864 (2014); arXiv:1409.6550.
 
 \end{thebibliography}
 

@@ -150,7 +150,7 @@ def check_formula_identities() -> CheckResult:
 # CHECK 4: Paper 1 Table 1 consistency
 # ═══════════════════════════════════════════════════════════════════════
 
-#: `papers/paper1_first_order/tables.py` renders exactly these five rows via
+#: `papers/paper1_first_order/tables.py` renders exactly these rows via
 #: `scripts/paper_tables/sources.platform_rows`. Each entry maps the row's
 #: LaTeX label marker to (a) the display unit the renderer prints in and (b) the
 #: CANONICAL quantity, recomputed here from `constants`/`formulas` rather than
@@ -161,7 +161,10 @@ _PAPER1_TABLE_ROWS = (
     (r"$\xi$",                       r"$\mu$m",         1e6),
     (r"$\kappa$",                    r"s$^{-1}$",       1.0),
     (r"$T_H$",                       "nK",              1e9),
-    (r"\delta_{\mathrm{diss}}",      "(dimensionless)", 1.0),
+    (r"$D$",                         "(dimensionless)", 1.0),
+    (r"$C_0$",                       "(dimensionless)", 1.0),
+    ("sign changes",                 "nK",              1e9),
+    (r"$\Gamma/\kappa$",             "(dimensionless)", 1.0),
 )
 
 #: The rendered artifact the draft `\input`s, relative to the paper directory.
@@ -303,29 +306,24 @@ def check_paper_table_consistency() -> CheckResult:
                           f"{[k for _, k in columns]}"))
 
     # ── Leg B/C: canonical values, recomputed here ──
+    from src.core.formulas import dissipative_temperature_shift
+    from src.core.transonic_background import zero_temperature_damping
+    from src.wkb.dissipative_horizon import condensate_expansion
+
     canonical: dict[str, dict[str, float]] = {}
     for name, (params, bg) in experiments.items():
+        _slope, w2, w3 = condensate_expansion(params.velocity_upstream / params.sound_speed_upstream)
+        c0 = dissipative_temperature_shift(1.0, 1.0, 1.0, w2, w3)
         canonical[name] = {
             r"$c_s$":    params.sound_speed_upstream,
             r"$\xi$":    params.healing_length,
             r"$\kappa$": bg.surface_gravity,
             r"$T_H$":    bg.hawking_temp,
+            r"$D$":      bg.adiabaticity,
+            r"$C_0$":    c0,
+            "sign changes":     bg.hawking_temp * (-6 * c0) ** 0.5,
+            r"$\Gamma/\kappa$": zero_temperature_damping(params, bg),
         }
-    try:
-        import src.core.transonic_background as tb
-        from src.core.formulas import beliaev_transport_coefficients
-        for name, (params, bg) in experiments.items():
-            tc = beliaev_transport_coefficients(
-                n_1D=params.density_upstream,
-                a_s=params.scattering_length,
-                kappa=bg.surface_gravity,
-                c_s=params.sound_speed_upstream,
-                xi=params.healing_length,
-            )
-            canonical[name][r"\delta_{\mathrm{diss}}"] = tb.compute_dissipative_correction(
-                bg, params, tc["gamma_1"], tc["gamma_2"])["delta_diss"]
-    except Exception as e:      # pragma: no cover - canonical import failure
-        return CheckResult(passed=False, error=f"canonical evaluator failed: {e}")
 
     seen_markers: set = set()
     for row in data_rows:

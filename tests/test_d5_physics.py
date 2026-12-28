@@ -298,10 +298,10 @@ class TestPaperTableConsistency:
         self._stage(tmp_path, monkeypatch)
         r = ph.check_paper_table_consistency()
         assert r.passed is True, [(d.name, d.message) for d in r.details if not d.passed]
-        # 5 rows x 3 platforms; a check that silently compared nothing would
+        # Every declared row x 3 platforms; a check that silently compared nothing would
         # still report passed=True.
         cells = [d for d in r.details if "." in d.name]
-        assert len(cells) == 15, f"expected 15 cell comparisons, got {len(cells)}"
+        assert len(cells) == 24, f"expected 24 cell comparisons, got {len(cells)}"
 
     def test_a_drifted_cell_fails(self, tmp_path, monkeypatch):
         """FIRES ON THE SEEDED DEFECT — one stale digit in the SHIPPED table, which
@@ -312,6 +312,14 @@ class TestPaperTableConsistency:
         r = ph.check_paper_table_consistency()
         assert r.passed is False
         assert {d.name for d in r.details if not d.passed} == {r"Heidelberg.$\kappa$"}
+
+    def test_a_flipped_sign_of_the_shift_fails(self, tmp_path, monkeypatch):
+        """The sign of C₀ decides whether a cold gas lowers or raises the temperature."""
+        table = self._real_table().replace("$-4.1$", "$4.1$")
+        assert table != self._real_table(), "the C₀ row moved; re-anchor"
+        self._stage(tmp_path, monkeypatch, table_text=table)
+        r = ph.check_paper_table_consistency()
+        assert {d.name for d in r.details if not d.passed} == {r"Steinhauer.$C_0$"}
 
     def test_a_drift_inside_one_ulp_still_passes(self, tmp_path, monkeypatch):
         """The tolerance is one unit in the cell's last printed place, NOT a byte

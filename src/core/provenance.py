@@ -3920,19 +3920,18 @@ PAPER_DEPENDENCIES = {
     },
     'paper1_first_order': {
         'title': 'Paper 1: First-Order SK-EFT (PRL)',
-        'topic': 'δ_diss = Γ_H/κ correction for 3 BEC platforms',
+        'topic': 'Temperature of a damped sonic horizon and its sign, for 3 condensate flows',
         'formulas': [
             'hawking_temperature', 'first_order_correction', 'dispersive_correction',
-            'damping_rate', 'effective_temperature_ratio',
-            'beliaev_damping_rate', 'beliaev_transport_coefficients',
+            'damping_rate', 'dissipative_temperature_shift', 'beliaev_rate', 'landau_rate',
         ],
-        'lean_modules': ['AcousticMetric', 'SKDoubling', 'HawkingUniversality'],
+        'lean_modules': ['AcousticMetric', 'QuadraticDynamicalKMS', 'DampedHorizonTemperature', 'KappaScaling'],
         'platforms': ['Steinhauer', 'Heidelberg', 'Trento'],
         'key_claims': [
-            'δ_diss = Γ_H/κ (first-order dissipative correction)',
-            'Γ_H = (γ₁+γ₂)(κ/c_s)² (damping rate at horizon)',
-            'Spin-sonic enhancement ×(c_density/c_spin)²',
-            'Table 1: c_s, ξ, κ, T_H, D, δ_disp, δ_diss for 3 platforms',
+            'T_eff/T_H = 1 + (Γ_H/κ)[C₀ + (T_gas/T_H)²/6], with C₀ set by the shape of the flow',
+            'Γ_H = (γ₁+γ₂)(κ/c)² (amplitude damping rate at the horizon)',
+            'Slow spin sound raises Γ_H/κ and D by the same factor (c_density/c_spin)²',
+            'Table 1: c_s, ξ, κ, T_H, D, C₀, sign change, damping at zero temperature for 3 flows',
         ],
     },
     'paper2_second_order': {

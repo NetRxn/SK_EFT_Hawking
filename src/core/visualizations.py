@@ -236,12 +236,6 @@ def fig_correction_hierarchy(experiments: dict) -> go.Figure:
     - Experimental sensitivity thresholds
     - The Beliaev-regime prediction for each platform
 
-    Spin-sonic enhancement is a *separate* analysis belonging in
-    fig_spin_sonic_enhancement (fig4); this figure shows the baseline
-    Beliaev prediction for each platform without the (c_density/c_spin)²
-    multiplier. Mixing the two would hide the Beliaev-regime physics
-    signal (notably, the Heidelberg Beliaev-dominance at κ ≈ 100 s⁻¹).
-
     Pipeline Invariants 1 & 3: all δ-values sourced from
     `compute_dissipative_correction`; no local reimplementation.
     Pre-2026-04-13 this function recomputed Γ locally and applied a
@@ -423,69 +417,56 @@ def fig_parameter_space() -> go.Figure:
 
 
 # ============================================================
-# Figure 4: Spin-Sonic Enhancement Factor
+# Figure 4: Temperature of a Damped Horizon
 # ============================================================
 
-def fig_spin_sonic_enhancement() -> go.Figure:
-    """Shows how the velocity ratio c_density/c_spin amplifies δ_diss.
+def fig_damped_horizon_temperature() -> go.Figure:
+    """Temperature of the outgoing sound against the temperature of the gas, for damping with Gamma = gamma k^2.
 
-    The key experimental motivation: tuning the spin sound speed
-    relative to the density sound speed can enhance the dissipative
-    correction by orders of magnitude.
+    The three condensate flows at Gamma_H/kappa = 1e-3, all temperatures in units of the Hawking temperature of the
+    flow. Left: the change of the temperature near its zero. Right: the integral of Robertson and Parentani up to a
+    hot gas, the first-order result, and the limit T_gas sqrt(Gamma_H/(pi kappa)). In the right panel the three
+    flows agree within the width of a line, so only the potassium flow is drawn.
     """
-    c_ratio = np.logspace(0, 3, 200)  # 1 to 1000
-    enhancement = c_ratio**2
+    from src.core.constants import get_all_experiments
+    from src.core.formulas import dissipative_temperature_shift
+    from src.wkb.dissipative_horizon import (
+        condensate_expansion, condensate_profile, low_frequency_temperature)
 
-    # Baseline δ_diss for Rb-87
-    delta_diss_baseline = 1e-5  # Conservative Rb-87 value
-    delta_diss_enhanced = delta_diss_baseline * enhancement
-
-    fig = go.Figure()
-
-    # Enhancement curve
-    fig.add_trace(go.Scatter(
-        x=c_ratio, y=delta_diss_enhanced,
-        mode="lines",
-        line=dict(color=COLORS["dissipative"], width=3),
-        name="δ<sub>diss</sub> × (c<sub>dens</sub>/c<sub>spin</sub>)²",
-        fill="tozeroy",
-        fillcolor="rgba(230, 57, 70, 0.1)",
-        hovertemplate="c<sub>dens</sub>/c<sub>spin</sub> = %{x:.0f}<br>δ<sub>diss</sub> = %{y:.2e}<extra></extra>",
-    ))
-
-    # Mark specific experiments
-    markers = [
-        (1, delta_diss_baseline, "Single-component\n(Steinhauer)", COLORS["Rb87"]),
-        (10, delta_diss_baseline * 100, "Trento projected\n(c ratio ~ 10)", COLORS["Na23"]),
-        (30, delta_diss_baseline * 900, "Optimistic\n(c ratio ~ 30)", "#E63946"),
-    ]
-    for x, y, label, color in markers:
-        fig.add_trace(go.Scatter(
-            x=[x], y=[y], mode="markers+text",
-            marker=dict(size=12, color=color, line=dict(width=2, color="black")),
-            text=[label], textposition="top center",
-            textfont=dict(size=11),
-            showlegend=False,
-        ))
-
-    # Sensitivity lines
-    for val, label in [(0.1, "10% sensitivity (current)"),
-                        (0.01, "1% (near-term)"),
-                        (0.001, "0.1% (projected)")]:
-        fig.add_hline(y=val, line=dict(color=COLORS["sensitivity"], width=1.5, dash="dash"),
-                      annotation_text=label, annotation_position="right",
-                      annotation_font=dict(size=10, color="#888"))
-
-    fig.update_xaxes(type="log", title_text="Velocity ratio c<sub>density</sub> / c<sub>spin</sub>")
-    fig.update_yaxes(type="log", title_text="|δ<sub>diss</sub>|",
-                     range=[-6, 0])
-
-    apply_layout(fig,
-        height=450, width=650,
-        title=dict(text="<b>Spin-Sonic Enhancement of Dissipative Corrections</b>",
-                   font=TITLE_FONT),
-    )
-
+    gamma = 1e-3
+    cold, hot = np.linspace(0, 10, 41), np.logspace(0, 3, 61)
+    names = {"Steinhauer": "<sup>87</sup>Rb", "Heidelberg": "<sup>39</sup>K", "Trento": "<sup>23</sup>Na"}
+    dashes = {"Steinhauer": "solid", "Heidelberg": "dash", "Trento": "dashdot"}
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=("(a)", "(b)"))
+    for key, (params, _bg) in get_all_experiments().items():
+        mach = params.velocity_upstream / params.sound_speed_upstream
+        profile = condensate_profile(mach)
+        change = 1e3 * (low_frequency_temperature(profile, gamma, cold) - 1)
+        fig.add_trace(go.Scatter(x=cold, y=change, mode="lines", name=names[key],
+                                 line=dict(color=COLORS[key], width=2.5, dash=dashes[key])), row=1, col=1)
+        if key == "Heidelberg":
+            _slope, w2, w3 = condensate_expansion(mach)
+            first = 1 + dissipative_temperature_shift(gamma, 1.0, 1.0, w2, w3, hot)
+            curves = (("integral", low_frequency_temperature(profile, gamma, hot), COLORS[key], "dash", 2.5),
+                      ("first order", first, "black", "dot", 2),
+                      ("hot gas", hot * np.sqrt(gamma / np.pi), "#777777", "solid", 1.5))
+            for name, y, color, dash, width in curves:
+                fig.add_trace(go.Scatter(x=hot, y=y, mode="lines", name=name, showlegend=False,
+                                         line=dict(color=color, width=width, dash=dash)), row=1, col=2)
+    for x, y, text in ((2.55, 1.62, "first order"), (2.6, 0.55, "integral"), (1.72, -0.35, "hot gas")):
+        fig.add_annotation(x=x, y=y, text=text, showarrow=False, font=dict(size=13), row=1, col=2,
+                           xanchor="right" if text == "first order" else "left")
+    axis = {k: v for k, v in LAYOUT_TEMPLATE["xaxis"].items() if not k.startswith("zero")}
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
+    fig.update_xaxes(title_text="T<sub>gas</sub> / T<sub>H</sub>")
+    fig.update_xaxes(type="log", range=[0, 3], dtick=1, row=1, col=2)
+    fig.update_yaxes(title_text="10<sup>3</sup> (T<sub>eff</sub>/T<sub>H</sub> - 1)", zeroline=True,
+                     zerolinecolor="black", row=1, col=1)
+    fig.update_yaxes(title_text="T<sub>eff</sub> / T<sub>H</sub>", type="log", range=[-0.5, 2.3], dtick=1,
+                     row=1, col=2)
+    fig.update_layout(font=FONT, plot_bgcolor="white", paper_bgcolor="white", height=380, width=900,
+                      margin=dict(l=70, r=20, t=35, b=60), legend=dict(x=0.02, y=0.97, bgcolor="white"))
     return fig
 
 
@@ -1073,7 +1054,7 @@ def build_interactive_dashboard(experiments: dict, output_dir: str) -> str:
     fig1 = fig_transonic_profiles(experiments)
     fig2 = fig_correction_hierarchy(experiments)
     fig3 = fig_parameter_space()
-    fig4 = fig_spin_sonic_enhancement()
+    fig4 = fig_damped_horizon_temperature()
     fig5 = fig_temperature_decomposition(experiments)
     fig6 = fig_kappa_scaling()
     fig7 = fig_cgl_fdr_pattern()
@@ -1087,7 +1068,7 @@ def build_interactive_dashboard(experiments: dict, output_dir: str) -> str:
         ("Transonic Background Profiles", fig1),
         ("Correction Hierarchy", fig2),
         ("Parameter Space", fig3),
-        ("Spin-Sonic Enhancement", fig4),
+        ("Temperature of a Damped Horizon", fig4),
         ("Temperature Decomposition", fig5),
         ("κ-Scaling Relations", fig6),
         ("CGL FDR Pattern", fig7),
@@ -1249,19 +1230,17 @@ def _get_caption(idx: int) -> str:
         "The dispersive correction δ<sub>disp</sub> (green) is the known result from quantum "
         "dispersion. The dissipative correction δ<sub>diss</sub> (red) is the <em>new result</em> "
         "of this paper, computed from the SK-EFT transport coefficients. "
-        "Horizontal dashed lines show experimental sensitivity thresholds. "
-        "The Trento spin-sonic enhancement makes δ<sub>diss</sub> potentially observable.",
+        "Horizontal dashed lines show experimental sensitivity thresholds.",
 
         "<b>Figure 3:</b> Parameter space of corrections in the (D, γ/κ) plane, where "
         "D = κξ/c<sub>s</sub> is the adiabaticity parameter and γ/κ is the dissipation "
         "strength relative to the surface gravity. Star markers show the three experimental "
         "setups. The EFT is valid for D < 1 (left of red dashed line).",
 
-        "<b>Figure 4:</b> Spin-sonic enhancement of dissipative corrections. By reducing "
-        "the spin sound speed c<sub>spin</sub> relative to the density sound speed "
-        "c<sub>density</sub> in a two-component BEC, the effective correction scales as "
-        "(c<sub>density</sub>/c<sub>spin</sub>)². This is the key experimental handle for "
-        "making δ<sub>diss</sub> accessible to measurement.",
+        "<b>Figure 4:</b> Temperature of the outgoing sound against the temperature of the gas, for damping with "
+        "Γ = γk² and Γ<sub>H</sub>/κ = 10<sup>-3</sup>. (a) A cold gas lowers the temperature and a warm gas "
+        "raises it. (b) The first-order result fails for a hot gas, where the temperature approaches "
+        "T<sub>gas</sub>(Γ<sub>H</sub>/πκ)<sup>1/2</sup>.",
 
         "<b>Figure 5:</b> Temperature decomposition for each experiment, showing the "
         "contribution of each correction term to the effective temperature "
@@ -1304,22 +1283,15 @@ def _get_caption(idx: int) -> str:
 
 
 def _build_summary_table(experiments: dict) -> str:
+    from src.core.formulas import dissipative_temperature_shift
+    from src.wkb.dissipative_horizon import condensate_expansion
+
     rows = []
     for name, (params, bg) in experiments.items():
-        n = params.density_upstream
-        a = params.scattering_length
         cs = params.sound_speed_upstream
-        na3_half = np.sqrt(n * a**3)
-        omega_H = bg.surface_gravity
-        gamma_bel = na3_half * omega_H**2 / cs if cs > 0 else 0
-
-        corr = compute_dissipative_correction(bg, params,
-            gamma_1=gamma_bel, gamma_2=gamma_bel * 0.1)
-
-        enhance = ""
-        if "Na23" in name or "Trento" in name:
-            corr["delta_diss"] *= 100.0
-            enhance = " (×100 enhanced)"
+        corr = compute_dissipative_correction(bg, params, gamma_1=0.0, gamma_2=0.0)
+        _slope, w2, w3 = condensate_expansion(params.velocity_upstream / cs)
+        c0 = dissipative_temperature_shift(1.0, 1.0, 1.0, w2, w3)
 
         rows.append(f"""    <tr>
       <td>{name}</td>
@@ -1329,7 +1301,7 @@ def _build_summary_table(experiments: dict) -> str:
       <td>{bg.hawking_temp*1e9:.3f} nK</td>
       <td>{bg.adiabaticity:.4f}</td>
       <td>{corr['delta_disp']:.2e}</td>
-      <td>{corr['delta_diss']:.2e}{enhance}</td>
+      <td>{c0:.2f}</td>
     </tr>""")
 
     return f"""
@@ -1339,7 +1311,7 @@ def _build_summary_table(experiments: dict) -> str:
     <thead>
       <tr>
         <th>Experiment</th><th>ξ</th><th>c<sub>s</sub></th><th>κ</th>
-        <th>T<sub>H</sub></th><th>D</th><th>δ<sub>disp</sub></th><th>δ<sub>diss</sub></th>
+        <th>T<sub>H</sub></th><th>D</th><th>δ<sub>disp</sub></th><th>C<sub>0</sub></th>
       </tr>
     </thead>
     <tbody>
@@ -1361,7 +1333,7 @@ def export_static_figures(experiments: dict, output_dir: str):
         "fig1_transonic_profiles": fig_transonic_profiles(experiments),
         "fig2_correction_hierarchy": fig_correction_hierarchy(experiments),
         "fig3_parameter_space": fig_parameter_space(),
-        "fig4_spin_sonic_enhancement": fig_spin_sonic_enhancement(),
+        "fig4_damped_horizon_temperature": fig_damped_horizon_temperature(),
         "fig5_temperature_decomposition": fig_temperature_decomposition(experiments),
         "fig6_kappa_scaling": fig_kappa_scaling(),
         "fig7_cgl_fdr_pattern": fig_cgl_fdr_pattern(),
@@ -1845,65 +1817,6 @@ def fig_kappa_crossing_phase3(
         title=dict(text="<b>kappa Crossing: |delta_disp| vs delta_diss (All Platforms)</b>",
                    font=TITLE_FONT),
         legend=dict(x=0.55, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
-    )
-
-    return fig
-
-
-def fig_spin_sonic_enhancement_phase3(
-    experiments: dict[str, tuple[BECParameters, TransonicBackground]],
-) -> go.Figure:
-    """Enhancement factor (c_density/c_spin)^2 vs velocity ratio with sensitivity thresholds.
-
-    Shows how the spin-sonic channel amplifies the dissipative correction
-    for all three platforms, with experimental sensitivity threshold lines.
-    """
-    from src.core.formulas import beliaev_transport_coefficients
-
-    c_ratio = np.logspace(0, 3, 300)
-    enhancement = c_ratio**2
-
-    fig = go.Figure()
-
-    for name, (params, bg) in experiments.items():
-        cs = params.sound_speed_upstream
-        kappa = bg.surface_gravity
-        xi = params.healing_length
-        n_1D = params.density_upstream
-        a_s = params.scattering_length
-        color = _resolve_platform_color(name)
-
-        coeffs = beliaev_transport_coefficients(n_1D, a_s, kappa, cs, xi)
-        Gamma_Bel = coeffs['Gamma_Bel']
-        delta_diss_base = Gamma_Bel / kappa
-
-        delta_diss_enhanced = delta_diss_base * enhancement
-
-        fig.add_trace(go.Scatter(
-            x=c_ratio, y=delta_diss_enhanced,
-            mode="lines", name=f"{name}",
-            line=dict(color=color, width=2.5),
-            hovertemplate=f"{name}<br>c_dens/c_spin=%{{x:.0f}}<br>delta_diss=%{{y:.2e}}<extra></extra>",
-        ))
-
-    # Sensitivity thresholds
-    for val, label in [(0.1, "10% (current)"),
-                        (0.01, "1% (near-term)"),
-                        (0.001, "0.1% (projected)")]:
-        fig.add_hline(y=val, line=dict(color=COLORS["sensitivity"], width=1.5, dash="dash"),
-                      annotation_text=label, annotation_position="right",
-                      annotation_font=dict(size=10, color="#888"))
-
-    fig.update_xaxes(type="log",
-                     title_text="Velocity ratio c<sub>density</sub> / c<sub>spin</sub>")
-    fig.update_yaxes(type="log", title_text="|δ<sub>diss</sub>|",
-                     range=[-8, 0])
-
-    apply_layout(fig,
-        height=450, width=700,
-        title=dict(text="<b>Spin-Sonic Enhancement: All Platforms</b>",
-                   font=TITLE_FONT),
-        legend=dict(x=0.02, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
     )
 
     return fig

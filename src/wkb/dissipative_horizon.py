@@ -69,18 +69,19 @@ def condensate_profile(mach_upstream: float) -> Callable[[np.ndarray], np.ndarra
 def low_frequency_temperature(
     velocity_offset: Callable[[np.ndarray], np.ndarray],
     gamma: float,
-    t_env: float = 0.0,
+    t_env: float | np.ndarray = 0.0,
     *,
     half_width: float | None = None,
     points: int = 2**14,
     frequencies: int = 300,
-) -> float:
+) -> float | np.ndarray:
     """Temperature of the outgoing quanta at low frequency, divided by the Hawking temperature.
 
     Args:
         velocity_offset: the function ``x -> v(x) + c``. It vanishes at 0 with slope 1.
         gamma: ``gamma kappa / c**2``, the damping coefficient of ``Gamma = gamma k**2`` (an amplitude rate).
-        t_env: temperature of the environment divided by the Hawking temperature.
+        t_env: temperature of the environment divided by the Hawking temperature. For an array the result is an
+            array of the same shape.
         half_width: half the integration range. The default covers the weight of a profile that is linear or
             flattens; a profile that flattens strongly needs a larger value.
         points: size of the grid in space.
@@ -88,7 +89,7 @@ def low_frequency_temperature(
     """
     if gamma <= 0:
         raise ValueError("gamma must be positive")
-    if t_env < 0:
+    if np.any(np.asarray(t_env) < 0):
         raise ValueError("t_env must not be negative")
     if half_width is None:
         far = float(min(abs(velocity_offset(np.array([5.0]))[0]), abs(velocity_offset(np.array([-5.0]))[0])))
@@ -111,5 +112,8 @@ def low_frequency_temperature(
     cutoff = 14 / np.sqrt(gamma)
     omega = cutoff * (nodes + 1) / 2
     overlap = np.array([np.trapezoid(amplitude * np.exp(-1j * o * clock), x) for o in omega])
-    noise = omega if t_env == 0 else omega / np.tanh(np.pi * omega / t_env)
-    return float(gamma * cutoff * np.sum(node_weights * noise * np.abs(overlap) ** 2))
+    temperatures = np.asarray(t_env, dtype=float)
+    with np.errstate(divide="ignore"):
+        noise = omega / np.tanh(np.pi * omega / temperatures[..., None])
+    result = gamma * cutoff * np.sum(node_weights * noise * np.abs(overlap) ** 2, axis=-1)
+    return float(result) if temperatures.ndim == 0 else result

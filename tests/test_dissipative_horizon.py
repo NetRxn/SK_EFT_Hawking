@@ -126,3 +126,16 @@ def test_rejects_bad_input():
         low_frequency_temperature(tanh_profile(0.5), 0.01, t_env=-1)
     with pytest.raises(ValueError):
         low_frequency_temperature(tanh_profile(0.5), 0.1, half_width=0.1)
+
+
+def test_an_array_of_gas_temperatures_gives_the_separate_results():
+    profile, gas = condensate_profile(0.765), np.array([0.0, 2.0, 50.0])
+    separate = [low_frequency_temperature(profile, 1e-3, float(t)) for t in gas]
+    assert low_frequency_temperature(profile, 1e-3, gas) == pytest.approx(separate, rel=1e-12)
+
+
+def test_hot_gas_limit():
+    """T_eff approaches T_gas sqrt(Gamma_H/(pi kappa)) when the thermal term dominates."""
+    gamma, gas = 1e-3, 3000.0
+    result = low_frequency_temperature(condensate_profile(0.765), gamma, gas)
+    assert result == pytest.approx(gas * np.sqrt(gamma / np.pi), rel=0.02)

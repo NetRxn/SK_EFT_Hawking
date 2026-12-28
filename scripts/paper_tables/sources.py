@@ -719,7 +719,7 @@ def platform_rows(platforms: list[str]) -> list[dict]:
     experiments. One row per physics quantity; cells are formatted
     strings ready for LaTeX.
 
-    Rows: c_s, ξ, κ, T_H, δ_diss
+    Rows: c_s, ξ, κ, T_H, D, C₀, gas temperature of the sign change, damping at zero temperature
     Columns: (parameter, unit, <platform>, ...)
 
     Example: platform_rows(['Steinhauer', 'Heidelberg', 'Trento']) →
@@ -732,7 +732,8 @@ def platform_rows(platforms: list[str]) -> list[dict]:
         ]
     """
     import src.core.transonic_background as tb
-    from src.core.formulas import beliaev_transport_coefficients
+    from src.core.formulas import dissipative_temperature_shift
+    from src.wkb.dissipative_horizon import condensate_expansion
 
     # Build per-platform BECParameters + TransonicBackground
     backgrounds: dict[str, tuple] = {}
@@ -779,23 +780,30 @@ def platform_rows(platforms: list[str]) -> list[dict]:
         row[p] = f'{bg.hawking_temp * 1e9:.3f}'
     rows.append(row)
 
-    # δ_diss (dimensionless, scientific notation)
-    row = {'parameter': 'Dissipative correction $\\delta_{\\mathrm{diss}}$ (Beliaev, $T{=}0$)',
-           'unit': '(dimensionless)'}
+    # D = κξ/c
+    row = {'parameter': 'Healing length over horizon width $D$', 'unit': ''}
+    for p in platforms:
+        _params, bg = backgrounds[p]
+        row[p] = f'{bg.adiabaticity:.4f}'
+    rows.append(row)
+
+    # First-order effect of damping on the temperature
+    expansion = {}
     for p in platforms:
         params, bg = backgrounds[p]
-        xi = params.healing_length
-        tc = beliaev_transport_coefficients(
-            n_1D=params.density_upstream,
-            a_s=params.scattering_length,
-            kappa=bg.surface_gravity,
-            c_s=params.sound_speed_upstream,
-            xi=xi,
-        )
-        delta_diss = tb.compute_dissipative_correction(
-            bg, params, tc['gamma_1'], tc['gamma_2'],
-        )['delta_diss']
-        row[p] = _format_sci(delta_diss, precision=1)
+        _slope, w2, w3 = condensate_expansion(params.velocity_upstream / params.sound_speed_upstream)
+        c0 = dissipative_temperature_shift(1.0, 1.0, 1.0, w2, w3)
+        expansion[p] = c0, bg.hawking_temp * 1e9 * (-6 * c0) ** 0.5
+    rows.append({'parameter': 'Coefficient $C_0$', 'unit': '',
+                 **{p: f'${c0:.1f}$' for p, (c0, _t) in expansion.items()}})
+    rows.append({'parameter': 'Gas temperature where the sign changes', 'unit': 'nK',
+                 **{p: f'{t0:.2f}' for p, (_c0, t0) in expansion.items()}})
+
+    # Damping at zero temperature, for the uniform gas with the speed of sound at the horizon
+    row = {'parameter': 'Damping at zero temperature $\\Gamma/\\kappa$', 'unit': ''}
+    for p in platforms:
+        params, bg = backgrounds[p]
+        row[p] = _format_sci(tb.zero_temperature_damping(params, bg), precision=0)
     rows.append(row)
 
     return rows
