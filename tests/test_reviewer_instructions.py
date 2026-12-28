@@ -34,6 +34,30 @@ def _sections(text: str) -> dict[str, str]:
     return {h.group(1): text[h.end():end] for h, end in zip(heads, ends)}
 
 
+def _missing_required_fields(section: str) -> list[str]:
+    """A heading alone cannot satisfy a bundle's source/question contract."""
+    fields = ("Where to look", "Examine")
+    missing = []
+    for field in fields:
+        m = re.search(rf"^\*\*{field}:\*\*[ \t]*(.*?)(?=^\*\*[A-Za-z][^\n]*?:\*\*|^---\s*$|\Z)",
+                      section, re.MULTILINE | re.DOTALL)
+        if m is None or not m.group(1).strip():
+            missing.append(field)
+    return missing
+
+
+def _has_mandatory_prior_art_gate(text: str) -> bool:
+    """Check for the procedural gate, not any prior-art result."""
+    global_guide = text.split("# Bundles", 1)[0]
+    m = re.search(r"\*\*Mandatory pre-submission checks\.\*\*(.*?)(?=^\d+\.|\Z)",
+                  global_guide, re.MULTILINE | re.DOTALL)
+    if m is None:
+        return False
+    paragraph = " ".join(m.group(1).split())
+    return ("Independently of whether the draft makes a priority claim" in paragraph
+            and "verify every still-open check explicitly required before submission" in paragraph)
+
+
 def _stated_answers(section: str) -> list[str]:
     prose = _BUNDLE_REF.sub("", _CODE_SPAN.sub("", section))
     return [f"{kind}: {line.strip()}" for line in prose.splitlines()
@@ -58,6 +82,28 @@ def known_names() -> set[str]:
 def test_every_bundle_has_one_section():
     codes = [m.group(1) for m in _HEADING.finditer(GUIDE.read_text(encoding="utf-8"))]
     assert sorted(codes) == sorted(BUNDLE_CODES)
+
+
+def test_every_bundle_has_nonempty_source_and_question_fields():
+    missing = {code: found for code, body in _sections(GUIDE.read_text(encoding="utf-8")).items()
+               if (found := _missing_required_fields(body))}
+    assert not missing, f"Empty or missing reviewer bundle fields: {missing}"
+
+
+@pytest.mark.parametrize("field", ["Where to look", "Examine"])
+def test_empty_bundle_field_is_caught(field):
+    section = "**Where to look:** a source\n\n**Examine:**\n- a question\n"
+    body = re.sub(rf"(^\*\*{field}:\*\*).*?(?=^\*\*[A-Za-z][^\n]*?:\*\*|\Z)",
+                  r"\1\n", section, flags=re.MULTILINE | re.DOTALL)
+    assert field in _missing_required_fields(body)
+
+
+def test_mandatory_prior_art_gate_is_independent_of_priority_claims():
+    text = GUIDE.read_text(encoding="utf-8")
+    assert _has_mandatory_prior_art_gate(text)
+    assert not _has_mandatory_prior_art_gate(text.replace(
+        "verify every still-open check explicitly required before submission", ""
+    ))
 
 
 def test_bundle_sections_state_no_answers():
