@@ -224,6 +224,15 @@ class TestPhaseClassification:
         a_phase = [p for p in phases if p.phase_type == GLPhaseType.A_PHASE][0]
         assert b_phase.free_energy < a_phase.free_energy
 
+    def test_b_phase_energy_is_the_gap_equation_minimum(self):
+        """At e = C * 1 the energy is V_eff itself, not a multiple of it."""
+        from src.adw.gap_equation import GapEquationParams, solve_gap_equation
+        G = 2.0 * critical_coupling(1.0, 4)
+        phases = classify_gl_phases(compute_gl_coefficients(G, 1.0, 4))
+        b_phase = [p for p in phases if p.phase_type == GLPhaseType.B_PHASE][0]
+        minimum = solve_gap_equation(GapEquationParams(G=G, Lambda=1.0, N_f=4)).global_minimum
+        assert b_phase.free_energy == pytest.approx(minimum.V_eff, rel=1e-12)
+
     def test_a_phase_lower_energy_than_polar(self):
         """A-phase has lower free energy than polar for G > G_c."""
         G_c = critical_coupling(1.0, 4)

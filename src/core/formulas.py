@@ -3724,17 +3724,20 @@ def schur_complement_det(M_A, M_A_inv, M_B, Delta):
 def hs_partition_function_identity(g, X_sq):
     """Hubbard-Stratonovich Gaussian decoupling identity.
 
-    exp(-g·X²) = (4πg)^{-1/2} ∫ dh exp(-h²/(4g) + h·X)
+    exp(+g·X²) = (4πg)^{-1/2} ∫ dh exp(-h²/(4g) + h·X)
 
     This exact identity decouples a quartic fermion interaction
     (X = ψ̄Γ^a ψ bilinear) into a Gaussian auxiliary field h coupled
-    linearly to the bilinear. The auxiliary field action is:
+    linearly to the bilinear. The left side is the weight exp(-S) of the
+    attractive interaction S = -g·X². For S = +g·X² the coupling is i·h·X.
+    The auxiliary field action is:
 
       S_aux = h²/(4g)
 
     with Gaussian prior variance σ² = 2g.
 
-    Lean: hs_gaussian_identity_zero (HubbardStratonovichRHMC.lean)
+    Lean: hs_gaussian_identity_zero (HubbardStratonovichRHMC.lean; states only that the
+          auxiliary action vanishes at h = 0)
     Aristotle: da7cb04d
     Source: Hubbard, PRL 3, 77 (1959)
     Source: Stratonovich, Sov. Phys. Dokl. 2, 416 (1958)
@@ -3744,9 +3747,9 @@ def hs_partition_function_identity(g, X_sq):
         X_sq: value of X² (the squared bilinear)
 
     Returns:
-        exp(-g·X²) — the quartic weight being decoupled
+        exp(+g·X²) — the quartic weight being decoupled
     """
-    return np.exp(-g * X_sq)
+    return np.exp(g * X_sq)
 
 
 def su2_lie_exp(P, epsilon):

@@ -30,6 +30,16 @@ needs_numba = pytest.mark.skipif(not HAS_NUMBA, reason="numba required for numpy
 # ════════════════════════════════════════════════════════════════════
 
 
+def test_partition_function_identity_matches_the_integral():
+    """(4 pi g)^(-1/2) int dh exp(-h^2/(4g) + h X) = exp(+g X^2), by quadrature."""
+    from src.core.formulas import hs_partition_function_identity
+    nodes, weights = np.polynomial.hermite.hermgauss(60)
+    for g, X in ((0.37, 1.2), (1.5, -0.8), (0.2, 0.0)):
+        # h = 2 sqrt(g) t turns the Gaussian weight into exp(-t^2)
+        integral = np.sum(weights * np.exp(2.0 * np.sqrt(g) * nodes * X)) / np.sqrt(np.pi)
+        assert hs_partition_function_identity(g, X**2) == pytest.approx(integral, rel=1e-10)
+
+
 @needs_numba
 class TestFermionMatrixHS:
     """Verify A[h,U] is antisymmetric and satisfies Kramers."""

@@ -1,7 +1,17 @@
 """Ginzburg-Landau Phase Classification for ADW Tetrad Condensation, and the
-G/G_c phase diagram. Key result: the isotropic B-phase is the ground state
-throughout — the anisotropic A-phase is never favoured — as in weak-coupling
-He-3.
+G/G_c phase diagram. The ordering of the phases rests on an assumed rule for
+anisotropic tetrads: each condensed direction adds a quarter of V_eff(C).
+
+The rule follows from neither ADW interaction. V_eff(C) treats C as a mass gap,
+a single number, and does not say what an anisotropic tetrad costs. With the rule
+the isotropic B-phase is lowest whenever V_eff has a negative minimum, so the
+ordering is an input of this module and not a result.
+
+A four-fermion interaction with a tetrad that multiplies the kinetic term does fix
+the cost of a shape, V(e) = tr(e^T e)/(8G) - (b/2) <log |p e|^2>, with the average
+over directions p. By Jensen's inequality the isotropic shape is then the lowest at
+every G. That model has no critical coupling (KineticTetradPotential.lean), so it
+does not support the G/G_c dependence computed here.
 
 Extends the ADW/He-3 structural analogy from qualitative to quantitative
 by computing the Ginzburg-Landau beta_i analogs for the tetrad effective
@@ -367,9 +377,8 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
         Tr(e e^T) = 4 C^2
         All quartic invariants are polynomials in C^2
 
-    The key structural result: the CW potential favors the isotropic
-    (B-phase) ansatz because it maximizes the fermion determinant
-    (all eigenvalues of the Dirac operator are equal).
+    V_eff(C) is a function of one number. The distribution below over the five
+    invariants is a convention for general tetrads, not a derivation.
 
     Lean: gl_alpha_sign_change, gl_beta_from_cw
 
@@ -406,8 +415,8 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     #
     # The truncated form F = alpha n C^2 + beta_eff n^2 C^4 has its minimum at
     # -alpha^2 / (4 beta_eff) for every number n of condensed directions, so it does not
-    # select a phase. The ground state is taken from the full potential, n V_eff(C), which is
-    # lowest at n = 4.
+    # select a phase. The ground state is taken from the assumed rule (n / 4) V_eff(C) of
+    # `_full_cw_free_energy`, which is lowest at n = 4.
 
     # Distribute beta_eff among the five invariants.
     # The CW potential structure (via det(e) and Tr(e e^T)) gives:
@@ -444,10 +453,11 @@ def _full_cw_free_energy(G: float, Lambda: float, N_f: int,
     for the ansatz e = C * diag(1,...,1,0,...,0) with n_condensed
     nonzero entries.
 
-    The full V_eff for an ansatz with n condensed directions each at scale C:
-        V = n * V_eff(C)
+    Assumed rule for n condensed directions, each at scale C:
+        V = (n / 4) * V_eff(C)
 
-    The factor of n accounts for the trace over condensed directions.
+    The factor makes the isotropic case n = 4 equal to V_eff(C). For n < 4 the rule is
+    not derived (see the module docstring), and it alone sets the order of the phases.
 
     Args:
         G: ADW coupling
@@ -463,7 +473,7 @@ def _full_cw_free_energy(G: float, Lambda: float, N_f: int,
         return 0.0
 
     params = GapEquationParams(G=G, Lambda=Lambda, N_f=N_f)
-    return n * float(solve_gap_equation(params).global_minimum.V_eff)
+    return n / 4.0 * float(solve_gap_equation(params).global_minimum.V_eff)
 
 
 def classify_gl_phases(coefficients: GLCoefficients) -> list[PhaseClassification]:
@@ -473,9 +483,9 @@ def classify_gl_phases(coefficients: GLCoefficients) -> list[PhaseClassification
     GL approximation and the full CW potential, then determines which
     phase is the ground state.
 
-    The key result: the B-phase (isotropic) is always the ground state
-    for the single-component CW potential, analogous to weak-coupling
-    He-3 where the B-phase wins.
+    Under the assumed rule of `_full_cw_free_energy` the B-phase (isotropic) is
+    the lowest whenever V_eff has a negative minimum. This is an input of the
+    model, not a comparison derived from an interaction.
 
     Lean: gl_b_phase_ground_state
 
@@ -569,8 +579,8 @@ def compute_phase_diagram(Lambda: float, N_f: int,
     above G_c (condensed), computing the ground state at each point.
 
     The result: for G < G_c, the pre-geometric phase wins (alpha > 0).
-    For G > G_c, the B-phase (isotropic) is the ground state because
-    the CW potential is maximized by equal eigenvalues.
+    For G > G_c, the B-phase (isotropic) is the lowest by the assumed rule of
+    `_full_cw_free_energy`.
 
     Lean: gl_phase_diagram_structure
 
@@ -690,9 +700,9 @@ def he3_comparison() -> list[He3Comparison]:
             he3_analog="B-phase: A_{ai} = Delta * R_{ai} (isotropic, ground state at P=0)",
             structural_match=True,
             note=(
-                "In both systems, the isotropic phase is the ground state "
-                "in the weak-coupling limit. The B-phase maximizes the "
-                "gap (fermion determinant in ADW, pairing gap in He-3)."
+                "In He-3 the isotropic phase is the weak-coupling ground state. "
+                "In this module the same order is an assumption about "
+                "anisotropic tetrads, not a result."
             ),
         ),
         He3Comparison(

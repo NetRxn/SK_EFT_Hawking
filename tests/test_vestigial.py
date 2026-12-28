@@ -343,6 +343,12 @@ class TestCrossModuleConsistency:
         # MeanFieldParams.G_c = 8 pi^2 / (N_f Lambda^2)
         assert mf.G_c == pytest.approx(8 * np.pi**2 / (4 * np.pi**2))
 
+    def test_coupling_of_the_auxiliary_action_is_d_times_that_of_v_eff(self):
+        """At e = C * 1, S_aux with coupling d * G equals the tree term C^2 / (2G) of V_eff."""
+        lp = LatticeParams(N_f=4)
+        C, G = 0.3, 1.7
+        assert site_action(C * np.eye(4), lp.d * G, lp.eta) == pytest.approx(C**2 / (2 * G))
+
 
 # ═══════════════════════════════════════════════════════════════════
 # Finite-size scaling and Lorentzian pilot tests
