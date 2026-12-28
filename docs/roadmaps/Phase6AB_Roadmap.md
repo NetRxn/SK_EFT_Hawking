@@ -1,6 +1,6 @@
 # Phase 6AB — Verified Quantum-Network Substrate II (decay-inclusive envelope + breadth)
 
-**Status:** OPEN (2026-06-01). Bundle-target D6 §6. Builds on **Phase 6AA** (DONE, Stage-13 GREEN — see `Phase6AA_Roadmap.md` for the inherited decisions D1–D3, Tier discipline, and the shipped `SKEFTHawking.QuantumNetwork.*` substrate). Extends the idealized memoryless swap-chain envelope to realistic + broader verified envelopes.
+**Status:** COMPLETE (2026-06-01; see "PHASE 6AB DONE" below). Bundle-target D6 §6. Builds on **Phase 6AA** (DONE, Stage-13 GREEN — see `Phase6AA_Roadmap.md` for the inherited decisions D1–D3, Tier discipline, and the shipped `SKEFTHawking.QuantumNetwork.*` substrate). Extends the idealized memoryless swap-chain envelope to realistic + broader verified envelopes.
 
 **Inherited (do NOT re-litigate):** pin v4.29.1/5e932f97; native-build on bare Mathlib (no LQI/native_decide/LeanCert); Bell-diagonal/Werner real-parameter representation (no density matrices/traceNorm); model-independent FIDELITY target; Pauli-error basis; dB-primitive attenuation; kernel-only NumericalBounds squeeze. **Stage-9 wiring (root import + counts regen) is part of shipping each wave** (the 6AA REQUIRED miss).
 

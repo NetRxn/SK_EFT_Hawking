@@ -1,6 +1,6 @@
 # Phase 6AL — Entropy / entanglement strengthening (post-Klein harvest)
 
-**Status: PLANNED 2026-06-04.** Quantum Klein's inequality (`relativeEntropy_nonneg`, Phase 6AK FU-8a)
+**Status: COMPLETE (2026-06-04; see "FINAL CLOSURE" below).** The sharp entropy constant was added later in Phase 6AM (`quantum_fannes_audenaert_sharp`). Quantum Klein's inequality (`relativeEntropy_nonneg`, Phase 6AK FU-8a)
 plus von Neumann entropy, matrix log, relative entropy, classical Gibbs, and tensor-additivity
 (`vonNeumannEntropy_kronecker_add`) unlocked a cluster of foundational entropy/entanglement theorems that
 were not yet harvested. This phase takes them in four waves. **Standing invariants (non-negotiable):**
