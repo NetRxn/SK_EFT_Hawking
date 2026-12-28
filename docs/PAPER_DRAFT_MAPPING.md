@@ -36,7 +36,7 @@ The 32 existing drafts in `papers/paperN_*/`. For each: title, status before str
 | `paper12_polariton` | Polariton analog Hawking | PRL | **D1 §6** (polariton platform) + **E1** (Paris-LKB cover letter) + **F §4** | Lift-section + Lift-companion |
 | `paper14_braided_mtc` | Braided MTC + knot invariants | PRD | **D4 §3** (Ising MTC complete + trefoil = −1 + figure-eight) + **F §7** | Lift-section |
 | `paper15_methodology` | Verification methodology | CPC | **I1** (Methodology paper expanded with worked cases) + **F §9** | **SUPERSEDED BY I1** (2026-08-14, I1 Stage-13 finding 4.1). Lift-section, substantially expanded for I1; F gets summary. ⚠️ This draft describes the same machinery with April-2026 counts (twelve stages / ten invariants / sixteen checks) that I1 states differently (fourteen stages / seventeen invariants / the live check census), and it sits in the public repository I1's Code Availability statement points readers at. It carries an in-file superseded banner. Update I1, never this draft. |
-| `paper16_graphene_sk_eft` | Graphene Dirac-fluid SK-EFT | PRD | **D1 §7** (graphene platform + 92% Lean theorem reuse + noise spectrum) + **E2** (Dean-Kim-Lucas cover letter) + **F §4** | Lift-section + Lift-companion. For the noise spectrum, D1 and E2 supersede this draft: its per-bin ratio T_H/(2T_amb) is half the correct value |
+| `paper16_graphene_sk_eft` | Graphene Dirac-fluid SK-EFT | PRD | **D1 §7** (graphene platform + 92% Lean theorem reuse + noise spectrum) + **F §4** | Lift-section + Lift-companion. For the noise spectrum, D1 and E2 supersede this draft: the signal at the Hawking temperature is withdrawn, see issue 767 |
 | `paper16_wrt_tqft` | WRT TQFT pipeline formalization | PRD | **D4 §5** (TQFT partition functions + WRT surgery) + **F §7** | Lift-section (note: the directory naming clash with paper16_graphene is a project-internal issue; both are 'paper16' but distinguished by suffix) |
 | `paper17_dark_sector` | Dark-sector connections | PRD | **D5 §2** (DM classification + SFDM forecast) + **D5 §3** (DE structural NO-GO architecture) + **F §8** | Lift-section |
 | `paper18_doublon_gate` | Geometric quantum gate (Fermi-Hubbard) | PRX | **D4 §6** (doublon SWAP + Berry-phase + first sym-protected gate) + **F §7** | Lift-section |
@@ -208,8 +208,8 @@ Source: **Phase 6o W3b D.4 sourceless initial lift** (`_phase6o_W3b_lean_only`; 
 Source: paper12 (companion content); Phase 5u Wave 21 cover letter draft.
 **+Phase 6o D.2 cross-bridge:** `_phase6o_W1a_lean_only` (universal noise floor `n_noise / Hawking flux` Wilson-coefficient-independence at Paris-LKB device parameters; falsifiable prediction); `_phase6o_W1b_lean_only` (polariton ringdown signature from Kerr-Schild single-copy).
 
-**E2. Dean-Kim-Lucas graphene letter**
-Source: paper16_graphene_sk_eft (companion content).
+**E2. Graphene letter: thermal noise hides the Hawking temperature**
+Source: `src/graphene/horizon_noise.py`, `src/wkb/damped_spectrum.py`, Lean `HotDampedHorizon`. It takes nothing from paper16_graphene_sk_eft, whose spectrum at the Hawking temperature is withdrawn (issue 767).
 
 ---
 

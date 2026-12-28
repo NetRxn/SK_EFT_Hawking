@@ -23,3 +23,10 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - Cite the held Anderson et al. 2014 edition for its infrared BEC result. The graphene transmission, finite-frequency roll-off and electrical response remain adopted models.
 - Reconcile the printed cutoff and upper-edge suppression with the current evaluator. Refresh the local noise figure from that producer.
 - Preserve the pending review and calibration obligations.
+
+## 2026-12-28 — New letter: the electrons set the temperature of the outgoing sound (issue 767)
+
+- The outgoing sound of the nozzle has 11 K (T_H = 0.5 K) or 24 K (2.4 K) for electrons at 150 K. The noise of the electrons supplies the outgoing wave.
+- Withdrawn: a spectrum at the Hawking temperature with a zero-temperature noise floor, the signal-to-noise estimates, and figures 102 to 105.
+- New: the law for a general damping, a lower bound for Fermi liquids and for the Dirac fluid, and two measurements.
+- All earlier claims, figure and referee reviews apply to the withdrawn version.

@@ -124,6 +124,16 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         color_keys=["Steinhauer", "Heidelberg", "Trento"],
     ),
     FigureSpec(
+        name="fig_hot_horizon_sound",
+        function="fig_hot_horizon_sound",
+        caption="Temperature of the sound that leaves a horizon in a hot damped fluid, and the graphene nozzle.",
+        needs_experiments=False,
+        expected_traces=10,   # three laws with markers, then the two nozzles
+        expected_axes={},
+        physics_checks=[],
+        color_keys=["Steinhauer", "Heidelberg", "Trento"],
+    ),
+    FigureSpec(
         name="fig5_temperature_decomposition",
         function="fig_temperature_decomposition",
         caption="Temperature decomposition: T_eff = T_H(1 + δ_disp + δ_diss + δ_cross).",
@@ -1924,6 +1934,7 @@ def generate_figures() -> dict[str, Path]:
     from src.core.visualizations import (
         fig_transonic_profiles, fig_correction_hierarchy,
         fig_parameter_space, fig_damped_horizon_temperature, fig_moving_gas_temperature, fig_damped_spectrum,
+        fig_hot_horizon_sound,
         fig_temperature_decomposition, fig_kappa_scaling,
         fig_cgl_fdr_pattern, fig_even_vs_odd_kernel,
         fig_boundary_term_suppression, fig_positivity_constraint,
@@ -2110,6 +2121,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_damped_horizon_temperature": fig_damped_horizon_temperature,
         "fig_moving_gas_temperature": fig_moving_gas_temperature,
         "fig_damped_spectrum": fig_damped_spectrum,
+        "fig_hot_horizon_sound": fig_hot_horizon_sound,
         "fig_temperature_decomposition": fig_temperature_decomposition,
         "fig_kappa_scaling": fig_kappa_scaling,
         "fig_cgl_fdr_pattern": fig_cgl_fdr_pattern,
@@ -2316,6 +2328,7 @@ def run_structural_checks() -> list[CheckIssue]:
     from src.core.visualizations import (
         fig_transonic_profiles, fig_correction_hierarchy,
         fig_parameter_space, fig_damped_horizon_temperature, fig_moving_gas_temperature, fig_damped_spectrum,
+        fig_hot_horizon_sound,
         fig_temperature_decomposition, fig_kappa_scaling,
         fig_cgl_fdr_pattern, fig_even_vs_odd_kernel,
         fig_boundary_term_suppression, fig_positivity_constraint,
@@ -2501,6 +2514,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_damped_horizon_temperature": fig_damped_horizon_temperature,
         "fig_moving_gas_temperature": fig_moving_gas_temperature,
         "fig_damped_spectrum": fig_damped_spectrum,
+        "fig_hot_horizon_sound": fig_hot_horizon_sound,
         "fig_temperature_decomposition": fig_temperature_decomposition,
         "fig_kappa_scaling": fig_kappa_scaling,
         "fig_cgl_fdr_pattern": fig_cgl_fdr_pattern,

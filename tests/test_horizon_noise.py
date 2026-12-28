@@ -6,7 +6,7 @@ import pytest
 
 from src.core.constants import HBAR, K_B
 from src.graphene.horizon_noise import (
-    electron_liquid_viscosity, fermi_liquid_sound_temperature, fermi_temperature, highest_electron_temperature,
+    coldest_fluid, dirac_fluid_sound_temperature, electron_liquid_viscosity, fermi_liquid_sound_temperature, fermi_temperature, highest_electron_temperature,
     outgoing_sound_temperature, scattering_constant, sound_decay)
 from src.wkb.damped_spectrum import outgoing_temperature, outgoing_wave
 
@@ -68,6 +68,28 @@ def test_cooling_a_fermi_liquid_does_not_reveal_the_hawking_temperature():
         l_ee = a * HBAR * math.sqrt(2) * C * t_fermi / (K_B * t_electron**2)
         value = outgoing_sound_temperature(t_electron, electron_liquid_viscosity(C, l_ee), KAPPA, C)
         assert value == pytest.approx(expected, rel=0.01) and value > 9 * hawking
+
+
+@pytest.mark.parametrize("hawking", [0.1, 0.5, 2.43])
+def test_noise_exceeds_the_hawking_temperature_in_every_degenerate_electron_fluid(hawking):
+    t_fermi, a = 421.0, 1.12
+    gradient = 2 * math.pi * K_B * hawking / HBAR
+    coldest = coldest_fluid(hawking, t_fermi, a)
+    l_ee = a * HBAR * math.sqrt(2) * C * t_fermi / (K_B * coldest**2)
+    assert math.sqrt(2 * gradient / electron_liquid_viscosity(C, l_ee)) * l_ee == pytest.approx(1)
+    assert coldest < t_fermi
+    sound = fermi_liquid_sound_temperature(hawking, t_fermi, a)
+    assert sound / hawking > a * math.sqrt(8 * math.pi)
+    assert sound == pytest.approx(coldest / math.sqrt(32 * math.pi))
+
+
+def test_neutral_dirac_fluid():
+    hawking, t_electron, ratio, v = 1.0, 100.0, 4.0, 1e6
+    gradient, c = 2 * math.pi * K_B * hawking / HBAR, v / math.sqrt(2)
+    nu = ratio * HBAR * v**2 / (4 * math.pi * K_B * t_electron)
+    fluid = t_electron * math.sqrt(nu * gradient / (2 * math.pi * c**2))
+    assert dirac_fluid_sound_temperature(hawking, t_electron, ratio) == pytest.approx(fluid)
+    assert fluid < outgoing_sound_temperature(t_electron, nu, gradient, c) < fluid + hawking
 
 
 def test_friction_at_high_bias_stops_the_sound():

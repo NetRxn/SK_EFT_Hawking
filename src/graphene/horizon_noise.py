@@ -47,6 +47,23 @@ def fermi_liquid_sound_temperature(t_hawking: float, t_fermi: float, a: float) -
     return float(np.sqrt(a * t_hawking * t_fermi / 2))
 
 
+def coldest_fluid(t_hawking: float, t_fermi: float, a: float) -> float:
+    """Electron temperature ``sqrt(16 pi a T_H T_F)`` at which the waves that take up the noise have ``k l_ee = 1``.
+
+    They have ``k = sqrt(2 kappa / nu)``, where the absorption exponent is 1. A colder Fermi liquid is not a fluid for
+    them. In every degenerate liquid above this value ``T_out / T_H`` is larger than ``a sqrt(8 pi)``.
+    """
+    return float(np.sqrt(16 * np.pi * a * t_hawking * t_fermi))
+
+
+def dirac_fluid_sound_temperature(t_hawking: float, t_electron: float, ratio: float) -> float:
+    """``sqrt(r T_H T_e / (2 pi))``: the same noise in a neutral Dirac fluid with ``eta/s = r hbar / (4 pi k_B)``.
+
+    ``c = v / sqrt(2)`` and ``nu = r hbar v^2 / (4 pi k_B T_e)``.
+    """
+    return float(np.sqrt(ratio * t_hawking * t_electron / (2 * np.pi)))
+
+
 def outgoing_sound_temperature(t_electron: float, viscosity: float, gradient: float, sound_speed: float,
                                l_ee: float = 0.0) -> float:
     """Temperature of the outgoing sound at low frequency, to leading order in ``viscosity * gradient / c^2``.

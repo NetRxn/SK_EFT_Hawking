@@ -288,17 +288,15 @@ Content: The predicted Hawking spectrum evaluated at the Paris-LKB device's publ
 
 Sources: Phase 5u Wave 21 (the new wave appended 2026-04-28); Paper 12 main material.
 
-**Paper E2: Detecting Analog Hawking Radiation in the Bilayer-Graphene Dirac Fluid**
+**Paper E2: Thermal noise hides the Hawking temperature of a sonic horizon in an electron fluid**
 
 Target: *PRL* or *Physical Review Research*.
 
 Length: 2–3 pages.
 
-Audience: the Dean group (Columbia, sonic-horizon realization 2025); the Kim group (Harvard, noise thermometer); the Lucas group (theoretical noise-spectroscopy framework); broader graphene-electronic-Dirac-fluid community.
+Audience: the groups that build and analyze electron nozzles in graphene, and the analog-gravity community.
 
-Content: T_H ≈ 2.4 K predicted for the Dean bilayer nozzle (10⁹× BEC). Dissipative correction δ_diss ≈ +6.5%, comparable to the dispersive δ_disp ≈ −2.8%. Wiedemann-Franz violation L/L₀ > 200× from two-channel transport. Closed-form noise-spectrum prediction `ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω)` as a two-sided model excess motivated by the Callen–Welton relation and multichannel scattering. The one-sided excess is about 2% of the thermal background at the Dean device. Principal device-specific uncertainty: greybody factor `Γ(ω)`.
-
-Sources: Phase 5w material; Paper 16a main content.
+Content: electron viscosity erases the incoming sound, so the noise of the electrons supplies the outgoing wave. Its temperature follows that of the electrons and not the gradient of the flow. For the bilayer nozzle with electrons at 150 K it is about 11 K for T_H = 0.5 K and 24 K for 2.4 K. In a Fermi liquid the Hawking temperature stays hidden for every electron temperature at which sound at the horizon is a hydrodynamic wave. Two noise measurements test the statement. Details: issue 767.
 
 ---
 
@@ -317,7 +315,7 @@ Recommended sequence (approximate, conditional on user-authorization gates and P
 - **Month 0:** L1 (GW170817 / vestigial-graviton). Voucher cleared.
 - **Month 1–2:** L3 (BCH four laws by regime — Paper 27 already submission-ready), D3 (emergent gravity through BH thermo — absorbs L3's content as a section + adds the architectural context). These can ship in close succession; L3 as the splash, D3 as the deep companion.
 - **Month 2–3:** L2 (three generations from modular invariance) + D2 (anomaly constraints on SM particle content). Same pattern: splash + deep.
-- **Month 3–4:** D1 (analog Hawking across three platforms) + E1 (Paris LKB letter) + E2 (Dean-Kim-Lucas letter). Three publications same window because they reinforce each other and reach distinct experimental teams.
+- **Month 3–4:** D1 (analog Hawking across three platforms) + E1 (Paris LKB letter) + E2 (graphene letter). Three publications same window because they reinforce each other and reach distinct experimental teams.
 - **Month 4–5:** D4 (topological quantum computation foundations).
 - **Month 4–6:** I1 (methodology) + I2 (lean-tensor-categories + verified statistics). Aligned with Phase 5o Wave 5 Mathlib upstream cycle.
 - **Month 5–8:** D5 (dark sector). Ships after Phase 6m Tracks A/B/C return verdicts (estimated ~4–6 months from now). The paper is much stronger as a closed predictive-scope statement than as a partial Volovik-only closure.
@@ -369,7 +367,7 @@ Two lessons are worth keeping over the number itself. First, the note aged into 
 
 ## 5. Open questions and risks
 
-**Will the experimental teams cooperate?** Tier 4 letters (E1, E2) are most useful when the experimental teams find them actionable. The Paris LKB group has the most engaged track record on polariton-Hawking; Dean-Kim-Lucas have the device but no announced Hawking-detection program. E1 has a higher probability of catalyzing measurement; E2 may end up more of a "Theory has the prediction; experimentalists have the device; here's how they meet" position paper. Both are worth shipping; the latter is hedged.
+**Will the experimental teams cooperate?** Tier 4 letters (E1, E2) are most useful when the experimental teams find them actionable. The Paris LKB group has the most engaged track record on polariton-Hawking; the groups with graphene nozzles have the device but no announced program for sonic horizons. E1 has a higher probability of catalyzing measurement. E2 tells these groups which temperature a noise measurement would show.
 
 **Will Mathlib accept the lean-tensor-categories upstream?** I2's joint-paper structure assumes the Mathlib PR cycle (Phase 5o Wave 5) lands at least the first atomic PR (QSqrt2 + ComputableAdjoinRoot bridge) within the I2 timeline. If Mathlib's AI-content policy delays merging beyond ~6 months, I2 ships as a software-only paper without the Mathlib-acceptance hook; the upstream cycle becomes a separate JOSS update later.
 

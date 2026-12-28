@@ -3,19 +3,10 @@
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{siunitx}
-\usepackage{booktabs}
-
-\input{../../docs/counts.tex}
-
-%% Bundle: E2 (tier 4, target PRL | PRR)
-%% Source manifest: papers/E2/source_manifest.md
-%% Source paper: paper16_graphene_sk_eft (companion content)
-
-\input{bundle_counts}
 
 \begin{document}
 
-\title{Analog Hawking Radiation in a Bilayer-Graphene de~Laval Nozzle}
+\title{Thermal noise hides the Hawking temperature of a sonic horizon in an electron fluid}
 
 \author{J.~Roehm}
 \affiliation{Independent Researcher}
@@ -23,463 +14,128 @@
 \date{\today}
 
 \begin{abstract}
-We model analog Hawking current noise in a bilayer-graphene nozzle.
-At an assumed gradient $\kappa=\SI{2e12}{\per\second}$, the corrected
-illustration gives a low-frequency excess of
-\SI{2.5e-26}{\ampere\squared/\hertz}, about $52$ times below the thermal
-background. Extracting temperature requires independent transmission,
-readout and background calibration. An adopted quadratic dispersive law
-gives opposing dispersive and viscous shifts. The law, electrical response,
-gradient and transport inputs remain assumptions.
+Sound that leaves a sonic horizon in a viscous fluid carries the noise of the fluid. We give its temperature for any damping law. In a hot Fermi liquid it is $\sqrt{aT_HT_F/2}$ with a number $a\approx1$. The temperature of the liquid drops out, because a colder liquid is more viscous. The noise exceeds the Hawking temperature $T_H$ at least fivefold wherever a degenerate liquid is hydrodynamic at the horizon. In a bilayer-graphene nozzle with $T_H=\SI{0.5}{\kelvin}$ the sound leaves at \SI{11}{\kelvin}, and friction stops it within a micrometer.
 \end{abstract}
 
 \maketitle
 
-%% ══════════════════════════════════════════════════════════════════
-\section{Introduction}
-
-A fluid crossing from subsonic to supersonic flow carries a sonic horizon,
-which radiates at a temperature fixed by the velocity gradient
-there~\cite{Unruh1981,Visser1998,Bilic1999}. Geurs \emph{et
-al.}~\cite{Geurs2025} have realized that transition in an electronic fluid:
-current through an etched constriction in hBN-encapsulated bilayer graphene
-accelerates the electron liquid past its own speed of sound and relaxes it
-at a stationary shock. Their sound speed is the Fermi-liquid value
-$v_{FL}(n) = \hbar\sqrt{\pi n}/(\sqrt{2}\,m^*) = \SI{440}{\kilo\meter/\second}$
-at $n = \SI{e12}{\per\centi\meter\squared}$ [\citenum{Geurs2025}, p.~3],
-three orders of magnitude above an atomic Bose--Einstein condensate.
-Ref.~\cite{Geurs2025} closes by noting the correspondence and estimating
-$T_H \sim \SI{500}{\milli\kelvin}$. What is missing is the observable: the
-spectrum, its normalization in a measurable quantity, the corrections to
-it, and an account of which inputs are measured and which assumed.
-
-The Hawking temperature is universal,
+\emph{Introduction.} A flow that becomes supersonic has a horizon for sound. The horizon emits sound with the temperature
 \begin{equation}
-T_H = \frac{\hbar \kappa}{2\pi k_B},
-\label{eq:T_H}
+\label{eq:TH}
+T_H=\frac{\hbar\kappa}{2\pi k_B},
 \end{equation}
-with $\kappa$ the velocity-gradient surface gravity; only $\kappa$
-distinguishes platforms. We organize the corrections with the
-Schwinger--Keldysh dissipative effective field
-theory~\cite{CGL2017a,CGL2017b}, which treats the dispersive and
-dissipative channels in one expansion. Two transport inputs enter: Majumdar
-\emph{et al.}~\cite{Majumdar2025} report, for ultra-clean monolayer
-graphene near charge neutrality, $\sigma_Q \simeq (4\pm1)\,e^2/h$, a
-Wiedemann--Franz violation above $200\times$, and a viscosity-to-entropy
-ratio within a factor of four of the holographic limit
-$\hbar/(4\pi k_B)$~\cite{KSS2005,Romatschke2010}. We adopt these under the
-scope conditions below.
+where $\kappa$ is the gradient of flow velocity plus sound velocity at the horizon \cite{Unruh1981,Visser1998}. Experiments with Bose--Einstein condensates observe correlated pairs with a spectrum of this kind \cite{Steinhauer2016,deNova2019}. Electrons in clean graphene are a second candidate. Their sound is a thousand times faster than in a condensate, and the gradients are steeper. Geurs \emph{et al.} drove electrons in bilayer graphene through a de~Laval nozzle, found a supersonic flow with a shock, and estimated $T_H\sim\SI{500}{\milli\kelvin}$ \cite{Geurs2025}. An analysis of nozzles in monolayer graphene gives about \SI{1}{\kelvin} and points out that this is a hundredth of the temperature at which the electrons are hydrodynamic \cite{Moors2026}.
 
-%% ══════════════════════════════════════════════════════════════════
-\section{Acoustic metric and quasi-1D reduction}
+This Letter asks what that ratio does to the signal. A fluid with a finite temperature adds noise to the sound that it damps. At zero temperature the damping leaves $T_H$ unchanged to leading order \cite{Adamek2013,RobertsonParentani2015}, but the electrons in the nozzle are at about \SI{150}{\kelvin} \cite{Geurs2025}. For a damping rate proportional to the square of the wave number the hot limit is known \cite{Adamek2013}, and numerical spectra show the additional quanta \cite{RobertsonParentani2015}. We give the temperature of the sound for a general damping law and for all temperatures of the fluid. Then we apply it to electrons, whose viscosity depends on their temperature. The result is a limit that cooling does not remove.
 
-The $2{+}1$D acoustic metric for flow along $x$ is~\cite{Bilic1999}
+\emph{Temperature of the outgoing sound.} Sound with the wave number $k$ is damped in the frame of the fluid with the amplitude rate $\Gamma(k)$. Near the horizon the gradient stretches the wave that will escape, $k\propto e^{-\kappa t}$. Followed back in time its wave number grows without bound. The number of quanta that survive from $k$ to long waves is $e^{-A(k)}$ with
 \begin{equation}
-G_{\mu\nu} = \Omega^2
-\begin{pmatrix}
--(c_s^2 - v^2)/v_F^2 & -v/v_F^2 & 0 \\
--v/v_F^2 & 1 & 0 \\
-0 & 0 & 1
-\end{pmatrix}.
-\label{eq:metric}
+\label{eq:A}
+A(k)=\frac2\kappa\int_0^k\Gamma(q)\,\frac{dq}q .
 \end{equation}
-With translational symmetry along $y$ it block-diagonalizes: the $y$-row
-off-diagonals vanish and the $yy$ entry reduces to the conformal factor.
-Both are machine-checked in \texttt{DiracFluidMetric.lean} as
-\texttt{diracFluidMetric\_y\_offdiag\_zero}
-($\forall v, v_F, \Omega^2, j \neq 2: G_{2j} = 0$) and
-\texttt{diracFluidMetric\_gyy} ($G_{22} = \Omega^2$), algebraic identities
-about Eq.~\eqref{eq:metric} that are exactly what they look like.
-The $(t,x)$ block supplies the reduced acoustic geometry; transferring
-scattering or readout results additionally requires matching dynamics
-and boundary conditions.
+If $A$ is finite at each $k$ and grows without bound, no sound survives from the distant past. The fluid replaces it. By detailed balance a fluid with the temperature $T_e$ feeds in symmetrized noise proportional to $\coth(\hbar ck/2k_BT_e)$ at the rate of absorption. Summed over the history of the wave this gives
+\begin{equation}
+\label{eq:law}
+\frac{T_{\rm out}}{T_H}=\int_0^\infty\!dk\,\frac{dA}{dk}\,e^{-A(k)}\coth\frac{\hbar ck}{2k_BT_e}
+\end{equation}
+for the temperature $T_{\rm out}$ of the outgoing sound at low frequency. Corrections are of the relative order $\Gamma(\kappa/c)/\kappa$. At a finite frequency $\omega$ the number of quanta $n$ follows from the same integral, $n+\frac12=\frac12\coth(\pi\omega/\kappa)\,T_{\rm out}/T_H$, as long as $\omega\ll\kappa$.
 
-The transverse-channel cutoff is the only genuinely $2{+}1$D effect. For a
-channel of width $W$ with Dirichlet boundaries,
-$\omega_\perp(n) = c_s(n{+}1)\pi/W$. With $W = \SI{1}{\micro\meter}$ and
-$c_s = \SI{4.4e5}{\meter/\second}$, $\omega_\perp(0) = \SI{1.38e12}{\per\second}$
-exceeds $4\omega_H = \SI{1.27e12}{\per\second}$, leaving the whole
-$[0,4\omega_H]$ window single-channel. That inequality is checked in
-\texttt{DiracFluidWKB.dean\_lowest\_channel\_above\_four\_omega\_H}, whose
-exact content is
-$(4.4\!\times\!10^5)\pi/10^{-6} > 4\times3.14\!\times\!10^{11}$: a
-comparison of two numerals, with the identification of the left side as
-$\omega_\perp(0)$ and the right as $4\omega_H$ carried in prose here rather
-than in the theorem, which mentions no device record. The margin is $10\%$;
-the factor of four is the separation between $\omega_\perp(0)$ and
-$\omega_H$, which is $4.4$. Ref.~\cite{Geurs2025} states no throat width
-numerically, remarking only that a momentum-relaxation length
-$\sim\SI{2}{\micro\meter}$ is ``comparable to the throat width''
-[\citenum{Geurs2025}, p.~6]. Our $W = \SI{1}{\micro\meter}$ sits at the low
-end of that, and at $W = \SI{2}{\micro\meter}$ the lowest channel falls to
-$2.2\,\omega_H$ and the guarantee fails, so a measured throat width is a
-precondition for the quasi-1D treatment rather than a refinement of it.
+Three consequences follow from $1\le\coth x\le1+1/x$ and $x\coth x\geq 1$. A cold fluid gives $T_{\rm out}=T_H$ for every damping law, because the integral of $A'e^{-A}$ is 1. A warm fluid can only raise the temperature. With the mean $\langle1/k\rangle=\int A'e^{-A}k^{-1}dk$,
+\begin{equation}
+\label{eq:bounds}
+T_f\le T_{\rm out}\le T_H+T_f,\qquad T_f=\frac{\kappa T_e}{\pi c}\Big\langle\frac1k\Big\rangle .
+\end{equation}
+The temperature $T_f$ is the noise of the fluid. For viscous damping $\Gamma=\nu k^2/2$, with the kinematic viscosity $\nu$ of a two-dimensional fluid without bulk viscosity, it is
+\begin{equation}
+\label{eq:viscous}
+T_f=T_e\sqrt{\frac{\nu\kappa}{2\pi c^2}} .
+\end{equation}
+Figure~\ref{fig:sound}(a) compares Eq.~\eqref{eq:law} with a numerical solution of the wave equation with Ohmic damping and noise. They agree within the stated order. The noise falls only as the square root of the viscosity. In a fluid with $T_e=300\,T_H$ it reaches $T_H$ already at $\nu\kappa/c^2=7\times10^{-5}$.
 
-Finite-width corrections to the greybody factor split into a
-surface-gravity term bounded by $(l_{\rm ee}/W)^2$ and evanescent leakage
-bounded by $(\omega/\omega_\perp)^2 e^{-2\pi L/W}$, summing to
-$\approx 1.8\%$ at $\omega_H$ for the geometry above.
-\texttt{QuasiOneDReduction.quasi1D\_validity\_bound} combines them by
-triangle inequality and \emph{takes each component bound as a hypothesis};
-the underlying analysis, that transverse averaging and sub-cutoff Helmholtz
-decay produce these forms, is not proved there.
-
-%% ══════════════════════════════════════════════════════════════════
-\section{The horizon gradient scale}
-
-\begin{figure}[t]
+\begin{figure*}[tb]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig102_graphene_hawking_T_sweep.png}
-\caption{$T_H = \hbar\kappa/2\pi k_B$ versus horizon velocity-gradient
-length $L$, with $\kappa = c_s/L$, for the bilayer sound speed
-\SI{440}{\kilo\meter/\second} (dashed) and monolayer
-\SI{710}{\kilo\meter/\second} (solid). The bilayer point at
-$L = \SI{200}{\nano\meter}$ is the assumed gradient of this Letter, not a
-measured device dimension. Monolayer points show $T_H$ only and are not
-viable operating points: their viscous windows $\omega_H/\Gamma_H$ are
-$0.46$ and $0.23$, below unity. Lines: high-bias electron temperature
-$T_{\rm e} = \SI{150}{\kelvin}$ [\citenum{Geurs2025}, p.~3] and disorder
-scale $T_{\rm imp} \approx \SI{80}{\kelvin}$.}
-\label{fig:T_sweep}
-\end{figure}
+\includegraphics[width=0.95\textwidth]{figures/fig1_hot_horizon_sound.png}
+\caption{(a) Temperature of the outgoing sound against the temperature of the fluid, for $\Gamma=\gamma k^2$ and three values of $\gamma\kappa/c^2$. Lines: Eq.~\eqref{eq:law}. Markers: numerical solution of the wave equation at $\omega=0.02\,\kappa$ for the flow $v+c=\frac12c\tanh(2\kappa x/c)$. (b) Outgoing sound in bilayer graphene with $10^{12}$ electrons per cm$^2$ and the scattering length $\ell_{ee}=\SI{100}{\nano\meter}$ at \SI{150}{\kelvin}. The dashed parts lie below the temperature of Eq.~\eqref{eq:window}, where the waves that take up the noise are shorter than $2\pi\ell_{ee}$ and viscosity does not describe their damping.}
+\label{fig:sound}
+\end{figure*}
 
-Everything below is proportional to $\kappa$, which is not measured in
-Ref.~\cite{Geurs2025}. We take $\kappa = \SI{2.0e12}{\per\second}$,
-corresponding through $\kappa \approx c_s/L$ to a gradient length
-$L \approx \SI{200}{\nano\meter}$. Equation~\eqref{eq:T_H} gives
+\emph{Fermi liquid.} The viscosity of a two-dimensional electron liquid is $\nu=v_F\ell_{ee}/4$ with the mean free path $\ell_{ee}$ between electron collisions \cite{Geurs2025}. In a degenerate liquid collisions need thermally excited electrons, so
 \begin{equation}
-T_H = \SI{2.43}{\kelvin}, \quad
-\omega_H \equiv \frac{k_B T_H}{\hbar} = \SI{3.18e11}{\per\second},
-\label{eq:T_H_dean}
+\label{eq:lee}
+\ell_{ee}=a\,\frac{\hbar v_FT_F}{k_BT_e^2},
 \end{equation}
-that is $\nu_H = \omega_H/2\pi = \SI{50.7}{\giga\hertz}$ as an ordinary
-frequency. This is nine orders of magnitude above the atomic-BEC analog
-temperature of \SI{0.35}{\nano\kelvin}~\cite{Steinhauer2016,deNova2019} and
-sits inside the \SIrange{1}{10}{\kelvin} window where noise spectroscopy is
-routine. That advantage survives every caveat below; $L$ does not.
-Ref.~\cite{Geurs2025} contains no nozzle length of
-\SI{200}{\nano\meter}: its two occurrences of that scale are a high-bias
-momentum-relaxation mean free path and the width of the
-Kelvin-probe-resolved shock feature [\citenum{Geurs2025}, p.~6], neither
-the velocity gradient at the sonic point. Their own
-$T_H \sim \SI{500}{\milli\kelvin}$ corresponds through Eq.~\eqref{eq:T_H}
-to $\kappa \approx \SI{4.1e11}{\per\second}$ and a gradient length
-$\approx\SI{1}{\micro\meter}$, the throat-width scale. The two temperatures
-are not a disagreement about physics but two choices of gradient length
-differing by five, and the whole spectrum scales with that choice. We quote
-Eq.~\eqref{eq:T_H_dean} because it is what the stated $\kappa$ gives, and
-treat the gradient length as the most consequential quantity the experiment
-could return.
-
-%% ══════════════════════════════════════════════════════════════════
-\section{The two leading corrections}
-
-We parameterize the dispersive correction using
-$D = \kappa\,l_{\rm ee}/c_s$, with $l_{\rm ee}$ the electron-electron
-scattering length at which hydrodynamics gives out, and adopt
-$\delta_{\rm disp} = -c_1 D^2$ with $c_1 = \pi/6$.
-The whole quadratic law is phenomenological: neither its power nor its
-coefficient is derived from this device's dispersion and profile.
-This work's positivity result,
-\texttt{GrapheneHawking.graphene\_T\_eff\_positive}, states
-$\forall T_H, D: 0 < T_H \wedge D^2 < 6/\pi \Rightarrow
-0 < T_H(1 - \tfrac{\pi}{6}D^2)$, proved for the particular choice
-$c_1 = \pi/6$ with both hypotheses used. This certifies positivity
-of the defined temperature, not the physical ansatz. The pipeline uses
-the same canonical $\pi/6$. Changing $c_1$ rescales
-the dispersive shifts by $c_1/(\pi/6)$ and can move the crossover with
-dissipation or change which contribution dominates.
-
-At the electron temperature $T_{\rm e} = \SI{150}{\kelvin}$ that
-Ref.~\cite{Geurs2025} estimates the device reaches under high bias, with
-the lattice bath near \SI{10}{\kelvin} [\citenum{Geurs2025}, p.~3], the
-framework's $l_{\rm ee} = \hbar v_F/(k_B T)$ evaluates to
-\SI{51}{\nano\meter}, giving $D = 0.23$ and
-$\delta_{\rm disp} = -2.8\%$ at $c_1 = \pi/6$. Ref.~\cite{Geurs2025},
-however, reports $\ell_{\rm ee} \sim \SI{100}{\nano\meter}$ for this
-device, as the scale setting the hydraulic-jump width
-[\citenum{Geurs2025}, p.~6]; there $D = 0.45$ and
-$\delta_{\rm disp} = -11\%$. The discrepancy traces to the Fermi velocity
-in $\hbar v_F/(k_B T)$: \SI{e6}{\meter/\second} is the monolayer Dirac
-value, whereas the bilayer band is quadratic and the velocity consistent
-with the measured $c_s$ is $\sqrt{2}c_s = \SI{6.2e5}{\meter/\second}$.
-
-What the Schwinger--Keldysh damping kernel requires is a
-momentum-diffusion constant in \si{\meter\squared\per\second}, not the
-relaxation time $\eta/(sT)$:
+with the Fermi temperature $T_F$ and a number $a$ of order 1 that contains a logarithm of $T_F/T_e$. With $c=v_F/\sqrt2$ for a parabolic band without screening by distant charges \cite{Geurs2025}, Eq.~\eqref{eq:viscous} becomes
 \begin{equation}
-\nu = \frac{\eta\,v_F^2}{w} = 2\,\frac{\eta}{s\,T}\,c_s^2 ,
-\label{eq:nu}
+\label{eq:main}
+T_f=\sqrt{\frac{a\,T_HT_F}2} .
 \end{equation}
-the first equality because relativistic momentum density is $w/v_F^2$, the
-second for $c_s^2 = v_F^2/2$. The velocity squared is not decorative:
-omitting it turns a time into a dimensionless number and misstates
-$\delta_{\rm diss}$ by eleven orders of magnitude. Because the bilayer band
-touching is quadratic and admits no emergent light cone, $\nu$ is written
-in the \emph{measured} $c_s$ rather than a nominal Fermi velocity. With
-$\eta/s = 4\hbar/(4\pi k_B)$ and $T = \SI{150}{\kelvin}$,
-$\nu = \SI{6.3e-3}{\meter\squared\per\second}$ and, at $k_H = \kappa/c_s$,
+The electron temperature has dropped out. Colder electrons make less noise per quantum of absorption but absorb longer waves, and the two effects cancel.
+
+Equation~\eqref{eq:main} holds while the liquid is a fluid for the waves that take up the noise. Their wave number is $k_d=\sqrt{2\kappa/\nu}$, where $A=1$. The condition $k_d\ell_{ee}<1$ is $8\kappa\ell_{ee}<v_F$, or
 \begin{equation}
-\Gamma_H = \nu \left(\frac{\kappa}{c_s}\right)^2
-= \SI{1.3e11}{\per\second}, \quad
-\delta_{\rm diss} = \frac{\Gamma_H}{\kappa} = +6.5\%.
-\label{eq:diss}
+\label{eq:window}
+T_e>\sqrt{16\pi a\,T_HT_F} .
 \end{equation}
-Because $\Gamma_H \propto \kappa^2$ while $\omega_H \propto \kappa$, the
-viscous window $\omega_H/\Gamma_H$ shrinks as the horizon steepens, so
-narrowing the constriction to raise $T_H$ closes the detection window
-rather than opening it.
-
-Within this model, the channels partially cancel, leaving
-$T_{\rm eff}/T_H - 1 = +3.7\%$, \emph{above} $T_H$. Small terms
-neither establish the leading physical behavior nor bound omitted terms.
-For a projected
-\SI{100}{\pico\second} cavity at the smooth-horizon parameters of
-Falque \emph{et al.}, the same quadratic ansatz gives
-$\delta_{\rm disp} \approx -19\%$ against
-$\delta_{\rm diss} \approx 14\%$. These comparable values describe
-the projection, not the as-built cavity.
-
-The \emph{sign} of the net shift is not yet a prediction. It is $+3.7\%$ at
-$l_{\rm ee} = \SI{51}{\nano\meter}$, $c_1 = \pi/6$; $-4.3\%$ at
-Ref.~\cite{Geurs2025}'s \SI{100}{\nano\meter}; and $+1.1\%$ at $c_1 = 1$.
-These conditional shifts require a measured $l_{\rm ee}$ and a
-device-specific dispersive calculation before their sign is a physical
-prediction; they supply no general error bound.
-
-Two scope conditions attach to the transport inputs.
-Ref.~\cite{Majumdar2025} observes $\sigma_Q \to 4e^2/h$ only for
-$|n| \lesssim \SI{5e10}{\per\centi\meter\squared}$ and reports it lower at
-larger density [\citenum{Majumdar2025}, p.~5], while the nozzle is quoted
-at $n = \SI{e12}{\per\centi\meter\squared}$, twenty times higher; and the
-factor-of-four approach to $\hbar/(4\pi k_B)$ holds for the cleanest device
-near room temperature, whereas $\eta_{\rm th}/s_{\rm th}$ varies as $1/T^3$
-below $T_{\rm imp} \sim \SI{100}{\kelvin}$
-[\citenum{Majumdar2025}, p.~7]. Adopting both at
-$n = \SI{e12}{\per\centi\meter\squared}$ and \SI{150}{\kelvin} is a
-modeling assumption that Ref.~\cite{Majumdar2025}'s own density and
-temperature dependence argues against rather than for, and it is
-additionally a monolayer-to-bilayer transfer. We use it because no bilayer
-measurement exists.
-
-%% ══════════════════════════════════════════════════════════════════
-\section{The current-noise observable}
-
-We adopt an electrical-noise response motivated by two analogies:
-a modified Callen--Welton fluctuation-dissipation
-kernel~\cite{CallenWelton1951}, modeled as $F_u=1+2\Gamma n_H$, and multichannel scattering~\cite{Blanter2000}
-with Bogoliubov mixing~\cite{AnantramDatta1996} and
-$N_{\rm eff}=\sigma_Qh/(2e^2)$. Assuming this electrical coupling and
-channel normalization gives the one-sided positive-frequency model
+The liquid is degenerate for $T_e<T_F$. Both conditions together require $T_F>16\pi a\,T_H$, and Eq.~\eqref{eq:main} then gives
 \begin{equation}
-\boxed{\;\Delta S_I^{(1)}(\omega) = 4\hbar\omega\,\sigma_Q\,\Gamma(\omega)\,n_H(\omega)\;}
-\label{eq:noise_psd}
+\label{eq:nogo}
+\frac{T_f}{T_H}>a\sqrt{8\pi}\approx5a .
 \end{equation}
-with $n_H=[e^{\hbar\omega/k_BT_H}-1]^{-1}$ and units
-$\mathrm{J}\cdot\mathrm{S}=\mathrm{A}^2/\mathrm{Hz}$.
-The corresponding symmetrized two-sided excess at positive frequency
-is $\Delta S_I^{(2)}=\Delta S_I^{(1)}/2$.
-\texttt{GrapheneNoiseFormula.fdt\_consistency} evaluates this two-sided
-formula at unit transmission. It unfolds the definition and, despite its
-name, carries no fluctuation--dissipation content. A separate single-mode
-calculation (\texttt{GrapheneSingleModeNoise}) equates
-canonical and vacuum-scattering occupations under a thermal mixing ratio.
-The physical graphene response still requires a current coupling and
-detector calibration.
+There is no temperature at which a degenerate electron liquid is hydrodynamic at the horizon and quiet enough to show $T_H$.
 
-For constant $\Gamma$, Eq.~\eqref{eq:noise_psd} has a monotonically
-falling Planck shape, $x/(e^x-1)$ with $x=\omega/\omega_H$. Its plateau is
+A neutral Dirac fluid leads to the same conclusion. Its sound velocity is $c=v/\sqrt2$, and a ratio of viscosity to entropy density of $r\hbar/4\pi k_B$ gives $\nu=r\hbar v^2/(4\pi k_BT_e)$ and $T_f=\sqrt{rT_HT_e/2\pi}$. Measurements in monolayer graphene give $r$ up to about 4 \cite{Majumdar2025}, and $r=1$ is the value of strongly coupled theories with a gravity dual \cite{KSS2005}. With $\ell_{ee}$ defined by $\nu=v\ell_{ee}/4$, the condition $k_d\ell_{ee}<1$ is $T_e>16rT_H$. It implies $T_f/T_H>r\sqrt{8/\pi}\approx1.6r$.
+
+\emph{Bilayer graphene nozzle.} Table~\ref{tab:nozzle} lists the numbers for the device of Ref.~\cite{Geurs2025}. The electron density is $10^{12}$ per cm$^2$, the sound velocity \SI{440}{\kilo\meter\per\second}, and the Fermi temperature that follows is \SI{421}{\kelvin}. The width of the shock is set by $\ell_{ee}\sim\SI{100}{\nano\meter}$ at an electron temperature of about \SI{150}{\kelvin}. This gives $a=1.1$ and $\nu=\SI{0.016}{\meter\squared\per\second}$. For $T_H=\SI{0.5}{\kelvin}$ the sound leaves at \SI{11}{\kelvin}. We add a hypothetical nozzle with a gradient five times steeper, $\kappa=\SI{2e12}{\per\second}$. There the fluid description fails below \SI{240}{\kelvin}. If the damping rate saturates for $k\ell_{ee}>1$ as $\nu k^2/2(1+k^2\ell_{ee}^2)$, the sound at \SI{150}{\kelvin} leaves with \SI{19}{\kelvin} instead of \SI{24}{\kelvin}, and for the nozzle with \SI{0.5}{\kelvin} the change is from 10.9 to \SI{10.2}{\kelvin}. Figure~\ref{fig:sound}(b) shows both cases.
+
+\begin{table}[tb]
+\caption{Outgoing sound in a bilayer-graphene nozzle at $T_e=\SI{150}{\kelvin}$. The first column has the Hawking temperature estimated in Ref.~\cite{Geurs2025}, the second a hypothetical steeper nozzle.}
+\label{tab:nozzle}
+\input{tables/table1_nozzle.tex}
+\end{table}
+
+Collisions with impurities and phonons add a second obstacle. They take momentum from the fluid at a rate $\gamma_{mr}$, which damps sound of all wavelengths. From the resistance at high bias Ref.~\cite{Geurs2025} infers a mean free path of about \SI{200}{\nano\meter}, and the simulation of the device uses $700\,c/L$ with $L=\SI{40}{\micro\meter}$. These are rates of 2.2 and $\SI{7.7e12}{\per\second}$. Sound with the frequency $\omega$ that runs against a uniform flow $v$ obeys $(\omega+vk)^2+i\gamma_{mr}(\omega+vk)=c^2k^2$. At $\omega=k_BT_H/\hbar$ and half the speed of sound the amplitude falls by a factor $e$ within 0.09 to \SI{0.30}{\micro\meter} for $T_H=\SI{0.5}{\kelvin}$. The wavelength is \SI{13}{\micro\meter}. At low bias the mean free path is \SI{2}{\micro\meter} and the decay length is \SI{2.4}{\micro\meter}, still a fraction of a wavelength. Sound of this frequency does not propagate in the device. Since $\gamma_{mr}>\kappa$ at high bias, friction also acts within the time in which the horizon forms the sound, which Eq.~\eqref{eq:law} does not describe.
+
+\emph{What an experiment can measure.} In a fluid with little friction the noise itself is a signal of the horizon. In a uniform subsonic flow with the Mach number $M$, sound in equilibrium with the electrons leaves against the flow with the temperature $(1-M)T_e$ in the laboratory frame. Behind a horizon it has $T_f$, which is lower than $T_e/10$ under the condition \eqref{eq:window}. The horizon would appear as a drop of the noise, and $T_f\propto\sqrt\kappa$ measures the gradient. Two effects limit this. A nozzle reflects thermal sound that comes from the subsonic side. For constant $c$ and low frequency the reflected share of quanta is $[(1-M)/(1+M)]^2$ with the Mach number far from the horizon, which gives \SI{25}{\kelvin} for $M=0.5$ and \SI{150}{\kelvin}. The coupling of sound to a current or voltage probe also has to be known.
+
+The Hawking temperature requires a fluid whose damping weakens on cooling. A condensate has this property. In an electron fluid the condition for $T_f<T_H$ is
 \begin{equation}
-\Delta S_I^{(1)}(\omega\to0)=4k_BT_H\sigma_Q\Gamma_0
-\simeq\SI{2.1e-26}{\ampere\squared/\hertz}.
-\label{eq:plateau}
+\label{eq:visible}
+T_e<\frac{\hbar c}{k_B}\sqrt{\frac{\kappa}{2\pi\nu}},
 \end{equation}
-Half the leading plateau occurs at $\omega\simeq 1.25643\,\omega_H$,
-the positive solution of $x/(e^x-1)=1/2$. The sampled spectrum below
-also includes a modified occupation and frequency-dependent transmission.
-Its low-frequency excess is approximately \SI{2.5e-26}{\ampere\squared/\hertz}.
+which is \SI{7}{\kelvin} for the first column of Table~\ref{tab:nozzle} at the viscosity for \SI{150}{\kelvin}. At \SI{7}{\kelvin} Eq.~\eqref{eq:lee} gives a mean free path of \SI{46}{\micro\meter}. The electrons are then ballistic and have no hydrodynamic sound.
 
-Anderson \emph{et al.}~\cite{AndersonBFP2014Graybody}, Eq.~(36), derive
-$\Gamma_0=4c_Rv/(c_R+v)^2$ in the infrared for a hydrodynamic,
-transversely frozen BEC with stationary constant flow and density and
-smooth sound speed approaching fixed asymptotes. Here $c_R$ is the
-exterior asymptotic sound speed. Profile independence holds within this
-model at $\omega\to0$; it establishes neither graphene transmission nor
-finite-frequency behavior. Adopting $c_R\approx c_s$ and $v/c_R=0.985$
-gives $\Gamma_0=0.99994$, an illustrative matching assumption.
-We also adopt the quadratic roll-off
-$\Gamma(\omega)\approx\Gamma_0[1-(\omega/\omega_{\max})^2]$, with
-$\omega_{\max}=\sqrt{\kappa c_s/l_{\rm ee}}\approx13.1\,\omega_H$.
-This ansatz suppresses transmission by $9.4\%$ at $4\omega_H$; the
-cited infrared result supplies no finite-band error bound.
+\emph{Limits of the calculation.} The numbers use leading order in the damping, a uniform electron temperature and a sound velocity that does not vary along the nozzle. Electrons at $k_d\ell_{ee}\approx0.7$ are at the edge of hydrodynamics, and the saturated law is an estimate. The number $a$ comes from one measured length. A gate close to the sheet makes the sound faster than $v_F/\sqrt2$, which lowers $T_f$ at a given $\kappa$ as $1/c$. We know of no earlier statement of Eqs.~\eqref{eq:main} and \eqref{eq:nogo}. The integral in Eq.~\eqref{eq:law} and its derivation are explained in Ref.~\cite{PaperIV} for a cold fluid. For the integral itself, the cold limit, the bounds \eqref{eq:bounds} and the value for viscous damping are proved in Lean~4 with Mathlib. The derivation of Eq.~\eqref{eq:law} from the wave equation and the estimates for electrons are not formalized.
 
-%% ══════════════════════════════════════════════════════════════════
-\section{Detection and the falsifiable window}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig104_graphene_noise_spectrum.png}
-\caption{Adopted corrected noise model at the bilayer-nozzle inputs:
-occupation $\beta^2/(1-\delta_K)+n_{\rm noise}$, where $\beta^2$
-is the effective-temperature Planck factor, $\delta_K$ the adopted
-Keldysh correction and $n_{\rm noise}$ its added floor, with
-frequency-dependent greybody transmission. Its low-frequency excess is approximately
-\SI{2.5e-26}{\ampere\squared/\hertz}; it is not exactly the leading
-Planck model of Eq.~\eqref{eq:noise_psd}. The assumed Johnson--Nyquist
-background is $4k_BT_{\rm e}\sigma_Q=\SI{1.3e-24}{\ampere\squared/\hertz}$
-at $T_{\rm e}=\SI{150}{\kelvin}$. Shading marks a computed SNR heuristic,
-not Eq.~\eqref{eq:falsifiable_window}; extracting a signal requires
-transmission, detector-transfer and background calibration.}
-\label{fig:noise}
-\end{figure}
-
-The corrected illustration has a peak modeled ratio
-$S_{\rm Hawking}/S_{\rm thermal}=1.92\times10^{-2}$.
-Integrating its squared per-bin ratio across
-\SIrange{0.5}{507}{\giga\hertz} gives an ideal statistics-model time of
-\SI{3.3e-8}{\second}, or \SI{1.6e-6}{\second} in the single best bin.
-These estimates exclude gain drift, background uncertainty and correlated
-noise; they establish no achieved sensitivity. Resolving this small
-excess requires independent noise and transfer characterization.
-
-We propose the working band
-\begin{equation}
-\boxed{\;\omega/\omega_H \in [0.5, 4]\;}
-\label{eq:falsifiable_window}
-\end{equation}
-conditionally on measured transmission, dispersion, channel structure and
-readout. The low-frequency plateau alone supplies amplitude information;
-at the upper edge the adopted roll-off already suppresses $\Gamma$ by
-$9.4\%$. The adopted dispersive shift is small at the chosen inputs and
-the lowest transverse channel is closed at the assumed $W$; these facts
-do not establish a clean, error-controlled detection band.
-
-An unknown $\Gamma(\omega)$, detector transfer or residual background can
-alter both shape and normalization. One uncalibrated spectrum therefore
-cannot independently identify $T_H$ and $\sigma_Q$; even the leading
-plateau determines a product involving $\Gamma_0$ and gain.
-With those responses calibrated and operating-point conductivity measured,
-a fitted temperature can test Eq.~\eqref{eq:T_H} at a measured velocity
-gradient, and normalization can test the adopted noise response.
-Disagreement in $T_H$ alone while $\kappa$ is unmeasured is inconclusive.
-Required device measurements include the sonic-point gradient, using a
-profile technique such as Ref.~\cite{Geurs2025}'s; $\sigma_Q$ and $\eta/s$
-at operating density; throat width and electron-electron length at bias;
-and independent transmission, electrical-transfer and noise calibration.
-
-Comparison across platforms requires a common normalization, which this
-literature does not use uniformly. Falque \emph{et al.}~\cite{Falque2025}
-report an exciton-polariton horizon of measured steepness $\kappa = 0.07$
-to \SI{0.11}{\per\pico\second} and quote a Hawking temperature of
-\SI{3}{\kelvin}. That number is not $\hbar\kappa/2\pi k_B$: their Eq.~(9)
-writes the flux as $[e^{\omega/2\pi\kappa}-1]^{-1}$, an exponent smaller
-than the standard $2\pi\omega/\kappa$ by $(2\pi)^2$, and it is that
-exponent, not its label, which reproduces their quoted fluxes
-($I^{\rm HR} = 3$ and $5$ at \SI{20}{\giga\hertz} detuning follow from
-their two $\kappa$ to within rounding). The apparent temperature
-agreement therefore comes from the different exponent convention.
-We use only the smooth-horizon scale for the comparison with
-Eq.~\eqref{eq:T_H_dean}. Ref.~\cite{Falque2025} describes the
-steep-horizon spectrum as dominated by nonlinear frequency dispersion
-and nonthermal [\citenum{Falque2025}, p.~6].
-
-An independent cross-check of the same critical scaling runs through the
-Kibble--Zurek--Unruh correspondence, developed with its scope caveat in the
-companion paper~\cite{Roehm2026GrapheneDeep}.
-
-%% ══════════════════════════════════════════════════════════════════
-\section{Conclusion}
-
-The bilayer-graphene nozzle offers a prospective test of an adopted
-Hawking-noise model. The assumed gradient
-$\kappa=\SI{2e12}{\per\second}$ gives $T_H=\SI{2.43}{\kelvin}$.
-The corrected numerical illustration has a low-frequency excess near
-\SI{2.5e-26}{\ampere\squared/\hertz}; its extraction requires calibrated
-transmission, electrical response and background. For the adopted
-quadratic law and transport inputs, dispersive and dissipative shifts
-are comparable, opposite and small. Their ratio and net sign remain
-conditional on the law and electron-electron length; a device-specific
-dispersive calculation is required.
-
-The unmeasured sonic-point gradient sets the frequency scale and accounts
-for the factor-five difference from Ref.~\cite{Geurs2025}'s temperature
-estimate. Transport, geometry and readout remain additional experimental
-gates. The machine-checked chain
-(\texttt{DiracFluidMetric},
-\texttt{DiracFluidWKB}, \texttt{GrapheneHawking}, \texttt{GrapheneNoiseFormula},
-\texttt{GrapheneSingleModeNoise},
-\texttt{QuasiOneDReduction}; \texttt{lake build} clean, v\leantoolchain,
-Mathlib \texttt{\mathlibrev}) verifies the algebra quoted above.
-The physical inputs require measurement.
+\emph{Conclusion.} The electrons that carry the sound also heat it. In every regime where they form a fluid at the horizon, their noise is larger than the Hawking temperature. A steeper nozzle does not help enough, because $T_f/T_H$ falls only as $T_H^{-1/2}$ and the fluid description fails before the ratio reaches 1. Electron fluids can show how a horizon filters noise. For the Hawking temperature itself, cold condensates remain the better system.
 
 \begin{acknowledgments}
-Six of the seven graphene Dirac-fluid modules are named where their results
-are used; the seventh, \texttt{DiracFluidSK.lean}, carries the second-order
-kernel behind Eq.~\eqref{eq:noise_psd}.
+Numerical work used Python with NumPy, SciPy and Plotly. We thank the developers of Lean 4 and Mathlib.
 \end{acknowledgments}
 
 \begin{thebibliography}{99}
-\bibitem{Roehm2026GrapheneDeep}
-J.~Roehm, \emph{Formally Verified Analog Hawking Radiation Across Three
-Platforms} (companion paper), in preparation.
 
-\bibitem{Unruh1981}
-W.~G.~Unruh, Phys.\ Rev.\ Lett.\ \textbf{46}, 1351 (1981).
+\bibitem{Unruh1981} W.~G.~Unruh, Phys.\ Rev.\ Lett.\ \textbf{46}, 1351 (1981).
 
-\bibitem{Visser1998}
-M.~Visser, Class.\ Quant.\ Grav.\ \textbf{15}, 1767 (1998).
+\bibitem{Visser1998} M.~Visser, Class.\ Quant.\ Grav.\ \textbf{15}, 1767 (1998).
 
-\bibitem{Steinhauer2016}
-J.~Steinhauer, Nat.\ Phys.\ \textbf{12}, 959 (2016).
+\bibitem{Steinhauer2016} J.~Steinhauer, Nat.\ Phys.\ \textbf{12}, 959 (2016).
 
-\bibitem{deNova2019}
-J.~R.~M.~de~Nova \emph{et al.}, Nature \textbf{569}, 688 (2019).
+\bibitem{deNova2019} J.~R.~M.~de~Nova \emph{et al.}, Nature \textbf{569}, 688 (2019).
 
-\bibitem{Falque2025}
-K.~Falque \emph{et al.}, ``Polariton fluids as quantum field theory
-simulators on tailored curved spacetimes,'' Phys.\ Rev.\ Lett.\
-\textbf{135}, 023401 (2025) [arXiv:2311.01392].
+\bibitem{Geurs2025} J.~Geurs \emph{et al.}, ``Supersonic flow and hydraulic jump in an electronic de Laval nozzle,'' arXiv:2509.16321 (2025).
 
-\bibitem{CGL2017a}
-M.~Crossley, P.~Glorioso, and H.~Liu, JHEP \textbf{09}, 095 (2017)
-[arXiv:1511.03646].
+\bibitem{Moors2026} K.~Moors, O.~Kashuba, and T.~L.~Schmidt, Phys.\ Rev.\ B \textbf{114}, 055419 (2026), arXiv:1905.01247.
 
-\bibitem{CGL2017b}
-P.~Glorioso, M.~Crossley, and H.~Liu, JHEP \textbf{09}, 096 (2017)
-[arXiv:1701.07817].
+\bibitem{Adamek2013} J.~Adamek, X.~Busch, and R.~Parentani, Phys.\ Rev.\ D \textbf{87}, 124039 (2013), arXiv:1301.3011.
 
-\bibitem{Geurs2025}
-J.~Geurs \emph{et al.}, ``Supersonic flow and hydraulic jump in an
-electronic de Laval nozzle,'' arXiv:2509.16321v2 (2025).
+\bibitem{RobertsonParentani2015} S.~Robertson and R.~Parentani, Phys.\ Rev.\ D \textbf{92}, 044043 (2015), arXiv:1506.02287.
 
-\bibitem{Majumdar2025}
-A.~Majumdar \emph{et al.}, ``Universality in quantum critical flow of
-charge and heat in ultra-clean graphene,'' Nature Physics \textbf{21},
-1374 (2025), arXiv:2501.03193.
+\bibitem{Majumdar2025} A.~Majumdar \emph{et al.}, ``Universality in quantum critical flow of charge and heat in ultra-clean graphene,'' Nature Physics \textbf{21}, 1374 (2025), arXiv:2501.03193.
 
-\bibitem{KSS2005}
-P.~K.~Kovtun, D.~T.~Son, and A.~O.~Starinets, Phys.\ Rev.\ Lett.\
-\textbf{94}, 111601 (2005).
+\bibitem{KSS2005} P.~K.~Kovtun, D.~T.~Son, and A.~O.~Starinets, Phys.\ Rev.\ Lett.\ \textbf{94}, 111601 (2005).
 
-\bibitem{Bilic1999}
-N.~Bili\'c, Class.\ Quant.\ Grav.\ \textbf{16}, 3953 (1999).
+\bibitem{PaperIV} J.~Roehm, ``Noise and absorption in the spectrum of a damped sonic horizon'' (2026), companion paper.
 
-\bibitem{Romatschke2010}
-P.~Romatschke, Int.\ J.\ Mod.\ Phys.\ E \textbf{19}, 1 (2010).
-
-\bibitem{CallenWelton1951}
-H.~B.~Callen and T.~A.~Welton, Phys.\ Rev.\ \textbf{83}, 34 (1951).
-
-\bibitem{AndersonBFP2014Graybody}
-P.~R.~Anderson, R.~Balbinot, A.~Fabbri, and R.~Parentani,
-``Gray-body factor and infrared divergences in 1D BEC acoustic black holes,''
-Phys.\ Rev.\ D \textbf{90}, 104044 (2014), arXiv:1404.3224v3.
-
-\bibitem{Blanter2000}
-Ya.~M.~Blanter and M.~B\"uttiker, Phys.\ Rep.\ \textbf{336}, 1 (2000).
-
-\bibitem{AnantramDatta1996}
-M.~P.~Anantram and S.~Datta, Phys.\ Rev.\ B \textbf{53}, 16390 (1996).
 \end{thebibliography}
 
 \end{document}

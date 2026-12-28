@@ -122,7 +122,8 @@ def outgoing_wave(
     quanta = negative
     if t_env:
         hot = nu != 0
-        quanta += float((weight[hot] / np.expm1(abs(nu[hot]) / t_env)).sum())
+        ratio = abs(nu[hot]) / t_env
+        quanta += float((weight[hot] * np.exp(-ratio) / -np.expm1(-ratio)).sum())
     return OutgoingWave(positive - negative, quanta, float(abs(adjoint[3 * count - 1] / vec_r[0, back]) ** 2))
 
 

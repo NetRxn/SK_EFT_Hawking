@@ -277,7 +277,7 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Adamek2013.pdf',
         'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex',
-                    'papers/paper4_wkb_connection/paper_draft.tex'],
+                    'papers/paper4_wkb_connection/paper_draft.tex', 'papers/E2/paper_draft.tex'],
         'provides': ['Damped field with a Gaussian environment in de Sitter space and near a black hole horizon.'],
         'notes': 'Published record from INSPIRE. The stored file is the arXiv version.',
     },
@@ -528,8 +528,7 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5w/primary-sources/Falque2025.pdf',
         'used_in': ['src/core/constants.py',
-                    'papers/D1/paper_draft.tex', 'papers/E1/paper_draft.tex',
-                    'papers/E2/paper_draft.tex', 'papers/paper12_polariton/paper_draft.tex',
+                    'papers/D1/paper_draft.tex', 'papers/E1/paper_draft.tex', 'papers/paper12_polariton/paper_draft.tex',
                     'papers/paper16_graphene_sk_eft/paper_draft.tex'],
         'provides': [
             'POLARITON_MASS',
@@ -1510,7 +1509,6 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5x/primary-sources/CGL2017b.pdf',
         'used_in': ['papers/paper17_dark_sector/paper_draft.tex',
-                    'papers/E2/paper_draft.tex',
                     'papers/L3/paper_draft.tex',
                     'papers/I1/paper_draft.tex',
                     'papers/paper16_graphene_sk_eft/paper_draft.tex'],
@@ -2093,7 +2091,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/E2/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'Splash/deep companion self-citation, added 2026-08-09 when '
                  'E2 was trimmed under the PRL ceiling and its nu-derivation, '
@@ -6695,6 +6693,24 @@ CITATION_REGISTRY = {
                  'identifier. Title/authors are verified against the cached primary source '
                  'by validate.py --check bibitem_title_primary_source.',
     },
+    'Moors2026': {
+        'authors': 'Moors, K., Kashuba, O., Schmidt, T. L.',
+        'title': 'Voltage characteristics of hydrodynamic Dirac electron nozzles with supersonic flow',
+        'journal': 'Physical Review B',
+        'volume': 114,
+        'page': '055419',
+        'year': 2026,
+        'doi': '10.1103/dzgw-5yx3',
+        'arxiv': '1905.01247',
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-5w/primary-sources/Moors2026.pdf',
+        'used_in': ['papers/E2/paper_draft.tex'],
+        'provides': ['Hawking temperature of about 1 K for a nozzle in monolayer graphene, two orders of magnitude '
+                     'below the temperature of the hydrodynamic electrons.'],
+        'notes': 'Journal reference and DOI from INSPIRE. The stored file is arXiv version 4.',
+    },
+
 
     # DEPRECATED ALIAS — `GioiaTh2026` historically used by paper7 + paper8 with
     # wrong first-author initial ('D.~Gioia'); content-equivalent to
@@ -7459,6 +7475,23 @@ CITATION_REGISTRY = {
         'provides': ['Temperature of a damped horizon in a gas that moves with the condensate.'],
         'notes': 'Companion paper: papers/paper1_first_order.',
     },
+    'PaperIV': {
+        'authors': 'Roehm, J.',
+        'title': 'Noise and absorption in the spectrum of a damped sonic horizon',
+        'journal': None,
+        'volume': None,
+        'page': None,
+        'year': 2026,
+        'doi': None,
+        'arxiv': None,
+        'doi_verified': False,
+        'inprep': True,
+        'primary_source_path': None,
+        'used_in': ['papers/E2/paper_draft.tex'],
+        'provides': ['Origin of the outgoing sound in the noise of the environment, for a cold fluid.'],
+        'notes': 'Companion paper: papers/paper4_wkb_connection.',
+    },
+
 
     'Phase6bRoadmap': {
         'authors': 'Unknown',
@@ -9226,15 +9259,15 @@ CITATION_REGISTRY = {
 
     'Roehm2026E2': {
         'authors': 'Roehm, J. G.',
-        'title': 'Graphene Dirac-fluid analog Hawking radiation: device-parameter audit (Bundle E2 letter)',
+        'title': 'Thermal noise hides the Hawking temperature of a sonic horizon in an electron fluid',
         'journal': 'in preparation',
         'volume': None, 'page': None, 'year': 2026, 'doi': None, 'arxiv': None,
         'doi_verified': True,
         'inprep': True,
         'primary_source_path': None,
         'used_in': ['papers/F/paper_draft.tex'],
-        'provides': ['Bundle E2 (graphene experimental letter) self-cite. Companion to D1 §6 graphene platform. Dean-Kim-Lucas target.'],
-        'notes': 'In-preparation Bundle E2 self-cite. Phase 7e roadmap target.',
+        'provides': ['Temperature of the sound that leaves a horizon in a hot, damped electron fluid.'],
+        'notes': 'In preparation: papers/E2.',
     },
 
     'Roehm2026F': {
@@ -9525,7 +9558,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-4/primary-sources/RobertsonParentani2015.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex', 'papers/D1/paper_draft.tex', 'papers/paper4_wkb_connection/paper_draft.tex'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex', 'papers/D1/paper_draft.tex', 'papers/paper4_wkb_connection/paper_draft.tex', 'papers/E2/paper_draft.tex'],
         'provides': ['Analytic dissipative-Hawking results; mode propagation through a high-momentum-dissipating horizon at the WKB level.'],
         'notes': 'Crossref-verified 2026-05-11 (D1 Stage-13 fix-pass): actual published title is `Hawking radiation in the presence of high-momentum DISSIPATION` (not `dispersion: analytical results from cubic dispersion`). arXiv:1506.02287, checked against the text of the paper.',
     },
@@ -14100,7 +14133,7 @@ CITATION_REGISTRY = {
         'arxiv': '1404.3224v3',
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/AndersonBFP2014Graybody.pdf',
-        'used_in': ['papers/E2/paper_draft.tex'],
+        'used_in': [],
         'provides': ['Infrared transmission probability for the specified stationary 1D BEC model (Eq. 36)'],
         'notes': 'Held arXiv:1404.3224v3 (8 January 2015), five actual PDF pages; distinct from PRD 87, 124018 (2013). v3 corrects published Eq. (21); the cited infrared result is Eq. (36), p. 3. Assumes hydrodynamic, transversely frozen elongated BEC with stationary constant flow velocity and density and smooth sound speed with fixed asymptotes (p. 2). c_R is the subsonic asymptotic sound speed. This source does not establish graphene transmission, finite-frequency quadratic roll-off, detector response or readout identifiability.',
     },

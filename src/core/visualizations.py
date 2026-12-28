@@ -566,6 +566,60 @@ def fig_damped_spectrum() -> go.Figure:
     return fig
 
 
+def fig_hot_horizon_sound() -> go.Figure:
+    """Temperature of the sound that leaves a horizon in a hot damped fluid.
+
+    Left: T_out/T_H against T_e/T_H for three values of gamma kappa/c^2. Lines are the leading-order law, markers the
+    solution of the wave equation at omega = 0.02 kappa. Right: the bilayer graphene nozzle with l_ee = 100 nm at
+    150 K and l_ee proportional to 1/T_e^2, for T_H = 0.5 K and 2.43 K. The lines are dashed where the waves that take
+    up the noise have k l_ee > 1.
+    """
+    from src.core.constants import HBAR, K_B
+    from src.graphene.horizon_noise import (
+        electron_liquid_viscosity, fermi_temperature, outgoing_sound_temperature, scattering_constant)
+    from src.wkb.damped_spectrum import outgoing_temperature, outgoing_wave
+
+    hawking, omega = 1 / (2 * np.pi), 0.02
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=("(a)", "(b)"))
+    colors = [COLORS["Steinhauer"], COLORS["Heidelberg"], COLORS["Trento"]]
+    ratio, marks = np.geomspace(0.3, 300, 40), np.geomspace(0.3, 300, 7)
+    for g, color, symbol in zip((0.0025, 0.0165, 0.08), colors, ("circle", "square", "diamond")):
+        law = [outgoing_temperature(r * hawking, lambda k: g * k**2) / hawking for r in ratio]
+        quanta = [outgoing_wave(omega, g, t_env=r * hawking, detector=0.1).quanta for r in marks]
+        fig.add_trace(go.Scatter(x=ratio, y=law, mode="lines", name=f"{g:g}", line=dict(color=color, width=2.5)),
+                      row=1, col=1)
+        fig.add_trace(go.Scatter(x=marks, y=[omega / np.log1p(1 / n) / hawking for n in quanta], mode="markers",
+                                 showlegend=False, marker=dict(color=color, size=8, symbol=symbol)), row=1, col=1)
+    speed = 4.4e5
+    fermi = fermi_temperature(1e16, speed)
+    a = scattering_constant(100e-9, 150.0, fermi, speed)
+    electrons = np.linspace(60, 300, 121)
+    for t_hawking, color, height in ((2.43, colors[2], 27.5), (0.5, colors[1], 12.8)):
+        gradient = 2 * np.pi * K_B * t_hawking / HBAR
+        l_ee = a * HBAR * np.sqrt(2) * speed * fermi / (K_B * electrons**2)
+        nu = electron_liquid_viscosity(speed, l_ee)
+        sound = np.array([outgoing_sound_temperature(t, v, gradient, speed) for t, v in zip(electrons, nu)])
+        fluid = np.sqrt(2 * gradient / nu) * l_ee < 1
+        for part, dash in ((fluid, "solid"), (~fluid, "dash")):
+            fig.add_trace(go.Scatter(x=electrons[part], y=sound[part], mode="lines", showlegend=False,
+                                     line=dict(color=color, width=2.5, dash=dash)), row=1, col=2)
+        fig.add_annotation(x=180, y=height, text=f"T<sub>H</sub> = {t_hawking:g} K", showarrow=False,
+                           font=dict(size=13, color=color), row=1, col=2)
+    axis = {k: v for k, v in LAYOUT_TEMPLATE["xaxis"].items() if not k.startswith("zero")}
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
+    fig.update_xaxes(title_text="T<sub>e</sub> / T<sub>H</sub>", type="log", dtick=1, exponentformat="power",
+                     row=1, col=1)
+    fig.update_yaxes(title_text="T<sub>out</sub> / T<sub>H</sub>", type="log", dtick=1, exponentformat="power",
+                     range=[-0.15, 2], row=1, col=1)
+    fig.update_xaxes(title_text="electron temperature (K)", range=[60, 300], row=1, col=2)
+    fig.update_yaxes(title_text="T<sub>out</sub> (K)", range=[0, 32], row=1, col=2)
+    fig.update_layout(font=FONT, plot_bgcolor="white", paper_bgcolor="white", height=380, width=900,
+                      margin=dict(l=70, r=20, t=35, b=60),
+                      legend=dict(title="\u03b3\u03ba/c\u00b2", x=0.02, y=0.98, bgcolor="white", font=dict(size=12)))
+    return fig
+
+
 # ============================================================
 # Figure 5: Effective Temperature Decomposition
 # ============================================================
