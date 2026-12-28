@@ -5575,6 +5575,8 @@ import SKEFTHawking.BrownPumpGate
 -- The same gate exponent for a pump carried around a torus-bundle seam: an odd number of eighths
 -- exactly when the dual order-two class has self-linking 1/2.
 import SKEFTHawking.TorusBundlePump
+-- The gapped path that carries the p+ip layer across any such seam, for -4 < mu < 0.
+import SKEFTHawking.TorusBundleLayerPath
 -- Phase 5q.H — the blueprint's [G2]/[Q1] MEMBRANE INDEX `D·F + O(D) + d(C)`, constructed from
 -- geometric data rather than declared as a field: the ambient Freedman-Kirby membrane, its three
 -- summands as computed quantities, and the pin-minus class extracted from the index.
