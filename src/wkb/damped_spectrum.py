@@ -148,3 +148,31 @@ def absorption_exponent(gamma: float, xi: float, flow: Callable[[np.ndarray], np
         raise ValueError("the wave comes from the supersonic side, so start < 0")
     x = np.linspace(start, 0, points)
     return float(8 * gamma / xi**2 * np.trapezoid(abs(flow(x)), x))
+
+
+def outgoing_temperature(t_env: float, damping: Callable[[np.ndarray], np.ndarray], *,
+                         k_max: float = 1e8, points: int = 200001) -> float:
+    """Temperature of the outgoing sound at zero frequency, to leading order in the damping.
+
+    Units ``c = kappa = hbar = k_B = 1``. ``damping(k)`` is the amplitude rate in the moving fluid, which has the
+    temperature ``t_env``. A wave on its way out has ``dk/dt = -k``. The quanta that enter at ``k`` have the weight
+    ``A'(k) exp(-A(k))`` with ``A(k) = 2 int_0^k damping(q)/q dq``, and
+
+        T_out = T_H int_0^infinity A' exp(-A) coth(k / (2 t_env)) dk,    T_H = 1 / (2 pi).
+
+    The damping has to fall faster than ``k`` at small ``k``. The full solution differs by a relative amount of the
+    order of ``damping(1)``. The hot limit for ``damping = g k^2`` is ``t_env sqrt(g / pi)`` (Adamek, Busch and
+    Parentani, arXiv:1301.3011, Eqs. 40a and 57a).
+    """
+    if t_env < 0:
+        raise ValueError("t_env must be non-negative")
+    log_k = np.linspace(np.log(1e-8), np.log(k_max), points)
+    k, spacing = np.exp(log_k), log_k[1] - log_k[0]
+    rate = 2 * np.asarray(damping(k), float)
+    depth = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2)]) * spacing
+    if depth[-1] < 20:
+        raise ValueError("the incoming wave is not absorbed below k_max")
+    weight = rate * np.exp(-depth)
+    if t_env == 0:
+        return float(np.trapezoid(weight, dx=spacing)) / (2 * np.pi)
+    return float(np.trapezoid(weight / np.tanh(k / (2 * t_env)), dx=spacing)) / (2 * np.pi)

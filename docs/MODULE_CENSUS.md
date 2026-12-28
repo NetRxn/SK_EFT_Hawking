@@ -117,6 +117,7 @@ Nothing else belongs here.
 | `src/gauge_erasure/erasure_theorem.py` | Non-Abelian Gauge Erasure Theorem: algebraic argument and analysis. In the Standard Model only U(1)_EM survives gauge erasure, so the superfluid phase carries electromagnetic Goldstone modes and nothing else. |
 | `src/graphene/bilayer_eos.py` | Bilayer graphene equation of state and conformal symmetry breaking. |
 | `src/graphene/hawking_predictions.py` | Hawking temperature predictions for graphene Dirac fluid platforms. |
+| `src/graphene/horizon_noise.py` | Sound that leaves a sonic horizon in a hot electron fluid, with viscosity and loss of momentum to the lattice. |
 | `src/graphene/platform_comparison.py` | Unified multi-platform comparison: BEC, polariton, and graphene. |
 | `src/graphene/transport_counting.py` | Transport coefficient classification for 2+1D relativistic charged Dirac fluid. |
 | `src/graphene/wkb_spectrum.py` | Hawking noise spectrum for graphene Dirac fluid platforms. |

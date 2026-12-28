@@ -1,0 +1,80 @@
+"""Temperature of the sound from a horizon in a hot damped fluid, and the conditions for the graphene nozzle."""
+import math
+
+import numpy as np
+import pytest
+
+from src.core.constants import HBAR, K_B
+from src.graphene.horizon_noise import (
+    electron_liquid_viscosity, fermi_liquid_sound_temperature, fermi_temperature, highest_electron_temperature,
+    outgoing_sound_temperature, scattering_constant, sound_decay)
+from src.wkb.damped_spectrum import outgoing_temperature, outgoing_wave
+
+T_H = 1 / (2 * math.pi)
+C, KAPPA = 4.4e5, 2.0e12
+
+
+@pytest.mark.parametrize("damping", [lambda k: 0.01 * k**2, lambda k: 0.2 * k**1.5, lambda k: 0.03 * k**4])
+def test_cold_fluid_gives_the_hawking_temperature_for_every_damping_law(damping):
+    assert outgoing_temperature(0.0, damping) == pytest.approx(T_H, rel=1e-6)
+
+
+@pytest.mark.parametrize("power", [1.5, 2.0, 3.0])
+def test_hot_limit_for_a_power_law(power):
+    g, hot = 0.01, 1e6
+    expected = hot / math.pi * (2 * g / power) ** (1 / power) * math.gamma(1 - 1 / power)
+    assert outgoing_temperature(hot, lambda k: g * k**power) == pytest.approx(expected, rel=1e-3)
+
+
+@pytest.mark.parametrize("t_env", [0.1, 1.0, 5.0, 50.0])
+def test_bounds(t_env):
+    g = 0.02
+    fluid = t_env * math.sqrt(g / math.pi)
+    assert max(T_H, fluid) < outgoing_temperature(t_env, lambda k: g * k**2) < T_H + fluid
+
+
+@pytest.mark.parametrize("t_env", [10 * T_H, 60 * T_H])
+def test_agrees_with_the_wave_equation(t_env):
+    g, omega = 0.0025, 0.02
+    quanta = outgoing_wave(omega, g, t_env=t_env, detector=0.1).quanta
+    solved = omega / math.log1p(1 / quanta)
+    assert solved == pytest.approx(outgoing_temperature(t_env, lambda k: g * k**2), rel=0.01)
+
+
+def test_rejects_a_wave_that_is_not_absorbed():
+    with pytest.raises(ValueError):
+        outgoing_temperature(1.0, lambda k: 0.01 * k**2 / (1 + k**2) ** 1.5)
+
+
+def test_graphene_nozzle_at_150_kelvin():
+    hawking = HBAR * KAPPA / (2 * math.pi * K_B)
+    nu = electron_liquid_viscosity(C, 100e-9)
+    assert nu == pytest.approx(1.56e-2, rel=0.01)
+    assert hawking == pytest.approx(2.43, rel=0.01)
+    assert outgoing_sound_temperature(150.0, nu, KAPPA, C) == pytest.approx(24.1, rel=0.01)
+    assert outgoing_sound_temperature(150.0, 6.3e-3, KAPPA, C) == pytest.approx(15.4, rel=0.01)
+    assert outgoing_sound_temperature(150.0, 6.3e-3, KAPPA, C, l_ee=100e-9) == pytest.approx(10.0, rel=0.02)
+    limit = highest_electron_temperature(nu, KAPPA, C)
+    assert limit == pytest.approx(15.2, rel=0.01)
+    assert hawking < outgoing_sound_temperature(limit, nu, KAPPA, C) < 2 * hawking
+
+
+def test_cooling_a_fermi_liquid_does_not_reveal_the_hawking_temperature():
+    hawking, t_fermi = HBAR * KAPPA / (2 * math.pi * K_B), fermi_temperature(1e16, C)
+    a = scattering_constant(100e-9, 150.0, t_fermi, C)
+    assert t_fermi == pytest.approx(421, rel=0.01) and a == pytest.approx(1.12, rel=0.01)
+    expected = fermi_liquid_sound_temperature(hawking, t_fermi, a)
+    for t_electron in (75.0, 150.0, 300.0):
+        l_ee = a * HBAR * math.sqrt(2) * C * t_fermi / (K_B * t_electron**2)
+        value = outgoing_sound_temperature(t_electron, electron_liquid_viscosity(C, l_ee), KAPPA, C)
+        assert value == pytest.approx(expected, rel=0.01) and value > 9 * hawking
+
+
+def test_friction_at_high_bias_stops_the_sound():
+    for friction in (2.2e12, 7.7e12):
+        for frequency in (1.6e11, 1.27e12):
+            for mach in (0.0, 0.3, 0.5):
+                decay, wavelength = sound_decay(frequency, friction, C, mach)
+                assert decay < 0.28 * wavelength
+    decay, wavelength = sound_decay(1e13, 1e10, C)
+    assert decay == pytest.approx(2 * C / 1e10, rel=1e-3) and wavelength == pytest.approx(2 * math.pi * C / 1e13, rel=1e-3)
