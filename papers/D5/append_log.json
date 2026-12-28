@@ -213,6 +213,21 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-bookkeeping-2026-12-27T08:18:18Z",
       "notes": "Dark-energy, equivalence-principle and merger sections rewritten (issues 403 and 419)."
+    },
+    {
+      "date": "2026-12-28T06:36:15Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "Z16AnomalyComputation"
+      ],
+      "deregistration_rationale": "The hidden-sector section takes the index of the Standard Model generations from MixedChargeAnomalyIndex.smGeneration_index and cites no theorem of this module.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-28T06:36:15Z",
+      "notes": "The hidden-sector section takes the index of the Standard Model generations from MixedChargeAnomalyIndex.smGeneration_index and cites no theorem of this module."
     }
   ]
 }
