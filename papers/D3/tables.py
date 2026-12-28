@@ -162,6 +162,12 @@ SCALARS = {
             / adw_critical_coupling(_LAMBDA_UV, _N_TWO), 6),
     },
 
+    'wen_adw_ratio': {
+        'description': 'D3 §2: G_Wen / G_c at alpha = 1/5 and N = 4 two-component '
+                       'fermions, with the formal coefficient kappa = 1/(4 pi).',
+        'value': lambda: _fmt_sci(
+            0.2 ** 2 / (4.0 * math.pi) / adw_critical_coupling(1.0, 4), 1),
+    },
     'm_c_over_planck_mass': {
         'description': 'D3 §6: the critical mass M_c = N Lambda_UV / '
                        '(12 pi alpha_ADW), N = 2 N_f, in units of the Planck mass '
