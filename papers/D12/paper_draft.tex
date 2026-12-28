@@ -76,12 +76,13 @@ Irwin and Hilton~\cite{IrwinHilton2005}. The other part concerns the qubit. If t
 before the detector records anything, the record is that of the ground state, and no detector can
 repair it.
 
-Both effects occur in experiments. A superconducting qubit has been read out in a single shot with a bolometer,
+Relaxation and detector noise both occur in experiments. A superconducting qubit has been read out in a single shot with a bolometer,
 which absorbed the tone reflected from the readout resonator. The fidelity of $0.618$ was limited mainly by
-relaxation of the qubit during the $13.9\,\mu$s of the readout~\cite{Gunyho2024}. For the scheme in which the
+relaxation of the qubit during the $13.9\,\mu$s of the readout~\cite{Gunyho2024}. That is decay during the recording,
+which the theorems below do not cover. For the scheme in which the
 absorber takes up the photon of the qubit itself, simulations of a nanocalorimeter predict a signal-to-noise ratio of about
-$10$ for a photon of $20$\,GHz~\cite{KarimiPekola2020}. At optical energies, the spin of a single erbium ion has been read out through
-photons near $1.54\,\mu$m, or $0.8$\,eV, that the ion emits into a cavity~\cite{Raha2020}.
+$10$ for a photon of $20$\,GHz, limited by the thermal fluctuations of the absorber alone~\cite{KarimiPekola2020}. At optical energies, the spin of a single erbium ion has been read out by
+repeated laser excitation, through the photons near $1.54\,\mu$m, or $0.8$\,eV, that the ion emits into a cavity~\cite{Raha2020}.
 
 This paper combines the two parts and checks the result in \Lean{}~\cite{Lean4} with the library
 Mathlib~\cite{Mathlib}. The main result is
@@ -247,7 +248,7 @@ $1-e_0-e_1$ of $99.2\,\%$, that is, an average error of
 $\input{tables/walter_average_error.tex}\unskip\times10^{-3}$. Setting $t$ to the integration time would give
 $\tfrac12(1-e^{-t/T_1})=\input{tables/walter_relaxation_floor.tex}\unskip\times10^{-3}$, above the measured
 value. The authors describe their transition errors as increasing in proportion to $1-e^{-t/T_1}$. At $56$\,ns
-their error budget uses the factor one: they attribute $76\,\%$ of an excited-state error of $0.96\,\%$ to relaxation, which is
+their error budget uses the factor one: they attribute $76\,\%$ of an excited-state transition error of $0.96\,\%$ to relaxation, which is
 $1-e^{-t/T_1}$. The value at $88$\,ns was measured with a higher gain and a smaller bandwidth of the amplifier. There
 the sum of both errors is below $1-e^{-t/T_1}$, so the factor must be less than one.
 
@@ -465,7 +466,8 @@ S(f)\;\ge\;A+4\kB TR\,|\hat p_J(f)|^2+4\kB T_LR_L\,|\hat p_L(f)|^2
 \end{equation}
 for all $f>0$, then the variance is at least $\sigma_{E,L}^2$ (\thm{InputReferred.energy\_resolution\_floor}). Here the only
 noise spectra put in by hand are the Johnson voltages and the link noise. For a resistance $R_L\ge0$ in series, such powers exist at every
-positive frequency when $R$ and $C$ are positive and $V$ and $dR/dT$ are not zero (\thm{exists\_inputReferred}). The bias point
+positive frequency when $R$ and $C$ are positive and $V$ and $dR/dT$ are not zero (\thm{exists\_inputReferred}). The theorem also assumes $\mathcal L\ne-1$. With equality in
+Eq.~\eqref{eq:fromcircuit} the density is $A+S_J+S_L$ (\thm{InputReferred.density\_eq}), so the limit is attained as before. The bias point
 need not be stable for this: the determinant of the equations has the imaginary part $\omega C(R+R_L)>0$.
 
 \paragraph{The thermal-link factor.} The theorems take $\gamma$ as a parameter. For carriers whose mean free path is long
@@ -602,14 +604,15 @@ lies inside the linear range but not in the limit of small signals. For
 orientation, Irwin and Hilton report that small-signal resolutions can be within about $20\,\%$ of measured values
 even near saturation~\cite{IrwinHilton2005}.
 
-\paragraph{Which qubits.} The example fits a qubit that emits an optical photon, such as the erbium ion
-of~\cite{Raha2020}, whose photons have the energy used here. That experiment counted photons and did not measure their energy. These
+\paragraph{Which qubits.} The example fits a hypothetical qubit whose excited state emits one optical photon and whose ground
+state emits none. The erbium ion of~\cite{Raha2020} emits at this energy, but both of its spin states do so, on different transitions, and the
+spin is inferred from counts under repeated excitation. These
 sensors could not detect the photon of a superconducting qubit. For a transition at $5$\,GHz the energy is
 $\input{tables/microwave_quantum_uev.tex}\unskip\,\mu$eV, and the floor for sensor MC is
 $Q(E/2\sigma_E)=\input{tables/microwave_error.tex}\unskip$, almost the error of a guess. A microwave calorimeter needs a
 resolution of a few micro-electronvolts. For a graphene bolometer, an energy resolution of one photon at $30$\,GHz
 has been inferred from the noise-equivalent power~\cite{Kokkoniemi2020}. These devices do not measure the resistance of a voltage-biased sensor, so
-the decay identity applies to them and Eq.~\eqref{eq:resolution} does not.
+Eq.~\eqref{eq:resolution} does not apply to them. The decay identity does, for decay before the signal.
 
 \section{A floor for photon counting}
 \label{sec:counting}
@@ -629,7 +632,7 @@ values are excluded by Eq.~\eqref{eq:lecam}.}
 \end{figure}
 
 The identity of Section~\ref{sec:decay} applies to any detector. At optical energies the usual alternative to a calorimeter is a
-counter, as in~\cite{Raha2020}. We record the floor for it.
+counter. We record the floor for it.
 Let the count be Poisson with mean $N_b$ for the ground state and $N_a$ for the excited state. A \emph{count
 rule} assigns to each count a probability of reporting ``excited''. Every count rule satisfies
 \begin{equation}
@@ -685,7 +688,7 @@ the statements. For the main theorem these definitions are few: \thm{avgAssignme
 
 The modules of Table~\ref{tab:modules} have $\input{tables/module_lines.tex}\unskip$ lines in total. The frequency-domain chain behind
 Eq.~\eqref{eq:compositeload}, that is, the first two modules and those with the circuit equations, has
-$\input{tables/chain_lines.tex}\unskip$.
+$\input{tables/chain_lines.tex}\unskip$, on top of the others.
 
 Several parts do not mention a calorimeter and can be used elsewhere. The first is the matched-filter inequality for complex
 spectra and any positive noise density, with its case of equality (\thm{colored\_signal\_sq\_le},
@@ -693,8 +696,8 @@ spectra and any positive noise density, with its case of equality (\thm{colored\
 is the Gaussian tail integral with its bounds and its relation to Mathlib's Gaussian measure.
 
 Some steps took more care than on paper. The matched-filter inequality is one line if the integrals converge. The formal theorem does not
-assume that the signal integral does. If it diverges, its value is zero by convention and the inequality is trivial, so the proof treats
-this case separately. In the resolution limit the condition that the filter is unbiased excludes it.
+assume that filter and pulse are measurable. If the integrand of the signal is not integrable for this reason, its integral is zero by convention and the
+inequality is trivial, so the proof treats this case separately. In the resolution limit the condition that the filter is unbiased excludes it.
 The derivation from the circuit equations needs solutions to exist. A hypothesis that no pair of amplitudes satisfies would make the theorem
 vacuous. The theorem \thm{exists\_inputReferred} excludes this, and it shows that no condition of stability is needed.
 
