@@ -418,7 +418,8 @@ and Vergeles 2025 set up the framework but stop short of computing
 the one-loop ⟨h_μν h_ρσ⟩ two-point function in the broken phase to
 extract the prefactor.
 
-The literature *does* support three structural properties:
+Three structural properties are proposed for it. The first holds in the mass-gap
+model and the other two fail there (`GappedPhaseCoefficient`):
 
 1. **Vergeles positivity** (PRD 112, 054509 (2025)): Osterwalder-Schrader
    reflection-positivity ⇒ α_ADW > 0 strictly inside the broken phase.
@@ -449,9 +450,12 @@ abbrev AlphaADWFunction := ℝ → ℝ
 def H_VergelesPositivity (α : AlphaADWFunction) : Prop :=
   ∀ x : ℝ, 1 < x → 0 < α x
 
-/-- **Critical-limit collapse hypothesis.** From Vladimirov-Diakonov 2012
-    mean-field analysis: as G → G_c⁺ the condensate vanishes, so the
-    induced graviton kinetic term vanishes, hence α_ADW → 0 as G/G_c → 1⁺. -/
+/-- **Critical-limit collapse hypothesis.** `α_ADW → 0` as `G/G_c → 1⁺`.
+    `α_ADW` multiplies the Newton constant, and the graviton kinetic term has
+    coefficient `1/(16π G_N)`. A kinetic term that vanishes at the threshold
+    would therefore make `α_ADW` diverge, so a vanishing condensate does not
+    by itself support this limit. In the mass-gap model the limit is `1`
+    (`GappedPhaseCoefficient.not_criticalLimitCollapse`). -/
 def H_CriticalLimitCollapse (α : AlphaADWFunction) : Prop :=
   Filter.Tendsto α (nhdsWithin 1 (Set.Ioi 1)) (nhds 0)
 
@@ -459,7 +463,8 @@ def H_CriticalLimitCollapse (α : AlphaADWFunction) : Prop :=
     54, 729 (1982): in the deep gap regime G/G_c → ∞ the broken-phase
     loop integral saturates to the free-fermion Sakharov-Adler kernel.
     In the normalization convention where α_ADW = 1 ↔ Sakharov-Adler,
-    this is `Tendsto α atTop (𝓝 1)`. -/
+    this is `Tendsto α atTop (𝓝 1)`. It fails in the mass-gap model, where
+    `α_ADW = G/G_c` (`GappedPhaseCoefficient.not_deepGapReducesToAdler`). -/
 def H_DeepGapReducesToAdler (α : AlphaADWFunction) : Prop :=
   Filter.Tendsto α Filter.atTop (nhds 1)
 

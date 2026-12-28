@@ -27898,7 +27898,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_causalFuture_eq",
@@ -27934,7 +27934,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_isChronological",
@@ -27944,6 +27944,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_isGloballyHyperbolic",
+      "module": "SKEFTHawking.CausalStructure",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_isStablyCausal",
@@ -33442,7 +33451,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.gapMoment_zero",
@@ -33532,7 +33541,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.newtonG_eq_of_stationary",
@@ -33550,7 +33559,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.newtonG_zero_eq",
@@ -33559,7 +33568,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.potential_nonneg_iff",
@@ -104743,6 +104752,69 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.exists_isGroundState",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.gappedCoefficient_eq",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.newtonG_eq_emerg_at_coupling",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.not_criticalLimitCollapse",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.not_deepGapReducesToAdler",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.positivity",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.tendsto_threshold",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.GateCompilation.exists_bhsz_approximation",
       "module": "SKEFTHawking.GateCompilation",
       "atlas_kind": "TRUE",
@@ -157348,6 +157420,15 @@
       "frontier_impact": 5
     },
     {
+      "fqn": "SKEFTHawking.PenroseSingularity.penroseHypothesis_inhabited",
+      "module": "SKEFTHawking.PenroseSingularity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.PenroseSingularity.penrose_both_focal_times_pos",
       "module": "SKEFTHawking.PenroseSingularity",
       "atlas_kind": "TRUE",
@@ -157382,6 +157463,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PenroseSingularity.riccatiSolution_hasDerivAt",
+      "module": "SKEFTHawking.PenroseSingularity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.PenroseSingularity.riccatiSolution_neg",
@@ -196642,6 +196732,105 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.F_adjoint",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.F_comm_a",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.F_comm_ad",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.a_adjoint",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.a_comm_Fd",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.added_noise_ge_haus_caves",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.half_abs_le_noiseQuanta",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.noise_comm",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.outputQuanta_eq",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.output_comm",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.LinearAmplifier.signal_comm",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.QuantumNetwork.MatrixNormBridge.coord_norm_le",
       "module": "SKEFTHawking.QuantumNetwork.MatrixNormBridge",
       "atlas_kind": "TRUE",
@@ -200269,6 +200458,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_amplifier_gain",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_bound",
       "module": "SKEFTHawking.QuantumNetwork.FDTNoiseFloor",
       "atlas_kind": "TRUE",
@@ -200293,7 +200491,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.QuantumNetwork.fdt_quantum_noise_floor_detector",
@@ -201009,6 +201207,24 @@
     {
       "fqn": "SKEFTHawking.QuantumNetwork.id_choiMatrix_eb",
       "module": "SKEFTHawking.QuantumNetwork.ErrorBasisDiamond",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.idealAmplifier_addedQuanta",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.idealAmplifier_gain",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -202600,6 +202816,15 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.QuantumNetwork.norm_eigenstate",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.QuantumNetwork.norm_isometry_compress_le",
       "module": "SKEFTHawking.QuantumNetwork.DiamondRectangularSDP",
       "atlas_kind": "TRUE",
@@ -202663,6 +202888,15 @@
       "frontier_impact": 4
     },
     {
+      "fqn": "SKEFTHawking.QuantumNetwork.norm_sub_mean_sq",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.QuantumNetwork.norm_trace_le_traceNorm",
       "module": "SKEFTHawking.QuantumNetwork.UnitaryDiamondExact",
       "atlas_kind": "TRUE",
@@ -202670,6 +202904,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.not_half_le_idealAmplifier_addedQuanta",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.QuantumNetwork.not_isKrausChannel_zeroKraus",
@@ -202769,6 +203012,78 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_comm",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_lowering_adjoint",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_lowering_lowering",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_lowering_raising",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_mul",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_raising_adjoint",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_raising_lowering",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.onSchwartz_raising_raising",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.QuantumNetwork.one_add_signOp_posSemidef",
@@ -207046,6 +207361,15 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.QuantumNetwork.two_mode_comm",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.QuantumNetwork.two_mul_le_traceNorm_ampDampChoiDiff",
       "module": "SKEFTHawking.QuantumNetwork.NamedChannels",
       "atlas_kind": "TRUE",
@@ -207093,6 +207417,15 @@
     {
       "fqn": "SKEFTHawking.QuantumNetwork.unitaryOverlap_nonneg",
       "module": "SKEFTHawking.QuantumNetwork.UnitaryDiamondExact",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.QuantumNetwork.variance_sub_variance",
+      "module": "SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -207376,7 +207709,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.QuarkRungMajoranaChannel.b_quark_below_majorana_band",
@@ -299163,19 +299496,6 @@
   ],
   "unknowns": [
     {
-      "id": "hyp:abp_splitting_degree4_spin_bordism",
-      "atlas_kind": "UNKNOWN",
-      "atlas_status": "PLANNED",
-      "tier": "discharge_future",
-      "eliminability": "very_hard",
-      "module": "ExtBordismBridge.lean (H4_abp_splitting, rokhlin_from_H4); the packaged structure lives in SpinBordism.lean:46 (SpinBordismData) with SpinBordism.rokhlin_from_bordism.",
-      "is_apex": false,
-      "frontier_impact": 1,
-      "dependent_theorems": [
-        "SKEFTHawking.rokhlin_from_H4"
-      ]
-    },
-    {
       "id": "hyp:he3a_moving_eta_nonzero",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "PLANNED",
@@ -299251,16 +299571,16 @@
       "is_apex": false,
       "frontier_impact": 11,
       "dependent_theorems": [
-        "SKEFTHawking.SmoothSpinManifold4.rokhlin",
-        "SKEFTHawking.SmoothSpinManifold4.eight_dvd_sig",
+        "SKEFTHawking.EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig",
+        "SKEFTHawking.EvenUnimodularFormWithTwoDvd.eight_dvd_sig",
         "SKEFTHawking.hasWeakIsotropicVector",
         "SKEFTHawking.hasIsotropicVector",
         "SKEFTHawking.weakIsotropic_rank_four",
         "SKEFTHawking.eight_dvd_latticeSig",
         "SKEFTHawking.sixteen_dvd_latticeSig",
         "SKEFTHawking.sixteen_dvd_latticeSig_of_eight_dvd_of_topo",
-        "SKEFTHawking.sixteen_convergence_unconditional",
-        "SKEFTHawking.sixteen_convergence_full",
+        "SKEFTHawking.sixteen_enumeration_given_two_dvd",
+        "SKEFTHawking.sixteen_enumeration_of_rokhlin_hyp",
         "SKEFTHawking.z16_anomaly_without_nu_R"
       ]
     },
@@ -299796,19 +300116,14 @@
   ],
   "edges": [
     {
-      "source": "hyp:abp_splitting_degree4_spin_bordism",
+      "source": "hyp:rokhlin_sigma_mod_16",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.rokhlin_from_H4"
+      "target": "SKEFTHawking.EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig"
     },
     {
       "source": "hyp:rokhlin_sigma_mod_16",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.SmoothSpinManifold4.rokhlin"
-    },
-    {
-      "source": "hyp:rokhlin_sigma_mod_16",
-      "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.SmoothSpinManifold4.eight_dvd_sig"
+      "target": "SKEFTHawking.EvenUnimodularFormWithTwoDvd.eight_dvd_sig"
     },
     {
       "source": "hyp:rokhlin_sigma_mod_16",
@@ -299843,12 +300158,12 @@
     {
       "source": "hyp:rokhlin_sigma_mod_16",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.sixteen_convergence_unconditional"
+      "target": "SKEFTHawking.sixteen_enumeration_given_two_dvd"
     },
     {
       "source": "hyp:rokhlin_sigma_mod_16",
       "type": "ASSUMED_BY",
-      "target": "SKEFTHawking.sixteen_convergence_full"
+      "target": "SKEFTHawking.sixteen_enumeration_of_rokhlin_hyp"
     },
     {
       "source": "hyp:rokhlin_sigma_mod_16",
@@ -300235,14 +300550,6 @@
       "is_apex": false
     },
     {
-      "id": "hyp:abp_splitting_degree4_spin_bordism",
-      "frontier_impact": 1,
-      "status": "PLANNED",
-      "tier": "discharge_future",
-      "eliminability": "very_hard",
-      "is_apex": false
-    },
-    {
       "id": "hyp:c_minus_equals_8Nf",
       "frontier_impact": 1,
       "status": "STATED",
@@ -300503,7 +300810,7 @@
       "registered": true,
       "fork_id": "hker-ambient-pin-does-not-restore-geometry",
       "nogo_kind": "structural_forcing",
-      "false_statement": "Pinning the ambient \u2014 requiring amb x hx = TopCat.of b.W of the genuine tethered witness, as binding round-12 spec 1 demands \u2014 restores geometric content to the dA/hker dual-spin supply, so an amb-pinned KTSharpnessSupplyGeo variant would be real progress on hker. FALSE (2026-07-27, lead): the conclusion-equivalence holds at EVERY Hausdorff ambient W, not just the trivial PUnit of the round-12 exhibit \u2014 nonempty_dualSpinFromW_iff_thirtytwo_dvd proves Nonempty (DualSpinFromW W sigM) \u2194 32 \u2223 sigM for all T2 W, and dualSpinFamily_iff_pointwise_thirtytwo_dvd lifts it to an arbitrary ambient FAMILY (the strongest pin the spec could ask for). MECHANISM (the structural root, deeper than the round-12 amb note): SmoothSpinManifold4 is PURE LATTICE DATA (rank/form/even_unimod/topo) with NO underlying space, so in DualSpinFromW the topological half (Vspace/iotaV/hclosed) and the arithmetic half (Vspin/hdouble) are DISCONNECTED BY CONSTRUCTION \u2014 the empty submanifold closed-embeds into any T2 W (isClosedEmbedding_empty) while spinOfSigMul16 supplies the lattice. CONSEQUENCE: hker cannot be discharged through ANY shape built over SmoothSpinManifold4 + a bare embedded Vspace; the interface cannot express \"V is the w1(W)-dual submanifold AND Vspin is its intersection lattice\". A genuine hker discharge needs an interface carrying the submanifold and DERIVING its lattice (the SpinSigmaAtomPkg pattern: fundamental class + H2 basis + Poincare duality on an actual manifold) plus the w1-duality tie. Do NOT dispatch amb-pinning as an hker brick."
+      "false_statement": "Pinning the ambient \u2014 requiring amb x hx = TopCat.of b.W of the genuine tethered witness, as binding round-12 spec 1 demands \u2014 restores geometric content to the dA/hker dual-spin supply, so an amb-pinned KTSharpnessSupplyGeo variant would be real progress on hker. FALSE (2026-07-27, lead): the conclusion-equivalence holds at EVERY Hausdorff ambient W, not just the trivial PUnit of the round-12 exhibit \u2014 nonempty_dualSpinFromW_iff_thirtytwo_dvd proves Nonempty (DualSpinFromW W sigM) \u2194 32 \u2223 sigM for all T2 W, and dualSpinFamily_iff_pointwise_thirtytwo_dvd lifts it to an arbitrary ambient FAMILY (the strongest pin the spec could ask for). MECHANISM (the structural root, deeper than the round-12 amb note): EvenUnimodularFormWithTwoDvd is PURE LATTICE DATA (rank/form/even_unimod/topo) with NO underlying space, so in DualSpinFromW the topological half (Vspace/iotaV/hclosed) and the arithmetic half (Vspin/hdouble) are DISCONNECTED BY CONSTRUCTION \u2014 the empty submanifold closed-embeds into any T2 W (isClosedEmbedding_empty) while spinOfSigMul16 supplies the lattice. CONSEQUENCE: hker cannot be discharged through ANY shape built over EvenUnimodularFormWithTwoDvd + a bare embedded Vspace; the interface cannot express \"V is the w1(W)-dual submanifold AND Vspin is its intersection lattice\". A genuine hker discharge needs an interface carrying the submanifold and DERIVING its lattice (the SpinSigmaAtomPkg pattern: fundamental class + H2 basis + Poincare duality on an actual manifold) plus the w1-duality tie. Do NOT dispatch amb-pinning as an hker brick."
     },
     {
       "id": "k3-e1-forall-orientation-routes-are-vacuous",
@@ -300624,7 +300931,7 @@
       "registered": true,
       "fork_id": "dual-spin-opened-construction-conclusion-fakeable",
       "nogo_kind": "structural_forcing",
-      "false_statement": "Opening DualSpinFromW into DualSpinConstruction (Vspace/\u03b9V/Vspin/hcob/hcover fields) makes the dual-spin supply a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 12): on an unpinned ambient, Nonempty (DualSpinConstruction PUnit sigM) \u2194 32 \u2223 sigM \u2014 every field including hcob inhabits from bare arithmetic (the \u03c3-onto realization engine spinOfSigMul16 supplies genuine SmoothSpinManifold4 witnesses for every multiple of 16), and modulo the presentation row the whole opened supply \u27fa the hfwd conclusion. The mechanism: amb is a FREE TopCat field. Consequence (binding round-12 spec 1): dA supply claims pass by DATA INSPECTION only \u2014 amb must be TopCat.of b.W of the actual tethered witness and edge the geometric \u2202E(V); statement-shape audits are insufficient at every opening depth."
+      "false_statement": "Opening DualSpinFromW into DualSpinConstruction (Vspace/\u03b9V/Vspin/hcob/hcover fields) makes the dual-spin supply a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 12): on an unpinned ambient, Nonempty (DualSpinConstruction PUnit sigM) \u2194 32 \u2223 sigM \u2014 every field including hcob inhabits from bare arithmetic (the \u03c3-onto realization engine spinOfSigMul16 supplies genuine EvenUnimodularFormWithTwoDvd witnesses for every multiple of 16), and modulo the presentation row the whole opened supply \u27fa the hfwd conclusion. The mechanism: amb is a FREE TopCat field. Consequence (binding round-12 spec 1): dA supply claims pass by DATA INSPECTION only \u2014 amb must be TopCat.of b.W of the actual tethered witness and edge the geometric \u2202E(V); statement-shape audits are insufficient at every opening depth."
     },
     {
       "id": "empty-surface-integer-signature",
@@ -307262,8 +307569,8 @@
   ],
   "tracks": {
     "discharge_future": {
-      "open_count": 15,
-      "total_impact": 12,
+      "open_count": 14,
+      "total_impact": 11,
       "apex_count": 0,
       "node_ids": [
         "hyp:H_DESICompatibility",
@@ -307273,7 +307580,6 @@
         "hyp:H_SubstrateNearSMGFixedPoint",
         "hyp:H_VestigialRelicCarriesZ16Charge",
         "hyp:Phase6hHyperchargeSplittingHypothesis",
-        "hyp:abp_splitting_degree4_spin_bordism",
         "hyp:acoustic_petrov_d_np_classification",
         "hyp:carrollian_boundary_bms_vertex",
         "hyp:he3a_moving_eta_nonzero",
@@ -307328,9 +307634,9 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33240,
-    "unknown_nodes": 49,
-    "implies_edges": 73,
+    "theorem_nodes": 33277,
+    "unknown_nodes": 48,
+    "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
       "hyp:H_PMNSAnglesFromExactSubstrate"
@@ -307339,14 +307645,14 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 625,
-      "TRUE:PROVED": 32615,
+      "TRUE:PROVED": 32652,
       "UNKNOWN:DISCHARGED": 7,
-      "UNKNOWN:PLANNED": 16,
+      "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 21,
       "UNKNOWN:SUPERSEDED": 5
     },
     "by_tier": {
-      "discharge_future": 15,
+      "discharge_future": 14,
       "external_boundary": 14,
       "headline": 1,
       "local": 7

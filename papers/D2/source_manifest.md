@@ -1,6 +1,6 @@
 # Bundle D2 — Source Manifest
 
-**Auto-generated:** 2026-12-09
+**Auto-generated:** 2026-12-28
 **Tool:** `scripts/bundle_source_manifest.py`
 **Source mapping:** `docs/PAPER_DRAFT_MAPPING.md`
 **Bundle anchor list:** `docs/agents/claims-reviewer-bundle-prompts.md` §`D2`
@@ -12,15 +12,15 @@
 |---|---|---|---|---|
 | `_phase6n_W1b_lean_only` | §3 | (unspecified) | (see mapping) | (missing) |
 | `_phase6o_W2a_lean_only` | §3 | (unspecified) | (see mapping) | (missing) |
-| `paper10_modular_generation` | §2 | Lift-letter | (see mapping) | 2026-11-28T04:05:32Z |
-| `paper7_chirality_formal` | §4 | Lift-section | (see mapping) | 2026-12-09T05:41:28Z |
-| `paper8_chirality_master` | §4 | Lift-section | (see mapping) | 2026-12-09T06:13:44Z |
-| `paper9_sm_anomaly_drinfeld` | §3 | Lift-section | (see mapping) | 2026-08-13T01:09:57Z |
+| `paper10_modular_generation` | §2 | Lift-letter | (see mapping) | 2026-12-28T06:26:26Z |
+| `paper7_chirality_formal` | §4 | Lift-section | (see mapping) | 2026-12-28T06:07:33Z |
+| `paper8_chirality_master` | §4 | Lift-section | (see mapping) | 2026-12-28T06:07:36Z |
+| `paper9_sm_anomaly_drinfeld` | §3 | Lift-section | (see mapping) | 2026-12-27T01:09:26Z |
 
 ## Coverage notes
 
 - Insertion points are derived from `PAPER_DRAFT_MAPPING.md`'s "New destination(s)" column.
-- "Last source modification" is the latest mtime in `papers/<source>/`, used by `validate.py --check bundle_source_freshness` (CHECK 22).
+- "Last source modification" is the latest eligible mtime in `papers/<source>/`. The separate `bundle_source_freshness` reader additionally excludes bundle metadata and append logs.
 - `Lift-flagship` rows appear in the F bundle's manifest as well as the source's primary bundle.
 - Re-run `scripts/bundle_source_manifest.py --bundle D2` after any change to `docs/PAPER_DRAFT_MAPPING.md` affecting this bundle.
 

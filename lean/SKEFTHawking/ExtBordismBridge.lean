@@ -24,7 +24,8 @@ Consequently:
   ABP-splitting statements described in the docstrings below**, and it states none of them either.
   The docstrings describe real mathematics that the Lean declarations beneath them do not carry.
 * H1–H3 are not in `HYPOTHESIS_REGISTRY` (`src/core/constants.py`): a `True` marker has nothing to
-  track. H4 has an entry there; since H4 is provable it is not an open hypothesis.
+  track. H4 is not there either: it is provable, so it is listed in
+  `TRACKED_HYPOTHESIS_NON_LOAD_BEARING` with that reason.
 * **Do NOT cite this module as a decomposition of the spin-bordism input into focused hypotheses.**
   It contains three `True` markers and one provable proposition. The machine-checked content of this
   lane is the A(1)-Ext computation (`A1Ext.lean`) and the final arithmetic step.
@@ -59,7 +60,7 @@ formalized here — is the chain of explicit steps:
 The generation constraint `3 ∣ N_f` is a separate statement: it follows from `24 ∣ 8 N_f`
 (GenerationConstraint.lean) and uses nothing in this chain. The chain concerns `Ω^Spin_4`; the group
 `Ω₅^{Spin-ℤ₄} ≅ ℤ₁₆` behind the ℤ₁₆ anomaly has a different Adams input, the Ext of a different
-A(1)-module, which is not computed in-tree.
+A(1)-module, computed in `SpinZ4Ext.lean`; the passage from there to the group is not formalized.
 
 The four steps:
   H1 is about a specific spectrum's mod-2 cohomology
