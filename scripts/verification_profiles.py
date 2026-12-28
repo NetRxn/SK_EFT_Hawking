@@ -59,6 +59,7 @@ _INPUTS = {
         "config/lean-slots*.json", ".codex/*", "AGENTS.md", "tests/test_lean_slots.py",
         "tests/test_codex_lean_slot_policy.py", "tests/test_public_primary_guard.py",
         "scripts/lean_version_check.py", "tests/test_lean_version_check.py",
+        "docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md",
     ),
     "architecture": ("docs/architecture/*", "docs/adrs/*"),
 }

@@ -5923,6 +5923,132 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.det_zero_of_rank_defect",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.det_zero_of_selected_rows",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.determinantJet_first_zero_of_corank_two",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.determinantJet_value_zero_of_corank_one",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.determinantJet_zero_of_corank_three",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.dualValue_constant",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.dual_two_product_zero",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.jetValue_constant",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.jet_three_product_zero",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.repeated_label_corank_two_control",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.repeated_polynomial_control",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.screenedDeterminantJet_eq",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.shiftedAssembly_rawJet_zero_of_corank_three",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.ADW.FiniteDeterminantRankScreen.three_jet_product_zero",
+      "module": "SKEFTHawking.ADW.FiniteDeterminantRankScreen",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.ADW.FiniteDeterminantRawJet.determinantJet_empty",
       "module": "SKEFTHawking.ADW.FiniteDeterminantRawJet",
       "atlas_kind": "TRUE",
@@ -5938,7 +6064,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteDeterminantRawJet.determinantJet_polynomial",
@@ -6001,7 +6127,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteDeterminantRawJet.ofSlots_mul_constant",
@@ -6046,7 +6172,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.ADW.FiniteDeterminantRawJet.positionalCoefficients_eq",
@@ -23254,7 +23380,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.BocksteinIntegralLift.kroneckerH_Sq1_redHomology",
@@ -23299,7 +23425,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.BocksteinIntegralLift.two_dvd_coboundary_liftInt",
@@ -110496,6 +110622,87 @@
     {
       "fqn": "SKEFTHawking.IntPDWitnesses.sphereProdIntPoincareDuality_apply",
       "module": "SKEFTHawking.IntPoincareDualityWitnesses",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.Sq1_Sq1_zero",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.Sq1_redH_zero",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.betaFun_mk",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.betaZ_eq_zero_iff",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.betaZ_mk",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.betaZ_redH",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.bockLiftInt_cocycle",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.redH_betaZ",
+      "module": "SKEFTHawking.IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
+      "fqn": "SKEFTHawking.IntegralBockstein.two_smul_betaZ",
+      "module": "SKEFTHawking.IntegralBockstein",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -205837,7 +206044,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.RP4BocksteinAssembly.Sq1_xpow_two",
@@ -206323,7 +206530,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.RP4CohomologyLadder.xpow_succ",
@@ -206494,7 +206701,34 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
+    },
+    {
+      "fqn": "SKEFTHawking.RP4IntegralBockstein.betaZ_xpow_three_ne_zero",
+      "module": "SKEFTHawking.RP4IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.RP4IntegralBockstein.xpow_three_no_lift",
+      "module": "SKEFTHawking.RP4IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.RP4IntegralBockstein.xpow_two_lift",
+      "module": "SKEFTHawking.RP4IntegralBockstein",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.RP4Manifold.chartAt_S4_apply",
@@ -221506,7 +221740,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 6
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.SingularBockstein.Sq1_on_H1",
@@ -221515,7 +221749,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.SingularBockstein.Sq1cochain_add",
@@ -221551,7 +221785,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 11
     },
     {
       "fqn": "SKEFTHawking.SingularBockstein.Sq1cochain_eq_cup_on_C1",
@@ -225475,7 +225709,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.SingularCohomologyInt.redKer_coe",
@@ -303015,7 +303249,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 32763,
+    "theorem_nodes": 32789,
     "unknown_nodes": 49,
     "implies_edges": 73,
     "apex_nodes": 1,
@@ -303026,7 +303260,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 623,
-      "TRUE:PROVED": 32140,
+      "TRUE:PROVED": 32166,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 21,

@@ -45,6 +45,7 @@ import SKEFTHawking.ADW.FiniteGrassmannComplementaryMinor
 import SKEFTHawking.ADW.FiniteDeterminantSubsetDP
 import SKEFTHawking.ADW.FiniteDeterminantRawJet
 import SKEFTHawking.ADW.FiniteDiracExecutableAssembly
+import SKEFTHawking.ADW.FiniteDeterminantRankScreen
 import SKEFTHawking.ADW.FiniteDiracQuaternionSpecialization
 import SKEFTHawking.ADW.QuaternionSU2Sphere
 import SKEFTHawking.ADW.QuaternionSU2Haar
@@ -1590,6 +1591,7 @@ import SKEFTHawking.FGDualityNoGo
 import SKEFTHawking.SyntheticSmithNoGo
 import SKEFTHawking.SixteenDvdOfOrientationSpin
 import SKEFTHawking.BocksteinIntegralLift
+import SKEFTHawking.IntegralBockstein
 import SKEFTHawking.WuClass1Orientation
 import SKEFTHawking.PinPlusCertSpinSeam
 -- Phase 5q.H · N4 CLOSED: the σ÷16 legs (orientation+spin / carrier-certK) with the kron/hkron
@@ -1639,6 +1641,7 @@ import SKEFTHawking.RP4CupLadder
 import SKEFTHawking.RP4WuAssembly
 import SKEFTHawking.SingularBocksteinLeibniz
 import SKEFTHawking.RP4BocksteinAssembly
+import SKEFTHawking.RP4IntegralBockstein
 import SKEFTHawking.RP4Unconditional
 import SKEFTHawking.PinPlusGMWitness
 import SKEFTHawking.UnorientedThomCapstone

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import ExitStack
 import os
 import shlex
 import shutil
@@ -38,6 +39,8 @@ def _run(
     cwd: Path,
     check: bool = True,
     capture: bool = True,
+    timeout: float | None = None,
+    env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(
         command,
@@ -45,6 +48,8 @@ def _run(
         check=False,
         text=True,
         capture_output=capture,
+        **({"timeout": timeout} if timeout is not None else {}),
+        **({"env": env} if env is not None else {}),
     )
     if check and result.returncode:
         detail = (result.stderr or result.stdout or "command failed").strip()
@@ -307,8 +312,27 @@ class Controller:
             # reclaim would make the next one fail too — forever.
             self.inventory.save_lease(number, lease, touch_heartbeat=False)
 
-    def acquire(self, number: int, *, client: str, base_ref: str) -> dict[str, Any]:
-        with self._slot_lock(number):
+    def acquire(self, number: int, *, client: str, base_ref: str,
+                allow_pinned: bool = False) -> dict[str, Any]:
+        from .freshness import admission_snapshot, managed, verify_admission
+
+        snapshot = None
+        if managed(self):
+            if base_ref != "main":
+                raise SlotError("managed freshness admission requires canonical --base-ref main")
+            snapshot = admission_snapshot(self, allow_pinned=allow_pinned)
+        with ExitStack() as stack:
+            if snapshot is not None:
+                if snapshot["disposition"] != "explicit-pinned":
+                    # Keep other controlled upstream observations from changing
+                    # paired fetched refs before current-snapshot publication.
+                    stack.enter_context(self._freshness_lock())
+                # Exclude concurrent absorb/build between observation and lease
+                # publication. Nonblocking conflicts never create a lease.
+                stack.enter_context(self._integration_lock())
+            stack.enter_context(self._slot_lock(number))
+            if snapshot is not None:
+                stack.enter_context(self._authoritative_build_lock())
             if self.inventory.lease(number, required=False) is not None:
                 existing = self.inventory.lease(number)
                 raise SlotError(
@@ -318,6 +342,9 @@ class Controller:
             worktree, slot = self._assert_worktree_identity(number)
             base_sha = self._primary_sha(base_ref)
             public_dependency_sha = self._assert_paired_dependency(number)
+            if snapshot is not None:
+                verify_admission(self, snapshot, base_sha=base_sha,
+                                 public_dependency_sha=public_dependency_sha)
             lease: dict[str, Any] = {
                 "schema_version": SCHEMA_VERSION,
                 "slot": number,
@@ -334,6 +361,8 @@ class Controller:
                 "heartbeat_at": now_iso(),
                 **self._owner(),
             }
+            if snapshot is not None:
+                lease["freshness_admission"] = snapshot
             if self.inventory.client_auth_mode == "bearer":
                 lease["token_hash"] = token_hash(self.inventory.token(client))
             if public_dependency_sha is not None:
@@ -416,6 +445,12 @@ class Controller:
             )
         return epoch
 
+    def _freshness_lock(self):
+        return directory_lock(
+            self.inventory.state_root / "locks" / "freshness.lock",
+            purpose="paired upstream freshness",
+        )
+
     def _integration_lock(self):
         return directory_lock(
             self.inventory.state_root / "locks" / "integration.lock",
@@ -429,6 +464,11 @@ class Controller:
         )
 
     def build(self) -> dict[str, Any]:
+        with self._authoritative_build_lock():
+            return self._build_locked()
+
+    def _build_locked(self) -> dict[str, Any]:
+        """Authoritative gate; caller holds the shared build lock."""
         top = Path(_git(self.repo, "rev-parse", "--show-toplevel")).resolve()
         if top != self.repo:
             raise SlotError(
@@ -440,26 +480,25 @@ class Controller:
                 "authoritative build requires a clean committed primary checkout: "
                 + ", ".join(dirty[:8])
             )
-        with self._authoritative_build_lock():
-            command = [str(item) for item in self.inventory.raw["build"]["command"]]
-            cwd = self.repo / self.inventory.raw["build"]["cwd"]
-            result = _run(command, cwd=cwd, check=False)
-            if result.returncode:
-                raise SlotError(
-                    f"authoritative build failed ({result.returncode}): "
-                    f"{(result.stderr or result.stdout).strip()}"
-                )
-            fingerprint = self._fingerprint()
-            epoch = {
-                "schema_version": SCHEMA_VERSION,
-                "repo_role": self.inventory.repo_role,
-                "published_at": now_iso(),
-                "fingerprint": fingerprint,
-                "build_command": command,
-            }
-            epoch["epoch_id"] = canonical_digest(epoch)
-            atomic_json(self.inventory.epoch_path(), epoch)
-            return epoch
+        command = [str(item) for item in self.inventory.raw["build"]["command"]]
+        cwd = self.repo / self.inventory.raw["build"]["cwd"]
+        result = _run(command, cwd=cwd, check=False)
+        if result.returncode:
+            raise SlotError(
+                f"authoritative build failed ({result.returncode}): "
+                f"{(result.stderr or result.stdout).strip()}"
+            )
+        fingerprint = self._fingerprint()
+        epoch = {
+            "schema_version": SCHEMA_VERSION,
+            "repo_role": self.inventory.repo_role,
+            "published_at": now_iso(),
+            "fingerprint": fingerprint,
+            "build_command": command,
+        }
+        epoch["epoch_id"] = canonical_digest(epoch)
+        atomic_json(self.inventory.epoch_path(), epoch)
+        return epoch
 
     def _replace_lake(self, number: int) -> None:
         source = self.repo / self.inventory.raw["build"]["cwd"] / ".lake"
@@ -817,9 +856,17 @@ class Controller:
             self._reconcile_backend(number)
 
     def absorb(self, number: int) -> dict[str, Any]:
-        with self._integration_lock():
+        from .freshness import absorption_snapshot, managed, verify_absorption
+
+        snapshot = absorption_snapshot(self) if managed(self) else None
+        with ExitStack() as stack:
+            if snapshot is not None:
+                stack.enter_context(self._freshness_lock())
+            stack.enter_context(self._integration_lock())
             with self._slot_lock(number):
                 lease = self._lease_for_command(number, states={"READY_TO_ABSORB"})
+                if snapshot is not None:
+                    verify_absorption(self, snapshot)
                 worktree, _ = self._assert_worktree_identity(number)
                 if self._dirty(worktree):
                     self._quarantine(

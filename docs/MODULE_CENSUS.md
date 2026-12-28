@@ -259,6 +259,7 @@ Nothing else belongs here.
 | `scripts/lean_slots/cli.py` | Command-line contract for the ADR-008 Lean slot controller. |
 | `scripts/lean_slots/controller.py` | Fail-closed lease, build-epoch, and integration controller for ADR-008. |
 | `scripts/lean_slots/dispatch.py` | Read-only ADR-008 packet validation and the checked Codex CLI dispatch. |
+| `scripts/lean_slots/freshness.py` | Coalesced upstream freshness and conservative idle-boundary refresh. |
 | `scripts/lean_slots/host_limits.py` | Declared host kernel limits for the slot control plane. |
 | `scripts/lean_slots/proxy.py` | Lease-gated reverse proxy for one fixed, loopback-only Lean endpoint. |
 | `scripts/lean_slots/state.py` | Configuration and durable-state primitives for the Lean slot controller. |
