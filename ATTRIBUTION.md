@@ -74,6 +74,36 @@ This project was developed with extensive assistance from AI tools. Varying degr
   `MolecularExplicitBound.lean` also adapts parts of the proofs in lean_dft's Hardy and hydrogen
   files; its header lists them. Authors of the lean_dft files used here, as named in their
   headers: Miguel A. L. Marques and the lean_dft contributors.
+- **openai/NavierStokesAndEuler** (Apache-2.0) — the 67 modules under `lean/NavierStokes/`, at
+  commit `f9e8bc5b38b6e212696e8a30e3e91517af887bbd`. The licence text, the port notes and a
+  manifest of every file and edit are in `docs/references/navier-stokes-uniqueness/`.
+  `lean/SKEFTHawking/ClassicalFlowForcedLocalized.lean` and `ClassicalFlowStability.lean` adapt
+  its localized energy calculation, as their headers state. `ClassicalFlowTimeStability.lean`
+  adapts parts of its `R3/WholeSpaceUniqueness.lean`.
+- **mrdouglasny/lgt, markov-semigroups and gaussian-field** (Apache-2.0) by Michael R. Douglas,
+  with Fred Rajasekaran also credited in the upstream history — the ported modules under
+  `lean/SKEFTHawking/LatticeGauge/` and `lean/SKEFTHawking/MarkovSemigroups/`. Commits, the
+  modules original to this repository, the licence text and a file manifest are in
+  `docs/references/lattice-gauge-dobrushin/`.
+- **AlexKontorovich/PrimeNumberTheoremAnd** (PNT+, Apache-2.0) by the PNT+ authors and
+  contributors — `lean/SKEFTHawking/MertensCancellationBackport.lean`, at commit
+  `a5154676af9aa3095150ee410cdda80555aa0642`. The licence text, the exclusions and the changes
+  are in `docs/references/mertens-cancellation/`.
+- **PaperLib**, from google-deepmind/formal-papers (Apache-2.0), by the PaperLib contributors —
+  the signed-endpoint theorem in `lean/SKEFTHawking/OpticalFocusing.lean` and the coordinate
+  integral proof in
+  `lean/SKEFTHawking/TopologicalBand/WilsonDiracPositive.lean`. Each header names the source
+  file, commit and changes. The licence text is at `docs/third-party/PaperLib-Apache-2.0.txt`.
+- **TauCetiProject/TauCeti** (Apache-2.0) by the Tau Ceti contributors — parts of
+  `lean/SKEFTHawking/LDP/Principle.lean`, at commit `c564c6809e20ce0e993ffd41f1f2b6197a11b1ac`.
+  Its "Sources" section lists the adapted declarations and the changes. The licence text is the
+  Apache-2.0 copy at `docs/references/lattice-gauge-dobrushin/LICENSE`.
+- **TQSim** 0.0.2 (Apache-2.0, arXiv:2307.01892), copyright 2022 Constantine Quantum
+  Technologies — the braid generator matrices in `lean/SKEFTHawking/FibonacciSextetTrueRep.lean`
+  were computed with it by `scripts/extract_sigma_symbolic.py` and converted to exact form, in its
+  basis ordering. The licence text is at `docs/third-party/TQSim-Apache-2.0.txt`.
+  The 280-crossing CNOT braid word in `lean/SKEFTHawking/CNOTBraidTQSim.lean` is by the TQSim
+  authors, transcribed from `main.cpp` lines 22–58 of the C++ port `jagandecapri/tqsim-cpp`.
 
 ## Provenance Tracking
 
