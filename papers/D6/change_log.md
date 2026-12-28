@@ -66,3 +66,9 @@
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: D8 cross-bridge absorption 2026-05-31: D6 paper_draft.tex edited to re-point/cross-reference the new D8 bundle (verified-quantum-compilation corpus). D4 retains Fibonacci/topological anchor; D6 consumes D8's SK primitive. Scoped adversarial re-check of the new cross-bridge paragraph only (additive cross-ref to already-GREEN D8).
+
+## 2026-12-27: text corrected to the merged proofs
+
+- Abstract, introduction and Sections 3 to 6 corrected (#555): local stochastic noise does not imply sub-multiplicativity, and the recursion is now derived from local stochastic noise at the physical level.
+- The certified threshold is 1/36511. 1/35235 is labelled as the pair-only value.
+- Bundle counts need regeneration.

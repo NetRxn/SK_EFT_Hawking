@@ -670,6 +670,7 @@ import SKEFTHawking.TetradGapNumericalBridge
 import SKEFTHawking.ScalarRungInterpretation
 import SKEFTHawking.BHLGaugeEmbedding
 import SKEFTHawking.LeptonNumberPairing
+import SKEFTHawking.ScalarBubble
 import SKEFTHawking.MajoranaRung
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.MajoranaRungDecoupling
@@ -1842,6 +1843,7 @@ import SKEFTHawking.MatrixHeatTrace
 import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
+import SKEFTHawking.HorizonModularWitness
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
