@@ -1868,7 +1868,7 @@ CITATION_REGISTRY = {
     },
     'DESI2024': {
         'authors': 'DESI Collaboration',
-        'title': 'DESI 2024 VI: cosmological constraints from the measurements of BAO',
+        'title': 'DESI 2024 VI: cosmological constraints from the measurements of baryon acoustic oscillations',
         'journal': None,
         'volume': None,
         'page': None,
@@ -8267,7 +8267,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': None,
-        'used_in': ['papers/D1/paper_draft.tex', 'papers/E2/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'Title, full author list, and DOI verified via Nature/PubMed. First author Wenyu Zhao (initial W., not J.). D1 used_in added 2026-05-11 (Stage-13 fix-pass: prior D1 bibitem had wrong first-author initial and wrong paraphrased title `Direct measurement of plasmon-mediated viscosity in graphene`). E2 used_in added 2026-05-11 (Stage-13 reinvocation: E2 bibitem updated to canonical 8-author form).',
     },
@@ -8978,7 +8978,7 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/ZhaoEtAl2023BECNature.json',
         'used_in': ['src/core/provenance.py'],
-        'provides': ['Monolayer_100nm.c_s (speed of the energy wave in the Dirac fluid)'],
+        'provides': ['speed v_F/sqrt(2) of the energy wave in the Dirac fluid'],
         'notes': 'The abstract on the journal page gives v_F/sqrt(2) as the characteristic speed of the energy wave near charge neutrality and no measured number. The stored Crossref record has no abstract.',
     },
 

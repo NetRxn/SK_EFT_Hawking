@@ -126,8 +126,8 @@ def test_invalid_path_or_dict_access():
 
 
 def test_value_annotation_stripped_is_not_invalid():
-    # "X (2.4 K)" base is a valid param path -> not auto-rejected as invalid.
-    assert canonicalize_link("parameter", "Dean_bilayer_nozzle.T_H_K (2.4 K)", IDX).status != INVALID
+    # "X (290 /s)" base is a valid param path -> not auto-rejected as invalid.
+    assert canonicalize_link("parameter", "Steinhauer.kappa (290 /s)", IDX).status != INVALID
 
 
 @pytest.fixture

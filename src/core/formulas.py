@@ -623,8 +623,7 @@ def horizon_damping_rate(gamma_1, gamma_2, kappa, c_s):
 
     This is the canonical home for the identity (Pipeline Invariant 1). It was
     previously written inline in `compute_dissipative_correction` and
-    re-derived — wrongly — in `src/graphene/hawking_predictions.py`, which
-    dropped the velocity² and produced a quantity in [s·m⁻²] labelled [s⁻¹].
+    open-coded elsewhere without the velocity², in [s·m⁻²] instead of [s⁻¹].
     Callers must use this function rather than open-coding the conversion.
 
     Lean: SKEFTHawking.SecondOrderSK.GammaH, SKEFTHawking.SecondOrderSK.gammaH_def, SKEFTHawking.SecondOrderSK.gammaH_via_kH
@@ -6691,9 +6690,9 @@ def fk_dimensional_ladder_evidence():
 # acoustic metric determined by the flow velocity v(x), enthalpy w,
 # and sound speed c_s = v_F/√2 (conformal equation of state ε = 2p).
 #
-# For quasi-1D flow (along x with y translational symmetry), the 3×3
-# metric block-diagonalizes: the (t,x) block reproduces the BEC 1+1D
-# acoustic metric with c_s → v_F/√2, and g_yy decouples.
+# The fluid is relativistic with the limiting speed v_F. Its metric is not
+# the metric of a nonrelativistic fluid with c_s → v_F/√2: the horizon is at
+# the same place, and the surface gravity is twice as large.
 #
 # References:
 #   - Bilić, CQG 16, 3953 (1999) — relativistic acoustic metric
@@ -6725,73 +6724,40 @@ def dirac_fluid_sound_speed(v_F):
     return v_F / np.sqrt(2)
 
 
-def dirac_fluid_metric_3d(v, v_F, w, n):
-    """3×3 acoustic metric for the Dirac fluid in lab coordinates (t, x, y).
+def dirac_fluid_metric(v, v_F):
+    """Acoustic metric of a Dirac fluid with flow along x, without the conformal factor.
 
-    For a 1D flow along x with velocity v(x) in the Dirac fluid:
+    ``G = g + (1 - c_s^2/v_F^2) u u`` in the coordinates (v_F t, x, y) with the signature (-, +, +) and the
+    four-velocity ``u``. For ``c_s = v_F/sqrt(2)`` the horizon ``G_tt = 0`` lies at ``v = c_s``.
 
-        G_μν = Ω² × | −(c_s² − v²)/v_F²    −v/v_F²    0 |
-                     |     −v/v_F²               1       0 |
-                     |        0                  0       1 |
-
-    where Ω² = (n/w·c_s)² is the conformal factor, c_s = v_F/√2.
-
-    The horizon forms where v = c_s = v_F/√2.
-
-    For quasi-1D flow, this block-diagonalizes: the (t,x) 2×2 block
-    reproduces the BEC acoustic metric (AcousticMetric.lean) with
-    c_s → v_F/√2 and ρ/c_s → Ω², and g_yy = Ω² decouples.
-
-    Lean: diracFluidMetric_symmetric, diracFluidMetric_y_offdiag_zero (DiracFluidMetric.lean) — pending
-    Aristotle: pending
-    Source: Bilić, CQG 16, 3953 (1999); deep research §2a
-
-    Args:
-        v: Flow velocity [m/s] (scalar, along x).
-        v_F: Fermi velocity [m/s].
-        w: Specific enthalpy density [J/m²] (enthalpy per unit area).
-        n: Number density [m⁻²].
-
-    Returns:
-        3×3 numpy array: the covariant metric G_μν.
-    """
-    c_s = v_F / np.sqrt(2)
-    Omega_sq = (n / (w * c_s)) ** 2
-    return Omega_sq * np.array([
-        [-(c_s**2 - v**2) / v_F**2, -v / v_F**2, 0],
-        [-v / v_F**2,                 1,           0],
-        [0,                           0,           1],
-    ])
-
-
-def dirac_fluid_metric_det(v, v_F, w, n):
-    """Determinant of the 3×3 Dirac fluid acoustic metric.
-
-    det(G) = −Ω⁶ · c_s² / v_F²
-
-    This is negative (Lorentzian signature) and independent of v,
-    analogous to det(g_BEC) = −ρ² for the BEC acoustic metric.
-
-    Lean: diracFluidMetric_txBlock_det_at_horizon (DiracFluidMetric.lean) — pending
-    Aristotle: pending
+    Lean: SKEFTHawking.RelativisticAcousticMetric.metric_eq
+    Source: Bilic, CQG 16, 3953 (1999), Eq. (21)
 
     Args:
         v: Flow velocity [m/s].
-        v_F: Fermi velocity [m/s].
-        w: Specific enthalpy density [J/m²].
-        n: Number density [m⁻²].
+        v_F: Fermi velocity, the limiting speed of the fluid [m/s].
 
     Returns:
-        Determinant (negative real number).
+        3x3 array.
     """
-    c_s = v_F / np.sqrt(2)
-    Omega_sq = (n / (w * c_s)) ** 2
-    # det of 3×3 block-diag = det(2×2 block) × g_yy
-    # 2×2 block det = Omega_sq^2 × [-(c_s² - v²)/v_F² × 1 - (v/v_F²)²]
-    #               = Omega_sq^2 × [-(c_s² - v² + v²)/v_F²]
-    #               = -Omega_sq^2 × c_s²/v_F²
-    # Full: -Omega_sq^3 × c_s²/v_F²
-    return -(Omega_sq**3) * c_s**2 / v_F**2
+    b = v / v_F
+    u = np.array([-1.0, b, 0.0]) / np.sqrt(1 - b**2)
+    return np.diag([-1.0, 1.0, 1.0]) + 0.5 * np.outer(u, u)
+
+
+def dirac_fluid_surface_gravity(dv_dx):
+    """Surface gravity of a sonic horizon in a Dirac fluid, ``2 |dv/dx|``.
+
+    The slow sound ray has the velocity ``(v - c_s)/(1 - v c_s/v_F^2)``. Its gradient at ``v = c_s`` is
+    ``v'/(1 - c_s^2/v_F^2)``, with ``c_s^2 = v_F^2/2``. A nonrelativistic fluid has ``|dv/dx|``.
+
+    Lean: SKEFTHawking.RelativisticAcousticMetric.hasDerivAt_ray_dirac
+    Source: Bilic, CQG 16, 3953 (1999), Eq. (70)
+
+    Args:
+        dv_dx: Gradient of the flow velocity at the horizon [1/s].
+    """
+    return 2 * abs(dv_dx)
 
 
 def dirac_fluid_horizon_velocity(v_F):
@@ -6814,130 +6780,6 @@ def dirac_fluid_horizon_velocity(v_F):
         Horizon velocity v_horizon [m/s].
     """
     return v_F / np.sqrt(2)
-
-
-def dirac_fluid_hawking_temperature(dv_dx, v_F=1.0e6):
-    """Analog Hawking temperature for Dirac fluid flow.
-
-    T_H = ℏ |dv/dx|_horizon / (2π k_B)
-
-    For a constriction of length L: |dv/dx| ~ c_s / L.
-    For the Dean bilayer nozzle (L ~ 200 nm): T_H ~ 2.4 K.
-
-    This is 10⁹ times larger than BEC T_H (~ nK).
-
-    Lean: graphene_T_H_formula (GrapheneHawking.lean) — pending
-    Aristotle: pending
-    Source: Deep research §3; Unruh PRL 46, 1351 (1981) for general formula
-
-    Args:
-        dv_dx: Velocity gradient at horizon |dv/dx| [s⁻¹].
-        v_F: Fermi velocity [m/s] (default: monolayer graphene).
-
-    Returns:
-        Hawking temperature T_H [K].
-    """
-    from src.core.constants import HBAR, K_B
-    return HBAR * abs(dv_dx) / (2 * np.pi * K_B)
-
-
-def dirac_fluid_hawking_from_geometry(nozzle_length_m, v_F=1.0e6):
-    """Hawking temperature from constriction geometry.
-
-    Estimates T_H for a smooth constriction of length L where the
-    velocity changes by ~c_s across the nozzle:
-    |dv/dx| ≈ c_s / L, so T_H ≈ ℏ c_s / (2π k_B L).
-
-    Lean: pending
-    Aristotle: pending
-    Source: Deep research §3, geometry estimate
-
-    Args:
-        nozzle_length_m: Effective gradient length [m].
-        v_F: Fermi velocity [m/s].
-
-    Returns:
-        Estimated T_H [K].
-    """
-    from src.core.constants import HBAR, K_B
-    c_s = v_F / np.sqrt(2)
-    dv_dx = c_s / nozzle_length_m
-    return HBAR * dv_dx / (2 * np.pi * K_B)
-
-
-def dirac_fluid_dissipation_window(T_H_K, l_mr_m, v_F=1.0e6):
-    """Ratio ω_H / Γ_mr: the dissipation window for Hawking detection.
-
-    ω_H = k_B T_H / ℏ (characteristic Hawking frequency)
-    Γ_mr = v_F / l_mr (momentum-relaxation rate)
-
-    Ratio > 1 means Hawking modes are above the dissipative floor.
-    For Dean nozzle (T_H ≈ 2.4 K, l_mr ≈ 5 μm): ratio ≈ 1.6.
-    For cleaner samples (l_mr ~ 15 μm): ratio ≈ 5.
-
-    Lean: pending
-    Aristotle: pending
-    Source: Deep research §3
-
-    Args:
-        T_H_K: Hawking temperature [K].
-        l_mr_m: Momentum-relaxation mean free path [m].
-        v_F: Fermi velocity [m/s].
-
-    Returns:
-        ω_H / Γ_mr (dimensionless).
-    """
-    from src.core.constants import HBAR, K_B
-    omega_H = K_B * T_H_K / HBAR
-    Gamma_mr = v_F / l_mr_m
-    return omega_H / Gamma_mr
-
-
-def graphene_two_sided_excess_psd(omega, sigma_Q_SI, greybody, occupation):
-    """Symmetrized two-sided excess current PSD at positive frequency [A²/Hz]."""
-    from src.core.constants import HBAR
-    return 2 * HBAR * omega * sigma_Q_SI * greybody * occupation
-
-
-def graphene_hawking_noise_psd(omega, sigma_Q_SI, T_H_K, greybody=1.0):
-    """Current noise PSD from analog Hawking radiation in graphene.
-
-    The modeled electrical coupling of a bilayer-graphene nozzle gives the
-    symmetrized two-sided excess at positive frequency:
-
-        ΔS_I(ω) = 2 ℏω σ_Q Γ(ω) n_H(ω)
-
-    where:
-        ℏω     = photon energy [J]
-        σ_Q    = quantum-critical conductance [S]
-        Γ(ω)   = greybody transmission factor (≤ 1)
-        n_H(ω) = 1/(exp(ℏω/k_BT_H) - 1) = Hawking occupation
-
-    Units: [J] × [S] × [1] × [1] = [A²·s] = [A²/Hz]  ✓
-
-    The previously used prefactor (2e²/π) is DIMENSIONALLY WRONG:
-    [C²] × [S] × [s⁻¹] = [A⁴·s⁴/(kg·m²)] ≠ [A²/Hz].
-    The error is the substitution ℏ → e²/π, introducing an extraneous
-    conductance quantum 2e²/h ≈ 77.5 μS.
-
-    Lean: SKEFTHawking.GrapheneNoiseFormula.grapheneNoisePSD_dimensional;
-          SKEFTHawking.GrapheneNoiseFormula.hawkingNoisePSD_pos
-    Model motivation: Lit-Search/Phase-5w/5w-landauer-buttiker-noise.md
-        compares Callen-Welton and multichannel scattering descriptions.
-        Applying this normalization to graphene assumes a mode-to-current coupling.
-
-    Args:
-        omega: Angular frequency [s⁻¹] (scalar or array).
-        sigma_Q_SI: Quantum-critical conductance [S].
-        T_H_K: Hawking temperature [K].
-        greybody: Greybody factor Γ(ω), scalar or array (default 1.0 = step horizon).
-
-    Returns:
-        ΔS_I [A²/Hz] (same shape as omega).
-    """
-    from src.core.constants import HBAR, K_B
-    n_H = 1.0 / (np.exp(HBAR * omega / (K_B * T_H_K)) - 1.0)
-    return graphene_two_sided_excess_psd(omega, sigma_Q_SI, greybody, n_H)
 
 
 def graphene_transverse_momentum(n, W):
@@ -7001,8 +6843,7 @@ def graphene_channel_spectrum_sum(beta, greybody):
 
     Lean: SKEFTHawking.DiracFluidWKB.channelSpectrumSum,
           channelSpectrumSum_nonneg, channelSpectrumSum_bounded_uniform
-    Source: Sum-over-channels structural form consumed by
-            src/graphene/wkb_spectrum.py.
+    Source: original
 
     Args:
         beta: |β_n|² array (per-channel Bogoliubov, non-negative).

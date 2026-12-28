@@ -17,10 +17,9 @@ its own timeline.
 
 Phase 5w formalizes analog Hawking radiation and SK-EFT dissipation in
 graphene Dirac fluid:
-- **Dirac-fluid acoustic metric** (`DiracFluidMetric.lean`)
-- **Dispersive + dissipative corrections** (`GrapheneHawking.lean`)
+- **Dirac-fluid acoustic metric** (`RelativisticAcousticMetric.lean`)
+- **Temperature of the outgoing sound** (`HotDampedHorizon.lean`)
 - **KSS bound, Lorenz ratio, transport counting** (`DiracFluidSK.lean`)
-- **Noise formula and signal-to-background ratio** (`GrapheneNoiseFormula.lean`)
 - **Paper 16** draft (2026-04-16 shipment)
 
 None of these touch:
@@ -28,8 +27,7 @@ None of these touch:
 - Gibbs-Duhem obstruction (dark-energy-specific)
 - DESI phenomenology (cosmology, not lab physics)
 
-The Dirac-fluid regime is `T_H ≈ 2.4 K` with `δ_diss ≈ +6.5%`,
-entirely laboratory-scale physics. Phase 5w's detection predictions are
+The horizon in the electron fluid is laboratory-scale physics. Phase 5w's results are
 orthogonal to the Volovik-family obstruction landscape.
 
 ---
@@ -38,12 +36,8 @@ orthogonal to the Volovik-family obstruction landscape.
 
 **Unchanged.** 5w continues with:
 
-1. **Paper 16** (graphene Dirac fluid) — formalization layer complete,
-   25 Lean theorems / 95 tests
-2. **Experimental platform development** — graphene Dirac fluid as
-   complement to polariton/BEC
-3. **W10b figures** — paper16 figures are the sole remaining
-   validate.py item (pre-existing)
+1. **Letter E2 and paper 16** on the horizon of an electron fluid
+2. **Comparison of platforms** in D1
 
 ---
 

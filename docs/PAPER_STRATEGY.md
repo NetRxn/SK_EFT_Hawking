@@ -75,7 +75,7 @@ Target: *Physical Review D* (long article).
 
 Audience: analog-gravity, condensed matter (BEC / polariton / Dirac-fluid graphene), gravitational-wave-adjacent.
 
-Content: damping terms at every derivative order; CGL FDR derivation; temperature of a damped horizon, for a gas that moves with the condensate and for one with its own velocity; spectrum of a damped horizon at finite frequency, the share of the environment in the outgoing mode, and its absorption with dispersion (no noise floor at zero temperature of the environment); BEC predictions; polariton Tier-1 with stimulated-Hawking amplification; graphene Dirac-fluid 3×3 metric block-diagonalization, 92% Lean theorem reuse, Wiedemann-Franz violation, closed-form noise spectrum from Keldysh FDT + Landauer-Büttiker. Sidebar: how Aristotle's counterexample fixed the FirstOrderKMS axiom.
+Content: damping terms at every derivative order; CGL FDR derivation; temperature of a damped horizon, for a gas that moves with the condensate and for one with its own velocity; spectrum of a damped horizon at finite frequency, the share of the environment in the outgoing mode, and its absorption with dispersion (no noise floor at zero temperature of the environment); BEC predictions; polariton Tier-1 with stimulated-Hawking amplification; electron liquid in graphene: metric and surface gravity of a relativistic fluid, temperature of the sound that leaves a horizon in a hot fluid, limit for viscous fluids. Sidebar: how Aristotle's counterexample fixed the FirstOrderKMS axiom.
 
 Sources: Papers 1, 2, 4, 12, 16a; Phase 5w + Phase 5d + Phase 5u material.
 

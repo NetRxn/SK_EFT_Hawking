@@ -6,7 +6,7 @@
 
 **Quantum information (Chain 7 / Paper 18).** Berry-phase and symmetry-protected two-qubit gates are an active experimental frontier in neutral-atom and Fermi-Hubbard hardware — Kiefer *et al.* (arXiv:2507.22112, Nature 2026) is the target we formalize — but no formally verified version of any geometric quantum gate exists elsewhere, as best we can determine. Paper 18's abstract explicitly invites correction if prior work exists in Isabelle/HOL (AFP), Coq (QuantumLib / QWIRE), or Agda quantum libraries; none has been located. The nearest comparable formal work in Lean is the project's own Fibonacci-braiding universality proof (Chain 3), which protects gates via topological order rather than chiral symmetry. The two are **complementary, not competing**: Paper 18 documents symmetry-protected protection at the algebraic-core level; Chain 3 documents topological protection at the full MTC level. Together they give the project two distinct machine-checked protected-gate mechanisms, covering both branches of the current industry landscape (anyon-based at Microsoft; transmon/Fermi-Hubbard/neutral-atom at Google, IBM, ETH).
 
-**Experimental platforms (Chain 8 / Paper 16a).** The Dean group at Columbia (Geurs *et al.* 2509.16321, Sept 2025) realized the first electronic sonic horizon in bilayer graphene. That is the single most actionable new analog-gravity experimental fact since Steinhauer's BEC horizon. Andrew Lucas (CU Boulder, co-author) has deep SK-EFT engagement — he co-authored the original Crossley–Glorioso–Liu papers this project's EFT framework is built on. Nobody else is combining **SK-EFT + graphene analog gravity + formal verification**. Carusotto (Trento), Snoke (Pittsburgh), and the LKB Paris group are active on the polariton side; none of them has a graphene extension. Paper 16a claims the **first graphene-Dirac-fluid analog-Hawking formalization with a current-noise formula**. The 92% theorem-reuse from the 1+1D WKB machinery means this lead is defensible: anyone replicating the result has to redo the entire `WKBConnection.lean` / `HawkingUniversality.lean` pipeline first.
+**Electron fluids (Chain 8).** Geurs *et al.* (arXiv:2509.16321) realized the first electronic sonic horizon in bilayer graphene. Our result is a limit: the thermal noise of the electrons hides the Hawking temperature, and the outgoing sound has about 10 K instead of 0.5 K. The letter E2 states the limit for every viscous fluid and names what an experiment can still show.
 
 **Dark sector (Chain 9 / Paper 17).** Machine-checked Gibbs–Duhem-type structural obstructions on emergent-vacuum dark-energy frameworks are new (the Phase 5y closure, cross-referenced by Chain 9). Berezhiani–Khoury's 2025 review (arXiv:2505.23900) has no quantitative merger forecast. Paper 17 gives an estimate whose main unknown is the size of the compressed region, so it cannot yet serve as a forecast.
 
@@ -17,7 +17,7 @@
 | Work | Venue | Timeline | Status |
 |------|-------|----------|--------|
 | Paper 18 — Fermi-Hubbard geometric quantum gate (Phase 5t) | TBD | TBD | Draft complete; all P1 claims-reviewer + figure-reviewer + adversarial-reviewer findings cleared (session-9 FINAL+++) |
-| Paper 16a — Graphene Dirac fluid SK-EFT + analog Hawking (Phase 5w) | TBD | TBD | Draft complete; reviewed by 3 independent Opus agents (claims + figures + adversarial) |
+| E2, thermal noise hides the Hawking temperature of a sonic horizon in an electron fluid (Phase 5w) | TBD | TBD | Draft complete |
 | Paper 17 — Dark-sector connections (Phase 5x/5y integrated) | TBD | TBD | Draft complete |
 
 Venues and submission dates are not yet locked down in any roadmap source consulted; all three are marked TBD pending the arXiv-voucher prerequisite and the Phase 5v readiness-gate process. What *is* settled: none of the three requires further Lean work to reach submission-readiness — the bottleneck is the submission pipeline itself, not the underlying verification.
@@ -36,9 +36,9 @@ Venues and submission dates are not yet locked down in any roadmap source consul
 
 ## Experimental Collaboration Targets
 
-- **Dean group (Columbia, bilayer graphene sonic horizon)** — primary target for Paper 16a; has the realized sonic-horizon device
+- **Dean group (Columbia, bilayer graphene sonic horizon)** — has the realized sonic-horizon device that E2 analyzes
 - **Lucas group (CU Boulder, transport theory)** — co-author on Dean paper, deep SK-EFT engagement; natural theory-side collaborator
-- **Kim group (Harvard, noise thermometry)** — has the current-noise instrument required to read `ΔS_I(ω)` predicted by `GrapheneNoiseFormula.lean`
+- **Kim group (Harvard, noise thermometry)** — has a noise thermometer that could measure the temperature of the outgoing sound
 - **Falque / LKB Paris (polariton programmable horizons)** — Chain 1 polariton track, reservoir-corrected predictions from Paper 12 remain actionable; referenced here for cross-platform context
 - **Kiefer group (ETH, Fermi-Hubbard dimer)** — experimental referent for Paper 18 (arXiv:2507.22112); collaboration motivation is methodological (their experiment, our formal verification) rather than joint-experiment
 - **Euclid + Roman weak-lensing consortia (SFDM cluster-merger stacking)** — possible partner once a simulation supplies the size of the compressed region; no signal-to-noise target is supported before that

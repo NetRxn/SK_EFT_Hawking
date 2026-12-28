@@ -39,27 +39,22 @@ Dynamical KMS condition for quadratic actions → damping terms at every derivat
 - Polariton platforms are ~10^10 x hotter than BEC systems. Tier 1 predictions computed with regime classification by cavity lifetime.
 
 **Phase 5w extension (April 2026): Graphene Dirac fluid.**
-The entire 1+1D BEC chain has been extended to the 2+1D graphene Dirac fluid — a natively relativistic system where the Dean group at Columbia demonstrated the first electronic sonic horizon (Geurs et al. 2509.16321, Sept 2025). Key results:
-- 3×3 acoustic metric block-diagonalizes for quasi-1D flow → existing 1+1D WKB machinery applies directly (92% Lean theorem reuse)
-- Predicted T_H ≈ 2.4 K for Dean bilayer nozzle (10⁹× BEC)
-- Dissipative correction δ_diss ≈ +6.5% is comparable to the dispersive δ_disp ≈ −2.8%. The modeled net shift is about +3.7%, and its sign is not yet a prediction
-- Transport counting in 2+1D: 2 first-order (conformal), ~9 second-order (vs 2 in BEC)
-- Wiedemann-Franz violation L/L₀ > 200× from two-channel transport
-- Detection: current noise S_I(ω) in 0.5-85 GHz. The one-sided excess is about 2% of the thermal background, so calibration sets the limit
-- Lean: DiracFluidMetric (9 thms) + GrapheneHawking (6 thms) + DiracFluidSK (9 thms) = 24 new, 0 sorry
-- Paper 16 drafted, reviewed by 3 independent Opus agents (claims + figures + adversarial)
+Geurs et al. (arXiv:2509.16321) drove the electron fluid of bilayer graphene through a nozzle faster than its sound. Key results:
+- A neutral Dirac fluid is relativistic. Its horizon has the surface gravity 2|dv/dx|, twice the value of a nonrelativistic fluid (`RelativisticAcousticMetric`)
+- The electrons are at about 150 K and the Hawking temperature is about 0.5 K. Viscosity carries thermal noise into the outgoing sound, which has about 10 K (`HotDampedHorizon`, letter E2)
+- A viscous fluid shows its Hawking temperature only for a collision time below 0.28 ħ/(k_B T)
+- Transport counting in 2+1D: two first-order coefficients in a conformal charged fluid
 
 **What's missing:**
 - Experimental verification (BEC/polariton). The Paris polariton group (Falque et al.) has observed negative-energy partner modes; spontaneous Hawking radiation detection is plausible within 1-2 years.
-- Experimental verification (graphene). The Dean group has the sonic horizon; the Kim group (Harvard) has the noise thermometer. Neither has attempted Hawking detection. Collaboration outreach to Lucas/Dean can now proceed with this noise model.
-- The graphene noise formula ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω) is a two-sided model excess motivated by the Callen–Welton relation and multichannel scattering. Remaining uncertainties: the coupling of the modes to the measured current, and the device-specific greybody factor Γ(ω).
+- Experimental verification (graphene). A measurement in the published device would see the noise of the fluid. The drop of the noise at the horizon is a possible signal in a nozzle with much less friction.
 - Paper submission. Papers 1 (PRL), 2 (PRD), 4 (PRD) cover BEC; Paper 12 covers polariton; Paper 16 (new) covers graphene. None submitted.
 
 **Key insight discovered during formalization:** The original KMS symmetry axiom was too weak (only constrained 4/9 action components). Aristotle found a counterexample. The corrected FirstOrderKMS constrains all 9 components. This is a concrete case of formal verification catching a physics error.
 
-**Key insight from Phase 5w:** For graphene, the modeled dissipative and dispersive corrections to T_H are comparable (about +6.5% and −2.8%) and partly cancel. The sign of the net shift is not yet a prediction: it needs a measured electron–electron scattering length and a device-specific dispersive calculation. The SK-EFT framework contributes the systematic organization (transport counting, FDR constraints, formal verification) and the dissipative shift itself.
+**Key insight from Phase 5w:** the temperature of the fluid matters more than the corrections to the Hawking temperature. Sound that needs collisions cannot be much colder than the fluid that carries it.
 
-**Implication:** The SK-EFT framework is the correct language for dissipative analog gravity. If polariton experiments confirm the spectral predictions, this validates the EFT methodology for all emergent geometries. The graphene extension opens a new experimental frontier with T_H nine orders of magnitude above BEC and a realized sonic horizon. If the noise spectrum prediction is confirmed, it would be the first observation of analog Hawking radiation in an electronic system.
+**Implication:** The SK-EFT framework is the correct language for dissipative analog gravity. If polariton experiments confirm the spectral predictions, this validates the EFT methodology for all emergent geometries.
 
 ---
 
@@ -260,16 +255,16 @@ Python mirror (`src/fermi_hubbard/dimer.py` + `src/experimental/doublon_gate.py`
 
 ## Chain 8: Graphene Dirac-Fluid Hawking Radiation
 
-**Status: SOLID through formalized predictions; detection pending.**
+**Status: settled. The Hawking temperature is hidden by the noise of the electron fluid.**
 
 **The chain:**
-Graphene electronic sonic horizon (Dean group, Columbia, Sept 2025) → 3×3 acoustic metric for 2+1D Dirac fluid → block-diagonalization for quasi-1D flow → 1+1D WKB machinery applies directly (≈92% Lean theorem reuse from the existing `WKBAnalysis.lean`, `WKBConnection.lean`, `HawkingUniversality.lean`, `AcousticMetric.lean`) → predicted T_H ≈ 2.4 K for Dean bilayer nozzle (9 orders above BEC) → dissipative δ_diss ≈ +6.5% vs. dispersive δ_disp ≈ −2.8% → Wiedemann–Franz violation L/L₀ > 200× from two-channel transport → noise-spectrum formula `ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω)` as a two-sided model excess motivated by the Callen–Welton relation and multichannel scattering.
+Sonic horizon in a bilayer-graphene nozzle (Geurs et al. 2025) → metric of a nonrelativistic or relativistic fluid → surface gravity → viscosity carries the thermal noise of the electrons into the outgoing sound → T_out = √(a T_H T_F/2), about 10 K for T_H = 0.5 K → limit for every viscous fluid.
 
-**Lean modules (all zero sorry):** `DiracFluidMetric.lean` (9 thms), `GrapheneHawking.lean` (7 thms), `DiracFluidSK.lean` (9 thms), `GrapheneNoiseFormula.lean` (8 thms — corrected formula), `QuasiOneDReduction.lean` (extensions; Γ₀ ≈ 0.99994 and quasi-1D bound error ≤ 1.8% verified in Wave 10c). Python companions under `src/graphene/` (`bilayer_eos.py`, `hawking_predictions.py`, `platform_comparison.py`, `transport_counting.py`, `wkb_spectrum.py`).
+**Lean modules:** `RelativisticAcousticMetric.lean`, `HotDampedHorizon.lean`, `DiracFluidSK.lean`, `GrapheneSingleModeNoise.lean`, `QuasiOneDReduction.lean`. Python: `src/graphene/horizon_noise.py`, `src/graphene/transport_counting.py`.
 
-**What's missing:** Detection itself. The Dean group has the sonic horizon; the Kim group (Harvard) has the noise thermometer; neither has attempted Hawking-radiation detection. Principal device-level uncertainty is the greybody factor `Γ(ω)` — the framework derivation is complete but the experimentalist-specific sample geometry sets the final bandwidth.
+**What's missing:** the coupling of sound to a current or voltage probe, and a nozzle in which friction is slower than the surface gravity.
 
-**Implication:** Opens a second experimental frontier alongside polaritons. T_H in the 1–3 K range with a realized sonic horizon in a solid-state system. Paper 16a documents the platform end-to-end.
+**Implication:** a search for Hawking radiation in an electron fluid should look for the drop of the noise at the horizon or for correlations across it. Condensates do not have this limit, because their sound needs no collisions.
 
 ---
 
@@ -506,7 +501,7 @@ The architecture grew from its original 14 by three quantum-computation addition
 | 3 | **I2** | Verified Statistical Estimators and the lean-tensor-categories Library |
 | 3 | **I3** | **Verified Stochastic Calculus for Mathlib4 — Stochastic Integral, Quadratic Variation, Itô's Lemma, and LDP Foundations** (added Phase 6n Session 4 under Pipeline Invariant #14 user-auth) |
 | 4 | **E1** | Falsifiable Hawking Spectrum for Polariton Microcavities at Paris-LKB Device Parameters |
-| 4 | **E2** | Falsifiable Hawking Noise Spectrum for Graphene Dirac-Fluid at Dean-Kim-Lucas Device Parameters |
+| 4 | **E2** | Thermal noise hides the Hawking temperature of a sonic horizon in an electron fluid |
 
 **Readiness (as of 2026-06-10):** All 17 bundles are **drafted** (every `papers/<X>/` directory stands, including D6/D7/D8). The heatmap's GREEN semantics were **tightened on 2026-06-10** (S5 closure of the external-review remediation): GREEN now additionally requires a *recorded* fresh-context full-bundle Stage-13 review — "no findings recorded" no longer counts as "reviewed and passed". Current verdicts: **14 of 17 GREEN; F, D2, and L2 are RED**, each carrying the same 6 open adversarial findings (3 critical / 2 major / 1 minor) from the paper10 generation-constraint review — these are owned by the dedicated Phase 5q.B session, whose Lean substrate (the spectra-free `8 ∣ σ` / `16 ∣ σ` discharge, Chain 2) is precisely what the pending reframe will consume.
 
@@ -612,7 +607,7 @@ Process hardening shipped with the remediation:
 - **Papers 7/8 (chirality wall)** — timely given the ongoing TPF/GS debate in the lattice-QFT community.
 - **Paper 14 (braided MTC + knot invariants)** — first complete Ising braided MTC and first formally verified knot invariants.
 - **Paper 15 (methodology)** — the 12-stage verification pipeline + Stage 13 adversarial review + Stage 14 QI register, written up as a reusable recipe for formal-verification-led physics research.
-- **Paper 16a (graphene Dirac fluid)** — timely given the Dean group's 2025 sonic-horizon realization.
+- **E2 (electron fluid in graphene)**: a limit for the first electronic sonic horizon (Geurs et al. 2025).
 - **Paper 16b (WRT TQFT formalization)** — first complete surgery-based TQFT pipeline in any proof assistant.
 - **Paper 17 (dark-sector connections)** — SFDM merger forecast is the most actionable new prediction; Gibbs–Duhem obstruction is a genuine structural negative result.
 - **Paper 18 (geometric quantum gate)** — first formally verified symmetry-protected two-qubit gate; quantum-information relevance.

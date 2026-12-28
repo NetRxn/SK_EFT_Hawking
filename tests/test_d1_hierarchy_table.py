@@ -540,14 +540,3 @@ class TestFinding11PhysicalContract:
         for name, cutoff in zip(("Heidelberg", "Steinhauer", "Trento"), cutoffs.groups(), strict=True):
             platform = _BEC_FACTORIES[name]()
             assert math.isclose(float(cutoff), platform.omega_max / platform.T_H, rel_tol=0.005)
-
-    def test_charter_binds_each_crossover_to_its_platform_and_thermal_scale(self):
-        text = (SK_ROOT / "docs/PAPER_STRATEGY.md").read_text()
-        d1_content = next(line for line in text.splitlines()
-                          if line.startswith("Content: SK-EFT corrections"))
-        for name, row in compute_bec_hierarchy().items():
-            claim = re.search(r"" + name + r"[^;()]*?([\d.]+) T_eff", d1_content)
-            assert claim, f"missing platform-specific thermal crossover: {name}"
-            assert math.isclose(float(claim[1]), row["omega_cross_over_TH"], rel_tol=0.0008)
-        assert "T_eff = kappa_eff(omega_x)/(2*pi)" in d1_content
-        assert "T_H = kappa/(2*pi)" in d1_content

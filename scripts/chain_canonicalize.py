@@ -50,7 +50,7 @@ def _looks_invalid(target: str) -> bool:
     """A target that is an expression, file path, ratio, or multi-word prose —
     not an identifier/bibkey — is a mis-tagged link, auto-rejectable without a
     human. (Strips one trailing ``(...)`` value annotation first, e.g.
-    ``Dean_bilayer_nozzle.T_H_K (2.4 K)`` -> the param path.)"""
+    ``Steinhauer.kappa (290 /s)`` -> the param path.)"""
     base = re.sub(r"\s*\([^)]*\)\s*$", "", (target or "")).strip()
     if not base:
         return True

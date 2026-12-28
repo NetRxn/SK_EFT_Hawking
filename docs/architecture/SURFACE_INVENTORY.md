@@ -216,16 +216,16 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
-| `provenance.PARAMETER_PROVENANCE` | 216 |
+| `provenance.PARAMETER_PROVENANCE` | 209 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 758 |
+| `citations.CITATION_REGISTRY` | 765 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
 | bundle | tier | apexes | title |
 |---|---:|---:|---|
 | `F` | 0 | 30 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
-| `D1` | 1 | 40 | Analog Hawking across three platforms |
+| `D1` | 1 | 36 | Analog Hawking across three platforms |
 | `D2` | 1 | 58 | Anomaly constraints on SM particle content |
 | `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |
 | `D4` | 1 | 64 | Topological quantum computation foundations |
@@ -244,5 +244,5 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `I2` | 3 | 12 | Modular data of SU(2)_k at every level in Lean 4 |
 | `I3` | 3 | 12 | Verified Stochastic Calculus for Mathlib4 — Stochastic Integ |
 | `E1` | 4 | 4 | Paris-LKB polariton letter |
-| `E2` | 4 | 5 | Dean-Kim-Lucas graphene letter |
+| `E2` | 4 | 4 | Dean-Kim-Lucas graphene letter |
 

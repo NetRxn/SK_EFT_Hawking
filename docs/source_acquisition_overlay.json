@@ -53,7 +53,7 @@
   },
   "Zhao2023": {
     "load_bearing": true,
-    "reason": "Supplies Monolayer_100nm.c_s; cited by D1 and E2.",
+    "reason": "Speed v_F/sqrt(2) of the energy wave in the Dirac fluid.",
     "route": "paywalled",
     "route_note": "Nature 614. CHECK arXiv and any author postprint before purchase -- not yet checked as of 2026-08-15, so the paywalled label is provisional."
   },

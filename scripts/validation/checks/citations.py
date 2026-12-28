@@ -296,12 +296,8 @@ def _lookup_provenance_value(prov_key, experiments, atoms, polariton_platforms):
     # The three registries the caller passes explicitly, then EVERY other
     # dict-of-dicts registry in constants.
     #
-    # ⚠️ This branch used to hand-list ATOMS / EXPERIMENTS / POLARITON_PLATFORMS
-    # only, so `GRAPHENE_PLATFORMS` was invisible: all six `Dean_bilayer_nozzle.*`
-    # entries resolved to None and sat inside the "inherited debt" ceiling,
-    # unnoticed, because an unresolvable entry is *counted* rather than *reported*.
-    # A hand-listed consumer set beside a registry is the defect class ADR-009
-    # exists to close (cf. H4), so the sweep is derived, not extended by one.
+    # The sweep over the remaining registries is derived and not a list of names, so a new
+    # registry is compared without a change here.
     for registry in (atoms, experiments, polariton_platforms):
         if group in registry:
             return registry[group].get(key)

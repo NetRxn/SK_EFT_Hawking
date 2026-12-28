@@ -248,102 +248,6 @@ HBN_DIELECTRIC_PARA = 6.7             # hBN out-of-plane dielectric constant
 # gives α_eff ≈ 2.2/2.0 ≈ 1.1 (geometric mean approach gives ~0.5-0.9)
 ALPHA_GRAPHENE_HBN = 0.7              # Representative value on hBN (range 0.5-0.9)
 
-GRAPHENE_PLATFORMS = {
-    'Dean_bilayer_nozzle': {
-        'description': 'Dean group bilayer graphene de Laval nozzle '
-                       '(Geurs et al. 2509.16321, first electronic sonic horizon)',
-        'v_F': 1.0e6,                  # m/s (Fermi velocity, bilayer ≈ monolayer)
-        'c_s': 4.4e5,                  # m/s (bilayer sound speed; Geurs 2025)
-        'alpha_eff': 0.7,              # effective coupling on hBN
-        'nozzle_throat_nm': 200,       # nm (throat length L; gradient length scale)
-        'channel_width_nm': 1000,      # nm (channel width W; Dean geometry, Phase 5w §2)
-        # ⚠️ DEAD LITERAL — overwritten below by l_ee = ℏv_F/(k_B T) = 50.92 nm for
-        # every platform. Retained only as the deep-research §1.4 cross-reference;
-        # no caller ever observes 51.
-        'l_ee_nm': 51,                 # nm (electron-electron mean free path; deep research §1.4)
-        'v_over_c_s_horizon': 0.985,   # dimensionless (flow velocity / c_s at horizon for Γ₀ ≈ 0.9994)
-        'T_ambient_K': 150,            # K (cryogenic operating temperature)
-        'T_imp_K': 80,                 # K (disorder temperature, device-dependent)
-        'l_mr_um': 5.0,               # μm (momentum-relaxation mean free path)
-        'n_min_cm2': 5e10,             # cm⁻² (charge inhomogeneity at CNP)
-        'sigma_Q_e2h': 4.0,           # σ_Q in units of e²/h (universal, Majumdar)
-        'eta_over_s_KSS': 4.0,        # η/s in units of ℏ/(4πk_B) (Majumdar)
-        # Derived Hawking parameters (from deep research §3)
-        'gradient_s1': 2.0e12,         # s⁻¹ (|dv/dx| at horizon, estimated)
-        'T_H_K': 2.4,                 # K (predicted analog Hawking temperature)
-        'dispersion_type': 'subluminal',
-    },
-    'Monolayer_100nm': {
-        'description': 'Monolayer graphene constriction W ~ 100 nm (PROJECTED)',
-        'v_F': 1.0e6,
-        'c_s': 7.1e5,                  # m/s (v_F/√2 for conformal monolayer)
-        'alpha_eff': 0.7,
-        'nozzle_throat_nm': 100,
-        'T_ambient_K': 100,
-        'T_imp_K': 80,
-        'l_mr_um': 10.0,
-        'n_min_cm2': 1e10,
-        'sigma_Q_e2h': 4.0,
-        'eta_over_s_KSS': 4.0,
-        'gradient_s1': 7.1e12,
-        'T_H_K': 8.7,
-        'dispersion_type': 'subluminal',
-    },
-    'Monolayer_50nm': {
-        'description': 'Monolayer graphene constriction W ~ 50 nm (PROJECTED)',
-        'v_F': 1.0e6,
-        'c_s': 7.1e5,
-        'alpha_eff': 0.7,
-        'nozzle_throat_nm': 50,
-        'T_ambient_K': 100,
-        'T_imp_K': 80,
-        'l_mr_um': 10.0,
-        'n_min_cm2': 1e10,
-        'sigma_Q_e2h': 4.0,
-        'eta_over_s_KSS': 4.0,
-        'gradient_s1': 1.4e13,
-        'T_H_K': 17.0,
-        'dispersion_type': 'subluminal',
-    },
-    'PN_junction_10nm': {
-        'description': 'Graphene p-n junction d ~ 10 nm — single-particle Dirac '
-                       'analog (Klein tunneling, NOT acoustic horizon; PROJECTED)',
-        'v_F': 1.0e6,
-        'c_s': 1.0e6,                  # v_F (single-particle, not acoustic)
-        'alpha_eff': 0.7,
-        'nozzle_throat_nm': 10,
-        'T_ambient_K': 100,
-        'T_imp_K': 80,
-        'l_mr_um': 10.0,
-        'n_min_cm2': 1e10,
-        'sigma_Q_e2h': 4.0,
-        'eta_over_s_KSS': 4.0,
-        'gradient_s1': 1.0e14,
-        'T_H_K': 120.0,
-        'dispersion_type': 'subluminal',
-    },
-}
-
-# Derived graphene parameters
-for _name, _plat in GRAPHENE_PLATFORMS.items():
-    _cs = _plat['c_s']
-    _L = _plat['nozzle_throat_nm'] * 1e-9  # convert nm → m
-    # Hawking frequency ω_H = k_B T_H / ℏ
-    _plat['omega_H_s1'] = K_B * _plat['T_H_K'] / HBAR
-    # e-e scattering mean free path at T_ambient
-    _plat['l_ee_nm'] = HBAR * _plat['v_F'] / (K_B * _plat['T_ambient_K']) * 1e9
-    # Momentum-relaxation rate
-    _plat['Gamma_mr_s1'] = _plat['v_F'] / (_plat['l_mr_um'] * 1e-6)
-    # Dissipation window: ω_H / Γ_mr
-    _plat['omega_H_over_Gamma_mr'] = _plat['omega_H_s1'] / _plat['Gamma_mr_s1']
-    # T_H / T_ambient ratio
-    _plat['T_H_over_T_ambient'] = _plat['T_H_K'] / _plat['T_ambient_K']
-    # σ_Q in SI
-    _plat['sigma_Q_SI'] = _plat['sigma_Q_e2h'] * E_CHARGE**2 / (2 * np.pi * HBAR)
-    # Planckian scattering rate (Gallagher 2019: τ_ee⁻¹ = 0.20 k_BT/ℏ)
-    _plat['Gamma_ee_s1'] = 0.20 * K_B * _plat['T_ambient_K'] / HBAR
-
-
 # ════════════════════════════════════════════════════════════════════
 # Kappa-scaling test configuration
 # The kappa-scaling test varies surface gravity kappa while holding
@@ -3008,7 +2912,7 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
 # 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
-COUNT_LITERAL_CEILING = 62       # hardcoded "N theorems/modules/sorry" in paper prose
+COUNT_LITERAL_CEILING = 61       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -3069,7 +2973,7 @@ SIMP_PROJECTION_ALLOWLIST = frozenset({
 #: either. Two instruments on one population, which is this project's own rule.
 SIMP_PROJECTION_CEILING = 7
 
-NUMERICAL_LITERAL_CEILING = 78  # inline unit-bearing values outside \input{tables/}
+NUMERICAL_LITERAL_CEILING = 75  # inline unit-bearing values outside \input{tables/}
 
 #: Sentences over 100 words in bundle body prose (TODO-D7, the readability half).
 #:

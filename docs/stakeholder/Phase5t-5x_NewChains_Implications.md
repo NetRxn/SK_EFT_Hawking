@@ -29,17 +29,17 @@ This is the **first formally verified symmetry-protected (non-topological) two-q
 
 ### What's verified
 
-Five new Lean modules carry the SK-EFT pipeline from 1+1D BEC phonons to the 2+1D graphene Dirac fluid, all at zero sorry. `DiracFluidMetric.lean` (9 theorems) constructs the 3×3 acoustic metric, proves Lorentzian signature, and shows block-diagonalization of the (t, x) block for quasi-1D flow — which is what lets the existing 1+1D WKB machinery apply directly (92% theorem reuse from `WKBAnalysis.lean`, `WKBConnection.lean`, `HawkingUniversality.lean`, `AcousticMetric.lean`). `GrapheneHawking.lean` packages the dispersive-correction bound and `T_eff > 0` for the Dean bilayer-nozzle geometry. `DiracFluidSK.lean` carries the 2+1D SK-EFT transport-counting: conformal bulk viscosity ζ = 0, two first-order transport coefficients, a KSS-bound lemma, and the EFT perturbativity envelope. `GrapheneNoiseFormula.lean` (8 theorems) records the current-noise formula `ΔS_I(ω) = 2ℏω σ_Q Γ(ω) n_H(ω)`, a two-sided model excess motivated by the Callen–Welton relation and multichannel scattering. `QuasiOneDReduction.lean` extensions (Wave 10c) bound the greybody factor (Γ₀ ≈ 0.99994, evaluated in Python) and bound the quasi-1D reduction error at ≤ 1.8%. Predicted Hawking temperature for the Dean bilayer nozzle: **T_H ≈ 2.4 K** — nine orders of magnitude above BEC. The modeled dissipative correction δ_diss ≈ +6.5% is comparable to the dispersive correction δ_disp ≈ −2.8% and partly cancels it. The sign of the net shift is not yet a prediction.
+A sonic horizon in an electron fluid emits sound that is much hotter than the Hawking temperature. The electrons in the nozzle of Geurs *et al.* are at about 150 K and the Hawking temperature is about 0.5 K. Viscosity carries the thermal noise of the electrons into the outgoing sound, which then has about 10 K. `HotDampedHorizon.lean` proves the bounds on this temperature from an integral that is an input. `RelativisticAcousticMetric.lean` proves that a neutral Dirac fluid has the surface gravity 2|dv/dx|, twice the value of a nonrelativistic fluid.
 
 ### Why it matters
 
-The BEC and polariton experimental tracks are now joined by a solid-state one. The Dean group at Columbia (Geurs *et al.* 2509.16321, Sept 2025) realized the **first electronic sonic horizon** in bilayer graphene; the Kim group (Harvard) has the noise thermometer required to read the predicted current-noise excess. Neither group has attempted a Hawking-radiation detection yet. Critically, co-author Andrew Lucas (CU Boulder) has deep SK-EFT engagement (co-authored the original CGL papers with Glorioso). This is the **first graphene-Dirac-fluid analog-Hawking formalization with a current-noise formula** in any proof assistant (Phase 5w). A modeled T_H in the 1–3 K range plus a realized horizon makes a solid-state test plausible. The one-sided excess is about 2% of the thermal background, so detection depends on independent transmission, readout and background calibration.
+The first electronic sonic horizon (Geurs *et al.*, arXiv:2509.16321) looks like a good place to search for Hawking radiation, because its Hawking temperature is a billion times higher than in a condensate. The noise of the fluid hides it. The same argument limits every fluid that carries sound by collisions: the Hawking temperature shows only if the time between collisions is below 0.28 ħ/(k_B T).
 
 ### What's next
 
-- Experimental-collaboration outreach: Lucas/Dean (Columbia bilayer nozzle), Kim (Harvard noise thermometer). The noise formula is a model, so collaboration conversations should cover the coupling of the modes to the measured current as well as the device geometry.
-- The main remaining uncertainties are the coupling of the modes to the measured current, which is assumed, and the device-specific **greybody factor Γ(ω)**, which is an adopted profile rather than a measured one.
-- Paper 16a `papers/paper16_graphene_sk_eft/paper_draft.tex` is drafted and documents the platform end-to-end. For the noise spectrum, D1 and E2 supersede it.
+- A test of the horizon by the drop of the noise, in a nozzle with much less friction than the published one.
+- The coupling of sound to a current or voltage probe.
+- Texts: letter E2, Sec. VI of D1 and paper 16.
 
 ---
 

@@ -116,11 +116,8 @@ Nothing else belongs here.
 | `src/gauge_erasure/__init__.py` | Non-Abelian Gauge Erasure Theorem. |
 | `src/gauge_erasure/erasure_theorem.py` | Non-Abelian Gauge Erasure Theorem: algebraic argument and analysis. In the Standard Model only U(1)_EM survives gauge erasure, so the superfluid phase carries electromagnetic Goldstone modes and nothing else. |
 | `src/graphene/bilayer_eos.py` | Bilayer graphene equation of state and conformal symmetry breaking. |
-| `src/graphene/hawking_predictions.py` | Hawking temperature predictions for graphene Dirac fluid platforms. |
 | `src/graphene/horizon_noise.py` | Sound that leaves a sonic horizon in a hot electron fluid, with viscosity and loss of momentum to the lattice. |
-| `src/graphene/platform_comparison.py` | Unified multi-platform comparison: BEC, polariton, and graphene. |
 | `src/graphene/transport_counting.py` | Transport coefficient classification for 2+1D relativistic charged Dirac fluid. |
-| `src/graphene/wkb_spectrum.py` | Hawking noise spectrum for graphene Dirac fluid platforms. |
 | `src/gravitational_waves/__init__.py` | Phase 6a Wave 2: gravitational waves from vestigial-phase susceptibility. |
 | `src/gravitational_waves/c_GW_computation.py` | Numerical c_GW from vestigial-phase susceptibility. |
 | `src/gravitational_waves/dispersion_relation.py` | Dispersion-correction probe for GW propagation. |
@@ -427,8 +424,8 @@ Nothing else belongs here.
 | `notebooks/Phase5s_FKGappedInterface_Technical.ipynb` | Phase 5s Wave 4 — Fidkowski-Kitaev gapped interface (Cayley calibration) — **Technical companion** to `lean/SKEFTHawking/FKGappedInterface.lean` and the bridge theorem `gapped_interface_dimensional_ladder` in `SPTClassification.lean`. |
 | `notebooks/Phase5t_DoublonGate_Stakeholder.ipynb` | The Doublon Geometric Gate — First Formally Verified Geometric Quantum Gate — **Stakeholder notebook** — accessible explanation of what Phase 5t proves and why it matters. |
 | `notebooks/Phase5t_DoublonGate_Technical.ipynb` | Phase 5t: Doublon Geometric SWAP Gate — Technical Notebook — **Target:** Kiefer et al. (Nature 2026, arXiv:2507.22112) — formally verified in Lean 4. |
-| `notebooks/Phase5w_GrapheneDiracFluid_Stakeholder.ipynb` | Analog Hawking Radiation in Graphene: Executive Summary — **For:** Experimental collaborators (Dean/Lucas, Kim/Yacoby, Bandurin) |
-| `notebooks/Phase5w_GrapheneDiracFluid_Technical.ipynb` | Phase 5w Wave 2: Graphene Dirac Fluid Analog Metric — **Technical notebook** — Dirac fluid acoustic metric, Hawking temperature predictions, dissipation window analysis. |
+| `notebooks/Phase5w_GrapheneDiracFluid_Stakeholder.ipynb` | Can a graphene nozzle show Hawking radiation? — **Overview notebook** |
+| `notebooks/Phase5w_GrapheneDiracFluid_Technical.ipynb` | A sonic horizon in the electron fluid of graphene — **Technical notebook** |
 | `notebooks/Phase5z_MajoranaRung_Stakeholder.ipynb` | Why Neutrinos Have Tiny Masses — The Standard Model has no right-handed neutrinos and gives neutrinos no mass. Oscillation experiments show that at least one neutrino has a mass of about 0.05 eV or more. That is ten million times less than the electron mass, unless all three masses are much larger than their differences. |
 | `notebooks/Phase5z_MajoranaRung_Technical.ipynb` | Right-Handed Neutrinos and the Seesaw: Technical Notebook — Numbers behind the seesaw relation, the $\mathbb{Z}_{16}$ count and neutrinoless double beta decay. The Lean statements are in `MajoranaRung.lean`, `NeutrinoMixing.lean` and `MajoranaRungDecoupling.lean`. |
 | `notebooks/Phase5z_ScalarRung_Stakeholder.ipynb` | Phase 5z Wave 1 — Stakeholder Notebook — **The question.** The Standard Model has a Higgs field whose vacuum expectation value (VEV) gives masses to the W and Z bosons and to all the matter particles via Yukawa couplings. We assume it is a *fundamental* field. But what if it is instead a *condensate* of more fundamental fermions — like Cooper pairs in a superconductor are condensates of electrons? |
