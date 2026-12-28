@@ -16,6 +16,9 @@ uv run python scripts/research/adw_embedded_components.py --tori 18 28    # §7 
 uv run python scripts/research/adw_embedded_components.py --double-covers # §7 item 11
 uv run python scripts/research/adw_embedded_components.py --site-sets 4 --sample 300 --seed 1   # §7 item 12
 uv run python -m pytest tests/test_adw_embedded_components.py -q
+uv run python scripts/research/adw_dyadic_nonvanishing.py --residue 4 2   # §7 item 13; also 8 1 and 16 1 (about 3 min)
+uv run python scripts/research/adw_dyadic_nonvanishing.py --periods 1     # §7 item 14
+uv run python -m pytest tests/test_adw_dyadic_nonvanishing.py -q
 ```
 
 **Status.** Exact finite-lattice mathematics with an executable exact-arithmetic replay.
@@ -23,7 +26,7 @@ Each statement below is labelled *proved* (argument given here), *computed* (exa
 or *open*. Nothing here is a Lean theorem, a lattice phase, a continuum statement or a
 claim about physical gravity. Sections 1–6 were reviewed independently with separately
 written code; the review record is on the pull request that introduced them. Section 7 was
-added afterwards, in two parts; each part carries its own review on the pull request that
+added afterwards, in parts; each part carries its own review on the pull request that
 added it.
 
 ## 1. Object
@@ -245,7 +248,8 @@ The question is whether the weight of every all-linear lattice component is non-
 On a rectangular lattice with even extents that is `N_G ≥ 0`; on a general bipartite
 lattice it is the sign of `(−1)^(n/2) N_G` (§4). Items 1–4 are replayed by the survey
 script, items 5–9 by the matching-contraction script and items 10–12 by the
-embedded-components script. The answer is no on some
+embedded-components script. Items 13 and 14 answer a weaker question that needs no sign,
+whether `c_V` can vanish; they are replayed by the dyadic script. The answer is no on some
 sheared tori `Z⁴/Λ`: the staggered components of negative weight found there have
 `Λ′ = Λ ∩ A₃` not inside `2Z⁴`, and so do not cover the 4-cube (item 9). Covering the
 4-cube is not sufficient either: two-sheeted coverings of the cube with the lifted
@@ -483,6 +487,79 @@ extents, which are those of the declared construction (§8).
     lattice. The sample of 12,883 was made with the prototype of the script and is not in
     the test suite; the slow tests repeat a sample of 150 sets.
 
+13. **`c_V ≠ 0` at `L = 4` (proved, with a computed finite count).** No sign and no
+    estimate enters; the argument is divisibility by 2.
+
+    *Reduction.* Let all extents be even and at least 4. In a configuration with `a`
+    linear sites the doubled sites number `(V − a)/2`, so by §4
+
+        c_V · 2^(5V) / 3^(V/2) = Σ_configurations ± 2^a 3^(a/2) Π N_G Π W_G.
+
+    `N_G` and `W_G` are integers and `a` is a multiple of 16 (§3), so the left side equals
+    `F` modulo `2¹⁶`, where `F` is the sum of `Π W_G` over the configurations without
+    linear sites. If `2¹⁶` does not divide `F`, then `c_V ≠ 0`.
+
+    *Group action.* By the formula for `W_G`, `F = Σ_X 3^m(X)` over pairs `X = (P, H)`:
+    `P` makes every site doubled or empty, `H` is a spanning 2-factor of its occupied
+    graph, and `m(X)` counts the cycles of `H` and of its complement. For `L = 2^k` the
+    translations, the 16 axis reflections, the 8 axis permutations that preserve the split
+    `{01|23}` and the exchange of `H` with its complement generate a 2-group `𝒢` of order
+    `256 V`. It acts on the pairs and preserves `m`. Take an element that fixes `X` and a
+    doubled site `x`, with axis permutation `p`. Its reflections are determined by `p` and
+    the links chosen at `x`, and whether it exchanges `H` with its complement is
+    determined by `p` and the axes of `H` at `x`. So the stabiliser of `x` in the
+    stabiliser `S` of `X` is isomorphic to a subgroup `K` of the dihedral group of order 8.
+    Counting the `V/2` doubled sites by `S`-orbits `i` with local groups `K_i` gives
+
+        Σ_i 8/|K_i| = 4V/|S| = |𝒢X| / 64.
+
+    So every orbit has at least 64 elements, and an orbit of `64 · 2^j` elements has local
+    groups with `Σ_i 8/|K_i| = 2^j`. This is a finite list of cases. In each of them the
+    pair is recovered by placing one doubled site and propagating the symmetry, whatever
+    its translation period. The script lists all pairs this way.
+
+    *Count.*
+
+    | `L` | Orbits with 64 elements | with 128 | with 256 | `F` |
+    |---|---|---|---|---|
+    | 4 | 20 | 258 | 6,153 | `256` modulo `512` |
+    | 8 | 22 | 288 | not needed | `128` modulo `256` |
+    | 16 | 22 | 296 | not needed | `128` modulo `256` |
+
+    `m(X)` is even on every listed orbit with 64 elements, and at `L = 4` on those with
+    128, so there `3^m(X) ≡ 1` modulo 8. At `L = 4`, `F ≡ 64 · 20 + 128 · 258 + 256 · 6153 =
+    256 · 6287` modulo 512, because the larger orbits have at least 512 elements. Hence `F`
+    is divisible by `2⁸` and not by `2⁹`, and `c_V ≠ 0`. At `L = 8` and `L = 16`, `F` is
+    divisible by `2⁷` and not by `2⁸`.
+14. **`c_V ≠ 0` for every `L = 2^k ≥ 4` (proved, with a computed finite search).** A pair on
+    `(Z/L)⁴` lifts to a pair on `Z⁴`, and its stabiliser lifts to a group with the same
+    local groups. Run the search of item 13 on `Z⁴` with `Σ_i 8/|K_i| ≤ 2`, propagating only
+    inside a finite box, and stop at a node when the group generated by the symmetries found
+    so far contains the translations `16 Z⁴`. Restricting the propagation to a box can miss a
+    contradiction but never discards a pair. All branches stop, after 2,647 nodes. So for
+    `L = 2^k ≥ 16` every pair in an orbit with 64 or 128 elements has period 16, and these
+    pairs are the same ones as at `L = 16`: 22 orbits and 296 orbits.
+
+    On an orbit with 64 elements `m(X)` is even for every such `L`. There `S` is transitive
+    on the doubled sites with the full dihedral group at each. That group contains an
+    element that exchanges the axis pairs `{0,1}` and `{2,3}`, which are the axes of `H` and
+    of its complement at the site. So `S` contains an element that exchanges `H` with its
+    complement, and `H` and its complement have equally many cycles. Therefore
+    `F ≡ 64 · 22 + 128 · 296 = 128 · 307` modulo 256, `F` is divisible by `2⁷` and not by
+    `2⁸`, and `c_V ≠ 0`.
+
+    With period 8 in place of 16, 16 branches do not stop. They account for the
+    8 orbits with 128 elements that `L = 16` has beyond the 288 of `L = 8`.
+
+    *Scope.* The argument gives neither the sign nor the size of `c_V`, and it uses that
+    `𝒢` is a 2-group, so it does not cover even `L` that are not powers of two. What it
+    provides is a legitimate normalization: at these sizes expectation values at the
+    pure-cosmological point are defined for every `g₁ ≠ 0`. That is not evidence of a phase
+    with a metric. The substitution `ψ → e^(iπ/4) γ₄ ψ`, `ψ̄ → ψ̄ γ₄`, `U_L ↔ U_R` is an exact
+    symmetry at `g₂ = 0` for even `V`; it multiplies the coframe bilinear metric by `i`, so
+    every correlator of two metrics vanishes there
+    ([derivation and review](https://github.com/NetRxn/SK_EFT_Hawking/issues/364#issuecomment-8117207396)).
+
 ## 8. Open
 
 - **Sign of a component of a rectangular lattice.** Components of negative weight exist
@@ -497,7 +574,11 @@ extents, which are those of the declared construction (§8).
   `L = 4`. If some component of a rectangular lattice is negative, `c_V > 0` cannot
   follow from signs alone and needs a bound on the mixed configurations. In either case
   `c_V > 0` for even `L ≥ 4` is **not** established; what is proved is that the
-  all-linear total and the doubled total are each strictly positive.
+  all-linear total and the doubled total are each strictly positive, and that `c_V ≠ 0`
+  when `L` is a power of two (§7 items 13 and 14).
+- **`c_V ≠ 0` for the other even `L`.** For `L = 2^k m` with `m > 1` odd, a group of order a
+  power of two is no longer transitive on the sites, and the pairs with a large stabiliser
+  are not a short list. `L = 6` is the first open case.
 - **Wide components.** The matching basis reaches cuts with about ten legs of each parity.
   The 128-site staggered component and a generic covering of all 256 sites (such as the
   pseudo-random fixture in the issue) need more: a transfer method that uses the
