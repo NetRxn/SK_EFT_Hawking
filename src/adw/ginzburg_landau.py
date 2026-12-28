@@ -67,7 +67,9 @@ from src.adw.hubbard_stratonovich import TetradField
 class GLCoefficients:
     """Ginzburg-Landau coefficients for the tetrad free energy.
 
-    F_GL = alpha * Tr(e e^T) + sum_i beta_i * I_i(e)
+    F_GL = (alpha / 8) * Tr(e e^T) + sum_i beta_i * I_i(e)
+
+    For e = C * 1 this is the small-C expansion (alpha / 2) C^2 + beta_eff C^4 of V_eff(C).
 
     The alpha coefficient changes sign at G = G_c (onset of condensation).
     The beta_i are quartic coefficients controlling the ground state structure.
@@ -350,13 +352,12 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     """Compute Ginzburg-Landau coefficients from the Coleman-Weinberg potential.
 
     The effective potential V_eff(C) is expanded near C = 0:
-        V_eff = (1/2) alpha * C^2 + (1/4) beta_eff * C^4 + ...
+        V_eff = (1/2) alpha * C^2 + beta_eff * C^4 + ...
 
     The quadratic coefficient:
         alpha = 1/G - N_f Lambda^2 / (8 pi^2) = 1/G - 1/G_c
 
-    The quartic coefficient comes from the fourth derivative of V_eff at C=0.
-    For the Coleman-Weinberg potential with logarithmic running:
+    The quartic coefficient runs logarithmically with C. For the Coleman-Weinberg potential:
 
         V_eff(C) = C^2/(2G) - (N_f/32pi^2)[Lambda^2 C^2 + Lambda^4 ln(1 + C^2/Lambda^2)
                                            - C^4 ln(1 + Lambda^2/C^2)]
@@ -374,7 +375,8 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
         Tr(e e^T) = 4 C^2
         All quartic invariants are polynomials in C^2
 
-    V_eff(C) is a function of one number. The distribution below over the five
+    V_eff(C) is a function of one number. It fixes only the sum of the quartic terms
+    at e = C * delta, which must be beta_eff C^4. The distribution below over the five
     invariants is a convention for general tetrads, not a derivation.
 
     Args:
@@ -397,28 +399,21 @@ def compute_gl_coefficients(G: float, Lambda: float, N_f: int) -> GLCoefficients
     C_eval = 0.1 * Lambda
     beta_eff = N_f / (32.0 * np.pi**2) * (np.log((Lambda / C_eval)**2) + 0.5)
 
-    # Distribution among invariants:
-    # For the real tetrad, only 3 invariants are independent (I_1=I_5, I_2=I_3).
-    # The CW potential depends only on det(e) and Tr(e e^T), which constrains:
+    # Distribution among invariants. For the real tetrad only 3 are independent
+    # (I_1 = I_5, I_2 = I_3). At e = C * 1, I_1 = I_5 = 16 C^4 and I_2 = I_3 = I_4 = 4 C^4.
+    # Each invariant carries one fifth of beta_eff C^4 there, so that the five terms add up
+    # to it. The equal shares are a convention.
     #
-    # The isotropic CW potential distributes as:
-    #   beta_1: Tr(e e^T)^2 term — from expanding C^4 = (Tr(e e^T)/4)^2
-    #   beta_2: Tr((e e^T)^2) — from the determinant expansion
-    #   beta_3 = beta_2 (real-field identity)
-    #   beta_4: Tr((e^T e)^2) — from internal Lorentz contraction
-    #   beta_5 = beta_1 (real-field identity)
-    #
-    # The truncated form F = alpha n C^2 + beta_eff n^2 C^4 has its minimum at
-    # -alpha^2 / (4 beta_eff) for every number n of condensed directions, so it does not
-    # select a phase. The ground state is taken from the assumed rule (n / 4) V_eff(C) of
-    # `_full_cw_free_energy`, which is lowest at n = 4.
-
-    # Distribute beta_eff among the five invariants.
-    # The CW potential structure (via det(e) and Tr(e e^T)) gives:
-    beta_1 = beta_eff / 16.0   # Coefficient of I_1 = (Tr(e e^T))^2
-    beta_2 = beta_eff / 4.0    # Coefficient of I_2 = Tr((e e^T)^2)
+    # With this convention and n condensed directions the truncated form is
+    #   F = (alpha n / 8) C^2 + beta_eff n (n + 6) C^4 / 40,
+    # with minimum -5 alpha^2 n / (32 beta_eff (n + 6)). That is lowest at n = 4, but the
+    # convention decides it: with I_1 and I_5 alone all n would be degenerate. The phase
+    # energies come from the assumed rule (n / 4) V_eff(C) of `_full_cw_free_energy` instead.
+    share = beta_eff / 5.0
+    beta_1 = share / 16.0      # Coefficient of I_1 = (Tr(e e^T))^2
+    beta_2 = share / 4.0       # Coefficient of I_2 = Tr((e e^T)^2)
     beta_3 = beta_2            # I_3 = I_2 for real fields
-    beta_4 = beta_eff / 4.0    # Coefficient of I_4 = Tr((e^T e)^2)
+    beta_4 = share / 4.0       # Coefficient of I_4 = Tr((e^T e)^2)
     beta_5 = beta_1            # I_5 = I_1 for real fields
 
     return GLCoefficients(
@@ -824,7 +819,7 @@ def compute_fluctuation_corrections(
     These identities do not fix the order of the phases.
 
     Phase order in the quartic form: for n condensed directions
-        F = alpha n C^2 + [(beta_1 + beta_5) n^2 + (beta_2 + beta_3 + beta_4) n] C^4,
+        F = (alpha n / 8) C^2 + [(beta_1 + beta_5) n^2 + (beta_2 + beta_3 + beta_4) n] C^4,
     so for alpha < 0 and positive quartic coefficients the isotropic phase (n = 4)
     is below the A-phase (n = 3) exactly when beta_2 + beta_3 + beta_4 > 0. The
     assumed distribution of the bare beta_i and the assumed f_i are all positive,
@@ -916,12 +911,12 @@ def compute_fluctuation_corrections(
     #
     # For ADW, check if the corrected beta_i change the ground state
     # by comparing the corrected B-phase and A-phase free energies.
-    # F_B ~ alpha * 4 + (beta_1 * 16 + beta_2 * 4 + beta_3 * 4
+    # F_B = (alpha / 8) * 4 C^2 + (beta_1 * 16 + beta_2 * 4 + beta_3 * 4
     #                     + beta_4 * 4 + beta_5 * 16) * C^4
-    # F_A ~ alpha * 3 + (beta_1 * 9 + beta_2 * 3 + beta_3 * 3
+    # F_A = (alpha / 8) * 3 C^2 + (beta_1 * 9 + beta_2 * 3 + beta_3 * 3
     #                     + beta_4 * 3 + beta_5 * 9) * C^4
     #
-    # The minimum is -alpha^2 n^2 / (4 beta_eff), so the phase with the smaller
+    # The minimum is -alpha^2 n^2 / (256 beta_eff), so the phase with the smaller
     # beta_eff / n^2 is lower.
     beta_eff_B_corrected = (
         beta_corrected[0] * 16
@@ -974,8 +969,11 @@ def gl_free_energy_general(coefficients: GLCoefficients,
                             tetrad: np.ndarray) -> float:
     """Evaluate the GL free energy for a general tetrad matrix.
 
-    F_GL = alpha * Tr(e e^T) + beta_1 * I_1 + beta_2 * I_2
+    F_GL = (alpha / 8) * Tr(e e^T) + beta_1 * I_1 + beta_2 * I_2
            + beta_3 * I_3 + beta_4 * I_4 + beta_5 * I_5
+
+    For e = C * 1, Tr(e e^T) = 4 C^2, so the quadratic term is the (alpha / 2) C^2 of
+    V_eff(C). For any other shape the value is a convention (see compute_gl_coefficients).
 
     Args:
         coefficients: GL coefficients
@@ -984,7 +982,7 @@ def gl_free_energy_general(coefficients: GLCoefficients,
     Returns:
         GL free energy value.
     """
-    quadratic = coefficients.alpha * float(np.trace(tetrad @ tetrad.T))
+    quadratic = coefficients.alpha / 8.0 * float(np.trace(tetrad @ tetrad.T))
 
     quartic = (
         coefficients.beta_1 * _eval_invariant_I1(tetrad)

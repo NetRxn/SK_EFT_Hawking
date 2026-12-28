@@ -425,17 +425,26 @@ class TestGLFreeEnergy:
         e_zero = np.zeros((4, 4))
         assert gl_free_energy_general(coeffs, e_zero) == pytest.approx(0.0)
 
-    def test_b_phase_consistency(self):
-        """GL free energy for B-phase matches classify_gl_phases result."""
-        G_c = critical_coupling(1.0, 4)
-        coeffs = compute_gl_coefficients(2.0 * G_c, 1.0, 4)
+    @pytest.mark.parametrize("ratio", [0.5, 1.02, 2.0])
+    def test_isotropic_energy_matches_effective_potential(self, ratio):
+        """For e = C * 1 the GL energy is the small-C expansion of V_eff.
 
-        # GL free energy at C=1 for B-phase
-        e_B = np.eye(4) * 0.3  # Small C for GL validity
-        f_gl = gl_free_energy_general(coeffs, e_B)
+        The quartic coefficient is evaluated at C = 0.1 Lambda. There the two agree up
+        to the C^6 term of V_eff. At smaller C only the quadratic term is compared.
+        """
+        from src.adw.gap_equation import effective_potential
+        G = ratio * critical_coupling(1.0, 4)
+        coeffs = compute_gl_coefficients(G, 1.0, 4)
+        V_eff = effective_potential(0.1, G, 1.0, 4)
+        f_gl = gl_free_energy_general(coeffs, 0.1 * np.eye(4))
+        # Next term of the expansion: (N_f / 32 pi^2) * (2 / 3) * C^6 / Lambda^2 in size.
+        next_term = 4 / (32 * np.pi**2) * (2 / 3) * 0.1**6
+        assert f_gl == pytest.approx(V_eff, abs=1.1 * next_term)
 
-        # Should be computable without error
-        assert np.isfinite(f_gl)
+        small = 1e-4
+        quadratic = 0.5 * coeffs.alpha * small**2
+        assert gl_free_energy_general(coeffs, small * np.eye(4)) == pytest.approx(
+            quadratic, rel=1e-4)
 
     def test_alpha_positive_gives_positive_energy(self):
         """When alpha > 0, F_GL > 0 for small tetrad."""
