@@ -27,7 +27,7 @@ A-phase (ABM state) with gap nodes.
 For the ADW tetrad e^a_mu (4x4 real matrix), the analogous GL expansion
 near the critical coupling G_c is:
 
-    F_GL = alpha(G) * Tr(e e^T) + sum_i beta_i * I_i(e)
+    F_GL = (alpha(G) / 8) * Tr(e e^T) + sum_i beta_i * I_i(e)
 
 where I_i are invariant polynomials under SO(3,1) x GL(4), and the
 coefficients alpha, beta_i are computed by expanding V_eff(C) from the
