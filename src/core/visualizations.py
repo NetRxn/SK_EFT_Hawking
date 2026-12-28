@@ -14491,7 +14491,7 @@ def fig_d11_phononic_band_gap() -> go.Figure:
 
 
 def fig_d11_pt_exceptional_point() -> go.Figure:
-    """D11 (non-Hermitian) — the PT-symmetric non-Hermitian Bloch Hamiltonian.
+    """D11 (non-Hermitian) — the two-level PT-symmetric model.
 
     Eigenvalues ±√(1−g²) are real for g² ≤ 1 and purely imaginary beyond; the
     transition is a SHARP BICONDITIONAL, and at g = 1 the splitting vanishes at
@@ -14507,7 +14507,7 @@ def fig_d11_pt_exceptional_point() -> go.Figure:
 
     fig = go.Figure()
     fig.add_vrect(x0=0.0, x1=1.0, fillcolor="rgba(46, 134, 171, 0.12)", line_width=0,
-                  annotation_text="PT-unbroken — spectrum real",
+                  annotation_text="PT-unbroken: spectrum real",
                   annotation_position="top left", layer="below")
     fig.add_trace(go.Scatter(x=g_real, y=lam, mode="lines",
                              line=dict(color=blue, width=3),
@@ -14537,26 +14537,25 @@ def fig_d11_pt_exceptional_point() -> go.Figure:
 
 
 def fig_d11_haldane_chern() -> go.Figure:
-    """D11 (Haldane) — the Chern witness and its retracted classification.
+    """D11 (Haldane) — the 4×4 lattice value against the continuum Chern number.
 
     Left: Dirac-point gaps at K and K' versus the Semenoff mass m; the cones
     acquire OPPOSITE masses and the analytic inversion window is |m| < 3√3.
 
-    Right: the certified lattice Chern number at t = t₂ = 1, φ = π/2 on a 4×4
-    torus — C = −1 at m = 1, C = 0 at m = 5 and m = 6. The m = 5 point is INSIDE
-    the analytic window yet reads 0, which is why the earlier 'nonzero exactly
-    where the masses invert' classification was retracted.
+    Right: proved values at t = t₂ = 1, φ = π/2 and m = 1, 5, 6. Diamonds are the
+    lattice value on a 4×4 grid (−1, 0, 0); open circles are the continuum Chern
+    number (−1, −1, 0; `haldanePauliChern_one/_five/_six`). They differ at m = 5
+    (`haldane_four_grid_ne_continuum_five`).
 
     Scope note: only `not sufficient` is theorem-backed
-    (`haldane_massInversion_not_sufficient_at_N4`). Necessity is NOT certified —
-    it rests on the single sample m = 6 — so the title claims only the certified
-    half. The flip location ≈3.3177 is numerical, not certified, and is labelled
+    (`haldane_massInversion_not_sufficient_at_N4`). Necessity is NOT certified;
+    it rests on the single sample m = 6. The flip location ≈3.3177 is numerical, not certified, and is labelled
     as such."""
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
     fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.13, subplot_titles=(
         "(left) Dirac-point gaps, t₂ = 1, φ = π/2",
-        "(right) certified C, t = t₂ = 1, φ = π/2, 4×4 torus"))
+        "(right) proved values at t = t₂ = 1, φ = π/2"))
 
     m = np.linspace(-8.0, 8.0, 600)
     gaps = [F.haldane_dirac_masses(x, 1.0, np.pi / 2) for x in m]
@@ -14591,15 +14590,20 @@ def fig_d11_haldane_chern() -> go.Figure:
         x=[-999.0], y=[-999.0], mode="markers",
         marker=dict(color="rgba(46, 134, 171, 0.45)", size=14, symbol="square"),
         name="shaded: analytic inversion window |m| < 3√3"), row=1, col=2)
-    pts = [(1.0, -1.0, "m = 1:  C = −1", "top center"),
-           (5.0, 0.0, "m = 5:  C = 0<br>inside the window", "bottom left"),
-           (6.0, 0.0, "m = 6:  C = 0", "top right")]
+    pts = [(1.0, -1.0, "m = 1", "top center"),
+           (5.0, 0.0, "m = 5", "top left"),
+           (6.0, 0.0, "m = 6", "top right")]
+    fig.add_trace(go.Scatter(
+        x=[1.0, 5.0, 6.0], y=[-1.0, -1.0, 0.0], mode="markers",
+        marker=dict(color=blue, size=22, symbol="circle-open", line=dict(width=3)),
+        name="continuum Chern number (proved)"), row=1, col=2)
     for mm, cc, lab, pos in pts:
         fig.add_trace(go.Scatter(
             x=[mm], y=[cc], mode="markers+text",
             marker=dict(color=carmine, size=14, symbol="diamond"),
             text=[lab], textposition=pos, textfont=dict(size=12),
-            cliponaxis=False, showlegend=False), row=1, col=2)
+            cliponaxis=False, name="4×4 lattice value (proved)",
+            showlegend=mm == 1.0), row=1, col=2)
     # Computed, not hardcoded (D11 Stage-13 round-7 finding 5.7): the literal
     # 3.3177 used to live only here and in two docstrings, with nothing that
     # produced it. `haldane_flip_location` bisects the ported FHS invariant and
@@ -14611,12 +14615,12 @@ def fig_d11_haldane_chern() -> go.Figure:
                   annotation_position="top right", row=1, col=2)
     fig.update_xaxes(title_text="Semenoff mass  m  (units of t)", range=[-0.5, 8.5],
                      row=1, col=2)
-    fig.update_yaxes(title_text="lattice Chern number  C", range=[-1.55, 0.75],
+    fig.update_yaxes(title_text="Chern number", range=[-1.55, 0.75],
                      dtick=1, row=1, col=2)
 
     return _bundle_layout(
         fig,
-        "Haldane Chern witness — mass inversion is NOT sufficient at fixed N",
+        "Haldane model: lattice value on a 4×4 grid and continuum Chern number",
         width=900, height=430, legend_y=-0.19, bottom=104)
 
 
