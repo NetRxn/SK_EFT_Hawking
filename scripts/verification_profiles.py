@@ -145,7 +145,7 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
     review = []
     controls = []
     reasons = set()
-    if proof_constants not in ("ceiling", "registry", "hypotheses") or "src/core/constants.py" not in paths:
+    if proof_constants not in ("ceiling", "registry", "hypotheses", "existential") or "src/core/constants.py" not in paths:
         proof_constants = None
     graph_code = paths & _GRAPH_CODE
     if proof_constants:
@@ -155,6 +155,11 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
                       "tests/test_substrate_integrity_gates.py::test_native_decide_metric_in_counts_and_under_ceiling"))
         checks.update(("native_decide_regression",
                        "architecture_inventory_fresh", "module_census_fresh", "counts_fresh"))
+    if proof_constants == "existential":
+        reasons.add("existential witness registry")
+        tests.update(("tests/test_d5_lean_statements.py::TestExistentialWitnessDisclosure",
+                      "tests/test_d5_mutation_obligation.py", "tests/test_ratchets_have_zero_headroom.py"))
+        checks.update(("existential_witness_disclosure", "atlas_integrity", "theorem_census_agrees"))
     if proof_constants in ("registry", "hypotheses"):
         reasons.add("proof registry")
         tests.update(_GRAPH_CONSUMERS)
@@ -363,7 +368,7 @@ def plan(paths, profiles=(), *, merge=False, proof_constants=None):
         parity = []
         if merge and "lean-deep" in active:
             parity.append("--graph")
-        if graph_code or paths & _GRAPH_DATA or "lean-deep" in active or proof_constants in ("registry", "hypotheses"):
+        if graph_code or paths & _GRAPH_DATA or "lean-deep" in active or proof_constants in ("registry", "hypotheses", "existential"):
             parity.append("--atlas")
         if "counts_fresh" in checks or paths & _COUNTS:
             parity.append("--counts")
