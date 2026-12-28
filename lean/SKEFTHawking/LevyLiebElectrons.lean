@@ -27,7 +27,7 @@ the structure is constructed for `N` spin-half electrons of mass `m`:
 * `electronLevyLiebData`: the structure, with no hypothesis beyond `0 < m`. The state space is
   nonempty.
 * `densityMeasure_eq_nsmul`: by antisymmetry every electron contributes equally once spin is summed,
-  so `n = N Σ_s ∫ |Ψ_s|²` over the other electrons' positions.
+  so, as measures, `n = N Σ_s ∫ |Ψ_s|²` over the other electrons' positions.
 * `ElectronState.internalEnergy_eq`: the internal energy is the kinetic expectation plus
   `∫ |Ψ|² Σ_{i<j} 1/|x_i - x_j|`, summed over spin.
 * `ElectronState.energy_eq`: `⟪Ψ, H Ψ⟫ = ⟪Ψ, (T + V_ee) Ψ⟫ + ∫ n v`, where `n v` is integrable
@@ -48,17 +48,18 @@ the structure is constructed for `N` spin-half electrons of mass `m`:
 * No minimiser is shown to exist, for the constrained search or for `E₀`. The Hohenberg–Kohn
   structures are not constructed.
 
-## Prior work
+## Prior work (libraries as of 2026-12-27)
 
 lean_dft (hyllios, Apache-2.0, `DFT/Continuum/Coulomb/`) has these results for spinless antisymmetric
 states: the split of the energy into internal energy and `∫ n v` and the ground energy as an infimum
 over `H²` trials (`GroundDensity`), and the constrained search in `H¹` with minimisers and Lieb
-duality. atlas-coelestis (sherrylixuecheng) has the corresponding `H¹` formula for the energy. This
-file adds spin and uses this library's Hamiltonian. It is not a port of either.
+duality. atlas-coelestis (sherrylixuecheng) has the `H¹` energy as an infimum of functional plus
+pairing. This file adds spin and uses this library's Hamiltonian. It is not a port of either.
 
 `docs/audits/2026-10-17-publication-substance-construction/D10_MANY_ELECTRON_CONSTRAINED_SEARCH.md`
-has a stronger written proof, not formalised: it works in `H¹`, identifies the densities exactly and
-shows that every constrained minimum is attained.
+has a written proof, not formalised, of the corresponding `H¹` statement. It identifies the total
+densities exactly and shows that every constrained minimum is attained. It does not identify its
+quadratic form with the operator used here.
 -/
 
 namespace SKEFTHawking.DFT
@@ -163,7 +164,8 @@ lemma ElectronState.energy_eq_sum {N m hm} (Ψ : ElectronState N m hm)
     (antisymmetricHamiltonianClosed_apply_component Ψ nuclei s)).trans
     ((congrArg Complex.re (inner_add_right _ _ _)).trans (Complex.add_re _ _))
 
-/-- The internal energy is the kinetic expectation plus the electron repulsion. -/
+/-- The internal energy is the kinetic expectation plus the electron repulsion. The repulsion
+integrals converge, by `integrable_norm_sq_mul`. -/
 theorem ElectronState.internalEnergy_eq {N m hm} (Ψ : ElectronState N m hm) :
     Ψ.internalEnergy = ∑ s,
       ((inner ℂ (Ψ.wave s) ((molecularSystem N m hm ∅).kineticOperator.closure
