@@ -131,6 +131,12 @@ an earlier draft.
     read the newest recorded search and its date, then search again, code repositories included. A library that has a
     more general theorem counts. Failure to find is reported as the outcome of a dated search. A
     result taken from another project is credited where it is used.
+    **Mandatory pre-submission checks.** Read the current bundle's prior-art record and
+    subsequent correction records. Independently of whether the draft makes a priority
+    claim, verify every still-open check explicitly required before submission. Do not
+    treat a check as resolved without evidence of its completion; if it remains open
+    or cannot be verified, report the unmet submission requirement. An unavailable
+    source is not evidence of absence.
 13. **Weight.** Ask whether an elementary fact is presented as a main result, and whether the
     main result is the strongest one the substrate now holds.
 14. **Names.** Resolve every declaration, module and count. Check that each expansion of an
