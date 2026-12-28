@@ -90,3 +90,13 @@ Post-Wave-1-7 absorption: F bundle synced with sibling Tier-1 fix-pass correctio
 - The summary now states what the comparisons with data show: causal-set histories, holographic and entropic dark energy, f(R) fits and their unscreened force, and the vacuum energy of two quantum fluids.
 - The f(R) forms leave the list of confirmed predictions, and the entropic models leave the list of falsified ones.
 - Three apex theorems of `EntropicGravityDarkEnergy` are replaced by `HolographicDarkEnergy.crossing_is_downward` and `FRScreening.not_canScreen`.
+
+## 2026-12-28: Emergent-gravity summary follows the corrected D3 (issues 465, 473, 586, 598, 629, 632)
+
+- "Three closures forcing ADW" becomes "Three limits on alternative mechanisms". Together they do not show that tetrad condensation is the only route.
+- The factor 1/6000 compares two four-fermion couplings in the mass-gap model. It is not a prediction for Newton's constant, and its entry in the falsified register is removed.
+- GW170817 confines the vestigial graviton to a narrow interval and excludes the endpoints of the assumed band.
+- The two-branch account of the four laws is replaced by the first-order temperature law and its limits. The critical mass is stated for Dirac fields. Two uncited references are removed.
+- The torsion amplitude is 1.03e-76 GeV for the spin-density scale T_CMB^3, about 45 orders below the bound.
+- Gate E.1 is stated as conditional on alpha_ADW = 1. In the mass-gap model the coefficient equals G/G_c.
+- The open item on longer lattice runs now asks for observables that are invariant under the local symmetry.
