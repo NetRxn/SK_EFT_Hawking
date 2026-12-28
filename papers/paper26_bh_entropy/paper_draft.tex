@@ -47,10 +47,10 @@ with the Kaul-Majumdar SU(2)$_k$ Verlinde-formula derivation
 $(-1/2)$~Gaussian-saddle~$+~(-1)$~SU(2)-singlet-projection from the
 $I_0 - I_1$ cancellation;
 (ii)~in the loop-gravity count the leading $1/4$ is fixed by the choice of the Immirzi
-parameter $\gamma$ ($0.2375$ or $0.2739$, depending on the counting prescription), while in an induced-gravity
+parameter $\gamma$ ($0.2375$ for two states per puncture, $0.2741$ for $2j+1$ states), while in an induced-gravity
 substrate it follows from one heat-kernel coefficient;
-(iii)~the $-3/2$ is not universal: Sen's heat-kernel result for the 4D Schwarzschild black hole
-[arXiv:1205.0971] is $212/45 - 3 \approx +1.71$.
+(iii)~the logarithm depends on the theory. For the 4D Schwarzschild black hole of radius $a$, Sen's heat-kernel
+result [arXiv:1205.0971] is $+(212/45 - 3)\ln a \approx +1.71\ln a$, and the loop-gravity count gives $-2\ln a$ in the same ensemble.
 For a general category we state five conditions on the horizon data and the entropy: positivity, a
 non-abelian category, an area law for large area, monotonicity from a stated area on,
 and a non-degenerate $S$-matrix. The toric code is abelian and fails the second. SU(2)$_k$ with the
@@ -92,11 +92,9 @@ from the SU(2)-singlet projection in the $I_0 - I_1$ cancellation
 
 (ii)~The leading $1/4$ prefactor. \emph{In the LQG/Verlinde-counting route}
 the Immirzi parameter $\Imm$ is fixed by demanding the counted leading area
-coefficient equal $1/(4 G_N)$; distinct counting prescriptions yield distinct
-$\Imm$ values (Domagala-Lewandowski~$\Imm_{\rm DL} \approx 0.2375$
-[arXiv:gr-qc/0407051]; Meissner~$\Imm_M \approx 0.2739$
-[arXiv:gr-qc/0407052]) with the \emph{same} $-3/2$ log coefficient, and $\Imm$
-enters as an explicit field of the Lean structure \texttt{HorizonMTCBC}
+coefficient equal $1/(4 G_N)$. The value depends on the count. With two states per puncture it is
+$0.2375$ (Domagala and Lewandowski [arXiv:gr-qc/0407051], Meissner [arXiv:gr-qc/0407052]), and with all $2j+1$ states of a spin
+$j$ it is $0.2741$ (Mitra [arXiv:1406.5524]). The parameter $\Imm$ enters as an explicit field of the Lean structure \texttt{HorizonMTCBC}
 (\S\ref{sec:lean}). The $1/4$ is, however, \emph{not} irreducibly a tuning: in
 the ADW Sakharov induced-gravity substrate it is derived $\Imm$-independently
 (\S\ref{sec:induced-quarter}) from the shared Seeley--DeWitt $a_2$ coefficient.
@@ -105,12 +103,10 @@ area density, with the heat-kernel-to-Einstein--Hilbert ratio structurally equal
 to $4$. The Immirzi value is then a \emph{consistency check}, not the source of
 the $1/4$.
 
-(iii)~The $-3/2$ is NOT universal. Sen's heat-kernel computation for
-4D Schwarzschild pure gravity [arXiv:1205.0971] gives
-$c_{\log} = (212/45 - 3) \approx +1.71$, an explicit disagreement with
-the Cardy-saddle anchor. We encode this as a non-universality witness
-theorem \texttt{sen\_4d\_disagrees\_with\_kaul\_majumdar}, plus the
-sign theorem \texttt{sen\_4d\_log\_coeff\_pos}.
+(iii)~The logarithm depends on the theory. Sen's heat-kernel computation for
+the 4D Schwarzschild black hole in pure gravity [arXiv:1205.0971] gives $+(212/45 - 3)\ln a$ for the singlet states per unit of
+mass, where $a$ is the horizon radius. In this variable and ensemble the loop-gravity count gives $-2\ln a$
+(\S\ref{sec:nonuniversality}). The signs are opposite.
 
 \section{Setup: Modular-Tensor-Category Horizon Data}
 \label{sec:setup}
@@ -218,7 +214,8 @@ is a follow-on goal.
 \label{sec:fixed-level}
 
 Kaul and Majumdar take the level $k$ and the number of punctures to infinity together. The
-logarithm depends on this order. At a fixed level the number $N_{2n}$ of states of $2n$ spin-1/2
+logarithm depends on this order. Mitra \cite{Mitra2014LogVanish} found $-\tfrac32\log A$ for $k\to\infty$ and no logarithm when the area grows at a
+fixed level, for a distribution of spins. For spin-1/2 punctures we prove both statements and the condition on $k$ that separates them. At a fixed level the number $N_{2n}$ of states of $2n$ spin-1/2
 punctures on the sphere is
 \begin{gather}
 N_{2n}=\sum_{l=0}^{k}S_{0l}^2\left(2\cos\frac{(l+1)\pi}{k+2}\right)^{2n},\\
@@ -286,19 +283,19 @@ diffeomorphisms in the Carlip horizon-CFT
 \cite{Carlip2000HorizonCFT}, and the UV cutoff $\varepsilon$ in the
 Bombelli-Koul-Lee-Sorkin entanglement-entropy origin
 \cite{BombelliKoulLeeSorkin1986} all play the same role.
-Distinct counting prescriptions yield distinct $\Imm$ values with the
-\emph{same} $-3/2$ log coefficient (Fig.~\ref{fig:1over4tuning}).
+In loop gravity the value of $\Imm$ depends on the number of states $g_k$ that a puncture of spin $k/2$ contributes. It solves
+\begin{equation}
+\sum_{k\geq1} g_k\,e^{-\pi\Imm\sqrt{k(k+2)}}=1 .
+\end{equation}
+With $g_k=2$ this is the count of Domagala and Lewandowski \cite{DomagalaLewandowski2004}, and
+$\Imm=0.2375$ \cite{Meissner2004}. Its logarithm is $-\tfrac12\log A$, because only the sum of the spin projections is
+constrained and not the total spin. With $g_k=k+1$ one finds $\Imm=0.2741$ \cite{Mitra2014LogVanish} (Fig.~\ref{fig:1over4tuning}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_entropy_coefficient_vs_spectrum.png}
-\caption{Bekenstein-Hawking leading-coefficient $\kappa_{\rm leading}(\Imm)$
-as a function of the Immirzi tuning $\Imm$. The horizontal dotted line at
-$1/4$ is the BH anchor. The Domagala-Lewandowski (gold star) and
-Meissner (blue star) counting prescriptions both reach $1/4$
-under their own normalizations. Right-side annotation: per-MTC $\log\dmax$ for Fibonacci
-($\log\varphi \approx 0.481$), Ising ($\log\sqrt{2} \approx 0.347$),
-$D(S_3)$ ($\log 3 \approx 1.099$), toric code (0, abelian).}
+\caption{Leading coefficient of the horizon entropy, $\SBH/(\AH/G_N)$, against the Immirzi parameter $\Imm$ for two counts of the
+states of a puncture with spin $j$. Each count gives $1/4$ at its own value of $\Imm$.}
 \label{fig:1over4tuning}
 \end{figure}
 
@@ -401,42 +398,41 @@ is what Davydov, M\"uger, Nikshych and Ostrik (arXiv:1009.2117) relate to a gapp
 category with one object and $c=8$ is trivial in that group, and 24 does not divide 8. The same divisibility
 gives three generations in the program's modular-invariance argument.
 
-\section{Non-Universality Witness}
+\section{The Logarithm in Other Calculations}
 \label{sec:nonuniversality}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_log_correction_signature.png}
-\caption{Log-correction coefficient signature across schemes. The
-Kaul-Majumdar SU(2)$_k$ value $c_{\log} = -3/2$ (steel-blue bar,
-Cardy-saddle subfamily anchor) is independently reproduced by
-Engle-Noui-Perez \cite{EngleNouiPerez2010}, the BTZ
-SU(2)$\times$SU(2) CS path integral \cite{GovindarajanKaulSuneeta2001},
-and Carlip's horizon-CFT route \cite{Carlip2000HorizonCFT}. Sen's 4D
-Schwarzschild heat-kernel result \cite{Sen2013Schwarzschild} (amber
-bar) gives $c_{\log} = +(212/45 - 3) \approx +1.71$, explicitly
-DISAGREEING with the $-3/2$ anchor by $|\Delta c_{\log}| \approx 3.21$.
-The Fibonacci, Ising, and $D(S_3)$ entries are conjectural; the toric code is abelian and
-has no area law.}
+\caption{Part of $\ln N$ that is not linear in $p$, for an even number $p$ of equal punctures with quantum dimension $d$, from the
+Verlinde formula. Grey: the $\sigma$ object of the Ising category, the $\tau$ object of the Fibonacci category and
+an object of dimension 3 in $D(S_3)$. Colour: spin-1/2 punctures of SU(2), $d=2\cos[\pi/(k+2)]$, at level $k=30$ and at $k=p$.
+At a fixed category the curves tend to constants, and there is no logarithm. For $k=p$ the slope is $-3/2$.}
 \label{fig:logsig}
 \end{figure}
 
-The $-3/2$ log coefficient is universal \emph{only} within the
-Cardy-saddle / single-CFT / microcanonical / $A$-independent-$c$
-family. Sen \cite{Sen2013Schwarzschild} computes the heat-kernel
-log correction for 4D Schwarzschild pure gravity:
+\textbf{Fixed categories.} The result of \S\ref{sec:fixed-level} is not special to SU(2). In a fixed category the number of states of
+$p$ equal punctures in Eq.~(\ref{eq:verlinde}) is a finite sum of $p$-th powers. The largest terms have modulus $d^{\,p}$, and their phases
+are roots of unity, so $\ln N=p\ln d+\mathcal O(1)$ at every $p$ with $N>0$ (Fig.~\ref{fig:logsig}). This general
+statement is not formalized.
+
+\textbf{Calculations that give $-3/2$.} The SU(2) Chern--Simons count of Engle, Noui and Perez
+\cite{EngleNouiPerez2010}, the SU(2)$\times$SU(2) path integral for the BTZ black hole
+\cite{GovindarajanKaulSuneeta2001} and the horizon conformal field theory of
+Carlip \cite{Carlip2000HorizonCFT} give the same coefficient of $\ln\AH$.
+
+\textbf{Heat kernel.} Sen \cite{Sen2013Schwarzschild} computes the logarithm of the 4D Schwarzschild entropy from the
+one-loop fluctuations. For a black hole of radius $a$, with $\AH\propto a^2$, the singlet states per unit of mass have the
+correction $(C_{\rm local}-3)\ln a$, where
 \begin{equation}
-C_{\rm local}^{(\rm Sen)} = \tfrac{1}{90}\bigl(2 n_S - 26 n_V + 7 n_F
+C_{\rm local} = \tfrac{1}{90}\bigl(2 n_S - 26 n_V + 7 n_F
 - \tfrac{233}{2} n_{3/2} + 424\bigr)
 \end{equation}
-with $\bigl(C_{\rm local} = (212/45 - 3) \cdot 1\bigr)\,\ln a$ for the
-pure-gravity case, an explicit disagreement with $-3/2$. Sen's paper
-flags the LQG disagreement in \S1. Mitra
-\cite{Mitra2014LogVanish} further argues that log corrections can
-vanish in certain LQG counting prescriptions. Solodukhin's
-conformal-anomaly route \cite{Solodukhin2011LivingRev} gives a
-coefficient determined by the trace anomaly $a, c$ that is also
-field-content dependent.
+is the local contribution of the massless fields. Pure gravity has $C_{\rm local}=212/45$, so the coefficient is
+$77/45\approx+1.71$. The coefficient $-3/2$ refers to $\ln\AH$ and to states per unit of area. In terms of $a$ it is $-3$, and the change
+from area to mass adds $+1$. Loop gravity therefore gives $-2\ln a$, as Sen notes, and the two results differ by
+$167/45\approx3.71$. The heat-kernel coefficient depends on the massless fields. The same holds for the
+conformal-anomaly calculation of Solodukhin \cite{Solodukhin2011LivingRev}.
 
 \section{Lean Formalization}
 \label{sec:lean}
@@ -459,7 +455,8 @@ Key theorems:
         decomposition (the physical sourcing of each summand is
         documented in \S\ref{sec:KM}; not formalized at theorem
         level).
-  \item \texttt{sen\_4d\_disagrees\_with\_kaul\_majumdar} -- non-universality
+  \item \texttt{sen\_4d\_disagrees\_with\_kaul\_majumdar} -- Sen's
+        coefficient differs from the loop-gravity one
   \item \texttt{sen\_4d\_log\_coeff\_pos} -- Sen's $c_{\log} > 0$
   \item \texttt{sen\_4d\_quantitative\_disagreement\_bound} --
         $|\Delta c_{\log}| > 3$
@@ -570,8 +567,8 @@ $(-1/2)$~Gaussian-saddle + $(-1)$ SU(2)-singlet-projection, and is
 derived from the Catalan singlet count with Stirling's formula. The $1/4$ leading prefactor is, in the LQG-counting route, the
 Immirzi $\Imm$ tuning; in the ADW Sakharov induced-gravity route it is
 derived $\Imm$-independently from the shared Seeley--DeWitt $a_2$ ratio
-(\S\ref{sec:induced-quarter}). Sen's 4D Schwarzschild heat-kernel
-result differs, so the coefficient is not universal.
+(\S\ref{sec:induced-quarter}). Sen's heat-kernel result for the 4D
+Schwarzschild black hole has the opposite sign.
 
 The conditions on a general category are stated in
 \texttt{H\_HorizonBoundaryCondition}. SU(2)$_k$ with the Kaul--Majumdar entropy meets them for every $k\geq2$, and an abelian

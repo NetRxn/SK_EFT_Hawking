@@ -27,7 +27,7 @@ inconsistency between the classical Ryu--Takayanagi area
 law~\cite{RyuTakayanagi2006} $S = A / (4 \GN)$ (with no log
 correction) and the Kaul--Majumdar microscopic horizon
 entropy~\cite{KaulMajumdar2000} $S = A/(4\GN) - (3/2)\log\!\redArea$
-(with a universal $-3/2$ log coefficient). The two formulas agree
+(with a logarithm of coefficient $-3/2$). The two formulas agree
 only on the knife-edge case $A = 4\GN$ (reduced area unity); otherwise
 they necessarily differ by exactly the log-correction term. We encode
 the Ryu--Takayanagi formula as an external-hypothesis structural
@@ -75,13 +75,11 @@ entropy~\cite{KaulMajumdar2000},
 S_{\mathrm{KM}}(A, \GN) \;=\; \redArea \,-\, \tfrac{3}{2}\,\log\!\redArea,
 \label{eq:km}
 \end{equation}
-includes a universal $-3/2$ log coefficient extracted from the
-microscopic counting of horizon Chern--Simons states. A separate
-non-universality witness in the literature is Sen's 4D Schwarzschild
-log coefficient $77/45 \approx 1.711$~\cite{Sen2013Schwarzschild},
-which differs from $-3/2$,
-indicating that the microscopic log coefficient is not universal
-across Lagrangian regularizations.
+includes a logarithm with coefficient $-3/2$ from the
+microscopic counting of horizon Chern--Simons states at a level that grows with the area. The logarithm
+depends on the theory. For a 4D Schwarzschild black hole of radius $a$, Sen finds
+$+\tfrac{77}{45}\ln a$ from the heat kernel~\cite{Sen2013Schwarzschild}, and the
+microscopic count gives $-2\ln a$ in the same ensemble.
 
 This paper presents a Lean~4 formalization of the structural content
 of this disagreement. We do \emph{not} derive the Ryu--Takayanagi
