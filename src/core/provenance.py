@@ -1463,12 +1463,11 @@ PARAMETER_PROVENANCE = {
         'unit': 'dimensionless',
         'tier': 'DERIVED',
         'source': 'Derived from m_H and v via λ = m_H²/(2 v²) at tree level',
-        'detail': 'Tree-level SM Higgs quartic: λ = m_H²/(2 v²) = (125.25)²/(2·246.22²) ≈ 0.129. '
+        'detail': 'Tree-level SM Higgs quartic: λ = m_H²/(2 v²) = (125.20)²/(2·246.22²) ≈ 0.129. '
                   'Running λ(M_H) differs by a few percent from tree value.',
         'doi': '10.1093/ptep/ptae163',
         'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Standard tree-level derivation. Used as comparison to '
-                              'Wetterich scalar-channel quartic in the microscopic m_H scan.',
+        'llm_verified_notes': 'Standard tree-level derivation.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
         'notes': 'Target value for the scalar-rung Mexican-hat quartic at the matching scale.',
@@ -1511,8 +1510,7 @@ PARAMETER_PROVENANCE = {
                               'EW.M_TOP_GEV = 172.57.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Top-Yukawa near-unity is a key input to the m_H microscopic prediction '
-                 'via the RG running of λ.',
+        'notes': 'Tree-level value from the top mass and v.',
     },
     'EW.LAMBDA_UV_FIDUCIAL_GEV': {
         'value': 1.0e16,
@@ -1522,17 +1520,15 @@ PARAMETER_PROVENANCE = {
         'detail': 'Fiducial UV cutoff Λ_UV for the ADW / Wetterich 4-fermion substrate. '
                   'Chosen at the GUT scale (10^16 GeV) as the natural anchor for a condensate-'
                   'based EWSB in which the scalar-rung VEV v ≈ 246 GeV is ~14 orders of '
-                  'magnitude below the substrate scale. Phase 5z Wave 1 m_H scan sweeps '
-                  'over (10^10 — 10^19) GeV.',
+                  'magnitude below the substrate scale. The Higgs-mass scan does not read this value.',
         'doi': None,
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PROJECTED — no primary source pins this to a unique value. '
                               'Choice is motivated by GUT-adjacent substrate + Planck '
-                              'hierarchy. Full scan in src/scalar_rung/higgs_prediction.py.',
+                              'hierarchy.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Parameter sweep variable; fiducial value only for point predictions. '
-                 'All paper 20 claims derive from the full scan, not this one value.',
+        'notes': 'Reference scale. GRAV.LAMBDA_UV_GUT_GEV refers to it.',
     },
     'EW.N_F_FIDUCIAL': {
         'value': 15,
@@ -1540,8 +1536,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'SM Weyl fermion content per generation (García-Etxebarria & Montero)',
         'detail': 'Without ν_R: 15 Weyl components per generation (6+3+3+2+1). '
-                  'SMFermionData.lean encodes this. Used as default N_f for the m_H scan '
-                  'absent Embedding I resolution of O.3.',
+                  'SMFermionData.lean encodes this.',
         'doi': '10.1007/JHEP08(2019)003',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'Matches SM_FERMION_DATA in constants.py and the 15 ≡ -1 mod 16 '
@@ -1557,8 +1552,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'THEORETICAL',
         'source': 'ℤ₁₆-anomaly-preferred extension (García-Etxebarria & Montero)',
         'detail': 'With right-handed neutrino ν_R: 16 Weyl components per generation. '
-                  'Matches the ℤ₁₆ period exactly — 16 ≡ 0 mod 16, anomaly-free per generation. '
-                  'Alternative N_f value for the m_H scan under seesaw Embedding I (O.3).',
+                  'Matches the ℤ₁₆ period exactly — 16 ≡ 0 mod 16, anomaly-free per generation. ',
         'doi': '10.1007/JHEP08(2019)003',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'Consistent with one_gen_anomaly_with_nuR and ℤ₁₆-period '
@@ -1568,50 +1562,14 @@ PARAMETER_PROVENANCE = {
         'notes': 'Theoretical extension; ν_R itself is not observed. Used only under '
                  'Embedding I in Phase 5z Wave 2 follow-up.',
     },
-    'EW.G_C_FIDUCIAL': {
-        'value': 1.0,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'ADW / NJL tetrad gap-equation critical-coupling nominal unit',
-        'detail': 'Fiducial dimensionless 4-fermion coupling G_c for the scalar channel. '
-                  'Phase 5z Wave 1 m_H scan sweeps G_c over (0.1 — 10) at fixed Λ_UV; '
-                  'G_c = 1.0 is the order-unity anchor point. Maps to physical g_EH via '
-                  'the NJL-ADW correspondence (WetterichNJL.lean: g_EH = 16 g_njl).',
-        'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PROJECTED; no primary source. Order-unity choice motivated by '
-                              'ADW critical-coupling calculations and TetradGapEquation bifurcation point.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Parameter sweep variable. Correctness-push conclusions depend on range, '
-                 'not this single value.',
-    },
-    'EW.LAMBDA_4_FIDUCIAL': {
-        'value': 0.13,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Tuned to tree-level SM quartic λ_SM_HIGGS for baseline m_H scan',
-        'detail': 'Fiducial scalar-channel quartic λ_4 matched to λ_SM_HIGGS = 0.129 at the '
-                  'matching scale, giving the "expected" microscopic value under the '
-                  'scalar-rung identification. Phase 5z Wave 1 scan sweeps 0.01 — 1.0.',
-        'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PROJECTED; baseline value only. Full scan in '
-                              'src/scalar_rung/higgs_prediction.py.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Deliberately chosen near SM value to highlight deviations from the '
-                 'substrate-driven microscopic prediction.',
-    },
     'EW.M_H_MATCH_TOLERANCE': {
         'value': 0.5,
         'unit': 'dimensionless (fractional)',
         'tier': 'PROJECTED',
         'source': 'Phase 5z Wave 1 correctness-push operational threshold',
         'detail': 'Order-of-magnitude match tolerance for the Higgs microscopic prediction. '
-                  'If |m_H_predicted − 125.25 GeV| / 125.25 < 0.5 over a natural parameter range, '
-                  'the scalar-rung framing is "quantitatively compatible" with 125 GeV. '
-                  'Otherwise the framing is structural-only. Defines Gate Z.1 activation.',
+                  'A mean-field m_H within this fraction of EW.M_H_GEV counts as a match in '
+                  'quantitative_match_grid and sets the band of fig_higgs_mass_parameter_scan.',
         'doi': None,
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PROJECTED — operational choice for the falsifiability anchor. '
@@ -2124,7 +2082,7 @@ PARAMETER_PROVENANCE = {
         'source': 'GUT-adjacent canonical anchor for ADW substrate scale',
         'detail': 'Canonical anchor at 10¹⁶ GeV (gauge-coupling unification scale in SM + '
                   'minimal SUSY-extension fits). Mirrors EW.LAMBDA_UV_FIDUCIAL_GEV = 1e16 GeV '
-                  'used in Phase 5z Wave 1 m_H scan; same physical anchor.',
+                  'in the electroweak parameters; same physical anchor.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'PROJECTED — same anchor as EW.LAMBDA_UV_FIDUCIAL_GEV. Order-unity '
@@ -2433,7 +2391,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
         'detail': 'Row BGS: effective redshift, D_V/r_d and its error.',
-        'doi': '10.48550/arXiv.2503.14738',
+        'doi': '10.1103/tr6y-kpc6',
         'llm_verified_date': '2026-12-27',
         'llm_verified_notes': 'Read in the cached DESI DR2 PDF.',
         'human_verified_date': None,
@@ -2453,7 +2411,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
         'detail': 'Rows LRG1, LRG2, LRG3+ELG1, ELG2, QSO and Lya: effective redshift, D_M/r_d, error, D_H/r_d, error, correlation.',
-        'doi': '10.48550/arXiv.2503.14738',
+        'doi': '10.1103/tr6y-kpc6',
         'llm_verified_date': '2026-12-27',
         'llm_verified_notes': 'Read in the cached DESI DR2 PDF. The D_M/D_H column is reproduced from these values in tests/test_bao_consistency.py.',
         'human_verified_date': None,

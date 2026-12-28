@@ -804,18 +804,15 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_higgs_mass_parameter_scan",
         function="fig_higgs_mass_parameter_scan",
         caption=(
-            "Phase 5z Wave 1 — microscopic Higgs-mass prediction over the "
-            "(Λ_UV, G_c) plane at fiducial N_f=15 and λ_4=0.13. Heatmap shows "
-            "log₁₀ m_H [GeV] from the schematic Wetterich scalar-channel gap "
-            "equation. Gold contour: the m_H = 125.25 GeV target with the "
-            "EW.M_H_MATCH_TOLERANCE = 50% band overlay. Any region within "
-            "the gold band activates Gate Z.1 GO (quantitative scalar-rung "
-            "EWSB); absence over a wide natural range is the structural-only "
-            "Gate Z.1 NO-GO verdict. Lean: scalar_rung_quantitative_EWSB_iff_m_H_matches."
+            "Excess (G − G_c)/G_c of the four-fermion coupling over its critical "
+            "value at which the mean-field scalar mass m_H = 2m equals the "
+            "observed Higgs mass, against the cutoff. The band is m_H within "
+            "EW.M_H_MATCH_TOLERANCE of the observed mass. The labelled points are "
+            "1 TeV, 10 TeV and 10^16 GeV. The fermion has half the scalar mass. Lean: LeptonNumberPairing.gap_iff_coupling."
         ),
-        needs_experiments=False, expected_traces=3,
-        expected_axes={"xaxis": "Λ_UV", "yaxis": "G_c"},
-        physics_checks=[], color_keys=["amber"],
+        needs_experiments=False, expected_traces=4,
+        expected_axes={"xaxis": "Cutoff Λ", "yaxis": "(G − G"},
+        physics_checks=[], color_keys=["steel_blue"],
     ),
     FigureSpec(
         name="fig_ew_transition_phase_diagram",

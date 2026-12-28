@@ -17,7 +17,7 @@ Wave 1 summary:
 - Stage 9 figure review PASS; Stage 11 technical + stakeholder notebooks shipped clean; Stage 13 adversarial review re-invocation closed all 18 BLOCKERs + 7/8 REQUIREDs; the final deferred REQUIRED (WebFetch verification of 10 new bibkeys) was **CLOSED 2026-04-26** — 4 of 10 bibkeys were wrong (3 wrong-arXiv plus 1 HALLUCINATED citation `WetterichNJL` = nonexistent PLB 901 136223 2024, replaced with Wetterich Ann. Phys. 327, 2184 (2012) / arXiv:1201.6505). All 10 entries now `doi_verified: True`; paper 20 recompiles clean; Lean rebuilds clean. Finding report at `papers/AutomatedReviews/2026-04-26-0130-citation-verification/paper20_scalar_rung.md`.
 - `ScalarRungInterpretation.lean` ships **20 theorems**, zero sorry, zero new axioms
 - Python `src/scalar_rung/` + 24 passing tests; figure `fig_higgs_mass_parameter_scan`; flagship paper `paper20_scalar_rung` (5 pages, 13/13 bibkeys registered)
-- Falsifiability-anchor verdict: **Gate Z.1 STRUCTURAL-ONLY** at the current schematic-leading-log scope (m_H = 125 GeV reachable only along a 1-D tuning curve in (Λ_UV, G_c))
+- Higgs mass: the mean-field gap equation gives m_H = 2m, and the observed mass needs a coupling above the critical one by 2.2 × 10⁻² at a 1 TeV cutoff and by 2.6 × 10⁻²⁷ at 10¹⁶ GeV. The mass is tuned and not predicted (Gate Z.1: structural only). The fermion in the loop would have 62.6 GeV, which is no known fermion
 
 Deep-research verdicts (delivered):
 - **O.2 Structural (`5z-Open Question 02-Structural.md`):** **Scenario A (doublet-compatible), strength 3/5.** The Wetterich-NJL scalar channel admits an SU(2)_L × U(1)_Y Higgs-compatible extension via the Bardeen-Hill-Lindner auxiliary-field route. Not Wetterich-native; requires a transplant theorem `BHLGaugeEmbedding` in Lean importing the BHL–MTY–Hill construction onto the `WetterichNJL` Clifford-16 Fierz basis. **Gate Z.2 effectively resolved** — Wave 3 proceeds with SU(2)-indexed finite-T potential.
@@ -50,7 +50,7 @@ Net effect: **Wave 1 quantitative extension, Wave 2, and Wave 3 are all now unbl
 ## Scope Lock & Out-of-Scope
 
 **IN SCOPE for 5z:**
-- Lean formalization of the Higgs bilinear as WetterichNJL scalar rung, including a microscopic prediction of `m_H` from condensate parameters (correctness-push)
+- Lean formalization of the Higgs bilinear as WetterichNJL scalar rung, including the relation between `m_H` and the four-fermion coupling from the gap equation (correctness-push)
 - Yukawa couplings as overlap integrals on FermiPointTopology emergent Weyl modes
 - Mexican-hat potential as specialization of the TetradGapEquation bifurcation
 - W/Z mass matrix stated as explicit output of Anderson-Higgs on the scalar rung (subsumes former 7.1 bridge: Higgs ↔ tetrad)
@@ -84,7 +84,7 @@ This is the single flagship wave of Phase 5z: paper-bearing, program-bearing, an
 
 **Status:** **SHIPPED 2026-04-24 through Stages 1–13** (end-to-end; Stage 13 re-invocation cleared all BLOCKERs 2026-04-25). Deep-research result for Wave 1 extension (Scenario A via BHL bridge) now available — see header status block; a quantitative-scope follow-up wave (call it Wave 1b) is now unblocked, which would add `BHLGaugeEmbedding`-style SU(2)_L × U(1)_Y-indexed scalar-channel extension as a transplant from BHL–MTY–Hill literature.
 
-**Goal:** Formalize the identification of the WetterichNJL scalar channel with the Higgs bilinear, the Yukawa-as-overlap construction, and the `m_H` microscopic prediction.
+**Goal:** Formalize the identification of the WetterichNJL scalar channel with the Higgs bilinear, the Yukawa-as-overlap construction, and the relation between `m_H` and the four-fermion coupling.
 
 **Prerequisites:** None beyond existing infrastructure. Open Question O.2 (WetterichNJL SU(2)×U(1) structure) should be resolved via deep research before committing to the SM-embedded form; a flavor-singlet-first fallback path is scoped below. **Wave 1 shipped in the flavor-singlet frame; SM-embedding extension blocked on O.2.**
 
@@ -94,15 +94,15 @@ This is the single flagship wave of Phase 5z: paper-bearing, program-bearing, an
   - Mexican-hat specialization: theorem `mexican_hat_is_tetrad_bifurcation` tying `V(Φ) = −μ²|Φ|² + λ|Φ|⁴` to the specific branch of `TetradGapEquation`'s bifurcation
   - Yukawa overlap construction: `YukawaCoupling (f g : FermiPointTopology.WeylMode) : ℝ` as overlap integral, with linearity lemmas in mode space
   - Anderson-Higgs W/Z mass matrix: theorem `ew_mass_matrix_from_scalar_vev` stating M_W/M_Z ratio from condensate parameters + gauge-coupling ratio
-  - **Correctness-push predicate:** `HiggsMassFromCondensate (μ, λ, g_Y, Λ_UV, N_f) → ℝ` — closed-form microscopic prediction for `m_H`
+  - **Correctness-push predicate:** `LeptonNumberPairing.gap_iff_coupling`, the coupling at which the gap equation has a given mass. `higgsMassFromCondensate` is an exponential that does not solve the gap equation: do not use it
   - **Falsifiability theorem:** `scalar_rung_quantitative_EWSB_iff_m_H_matches_125` — biconditional under explicit parameter assumptions
 - Target ~16–20 theorems.
 
 **Python side (`src/scalar_rung/`):**
 - `src/scalar_rung/__init__.py` — namespace init
-- `src/scalar_rung/higgs_prediction.py` — numerical evaluation of `HiggsMassFromCondensate` over a parameter grid
+- `src/scalar_rung/higgs_prediction.py` — m_H = 2m from the gap equation on a grid of the cutoff and the excess coupling, and the excess that a given mass requires
 - `src/scalar_rung/ew_mass_matrix.py` — W/Z mass-matrix computation from condensate VEV + gauge couplings
-- Formula additions to `src/core/formulas.py`: `higgs_mass_from_condensate`, `w_mass_from_vev`, `z_mass_from_vev`, each with `Lean:` cross-references
+- Formula additions to `src/core/formulas.py`: `njl_coupling_over_critical`, `njl_excess_coupling`, `njl_fermion_mass`, `higgs_mass_from_gap`, `w_mass_from_vev`, `z_mass_from_vev`, each with `Lean:` cross-references
 
 **Bridges:**
 - Integrates with `WetterichNJL.lean`, `TetradGapEquation.lean`, `VestigialSusceptibility.lean`, `FermiPointTopology.lean`, `ADWMechanism.lean`
@@ -113,7 +113,7 @@ This is the single flagship wave of Phase 5z: paper-bearing, program-bearing, an
 - ✅ `lean/SKEFTHawking/ScalarRungInterpretation.lean` — **18 theorems, 0 sorry, 0 new axioms**; build clean via `lake build SKEFTHawking.ExtractDeps` (8431 jobs)
 - ✅ `tests/test_scalar_rung.py` — **24 tests** covering Mexican-hat / Anderson-Higgs / Yukawa overlap / microscopic m_H scan / quantitative-match predicate
 - ✅ Flagship paper `papers/paper20_scalar_rung/paper_draft.tex` — **4 pages**, compiles clean, "Scalar, Tetrad, and Majorana Condensates on a Single Fermionic Substrate"
-- ✅ Figure `fig_higgs_mass_parameter_scan` in `visualizations.py` — heatmap of predicted m_H over `(Λ_UV, G_c)` plane at fiducial `(N_f=15, λ_4=0.13)`, gold contour at 125.25 GeV with ±50% tolerance band
+- ✅ Figure `fig_higgs_mass_parameter_scan` in `visualizations.py` — excess coupling (G − G_c)/G_c that gives the observed Higgs mass, against the cutoff
 - ✅ Inventory delta: **+18 thms, +1 Lean module, +3 Python modules** (`scalar_rung/__init__.py`, `higgs_prediction.py`, `ew_mass_matrix.py`), **+1 test file, +1 paper, +1 figure**. Total project: **3976 thms (+18), 167 modules (+1), 0 sorry, 1 axiom unchanged**.
 - ✅ Stage 1 (constants/provenance): `EW_PARAMS` dict (17 entries) + 13 new `PARAMETER_PROVENANCE` entries (PDG 2024 / DERIVED / PROJECTED tiers); `parameter_provenance` check passes
 - ✅ Stage 7 cross-layer validation: `validate.py` 21/21 PASS
@@ -125,7 +125,7 @@ This is the single flagship wave of Phase 5z: paper-bearing, program-bearing, an
 
 **Risk:** Medium → realized. The flavor-singlet frame proceeded clean. The SU(2)×U(1) index structure of the WetterichNJL scalar channel is the single largest remaining unknown (Open Q O.2 — deep-research prompt filed). Quantitative scope of paper 20 is gated on O.2 resolution.
 
-**Correctness-push highlight (verdict).** The microscopic m_H prediction reaches 125.25 GeV only along a 1-D tuning curve in the `(Λ_UV, G_c)` plane — a **structural-only Gate Z.1 verdict** at the current scope. The narrowness of the matching curve (rather than a generic region of parameter space) is itself the load-bearing publishable result. Re-evaluation under Scenario A of O.2 (SU(2)×U(1)-dressed scalar channel) would tighten or relax the verdict.
+**Correctness-push highlight (verdict).** The mean-field model gives any Higgs mass at exactly one coupling (`LeptonNumberPairing.gap_iff_coupling`), so it predicts no value. For the observed mass the coupling exceeds its critical value by 4.0 × 10⁻⁴ at a 10 TeV cutoff and by 2.6 × 10⁻²⁷ at 10¹⁶ GeV. This is a **structural-only Gate Z.1 verdict**. The size of the required tuning is the result.
 
 ---
 
@@ -384,7 +384,7 @@ The order of the electroweak phase transition (first-order vs crossover) is a mi
 
 ## Decision Gates
 
-**Gate Z.1 — after Wave 1 ships:** ✅ **RESOLVED (STRUCTURAL-ONLY branch locked in 2026-04-25).** The microscopic `m_H` prediction reaches 125 GeV only along a 1-D tuning curve in the natural (Λ_UV, G_c) plane under the schematic leading-log closure. Under the current flavor-singlet frame, the scalar-rung framing is therefore *structural-only*. The O.2 deep research (delivered 2026-04-25, verdict Scenario A strength 3/5) shows that a quantitative extension via the BHL auxiliary-field bridge is available; the activated quantitative-scope follow-up would be Wave 1b (`BHLGaugeEmbedding` transplant). Paper 20 is reframed as "structural identification" per roadmap's NO-branch fallback.
+**Gate Z.1 — after Wave 1 ships:** ✅ **RESOLVED (STRUCTURAL-ONLY branch locked in 2026-04-25).** In the mean-field model the coupling has to be tuned to its critical value for `m_H` = 125 GeV, by a relative 2.2 × 10⁻² at a 1 TeV cutoff and 2.6 × 10⁻²⁷ at 10¹⁶ GeV. Under the current flavor-singlet frame, the scalar-rung framing is therefore *structural-only*. The O.2 deep research (delivered 2026-04-25, verdict Scenario A strength 3/5) shows that a quantitative extension via the BHL auxiliary-field bridge is available; the activated quantitative-scope follow-up would be Wave 1b (`BHLGaugeEmbedding` transplant). Paper 20 is reframed as "structural identification" per roadmap's NO-branch fallback.
 
 **Gate Z.2 — before Wave 3 begins:** ✅ **RESOLVED (2026-04-25 via O.2 delivery).** O.2 verdict: Scenario A (doublet-compatible) strength 3/5; literature-supported (BHL, MTY, Hill) but requires a transplant theorem `BHLGaugeEmbedding` that is not Wetterich-native. Wave 3 proceeds with direct SU(2) indices in the finite-T potential, citing BHL-class extension as load-bearing for the index structure.
 
@@ -469,7 +469,7 @@ Parallelism:
 
 **Track A (Scalar Rung):**
 - `ScalarRungInterpretation.lean` with 16–20 theorems, zero sorry
-- Microscopic `m_H` prediction as explicit function of `(Λ_UV, N_f, G_c, λ)`
+- Four-fermion coupling needed for the observed `m_H`, as a function of the cutoff
 - Flagship paper `papers/paper20_scalar_rung/` shipped; claims-reviewer green; no BLOCKERs in Stage 13 adversarial
 - **Program-level value:** first formal-verification-grade statement of "Higgs-as-condensate-rung" with an explicit falsifiability test (125 GeV)
 

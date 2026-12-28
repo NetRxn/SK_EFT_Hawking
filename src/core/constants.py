@@ -5864,15 +5864,10 @@ EW_PARAMS = {
     # SM Higgs sector phenomenology (tree level)
     'LAMBDA_SM_HIGGS': 0.129,     # λ_SM = m_H²/(2v²) at tree level
     'Y_TOP': 0.9912,              # y_t = √2 m_t/v with m_t = 172.57 GeV (PDG 2024)
-    # ── ADW-substrate fiducial values (Wave 1 parameter sweep) ──────
-    # These are PROJECTED — not measured, but used as the natural
-    # Wetterich / ADW substrate scale choices for the m_H microscopic
-    # prediction scan in src/scalar_rung/higgs_prediction.py.
-    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV)
+    # ── Substrate reference values, not read by the Higgs-mass scan ──
+    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV), chosen
     'N_F_FIDUCIAL': 15,               # SM Weyl fermion count / generation (no ν_R)
     'N_F_WITH_NU_R': 16,              # With ν_R — matches ℤ₁₆ classification
-    'G_C_FIDUCIAL': 1.0,              # Critical 4-fermion coupling (dimensionless)
-    'LAMBDA_4_FIDUCIAL': 0.13,        # Scalar-channel quartic (near λ_SM_HIGGS)
     # Correctness-push threshold: order-of-magnitude match to m_H = 125 GeV
     'M_H_MATCH_TOLERANCE': 0.5,       # ±50% = "quantitative match"
 }

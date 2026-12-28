@@ -152,7 +152,7 @@ Nothing else belongs here.
 | `src/scalar_rung/__init__.py` | Phase 5z Waves 1 + 1b: Scalar-rung interpretation of the Higgs bilinear. |
 | `src/scalar_rung/bhl_embedding.py` | Phase 5z Wave 1b: BHL gauge-embedding numerics. |
 | `src/scalar_rung/ew_mass_matrix.py` | Anderson-Higgs W/Z mass matrix from the scalar-rung condensate VEV. |
-| `src/scalar_rung/higgs_prediction.py` | Microscopic Higgs-mass prediction from the Wetterich scalar-channel gap equation. Phase 5z Wave 1 correctness-push anchor. |
+| `src/scalar_rung/higgs_prediction.py` | Higgs mass from the mean-field gap equation of a four-fermion coupling. |
 | `src/second_order/__init__.py` | Second-order SK-EFT analysis (Phase 2). |
 | `src/second_order/cgl_derivation.py` | Direction D: CGL Dynamical KMS Derivation of the Fluctuation-Dissipation Relation. |
 | `src/second_order/coefficients.py` | Second-Order SK-EFT: Frequency-Dependent Corrections to Dissipative Hawking Radiation. |
