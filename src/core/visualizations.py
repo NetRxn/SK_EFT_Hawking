@@ -1272,8 +1272,7 @@ def build_interactive_dashboard(experiments: dict, output_dir: str) -> str:
 <header>
   <h1>Dissipative EFT Corrections to Analog Hawking Radiation</h1>
   <p>Interactive visualizations for the SK-EFT Hawking Paper.
-     All 12 Lean proofs verified. Explore the parameter space, correction hierarchy,
-     and experimental predictions.</p>
+     Parameter space, size of the corrections, and experimental predictions.</p>
 </header>
 <nav>
 """]

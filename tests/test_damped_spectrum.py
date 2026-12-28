@@ -41,6 +41,15 @@ def test_excess_is_proportional_to_the_damping_at_the_detector():
     assert offset < planck(1.0) < quanta[1]
 
 
+def test_abrupt_end_of_the_damping_creates_quanta():
+    omega, planck = 1.25, 1 / np.expm1(2.5 * np.pi)
+    slow = emitted_quanta(omega, 0.01, fade_width=0.25, length=8.0, step=0.002)
+    slower = emitted_quanta(omega, 0.01, fade_width=0.4, length=8.0, step=0.002)
+    abrupt = emitted_quanta(omega, 0.01, fade_width=0.05, length=8.0, step=0.002)
+    assert slow == pytest.approx(slower, rel=0.02)
+    assert slow < planck < abrupt / 2
+
+
 def test_warm_environment_adds_quanta():
     cold, warm = (outgoing_wave(0.1, 0.0025, detector=0.1, t_env=t) for t in (0.0, 0.5))
     assert warm.share == cold.share

@@ -50,6 +50,8 @@ def outgoing_wave(
         t_env: temperature of the environment in units of ``hbar kappa / k_B``.
         detector: damping at the detector divided by the damping at the horizon. The damping changes at ``fade_at``
             over the distance ``fade_width``. The occupation has a term proportional to the damping at the detector.
+            A change over less than about ``height (1 - height)`` creates quanta that exceed the thermal number at
+            high frequency.
         length: the detector is at ``x = length``, the end of the supersonic region at ``-length``.
         step: distance of the grid points.
     """
@@ -125,7 +127,10 @@ def outgoing_wave(
 
 
 def emitted_quanta(omega: float, gamma: float, *, step: float = 0.001, **kwargs: float) -> float:
-    """Occupation without the term from damping at the detector, by linear extrapolation to ``detector = 0``."""
+    """Occupation without the term from damping at the detector, by linear extrapolation to ``detector = 0``.
+
+    The extrapolation is good for ``omega`` up to 1.25. At higher frequency use a small ``detector`` directly.
+    """
     near, far = (outgoing_wave(omega, gamma, detector=f, step=step, **kwargs).quanta for f in (0.1, 0.3))
     return near - (far - near) / 2
 

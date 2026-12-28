@@ -16,7 +16,7 @@
 \date{\today}
 
 \begin{abstract}
-A sonic horizon in a fluid with damping emits sound that was absorbed and replaced on its way. We ask what this does to the spectrum if the environment is at zero temperature. The commutation relation of the outgoing mode fixes how much noise the environment supplies. This noise is part of the vacuum noise and is not a number of quanta. For the damping rate $\gamma k^2$ we solve the wave equation at finite frequency. The environment supplies the whole outgoing mode for every $\gamma$, and still the spectrum is thermal up to a change of order $\gamma\kappa/c^2$, where $\kappa$ is the surface gravity and $c$ the speed of sound. The emission has no floor at high frequency. A floor appears only if sound is detected where it is still damped, and it is proportional to the damping there. With the dispersion of a Bose--Einstein condensate the absorption on the way to the horizon is finite. We give it in closed form. It exceeds one if $\gamma\kappa/c^2$ is larger than about $(\kappa\xi/c)^2/8$, with the healing length $\xi$.
+A sonic horizon in a fluid with damping emits sound that was absorbed and replaced on its way. We ask what this does to the spectrum if the environment is at zero temperature. The commutation relation of the outgoing mode fixes how much noise the environment supplies. An environment that couples only through annihilation operators replaces vacuum noise and adds no quanta. For the damping rate $\gamma k^2$ we solve the wave equation at finite frequency. For constant speed of sound $c$ the environment supplies the whole outgoing mode for every $\gamma$. Still the spectrum is thermal at low frequency up to a change of order $\gamma\kappa/c^2$, where $\kappa$ is the surface gravity. If the damping ends smoothly before the detector, we find no floor up to the frequency $1.25\,\kappa$. A cold environment gives a floor if sound is detected where it is still damped, in proportion to the damping there, and it gives additional quanta if the damping ends abruptly. With the dispersion of a Bose--Einstein condensate the absorption on the way to the horizon is finite. We give it in closed form. For a supersonic region longer than $c/\kappa$ the exponent exceeds one if $\gamma\kappa/c^2$ is larger than about $(\kappa\xi/c)^2/8$, with the healing length $\xi$.
 \end{abstract}
 
 \maketitle
@@ -28,7 +28,7 @@ Sound in a fluid whose flow passes the speed of sound is emitted with a thermal 
 
 It is tempting to add this noise to the thermal spectrum. If an environment absorbs the fraction $\delta$ of a mode, it supplies the symmetrized noise $\delta/2$ even at zero temperature. Read as a number of quanta this would be a constant floor, which dominates the exponentially small thermal emission at high frequency. We show that this reading is wrong, and calculate what the damping does instead.
 
-Robertson and Parentani solved this problem for an environment that falls freely with the flow \cite{RobertsonParentani2015}. They found a thermal spectrum with small changes and noted that the number of quanta is ambiguous while the wave is still damped. We add three results. The first is a statement on the noise that holds for every linear environment (Sec.~\ref{sec:noise}). The second is the share of the outgoing mode that the environment supplies and the origin of an apparent floor (Sec.~\ref{sec:spectrum}). The third is the absorption in a fluid with dispersion (Sec.~\ref{sec:dispersion}).
+Adamek, Busch and Parentani studied damped fields in de Sitter space and near black holes \cite{Adamek2013}. Robertson and Parentani solved the problem for an environment that falls freely with the flow \cite{RobertsonParentani2015}. They found that the environment feeds the radiation near the horizon, that the spectrum is thermal with small changes, and that the number of quanta is imprecise while the wave is still damped. We build on their work. Section~\ref{sec:noise} states what the commutation relation implies for the noise of any linear environment. Section~\ref{sec:spectrum} uses it to show that the environment supplies the whole outgoing mode, which is implicit in Ref.~\cite{RobertsonParentani2015}, and how the imprecision that they noted appears as a floor. Section~\ref{sec:dispersion} gives the absorption in a fluid with dispersion.
 
 \section{Noise without quanta}
 \label{sec:noise}
@@ -52,7 +52,7 @@ If the modes are uncorrelated and hold $n_i$ and $m_j$ quanta on average, the ou
 \end{equation}
 quanta. If all of them are in the ground state only $\sum_j|v_j|^2$ remains. An environment adds quanta to the emission in two ways: it is not in its ground state, or it couples through $d_j^\dagger$. The second needs a component of negative frequency in the frame of the environment, which is the same mechanism that produces the Hawking radiation.
 
-The symmetrized noise of the outgoing mode is $\langle b^\dagger b\rangle+\frac12$. At zero temperature an environment that couples only through $a_i$ supplies $\delta/2$ of it. The incoming sound supplies $(1-\delta)/2$, plus its own quanta. The environment replaces the vacuum noise that was absorbed, and the total vacuum noise is $\frac12$ for every $\delta$.
+The symmetrized noise of the outgoing mode is $\langle b^\dagger b\rangle+\frac12$. At zero temperature an environment that couples only through $a_i$ supplies $\delta/2$ of it. One pair of incoming modes with $n$ and $m$ quanta supplies $(1-\delta)/2$ plus the quanta $|\alpha|^2n+|\beta|^2(m+1)$. The environment replaces the vacuum noise that was absorbed, and the total vacuum noise is $\frac12$ for every $\delta$.
 
 \section{Spectrum of the damped horizon}
 \label{sec:spectrum}
@@ -65,11 +65,11 @@ We use units with $c=\kappa=\hbar=k_B=1$. The flow $v(x)<0$ has a horizon at $x=
 (\partial_t+\partial_xv)(\partial_t+v\partial_x)\phi-\partial_x^2\phi\\
 =2\,\partial_x\sqrt{\gamma}\,D\sqrt{\gamma}\,\partial_x\phi+\partial_x(\sqrt{\gamma}\,\eta),
 \end{multline}
-with the symmetric derivative $D=\partial_t+v\partial_x+v'/2$ along the flow. In a uniform fluid the amplitude decays at the rate $\gamma k^2$. The noise $\eta$ is that of an Ohmic bath that moves with the flow, with the temperature $T_{\rm env}$. We solve Eq.~\eqref{eq:wave} numerically for the step $v+1=D_s\tanh(x/D_s)$ with $D_s=0.5$, at frequencies $\omega$ from 0.05 to 1.25. The solution gives the amplitude of the outgoing wave for noise at each point. Its Fourier transform along the trajectories of the environment separates positive and negative frequencies, and Eqs.~\eqref{eq:comm} and \eqref{eq:quanta} give the share and the number of quanta. We let $\gamma(x)$ decrease from $\gamma$ to a smaller value $\gamma_d$ between the horizon and the detector at $x=6$.
+with the symmetric derivative $D=\partial_t+v\partial_x+v'/2$ along the flow. In a uniform fluid the amplitude decays at the rate $\gamma k^2$. The noise $\eta$ is that of an Ohmic bath that moves with the flow, with the temperature $T_{\rm env}$. We solve Eq.~\eqref{eq:wave} numerically for the step $v+1=D_s\tanh(x/D_s)$ with $D_s=0.5$, at frequencies $\omega$ from 0.05 to 1.25. The solution gives the amplitude of the outgoing wave for noise at each point. Its Fourier transform along the trajectories of the environment separates positive and negative frequencies, and Eqs.~\eqref{eq:comm} and \eqref{eq:quanta} give the share and the number of quanta. The damping $\gamma(x)$ falls from $\gamma$ to a smaller value $\gamma_d$ at $x=3$, as a Fermi function of the width $w=0.25$. The detector is at $x=6$.
 
 \subsection{Share of the environment}
 
-The environment supplies the whole outgoing mode. The numerical share differs from 1 by less than $10^{-3}$ for $\gamma=0.0025$, 0.01 and 0.05, which is the error of the grid. The reason is the history of the outgoing wave. Followed back in time it approaches the horizon and its wave number grows as $e^{t}$. The damping $\int\!\gamma k^2dt$ on this path has no bound. All incoming sound is absorbed, however small $\gamma$ is, and the outgoing wave consists of quanta that entered from the environment at large $k$. There is no small parameter $\delta$ that vanishes with $\gamma$.
+The environment supplies the whole outgoing mode. For $\gamma_d=0.1\gamma$ and $\gamma$ up to 0.05 the numerical share differs from 1 by at most $2\times10^{-3}$. For $\gamma_d=\gamma=0.05$ the difference reaches 0.14 at $\omega=1.25$, because the outgoing wave is not a normalized mode where it is damped. The reason for the share is the history of the outgoing wave. Followed back in time it approaches the horizon and its wave number grows as $e^{t}$. The damping $\int\!\gamma k^2dt$ on this path has no bound. All sound that would reach the detector from the horizon is absorbed, however small $\gamma$ is, and the outgoing wave consists of vacuum noise that entered from the environment at large $k$. There is no small parameter $\delta$ that vanishes with $\gamma$. Sound that comes in from the subsonic side and is scattered back would keep a share. For constant $c$ there is no such scattering without damping, and the solution gives less than $2\times10^{-4}$. In a condensate $c$ varies with $x$, and this part need not vanish.
 
 The spectrum is thermal in spite of this. The environment is in its ground state in the frame of the fluid, and so was the sound that it replaces. The pairs form later, at $k\sim1$. Reference \cite{RobertsonParentani2015} gives the same explanation for the entanglement of the pairs.
 
@@ -78,13 +78,15 @@ The spectrum is thermal in spite of this. The environment is in its ground state
 \begin{figure*}[htb]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/fig1_damped_spectrum.png}
-\caption{Outgoing sound for the step $v+c=cD_s\tanh(\kappa x/cD_s)$ with $D_s=0.5$ and an environment at zero temperature. (a) Number of quanta for $\gamma\kappa/c^2=0.01$. The dashed lines are for a damping $\gamma_d$ at the detector of 1, 0.3 and 0.1 times $\gamma$. The crosses are the extrapolation to $\gamma_d=0$. (b) Change of the temperature at each frequency, from the extrapolated numbers. The line is Eq.~\eqref{eq:low}.}
+\caption{Outgoing sound for the step $v+c=cD_s\tanh(\kappa x/cD_s)$ with $D_s=0.5$ and an environment at zero temperature. (a) Number of quanta for $\gamma\kappa/c^2=0.01$. The damping falls to $\gamma_d$ at $\kappa x/c=3$. The dashed lines are for $\gamma_d$ equal to 1, 0.3 and 0.1 times $\gamma$, on a grid with the step $0.001\,c/\kappa$. The crosses are the extrapolation to $\gamma_d=0$. (b) Change of the temperature at each frequency, from the extrapolated numbers. The line is Eq.~\eqref{eq:low}.}
 \label{fig:spectrum}
 \end{figure*}
 
 Figure~\ref{fig:spectrum}(a) shows the number of quanta. With $\gamma_d=\gamma$ it levels off at a few times $\gamma$ above $\omega\approx0.5$. This is not emission from the horizon. At fixed $\omega=1$ the excess is proportional to $\gamma_d$, and it grows logarithmically if the grid is refined. The momentum of an oscillator with Ohmic damping has the same logarithm, because damping without a cutoff in time couples it to the bath at all frequencies. Quanta are not well defined for a wave that is still damped.
 
-The extrapolation to $\gamma_d=0$ is free of the logarithm. It lies below the thermal spectrum at every frequency we calculated and falls exponentially. The emission has no floor.
+The linear extrapolation to $\gamma_d=0$ is free of the logarithm. It agrees with the solution for $\gamma_d=0.003\gamma$ within 2.5\%. The numbers lie below the thermal spectrum for all $\omega\le1.25$ and fall exponentially.
+
+The end of the damping can create quanta of its own. In the frame of the fluid the sound has the frequency $\omega/D_s$ and passes the change of $\gamma$ in the time $w/(1-D_s)$. The number of quanta created there is of the order $\gamma\exp[-2\pi\omega w/(D_s(1-D_s))]$. It falls more slowly than the thermal spectrum if $w<D_s(1-D_s)$, which is 0.25 here. For $w=0.05$ the total is three times the thermal number at $\omega=1.25$. For $w$ between 0.25 and 0.6 the result does not depend on $w$ within 2\%, if the region behind the change is long enough. Reference~\cite{RobertsonParentani2015} uses a slow change for the same reason.
 
 \subsection{Temperature at finite frequency}
 
@@ -93,7 +95,7 @@ We define $T_{\rm eff}(\omega)$ by $\langle b^\dagger b\rangle=1/(e^{\omega/T_{\
 \label{eq:low}
 \frac{T_{\rm eff}}{T_H}-1=\frac{\gamma\kappa}{c^2}\left(\frac1{12}-\frac2{3D_s^2}\right).
 \end{equation}
-At higher frequency the spectrum is lower. Part of this is absorption after the emission: a wave with $k=\omega/(1+v)$ loses quanta at the rate $2\gamma k^2$ on its way through the damped region. Damping therefore makes the spectrum steeper than thermal, the opposite of a floor.
+At higher frequency the spectrum is lower, in agreement with Ref.~\cite{RobertsonParentani2015}. As they found, most of this is absorption after the emission: a wave with $k=\omega/(1+v)$ loses quanta at the rate $2\gamma k^2$ on its way through the damped region. The size therefore depends on the length of this region. For $\gamma=0.01$ and $\omega=1$ the number of quanta is 0.90, 0.76, 0.65 and 0.56 of the thermal number if the damping ends at $x=1$, 2, 3 and 4. Such absorption makes the spectrum steeper than thermal, the opposite of a floor.
 
 \section{Absorption with dispersion}
 \label{sec:dispersion}
@@ -113,9 +115,9 @@ The speed of sound and the healing length may depend on $x$. For $\Gamma=\gamma 
 \label{eq:exponent}
 \Lambda=2\int\!\Gamma\,dt=\frac{8\gamma m^2}{\hbar^2}\int_{x_0}^0|v|\,dx ,
 \end{equation}
-and the environment has the share $\delta=1-e^{-\Lambda}$ at the horizon. Direct integration of the ray confirms Eq.~\eqref{eq:exponent}. The share grows with the length of the supersonic region and is 1 for a long one.
+and the environment has the share $\delta=1-e^{-\Lambda}$ in the wave that comes from the horizon. Direct integration of the ray confirms Eq.~\eqref{eq:exponent}. The share grows with the length of the supersonic region and approaches 1 for a long one. Sound from the subsonic side that is scattered back near the horizon is not included.
 
-Over the distance $c/\kappa$ behind the horizon $|v|\ge c$, and
+If the supersonic region is at least as long as $c/\kappa$, then over this distance behind the horizon $|v|\ge c$ and
 \begin{equation}
 \label{eq:threshold}
 \Lambda\gtrsim\frac{8}{D^2}\,\frac{\gamma\kappa}{c^2},\qquad D=\frac{\kappa\xi}{c}.
@@ -131,7 +133,7 @@ The module \texttt{HorizonModeNoise} of the library \texttt{SKEFTHawking} contai
 
 \section{Discussion}
 
-A measurement at high frequency cannot find a floor from the noise of a cold environment. Quanta above the thermal spectrum have one of three origins: the environment is warm, the detector sits in a region with damping, or the flow is not stationary. The first can be tested with the temperature of the gas.
+A floor at high frequency does not come from the horizon if the environment is cold. Other origins are possible: a warm environment, damping at the detector, damping that ends abruptly before it, incoming sound, or a flow that is not stationary. The first can be tested with the temperature of the gas. In a uniform condensate the damping does not end before the detector. There the number of quanta is defined only up to a term of the order of the damping rate divided by the frequency \cite{RobertsonParentani2015}.
 
 The calculation without dispersion is an idealization, since $\sqrt{\gamma}$ sets the shortest length. In a condensate with $\sqrt{\gamma\kappa}/c\ll D^{2/3}$ dispersion acts first. A solution with both is open. So is the damping of the short waves in Eq.~\eqref{eq:exponent}, for which $\gamma k^2$ is an extrapolation from long waves.
 
@@ -148,6 +150,8 @@ Numerical work used Python with NumPy, SciPy and Plotly. We thank the developers
 \bibitem{Steinhauer2016} J.~Steinhauer, \textit{Nat.\ Phys.} \textbf{12}, 959 (2016).
 
 \bibitem{deNova2019} J.~R.~Mu\~noz de Nova, K.~Golubkov, V.~I.~Kolobov, and J.~Steinhauer, \textit{Nature} \textbf{569}, 688 (2019).
+
+\bibitem{Adamek2013} J.~Adamek, X.~Busch, and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{87}, 124039 (2013); arXiv:1301.3011.
 
 \bibitem{RobertsonParentani2015} S.~Robertson and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{92}, 044043 (2015); arXiv:1506.02287.
 
