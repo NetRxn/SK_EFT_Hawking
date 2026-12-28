@@ -151,3 +151,8 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
   floor at gain G without the hypothesis of `thm:caves`.
 - Class 2 lists the bound as closed.
 - Four amplifier theorems are added to the declared results.
+
+## 2026-12-28 — How the prose was checked (#411)
+
+- The tools disclosure says that the prose was checked in separate AI review passes and that no human
+  review of it is on record. It said that the prose was human-reviewed.
