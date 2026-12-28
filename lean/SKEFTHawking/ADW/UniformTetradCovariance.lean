@@ -29,11 +29,13 @@ an action that is invariant under all such changes, then `V(e A) = |det A| V(e)`
 * `KineticTetradPotential.potential_minimizer_le_uniformPotential` : an extension of the potential of
   `KineticTetradPotential` to every shape. That module fixes the auxiliary-field term only on
   multiples of the identity, as `C² / (2G)`. Here it is taken to be `tr(eᵀ e) / (8G)`, which is an
-  input: `|det e|^(1/2) / (2G)` has the same isotropic value, and with it the shear below lowers the
-  energy to second order (a hand calculation for the sphere average, not proved here). The loop term
-  averages `log |p̂ (e₀ + e)|²` over directions at a fixed cutoff on `p`, and
-  is not a function of `det e`, so the previous theorem does not apply. For `e₀ ≥ 0` the isotropic
-  minimum is the minimum over all `e` with `e₀ + e` invertible.
+  input. These results therefore apply to the four-fermion model only, where completing the square
+  in the bilinears gives a term of this form. They do not cover a contact term that depends on the
+  volume alone. An example is `|det e|^(1/2) / (2G)`, which has the same isotropic value. With it the
+  shear below lowers the energy to second order (a hand calculation for the sphere average, not
+  proved here). The loop term averages `log |p̂ (e₀ + e)|²` over directions at a fixed cutoff on
+  `p`, and is not a function of `det e`, so the previous theorem does not apply. For `e₀ ≥ 0` the
+  isotropic minimum is the minimum over all `e` with `e₀ + e` invertible.
 * `KineticTetradPotential.uniformPotential_minimizer_lt_shear` : at that minimum the shears
   `C diag(x, x⁻¹, 1, 1)`, which keep `det e`, cost energy.
 * `KineticTetradPotential.uniformPotential_shear_ge` : the cost is at least
@@ -259,7 +261,8 @@ def symbolSq (M : Matrix (Fin 4) (Fin 4) ℝ) (p : Fin 4 → ℝ) : ℝ := ∑ j
 /-- The potential of a uniform tetrad `e` of any shape next to a fixed kinetic term `e₀`:
 `tr(eᵀ e) / (8 G) − (b/2) ⟨log |p̂ (e₀ + e)|²⟩`, for a cutoff on `p` that does not depend on `e`.
 The loop term is the one of the fermion determinant when `μ` is the uniform average over the sphere.
-The form `tr(eᵀ e) / (8 G)` is an input: `KineticTetradPotential` fixes it only for `e = C • 1`. -/
+The form `tr(eᵀ e) / (8 G)` is an input, the one of the four-fermion model: `KineticTetradPotential`
+fixes it only for `e = C • 1`. -/
 noncomputable def uniformPotential (μ : Measure (Fin 4 → ℝ)) (G b e₀ : ℝ)
     (e : Matrix (Fin 4) (Fin 4) ℝ) : ℝ :=
   (eᵀ * e).trace / (8 * G) - b / 2 * ∫ p, Real.log (symbolSq (e₀ • 1 + e) p) ∂μ
