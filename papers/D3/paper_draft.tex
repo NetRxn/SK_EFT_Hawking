@@ -1261,27 +1261,35 @@ $c_0 = 0$.
 \label{sec:entropy-falsifiers}
 
 The horizon boundary condition is the conjunction of five requirements on a candidate
-category and a candidate entropy function: non-negativity of the entropy at non-negative
-area; strict positivity of the area-law coefficient $\kappa_C = \log d_{\max}$, where
-$d_{\max}$ is the largest quantum dimension; monotonicity of the entropy in the area;
-non-degeneracy of the modular $S$-matrix; and matching of the boundary chiral central
-charge $c_-$ to the bulk $\mathbb{Z}_2$ Walker--Wang inflow, $8 \mid c_-$
-\cite{WalkerWang2012}. Each conjunct is refutable by an explicit witness, and the
-refutations are theorems.
+category and a candidate entropy function. The entropy is non-negative at positive area. The
+area-law coefficient $\kappa_C = \log d_{\max}$ is strictly positive, where $d_{\max}$ is the
+largest quantum dimension. The ratio $S(A)/A$ tends to a positive constant at large area.
+The entropy does not decrease from some area $A_0$ on. The modular $S$-matrix is
+non-degenerate. No requirement relates the entropy function to the category, and the
+constant in the area law is not compared with $\kappa_C$. Three of the requirements are
+refuted by explicit violations, and the refutations are theorems.
 \texttt{BHEntropy\lb{}Microscopic.\lb{}H\_\lb{}Horizon\lb{}Boundary\lb{}Condition\_\lb{}falsifier\_\lb{}positivity} rejects any
-candidate exhibiting $S(A_0) < 0$ at some $A_0 \ge 0$;
-\texttt{\dots\_\lb{}falsifier\_\lb{}second\lb{}Law} rejects any candidate with $A_1 \le A_2$ and
-$S(A_2) < S(A_1)$; \texttt{\dots\_\lb{}falsifier\_\lb{}log\lb{}Bound} rejects any category whose area-law
+candidate with $S(A) < 0$ at some $A > 0$;
+\texttt{\dots\_\lb{}falsifier\_\lb{}second\lb{}Law} rejects any candidate with
+$A_0 \le A_1 \le A_2$ and $S(A_2) < S(A_1)$; \texttt{\dots\_\lb{}falsifier\_\lb{}log\lb{}Bound} rejects any category whose area-law
 coefficient $\log d_{\max}$ vanishes. A separate statement distinguishes the closed
 form from a pure area law $S(A) = \kappa A$ with $\kappa \neq 1/(4G_N)$ at $A = 4G_N$
 (\texttt{BHEntropy\lb{}Microscopic.\lb{}H\_\lb{}Horizon\lb{}Boundary\lb{}Condition\_\lb{}falsifier\_\lb{}quarter\lb{}Coefficient}).
 
-The condition as formalised is stronger than the entropy of this section satisfies, in
-two respects. Monotonicity is required at every area, while \eqref{eq:km-closed-form}
-increases only for $A > 6G_N$ and is an asymptotic form for large areas. And the
-chiral $SU(2)_k$ theory has central charge $3k/(k+2)$, which lies between $0$ and $3$,
-so by itself it does not satisfy $8 \mid c_-$. The matching needs further boundary
-degrees of freedom or a doubled theory, which are not constructed here.
+The condition can be met, and it does not select a category. For $A_0 = 6G_N$ the chiral
+$SU(2)_k$ theory with the entropy \eqref{eq:km-closed-form}, at
+$c_0 = \tfrac32\ln(2\ln 2) - \tfrac12\ln\pi$, satisfies it at every level $k \ge 2$
+(\texttt{Horizon\lb{}Modular\lb{}Witness.\lb{}su2k\_\lb{}kaul\lb{}Majumdar\_\lb{}horizonBC}). The Fibonacci
+category and its double satisfy it with an entropy proportional to the area.
+
+The chiral central charge $c_-$ is not part of the condition. A gapped edge requires
+$c_- = 0$, and the modular data fix $c_-$ only modulo $8$, so $8 \mid c_-$ is necessary for
+a gapped edge and not sufficient. $SU(2)_k$ has $c_- = 3k/(k+2)$, which lies between $0$ and
+$3$ for $k \ge 1$, and the Fibonacci category has $c_- = 14/5$. Both fail $8 \mid c_-$
+(\texttt{Horizon\lb{}Modular\lb{}Witness.\lb{}su2k\_\lb{}not\_\lb{}anomaly\lb{}Match},
+\texttt{Horizon\lb{}Modular\lb{}Witness.\lb{}fibonacci\_\lb{}not\_\lb{}anomaly\lb{}Match}). The
+cross-section of a compact horizon is closed and has no edge, so this reason does not apply
+to it. Whether another argument requires the condition is open.
 
 The envelope theorem
 \texttt{BHEntropy\lb{}Microscopic.\lb{}H\_\lb{}Horizon\lb{}Boundary\lb{}Condition\_\lb{}implies\_\lb{}nonabelian\_\lb{}envelope}
@@ -1294,11 +1302,7 @@ argument: no entropy function whatever satisfies the boundary condition on such 
 The toric code and the $D(\mathbb{Z}_n)$ family are excluded on this ground. The exclusion
 runs through the area-law coefficient and not through the logarithmic coefficient, which is
 the stronger statement of the two: an abelian horizon category fails before the subleading
-term is reached. Satisfiability is separately witnessed, so the conjunction is not vacuous;
-in the witness the modular $S$-matrix and the chiral charge are drawn from different
-categories, since the two enter the data carrier as independent fields, and a single
-coherent non-abelian and non-anomalous datum is not yet constructed.
-
+term is reached. 
 The coefficient is also exposed to disagreement from outside the counting route. Sen
 computes logarithmic corrections to non-extremal black-hole entropy by Euclidean gravity and
 finds, for a four-dimensional Schwarzschild black hole in pure gravity, $C_{\mathrm{local}}
@@ -1323,12 +1327,12 @@ kill it.
 \label{sec:entropy-witt}
 
 If the boundary central charge is proportional to the generation count, the
-anomaly-matching conjunct above can be compared with a stronger arithmetic condition. Throughout this paper $N_f$
+condition $8 \mid c_-$ of the previous subsection can be compared with a stronger arithmetic condition. Throughout this paper $N_f$
 denotes the Dirac species count entering the coefficient chain and is a real parameter,
 while $N_g$ denotes the generation count and is a natural number; the statements of this
 subsection are about $N_g$.
 
-Suppose that the further boundary degrees of freedom bring the total chiral central
+Suppose that further boundary degrees of freedom bring the total chiral central
 charge to $c_- = 8N_g$. This is an assumption. The elementary
 condition $8 \mid c_-$ then holds for every generation count, with witness $k = N_g$
 (\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}horizon\_\lb{}wave8\_\lb{}anomaly\lb{}Match\_\lb{}always}), so on its own it
@@ -3028,12 +3032,6 @@ Mod.\ Phys.\ Lett.\ A \textbf{17}, 977 (2002), arXiv:gr-qc/0204062.
 G.~E.~Volovik,
 ``Fermionic quartet and vestigial gravity,''
 JETP Lett.\ \textbf{119}, 330 (2024).
-
-\bibitem{WalkerWang2012}
-K.~Walker and Z.~Wang,
-``(3+1)-TQFTs and topological insulators,''
-Front.\ Phys.\ \textbf{7}, 150 (2012),
-arXiv:1104.2632.
 
 \bibitem{Weinberg1989}
 S.~Weinberg,
