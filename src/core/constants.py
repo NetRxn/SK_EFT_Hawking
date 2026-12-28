@@ -1345,7 +1345,7 @@ ARISTOTLE_THEOREMS = {
     'su2k1_modular': '78dcc5f4',
     'su2k2_modular': '78dcc5f4',
     # Phase 5c Wave 7: SpinBordism.lean (1 theorem, Aristotle 78dcc5f4)
-    'rokhlin_from_bordism': '78dcc5f4',
+    'sixteen_dvd_signature_of_generator': '78dcc5f4',
     # Phase 5c Wave 5: RestrictedUq.lean (1 theorem, Aristotle 78dcc5f4)
     'uqToSmallUq_E': '78dcc5f4',
     # Phase 5c: VerifiedJackknife.lean (2 theorems, Aristotle 78dcc5f4)
@@ -3235,14 +3235,15 @@ MODELING_ASSUMPTION_THEOREMS: dict[str, dict[str, str]] = {
                   'the vacuity machine-checked instead of a skippable docstring caveat, and it breaks '
                   'the build the moment any of H1–H3 is given a real type. That break is the intended '
                   'alarm and it has already fired once, correctly: the statement formerly included '
-                  '`H4_abp_splitting`, which was rebuilt 2026-07-21 from `True` into the genuine '
-                  '`Nonempty SpinBordismData` and consequently dropped from this conjunction. The '
-                  'conjunction shrank because the substrate GREW.',
+                  '`H4_abp_splitting`, which is now `Nonempty SpinBordismData` rather than `True` '
+                  'and is therefore not in this conjunction. That Prop is also provable '
+                  '(`h4_abp_splitting_holds`).',
         'discloses': 'the module-head VACUITY DISCLOSURE (ExtBordismBridge.lean §head) + this theorem\'s '
                      'own docstring; the genuine content of the lane is the A(1)-Ext computation '
                      '(A1Ext.lean), the arithmetic step in `generation_constraint_chain`, and — for the '
-                     'spin-bordism step — the real disclosed Prop `H4_abp_splitting` with its real '
-                     'consumer `rokhlin_from_H4` (16 ∣ σ via SpinBordism.rokhlin_from_bordism).',
+                     'spin-bordism step — `H4_abp_splitting`, which is provable '
+                     '(`h4_abp_splitting_holds`) and so assumes nothing. The bordism results H1–H4 are '
+                     'named after are cited, not formalized.',
     },
     'cyl_brown_eq': {
         'lean_name': 'cyl_brown_eq', 'module': 'PinPlusCharPairData',
@@ -3468,57 +3469,19 @@ MODELING_ASSUMPTION_THEOREMS: dict[str, dict[str, str]] = {
 # Downgrade escape hatch for `tracked_hypothesis_ledger` (R3): a consumed
 # tracked Prop that is genuinely NOT load-bearing (e.g. discharged within its
 # own module, or a purely-local intermediate) is listed here with a reason
-# instead of getting a full HYPOTHESIS_REGISTRY entry. Currently empty — every
-# consumed tracked Prop is a real registry entry. (ADR-004 W7 finding L1: the
+# instead of getting a full HYPOTHESIS_REGISTRY entry. (ADR-004 W7 finding L1: the
 # check referenced this dict via getattr-default; now it exists explicitly.)
 TRACKED_HYPOTHESIS_NON_LOAD_BEARING: dict[str, str] = {
+    'H4_abp_splitting': (
+        'Proved in its own module: `ExtBordismBridge.h4_abp_splitting_holds`. The Prop is '
+        '`Nonempty SpinBordismData`, and ℤ with the homomorphism n ↦ -16n is such a datum, so '
+        'assuming it assumes nothing. It does not state that Ω^Spin_4 ≅ ℤ or that the signature of a '
+        'spin 4-manifold is divisible by 16; those are cited (Anderson-Brown-Peterson; Rokhlin), '
+        'not formalized. No bordism group is defined in the module.'
+    ),
 }
 
 HYPOTHESIS_REGISTRY: dict[str, dict] = {
-    'abp_splitting_degree4_spin_bordism': {
-        'tier': 'discharge_future',
-        'statement': 'The degree-4 output of the Anderson-Brown-Peterson splitting exists as data: '
-            'there is an abelian group `Bordism` with an isomorphism `isoZ : Bordism ≃+ ℤ` (this is '
-            'Ω^Spin_4 ≅ ℤ), a signature homomorphism `signature : Bordism →+ ℤ`, and the K3 '
-            'normalisation `signature (isoZ.symm 1) = -16`. Formalized as '
-            '`ExtBordismBridge.H4_abp_splitting := Nonempty SpinBordism.SpinBordismData`.',
-        'status': 'REMEDIATED 2026-07-21 and newly registered. Until that date `H4_abp_splitting` was '
-            'literally `:= True` — a prose marker with zero formal content — and the module falsely '
-            'claimed it was tracked here. It was rebuilt (not renamed, not narrowed) into the genuine '
-            'Prop above, which is non-vacuous and LOAD-BEARING: `rokhlin_from_H4` consumes it to derive '
-            '16 ∣ σ via the already-proved `SpinBordism.rokhlin_from_bordism`. This registry entry makes '
-            'the module\'s formerly-false "tracked in HYPOTHESIS_REGISTRY" claim TRUE for H4. Its '
-            'siblings H1_ko_cohomology / H2_change_of_rings / H3_ass_collapses remain `:= True` and are '
-            'therefore deliberately NOT registered — a `True` marker has nothing to track (see '
-            'MODELING_ASSUMPTION_THEOREMS["extBordismBridge_hypotheses_are_vacuous"]).',
-        'eliminability': 'very_hard',
-        'elimination_path': 'Requires Thom-spectrum / stable-homotopy infrastructure absent from Mathlib '
-            'v4.29.1 and in-tree (ADR-003, trigger-gated): the Thom spectrum MSpin, its 2-local splitting '
-            'as a wedge of suspensions of ko and Eilenberg-MacLane spectra, and π_4. Constructing any '
-            '`SpinBordismData` in-tree would discharge it outright.',
-        'dependent_theorems': ['SKEFTHawking.rokhlin_from_H4'],
-        'atlas_impact_note': 'The `dependent_theorems` list is LEAN-VERIFIED, not hand-written (the '
-            '2026-07-21 atlas-integrity discipline: a hand-written list becomes a fake `frontier_impact`). '
-            'Exactly TWO in-tree declarations take an `H4_abp_splitting` binder — '
-            '`ExtBordismBridge.rokhlin_from_H4` and `ExtBordismBridge.generation_constraint_chain`. Only '
-            'the first is listed, because `generation_constraint_chain` `clear`s its `h4` binder and '
-            'closes by `omega` from `24 ∣ 8 * N_f` alone: the binder is decorative and the theorem gains '
-            'NO content from it. Advertised impact is therefore 1, and 1 is what is real.',
-        'module': 'ExtBordismBridge.lean (H4_abp_splitting, rokhlin_from_H4); the packaged structure '
-            'lives in SpinBordism.lean:46 (SpinBordismData) with SpinBordism.rokhlin_from_bordism.',
-        'source': 'Anderson, Brown, Peterson, "The structure of the Spin cobordism ring", Ann. Math. 86 '
-            '(1967) 271; Milnor, "On simply connected 4-manifolds" (1958) for σ(K3) = -16.',
-        'risk': 'Low mathematically (ABP is a classical, universally-accepted theorem) — but UNPROVEN '
-            'in-tree and carried honestly as a disclosed hypothesis, NOT asserted as a theorem. NOTE the '
-            'historical-provenance tangle recorded in the H4 docstring: the ABP computation historically '
-            'used Rokhlin-equivalent facts. There is no CIRCULARITY in the formal development (the '
-            'hypothesis implies Rokhlin here, and nothing in-tree proves the hypothesis from Rokhlin), '
-            'but the entry should not be cited as an independent re-derivation of Rokhlin.',
-        'prose': 'The spin-bordism input to the Phase-5q generation-constraint chain — Ω^Spin_4 ≅ ℤ with '
-            'the K3 generator of signature -16 — is supplied by the Anderson-Brown-Peterson splitting in '
-            'degree 4. The project does not formalize ABP; it states its degree-4 output as a disclosed '
-            'hypothesis and proves what follows from it (Rokhlin, 16 ∣ σ).',
-    },
     'he3a_moving_eta_nonzero': {
         'tier': 'discharge_future',
         'statement': 'The APS η-invariant (regularized spectral asymmetry of the non-zero spectrum) of '
@@ -3710,11 +3673,11 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     'rokhlin_sigma_mod_16': {
         'tier': 'external_boundary',
         'statement': 'For any closed smooth spin 4-manifold M, 16 | σ(M)',
-        'status': 'active (8|σ proven & unconditional; the irreducible topological factor 2|σ/8 is carried as the tracked input topo)',  # CORRECTION 2026-06-13: 16|σ is a kernel-pure theorem over the SmoothSpinManifold4 interface GIVEN topo:2|σ/8 — it is NOT unconditional (16|σ is false for general even unimodular forms: E₈ has σ=8). The earlier 'discharged'/'UNCONDITIONAL' wording overstated this. 8|σ (van der Blij) IS unconditional & proven; the mod-16 factor is irreducibly geometric (Guillou-Marin / Â-genus-even), NOT a lattice Arf (see RokhlinArfNoGo.lean).
+        'status': 'active (8|σ proven & unconditional; the irreducible topological factor 2|σ/8 is carried as the tracked input topo)',  # CORRECTION 2026-06-13: 16|σ is a kernel-pure theorem over the EvenUnimodularFormWithTwoDvd interface GIVEN topo:2|σ/8 — it is NOT unconditional (16|σ is false for general even unimodular forms: E₈ has σ=8). The earlier 'discharged'/'UNCONDITIONAL' wording overstated this. 8|σ (van der Blij) IS unconditional & proven; the mod-16 factor is irreducibly geometric (Guillou-Marin / Â-genus-even), NOT a lattice Arf (see RokhlinArfNoGo.lean).
         'eliminability': 'very_hard',
         'elimination_path': 'Phase 5q.B (Route B) DECOMPOSED this opaque hypothesis into the narrow '
-            'SmoothSpinManifold4 interface (SpinRokhlinInterface.lean) and PROVED 16|σ as a kernel-pure '
-            'theorem over it: SmoothSpinManifold4.rokhlin, via even-unimodular + 8|σ composed with 2|σ/8 '
+            'EvenUnimodularFormWithTwoDvd interface (SpinRokhlinInterface.lean) and PROVED 16|σ as a kernel-pure '
+            'theorem over it: EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig, via even-unimodular + 8|σ composed with 2|σ/8 '
             '(sixteen_dvd_latticeSig_of_eight_dvd_of_topo = rokhlin_from_serre_plus_topology on latticeSig). '
             'INTERFACE REWIRED (2026-06-04): the signature is now the GENUINE latticeSig of the intersection '
             'form (sig := latticeSig form, closing the prior free-unconnected-integer gap), and the algebraic '
@@ -3748,25 +3711,26 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
             'binary Hilbert reciprocity [quaternary_sqdisc_iso_iff_ternary + hilbertGlobalProd_eq_one] '
             'transported through the explicit congruence A=PᵀdiagP). Hence eight_dvd_latticeSig (8|σ for every '
             'even unimodular form) and sixteen_dvd_latticeSig (16|σ given 2|σ/8) are UNCONDITIONAL. The '
-            'SmoothSpinManifold4 structure no longer carries the eight_dvd field — SmoothSpinManifold4.rokhlin '
+            'EvenUnimodularFormWithTwoDvd structure no longer carries the eight_dvd field — EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig '
             '(16|σ) is derived from even_unimod + topo (2|σ/8) ALONE. The ONLY remaining interface input is the '
             'genuinely-topological factor 2|σ/8 (Â-genus even / geometric Guillou-Marin characteristic-surface '
             'Arf — NOT the lattice Arf(redQuad), which is content-free [≡0]; RokhlinArfNoGo.lean). All kernel-pure '
             '{propext,Classical.choice,Quot.sound}, axiom_closure_allowlist GREEN. '
-            'sixteen_convergence_unconditional is the companion to sixteen_convergence_full with the 16|σ '
-            'conjunct now a full theorem, not an assumed h_rokhlin. Full living decomposition: '
+            'sixteen_enumeration_given_two_dvd is the companion to sixteen_enumeration_of_rokhlin_hyp with the '
+            '16|σ conjunct derived from the assumed 2|σ/8. The hypothesis of the latter is false '
+            '(not_forall_sixteen_dvd_signature), so that theorem is vacuous. Full living decomposition: '
             'docs/dev-loops/Phase5qB/LAB_NOTEBOOK.md.',
         'dependent_theorems': [
-            'SKEFTHawking.SmoothSpinManifold4.rokhlin',
-            'SKEFTHawking.SmoothSpinManifold4.eight_dvd_sig',
+            'SKEFTHawking.EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig',
+            'SKEFTHawking.EvenUnimodularFormWithTwoDvd.eight_dvd_sig',
             'SKEFTHawking.hasWeakIsotropicVector',
             'SKEFTHawking.hasIsotropicVector',
             'SKEFTHawking.weakIsotropic_rank_four',
             'SKEFTHawking.eight_dvd_latticeSig',
             'SKEFTHawking.sixteen_dvd_latticeSig',
             'SKEFTHawking.sixteen_dvd_latticeSig_of_eight_dvd_of_topo',
-            'SKEFTHawking.sixteen_convergence_unconditional',
-            'SKEFTHawking.sixteen_convergence_full',
+            'SKEFTHawking.sixteen_enumeration_given_two_dvd',
+            'SKEFTHawking.sixteen_enumeration_of_rokhlin_hyp',
             'SKEFTHawking.z16_anomaly_without_nu_R',
         ],
         'module': 'SpinRokhlinInterface (Phase 5q.B, rewired to latticeSig); E8Signature + LatticeSignatureCongr + BlockSignature + GeneratorNondeg + LatticeSigBlock + RokhlinClassification (signature calculus, classification route); LatticePrimitive + EvenLatticeForm (classification scaffolding [E1]/[E2]); LatticeSignature (latticeSig); RokhlinBridge (legacy hypothesis form)',
@@ -3974,9 +3938,9 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
     'characteristic_square_mod_8': {
         'tier': 'external_boundary',
         'statement': 'For any unimodular symmetric bilinear form and any characteristic vector c, c^T M c ≡ σ(M) mod 8',
-        'status': 'superseded_on_wiring_path',  # Phase 5q.B 2026-06-04: the SmoothSpinManifold4 interface no longer routes through this; it carries the precise 8|latticeSig form directly (classification route). Retained as a valid alternate algebraic formulation.
+        'status': 'superseded_on_wiring_path',  # Phase 5q.B 2026-06-04: the EvenUnimodularFormWithTwoDvd interface no longer routes through this; it carries the precise 8|latticeSig form directly (classification route). Retained as a valid alternate algebraic formulation.
         'eliminability': 'hard',
-        'elimination_path': 'SUPERSEDED ON THE WIRING PATH (2026-06-04): the rewired SmoothSpinManifold4 '
+        'elimination_path': 'SUPERSEDED ON THE WIRING PATH (2026-06-04): the rewired EvenUnimodularFormWithTwoDvd '
             'interface no longer consumes this characteristic-vector formulation (serre_even_unimodular_mod8 '
             'used it only at c=0, i.e. only to extract 8|σ). The interface now carries the precise residual '
             'eight_dvd : 8 | latticeSig form directly, whose discharge target is the even-unimodular '
@@ -5037,7 +5001,7 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.PinPlusResidualGate.spinOfSigMul16_sig',
         ],
         'nogo_kind': 'structural_forcing',
-        'false_statement': 'Opening DualSpinFromW into DualSpinConstruction (Vspace/ιV/Vspin/hcob/hcover fields) makes the dual-spin supply a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 12): on an unpinned ambient, Nonempty (DualSpinConstruction PUnit sigM) ↔ 32 ∣ sigM — every field including hcob inhabits from bare arithmetic (the σ-onto realization engine spinOfSigMul16 supplies genuine SmoothSpinManifold4 witnesses for every multiple of 16), and modulo the presentation row the whole opened supply ⟺ the hfwd conclusion. The mechanism: amb is a FREE TopCat field. Consequence (binding round-12 spec 1): dA supply claims pass by DATA INSPECTION only — amb must be TopCat.of b.W of the actual tethered witness and edge the geometric ∂E(V); statement-shape audits are insufficient at every opening depth.',
+        'false_statement': 'Opening DualSpinFromW into DualSpinConstruction (Vspace/ιV/Vspin/hcob/hcover fields) makes the dual-spin supply a genuine geometric obligation not derivable from the conclusion. FALSE (gate round 12): on an unpinned ambient, Nonempty (DualSpinConstruction PUnit sigM) ↔ 32 ∣ sigM — every field including hcob inhabits from bare arithmetic (the σ-onto realization engine spinOfSigMul16 supplies genuine EvenUnimodularFormWithTwoDvd witnesses for every multiple of 16), and modulo the presentation row the whole opened supply ⟺ the hfwd conclusion. The mechanism: amb is a FREE TopCat field. Consequence (binding round-12 spec 1): dA supply claims pass by DATA INSPECTION only — amb must be TopCat.of b.W of the actual tethered witness and edge the geometric ∂E(V); statement-shape audits are insufficient at every opening depth.',
         'memory': '[[project_5qH_nonhausdorff_substrate_bug]]',
     },
     'hker-opener-supplyGeo-is-non-reducing': {
@@ -5057,7 +5021,7 @@ KERNEL_NOGO_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.PinPlusKTHkerAmbPinGate.isClosedEmbedding_empty',
         ],
         'nogo_kind': 'structural_forcing',
-        'false_statement': 'Pinning the ambient — requiring amb x hx = TopCat.of b.W of the genuine tethered witness, as binding round-12 spec 1 demands — restores geometric content to the dA/hker dual-spin supply, so an amb-pinned KTSharpnessSupplyGeo variant would be real progress on hker. FALSE (2026-07-27, lead): the conclusion-equivalence holds at EVERY Hausdorff ambient W, not just the trivial PUnit of the round-12 exhibit — nonempty_dualSpinFromW_iff_thirtytwo_dvd proves Nonempty (DualSpinFromW W sigM) ↔ 32 ∣ sigM for all T2 W, and dualSpinFamily_iff_pointwise_thirtytwo_dvd lifts it to an arbitrary ambient FAMILY (the strongest pin the spec could ask for). MECHANISM (the structural root, deeper than the round-12 amb note): SmoothSpinManifold4 is PURE LATTICE DATA (rank/form/even_unimod/topo) with NO underlying space, so in DualSpinFromW the topological half (Vspace/iotaV/hclosed) and the arithmetic half (Vspin/hdouble) are DISCONNECTED BY CONSTRUCTION — the empty submanifold closed-embeds into any T2 W (isClosedEmbedding_empty) while spinOfSigMul16 supplies the lattice. CONSEQUENCE: hker cannot be discharged through ANY shape built over SmoothSpinManifold4 + a bare embedded Vspace; the interface cannot express "V is the w1(W)-dual submanifold AND Vspin is its intersection lattice". A genuine hker discharge needs an interface carrying the submanifold and DERIVING its lattice (the SpinSigmaAtomPkg pattern: fundamental class + H2 basis + Poincare duality on an actual manifold) plus the w1-duality tie. Do NOT dispatch amb-pinning as an hker brick.',
+        'false_statement': 'Pinning the ambient — requiring amb x hx = TopCat.of b.W of the genuine tethered witness, as binding round-12 spec 1 demands — restores geometric content to the dA/hker dual-spin supply, so an amb-pinned KTSharpnessSupplyGeo variant would be real progress on hker. FALSE (2026-07-27, lead): the conclusion-equivalence holds at EVERY Hausdorff ambient W, not just the trivial PUnit of the round-12 exhibit — nonempty_dualSpinFromW_iff_thirtytwo_dvd proves Nonempty (DualSpinFromW W sigM) ↔ 32 ∣ sigM for all T2 W, and dualSpinFamily_iff_pointwise_thirtytwo_dvd lifts it to an arbitrary ambient FAMILY (the strongest pin the spec could ask for). MECHANISM (the structural root, deeper than the round-12 amb note): EvenUnimodularFormWithTwoDvd is PURE LATTICE DATA (rank/form/even_unimod/topo) with NO underlying space, so in DualSpinFromW the topological half (Vspace/iotaV/hclosed) and the arithmetic half (Vspin/hdouble) are DISCONNECTED BY CONSTRUCTION — the empty submanifold closed-embeds into any T2 W (isClosedEmbedding_empty) while spinOfSigMul16 supplies the lattice. CONSEQUENCE: hker cannot be discharged through ANY shape built over EvenUnimodularFormWithTwoDvd + a bare embedded Vspace; the interface cannot express "V is the w1(W)-dual submanifold AND Vspin is its intersection lattice". A genuine hker discharge needs an interface carrying the submanifold and DERIVING its lattice (the SpinSigmaAtomPkg pattern: fundamental class + H2 basis + Poincare duality on an actual manifold) plus the w1-duality tie. Do NOT dispatch amb-pinning as an hker brick.',
         'memory': '[[project_5qH_nonhausdorff_substrate_bug]]',
     },
     'novikov-substrate-synthetic-inhabitation': {
