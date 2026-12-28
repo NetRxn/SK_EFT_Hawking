@@ -670,6 +670,7 @@ import SKEFTHawking.TetradGapNumericalBridge
 import SKEFTHawking.ScalarRungInterpretation
 import SKEFTHawking.BHLGaugeEmbedding
 import SKEFTHawking.LeptonNumberPairing
+import SKEFTHawking.ScalarBubble
 import SKEFTHawking.MajoranaRung
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.MajoranaRungDecoupling
