@@ -39,6 +39,7 @@ sys.path.insert(0, str(SCRIPT_DIR))
 # Datastar SDK glue (Phase 5v Wave 9h). See docs/references/Datastar_Dashboard_Reference.md
 from datastar_helpers import SSE, is_datastar_request, read_signals, sse_response, esc
 from dashboard_attention import label_of as _label_of
+from datastar_bundles import load_bundles_summary
 from dashboard_flow import flow_board as build_flow_board, load_aggregate
 from lean_dep_store import SHARD_DIR, coordination_lock_path
 
@@ -1383,8 +1384,7 @@ def index():
     bundles_summary = None
     if tab == 'bundles':
         try:
-            from datastar_bundles import load_bundles_summary
-            bundles_summary = load_bundles_summary()
+            bundles_summary = load_bundles_summary(graph=get_cached_graph(sync_pg=False))
         except Exception as exc:
             import traceback
             traceback.print_exc()

@@ -79,15 +79,18 @@ def _latest_review_dir_for_bundle() -> Path | None:
     return candidates[-1] if candidates else None
 
 
-def load_bundles_summary() -> dict[str, Any]:
-    """Aggregate everything the Bundles tab needs into one dict."""
+def load_bundles_summary(graph: dict | None = None) -> dict[str, Any]:
+    """Aggregate everything the Bundles tab needs into one dict.
+
+    ``graph`` is a complete graph the caller already holds; omitted, one is built.
+    """
     from bundle_migration import parse_mapping
     from bundle_readiness import aggregate_by_bundle, load_findings_by_paper
 
     mapping_text = MAPPING_DOC.read_text()
     assignments = parse_mapping(mapping_text)
     findings_by_paper = load_findings_by_paper()
-    by_bundle = aggregate_by_bundle(assignments, findings_by_paper)
+    by_bundle = aggregate_by_bundle(assignments, findings_by_paper, graph=graph)
 
     review_dir = _latest_review_dir_for_bundle()
 
