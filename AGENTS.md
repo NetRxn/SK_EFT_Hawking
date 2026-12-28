@@ -14,7 +14,16 @@ Use the existing planner for finding-driven work. Delegate coherent independent 
 
 Run the checks required for the actual change. Broaden or repeat them when the diff, failures or unresolved concerns warrant it. Keep independent review and the scientific correctness requirements for the candidate.
 
-## ADR-008 Lean slots
+## Ordinary isolation and ADR-008 Lean slots
+
+Ordinary research/implementation workers are not Lean slots. The lead explicitly
+assigns and verifies an absolute Git checkout or provider worktree, base revision,
+owned paths and handback; do not assume a native subagent created or inherited
+isolation. Use ordinary provider isolation where appropriate without creating a
+Lean service, copying a Lean cache or entering a numbered slot. For leased Lean
+work, use the existing absolute managed slot, never wrap it in another provider
+worktree. See the operator guide for the dispatch and commissioning contract.
+
 
 - `wt1`, `wt2`, and `wt3` are the only parallel Lean capacity slots. Do not
   create Codex-only `wt4`–`wt6` worktrees.

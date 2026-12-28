@@ -55,12 +55,12 @@ sys.path.insert(0, str(SCRIPT_DIR))
 #: equal rather than trusting this comment.
 LANE_PROFILE: dict[str, dict] = {
     "lean": {
-        "agent": "skeft-qa:lean-worker",
+        "agent": "skeft-qa:lean-worker-wtN",
         "isolation": "worktree-slot",
         "gates": ["lake build clean", "zero sorry", "kernel-purity", "axiom allowlist"],
     },
     "substrate": {
-        "agent": "skeft-qa:lean-worker",
+        "agent": "skeft-qa:lean-worker-wtN",
         "isolation": "worktree-slot",
         "gates": ["both lean and pyrust gate sets", "a test that fails before the fix"],
     },
@@ -86,24 +86,27 @@ LANE_PROFILE: dict[str, dict] = {
     },
 }
 
-#: Worktree slots that carry their own `.lake`, so Lean lanes build in parallel.
-#: Derived from the live tree, never hardcoded: a slot that was removed must not be planned
-#: into, and a slot that was added should be usable without editing this file.
-def lean_slots() -> list[str]:
-    """The `wtN` slots that are USABLE Lean worktrees, sorted.
+# Structural candidates only: the neutral controller, not this planner,
+# establishes availability and acquires an ACTIVE lease. Standalone structural
+# discovery is retained for inventory diagnostics, but a managed workspace has
+# exactly three physical numbered lanes.
+_PHYSICAL_LEAN_SLOTS = ("wt1", "wt2", "wt3")
 
-    ⚠️ **A DIRECTORY NAMED `wtN` IS NOT A SLOT** (pr-review 2026-08-13). The first version
-    accepted any `wt*` directory, so `mkdir .claude/worktrees/wt9` — an empty dir, no
-    checkout, no `.lake` — became a plannable slot and a Lean group was assigned to it. The
-    decider for "a Lean worker can build here in isolation" is a git worktree with its own
-    Lean tree, so both are required: a leftover or half-removed slot must not be planned into.
-    """
+
+def lean_slots() -> list[str]:
+    """Return candidate Lean worktrees; never assert that a lease is FREE."""
     base = PROJECT_ROOT / ".claude" / "worktrees"
     if not base.is_dir():
         return []
+    managed = any(
+        (parent / ".lean-coordinators").exists()
+        or (parent / ".lean-coordinators").is_symlink()
+        for parent in PROJECT_ROOT.parents
+    )
     return sorted(
         p.name for p in base.iterdir()
         if p.is_dir() and p.name.startswith("wt") and p.name[2:].isdigit()
+        and (not managed or p.name in _PHYSICAL_LEAN_SLOTS)
         and (p / "lean").is_dir() and (p / ".git").exists())
 
 
@@ -311,7 +314,9 @@ def plan(*, lane: str | None = None, slots: int | None = None) -> dict:
     if lane:
         groups = [g for g in groups if g["lane"] == lane]
 
-    wt = lean_slots()
+    # Only the three shipped named Lean roles can be candidates for dispatch.
+    # Additional standalone structural paths remain discoverable, not leases.
+    wt = [name for name in lean_slots() if name in _PHYSICAL_LEAN_SLOTS]
     if slots is not None and slots < 0:
         raise ValueError(f"--slots must be >= 0, got {slots}; a negative slice bound "
                          f"dispatches all but the last group and reports queued=1")
@@ -320,7 +325,7 @@ def plan(*, lane: str | None = None, slots: int | None = None) -> dict:
     # budget applied to every lane: measured at HEAD it dispatched three PROSE groups,
     # left all three slots idle, and never reached a Lean group — a fan-out tool planning
     # zero parallel Lean work while its isolated slots sat empty, against the standing
-    # rule to saturate them. Slot-bound lanes are capped by free slots; the rest are
+    # rule to saturate them. Slot-bound lanes are capped by structural named candidates; the rest are
     # capped separately.
     slot_cap = len(wt) if slots is None else slots
     free_cap = 3 if slots is None else slots
@@ -345,9 +350,10 @@ def plan(*, lane: str | None = None, slots: int | None = None) -> dict:
             # spawned 13 Lean workers onto 3 `.lake`s: exactly the build corruption the
             # slots exist to prevent, produced by the code that documents preventing it.
             if slot_i >= slot_cap or slot_i >= len(wt):
-                queued.append({**g, "deferred": f"no free wtN slot ({len(wt)} exist)"})
+                queued.append({**g, "deferred": f"no eligible named Lean slot candidate ({len(wt)} exist)"})
                 continue
-            g = {**g, "slot": wt[slot_i]}
+            g = {**g, "slot": wt[slot_i], "slot_state": "candidate-unverified",
+                 "requires_lease": True}
             slot_i += 1
         else:
             if free_i >= free_cap:
@@ -355,7 +361,10 @@ def plan(*, lane: str | None = None, slots: int | None = None) -> dict:
                 continue
             free_i += 1
         held |= set(g["files"])
-        assigned.append({**g, "agent": prof["agent"], "gates": prof["gates"],
+        agent = prof["agent"]
+        if prof["isolation"] == "worktree-slot":
+            agent = agent.replace("wtN", g["slot"])
+        assigned.append({**g, "agent": agent, "gates": prof["gates"],
                          "isolation": prof["isolation"],
                          "registry_rule": registry_note(g["lane"])})
 
@@ -404,10 +413,12 @@ def caveats(parts: dict, groups: list[dict], untargeted: list[dict]) -> list[str
         out.append(
             f"{len(spanning)} target(s) carry findings from more than one lane; each is "
             f"planned under the STRONGEST profile of those lanes, never an arbitrary one.")
-    if not lean_slots():
-        out.append("no `wtN` worktree slots exist — Lean and substrate groups cannot be "
-                   "dispatched in isolation. `scripts/setup_lean_worktree_slots.sh` creates "
-                   "them.")
+    if not any(name in _PHYSICAL_LEAN_SLOTS for name in lean_slots()):
+        out.append("No eligible named Lean slot candidates; the lead must use the "
+                   "selected controller and operator guide, not create another slot.")
+    out.append("Lean slot assignments are unverified candidates only. The lead must "
+               "acquire and prepare through the neutral lifecycle before launching "
+               "the fixed role; worktree-slot is not provider worktree isolation.")
     return out
 
 
@@ -418,8 +429,8 @@ def render(p: dict) -> str:
         "",
         f"  open {c['open']} · dispatchable {c['dispatchable']} · blocked {c['blocked']} "
         f"· unrouted {c['unrouted']}",
-        f"  {c['target_groups']} target group(s); {len(p['dispatch'])} dispatched now, "
-        f"{p['queued']} queued; {c['lean_slots']} Lean slot(s)",
+        f"  {c['target_groups']} target group(s); {len(p['dispatch'])} planned now, "
+        f"{p['queued']} queued; {c['lean_slots']} Lean slot candidate(s)",
         "",
     ]
     for g in p["dispatch"]:

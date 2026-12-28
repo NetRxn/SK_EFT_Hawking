@@ -98,9 +98,13 @@ class Supervisor:
             )
             for path in candidates:
                 if path.is_file():
-                    sources[str(path.relative_to(self.inventory.repo_root))] = (
-                        sha256_bytes(path.read_bytes())
-                    )
+                    sources[str(path.relative_to(self.inventory.repo_root))] = sha256_bytes(path.read_bytes())
+            paired = self.inventory.paired_inventory()
+            if paired is not None:
+                # The downstream wrapper imports this shared controller, so its
+                # proxy identity must include the code it actually loaded.
+                for path in sorted((paired.repo_root / "scripts" / "lean_slots").glob("*.py")):
+                    sources["shared-public/" + str(path.relative_to(paired.repo_root))] = sha256_bytes(path.read_bytes())
         return canonical_digest(
             {
                 "kind": kind,
@@ -180,6 +184,16 @@ class Supervisor:
         environment = os.environ.copy()
         if kind == "backend":
             environment["LEAN_LSP_MCP_TOKEN"] = self.inventory.backend_token(number)
+        else:
+            # A paired wake may originate from the other role. Only the child
+            # receives this role's exact inventory and shared state.
+            environment["LEAN_SLOT_CONFIG"] = str(self.inventory.source)
+            environment["LEAN_SLOT_STATE_DIR"] = str(self.inventory.state_root)
+            paired = self.inventory.paired_inventory()
+            if paired is not None:
+                environment["LEAN_SLOT_PUBLIC_SCRIPTS"] = str(paired.repo_root / "scripts")
+            else:
+                environment.pop("LEAN_SLOT_PUBLIC_SCRIPTS", None)
         with log_path.open("ab", buffering=0) as log:
             process = subprocess.Popen(
                 command,
@@ -285,10 +299,20 @@ class Supervisor:
             str(server["instructions"]),
         ]
 
+    def python_executable(self) -> str:
+        """Use the role-native interpreter, independent of the calling repo."""
+        root = self.inventory.repo_root
+        executable = root / ".venv/bin/python"
+        if any(os.path.lexists(p / ".lean-coordinators") for p in root.parents):
+            if not executable.is_file():
+                raise SlotError("selected managed primary has no role-native .venv/bin/python")
+            return str(executable)
+        return sys.executable  # Preserve standalone behavior.
+
     def proxy_command(self, number: int) -> list[str]:
         wrapper = self.inventory.repo_root / "scripts" / "slotctl.py"
         return [
-            sys.executable,
+            self.python_executable(),
             str(wrapper),
             "--inventory",
             str(self.inventory.source),
@@ -460,9 +484,13 @@ class Supervisor:
                     self._start_backend_unlocked(number)
                 raise
 
-    def start(self) -> dict[str, Any]:
+    def start(self, *, cached_only: bool = False) -> dict[str, Any]:
         started: list[tuple[str, int]] = []
         with self.lifecycle():
+            # Warm wake must not fall through to a heavy backend harvest if
+            # its cached tool surface changed before supervisor admission.
+            if cached_only and self.cached_tool_list() is None:
+                raise SlotError("runtime tool cache changed during warm wake")
             try:
                 for number in (1, 2, 3):
                     if not self._running("proxy", number):
@@ -476,7 +504,8 @@ class Supervisor:
                         self._stop_backend_unlocked(number)
                 # Do this while the front doors are up but before any client attaches:
                 # an empty tool list at attach time is permanent for that session.
-                self._harvest_tool_list_unlocked()
+                if not cached_only:
+                    self._harvest_tool_list_unlocked()
             except Exception:
                 for kind, number in reversed(started):
                     slot = self.inventory.slot(number)

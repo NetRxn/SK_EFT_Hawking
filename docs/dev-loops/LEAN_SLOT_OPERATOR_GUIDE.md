@@ -145,8 +145,8 @@ From any other checkout, or from the primary when its `lean-toolchain` differs f
 `slotctl` refuses every command that changes slots, supervisors, sessions, client configuration
 or dispatches a worker, including authoritative `build`. An inventory or state directory that
 belongs to another checkout is refused too. Matching the toolchain does not authorize a sibling
-checkout to build or run a merge gate there. `status`, `doctor`, `dispatch-check`, `supervisor status`
-and `supervisor stop` work everywhere. If the file is missing or invalid, changes are refused in
+checkout to build or run a merge gate there. `status`, `doctor`, `dispatch-check` and `supervisor status` are inspection paths.
+Managed runtime start/stop (including the legacy supervisor start/stop spelling) must use the selected primary. If the file is missing or invalid, changes are refused in
 every checkout of that workspace. An independently prepared standalone environment without a
 managed-workspace registry retains its ordinary ADR-008 workflow; it is not a second primary of
 the managed workspace.
@@ -157,7 +157,9 @@ the candidate, then move the primary to it. The primary accepts no changes in be
 ```bash
 uv run python scripts/slotctl.py config render --scope both          # Codex
 uv run python scripts/slotctl.py config render --client claude       # Claude
-uv run python scripts/slotctl.py supervisor start
+uv run python scripts/slotctl.py lifecycle status  # managed workspace; passive
+# A managed acquire wakes the pair; optional start for commissioning:
+uv run python scripts/slotctl.py lifecycle start
 uv run python scripts/slotctl.py doctor
 ```
 
@@ -183,8 +185,8 @@ launching shell. Token rotation is invalid in trusted-local mode and must never 
 leases are active.
 
 Changing `server.client_auth` — **or editing `scripts/slotctl.py` or anything under `scripts/lean_slots/`** — requires
-a front-door restart so the proxies load the new code: `supervisor stop`, then
-`supervisor start`. The supervisor fingerprints the loaded proxy implementation and inventory,
+a front-door restart at a verified idle boundary so the proxies and runtime load the new code:
+`lifecycle stop`, then `lifecycle start` in a managed workspace (standalone: `supervisor stop`, then `supervisor start`). The supervisor fingerprints the loaded proxy implementation and inventory,
 so a plain `supervisor start` fails closed rather than silently reusing stale policy.
 
 ⚠️ A proxy running stale code is reported by `doctor` as `proxy=False` **while its port is
@@ -199,9 +201,12 @@ restart is what activates both.
 
 ## Per-task orchestrator flow
 
-✅ **The lease lifecycle is drivable from inside a live session. No restart, ever.** Acquire,
-prepare, dispatch, absorb and release all work against a session that attached while the slot was
-idle — which means an agent, a skill, or a `/goal` loop can run the whole thing unattended.
+**The lease lifecycle is drivable from inside a live orchestrator session.** Acquire,
+prepare, dispatch, absorb and release require no per-task model-session restart once the front
+doors were attached. In a dormant managed workspace `slotctl acquire` first wakes the pair;
+launch the actual MCP worker after acquisition/prepare. An already-running client that failed
+to attach while the endpoint was dormant may need to reconnect or start its worker after wake.
+There is deliberately no resident listener to wake a dormant raw HTTP/MCP request.
 
 This was not always true, and the history is worth one line because the fix generalises. Until
 2026-08-15 the front door answered `initialize` without minting an `Mcp-Session-Id`, so a client
@@ -211,9 +216,11 @@ and prepare *before* starting the client. That was a workaround for our own defe
 an operating rule; [ADR-008 S-Q](../adrs/ADR-008-shared-lean-slot-control-plane.md) fixed the
 proxy instead, and the rule is retired. **Do not reinstate it.**
 
-The one thing that still needs a client restart is changing *which endpoints exist* — adding or
-removing a slot in `.mcp.json` via `config render`. That is a configuration change, not a
-per-wave step.
+Changing *which endpoints exist* by adding or removing a slot in `.mcp.json` via
+`config render` still requires client reconnect/restart. So does a client that cannot restore
+an attachment after a runtime-dormant interval. If the orchestrator itself cannot launch
+with dormant MCP ports configured, drive acquisition from the independent neutral CLI first,
+then launch the actual worker. Never assume a provider reconnects automatically without a live check.
 
 ⚠️ **The port trap, which produced two independent wrong diagnoses in one session.** The client
 config points at the **proxy** (`127.0.0.1:876N`); the lean-lsp backend listens on `1876N`.
@@ -233,7 +240,10 @@ closed.
 uv run python scripts/slotctl.py acquire --slot 2 --client claude --base-ref main
 uv run python scripts/slotctl.py prepare --slot 2
 
-# Dispatch the worker at mcp__skeft_wt2__* (Claude) or lean_wt2_worker (Codex),
+# Dispatch skeft-qa:lean-worker-wt2 (Claude) or lean_wt2_worker (Codex),
+# without additional provider worktree isolation, using mcp__skeft_wt2__*.
+# Native Claude worker returns scoped changes; the authorized lead commits.
+# Ordinary provider worktrees are separate, never additional Lean instances.
 # with its exact absolute worktree path and one bounded task.
 # A worker running longer than the lease timeout (900s in the shipped inventory)
 # needs its heartbeat refreshed by the LEAD — workers do not touch the controller:
@@ -533,42 +543,80 @@ snapshot. The controller never pushes. Even documentation-only upstream
 movement requires reconciliation before local absorption, to avoid creating a
 divergent branch or dropping published documents.
 
-For a managed macOS operator who wants freshness even while no local workers
-are admitting or releasing, generate the periodic one-shot job from the
-selected public primary:
+## Managed on-demand runtime
+
+Both selected roles have three numbered slots **shared across the pair**, not six
+independent leases. Their six fixed proxy front doors are started together when
+the first legitimate `slotctl acquire` requests work or when the operator starts
+them explicitly. The actual lease admission, SHA/epoch, ownership and heavy-build
+checks remain unchanged. Standalone checkouts without a managed registry retain
+the ordinary role-local `supervisor start/status/stop` workflow.
+
+From either **selected** primary, use its existing native wrapper (no model or
+API service is needed):
 
 ```bash
-.venv/bin/python scripts/slotctl.py freshness --launch-agent
+uv run python scripts/slotctl.py lifecycle status
+uv run python scripts/slotctl.py lifecycle start
+uv run python scripts/slotctl.py lifecycle stop
 ```
 
-The emitted user LaunchAgent invokes the same `freshness --refresh --quiet` at login
-and every ten minutes (quiet output on unchanged checks; the local receipt is complete). It can be installed alongside the existing login
-supervisor by the operator after reviewed local activation. There is one
-label for the paired controller, not one job per proxy, worker or provider;
-launchd does not overlap invocations of the same job, and ordinary admission
-calls share the same freshness lock and receipt. Make the existing runtime
-logs directory available, save the emitted plist under the user's
-LaunchAgents directory, and bootstrap it in the user's launchd domain using
-the normal host operator process. Check one actual scheduled receipt and
-offline behavior before declaring activation complete. Generation itself
-does not install, bootstrap, change credentials, or make any network call.
+`status` is passive; `start` is idempotent; `stop` refuses active or pending
+commands, leases, backend activity, or held controller/heavy locks. The legacy
+`supervisor start` and `supervisor stop` spelling on a selected managed
+primary routes to the same paired action; `supervisor status` retains the
+role-specific inspection output. Do not try to start or stop only one side.
+The selected inventories must use leased backend policy and each selected role
+must have its own `.venv/bin/python`; the shared public controller is loaded
+by the downstream role's native wrapper as before.
 
-At the planned idle activation boundary (not during a proof lease), the
-operator's explicit installation is the following from the selected public
-primary. These are deployment steps, not actions performed by the generator:
+Warm wake reuses the cached tool surface without machine-heavy admission. The
+existing cold tool harvest may briefly borrow a backend; that cold role startup
+uses the existing host-heavy lock before mutation and fails closed if tools cannot
+be harvested. Existing host-idle/build checks are not imposed on cached warm wake.
 
-```bash
-plist="$HOME/Library/LaunchAgents/local.leanslots.freshness.plist"
-mkdir -p "$HOME/Library/LaunchAgents" "../.lean-slots/logs"
-.venv/bin/python scripts/slotctl.py freshness --launch-agent > "$plist"
-plutil -lint "$plist"
-launchctl bootstrap "gui/$(id -u)" "$plist"
-launchctl print "gui/$(id -u)/local.leanslots.freshness"
-```
+The short startup lock serializes concurrent first callers. A shared kernel
+activity lock remains held throughout a cooperating controlled command,
+including a pending acquisition; unrelated shared operations can run
+concurrently subject to their existing narrower locks. Idle shutdown takes
+the exclusive side and cannot pass a pending or admitted operation. A
+generation receipt accounts for even brief work between observations.
+**Do not unlink either persistent flock inode.** Kernel locks release on
+exit or reboot; existing lease, freshness, integration, supervisor and
+machine-heavy locks retain their fail-closed rules.
 
-Check for an existing label before bootstrap rather than replacing a running
-job. To stop the periodic trigger, the operator uses
-`launchctl bootout "gui/$(id -u)/local.leanslots.freshness"`; ordinary direct
-freshness and slot commands remain available. The job shares the selected
-coordinator's authoritative scope and cannot activate an old or mismatched
-pair.
+While active, the single paired daemon checks freshness at the existing
+ten-minute cadence only while its loaded source and selected inventories still
+match. A stale runtime defers rather than mutating through old code; restart at
+an idle boundary. A no-demand idle grace does not continually fetch.
+After two continuous hours without activity, it stops the selected known
+proxies and exits, retaining caches, worktrees, epochs and state. Idle
+observation is conservative to the next tick. It does not reclaim an old
+lease or signal an unknown listener. A daemon loss with outstanding leases
+is an abnormal recovery case, not dormancy; prove owner handback using
+the existing recovery flow before restarting. The lifecycle protects
+cooperating CLI operations; direct ad hoc controller calls and unwrapped
+host commands are not a second operational admission path.
+
+### Migration and rollback (operator action at a verified idle boundary)
+
+Before activating this implementation, verify all three shared slots FREE,
+both selected roles' source/epoch exact, no heavy work pending, and stop the
+existing paired front doors using the previously qualified tools. Retire the
+old always-on login supervisor if installed, and the old freshness
+LaunchAgent. In the macOS operator's user domain, the historical freshness
+label is `local.leanslots.freshness`; inspect it, then at the approved
+boundary boot it out and archive the plist outside the LaunchAgents directory
+so login cannot restart it. Confirm the label is absent. The old
+`freshness --launch-agent` generator remains for historical rollback and is
+**not installed** in on-demand mode; it does not install anything itself.
+Do not alter unrelated host tuning jobs.
+
+After reviewed exact source activation, test passive dormant status, one
+native acquire/prepare/release from each selected role, concurrent demand,
+idle expiry and wake again with no model service, and inspect actual CPU/RAM,
+ports and processes after shutdown. Do not declare host commissioning green
+without proving these on the target workstation. To roll back at a verified
+idle boundary, stop the paired runtime, restore the previous reviewed source,
+then restore only the archived operator-owned legacy job if needed; never run
+both timers or both controller implementations.

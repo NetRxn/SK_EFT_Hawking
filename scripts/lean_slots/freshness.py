@@ -88,12 +88,12 @@ def _validate_selection(controllers: list[Controller]) -> None:
         raise SlotError("paired selected coordinator toolchains disagree")
 
 
-def _controllers(controller: Controller) -> list[Controller]:
+def _controllers(controller: Controller, *, create_state: bool = True) -> list[Controller]:
     # Resolve the one optional downstream overlay from its product-neutral paired
     # inventory, not from private repository names or hard-coded host paths.
     inv = controller.inventory
     upstream = inv.paired_inventory() or inv
-    results = [Controller(upstream)]
+    results = [Controller(upstream, create_state=create_state)]
     candidates = []
     for path in sorted(upstream.workspace_root.glob("*/config/lean-slots.*.json")):
         if path.resolve() == upstream.source:
@@ -114,7 +114,7 @@ def _controllers(controller: Controller) -> list[Controller]:
         raise SlotError("configured downstream inventory is not a discoverable sibling")
     if len(candidates) > 1:
         raise SlotError("ambiguous downstream sibling coordinator inventories")
-    controllers = results + [Controller(c) for c in candidates]
+    controllers = results + [Controller(c, create_state=create_state) for c in candidates]
     _validate_selection(controllers)
     return controllers
 
@@ -346,7 +346,10 @@ def check(controller: Controller, *, refresh: bool = False,
                                 result["disposition"] = "source-equivalent-pinned"
                             else:
                                 result["disposition"] = "refreshed"
-                except (DirectoryLockBusy, FreshnessDeferred) as exc:
+                except DirectoryLockBusy as exc:
+                    result.update(disposition="deferred", reason=str(exc),
+                                  deferred_kind="lock-contention")
+                except FreshnessDeferred as exc:
                     result.update(disposition="deferred", reason=str(exc))
                 except (SlotError, OSError, ValueError) as exc:
                     # A failed build may have advanced a primary. Reobserve
@@ -360,6 +363,7 @@ def check(controller: Controller, *, refresh: bool = False,
         # earlier data as a new current check.
         return {"schema_version": 1, "observed_at": now_iso(),
                 "disposition": "deferred", "reason": "another freshness caller holds the lock",
+                "deferred_kind": "lock-contention",
                 "repositories": [], "builds": []}
 
 
@@ -400,7 +404,12 @@ def admission_snapshot(controller: Controller, *, allow_pinned: bool) -> dict[st
                 "public_dependency_sha": epoch["fingerprint"].get("public_dependency_sha"),
                 "upstream_sha": None, "disposition": "explicit-pinned",
                 "checked_at": now_iso(), "observed_repositories": []}
-    raise SlotError(f"freshness {reason}; retry or explicitly select --allow-pinned")
+    message = f"freshness {reason}; retry or explicitly select --allow-pinned"
+    if disposition == "deferred" and result.get("deferred_kind") == "lock-contention":
+        # Preserve actual lock contention for the bounded queued-acquire retry.
+        # Never infer transience from prose, blocked receipts, or unknown state.
+        raise DirectoryLockBusy(message)
+    raise SlotError(message)
 
 
 def verify_admission(controller: Controller, snapshot: dict[str, Any], *,

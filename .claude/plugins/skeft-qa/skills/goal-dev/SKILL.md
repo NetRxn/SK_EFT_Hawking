@@ -3,7 +3,7 @@ name: goal-dev
 description: >
   In-loop development guidance for an autonomous /goal Lean-proof loop in SK_EFT_Hawking. This skill
   should be used when developing Lean 4 proofs inside a goal loop, deciding whether to fan work out to
-  parallel worktree slots or stay solo, resetting a worktree slot, hitting a recurring Lean tactic/
+  parallel managed Lean slots or stay solo, checking a leased slot, hitting a recurring Lean tactic/
   elaboration friction, or sharding the lab notebook. It surfaces the MCP-first proof loop, kernel-purity
   rules, the worktree fan-out flow, and a symptom-indexed friction catalog. Invoke it at the start of a
   development stretch and whenever you hit proof-mechanics friction or need the parallel-dev recipe.
@@ -69,22 +69,29 @@ The atlas (`lean/atlas_view.json`, derived — cannot drift) is the machine-trut
 
 ## Solo vs. fan-out
 
-Keep a **tightly-coupled single-file chain solo** with one fast MCP — that is faster than coordinating. Fan
-out **only when the DAG has genuinely branched** into independent sub-chains. To fan out, as `lead`:
+Keep a tightly-coupled single-file chain on one authorized Lean slot. For ordinary
+non-Lean research use explicit provider isolation as appropriate, never a numbered
+Lean slot or independent Lean service. Fan out only for independent sub-chains.
+The authorized lead follows the existing neutral lifecycle from the selected primary;
+no extra provider worktree around a leased slot.
 
 1. **`slotctl acquire --slot N --client claude --base-ref main`** then **`slotctl prepare --slot N`** —
    the slot endpoints reject every tool call without an ACTIVE lease, so this is what makes the slot usable,
    not a formality. `prepare` resets the slot to the base and installs a `.lake` matching the published
    build epoch. Both refuse on a dirty or unabsorbed slot (→ `QUARANTINED`), so nothing is lost.
    ⚠️ Never reach for `git reset --hard` / `git clean` on a slot — the auto-mode permission classifier
-   denies them. **`/reset-slot N`** remains for a slot driven outside a lease.
-2. `Agent(subagent_type="skeft-qa:lean-worker", prompt="SLOT N=…, use mcp__skeft_wtN__*, <one independent
+   denies them. Do not reset or copy a managed slot outside the controller.
+2. `Agent(subagent_type="skeft-qa:lean-worker-wtN", prompt="SLOT N=…, use mcp__skeft_wtN__*, <one independent
    sub-chain/BLOCK — as large as is coherently independent — + Lit-Search refs + acceptance + any relevant
    kernel no-go from the NEGATIVE frontier the worker must not re-derive>")` — up to 3 concurrent. Hand
    workers **as-large-as-coherent blocks**, not atomic bricks (bigger blocks = fewer dispatch/merge/reread
    cycles + higher per-worker throughput). A fresh worker is the highest-risk re-deriver — **name the
-   dead-forks in its brief.**
-3. **`slotctl ready --slot N`** then **`slotctl absorb --slot N`** — audits the slot, rebases onto the
+   dead-forks in its brief.** Resolve N to the actual slot; supply the live lease
+   receipt and exact assignment described in the reference. This fixed Claude role has
+   no Bash/Git/other-slot or build tools; do not request provider worktree isolation.
+   The manager owns heartbeat and verifies/commits the worker's scoped handback.
+3. The manager commits the verified assigned paths while the lease is ACTIVE, or
+   releases clean no-change work. **`slotctl ready --slot N`** then **`slotctl absorb --slot N`** — audits the slot, rebases onto the
    current base, fast-forwards `main` (never cherry-picks), runs the authoritative gate under the
    integration lock, publishes the epoch, rewarms and releases. Use `release --slot N` for a no-change slot.
    Both reclaim the slot's ~4.4 GB Lean server automatically, so an idle slot costs nothing.
@@ -114,7 +121,7 @@ the fix. Add a new entry the *first* time a pattern recurs.
 
 - `references/lean-dev.md` — the full MCP loop, hard rules, Aristotle policy, substrate gotchas.
 - `references/lean-friction-catalog.md` — symptom-indexed tactic/elaboration frictions.
-- `references/parallel-worktrees.md` — worktree-slot fan-out flow + `/reset-slot`.
+- `references/parallel-worktrees.md` — neutral managed slot fan-out and ordinary worktree distinction.
 - `references/decision-heuristics.md` — the settled-scope / anti-escape stance, with worked examples.
 - `references/lab-notebook.md` — lab-notebook lifecycle (create / maintain / shard / re-orient), the
   two-layer INDEX model, and the `/skeft-qa:notebook` ops.

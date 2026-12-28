@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 from contextlib import ExitStack
 import os
+import random
+import time
 import shlex
 import shutil
 import subprocess
@@ -316,8 +318,13 @@ class Controller:
             self.inventory.save_lease(number, lease, touch_heartbeat=False)
 
     def acquire(self, number: int, *, client: str, base_ref: str,
-                allow_pinned: bool = False) -> dict[str, Any]:
+                allow_pinned: bool = False, team: str | None = None,
+                _ticket: dict[str, Any] | None = None) -> dict[str, Any]:
         from .freshness import admission_snapshot, managed, verify_admission
+        from .admission import Admission, AdmissionDeferred, label
+
+        admission = Admission(self.inventory)
+        team = label(team or os.environ.get("LEAN_SLOT_TEAM") or client, "team")
 
         snapshot = None
         if managed(self):
@@ -337,6 +344,8 @@ class Controller:
             if snapshot is not None:
                 stack.enter_context(self._authoritative_build_lock())
             if self.inventory.lease(number, required=False) is not None:
+                if _ticket is not None:
+                    raise AdmissionDeferred(f"wt{number} became leased")
                 existing = self.inventory.lease(number)
                 raise SlotError(
                     f"wt{number} is already leased by {existing.get('client')} "
@@ -348,6 +357,7 @@ class Controller:
             if snapshot is not None:
                 verify_admission(self, snapshot, base_sha=base_sha,
                                  public_dependency_sha=public_dependency_sha)
+            owner = self._owner()
             lease: dict[str, Any] = {
                 "schema_version": SCHEMA_VERSION,
                 "slot": number,
@@ -362,7 +372,7 @@ class Controller:
                 "state": "ACQUIRED",
                 "acquired_at": now_iso(),
                 "heartbeat_at": now_iso(),
-                **self._owner(),
+                **owner,
             }
             if snapshot is not None:
                 lease["freshness_admission"] = snapshot
@@ -371,28 +381,81 @@ class Controller:
             if public_dependency_sha is not None:
                 lease["public_dependency_sha"] = public_dependency_sha
             dirty = self._dirty(worktree)
+            reason = None
             if dirty:
                 reason = f"worktree is dirty: {', '.join(dirty[:8])}"
-                self._quarantine(number, lease, reason, create=True)
-                raise SlotError(f"wt{number} quarantined; {reason}")
-            ahead = int(_git(worktree, "rev-list", "--count", f"{base_sha}..HEAD"))
-            ancestor = (
-                _run(
-                    ["git", "merge-base", "--is-ancestor", "HEAD", base_sha],
-                    cwd=worktree,
-                    check=False,
-                ).returncode
-                == 0
-            )
-            if ahead or not ancestor:
-                reason = (
-                    f"worktree has {ahead} unabsorbed commit(s) or divergent ancestry "
-                    f"relative to {base_ref}"
+            else:
+                ahead = int(_git(worktree, "rev-list", "--count", f"{base_sha}..HEAD"))
+                ancestor = (
+                    _run(
+                        ["git", "merge-base", "--is-ancestor", "HEAD", base_sha],
+                        cwd=worktree,
+                        check=False,
+                    ).returncode
+                    == 0
                 )
+                if ahead or not ancestor:
+                    reason = (
+                        f"worktree has {ahead} unabsorbed commit(s) or divergent ancestry "
+                        f"relative to {base_ref}"
+                    )
+            # Existing slot/freshness authority still protects the observations.
+            # Do not hold the admission flock over Git or freshness work.
+            # Authorize immediately before the *first* actual lease publication,
+            # including quarantine: ineligible callers cannot create a lease.
+            admission_state = stack.enter_context(admission.locked())
+            stamp = admission.authorize(admission_state, number, team=team,
+                                        client=client, owner=owner, ticket=_ticket)
+            if reason is not None:
+                admission.check_ticket_live(_ticket)
                 self._quarantine(number, lease, reason, create=True)
                 raise SlotError(f"wt{number} quarantined; {reason}")
+            lease["admission"] = stamp
+            admission.check_ticket_live(_ticket)
             exclusive_json(self.inventory.lease_path(number), lease)
+            admission.granted(admission_state, stamp, _ticket)
             return lease
+
+    def acquire_wait(self, *, client: str, base_ref: str, team: str,
+                     slots: tuple[int, ...] = (1, 2, 3),
+                     wait_seconds: float = 300.0, request_id: str | None = None,
+                     allow_pinned: bool = False) -> dict[str, Any]:
+        """Wait for one compatible slot; never reserve or preempt an active lease."""
+        from .admission import Admission, AdmissionDeferred
+        from .freshness import managed
+
+        # Reject invalid role/base/slot claims before they enter shared demand.
+        if managed(self) and base_ref != "main":
+            raise SlotError("managed freshness admission requires canonical --base-ref main")
+        self._primary_sha(base_ref)
+        for number in slots:
+            self.inventory.slot(number)
+        admission = Admission(self.inventory)
+        ticket = admission.enqueue(team=team, client=client, owner=self._owner(),
+                                   slots=slots, wait_seconds=wait_seconds,
+                                   request_id=request_id)
+        delay = 0.15
+        admitted = False
+        try:
+            while time.monotonic() < ticket["deadline"]:
+                try:
+                    selected = admission.selection(ticket)
+                    if selected is not None:
+                        lease = self.acquire(selected, client=client, base_ref=base_ref,
+                                             allow_pinned=allow_pinned, team=team,
+                                             _ticket=ticket)
+                        admitted = True
+                        return lease
+                except (AdmissionDeferred, DirectoryLockBusy):
+                    pass
+                remaining = ticket["deadline"] - time.monotonic()
+                if remaining > 0:
+                    time.sleep(min(remaining, delay + random.uniform(0, delay / 2)))
+                delay = min(2.0, delay * 2)
+            raise AdmissionDeferred("timed out waiting for compatible Lean slot")
+        finally:
+            if not admitted:
+                admission.cancel(ticket)
 
     def _fingerprint(
         self,

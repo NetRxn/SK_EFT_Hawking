@@ -176,7 +176,7 @@ pre-commit sync implementation. The sync workflow verifies checkout-local instal
 | claude-code | `PreToolUse` | `Bash` | `uv run --no-sync python "${CLAUDE_PLUGIN_ROOT}/scripts/harness_worker_shell_guard.py" || printf '{}'` |
 | git-implementation | `pre-commit` | `-` | `scripts/pre-commit-sync.sh` |
 
-## Agents — 10
+## Agents — 13
 
 | agent | model | purpose |
 |---|---|---|
@@ -186,7 +186,10 @@ pre-commit sync implementation. The sync workflow verifies checkout-local instal
 | [`figure-reviewer`](../../.claude/plugins/skeft-qa/agents/figure-reviewer.md) | opus | Use this agent to review generated physics figures for rendering quality, physics accuracy, and style consistency. Invoke after running review_figures.py to generate PNGs and a rev |
 | [`harvest-consolidator`](../../.claude/plugins/skeft-qa/agents/harvest-consolidator.md) | opus | Consolidate harvest-extractor candidates into the System-2 register — register-AWARE filing & combining. Dispatched by the harvest skill. |
 | [`harvest-extractor`](../../.claude/plugins/skeft-qa/agents/harvest-extractor.md) | haiku | Extract dev-process/harness signal from a /goal transcript span — including the pre-vs-post-compact delta across boundaries. Dispatched by the harvest skill. |
-| [`lean-worker`](../../.claude/plugins/skeft-qa/agents/lean-worker.md) | opus | Prove ONE independent Lean 4 sub-chain in a pre-built parallel worktree slot. The lead assigns you a slot N (wt1/wt2/wt3); you get your OWN fast, build-isolated lean-lsp via mcp__s |
+| [`lean-worker-wt1`](../../.claude/plugins/skeft-qa/agents/lean-worker-wt1.md) | opus | Prove one independent public Lean sub-chain in an already ACTIVE Claude wt1 lease using the assigned skeft_wt1 tools. Return evidence to the lead. |
+| [`lean-worker-wt2`](../../.claude/plugins/skeft-qa/agents/lean-worker-wt2.md) | opus | Prove one independent public Lean sub-chain in an already ACTIVE Claude wt2 lease using the assigned skeft_wt2 tools. Return evidence to the lead. |
+| [`lean-worker-wt3`](../../.claude/plugins/skeft-qa/agents/lean-worker-wt3.md) | opus | Prove one independent public Lean sub-chain in an already ACTIVE Claude wt3 lease using the assigned skeft_wt3 tools. Return evidence to the lead. |
+| [`lean-worker`](../../.claude/plugins/skeft-qa/agents/lean-worker.md) | inherit | Retired generic Lean slot role; direct the lead to an actual slot-specific role. |
 | [`paper-drafter`](../../.claude/plugins/skeft-qa/agents/paper-drafter.md) | opus | Use this agent to draft ONE assigned section of a publication bundle manuscript at Stage 10, against an explicit brief from the lead. It RETURNS the section's prose; the lead write |
 | [`prose-reviewer`](../../.claude/plugins/skeft-qa/agents/prose-reviewer.md) | opus | Use this agent to read a publication bundle draft start to finish as a referee at its named venue would, and report where the manuscript fails to carry a reader. This is the fourth |
 | [`research-scout`](../../.claude/plugins/skeft-qa/agents/research-scout.md) | sonnet | Read-only web reconnaissance for a goal-mode loop. Given ONE focused, already-sanitized research question, find the answer in whitelisted scholarly sources and return a STRUCTURED, |
