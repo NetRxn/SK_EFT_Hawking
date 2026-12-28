@@ -1844,6 +1844,7 @@ import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
 import SKEFTHawking.HorizonFixedLevelCount
+import SKEFTHawking.HorizonLevelGrowth
 import SKEFTHawking.HorizonModularWitness
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
