@@ -34,6 +34,9 @@ def _count_in(message: str, unit: str) -> int:
 
 
 import ast
+import subprocess
+
+import pytest
 import json
 import re
 import sys
@@ -47,10 +50,11 @@ import validate_helpers as _H  # noqa: E402
 from src.core import constants as _c  # noqa: E402
 from validation import _config as _cfg  # noqa: E402
 from validation.checks import lean_toolchain as lt  # noqa: E402
+from lean_slots import state  # noqa: E402
 
 
 class _Proc:
-    """Stand-in for `subprocess.run`."""
+    """Stand-in for the admitted subprocess runner."""
 
     def __init__(self, returncode=0, stdout="", stderr="", raises=None):
         self.rc, self.out, self.err, self.raises = returncode, stdout, stderr, raises
@@ -381,7 +385,8 @@ class TestLeanBuild:
         if lakefile:
             (root / "lakefile.toml").write_text("name = 'x'")
         monkeypatch.setattr(lt, "_resolve_lean_root", lambda: root)
-        monkeypatch.setattr(lt.subprocess, "run", proc)
+        monkeypatch.setattr(state, "heavy_lock_path", lambda: tmp_path / "heavy.lock")
+        monkeypatch.setattr(lt, "run_heavy", proc)
         return lt.check_lean_build()
 
     def test_a_successful_build_passes(self, tmp_path, monkeypatch):
@@ -400,10 +405,10 @@ class TestLeanBuild:
 
     def test_a_timeout_fails_rather_than_passes(self, tmp_path, monkeypatch):
         """A build that never finished is unverified, not clean."""
-        import subprocess as sp
         r = self._run(tmp_path, monkeypatch,
-                      _Proc(raises=sp.TimeoutExpired(cmd="lake", timeout=600)))
-        assert r.passed is False
+                      _Proc(raises=state.HeavyChildInterrupted("heavy command timed out")))
+        assert r.passed is False and r.measured is False
+        assert (tmp_path / "heavy.lock/owner.json").is_file()
 
     def test_no_lakefile_skips_and_passes(self, tmp_path, monkeypatch):
         """Optional-toolchain-absent — one of the five ADR-009 item-4 sites kept as a
@@ -427,7 +432,8 @@ class TestAxiomClosureAllowlist:
         monkeypatch.setattr(_c, "AXIOM_METADATA", metadata or {})
         monkeypatch.setattr(_cfg, "STRICT_MODE", strict)
         out = raw if raw is not None else json.dumps(closures)
-        monkeypatch.setattr(lt.subprocess, "run", _Proc(rc, stdout=out))
+        monkeypatch.setattr(state, "heavy_lock_path", lambda: tmp_path / "heavy.lock")
+        monkeypatch.setattr(lt, "run_heavy", _Proc(rc, stdout=out))
         return lt.check_axiom_closure_allowlist()
 
     KERNEL_ONLY = {"SKEFTHawking.M.thm": ["propext", "Quot.sound"]}
@@ -727,3 +733,122 @@ class TestLeanModulesInBuildGraph:
         """
         r = lt.check_lean_modules_in_build_graph()
         assert r.passed, [d.message for d in r.details if not d.passed]
+
+
+@pytest.fixture
+def heavy_validator(tmp_path, monkeypatch):
+    import shlex
+    root = tmp_path / "lean"
+    (root / "SKEFTHawking").mkdir(parents=True)
+    (root / "lakefile.toml").write_text("name = 'fixture'")
+    (root / "SKEFTHawking/AxiomAudit.lean").touch()
+    log = tmp_path / "launched"
+    mode = tmp_path / "mode"
+    mode.write_text("ok")
+    fake = tmp_path / "lake"
+    code = (
+        "import sys,time,json; from pathlib import Path; "
+        f"mode=Path({str(mode)!r}).read_text(); "
+        f"p=Path({str(log)!r}); p.open('a').write(sys.argv[1]+'\\n'); "
+        "time.sleep(10) if mode=='timeout' else None; "
+        "sys.exit(7) if mode=='failure' else None; "
+        "print('Build completed successfully (1 jobs).' if sys.argv[1]=='build' "
+        "else json.dumps({'SKEFTHawking.A': ['propext']}))"
+    )
+    fake.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-c", code]) + ' "$@"\n')
+    fake.chmod(0o755)
+    monkeypatch.setenv("LAKE_PATH", str(fake))
+    monkeypatch.setenv("LEAN_PROJECT_DIR", str(root))
+    monkeypatch.setattr(state, "heavy_lock_path", lambda: tmp_path / "heavy.lock")
+    return fake, log, mode
+
+
+def test_heavy_validators_required_cli_busy_then_serial_success(heavy_validator, tmp_path):
+    _, log, mode = heavy_validator
+    entry = SK_ROOT / "scripts/validate.py"
+    lock = state.heavy_lock_path()
+    boot = (
+        "import sys,runpy; from pathlib import Path; entry, lock, *args=sys.argv[1:]; "
+        "sys.path.insert(0,str(Path(entry).parent)); from lean_slots import state; "
+        "state.heavy_lock_path=lambda:Path(lock); "
+        "sys.argv=[entry,*args]; runpy.run_path(entry,run_name='__main__')"
+    )
+    cmd = [sys.executable, "-c", boot, str(entry), str(lock),
+           "--check", "lean_build", "--check", "axiom_closure_allowlist",
+           "--require-measured", "--no-memo", "--no-archive", "--json"]
+    with state.heavy_lock():
+        busy = subprocess.run(cmd, cwd=SK_ROOT, capture_output=True, text=True, timeout=15)
+        assert busy.returncode == 1, busy.stderr
+        report = json.loads(busy.stdout)
+        assert not report["summary"]["ok"]
+        for name in ("lean_build", "axiom_closure_allowlist"):
+            result = report["checks"][name]
+            assert not result["passed"] and not result["measured"]
+            assert any("machine-local heavy" in d["message"] for d in result["details"])
+        assert not log.exists()
+    success = subprocess.run(cmd, cwd=SK_ROOT, capture_output=True, text=True, timeout=15)
+    assert success.returncode == 0, success.stderr
+    report = json.loads(success.stdout)
+    assert report["summary"]["ok"]
+    assert all(r["passed"] and r["measured"] for r in report["checks"].values())
+    assert sorted(log.read_text().splitlines()) == ["build", "env"]
+    assert not lock.exists()
+
+    # An ordinary AxiomAudit nonzero retains the optional unmeasured SKIP,
+    # but the real require-measured front door must promote it to failure.
+    mode.write_text("failure")
+    audit = cmd[:5] + ["--check", "axiom_closure_allowlist", "--no-memo", "--no-archive", "--json"]
+    optional = subprocess.run(audit, cwd=SK_ROOT, capture_output=True, text=True, timeout=15)
+    assert optional.returncode == 0, optional.stderr
+    raw = json.loads(optional.stdout)["checks"]["axiom_closure_allowlist"]
+    assert raw["raw_passed"] and raw["passed"] and not raw["measured"]
+    required = subprocess.run(audit + ["--require-measured"], cwd=SK_ROOT,
+                              capture_output=True, text=True, timeout=15)
+    assert required.returncode == 1, required.stderr
+    effective = json.loads(required.stdout)["checks"]["axiom_closure_allowlist"]
+    assert effective["raw_passed"] and not effective["passed"] and not effective["measured"]
+    assert not lock.exists()
+
+
+def test_heavy_validator_memo_busy_never_stores_a_pass(heavy_validator, tmp_path, monkeypatch):
+    from validation import _memo
+    _, log, _ = heavy_validator
+    memo = tmp_path / "memo.json"
+    monkeypatch.delenv("SKEFT_VALIDATION_NO_MEMO", raising=False)
+    monkeypatch.setattr(_cfg, "NO_MEMO", False)
+    monkeypatch.setattr(_cfg, "STRICT_MODE", False)
+    monkeypatch.setattr(_memo, "_cache_path", lambda: memo)
+    with state.heavy_lock():
+        result = lt.check_axiom_closure_allowlist()
+        assert not result.passed and not result.measured and not log.exists()
+        assert not memo.exists() or not json.loads(memo.read_text())["entries"]
+    result = lt.check_axiom_closure_allowlist()
+    assert result.passed and result.measured
+    assert log.read_text().splitlines() == ["env"] and "axiom_closure_allowlist" in json.loads(memo.read_text())["entries"]
+
+
+@pytest.mark.parametrize("name", ["check_lean_build", "check_axiom_closure_allowlist"])
+def test_heavy_validator_ordinary_failure_and_timeout(heavy_validator, monkeypatch, name):
+    _, log, mode = heavy_validator
+    check = getattr(lt, name)
+    lock = state.heavy_lock_path()
+    mode.write_text("failure")
+    failure = check()
+    if name == "check_lean_build":
+        assert not failure.passed
+    else:
+        assert failure.passed and not failure.measured  # existing optional-execution policy
+    assert not lock.exists()
+    mode.write_text("timeout")
+    def quick(command, **kwargs):
+        kwargs["timeout"] = .25
+        return state.run_heavy(command, **kwargs)
+    monkeypatch.setattr(lt, "run_heavy", quick)
+    timeout = check()
+    assert not timeout.passed and not timeout.measured
+    assert any("timed out" in d.message for d in timeout.details)
+    assert lock.is_dir()
+    assert len(log.read_text().splitlines()) == 2
+    # Fixture owns the direct process, killed and waited on by run_heavy.
+    (lock / "owner.json").unlink()
+    lock.rmdir()

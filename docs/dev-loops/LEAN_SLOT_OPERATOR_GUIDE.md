@@ -405,8 +405,12 @@ or alternate layouts with `LEAN_SLOT_STATE_DIR`.
 
 Participating heavy operations under the same OS user on a host contend on
 `/var/tmp/skeft-lean-heavy-<uid>.lock` independently of checkout or inventory.
-The authoritative build, prepare/cache replacement, absorb and an actual
-freshness refresh or dependency extraction take this admission automatically.
+The authoritative build, prepare/cache replacement, absorb, actual freshness
+refresh, dependency extraction, independent generated graph parity extraction,
+direct validation build and AxiomAudit take admission automatically at their
+heavy subprocess boundaries. The independent cold/warm extraction regression
+and small-project compile/extract tests take it per actual subprocess as well,
+not around pytest.
 For a scratch raw build or assembly that has no automatic admission, from its
 intended working directory run, for example:
 
@@ -425,7 +429,8 @@ shell-translated signal exits, timeouts, surviving original groups or uncertain
 group observations retain it. This is a cooperative contract, not enforcement
 against arbitrary scripts. Do not wrap
 `slotctl build`, `slotctl absorb`, `slotctl freshness`, the dependency extractor,
-or an entire `verify_scope` command: guarded child operations would reacquire
+`verify_generated.py --graph`, direct validation build/AxiomAudit, or an entire
+`verify_scope` or pytest command: guarded child operations would reacquire
 and fail. Unwrapped raw Lake/assembly, direct extractor Lean invocations, old
 checkouts and pre-commit hooks are **not** intercepted. This admission is not a
 worker lease, and it does not grant workers permission to start builds. It does
@@ -443,11 +448,14 @@ uses the blocking output API. These are source-level checks, not proof of the
 workstation binary, external compiler, custom package scripts or arbitrary
 scratch assembly. Verify the actual command before admitting it.
 The separate generated graph parity extraction in `verify_generated.py --graph`
-is a synchronous `lake env`/exec path, but is not automatically admitted when a
-verification scope invokes it; direct validation builds and audit commands
-and the unchanged commit hook are also unwrapped. Coordinate unwrapped steps
-explicitly or use a separately reviewed compatible foreground wrapper; do not
-assume starting a verification scope makes all its subprocesses participate.
+still uses its independent scratch `lake env`/exec path. The heavy admission
+guards the actual fresh extraction; a busy/uncertain attempt cannot substitute
+the stored graph. The direct validation build and AxiomAudit also guard their
+launches independently; contention/interruption is an unmeasured failure, not
+an optional-toolchain skip or a cacheable PASS. The unchanged commit hook and
+other unwrapped commands still require explicit coordination or a reviewed
+compatible foreground wrapper; do not assume starting a verification scope
+makes all its subprocesses participate.
 
 Busy returns promptly and non-green; retry the same authorized operation after
 the holder releases. No automatic takeover, including a missing owner record.

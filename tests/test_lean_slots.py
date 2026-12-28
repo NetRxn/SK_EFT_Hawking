@@ -3443,3 +3443,87 @@ def test_machine_heavy_same_session_other_group_contract(tmp_path, wait_for_othe
     assert not lock.exists()
     assert subprocess.run(contender, capture_output=True, timeout=5).returncode == 0
     assert contender_ran.exists()
+
+
+def test_cold_extractor_regression_streams_exact_bytes_and_defers_busy(tmp_path, monkeypatch):
+    """Exercise the actual slow-test launch site without running Lean."""
+    import shlex
+    from tests import test_extract_lean_deps as cold
+    from scripts.lean_slots import state
+
+    lock = tmp_path / "heavy.lock"
+    monkeypatch.setattr(state, "heavy_lock_path", lambda: lock)
+    primary = tmp_path / "project"
+    lean = primary / "lean"
+    (lean / "SKEFTHawking").mkdir(parents=True)
+    for name in ("lean-toolchain", "lake-manifest.json", "lakefile.toml",
+                 "SKEFTHawking/ExtractDeps.lean"):
+        (lean / name).write_text("fixture")
+    monkeypatch.setattr(cold, "PROJECT_ROOT", primary)
+    marker = tmp_path / "launched"
+    fake_bin = tmp_path / "fake-bin"
+    fake_bin.mkdir()
+    fake = fake_bin / "lake"
+    code = (
+        "import sys,json; from pathlib import Path; root=Path(sys.argv[-2]); "
+        f"log=Path({str(marker)!r}); log.open('a').write('ran\\n'); "
+        "imm=root/'.lean_immref_cache.json'; rendered=root/'.lean_json_cache.json'; "
+        "stderr=sys.stderr; "
+        "stderr.write('immref cache 0->\\n') if not imm.exists() else None; "
+        "stderr.write('json cache 0->\\n') if not rendered.exists() else None; "
+        "imm.touch(); rendered.touch(); "
+        "sys.stdout.buffer.write(b'[{\\\"name_deps_project\\\":[\\\"ExpandedInstruction.match_on_same_ctor._@.\\\"]}]\\r\\n')"
+    )
+    fake.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-c", code]) + ' "$@"\n')
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", str(fake_bin) + os.pathsep + os.environ["PATH"])
+
+    busy = tmp_path / "busy"
+    busy.mkdir()
+    with state.heavy_lock():
+        with pytest.raises(state.DirectoryLockBusy):
+            cold.test_persisted_cache_preserves_hygienic_dependencies(busy)
+        assert not marker.exists() and not (busy / "cold.json").exists()
+
+    scratch = tmp_path / "fresh"
+    scratch.mkdir()
+    cold.test_persisted_cache_preserves_hygienic_dependencies(scratch)
+    assert marker.read_text().splitlines() == ["ran"] * 3
+    for name in ("cold.json", "warm-references.json", "warm-rendered.json"):
+        assert (scratch / name).read_bytes().endswith(b"\r\n")
+    assert not lock.exists()
+
+
+def test_small_extract_project_admits_each_command_and_preserves_env(tmp_path, monkeypatch):
+    """Run the actual SmallProject.lean front door with a fake Lean executable."""
+    import shlex
+    from tests import test_extract_lean_deps as small
+    from scripts.lean_slots import state
+
+    lock = tmp_path / "heavy.lock"
+    monkeypatch.setattr(state, "heavy_lock_path", lambda: lock)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    fake = bin_dir / "lean"
+    marker = tmp_path / "ran"
+    code = (
+        "import os,sys; from pathlib import Path; "
+        f"Path({str(marker)!r}).touch(); "
+        "print(os.environ['LEAN_PATH']); print(sys.argv[1]); "
+        "sys.exit(7 if 'fail' in sys.argv else 0)"
+    )
+    fake.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, "-c", code]) + ' "$@"\n')
+    fake.chmod(0o755)
+    project = object.__new__(small.SmallProject)
+    project.env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"],
+                       LEAN_PATH=str(tmp_path / "only-this-env"))
+    with state.heavy_lock():
+        with pytest.raises(state.DirectoryLockBusy):
+            project.lean(tmp_path, "extract")
+        assert not marker.exists()
+    result = project.lean(tmp_path, "extract")
+    assert result.stdout.splitlines() == [project.env["LEAN_PATH"], "extract"]
+    assert marker.exists() and not lock.exists()
+    with pytest.raises(subprocess.CalledProcessError) as exc:
+        project.lean(tmp_path, "fail")
+    assert exc.value.returncode == 7 and not lock.exists()
