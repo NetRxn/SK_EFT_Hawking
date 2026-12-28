@@ -21,14 +21,14 @@ equation `T^a_{μν} ∝ G_N · S^a_{μν}`; at the trace/scalar level the
 load-bearing parametric content of the Wave 6 model is the closed form
 
   `|T_EC|(Λ_UV, N_f, α_EC, n_spin)
-      = G_N^emerg(Λ_UV, N_f, α_EC) · n_spin
+      = gNMicroscopic(Λ_UV, N_f, α_EC) · n_spin
       = α_EC · 6π/(N_f · Λ_UV²) · n_spin`.
 
 The **load-bearing correctness-push** is a quantitative observational-
 bound theorem: at the natural microscopic point `(Λ_UV, N_f, α_EC) =
-(M_Pl, 16, 1)` and the cosmological-bath spin density
-`n_s ≃ 1.3×10⁻³⁹ GeV³`, the predicted torsion amplitude
-`|T_EC| ≃ 2.05×10⁻⁷⁷ GeV` sits ~46 orders of magnitude below the
+(M_Pl, 16, 1)` and the spin-density scale
+`n_s = T_CMB³ ≃ 1.3×10⁻³⁸ GeV³`, the predicted torsion amplitude
+`|T_EC| ≃ 1.1×10⁻⁷⁶ GeV` sits ~45 orders of magnitude below the
 tightest published Kostelecky-Russell-Tasson cosmic-axial-torsion
 bound `T < 10⁻³¹ GeV` (PRL 100, 111102 (2008)).
 
@@ -64,7 +64,8 @@ the Wave 6 expression of Decision Gate E.2.
   (Sakharov-Adler calibration: `α_EC = 1`).
 - `Λ_obs`-style anchor values: `Λ_UV` benchmark = `M_Pl ≃ 12·10¹⁸ GeV`
   (matches Wave 5's `planckMassGeV` rational encoding); cosmic
-  `n_s = 13/10⁴⁰ GeV³` (matches `EINSTEIN_CARTAN_PARAMS["COSMOLOGICAL_SPIN_DENSITY_GEV3"]`);
+  `n_s = 13/10³⁹ GeV³` (the scale `T_CMB³`; Python counterpart
+  `EINSTEIN_CARTAN_PARAMS["COSMOLOGICAL_SPIN_DENSITY_GEV3"]`);
   Kostelecky bound = `1/10³¹ GeV`.
 
 ## References
@@ -127,12 +128,12 @@ flows through to the Wave 6 prediction by definition. -/
 def torsionAmplitude (Λ_UV N_f α_EC n_spin : ℝ) : ℝ :=
   gNMicroscopic Λ_UV N_f α_EC * n_spin
 
-/-- **Cosmological-bath spin density** at `T = T_CMB`.  Encoded as the
-rational `13 / 10⁴⁰` ≃ 1.3 × 10⁻³⁹ GeV³, matching
-`EINSTEIN_CARTAN_PARAMS['COSMOLOGICAL_SPIN_DENSITY_GEV3']`.  Used by
-the Wave 6 quantitative correctness-push as the canonical background
-spin density. -/
-def cosmologicalSpinDensityGeV3 : ℝ := 13 / (10 : ℝ) ^ (40 : ℕ)
+/-- **Scale of the cosmological spin density**, `T_CMB³` at `T_CMB = 2.35 × 10⁻¹³ GeV`, encoded as
+`13 / 10³⁹ = 1.3 × 10⁻³⁸ GeV³`. It is an upper estimate and not the density of one species: the
+relic neutrinos and antineutrinos of three flavours have number density about `0.20 T_CMB³`, and an
+unpolarized bath has no net spin density.
+Python: `EINSTEIN_CARTAN_PARAMS['COSMOLOGICAL_SPIN_DENSITY_GEV3']`. -/
+def cosmologicalSpinDensityGeV3 : ℝ := 13 / (10 : ℝ) ^ (39 : ℕ)
 
 /-- **Torsion amplitude at the cosmological-bath background.**
 Specialises `torsionAmplitude` to `n_spin = cosmologicalSpinDensityGeV3`. -/
@@ -196,8 +197,8 @@ theorem torsionAtCosmologicalBackground_pos_at_natural_params :
     nlinarith
   · norm_num
   · norm_num
-  · -- 0 < 13 / 10^40
-    have : (0 : ℝ) < (10 : ℝ) ^ (40 : ℕ) := pow_pos (by norm_num) _
+  · -- 0 < 13 / 10^39
+    have : (0 : ℝ) < (10 : ℝ) ^ (39 : ℕ) := pow_pos (by norm_num) _
     positivity
 
 /-! ## §3. EC residual theorems -/
@@ -313,14 +314,14 @@ theorem torsionBoundKostelecky_lt_hughesDrever :
 
 /-- **MAIN correctness-push: torsion at natural microscopic params is
 quantitatively below the Kostelecky bound.**  At `(Λ_UV, N_f, α_EC) =
-(planckMassGeV, 16, 1)` and the cosmological-bath spin density, the
+(planckMassGeV, 16, 1)` and the spin-density scale `T_CMB³`, the
 predicted torsion amplitude `|T_EC|` is strictly less than the
 Kostelecky-Russell-Tasson published bound `1/10³¹ GeV`.
 
 Concretely we prove `torsionAtCosmologicalBackground planckMassGeV
 16 1 < torsionBoundKostelecky`.  The natural-parameter prediction is
-`|T_EC| = 6π/(16 · planckMassGeV²) · 13/10⁴⁰ ≃ 1.1×10⁻⁷⁷ GeV`,
-which sits ~46 orders of magnitude below the bound.
+`|T_EC| = 6π/(16 · planckMassGeV²) · 13/10³⁹ ≃ 1.1×10⁻⁷⁶ GeV`,
+which sits ~45 orders of magnitude below the bound.
 
 **Substantive Decision-Gate-style anchor:** quantitatively connects
 the Wave 6 microscopic prediction to the published observational
@@ -407,10 +408,10 @@ theorem perturbed_alpha_not_H_EinsteinCartanExtensionHolds
     (hΛ : 0 < Λ_UV) (hN : 0 < N_f) (hα : α_EC ≠ 1) :
     ¬ H_EinsteinCartanExtensionHolds Λ_UV N_f α_EC := by
   intro ⟨h_match, _, _⟩
-  -- cosmologicalSpinDensityGeV3 = 13/10^40 > 0, so ≠ 0.
+  -- cosmologicalSpinDensityGeV3 = 13/10^39 > 0, so ≠ 0.
   have h_n_pos : 0 < cosmologicalSpinDensityGeV3 := by
     unfold cosmologicalSpinDensityGeV3
-    have : (0 : ℝ) < (10 : ℝ) ^ (40 : ℕ) := pow_pos (by norm_num) _
+    have : (0 : ℝ) < (10 : ℝ) ^ (39 : ℕ) := pow_pos (by norm_num) _
     positivity
   have h_n_ne : cosmologicalSpinDensityGeV3 ≠ 0 := ne_of_gt h_n_pos
   have h_eq := (ecResidual_eq_zero_iff_alpha_unity hΛ hN h_n_ne).mp h_match

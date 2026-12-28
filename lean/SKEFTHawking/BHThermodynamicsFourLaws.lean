@@ -267,9 +267,9 @@ structure BHData where
 
 /--
 **ADW substrate parameters.** Emergent-gravity coefficient α_ADW (Wave 1
-tracked hypothesis), UV cutoff Λ_UV, fermion-flavor count N_f (real-valued
-for compatibility with `LinearizedEFE.G_N_emerg`'s real signature), and
-vestigial-phase susceptibility χ_vest (Wave 2 substrate parameter, enters
+tracked hypothesis), UV cutoff Λ_UV, two-component fermion count N_f
+(a Dirac field counts twice; real-valued for compatibility with
+`LinearizedEFE.G_N_emerg`'s real signature), and vestigial-phase susceptibility χ_vest (Wave 2 substrate parameter, enters
 via c_GW = c · √χ_vest).
 -/
 structure ADWParams where

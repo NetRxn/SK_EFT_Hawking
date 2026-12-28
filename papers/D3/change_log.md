@@ -351,3 +351,10 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
 - The consistency of the Penrose hypotheses cites a witness on the real line.
 - The horizon logarithm is stated with its condition: the Chern–Simons level has to grow with the area. The finite-level count is given (issue 647).
 - The puncture number and the additive constant of the state count are corrected.
+
+## 2026-12-28: The level condition is proved
+
+- The condition on the Chern-Simons level is now cited to `log_spinHalfCount_iff`, and the missing
+  logarithm at fixed level to `log_levelCount_coefficients` (#647).
+- The equivalence holds for a bounded remainder and for spin-1/2 punctures. The abstract and section 5
+  say so, and the case of a slowly growing remainder is marked as an estimate.

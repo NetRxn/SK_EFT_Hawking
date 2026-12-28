@@ -55,8 +55,8 @@ GW170817 confines the substrate's own vestigial phase to an interval of the
 metric-channel susceptibility narrower than an adopted natural range by more than
 fourteen orders of magnitude, which is a fine-tuning statement rather than an
 exclusion. The subleading logarithm of the horizon entropy is derived from an
-$SU(2)$ state count rather than fitted, and it requires a Chern--Simons level that
-grows at least as fast as the square root of the area. The horizon boundary condition excludes
+$SU(2)$ state count rather than fitted. For spin-$\tfrac12$ punctures the entropy has this
+form up to a bounded term exactly when the Chern--Simons level grows at least as fast as the square root of the area. The horizon boundary condition excludes
 every abelian category and does not determine which non-abelian one the horizon
 carries. As formalised, it is not met by this entropy or by $SU(2)_k$ alone. The calibration $\alpha_{\mathrm{ADW}} = 1$ is an
 assumption. In the mass-gap model the coefficient equals the coupling in units of
@@ -1110,8 +1110,8 @@ normalises the area term. The logarithmic coefficient is not tuned with it; thei
 concluding discussion states that the coefficient of the $\log A_H$ term is independent of
 $\beta$ and is unaffected by the inclusion of punctures with spin above one half. They
 suggest that finite $k$ does not affect it either. For spin-$\tfrac12$ punctures that fails at
-fixed $k$ and large area. The level has to grow at least as fast as the square root of the
-area, by the estimate at the end of
+fixed $k$ and large area. The logarithm holds up to a bounded term exactly when the level grows
+at least as fast as the square root of the area, as shown at the end of
 \S\ref{sec:entropy-count}. \S\ref{sec:entropy-quarter} removes the tuning from the leading term by a
 route that never introduces $\beta$ at all.
 
@@ -1180,9 +1180,20 @@ the area coefficient per puncture is smaller than $\log 2$. When $k$ grows at le
 $\sqrt m$, the sum stays within a constant factor of $C_m$ and the $-3/2$ returns. The upper
 bound $N_k(m)\le C_m$ holds because $N_k(m)$ counts the Dyck paths of height at most $k$. For
 the lower bound, a number of terms of order $k/\sqrt m$ have $\theta_j$ of order $1/\sqrt m$,
-and each is of order $4^m/m$, which gives a total of order $4^m m^{-3/2}$. This estimate is not
-machine-checked. A level
-proportional to the area meets this condition. A fixed horizon category with
+and each is of order $4^m/m$, which gives a total of order $4^m m^{-3/2}$.
+
+The statements for a fixed and for a growing level are proved in Lean for the count defined by the
+$SU(2)_k$ fusion rules, which equals \eqref{eq:finite-level-count} for $k \ge 1$
+(\texttt{Horizon\lb{}Level\lb{}Growth.\lb{}spin\lb{}Half\lb{}Count\_\lb{}eq}). At fixed
+$k \ge 1$ the logarithm has coefficient zero
+(\texttt{Horizon\lb{}Fixed\lb{}Level\lb{}Count.\lb{}abs\_\lb{}log\_\lb{}level\lb{}Count\_\lb{}sub\_\lb{}le},
+\texttt{Horizon\lb{}Fixed\lb{}Level\lb{}Count.\lb{}log\_\lb{}level\lb{}Count\_\lb{}coefficients}). For levels
+$k(m) \ge 1$ one has $\log N_{k(m)}(m) = 2m\log 2 - \tfrac32\log m + O(1)$ if and only if
+$\sqrt m = O(k(m))$
+(\texttt{Horizon\lb{}Level\lb{}Growth.\lb{}log\_\lb{}spin\lb{}Half\lb{}Count\_\lb{}iff}). The equivalence is for
+a bounded remainder. If the remainder is only required to be $o(\log m)$, a level slightly below
+$\sqrt m$ can keep the coefficient. That last remark is an estimate and is not proved. A level
+proportional to the area satisfies $\sqrt m = O(k(m))$. A fixed horizon category with
 finitely many simple objects does not produce the logarithm of \eqref{eq:km-closed-form} from
 a count of distinguishable punctures that all carry one label $X$. For $n$ punctures that
 count is zero or $d_X^{\,n}$ up to a bounded factor, where $d_X$ is the Frobenius--Perron
