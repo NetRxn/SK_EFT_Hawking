@@ -45,12 +45,12 @@ and Phase 4y program (\texttt{TetradGapEquation.lean}). The module
 new axioms) realizes the \emph{Embedding-III hybrid} construction
 recommended by our deep-research scoping report: $\SterileNu$ is a
 fundamental Lean field carrying $\mathbb{Z}_{16}$ charge $+1$, and the
-heavy Majorana mass $\HeavyMaj$ is identified with a
-condensate scale of the Akama-Diakonov-Wetterich (ADW) substrate. No source
-derives this identification, and we do not claim it. We prove what it requires:
-a pairing interaction may conserve lepton number, but its vacuum must break it,
-and a mass at one percent of the cutoff needs a coupling within $0.11$ percent
-of the critical one. The
+heavy Majorana mass $\HeavyMaj$ is a free input. No source derives it from a
+condensate scale of the Akama-Diakonov-Wetterich (ADW) substrate. We prove what
+such a derivation requires: a pairing interaction may conserve lepton number,
+but its vacuum must break it, and in a mean-field model with a sharp cutoff a
+mass at one percent of the cutoff needs a coupling within $0.11$ percent of the
+critical one. The
 $\mathbb{Z}_{16}$ singlet-branch bridge to our prior
 \texttt{HiddenSectorClassification.lean} and \texttt{Z16AnomalyComputation.lean}
 infrastructure is proved directly: three fundamental
@@ -228,7 +228,8 @@ generation, therefore gives no Majorana mass, neither to
 them nor to the light neutrinos. Three right-handed neutrinos cannot be gapped
 alone in this way. Their class $3 \in \mathbb{Z}_{16}$ is odd, and a gapped phase
 that keeps the symmetry would have to carry it, but a symmetric topological field
-theory has an even class~\cite{CordovaOhmori2020}. This mechanism is
+theory has an even class~\cite{CordovaOhmori2020}. Pairing that breaks lepton
+number spontaneously is
 known for contact interactions~\cite{Abada1990,BarenboimRasero2011}. Breaking a
 $\mathbb{Z}_4$ symmetry spontaneously to give the heavy masses has also been
 proposed~\cite{KawasakiYanagida2023}.
@@ -236,11 +237,11 @@ proposed~\cite{KawasakiYanagida2023}.
 \paragraph{Mean field.} For an attractive interaction, the one-loop potential
 with cutoff $\LambdaADW$ is a function of $|\Delta|$, where $\Delta$ is the
 complex gap. Above the critical coupling $G_c$ its minima form a circle
-$|\Delta| = \HeavyMaj > 0$, and a rotation by lepton number moves each minimum
-to another one (\texttt{exists\_minimum\_circle},
+$|\Delta| = \HeavyMaj > 0$, and a rotation by lepton number that changes the phase
+of $\Delta$ moves each minimum to another one (\texttt{exists\_minimum\_circle},
 \texttt{broken\_in\_mean\_field}). If the symmetry is a global $U(1)$, a
-Goldstone boson follows. If it is gauged, the gauge boson becomes massive. If it
-is $\mathbb{Z}_4$, there are domain walls instead.
+Goldstone boson follows~\cite{BarenboimRasero2011}. If it is gauged, the gauge boson becomes massive. If it
+is $\mathbb{Z}_4$, there are domain walls instead~\cite{KawasakiYanagida2023}.
 
 \paragraph{Size of the mass.} The gap equation gives
 \begin{equation}
@@ -248,24 +249,25 @@ is $\mathbb{Z}_4$, there are domain walls instead.
   x = \left(\frac{\HeavyMaj}{\LambdaADW}\right)^2 .
 \end{equation}
 Every positive mass solves it for exactly one coupling
-(\texttt{gap\_iff\_coupling}). Any three heavy masses can therefore be
+(\texttt{gap\_iff\_coupling}). If the generations decouple, any three heavy masses can therefore be
 obtained from three couplings (\texttt{exists\_pairing\_couplings}), and the gap
 equation predicts a mass only if the coupling is known. It also shows how close to critical the coupling must
 be. A mass at or below one percent of the cutoff, such as
 $\HeavyMaj = 10^{14}$~GeV for $\LambdaADW = 10^{16}$~GeV, needs $G$ within
 $0.11$ percent of $G_c$ (\texttt{coupling\_lt\_of\_mass\_le}). This
 four-dimensional cutoff model has no exponential suppression of the type
-$e^{-1/(2(G/G_c-1))}$, a form familiar from pairing at a Fermi surface. That
+$e^{-1/(2(G/G_c-1))}$. That
 expression is smaller than the solution at every coupling above
 $G_c$ (\texttt{exponential\_lt\_gap}).
 
 \paragraph{What is open.} The sign and the size of the pairing coupling have not
 been computed for the ADW action, so we do not claim that the substrate produces
-a Majorana mass. The theorems are in \texttt{LeptonNumberPairing.lean}. They
+a Majorana mass. The theorems are in \texttt{LeptonNumberPairing.lean}, except
+\texttt{exists\_pairing\_couplings}, which is in \texttt{MajoranaRung.lean}. They
 treat the mean-field potential, not its derivation from a four-fermion action.
 
 Other parts of the program that are not derived are stated as named
-hypotheses~\cite{TooBySmithHepLean}: the
+hypotheses: the
 \texttt{H\_ScalarChannelIsTetradBifurcationOutput} hypothesis in
 \texttt{ScalarRungInterpretation.lean} and the
 \texttt{H\_VestigialRelicCarriesZ16Charge} hypothesis in
