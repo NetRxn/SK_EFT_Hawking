@@ -1,0 +1,2786 @@
+diff --git a/docs/dark_sector/W4_FangGu_Torsion_DM_Assessment.md b/docs/dark_sector/W4_FangGu_Torsion_DM_Assessment.md
+index c98e6897a..797b55625 100644
+--- a/docs/dark_sector/W4_FangGu_Torsion_DM_Assessment.md
++++ b/docs/dark_sector/W4_FangGu_Torsion_DM_Assessment.md
+@@ -289,10 +289,11 @@ This is consistent and mutually reinforcing, not a new constraint.
+ 
+ ---
+ 
+-## 5. Cross-Connection: "Fang-Gu × ADW vestigial — two independent torsion channels"
++## 5. Cross-Connection: Fang-Gu × ADW vestigial, two sources of torsion
+ 
+-**Roadmap W8 table entry** (Phase5x_Roadmap.md line 616): *"Two independent torsion channels coexist
+-in tetrad phase — both fermion-sourced (Boos-Hehl) and loop-sourced (FG), strength: High (structural)."*
++Both sources are totally antisymmetric in the case that Fang and Gu propose. They then lie in the same
++irreducible part of the torsion (`DarkSectorSynthesis.torsion_totallyAntisymmetric_of_sources`), and the
++separation described below concerns the couplings, not the torsion tensor.
+ 
+ **Concretely, what this means:**
+ 
+diff --git a/docs/dark_sector/W8_Synthesis_and_CrossConnections.md b/docs/dark_sector/W8_Synthesis_and_CrossConnections.md
+index 066242b65..ef8442f19 100644
+--- a/docs/dark_sector/W8_Synthesis_and_CrossConnections.md
++++ b/docs/dark_sector/W8_Synthesis_and_CrossConnections.md
+@@ -128,32 +128,22 @@ observationally degenerate. Paper 17 §4 discusses the distinguishing
+ signatures in outer-halo profile shape and in the HSF-driven diversity
+ prediction (fracton-specific).
+ 
+-### 3.5 Two-torsion-channel independence (CC7)
++### 3.5 Torsion from fermions and from tetrad loops (CC7)
+ 
+-Torsion `T^μ_{νρ}` decomposes into three Lorentz-irreducible components:
+-totally antisymmetric (`S^μ = ε^{μνρσ} T_{νρσ}/6`), trace
+-(`V^μ = T^{νμ}_ν`), and pure tensor (the residual traceless-not-
+-antisymmetric part).
++A torsion tensor decomposes into a trace part, a totally antisymmetric part and a tensor part. The
++axial current of Dirac fermions sources only the totally antisymmetric part. The loop current that
++Fang and Gu propose is totally antisymmetric too. The irreducible parts of the torsion therefore do
++not separate the two sources.
+ 
+-- Dirac axial current (Boos-Hehl Einstein-Cartan) → antisymmetric
+-- FG loop θ-term → trace
+-- NoSource placeholder → pure tensor
++Theorems (`DarkSectorSynthesis.lean`), for the algebraic Einstein–Cartan field equation:
+ 
+-Theorems:
+-
+-- **CC7** `torsion_channels_distinct_sources_distinct` — distinct
+-  `TorsionSource` values map to distinct `TorsionChannel` values under
+-  `channel_of_source`.
+-- **CC7'** `boos_hehl_orthogonal_to_fg_loop` — specialization.
+-- **`fg_loop_distinct_from_no_source`** — specialization.
++- `torsion_totallyAntisymmetric_of_sources`: two totally antisymmetric sources give totally
++  antisymmetric torsion.
++- `trace_of_torsion_from_loops`: the trace vector of the torsion comes from the loop source alone, so a
++  loop current with a trace part would be separable.
++- `traceVector_vectorSource`: sources with a trace part exist.
+ 
+-The identification step (Dirac axial ↦ antisymmetric; FG loop-θ ↦
+-trace) is encoded in the definition `channel_of_source`. This is not
+-a tracked hypothesis but a modelling choice: a Phase 6 memo deriving
+-the channel assignments from first principles (Dirac-Lagrangian
+-variation + FG loop-θ variation) would promote these assignments from
+-definitional to derived. The memo is registered in the Phase 6 deferred
+-list as `FangGuTraceAnomaly.lean` adjacent work.
++Input that is not derived: the total antisymmetry of the loop current (arXiv:2106.10242).
+ 
+ ### 3.6 ℤ₁₆ × vestigial protection (CC6, hypothesis-parked)
+ 
+@@ -242,7 +232,7 @@ Lean theorem backing; the seventh is memo-only pending W5.
+ | `Z16_x_fracton` | W2 × W7 | Medium | `hidden_sector_fracton_compatible` |
+ | `Z16_x_vestigial` | W2 × W6 | Medium-High | `z16_vestigial_stability_under_hypothesis` (conditional) |
+ | `ADW_CC_x_SFDM` | W3 × W5 | Conceptual | memo-only (W5 pending) |
+-| `FG_x_ADW_vestigial` | W4 × W6 | High | `torsion_channels_distinct_sources_distinct` |
++| `FG_x_ADW_vestigial` | W4 × W6 | High | `torsion_totallyAntisymmetric_of_sources` |
+ | `SFDM_x_fracton` | W5 × W7 | Medium | `cored_profile_mechanisms_distinct` |
+ | `EoS_distinctness` | W3 × W4 × W7 | High | `fg_torsion_vs_fracton_dust_eos_distinct` (+CC4, +CC4') |
+ | `collective_invisibility` | All | Thematic | `emergent_gravity_dm_invisible_collective` |
+@@ -280,7 +270,7 @@ table:
+ | Every emergent-gravity DM candidate is SM-gauge singlet | DERIVED | CC1, W7 YM incompatibility + W2 singlet cancellation |
+ | Every emergent-gravity DM candidate is invisible to direct detection | DERIVED (within the stated σ log10 bounds) | CC2 |
+ | The three Phase 5x stress-energy sectors have distinct EoS | DERIVED | CC3, CC4, CC4' |
+-| Two-torsion-channel independence | DERIVED (mod channel identification) | CC7 / CC7' |
++| Fermion and Fang–Gu loop torsion lie in the same irreducible part | DERIVED (given a totally antisymmetric loop current) | CC7 / CC7' |
+ | SFDM and fracton DM produce cored profiles via distinct mechanisms | DERIVED (at the mechanism-taxonomy level) | CC5 |
+ | The cluster-merger estimate comes first among the five hooks | CHOICE (`hook_priority` is set by hand) | Rank1, Rank2 |
+ | ℤ₁₆ anomaly forces vestigial relics to carry +3 mod 16 | HEURISTIC (Phase 6 conditional) | CC6 (conditional) |
+@@ -312,9 +302,6 @@ table:
+ - **W6a MC extension completes** → update `Z16_x_vestigial` — move
+   the hypothesis to a narrower, conditional statement referencing the
+   determined transition order.
+-- **Phase 6 torsion channel-assignment memo lands** → remove the
+-  "channel identification is a modelling choice" note from §3.5; cite
+-  the first-principles derivation.
+ - **Phase 6 bordism infrastructure lands** (upgrading
+   `dai_freed_spin_z4`) → discharge `H_VestigialRelicCarriesZ16Charge`
+   or convert to a narrower hypothesis.
+@@ -355,9 +342,9 @@ table:
+ **ℤ₁₆ × vestigial protection (2):**
+ `z16_vestigial_stability_under_hypothesis`, `z16_vestigial_no_vacuum_decay`
+ 
+-**Torsion-channel independence (3):**
+-`torsion_channels_distinct_sources_distinct`, `boos_hehl_orthogonal_to_fg_loop`,
+-`fg_loop_distinct_from_no_source`
++**Torsion sources:**
++`trace_of_cartan`, `cartanEquation_iff_of_traceless`, `torsion_totallyAntisymmetric_of_sources`,
++`trace_of_torsion_from_loops`, `traceVector_vectorSource`
+ 
+ **Candidate matrix (2):**
+ `phase5x_candidates_viability_matrix`, `phase5x_viable_candidate_count`
+@@ -373,7 +360,7 @@ table:
+ `dark_sector_synthesis_summary`
+ 
+ Also shipped: `EmergentGravityDMKind`, `CoredProfileMechanism`,
+-`TorsionChannel`, `TorsionSource`, `EmpiricalHook` inductives;
++`EmpiricalHook` inductives;
+ `Z16SingletCandidate`, `VestigialRelic`, `DarkSectorCandidate` structures;
+-`direct_detection_sigma_log10_cap`, `channel_of_source`, `hook_priority`,
++`direct_detection_sigma_log10_cap`, `hook_priority`,
+ and five canonical `DarkSectorCandidate` witnesses.
+diff --git a/docs/roadmaps/Phase5x_Roadmap.md b/docs/roadmaps/Phase5x_Roadmap.md
+index 35bbcf4a7..ee6d38323 100644
+--- a/docs/roadmaps/Phase5x_Roadmap.md
++++ b/docs/roadmaps/Phase5x_Roadmap.md
+@@ -52,7 +52,7 @@ Without right-handed neutrinos the Standard Model needs a hidden sector of ℤ
+ - **Source (W1b):** `Lit-Search/Phase-5x/5x-Klinkhamer-Volovik Oscillating Vacuum vs. DESI DR2  Quantitative w₀-wₐ Assessment.md`
+ 
+ ### Finding 3: Fang-Gu Torsion DM Has σ ~ 10⁻⁹⁰ cm² (Completely Invisible)
+-FG e-loops source torsion but not Ricci curvature (traceless T^μν → R=0). Cross-section with nucleons is purely gravitational (~10⁻⁹⁰ cm²). Mass is **parametrically undetermined** without microscopic loop condensation model — this is a BLOCKER for quantitative predictions. Two independent torsion channels coexist in ADW+FG: fermion-sourced (Boos-Hehl) and loop-sourced (Fang-Gu). ADW structural compatibility is excellent.
++FG e-loops source torsion but not Ricci curvature (traceless T^μν → R=0). Cross-section with nucleons is purely gravitational (~10⁻⁹⁰ cm²). Mass is **parametrically undetermined** without microscopic loop condensation model — this is a BLOCKER for quantitative predictions. Torsion has two sources in ADW+FG, fermions (Boos-Hehl) and loops (Fang-Gu). Both are totally antisymmetric, so the irreducible parts of the torsion do not separate them. ADW structural compatibility is excellent.
+ - **Source:** `Lit-Search/Phase-5x/Fang-Gu Torsion Dark Matter  Phenomenology from Topological Gravity.md`
+ 
+ ### Finding 4: SFDM Hawking Temperature Is Completely Unobservable → Redirect to MOND Corrections
+@@ -379,7 +379,7 @@ Lean Formalization Targets:
+ 
+ - **e-loops source torsion, not Ricci curvature**: traceless T^μν → R = 0. The Einstein tensor is G_μν = R_μν (no R/2 correction). Gravitational lensing proceeds normally; modification only in Weyl tensor sector.
+ - **σ ~ 10⁻⁹⁰ cm²**: purely gravitational coupling. Completely invisible to LZ, XENONnT, CTA, IceCube, Fermi-LAT. No SM gauge vertex.
+-- **Two independent torsion channels in ADW+FG**: (1) Fermion-sourced torsion (Boos-Hehl 4-fermion contact, standard EC); (2) Loop-sourced torsion (T^a = l_p σ^a, FG-specific). These coexist independently in the tetrad phase.
++- **Two sources of torsion in ADW+FG, in the same irreducible part**: (1) Fermion-sourced torsion (Boos-Hehl 4-fermion contact, standard EC); (2) Loop-sourced torsion (T^a = l_p σ^a, FG-specific). These coexist independently in the tetrad phase.
+ - **Mass parametrically undetermined**: m_DM ~ (θ/2π) · L/l_p². Without microscopic loop condensation model, no mass prediction possible. This is the fundamental limitation.
+ - **YM incompatibility (from existing FractonNonAbelian results)** does NOT directly apply to FG e-loops (which are not fractons), but the structural argument that topological objects cannot carry non-abelian gauge charges transfers.
+ - **Vestigial phase mapping**: FG e-loops exist as topological objects of pre-condensation TQFT; become torsion-sourcing in tetrad phase. The phase hierarchy (disorder → vestigial → tetrad) maps directly.
+@@ -620,7 +620,7 @@ cluster to be suppressed, so the front itself is an assumption. No detection dat
+ | **ℤ₁₆ × vestigial relics**: hidden sector fermions with Z₁₆ charges → vestigial relics carry discrete topological charge → relic decay forbidden by charge conservation | W2 + W6 | Vestigial §5.2 | Medium-High |
+ | **ℤ₁₆ × fracton DM**: YM incompatibility (FractonNonAbelian) means fractons cannot carry non-abelian hidden sector charges; T-0 (TQFT) hidden sector is compatible with fracton extended objects | W2 + W7 | ℤ₁₆ §2.1 + Fracton §5.3 | Medium |
+ | **ADW CC × SFDM**: candidate vacuum response + SFDM condensate; a common fermionic substrate is a conceptual link, with nonzero DE magnitude uncomputed | W3 + W5 | ADW §1.2, SFDM §Block 5 | Conceptual (not quantitative) |
+-| **Fang-Gu × ADW vestigial**: Two independent torsion channels coexist in tetrad phase — both fermion-sourced (Boos-Hehl) and loop-sourced (FG) | W4 + W6 | Fang-Gu §5.3 | High (structural) |
++| **Fang-Gu × ADW vestigial**: torsion has two sources in the tetrad phase, fermions (Boos-Hehl) and loops (FG), both totally antisymmetric | W4 + W6 | Fang-Gu §5.3 | High (structural) |
+ | **SFDM × fracton**: Both produce cored profiles via different mechanisms — SFDM from soliton, fracton from z=4 subdiffusion. Observationally distinguishable by outer halo profile and diversity predictions | W5 + W7 | SFDM §Block 4, Fracton §4 | Medium |
+ | **5:1 DM:baryon ratio**: Calculable from ADW gap equation + KZ density formula IF vestigial relic mass, transition temperature, and baryon asymmetry are all known | W3 + W6 + W2 | Vestigial §5.2 | High (if parameters known) |
+ | **All invisible to direct detection**: Wang T-0 (no local operators), FG e-loops (σ~10⁻⁹⁰), fracton DM (σ_eff=0) — consistent picture: emergent gravity DM is fundamentally undetectable by nuclear recoil | All | Multiple | Thematic |
+diff --git a/docs/roadmaps/Phase6_Deferred_Targets.md b/docs/roadmaps/Phase6_Deferred_Targets.md
+index b67bc0fa3..9eeef3a6d 100644
+--- a/docs/roadmaps/Phase6_Deferred_Targets.md
++++ b/docs/roadmaps/Phase6_Deferred_Targets.md
+@@ -319,23 +319,16 @@ parked there have explicit discharge paths registered below.
+ - **Trigger:** W6a completion OR user-requested Phase 6 tour.
+ - **Session sizing:** 1 session for Target 1 alone; the full discharge is Phase 6 open.
+ 
+-#### Torsion-channel identification — modelling choice upgrade
+-
+-- **Parking site:** `DarkSectorSynthesis.lean` §7 definition `channel_of_source`.
+-- **Content:** the assignments `DiracAxial ↦ Antisymmetric`, `FGLoopTheta ↦ Trace`,
+-  `NoSource ↦ PureTensor` are encoded as a definition, not derived from variational
+-  Lagrangians.
+-- **Discharge:** a Phase 6 memo (likely paired with the above `FangGuTraceAnomaly.lean`
+-  or its own `TorsionIrrepDerivation.lean`) that derives the channel assignments from:
+-  - Dirac-Lagrangian variation → Kibble-Sciama-Hehl totally antisymmetric torsion (standard)
+-  - FG loop-θ-term variation → trace vector torsion (FG 2021 Eq. (3.6))
+-- **Mathlib needs:** none new — linear algebra + Clifford algebra (already in project
+-  as `PauliMatrices`, `BdGHamiltonian`, etc.).
+-- **Trigger:** Phase 6 FG memo trigger (same as `FangGuTraceAnomaly.lean`).
+-- **Session sizing:** 0.5-1 session (pure algebraic decomposition + bridge to Lagrangian
+-  variational calculus).
+-
+----
++#### Torsion of the Fang–Gu loops — derivation of the loop current's symmetry
++
++- **Parking site:** `DarkSectorSynthesis.lean` §7, theorem `torsion_totallyAntisymmetric_of_sources`.
++- **Content:** the theorem takes the total antisymmetry of the loop current as a hypothesis. Fang and
++  Gu state it for the case they propose (arXiv:2106.10242).
++- **Discharge:** derive the symmetry of the loop current from their action. If the current has a trace
++  or tensor part, `trace_of_torsion_from_loops` gives the part of the torsion that fermions cannot
++  produce.
++- **Mathlib needs:** none new for the algebra.
++- **Trigger:** same as `FangGuTraceAnomaly.lean`.
+ 
+ ## 33 Remaining Sorry Gaps (entire project) — ⚠️ STALE (as of 2026-04-06)
+ 
+diff --git a/lean/SKEFTHawking/BBN.lean b/lean/SKEFTHawking/BBN.lean
+index a2f3ee107..6025b8f57 100644
+--- a/lean/SKEFTHawking/BBN.lean
++++ b/lean/SKEFTHawking/BBN.lean
+@@ -49,11 +49,11 @@ discharge in Phase 6.
+ 
+ ## Observational data sources (numerical constants)
+ 
+-- `Ω_B h² = 0.02242 ± 0.00014` (Planck 2020 results VI, A&A 641, A6)
++- `Ω_B h² = 0.02242 ± 0.00014` (Planck 2018 results VI, A&A 641, A6 (2020))
+ - `Y_p = 0.245 ± 0.003` (PDG 2022 review, primordial He-4 mass fraction)
+-- `D/H = (2.547 ± 0.025) × 10⁻⁵` (Cooke et al. ApJ 855, 102 (2018))
++- `D/H = (2.547 ± 0.025) × 10⁻⁵` (PDG 2022 review, weighted mean of the measurements)
+ - `Li-7/H = (1.6 ± 0.3) × 10⁻¹⁰` (Sbordone et al. A&A 522, A26 (2010))
+-- `N_eff = 2.99 ± 0.17` (Planck 2020, 1σ)
++- `N_eff = 2.99 ± 0.17` (Planck 2018 results VI, 1σ)
+ 
+ ## Preemptive-strengthening discipline applied
+ 
+@@ -75,10 +75,11 @@ the 5-question check:
+ 
+ ## References
+ 
+-- Planck Collaboration, "Planck 2020 results VI: cosmological parameters",
++- Planck Collaboration, "Planck 2018 results VI: cosmological parameters",
+   A&A 641, A6 (2020).
+ - ParticleDataGroup, "Big Bang Nucleosynthesis Review" (2022).
+-- Cooke, Pettini, Steidel, ApJ 855, 102 (2018).
++- Cooke, Pettini, Steidel, ApJ 855, 102 (2018): `D/H = (2.527 ± 0.030) × 10⁻⁵`, one of the
++  measurements in the PDG mean.
+ - Sbordone et al., A&A 522, A26 (2010).
+ - Phase 5x W7 / W8 / DarkSectorSynthesis (project anchors)
+ - VestigialGravity.lean (Phase 4 W2) — vestigial-relic placeholder
+@@ -89,10 +90,10 @@ namespace SKEFTHawking.BBN
+ 
+ /-! ## §1 — Observational data: numerical constants + 2σ bound theorems -/
+ 
+-/-- Planck 2020 best-fit baryon density `Ω_B h² = 0.02242` (central value). -/
++/-- Planck 2018 best-fit baryon density `Ω_B h² = 0.02242` (central value). -/
+ noncomputable def Ω_B_h2_central : ℝ := 0.02242
+ 
+-/-- Planck 2020 1σ uncertainty on `Ω_B h²` = 0.00014. -/
++/-- Planck 2018 1σ uncertainty on `Ω_B h²` = 0.00014. -/
+ noncomputable def Ω_B_h2_sigma : ℝ := 0.00014
+ 
+ /-- PDG 2022 primordial Helium-4 mass fraction `Y_p = 0.245`. -/
+@@ -101,10 +102,10 @@ noncomputable def Y_p_central : ℝ := 0.245
+ /-- PDG 2022 1σ uncertainty on `Y_p` = 0.003. -/
+ noncomputable def Y_p_sigma : ℝ := 0.003
+ 
+-/-- Cooke et al. 2018 deuterium-to-hydrogen ratio `D/H = 2.547e-5`. -/
++/-- PDG 2022 deuterium-to-hydrogen ratio `D/H = 2.547e-5`. -/
+ noncomputable def D_over_H_central : ℝ := 2.547e-5
+ 
+-/-- Cooke et al. 2018 1σ uncertainty on `D/H` = 0.025e-5. -/
++/-- PDG 2022 1σ uncertainty on `D/H` = 0.025e-5. -/
+ noncomputable def D_over_H_sigma : ℝ := 0.025e-5
+ 
+ /-- Sbordone et al. 2010 lithium-7-to-hydrogen ratio `Li-7/H = 1.6e-10`. -/
+@@ -113,10 +114,10 @@ noncomputable def Li7_over_H_central : ℝ := 1.6e-10
+ /-- Sbordone et al. 2010 1σ uncertainty on `Li-7/H` = 0.3e-10. -/
+ noncomputable def Li7_over_H_sigma : ℝ := 0.3e-10
+ 
+-/-- Planck 2020 effective relativistic species count `N_eff = 2.99`. -/
++/-- Planck 2018 effective relativistic species count `N_eff = 2.99`. -/
+ noncomputable def N_eff_central : ℝ := 2.99
+ 
+-/-- Planck 2020 1σ uncertainty on `N_eff` = 0.17. -/
++/-- Planck 2018 1σ uncertainty on `N_eff` = 0.17. -/
+ noncomputable def N_eff_sigma : ℝ := 0.17
+ 
+ /-- Planck 2σ slack on `ΔN_eff` = 0.34 (= 2 × 0.17). The threshold any
+@@ -124,7 +125,7 @@ DM candidate's contribution to `N_eff` must respect. -/
+ noncomputable def N_eff_2sigma_slack : ℝ := 0.34
+ 
+ /--
+-**Planck `Ω_B h²` is positive (Planck 2020 VI).**
++**Planck `Ω_B h²` is positive (Planck 2018 VI).**
+ 
+ The central value `0.02242` is positive, sitting comfortably within
+ the published 1σ band `[0.02228, 0.02256]`. Encodes the basic
+@@ -182,7 +183,7 @@ dilute-baryonic).**
+ 
+ `D/H` is a dimensionless ratio of two stable nuclide abundances; it
+ is necessarily positive (both species exist) and dilute (deuterium
+-is far rarer than hydrogen, so `D/H` ≪ 1). The Cooke et al. 2018
++is far rarer than hydrogen, so `D/H` ≪ 1). The PDG 2022
+ central value `2.547e-5` satisfies both bounds with margin.
+ 
+ Replaces the original `d_over_h_within_cooke_2sigma` which was P5
+diff --git a/lean/SKEFTHawking/CoidealEmbedding.lean b/lean/SKEFTHawking/CoidealEmbedding.lean
+index 50fc22814..5744e83d9 100644
+--- a/lean/SKEFTHawking/CoidealEmbedding.lean
++++ b/lean/SKEFTHawking/CoidealEmbedding.lean
+@@ -8,9 +8,9 @@ import Mathlib
+ 
+ ## Overview
+ 
+-The q-Onsager algebra O_q embeds into U_q(ŝl₂) as a right coideal subalgebra.
++The q-Onsager algebra O_q embeds into U_q(ŝl₂) as a left coideal subalgebra.
+ The generators B_i = F_i + E_i K_i⁻¹ satisfy the coideal property:
+-  Δ(B_i) = B_i ⊗ K_i⁻¹ + 1 ⊗ F_i + K_i⁻¹ ⊗ E_i K_i⁻¹
++  Δ(B_i) = B_i ⊗ 1 + K_i⁻¹ ⊗ B_i
+ 
+ which shows that Δ(O_q) ⊆ U_q(ŝl₂) ⊗ O_q (the coproduct image
+ lands in the full algebra tensored with the subalgebra).
+@@ -81,7 +81,7 @@ private theorem affComul_K1inv :
+ /-! ## 1. Coideal property for B₀ -/
+ 
+ /-
+-**Coideal property for B₀:** Δ(B₀) = B₀ ⊗ K₀⁻¹ + 1 ⊗ F₀ + K₀⁻¹ ⊗ E₀K₀⁻¹.
++**Coideal property for B₀:** Δ(B₀) = B₀ ⊗ 1 + K₀⁻¹ ⊗ B₀.
+ 
+ B₀ = F₀ + E₀K₀⁻¹. Applying Δ:
+   Δ(F₀) = F₀ ⊗ 1 + K₀⁻¹ ⊗ F₀
+@@ -93,8 +93,8 @@ B₀ = F₀ + E₀K₀⁻¹. Applying Δ:
+ So Δ(B₀) = (F₀ + E₀K₀⁻¹) ⊗ 1 + K₀⁻¹ ⊗ (F₀ + E₀K₀⁻¹)
+           = B₀ ⊗ 1 + K₀⁻¹ ⊗ B₀
+ 
+-Wait — this is the SIMPLER form: Δ(B₀) = B₀ ⊗ 1 + K₀⁻¹ ⊗ B₀.
+-This directly shows O_q is a right coideal: Δ(B) ∈ U_q ⊗ O_q.
++So O_q is a left coideal: Δ(B) ∈ U_q ⊗ O_q. The opposite coproduct gives a right coideal, which is
++the other convention in the literature.
+ -/
+ theorem coideal_B0 :
+     affComul k (oqB0 k) =
+@@ -181,8 +181,8 @@ theorem dolan_grady_from_chevalley :
+ 
+ CoidealEmbedding: completes the Onsager → O_q → U_q(ŝl₂) chain.
+   - B₀ = F₀ + E₀K₀⁻¹, B₁ = F₁ + E₁K₁⁻¹ (defined in Uqsl2Affine.lean)
+-  - Coideal property: Δ(B_i) = B_i ⊗ 1 + K_i⁻¹ ⊗ B_i (sorry, Aristotle)
+-  - Counit: ε(B_i) = 0 (sorry, Aristotle)
++  - Coideal property: Δ(B_i) = B_i ⊗ 1 + K_i⁻¹ ⊗ B_i (`coideal_B0`, `coideal_B1`)
++  - Counit: ε(B_i) = 0 (`counit_B0`, `counit_B1`)
+   - Chain: OnsagerAlgebra (24 thms) → Uqsl2Affine (9 thms) → CoidealEmbedding
+   - Zero axioms.
+ -/
+diff --git a/lean/SKEFTHawking/DarkSectorSynthesis.lean b/lean/SKEFTHawking/DarkSectorSynthesis.lean
+index a26dc414c..6d07b6bc8 100644
+--- a/lean/SKEFTHawking/DarkSectorSynthesis.lean
++++ b/lean/SKEFTHawking/DarkSectorSynthesis.lean
+@@ -37,12 +37,11 @@ single Paper 17 narrative:
+    distinguishable at the EoS level and at the outer-halo profile
+    level; the synthesis gives a decidable taxonomy.
+ 
+-5. **Two-torsion-channel independence.** FG e-loop torsion and
+-   Boos-Hehl / Einstein-Cartan fermion-axial torsion land in distinct
+-   Lorentz-irreducible components of the torsion tensor (antisymmetric
+-   vs trace), hence are linearly independent. This is a full proof, not
+-   a hypothesis — the channel identification is built into the
+-   `channel_of_source` definition.
++5. **Torsion from fermions and from tetrad loops.** The fermion axial
++   current sources totally antisymmetric torsion. If the loop current is
++   totally antisymmetric as well, which is the case Fang and Gu propose,
++   the irreducible parts of the torsion do not separate the two sources.
++   Only a loop current with a trace or tensor part could be told apart.
+ 
+ 6. **ℤ₁₆ × vestigial relic protection (hypothesis-parked).** If a
+    vestigial relic carries the +3 mod 16 ℤ₁₆ charge that the SM anomaly
+@@ -87,12 +86,10 @@ single Paper 17 narrative:
+ - **CC6 `z16_vestigial_stability_under_hypothesis`**: under the tracked
+   hypothesis `H_VestigialRelicCarriesZ16Charge`, a vestigial relic is
+   stable to ℤ₁₆-anomaly-preserving decay.
+-- **CC7 `torsion_channels_distinct_sources_distinct`**: distinct
+-  `TorsionSource` values map to distinct `TorsionChannel` values under
+-  `channel_of_source`.
+-- **CC7' `boos_hehl_orthogonal_to_fg_loop`**: specialization — the
+-  Dirac-axial (Boos-Hehl) source and the FG loop-θ source occupy
+-  orthogonal torsion irreps.
++- **CC7 `torsion_totallyAntisymmetric_of_sources`**: two totally
++  antisymmetric sources give totally antisymmetric torsion.
++- **CC7' `trace_of_torsion_from_loops`**: the trace vector of the torsion
++  comes from the loop source alone.
+ - **Synth1 `DarkSectorCandidate` + `candidate_passes_basic_viability`**:
+   a synthesis structure carrying kind + viability flags, with a
+   decidable predicate.
+@@ -377,74 +374,109 @@ theorem z16_vestigial_no_vacuum_decay
+   rw [z16_vestigial_stability_under_hypothesis hCharge hDecay]
+   decide
+ 
+-/-! ## 7. Two-torsion-channel independence (CC7) -/
+-
+-/-- The three Lorentz-irreducible components of a torsion tensor
+-`T^μ_{νρ}` (antisymmetric in the lower indices, 24 components total).
+-The irreducible decomposition is antisym ⊕ trace ⊕ pure-tensor:
+-
+-- **Antisymmetric (4 components):** `S^μ = ε^{μνρσ} T_{νρσ} / 6`
+-- **Trace (4 components):**        `V^μ = T^{νμ}_ν`
+-- **Pure tensor (16 components):** `Q^{μνρ}` — traceless, not
+-  totally antisymmetric
+--/
+-inductive TorsionChannel where
+-  | Antisymmetric
+-  | Trace
+-  | PureTensor
+-  deriving DecidableEq, Inhabited
+-
+-/-- The physics origins of a torsion contribution considered in this
+-project. -/
+-inductive TorsionSource where
+-  /-- Dirac axial current. Standard Einstein-Cartan (Boos-Hehl 2019)
+-  four-fermion contact interaction via torsion integrated out. -/
+-  | DiracAxial
+-  /-- FG (Fang-Gu) uncondensed e-loops contributing a
+-  Barbero-Immirzi-like θ-term, sourcing trace torsion. -/
+-  | FGLoopTheta
+-  /-- No torsion source (zero section). -/
+-  | NoSource
+-  deriving DecidableEq, Inhabited
+-
+-/-- Channel identification of each source. The Dirac axial current
+-decomposes onto the totally antisymmetric torsion component (standard
+-Kibble-Sciama-Hehl result); the FG loop-θ term couples to the trace
+-vector component (FG 2021 Eq. (3.6)). The NoSource case lands in pure-
+-tensor as a bookkeeping convention (genuinely inactive).
+-
+-This definition encodes the physics identification step — the fact
+-that different Lagrangians source different irreps. Its honest
+-interpretation in Paper 17: "we identify the FG source with the
+-trace channel per the Fang-Gu construction; if a later extension of
+-FG to coupled-fermion-plus-loop condensation changes this, the
+-definition and downstream theorems update accordingly." -/
+-def channel_of_source : TorsionSource → TorsionChannel
+-  | .DiracAxial  => .Antisymmetric
+-  | .FGLoopTheta => .Trace
+-  | .NoSource    => .PureTensor
+-
+-/-- **CC7 (full discharge).** Distinct torsion sources land in
+-distinct Lorentz-irreducible torsion channels. The antisym ⊕ trace ⊕
+-pure-tensor decomposition is an orthogonal direct sum, so distinct
+-components intersect trivially and the corresponding sources are
+-linearly independent in the torsion tensor space. -/
+-theorem torsion_channels_distinct_sources_distinct
+-    {s₁ s₂ : TorsionSource} (h : s₁ ≠ s₂) :
+-    channel_of_source s₁ ≠ channel_of_source s₂ := by
+-  cases s₁ <;> cases s₂ <;> simp_all [channel_of_source]
+-
+-/-- **CC7'.** Specialization — the Boos-Hehl (Dirac axial) torsion
+-source and the FG loop-θ source occupy distinct torsion irreps. -/
+-theorem boos_hehl_orthogonal_to_fg_loop :
+-    channel_of_source .DiracAxial ≠ channel_of_source .FGLoopTheta := by
+-  decide
+-
+-/-- Specialization — the FG loop source and the no-source section
+-are in different irreps. -/
+-theorem fg_loop_distinct_from_no_source :
+-    channel_of_source .FGLoopTheta ≠ channel_of_source .NoSource := by
+-  decide
++/-! ## 7. Torsion from fermions and from tetrad loops (CC7)
++
++A torsion tensor `T_{abc}`, antisymmetric in the last two indices, is the sum of a trace part, a
++totally antisymmetric part and a tensor part. The axial current of Dirac fermions sources only the
++totally antisymmetric part. The section proves what this means for a second source, such as the loops
++of Fang and Gu (arXiv:2106.10242). -/
++
++/-- The sign of the Minkowski metric for the index `a`, in signature `(−, +, +, +)`. -/
++def minkSign (a : Fin 4) : ℝ := if a = 0 then -1 else 1
++
++/-- The Minkowski metric. -/
++def mink (a b : Fin 4) : ℝ := if a = b then minkSign a else 0
++
++/-- The trace vector `T^a_{ac}` of a tensor with lower indices. -/
++def traceVector (T : Fin 4 → Fin 4 → Fin 4 → ℝ) (c : Fin 4) : ℝ := ∑ a, minkSign a * T a a c
++
++/-- The tensor changes sign under the exchange of any two indices. -/
++def IsTotallyAntisymmetric (T : Fin 4 → Fin 4 → Fin 4 → ℝ) : Prop :=
++  (∀ a b c, T a b c = -T a c b) ∧ ∀ a b c, T a b c = -T b a c
++
++/-- The algebraic field equation of Einstein–Cartan theory for the torsion `T` with the source `S`
++and the coupling `κ`: `T_{abc} + η_{ab} T_c − η_{ac} T_b = κ S_{abc}`, where `T_c` is the trace
++vector. -/
++def CartanEquation (κ : ℝ) (T S : Fin 4 → Fin 4 → Fin 4 → ℝ) : Prop :=
++  ∀ a b c, T a b c + mink a b * traceVector T c - mink a c * traceVector T b = κ * S a b c
++
++/-- A totally antisymmetric tensor has no trace part. -/
++theorem IsTotallyAntisymmetric.traceVector_eq_zero {T : Fin 4 → Fin 4 → Fin 4 → ℝ}
++    (h : IsTotallyAntisymmetric T) (c : Fin 4) : traceVector T c = 0 := by
++  refine Finset.sum_eq_zero fun a _ => ?_
++  have := h.2 a a c
++  rw [show T a a c = 0 by linarith, mul_zero]
++
++/-- The sum of two totally antisymmetric tensors is totally antisymmetric. -/
++theorem IsTotallyAntisymmetric.add {S₁ S₂ : Fin 4 → Fin 4 → Fin 4 → ℝ}
++    (h₁ : IsTotallyAntisymmetric S₁) (h₂ : IsTotallyAntisymmetric S₂) :
++    IsTotallyAntisymmetric fun a b c => S₁ a b c + S₂ a b c :=
++  ⟨fun a b c => by dsimp only; rw [h₁.1 a b c, h₂.1 a b c]; ring,
++    fun a b c => by dsimp only; rw [h₁.2 a b c, h₂.2 a b c]; ring⟩
++
++/-- The trace vector of the torsion is fixed by the trace vector of the source. -/
++theorem trace_of_cartan {κ : ℝ} {T S : Fin 4 → Fin 4 → Fin 4 → ℝ} (h : CartanEquation κ T S)
++    (c : Fin 4) : 4 * traceVector T c = κ * traceVector S c := by
++  have h0 := h 0 0 c
++  have h1 := h 1 1 c
++  have h2 := h 2 2 c
++  have h3 := h 3 3 c
++  have eT : traceVector T c = -T 0 0 c + T 1 1 c + T 2 2 c + T 3 3 c := by
++    simp [traceVector, minkSign, Fin.sum_univ_four]
++  have eS : traceVector S c = -S 0 0 c + S 1 1 c + S 2 2 c + S 3 3 c := by
++    simp [traceVector, minkSign, Fin.sum_univ_four]
++  rw [eS]
++  fin_cases c <;> simp [mink, minkSign] at h0 h1 h2 h3 eT ⊢ <;> linarith
++
++/-- For a source without a trace part, the torsion is the source times the coupling. -/
++theorem cartanEquation_iff_of_traceless {κ : ℝ} {T S : Fin 4 → Fin 4 → Fin 4 → ℝ}
++    (hS : ∀ c, traceVector S c = 0) :
++    CartanEquation κ T S ↔ ∀ a b c, T a b c = κ * S a b c := by
++  constructor
++  · intro h a b c
++    have hT : ∀ c, traceVector T c = 0 := fun c => by
++      have := trace_of_cartan h c
++      rw [hS c, mul_zero] at this
++      linarith
++    have := h a b c
++    rw [hT c, hT b] at this
++    linarith
++  · intro h a b c
++    have hT : ∀ c, traceVector T c = 0 := fun c => by
++      have : traceVector T c = κ * traceVector S c := by
++        simp only [traceVector, h, Finset.mul_sum]
++        exact Finset.sum_congr rfl fun a _ => by ring
++      rw [this, hS c, mul_zero]
++    rw [hT c, hT b, h a b c]
++    ring
++
++/-- **CC7.** In the equation of Fang and Gu the torsion is the loop current times a constant, which is
++the solution for a source without a trace part (`cartanEquation_iff_of_traceless`). If the fermion source and the loop source are both totally antisymmetric, the whole
++torsion is totally antisymmetric. Its irreducible parts then do not separate the two sources. For the
++loop current that Fang and Gu propose, total antisymmetry is an input from arXiv:2106.10242. -/
++theorem torsion_totallyAntisymmetric_of_sources {κ : ℝ} {T S₁ S₂ : Fin 4 → Fin 4 → Fin 4 → ℝ}
++    (h₁ : IsTotallyAntisymmetric S₁) (h₂ : IsTotallyAntisymmetric S₂)
++    (h : CartanEquation κ T fun a b c => S₁ a b c + S₂ a b c) : IsTotallyAntisymmetric T := by
++  have hS := h₁.add h₂
++  have hT := (cartanEquation_iff_of_traceless hS.traceVector_eq_zero).1 h
++  exact ⟨fun a b c => by rw [hT, hT, h₁.1 a b c, h₂.1 a b c]; ring,
++    fun a b c => by rw [hT, hT, h₁.2 a b c, h₂.2 a b c]; ring⟩
++
++/-- **CC7'.** With a totally antisymmetric fermion source, the trace vector of the torsion comes from
++the loop source alone. A loop current with a trace part would therefore be separable. -/
++theorem trace_of_torsion_from_loops {κ : ℝ} {T S₁ S₂ : Fin 4 → Fin 4 → Fin 4 → ℝ}
++    (h₁ : IsTotallyAntisymmetric S₁) (h : CartanEquation κ T fun a b c => S₁ a b c + S₂ a b c)
++    (c : Fin 4) : 4 * traceVector T c = κ * traceVector S₂ c := by
++  rw [trace_of_cartan h c]
++  have : traceVector (fun a b c => S₁ a b c + S₂ a b c) c = traceVector S₁ c + traceVector S₂ c := by
++    simp only [traceVector, mul_add, Finset.sum_add_distrib]
++  rw [this, h₁.traceVector_eq_zero, zero_add]
++
++/-- The source built from a vector `v` has the trace vector `3 v`, so sources with a trace part
++exist. -/
++theorem traceVector_vectorSource (v : Fin 4 → ℝ) (c : Fin 4) :
++    traceVector (fun a b c => mink a b * v c - mink a c * v b) c = 3 * v c := by
++  fin_cases c <;> simp [traceVector, mink, minkSign, Fin.sum_univ_four] <;> ring
+ 
+ /-! ## 8. Synthesis structure and candidate classifier -/
+ 
+@@ -457,8 +489,8 @@ structure DarkSectorCandidate where
+   deriving DecidableEq, Inhabited
+ 
+ /-- Some even index cancels the Standard Model index. Topological order alone needs this: a gapped phase
+-that preserves the symmetry, with topological order and no particles, has an even index: see
+-arXiv:1912.13069 for the obstruction and arXiv:2006.16996, Sec. 5.2, for this symmetry. That input is
++that preserves the symmetry, is described by a topological field theory and has no particles, has an
++even index: see arXiv:1912.13069 for the obstruction and arXiv:2006.16996, Sec. 5.2, for this symmetry. That input is
+ cited, not proved here. -/
+ def SomeEvenIndexCancels : Prop := ∃ r : ZMod 16, 13 + (r + r) = 0
+ 
+@@ -565,14 +597,14 @@ theorem merger_is_top_ranked (h : EmpiricalHook) (hne : h ≠ .MergerSonicBoom)
+ 
+ /-! ## 10. Module summary
+ 
+-Eighteen theorems shipped under `DarkSectorSynthesis`:
++Theorems of `DarkSectorSynthesis`:
+ 
+ EoS distinctness (3): CC3, CC4, CC4'
+ Hidden-sector × fracton (3): CC1 + 2 S-candidate cancellation witnesses
+ Collective invisibility (1): CC2
+ Cored-profile taxonomy (3): CC5, both_cored, nfw_not_cored
+ ℤ₁₆ × vestigial (2): CC6, no_vacuum_decay
+-Torsion independence (3): CC7 (general), CC7' (BH⊥FG), CC7'' (FG⊥None)
++Torsion sources: CC7, CC7', trace_of_cartan, cartanEquation_iff_of_traceless
+ Candidate matrix (2): phase5x_candidates_viability_matrix, _count
+ Ranking (3): Rank1 strict, Rank2 merger>DD, merger_is_top_ranked
+ 
+diff --git a/lean/SKEFTHawking/DiracFluidWKB.lean b/lean/SKEFTHawking/DiracFluidWKB.lean
+index 7028323af..d05375b96 100644
+--- a/lean/SKEFTHawking/DiracFluidWKB.lean
++++ b/lean/SKEFTHawking/DiracFluidWKB.lean
+@@ -120,7 +120,7 @@ theorem soundSpeed_sq_eq_diracFluidSoundSpeedSq (g : GrapheneWKBParams) :
+   rfl
+ 
+ /-- **Subluminal property** (graphene-specific): `c_s < v_F`. In the BEC
+-    Bogoliubov regime the dispersion is superluminal (`c_s · √(1 + k²ξ²) > c_s`
++    Bogoliubov regime the dispersion is superluminal (`c_s · √(1 + k²ξ²/4) > c_s`
+     at high k). In the conformal Dirac fluid it is *subluminal* — the
+     acoustic sound speed `v_F/√2` is strictly below the underlying excitation
+     speed `v_F`. This is the algebraic foundation of the "more-robust horizon"
+diff --git a/lean/SKEFTHawking/EquivalencePrinciple.lean b/lean/SKEFTHawking/EquivalencePrinciple.lean
+index c32a3de32..ddf28b9de 100644
+--- a/lean/SKEFTHawking/EquivalencePrinciple.lean
++++ b/lean/SKEFTHawking/EquivalencePrinciple.lean
+@@ -122,8 +122,8 @@ inductive EPMechanism where
+       satellite-detectable, sub-MICROSCOPE η < 10⁻¹⁵). Per W8 §5
+       empirical-hook ranking line 3. -/
+   | vestigialReliscSTEPClass
+-  /-- Fang-Gu torsion DM (Boos-Hehl Einstein-Cartan, axial-current
+-      → totally antisymmetric torsion channel). Per W4
++  /-- Fang-Gu torsion DM (Boos-Hehl Einstein-Cartan). The loop current is totally antisymmetric, so
++      the torsion is too; the name of this constructor does not describe its channel. Per W4
+       `fg_cdm_obstruction`: w_FG = 1/3, not dust, not viable as DM —
+       but failure mode is kinematic, not EP. Does not violate EP. -/
+   | fangGuTorsionTrace
+diff --git a/lean/SKEFTHawking/FKGappedInterface.lean b/lean/SKEFTHawking/FKGappedInterface.lean
+index 37782429b..2ade9e5c2 100644
+--- a/lean/SKEFTHawking/FKGappedInterface.lean
++++ b/lean/SKEFTHawking/FKGappedInterface.lean
+@@ -3,7 +3,7 @@ Phase 5s Track A: Fidkowski-Kitaev Gapped Interface (Cayley Calibration)
+ 
+ Machine-checked proof that 8 Majorana fermions can be gapped by the
+ Spin(7)-invariant quartic interaction (Cayley calibration) to a unique
+-ground state while preserving time-reversal and fermion parity symmetry.
++ground state while preserving fermion parity.
+ 
+ The Hamiltonian W is a 16×16 INTEGER matrix with:
+   - 14 quartic Majorana terms from the Cayley self-dual 4-form on R⁸
+@@ -19,9 +19,10 @@ Verification strategy (from deep research):
+   3. W·Γ = Γ·W → fermion parity preserved
+   4. Unique ground state follows from multiplicity 1 at E₀ = -14
+ 
+-FIRST machine-checked Fidkowski-Kitaev interacting SPT classification
+-in any proof assistant. Strengthens gapped_interface_axiom (SPTClassification.lean)
+-with machine-checked evidence in 1+1D (VillainHamiltonian.lean) and 2+1D (this module).
++What is proved is the spectrum of this one matrix and its commutation with fermion parity. The
++classification by ℤ₈ is not formalized, and neither is the action of time reversal. The conjecture on gapped interfaces in 3+1D is the hypothesis `TPFConjecture`
++(SPTClassification.lean). This module and VillainHamiltonian.lean prove cases in lower dimension. They
++do not imply the conjecture.
+ 
+ References:
+   Fidkowski-Kitaev, PRB 81, 134509 (2010), Eq. 8
+@@ -135,15 +136,13 @@ theorem spectral_gap_pos : (14 : ℤ) > 0 := by norm_num
+ 
+ /-! ## 7. Summary
+ 
+-The FK Cayley calibration provides a machine-checked witness for the
+-ℤ₈ collapse of BDI topological superconductor classification.
++The eight Majorana modes sit at the end of a one-dimensional chain. The interaction gaps them with a
++unique ground state. This is the step behind the collapse from ℤ to ℤ₈ of the BDI class.
+ 
+-Machine-checked ladder for the gapped interface conjecture:
++Interfaces with a gap, by dimension of the interface:
++  0+1D: this module (eight Majorana modes, Δ = 14)
+   1+1D: VillainHamiltonian.lean (3450 model, K-matrix)
+-  2+1D: THIS MODULE (FK 8-Majorana, Cayley calibration, Δ=14)
+-  3+1D: gapped_interface_axiom (SPTClassification.lean)
+-
+-FIRST machine-checked FK interacting SPT classification in any proof assistant. -/
++  3+1D: open, `TPFConjecture` (SPTClassification.lean) -/
+ 
+ theorem fk_summary :
+     -- Minimal polynomial (eigenvalues ∈ {-14, 0, +2})
+diff --git a/lean/SKEFTHawking/FLRWDynamics.lean b/lean/SKEFTHawking/FLRWDynamics.lean
+index ccfbf36e9..f08c601b5 100644
+--- a/lean/SKEFTHawking/FLRWDynamics.lean
++++ b/lean/SKEFTHawking/FLRWDynamics.lean
+@@ -50,7 +50,7 @@ DESI-DR2 dark-energy fit context.
+ - Weinberg, *Cosmology* (2008), §1.5.
+ - Phase 5y deep research,
+   `Lit-Search/Phase-5y/Phase 5y Wave 1 — q-Theory → DESI Fit Derivation (Round 3).md`
+-- DESI Collaboration, DESI DR2, arXiv:2404.03002 (DESI 2024.III + 2024.IV).
++- DESI Collaboration, DESI DR1 (2024 VI), arXiv:2404.03002; DESI DR2, arXiv:2503.14738.
+ -/
+ 
+ namespace SKEFTHawking.FLRWDynamics
+diff --git a/lean/SKEFTHawking/GrapheneHawking.lean b/lean/SKEFTHawking/GrapheneHawking.lean
+index 794198225..9cb1beffd 100644
+--- a/lean/SKEFTHawking/GrapheneHawking.lean
++++ b/lean/SKEFTHawking/GrapheneHawking.lean
+@@ -13,7 +13,7 @@ The Dirac fluid in graphene has SUBLUMINAL dispersion corrections,
+ unlike the BEC which has SUPERLUMINAL Bogoliubov dispersion.  This
+ makes the Hawking temperature formula MORE robust:
+ 
+-- BEC: ω² = c_s²k²(1 + k²ξ²) — superluminal, high-k modes escape
++- BEC: ω² = c_s²k²(1 + k²ξ²/4) with ξ = ħ/(m c_s) — superluminal, high-k modes escape
+ - Graphene: v_F(k) increases at small k (Coulomb renormalization) —
+   subluminal, high-k modes CANNOT escape, strengthening the horizon
+ 
+diff --git a/lean/SKEFTHawking/HorizonWittBoundary.lean b/lean/SKEFTHawking/HorizonWittBoundary.lean
+index 8a068cc12..908b9c9ec 100644
+--- a/lean/SKEFTHawking/HorizonWittBoundary.lean
++++ b/lean/SKEFTHawking/HorizonWittBoundary.lean
+@@ -43,28 +43,26 @@ open SKEFTHawking.SymTFTAudit SKEFTHawking.BHEntropyMicroscopic
+ (Wave 8 `adw_chiral_charge_vanishes_mod8`). -/
+ def horizonChiralCentralCharge (N_f : ℕ) : ℤ := 8 * (N_f : ℤ)
+ 
+-/-- **The sharp requirement on `c₋` ⟺ three-generation divisibility (unconditional).** The horizon's
+-chiral central charge `c₋ = 8 N_f` is Witt-trivial (in the trivial `ℤ/24` Witt class, i.e.
+-`24 ∣ c₋`) **iff `3 ∣ N_f`**. Wires `SymTFTAudit.chiralCentralCharge_wittTrivial_iff_three_dvd_N_f`
+-to the horizon central charge — the sharp form of Wave 8's `anomalyMatch`. -/
++/-- **The stronger requirement on `c₋` ⟺ three-generation divisibility (unconditional).** The horizon's
++chiral central charge `c₋ = 8 N_f` meets `WittTrivial`, which is `24 ∣ c₋`, **iff `3 ∣ N_f`**. Wires `SymTFTAudit.chiralCentralCharge_wittTrivial_iff_three_dvd_N_f`
++to the horizon central charge. -/
+ theorem horizon_wittTrivial_iff_three_generations (N_f : ℕ) :
+     WittTrivial (horizonChiralCentralCharge N_f) ↔ 3 ∣ N_f :=
+   chiralCentralCharge_wittTrivial_iff_three_dvd_N_f N_f
+ 
+-/-- **The sharp Witt condition implies Wave 8's mod-8 `anomalyMatch`** (`24 ∣ c ⟹ 8 ∣ c`): the
+-perturbative `8 ∣ c₋` is exactly the necessary shadow of the sharp Witt-class condition. -/
++/-- **The stronger requirement implies the mod-8 `anomalyMatch`** (`24 ∣ c ⟹ 8 ∣ c`). -/
+ theorem wittTrivial_implies_mod8 (c : ℤ) (h : WittTrivial c) : (8 : ℤ) ∣ c := by
+   rw [WittTrivial_iff_dvd] at h
+   exact dvd_trans (by norm_num) h
+ 
+ /-- **Wave 8's `anomalyMatch` is vacuous for the ADW horizon.** `chiralAnomalyVanishesMod8 (8 N_f)`
+ holds for every `N_f` (witness `k = N_f`), so the mod-8 requirement never constrains the ADW model — the
+-motivation for the sharp Witt strengthening. -/
++reason for stating the stronger requirement. -/
+ theorem horizon_wave8_anomalyMatch_always (N_f : ℕ) :
+     chiralAnomalyVanishesMod8 (8 * (N_f : ℝ)) :=
+   ⟨(N_f : ℤ), by push_cast; ring⟩
+ 
+-/-- **De-vacuization: the sharp Witt condition is strictly stronger than Wave 8's mod-8 requirement.**
++/-- **The requirement `24 ∣ c₋` is strictly stronger than the mod-8 requirement.**
+ `N_f = 1` PASSES `chiralAnomalyVanishesMod8` but FAILS Witt-triviality (`24 ∤ 8`) — the
+ strengthening genuinely constrains beyond the perturbative mod-8 anomaly. -/
+ theorem horizon_anomalyMatch_strictly_weaker_than_witt :
+@@ -74,7 +72,7 @@ theorem horizon_anomalyMatch_strictly_weaker_than_witt :
+   rw [WittTrivial_iff_dvd]
+   omega
+ 
+-/-- **Witness: three generations satisfy the sharp Witt condition** (`24 ∣ 24`). -/
++/-- **Witness: three generations meet the stronger requirement** (`24 ∣ 24`). -/
+ theorem horizon_three_generations_wittTrivial :
+     WittTrivial (horizonChiralCentralCharge 3) := by
+   unfold horizonChiralCentralCharge
+diff --git a/lean/SKEFTHawking/InstantonZeroModes.lean b/lean/SKEFTHawking/InstantonZeroModes.lean
+index 2a10b707a..a1770dfe9 100644
+--- a/lean/SKEFTHawking/InstantonZeroModes.lean
++++ b/lean/SKEFTHawking/InstantonZeroModes.lean
+@@ -1,23 +1,18 @@
+ /-
+ Phase 5s: Instanton Zero-Mode Counting via Separation of Variables
+ 
+-Machine-checked proof that a Dirac monopole (charge q=1) + vortex (winding n=2)
+-produces exactly 2|qn| = 4 zero modes per flavor, WITHOUT using any index theorem.
++Arithmetic of the zero modes of a Dirac monopole (charge q=1) with a vortex (winding n=2):
++2|qn| = 4 zero modes per flavor.
+ 
+-The proof bypasses the missing 4D index theorem entirely via:
+-  Step 1: Clifford algebra Cl(4) ≅ Cl(2) ⊗̂ Cl(2) — verified on 4×4 matrices
++The Dirac operator is not formalized. The separation of variables and the two one-factor counts are
++inputs, and the theorems check the finite matrices and the products. The steps of the argument:
++  Step 1: Clifford algebra Cl(4) ≅ Cl(2) ⊗̂ Cl(2) (here: the grading matrix squares to 1)
+   Step 2: D²₄D = D²_{S²} ⊗ 1 + 1 ⊗ D²_{R²} — separation of variables
+   Step 3: Angular zero modes: ker(D_{S²}) has dim 2|q| = 2 — kernel of 6×6 ℤ matrix
+   Step 4: Radial zero modes: dim{z^l : 0 ≤ l < n} = |n| = 2
+   Step 5: Total = 2 × 2 = 4
+ 
+-This establishes the zero-mode count that makes the Csáki et al. (2024)
+-Abelian instanton mechanism produce unsuppressed 8-fermion ADW vertices.
+-Combined with EmergentGravityBounds.lean (coupling deficit G_Wen << G_c),
+-this opens the non-perturbative path to emergent gravity.
+-
+-Previously assessed as RED ("index theorem doesn't exist in mathematics").
+-Decomposition via Q7 representation-theoretic shortcut makes it GREEN.
++Csáki et al. (2024) use this count for the fermion vertex of an Abelian instanton.
+ 
+ References:
+   Csáki-Ovadia-Telem-Terning-Yankielowicz, JHEP 2024(11):165 (arXiv:2406.13738)
+@@ -140,8 +135,8 @@ theorem separation_identity :
+ 
+ /-! ## Summary
+ 
+-The instanton zero-mode count 2|qn| = 4 (for q=1, n=2) is machine-checked
+-WITHOUT using any index theorem. The proof chain:
++The zero-mode count 2|qn| = 4 (for q=1, n=2) follows from these steps. The named theorems check the
++step in brackets; the second step is an input:
+ 
+   Clifford Cl(4) ≅ Cl(2) ⊗̂ Cl(2)     [chirality_sq: decide on 4×4 ℤ]
+   → Separation: D² = D²_{S²} ⊗ 1 + 1 ⊗ D²_{R²}  [algebraic, from Clifford]
+@@ -150,10 +145,7 @@ WITHOUT using any index theorem. The proof chain:
+   → Total: 2 × 2 = 4 per flavor        [total_zero_modes_q1_n2: norm_num]
+   → N_f = 4: 16 zero modes → 8-fermion vertex  [adw_vertex_fermion_count: norm_num]
+ 
+-Previously assessed as RED. Now GREEN. The missing 4D index theorem is
+-entirely bypassed by separation of variables + elementary counting.
+-
+-FIRST machine-checked instanton zero-mode counting in any proof assistant. -/
++The statement about the Dirac operator itself is not proved here. -/
+ 
+ theorem instanton_summary :
+     -- Clifford grading verified
+diff --git a/lean/SKEFTHawking/MixedChargeAnomalyIndex.lean b/lean/SKEFTHawking/MixedChargeAnomalyIndex.lean
+index 865bb2ec2..8c41b36d3 100644
+--- a/lean/SKEFTHawking/MixedChargeAnomalyIndex.lean
++++ b/lean/SKEFTHawking/MixedChargeAnomalyIndex.lean
+@@ -36,7 +36,8 @@ conditions here are the usual ones, `∑ n = 3` and `∑ n³ = 3` for `n = X/5`.
+ well studied (arXiv:1905.13729, arXiv:1912.04804). `CancelsU1` states only these two sums. The mixed
+ sums with the Standard Model gauge groups do not involve such fields.
+ 
+-A sector with an odd index has no gapped phase that preserves the symmetry. Pairs of fermions whose
++A sector with an odd index has no gapped phase that preserves the symmetry and is described by a
++topological field theory (arXiv:1912.13069, cited and not proved here). Pairs of fermions whose
+ charges add to `0 mod 4` can still get a mass. In the seven-fermion sector these are `1 + 3` and `1 + 7`,
+ and three fermions of charge `1` get no mass term unless `ℤ₄` breaks. Topological order is not a mass
+ term. With index `2` it can replace two of these three fermions, and one remains. So under `ℤ₄` alone
+@@ -56,9 +57,9 @@ here says that such a sector is dark matter.
+   in the extended group.
+ * `three_unit_charges_cancel`: three fermions of charge `1` cancel the Standard Model index.
+ * `not_cancels_of_even_index`: a sector with an even index does not cancel the Standard Model index. A
+-  gapped phase that preserves the symmetry and has no particles has an even index (arXiv:2006.16996
+-  and arXiv:2512.25038, Table 6; obstruction in arXiv:1912.13069), so topological order alone is not
+-  enough for three generations. `topological_index_two_and_one_sterile` gives the combination that
++  gapped phase that preserves the symmetry, has no particles and is described by a topological field
++  theory has an even index (arXiv:2006.16996 and arXiv:2512.25038, Table 6; obstruction in
++  arXiv:1912.13069), so topological order alone is not enough for three generations. `topological_index_two_and_one_sterile` gives the combination that
+   arXiv:2006.16996 proposes instead.
+ -/
+ 
+diff --git a/lean/SKEFTHawking/SPTClassification.lean b/lean/SKEFTHawking/SPTClassification.lean
+index cf00ee114..d5973839e 100644
+--- a/lean/SKEFTHawking/SPTClassification.lean
++++ b/lean/SKEFTHawking/SPTClassification.lean
+@@ -30,8 +30,8 @@ the cleaner alternative to silent axiom propagation.
+ Key insight from deep research (Phase-5h/Mapping the 3+1D chirality wall.md):
+   - The conjecture is precisely statable but untestable (4+1D numerically intractable)
+   - The exactly solvable 1+1D "3450" model provides one piece of evidence
+-  - 2+1D `FKGappedInterface` provides a second machine-checked witness in an
+-    independent (Cayley-calibration / Majorana) framework
++  - `FKGappedInterface` checks the interaction that gaps eight Majorana modes at the 0+1D end of a
++    1+1D chain
+   - Infinite-dimensional rotor Hilbert spaces are essential (evade Kapustin-Fidkowski)
+ 
+ References:
+@@ -390,37 +390,18 @@ theorem dim_1plus1_solvable_analog :
+ /--
+ **Dimensional ladder for the gapped interface conjecture (Wave 4 bridge).**
+ 
+-The TPF `TPFConjecture` states the existence of gapped symmetric
+-interfaces in 4+1D. We now have machine-checked witnesses in two lower
+-dimensions, using **distinct mathematical frameworks**, providing
+-independent evidence for the higher-dimensional conjecture:
+-
+-- **1+1D witness:** `VillainHamiltonian.k3450_gappable` — the 3450
+-  chiral gauge theory satisfies all four mirror-sector gapping
+-  conditions (unimodular K-matrix det = 1, two null vectors Λ₁ Λ₂,
+-  mutual locality Λ₁ᵀ K Λ₂ = 0). K-matrix / null-vector framework.
+-- **2+1D witness:** `FK.fk_summary` — explicit 16×16 FK Hamiltonian
+-  with minimal polynomial W³ + 12W² − 28W = 0 (eigenvalues {−14, 0, +2}),
+-  ground-state energy −14, spectral gap Δ = 14, fermion parity
+-  preserved. Cayley-calibration / Majorana framework.
+-- **3+1D / 4+1D:** `TPFConjecture` (still conjectural / tracked-Prop —
+-  4+1D is numerically intractable; no counterexample known).
+-
+-Both witnesses are `decide`-verified on finite matrix data.
+-The use of two **independent** frameworks (K-matrix vs Cayley) is the
+-load-bearing strengthening: it rules out framework-specific artifacts
+-as the source of gappability and supports the conjecture's
+-dimension-agnostic character.
+-
+-This is the **first machine-checked Fidkowski-Kitaev interacting SPT
+-ladder in any proof assistant** (per FKGappedInterface.lean §7
+-summary). It does NOT discharge the 3+1D axiom — that remains beyond
+-reach (4+1D Hilbert spaces are too large for any computer) — but it
+-upgrades the axiom's evidence base from "1D only" (TPF's original) to
+-"1D + 2D in distinct frameworks" (this work).
++`TPFConjecture` is about gapped symmetric interfaces of dimension 3+1, at the edge of a 4+1D bulk.
++This theorem collects finite computations for two interfaces of lower dimension:
++
++- **1+1D (edge of a 2+1D bulk):** `VillainHamiltonian.k3450_gappable`. The K-matrix of the 3450 model
++  has determinant 1 and two null vectors that are mutually local.
++- **0+1D (end of a 1+1D chain):** the gap of the interaction of eight Majorana modes, `FK.spectral_gap`.
++  `FK.fk_summary` has its spectrum and its commutation with fermion parity.
++
++Both are examples of gapped interfaces. They do not imply the conjecture.
+ -/
+ theorem gapped_interface_dimensional_ladder :
+-    -- 1+1D witness: K-matrix gappability for the 3450 model
++    -- 1+1D: K-matrix gappability for the 3450 model
+     (VillainHamiltonian.k3450.det = 1
+       ∧ (∑ i : Fin 4, VillainHamiltonian.nullVec1 i *
+            (VillainHamiltonian.k3450.mulVec VillainHamiltonian.nullVec1) i) = 0
+@@ -428,7 +409,7 @@ theorem gapped_interface_dimensional_ladder :
+            (VillainHamiltonian.k3450.mulVec VillainHamiltonian.nullVec2) i) = 0
+       ∧ (∑ i : Fin 4, VillainHamiltonian.nullVec1 i *
+            (VillainHamiltonian.k3450.mulVec VillainHamiltonian.nullVec2) i) = 0)
+-    -- 2+1D witness: positive spectral gap for the FK 16×16 Hamiltonian
++    -- 0+1D: positive spectral gap of the FK 16×16 Hamiltonian
+     ∧ ((0 : ℤ) - (-14) > 0) :=
+   ⟨VillainHamiltonian.k3450_gappable,
+    by rw [FK.spectral_gap]; exact FK.spectral_gap_pos⟩
+diff --git a/lean/SKEFTHawking/TetradGapEquation.lean b/lean/SKEFTHawking/TetradGapEquation.lean
+index c380142f1..d0b476d03 100644
+--- a/lean/SKEFTHawking/TetradGapEquation.lean
++++ b/lean/SKEFTHawking/TetradGapEquation.lean
+@@ -8,9 +8,7 @@ import Mathlib
+ ## Overview
+ 
+ Formalizes the self-consistent gap equation for the tetrad VEV in the
+-ADW mechanism. This is the first explicit derivation of the tetrad
+-channel gap equation in any formalism — the equation has never been
+-written down in the published literature.
++ADW mechanism, in mean-field theory with a momentum cutoff.
+ 
+ The gap equation: Δ = G · N_f · Δ · I(Δ)
+ where I(Δ) = ∫₀^Λ ρ(p)/(p² + Δ²) dp with ρ(p) = c₄ · p³
+diff --git a/lean/SKEFTHawking/Uqsl2Affine.lean b/lean/SKEFTHawking/Uqsl2Affine.lean
+index d24e6cf90..8458539af 100644
+--- a/lean/SKEFTHawking/Uqsl2Affine.lean
++++ b/lean/SKEFTHawking/Uqsl2Affine.lean
+@@ -226,23 +226,7 @@ noncomputable def oqB0 : Uqsl2Aff k :=
+ noncomputable def oqB1 : Uqsl2Aff k :=
+   uqAffF1 k + uqAffE1 k * uqAffK1inv k
+ 
+-/--
+-The coideal property (statement-level, coalgebra proof deferred):
+-Delta(B_i) = B_i tensor K_i^{-1} + 1 tensor B_i.
+-
+-This is the defining property of a right coideal subalgebra.
+-The proof requires the Hopf structure on U_q(sl_2 hat), which is
+-deferred to Phase 6 (requires verifying Delta preserves all 22 relations).
+-
+-PROVIDED SOLUTION
+-Compute Delta(F_i + E_i K_i^{-1}) using:
+-  Delta(F_i) = F_i tensor 1 + K_i^{-1} tensor F_i
+-  Delta(E_i K_i^{-1}) = E_i K_i^{-1} tensor K_i^{-1} + 1 tensor E_i K_i^{-1}
+-Sum: (F_i + E_i K_i^{-1}) tensor K_i^{-1} + 1 tensor (F_i + E_i K_i^{-1})
+-   = B_i tensor K_i^{-1} + 1 tensor B_i.
+--/
+-theorem oq_coideal_property_B0_statement :
+-    True := trivial  -- Statement-level: full proof requires Hopf on Uqsl2Aff
++/-! The coideal property `Δ(B_i) = B_i ⊗ 1 + K_i⁻¹ ⊗ B_i` is `CoidealEmbedding.coideal_B0` and `coideal_B1`. -/
+ 
+ /-! ## 6. Module summary -/
+ 
+diff --git a/papers/paper17_dark_sector/paper_draft.pdf b/papers/paper17_dark_sector/paper_draft.pdf
+index bfe591cb05ae4ac448fb84660bfcfde9dff82aa3..a09470f8854753515ccea0483a8ebed8ba74a5dc 100644
+GIT binary patch
+delta 38351
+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
+
+delta 38115
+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%0A|4m(aYX8tSo7Dr8
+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
+B-g*E4
+
+diff --git a/papers/paper17_dark_sector/paper_draft.tex b/papers/paper17_dark_sector/paper_draft.tex
+index 452eff469..3f898cb6f 100644
+--- a/papers/paper17_dark_sector/paper_draft.tex
++++ b/papers/paper17_dark_sector/paper_draft.tex
+@@ -525,11 +525,12 @@ change $w$, which we have not calculated.
+ 
+ Torsion can have two sources, the axial current of Dirac fermions in Einstein--Cartan theory
+ and the loops of Fang and Gu, whose torsion does not depend on the fermion
+-current~\cite{FangGu2021}. We assign them to the antisymmetric and the trace part of the torsion
+-tensor, which are different irreducible parts
+-(\texttt{torsion\_channels\_distinct\_sources\_distinct}). The assignment is an input. In the
+-case that Fang and Gu propose, however, the loop current is totally antisymmetric, and then both
+-sources lie in the antisymmetric part.
++current~\cite{FangGu2021}. The axial current is totally antisymmetric, and so is the loop current in
++the case that Fang and Gu propose. The torsion is then totally antisymmetric as well
++(\texttt{torsion\_totallyAntisymmetric\_of\_sources}), and its irreducible parts do not separate
++the two sources. A loop current with a trace part would give the torsion a trace vector that
++fermions cannot produce (\texttt{trace\_of\_torsion\_from\_loops}).
++
+ %% ================================================================
+ \section{Speculative: Vestigial Relics and $\mathbb{Z}_{16}$ Protection}
+ \label{sec:speculative}
+@@ -597,6 +598,8 @@ without project-local axioms. We split them into two classes.
+ \item \texttt{condensate\_equation\_of\_state}, \texttt{excess\_of\_driven\_speed},
+   \texttt{compression\_bound\_driven} and \texttt{lensing\_snr\_scales}: equation of state,
+   compression at a front and scaling of the lensing signal.
++\item \texttt{torsion\_totallyAntisymmetric\_of\_sources} solves the algebraic field equation of
++  Einstein--Cartan theory. That the loop current is totally antisymmetric is an input.
+ \end{itemize}
+ 
+ \textbf{Machine-checked classifications (MCC)} check that a table which we supply is
+@@ -615,8 +618,6 @@ consistent. They guard against accidental changes and do not derive any physics:
+   from the anomaly index. The torsion and fracton flags are assigned.
+ \item \texttt{emergent\_gravity\_dm\_invisible\_collective} checks that the five assigned upper
+   bounds on $\log_{10}\sigma_{\rm DD}$ are at most $-50$.
+-\item \texttt{torsion\_channels\_distinct\_sources\_distinct} checks that the assigned map from
+-  sources to parts of the torsion tensor sends different sources to different parts.
+ \item \texttt{cored\_profile\_mechanisms\_distinct} checks that two labels for core formation
+   differ.
+ \end{itemize}
+@@ -643,8 +644,8 @@ Claim & Status \\
+   & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{emergent\_gravity\_dm\_invisible\_collective}; caps hand-assigned)\strut} \\
+ \parbox[t]{0.36\textwidth}{\raggedright Three dark-sector components have distinct equations of state\strut}
+   & \parbox[t]{0.50\textwidth}{\raggedright MCC ($w=-1$, $0$, $1/3$ defined; compared by \texttt{native\_decide})\strut} \\
+-\parbox[t]{0.36\textwidth}{\raggedright Axial and loop sources of torsion assigned to different parts of the torsion tensor\strut}
+-  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{torsion\_channels\_distinct\_sources\_distinct}; channel map hand-assigned)\strut} \\
++\parbox[t]{0.36\textwidth}{\raggedright Axial and loop torsion lie in the same part of the torsion tensor\strut}
++  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{torsion\_totallyAntisymmetric\_of\_sources}; loop current taken as totally antisymmetric)\strut} \\
+ \parbox[t]{0.36\textwidth}{\raggedright SFDM vs fracton cored-profile mechanisms\strut}
+   & \parbox[t]{0.50\textwidth}{\raggedright MCC (taxonomy enum distinctness)\strut} \\
+ \parbox[t]{0.36\textwidth}{\raggedright T-0 and C-1 excluded, S-0 allowed by the anomaly\strut}
+diff --git a/src/core/constants.py b/src/core/constants.py
+index 0642b6dc4..3809c5436 100644
+--- a/src/core/constants.py
++++ b/src/core/constants.py
+@@ -2480,13 +2480,6 @@ PLACEHOLDER_THEOREMS: dict[str, dict[str, str]] = {
+         'claim': 'The Dolan-Grady relation holds for the coideal generators B₀,B₁ (confirms the O_q embedding)',
+         'resolution': 'Purely algebraic computation in the quotient ring via q-Serre + KE/KF relations (Phase 6 wrapping)',
+     },
+-    'oq_coideal_property_B0_statement': {
+-        'category': 'content',
+-        'module': 'Uqsl2Affine',
+-        'lean_name': 'oq_coideal_property_B0_statement',
+-        'claim': 'Coideal property Δ(Bᵢ) = Bᵢ ⊗ Kᵢ⁻¹ + 1 ⊗ Bᵢ for the right coideal subalgebra',
+-        'resolution': 'Needs the Hopf structure on U_q(ŝl₂) (Δ preserving all 22 relations) — Phase 6',
+-    },
+     # Onsager algebra representation theory
+     'davies_roan_classification': {
+         'category': 'content',
+diff --git a/src/core/formulas.py b/src/core/formulas.py
+index 01997cb6e..a84a2d0fd 100644
+--- a/src/core/formulas.py
++++ b/src/core/formulas.py
+@@ -5180,7 +5180,7 @@ def coideal_generator(F_i, E_i, K_i_inv, c=1):
+     """Coideal generator B_i = F_i + c * E_i * K_i^{-1} (Kolb convention).
+ 
+     These generate the q-Onsager algebra O_q inside U_q(ŝl₂).
+-    The coideal property: Delta(B_i) = B_i tensor K_i^{-1} + 1 tensor B_i.
++    The coideal property: Delta(B_i) = B_i tensor 1 + K_i^{-1} tensor B_i.
+ 
+     Lean: oqB0, oqB1 (Uqsl2Affine.lean)
+     Aristotle: N/A
+diff --git a/src/dark_sector/synthesis.py b/src/dark_sector/synthesis.py
+index 57134dac4..ff061a921 100644
+--- a/src/dark_sector/synthesis.py
++++ b/src/dark_sector/synthesis.py
+@@ -16,7 +16,7 @@ Lean refs
+ - ``CC4 adw_cc_vs_fracton_dm_eos_distinct``
+ - ``CC4' adw_cc_vs_fg_torsion_eos_distinct``
+ - ``CC5 cored_profile_mechanisms_distinct``
+-- ``CC7 torsion_channels_distinct_sources_distinct``
++- ``CC7 torsion_totallyAntisymmetric_of_sources``
+ - ``phase5x_candidates_viability_matrix``
+ - ``Rank1 empirical_hook_ranking_strict``
+ 
+@@ -31,6 +31,8 @@ from dataclasses import dataclass
+ from enum import Enum
+ from typing import Mapping
+ 
++import numpy as np
++
+ from src.dark_sector.adw_cosmological_constant import (
+     KlinkhamerVolovikBranch,
+     assess_cosmological_constant_status,
+@@ -158,48 +160,43 @@ def cored_mechanisms_are_distinct() -> bool:
+ 
+ 
+ # ---------------------------------------------------------------------------
+-# 4. Two-torsion-channel independence
++# 4. Torsion from fermions and from tetrad loops
+ # ---------------------------------------------------------------------------
+ 
+ 
+-class TorsionChannel(str, Enum):
+-    """Lorentz-irreducible components of the torsion tensor."""
++_MINK = np.diag([-1.0, 1.0, 1.0, 1.0])
+ 
+-    ANTISYMMETRIC = "Antisymmetric"
+-    TRACE = "Trace"
+-    PURE_TENSOR = "PureTensor"
+ 
++def torsion_trace_vector(tensor: np.ndarray) -> np.ndarray:
++    """Trace vector ``T^a_{ac}`` of a tensor with lower indices.
+ 
+-class TorsionSource(str, Enum):
+-    """Physics origins of a torsion contribution considered in Phase 5x."""
++    Lean: ``DarkSectorSynthesis.traceVector``.
++    """
++    return np.einsum("ab,abc->c", _MINK, tensor)
+ 
+-    DIRAC_AXIAL = "DiracAxial"  # Boos-Hehl Einstein-Cartan
+-    FG_LOOP_THETA = "FGLoopTheta"  # Fang-Gu e-loop θ-term
+-    NO_SOURCE = "NoSource"
+ 
++def cartan_torsion(source: np.ndarray, kappa: float) -> np.ndarray:
++    """Solve ``T_abc + eta_ab T_c - eta_ac T_b = kappa S_abc`` for the torsion.
++
++    The trace vector of the solution is ``kappa/4`` times that of the source
++    (Lean: ``DarkSectorSynthesis.trace_of_cartan``).
++    """
++    trace = kappa * torsion_trace_vector(source) / 4.0
++    return (
++        kappa * source
++        - np.einsum("ab,c->abc", _MINK, trace)
++        + np.einsum("ac,b->abc", _MINK, trace)
++    )
+ 
+-#: Mapping torsion source → Lorentz-irreducible channel. Matches Lean
+-#: ``DarkSectorSynthesis.channel_of_source``. Dirac axial current sources
+-#: totally antisymmetric torsion (Kibble-Sciama-Hehl); FG e-loop θ-term
+-#: sources trace-vector torsion (FG 2021 Eq. (3.6)).
+-CHANNEL_OF_SOURCE: Mapping[TorsionSource, TorsionChannel] = {
+-    TorsionSource.DIRAC_AXIAL: TorsionChannel.ANTISYMMETRIC,
+-    TorsionSource.FG_LOOP_THETA: TorsionChannel.TRACE,
+-    TorsionSource.NO_SOURCE: TorsionChannel.PURE_TENSOR,
+-}
+ 
++def is_totally_antisymmetric(tensor: np.ndarray) -> bool:
++    """True iff the tensor changes sign under every exchange of two indices.
+ 
+-def torsion_sources_distinct_imply_channels_distinct() -> bool:
+-    """Python cross-check for Lean CC7
+-    ``torsion_channels_distinct_sources_distinct``: over all ordered
+-    pairs of distinct sources, the assigned channels differ.
++    Lean: ``DarkSectorSynthesis.IsTotallyAntisymmetric``.
+     """
+-    sources = list(TorsionSource)
+-    return all(
+-        CHANNEL_OF_SOURCE[s1] != CHANNEL_OF_SOURCE[s2]
+-        for s1 in sources
+-        for s2 in sources
+-        if s1 is not s2
++    return bool(
++        np.allclose(tensor, -tensor.transpose(0, 2, 1))
++        and np.allclose(tensor, -tensor.transpose(1, 0, 2))
+     )
+ 
+ 
+@@ -376,11 +373,12 @@ CROSS_CONNECTION_MATRIX: tuple[CrossConnection, ...] = (
+         waves=("W4", "W6"),
+         strength="High",
+         summary=(
+-            "Two independent torsion channels coexist in the tetrad phase: "
+-            "Dirac axial current (antisymmetric, Boos-Hehl) and FG loop-θ "
+-            "(trace, Fang-Gu). Their irreducible decomposition is orthogonal."
++            "Fermions and tetrad loops both source torsion. The Dirac axial "
++            "current and the loop current that Fang and Gu propose are both "
++            "totally antisymmetric, so the irreducible parts of the torsion "
++            "do not separate them."
+         ),
+-        lean_backing="torsion_channels_distinct_sources_distinct",
++        lean_backing="torsion_totallyAntisymmetric_of_sources",
+     ),
+     CrossConnection(
+         connection_id="SFDM_x_fracton",
+@@ -441,8 +439,6 @@ class DarkSectorSynthesisAssessment:
+     cored_mechanisms_distinct : bool
+         True iff soliton-condensate and z=4-subdiffusion mechanisms
+         are distinct.
+-    torsion_channels_independent : bool
+-        True iff distinct torsion sources map to distinct channels.
+     top_hook : EmpiricalHook
+         Rank-1 empirical hook (expected: MERGER_SONIC_BOOM).
+     cross_connection_count : int
+@@ -456,7 +452,6 @@ class DarkSectorSynthesisAssessment:
+     all_invisible: bool
+     eos_all_distinct: bool
+     cored_mechanisms_distinct: bool
+-    torsion_channels_independent: bool
+     top_hook: EmpiricalHook
+     cross_connection_count: int
+     lean_backed_connection_count: int
+@@ -474,7 +469,6 @@ def assess_dark_sector_synthesis() -> DarkSectorSynthesisAssessment:
+         all_invisible=all_emergent_gravity_dm_invisible(),
+         eos_all_distinct=eos_pairs_all_distinct(),
+         cored_mechanisms_distinct=cored_mechanisms_are_distinct(),
+-        torsion_channels_independent=torsion_sources_distinct_imply_channels_distinct(),
+         top_hook=ranked_empirical_hooks()[0],
+         cross_connection_count=len(CROSS_CONNECTION_MATRIX),
+         lean_backed_connection_count=sum(
+diff --git a/tests/test_dark_sector_synthesis.py b/tests/test_dark_sector_synthesis.py
+index 760a49007..801bb477d 100644
+--- a/tests/test_dark_sector_synthesis.py
++++ b/tests/test_dark_sector_synthesis.py
+@@ -5,7 +5,7 @@ Covers:
+ - Equation-of-state distinctness (CC3, CC4, CC4')
+ - Emergent-gravity DM collective invisibility (CC2)
+ - Cored-profile mechanism taxonomy (CC5)
+-- Torsion-channel independence (CC7)
++- Torsion from fermions and from tetrad loops (CC7)
+ - Phase 5x candidate viability matrix (Synth2)
+ - Empirical-hook ranking (Rank1, Rank2)
+ - Cross-connection matrix shape + Lean-backing coverage
+@@ -18,6 +18,9 @@ shape tests, which are Python-side only).
+ 
+ from __future__ import annotations
+ 
++import itertools
++
++import numpy as np
+ import pytest
+ 
+ from src.dark_sector.synthesis import (
+@@ -26,7 +29,6 @@ from src.dark_sector.synthesis import (
+     CANDIDATE_FRACTON_PWAVE,
+     CANDIDATE_S0,
+     CANDIDATE_T0,
+-    CHANNEL_OF_SOURCE,
+     CROSS_CONNECTION_MATRIX,
+     DIRECT_DETECTION_CURRENT_FLOOR_LOG10,
+     DIRECT_DETECTION_SIGMA_LOG10_CAP,
+@@ -42,18 +44,18 @@ from src.dark_sector.synthesis import (
+     DarkSectorSynthesisAssessment,
+     EmergentGravityDMKind,
+     EmpiricalHook,
+-    TorsionChannel,
+-    TorsionSource,
+     all_emergent_gravity_dm_invisible,
+     assess_dark_sector_synthesis,
++    cartan_torsion,
+     cored_mechanisms_are_distinct,
+     count_viable_phase5x_candidates,
+     eos_pairs_all_distinct,
++    is_totally_antisymmetric,
+     is_invisible_to_direct_detection,
+     merger_outranks_direct_detection,
+     phase5x_upstream_wave_reports,
+     ranked_empirical_hooks,
+-    torsion_sources_distinct_imply_channels_distinct,
++    torsion_trace_vector,
+     z16_candidate_by_tag,
+ )
+ 
+@@ -159,35 +161,58 @@ class TestCoredProfileTaxonomy:
+ 
+ 
+ # -------------------------------------------------------------------------
+-# 4. Torsion-channel independence (CC7)
++# 4. Torsion from fermions and from tetrad loops (CC7)
+ # -------------------------------------------------------------------------
+ 
+ 
+-class TestTorsionChannelIndependence:
+-    def test_dirac_axial_is_antisymmetric(self):
+-        assert CHANNEL_OF_SOURCE[TorsionSource.DIRAC_AXIAL] is TorsionChannel.ANTISYMMETRIC
++def _antisymmetric_source(vector):
++    """The totally antisymmetric tensor dual to a vector."""
++    out = np.zeros((4, 4, 4))
++    for a, b, c, d in itertools.permutations(range(4)):
++        sign = np.linalg.det(np.eye(4)[[a, b, c, d]])
++        out[a, b, c] += sign * vector[d]
++    return out
+ 
+-    def test_fg_loop_is_trace(self):
+-        assert CHANNEL_OF_SOURCE[TorsionSource.FG_LOOP_THETA] is TorsionChannel.TRACE
+ 
+-    def test_no_source_is_pure_tensor(self):
+-        assert CHANNEL_OF_SOURCE[TorsionSource.NO_SOURCE] is TorsionChannel.PURE_TENSOR
++def _vector_source(vector):
++    """The source with only a trace part."""
++    mink = np.diag([-1.0, 1.0, 1.0, 1.0])
++    return np.einsum("ab,c->abc", mink, vector) - np.einsum("ac,b->abc", mink, vector)
+ 
+-    def test_boos_hehl_orthogonal_to_fg_loop(self):
+-        """CC7': Boos-Hehl vs FG loop land in distinct channels."""
+-        assert (
+-            CHANNEL_OF_SOURCE[TorsionSource.DIRAC_AXIAL]
+-            is not CHANNEL_OF_SOURCE[TorsionSource.FG_LOOP_THETA]
+-        )
+ 
+-    def test_distinct_sources_distinct_channels(self):
+-        """CC7: over all distinct-source pairs, channels differ."""
+-        assert torsion_sources_distinct_imply_channels_distinct() is True
++class TestTorsionSources:
++    FERMION = _antisymmetric_source(np.array([0.3, -1.1, 0.4, 2.0]))
++    LOOP = _antisymmetric_source(np.array([-0.7, 0.2, 1.5, 0.1]))
++    KAPPA = 0.6
+ 
+-    def test_channel_map_is_injective(self):
+-        """Every source has a unique channel assignment."""
+-        assigned = {CHANNEL_OF_SOURCE[s] for s in TorsionSource}
+-        assert len(assigned) == len(list(TorsionSource))
++    def test_solution_satisfies_the_field_equation(self):
++        source = self.FERMION + _vector_source(np.array([1.0, 2.0, -0.5, 0.3]))
++        torsion = cartan_torsion(source, self.KAPPA)
++        trace = torsion_trace_vector(torsion)
++        mink = np.diag([-1.0, 1.0, 1.0, 1.0])
++        lhs = (
++            torsion
++            + np.einsum("ab,c->abc", mink, trace)
++            - np.einsum("ac,b->abc", mink, trace)
++        )
++        np.testing.assert_allclose(lhs, self.KAPPA * source, atol=1e-12)
++
++    def test_two_antisymmetric_sources_give_antisymmetric_torsion(self):
++        """CC7: the irreducible parts do not separate the two sources."""
++        torsion = cartan_torsion(self.FERMION + self.LOOP, self.KAPPA)
++        assert is_totally_antisymmetric(torsion)
++        np.testing.assert_allclose(torsion, self.KAPPA * (self.FERMION + self.LOOP))
++
++    def test_trace_part_comes_from_the_loops_alone(self):
++        """CC7': a loop current with a trace part would be separable."""
++        vector = np.array([1.0, 2.0, -0.5, 0.3])
++        loop = _vector_source(vector)
++        np.testing.assert_allclose(torsion_trace_vector(loop), 3 * vector)
++        torsion = cartan_torsion(self.FERMION + loop, self.KAPPA)
++        np.testing.assert_allclose(
++            4 * torsion_trace_vector(torsion), self.KAPPA * 3 * vector
++        )
++        assert not is_totally_antisymmetric(torsion)
+ 
+ 
+ # -------------------------------------------------------------------------
+@@ -333,7 +358,7 @@ class TestCrossConnectionMatrix:
+             for c in CROSS_CONNECTION_MATRIX
+             if c.connection_id == "FG_x_ADW_vestigial"
+         )
+-        assert match.lean_backing == "torsion_channels_distinct_sources_distinct"
++        assert match.lean_backing == "torsion_totallyAntisymmetric_of_sources"
+ 
+     def test_cross_connection_frozen(self):
+         """CrossConnection records are immutable."""
+@@ -364,9 +389,6 @@ class TestOverallAssessment:
+     def test_cored_distinct_true(self):
+         assert assess_dark_sector_synthesis().cored_mechanisms_distinct is True
+ 
+-    def test_torsion_channels_independent(self):
+-        assert assess_dark_sector_synthesis().torsion_channels_independent is True
+-
+     def test_top_hook_is_merger(self):
+         assert (
+             assess_dark_sector_synthesis().top_hook is EmpiricalHook.MERGER_SONIC_BOOM
+@@ -457,14 +479,6 @@ class TestPythonLeanCrossChecks:
+             DIRECT_DETECTION_SIGMA_LOG10_CAP[EmergentGravityDMKind.FRACTON_PWAVE] == -999
+         )
+ 
+-    def test_channel_of_source_mirror_lean(self):
+-        # Lean: channel_of_source
+-        assert (
+-            CHANNEL_OF_SOURCE[TorsionSource.DIRAC_AXIAL] is TorsionChannel.ANTISYMMETRIC
+-        )
+-        assert CHANNEL_OF_SOURCE[TorsionSource.FG_LOOP_THETA] is TorsionChannel.TRACE
+-        assert CHANNEL_OF_SOURCE[TorsionSource.NO_SOURCE] is TorsionChannel.PURE_TENSOR
+-
+     def test_hook_priority_mirror_lean(self):
+         # Lean: hook_priority
+         assert HOOK_PRIORITY[EmpiricalHook.MERGER_SONIC_BOOM] == 5

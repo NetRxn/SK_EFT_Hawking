@@ -1,0 +1,8 @@
+G claude/spin-sound-bound 2474346aa patch=    6003 unpushed=       0 untracked=
+oct claude/neutrino-mixing-lean b2438fdca patch=  494780 unpushed=       0 untracked=
+ns claude/lean-docstring-corrections bcc844cc2 patch=  170891 unpushed=       0 untracked=
+dark claude/majorana-pairing-text 4e7765130 patch=       0 unpushed=       0 untracked=
+hor claude/gauge-flux-text 0f3fe3204 patch=       0 unpushed=       0 untracked=
+nu claude/title-coverage-check d44449b6c patch=       0 unpushed=       0 untracked=
+mfp claude/phonon-damping fd6de4e19 patch=       0 unpushed=       0 untracked=
+p20c claude/paper20-higgs-tuning 847eeb067 patch=       0 unpushed=       0 untracked=

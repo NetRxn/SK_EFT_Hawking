@@ -1,0 +1,193 @@
+import Mathlib
+import SKEFTHawking.SKDoubling
+
+/-!
+# Dynamical KMS symmetry of the quadratic Schwinger-Keldysh action
+
+A quadratic action for one real field in 1+1 dimensions is
+`S = ∫ ψ_a K(∂_t, ∂_x) ψ_r + i ψ_a N(∂_t, ∂_x) ψ_a`. On plane waves `K` and `N` are functions of `(ω, k)`,
+with `∂_t → -iω` and `∂_x → ik`.
+
+The classical dynamical KMS map is `ψ_r(t) → ψ_r(-t)`, `ψ_a(t) → ψ_a(-t) + iβ (∂_t ψ_r)(-t)`. Here the
+symmetry is the **invariance of the action** under this map, for all fields made of the modes `(±ω, ±k)`
+and for all `ω`, `k`. The relation between noise and damping is a result.
+
+## Results
+
+* `isKMS_iff`: invariance fixes the noise by the part of `K` that is odd in `ω`.
+* `isKMS_cubic_iff`: the classification of all terms with at most three derivatives.
+* `isKMS_shift_iff`: with shift symmetry two damping coefficients remain, those of `ψ_a ∂_t∂_x² ψ_r` and
+  `ψ_a ∂_t³ ψ_r`.
+* `firstOrderKMS_not_isKMS`: an action that satisfies `SKDoubling.FirstOrderKMS` is invariant only if it
+  vanishes.
+* `conservative_root_real`: the action `SKDoubling.firstOrderDissipativeAction` leaves the frequency real.
+* `damped_root`: the action with the two damping terms gives `ω = ck - i(γ₁+γ₂)k²` to first order in the
+  coefficients.
+
+Source for the map and for the relation of noise and friction: Glorioso and Liu, arXiv:1805.09331,
+Eqs. (3.18) and (3.19).
+-/
+
+namespace SKEFTHawking.QuadraticDynamicalKMS
+
+open Complex SKEFTHawking.SKDoubling
+
+/-- The sign of a mode label. -/
+def sgn (s : Bool) : ℝ := if s then 1 else -1
+
+@[simp] lemma sgn_true : sgn true = 1 := rfl
+@[simp] lemma sgn_false : sgn false = -1 := rfl
+
+/-- Amplitudes of the four modes `(±ω, ±k)`. -/
+abbrev Modes := Bool → Bool → ℂ
+
+/-- The action of a field made of the four modes, per unit of space-time volume. -/
+noncomputable def modeAction (K N : ℝ → ℝ → ℂ) (ω k : ℝ) (A R : Modes) : ℂ :=
+  ∑ s, ∑ t, (A (!s) (!t) * K (sgn s * ω) (sgn t * k) * R s t +
+    I * (A (!s) (!t) * N (sgn s * ω) (sgn t * k) * A s t))
+
+/-- `ψ_r(t) → ψ_r(-t)`. -/
+def reverseR (R : Modes) : Modes := fun s t => R (!s) t
+
+/-- `ψ_a(t) → ψ_a(-t) + iβ (∂_t ψ_r)(-t)`. -/
+noncomputable def reverseA (β ω : ℝ) (A R : Modes) : Modes :=
+  fun s t => A (!s) t - β * (sgn s * ω) * R (!s) t
+
+/-- Dynamical KMS symmetry: the action is invariant for all fields. -/
+def IsKMS (K N : ℝ → ℝ → ℂ) (β : ℝ) : Prop :=
+  ∀ (ω k : ℝ) (A R : Modes),
+    modeAction K N ω k (reverseA β ω A R) (reverseR R) = modeAction K N ω k A R
+
+/-- The field with amplitude 1 in one mode. -/
+def single (s t : Bool) : Modes := fun s' t' => if s' = s ∧ t' = t then 1 else 0
+
+/-- **The fluctuation-dissipation relation as a consequence of the symmetry.** `N` enters the action only
+through its part even under `(ω, k) → (-ω, -k)`, so it is taken to be even. -/
+theorem isKMS_iff (K N : ℝ → ℝ → ℂ) (β : ℝ) (hN : ∀ ω k, N (-ω) (-k) = N ω k) :
+    IsKMS K N β ↔ ∀ ω k : ℝ, N (-ω) k = N ω k ∧ K ω k - K (-ω) k = 2 * I * β * ω * N ω k ∧
+      ω * (K ω (-k) - K ω k) = 0 := by
+  sorry
+
+/-- Real coefficients of the terms with at most three derivatives. `cmn` multiplies `ψ_a ∂_t^m ∂_x^n ψ_r`.
+The noise terms are `ψ_a²`, `(∂_t ψ_a)²`, `(∂_x ψ_a)²` and `∂_t ψ_a ∂_x ψ_a`. -/
+structure CubicAction where
+  (c00 c10 c01 c20 c11 c02 c30 c21 c12 c03 n0 ntt nxx ntx : ℝ)
+
+namespace CubicAction
+
+/-- The kernel of `ψ_a K ψ_r`. -/
+noncomputable def kernel (a : CubicAction) (ω k : ℝ) : ℂ :=
+  a.c00 + a.c10 * (-I * ω) + a.c01 * (I * k) + a.c20 * (-I * ω) ^ 2 + a.c11 * ((-I * ω) * (I * k)) +
+    a.c02 * (I * k) ^ 2 + a.c30 * (-I * ω) ^ 3 + a.c21 * ((-I * ω) ^ 2 * (I * k)) +
+    a.c12 * ((-I * ω) * (I * k) ^ 2) + a.c03 * (I * k) ^ 3
+
+/-- The kernel of the noise. -/
+noncomputable def noise (a : CubicAction) (ω k : ℝ) : ℂ :=
+  a.n0 + a.ntt * ω ^ 2 + a.nxx * k ^ 2 - a.ntx * (ω * k)
+
+/-- Invariance under the dynamical KMS map. -/
+def Symmetric (a : CubicAction) (β : ℝ) : Prop := IsKMS a.kernel a.noise β
+
+/-- **Classification.** The terms with an even number of time derivatives carry no noise. Each damping term
+has one time derivative more than its noise term has pairs. -/
+theorem isKMS_cubic_iff (a : CubicAction) (β : ℝ) :
+    a.Symmetric β ↔ (a.c10 = -(β * a.n0) ∧ a.c30 = β * a.ntt ∧ a.c12 = β * a.nxx) ∧
+      a.c01 = 0 ∧ a.c03 = 0 ∧ a.c11 = 0 ∧ a.c21 = 0 ∧ a.ntx = 0 := by
+  sorry
+
+/-- A constant shift of either field leaves the action unchanged: every term has a derivative on `ψ_r`, and
+no noise term contains `ψ_a` without a derivative. A term `ψ_a ∂_t ψ_r` is excluded by the shift of `ψ_a`
+together with the KMS symmetry. -/
+def ShiftSymmetric (a : CubicAction) : Prop := a.c00 = 0 ∧ a.n0 = 0
+
+/-- **Two damping coefficients.** The wave part is `c20`, `c02`. The noise has the sign of the damping. -/
+theorem isKMS_shift_iff (a : CubicAction) {β : ℝ} (hβ : 0 < β) :
+    (a.Symmetric β ∧ a.ShiftSymmetric ∧ ∀ ω k : ℝ, 0 ≤ (a.noise ω k).re) ↔
+      ∃ γx γt : ℝ, 0 ≤ γx ∧ 0 ≤ γt ∧
+        a = ⟨0, 0, 0, a.c20, 0, a.c02, γt, 0, γx, 0, 0, γt / β, γx / β, 0⟩ := by
+  sorry
+
+/-- The first-order action of `SKDoubling` in this notation. -/
+def ofFirstOrder (c : FirstOrderCoeffs) : CubicAction :=
+  ⟨c.r6, c.r4, c.r5, c.r1, c.r3, c.r2, 0, 0, 0, 0, c.i1, c.i2, c.i3, 0⟩
+
+/-- **`SKDoubling.FirstOrderKMS` contradicts the KMS symmetry.** Both hold together only for the action that
+is zero. -/
+theorem firstOrderKMS_not_isKMS (c : FirstOrderCoeffs) {β : ℝ} (hβ : 0 < β) (h : FirstOrderKMS c β)
+    (hs : (ofFirstOrder c).Symmetric β) : c = ⟨0, 0, 0, 0, 0, 0, 0, 0, 0⟩ := by
+  obtain ⟨⟨h1, h3, hx⟩, -⟩ := (isKMS_cubic_iff _ β).mp hs
+  obtain ⟨r3, r4, r5, r6, f1, f2, i3⟩ := h
+  simp only [ofFirstOrder] at h1 h3 hx
+  have hi1 : c.i1 = 0 := by
+    rcases mul_eq_zero.mp (show β * c.i1 = 0 by linarith) with h | h
+    · exact absurd h hβ.ne'
+    · exact h
+  have hi2 : c.i2 = 0 := by
+    rcases mul_eq_zero.mp h3.symm with h | h
+    · exact absurd h hβ.ne'
+    · exact h
+  have hr2 : c.r2 = 0 := by rw [hi1] at f1; linarith
+  have hr1 : c.r1 = 0 := by rw [hi2, hr2] at f2; linarith
+  cases c
+  simp_all
+
+end CubicAction
+
+/-- **No damping from the first-order action.** The wave operator `ω² - c²k²` with the real terms
+`γ₁(ω² - c²k²) + γ₂ω²` taken off has only real roots while both factors stay positive. -/
+theorem conservative_root_real (γ₁ γ₂ cs k : ℝ) (h₁ : γ₁ < 1) (h₂ : γ₁ + γ₂ < 1) (ω : ℂ)
+    (h : ω ^ 2 - cs ^ 2 * k ^ 2 - (γ₁ * (ω ^ 2 - cs ^ 2 * k ^ 2) + γ₂ * ω ^ 2) = 0) : ω.im = 0 := by
+  have hp : 0 < 1 - γ₁ - γ₂ := by linarith
+  have hq : 0 ≤ (1 - γ₁) * (cs * k) ^ 2 := mul_nonneg (by linarith) (sq_nonneg _)
+  have key : ((1 - γ₁ - γ₂ : ℝ) : ℂ) * ω ^ 2 = (((1 - γ₁) * (cs * k) ^ 2 : ℝ) : ℂ) := by
+    push_cast
+    linear_combination h
+  have hre := congrArg Complex.re key
+  have him := congrArg Complex.im key
+  simp only [Complex.re_ofReal_mul, Complex.im_ofReal_mul, Complex.ofReal_re, Complex.ofReal_im, pow_two,
+    Complex.mul_re, Complex.mul_im] at hre him
+  by_contra hne
+  have h0 : ω.re = 0 := by
+    have : (1 - γ₁ - γ₂) * (2 * ω.re * ω.im) = 0 := by linarith
+    rcases mul_eq_zero.mp this with h | h
+    · exact absurd h hp.ne'
+    · rcases mul_eq_zero.mp h with h | h
+      · linarith
+      · exact absurd h hne
+  have : 0 < (1 - γ₁ - γ₂) * (ω.im * ω.im) := mul_pos hp (mul_self_pos.mpr hne)
+  rw [h0] at hre
+  nlinarith
+
+/-- The dispersion function with the two damping terms, `L = 2ψ_a[γ₁ ∂_t∂_x² + (γ₂/c²) ∂_t³]ψ_r`. -/
+noncomputable def dampedDispersion (γ₁ γ₂ cs k : ℝ) (ω : ℂ) : ℂ :=
+  ω ^ 2 - cs ^ 2 * k ^ 2 + 2 * I * ω * (γ₁ * k ^ 2 + γ₂ * ω ^ 2 / cs ^ 2)
+
+/-- With `γ₂ = 0` the root is known in closed form, and the damping rate is exactly `γ₁ k²`. -/
+theorem damped_root_exact (γ₁ cs k s : ℝ) (hs : s ^ 2 = cs ^ 2 * k ^ 2 - (γ₁ * k ^ 2) ^ 2) :
+    dampedDispersion γ₁ 0 cs k (s - I * (γ₁ * k ^ 2)) = 0 := by
+  have hs' : (s : ℂ) ^ 2 = cs ^ 2 * k ^ 2 - (γ₁ * k ^ 2) ^ 2 := by exact_mod_cast hs
+  unfold dampedDispersion
+  push_cast
+  linear_combination hs' + (γ₁ * k ^ 2 : ℂ) ^ 2 * (1 - 2) * (I_sq) + 0 * I_sq
+
+/-- **The damping law.** Along `ω = ck - i(γ₁+γ₂)k²` the dispersion function vanishes to first order when both
+coefficients are scaled by `ε`. Only the sum of the two enters. -/
+theorem damped_root (γ₁ γ₂ cs k : ℝ) (hc : cs ≠ 0) :
+    HasDerivAt (fun ε : ℝ => dampedDispersion (ε * γ₁) (ε * γ₂) cs k
+      (cs * k - I * (ε * (γ₁ + γ₂) * k ^ 2))) 0 0 := by
+  sorry
+
+/-- Derivative counting. With time reversal a damping term `∂_t^m ∂_x^n` has `m` odd and `n` even. -/
+theorem damping_count (j : ℕ) :
+    ((Finset.antidiagonal (2 * j + 1)).filter fun p => Odd p.1 ∧ Even p.2).card = j + 1 := by
+  sorry
+
+/-- There is none with an even number of derivatives. -/
+theorem damping_count_even (j : ℕ) :
+    ((Finset.antidiagonal (2 * j)).filter fun p => Odd p.1 ∧ Even p.2) = ∅ := by
+  ext ⟨m, n⟩
+  simp only [Finset.mem_filter, Finset.mem_antidiagonal, Finset.notMem_empty, iff_false, not_and]
+  rintro h ⟨a, rfl⟩ ⟨b, rfl⟩
+  omega
+
+end SKEFTHawking.QuadraticDynamicalKMS

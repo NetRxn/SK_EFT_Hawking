@@ -1,0 +1,363 @@
+import SKEFTHawking.WKBConnection
+import SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit
+
+/-!
+# Occupation and vacuum noise of the mode that leaves an absorbing horizon
+
+The outgoing mode of a horizon with absorption is `b = α a + β c† + s e`. Here `a` is the mode
+that comes in with positive norm, `c` is its partner behind the horizon, and `e` is a mode of the
+environment, coupled with the strength `δ = |s|²`. The three modes are independent.
+
+* `output_comm`: `[b, b†] = |α|² - |β|² + δ`. The output is a bosonic mode exactly when
+  `|α|² - |β|² = 1 - δ` (`output_comm_eq_one_iff`). The modified Bogoliubov relation is therefore
+  the commutation relation of the output.
+* `expect_occupation`: with `a` and `c` in the vacuum, `⟨b†b⟩ = |β|² + δ ⟨e†e⟩`. An environment
+  in its vacuum adds no quanta (`expect_occupation_vacuum`).
+* `expect_symmetrized`: `⟨b†b + bb†⟩ / 2 = 1/2 + |β|² + δ ⟨e†e⟩`. The environment supplies
+  `δ/2` of this in its vacuum (`environment_symmetrized`), and the horizon modes supply `δ/2`
+  less than without absorption. The vacuum part of the output is always `1/2`.
+* `horizonOccupation_eq`: if `|β|² = e^{-x} |α|²`, the occupation is `(1 - δ)/(eˣ - 1)`: the
+  Planck form, reduced by the absorbed fraction.
+* `horizonOccupation_lt`: for every bound `ε > 0` the occupation is below `ε` at high frequency,
+  so the spectrum has no floor at zero temperature of the environment.
+* `toModifiedBogoliubov`, `exists_modes_of_modifiedBogoliubov`: the relation
+  `|α|² - |β|² = 1 - δ_k` of `WKBConnection.lean` holds for these modes, and every solution of it
+  comes from such modes.
+* `oscillatorModes`, `oscillator_occupation`: three oscillator modes with these relations, and the
+  occupation in a state with `n` quanta in the environment.
+
+The operators are elements of any complex algebra and the state is a linear functional, so mixed
+states are included. The daggers are separate elements. The linear relation between the modes is
+the model. It holds for one frequency at a time and does not say how `δ` follows from a damping
+rate.
+
+## Relation to `GrapheneSingleModeNoise`
+
+That module treats a lossless horizon followed by a passive port with transmission `Γ`, and defines
+the vacuum moments of the output from its amplitudes. Its `output_occupation` is `Γ` times the
+Planck value, which agrees with `horizonOccupation_eq` for `δ = 1 - Γ` and an environment in its
+vacuum. Here the moments follow from the commutation relations, the environment can be in any
+state that is independent of the other modes, and the loss is not placed after the horizon.
+
+## References
+
+* Robertson, Parentani, Phys. Rev. D 92, 044043 (2015), arXiv:1506.02287. Their Eq. (E.1) gives
+  the occupation of the environment, which vanishes at zero temperature.
+* Caves, Phys. Rev. D 26, 1817 (1982).
+-/
+
+namespace SKEFTHawking.HorizonModeNoise
+
+noncomputable section
+
+variable {A : Type*} [Ring A] [Algebra ℂ A]
+
+/-- Three independent bosonic modes and the amplitudes with which they enter the output. -/
+structure HorizonModes (A : Type*) [Ring A] [Algebra ℂ A] where
+  /-- Annihilator of the incoming mode. -/
+  a : A
+  /-- Creator of the incoming mode. -/
+  ad : A
+  /-- Annihilator of the partner mode. -/
+  c : A
+  /-- Creator of the partner mode. -/
+  cd : A
+  /-- Annihilator of the environment mode. -/
+  e : A
+  /-- Creator of the environment mode. -/
+  ed : A
+  /-- Amplitude of the incoming mode. -/
+  α : ℂ
+  /-- Amplitude of the partner mode. -/
+  β : ℂ
+  /-- Amplitude of the environment mode. -/
+  s : ℂ
+  comm_a : a * ad - ad * a = 1
+  comm_c : c * cd - cd * c = 1
+  comm_e : e * ed - ed * e = 1
+  a_c : a * c = c * a
+  a_e : a * e = e * a
+  c_e : c * e = e * c
+  ad_cd : ad * cd = cd * ad
+  ad_ed : ad * ed = ed * ad
+  cd_ed : cd * ed = ed * cd
+  a_cd : a * cd = cd * a
+  a_ed : a * ed = ed * a
+  c_ad : c * ad = ad * c
+  c_ed : c * ed = ed * c
+  e_ad : e * ad = ad * e
+  e_cd : e * cd = cd * e
+
+namespace HorizonModes
+
+variable (M : HorizonModes A)
+
+/-- Annihilator of the output, `α a + β c† + s e`. -/
+def b : A := M.α • M.a + M.β • M.cd + M.s • M.e
+
+/-- Creator of the output. -/
+def bd : A := star M.α • M.ad + star M.β • M.c + star M.s • M.ed
+
+/-- Fraction of the mode that the environment replaces. -/
+def δ : ℝ := Complex.normSq M.s
+
+/-- The commutator of the output. -/
+theorem output_comm :
+    M.b * M.bd - M.bd * M.b
+      = ((Complex.normSq M.α - Complex.normSq M.β + M.δ : ℝ) : ℂ) • (1 : A) := by
+  have ha := M.comm_a
+  have hc := M.comm_c
+  have he := M.comm_e
+  have key : M.b * M.bd - M.bd * M.b
+      = (M.α * star M.α) • (M.a * M.ad - M.ad * M.a)
+        - (M.β * star M.β) • (M.c * M.cd - M.cd * M.c)
+        + (M.s * star M.s) • (M.e * M.ed - M.ed * M.e) := by
+    unfold b bd
+    simp only [add_mul, mul_add, smul_mul_smul_comm, M.a_c, M.a_ed, M.ad_cd, M.cd_ed, M.c_e,
+      M.e_ad, smul_sub]
+    module
+  rw [key, ha, hc, he, ← sub_smul, ← add_smul]
+  congr 1
+  simp [δ, Complex.mul_conj]
+
+/-- **The modified Bogoliubov relation is the commutation relation of the output.** -/
+theorem output_comm_eq_one_iff [Nontrivial A] :
+    M.b * M.bd - M.bd * M.b = 1
+      ↔ Complex.normSq M.α - Complex.normSq M.β = 1 - M.δ := by
+  rw [output_comm]
+  constructor
+  · intro h
+    have h1 : ((Complex.normSq M.α - Complex.normSq M.β + M.δ : ℝ) : ℂ) • (1 : A)
+        = (1 : ℂ) • (1 : A) := by rw [h, one_smul]
+    have h2 := smul_left_injective ℂ (one_ne_zero (α := A)) h1
+    have h3 : Complex.normSq M.α - Complex.normSq M.β + M.δ = 1 := by exact_mod_cast h2
+    linarith
+  · intro h
+    have h3 : Complex.normSq M.α - Complex.normSq M.β + M.δ = 1 := by linarith
+    rw [h3]
+    simp
+
+/-- Horizon modes with a bosonic output satisfy the modified Bogoliubov relation. -/
+def toModifiedBogoliubov [Nontrivial A] (p : WKBConnection.ExactWKBParams)
+    (hδ : M.δ = WKBConnection.decoherenceParam p) (hb : M.b * M.bd - M.bd * M.b = 1) :
+    WKBConnection.ModifiedBogoliubov p where
+  alpha_sq := Complex.normSq M.α
+  alpha_sq_nonneg := Complex.normSq_nonneg _
+  beta_sq := Complex.normSq M.β
+  beta_sq_nonneg := Complex.normSq_nonneg _
+  unitarity := by rw [← hδ]; exact M.output_comm_eq_one_iff.mp hb
+
+/-- A normalized state in which the incoming mode and its partner are in the vacuum. Nothing is
+    assumed about the environment. -/
+structure VacuumState where
+  /-- Expectation value. -/
+  φ : A →ₗ[ℂ] ℂ
+  norm : φ 1 = 1
+  a_right : ∀ x, φ (x * M.a) = 0
+  ad_left : ∀ x, φ (M.ad * x) = 0
+  c_right : ∀ x, φ (x * M.c) = 0
+  cd_left : ∀ x, φ (M.cd * x) = 0
+
+variable {M} (ψ : M.VacuumState)
+
+/-- **Occupation of the output.** It is `|β|² + δ ⟨e†e⟩`. -/
+theorem expect_occupation :
+    ψ.φ (M.bd * M.b) = Complex.normSq M.β + M.δ * ψ.φ (M.ed * M.e) := by
+  have hc : ψ.φ (M.c * M.cd) = 1 := by
+    have h : M.c * M.cd = 1 + M.cd * M.c := by rw [← M.comm_c]; abel
+    rw [h, map_add, ψ.norm, ψ.c_right, add_zero]
+  have h1 : ψ.φ (M.c * M.a) = 0 := ψ.a_right _
+  have h2 : ψ.φ (M.c * M.e) = 0 := by rw [M.c_e]; exact ψ.c_right _
+  have h3 : ψ.φ (M.ed * M.a) = 0 := ψ.a_right _
+  have h4 : ψ.φ (M.ed * M.cd) = 0 := by rw [← M.cd_ed]; exact ψ.cd_left _
+  unfold b bd
+  simp only [add_mul, mul_add, smul_mul_smul_comm, map_add, map_smul, ψ.ad_left, h1, h2, h3, h4,
+    hc, smul_eq_mul]
+  simp only [δ, ← Complex.mul_conj, Complex.star_def]
+  ring
+
+/-- An environment in its vacuum adds no quanta. -/
+theorem expect_occupation_vacuum (h : ψ.φ (M.ed * M.e) = 0) :
+    ψ.φ (M.bd * M.b) = Complex.normSq M.β := by
+  rw [expect_occupation, h, mul_zero, add_zero]
+
+/-- **Symmetrized noise of a bosonic output.** The vacuum part is `1/2` for every `δ`. -/
+theorem expect_symmetrized (hb : M.b * M.bd - M.bd * M.b = 1) :
+    ψ.φ (M.bd * M.b + M.b * M.bd) / 2
+      = 1 / 2 + (Complex.normSq M.β + M.δ * ψ.φ (M.ed * M.e)) := by
+  have h : M.b * M.bd = 1 + M.bd * M.b := by rw [← hb]; abel
+  rw [h, map_add, map_add, ψ.norm, expect_occupation]
+  ring
+
+/-- The part of the symmetrized noise that the environment supplies is `δ (⟨e†e⟩ + 1/2)`. In the
+    vacuum it is `δ/2`. -/
+theorem environment_symmetrized :
+    ψ.φ ((star M.s • M.ed) * (M.s • M.e) + (M.s • M.e) * (star M.s • M.ed)) / 2
+      = M.δ * (ψ.φ (M.ed * M.e) + 1 / 2) := by
+  have h : M.e * M.ed = 1 + M.ed * M.e := by rw [← M.comm_e]; abel
+  simp only [smul_mul_smul_comm, h, map_add, map_smul, ψ.norm, smul_eq_mul]
+  simp only [δ, ← Complex.mul_conj, Complex.star_def]
+  ring
+
+end HorizonModes
+
+/-!
+## The spectrum
+-/
+
+/-- Occupation `|β|² + δ n` of the output for an environment with the occupation `n`. -/
+def horizonOccupation (betaSq δ n : ℝ) : ℝ := betaSq + δ * n
+
+/-- **The spectrum with absorption.** If `|α|² - |β|² = 1 - δ` and `|β|² = e^{-x}|α|²`, the
+    occupation is the Planck form times `1 - δ`, plus the absorbed fraction of the environment. -/
+theorem horizonOccupation_eq {alphaSq betaSq δ x : ℝ} (n : ℝ) (hx : 0 < x)
+    (hu : alphaSq - betaSq = 1 - δ) (hr : betaSq = Real.exp (-x) * alphaSq) :
+    horizonOccupation betaSq δ n = (1 - δ) / (Real.exp x - 1) + δ * n := by
+  have h1 : 1 < Real.exp x := Real.one_lt_exp_iff.mpr hx
+  have hne : Real.exp x - 1 ≠ 0 := by linarith
+  unfold horizonOccupation
+  congr 1
+  rw [eq_div_iff hne, ← hu]
+  have h2 : Real.exp x * betaSq = alphaSq := by
+    rw [hr, ← mul_assoc, ← Real.exp_add]; simp
+  linarith
+
+/-- **No floor at zero temperature of the environment.** With `x = ω/T`, the occupation is below
+    any `ε > 0` for `x > log (1 + 1/ε)`. -/
+theorem horizonOccupation_lt {alphaSq betaSq δ x ε : ℝ} (hδ : 0 ≤ δ) (hε : 0 < ε)
+    (hu : alphaSq - betaSq = 1 - δ) (hr : betaSq = Real.exp (-x) * alphaSq)
+    (hx : Real.log (1 + 1 / ε) < x) : horizonOccupation betaSq δ 0 < ε := by
+  have hlog : 0 < Real.log (1 + 1 / ε) := Real.log_pos (by linarith [one_div_pos.mpr hε])
+  have hx0 : 0 < x := hlog.trans hx
+  have he : 1 + 1 / ε < Real.exp x := (Real.log_lt_iff_lt_exp (by positivity)).mp hx
+  rw [horizonOccupation_eq 0 hx0 hu hr, mul_zero, add_zero,
+    div_lt_iff₀ (by linarith [one_div_pos.mpr hε])]
+  have h3 : 1 < ε * (Real.exp x - 1) := by
+    have h4 : 1 / ε < Real.exp x - 1 := by linarith
+    calc (1 : ℝ) = ε * (1 / ε) := by field_simp
+      _ < ε * (Real.exp x - 1) := mul_lt_mul_of_pos_left h4 hε
+  linarith
+
+/-!
+## The modes exist
+
+Three modes of a harmonic oscillator realize every pair of amplitudes, with any number of quanta
+in the environment.
+-/
+
+section Oscillator
+
+open QuantumMechanics QuantumMechanics.HarmonicOscillator SpaceDHilbertSpace MeasureTheory
+open SKEFTHawking.QuantumNetwork
+open scoped InnerProductSpace
+
+variable (Q : HarmonicOscillator 3)
+
+/-- Horizon modes on three modes of a harmonic oscillator. -/
+def oscillatorModes (α β s : ℂ) : HorizonModes (Module.End ℂ (SchwartzSubmodule 3)) where
+  a := onSchwartz (Q.loweringCLM 0)
+  ad := onSchwartz (Q.raisingCLM 0)
+  c := onSchwartz (Q.loweringCLM 1)
+  cd := onSchwartz (Q.raisingCLM 1)
+  e := onSchwartz (Q.loweringCLM 2)
+  ed := onSchwartz (Q.raisingCLM 2)
+  α := α
+  β := β
+  s := s
+  comm_a := onSchwartz_lowering_raising Q 0
+  comm_c := onSchwartz_lowering_raising Q 1
+  comm_e := onSchwartz_lowering_raising Q 2
+  a_c := onSchwartz_lowering_lowering Q 0 1
+  a_e := onSchwartz_lowering_lowering Q 0 2
+  c_e := onSchwartz_lowering_lowering Q 1 2
+  ad_cd := onSchwartz_raising_raising Q 0 1
+  ad_ed := onSchwartz_raising_raising Q 0 2
+  cd_ed := onSchwartz_raising_raising Q 1 2
+  a_cd := (onSchwartz_raising_lowering Q (by decide)).symm
+  a_ed := (onSchwartz_raising_lowering Q (by decide)).symm
+  c_ad := (onSchwartz_raising_lowering Q (by decide)).symm
+  c_ed := (onSchwartz_raising_lowering Q (by decide)).symm
+  e_ad := (onSchwartz_raising_lowering Q (by decide)).symm
+  e_cd := (onSchwartz_raising_lowering Q (by decide)).symm
+
+/-- The eigenstate with `n` quanta in the environment and none in the horizon modes. -/
+def oscillatorState (α β s : ℂ) (n : ℕ) : (oscillatorModes Q α β s).VacuumState where
+  φ :=
+    { toFun := fun X => ⟪Q.eigenstate ![0, 0, n], X (Q.eigenstate ![0, 0, n])⟫_ℂ
+      map_add' := fun X Y => by rw [LinearMap.add_apply, inner_add_right]
+      map_smul' := fun r X => by rw [LinearMap.smul_apply, inner_smul_right]; rfl }
+  norm := by
+    change ⟪Q.eigenstate ![0, 0, n], Q.eigenstate ![0, 0, n]⟫_ℂ = 1
+    rw [inner_self_eq_norm_sq_to_K, norm_eigenstate]
+    simp
+  a_right x := by
+    have h : onSchwartz (Q.loweringCLM 0) (Q.eigenstate ![0, 0, n]) = 0 := by
+      simp [onSchwartz, eigenstate_eq, Q.lowering_eigenfunction]
+    change ⟪_, x (onSchwartz (Q.loweringCLM 0) _)⟫_ℂ = 0
+    rw [h, map_zero, inner_zero_right]
+  ad_left x := by
+    have h : onSchwartz (Q.loweringCLM 0) (Q.eigenstate ![0, 0, n]) = 0 := by
+      simp [onSchwartz, eigenstate_eq, Q.lowering_eigenfunction]
+    change ⟪_, onSchwartz (Q.raisingCLM 0) (x _)⟫_ℂ = 0
+    rw [← onSchwartz_lowering_adjoint, h, inner_zero_left]
+  c_right x := by
+    have h : onSchwartz (Q.loweringCLM 1) (Q.eigenstate ![0, 0, n]) = 0 := by
+      simp [onSchwartz, eigenstate_eq, Q.lowering_eigenfunction]
+    change ⟪_, x (onSchwartz (Q.loweringCLM 1) _)⟫_ℂ = 0
+    rw [h, map_zero, inner_zero_right]
+  cd_left x := by
+    have h : onSchwartz (Q.loweringCLM 1) (Q.eigenstate ![0, 0, n]) = 0 := by
+      simp [onSchwartz, eigenstate_eq, Q.lowering_eigenfunction]
+    change ⟪_, onSchwartz (Q.raisingCLM 1) (x _)⟫_ℂ = 0
+    rw [← onSchwartz_lowering_adjoint, h, inner_zero_left]
+
+/-- **The formula in a concrete state.** With `n` quanta in the environment the output holds
+    `|β|² + δ n`. -/
+theorem oscillator_occupation (α β s : ℂ) (n : ℕ) :
+    (oscillatorState Q α β s n).φ ((oscillatorModes Q α β s).bd * (oscillatorModes Q α β s).b)
+      = ((horizonOccupation (Complex.normSq β) (Complex.normSq s) n : ℝ) : ℂ) := by
+  have hN : onSchwartz (Q.raisingCLM 2) (onSchwartz (Q.loweringCLM 2) (Q.eigenstate ![0, 0, n]))
+      = (n : ℂ) • Q.eigenstate ![0, 0, n] := by
+    have h := Q.number_eigenfunction 2 ![0, 0, n]
+    rw [numberCLM_eq] at h
+    simp only [ContinuousLinearMap.comp_apply] at h
+    simp only [onSchwartz, eigenstate_eq, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      LinearEquiv.symm_apply_apply, ContinuousLinearMap.coe_coe, h]
+    simp
+  have hn : (oscillatorState Q α β s n).φ
+      ((oscillatorModes Q α β s).ed * (oscillatorModes Q α β s).e) = n := by
+    change ⟪Q.eigenstate ![0, 0, n],
+      onSchwartz (Q.raisingCLM 2) (onSchwartz (Q.loweringCLM 2) (Q.eigenstate ![0, 0, n]))⟫_ℂ = n
+    rw [hN]
+    refine (inner_smul_right (𝕜 := ℂ) (Q.eigenstate ![0, 0, n]) (Q.eigenstate ![0, 0, n]) (n : ℂ)).trans ?_
+    rw [inner_self_eq_norm_sq_to_K, norm_eigenstate]
+    simp
+  rw [HorizonModes.expect_occupation, hn]
+  simp [horizonOccupation, HorizonModes.δ, oscillatorModes]
+
+open SKEFTHawking.WKBConnection
+
+/-- **Every solution of the modified Bogoliubov relation comes from three modes.** For amplitudes
+    with `|α|² - |β|² = 1 - δ_k` there are horizon modes with these amplitudes, `δ = δ_k` and a
+    bosonic output. -/
+theorem exists_modes_of_modifiedBogoliubov (p : ExactWKBParams) (b : ModifiedBogoliubov p) :
+    ∃ M : HorizonModes (Module.End ℂ (SchwartzSubmodule 3)),
+      Complex.normSq M.α = b.alpha_sq ∧ Complex.normSq M.β = b.beta_sq ∧
+        M.δ = decoherenceParam p ∧ M.b * M.bd - M.bd * M.b = 1 := by
+  have hsq : ∀ {r : ℝ}, 0 ≤ r → Complex.normSq (Real.sqrt r : ℂ) = r := fun h => by
+    rw [Complex.normSq_ofReal, Real.mul_self_sqrt h]
+  let Q : HarmonicOscillator 3 := ⟨1, one_pos, fun _ => 1, fun _ => one_pos⟩
+  let M := oscillatorModes Q (Real.sqrt b.alpha_sq) (Real.sqrt b.beta_sq)
+    (Real.sqrt (decoherenceParam p))
+  have h1 : Complex.normSq M.α = b.alpha_sq := hsq b.alpha_sq_nonneg
+  have h2 : Complex.normSq M.β = b.beta_sq := hsq b.beta_sq_nonneg
+  have h3 : M.δ = decoherenceParam p := hsq (decoherence_nonneg p)
+  refine ⟨M, h1, h2, h3, ?_⟩
+  rw [M.output_comm, h1, h2, h3, b.unitarity]
+  simp
+
+end Oscillator
+
+end
+
+end SKEFTHawking.HorizonModeNoise
