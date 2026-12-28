@@ -720,38 +720,36 @@ def dissipative_temperature_shift(gamma, kappa, c, w2=0.0, w3=0.0, t_env=0.0):
     return gamma * kappa / c**2 * (1 / 12 - w2 / 3 - w2**2 / 2 + w3 / 3 + t_env**2 / 6)
 
 
-def moving_gas_temperature_shift(gamma, kappa, c, gas_velocity, w2=0.0, w3=0.0, t_gas=0.0, time_share=0.0):
+def moving_gas_temperature_shift(gamma, kappa, c, gas_velocity, w2=0.0, w3=0.0, t_gas=0.0):
     """First-order change of the Hawking temperature by a gas with its own constant velocity u.
 
-    T_eff/T_H - 1 = (gamma kappa/c^2) [(|u|/c) (w3/3 - w2^2/2 - 1/2 + s) + (c/|u|) (T_gas/T_H)^2/6]
+    T_eff/T_H - 1 = (gamma kappa/c^2) [(|u|/c) (w3/3 - w2^2/2) + (c/|u|) (T_gas/T_H)^2/6]
 
     u < 0 is the velocity of the gas in the frame of the horizon, in the direction of the flow. The speed of sound
-    is constant. The profile at the horizon is v + c = c [y + w2 y^2/2 + w3 y^3/6 + ...] with y = kappa x/c.
-    s is the share of the damping that comes from the noise ((d_t + v d_x) psi_a)^2.
+    and gamma are constant. The profile at the horizon is v + c = c [y + w2 y^2/2 + w3 y^3/6 + ...], y = kappa x/c.
+    The result is the same for all three noise terms of the leading order.
 
-    Valid if both terms are small and if the flow is stable: | |v| - |u| | < c everywhere. The limit u -> 0 at fixed
-    gamma and T_gas leaves this range.
+    Valid if both terms are small, gamma kappa/c^2 << |u|/c, and the flow is stable: | |v| - |u| | < c everywhere.
+    There is no stationary state for u >= 0.
 
     Lean: Not formalized.
     Aristotle: N/A
     Source: expansion of src/wkb/dissipative_horizon.py::local_friction_temperature. For a gas that moves with the
-        condensate the result is dissipative_temperature_shift, for every s.
+        condensate the result is dissipative_temperature_shift.
 
     Args:
-        gamma: coefficient of the amplitude rate Gamma = gamma k^2 without relative motion [m^2/s]
+        gamma: coefficient of the amplitude rate Gamma = gamma k^2 of the outgoing wave without relative motion [m^2/s]
         kappa: surface gravity [1/s]
         c: speed of sound [m/s]
         gas_velocity: u [m/s]
         w2, w3: second and third derivative of (v + c)/c with respect to y at the horizon
         t_gas: temperature of the gas divided by the Hawking temperature
-        time_share: s
 
     Returns:
         T_eff/T_H - 1
     """
     speed = abs(gas_velocity) / c
-    cold = w3 / 3 - w2**2 / 2 - 1 / 2 + time_share
-    return gamma * kappa / c**2 * (speed * cold + t_gas**2 / (6 * speed))
+    return gamma * kappa / c**2 * (speed * (w3 / 3 - w2**2 / 2) + t_gas**2 / (6 * speed))
 
 
 def turning_point_shift(Gamma_H, kappa, c_s):

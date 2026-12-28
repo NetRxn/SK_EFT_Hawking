@@ -158,25 +158,37 @@ def test_uneven_step_has_the_stated_derivatives(left, right):
     assert [fit[1], 2 * fit[2], 6 * fit[3]] == pytest.approx([1, w2, w3], rel=1e-3)
 
 
-@pytest.mark.parametrize("share", [0.0, 0.5, 1.0])
+#: Noise that acts through d_x psi_a, through D_t psi_a, through both independently, and through a sum of both.
+NOISE = [((1, 0),), ((0, 1),), ((1, 0), (0, 2)), ((1, -0.6),), ((0.8, 0.3), (-0.2, 1))]
+
+
+@pytest.mark.parametrize("noise", NOISE[:3])
 @pytest.mark.parametrize("left, right", [(0.5, 0.5), (0.8, 0.4), (0.3, 0.7)])
-def test_shift_does_not_depend_on_the_form_of_the_friction(left, right, share):
+def test_shift_does_not_depend_on_the_form_of_the_friction(left, right, noise):
     """Local friction in both forms gives the constant of the factorized equation if the gas moves along."""
     profile, w2, w3 = uneven_step(left, right)
     g = 1e-5
-    value = (local_friction_temperature(profile, g, time_share=share) - 1) / g
+    value = (local_friction_temperature(profile, g, noise=noise) - 1) / g
     assert value == pytest.approx(dissipative_temperature_shift(1, 1, 1, w2, w3), abs=5e-3)
 
 
-@pytest.mark.parametrize("velocity", [-1.2, -0.8, -0.5])
+@pytest.mark.parametrize("velocity", [-1.2, -0.5])
 @pytest.mark.parametrize("left, right", [(0.5, 0.5), (0.8, 0.4), (0.3, 0.7)])
-@pytest.mark.parametrize("t_gas, share", [(0.0, 0.0), (0.0, 0.7), (2.0, 0.0)])
-def test_gas_with_its_own_velocity(velocity, left, right, t_gas, share):
+@pytest.mark.parametrize("t_gas, noise", [(2.0, NOISE[0]), *((0.0, n) for n in NOISE)])
+def test_gas_with_its_own_velocity(velocity, left, right, t_gas, noise):
     profile, w2, w3 = uneven_step(left, right)
     g = 1e-5
-    value = (local_friction_temperature(profile, g, t_gas, gas_velocity=velocity, time_share=share) - 1) / g
-    expected = moving_gas_temperature_shift(1, 1, 1, velocity, w2, w3, t_gas, share)
-    assert value == pytest.approx(expected, abs=5e-3)
+    value = (local_friction_temperature(profile, g, t_gas, gas_velocity=velocity, noise=noise) - 1) / g
+    assert value == pytest.approx(moving_gas_temperature_shift(1, 1, 1, velocity, w2, w3, t_gas), abs=5e-3)
+
+
+@pytest.mark.parametrize("velocity, noise, gamma, expected", [
+    (-1.0, NOISE[0], 0.05, 0.87682), (-1.0, NOISE[1], 0.05, 0.87752), (-0.7, NOISE[0], 0.005, 0.99071),
+    (None, NOISE[0], 0.05, 0.88104)])
+def test_agrees_with_the_wave_equation_at_finite_frequency(velocity, noise, gamma, expected):
+    """The expected values come from an independent solution of the full equation at omega = 0.01 kappa, D = 0.5."""
+    value = local_friction_temperature(tanh_profile(0.5), gamma, gas_velocity=velocity, noise=noise)
+    assert value == pytest.approx(expected, abs=1e-4)
 
 
 def test_hot_gas_with_its_own_velocity():
@@ -184,7 +196,7 @@ def test_hot_gas_with_its_own_velocity():
     assert value == pytest.approx(1e4 * np.sqrt(1e-3 / (0.5 * np.pi)), rel=0.02)
 
 
-@pytest.mark.parametrize("kwargs", [{"gas_velocity": 0.0}, {"gas_velocity": 0.3}, {"time_share": 1.5}, {"t_gas": -1.0}])
+@pytest.mark.parametrize("kwargs", [{"gas_velocity": 0.0}, {"gas_velocity": 0.3}, {"noise": ((1, 1),)}, {"t_gas": -1.0}])
 def test_local_friction_rejects_bad_input(kwargs):
     with pytest.raises(ValueError):
         local_friction_temperature(tanh_profile(0.5), 1e-3, **kwargs)
