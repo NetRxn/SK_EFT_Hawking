@@ -52,7 +52,7 @@ Five jobs at once:
 Outline (roughly 12 sections):
 1. Introduction: the question and the methodology.
 2. Three-layer architecture and predictive scope.
-3. Emergent gauge fields: gauge erasure + topological-order routes.
+3. Emergent gauge fields: conserved magnetic fluxes + topological-order routes.
 4. Analog Hawking radiation across three platforms (summary; full content in Tier 1 #1).
 5. Anomaly constraints on Standard-Model particle content (summary; full in Tier 1 #2).
 6. Emergent gravity from microscopy (summary; full in Tier 1 #3).
@@ -97,7 +97,7 @@ Target: *PRD* (long article), possibly *Annals of Physics*.
 
 Audience: gravitational physics, BH thermodynamics, emergent-gravity community, holography-adjacent.
 
-Content: ADW gap equation `G_c = 8π² / (N_f Λ²)`; the tetrad gap equation as the first explicit derivation in the literature; the bifurcation theorem; Vergeles unitarity Props; the gauge erasure selection rule (only U(1) survives the fluid layer; non-Abelian erased); the perturbative Wen-ADW deficit (G_Wen / G_c ≈ 1/6000 — route formally closed); fracton-hydrodynamics → full GR no-go; the linearized EFE result `G_N^emerg = α_ADW · 12π / (N_f Λ²)`; FLRW reduction with Friedmann I/II + Bianchi consistency; the conditional GW170817 susceptibility constraint under an assumed graviton speed law; the Bekenstein-Hawking entropy from MTC state counting `S = A/(4G_N) − (3/2) log(A/(4G_N))` with Kaul-Majumdar SU(2)_k decomposition and the abelian-MTC F2 falsifier; the BCH four laws partitioned by regime at `M_c = (N_f Λ_UV) / (12π α_ADW)`; the Schwarzschild-vs-ADW-extremality regime criterion. Cross-bridges to QCD strong-coupling closure (Phase 6d Track A: confinement, χSSB GMOR, CFL ℤ_3 ≡ QCD center-ℤ_3) as a section.
+Content: ADW gap equation `G_c = 8π² / (N_f Λ²)`; the tetrad gap equation as the first explicit derivation in the literature; the bifurcation theorem; Vergeles unitarity Props; the count of conserved magnetic fluxes (none for SU(N), one for the Standard Model); the perturbative Wen-ADW deficit (G_Wen / G_c ≈ 1/6000 — route formally closed); fracton-hydrodynamics → full GR no-go; the linearized EFE result `G_N^emerg = α_ADW · 12π / (N_f Λ²)`; FLRW reduction with Friedmann I/II + Bianchi consistency; the conditional GW170817 susceptibility constraint under an assumed graviton speed law; the Bekenstein-Hawking entropy from MTC state counting `S = A/(4G_N) − (3/2) log(A/(4G_N))` with Kaul-Majumdar SU(2)_k decomposition and the abelian-MTC F2 falsifier; the BCH four laws partitioned by regime at `M_c = (N_f Λ_UV) / (12π α_ADW)`; the Schwarzschild-vs-ADW-extremality regime criterion. Cross-bridges to QCD strong-coupling closure (Phase 6d Track A: confinement, χSSB GMOR, CFL ℤ_3 ≡ QCD center-ℤ_3) as a section.
 
 Sources: Papers 3, 5, 22, 23, 25, 26, 27, 36, 37, 38; Phase 3 + Phase 5d + Phase 5f + Phase 5z W3 + Phase 6a + Phase 6d material.
 
@@ -353,7 +353,7 @@ Two lessons are worth keeping over the number itself. First, the note aged into 
 
 ## 4. Cross-cutting principles
 
-**NO-GOs are first-class.** Every Tier 1 deep paper that contains a structural NO-GO presents it as a result, not a footnote: D3 with perturbative-Wen-ADW, non-Abelian-gauge-erasure and fracton-GR; D5 with q-theory, Fang-Gu and abelian-MTC-horizon. The flagship's §2 (architectural scope) and §10 (scope statement) explicitly section the predictive boundary. This is a deliberate communication choice; the program's negative content is unusually high-quality and deserves visibility.
+**NO-GOs are first-class.** Every Tier 1 deep paper that contains a structural NO-GO presents it as a result, not a footnote: D3 with perturbative-Wen-ADW and fracton-GR; D5 with q-theory, Fang-Gu and abelian-MTC-horizon. The flagship's §2 (architectural scope) and §10 (scope statement) explicitly section the predictive boundary. This is a deliberate communication choice; the program's negative content is unusually high-quality and deserves visibility.
 
 **The methodology paper aims at physicists.** I1 is *not* primarily a formal-verification-community paper. The audience is the theorist who currently does not believe machine verification is worth the friction. The argument is empirical: here are three concrete cases where verification produced physics that would not otherwise exist. The formal-verification audience consumes I2 (the software paper) and the Mathlib upstream PRs.
 

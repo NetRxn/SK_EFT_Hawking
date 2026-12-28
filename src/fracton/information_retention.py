@@ -29,7 +29,8 @@ Hilbert space fragmentation (Sala et al., PRX 2020):
     - Each Krylov sector label is an independently preserved bit
 
 Gauge information assessment:
-    - Standard hydro erases non-Abelian gauge DOF (gauge erasure theorem)
+    - A non-Abelian gauge field without a U(1) factor has no conserved magnetic
+      flux that would protect a hydrodynamic mode (src.gauge_erasure)
     - Fracton hydro preserves more information through fragmentation
     - But this information is NOT encoded as gauge field DOF
     - Rather, it is encoded as multipole/fragmentation structure
@@ -565,25 +566,24 @@ class GaugeInformationAssessment:
     """Assessment of whether fracton hydro can carry non-Abelian gauge information.
 
     Central question: Can fracton hydrodynamics preserve information that
-    encodes non-Abelian gauge structure, despite the gauge erasure theorem
-    ruling this out for standard hydrodynamics?
+    encodes non-Abelian gauge structure, although no conserved flux protects
+    a mode of the gauge field?
 
     Answer: PARTIALLY. Through fragmentation patterns, not conventional
     gauge transport.
 
     The argument:
 
-    1. Standard hydro erases non-Abelian gauge DOF (gauge erasure theorem):
+    1. In standard hydro no conserved flux protects the field of a semisimple group:
        - Higher-form symmetries must be Abelian (GKSW)
-       - Non-Abelian groups have only discrete center Z_N
-       - Discrete breaking -> domain walls, not Goldstone modes
-       - No hydrodynamic modes -> gauge DOF are erased
+       - The number of conserved magnetic fluxes is dim g - dim [g, g] = 0
+       - Color modes decay, slowly if the coupling is weak
 
     2. Fracton hydro DOES NOT transport gauge information conventionally:
        - Color charges are covariantly conserved, not ordinarily conserved
        - Fracton conservation laws (charge, dipole) apply to ordinary
          (not covariant) charges
-       - The gauge erasure obstruction still applies to the gauge sector
+       - The gauge field still has no conserved flux
 
     3. But fracton hydro DOES preserve more information via:
        - Hilbert space fragmentation locks states into Krylov sectors
@@ -980,7 +980,7 @@ def gauge_information_assessment() -> GaugeInformationAssessment:
     conventional gauge transport.
 
     The assessment follows the argument chain:
-    1. Gauge erasure theorem blocks conventional transport (established)
+    1. No conserved flux protects conventional transport (MagneticFluxCount.lean)
     2. Subsystem symmetries evade GKSW commutativity (rigorous)
     3. Fragmentation preserves exponentially more initial-state info (proven)
     4. But no finite-T analysis of non-Abelian fracton models exists (gap)
@@ -997,9 +997,8 @@ def gauge_information_assessment() -> GaugeInformationAssessment:
             "Fracton hydrodynamics preserves non-Abelian gauge information "
             "PARTIALLY through fragmentation patterns and multipole structure, "
             "NOT through conventional gauge field transport. "
-            "The gauge erasure theorem (GKSW commutativity -> Abelian higher-form "
-            "symmetries -> no non-Abelian Goldstone modes) still blocks conventional "
-            "gauge transport. However, three mechanisms provide a genuine structural "
+            "The gauge field of a semisimple group has no conserved magnetic flux, so "
+            "no symmetry of this kind protects conventional gauge transport. However, three mechanisms provide a genuine structural "
             "loophole: (1) subsystem symmetries are not higher-form symmetries and "
             "evade the GKSW commutativity argument; (2) Hilbert space fragmentation "
             "locks exponentially many initial-state bits into dynamically disconnected "

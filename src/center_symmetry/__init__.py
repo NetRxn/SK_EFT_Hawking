@@ -12,7 +12,7 @@ Subpackage scope:
   the η/s numerical validation is in Phase 6B HPC roadmap.
 
 Cross-references:
-- `lean/SKEFTHawking/GaugeErasure.lean`: SU(N) → discrete 1-form symmetry.
+- `lean/SKEFTHawking/MagneticFluxCount.lean`: SU(N) has no conserved magnetic flux.
 - `lean/SKEFTHawking/SU3kFusion.lean`: SU(3)_1 fusion = Z_3 ring.
 
 Primary references:

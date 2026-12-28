@@ -122,9 +122,8 @@ def bibkey_phase(entry: dict) -> str | None:
     """Return the canonical phase for a CITATION_REGISTRY entry.
 
     Walks `used_in` in order and returns the first paper-source path's
-    phase. Returns None for entries that are only used in `src/`, `docs/`,
-    or other non-paper locations (those don't need a primary-source cache
-    keyed to a phase). In-prep entries (`inprep: True`) are also returned
+    phase. If no path names a paper with a phase, the folder in
+    `primary_source_path` decides, and without one the result is None. In-prep entries (`inprep: True`) are also returned
     as None — they have no primary source to cache.
     """
     if entry.get('inprep'):
@@ -133,6 +132,9 @@ def bibkey_phase(entry: dict) -> str | None:
         phase = paper_phase(path)
         if phase is not None:
             return phase
+    parts = (entry.get('primary_source_path') or '').split('/')
+    if len(parts) > 2 and parts[0] == 'Lit-Search':
+        return parts[1]
     return None
 
 
@@ -256,7 +258,6 @@ CITATION_REGISTRY = {
             'src/core/transonic_background.py',
             'src/core/constants.py',
             'papers/paper1_first_order/paper_draft.tex',
-            'papers/paper3_gauge_erasure/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'First observation of analog Hawking radiation in BEC.',
@@ -297,7 +298,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-3/primary-sources/Kolobov2021.pdf',
         'used_in': [
             'src/wkb/backreaction.py',
-            'papers/paper3_gauge_erasure/paper_draft.tex',
+            'papers/F/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Entanglement verification of Hawking radiation.',
@@ -5753,6 +5754,7 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6d/primary-sources/GaiottoKapustinSeibergWillett2015.pdf',
         'used_in': [
             'papers/paper38_cfl/paper_draft.tex',
+            'papers/paper3_gauge_erasure/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Foundational paper on higher-form (1-form) global symmetries; '
@@ -5855,9 +5857,9 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-3/primary-sources/Adler2024.pdf',
-        'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper3_gauge_erasure/paper_draft.tex`. Title and authors describe the held preprint arXiv:2404.14896. The Nature version has a revised title, Observation of Hilbert space fragmentation and fractonic excitations in 2D, and runs from pages 80 to 85.',
+        'notes': 'Title and authors describe the held preprint arXiv:2404.14896. The Nature version has a revised title, Observation of Hilbert space fragmentation and fractonic excitations in 2D, and runs from pages 80 to 85.',
     },
 
     'AlvarezGaumeWitten1984': {
@@ -6530,23 +6532,6 @@ CITATION_REGISTRY = {
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper8_chirality_master/paper_draft.tex`.',
     },
 
-    'GKSW2015': {
-        'authors': 'D.~Gaiotto, A.~Kapustin, N.~Seiberg, and B.~Willett, JHEP , 172 (2015)',
-        'title': '',
-        'journal': 'JHEP',
-        'volume': 2,
-        'page': None,
-        'year': 2015,
-        'doi': None,
-        'arxiv': None,
-        'doi_verified': False,
-        'inprep': False,
-        'primary_source_path': None,
-        'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
-        'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper3_gauge_erasure/paper_draft.tex`. Title not present in source bibitem.',
-    },
-
     'GarciaEtxebarria2019': {
         'authors': "García-Etxebarria, I. and Montero, M.",
         'title': 'Dai-Freed anomalies in particle physics',
@@ -6676,20 +6661,71 @@ CITATION_REGISTRY = {
     },
 
     'GrozdanovHofmanIqbal': {
-        'authors': 'S.~Grozdanov, D.~M.~Hofman, and N.~Iqbal, Phys.\\ Rev.\\ D , 096003 (2017)',
-        'title': '',
-        'journal': None,
+        'authors': 'Grozdanov, S., Hofman, D. M., Iqbal, N.',
+        'title': 'Generalized global symmetries and dissipative magnetohydrodynamics',
+        'journal': 'PRD',
         'volume': 95,
-        'page': None,
+        'page': '096003',
         'year': 2017,
-        'doi': None,
-        'arxiv': None,
-        'doi_verified': False,
+        'doi': '10.1103/PhysRevD.95.096003',
+        'arxiv': '1610.07392',
+        'doi_verified': None,
         'inprep': False,
-        'primary_source_path': None,
+        'primary_source_path': 'Lit-Search/Phase-3/primary-sources/GrozdanovHofmanIqbal.pdf',
         'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
         'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper3_gauge_erasure/paper_draft.tex`. Title not present in source bibitem.',
+        'notes': 'Magnetohydrodynamics as the hydrodynamics of the conserved magnetic two-form current of U(1) electrodynamics with charged matter.',
+    },
+
+    'Bistrovic2003': {
+        'authors': 'Bistrovic, B., Jackiw, R., Li, H., Nair, V. P., Pi, S.-Y.',
+        'title': 'Non-Abelian fluid dynamics in Lagrangian formulation',
+        'journal': 'PRD',
+        'volume': 67,
+        'page': '025013',
+        'year': 2003,
+        'doi': '10.1103/PhysRevD.67.025013',
+        'arxiv': 'hep-th/0210143',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-3/primary-sources/Bistrovic2003.pdf',
+        'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Classical fluid with a local non-Abelian charge that obeys a fluid form of the Wong equation and couples to a Yang-Mills field.',
+    },
+
+    'ArnoldSonYaffe1999': {
+        'authors': 'Arnold, P., Son, D. T., Yaffe, L. G.',
+        'title': 'Hot B violation, color conductivity, and log(1/alpha) effects',
+        'journal': 'PRD',
+        'volume': 59,
+        'page': '105020',
+        'year': 1999,
+        'doi': '10.1103/PhysRevD.59.105020',
+        'arxiv': 'hep-ph/9810216',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-3/primary-sources/ArnoldSonYaffe1999.pdf',
+        'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Weak coupling g: color of a hard particle randomized at the rate g^2 T ln(1/g); magnetic fields with wavelength 1/(g^2 T) relax in the time 1/(g^4 T ln(1/g)).',
+    },
+
+    'HofmanIqbal2019': {
+        'authors': 'Hofman, D. M., Iqbal, N.',
+        'title': 'Goldstone modes and photonization for higher form symmetries',
+        'journal': 'SciPost Phys.',
+        'volume': 6,
+        'page': '006',
+        'year': 2019,
+        'doi': '10.21468/SciPostPhys.6.1.006',
+        'arxiv': '1802.09512',
+        'doi_verified': None,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-3/primary-sources/HofmanIqbal2019.pdf',
+        'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
+        'provides': [],
+        'notes': 'Goldstone theorem for continuous higher-form symmetries: a perimeter law for the charged defect operator implies a gapless mode.',
     },
 
     'Heading1962': {
@@ -6724,23 +6760,6 @@ CITATION_REGISTRY = {
         'used_in': ['papers/paper29_bbn_unified/paper_draft.tex'],
         'provides': [],
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper29_bbn_unified/paper_draft.tex`.',
-    },
-
-    'HofmanIqbal': {
-        'authors': 'D.~M.~Hofman and N.~Iqbal, SciPost Phys.\\ , 006 (2019)',
-        'title': '',
-        'journal': None,
-        'volume': 6,
-        'page': None,
-        'year': 2019,
-        'doi': None,
-        'arxiv': None,
-        'doi_verified': False,
-        'inprep': False,
-        'primary_source_path': None,
-        'used_in': ['papers/paper3_gauge_erasure/paper_draft.tex'],
-        'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper3_gauge_erasure/paper_draft.tex`. Title not present in source bibitem.',
     },
 
     'Huet1994': {

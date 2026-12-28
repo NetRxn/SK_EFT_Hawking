@@ -1,9 +1,3 @@
-% Non-Abelian Gauge Erasure by Hydrodynamization:
-% A Universal Structural Theorem
-%
-% Target: PRL or PRD Rapid Communication
-% Format: ~4 pages + references
-
 \documentclass[aps,prl,twocolumn,superscriptaddress,showpacs]{revtex4-2}
 
 \usepackage{amsmath,amssymb,amsfonts}
@@ -12,8 +6,7 @@
 
 \begin{document}
 
-\title{Non-Abelian Gauge Erasure by Hydrodynamization: \\
-A Universal Structural Theorem}
+\title{Conserved magnetic fluxes and the gauge fields that survive in hydrodynamics}
 
 \author{J.~Roehm}
 \affiliation{Independent Researcher}
@@ -21,293 +14,168 @@ A Universal Structural Theorem}
 \date{\today}
 
 \begin{abstract}
-We prove that non-Abelian gauge degrees of freedom universally fail to
-survive hydrodynamization, while U(1) gauge structure can persist through
-the 1-form Goldstone mechanism. The argument rests on a structural
-constraint from generalized symmetries: higher-form symmetries must be
-Abelian because operators on codimension $>1$ submanifolds necessarily
-commute. Consequently, non-Abelian gauge theories possess at most discrete
-center symmetries (e.g., $\mathbb{Z}_N$ for SU($N$)), whose spontaneous
-breaking produces domain walls rather than Goldstone bosons. This erasure
-is universal across standard, fracton, and holographic hydrodynamics. We
-verify the result in $\mathcal{N}=4$ super-Yang-Mills theory, a non-confining
-gauge theory where color-charged states exist at all couplings, yet
-holographic hydrodynamics involves exclusively color-singlet operators. The
-theorem is formally verified in \texttt{GaugeErasure.lean}
-(11 theorems, zero axioms, zero \texttt{sorry}). These results establish a
-fundamental boundary for emergent gauge structure in analog gravity and
-condensed matter systems: emergent electrodynamics can survive a
-hydrodynamic layer, but emergent chromodynamics cannot.
+A fluid has a slow mode for every conserved density. A gauge field contributes such a mode if
+one of its magnetic fluxes is conserved, as in magnetohydrodynamics. We count these fluxes for
+a general gauge algebra $\mathfrak{g}$. A two-form that is linear in the field strength is closed for
+every gauge field exactly when the linear functional behind it vanishes on all commutators.
+The number of conserved fluxes is therefore
+$\dim\mathfrak{g} - \dim[\mathfrak{g},\mathfrak{g}]$. For a compact group this is the dimension of the
+center. The result does not depend on charged matter. SU($N$) has no conserved flux and
+U($N$) has one, so the test is whether the center is continuous, and not whether the group is
+Abelian. The Standard Model has one, which the photon carries. A non-Abelian field can still
+have modes that live long at weak coupling, and fluids that carry non-Abelian charge exist.
+No conserved flux of this kind protects them. The count is proved in Lean~4.
 \end{abstract}
 
 \maketitle
 
-%═══════════════════════════════════════════════════════════════════
 \section{Introduction}
-%═══════════════════════════════════════════════════════════════════
 
-The possibility that gauge theories might emerge from underlying
-hydrodynamic or condensed matter systems has been a recurring theme
-in theoretical physics, from the acoustic metric analogy
-\cite{Unruh1981,Visser1998} to string-net condensation
-\cite{Wen2003,LevinWen2006}. A central question for any such program
-is: which gauge structures can survive the coarse-graining inherent in
-a hydrodynamic description?
+Gauge fields may emerge from a condensed-matter system, as in string-net
+condensation~\cite{Wen2003,LevinWen2006} or near Fermi points~\cite{Volovik2003}. Fluids also
+give effective metrics for sound~\cite{Unruh1981,Visser1998}. If the gauge field is to appear
+as a mode of a fluid at long wavelengths, something must keep it from relaxing to local
+equilibrium.
 
-For U(1) gauge theories, the answer is positive. Grozdanov, Hofman, and
-Iqbal demonstrated that the photon can be understood as the Goldstone
-boson of a spontaneously broken magnetic 1-form symmetry
-\cite{GrozdanovHofmanIqbal}, the ``photonization'' theorem. The
-associated magnetohydrodynamics (MHD) is a well-defined hydrodynamic
-theory with propagating gauge degrees of freedom
-\cite{HofmanIqbal,GrozdanovHofmanIqbal}.
+For electromagnetism this is known. The magnetic flux is conserved because field lines do not
+end. Magnetohydrodynamics is the theory of this conserved density together with energy and
+momentum~\cite{GrozdanovHofmanIqbal}. In the language of generalized symmetries, the
+conservation law is a U(1) one-form symmetry, and the photon in vacuum is the Goldstone boson of
+its spontaneous breaking~\cite{GaiottoKapustinSeibergWillett2015,HofmanIqbal2019}.
 
-For non-Abelian gauge theories, the situation is fundamentally
-different. Torrieri \cite{Torrieri2020} showed that local equilibrium of an
-ideal fluid, with one flow frame for the entropy and the charge currents, is
-incompatible with non-Abelian gauge symmetry if the local color charge density
-is not zero. Holographic analyses of strongly coupled gauge theories find only
-color-singlet hydrodynamic modes.
+We ask how many conserved fluxes of this kind a general gauge theory has. The answer is a
+property of the gauge algebra, and it can be proved in a few lines. It corrects a common
+short form, that only Abelian gauge fields survive in hydrodynamics.
 
-Classical fluid equations with color do exist. Nastase and Sonnenschein
-\cite{NastaseSonnenschein2025} give each color component of the current its own
-velocity and derive an Euler--Yang--Mills equation from a Lagrangian. The
-equation conserves non-Abelian helicities, and it has explicit solutions. Two
-direct non-Abelian versions of the Clebsch construction do not lead to it. These
-color velocities are variables of a classical ideal fluid. They are not modes
-that a symmetry keeps gapless. The argument below concerns the second kind only,
-the hydrodynamic modes that follow from a global symmetry.
+\section{Counting conserved fluxes}
 
-In this Letter, we show that a non-Abelian gauge group gives no hydrodynamic
-mode of this kind. The reason is that higher-form symmetries must be Abelian.
-
-%═══════════════════════════════════════════════════════════════════
-\section{The Argument}
-%═══════════════════════════════════════════════════════════════════
-
-\subsection{Higher-form symmetries must be Abelian}
-
-Following Gaiotto, Kapustin, Seiberg, and Willett \cite{GKSW2015},
-a $p$-form global symmetry acts on operators supported on
-$p$-dimensional submanifolds. Charged operators under a $p$-form
-symmetry ($p \geq 1$) are supported on submanifolds of codimension
-$\geq 1$ in space. On a spatial slice $\Sigma$ of dimension $d$,
-such operators can always be deformed to have disjoint support.
-
-\emph{Operators with disjoint support commute.} This is a
-consequence of locality: spacelike-separated operators in any local
-quantum field theory must commute. Therefore, the group of symmetry
-transformations generated by these operators is necessarily Abelian.
-
-This is not a dynamical statement about specific theories. It is a
-structural property of the framework of generalized symmetries itself.
-
-\subsection{Non-Abelian gauge theories: discrete center symmetries}
-
-For a gauge theory with gauge group $G$, the relevant higher-form
-symmetry is a 1-form symmetry associated with the center $Z(G)$:
+Let $\mathfrak{g}$ be the Lie algebra of the gauge group and
+$F_{\mu\nu} = \partial_\mu A_\nu - \partial_\nu A_\mu + [A_\mu, A_\nu]$ the field strength. A linear
+functional $\ell$ on $\mathfrak{g}$ gives a two-form $\ell(F)$. Its flux through a surface is
+conserved if $\ell(F)$ is closed,
 \begin{equation}
-    G = \text{SU}(N) \implies Z(G) = \mathbb{Z}_N \,.
-\end{equation}
-The center symmetry acts on Wilson loops and characterizes confinement
-phases. Crucially, $\mathbb{Z}_N$ is a \emph{discrete} group, not a
-continuous Lie group.
-
-This discreteness is not accidental. For simple compact Lie groups, the center
-is always finite: $\mathbb{Z}_N$ for SU($N$), trivial for
-SO($2k+1$), $\mathbb{Z}_2$ for SO($2k$); the double covers have richer centers
-($\mathbb{Z}_2$ for Spin($2k+1$), $\mathbb{Z}_4$ for Spin($4k+2$),
-$\mathbb{Z}_2 \times \mathbb{Z}_2$ for Spin($4k$)). A
-continuous center would imply a nontrivial Abelian normal subgroup,
-contradicting simplicity.
-
-\subsection{Domain walls, not Goldstone bosons}
-
-The Goldstone theorem requires spontaneous breaking of a
-\emph{continuous} symmetry to produce gapless modes. When a discrete
-symmetry $\mathbb{Z}_N$ is spontaneously broken:
-
-\begin{enumerate}
-    \item The vacuum manifold $G/H$ is a discrete set (not a smooth manifold).
-    \item Interpolation between vacua produces \emph{domain walls} (codimension-1 topological defects).
-    \item There are no gapless Nambu-Goldstone bosons.
-\end{enumerate}
-
-Domain walls are topological objects, not hydrodynamic modes. They do
-not propagate as waves, do not satisfy conservation equations, and do
-not contribute to the hydrodynamic gradient expansion.
-
-\subsection{The erasure theorem}
-
-Combining these three facts:
-\begin{equation}
-\boxed{
-\begin{aligned}
-    &\text{Non-Abelian gauge group} \\
-    &\quad\Rightarrow \text{discrete center symmetry} \\
-    &\quad\Rightarrow \text{domain walls (not Goldstone)} \\
-    &\quad\Rightarrow \text{no hydrodynamic modes from gauge sector}
-\end{aligned}
-}
+  \partial_\mu \ell(F_{\nu\rho}) + \partial_\nu \ell(F_{\rho\mu}) + \partial_\rho \ell(F_{\mu\nu}) = 0 .
+  \label{eq:closed}
 \end{equation}
 
-This is a universal result: it depends only on the Abelianness of the
-gauge group, not on the coupling strength, confinement properties, or
-choice of hydrodynamic framework.
+\emph{Theorem.} Equation~(\ref{eq:closed}) holds for every gauge field if and only if
+$\ell([X,Y]) = 0$ for all $X, Y \in \mathfrak{g}$.
 
-%═══════════════════════════════════════════════════════════════════
-\section{The U(1) Exception}
-%═══════════════════════════════════════════════════════════════════
+If $\ell$ vanishes on commutators, then
+$\ell(F_{\mu\nu}) = \partial_\mu \ell(A_\nu) - \partial_\nu \ell(A_\mu)$, and
+Eq.~(\ref{eq:closed}) holds because partial derivatives commute. For the converse take the
+field $A_0 = X$, $A_1 = x_2 Y$, $A_2 = A_3 = 0$. Then $\ell(F_{01}) = x_2\, \ell([X,Y])$,
+while $\ell(F_{12}) = -\ell(Y)$ is constant and $F_{20} = 0$. The left side of
+Eq.~(\ref{eq:closed}) is $\ell([X,Y])$.
 
-The argument above fails precisely for Abelian gauge groups. U(1)
-gauge theory possesses a \emph{continuous} magnetic 1-form symmetry
-$\text{U}(1)^{(1)}$, generated by the magnetic flux operator
-$\oint_{\Sigma_2} F$. Its spontaneous breaking produces the photon
-as a 1-form Goldstone boson \cite{GrozdanovHofmanIqbal}.
-
-The resulting hydrodynamic theory (magnetohydrodynamics) is a
-consistent, well-studied framework with:
-\begin{itemize}
-    \item Propagating electromagnetic degrees of freedom
-    \item A well-defined derivative expansion \cite{HofmanIqbal}
-    \item Conservation of magnetic flux as a higher-form conserved current
-\end{itemize}
-
-The exact dichotomy is:
+The functionals that vanish on commutators form a space of dimension
 \begin{equation}
-    \text{Gauge DOF survive hydrodynamization}
-    \iff \text{gauge group is Abelian.}
+  n = \dim\mathfrak{g} - \dim[\mathfrak{g},\mathfrak{g}] .
+  \label{eq:count}
 \end{equation}
-This is formalized as the \texttt{erasure\_dichotomy} theorem in
-Lean 4 (see Sec.~\ref{sec:lean}).
+The algebra of a compact group has a nondegenerate invariant form, and then $n$ is the dimension of
+the center of $\mathfrak{g}$. The same functionals are the ones for which $\ell(F)$ is gauge invariant.
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig20_sm_scorecard.png}
-\caption{Standard Model gauge erasure scorecard. SU(3)$_c$ (8 generators)
-and SU(2)$_L$ (3 generators) are erased by hydrodynamization; only U(1)$_Y$
-(1 generator) survives via the 1-form Goldstone mechanism.}
-\label{fig:sm_scorecard}
-\end{figure}
+The proof uses only the definition of $F$ and no equation of motion, so matter of any charge
+leaves the count unchanged. The electric one-form symmetry is different. For SU($N$) it is the
+center $\mathbb{Z}_N$, and matter in the fundamental representation breaks it. For
+electromagnetism with light charges only the magnetic symmetry
+remains~\cite{GrozdanovHofmanIqbal}. Magnetic monopoles would end the field lines. They are not
+part of the smooth gauge fields considered here.
 
-%═══════════════════════════════════════════════════════════════════
-\section{Universality}
-%═══════════════════════════════════════════════════════════════════
+\begin{table}[t]
+\caption{Conserved magnetic fluxes for some gauge algebras.}
+\label{tab:count}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Algebra & $\dim\mathfrak{g}$ & $\dim[\mathfrak{g},\mathfrak{g}]$ & Fluxes $n$ \\
+\colrule
+$\mathfrak{u}(1)$ & $1$ & $0$ & $1$ \\
+$\mathfrak{su}(N)$, $N \ge 2$ & $N^2-1$ & $N^2-1$ & $0$ \\
+$\mathfrak{u}(N)$ & $N^2$ & $N^2-1$ & $1$ \\
+$\mathfrak{su}(3)\oplus\mathfrak{su}(2)\oplus\mathfrak{u}(1)$ & $12$ & $11$ & $1$ \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
 
-\subsection{Standard hydrodynamics}
+Table~\ref{tab:count} lists examples. U($N$) with $N \ge 2$ is not Abelian and has one conserved
+flux, that of $\mathrm{tr}\,F$. In the Standard Model the flux is that of hypercharge. After the
+electroweak symmetry is broken the photon carries it at long distances.
 
-In M\"uller-Israel-Stewart theory, hydrodynamic variables are
-expectation values of conserved currents. Non-Abelian gauge fields
-are \emph{not} associated with conserved currents in the ordinary
-sense. Color charge satisfies $D_\mu J^\mu = 0$ (covariant
-conservation), not $\partial_\mu J^\mu = 0$ (ordinary conservation).
-Covariant conservation does not produce a globally conserved charge
-and therefore does not generate a hydrodynamic mode.
+\section{Relation to generalized symmetries}
 
-\subsection{Fracton hydrodynamics}
+A symmetry under which $p$-dimensional objects are charged acts through operators on surfaces of
+codimension $p+1$~\cite{GaiottoKapustinSeibergWillett2015}. For $p \ge 1$ two such surfaces at nearly equal times can be
+moved past each other, so the operators commute and the symmetry group is Abelian. A
+non-Abelian gauge group therefore cannot appear as a one-form symmetry group. This does not yet
+say which one-form symmetries a theory has. Equation~(\ref{eq:count}) gives the number of
+continuous magnetic ones.
 
-Fracton hydrodynamics preserves dramatically more UV information
-than standard hydrodynamics: dipole conservation, infinitely many
-quasi-conserved multipole charges, and Hilbert space fragmentation
-\cite{Adler2024}. However, the fundamental obstacle is gauge
-\emph{redundancy}, not conservation law count. Color charges are
-covariantly conserved ($D_\mu J^\mu = 0$), making them ineligible as
-fracton-type conserved quantities regardless of additional
-conservation laws.
+SU($N$) theory without fundamental matter has a discrete electric symmetry $\mathbb{Z}_N$. Its
+breaking distinguishes the deconfined phase from the confined one. It gives no Goldstone
+boson, because that requires a continuous symmetry. The SU($N$) sector thus contributes no
+Goldstone boson of a one-form symmetry.
 
-\subsection{$\mathcal{N}=4$ super-Yang-Mills: the decisive test}
+\section{What the count does not exclude}
 
-$\mathcal{N}=4$ SU($N$) SYM is the most stringent test because it
-is \emph{non-confining} at all couplings. Color-charged states exist
-in the spectrum for any $\lambda = g^2 N$. If confinement were the
-mechanism of gauge erasure, $\mathcal{N}=4$ SYM would be a
-counterexample.
+A conserved flux is a sufficient reason for a slow mode. Its absence means that a mode of the
+gauge field is not protected in this way. Three cases show the difference.
 
-Yet holographic hydrodynamics (via AdS/CFT at large $N$, strong
-coupling) involves \emph{exclusively} color-singlet operators. The
-dual gravitational description (black brane hydrodynamics in
-AdS$_5$) knows nothing of the gauge group beyond its rank $N$.
+\emph{Slow modes at weak coupling.} In a hot plasma of a non-Abelian theory with small coupling $g$,
+scattering changes the color of a particle at the rate $g^2 T \ln(1/g)$ up to a constant.
+Magnetic fields with wavelengths of order $1/(g^2T)$ relax in a time of order
+$1/[g^4 T \ln(1/g)]$~\cite{ArnoldSonYaffe1999}. These modes decay at any coupling. For small $g$
+they live much longer than the thermal time $1/T$. In contrast, the decay time of a conserved
+flux grows without limit as the wavelength increases.
+If the theory is free at long distances, for example because it has many light flavors, the vacuum
+approaches $\dim\mathfrak{g}$ decoupled Abelian fields. Hofman and Iqbal suggest reading the massless
+fields of such theories as Goldstone modes of symmetries that hold only in this
+limit~\cite{HofmanIqbal2019}.
 
-This confirms that the erasure is structural (from higher-form
-symmetry commutativity), not dynamical (from confinement). Even
-without confinement, non-Abelian gauge degrees of freedom do not
-survive hydrodynamization.
+\emph{Fluids with color.} Classical fluids with a non-Abelian charge coupled to a Yang--Mills field
+have been constructed~\cite{Bistrovic2003,NastaseSonnenschein2025}. Their color current is
+covariantly conserved, $D_\mu J^\mu = 0$, which is not a conservation law for a gauge-invariant
+density. Local equilibrium with a single flow velocity conflicts with non-Abelian gauge symmetry
+when the color density does not vanish~\cite{Torrieri2020}. Whether such a fluid is a good
+description depends on how fast color relaxes, and the count does not decide this.
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig21_erasure_survey.png}
-\caption{Erasure survey across gauge groups. All non-Abelian groups
-(SU(2)--SU(10), SO(3)--SO(10)) are erased regardless of rank, dimension,
-or center structure. Only U(1) survives. Bar heights indicate group
-dimension (number of generators).}
-\label{fig:erasure_survey}
-\end{figure}
+\emph{Broken gauge groups.} A scalar field in the adjoint representation can break SU(2) to U(1).
+At low energy there is then a photon, although $\mathfrak{su}(2)$ has no conserved flux. The flux of
+the unbroken U(1) is conserved up to the effect of heavy monopoles. The count at low energy is that
+of the unbroken group.
 
-%═══════════════════════════════════════════════════════════════════
-\section{Formal Verification}
-\label{sec:lean}
-%═══════════════════════════════════════════════════════════════════
+\section{Lean proof}
 
-The theorem and its logical chain have been formally verified in
-Lean 4 using the Mathlib library. The formalization includes:
+The theorem and the count are proved in Lean~4 with Mathlib in the module
+\texttt{MagneticFluxCount.lean}. The theorem is \texttt{fluxClosed\_iff}, for gauge fields with
+continuous second derivatives. Equation~(\ref{eq:count}) is
+\texttt{finrank\_flux\_add\_finrank\_commutators}, and the relation to the center is
+\texttt{finrank\_flux\_eq\_center}. The rows of Table~\ref{tab:count} are \texttt{finrank\_flux\_su},
+\texttt{finrank\_flux\_u} and \texttt{finrank\_flux\_standardModel}. The proofs use no axioms beyond
+the three standard ones of Lean. The step from a conserved flux to a slow mode is physics input
+from Ref.~\cite{GrozdanovHofmanIqbal} and is not formalized.
 
-\begin{itemize}
-    \item \texttt{gauge\_erasure}: Non-Abelian $\Rightarrow$ no surviving hydrodynamic modes
-    \item \texttt{u1\_survival}: U(1) $\Rightarrow$ photon as 1-form Goldstone
-    \item \texttt{erasure\_dichotomy}: Survival $\iff$ Abelianness (exact dichotomy)
-    \item \texttt{sm\_only\_u1\_survives}: Standard Model application (SU(3) $\times$ SU(2) $\times$ U(1))
-\end{itemize}
-
-The Lie-theoretic fact that the center of a non-Abelian Lie group is
-finite (discrete), previously axiomatized, is now proved as a theorem.
-All results are proved from definitions.
-
-%═══════════════════════════════════════════════════════════════════
 \section{Implications}
-%═══════════════════════════════════════════════════════════════════
 
-\textbf{For analog gravity:} The acoustic metric program
-\cite{Unruh1981,Visser1998} and its extensions to BEC systems
-\cite{Steinhauer2016,Kolobov2021} can incorporate U(1) gauge
-structure through magnetohydrodynamic analogs, but cannot reproduce
-non-Abelian gauge dynamics through any fluid-based mechanism.
+\emph{Analog systems.} A fluid with a conserved Abelian flux can carry an emergent photon. For an
+emergent SU($N$) field no conserved flux of this kind protects a mode at long wavelengths. A route to
+non-Abelian gauge fields through a fluid therefore needs another reason for the field to stay
+out of equilibrium, for example weak coupling or a scalar field that breaks the group.
 
-\textbf{For emergent gravity:} Programs seeking to derive gravity
-from condensed matter systems (e.g., the Akama-Diakonov-Wetterich
-tetrad mechanism \cite{Diakonov2011,Wetterich2004}) must route
-non-Abelian gauge structure around any hydrodynamic layer, not
-through it. String-net condensation \cite{Wen2003} and Fermi-point
-topology \cite{Volovik2003} provide such bypass routes at the
-microscopic level. However, these routes are not unconstrained:
-the Drinfeld center $Z(\mathcal{C})$ of any fusion category
-$\mathcal{C}$ always has topological central charge $c \equiv 0$
-(mod~8), meaning string-net condensation intrinsically produces
-non-chiral (doubled) topological order. This categorical constraint
-is the formal foundation for the erasure mechanism proved here.
+\emph{Microscopic routes.} String-net condensation~\cite{Wen2003,LevinWen2006} and Fermi
+points~\cite{Volovik2003} give gauge fields in the quantum ground state and not as modes of a fluid.
+The count does not constrain them. The same holds for a tetrad formed by pairs of
+fermions~\cite{Diakonov2011,Wetterich2004}.
 
-\textbf{For the Standard Model:} Of the three factors in
-SU(3)$_c \times$ SU(2)$_L \times$ U(1)$_Y$, only U(1) can survive
-hydrodynamization. After electroweak symmetry breaking, only the
-photon (from U(1)$_\text{EM}$) persists as a hydrodynamic mode.
-
-%═══════════════════════════════════════════════════════════════════
 \section{Conclusion}
-%═══════════════════════════════════════════════════════════════════
 
-We have demonstrated that non-Abelian gauge erasure by
-hydrodynamization is a universal structural theorem, not a
-dynamical accident. The mechanism is the Abelianness constraint on
-higher-form symmetries, which forces non-Abelian gauge theories to
-have only discrete center symmetries, producing domain walls
-rather than Goldstone bosons upon spontaneous breaking. The exact
-dichotomy (survival iff Abelian) and its application to the Standard
-Model are formally verified in Lean 4. This result establishes a
-sharp boundary for any program seeking to derive gauge theories
-from hydrodynamic or fluid-based systems.
+The number of conserved magnetic fluxes that are linear in the field strength is
+$\dim\mathfrak{g} - \dim[\mathfrak{g},\mathfrak{g}]$, whatever the matter content. It is zero for
+SU($N$) and one for U($N$) and for the Standard Model. A mode of the gauge field at long wavelengths
+is protected by such a flux only if the center of the group is continuous.
 
 \begin{acknowledgments}
-Formal verification performed using Lean 4 with the Mathlib library.
-Computational analysis implemented in Python with formal cross-validation.
+The proofs were checked with Lean~4 and Mathlib.
 \end{acknowledgments}
 
 \begin{thebibliography}{99}
@@ -325,12 +193,12 @@ X.-G.~Wen, Phys.\ Rev.\ D \textbf{68}, 065003 (2003).
 M.~A.~Levin and X.-G.~Wen, Phys.\ Rev.\ B \textbf{73}, 035122 (2006).
 
 \bibitem{GrozdanovHofmanIqbal}
-S.~Grozdanov, D.~M.~Hofman, and N.~Iqbal, Phys.\ Rev.\ D \textbf{95}, 096003 (2017).
+S.~Grozdanov, D.~M.~Hofman, and N.~Iqbal, ``Generalized global symmetries and dissipative
+magnetohydrodynamics,'' Phys.\ Rev.\ D \textbf{95}, 096003 (2017).
 
-\bibitem{HofmanIqbal}
-D.~M.~Hofman and N.~Iqbal, SciPost Phys.\ \textbf{6}, 006 (2019).
-
-% Grozdanov2017 removed — duplicate of GrozdanovHofmanIqbal above
+\bibitem{HofmanIqbal2019}
+D.~M.~Hofman and N.~Iqbal, ``Goldstone modes and photonization for higher form symmetries,''
+SciPost Phys.\ \textbf{6}, 006 (2019).
 
 \bibitem{Torrieri2020}
 G.~Torrieri, ``The ideal hydrodynamic limit and non-Abelian gauge symmetries,''
@@ -340,17 +208,16 @@ Eur.\ Phys.\ J.\ A \textbf{56}, 121 (2020), arXiv:1810.12468.
 H.~Nastase and J.~Sonnenschein, ``Nonabelian fluids and helicities,''
 JHEP \textbf{07}, 015 (2025), arXiv:2502.13765.
 
-\bibitem{GKSW2015}
-D.~Gaiotto, A.~Kapustin, N.~Seiberg, and B.~Willett, JHEP \textbf{02}, 172 (2015).
+\bibitem{GaiottoKapustinSeibergWillett2015}
+D.~Gaiotto, A.~Kapustin, N.~Seiberg, and B.~Willett, ``Generalized global symmetries,'' JHEP \textbf{02}, 172 (2015).
 
-\bibitem{Adler2024}
-D.~Adler \textit{et al.}, Nature \textbf{636}, 80 (2024).
+\bibitem{Bistrovic2003}
+B.~Bistrovic, R.~Jackiw, H.~Li, V.~P.~Nair, and S.-Y.~Pi, ``Non-Abelian fluid dynamics in
+Lagrangian formulation,'' Phys.\ Rev.\ D \textbf{67}, 025013 (2003), arXiv:hep-th/0210143.
 
-\bibitem{Steinhauer2016}
-J.~Steinhauer, Nature Phys.\ \textbf{12}, 959 (2016).
-
-\bibitem{Kolobov2021}
-V.~I.~Kolobov \textit{et al.}, Nature Phys.\ \textbf{17}, 362 (2021).
+\bibitem{ArnoldSonYaffe1999}
+P.~Arnold, D.~T.~Son, and L.~G.~Yaffe, ``Hot B violation, color conductivity, and
+log(1/alpha) effects,'' Phys.\ Rev.\ D \textbf{59}, 105020 (1999), arXiv:hep-ph/9810216.
 
 \bibitem{Diakonov2011}
 D.~Diakonov, arXiv:1109.0091 (2011).

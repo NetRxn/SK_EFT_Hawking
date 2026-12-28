@@ -16,7 +16,7 @@ The predictions include:
 Sources:
     - Paper 1: First-order dissipative correction (delta_diss)
     - Paper 2: Second-order + CGL derivation (delta^(2), positivity constraint)
-    - Paper 3: Gauge erasure (structural: only U(1) survives)
+    - Paper 3: Conserved magnetic fluxes of a gauge theory
     - Paper 4: Exact WKB connection formula (delta_k, n_noise, omega_max)
 
 Lean formalization: References theorems from WKBConnection.lean,

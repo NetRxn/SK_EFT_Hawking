@@ -5,9 +5,9 @@ A unified project encompassing:
     frequency-independent delta_diss = Gamma_H/kappa correction.
   - Phase 2 (second-order): Two additional coefficients (gamma_{2,1}, gamma_{2,2}),
     frequency-dependent omega^3 spectral distortion, WKB mode analysis.
-  - Phase 3 (third-order + gauge erasure + exact WKB + ADW gravity):
+  - Phase 3 (third-order + conserved fluxes + exact WKB + ADW gravity):
     * Third-order EFT with parity alternation theorem.
-    * Non-Abelian gauge erasure theorem (universal structural result).
+    * Count of conserved magnetic fluxes of a gauge theory.
     * Exact WKB connection formula (modified unitarity, FDR noise floor).
     * ADW mean-field gap equation (qualified positive: 2 massless gravitons).
   - Phase 4 (experimental predictions + vestigial gravity + fracton + backreaction):
@@ -70,7 +70,7 @@ Subpackages:
     src.core          -- Shared infrastructure (transonic solver, Aristotle, viz)
     src.first_order   -- First-order specific analysis
     src.second_order  -- Second-order enumeration, coefficients, WKB (perturbative)
-    src.gauge_erasure -- Non-Abelian gauge erasure theorem
+    src.gauge_erasure -- Conserved magnetic fluxes of a gauge theory
     src.wkb           -- Exact WKB connection formula + backreaction
     src.adw           -- ADW gap equation + Ginzburg-Landau phase classification
     src.experimental  -- Platform-specific experimental prediction package

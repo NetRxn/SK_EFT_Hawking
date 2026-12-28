@@ -921,7 +921,7 @@ FUSION_EXAMPLES['Fibonacci']['F_matrix_tau'] = np.array([
 
 # Physics connections: how string-net layers connect to existing codebase
 LAYER1_CONNECTIONS = {
-    'gauge_erasure': 'Z(C) always non-chiral (c=0 mod 8) → doubled gauge erased at boundary',
+    'doubled_order': 'Z(C) always non-chiral (c=0 mod 8) → topological order of a string-net is doubled',
     'fracton_hydro': 'Stacked Vec_G string-nets → fracton phases via gauged 1-form symmetry',
     'fracton_nonabelian': 'Cage-net from non-Abelian Vec_G → non-Abelian fracton excitations',
     'chirality_wall': 'Z(C) doubled → intrinsic chirality limitation of string-nets',

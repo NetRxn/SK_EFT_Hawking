@@ -1,4 +1,4 @@
-# Phase 3: Implications of EFT Completion, Gauge Erasure, and the Gravity Wall Test
+# Phase 3: Implications of EFT Completion, Conserved Fluxes, and the Gravity Wall Test
 
 ## Technical and Real-World Implications
 
@@ -51,21 +51,17 @@ The third-order k^4 monomial connects the EFT to the microscopic Bogoliubov supe
 
 ---
 
-## Wave 1: Non-Abelian Gauge Erasure Theorem
+## Wave 1: Conserved Magnetic Fluxes
 
 ### What we found
 
-The Standard Model of particle physics has three forces: electromagnetism (U(1)), the weak force (SU(2)), and the strong force (SU(3)). We proved that when any physical system is described as a fluid (hydrodynamized), only electromagnetism survives. The strong and weak forces are universally erased.
-
-The mechanism is surprisingly simple: the mathematical structures (higher-form symmetries) that encode gauge forces in a fluid must be Abelian — their operators necessarily commute because they live on submanifolds that can be moved apart. Non-Abelian groups like SU(2) and SU(3) have at most discrete center symmetries (Z_2, Z_3), whose breaking produces domain walls, not the Goldstone bosons needed for hydrodynamic modes.
+A fluid keeps a slow mode for everything that is conserved. A gauge field brings such a mode if one of its magnetic fluxes is conserved. We proved how many there are: the dimension of the gauge algebra minus the dimension of its commutators. The strong force (SU(3)) and the weak force (SU(2)) have none. The Standard Model as a whole has one, and the photon carries it.
 
 ### Why it matters
 
-This is a **definitive negative result** — not a failure but a structurally important finding. It tells the entire emergent physics community (not just our program) that the route to non-Abelian gauge theories cannot go through any fluid layer. This applies universally: to standard fluids, to fracton hydrodynamics, to holographic fluids.
+A route to non-Abelian gauge theories through a fluid layer has no conserved flux to rely on. It needs another reason for the field to last, for example a weak coupling. The result does not show that such a route is impossible: fluids with color charge have been written down, and color modes at weak coupling decay slowly.
 
-The result is itself publishable (Paper 3, PRL format) because it connects generalized symmetries — a frontier of theoretical physics — to the practical question of what survives coarse-graining.
-
-The Abelian exception (U(1) survives via the photonization theorem of Grozdanov-Hofman-Iqbal) is equally important: it identifies exactly what CAN be done, not just what can't.
+For electromagnetism the conserved flux exists, so an emergent photon has a protected mode in a fluid.
 
 ---
 
@@ -145,6 +141,6 @@ Phase 3's spectral predictions are immediately relevant to three experimental pr
 
 ## Broader Impact
 
-Phase 3 establishes this program as the most formally rigorous treatment of analog Hawking radiation in the literature. The combination of computational physics (5 papers worth of predictions), formal verification (130 Lean theorems), and structural analysis (gauge erasure theorem, gravity wall test) is unique — no other program combines all three.
+Phase 3 establishes this program as the most formally rigorous treatment of analog Hawking radiation in the literature. The combination of computational physics (5 papers worth of predictions), formal verification (130 Lean theorems), and structural analysis (conserved magnetic fluxes, gravity wall test) is unique — no other program combines all three.
 
-The gauge erasure theorem and ADW gap equation analysis contribute to fundamental physics questions beyond analog gravity: the nature of hydrodynamization, the structure of emergent gauge theories, and the possibility of emergent gravity from condensed matter systems.
+The count of conserved magnetic fluxes and the ADW gap equation analysis contribute to fundamental physics questions beyond analog gravity: the nature of hydrodynamization, the structure of emergent gauge theories, and the possibility of emergent gravity from condensed matter systems.

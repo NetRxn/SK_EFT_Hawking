@@ -21,7 +21,7 @@ Phase 4 delivered six results that transform the research program from theoretic
 
 4. **Acoustic black holes cool as they radiate** — the opposite of astrophysical Schwarzschild BHs. Timescale about 6 × 10^3 s for Steinhauer, against a condensate lifetime of about 0.1 s, so it is not observable there.
 
-5. **Non-Abelian fracton route closed** — four structural obstructions prevent Yang-Mills compatibility. Combined with gauge erasure (Phase 3), the only path to SU(N) bypasses hydrodynamics entirely.
+5. **Non-Abelian fracton route closed** — four structural obstructions prevent Yang-Mills compatibility. SU(N) also has no conserved magnetic flux that would protect a mode of its gauge field (Phase 3).
 
 6. **Fracton-gravity bootstrap gap quantified** at 60% excess cubic vertices. The gap grows with dimension (d-1 excess DOF), confirming it's structural, not a 4D accident.
 
@@ -31,7 +31,7 @@ Phase 4 delivered six results that transform the research program from theoretic
 
 ### Phase 3 (Complete): Structural Results
 
-Phase 3 mapped the boundaries: what fluids can and cannot produce (gauge erasure), the gravity mechanism (ADW gap equation), and the EFT structure through third order (parity alternation).
+Phase 3 mapped the boundaries: which gauge fields have a protected mode in a fluid, the gravity mechanism (ADW gap equation), and the EFT structure through third order (parity alternation).
 
 ### Phase 4 (Complete): Numerical Validation + Experimental Bridge
 
@@ -95,7 +95,7 @@ The Z_3 gauge coarse-graining example quantifies reconstruction fidelity: fracto
 
 ### Why it matters
 
-This addresses the question "can fluid systems carry enough information to encode the Standard Model?" The answer: standard fluids can't (gauge erasure), but fracton fluids carry dramatically more information. The encoding is different (fragmentation patterns, not gauge field DOF), but the information is there.
+This addresses the question "can fluid systems carry enough information to encode the Standard Model?" The answer: in standard fluids no conserved flux protects an SU(N) field, but fracton fluids carry dramatically more information. The encoding is different (fragmentation patterns, not gauge field DOF), but the information is there.
 
 ---
 

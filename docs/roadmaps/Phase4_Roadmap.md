@@ -10,7 +10,7 @@
 
 **What Phase 3 established:**
 - SK-EFT dissipative corrections through third order, parity alternation theorem
-- Non-Abelian gauge erasure: universal structural theorem (Paper 3)
+- Conserved magnetic fluxes: `dim g - dim [g, g]` (Paper 3)
 - Exact WKB connection formula: modified unitarity, FDR noise floor, spectral floor (Paper 4)
 - ADW mean-field gap equation: qualified positive — nontrivial Lorentzian solution for G > G_c, 2 massless spin-2 graviton modes as Higgs bosons, 4 structural obstacles for emergent fermion bootstrap (Paper 5)
 - 130 theorems + 1 axiom (zero sorry), 269 tests, 34 figures, 12 notebooks, 5 papers, 11 Lean modules, 2259 jobs

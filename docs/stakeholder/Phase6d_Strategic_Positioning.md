@@ -11,7 +11,7 @@
 
 Phase 6d delivers the *QCD-side* bridge of the project's framework. Where Phase 5z.1 mapped an abstract scalar channel onto the electroweak Higgs, Phase 6d maps four QCD-physics structures onto the project's machinery:
 
-- *Center symmetry* (W1) — the project's non-Abelian gauge-erasure framework recovers Polyakov-loop confinement.
+- *Center symmetry* (W1) — the discrete center symmetry of SU(N) theory gives the Polyakov loop as the order parameter of confinement.
 - *Chiral SSB* (W2) — the WetterichNJL scalar channel from Phase 5z.1 is the QCD quark condensate.
 - *Color-flavor locking* (W3) — the bare-gauge $\mathbb{Z}_3$ and the emergent diquark-sector $\mathbb{Z}_3$ are identical at the level of the cyclic generator.
 
@@ -127,7 +127,7 @@ First-pass cost trends monotonically downward (12 → 5 → 6 → 4 → 1) as th
 
 Phase 6d marks a tighter integration of the project's emergent-gravity machinery with standard particle physics:
 
-- **Phases 1–4:** SK-EFT, gauge erasure, ADW gap equation, vestigial gravity, experimental bridge.
+- **Phases 1–4:** SK-EFT, conserved magnetic fluxes, ADW gap equation, vestigial gravity, experimental bridge.
 - **Phase 5:** Formal-verification firsts; categorical infrastructure; production MC.
 - **Phase 5z.1:** Higgs-bilinear identification (the template).
 - **Phase 6a:** Emergent-gravity dynamics, GW falsification, BH microstates, horizon MTC.

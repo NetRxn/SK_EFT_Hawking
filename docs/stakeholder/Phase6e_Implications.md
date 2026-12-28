@@ -93,7 +93,7 @@ A failure here would have collapsed the entire Phase 6e chain. Diff invariance i
 
 The nonlinear effective action is varied to produce the equations of motion. The trace-level form is the project's first explicit closed-form derivation of the emergent Einstein equations from the ADW microscopic theory. Multi-channel post-Newtonian (PPN) signatures distinguish the emergent gravity from competing alternatives at solar-system precision: light bending, time-delay (Shapiro), and orbital precession all carry coefficient signatures traceable back to specific heat-kernel terms.
 
-**Lean verification:** Decision Gate E.1 PASS. The biconditional form ties the gauge-erasure selection rule (only U(1) survives — Phase 3 result) to the variational structure: non-Abelian corrections cannot enter without violating gauge erasure.
+**Lean verification:** Decision Gate E.1 PASS.
 
 ### Why it matters
 

@@ -163,7 +163,7 @@ The Drinfeld double D(G) — the algebra whose representations are the anyons of
 
 ### Why it matters
 
-This completes the formal verification of the three-layer architecture from microscopic categorical data to macroscopic experimental predictions. The chirality limitation is the categorical foundation for gauge erasure: because Z(C) is always doubled, gauge information is always redundant and can be projected out at the hydrodynamic boundary.
+This completes the formal verification of the three-layer architecture from microscopic categorical data to macroscopic experimental predictions. The chirality limitation says that Z(C) is always doubled. It does not restrict the modes of a gauge field in a fluid.
 
 ---
 
@@ -188,7 +188,7 @@ The vestigial phase is the most accessible form of emergent gravity — it requi
 ### Wall 1: Non-Abelian Gauge Structure
 **Phase 5 impact: CATEGORICAL FOUNDATION ESTABLISHED.**
 
-The gauge erasure theorem (Phase 3) is now grounded in categorical first principles: Z(C) is always non-chiral (c = 0 mod 8), meaning string-net gauge structure is intrinsically doubled. Non-abelian gauge emergence from Vec_{S₃} produces 8 anyons with non-trivial braiding, but the gauge information is still erased at the hydrodynamic boundary because of the doubling. The only route to unconstrained non-abelian gauge transport remains Layer 1 mechanisms that bypass hydrodynamics — now formally verified through the Drinfeld double formalization.
+Z(C) is always non-chiral (c = 0 mod 8), meaning string-net gauge structure is intrinsically doubled. Non-abelian gauge emergence from Vec_{S₃} produces 8 anyons with non-trivial braiding, but the gauge information is still erased at the hydrodynamic boundary because of the doubling. The only route to unconstrained non-abelian gauge transport remains Layer 1 mechanisms that bypass hydrodynamics — now formally verified through the Drinfeld double formalization.
 
 ### Wall 2: Dynamical Einstein Gravity
 **Phase 5 impact: VESTIGIAL FRAMEWORK ESTABLISHED — Weingarten MC in progress.**

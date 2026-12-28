@@ -43,7 +43,7 @@ The broader program faces three fundamental obstructions. The SK-EFT paper's rel
 
 ### Wall 1: Non-Abelian Gauge Structure
 
-**Status:** Structurally impossible at the fluid layer (universal gauge erasure theorem).
+**Status:** SU(N) has no conserved magnetic flux, so no mode of its gauge field is protected in this way at the fluid layer (Paper 3).
 
 **SK-EFT paper's role:** Neutral. The paper operates entirely within the Abelian/phonon sector, which is exactly where the acoustic metric is valid. The Cuomo et al. result constrains the SK-EFT approach to irrotational/phonon-only sectors (vortex-sector EFT fails due to UV/IR mixing), and our paper respects this boundary. We do not claim to address non-Abelian physics.
 
@@ -89,7 +89,7 @@ The Consolidated Critical Review v3 organizes the research program into tiers. H
 
 **Fracton hydrodynamics SK-EFT (Glorioso et al. JHEP 2023).** The fracton SK-EFT preserves dramatically more UV information than standard Navier-Stokes. Our Lean verification infrastructure could formalize this extension, building toward a verified fracton-hydro → emergent-geometry pipeline.
 
-**Non-Abelian gauge erasure as a formal result (§5.2 of the Critical Review).** The universal structural theorem that non-Abelian gauge DOF cannot survive hydrodynamization is itself publishable. Our formal verification methodology (Lean + Aristotle) could provide the first machine-verified proof of a structural theorem in higher-form symmetry hydrodynamics.
+**The count of conserved magnetic fluxes as a formal result.** The number of conserved fluxes of a gauge theory is the dimension of its algebra minus that of its commutators. The proof is in `MagneticFluxCount.lean`.
 
 ---
 
@@ -132,7 +132,7 @@ Six developments from the Critical Review, any of which would shift the broader 
 2. **Independent BEC Hawking replication** — transforms analog gravity into established experimental physics
 3. **ADW mean-field gap equation solved with emergent fermions** — validates or falsifies the gravity route
 4. **SMG demonstrated with chiral gauge coupling** — closes the vector-like → chiral gap
-5. **Monte Carlo η/s for emergent SU(2) from Walker-Wang** — tests gauge erasure universality
+5. **Monte Carlo η/s for emergent SU(2) from Walker-Wang**
 6. **Resolution of the Wallstrom objection** — completes the Madelung ↔ Schrödinger correspondence
 
 Our paper contributes most directly to item 2: by providing a specific dissipative correction prediction, we give experimentalists a sharper target than "measure the Hawking temperature." We turn a qualitative replication question into a quantitative precision measurement.

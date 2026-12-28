@@ -113,8 +113,8 @@ Nothing else belongs here.
 | `src/fracton/information_retention.py` | Information Retention: Fracton vs Standard Hydrodynamics. |
 | `src/fracton/non_abelian.py` | Non-Abelian Fracton Gauge Theories: Yang-Mills Compatibility Analysis. |
 | `src/fracton/sk_eft.py` | Fracton SK-EFT: Transport Coefficients and Symmetry Structure. |
-| `src/gauge_erasure/__init__.py` | Non-Abelian Gauge Erasure Theorem. |
-| `src/gauge_erasure/erasure_theorem.py` | Non-Abelian Gauge Erasure Theorem: algebraic argument and analysis. In the Standard Model only U(1)_EM survives gauge erasure, so the superfluid phase carries electromagnetic Goldstone modes and nothing else. |
+| `src/gauge_erasure/__init__.py` | Conserved magnetic fluxes of a gauge theory. |
+| `src/gauge_erasure/flux_count.py` | Conserved magnetic fluxes of a gauge theory. |
 | `src/graphene/bilayer_eos.py` | Bilayer graphene equation of state and conformal symmetry breaking. |
 | `src/graphene/hawking_predictions.py` | Hawking temperature predictions for graphene Dirac fluid platforms. |
 | `src/graphene/platform_comparison.py` | Unified multi-platform comparison: BEC, polariton, and graphene. |
@@ -381,8 +381,8 @@ Nothing else belongs here.
 | `notebooks/Phase2_Technical.ipynb` | Second-Order SK-EFT: Frequency-Dependent Corrections to Analog Hawking Radiation — **Authors:** John Roehm **Date:** March 2026 **Phase:** 2 of the SK-EFT Hawking Paper series |
 | `notebooks/Phase3a_ThirdOrder_Stakeholder.ipynb` | Third-Order SK-EFT: A Pattern Emerges — **Authors:** John Roehm **Date:** March 2026 **Audience:** Collaborators, reviewers, and experimentalists |
 | `notebooks/Phase3a_ThirdOrder_Technical.ipynb` | Third-Order SK-EFT: Parity Alternation and the Bogoliubov Connection — **Authors:** John Roehm **Date:** March 2026 **Phase:** 3 of the SK-EFT Hawking Paper series |
-| `notebooks/Phase3b_GaugeErasure_Stakeholder.ipynb` | Why Can't Fluids Carry Color Charge? — **Paper 3 -- Stakeholder Notebook** |
-| `notebooks/Phase3b_GaugeErasure_Technical.ipynb` | Non-Abelian Gauge Erasure: A Universal Structural Theorem — **Paper 3 — Technical Notebook** |
+| `notebooks/Phase3b_GaugeErasure_Stakeholder.ipynb` | Which force fields last in a fluid? — **Paper 3, stakeholder notebook** |
+| `notebooks/Phase3b_GaugeErasure_Technical.ipynb` | Conserved magnetic fluxes of a gauge theory — **Paper 3, technical notebook** |
 | `notebooks/Phase3c_WKBConnection_Stakeholder.ipynb` | From Microscopic BEC Physics to the Observable Hawking Spectrum — **Paper 4 -- Stakeholder Notebook (Phase 3, Wave 2, Item 2D)** |
 | `notebooks/Phase3c_WKBConnection_Technical.ipynb` | Exact WKB Connection Formula for Dissipative Analog Hawking Radiation — **Phase 3 Wave 2 — Item 2D: WKB Connection Formula Technical Notebook** |
 | `notebooks/Phase3d_ADW_Stakeholder.ipynb` | Can Gravity Emerge from Quantum Fermions? — **A Stakeholder Guide to the ADW Gap Equation** |

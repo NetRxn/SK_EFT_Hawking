@@ -3479,9 +3479,8 @@ def center_is_doubled(group_order):
     """The Drinfeld center Z(Vec_G) is always "doubled": it admits a
     gapped boundary and has trivial topological central charge c = 0 mod 8.
 
-    This is the categorical foundation for gauge erasure:
-    the emergent gauge structure from string-nets is always doubled,
-    so gauge information cannot pass through the hydrodynamic boundary.
+    The topological order of a string-net is therefore doubled and not chiral. This
+    does not restrict the modes of a gauge field in a fluid.
 
     Lean: chirality_limitation
     Aristotle: manual

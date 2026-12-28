@@ -79,6 +79,13 @@ def test_bibkey_phase_routes_to_first_paper():
     assert bibkey_phase(e) == "Phase-1-and-Background"
 
 
+def test_bibkey_phase_falls_back_to_the_declared_folder():
+    e = {"used_in": ["src/core/constants.py"],
+         "primary_source_path": "Lit-Search/Phase-3/primary-sources/Kolobov2021.pdf"}
+    assert bibkey_phase(e) == "Phase-3"
+    assert bibkey_phase({"used_in": ["src/core/constants.py"], "primary_source_path": None}) is None
+
+
 def test_bibkey_phase_returns_none_for_inprep():
     """In-prep self-cites have no external primary source."""
     e = CITATION_REGISTRY["Roehm2026Wave1"]

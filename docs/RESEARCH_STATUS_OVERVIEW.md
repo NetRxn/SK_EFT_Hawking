@@ -192,7 +192,7 @@ Recently completed (Phase 5p, April 8 2026):
 **What definitively fails:**
 - Perturbative Wen-ADW coupling: G_Wen approximately 0.0006 vs G_c approximately 4.0 — ~6000x too weak. The perturbative route from Wen's emergent QED to ADW tetrad condensation is closed.
 - Non-Abelian fracton obstruction: fracton gauge symmetries are too rigid for the nonlinearities of Einstein's equations. Machine-proved negative result.
-- Gauge erasure: only U(1)_EM survives passage through a fluid layer. SU(2) and SU(3) produce domain walls, not Goldstone modes. Universal structural theorem, machine-proved. Implication: non-Abelian gauge forces cannot emerge from fluid dynamics but CAN originate from topological order (via the quantum group route in Chain 3).
+- Conserved magnetic fluxes: a gauge field has `dim g - dim [g, g]` of them, whatever the matter content (`MagneticFluxCount.lean`). SU(N) has none, U(N) has one, and the Standard Model has one, which the photon carries. Without such a flux nothing of this kind protects a mode of the gauge field in a fluid. This does not exclude slow color modes at weak coupling or fluids with non-Abelian charge.
 
 **What's open:**
 - Abelian instantons (Csaki et al. 2024) generate unsuppressed 8-fermion vertices for N_f=4 — a non-perturbative mechanism that could bridge the coupling deficit. **Zero-mode counting NOW MACHINE-CHECKED** (InstantonZeroModes.lean, 9 theorems): the 4D index theorem is entirely bypassed via separation of variables (Clifford Cl(4) ≅ Cl(2) ⊗̂ Cl(2)) + 2D angular counting (6×6 diagonal ℤ matrix) + polynomial space dimension. Result: 2|qn| = 4 zero modes per flavor → 16 total for N_f=4 → 8-fermion ADW vertex. Previously RED, now GREEN. The O(1) amplitude (Schwinger model exact) remains physics, but the combinatorial input is machine-checked.
@@ -200,7 +200,7 @@ Recently completed (Phase 5p, April 8 2026):
 - Fermi-point |N|=2 gauge emergence: formalized with explicit rigor tracking (theorem/heuristic/speculative per step). Theorem-level through step 2 only. SU(3) more speculative than SU(2) (proved). Could bypass the spin-connection gap but introduces its own unsolved chirality problem (vector coupling, not chiral).
 - The spin-connection gap (U(1) to SO(3,1)) has no known path. This is the true showstopper for the Wen-ADW route.
 
-**Implication:** Emergent gravity has a clear structural map. The perturbative route is dead. Three alternative routes remain: non-perturbative instantons, vestigial gravity, and Fermi-point topology. The gauge erasure result is a clean selection rule: which forces can emerge from where.
+**Implication:** Emergent gravity has a clear structural map. The perturbative route is dead. Three alternative routes remain: non-perturbative instantons, vestigial gravity, and Fermi-point topology. The count of conserved fluxes says which gauge fields have a protected mode in a fluid.
 
 **Phase 6e extensions (May 2026): nonlinear emergent EFE through Einstein–Cartan torsion.** Six waves push beyond the linearized result of Phase 6a Wave 1 to a calibrated nonlinear emergent-gravity stack:
 - **W1 — Heat-kernel calibration (paper39):** computes Christensen–Duff Dirac heat-kernel coefficients `a₀`, `a₂`, `a₄` to identify Sakharov–Adler `G_N^Sak ↔ G_N^emerg` matching locus and the Planck-anchor reduction. (See `docs/roadmaps/Phase6e_Roadmap.md` and `PAPER_DRAFT_MAPPING.md` row.)
@@ -463,7 +463,7 @@ Between 2026-06-01 and 2026-06-10, sixteen phases (6AA through 6AL, then the QI-
 
 The three-layer architecture (Layer 1 lattice / Layer 2 SK-EFT / Layer 3 emergent SM + GR) is now scope-explicit for what it predicts and what it does *not* predict, with the boundary tightened by Phases 5y, 6m, and 6o W4a.
 
-**In scope (Layer 3):** SM + GR-sector emergent physics under the tested mechanisms — ADW tetrad condensation, gauge erasure, fracton hydrodynamics, and vestigial gravity (with the Phase 6e nonlinear-EFE + Einstein–Cartan torsion calibration).
+**In scope (Layer 3):** SM + GR-sector emergent physics under the tested mechanisms — ADW tetrad condensation, conserved magnetic fluxes, fracton hydrodynamics, and vestigial gravity (with the Phase 6e nonlinear-EFE + Einstein–Cartan torsion calibration).
 
 **Out of scope (under tested mechanisms — *not* a global no-go):**
 - *Volovik-family dark-energy* (Phase 5y closure): four q-theory realizations + vestigial-gravity EOS + second-sound graviton all returned NO-GO for DESI DR2 compatibility; structural obstruction is Gibbs–Duhem locking `w_vac ≡ −1` for any single-scalar self-tuning emergent-vacuum framework.
@@ -546,7 +546,7 @@ The project's axiom count is **0**. The last load-bearing axiom, `gapped_interfa
 - `N_f ≡ 0 mod 3` generation constraint (zero axioms, Ext computation machine-checked)
 - Ext^n_{A(1)}(F₂, F₂) computation (first in any proof assistant — resolution, d² = 0, minimality, dimensions)
 - Change-of-rings isomorphism Ext_A ≅ Ext_{A(1)} (closes topological hypothesis H2)
-- Gauge erasure theorem
+- Count of conserved magnetic fluxes
 - Fracton-gravity incompatibility
 - E8 / Serre mod 8 / algebra-topology separation
 - Ising + Fibonacci MTCs (modularity + Muger triviality), SU(2)_k at k=1..5, SU(3)_k at k=1,2
@@ -584,7 +584,7 @@ The project's axiom count is **0**. The last load-bearing axiom, `gapped_interfa
 
 ### Publication situation
 
-42 paper drafts, 0 submitted as of 2026-06-10 (external communication now routes through the 17-bundle architecture; the per-wave drafts are internal source material). Papers span the chains: first-order (1), second-order (2), gauge erasure (3), exact WKB (4), ADW (5), vestigial gravity + MC (6), chirality formal (7), chirality master (8), SM anomaly + Drinfeld center (9), modular generation constraint (10), quantum group formalization (11), polariton analog Hawking (12), braided MTC + knot invariants (14), verification methodology (15), graphene Dirac-fluid SK-EFT (16a), WRT TQFT pipeline formalization (16b), dark-sector connections (17), geometric quantum gate (18), Phase 5z scalar/Majorana rung (20–21), Phase 6a Track A linearized + FLRW (23), Track B GW170817 vs vestigial graviton (25), Track C BH-entropy + Kaul–Majumdar (26), Track C four-laws BCH (27 — submission-ready), Phase 6b BBN (29), Phase 6c strong-CP topological DE (32), Phase 6c equivalence principle (34), Phase 6c QEC-holography bridge (35), Phase 6d confinement (36), Phase 6d chiral SSB / GMOR (37), Phase 6d CFL color-flavor locking (38), and the Phase 6c W5 RT / Casini–Huerta short note (`note_rt_ch_bounds`). The deliberate strategy has been to push boundaries and cross-validate chains before locking down papers; the per-paper readiness state machine (Phase 5v, 11 gates) now gates submission.
+42 paper drafts, 0 submitted as of 2026-06-10 (external communication now routes through the 17-bundle architecture; the per-wave drafts are internal source material). Papers span the chains: first-order (1), second-order (2), conserved magnetic fluxes (3), exact WKB (4), ADW (5), vestigial gravity + MC (6), chirality formal (7), chirality master (8), SM anomaly + Drinfeld center (9), modular generation constraint (10), quantum group formalization (11), polariton analog Hawking (12), braided MTC + knot invariants (14), verification methodology (15), graphene Dirac-fluid SK-EFT (16a), WRT TQFT pipeline formalization (16b), dark-sector connections (17), geometric quantum gate (18), Phase 5z scalar/Majorana rung (20–21), Phase 6a Track A linearized + FLRW (23), Track B GW170817 vs vestigial graviton (25), Track C BH-entropy + Kaul–Majumdar (26), Track C four-laws BCH (27 — submission-ready), Phase 6b BBN (29), Phase 6c strong-CP topological DE (32), Phase 6c equivalence principle (34), Phase 6c QEC-holography bridge (35), Phase 6d confinement (36), Phase 6d chiral SSB / GMOR (37), Phase 6d CFL color-flavor locking (38), and the Phase 6c W5 RT / Casini–Huerta short note (`note_rt_ch_bounds`). The deliberate strategy has been to push boundaries and cross-validate chains before locking down papers; the per-paper readiness state machine (Phase 5v, 11 gates) now gates submission.
 
 The seven Phase 6 papers (paper29, paper32, paper34, paper35, paper36, paper37, paper38, note_rt_ch_bounds) now drive their abstract / formalization-section counts entirely through `\input{counts.tex}` macros — 14 new macros added (`\strongCpDeThms`, `\strongCpDeTests`, `\epThms`, `\epTests`, `\qecHolographyThms`, `\qecHolographyTests`, `\centerSymmThms`, `\centerSymmTests`, `\chiralSsbThms`, `\chiralSsbTests`, `\cflThms`, `\cflTests`, `\rtChThms`, `\rtChTests`) — eliminating count-literal drift permanently for those papers. The `update_counts.py` helper was extended with `_module_thm_count_strict` (BOL-anchored to avoid over-counting docstring "lemma" prose) + a `_pytest_count` helper.
 

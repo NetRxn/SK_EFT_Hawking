@@ -1,4 +1,4 @@
-# Phase 3: EFT Completion, Gauge Erasure, and the Gravity Wall
+# Phase 3: EFT Completion, Conserved Fluxes, and the Gravity Wall
 
 ## Technical Roadmap — March 2026
 
@@ -18,7 +18,7 @@
 
 **What Phase 3 aims to do:**
 1. Submit the Phase 1+2 papers
-2. Lock in the non-Abelian gauge erasure as a publishable negative result
+2. Count the conserved magnetic fluxes of a gauge theory
 3. Complete the EFT-to-observable chain via exact WKB connection formula
 4. Test the gravity wall via the ADW mean-field gap equation
 5. Extend the EFT to third order + additional Lean enhancements
@@ -49,17 +49,16 @@
 
 ---
 
-### 1B. Non-Abelian Gauge Erasure Paper [LLM + Aristotle]
+### 1B. Conserved Magnetic Fluxes Paper [LLM + Aristotle]
 
-**Goal:** Synthesize the universal non-Abelian gauge erasure theorem into a standalone publishable result connecting generalized symmetries to analog gravity / emergent physics programs.
+**Goal:** Say which gauge fields have a mode in a fluid that a conserved magnetic flux protects.
 
-**The argument (from Critical Review v3 §2.1):**
-1. Higher-form symmetries must be Abelian (operators on codimension >1 submanifolds commute)
-2. Non-Abelian gauge theories have at most discrete Z_N center symmetries
-3. Z_N breaking produces domain walls, not Goldstone bosons → no hydrodynamic modes
-4. This holds universally: standard hydro, fracton hydro, holographic hydro
-5. N=4 SYM (non-confining) is decisive: even color-charged states at all couplings → holographic hydro involves exclusively color-singlet operators
-6. Contrast: U(1) gauge structure DOES survive (1-form Goldstone mechanism, Grozdanov-Hofman-Iqbal)
+**The argument:**
+1. A two-form linear in the field strength is closed for every gauge field exactly when its functional vanishes on commutators.
+2. The number of conserved fluxes is `dim g - dim [g, g]`: none for SU(N), one for U(N), one for the Standard Model. Matter does not change it.
+3. The breaking of the discrete center symmetry of SU(N) gives no Goldstone boson.
+4. The test is a continuous center, not commutativity. U(2) is the counterexample.
+5. Without a conserved flux a mode is not protected. Slow color modes at weak coupling and fluids with non-Abelian charge are not excluded.
 
 **Key references to synthesize:**
 - Grozdanov-Hofman-Iqbal: photonization theorem, U(1) survival
@@ -69,11 +68,11 @@
 - N=4 SYM holographic results (multiple sources)
 
 **Deliverables:**
-- [x] `src/gauge_erasure/` — Python module: erasure_theorem.py with GaugeGroup, HigherFormSymmetry, HydrodynamicFate, full analysis chain, Standard Model + N=4 SYM analysis
-- [x] `lean/SKEFTHawking/GaugeErasure.lean` — 11 Lean theorems + 1 axiom (discrete center): gauge_erasure, u1_survival, erasure_dichotomy, sm_only_u1_survives, concrete SU(2)/SU(3)/U(1) instances
+- [x] `src/gauge_erasure/`: the count computed from explicit generators
+- [x] `lean/SKEFTHawking/MagneticFluxCount.lean`: the count, its relation to the center, and the cases SU(N), U(N) and Standard Model
 - [x] Aristotle submissions (not needed — proofs done directly except 1 axiom from Lie theory)
-- [x] `papers/paper3_gauge_erasure/paper_draft.tex` — PRL format, ~4 pages, covers argument chain + universality + N=4 SYM + formal verification + implications
-- [x] Tests in `tests/test_gauge_erasure.py` — 25 tests covering groups, higher-form symmetry, Goldstone/domain wall, erasure theorem, Standard Model, N=4 SYM
+- [x] `papers/paper3_gauge_erasure/paper_draft.tex`
+- [x] Tests in `tests/test_gauge_erasure.py`
 
 **Estimated LOE:** 2-3 days
 **Risk:** Low-medium. Physics is established; novelty is synthesis + formalization.
@@ -269,7 +268,7 @@ Expand around the saddle point. Count Nambu-Goldstone modes: GL(4,ℝ)/SO(3,1) b
 Day 1-3 (Wave 1):
   John: Review papers for submission (1A)
   John: Run deep research for D+F (1R)
-  LLM:  Gauge erasure paper (1B)
+  LLM:  Conserved fluxes paper (1B)
   LLM:  Third-order EFT + Lean enhancements (1C + 1E)
 
 Day 4-8 (Wave 2):
@@ -288,7 +287,7 @@ Day 6-12 (Wave 3, overlapping with Wave 2 tail):
 |-------|---------------|---------|-------------------|---------|
 | Paper 1 (Phase 1) | PRL | First-order SK-EFT Hawking correction | referenced across modules | 3 |
 | Paper 2 (Phase 2) | PRD | Second-order + CGL + counting formula | referenced across modules | 6 |
-| Paper 3 (1B) | PRL/PRD Rapid | Non-Abelian gauge erasure theorem | 11 + 1 axiom | 2 |
+| Paper 3 (1B) | PRL/PRD Rapid | Conserved magnetic fluxes | `MagneticFluxCount.lean` | 2 |
 | Paper 4 (2D) | PRD | Exact WKB connection formula | 17 | 3 |
 | Paper 5 (3F) | PRD | ADW gap equation (qualified positive) | 21 | 3 |
 

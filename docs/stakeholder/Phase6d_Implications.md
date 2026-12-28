@@ -141,6 +141,6 @@ Phase 6d is **CLOSED** with the W3 ship. Per the roadmap scope-lock decision, re
 
 ## Strategic Reading
 
-Phase 6d's three waves share an architectural pattern: *take an abstract Phase 5z.1 / Phase 6a infrastructure piece and identify it with a known QCD object*. W2 identifies a scalar channel with the quark condensate; W3 identifies an emergent symmetry with the bare-gauge center; W1 ties Polyakov-loop physics to the project's non-Abelian gauge-erasure framework. The cross-derivation correctness-push (W3) is the load-bearing structural anchor.
+Phase 6d's three waves share an architectural pattern: *take an abstract Phase 5z.1 / Phase 6a infrastructure piece and identify it with a known QCD object*. W2 identifies a scalar channel with the quark condensate; W3 identifies an emergent symmetry with the bare-gauge center; W1 treats the center symmetry of SU(N) theory and the Polyakov loop. The cross-derivation correctness-push (W3) is the load-bearing structural anchor.
 
 The quark-hadron continuity story is one of QCD's deepest structural facts: high-density and low-density quark matter are smoothly connected because they share a common $\mathbb{Z}_3$. We've now formalized that fact in machine-checked form, with both sides of the bridge — bare gauge and emergent — independently constructed and shown to agree.

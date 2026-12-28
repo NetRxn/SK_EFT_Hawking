@@ -256,24 +256,14 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         color_keys=["dispersive", "horizon"],
     ),
     FigureSpec(
-        name="fig20_sm_scorecard",
-        function="fig_sm_scorecard",
-        caption="Standard Model gauge erasure scorecard: SU(3)/SU(2)/U(1).",
+        name="fig20_conserved_flux_count",
+        function="fig_conserved_flux_count",
+        caption="Conserved magnetic fluxes: dim g - dim [g, g] for su(N), u(N) and the Standard Model.",
         needs_experiments=False,
-        expected_traces=1,
-        expected_axes={"yaxis": "Group"},
+        expected_traces=2,
+        expected_axes={"yaxis": "Dimension"},
         physics_checks=[],
-        color_keys=["Steinhauer", "Trento"],
-    ),
-    FigureSpec(
-        name="fig21_erasure_survey",
-        function="fig_erasure_survey",
-        caption="Erasure survey across gauge groups: SU(N), SO(N), U(1).",
-        needs_experiments=False,
-        expected_traces=1,
-        expected_axes={},
-        physics_checks=[],
-        color_keys=[],
+        color_keys=["dispersive"],
     ),
     # ─── Phase 3 Wave 2: WKB Connection ──────────────────────────────
     FigureSpec(
@@ -1922,7 +1912,7 @@ def generate_figures() -> dict[str, Path]:
         fig_parity_alternation, fig_damping_rate_third_order,
         fig_spectral_correction_comparison, fig_kappa_crossing_phase3,
         fig_spin_sonic_enhancement_phase3, fig_bogoliubov_connection,
-        fig_sm_scorecard, fig_erasure_survey,
+        fig_conserved_flux_count,
         # Phase 3 Wave 2
         fig_complex_turning_point, fig_effective_surface_gravity,
         fig_decoherence_and_noise, fig_hawking_spectrum_exact,
@@ -2114,8 +2104,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_kappa_crossing_phase3": fig_kappa_crossing_phase3,
         "fig_spin_sonic_enhancement_phase3": fig_spin_sonic_enhancement_phase3,
         "fig_bogoliubov_connection": fig_bogoliubov_connection,
-        "fig_sm_scorecard": fig_sm_scorecard,
-        "fig_erasure_survey": fig_erasure_survey,
+        "fig_conserved_flux_count": fig_conserved_flux_count,
         # Phase 3 Wave 2
         "fig_complex_turning_point": fig_complex_turning_point,
         "fig_effective_surface_gravity": fig_effective_surface_gravity,
@@ -2313,7 +2302,7 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_parity_alternation, fig_damping_rate_third_order,
         fig_spectral_correction_comparison, fig_kappa_crossing_phase3,
         fig_spin_sonic_enhancement_phase3, fig_bogoliubov_connection,
-        fig_sm_scorecard, fig_erasure_survey,
+        fig_conserved_flux_count,
         # Phase 3 Wave 2
         fig_complex_turning_point, fig_effective_surface_gravity,
         fig_decoherence_and_noise, fig_hawking_spectrum_exact,
@@ -2504,8 +2493,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_kappa_crossing_phase3": fig_kappa_crossing_phase3,
         "fig_spin_sonic_enhancement_phase3": fig_spin_sonic_enhancement_phase3,
         "fig_bogoliubov_connection": fig_bogoliubov_connection,
-        "fig_sm_scorecard": fig_sm_scorecard,
-        "fig_erasure_survey": fig_erasure_survey,
+        "fig_conserved_flux_count": fig_conserved_flux_count,
         # Phase 3 Wave 2
         "fig_complex_turning_point": fig_complex_turning_point,
         "fig_effective_surface_gravity": fig_effective_surface_gravity,

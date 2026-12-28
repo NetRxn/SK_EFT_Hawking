@@ -28,7 +28,7 @@
 - 822 tests, 16 modules, 14/14 validation checks, 45 figures, 6 papers, 16 notebooks
 - SK-EFT dissipative corrections through second order, parity alternation theorem
 - Exact WKB connection formula, platform-specific prediction tables
-- Non-Abelian gauge erasure: universal structural theorem
+- Conserved magnetic fluxes: `dim g - dim [g, g]` (Paper 3)
 - ADW gap equation: qualified positive, vestigial gravity numerically confirmed (3-phase structure)
 - Fracton Layer 2: exponentially more UV info, binomial counting, non-Abelian fracton negative result
 - Chirality wall: 2/4 GS conditions evaded, conditional status
@@ -455,9 +455,7 @@
 1. **Gauge emergence:** Z(Vec_G) ≅ Rep(D(G)) where D(G) is the Drinfeld double — recovers DW gauge theory
 2. **Non-Abelian gauge for non-Abelian G:** For G = S_3, the anyons have non-trivial fusion multiplicities N^k_{ij} > 1 and matrix-valued braiding
 3. **Chirality wall theorem:** Z(C) always has trivial topological central charge c = 0 (mod 8) — string-nets intrinsically produce non-chiral (doubled) topological order
-4. **Gauge erasure connection:** The doubled nature of Z(C) is the categorical foundation for our gauge erasure theorem (Paper 3) — gauge information is erased at the hydrodynamic boundary because the emergent gauge structure is always doubled
-
-**This is the Layer 1 → Layer 2 bridge theorem** — connecting microscopic categorical data to the macroscopic gauge erasure that our existing Lean modules formalize.
+4. **Doubled order:** Z(C) admits a gapped boundary, so the topological order of a string-net is doubled. This does not restrict the modes of a gauge field in a fluid
 
 **Deep research (complete):** `Lit-Search/Phase-5/Formalizing the Drinfeld double in Lean 4- a gap analysis and construction blueprint.md`
 

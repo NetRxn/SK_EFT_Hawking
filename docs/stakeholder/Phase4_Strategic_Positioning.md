@@ -19,7 +19,7 @@ Phase 3 mapped the boundaries of what fluids can and cannot produce. Phase 4 doe
 
 **Phase 4 impact: FURTHER CONSTRAINED — fracton loophole partially quantified, non-Abelian fracton route closed.**
 
-Phase 3 closed the gauge wall at the standard hydro layer (gauge erasure theorem). Phase 4 investigated whether fracton hydrodynamics could circumvent this. Result: fracton hydro preserves more information (formally verified: `fracton_exceeds_standard_general`), but the non-Abelian fracton route is closed (4 obstructions, formally verified: `obstructions_individually_sufficient`). The Z_3 coarse-graining example shows partial preservation of gauge-invariant information through fracton encoding, but this is fundamentally different from conventional gauge transport.
+Phase 3 showed that no conserved magnetic flux protects an SU(N) field at the standard hydro layer. Phase 4 investigated whether fracton hydrodynamics could circumvent this. Result: fracton hydro preserves more information (formally verified: `fracton_exceeds_standard_general`), but the non-Abelian fracton route is closed (4 obstructions, formally verified: `obstructions_individually_sufficient`). The Z_3 coarse-graining example shows partial preservation of gauge-invariant information through fracton encoding, but this is fundamentally different from conventional gauge transport.
 
 **Strategic consequence:** The only remaining route to non-Abelian gauge structure is through Layer 1 mechanisms (string-nets, Fermi-point topology) that bypass hydrodynamics entirely. This was already the Phase 3 assessment; Phase 4 confirms it by closing the fracton alternative.
 
@@ -75,7 +75,7 @@ The TPF construction evades 2 of 4 GS no-go conditions (formally verified: `evad
 | Paper | Target | Priority | Novelty claim |
 |-------|--------|----------|---------------|
 | Paper 1 (PRL) | First-order SK-EFT Hawking correction | Highest | First dissipative correction to analog Hawking radiation |
-| Paper 3 (PRL) | Gauge erasure theorem | High | Universal structural theorem |
+| Paper 3 (PRL) | Conserved magnetic fluxes | High | Which gauge fields have a protected mode in a fluid |
 | Paper 5 (PRD) | ADW gap equation | High | First mean-field test of emergent gravity with formal verification |
 | Paper 4 (PRD) | Exact WKB connection | Medium-High | Non-perturbative spectral predictions with noise floor |
 | Paper 6 (PRD) | Vestigial gravity | Medium-High | First numerical evidence for vestigial metric phase |

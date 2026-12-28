@@ -258,15 +258,15 @@ falsifiers ($\KSS = 0$ and $\KSS = 1$) labeled.
 \section{Cross-bridges}
 \label{sec:bridges}
 
-\subsection{Higher-form symmetry biconditional}
+\subsection{Electric and magnetic one-form symmetry}
 
-The most substantive cross-bridge to the project's existing
-gauge-erasure infrastructure is the biconditional
-\texttt{higher\_form\_discrete\_iff\_non\_abelian}: among continuous
-gauge groups, the 1-form symmetry is exactly discrete if and only if
-the gauge group is non-abelian. This identifies center-symmetry
-confinement as the gauge-erasure dichotomy specialized to non-abelian
-groups.
+The center $\mathbb{Z}_N$ is the electric one-form symmetry of SU($N$)
+theory without fundamental matter. A gauge theory can also have continuous magnetic
+one-form symmetries, one for each conserved magnetic flux. Their number is
+$\dim\mathfrak{g} - \dim[\mathfrak{g},\mathfrak{g}]$, which vanishes for SU($N$)
+(\texttt{MagneticFluxCount.finrank\_flux\_su}). The breaking of the discrete
+symmetry in the deconfined phase therefore gives no Goldstone boson. For U($N$) the
+number is one, although the group is not Abelian.
 
 \subsection{Modular-tensor-category center bridge}
 
@@ -291,10 +291,8 @@ Fig.~\ref{fig:polyakov}.
 \section{Outlook}
 \label{sec:outlook}
 
-The center-symmetry framing of confinement aligns naturally with the
-project's gauge-erasure infrastructure (continuous non-abelian gauge
-group $\to$ discrete 1-form symmetry $\to$ Polyakov-loop order
-parameter), specializes to a precise dichotomy on the Lean side, and
+The center symmetry of SU($N$) theory gives the Polyakov loop as an order
+parameter for confinement, and it
 provides a clean bracket for the Walker--Wang transport prediction
 near the KSS bound. Numerical validation of $\KSS$ for non-abelian
 anyon-mediated transport in concrete substrates is the natural

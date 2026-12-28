@@ -24,7 +24,7 @@ The 32 existing drafts in `papers/paperN_*/`. For each: title, status before str
 |---|---|---|---|---|
 | `paper1_first_order` | First-order dissipative analog Hawking | PRL | **D1 §2** (BEC predictions + δ_diss) + **F §4** (summary) | Lift-section |
 | `paper2_second_order` | Second-order SK-EFT | PRD | **D1 §3** (counting + parity alternation + ω³) + **F §4** | Lift-section |
-| `paper3_gauge_erasure` | Gauge erasure | PRL | **D3 §3** (gauge erasure selection rule) + **F §3** | Lift-section |
+| `paper3_gauge_erasure` | Conserved magnetic fluxes | PRL | **D3 §3** (which gauge fields have a protected mode) + **F §3** | Lift-section |
 | `paper4_wkb_connection` | Exact WKB connection | PRD | **D1 §4** (exact WKB + three non-perturbative effects) + **F §4** | Lift-section |
 | `paper5_adw_gap` | ADW gap equation | PRD | **D3 §2** (ADW + tetrad gap + bifurcation) + **F §6** | Lift-section |
 | `paper6_vestigial` | Vestigial gravity + MC | PRD | **D3 §10** (vestigial-MC status note, conditional on RHMC convergence at L≥8) + **F §6** | Lift-section (conditional) |

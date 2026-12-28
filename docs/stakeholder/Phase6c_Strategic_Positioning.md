@@ -113,7 +113,7 @@ Phase 6c shifts the strategy: each wave constructs a *bridge* to a famous open p
 Phase 6c marks a qualitative shift from *internal theoretical development* to *external falsification engineering*:
 
 - **Phases 1–2:** SK-EFT corrections (δ_disp, δ_diss, δ²) and counting.
-- **Phase 3:** Structural mapping (gauge erasure, WKB, ADW gap equation).
+- **Phase 3:** Structural mapping (conserved magnetic fluxes, WKB, ADW gap equation).
 - **Phase 4:** Numerical validation + experimental bridge.
 - **Phase 5:** Formal-verification firsts (chirality wall, fusion categories, Drinfeld double).
 - **Phase 6a:** Emergent-gravity machinery (linearized EFE, FLRW, GW, BH microstates, horizon MTC).

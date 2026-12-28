@@ -19,7 +19,8 @@ Information retention comparison:
     - Strong HSF (1D): >= O(L) bits preserved (Sala et al.)
 
 Gauge information assessment:
-    - Standard hydro erases all non-Abelian gauge DOF (gauge erasure theorem)
+    - A non-Abelian gauge field without a U(1) factor has no conserved magnetic
+      flux that would protect a hydrodynamic mode (src.gauge_erasure)
     - Fracton hydro preserves more through fragmentation patterns, NOT as
       conventional gauge field DOF but as multipole/fragmentation structure
     - The GKSW commutativity argument does not apply to subsystem symmetries

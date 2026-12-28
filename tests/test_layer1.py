@@ -138,8 +138,8 @@ class TestLayer1Connections:
     def test_four_connections(self):
         assert len(LAYER1_CONNECTIONS) == 4
 
-    def test_gauge_erasure_connection(self):
-        assert 'gauge_erasure' in LAYER1_CONNECTIONS
+    def test_doubled_order_connection(self):
+        assert 'doubled_order' in LAYER1_CONNECTIONS
 
     def test_fracton_hydro_connection(self):
         assert 'fracton_hydro' in LAYER1_CONNECTIONS

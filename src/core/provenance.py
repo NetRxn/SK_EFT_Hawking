@@ -3959,15 +3959,15 @@ PAPER_DEPENDENCIES = {
         ],
     },
     'paper3_gauge_erasure': {
-        'title': 'Paper 3: Non-Abelian Gauge Erasure (PRL)',
-        'topic': 'Universal structural theorem — U(1) survives',
+        'title': 'Paper 3: Conserved Magnetic Fluxes of a Gauge Theory (PRL)',
+        'topic': 'Which gauge fields have a protected mode in hydrodynamics',
         'formulas': [],  # structural theorem, not formula-based
-        'lean_modules': ['GaugeErasure'],
-        'platforms': ['Steinhauer'],
+        'lean_modules': ['MagneticFluxCount'],
+        'platforms': [],
         'key_claims': [
-            'Non-Abelian gauge DOF erased by hydrodynamization',
-            'Only U(1)_EM survives as continuous Goldstone',
-            'SM analysis: SU(3)→domain walls, SU(2)→domain walls, U(1)→Goldstone',
+            'The number of conserved fluxes linear in F is dim g - dim [g, g]',
+            'su(N) has none, u(N) has one, whatever the matter content',
+            'The Standard Model has one, which the photon carries',
         ],
     },
     'paper4_wkb_connection': {
@@ -4507,7 +4507,7 @@ def get_params_for_paper(paper_num):
     paper_map = {
         1: bec_params,
         2: bec_params,
-        3: bec_params,  # gauge erasure references BEC context
+        3: [],  # conserved fluxes: a theorem on Lie algebras
         4: bec_params,
         5: [],  # ADW — model params, not experimental
         6: [],  # vestigial — MC model

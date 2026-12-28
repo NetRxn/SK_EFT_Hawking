@@ -35,7 +35,7 @@ Phase 4 validated numerically, closed dead ends, and built the experimental brid
 
 **What:** D(G) with twisted multiplication, conjugation action, anyon counting. Gauge emergence theorem Z(Vec_G) ≅ Rep(D(G)) stated. Chirality limitation proved. Layer 1→2→3 bridge formalized.
 
-**Why it matters strategically:** The Drinfeld double is the algebraic engine of Dijkgraaf-Witten gauge theory — the simplest topological gauge theory. Formalizing it connects our gauge erasure theorems (Phase 3) to their categorical origin, completing the three-layer architecture with formal verification at every level.
+**Why it matters strategically:** The Drinfeld double is the algebraic engine of Dijkgraaf-Witten gauge theory — the simplest topological gauge theory. Formalizing it gives the string-net layer its algebra.
 
 ### 4. Vestigial MC Framework with Weingarten Integration
 
@@ -55,7 +55,7 @@ Phase 4 validated numerically, closed dead ends, and built the experimental brid
 
 | Wall | Phase 4 Status | Phase 5 Status | Next Step |
 |------|---------------|----------------|-----------|
-| **1. Non-Abelian Gauge** | Fracton route closed, standard hydro erases | Categorical foundation: Z(C) doubled → gauge erasure is a theorem of categorical algebra | Wave 4D: Fermi-point topological invariant (blocked by Bott periodicity) |
+| **1. Non-Abelian Gauge** | Fracton route closed, no conserved flux for SU(N) in standard hydro | Z(C) is doubled | Wave 4D: Fermi-point topological invariant (blocked by Bott periodicity) |
 | **2. Einstein Gravity** | Vestigial confirmed (mean-field) | Weingarten multi-channel MC framework Lean-verified; production run in progress | Weingarten + NJL production MC, finite-size scaling |
 | **3. Chirality** | 2/4 GS conditions evaded (informal) | 5/9 GS conditions formally violated; first machine-checked analysis; chirality limitation theorem | Paper 7 submission; engage GS/TPF communities |
 
@@ -98,7 +98,7 @@ Phase 4 validated numerically, closed dead ends, and built the experimental brid
 Phase 5 marks a qualitative shift in the program's maturity:
 
 - **Phases 1-2:** Theoretical development (corrections, counting, spectral formulas)
-- **Phase 3:** Structural mapping (gauge erasure, WKB connection, ADW gap equation)
+- **Phase 3:** Structural mapping (conserved magnetic fluxes, WKB connection, ADW gap equation)
 - **Phase 4:** Numerical validation + experimental bridge
 - **Phase 5:** Formal verification + categorical foundations + production MC
 

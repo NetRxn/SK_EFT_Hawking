@@ -2017,132 +2017,38 @@ def fig_bogoliubov_connection(
     return fig
 
 
-def fig_sm_scorecard() -> go.Figure:
-    """Standard Model gauge group bar chart: SU(3)/SU(2)/U(1), colored by survives/erased.
+def fig_conserved_flux_count() -> go.Figure:
+    """Dimension of a gauge algebra, split into commutators and conserved fluxes.
 
-    Shows the gauge erasure theorem applied to each factor of the SM gauge group,
-    with blue (dispersive) for surviving (U(1)) and amber (dissipative) for erased (SU(3), SU(2)).
+    The number of conserved magnetic fluxes is dim g - dim [g, g], computed from the
+    generators in src.gauge_erasure.
     """
-    from src.gauge_erasure.erasure_theorem import standard_model_analysis
+    from src.gauge_erasure import commutator_dimension, conserved_flux_count, standard_model, su, u
 
-    sm = standard_model_analysis()
-
-    groups = list(sm.keys())
-    dims = [sm[g].group.dim for g in groups]
-    survives = [sm[g].survives for g in groups]
-    colors = [COLORS["dispersive"] if s else COLORS["dissipative"] for s in survives]
-    labels = ["SURVIVES" if s else "ERASED" for s in survives]
+    algebras = [su(2), su(3), su(4), u(1), u(2), u(3), u(4), standard_model()]
+    names = [a.name for a in algebras[:-1]] + ["Standard<br>Model"]
+    inside = [commutator_dimension(a) for a in algebras]
+    fluxes = [conserved_flux_count(a) for a in algebras]
 
     fig = go.Figure()
-
     fig.add_trace(go.Bar(
-        x=groups, y=dims,
-        marker_color=colors,
-        marker_line=dict(width=2, color="black"),
-        text=labels,
-        textposition="outside",
-        textfont=dict(size=12, family=FONT["family"]),
-        hovertemplate="%{x}<br>dim=%{y}<br>%{text}<extra></extra>",
+        x=names, y=inside, name="Commutators", marker_color="#B8BCC4",
+        hovertemplate="%{x}<br>dim [g, g] = %{y}<extra></extra>",
     ))
-
-    # Add center subgroup annotations
-    for i, g in enumerate(groups):
-        center = sm[g].group.center
-        fig.add_annotation(
-            x=i, y=dims[i] / 2,
-            text=f"Center: {center}",
-            font=dict(size=10, color="white"),
-            showarrow=False,
-        )
-
-    fig.update_xaxes(title_text="SM Gauge Group Factor")
-    fig.update_yaxes(title_text="Group Dimension")
-
-    apply_layout(fig,
-        height=450, width=550,
-        title=dict(text="<b>Standard Model Gauge Erasure Scorecard</b>",
-                   font=TITLE_FONT),
-    )
-
-    return fig
-
-
-def fig_erasure_survey() -> go.Figure:
-    """Survey bar chart of gauge erasure across SU(N), SO(N), and U(1) groups.
-
-    Shows which gauge groups survive (blue) vs are erased (amber) upon
-    hydrodynamization, demonstrating the universality of the theorem.
-    """
-    from src.gauge_erasure.erasure_theorem import (
-        gauge_erasure_analysis, su, so, u1,
-    )
-
-    # Build survey data
-    groups = []
-    names = []
-    survive_flags = []
-    dimensions = []
-
-    # SU(N) series
-    for N in range(2, 11):
-        g = su(N)
-        result = gauge_erasure_analysis(g)
-        groups.append(g)
-        names.append(f"SU({N})")
-        survive_flags.append(result.survives)
-        dimensions.append(g.dim)
-
-    # SO(N) series
-    for N in range(3, 11):
-        g = so(N)
-        result = gauge_erasure_analysis(g)
-        groups.append(g)
-        names.append(f"SO({N})")
-        survive_flags.append(result.survives)
-        dimensions.append(g.dim)
-
-    # U(1)
-    g = u1()
-    result = gauge_erasure_analysis(g)
-    groups.append(g)
-    names.append("U(1)")
-    survive_flags.append(result.survives)
-    dimensions.append(g.dim)
-
-    colors = [COLORS["dispersive"] if s else COLORS["dissipative"] for s in survive_flags]
-    labels = ["Survives" if s else "Erased" for s in survive_flags]
-
-    fig = go.Figure()
-
     fig.add_trace(go.Bar(
-        x=names, y=dimensions,
-        marker_color=colors,
-        marker_line=dict(width=1, color="black"),
-        text=labels,
-        textposition="outside",
-        textfont=dict(size=9),
-        hovertemplate="%{x}<br>dim=%{y}<br>%{text}<extra></extra>",
+        x=names, y=fluxes, name="Conserved fluxes", marker_color=COLORS["dispersive"],
+        text=[f"{n} flux" if n == 1 else f"{n} fluxes" for n in fluxes],
+        textposition="outside", cliponaxis=False,
+        hovertemplate="%{x}<br>conserved fluxes = %{y}<extra></extra>",
     ))
-
-    # Visual dividers between group families
-    fig.add_vline(x=8.5, line=dict(color=COLORS["cross"], width=1, dash="dot"),
-                  annotation_text="SU(N) | SO(N)", annotation_position="top",
-                  annotation_font=dict(size=10, color=COLORS["cross"]))
-    fig.add_vline(x=16.5, line=dict(color=COLORS["cross"], width=1, dash="dot"),
-                  annotation_text="SO(N) | U(1)", annotation_position="top",
-                  annotation_font=dict(size=10, color=COLORS["cross"]))
-
-    fig.update_yaxes(title_text="Group Dimension")
-
+    fig.update_xaxes(title_text="Gauge algebra")
+    fig.update_yaxes(title_text="Dimension", range=[0, 18])
     apply_layout(fig,
-        height=500, width=900,
-        title=dict(text="<b>Gauge Erasure Survey: Which Gauge Groups Survive Hydrodynamization?</b>",
-                   font=TITLE_FONT),
+        height=450, width=760,
+        title=dict(text="<b>Conserved magnetic fluxes by gauge algebra</b>", font=TITLE_FONT),
     )
-
-    # Set tickangle after apply_layout to ensure it is not overridden
-    fig.update_xaxes(title_text="Gauge Group", tickangle=-45)
-
+    fig.update_layout(barmode="stack", bargap=0.35,
+                      legend=dict(x=0.01, y=0.99, xanchor="left", yanchor="top"))
     return fig
 
 

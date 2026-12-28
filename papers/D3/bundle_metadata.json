@@ -22,14 +22,14 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.GaugeErasure.gauge_erasure",
-      "claims": "§3 — CLOSURE 1: the hydrodynamic layer erases non-Abelian one-form gauge symmetry",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.MagneticFluxCount.fluxClosed_iff",
+      "claims": "§3: a two-form linear in the field strength is closed for every gauge field exactly when the functional vanishes on commutators",
+      "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.GaugeErasure.u1_survival",
-      "claims": "§3 — only U(1) survives fluid-cell coarse-graining as a continuous one-form",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.MagneticFluxCount.finrank_flux_standardModel",
+      "claims": "§3: the Standard Model has one conserved magnetic flux",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.coupling_ratio_small",

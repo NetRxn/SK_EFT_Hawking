@@ -484,34 +484,29 @@ supplies a one-form $U(1)$ with one generator, while the ADW substrate uses the
 six-dimensional $\mathrm{SO}(3,1)$ spin connection of
 \eqref{eq:composite-tetrad} as an independent field.
 
-\subsection*{Gauge erasure under coarse-graining}
+\subsection*{Which gauge fields have a protected mode in a fluid}
 
 The substrate is a dissipative many-body system, and its long-wavelength
 description is a Schwinger--Keldysh effective field theory of the slow
-modes obtained by integrating out the fast ones~\cite{GloriosoLiu2018}.
-Coarse-graining to fluid cells is not neutral about which gauge structure
-survives it. The one-form symmetry relevant to a hydrodynamic mode is
-carried by the centre of the gauge group, and a continuous one-form
-symmetry is the case in which the centre is the whole group, that
-is, the case in which the group is Abelian
-(\texttt{Gauge\lb{}Erasure.\lb{}survives\lb{}Hydro\_\lb{}iff\_\lb{}comm}). For a non-Abelian group
-the centre is a proper subgroup, which is discrete when the group is simple
-(\texttt{Gauge\lb{}Erasure.\lb{}not\_\lb{}survives\lb{}Hydro\_\lb{}of\_\lb{}noncomm},
-\texttt{Gauge\lb{}Erasure.\lb{}dihedral3\_\lb{}erased}), and breaking a discrete symmetry
-gives no Goldstone mode, so the non-Abelian gauge
-sector contributes no hydrodynamic mode at all. An Abelian continuous group
-does survive, its one-form symmetry photonising into a gapless mode
-(\texttt{Gauge\lb{}Erasure.\lb{}circle\_\lb{}survives}). The two cases exhaust the
-possibilities: gauge degrees of freedom survive coarse-graining if and only
-if the group is Abelian (\texttt{Gauge\lb{}Erasure.\lb{}erasure\_\lb{}dichotomy}).
+modes obtained by integrating out the fast ones~\cite{GloriosoLiu2018}. A gauge
+field has a slow mode for every conserved magnetic flux. A two-form
+$\ell(F)$ that is linear in the field strength is closed for every gauge field
+exactly when the functional $\ell$ vanishes on the commutators of the gauge
+algebra $\mathfrak{g}$
+(\texttt{Magnetic\lb{}Flux\lb{}Count.\lb{}flux\lb{}Closed\_\lb{}iff}). The number of conserved
+fluxes is therefore $\dim\mathfrak{g} - \dim[\mathfrak{g},\mathfrak{g}]$, and for a compact
+group it is the dimension of the centre
+(\texttt{Magnetic\lb{}Flux\lb{}Count.\lb{}finrank\_\lb{}flux\_\lb{}eq\_\lb{}center}). Matter of any
+charge leaves the count unchanged.
 
-Applied to the Standard-Model gauge group, $\mathrm{SU}(3)_c$ and
-$\mathrm{SU}(2)_L$ are erased and only $U(1)$ survives
-(\texttt{Gauge\lb{}Erasure.\lb{}sm\_\lb{}only\_\lb{}u1\_\lb{}survives}). This holds for the gauge
-groups without matter. Fundamental matter breaks the centre symmetries explicitly, and
-the photon mode is then protected by the magnetic one-form symmetry. The
-$U(1)$ that survives is the photon and carries no information about the tetrad
-channel.
+$\mathrm{SU}(N)$ has no such flux and $\mathrm{U}(N)$ has one
+(\texttt{Magnetic\lb{}Flux\lb{}Count.\lb{}finrank\_\lb{}flux\_\lb{}su},
+\texttt{Magnetic\lb{}Flux\lb{}Count.\lb{}finrank\_\lb{}flux\_\lb{}u}). The Standard Model has one,
+which the photon carries after electroweak symmetry breaking
+(\texttt{Magnetic\lb{}Flux\lb{}Count.\lb{}finrank\_\lb{}flux\_\lb{}standard\lb{}Model}). The modes of the
+$\mathrm{SU}(3)$ and $\mathrm{SU}(2)$ fields are not protected in this way. They decay, and
+at weak coupling they can decay slowly. The photon mode carries no information about the
+tetrad channel.
 
 %% =====================================================================
 %% S3

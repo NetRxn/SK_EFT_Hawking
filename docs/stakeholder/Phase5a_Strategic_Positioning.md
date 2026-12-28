@@ -63,7 +63,7 @@ Option B: Submit Paper 8 as a standalone comprehensive paper, subsuming Paper 7'
 ## Impact on the Three Structural Walls
 
 ### Non-Abelian Gauge Wall: Unchanged
-Phase 5a does not address non-Abelian gauge structure. The universal erasure theorem (Paper 3) remains the definitive result. Non-Abelian gauge structure must bypass the fluid layer (Layer 1 → Layer 3 directly).
+Phase 5a does not address non-Abelian gauge structure. SU(N) has no conserved magnetic flux (Paper 3), so a route through the fluid layer has no such protection. The direct route is from Layer 1 to Layer 3.
 
 ### Dynamical Gravity Wall: Unchanged
 The vestigial MC framework (Phase 5) and RHMC production (in flight) address this wall. Phase 5a's chirality results are independent of gravity.

@@ -40,7 +40,7 @@ The architecture commits to **Standard Model + General Relativity
 emergent physics** under the tested mechanisms:
 - **ADW tetrad condensation** producing emergent gravity (Phase 3
   Wave 3)
-- **Gauge erasure** producing `U(1)` from non-Abelian lattice
+- **Conserved magnetic fluxes**: `dim g - dim [g, g]`, one for the Standard Model
   (Phase 3 Wave 2)
 - **Fracton hydrodynamics** producing subdiffusive emergent currents
   (Phase 4 Wave 2-3)
