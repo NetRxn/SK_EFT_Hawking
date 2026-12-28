@@ -158,3 +158,11 @@ All four recorded in `docs/review_finding_supersessions.json`. Post-remediation:
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: The compilation section states the explicit recursion and the numerical cover from SolovayKitaevExplicit and FibonacciNumericBound. The draft no longer states or cites a result from these modules, whose recursion uses larger constants and an existential base cover. The modules stay in the library and in the D8 development.
+
+## 2026-12-28 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: States the horizon boundary condition in its present form, with SU(2)_k and Fibonacci as examples, and the separate condition on the central charge (#630, #647).

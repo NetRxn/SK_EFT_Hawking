@@ -1,6 +1,6 @@
 # Bundle D4 — Source Manifest
 
-**Auto-generated:** 2026-06-10
+**Auto-generated:** 2026-12-28
 **Tool:** `scripts/bundle_source_manifest.py`
 **Source mapping:** `docs/PAPER_DRAFT_MAPPING.md`
 **Bundle anchor list:** `docs/agents/claims-reviewer-bundle-prompts.md` §`D4`
@@ -15,18 +15,18 @@
 | `_phase6o_W3a_lean_only` | §8 | (unspecified) | (see mapping) | (missing) |
 | `_phase6p_W2cd_lean_only` | §9.1-9.2 | (unspecified) | (see mapping) | (missing) |
 | `_phase6w_W5_lean_only` | §"Categorical-Chern ↔ real-space-Chern bridge" | (unspecified) | (see mapping) | (missing) |
-| `note_rt_ch_bounds` | §8 | Lift-section | (see mapping) | 2026-04-27T18:45:54Z |
-| `paper11_quantum_group` | §2 | Lift-section | (see mapping) | 2026-06-10T20:01:33Z |
-| `paper14_braided_mtc` | §3 | Lift-section | (see mapping) | 2026-05-12T12:44:21Z |
-| `paper16_wrt_tqft` | §5 | Lift-section | (see mapping) | 2026-05-12T12:44:55Z |
-| `paper18_doublon_gate` | §6 | Lift-section | (see mapping) | 2026-06-10T17:54:58Z |
-| `paper35_qec_holography` | §7 | Lift-section | (see mapping) | 2026-04-27T18:45:49Z |
-| `paper9_sm_anomaly_drinfeld` | §4 | Lift-section | (see mapping) | 2026-06-10T17:54:49Z |
+| `note_rt_ch_bounds` | §8 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
+| `paper11_quantum_group` | §2 | Lift-section | (see mapping) | 2026-12-28T10:33:37Z |
+| `paper14_braided_mtc` | §3 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
+| `paper16_wrt_tqft` | §5 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
+| `paper18_doublon_gate` | §6 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
+| `paper35_qec_holography` | §7 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
+| `paper9_sm_anomaly_drinfeld` | §4 | Lift-section | (see mapping) | 2026-12-28T10:00:25Z |
 
 ## Coverage notes
 
 - Insertion points are derived from `PAPER_DRAFT_MAPPING.md`'s "New destination(s)" column.
-- "Last source modification" is the latest mtime in `papers/<source>/`, used by `validate.py --check bundle_source_freshness` (CHECK 22).
+- "Last source modification" is the latest eligible mtime in `papers/<source>/`. The separate `bundle_source_freshness` reader additionally excludes bundle metadata and append logs.
 - `Lift-flagship` rows appear in the F bundle's manifest as well as the source's primary bundle.
 - Re-run `scripts/bundle_source_manifest.py --bundle D4` after any change to `docs/PAPER_DRAFT_MAPPING.md` affecting this bundle.
 
