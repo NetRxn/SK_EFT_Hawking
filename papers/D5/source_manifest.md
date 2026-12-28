@@ -1,6 +1,6 @@
 # Bundle D5 — Source Manifest
 
-**Auto-generated:** 2026-12-27
+**Auto-generated:** 2026-12-28
 **Tool:** `scripts/bundle_source_manifest.py`
 **Source mapping:** `docs/PAPER_DRAFT_MAPPING.md`
 **Bundle anchor list:** `docs/agents/claims-reviewer-bundle-prompts.md` §`D5`
@@ -14,10 +14,10 @@
 | `_phase6n_W1c_writeup` | §13 | (unspecified) | (see mapping) | (missing) |
 | `_phase6n_W2b_lean_only` | §13 | (unspecified) | (see mapping) | (missing) |
 | `_phase6o_W4a_lean_only` | §11 | (unspecified) | (see mapping) | (missing) |
-| `paper17_dark_sector` | §2 | Lift-section | (see mapping) | 2026-12-27T08:18:09Z |
+| `paper17_dark_sector` | §2 | Lift-section | (see mapping) | 2026-12-27T11:54:16Z |
 | `paper29_bbn_unified` | §4 | Lift-section | (see mapping) | 2026-12-27T07:11:55Z |
 | `paper32_strong_cp_de` | §5 | Lift-section | (see mapping) | 2026-12-27T07:11:55Z |
-| `paper34_equivalence_principle` | §6 | Lift-section | (see mapping) | 2026-12-27T07:11:55Z |
+| `paper34_equivalence_principle` | (see mapping) | Lift-section | (see mapping) | 2026-12-27T11:54:06Z |
 | `paper42b_cc_emergent` | §7 | Lift-section | (see mapping) | 2026-12-27T07:11:55Z |
 
 ## Coverage notes

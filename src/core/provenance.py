@@ -28,7 +28,7 @@ import numpy as np
 
 PARAMETER_PROVENANCE = {
 
-    'OPTICAL_TES_MC_FWHM': {
+    'TES_MC.fwhm_measured': {
         'value': 34.0,
         'unit': 'meV',
         'tier': 'LITERATURE',
@@ -46,7 +46,7 @@ PARAMETER_PROVENANCE = {
         'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
     },
 
-    'OPTICAL_TES_M_FWHM': {
+    'TES_M.fwhm_measured': {
         'value': 40.0,
         'unit': 'meV',
         'tier': 'LITERATURE',
@@ -64,7 +64,7 @@ PARAMETER_PROVENANCE = {
         'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
     },
 
-    'OPTICAL_TES_S_FWHM': {
+    'TES_S.fwhm_measured': {
         'value': 54.0,
         'unit': 'meV',
         'tier': 'LITERATURE',
@@ -80,6 +80,48 @@ PARAMETER_PROVENANCE = {
         'human_verified_date': None,
         'human_verified_notes': None,
         'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'WALTER2017_READOUT.T1': {
+        'value': 7.6e-6,
+        'unit': 's',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Relaxation time of the qubit, 7.6 microseconds.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
+    'WALTER2017_READOUT.t_integration': {
+        'value': 88e-9,
+        'unit': 's',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Integration time at which the highest fidelity is reported.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
+    'WALTER2017_READOUT.fidelity': {
+        'value': 0.992,
+        'unit': 'dimensionless',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Reported readout fidelity 1 - P(e|g) - P(g|e) at 88 ns integration.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
     },
 
     # ── Fundamental constants ──────────────────────────────────────
@@ -3939,8 +3981,10 @@ PAPER_DEPENDENCIES = {
         'platforms': [],
         # Explicit — D12 depends on no BEC platform, so the platform mechanism reaches
         # nothing here. Registered 2026-07-31 (round-8 finding 2.4).
-        'parameters': ['MATHER_1982_GRADIENT_REDUCTION', 'OPTICAL_TES_MC_FWHM',
-                       'OPTICAL_TES_M_FWHM', 'OPTICAL_TES_S_FWHM'],
+        'parameters': ['MATHER_1982_GRADIENT_REDUCTION', 'TES_MC.fwhm_measured',
+                       'TES_M.fwhm_measured', 'TES_S.fwhm_measured',
+                       'WALTER2017_READOUT.T1', 'WALTER2017_READOUT.t_integration',
+                       'WALTER2017_READOUT.fidelity'],
         'key_claims': [
             "Mather's \"as much as 30 %\" is quoted with no stated convention; the PSD and "
             "amplitude readings differ by 21.5 points at gamma(2,4).",

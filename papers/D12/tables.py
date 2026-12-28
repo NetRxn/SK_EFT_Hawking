@@ -38,7 +38,11 @@ import math
 from collections.abc import Callable
 
 from scripts.paper_tables import Col
-from src.core.constants import OPTICAL_TES_BATH_TEMPERATURE, OPTICAL_TES_DEVICES
+from src.core.constants import (
+    OPTICAL_TES_BATH_TEMPERATURE,
+    OPTICAL_TES_DEVICES,
+    WALTER2017_READOUT,
+)
 from src.core.formulas import (
     calorimeter_energy_variance_floor,
     folklore_gap_exponent,
@@ -284,7 +288,7 @@ def _fwhm_mev(device: dict, xi: float) -> float:
 
 def _resolution_rows() -> list[dict[str, str]]:
     return [{
-        'device': name,
+        'device': name.removeprefix('TES_'),
         'floor': f"{_fwhm_mev(d, 1.0):.1f}",
         'floor_beta': f"{_fwhm_mev(d, 1.0 + 2.0 * d['beta']):.1f}",
         'model': f"{d['fwhm_device_model']:.0f}",
@@ -301,11 +305,23 @@ def _ratio(name: str, with_beta: bool) -> str:
 
 for _name in OPTICAL_TES_DEVICES:
     for _tag, _beta in (('proved', False), ('beta', True)):
-        SCALARS[f'resolution_ratio_{_tag}_{_name.lower()}'] = {
+        SCALARS[f'resolution_ratio_{_tag}_{_name.removeprefix("TES_").lower()}'] = {
             'description': f'D12: measured width of sensor {_name} over the limit at '
                            + ('xi = 1 + 2 beta.' if _beta else 'xi = 1.'),
             'value': lambda n=_name, b=_beta: _ratio(n, b),
         }
+
+# ── Relaxation floor against a published readout ────────────────────────────
+
+SCALARS['walter_average_error'] = {
+    'description': 'D12: average error (1 - F)/2 of the readout of Walter et al., in units of 1e-3.',
+    'value': lambda: _fmt(1e3 * (1.0 - WALTER2017_READOUT['fidelity']) / 2.0, 1),
+}
+SCALARS['walter_relaxation_floor'] = {
+    'description': 'D12: (1 - exp(-t/T1))/2 with t set to the integration time, in units of 1e-3.',
+    'value': lambda: _fmt(-0.5e3 * math.expm1(
+        -WALTER2017_READOUT['t_integration'] / WALTER2017_READOUT['T1']), 1),
+}
 
 TABLES = {
     'energy_resolution': {
