@@ -1581,29 +1581,91 @@ LEGACY_DRAFT_DANGLING_REF_CEILING = 1
 #: needs a stated reason in the same commit.**
 BIBITEM_TITLE_DRIFT_CEILING = 6
 
-#: Cited bibkeys with NO identifiers (`primary_source_path`/`doi`/`arxiv` all None) and NO
-#: declared `citation_class` — read by `citation_primary_sources_present` (ADR-014 D7).
+#: Identity ratchet for cited bibkeys with no primary-source cache, no identifiers
+#: (`primary_source_path`/`doi`/`arxiv` all None) and no declared `citation_class`
+#: (ADR-014 D7). Snapshot of the exact live undeclared population from the read-only
+#: production check on clean main 8b9804a305ea2fdea45ec20b0f859afb4d36cf56
+#: on 2026-12-28. The old scalar ceiling left headroom when unrelated cache/registry
+#: entries changed. Those changes must not permit a different unfinished bibkey.
 #:
-#: ⚠️ These are NOT textbook exemptions. Until 2026-08-15 they read as such: the exemption
-#: fired on `path is None and doi is None and arxiv is None`, a PROXY for "canonical pre-DOI
-#: textbook" that every unfinished entry satisfies. The incentive ran backwards — recording a
-#: textbook's DOI REMOVED its exemption and demanded a cache, so the emptier an entry was, the
-#: more exempt it became. 129 of 544 cited bibkeys sat in that branch and **74 of them carried
-#: an auto-generated `\bibitem` stub for `notes`**: nobody had ever said what they were.
-#:
-#: Measured 2026-08-15 after migrating the 51 entries that DID carry a human-authored
-#: rationale (textbook 24 · pre_arxiv 22 · software 5) to an explicit `citation_class`. The
-#: residue is 74 stubs + 4 under-populated entries whose `notes` prose carries an identifier
-#: the structured field never got (`isabelleCBO`, `leanQI2025`, `survey2021`) or an open TODO
-#: (`Sola2023`).
-#:
-#: A RATCHET WITH ZERO HEADROOM, and unlike `abstract_only` (ADR-014 D4) it BLOCKS: the remedy
-#: is authoring, not acquisition, so no purchase queue stalls behind it. Its real job is the
-#: incentive: blanking a field to dodge the cache requirement now lands the entry HERE and
-#: pushes the count over this ceiling, turning the check red. **Lower this as entries are
-#: established; back-filling `citation_class` onto the residue to lower it reproduces the very
-#: defect it records.**
-CITATION_UNDECLARED_CLASS_CEILING = 74
+#: These are NOT textbook exemptions. Live unresolved identities must be a subset
+#: of this tuple; any new identity fails even when the live count is smaller.
+#: Remove identities only after durable resolution/removal is established; cache
+#: presence on a single machine is not a new allocation. Never back-fill the
+#: declaration merely to reduce this debt. Do not add new debt to the baseline.
+CITATION_UNDECLARED_CLASS_BASELINE: tuple[str, ...] = (
+    "ABP1967",
+    "AnantramDatta1996",
+    "AndersonBFP2013",
+    "Aristotle",
+    "Aristotle2025",
+    "Berry1989",
+    "Blanter2000",
+    "BruillardGRW2017",
+    "CallenWelton1951",
+    "CoutantParentani2010",
+    "CriticalReview2026",
+    "Crossley:2017",
+    "DPR1991",
+    "DarkSectorSynthesisLean",
+    "Davies1990",
+    "Drinfeld1986",
+    "FK2010",
+    "FK2011",
+    "FangGu2024",
+    "FangGuLean",
+    "Fernandes2019",
+    "FractonDarkMatterLean",
+    "FreedHopkins2021",
+    "GKSW2015",
+    "Heading1962",
+    "HiddenSectorClassificationLean",
+    "HofmanIqbal",
+    "InonuWigner1953",
+    "Iorio2012",
+    "Jacobson1996",
+    "Jimbo1986",
+    "Kondo1989",
+    "Onsager1944",
+    "Paper10",
+    "Paper5",
+    "Paper8",
+    "Paper9",
+    "PaperI",
+    "Phase6bRoadmap",
+    "Rademacher1973",
+    "Rokhlin1952",
+    "Romatschke2010",
+    "Roy2016",
+    "Selch2025",
+    "Sexty2013",
+    "Steinhauer2019",
+    "Stolz1993",
+    "Vladimirov2012",
+    "Vollhardt2013",
+    "Volovik2003",
+    "Wen2006",
+    "Wetterich2005",
+    "Witten1982",
+    "Zaremba1999",
+    "alphaproof",
+    "aristotle",
+    "bhmv1995",
+    "diFrancesco1997",
+    "fidkowski2010",
+    "flw2002",
+    "hietala2021",
+    "isabelleCBO",
+    "leanQI2025",
+    "mss2024",
+    "paper14",
+    "physlean",
+    "rt1991",
+    "survey2021",
+    "turaev2010",
+    "wenzl1988",
+    "witten1989",
+)
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)

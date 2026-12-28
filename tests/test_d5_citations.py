@@ -195,7 +195,10 @@ class TestProvenanceDoiInRegistry:
 class TestCitationPrimarySourcesPresent:
     """Every `\\cite{}`d bibkey has a cached primary source on disk."""
 
-    def _run(self, tmp_path, monkeypatch, *, drafts, registry, cached=()):
+    def _run(self, tmp_path, monkeypatch, *, drafts, registry, cached=(),
+             baseline=()):
+        # Do not make synthetic corpus assertions depend on the live cache or debt.
+        monkeypatch.setattr(_c, "CITATION_UNDECLARED_CLASS_BASELINE", baseline)
         papers = tmp_path / "papers"
         for code, body in drafts.items():
             (papers / code).mkdir(parents=True, exist_ok=True)
@@ -267,6 +270,80 @@ class TestCitationPrimarySourcesPresent:
             "somewhere else — absence is granting an exemption again")
         assert "1 UNDECLARED-class" in det["summary"].message
         assert "0 declared-class-exempt" in det["summary"].message
+        assert r.passed is False and det["undeclared_class"].passed is False
+
+    def test_new_identity_FAILS_even_when_three_other_debts_resolve(self, tmp_path,
+                                                                  monkeypatch):
+        """The former scalar gate passed a new debt when old caches arrived."""
+        allowed = ("DebtA", "DebtB", "DebtC")
+        registry = {key: {} for key in (*allowed, "NewDebt", "OffCorpus")}
+        r = self._run(tmp_path, monkeypatch,
+                      drafts={"D1": r"\cite{DebtA,DebtB,DebtC}"},
+                      registry=registry, baseline=allowed)
+        assert r.passed is True
+        details = {d.name: d for d in r.details}
+        assert details["undeclared_class"].warning
+        assert "3/3" in details["undeclared_class"].message
+        assert "OffCorpus" not in details["undeclared_class"].message
+
+        # A different live cache population, three resolutions, and one new
+        # unresolved cited key. The old ceiling of 3 would give false success.
+        r = self._run(tmp_path, monkeypatch,
+                      drafts={"D1": r"\cite{DebtA,DebtB,DebtC,NewDebt}"},
+                      registry=registry, cached=allowed, baseline=allowed)
+        details = {d.name: d for d in r.details}
+        assert r.passed is False
+        assert not details["undeclared_class"].passed
+        assert "NewDebt" in details["undeclared_class"].message
+        assert "1 UNDECLARED-class" in details["summary"].message
+        assert "OffCorpus" not in details["undeclared_class"].message
+
+    def test_identity_baseline_allows_resolutions_and_removed_citations(self, tmp_path,
+                                                                      monkeypatch):
+        baseline = ("DebtCached", "DebtDeclared", "DebtRemoved")
+        r = self._run(tmp_path, monkeypatch,
+                      drafts={"D1": r"\cite{DebtCached,DebtDeclared}"},
+                      registry={
+                          "DebtCached": {},
+                          "DebtDeclared": {
+                              "citation_class": "textbook",
+                              "exempt_reason": "Canonical monograph verified via its "
+                                               "publisher catalogue and secondary review.",
+                          },
+                      }, cached=("DebtCached",), baseline=baseline)
+        details = {d.name: d for d in r.details}
+        assert r.passed is True
+        assert "0 UNDECLARED-class" in details["summary"].message
+        assert details["undeclared_class"].passed
+        inactive = details["undeclared_class_baseline_inactive"]
+        assert all(key in inactive.message for key in baseline)
+        # The identity set is stable across cache loss, but it doesn't buy a
+        # different key. A durable resolution can be retired in a reviewed edit.
+        (tmp_path / "ws/Lit-Search/Phase-1-and-Background/primary-sources/"
+         "DebtCached.pdf").unlink()
+        r = ck.check_citation_primary_sources_present()
+        assert r.passed is True
+        assert "1 UNDECLARED-class" in {
+            d.name: d for d in r.details}["summary"].message
+
+    def test_malformed_identity_baseline_FAILS_even_with_no_live_debt(self, tmp_path,
+                                                                     monkeypatch):
+        for baseline in (None, [], ("Debt", "Debt"), ("",), (17,),
+                         ("Debt A",), ("Debt,Other",), ("Debt\\name",)):
+            r = self._run(tmp_path, monkeypatch,
+                          drafts={"D1": r"\cite{OurWork}"},
+                          registry={"OurWork": {"inprep": True}}, baseline=baseline)
+            assert r.passed is False
+            assert not {d.name: d for d in r.details}[
+                "undeclared_class_baseline"].passed
+        # Missing declaration must also fail closed, even with no live debt.
+        self._run(tmp_path, monkeypatch, drafts={"D1": r"\cite{OurWork}"},
+                  registry={"OurWork": {"inprep": True}})
+        monkeypatch.delattr(_c, "CITATION_UNDECLARED_CLASS_BASELINE")
+        r = ck.check_citation_primary_sources_present()
+        assert r.passed is False
+        assert not {d.name: d for d in r.details}[
+            "undeclared_class_baseline"].passed
 
     def test_an_unknown_citation_class_FAILS_rather_than_exempting(self, tmp_path,
                                                                    monkeypatch):
@@ -919,16 +996,14 @@ class TestExemptionIsClaimedNotInferred:
             f"the entry its exemption. If it has fallen back toward zero, the exemption "
             f"is being inferred from absence again.")
 
-    def test_the_undeclared_ceiling_has_ZERO_headroom(self):
-        """Guide §2.3 — a ceiling above the live population cannot fire. The ratchet's job
-        is to red the check the moment one new undeclared entry appears, which it cannot do
-        with slack."""
-        from src.core.constants import CITATION_UNDECLARED_CLASS_CEILING as CEIL
+    def test_live_undeclared_class_has_no_unadmitted_identities(self):
+        """Measure real usage and live cache, but don't demand count equality:
+        durable resolutions and host-local cache changes must not make the test red."""
         res = ck.check_citation_primary_sources_present()
-        n = int(self._summary(res).split(" UNDECLARED-class")[0].split("/ ")[-1])
-        assert n == CEIL, (
-            f"{n} undeclared entries against a ceiling of {CEIL}. Slack here is headroom "
-            f"for exactly the defect the ceiling records; lower it to {n}.")
+        details = {d.name: d for d in res.details}
+        assert "undeclared_class_baseline" not in details, (
+            "The committed identity baseline is invalid")
+        assert details["undeclared_class"].passed, details["undeclared_class"].message
 
     # ── production seeds ─────────────────────────────────────────────────────────
     def test_seeding_a_DOI_onto_a_declared_textbook_KEEPS_it_exempt(self):
@@ -967,13 +1042,15 @@ class TestExemptionIsClaimedNotInferred:
     def test_seeding_AWAY_a_declaration_turns_the_check_RED(self):
         """FIRES ON THE SEEDED DEFECT, and on the old predicate too. Strip `citation_class`
         and `exempt_reason` from a real declared textbook and it becomes what it would have
-        been all along: an entry with no identifiers and nothing said about it. That is one
-        over the frozen ceiling, so the check must go red.
+        been all along: an entry with no identifiers and nothing said about it. That is a
+        new identity outside the frozen baseline, so the check must go red regardless
+        of unrelated resolutions.
 
         Under the replaced predicate the stripped entry is exempt again and the check stays
         GREEN — this test is the one that cannot pass both ways."""
         from seed_journal import seeded_mutation
-        from src.core.constants import CITATION_UNDECLARED_CLASS_CEILING as CEIL
+        from src.core.constants import CITATION_UNDECLARED_CLASS_BASELINE as BASELINE
+        assert "KobayashiNomizu1963" not in BASELINE
         orig = self.REG.read_text(encoding="utf-8")
         seeded = self._edit_entry(
             orig, "KobayashiNomizu1963",
@@ -986,7 +1063,7 @@ class TestExemptionIsClaimedNotInferred:
                 res = self._reloaded_result()
                 det = {d.name: d for d in res.details}
                 # Prove the seed reached the imported object, not just the file. The
-                # message's key sample is truncated to eight, so it cannot carry this.
+                # message alone cannot prove that the mutation reached the imported object.
                 from src.core.citations import CITATION_REGISTRY as _seeded_reg
                 assert _seeded_reg["KobayashiNomizu1963"].get("citation_class") is None, (
                     "the seed did not reach the imported registry — the reload is inert "
@@ -995,7 +1072,8 @@ class TestExemptionIsClaimedNotInferred:
                     "stripping an entry down to no-metadata left the check GREEN — "
                     "absence is buying the exemption again")
                 assert det["undeclared_class"].passed is False
-                assert f"{CEIL + 1} cited bibkey(s)" in det["undeclared_class"].message
+                assert "KobayashiNomizu1963" in det["undeclared_class"].message
+                assert "NEW undeclared-class" in det["undeclared_class"].message
         finally:
             self._restore_registry_module()
 

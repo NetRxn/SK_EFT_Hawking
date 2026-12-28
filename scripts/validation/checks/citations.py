@@ -577,6 +577,24 @@ def _cache_fidelity(path, ext: str) -> str:
     return "metadata"
 
 
+def _validate_undeclared_class_baseline(value: object) -> frozenset[str]:
+    """Validate the committed identity baseline, independent of the live cache.
+
+    A missing or malformed declaration is an implementation defect, not permission
+    to allow a citation. Do not require keys still to be cited or in the registry:
+    resolving/removing a debt is allowed, and the external cache can vary by host.
+    """
+    if not isinstance(value, tuple):
+        raise ValueError("CITATION_UNDECLARED_CLASS_BASELINE must be a tuple of bibkeys")
+    for key in value:
+        if (not isinstance(key, str) or not key
+                or not key.isprintable() or re.search(r"[\s{},\\]", key)):
+            raise ValueError(f"invalid baseline bibkey: {key!r}")
+    if len(set(value)) != len(value):
+        raise ValueError("duplicate bibkey in CITATION_UNDECLARED_CLASS_BASELINE")
+    return frozenset(value)
+
+
 @register_check("citation_primary_sources_present",
                 "Every cited external bibitem has a primary-source cache, its fidelity "
                 "tier is decided by what the file holds rather than by its extension so "
@@ -604,9 +622,9 @@ def check_citation_primary_sources_present() -> CheckResult:
       into the `doi` field in the same commit, and all 17 stay exempt.
     * **Absence buys nothing.** An entry with no identifiers and no declared class is
       `undeclared_class` — the honest state — ratcheted against
-      `CITATION_UNDECLARED_CLASS_CEILING` with zero headroom. Blanking a field to dodge
-      the cache requirement now pushes that count OVER its ceiling and turns the check
-      red, which is the old incentive with its sign corrected.
+      `CITATION_UNDECLARED_CLASS_BASELINE` by exact bibkey identity, with zero headroom
+      for a new debt. Blanking a field to dodge the cache requirement turns the check
+      red even when unrelated entries have been resolved.
 
     An unknown `citation_class`, or a declared class without a usable `exempt_reason`,
     is a hard FAIL — that population is small, declared, and entirely ours to author,
@@ -776,9 +794,15 @@ def check_citation_primary_sources_present() -> CheckResult:
         not_cached.append((bibkey, phase, sorted(usage[bibkey])))
 
     # Report
-    from src.core.constants import (
-        CITATION_UNDECLARED_CLASS_CEILING as _UNDECL_CEIL,
-    )
+    from src.core import constants as _constants
+
+    try:
+        baseline = _validate_undeclared_class_baseline(
+            getattr(_constants, "CITATION_UNDECLARED_CLASS_BASELINE", None))
+        baseline_error = None
+    except ValueError as exc:
+        baseline = frozenset()
+        baseline_error = str(exc)
 
     n_cited = len(usage)
     n_cached = len(cached)
@@ -799,7 +823,8 @@ def check_citation_primary_sources_present() -> CheckResult:
         f"{n_cached} cached ({n_cached - n_abstract - n_metadata} full text, "
         f"{n_abstract} ABSTRACT ONLY, {n_metadata} METADATA ONLY) / {n_inprep} inprep-exempt / "
         f"{n_declared} declared-class-exempt / "
-        f"{n_undeclared} UNDECLARED-class (ceiling {_UNDECL_CEIL}) / "
+        f"{n_undeclared} UNDECLARED-class "
+        f"(identity baseline {len(baseline) if baseline_error is None else 'INVALID'}) / "
         f"{n_uncached} need cache / {n_missing} missing-from-registry"
     ))
 
@@ -818,33 +843,49 @@ def check_citation_primary_sources_present() -> CheckResult:
             f"there is no acquisition queue for it to stall behind."
         ))
 
-    # A RATCHET with zero headroom, not an advisory. Unlike the abstract-only population
-    # (ADR-014 D4), the remedy here is AUTHORING, not money — so it can be held to a bar
-    # that money cannot clear. Pinned to the live value by
-    # `tests/test_d5_citations.py::test_undeclared_class_ceiling_has_zero_headroom`.
-    if n_undeclared > _UNDECL_CEIL:
+    # Identity ratchet, not an acquisition-dependent count. Only previously named
+    # debt can remain. Acquiring/removing an old entry never buys another exemption.
+    if baseline_error is not None:
         all_pass = False
-        sample = ", ".join(undeclared_class[:8])
-        more = f" (and {n_undeclared - 8} more)" if n_undeclared > 8 else ""
         details.append(Detail(
-            "undeclared_class", False,
-            f"{n_undeclared} cited bibkey(s) carry no identifiers and no declared "
-            f"citation_class, above the frozen ceiling of {_UNDECL_CEIL}: {sample}{more}. "
-            f"An entry earns no exemption by being empty. Either establish what the "
-            f"reference is and declare `citation_class` + `exempt_reason`, or record its "
-            f"doi/arxiv and cache the source. Do NOT raise the ceiling."
+            "undeclared_class_baseline", False,
+            f"Invalid committed undeclared-class identity baseline: {baseline_error}. "
+            "Do not regenerate it from an unqualified local cache.",
         ))
-    elif undeclared_class:
-        sample = ", ".join(undeclared_class[:6])
-        more = f" (and {n_undeclared - 6} more)" if n_undeclared > 6 else ""
-        details.append(Detail(
-            "undeclared_class", True,
-            f"⚠️ {n_undeclared}/{_UNDECL_CEIL} cited bibkey(s) have neither an identifier nor "
-            f"a declared citation_class, so this check has never asked them the cache "
-            f"question: {sample}{more}. These are NOT textbook exemptions — they are "
-            f"unfinished entries, and the ceiling only ever shrinks.",
-            warning=True,
-        ))
+    else:
+        live = set(undeclared_class)
+        new = sorted(live - baseline)
+        inactive = sorted(baseline - live)
+        if new:
+            all_pass = False
+            details.append(Detail(
+                "undeclared_class", False,
+                f"{len(new)} NEW undeclared-class bibkey(s) outside the frozen identity "
+                f"baseline: {', '.join(new)}. {n_undeclared} live unresolved, "
+                f"{len(baseline)} baseline identities. An entry earns no exemption by "
+                f"being empty, even if other entries have resolved. Establish what the "
+                f"reference is and declare `citation_class` + `exempt_reason`, or record its "
+                f"doi/arxiv and cache the source. Do NOT add new debt to the baseline."
+            ))
+        else:
+            sample = ", ".join(undeclared_class[:6])
+            more = f" (and {n_undeclared - 6} more)" if n_undeclared > 6 else ""
+            details.append(Detail(
+                "undeclared_class", True,
+                f"{n_undeclared}/{len(baseline)} baseline identities remain "
+                f"undeclared-class: {sample}{more}. These are NOT textbook exemptions; "
+                "the identity ratchet admits no new bibkey.",
+                warning=bool(undeclared_class),
+            ))
+        if inactive:
+            details.append(Detail(
+                "undeclared_class_baseline_inactive", True,
+                f"{len(inactive)} baseline bibkey(s) are not undeclared in this live corpus: "
+                f"{', '.join(inactive)}. This may reflect resolution, citation removal "
+                "or a local cache. No replacement allowance; review durable resolutions "
+                "before deleting their identities from the committed baseline.",
+                warning=True,
+            ))
 
     if abstract_only:
         # ADVISORY, not a failure — ADR-014 D4, operator decision 2026-08-15. Acquisition is

@@ -78,8 +78,14 @@ ratchet it; do not throw the answer away.
 
 ### 2.3 Ratchets carry ZERO headroom
 
-A threshold above the current population cannot fire. Measure the live value, set the ceiling to
-exactly it, and add a test asserting the two agree.
+For a count ratchet, a threshold above the current population cannot fire. Measure the live
+value, set the ceiling to exactly it, and add a test asserting the two agree.
+
+For a debt population whose count can change with a machine-local input, freeze the measured
+**identities** instead when the purpose is to forbid new debt (see ADR-014 D7). The live set must
+be a subset of that committed set: a smaller live count grants zero headroom for a different
+identity. Test the new identity after unrelated debts resolve, distinguish durable resolutions
+from local availability, and never regenerate the allowed set from arbitrary live inputs.
 
 ⚠️ **Assert against what the code DOES, not against what it counted.** The distinction is
 narrow and the two forms look alike:
