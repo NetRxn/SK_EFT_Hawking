@@ -2073,6 +2073,7 @@ def generate_figures() -> dict[str, Path]:
         fig_d11_haldane_chern, fig_d11_effective_medium,
         fig_d12_poisson_floor_vs_folklore, fig_d12_enbw_matched_filter,
         fig_d12_etf_stability,
+        fig_d12_energy_resolution,
     )
     from src.core.transonic_background import (
         steinhauer_Rb87, heidelberg_K39, trento_spin_sonic,
@@ -2251,6 +2252,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_d12_poisson_floor_vs_folklore": fig_d12_poisson_floor_vs_folklore,
         "fig_d12_enbw_matched_filter": fig_d12_enbw_matched_filter,
         "fig_d12_etf_stability": fig_d12_etf_stability,
+        "fig_d12_energy_resolution": fig_d12_energy_resolution,
     }
 
     paths = {}
@@ -2464,6 +2466,7 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_d11_haldane_chern, fig_d11_effective_medium,
         fig_d12_poisson_floor_vs_folklore, fig_d12_enbw_matched_filter,
         fig_d12_etf_stability,
+        fig_d12_energy_resolution,
     )
     from src.core.transonic_background import (
         steinhauer_Rb87, heidelberg_K39, trento_spin_sonic,
@@ -2639,6 +2642,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_d12_poisson_floor_vs_folklore": fig_d12_poisson_floor_vs_folklore,
         "fig_d12_enbw_matched_filter": fig_d12_enbw_matched_filter,
         "fig_d12_etf_stability": fig_d12_etf_stability,
+        "fig_d12_energy_resolution": fig_d12_energy_resolution,
     }
 
     issues: list[CheckIssue] = []
