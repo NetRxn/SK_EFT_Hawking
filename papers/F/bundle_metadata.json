@@ -3,8 +3,8 @@
   "apex_theorems": [
     {
       "name": "SKEFTHawking.GaugeErasure.gauge_erasure",
-      "claims": "§3 — the erasure theorem: the hydrodynamic layer erases non-Abelian one-form gauge symmetry. Closure 1 of the three that force the substrate to the ADW channel",
-      "declared": "2026-08-07"
+      "claims": "§3: the hydrodynamic layer erases non-Abelian one-form gauge symmetry; the first of three limits on alternatives to tetrad condensation",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.GaugeErasure.u1_survival",
@@ -23,8 +23,8 @@
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.coupling_deficit",
-      "claims": "§6.2 — Closure 2, the Lean-certified half: the perturbative four-fermion coupling is below G_c^ADW/1000 across the natural ranges. ⚠️ The factor-6000 Newton-constant figure the register quotes is an informal extrapolation from this, and the draft says so",
-      "declared": "2026-08-07"
+      "claims": "§6.2: the coupling estimated for the string-net route is below one thousandth of the critical coupling of the mass-gap model",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.coupling_ratio_small",
@@ -33,13 +33,13 @@
     },
     {
       "name": "SKEFTHawking.GravitationalWaves.natural_endpoints_violate_ligo_window",
-      "claims": "§6.2 — Closure 3: both endpoints of the vestigial-graviton natural range violate the GW170817 window",
-      "declared": "2026-08-07"
+      "claims": "§6.2: both endpoints of the assumed parameter band of the vestigial graviton violate the GW170817 window",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.GravitationalWaves.ligo_confines_chi_vest_within_natural_range",
-      "claims": "§6.2 — Closure 3, positive half: GW170817 confines chi_vest to a window strictly interior to the natural range",
-      "declared": "2026-08-14"
+      "claims": "§6.2: GW170817 confines chi_vest to a window strictly inside the assumed band",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.GravitationalWaves.ligo_window_width_lt_natural_range_width_by_1e14",
@@ -57,29 +57,14 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.LinearizedEFE.G_N_sakharov_eq_ratio_critical_coupling",
-      "claims": "§6.3 + §10 — Decision Gate E.2 (heat-kernel calibration), closing the comparison against Vassilevich Eq. 4.37",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.EvaporationTurnoverNoGo.heating_above_critical_iff",
+      "claims": "§6.4: the first-order temperature decreases with mass at and above the critical mass iff zeta <= 2/9",
+      "declared": "2026-12-28"
     },
     {
-      "name": "SKEFTHawking.NonlinearDiffInvariance.diff_invariance_a4_iff_dirac_basis_consistent",
-      "claims": "§6.3 — Decision Gate E.3: diffeomorphism invariance through a4 holds IFF the Dirac basis is consistent",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.NonlinearDiffInvariance.pathB_residual_a4_dirac_eq_zero",
-      "claims": "§10 — the E.3 residual vanishes on the Dirac fermion bundle; perturbations away from it introduce a residual linear in the perturbation",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.NonlinearEFE.precessionRatio_eq_one_iff_alpha_unity",
-      "claims": "§6.3 + §10 — Decision Gate E.4: the multi-channel PPN precession-ratio biconditional against Will 2014",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.BHThermodynamicsFourLaws.T_H_schwarzschild_strict_decreasing",
-      "claims": "§6.4 — the BCH Hawking temperature is strictly decreasing in M on the Schwarzschild branch; the regime-partition claim L3 extracts",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.EvaporationTurnoverNoGo.first_order_data_underdetermine_sign",
+      "claims": "§6.4: the first-order data do not fix the sign of the temperature change below the critical mass",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition",
@@ -93,8 +78,8 @@
     },
     {
       "name": "SKEFTHawking.EinsteinCartanExtension.torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky",
-      "claims": "§6.7 + §10 — CLEARED register: cosmological-background torsion sits ~46 orders below the Kostelecky-Russell-Tasson bound",
-      "declared": "2026-08-07"
+      "claims": "§6.7 and §10: at the natural microscopic point the torsion amplitude for the spin-density scale T_CMB^3 lies below the Kostelecky-Russell-Tasson bound",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.BundleRiemann.bundleRiemannAux_first_bianchi_torsionfree_apply",
