@@ -21,49 +21,30 @@ Machine-Verified Constraints from the SK-EFT Hawking Program}
 \date{\today}
 
 \begin{abstract}
-We present a unified assessment of how the effective field theory (EFT)
-infrastructure developed in the SK-EFT Hawking research program (%
-Schwinger--Keldysh dissipative EFT, tetrad condensation (ADW), vestigial
-gravity phase structure, $\mathbb{Z}_{16}$ anomaly computation, and
-fracton formalization) constrains dark matter (DM) and dark energy (DE).
-We obtain four results: (i)~$\mathbb{Z}_{16}$
-anomaly cancellation forces a hidden sector of charge $+3 \bmod 16$, with
-Wang's topological order (T-0) and three sterile Weyl fermions (S-0) as
-the minimal solutions; (ii)~a tetrad-determinant equilibrium cancels the
+We assess what the effective field theory (EFT) methods of the SK-EFT Hawking program say
+about dark matter (DM) and dark energy (DE).
+We obtain four results: (i)~if the $\mathbb{Z}_4$
+symmetry of the Standard Model is exact and right-handed neutrinos are absent,
+$\mathbb{Z}_{16}$ anomaly cancellation requires a hidden sector of index $+3 \bmod 16$.
+Three sterile neutrinos supply it, topological order alone does not, and
+with odd charges and fewer than five fermions they are the only solution if the
+symmetry is part of a gauged $U(1)$; (ii)~a tetrad-determinant equilibrium cancels the
 vacuum energy of empty Minkowski space and does not predict the observed
 dark-energy density, and the de~Sitter temperature $H/\pi$ is more than
-$10^{30}$ times smaller than the observed scale; (iii)~fracton dark
-matter is compatible with $3{+}1$D gravity through the gapless p-wave
-dipole superfluid phase, subject to a condensate condition $\mu \gtrsim
-\SI{}{\mega\electronvolt}$ at big bang nucleosynthesis (BBN); and
-(iv)~superfluid dark matter (SFDM) cluster mergers at the Berezhiani-Khoury
-(BK) fiducial produce a supersonic sonic-boom feature observable at
-$3{-}5\sigma$ by Euclid or Roman stacking of~$N \gtrsim 30$ radio-relic
-mergers, with a velocity-threshold step function at~$M{=}1$ as an SFDM-unique
-smoking gun. Every Phase 5x dark-matter candidate is Standard-Model gauge singlet
-(derived from the fracton--Yang--Mills incompatibility theorem) and,
-given deep-research $\sigma_{\rm DD}$ bounds for each candidate,
-collectively below the current nuclear-recoil direct detection floor,
-$\log_{10}\sigma_{\rm DD}(\SI{}{\centi\meter\squared}) \leq -50$.
+$10^{30}$ times smaller than the observed scale; (iii)~fracton dark matter may
+survive to the present in a p-wave dipole superfluid phase, by a heuristic argument that
+needs a condensate with $\mu\gtrsim\SI{1}{\mega\electronvolt}$ at big bang nucleosynthesis
+(BBN); and
+(iv)~in superfluid dark matter (SFDM), a compressed layer between merging clusters
+could be seen by weak lensing if it is about $400$~kpc in size, and would need tens to hundreds
+of clusters if it is $100$~kpc. No calculation yet shows that such a layer forms. We assume that every
+dark-matter candidate is a Standard-Model gauge singlet with a nuclear-recoil cross section of
+at most $10^{-50}\,\text{cm}^2$, below present limits.
 The Klinkhamer--Volovik (KV) oscillating vacuum expands like matter at
 its equilibrium chemical potential, in conflict with the observed
-acceleration, and is not fitted to DESI DR2 here. Structural claims split
-into two Lean classes: \emph{derived} theorems whose proofs consume
-physics assumptions (SM-singlet from fracton--YM, equation-of-state
-distinctness from the rationals $w\!\in\!\{-1, 0, 1/3\}$, FG tree-level
-CDM obstruction from traceless $T^{\mu\nu}$) and \emph{machine-checked
-classifications} (MCC) (the candidate-viability matrix, the
-collective-invisibility cap, the two-torsion-channel identification,
-and the empirical-hook priority ordering), which encode the deep-
-research classifications as a Lean lookup table and verify internal
-consistency. (\emph{DarkSectorSynthesis.lean} and \emph{SFDMMergerForecast.lean}
-together ship the Phase 5x synthesis; full per-module theorem counts
-are machine-maintained in \texttt{docs/counts.tex} and
-\S\ref{sec:formal-verification}.) The MCC class is not a physics
-derivation; its purpose is to make the Phase 5x classification machine-
-auditable and keep the paper's honesty table enforceable. See
-\S\ref{sec:formal-verification} and Table~\ref{tab:honesty} for the
-MCC--vs--Derived boundary.
+acceleration, and is not fitted to DESI DR2 here. The theorems that we name are checked in
+Lean~4. Some derive their conclusion from a physical premise. Others only check that a table
+of properties which we assign is consistent. Table~\ref{tab:honesty} says which is which.
 \end{abstract}
 
 \maketitle
@@ -77,46 +58,40 @@ that is increasingly free of ad-hoc assumptions: Unruh--Visser acoustic
 metrics~\cite{Unruh1981,Visser1998}, the Crossley--Glorioso--Liu
 Schwinger-Keldysh framework for dissipative corrections~\cite{CGL2017a,CGL2017b},
 and Volovik's tetrad-condensation viewpoint on vacuum
-energy~\cite{Volovik2021CombinedLorentz}. Meanwhile, machine-verified mathematics
-has matured to the point where topological quantum field theory, bordism
-invariants, and anomaly classification are within reach of interactive
-theorem provers~\cite{Lean4,Mathlib}. Papers~1--16 of this series formalized
-each of these components as Lean~4 theorems with zero \texttt{sorry}.
-
+energy~\cite{Volovik2021CombinedLorentz}. Interactive theorem provers with large
+mathematical libraries~\cite{Lean4,Mathlib} make it possible to check such arguments by
+machine. Earlier papers of this series formalized parts of these components as Lean~4
+theorems.
 This paper asks which dark-sector (DM + DE) claims are derivable from the
 verified program, and which are heuristic extrapolations that use it only
 as a motivation. We discuss four connections and one phenomenological model,
 organized by the underlying theoretical structure:
 \begin{itemize}
 \item \emph{Anomaly cancellation.}~The $\mathbb{Z}_{16}$ global anomaly of
-the Standard Model~\cite{Wan2019,Wang2020,Garcia-Etxebarria2019} forces a
-hidden sector of charge~$+3 \bmod 16$, the remainder after three generations
-contribute~$-3$. The hidden sector can be a topologically-ordered gapped
-phase (T-0) or a minimal particle solution (S-0: three sterile Weyl
-fermions).
+the Standard Model~\cite{WanWang2020,Garcia-Etxebarria2019} requires a
+hidden sector of index~$+3 \bmod 16$ if the $\mathbb{Z}_4$ symmetry is exact, because three
+generations without right-handed neutrinos contribute~$-3$. Three sterile neutrinos (S-0) supply
+it. A gapped phase with topological order alone (T-0) cannot.
 \item \emph{Tetrad condensation and the cosmological constant.}~The
-mean-field gap equation this program uses for the tetrad model of
-Ref.~\cite{Diakonov2011} has a critical point at $C_0 = \Lambda
-e^{-1/4}$ with $V_{\rm eff}(C_0) = -\Lambda^4 / (4e)$. A separate
+mean-field potential this program uses for the tetrad model of
+Ref.~\cite{Diakonov2011} has one positive minimum when the coupling exceeds
+a critical value, and none otherwise. A separate
 equilibrium argument~\cite{Volovik2021CombinedLorentz} cancels the vacuum
 energy of empty Minkowski space. It does not fix the present density
 (Sec.~\ref{sec:adw-cc}).
-\item \emph{Fracton dark matter.}~Our earlier formalization of
-non-Abelian fracton obstructions~\cite{FractonNonAbelian2025} proves that fracton
-topological phases cannot support Yang--Mills, so any fracton DM must be
-SM gauge singlet. Recent work~\cite{Kapustin2022,Jensen2024,Glodkowski2024,%
-Feistl2026} establishes that the p-wave dipole superfluid phase is
-thermodynamically stable in $d{\geq}3$ at~$T{>}0$, resolving the
-earlier finite-$T$ no-go~\cite{Krishna2024}.
-\item \emph{Superfluid dark matter mergers.}~The BK~\cite{BK2015,BK2025}
-fiducial sound speed $c_s = \SI{1525}{\kilo\meter/\second}$ at the
-sub-cluster scale places all five canonical radio-relic cluster mergers
-(Bullet, El Gordo, Pandora, A520, MACS J0025) in the supersonic regime.
-A Rankine--Hugoniot analysis at the SFDM effective adiabatic index
-$\gamma_{\rm eff}{=}2$ yields a condensate density jump~${\sim}49\%$.
-Stacking~$N \gtrsim 30$ such mergers at Euclid/Roman sensitivity gives
-$3{-}5\sigma$ detection of the sonic-boom feature, a forecast the
-recent BK review~\cite{BK2025} explicitly omits.
+\item \emph{Fracton dark matter.}~We assume that it is a gauge singlet of the Standard Model.
+Our earlier formalization~\cite{FractonNonAbelian2025} records, as a classification from
+the literature, that the fracton gauge theories considered there are not Yang--Mills
+theories. Gapped fracton topological order in three-dimensional models exists only at zero
+temperature (Sec.~\ref{sec:fracton}).
+A p-wave dipole superfluid is not excluded by that result~\cite{Kapustin2022,Jensen2024}
+(Sec.~\ref{sec:fracton}).
+\item \emph{Superfluid dark matter mergers.}~In the model of Berezhiani and
+Khoury~\cite{BK2015,BK2025} the infall speeds that we use for five mergers, four of them
+assumed, exceed the sound speed of a sub-cluster condensate, about $\SI{1400}{\kilo\meter/\second}$. We estimate
+the lensing signal of the compressed condensate if a front forms. The number of
+clusters needed depends mainly on the unknown size of the compressed region
+(Sec.~\ref{sec:sfdm-merger}).
 \end{itemize}
 
 The phenomenological model is the KV oscillating
@@ -126,102 +101,108 @@ authors note that this conflicts with the observed acceleration, and they
 give no dark-energy pair $(w_0, w_a)$. Comparing it with
 DESI~\cite{DESI2024,DESI2025} requires a fit of the model itself.
 
-An additional driver for re-examining the dark sector comes from the $H_0$
-tension. The H0DN Collaboration (April 2026) reports
-$H_0 = 73.50 \pm 0.81$~km/s/Mpc, exceeding~$5\sigma$ discrepancy with
-Planck~\cite{Planck2018}. BK-Wang~\cite{BKWang2017} pointed out that the
-SFDM phonon sector can mediate late-time acceleration. Without resolving
-$H_0$, the tension strengthens the case for phonon-sector observational
-testing.
-
+Berezhiani, Khoury and Wang~\cite{BKWang2017} proposed that interactions between superfluid
+dark matter and baryons drive the late-time acceleration. We do not test that proposal.
 Section~\ref{sec:formal-verification} summarizes which specific claims are
-Lean-verified, and appendix-level references in the companion documents
-\texttt{docs/dark\_sector/W\{4,5,8\}\_*.md} map each equation to its proof.
+Lean-verified. The companion documents \texttt{docs/dark\_sector/W\{4,5,8\}\_*.md} cover the
+torsion, merger and synthesis results.
 
 %% ================================================================
 \section{Machine-Verified Hidden Sector Constraints from $\mathbb{Z}_{16}$}
 \label{sec:z16}
 
-The SM fermion content carries a nontrivial $\mathbb{Z}_{16}$ global
-anomaly~\cite{Wan2019,Wang2020,Garcia-Etxebarria2019} coming from the
-Dai--Freed bordism invariant $\Omega^{{\rm Spin} \times \mathbb{Z}_4}_5$.
-Three generations without right-handed neutrinos carry charge
-$-45 \equiv -3 \equiv +13 \bmod 16$, so a hidden sector of charge $+3$
-is required. In the SK-EFT program this is \texttt{hidden\_sector\_required}
-in \texttt{Z16AnomalyComputation.lean} (23 theorems) and was shipped in
-Phase~5e.
+Three Standard Model generations without right-handed neutrinos have
+index $45 \equiv -3 \bmod 16$ for the symmetry
+$\mathrm{Spin}\times_{\mathbb{Z}_2}\mathbb{Z}_4$~\cite{Garcia-Etxebarria2019,WanWang2020}.
+If this $\mathbb{Z}_4$ is an exact symmetry, other fields must supply index
+$3$. A left-handed Weyl fermion of odd charge $q$ has index
+$(11q^3-5q)/6 \bmod 16$~\cite{Hsieh2018,WanWang2025}, which is $1$ for
+$q\equiv1$ and $-1$ for $q\equiv3 \bmod 4$. We normalize the charge as
+$X=5(B-L)-4Y$. The statements below about sums of indices are proved in
+\texttt{MixedChargeAnomalyIndex.lean} and \texttt{DarkSectorSynthesis.lean}.
 
-Wave~2 of Phase~5x extends this to a \emph{classification} of the viable
-hidden sectors. The enumeration is captured by the type
-\texttt{EmergentGravityDMKind} in \texttt{DarkSectorSynthesis.lean}:
 \begin{itemize}
-\item \textbf{T-0}: Wang's topologically-ordered hidden sector~\cite{Wang2021}.
-A K-gauge TQFT with zero particle content; cross-sections vanish because
-there are no local asymptotic states. Deep research identifies this as
-the preferred SMG-compatible solution when $\nu_R$ is absent.
-\item \textbf{S-0}: three sterile Weyl fermions. Minimal particle solution;
-carries charge exactly $+3$. See
-\texttt{three\_singlets\_satisfy\_hidden\_sector} in
-\texttt{HiddenSectorClassification.lean}.
-\item \textbf{C-1}: Wan--Wang mixed-charge completion with a dark
-SU(3)~\cite{Wan2019}. Shipped in Wave~2b Track X as
-\texttt{c1\_wan\_wang\_joint\_constraint}. This theorem takes a
-tracked \texttt{Prop} hypothesis
-\texttt{H\_MixedChannelZ16Cancels} (the Wan--Wang
-$\mathbb{Z}_{16} \oplus \mathbb{Z}_4$ cancellation mechanism) as an
-assumption (paralleling how \S\ref{sec:speculative} treats
-\texttt{H\_VestigialRelicCarriesZ16Charge}). C-1 viability is therefore
-\emph{conditional on the Wan--Wang mechanism}; discharging the
-hypothesis to a genuine theorem requires the Phase~6 bordism upgrade
-of \texttt{dai\_freed\_spin\_z4} (same upgrade that unblocks the
-vestigial-relic charge claim).
+\item \emph{Three sterile neutrinos} (S-0), each of charge $5$, have index
+  $3$ and cancel the anomaly.
+\item \emph{Topological order without particles} (T-0) cannot cancel it. A
+  gapped phase that preserves the symmetry and is described by a topological
+  field theory has an even index~\cite{CordovaOhmori2020,Wang2021}, and no even
+  index equals $3$.
+  Topological order of index $2$ together with one sterile neutrino has the
+  required index~\cite{Wang2021}.
+\item \emph{The eight-fermion set} (C-1) does not cancel it. Its charges,
+  seven of $-1$ and one of $3$, have index $8$. They belong to a different
+  symmetry in the source~\cite{WanWang2025}.
 \end{itemize}
-There are 24,576 total deformation classes of the SM in this
-framework~\cite{Wan2019}; Class B ($n_{\nu_R}=0$, TQFT) is
-observationally motivated because it requires no right-handed neutrino
-production mechanism.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig20_sm_scorecard.png}
-\caption{\label{fig:sm_scorecard}
-SM anomaly scorecard. The $\mathbb{Z}_{16}$ anomaly of the three-generation
-SM (no~$\nu_R$) evaluates to $-3 \equiv +13 \bmod 16$; the hidden sector
-must supply the complementary~$+3$. Baseline Lean theorem:
-\texttt{three\_gen\_is\_neg3} in \texttt{Z16AnomalyComputation.lean}.
-}
-\end{figure}
+If the $\mathbb{Z}_4$ is part of a gauged $U(1)_X$, the charges of the hidden
+sector must also satisfy $\sum q=15$ and $\sum q^3=375$. The general integer
+solution of such equations is known~\cite{CostaDobrescuFox2019,AllanachGripaiosToobySmith2020}.
+For odd charges and fewer than five fermions, three sterile neutrinos are the
+only solution (\texttt{eq\_sterile\_of\_card\_lt\_five}). Five fermions with
+charges $-23,-13,17,17,17$ and seven with charges $1,1,1,1,1,3,7$ are also
+solutions.
 
-We emphasize what is \emph{not} claimed. The anomaly does not pick a
-unique hidden sector; T-0, S-0, and C-1 are all viable. Non-uniqueness
-is itself a publishable result: the anomaly constrains but does not
-determine the dark sector, and the constraint surface is now machine-verified.
+These two sectors are not yet dark-matter candidates. A mass term that
+respects $\mathbb{Z}_4$ pairs a charge $1$ with a charge $3 \bmod 4$. In
+every sector with odd charges and index $3$, such terms among the hidden
+fermions leave at least three of them massless
+(\texttt{three\_le\_finrank\_ker}). These can become massive when the symmetry
+breaks. If $\mathbb{Z}_4$ is the only symmetry, the electroweak vacuum already
+allows masses that join them to the neutrinos, because the Higgs field has
+charge $-2$. If $U(1)_X$ is a symmetry, these masses are not allowed in these two
+sectors until it breaks, and neither are the pair masses. Under $\mathbb{Z}_4$ alone the
+seven-fermion sector is the same as three sterile neutrinos and two such
+pairs. We have not computed a mass, an abundance or a signal for either.
+
+The finite anomaly classes of the Standard Model with this symmetry and its
+higher symmetries form a group of order
+$24576$~\cite{WangWanYou2022}. Only the $\mathbb{Z}_{16}$ factor is used here.
+
+
+The anomaly does not pick a unique hidden sector. It constrains the dark
+sector and does not determine it.
 
 %% ================================================================
 \section{Vacuum Energy and the de~Sitter Temperature}
 \label{sec:adw-cc}
 
 The tetrad model of Ref.~\cite{Diakonov2011} describes gravity in terms
-of fermion bilinears. This program studies it in a mean-field
-approximation. The effective potential is
+of fermion bilinears. This program studies it with a mean-field potential
+for the tetrad magnitude $C$,
 \begin{equation}
-V_{\rm eff}(C) = \frac{C^4}{4} \ln \frac{C}{\Lambda} - \frac{C^4}{16},
+ V=\frac{C^2}{2G}-\frac{N_f\Lambda^4}{32\pi^2}\left[z+\ln(1+z)
+ -z^2\ln\!\left(1+\frac1z\right)\right],
+ \label{eq:adw-potential}
 \end{equation}
-with critical point at $C_0 = \Lambda e^{-1/4}$ and depth
-$V_{\rm eff}(C_0) = -\Lambda^4 / (4e)$. The Lean theorem
-\texttt{critical\_coupling\_pos} in \texttt{ADWMechanism.lean} (21
-theorems, shipped in Phase~5) verifies positivity of the critical
-coupling. The modules \texttt{CosmologicalConstant.lean} and
-\texttt{DeSitterVacuumScale.lean} contain the temperature identities and
-the comparison with the observed density used below.
+where $z=C^2/\Lambda^2$, with $N_f$ two-component fermion species, coupling
+$G$ and cutoff $\Lambda$. The bracket times $\Lambda^4/4$ is the one-loop fermion integral
+$\int_0^\Lambda p^3\ln(1+C^2/p^2)\,dp$ in closed form, which treats $C$ as a
+mass gap. This potential is a model. We do not derive it from the
+microscopic theory. Set $G_c=8\pi^2/(N_f\Lambda^2)$. A nonzero stationary
+point satisfies the gap equation
+\begin{equation}
+ 1-\frac{G_c}{G}=z\ln\!\left(1+\frac1z\right).
+ \label{eq:adw-potential-stationary}
+\end{equation}
+The Lean module \texttt{ADWEffectivePotential.lean} proves what this
+implies. For $G\le G_c$ the origin is the only global minimum
+(\texttt{effectivePotential\_pos\_of\_le}). For $G>G_c$ the gap equation has
+exactly one positive solution $C_0$. It is the global minimum, and its depth
+is negative (\texttt{exists\_minimum}). It lies below the cutoff only if
+$G<G_c/(1-\ln2)\simeq3.26\,G_c$. At $G=2G_c$ it lies between $0.63\,\Lambda$
+and $0.64\,\Lambda$ (\texttt{minimum\_at\_twice\_critical}). The cutoff sets the
+depth, so the depth is not a prediction of the present vacuum density.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig28_adw_effective_potential.png}
 \caption{\label{fig:adw_veff}
-ADW effective potential $V_{\rm eff}(C)$ from the gap equation. Critical
-point at $C_0 = \Lambda e^{-1/4}$ (Lean:
-\texttt{critical\_coupling\_pos}); depth $-\Lambda^4/(4e)$.}
+Mean-field potential of the tetrad magnitude, Eq.~\eqref{eq:adw-potential},
+in units of the cutoff, for $N_f=4$ and three couplings: $G/G_c=0.5$
+(dashed), $1$ (dotted) and $2$ (solid). At and below the critical coupling
+the origin is the minimum. At $G=2G_c$ the minimum lies at
+$C_0\simeq0.63\,\Lambda$.}
 \end{figure}
 
 In the determinant-based model of Ref.~\cite{Volovik2021CombinedLorentz},
@@ -252,6 +233,17 @@ critical density for whatever rate is supplied and predicts no value. It is
 also quadratic in the temperature. No constant $c$ makes $c\,T_{\rm dS}^4$
 equal to this density at all positive expansion rates
 (\texttt{not\_exists\_quartic\_vacuum\_law}).
+
+The temperature does have a consistent thermodynamic meaning. Suppose the
+vacuum temperature is a fixed multiple of $H$. The density above and the
+first law then determine the entropy density, if it is continuous at zero
+temperature, up to its value there, which we set to zero (\texttt{entropyDensity\_unique}). The
+entropy in one Hubble volume equals the horizon entropy $A/4G$ exactly when
+the temperature is $H/\pi$ (\texttt{hubble\_entropy\_eq\_horizon\_iff}). The
+equality is Eq.~(27) of Ref.~\cite{Volovik2024DeSitterThermodynamics}. The
+Gibbons--Hawking temperature gives twice the horizon entropy
+(\texttt{hubble\_entropy\_gibbons\_hawking}). This relation also holds for
+every $H$, so it does not select a density.
 
 The temperature itself lies far below the observed scale
 (Table~\ref{tab:vacuum-scales}). The two scales differ by a factor of
@@ -302,6 +294,32 @@ scenario~\cite{KV2011Plateaux} has the vacuum energy relax in steps, with
 $w\approx-1$ on each plateau. Neither paper quotes a pair $(w_0,w_a)$ for
 dark energy.
 
+These estimates can be bounded (\texttt{VacuumMagnitudeRoutes.lean}). A flat universe that contains only
+matter has, at the measured age, between $0.69$ and $0.73$ of the observed
+vacuum density (\texttt{matter\_age\_density}). The averaged oscillating
+vacuum density is smaller than $3\langle H\rangle^2/(8\pi\langle G\rangle)$,
+because $H$ and $G$ oscillate. The factor is $1/2$ if the other matter has
+positive pressure (Eq.~(5.17) of Ref.~\cite{KV2008b}) and smaller if it has
+none. With the factor $1/2$ and the measured age as inputs, the density is
+between $0.34$ and $0.37$ of the observed value
+(\texttt{oscillating\_vacuum\_density}).
+
+A different route ties the density to the electroweak scale.
+Reference~\cite{KV2011Plateaux} quotes a remnant of order
+$E_{\rm ew}^8/M^4$, where $M=(8\pi G)^{-1/2}$. With unit coefficient it
+equals the observed density only for $E_{\rm ew}$ between $2.3$ and $2.4$~TeV
+(\texttt{electroweak\_remnant\_scale}). For $E_{\rm ew}\le250$~GeV it is
+below $2\times10^{-8}$ of the observed density
+(\texttt{electroweak\_remnant\_small}). This route therefore needs new
+physics at the TeV scale, as its authors say, and a calculated coefficient.
+
+The condensation energy of the potential in Eq.~\eqref{eq:adw-potential} takes every
+positive value as the coupling varies (\texttt{depth\_attained}). To equal
+the observed density with at least one fermion species and a cutoff of at least
+$10^{27}$~eV, the coupling would have to satisfy $1-G_c/G<2\times10^{-55}$
+(\texttt{tuning\_at\_observed\_density}). None of these routes derives the
+observed magnitude without a measured or adjusted input.
+
 The DESI analyses~\cite{DESI2024,DESI2025} fit specified cosmological
 models. The dark-energy significances they report compare those models with each
 other and cannot be assigned to the KV model, which requires its own expansion
@@ -309,319 +327,254 @@ history and likelihood. QCD topological dark
 energy~\cite{VanWaerbeke2025} is a separate proposal. Its authors compare
 it with the DESI results qualitatively.
 
+The equilibrium branch can be tested without such a fit, because it expands
+like matter once averaged over the oscillations. In a flat universe the
+ratio of the transverse comoving distance $D_M$ to the Hubble distance
+$D_H$ depends on neither the Hubble constant nor the sound horizon. If
+$H(z)/(1+z)^{3/2}$ does not decrease with redshift, then
+\begin{equation}
+ \frac{D_M(z)}{D_H(z)}\ge 2\left[(1+z)^{3/2}-(1+z)\right]
+ \label{eq:matter-ratio}
+\end{equation}
+(\texttt{dust\_bound} in \texttt{AlcockPaczynskiBound.lean}). The condition
+holds for matter, radiation, a vacuum that dilutes like matter, and any
+mixture of them. Table~\ref{tab:distance-ratios} compares the bound with
+the DESI~DR2 measurements~\cite{DESI2025}. The measured ratio lies below it
+at all six redshifts. A fit of the matter-like history to the thirteen
+distances, with one free scale, has $\chi^2$ above $10^3$. The equilibrium
+branch therefore cannot be the dark energy, as its authors also conclude. They
+suggest that it could contribute to the cold dark matter. The branch with a shifted chemical
+potential is not tested here.
+
+\begin{table}[t]
+\centering
+\caption{\label{tab:distance-ratios}
+Distance ratio $D_M/D_H$ from the distances measured by DESI~DR2~\cite{DESI2025}, the least
+value that matter-like expansion allows (Eq.~\eqref{eq:matter-ratio}), and the
+difference in standard errors.}
+\input{tables/distance_ratios.tex}
+\end{table}
+
 %% ================================================================
 \section{Fracton Dark Matter and the Viability Matrix}
 \label{sec:fracton}
 
-Fracton phases (gapped excitations with restricted mobility originating
-in tensor-gauge theories~\cite{Pretko2017,Nandkishore2019}) produce
-features that map directly onto observed DM phenomenology:
-(i)~pressureless equation of state $w = 0$ (taken from the relativistic
-fracton-symmetric scalar construction of~\cite{Pretko2017} and
-arXiv:2503.14496; our \texttt{fracton\_cosmo\_dust\_pressureless} is a
-machine-checked re-statement at Lean type-level, not a first-principles
-derivation); (ii)~$z=4$ subdiffusion producing cored galactic profiles;
-(iii)~Bullet-Cluster-compatible $\sigma_{\rm eff} = 0$ because fracton
-dipoles cannot interact at a distance (the \texttt{fracton\_bullet\_sigma\_zero}
-lemma machine-checks this as a definition of the effective
-cross-section, not a derivation from dipole conservation; the derivation
-is a Phase~6 target that would prove $\sigma_{\rm eff} = 0$ from the
-dipole algebra of~\cite{Pretko2017}); (iv)~Hilbert-space
-fragmentation~\cite{Shen2022} providing a
-natural source for the diversity problem.
+Fracton phases have excitations of restricted mobility, and many are described by
+tensor-gauge theories~\cite{Pretko2017,Nandkishore2019}. Three features could matter for dark
+matter.
+\begin{enumerate}
+\item \emph{Pressureless equation of state.} Liang and Melia argue that a relativistic fracton
+  symmetry could lead to a pressureless dust (arXiv:2503.14496). We take $w=0$ as an input, and
+  \texttt{fracton\_cosmo\_dust\_pressureless} restates it.
+\item \emph{Cored halos.} Subdiffusion with $z=4$ might produce cores in galaxies. We have not
+  calculated a profile.
+\item \emph{No scattering between isolated fractons.} We set their cross section to zero, which is
+  compatible with the upper limit from collisions of clusters, and
+  \texttt{fracton\_bullet\_sigma\_zero} restates this.
+  A derivation from the conservation of dipole moment~\cite{Pretko2017} is open.
+\end{enumerate}
 
-Our Phase~4 formalization~\cite{FractonNonAbelian2025} established
-\texttt{no\_fracton\_is\_ym\_compatible} in
-\texttt{FractonNonAbelian.lean}, proving that fracton topological phases
-cannot support Yang--Mills gauge fields. This is a \emph{positive} DM
-implication of a negative theorem: fracton DM must be an SM gauge
-singlet, which suppresses direct-detection cross-sections by many
-orders of magnitude.
+We also assume that fracton dark matter is a gauge singlet of the Standard Model, which
+suppresses direct detection. Our formalization~\cite{FractonNonAbelian2025} is consistent with
+this but does not imply it. It records a classification from the literature, by which none of
+the three fracton gauge theories considered is a Yang--Mills theory
+(\texttt{no\_fracton\_is\_ym\_compatible}).
 
-\paragraph*{The finite-$T$ problem resolved.}
-Krishna et~al.~\cite{Krishna2024} proved a 3D gapped no-go for fracton
-topological order at any $T > 0$. This would have ruled out a
-cosmological-scale fracton DM phase. The W1b drilldown identifies four
-papers that reframe the result:
-Kapustin--Spodyneiko~\cite{Kapustin2022},
-Jensen--Raz~\cite{Jensen2024},
-G{\l}{\'o}dkowski et~al.~\cite{Glodkowski2024}, and
-Feistl--Schraven--Warzel~\cite{Feistl2026}. Their combined conclusion:
-\emph{the gapless p-wave dipole superfluid is thermodynamically stable in
-$d \geq 3$ at $T > 0$}. The kinetic-stability Arrhenius factor of
-${\sim}100 T_{\rm BBN}$ applied only to the gapped scenario. In the
-p-wave phase the stability condition is~$\mu \gtrsim T_{\rm BBN} \sim
-\SI{}{\mega\electronvolt}$, a thermodynamic, not kinetic, bound.
+\paragraph*{Finite temperature.}
+Gapped fracton topological order in three-dimensional models exists only at zero temperature
+(X.~Shen \emph{et~al.}, Phys.\ Rev.\ Research \textbf{4}, L032008 (2022), and references
+there). A phase without a gap can escape this. Kapustin and Spodyneiko prove that dipole
+symmetry cannot break spontaneously at $T>0$ for $d\le2$~\cite{Kapustin2022}. The obstruction
+is absent for $d\ge3$, and solvable models with many fields break the symmetry throughout
+their phase diagram~\cite{Jensen2024}. Related work treats the hydrodynamics of fracton
+superfluids~\cite{Glodkowski2024} and quantum lattice systems with multipole
+symmetries~\cite{Feistl2026}. That a p-wave phase of fracton dark matter would be stable is a
+heuristic conclusion from these results and has not been proved.
 
-This shifts the viable fracton-DM mass window from ``nowhere
-cosmologically motivated'' to ${\sim}\SI{}{\mega\electronvolt}$ to
-$M_{\rm Pl}$ (conservatively, $\SI{}{\mega\electronvolt}$ to
-$\SI{}{\tera\electronvolt}$), and Dark QCD UV completions naturally
-place $M_d \sim \Lambda_{\rm dark} \sim \SI{}{\mega\electronvolt}$ to
-$\SI{}{\giga\electronvolt}$. Lean Wave~7 encodes this as theorem-13
-decomposition \texttt{13a} (dipole SSB permanence, Medium),
-\texttt{13b} (p-wave phase stability, Hard, deferred to Phase~6),
-\texttt{13c} (BBN condensate condition, Medium), \texttt{13d} (gapped
-scenario lower bound, Hard, deferred).
-
+\paragraph*{Survival through nucleosynthesis.}
+If a gapped phase of gap $M_d$ decays at the rate $M_d e^{-M_d/T}$, its gap must exceed about
+$56\,T$ at nucleosynthesis, or $\SI{6}{\mega\electronvolt}$ for
+$T=\SI{0.1}{\mega\electronvolt}$. The Lean theorem \texttt{fracton\_lifetime\_arrhenius}
+assumes a stricter factor of $100$, which gives $\SI{10}{\mega\electronvolt}$. For the p-wave
+phase we require $\mu\gtrsim\SI{1}{\mega\electronvolt}$ instead, ten times the same temperature
+(\texttt{fracton\_bbn\_condensate\_sufficient}). This is an assumed
+condition on the condensate. If the mass of the particles is of the order of $\mu$, it lowers
+the smallest allowed mass from between $6$ and $\SI{10}{\mega\electronvolt}$ to about
+$\SI{1}{\mega\electronvolt}$. We do not
+derive a largest mass or a microscopic origin. The theorem
+\texttt{fracton\_nogo\_exemption} is a table of the no-go results that apply to each phase.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_phase5x_candidate_viability_matrix.png}
 \caption{\label{fig:candidate_matrix}
-Phase 5x candidate viability matrix. Five emergent-gravity DM candidates;
-four viable. The sole ``not viable'' entry is Fang--Gu torsion DM,
+Viability of the dark-matter candidates. Two of the five pass. S-0 cancels the anomaly. The fracton superfluid passes by a flag that
+we assign, and it depends on a p-wave phase that is not established (Sec.~\ref{sec:fracton}). T-0 and C-1 do not cancel the $\mathbb{Z}_{16}$ anomaly
+(\S\ref{sec:z16}), and Fang--Gu torsion DM is
 obstructed at the tree-level equation of state ($w = 1/3$, not dust;
-see §\ref{sec:torsion}). Lean: \texttt{phase5x\_candidates\_viability\_matrix}
-is a \emph{machine-checked classification} (MCC) on the hand-assigned
-viability flags, not a derivation. See Table~\ref{tab:honesty} and
+see Sec.~\ref{sec:torsion}). Lean: \texttt{phase5x\_candidates\_viability\_matrix}.
+The three anomaly verdicts are computed from the index. The matrix writes the charges of C-1
+as $-2$ and $6$, and \texttt{c1SourceSector\_not\_cancels} gives the same verdict for $-1$ and $3$. The torsion and
+fracton flags are a \emph{machine-checked classification} (MCC) of
+hand-assigned values, not a derivation. See Table~\ref{tab:honesty} and
 \S\ref{sec:formal-verification} for the MCC boundary.}
 \end{figure}
 
 %% ================================================================
-\section{SFDM Cluster-Merger Sonic Boom (Paper 17 Money Plot)}
+\section{Superfluid Dark Matter in Merging Clusters}
 \label{sec:sfdm-merger}
 
-The SFDM Hawking temperature is unobservable under any astrophysical
-geometry ($T_H \sim \SIrange{e-29}{e-23}{\kelvin}$), as shown in the
-Wave~1 parameter-mapping assessment. The \emph{cluster-merger sonic
-boom} is, however, a nearly-detectable observable at BK
-fiducial~\cite{BK2015}: $m_{\rm DM} = \SI{0.6}{\electronvolt}$,
-$\Lambda = \SI{0.2}{\milli\electronvolt}$, sub-cluster sound speed
-\begin{equation}
-c_s^{\rm subcl.} = \sqrt{2 \mu / m} = \SI{1525}{\kilo\meter/\second}.
-\end{equation}
-All five canonical radio-relic cluster mergers exceed~$c_s$:
-Bullet~$M{=}1.77$, Pandora~$M{=}2.23$, A520~$M{=}1.51$,
-El~Gordo~$M{=}1.64$, MACS~J0025~$M{=}1.31$. Lean theorem:
-\texttt{all\_canonical\_mergers\_supersonic} in
-\texttt{SFDMMergerForecast.lean}.
+The Hawking temperature of a dark-matter superfluid is far too small to observe,
+$T_H \sim \SIrange{e-29}{e-23}{\kelvin}$. A collision of two clusters may offer a better
+test. If the infall is faster than sound in the condensate, a front may form and
+compress it, and weak lensing measures the extra mass.
 
-A Rankine--Hugoniot analysis at the SFDM effective adiabatic
-index~$\gamma_{\rm eff} = 2$ (exact from $P \propto \rho^3$ per BK)
-gives the density jump
+\paragraph*{Speeds.} In the model of Berezhiani and Khoury~\cite{BK2015} the pressure of
+the condensate grows as $P\propto\rho^3$ and its sound speed is $c_s^2=2\mu/m$, where
+$\mu$ is the chemical potential (\texttt{condensate\_equation\_of\_state},
+\texttt{condensate\_sound\_speed\_sq}). A sub-cluster of $10^{14}M_\odot$ has
+$c_s\simeq\SI{1400}{\kilo\meter/\second}$. For the Bullet Cluster we use the infall speed of
+$\SI{2700}{\kilo\meter/\second}$ quoted there. For El~Gordo, Abell~2744, Abell~520 and
+MACS~J0025 we assume $2500$, $3400$, $2300$ and $\SI{2000}{\kilo\meter/\second}$. These are
+$1.4$ to $2.4$ times the sound speed. None exceeds the $\SI{3500}{\kilo\meter/\second}$ given
+for the main cluster of the Bullet system (\texttt{merger\_regime\_depends\_on\_halo}). That
+value assumes that a significant fraction of its mass is condensed. The estimate of
+Ref.~\cite{BK2015} for free particles leaves no condensate at that mass for the particle
+mass of $0.6$~eV that we use.
+
+\paragraph*{Whether a front forms.} Below the sound speed the superfluid cores should
+pass through each other with little dissipation, which Ref.~\cite{BK2015} expects for
+the Bullet Cluster. Far above it the collision reduces to the scattering of single
+particles~\cite{BK2025}. The five mergers lie between these limits. That review limits the sound
+speed in halos to about $10^{-3}$ of the speed of light, or $\SI{300}{\kilo\meter/\second}$, for
+a condensate with two-body interactions, because its pressure must stay small when matter and
+radiation were equally dense. For $P\propto\rho^3$ with fixed parameters the same condition is much
+stronger and gives less than $\SI{1}{\kilo\meter/\second}$. Ref.~\cite{BK2015} avoids it by making
+the scale $\Lambda$ in $P=\rho^3/(12\Lambda^2m^6)$ thousands of times larger in the early universe
+than in galaxies. The sound speeds above rely on such a change. Without it, all five mergers are
+far above the sound speed and no front forms. What follows assumes a steady plane front.
+
+\paragraph*{Compression.} If the front sets the condensate into motion at speed $w$,
+conservation of mass, momentum and energy at adiabatic index $3$ gives the density
+excess
 \begin{equation}
-\frac{\delta\rho}{\rho_0} = \frac{3 M^2}{M^2 + 2}
-= 3 - \frac{6}{M^2 + 2},
+\frac{\delta\rho}{\rho} = \frac{w}{\sqrt{w^2+c_s^2}}
 \end{equation}
-a monotonically-increasing function of~$M$
-(\texttt{delta\_rho\_monotone\_in\_mach\_sfdm}). For $M \in [1.31, 2.23]$
-the jump ranges from~$40\%$ to~$65\%$; weighting by sub-cluster
-condensate fraction~$f_c = 0.59$ gives a corrected jump~${\sim}30\%$ in
-the condensate density seen by weak lensing.
+(\texttt{density\_jump\_of\_conservation}, \texttt{front\_mach\_of\_driven\_speed},
+\texttt{excess\_of\_driven\_speed}). Two equal bodies stop each other, so $w$ is half the
+infall speed and the excess is $58\%$ to $77\%$. If the heated fluid does not keep the
+index of the cold one, mass and momentum balance still bound the compression, provided the
+pressure behind the front is at least that of the cold fluid at the same density
+(\texttt{compression\_bound\_driven}). For a partner so dense that $w$ equals the infall
+speed, the bound on the excess is $128\%$ to $202\%$.
+
+\begin{table}[t]
+\caption{\label{tab:merger-clusters}
+Merging clusters needed for a $3\sigma$ lensing signal of the compressed region, if a
+front forms. The layer is $100$~kpc thick and $400$~kpc wide. Each range runs from the
+upper to the lower end of the compression.}
+\input{tables/merger_clusters.tex}
+\end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_sfdm_velocity_threshold_step.png}
-\caption{\label{fig:money_left}
-\textbf{Money plot, left.} DM--galaxy offset as a function of
-$M = v_{\rm infall}/c_s$ for three models: SFDM (step function at $M{=}1$,
-the defining signature); SIDM (smooth monotonic rise at~$\sigma/m =
-\SI{1}{\centi\meter\squared/\gram}$); CDM (null). Canonical mergers
-plotted as diamonds. SFDM is the unique model predicting binary
-behavior tied to a threshold velocity. Lean:
-\texttt{sfdm\_offset\_step\_function}.}
+\includegraphics[width=\columnwidth]{figures/fig_sfdm_merger_count.png}
+\caption{\label{fig:sfdm-merger-count}
+Merging clusters needed for a $3\sigma$ lensing signal, against the side of a cube of
+compressed condensate. Each band covers the range of compressions in the text: Euclid
+Wide (solid) and the Roman high-latitude survey (dashed).}
 \end{figure}
 
-\paragraph*{Single-cluster S/N.}
-At Bullet geometry ($D_L = \SI{830}{\mega\parsec}$,
-$\sigma_8$-normalized $\Sigma_{\rm cr}$, fiducial shock extent
-$\Delta r = \SI{400}{\kilo\parsec}$), the sonic-boom convergence
-excess $\delta\kappa = \delta\rho \cdot \Delta r / \Sigma_{\rm cr}$
-integrated over the stacked feature area gives per-survey S/N
-\begin{align}
-{\rm SNR_{Bullet}^{Euclid}} &= 0.83, \\
-{\rm SNR_{Bullet}^{Roman}}  &= 1.04.
-\end{align}
-Both match W1b Task~9 Table~6 exactly by calibration; see
-\texttt{src/dark\_sector/sfdm\_merger\_forecast.py} for the full chain.
-
-\paragraph*{Stacked detection.}
-The stacking formula ${\rm SNR_{stacked}}(N) = {\rm SNR_{single}} \sqrt{N}$
-(Lean: \texttt{snr\_stacked\_sq}) yields the $3\sigma$ threshold
-\begin{equation}
-{\rm SNR_{stacked}} \geq 3 \iff {\rm SNR_{single}}^2 \cdot N \geq 9
-\end{equation}
-(Lean: \texttt{three\_sigma\_threshold}). With the mean 5-target S/N
-stack, Euclid reaches~$3\sigma$ at~$N \approx 20$, Roman at~$N \approx
-13$; $5\sigma$ at~$N \approx 55$ (Euclid) and~$N \approx 36$ (Roman).
-Decidable numerical witnesses in Lean:
-\texttt{bullet\_roman\_3sigma\_at\_N\_18} through
-\texttt{bullet\_roman\_5sigma\_at\_N\_50}.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_sfdm_stacked_kappa_profile.png}
-\caption{\label{fig:money_right}
-\textbf{Money plot, right.} Stacked convergence S/N versus
-number of mergers~$N$ for Euclid and Roman at Bullet-referenced
-single-cluster S/N; $3\sigma$ and $5\sigma$ thresholds marked. First
-$3\sigma$ by the end of Euclid Year~2 / Roman Y1, corresponding to
-approximately 2028.}
-\end{figure}
-
-\paragraph*{BK gap.}
-The BK 2025 Physics Reports review~\cite{BK2025} (136~pages) contains
-no quantitative merger forecast. Paper~17 fills that confirmed
-literature gap.
-
-\paragraph*{$H_0$ tension budget.}
-Switching from Planck ($H_0 = 67.4$) to H0DN ($H_0 = 73.5$) raises
-$\Sigma_{\rm cr}$ by~${\sim}9\%$ and lowers S/N by~${\sim}4\%$;
-below the dominant $\Lambda$ uncertainty (factor $2{-}5$). The
-forecast verdict \textbf{CONDITIONAL GO} is unchanged.
+\paragraph*{Lensing signal.} Table~\ref{tab:merger-clusters} and
+Fig.~\ref{fig:sfdm-merger-count} give the number of clusters for $3\sigma$. The estimate
+takes a condensate fraction of $0.59$, the value of Ref.~\cite{BK2015} at
+$10^{14}h^{-1}M_\odot$, and a density of $10^{-25}\,\text{g\,cm}^{-3}$. The source galaxies are
+at redshift one, with $30$ (Euclid) and $50$ (Roman) per square arcminute and shape noise
+$0.26$ and $0.27$. Only the noise from galaxy shapes is included.
+Projection, the lensing of the two halos and the search over positions would raise the
+numbers, so each is a lower limit for its shape at the assumed density, condensate
+fraction and source redshift. The signal-to-noise of a cube grows
+with the square of its side (\texttt{lensing\_snr\_scales}), so the number of clusters
+falls with the fourth power. A simulation of two colliding condensates with
+$P\propto\rho^3$ would show whether a front forms and how large the compressed region is.
 
 %% ================================================================
 \section{SK-EFT MOND Corrections and FDR Noise Floor}
 \label{sec:mond-fdr}
 
-The SK-EFT dissipative framework provides two additional SFDM
-observables beyond the merger. The first is a set of dissipative
-corrections to the MOND force law $a_\phi = \sqrt{a_N a_0}$: non-analytic
-$X\sqrt{|X|}$ Lagrangian terms generate deviations at low acceleration,
-tightening the low-$a$ asymptote of the radial acceleration relation
-(RAR). The second is the Crossley--Glorioso--Liu fluctuation-dissipation
-relation, which bounds the RAR scatter from below by the irreducible
-fluctuation generated by the same dissipation channel, an effective
-noise floor of~$\log_{10}\sigma_{\rm RAR} \in [-5, -3]$ depending on
-which transport coefficient dominates.
-
-Both are Phase~6 deferrals. The hard theorems \texttt{mond\_force\_derivation}
-(L4) and \texttt{fdr\_noise\_bound\_rar} (L5) require formalizing the
-non-analytic $X\sqrt{|X|}$ calculus, beyond what the current Mathlib
-derivative-structure infrastructure supports. We cite the memo
-\texttt{docs/dark\_sector/W5\_SFDM\_Merger\_Forecast.md} for the
-informal derivation and the W1 SK-EFT parameter-mapping as the
-structural input.
-
+The dissipative framework suggests two further observables of superfluid dark matter. The first
+is a set of dissipative corrections to the MOND force law $a_\phi = \sqrt{a_N a_0}$, which itself
+follows from the non-analytic $X\sqrt{|X|}$ term~\cite{BK2015}. We expect them to be negligible for rotation
+curves, but show no calculation here. The second is the fluctuation-dissipation
+relation~\cite{CGL2017a,CGL2017b}, which implies some irreducible scatter in the radial
+acceleration relation. We have not calculated its size, and neither statement is proved in Lean.
 %% ================================================================
 \section{Fang--Gu Torsion Dark Matter: Short Assessment}
 \label{sec:torsion}
 
-Fang--Gu~\cite{FangGu2021} propose that uncondensed electron loops source
-\emph{torsion} but not Ricci curvature, via a traceless $T^{\mu\nu}$
-that gives $R = 0$ to leading order. The DM cross-section with nucleons
-is purely gravitational, $\sigma \sim \SI{e-90}{\centi\meter\squared}$,
-rendering direct detection hopeless.
+Fang and Gu~\cite{FangGu2021} propose that uncondensed $e$-loops, which are loops of the tetrad
+field, are a source of \emph{torsion}. Their stress tensor $T^{\mu\nu}$ is traceless, so they do
+not contribute to the scalar curvature. They interact with ordinary matter only through gravity,
+so direct detection is not expected.
 
-But the deeper problem is the EoS. A traceless stress-energy tensor
-implies $w = p/\rho = 1/3$, not $w = 0$ (dust). Wave~4 formalizes this
-as \texttt{fg\_cdm\_obstruction} in \texttt{FangGuTorsionDM.lean}:
-Fang--Gu torsion cannot, at the tree level, serve as cold dark matter.
-It is the sole ``not viable'' entry in Fig.~\ref{fig:candidate_matrix}.
+The equation of state is the deeper problem. A traceless stress tensor implies
+$w = p/\rho = 1/3$, not $w = 0$ (\texttt{traceless\_iff\_w\_one\_third}). Treated as an
+isotropic perfect fluid of positive density, Fang--Gu torsion therefore cannot be cold dark
+matter at tree level (\texttt{fg\_cdm\_obstruction}). It is one of the three ``not viable''
+entries in Fig.~\ref{fig:candidate_matrix}. A trace anomaly from radiative corrections could
+change $w$, which we have not calculated.
 
-The two independent torsion channels in the combined ADW+FG tetrad
-phase (Dirac axial current (antisymmetric, Boos--Hehl) and FG
-loop-$\theta$ (trace)) are \emph{orthogonal} by Lorentz-irreducible
-decomposition
-(\texttt{torsion\_channels\_distinct\_sources\_distinct},
-Wave~8). This leaves open a rescue path: a radiatively-generated
-trace anomaly could restore $w < 1/3$; we defer the
-\texttt{FangGuTraceAnomaly.lean} module to Phase~6.
-
+Torsion can have two sources, the axial current of Dirac fermions in Einstein--Cartan theory
+and the loops of Fang and Gu, whose torsion does not depend on the fermion
+current~\cite{FangGu2021}. We assign them to the antisymmetric and the trace part of the torsion
+tensor, which are different irreducible parts
+(\texttt{torsion\_channels\_distinct\_sources\_distinct}). The assignment is an input. In the
+case that Fang and Gu propose, however, the loop current is totally antisymmetric, and then both
+sources lie in the antisymmetric part.
 %% ================================================================
 \section{Speculative: Vestigial Relics and $\mathbb{Z}_{16}$ Protection}
 \label{sec:speculative}
 
-Vestigial gravity phase relics (topological defects surviving the
-tetrad-condensation phase transition) are blocked on the
-W6a Monte Carlo extension. The Phase~5d ADW MC campaign (artefacts at
-\texttt{data/rhmc/L4*} and the \texttt{L=6, 8} production runs
-summarised in the W6a assessment memo; see the project
-\texttt{docs/dark\_sector/} deliverables index and the
-\texttt{ProductionRun} nodes in the knowledge graph linked from the
-provenance dashboard) produced a three-phase structure with a split
-transition ($\Delta \approx 0.63$). These data are insufficient to
-determine the transition \emph{order} (first vs.\ second), which sets
-the Kibble--Zurek relic density. Extension to $L = 10, 12, 16$ with
-Binder cumulants is the decisive gate. (The specific linkage from
-paper 17's ``MC evidence'' claim to the underlying ProductionRun IDs
-is tracked in the Phase~5v knowledge-graph work and surfaces on the
-ReadinessGate~8 ProductionRunHealth dashboard cell; it is currently
-flagged \texttt{needs-recheck} pending the Wave 10 remediation of
-paper 17.)
+Topological defects left over from a vestigial phase~\cite{Volovik2024Vestigial}, in which the
+metric is ordered and the tetrad is not, could be dark matter. This needs such a phase to
+exist. The lattice tetrad model of Ref.~\cite{Diakonov2011} has an exact local Lorentz
+symmetry, and one of its elements reverses the sign of the tetrad at a single site. Without gauge
+fixing the average of the tetrad therefore vanishes in every phase and cannot identify a vestigial
+one. Such a phase has to be looked for in invariant quantities such as the traceless part of the
+metric. Our runs on small lattices do not establish one. The density of
+relics would also need the order of the transition, and we have not estimated it.
 
-Wave~8 nevertheless ships one conditional structural theorem. Under the
-hypothesis \texttt{H\_VestigialRelicCarriesZ16Charge} (that any
-surviving relic carries the same~$+3 \bmod 16$ charge as the required
-hidden sector), any $\mathbb{Z}_{16}$-preserving decay channel cannot
-land the relic in the vacuum:
-\begin{equation}
-z16\_{\rm vestigial\_{\rm stability\_under\_hypothesis}}.
-\end{equation}
-The hypothesis is non-trivial (it is parameterized over abstract charge
-functions, following the \texttt{CenterFunctor.H\_CF1} pattern). Phase~6
-discharge paths: (i) W6a MC + (ii) W6b coset homotopy for
-$\pi_{0,1,2,3}(GL(4,\mathbb{R})/SO(3,1))$ + (iii) upgrade of
-\texttt{dai\_freed\_spin\_z4} to a real bordism homomorphism
-$\Omega^{{\rm Spin}\times\mathbb{Z}_4}_5 \to \mathbb{Z}/16$.
-
-The EP-violation signature of a vestigial-phase DM component
-($\eta \sim 10^{-18}$) is below MICROSCOPE sensitivity but within reach
-of the proposed STEP mission; it is the unique distinguishing signature
-of this candidate.
+One conditional statement can be proved. Suppose that a relic carries the
+charge~$+3 \bmod 16$ of the required hidden sector
+(\texttt{H\_VestigialRelicCarriesZ16Charge}). A decay that preserves this charge then cannot end
+in the vacuum (\texttt{z16\_vestigial\_no\_vacuum\_decay}). That the relic has this charge is
+assumed and not derived.
+In vestigial gravity, bosons and fermions can feel different potentials, which would
+violate the equivalence principle~\cite{Volovik2024Vestigial}. The size of the effect has not been calculated.
 
 %% ================================================================
 \section{Experimental Tests and Observational Predictions}
 \label{sec:experimental}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_phase5x_empirical_hook_ranking.png}
-\caption{\label{fig:hook_ranking}
-Phase 5x empirical-hook ranking. Five post-W1b+Drilldown observational
-hooks are ranked by detectability and timeline; ordering is
-author-assigned from the deep research (W1b Task 9 for the merger, W7
-Drilldown for fracton core-cusp, W2 for EP-violation STEP, W1b Task 7
-for DESI DR3, W1 for direct recoil). The merger sonic boom is the
-top-priority Paper~17 money plot. Direct nuclear recoil is the bottom:
-every candidate in this paper is SM-gauge singlet and below the
-LZ/XENONnT floor per the per-candidate deep-research bounds
-(Table~\ref{tab:honesty} MCC row). Lean: \texttt{empirical\_hook\_ranking\_strict}
-machine-checks the adjacent-differences of the hand-assigned priorities
-(MCC, not a derivation of priority from a physics score).}
-\end{figure}
-
-Table~\ref{tab:hooks} summarizes the ranked predictions. Top entry
-(merger sonic boom) is the quantitative Paper~17 money plot. The null
-prediction (direct nuclear recoil) is a \emph{collective} consequence
-of the five per-candidate $\sigma_{\rm DD}$ bounds drawn from the
-Phase 5x deep research (see §\ref{sec:z16} and §\ref{sec:fracton} for
-per-candidate sources); the theorem
-\texttt{emergent\_gravity\_dm\_invisible\_collective} is an MCC over
-that hand-assigned table. It verifies that the max of the bounds is
-$\leq -50$, not that each bound has been independently derived from
-first principles. The derivations of the individual bounds (Z-16
-gauge-singlet $\Rightarrow$ no local-operator coupling; fracton
-$\sigma_{\rm eff}=0$ from dipole conservation; FG torsion $\sigma \sim
-10^{-90}$ cm$^2$ from purely gravitational coupling) are Phase~6
-targets.
-
+Table~\ref{tab:hooks} lists possible tests and what each still needs. The absence of a
+nuclear-recoil signal follows from upper bounds that we assigned to the five candidates and did
+not calculate. The theorem \texttt{emergent\_gravity\_dm\_invisible\_collective} checks only that
+none of these bounds exceeds $10^{-50}\,\text{cm}^2$.
 \begin{table*}[ht]
 \centering
-\caption{\label{tab:hooks}Ranked empirical hooks from Phase 5x. The
-ordering reflects our \emph{author-assigned} priority (top = highest
-near-term detectability + timeline) drawn from the W1b / Drilldown
-deep research. In Lean, \texttt{hook\_priority} encodes these
-hand-assigned priorities as $\mathbb{N}$-valued integers and
-\texttt{empirical\_hook\_ranking\_strict} machine-checks that the
-assignment is strictly decreasing across adjacent entries. This is
-MCC content, not a derivation of detectability from a physics
-scoring function; see Table~\ref{tab:honesty}.}
-\begin{tabular}{@{}clllll@{}}
+\caption{\label{tab:hooks}Possible tests of the scenarios in this paper. The order has
+no meaning.}
+\begin{tabular}{@{}llll@{}}
 \toprule
-\# & Hook & Observable & Instrument / timeline & Wave & Status \\
+Test & Observable & Instrument & What is missing \\
 \midrule
-1 & Cluster-merger sonic boom & DM--galaxy offset step at $M{=}1$;
-  stacked $\delta\kappa$ & Euclid + Roman, first $3\sigma$ ${\sim}2028$ &
-  W5 & \textbf{GO} (money plot) \\
-2 & Fracton DM core--cusp & Cored outer-halo, $z{=}4$ subdiffusion &
-  next-gen dwarfs, JWST rotation curves & W7 & viable (conditional) \\
-3 & EP violation, STEP-class & $\eta \sim \num{e-18}$ (vestigial) &
-  STEP mission & Phase 6 (W6 gated) & blocked (MC gate) \\
-4 & DESI DR3 $w(z)$ & evolving dark energy & DESI 2026--2027 & W3 &
-  KV comparison needs a model fit \\
-5 & Direct nuclear recoil & null result & DARWIN & all kinds (CC2) &
-  predicted null \\
+Merging clusters & Lensing by a compressed layer & Euclid, Roman &
+  Whether a front forms, its size \\
+Fracton dark matter & Cored halo from $z{=}4$ subdiffusion &
+  Dwarf galaxies & A calculated halo profile \\
+Equivalence principle & E\"otv\"os ratio of two materials & Satellite tests &
+  The size of the effect \\
+Evolving dark energy & $w(z)$ & DESI & A fit of the KV model \\
+Direct detection & Nuclear recoil, none expected & DARWIN & Calculated cross sections \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -630,191 +583,115 @@ scoring function; see Table~\ref{tab:honesty}.}
 \section{Formal Verification Summary}
 \label{sec:formal-verification}
 
-The SK-EFT Hawking program has \emph{machine-checked} every structural
-claim in this paper (Lean~4, zero sorry). We split the machine-checked
-content into two classes:
+The Lean theorems named in this paper are checked by the Lean~4 kernel without \texttt{sorry} and
+without project-local axioms. We split them into two classes.
 
-\textbf{Derived} theorems. Proofs consume physics assumptions and
-produce the cited statement as output:
+\textbf{Derived} theorems obtain the stated conclusion from a physical premise:
 \begin{itemize}
-\item \texttt{fracton\_sm\_singlet\_from\_ym\_incompat} (Wave 7, direct
-  corollary of Wave 4's \texttt{no\_fracton\_is\_ym\_compatible}): fracton DM
-  carries no Yang-Mills gauge charge.
-\item \texttt{fg\_cdm\_obstruction} (Wave 4): traceless $T^{\mu\nu}$
-  $\Rightarrow w = 1/3 \neq 0$, obstructing tree-level CDM.
-\item EoS distinctness CC3, CC4, CC4' (Wave 8): $w \in \{-1, 0, 1/3\}$
-  are distinct rationals; \texttt{native\_decide}.
-\item \texttt{three\_singlets\_satisfy\_hidden\_sector},
-  \texttt{c1\_wan\_wang\_joint\_constraint} (Waves 2, 2b-X):
-  $\mathbb{Z}_{16}$ anomaly-cancellation witnesses.
-\item \texttt{all\_canonical\_mergers\_supersonic},
-  \texttt{delta\_rho\_monotone\_in\_mach\_sfdm}, and the merger-forecast
-  chain (Wave 5, \texttt{SFDMMergerForecast.lean}, 29 theorems):
-  Rankine--Hugoniot + sound-speed + stacking derivations at the
-  BK fiducial.
+\item \texttt{traceless\_iff\_w\_one\_third} and \texttt{fg\_cdm\_obstruction}: for an isotropic
+  perfect fluid of positive density, traceless $T^{\mu\nu}$ is equivalent to $w = 1/3$, which is
+  not dust.
+\item \texttt{three\_sterile\_cancel}, \texttt{fiveSector\_cancels} and
+  \texttt{mixed\_cancels}: solutions of the $\mathbb{Z}_{16}$ condition, given the index formula.
+\item \texttt{condensate\_equation\_of\_state}, \texttt{excess\_of\_driven\_speed},
+  \texttt{compression\_bound\_driven} and \texttt{lensing\_snr\_scales}: equation of state,
+  compression at a front and scaling of the lensing signal.
 \end{itemize}
 
-\textbf{Machine-checked classification (MCC)}. The proof verifies
-internal consistency of an author-supplied lookup table or enum
-assignment and does not derive the physics content from smaller
-assumptions. MCC entries make the deep-research classifications machine-
-auditable and protect against accidental drift (e.g., someone edits the
-viability flag without updating the downstream narrative), but should
-not be read as ``the physics has been re-derived in Lean'':
+\textbf{Machine-checked classifications (MCC)} check that a table which we supply is
+consistent. They guard against accidental changes and do not derive any physics:
 \begin{itemize}
-\item \texttt{fracton\_bullet\_sigma\_zero}: verifies
-  $\sigma_{\rm eff}^{\rm isolated} = 0$ where the constant is \emph{defined}
-  as $0$. Physics content (dipole conservation $\Rightarrow
-  \sigma_{\rm eff} = 0$) is sourced to~\cite{Pretko2017} and remains a
-  Phase~6 derivation target.
-\item \texttt{fracton\_cosmo\_dust\_pressureless}: verifies $w = 0$
-  where $w$ is defined as $0$; physics content sourced to the
-  relativistic fracton-symmetric scalar construction (arXiv:2503.14496).
-\item \texttt{phase5x\_candidates\_viability\_matrix}: verifies
-  hand-assigned \texttt{Bool} flags are consistent with the hand-
-  assigned viability conditions declared in the companion structure
-  docstring.
-\item \texttt{emergent\_gravity\_dm\_invisible\_collective}: verifies
-  $\max\{-999, -50, -50, -90, -999\} \leq -50$ over the five
-  per-candidate hand-assigned log-$\sigma$-DD caps. Each per-candidate
-  cap is individually sourced to its Phase 5x deep-research memo
-  (W2/W4/W7-Drilldown) and represents classification input, not
-  derivation output.
-\item \texttt{torsion\_channels\_distinct\_sources\_distinct} +
-  \texttt{channel\_of\_source}: verifies a hand-assigned injective
-  map \texttt{TorsionSource} $\to$ \texttt{TorsionChannel} is
-  injective. Channel identification (\texttt{DiracAxial} $\mapsto$
-  Antisymmetric; \texttt{FGLoopTheta} $\mapsto$ Trace) is sourced to
-  Boos--Hehl (2019) and Fang--Gu~\cite{FangGu2021} Eq.~(3.6)
-  respectively; a Lorentz-irreducible decomposition proof is a
-  Phase~6 target.
-\item \texttt{empirical\_hook\_ranking\_strict} + \texttt{hook\_priority}:
-  verifies adjacent hand-assigned priorities differ by exactly $1$.
-  Physics content (the priority ordering) is author-assigned from
-  W1b/Drilldown detectability + timeline; a \texttt{detectability}
-  scoring function that outputs the ordering from Euclid/Roman S/N,
-  DESI sensitivity, STEP floor, etc., is a Phase~6 target.
-\item \texttt{cored\_profile\_mechanisms\_distinct} (Wave 8): enum
-  distinctness. Mechanism identification (SolitonCondensate vs
-  Z4Subdiffusion) is taxonomy.
+\item \texttt{fracton\_sm\_singlet\_from\_ym\_incompat} reads the assigned table of Yang--Mills
+  compatibility for three fracton gauge theories.
+\item The equations of state of a cosmological constant, dust and Fang--Gu torsion are defined
+  as $-1$, $0$ and $1/3$, and Lean checks that these numbers differ. These proofs use
+  \texttt{native\_decide}, so they also trust the Lean compiler.
+\item \texttt{fracton\_bullet\_sigma\_zero} and
+  \texttt{fracton\_cosmo\_dust\_pressureless} restate that the cross section and $w$ are
+  defined as zero. Dipole conservation restricts mobility~\cite{Pretko2017}, but that it gives a
+  vanishing cross section is our assumption.
+\item \texttt{phase5x\_candidates\_viability\_matrix} computes the T-0, S-0 and C-1 verdicts
+  from the anomaly index. The torsion and fracton flags are assigned.
+\item \texttt{emergent\_gravity\_dm\_invisible\_collective} checks that the five assigned upper
+  bounds on $\log_{10}\sigma_{\rm DD}$ are at most $-50$.
+\item \texttt{torsion\_channels\_distinct\_sources\_distinct} checks that the assigned map from
+  sources to parts of the torsion tensor sends different sources to different parts.
+\item \texttt{cored\_profile\_mechanisms\_distinct} checks that two labels for core formation
+  differ.
 \end{itemize}
 
-Phase 5x contribution: 7 modules. The full program stands at
-\leanmodules{} Lean modules, \totaltheorems{} theorems (of which
-\substantivetheorems{} substantive and \placeholdertheorems{}
-placeholder statements tracked for Phase~6+; paper~17 claims derive
-from the substantive count), zero active \texttt{sorry}, and a single
-axiom
-(\texttt{gapped\_interface\_axiom} from Phase~5s, unrelated to the
-dark sector; since retired into the tracked Prop
-\texttt{TPFConjecture}). See the project \texttt{docs/counts.tex} macros
-\texttt{\textbackslash{}leanmodules}, \texttt{\textbackslash{}totaltheorems},
-\texttt{\textbackslash{}substantivetheorems}, \texttt{\textbackslash{}placeholdertheorems}
-for canonical counts.
-
-Table~\ref{tab:honesty} separates the \emph{derived} from the
-\emph{heuristic} content.
-
-\begin{table}[ht]
+Table~\ref{tab:honesty} gives the class of each claim.
+\begin{table*}[ht]
 \centering
 \caption{\label{tab:honesty}Honesty table. ``Derived'' = Lean theorem
-closed whose proof carries non-trivial mathematical content (the
-conclusion does not reduce to the statement by \texttt{rfl} or
-\texttt{decide} on hand-assigned constants); ``MCC'' = machine-checked
-classification / consistency table (the Lean theorem verifies that the
-author-supplied data is internally consistent or the stated ordering
-agrees with the hand-assigned priorities; \emph{not} a derivation of
-physics content from a smaller set of assumptions); ``Heuristic'' =
+whose conclusion follows from a physical premise and does not only compare
+values that we assign; ``MCC'' = machine-checked
+classification (the Lean theorem checks that data which we supply are consistent, and
+derives no physics from a smaller set of assumptions); ``Heuristic'' =
 physically motivated but non-rigorous; ``Empirical'' =
-measurement-driven; ``Not computed'' = this paper reports no
+measurement-driven; ``Assumed'' = an input that we neither derive nor check; ``Not computed'' = this paper reports no
 calculation of the quantity. See~\S\ref{sec:formal-verification} for the
 MCC--vs--Derived boundary.}
 \begin{tabular}{@{}ll@{}}
 \toprule
 Claim & Status \\
 \midrule
-Every emergent-gravity DM candidate is SM singlet
-  & Derived (via \texttt{fracton\_sm\_singlet\_from\_ym\_incompat}) \\
-Every candidate has $\log_{10}\sigma_{\rm DD} \leq -50$
-  & MCC (\texttt{emergent\_gravity\_dm\_invisible\_collective}; caps hand-assigned) \\
-Three Phase 5x sectors have distinct EoS
-  & Derived ($w = \{-1, 0, 1/3\}$ via CC3/CC4/CC4', \texttt{native\_decide} on rationals) \\
-Two-torsion-channel orthogonality (BH, FG in distinct Lorentz irreps)
-  & MCC (\texttt{torsion\_channels\_distinct\_sources\_distinct}; channel map hand-assigned) \\
-SFDM vs fracton cored-profile mechanisms
-  & MCC (taxonomy enum distinctness) \\
-Merger sonic boom is the top-ranked hook
-  & MCC (\texttt{empirical\_hook\_ranking\_strict}; priorities hand-assigned) \\
-Four-of-five candidate viability flags
-  & MCC (\texttt{phase5x\_candidates\_viability\_matrix}; flags hand-assigned) \\
-FG torsion obstructed at CDM level (tree)
-  & Derived (\texttt{fg\_cdm\_obstruction} from traceless $T^{\mu\nu}$) \\
-Fracton $\sigma_{\rm eff}=0$ (Bullet-Cluster compatibility)
-  & MCC (\texttt{fracton\_bullet\_sigma\_zero}; $\sigma_{\rm eff}$ defined to zero) \\
-Fracton cosmological $w=0$ (dust)
-  & MCC (\texttt{fracton\_cosmo\_dust\_pressureless}; $w$ defined to zero) \\
-SFDM merger S/N matches W1b Table~6 & Empirical (calibration) \\
-BK has no quantitative merger forecast & Empirical (literature) \\
-KV oscillating vacuum compared with DESI & Not computed (needs a model fit) \\
-$T_{\rm dS}=H/\pi$ lies $10^{30}$--$10^{31}$ times below the observed scale
-  & Derived (\texttt{scale\_gap}; measured inputs as interval hypotheses) \\
-Present vacuum density from tetrad condensation & Not computed \\
-Fracton DM viable in p-wave phase (BBN) & Heuristic (W7 Drilldown) \\
-$\mathbb{Z}_{16}$ forces vestigial relics to carry~$+3$ & Heuristic (Phase~6) \\
+\parbox[t]{0.36\textwidth}{\raggedright Every emergent-gravity DM candidate is SM singlet\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC for the fracton entry (\texttt{fracton\_sm\_singlet\_from\_ym\_incompat}; table assigned), assumed for the others\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Every candidate has $\log_{10}\sigma_{\rm DD} \leq -50$\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{emergent\_gravity\_dm\_invisible\_collective}; caps hand-assigned)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Three dark-sector components have distinct equations of state\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC ($w=-1$, $0$, $1/3$ defined; compared by \texttt{native\_decide})\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Axial and loop sources of torsion assigned to different parts of the torsion tensor\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{torsion\_channels\_distinct\_sources\_distinct}; channel map hand-assigned)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright SFDM vs fracton cored-profile mechanisms\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (taxonomy enum distinctness)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright T-0 and C-1 excluded, S-0 allowed by the anomaly\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{phase5x\_candidates\_viability\_matrix}; index formula and even index of topological field theories cited)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Torsion and fracton viability flags\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{phase5x\_candidates\_viability\_matrix}; flags hand-assigned)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright FG torsion obstructed at CDM level (tree)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{fg\_cdm\_obstruction} from traceless $T^{\mu\nu}$)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Fracton $\sigma_{\rm eff}=0$ (Bullet-Cluster compatibility)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{fracton\_bullet\_sigma\_zero}; $\sigma_{\rm eff}$ defined to zero)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Fracton cosmological $w=0$ (dust)\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright MCC (\texttt{fracton\_cosmo\_dust\_pressureless}; $w$ defined to zero)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright SFDM compression, if a front forms\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{excess\_of\_driven\_speed})\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Whether a front forms in SFDM mergers, and its size\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Not computed\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright KV oscillating vacuum at equilibrium as dark energy\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Empirical: excluded by the DESI distance ratios (\texttt{dust\_bound}; measured inputs)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright KV vacuum away from equilibrium compared with DESI\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Not computed (needs a model fit)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright $T_{\rm dS}=H/\pi$ lies $10^{30}$--$10^{31}$ times below the observed scale\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Derived (\texttt{scale\_gap}; measured inputs as interval hypotheses)\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Present vacuum density from tetrad condensation\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Not computed\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Fracton DM survives nucleosynthesis in a p-wave phase\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Heuristic\strut} \\
+\parbox[t]{0.36\textwidth}{\raggedright Vestigial relics carry the $\mathbb{Z}_{16}$ charge~$+3$\strut}
+  & \parbox[t]{0.50\textwidth}{\raggedright Assumed\strut} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-\paragraph*{MCC vs Derived: what the distinction means.}
-A theorem is \emph{Derived} in the honesty sense of this paper when its
-proof consumes structural physics assumptions and produces the cited
-physics statement as output. For example, the equation-of-state
-distinctness theorems (CC3, CC4, CC4') are derived because
-$w_\Lambda = -1$ is the standard result for a cosmological constant,
-$w_{\rm FG} = 1/3$ follows from the traceless torsion $T^{\mu\nu}$
-(Fang--Gu, our Wave~4 \texttt{fg\_cdm\_obstruction}), and
-$w_{\rm fracton} = 0$ follows from the relativistic fracton-symmetric
-scalar construction (arXiv:2503.14496, taken as input); distinctness
-then follows from the rationals being distinct.
-
-A theorem is \emph{MCC} (machine-checked classification) when its
-proof verifies only the internal consistency of an author-supplied
-lookup table or enum assignment. The claim ``every candidate has
-$\log_{10}\sigma_{\rm DD} \leq -50$'' is currently of this form: the
-per-kind cap is hand-assigned in \texttt{direct\_detection\_sigma\_log10\_cap},
-citing the Phase 5x deep research for each entry, and Lean verifies
-that the supremum of the assignments is~$-50$. Upgrading MCC entries
-to Derived is a Phase~6 target: it requires formalizing the underlying
-physics derivation in each case (e.g., Z16 gauge-singlet $\Rightarrow$
-no local-operator coupling $\Rightarrow$ $\sigma_{\rm DD}$ bound from
-a specific operator-basis counting argument). The present paper does
-not claim that upgrade. Reader caveat: MCC content machine-verifies
-the consistency of the classification we assert in the prose; it does
-not independently re-derive the physics bound. Each MCC bound is
-individually sourced to its deep-research memo (W2, W4, W7
-Drilldown, W1b) whose primary-source citations appear in~\S\ref{sec:z16},
-\S\ref{sec:fracton}, and the bibliography.
-
+\paragraph*{What the distinction means.}
+The theorem \texttt{fg\_cdm\_obstruction} is derived. It takes a traceless $T^{\mu\nu}$ of a
+perfect fluid with positive density and shows that the fluid is not dust. The theorem that every
+candidate has $\log_{10}\sigma_{\rm DD} \leq -50$ is a classification. The bound of each
+candidate is assigned in \texttt{direct\_detection\_sigma\_log10\_cap}, and Lean checks that
+every assigned bound is at most~$-50$. To derive it one would have to show which operators couple
+a gauge singlet to nuclei and compute the cross section, which we have not done.
 %% ================================================================
 \section{Discussion and Outlook}
 \label{sec:discussion}
 
-The SK-EFT Hawking program occupies an unusual position in the
-dark-sector literature: its strongest results are machine-verified
-theorems, not experimental discoveries or heuristic model-building.
-Paper~17 \emph{exports} those theorems into the DM/DE literature,
-with four consequences.
-
-First, the hidden-sector classification is a falsifiable constraint
-surface: any future discovery of a non-singlet candidate violating
-$\mathbb{Z}_{16}$ charge $+3$ would invalidate the anomaly-driven
-motivation. No such discovery is indicated by LZ, XENONnT, or
-DARWIN projections. Every candidate in our program is
-expected, on the strength of deep-research per-candidate bounds
-collected in Table~\ref{tab:honesty} (MCC entries), to be invisible to
-nuclear-recoil direct detection. Strengthening these bounds from
-classification-level (MCC) to derivation-level is a Phase~6 target.
-
+Four consequences follow for models of dark matter and dark energy.
+First, the anomaly constrains the hidden sector: if the $\mathbb{Z}_4$ is exact and right-handed neutrinos are
+absent, a complete dark sector whose index is not $3$ is excluded. We expect every candidate considered here to be
+invisible to nuclear-recoil direct detection, but this rests on assigned upper bounds and not
+on a calculation.
 Second, tetrad condensation does not predict the size of dark energy in
 the form studied here. The equilibrium argument cancels the vacuum energy
 of empty Minkowski space. The de~Sitter temperature is thirty orders of
@@ -823,32 +700,24 @@ relation in Eq.~(\ref{eq:ds-density}) restates the Friedmann equation. A
 prediction would need a dynamical model that fixes the present expansion
 rate or density from independent inputs.
 
-Third, the SFDM cluster-merger forecast is the Paper~17 money plot and
-fills a confirmed gap in the most recent comprehensive BK review.
-It is the only Phase 5x observable with a specific detection
-timeline: first $3\sigma$ by~${\sim}2028$.
+Third, merging clusters could test superfluid dark matter if a compressed layer of
+several hundred kiloparsecs forms. The number of clusters needed falls with the fourth power
+of the size, by a factor of $256$ between $100$ and $400$~kpc before rounding to whole clusters.
+The size of that layer has to be calculated before a survey forecast means anything.
 
-Fourth, fracton dark matter (viable conditional on the p-wave phase
-and a Dark QCD UV completion with $\mu \gtrsim \SI{}{\mega\electronvolt}$
-at BBN) is structurally compatible with every other Phase 5x sector
-(CC1 through CC7) and can explain core-cusp and diversity
-simultaneously through the $z{=}4$ subdiffusion mechanism.
+Fourth, fracton dark matter remains a hypothesis. It needs a p-wave phase with
+$\mu \gtrsim \SI{1}{\mega\electronvolt}$ at nucleosynthesis and a microscopic origin, and no halo
+profile has been calculated.
 
-What remains open: the MC extension to $L = 10, 12, 16$ is the gate
-for the vestigial-relic program, the Phase~6 bordism infrastructure
-is the gate for discharging the Z16-vestigial charge hypothesis,
-and the Phase~6 hard theorems L4/L5 (MOND + FDR) are the
-gate for the dissipative-corrections section of SFDM.
+Several questions are open. It is not known whether the lattice tetrad model has a vestigial
+phase, or whether relics of one would carry the $\mathbb{Z}_{16}$ charge that we assume. The size
+of the dissipative corrections and of the fluctuations in superfluid dark matter is also
+not calculated.
 
-The unifying theme of this paper is \emph{structural}: every
-emergent-gravity DM candidate in our program is SM-gauge singlet and
-invisible to nuclear-recoil direct detection. This is itself a
-thematic prediction. If dark matter originates in an emergent-gravity
-sector, null direct-detection results at DARWIN are the expected
-outcome, and observable signatures must be sought in gravitational
-observables (cluster mergers, weak lensing, galaxy kinematics) rather
-than laboratory recoil experiments.
-
+If the assignments in this paper hold, DARWIN will not see any of these candidates, and
+signatures have to be sought in gravitational observables such as cluster mergers, weak
+lensing and the motions in galaxies. A signal in direct detection would contradict
+the assignments.
 %% ================================================================
 \begin{acknowledgments}
 We thank the Lean~4 and Mathlib communities for infrastructure and
@@ -875,27 +744,31 @@ p-wave programs whose results Paper~17 synthesizes.
 \bibitem{Volovik2024DeSitterThermodynamics} G.~E.~Volovik, ``Thermodynamics and Decay of de Sitter Vacuum,'' Symmetry \textbf{16}(6), 763 (2024), arXiv:2312.02292. Equation numbers refer to version~16 of the arXiv text.
 \bibitem{Lean4} L.~de~Moura and S.~Ullrich, CADE \textbf{28}, 625 (2021).
 \bibitem{Mathlib} The mathlib Community, CPP \textbf{2020}, 367 (2020).
-\bibitem{Wan2019} Z.~Wan, J.~Wang, and Y.~Zheng, Phys.\ Rev.\ D \textbf{100}, 085012 (2019).
-\bibitem{Wang2020} J.~Wang, ``Anomaly and Cobordism Constraints Beyond the Standard Model: Topological Force,'' arXiv:2006.16996 (2020).
-\bibitem{Wang2021} J.~Wang, Mod.\ Phys.\ Lett.\ A \textbf{36}, 2130008 (2021).
-\bibitem{Garcia-Etxebarria2019} I.~Garc{\'i}a-Etxebarria and M.~Montero, JHEP \textbf{08}, 003 (2019).
-\bibitem{Diakonov2011} D.~Diakonov, Mod.\ Phys.\ Lett.\ A \textbf{26}, 2439 (2011).
+\bibitem{WanWang2020} Z.~Wan and J.~Wang, ``Beyond Standard Models and Grand Unifications: anomalies, topological terms, and dynamical constraints via cobordisms,'' JHEP \textbf{07}, 062 (2020), arXiv:1910.14668.
+\bibitem{Garcia-Etxebarria2019} I.~Garc\'ia-Etxebarria and M.~Montero, ``Dai-Freed anomalies in particle physics,'' JHEP \textbf{08}, 003 (2019), arXiv:1808.00009.
+\bibitem{Hsieh2018} C.-T.~Hsieh, ``Discrete gauge anomalies revisited,'' arXiv:1808.02881 (2018).
+\bibitem{WanWang2025} Z.~Wan and J.~Wang, ``Anomalous (3+1)d Fermionic Topological Quantum Field Theories via Symmetry Extension,'' arXiv:2512.25038 (2025).
+\bibitem{CordovaOhmori2020} C.~C\'ordova and K.~Ohmori, ``Anomaly constraints on gapped phases with discrete chiral symmetry,'' Phys.\ Rev.\ D \textbf{102}, 025011 (2020), arXiv:1912.13069.
+\bibitem{Wang2021} J.~Wang, ``Unified model beyond grand unification,'' Phys.\ Rev.\ D \textbf{103}, 105024 (2021), arXiv:2012.15860.
+\bibitem{CostaDobrescuFox2019} D.~B.~Costa, B.~A.~Dobrescu, and P.~J.~Fox, ``General Solution to the U(1) Anomaly Equations,'' Phys.\ Rev.\ Lett.\ \textbf{123}, 151601 (2019), arXiv:1905.13729.
+\bibitem{AllanachGripaiosToobySmith2020} B.~C.~Allanach, B.~Gripaios, and J.~Tooby-Smith, ``Geometric general solution to the $U(1)$ anomaly equations,'' JHEP \textbf{05}, 065 (2020), arXiv:1912.04804.
+\bibitem{WangWanYou2022} J.~Wang, Z.~Wan, and Y.-Z.~You, ``Cobordism and deformation class of the standard model,'' Phys.\ Rev.\ D \textbf{106}, L041701 (2022), arXiv:2112.14765.
+\bibitem{Diakonov2011} D.~Diakonov, ``Towards lattice-regularized Quantum Gravity,'' arXiv:1109.0091 (2011).
 \bibitem{BK2015} L.~Berezhiani and J.~Khoury, Phys.\ Rev.\ D \textbf{92}, 103510 (2015), arXiv:1507.01019.
 \bibitem{BK2025} L.~Berezhiani, G.~Cintia, V.~De~Luca, and J.~Khoury, Phys.\ Rep.\ (2025) arXiv:2505.23900.
-\bibitem{BKWang2017} L.~Berezhiani, J.~Khoury, and J.~Wang, Phys.\ Rev.\ D \textbf{95}, 123530 (2017).
+\bibitem{BKWang2017} L.~Berezhiani, J.~Khoury, and J.~Wang, ``Universe without dark energy: Cosmic acceleration from dark matter-baryon interactions,'' Phys.\ Rev.\ D \textbf{95}, 123530 (2017).
 \bibitem{DESI2024} DESI Collaboration, arXiv:2404.03002.
 \bibitem{DESI2025} DESI Collaboration, arXiv:2503.14738.
 \bibitem{VanWaerbeke2025} L.~Van~Waerbeke and A.~R.~Zhitnitsky, ``DESI results and Dark Energy from QCD topological sectors,'' arXiv:2506.14182 (2025).
 \bibitem{Planck2018} Planck Collaboration, A\&A \textbf{641}, A6 (2020).
-\bibitem{FangGu2021} X.-Y.~Fang and Z.-C.~Gu, arXiv:2106.10242.
+\bibitem{FangGu2021} T.~Fang and Z.-C.~Gu, ``Topological gravity in 3+1D and a possible origin of dark matter,'' arXiv:2106.10242 (2021).
+\bibitem{Volovik2024Vestigial} G.~E.~Volovik, ``Fermionic quartet and vestigial gravity,'' JETP Lett.\ \textbf{119}, 330 (2024), arXiv:2312.09435.
 \bibitem{Pretko2017} M.~Pretko, Phys.\ Rev.\ B \textbf{95}, 115139 (2017).
 \bibitem{Nandkishore2019} R.~M.~Nandkishore and M.~Hermele, Annu.\ Rev.\ Condens.\ Matter Phys.\ \textbf{10}, 295 (2019).
-\bibitem{Shen2022} J.~Shen \textit{et~al.}, Phys.\ Rev.\ B \textbf{106}, 045103 (2022).
-\bibitem{Krishna2024} V.~Krishna \textit{et~al.}, Phys.\ Rev.\ B \textbf{109}, 125131 (2024).
 \bibitem{Kapustin2022} A.~Kapustin and L.~Spodyneiko, ``Hohenberg-Mermin-Wagner-type theorems and dipole symmetry,'' Phys.\ Rev.\ B \textbf{106}, 245125 (2022), arXiv:2208.09056.
-\bibitem{Jensen2024} K.~Jensen and A.~Raz, Phys.\ Rev.\ Lett.\ \textbf{132}, 071603 (2024).
+\bibitem{Jensen2024} K.~Jensen and A.~Raz, ``Large $N$ fractons,'' Phys.\ Rev.\ Lett.\ \textbf{132}, 071603 (2024), arXiv:2205.01132.
 \bibitem{Glodkowski2024} A.~G{\l}{\'o}dkowski, F.~Pe{\~n}a-Ben{\'i}tez, and P.~Sur{\'o}wka, ``Dissipative fracton superfluids,'' arXiv:2401.01877 (2024).
-\bibitem{Feistl2026} B.~Feistl, K.~Schraven, and S.~Warzel, arXiv:2601.23078 (2026).
+\bibitem{Feistl2026} T.~Feistl, S.~Schraven, and S.~Warzel, ``Mermin-Wagner theorems for quantum systems with multipole symmetries,'' arXiv:2601.23078 (2026).
 \bibitem{FractonNonAbelian2025} SK-EFT Hawking Program, Paper~8, ``FractonNonAbelian formalization: Yang--Mills incompatibility of fracton topological phases'' (2025).
 
 \end{thebibliography}

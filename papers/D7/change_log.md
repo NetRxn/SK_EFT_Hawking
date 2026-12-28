@@ -101,3 +101,27 @@ _Created 2026-06-10 with the review-2026-06-05 D7-EV3 remediation. Append histor
   `bundle_cross_references_resolve`, `bundle_figure_adequacy`, `paper_provenance`,
   `bundle_apex_resolves`, `bundle_native_decide_debt` and `bundle_counts_fresh` all clean
   for D7; `bundle_sentence_length` back at its main-checkout baseline.
+
+## 2026-12-27 — Restated around the forest characterization (#421, #516)
+
+- Trigger: independent claim check (#421), which found the forest hypothesis provable and several sentences false or too weak. New substrate: `BeliefPropagationForest`, `BeliefPropagationProbability` and `BeliefPropagationTriangle` (on main), `BeliefPropagationCycle` (PR 544), `BeliefPropagationTreeHorizon` and `BeliefPropagationPositiveOscillation` (PR 550). This text needs both PRs merged first.
+- Retitled. Headline is now `acyclic_iff_beliefs_converge` with exact marginals on forests; the rate result is second.
+- "Assumed, not derived" removed for rank certificates: `nonempty_bpRankCert_iff_acyclic`.
+- The unformalized 6-cycle proposition is replaced by `fourCycleFree_never_settles`.
+- Horizon: the diameter is exact for incident messages (`incident_horizon_isLeast_diam`) and false for the whole bundle (`fiveNodePath_not_fixed_at_four`). Figure 1 changed from an 11-node path to this path.
+- Corrected: the gap between the two embedded rates approaches log(4/3) and only the ratio is unbounded; exactness is a vanishing sum of loop terms, which cancellation allows; the zero rate on lattice models depends on the encoding, and the dimer-variable encoding of the dimerized cubic model has p > 0; the size-3 loop of Tindall et al. lies in the already paired network.
+- Prior art added after reading each source: Mooij and Kappen, Lucibello, Cao, Leifer and Poulin; King et al. for the couplings. The four-variable oscillator is an instance of a known non-convergent region (Mooij and Kappen Sec. VI-A, crediting Taga and Mase). No priority claim is made. Sources that could not be opened are listed on #421.
+- New figures: two oscillating iterations (exact rational simulation of the update; panel b agrees with `normalizedEntry_state`) and the rate of one embedded 4-cycle against size (tuple count enumerated for N = 2 to 8). The latter replaces the deferred rate-curves figure.
+- Removed: star example, deferred obligation-graph figure, outlook items on forest certificates.
+- PR 266 also edits this draft. Its path special case is covered by the forest theorem and its triangle example is in Sec. III.
+- Independent read done (verdict: revise; no false formal claim). Applied: the triangle can fail only when factors have zeros, since Mooij and Kappen's Corollary 3 gives convergence for strictly positive pair factors there; the four-variable model is the strictly positive failure; its belief values are marked as a direct computation; the complete loop sum is the local one multiplied by a constant; Lucibello's iteration order, Leifer and Poulin p. 30 and Cao Corollary 1.10 are cited for what they state; Appendix A lists selected statements.
+- Removed: the dissection of the combined analog-Hawking statement, with its two apex entries, and the topological-marker material with its two citations.
+- `bundle_counts.tex` regenerated after PRs 544, 550 and 576 merged.
+- Open: no Stage-13 pass.
+
+## 2026-12-27 (later) — Strictly positive factors (#559)
+
+- New section and theorem: with strictly positive binary factors, all beliefs converge for every choice of factors and start exactly when each component has at most one cycle (`BeliefPropagationOneCycleGraph`, `BeliefPropagationPositiveFailure`, `BeliefPropagationPositiveConvergence`, PR 576). Abstract, contributions, related work and conclusion follow it.
+- No priority claim. The convergence half follows from Mooij and Kappen's Theorem 4; Watanabe and Fukumizu's Corollary 2 is close to the failure half for pairwise models. Several sources could not be opened and code repositories have not been searched (#559).
+- The scope paragraph now says which non-convergence theorem uses factors with zeros.
+- Independent read of this section done (verdict: fix wording; theorem and Lean match confirmed, 300 random one-cycle models converged and 150 two-cycle constructions oscillated). Applied: the contraction norm carries a factor on factor-to-variable messages as well as the rank weight; failure needs two cycles in one component; what counts as a cycle; the limit is not claimed exact; Watanabe and Fukumizu's convexity dividing line is credited in full. Weiss is credited through Mooij and Kappen; the paper itself was not opened.

@@ -81,10 +81,9 @@ structure S where
 
 abbrev M := StateT S CoreM
 
-/-- Cheap content hash of a declaration: `mixHash` of its type-hash and value-hash (both O(1),
-cached inside the `Expr`). Two runs see the same hash iff the elaborated type+value are identical,
-so it changes exactly when the decl's elaboration changes (including via transitive effects). The
-incremental immediate-ref cache (D-G.2) is keyed on this. -/
+/-- Cheap hash of what `constDeps` reads: the type, the value and an inductive's constructor names.
+`Expr.hash` ignores binder names and binder kinds, so this identifies the constants a declaration
+refers to but NOT how its type is displayed. The immediate-ref cache (D-G.2) is keyed on this. -/
 def declHash (env : Environment) (c : Name) : UInt64 :=
   match env.find? c with
   | some ci =>
@@ -92,6 +91,7 @@ def declHash (env : Environment) (c : Name) : UInt64 :=
       | .thmInfo v    => v.value.hash
       | .defnInfo v   => v.value.hash
       | .opaqueInfo v => v.value.hash
+      | .inductInfo v => hash v.ctors
       | _             => 0
     mixHash ci.type.hash vh
   | none => 0
