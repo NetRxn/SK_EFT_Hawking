@@ -3333,7 +3333,7 @@ _CLAIM_NUMERAL_RE = re.compile(r"(?<![\w.^])(\d+\.\d+|\d{2,})(?![\w])")
 #: that no machine-readable statement in their chain carries, and that can only be
 #: strengthened. Lower it by restating the claim over what the theorem proves, or by
 #: proving the quantity; never by widening the noise list above.
-APEX_CLAIM_NUMERAL_CEILING = 29
+APEX_CLAIM_NUMERAL_CEILING = 28
 
 #: Down-only floor on how many apex claims this check actually SCORES.
 #:
