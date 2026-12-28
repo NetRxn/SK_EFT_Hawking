@@ -11,17 +11,20 @@ take the level and the number of punctures to infinity together and do not state
 - `log_spinHalfCount_iff`: for levels `k n ≥ 1`, the logarithm of the count is
   `2n log 2 - (3/2) log n` up to a bounded term if and only if `√n = O(k n)`.
 
-The number of punctures is proportional to the horizon area at a fixed Immirzi parameter, so the level
-has to grow at least like the square root of the area. A level proportional to the area is enough.
+When all punctures have spin 1/2, their number is proportional to the horizon area at a fixed Immirzi
+parameter (their Eq. (9)). So the remainder is bounded if and only if the level grows at least like the
+square root of the area. A level proportional to the area is enough.
 
 The bounds behind it, for `k ≥ 1` and `n ≥ 1`:
 
 - `spinHalfCount_le`: the count is at most `8 · 4ⁿ / n^(3/2)` at every level.
-- `le_spinHalfCount`: it is at least `c · 4ⁿ / n^(3/2)` when `B √n ≤ k + 2`, with `c > 0` depending on `B`.
+- `le_spinHalfCount`: for each `B > 0` it is at least `c · 4ⁿ / n^(3/2)` when `B √n ≤ k + 2`, with `c > 0`
+  depending only on `B`.
 - `spinHalfCount_le_exp`: it is at most `64 · 4ⁿ / n^(3/2) · exp (-2n/(k+2)²)`.
 
 The equivalence is about a bounded remainder. With a larger remainder `o(log n)` allowed, a level
-slightly below `√n` can keep the coefficient. The value of the constant term is not treated. The count
+slightly below `√n` keeps the coefficient, for example `√(n / log log n)`. This is an estimate, not
+proved here. The value of the constant term is not treated. It depends on how the level grows. The count
 covers spin-1/2 punctures only.
 -/
 
@@ -32,7 +35,8 @@ namespace SKEFTHawking.HorizonLevelGrowth
 
 open SKEFTHawking.SU2kSine SKEFTHawking.HorizonFixedLevelCount
 
-/-- Number of states of `2n` spin-1/2 punctures on a sphere at level `k`. -/
+/-- Number of states of `2n` spin-1/2 punctures on a sphere at level `k`. At `k = 0` there is no spin-1/2
+object and the value is set to 0. -/
 def spinHalfCount (k n : ℕ) : ℕ := if hk : 1 ≤ k then levelCount k ⟨1, by omega⟩ (2 * n) 0 else 0
 
 /-- The angle `j π/(k+2)`. -/
@@ -391,7 +395,7 @@ theorem log_ref {c : ℝ} (hc : 0 < c) {n : ℕ} (hn : 1 ≤ n) :
     show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
   push_cast; ring
 
-/-- **The `-3/2` survives exactly when the level grows at least like `√n`.** For levels `k n ≥ 1`, the
+/-- **The count is `4ⁿ n^(-3/2)` up to bounded factors exactly when the level grows at least like `√n`.** For levels `k n ≥ 1`, the
 logarithm of the count of `2n` spin-1/2 punctures at level `k n` is `2n log 2 - (3/2) log n` up to a
 bounded term if and only if `√n = O(k n)`. -/
 theorem log_spinHalfCount_iff {k : ℕ → ℕ} (hk : ∀ n, 1 ≤ k n) :
