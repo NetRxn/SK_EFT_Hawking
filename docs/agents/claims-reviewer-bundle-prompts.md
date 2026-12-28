@@ -359,8 +359,9 @@ tensor-network source papers.
 - For each device statement: which part is a theorem about a model, and which part identifies the
   device with the model. The text must keep them apart.
 - For the amplifier noise bound: which theorem the text relies on, whether that theorem derives the
-  bound or takes it as a hypothesis, at what gain the stated form holds, and whether its units are
-  consistent. Search the module directory for a newer statement before calling the bound assumed.
+  bound or takes it as a hypothesis, for which amplifiers, states and gains it holds, and whether
+  its units are consistent. Before judging either way, run the lookup in "Where the truth lives" on
+  the subject, not only on the theorem the draft names.
 - The regime hypothesis of each entropy inequality.
 - Which results come from PhysLib, and whether they are described as used or as re-derived.
 - For each asymptotic, optimality or converse statement, whether it is proved, cited or open.

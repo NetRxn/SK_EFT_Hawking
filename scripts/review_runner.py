@@ -94,7 +94,7 @@ def emit_prep_brief(bundle: str) -> str:
     profile_per_tier = {
         0: ("Tier 0 — Flagship (review-paper style)",
             "Independent review against the current statements and sources "
-            "that the bundle's section of the review guide names, and "
+            "that the review guide leads to, and "
             "against the current text of the Tier 1 bundles it cites."),
         1: ("Tier 1 — Deep paper (bundle-level review)",
             "Intra-bundle consistency across lifted sections + "
