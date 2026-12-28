@@ -474,4 +474,118 @@ theorem crossover_unique (mat : MaterialParams)
     · exact mul_ne_zero Real.pi_ne_zero (pow_ne_zero 2 mat.xi_pos.ne')
   · exact mul_nonpos_of_nonpos_of_nonneg (by linarith [Real.pi_pos]) (sq_nonneg _)
 
+/-!
+## Changing the speed of sound
+
+A condensate with two spin states carries density sound and slower spin sound.
+At fixed transport coefficients and fixed κ the dissipative correction
+`(γ₁+γ₂)κ/c²` grows when `c` falls. The adiabaticity `D = κξ/c` grows by the same
+factor, because the healing length `ξ = ν/c` with `ν = ℏ/m` grows too. The two
+quantities are proportional, `δ_diss = ((γ₁+γ₂)/ν)·D`, with a factor that contains
+neither the speed of sound nor κ. The expansion needs `D ≪ 1`, so `(γ₁+γ₂)/ν` limits
+the dissipative correction for every speed of sound.
+
+The hypothesis `mat.xi * mat.cs = ν` states `ξ = ℏ/(m c)` for the mode in question. It
+is an input: a coherent coupling between the spin states changes the dispersion of the
+spin mode. The transport coefficients of the spin mode are inputs as well. The
+theorems hold for any value of them.
+-/
+
+/-- `D = κξ/c`, the adiabaticity parameter with the cutoff `1/ξ`. -/
+theorem adiabaticity_eq (mat : MaterialParams) (kappa : ℝ) :
+    HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi)
+      = mat.xi * kappa / mat.cs := by
+  unfold HawkingUniversality.adiabaticityParam
+  field_simp
+
+/-- **The dissipative correction is a fixed multiple of the adiabaticity.**
+    With `ξ·c = ν`, `δ_diss = ((γ₁+γ₂)/ν)·D`. Neither κ nor the speed of sound
+    appears in the factor. -/
+theorem dissipative_eq_mul_adiabaticity (mat : MaterialParams) (kappa nu : ℝ)
+    (hnu : mat.xi * mat.cs = nu) :
+    dissipativeCorrection mat kappa
+      = (mat.gamma_1 + mat.gamma_2) / nu
+          * HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
+  have hxi := mat.xi_pos.ne'
+  have hcs := mat.cs_pos.ne'
+  rw [adiabaticity_eq, ← hnu]
+  unfold dissipativeCorrection
+  field_simp
+
+/-- **Limit on the dissipative correction for every speed of sound.** If `D ≤ D_max`,
+    then `δ_diss ≤ ((γ₁+γ₂)/ν)·D_max`. -/
+theorem dissipative_le_of_adiabaticity_le (mat : MaterialParams) (kappa nu Dmax : ℝ)
+    (hnu : mat.xi * mat.cs = nu)
+    (hD : HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) ≤ Dmax) :
+    dissipativeCorrection mat kappa ≤ (mat.gamma_1 + mat.gamma_2) / nu * Dmax := by
+  rw [dissipative_eq_mul_adiabaticity mat kappa nu hnu]
+  have hnu_pos : 0 < nu := hnu ▸ mul_pos mat.xi_pos mat.cs_pos
+  exact mul_le_mul_of_nonneg_left hD
+    (div_nonneg (add_nonneg mat.gamma_1_nonneg mat.gamma_2_nonneg) hnu_pos.le)
+
+/-- **Damping needed for a given signal.** A dissipative correction of at least
+    `target` inside `D ≤ D_max` needs `γ₁+γ₂ ≥ target·ν/D_max`. -/
+theorem damping_ge_of_target (mat : MaterialParams) (kappa nu Dmax target : ℝ)
+    (hnu : mat.xi * mat.cs = nu) (hDmax : 0 < Dmax)
+    (hD : HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) ≤ Dmax)
+    (htarget : target ≤ dissipativeCorrection mat kappa) :
+    target * nu / Dmax ≤ mat.gamma_1 + mat.gamma_2 := by
+  have hnu_pos : 0 < nu := hnu ▸ mul_pos mat.xi_pos mat.cs_pos
+  have h := htarget.trans (dissipative_le_of_adiabaticity_le mat kappa nu Dmax hnu hD)
+  rw [div_le_iff₀ hDmax]
+  calc target * nu ≤ (mat.gamma_1 + mat.gamma_2) / nu * Dmax * nu :=
+        mul_le_mul_of_nonneg_right h hnu_pos.le
+    _ = (mat.gamma_1 + mat.gamma_2) * Dmax := by field_simp
+
+/-- **The adiabaticity grows by the enhancement factor.** Two modes with the same
+    `ν = ξ·c` at the same κ have `D' = (c/c')²·D`. -/
+theorem adiabaticity_enhancement (mat mat' : MaterialParams) (kappa : ℝ)
+    (hnu : mat'.xi * mat'.cs = mat.xi * mat.cs) :
+    HawkingUniversality.adiabaticityParam kappa mat'.cs (1 / mat'.xi)
+      = HawkingUniversality.spinSonicEnhancement mat.cs mat'.cs
+          * HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
+  have hcs := mat.cs_pos.ne'
+  have hcs' := mat'.cs_pos.ne'
+  have hxi' : mat'.xi = mat.xi * mat.cs / mat'.cs := by
+    rw [eq_div_iff hcs', hnu]
+  rw [adiabaticity_eq, adiabaticity_eq, hxi']
+  unfold HawkingUniversality.spinSonicEnhancement
+  field_simp
+
+/-- **Range of the enhancement.** The slower mode stays at `D' ≤ 1` exactly when the
+    enhancement factor is at most `1/D`. -/
+theorem adiabaticity_le_one_iff_enhancement_le (mat mat' : MaterialParams) (kappa : ℝ)
+    (hkappa : 0 < kappa) (hnu : mat'.xi * mat'.cs = mat.xi * mat.cs) :
+    HawkingUniversality.adiabaticityParam kappa mat'.cs (1 / mat'.xi) ≤ 1 ↔
+      HawkingUniversality.spinSonicEnhancement mat.cs mat'.cs
+        ≤ 1 / HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
+  have hD : 0 < HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
+    rw [adiabaticity_eq]
+    exact div_pos (mul_pos mat.xi_pos hkappa) mat.cs_pos
+  rw [adiabaticity_enhancement mat mat' kappa hnu, le_div_iff₀ hD]
+
+/-- **An enhancement by 100 leaves the expansion** when the faster mode has
+    `D > 1/100`. -/
+theorem adiabaticity_gt_one_of_hundredfold (mat mat' : MaterialParams) (kappa : ℝ)
+    (hnu : mat'.xi * mat'.cs = mat.xi * mat.cs)
+    (henh : HawkingUniversality.spinSonicEnhancement mat.cs mat'.cs = 100)
+    (hD : 1 / 100 < HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi)) :
+    1 < HawkingUniversality.adiabaticityParam kappa mat'.cs (1 / mat'.xi) := by
+  rw [adiabaticity_enhancement mat mat' kappa hnu, henh]
+  linarith
+
+/-- **Dispersion gains on dissipation.** In the adopted quadratic model,
+    `(γ₁+γ₂)·|δ_disp| = (π/6)·ν·D·δ_diss`, so the ratio of the dispersive to the
+    dissipative correction grows in proportion to `D` when the sound slows down. -/
+theorem dispersive_eq_adiabaticity_mul_dissipative (mat : MaterialParams)
+    (kappa nu : ℝ) (hnu : mat.xi * mat.cs = nu) :
+    (mat.gamma_1 + mat.gamma_2) * |dispersiveCorrection mat kappa|
+      = π / 6 * nu * HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi)
+          * dissipativeCorrection mat kappa := by
+  have hxi := mat.xi_pos.ne'
+  have hcs := mat.cs_pos.ne'
+  rw [abs_of_nonpos (dispersive_nonpos mat kappa), adiabaticity_eq, ← hnu]
+  unfold dispersiveCorrection dissipativeCorrection
+  field_simp
+
 end SKEFTHawking.KappaScaling

@@ -530,10 +530,8 @@ theorem bogoliubov_correction_bounded
 
 /-- The dissipative correction is bounded by Γ_H/κ, establishing that
     the modification to the Hawking spectrum is perturbatively controlled
-    when Γ_H ≪ κ. Combined with the experimental estimates:
-    - Steinhauer: δ_diss ~ 10⁻⁶ to 10⁻⁴
-    - Heidelberg: δ_diss ~ 10⁻⁵ to 10⁻³
-    - Trento spin-sonic: δ_diss ~ 10⁻² to 10⁻¹ (enhanced)
+    when Γ_H ≪ κ. The model profiles in `src/core/transonic_background.py` give
+    Γ_H/κ ≈ 2.3×10⁻⁵ (⁸⁷Rb), 1.6×10⁻³ (³⁹K) and 1.7×10⁻⁵ (²³Na, density sound).
 
     **Audit note:** `h21` and `h22` were removed — `firstOrderCorrection = dampingRate / kappa`
     depends only on the total damping rate bound, not the individual coefficients. -/
