@@ -56,6 +56,13 @@ one scoped Prop per **wave/objective boundary**. A mid-stall unbacked discharge 
 foothold/wall" · any context-budget reasoning. Not your job to manage the context window; never
 re-pollute the roadmap/notebook with escape-language.
 
+A scoped reviewed negative result closes only the failed route under its hypotheses,
+not the wider goal. Record it and its escape boundary now, reuse its lesson, then
+continue independent work. Before dispatch, consult the relevant roadmap, notebook
+DECISIONS & DEAD-ENDS, SETTLED_FORKS and derived negative frontier; cite the matching
+fork IDs and scope in the brief. See **Negative results: record, reuse, and reopen**
+in Full. A numerical miss or missing dependency is not a settled mathematical no-go.
+
 ### PD-5 — Review findings: BLOCKER/MAJOR/IMPORTANT are never deferred *(operator-set 2026-07-29)*
 
 **Trigger:** triaging adversarial-review findings, or noticing a gap in prior/underspecified work.
@@ -79,6 +86,62 @@ mid-air rewrite and drops the close-path, **re-seeding the thrash**. On resume, 
 authoritative** (resume it only if it still matches the close-path).
 
 ## Full (coach-readable / on-demand — folded from the former decision-heuristics.md; grown by `/debrief`)
+
+### Negative results: record, reuse, and reopen
+
+When a meaningful negative candidate is found, preserve the failed statement and
+exact evidence in the current brick/owning artifact; mark candidate or inconclusive
+results honestly. This is not a new issue or review gate for every failed tactic.
+On independent acceptance of the exact statement, proof/replay and relevant
+adverse controls where applicable, record it in the same settling increment:
+the integration lead uses a stable fork ID (reuse the existing ID if the same
+statement) in the owning tracked roadmap/issue and appends a compact pointer to
+the existing primary notebook INDEX / DECISIONS & DEAD-ENDS. Workers report;
+the designated lead writes. No second ledger, mandatory new tool, or verbatim
+notebook copies. A missing local notebook is an explicit
+handoff to its owner, not a presumed update or an invitation to create a duplicate.
+
+Use one record with the following compact content, and link details rather than
+repeat them:
+- **Claim and scope:** failed proposition/route, precise hypotheses, domain, model,
+  source/algebra, finite-size or limit order as applicable, exclusions and escape
+  boundary (what was *not* disproved).
+- **Evidence and review:** distinguish a kernel-verified theorem (fully qualified
+  statement, actual revision, checked assumptions/axiom closure), independently
+  reviewed exact mathematical or computer-assisted result (proof, exact replay,
+  pinned inputs and output receipt/hash when applicable), and numerical scout/
+  inconclusive/failed bound (test domain, uncertainty and remaining gap). Link
+  the independent review disposition and exact artifact. A local numeric miss,
+  timeout, unstated assumption or unavailable lemma never means a mathematical
+  impossibility. Policy/route decisions are not kernel refutations.
+- **Reuse and reopening:** record the actual reusable structural lemma, constraint,
+  counterexample shape or verification method and its matching premises/relevant adverse
+  control. Cross-link a different vector or atlas candidate in its existing
+  record only when there is a concrete transferable use; explain what premise must
+  be re-established and what could falsify transfer. Reopen the same fork only if
+  a materially different hypothesis/domain/limit is proposed, or fresh evidence
+  reveals a flaw or contradicts the scoped result; preserve the old record and
+  link the new evidence/review. A renamed goal, fresh agent, or absent remembered
+  context is not grounds to repeat it.
+
+Use the same evidence and review standard for helpful negative results as for
+positive ones. When a reviewed obstruction would materially advance others'
+research, mark it as a candidate in the existing roadmap/issue publication route
+with its exact scope, a reproducible proof/control, and the remaining open path.
+A useful negative result can belong in an existing paper or independent research
+output; do not promise publication or broaden the claim merely to make it fit.
+
+For a public kernel-checkable no-go, follow [ADR-007 N-E](../adrs/ADR-007-kernel-nogo-ledger-and-negative-frontier.md):
+the actual nonvacuous kernel-pure backing theorem, linked existing SETTLED_FORKS
+block and KERNEL_NOGO_REGISTRY entry, regenerating the derived KernelNoGos module/
+atlas negative frontier and running existing integrity checks. This is not a
+prose-only substitute for N-E. Reviewed exact non-kernel results stay identified
+as such; do not invent an axiom, classify a numerical result as a theorem, or
+inject them into the kernel registry. For a relevant public prose route record
+use existing SETTLED_FORKS governance and stable IDs; do not change its schema
+or automatic-kernel tier. Publication still follows independent claims/release
+review and existing disclosure clearance. Use only approved public inputs;
+never copy restricted records into public artifacts.
 
 ### Why PD-0 (the failure it prevents)
 
