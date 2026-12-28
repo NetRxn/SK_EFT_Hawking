@@ -256,7 +256,7 @@
     },
     {
       "name": "SKEFTHawking.QuantumNetwork.LinearAmplifier.added_noise_ge_haus_caves",
-      "claims": "§1 — the added noise of a linear phase-preserving amplifier is at least |1 − 1/G|/2 quanta in every pure state",
+      "claims": "§1 — the added noise of a linear phase-preserving amplifier is at least |1 − 1/G|/2 quanta in every pure state, for G > 0",
       "declared": "2026-12-28"
     },
     {
