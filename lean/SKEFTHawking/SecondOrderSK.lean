@@ -19,16 +19,15 @@ at this order — a striking "no new physics" result.
 
 ## Counting Formula
 
-At EFT order N, the number of free transport coefficients (without spatial parity) is:
   count(N) = ⌊(N+1)/2⌋ + 1
 
-This arises because:
+counts the terms ψ_a ∂_t^m ∂_x^n ψ_r of order N with m even. They are conservative.
+Damping terms have m odd, see `QuadraticDynamicalKMS.damping_count`. The conditions
+behind the formula are assumptions of this module:
 1. New monomials at order N have exactly N+1 derivatives (lower ones belong to
    previous orders and have no KMS partner → vanish)
-2. The KMS Z₂ symmetry (time reversal + ψ_a sign flip) requires the number of
-   time derivatives m to be even
-3. The FDR fixes all imaginary (noise) coefficients in terms of the real
-   (dissipative) ones
+2. The number of time derivatives m is even
+3. The imaginary (noise) coefficients are fixed by the real ones
 
 ## Physical Interpretation (BEC with background flow)
 
@@ -220,12 +219,13 @@ structure SecondOrderKMS (c : SecondOrderCoeffs) (beta : ℝ) : Prop where
 ## Counting Theorems
 -/
 
-/-- The number of free transport coefficients at EFT order N (without spatial parity)
-    is ⌊(N+1)/2⌋ + 1.
+/-- The number of pairs (m,n) with m+n = N+1 and m even is ⌊(N+1)/2⌋ + 1.
 
-    This counts (m,n) pairs with m+n = N+1 and m even.
-    - N=1: ⌊2/2⌋+1 = 2  (γ₁, γ₂ — verified in Phase 1)
-    - N=2: ⌊3/2⌋+1 = 2  (γ_{2,1}, γ_{2,2})
+    These are the terms ψ_a ∂_t^m ∂_x^n ψ_r with an even number of time derivatives,
+    which do not damp. A damping term has m odd, see
+    `QuadraticDynamicalKMS.monomial_odd_even` and `QuadraticDynamicalKMS.damping_count`.
+    - N=1: ⌊2/2⌋+1 = 2
+    - N=2: ⌊3/2⌋+1 = 2
     - N=3: ⌊4/2⌋+1 = 3
 
     PROVIDED SOLUTION

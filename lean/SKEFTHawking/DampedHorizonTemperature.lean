@@ -12,16 +12,21 @@ that leaves to the right is the integral of the noise against a solution of the 
 `w q' + γ q'' = 0`. This module proves:
 
 * `adjoint_solution`: `q' = exp (-W/γ)` with `W' = w` solves it. This is the weight of the noise.
-* `gaussian_noise_integral`: for `w = x` and a uniform clock the temperature is the Hawking temperature,
-  whatever the damping.
+* `gaussian_noise_integral`: for `w = x` and a uniform clock the integral for the temperature is 1, whatever the
+  damping.
 * `shiftCoefficient_step`, `shiftCoefficient_step_neg_iff`: the sign of the first-order shift for a flow with
   the profile `D tanh (x/D)`.
 * `shiftCoefficient_linear_pos_iff`: without a third derivative, a cold environment raises the temperature exactly
   for `w₂` between the two roots.
 
-**What is an input.** `shiftCoefficient` is the coefficient of `γ` in the expansion of the integral for the
-temperature. The expansion is not proved here. It was derived twice independently and agrees with a numerical
-evaluation of the integral.
+**What is an input.** Two things are not proved here.
+
+1. The temperature is `T_eff/T_H = (1/π) ∫₀^∞ Ω coth (πΩ/t) |f̂ Ω|² dΩ / (∫ weight dx)²`, with
+   `f τ = |v|^(1/2) weight (x τ)` along a flow line `dx/dτ = v` and its Fourier transform `f̂`.
+2. `shiftCoefficient` is the coefficient of `γ` in the expansion of this integral.
+
+With a uniform clock (`v = -1` along the flow line) and `w = x`, `|f̂|²` is proportional to `exp (-γ Ω²)`, which is
+`gaussian_noise_integral`. The term `1/12` of `shiftCoefficient` comes from the change of `v` along the flow line.
 -/
 
 namespace SKEFTHawking.DampedHorizonTemperature
@@ -43,7 +48,7 @@ theorem adjoint_solution {γ : ℝ} (hγ : γ ≠ 0) {W w q : ℝ → ℝ} (hW :
   ring
 
 /-- For the linear profile and a uniform clock the noise spectrum `Ω` is averaged with `exp (-γ Ω²)`, and the
-result does not depend on the damping: the temperature is the Hawking temperature. -/
+result does not depend on the damping. -/
 theorem gaussian_noise_integral {γ : ℝ} (hγ : 0 < γ) :
     2 * γ * ∫ Ω in Ioi (0 : ℝ), Ω * exp (-γ * Ω ^ 2) = 1 := by
   have h := integral_mul_cexp_neg_mul_sq (b := (γ : ℂ)) (by simpa using hγ)
@@ -61,7 +66,7 @@ horizon and `t` is the temperature of the environment. The expansion that gives 
 noncomputable def shiftCoefficient (w₂ w₃ t : ℝ) : ℝ :=
   1 / 12 - w₂ / 3 - w₂ ^ 2 / 2 + w₃ / 3 + t ^ 2 / 6
 
-/-- A warmer environment gives a higher temperature. -/
+/-- A warmer environment gives a larger first-order coefficient. -/
 theorem shiftCoefficient_strictMonoOn (w₂ w₃ : ℝ) : StrictMonoOn (shiftCoefficient w₂ w₃) (Ici 0) := by
   intro a ha b _ hab
   have : a ^ 2 < b ^ 2 := pow_lt_pow_left₀ hab ha two_ne_zero
@@ -128,8 +133,8 @@ theorem shiftCoefficient_step_neg_iff {D : ℝ} (hD : D ≠ 0) (t : ℝ) :
   rw [this]
   constructor <;> intro h <;> linarith
 
-/-- An environment at zero temperature lowers the temperature for every step of height below 1, which is the
-condition that the flow does not change direction. -/
+/-- An environment at zero temperature lowers the temperature for every step of height below 1. The flow then keeps its
+direction. -/
 theorem shiftCoefficient_step_cold_neg {D : ℝ} (hD : 0 < D) (h1 : D < 1) :
     shiftCoefficient (deriv (deriv (step D)) 0) (deriv (deriv (deriv (step D))) 0) 0 < 0 := by
   rw [shiftCoefficient_step_neg_iff hD.ne']

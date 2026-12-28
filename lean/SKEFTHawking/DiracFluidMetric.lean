@@ -8,11 +8,12 @@ import Mathlib.Data.Matrix.Basic
 
 ## Statement
 
-For a 2+1D relativistic Dirac fluid with conformal equation of state ε = 2p,
-the linearized sound-wave equation is equivalent to the massless Klein-Gordon
-equation on a Lorentzian manifold with a 3×3 acoustic metric G_μν determined
-algebraically by the flow velocity v, Fermi velocity v_F, and thermodynamic
-quantities.
+The matrix `diracFluidMetric` is the acoustic metric of a **nonrelativistic** fluid
+(Unruh) with the speed of sound c_s = v_F/√2, in units with v_F = 1. It is not the
+metric of sound in a relativistic Dirac fluid. That one is
+`RelativisticAcousticMetric.metric`. Both have the horizon at v = c_s, and the
+surface gravity of the relativistic fluid is twice as large for c_s = v_F/√2
+(`RelativisticAcousticMetric.hasDerivAt_ray_dirac`).
 
 ## Physical Context
 
@@ -23,17 +24,18 @@ v reaches c_s — NOT v_F.
 
 For quasi-1D flow (along x, translational symmetry in y), the 3×3 metric
 block-diagonalizes: the (t,x) 2×2 block reproduces the BEC acoustic metric
-(AcousticMetric.lean) with c_s → v_F/√2, and g_yy decouples.  This is the
-key structural simplification enabling reuse of all 1+1D Hawking machinery.
+(AcousticMetric.lean) with c_s → v_F/√2, and g_yy decouples.  The 1+1D results
+for a nonrelativistic fluid apply to this block. For a relativistic Dirac fluid
+the horizon is the same, and the surface gravity is (v' - c_s')/(1 - c_s²/v_F²).
 
 ## Key Results
 
-1. `diracFluidSoundSpeed`: c_s = v_F / √2 from conformal EOS
-2. `diracFluidMetric_3D`: the full 3×3 metric
+1. `diracFluidSoundSpeedSq`: c_s = v_F / √2 from conformal EOS
+2. `diracFluidMetric`: the full 3×3 matrix
 3. `diracFluidMetric_symmetric`: G_μν = G_νμ
-4. `diracFluidMetric_det`: det(G) = -Ω⁶ c_s² / v_F² (Lorentzian, v-independent)
+4. `diracFluidMetric_txBlock_det_at_horizon`: the determinant of the (t,x) block at the horizon
 5. `diracFluidMetric_gtt_vanishes`: g_tt = 0 at v = c_s (horizon)
-6. `diracFluidMetric_blockDiag_tx`: (t,x) block matches BEC metric structure
+6. `diracFluidMetric_y_offdiag_zero`, `diracFluidMetric_gyy`: the matrix is block-diagonal
 
 ## References
 
@@ -83,10 +85,11 @@ lab coordinates (t, x, y) is:
                |        0                 0        1 |
 
 where Ω² is the conformal factor (depends on thermodynamic quantities).
-Index convention: 0 = t, 1 = x, 2 = y.
+Index convention: 0 = t, 1 = x, 2 = y. Only for v_F = 1 is this the metric in the
+coordinates (t, x, y).
 -/
 
-/-- The 3×3 Dirac fluid acoustic metric for quasi-1D flow.
+/-- The 3×3 nonrelativistic acoustic metric with c_s = v_F/√2 for quasi-1D flow, in units with v_F = 1.
     Parameterized by flow velocity v, Fermi velocity v_F,
     and conformal factor Ω².
 
@@ -136,8 +139,8 @@ acoustic metric, and g_yy = Ω².
 
 This block structure implies:
   det(G³ˣ³) = det(G²ˣ²) × g_yy
-and all 1+1D Hawking calculations (WKB, Bogoliubov, etc.) apply
-to the (t,x) sector with c_s → v_F/√2.
+and the 1+1D results for a nonrelativistic fluid apply to this block. For a
+relativistic Dirac fluid the surface gravity is (v' - c_s')/(1 - c_s²/v_F²).
 -/
 
 /-- The (t,x) block of the Dirac fluid metric is a 2×2 matrix.
@@ -167,13 +170,9 @@ theorem diracFluidMetric_gyy (v v_F Omega_sq : ℝ) :
     (diracFluidMetric v v_F Omega_sq) ⟨2, by omega⟩ ⟨2, by omega⟩ = Omega_sq := by
   simp [diracFluidMetric]
 
-/-- The Hawking temperature formula T_H = κ/(2π) applies identically
-    to the Dirac fluid as to the BEC.  This follows from the block-diagonal
-    structure: the surface gravity κ = |dv/dx|_horizon is computed from
-    the (t,x) block, which has the same structure as the BEC metric.
-
-    This theorem is stated at the algebraic level: the Hawking temperature
-    formula depends only on κ, not on the embedding dimension. -/
+/-- The definition of `hawkingTemp`: T_H = κ/(2π). In a relativistic fluid
+    κ is not the gradient of v - c_s, see
+    `RelativisticAcousticMetric.hasDerivAt_ray`. -/
 theorem diracFluid_hawkingTemp_eq_BEC (kappa : ℝ) :
     hawkingTemp kappa = kappa / (2 * Real.pi) := rfl
 

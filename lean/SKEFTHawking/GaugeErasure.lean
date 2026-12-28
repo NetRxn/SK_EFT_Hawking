@@ -6,8 +6,10 @@ import SKEFTHawking.Basic
 
 ## Overview
 
-Formalizes the universal structural theorem that non-Abelian gauge degrees
-of freedom cannot survive hydrodynamization, while U(1) gauge structure can.
+A gauge group with a discrete centre, such as SU(N), has no continuous 1-form
+symmetry and so no gauge mode in the hydrodynamic limit. U(1) has one. A
+non-Abelian group can have a continuous centre, as U(2) does. The invariant count is
+`MagneticFluxCount.finrank_flux_eq_center`.
 
 ## The Argument Chain
 
@@ -17,7 +19,7 @@ of freedom cannot survive hydrodynamization, while U(1) gauge structure can.
    have disjoint support, so they commute. A group whose elements all commute
    is Abelian.
 
-2. **Non-Abelian gauge theories have discrete center symmetries.** For SU(N),
+2. **Discrete center symmetries.** For SU(N),
    the relevant 1-form symmetry is the center Z_N. For SO(N), it is Z_2 or
    Z_2 × Z_2. These are finite groups, not continuous Lie groups.
 
@@ -26,9 +28,8 @@ of freedom cannot survive hydrodynamization, while U(1) gauge structure can.
    produce gapless modes. Discrete symmetry breaking produces topological
    defects (domain walls) instead. Domain walls are not hydrodynamic modes.
 
-4. **Therefore: no non-Abelian gauge hydrodynamic modes.** The gauge sector
-   of any non-Abelian theory produces no Goldstone bosons upon
-   hydrodynamization. The gauge DOF are erased.
+4. **Therefore no gauge modes for a discrete center.** The gauge sector of a
+   theory such as SU(N) produces no Goldstone bosons upon hydrodynamization.
 
 5. **U(1) exception.** U(1) gauge theory has a continuous magnetic 1-form
    symmetry U(1)^{(1)}. Its spontaneous breaking produces the photon as a
@@ -100,7 +101,8 @@ inductive HigherFormType where
     Consequence: the higher-form symmetry of a gauge theory is determined
     by the Abelian part of the gauge group (its center).
     - Abelian + continuous → continuous 1-form (U(1))
-    - Non-Abelian → discrete 1-form (Z_N center)
+    - Non-Abelian → discrete 1-form. This is an assumption of the model. It holds
+      for a discrete center, such as Z_N for SU(N), and fails for U(2).
 -/
 def higher_form_symmetry (G : GaugeGroupData) : HigherFormType :=
   match G.is_abelian, G.is_continuous with
@@ -167,12 +169,9 @@ def survives (fate : HydroFate) : Prop :=
 
 /-- **The gauge erasure theorem (main result).**
 
-    A non-Abelian continuous gauge group does NOT produce surviving
-    hydrodynamic modes. Its higher-form symmetry is discrete (Z_N center),
-    and discrete symmetry breaking produces domain walls, not Goldstone bosons.
-
-    This is the universal structural theorem:
-    non-Abelian → discrete 1-form → domain wall → erasure. -/
+    In the model `higher_form_symmetry` a non-Abelian continuous gauge group does
+    not produce surviving hydrodynamic modes. The model assumes a discrete center,
+    so it describes SU(N) and not U(2). -/
 theorem gauge_erasure (G : GaugeGroupData)
     (h_na : G.is_abelian = false) (h_cont : G.is_continuous = true) :
     ¬survives (hydro_fate (higher_form_symmetry G)) := by
@@ -276,10 +275,10 @@ discrete-center case — and the genuinely continuous Abelian `Circle = U(1)`),
 NOT from an assigned lookup value.
 -/
 
-/-- **Genuine survival criterion.** A gauge group `G` survives hydrodynamization
-(produces a continuous 1-form Goldstone mode) iff its **center is the whole
-group** — i.e. its 1-form symmetry group is all of `G` (continuous when `G` is),
-equivalently `G` is Abelian. This is `Subgroup.center G = ⊤`. -/
+/-- The center of `G` is the whole group, that is, `G` is Abelian. This is sufficient for a conserved magnetic
+flux of a connected gauge group of positive dimension and not necessary: `U(2)` is non-Abelian and has one, see
+`MagneticFluxCount.flux_of_nonabelian`. If the gauge algebra has a nondegenerate invariant form, the number of
+conserved fluxes is the dimension of its center (`MagneticFluxCount.finrank_flux_eq_center`). -/
 def SurvivesHydro (G : Type*) [Group G] : Prop := Subgroup.center G = ⊤
 
 /-- `SurvivesHydro` holds iff the group is commutative — the genuine algebraic
@@ -297,9 +296,8 @@ spontaneous breaking yields the photon Goldstone (Grozdanov-Hofman-Iqbal). -/
 theorem survivesHydro_of_commGroup (G : Type*) [CommGroup G] : SurvivesHydro G :=
   (survivesHydro_iff_comm G).mpr (fun a b => mul_comm a b)
 
-/-- **Non-Abelian erasure (genuine).** A gauge group with any pair of
-non-commuting elements does NOT survive: its center is a proper subgroup
-(discrete `Z_N`), so the 1-form symmetry is discrete → domain wall → erased. -/
+/-- A group with two non-commuting elements is not Abelian, so `SurvivesHydro` fails.
+The center can still be continuous, as for `U(2)`. -/
 theorem not_survivesHydro_of_noncomm (G : Type*) [Group G]
     (h : ∃ a b : G, a * b ≠ b * a) : ¬ SurvivesHydro G := by
   intro hsurv

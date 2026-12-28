@@ -253,11 +253,10 @@ noncomputable def firstOrderCorrection
   ddr.dampingRate k_H omega / kappa
 
 /-- The first-order correction is positive when the damping rate is positive.
-    This means dissipation always INCREASES the effective temperature:
-    T_eff > T_H when γ₁ > 0 or γ₂ > 0.
-
-    Physical interpretation: dissipation provides an additional mechanism
-    for particle creation beyond the geometric Hawking effect.
+    This is the sign of `dampingRate / kappa`, not the sign of the change of the
+    Hawking temperature. That change depends on the flow profile and on the
+    temperature of the environment and can be negative, see
+    `DampedHorizonTemperature.shiftCoefficient_step_cold_neg`.
 
     **Audit note:** `_h21` and `_h22` were removed — `firstOrderCorrection`
     only involves `dampingRate / kappa`, not the individual coefficients. -/

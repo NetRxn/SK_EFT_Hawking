@@ -40,7 +40,9 @@ is the horizon-crossing time. This gives δ_k = 2Γ_H/κ = 2δ_diss.
 
 The fluctuation-dissipation relation (KMS condition) mandates that dissipation
 is accompanied by noise. This produces a noise floor n_noise = δ_k/2 (at
-T_env = 0) that is independent of the Hawking process.
+T_env = 0) that is independent of the Hawking process. `n_noise` is symmetrized
+vacuum noise. For an environment in its ground state, which enters through its
+annihilators, it is not a number of quanta.
 
 ## References
 
@@ -186,8 +188,11 @@ This represents the zero-point contribution from the environment.
 
     n_noise = δ_k / 2
 
-    This is the minimum occupation number from environment noise,
-    independent of the Hawking process. -/
+    This is half the share of the environment in the commutator of the outgoing
+    mode, so it is symmetrized vacuum noise. An environment in its ground state
+    that enters through its annihilators adds no quanta, see
+    `HorizonModeNoise.symmetrizedPart_eq_half_share` and
+    `HorizonModeNoise.occupation_eq_of_annihilators`. -/
 noncomputable def noiseFloor (p : ExactWKBParams) : ℝ :=
   decoherenceParam p / 2
 
@@ -235,7 +240,8 @@ The total phonon occupation number at frequency ω is:
 
   n_total = n_Hawking + n_noise
 
-where:
+`n_noise` is symmetrized vacuum noise and not a number of quanta, so `n_total` is
+not the occupation that a detector of quanta counts. Here:
   n_Hawking = |β|² / (1 − δ_k)   [corrected for decoherence]
   n_noise = δ_k / 2               [FDR floor at T_env = 0]
 

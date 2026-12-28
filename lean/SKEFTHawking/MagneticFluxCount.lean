@@ -51,7 +51,8 @@ section Algebra
 
 variable (𝔤 : Type*) [LieRing 𝔤] [LieAlgebra ℝ 𝔤]
 
-/-- The linear functionals on the gauge algebra that vanish on all commutators. -/
+/-- The linear functionals on the gauge algebra that vanish on all commutators. These are the elements of Mathlib's
+`LieAlgebra.LieCharacter ℝ 𝔤`, here as a submodule of the dual space. -/
 def fluxFunctionals : Submodule ℝ (Dual ℝ 𝔤) where
   carrier := {ℓ | ∀ x y : 𝔤, ℓ ⁅x, y⁆ = 0}
   add_mem' := fun {a b} ha hb x y => by

@@ -5793,6 +5793,7 @@ import SKEFTHawking.DampedHorizonTemperature
 import SKEFTHawking.HotDampedHorizon
 import SKEFTHawking.HorizonModeNoise
 import SKEFTHawking.MagneticFluxCount
+import SKEFTHawking.RelativisticAcousticMetric
 
 /-!
 # SK-EFT Hawking Paper: Lean Formalization

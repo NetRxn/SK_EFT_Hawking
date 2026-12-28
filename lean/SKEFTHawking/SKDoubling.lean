@@ -332,8 +332,8 @@ fixed), but does NOT equal `firstOrderDissipativeAction` for any coefficients
 Physically, the KMS transform ψ_a → ψ_a + iβ ∂_t ψ_r induces consistent
 transformations on ALL derivatives (∂_t ψ_a → ∂_t ψ_a + β ∂_t² ψ_r, etc.),
 and the invariance holds only order-by-order in the derivative expansion.
-The correct first-order constraint is the algebraic FDR relating Im (noise)
-coefficients to Re (dissipative) coefficients — captured by `FirstOrderKMS`.
+`FirstOrderKMS` is a set of algebraic relations. It does not follow from the KMS
+map, see its docstring.
 -/
 
 -- Original (false) theorem statement, commented out:
@@ -350,24 +350,22 @@ coefficients to Re (dissipative) coefficients — captured by `FirstOrderKMS`.
 
 /-- **Algebraic KMS condition on first-order SK coefficients.**
 
-    The physical KMS symmetry (ψ_a → ψ_a + iβ ∂_t ψ_r) at first derivative
-    order imposes algebraic constraints on the 9 coefficients of the general
-    first-order action.  These constraints encode the fluctuation-dissipation
-    relation: the noise (Im) coefficients are fixed by the dissipative (Re)
-    coefficients and the inverse temperature β.
+    Algebraic relations between the 9 coefficients of the general first-order
+    action. They do not follow from the dynamical KMS map
+    (ψ_a → ψ_a + iβ ∂_t ψ_r with time reversal): an action that satisfies them is
+    invariant under the map only if it vanishes, see
+    `QuadraticDynamicalKMS.CubicAction.firstOrderKMS_not_isKMS`. The relations that
+    do follow are in `QuadraticDynamicalKMS.CubicAction.isKMS_cubic_iff`. The
+    structure demands:
 
-    Specifically, the KMS variation of the Re part generates cross-terms
-    (β · ∂_t ψ_r · O_n) that must cancel against the KMS variation of the
-    Im part (noise terms).  Matching monomials order-by-order gives:
-
-    1. Lower-derivative Re monomials (r3–r6) have no KMS partners → vanish
-    2. The noise coefficients are fixed by the FDR:
+    1. The Re monomials r3–r6 vanish
+    2. The noise coefficients are
        i₁ = −r₂/β,  i₂ = (r₁+r₂)/β,  i₃ = 0
     3. The surviving free parameters are r₁ and r₂ (equivalently γ₁, γ₂). -/
 structure FirstOrderKMS (c : FirstOrderCoeffs) (beta : ℝ) : Prop where
-  /-- Mixed spatial-temporal monomial has no KMS partner at this order -/
+  /-- Mixed spatial-temporal monomial, assumed to vanish -/
   r3_zero : c.r3 = 0
-  /-- Lower-derivative monomials vanish (no KMS partner) -/
+  /-- Lower-derivative monomials, assumed to vanish -/
   r4_zero : c.r4 = 0
   r5_zero : c.r5 = 0
   r6_zero : c.r6 = 0

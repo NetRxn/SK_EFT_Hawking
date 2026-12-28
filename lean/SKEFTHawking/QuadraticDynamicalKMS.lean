@@ -20,13 +20,18 @@ and for all `ω`, `k`. The relation between noise and damping is a result.
   `ψ_a ∂_t³ ψ_r`.
 * `firstOrderKMS_not_isKMS`: an action that satisfies `SKDoubling.FirstOrderKMS` is invariant only if it
   vanishes.
-* `conservative_root_real`: the action `SKDoubling.firstOrderDissipativeAction` leaves the frequency real.
+* `conservative_root_real`: the real terms of `SKDoubling.firstOrderDissipativeAction` (in units with `c = 1`), added
+  to the wave operator, leave the frequency real for `γ₁ < 1` and `γ₁ + γ₂ < 1`.
 * `isMovingKMS_cubic_iff`: the same for a bath that moves at any velocity. Velocity zero is a condensate that
   moves through a bath at rest.
 * `exists_growing_root`: the cubic dispersion relation has one more root, which grows and lies outside the
   expansion.
-* `damped_root`: the action with the two damping terms gives `ω = ck - i(γ₁+γ₂)k²` to first order in the
-  coefficients.
+* `damped_root`: `ω = ck - i(γ₁+γ₂)k²` solves the dispersion relation of the action with the two damping terms to
+  first order in the coefficients.
+* `monomial_odd_even`, `monomial_moving`: a term `ψ_a ∂_t^m ∂_x^n ψ_r` of any order that comes with noise has `m` odd
+  and `n` even. For a condensate that moves through the bath it has `m + n` odd and `m ≥ 1`. Each such
+  term occurs (`monomial_odd_even_conv`, `monomial_moving_conv`). `damping_count` and `damping_count_moving` count
+  them.
 
 Source for the map and for the relation of noise and friction: Glorioso and Liu, arXiv:1805.09331,
 Eqs. (3.18) and (3.19).
@@ -385,7 +390,7 @@ theorem damped_root_exact (γ₁ cs k s : ℝ) (hs : s ^ 2 = cs ^ 2 * k ^ 2 - (�
   push_cast
   linear_combination hs' + (γ₁ * k ^ 2 : ℂ) ^ 2 * (1 - 2) * (I_sq) + 0 * I_sq
 
-/-- With `γ₂ > 0` the dispersion function has a root that grows. It has `ω > c²/(2γ₂)` in size and lies outside
+/-- With `γ₂ > 0` the dispersion function has a root that grows. It has `|ω| ≥ c²/(2γ₂)` and lies outside
 the range of the derivative expansion, so no statement about all roots can assert damping. -/
 theorem exists_growing_root (γ₁ γ₂ cs k : ℝ) (hc : 0 < cs) (h₁ : 0 ≤ γ₁) (h₂ : 0 < γ₂) :
     ∃ s : ℝ, cs ^ 2 / (2 * γ₂) ≤ s ∧ dampedDispersion γ₁ γ₂ cs k (I * s) = 0 := by
@@ -423,9 +428,8 @@ theorem exists_growing_root (γ₁ γ₂ cs k : ℝ) (hc : 0 < cs) (h₁ : 0 ≤
     linear_combination (s ^ 2 + 2 * s * (γ₁ * k ^ 2) + 2 * γ₂ / cs ^ 2 * s ^ 3 * (I ^ 2 - 1) : ℂ) * I_sq
   rw [key, h0, Complex.ofReal_zero]
 
-/-- **The damping law.** Along `ω = ck - i(γ₁+γ₂)k²` the dispersion function vanishes to first order when both
-coefficients are scaled by `ε`. Only the sum of the two enters. -/
-theorem damped_root (γ₁ γ₂ cs k : ℝ) (hc : cs ≠ 0) :
+/-- The derivative in `damped_root`. -/
+theorem hasDerivAt_damped_root (γ₁ γ₂ cs k : ℝ) (hc : cs ≠ 0) :
     HasDerivAt (fun ε : ℝ => dampedDispersion (ε * γ₁) (ε * γ₂) cs k
       (cs * k - I * (ε * (γ₁ + γ₂) * k ^ 2))) 0 0 := by
   have hc' : (cs : ℂ) ≠ 0 := by exact_mod_cast hc
@@ -458,7 +462,109 @@ theorem damped_root (γ₁ γ₂ cs k : ℝ) (hc : cs ≠ 0) :
   convert h' using 1
   simp
 
-/-- Derivative counting for a bath at rest and a moving condensate: `m + n` odd and `m ≥ 1`. -/
+/-- **The damping law.** Along `ω = ck - i(γ₁+γ₂)k²` the dispersion function and its first derivative vanish when both
+coefficients are scaled by `ε → 0`. Only the sum of the two enters. -/
+theorem damped_root (γ₁ γ₂ cs k : ℝ) (hc : cs ≠ 0) :
+    let F := fun ε : ℝ => dampedDispersion (ε * γ₁) (ε * γ₂) cs k (cs * k - I * (ε * (γ₁ + γ₂) * k ^ 2))
+    F 0 = 0 ∧ HasDerivAt F 0 0 := by
+  refine ⟨?_, hasDerivAt_damped_root γ₁ γ₂ cs k hc⟩
+  simp [dampedDispersion]
+  ring
+
+/-- **Which terms damp, at every order.** If the single term `ψ_a ∂_t^m ∂_x^n ψ_r` is invariant with a noise that does
+not vanish, then `m` is odd and `n` is even. -/
+theorem monomial_odd_even {c β : ℝ} (hc : c ≠ 0) (hβ : β ≠ 0) {m n : ℕ} {N : ℝ → ℝ → ℂ}
+    (hN : ∀ ω k, N (-ω) (-k) = N ω k)
+    (h : IsKMS (fun ω k => c * ((-I * ω) ^ m * (I * k) ^ n)) N β)
+    {ω k : ℝ} (hω : ω ≠ 0) (hne : N ω k ≠ 0) : Odd m ∧ Even n := by
+  obtain ⟨-, h1, h2⟩ := (isKMS_iff _ _ hβ hN).mp h ω k
+  have hc' : (c : ℂ) ≠ 0 := by exact_mod_cast hc
+  have hω' : (ω : ℂ) ≠ 0 := by exact_mod_cast hω
+  have hβ' : (β : ℂ) ≠ 0 := by exact_mod_cast hβ
+  have hr : (2 * I * β * ω * N ω k : ℂ) ≠ 0 := by simp [hω', hβ', hne]
+  have hm : Odd m := by
+    by_contra hm
+    rw [Nat.not_odd_iff_even] at hm
+    apply hr
+    rw [← h1]
+    push_cast
+    rw [show (-I * -(ω:ℂ)) = -(-I * ω) by ring, hm.neg_pow, sub_self]
+  refine ⟨hm, ?_⟩
+  by_contra hn
+  rw [Nat.not_even_iff_odd] at hn
+  have h3 := (mul_eq_zero.mp h2).resolve_left hω'
+  push_cast at h1 h3
+  rw [show (I * -(k:ℂ)) = -(I * k) by ring, hn.neg_pow] at h3
+  have hz : (c : ℂ) * ((-I * ω) ^ m * (I * k) ^ n) = 0 := by linear_combination (-1/2 : ℂ) * h3
+  apply hr
+  rw [← h1, show (-I * -(ω:ℂ)) = -(-I * ω) by ring, hm.neg_pow]
+  linear_combination 2 * hz
+
+/-- Each of these terms is invariant with a noise. Here the number of time derivatives is `m + 1`. -/
+theorem monomial_odd_even_conv {c β : ℝ} (hβ : β ≠ 0) {m n : ℕ} (hm : Even m) (hn : Even n) :
+    IsKMS (fun ω k => c * ((-I * ω) ^ (m + 1) * (I * k) ^ n))
+      (fun ω k => -(c / β) * ((-I * ω) ^ m * (I * k) ^ n)) β := by
+  have hβ' : (β : ℂ) ≠ 0 := by exact_mod_cast hβ
+  have a : ∀ ω : ℝ, (-I * ((-ω : ℝ) : ℂ)) ^ m = (-I * ω) ^ m := fun ω => by
+    push_cast; rw [show (-I * -(ω : ℂ)) = -(-I * ω) by ring, hm.neg_pow]
+  have b : ∀ k : ℝ, (I * ((-k : ℝ) : ℂ)) ^ n = (I * k) ^ n := fun k => by
+    push_cast; rw [show (I * -(k : ℂ)) = -(I * k) by ring, hn.neg_pow]
+  refine (isKMS_iff _ _ hβ fun ω k => ?_).mpr fun ω k => ⟨?_, ?_, ?_⟩
+  · simp only [a, b]
+  · simp only [a]
+  · simp only [pow_succ, a]
+    field_simp
+    push_cast
+    ring
+  · simp only [b, sub_self, mul_zero]
+
+/-- The same for a condensate that moves through a bath at rest: `m + n` is odd and `m ≥ 1`. -/
+theorem monomial_moving {c β : ℝ} (hβ : β ≠ 0) {m n : ℕ} {N : ℝ → ℝ → ℂ}
+    (hN : ∀ ω k, N (-ω) (-k) = N ω k)
+    (h : IsMovingKMS (fun ω k => c * ((-I * ω) ^ m * (I * k) ^ n)) N β 0)
+    {ω k : ℝ} (hω : ω ≠ 0) (hne : N ω k ≠ 0) : Odd (m + n) ∧ 1 ≤ m := by
+  have h' := (isMovingKMS_iff _ _ β 0 hN).mp h
+  have hω' : (ω : ℂ) ≠ 0 := by exact_mod_cast hω
+  have hβ' : (β : ℂ) ≠ 0 := by exact_mod_cast hβ
+  have hr : (2 * I * β * (ω - (0 : ℝ) * k) * N ω k : ℂ) ≠ 0 := by simp [hω', hβ', hne]
+  constructor
+  · by_contra hm
+    rw [Nat.not_odd_iff_even] at hm
+    apply hr
+    rw [← h' ω k]
+    push_cast
+    rw [show (-I * -(ω : ℂ)) = -(-I * ω) by ring, show (I * -(k : ℂ)) = -(I * k) by ring, neg_pow (-I * (ω : ℂ)) m,
+      neg_pow (I * (k : ℂ)) n]
+    have e : (-1 : ℂ) ^ m * (-1) ^ n = 1 := by rw [← pow_add, hm.neg_one_pow]
+    linear_combination (-(c * ((-I * ω) ^ m * (I * k) ^ n)) : ℂ) * e
+  · by_contra hm
+    obtain rfl : m = 0 := by omega
+    apply hr
+    rw [← h' ω k]
+    have h0 := h' 0 k
+    simpa using h0
+
+/-- Each of these terms is invariant with a noise. Here the number of time derivatives is `m + 1`. -/
+theorem monomial_moving_conv {c β : ℝ} (hβ : β ≠ 0) {m n : ℕ} (h : Even (m + n)) :
+    IsMovingKMS (fun ω k => c * ((-I * ω) ^ (m + 1) * (I * k) ^ n))
+      (fun ω k => -(c / β) * ((-I * ω) ^ m * (I * k) ^ n)) β 0 := by
+  have hβ' : (β : ℂ) ≠ 0 := by exact_mod_cast hβ
+  have e : (-1 : ℂ) ^ m * (-1) ^ n = 1 := by rw [← pow_add, h.neg_one_pow]
+  have s : ∀ ω k : ℝ, (-I * ((-ω : ℝ) : ℂ)) ^ m * (I * ((-k : ℝ) : ℂ)) ^ n = (-I * ω) ^ m * (I * k) ^ n := by
+    intro ω k
+    push_cast
+    rw [show (-I * -(ω : ℂ)) = -(-I * ω) by ring, show (I * -(k : ℂ)) = -(I * k) by ring,
+      neg_pow (-I * (ω : ℂ)) m, neg_pow (I * (k : ℂ)) n]
+    linear_combination ((-I * ω) ^ m * (I * k) ^ n : ℂ) * e
+  refine (isMovingKMS_iff _ _ β 0 fun ω k => ?_).mpr fun ω k => ?_
+  · simp only [s]
+  · have := s ω k
+    have hcb : (β : ℂ) * (c / β) = c := mul_div_cancel₀ _ hβ'
+    simp only [pow_succ]
+    push_cast at this ⊢
+    linear_combination (-(c * (I * ω)) : ℂ) * this + (2 * I * ω * ((-I * ω) ^ m * (I * k) ^ n) : ℂ) * hcb
+
+/-- Number of the terms in `monomial_moving` with `2j + 1` derivatives. -/
 theorem damping_count_moving (j : ℕ) :
     ((Finset.HasAntidiagonal.antidiagonal (2 * j + 1)).filter fun p => 1 ≤ p.1).card = 2 * j + 1 := by
   rw [show 2 * j + 1 = (Finset.HasAntidiagonal.antidiagonal (2 * j)).card from (Finset.Nat.card_antidiagonal _).symm]
@@ -478,7 +584,7 @@ theorem damping_count_moving (j : ℕ) :
     · simp only [Prod.mk.injEq, and_true]
       omega
 
-/-- Derivative counting. With time reversal a damping term `∂_t^m ∂_x^n` has `m` odd and `n` even. -/
+/-- Number of the terms in `monomial_odd_even` with `2j + 1` derivatives. -/
 theorem damping_count (j : ℕ) :
     ((Finset.HasAntidiagonal.antidiagonal (2 * j + 1)).filter fun p => Odd p.1 ∧ Even p.2).card = j + 1 := by
   rw [← Finset.Nat.card_antidiagonal j]

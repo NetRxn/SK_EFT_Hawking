@@ -14,7 +14,9 @@ the share `δ_s = ∑ i ∈ s, (|u i|² - |v i|²)` of the commutator.
   `∑ i, (|u i|² n i + |v i|² (n i + 1))` quanta. In the ground state only `∑ i, |v i|²` remains
   (`expect_occupation_vacuum`).
 * `occupation_eq_of_annihilators`: an environment in its ground state that enters through its
-  annihilators adds no quanta, whatever its share is.
+  annihilators adds no quanta, whatever its share is. This assumption fails for damping close to the
+  horizon. There the environment also enters through its creators, and it supplies `∑ i, |v i|²`
+  quanta even in its ground state.
 * `expect_symmetrized`: the symmetrized noise of a bosonic output is `1/2` plus the number of
   quanta. The environment of the previous item supplies half its share of it
   (`symmetrizedPart_eq_half_share`).
@@ -28,7 +30,8 @@ at a time and does not say how the share follows from a damping rate.
 ## References
 
 * Robertson, Parentani, Phys. Rev. D 92, 044043 (2015), arXiv:1506.02287. Their Eq. (E.1) gives
-  the occupation of the environment, which vanishes at zero temperature.
+  the occupation that the field approaches in equilibrium with the environment. It vanishes at zero
+  temperature.
 * Caves, Phys. Rev. D 26, 1817 (1982).
 -/
 

@@ -5,19 +5,25 @@ import Mathlib
 
 A massless field in one dimension moves in a stationary flow with a horizon. An environment that moves with the flow
 damps a wave of wave number `k` at the amplitude rate `Γ k` and has the temperature `T`. Near the horizon the wave
-number falls as `exp (-κ t)`. A wave is damped by the factor `exp (-A k)` on its way from wave number `k` to small
-wave numbers, with `A k = 2 ∫₀ᵏ Γ q / (κ q) dq`. The environment adds quanta at the rate given by detailed balance.
+number falls as `exp (-κ t)`. The number of quanta of a wave falls by the factor `exp (-A k)` on its way from wave
+number `k` to small wave numbers, with `A k = 2 ∫₀ᵏ Γ q / (κ q) dq`. The environment adds quanta at the rate given by detailed balance.
 At low frequency and to leading order in the damping the outgoing sound has the temperature
 
 `T_out / T_H = ∫₀^∞ A' k * exp (-A k) * coth (k / (2 T)) dk`
 
-in units with speed of sound, `κ`, `ħ` and `k_B` equal to 1.
+in units with speed of sound, `κ`, `ħ` and `k_B` equal to 1. The formula drops the corrections of order `γ` that do not
+depend on `T`. They are the terms without `t` in `DampedHorizonTemperature.shiftCoefficient` and can have either sign.
+So the statements below compare with the cold value of this formula, not with the exact temperature.
 
-* `outgoing_cold`: the integral with `coth = 1` is 1. A cold environment leaves the Hawking temperature as it is, for
-  every damping law that absorbs the incoming waves completely.
-* `one_le_outgoing`: a warm environment never lowers the temperature.
+* `outgoing_cold`, `outgoing_tendsto_cold`: the integral with `coth = 1` is 1, and the ratio tends to 1 for `T → 0`. To
+  leading order a cold environment leaves the Hawking temperature, for every damping law that absorbs the incoming
+  waves completely.
+* `one_le_outgoing`: in this formula a warm environment gives at least the cold value.
 * `outgoing_le`, `le_outgoing`: with `m = ∫ A' k * exp (-A k) / k dk` the ratio lies between `2 T m` and `1 + 2 T m`.
-* `quadratic_mean`: `m = √(π γ)` for `Γ k = γ k²`. In a hot fluid the outgoing temperature is `T √(γ/π)`.
+* `quadratic_mean`, `quadratic_bounds`: `m = √(π γ)` for `Γ k = γ k²`, and the outgoing temperature lies between
+  `T √(γ/π)` and `T √(γ/π) + T_H`.
+
+The bounds and the limit `T → 0` assume that `A' k * exp (-A k) / k` is integrable, which holds for `Γ k = γ k²` (`quadratic_integrable`).
 
 **What is an input.** The formula for `T_out` is the definition `outgoing`. Its derivation from the wave equation is not
 proved here. Numerical solutions of the wave equation approach the formula for weak damping. For `Γ k = γ k²` the hot
@@ -109,7 +115,8 @@ theorem integrable_weight : IntegrableOn (fun k => a k * exp (-A k)) (Ioi 0) :=
   integrableOn_Ioi_deriv_of_nonneg h.continuous_weight (fun _ hk => h.hasDerivAt_weight hk)
     (fun _ hk => h.weight_nonneg hk) h.tendsto_weight
 
-/-- With a cold environment the sound has the Hawking temperature, whatever the damping law. -/
+/-- The integral with `coth = 1` is 1, whatever the damping law. To leading order a cold environment leaves the Hawking
+temperature. -/
 theorem outgoing_cold : ∫ k in Ioi (0 : ℝ), a k * exp (-A k) = 1 := by
   rw [integral_Ioi_of_hasDerivAt_of_nonneg h.continuous_weight (fun _ hk => h.hasDerivAt_weight hk)
     (fun _ hk => h.weight_nonneg hk) h.tendsto_weight, h.zero]
@@ -133,7 +140,7 @@ theorem integrable_outgoing (hi : IntegrableOn (fun k => a k * exp (-A k) * (1 /
   rw [e]
   exact mul_le_mul_of_nonneg_left (thermal_le hx) hw
 
-/-- A warm environment never lowers the temperature of the outgoing sound. -/
+/-- In this formula a warm environment never lowers the temperature below the cold value. -/
 theorem one_le_outgoing (hi : IntegrableOn (fun k => a k * exp (-A k) * (1 / k)) (Ioi 0)) {T : ℝ} (hT : 0 < T) :
     1 ≤ outgoing A a T := by
   rw [← h.outgoing_cold]
@@ -161,6 +168,16 @@ theorem le_outgoing (hi : IntegrableOn (fun k => a k * exp (-A k) * (1 / k)) (Io
   calc 2 * T * (a k * exp (-A k) * (1 / k)) = a k * exp (-A k) * (2 / (k / T)) := by field_simp
     _ ≤ a k * exp (-A k) * thermal (k / T) :=
         mul_le_mul_of_nonneg_left (le_thermal (div_pos hk hT)) (h.weight_nonneg hk)
+
+/-- The ratio tends to 1 when the environment becomes cold. -/
+theorem outgoing_tendsto_cold (hi : IntegrableOn (fun k => a k * exp (-A k) * (1 / k)) (Ioi 0)) :
+    Tendsto (outgoing A a) (𝓝[>] 0) (𝓝 1) := by
+  have hu : Tendsto (fun T : ℝ => 1 + 2 * T * mean A a) (𝓝[>] 0) (𝓝 1) := by
+    have : ContinuousAt (fun T : ℝ => 1 + 2 * T * mean A a) 0 := by fun_prop
+    simpa using this.tendsto.mono_left nhdsWithin_le_nhds
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with T hT using h.one_le_outgoing hi hT
+  · filter_upwards [self_mem_nhdsWithin] with T hT using h.outgoing_le hi hT
 
 end Damping
 

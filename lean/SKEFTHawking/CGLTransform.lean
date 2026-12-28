@@ -30,7 +30,8 @@ produce zero noise (non-dissipative systems have no thermal fluctuations).
 The existing `FirstOrderKMS` and `FullSecondOrderKMS` structures encode
 algebraic FDR relations (e.g., i₁β = −r₂) that combine the CGL FDR with
 model-specific identifications (γ₁ = −r₂ for the BEC acoustic metric).
-This module derives the CGL FDR in its general form and shows the connection.
+This module states the CGL FDR in its general form and shows the connection under
+extra assumptions, see `cgl_implies_firstOrderKMS`.
 
 ## Structure
 
@@ -259,7 +260,9 @@ theorem secondOrder_cgl_fdr (diss : Level3Dissipative) (noise : Level2Noise)
 The `FirstOrderKMS` structure has: i₁β = −r₂, i₂β = r₁+r₂, i₃ = 0.
 The `FullSecondOrderKMS` has: j_tx·β = s₁+s₃.
 
-These follow from combining:
+These relations do not follow from the dynamical KMS map, see
+`QuadraticDynamicalKMS.CubicAction.firstOrderKMS_not_isKMS`. The theorems below obtain them from
+these assumptions:
 1. The CGL FDR (noise paired with odd-ω dissipation)
 2. Model-specific identifications (γ₁ = −r₂ for the BEC acoustic metric)
 3. T-reversal cancellation (dissipative odd-m cancels conservative odd-m)
@@ -268,7 +271,7 @@ The conservative coefficients (r₁, r₂, s₁, s₃) are not directly constrai
 by the CGL FDR — they derive from the free-energy functional / equation of state.
 -/
 
-/-- **Connection theorem: CGL FDR implies FirstOrderKMS.**
+/-- **CGL FDR and a relation of `FirstOrderKMS`, under the assumptions listed.**
 
     Given a retarded kernel at levels 1+2 with:
     - Conservative: a_{2,0} and a_{0,2} (even-ω, = r₁ and r₂ in FirstOrderKMS)
