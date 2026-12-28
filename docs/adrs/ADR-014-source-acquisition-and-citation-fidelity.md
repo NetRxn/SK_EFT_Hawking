@@ -254,9 +254,13 @@ vocabulary — `textbook` · `pre_arxiv` · `software` — each requiring a dedi
 
 **The undeclared residue is named and ratcheted, not exempted.** An entry with no identifiers and
 no `citation_class` lands in a bucket called `undeclared_class` — the honest state, "we cannot
-even ask the cache question of this entry" — counted against
-`CITATION_UNDECLARED_CLASS_CEILING` in `src/core/constants.py`, frozen at the measured value with
-zero headroom and permitted only to shrink. This is a ratchet rather than a flag because, unlike
+even ask the cache question of this entry" — ratcheted against the committed bibkey tuple
+`CITATION_UNDECLARED_CLASS_BASELINE` in `src/core/constants.py`. The original scalar ceiling
+was replaced with the exact live unresolved identities measured on clean main on 2026-12-28:
+every live unresolved key must be a member, even when unrelated keys were resolved, removed,
+or acquired into a machine-local cache. A missing or malformed baseline is a hard failure.
+Inactive baseline identities are reported; retire them only after a durable resolution/removal
+is established, never substitute new debt. This is a ratchet rather than a flag because, unlike
 Decision 4's abstract population, the remedy here is **authoring, not money**.
 
 A misspelled or unknown `citation_class`, or a declared class with no `exempt_reason`, is a
