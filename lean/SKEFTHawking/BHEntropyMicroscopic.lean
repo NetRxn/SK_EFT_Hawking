@@ -755,27 +755,16 @@ theorem H_HorizonBoundaryCondition_falsifier_quarterCoefficient
   exact hκ ((eq_div_iff h4).mpr hcontra)
 
 /--
-**Non-vacuous full-bundle witness (Wave 8).** *(Caveat up-front: the `S`-matrix and
-`c₋` in the witness datum `M` are paired from DIFFERENT MTCs — Fibonacci's `S` with
-the non-anomalous charge `c₋ = 8` — since `HorizonModularData`'s two fields are
-independent and no single coherent non-abelian non-anomalous `PreModularData` is yet
-constructed; see the modeling note below.)* The upgraded five-field
-`H_HorizonBoundaryCondition` is satisfiable: the Fibonacci-shape horizon
-(`fibonacciHorizonBC`, `areaLawKappa = log φ > 0`), paired with modular data
-carrying the non-degenerate Fibonacci `S`-matrix and a non-anomalous chiral charge
-`c₋ = 8`, under the leading-order entropy model `S(A) = κ·A`, satisfies all five
-conditions — including the now-real `modularInvariant` (`fib_modular`) and
-`anomalyMatch` (`8 ∣ 8`).
+**The five fields of `H_HorizonBoundaryCondition` are jointly satisfiable as conditions on
+records.** The record combines the Fibonacci dimensions and S-matrix with `c₋ = 8`, which is not
+the central charge of Fibonacci: with its own value `14/5` the condition fails
+(`fibonacci_chiral_violates_mod8`). So this is not a statement about the Fibonacci category.
+`HorizonModularData` stores the S-matrix and `c₋` as independent fields, which is what allows the
+combination.
 
-Modeling note (preemptive-strengthening checklist #5): `HorizonModularData` carries
-the `S`-matrix and `c₋` as *independent* fields, so this witness is mathematically
-honest as stated. A single fully-coherent non-abelian *and* non-anomalous MTC is the
-doubled Fibonacci (`d_max = φ²`, `c₋ = 0`); constructing its `PreModularData` is the
-natural coherent witness and is tracked as a data-construction follow-up. Neither
-new field is vacuous: each is independently witnessed
-(`fibonacci_satisfies_modularInvariant`, `adw_chiral_charge_vanishes_mod8`) and
-independently falsified (`fibonacci_chiral_violates_mod8`,
-`ising_chiral_violates_mod8`). -/
+`HorizonModularWitness.lean` takes both from one set of modular data. There doubled Fibonacci
+satisfies the condition (`doubledFibonacci_horizonBC`, `c₋ = 0`), and Fibonacci, Ising and SU(2)_k
+at every level `k ≥ 1` violate it. -/
 theorem fibonacci_horizon_satisfies_H_HorizonBoundaryCondition :
     H_HorizonBoundaryCondition fibonacciHorizonBC
       (HorizonModularData.mk FibonacciMTC.fibData 8)
@@ -828,8 +817,8 @@ tracked-hypothesis bundle for the general MTC case at the horizon:
 - `H_HorizonBoundaryCondition` — five-condition tracked-hypothesis Prop
   (positivity, areaLeading, secondLaw, modularInvariant, anomalyMatch). **Wave 8:
   `modularInvariant`/`anomalyMatch` are now real Props (`M.md.modular` / `8 ∣ c₋`),
-  no longer `True` placeholders; satisfiability proved by
-  `fibonacci_horizon_satisfies_H_HorizonBoundaryCondition` (§6.7).**
+  no longer `True` placeholders.** Satisfiable with data from one source:
+  `doubledFibonacci_horizonBC` in `HorizonModularWitness.lean`.
 - Falsifier theorems (`H_HorizonBoundaryCondition_falsifier_*`):
   `_positivity`, `_logBound`, `_secondLaw`, and `_quarterCoefficient` (§6.7, Wave 8 —
   now the substantive `κ·(4G) ≠ kaulMajumdarS` separation, not the prior tautology).
