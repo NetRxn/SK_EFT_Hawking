@@ -386,7 +386,7 @@ def build_report(repo, session_id, goal_id, override, mode_override=None):
         p("")
         if atlas is None:
             p("--- active-module engine inventory: (atlas unavailable — run extraction:")
-            p("    rm -rf lean/.lake/build && lake build SKEFTHawking.ExtractDeps; python scripts/atlas_view.py --write) ---")
+            p("    (cd lean && lake build SKEFTHawking.ExtractDeps); python scripts/atlas_view.py --write) ---")
         else:
             p(f"--- active-module engine inventory  [atlas: {albl}, as of {amtime}] ---")
             inv, cond_modules = module_inventory(atlas, mods)

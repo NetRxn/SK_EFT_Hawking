@@ -45,48 +45,20 @@ troubleshooting, and how to refresh the plugin cache after edits.
 
 ---
 
-## Session start: trim Lean MCP servers not pointed at this repo (DO THIS FIRST, every session)
+## Session start: leave running Lean and MCP processes alone
 
-The shared `.mcp.json` used to launch this session may enable `lean-lsp-mcp` servers for Lean
-projects **other than this one**. A session focused on `SK_EFT_Hawking` needs only the server(s)
-whose `--lean-project-path` is **inside this repo**. Any other `lean-lsp-mcp`
-server is dead weight: it holds file descriptors / vnodes and, stacked with concurrent `lake build`s,
-can exhaust the system file table (ENFILE — "Too many open files in system") and break parallel
-build lanes.
+Never stop a Lean, Lake or MCP process that your session did not start, whether you find it by name,
+path or process ID. It may belong to another session, another client or another project on the same
+machine. A server for a different project is not a reason to stop it.
 
-⚠️ **The `wt1/2/3` swarm slots are no longer per-session stdio servers.** Since ADR-008 Phase 4 they
-are shared loopback endpoints (`skeft_wtN`) owned by `slotctl supervisor` and shared with Codex — one
-process per slot for the whole workstation. **Never kill them from a session**; a session start neither
-creates nor owns them. Manage them only with `slotctl supervisor status|start|stop`.
-
-Their backends *are* `lean-lsp-mcp` processes, so they match a bare `pgrep lean-lsp-mcp`. Two things
-keep the trim below safe, and both must hold: the backends are pathed inside this repo
-(`…/SK_EFT_Hawking/.claude/worktrees/wtN/lean`), so the `grep -v SK_EFT_Hawking` selector already
-excludes them; and they are the only ones carrying `--transport streamable-http`. **If you ever widen
-the selector, exclude `--transport streamable-http` explicitly** — killing a supervisor-owned backend
-takes the slot out from under any other session or client using it.
-
-Leave the shared `.mcp.json` / `settings.local.json` **untouched** (so the launching config keeps
-working for every session) and instead **kill the off-repo servers at session start**. Select them
-purely by the **absence of this repo's path** — never by what they are:
-
-```bash
-# (1) DRY RUN — lean-lsp-mcp servers (wrapper + python child) NOT pathed inside this repo.
-#     Expect nothing, or a pair per off-repo server. Servers pathed in this repo (incl. wtN)
-#     must NOT appear here.
-ps -eo pid,command | grep lean-lsp-mcp | grep -v grep | grep -v SK_EFT_Hawking
-
-# (2) KILL them — path-based (pid-independent across sessions). Keeps every SK_EFT_Hawking-pathed
-#     server (incl. the wtN swarm slots) and frees the rest. Names nothing it kills.
-pids=$(ps -eo pid,command | grep lean-lsp-mcp | grep -v grep | grep -v SK_EFT_Hawking | grep -oE '^ *[0-9]+')
-[ -n "$pids" ] && kill $pids
-
-# (3) VERIFY — only this repo's lean-lsp servers remain (main `…/SK_EFT_Hawking/lean` + any wtN).
-pgrep -fl lean-lsp-mcp
-```
-
-Heavy `lake build` / floor checks use the **Bash** tool, not these MCP servers, so trimming them
-never affects builds. Killed servers do not respawn within a session.
+- Stop only what your own session started, by its task or process ID.
+- The `wt1/2/3` slot servers (`skeft_wtN`) are shared and belong to `slotctl supervisor`. A session
+  start neither creates nor owns them. Check them with `slotctl supervisor status`. Only the slot
+  operator starts or stops them, as the
+  [operator guide](docs/dev-loops/LEAN_SLOT_OPERATOR_GUIDE.md) describes.
+- To run fewer servers, enable fewer when you launch a session.
+- If the machine runs out of memory or file handles, stop your own work and report which processes
+  are using them. Their owner decides.
 
 ## Architecture documents — read before designing, update before shipping
 
@@ -172,9 +144,11 @@ uv run python scripts/provenance_dashboard.py # provenance command center (local
 
 # Lean 4
 cd lean && lake build                         # library only; should be clean (zero sorry)
-rm -rf .lake/build && lake build SKEFTHawking.ExtractDeps   # trusted clean baseline
+lake build SKEFTHawking.ExtractDeps           # rebuilds whatever changed; use before graph or count checks
 # (plain `lake build` misses ExtractDeps.olean → breaks graph_integrity; do NOT use
 #  `lake build extractDeps` — macOS arg-length link failure.)
+# Do not delete .lake or .lake/build: another session may be using it. For a build from
+# scratch, use a separate clone.
 
 # Rust RHMC (after editing rust/src/lib.rs; Python 3.14 needs the PYO3 flag)
 PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 uv pip install -e rust/ --force-reinstall --no-deps

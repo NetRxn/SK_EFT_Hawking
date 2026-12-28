@@ -6,7 +6,7 @@ Codex as well as Claude Code.
 
 ## Codex instruction scope and autonomy
 
-Apply the shared scientific, review and documentation contracts in CLAUDE.md. Its Claude-specific session trimming, slash commands, plugin lifecycle and Stop-hook behavior are not Codex procedures. Codex runtime and slot authority follow this file and ADR-008; do not stop shared processes based on legacy session instructions. Claude migration remains Claude-owned.
+Apply the shared scientific, review and documentation contracts in CLAUDE.md. Its Claude-specific slash commands, plugin lifecycle and Stop-hook behavior are not Codex procedures. Codex runtime and slot authority follow this file and ADR-008; do not stop processes that belong to another session, client or project. Claude migration remains Claude-owned.
 
 Carry authorized work through implementation, appropriate verification and its stated acceptance boundary. Resolve routine choices using the current task and repository evidence; request input only when it materially changes the outcome or authorization. Do not infer a new approval requirement from an ambiguous guideline. Continue independent work while a genuine decision is pending.
 

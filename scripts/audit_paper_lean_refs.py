@@ -158,7 +158,7 @@ def load_lean_deps() -> dict:
     if not store.present(LEAN_DEPS_PATH):
         print(
             f"ERROR: {LEAN_DEPS_PATH} missing. Refresh via:\n"
-            f"  cd lean && rm -rf .lake/build && lake build SKEFTHawking.ExtractDeps\n"
+            f"  cd lean && lake build SKEFTHawking.ExtractDeps\n"
             f"or run validate.py --check graph_integrity.",
             file=sys.stderr,
         )
