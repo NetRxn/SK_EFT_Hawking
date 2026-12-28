@@ -71,10 +71,11 @@ of the two reported operating points, which localizes the failure in the
 identification rather than in the mathematics and is what a falsifiable
 certificate is for. Supporting this, the corpus supplies the
 finite-dimensional distinguishability calculus (both Fuchs--van de Graaf
-inequalities, the two-sided Choi sandwich, the Watrous semidefinite
-program with attainment of both optima, and exact diamond distances for
-the named channel families a benchmark targets), the sharp Audenaert
-continuity constant $\ln(d-1)$ in unconditional form, a constructive
+inequalities, the two-sided Choi sandwich, Watrous's semidefinite
+program for channels between systems of any two dimensions with both
+optima attained, and exact diamond distances for the named channel
+families a benchmark targets), the Fannes--Audenaert inequality with
+the sharp constant $\ln(d-1)$ for trace distance at most $1-1/d$, a constructive
 derivation of the average-gate-fidelity identity, and max-flow/min-cut
 strong duality built in project.
 \end{abstract}
@@ -128,8 +129,9 @@ where it breaks. Three of the four classes are familiar: an
 work closes, an \emph{impossibility} that nothing closes. The fourth is
 internal to formalization and is the one this project had to learn to
 see: a statement that passes the kernel and carries no information, a
-bracket whose upper endpoint is the universal range bound, an inequality
-whose conclusion is its hypothesis with a constant added. A proof
+bracket whose upper endpoint is the universal range bound, a claim about
+a device whose conclusion is its hypothesis multiplied by a constant. A
+proof
 assistant cannot detect these, because they are true.
 
 \paragraph*{The rule that makes the failure points visible.} Every result
@@ -141,34 +143,61 @@ reading of a mathematical object as a physical quantity; it is a
 modelling step, it enters as an explicit named hypothesis of the theorem
 that uses it, and it is never absorbed into the verified statement. What
 makes this a method rather than a virtue is what it forbids. It forbids
-calling a rate-bound function a converse. It forbids the word
-\emph{certificate} for a lower bound. It forbids absorbing a cited bound
+calling a rate-bound function a converse. It forbids calling a lower
+bound on an error a \emph{certificate} that the error is small. It forbids absorbing a cited bound
 into a proof. The amplifier floor is the sharpest case, and showing it is
 worth more than stating the rule again:
 
 \begin{theorem}[\lean{fdt\_noise\_floor\_amplifier}]
 \label{thm:caves}
-Let $\hbar\omega > 0$ and let
-$h_{\mathrm{Caves}} : \hbar\omega/2 \le A$. Then
-$S_{\mathrm{JN}} < S_{\mathrm{JN}} + \hbar\omega/2 \le S_{\mathrm{JN}}+A$,
-where $S_{\mathrm{JN}}$ is the Johnson--Nyquist spectral density.
+Let $\hbar\omega > 0$, $\sigma > 0$ and $T > 0$, and let
+$h_{\mathrm{Caves}} : \hbar\omega/2 \le A$. Let
+$\langle E\rangle = \tfrac{\hbar\omega}{2}\coth\tfrac{\hbar\omega}{2k_BT}$
+be the mean energy of an oscillator of frequency $\omega$ at temperature
+$T$. Then
+\begin{align*}
+4k_BT\sigma + 2\hbar\omega\sigma &< 4\sigma\,(\langle E\rangle + A),\\
+4\hbar\omega\sigma &< 4\sigma\,(\langle E\rangle + A).
+\end{align*}
 \end{theorem}
 
-That is the whole theorem. The physics, the Caves half-quantum bound on
-phase-insensitive amplifier added noise~\cite{Caves1982}, is entirely in
-the binder $h_{\mathrm{Caves}}$, and what remains is arithmetic. We
-report it as a \emph{disclosure} and not as a result: it certifies that
-the corpus never assumes the bound silently and never carries it as an
-axiom, and it certifies nothing about an amplifier. Every floor and
-ceiling in Sec.~\ref{sec:params} has this shape, with more mathematics
-attached and the same rule applied.
+Here $\sigma$ is the real part of the conductance of the source at
+frequency $\omega$, and
+$A$ is the noise that a phase-insensitive amplifier adds, as an energy
+referred to its input. The right-hand side is read as a one-sided
+current-noise density. That reading makes three assumptions: the
+Callen--Welton relation, which gives the source the density
+$4\sigma\langle E\rangle$ and is used as its definition; the same factor
+$4\sigma$ for the amplifier; and no correlation between the two noises.
+These are not hypotheses of the Lean theorem: the first is a definition,
+and the other two are the form of the right-hand side.
+The proof derives facts about the source. The mean energy comes from the
+canonical ensemble over the oscillator levels (\lean{qho\_meanEnergy}),
+and it exceeds both $k_BT$ (\lean{thermal\_lt\_qho\_meanEnergy}) and
+$\hbar\omega/2$ (\lean{zeroPoint\_lt\_qho\_meanEnergy}). The source
+density therefore exceeds the classical $4k_BT\sigma$, and the excess is
+less than $2\hbar\omega\sigma$ (\lean{fdt\_quantum\_noise\_floor}). The
+physics of
+the amplifier, the Caves bound on added noise~\cite{Caves1982}, is
+entirely in the binder $h_{\mathrm{Caves}}$. It is the bound in the limit
+of high gain. At power gain $G\ge1$ the bound is
+$\tfrac{\hbar\omega}{2}(1-1/G)$, so an amplifier that works at the
+quantum limit with finite gain does not satisfy $h_{\mathrm{Caves}}$. We
+report the theorem as a \emph{disclosure} and not as a result about
+amplifiers: it shows the bound as a hypothesis in the statement, neither
+assumed silently nor carried as an axiom. The floors and ceilings in
+Sec.~\ref{sec:params} follow the same rule.
 
-\paragraph*{Scope of the survey claims.} Two claims in this paper are of
-the form ``to our knowledge, the first''. The scope searched is the
-Lean~4 and Mathlib ecosystem including its quantum-information
-developments (Sec.~\ref{sec:related}), the Coq/Rocq quantum verification
-line, and Isabelle/HOL quantum formalizations, by library index and by
-publication title. Unpublished repositories were not searched.
+\paragraph*{Scope of the survey claims.} Statements in this paper about
+what other formalizations do or do not contain are survey statements. The
+scope searched is the Lean~4 and Mathlib ecosystem including its
+quantum-information developments (Sec.~\ref{sec:related}), the Coq/Rocq
+quantum verification line, and Isabelle/HOL quantum formalizations, by
+library index and by publication title. For the diamond norm and the
+Fannes--Audenaert inequality the search also covered public code
+repositories, on 27 December 2026, and it found other
+formalizations of both; Sec.~\ref{sec:related} lists them. We claim
+priority for neither.
 
 \paragraph*{Verification status in one sentence.} Every theorem named
 here is verified to the Lean~4 kernel with the axiom set
@@ -260,8 +289,8 @@ $F_{\mathrm{avg}}(\Phi) = \big(d\,F_e(\Phi)+1\big)/(d+1)$.
 % statement; the full text is not held in this repository's source corpus.
 % Acquire before the attribution sweep clears this claim.
 The identity~\cite{Horodecki1999,Nielsen2002} is proven constructively
-rather than imported, and the construction is one of the results the
-formalization owns (Sec.~\ref{sec:owned}). For the standard $T_1/T_2$
+rather than imported, by the construction described in
+Sec.~\ref{sec:owned}. For the standard $T_1/T_2$
 model channel of a duration-$t$ gate, amplitude damping with
 $\gamma = 1-e^{-t/T_1}$ composed after dephasing with
 $p = (1-e^{-t/T_2})/2$, it closes to a formula:
@@ -405,8 +434,7 @@ inequality.
 \begin{nonresult}
 \label{nr:rb}
 No bound of the form
-$\ddist(K,\mathrm{id}) \le c\,\big(1-F_{\mathrm{avg}}(K)\big)$ holds for
-any constant $c$, in any dimension.
+$\ddist(K,\mathrm{id}) \le c\,\big(1-F_{\mathrm{avg}}(K)\big)$ holds for any constant $c$, in any dimension $n\ge2$.
 \end{nonresult}
 
 The witness is the coherent error, and it is elementary. Take $K$ to be
@@ -420,9 +448,12 @@ $\theta \to 0$. The ratio $\ddist/(1-F_{\mathrm{avg}})$ therefore
 diverges, and any admissible bound must degrade at least as
 $\sqrt{1-F_{\mathrm{avg}}}$. We state this as an argument, not as a
 formalized theorem. The corpus supplies both halves of the arithmetic,
-Theorem~\ref{thm:avgfid} and the unitary conversion
-\lean{diamondDist\_unitaryKraus\_le}, but does not assemble them into a
-kernel-checked counterexample family, and by this paper's own rule an
+Theorem~\ref{thm:avgfid} and the exact distance of a phase gate from the
+identity (\lean{diamondDist\_phaseGate\_id}), which up to a global phase
+gives $\ddist = \sin(\theta/2)$ here for $0 \le \theta \le \pi$. In
+dimension $n > 2$ the rotation acts as the identity on the remaining
+levels. The corpus does not assemble these into a kernel-checked
+counterexample family, and by this paper's own rule an
 unformalized argument is not reported as verified content.
 
 % TODO: dimension-dependent upper bounds relating the diamond distance to
@@ -483,8 +514,8 @@ benchmark in the first place: twirl into a Pauli channel and read the
 exact value off Table~\ref{tab:exact}, or reconstruct the Choi matrix and
 exhibit one dual witness against Theorem~\ref{thm:sdp}. The second is the
 more general and the attainment result is what makes it practical, since
-a certificate is then a single matrix rather than an optimization anyone
-has to trust.
+a certificate for the budget is then a single matrix rather than an
+optimization anyone has to trust.
 
 \section{From channel error to protocol guarantees}
 \label{sec:protocol}
@@ -501,7 +532,10 @@ $\mathrm{Matrix}\;(\mathrm{Fin}\,n)\;(\mathrm{Fin}\,n)\;\mathbb{C}$ with
 no Stinespring dilation and no abstract $C^*$-algebra detour.
 Throughout, $\ddist$ is the halved diamond norm,
 $\ddist(\Phi_1,\Phi_2) = \tfrac12\dnorm{\Phi_1-\Phi_2}$, so that it is
-$[0,1]$-valued on channel pairs. Density operators are
+$[0,1]$-valued on channel pairs. The formal definition is a supremum over
+density operators; that it equals half the supremum over all inputs of
+trace norm at most one, Hermitian or not, is a theorem
+(\lean{rectDiamondDist\_eq\_sSup\_traceNorm\_le\_one}). Density operators are
 \lean{IsDensityOperator} (positive-semidefinite, unit trace), the
 Schatten-1 norm is \lean{traceNorm}, and the trace distance is
 $D(\rho,\sigma)=\tfrac12\trnorm{\rho-\sigma}$. The linchpin
@@ -573,16 +607,42 @@ n\,\opnorm{J(\Phi_1)-J(\Phi_2)}.
 \end{theorem}
 
 \begin{theorem}[Watrous semidefinite program,
-\lean{diamondDist\_eq\_choiSDP}]
+\lean{isLeast\_rectDual}, \lean{isGreatest\_rectPrimal}]
 \label{thm:sdp}
-For Kraus channels $\Phi_1,\Phi_2$ on an $n$-dimensional system,
-\[
-\ddist(\Phi_1,\Phi_2) \;=\;
-\inf\{\opnorm{\mathrm{Tr}_2 W} :
-W \succeq 0,\; W \succeq J(\Phi_1)-J(\Phi_2)\},
-\]
-and the infimum is attained.
+Let $\Phi_1,\Phi_2$ be channels from an $n$-dimensional to a
+$k$-dimensional system, given by finite Kraus families that need not have
+the same length, with $n\ge1$. Let
+$J(\Phi)=\sum_{a,b}E_{ab}\otimes\Phi(E_{ab})$ be the unnormalized Choi
+matrix, input factor first, and $J=J(\Phi_1)-J(\Phi_2)$. Then
+\begin{align*}
+\ddist(\Phi_1,\Phi_2)
+&= \min\{\opnorm{\mathrm{Tr}_{\mathrm{out}} W} :
+W \succeq 0,\; W \succeq J\}\\
+&= \max\{\mathrm{Re}\operatorname{tr}(JX) :
+0 \preceq X \preceq \sigma\otimes\mathbf 1\},
+\end{align*}
+where $\sigma$ ranges over density operators on the input system. Both
+optima are attained.
 \end{theorem}
+
+The program and its duality are due to Watrous~\cite{Watrous2009,Watrous2018}; what
+this corpus contributes is a machine-checked proof, and it is not the
+only one (Sec.~\ref{sec:related}). Four companion statements fix its
+scope. The distance is attained on a pure input
+(\lean{exists\_pure\_rectDiamondDist\_eq}); this is an existence
+statement, and it names no optimal input for a given pair. Every
+ancilla of dimension at least $n$ gives the same value
+(\lean{ancillaDiamondDist\_eq\_rectDiamondDist}), and a smaller one can
+give strictly less
+(\lean{ancillaDiamondDist\_one\_lt\_benentiStrini}, on the pair of Pauli
+channels of Ref.~\cite{BenentiStrini2010}). Both programs hold, with
+$\ddist(\Phi_1,\Phi_2)$ replaced by $\tfrac12\dnorm{\Phi}$ and $J$ by
+$J(\Phi)$, for every linear map $\Phi$ that preserves Hermiticity and
+annihilates the trace (\lean{isLeast\_halfDiamondNorm\_dual},
+\lean{isGreatest\_halfDiamondNorm\_primal}). The trace condition cannot
+be dropped from the dual program: for the identity map the half norm is
+$\tfrac12$ and the dual program has value $1$
+(\lean{halfDiamondNorm\_id\_and\_dual}).
 
 The sandwich's lower bound comes from the maximally entangled input
 (\lean{diamondDist\_ge\_maxEntangled},
@@ -590,20 +650,30 @@ The sandwich's lower bound comes from the maximally entangled input
 (\lean{diamondDist\_le\_choi\_opNorm}) from a vectorization identity that
 moves the Helstrom pairing onto the Choi matrix, which is the
 formalizable content of the Watrous Choi characterization with no conic
-duality required. The program itself is proven unconditionally, via
-geometric Hahn--Banach separation over a self-adjoint-matrix
-inner-product carrier whose Riesz vector is the optimal dual witness;
-weak duality (\lean{diamondDist\_le\_dual\_witness}) is elementary and
-attainment of the dual infimum is \lean{exists\_choiDualValue\_eq}, so
-both sides are genuine optima and either can be certified by exhibiting a
-witness. The norm throughout is the spectral norm, matching the
+duality required. The program is proven first for two channels on one
+$n$-dimensional system with Kraus families of equal length
+(\lean{diamondDist\_eq\_choiSDP}): weak duality
+(\lean{diamondDist\_le\_dual\_witness}) is elementary, and strong duality
+is a geometric Hahn--Banach separation, described in
+Sec.~\ref{sec:owned-sdp}. The general case reduces to that one by
+embedding both systems in dimension $n+k$
+(\lean{rectDiamondDist\_eq\_choiSDP}). There the distance is
+\lean{rectDiamondDist}, the same supremum over density operators on the
+input system and an ancilla of dimension $n$. A feasible $W$ certifies an upper
+bound and a feasible pair $(X,\sigma)$ certifies a lower bound, and
+attainment says that neither certificate loses anything. For two channels
+on one system, with Gaussian-rational Kraus matrices and Kraus families
+of equal length, the corpus also has a checker that turns such
+certificates, supplied with exact factorizations that prove positivity,
+into a two-sided rational enclosure of $\ddist$ by integer
+arithmetic (\lean{diamondDist\_ratKraus\_mem\_Icc}). The norm throughout is the spectral norm, matching the
 convention of Ref.~\cite{Watrous2018}, not an entrywise surrogate. That
 attainment is what makes Theorem~\ref{thm:sdp} usable as the worst-case
 route promised in Sec.~\ref{sec:rb}.
 
 For the channel families a benchmark actually targets, the dual witness
 closes the sandwich to exact values, collected in
-Table~\ref{tab:exact}. Dephasing and depolarizing, both covariant, give
+Table~\ref{tab:exact}. Dephasing and depolarizing, both Pauli covariant, give
 $\ddist(\Phi_\gamma,\mathrm{id}) = \gamma$ and
 $\ddist(\Delta_p,\mathrm{id}) = p$ from explicit optimal witnesses with
 no twirling machinery. The Pauli channel gives exactly its total error
@@ -611,7 +681,15 @@ weight $1-p_0$ (\lean{diamondDist\_pauliKraus\_eq}). The same formula holds
 for any unitary error basis, with $U_0 = 1$ and Hilbert--Schmidt
 orthogonality (\lean{diamondDist\_errorBasisKraus\_eq}). This covers
 two-qubit Pauli (\lean{diamondDist\_twoQubitPauliKraus\_eq}) and qutrit
-Weyl--Heisenberg channels (\lean{diamondDist\_weylKraus\_eq}). The
+Weyl--Heisenberg channels (\lean{diamondDist\_weylKraus\_eq}). Between
+two channels $\Phi_p,\Phi_q$ that mix the same unitary error basis with
+probability vectors $p$ and $q$, the distance is the total-variation
+distance,
+$\ddist(\Phi_p,\Phi_q)=\tfrac12\sum_i|p_i-q_i|$
+(\lean{diamondDist\_errorBasisKraus\_pair}), which includes any two Pauli
+channels on $N$ qubits (\lean{diamondDist\_pauliStringKraus}); this
+formalizes a known formula, reproved with the semidefinite program in
+Ref.~\cite{MagesanGambettaEmerson2012} and attributed there to Sacchi. The
 pattern is worth naming: for a channel whose Kraus operators form a
 unitary error basis, the worst-case channel error is exactly the total
 probability of a non-identity Kraus branch, which is the number a
@@ -622,9 +700,8 @@ average.
 
 \begin{table}
 \caption{Exact diamond distances to the identity, closed by an explicit
-dual witness. Every row is an equality, not a bound. The last two rows
-are the non-covariant cases, where equality is not available and the
-entry is what is proven.}
+dual witness. Every row except the last is an equality, not a bound. The
+last row is a lower bound, which is what is proven for that family.}
 \label{tab:exact}
 \begin{ruledtabular}
 \footnotesize
@@ -632,16 +709,18 @@ entry is what is proven.}
 \end{ruledtabular}
 \end{table}
 
-Where the channel is not covariant the corpus reports bounds rather than
-exact values, and the two available cases are not of the same quality.
-Amplitude damping has a genuine two-sided bracket,
-$\gamma/2 \le \ddist(\mathcal A_\gamma,\mathrm{id}) \le
-\gamma + 1 - \sqrt{1-\gamma}$ (\lean{diamondDist\_ampDamp\_ge},
-\lean{diamondDist\_ampDamp\_le}), both endpoints depending on $\gamma$.
+The method does not need Pauli covariance. Amplitude damping
+(\lean{ampDampKraus}) commutes with conjugation by diagonal unitaries
+but not by $X$, and an explicit diagonal dual witness together with the
+excited-state input gives its exact value,
+$\ddist(\mathcal A_\gamma,\mathrm{id}) = \gamma$ for $0\le\gamma\le1$
+(\lean{diamondDist\_ampDamp\_eq}).
 Generalized amplitude damping toward a bath of excited population $N$ has
 a \emph{lower} bound only, $(1-N)\gamma \le
-\ddist(\Phi_{\gamma,N},\mathrm{id})$, achievable and recovering $\gamma$
-at $N=0$ (\lean{diamondDist\_genAmpDamp\_bracket}). The upper endpoint
+\ddist(\Phi_{\gamma,N},\mathrm{id})$, recovering the exact value $\gamma$
+at $N=0$ (\lean{diamondDist\_genAmpDamp\_bracket}). The bound is not
+sharp across the family: at $N=1$ it is $0$, while the channel there is
+amplitude damping toward the excited state. The upper endpoint
 proven alongside it in that declaration is the universal range bound
 $\ddist \le 1$, which every channel pair satisfies and which therefore
 says nothing about this family. That is an instance of the fourth failure
@@ -655,7 +734,14 @@ identity (\lean{diamondDist\_dephasing\_after\_depolarizing\_le}),
 discharged from the exact per-stage values above. The unitary-channel
 conversion $\ddist(\Phi_U,\Phi_V) \le \lVert U-V\rVert_{\mathrm{op}}$
 (\lean{diamondDist\_unitaryKraus\_le}) is the entry point for a compiled
-gate, and its composition with a verified compiler into an end-to-end
+gate. The exact value is
+$\ddist(\Phi_U,\Phi_V)=\sqrt{1-\delta^2}$ with
+$\delta=\inf_\sigma|\operatorname{tr}(\sigma V^{\dagger}U)|$ over density
+operators $\sigma$ (\lean{diamondDist\_unitaryKraus\_eq}), a form of a
+known result~\cite{JohnstonKribsPaulsen2007}; the corpus evaluates
+$\delta$ on the convex hull of the eigenvalues only when $V^{\dagger}U$
+is diagonal (\lean{unitaryOverlap\_diagonal}). The operator-norm bound
+is what a compiler supplies, and its composition with a verified compiler into an end-to-end
 compiled-gate certificate is reported in
 Ref.~\cite{CompanionCompilation}, which consumes this layer.
 
@@ -714,8 +800,8 @@ supplied as a proven value rather than a hypothesis.
 
 The single analytic input,
 $\int_{S^2}\langle\psi|\sigma_z|\psi\rangle^2\,d\mu = \tfrac13$, is
-proven rather than assumed, and how is a result the formalization owns
-(Sec.~\ref{sec:owned}). The classical threshold
+proven rather than assumed, by the route described in
+Sec.~\ref{sec:owned}. The classical threshold
 $f_{\mathrm{avg}} > \tfrac23$ if and only if $F > \tfrac12$ then holds
 with no hypothesis
 (\lean{teleport\_beats\_classical\_iff\_unconditional}) and composes over
@@ -1052,15 +1138,14 @@ the rate-bound functions, the binary-entropy key rate, and the
 log-negativity of Sec.~\ref{sec:breaks}, would become evaluable at the
 same stroke.
 
-\section{Results the formalization owns}
+\section{What the formalization had to build}
 \label{sec:owned}
 
-Almost every theorem in this corpus formalizes known mathematics. Four
-places are exceptions, in the sense that the formal development itself
-had an obstruction to clear, and we give each its obstruction and its
-route.
+The theorems in this section formalize known mathematics. In each of the
+five cases the formal development had an obstruction to clear, and we
+give the obstruction and the route.
 
-\subsection{The sharp continuity constant, unconditionally}
+\subsection{The sharp continuity constant}
 
 \begin{theorem}[\lean{quantum\_fannes\_audenaert\_sharp}]
 \label{thm:audenaert}
@@ -1069,6 +1154,9 @@ and $T = \tfrac12\trnorm{\rho-\sigma}$. If $T \le 1 - 1/d$ then
 $|S(\rho)-S(\sigma)| \le T\ln(d-1) + H(T)$, with $H$ the binary entropy
 in nats.
 \end{theorem}
+
+The source inequality holds for every $T$; the range $T > 1-1/d$ is not
+formalized here.
 
 % TODO: Audenaert, J. Phys. A 40, 8127 (2007) is cited from its standard
 % statement; the full text is not held in this repository's source corpus.
@@ -1102,9 +1190,8 @@ that a sorting-dependent Mirsky would have forced into the statement is
 absent. Both terms of Theorem~\ref{thm:audenaert} are in nats, matching
 the formal statement; Sec.~\ref{sec:protocol} uses the bits-normalized
 $h_2$ for key rates, and the two are not interchangeable in a numerical
-evaluation. Within the survey scope of Sec.~\ref{sec:intro} this is, to
-our knowledge, the first machine-checked discharge of the sharp
-Audenaert constant.
+evaluation. Other Lean proofs of the sharp inequality cover
+every $T$; Sec.~\ref{sec:related} cites them.
 
 \subsection{The average-gate-fidelity identity, constructively}
 
@@ -1157,34 +1244,43 @@ the real Frobenius form
 $\langle A,B\rangle = \mathrm{Re}\operatorname{tr}(AB)$
 (\lean{SelfAdjointInnerProduct}). Working over $\mathbb{R}$ rather than
 $\mathbb{C}$ is what makes the separation theorem available: the
-positive-semidefinite matrices form a proper convex cone in that real
-space, and Mathlib's hyperplane separation for proper cones applies
-directly. The dual value is the honest infimum
+positive-semidefinite matrices form a self-dual proper cone in that real
+space, and Mathlib's geometric Hahn--Banach theorem for a compact and a
+closed convex set applies directly. The dual value is the honest infimum
 \[
-\inf\{\opnorm{\mathrm{Tr}_2 W} : W \succeq 0,\;
+\inf\{\opnorm{\mathrm{Tr}_{\mathrm{out}} W} : W \succeq 0,\;
 W \succeq J(\Phi_1)-J(\Phi_2)\}
 \]
 over a set proven nonempty by exhibiting the positive part of the Choi
-difference as a feasible witness (\lean{choiDualValue\_set\_nonempty}),
-which is also what keeps the infimum from being $-\infty$ and lets
-\lean{le\_csInf} do the weak-duality half in three lines.
+difference as a feasible witness (\lean{choiDualValue\_set\_nonempty}).
+Nonemptiness is not a formality here: the infimum of the empty set of
+reals is $0$ by convention in Mathlib, so an infeasible program would
+report a value without complaint.
 
-The substantive half is the reverse inequality, and it is where the
-separation enters: a point strictly below the primal optimum is
-separated from the feasible cone by a hyperplane whose Riesz
-representative, transported back through the Frobenius form, is a matrix
-that is dual-feasible and achieves the value. That construction gives
-strong duality and attainment (\lean{exists\_choiDualValue\_eq}) in one
-step, where the textbook argument gives duality from Slater and
-attainment from a separate compactness argument. The primal side is
-attained by the same compactness route used for the diamond distance
-itself (\lean{exists\_diamondDist\_eq}), resting on the Lipschitz
-continuity of the trace norm (\lean{continuous\_traceNorm}) rather than
-on continuity of individual eigenvalues, which does not hold.
+The substantive half is the inequality that the dual value is at most the
+diamond distance (\lean{choiDualValue\_le\_diamondDist}), and it is where
+the separation enters. Suppose some $\delta$ lay strictly between the
+distance and the dual value. Then the operator-norm ball of radius
+$\delta$, which is compact and convex, misses the closed convex set of
+partial traces $\mathrm{Tr}_{\mathrm{out}} W$ of dual-feasible $W$. A
+separating functional is represented through the Frobenius form by a
+matrix, self-duality of the cone makes that matrix positive semidefinite,
+and after regularization and normalization it determines an input on which
+the two channels are further apart than their diamond distance, a
+contradiction.
+Attainment is not a by-product of this step. The dual minimum
+(\lean{exists\_choiDualValue\_eq}) is a separate compactness argument on
+a closed and bounded set of feasible $W$, and the primal maximum
+(\lean{exists\_primalSDP\_optimum}) is built from an input that attains
+the diamond distance (\lean{exists\_diamondDist\_eq}), again by
+compactness, resting on the Lipschitz continuity of the trace norm
+(\lean{continuous\_traceNorm}) rather than on continuity of individual
+eigenvalues.
 
-Two consequences matter for use. First, both optima are attained, so a
-diamond-distance claim can be certified by exhibiting a single matrix on
-either side, which is what makes Theorem~\ref{thm:sdp} a practical
+Two consequences matter for use. First, both optima are attained, so an
+upper bound on a diamond distance can be certified by exhibiting a single
+matrix $W$ and a lower bound by exhibiting a pair $(X,\sigma)$, with no
+loss on either side. That is what makes Theorem~\ref{thm:sdp} a practical
 worst-case route rather than an existence statement. Second, the norm
 throughout is the spectral norm, on the L2-operator instance rather than
 any entrywise surrogate; that is a convention it would be easy to get
@@ -1213,17 +1309,20 @@ this work.
 \paragraph*{Class 1: identification. Closed by literature.} A
 mathematical object must be read as a physical one, and the reading is
 citable but not provable. Identifications~\ref{id:coh},~\ref{id:relax}
-and~\ref{id:therm} are of this class, and so is
-Theorem~\ref{thm:caves}: the Caves half-quantum bound requires the
-bosonic ladder algebra $[a,a^{\dagger}]=1$, absent from the libraries at
-our pin, and is carried as a named binder rather than as an axiom. The
+and~\ref{id:therm} are of this class, and so is the reading of
+Theorem~\ref{thm:caves} as a statement about noise densities. The
 cost of this class is bounded and visible, because the reader can count
 the hypotheses, and Sec.~\ref{sec:worked} shows the payoff: when a
 certificate fails, the failure has an address.
 
 \paragraph*{Class 2: library gap. Closed by work.} A step is provable
-but the substrate for it does not exist yet. Max-flow/min-cut was of this
-class and is now closed. LOCC is of this class and is open: the corpus
+but this corpus does not yet contain it. Max-flow/min-cut was of this
+class and is now closed. The finite-gain form of the
+bound in Theorem~\ref{thm:caves} is of this class. It follows from the
+bosonic commutators of the signal and output modes when the added-noise
+operator commutes with the signal mode, and the community physics library
+has $[a,a^{\dagger}]=1$ for the harmonic oscillator. The hypothesis
+$h_{\mathrm{Caves}}$ is its high-gain limit. LOCC is of this class and is open: the corpus
 has no LOCC development, so its entanglement monotonicity results, the
 one-shot distillation no-go (\lean{no\_local\_distillation\_to\_bellPair},
 that a state with $\trnorm{\rho^{\Gamma}} < 2$ cannot be mapped to a Bell
@@ -1237,7 +1336,7 @@ Ref.~\cite{VidalWerner2002} is cited, not formalized. The
 continuous-variable converse behind the rate-bound functions of
 Sec.~\ref{sec:capacity} is likewise of this class, as are the DEJMPS
 convergence basin~\cite{Macchiavello1998} and an exact diamond distance
-for the non-covariant thermal channel. The logarithm enclosure of
+for the generalized amplitude-damping channel. The logarithm enclosure of
 Sec.~\ref{sec:worked-network} is the cheapest open item in the class and
 the one with the widest reach: it is the single missing piece between the
 rate side of the chain and the same kernel-terminating property the
@@ -1265,17 +1364,56 @@ theorem named for the thing it wanted.
 \paragraph*{Class 4: kernel-checked and empty. Invisible to the
 assistant.} A statement can be true, unconditional, kernel-pure and
 carry no information, and no proof assistant will say so, because
-checking is about truth and this is about content. Three shapes of it
+checking is about truth and this is about content. Four shapes of it
 appear in our own corpus. A \emph{trivial endpoint}: the generalized
 amplitude-damping declaration proves a bracket whose upper end is the
 universal range bound $\ddist \le 1$, so half of it says nothing about
 the channel family it names, and reporting it as two-sided overstates by
 exactly that half. A \emph{hypothesis wearing a conclusion}:
-Theorem~\ref{thm:caves}, whose entire physical content is its binder and
-whose deduction is addition. A \emph{closure statement read as a bound}:
+Theorem~\ref{thm:caves} read as a claim about amplifiers. That reading
+returns the binder multiplied by $4\sigma$, and what the theorem derives
+concerns the source alone. A \emph{closure statement read as a bound}:
 the swap-chain envelope, whose proved interval is the image of its
 hypothesis interval, so that it constrains an implementation and not the
-physics.
+physics. A \emph{name that promises more than its definition}: a class of
+functions named for large-deviation rate functions, described next. Here
+the mismatch can itself be stated and proved, but only after someone asks
+whether the members are rate functions; the assistant does not raise the
+question.
+
+The class \lean{IsLDPRateFunction} takes an inverse temperature $\beta$
+and a function $I:\mathbb R\to\mathbb R$, and asks for $I(0)=0$ and the
+Gallavotti--Cohen symmetry $I(W)-I(-W)=-\beta W$. No probability measure
+appears in it. If $\beta\ne0$ and $I$ is differentiable at $0$, the
+symmetry forces the slope $-\beta/2$ there, so $I$ is negative somewhere.
+A rate function takes values in $[0,\infty]$, so $I$ is the rate function
+of no family of measures (\lean{IsLDPRateFunction.not\_exists\_rate\_eq}).
+Differentiability is needed: $\max(-\beta W,0)$ is a nonnegative member of
+the class (\lean{isLDPRateFunction\_max}). The Gaussian member is
+$I_{\mathrm G}(W)-I_{\mathrm G}(0)$ with
+$I_{\mathrm G}(W)=(W-\beta\sigma^2/2)^2/(2\sigma^2)$ and $\sigma^2>0$. For
+$\beta\ne0$ it equals $-\beta^2\sigma^2/8$ at $W=\beta\sigma^2/2$, so it
+is excluded (\lean{not\_exists\_rate\_eq\_centered}). Theorems that place
+a function in the class are true, and they say nothing about large
+deviations.
+
+The repair is to define a rate function through the measures: a lower
+semicontinuous function with values in $[0,\infty]$ that satisfies the
+standard upper and lower large-deviation bounds (\lean{HasLDP}). The
+symmetry is then a consequence and not a requirement. If the measures
+satisfy the fluctuation relation
+$P_n(-dW)=e^{-n\beta W}P_n(dW)$, where $n$ is the speed of the
+large-deviation principle, their rate function satisfies
+$I(W)=I(-W)-\beta W$, with no smoothness assumed
+(\lean{HasLDP.gallavottiCohen}). For $\sigma^2>0$ the averages of $n$
+independent Gaussian values of the work, each with expectation
+$\beta\sigma^2/2$ and variance $\sigma^2$, obey this relation
+(\lean{detailedFluctuation\_mean}), and their rate function is
+$I_{\mathrm G}$ itself, which vanishes at the expected work
+(\lean{hasLDP\_linearResponse}); for $\beta\ne0$ it is not a member of the
+class. The mathematics is standard~\cite{Touchette2009}, and the
+definition and part of the Gaussian principle are adapted from an earlier
+Lean formalization~\cite{TauCeti2026}.
 
 The defense we have found effective is not a checker but a question asked
 of each statement before it is written: what would have to be true of the
@@ -1285,9 +1423,9 @@ the one thing here we would ask another formalization project to adopt.
 
 Two properties of Class 4 make it worse than it first sounds, and both
 were visible in our own corpus before we had a name for the class. The
-first is that it is \emph{name-driven}. In all three instances the
-declaration's name described the theorem the author intended rather than
-the theorem the author proved, and every downstream reader, including
+first is that it is \emph{name-driven}. In all four instances the
+name described what the author intended rather than what the declaration
+states, and every downstream reader, including
 prose written months later by the same author, took the name at face
 value. A name is the one part of a formal development that the kernel
 does not check, and it is therefore the part that carries the error. The
@@ -1338,9 +1476,9 @@ subadditivity and subadditivity read back as statements about our density
 operators (\lean{repo\_strong\_subadditivity},
 \lean{repo\_subadditivity}). The bridge is an identification of
 representations, not a Choi reconstruction, and its kernel purity is
-verified by axiom audit; the derived quantum fluctuation--dissipation
-floor and the derived thermal occupancy of Sec.~\ref{sec:params} are
-worked demonstrations that bridging beats re-deriving. Where we do
+verified by axiom audit; the derived mean energy in
+Theorem~\ref{thm:caves} and the derived thermal occupancy of
+Sec.~\ref{sec:params} are worked demonstrations that bridging beats re-deriving. Where we do
 re-prove on our own concrete carrier the reason is the same each time:
 the Klein inequality (\lean{relativeEntropy\_nonneg}), subadditivity
 (\lean{vonNeumannEntropy\_subadditive}), concavity
@@ -1351,10 +1489,36 @@ are used at matrix level throughout Secs.~\ref{sec:protocol}
 and~\ref{sec:owned}. The concrete quantities are defined in
 \lean{QuantumRelativeEntropy} and \lean{VonNeumannEntropy}.
 
+Several Lean libraries overlap with the distinguishability layer, and two
+of them treat the semidefinite program of Theorem~\ref{thm:sdp} in
+greater generality. Qatlib~\cite{Qatlib2026} proves that the diamond norm
+of an arbitrary linear map between matrix algebras is the common value of
+a primal and a dual semidefinite program, with both optima attained, and
+gives a search procedure with a proven error bound for Gaussian-rational
+Choi matrices. The Formal Papers library~\cite{FormalPapers2026} proves
+strong duality and an attained optimum for every Hermiticity-preserving
+map, with no trace condition, in the form that minimizes over
+decompositions of the Choi matrix into positive parts.
+Lean-QIT~\cite{LeanQIT2026} has a Fuchs--van de Graaf module and
+diamond-norm upper bounds, and QICLean~\cite{QICLean2026} has the diamond
+norm with its stabilization and tensor properties. The sharp
+Fannes--Audenaert inequality is proved for every value of the trace
+distance in Refs.~\cite{FormalPapers2025Corpus,KuprelQuantum2026}. We
+make no priority claim for either result. For generalized amplitude
+damping, Ref.~\cite{BateninPreece2026} reports a Lean proof of the exact
+diamond distance between the channel and its equilibrium replacement,
+which is a different pair from the one bounded in
+Sec.~\ref{sec:protocol}. These descriptions come from reading the
+statements, or for Lean-QIT, QICLean and Ref.~\cite{BateninPreece2026}
+the published descriptions; we did not build the libraries. On the
+protocol side, composable security of BB84 has been formalized in
+Lean~\cite{BenShahar2026} and in Rocq~\cite{FVQKD2026}; we formalize
+only properties of the asymptotic rate function.
+
 Within the survey scope of Sec.~\ref{sec:intro} we find no formalization,
-in any assistant, of a protocol-level quantum-network fidelity statement,
-of the sharp Audenaert constant, or of a device-parameter-to-interval
-certification chain of the kind reported here. We claim novelty for no
+in any assistant, of a protocol-level quantum-network fidelity statement
+or of a device-parameter-to-interval certification chain of the kind
+reported here. We claim novelty for no
 individual inequality: the diamond-norm calculus, the entropy
 inequalities and the entanglement measures are standard, and the
 contribution is that they are machine-checked at full strength and wired
@@ -1376,8 +1540,8 @@ structurally unable to detect it.
 
 Both conclusions argue for the same discipline. Separating the formula
 layer from the identification layer is what let us notice that
-Theorem~\ref{thm:caves} was a binder and that half of a bracket was a
-range bound, and it is what made the failed certificate of
+the amplifier claim of Theorem~\ref{thm:caves} is a hypothesis and that
+half of a bracket is a range bound, and it is what made the failed certificate of
 Sec.~\ref{sec:worked} diagnostic rather than merely wrong. The rule costs
 one hypothesis per physical claim and a certain flatness of tone. What it
 buys is that a reader can audit the boundary of the deductive content
@@ -1393,13 +1557,9 @@ argument needs and that it reports as an upstream candidate; the logical
 layer of fault tolerance, Ref.~\cite{CompanionFaultTolerance}, to which
 the abstract code-distance suppression results
 (\lean{logicalErrorBound\_antitone\_distance},
-\lean{logicalErrorBound\_tendsto\_zero}) are our interface; the
-large-deviation foundations of Ref.~\cite{CompanionStochastic}, whose
-compatibility with our linear-response rate function is
-\lean{linearResponseRateFunctionCentered\_is\_ldp\_certified} and whose
-tail bound away from the fluctuation-dissipation-pinned mean is
-\lean{fdt\_rare\_event\_tail\_is\_ldp\_certified}; and runtime tooling,
-vendor-specific parameter fits, or experimental data analysis. The corpus
+\lean{logicalErrorBound\_tendsto\_zero}) are our interface; and
+runtime tooling, vendor-specific parameter fits, or experimental data
+analysis. The corpus
 is a mathematical substrate, and its numerical companion pipeline is part
 of the public repository's automated validation suite.
 
@@ -1461,11 +1621,6 @@ internal companion manuscript, in preparation (2026).
 \bibitem{CompanionFaultTolerance}
 J.~G.~Roehm,
 ``Minimal Hypotheses for the Aliferis--Gottesman--Preskill Threshold Recursion, Machine-Checked in Lean 4,''
-internal companion manuscript, in preparation (2026).
-
-\bibitem{CompanionStochastic}
-J.~Roehm,
-``Verified Stochastic Calculus and Large-Deviation Foundations for Lean 4 / Mathlib4: A Predicate-Substrate Library for the Stochastic Integral, Quadratic Variation, It\^o's Lemma, and Large-Deviation Principles, with a Typeclass Bridge to Schwinger--Keldysh Effective Field Theory,''
 internal companion manuscript, in preparation (2026).
 
 \bibitem{Watrous2018}
@@ -1649,6 +1804,82 @@ Phys. Rev. Lett. \textbf{114}, 240501 (2015).
 A.~Meiburg, L.~A. Lessa, and R.~R. Soldati,
 ``A formalization of the generalized quantum Stein's lemma in Lean,''
 arXiv:2510.08672 (2025).
+
+\bibitem{MagesanGambettaEmerson2012}
+E.~Magesan, J.~M. Gambetta, and J.~Emerson,
+``Characterizing quantum gates via randomized benchmarking,''
+Phys. Rev. A \textbf{85}, 042311 (2012).
+
+\bibitem{BenentiStrini2010}
+G.~Benenti and G.~Strini,
+``Computing the distance between quantum channels: Usefulness of the Fano representation,''
+J. Phys. B \textbf{43}, 215508 (2010).
+
+\bibitem{JohnstonKribsPaulsen2007}
+N.~Johnston, D.~W. Kribs, and V.~I. Paulsen,
+``Computing stabilized norms for quantum operations via the theory of completely bounded maps,''
+arXiv:0711.3636 (2007).
+
+\bibitem{Qatlib2026}
+Qatlib Contributors,
+``Qatlib: The Lean Library for Formalized Quantum Computing and Quantum Information,''
+software repository, \texttt{github.com/quantum-atlas-ai/qatlib} (2026).
+
+\bibitem{FormalPapers2026}
+The Formal Papers Authors,
+``Formal Papers: A Shared Lean 4 Library and Formalized Paper Corpus,''
+software repository, \texttt{github.com/google-deepmind/formal-papers} (2026).
+
+\bibitem{LeanQIT2026}
+C.~Zhu, Z.~Tang, G.~Zhen, Y.~Cao, Y.~Zhao, R.~Chen, X.~Zhao, L.~Zhang, and X.~Wang,
+``Lean-QIT: Towards a Formal Infrastructure for Quantum Information Theory,''
+arXiv:2607.09632 (2026).
+
+\bibitem{QICLean2026}
+S.~Lu, E.~Tjoa, and J.~I. Cirac,
+``QICLean: Quantum Information and Channels in Lean 4,''
+software repository, \texttt{github.com/LionSR/QICLean} (2026);
+accompanying paper arXiv:2607.07857.
+
+\bibitem{FormalPapers2025Corpus}
+The Formal Papers Authors,
+``Formal Papers 2025,''
+software repository, \texttt{github.com/google-deepmind/formal-papers-2025}, directory \texttt{arxiv/2504.15025} (2026).
+
+\bibitem{BateninPreece2026}
+B.~Batenin and A.~Preece,
+``Exact Diamond Distance to Equilibrium for a Qubit Generalized-Amplitude-Damping Channel,''
+Zenodo, doi:10.5281/zenodo.24103829 (2026).
+
+\bibitem{BenShahar2026}
+M.~Ben Shahar, J.~Morag, D.~Englund, and K.~Sulimany,
+``Quantum Cryptography and Autoformalization in Lean,''
+arXiv:2610.17286 (2026).
+
+\bibitem{FVQKD2026}
+R.~Deng, Z.~Ji, J.~Zhang, and L.~Zhou,
+``FVQKD: A Formal Verification of Quantum Key Distribution Security in Rocq,''
+arXiv:2610.30645 (2026).
+
+\bibitem{TauCeti2026}
+Tau Ceti contributors,
+``Tau Ceti,''
+software repository, \texttt{github.com/TauCetiProject/TauCeti} (2026).
+
+\bibitem{Touchette2009}
+H.~Touchette,
+``The large deviation approach to statistical mechanics,''
+Phys. Rep. \textbf{478}, 1 (2009).
+
+\bibitem{Watrous2009}
+J.~Watrous,
+``Semidefinite programs for completely bounded norms,''
+Theory of Computing \textbf{5}, 217 (2009).
+
+\bibitem{KuprelQuantum2026}
+Kuprel,
+``quantum,''
+software repository, \texttt{github.com/Kuprel/quantum} (2026).
 
 \end{thebibliography}
 

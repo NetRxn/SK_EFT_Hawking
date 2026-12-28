@@ -3101,7 +3101,8 @@ NUMERICAL_LITERAL_CEILING = 98  # inline unit-bearing values outside \input{tabl
 #: measurement change — the instrument is the same one that produced the 20.
 #: 2026-11-21: 18 -> 7 after excluding standalone scalar macro definitions.
 #: The shared census input contributed the same non-rendered definitions to 16 bundles.
-SENTENCE_OVER_100_CEILING = 7
+#: 2026-12-27: 7 -> 6. The rewrite of the diamond-distance text in D9 removed one.
+SENTENCE_OVER_100_CEILING = 6
 
 #: Advisory companion: sentences over 60 words. Reported, not gated — 60 words is
 #: long but defensible in a methods paragraph, and gating it would fire on correct

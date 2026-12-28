@@ -5,7 +5,7 @@ from scripts.paper_tables import Col
 _WHAT_CERTIFIES_ROWS = (
     ('Readout error prob.', 'exactly', r"Table~\ref{tab:exact}"),
     ('Pauli error weights', 'exactly', r"Table~\ref{tab:exact}"),
-    ('Reconstructed Choi', 'from above', r"Thm.~\ref{thm:sdp}"),
+    ('Reconstructed Choi', 'exactly', r"Thm.~\ref{thm:sdp}"),
     ('Choi, spectral bound only', 'from above, loosely', r"Thm.~\ref{thm:sandwich}"),
     (r"Compiler accuracy $\varepsilon$", 'from above', r"\lean{diamondDist\_unitaryKraus\_le}"),
     (r"$F_{\mathrm{avg}}$ (benchmark)", r"\emph{from below only}", r"Thm.~\ref{thm:rblower}"),
@@ -20,7 +20,7 @@ _EXACT_ROWS = (
     ('Unitary error basis', '$1-p_0$', r"\lean{diamondDist\_errorBasisKraus\_eq}"),
     ('Cyclic-shift leakage', 'leakage prob.', r"\lean{diamondDist\_shiftLeakage\_eq}"),
     ('Readout bit-flip $q$', '$q$', r"\lean{diamondDist\_spamBitFlip\_eq}"),
-    (r"Amp.\ damping $\gamma$", r"$[\gamma/2,\,\gamma{+}1{-}\sqrt{1{-}\gamma}]$", r"\lean{diamondDist\_ampDamp\_ge}, \lean{\ldots\_le}"),
+    (r"Amp.\ damping $\gamma$", r"$\gamma$", r"\lean{diamondDist\_ampDamp\_eq}"),
     (r"Gen.\ amp.\ damping", r"$\ge (1-N)\gamma$", r"\lean{diamondDist\_genAmpDamp\_bracket}"),
 )
 
