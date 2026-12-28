@@ -241,13 +241,13 @@
 
 ### `H_ScalarChannelIsTetradBifurcationOutput`
 
-**Statement.** For a ScalarChannel s arising from the TetradGapEquation supercritical branch and a UV cutoff Λ_UV, the condensate VEV satisfies √(μ²/λ) ≤ Λ_UV (no super-UV condensates).
+**Statement.** For a ScalarChannel s and a UV cutoff Λ_UV, √(μ²/λ) ≤ Λ_UV. The predicate does not say that μ² and λ come from the tetrad gap equation.
 
 - status `active` · eliminability `hard` · module `ScalarRungInterpretation`
-- **Discharge path.** Requires resolution of Open Question O.2: a quantitative bridge mapping the Wetterich scalar-channel parameters (μ², λ) to the GL-expansion coefficients of the tetrad gap-equation bifurcation. Once O.2 is closed (via deep-research derivation of the supercritical-branch coefficient identities), the kinematic bound √(μ²/λ) ≤ Λ_UV becomes a theorem of TetradGapEquation rather than an external hypothesis.
-- **Source.** Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Disclosed in paper20 (papers/paper20_scalar_rung/paper_draft.tex L181, L368). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.
-- **Risk.** Low — the kinematic constraint √(μ²/λ) ≤ Λ_UV is a generic effective-field-theory consistency requirement (no super-UV condensates) and is expected to hold for any ScalarChannel that genuinely emerges from the tetrad gap-equation supercritical branch. The hypothesis is genuinely non-trivial (can fail for super-UV scalar channels) but is structurally aligned with EFT validity. The contrapositive `bridge_excludes_super_uv_vev` provides explicit falsifiability.
-- **Circularity.** None. The hypothesis cleanly separates the qualitative bifurcation-output identification (currently external) from the algebraic Mexican-hat consequences (proved in Lean). No circular dependency on any downstream theorem.
+- **Discharge path.** Derive μ² and λ from the gap equation. For a positive solution Δ of the gap equation, Δ < Λ holds exactly when G < G_c/(1 − log 2) (TetradGapEquation.positive_fixed_cutoff_trichotomy), so a derived scalar channel needs that bound on the coupling as a hypothesis.
+- **Source.** An assumption of ScalarRungInterpretation. Disclosed in paper20 (papers/paper20_scalar_rung/paper_draft.tex) and I1.
+- **Risk.** Moderate. The bound does not follow from a supercritical coupling: above G_c/(1 − log 2) the solution of the gap equation exceeds the cutoff. The dependent theorem returns the hypothesis together with positivity, and bridge_excludes_super_uv_vev is its contrapositive.
+- **Circularity.** mexican_hat_vev_under_supercritical_bridge restates the hypothesis in its conclusion.
 - **Consumers.** `SKEFTHawking.ScalarRungInterpretation.mexican_hat_vev_under_supercritical_bridge`, `SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev`
 
 ### `H_SubstrateNearSMGFixedPoint`
