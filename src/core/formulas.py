@@ -7699,7 +7699,7 @@ def m_beta_beta_effective(pmns_matrix, m_nu_diag):
     Compared against KamLAND-Zen 800 bound (28-122 meV at 90% CL,
     arXiv:2406.11438) and LEGEND-1000 reach (9-21 meV, arXiv:2107.11462).
 
-    Lean: (no current grounding theorem — FormulaRefSweep DROP 2026-06-13) (structural definition)
+    Lean: NeutrinoMixing.effectiveMass_eq
     Aristotle: pending
     Source: Standard 0νββ amplitude (Bilenky-Pontecorvo 1987 onward;
         Mohapatra-Smirnov review, Eq. 9.3). Phase 5z Wave 2 deep research
@@ -7736,7 +7736,7 @@ def m_beta_beta_range(sin2_theta_12, sin2_theta_13, m_nu_diag):
     and both ends are reached. The moduli are |U_e1|² = c₁₂² c₁₃²,
     |U_e2|² = s₁₂² c₁₃² and |U_e3|² = s₁₃².
 
-    Not formalized. It is the triangle inequality for three complex numbers.
+    Lean: NeutrinoMixing.exists_effectiveMass_iff
     Aristotle: pending
     Source: LEGEND-1000 design report, arXiv:2107.11462, Eq. (5) for m_ββ.
 
@@ -7766,17 +7766,17 @@ def m_beta_beta_range(sin2_theta_12, sin2_theta_13, m_nu_diag):
 def majorana_decoupling_suppression(energy_gev, lambda_adw_gev, k):
     """Appelquist-Carazzone decoupling suppression factor (E/Λ_ADW)^k.
 
-    For Embedding I (fundamental ν_R) vs Embedding III (substrate-bound ν_R)
-    IR-amplitude difference at energy E with substrate scale Λ_ADW:
+    The expected difference between the amplitudes of a composite and a
+    fundamental right-handed neutrino at energy E is
 
-        |amp_III(E) - amp_I(E)| ≤ C · (E / Λ_ADW)^k
+        |A_composite(E) - A_fundamental(E)| ≤ C · (E / Λ_ADW)^k
 
-    where k = 1 for the dim-5 Weinberg-operator channel (substrate violates
-    U(1)_L) and k = 2 for the generic dim-6 four-fermion / kinetic form-factor
-    channel (substrate preserves U(1)_L). At E = M_W ≈ 80 GeV and
+    with k = 1 if lepton number is broken (an operator of dimension five) and
+    k = 2 if it is conserved (dimension six). For a bound state of the
+    substrate this is an assumption. At E = M_W ≈ 80 GeV and
     Λ_ADW ≈ 10^14 GeV: dim-5 ≈ 8e-13, dim-6 ≈ 6e-25.
 
-    Lean: MajoranaRungDecoupling.H_DecouplingBoundDim6 / _Dim5_LNV
+    Lean: MajoranaRungDecoupling.H_DecouplingBoundDim5_LNV_of_dim6
     Aristotle: pending
     Source: Appelquist & Carazzone, PRD 11 (1975) 2856; Ball & Thorne,
         hep-th/9404156; Phase 5z Wave 2a deep research (delivered 2026-04-25).

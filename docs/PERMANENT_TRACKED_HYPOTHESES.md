@@ -4,7 +4,7 @@
 
 **Purpose.** Catalogue the project's load-bearing tracked-hypothesis Props — Lean predicates consumed by substantive theorems but NOT independently derived. Each is a *constructive* alternative to a global `axiom`: the claim is packaged as a `def … : Prop` and taken as an explicit hypothesis, making the project's assumption surface visible at the type-signature level (Pipeline Invariant #15/#16).
 
-**Count.** 48 tracked hypotheses 4 headline, 15 external_boundary, 22 discharge_future, 7 local.
+**Count.** 50 tracked hypotheses 4 headline, 15 external_boundary, 22 discharge_future, 9 local.
 
 ---
 
@@ -46,7 +46,7 @@
 
 - status `active` · eliminability `hard` · module `NeutrinoMixing`
 - **Posture.** Headline-gating: the PMNS prediction is conditional on exact substrate μ-τ symmetry, which the empirical best fit does not exactly satisfy.
-- **Discharge path.** WAVE2-OPEN-2: derive exact μ-τ symmetry from the substrate (vs assume); gates the PMNS prediction (paper40).
+- **Discharge path.** Derive a symmetry between the second and third flavour from the substrate.
 - **Source.** NuFit-6.0; substrate μ-τ symmetry.
 - **Risk.** Strict predicate, falsifiable against NuFit; headline-gating for the neutrino-mixing prediction.
 
@@ -477,14 +477,23 @@
 - **Source.** Phase 5s Wave 9 Option A (2026-04-20); hexagon identity for Z(Vec_{ℤ/2}).
 - **Risk.** Local algebraic hexagon identity. RESOLVED (ADR-004 W7 review, 2026-06-13): gates ONLY the deferred categorical functor `CenterFunctorZ2Equiv.canonicalCenterToRep` (proven Faithful; full Equivalence explicitly DEFERRED, zero downstream consumers). paper7 cites `CenterEquivalenceZ2.full_correspondence` — the unconditional finite object/fusion/braiding correspondence of the 4 simples — NOT this functor; so the W1 "Z/2 fully verified" framing is sound and no paper claim rides on H_CFZ2.
 
-### `H_DecouplingBoundDim6`
+### `H_DecouplingBoundDim5_LNV`
 
-**Statement.** The amplitude-difference amp_diff(E) between Embedding III (substrate-bound ν_R) and Embedding I (fundamental ν_R) is bounded above by the natural Wilson coefficient × (E/Λ_ADW)² at every energy.
+**Statement.** Lepton number is violated, and the amplitudes of a composite and a fundamental right-handed neutrino differ by at most N_f/(16π²)·(E/Λ) for 0.2 GeV < E < Λ/10 and Λ < 10¹⁹ GeV. With lepton number violated, H_DecouplingBoundDim6 implies it (H_DecouplingBoundDim5_LNV_of_dim6).
 
 - status `active` · eliminability `hard` · module `MajoranaRungDecoupling`
-- **Posture.** Dim-6 decoupling bound between the two ν_R embeddings.
-- **Source.** WAVE2-OPEN-5b (k=2, generic dim-6) EFT decoupling.
-- **Risk.** Tracked EFT-decoupling bound.
+- **Posture.** Decoupling of a composite right-handed neutrino at order E/Λ.
+- **Source.** Expectation of effective field theory for the operator of dimension five.
+- **Risk.** Not derived for a bound state of the substrate. The coefficient is an estimate.
+
+### `H_DecouplingBoundDim6`
+
+**Statement.** The amplitudes of a composite and a fundamental right-handed neutrino differ by at most N_f/(16π²)·(E/Λ)² for 0.2 GeV < E < Λ/10 and Λ < 10¹⁹ GeV.
+
+- status `active` · eliminability `hard` · module `MajoranaRungDecoupling`
+- **Posture.** Decoupling of a composite right-handed neutrino at order (E/Λ)².
+- **Source.** Expectation of effective field theory for operators of dimension six, if lepton number is conserved.
+- **Risk.** Not derived for a bound state of the substrate. The coefficient is an estimate.
 
 ### `H_HSCovariantBosonisation`
 
@@ -503,6 +512,16 @@
 - **Posture.** Cancellation of the Standard Model index by a mixed-charge hidden sector, for a given indexing.
 - **Source.** Index formula: Hsieh, arXiv:1808.02881; Wan and Wang, arXiv:2512.25038, Sec. I B.
 - **Risk.** A theorem that takes this equation for a free φ as a hypothesis does not show that the sector cancels the index.
+
+### `H_PMNSAnglesFromSubstrate_eps`
+
+**Statement.** The magnitudes in the rows of the PMNS matrix for μ and τ differ by at most ε. It holds for every matrix if ε ≥ 1. In the standard parametrization it gives |sin θ₂₃ − cos θ₂₃| cos θ₁₃ ≤ ε (abs_sin_sub_cos_le_of_eps).
+
+- status `active` · eliminability `hard` · module `NeutrinoMixing`
+- **Posture.** Approximately equal rows of the mixing matrix, with a stated tolerance.
+- **Discharge path.** Derive an approximate symmetry between the second and third flavour, with a value of ε, from the substrate.
+- **Source.** NuFit-6.0 for the comparison: ε = 0.14 is enough for the best fit with normal ordering (θ₂₃ = 43.3°, δ = 212°).
+- **Risk.** Without a value of ε the hypothesis predicts nothing.
 
 ### `IsCurveTheoreticPenroseHypothesis`
 

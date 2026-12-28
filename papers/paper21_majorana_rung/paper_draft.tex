@@ -286,33 +286,26 @@ structure PMNSMatrix where
 \end{verbatim}
 together with element accessors, the unitarity identities
 $\PMNSMatrix^\dagger \PMNSMatrix = \PMNSMatrix \PMNSMatrix^\dagger
-= \mathbb{1}$, and the identity-matrix non-emptiness witness. The
-Dirac-vs-Majorana physical interpretation is exposed as
-\emph{parametric Prop predicates} over candidate Majorana-phase data
-$\alpha : \mathrm{Fin}\, 2 \to \mathbb{R}$:
-\texttt{IsDiracPMNS V $\alpha$} requires every $\alpha\, k = 0$
-(rephased away in the Dirac realization), while
-\texttt{IsMajoranaPMNS V $\alpha$} requires $\exists\, k,\ \alpha\, k \neq 0$
-(at least one phase is physically non-trivial in the Majorana
-realization). The PMNS matrix structure is identical in both cases;
-the realization is a property of the Majorana-phase data. We ship
-disjointness (\texttt{not\_isDiracPMNS\_and\_isMajoranaPMNS}) and the
-zero-phase witness for the Dirac realization
-(\texttt{isDiracPMNS\_of\_zero\_phases}), eliminating the structural
-tautology of an unparameterized \texttt{:= True} encoding.
+= \mathbb{1}$, and the identity-matrix non-emptiness witness. The matrix is the
+same object for Dirac and Majorana neutrinos. The difference is in the phases of its
+columns. Multiplying column $i$ by $e^{i\beta_i}$ leaves $U m^2 U^\dagger$, which governs
+oscillations, unchanged (\texttt{massSq\_rephase}). The Majorana mass matrix
+$U m U^T$ changes unless $e^{2i\beta_i} = 1$ or $m_i = 0$ for every $i$
+(\texttt{majoranaMass\_rephase\_iff}). The column phases are therefore unphysical for
+Dirac neutrinos and physical for Majorana neutrinos, also when they vanish.
 
-The full PMNS standard parameterization
-$U_{\rm PMNS} = R_{23}(\theta_{23}) U_\delta R_{13}(\theta_{13})
-U_\delta^{-1} R_{12}(\theta_{12}) \cdot
-\mathrm{diag}(e^{i\alpha_1/2}, e^{i\alpha_2/2}, 1)$
-is provided as a Python implementation
-(\texttt{src/core/formulas.py:pmns\_unitary\_matrix}) and validated
-against $|U_{e3}|^2 = \sin^2\theta_{13}$ and unitarity to machine
-precision. The Lean construction of \texttt{standParam} with
-unitarity proof is a follow-up wave (Wave 2b or later).
+They affect neutrinoless double beta decay. As they vary, the effective mass
+$m_{\beta\beta} = |\sum_i U_{ei}^2 m_i|$ takes exactly the values that a quadrilateral with three
+sides $|U_{ei}|^2 m_i$ allows for the fourth
+(\texttt{exists\_effectiveMass\_iff}).
 
-The Wave 2a refactor splits the substrate-symmetry hypothesis into an
-exact-limit form and a tolerance-parameterized form:
+The standard parametrization by three angles and the phase $\delta$, with its unitarity,
+is taken from Physlib. In this parametrization, with $\theta_{23}$ between $0$ and $\pi/2$
+and $\cos\theta_{13} > 0$, the rows for $\mu$ and $\tau$ have equal magnitudes exactly when
+$\theta_{23} = \pi/4$ and $\sin\theta_{12}\cos\theta_{12}\sin\theta_{13}\cos\delta = 0$
+(\texttt{equalRows\_standard\_iff}).
+
+The hypothesis of a substrate symmetry has an exact form and a form with a tolerance:
 \begin{verbatim}
 def H_PMNSAnglesFromExactSubstrate
     (V : PMNSMatrix) : Prop :=
@@ -322,15 +315,12 @@ def H_PMNSAnglesFromSubstrate_eps
     (V : PMNSMatrix) (ε : ℝ) : Prop :=
   ∀ i, |‖get V 1 i‖ - ‖get V 2 i‖| ≤ ε
 \end{verbatim}
-These encode the WAVE2-OPEN-2 conjecture: the PMNS $\mu$-$\tau$ row is
-substrate-symmetric, motivating $\theta_{23} \approx \pi/4$ from a
-putative substrate $\mu$-$\tau$ exchange symmetry. The empirical
-NuFit-6.0 best fit $\theta_{23} \approx 49.1^\circ$ is close to but
-not exactly $\pi/4$, so the hypotheses are non-trivial; the lemmas
-\texttt{identity\_does\_not\_satisfy\_exact\_substrate\_hypothesis} and
-\texttt{identity\_does\_not\_satisfy\_eps\_substrate\_hypothesis} confirm
-non-vacuity by exhibiting explicit failures on the identity PMNS (the
-latter for any $\varepsilon < 1$).
+They would follow from a symmetry of the substrate between the second and the third
+flavor. The best fit of NuFit-6.0 for normal ordering, $\theta_{23} = 43.3^\circ$ and
+$\delta = 212^\circ$, does not have equal rows. The largest difference of the
+magnitudes is 0.13. The identity matrix fails the exact form, and the form
+with a tolerance for every $\varepsilon < 1$. For $\varepsilon \ge 1$ every mixing matrix
+satisfies it.
 No primary source closes the derivation~\cite{Volovik2024Spinor}.
 
 %% ================================================================
@@ -395,19 +385,12 @@ ADW; we honestly flag this as the residual gap.
 
 The Wave 2b Lean module \texttt{MajoranaRungDecoupling.lean} ships:
 \begin{itemize}
-\item A \texttt{DecouplingRegime} structure encoding $0 < E$, $0 < \LambdaADW$,
-  $10 E < \LambdaADW$ (robust hierarchy), plus three substantive
-  numerical-inequality predicates excluding cosmological-scale failure modes:
-  \texttt{not\_vestigial} ($\Lambda_{\rm QCD} \simeq 0.2~\mathrm{GeV} < E$,
-  excluding the vestigial-gravity regime~\cite{Volovik2024Spinor}),
-  \texttt{not\_cosmological} ($H_0 \simeq 1.4 \cdot 10^{-42}~\mathrm{GeV} < E$,
-  excluding the Klinkhamer-Volovik q-theory regime), and
-  \texttt{weakly\_coupled\_matter} ($\LambdaADW < M_{\rm Pl} \simeq 10^{19}~\mathrm{GeV}$,
-  sub-Planckian substrate scale, excluding the Wetterich/Reuter-Saueressig
-  FRG strong-coupling regime). At $E = M_W$ and
-  $\LambdaADW = 10^{14}$~GeV, all three failure-mode predicates are
-  numerically satisfied (discharged via \texttt{norm\_num} in
-  \texttt{decouplingRegime\_at\_electroweak\_scale}).
+\item A \texttt{DecouplingRegime} structure that fixes the range of energies for the
+  bounds: $0 < E$, $0 < \LambdaADW$ and $10 E < \LambdaADW$. Three further conditions,
+  $0.2~\mathrm{GeV} < E$, $1.4 \cdot 10^{-42}~\mathrm{GeV} < E$ and
+  $\LambdaADW < 10^{19}~\mathrm{GeV}$, restrict it further. They are choices and are not
+  derived limits of decoupling. The point $E = 80$~GeV and $\LambdaADW = 10^{14}$~GeV is
+  in the range (\texttt{decouplingRegime\_at\_electroweak\_scale}).
 \item A \texttt{SubstrateData} structure parameterizing the substrate by
   $(\LambdaADW, \Lambda_{\rm UV}, N_f)$.
 \item Two tracked-hypothesis Props:
@@ -480,21 +463,10 @@ Sec.~\ref{sec:open-1}; (iii)~the
 $M_R$-too-large witness, mirroring Wave 1's $v$-too-large anchor for
 the Higgs prediction.
 
-The PMNS module ships eleven theorems: two unitarity identities
-($\PMNSMatrix^\dagger \PMNSMatrix = \mathbb{1}$ both ways), the
-identity-PMNS diagonal/off-diagonal structural pair, the parametric
-Dirac-vs-Majorana triple
-(\texttt{IsMajoranaPMNS\_of\_majoranaRungData} bridge to the
-\texttt{MajoranaRung} module given non-trivial Majorana-phase data,
-\texttt{not\_isDiracPMNS\_and\_isMajoranaPMNS} disjointness, and
-\texttt{isDiracPMNS\_of\_zero\_phases} for the rephased-away
-realization), the exact-vs-tolerance equivalence at $\varepsilon = 0$
-and the exact-implies-eps refinement, and the two non-vacuity witnesses
-(\texttt{identity\_does\_not\_satisfy\_exact\_substrate\_hypothesis} and
-\texttt{identity\_does\_not\_satisfy\_eps\_substrate\_hypothesis})
-for WAVE2-OPEN-2. The full standard PMNS parameterization with
-unitarity proof is intentionally deferred per the roadmap "structure
-note" scope; the structural type and bridge are the Wave-2 deliverable.
+The PMNS module proves the unitarity identities, the three results of
+Sec.~\ref{sec:pmns} on column phases, the effective mass and equal rows, the
+equivalence of the exact hypothesis with $\varepsilon = 0$, and the failure of both forms for
+the identity matrix.
 
 \subsection*{Cross-validation layer}
 
@@ -537,9 +509,8 @@ report; none of these is closed in primary literature.
 
 The Wave-2 scope deliberately excludes: (i)~the full PMNS phenomenology
 program (CKM-like fitting, leptogenesis dynamics, mass-hierarchy
-fitting); (ii)~the Embedding-II composite-operator construction with
-explicit hidden TQFT formalization; (iii)~the
-\texttt{NeutrinoMixing.standParam} construction with unitarity proof.
+fitting); and (ii)~the Embedding-II composite-operator construction with
+explicit hidden TQFT formalization.
 
 %% ================================================================
 \section{Conclusion}

@@ -2710,7 +2710,7 @@ CITATION_REGISTRY = {
         'notes': 'Volovik 2024 fermionic-quartet/vestigial-gravity construction. '
                  'Establishes that ⟨ÊÊ⟩ and ⟨Ê⟩ vanish independently '
                  '(vestigial regime with phase diagram). Cited as motivation '
-                 'for WAVE2-OPEN-1 substrate-bridge tracked-hypothesis. '
+                 'for the pairing hypothesis of the Majorana masses. '
                  'Verified via NASA ADS + CrossRef 2026-04-25 (corrected DOI: '
                  'prior 10.1134/S0021364024600293 was a 404; correct DOI is '
                  '10.1134/S002136402460006X).',
@@ -2808,7 +2808,7 @@ CITATION_REGISTRY = {
                     'lean/SKEFTHawking/MajoranaRungDecoupling.lean'],
         'provides': [],
         'notes': 'Original Appelquist-Carazzone decoupling theorem. Source '
-                 'for Wave 2b WAVE2-OPEN-5 quantitative bound encoding via '
+                 'for the form of the bounds stated as hypotheses in '
                  'DecouplingRegime + H_DecouplingBoundDim6. Verified via '
                  'CrossRef DOI lookup 2026-04-25 (page range 2856-2861).',
     },

@@ -6,106 +6,30 @@ import SKEFTHawking.LeptonNumberPairing
 import Mathlib
 
 /-!
-# Phase 5z Wave 2: Majorana-Rung Interpretation of the Sterile-Neutrino Seesaw
+# Heavy Majorana masses and the seesaw
 
-## Overview
+Three right-handed neutrinos `ν_R`, one for each generation, have heavy Majorana masses `M_R`. The
+light masses are `m_ν = y² v² / M_R`.
 
-Formalizes the identification of a fundamental sterile-neutrino field
-`SterileNeutrino` with a ℤ₂-graded Majorana rung on the SK-EFT Landau hierarchy.
-Light-neutrino masses arise via the Type-I seesaw `m_ν = y² v² / M_R`, with
-heavy mass `M_R`. The mass is an input. If it comes from pairing, the condensate
-breaks ℤ₄ to fermion parity (Embedding III of `Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-
-Neutrino Embedding for the Majorana Rung.md`, verdict 2026-04-25).
+1. **Input.** `MajoranaRungData` is a set of three positive masses. The file does not compute them.
+2. **Pairing.** `H_MR_FromPairingGap` says that the masses solve a gap equation. Each mass
+   determines its coupling (`MR_pairing_iff`), and every set of masses has couplings that produce it
+   (`exists_pairing_couplings`). So the hypothesis predicts no mass until the couplings are known.
+   The conditions from lepton number are in `LeptonNumberPairing`.
+3. **Seesaw.** The light mass is positive for nonzero `y` and `v`, vanishes if one of them vanishes,
+   and falls as `M_R` grows.
+4. **Anomaly.** The Standard Model without `ν_R` has 45 Weyl fermions, and `45 + 3 = 48` is
+   divisible by 16. Three right-handed neutrinos of unit charge cancel the `ℤ₁₆` anomaly.
+5. **Comparison with data.** `IsObservedSeesawMatch` compares a light mass with a measured one.
 
-The three core identifications:
-
-1. **Sterile neutrinos as ℤ₁₆-charge-1 Weyl fermions.** Three fundamental ν_R,
-   one per generation, each carrying ℤ₁₆ charge `1` (locked by the proved
-   Garcia-Etxebarria/Wan-Wang anomaly tower). The 3 ν_R contributions saturate
-   the SM-without-ν_R hidden-sector deficit `45 ≡ -3 mod 16` to reach
-   `48 ≡ 0 mod 16` — anomaly-free with right-handed neutrinos.
-
-2. **Type-I seesaw m_ν = y² v² / M_R.** Algebraic positivity, monotonicity,
-   and zero-iff-Yukawa-vanishes follow directly from the seesaw relation as
-   stated. The substrate does not supply `M_R` here. `H_MR_FromPairingGap`
-   states the gap equation that pairing would impose, with the couplings as
-   inputs.
-
-3. **Falsifiability anchor.** The decidable predicate `IsObservedSeesawMatch`
-   compares `seesawNeutrinoMass` to NuFit-6.0 m_ν data within an operational
-   tolerance. Predictions far outside the band rule out the Wave-2 framing as
-   a quantitative seesaw under given Yukawa data — itself a structural,
-   publishable result.
-
-## Open hypotheses (Wave 2a accuracy round, 2026-04-27)
-
-The deep research surfaces five distinct open derivations. Of these, **three
-are load-bearing for Embedding III** (the embedding chosen by Wave 2);
-**two are Embedding-II-only** and are therefore *out of scope* under the
-chosen path rather than "open" — relabeled accordingly during Wave 2a:
-
-### Load-bearing under Embedding III (Wave 2 chosen path)
-
-- **WAVE2-OPEN-1**: the couplings of the pairing channel. Given these, the
-  masses follow from `H_MR_FromPairingGap`. No primary source computes them
-  for this substrate. The lepton-number conditions are in
-  `LeptonNumberPairing`.
-- **WAVE2-OPEN-2**: PMNS angles from substrate overlaps (especially
-  `θ₂₃ ≈ π/4` from a putative substrate μ-τ symmetry). Encoded in
-  `NeutrinoMixing.H_PMNSAnglesFromSubstrate_eps` as a tolerance-
-  parameterized hypothesis (Wave 2a refinement; the original strict-
-  symmetry encoding was empirically falsified by NuFit-6.0
-  `θ₂₃ = 49.1°`).
-- **WAVE2-OPEN-5**: ν_R-as-substrate-bound-state map — IR-equivalence
-  between Embeddings I and III. Closeable via decoupling-theorem bounds
-  (Appelquist-Carazzone Phys. Rev. D 11, 2856 (1975)); Wave 2a deep
-  research dropped at
-  `Lit-Search/Tasks/Phase5z_W2a_decoupling_embedding_I_vs_III.md` to
-  pin down operator dimensions and substrate-specific coefficient.
-
-### OUT OF SCOPE under Embedding III (Embedding-II-only)
-
-These two derivations are claims *about Embedding II*, which Wave 2 did
-NOT adopt. Embedding II is the alternative branch in which `ν_R` does
-NOT exist as a fundamental field and the SM-without-`ν_R` `+3 mod 16`
-deficit is saturated by a hidden TQFT/CFT plus composite Majorana operator
-`⟨ν_L^T C ν_L⟩`. Both relabels reflect the Wave-2 scope choice — they are
-not "open" under our chosen path, just not relevant.
-
-- **OUT-OF-SCOPE-1** (was WAVE2-OPEN-3): Majorana phases predicted from
-  composite-operator structure. Embedding-II-only — under Embedding III,
-  Majorana phases are free parameters of the PMNS matrix exactly as in
-  Embedding I. The Embedding-II claim that composite-operator structure
-  determines them is unrealized in primary literature; Wave 2 does not
-  pursue it.
-- **OUT-OF-SCOPE-2** (was WAVE2-OPEN-4): `m_ββ` tied algebraically to a
-  single condensate scale, distinguishing Embedding II from I.
-  Embedding-II-only — under Embedding I (or III, IR-equivalent to I),
-  `m_ββ = |Σ U_{ei}² m_i|` is a sum of three PMNS-weighted contributions
-  with no embedding-distinguishing single-scale structure (the three
-  `m_i` are independent inputs, set by the seesaw band of Embedding III).
-  The Embedding-II reduction to a single scale is unrealized; Wave 2 does
-  not pursue it.
+The mixing matrix is in `NeutrinoMixing`. The hypotheses for a composite `ν_R` are in
+`MajoranaRungDecoupling`.
 
 ## References
 
-- `docs/roadmaps/Phase5z_Roadmap.md` — Wave 2 scope + Z₁₆-bridge gate
-- `Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-Neutrino Embedding for the
-  Majorana Rung.md` — O.3 deep-research verdict
-- `src/core/formulas.py` Phase 5z Wave 2 section
-  (`seesaw_neutrino_mass`, `seesaw_m_r_from_observed`,
-   `m_nu_heaviest_from_atmospheric_splitting`,
-   `majorana_rung_z16_compatibility_index`)
-- `src/core/constants.py` `MAJORANA_PARAMS` dict
-
-## Scope lock
-
-IN SCOPE: structural Embedding III seesaw mass, ℤ₁₆-singlet-branch bridge,
-pairing hypothesis for `M_R`, Type-I-seesaw falsifiability anchor.
-
-OUT OF SCOPE (deferred to NeutrinoMixing.lean or Phase 6 follow-up): full
-PMNS phenomenology, Majorana CP phases, leptogenesis dynamics, 0νββ NME
-calculations.
+- Minkowski, Phys. Lett. B 67, 421 (1977).
+- García-Etxebarria, Montero, JHEP 08 (2019) 003, arXiv:1808.00009.
+- Esteban et al. (NuFit-6.0), JHEP 12 (2024) 216, arXiv:2410.05380.
 -/
 
 noncomputable section
@@ -116,82 +40,67 @@ namespace SKEFTHawking.MajoranaRung
 
 /-! ## 1. Sterile-neutrino structure -/
 
-/-- Sterile neutrino field, fundamental in Embedding III. Each instance is
-labelled by its generation index `Fin 3`. The UV interpretation is a
-ν_R-as-ADW-substrate-bound-state per the deep research; that interpretation
-acts only on amplitudes and does not change the Lean type signature. -/
+/-- A right-handed neutrino, labelled by its generation. -/
 structure SterileNeutrino where
   /-- Generation index (1, 2, or 3). -/
   generation : Fin 3
 deriving DecidableEq
 
-/-- ℤ₁₆ charge of a fundamental ν_R, locked to `+1 mod 16` by the
-Garcia-Etxebarria/Wan-Wang anomaly tower. This is the structural input that
-makes Embedding III consistent with the proved
-`Z16AnomalyComputation.three_nu_R_cancel_three_gen` and the no-ν_R
-hidden-sector deficit. -/
+/-- The `ℤ₁₆` charge of a right-handed neutrino. Each Weyl fermion with an odd `ℤ₄` charge counts
+one unit, in the convention that gives 45 for the other fermions of the Standard Model. -/
 def z16Charge (_ : SterileNeutrino) : ZMod 16 := 1
 
 @[simp] theorem z16Charge_eq_one (ν : SterileNeutrino) :
     z16Charge ν = 1 := rfl
 
-/-! ## 2. Heavy Majorana mass — the ℤ₂-graded rung input -/
+/-! ## 2. Heavy Majorana masses -/
 
-/-- Microscopic data for the Majorana rung on a single generation. The heavy
-Majorana mass `M_R i` is a per-generation positive real. Its value is an input;
-`H_MR_FromPairingGap` states what pairing would require of it.
-
-The bilinear `½ M_R ν_R^T C ν_R` carries ℤ₄ charge 2, so a nonzero mass breaks ℤ₄
-to fermion parity.
-
-Parameters:
-- `M_R : Fin 3 → ℝ` — heavy Majorana mass per generation.
-- `M_R_pos : ∀ i, 0 < M_R i` — positivity (ℤ₂-graded rung is non-vacuous).
--/
+/-- A positive heavy Majorana mass for each generation. The values are inputs;
+`H_MR_FromPairingGap` states what pairing would require of them. The bilinear `½ M_R ν_R^T C ν_R`
+has `ℤ₄` charge 2, so a nonzero mass breaks `ℤ₄` to fermion parity. -/
 structure MajoranaRungData where
   M_R : Fin 3 → ℝ
   M_R_pos : ∀ i, 0 < M_R i
 
-/-- A `MajoranaRungData` is *non-vacuous* on every generation iff every
-`M_R i` is strictly positive. By construction this is the same as the
-`M_R_pos` field; the lemma surfaces it as a Prop-level theorem. -/
+/-- Every heavy mass is positive, by the definition of `MajoranaRungData`. -/
 theorem majoranaBilinear_nontrivial (m : MajoranaRungData) (i : Fin 3) :
     0 < m.M_R i := m.M_R_pos i
 
 /-! ## 3. Lepton number and the pairing hypothesis for `M_R`
 
-The bilinear `½ ν_R^T C ν_R` changes lepton number by two. `LeptonNumberPairing` proves what follows.
-An explicit mass term is forbidden if lepton number is conserved. The pairing interaction is not
-forbidden. Its condensate breaks lepton number spontaneously, and a state that keeps lepton number, or
-only its `ℤ₄` subgroup, has no Majorana mass.
+The bilinear `½ ν_R^T C ν_R` changes lepton number by two. `LeptonNumberPairing` proves what
+follows. An explicit mass term is forbidden if lepton number is conserved. The pairing interaction
+is not forbidden. Its condensate breaks lepton number spontaneously, and a state that keeps lepton
+number, or only its `ℤ₄` subgroup, has no Majorana mass.
 -/
 
-/-- Lepton number is violated in the low-energy theory. `G_LV` is the size of a `ΔL = 2` coefficient there.
-    It can come from an explicit term or from a condensate that breaks the symmetry. -/
+/-- Lepton number is violated in the low-energy theory. `G_LV` is the size of a `ΔL = 2` coefficient
+    there. It can come from an explicit term or from a condensate that breaks the symmetry. -/
 def H_LeptonNumberViolated (G_LV : ℝ) : Prop := G_LV ≠ 0
 
-/-- **The heavy masses solve the pairing gap equation.** `G i` is the coupling of generation `i`, `N` the
-    number of two-component fermions in the loop, and `Λ` the cutoff. The couplings are inputs. They are
-    not computed from the substrate. -/
+/-- **The heavy masses solve the pairing gap equation.** `G i` is the coupling of generation `i`,
+    `N` the number of two-component fermions in the loop, and `Λ` the cutoff. The couplings are
+    inputs. They are not computed from the substrate. -/
 def H_MR_FromPairingGap (m : MajoranaRungData) (Λ N : ℝ) (G : Fin 3 → ℝ) : Prop :=
   ∀ i, TetradGapEquation.gapOperator (G i) N Λ (m.M_R i) = m.M_R i
 
-/-- **What the hypothesis says.** Each mass determines its coupling. A coupling determines at most one mass
-    (`TetradGapEquation.positive_fixed_unique`). -/
+/-- **What the hypothesis says.** Each mass determines its coupling. A coupling determines at most
+    one mass (`TetradGapEquation.positive_fixed_unique`). -/
 theorem MR_pairing_iff {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ) (hN : 0 < N) :
     H_MR_FromPairingGap m Λ N G ↔ ∀ i, G i =
       ADWMechanism.critical_coupling Λ N /
         (1 - ADWEffectivePotential.slope ((m.M_R i / Λ) ^ 2)) :=
   forall_congr' fun i => LeptonNumberPairing.gap_iff_coupling hΛ hN (m.M_R_pos i)
 
-/-- Every coupling is above the critical one. At or below it the gap equation has no positive mass. -/
+/-- Every coupling is above the critical one. At or below it the gap equation has no positive mass.
+-/
 theorem critical_lt_of_pairing {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
     (hN : 0 < N) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
     ADWMechanism.critical_coupling Λ N < G i :=
   LeptonNumberPairing.critical_lt_of_gap hΛ hN (m.M_R_pos i) (h i)
 
-/-- **Without the couplings the hypothesis predicts nothing.** Every set of three masses has couplings that
-    produce it. -/
+/-- **Without the couplings the hypothesis predicts nothing.** Every set of three masses has
+    couplings that produce it. -/
 theorem exists_pairing_couplings (m : MajoranaRungData) {Λ N : ℝ} (hΛ : 0 < Λ) (hN : 0 < N) :
     ∃ G : Fin 3 → ℝ, (∀ i, ADWMechanism.critical_coupling Λ N < G i) ∧
       H_MR_FromPairingGap m Λ N G := by
@@ -204,8 +113,8 @@ theorem M_R_lt_cutoff_iff {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ
     m.M_R i < Λ ↔ G i < ADWMechanism.critical_coupling Λ N / (1 - Real.log 2) :=
   LeptonNumberPairing.lt_cutoff_iff hΛ hN (m.M_R_pos i) (h i)
 
-/-- The exponential `Λ·exp(−1/(2(G/G_c − 1)))` is smaller than the mass, so it does not solve the gap
-    equation. -/
+/-- The exponential `Λ·exp(−1/(2(G/G_c − 1)))` is smaller than the mass, so it does not solve the
+    gap equation. -/
 theorem exponential_lt_M_R {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → ℝ} (hΛ : 0 < Λ)
     (hN : 0 < N) (h : H_MR_FromPairingGap m Λ N G) (i : Fin 3) :
     Λ * Real.exp (-1 / (2 * (G i / ADWMechanism.critical_coupling Λ N - 1))) < m.M_R i :=
@@ -213,10 +122,8 @@ theorem exponential_lt_M_R {m : MajoranaRungData} {Λ N : ℝ} {G : Fin 3 → �
 
 /-! ## 4. Type-I seesaw mass formula -/
 
-/-- Light-neutrino mass via the Type-I seesaw on the Majorana rung:
-`m_ν = y² v² / M_R`. In Embedding III the Yukawa `y` comes from the Wave-1
-overlap-integral construction (overlap of left-handed lepton doublets against
-the emergent Weyl modes on the substrate). -/
+/-- The light mass `m_ν = y² v² / M_R` of the seesaw, for a diagonal Yukawa matrix with entry `y`.
+The Yukawa coupling is an input. -/
 def seesawNeutrinoMass (m : MajoranaRungData) (y v : ℝ) (i : Fin 3) : ℝ :=
   y ^ 2 * v ^ 2 / m.M_R i
 
@@ -243,10 +150,8 @@ theorem seesawNeutrinoMass_pos_of_nonzero
   have h_den : 0 < m.M_R i := m.M_R_pos i
   exact div_pos h_num h_den
 
-/-- Seesaw mass vanishes iff the Yukawa or VEV vanishes. The forward
-direction is the structural content: a non-zero light-neutrino mass requires
-at least one of `y, v` non-zero (no spontaneous mass generation from the
-Majorana mass alone). -/
+/-- The light mass vanishes exactly when `y` or `v` vanishes. A light mass needs both to be nonzero.
+-/
 theorem seesawNeutrinoMass_zero_iff
     (m : MajoranaRungData) (y v : ℝ) (i : Fin 3) :
     seesawNeutrinoMass m y v i = 0 ↔ y = 0 ∨ v = 0 := by
@@ -271,10 +176,7 @@ theorem seesawNeutrinoMass_zero_iff
     · left
       rw [hv]; ring
 
-/-- Type-I seesaw monotonicity: increasing `M_R` decreases `m_ν` (with all
-other parameters fixed and positive Yukawa+VEV). This is the qualitative
-signature of seesaw — heavy Majorana mass suppresses the light-neutrino
-scale. -/
+/-- A larger `M_R` gives a smaller light mass, for fixed nonzero `y` and `v`. -/
 theorem seesawNeutrinoMass_strictMono_inv_M_R
     (m₁ m₂ : MajoranaRungData) {y v : ℝ} {i : Fin 3}
     (hy : y ≠ 0) (hv : v ≠ 0)
@@ -284,68 +186,38 @@ theorem seesawNeutrinoMass_strictMono_inv_M_R
   have h_num : 0 < y ^ 2 * v ^ 2 := by positivity
   exact div_lt_div_of_pos_left h_num (m₁.M_R_pos i) h_M_R
 
-/-! ## 5. ℤ₁₆ singlet-branch bridge -/
+/-! ## 5. The `ℤ₁₆` anomaly -/
 
-/-- **Z₁₆ unit charge sum** of three fundamental ν_R (one per generation).
-Each ν_R contributes `1` mod 16; summing over `Fin 3` gives `3 mod 16`. This
-is the per-generation contribution that the proved
-`hidden_sector_anomaly_value` requires for hidden-sector saturation. -/
+/-- Three right-handed neutrinos of unit charge have total charge 3. -/
 theorem three_nu_R_z16_sum :
     (∑ _ : Fin 3, (1 : ZMod 16)) = 3 := by
   decide
 
-/-- **Z₁₆ bridge to existing infrastructure (load-bearing).** The Majorana
-rung populated with three fundamental ν_R Weyl (per
-`SterileNeutrino.z16Charge = 1`) saturates the SM-without-ν_R hidden-sector
-deficit. Direct consequence of `Z16AnomalyComputation.three_nu_R_cancel_three_gen`
-(`(48 : ZMod 16) = 0`) and `HiddenSectorClassification.three_singlets_satisfy_
-hidden_sector` (`((3 : ℕ) : ZMod 16) = 3`).
-
-This is the proved-theorem-level realization of Embedding III's claim:
-a fundamental ν_R per generation makes the SM ℤ₁₆-anomaly-free, with no
-need for additional hidden-sector TQFT/CFT content. -/
+/-- The 45 Weyl fermions of the Standard Model and three right-handed neutrinos have total charge
+zero in `ℤ/16`. -/
 theorem majorana_rung_saturates_hidden_sector :
     ((45 + 3 : ℕ) : ZMod 16) = 0 := by
   -- 45 + 3 = 48 ≡ 0 mod 16
   decide
 
-/-- **Z₁₆-bridge consequence**: the 3-generation SM-without-ν_R anomaly
-deficit is exactly cancelled by populating the Majorana rung with three
-fundamental ν_R Weyl fermions, *not* by adding an SM-singlet hidden TQFT.
-This is the formal statement that Embedding III adds zero IR cost relative
-to the with-ν_R branch.
-
-Uses `HiddenSectorClassification.hidden_sector_anomaly_value`: the
-hidden-sector requirement `(45 + N : ZMod 16) = 0 ↔ (N : ZMod 16) = 3` is
-saturated by `N = 3`, and the 3 ν_R Weyl fermions of the Majorana rung
-are exactly that compensating content (per
-`HiddenSectorClassification.three_singlets_satisfy_hidden_sector`). -/
+/-- Three units of charge are what `HiddenSectorClassification.hidden_sector_anomaly_value` requires
+of a hidden sector, and with them the total vanishes. Three right-handed neutrinos have this charge.
+Other sectors with charge 3 also cancel the anomaly. -/
 theorem majorana_rung_compatible_with_hidden_singlet :
     ((3 : ℕ) : ZMod 16) = 3 ∧ ((45 + 3 : ℕ) : ZMod 16) = 0 :=
   ⟨SKEFTHawking.three_singlets_satisfy_hidden_sector,
    majorana_rung_saturates_hidden_sector⟩
 
-/-! ## 6. Falsifiability anchor — observed-mass match -/
+/-! ## 6. Comparison with a measured mass -/
 
-/-- Decidable falsifiability predicate: under given Yukawa `y`, EW VEV `v`,
-and observed light-neutrino mass `m_nu_obs`, the seesaw prediction matches
-the observation within fractional tolerance `tol`.
-
-`IsObservedSeesawMatch m y v i m_nu_obs tol` iff
-`|m_ν_seesaw − m_ν_obs| < tol · m_ν_obs`.
-
-This is the Wave-2 quantitative-vs-structural anchor: if no natural
-`(y, M_R)` band reproduces NuFit-6.0 m_ν for any generation, the Wave-2
-seesaw framing is structural-only at current scope. -/
+/-- The seesaw mass agrees with the measured mass `m_nu_obs` within the fraction `tol`. -/
 def IsObservedSeesawMatch
     (m : MajoranaRungData) (y v : ℝ) (i : Fin 3)
     (m_nu_obs tol : ℝ) : Prop :=
   |seesawNeutrinoMass m y v i - m_nu_obs| < tol * m_nu_obs
 
-/-- **Falsifiability witness**: when `M_R` is too large (or `y, v` too small),
-the seesaw prediction undershoots `m_nu_obs` by more than `tol`, ruling out
-the match. Mirror of `ScalarRungInterpretation.not_isHiggsBilinearCandidate_
-of_vev_too_large` for Wave 2. -/
+/-- If the seesaw mass is at most `(1 - tol)` times the measured one, for example because `M_R` is
+too large, there is no agreement. -/
 theorem not_isObservedSeesawMatch_of_M_R_too_large
     (m : MajoranaRungData) (y v : ℝ) (i : Fin 3)
     (m_nu_obs tol : ℝ)

@@ -300147,6 +300147,17 @@
       "dependent_theorems": []
     },
     {
+      "id": "hyp:H_PMNSAnglesFromSubstrate_eps",
+      "atlas_kind": "UNKNOWN",
+      "atlas_status": "STATED",
+      "tier": "local",
+      "eliminability": "hard",
+      "module": "NeutrinoMixing",
+      "is_apex": false,
+      "frontier_impact": 0,
+      "dependent_theorems": []
+    },
+    {
       "id": "hyp:Phase6hHyperchargeSplittingHypothesis",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "PLANNED",
@@ -300214,6 +300225,17 @@
     },
     {
       "id": "hyp:H_DecouplingBoundDim6",
+      "atlas_kind": "UNKNOWN",
+      "atlas_status": "STATED",
+      "tier": "local",
+      "eliminability": "hard",
+      "module": "MajoranaRungDecoupling",
+      "is_apex": false,
+      "frontier_impact": 0,
+      "dependent_theorems": []
+    },
+    {
+      "id": "hyp:H_DecouplingBoundDim5_LNV",
       "atlas_kind": "UNKNOWN",
       "atlas_status": "STATED",
       "tier": "local",
@@ -300931,6 +300953,14 @@
       "is_apex": false
     },
     {
+      "id": "hyp:H_DecouplingBoundDim5_LNV",
+      "frontier_impact": 0,
+      "status": "STATED",
+      "tier": "local",
+      "eliminability": "hard",
+      "is_apex": false
+    },
+    {
       "id": "hyp:H_DecouplingBoundDim6",
       "frontier_impact": 0,
       "status": "STATED",
@@ -300985,6 +301015,14 @@
       "tier": "headline",
       "eliminability": "hard",
       "is_apex": true
+    },
+    {
+      "id": "hyp:H_PMNSAnglesFromSubstrate_eps",
+      "frontier_impact": 0,
+      "status": "STATED",
+      "tier": "local",
+      "eliminability": "hard",
+      "is_apex": false
     },
     {
       "id": "hyp:H_RegimePartition",
@@ -307952,23 +307990,25 @@
       ]
     },
     "local": {
-      "open_count": 7,
+      "open_count": 9,
       "total_impact": 0,
       "apex_count": 0,
       "node_ids": [
         "hyp:H_BilocalPointlikeLimit",
         "hyp:H_CFZ2_sq_a",
         "hyp:H_CFZ2_sq_e",
+        "hyp:H_DecouplingBoundDim5_LNV",
         "hyp:H_DecouplingBoundDim6",
         "hyp:H_HSCovariantBosonisation",
         "hyp:H_MixedChannelZ16Cancels",
+        "hyp:H_PMNSAnglesFromSubstrate_eps",
         "hyp:IsCurveTheoreticPenroseHypothesis"
       ]
     }
   },
   "summary": {
     "theorem_nodes": 33314,
-    "unknown_nodes": 48,
+    "unknown_nodes": 50,
     "implies_edges": 72,
     "apex_nodes": 1,
     "apex_ids": [
@@ -307981,14 +308021,14 @@
       "TRUE:PROVED": 32689,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
-      "UNKNOWN:STATED": 21,
+      "UNKNOWN:STATED": 23,
       "UNKNOWN:SUPERSEDED": 5
     },
     "by_tier": {
       "discharge_future": 14,
       "external_boundary": 14,
       "headline": 1,
-      "local": 7
+      "local": 9
     }
   }
 }
