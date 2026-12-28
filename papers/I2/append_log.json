@@ -90,6 +90,58 @@
       "stage13_redo_required": true,
       "agent_run_id": "bundle_append-2026-05-06T15:43:01Z",
       "notes": "D.2 sidebar: Phase 6n W1b lean-tensor-categories companion (SymTFTAudit substrate is Mathlib-grade in-program build; Phase 5o W5 cross-bridge)"
+    },
+    {
+      "date": "2026-12-27T10:33:18Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "FusionCategory",
+        "IsingGates",
+        "KLinearCategory",
+        "QCyc15",
+        "QCyc15SqrtPhi",
+        "QCyc3",
+        "QCyc5Ext",
+        "QSqrt3",
+        "QuantumGroupHopf",
+        "SU3k2FSymbols",
+        "SU3k2SMatrix",
+        "SU3kFusion",
+        "SphericalCategory",
+        "SymTFTAudit.DeligneTensor",
+        "SymTFTAudit.DrinfeldCenter",
+        "SymTFTAudit.FreeKLinearCategory",
+        "SymTFTAudit.FreeKLinearMonoidal",
+        "SymTFTAudit.WittClass",
+        "Uqsl2AffineHopf",
+        "Uqsl3Hopf",
+        "VerifiedJackknife"
+      ],
+      "deregistration_rationale": "The paper is now about the modular data of SU(2)_k and the Ising and Fibonacci models. It no longer covers the statistical estimators, the category-class hierarchy, SU(3)_k, or the affine and rank-two quantum groups. None of these modules is named in the draft or used by its headline theorems.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-27T10:33:18Z",
+      "notes": "The paper is now about the modular data of SU(2)_k and the Ising and Fibonacci models. It no longer covers the statistical estimators, the category-class hierarchy, SU(3)_k, or the affine and rank-two quantum groups. None of these modules is named in the draft or used by its headline theorems."
+    },
+    {
+      "date": "2026-12-27T10:33:18Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Prose-revision-bookkeeping",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "FrobeniusSchurIndicator",
+        "QuadraticGaussSumEven",
+        "SU2kSMatrixSine",
+        "SU2kSineSMatrix",
+        "SelfDualModularData"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-27T10:33:18Z",
+      "notes": "Registers the modules behind the rewritten paper (PRs 577 and 581). RibbonCategory and SU2kFusion stay registered because the headline theorems depend on them."
     }
   ]
 }

@@ -64,8 +64,8 @@ theorem autocovariance_bounded (n : ℕ) (x : Fin n → ℝ) (t : ℕ)
   unfold autocovariance;
   simp +zetaDelta at *;
   -- Apply the Cauchy-Schwarz inequality to the sums.
-  have h_cauchy_schwarz : ∀ (u v : Fin (n - t) → ℝ), (∑ i, u i * v i)^2 ≤ (∑ i, u i^2) * (∑ i, v i^2) := by
-    exact?;
+  have h_cauchy_schwarz : ∀ (u v : Fin (n - t) → ℝ), (∑ i, u i * v i)^2 ≤ (∑ i, u i^2) * (∑ i, v i^2) :=
+    fun u v => Finset.sum_mul_sq_le_sq_mul_sq Finset.univ u v
   refine le_trans ( h_cauchy_schwarz _ _ ) ?_;
   gcongr;
   · exact Finset.sum_nonneg fun _ _ => mul_self_nonneg _;

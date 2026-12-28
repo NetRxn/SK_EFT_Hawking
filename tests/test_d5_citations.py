@@ -91,6 +91,23 @@ class TestParameterProvenance:
         assert r.passed is False
         assert any(d.name == "value_consistency" and not d.passed for d in r.details)
 
+    def test_one_changed_entry_in_a_real_data_table_fails(self, monkeypatch):
+        """A table is compared exactly. The seed changes one digit of the real DESI table."""
+        real = _prov.PARAMETER_PROVENANCE
+        key = "DESI_DR2_BAO.anisotropic"
+        monkeypatch.setattr(_cfg, "STRICT_MODE", False)
+
+        def mismatches():
+            return [d.message for d in ck.check_parameter_provenance().details
+                    if d.name == "value_consistency" and not d.passed]
+
+        assert not mismatches()
+        table = real[key]["value"]
+        seeded = ((*table[0][:-1], table[0][-1] + 0.001), *table[1:])
+        monkeypatch.setattr(_prov, "PARAMETER_PROVENANCE",
+                            {**real, key: {**real[key], "value": seeded}})
+        assert any(key in message for message in mismatches())
+
     def test_a_null_value_is_an_unresolved_conflict(self, monkeypatch):
         """`None` means two sources disagreed and nobody adjudicated. Treating it as
         'no value to check' would make the conflict permanent and invisible."""

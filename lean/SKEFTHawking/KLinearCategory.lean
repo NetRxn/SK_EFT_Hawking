@@ -344,15 +344,15 @@ theorem simple_indecomposable [Preadditive C] [HasBinaryBiproducts C]
         have := congr_arg ( fun f => f ≫ CategoryTheory.Limits.biprod.snd ) h₂; simp +decide at this;
         rw [ eq_comm ] at this;
         have := CategoryTheory.Limits.biprod.inr_snd ( X := A ) ( Y := B ) ; simp_all +decide ;
-        exact h_nonzero.2 ( by rw [ eq_comm ] at this; exact? );
+        exact h_nonzero.2 ( by rw [ eq_comm ] at this; exact (IsZero.iff_id_eq_zero B).mpr this );
       · infer_instance;
     obtain ⟨ f, hf₁, hf₂, hf₃, hf₄ ⟩ := h_not_simple;
     intro h;
     cases h;
     rename_i h;
     specialize h f;
-    exact hf₃ ( h.mpr ( by intro h; exact hf₁ <| by exact? ) );
-  exact h_not_simple ( by exact? )
+    exact hf₃ ( h.mpr ( by intro h; exact hf₁ ( IsZero.of_mono_eq_zero f h ) ) );
+  exact h_not_simple ( (Simple.iff_of_iso iso).mp ‹Simple X› )
 
 /--
 The fusion rules for Vec_G satisfy: N^k_{g,h} = 1 if k = g·h, else 0.
