@@ -376,8 +376,8 @@ Nothing else belongs here.
 | `scripts/wave2_flip_provenance.py` | Phase 6i Wave 2 — bulk-flip human_verified_date for PARAMETER_PROVENANCE. |
 | `notebooks/D11_TopologicalBandTheory_Technical.ipynb` | D11 — Kernel-Verified Topological Band Theory & Metamaterial Substrate (Technical) — Companion to `papers/D11/paper_draft.tex`. |
 | `notebooks/D12_DetectorReadoutMetrology_Technical.ipynb` | D12 — Kernel-Verified Detector & Readout Metrology (Technical) — Companion to `papers/D12/paper_draft.tex`. |
-| `notebooks/Phase1_Stakeholder.ipynb` | Can We Hear a Black Hole Hiss? Measuring Friction in Artificial Hawking Radiation — *A stakeholder guide to the SK-EFT Hawking Paper* |
-| `notebooks/Phase1_Technical.ipynb` | Dissipative EFT Corrections to Analog Hawking Radiation in BEC Sonic Black Holes — **Authors:** John Roehm **Date:** March 2026 **Status:** Phase 1 COMPLETE — All 12 Lean proofs verified |
+| `notebooks/Phase1_Stakeholder.ipynb` | Does friction change the glow of a sonic black hole? — **Paper 1, in plain language** |
+| `notebooks/Phase1_Technical.ipynb` | Temperature of a damped sonic horizon — **Paper 1, technical notebook** |
 | `notebooks/Phase2_Stakeholder.ipynb` | Does the Black Hole's Hiss Have a Melody? — *A stakeholder guide to Phase 2: when friction gives Hawking radiation a frequency-dependent twist* |
 | `notebooks/Phase2_Technical.ipynb` | Second-Order SK-EFT: Frequency-Dependent Corrections to Analog Hawking Radiation — **Authors:** John Roehm **Date:** March 2026 **Phase:** 2 of the SK-EFT Hawking Paper series |
 | `notebooks/Phase3a_ThirdOrder_Stakeholder.ipynb` | Third-Order SK-EFT: A Pattern Emerges — **Authors:** John Roehm **Date:** March 2026 **Audience:** Collaborators, reviewers, and experimentalists |
