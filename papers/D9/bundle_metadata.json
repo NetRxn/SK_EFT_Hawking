@@ -248,6 +248,26 @@
       "name": "SKEFTHawking.LDP.hasLDP_linearResponse",
       "claims": "§8 — the linear-response function is the rate function of averages of independent Gaussian works, for positive variance",
       "declared": "2026-12-27"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_amplifier",
+      "claims": "§1 — a noise density with the high-gain Caves bound as a hypothesis exceeds the classical density plus 2ħωσ, and 4ħωσ",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.LinearAmplifier.added_noise_ge_haus_caves",
+      "claims": "§1 — the added noise of a linear phase-preserving amplifier is at least |1 − 1/G|/2 quanta in every pure state",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.idealAmplifier_addedQuanta",
+      "claims": "§1 — a two-mode amplifier in the vacuum adds exactly (1 − 1/G)/2 quanta, for G ≥ 1",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.QuantumNetwork.fdt_noise_floor_amplifier_gain",
+      "claims": "§1 — the amplifier noise floor at gain G ≥ 1, without the Caves bound as a hypothesis",
+      "declared": "2026-12-28"
     }
   ],
   "length_target": {

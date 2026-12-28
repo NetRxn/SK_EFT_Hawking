@@ -150,3 +150,4 @@ subsection, the library-contribution appendix. Compiles clean at 14 pages (advis
 - Sec. `sec:intro` states the finite-gain Caves bound, the amplifier that attains it, and the noise
   floor at gain G without the hypothesis of `thm:caves`.
 - Class 2 lists the bound as closed.
+- Four amplifier theorems are added to the declared results.
