@@ -42,7 +42,7 @@
 
 ### `H_PMNSAnglesFromExactSubstrate`
 
-**Statement.** A PMNS matrix exhibits exact substrate μ-τ row symmetry (holds at θ₂₃ = π/4; NuFit-6.0 best fit 49.1° does NOT satisfy it — row magnitudes differ by ≈0.1).
+**Statement.** The rows of the PMNS matrix for μ and τ have equal magnitudes. This holds when θ₂₃ = π/4 and either θ₁₃ = 0 or cos δ = 0. The NuFit-6.0 best fit for normal ordering (θ₂₃ = 43.3°, δ = 212°) does not satisfy it: the magnitudes differ by up to 0.13.
 
 - status `active` · eliminability `hard` · module `NeutrinoMixing`
 - **Posture.** Headline-gating: the PMNS prediction is conditional on exact substrate μ-τ symmetry, which the empirical best fit does not exactly satisfy.
@@ -245,7 +245,7 @@
 
 - status `active` · eliminability `hard` · module `ScalarRungInterpretation`
 - **Discharge path.** Requires resolution of Open Question O.2: a quantitative bridge mapping the Wetterich scalar-channel parameters (μ², λ) to the GL-expansion coefficients of the tetrad gap-equation bifurcation. Once O.2 is closed (via deep-research derivation of the supercritical-branch coefficient identities), the kinematic bound √(μ²/λ) ≤ Λ_UV becomes a theorem of TetradGapEquation rather than an external hypothesis.
-- **Source.** Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Disclosed in paper20 (papers/paper20_scalar_rung/paper_draft.tex L181, L368). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.
+- **Source.** Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.
 - **Risk.** Low — the kinematic constraint √(μ²/λ) ≤ Λ_UV is a generic effective-field-theory consistency requirement (no super-UV condensates) and is expected to hold for any ScalarChannel that genuinely emerges from the tetrad gap-equation supercritical branch. The hypothesis is genuinely non-trivial (can fail for super-UV scalar channels) but is structurally aligned with EFT validity. The contrapositive `bridge_excludes_super_uv_vev` provides explicit falsifiability.
 - **Circularity.** None. The hypothesis cleanly separates the qualitative bifurcation-output identification (currently external) from the algebraic Mexican-hat consequences (proved in Lean). No circular dependency on any downstream theorem.
 - **Consumers.** `SKEFTHawking.ScalarRungInterpretation.mexican_hat_vev_under_supercritical_bridge`, `SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev`

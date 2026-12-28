@@ -17,7 +17,7 @@ from src.core.formulas import (
 def anderson_higgs_w_z_masses(g=None, g_prime=None, v=None):
     """Compute (M_W, M_Z) at given couplings + VEV.
 
-    Defaults to ``EW_PARAMS`` fiducials, reproducing the PDG W/Z masses.
+    Defaults to ``EW_PARAMS`` fiducials, which give the W and Z masses at tree level.
 
     Parameters
     ----------
@@ -45,7 +45,7 @@ def anderson_higgs_w_z_masses(g=None, g_prime=None, v=None):
 
 def cos_theta_w_consistency(g=None, g_prime=None):
     """Predict cos θ_W from the gauge couplings and compare to the EW_PARAMS
-    on-shell value.
+    value, both in the MS-bar scheme at M_Z.
 
     Returns the dictionary ``{predicted, expected, abs_error}`` where
     ``expected = √(1 - SIN2_THETA_W)`` from PDG.

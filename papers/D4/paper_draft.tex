@@ -59,9 +59,8 @@ $c = \log 5 / \log(3/2)$. Around this result we develop the
 modular-tensor-category apparatus it sits in. We give the Chevalley
 commutator and Hopf structure of $U_q(\mathfrak{sl}_2)$ and
 $U_q(\mathfrak{sl}_3)$, with a rank-generic construction covering both;
-$\mathrm{SU}(2)_k$ fusion with $S$-matrix unitarity and non-degeneracy
-for $k \le 5$, and the Verlinde formula proved for every triple of
-labels at $k = 3,4,5$; the Ising category's six hexagon and four ribbon
+$\mathrm{SU}(2)_k$ fusion with $S$-matrix unitarity, non-degeneracy and
+the Verlinde formula for every triple of labels, at every level $k$; the Ising category's six hexagon and four ribbon
 equations in $\mathbb{Q}(\zeta_{16})$, with the closed-form invariants
 $\langle \mathrm{trefoil}\rangle = -\sqrt{2}$ and
 $\mathrm{RT}(4_1) = -1/\sqrt{2}$; and the Drinfeld double $D(G)$ of an
@@ -74,7 +73,7 @@ Because these layers were verified to different standards, we grade
 them: each section states the strength of its own results, a summary
 table appears in Sec.~\ref{sec:intro}, and a trust-base note records the
 axiom set, the eighteen results discharged by compiler-level evaluation
-rather than by the kernel, and the two hypotheses that remain assumed.
+rather than by the kernel, and the one hypothesis that remains assumed.
 The layers are independent developments about a common subject rather
 than a single derivation; we say where each stands and do not claim a
 chain that the formalisation does not contain.
@@ -675,19 +674,23 @@ count, or the bridge, because there is no statement to grade.
 This paper uses the phrase ``modular tensor category'' throughout, and
 this is the section in which that phrase is discharged. Here the modular
 data is exhibited as an explicit object and non-trivial properties are
-proved of it: the $\mathrm{SU}(2)_k$ modular $S$-matrix is written down
-for $k = 1,\dots,5$, it is proved unitary and non-degenerate at each of
-those levels, and at $k = 3,4,5$ it is proved to diagonalise the fusion
-rules. Each result is verified at a named finite level. No theorem in
-this section is quantified over a general modular tensor category, so
-the Verlinde content as a whole is graded \emph{Instance}; the
-individual level statements are \emph{Theorem}.
+proved of it: the $\mathrm{SU}(2)_k$ modular $S$-matrix is unitary and
+non-degenerate, and it diagonalises the fusion rules, at every level $k$.
+Unitarity and non-degeneracy for $1 \le k \le 5$, and the Verlinde formula
+for $k = 3, 4, 5$, are also proved from exact algebraic forms of the
+matrix. These theorems are quantified over the level and not over a
+general modular tensor category. \emph{Grade: Theorem} for the family
+$\mathrm{SU}(2)_k$.
 
 \subsection{The $S$-matrices, unitarity and non-degeneracy}
 
 At level $k$ the $k+1$ simple objects carry the Kac--Peterson matrix
-$S_{ab} = \sqrt{2/(k+2)}\,\sin\bigl((a+1)(b+1)\pi/(k+2)\bigr)$. We do not
-work with that trigonometric form directly. Factoring out the overall
+$S_{ab} = \sqrt{2/(k+2)}\,\sin\bigl((a+1)(b+1)\pi/(k+2)\bigr)$. In this
+trigonometric form we prove $SS^{\mathsf T} = 1$, and hence
+$\det S \neq 0$, for every $k$, by summing the characters of a cyclic group.
+
+For $k \le 5$ a second route works with exact algebraic numbers.
+Factoring out the overall
 scale $\lambda_k = \sqrt{2/(k+2)}\,\sin(\pi/(k+2))$ leaves
 $S = \lambda_k M_k$ with $M_k$ algebraic: at $k = 3$ its entries are
 $\pm 1$ and $\pm\varphi$, so that all downstream arithmetic happens in
@@ -695,18 +698,18 @@ $\mathbb{Q}(\varphi) = \mathbb{Q}(\sqrt5)$ and reduces under
 $\varphi^2 = \varphi + 1$. The corresponding fields are
 $\mathbb{Q}(\sqrt2)$ at $k = 2$, $\mathbb{Q}(\sqrt3)$ at $k = 4$, and the
 totally real cubic subfield $\mathbb{Q}(2\cos(\pi/7))$ of
-$\mathbb{Q}(\zeta_7)$ at $k = 5$, whose minimal polynomial is proved
-rather than assumed. This is what makes the statements checkable by the
+$\mathbb{Q}(\zeta_7)$ at $k = 5$, where the relation
+$c^3 = c^2 + 2c - 1$ for $c = 2\cos(\pi/7)$ is proved rather than assumed. This is what makes the statements checkable by the
 kernel without numerical evaluation. That the algebraic definition still
 describes the intended matrix is proved separately: the quantum-dimension
 row satisfies $S_{0b} = \sqrt{2/5}\,\sin\bigl((b+1)\pi/5\bigr)$ for every
-$b$ at $k=3$, tying it back to its literal trigonometric values, with
-analogous statements at $k = 4$ and $k = 5$.
+$b$ at $k=3$, with analogous statements at $k = 4$ and $k = 5$, and every
+entry of the five matrices equals its trigonometric value.
 
-Unitarity, $SS^{\mathsf T} = 1$, is proved at every level from $k = 1$ to
-$k = 5$, and so is non-degeneracy, $\det S \neq 0$. Non-degeneracy is the
+Unitarity and non-degeneracy of these five matrices are proved a second
+time from the algebraic forms. Non-degeneracy is the
 modularity condition, and it is what distinguishes a modular tensor
-category from a merely pre-modular one. All ten are kernel-checked with
+category from a merely pre-modular one. All of these results are kernel-checked with
 no assumed hypothesis and no compiled evaluation. \emph{Grade:
 Theorem.} At $k = 5$ unitarity is additionally obtained by an
 independent route, as an exact integer identity
@@ -717,46 +720,46 @@ statement altogether.
 \subsection{The Verlinde formula}
 
 The strongest result in this section is that the modular $S$-matrix
-diagonalises the fusion rules, for every triple of labels rather than
-for a chosen few. At $k = 3$ we prove
+diagonalises the fusion rules, at every level and for every triple of
+labels. For every $k$ we prove
 \begin{equation}
-  \sum_{l=0}^{3} \frac{S_{il}\,S_{jl}\,S_{ml}}{S_{0l}}
+  \sum_{l=0}^{k} \frac{S_{il}\,S_{jl}\,S_{ml}}{S_{0l}}
   \;=\; N_{ij}{}^{m}
-  \qquad \text{for all } i,j,m \in \{0,1,2,3\},
-  \label{eq:verlinde-k3}
+  \qquad \text{for all } i,j,m \in \{0,\dots,k\},
+  \label{eq:verlinde}
 \end{equation}
 where $N$ is the truncated Clebsch--Gordan rule and $S$ is real
 symmetric, so that conjugation acts trivially on its
-entries~\cite{Verlinde1988}. That is $4^3 = 64$ independent identities,
-discharged individually and then assembled. The same statement is proved
-at $k = 4$ over $125$ triples and at $k = 5$ over $216$.
+entries~\cite{Verlinde1988}. The proof expands $S_{il}S_{jl}/S_{0l}$ as
+$\sum_p N_{ij}{}^{p} S_{pl}$, by a telescoping sum of products of sines,
+and then uses the orthogonality of the rows. In Lean this is
+\texttt{sineS\_verlinde} in \texttt{SU2kSineSMatrix}.
 
 % TODO: Verlinde, Nucl. Phys. B 300, 360 (1988) is NOT in the local
 % primary-source cache. The citation above is a name attribution only;
-% Eq. (\ref{eq:verlinde-k3}) is stated as what our theorem proves and no
+% Eq. (\ref{eq:verlinde}) is stated as what our theorem proves and no
 % claim is made about that paper's contents. Acquire before asserting a
 % location.
 
-The route is a single reduction lemma. Every column quotient in
-Eq.~\eqref{eq:verlinde-k3} carries exactly two powers of the overall
+At $k = 3$, $4$ and $5$ the algebraic forms give a second proof that does
+not use the sums of sines. At $k = 5$ its only trigonometric input consists
+of identities and signs for the angle $\pi/7$. At $k = 3$ there are $4^3 = 64$
+identities, and one reduction lemma serves all of them. Every column
+quotient in Eq.~\eqref{eq:verlinde} carries exactly two powers of the overall
 scale, so the sum collapses to $\tfrac{1}{10}(3-\varphi)$ times a
 polynomial in the entries of $M_3$, with each column inverse
 $1/(M_3)_{0l}$ replaced by its exact algebraic form, either $1$ or
 $\varphi - 1$, using $\varphi(\varphi-1) = 1$. All $64$ identities route
 through that lemma and then close by reduction in $\mathbb{Q}(\sqrt5)$.
-Kernel-checked, no compiled evaluation, no assumed hypothesis.
+The same method covers the $125$ triples at $k = 4$ and the $216$ at
+$k = 5$. Both proofs are kernel-checked, with no compiled evaluation and
+no assumed hypothesis.
 
-Two scope statements belong with this result. First, at $k = 1$ and
-$k = 2$ only representative entries are verified, and those compare the
-Verlinde sum to a numeral rather than to the fusion function; the tie to
-the fusion rule itself exists at $k = 3,4,5$. Second, this development
-defines an abstract Verlinde predicate on the finite data of a
-pre-modular category, and no object in it discharges that predicate.
-What exists is a family of level-specific theorems, each quantified over
-its own label set. Nothing here proves the Verlinde formula for an
-arbitrary modular tensor category, and the level statements should not
-be read as instances of a general theorem proved elsewhere in this work.
-\emph{Grade: Instance.}
+One scope statement belongs with this result. The development defines an
+abstract Verlinde predicate on the finite data of a pre-modular category,
+and the $\mathrm{SU}(2)_k$ data satisfy it at every level. Nothing here
+proves the Verlinde formula for an arbitrary modular tensor category.
+\emph{Grade: Theorem} for $\mathrm{SU}(2)_k$.
 
 \subsection{Modularity and the M\"uger centre}
 
@@ -1138,7 +1141,8 @@ $\mathrm{SU}(2)$ representation and consumes nothing from this section.
 
 \emph{Grade: Conditional} for the two biconditional results, which
 consume a hypothesis package we state in full; \emph{Theorem} for the
-Fibonacci evaluation and the negative result.
+Fibonacci evaluation, the negative result, and the results on the horizon
+boundary condition.
 
 Kitaev and Preskill showed that the entanglement entropy of a
 topologically ordered medium across a disk of boundary length $L$ has the
@@ -1241,29 +1245,52 @@ no recovery map is defined, no encoding or decoding is exhibited, and no
 scrambling dynamics is modelled. The vocabulary is an interpretation
 placed on two logarithms, and the theorems are about the logarithms.
 
-Two results in that layer do carry information and we keep them on that
-basis. The horizon boundary condition is a five-field predicate
- (positivity of the entropy functional, a positive area-law
-coefficient, monotonicity, modular invariance, and anomaly matching)
-and a five-field predicate is worth nothing if nothing satisfies it. We
-exhibit a witness, but it does not describe a single category. The
-formal record stores the $S$-matrix and the chiral central charge $c_-$
-as independent entries, and the witness combines the quantum dimensions
-and $S$-matrix of the Fibonacci category with the value $c_- = 8$, which
-is not that of Fibonacci. The anomaly-matching field asks that $c_-$ be a
-multiple of $8$. The Fibonacci category has $c_- = 14/5$, and the
-development proves that this value fails. The Fibonacci horizon with its
-own central charge therefore does not satisfy the predicate. Neither does
-$\mathrm{SU}(2)_k$ at any level $k \ge 1$, since its central charge
-$3k/(k+2)$ lies strictly between $0$ and $3$; that remark is elementary
-and is not formalised here. No witness whose data all come from one
-category is constructed.
+\subsection{A boundary condition for horizon data}
 
-In the other direction, the trivially abelian horizon has
-$d_{\max} = 1$ and hence $\log d_{\max} = 0$, so it fails the requirement of
-a positive area-law coefficient. Together these establish that the
-predicate, as a condition on the formal record, is neither empty nor
-universal. They do not establish that any modular category satisfies it.
+The horizon boundary condition is a predicate on a horizon record, an
+$S$-matrix and an entropy function $S(A)$, with five requirements: $S$ is
+non-negative at positive areas; the largest quantum dimension exceeds
+$1$; $S(A)/A$ tends to a positive constant; $S$ is monotone from a given
+area $A_0$ on; and the $S$-matrix is non-degenerate.
+
+Data that each come from one category satisfy it. For every level
+$k \ge 2$ the dimensions and the $S$-matrix of $\mathrm{SU}(2)_k$ do so
+with the entropy of Kaul and Majumdar~\cite{KaulMajumdar2000},
+\[
+S(A) = x - \tfrac32 \ln x + c_0, \qquad x = \frac{A}{4 G_N},
+\]
+where $c_0 = \tfrac32 \ln(2 \ln 2) - \tfrac12 \ln \pi \approx -0.082$ is
+the constant of the count of singlets without a level, and with
+$A_0 = 6 G_N$. The Fibonacci category and its double satisfy it with an
+entropy proportional to the area. The two results on
+$\mathrm{SU}(2)_k$ and the double are
+\texttt{su2k\_kaulMajumdar\_horizonBC} and
+\texttt{doubledFibonacci\_witness} in \texttt{HorizonModularWitness}.
+
+In the other direction, a horizon whose simple objects all have dimension
+$1$ fails it for every entropy function. This includes
+$\mathrm{SU}(2)_1$. The predicate is therefore neither empty nor
+universal.
+
+These statements have two limitations. The entropy function is chosen in
+each example, and no requirement relates it to the category. For
+$\mathrm{SU}(2)_k$ the expression above is a formula and not the count of
+states at that level. At a fixed level $k \ge 1$ the logarithm of the
+number of spin-zero states of $2n$ spin-$\tfrac12$ punctures is linear in
+$n$ up to a bounded term. It therefore has no $\log n$ term. Both
+statements are proved in \texttt{HorizonFixedLevelCount}.
+
+A separate condition concerns the chiral central charge $c_-$. A gapped
+edge requires $c_- = 0$, and the modular data determine $c_-$ only modulo
+$8$. For a gapped edge it is therefore necessary, and not sufficient, that
+$c_-$ be a multiple of $8$. We prove that $c_-$ is not a multiple of $8$
+for the Fibonacci category, where $c_- = 14/5$, and for
+$\mathrm{SU}(2)_k$ at every level $k \ge 1$, where
+$c_- = 3k/(k+2)$ lies between $0$ and $3$. The double of the Fibonacci
+category has $c_- = 0$. The cross-section of a compact horizon is closed
+and has no edge, so this reason does not apply to it, and the condition is
+not among the five requirements. Whether another argument requires it is
+open.
 
 %% =====================================================================
 %% §10 — Open problems  [TO DRAFT]
@@ -1286,7 +1313,7 @@ vary, and reported at the standard each layer actually reaches. That
 variation is the paper's second contribution and we would rather it be
 read as one than discovered. Two of the strongest results in the
 development are the ones we found by looking past names: the Verlinde
-formula holds entry-by-entry at three levels
+formula holds entry by entry for $\mathrm{SU}(2)_k$ at every level
 (Sec.~\ref{sec:modular}), and Casini--Huerta saturation is
 biconditional with triviality of the category
 (Sec.~\ref{sec:entropy}). Two of the weakest are also the ones with the
@@ -1355,10 +1382,9 @@ $(C,\chi)$ spectrum from $G$, rather than declaring it, belongs here
 too, as does the full $8\times8$ fusion table of $D(S_3)$.
 
 \paragraph{Generalise the Verlinde formula.}
-The development defines an abstract Verlinde predicate on pre-modular
-data that no object discharges. Proving it for a general modular tensor
-category, rather than level by level, would replace an \emph{Instance}
-grade with a \emph{Theorem}.
+The Verlinde formula is proved here for $\mathrm{SU}(2)_k$ at every level.
+A proof for a general modular tensor category would derive it from the
+braiding and the duality instead of from an explicit $S$-matrix.
 
 %% =====================================================================
 %% Trust base (unnumbered)
@@ -1399,18 +1425,18 @@ The principal results of Secs.~\ref{sec:density}, \ref{sec:sk},
 and the compilation theorem) carry no evaluation axiom.
 
 \paragraph{Assumed hypotheses.}
-Two hypotheses are assumed rather than proved, and both are stated where
-they are used rather than absorbed into definitions. The horizon
-boundary condition of Sec.~\ref{sec:entropy} is a five-field predicate
-(positivity, positive area-law coefficient, monotonicity, modular
-invariance, anomaly matching). It is satisfied by a record that combines
-the Fibonacci $S$-matrix with a central charge that is not that of
-Fibonacci, and it fails for the trivially abelian horizon, so it is
-neither empty nor universal as a condition on records. No single category
-is shown to satisfy it. The Casini--Huerta hypothesis package
-assumes that the entropy functional takes the
-Holzhey--Larsen--Wilczek form on an interval. Results depending on
-either are graded \emph{Conditional}.
+One hypothesis is assumed rather than proved, and it is stated where it is
+used rather than absorbed into a definition. The Casini--Huerta hypothesis
+package assumes that the entropy functional takes the
+Holzhey--Larsen--Wilczek form on an interval. Results that assume it are
+graded \emph{Conditional}.
+
+The horizon boundary condition of Sec.~\ref{sec:entropy} is a predicate, and
+no result stated in this paper assumes it. It has five
+requirements (a non-negative entropy, a non-abelian category, an area law,
+monotonicity at large area, and a non-degenerate $S$-matrix). It holds for
+$\mathrm{SU}(2)_k$ with $k \ge 2$ and the Kaul--Majumdar entropy, and it
+fails for every abelian category. The entropy function in it is an input.
 
 \paragraph{Incomplete proofs.}
 There are no \texttt{sorry} placeholders in the results reported here.
@@ -1465,6 +1491,12 @@ M.~H.~Freedman, M.~J.~Larsen, and Z.~Wang,
 ``A modular functor which is universal for quantum computation,''
 Commun.\ Math.\ Phys.\ \textbf{227}, 605 (2002),
 arXiv:quant-ph/0001108.
+
+\bibitem{KaulMajumdar2000}
+R.~K.~Kaul and P.~Majumdar,
+``Logarithmic correction to the Bekenstein--Hawking entropy,''
+Phys.\ Rev.\ Lett.\ \textbf{84}, 5255 (2000),
+arXiv:gr-qc/0002040.
 
 \bibitem{KitaevAnyons2003}
 A.~Yu.~Kitaev,

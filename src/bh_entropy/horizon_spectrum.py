@@ -1,21 +1,12 @@
-"""Horizon spectrum + falsifier-instance status reports.
+"""Modular categories as candidates for the horizon.
 
-Bridges the Lean tracked-hypothesis bundle `H_HorizonBoundaryCondition`
-to numerical instance evaluation. For each named MTC:
-
-- Computes log d_max (the F2 area-law leading coefficient anchor).
-- Tabulates F1-F5 falsifier-instance status:
-    F1 (positivity)         — universal (passes by construction)
-    F2 (area-law κ > 0)     — fails iff abelian (log d_max = 0)
-    F3 (2nd-law monotonicity) — universal
-    F4 (modular invariance) — testable per formalized MTC module
-    F5 (anomaly match)      — conjectural across all MTCs (Walker-Wang inflow
-                                from ADW Z₂ time-reversal)
+For each category: quantum dimensions, central charge, and the conditions that
+``H_HorizonBoundaryCondition`` puts on the category, computed from the S-matrix.
 
 Lean cross-references:
 - `BHEntropyMicroscopic.HorizonMTCBC` (data carrier)
-- `BHEntropyMicroscopic.H_HorizonBoundaryCondition` (Prop bundle)
-- `*_falsifier_positivity` ... `*_falsifier_anomalyMatch` (5 falsifier theorems)
+- `BHEntropyMicroscopic.H_HorizonBoundaryCondition` (the conditions)
+- `HorizonModularWitness.su2k_kaulMajumdar_horizonBC` (SU(2)_k, k >= 2, meets them)
 """
 
 from __future__ import annotations
@@ -23,21 +14,27 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from src.core.constants import BH_ENTROPY_PARAMS
-from src.core.formulas import mtc_horizon_falsifier_status, mtc_area_law_kappa
+from src.core.formulas import horizon_category_conditions, mtc_area_law_kappa
+from src.bh_entropy.mtc_state_counting import (
+    ds3_S_matrix,
+    fibonacci_S_matrix,
+    su2k_S_matrix,
+    toric_code_S_matrix,
+)
 
 
 @dataclass(frozen=True)
 class HorizonMTCInstance:
-    """Concrete MTC at the horizon for falsifier-status evaluation."""
+    """A modular category at the horizon."""
 
     name: str
     num_objects: int
     log_d_max: float
     global_dim_squared: float
-    chiral_c_minus_mod8: float | None
+    c_minus: float
     quantum_dimensions: tuple
     is_abelian: bool
-    falsifier_status: dict = field(default_factory=dict)
+    conditions: dict = field(default_factory=dict)
 
 
 def fibonacci_instance() -> HorizonMTCInstance:
@@ -47,10 +44,10 @@ def fibonacci_instance() -> HorizonMTCInstance:
         num_objects=2,
         log_d_max=BH_ENTROPY_PARAMS["FIBONACCI_LOG_D_MAX"],
         global_dim_squared=BH_ENTROPY_PARAMS["FIBONACCI_GLOBAL_DIM_SQ"],
-        chiral_c_minus_mod8=14 / 5,
+        c_minus=14 / 5,
         quantum_dimensions=(1.0, BH_ENTROPY_PARAMS["FIBONACCI_PHI"]),
         is_abelian=False,
-        falsifier_status=mtc_horizon_falsifier_status("Fibonacci"),
+        conditions=horizon_category_conditions(fibonacci_S_matrix(), 14 / 5),
     )
     return inst
 
@@ -62,10 +59,11 @@ def ising_instance() -> HorizonMTCInstance:
         num_objects=3,
         log_d_max=BH_ENTROPY_PARAMS["ISING_LOG_D_MAX"],
         global_dim_squared=BH_ENTROPY_PARAMS["ISING_GLOBAL_DIM_SQ"],
-        chiral_c_minus_mod8=BH_ENTROPY_PARAMS["ISING_EDGE_C_MOD8"],
+        c_minus=BH_ENTROPY_PARAMS["ISING_EDGE_C_MOD8"],
         quantum_dimensions=(1.0, BH_ENTROPY_PARAMS["ISING_D_SIGMA"], 1.0),
         is_abelian=False,
-        falsifier_status=mtc_horizon_falsifier_status("Ising"),
+        conditions=horizon_category_conditions(
+            su2k_S_matrix(2), BH_ENTROPY_PARAMS["ISING_EDGE_C_MOD8"]),
     )
 
 
@@ -76,10 +74,10 @@ def toric_code_instance() -> HorizonMTCInstance:
         num_objects=4,
         log_d_max=BH_ENTROPY_PARAMS["TORIC_CODE_LOG_D_MAX"],
         global_dim_squared=BH_ENTROPY_PARAMS["TORIC_CODE_GLOBAL_DIM_SQ"],
-        chiral_c_minus_mod8=0.0,
+        c_minus=0.0,
         quantum_dimensions=(1.0, 1.0, 1.0, 1.0),
         is_abelian=True,
-        falsifier_status=mtc_horizon_falsifier_status("ToricCode"),
+        conditions=horizon_category_conditions(toric_code_S_matrix(), 0.0),
     )
 
 
@@ -90,10 +88,10 @@ def ds3_instance() -> HorizonMTCInstance:
         num_objects=8,
         log_d_max=BH_ENTROPY_PARAMS["DS3_LOG_D_MAX"],
         global_dim_squared=BH_ENTROPY_PARAMS["DS3_GLOBAL_DIM_SQ"],
-        chiral_c_minus_mod8=0.0,
+        c_minus=0.0,
         quantum_dimensions=(1.0, 1.0, 2.0, 3.0, 3.0, 2.0, 2.0, 2.0),
         is_abelian=False,
-        falsifier_status=mtc_horizon_falsifier_status("DS3"),
+        conditions=horizon_category_conditions(ds3_S_matrix(), 0.0),
     )
 
 
@@ -120,39 +118,28 @@ def su2k_instance(k: int) -> HorizonMTCInstance:
         num_objects=k + 1,
         log_d_max=log_d_max,
         global_dim_squared=D2,
-        chiral_c_minus_mod8=float(3 * k / (k + 2)),
+        c_minus=float(3 * k / (k + 2)),
         quantum_dimensions=quantum_dims,
         is_abelian=is_abelian,
-        falsifier_status=mtc_horizon_falsifier_status("SU2k", log_d_max=log_d_max),
+        conditions=horizon_category_conditions(su2k_S_matrix(k), 3 * k / (k + 2)),
     )
 
 
-def falsifier_status_table() -> dict:
-    """Tabulate F1-F5 falsifier status across the Wave 3 MTC zoo.
+def category_condition_table() -> dict:
+    """Conditions on the category for the named examples and SU(2)_k.
 
     Returns
     -------
     dict
-        {mtc_name: {F1_positivity, F2_areaLeading, F3_secondLaw,
-                    F4_modularInvariance, F5_anomalyMatch, log_d_max,
-                    kappa, is_abelian}}.
+        {name: {nonabelian, nondegenerate, eight_divides_c_minus, log_d_max, kappa}}.
     """
-    table = {}
-    for inst in [
-        fibonacci_instance(),
-        ising_instance(),
-        toric_code_instance(),
-        ds3_instance(),
-        su2k_instance(2),
-        su2k_instance(3),
-        su2k_instance(4),
-        su2k_instance(10),
-    ]:
-        kappa = mtc_area_law_kappa(inst.log_d_max)
-        table[inst.name] = {
-            **inst.falsifier_status,
+    instances = [fibonacci_instance(), ising_instance(), toric_code_instance(), ds3_instance()]
+    instances += [su2k_instance(k) for k in (2, 3, 4, 10)]
+    return {
+        inst.name: {
+            **inst.conditions,
             "log_d_max": inst.log_d_max,
-            "kappa": kappa,
-            "is_abelian": inst.is_abelian,
+            "kappa": mtc_area_law_kappa(inst.log_d_max),
         }
-    return table
+        for inst in instances
+    }
