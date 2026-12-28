@@ -4219,6 +4219,8 @@ import SKEFTHawking.QuantumNetwork.FDTNoiseFloor
 import SKEFTHawking.QuantumNetwork.FDTLDPBridge
 -- Phase 6AM W4 (2026-06-09): quantum (Callen–Welton) coth floor — QHO CanonicalEnsemble meanEnergy from PhysLib.
 import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
+-- The Haus–Caves limit from the mode commutators, an amplifier that attains it, and the noise floor at finite gain.
+import SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit
 -- One bosonic mode: canonical thermal excess equals the vacuum-scattering excess (issue 236).
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).

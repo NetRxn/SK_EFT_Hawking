@@ -127,13 +127,13 @@ no Fannes/Audenaert file in the pinned tree. So adoption does **not** discharge 
   asymptote** (it → 0, missing the zero-point density `2ℏωσ`, which exceeds the classical value once
   `ℏω > 2 kB_T`). For symmetrized noise, which is what a linear amplifier measures, the quantum
   density is the correct floor in that regime.
-- **Stays a cited hypothesis (the one textbook tracked hypothesis in the 6AN line — by design):** the
-  **Caves** phase-insensitive-amplifier added-noise inequality `A ≥ ℏω/2` in the high-gain limit (at power gain
-  `G` it is `(ℏω/2)(1 − 1/G)`). It requires the bosonic CCR
-  ladder algebra `[a,a†]=1`, which PhysLib does **not** provide (its `CreateAnnihilate` is a 2-element
-  Wick-ordering label, `card = 2` — verified — not the ladder algebra), and a from-scratch CCR build is
-  disproportionate to the certificate value. So: the **mean energy is derived**; the density
-  `4σ⟨E⟩` is **defined** by the Callen–Welton relation; the **added-noise inequality is cited**. This is a genuine wall, not an effort deferral — document it as such.
+- **The amplifier's added noise.** `fdt_noise_floor_amplifier` takes the **Caves** inequality `A ≥ ℏω/2`
+  as a hypothesis. That is the high-gain limit; at power gain `G` the bound is `(ℏω/2)(1 − 1/G)`.
+  `AmplifierNoiseLimit.lean` derives the finite-gain bound (`added_noise_ge_haus_caves`) from the mode
+  commutators and restates the floor with it (`fdt_noise_floor_amplifier_gain`). PhysLib's harmonic
+  oscillator supplies `[a,a†]=1`, the adjointness and the vacuum for `idealAmplifier`, which attains the
+  bound at every gain `G ≥ 1`. The **mean energy is derived**; the density `4σ⟨E⟩` is **defined** by the
+  Callen–Welton relation.
 - **Gate (strength-pinned):** `(ℏω/2)coth(βℏω/2)` derived from the PhysLib `CanonicalEnsemble` HO mean
   energy (FQN invoked in proof), kernel-pure; a theorem that the one-sided quantum density `4σ⟨E⟩`
   **strictly exceeds** the classical `4kB_Tσ` for `ℏω > 0`, by less than the zero-point density `2ℏωσ`
