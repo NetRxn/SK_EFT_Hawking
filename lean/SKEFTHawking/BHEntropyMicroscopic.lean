@@ -448,8 +448,8 @@ theorem adw_chiral_charge_vanishes_mod8 (N_f : ℤ) :
     chiralAnomalyVanishesMod8 (8 * (N_f : ℝ)) :=
   ⟨N_f, rfl⟩
 
-/-- **`anomalyMatch` falsifier (Fibonacci is chiral).** `c₋(Fib) = 14/5 ∉ 8ℤ`: a
-single chiral MTC cannot bound a Z₂-symmetric Walker–Wang bulk. -/
+/-- **`anomalyMatch` falsifier (Fibonacci is chiral).** `c₋(Fib) = 14/5` is
+not a multiple of 8. -/
 theorem fibonacci_chiral_violates_mod8 : ¬ chiralAnomalyVanishesMod8 (14 / 5) := by
   rintro ⟨k, hk⟩
   have hk' : (40 * k : ℤ) = 14 := by
@@ -479,8 +479,10 @@ theorem horizon_anomalyMatch_modular_forces_three_generations
 /--
 **Tracked hypothesis: the horizon-bounding MTC carries the BH entropy.**
 
-Bundles the five conditions a candidate MTC at the horizon must satisfy
-for `S(A) = A/(4 G_N^emerg) + log corrections` to make sense:
+Bundles five conditions on a horizon record, a modular datum and an entropy function.
+`secondLaw` asks for monotonicity at every real `A`, so the entropy
+`A/(4G) - (3/2) log(A/(4G)) + c₀` does not satisfy it (`kaulMajumdar_not_horizonBC` in
+`HorizonModularWitness.lean`). It is monotone from `A = 6G` on (`kaulMajumdar_monotoneOn`).
 
   - `positivity`     — entropy ≥ 0 for all non-negative A
   - `areaLeading`    — leading scaling is κ·A with κ > 0
@@ -497,7 +499,7 @@ The bundle now carries the companion modular datum `M : HorizonModularData`
 (S-matrix + `c₋`), kept separate from `HorizonMTCBC` to avoid rippling into the
 carrier's external consumers. It is genuinely non-trivial: every conjunct admits a
 falsifier (§5, §6.7) AND the whole bundle is satisfiable
-(`fibonacci_horizon_satisfies_H_HorizonBoundaryCondition`, §6.7). The two Wave-8
+(`doubledFibonacci_witness` in `HorizonModularWitness.lean`). The two Wave-8
 fields are independently witnessed (`fibonacci_satisfies_modularInvariant`,
 `adw_chiral_charge_vanishes_mod8`) and falsified (`fibonacci_chiral_violates_mod8`,
 `ising_chiral_violates_mod8`).
@@ -635,7 +637,7 @@ coefficient (its saddle-point limit is `gaussianSaddleAsymptotic`, now a theorem
 noncomputable def kaulMajumdar_S_KM (G_N : ℝ) : ℝ → ℝ :=
   fun A => kaulMajumdarS A G_N 0
 
-/-- Kaul-Majumdar entropy at A = 4 G_N is exactly 0 (the leading - log = 1 - (3/2)·0). -/
+/-- Kaul-Majumdar entropy at A = 4 G_N is exactly 1 for `c₀ = 0`. -/
 theorem kaulMajumdar_S_at_4GN (G_N : ℝ) (hG : 0 < G_N) :
     kaulMajumdarS (4 * G_N) G_N 0 = 1 := by
   unfold kaulMajumdarS
@@ -763,7 +765,7 @@ the central charge of Fibonacci: with its own value `14/5` the condition fails
 combination.
 
 `HorizonModularWitness.lean` takes both from one set of modular data. There doubled Fibonacci
-satisfies the condition (`doubledFibonacci_horizonBC`, `c₋ = 0`), and Fibonacci, Ising and SU(2)_k
+satisfies the condition (`doubledFibonacci_witness`, `c₋ = 0`), and Fibonacci, Ising and SU(2)_k
 at every level `k ≥ 1` violate it. -/
 theorem fibonacci_horizon_satisfies_H_HorizonBoundaryCondition :
     H_HorizonBoundaryCondition fibonacciHorizonBC
@@ -818,7 +820,7 @@ tracked-hypothesis bundle for the general MTC case at the horizon:
   (positivity, areaLeading, secondLaw, modularInvariant, anomalyMatch). **Wave 8:
   `modularInvariant`/`anomalyMatch` are now real Props (`M.md.modular` / `8 ∣ c₋`),
   no longer `True` placeholders.** Satisfiable with data from one source:
-  `doubledFibonacci_horizonBC` in `HorizonModularWitness.lean`.
+  `doubledFibonacci_witness` in `HorizonModularWitness.lean`.
 - Falsifier theorems (`H_HorizonBoundaryCondition_falsifier_*`):
   `_positivity`, `_logBound`, `_secondLaw`, and `_quarterCoefficient` (§6.7, Wave 8 —
   now the substantive `κ·(4G) ≠ kaulMajumdarS` separation, not the prior tautology).

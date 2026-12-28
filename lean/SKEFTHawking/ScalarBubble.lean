@@ -10,14 +10,22 @@ propagator `1/g - c·J((k·(k+p) - m²)/(D(k) D(k+p)))`.
 
 - `inverseProp_of_gap`: with the gap equation this equals
   `(c/2)(p² + 4m²)·J(1/(D(k) D(k+p)))` plus a remainder that measures how far `J` is from being
-  invariant under a shift of the loop momentum. For an invariant `J` the factor `p² + 4m²` puts the
-  scalar mass at `2m` (`inverseProp_of_gap_of_shift`), which is the relation of Nambu and
-  Jona-Lasinio. The remainder vanishes at `p = 0` for every `J` (`inverseProp_zero`).
-- `coupling_lt_at_GUT_cutoff`, `coupling_lt_at_TeV_cutoff`: with a sharp cutoff, how close to its
-  critical value the coupling has to be if `2m` is the observed Higgs mass.
+  invariant under a shift of the loop momentum. For an invariant `J` the factor `p² + 4m²` corresponds
+  to a scalar mass `2m` after analytic continuation (`inverseProp_of_gap_of_shift`), which is the
+  relation of Nambu and Jona-Lasinio. The remainder vanishes at `p = 0` for every `J`
+  (`inverseProp_zero`).
+- `coupling_lt_at_GUT_cutoff`, `coupling_lt_at_TeV_cutoff`: in the sharp-cutoff gap equation, an upper
+  bound on the coupling that gives a fermion mass of 62.6 GeV, half the observed Higgs mass. A sharp
+  cutoff is not invariant under a shift of the loop momentum, so in that model the scalar mass differs
+  from `2m` by the remainder in `inverseProp_of_gap`, which is not computed here. No known fermion has
+  this mass. The number is an illustration, not a model of the Higgs boson.
 
-`J` is any linear functional, so the theorems do not depend on a choice of regulator. The step from
-Euclidean momentum to a pole at `p² = -4m²` is analytic continuation and is not formalized.
+`J` is any linear functional of the integrand, for example an extension of the integral over a ball.
+Regulators that change the propagators, such as Pauli–Villars or proper time, are not covered.
+
+`inverseProp` is the quadratic term of the leading-order (large `N`) effective action. For `N`
+two-component fermions and a sharp cutoff, `c·J` is `2N ∫ d⁴k/(2π)⁴` over `|k| < Λ` and `g` is `G`. The
+gap equation is then the one in `TetradGapEquation`. This identification is not proved here.
 -/
 
 open scoped InnerProductSpace
@@ -74,14 +82,16 @@ theorem inverseProp_of_gap (J : (E → ℝ) →ₗ[ℝ] ℝ) {c g m : ℝ} (hm :
   simp only [smul_eq_mul]
   ring
 
-/-- **The scalar mass is twice the fermion mass** if the regulator allows a shift of the loop
-momentum: the inverse propagator is `p² + 4m²` times the bubble. -/
+/-- **On a solution of the gap equation the inverse propagator is `p² + 4m²` times the bubble**, if the
+tadpole does not change under a shift of the loop momentum. Read as a pole at `p² = -4m²`, this is the
+relation `scalar mass = 2m`. That reading needs the continuation to negative `p²` and a bubble that
+stays finite and nonzero there. Neither is proved. -/
 theorem inverseProp_of_gap_of_shift (J : (E → ℝ) →ₗ[ℝ] ℝ) {c g m : ℝ} (hm : m ≠ 0)
     (hgap : 1 / g = c * tadpole J m 0) (p : E) (hshift : tadpole J m p = tadpole J m 0) :
     inverseProp J c g m p = c / 2 * (‖p‖ ^ 2 + 4 * m ^ 2) * bubble J m p := by
   rw [inverseProp_of_gap J hm hgap, hshift]; ring
 
-/-- At zero momentum the relation holds for every regulator. -/
+/-- At zero momentum the relation holds for every linear `J`. -/
 theorem inverseProp_zero (J : (E → ℝ) →ₗ[ℝ] ℝ) {c g m : ℝ} (hm : m ≠ 0)
     (hgap : 1 / g = c * tadpole J m 0) :
     inverseProp J c g m 0 = 2 * c * m ^ 2 * bubble J m 0 := by
@@ -108,8 +118,9 @@ theorem log_lt_nat {x : ℝ} (hx : 0 < x) (n : ℕ) (h : x < 2.718 ^ n) : log x 
     _ ≤ exp 1 ^ n := pow_le_pow_left₀ (by norm_num) (by linarith [exp_one_gt_d9]) n
     _ = exp n := by rw [← exp_nat_mul, mul_one]
 
-/-- With a cutoff of `10¹⁶` GeV and `2m = 125.2` GeV the coupling exceeds its critical value by less
-than `2.6 × 10⁻²⁷` of it. -/
+/-- With a cutoff of `10¹⁶` GeV and a fermion mass of 62.6 GeV the coupling exceeds its critical value
+by less than `2.6 × 10⁻²⁷` of it. It is above the critical value by
+`LeptonNumberPairing.critical_lt_of_gap`. -/
 theorem coupling_lt_at_GUT_cutoff {G N : ℝ} (hN : 0 < N)
     (hgap : TetradGapEquation.gapOperator G N (10 ^ 16) 62.6 = 62.6) :
     G < (1 + 2.6 / 10 ^ 27) * ADWMechanism.critical_coupling (10 ^ 16) N := by
@@ -120,7 +131,8 @@ theorem coupling_lt_at_GUT_cutoff {G N : ℝ} (hN : 0 < N)
   rw [div_lt_iff₀ (by norm_num), mul_assoc, mul_comm _ (1 - _), ← mul_assoc]
   exact lt_mul_of_one_lt_left hc (by norm_num)
 
-/-- With a cutoff of 1 TeV the coupling exceeds its critical value by less than 2.5 percent. -/
+/-- With a cutoff of 1 TeV and a fermion mass of 62.6 GeV the coupling exceeds its critical value by
+less than 2.5 percent. -/
 theorem coupling_lt_at_TeV_cutoff {G N : ℝ} (hN : 0 < N)
     (hgap : TetradGapEquation.gapOperator G N 1000 62.6 = 62.6) :
     G < 1.025 * ADWMechanism.critical_coupling 1000 N := by

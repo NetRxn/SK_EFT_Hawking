@@ -14,13 +14,19 @@ through the twists.
 - `HorizonModularData.ofModular`: the S-matrix and `c₋` of the same modular data.
 - `su2k_not_horizonBC`, `fibonacci_not_horizonBC`, `ising_not_horizonBC`: SU(2)_k for every
   `k ≥ 1`, Fibonacci and Ising violate `H_HorizonBoundaryCondition`, for every horizon record and
-  every entropy function, because `c₋` is not a multiple of 8.
-- `doubledFibonacci_horizonBC`: the doubled Fibonacci data satisfy all five requirements, with the
-  dimensions, the S-matrix and `c₋ = 0` belonging together (`doubledFibonacci_describes`).
+  every entropy function, because `c₋` is not a multiple of 8. This is a statement about the
+  requirement `8 ∣ c₋`. It does not show that a horizon with such data is inconsistent.
+- `doubledFibonacci_witness`: the doubled Fibonacci data satisfy all five requirements, with the
+  dimensions, the S-matrix and `c₋ = 0` belonging together. The entropy is chosen, not derived.
 - `kaulMajumdar_not_horizonBC`: the full Kaul–Majumdar entropy violates the condition, which asks for
   monotonicity at every area. It is monotone from `A/(4G) = 3/2` on (`kaulMajumdar_monotoneOn`).
 
-`SelfDualModularData` is numerical data that obey necessary relations. It is not a category.
+`SelfDualModularData` is numerical data that obey necessary relations. The relations do not guarantee
+that a category exists. For example, `isingAny 0` has the Ising S-matrix with `c = 0`, so its anomaly
+requirement holds, but it fails the Frobenius–Schur condition (`isingAny_indicator_iff`). The theorem
+for Ising uses the Ising twist `exp(πi/8)`.
+
+A stricter condition, `24 ∣ c₋`, is in `HorizonWittBoundary.lean`. Doubled data meet it as well.
 -/
 
 open Finset Matrix
@@ -251,12 +257,15 @@ theorem ising_not_horizonBC (H : HorizonMTCBC) (S_horizon : HorizonMTCBC → ℝ
   have hc : isingModular.c = 1 / 2 := rfl
   exact not_horizonBC_of_c_between (by rw [hc]; norm_num) (by rw [hc]; norm_num) H S_horizon
 
-/-- The horizon record `H` has the objects and the quantum dimensions of the modular data `D`. -/
+/-- The horizon record `H` has the number of objects and the quantum dimensions of the modular data
+`D`. The unit, the dominant object and the Immirzi parameter are not compared. -/
 def Describes (H : HorizonMTCBC) (D : SelfDualModularData) : Prop :=
   ∃ h : H.num_objects = D.n, ∀ a, ((H.quantum_dim a : ℝ) : ℂ) = D.d (Fin.cast h a)
 
 /-- Doubled modular data satisfy the horizon boundary condition with the linear entropy, on every
-horizon record that has a quantum dimension above 1. -/
+horizon record that has a quantum dimension above 1. `H` need not be related to `D`: `Describes` states
+that relation. The entropy `κA` is chosen here. The condition does not derive it from the modular
+data, and `areaLeading` constrains only `d_max`. -/
 theorem double_horizonBC (D : SelfDualModularData) (H : HorizonMTCBC) (hd : 1 < H.d_max) :
     H_HorizonBoundaryCondition H (HorizonModularData.ofModular D.double)
       (fun H A => H.areaLawKappa * A) where
@@ -309,8 +318,7 @@ theorem doubledFibonacci_describes : Describes doubledFibonacciHorizon fibModula
   rw [Complex.ofReal_mul, key, key]
   rfl
 
-/-- **The horizon boundary condition can be met by data from one source.** The doubled Fibonacci
-data satisfy all five requirements. -/
+/-- The doubled Fibonacci data satisfy all five requirements, with the linear entropy. -/
 theorem doubledFibonacci_horizonBC :
     H_HorizonBoundaryCondition doubledFibonacciHorizon
       (HorizonModularData.ofModular fibModular.double) (fun H A => H.areaLawKappa * A) :=
@@ -319,11 +327,21 @@ theorem doubledFibonacci_horizonBC :
     change 1 < Real.goldenRatio ^ 2
     nlinarith)
 
+/-- **The horizon boundary condition can be met by data from one source.** The record has the
+dimensions of doubled Fibonacci, and the S-matrix and `c₋` are those of the same data. -/
+theorem doubledFibonacci_witness :
+    Describes doubledFibonacciHorizon fibModular.double ∧
+      H_HorizonBoundaryCondition doubledFibonacciHorizon
+        (HorizonModularData.ofModular fibModular.double) (fun H A => H.areaLawKappa * A) :=
+  ⟨doubledFibonacci_describes, doubledFibonacci_horizonBC⟩
+
 /-! ## The Kaul–Majumdar entropy and monotonicity -/
 
 /-- **The Kaul–Majumdar entropy does not satisfy the horizon boundary condition**, for any horizon
 record, any modular data and any constant `c₀`. The condition asks for monotonicity in all areas,
-and `x - (3/2) log x` is larger at `x = 1` than at `x = 2`, with `x = A/(4G)`. -/
+and `x - (3/2) log x` is larger at `x = 1` than at `x = 2`, with `x = A/(4G)`. Both areas are positive,
+so the failure does not come from the value of `Real.log` at or below zero. They are a few Planck
+areas, where a formula for large areas is not expected to hold. -/
 theorem kaulMajumdar_not_horizonBC (H : HorizonMTCBC) (M : HorizonModularData) {G_N : ℝ}
     (hG : 0 < G_N) (c0 : ℝ) :
     ¬ H_HorizonBoundaryCondition H M (fun _ A => kaulMajumdarS A G_N c0) := by
