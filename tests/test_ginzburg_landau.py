@@ -9,6 +9,8 @@ Validates:
 6. GL free energy consistency with full CW potential
 """
 
+from dataclasses import replace
+
 import pytest
 import numpy as np
 from src.adw.ginzburg_landau import (
@@ -592,11 +594,9 @@ class TestFluctuationCorrection:
         assert result.correction_magnitude >= 0
 
     def test_a_phase_not_stabilized(self):
-        """A-phase is NOT stabilized by fluctuation corrections.
+        """The assumed corrections keep the B-phase below the A-phase.
 
-        This is the key physics result: unlike He-3 where spin
-        fluctuations stabilize the A-phase, ADW's real tetrad
-        gauge structure prevents A-phase stabilization.
+        This follows from their positive signs. It is not a physics result.
         """
         result = self._get_correction()
         assert result.a_phase_stabilized is False
@@ -609,12 +609,20 @@ class TestFluctuationCorrection:
                 f"A-phase incorrectly stabilized at G/G_c = {ratio}"
             )
 
+    def test_phase_order_is_the_sign_of_the_assumed_coefficients(self):
+        """The A-phase wins exactly when beta_2 + beta_3 + beta_4 is negative."""
+        G_c = critical_coupling(1.0, 4)
+        coeffs = compute_gl_coefficients(2.0 * G_c, 1.0, 4)
+        shift = sum(self._get_correction().beta_i_corrected[1:4])
+        for offset, a_wins in [(1e-3, False), (-1e-3, True)]:
+            changed = replace(coeffs, beta_4=coeffs.beta_4 - shift + offset)
+            result = compute_fluctuation_corrections(changed)
+            assert result.a_phase_stabilized is a_wins
+
     def test_real_field_degeneracy_preserved(self):
         """Fluctuation corrections preserve I_2 = I_3 and I_1 = I_5 degeneracies.
 
-        This is the structural reason the B-phase ground state is
-        protected: the real-field degeneracies cannot be broken by
-        one-loop corrections because they are enforced by SO(3,1).
+        These identities hold for real fields. They do not fix the phase order.
         """
         result = self._get_correction()
         # beta_1 = beta_5 preserved

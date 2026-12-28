@@ -192,9 +192,8 @@ class FluctuationCorrection:
         delta_beta_i ~ (N_f / (4 pi^2)) * Lambda^{-2} * f_i(G/G_c)
     where f_i are dimensionless functions depending on the invariant structure.
 
-    For the real tetrad (SO(3,1) x GL(4)), the fluctuation corrections
-    preserve the I_2 = I_3 degeneracy, so they cannot break the B > A
-    energy ordering. This is fundamentally different from He-3.
+    The f_i used here are assumed positive functions, not derived ones, so an
+    unchanged phase order is a consequence of that choice.
 
     Attributes:
         beta_i_bare: Mean-field beta_i values [beta_1,...,beta_5]
@@ -680,9 +679,11 @@ def he3_comparison() -> list[He3Comparison]:
             he3_analog="GL beta_i from BCS pairing interaction",
             structural_match=True,
             note=(
-                "Both derived by expanding the effective potential to "
-                "fourth order in the order parameter near T_c (or G_c). "
-                "CW potential plays the role of the BCS free energy."
+                "Both use a quartic expansion of the effective potential near "
+                "T_c (or G_c), with the CW potential in the role of the BCS "
+                "free energy. The BCS beta_i are derived. The CW potential "
+                "fixes one quartic number, and its distribution over the five "
+                "invariants is a convention."
             ),
         ),
         He3Comparison(
@@ -769,11 +770,10 @@ def he3_comparison() -> list[He3Comparison]:
             note=(
                 "Structural mismatch: In He-3, spin fluctuations near a "
                 "ferromagnetic instability selectively enhance beta_2 and "
-                "beta_4, breaking the B > A energy ordering. In ADW, the "
-                "Gaussian tetrad fluctuation corrections preserve the "
-                "real-field degeneracies (I_2 = I_3, I_1 = I_5) and cannot "
-                "selectively enhance anisotropic invariants. The SO(3,1) "
-                "Lorentz gauge structure has no magnetic channel analog."
+                "beta_4, breaking the B > A energy ordering. For ADW no "
+                "magnetic channel has been identified. The corrections in this "
+                "module are assumed positive, so they keep the phase order "
+                "by construction."
             ),
         ),
         He3Comparison(
@@ -781,13 +781,12 @@ def he3_comparison() -> list[He3Comparison]:
             he3_analog="Ferromagnetic instability stabilizes A-phase at high P",
             structural_match=False,
             note=(
-                "Absent in ADW. In He-3, proximity to a ferromagnetic "
+                "None identified in ADW. In He-3, proximity to a ferromagnetic "
                 "instability provides the spin fluctuation feedback that "
-                "stabilizes the A-phase at elevated pressures. ADW has no "
-                "analog of this instability: the four-fermion interaction "
-                "does not couple to a magnetic channel, and the non-compact "
-                "SO(3,1) gauge group forbids a ferromagnetic-type divergence. "
-                "The A-phase remains unstabilized at all couplings."
+                "stabilizes the A-phase at elevated pressures. No analog of "
+                "this instability is known for the ADW four-fermion "
+                "interaction. That is not a proof that the A-phase cannot be "
+                "stabilized: the phase order in this module is assumed."
             ),
         ),
     ]
@@ -816,34 +815,26 @@ def compute_fluctuation_corrections(
 
         delta_beta_i = (N_f / (4 pi^2)) * Lambda^{-2} * f_i(G/G_c)
 
-    where f_i are dimensionless functions determined by the quartic vertex
-    structure of the Coleman-Weinberg potential.
+    where f_i are dimensionless functions. They are assumed here, not computed
+    from a loop integral: each is a positive constant times one common
+    susceptibility factor.
 
-    Critical structural result:
-    For the real tetrad field with gauge group SO(3,1) x GL(4), the
-    fluctuation corrections preserve the real-field degeneracies:
-        delta_beta_2 = delta_beta_3   (because I_2 = I_3 for real fields)
-        delta_beta_1 = delta_beta_5   (because I_1 = I_5 for real fields)
+    For real fields I_1 = I_5 and I_2 = I_3, and the f_i respect this:
+        delta_beta_1 = delta_beta_5,  delta_beta_2 = delta_beta_3.
+    These identities do not fix the order of the phases.
 
-    These degeneracies are enforced by the real orthogonality of SO(3,1),
-    not by fine-tuning. As a result, the corrected beta_i maintain the
-    same ground-state selection as the bare (mean-field) values: B-phase
-    remains the ground state.
+    Phase order in the quartic form: for n condensed directions
+        F = alpha n C^2 + [(beta_1 + beta_5) n^2 + (beta_2 + beta_3 + beta_4) n] C^4,
+    so for alpha < 0 and positive quartic coefficients the isotropic phase (n = 4)
+    is below the A-phase (n = 3) exactly when beta_2 + beta_3 + beta_4 > 0. The
+    assumed distribution of the bare beta_i and the assumed f_i are all positive,
+    so `a_phase_stabilized` is False for every coupling. That is an input of this
+    function. A correction that made the sum negative would reverse the order, and
+    nothing here excludes one.
 
-    This is DIFFERENT from He-3 because:
-    (a) No analog of spin fluctuation feedback — the ADW four-fermion
-        interaction does not have a magnetic channel that could selectively
-        enhance specific beta_i and break the real-field degeneracy.
-    (b) The gauge symmetry structure is different — SO(3,1) Lorentz symmetry
-        (non-compact, real representations) vs SO(3)_S spin-orbit symmetry
-        (compact, complex representations). The non-compact structure forbids
-        the ferromagnetic instability analog.
-    (c) The CW potential vertex structure is determined solely by det(e)
-        and Tr(e e^T), which are symmetric under permutation of eigenvalues.
-        No vertex can selectively enhance anisotropic invariants.
-
-    Result: A-phase remains unstabilized. The structural mismatch between
-    ADW and He-3 is fundamental, not an artifact of mean-field approximation.
+    In He-3 the spin fluctuation feedback changes the beta_i selectively. No
+    analogous channel has been identified for ADW, which is not a proof that
+    there is none.
 
     Args:
         coefficients: GL coefficients from compute_gl_coefficients
@@ -895,20 +886,13 @@ def compute_fluctuation_corrections(
     else:
         xi = 0.0
 
-    # The key point: for the real tetrad, all f_i are proportional
-    # to the SAME vertex structure (det + trace), so the corrections
-    # are uniform up to the same factors as the bare values.
-    #
-    # f_1 = f_5 (from I_1 = I_5 for real fields)
-    # f_2 = f_3 (from I_2 = I_3 for real fields)
-    # f_4 proportional to f_2 (from the Tr((e^T e)^2) vertex structure)
-    #
-    # This proportionality is the reason the B-phase ground state is
-    # protected against fluctuation corrections in ADW.
-    f_1 = xi * 0.5   # Trace-squared channel
-    f_2 = xi * 1.0   # Double-trace channel
+    # Assumed values, all positive multiples of xi. Only f_1 = f_5 and f_2 = f_3
+    # are fixed, by I_1 = I_5 and I_2 = I_3 for real fields. The numbers are not
+    # derived, and their signs keep the order of the phases (see the docstring).
+    f_1 = xi * 0.5   # Trace-squared channel (assumed)
+    f_2 = xi * 1.0   # Double-trace channel (assumed)
     f_3 = f_2        # Real-field degeneracy: I_3 = I_2
-    f_4 = xi * 1.0   # Internal-contraction channel
+    f_4 = xi * 1.0   # Internal-contraction channel (assumed)
     f_5 = f_1        # Real-field degeneracy: I_5 = I_1
 
     delta_beta = [
@@ -937,9 +921,8 @@ def compute_fluctuation_corrections(
     # F_A ~ alpha * 3 + (beta_1 * 9 + beta_2 * 3 + beta_3 * 3
     #                     + beta_4 * 3 + beta_5 * 9) * C^4
     #
-    # The ratio of quartic contributions determines ground state.
-    # Since delta_beta preserves the relative structure (due to
-    # real-field degeneracy), the B-phase remains favored.
+    # The minimum is -alpha^2 n^2 / (4 beta_eff), so the phase with the smaller
+    # beta_eff / n^2 is lower.
     beta_eff_B_corrected = (
         beta_corrected[0] * 16
         + beta_corrected[1] * 4
@@ -955,29 +938,22 @@ def compute_fluctuation_corrections(
         + beta_corrected[4] * 9
     )
 
-    # A-phase would be stabilized if its effective quartic coupling
-    # became smaller than B-phase's (lower quartic = deeper minimum
-    # for the same alpha). Since n_B > n_A, B-phase always has more
-    # negative F_min = -alpha^2 / (4 * beta_eff_phase).
-    # A-phase wins only if beta_eff_A / n_A^2 < beta_eff_B / n_B^2,
-    # i.e., if corrections selectively reduce beta_eff_A.
-    # For real tetrad: this cannot happen because the corrections
-    # are proportional to bare values.
+    # beta_eff_A / 9 - beta_eff_B / 16 = (beta_2 + beta_3 + beta_4) / 12, so the
+    # A-phase is lower only if that sum is negative.
     a_stabilized = bool(
         beta_eff_A_corrected / 9.0 < beta_eff_B_corrected / 16.0
     )
 
     mechanism = (
-        "Gaussian tetrad fluctuation corrections to GL beta_i. "
-        "For the real tetrad with SO(3,1) x GL(4) gauge symmetry, "
-        "the one-loop corrections preserve the real-field degeneracies "
-        "(delta_beta_2 = delta_beta_3, delta_beta_1 = delta_beta_5) "
-        "and cannot selectively enhance anisotropic invariants. "
-        "Unlike He-3, where spin fluctuations near a ferromagnetic "
-        "instability break the B > A ordering (BAM mechanism), "
-        "ADW has no analog magnetic channel. "
-        "The A-phase remains unstabilized: this is a fundamental "
-        "structural mismatch, not a mean-field artifact."
+        "Assumed fluctuation corrections to GL beta_i, one positive constant "
+        "per invariant times a common susceptibility factor. "
+        "They respect the real-field identities "
+        "(delta_beta_2 = delta_beta_3, delta_beta_1 = delta_beta_5). "
+        "The A-phase remains unstabilized because beta_2 + beta_3 + beta_4 "
+        "stays positive, which follows from the assumed signs and is not a "
+        "derived result. In He-3, spin fluctuations near a ferromagnetic "
+        "instability change the beta_i selectively; no analogous channel "
+        "has been identified for ADW."
     )
 
     return FluctuationCorrection(

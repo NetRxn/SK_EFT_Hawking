@@ -16,7 +16,7 @@ A unified project encompassing:
     * Fracton hydrodynamics as alternative Layer 2 (exponentially more UV info).
     * Backreaction: acoustic BHs cool toward extremality (opposite Schwarzschild).
     * Chirality wall: conditional breach (TPF evades 2/4 GS conditions).
-    * GL phase classification: B-phase ground state, A-phase unstabilizable.
+    * GL phase classification, with an assumed energy rule for anisotropic tetrads.
     * Routes closed: non-Abelian fracton (4 obstructions), fracton-gravity
       bootstrap (60% gap), both formally verified.
 

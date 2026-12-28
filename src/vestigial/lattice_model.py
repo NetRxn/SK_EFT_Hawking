@@ -13,9 +13,10 @@ The auxiliary action per site:
     S_aux = sum_x (1/2G) delta_ab e^a_mu(x) e^b_mu(x)
          = sum_x (1/2G) Tr(e^T e)
 
-Normalization: at e = C * 1 this is d * C^2 / (2G) per site. The potential
-V_eff(C) of formulas.adw_effective_potential has the tree term C^2 / (2G).
-The G of this module is therefore d = 4 times the G of V_eff.
+Normalization, in the default Euclidean signature: at e = C * 1 the action is
+d * C^2 / (2G) per site. The potential V_eff(C) of formulas.adw_effective_potential
+has the tree term C^2 / (2G). The G of this module is therefore d = 4 times the G of
+V_eff. With euclidean=False, Tr(e^T eta e) = (d - 2) C^2 and the factor is d - 2 = 2.
 
 This action has no fermion loop, so the model sampled from it alone has no
 critical coupling. A critical coupling belongs to V_eff.
