@@ -3005,7 +3005,8 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # `2026-06-08-2240-internal-adversarial:D2:9.1` predicted. Note that finding
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
-COUNT_LITERAL_CEILING = 81       # hardcoded "N theorems/modules/sorry" in paper prose
+# 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
+COUNT_LITERAL_CEILING = 72       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -3102,7 +3103,8 @@ NUMERICAL_LITERAL_CEILING = 98  # inline unit-bearing values outside \input{tabl
 #: 2026-11-21: 18 -> 7 after excluding standalone scalar macro definitions.
 #: The shared census input contributed the same non-rendered definitions to 16 bundles.
 #: 2026-12-27: 7 -> 6. The rewrite of the diamond-distance text in D9 removed one.
-SENTENCE_OVER_100_CEILING = 6
+#: 2026-12-27: 6 -> 4, the live count after the drafts merged that day.
+SENTENCE_OVER_100_CEILING = 4
 
 #: Advisory companion: sentences over 60 words. Reported, not gated — 60 words is
 #: long but defensible in a methods paragraph, and gating it would fire on correct

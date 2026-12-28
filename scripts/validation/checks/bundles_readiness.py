@@ -3589,7 +3589,9 @@ _APEX_VACUITY_DISCLOSURE_RE = re.compile(
 #: by withdrawing the apex; never by adding a name anywhere.
 #: 20 -> 19 on 2026-11-21. The E2 redraft (327e33bb3) withdrew its disclosed
 #: definitional temperature apex. Current measurement retains 15 undisclosed rows.
-APEX_VACUITY_CEILING = 19
+#: 19 -> 9 on 2026-12-27. The D5 rewrite withdrew nine flagged apexes and F withdrew one,
+#: from the draft and the claims list alike. The predicate is unchanged.
+APEX_VACUITY_CEILING = 9
 
 #: …of which the bundle's own `claims` string does not SAY the declaration is thin.
 #: **A RATCHET — it may only fall.**
@@ -3601,7 +3603,8 @@ APEX_VACUITY_CEILING = 19
 #: ceiling and NOT out of `APEX_VACUITY_CEILING` — so being honest is never room to add
 #: another. Remediation is per bundle and needs the draft read beside the metadata:
 #: `papers/AutomatedReviews/2026-08-15-apex-claims-unbacked/infra.md`.
-APEX_UNDISCLOSED_VACUITY_CEILING = 15
+#: 15 -> 5 on 2026-12-27: all ten withdrawn rows (D5 9, F 1) were undisclosed.
+APEX_UNDISCLOSED_VACUITY_CEILING = 5
 
 
 @register_check(
