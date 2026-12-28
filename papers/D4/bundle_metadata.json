@@ -153,7 +153,7 @@
     },
     {
       "name": "SKEFTHawking.wrt_S2xS1_eq_rank",
-      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding, NOT a proof of the Verlinde-formula chain, which it says is deferred pending Mathlib",
+      "claims": "§5.1 — Z_WRT(S^2 x S^1) = rk(C). ⚠️ DEFINITIONAL ENCODING: the draft states this is an `rfl` sanity-check on the definitional unfolding",
       "declared": "2026-08-07"
     },
     {
@@ -223,8 +223,58 @@
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.fibonacci_horizon_satisfies_H_HorizonBoundaryCondition",
-      "claims": "§7.1 — the boundary-condition bundle is SATISFIABLE, witnessed on the Fibonacci horizon. This is what stops the five-field Prop from being vacuous",
+      "claims": "The horizon boundary condition is satisfied by the Fibonacci category with an entropy proportional to the area",
       "declared": "2026-08-07"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_kaulMajumdar_horizonBC",
+      "claims": "SU(2)_k with the Kaul-Majumdar entropy satisfies the horizon boundary condition for every level k >= 2, from the area 6G on",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.abelian_MTC_falsifies_H_HorizonBoundaryCondition",
+      "claims": "A horizon whose simple objects all have dimension 1 fails the horizon boundary condition for every entropy function",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.doubledFibonacci_witness",
+      "claims": "The double of the Fibonacci category satisfies the horizon boundary condition with a linear entropy, and its central charge 0 is a multiple of 8",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_not_anomalyMatch",
+      "claims": "The central charge of SU(2)_k is not a multiple of 8 for any k >= 1",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.HorizonFixedLevelCount.log_levelCount_coefficients",
+      "claims": "The logarithm of the number of states of 2n spin-1/2 punctures at a fixed level has no term proportional to log n",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.HorizonFixedLevelCount.abs_log_levelCount_sub_le",
+      "claims": "The logarithm of the number of states of 2n spin-1/2 punctures at a fixed level is linear in n up to a bounded term",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_one_not_horizonBC",
+      "claims": "SU(2)_1 fails the horizon boundary condition for every entropy function",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.fibonacci_not_anomalyMatch",
+      "claims": "The central charge of the Fibonacci category is not a multiple of 8",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.SU2kSine.sineS_mul_transpose",
+      "claims": "The S-matrix of SU(2)_k is orthogonal at every level k",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.SU2kSine.sineS_verlinde",
+      "claims": "The Verlinde formula for the S-matrix of SU(2)_k gives the truncated Clebsch-Gordan rule at every level k, for every triple of labels",
+      "declared": "2026-12-28"
     },
     {
       "name": "SKEFTHawking.RTCasiniHuertaBounds.rt_entropy_pos",
@@ -247,21 +297,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.FKLW.OneParameterSubgroupSU2.Y_h_norm_le_half_pi_norm_sub_one",
-      "claims": "§9.4 — Mathlib-PR-quality SU(2) matrix-log Lipschitz bound, via the analytically-tight Jordan inequality",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.GroupCommutatorNearIdentity.groupCommutator_stability_nearIdentity",
-      "claims": "§9.3 Wave 1 — group-commutator stability near the identity",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.MatrixBCHCubic.bch_order_2_cubic_thm",
-      "claims": "§9.3 Wave 1 — the order-2 BCH cubic bound. The draft flags its constant 320 as loose by Dawson-Nielsen's own analysis",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.FKLW.SolovayKitaevLengthBound.three_lt_skLengthExponent",
       "claims": "§9.2 — the exponent sentinel c > 3",
       "declared": "2026-08-07"
@@ -272,44 +307,19 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevLengthBound.skLengthAtEpsilon_unconditional",
-      "claims": "§9.3 Wave 5 — the asymptotic length-at-precision headline, discharged unconditionally",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.FKLW.FibonacciNet.fibonacci_cover",
+      "claims": "ABSTRACT + Sec. 3: every U in SU(2) is within 1/1000 (spectral norm) of a braid word of at most 133 letters",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevQuantitative.solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict",
-      "claims": "ABSTRACT + §9.2 — THE quantitative Solovay-Kitaev headline: error <= epsilon AND polylog length bundled at the SAME algorithmic compile level, unlike weaker existence-only forms",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.FKLW.FibonacciNet.fibonacci_word_length",
+      "claims": "ABSTRACT + Sec. 3: length at most 15/4 (ln(1/(25 eps)))^(log 5/log(3/2)) for every 0 < eps <= 1/1000, about the emitted braid word",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.skApproxC_succ",
-      "claims": "§9.4 — the Path-A recursion unfolding, making the Dawson-Nielsen composition visible at the Lean term level rather than as an existential certificate",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.SkApproxCSuperQuadraticBound_holds",
-      "claims": "§9.4 — the super-quadratic shrinkage bound discharged at the calibrated K_compose = 1024, kernel-only",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.Y_h_eq_zero_in_regime_implies_eq_one",
-      "claims": "§9.4 — Y_h injectivity in the near-identity regime, closing the invalid branch",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict_constructive_unconditional",
-      "claims": "§9.4 — the constructive compiler, loose-epsilon regime, unconditional",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict_constructive_tight",
-      "claims": "§9.4 — the constructive compiler on the TIGHT-epsilon regime, bundling error and length at the same level. The draft's primacy claim rests on this one",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.GenericSU2.valid_branch_K_chain_le_K_compose_numeric_generic",
-      "claims": "§9.4 — The explicit numerical expression for the valid-branch calibration is bounded above by the defined composition constant.",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.exists_word_of_covers_two",
+      "claims": "Sec. 3: the SU(2) recursion from a base cover, step constant K = 5",
+      "declared": "2026-12-27"
     }
   ],
   "tier": 1,
@@ -320,9 +330,9 @@
   "stage10_status": "pending",
   "stage13_status": "pending",
   "stage13_redo_required": true,
-  "freshness_stale": true,
-  "source_manifest_last_regen": "2026-06-10T20:25:17Z",
-  "last_lift": "2026-05-31T15:37:22Z",
+  "freshness_stale": false,
+  "source_manifest_last_regen": "2026-12-28T11:42:39Z",
+  "last_lift": "2026-12-28T11:42:39Z",
   "stage10E_status": "shipped",
   "last_stage10E_authoring": "2026-05-23",
   "last_stage9_review": "2026-05-23T09:00:00Z",
@@ -346,7 +356,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 30,
+  "compiled_pages": 32,
   "compile_gate_ok": true,
   "critical_open": 4
 }

@@ -10,7 +10,7 @@ Phase 6u parametrizes the substrate over the generating alphabet so that additio
 
 **Headline goal:** ship a `SolovayKitaevGenericSU2` substrate that takes any generating set `G : Finset SU(2)` with proven closure-density and an ε₀-net witness, and produces the bundled-strict quantitative compilation theorem **mechanically**. Instantiate the parametric substrate at Clifford+T as the canonical second example to validate the refactor.
 
-**Predecessor:** Phase 6t Path A Option C (`docs/roadmaps/Phase6t_Roadmap.md`). Phase 6u is **strictly substrate-side**: a Mathlib-upstream-PR-quality public substrate for generic-alphabet quantitative Solovay–Kitaev compilation. Vendor-specific tuning, cert formats, and engagement scoping are out of scope for this roadmap.
+**Predecessor:** Phase 6t Path A Option C (`docs/roadmaps/Phase6t_Roadmap.md`). Phase 6u is **strictly substrate-side**: a Mathlib-upstream-PR-quality substrate for generic-alphabet quantitative Solovay–Kitaev compilation. Hardware-specific tuning and certificate formats are out of scope for this roadmap.
 
 **Project rule applied:** No new project-local axioms (Pipeline Invariant #15 RESPECTED). No `maxHeartbeats` overrides in proof bodies (Invariant #10). Tracked-Prop posture for any closure-density hypothesis that requires alphabet-specific algebraic-number-theoretic argument beyond Mathlib4 v4.29.1 — explicit user sign-off gate per Invariant #15.
 
@@ -294,13 +294,13 @@ example : solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict_constructiv
 
 ### Track T-S — Clifford+T over arbitrary SU(2)
 
-**Goal:** instantiate the generic substrate at `G = {H, T, S}` ⊂ SU(2) and produce a customer-shippable quantitative compilation theorem for arbitrary SU(2) targets using the Clifford+T gate set.
+**Goal:** instantiate the generic substrate at `G = {H, T, S}` ⊂ SU(2) and produce a quantitative compilation theorem for arbitrary SU(2) targets using the Clifford+T gate set.
 
 **Concrete decomposition:**
 
 **T-S.1 — Generating set + group structure** (~100-200 LoC). Define `H : SU(2) = (1/√2)[[1, 1], [1, -1]]`, `T = diag(1, e^{iπ/4})`, `S = diag(1, i) = T²` (or include S = T² as derived). Build `cliffordTGeneratingSet : GeneratingSet`. Note that S is in `⟨H, T⟩` (S = T²), so the minimal generating set is `{H, T}` with S as a derived element. The 24-element Clifford group is `⟨H, S⟩` (or `⟨H, T²⟩`); adding T gives universal.
 
-**T-S.2 — Closure-dense witness** (~300-600 LoC). Prove the `ClosureDenseWitness cliffordTGeneratingSet` value. This is the **Wave 2 hard step** per the productization walk-through:
+**T-S.2 — Closure-dense witness** (~300-600 LoC). Prove the `ClosureDenseWitness cliffordTGeneratingSet` value. This is the **Wave 2 hard step** of this track:
 - Strategy: construct X₁ ∈ 𝔰𝔲(2) such that `∀ t : ℝ, exp(t·X₁) ∈ closure(⟨H, T⟩ : Set _)`.
 - The witness candidate: `T·T·T = diag(1, e^{i·3π/4})` — but this is a discrete element, not a 1-parameter subgroup. The 1-parameter subgroup arises from a Bolzano-Weierstrass extraction analogous to Phase 6t's H_Fib_v4_witness, but the accumulation-point argument requires the *non-cyclotomic* nature of `e^{iπ/4}`'s relationship to the Clifford group's roots of unity.
 - Alternative strategy: use the **rotation-by-irrational-angle** argument explicitly — `(T·H)^n` for varying n hits a dense set on the great circle perpendicular to the T-rotation axis. Combine with H's reflection to get the second LI direction.
@@ -341,7 +341,7 @@ theorem solovayKitaev_dawson_nielsen_quantitative_cliffordT_strict_constructive_
 **T-A1.1 — Discretization layer** (~200-400 LoC). Define a finite subset `MS_grid ⊂ {MS(θ) : θ ∈ rational multiples of π/N for some grid N}` plus a finite 1Q rotation grid. Prove that the discretized alphabet has closure dense in SU(2) (or in the relevant 2-qubit subspace — trapped-ion MS is intrinsically 2-qubit).
 
 **T-A1.2 — Target group choice** (decision). MS(θ) is 2-qubit (acts on SU(4) for 2 ions). The Phase 6u substrate is currently SU(2)-targeted. Options:
-- (a) Restrict to single-qubit compilations (use only the 1Q rotation part of the trapped-ion alphabet, ignore MS): trivial substrate reuse but not commercially useful.
+- (a) Restrict to single-qubit compilations (use only the 1Q rotation part of the trapped-ion alphabet, ignore MS): trivial substrate reuse but not universal.
 - (b) Extend Phase 6u substrate to SU(4): substantial Lie-algebra work (𝔰𝔲(4) is dim 15 not 3; v4 IFT 3-direction discharge becomes 15-direction).
 - (c) Decompose target SU(4) compilation into a sequence of 2-qubit subspaces: needs `KAK decomposition` / `cosine-sine decomposition` infrastructure. This is a Mathlib-PR-quality lift (the underlying math — block-ZXZ + cosine-sine landscape — is public-domain; the substrate would need to be built out in Mathlib4).
 
@@ -401,7 +401,7 @@ Phase 6u surfaces several Mathlib-PR-quality lemmas that should be upstream-cont
 Per `BUNDLE_LIFT_PROCEDURE.md` Stage 13 hard gate:
 
 - **CP1 — after Wave 6**: fresh-context `claims-reviewer` agent on the generic substrate (W1-W6) + the Fibonacci re-derivation validation step.
-- **CP2 — after Track T-S**: fresh-context `claims-reviewer` agent on the Clifford+T instantiation + the customer-facing headline.
+- **CP2 — after Track T-S**: fresh-context `claims-reviewer` agent on the Clifford+T instantiation + the headline.
 - **CP3 — after each subsequent track**: per-track Stage 13 review on the instantiation deliverables.
 
 ### Pipeline Invariants

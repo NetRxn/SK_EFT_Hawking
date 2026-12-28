@@ -42,7 +42,8 @@ class ADWParams:
     lambda_UV : float
         Sakharov-Adler UV cutoff (natural units; same units as M).
     N_f : float
-        Fermion-flavor count (real for Lean compatibility).
+        Number of two-component fermions, the count of `G_N_sakharov`; a Dirac
+        field counts twice (real for Lean compatibility).
     chi_vest : float
         Wave 2 vestigial-phase susceptibility.
     """

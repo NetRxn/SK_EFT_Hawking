@@ -184,6 +184,16 @@ _WHITELIST = (
     "inspirehep.net",
     # citation graph lookups for priority and reception checks (added 2026-12-27)
     "api.openalex.org",
+    # author-hosted copies of cited papers (added 2026-12-27)
+    "web.stanford.edu",
+    # author-hosted copies of cited papers (added 2026-12-27)
+    "staff.aist.go.jp",
+    # author-hosted copies of cited papers (added 2026-12-27)
+    "www.mit.edu",
+    # Caltech's repository of its authors' papers (added 2026-12-27)
+    "authors.library.caltech.edu",
+    # NeurIPS proceedings, open access (added 2026-12-27)
+    "papers.nips.cc",
 )
 
 # Path-scoped destinations: (host, path_prefix). A URL passes iff its host matches the
@@ -197,6 +207,42 @@ _WHITELIST = (
 # it must be checkable against the actual sources. Add repos here one at a time — never
 # widen this to a bare "github.com" entry in _WHITELIST.
 _PATH_WHITELIST = (
+    ("github.com", "/google-deepmind/formal-papers"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/google-deepmind/formal-papers"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/google-deepmind/formal-papers-2023"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/google-deepmind/formal-papers-2023"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/google-deepmind/formal-papers-2025"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/google-deepmind/formal-papers-2025"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/LionSR/QICLean"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/LionSR/QICLean"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/LionSR/TNLean"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/LionSR/TNLean"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/hyllios/lean_dft"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/hyllios/lean_dft"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/TauCetiProject/TauCeti"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/TauCetiProject/TauCeti"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/Axiomatic-AI/AxQMLib"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/Axiomatic-AI/AxQMLib"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/RemiRobin/LeanBosonic"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/RemiRobin/LeanBosonic"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/chaeeundad/baandi"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/chaeeundad/baandi"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/englib-community/Englib"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/englib-community/Englib"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/zblore/csd-lean4"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/zblore/csd-lean4"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/PolaronFormalization/PolaronLibrary"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/PolaronFormalization/PolaronLibrary"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/kammmran/lean-dft-beyond-bo"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/kammmran/lean-dft-beyond-bo"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/Kuprel/quantum"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/Kuprel/quantum"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/quantum-atlas-ai/qatlib"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/quantum-atlas-ai/qatlib"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/rdlnmrn/purelib"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/rdlnmrn/purelib"),  # prior formal work (added 2026-12-28)
+    ("github.com", "/FormalCommons/symplectic-geometry"),  # prior formal work (added 2026-12-28)
+    ("raw.githubusercontent.com", "/FormalCommons/symplectic-geometry"),  # prior formal work (added 2026-12-28)
     # D12 blocking prior-art gate (the highest prior-art risk in that bundle):
     ("github.com", "/RemyDegenne/testing-lower-bounds"),
     ("raw.githubusercontent.com", "/RemyDegenne/testing-lower-bounds"),

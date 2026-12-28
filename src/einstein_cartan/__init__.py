@@ -16,9 +16,9 @@ for ``N_f`` Dirac fields.
 
 The Wave 6 **correctness-push** is a quantitative observational-bound
 theorem: at the natural microscopic point ``(Λ_UV, N_f, α_EC) =
-(M_Pl, 16, 1)`` and the cosmological-bath spin density
-``n_s ≃ 1.3×10⁻³⁹ GeV³``, the predicted torsion amplitude
-``|T_EC| ≃ 1.0×10⁻⁷⁷ GeV`` sits ~46 orders of magnitude below the
+(M_Pl, 16, 1)`` and the spin-density scale
+``n_s = T_CMB³ ≃ 1.3×10⁻³⁸ GeV³``, the predicted torsion amplitude
+``|T_EC| ≃ 1.0×10⁻⁷⁶ GeV`` sits ~45 orders of magnitude below the
 tightest published Kostelecky-Russell-Tasson cosmic-axial-torsion
 bound ``T < 10⁻³¹ GeV`` (PRL 100, 111102 (2008)).
 

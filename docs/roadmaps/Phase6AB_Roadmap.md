@@ -2,7 +2,7 @@
 
 **Status:** OPEN (2026-06-01). Bundle-target D6 §6. Builds on **Phase 6AA** (DONE, Stage-13 GREEN — see `Phase6AA_Roadmap.md` for the inherited decisions D1–D3, Tier discipline, and the shipped `SKEFTHawking.QuantumNetwork.*` substrate). Extends the idealized memoryless swap-chain envelope to realistic + broader verified envelopes.
 
-**Inherited (do NOT re-litigate):** pin v4.29.1/5e932f97; native-build on bare Mathlib (no LQI/native_decide/LeanCert); Bell-diagonal/Werner real-parameter representation (no density matrices/traceNorm); model-independent FIDELITY target; Pauli-error basis; dB-primitive attenuation; kernel-only NumericalBounds squeeze. **Stage-9 wiring (root import + counts regen) is part of shipping each wave** (the 6AA REQUIRED miss). **Leak:** never write the hyphenated private-repo directory name in public files (literal pre-commit grep).
+**Inherited (do NOT re-litigate):** pin v4.29.1/5e932f97; native-build on bare Mathlib (no LQI/native_decide/LeanCert); Bell-diagonal/Werner real-parameter representation (no density matrices/traceNorm); model-independent FIDELITY target; Pauli-error basis; dB-primitive attenuation; kernel-only NumericalBounds squeeze. **Stage-9 wiring (root import + counts regen) is part of shipping each wave** (the 6AA REQUIRED miss).
 
 ## Wave catalog
 | Wave | Content | Status |
@@ -18,6 +18,6 @@
 ## 🎯🎯 PHASE 6AB DONE (2026-06-01)
 All DONE gates met: W1–W5 shipped kernel-clean; decay-inclusive envelope (`decayInclusive_fidelity_envelope`) + general-Bell-diagonal envelope (`bellDiagSwapA_mem`) + repeater-recursion/QBER (`endToEndFidelity_nest_double`, `endToEnd_teleportation_useful`, `endToEndQBER_*`) proven; all new modules root-imported + counts regenerated; D6 §6 extended (LaTeX compile-clean) + preprint updated; **Stage-13 GREEN — FULLY CLEAN, no findings**. Held-out (not required): Horodecki teleportation (Haar lemma), general density-matrix layer.
 
-**OUT (not required for DONE):** Horodecki teleportation (Haar-integral lemma, research risk — optional W6); general density-matrix/trace-distance/diamond-norm layer (pre-demand: do NOT build); any private/product content (PUBLIC only).
+**OUT (not required for DONE):** Horodecki teleportation (Haar-integral lemma, research risk — optional W6); general density-matrix/trace-distance/diamond-norm layer (do NOT build).
 
 **DONE:** W1–W5 kernel-clean; decay-inclusive + general-Bell-diagonal envelope + repeater-recursion/SKR proven; all new modules root-imported + counts regenerated; D6 §6 extended (compile-clean) + preprint updated; Stage-13 FULLY CLEAN.

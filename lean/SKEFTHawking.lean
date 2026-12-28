@@ -670,6 +670,7 @@ import SKEFTHawking.TetradGapNumericalBridge
 import SKEFTHawking.ScalarRungInterpretation
 import SKEFTHawking.BHLGaugeEmbedding
 import SKEFTHawking.LeptonNumberPairing
+import SKEFTHawking.ScalarBubble
 import SKEFTHawking.MajoranaRung
 import SKEFTHawking.NeutrinoMixing
 import SKEFTHawking.MajoranaRungDecoupling
@@ -1845,6 +1846,9 @@ import SKEFTHawking.MatrixHeatTrace
 import SKEFTHawking.DiracKineticTrace
 import SKEFTHawking.RatioBarrier
 import SKEFTHawking.BHEntropyMicroscopic
+import SKEFTHawking.HorizonFixedLevelCount
+import SKEFTHawking.HorizonLevelGrowth
+import SKEFTHawking.HorizonModularWitness
 import SKEFTHawking.InducedGravityEntropy
 import SKEFTHawking.GammaStirling
 import SKEFTHawking.ContinuumCatalan
@@ -4219,6 +4223,8 @@ import SKEFTHawking.QuantumNetwork.FDTNoiseFloor
 import SKEFTHawking.QuantumNetwork.FDTLDPBridge
 -- Phase 6AM W4 (2026-06-09): quantum (Callen–Welton) coth floor — QHO CanonicalEnsemble meanEnergy from PhysLib.
 import SKEFTHawking.QuantumNetwork.QuantumFDTFloor
+-- The Haus–Caves limit from the mode commutators, an amplifier that attains it, and the noise floor at finite gain.
+import SKEFTHawking.QuantumNetwork.AmplifierNoiseLimit
 -- One bosonic mode: canonical thermal excess equals the vacuum-scattering excess (issue 236).
 import SKEFTHawking.GrapheneSingleModeNoise
 -- Phase 6AK Wave 6AK.3 (2026-06-03): unitary-error-basis exact diamond distance (two-qubit Pauli).
@@ -5576,6 +5582,8 @@ import SKEFTHawking.BrownPumpGate
 -- The same gate exponent for a pump carried around a torus-bundle seam: an odd number of eighths
 -- exactly when the dual order-two class has self-linking 1/2.
 import SKEFTHawking.TorusBundlePump
+-- The gapped path that carries the p+ip layer across any such seam, for -4 < mu < 0.
+import SKEFTHawking.TorusBundleLayerPath
 -- Phase 5q.H — the blueprint's [G2]/[Q1] MEMBRANE INDEX `D·F + O(D) + d(C)`, constructed from
 -- geometric data rather than declared as a field: the ambient Freedman-Kirby membrane, its three
 -- summands as computed quantities, and the pin-minus class extracted from the index.

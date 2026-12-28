@@ -1,3 +1,5 @@
+% Superseded by papers/D2 and papers/L2. Kept as a record and not a source for new text. Its account of
+% the Rokhlin interface and of the enumeration theorems is out of date; D2 states what is proved.
 \documentclass[aps,prl,twocolumn,superscriptaddress]{revtex4-2}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
@@ -302,30 +304,34 @@ argument, which we use as an external input rather than formalize.
 
 \subsection{With vs.\ without $\nu_R$}
 
-The $\mathbb{Z}_{16}$ anomaly and modular invariance are \emph{independent}
-constraints on $N_f$:
+The $\mathbb{Z}_{16}$ anomaly and modular invariance constrain $N_f$ as follows.
+The modular condition is $24 \mid n$ for $n$ Majorana--Weyl fermions, with
+$n = 16N_f$ or $15N_f$:
 
 \begin{center}
 \begin{tabular}{lccc}
 \hline
-& $\mathbb{Z}_{16}$ (with $\nu_R$) & $\mathbb{Z}_{16}$ (without $\nu_R$) & Modular inv. \\
+& $\mathbb{Z}_{16}$ & Modular inv. & Smallest $N_f$ for both \\
 \hline
-Constraint & none & $16 \mid N_f$ & $3 \mid N_f$ \\
-Minimal $N_f$ & any & 16 & 3 \\
-Combined min & \textbf{3} & $\mathrm{lcm}(16,3) = \textbf{48}$ & n/a \\
+With $\nu_R$ & none & $3 \mid N_f$ & \textbf{3} \\
+Without $\nu_R$ & $16 \mid N_f$ & $8 \mid N_f$ & \textbf{16} \\
 \hline
 \end{tabular}
 \end{center}
+
+For $n = 16N_f$ the modular condition is equivalent to $24 \mid c_-$. For
+$n = 15N_f$ it is weaker: $24 \mid c_-$ would require $16 \mid N_f$.
 
 With $\nu_R$, the $\mathbb{Z}_{16}$ anomaly \emph{automatically vanishes}
 for any $N_f$ (\texttt{z16\_anomaly\_always\_cancels\_with\_nu\_R} in
 \texttt{RokhlinBridge.lean}), leaving only modular invariance: $N_f = 3$
 is the minimal solution.
 
-Without $\nu_R$, both constraints must hold simultaneously.
-The minimal solution is $N_f = \mathrm{lcm}(16, 3) = 48$
-(\texttt{constraints\_without\_nu\_R}). Since $N_f = 3$ is observed,
-this provides formal evidence for the existence of $\nu_R$.
+Without $\nu_R$, the $\mathbb{Z}_{16}$ condition implies the modular one, and
+the minimal solution is $N_f = 16$
+(\texttt{EvenUnimodularRanks.without\_nuR\_z16\_implies\_T\_sq}). The observed
+$N_f = 3$ satisfies neither condition, so within these assumptions a
+three-generation spectrum without $\nu_R$ needs an additional sector.
 
 Rokhlin's theorem $16 \mid \sigma$ is, in this formalization, a kernel-pure
 theorem over the \texttt{SmoothSpinManifold4} interface
@@ -336,8 +342,7 @@ recovered from even-unimodularity plus that topological factor. The
 conditioning is irreducible: even-unimodularity alone yields only
 $8 \mid \sigma$, and Freedman's $E_8$ ($\sigma = 8$) shows $16 \mid \sigma$
 cannot follow from the intersection form alone. The bound is sharp: the K3 surface has
-$\sigma = -16$, while the E8 manifold has $\sigma = 8$ but is
-\emph{not} spin. Formally verified as
+$\sigma = -16$, while the E8 manifold has $\sigma = 8$ but is \emph{not} smoothable. Formally verified as
 \texttt{rokhlin\_strictly\_stronger}: $16 \nmid 8$.
 
 %% ══════════════════════════════════════════════════════════════════
@@ -356,9 +361,9 @@ independent argument for right-handed neutrinos.
 \item The factorization $24 = 8 \times 3$ connects zeta regularization
 (the ``24'') to fermion counting (the ``8''), with the generation
 constraint (the ``3'') as their ratio.
-\item Without $\nu_R$, the combined $\mathbb{Z}_{16}$ + modular invariance
-constraint requires $N_f = \mathrm{lcm}(16,3) = 48$, providing formal
-evidence for right-handed neutrinos from the observed $N_f = 3$.
+\item Without $\nu_R$, the $\mathbb{Z}_{16}$ condition requires $16 \mid N_f$ and
+the modular condition $24 \mid n$ requires $8 \mid N_f$. The observed $N_f = 3$ satisfies
+neither.
 \end{enumerate}
 
 The formal verification comprises \totaltheorems{}~theorems across

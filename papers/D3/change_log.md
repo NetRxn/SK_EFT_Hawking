@@ -2,6 +2,17 @@
 
 _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_manifest.py`. Append history accumulates as `scripts/bundle_append.py` invocations land._
 
+## 2026-12-27 — Induced constants, evaporation law, mass-gap scope and lattice section
+
+- **Counts (#465).** `N_f` counts Dirac fields and `N = 2N_f` two-component fermions. `G_N = 6π/(N_f Λ²) = 12π/(NΛ²)`, `G_c = 4π²/(N_f Λ²) = 8π²/(NΛ²)`, ratio `3/(2π)`. The entropy density, `a_4`, Stelle coefficients, torsion amplitude and `M_c` follow.
+- **Evaporation (#472).** The two-branch account is replaced by the first-order law `T ∝ (1 − 6ζ/x²)/x`. It heats down to `M_c` exactly when `ζ ≤ 2/9`; below `M_c` the sign is not determined. New figure `fig_first_order_evaporation_law.png`.
+- **Gapped phase.** `CondensationGravityRatio.newtonG_eq_of_minimum` gives `α_ADW = G/G_c` in the mass-gap model. Two of the three structural conditions on `α_ADW` are not met there.
+- **Scope of `G_c` (#586, #598).** `G_c` and results that use it refer to the mass-gap model. The string-net coupling is stated as a power-counting estimate.
+- **Lattice (#474).** The averaged tetrad is not an order parameter; the section states which observables are.
+- **Torsion (#629).** The background spin density is the scale `T_CMB³ = 1.3e-38 GeV³`, ten times the earlier input, and is stated as an upper estimate. The amplitude is 1.03e-76 GeV, 45 orders below the bound.
+- **Horizon category.** The boundary condition excludes abelian categories. The text no longer says that it selects the category.
+- Sources added: Fursaev 1995; Frolov, Fursaev and Zelnikov 1997; Visser 2002.
+
 ## 2026-05-31 — Stage-13 finding remediation: 🔴 RED → 🟢 GREEN
 
 Closed the 5 pre-existing blocker-class findings holding D3 at RED (CitationIntegrity / NarrativeGrounding on source papers paper22, paper36; never recorded in the supersession ledger):
@@ -305,3 +316,45 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
 - The Finazzi-Liberati-Sindoni paragraph names the two compared quantities as the condensate's grand-canonical and total ground-state energy densities, and states the acoustic geometry's range as wavelengths larger than the healing length. Checked against arXiv:1103.4841v2.
 - The error-correction paragraph no longer attributes a developed recovery dynamics to the D4 companion, which defines no recovery map.
 - No equation, number, figure or theorem reference changed. The bundle's review and freshness fields are unchanged.
+
+## 2026-12-28: Corrections after an independent physics read
+
+- Post-Newtonian section replaced. The linearised equation has one coupling, so γ = 1 for every α_ADW and solar-system tests do not measure it (#637). The matching falsifier was removed.
+- The order-a₄ comparison is kept as a check of the change of basis. The no-go and the fracton paragraphs were removed, with the Pretko-Radzihovsky reference (#638).
+- The horizon section states which two parts of the formal boundary condition the closed form and chiral SU(2)_k do not meet (#630).
+- The string-net estimate is written with an uncomputed coefficient, and the number was removed from the abstract.
+- α_ADW = 1 is described as a convention. The section on the field equations no longer presents it as a condition for general relativity.
+- The gap reaches the cutoff at G_c/(1 - ln 2); the statement that it stays below the cutoff was removed.
+- The sign of the vacuum energy is stated to depend on the regulator. The strong-energy statement is conditional on a positive net constant.
+- The critical-mass limits are stated to need massless inducing fields. Lattice, Sen comparison and gravitational-wave wording corrected.
+- Eight apex declarations that supported removed statements were deleted, and five claim descriptions were rewritten.
+
+## 2026-12-28: Corrections after a second independent physics read
+
+- The expansion about flat space is stated to assume that the vacuum energy is cancelled. The vacuum energy is a second relation for α_ADW, in which the cutoff cancels.
+- The mass-gap coupling is fixed by the observed Newton constant, G = (2π/3) G_N. Only G/G_c is open.
+- Levi-Civita uniqueness and one Bianchi theorem are no longer cited, because their hypotheses cannot hold in positive dimension (#640).
+- The condition 24 | c₋ is no longer called triviality in the Witt group, and c₋ = 8 N_g is stated as an assumption.
+- Corrected: the fermion count of the volume term, the coefficient of the null focusing equation, the sign in the linearised equation, and the centre symmetry with matter.
+- The horizon section, the abstract and the conclusion state where the area law is derived and where it is assumed.
+- Removed: the sums of a₄ coefficients that depend on the basis, and remarks left over from withdrawn claims.
+- Figures: the gravitational-wave label gives 6 × 10⁻¹⁵, and the vacuum-energy figure has a neutral title.
+- After a recheck of these changes by the same reader: the curvature estimate is limited to α_ADW of order one, the vacuum-energy relation to the ungapped loop, and the null focusing bound to twist-free congruences that obey the null energy condition. The modular-invariance condition is recorded as arithmetic and not as a requirement on the horizon. The limit x ≤ 1.51 is removed, because the approximation behind it fails before M_c.
+- The closed-form Riccati solution is no longer called a derivation of focusing. That it solves the equation is not formalised.
+
+## 2026-12-28: Corrections after the third independent read
+
+- Torsion: α_EC = α_ADW holds for an Einstein–Cartan action. The fermion loop alone has R − (9/4) T² at order a₂ and gives α_EC = α_ADW/9. The quoted amplitude is the Einstein–Cartan value, the larger of the two.
+- The abstract states the conditions of the evaporation result and of β = 1, and calls the susceptibility range adopted.
+- The vacuum-energy conclusion is limited to a substrate of Dirac fields.
+- Section 9 says that its gauge-theory statements are not derived from the substrate.
+- The consistency of the Penrose hypotheses cites a witness on the real line.
+- The horizon logarithm is stated with its condition: the Chern–Simons level has to grow with the area. The finite-level count is given (issue 647).
+- The puncture number and the additive constant of the state count are corrected.
+
+## 2026-12-28: The level condition is proved
+
+- The condition on the Chern-Simons level is now cited to `log_spinHalfCount_iff`, and the missing
+  logarithm at fixed level to `log_levelCount_coefficients` (#647).
+- The equivalence holds for a bounded remainder and for spin-1/2 punctures. The abstract and section 5
+  say so, and the case of a slowly growing remainder is marked as an estimate.

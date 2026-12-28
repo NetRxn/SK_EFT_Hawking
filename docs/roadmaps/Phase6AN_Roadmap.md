@@ -55,8 +55,8 @@ kernel-pure; Gate met.
 
 **✅ STATUS: COMPLETE (2026-06-08) — two-sided-bounds form (the gate's stated alternative).** New module
 `QuantumNetwork/NetworkCapacity.lean` (kernel-pure `{propext,Classical.choice,Quot.sound}`, no new
-axioms). **Scout result:** Mathlib has NO network-flow/max-flow-min-cut theory, and there was no public
-single-path capacity to generalize (the `composite`/`plobCap` notion is private). Full strong-duality
+axioms). **Scout result:** Mathlib has NO network-flow/max-flow-min-cut theory, and this repository had no
+single-path capacity theorem to generalize. Full strong-duality
 MFMC over arbitrary graphs is a separate large development; per the gate's explicit alternative
 ("*or the achievable lower + converse upper bounds*") the wave ships the genuine flow-network framework:
 `FlowNetwork` (capacity-weighted graph + source/sink), `IsFeasibleFlow`, `flowValue`, `IsCut`, `cutCap`;
@@ -66,7 +66,7 @@ capacity, via conservation telescoped across the cut); **witnessed max-flow–mi
 `network_capacity = minCut` exhibited from weak duality without the strong-duality existence theorem);
 **achievable lower bound / single-path specialization** `path3_capacity_eq_bottleneck` (two-hop path
 `s→m→t`: bottleneck `min c₁ c₂` is achieved by a feasible flow AND equals the min-cut — the network
-reading of `composite = min-cut over a path`); repeaterless corollary `path3_repeaterless_bottleneck`
+reading of min-cut over a path); repeaterless corollary `path3_repeaterless_bottleneck`
 (link capacities `= plobBound η`). Gate met (achievable lower + converse upper bounds, kernel-pure).
 
 **🏆 FULL MAX-FLOW–MIN-CUT STRONG DUALITY — COMPLETE (2026-06-08, on user request; built from
@@ -85,7 +85,7 @@ single-edge local pushes (`exc_push_forward`), convex δ-rescaling (`exc_convex`
 (cycle removal from `Relation.ReflTransGen`). The weak-duality + path-bottleneck results above remain;
 this supersedes them with the full equality.
 
-- **Goal:** generalize single-path bottleneck capacity (`composite = min-cut over a path`) to a **network**:
+- **Goal:** generalize single-path bottleneck capacity (min-cut over a path) to a **network**:
   the max achievable end-to-end capacity over a graph equals the min-cut over all source–sink cuts
   (max-flow-min-cut for entanglement-distribution capacities). **Verdict: reachable-moderate** — graph-theoretic;
   check Mathlib for an existing max-flow-min-cut (likely partial) and build the capacity-specialization.

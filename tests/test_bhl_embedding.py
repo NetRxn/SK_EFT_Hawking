@@ -1,9 +1,4 @@
-"""Phase 5z Wave 1b tests: BHL gauge-embedding numerics.
-
-Tests for the concrete BHL leading-order Higgs mass formula, the BHL gap
-problem demonstration, and the Hill 2025 bilocal correction recovering
-m_H = 125 GeV.
-"""
+"""Tests for top-quark condensation: minimal model and Hill's extended bound state."""
 
 from __future__ import annotations
 
@@ -11,179 +6,182 @@ import math
 
 import numpy as np
 import pytest
+from scipy.linalg import eigh_tridiagonal
 
+from src.core.constants import EW_PARAMS, TOP_CONDENSATION
 from src.core.formulas import (
-    bhl_higgs_mass,
-    bhl_minimal_overshoot_factor,
-    bilocal_correction_factor,
-    bilocal_corrected_higgs_mass,
+    bilocal_quartic_estimate,
+    one_loop_gauge_couplings_sq,
+    one_loop_top_higgs_running,
     pagels_stokar_vev_sq,
+    quark_loop_couplings_sq,
 )
 from src.scalar_rung import (
-    bhl_minimal_prediction,
-    bhl_gap_against_pdg,
-    bilocal_correction_required,
-    bilocal_correction_scan,
-    bhl_pagels_stokar_vev_check,
+    bilocal_coupling,
+    bilocal_excess,
+    bilocal_scale,
+    bilocal_yukawa,
+    compositeness_masses,
+    higgs_mass_from_vanishing_quartic,
+    quark_loop_masses,
 )
 
+# Cvetič 1999, Table I: cutoff, quark-loop (m_t, m_H), one-loop running (m_t, m_H), in GeV
+TABLE_I = [
+    (1e19, 143, 289.5, 218, 239),
+    (1e17, 153, 309, 223, 246),
+    (1e15, 165, 333, 229, 256),
+    (1e13, 179.5, 364, 237, 268),
+    (1e11, 200, 406, 248, 285),
+    (1e9, 228, 468, 264, 310),
+    (1e7, 276, 571.5, 293, 354),
+    (1e5, 378, 814.5, 360, 455),
+    (1e4, 519, 1235, 455, 605),
+]
 
-class TestBHLLeadingOrder:
-    """BHL leading-order m_H = sqrt(2) * m_t (Nambu sum rule)."""
 
-    def test_bhl_higgs_mass_at_top_220(self):
-        m_h = bhl_higgs_mass(220.0)
-        assert m_h == pytest.approx(311.13, abs=0.01)
+class TestMinimalModel:
+    @pytest.mark.parametrize("cutoff,m_t,m_h,_t,_h", TABLE_I)
+    def test_quark_loop_table(self, cutoff, m_t, m_h, _t, _h):
+        assert quark_loop_masses(cutoff) == pytest.approx((m_t, m_h), abs=0.55)
 
-    def test_bhl_higgs_mass_ratio_is_sqrt2(self):
-        m_t = 173.0
-        ratio = bhl_higgs_mass(m_t) / m_t
-        assert ratio == pytest.approx(math.sqrt(2.0), rel=1e-12)
+    @pytest.mark.parametrize("cutoff,_t,_h,m_t,m_h", TABLE_I)
+    def test_one_loop_table(self, cutoff, _t, _h, m_t, m_h):
+        assert compositeness_masses(cutoff) == pytest.approx((m_t, m_h), rel=0.01)
 
-    def test_bhl_higgs_mass_positive(self):
-        for m_t in [50.0, 100.0, 173.0, 220.0, 500.0]:
-            assert bhl_higgs_mass(m_t) > 0
+    def test_quark_loop_ratio_is_two(self):
+        # m_H = 2 m_t up to the running between the two scales
+        m_t, m_h = quark_loop_masses(1e19)
+        assert 2.0 < m_h / m_t < 2.03
 
-    def test_bhl_higgs_mass_rejects_nonpositive(self):
+    def test_both_masses_exceed_experiment(self):
+        for cutoff in np.logspace(4, 19, 6):
+            m_t, m_h = compositeness_masses(cutoff)
+            assert m_t > 1.2 * EW_PARAMS["M_TOP_GEV"] and m_h > 1.8 * EW_PARAMS["M_H_GEV"]
+
+    def test_rejects_low_cutoff(self):
         with pytest.raises(ValueError):
-            bhl_higgs_mass(0.0)
+            compositeness_masses(1e3)
         with pytest.raises(ValueError):
-            bhl_higgs_mass(-1.0)
+            quark_loop_couplings_sq(100.0, 50.0)
 
 
-class TestBHLGapProblem:
-    """The BHL minimal prediction overshoots PDG m_H by ~2.5×."""
+class TestRunning:
+    def test_gauge_couplings_at_m_z(self):
+        g = (0.127, 0.446, 1.44)
+        assert one_loop_gauge_couplings_sq(91.0, g, 91.0) == pytest.approx(g)
+        up = one_loop_gauge_couplings_sq(1e4, g, 91.0)
+        # d(1/g²)/d ln μ = −b/8π²
+        slope = [(1 / u - 1 / a) / math.log(1e4 / 91.0) * 8 * math.pi ** 2 for u, a in zip(up, g)]
+        assert slope == pytest.approx([-41 / 6, 19 / 6, 7])
 
-    def test_overshoot_factor_at_pdg(self):
-        factor = bhl_minimal_overshoot_factor()
-        # m_H_BHL ≈ 311 / 125.20 ≈ 2.485
-        assert factor == pytest.approx(2.485, abs=0.01)
+    def test_gauge_inputs(self):
+        # Cvetič, after Eq. (2.20)
+        assert [TOP_CONDENSATION[k] for k in ("G1_SQ_MZ", "G2_SQ_MZ", "G3_SQ_MZ")] == [
+            0.127, 0.446, 1.44]
 
-    def test_gap_against_pdg_positive(self):
-        gap = bhl_gap_against_pdg()
-        assert gap["m_H_BHL_GeV"] > gap["m_H_PDG_GeV"]
-        assert gap["overshoot_factor"] > 2.0
-        assert gap["gap_GeV"] > 150.0
+    def test_yukawa_only(self):
+        d_y, d_lam = one_loop_top_higgs_running(1.0, 0.0, (0.0, 0.0, 0.0))
+        k = 16 * math.pi ** 2
+        assert d_y == pytest.approx(9 / k) and d_lam == pytest.approx(-12 / k)
 
-    def test_minimal_prediction_includes_sqrt2(self):
-        pred = bhl_minimal_prediction()
-        assert pred["m_t_GeV"] == 220.0
-        assert pred["m_H_over_m_t"] == pytest.approx(math.sqrt(2.0))
+    def test_gauge_terms(self):
+        k = 16 * math.pi ** 2
+        d_y, d_lam = one_loop_top_higgs_running(1.0, 1.0, (0.1, 0.2, 0.3))
+        assert d_y * k == pytest.approx(9 - 2 * (2.4 + 0.45 + 17 / 120))
+        assert d_lam * k == pytest.approx(12 - 2.1 + 0.09 + 0.03 + 0.0075)
 
 
-class TestBilocalCorrection:
-    """Hill 2025 bilocal correction recovering m_H = 125 GeV."""
+class TestExtendedBoundState:
+    def test_critical_coupling(self):
+        # Hill, Eq. (87)
+        assert bilocal_coupling(0.0) == pytest.approx(1.06940, abs=5e-6)
 
-    def test_dilution_factor_basic(self):
-        d = bilocal_correction_factor(0.5, 1.0)
-        assert d == pytest.approx(0.5)
+    def test_scale_is_six_tev(self):
+        # Hill, Eqs. (114) and (122): 5.9 TeV by an estimate, 5.23 TeV with a fit
+        assert bilocal_scale(1.0, 88.0) == pytest.approx(5.99e3, rel=2e-3)
 
-    def test_dilution_pointlike_limit(self):
-        # Equal phi → dilution = 1 (BHL minimal limit)
-        d = bilocal_correction_factor(1.0, 1.0)
-        assert d == pytest.approx(1.0)
+    def test_default_mass_parameter_is_m_h_over_root_two(self):
+        assert bilocal_scale() == pytest.approx(
+            bilocal_scale(1.0, 88.0) * EW_PARAMS["M_H_GEV"] / math.sqrt(2) / 88.0)
+        assert bilocal_scale() == pytest.approx(6.03e3, rel=2e-3)
 
-    def test_dilution_rejects_nonpositive(self):
+    def test_eigenvalue_equation(self):
+        # u″ = (μ² − c e^(−2r)/r) u on a grid, lowest eigenvalue −μ²
+        mu, n, r_max = 0.1, 4000, 60.0
+        s = np.linspace(0, 1, n + 2)[1:-1]
+        r, h = r_max * s ** 2, 1 / (n + 1)
+        # u = √(r′) w turns the equation in s into a symmetric matrix
+        dr = 2 * r_max * s
+        half = 2 * r_max * np.linspace(h / 2, 1 - h / 2, n + 1)
+        diag = (1 / half[:-1] + 1 / half[1:]) / h ** 2 / dr
+        off = -1 / half[1:-1] / h ** 2 / np.sqrt(dr[:-1] * dr[1:])
+        c = math.pi * bilocal_coupling(mu)
+        low = eigh_tridiagonal(diag - c * np.exp(-2 * r) / r, off, select="i",
+                               select_range=(0, 0))[0][0]
+        assert low == pytest.approx(-mu ** 2, rel=0.01)
+
+    def test_yukawa_grows_like_the_square_root(self):
+        assert bilocal_yukawa(0.004) / bilocal_yukawa(0.001) == pytest.approx(2.0, rel=0.01)
+
+    def test_tuning_is_linear(self):
+        assert bilocal_excess(0.01) == pytest.approx(6.742e-3, rel=1e-3)
+        assert bilocal_excess(0.02) / bilocal_excess(0.01) == pytest.approx(2.0, rel=0.01)
+
+    def test_quartic_estimate(self):
+        # Hill, Eq. (131): 0.23; and the equation it solves
+        lam = bilocal_quartic_estimate(1.0, 6000 / 88)
+        assert lam == pytest.approx(0.23, abs=0.001)
+        c = 3 / (4 * math.pi ** 2) * math.log(6000 / 88)
+        assert lam == pytest.approx((1 - lam - lam ** 2) * c)
+        for g in (0.7, 1.3):
+            lam = bilocal_quartic_estimate(g, 6000 / 88)
+            assert lam == pytest.approx((g ** 4 - g ** 2 * lam - lam ** 2) * c)
+
+    def test_higgs_mass_with_gauge_couplings(self):
+        # Running top mass of 163 GeV, and the pole mass, which gives too much
+        assert higgs_mass_from_vanishing_quartic(6e3, 163.0) == pytest.approx(98.5, abs=0.5)
+        assert higgs_mass_from_vanishing_quartic(6e3) == pytest.approx(109.8, abs=0.5)
+
+    def test_quartic_without_gauge_couplings(self):
+        # A constant Yukawa coupling of 1: dλ/dt = 12(λ² + λ − 1)/16π² has a closed solution
+        lam, t, dt = 0.0, math.log(6e3), -1e-4
+        while t > math.log(123.0):
+            lam += dt * one_loop_top_higgs_running(1.0, lam, (0.0, 0.0, 0.0))[1]
+            t += dt
+        x = lambda y: math.log((y + (1 + math.sqrt(5)) / 2) / ((math.sqrt(5) - 1) / 2 - y))
+        assert (x(lam) - x(0.0)) / math.sqrt(5) == pytest.approx(
+            12 / (16 * math.pi ** 2) * math.log(6e3 / 123.0), rel=1e-3)
+        # Integrated, the estimate of Eq. (131) becomes 0.267, or a Higgs mass of 127 GeV
+        assert lam > bilocal_quartic_estimate(1.0, 6e3 / 123.0)
+
+    def test_rejects_bad_input(self):
         with pytest.raises(ValueError):
-            bilocal_correction_factor(-1.0, 1.0)
+            bilocal_coupling(0.5)
         with pytest.raises(ValueError):
-            bilocal_correction_factor(1.0, 0.0)
-
-    def test_corrected_mass_at_pointlike_recovers_bhl(self):
-        m_t = 220.0
-        corrected = bilocal_corrected_higgs_mass(1.0, m_t)
-        bhl = bhl_higgs_mass(m_t)
-        assert corrected == pytest.approx(bhl, rel=1e-12)
-
-    def test_corrected_mass_at_dilution_402_matches_pdg(self):
-        # Hill 2025 natural value: dilution ≈ 0.402 → m_H ≈ 125 GeV
-        m_h = bilocal_corrected_higgs_mass(0.402, 220.0)
-        assert m_h == pytest.approx(125.07, abs=0.5)
-
-    def test_required_dilution_for_pdg(self):
-        d = bilocal_correction_required(125.20, 220.0)
-        # At m_t = 220, m_H_BHL ≈ 311, so dilution = 125.20/311.13 ≈ 0.402
-        assert d == pytest.approx(0.4024, abs=0.001)
-        assert 0 < d < 1
-
-    def test_corrected_mass_rejects_nonpositive(self):
+            bilocal_yukawa(0.0)
         with pytest.raises(ValueError):
-            bilocal_corrected_higgs_mass(0.0, 220.0)
+            bilocal_quartic_estimate(1.0, 0.5)
         with pytest.raises(ValueError):
-            bilocal_corrected_higgs_mass(0.5, 0.0)
-
-
-class TestBilocalScan:
-    """Scan-style utilities for figure generation."""
-
-    def test_scan_monotonic_in_dilution(self):
-        # Higher dilution → higher corrected m_H (linear relationship)
-        dilutions = np.linspace(0.1, 1.0, 10)
-        masses = bilocal_correction_scan(dilutions)
-        assert masses.shape == (10,)
-        # Strictly monotonic increasing
-        assert np.all(np.diff(masses) > 0)
-
-    def test_scan_endpoints_match_formulas(self):
-        # At dilution = 1.0 → BHL minimal; at 0.402 → PDG
-        masses = bilocal_correction_scan(np.array([0.402, 1.0]))
-        assert masses[0] == pytest.approx(125.07, abs=0.5)
-        assert masses[1] == pytest.approx(bhl_higgs_mass(220.0), rel=1e-12)
+            higgs_mass_from_vanishing_quartic(100.0)
+        with pytest.raises(ValueError):
+            higgs_mass_from_vanishing_quartic(6e3, 100.0)
+        for g_y in (0.05, 3.0):
+            with pytest.raises(ValueError):
+                bilocal_scale(g_y)
+        with pytest.raises(ValueError):
+            quark_loop_masses(1e3)
 
 
 class TestPagelsStokar:
-    """Pagels-Stokar EW VEV formula sanity."""
+    def test_electroweak_scale(self):
+        # The quark-loop top mass at 10^19 GeV reproduces v
+        assert pagels_stokar_vev_sq(3, 143.4, 1e19) == pytest.approx(246.2 ** 2, rel=2e-3)
 
-    def test_vev_sq_positive_at_sm_benchmark(self):
-        # SM: N_c = 3, m_t = 173, Λ = M_Pl ≈ 1.22e19
-        v_sq = pagels_stokar_vev_sq(3, 173.0, 1.22e19)
-        assert v_sq > 0
+    def test_grows_with_the_cutoff(self):
+        assert pagels_stokar_vev_sq(3, 173.0, 1e19) > pagels_stokar_vev_sq(3, 173.0, 1e15)
 
-    def test_vev_sq_check_wraps_correctly(self):
-        v_sq_a = pagels_stokar_vev_sq(3, 173.0, 1.22e19)
-        v_sq_b = bhl_pagels_stokar_vev_check()
-        assert v_sq_a == pytest.approx(v_sq_b, rel=1e-12)
-
-    def test_vev_sq_rejects_nonpositive(self):
-        with pytest.raises(ValueError):
-            pagels_stokar_vev_sq(0, 173.0, 1e19)
-        with pytest.raises(ValueError):
-            pagels_stokar_vev_sq(3, 0.0, 1e19)
-        # Λ ≤ m_t fails (no log)
-        with pytest.raises(ValueError):
-            pagels_stokar_vev_sq(3, 173.0, 100.0)
-
-    def test_vev_sq_grows_with_log_lambda(self):
-        # Larger UV cutoff → larger ln(Λ²/m_t²) → larger v²
-        v1 = pagels_stokar_vev_sq(3, 173.0, 1e15)
-        v2 = pagels_stokar_vev_sq(3, 173.0, 1e19)
-        assert v2 > v1
-
-
-class TestBHLLeanCrossReferences:
-    """Validates Lean-side identities at numerical level."""
-
-    def test_lean_thm_bhl_higgs_mass_eq_sqrt2(self):
-        # Lean: bhlHiggsMass_eq_sqrt2_times_top
-        for m_t in [50.0, 100.0, 173.0, 220.0]:
-            assert bhl_higgs_mass(m_t) == pytest.approx(
-                math.sqrt(2.0) * m_t, rel=1e-12
-            )
-
-    def test_lean_thm_bhl_higgs_mass_sq(self):
-        # Lean: bhlHiggsMass_sq states (bhlHiggsMass m_t)^2 = 2 * m_t^2
-        for m_t in [50.0, 173.0, 220.0]:
-            m_h = bhl_higgs_mass(m_t)
-            assert m_h ** 2 == pytest.approx(2 * m_t ** 2, rel=1e-12)
-
-    def test_lean_thm_bhl_minimal_overshoots_250(self):
-        # Lean: bhl_minimal_overshoots_pdg states 250 < bhlMinimalHiggsMass
-        # Numerical: bhlMinimalHiggsMass = sqrt(2) * 220 ≈ 311.13 > 250 ✓
-        bhl_minimal = bhl_higgs_mass(220.0)
-        assert bhl_minimal > 250.0
-
-    def test_lean_thm_bilocal_correction_can_match_pdg(self):
-        # Lean: bilocal_correction_can_match_pdg uses dilution = 0.402,
-        # phi_inf = 1, m_t = 220. Matches |m_H - 125| < 1.
-        m_h = bilocal_corrected_higgs_mass(0.402, 220.0)
-        assert abs(m_h - 125.0) < 1.0
+    def test_rejects_nonpositive(self):
+        for args in ((0, 173.0, 1e19), (3, 0.0, 1e19), (3, 173.0, 100.0)):
+            with pytest.raises(ValueError):
+                pagels_stokar_vev_sq(*args)

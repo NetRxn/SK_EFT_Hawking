@@ -104,6 +104,19 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-deregister-2026-12-27T09:49:52Z",
       "notes": "The draft used this module only for the large-deviation tail bound fdt_rare_event_tail, cited in the Discussion sentence on the companion paper. That sentence is removed. The amplifier-floor theorem the draft states is in QuantumFDTFloor, which stays registered."
+    },
+    {
+      "date": "2026-12-28T11:13:36Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Register-lean-modules",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "AmplifierNoiseLimit"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-28T11:13:36Z",
+      "notes": "The finite-gain amplifier passage in Sec. sec:intro states theorems of this module (#467)."
     }
   ]
 }

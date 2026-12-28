@@ -24,8 +24,7 @@ already contains the classical noise, so the two are not added.
   signal-to-noise ratio is smaller against the quantum density than against the classical one.
 * `fdt_noise_floor_amplifier`: the floor with the noise of a phase-insensitive amplifier. The
   Caves bound in the high-gain limit, `A ≥ ℏω/2`, is a hypothesis. At power gain `G` the bound is
-  `(ℏω/2)(1 − 1/G)`. Deriving it needs the bosonic ladder algebra `[a,a†]=1`, which PhysLib does
-  not provide.
+  `(ℏω/2)(1 − 1/G)`, which `AmplifierNoiseLimit.lean` derives from the mode commutators.
 
 Invariants: kernel-pure `{propext, Classical.choice, Quot.sound}`; no project-local axioms;
 no `maxHeartbeats`; no `native_decide`.

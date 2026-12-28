@@ -934,7 +934,7 @@ def check_accepted_findings_carry_rationale() -> CheckResult:
 #: Repayment, not a predicate change.
 #: Exact known module IDs now resolve through the shared lookup. The same
 #: measured link population has fewer unresolved targets.
-UNRESOLVED_CHAIN_LINK_CEILING = 86
+UNRESOLVED_CHAIN_LINK_CEILING = 83
 
 _LEAN_LINK_KINDS = frozenset({"theorem", "axiom", "lemma"})
 

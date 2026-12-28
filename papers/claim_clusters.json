@@ -1,9 +1,9 @@
 {
-  "cluster_count": 7,
+  "cluster_count": 122,
   "clusters": [
     {
       "confidence": 1.0,
-      "constructed_at": "2026-08-09T15:29:14Z",
+      "constructed_at": "2026-12-28T08:23:58Z",
       "constructed_by": "cluster_detect.py:exact",
       "human_confirmed_at": null,
       "id": "claim_cluster:exact:07278724",
@@ -21,7 +21,7 @@
     },
     {
       "confidence": 1.0,
-      "constructed_at": "2026-08-09T15:29:14Z",
+      "constructed_at": "2026-12-28T08:23:58Z",
       "constructed_by": "cluster_detect.py:exact",
       "human_confirmed_at": null,
       "id": "claim_cluster:exact:fd6e89cf",
@@ -39,7 +39,2023 @@
     },
     {
       "confidence": 1.0,
-      "constructed_at": "2026-08-09T15:29:14Z",
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:de00adc8",
+      "label": "If this $\\mathbb{Z}_4$ is an exact symmetry, other fields must supply index $3$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:de00adc8",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:de00adc8"
+      ],
+      "normalized_hash": "de00adc8"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:4fa7f30e",
+      "label": "A left-handed Weyl fermion of odd charge $q$ has index $(11q^3-5q)/6 \\bmod 16$~\\cite{Hsieh2018,WanWang2025}, which is $1$ for $q\\equiv1$ and $-1$ for $q\\equiv3 \\bmod 4$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:4fa7f30e",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:4fa7f30e"
+      ],
+      "normalized_hash": "4fa7f30e"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:f4b2d612",
+      "label": "We normalize the charge as $X=5(B-L)-4Y$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:f4b2d612",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:f4b2d612"
+      ],
+      "normalized_hash": "f4b2d612"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:7f1366f3",
+      "label": "The statements below about sums of indices are proved in \\texttt{MixedChargeAnomalyIndex.lean} and \\texttt{DarkSectorSynthesis.lean}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:7f1366f3",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:7f1366f3"
+      ],
+      "normalized_hash": "7f1366f3"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:955ece01",
+      "label": "\\emph{Three sterile neutrinos} (S-0), each of charge $5$, have index $3$ and cancel the anomaly.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:955ece01",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:955ece01"
+      ],
+      "normalized_hash": "955ece01"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:e0899c87",
+      "label": "\\emph{Topological order without particles} (T-0) cannot cancel it.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:e0899c87",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:e0899c87"
+      ],
+      "normalized_hash": "e0899c87"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:997e824b",
+      "label": "A gapped phase that preserves the symmetry and is described by a topological field theory has an even index~\\cite{CordovaOhmori2020,Wang2021}, and no even index equals $3$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:997e824b",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:997e824b"
+      ],
+      "normalized_hash": "997e824b"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:92182f33",
+      "label": "Topological order of index $2$ together with one sterile neutrino has the required index~\\cite{Wang2021}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:92182f33",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:92182f33"
+      ],
+      "normalized_hash": "92182f33"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:1d4134b1",
+      "label": "\\emph{The eight-fermion set} (C-1) does not cancel it.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:1d4134b1",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:1d4134b1"
+      ],
+      "normalized_hash": "1d4134b1"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5243d9af",
+      "label": "Its charges, seven of $-1$ and one of $3$, have index $8$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:5243d9af",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:5243d9af"
+      ],
+      "normalized_hash": "5243d9af"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5f5b244e",
+      "label": "They belong to a different symmetry in the source~\\cite{WanWang2025}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:5f5b244e",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:5f5b244e"
+      ],
+      "normalized_hash": "5f5b244e"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:42f55e0d",
+      "label": "If the $\\mathbb{Z}_4$ is part of a gauged $U(1)_X$, the charges of the hidden sector must also satisfy $\\sum q=15$ and $\\sum q^3=375$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:42f55e0d",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:42f55e0d"
+      ],
+      "normalized_hash": "42f55e0d"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:aaaf8282",
+      "label": "The general integer solution of such equations is known~\\cite{CostaDobrescuFox2019,AllanachGripaiosToobySmith2020}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:aaaf8282",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:aaaf8282"
+      ],
+      "normalized_hash": "aaaf8282"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:e6e3f82b",
+      "label": "For odd charges and fewer than five fermions, three sterile neutrinos are the only solution (\\texttt{eq\\_sterile\\_of\\_card\\_lt\\_five}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:e6e3f82b",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:e6e3f82b"
+      ],
+      "normalized_hash": "e6e3f82b"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:2c37dd20",
+      "label": "Five fermions with charges $-23,-13,17,17,17$ and seven with charges $1,1,1,1,1,3,7$ are also solutions.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:2c37dd20",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:2c37dd20"
+      ],
+      "normalized_hash": "2c37dd20"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:3195ac3b",
+      "label": "These two sectors are not yet dark-matter candidates.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:3195ac3b",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:3195ac3b"
+      ],
+      "normalized_hash": "3195ac3b"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:9fbf0de3",
+      "label": "A mass term that respects $\\mathbb{Z}_4$ pairs a charge $1$ with a charge $3 \\bmod 4$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:9fbf0de3",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:9fbf0de3"
+      ],
+      "normalized_hash": "9fbf0de3"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:d0ebf2de",
+      "label": "In every sector with odd charges and index $3$, such terms among the hidden fermions leave at least three of them massless (\\texttt{three\\_le\\_finrank\\_ker}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:d0ebf2de",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:d0ebf2de"
+      ],
+      "normalized_hash": "d0ebf2de"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:788d4308",
+      "label": "These can become massive when the symmetry breaks.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:788d4308",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:788d4308"
+      ],
+      "normalized_hash": "788d4308"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:aec13efe",
+      "label": "If $\\mathbb{Z}_4$ is the only symmetry, the electroweak vacuum already allows masses that join them to the neutrinos, because the Higgs field has charge $-2$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:aec13efe",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:aec13efe"
+      ],
+      "normalized_hash": "aec13efe"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:ad897c94",
+      "label": "Under $\\mathbb{Z}_4$ alone the seven-fermion sector is the same as three sterile neutrinos and two such pairs.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:ad897c94",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:ad897c94"
+      ],
+      "normalized_hash": "ad897c94"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:54bd5246",
+      "label": "We have not computed a mass, an abundance or a signal for either.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:mathbbz16-anomaly-requires-a-hidden-sector-of-index-3:54bd5246",
+        "sentence:paper17_dark_sector:machine-verified-hidden-sector-constraints-from-mathbbz_16:54bd5246"
+      ],
+      "normalized_hash": "54bd5246"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:ed624567",
+      "label": "We do not derive it from the microscopic theory.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:ed624567",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:ed624567"
+      ],
+      "normalized_hash": "ed624567"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:93143919",
+      "label": "A nonzero stationary point satisfies the gap equation \\begin{equation} 1-\\frac{G_c}{G}=z\\ln\\!\\left(1+\\frac1z\\right). \\label{eq:d5-adw-potential-stationary} \\end{equation}",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:93143919",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:93143919"
+      ],
+      "normalized_hash": "93143919"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:bf741337",
+      "label": "The Lean module \\texttt{ADWEffectivePotential.lean} proves what this implies.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:bf741337",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:bf741337"
+      ],
+      "normalized_hash": "bf741337"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:332233e7",
+      "label": "For $G\\le G_c$ the origin is the only global minimum (\\texttt{effectivePotential\\_pos\\_of\\_le}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:332233e7",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:332233e7"
+      ],
+      "normalized_hash": "332233e7"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:14cc3c71",
+      "label": "For $G>G_c$ the gap equation has exactly one positive solution $C_0$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:14cc3c71",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:14cc3c71"
+      ],
+      "normalized_hash": "14cc3c71"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:4690120c",
+      "label": "It is the global minimum, and its depth is negative (\\texttt{exists\\_minimum}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:4690120c",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:4690120c"
+      ],
+      "normalized_hash": "4690120c"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:a8832e02",
+      "label": "It lies below the cutoff only if $G<G_c/(1-\\ln2)\\simeq3.26\\,G_c$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:a8832e02",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:a8832e02"
+      ],
+      "normalized_hash": "a8832e02"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5b92d955",
+      "label": "At $G=2G_c$ it lies between $0.63\\,\\Lambda$ and $0.64\\,\\Lambda$ (\\texttt{minimum\\_at\\_twice\\_critical}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:5b92d955",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:5b92d955"
+      ],
+      "normalized_hash": "5b92d955"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:2083d600",
+      "label": "The cutoff sets the depth, so the depth is not a prediction of the present vacuum density.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:2083d600",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:2083d600"
+      ],
+      "normalized_hash": "2083d600"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:aeeed643",
+      "label": "In the determinant-based model of Ref.~\\cite{Volovik2021CombinedLorentz}, stationarity gives zero vacuum energy in matter-free Minkowski equilibrium when the matter action and the gravitational coupli",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:aeeed643",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:aeeed643"
+      ],
+      "normalized_hash": "aeeed643"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:537c3b8a",
+      "label": "Related thermodynamic arguments reach the same cancellation~\\cite{Volovik2006,KV2008}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:537c3b8a",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:537c3b8a"
+      ],
+      "normalized_hash": "537c3b8a"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5f116b32",
+      "label": "These arguments address why the vacuum energy is not large.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:5f116b32",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:5f116b32"
+      ],
+      "normalized_hash": "5f116b32"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:9b0601c8",
+      "label": "Refs.~\\cite{Volovik2006,KV2008} also argue that perturbations such as matter induce a small nonzero vacuum energy.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:9b0601c8",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:9b0601c8"
+      ],
+      "normalized_hash": "9b0601c8"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:c8c73f3d",
+      "label": "They compute it for static or nongravitating matter, and Ref.~\\cite{Volovik2006} estimates its order of magnitude for the expanding universe, which it describes as comparable with the observed dark en",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:c8c73f3d",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:c8c73f3d"
+      ],
+      "normalized_hash": "c8c73f3d"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:226f008c",
+      "label": "None of these works predicts the value of the present density.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:226f008c",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:226f008c"
+      ],
+      "normalized_hash": "226f008c"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:d6594d76",
+      "label": "For an expanding universe, Ref.~\\cite{Volovik2024DeSitterThermodynamics} assigns the vacuum the local temperature $T_{\\rm dS}=H/\\pi$, twice the Gibbons--Hawking temperature (\\texttt{T\\_dS\\_double\\_TGH",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:d6594d76",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:d6594d76"
+      ],
+      "normalized_hash": "d6594d76"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:82087a32",
+      "label": "Its Eq.~(22) gives, in units $\\hbar=c=k_B=1$, \\begin{equation} \\rho_{\\rm vac}=\\frac{3H^2}{8\\pi G} =\\frac{3\\pi}{8G}T_{\\rm dS}^2 . \\label{eq:d5-ds-density} \\end{equation}",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:82087a32",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:82087a32"
+      ],
+      "normalized_hash": "82087a32"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:741ad912",
+      "label": "This relation is the flat Friedmann equation written in terms of the temperature.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:741ad912",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:741ad912"
+      ],
+      "normalized_hash": "741ad912"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:29cdeab8",
+      "label": "It holds for every expansion rate (\\texttt{hubbleSquared\\_eq\\_iff\\_vacuumDensity}), so it returns the critical density for whatever rate is supplied and predicts no value.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:29cdeab8",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:29cdeab8"
+      ],
+      "normalized_hash": "29cdeab8"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:3e9307c4",
+      "label": "It is also quadratic in the temperature.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:3e9307c4",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:3e9307c4"
+      ],
+      "normalized_hash": "3e9307c4"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:2f2e7d9f",
+      "label": "No constant $c$ makes $c\\,T_{\\rm dS}^4$ equal to this density at all positive expansion rates (\\texttt{not\\_exists\\_quartic\\_vacuum\\_law}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:2f2e7d9f",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:2f2e7d9f"
+      ],
+      "normalized_hash": "2f2e7d9f"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:49dcc3cf",
+      "label": "The temperature does have a consistent thermodynamic meaning.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:49dcc3cf",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:49dcc3cf"
+      ],
+      "normalized_hash": "49dcc3cf"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:3441d76b",
+      "label": "Suppose the vacuum temperature is a fixed multiple of $H$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:3441d76b",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:3441d76b"
+      ],
+      "normalized_hash": "3441d76b"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:425275fa",
+      "label": "The density above and the first law then determine the entropy density, if it is continuous at zero temperature, up to its value there, which we set to zero (\\texttt{entropyDensity\\_unique}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:425275fa",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:425275fa"
+      ],
+      "normalized_hash": "425275fa"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:2a3df66d",
+      "label": "The entropy in one Hubble volume equals the horizon entropy $A/4G$ exactly when the temperature is $H/\\pi$ (\\texttt{hubble\\_entropy\\_eq\\_horizon\\_iff}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:2a3df66d",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:2a3df66d"
+      ],
+      "normalized_hash": "2a3df66d"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:d4fcd875",
+      "label": "The equality is Eq.~(27) of Ref.~\\cite{Volovik2024DeSitterThermodynamics}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:d4fcd875",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:d4fcd875"
+      ],
+      "normalized_hash": "d4fcd875"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:6c6be962",
+      "label": "The Gibbons--Hawking temperature gives twice the horizon entropy (\\texttt{hubble\\_entropy\\_gibbons\\_hawking}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:6c6be962",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:6c6be962"
+      ],
+      "normalized_hash": "6c6be962"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:1da5808a",
+      "label": "This relation also holds for every $H$, so it does not select a density.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:1da5808a",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:1da5808a"
+      ],
+      "normalized_hash": "1da5808a"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5b054eea",
+      "label": "The temperature itself lies far below the observed scale (Table~\\ref{tab:vacuum-scales}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:5b054eea",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:5b054eea"
+      ],
+      "normalized_hash": "5b054eea"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:30131554",
+      "label": "The two scales differ by a factor of about $5\\times10^{30}$, so $T_{\\rm dS}^4$ is about $123$ orders of magnitude below the observed density.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:30131554",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:30131554"
+      ],
+      "normalized_hash": "30131554"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:c790d3ac",
+      "label": "The theorem \\texttt{scale\\_gap} states the gap for the intervals of measured inputs in the table: for every Hubble rate and every vacuum scale within them, the ratio lies between $10^{30}$ and $10^{31",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:c790d3ac",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:c790d3ac"
+      ],
+      "normalized_hash": "c790d3ac"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b66a0da6",
+      "label": "A prefactor that closed the gap would have to exceed $10^{30}$ (\\texttt{scale\\_prefactor\\_gt}), so no coefficient of order one can do it.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:b66a0da6",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:b66a0da6"
+      ],
+      "normalized_hash": "b66a0da6"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:47aaac09",
+      "label": "The cosmic microwave background does not supply the missing density either.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:47aaac09",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:47aaac09"
+      ],
+      "normalized_hash": "47aaac09"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:43b2337d",
+      "label": "Its photon energy density is below $10^{-4}$ of the observed vacuum density (\\texttt{photon\\_density\\_lt}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:43b2337d",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:43b2337d"
+      ],
+      "normalized_hash": "43b2337d"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5081cc26",
+      "label": "These statements are in \\texttt{DeSitterVacuumScale.lean}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:5081cc26",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:5081cc26"
+      ],
+      "normalized_hash": "5081cc26"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:56125058",
+      "label": "The measured values enter them as hypotheses.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:56125058",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:56125058"
+      ],
+      "normalized_hash": "56125058"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:9b625020",
+      "label": "The de~Sitter temperature against the observed vacuum density. Values use the Hubble constant and vacuum fraction of the Planck~2018 $\\Lambda$CDM fit that includes baryon acoustic oscillations, and th",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:9b625020",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:9b625020"
+      ],
+      "normalized_hash": "9b625020"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:9ee7579b",
+      "label": "The 2008 Klinkhamer--Volovik (KV) oscillating-vacuum model~\\cite{KV2008b} couples a four-form field to a field-dependent gravitational coupling.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:9ee7579b",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:9ee7579b"
+      ],
+      "normalized_hash": "9ee7579b"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b9fb3c49",
+      "label": "At the equilibrium chemical potential its large-time averaged energy density scales as $a^{-3}$, and the combined response of field and gravity mimics cold dark matter, with an effective $w=0$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:b9fb3c49",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:b9fb3c49"
+      ],
+      "normalized_hash": "b9fb3c49"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:2c32c4ec",
+      "label": "The four-form field alone has $w=-1$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:2c32c4ec",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:2c32c4ec"
+      ],
+      "normalized_hash": "2c32c4ec"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:6e246cf5",
+      "label": "The authors leave the clustering properties open.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:6e246cf5",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:6e246cf5"
+      ],
+      "normalized_hash": "6e246cf5"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:ef6685b0",
+      "label": "They note that this branch gives neither the observed acceleration nor the radiation-like expansion needed at nucleosynthesis.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:ef6685b0",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:ef6685b0"
+      ],
+      "normalized_hash": "ef6685b0"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:d8504fc0",
+      "label": "Their abstract reports that the average vacuum energy density, extrapolated to the present age of the Universe, agrees in order of magnitude with the observed value.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:d8504fc0",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:d8504fc0"
+      ],
+      "normalized_hash": "d8504fc0"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:dbef7a07",
+      "label": "The estimate, their Eq.~(5.16), is $\\rho_V\\sim E_{\\rm Planck}^2/t^2$ with the measured age as input.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:dbef7a07",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:dbef7a07"
+      ],
+      "normalized_hash": "dbef7a07"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:f52331a9",
+      "label": "It has the same $H^2/G$ scaling as Eq.~(\\ref{eq:d5-ds-density}), so it is of the order of the critical density at all late times.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:f52331a9",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:f52331a9"
+      ],
+      "normalized_hash": "f52331a9"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b025162c",
+      "label": "The authors state that this $1/t^2$ decay contradicts the observed acceleration.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:b025162c",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:b025162c"
+      ],
+      "normalized_hash": "b025162c"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:06dfd36a",
+      "label": "A small shift of the chemical potential away from equilibrium can lead to a late de~Sitter stage instead.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:06dfd36a",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:06dfd36a"
+      ],
+      "normalized_hash": "06dfd36a"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:82315737",
+      "label": "A later scenario~\\cite{KV2011Plateaux} has the vacuum energy relax in steps, with $w\\approx-1$ on each plateau.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:82315737",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:82315737"
+      ],
+      "normalized_hash": "82315737"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:92eda40f",
+      "label": "Neither paper quotes a pair $(w_0,w_a)$ for dark energy.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:92eda40f",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:92eda40f"
+      ],
+      "normalized_hash": "92eda40f"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5e4bc392",
+      "label": "These estimates can be bounded (\\texttt{VacuumMagnitudeRoutes.lean}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:5e4bc392",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:5e4bc392"
+      ],
+      "normalized_hash": "5e4bc392"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:d5e11ecf",
+      "label": "A flat universe that contains only matter has, at the measured age, between $0.69$ and $0.73$ of the observed vacuum density (\\texttt{matter\\_age\\_density}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:d5e11ecf",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:d5e11ecf"
+      ],
+      "normalized_hash": "d5e11ecf"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:1784e994",
+      "label": "The averaged oscillating vacuum density is smaller than $3\\langle H\\rangle^2/(8\\pi\\langle G\\rangle)$, because $H$ and $G$ oscillate.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:1784e994",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:1784e994"
+      ],
+      "normalized_hash": "1784e994"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:1c553f92",
+      "label": "The factor is $1/2$ if the other matter has positive pressure (Eq.~(5.17) of Ref.~\\cite{KV2008b}) and smaller if it has none.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:1c553f92",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:1c553f92"
+      ],
+      "normalized_hash": "1c553f92"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:286b4b9a",
+      "label": "With the factor $1/2$ and the measured age as inputs, the density is between $0.34$ and $0.37$ of the observed value (\\texttt{oscillating\\_vacuum\\_density}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:286b4b9a",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:286b4b9a"
+      ],
+      "normalized_hash": "286b4b9a"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:d827c0d0",
+      "label": "A different route ties the density to the electroweak scale.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:d827c0d0",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:d827c0d0"
+      ],
+      "normalized_hash": "d827c0d0"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:a67fa49e",
+      "label": "Reference~\\cite{KV2011Plateaux} quotes a remnant of order $E_{\\rm ew}^8/M^4$, where $M=(8\\pi G)^{-1/2}$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:a67fa49e",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:a67fa49e"
+      ],
+      "normalized_hash": "a67fa49e"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:98ba90ba",
+      "label": "With unit coefficient it equals the observed density only for $E_{\\rm ew}$ between $2.3$ and $2.4$~TeV (\\texttt{electroweak\\_remnant\\_scale}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:98ba90ba",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:98ba90ba"
+      ],
+      "normalized_hash": "98ba90ba"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:61c867da",
+      "label": "For $E_{\\rm ew}\\le250$~GeV it is below $2\\times10^{-8}$ of the observed density (\\texttt{electroweak\\_remnant\\_small}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:61c867da",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:61c867da"
+      ],
+      "normalized_hash": "61c867da"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b7495a66",
+      "label": "This route therefore needs new physics at the TeV scale, as its authors say, and a calculated coefficient.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:b7495a66",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:b7495a66"
+      ],
+      "normalized_hash": "b7495a66"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:555bf49f",
+      "label": "The condensation energy of the potential in Eq.~\\eqref{eq:d5-adw-potential} takes every positive value as the coupling varies (\\texttt{depth\\_attained}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:555bf49f",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:555bf49f"
+      ],
+      "normalized_hash": "555bf49f"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b2d18a54",
+      "label": "To equal the observed density with at least one fermion species and a cutoff of at least $10^{27}$~eV, the coupling would have to satisfy $1-G_c/G<2\\times10^{-55}$ (\\texttt{tuning\\_at\\_observed\\_densi",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:b2d18a54",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:b2d18a54"
+      ],
+      "normalized_hash": "b2d18a54"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:fd725ecf",
+      "label": "None of these routes derives the observed magnitude without a measured or adjusted input.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:fd725ecf",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:fd725ecf"
+      ],
+      "normalized_hash": "fd725ecf"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5b759f48",
+      "label": "The equilibrium branch can be tested without such a fit, because it expands like matter once averaged over the oscillations.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:5b759f48",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:5b759f48"
+      ],
+      "normalized_hash": "5b759f48"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:06323829",
+      "label": "In a flat universe the ratio of the transverse comoving distance $D_M$ to the Hubble distance $D_H$ depends on neither the Hubble constant nor the sound horizon.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:06323829",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:06323829"
+      ],
+      "normalized_hash": "06323829"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:82ce9879",
+      "label": "If $H(z)/(1+z)^{3/2}$ does not decrease with redshift, then \\begin{equation} \\frac{D_M(z)}{D_H(z)}\\ge 2\\left[(1+z)^{3/2}-(1+z)\\right] \\label{eq:d5-matter-ratio} \\end{equation} (\\texttt{dust\\_bound} in",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:82ce9879",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:82ce9879"
+      ],
+      "normalized_hash": "82ce9879"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:a2c51678",
+      "label": "The condition holds for matter, radiation, a vacuum that dilutes like matter, and any mixture of them.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:a2c51678",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:a2c51678"
+      ],
+      "normalized_hash": "a2c51678"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:f54862b9",
+      "label": "Table~\\ref{tab:distance-ratios} compares the bound with the DESI~DR2 measurements~\\cite{DESI2025}.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:f54862b9",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:f54862b9"
+      ],
+      "normalized_hash": "f54862b9"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:c27da968",
+      "label": "The measured ratio lies below it at all six redshifts.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:c27da968",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:c27da968"
+      ],
+      "normalized_hash": "c27da968"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:3e511221",
+      "label": "A fit of the matter-like history to the thirteen distances, with one free scale, has $\\chi^2$ above $10^3$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:3e511221",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:3e511221"
+      ],
+      "normalized_hash": "3e511221"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b0ac9acd",
+      "label": "The equilibrium branch therefore cannot be the dark energy, as its authors also conclude.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:b0ac9acd",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:b0ac9acd"
+      ],
+      "normalized_hash": "b0ac9acd"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:095d775f",
+      "label": "They suggest that it could contribute to the cold dark matter.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:095d775f",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:095d775f"
+      ],
+      "normalized_hash": "095d775f"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:528aef6e",
+      "label": "The branch with a shifted chemical potential is not tested here.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:vacuum-energy-and-the-desitter-temperature:528aef6e",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:528aef6e"
+      ],
+      "normalized_hash": "528aef6e"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b92edc45",
+      "label": "The sound speeds above rely on such a change.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:b92edc45",
+        "sentence:paper17_dark_sector:superfluid-dark-matter-in-merging-clusters:b92edc45"
+      ],
+      "normalized_hash": "b92edc45"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:1483b498",
+      "label": "Without it, all five mergers are far above the sound speed and no front forms.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:1483b498",
+        "sentence:paper17_dark_sector:superfluid-dark-matter-in-merging-clusters:1483b498"
+      ],
+      "normalized_hash": "1483b498"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:6c3084eb",
+      "label": "Projection, the lensing of the two halos and the search over positions would raise the numbers, so each is a lower limit for its shape at the assumed density, condensate fraction and source redshift.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:6c3084eb",
+        "sentence:paper17_dark_sector:superfluid-dark-matter-in-merging-clusters:6c3084eb"
+      ],
+      "normalized_hash": "6c3084eb"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:c9d74f96",
+      "label": "The signal-to-noise of a cube grows with the square of its side (\\texttt{lensing\\_snr\\_scales}), so the number of clusters falls with the fourth power.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:c9d74f96",
+        "sentence:paper17_dark_sector:superfluid-dark-matter-in-merging-clusters:c9d74f96"
+      ],
+      "normalized_hash": "c9d74f96"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:ae58451d",
+      "label": "Merging clusters needed for a $3\\sigma$ lensing signal of the compressed region, if a front forms. The layer is $100$~kpc thick and $400$~kpc wide. Each range runs from the upper to the lower end of t",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:ae58451d",
+        "sentence:paper17_dark_sector:superfluid-dark-matter-in-merging-clusters:ae58451d"
+      ],
+      "normalized_hash": "ae58451d"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:f63a6817",
+      "label": "Merging clusters needed for a $3\\sigma$ lensing signal, against the side of a cube of compressed condensate. Each band covers the range of compressions in the text: Euclid Wide (solid) and the Roman h",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:f63a6817",
+        "sentence:paper17_dark_sector:superfluid-dark-matter-in-merging-clusters:f63a6817"
+      ],
+      "normalized_hash": "f63a6817"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:4b428890",
+      "label": "Mean-field potential of the tetrad magnitude, Eq.~\\eqref{eq:d5-adw-potential}, in units of the cutoff, for $N_f=4$ and three couplings: $G/G_c=0.5$ (dashed), $1$ (dotted) and $2$ (solid). At and below",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:4b428890",
+        "sentence:paper17_dark_sector:vacuum-energy-and-the-de-sitter-temperature:4b428890"
+      ],
+      "normalized_hash": "4b428890"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:d4d26f40",
+      "label": "Fermions couple to the first part and bosons to the sum.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:free-fall-of-composite-bodies:d4d26f40",
+        "sentence:paper34_equivalence_principle:introduction:d4d26f40"
+      ],
+      "normalized_hash": "d4d26f40"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:5698e6ab",
+      "label": "Let the potential of the fermions be $(1-\\delta)$ times that of the bosons.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:free-fall-of-composite-bodies:5698e6ab",
+        "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:5698e6ab"
+      ],
+      "normalized_hash": "5698e6ab"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:b75bf232",
+      "label": "If the tetrad part is a constant multiple of the full metric, then $\\delta=0$ however large $\\tilde g$ is (\\texttt{share\\_of\\_proportional}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:free-fall-of-composite-bodies:b75bf232",
+        "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:b75bf232"
+      ],
+      "normalized_hash": "b75bf232"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:adc43027",
+      "label": "Let $s$ be the relative change of the rest energy of a body per unit potential of the fermions.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:free-fall-of-composite-bodies:adc43027",
+        "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:adc43027"
+      ],
+      "normalized_hash": "adc43027"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:e84c1068",
+      "label": "It is the fraction of the energy that is in fermions, up to factors of order one from internal stresses.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:free-fall-of-composite-bodies:e84c1068",
+        "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:e84c1068"
+      ],
+      "normalized_hash": "e84c1068"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:a0fd9fb3",
+      "label": "The vestigial phase itself has $e=0$.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:free-fall-of-composite-bodies:a0fd9fb3",
+        "sentence:paper34_equivalence_principle:free-fall-of-composite-bodies:a0fd9fb3"
+      ],
+      "normalized_hash": "a0fd9fb3"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:80a94426",
+      "label": "Table~\\ref{tab:d5-nuclear} shows the size of the nuclear energies on which it could depend.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:bound-from-satellite-tests:80a94426",
+        "sentence:paper34_equivalence_principle:limits-from-measurements:80a94426"
+      ],
+      "normalized_hash": "80a94426"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:db9ecf22",
+      "label": "If only dark matter had a nonzero $\\delta$, the limit would weaken by the inverse of its part in the delay.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:bound-from-satellite-tests:db9ecf22",
+        "sentence:paper34_equivalence_principle:limits-from-measurements:db9ecf22"
+      ],
+      "normalized_hash": "db9ecf22"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:53c196ec",
+      "label": "Estimated nuclear energies as parts of the rest energy, in units of $10^{-3}$, from the semi-empirical mass formula.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:bound-from-satellite-tests:53c196ec",
+        "sentence:paper34_equivalence_principle:limits-from-measurements:53c196ec"
+      ],
+      "normalized_hash": "53c196ec"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:788b45b0",
+      "label": "For every positive limit on $|\\eta|$ some $\\delta>0$ stays below it for all pairs of bodies (\\texttt{exists\\_share\\_below}).",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:bound-from-satellite-tests:788b45b0",
+        "sentence:paper34_equivalence_principle:what-a-prediction-needs:788b45b0"
+      ],
+      "normalized_hash": "788b45b0"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:exact",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:exact:beba8e82",
+      "label": "A measured violation would not single out vestigial gravity either, since other theories with composition-dependent couplings predict one.",
+      "match_kind": "exact",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:bound-from-satellite-tests:beba8e82",
+        "sentence:paper34_equivalence_principle:what-a-prediction-needs:beba8e82"
+      ],
+      "normalized_hash": "beba8e82"
+    },
+    {
+      "confidence": 1.0,
+      "constructed_at": "2026-12-28T08:23:58Z",
       "constructed_by": "cluster_detect.py:exact",
       "human_confirmed_at": null,
       "id": "claim_cluster:exact:732a88c6",
@@ -57,7 +2073,7 @@
     },
     {
       "confidence": 1.0,
-      "constructed_at": "2026-08-09T15:29:14Z",
+      "constructed_at": "2026-12-28T08:23:58Z",
       "constructed_by": "cluster_detect.py:exact",
       "human_confirmed_at": null,
       "id": "claim_cluster:exact:40e3f093",
@@ -75,7 +2091,7 @@
     },
     {
       "confidence": 1.0,
-      "constructed_at": "2026-08-09T15:29:14Z",
+      "constructed_at": "2026-12-28T08:23:58Z",
       "constructed_by": "cluster_detect.py:exact",
       "human_confirmed_at": null,
       "id": "claim_cluster:exact:d2c6aaa3",
@@ -95,7 +2111,7 @@
     },
     {
       "confidence": 1.0,
-      "constructed_at": "2026-08-09T15:29:14Z",
+      "constructed_at": "2026-12-28T08:23:58Z",
       "constructed_by": "cluster_detect.py:exact",
       "human_confirmed_at": null,
       "id": "claim_cluster:exact:ce92f4a9",
@@ -117,7 +2133,61 @@
     },
     {
       "confidence": 0.9,
-      "constructed_at": "2026-08-09T15:29:14Z",
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:normalized",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:norm:afd8f5c9",
+      "label": "Three sterile neutrinos supply it, topological order alone does not, and with odd charges and fewer than five fermions they are the only solution if the symmetry is part of a gauged $U(1)$.",
+      "match_kind": "normalized",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:abstract:37de0260",
+        "sentence:paper17_dark_sector:abstract:9f603c50"
+      ],
+      "normalized_hash": "afd8f5c9"
+    },
+    {
+      "confidence": 0.9,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:normalized",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:norm:d7273f45",
+      "label": "Far above it, the collision reduces to the scattering of single particles~\\cite{BK2025}.",
+      "match_kind": "normalized",
+      "member_papers": [
+        "D5",
+        "paper17_dark_sector"
+      ],
+      "members": [
+        "sentence:D5:superfluid-dark-matter-in-merging-clusters:0766a2a3",
+        "sentence:paper17_dark_sector:superfluid-dark-matter-in-merging-clusters:7cfbf780"
+      ],
+      "normalized_hash": "d7273f45"
+    },
+    {
+      "confidence": 0.9,
+      "constructed_at": "2026-12-28T08:23:58Z",
+      "constructed_by": "cluster_detect.py:normalized",
+      "human_confirmed_at": null,
+      "id": "claim_cluster:norm:e8726a37",
+      "label": "The source concludes that the equivalence principle can be violated, and gives no size.",
+      "match_kind": "normalized",
+      "member_papers": [
+        "D5",
+        "paper34_equivalence_principle"
+      ],
+      "members": [
+        "sentence:D5:free-fall-of-composite-bodies:0ef7cbb9",
+        "sentence:paper34_equivalence_principle:introduction:8d848ed8"
+      ],
+      "normalized_hash": "e8726a37"
+    },
+    {
+      "confidence": 0.9,
+      "constructed_at": "2026-12-28T08:23:58Z",
       "constructed_by": "cluster_detect.py:normalized",
       "human_confirmed_at": null,
       "id": "claim_cluster:norm:fb60352a",
@@ -134,19 +2204,22 @@
       "normalized_hash": "fb60352a"
     }
   ],
-  "constructed_at": "2026-08-09T15:29:14Z",
+  "constructed_at": "2026-12-28T08:23:58Z",
   "constructed_by": "cluster_detect.py:all",
   "paper_coverage": [
     "D11",
     "D12",
+    "D5",
     "I1",
     "L1",
     "L3",
     "paper10_modular_generation",
     "paper11_quantum_group",
     "paper16_wrt_tqft",
+    "paper17_dark_sector",
     "paper20_scalar_rung",
     "paper33_ewbg_chirality_wall",
+    "paper34_equivalence_principle",
     "paper9_sm_anomaly_drinfeld"
   ],
   "version": 1

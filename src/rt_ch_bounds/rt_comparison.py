@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import math
 
+from src.core.formulas import log_area_to_log_radius_coefficient
+
 
 def classical_rt_entropy(area: float, G_N: float) -> float:
     """Classical Ryu-Takayanagi entropy `S = A/(4 G_N)`.
@@ -57,17 +59,22 @@ def rt_kaul_majumdar_gap(area: float, G_N: float) -> float:
     return classical_rt_entropy(area, G_N) - kaul_majumdar_entropy(area, G_N, c0=0.0)
 
 
-# Phase 6a Wave 3 Sen 4D non-universality witness.
-# Sen 4D Schwarzschild log coefficient: 212/45 - 3 = 77/45 ≈ 1.711.
 def sen_4d_log_coeff() -> float:
-    """Sen 4D Schwarzschild log coefficient `212/45 - 3`.
+    """Sen's coefficient of ln(a) for 4D Schwarzschild, `212/45 - 3`.
 
-    Mirrors `BHEntropyMicroscopic.senFourDimSchwarzschildLogCoeff`.
+    The horizon area is proportional to a^2, and the entropy counts singlet
+    states per unit of mass (arXiv:1205.0971, Eq. (1.5)).
     """
     return 212.0 / 45.0 - 3.0
 
 
-# Quantitative gap between Sen 4D and Kaul-Majumdar log coefficients.
-# Sen 4D = 212/45 - 3 = 77/45; Kaul-Majumdar = -3/2.
-# Gap = 77/45 - (-3/2) = (77*2 + 3*45)/90 = (154 + 135)/90 = 289/90 ≈ 3.211.
-SEN_KAUL_MAJUMDAR_COEFF_GAP = 289.0 / 90.0  # ≈ 3.211
+def kaul_majumdar_log_coeff_radius() -> float:
+    """The loop-gravity coefficient of ln(a) in the same ensemble.
+
+    -(3/2) ln(A) is -3 ln(a) per unit of area, and -2 ln(a) per unit of mass
+    (arXiv:1205.0971, Eqs. (4.1)-(4.3)).
+    """
+    return log_area_to_log_radius_coefficient(-1.5)
+
+
+SEN_KAUL_MAJUMDAR_COEFF_GAP = sen_4d_log_coeff() - kaul_majumdar_log_coeff_radius()  # 167/45
