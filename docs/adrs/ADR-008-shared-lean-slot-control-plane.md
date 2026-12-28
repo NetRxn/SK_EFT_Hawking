@@ -224,8 +224,14 @@ Any invariant failure -> QUARANTINED
   Foreground raw build or assembly commands can explicitly use the cooperative
   `scripts/lean_heavy.py -- COMMAND ARG...` wrapper; do not wrap an already guarded
   command or an entire verification scope. Unwrapped Lake, assembly and hooks
-  are not covered. Normal exit releases the lock; interrupted or killed owners
-  can leave it behind. Only a human operator, after verifying owner and descendants
+  are not covered. Heavy launches run in an isolated POSIX process group;
+  admission is released only after the foreground child exits without a signal
+  status (including conventional 128+signal status) and its group is absent.
+  An ordinary nonzero status releases only with the same group check. A surviving,
+  inaccessible or unobservable group, timeout, interrupted or killed owner retains
+  admission. Deliberately detached descendants are outside this cooperative
+  contract: commands must not detach, or must wait for detached work themselves.
+  Only a human operator, after verifying owner and descendants
   have stopped and that no holder or acquisition is racing, may remove the stale
   lock directory. No PID/time-based auto-steal or project-state sharing.
 - `PREPARING` begins only after the shared endpoint lifecycle lock admits the operation. The authoritative-build lock protects the source cache and the integration lock excludes primary advancement through publication. A failed atomic lock acquisition before any mutation leaves the verified lease `ACQUIRED`; its same owner may retry with fresh base, ancestry, cleanliness, dependency and epoch checks. No lock takeover or stale-owner inference is permitted. The lifecycle lock covers cache/backend transition and publication of `ACTIVE`; any post-admission mutation failure is quarantined.

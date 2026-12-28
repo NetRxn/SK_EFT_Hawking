@@ -210,3 +210,17 @@ def test_lean_slot_operator_guide_routes_to_controller_observers():
     assert any("tests/test_lean_slots.py" in argv and
                "tests/test_lean_version_check.py" in argv for argv in commands)
     assert not any("scripts/slotctl.py" in argv and "build" in argv for argv in commands)
+
+
+
+@pytest.mark.parametrize("merge", [False, True])
+def test_heavy_wrapper_routes_to_existing_slot_observers_without_build(merge):
+    steps, notices = profiles.plan(["scripts/lean_heavy.py"], merge=merge)
+    commands = [argv for _, argv in steps]
+    assert any("tests/test_lean_slots.py" in argv and
+               "tests/test_codex_lean_slot_policy.py" in argv for argv in commands)
+    assert not any("scripts/slotctl.py" in argv and "build" in argv for argv in commands)
+    assert not any("No automatic workflow" in notice for notice in notices)
+    # The exception is the specific wrapper, not an unbounded scripts allowlist.
+    with pytest.raises(ValueError, match="Explicit review"):
+        profiles.plan(["scripts/unclassified_heavy_scratch.py"], merge=True)

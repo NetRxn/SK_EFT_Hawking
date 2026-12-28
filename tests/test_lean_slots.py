@@ -372,7 +372,7 @@ def test_lake_clone_fallback_removes_partial_copy(
         (destination / "partial").write_text("partial\n")
         return SimpleNamespace(returncode=1)
 
-    monkeypatch.setattr("scripts.lean_slots.controller.subprocess.run", failed_clone)
+    monkeypatch.setattr("scripts.lean_slots.controller.run_heavy", failed_clone)
     controller._replace_lake(3)
     destination = worktrees[2] / "lean" / ".lake"
     assert not (destination / "partial").exists()
@@ -3066,7 +3066,8 @@ def test_machine_heavy_cross_clone_entrypoints_and_ordinary_worker(slot_repo, tm
     assert not lock.exists()
 
 
-def test_machine_heavy_crash_foreign_and_signal_fail_closed(tmp_path, monkeypatch):
+@pytest.mark.parametrize("parent_signal", ["SIGTERM", "SIGKILL"])
+def test_machine_heavy_crash_foreign_and_signal_fail_closed(tmp_path, monkeypatch, parent_signal):
     from scripts.lean_slots.state import heavy_lock
     scripts = Path(__file__).resolve().parents[1] / "scripts"
     lock = tmp_path / "heavy.lock"
@@ -3104,6 +3105,16 @@ def test_machine_heavy_crash_foreign_and_signal_fail_closed(tmp_path, monkeypatc
         pass
     assert not lock.exists()
 
+    # A conventional translated signal exit is conservative even without a
+    # known surviving descendant; it must not be treated like ordinary exit 7.
+    translated = _heavy_entry(scripts / "lean_heavy.py", lock, "--", sys.executable,
+                              "-c", "raise SystemExit(143)")
+    denied = subprocess.run(translated, capture_output=True, text=True, timeout=5)
+    assert denied.returncode == 2 and "signal status 143" in denied.stderr
+    assert (lock / "owner.json").is_file()
+    (lock / "owner.json").unlink()
+    lock.rmdir()
+
     # Kill the actual wrapper, not the child. The child remains alive and
     # keeps doing work until we release the fixture's gate.
     release = tmp_path / "release-child"
@@ -3119,11 +3130,14 @@ def test_machine_heavy_crash_foreign_and_signal_fail_closed(tmp_path, monkeypatc
     with subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as parent:
         try:
             _wait_file(started, parent)
-            parent.kill()
+            metadata = (lock / "owner.json").read_bytes()
+            import signal
+            parent.send_signal(getattr(signal, parent_signal))
             assert parent.wait(timeout=5) < 0
             assert not done.exists()
-            assert subprocess.run(raw, capture_output=True, timeout=5).returncode == 2
-            assert lock.is_dir()
+            denied = subprocess.run(raw, capture_output=True, text=True, timeout=5)
+            assert denied.returncode == 2 and "machine-local heavy" in denied.stderr
+            assert (lock / "owner.json").read_bytes() == metadata
         finally:
             release.touch()
         _wait_file(done)
@@ -3183,3 +3197,171 @@ def test_machine_heavy_paired_refresh_busy_then_one_admission(downstream_repo, t
     assert receipts[0][1] == receipts[1][1]
     assert len(admissions) == 1
     assert not heavy_lock_path().exists()
+
+
+@pytest.mark.parametrize("entry,status", [
+    ("raw", 143), ("build", 143), ("extract", 143), ("raw", 0), ("raw", 7),
+])
+def test_machine_heavy_leader_exit_with_surviving_grandchild(slot_repo, tmp_path, entry, status):
+    """Real translated SIGTERM/ordinary exits must not free the cross-clone lock."""
+    import shutil
+    import signal
+    import time
+    from scripts.lean_slots.state import heavy_lock_path
+
+    _, repo, _ = slot_repo
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    lock = heavy_lock_path()
+    leader_pid = tmp_path / "leader-pid"
+    child_pid = tmp_path / "grandchild-pid"
+    exit_leader = tmp_path / "exit-leader"
+    release = tmp_path / "release-grandchild"
+    done = tmp_path / "grandchild-done"
+    started_second = tmp_path / "second-ran"
+    child_code = (
+        "import os,sys,time; from pathlib import Path; "
+        "Path(sys.argv[1]).write_text(str(os.getpid())); "
+        "end=time.monotonic()+15\n"
+        "while not Path(sys.argv[2]).exists() and time.monotonic()<end: time.sleep(.02)\n"
+        "Path(sys.argv[3]).touch()"
+    )
+    leader = tmp_path / "leader.py"
+    leader.write_text(
+        "import os, signal, subprocess, sys, time\n"
+        "from pathlib import Path\n"
+        f"signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))\n"
+        f"subprocess.Popen([sys.executable, '-c', {child_code!r}, "
+        f"{str(child_pid)!r}, {str(release)!r}, {str(done)!r}])\n"
+        f"Path({str(leader_pid)!r}).write_text(str(os.getpid()))\n"
+        "end=time.monotonic()+15\n"
+        f"while not Path({str(exit_leader)!r}).exists() and time.monotonic()<end: time.sleep(.02)\n"
+        f"sys.exit({status})\n"
+    )
+    envs, clones, invs = [], [], []
+    for n in (1, 2):
+        root = tmp_path / f"lifetime-clone-{n}"
+        root.mkdir()
+        clone = root / "primary"
+        run(root, "git", "clone", str(repo), str(clone))
+        run(clone, "git", "config", "user.name", "Fixture")
+        run(clone, "git", "config", "user.email", "fixture@example.invalid")
+        inv = clone / "config/lean-slots.public.json"
+        raw = json.loads(inv.read_text())
+        raw["build"]["command"] = ([sys.executable, str(leader)] if n == 1 else
+            [sys.executable, "-c", f"from pathlib import Path; Path({str(started_second)!r}).touch()"])
+        inv.write_text(json.dumps(raw))
+        shutil.copytree(scripts / "lean_slots", clone / "scripts/lean_slots",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        for name in ("slotctl.py", "lean_heavy.py", "extract_lean_deps.py",
+                     "lean_dep_store.py", "harness_lock.py"):
+            shutil.copyfile(scripts / name, clone / "scripts" / name)
+        run(clone, "git", "add", str(inv), "scripts")
+        run(clone, "git", "commit", "-m", "fake foreground commands")
+        envs.append(dict(os.environ, LEAN_SLOT_STATE_DIR=str(root / "state"),
+                         PYTHONDONTWRITEBYTECODE="1"))
+        clones.append(clone)
+        invs.append(inv)
+    first = clones[0] / "scripts"
+    if entry == "raw":
+        first_cmd = _heavy_entry(first / "lean_heavy.py", lock, "--", sys.executable, leader)
+    elif entry == "build":
+        first_cmd = _heavy_entry(first / "slotctl.py", lock, "--inventory", invs[0], "build")
+    else:
+        import shlex
+        # Only the disposable fixture supplies a fake lake executable.
+        bin_dir = tmp_path / "fake-bin"
+        bin_dir.mkdir()
+        fake = bin_dir / "lake"
+        fake.write_text("#!/bin/sh\nexec " + shlex.join([sys.executable, str(leader)]) + "\n")
+        fake.chmod(0o755)
+        envs[0]["PATH"] = str(bin_dir) + os.pathsep + envs[0]["PATH"]
+        first_cmd = _heavy_entry(first / "extract_lean_deps.py", lock, "--repair")
+    second_cmd = _heavy_entry(clones[1] / "scripts/slotctl.py", lock, "--inventory", invs[1], "build")
+
+    with subprocess.Popen(first_cmd, cwd=clones[0], env=envs[0],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as owner:
+        try:
+            _wait_file(leader_pid, owner)
+            _wait_file(child_pid, owner)
+            if status == 143:
+                os.kill(int(leader_pid.read_text()), signal.SIGTERM)
+            else:
+                exit_leader.touch()
+            assert owner.wait(timeout=5) != 0
+            assert not done.exists(), "grandchild must still be running when leader exits"
+            metadata = (lock / "owner.json").read_bytes()
+            denied = subprocess.run(second_cmd, cwd=clones[1], env=envs[1],
+                                    capture_output=True, text=True, timeout=5)
+            assert denied.returncode == 2 and "machine-local heavy" in denied.stderr
+            assert not started_second.exists()
+            assert (lock / "owner.json").read_bytes() == metadata
+            assert not (Path(envs[0]["LEAN_SLOT_STATE_DIR"]) / "epochs/public.json").exists()
+            assert not (clones[0] / "lean/lean_deps_shards/manifest.json").exists()
+        finally:
+            release.touch()
+            exit_leader.touch()
+    _wait_file(done)
+    until = time.monotonic() + 5
+    while True:
+        ps = subprocess.run(["ps", "-o", "stat=", "-p", child_pid.read_text()],
+                            capture_output=True, text=True).stdout.strip()
+        if not ps or ps.startswith("Z"):
+            break
+        assert time.monotonic() < until, ps
+        time.sleep(.02)
+    # Test-owned processes are now quiescent; only then simulate operator recovery.
+    (lock / "owner.json").unlink()
+    lock.rmdir()
+    assert subprocess.run(second_cmd, cwd=clones[1], env=envs[1], capture_output=True,
+                          timeout=5).returncode == 0
+    assert started_second.exists() and not lock.exists()
+    ordinary = _heavy_entry(first / "lean_heavy.py", lock, "--", sys.executable, "-c", "raise SystemExit(7)")
+    assert subprocess.run(ordinary, cwd=clones[0], env=envs[0], capture_output=True,
+                          timeout=5).returncode == 7
+    assert not lock.exists()
+
+
+def test_machine_heavy_timeout_retains_admission(slot_repo):
+    from scripts.lean_slots.state import HeavyChildInterrupted, heavy_lock, heavy_lock_path, run_heavy
+    lock = heavy_lock_path()
+    with pytest.raises(HeavyChildInterrupted, match="timed out"):
+        with heavy_lock():
+            run_heavy([sys.executable, "-c", "import time; time.sleep(5)"],
+                      capture_output=True, timeout=.1)
+    assert (lock / "owner.json").is_file()
+    with pytest.raises(DirectoryLockBusy):
+        with heavy_lock():
+            pytest.fail("timed-out command's lock was stolen")
+    # The fixture runs a direct single process killed and waited on by the helper.
+    (lock / "owner.json").unlink()
+    lock.rmdir()
+
+
+def test_machine_heavy_unobservable_group_and_copy_staging_preserved(slot_repo, monkeypatch):
+    from scripts.lean_slots import state
+    c, _, worktrees = slot_repo
+    lock = state.heavy_lock_path()
+
+    def inaccessible(*args):
+        raise PermissionError("unknown group")
+    monkeypatch.setattr(state.os, "killpg", inaccessible)
+    with pytest.raises(state.HeavyChildInterrupted, match="could not be verified absent"):
+        with state.heavy_lock():
+            state.run_heavy([sys.executable, "-c", "pass"])
+    assert lock.is_dir()
+    # Direct command has already exited; simulate verified test recovery.
+    (lock / "owner.json").unlink()
+    lock.rmdir()
+
+    def interrupted_copy(command, **kwargs):
+        stage = Path(command[-1])
+        stage.mkdir()
+        (stage / "in-flight").touch()
+        raise state.HeavyChildInterrupted("copy group alive")
+    monkeypatch.setattr("scripts.lean_slots.controller.run_heavy", interrupted_copy)
+    with pytest.raises(state.HeavyChildInterrupted, match="copy group alive"):
+        with state.heavy_lock():
+            c._replace_lake(3)
+    assert lock.is_dir()
+    assert list((worktrees[2] / "lean").glob(".lake.slotctl.*/in-flight"))
+    assert not (worktrees[2] / "lean/.lake").exists()

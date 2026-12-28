@@ -55,7 +55,8 @@ _INPUTS = {
     ),
     "plugin": (".claude/plugins/*", ".claude-plugin/*", "tests/test_plugin*.py"),
     "slots": (
-        "scripts/slotctl.py", "scripts/lean_slots/*", "scripts/setup_lean_worktree_slots.sh",
+        "scripts/slotctl.py", "scripts/lean_heavy.py", "scripts/lean_slots/*",
+        "scripts/setup_lean_worktree_slots.sh",
         "config/lean-slots*.json", ".codex/*", "AGENTS.md", "tests/test_lean_slots.py",
         "tests/test_codex_lean_slot_policy.py", "tests/test_public_primary_guard.py",
         "scripts/lean_version_check.py", "tests/test_lean_version_check.py",

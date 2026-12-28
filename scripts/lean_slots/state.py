@@ -6,10 +6,12 @@ import hashlib
 import json
 import os
 import secrets
+import signal
 import stat
+import subprocess
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterator
@@ -175,6 +177,69 @@ def heavy_lock():
         heavy_lock_path(), purpose="machine-local heavy Lean operation",
         retain_on_interruption=True,
     )
+
+
+def run_heavy(
+    command: list[str], *, cwd: Path | str | None = None,
+    capture_output: bool = False, timeout: float | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """Run a foreground heavy command; caller holds heavy admission.
+
+    An isolated process group makes surviving *non-detaching* descendants
+    observable even if a shell translates a signal into an ordinary status.
+    Do not assume a success return code proves the group's work has stopped.
+    """
+    with ExitStack() as stack:
+        # Files (instead of pipes) allow observing leader exit without an orphan
+        # retaining a pipe writer and making communicate() wait indefinitely.
+        stdout = stack.enter_context(tempfile.TemporaryFile(mode="w+t")) if capture_output else None
+        stderr = stack.enter_context(tempfile.TemporaryFile(mode="w+t")) if capture_output else None
+        child = subprocess.Popen(command, cwd=cwd, stdout=stdout, stderr=stderr,
+                                 start_new_session=True, text=True)
+        try:
+            status = child.wait(timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            # Preserve the previous direct-child timeout behavior, but do not
+            # infer that killing that child proves all descendants stopped.
+            try:
+                child.kill()
+                child.wait(timeout=1)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+            raise HeavyChildInterrupted(
+                f"heavy command timed out; process group {child.pid} needs verification"
+            ) from exc
+        except (KeyboardInterrupt, SystemExit):
+            raise
+        except Exception as exc:
+            raise HeavyChildInterrupted(
+                f"heavy command wait failed; process group {child.pid} needs verification"
+            ) from exc
+
+        if status < 0 or status - 128 in signal.valid_signals():
+            raise HeavyChildInterrupted(
+                f"heavy command terminated with signal status {status}; "
+                f"process group {child.pid} needs verification"
+            )
+        # Signal zero is observation only. PID/group reuse may cause a
+        # conservative false busy result; never signal or clear the observed group.
+        try:
+            os.killpg(child.pid, 0)
+        except ProcessLookupError:
+            pass  # Foreground leader was reaped and its group is absent.
+        except Exception as exc:
+            raise HeavyChildInterrupted(
+                f"heavy process group {child.pid} could not be verified absent"
+            ) from exc
+        else:
+            raise HeavyChildInterrupted(
+                f"heavy process group {child.pid} remains after leader exit {status}"
+            )
+        if stdout is not None:
+            stdout.seek(0)
+            stderr.seek(0)
+            return subprocess.CompletedProcess(command, status, stdout.read(), stderr.read())
+        return subprocess.CompletedProcess(command, status)
 
 
 @dataclass(frozen=True)

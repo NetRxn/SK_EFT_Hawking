@@ -4,10 +4,9 @@
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 
-from lean_slots.state import HeavyChildInterrupted, SlotError, heavy_lock
+from lean_slots.state import SlotError, heavy_lock, run_heavy
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -21,9 +20,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("a foreground command is required after --")
     try:
         with heavy_lock():
-            result = subprocess.run(command, check=False)
-            if result.returncode < 0:
-                raise HeavyChildInterrupted("foreground command terminated by signal")
+            result = run_heavy(command)
             return result.returncode
     except (SlotError, OSError) as exc:
         print(f"lean_heavy: {exc}", file=sys.stderr)

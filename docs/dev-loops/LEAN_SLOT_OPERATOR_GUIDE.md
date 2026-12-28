@@ -414,7 +414,11 @@ intended working directory run, for example:
 python /path/to/checkout/scripts/lean_heavy.py -- lake build
 ```
 
-Use this only for a foreground command that waits for its children. Do not wrap
+Use this only for a foreground command that waits for its children and does not
+detach them. Participating heavy launches use a separate POSIX process group:
+an ordinary exit releases admission only when the group is gone; direct or
+shell-translated signal exits, timeouts, surviving groups or uncertain group
+observations retain it. Do not wrap
 `slotctl build`, `slotctl absorb`, `slotctl freshness`, the dependency extractor,
 or an entire `verify_scope` command: guarded child operations would reacquire
 and fail. Unwrapped raw Lake/assembly, direct extractor Lean invocations, old

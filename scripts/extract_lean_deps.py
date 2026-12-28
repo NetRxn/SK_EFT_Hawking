@@ -16,16 +16,15 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import subprocess
 import sys
 from pathlib import Path
 
 if __package__:
     from . import lean_dep_store as store
-    from .lean_slots.state import HeavyChildInterrupted, heavy_lock
+    from .lean_slots.state import heavy_lock, run_heavy
 else:
     import lean_dep_store as store
-    from lean_slots.state import HeavyChildInterrupted, heavy_lock
+    from lean_slots.state import heavy_lock, run_heavy
 
 logger = logging.getLogger(__name__)
 
@@ -139,15 +138,12 @@ def _run_extraction_locked() -> bool:
         # Timeout: 1800s = 30 min. ExtractDeps walks every declaration in
         # the SKEFTHawking namespace (~5000+ decls post-Phase-6m) and runs
         # `collectAxioms` on each. Phase 7a sub-wave 7a.0.4 bump from 600s.
-        result = subprocess.run(
+        result = run_heavy(
             ["lake", "env", "lean", "--run", "SKEFTHawking/ExtractDeps.lean"],
             capture_output=True,
-            text=True,
-            cwd=str(LEAN_ROOT),
+            cwd=LEAN_ROOT,
             timeout=1800,
         )
-        if result.returncode < 0:
-            raise HeavyChildInterrupted("dependency extraction terminated by signal")
         if result.returncode != 0:
             # Lean reports import/elaboration errors on STDOUT (stderr is often
             # empty) — surface both, or failures look blank (2026-07-13 lesson:
@@ -197,9 +193,6 @@ def _run_extraction_locked() -> bool:
         if not store.present(JSON_PATH):
             raise RuntimeError("No cached lean_deps.json and lake not available")
         return False
-    except subprocess.TimeoutExpired as exc:
-        logger.error("ExtractDeps timed out after 1800s")
-        raise HeavyChildInterrupted("dependency extraction timed out") from exc
 
 
 def load_lean_deps() -> list[dict]:

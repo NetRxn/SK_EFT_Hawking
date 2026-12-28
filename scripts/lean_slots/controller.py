@@ -31,6 +31,7 @@ from .state import (
     process_matches,
     process_start_signature,
     read_json,
+    run_heavy,
     token_hash,
 )
 
@@ -484,9 +485,7 @@ class Controller:
             )
         command = [str(item) for item in self.inventory.raw["build"]["command"]]
         cwd = self.repo / self.inventory.raw["build"]["cwd"]
-        result = _run(command, cwd=cwd, check=False)
-        if result.returncode < 0:
-            raise HeavyChildInterrupted("authoritative build terminated by signal")
+        result = run_heavy(command, cwd=cwd, capture_output=True)
         if result.returncode:
             raise SlotError(
                 f"authoritative build failed ({result.returncode}): "
@@ -512,16 +511,13 @@ class Controller:
         parent = destination.parent
         temporary = Path(tempfile.mkdtemp(prefix=".lake.slotctl.", dir=parent))
         backup = parent / f".lake.slotctl.backup.{os.getpid()}"
+        preserve_temporary = False
         try:
             shutil.rmtree(temporary)
-            clone = subprocess.run(
+            clone = run_heavy(
                 ["cp", "-c", "-R", str(source), str(temporary)],
-                check=False,
                 capture_output=True,
-                text=True,
             )
-            if clone.returncode < 0:
-                raise HeavyChildInterrupted("cache copy terminated by signal")
             if clone.returncode:
                 if temporary.exists():
                     shutil.rmtree(temporary)
@@ -535,12 +531,18 @@ class Controller:
             os.replace(temporary, destination)
             if backup.exists():
                 shutil.rmtree(backup)
+        except (HeavyChildInterrupted, KeyboardInterrupt, SystemExit):
+            # A copy descendant may still use this staging directory.
+            # Leave it for the same explicit quiescence/recovery audit as
+            # the heavy admission; do not delete files under a live process.
+            preserve_temporary = True
+            raise
         except Exception:
             if not destination.exists() and backup.exists():
                 os.replace(backup, destination)
             raise
         finally:
-            if temporary.exists():
+            if not preserve_temporary and temporary.exists():
                 shutil.rmtree(temporary)
 
     def _prepare_inputs(
