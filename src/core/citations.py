@@ -2360,7 +2360,7 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/CsikorFodorHeitger1999.pdf',
         'used_in': ['papers/paper22_ew_phase_transition/paper_draft.tex',
-                    'papers/I1/paper_draft.tex'],
+                    'papers/I1/paper_draft.tex', 'papers/F/paper_draft.tex'],
         'provides': [],
         'notes': 'CFH 1999 lattice analysis: refined the KLRS96 SM EWPT '
                  'crossover threshold to m_H = 72.4 ± 1.7 GeV. The 72 GeV '
