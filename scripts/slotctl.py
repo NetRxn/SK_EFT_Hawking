@@ -18,8 +18,7 @@ def require_primary() -> None:
     A `.lean-coordinators` directory in a parent folder marks a managed workspace, and its
     `public-primary.json` names the one primary and its Lean version. Sibling checkouts share
     fixed ports with that primary, so free ports do not show that a checkout may serve slots.
-    `build` stays available to any checkout on the selected version, because clean merge-gate
-    clones run it.
+    Authoritative `build` follows the same selected-primary rule as other mutations.
     """
     registry = next(
         (p / ".lean-coordinators" for p in REPO_ROOT.parents
@@ -51,8 +50,6 @@ def require_primary() -> None:
     state = os.environ.get("LEAN_SLOT_STATE_DIR")
     if state and Path(state).expanduser().resolve() != (REPO_ROOT.parent / ".lean-slots").resolve():
         raise ValueError(f"state directory {state} does not belong to {REPO_ROOT}")
-    if args.command == "build":
-        return
     primary = registry / name / "SK_EFT_Hawking"
     if REPO_ROOT != primary.resolve():
         raise ValueError(f"refusing {args.command} from {REPO_ROOT}; use {primary}")

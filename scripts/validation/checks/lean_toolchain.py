@@ -41,6 +41,7 @@ from pathlib import Path
 from typing import Dict, List
 
 import validate_helpers as _H
+from lean_slots.state import SlotError, heavy_lock, run_heavy
 from validation import _config as _cfg
 from validation import _memo
 from validation._registry import CheckResult, Detail, register_check
@@ -389,11 +390,11 @@ def check_lean_build() -> CheckResult:
                Detail("lean_root", True, str(lean_root))]
 
     try:
-        result = subprocess.run(
-            [lake_bin, "build"],
-            cwd=str(lean_root),
-            capture_output=True, text=True, timeout=600,
-        )
+        with heavy_lock():
+            result = run_heavy(
+                [lake_bin, "build"],
+                cwd=lean_root, capture_output=True, timeout=600,
+            )
         ok = result.returncode == 0
         if ok:
             # Count jobs from output like "Build completed successfully (2254 jobs)."
@@ -409,9 +410,9 @@ def check_lean_build() -> CheckResult:
             msg = result.stderr[-500:]
         details.append(Detail("lake_build", ok, msg))
         return CheckResult(passed=ok, details=details)
-    except subprocess.TimeoutExpired:
-        details.append(Detail("lake_build", False, "timeout (600s)"))
-        return CheckResult(passed=False, details=details)
+    except (SlotError, OSError) as exc:
+        details.append(Detail("lake_build", False, str(exc), measured=False))
+        return CheckResult(passed=False, measured=False, details=details)
     except Exception as e:
         return CheckResult(passed=False, details=details, error=str(e))
 
@@ -492,13 +493,20 @@ def check_axiom_closure_allowlist() -> CheckResult:
 
     # ── Run AxiomAudit (interpreted; native link exceeds macOS arg limits) ──
     try:
-        result = subprocess.run(
-            [lake_bin, "env", "lean", "--run", "SKEFTHawking/AxiomAudit.lean"],
-            cwd=str(lean_root), capture_output=True, text=True, timeout=600,
-        )
-    except subprocess.TimeoutExpired:
-        return CheckResult(passed=True, measured=False, details=[
-            Detail("axiom_audit_run", True, "SKIPPED — AxiomAudit timed out (600s)", warning=True)])
+        with heavy_lock():
+            try:
+                result = run_heavy(
+                    [lake_bin, "env", "lean", "--run", "SKEFTHawking/AxiomAudit.lean"],
+                    cwd=lean_root, capture_output=True, timeout=600,
+                )
+            except OSError as exc:
+                # Preserve optional-toolchain launch failure, not admission
+                # failure. HeavyChildInterrupted is a SlotError and escapes.
+                return CheckResult(passed=True, measured=False, details=[
+                    Detail("axiom_audit_run", True, f"SKIPPED — {exc}", warning=True)])
+    except (SlotError, OSError) as exc:
+        return CheckResult(passed=False, measured=False, details=[
+            Detail("axiom_audit_run", False, str(exc), measured=False)])
     except Exception as exc:  # noqa: BLE001
         return CheckResult(passed=True, measured=False, details=[
             Detail("axiom_audit_run", True, f"SKIPPED — {exc}", warning=True)])

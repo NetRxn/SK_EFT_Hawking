@@ -207,6 +207,45 @@ Any invariant failure -> QUARANTINED
 ```
 
 - `ACQUIRED` records ownership before a worker is spawned.
+- **Cross-checkout heavy admission (same host and OS user).** Repository-local state
+  continues to own leases, epochs, lifecycle and integration. A separate cooperative
+  admission using the existing atomic directory-lock primitive at
+  `/var/tmp/skeft-lean-heavy-<uid>.lock` excludes concurrent participating heavy
+  commands even in independent standalone checkouts. The path does not depend on a checkout,
+  inventory, HOME or TMPDIR; it is not a multi-user scheduler and does not authorize a
+  non-selected managed checkout to build. Only the selected managed primary may run
+  its authoritative builds and merge gates. Build and prepare/cache
+  replacement acquire it before heavy work; absorption acquires it and the existing
+  authoritative-build lock before publishing INTEGRATING or changing HEAD, and calls
+  the already-guarded build body. A paired freshness refresh retains one admission
+  across both builds. All acquisitions remain fail-fast, including when repository
+  locks are already held. Busy admission preserves the lease and existing epoch;
+  ordinary proof LSP, status, acquire against an already-current snapshot, and
+  heartbeat do not take it. The actual dependency extraction, independent
+  generated graph parity extraction, and direct validation build and axiom
+  audit launches take the same lock; busy or uncertain admission is non-green,
+  and validation marks such a result unmeasured. Independent cold-extraction
+  and small-project regression commands take admission per subprocess, not per
+  test process. The parity check still compares an independent fresh extraction
+  to the stored graph; no stale snapshot substitutes for the measurement.
+  Foreground raw build or assembly commands can explicitly use the cooperative
+  `scripts/lean_heavy.py -- COMMAND ARG...` wrapper; do not wrap an already guarded
+  command or an entire verification scope. Unwrapped Lake, assembly and hooks
+  are not covered. Heavy launches run in an isolated POSIX process group;
+  admission is released only after the foreground child exits without a signal
+  status (including conventional 128+signal status) and its group is absent.
+  An ordinary nonzero status releases only with the same group check. A surviving,
+  inaccessible or unobservable group, timeout, interrupted or killed owner retains
+  admission. This observes the runner's original process group, **not** the
+  process tree, session or host. Every unfinished descendant MUST remain in that
+  original process group, or the foreground command MUST itself wait until all
+  work in other groups or sessions has stopped before returning. `setpgid` (even
+  within the same session) and `setsid` escape the group observation. An operator
+  MUST use only commands whose foreground-completion contract is known; a raw
+  wrapper cannot establish that contract for arbitrary scripts or executables.
+  Only a human operator, after verifying owner and descendants
+  have stopped and that no holder or acquisition is racing, may remove the stale
+  lock directory. No PID/time-based auto-steal or project-state sharing.
 - `PREPARING` begins only after the shared endpoint lifecycle lock admits the operation. The authoritative-build lock protects the source cache and the integration lock excludes primary advancement through publication. A failed atomic lock acquisition before any mutation leaves the verified lease `ACQUIRED`; its same owner may retry with fresh base, ancestry, cleanliness, dependency and epoch checks. No lock takeover or stale-owner inference is permitted. The lifecycle lock covers cache/backend transition and publication of `ACTIVE`; any post-admission mutation failure is quarantined.
 - `ACTIVE` permits worker edits and MCP proof operations.
 - `READY_TO_ABSORB` requires a clean worktree and at least one committed lease-owned change, unless the worker reports no-change completion.

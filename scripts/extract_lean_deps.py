@@ -16,14 +16,15 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import subprocess
 import sys
 from pathlib import Path
 
 if __package__:
     from . import lean_dep_store as store
+    from .lean_slots.state import heavy_lock, run_heavy
 else:
     import lean_dep_store as store
+    from lean_slots.state import heavy_lock, run_heavy
 
 logger = logging.getLogger(__name__)
 
@@ -102,15 +103,17 @@ def _run_extraction() -> bool:
     orchestration layer, so direct ``load_lean_deps()`` callers (``validate.py``
     ``graph_integrity``, ``build_graph.py``, the dashboard, a swarm lead) bypassed it and
     could launch competing ~5-min extractions — the multi-agent stampede. Wrapping it here
-    means EVERY entry point inherits single-writer serialization: if another process holds
-    the lock, SKIP and let the caller proceed on the existing cache rather than racing.
+    means every entry point inherits both cross-checkout heavy admission and single-writer
+    serialization. A participating heavy holder makes admission fail non-green; the
+    existing per-artifact guard can still skip older, unwrapped regen callers.
     """
     # Local import + path guard: harness_lock lives alongside this script.
     import sys as _sys
     _sys.path.insert(0, str(Path(__file__).resolve().parent))
     import harness_lock  # noqa: E402
 
-    with harness_lock.regen_lock("lean_deps") as got:
+    # Host contention must fail fast, including same-clone callers.
+    with heavy_lock(), harness_lock.regen_lock("lean_deps") as got:
         if not got:
             # ⚠️ WARNING, not INFO. A skip means this process is about to read a
             # lean_deps.json it KNOWS is stale — `_needs_refresh()` already returned True.
@@ -135,11 +138,10 @@ def _run_extraction_locked() -> bool:
         # Timeout: 1800s = 30 min. ExtractDeps walks every declaration in
         # the SKEFTHawking namespace (~5000+ decls post-Phase-6m) and runs
         # `collectAxioms` on each. Phase 7a sub-wave 7a.0.4 bump from 600s.
-        result = subprocess.run(
+        result = run_heavy(
             ["lake", "env", "lean", "--run", "SKEFTHawking/ExtractDeps.lean"],
             capture_output=True,
-            text=True,
-            cwd=str(LEAN_ROOT),
+            cwd=LEAN_ROOT,
             timeout=1800,
         )
         if result.returncode != 0:
@@ -191,9 +193,6 @@ def _run_extraction_locked() -> bool:
         if not store.present(JSON_PATH):
             raise RuntimeError("No cached lean_deps.json and lake not available")
         return False
-    except subprocess.TimeoutExpired:
-        logger.error("ExtractDeps timed out after 600s")
-        raise
 
 
 def load_lean_deps() -> list[dict]:

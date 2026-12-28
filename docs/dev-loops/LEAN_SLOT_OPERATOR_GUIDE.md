@@ -143,11 +143,13 @@ checkout named by `.lean-coordinators/public-primary.json`:
 
 From any other checkout, or from the primary when its `lean-toolchain` differs from that file,
 `slotctl` refuses every command that changes slots, supervisors, sessions, client configuration
-or dispatches a worker. An inventory or state directory that belongs to another checkout is
-refused too. `build` runs from any checkout on the selected version, so merge-gate clones keep
-working. `status`, `doctor`, `dispatch-check`, `supervisor status` and `supervisor stop` work
-everywhere. If the file is missing or invalid, changes are refused in every checkout of that
-workspace.
+or dispatches a worker, including authoritative `build`. An inventory or state directory that
+belongs to another checkout is refused too. Matching the toolchain does not authorize a sibling
+checkout to build or run a merge gate there. `status`, `doctor`, `dispatch-check`, `supervisor status`
+and `supervisor stop` work everywhere. If the file is missing or invalid, changes are refused in
+every checkout of that workspace. An independently prepared standalone environment without a
+managed-workspace registry retains its ordinary ADR-008 workflow; it is not a second primary of
+the managed workspace.
 
 For a toolchain change, wait until every slot is released, set the new version in the file, gate
 the candidate, then move the primary to it. The primary accepts no changes in between.
@@ -400,6 +402,71 @@ correct: quarantine is fail-closed by design. Capacity returns when its owner re
 
 The shared runtime state defaults to `<workspace>/.lean-slots/` and may be overridden for tests
 or alternate layouts with `LEAN_SLOT_STATE_DIR`.
+
+## Cross-checkout heavy operations
+
+Participating heavy operations under the same OS user on a host contend on
+`/var/tmp/skeft-lean-heavy-<uid>.lock` independently of checkout or inventory.
+The authoritative build, prepare/cache replacement, absorb, actual freshness
+refresh, dependency extraction, independent generated graph parity extraction,
+direct validation build and AxiomAudit take admission automatically at their
+heavy subprocess boundaries. The independent cold/warm extraction regression
+and small-project compile/extract tests take it per actual subprocess as well,
+not around pytest.
+For a scratch raw build or assembly that has no automatic admission, from its
+intended working directory run, for example:
+
+```sh
+python /path/to/checkout/scripts/lean_heavy.py -- lake build
+```
+
+Use this only for a known foreground command. Every unfinished descendant must
+stay in the runner's original POSIX process group, **or** the foreground command
+must wait until all work in other groups or sessions has stopped before returning.
+The runner observes its original group, not the process tree, the session, or the
+host. `setpgid` can create another group in the same session; `setsid` creates a
+different session. Neither is observed by the original-group check. An ordinary
+exit releases admission only when the original group is gone; direct or
+shell-translated signal exits, timeouts, surviving original groups or uncertain
+group observations retain it. This is a cooperative contract, not enforcement
+against arbitrary scripts. Do not wrap
+`slotctl build`, `slotctl absorb`, `slotctl freshness`, the dependency extractor,
+`verify_generated.py --graph`, direct validation build/AxiomAudit, or an entire
+`verify_scope` or pytest command: guarded child operations would reacquire
+and fail. Unwrapped raw Lake/assembly, direct extractor Lean invocations, old
+checkouts and pre-commit hooks are **not** intercepted. This admission is not a
+worker lease, and it does not grant workers or non-selected managed checkouts permission to start
+builds. It does not replace project locks, primary selection, verification, or the existing
+managed-host idle check.
+
+The configured public build (`lake build SKEFTHawking.ExtractDeps`), cache copy
+(`cp -c -R`), and actual extraction (`lake env lean --run SKEFTHawking/ExtractDeps.lean`)
+are direct foreground argv, not background shell dispatch. The pinned upstream
+[Lean v4.36.0 process API](https://github.com/leanprover/lean4/blob/v4.36.0/src/Init/System/IO.lean)
+defaults `SpawnArgs.setsid` to false; Lake's
+[env and build handlers](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/CLI/Main.lean)
+wait for the command/build, and its
+[standard process helper](https://github.com/leanprover/lean4/blob/v4.36.0/src/lake/Lake/Util/Proc.lean)
+uses the blocking output API. These are source-level checks, not proof of the
+workstation binary, external compiler, custom package scripts or arbitrary
+scratch assembly. Verify the actual command before admitting it.
+The separate generated graph parity extraction in `verify_generated.py --graph`
+still uses its independent scratch `lake env`/exec path. The heavy admission
+guards the actual fresh extraction; a busy/uncertain attempt cannot substitute
+the stored graph. The direct validation build and AxiomAudit also guard their
+launches independently; contention/interruption is an unmeasured failure, not
+an optional-toolchain skip or a cacheable PASS. The unchanged commit hook and
+other unwrapped commands still require explicit coordination or a reviewed
+compatible foreground wrapper; do not assume starting a verification scope
+makes all its subprocesses participate.
+
+Busy returns promptly and non-green; retry the same authorized operation after
+the holder releases. No automatic takeover, including a missing owner record.
+For a stranded lock, an operator must inspect its owner metadata, verify the
+owner and all children are quiescent, and exclude concurrent acquisitions before
+removing the metadata and then the directory. Never remove a foreign/live lock.
+A SIGKILL or interrupted command may leave the lock deliberately. Do not use
+`LEAN_SLOT_STATE_DIR` to share project locks across independent clones.
 
 ## Upstream freshness at admission and integration (ADR-008)
 

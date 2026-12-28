@@ -25,10 +25,13 @@ from .state import (
     canonical_digest,
     directory_lock,
     exclusive_json,
+    heavy_lock,
+    HeavyChildInterrupted,
     now_iso,
     process_matches,
     process_start_signature,
     read_json,
+    run_heavy,
     token_hash,
 )
 
@@ -464,11 +467,11 @@ class Controller:
         )
 
     def build(self) -> dict[str, Any]:
-        with self._authoritative_build_lock():
+        with self._authoritative_build_lock(), heavy_lock():
             return self._build_locked()
 
     def _build_locked(self) -> dict[str, Any]:
-        """Authoritative gate; caller holds the shared build lock."""
+        """Authoritative gate; caller holds both build and heavy admission locks."""
         top = Path(_git(self.repo, "rev-parse", "--show-toplevel")).resolve()
         if top != self.repo:
             raise SlotError(
@@ -482,7 +485,7 @@ class Controller:
             )
         command = [str(item) for item in self.inventory.raw["build"]["command"]]
         cwd = self.repo / self.inventory.raw["build"]["cwd"]
-        result = _run(command, cwd=cwd, check=False)
+        result = run_heavy(command, cwd=cwd, capture_output=True)
         if result.returncode:
             raise SlotError(
                 f"authoritative build failed ({result.returncode}): "
@@ -508,13 +511,12 @@ class Controller:
         parent = destination.parent
         temporary = Path(tempfile.mkdtemp(prefix=".lake.slotctl.", dir=parent))
         backup = parent / f".lake.slotctl.backup.{os.getpid()}"
+        preserve_temporary = False
         try:
             shutil.rmtree(temporary)
-            clone = subprocess.run(
+            clone = run_heavy(
                 ["cp", "-c", "-R", str(source), str(temporary)],
-                check=False,
                 capture_output=True,
-                text=True,
             )
             if clone.returncode:
                 if temporary.exists():
@@ -529,12 +531,18 @@ class Controller:
             os.replace(temporary, destination)
             if backup.exists():
                 shutil.rmtree(backup)
+        except (HeavyChildInterrupted, KeyboardInterrupt, SystemExit):
+            # A copy descendant may still use this staging directory.
+            # Leave it for the same explicit quiescence/recovery audit as
+            # the heavy admission; do not delete files under a live process.
+            preserve_temporary = True
+            raise
         except Exception:
             if not destination.exists() and backup.exists():
                 os.replace(backup, destination)
             raise
         finally:
-            if temporary.exists():
+            if not preserve_temporary and temporary.exists():
                 shutil.rmtree(temporary)
 
     def _prepare_inputs(
@@ -574,8 +582,9 @@ class Controller:
                 # Exclude integration before it can advance the primary and
                 # then contend on its build. All lock acquisitions are
                 # nonblocking, including the inverse slot/integration order.
-                # Hold all three through ACTIVE publication.
-                with self._integration_lock(), supervisor.lifecycle(), self._authoritative_build_lock():
+                # Hold all exclusions through ACTIVE publication.
+                with (self._integration_lock(), supervisor.lifecycle(),
+                      self._authoritative_build_lock(), heavy_lock()):
                     admitted = True
                     worktree, current_base, epoch = self._prepare_inputs(number, lease)
                     preparing = True
@@ -863,7 +872,8 @@ class Controller:
             if snapshot is not None:
                 stack.enter_context(self._freshness_lock())
             stack.enter_context(self._integration_lock())
-            with self._slot_lock(number):
+            with (self._slot_lock(number), self._authoritative_build_lock(),
+                  heavy_lock()):
                 lease = self._lease_for_command(number, states={"READY_TO_ABSORB"})
                 if snapshot is not None:
                     verify_absorption(self, snapshot)
@@ -926,7 +936,7 @@ class Controller:
                 lease["integrated_head"] = slot_head
                 self.inventory.save_lease(number, lease)
                 try:
-                    epoch = self.build()
+                    epoch = self._build_locked()
                     lease["state"] = "REWARMING"
                     self.inventory.save_lease(number, lease)
                     from .supervisor import Supervisor

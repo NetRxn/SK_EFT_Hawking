@@ -6,13 +6,15 @@ import hashlib
 import json
 import os
 import secrets
+import signal
 import stat
+import subprocess
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, BinaryIO, Iterator
 
 
 SCHEMA_VERSION = 1
@@ -34,6 +36,10 @@ class SlotError(RuntimeError):
 
 class DirectoryLockBusy(SlotError):
     """Atomic lock-directory creation did not admit this operation."""
+
+
+class HeavyChildInterrupted(SlotError):
+    """A heavy subprocess stopped abnormally; descendants may still be running."""
 
 
 def now_iso() -> str:
@@ -103,7 +109,9 @@ def exclusive_json(path: Path, value: dict[str, Any]) -> None:
 
 
 @contextmanager
-def directory_lock(path: Path, *, purpose: str) -> Iterator[None]:
+def directory_lock(
+    path: Path, *, purpose: str, retain_on_interruption: bool = False
+) -> Iterator[None]:
     """Portable fail-closed lock implemented by atomic directory creation."""
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -120,26 +128,131 @@ def directory_lock(path: Path, *, purpose: str) -> Iterator[None]:
         # read). Never wait on, remove, or take over its directory.
         owner = path / "owner.json"
         try:
-            detail = (
-                owner.read_text(encoding="utf-8").strip()
-                if not owner.is_symlink()
-                else "unknown"
-            )
+            # A busy directory is untrusted, particularly in /var/tmp.
+            # Never follow symlinks or block reading a foreign FIFO/socket.
+            directory_fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                detail = "unknown"
+                if os.fstat(directory_fd).st_uid == os.getuid():
+                    fd = os.open(owner.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                                 dir_fd=directory_fd)
+                    try:
+                        if stat.S_ISREG(os.fstat(fd).st_mode):
+                            detail = os.read(fd, 4096).decode("utf-8").strip()
+                    finally:
+                        os.close(fd)
+            finally:
+                os.close(directory_fd)
         except (OSError, UnicodeError):
             detail = "unknown"
         raise DirectoryLockBusy(f"{purpose} is already locked ({detail})") from exc
+    interrupted = False
     try:
         atomic_json(
             path / "owner.json",
             {"pid": os.getpid(), "purpose": purpose, "created_at": now_iso()},
         )
         yield
+    except (KeyboardInterrupt, SystemExit, HeavyChildInterrupted):
+        interrupted = True
+        raise
     finally:
-        (path / "owner.json").unlink(missing_ok=True)
+        # A heavy subprocess may survive an interrupted parent. Retain its
+        # admission until an operator proves the entire command quiescent.
+        if not (interrupted and retain_on_interruption):
+            (path / "owner.json").unlink(missing_ok=True)
+            try:
+                path.rmdir()
+            except OSError as exc:
+                raise SlotError(f"could not remove {purpose} lock {path}: {exc}") from exc
+
+
+def heavy_lock_path() -> Path:
+    """One cooperating workstation user, independent of clone and shell environment."""
+    return Path("/var/tmp") / f"skeft-lean-heavy-{os.getuid()}.lock"
+
+
+def heavy_lock():
+    return directory_lock(
+        heavy_lock_path(), purpose="machine-local heavy Lean operation",
+        retain_on_interruption=True,
+    )
+
+
+def run_heavy(
+    command: list[str], *, cwd: Path | str | None = None,
+    capture_output: bool = False, timeout: float | None = None,
+    env: dict[str, str] | None = None, stdout_file: BinaryIO | None = None,
+) -> subprocess.CompletedProcess[str]:
+    """Run a foreground heavy command; caller holds heavy admission.
+
+    The original process group is observable, not a whole process tree or
+    session. Every unfinished descendant must stay in that group, or the
+    foreground command must wait for work in other groups/sessions to stop
+    before returning. Both setpgid (even in the same session) and setsid
+    escape observation. This contract is cooperative. Do not assume a
+    success return code proves work in the original group has stopped.
+    For a large scratch stream stdout_file preserves the bytes directly;
+    capture_output still captures stderr, and the result's stdout is None.
+    """
+    if stdout_file is not None and not capture_output:
+        raise ValueError("stdout_file requires capture_output for stderr")
+    with ExitStack() as stack:
+        # Files (instead of pipes) allow observing leader exit without an orphan
+        # retaining a pipe writer and making communicate() wait indefinitely.
+        stdout = (stack.enter_context(tempfile.TemporaryFile(mode="w+t"))
+                  if capture_output and stdout_file is None else None)
+        stderr = stack.enter_context(tempfile.TemporaryFile(mode="w+t")) if capture_output else None
+        child = subprocess.Popen(command, cwd=cwd, env=env,
+                                 stdout=stdout_file if stdout_file is not None else stdout,
+                                 stderr=stderr, start_new_session=True, text=True)
         try:
-            path.rmdir()
-        except OSError as exc:
-            raise SlotError(f"could not remove {purpose} lock {path}: {exc}") from exc
+            status = child.wait(timeout=timeout)
+        except subprocess.TimeoutExpired as exc:
+            # Preserve the previous direct-child timeout behavior, but do not
+            # infer that killing that child proves all descendants stopped.
+            try:
+                child.kill()
+                child.wait(timeout=1)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+            raise HeavyChildInterrupted(
+                f"heavy command timed out; process group {child.pid} needs verification"
+            ) from exc
+        except (KeyboardInterrupt, SystemExit):
+            raise
+        except Exception as exc:
+            raise HeavyChildInterrupted(
+                f"heavy command wait failed; process group {child.pid} needs verification"
+            ) from exc
+
+        if status < 0 or status - 128 in signal.valid_signals():
+            raise HeavyChildInterrupted(
+                f"heavy command terminated with signal status {status}; "
+                f"process group {child.pid} needs verification"
+            )
+        # Signal zero is observation only. PID/group reuse may cause a
+        # conservative false busy result; never signal or clear the observed group.
+        try:
+            os.killpg(child.pid, 0)
+        except ProcessLookupError:
+            pass  # Foreground leader was reaped and its group is absent.
+        except Exception as exc:
+            raise HeavyChildInterrupted(
+                f"heavy process group {child.pid} could not be verified absent"
+            ) from exc
+        else:
+            raise HeavyChildInterrupted(
+                f"heavy process group {child.pid} remains after leader exit {status}"
+            )
+        if stderr is not None:
+            stderr.seek(0)
+            if stdout is not None:
+                stdout.seek(0)
+            return subprocess.CompletedProcess(command, status,
+                                               stdout.read() if stdout is not None else None,
+                                               stderr.read())
+        return subprocess.CompletedProcess(command, status)
 
 
 @dataclass(frozen=True)
