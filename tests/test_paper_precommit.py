@@ -147,14 +147,27 @@ def test_removed_draft_skips_abstract_but_removed_ceiling_warns(repo, deleted, w
 def test_existing_figure_source_and_unregistered_asset(repo):
     root = repo / "papers/I2/figures"
     root.mkdir(parents=True)
-    (root / "i2_fig1_categorical_hierarchy.png").write_bytes(b"fixture, not inspected")
+    (root / "i2_fig1_gauss_partial_sums.png").write_bytes(b"fixture, not inspected")
     (root / "new.svg").write_text("<svg/>", encoding="utf-8")
     git(repo, "add", "papers/I2")
     result = run(repo)
     assert result.returncode == 0
-    assert "i2_fig1_categorical_hierarchy.png: working-tree Plotly source estimates" in result.stderr
-    assert "(< 8 pt)" in result.stderr
+    # A registered figure is measured, and this one is above the floor.
+    assert "i2_fig1_gauss_partial_sums" not in result.stderr
     assert "new.svg: no registered Plotly source" in result.stderr
+
+
+def test_registered_figure_below_the_text_floor_warns(monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import paper_precommit
+    from src.core import visualizations
+
+    monkeypatch.setattr(paper_precommit, "git", lambda *args: "")
+    monkeypatch.setattr(visualizations, "bundle_figure_typeset_pt", lambda fig: 6.5)
+    paper_precommit.check_figures(["papers/I2/figures/i2_fig1_gauss_partial_sums.png"])
+    err = capsys.readouterr().err
+    assert "i2_fig1_gauss_partial_sums.png: working-tree Plotly source estimates 6.50 pt" in err
+    assert "(< 8 pt)" in err
 
 
 def test_deleted_figure_does_not_measure_a_removed_asset(repo):
@@ -177,7 +190,7 @@ def test_figure_with_unstaged_generator_reports_unmeasured(repo):
     git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
         "commit", "-qm", "Figure generator")
     generator.write_text("# different worktree version")
-    figure = repo / "papers/I2/figures/i2_fig1_categorical_hierarchy.png"
+    figure = repo / "papers/I2/figures/i2_fig1_gauss_partial_sums.png"
     figure.parent.mkdir(parents=True)
     figure.write_bytes(b"fixture")
     git(repo, "add", str(figure.relative_to(repo)))

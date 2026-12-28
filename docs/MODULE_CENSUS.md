@@ -67,8 +67,13 @@ Nothing else belongs here.
 | `src/cosmological_perturbations/linear_perturbations.py` | Scalar linear perturbation theory around an FRW background. |
 | `src/cosmological_perturbations/planck_comparison.py` | Planck 2018 base-ΛCDM reference + admissibility verdict. |
 | `src/dark_sector/adw_cosmological_constant.py` | Phase 5x Wave 3: ADW-Derived Cosmological Constant. |
+| `src/dark_sector/bao_consistency.py` | Tests of flat expansion histories against the DESI DR2 distances. |
+| `src/dark_sector/dark_energy_comparisons.py` | Published comparisons of holographic and entropic dark energy with flat LambdaCDM. |
+| `src/dark_sector/everpresent_lambda.py` | Everpresent Lambda (Model 1) simulated and compared with the DESI DR2 distances. |
+| `src/dark_sector/fr_comparisons.py` | Published fits of f(R) dark energy to distance data, compared with flat LambdaCDM. |
 | `src/dark_sector/fracton_dm.py` | Phase 5x Wave 7: Fracton Dark Matter Phenomenology. |
-| `src/dark_sector/sfdm_merger_forecast.py` | Phase 5x Wave 5 — SFDM cluster-merger sonic-boom forecast. |
+| `src/dark_sector/free_fall_limits.py` | Limits on a composition-dependent potential from tests of free fall. |
+| `src/dark_sector/sfdm_merger_forecast.py` | Lensing estimate for superfluid dark matter in merging galaxy clusters. |
 | `src/dark_sector/sfdm_sk_eft.py` | Phase 5x Wave 5 — SK-EFT framework applied to Superfluid Dark Matter. |
 | `src/dark_sector/synthesis.py` | Phase 5x Wave 8 — Dark Sector Synthesis and Cross-Connections. |
 | `src/dark_sector/z16_hidden_sector.py` | Phase 5x Wave 2: ℤ₁₆ Hidden Sector DM Candidate Classification |
@@ -89,12 +94,12 @@ Nothing else belongs here.
 | `src/emergent_gravity/vergeles_unitarity.py` | Vergeles unitarity sanity check for ADW NG-mode → linearized Einstein. |
 | `src/equivalence_principle/__init__.py` | Phase 6c Wave 3 — Equivalence-Principle classification of Phase 5x DM mechanisms. |
 | `src/equivalence_principle/mechanism_classifier.py` | EP-violation classifier — Phase 6c Wave 3. |
-| `src/ew_baryogenesis/__init__.py` | Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall bridge. |
-| `src/ew_baryogenesis/bridge_check.py` | Bridge predicate evaluation: chirality-wall × phase-transition → EWBG verdict. |
+| `src/ew_baryogenesis/__init__.py` | Electroweak baryogenesis in the Standard Model. |
+| `src/ew_baryogenesis/bridge_check.py` | The two conditions evaluated for the Standard Model. |
 | `src/ew_baryogenesis/sphaleron_computation.py` | Sphaleron rate / decoupling helpers for the EWBG bridge. |
 | `src/ew_phase_transition/__init__.py` | Phase 5z Wave 3: Electroweak phase transition on the scalar rung. |
-| `src/ew_phase_transition/baryogenesis_compatibility.py` | EW baryogenesis viability classifier. |
-| `src/ew_phase_transition/order_classifier.py` | First-order vs crossover transition classifier over parameter grids. |
+| `src/ew_phase_transition/baryogenesis_compatibility.py` | Strength condition for electroweak baryogenesis. |
+| `src/ew_phase_transition/order_classifier.py` | Order of the transition in the leading-order potential. |
 | `src/ew_phase_transition/potential.py` | Finite-T effective potential for the EW phase transition. |
 | `src/experimental/__init__.py` | Experimental prediction package for BEC analog Hawking radiation. |
 | `src/experimental/doublon_gate.py` | Phase 5t Wave 9 — Doublon geometric gate exact diagonalization (Python cross-validation layer). |
@@ -154,8 +159,8 @@ Nothing else belongs here.
 | `src/second_order/enumeration.py` | Second-order SK-EFT transport coefficient counting in 1+1D. |
 | `src/second_order/wkb_analysis.py` | WKB Mode Analysis Through the Dissipative Horizon. |
 | `src/strong_cp_de/__init__.py` | Phase 6c Wave 1 — Strong-CP ↔ Topological Dark Energy bridge. |
-| `src/strong_cp_de/combined_de_consistency.py` | Combined Zhitnitsky + q-theory DE consistency check — Phase 6c Wave 1. |
-| `src/strong_cp_de/zhitnitsky_eval.py` | Zhitnitsky DE prediction at QCD topological scale — Phase 6c Wave 1. |
+| `src/strong_cp_de/combined_de_consistency.py` | A positive q-theory density added to the bare QCD topological scale. |
+| `src/strong_cp_de/zhitnitsky_eval.py` | Topological dark-energy density at the QCD scale. |
 | `src/vestigial/__init__.py` | Vestigial gravity simulation package. |
 | `src/vestigial/fermion_bag.py` | Fermion-bag Monte Carlo algorithm for the 4D ADW model. |
 | `src/vestigial/finite_size.py` | Finite-size scaling analysis for the vestigial gravity simulation. |
@@ -428,10 +433,10 @@ Nothing else belongs here.
 | `notebooks/Phase5z_ScalarRung_Technical.ipynb` | Phase 5z Wave 1: Scalar-Rung Interpretation of the Higgs Bilinear — Technical Notebook — **Target:** Identify the Wetterich-NJL scalar channel with the Higgs bilinear, formally verified in Lean 4 (`ScalarRungInterpretation.lean`, 20 theorems, 0 sorry). |
 | `notebooks/Phase6b2_CosmologicalPerturbations_Stakeholder.ipynb` | Phase 6b Wave 2 — Cosmological Perturbations: A Stakeholder Walkthrough — **Question:** if the natural vestigial-DE branch fails DESI at the background level (Phase 5y NO-GO), can it still produce a sensible CMB-ℓ angular power spectrum at the linear-perturbation level? In other words: even if the *equation of state* mismatches DESI, are the *perturbations* well-behaved? |
 | `notebooks/Phase6b2_CosmologicalPerturbations_Technical.ipynb` | Phase 6b Wave 2 — Cosmological Perturbations Around Emergent Backgrounds — **Lean module:** `lean/SKEFTHawking/CosmologicalPerturbations.lean` |
-| `notebooks/Phase6c1_StrongCPDarkEnergy_Stakeholder.ipynb` | Phase 6c Wave 1: Could Two Famous Physics Mysteries Be the Same Mystery? — **A non-specialist tour of strong-CP, the cosmological-constant problem, and the Zhitnitsky bridge.** |
+| `notebooks/Phase6c1_StrongCPDarkEnergy_Stakeholder.ipynb` | Phase 6c Wave 1: The QCD Vacuum, the Strong-CP Angle and Dark Energy — **A non-specialist tour of two puzzles that involve the QCD vacuum.** |
 | `notebooks/Phase6c1_StrongCPDarkEnergy_Technical.ipynb` | Phase 6c Wave 1: Strong-CP / Topological Dark Energy — Technical Notebook — Companion to `papers/paper32_strong_cp_de/paper_draft.tex`. |
-| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Stakeholder.ipynb` | Phase 6c Wave 2: Why the Standard Model can't make the universe's matter — Stakeholder — **The question:** Could the Standard Model alone explain why the universe contains more matter than antimatter? |
-| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` | Phase 6c Wave 2: EW Baryogenesis ↔ Chirality Wall — Technical Notebook — Companion to `papers/paper33_ewbg_chirality_wall/paper_draft.tex`. |
+| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Stakeholder.ipynb` | Why the standard mechanism for making matter fails in the Standard Model — **The question:** could the Standard Model alone explain why the universe contains more matter than antimatter? |
+| `notebooks/Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` | Electroweak baryogenesis and the ℤ₁₆ anomaly: technical notebook — Companion to `papers/paper33_ewbg_chirality_wall/paper_draft.tex`. |
 | `notebooks/Phase6c3_EquivalencePrinciple_Stakeholder.ipynb` | Phase 6c Wave 3: When Things Fall, Do They All Fall the Same? — **A non-specialist tour of the equivalence principle and what it can — and cannot — tell us about dark matter.** |
 | `notebooks/Phase6c3_EquivalencePrinciple_Technical.ipynb` | Phase 6c Wave 3: Equivalence-Principle Classification of Phase 5x DM Mechanisms — Technical Notebook — Companion to `papers/paper34_equivalence_principle/paper_draft.tex`. |
 | `notebooks/Phase6c4_QECHolography_Stakeholder.ipynb` | Phase 6c Wave 4: Black Holes as Quantum Error-Correcting Codes — **A non-specialist tour of Hayden-Preskill scrambling, code distance, and why anyons matter for black-hole information.** |

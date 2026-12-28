@@ -66,10 +66,8 @@ PHASE_6A_LEGACY_ALIASES = {
     "v0301043":   "Volovik2003BraneBH",
 }
 
-USER_AGENT = (
-    "SK-EFT-Hawking-PrimarySource-Cache/1.0 "
-    "(+https://github.com/anthropics/claude-code; jgroehm@gmail.com)"
-)
+# Generic on purpose: requests to outside sites carry no name, address or project.
+USER_AGENT = "primary-source-cache/1.0"
 ARXIV_PDF_URL  = "https://arxiv.org/pdf/{id}"
 ARXIV_ABS_URL  = "http://export.arxiv.org/api/query?id_list={id}"
 CROSSREF_URL   = "https://api.crossref.org/works/{doi}"

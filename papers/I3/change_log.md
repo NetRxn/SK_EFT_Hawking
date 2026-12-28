@@ -12,3 +12,11 @@
 - Insertion point: §1
 - Stage-13 redo required: yes
 - Notes: I3 sourceless initial lift (D.4): Phase 6o W3b Itô + LDP + LDPCompatibleSKEFT typeclass; 12 Lean modules; cross-bridge to Phase 6n W2c IsLDPRateFunction + Phase 6n W2a Glorioso-Liu monotonicity
+
+## 2026-12-28: Retired as a paper (issue 429)
+
+- Lift action: status change only. The draft, its sources and the Lean modules are unchanged.
+- Reason: the Ito predicates do not state the classical theorems, the large-deviation foundations are
+  in other Lean libraries, and the remaining example is now one passage in D9.
+- Reopening condition: the fluctuation relation, large deviation principle and symmetry proved for
+  the entropy production of a finite irreducible Markov chain.

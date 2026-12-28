@@ -220,7 +220,7 @@ def test_topo_covered_by_rokhlin_not_double_registered():
     """topo (2|sigma/8) is covered via rokhlin_sigma_mod_16's dependent_theorems, not its own entry."""
     assert "topo" not in HYPOTHESIS_REGISTRY
     dts = HYPOTHESIS_REGISTRY["rokhlin_sigma_mod_16"].get("dependent_theorems", [])
-    assert any("SmoothSpinManifold4.rokhlin" in d for d in dts)
+    assert any("EvenUnimodularFormWithTwoDvd.sixteen_dvd_sig" in d for d in dts)
 
 
 def test_render_is_deterministic_and_matches_disk():
