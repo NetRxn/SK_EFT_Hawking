@@ -349,3 +349,4 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
 - The vacuum-energy conclusion is limited to a substrate of Dirac fields.
 - Section 9 says that its gauge-theory statements are not derived from the substrate.
 - The consistency of the Penrose hypotheses cites a witness on the real line.
+- The horizon logarithm is stated with its condition: the Chern–Simons level has to grow with the area. The finite-level count is given (issue 647).

@@ -55,7 +55,8 @@ GW170817 confines the substrate's own vestigial phase to an interval of the
 metric-channel susceptibility narrower than an adopted natural range by more than
 fourteen orders of magnitude, which is a fine-tuning statement rather than an
 exclusion. The subleading logarithm of the horizon entropy is derived from an
-$SU(2)_k$ state count rather than fitted. The horizon boundary condition excludes
+$SU(2)$ state count rather than fitted, and it requires a Chern--Simons level that
+grows with the area. The horizon boundary condition excludes
 every abelian category and does not determine which non-abelian one the horizon
 carries. As formalised, it is not met by this entropy or by $SU(2)_k$ alone. The calibration $\alpha_{\mathrm{ADW}} = 1$ is an
 assumption. In the mass-gap model the coefficient equals the coupling in units of
@@ -1061,7 +1062,8 @@ both what fixes that coefficient and what would refute it.
 \label{sec:entropy-result}
 
 For a non-rotating horizon of area $A$ carrying the simple-object labels of an
-$SU(2)_k$ Chern--Simons boundary theory, the entropy of the substrate is
+$SU(2)_k$ Chern--Simons boundary theory, whose level $k$ grows with the area, the
+entropy of the substrate is
 \begin{equation}
 \label{eq:km-closed-form}
 S(A) \;=\; \frac{A}{4G_N} \;-\; \frac{3}{2}\,\log\!\left(\frac{A}{4G_N}\right) \;+\; c_0 ,
@@ -1103,8 +1105,10 @@ leading $1/4$ is a tuning: Kaul and Majumdar fix the Barbero--Immirzi parameter 
 $\beta = \beta_0\log 2$ immediately before their Eq.~(16), and it is that choice which
 normalises the area term. The logarithmic coefficient is not tuned with it; their
 concluding discussion states that the coefficient of the $\log A_H$ term is independent of
-$\beta$ and is unaffected by the inclusion of punctures with spin above one half or by
-finite $k$. \S\ref{sec:entropy-quarter} removes the tuning from the leading term by a
+$\beta$ and is unaffected by the inclusion of punctures with spin above one half. They
+suggest that finite $k$ does not affect it either. For spin-$\tfrac12$ punctures at large
+area this requires $k$ to grow with the area, as shown at the end of
+\S\ref{sec:entropy-count}. \S\ref{sec:entropy-quarter} removes the tuning from the leading term by a
 route that never introduces $\beta$ at all.
 
 \subsection{The closed form is a corollary of the state count}
@@ -1156,6 +1160,23 @@ proved by a Bohr--Mollerup convexity squeeze: a quantitative Stirling remainder 
 points is extended to real argument using log-convexity of $\Gamma$, whose difference
 quotients bracket $\log\Gamma$ on each unit interval with a bracket of width $O(1/x)$. No
 Hardy--Ramanujan partition asymptotic and no Bessel input enters.
+
+\paragraph{The level has to grow with the area.} The Catalan count carries no level. At level
+$k$ the number of singlets in $2m$ punctures of spin one half follows from Eq.~(7) of
+Ref.~\cite{KaulMajumdar2000},
+\begin{equation}
+\label{eq:finite-level-count}
+N_k(m) \;=\; \frac{2}{k+2}\sum_{j=1}^{k+1} \sin^2\!\theta_j\,\bigl(2\cos\theta_j\bigr)^{2m} ,
+\qquad \theta_j = \frac{\pi j}{k+2} .
+\end{equation}
+At fixed $k$ this is a finite sum of exponentials with non-negative terms. The terms $j=1$
+and $j=k+1$ dominate, so
+$\log N_k(m) = 2m\log\bigl(2\cos\tfrac{\pi}{k+2}\bigr) + O(1)$. There is no logarithm, and
+the area coefficient per puncture is smaller than $\log 2$. When $k$ grows at least as fast as
+$\sqrt m$, the sum stays within a constant factor of $C_m$ and the $-3/2$ returns. A level
+proportional to the area meets this condition. A horizon category with a fixed, finite number
+of simple objects does not produce the logarithm of \eqref{eq:km-closed-form} from a count of
+identical punctures.
 
 \subsection{The area density from induced gravity, without the Immirzi parameter}
 \label{sec:entropy-quarter}
@@ -2507,8 +2528,8 @@ conflict with GW170817 if $\chi_{\mathrm{vest}}$ is universal, and it would conf
 equally with the full-tetrad value $c$.
 
 The horizon entropy can be tested by theory. Its
-logarithmic coefficient is derived from the state count of a non-abelian
-category, and a macroscopic computation of the same coefficient for the same
+logarithmic coefficient is derived from an $SU(2)$ state count in which the level
+grows with the area, and a macroscopic computation of the same coefficient for the same
 black hole disagrees with it in sign. That disagreement is unresolved here and
 is stated because it is a direct test of the horizon category. An
 abelian horizon category fails the boundary condition before the subleading term
