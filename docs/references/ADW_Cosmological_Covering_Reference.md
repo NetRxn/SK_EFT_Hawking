@@ -21,15 +21,18 @@ uv run python scripts/research/adw_dyadic_nonvanishing.py --periods 1     # §7 
 uv run python -m pytest tests/test_adw_dyadic_nonvanishing.py -q
 uv run python scripts/research/adw_prime_congruence.py    # §7 item 15
 uv run python -m pytest tests/test_adw_prime_congruence.py -q
+uv run python scripts/research/adw_large_volume_bounds.py    # §8, items 3 and 4
+uv run python scripts/research/adw_large_volume_bounds.py --cnf box.cnf --doubled 23   # §8 item 4, for any SAT solver
+uv run python -m pytest tests/test_adw_large_volume_bounds.py -q
 ```
 
 **Status.** Exact finite-lattice mathematics with an executable exact-arithmetic replay.
 Each statement below is labelled *proved* (argument given here), *computed* (exact replay)
 or *open*. Nothing here is a Lean theorem, a lattice phase, a continuum statement or a
 claim about physical gravity. Sections 1–6 were reviewed independently with separately
-written code; the review record is on the pull request that introduced them. Section 7 was
-added afterwards, in parts; each part carries its own review on the pull request that
-added it.
+written code; the review record is on the pull request that introduced them. Sections 7
+and 8 were added afterwards, in parts; each part carries its own review on the pull request
+that added it.
 
 ## 1. Object
 
@@ -256,7 +259,7 @@ sheared tori `Z⁴/Λ`: the staggered components of negative weight found there 
 4-cube is not sufficient either: two-sheeted coverings of the cube with the lifted
 labelling can have `N_G < 0`, but none of those is a component of a rectangular lattice
 (item 11). The question is open for the components of rectangular lattices with even
-extents, which are those of the declared construction (§8). Items 13 to 15 do not decide
+extents, which are those of the declared construction (§9). Items 13 to 15 do not decide
 any of these signs. They show by divisibility that `c_V ≠ 0` when `L` is a power of two, at
 least 4 (items 13 and 14, replayed by the dyadic script), and when `L = 2p^r` for all but
 five odd primes `p` (item 15, replayed by the prime-congruence script).
@@ -618,7 +621,118 @@ five odd primes `p` (item 15, replayed by the prime-congruence script).
     provides is a legitimate normalization for every `g₁ ≠ 0`, not evidence of a phase with
     a metric.
 
-## 8. Open
+## 8. Large volume around the cube tilings
+
+The question is whether the pure-cosmological point (`g₂ = 0`, zero source) orders the
+coframe bilinear metric in large volume. Two-metric correlators vanish there (§7 item 14),
+so the first correlator that can show order has four metrics. Item 1
+is a selection rule, items 2 and 3 are bounds, item 4 is computed, and item 5 states what
+they leave open. The lattice is `(Z/L)⁴` with even `L ≥ 4` unless stated.
+`z = (3/16) · 38,016^(1/16) ≈ 0.3625` is the weight per site of a tiling by 16-site cubes.
+
+1. **Each occupied component holds a multiple of four metrics (proved).** Insert `k` metrics,
+   each a product of two coframes at its site contracted over the internal index, and let a
+   component of the occupied links have `N` sites, contain `k` of the metrics and have
+   cosmological vertices of total multiplicity `M = Σ m_x`. Saturation gives `8N` generators,
+   two for each coframe, so `4N = 4M + 2k`. Every piece uses one generator on each parity
+   class of sites, so the component has equally many even and odd sites and `N` is even. The
+   substitution `ψ → γ₄ψ`, `ψ̄ → ψ̄γ₄`, `U_L ↔ U_R` on this component alone preserves its Haar
+   and Berezin integrals and its set of occupied links; it leaves the metric invariant and
+   reverses three of the four coframes, so each cosmological vertex changes sign. The
+   component therefore vanishes unless `M` is even, and `k = 2(N − M)` is a multiple of four.
+
+   So a four-metric correlator, however its insertions are grouped, is carried only by
+   configurations with all four in one occupied component. At the pure-cosmological point
+   long-range metric order needs long components.
+2. **No component outweighs the cube per site (proved).** For an all-linear component with
+   `n` sites and a doubled component with `n` sites, doubled and empty together,
+
+       |N_G| ≤ 38,016^(n/16),        W_G ≤ 317,466^(n/16),
+
+   and the cube attains both. The same holds for unions of components.
+
+   *Proof.* Cut the lattice into its `L` layers perpendicular to one axis. The contraction
+   is `Tr M₁ M₂ ⋯ M_L`, with `M_t` the real matrix from the lower to the upper legs of layer
+   `t`; sites outside `G` contribute 1, and where no link crosses the leg space is
+   one-dimensional. Hölder's inequality for Schatten norms and `L ≥ 4` give
+   `|Tr M₁ ⋯ M_L| ≤ Π_t ‖M_t‖_L ≤ Π_t ‖M_t‖₄`. Here `‖M_t‖₄⁴ = Tr (M_t M_tᵀ)²` is the
+   contraction on a lattice of length 4 along this axis whose layers are alternately layer
+   `t` and its mirror image. The mirror image carries the same real tensors with the same
+   axis slots, so no sign appears. Repeat for the other three axes. The bound that remains
+   is a product over the sites `x` of the 256th root of a contraction on `4⁴` in which every
+   site has the occupied directions of `x` or their mirror image.
+
+   For a linear `x` this is the tiling by 16 cubes, with value `N_Q4¹⁶`. The loop sum `W` is a
+   network of one nonnegative tensor, symmetric in its four legs: each link is in `H` or not
+   and has one of three colours. For a site with one link per axis the graph is again 16
+   cubes. An axis on which an empty site has both links closes into a 4-cycle, which is the
+   graph of a square, and an axis on which it has none gives four disjoint copies. The graph
+   is 16 cubes in every case, with value `W_Q4¹⁶`. ∎
+
+   There are `2^(4L³)` all-linear coverings, so with §5 item 5 the all-linear sum is
+   `z^(L⁴) exp(O(L³))`: as `L → ∞` its free energy per site is that of the cube tilings.
+3. **Doubled components that fill a region lose a fixed factor per site (proved).** For a
+   finite region `B` of `Z⁴`, the sum over all ways to fill `B` with doubled components is
+
+       Σ_G (3/1024)^|D| W_G ≤ (27/32)^|B| z^|B|.
+
+   *Proof.* By item 2 each doubled site can be given the weight `u z²`,
+   `u = (317,466 / 38,016)^(1/8) / 12 < 0.10866`. Visit the sites in lexicographic order and
+   give a link the factor `a = 8/5` if its earlier end is doubled and `b = 3/5` if it is
+   empty, to be divided out at the later end. A site with `k ≥ 1` links from earlier sites
+   has a determined role. If it is doubled, its later links lie on the axes not yet used,
+   which leaves at most one choice and the factor `u a^(4−k) / b^k`. If it is empty, there are
+   at most `C(4,k)` choices, with factor `C(4,k) b^(4−k) / a^k`. The largest of these eight
+   numbers is `27/32`, for an empty site with `k = 2`. For `k = 0` the two roles together give
+   less than `0.842`. ∎
+
+   On the torus only `O(L³)` sites touch a wrapping link, which changes the bound by a factor
+   `exp(O(L³))`. So configurations in which doubled components occupy every site have
+   exponentially smaller total weight than the tilings. With the number of regions and the
+   bound of item 2 for the linear remainder, the same holds for a fraction of at least 97% of
+   the sites. Smaller fractions are not excluded. The comparison is with the weight of the
+   tilings: no lower bound on the full `c_V` is proved.
+4. **Defects of the tilings (computed).**
+   - *Lines of one axis.* Re-pair the set `S` of the eight parallel lines of one column of
+     cubes and leave the rest tiled. In the notation of §5 item 4 the weight relative to the
+     tiling is `Tr (ρ_S / N_Q4)^(L/2)`, so in a long column the factor per pair of layers is
+     the largest eigenvalue of `ρ_S / N_Q4`. In floating point it is 0.250 for one line, 0.444
+     for two adjacent lines and 0.545 for a face, the largest value for any `S` other than
+     none or all of the lines. The sum over the 256 sets, divided by the tiled value, is 26.7
+     at length 4, 3.96 at 8, 2.08 at 16 and 2.0004 at 32. The limit 2 counts the two tiled
+     patterns.
+   - *Doubled components.* A doubled cube has `(3/1024)⁸ · 317,466 / z¹⁶ ≈ 1.9 × 10⁻⁸` of the
+     weight of a linear one, for each of its two roles. In an open box `4⁴` every other doubled
+     component has at least 48 sites, and one has exactly 48: the `4 × 4` square without its
+     corners, times a `2 × 2` square. The lower bound is the unsatisfiability of a
+     propositional formula that the script writes. A SAT solver decided it in about a minute;
+     no proof certificate was checked, and the run is not in the test suite.
+5. **Conjecture (open).** *In large volume the pure-cosmological point is a frozen crystal of
+   independent 16-site cubes with rare local defects; the four-metric correlator decays
+   exponentially and there is no metric order.* If it holds, this strong-coupling limit of the
+   regulator is a lattice artefact and not a phase with a metric. A proof along the lines of
+   items 1–4 lacks at least the following.
+   - *A gap.* Item 2 does not show that coverings re-paired along several axes are strictly
+     smaller. Item 4 shows it for one axis.
+   - *A convergent sum over connected doubled components, and over mixed defects.* Item 3
+     fixes the region. If instead a component is explored from one of its sites, in both
+     directions along each axis, the same method with the best choice of `a` and `b` gives a
+     growth of 2.76 per site, where less than 1 is needed. Factors that depend on the axis or
+     on the direction do not lower this, by convexity. The count includes continuations that
+     never close, so a better count has to use the geometry of several sites at once.
+   - *The degeneracy of the tilings.* Along one axis every column of cubes can be shifted by one
+     site at no cost, so there are at least `2^((L/2)³)` tilings of equal weight, and a contour
+     expansion has to be made around all of them.
+   - *Insertions.* Items 2 and 3 bound components without metrics. The numerator of the
+     correlator needs the same bounds for a component that contains the four insertions.
+
+   The basis of this picture would be removed by a sequence of all-linear components `G`
+   other than the cube with `|N_G|^(1/n)` tending to `38,016^(1/16)`, `n` the number of sites
+   of `G`, or by a sum over connected defects that diverges relative to the tilings. The weight
+   per site of the whole lattice is not the test: one re-paired line changes it by a factor
+   that tends to 1. Nothing here concerns `g₂ ≠ 0`.
+
+## 9. Open
 
 - **Sign of a component of a rectangular lattice.** Components of negative weight exist
   on sheared tori (§7 item 9), and coverings of the 4-cube with negative count exist
@@ -643,7 +757,8 @@ five odd primes `p` (item 15, replayed by the prime-congruence script).
   The 128-site staggered component and a generic covering of all 256 sites (such as the
   pseudo-random fixture in the issue) need more: a transfer method that uses the
   translation symmetry of the staggered component, or a sign-problem-free sampler.
-- **Uniform bound.** No connected literal-metric bound uniform in `L` is attempted. A
+- **Metric order in large volume.** The conjecture of §8 item 5, with the missing
+  estimates listed there. No connected literal-metric bound uniform in `L` is proved. A
   special finite `Z > 0` or binary support is not a zero-free region.
 - **Formalization.** The local identities of §2 and the counts of §6 are finite and
   decidable; none is ported to Lean.

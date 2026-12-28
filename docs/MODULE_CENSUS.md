@@ -306,6 +306,7 @@ Nothing else belongs here.
 | `scripts/research/adw_covering_sign_survey.py` | Sign survey for all-linear covering components of the pure-cosmological ADW reference. |
 | `scripts/research/adw_dyadic_nonvanishing.py` | The cosmological reference coefficient c_V is not zero on (Z/L)^4 for L = 4, 8, 16, ... |
 | `scripts/research/adw_embedded_components.py` | Which coverings of the 4-cube occur as lattice components, and what their signed counts are. |
+| `scripts/research/adw_large_volume_bounds.py` | Bounds on the pure-cosmological ADW reference around the tilings by 16-site cubes. |
 | `scripts/research/adw_matching_contraction.py` | Exact signed colouring count of an axis-labelled bipartite regular graph, in the matching basis. |
 | `scripts/research/adw_prime_congruence.py` | The reference coefficient c_V of a torus, compared modulo p with that of a small quotient. |
 | `scripts/research/cylinder_optics.py` | Independent symbolic metric, geodesic, optical and timelike junction checks for #258. Coordinates: (t,r,phi,z). Unit normal points to increasing proper radius r. Ricci convention R_{mn}=d_a G^a_mn-d_n G^a_ma+G^a_ab G^b_mn-G^a_nb G^b_ma. Einstein sign G=+8πG T. Units c=1. |

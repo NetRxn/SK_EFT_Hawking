@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T11:13:20.033248",
+  "generated": "2026-12-28T13:19:53.386166",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
     "total_declarations": 59307,
@@ -2657,8 +2657,8 @@
   },
   "python": {
     "python_modules": 143,
-    "test_files": 239,
-    "pytest_cases": 8586,
+    "test_files": 240,
+    "pytest_cases": 8594,
     "notebooks": 91,
     "papers": 42,
     "figures": 167
