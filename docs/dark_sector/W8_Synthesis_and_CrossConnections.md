@@ -260,7 +260,7 @@ Five hooks, strict order via `hook_priority`:
 |---|---|---|---|
 | 1 | SFDM cluster-merger sonic boom | Euclid/Roman; 1 to 444 clusters for 3σ, depending on the unknown size of the feature | W5 |
 | 2 | Fracton DM core-cusp resolution | next-gen dwarf galaxy kinematics | W7 (phenomenology in) |
-| 3 | EP violation STEP | η ~ 10⁻¹⁸ | Phase 6 (vestigial relics) |
+| 3 | EP violation (vestigial phase) | MICROSCOPE limits the share of the potential that acts on bosons only (paper 34); no η is predicted for relics | Phase 6 (vestigial relics) |
 | 4 | DESI DR3 | 2026-2027 w(z) evolution | W3 |
 | 5 | Direct nuclear-recoil | DARWIN | all kinds invisible (CC2) |
 
@@ -284,7 +284,7 @@ table:
 | SFDM and fracton DM produce cored profiles via distinct mechanisms | DERIVED (at the mechanism-taxonomy level) | CC5 |
 | The cluster-merger estimate comes first among the five hooks | CHOICE (`hook_priority` is set by hand) | Rank1, Rank2 |
 | ℤ₁₆ anomaly forces vestigial relics to carry +3 mod 16 | HEURISTIC (Phase 6 conditional) | CC6 (conditional) |
-| ADW Volovik Λ magnitude | WITHDRAWN: T_dS = H/π is about 31 orders of magnitude below 2.3 meV, and ρ_vac scales as T²/G. The D5 and Paper 17 drafts still state the claim (issue 403) | `assess_cosmological_constant_status` |
+| ADW Volovik Λ magnitude | WITHDRAWN: T_dS = H/π is about 31 orders of magnitude below 2.3 meV, and ρ_vac scales as T²/G. D5 and Paper 17 do not make the claim (issue 403) | `assess_cosmological_constant_status` |
 | w₀ = -1 lies 2.9σ (DESI+CMB+Pantheon+) and 4.4σ (DESI+CMB+DESY5) from the DESI DR2 w₀ posterior | EMPIRICAL, one parameter only; no KV model is fitted (W1b Task 7) | W3 memo |
 | Fracton DM is VIABLE conditional on p-wave phase + Dark QCD UV | HEURISTIC (W7 Drilldown) + EMPIRICAL (BBN) | W7 |
 | FG torsion DM is obstructed at the CDM level | DERIVED (tree-level) | W4 `fg_cdm_obstruction` |
