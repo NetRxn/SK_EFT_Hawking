@@ -22,7 +22,7 @@ species count, and the dimensionless coefficient α_ADW.
 2. **Trace-reverse involutivity.** `h̄_μν = h_μν - (1/2) η_μν · trace(h)`,
    `h̄̄ = h`.
 3. **Linearized Einstein tensor in momentum space + de Donder gauge.**
-   `G^(1)_μν(k) = -(1/2) k² h̄_μν` is purely algebraic; symmetric;
+   `G^(1)_μν(k) = (1/2) k² h̄_μν` is purely algebraic; symmetric;
    linear in `h̄`.
 4. **Sakharov–Adler closed form.** `G_N^Sakharov = 12π / (N · Λ²)`, with
    `N` a count of two-component fermions or real scalars, tied to
@@ -171,17 +171,18 @@ theorem trace_reverse_involutive (h : Fin 4 → Fin 4 → ℝ) (μ ν : Fin 4) :
 
 /-! ## 3. Linearized Einstein tensor in momentum space, de Donder gauge
 
-In momentum space and de Donder gauge `k^μ h̄_μν = 0`, the linearized
-Einstein tensor reduces to
-    `G^(1)_μν(k) = -(1/2) k² h̄_μν`,
-where `k² = η^αβ k_α k_β` is the Minkowski-squared momentum.
+In de Donder gauge `∂^μ h̄_μν = 0` the linearized Einstein tensor is `-(1/2) □ h̄_μν`. In Fourier
+space `□` becomes `-k²`, so
+    `G^(1)_μν(k) = (1/2) k² h̄_μν`,
+where `k² = η^αβ k_α k_β` and `η = diag(-1, 1, 1, 1)`. With this sign a static positive mass gives
+`h₀₀ > 0`, which is an attractive potential (`StaticSource.solvesStatic_iff`).
 -/
 
 /-- Linearized Einstein tensor in momentum space, de Donder gauge:
-    `G^(1)_μν(k) = -(1/2) k² h̄_μν`. -/
+    `G^(1)_μν(k) = (1/2) k² h̄_μν`. -/
 noncomputable def linEinsteinDeDonder (k_sq : ℝ) (h_bar : Fin 4 → Fin 4 → ℝ)
     (μ ν : Fin 4) : ℝ :=
-  -(1 / 2) * k_sq * h_bar μ ν
+  (1 / 2) * k_sq * h_bar μ ν
 
 /-- Linearized Einstein tensor vanishes at zero perturbation. -/
 theorem linEinstein_zero_at_zero (k_sq : ℝ) (μ ν : Fin 4) :
@@ -203,17 +204,14 @@ theorem linEinstein_symm (k_sq : ℝ) (h_bar : Fin 4 → Fin 4 → ℝ)
     linEinsteinDeDonder k_sq h_bar ν μ := by
   simp [linEinsteinDeDonder, h_symm μ ν]
 
-/-- The trace of `G^(1)` is `tr(G^(1)) = -(1/2) k² · tr(h̄) = (1/2) k² · tr(h)`
-    by the trace-reversal-negates-trace identity. -/
+/-- The trace of `G^(1)` is `tr(G^(1)) = (1/2) k² · tr(h̄) = -(1/2) k² · tr(h)`, since trace reversal
+    changes the sign of the trace. -/
 theorem linEinstein_trace_eq (k_sq : ℝ) (h : Fin 4 → Fin 4 → ℝ) :
     trace_h (linEinsteinDeDonder k_sq (trace_reverse h)) =
-    (1 / 2) * k_sq * trace_h h := by
-  have step1 :
-    trace_h (linEinsteinDeDonder k_sq (trace_reverse h))
-      = (-(1 / 2) * k_sq) * trace_h (trace_reverse h) := by
-    show trace_h (fun μ ν => (-(1 / 2) * k_sq) * trace_reverse h μ ν)
-         = (-(1 / 2) * k_sq) * trace_h (trace_reverse h)
-    exact trace_h_smul (-(1 / 2) * k_sq) (trace_reverse h)
+    -(1 / 2) * k_sq * trace_h h := by
+  have step1 : trace_h (linEinsteinDeDonder k_sq (trace_reverse h))
+      = ((1 / 2) * k_sq) * trace_h (trace_reverse h) :=
+    trace_h_smul ((1 / 2) * k_sq) (trace_reverse h)
   rw [step1, trace_reverse_negates_trace]
   ring
 
