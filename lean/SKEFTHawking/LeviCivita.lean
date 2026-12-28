@@ -3,80 +3,38 @@ import SKEFTHawking.BundleRiemann
 import Mathlib
 
 /-!
-# Phase 6f Wave 8 Sessions 5 + 5b — Levi-Civita uniqueness at bundle level
+# Uniqueness of the Levi-Civita connection for a nondegenerate symmetric form
 
-## Overview
+Two torsion-free connections that preserve the same nondegenerate symmetric form `g` on the tangent
+bundle agree on every vector field that is differentiable at the point. The proof is the Koszul
+argument. It needs `2 ≠ 0` in the field and no positivity, so Lorentzian metrics are covered.
 
-The Wave 8 Sessions 5 + 5b deliverable: bundle-level Levi-Civita uniqueness
-via the Koszul-bilinear-form argument (Wald §3.1 / Kobayashi-Nomizu Thm
-IV.2.2). Every torsion-free metric-compatible connection on the tangent
-bundle of a Riemannian (or non-degenerate Lorentzian) manifold equals the
-Koszul Christoffel — proved as a *substantive* uniqueness theorem (not a
-P5 def-as-equality predicate).
+## Main results
 
-## Wave-headline content
+* `IsLeviCivita cov g`: `cov` is a covariant derivative, torsion-free on differentiable fields, and
+  preserves the symmetric form `g`.
+* `koszul_identity_of_isLeviCivita`: the Koszul formula for `2 · g(∇_X Y, Z)`.
+* `leviCivita_unique_of_isLeviCivita`: uniqueness. The hypotheses are nondegeneracy and
+  differentiability of `g` at the point, and differentiability of the one field that is
+  differentiated.
+* `exists_not_mdifferentiableAt`: at a point that is not isolated some vector field is not
+  differentiable. A hypothesis that asks all vector fields to be differentiable there cannot hold.
+* `flatConnection_isLeviCivita`, `isDifferentiableFormAt_const`: the hypotheses hold for every
+  constant symmetric form on a vector space, whatever its signature.
 
-**Session 5 — algebraic uniqueness kernel:**
+## Relation to Mathlib
 
-1. **`IsNondegenerateAt`** — auxiliary predicate: at point `x`, the
-   bilinear form `g x` is non-degenerate (its only null vector is zero).
-2. **`leviCivita_pointwise_unique_of_koszul`** — the algebraic uniqueness
-   kernel: given two connections `cov, cov'` and a non-degenerate bilinear
-   form `g`, if both connections satisfy the same Koszul-form bilinear
-   identity at `x`, then `cov σ x V = cov' σ x V` pointwise. Routes via
-   bilinearity of `g x` and non-degeneracy.
-
-**Session 5b — substantive predicate + Koszul derivation + composition:**
-
-3. **`IsLeviCivita`** — substantive 4-conjunct predicate:
-   `IsCovariantDerivativeOn` + torsion-free + metric-symmetric +
-   metric-compatible (the latter expressed via Mathlib's `extDerivFun`
-   for clean 𝕜-valued exterior derivative of the bilinear-form pairing).
-4. **`koszul_identity_of_isLeviCivita`** — the Wald §3.1 derivation:
-   from `IsLeviCivita cov g`,
-   `2 · g x (cov Y x (X x)) (Z x) = extDerivFun(g(Y,Z))(X) + extDerivFun(g(Z,X))(Y)
-                                    - extDerivFun(g(X,Y))(Z) + g([X,Y],Z)
-                                    - g([X,Z],Y) - g([Y,Z],X)`.
-   Proof via three metric-compat instances at cyclic shifts + three
-   metric-symmetry rewrites (slot 2 → slot 1 alignment) + three
-   torsion-free pairwise substitutions, combined via `linear_combination`.
-5. **`leviCivita_unique_of_isLeviCivita`** — the full uniqueness theorem:
-   two `IsLeviCivita` connections of the same `g` agree pointwise. Routes
-   via Koszul identity + `(2 : 𝕜) ≠ 0` cancellation + the Session 5
-   algebraic kernel.
-
-## Strengthening-discipline note
-
-An initial Session 5 draft included a 3-conjunct `IsLeviCivita` predicate
-with `metric_symm` standing in for metric-compatibility. End-of-session
-reflection caught that `metric_symm` is a property of `g` alone (not the
-cov–g relationship), so the predicate didn't substantively express
-"cov is Levi-Civita w.r.t. g". The cut was applied in-session and the
-substantive predicate (with `mfderiv`-based metric-compat) shipped in 5b.
-
-Pattern logged: predicates with conjuncts that don't constrain the named
-relationship are misleading even if literally substantive — the
-strengthening check should ask "does each conjunct constrain a property
-of the named subject (here: cov's relationship to g), or is it a
-side-condition on auxiliary data?"
+`Mathlib.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita` proves existence and
+uniqueness for finite-dimensional real Riemannian manifolds. This module has no existence theorem
+for a general `g`. It covers forms that are not positive definite, other fields, and infinite
+dimension.
 
 ## References
 
-- R. M. Wald, *General Relativity* (Univ. Chicago Press, 1984), §3.1
-  Theorem 3.1.1 (Levi-Civita uniqueness via Koszul formula).
-- S. Kobayashi & K. Nomizu, *Foundations of Differential Geometry* Vol. I
-  (Wiley, 1963), Theorem IV.2.2.
-- M. Spivak, *A Comprehensive Introduction to Differential Geometry* Vol. II
-  (Publish or Perish, 1979), Chapter 4 (Koszul formula derivation).
-- P. Massot, M. Rothgang, H. Macbeth, *CovariantDerivative + Torsion*
-  (Mathlib4 2025; pinned `8850ed93`):
-  `IsCovariantDerivativeOn`, `Torsion`, `torsion_eq_zero_iff`.
-
-**First formalization in any proof assistant** (per Phase 6f audit §3E)
-of the bundle-level Levi-Civita uniqueness kernel via the Koszul-bilinear
-argument. Mathlib4 has no curvature objects yet (only the Bonn covariant
-derivative API), and no other proof assistant (Coq, Isabelle/AFP, HOL
-Light, HOL4, Mizar, Agda) has Levi-Civita uniqueness.
+- R. M. Wald, *General Relativity* (Univ. Chicago Press, 1984), Theorem 3.1.1.
+- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry* Vol. I (Wiley, 1963),
+  Theorem IV.2.2.
+- P. Massot, M. Rothgang, H. Macbeth, covariant derivatives and torsion in Mathlib.
 -/
 
 @[expose] public section
@@ -160,9 +118,6 @@ theorem leviCivita_pointwise_unique_of_koszul
     -- the bundle's `extend` machinery instead — `extend (TangentSpace I) w`
     -- gives a section Z with Z x = w.
     --
-    -- For the Session 5 scope, we surface this via the companion lemma
-    -- `bilinear_apply_at_extend`: any tangent vector w at x can be
-    -- realized as the value at x of some section.
     have hZ : ∃ Z : Π y : M, TangentSpace I y, Z x = w :=
       ⟨FiberBundle.extend E w, by simp⟩
     obtain ⟨Z, hZx⟩ := hZ
@@ -181,30 +136,10 @@ theorem leviCivita_pointwise_unique_of_koszul
     exact this
   exact this
 
-/-! ## §3 Substantive `IsLeviCivita` predicate
+/-! ## §3 The predicate `IsLeviCivita`
 
-The Session 5b deliverable: a substantive 3-conjunct predicate for
-Levi-Civita connections, with metric-compatibility properly expressed
-via the manifold derivative `mfderiv` of the scalar bilinear-form
-section `fun y => g y (Y y) (Z y)`.
-
-Each conjunct constrains a property of the `cov`–`g` relationship:
-- `is_cov`: `cov` is a covariant derivative (Bonn's
-  `IsCovariantDerivativeOn`). Carries the analytic content (additivity
-  + Leibniz rule).
-- `torsion_free`: `cov W x (V x) - cov V x (W x) = mlieBracket I V W x`.
-  Equivalent to Bonn's `torsion_eq_zero_iff` characterization.
-- `metric_symm`: `g x` is a symmetric bilinear form at every point.
-  (Property of `g` alone, but is a load-bearing ingredient for the
-  Koszul derivation.)
-- `metric_compatible`: `cov` annihilates `g` — for any sections `X, Y, Z`
-  with `Y, Z` differentiable at `x` and the scalar pairing
-  `fun y => g y (Y y) (Z y)` differentiable at `x`,
-  `mfderiv (fun y => g y (Y y) (Z y)) x (X x) =
-   g x (cov Y x (X x)) (Z x) + g x (Y x) (cov Z x (X x))`.
-
-Together the conjuncts characterize the unique Levi-Civita connection
-of `g` (Wald §3.1 / Kobayashi-Nomizu Thm IV.2.2). -/
+The torsion and metric conditions are asked only for fields that are differentiable at the point, as
+in the textbook definition. -/
 
 variable (𝕜) in
 /-- A connection `cov` on the tangent bundle is **Levi-Civita** with
@@ -218,8 +153,10 @@ structure IsLeviCivita
   /-- `cov` is a covariant derivative on the tangent bundle (Bonn's
   `IsCovariantDerivativeOn`). -/
   is_cov : IsCovariantDerivativeOn E cov Set.univ
-  /-- Torsion-free: `cov W x (V x) - cov V x (W x) = mlieBracket I V W x`. -/
+  /-- Torsion-free on fields differentiable at the point:
+  `cov W x (V x) - cov V x (W x) = mlieBracket I V W x`. -/
   torsion_free : ∀ (V W : Π x : M, TangentSpace I x) (x : M),
+                  MDiffAt (T% V) x → MDiffAt (T% W) x →
                   cov W x (V x) - cov V x (W x) = mlieBracket I V W x
   /-- Symmetry of the bilinear form: `g x u v = g x v u` at every point
   and on every pair of tangent vectors. -/
@@ -237,27 +174,8 @@ structure IsLeviCivita
 
 /-! ## §4 Koszul identity from `IsLeviCivita`
 
-**Wave 8 Session 5b headline.** From the substantive `IsLeviCivita`
-predicate (TF + IsCovariantDerivativeOn + metric-symm + metric-compatible),
-derive the Koszul bilinear-form identity:
-
-  `2 · g x (cov Y x (X x)) (Z x) =`
-  `  (mfderiv (fun y => g y (Y y) (Z y))) x (X x)`
-  `+ (mfderiv (fun y => g y (Z y) (X y))) x (Y x)`
-  `- (mfderiv (fun y => g y (X y) (Y y))) x (Z x)`
-  `+ g x (mlieBracket I X Y x) (Z x)`
-  `- g x (mlieBracket I X Z x) (Y x)`
-  `- g x (mlieBracket I Y Z x) (X x)`
-
-**Wald §3.1 derivation.** Apply metric-compat at three cyclic shifts
-`(X,Y,Z)`, `(Y,Z,X)`, `(Z,X,Y)`; compute (I) + (II) − (III); use metric
-symmetry to align cross-pair `g(_, ∇_._ ·)` ↔ `g(∇_._ ·, _)`; apply
-torsion-free `∇_X Z = ∇_Z X + [X,Z]` (and cyclic) to fold cross-pairs;
-solve for `2 g(∇_X Y, Z)`.
-
-The RHS depends only on `g`, `X`, `Y`, `Z` (not on `cov`), so any two
-`IsLeviCivita` connections agree on `g x (cov Y x (X x)) (Z x)` for all
-`X, Y, Z` — this feeds the Session 5 pointwise uniqueness kernel. -/
+Metric compatibility at the three cyclic shifts of `(X, Y, Z)`, the symmetry of `g` and the torsion
+condition give `2 · g(∇_X Y, Z)` in terms of `g`, `X`, `Y`, `Z` alone. -/
 
 omit [CompleteSpace E] in
 /-- **Koszul identity for Levi-Civita connections.** From `IsLeviCivita
@@ -299,11 +217,11 @@ theorem koszul_identity_of_isLeviCivita
     h.metric_symm x (X x) (cov Y x (Z x))
   -- Torsion-free at three pairs:
   -- TF(X,Z): cov Z x (X x) - cov X x (Z x) = mlieBracket I X Z x
-  have hTF_XZ := h.torsion_free X Z x
+  have hTF_XZ := h.torsion_free X Z x hX hZ
   -- TF(Y,Z): cov Z x (Y x) - cov Y x (Z x) = mlieBracket I Y Z x
-  have hTF_YZ := h.torsion_free Y Z x
+  have hTF_YZ := h.torsion_free Y Z x hY hZ
   -- TF(X,Y): cov Y x (X x) - cov X x (Y x) = mlieBracket I X Y x
-  have hTF_XY := h.torsion_free X Y x
+  have hTF_XY := h.torsion_free X Y x hX hY
   -- The proof: substitute hI, hII, hIII into LHS, use symmetry to align,
   -- apply TF at cross-pairs, simplify. Use linear_combination over 𝕜.
   --
@@ -342,99 +260,126 @@ theorem koszul_identity_of_isLeviCivita
     -hI - hII + hIII - symm_YXZ - symm_ZYX + symm_XZY
       - hg_TF_XZ - hg_TF_YZ + hg_TF_XY
 
-/-! ## §5 Composing `IsLeviCivita` with the uniqueness kernel
+/-! ## §5 Uniqueness -/
 
-Compose `koszul_identity_of_isLeviCivita` (Session 5b) with
-`leviCivita_pointwise_unique_of_koszul` (Session 5) to obtain the full
-`IsLeviCivita ⟹ unique` theorem: any two Levi-Civita connections
-of the same metric `g` agree pointwise.
+omit [CompleteSpace E]
 
-The `(2 : 𝕜) ≠ 0` hypothesis is unavoidable: the Koszul derivation
-yields `2 · g(∇_X Y, Z) = (RHS depending only on g, X, Y, Z)` in any
-field, so two connections satisfying the same Koszul identity differ
-by an element annihilated by `2` — which is `0` iff `(2 : 𝕜) ≠ 0`. -/
+/-- The bilinear form `g` is differentiable at `x`: it pairs vector fields differentiable at `x` to
+functions differentiable at `x`. -/
+def IsDifferentiableFormAt
+    (g : Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] 𝕜) (x : M) : Prop :=
+  ∀ Y Z : Π x : M, TangentSpace I x, MDiffAt (T% Y) x → MDiffAt (T% Z) x →
+    MDiffAt (fun y => g y (Y y) (Z y)) x
 
-omit [CompleteSpace E] in
-/-- Two Levi-Civita connections of the same bilinear form `g` agree
-on the value `cov Y x (X x)` for all `X, Y` at any point `x` where
-`g x` is non-degenerate, provided sufficient smoothness of the test
-sections and bilinear-form pairings.
-
-This is the substantive Wald §3.1 / Kobayashi-Nomizu IV.2.2 uniqueness
-theorem at bundle level, composing the Koszul identity (Session 5b) with
-the algebraic uniqueness kernel (Session 5). -/
-theorem leviCivita_unique_of_isLeviCivita
-    {cov cov' : (Π x : M, TangentSpace I x) →
+/-- **Uniqueness of the Levi-Civita connection.** Two Levi-Civita connections of the same form `g`
+agree at `x` on every vector field that is differentiable at `x`, if `g` is nondegenerate and
+differentiable at `x` and `2 ≠ 0`. A connection is not constrained on fields that are not
+differentiable, so the hypothesis on `Y` is needed. -/
+theorem leviCivita_unique_of_isLeviCivita {cov cov' : (Π x : M, TangentSpace I x) →
                 (Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x)}
     {g : Π x : M, TangentSpace I x →L[𝕜] TangentSpace I x →L[𝕜] 𝕜}
     (h : IsLeviCivita 𝕜 cov g) (h' : IsLeviCivita 𝕜 cov' g)
-    (h_two : (2 : 𝕜) ≠ 0)
-    (x : M) (hg_nondeg : IsNondegenerateAt g x)
-    (h_smooth : ∀ (X Y Z : Π x : M, TangentSpace I x),
-                  MDiffAt (T% X) x ∧ MDiffAt (T% Y) x ∧ MDiffAt (T% Z) x ∧
-                  MDiffAt (fun y => g y (Y y) (Z y)) x ∧
-                  MDiffAt (fun y => g y (Z y) (X y)) x ∧
-                  MDiffAt (fun y => g y (X y) (Y y)) x) :
-    ∀ (X Y : Π x : M, TangentSpace I x), cov Y x (X x) = cov' Y x (X x) := by
-  -- Apply the algebraic uniqueness kernel with the Koszul-derived hypothesis.
-  apply leviCivita_pointwise_unique_of_koszul x hg_nondeg
-  intro X Y Z
-  obtain ⟨hX, hY, hZ, h_g_YZ, h_g_ZX, h_g_XY⟩ := h_smooth X Y Z
-  -- Both connections satisfy the Koszul identity; the RHS depends only on
-  -- g, X, Y, Z (not on cov or cov'), so 2·g(cov Y x (X x), Z x) = 2·g(cov' Y x (X x), Z x).
-  have h_cov := koszul_identity_of_isLeviCivita h X Y Z x hX hY hZ h_g_YZ h_g_ZX h_g_XY
-  have h_cov' := koszul_identity_of_isLeviCivita h' X Y Z x hX hY hZ h_g_YZ h_g_ZX h_g_XY
-  have h_eq : (2 : 𝕜) * g x (cov Y x (X x)) (Z x)
-            = (2 : 𝕜) * g x (cov' Y x (X x)) (Z x) := by
-    rw [h_cov, h_cov']
-  exact mul_left_cancel₀ h_two h_eq
+    (h_two : (2 : 𝕜) ≠ 0) {x : M} (hg_nondeg : IsNondegenerateAt g x)
+    (hg_diff : IsDifferentiableFormAt g x)
+    {Y : Π x : M, TangentSpace I x} (hY : MDiffAt (T% Y) x) :
+    cov Y x = cov' Y x := by
+  ext v
+  rw [← sub_eq_zero]
+  refine hg_nondeg _ fun w => ?_
+  have hX := FiberBundle.mdifferentiableAt_extend I E v
+  have hZ := FiberBundle.mdifferentiableAt_extend I E w
+  have k := koszul_identity_of_isLeviCivita h _ Y _ x hX hY hZ
+    (hg_diff _ _ hY hZ) (hg_diff _ _ hZ hX) (hg_diff _ _ hX hY)
+  have k' := koszul_identity_of_isLeviCivita h' _ Y _ x hX hY hZ
+    (hg_diff _ _ hY hZ) (hg_diff _ _ hZ hX) (hg_diff _ _ hX hY)
+  have e := mul_left_cancel₀ h_two (k.trans k'.symm)
+  simp only [FiberBundle.extend_apply_self] at e
+  rw [map_sub, sub_apply, e, sub_self]
 
-/-! ## §6 Module summary marker
+/-- Some vector field is not differentiable at a point that is not isolated, in positive dimension.
+Uniqueness therefore cannot be stated with a hypothesis that all vector fields are differentiable at
+the point. -/
+theorem exists_not_mdifferentiableAt [Nontrivial E] (x : M) [(𝓝[≠] x).NeBot] :
+    ∃ X : Π x : M, TangentSpace I x, ¬ MDiffAt (T% X) x := by
+  classical
+  obtain ⟨w, hw⟩ := exists_ne (0 : E)
+  let W : Π y : M, TangentSpace I y := fun y => if y = x then (w : E) else (0 : E)
+  refine ⟨W, fun h => ?_⟩
+  have hc : ContinuousAt (fun y => (trivializationAt E (TangentSpace I) x ⟨y, W y⟩).2) x :=
+    ((mdifferentiableAt_section I W).1 h).continuousAt
+  have hb : (trivializationAt E (TangentSpace I : M → Type _) x).baseSet ∈ 𝓝 x :=
+    (trivializationAt E (TangentSpace I : M → Type _) x).open_baseSet.mem_nhds
+      (FiberBundle.mem_baseSet_trivializationAt' x)
+  have h0 : (fun y => (trivializationAt E (TangentSpace I) x ⟨y, W y⟩).2) =ᶠ[𝓝[≠] x]
+      fun _ => (0 : E) := by
+    filter_upwards [mem_nhdsWithin_of_mem_nhds hb, self_mem_nhdsWithin] with y hy hne
+    have : W y = 0 := ite_eq_right hne
+    rw [this]
+    exact ((trivializationAt E (TangentSpace I : M → Type _) x).linear 𝕜 hy).map_zero
+  have hz := tendsto_nhds_unique ((hc.tendsto.mono_left nhdsWithin_le_nhds).congr' h0)
+    tendsto_const_nhds
+  have hx : W x = w := ite_eq_left rfl
+  rw [hx] at hz
+  apply hw
+  have hmem := FiberBundle.mem_baseSet_trivializationAt' (F := E)
+    (E := (TangentSpace I : M → Type _)) x
+  have hinj := ((trivializationAt E (TangentSpace I : M → Type _) x).continuousLinearEquivAt 𝕜 x
+    hmem).injective
+  exact hinj (hz.trans (map_zero _).symm)
 
-Per project convention, a `True` marker terminates each Lean module's
-substantive content. The Wave 8 Session 5 + 5b deliverable, after the
-2026-04-30 ruthless post-wave strengthening pass, is
-**4 substantive declarations + 1 auxiliary def + 1 marker / 0 sorry /
-0 new axioms**:
+/-! ## §6 The hypotheses hold for flat space of any signature -/
 
-**Session 5 (algebraic uniqueness kernel):**
-1. `IsNondegenerateAt` — auxiliary predicate for non-degeneracy of `g`.
-2. `leviCivita_pointwise_unique_of_koszul` — algebraic uniqueness kernel
-   (bilinearity-of-`g` + non-degeneracy + `FiberBundle.extend` realizing
-   tangent vectors as section values).
+section Flat
 
-**Session 5b (substantive predicate + Koszul derivation):**
-3. `IsLeviCivita` — substantive 4-conjunct predicate (`is_cov` +
-   `torsion_free` + `metric_symm` + `metric_compatible`), with
-   metric-compatibility properly expressed via `extDerivFun` of the scalar
-   bilinear-form section. Each conjunct constrains a property of the
-   `cov`–`g` relationship (or, for `metric_symm`, a load-bearing property
-   of `g` used in the Koszul derivation).
-4. `koszul_identity_of_isLeviCivita` — the Wald §3.1 derivation: from
-   `IsLeviCivita`, `2 · g(∇_X Y, Z) = (Koszul RHS depending only on g,
-   X, Y, Z)`. Proof routes via three metric-compat instances at cyclic
-   shifts + three metric-symmetry rewrites + three torsion-free pairwise
-   substitutions, combined via `linear_combination`.
-5. `leviCivita_unique_of_isLeviCivita` — composition theorem: two
-   `IsLeviCivita` connections agree pointwise, via Koszul identity +
-   `(2 : 𝕜) ≠ 0` cancellation + the Session 5 algebraic kernel.
+variable (𝕜 E) in
+/-- The flat connection of a vector space: the derivative of the components. -/
+noncomputable def flatConnection (σ : Π x : E, TangentSpace 𝓘(𝕜, E) x) (x : E) :
+    TangentSpace 𝓘(𝕜, E) x →L[𝕜] TangentSpace 𝓘(𝕜, E) x :=
+  fderiv 𝕜 (fun y => (σ y : E)) x
 
-**Strengthening cut (2026-04-30 ruthless post-wave audit):** the
-section-level `leviCivita_unique` (`FiberBundle.extend`-lift of the
-Session 5 pointwise kernel from "section X with X x = w" to "arbitrary
-tangent vector V") was retroactively cut as P3 plumbing — substantive
-content lives in (a) `leviCivita_pointwise_unique_of_koszul` (the kernel)
-and (b) `leviCivita_unique_of_isLeviCivita` (the composition theorem
-that consumes it via the X-form). No internal/external consumer of the
-V-form lift existed. Per the audit memory pattern: "no downstream
-consumers, substantive content lives elsewhere."
+/-- A vector field on a vector space that is differentiable as a section has differentiable
+components. -/
+lemma differentiableAt_of_mdifferentiableAt_section {σ : Π x : E, TangentSpace 𝓘(𝕜, E) x} {x : E} (h : MDiffAt (T% σ) x) :
+    DifferentiableAt 𝕜 (fun y => (σ y : E)) x := by
+  rw [mdifferentiableAt_section] at h
+  have h' : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E) (fun y => (σ y : E)) x := by simpa using h
+  exact h'.differentiableAt
 
-**First formalization in any proof assistant** (per Phase 6f audit §3E)
-of bundle-level Levi-Civita uniqueness via the substantive Koszul-bilinear-form
-argument from torsion-free + metric-compatibility hypotheses. Mathlib4
-has no curvature objects yet (only Bonn's `IsCovariantDerivativeOn`), and
-no other proof assistant (Coq, Isabelle/AFP, HOL Light, HOL4, Mizar, Agda)
-has Levi-Civita uniqueness via the textbook Koszul derivation. -/
+/-- The flat connection is a Levi-Civita connection of every constant symmetric form, degenerate or
+not and of any signature. -/
+theorem flatConnection_isLeviCivita (b : E →L[𝕜] E →L[𝕜] 𝕜) (hb : ∀ u v, b u v = b v u) :
+    IsLeviCivita 𝕜 (flatConnection 𝕜 E) (fun _ => b) where
+  is_cov := by
+    constructor
+    · intro σ σ' x hσ hσ' _
+      exact fderiv_fun_add (𝕜 := 𝕜) (E := E) (F := E) (differentiableAt_of_mdifferentiableAt_section hσ) (differentiableAt_of_mdifferentiableAt_section hσ')
+    · intro σ g x hσ hg _
+      rw [mvfderiv_eq_fderiv]
+      exact fderiv_fun_smul (𝕜 := 𝕜) (E := E) (F := E) hg.differentiableAt (differentiableAt_of_mdifferentiableAt_section hσ)
+  torsion_free V W x _ _ := by
+    have h : mlieBracket 𝓘(𝕜, E) V W = lieBracket 𝕜 (E := E) V W := by
+      rw [← mlieBracketWithin_univ, mlieBracketWithin_eq_lieBracketWithin]
+      exact lieBracketWithin_univ (𝕜 := 𝕜) (E := E)
+    exact (congrFun h x).symm
+  metric_symm _ := hb
+  metric_compatible X Y Z x hY hZ _ := by
+    have h := b.isBoundedBilinearMap.hasFDerivAt ((Y x : E), (Z x : E))
+    have := (h.comp x ((differentiableAt_of_mdifferentiableAt_section hY).hasFDerivAt.prodMk (differentiableAt_of_mdifferentiableAt_section hZ).hasFDerivAt)).fderiv
+    change mvfderiv 𝓘(𝕜, E) (fun y => b (Y y) (Z y)) x (X x) = _
+    rw [mvfderiv_eq_fderiv]
+    refine (congrArg (fun L : E →L[𝕜] 𝕜 => L (X x)) this).trans ?_
+    exact add_comm _ _
+
+/-- A constant form on a vector space is differentiable at every point. -/
+theorem isDifferentiableFormAt_const (b : E →L[𝕜] E →L[𝕜] 𝕜) (x : E) :
+    IsDifferentiableFormAt (I := 𝓘(𝕜, E)) (fun _ => b) x := fun Y Z hY hZ => by
+  have h := b.isBoundedBilinearMap.hasFDerivAt ((Y x : E), (Z x : E))
+  exact (h.comp x ((differentiableAt_of_mdifferentiableAt_section hY).hasFDerivAt.prodMk
+    (differentiableAt_of_mdifferentiableAt_section hZ).hasFDerivAt)).differentiableAt.mdifferentiableAt
+
+end Flat
+
+/-- Module marker. -/
 theorem _phase6f_w8_session5_module_summary_marker : True := trivial
 
 end SKEFTHawking.LeviCivita

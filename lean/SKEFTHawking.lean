@@ -1817,6 +1817,8 @@ import SKEFTHawking.LinearizedEFE
 import SKEFTHawking.HeatKernelExpansion
 import SKEFTHawking.CondensationGravityRatio
 import SKEFTHawking.GappedPhaseCoefficient
+import SKEFTHawking.StaticSource
+import SKEFTHawking.FermionLoopTorsion
 import SKEFTHawking.InducedNewtonConstant
 import SKEFTHawking.HigherCurvatureStructure
 import SKEFTHawking.NonlinearDiffInvariance
