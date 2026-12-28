@@ -82,7 +82,7 @@ _Initial bookkeeping created 2026-07-30T21:42:57Z by `scripts/bundle_source_mani
 - Removed from the text: noise-equivalent-power algebra, shot noise, the quantum consistency statements, the numerical ceilings at a given matched budget, and the figure on noise bandwidth and tail bounds.
 - Figures: new `d12_fig5_decay_and_noise`; panel (B) of `d12_fig1_poisson_floor_vs_folklore` uses the factor one half.
 - Citations: published title of Walter2017; Lean4 and Mathlib added.
-- Open: the combined floor with load noise in place of the load-free resolution limit is not a theorem.
+- Added: the combined floor with load noise (`decayed_pulse_decision_floor_with_load`, `ETFModel.readout_error_floor`) and its attainment for an instantaneous deposit (`decayed_deposit_floor_attained_with_load`).
 
 ## 2026-12-28 — Revision (bookkeeping)
 

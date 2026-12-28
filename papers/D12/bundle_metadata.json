@@ -35,6 +35,16 @@
       "declared": "2026-12-28"
     },
     {
+      "name": "SKEFTHawking.Electrothermal.ETFModel.readout_error_floor",
+      "claims": "Sec. on the combined floor: the same bound in device parameters with the Johnson noise of a series load added to the sensor's noise",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.Electrothermal.decayed_deposit_floor_attained_with_load",
+      "claims": "Abstract and Sec. on the combined floor: for an instantaneous deposit some linear filter and threshold, not necessarily causal, reach the bound with decay, sensor noise and load noise",
+      "declared": "2026-12-28"
+    },
+    {
       "name": "SKEFTHawking.Detection.avgError_decayedLaw",
       "claims": "Abstract and Sec. on decay: for every decision set the average error is p/2 + (1 - p) times the average error without decay",
       "declared": "2026-12-28"
@@ -121,7 +131,7 @@
     "ceiling": 52,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 12,
+  "compiled_pages": 16,
   "compile_gate_ok": true,
   "critical_open": 0
 }

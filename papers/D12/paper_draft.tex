@@ -50,7 +50,8 @@ assistant \Lean{} that, at equal priors, the average error is exactly $p/2+(1-p)
 the average error of the detector without decay. We also prove that a linear filter followed by a threshold
 has $\Pdet\ge Q(E/2\sigma_E)$ for a pulse of energy $E$ and known arrival time, where $\sigma_E^2$ is the
 classical limit on the variance of an energy measurement and $Q$ is the upper tail of the standard normal
-distribution. The noise may depend on frequency. For a resistive thermal sensor the limit is derived from
+distribution. The noise may depend on frequency. An instantaneous deposit attains the bound, with a
+filter that need not be causal. For a resistive thermal sensor the limit is derived from
 the linearized circuit and heat-balance equations, with and without the Johnson noise of a series load,
 and it agrees with the formula of Irwin and Hilton. The larger of the two separate error terms is a lower
 bound, but not a sharp one: at the point where both equal
@@ -169,7 +170,7 @@ convert only in Section~\ref{sec:sensors}.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.58\textwidth]{figures/d12_fig5_decay_and_noise.png}
+\includegraphics[width=0.72\textwidth]{figures/d12_fig5_decay_and_noise.png}
 \caption{Average error against the delay $t$ before detection, in units of the relaxation time $T_1$, for
 three values of the ratio $E/2\sigma_E$. Solid: Eq.~\eqref{eq:main} with $p=1-e^{-t/T_1}$ and
 $\Pdet=Q(E/2\sigma_E)$. Dashed: the larger of $p/2$ and $\Pdet$. The dotted segment joins the two at the
@@ -480,7 +481,7 @@ Substituting Eq.~\eqref{eq:pulsefloor} into the identity of Section~\ref{sec:dec
 \begin{lstlisting}
 theorem decayed_pulse_decision_floor {A B τ E p : ℝ} {S : ℝ → ℝ} {H P : ℝ → ℂ}
     {μ₀ σ t : ℝ} {v : NNReal}
-    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hA : 0 ≤ A) (hB : 0 < B) (hτ : 0 < τ) (hE : 0 ≤ E)
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hA : 0 ≤ A) (hB : 0 < B) (hτ : 0 < τ)
     (hSm : Measurable S) (hPm : Measurable P) (hPE : ∀ f, 0 < f → ‖P f‖ ≤ E)
     (hS : ∀ f, 0 < f → thermalSensorPSD A B τ f ≤ S f)
     (hH : IntegrableOn (fun f => ‖H f‖ ^ 2 * S f) (Ioi 0))
@@ -499,15 +500,30 @@ H1 in \thm{avgAssignmentError}, H2 in \thm{decayedLaw}, H3 in the single known s
 The theorem is stated for abstract $A$, $B$ and $\tau$. Inserting $A=4\gamma\kB T^2G$, the value of $B$ from
 Eq.~\eqref{eq:johnson} and $\tau=C/G$ turns $\sigma_E$ into the closed form of Eq.~\eqref{eq:resolution}. Since
 the hypothesis on the density is an inequality, the floor also holds in the presence of load and amplifier noise. It is then not
-sharp, because for a load with positive noise $\sigma_{E,L}>\sigma_E$. The sharper floor with $\sigma_{E,L}$ is not
-formalized; see Section~\ref{sec:open}.
+sharp, because for a load with positive noise $\sigma_{E,L}>\sigma_E$.
+
+\subsection{The floor with load noise}
+
+If the density is at least $A+S_J+S_L$, the same hypotheses on the pulse, the filter and the qubit give
+\begin{equation}
+P_e\;\ge\;\frac p2+(1-p)\,Q\!\left(\frac{E}{2\sigma_{E,L}}\right)
+\label{eq:compositeload}
+\end{equation}
+with $\sigma_{E,L}$ from Eq.~\eqref{eq:withload} (\thm{decayed\_pulse\_decision\_floor\_with\_load}, and
+\thm{ETFModel.readout\_error\_floor} in the parameters of the device). The proof needs no second optimization. The density
+$A+S_J+S_L$ has the form of a sensor without link noise, with a different time constant
+(\thm{exists\_thermalSensorPSD\_with\_load}), so that the theorem above applies to it.
+
+For an instantaneous deposit of energy $E$ and noise with exactly this density, some filter and threshold reach the value on
+the right of Eq.~\eqref{eq:compositeload} (\thm{decayed\_deposit\_floor\_attained\_with\_load}). Setting $L=0$ gives the case without load
+noise. The filter uses the record before and after the deposit, as in Section~\ref{sec:noise}.
 
 \subsection{Three published optical sensors}
 \label{sec:sensors}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.58\textwidth]{figures/d12_fig4_energy_resolution.png}
+\includegraphics[width=0.72\textwidth]{figures/d12_fig4_energy_resolution.png}
 \caption{The resolution limit on one curve. The vertical axis is $\sigma_E/\sqrt{4\kB T^2C}$, for which the
 limit is $[x(\gamma+x)]^{1/4}$ with $x=\xi/(\alpha\mathcal L)$ (line, at the mean $\gamma$ of the three sensors).
 Points are the widths of~\cite{Swordy2026} from Table~\ref{tab:resolution}, placed at $\xi=1+2\beta$:
@@ -632,7 +648,7 @@ the resolution limit \\
 \thm{Electrothermal.ETFModel}, \thm{Electrothermal.ETFResponsivity} & Sensor model, stability, responsivity \\
 \thm{Electrothermal.InductiveStability} & Stability with inductance \\
 \thm{Electrothermal.EnergyResolution}, \thm{Electrothermal.LoadResolution} & Circuit equations at finite frequency;
-resolution limits \\
+resolution limits; combined floor with load noise and its attainment \\
 \thm{Electrothermal.BolometricFloors}, \thm{Electrothermal.GeneralLinkFloors} & White-noise floors with link, sensor and
 load noise \\
 \thm{Detection.PoissonDiscrimination}, \thm{Detection.PoissonFalseAlarm} & Photon counting \\
@@ -640,8 +656,8 @@ load noise \\
 \end{tabular}
 \end{table}
 
-The source is public at \url{https://github.com/NetRxn/SK_EFT_Hawking}, in the directory
-\texttt{lean/SKEFTHawking}, and is checked by \texttt{lake build}. Table~\ref{tab:modules} lists the modules. The
+The source is public at \url{https://github.com/NetRxn/SK_EFT_Hawking}. The command
+\texttt{lake build} checks it. Table~\ref{tab:modules} lists the modules. The
 development uses \Lean{} \texttt{v4.36.0} and Mathlib revision \texttt{fc4f59e5}. The principal theorems of
 this paper depend on at least \bundleTheorems{} theorems of the library, spread over \bundleModules{} modules.
 
@@ -696,11 +712,6 @@ Section~\ref{sec:sensor} excludes this case.
 
 The following statements would strengthen the paper and are not in the library.
 \begin{enumerate}
-\item \emph{The combined floor with load noise.} With $\sigma_{E,L}$ from Eq.~\eqref{eq:withload}, noise of density at
-  least $A+S_J+S_L$ should give $P_e\ge p/2+(1-p)\,Q(E/2\sigma_{E,L})$. The ingredients are proved separately:
-  Eq.~\eqref{eq:coloredfloor} for general noise, and Eq.~\eqref{eq:withload} for the variance.
-\item \emph{Attainment of the combined floor.} It follows on paper from the identity of
-  Section~\ref{sec:decay} and \thm{deposit\_decision\_floor\_attained}.
 \item \emph{White noise from the general theorem.} The time-domain statements are not derived from
   Eq.~\eqref{eq:coloredfloor}.
 \item \emph{Causal filters.} No theorem says that causal filters approach the resolution limit.
@@ -719,7 +730,7 @@ resolution, is reviewed in~\cite{IrwinHilton2005}, and optimal filtering for cal
 in~\cite{McCammon2005}. The effect of relaxation during a continuous measurement on the fidelity is analysed
 in~\cite{Gambetta2007}.
 
-\paragraph{Probability and testing.} Mathlib contains the total variation distance of measures
+\paragraph{Probability and testing.} Mathlib contains the total variation distance
 (\mthm{MeasureTheory.tvDist}), the Kullback--Leibler divergence, Bayes and minimax risk with a data-processing inequality
 (\mthm{bayesRisk\_le\_bayesRisk\_comp}), a sub-Gaussian tail bound (\mthm{HasSubgaussianMGF.measure\_ge\_le}) and
 Markov kernels~\cite{Degenne2025Kernels}. The library \textsc{TestingLowerBounds}~\cite{LuccioliDegenne2024} treats
@@ -748,7 +759,7 @@ In the formal version the conditions on decay, pulse, filter and noise are part 
 Formalization was most useful where a plausible step was not implied by the model. The excited-state error need not be at least
 the decay probability, and the larger of two error terms is not their combined effect. For the sensors considered here the detector
 term is negligible at optical energies, and decay before detection sets the floor. At lower energies both terms matter. The
-next steps are the combined floor with load noise and a treatment of decay during the recording.
+next step is a treatment of decay during the recording.
 
 \section*{Acknowledgments}
 We thank the Mathlib community for the underlying library.
