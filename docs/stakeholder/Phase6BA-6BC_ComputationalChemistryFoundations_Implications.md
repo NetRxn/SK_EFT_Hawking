@@ -33,7 +33,7 @@ The fourth point is worth as much attention as the first three. All four parts p
 
 The bound ignores electron repulsion and the exclusion principle, so it is not close to the true energy. The library does not prove that a state with energy E₀ exists.
 
-In July the first self-adjointness proof still carried three assumptions about the kinetic and Coulomb terms. All three have since been proved (`kineticOperator_isSelfAdjoint_closure`, `coulomb_isRelBounded`, `molecularPotentialOperator_isSymmetric`). The domain and energy results build on the independent [`lean_dft`](https://github.com/hyllios/lean_dft) library, as [ATTRIBUTION.md](../../ATTRIBUTION.md) records.
+The first version carried three assumptions about the kinetic and Coulomb terms. All three were proved by the end of June 2026 (`kineticOperator_isSelfAdjoint_closure`, `coulomb_isRelBounded`, `molecularPotentialOperator_isSymmetric`). Essential self-adjointness on the smooth functions, the domain, spin and the energy bound came later. The domain and energy results build on the independent [`lean_dft`](https://github.com/hyllios/lean_dft) library, as [ATTRIBUTION.md](../../ATTRIBUTION.md) records.
 
 ### Phase 6BB: the density-functional layer
 
@@ -49,14 +49,14 @@ In each case the decisive inequalities are assumptions of the theorem, not conse
 - `spectralFn_eq_gR_broadening_gA`: the relation between the spectral function and the Green's functions, proved for a uniform, energy-independent broadening. General leads are not covered.
 - `transmission_nonneg`: the transmission between two leads is never negative.
 - `fermiWindow_integral_eq_one` and `landauerConductance_const_transmission'`: when transmission does not depend on energy, the conductance is that transmission times the conductance quantum, at any positive temperature.
-- `channelConductance_le_quantum` and `two_channel_no_three_quanta`: *n* channels carry at most *n* conductance quanta, so a two-channel contact can't carry three.
+- `channelConductance_le_quantum` and `two_channel_no_three_quanta`: *n* channels carry at most *n* conductance quanta if no channel transmits more than it receives, so a two-channel contact can't carry three. `finiteLead_channelConductance_le_quantum` derives that condition for a finite device with finite leads.
 
 The conductance formula itself is a definition here, not a derived result.
 
 ### Phase 6BC: open-system dynamics
 
 - `lindblad_generator_CP`: the part of the Lindblad equation that describes quantum jumps is completely positive.
-- `gksl_trace_preserving`: total probability is conserved.
+- `gksl_trace_preserving`: the generator has zero trace, so total probability is conserved.
 - `lindblad_semigroup` and `isCompletelyPositive_lindbladPropagatorAction`: evolution for one time and then another equals evolution for the sum, and evolution forward in time is completely positive.
 - `traceDist_lindblad_monotone`: for any two states, the trace distance never grows forward in time.
 - `dampedTwoLevel_population_solves_rate` and `dampedTwoLevel_decay_envelope`: a worked example, a decaying two-level system, with rational bounds on the decay.
@@ -81,7 +81,7 @@ The theorems named here use only Lean's three standard axioms.
 
 ## Real-World Implications
 
-**For computational chemists.** Every electronic-structure code assumes that the molecular Hamiltonian has well-defined energies. That assumption is now a checked theorem for the operator with spin and exchange symmetry. The energy bound is a proof of principle, not a useful estimate.
+**For computational chemists.** Non-relativistic electronic-structure methods with fixed nuclei take for granted that this Hamiltonian is a well-defined self-adjoint operator. That is now a checked theorem, with spin and exchange symmetry. Whether a ground state exists is a separate question, not proved here. The energy bound is a proof of principle, not a useful estimate.
 
 **For the density-functional community.** The formal statements are in place, and so is an honest account of what they lack: a state that attains the lowest energy, the strict inequalities, and a density attached to each state.
 

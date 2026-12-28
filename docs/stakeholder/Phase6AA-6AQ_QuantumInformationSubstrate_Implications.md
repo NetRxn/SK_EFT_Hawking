@@ -16,7 +16,7 @@ The earlier compilation arc proved that any quantum gate can be approximated by 
 
 The result is a chain. It starts from stated device or link parameters and ends in a proved interval for an error or a fidelity. Two findings about such chains matter as much as the chain itself:
 
-- **An average can't certify a worst case.** Randomized benchmarking measures an average fidelity. That number can refute a claimed worst-case error budget, but it can't confirm one.
+- **An average is a weak guide to a worst case.** Randomized benchmarking measures an average fidelity. The library proves that this number can refute a claimed worst-case error budget. It proves no bound in the other direction. Published bounds exist, but they grow with the square root of the average infidelity, so they are much looser.
 - **A proof can show which assumption is wrong.** Published readout data for a superconducting qubit violate a proved floor at one of two operating points. The mathematics is checked, so the fault lies in the one physical assumption that links it to the experiment, and the chain shows exactly where that is.
 
 ---
@@ -28,16 +28,16 @@ The result is a chain. It starts from stated device or link parameters and ends 
 The diamond distance is the best any experiment can do at distinguishing two quantum operations in a single use.
 
 - `rectDiamondDist_eq_choiSDP`: the distance between any two finite-dimensional channels equals the value of an optimization problem (a semidefinite program) that computers can solve. The best input and the best certificate both exist. The July version, `diamondDist_eq_choiSDP`, covered only channels with equal input and output dimension.
-- `diamondDist_unitaryKraus_le`: if two unitary gates are within ε as matrices, they are within ε as physical operations.
+- `diamondDist_unitaryKraus_le`: if two unitary gates are within ε as matrices, they are within ε as physical operations. Here "as matrices" means in operator norm.
 - `diamondDist_unitary_smul_phase`: gates that differ by an overall phase are the same operation, so the previous bound is not always tight.
 - `diamondDist_errorBasisKraus_pair` and `diamondDist_unitaryKraus_eq`: exact distances for two mixtures over the same unitary error basis, which includes Pauli noise on any number of qubits, and for any two unitary gates.
 
 ### Entropy
 
 - `quantum_fannes_audenaert_sharp`: how much entropy can change between two nearby states, with the best possible constant, for trace distance up to 1 − 1/*d*. The remaining range is not covered.
-- `vonNeumannEntropy_subadditive` and `mirsky_unconditional`: subadditivity of entropy, and a bound on how far eigenvalues move under a perturbation.
+- `repo_subadditivity` and `mirsky_unconditional`: subadditivity of entropy, and a bound on how far eigenvalues move under a perturbation.
 
-The deeper entropy inequalities are taken from the PhysLib library, not proved again.
+Subadditivity and the deeper entropy inequalities are taken from the PhysLib library, not proved again.
 
 ### Average fidelity
 
@@ -46,7 +46,7 @@ The deeper entropy inequalities are taken from the PhysLib library, not proved a
 
 ### Networks and key rates
 
-- `endToEndFidelity` and `swapChain_fidelity_envelope`: the fidelity after a chain of entanglement swaps, for the standard Werner-state model.
+- `endToEndFidelity`: a formula for the fidelity after a chain of entanglement swaps, for the standard Werner-state model. `swapChain_fidelity_envelope` proves that it stays between 1/4 and 1 when the links do.
 - `teleportAvgFidelity_horodecki_unconditional`: the average fidelity of teleportation, with every integral proved.
 - `dejmps_single_step_can_decrease`: a counterexample. One step of a standard purification protocol can lower the fidelity of a state that starts above one half.
 - `bb84_crossover_exists`: the BB84 key-rate formula reaches zero at an error rate strictly between 0 and one half. This concerns the asymptotic formula, not the security of the protocol.
@@ -60,14 +60,14 @@ The repeaterless rate limits `plobBound` and `erasureBound` are **formulas** her
 - `cliffordTCompile_correct`: a compilation function that meets its error bound, with a bound on the length of its output, for any one-qubit gate of determinant one and any error below a fixed small threshold.
 - `diamondDist_cliffordTCompile_le`: a gate compiled to accuracy ε is within √2·ε of its target as a physical operation.
 
-`cliffordTCompile` is a mathematical function with proved properties. It is not a program that can be run: Lean marks it `noncomputable`. A runnable compiler is the subject of [#620](https://github.com/NetRxn/SK_EFT_Hawking/issues/620). A length that grows only logarithmically in 1/ε is proved in two forms, one that assumes a number-theoretic hypothesis and one that uses extra qubits.
+`cliffordTCompile` is a mathematical function with proved properties. It is not a program that can be run: Lean marks it `noncomputable`. A runnable compiler is the subject of [#620](https://github.com/NetRxn/SK_EFT_Hawking/issues/620). A length that grows only logarithmically in 1/ε is proved in two forms, one that assumes a number-theoretic hypothesis and one that uses extra qubits and guarantees the output state, not the operator norm.
 
 ### Device limits
 
 - `avgAssignmentError_combined_floor`: a floor on readout error from relaxation during the measurement and from thermal population. It takes two physical assumptions, both stated in the theorem.
 - `readoutDecayProb` and `thermalExcitedPop`: the two underlying probabilities. The thermal one is derived from the two-state canonical ensemble.
 - `expNeg_enclosure`: brackets exponentials between rational numbers, so a floor can be evaluated in exact arithmetic.
-- `added_noise_ge_haus_caves`: the quantum limit on the noise added by a linear amplifier, for pure states. In July this was a cited assumption. It has since been proved.
+- `added_noise_ge_haus_caves`: the quantum limit on the noise added by a phase-preserving linear amplifier, for pure states. In July this was a cited assumption. It has since been proved.
 
 ---
 
@@ -90,7 +90,7 @@ The theorems named here use only Lean's three standard axioms.
 
 ## Real-World Implications
 
-**For device characterization.** The practical message is about which measurements certify what. A readout bit-flip rate is already a worst-case number. A full reconstruction of a channel can be turned into one. An average fidelity can't, however precisely it is measured.
+**For device characterization.** The practical message is about which measurements certify what. A readout bit-flip rate is already a worst-case number. A full reconstruction of a channel can be turned into one. An average fidelity gives only a loose guarantee, and the library does not yet prove one.
 
 **For quantum networks.** The chain from fiber loss to a bound on rate is checked up to the last step. That step needs a rational bracket for a logarithm, which the library does not have yet, so the final decimals still come from outside Lean.
 

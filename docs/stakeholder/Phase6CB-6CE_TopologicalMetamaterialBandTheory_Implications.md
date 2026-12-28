@@ -32,9 +32,9 @@ Around this sit smaller checked models: a mass–spring chain with exact band ed
 
 | Staggered mass *m* | Continuum Chern number | Grid proved to give it | Value on a 4×4 grid |
 |---|---|---|---|
-| 1 | −1 (`haldanePauliChern_one`) | 6×6 | −1 |
-| 5 | −1 (`haldanePauliChern_five`) | 18×18 | **0** (`haldane_massInversion_not_sufficient_at_N4`) |
-| 6 | 0 (`haldanePauliChern_six`) | 10×10 | 0 |
+| 1 | −1 (`haldanePauliChern_one`) | 6×6 (`haldane_lattice_eq_continuum_one`) | −1 |
+| 5 | −1 (`haldanePauliChern_five`) | 18×18 (`haldane_lattice_eq_continuum_five`) | **0** (`haldane_four_grid_ne_continuum_five`) |
+| 6 | 0 (`haldanePauliChern_six`) | 10×10 (`haldane_lattice_eq_continuum_six`) | 0 |
 
 At *m* = 5 the curvature is concentrated near one point and the 4×4 grid steps over it.
 
@@ -45,9 +45,9 @@ At *m* = 5 the curvature is concentrated near one point and the 4×4 grid steps 
 For a chain of two alternating masses joined by springs:
 
 - `acousticBloch_spectrum` and `acousticBloch_eigenvalue_iff`: the two branches are real, ordered, and exhaust the spectrum.
-- `phononic_band_gap_exists`: for masses 1 and 2 with unit spring constant and spacing, no state has squared frequency strictly between 1 and 2. Both edges are reached (`branchMinus_at_pi`, `branchPlus_at_pi`).
-- `band_gap_falsifier`: any claimed state inside that gap leads to a contradiction.
-- `band_gap_rational_enclosure`: the same gap in frequency, bracketed by rational numbers.
+- `phononic_band_gap_exists`: for masses 1 and 2 with unit spring constant and spacing, there is a gap between the branches.
+- `band_gap_falsifier`: for the same chain, no state has squared frequency strictly between 1 and 2. Both edges are reached (`branchMinus_at_pi`, `branchPlus_at_pi`).
+- `band_gap_rational_enclosure`: a rational interval of frequencies, from 1 to 1.41, that lies inside the gap.
 
 The gap statements are for this one crystal, not for every pair of masses.
 
@@ -64,14 +64,14 @@ The model is a single 2×2 matrix with no momentum. Non-Hermitian winding number
 ### Phase 6CE: effective media
 
 - `maxwellGarnett_clausius_mossotti`: the Maxwell–Garnett formula solves the Clausius–Mossotti relation.
-- `effectiveMedium_constituent_bounds`: its value lies between those of the two materials. This is weaker than the Wiener and Hashin–Shtrikman bounds, and neither of those is formalized here.
-- `effectiveModuli_enclosure` and `voigt_sub_reuss_eq`: for elastic moduli, the ordering of the Voigt and Reuss averages and the exact difference between them. These are statements about the two averages, not about the modulus of a real composite.
+- `effectiveMedium_constituent_bounds`: its value lies between those of the two materials, when the inclusion's permittivity is at least the host's. This is weaker than the Wiener and Hashin–Shtrikman bounds, and neither of those is formalized here.
+- `effectiveModuli_enclosure` and `voigt_sub_reuss_eq`: for elastic moduli, the ordering of the Voigt and Reuss averages when the first modulus is the smaller, and the exact difference between them. These are statements about the two averages, not about the modulus of a real composite.
 
 The treatment is algebraic. Periodic homogenization, the analytic route, was not attempted.
 
 ### Beyond the July plan: graphene
 
-The same library now covers single-layer graphene, including its Dirac points and the slope of the bands there, and Bernal-stacked bilayers. The bilayer gives a useful warning. Changing one block of the Hamiltonian leaves every energy unchanged but describes a different system (`bernal_spectrum_not_determine_model`). Only a relation between the components of an eigenvector tells the two apart (`bernal_chirality_two`, `bernalSwapped_chirality_zero`).
+The same library now covers single-layer graphene, including its Dirac points and the slope of the bands there, and Bernal-stacked bilayers. The bilayer gives a useful warning. Changing one block of the Hamiltonian leaves every energy unchanged but describes a different system (`bernal_spectrum_not_determine_model`). No check on energies can tell the two apart. At zero bias, a relation between the components of an eigenvector does (`bernal_chirality_two`, `bernalSwapped_chirality_zero`).
 
 ### Phase 6CC: symmetry-protected phases via cobordism
 
@@ -99,7 +99,7 @@ The theorems named here use only Lean's three standard axioms.
 
 ## Real-World Implications
 
-**For people who compute topological invariants.** A whole number from a grid is not evidence that the grid is fine enough. The *m* = 5 case is a concrete example with both values proved, and the certificate method shows how to settle the question for a named model and grid without trusting the program that proposed the grid.
+**For people who compute topological invariants.** A whole number from a grid is not evidence that the grid is fine enough. The *m* = 5 case is a concrete example with both values proved, and an accepted certificate proves that a named grid is right without trusting the program that proposed it. The certificates here are built for this Haldane model. A rejected certificate decides nothing.
 
 **For metamaterials and photonics.** The mixing-rule statements give a checked reference for the formula and for the simplest bound on it. The sharper bounds used in design work remain to be formalized.
 
