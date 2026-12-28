@@ -45,7 +45,7 @@ A Formally Verified Survey}
 %%     one object; its faces are the sibling bundles' worth of
 %%   predictive register.
 
-We consolidate the twenty sibling-bundle threads of the SK--EFT
+We consolidate the sibling-bundle threads of the SK--EFT
 Hawking research program into a single, formally verified survey of the
 substrate-condensation approach to fundamental physics. The
 substrate's predictive register lives at the boundary partition
@@ -69,7 +69,7 @@ first-class predictive content rather than absences: GW170817
 confines the vestigial-second-sound graviton to a narrow interval of its
 susceptibility parameter; the
 Kaul--Majumdar $-3/2 \log A$ correction to the Bekenstein--Hawking entropy is derived with an
-$O(1/A)$ rate from an $\mathrm{SU}(2)$ state count, the limit of $\mathrm{SU}(2)_k$ in which the level grows in proportion to the area, and a separate condition on the horizon
+$O(1/A)$ rate from an $\mathrm{SU}(2)$ state count, and $\mathrm{SU}(2)_k$ gives the same coefficient when its level grows at least as fast as the square root of the area. A separate condition on the horizon
 excludes every abelian category; holographic and entropic dark energy is not preferred to
 $\Lambda$CDM in any published comparison that we collected, at a strength that
 depends on the horizon and on the supernova sample.
@@ -117,10 +117,10 @@ through the program's FKLW/horizon-MTC line (Bundles~D6, D7, and D8,
 on the fault-tolerant-computation substrate, the
 classical-simulability demarcation, and universal gate compilation
 respectively), and the methodology and verification stack itself
-(Bundles~I1, I2, and I3). Four further deep bundles carry the
+(Bundles~I1 and I2). Four further deep bundles carry the
 quantum-network, open-system, topological-metamaterial and
-dark-sector threads (Bundles~D9--D12). This flagship review is the
-twenty-first bundle. It synthesises the twenty sibling threads into a unified
+dark-sector threads (Bundles~D9--D12). This flagship review
+synthesises the sibling threads into a unified
 description of the substrate's predictive register and reports the
 cross-thread identities that none of the sibling bundles report
 individually.
@@ -148,10 +148,9 @@ target tier:
   the vestigial-second-sound graviton), Bundle~L2 (the constraint of modular
   invariance on the number of generations), Bundle~L3 (BCH four laws by
   regime).
-\item \textbf{Tier 3 (3 infrastructure papers):} Bundle~I1 (verification
+\item \textbf{Tier 3 (2 infrastructure papers):} Bundle~I1 (verification
   methodology with worked cases), Bundle~I2 (verified statistics +
-  Lean tensor-categories software paper), Bundle~I3 (verified
-  stochastic calculus and large-deviation foundations for Mathlib4).
+  Lean tensor-categories software paper).
 \item \textbf{Tier 4 (2 experimental letters):} Bundle~E1 (Paris--LKB
   polariton companion to D1), Bundle~E2 (Dean--Kim--Lucas graphene
   companion to D1).
@@ -382,7 +381,7 @@ verdict.
 %% §3 — Gauge erasure (paper3)
 %% =====================================================================
 
-\figuredeferred{fig:f-bundle-dependency-network}{the data source is the pairwise apex-closure intersection over the 21 bundles, and two bundles had apexes declared or amended on 2026-08-09 (D6, D9); the graph is not stable enough to draw}
+\figuredeferred{fig:f-bundle-dependency-network}{the data source is the pairwise apex-closure intersection over all bundles, and two bundles had apexes declared or amended on 2026-08-09 (D6, D9); the graph is not stable enough to draw}
 \section{Gauge erasure}
 \label{sec:gauge-erasure}
 
@@ -935,8 +934,9 @@ The substrate's Bekenstein--Hawking entropy ships in closed form as
   S \;=\; \frac{A}{4 G_N} \;-\; \frac{3}{2}\,\log\!\frac{A}{4 G_N} \;+\; O(1)\,,
 \end{equation}
 where the $-3/2 \log A$ logarithmic correction is the Kaul--Majumdar
-SU(2)$_k$ Chern--Simons coefficient~\cite{KaulMajumdar2000}, valid when the level $k$ grows
-at least as fast as the square root of the area, by an estimate that is not machine-checked. At a fixed level the count of spin-$1/2$ punctures
+SU(2)$_k$ Chern--Simons coefficient~\cite{KaulMajumdar2000}. For spin-$1/2$ punctures it holds, with a
+bounded remainder, exactly when the level $k$ grows at least as fast as the square root of the area
+(\texttt{log\_spinHalfCount\_iff}). At a fixed level the count
 has no logarithm at large area. The logarithm and the $O(1)$ constant therefore both depend on the
 horizon theory, which is not known. In four-dimensional
 pure gravity Sen obtains $(212/45-3)\log a$ for the Schwarzschild
@@ -951,7 +951,7 @@ positive area-law coefficient
 It also requires a chiral central charge $c_-$ that is a multiple of $8$. For $\mathrm{SU}(2)_k$ the
 central charge is $3k/(k+2)$, which lies between $0$ and $3$, so no level satisfies this
 requirement. The Fibonacci category, with $c_-=14/5$, fails it as well
-(\texttt{fibonacci\_chiral\_violates\_mod8}). The entropy count takes $\mathrm{SU}(2)_k$, with a level that grows in proportion to the area, as an input
+(\texttt{fibonacci\_chiral\_violates\_mod8}). The entropy count takes $\mathrm{SU}(2)_k$, with a level that meets this growth condition, as an input
 and does not use the boundary condition. Which category describes the horizon is open.
 
 \subsection{Cosmological constant: reproduced, not solved}
@@ -1409,7 +1409,7 @@ when the cap is hit.
 The 21-bundle architecture is gated by reviewer-triple closure (Stage
 9 figure-reviewer + Stage 10 claims-reviewer + Stage 13
 adversarial-reviewer; all three GREEN for a bundle to be marked
-closed). At F flagship close-out, all 20 sibling bundles plus this
+closed). At F flagship close-out, all sibling bundles plus this
 flagship are intended to have passed reviewer-triple closure
 independently. That gate is \emph{not} met at the time of writing:
 no bundle currently holds a reviewer-triple GREEN, and this flagship
@@ -1611,12 +1611,12 @@ target is identified.
 \subsection{Phase 7 close-out summary}
 \label{sec:phase7-closeout}
 
-The substrate program comprises 21 bundles. \emph{None has yet
+The substrate program comprises the bundles of five tiers. \emph{None has yet
 reached reviewer-triple-closed Stage-13 GREEN}, and this section
 describes the intended shipping architecture rather than an achieved
-state. The 21 bundles span five tiers: Tier~0 (this flagship),
+state. The tiers are Tier~0 (this flagship),
 Tier~1 (D1--D12; twelve deep papers), Tier~2 (L1--L3; three PRL
-splashes extracted from D2 and D3), Tier~3 (I1--I3; three
+splashes extracted from D2 and D3), Tier~3 (I1 and I2; two
 infrastructure papers), and Tier~4 (E1--E2; two experimental
 letters). The
 architecture is the project's strategy
@@ -1636,11 +1636,11 @@ the Tier-2 PRL splashes (L1, L2, L3) as arXiv vouchers ahead of the
 Tier-1 deep-paper submissions. The Tier-1 deep papers (D1--D12)
 follow the splashes, with D3 (the heaviest at $\sim 50$pp)
 shipped after L1 and L3 since L1 and L3 extract content from D3.
-The Tier-3 infrastructure papers (I1, I2, I3) ship in parallel with
+The Tier-3 infrastructure papers (I1 and I2) ship in parallel with
 the Tier-1 deep papers; I2 may delay if the Mathlib upstream cycle
 extends. The Tier-4 experimental letters (E1, E2) ship with the D1
 deep paper as companion content. This flagship review (F) ships last,
-citing all 20 siblings in their Phase-7-final form.
+citing its siblings in their Phase-7-final form.
 
 The submission cadence is intentionally tied to the architecture's
 internal cross-bridges: each downstream submission cites upstream
@@ -1791,15 +1791,14 @@ problem at $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim
 
 \subsection{The architecture as a coherent submission package}
 
-Per the project's strategy frame~\cite{Roehm2026Strategy}, the 21
+Per the project's strategy frame~\cite{Roehm2026Strategy}, the
 bundles ship as a coherent submission package: the twelve Tier-1 deep
 papers (D1--D12) carry the full substantive content; the three Tier-2
 PRL splashes extract headline results from D3 (L1, L3) and D2 (L2);
-the three Tier-3 infrastructure papers describe the methodology (I1),
-the verified-statistics software (I2), and the LDP/It\^o substrate
-(I3); the two Tier-4 experimental letters carry per-platform
+the two Tier-3 infrastructure papers describe the methodology (I1) and
+the verified-statistics software (I2); the two Tier-4 experimental letters carry per-platform
 companion content (E1 polariton, E2 graphene); and this Tier-0
-flagship review (Bundle~F) integrates the twenty sibling threads
+flagship review (Bundle~F) integrates the sibling threads
 into a single survey with substrate-identity synthesis claim. NO-GO results are reported as first-class predictive
 content rather than absences. All load-bearing claims ship with Lean
 4 modules at zero \texttt{sorry} and \axiomcount{} project-local
