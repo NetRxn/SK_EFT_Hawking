@@ -5897,8 +5897,8 @@ EW_PARAMS = {
     # SM Higgs sector phenomenology (tree level)
     'LAMBDA_SM_HIGGS': 0.129,     # λ_SM = m_H²/(2v²) at tree level
     'Y_TOP': 0.9912,              # y_t = √2 m_t/v with m_t = 172.57 GeV (PDG 2024)
-    # ── Chosen, not measured: used by src/scalar_rung/higgs_prediction.py ──
-    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV)
+    # ── Substrate reference values, not read by the Higgs-mass scan ──
+    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV), chosen
     'N_F_FIDUCIAL': 15,               # SM Weyl fermion count / generation (no ν_R)
     'N_F_WITH_NU_R': 16,              # With ν_R — matches ℤ₁₆ classification
     # Correctness-push threshold: order-of-magnitude match to m_H = 125 GeV

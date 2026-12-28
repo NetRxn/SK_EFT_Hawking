@@ -17,7 +17,7 @@ Wave 1 summary:
 - Stage 9 figure review PASS; Stage 11 technical + stakeholder notebooks shipped clean; Stage 13 adversarial review re-invocation closed all 18 BLOCKERs + 7/8 REQUIREDs; the final deferred REQUIRED (WebFetch verification of 10 new bibkeys) was **CLOSED 2026-04-26** — 4 of 10 bibkeys were wrong (3 wrong-arXiv plus 1 HALLUCINATED citation `WetterichNJL` = nonexistent PLB 901 136223 2024, replaced with Wetterich Ann. Phys. 327, 2184 (2012) / arXiv:1201.6505). All 10 entries now `doi_verified: True`; paper 20 recompiles clean; Lean rebuilds clean. Finding report at `papers/AutomatedReviews/2026-04-26-0130-citation-verification/paper20_scalar_rung.md`.
 - `ScalarRungInterpretation.lean` ships **20 theorems**, zero sorry, zero new axioms
 - Python `src/scalar_rung/` + 24 passing tests; figure `fig_higgs_mass_parameter_scan`; flagship paper `paper20_scalar_rung` (5 pages, 13/13 bibkeys registered)
-- Higgs mass: the mean-field gap equation gives m_H = 2m, and the observed mass needs a coupling above the critical one by 2.2 × 10⁻² at a 1 TeV cutoff and by 2.6 × 10⁻²⁷ at 10¹⁶ GeV. The mass is tuned and not predicted (Gate Z.1: structural only)
+- Higgs mass: the mean-field gap equation gives m_H = 2m, and the observed mass needs a coupling above the critical one by 2.2 × 10⁻² at a 1 TeV cutoff and by 2.6 × 10⁻²⁷ at 10¹⁶ GeV. The mass is tuned and not predicted (Gate Z.1: structural only). The fermion in the loop would have 62.6 GeV, which is no known fermion
 
 Deep-research verdicts (delivered):
 - **O.2 Structural (`5z-Open Question 02-Structural.md`):** **Scenario A (doublet-compatible), strength 3/5.** The Wetterich-NJL scalar channel admits an SU(2)_L × U(1)_Y Higgs-compatible extension via the Bardeen-Hill-Lindner auxiliary-field route. Not Wetterich-native; requires a transplant theorem `BHLGaugeEmbedding` in Lean importing the BHL–MTY–Hill construction onto the `WetterichNJL` Clifford-16 Fierz basis. **Gate Z.2 effectively resolved** — Wave 3 proceeds with SU(2)-indexed finite-T potential.
@@ -50,7 +50,7 @@ Net effect: **Wave 1 quantitative extension, Wave 2, and Wave 3 are all now unbl
 ## Scope Lock & Out-of-Scope
 
 **IN SCOPE for 5z:**
-- Lean formalization of the Higgs bilinear as WetterichNJL scalar rung, including a microscopic prediction of `m_H` from condensate parameters (correctness-push)
+- Lean formalization of the Higgs bilinear as WetterichNJL scalar rung, including the relation between `m_H` and the four-fermion coupling from the gap equation (correctness-push)
 - Yukawa couplings as overlap integrals on FermiPointTopology emergent Weyl modes
 - Mexican-hat potential as specialization of the TetradGapEquation bifurcation
 - W/Z mass matrix stated as explicit output of Anderson-Higgs on the scalar rung (subsumes former 7.1 bridge: Higgs ↔ tetrad)
@@ -84,7 +84,7 @@ This is the single flagship wave of Phase 5z: paper-bearing, program-bearing, an
 
 **Status:** **SHIPPED 2026-04-24 through Stages 1–13** (end-to-end; Stage 13 re-invocation cleared all BLOCKERs 2026-04-25). Deep-research result for Wave 1 extension (Scenario A via BHL bridge) now available — see header status block; a quantitative-scope follow-up wave (call it Wave 1b) is now unblocked, which would add `BHLGaugeEmbedding`-style SU(2)_L × U(1)_Y-indexed scalar-channel extension as a transplant from BHL–MTY–Hill literature.
 
-**Goal:** Formalize the identification of the WetterichNJL scalar channel with the Higgs bilinear, the Yukawa-as-overlap construction, and the `m_H` microscopic prediction.
+**Goal:** Formalize the identification of the WetterichNJL scalar channel with the Higgs bilinear, the Yukawa-as-overlap construction, and the relation between `m_H` and the four-fermion coupling.
 
 **Prerequisites:** None beyond existing infrastructure. Open Question O.2 (WetterichNJL SU(2)×U(1) structure) should be resolved via deep research before committing to the SM-embedded form; a flavor-singlet-first fallback path is scoped below. **Wave 1 shipped in the flavor-singlet frame; SM-embedding extension blocked on O.2.**
 
@@ -94,7 +94,7 @@ This is the single flagship wave of Phase 5z: paper-bearing, program-bearing, an
   - Mexican-hat specialization: theorem `mexican_hat_is_tetrad_bifurcation` tying `V(Φ) = −μ²|Φ|² + λ|Φ|⁴` to the specific branch of `TetradGapEquation`'s bifurcation
   - Yukawa overlap construction: `YukawaCoupling (f g : FermiPointTopology.WeylMode) : ℝ` as overlap integral, with linearity lemmas in mode space
   - Anderson-Higgs W/Z mass matrix: theorem `ew_mass_matrix_from_scalar_vev` stating M_W/M_Z ratio from condensate parameters + gauge-coupling ratio
-  - **Correctness-push predicate:** `HiggsMassFromCondensate (μ, λ, g_Y, Λ_UV, N_f) → ℝ` — closed-form microscopic prediction for `m_H`
+  - **Correctness-push predicate:** `LeptonNumberPairing.gap_iff_coupling`, the coupling at which the gap equation has a given mass. `higgsMassFromCondensate` is an exponential that does not solve the gap equation: do not use it
   - **Falsifiability theorem:** `scalar_rung_quantitative_EWSB_iff_m_H_matches_125` — biconditional under explicit parameter assumptions
 - Target ~16–20 theorems.
 
@@ -469,7 +469,7 @@ Parallelism:
 
 **Track A (Scalar Rung):**
 - `ScalarRungInterpretation.lean` with 16–20 theorems, zero sorry
-- Microscopic `m_H` prediction as explicit function of `(Λ_UV, N_f, G_c, λ)`
+- Four-fermion coupling needed for the observed `m_H`, as a function of the cutoff
 - Flagship paper `papers/paper20_scalar_rung/` shipped; claims-reviewer green; no BLOCKERs in Stage 13 adversarial
 - **Program-level value:** first formal-verification-grade statement of "Higgs-as-condensate-rung" with an explicit falsifiability test (125 GeV)
 

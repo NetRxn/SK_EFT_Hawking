@@ -2035,7 +2035,7 @@
     {
       "name": "fig_higgs_mass_parameter_scan",
       "function": "fig_higgs_mass_parameter_scan",
-      "caption": "Excess (G \u2212 G_c)/G_c of the four-fermion coupling over its critical value at which the mean-field scalar mass m_H = 2m equals the observed Higgs mass, against the cutoff. The band is m_H within EW.M_H_MATCH_TOLERANCE of the observed mass. The labelled points are 1 TeV, 10 TeV and 10^16 GeV. Lean: LeptonNumberPairing.gap_iff_coupling.",
+      "caption": "Excess (G \u2212 G_c)/G_c of the four-fermion coupling over its critical value at which the mean-field scalar mass m_H = 2m equals the observed Higgs mass, against the cutoff. The band is m_H within EW.M_H_MATCH_TOLERANCE of the observed mass. The labelled points are 1 TeV, 10 TeV and 10^16 GeV. The fermion has half the scalar mass. Lean: LeptonNumberPairing.gap_iff_coupling.",
       "png_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_higgs_mass_parameter_scan.png",
       "html_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_higgs_mass_parameter_scan.html",
       "expected_traces": 4,

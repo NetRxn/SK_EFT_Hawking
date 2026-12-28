@@ -159,7 +159,7 @@ class TestHiggsMassFromGap:
             # Λ = 1. The integral of k³/(k² + m²) over [0, 1] is 1/2 at m = 0.
             integral = mp.quad(lambda k: k ** 3 / (k ** 2 + m ** 2), [0, m, 1] if m < 1 else [0, 1])
             excess = float((mp.mpf(1) / 2 - integral) / integral)
-        assert njl_excess_coupling(ratio, 1.0) == pytest.approx(excess, rel=1e-10)
+        assert njl_excess_coupling(ratio, 1.0) == pytest.approx(excess, rel=1e-10, abs=0)
 
     def test_no_condensate_at_or_below_the_critical_coupling(self):
         assert higgs_mass_from_gap(0.0, 1e3) == 0.0
@@ -176,15 +176,17 @@ class TestHiggsMassFromGap:
         assert higgs_mass_from_gap(excess, lambda_uv) == pytest.approx(EW_PARAMS["M_H_GEV"], rel=1e-9)
 
     def test_required_tuning(self):
-        assert required_excess_coupling(1e3) == pytest.approx(2.22e-2, rel=5e-3)
-        assert required_excess_coupling(1e4) == pytest.approx(3.98e-4, rel=5e-3)
-        assert required_excess_coupling(1e16) == pytest.approx(2.56e-27, rel=5e-3)
+        assert required_excess_coupling(1e3) == pytest.approx(2.22e-2, rel=5e-3, abs=0)
+        assert required_excess_coupling(1e4) == pytest.approx(3.98e-4, rel=5e-3, abs=0)
+        assert required_excess_coupling(1e16) == pytest.approx(2.56e-27, rel=5e-3, abs=0)
 
     def test_invalid_inputs_rejected(self):
         with pytest.raises(ValueError):
             njl_excess_coupling(0.0, 1e3)
         with pytest.raises(ValueError):
             njl_excess_coupling(1.0, -1.0)
+        with pytest.raises(ValueError):
+            njl_excess_coupling(float("nan"), 1e3)
         with pytest.raises(ValueError):
             higgs_mass_from_gap(0.1, 0.0)
         with pytest.raises(ValueError):
@@ -215,5 +217,13 @@ class TestParameterScans:
         match = quantitative_match_grid(lam, excess)
         assert match.dtype == bool
         assert match.tolist() == [[False, True, False]]
+
+    def test_match_grid_defaults(self):
+        # The default band is 50% around the observed mass
+        lam = 1e4
+        m_h = EW_PARAMS["M_H_GEV"]
+        excess = np.array([required_excess_coupling(lam, f * m_h) for f in (0.45, 0.55, 1.45, 1.55)])
+        assert quantitative_match_grid(np.array([lam]), excess).tolist() == [[False, True, True, False]]
+        assert scalar_rung_quantitative_match(1.45 * m_h) and not scalar_rung_quantitative_match(1.55 * m_h)
 
 

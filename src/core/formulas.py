@@ -7117,16 +7117,11 @@ def mexican_hat_vev(mu_sq, lam):
 def higgs_mass_from_vev(mu_sq, lam):
     """Tree-level Higgs mass from Mexican-hat potential: m_H = √(2μ²) = √(2λ) v.
 
-    The correctness-push anchor: if this value (using microscopic μ², λ
-    derived from the Wetterich substrate) lands near 125.25 GeV within
-    EW.M_H_MATCH_TOLERANCE, the scalar-rung framing is quantitative.
+    μ² and λ are inputs. The mass that a four-fermion coupling gives is ``higgs_mass_from_gap``.
 
     Lean: ScalarRungInterpretation.higgsMassSq_eq_two_lam_vev_sq
     Aristotle: pending
-    Source: Textbook tree-level result (Peskin-Schroeder §11.1). Phase 5z's
-        microscopic prediction expresses μ²(Λ_UV, N_f, G_c) and λ(Λ_UV,
-        N_f, G_c) from the Wetterich scalar-channel gap equation, making
-        the m_H value a prediction rather than a fit.
+    Source: Textbook tree-level result (Peskin-Schroeder §11.1).
 
     Parameters
     ----------
@@ -7312,7 +7307,7 @@ def njl_excess_coupling(mass, lambda_uv):
         (G − G_c)/G_c > 0.
     """
     mass, lambda_uv = np.asarray(mass, dtype=float), np.asarray(lambda_uv, dtype=float)
-    if np.any(mass <= 0) or np.any(lambda_uv <= 0):
+    if not (np.all(mass > 0) and np.all(lambda_uv > 0)):
         raise ValueError("The mass and the cutoff must be positive.")
     z = (mass / lambda_uv) ** 2
     y = z * np.log1p(1.0 / z)
@@ -7358,11 +7353,13 @@ def njl_fermion_mass(excess, lambda_uv):
 def higgs_mass_from_gap(excess, lambda_uv):
     """Scalar mass m_H = 2m of the mean-field model at the excess coupling (G − G_c)/G_c.
 
-    m_H = 2m holds for a regulator that respects momentum shifts. With the sharp cutoff it has
-    corrections that vanish with m/Λ. Gauge couplings and the running of the Yukawa coupling,
-    which are not included, change the relation (``bhl_leading_order_m_h``).
+    m_H = 2m holds for a regulator that allows a shift of the loop momentum. With the sharp cutoff
+    it has corrections of order 1/ln(Λ/m), a few percent at 1 TeV, which depend on how the loop
+    momentum is routed. Gauge couplings and the running of the Yukawa coupling are not included.
+    The fermion has half the scalar mass, 62.6 GeV for the observed Higgs mass, and no known fermion
+    has that mass.
 
-    Lean: LeptonNumberPairing.gap_iff_coupling
+    Lean: LeptonNumberPairing.gap_iff_coupling, LeptonNumberPairing.critical_lt_of_gap
     Source: Nambu & Jona-Lasinio, Phys. Rev. 122, 345 (1961).
 
     Parameters

@@ -808,7 +808,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "value at which the mean-field scalar mass m_H = 2m equals the "
             "observed Higgs mass, against the cutoff. The band is m_H within "
             "EW.M_H_MATCH_TOLERANCE of the observed mass. The labelled points are "
-            "1 TeV, 10 TeV and 10^16 GeV. Lean: LeptonNumberPairing.gap_iff_coupling."
+            "1 TeV, 10 TeV and 10^16 GeV. The fermion has half the scalar mass. Lean: LeptonNumberPairing.gap_iff_coupling."
         ),
         needs_experiments=False, expected_traces=4,
         expected_axes={"xaxis": "Cutoff Λ", "yaxis": "(G − G"},
