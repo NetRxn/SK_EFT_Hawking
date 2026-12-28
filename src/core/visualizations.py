@@ -7440,7 +7440,7 @@ def fig_higgs_mass_parameter_scan():
                              fillcolor="rgba(46, 134, 171, 0.22)",
                              name=f"m<sub>H</sub> within {tol:.0%} of {m_h:.1f} GeV"))
     fig.add_trace(go.Scatter(x=lam, y=required_excess_coupling(lam), mode="lines",
-                             line=dict(color=COLORS["steel_blue"], width=2.5),
+                             line=dict(color=COLORS["steel_blue"], width=4),
                              name=f"m<sub>H</sub> = {m_h:.1f} GeV"))
     marks = np.array([1e3, 1e4, 1e16])
     y = required_excess_coupling(marks)
@@ -7450,21 +7450,29 @@ def fig_higgs_mass_parameter_scan():
         return f"{v / 10.0 ** exp:.1f} × 10<sup>{exp}</sup>"
 
     fig.add_trace(go.Scatter(x=marks, y=y, mode="markers+text",
-                             marker=dict(color=COLORS["steel_blue"], size=9),
-                             text=[_sci(v) for v in y],
-                             textposition="top right",
+                             marker=dict(color=COLORS["steel_blue"], size=13),
+                             text=[_sci(v) for v in y[:2]] + [""],
+                             textposition="top right", textfont=dict(size=24),
                              showlegend=False))
+    fig.add_annotation(x=16, y=float(np.log10(y[2])), text=_sci(y[2]), showarrow=False,
+                       xanchor="right", yanchor="top", xshift=-12, font=dict(size=24))
     apply_layout(
         fig,
-        xaxis=dict(title="Cutoff Λ [GeV]", type="log", dtick=2, range=[2.8, 19.3],
+        xaxis=dict(title="Cutoff Λ [GeV]", type="log", dtick=4, range=[2.8, 19.3],
                    exponentformat="power"),
-        yaxis=dict(title="(G − G<sub>c</sub>)/G<sub>c</sub>", type="log", dtick=5,
+        yaxis=dict(title="(G − G<sub>c</sub>)/G<sub>c</sub>", type="log", dtick=5, range=[-34.5, 2.8],
                    exponentformat="power"),
-        title=dict(text="Coupling needed for the observed Higgs mass", font=TITLE_FONT),
-        legend=dict(x=0.03, y=0.05, xanchor="left", yanchor="bottom"),
-        height=560,
-        width=820,
+        title=None,
+        legend=dict(x=0.03, y=0.05, xanchor="left", yanchor="bottom", font=dict(size=24)),
+        height=600,
+        width=800,
+        margin=dict(l=120, r=20, t=20, b=95),
     )
+    axis = dict(showline=True, linecolor="black", linewidth=1.5, mirror=True, ticks="outside",
+                tickwidth=1.5, ticklen=7, tickfont=dict(size=25), title_font=dict(size=28),
+                showgrid=False)
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
     return fig
 
 
@@ -7526,8 +7534,7 @@ def fig_top_condensation_masses():
                        row=1, col=2)
     fig.add_annotation(x=3.55, y=-3.95, text="Pointlike<br>model", showarrow=False, row=1, col=2)
 
-    apply_layout(fig, title=dict(text="Top-quark condensation", font=TITLE_FONT),
-                 margin=dict(t=95, b=70, l=80, r=40), height=500, width=1100)
+    apply_layout(fig, title=None, margin=dict(t=45, b=70, l=80, r=40), height=470, width=1100)
     grid = dict(showgrid=True, gridcolor="rgba(0,0,0,0.08)", exponentformat="power",
                 showline=True, linecolor="black", linewidth=1, mirror=True)
     fig.update_xaxes(title_text="Cutoff Λ [GeV]", type="log", dtick=3, range=[3.8, 19.3],

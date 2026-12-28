@@ -1006,6 +1006,7 @@ CITATION_REGISTRY = {
         'used_in': [
             'papers/paper5_adw_gap/paper_draft.tex',
             'papers/paper6_vestigial/paper_draft.tex',
+            'papers/paper20_scalar_rung/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Vestigial metric phase concept. NOTE: same paper as '
@@ -1569,6 +1570,7 @@ CITATION_REGISTRY = {
             'papers/D5/paper_draft.tex',
             'papers/paper17_dark_sector/paper_draft.tex',
             'papers/paper18_doublon_gate/paper_draft.tex',
+            'papers/paper20_scalar_rung/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Lean 4 citation. Conference: CADE-28, Pittsburgh 2021.',
@@ -1589,6 +1591,7 @@ CITATION_REGISTRY = {
             'papers/D5/paper_draft.tex',
             'papers/paper17_dark_sector/paper_draft.tex',
             'papers/paper18_doublon_gate/paper_draft.tex',
+            'papers/paper20_scalar_rung/paper_draft.tex',
         ],
         'provides': [],
         'notes': 'Mathlib paper, CPP 2020 (Certified Programs and Proofs).',
@@ -2171,7 +2174,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/WetterichSpinor2022.pdf',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': ['papers/paper21_majorana_rung/paper_draft.tex'],
         'provides': [],
         'notes': 'Wetterich pregeometry / spontaneous time-space asymmetry. '
                  'doi_verified 2026-04-26: DOI corrected from JHEP02(2022)169 '
@@ -2195,19 +2198,9 @@ CITATION_REGISTRY = {
         'used_in': ['lean/SKEFTHawking/WetterichNJL.lean',
                     'papers/paper20_scalar_rung/paper_draft.tex'],
         'provides': [],
-        'notes': 'CORRECTED 2026-04-26. Prior entry cited a nonexistent '
-                 '"Wetterich, PLB 901, 136223 (2024) - Spinor gravity from '
-                 'a fermionic four-vertex" — CrossRef 404, INSPIRE/arXiv '
-                 'return no match, and Phase-5z O.2 deep research never '
-                 'referenced any such paper. Replaced with the canonical '
-                 "lattice version of Wetterich's NJL-type 4-fermion spinor-"
-                 'gravity construction: Ann. Phys. 327, 2184 (2012), '
-                 'arXiv:1201.6505. This paper explicitly introduces the '
-                 'nearest-neighbor bond structure formalized in '
-                 'WetterichNJL.lean. doi_verified 2026-04-26 via arXiv '
-                 'record (journal reference on arxiv.org/abs/1201.6505 '
-                 'confirms Ann. Phys. / 10.1016/j.aop.2012.04.005). '
-                 'Hallucinated-citation finding filed as Stage-13 BLOCKER.',
+        'notes': 'Lattice spinor gravity. The action is a product of twelve spinors, and the '
+                 'paper contains no four-fermion interaction. Paper 20 cites it for the '
+                 'lattice construction only. doi_verified 2026-04-26 via arXiv.',
     },
     'Fierz': {
         'authors': 'Fierz, M.',
@@ -2262,7 +2255,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-5z/primary-sources/GiesScherer.pdf',
-        'used_in': ['papers/paper20_scalar_rung/paper_draft.tex'],
+        'used_in': [],
         'provides': [],
         'notes': 'Gies-Lippoldt RG-NJL companion. Bibkey is a project-local '
                  'shorthand (not the literal author surname). doi_verified '
@@ -2310,7 +2303,8 @@ CITATION_REGISTRY = {
         'provides': [],
         'notes': 'MTY second paper — explicit SU(2)_L × U(1)_R 4-fermion '
                  'operator (ψ̄_L t_R)(t̄_R ψ_L) with σ = H ∼ ψ̄_R ψ_L '
-                 'identified as SM (1,2)_{+1/2} Higgs doublet. Primary '
+                 'whose conjugate is the SM (1,2)_{+1/2} Higgs doublet (hypercharge of '
+                 'ψ̄_R ψ_L: 1/6 − 2/3 = −1/2). Primary '
                  'precedent for Scenario A in Phase 5z O.2 verdict. '
                  'Pre-arXiv. doi_verified pending — World Scientific MPLA '
                  'CrossRef route, awaiting fetch round.',
@@ -2504,6 +2498,8 @@ CITATION_REGISTRY = {
     'PeskinSchroeder': {
         'authors': 'Peskin, M. E., Schroeder, D. V.',
         'title': 'An Introduction to Quantum Field Theory',
+        'citation_class': 'textbook',
+        'exempt_reason': 'Textbook without DOI. Verified by ISBN 978-0201503975 (OpenLibrary record).',
         'journal': 'textbook',
         'volume': None,
         'page': None,
