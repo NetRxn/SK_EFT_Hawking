@@ -892,7 +892,8 @@ codebase and must not be renumbered.**
     fired on `primary_source_path`, `doi` and `arxiv` all being `None` — a proxy every unfinished
     entry satisfies, which paid entries to stay empty and made recording a textbook's DOI cost it
     the exemption. An entry with no identifiers and no declared class is now `undeclared_class`:
-    ratcheted against `CITATION_UNDECLARED_CLASS_CEILING`, not exempt. The declaration excuses
+    ratcheted against the exact identities in `CITATION_UNDECLARED_CLASS_BASELINE`, not exempt.
+    A different unfinished bibkey fails even when other entries resolve. The declaration excuses
     only ABSENCE — a declared entry that does hold a cache is still verified against it.
 
 12. **Provenance DOIs resolve to the registry.** Every DOI in a `PARAMETER_PROVENANCE` source
