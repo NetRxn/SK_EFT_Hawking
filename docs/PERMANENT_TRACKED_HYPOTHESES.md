@@ -65,12 +65,12 @@
 
 ### `H_HorizonBoundaryCondition`
 
-**Statement.** Bundles the five conditions a horizon-bounding MTC must satisfy for S(A) = A/(4 G_N^emerg) + log corrections: positivity, area-leading (κ>0), second law (monotone), modularInvariant (S-matrix non-degenerate), anomalyMatch (8 ∣ c₋, the Walker–Wang Z₂ inflow). The five fields constrain a record whose S-matrix, central charge and entropy function are independent inputs.
+**Statement.** Five conditions on the category at a horizon and on its entropy S(A): S is non-negative at positive areas, the category is not abelian (log d_max > 0), S(A)/A tends to a positive constant, S is monotone from an area A₀ on, and the S-matrix is non-degenerate. The horizon record, the S-matrix and the entropy function are independent inputs. The requirement 8 ∣ c₋ on the chiral central charge is separate.
 
 - status `active` · eliminability `hard` · module `BHEntropyMicroscopic`
-- **Posture.** A 5-condition bundle Prop carrying a companion HorizonModularData (S-matrix + c₋); consumed by the microscopic-entropy and QEC-holography bridges. Wave 8: modularInvariant := md.modular, anomalyMatch := (8 ∣ c₋) — no longer True placeholders.
+- **Posture.** Conditions on the horizon category and its entropy, used by the microscopic-entropy and QEC-holography modules.
 - **Source.** Microscopic BH-entropy program (BHEntropyMicroscopic / QECHolographyBridge).
-- **Risk.** Bundle of well-motivated horizon conditions; tracked as external boundary (no published derivation pins a specific MTC at a 4D ADW horizon). The fields are jointly satisfiable. The record in fibonacci_horizon_satisfies_H_HorizonBoundaryCondition combines the Fibonacci S-matrix with c₋ = 8, which is not the central charge of Fibonacci (14/5). Fibonacci, Ising and SU(2)_k, the category of the Kaul–Majumdar count, fail the anomaly field with their own central charges. The full Kaul–Majumdar entropy fails the monotonicity field, because it decreases for A/(4G) < 3/2.
+- **Risk.** No published derivation known to us fixes the category at a 4D ADW horizon. The conditions exclude abelian categories and do not select one of the others: the Kaul–Majumdar entropy meets them for every non-abelian record with a non-degenerate S-matrix, and so for SU(2)_k with k ≥ 2, from A₀ = 6G on. This is about the formula. At a fixed level k the exact count of spin-1/2 punctures has no logarithm for large area. The −3/2 needs k to grow at least like the square root of the area, which is checked numerically and not proved. Fibonacci, Ising and SU(2)_k do not meet the separate requirement 8 ∣ c₋.
 
 ### `H_KLRS_SM_Crossover`
 

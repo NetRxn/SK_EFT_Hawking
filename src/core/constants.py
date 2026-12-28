@@ -3007,7 +3007,7 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # `2026-06-08-2240-internal-adversarial:D2:9.1` predicted. Note that finding
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
-COUNT_LITERAL_CEILING = 48       # hardcoded "N theorems/modules/sorry" in paper prose
+COUNT_LITERAL_CEILING = 47       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -4122,11 +4122,11 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'External CFT boundary input consumed by the RT/Casini-Huerta bridge theorems.',
     },
     'H_HorizonBoundaryCondition': {
-        'statement': 'Bundles the five conditions a horizon-bounding MTC must satisfy for S(A) = A/(4 G_N^emerg) + log corrections: positivity, area-leading (κ>0), second law (monotone), modularInvariant (S-matrix non-degenerate), anomalyMatch (8 ∣ c₋, the Walker–Wang Z₂ inflow). The five fields constrain a record whose S-matrix, central charge and entropy function are independent inputs.',
+        'statement': 'Five conditions on the category at a horizon and on its entropy S(A): S is non-negative at positive areas, the category is not abelian (log d_max > 0), S(A)/A tends to a positive constant, S is monotone from an area A₀ on, and the S-matrix is non-degenerate. The horizon record, the S-matrix and the entropy function are independent inputs. The requirement 8 ∣ c₋ on the chiral central charge is separate.',
         'status': 'active', 'tier': 'external_boundary', 'eliminability': 'hard',
         'module': 'BHEntropyMicroscopic',
-        'source': 'Microscopic BH-entropy program (BHEntropyMicroscopic / QECHolographyBridge).', 'risk': 'Bundle of well-motivated horizon conditions; tracked as external boundary (no published derivation pins a specific MTC at a 4D ADW horizon). The fields are jointly satisfiable. The record in fibonacci_horizon_satisfies_H_HorizonBoundaryCondition combines the Fibonacci S-matrix with c₋ = 8, which is not the central charge of Fibonacci (14/5). Fibonacci, Ising and SU(2)_k, the category of the Kaul–Majumdar count, fail the anomaly field with their own central charges. The full Kaul–Majumdar entropy fails the monotonicity field, because it decreases for A/(4G) < 3/2.',
-        'circularity_note': 'None.', 'prose': 'A 5-condition bundle Prop carrying a companion HorizonModularData (S-matrix + c₋); consumed by the microscopic-entropy and QEC-holography bridges. Wave 8: modularInvariant := md.modular, anomalyMatch := (8 ∣ c₋) — no longer True placeholders.',
+        'source': 'Microscopic BH-entropy program (BHEntropyMicroscopic / QECHolographyBridge).', 'risk': 'No published derivation known to us fixes the category at a 4D ADW horizon. The conditions exclude abelian categories and do not select one of the others: the Kaul–Majumdar entropy meets them for every non-abelian record with a non-degenerate S-matrix, and so for SU(2)_k with k ≥ 2, from A₀ = 6G on. This is about the formula. At a fixed level k the exact count of spin-1/2 punctures has no logarithm for large area. The −3/2 needs k to grow at least like the square root of the area, which is checked numerically and not proved. Fibonacci, Ising and SU(2)_k do not meet the separate requirement 8 ∣ c₋.',
+        'circularity_note': 'None.', 'prose': 'Conditions on the horizon category and its entropy, used by the microscopic-entropy and QEC-holography modules.',
     },
     'H_Sakharov': {
         'statement': 'Sakharov induction condition: the physical Newton constant is fully induced by N_f Dirac fermion loops (no bare gravitational action), G_N = G_N_from_a2 = 6π/(N_f Λ²). Consumed by the Frolov–Fursaev induced-gravity 1/4 conditional (Phase 6a Wave 9, frolov_fursaev_quarter_coefficient).',

@@ -9,6 +9,11 @@
 \newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
 \newunicodechar{∀}{\ensuremath{\forall}}
 \newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{∧}{\ensuremath{\land}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{₀}{\ensuremath{{}_0}}
+\newunicodechar{𝓝}{\ensuremath{\mathcal{N}}}
 
 % Canonical counts pipeline (Phase 5v: freshness gate).
 \input{../../docs/counts.tex}
@@ -22,9 +27,8 @@
 \begin{document}
 
 \title{Bekenstein-Hawking Entropy from Modular-Tensor-Category State Counting:
-Kaul-Majumdar SU(2)$_k$ Closed Form, Tracked-Hypothesis Bundle for the
-General MTC, and Walker-Wang Anomaly Match for Anderson-Higgs Tetrad
-Substrates}
+The Kaul-Majumdar SU(2)$_k$ Formula, Its Dependence on the Level, and Conditions
+on a General Category}
 
 \author{John Roehm}
 \email{NetRxn137@gmail.com}
@@ -35,63 +39,46 @@ Substrates}
 \begin{abstract}
 We formalize the Bekenstein-Hawking entropy
 $\SBH = \AH/(4 G_N) - (3/2) \log[\AH/(4 G_N)] + c_0$ at a black-hole horizon
-labeled by simple objects of a Modular Tensor Category (MTC), bridging
+labeled by simple objects of a Modular Tensor Category (MTC), and connect
 the Anderson-Higgs tetrad-condensation (ADW) emergent-gravity program
-of Phase~6a with the Kaul-Majumdar SU(2)$_k$ Verlinde-formula derivation
-[arXiv:gr-qc/0002040]. Following the Wave~3 deep-research literature
-survey, we ship in \emph{Outcome-3 (tracked-hypothesis) mode} for the
-general-MTC case, with an \emph{Outcome-2 (Conditional) sub-corollary}
-specialized to SU(2)$_k$ under the Kaul-Majumdar derivation. Three
-load-bearing structural results:
+with the Kaul-Majumdar SU(2)$_k$ Verlinde-formula derivation
+[arXiv:gr-qc/0002040]. The formula is derived from the SU(2) singlet count, which has no level. Three results follow.
 (i)~the $-3/2$ log coefficient decomposes as
 $(-1/2)$~Gaussian-saddle~$+~(-1)$~SU(2)-singlet-projection from the
 $I_0 - I_1$ cancellation;
-(ii)~the leading $1/4$ prefactor is structurally a TUNING (Immirzi
-parameter $\gamma$), not a derivation, with two distinct counting
-prescriptions (Domagala-Lewandowski $\gamma_{\rm DL} \approx 0.2375$,
-Meissner $\gamma_M \approx 0.2739$) yielding the same $-3/2$;
-(iii)~the $-3/2$ is NOT universal across method families. Sen 2013
-[arXiv:1205.0971] heat-kernel result for 4D Schwarzschild gives
-$c_{\log} = +(212/45 - 3) \approx +1.71$, which we encode as a
-machine-checked non-universality witness theorem.
-We bundle the general-MTC tracked hypothesis as
-\texttt{H\_HorizonBoundaryCondition} with five falsifier theorems
-(positivity, area-law leading scaling, second-law monotonicity,
-modular invariance, Walker-Wang anomaly match) and provide
-falsifier-instance status reports for the Fibonacci, Ising,
-$D(S_3)$, and toric-code MTCs (the abelian toric code immediately
-fails F2 since $\log\dmax = 0$). The anomaly match requires a
-chiral central charge that is a multiple of 8. SU(2)$_k$ has $3k/(k+2)<3$ and violates it at
-every level, so the category of the entropy count does not meet all five conditions. Which
-category describes the horizon of a 4D ADW substrate is open.
+(ii)~in the loop-gravity count the leading $1/4$ is fixed by the choice of the Immirzi
+parameter $\gamma$ ($0.2375$ or $0.2739$, depending on the counting prescription), while in an induced-gravity
+substrate it follows from one heat-kernel coefficient;
+(iii)~the $-3/2$ is not universal: Sen's heat-kernel result for the 4D Schwarzschild black hole
+[arXiv:1205.0971] is $212/45 - 3 \approx +1.71$.
+For a general category we state five conditions on the horizon data and the entropy: positivity, a
+non-abelian category, an area law for large area, monotonicity from a stated area on,
+and a non-degenerate $S$-matrix. The toric code is abelian and fails the second. SU(2)$_k$ with the
+Kaul-Majumdar entropy meets all five for every $k\geq2$, from the area $6G_N$ on. At a fixed level
+the exact count of spin-1/2 punctures has no logarithm for large area, so the $-3/2$ needs
+$k$ to grow with the area, at least like its square root. Which category describes the horizon of a 4D ADW substrate is open.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-Phase~6a of the SK-EFT-Hawking program proves that linearized Einstein
-equations emerge from Anderson-Higgs tetrad condensation (Wave~1,
-\texttt{LinearizedEFE.lean}) with $G_N^{\rm emerg} = \alpha_{\rm ADW}
+Linearized Einstein equations emerge from Anderson-Higgs tetrad condensation
+(\texttt{LinearizedEFE.lean}) with $G_N^{\rm emerg} = \alpha_{\rm ADW}
 \cdot 12\pi/(N_f \Lambda^2)$~\cite{Vergeles2025,Diakonov2011}.
 Bekenstein-Hawking entropy $\SBH = \AH/(4 G_N)$ is a constraint on the
 microscopic theory: any candidate emergent-gravity program must
 reproduce this thermodynamic law at the horizon.
 
 The Kaul-Majumdar SU(2)$_k$ Chern-Simons / Verlinde derivation
-[gr-qc/0002040] is the only equation-level closed form in the
-published literature yielding both the $1/4$ leading coefficient (after
-$\Imm$ tuning) and the $-3/2$ logarithmic correction. Per the Wave~3
-deep-research literature survey
-(\texttt{Lit-Search/Phase-6a/6a-Horizon\,MTC\,boundary\,conditions\dots
-Wave\,3.md}, 2026-04-25), \emph{no published paper places any specific
-finite MTC at the horizon of a 4D non-extremal black hole in an ADW or
-tetrad-condensate substrate}. The closest published $\text{MTC} \leftrightarrow
-\text{BH-entropy}$ identification is McGough-Verlinde for BTZ via the
-Virasoro modular $S$-matrix [arXiv:1308.2342]. We therefore ship
-\texttt{BHEntropyMicroscopic.lean} in tracked-hypothesis mode with a
-machine-checked Kaul-Majumdar SU(2)$_k$ sub-corollary as the structural
-anchor.
+[gr-qc/0002040] gives both the $1/4$ leading coefficient (after
+$\Imm$ tuning) and the $-3/2$ logarithmic correction in closed form. It takes the level $k$ and the number of punctures
+to infinity together, and the logarithm depends on this (\S\ref{sec:fixed-level}). We know of no published paper that places a specific
+MTC at the horizon of a 4D non-extremal black hole in an ADW or
+tetrad-condensate substrate. The closest published $\text{MTC} \leftrightarrow
+\text{BH-entropy}$ identification known to us is McGough-Verlinde for BTZ via the
+Virasoro modular $S$-matrix [arXiv:1308.2342]. For a general category
+\texttt{BHEntropyMicroscopic.lean} therefore states conditions and not a derivation.
 
 \subsection*{Three structural results.}
 
@@ -220,48 +207,64 @@ c_{\log} \;=\; c_{\rm Gaussian} + c_{\rm singlet}
 \end{equation}
 where $c_{\rm Gaussian} = -1/2$ is the Laplace-method asymptotic
 $I_0 \sim C\,e^{F(0)} / \sqrt{-F''(0)}$ (the bounded-remainder content
-is captured by the \texttt{gaussianSaddleAsymptotic} theorem after
-Wave~6a.7 axiom retirement; cf.\ \S\ref{sec:saddle}) and
+is captured by the theorem \texttt{gaussianSaddleAsymptotic}; cf.\ \S\ref{sec:saddle}) and
 $c_{\rm singlet} = -1$ is the SU(2)-singlet projection from the
 $I_0 - I_1$ cancellation \cite{KaulMajumdar2000,Kaul2012Review}.
 Lifting the prose-level sourcing to per-summand Lean definitions
 (\texttt{gaussianContribution}, \texttt{singletProjectionContribution})
 is a follow-on goal.
 
-\subsection{The Laplace-method bound (axiom retired Wave~6a.7; faithful definition + genuine $O(1/A)$ rate Wave~7C)}
+\subsection{The logarithm needs a growing level}
+\label{sec:fixed-level}
+
+Kaul and Majumdar take the level $k$ and the number of punctures to infinity together. The
+logarithm depends on this order. At a fixed level the number $N_{2n}$ of states of $2n$ spin-1/2
+punctures on the sphere is
+\begin{gather}
+N_{2n}=\sum_{l=0}^{k}S_{0l}^2\left(2\cos\frac{(l+1)\pi}{k+2}\right)^{2n},\\
+S_{00}^2\,d^{2n}\leq N_{2n}\leq d^{2n},
+\qquad d=2\cos\frac{\pi}{k+2},
+\end{gather}
+so $\log N_{2n}=2n\log d+\mathcal O(1)$
+(\texttt{HorizonFixedLevelCount.levelCount\_eq\_sum}, \texttt{levelCount\_bounds}). If
+$\log N_{2n}$ equals $an+b\log n$ up to a bounded term, then $b=0$
+(\texttt{log\_levelCount\_coefficients}). For $k=2$ the count is $2^{n-1}$. The coefficient $-3/2$
+comes from the count without a level, which is the Catalan number $C_n$. The proof covers spin-1/2
+punctures.
+
+A growing level is not enough by itself. Since $\log\cos x\leq-x^2/2$,
+\begin{equation}
+\log N_{2n}\;\leq\;2n\log2-\frac{\pi^2 n}{(k+2)^2},
+\end{equation}
+and the last term outweighs the logarithm when $k$ grows more slowly than $\sqrt{n/\log n}$. We evaluated the exact sum for
+$p=2n$ between $10^3$ and $10^6$ punctures. For $k=p^{0.4}$ the difference $\log N_p-\log C_{p/2}$ grows from $-10$ to $-70$. For
+$k=2\sqrt p$ it stays at $-0.01$. For $k$ proportional to $p$, and so to the area, it vanishes to the four decimals computed. A level that
+grows at least like the square root of the area therefore keeps the $-3/2$, and one proportional to the area also keeps the constant. This
+is a numerical result and not a theorem.
+
+Two statements in Ref.~\cite{KaulMajumdar2000} differ from the exact count. Their text after Eq.~(16) suggests that the
+coefficient is unaffected when $k$ is away from its asymptotic value, which fails at a fixed level and large area. The constant in their Eq.~(15) is
+$-\log(2\pi)$, while the Catalan number gives $\tfrac12\log(8/\pi)$. The $-3/2$ does not depend on the constant.
+
+\subsection{The approach to the closed form}
 \label{sec:saddle}
 
-Wave~3 originally axiomatized the key bound:
+The level-free singlet count of $2m$ spin-1/2 punctures is the Catalan number $\binom{2m}{m}/(m+1)$, and its logarithm at real
+argument is
 \begin{equation}
-\exists\,C > 0:\;\;
-\bigl|\,\texttt{verlindeEntropy\_SU2k}(A, G_N) - \texttt{kaulMajumdarS}(A, G_N, 0)\,\bigr|
-\leq C/A
+\texttt{continuumLogCatalan}(x)=\log\frac{\Gamma(2x+1)}{\Gamma(x+1)\,\Gamma(x+2)}.
 \end{equation}
-for all $A \geq 1$, $G_N > 0$.
-\textbf{Wave~6a.7 (2026-04-27) retired the axiom}; \textbf{Wave~7C
-(2026-06-14) made the definition \emph{faithful}}:
-$\texttt{verlindeEntropy\_SU2k}(A, G_N) := \texttt{continuumLogCatalan}(A/(8 G_N \log 2))$
-is now the \emph{literal} log of the $\Gamma$-interpolated SU(2) singlet dimension
-$\Gamma(2x{+}1)/(\Gamma(x{+}1)\,\Gamma(x{+}2))$, a genuine independent analytic object,
-\emph{not} the earlier saddle self-definition $:= \texttt{kaulMajumdarS}(A, G_N, 0)$
-(substrate-audit finding \#13, ``defining-the-conclusion''). The Kaul--Majumdar closed form is
-now a \emph{derived corollary}: \texttt{gaussianSaddleAsymptotic} is the genuine $O(1/A)$ rate
-$|\texttt{verlindeEntropy\_SU2k}(A,G_N) - \texttt{kaulMajumdarS}(A,G_N,\kappa_{\mathrm{KM}})| =
-O(1/A)$ with the literal nonzero constant $\kappa_{\mathrm{KM}} = \tfrac{3}{2}\log(2\log 2) -
-\tfrac{1}{2}\log\pi$, no longer the vacuous $|x-x| = 0$. The literal SU(2)$_k$ Verlinde-sum
-derivation of the $-3/2$ is the foundation: the horizon singlet count is the SU(2) singlet
-multiplicity $=$ Catalan number $\binom{2m}{m}/(m{+}1)$ (the discrete $I_0-I_1$), whose $-3/2$
-follows from Mathlib's Stirling formula, NOT a Hardy--Ramanujan partition asymptotic (that is
-for \emph{unrestricted} partitions; the horizon count is the \emph{constrained} singlet count).
-The discrete asymptotic is sharpened to the $O(1/m)$ \emph{rate}
-(\texttt{LaplaceMethodAsymptotic.log\_singletCount\_sub\_rate}), and \textbf{the strictly-stronger
-$O(1/A)$ continuum rate is now \emph{shipped}, not future work}: Wave~7C builds the
-\texttt{Real.Gamma} Stirling-with-remainder
-(\texttt{GammaStirling.logGamma\_sub\_stirlingPart\_isBigO}, kernel-pure, via the Bohr--Mollerup
-convexity squeeze, previously absent from Mathlib) and the continuum Catalan asymptotic
-(\texttt{ContinuumCatalan.continuumLogCatalan\_isBigO}), discharging
-\texttt{H\_VerlindeKMLiteralSumDerivation} at the $O(1/A)$ rate
-(\texttt{H\_VerlindeKMLiteralSumDerivation\_discharged}).
+The entropy $S(A)$ is this function at $x=A/(8G_N\log2)$ (\texttt{verlindeEntropy\_SU2k}). The theorem
+\texttt{gaussianSaddleAsymptotic} is
+\begin{gather}
+S(A)=\frac{A}{4G_N}-\frac32\log\frac{A}{4G_N}+\kappa_{\rm KM}+\mathcal O(1/A),\\
+\kappa_{\rm KM}=\tfrac32\log(2\log2)-\tfrac12\log\pi\approx-0.082.
+\end{gather}
+The $-3/2$ follows from Stirling's formula for the constrained singlet count. The unrestricted partitions of Hardy and Ramanujan
+have a different logarithm. The discrete form, with a remainder $\mathcal O(1/m)$, is
+\texttt{LaplaceMethodAsymptotic.log\_singletCount\_sub\_rate}. The continuum form uses Stirling's formula with remainder for
+\texttt{Real.Gamma} (\texttt{GammaStirling.logGamma\_sub\_stirlingPart\_isBigO}), proved with the
+Bohr--Mollerup convexity bounds, and \texttt{ContinuumCatalan.continuumLogCatalan\_isBigO}.
 The library declares no axiom of its own. Two theorems follow from the bound:
 \texttt{kaulMajumdar\_asymptotic\_within\_OoneOverA} (the public face
 of the bound) and
@@ -271,8 +274,8 @@ of the bound) and
 \subsection{The $1/4$ as a tuning}
 \label{sec:14tuning}
 
-The leading $1/4$ prefactor in $\SBH = \AH/(4 G_N)$ is structurally a
-\emph{tuning}: the Immirzi parameter $\Imm$ in Kaul-Majumdar
+The leading $1/4$ prefactor in $\SBH = \AH/(4 G_N)$ is a
+\emph{tuning} in the counting routes (\S\ref{sec:induced-quarter} gives a route without one): the Immirzi parameter $\Imm$ in Kaul-Majumdar
 \cite{KaulMajumdar2000}, the periodicity $\beta$ of horizon-preserving
 diffeomorphisms in the Carlip horizon-CFT
 \cite{Carlip2000HorizonCFT}, and the UV cutoff $\varepsilon$ in the
@@ -287,154 +290,111 @@ Distinct counting prescriptions yield distinct $\Imm$ values with the
 \caption{Bekenstein-Hawking leading-coefficient $\kappa_{\rm leading}(\Imm)$
 as a function of the Immirzi tuning $\Imm$. The horizontal dotted line at
 $1/4$ is the BH anchor. The Domagala-Lewandowski (gold star) and
-Meissner (blue star) counting prescriptions both ``tune'' to $1/4$
-under their own normalizations, witnessing the $1/4$-as-tuning
-verdict. Right-side annotation: per-MTC $\log\dmax$ for Fibonacci
+Meissner (blue star) counting prescriptions both reach $1/4$
+under their own normalizations. Right-side annotation: per-MTC $\log\dmax$ for Fibonacci
 ($\log\varphi \approx 0.481$), Ising ($\log\sqrt{2} \approx 0.347$),
-$D(S_3)$ ($\log 3 \approx 1.099$), toric code (0; abelian F2
-falsifier).}
+$D(S_3)$ ($\log 3 \approx 1.099$), toric code (0, abelian).}
 \label{fig:1over4tuning}
 \end{figure}
 
-\section{Tracked-Hypothesis Bundle for the General MTC}
+\section{Conditions on a General Category}
 \label{sec:tracked}
 
-For the general-MTC case where no published derivation pins the
-horizon BC, we ship a Lean tracked-hypothesis bundle:
+No published derivation fixes the category at the horizon. We therefore state what the horizon data
+and the entropy have to satisfy as a Lean structure:
 \begin{quote}\small
 \begin{verbatim}
 structure H_HorizonBoundaryCondition
     (H : HorizonMTCBC)
     (M : HorizonModularData)
-    (S_horizon : HorizonMTCBC → ℝ → ℝ) : Prop where
-  positivity      : ∀ A, 0 ≤ A → 0 ≤ S_horizon H A
-  areaLeading     : 0 < H.areaLawKappa
-  secondLaw       : Monotone (S_horizon H)
-  modularInvariant : M.modularInvariant   -- S-matrix non-degenerate
-  anomalyMatch    : M.anomalyMatch         -- 8 | c_-  (Walker-Wang Z2)
+    (S_horizon : HorizonMTCBC → ℝ → ℝ)
+    (A₀ : ℝ) : Prop where
+  positivity       : ∀ A, 0 < A → 0 ≤ S_horizon H A
+  areaLeading      : 0 < H.areaLawKappa
+  areaLaw          : ∃ s : ℝ, 0 < s ∧
+    Tendsto (fun A => S_horizon H A / A) atTop (𝓝 s)
+  secondLaw        : MonotoneOn (S_horizon H)
+    (Set.Ici A₀)
+  modularInvariant : M.modularInvariant
 \end{verbatim}
 \end{quote}
-As of Wave~8, the two former \texttt{True} placeholders are genuine,
-falsifiable predicates carried by a companion datum
-$M : \texttt{HorizonModularData}$ (the modular $S$-matrix together with the
-chiral central charge $c_-$): \texttt{modularInvariant} $:= M.\texttt{md.modular}$
-is $S$-matrix non-degeneracy ($\det S \neq 0$, the data-level modularity from
-which $(ST)^3 = S^2$ follows for a genuine MTC), and \texttt{anomalyMatch}
-$:= (8 \mid c_-)$ is the vanishing of the perturbative gravitational anomaly
-mod 8 (the mod-8 factor of the $24 = 8\times3$ framing decomposition). This is
-\emph{not} a biconditional for bounding a $\mathbb{Z}_2$ Walker--Wang bulk: the
-3-fermion model bounds such a bulk yet realizes the nontrivial $c_-\equiv4$ class
-\cite{WalkerWang2012}. The small chiral MTCs
-satisfy modularity but \emph{falsify} the anomaly match ($c_-(\mathrm{Fib}) = 14/5$,
-$c_-(\mathrm{Ising}) = 1/2$ are not multiples of $8$), whereas the ADW substrate
-value $c_- = 8 N_f$ satisfies it by construction, exactly the mod-$8$ factor of
-the $24 = 8 \times 3$ framing-anomaly decomposition. The leading coefficient $1/4$
-itself remains the Immirzi $\gamma$-tuning at this level; its induced-gravity
-derivation is separate future work.
+Here \texttt{areaLawKappa} is $\log\dmax$, so \texttt{areaLeading} says that the category is not abelian.
+The $S$-matrix is part of the modular datum $M$, and \texttt{modularInvariant} says that it is not degenerate.
+The entropy has to be monotone from an area $A_0$ on, because a formula for large areas need not
+be monotone at a few Planck areas.
 
-\subsection{Five falsifier theorems}
+SU(2)$_k$ with the Kaul--Majumdar entropy and the constant of the singlet count meets the five
+conditions for every $k\geq2$, with $A_0=6G_N$ (\texttt{su2k\_kaulMajumdar\_horizonBC}). This
+$A_0$ is the smallest possible one, since the entropy decreases with the area for $0<A<6G_N$
+(\texttt{kaulMajumdar\_monotoneOn\_iff}). The result is about the formula and not about the count at that
+level (\S\ref{sec:fixed-level}). The conditions do not tie the entropy to the category: the same entropy meets them
+for every non-abelian record with a non-degenerate $S$-matrix (\texttt{kaulMajumdar\_horizonBC}). They
+exclude abelian categories and do not select one of the others.
 
-Each conjunct of the bundle is paired with a falsifier theorem in
-\texttt{BHEntropyMicroscopic.lean}:
+A separate requirement on the chiral central charge is $8\mid c_-$. It is necessary, and
+not sufficient, for the category to have a gapped edge. The horizon
+cross-section is closed, so this reason does not apply to it, and the entropy count does not use the
+requirement. Whether another argument requires it is open. It is
+not equivalent to bounding a $\mathbb{Z}_2$ Walker--Wang bulk: the
+3-fermion model bounds such a bulk and has $c_-\equiv4 \bmod 8$
+\cite{WalkerWang2012}. Fibonacci ($c_-=14/5$), Ising ($c_-=1/2$) and
+SU(2)$_k$ at every level $k\geq1$ ($0<c_-=3k/(k+2)<3$) do not meet it (\texttt{su2k\_not\_anomalyMatch}). The ADW substrate
+value $c_- = 8 N_f$ meets it by construction.
+
+\subsection{Consequences}
+
 \begin{itemize}
-  \item \texttt{falsifier\_positivity}: $\exists A_0 \geq 0,\,
-        S(A_0) < 0 \;\Rightarrow\; \neg \texttt{H\_HorizonBoundaryCondition}$.
-  \item \texttt{falsifier\_logBound}: $\kappa_C = 0 \;\Rightarrow\;
-        \neg \texttt{H\_HorizonBoundaryCondition}$ (the abelian-MTC
-        falsifier; toric code triggers).
-  \item \texttt{falsifier\_secondLaw}: $\exists A_1 \leq A_2,\,
-        S(A_1) > S(A_2) \;\Rightarrow\; \neg \texttt{H\_HorizonBoundaryCondition}$.
-  \item \texttt{falsifier\_quarterCoefficient} (Wave~8, substantive): for any
-        leading coefficient $\kappa \neq 1/(4 G_N)$, the linear model
-        $\kappa\!\cdot\!A$ disagrees with the Kaul--Majumdar value at $A = 4 G_N$
-        (where the log term vanishes): $\kappa\,(4 G_N) \neq
-        \texttt{kaulMajumdarS}(4 G_N, G_N, 0) = 1$. Invokes
-        \texttt{kaulMajumdar\_S\_at\_4GN}; replaces the prior identity-wrapper
-        tautology.
-  \item \texttt{H\_HorizonBoundaryCondition\_implies\_nonabelian\_envelope}
-        (substantive structural corollary, post-strengthening 2026-04-26):
-        the bundle's five conjuncts \emph{jointly} imply (i)~$\exists a,\,
-        d_a > 1$ (non-abelian MTC) and (ii)~a monotone non-negative
-        entropy envelope $0 \leq S(A_1) \leq S(A_2)$ for $0 \leq A_1
-        \leq A_2$. The non-abelian conclusion is the contrapositive of
-        the toric-code F2 falsifier and is what blocks any purely abelian
-        MTC from carrying the Wave~3 horizon BC. Replaces the prior
-        \texttt{falsifier\_anomalyMatch} placeholder, which an
-        adversarial review correctly flagged as logically trivial. As of
-        Wave~8 the anomaly-match Prop is itself a genuine predicate
-        ($8 \mid c_-$; \S\ref{sec:tracked}), independently witnessed (ADW
-        $c_- = 8 N_f$) and falsified (chiral Fibonacci/Ising); this
-        structural corollary remains a complementary load-bearing result.
+  \item An entropy that is negative at a positive area, that has $S(A)/A\to0$, or that decreases between two areas
+        from $A_0$ on does not meet the conditions (\texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}positivity},
+        \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}areaLaw}, \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}secondLaw}).
+  \item A record with $\log\dmax=0$ does not meet them, for any entropy (\texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}logBound}). The toric code is
+        an example.
+  \item If they hold, some object has $d_a>1$, and $0\leq S(A_1)\leq S(A_2)$ for $0<A_1\leq A_2$ with
+        $A_0\leq A_1$ (\texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}implies\_\allowbreak{}nonabelian\_\allowbreak{}envelope}).
 \end{itemize}
 
 \subsection{Per-MTC instance status}
 \label{sec:instances}
 
-Table~\ref{tab:instances} summarizes the F1-F5 falsifier-instance
-status across the Wave~3 MTC zoo:
+Table~\ref{tab:instances} lists which categories meet the conditions on the category, and the separate
+requirement $8\mid c_-$.
 
 \begin{table}[h]
 \centering
-\begin{tabular}{lccccc}
+\begin{tabular}{lccc}
 \toprule
-MTC & F1 & F2 & F3 & F4 & F5 \\
+MTC & non-abelian & $\det S\neq0$ & $8\mid c_-$ \\
 \midrule
-Fibonacci & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{FAIL} \\
-Ising & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{FAIL} \\
-$D(S_3)$ & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
-Toric code & \checkmark & \textbf{FAIL} & \checkmark & \checkmark & \checkmark \\
-SU(2)$_k$, $k\geq 2$ & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{FAIL} \\
+Fibonacci & yes & yes & no \\
+Ising & yes & yes & no \\
+$D(S_3)$ & yes & yes & yes \\
+Toric code & no & yes & yes \\
+SU(2)$_k$, $k\geq 2$ & yes & yes & no \\
 \bottomrule
 \end{tabular}
-\caption{Status of the five conditions for each category. F1 to F5 are, in this order, positivity,
-area law, second law, modular invariance and anomaly match. F1 and F3 refer to the leading term
-$S=\kappa_{\mathcal C}A$. The full Kaul--Majumdar function decreases for $A/4G_N<3/2$ and violates
-F3 there.
-\checkmark = structurally compatible (no published $d_a$ data triggers
-the corresponding F-falsifier); \textbf{FAIL} = the requirement is violated.
-F5 requires a chiral central charge that is a multiple of 8. It is $14/5$ for Fibonacci, $1/2$ for Ising
-and $3k/(k+2)$ for SU(2)$_k$, which lies between 0 and 3, so F5 fails for these three. The Drinfeld
-centers have $c_-=0$. Proved in Lean are F5 for Fibonacci and Ising, F2 for the toric code
-(\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}), and F2 and F4 for Fibonacci
-(\texttt{fibonacci\_horizon\_areaLawKappa\_pos},
-\texttt{fibonacci\_satisfies\_modularInvariant}). The other entries are elementary or follow from
+\caption{The two conditions of \texttt{H\_HorizonBoundaryCondition} that concern the category, and the separate
+requirement on the central charge. The other three conditions concern the entropy function only.
+The central charge is $14/5$ for Fibonacci, $1/2$ for Ising and $3k/(k+2)$ for SU(2)$_k$, which lies
+between 0 and 3. The Drinfeld centers have $c_-=0$. All entries for Fibonacci and SU(2)$_k$, and the last one for
+Ising, are proved in Lean. The other entries are elementary or follow from
 the published quantum dimensions and $S$-matrices.}
 \label{tab:instances}
 \end{table}
 
-As of Wave~8 the F4 (modular invariance) Prop is the genuine $S$-matrix
-non-degeneracy condition $M.\texttt{md.modular}$ ($\det S \neq 0$), carried by the
-companion \texttt{HorizonModularData} and witnessed by
-\texttt{fibonacci\_satisfies\_modularInvariant} (via \texttt{FibonacciMTC.fib\_modular},
-proved over $\mathbb{Q}(\sqrt 5)$). The auxiliary modules \texttt{SU2kFusion.lean},
-\texttt{FibonacciMTC.lean} and \texttt{IsingBraiding.lean} supply the formalized $S$-matrix and
-modular data. The $S$-matrix of $D(S_3)$ is not formalized. Its non-degeneracy is a known property
-of Drinfeld centers. Non-degeneracy is the data-level modularity condition from which the
-full $(ST)^3 = S^2$ modular-group action follows for a genuine MTC; formalizing
-that relation explicitly with the $T$-matrix is an optional strengthening
-(see \S\ref{sec:novelty}).
+The $S$-matrix of $D(S_3)$ is not formalized. Its non-degeneracy is a known property
+of Drinfeld centers.
 
-As of Wave~8 the F5 anomaly-match Prop is the genuine condition $8 \mid c_-$
-(\texttt{chiralAnomalyVanishesMod8}), witnessed by the ADW substrate value
-$c_- = 8 N_f$ (\texttt{adw\_chiral\_charge\_vanishes\_mod8}) and \emph{falsified} by
-the chiral small MTCs ($c_-(\mathrm{Fib}) = 14/5$, $c_-(\mathrm{Ising}) = 1/2$ are
-not multiples of $8$). What remains a Wave~3 novelty conjecture is the
-\emph{physical identification} of a specific MTC as the boundary of a
-$\mathbb{Z}_2$-time-reversal-symmetric ADW Walker-Wang bulk: no published paper
-pins this (\S\ref{sec:novelty}).
-
-\textbf{Wave~8B, Witt-invariant sharpening.} For the ADW substrate value $c_- = 8 N_f$ the
+\textbf{A stronger requirement on $c_-$.} For the ADW substrate value $c_- = 8 N_f$ the
 mod-8 condition $8 \mid c_-$ holds for \emph{every} $N_f$
-(\texttt{HorizonWittBoundary.horizon\_wave8\_anomalyMatch\_always}), so on its own it does not
-constrain the generation count. The non-vacuous consistency condition is Witt-triviality of the
-boundary, $24 \mid c_-$, which holds \emph{if and only if $3 \mid N_f$}
-(\texttt{horizon\_wittTrivial\_iff\_three\_generations}; unconditional, wiring the SymTFT
-Witt-class machinery). The perturbative $8 \mid c_-$ is exactly its necessary shadow
+(\texttt{Horizon\-Witt\-Boundary.\allowbreak{}horizon\_\allowbreak{}wave8\_\allowbreak{}anomaly\-Match\_\allowbreak{}always}), so on its own it does not
+constrain the generation count. A stronger requirement is $24 \mid c_-$, which holds \emph{if and only if $3 \mid N_f$}
+(\texttt{horizon\_wittTrivial\_iff\_three\_generations}). It implies $8 \mid c_-$
 (\texttt{wittTrivial\_implies\_mod8}), and the gap is strict. $N_f = 1$ passes $8 \mid c_-$ but
-fails $24 \mid c_-$ (\texttt{horizon\_anomalyMatch\_strictly\_weaker\_than\_witt}). Witt-triviality
-is equivalent (Davydov--M\"uger--Nikshych--Ostrik 2010, arXiv:1009.2117) to the boundary admitting a gapped
-Lagrangian-algebra boundary, linking the horizon boundary condition to the program's
-three-generation result through the \emph{same} Witt invariant.
+fails $24 \mid c_-$ (\texttt{horizon\_anomalyMatch\_strictly\_weaker\_than\_witt}). The formal
+layer calls the condition $24\mid c_-$ \texttt{WittTrivial}. It is not triviality in the Witt group of modular categories, which
+is what Davydov, M\"uger, Nikshych and Ostrik (arXiv:1009.2117) relate to a gapped boundary, and neither implies the other. The
+category with one object and $c=8$ is trivial in that group, and 24 does not divide 8. The same divisibility
+gives three generations in the program's modular-invariance argument.
 
 \section{Non-Universality Witness}
 \label{sec:nonuniversality}
@@ -451,9 +411,8 @@ and Carlip's horizon-CFT route \cite{Carlip2000HorizonCFT}. Sen's 4D
 Schwarzschild heat-kernel result \cite{Sen2013Schwarzschild} (amber
 bar) gives $c_{\log} = +(212/45 - 3) \approx +1.71$, explicitly
 DISAGREEING with the $-3/2$ anchor by $|\Delta c_{\log}| \approx 3.21$.
-The Fibonacci, Ising, and $D(S_3)$ entries are conjectural per the
-Wave~3 deep-research return; the toric-code entry triggers the F2
-falsifier.}
+The Fibonacci, Ising, and $D(S_3)$ entries are conjectural; the toric code is abelian and
+has no area law.}
 \label{fig:logsig}
 \end{figure}
 
@@ -478,20 +437,11 @@ field-content dependent.
 \label{sec:lean}
 
 \texttt{lean/SKEFTHawking/BHEntropyMicroscopic.lean}:
-\bhEntropyTotal{} theorems
-(19 initial + 3 net additions from the 2026-04-26 strengthening pass
-and an adversarial-review followup; one of the original 19 was
-replaced by a substantive corollary, see below), \sorrycount{} sorry,
-\textbf{0 new axioms} after Wave~6a.7 axiom retirement
-(originally Wave~3 axiomatized \texttt{gaussianSaddleAsymptotic};
-Wave~6a.7 made \texttt{verlindeEntropy\_SU2k} concrete, and Wave~7C made it
-\emph{faithful} by using the literal $\Gamma$-Catalan log-dimension, with
-\texttt{gaussianSaddleAsymptotic} the genuine $O(1/A)$ rate and the
-Kaul--Majumdar saddle a derived corollary). \texttt{lake build}
-clean. Companion module:
-\texttt{lean/SKEFTHawking/LaplaceMethod.lean} (Wave~6a.7,
-5 theorems, 0 sorry, 0 axioms beyond \{\texttt{propext},
-\texttt{Classical.choice}, \texttt{Quot.sound}\}).
+\bhEntropyTotal{} theorems, \sorrycount{} sorry. The library declares no axiom of its own, and the
+theorems depend only on \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The companion modules are
+\texttt{LaplaceMethod.lean}, \texttt{Horizon\-Modular\-Witness.lean}, \texttt{Horizon\-Fixed\-Level\-Count.lean} and
+\texttt{Horizon\-Witt\-Boundary.lean}.
 
 Key theorems:
 \begin{itemize}
@@ -506,72 +456,67 @@ Key theorems:
   \item \texttt{sen\_4d\_disagrees\_with\_kaul\_majumdar} -- non-universality
   \item \texttt{sen\_4d\_log\_coeff\_pos} -- Sen's $c_{\log} > 0$
   \item \texttt{sen\_4d\_quantitative\_disagreement\_bound} --
-        $|\Delta c_{\log}| > 3$ (strengthened 2026-04-26)
+        $|\Delta c_{\log}| > 3$
   \item \texttt{kaulMajumdar\_S\_at\_4GN} -- $\SBH(4G_N) = 1$
   \item \texttt{kaulMajumdar\_S\_pos\_at\_e\_squared} --
         positivity at $A = 4 G_N e^2$
   \item \texttt{HorizonMTCBC.one\_le\_d\_max} -- $\dmax \geq 1$
   \item \texttt{HorizonMTCBC.log\_d\_max\_nonneg} --
-        F2 area-law anchor
+        $\log\dmax\geq0$
   \item \texttt{HorizonMTCBC.globalDimSq\_pos} -- $\Dsq > 0$
   \item \texttt{HorizonMTCBC.areaLawKappa\_nonneg} -- $\kappa_C \geq 0$
-  \item Four falsifier theorems (F1-F4): \texttt{falsifier\_positivity},
-        \texttt{falsifier\_logBound}, \texttt{falsifier\_secondLaw},
-        \texttt{falsifier\_quarterCoefficient}
-  \item \texttt{H\_HorizonBoundaryCondition\_implies\_nonabelian\_envelope}
-        -- substantive structural corollary (post-strengthening + adversarial-review
-        followup): the bundle implies $\exists a,\, d_a > 1$ \emph{and}
-        a monotone non-negative entropy envelope. Replaces the prior
-        single-field-projection theorem
-        \texttt{H\_HorizonBoundaryCondition\_implies\_areaLawKappa\_pos}
-        flagged by Stage 13 as logically equivalent to \texttt{h.areaLeading}.
-  \item \texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}
-        -- concrete F2 path (added 2026-04-26): $\forall a,\, d_a = 1
-        \Rightarrow \neg$ bundle.
-  \item \texttt{fibonacci\_horizon\_areaLawKappa\_pos} -- non-vacuous
-        F2 witness via \texttt{fibonacciHorizonBC} instance ($d_{\max} = \varphi$).
+  \item Four theorems that exclude an entropy or a record: \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}positivity},
+        \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}logBound}, \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}areaLaw}, \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}secondLaw}
+  \item \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}falsifier\_\allowbreak{}quarterCoefficient} -- a linear entropy with a coefficient other than
+        $1/(4G_N)$ differs from the Kaul--Majumdar value at $A=4G_N$
+  \item \texttt{H\_Horizon\-Boundary\-Condition\_\allowbreak{}implies\_\allowbreak{}nonabelian\_\allowbreak{}envelope}
+        -- the conditions imply $\exists a,\, d_a > 1$ and a non-negative monotone entropy from $A_0$ on
+  \item \texttt{abelian\_MTC\_\allowbreak{}falsifies\_\allowbreak{}H\_Horizon\-Boundary\-Condition}
+        -- a record with all $d_a=1$ does not meet the conditions
+  \item \texttt{su2k\_kaulMajumdar\_horizonBC}, \texttt{kaulMajumdar\_horizonBC},
+        \texttt{kaulMajumdar\_monotoneOn\_iff} -- \S\ref{sec:tracked}
+  \item \texttt{levelCount\_eq\_sum}, \texttt{levelCount\_bounds}, \texttt{log\_levelCount\_coefficients} --
+        \S\ref{sec:fixed-level}
+  \item \texttt{fibonacci\_horizon\_areaLawKappa\_pos} -- $\log\dmax>0$ for
+        \texttt{fibonacciHorizonBC} ($d_{\max} = \varphi$).
   \item \texttt{kaulMajumdar\_asymptotic\_within\_OoneOverA} --
-        public face of the saddle-point bound (theorem, no longer an axiom)
+        the bound of \S\ref{sec:saddle}
   \item \texttt{verlinde\_matches\_kaul\_majumdar\_at\_large\_area} --
         $\epsilon$-$\delta$ convergence
   \item \texttt{kaul\_majumdar\_leading\_matches\_G\_N\_emerg} --
-        bridge to Wave~1's emergent $G_N$
+        relation to the emergent $G_N$
 \end{itemize}
 
-\section{Bridge to Wave 1: Emergent $G_N$}
+\section{Relation to the Emergent $G_N$}
 \label{sec:wave1bridge}
 
 The Immirzi tuning condition demanding $\kappa_{\rm leading} = 1/(4 G_N)$
 is discharged at $G_N = G_N^{\rm emerg}$ where
-$G_N^{\rm emerg} = \alpha_{\rm ADW} \cdot 12\pi/(N_f \Lambda^2)$ from
-Wave~1 (\texttt{LinearizedEFE.G\_N\_emerg}). The Lean theorem
+$G_N^{\rm emerg} = \alpha_{\rm ADW} \cdot 12\pi/(N_f \Lambda^2)$ is
+\texttt{LinearizedEFE.G\_N\_emerg}. The Lean theorem
 \texttt{kaul\_majumdar\_leading\_matches\_G\_N\_emerg} records the
 conjunction of two pre-existing facts: \texttt{LinearizedEFE.G\_N\_emerg\_pos}
-(positivity of $G_N^{\rm emerg}$) and the Wave-3 entropy anchor
-\texttt{kaulMajumdar\_S\_at\_4GN} ($\SBH(4 G_N) = 1$). The
-substantive Wave-1-side content lives in
-\texttt{LinearizedEFE.G\_N\_emerg\_pos}; the Wave-3 contribution is the
-anchor \texttt{kaulMajumdar\_S\_at\_4GN} and the administrative bundling.
+(positivity of $G_N^{\rm emerg}$) and
+\texttt{kaulMajumdar\_S\_at\_4GN} ($\SBH(4 G_N) = 1$).
 The full numerical match requires the Vergeles-derived
-$\alpha_{\rm ADW}$ value, which remains a Wave~1 tracked hypothesis
-(no closed-form $\alpha_{\rm ADW}$ in published ADW literature;
+$\alpha_{\rm ADW}$ value, which is an open assumption
+(we know of no closed form for $\alpha_{\rm ADW}$;
 cf.\ \texttt{LinearizedEFE.lean} \S{}H\_VergelesPositivity).
 
-\section{Novelty Flags}
+\section{What Is New and What Is Standard}
 \label{sec:novelty}
 
-Per the Wave~3 deep-research return, we explicitly flag four
-research-level conjectures:
+Items 1 to 3 are proposals that have not been derived. Item 4 is known.
 \begin{enumerate}
-  \item \textbf{NOVEL.} The application of Kaul-Majumdar Verlinde
+  \item The application of Kaul-Majumdar Verlinde
         counting to a non-LQG, ADW / tetrad-condensate substrate.
-  \item \textbf{NOVEL.} The identification of any specific finite MTC
+  \item The identification of any specific finite MTC
         as the horizon BC in 4D non-extremal black holes. Of the candidates in
-        Table~\ref{tab:instances} only $D(S_3)$ is compatible with all five conditions.
-  \item \textbf{NOVEL.} The Walker-Wang anomaly-inflow matching
+        Table~\ref{tab:instances} only $D(S_3)$ is non-abelian and has $8\mid c_-$.
+  \item The Walker-Wang anomaly-inflow matching
         between a $\mathbb{Z}_2$-time-reversal-symmetric ADW bulk
         and a 3D boundary SET on the horizon.
-  \item \textbf{STANDARD.} The Kaul-Majumdar SU(2)$_k$ $-3/2$ result
+  \item The Kaul-Majumdar SU(2)$_k$ $-3/2$ result
         itself, the Verlinde formula, MTC quantum-dimension
         identities, and the Cardy density-of-states formula.
 \end{enumerate}
@@ -611,42 +556,25 @@ $E/T = A/4G$ entirely.
 \section{Conclusions}
 
 We have formalized the Bekenstein-Hawking entropy at a horizon
-labeled by an MTC, shipping in tracked-hypothesis mode for the
-general case with a Kaul-Majumdar SU(2)$_k$ closed-form
-sub-corollary as the structural anchor. The Lean module ships
-\bhEntropyTotal{} theorems, 0~sorry, and \textbf{0 new axioms} (the
-Wave-3 Laplace-method axiom was retired in Wave~6a.7). The $-3/2$
-log coefficient decomposes structurally as
+labeled by an MTC. For SU(2)$_k$ the Kaul-Majumdar formula follows from the singlet count, and for a
+general category the module states conditions. The $-3/2$
+log coefficient decomposes as
 $(-1/2)$~Gaussian-saddle + $(-1)$ SU(2)-singlet-projection, and is
-genuinely derived from the literal Catalan singlet count via Stirling
-(Wave~7B). The $1/4$ leading prefactor is, in the LQG-counting route, the
+derived from the Catalan singlet count with Stirling's formula. The $1/4$ leading prefactor is, in the LQG-counting route, the
 Immirzi $\Imm$ tuning; in the ADW Sakharov induced-gravity route it is
 derived $\Imm$-independently from the shared Seeley--DeWitt $a_2$ ratio
-(\S\ref{sec:induced-quarter}, Wave~9). Sen's 4D Schwarzschild heat-kernel
-disagreement is encoded as a machine-checked non-universality witness theorem.
+(\S\ref{sec:induced-quarter}). Sen's 4D Schwarzschild heat-kernel
+result differs, so the coefficient is not universal.
 
-The general-MTC tracked hypothesis is bundled as
-\texttt{H\_HorizonBoundaryCondition} with five falsifier theorems.
-The toric-code abelian falsifier (F2: $\log\dmax = 0$) is proven;
-the F4 (modular invariance) entry is the genuine $S$-matrix non-degeneracy
-Prop (Wave~8), witnessed via the formalized $S$-matrices for SU(2)$_k$,
-Fibonacci and Ising; the F5 (anomaly match) entry is the genuine
-$8 \mid c_-$ Prop (Wave~8), with the \emph{physical} MTC-at-horizon
-identification remaining conjectural across the MTC zoo, in agreement with
-the deep-research return verdict
-that no published paper places any specific MTC at the horizon of a
-4D ADW black hole.
+The conditions on a general category are stated in
+\texttt{H\_HorizonBoundaryCondition}. SU(2)$_k$ with the Kaul--Majumdar entropy meets them for every $k\geq2$, and an abelian
+category does not. They do not select a category. The $-3/2$ belongs to a level that grows at least like the square root of the area; at a
+fixed level the count has no logarithm. We know of no paper that places a specific category at the horizon of a 4D ADW black hole.
 
-\subsubsection*{What success looks like.}
+\subsubsection*{What would settle the question.}
 
-Wave~3's positive deliverable is the Kaul-Majumdar SU(2)$_k$
-sub-corollary anchor + the tracked-hypothesis bundle + the per-MTC
-falsifier-instance status table. The negative deliverables are the
-abelian-MTC falsifier (toric code), the Sen 4D Schwarzschild
-non-universality witness, and the explicit novelty-flagging of the
-ADW + MTC synthesis. Either direction of future work is publishable:
-a derivation of the horizon MTC from ADW first principles closes
-the Outcome-3 hypothesis. A proof that a candidate violates one of the conditions excludes that
+A derivation of the horizon category from the ADW substrate would close the open question, and it would have to give the level
+as a function of the area. A proof that a candidate violates one of the conditions excludes that
 candidate, not the program.
 
 \begin{thebibliography}{99}
