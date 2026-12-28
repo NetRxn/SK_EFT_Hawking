@@ -13216,10 +13216,7 @@ def fig_i1_chirality_wall_tree() -> "go.Figure":
         height=560, width=1100,
         title=dict(
             text=(
-                "<b>Chirality-wall exclusion: decomposition tree</b><br>"
-                "<sub>Every node is a declaration of "
-                "EWBaryogenesisChiralityWall and every edge a dependency it "
-                "actually has; no prover outcome is asserted</sub>"
+                "<b>Dependencies of the exclusion theorem</b>"
             ),
             x=0.5, xanchor="center", font=TITLE_FONT,
         ),

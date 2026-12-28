@@ -737,7 +737,7 @@ will at some point report a condensate the effective description cannot
 support, and will do so without any internal signal that it has left
 the model's domain.
 
-What the library ships is the surviving statement,
+The statement that survived from the same run is
 \texttt{gap\_solution\_monotone}
 (\texttt{lean/SKEFTHawking/TetradGapEquation.lean},
 Aristotle run~\texttt{79e07d55}): for couplings $G_1 < G_2$ with
@@ -764,9 +764,9 @@ The theorem \texttt{mexican\_hat\_vev\_under\_supercritical\_bridge}
 takes the bound as a hypothesis and returns it next to the positivity of
 the vacuum value. The assumption is listed in
 \texttt{HYPOTHESIS\_REGISTRY} (\texttt{src/core/constants.py}).
-Equation~(\ref{eq:threshold}) shows what could replace it. A
-scalar potential derived from the gap equation would have to come with a
-coupling below $G^{\ast}$, and above that coupling the bound is false.
+Equation~(\ref{eq:threshold}) shows what could replace it. If a
+scalar potential were derived from the gap equation, with the gap as its
+vacuum value, the bound would hold exactly for couplings up to $G^{\ast}$.
 
 \begin{figure}[h]
 \centering
@@ -804,18 +804,13 @@ out to have a closed form that bounds the model's regime of validity
 from above. None of that required knowing in advance that the
 conjecture was false.
 
-The refutation has not yet propagated back to the numerics, and saying
-so is part of the point. The project's own solver
-\texttt{tetrad\_gap\_solution} still iterates to a fixed point that
-does not satisfy Eq.~(\ref{eq:gapeq}) above the saturation coupling,
-returning a value with a large positive residual rather than reporting
-that no solution exists there. The formal layer knows the bound and the
-Python layer does not, which is the drift the three-layer architecture
-exists to prevent, in the direction it is weakest at catching: a
-theorem constrains what may be claimed, not what a function returns.
-The defect is filed against the substrate rather than repaired here,
-because the repair belongs with the solver and its tests, not with the
-manuscript that reports it.
+The bound does not protect the numerics by itself. The project's solver
+\texttt{tetrad\_gap\_solution} brackets the positive root of
+Eq.~(\ref{eq:gapeq}), so above the saturation coupling it returns the correct
+root, which is larger than the cutoff. It does not mark that value as outside
+the model's range. A theorem constrains what may be claimed, not what a
+function returns, so the reader of a number still has to compare the coupling
+with $G^{\ast}$.
 
 \section{Worked Case~3: Correct Proofs of the Wrong Statement}
 \label{sec:case3}
@@ -857,7 +852,7 @@ anomalies come from
 \texttt{lean/SKEFTHawking/Z16AnomalyComputation.lean}.
 Figure~\ref{fig:chirality_wall_tree} shows what it depends on. The proof
 is short because the pieces are simple. Three of the statements it
-rests on, and one number, had a fault that no proof could show.
+rests on, and one number, had a fault that the proof did not show.
 
 \paragraph{A comparison of unlike quantities.} The second part of
 Eq.~\eqref{eq:ewbgviable} required $c\,\lambda\,T_c < E$ with
@@ -867,8 +862,8 @@ unit. For $c=1$, $\lambda = 0.13$, $T_c = 139$~GeV and the one-loop value
 $E = 0.029$ the left side is $18$ in GeV and $0.018$ in TeV, so the same
 universe fails the condition in one unit and meets it in the other. Lean's
 real numbers carry no units, and the inequality is well typed. The
-Standard Model benchmark of the module also had $E = 0.01$, about a third
-of the one-loop value in this normalization, and no check could notice.
+Standard Model benchmark of the module also had $E = 0.01$, about a third of the one-loop value in this normalization, and no check
+noticed.
 
 \paragraph{A hypothesis that the subject does not satisfy.} The arm with
 $48$ fermions assumes \texttt{H\_KLRS\_SM\_Crossover}, which was
@@ -898,8 +893,9 @@ these declarations unfold to, which the tree cannot display.}
 \label{fig:chirality_wall_tree}
 \end{figure}
 
-Each fault needed a different kind of reading. An audit that evaluated
-every named hypothesis at its subject found the false one. The role of the
+Each fault needed a different kind of reading. An audit of
+the hypotheses named in the papers, which evaluated each at its subject, found
+the false one. The role of the
 anomaly had to be read from its physical meaning. The comparison of unlike
 quantities, and the wrong number, came out when the physics was derived
 again from Eq.~\eqref{eq:ewpotential} and compared with the definition.
@@ -916,7 +912,7 @@ ratio can be above one. The definition now excludes this range.
 
 The physical conclusion survives with a better reason. For the measured
 masses the leading-order strength is below $0.15$
-(\texttt{strength\_sm\_lt}), at most about a seventh of what is needed. A strong
+(\texttt{strength\_sm\_lt}), about a seventh of what is needed. A strong
 transition would require a Higgs boson lighter than $49$~GeV
 (\texttt{higgs\_mass\_lt\_of\_strong}). The lattice result now enters as
 a statement about the full theory. The hypothesis
@@ -1486,8 +1482,8 @@ re-incorporation protocol, and the operational asymmetry that keeps
 the prover in the fallback position. The two episodes in which a
 prover outcome carried the physics are worked through separately in
 Sections~\ref{sec:case1} and~\ref{sec:case2};
-Section~\ref{sec:case3}, which involved no prover run, is what the
-fallback position looks like when the interactive loop suffices.
+Section~\ref{sec:case3} involved no prover run, because its proofs were
+complete.
 
 The division of labour was not the original one. In the earlier
 arrangement the prover was the default proof-construction tool: a
@@ -1784,10 +1780,10 @@ contributing draft; the reviewer walks each of them plus the
 assembled manuscript, and carries a per-manuscript anchor list of the
 load-bearing claims and citations that pass must verify. Manuscripts
 of different kinds get different profiles: a methodology manuscript
-is held to the standard that every worked case trace to a
-reproducible run identifier or a pinned counterexample, which is the
-standard the three cases of Sections~\ref{sec:case1}
-to~\ref{sec:case3} are written against. Agreement between manuscripts
+is held to the standard that every worked case trace to a reproducible run
+identifier, a pinned counterexample or a theorem that exhibits the fault. In
+Section~\ref{sec:case3} that theorem is
+\texttt{klrs\_fails\_at\_benchmark}. Agreement between manuscripts
 that share a claim is checked deterministically rather than by the
 reviewer, as described in Section~\ref{sec:provenance}.
 

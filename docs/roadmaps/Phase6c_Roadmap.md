@@ -98,9 +98,9 @@
 ### Wave 2 — `EWBaryogenesisChiralityWall.lean` (6c.2) [Pipeline: Stages 1–14] — **SHIPPED + Stage-13-cleared 2026-04-29**
 
 **Status:** Wave 2 closed end-to-end through Stage 14. Originally shipped 2026-04-29 through Stage 12; Stage 13 was deferred under (then-current) pipeline policy. Per `feedback_stages_11_13_reflexive.md` (2026-04-30) Stages 11+13 are reflexive, and Stage 13 was run + cleared 2026-04-29 in the Phase 6c W2 reflexive re-close (`docs/phase6c_wave2_stage13_close.md`).
-- `EWBaryogenesisChiralityWall.lean`: 16 substantive theorems / 0 sorry / 0 new axioms.
+- `EWBaryogenesisChiralityWall.lean`: 19 theorems / 0 sorry / 0 new axioms.
 - `src/ew_baryogenesis/`: 3 modules (`__init__.py`, `sphaleron_computation.py`, `bridge_check.py`) + 23 pytest cases (23/23 PASS in 0.05s).
-- `papers/paper33_ewbg_chirality_wall/paper_draft.tex`: PRL paper, 4 pages, 479 KB, compiles clean.
+- `papers/paper33_ewbg_chirality_wall/paper_draft.tex`: PRL paper, 3 pages, compiles clean. Its text is newer than the Stage-13 review of 2026-04-29.
 - `fig_ewbg_allowed_region` + companion `Phase6c2_EWBaryogenesisChiralityWall_Technical.ipynb` / `_Stakeholder.ipynb`.
 - Sphaleron suppression structural form `e^{-v/T}` (Klinkhamer-Manton); chirality-wall predicate `WallIntact` / `WallCracked` over `ZMod 16`; substantive cross-bridges: `sm_no_nu_R_wall_intact` (consumes `Z16AnomalyComputation.three_gen_anomalous`) + `sm_single_gen_with_nu_R_wall_cracks` (consumes `sm_anomaly_with_nu_R`).
 - Compound `EWBGViable` predicate: cracked wall AND baryogenesis-viable. Load-bearing biconditional `ewbg_forbidden_iff_wall_intact_or_not_viable` (it restates the negation of a conjunction).
@@ -299,7 +299,7 @@
 
 **Gate C.1 — before Wave 1 (`StrongCPTopologicalDE`) begins:** Is Phase 5x W3 Van Waerbeke-Zhitnitsky deep research available? If NO, drop deep-research prompt first and de-prioritize 6c.1 behind 6c.2 and 6c.3 until research lands.
 
-**Gate C.2 — after Wave 2 (`EWBaryogenesisChiralityWall`) ships:** Is EWBG forbidden or allowed in SM under 5z.3 transition-order result? If FORBIDDEN, push leptogenesis into backlog activation; update Phase 5z roadmap correspondence notes. If ALLOWED, document which microscopic parameter region enables it and feed to 6e nonlinear stress-energy work. **2026-04-29 RESOLUTION:** EWBG is **doubly forbidden** in SM under H_KLRS (`sm_no_nu_R_ewbg_doubly_forbidden`). Both branches fail: SM-no-ν_R chirality wall intact (anomaly = 13 mod 16); SM+3ν_R wall cracks but transition is crossover (m_H = 125.20 GeV > KLRS endpoint 72.4 GeV; overshoot 1.73). Dispatches: (a) **leptogenesis** via Phase 5z W2 sterile-neutrino seesaw + above-EWPT sphaleron conversion (preferred — already partially formalized); (b) **BSM EWBG** via extra-scalar models producing first-order EWPT. Phase 6e (nonlinear EFE) inherits the verdict; downstream model-building chooses between (a) and (b).
+**Gate C.2 — after Wave 2 (`EWBaryogenesisChiralityWall`) ships:** Is EWBG forbidden or allowed in SM under 5z.3 transition-order result? If FORBIDDEN, push leptogenesis into backlog activation; update Phase 5z roadmap correspondence notes. If ALLOWED, document which microscopic parameter region enables it and feed to 6e nonlinear stress-energy work. **Resolution:** forbidden, because of the transition. The lattice endpoint (72.4 GeV) is below the measured Higgs mass (125.20 GeV), so there is no first-order transition (`sm_ewbg_forbidden_of_lattice_endpoint`, hypothesis `H_LatticeEndpoint`), and at leading order it is about seven times too weak (`strength_sm_lt`). The ℤ₁₆ anomaly is not a reason: it constrains only models that gauge ℤ₄. What remains: (a) **leptogenesis** via Phase 5z W2 sterile-neutrino seesaw + sphaleron conversion above the crossover (preferred, partly formalized); (b) **BSM EWBG** via extra-scalar models with a first-order transition. Phase 6e (nonlinear EFE) inherits the verdict; downstream model-building chooses between (a) and (b).
 
 **Gate C.3 — before Wave 5 (`RTCasiniHuertaBounds`) begins:** Is Phase 6a.3 Gate A.2 resolved (BH entropy coefficient match)? If NO, 6c.5 is de-prioritized until 6a.3 ships.
 

@@ -19,7 +19,7 @@ a machine-checked derivation}
 
 \begin{abstract}
 In the leading-order high-temperature potential, the electroweak
-transition of the Standard Model is at least about seven times too weak
+transition of the Standard Model is about seven times too weak
 for electroweak baryogenesis. We derive this in Lean from the potential
 itself. The two minima are degenerate at one temperature, and there the
 field is $2E/(3\lambda)$ times the temperature. Here $E$ is the cubic
@@ -49,7 +49,8 @@ more~\cite{CohenKaplanNelson1993},
 \label{eq:washout}
 v(T)/T \gtrsim 1 .
 \end{equation}
-The condition compares two energies, so the result is a pure number.
+
+
 
 Lattice calculations decide the question for the Standard Model. The line
 of first-order transitions ends at a critical Higgs
@@ -64,8 +65,8 @@ gives a first-order transition for every Higgs mass, and
 Eq.~\eqref{eq:washout} becomes an upper bound on that mass. Published
 values of the bound are $30$ to $45$~GeV~\cite{CohenKaplanNelson1993} and
 $42$~GeV~\cite{ProfumoRamsey2007}. We derive the leading-order version of
-this argument from the potential, with every step checked by the Lean
-kernel. The derivation also shows where the approximation stops: it cannot
+this argument from the potential. The Lean kernel checks the steps from the
+potential to the bound. The derivation also shows where the approximation stops: it cannot
 describe a crossover.
 
 \section{The potential and its transition}
@@ -79,7 +80,7 @@ V(\varphi, T) = \tfrac{1}{2} (c_T T^2 - \mu^2)\,\varphi^2
 \end{equation}
 with $\mu^2, \lambda, c_T > 0$ and $E \ge 0$. In the Standard Model
 $c_T = (3 g^2 + g'^2 + 4 y_t^2)/16$ from the gauge bosons and the top
-quark. The cubic term comes from the gauge bosons at one loop.
+quark. We neglect the Higgs contribution $\lambda/2$. The cubic term comes from the gauge bosons at one loop.
 
 \paragraph{The degenerate minimum.} A stationary point $\varphi > 0$ has
 the same value of $V$ as $\varphi = 0$ exactly when
@@ -133,7 +134,7 @@ result does not correspond to $E = 0$ in this potential.
 $V/T^4$ just above, at and just below the transition temperature, with the
 measured masses and couplings. At the transition the two minima have the
 same depth. Right: the strength $2E/(3\lambda)$ against the cubic
-coefficient at the measured $\lambda$. The Standard Model value (star) is
+coefficient, for the $\lambda$ that the measured Higgs mass gives. The Standard Model value (star) is
 about $0.15$, and baryogenesis needs about one (dashed line).}
 \label{fig:transition}
 \end{figure}
@@ -147,7 +148,10 @@ coefficient of the $W$ and $Z$ bosons is
 \label{eq:cubic}
 E = \frac{3\,(2 m_W^3 + m_Z^3)}{4\pi v^3} \approx 0.029 .
 \end{equation}
-It counts all three polarizations of each boson, without screening. With
+It counts all three polarizations of each boson, without screening. The
+transverse modes provide two thirds of it~\cite{CohenKaplanNelson1993}. This
+coefficient is an input to the proofs, and a numerical test compares it with
+the thermal integral. With
 the tree-level coupling $\lambda = m_H^2/(2v^2)$ the strength is
 \begin{equation}
 \label{eq:smstrength}
@@ -161,17 +165,17 @@ $v = 246$~GeV it is $0.148$, and Lean proves that it is below $0.15$
 Two corrections matter for the size of this number. Screening of the
 longitudinal modes removes up to a third of the cubic term. With the
 transverse modes alone, as in Ref.~\cite{CohenKaplanNelson1993}, the
-strength is $0.10$ and the bound on the Higgs mass becomes $39$~GeV. A
-published value is $42$~GeV~\cite{ProfumoRamsey2007}. Loop corrections also
-change the coupling at the transition. We therefore prove a bound that
+strength is $0.10$ and the bound on the Higgs mass becomes $39$~GeV. The
+top-quark loop works in the other direction. It lowers the coupling at the
+transition to about $0.12$~\cite{CohenKaplanNelson1993}, which raises the
+strength by about a tenth. We therefore prove a bound that
 allows for both: for any cubic coefficient up to Eq.~\eqref{eq:cubic}, a
 strength above one needs $\lambda < 0.0193$ (\lean{lam\_lt\_of\_strong}).
 The tree-level value is $0.13$. At that value the cubic coefficient would
 have to be about seven times larger than the gauge bosons provide.
-Additional scalar fields can give a strong transition. They do so mostly
-through tree-level cubic terms or a smaller effective quartic coupling, and
-less often by raising this one-loop
-coefficient~\cite{ProfumoRamsey2007}.
+Additional scalar fields can give a strong transition. With one extra singlet this works through tree-level cubic terms or a
+smaller effective quartic coupling. Raising the one-loop coefficient enough
+generally takes many scalars~\cite{ProfumoRamsey2007}.
 
 \section{What this does and does not show}
 \label{sec:scope}
@@ -205,8 +209,7 @@ derivation in \lean{ElectroweakTransitionStrength}. The lattice hypothesis
 is in \lean{EWBaryogenesisChiralityWall}. The proofs use
 Mathlib~\cite{Lean4,Mathlib} and depend only on its three standard axioms.
 Numerical tests compare Eqs.~\eqref{eq:strength} and~\eqref{eq:temperature}
-with a direct minimization of the potential, and check that the condition
-for baryogenesis does not depend on the unit of energy.
+with a direct minimization of the potential.
 
 %% ================================================================
 \begin{thebibliography}{99}

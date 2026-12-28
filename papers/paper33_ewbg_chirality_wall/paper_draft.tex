@@ -10,8 +10,8 @@
 
 \begin{document}
 
-\title{Electroweak baryogenesis in the Standard Model fails because of the
-transition, not the mod-16 anomaly}
+\title{Electroweak baryogenesis, the mod-16 anomaly\\
+and sphaleron conversion in the Standard Model}
 
 \author{John G.\ Roehm}
 \affiliation{NetRxn Foundation}
@@ -21,15 +21,15 @@ transition, not the mod-16 anomaly}
 \begin{abstract}
 Standard electroweak baryogenesis needs a strong first-order transition.
 At the measured Higgs mass the lattice finds a crossover, and the
-leading-order potential gives a transition at least about seven times too
-weak. We
+leading-order potential gives a transition about seven times too weak. We
 separate this obstruction from a second property of the Standard Model.
 Without right-handed neutrinos, its fermions have a nonzero class in
 $\Zsixteen$, the anomaly of a discrete $\mathbb{Z}_4$ symmetry. That class
 constrains models that gauge the symmetry. It is not a condition for
-baryogenesis, and adding right-handed neutrinos cancels it without making
+baryogenesis, and adding three right-handed neutrinos cancels it without making
 the transition stronger. The sphalerons that would erase the baryons in
-this scenario make them in another. We prove in Lean that in equilibrium the baryon number of the
+this scenario make them in another. We
+prove in Lean that at leading order the equilibrium baryon number of the
 Standard Model is between $12/37$ and $28/79$ of $B-L$, so it vanishes
 exactly when $B-L$ does. A process that makes $B-L$ before the sphalerons
 stop, such as the decay of heavy Majorana neutrinos, therefore leaves
@@ -78,14 +78,17 @@ There is a second published reason. The CP violation of the quark mixing
 matrix is too small by many orders of
 magnitude~\cite{Gavela1994,Huet1994}. We do not calculate it.
 
-Neither reason involves right-handed neutrinos. They have no gauge charge,
-and if they are heavy or weakly coupled they leave the transition smooth.
+Neither reason involves right-handed neutrinos. They have no gauge charge, so
+they enter the potential only through their Yukawa couplings. If they are
+heavy or weakly coupled, their effect on the transition is negligible.
 
 \paragraph{The anomaly.}
-The Standard Model has a $\mathbb{Z}_4$ symmetry with the charge
+Right-handed neutrinos do change another property of the Standard Model, and
+it is natural to ask whether that property is related to baryogenesis. The
+model has a $\mathbb{Z}_4$ symmetry with the charge
 $X = 5(B-L) - 4Y$. Its mixed anomaly with gravity takes values in
-$\Zsixteen$~\cite{WangWanYou2022,Wang2021}. Each of the $15$ Weyl fermions
-of a generation contributes $1$, and a right-handed neutrino also
+$\Zsixteen$~\cite{WangWanYou2022,Wang2021}. We write all fields as
+left-handed Weyl fermions. Each of the $15$ in a generation contributes $1$, and a right-handed neutrino also
 contributes $1$. Three generations have
 \begin{equation}
 \label{eq:class}
@@ -119,7 +122,9 @@ $72.4$~GeV~\cite{CsikorFodorHeitger1999}, where there is no transition. The
 measured mass (star) is inside it. Baryogenesis needs $v/T$ of about one
 (dashed line). Right: the fraction of $B-L$ that is in baryons while
 sphalerons are fast, against $\varphi/T$. For one Higgs doublet it falls
-from $28/79$ towards $12/37$.}
+from $28/79$ towards $12/37$. The dashed curve is for two doublets with the
+same chemical potential. Sphalerons stop where $\varphi/T$ is about one, so
+the curves at larger values show only how the limit is approached.}
 \label{fig:ewbg-allowed-region}
 \end{figure*}
 
@@ -147,7 +152,8 @@ zero. With $x = \varphi/T$ the fraction becomes
 approaches $12/37$, the value given in Ref.~\cite{CohenKaplanNelson1993}
 (\lean{fraction\_sm\_strictAntiOn}, \lean{tendsto\_fraction\_sm}). At
 this order the baryon number is therefore zero exactly when $B-L$ is zero
-(\lean{baryon\_eq\_zero\_iff\_at}). Both relations are
+(\lean{baryon\_eq\_zero\_iff\_at}). For one Higgs
+doublet both relations are
 known~\cite{BuchmullerPecceiYanagida2005,BurnierLaineShaposhnikov2006}. The
 new part is the machine-checked derivation.
 
@@ -160,7 +166,7 @@ Equation~\eqref{eq:fractionx} also assumes equal potentials in all
 generations.
 
 \paragraph{Consequences.}
-In equilibrium, an asymmetry with $B-L = 0$ is erased. This is why
+In equilibrium and at leading order, an asymmetry with $B-L = 0$ is erased. This is why
 electroweak baryogenesis needs sphalerons to stop at once behind the
 bubble wall. An asymmetry with $B-L \neq 0$ survives, and about a third of
 it is in baryons. No phase transition is needed.
@@ -176,20 +182,20 @@ Majorana mass then has to come from the breaking of $\mathbb{Z}_4$.
 
 The other route is a stronger transition. In a potential of the form above,
 $E$ would have to be about seven times larger at the measured Higgs mass.
-Models with additional scalar fields can reach a strong transition by other
-means, such as tree-level cubic terms or a smaller effective quartic
+With one extra singlet field a strong transition is possible by other means,
+such as tree-level cubic terms or a smaller effective quartic
 coupling~\cite{ProfumoRamsey2007}.
 
 \paragraph{Formal verification.}
 The Lean modules are \lean{EWPhaseTransition},
 \lean{ElectroweakTransitionStrength}, \lean{EWBaryogenesisChiralityWall}
 and \lean{SphaleronEquilibrium}. The hypercharges, $B-L$ charges and
-multiplicities in the last one come from the fermion table of the library
+multiplicities in the last one are checked against the fermion table of the library
 (\lean{hypercharge\_eq\_sum}, \lean{bMinusL\_eq\_sum}). The isospin and
 Higgs-field terms behind Eq.~\eqref{eq:fractionx} are entered directly. The
-theorems
-take two physical inputs as hypotheses, the lattice endpoint and the
-equilibrium conditions listed above. The
+theorems take the lattice endpoint and the equilibrium conditions listed
+above as hypotheses. The leading-order results take the form of the
+potential and its coefficients as inputs. The
 size of CP violation, the sphaleron rate and the decays of heavy neutrinos
 are not formalized.
 
