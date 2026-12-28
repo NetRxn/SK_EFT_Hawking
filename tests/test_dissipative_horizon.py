@@ -3,7 +3,13 @@ import numpy as np
 import pytest
 
 from src.core.formulas import dissipative_temperature_shift
-from src.wkb.dissipative_horizon import low_frequency_temperature, tanh_profile
+from src.core.transonic_background import heidelberg_K39, solve_transonic_background, steinhauer_Rb87, trento_spin_sonic
+from src.wkb.dissipative_horizon import (
+    condensate_expansion,
+    condensate_profile,
+    low_frequency_temperature,
+    tanh_profile,
+)
 
 
 def slope(profile, t_env=0.0):
@@ -54,6 +60,46 @@ def test_warm_environment_matches_robertson_parentani_fig_9(lambda_sq, published
     """The environment has T = pi kappa/2, which is pi^2 Hawking temperatures."""
     value = low_frequency_temperature(tanh_profile(0.5), lambda_sq * 0.25, t_env=np.pi**2)
     assert occupation_change(value) == pytest.approx(published, abs=0.015)
+
+
+FLOWS = [(steinhauer_Rb87, -4.13), (heidelberg_K39, -4.66), (trento_spin_sonic, -2.83)]
+
+
+@pytest.mark.parametrize("build", [f for f, _ in FLOWS])
+def test_condensate_slope_is_the_surface_gravity_of_the_solver(build):
+    params = build()
+    mach = params.velocity_upstream / params.sound_speed_upstream
+    kappa = condensate_expansion(mach)[0] * params.sound_speed_upstream / (30 * params.healing_length)
+    assert solve_transonic_background(params).surface_gravity == pytest.approx(kappa, rel=2e-3)
+
+
+@pytest.mark.parametrize("build", [f for f, _ in FLOWS])
+def test_condensate_profile_has_the_stated_derivatives(build):
+    params = build()
+    mach = params.velocity_upstream / params.sound_speed_upstream
+    _, w2, w3 = condensate_expansion(mach)
+    y = np.linspace(-0.05, 0.05, 41)
+    fit = np.polynomial.Polynomial.fit(y, condensate_profile(mach)(y), 6).convert().coef
+    assert fit[0] == pytest.approx(0, abs=1e-6)
+    assert fit[1] == pytest.approx(1, abs=1e-4)
+    assert 2 * fit[2] == pytest.approx(w2, rel=1e-2)
+    assert 6 * fit[3] == pytest.approx(w3, rel=2e-2)
+
+
+@pytest.mark.parametrize("build, cold", FLOWS)
+def test_condensate_flows_cool_with_a_cold_environment(build, cold):
+    params = build()
+    mach = params.velocity_upstream / params.sound_speed_upstream
+    _, w2, w3 = condensate_expansion(mach)
+    assert dissipative_temperature_shift(1, 1, 1, w2, w3) == pytest.approx(cold, abs=0.01)
+    a, b = ((low_frequency_temperature(condensate_profile(mach), g) - 1) / g for g in (2.5e-4, 5e-4))
+    assert 2 * a - b == pytest.approx(cold, abs=0.08)
+
+
+def test_hot_environment_limit():
+    """For a hot environment the temperature is T_env sqrt(gamma kappa / (pi c^2)), without the Hawking part."""
+    value = low_frequency_temperature(tanh_profile(0.5), 1e-3, t_env=1e4)
+    assert value == pytest.approx(1e4 * np.sqrt(1e-3 / np.pi), rel=0.02)
 
 
 def test_sign_changes_at_the_stated_environment_temperature():

@@ -25,6 +25,47 @@ def tanh_profile(height: float) -> Callable[[np.ndarray], np.ndarray]:
     return lambda x: height * np.tanh(x / height)
 
 
+def condensate_expansion(mach_upstream: float) -> tuple[float, float, float]:
+    """Slope and higher derivatives at the horizon for the flow of ``solve_transonic_background``.
+
+    The velocity in units of the upstream speed of sound is ``V = M + h (1 + tanh s)`` with ``s = x/L``,
+    ``h = (1/M - M)/2``, and continuity gives the speed of sound ``C = (M/V)**(1/2)``. In the coordinate
+    ``-int dx/c`` the outgoing wave sees ``w = 1 - V/C``, and the horizon is at ``V = M**(1/3)``.
+
+    Returns:
+        ``(slope, w2, w3)``. The surface gravity is ``slope * c_upstream / L``. ``w2`` and ``w3`` are the
+        second and third derivative of ``w`` in units where the slope is 1.
+    """
+    if not 0 < mach_upstream < 1:
+        raise ValueError("the upstream flow must be subsonic")
+    h = (1 / mach_upstream - mach_upstream) / 2
+    c = mach_upstream ** (1 / 3)
+    t = (c - mach_upstream) / h - 1
+    v1 = h * (1 - t**2)
+    v2 = -2 * h * t * (1 - t**2)
+    v3 = -2 * h * (1 - t**2) * (1 - 3 * t**2)
+    slope = 1.5 * v1
+    second = -1.5 * c * v2
+    third = 1.5 * (c**2 * v3 - c * v1 * v2 / 2)
+    return slope, second / slope**2, third / slope**3
+
+
+def condensate_profile(mach_upstream: float) -> Callable[[np.ndarray], np.ndarray]:
+    """``w(y)`` of ``condensate_expansion`` as a function, with slope 1 at ``y = 0``.
+
+    The damping coefficient is taken as constant in the coordinate ``-int dx/c``.
+    """
+    slope = condensate_expansion(mach_upstream)[0]
+    h = (1 / mach_upstream - mach_upstream) / 2
+    s = np.linspace(-40, 40, 400_001)
+    velocity = mach_upstream + h * (1 + np.tanh(s))
+    sound = np.sqrt(mach_upstream / velocity)
+    offset = 1 - velocity / sound
+    y = np.concatenate([[0.0], np.cumsum((1 / sound[1:] + 1 / sound[:-1]) / 2) * (s[1] - s[0])]) * -slope
+    y -= np.interp(0.0, -offset, y)
+    return lambda x: np.interp(x, y[::-1], offset[::-1])
+
+
 def low_frequency_temperature(
     velocity_offset: Callable[[np.ndarray], np.ndarray],
     gamma: float,
