@@ -7468,126 +7468,75 @@ def fig_higgs_mass_parameter_scan():
     return fig
 
 
-def fig_bhl_bilocal_correction():
-    """Phase 5z Wave 1b: BHL gap problem + Hill 2025 bilocal correction.
-
-    Shows the BHL leading-order m_H = sqrt(2)*m_t prediction overshooting
-    the PDG observed m_H = 125.20 GeV at the BHL benchmark m_t = 220 GeV
-    (the Pendleton-Ross IR fixed point), and the Hill 2025 bilocal
-    correction recovering 125 GeV at dilution phi(0)/phi(infty) ~ 0.402.
-
-    Two panels:
-    - Left: bilocal-corrected m_H as function of dilution, with PDG band
-      and BHL benchmark marked
-    - Right: required dilution to match arbitrary m_H_target as function
-      of m_t (highlighting the m_t = 220 GeV BHL benchmark + range
-      m_t = 165-185 GeV (covers PDG ± several sigma))
+def fig_top_condensation_masses():
+    """Top-quark condensation. Left: top and Higgs masses of the minimal model against the cutoff,
+    with the values of Table I in Cvetič (1999), and the measured masses. Right: tuning of the
+    coupling to its critical value in the pointlike model and in Hill's extended bound state,
+    against the scale of the new interaction.
 
     viz-ref: Phase5z Paper 20 §bhl-extension
     """
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
-    from src.core.formulas import bhl_higgs_mass, bilocal_corrected_higgs_mass
     from src.core.constants import EW_PARAMS
+    from src.scalar_rung import (
+        bilocal_excess, bilocal_scale, compositeness_masses, required_excess_coupling)
 
-    m_h_pdg = EW_PARAMS["M_H_GEV"]
+    m_h, m_t = EW_PARAMS["M_H_GEV"], EW_PARAMS["M_TOP_GEV"]
+    table = np.array([[1e19, 218, 239], [1e17, 223, 246], [1e15, 229, 256], [1e13, 237, 268],
+                      [1e11, 248, 285], [1e9, 264, 310], [1e7, 293, 354], [1e5, 360, 455],
+                      [1e4, 455, 605]])
+    cutoffs = np.concatenate([np.logspace(4, 7, 60, endpoint=False), np.logspace(7, 19, 49)])
+    masses = np.array([compositeness_masses(c) for c in cutoffs])
+    blue, amber = COLORS["steel_blue"], COLORS["amber"]
 
-    # Panel 1: corrected m_H vs dilution at m_t = 220 GeV (BHL benchmark)
-    dilutions = np.linspace(0.01, 1.0, 200)
-    m_t_bhl = 220.0
-    m_h_corrected = np.array(
-        [bilocal_corrected_higgs_mass(d, m_t_bhl) for d in dilutions]
-    )
-    bhl_minimal = bhl_higgs_mass(m_t_bhl)
-    dilution_at_pdg = m_h_pdg / bhl_minimal
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.13, subplot_titles=(
+        "Minimal model: masses against the cutoff", "Tuning of the coupling"))
+    for col, color, name in ((1, blue, "m<sub>H</sub>"), (0, amber, "m<sub>t</sub>")):
+        fig.add_trace(go.Scatter(x=cutoffs, y=masses[:, col], mode="lines",
+                                 line=dict(color=color, width=2.5, simplify=False), name=name,
+                                 showlegend=False), row=1, col=1)
+        fig.add_trace(go.Scatter(x=table[:, 0], y=table[:, col + 1], mode="markers",
+                                 marker=dict(color=color, size=8, line=dict(color="white", width=1)),
+                                 name=name + " (Table I)", showlegend=False), row=1, col=1)
+    fig.add_annotation(x=5.2, y=505, text="m<sub>H</sub>", showarrow=False, row=1, col=1)
+    fig.add_annotation(x=5.0, y=290, text="m<sub>t</sub>", showarrow=False, row=1, col=1)
+    fig.add_annotation(x=10.5, y=560, text="points: published table", showarrow=False, row=1, col=1)
+    for value, color, label in ((m_h, blue, "m<sub>H</sub> measured"),
+                                (m_t, amber, "m<sub>t</sub> measured")):
+        fig.add_hline(y=value, line=dict(color=color, width=1.5, dash="dash"),
+                      annotation_text=label, annotation_position="bottom right", row=1, col=1)
 
-    # Panel 2: required dilution as function of m_t for fixed m_H = 125 GeV
-    m_t_range = np.linspace(150.0, 250.0, 100)
-    bhl_at_mt = np.array([bhl_higgs_mass(mt) for mt in m_t_range])
-    dilution_required = m_h_pdg / bhl_at_mt
+    scales = np.logspace(3, 5, 41)
+    mu = m_h / np.sqrt(2.0)
+    fig.add_trace(go.Scatter(x=scales, y=[bilocal_excess(mu / s) for s in scales], mode="lines",
+                             line=dict(color=blue, width=2.5), name="Extended bound state",
+                             showlegend=False), row=1, col=2)
+    fig.add_trace(go.Scatter(x=scales, y=required_excess_coupling(scales), mode="lines",
+                             line=dict(color=COLORS["cross"], width=2.5), name="Pointlike model",
+                             showlegend=False), row=1, col=2)
+    m0 = bilocal_scale()
+    fig.add_trace(go.Scatter(x=[m0], y=[bilocal_excess(mu / m0)], mode="markers",
+                             marker=dict(color=blue, size=11), showlegend=False,
+                             name="g<sub>Y</sub> = 1"), row=1, col=2)
+    fig.add_annotation(x=np.log10(m0), y=np.log10(bilocal_excess(mu / m0)), ax=45, ay=-42,
+                       text=f"g<sub>Y</sub> = 1 at {m0 / 1e3:.1f} TeV", arrowwidth=1,
+                       row=1, col=2)
+    fig.add_annotation(x=4.45, y=-3.15, text="Extended<br>bound state", showarrow=False,
+                       row=1, col=2)
+    fig.add_annotation(x=3.55, y=-3.95, text="Pointlike<br>model", showarrow=False, row=1, col=2)
 
-    fig = make_subplots(
-        rows=1, cols=2,
-        subplot_titles=(
-            "Hill bilocal: corrected m_H vs dilution at BHL benchmark",
-            "Required dilution to match PDG m_H, vs top mass",
-        ),
-        horizontal_spacing=0.13,
-    )
-
-    # Panel 1 — main curve
-    fig.add_trace(go.Scatter(
-        x=dilutions,
-        y=m_h_corrected,
-        mode="lines",
-        line=dict(color=COLORS["steel_blue"], width=3),
-        name="m_H corrected",
-        showlegend=False,
-    ), row=1, col=1)
-    # PDG band: dotted horizontal line at 125.20 GeV (annotation moved off corner)
-    fig.add_hline(y=m_h_pdg, line=dict(color=COLORS["amber"], width=2, dash="dash"),
-                  annotation_text=f"PDG m_H = {m_h_pdg:.2f} GeV",
-                  annotation_position="top",
-                  annotation_x=0.4,
-                  row=1, col=1)
-    # BHL benchmark: marker only; label below to avoid top-edge clip
-    fig.add_trace(go.Scatter(
-        x=[1.0], y=[bhl_minimal],
-        mode="markers+text",
-        marker=dict(color=COLORS["cross"], size=12, symbol="circle"),
-        text=[f"BHL benchmark {bhl_minimal:.0f} GeV"],
-        textposition="middle left",
-        showlegend=False,
-    ), row=1, col=1)
-    # Hill recovery point — label to the left so it doesn't collide with PDG line
-    fig.add_trace(go.Scatter(
-        x=[dilution_at_pdg], y=[m_h_pdg],
-        mode="markers+text",
-        marker=dict(color=COLORS["amber"], size=12, symbol="diamond"),
-        text=[f"Hill recovery (dilution = {dilution_at_pdg:.3f})"],
-        textposition="middle right",
-        showlegend=False,
-    ), row=1, col=1)
-
-    # Panel 2 — main curve
-    fig.add_trace(go.Scatter(
-        x=m_t_range,
-        y=dilution_required,
-        mode="lines",
-        line=dict(color=COLORS["steel_blue"], width=3),
-        name="dilution required",
-        showlegend=False,
-    ), row=1, col=2)
-    fig.add_vline(x=220.0, line=dict(color=COLORS["cross"], width=2, dash="dash"),
-                  annotation_text="m_t = 220 (BHL)",
-                  annotation_position="top right",
-                  row=1, col=2)
-    fig.add_vline(x=172.57, line=dict(color=COLORS["amber"], width=2, dash="dot"),
-                  annotation_text="m_t PDG = 172.57",
-                  annotation_position="bottom right",
-                  row=1, col=2)
-
-    fig.update_xaxes(title_text="dilution φ(0)/φ(∞)", range=[0, 1.05], row=1, col=1)
-    # Explicit y-range pinned to data: 50–400 GeV brackets PDG (125), Hill, BHL (311)
-    fig.update_yaxes(title_text="m_H corrected [GeV]", type="log",
-                     range=[np.log10(50), np.log10(400)], row=1, col=1)
-    fig.update_xaxes(title_text="m_t [GeV]", row=1, col=2)
-    fig.update_yaxes(title_text="dilution required for PDG match", row=1, col=2)
-
-    apply_layout(
-        fig,
-        margin=dict(t=110, b=70, l=80, r=40),
-        title=dict(
-            text=(
-                "Phase 5z Wave 1b — BHL gap problem and Hill 2025 bilocal correction<br>"
-                "<sub>Lean: <i>bhl_minimal_overshoots_pdg</i>, "
-                "<i>bilocal_correction_can_match_pdg</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=520,
-        width=1100,
-    )
+    apply_layout(fig, title=dict(text="Top-quark condensation", font=TITLE_FONT),
+                 margin=dict(t=95, b=70, l=80, r=40), height=500, width=1100)
+    grid = dict(showgrid=True, gridcolor="rgba(0,0,0,0.08)", exponentformat="power",
+                showline=True, linecolor="black", linewidth=1, mirror=True)
+    fig.update_xaxes(title_text="Cutoff Λ [GeV]", type="log", dtick=3, range=[3.8, 19.3],
+                     row=1, col=1, **grid)
+    fig.update_yaxes(title_text="Mass [GeV]", range=[0, 640], row=1, col=1, **grid)
+    fig.update_xaxes(title_text="Scale of the new interaction [GeV]", type="log", dtick=1,
+                     range=[2.97, 5.03], row=1, col=2, **grid)
+    fig.update_yaxes(title_text="(g² − g<sub>c</sub>²)/g<sub>c</sub>²", type="log", dtick=1,
+                     range=[-5.8, -0.8], row=1, col=2, **grid)
     return fig
 
 

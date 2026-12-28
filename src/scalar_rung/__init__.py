@@ -2,9 +2,10 @@
 
 Numerical companions to ``lean/SKEFTHawking/ScalarRungInterpretation.lean``
 (Wave 1) and ``lean/SKEFTHawking/BHLGaugeEmbedding.lean`` (Wave 1b).
-All physics formulas are imported from ``src.core.formulas``; this package
-adds parameter-scan utilities, the Anderson-Higgs mass-matrix wrapper,
-and BHL-class quantitative-scope numerics.
+Closed formulas are imported from ``src.core.formulas``. This package adds
+parameter scans, the Anderson-Higgs mass-matrix wrapper, and the numerical
+solutions for top-quark condensation: the running couplings and Hill's
+bound-state equation (``bhl_embedding``). The latter are not formalized.
 """
 
 from src.scalar_rung.higgs_prediction import (
@@ -17,11 +18,13 @@ from src.scalar_rung.ew_mass_matrix import (
     cos_theta_w_consistency,
 )
 from src.scalar_rung.bhl_embedding import (
-    bhl_minimal_prediction,
-    bhl_gap_against_pdg,
-    bilocal_correction_required,
-    bilocal_correction_scan,
-    bhl_pagels_stokar_vev_check,
+    bilocal_coupling,
+    bilocal_excess,
+    bilocal_scale,
+    bilocal_yukawa,
+    compositeness_masses,
+    higgs_mass_from_vanishing_quartic,
+    quark_loop_masses,
 )
 
 __all__ = [
@@ -30,9 +33,11 @@ __all__ = [
     "required_excess_coupling",
     "anderson_higgs_w_z_masses",
     "cos_theta_w_consistency",
-    "bhl_minimal_prediction",
-    "bhl_gap_against_pdg",
-    "bilocal_correction_required",
-    "bilocal_correction_scan",
-    "bhl_pagels_stokar_vev_check",
+    "bilocal_coupling",
+    "bilocal_excess",
+    "bilocal_scale",
+    "bilocal_yukawa",
+    "compositeness_masses",
+    "higgs_mass_from_vanishing_quartic",
+    "quark_loop_masses",
 ]

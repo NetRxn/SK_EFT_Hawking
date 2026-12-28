@@ -2462,15 +2462,15 @@
       ]
     },
     {
-      "name": "fig_bhl_bilocal_correction",
-      "function": "fig_bhl_bilocal_correction",
-      "caption": "Phase 5z Wave 1b \u2014 BHL gap problem and Hill 2025 bilocal correction. Left panel: bilocal-corrected m_H = (\u03c6(0)/\u03c6(\u221e)) \u221a2 m_t versus dilution at the BHL benchmark m_t = 220 GeV. BHL minimal (dilution = 1) overshoots PDG (125.20 GeV) by ~2.5\u00d7; Hill 2025 dilution \u2248 0.402 recovers PDG within 1 GeV. Right panel: required dilution to match PDG m_H as function of m_t. BHL benchmark m_t = 220 GeV (dashed cross) vs. PDG m_t = 172.57 GeV (dotted amber) frame the natural BHL dilution range. Lean: bhl_minimal_overshoots_pdg, bilocal_correction_can_match_pdg.",
-      "png_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_bhl_bilocal_correction.png",
-      "html_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_bhl_bilocal_correction.html",
-      "expected_traces": 4,
+      "name": "fig_top_condensation_masses",
+      "function": "fig_top_condensation_masses",
+      "caption": "Top-quark condensation. Left: top and Higgs masses of the minimal model with one-loop running (lines) and the published values of Table I in Cvetic (1999) (points), against the cutoff. Dashed: measured masses. Right: relative excess of the coupling over its critical value at the observed Higgs mass, against the momentum cutoff of the pointlike model and against the mass of the binding boson in Hill's extended bound state. Both curves take the Higgs mass as an input. The minimal model of the left panel does not reach it. The point marks the mass at which the bound state has a Yukawa coupling of 1.",
+      "png_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_top_condensation_masses.png",
+      "html_path": "/Users/johnroehm/Programming/PythonEnvironments/Physics/Fluid-Based-Physics-Research/SK_EFT_Hawking/figures/fig_top_condensation_masses.html",
+      "expected_traces": 7,
       "expected_axes": {
-        "xaxis": "dilution",
-        "yaxis": "m_H"
+        "xaxis": "Cutoff",
+        "yaxis": "Mass"
       },
       "physics_checks": [],
       "color_keys": [

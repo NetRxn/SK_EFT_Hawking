@@ -150,7 +150,7 @@ Nothing else belongs here.
 | `src/rt_ch_bounds/ch_bound_check.py` | Casini-Huerta log bound on entanglement entropy. |
 | `src/rt_ch_bounds/rt_comparison.py` | Classical RT vs W3 Kaul-Majumdar microscopic entropy. |
 | `src/scalar_rung/__init__.py` | Phase 5z Waves 1 + 1b: Scalar-rung interpretation of the Higgs bilinear. |
-| `src/scalar_rung/bhl_embedding.py` | Phase 5z Wave 1b: BHL gauge-embedding numerics. |
+| `src/scalar_rung/bhl_embedding.py` | Higgs and top masses from top-quark condensation, and Hill's extended bound state. |
 | `src/scalar_rung/ew_mass_matrix.py` | Anderson-Higgs W/Z mass matrix from the scalar-rung condensate VEV. |
 | `src/scalar_rung/higgs_prediction.py` | Higgs mass from the mean-field gap equation of a four-fermion coupling. |
 | `src/second_order/__init__.py` | Second-order SK-EFT analysis (Phase 2). |

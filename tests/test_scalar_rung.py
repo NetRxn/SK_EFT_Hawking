@@ -87,8 +87,14 @@ class TestAndersonHiggs:
 
     def test_w_mass_at_pdg(self):
         m_w, _ = anderson_higgs_w_z_masses()
-        # M_W from g, v matches PDG 2024 within 0.2% (running coupling slop)
-        assert m_w == pytest.approx(EW_PARAMS["M_W_GEV"], rel=0.005)
+        # Tree level against measurement: 80.23 and 80.37 GeV
+        assert m_w == pytest.approx(EW_PARAMS["M_W_GEV"], rel=0.002)
+
+    def test_gauge_couplings_follow_from_their_inputs(self):
+        # α⁻¹(M_Z) = 127.930 and sin²θ_W, both MS-bar (PDG 2024)
+        e_sq, s_sq = 4 * np.pi / 127.930, EW_PARAMS["SIN2_THETA_W"]
+        assert EW_PARAMS["G_SU2"] == pytest.approx((e_sq / s_sq) ** 0.5, abs=5e-5)
+        assert EW_PARAMS["G_U1Y"] == pytest.approx((e_sq / (1 - s_sq)) ** 0.5, abs=5e-5)
 
     def test_z_mass_at_pdg(self):
         _, m_z = anderson_higgs_w_z_masses()
@@ -96,8 +102,7 @@ class TestAndersonHiggs:
 
     def test_cos_theta_w_consistency(self):
         out = cos_theta_w_consistency()
-        # Within 1% of √(1 − sin²θ_W) — running schemes differ at this level
-        assert out["abs_error"] < 0.01
+        assert out["abs_error"] < 1e-4
 
     def test_z_ge_w_always(self):
         # M_Z ≥ M_W for any g, g' ≥ 0 (Lean: zMass_ge_wMass)
