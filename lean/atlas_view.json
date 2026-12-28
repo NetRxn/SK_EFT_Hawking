@@ -53308,6 +53308,51 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.InputReferred.density_eq",
+      "module": "SKEFTHawking.Electrothermal.LoadResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.InputReferred.energy_resolution_floor",
+      "module": "SKEFTHawking.Electrothermal.LoadResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.InputReferred.load",
+      "module": "SKEFTHawking.Electrothermal.LoadResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.InputReferred.readout_error_floor",
+      "module": "SKEFTHawking.Electrothermal.LoadResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.InputReferred.sensor",
+      "module": "SKEFTHawking.Electrothermal.LoadResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance.heat",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
@@ -53512,7 +53557,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.etf_diverges_of_loopGain_lt_neg_one",
@@ -53576,6 +53621,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.exists_inputReferred",
+      "module": "SKEFTHawking.Electrothermal.LoadResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.exists_solvesCoupledNoiseBalance",
@@ -53776,13 +53830,22 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_ne_zero",
+      "module": "SKEFTHawking.Electrothermal.LoadResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_eq",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_eq_alphaTCR",
@@ -53818,7 +53881,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.linearizedSlope_eq_neg_effectiveConductance",
@@ -53953,7 +54016,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.loopGain_R_hypothesis_load_bearing",
@@ -54223,7 +54286,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.resolution_closed_form",
@@ -308782,7 +308845,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33409,
+    "theorem_nodes": 33416,
     "unknown_nodes": 46,
     "implies_edges": 72,
     "apex_nodes": 1,
@@ -308793,7 +308856,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 625,
-      "TRUE:PROVED": 32784,
+      "TRUE:PROVED": 32791,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 15,
       "UNKNOWN:STATED": 19,
