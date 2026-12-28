@@ -21,12 +21,13 @@ that leaves to the right is the integral of the noise against a solution of the 
 
 **What is an input.** Two things are not proved here.
 
-1. The temperature is `T_eff/T_H = (1/π) ∫₀^∞ Ω coth (πΩ/t) |f̂ Ω|² dΩ / (∫ weight dx)²`, with
-   `f τ = |v|^(1/2) weight (x τ)` along a flow line `dx/dτ = v` and its Fourier transform `f̂`.
+1. The temperature is `T_eff/T_H = 2γ ∫₀^∞ Ω coth (πΩ/t) |f̂ Ω|² dΩ / (∫ weight dx)²`, with
+   `f τ = |v|^(1/2) weight (x τ)` along a flow line `dx/dτ = v` and its Fourier transform
+   `f̂ Ω = ∫ f τ exp (-iΩτ) dτ`.
 2. `shiftCoefficient` is the coefficient of `γ` in the expansion of this integral.
 
-With a uniform clock (`v = -1` along the flow line) and `w = x`, `|f̂|²` is proportional to `exp (-γ Ω²)`, which is
-`gaussian_noise_integral`. The term `1/12` of `shiftCoefficient` comes from the change of `v` along the flow line.
+With a uniform clock (`v = -1` along the flow line) and `w = x`, `|f̂|² = (∫ weight dx)² exp (-γ Ω²)`. For `t → 0` the
+integral is then the one of `gaussian_noise_integral`, and the temperature is `T_H`. The term `1/12` of `shiftCoefficient` comes from the change of `v` along the flow line.
 -/
 
 namespace SKEFTHawking.DampedHorizonTemperature
