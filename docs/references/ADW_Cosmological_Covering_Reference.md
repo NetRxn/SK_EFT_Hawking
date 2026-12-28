@@ -19,6 +19,8 @@ uv run python -m pytest tests/test_adw_embedded_components.py -q
 uv run python scripts/research/adw_dyadic_nonvanishing.py --residue 4 2   # §7 item 13; also 8 1 and 16 1 (about 3 min)
 uv run python scripts/research/adw_dyadic_nonvanishing.py --periods 1     # §7 item 14
 uv run python -m pytest tests/test_adw_dyadic_nonvanishing.py -q
+uv run python scripts/research/adw_prime_congruence.py    # §7 item 15
+uv run python -m pytest tests/test_adw_prime_congruence.py -q
 ```
 
 **Status.** Exact finite-lattice mathematics with an executable exact-arithmetic replay.
@@ -254,9 +256,10 @@ sheared tori `Z⁴/Λ`: the staggered components of negative weight found there 
 4-cube is not sufficient either: two-sheeted coverings of the cube with the lifted
 labelling can have `N_G < 0`, but none of those is a component of a rectangular lattice
 (item 11). The question is open for the components of rectangular lattices with even
-extents, which are those of the declared construction (§8). Items 13 and 14 do not decide
+extents, which are those of the declared construction (§8). Items 13 to 15 do not decide
 any of these signs. They show by divisibility that `c_V ≠ 0` when `L` is a power of two, at
-least 4, and are replayed by the dyadic script.
+least 4 (items 13 and 14, replayed by the dyadic script), and when `L = 2p^r` for all but
+five odd primes `p` (item 15, replayed by the prime-congruence script).
 
 1. **The sign of a colouring is constant on Kempe classes (proved).** A Kempe switch
    exchanges two colours along an alternating cycle, which transposes the colours at every
@@ -562,6 +565,56 @@ least 4, and are replayed by the dyadic script.
     every correlator of two metrics vanishes there
     ([derivation and review](https://github.com/NetRxn/SK_EFT_Hawking/issues/364#issuecomment-8117207396)).
 
+15. **A congruence modulo odd primes, and `c_V ≠ 0` for most `L = 2p^r` (proved).** Let
+    `Λ ⊂ Λ₀` be sublattices of finite index in the even sublattice of `Z⁴`, let the index
+    `[Λ₀ : Λ]` be a power of an odd prime `p`, and let the eight neighbours of a site be
+    distinct modulo `Λ`. On `Z⁴/Λ₀` they may coincide; such neighbours are then joined by
+    parallel links. Let `c(Λ₀)` be the sum of the weights of §4, with one link moment per
+    occupied link, over the configurations of `Z⁴/Λ₀` that satisfy the rules of §3 link by
+    link. Then
+
+        c_V(Z⁴/Λ) ≡ c(Λ₀)   modulo p,
+
+    as an identity between rational numbers whose denominators are powers of 2.
+
+    *Proof.* `c_V` is a sum of products of local weights. A linear site on a given parity
+    class carries `−3/16` or `3/16` times the sign of its four edge colours, a doubled site
+    carries `3/1024`, and `3^(c(H) + c(G∖H))` counts the colourings of the cycles by three
+    colours. Let `𝒯 = Λ₀/Λ` act by translation on configurations with these colours. It
+    preserves the parity classes, the occupancy rules and the weights, and its order is a
+    power of `p`, so orbits with more than one element contribute multiples of `p`. The
+    invariant configurations are the lifts of the configurations on `Z⁴/Λ₀`. A lift has the
+    weight of the quotient configuration raised to the power `|𝒯|`, which is congruent to
+    that weight modulo `p` by Fermat's theorem.
+
+    *Two known quotients.* For `Λ₀ = 2Z⁴` and for the two-site lattice every site has one
+    neighbour per axis, reached by two parallel links. A linear site then has only linear
+    neighbours, and an empty site needs all its four neighbours doubled. So the
+    configurations are the all-linear ones and the two in which one parity class is
+    doubled, each with one of the two links chosen on every edge:
+
+        c(2Z⁴) = 2³² [ (3/16)¹⁶ · 38,016 + 2 (3/1024)⁸ · 317,466 ] = c₁₆,
+        c(two sites) = 2⁴ [ −(3/16)² · 24 + 2 (3/1024) · 54 ] = −135/16.
+
+    These are the values of §6.
+
+    *Consequence.* The numerator of `c₁₆` is
+    `26811829601909037 = 3¹¹ · 7 · 373 · 2089 · 27749`. So `c_V ≠ 0` on `(Z/2p^r)⁴`,
+    `r ≥ 1`, for every odd prime `p` other than 3, 7, 373, 2089 and 27749, for example at
+    `L = 10, 22, 26, 34, 38, 46, 50`. The same holds for rectangular extents `2p^(r_i)`
+    with all `r_i ≥ 1`. For the five exceptional primes the residue is zero and nothing
+    follows. In the same way `c_V ≠ 0` on every torus `Z⁴/Λ` with `2p^r` sites, `Λ` in the
+    even sublattice, distinct neighbours and `p ≥ 7`. If `c_V ≠ 0` at some even `L₀ ≥ 4`,
+    then `c_V ≠ 0` at `p^r L₀` for all but finitely many `p`; by items 13 and 14 this
+    applies to `L₀ = 2^k`, where the exceptional primes are not known.
+
+    *Check (computed).* Without the factor `(3/16)^V` the all-linear class of the two-site
+    lattice gives `−384`, that is 1 modulo 11 and 6 modulo 13. The all-linear totals of
+    item 10 on the torus with 22 sites and on the three tori with 26 sites have these
+    residues.
+
+    The congruence gives no sign, and the scope paragraph of item 14 applies here too.
+
 ## 8. Open
 
 - **Sign of a component of a rectangular lattice.** Components of negative weight exist
@@ -577,11 +630,12 @@ least 4, and are replayed by the dyadic script.
   follow from signs alone and needs a bound on the mixed configurations. In either case
   `c_V > 0` for even `L ≥ 4` is **not** established; what is proved is that the
   all-linear total and the doubled total are each strictly positive, and that `c_V ≠ 0`
-  when `L` is a power of two (§7 items 13 and 14).
-- **`c_V ≠ 0` for the other even `L`.** For `L = 2^k m` with `m > 1` odd, a group of order a
-  power of two is no longer transitive on the sites, so the
-  list of item 13 does not apply, and no other has been made. `L = 6` is the first open
-  case.
+  when `L` is a power of two (§7 items 13 and 14) and for most `L = 2p^r` (§7 item 15).
+- **`c_V ≠ 0` for the other even `L`.** §7 item 15 leaves open `L = 2p^r` for
+  `p = 3, 7, 373, 2089, 27749`, and it is not effective when `L` has another form, such as
+  12 or 30. The first open cases are `L = 6`, `12` and `14`. For `L = 2^k m` with `m > 1`
+  odd, a group of order a power of two is not transitive on the sites, so the list of §7
+  item 13 does not apply either.
 - **Wide components.** The matching basis reaches cuts with about ten legs of each parity.
   The 128-site staggered component and a generic covering of all 256 sites (such as the
   pseudo-random fixture in the issue) need more: a transfer method that uses the

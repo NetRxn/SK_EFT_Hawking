@@ -307,6 +307,7 @@ Nothing else belongs here.
 | `scripts/research/adw_dyadic_nonvanishing.py` | The cosmological reference coefficient c_V is not zero on (Z/L)^4 for L = 4, 8, 16, ... |
 | `scripts/research/adw_embedded_components.py` | Which coverings of the 4-cube occur as lattice components, and what their signed counts are. |
 | `scripts/research/adw_matching_contraction.py` | Exact signed colouring count of an axis-labelled bipartite regular graph, in the matching basis. |
+| `scripts/research/adw_prime_congruence.py` | The reference coefficient c_V of a torus, compared modulo p with that of a small quotient. |
 | `scripts/research/cylinder_optics.py` | Independent symbolic metric, geodesic, optical and timelike junction checks for #258. Coordinates: (t,r,phi,z). Unit normal points to increasing proper radius r. Ricci convention R_{mn}=d_a G^a_mn-d_n G^a_ma+G^a_ab G^b_mn-G^a_nb G^b_ma. Einstein sign G=+8πG T. Units c=1. |
 | `scripts/research/finite_lead_scattering.py` | Exact finite-device checks for SK_EFT_Hawking #218. Run with Python and SymPy. |
 | `scripts/research/publication_bundle_controls.py` | Exact regression controls for the D6, D1, D7 and D4 finite-model proofs. |
