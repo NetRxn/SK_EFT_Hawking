@@ -250,6 +250,22 @@ _WHITELIST = (
     "www.physics.utoronto.ca",
     # University of Florida copy of Irwin's bolometer noise paper (added 2026-12-28)
     "www.phys.ufl.edu",
+    # US Department of Energy report archive: abstracts and reports (added 2026-12-28)
+    "www.osti.gov",
+    # Fermilab preprint archive: Harvey and Turner on baryon number (added 2026-12-28)
+    "lss.fnal.gov",
+    # US defense technical reports: noise bandwidth of a resettable integrator (added 2026-12-28)
+    "apps.dtic.mil",
+    # KEK mirror of the Particle Data Group reviews (added 2026-12-28)
+    "ccwww.kek.jp",
+    # PubMed abstracts (added 2026-12-28)
+    "pubmed.ncbi.nlm.nih.gov",
+    # PubMed Central open-access papers (added 2026-12-28)
+    "pmc.ncbi.nlm.nih.gov",
+    # Europe PMC open-access papers (added 2026-12-28)
+    "europepmc.org",
+    # DOI metadata for checking citations (added 2026-12-28)
+    "api.crossref.org",
 )
 
 # Path-scoped destinations: (host, path_prefix). A URL passes iff its host matches the
