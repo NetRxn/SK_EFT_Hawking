@@ -367,8 +367,3 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
 
 - The formal layer now proves the change of variables (`density_per_mass`) and the difference 167/45
   (`sen_4d_gap`). The sentence that it only records two unequal numbers is replaced (#663).
-
-## 2026-12-28: Methods and tools disclosure
-
-- The standard block of `docs/DISCLOSURE_TEXT.md` is added before the bibliography. It was missing. The register
-  gives D3 variant A, because D3 uses theorems proved by Aristotle.
