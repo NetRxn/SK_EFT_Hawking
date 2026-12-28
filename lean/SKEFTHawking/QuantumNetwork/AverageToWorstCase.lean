@@ -16,11 +16,16 @@ that is `(n+1)(1 − F_avg)/n ≤ diamondDist Φ id ≤ √((n+1)(1 − F_avg))`
 The upper bound usually quoted is `√(n(n+1)(1 − F_avg))` (Wallman and Flammia, arXiv:1404.6025,
 Proposition 9), and Sanders, Wallman and Sanders (arXiv:1501.04932) conjecture that no smaller
 function of `n` and `F_avg` bounds every channel. The bound here is smaller by the factor `√n`, for
-every `n ≥ 2`, so that conjecture does not hold.
+every `n ≥ 2`, so that conjecture does not hold. The same paper argues that at fixed fidelity the
+least bound grows like `n`. Its example mixes two channels with a weight proportional to
+`n (1 − F_avg)`, which exceeds one when `n` is large, and the bound here grows only like `√n`. The
+first version of that paper doubted that the usual bound is the smallest.
 
-The step behind it is known: the infidelity of the worst input is at most `n` times the entanglement
-infidelity (stated as elementary in arXiv:2007.09154, eq. (A60)). For unitary channels Haah, Kothari,
-O'Donnell and Tang (arXiv:2302.14066, Proposition 1.9) have the sharp form `√(n (1 − F_e) / 2)`.
+The step behind the bound here is known: the infidelity of the worst input is at most `n` times the
+entanglement infidelity (stated as elementary in arXiv:2007.09154, eq. (A60); without an ancilla it
+is in Wallman, arXiv:1511.00727, which still calls the larger diamond-distance bound the best known).
+For unitary channels Haah, Kothari, O'Donnell and Tang (arXiv:2302.14066, Proposition 1.9) have the
+sharp form `√(n (1 − F_e) / 2)`.
 The usual derivation pays the factor `n` between the Choi state and the worst input on the trace
 distance; here it is paid on the infidelity, inside the root.
 
