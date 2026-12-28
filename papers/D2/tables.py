@@ -46,17 +46,19 @@ def _charge_rows() -> list[dict[str, str]]:
     return rows
 
 _BRANCHES_ROWS = (
-    (r"$\mathbb{Z}_{16}$, with $\nu_R$", r"$16 N_f \equiv 0 \;(16)$", 'every $N_f$'),
-    (r"$\mathbb{Z}_{16}$, no $\nu_R$", r"$15 N_f \equiv 0 \;(16)$", r"$N_f \in 16\mathbb{Z}$"),
-    (r"framing, with $\nu_R$", r"$24 \mid 8 N_f$", r"$N_f \in 3\mathbb{Z}$"),
-    (r"framing, no $\nu_R$", r"$48 \mid 15 N_f$", r"$N_f \in 16\mathbb{Z}$"),
+    (r"with $\nu_R$: $\mathbb{Z}_{16}$", r"$16 \mid 16 N_f$", "every $N_f$"),
+    (r"with $\nu_R$: framing", r"$24 \mid 16 N_f$", r"$N_f \in 3\mathbb{Z}$"),
+    (r"with $\nu_R$: framing, bosonizable", r"$48 \mid 16 N_f$", r"$N_f \in 3\mathbb{Z}$"),
+    (r"no $\nu_R$: $\mathbb{Z}_{16}$", r"$16 \mid 15 N_f$", r"$N_f \in 16\mathbb{Z}$"),
+    (r"no $\nu_R$: framing", r"$24 \mid 15 N_f$", r"$N_f \in 8\mathbb{Z}$"),
+    (r"no $\nu_R$: framing, bosonizable", r"$48 \mid 15 N_f$", r"$N_f \in 16\mathbb{Z}$"),
 )
 
 TABLES = {
     "branches": {
         "description": "Anomaly constraints by branch",
         "columns": [
-            Col("branch", 'branch', align="l"),
+            Col("branch", 'constraint', align="l"),
             Col("condition", 'condition', align="l"),
             Col("solutions", 'solutions', align="l"),
         ],

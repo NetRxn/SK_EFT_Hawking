@@ -2938,7 +2938,7 @@ def fracton_total_charges(max_order, spatial_dim):
     By the Hockey Stick identity: Σ_{n=0}^{N} C(n+d-1,n) = C(N+d,d)
 
     Lean: hockey_stick_charge_count (FractonFormulas.lean)
-    Aristotle: 4528aa2b
+    Aristotle: manual
     Source: Glorioso et al., JHEP 05, 022 (2023)
 
     Args:
@@ -4607,7 +4607,7 @@ def rokhlin_sixteen_convergence():
 
     All trace to Bott periodicity: 16 = 8 × 2 (period × Pfaffian).
 
-    Lean: sixteen_convergence_full, bott_period (RokhlinBridge.lean)
+    Lean: sixteen_enumeration_given_two_dvd (SpinRokhlinInterface.lean), bott_period (RokhlinBridge.lean)
     Aristotle: manual
     Source: Rokhlin, Dokl. Akad. Nauk SSSR 84, 221 (1952); Kitaev, AIP 1134, 22 (2009)
 
