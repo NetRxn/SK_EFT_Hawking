@@ -163,8 +163,9 @@ structure DissipativeCoeffs where
     The EFT is valid for k ≪ 1/ξ, i.e., ω ≪ c_s/ξ.
 
     The dimensionless parameter controlling corrections is
-    κξ/c_s ∼ T_H/T_max, which is 0.02–0.04 in current BEC experiments
-    (comfortably within the EFT regime). -/
+    κξ/c_s ∼ T_H/T_max. The model profiles in `src/core/transonic_background.py`,
+    thirty healing lengths wide, give 0.012–0.015. A steeper horizon gives a larger
+    value. -/
 structure UVCutoff where
   /-- Healing length ξ in natural units -/
   healingLength : ℝ

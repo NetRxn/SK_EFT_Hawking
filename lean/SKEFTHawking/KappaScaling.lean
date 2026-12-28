@@ -44,6 +44,7 @@ framework because:
 ## References
 
 - Biondi, arXiv:2504.08833 (2025), §5.3
+- Giorgini, Phys. Rev. A 57, 2949 (1998), arXiv:cond-mat/9709259
 - Phase 5, Wave 1A of SK-EFT research program
 -/
 
@@ -482,8 +483,9 @@ At fixed transport coefficients and fixed κ the dissipative correction
 `(γ₁+γ₂)κ/c²` grows when `c` falls. The adiabaticity `D = κξ/c` grows by the same
 factor, because the healing length `ξ = ν/c` with `ν = ℏ/m` grows too. The two
 quantities are proportional, `δ_diss = ((γ₁+γ₂)/ν)·D`, with a factor that contains
-neither the speed of sound nor κ. The expansion needs `D ≪ 1`, so `(γ₁+γ₂)/ν` limits
-the dissipative correction for every speed of sound.
+neither the speed of sound nor κ. The expansion needs `D ≪ 1`, so at given `γ₁+γ₂`
+the dissipative correction is limited for every speed of sound. If the damping depends
+on `c`, the limit depends on `c` through it; the last section treats that case.
 
 The hypothesis `mat.xi * mat.cs = ν` states `ξ = ℏ/(m c)` for the mode in question. It
 is an input: a coherent coupling between the spin states changes the dispersion of the
@@ -512,8 +514,8 @@ theorem dissipative_eq_mul_adiabaticity (mat : MaterialParams) (kappa nu : ℝ)
   unfold dissipativeCorrection
   field_simp
 
-/-- **Limit on the dissipative correction for every speed of sound.** If `D ≤ D_max`,
-    then `δ_diss ≤ ((γ₁+γ₂)/ν)·D_max`. -/
+/-- **Limit on the dissipative correction at given transport coefficients, for every
+    speed of sound.** If `D ≤ D_max`, then `δ_diss ≤ ((γ₁+γ₂)/ν)·D_max`. -/
 theorem dissipative_le_of_adiabaticity_le (mat : MaterialParams) (kappa nu Dmax : ℝ)
     (hnu : mat.xi * mat.cs = nu)
     (hD : HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) ≤ Dmax) :
@@ -552,27 +554,27 @@ theorem adiabaticity_enhancement (mat mat' : MaterialParams) (kappa : ℝ)
   unfold HawkingUniversality.spinSonicEnhancement
   field_simp
 
-/-- **Range of the enhancement.** The slower mode stays at `D' ≤ 1` exactly when the
-    enhancement factor is at most `1/D`. -/
-theorem adiabaticity_le_one_iff_enhancement_le (mat mat' : MaterialParams) (kappa : ℝ)
+/-- **Range of the enhancement.** The slower mode stays at `D' ≤ D_max` exactly when
+    the enhancement factor is at most `D_max/D`. -/
+theorem adiabaticity_le_iff_enhancement_le (mat mat' : MaterialParams) (kappa Dmax : ℝ)
     (hkappa : 0 < kappa) (hnu : mat'.xi * mat'.cs = mat.xi * mat.cs) :
-    HawkingUniversality.adiabaticityParam kappa mat'.cs (1 / mat'.xi) ≤ 1 ↔
+    HawkingUniversality.adiabaticityParam kappa mat'.cs (1 / mat'.xi) ≤ Dmax ↔
       HawkingUniversality.spinSonicEnhancement mat.cs mat'.cs
-        ≤ 1 / HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
+        ≤ Dmax / HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
   have hD : 0 < HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
     rw [adiabaticity_eq]
     exact div_pos (mul_pos mat.xi_pos hkappa) mat.cs_pos
   rw [adiabaticity_enhancement mat mat' kappa hnu, le_div_iff₀ hD]
 
-/-- **An enhancement by 100 leaves the expansion** when the faster mode has
+/-- **An enhancement by 100 or more gives `D' > 1`** when the faster mode has
     `D > 1/100`. -/
 theorem adiabaticity_gt_one_of_hundredfold (mat mat' : MaterialParams) (kappa : ℝ)
     (hnu : mat'.xi * mat'.cs = mat.xi * mat.cs)
-    (henh : HawkingUniversality.spinSonicEnhancement mat.cs mat'.cs = 100)
+    (henh : 100 ≤ HawkingUniversality.spinSonicEnhancement mat.cs mat'.cs)
     (hD : 1 / 100 < HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi)) :
     1 < HawkingUniversality.adiabaticityParam kappa mat'.cs (1 / mat'.xi) := by
-  rw [adiabaticity_enhancement mat mat' kappa hnu, henh]
-  linarith
+  rw [adiabaticity_enhancement mat mat' kappa hnu]
+  nlinarith
 
 /-- **Dispersion gains on dissipation.** In the adopted quadratic model,
     `(γ₁+γ₂)·|δ_disp| = (π/6)·ν·D·δ_diss`, so the ratio of the dispersive to the
@@ -586,6 +588,92 @@ theorem dispersive_eq_adiabaticity_mul_dissipative (mat : MaterialParams)
   have hcs := mat.cs_pos.ne'
   rw [abs_of_nonpos (dispersive_nonpos mat kappa), adiabaticity_eq, ← hnu]
   unfold dispersiveCorrection dissipativeCorrection
+  field_simp
+
+/-!
+## Known damping mechanisms of phonons
+
+A damping rate `Γ = A·k^p` gives `Γ/κ` at the wave number `k = κ/c` of the Hawking
+phonon. The exponent decides what slower sound does. The transport terms of the
+first-order action have `p = 2`. In a uniform dilute gas in three dimensions the decay
+of one phonon into two at zero temperature (Beliaev) has `p = 5`, and Landau damping by
+the thermal excitations at `k_B T ≫ m c²` has `p = 1`
+(Giorgini, PRA 57, 2949 (1998), Eqs. (57) and (51)). A collisional gas has `p = 2`.
+
+In a trap so narrow that the motion is one-dimensional the decay of one phonon into two
+is forbidden, and the zero-temperature rate goes with `k⁷`
+(Ristivojevic and Matveev, PRB 89, 180507 (2014)). The definitions below are for the
+uniform gas.
+-/
+
+/-- `Γ/κ` for the damping rate `Γ = A·k^p` at the wave number `k = κ/c`. -/
+noncomputable def powerLawCorrection (A kappa cs : ℝ) (p : ℕ) : ℝ :=
+  A * (kappa / cs) ^ p / kappa
+
+/-- The first-order transport terms are the case `p = 2`. -/
+theorem dissipativeCorrection_eq_powerLaw (mat : MaterialParams) (kappa : ℝ)
+    (hkappa : kappa ≠ 0) :
+    dissipativeCorrection mat kappa
+      = powerLawCorrection (mat.gamma_1 + mat.gamma_2) kappa mat.cs 2 := by
+  have hcs := mat.cs_pos.ne'
+  unfold dissipativeCorrection powerLawCorrection
+  field_simp
+
+/-- **Slower sound enhances a damping `Γ ∝ k^p` by `(c/c')^p`** at equal κ and equal
+    amplitude `A`. -/
+theorem powerLaw_enhancement (A kappa cs cs' : ℝ) (p : ℕ) (hcs : cs ≠ 0) :
+    powerLawCorrection A kappa cs' p
+      = (cs / cs') ^ p * powerLawCorrection A kappa cs p := by
+  unfold powerLawCorrection
+  have h : kappa / cs' = cs / cs' * (kappa / cs) := by field_simp
+  rw [h, mul_pow]
+  ring
+
+/-- Beliaev damping rate at zero temperature, `Γ = 3ℏk⁵/(640π m n)`, written with
+    `ν = ℏ/m` and the density `n` of the gas in three dimensions. -/
+noncomputable def beliaevRate (nu n k : ℝ) : ℝ := 3 * nu * k ^ 5 / (640 * π * n)
+
+/-- **Beliaev damping in terms of the adiabaticity.** With `ξ·c = ν`,
+    `Γ/κ = 3/(640π) · D⁴/(n ξ³)`. -/
+theorem beliaev_ratio_eq (mat : MaterialParams) (kappa nu n : ℝ) (hkappa : kappa ≠ 0)
+    (hnu : mat.xi * mat.cs = nu) :
+    beliaevRate nu n (kappa / mat.cs) / kappa
+      = 3 / (640 * π)
+          * HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) ^ 4
+          / (n * mat.xi ^ 3) := by
+  have hxi := mat.xi_pos.ne'
+  have hcs := mat.cs_pos.ne'
+  rw [adiabaticity_eq, ← hnu]
+  unfold beliaevRate
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  · field_simp
+
+/-- **Bound on zero-temperature damping.** For `D ≤ 1`
+    and a gas with `n ξ³ ≥ 1`, `Γ/κ ≤ 3/(640π) ≈ 0.0015`, for every speed of sound. -/
+theorem beliaev_ratio_le (mat : MaterialParams) (kappa nu n : ℝ) (hkappa : 0 < kappa)
+    (hnu : mat.xi * mat.cs = nu)
+    (hD : HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) ≤ 1)
+    (hdilute : 1 ≤ n * mat.xi ^ 3) :
+    beliaevRate nu n (kappa / mat.cs) / kappa ≤ 3 / (640 * π) := by
+  have hD0 : 0 ≤ HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) := by
+    rw [adiabaticity_eq]
+    exact (div_pos (mul_pos mat.xi_pos hkappa) mat.cs_pos).le
+  have hc : 0 ≤ 3 / (640 * π) := by positivity
+  rw [beliaev_ratio_eq mat kappa nu n hkappa.ne' hnu, div_le_iff₀ (by linarith)]
+  exact mul_le_mul_of_nonneg_left ((pow_le_one₀ hD0 hD).trans hdilute) hc
+
+/-- Landau damping rate at `k_B T ≫ m c²`, `Γ = (3π/8)(θ a/(ℏc))·c k`, with the
+    temperature `θ = k_B T` and the scattering length `a`. -/
+noncomputable def landauRate (theta a hbar cs k : ℝ) : ℝ :=
+  3 * π / 8 * (theta * a / (hbar * cs)) * (cs * k)
+
+/-- **Landau damping at the horizon.** `Γ/κ = (3π/8)·θa/(ℏc)`. It does not depend
+    on κ, and it is larger for slower sound by `c/c'`. -/
+theorem landau_ratio_eq (theta a hbar cs kappa : ℝ) (hcs : cs ≠ 0) (hkappa : kappa ≠ 0) :
+    landauRate theta a hbar cs (kappa / cs) / kappa
+      = 3 * π / 8 * (theta * a / (hbar * cs)) := by
+  unfold landauRate
   field_simp
 
 end SKEFTHawking.KappaScaling

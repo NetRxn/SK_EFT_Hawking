@@ -147,16 +147,12 @@ theorem bogoliubov_superluminal (cs cutoff : ℝ) (hcs : 0 < cs) (hcut : 0 < cut
 
 The key assumption for Hawking universality: the wavelength of the
 Hawking quanta changes slowly compared to the scale over which the
-background varies. Quantified by the adiabaticity parameter:
+background varies. Quantified here by the expansion parameter
 
-  D = κ L / Λ
+  D = κ/(c_s · Λ),
 
-where L is the length scale of the background variation and Λ is the
-EFT cutoff. When D ≫ 1, the WKB approximation is valid and the
-Hawking result is robust.
-
-Equivalently: T_H/T_max = κ/(c_s · Λ) ≪ 1, which is 0.02–0.04
-in current BEC experiments.
+equal to κξ/c_s for Λ = 1/ξ. The Hawking result is controlled when D ≪ 1.
+This is not the D = κL/Λ of Finazzi and Parentani; see the file header.
 -/
 
 /-- The adiabaticity parameter D = κ / (c_s · Λ) = T_H / T_max.
@@ -472,11 +468,14 @@ theorem kappa_crossing_is_crossing (p : KappaCrossingParams) :
 
 In a two-component BEC, spin waves propagate at c_spin ≪ c_density. At fixed κ and
 fixed transport coefficients, δ_diss = (γ₁+γ₂)κ/c² is larger by (c_density/c_spin)²
-for the spin mode. The adiabaticity D = κξ/c grows by the same factor, so the
-enhancement ends where D reaches 1: `KappaScaling.adiabaticity_le_one_iff_enhancement_le`.
-The largest dissipative correction inside the expansion does not depend on the speed
-of sound: `KappaScaling.dissipative_le_of_adiabaticity_le`. The transport coefficients
-of the spin mode are not known to equal those of density sound.
+for the spin mode. The adiabaticity D = κξ/c grows by the same factor. It stays below
+a chosen D_max for an enhancement up to D_max/D
+(`KappaScaling.adiabaticity_le_iff_enhancement_le`), and the expansion needs D ≪ 1.
+At given transport coefficients the largest dissipative correction with D ≤ D_max does
+not depend on the speed of sound (`KappaScaling.dissipative_le_of_adiabaticity_le`).
+The transport coefficients of the spin mode are not known to equal those of density
+sound. A damping rate ∝ k^p is enhanced by (c_density/c_spin)^p
+(`KappaScaling.powerLaw_enhancement`).
 -/
 
 /-- The square of the ratio of the two speeds of sound: the factor between the
