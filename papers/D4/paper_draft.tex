@@ -49,13 +49,13 @@ word whose image agrees with $U$ entrywise to within $\varepsilon$. The
 representation is built from an explicit unitary pair satisfying the
 braid relation, identified with the Fibonacci $F$- and $R$-symbols on
 the literature's authority rather than derived from the fusion category
-here; we are precise about that boundary. We then strengthen density to
-efficiency, proving that the compilation of a target $U$ returns,
-\emph{at one and the same algorithmic level}, both an approximation of
-error at most $\varepsilon$ and a braid word of length at most
-$C\,(\log 1/\varepsilon)^{c}$ with $c = \log 5 / \log(3/2)$: a
-bundling that the existence-only statements of the Solovay--Kitaev
-theorem do not provide. Around this result we develop the
+here; we are precise about that boundary. We then bound the length of the
+braid, with every constant evaluated: each $U \in \mathrm{SU}(2)$ is within
+$1/1000$, in the spectral norm, of the image of a braid word of at most $133$
+letters, and for every $0 < \varepsilon \le 1/1000$ there is a braid word within
+$\varepsilon$ of $U$ of at most
+$\tfrac{15}{4}\,(\ln \tfrac{1}{25\varepsilon})^{c}$ letters, with
+$c = \log 5 / \log(3/2)$. Around this result we develop the
 modular-tensor-category apparatus it sits in. We give the Chevalley
 commutator and Hopf structure of $U_q(\mathfrak{sl}_2)$ and
 $U_q(\mathfrak{sl}_3)$, with a rank-generic construction covering both;
@@ -114,14 +114,11 @@ Density is an existence statement, and on its own it is not yet a
 computational one: it does not say how long the braid is. The
 Solovay--Kitaev theorem supplies the missing bound, and the
 Dawson--Nielsen analysis makes it
-quantitative~\cite{KitaevShenVyalyi2002,DawsonNielsen2006}. What we
-verify in Sec.~\ref{sec:sk} is stronger than either in one specific
-respect: our compilation theorem returns the error bound and the length
-bound \emph{about the same compiled object at the same recursion depth},
-rather than asserting that a short word exists and separately that an
-accurate word exists. Existence-only forms leave open, as a matter of
-logical form rather than of mathematical fact, whether the short word
-and the accurate word are the same word. Ours does not.
+quantitative~\cite{KitaevShenVyalyi2002,DawsonNielsen2006}. In
+Sec.~\ref{sec:sk} we verify a bound of this kind for words in the two braid
+generators. Both the error bound and the length bound are about the same braid
+word, and no constant is left unspecified: words of at most $133$ letters reach
+precision $1/1000$, and an explicit formula covers every finer precision.
 
 \paragraph{What this paper is, and how to read its claims.}
 The Fibonacci result sits inside a larger Lean development covering
@@ -158,8 +155,7 @@ property. Kirby-move invariance, which is the content a reader would
 expect from a WRT section, is not proved here.
 
 Second, the layer that relates horizon modular data to quantum error
-correction (which earlier project documents described as a
-load-bearing biconditional) is, measured against its Lean statements,
+correction is, measured against its Lean statements,
 a set of definitions ($\textsf{codeDistance} := \log d_{\max}$,
 $\textsf{scramblingTimeBound} := \log \mathcal{D}^2$) whose theorems are
 the elementary theory of the logarithm on $[1,\infty)$. It carries no
@@ -172,9 +168,8 @@ they are what that section is built on.
 
 \paragraph{The layers are independent, not a chain.}
 It would be natural to present this development as a single verified
-chain running from a quantum group up to universality, and earlier
-framings of this project did. That description is not accurate and we do
-not use it. The density theorem of Sec.~\ref{sec:density} is proved from
+chain running from a quantum group up to universality. That description
+would not be accurate and we do not use it. The density theorem of Sec.~\ref{sec:density} is proved from
 an explicit pair of $2\times 2$ matrices satisfying the Yang--Baxter
 relation together with a Cartan-subgroup argument; its project-side
 dependencies touch the braid-group and $\mathrm{SU}(2)$ analysis modules
@@ -296,22 +291,23 @@ finite-dimensional space is equivalent, up to a dimensional constant, to
 agreement in any matrix norm, so nothing is lost by the concrete form;
 we record it because it is what the machine checked.
 
-The proof runs in two steps. The image
-$\overline{\rho_{\mathrm{Fib}}(B_3)}$ is a closed subgroup of the compact
-connected group $\mathrm{SU}(2)$, hence by Cartan's closed-subgroup
-theorem an embedded Lie subgroup. A Lie subgroup of $\mathrm{SU}(2)$ is
-either all of $\mathrm{SU}(2)$, or contained in a maximal torus, or
-finite. The torus branch is excluded because $\sigma_1$ and $\sigma_2$
-do not commute: $\sigma_2$ is a non-diagonal conjugate of $\sigma_1$
-by $F$, and $F$ does not preserve the eigenbasis of $\sigma_1$. The
-finite branch is excluded by a cardinality argument: the group generated
-contains elements of unbounded order, so it cannot be finite. Only the
-first alternative survives, and density follows.
+The proof runs as follows. Some braid has an image of infinite order, so the
+image is infinite, and since $\mathrm{SU}(2)$ is compact it accumulates at the
+identity. By Cartan's argument the closure of the image then contains a
+one-parameter subgroup $\exp(tX_1)$ with $X_1 \ne 0$. At least one of $\sigma_1$
+and $\sigma_2$ neither commutes nor anticommutes with $X_1$, so conjugating by it
+gives a direction $X_2$ in the closure that is linearly independent of $X_1$. The
+closure also contains the one-parameter subgroup of the bracket $[X_1, X_2]$.
+These three directions span $\mathfrak{su}(2)$, so the closure contains a
+neighbourhood of the identity and is all of $\mathrm{SU}(2)$.
 
-The Lean entry point for density is
-\texttt{fibonacci\_density\_F21\_unconditional} in
-\texttt{SU2BCHBracketClosure}. Its proof uses the Cartan argument in
-\texttt{OneParameterSubgroupSU2}. The project dependencies include the
+The Lean entry point for density is the theorem
+\begin{center}
+\texttt{fibonacci\_density\_F21\_unconditional}
+\end{center}
+in \texttt{SU2BCHBracketClosure}. Its proof uses the Cartan argument in
+\texttt{OneParameterSubgroupSU2} and, for the bracket step, the third-order
+estimate in \texttt{MatrixBCHCubic}. The project dependencies include the
 explicit braid matrices in \texttt{FibSU2LieBundle} and the traceless
 skew-Hermitian subspace from \texttt{SU2LieAlgebra}. It consumes nothing
 from the quantum-group presentation of Sec.~\ref{sec:qgroups}, the
@@ -332,8 +328,7 @@ are independent.
 \section{Quantitative Solovay--Kitaev at the Fibonacci alphabet}
 \label{sec:sk}
 
-\emph{Grade: Theorem.} Kernel-checked, unconditional on the stated
-precision range.
+\emph{Grade: Theorem.} Kernel-checked, no assumed hypothesis.
 
 Density says a braid exists; it does not say how long it is. A universality
 claim without a length bound is not yet a computational one, since the
@@ -343,44 +338,35 @@ polylogarithmic bound~\cite{KitaevShenVyalyi2002}, and the standard
 pedagogical treatment of the algorithm and its recursion is due to
 Dawson and Nielsen~\cite{DawsonNielsen2006}.
 
-\subsection{What is bundled, and why it matters}
+\subsection{The statement}
 
-The result we verify has a specific logical shape that we want to
-isolate, because it is the respect in which it is stronger than the
-usual statement.
+A braid word is a word in $\sigma_1$, $\sigma_2$ and their inverses, reduced in
+the free group, and its length counts each letter once. The group $B_3$ itself
+carries no length in this development, which is why the statement is about
+words. The norm $\lVert\cdot\rVert$ in this section is the spectral norm.
 
 \begin{quote}
-\textbf{Theorem (compilation).} There is a compilation procedure
-$U, \varepsilon \mapsto w(U,\varepsilon)$ such that for every
-$U \in \mathrm{SU}(2)$ and every $\varepsilon$ with
-$0 < \varepsilon \le \varepsilon_0$, \emph{both} of the following hold of
-that same compiled word:
+\textbf{Theorem (compilation).}
+\emph{(a)} For every $U \in \mathrm{SU}(2)$ there is a braid word $w$ of at most
+$133$ letters with
+$\lVert \rho_{\mathrm{Fib}}(w) - U \rVert \le 1/1000$.
+
+\emph{(b)} There is a function $U, \varepsilon \mapsto w(U,\varepsilon)$ such
+that for every $U \in \mathrm{SU}(2)$ and every
+$0 < \varepsilon \le 1/1000$,
 \[
 \bigl\lVert \rho_{\mathrm{Fib}}(w(U,\varepsilon)) - U \bigr\rVert \le \varepsilon,
 \qquad
 \mathrm{length}\bigl(w(U,\varepsilon)\bigr) \;\le\;
-C \,\bigl(\log(1/\varepsilon)\bigr)^{c}.
+\frac{15}{4}\left(\ln\frac{1}{25\,\varepsilon}\right)^{c},
+\qquad c = \frac{\log 5}{\log(3/2)} .
 \]
 \end{quote}
 
-The conjunction is the point. An existence-only formulation asserts that
-an accurate word exists and, separately, that a short word exists; as a
-matter of logical form it leaves open whether they are the same word.
-Nothing about the mathematics makes them different, but a formalisation
-that proves the two facts separately has not proved the conjunction, and
-a machine-checked artefact is precisely where that distinction stops
-being pedantic. Here the error bound and the length bound are properties
-of one compiled object at one recursion depth.
-
-The theorem holds on the precision range $0 < \varepsilon \le
-\varepsilon_0$ with $\varepsilon_0 = 1/(8 K^2) = 2^{-23} \approx
-1.19 \times 10^{-7}$, where $K = 1024$ is the composition constant fixed
-below. A companion statement covers the complementary loose regime
-$\varepsilon \ge 2\varepsilon_0$, where the base case of the recursion
-already suffices and no descent is needed. The two together leave no gap
-in $\varepsilon$ that is not covered by one branch or the other, which
-is why we describe the result as unconditional rather than as holding on
-a range.
+In Lean, part (a) is \texttt{fibonacci\_cover} and part (b) is
+\texttt{fibonacci\_word\_length}, both in \texttt{FibonacciNumericBound}. The
+function in (b) is obtained by choice. It is an existence statement about short braids and
+not an algorithm that finds them.
 
 \subsection{The exponent}
 
@@ -390,7 +376,7 @@ c \;=\; \frac{\log 5}{\log(3/2)} \;\approx\; 3.9694 ,
 \]
 which is the value the formalisation defines and reasons with. Two
 sentinel results bracket it without appeal to a decimal expansion:
-$3 < c$ and $c < 4$. These are worth having explicitly, because the
+$3 < c$ and $c < 4$, both in \texttt{SolovayKitaevLengthBound}. These are worth having explicitly, because the
 exponent enters the length bound as a real power and a formalisation
 that only ever manipulated a numeral would not have established that the
 quantity it manipulates lies where the analysis needs it.
@@ -404,49 +390,63 @@ page, Eq.~(9) gives the classical runtime exponent
 $\log 3/\log(3/2) \approx 2.71$ when pointers reuse subsequences and
 arithmetic precision costs are excluded.
 
-\subsection{The constant is a number, not a symbol}
+\subsection{The recursion step}
 
-Polylogarithmic bounds of this kind are often stated with an unquantified
-constant. Ours is quantified, and the quantification is machine-checked:
-the composition constant is fixed at $K = 1024$, and a numerical
-inequality certifies that the constant chain assembled from the
-recursion's own ingredients (the group-commutator stability estimate,
-the order-two Baker--Campbell--Hausdorff cubic bound, and the
-$\varepsilon_0$-net) is bounded above by it. Written out, the
-certified inequality is
+Suppose that braid words of at most $N$ letters come within $\varepsilon$ of
+every element of $\mathrm{SU}(2)$, with $\varepsilon < 1/25$. Then words of at most
+$5N$ letters come within $5\,\varepsilon^{3/2}$. The argument is the one of Dawson
+and Nielsen: the residual of a first approximation is written as a group
+commutator of two elements at distance of order $\sqrt{\varepsilon}$ from the
+identity, and these are approximated by words from the same cover. The constant
+$5$ comes from working in the spectral norm, in which multiplication by a unitary
+changes nothing, and from a balanced commutator whose factors have norm at most
+$\sqrt{\lVert Z\rVert/2}$ for a residual with logarithm $Z$. The step contracts
+when $25\,\varepsilon < 1$. Iterating it from a base cover of radius
+$\varepsilon_0$ gives length at most
 \[
-\sqrt2\Bigl(12\sqrt2\,e\,\bigl(\tfrac{\pi\sqrt2}{4}\bigr)^{1/2}
- + 12\sqrt{2\varepsilon_0}\Bigr)
-+ \sqrt2 \cdot 320 \cdot \bigl(\tfrac{\pi\sqrt2}{4}\bigr)^{3/2}
-\;\le\; K .
+5N\left(\frac{\ln(1/(25\,\varepsilon))}{\ln(1/(25\,\varepsilon_0))}\right)^{c} ,
 \]
-The corresponding Lean components are the cubic estimate in
-\texttt{MatrixBCHCubic}, the commutator operations in
-\texttt{GroupCommutator} and \texttt{SU2BalancedCommutator}, and the
-Fibonacci braid words in \texttt{FibonacciEpsilonNet}. The error proof in
-\texttt{SolovayKitaevPathA} uses these commutator constructions.
+which is \texttt{exists\_word\_of\_covers\_two} in \texttt{SolovayKitaevExplicit}.
+The general-dimension form is the subject of the companion
+paper~\cite{RoehmD8Compilation}.
 
-The margin is comfortable, which matters for a different reason than
-tightness: it means the bound does not depend on the exact value of any
-one of the contributing estimates, so improving any of them individually
-does not disturb the theorem. The coefficient $320$ in the
-Baker--Campbell--Hausdorff term is loose by the standards of the
-published analysis, and we flag it as the place where a sharper constant
-would most directly improve the bound.
+\subsection{The base cover}
 
-% TODO: earlier project prose reported this chain as "K_proof <= 788,
-% margin >= 236" against K_compose = 1024. There is no declaration named
-% K_proof in the build, and evaluating the certified left-hand side above
-% numerically gives approximately 568 (natural-number exponents) or 599
-% (real exponents), not 788. The figures 788 and 236 are therefore NOT
-% reproduced here and are not asserted. Filed as a finding.
+With $\varepsilon_0 = 1/1000$ and $N = 133$ the constant is
+$5 \cdot 133 / (\ln 40)^{c} < 15/4$. The content is therefore the cover in part
+(a). Two facts about the representation make it a finite computation of modest
+size.
 
-The strict same-word error and length result is in
-\texttt{SolovayKitaevPathA}. The abstract result at the selected recursion
-level is in \texttt{SolovayKitaevQuantitative}. It uses the
-\texttt{skLength\_at\_skLevel\_polylog\_le} estimate from
-\texttt{SolovayKitaevLengthBound}, with the precision threshold and level
-selection from \texttt{SolovayKitaevRecursion}.
+First, the normalised $\sigma_1$, with diagonal entries
+$e^{\mp 7\pi i/10}$, is diagonal, and its powers move the angle of a diagonal matrix
+by all multiples of $\pi/10$. It is enough to approximate the diagonal matrices
+with angles in one window of width $\pi/10$. A list of $749$ entries, with words
+of at most $45$ letters, does this within $1/4000$.
+
+Second, every $U$ is $D\,m\,D'$ with $D, D'$ diagonal and $m$ any element whose
+first column has entries of the same absolute values as that of $U$. A list of
+$1611$ words of at most $28$ letters contains, for every pair
+$(\cos\eta, \sin\eta)$ with $0 \le \eta \le \pi/2$, a word whose first column has
+absolute values within $1/2000$ of it.
+
+Together these give error at most $2/4000 + 1/2000 = 1/1000$. The length is at
+most $2 \cdot 45 + 28 + 15 = 133$, where the $15$ letters are the powers of
+$\sigma_1$ that place the two angles: ten for one, and five for the other, whose
+sign can be absorbed.
+
+The lists were found by a computer search outside the proof assistant, and the
+search does not have to be trusted. The kernel multiplies the words out in exact
+arithmetic over $\mathbb{Z}[e^{i\pi/5}]$, with the factor $\varphi^{-1/2}$ of the
+off-diagonal entries taken outside, and tests the intervals of angles they
+serve, with rational bounds for $\sqrt5$ and $\sin(\pi/5)$. No compiled evaluation
+is used.
+
+Neither $133$ nor $15/4$ is claimed to be optimal, and the exponent is that of the
+Solovay--Kitaev recursion. For this representation an algorithm of Kliuchnikov,
+Bocharov and Svore~\cite{KliuchnikovBocharovSvore2014}, based on exact synthesis
+over $\mathbb{Z}[e^{i\pi/5}]$, outputs braids of length linear in
+$\log(1/\varepsilon)$, up to a global phase; its expected running time rests on a
+number-theoretic conjecture. It is not formalized here.
 
 \subsection{Scope: this paper owns the Fibonacci alphabet}
 
@@ -1246,12 +1246,24 @@ basis. The horizon boundary condition is a five-field predicate
  (positivity of the entropy functional, a positive area-law
 coefficient, monotonicity, modular invariance, and anomaly matching)
 and a five-field predicate is worth nothing if nothing satisfies it. We
-exhibit a witness: the Fibonacci horizon satisfies all five fields.
-Symmetrically, the trivially abelian horizon has $d_{\max} = 1$ and hence
-$\log d_{\max} = 0$, so it fails the positivity requirement. Together
-these establish that the predicate is neither empty nor universal. That
-is a real, if modest, thing to know about a definition, and it is what
-this layer establishes.
+exhibit a witness, but it does not describe a single category. The
+formal record stores the $S$-matrix and the chiral central charge $c_-$
+as independent entries, and the witness combines the quantum dimensions
+and $S$-matrix of the Fibonacci category with the value $c_- = 8$, which
+is not that of Fibonacci. The anomaly-matching field asks that $c_-$ be a
+multiple of $8$. The Fibonacci category has $c_- = 14/5$, and the
+development proves that this value fails. The Fibonacci horizon with its
+own central charge therefore does not satisfy the predicate. Neither does
+$\mathrm{SU}(2)_k$ at any level $k \ge 1$, since its central charge
+$3k/(k+2)$ lies strictly between $0$ and $3$; that remark is elementary
+and is not formalised here. No witness whose data all come from one
+category is constructed.
+
+In the other direction, the trivially abelian horizon has
+$d_{\max} = 1$ and hence $\log d_{\max} = 0$, so it fails the requirement of
+a positive area-law coefficient. Together these establish that the
+predicate, as a condition on the formal record, is neither empty nor
+universal. They do not establish that any modular category satisfies it.
 
 %% =====================================================================
 %% §10 — Open problems  [TO DRAFT]
@@ -1262,11 +1274,11 @@ this layer establishes.
 The result this paper is for is the one in Sec.~\ref{sec:density}: the
 three-strand Fibonacci braid representation has dense image in
 $\mathrm{SU}(2)$, and a machine has checked it. Section~\ref{sec:sk}
-turns that existence statement into a computational one by bounding the
-length of the approximating braid, with the error bound and the length
-bound established of the same compiled word rather than separately. To
-our knowledge no comparable universality-with-compilation statement has
-previously been checked by a proof assistant in any language.
+bounds the length of the approximating braid with every constant evaluated:
+$133$ letters at precision $1/1000$, and an explicit formula for every
+finer precision. To
+our knowledge neither statement has previously been checked by a proof
+assistant for a braid representation.
 
 The rest of the paper is the apparatus that topological quantum
 computation is usually presented through, formalised to standards that
@@ -1391,9 +1403,11 @@ Two hypotheses are assumed rather than proved, and both are stated where
 they are used rather than absorbed into definitions. The horizon
 boundary condition of Sec.~\ref{sec:entropy} is a five-field predicate
 (positivity, positive area-law coefficient, monotonicity, modular
-invariance, anomaly matching); it is exhibited as satisfiable by the
-Fibonacci horizon and as failed by the trivially abelian one, so it is
-neither empty nor universal. The Casini--Huerta hypothesis package
+invariance, anomaly matching). It is satisfied by a record that combines
+the Fibonacci $S$-matrix with a central charge that is not that of
+Fibonacci, and it fails for the trivially abelian horizon, so it is
+neither empty nor universal as a condition on records. No single category
+is shown to satisfy it. The Casini--Huerta hypothesis package
 assumes that the entropy functional takes the
 Holzhey--Larsen--Wilczek form on an interval. Results depending on
 either are graded \emph{Conditional}.
@@ -1469,6 +1483,12 @@ A.~Yu.~Kitaev, A.~H.~Shen, and M.~N.~Vyalyi,
 \emph{Classical and Quantum Computation},
 Graduate Studies in Mathematics \textbf{47}, American Mathematical
 Society (2002).
+
+\bibitem{KliuchnikovBocharovSvore2014}
+V.~Kliuchnikov, A.~Bocharov, and K.~M.~Svore,
+``Asymptotically optimal topological quantum compiling,''
+Phys.\ Rev.\ Lett.\ \textbf{112}, 140504 (2014),
+arXiv:1310.4150.
 
 \bibitem{Lickorish1997}
 W.~B.~R.~Lickorish,

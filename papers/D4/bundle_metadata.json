@@ -223,7 +223,7 @@
     },
     {
       "name": "SKEFTHawking.BHEntropyMicroscopic.fibonacci_horizon_satisfies_H_HorizonBoundaryCondition",
-      "claims": "§7.1 — the boundary-condition bundle is SATISFIABLE, witnessed on the Fibonacci horizon. This is what stops the five-field Prop from being vacuous",
+      "claims": "§7.1 — the five-field predicate is satisfied by a record that combines the Fibonacci S-matrix with central charge 8, which is not the Fibonacci value; no single category is shown to satisfy it",
       "declared": "2026-08-07"
     },
     {
@@ -247,21 +247,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.FKLW.OneParameterSubgroupSU2.Y_h_norm_le_half_pi_norm_sub_one",
-      "claims": "§9.4 — Mathlib-PR-quality SU(2) matrix-log Lipschitz bound, via the analytically-tight Jordan inequality",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.GroupCommutatorNearIdentity.groupCommutator_stability_nearIdentity",
-      "claims": "§9.3 Wave 1 — group-commutator stability near the identity",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.MatrixBCHCubic.bch_order_2_cubic_thm",
-      "claims": "§9.3 Wave 1 — the order-2 BCH cubic bound. The draft flags its constant 320 as loose by Dawson-Nielsen's own analysis",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.FKLW.SolovayKitaevLengthBound.three_lt_skLengthExponent",
       "claims": "§9.2 — the exponent sentinel c > 3",
       "declared": "2026-08-07"
@@ -272,44 +257,19 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevLengthBound.skLengthAtEpsilon_unconditional",
-      "claims": "§9.3 Wave 5 — the asymptotic length-at-precision headline, discharged unconditionally",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.FKLW.FibonacciNet.fibonacci_cover",
+      "claims": "ABSTRACT + Sec. 3: every U in SU(2) is within 1/1000 (spectral norm) of a braid word of at most 133 letters",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevQuantitative.solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict",
-      "claims": "ABSTRACT + §9.2 — THE quantitative Solovay-Kitaev headline: error <= epsilon AND polylog length bundled at the SAME algorithmic compile level, unlike weaker existence-only forms",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.FKLW.FibonacciNet.fibonacci_word_length",
+      "claims": "ABSTRACT + Sec. 3: length at most 15/4 (ln(1/(25 eps)))^(log 5/log(3/2)) for every 0 < eps <= 1/1000, about the emitted braid word",
+      "declared": "2026-12-27"
     },
     {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.skApproxC_succ",
-      "claims": "§9.4 — the Path-A recursion unfolding, making the Dawson-Nielsen composition visible at the Lean term level rather than as an existential certificate",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.SkApproxCSuperQuadraticBound_holds",
-      "claims": "§9.4 — the super-quadratic shrinkage bound discharged at the calibrated K_compose = 1024, kernel-only",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.Y_h_eq_zero_in_regime_implies_eq_one",
-      "claims": "§9.4 — Y_h injectivity in the near-identity regime, closing the invalid branch",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict_constructive_unconditional",
-      "claims": "§9.4 — the constructive compiler, loose-epsilon regime, unconditional",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.SolovayKitaevPathA.solovayKitaev_dawson_nielsen_quantitative_fibonacci_strict_constructive_tight",
-      "claims": "§9.4 — the constructive compiler on the TIGHT-epsilon regime, bundling error and length at the same level. The draft's primacy claim rests on this one",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.FKLW.GenericSU2.valid_branch_K_chain_le_K_compose_numeric_generic",
-      "claims": "§9.4 — The explicit numerical expression for the valid-branch calibration is bounded above by the defined composition constant.",
-      "declared": "2026-08-07"
+      "name": "SKEFTHawking.FKLW.SolovayKitaevExplicit.exists_word_of_covers_two",
+      "claims": "Sec. 3: the SU(2) recursion from a base cover, step constant K = 5",
+      "declared": "2026-12-27"
     }
   ],
   "tier": 1,
