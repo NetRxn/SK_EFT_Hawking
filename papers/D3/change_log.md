@@ -358,3 +358,8 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
   logarithm at fixed level to `log_levelCount_coefficients` (#647).
 - The equivalence holds for a bounded remainder and for spin-1/2 punctures. The abstract and section 5
   say so, and the case of a slowly growing remainder is marked as an estimate.
+
+## 2026-12-28: What is proved about Sen's coefficient
+
+- The formal layer now proves the change of variables (`density_per_mass`) and the difference 167/45
+  (`sen_4d_gap`). The sentence that it only records two unequal numbers is replaced (#663).
