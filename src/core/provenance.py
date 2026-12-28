@@ -28,6 +28,102 @@ import numpy as np
 
 PARAMETER_PROVENANCE = {
 
+    'TES_MC.fwhm_measured': {
+        'value': 34.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES MC at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'TES_M.fwhm_measured': {
+        'value': 40.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES M at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'TES_S.fwhm_measured': {
+        'value': 54.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES S at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'WALTER2017_READOUT.T1': {
+        'value': 7.6e-6,
+        'unit': 's',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Relaxation time of the qubit, 7.6 microseconds.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
+    'WALTER2017_READOUT.t_integration': {
+        'value': 88e-9,
+        'unit': 's',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Integration time at which the highest fidelity is reported.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
+    'WALTER2017_READOUT.fidelity': {
+        'value': 0.992,
+        'unit': 'dimensionless',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Reported readout fidelity 1 - P(e|g) - P(g|e) at 88 ns integration.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
     # ── Fundamental constants ──────────────────────────────────────
 
     'MATHER_1982_GRADIENT_REDUCTION': {
@@ -3793,10 +3889,12 @@ PAPER_DEPENDENCIES = {
             'gaussian_tail_birnbaum_lower', 'gaussian_tail_chernoff_upper',
             'gaussian_tail_mills_upper',
             'johnson_current_psd', 'johnson_nep_correction_factor',
+            'calorimeter_energy_variance_floor', 'link_factor_long_mean_free_path',
             'matched_budget', 'nep_quadrature',
             'phonon_psd', 'phonon_psd_gamma', 'phonon_psd_gradient_factor',
             'poisson_avg_error_floor', 'poisson_bhattacharyya_coefficient',
             'poisson_dark_baseline_miss_optimum',
+            'poisson_miss_floor', 'poisson_miss_floor_relative_entropy',
             # Completed 2026-08-01 (D12 round-13 A21). The list was 23 of 27 while the
             # paragraph describing it said "the full 23-formula domain surface" — so the
             # description was of the curation again, one round after that same defect was
@@ -3821,7 +3919,10 @@ PAPER_DEPENDENCIES = {
         'platforms': [],
         # Explicit — D12 depends on no BEC platform, so the platform mechanism reaches
         # nothing here. Registered 2026-07-31 (round-8 finding 2.4).
-        'parameters': ['MATHER_1982_GRADIENT_REDUCTION'],
+        'parameters': ['MATHER_1982_GRADIENT_REDUCTION', 'TES_MC.fwhm_measured',
+                       'TES_M.fwhm_measured', 'TES_S.fwhm_measured',
+                       'WALTER2017_READOUT.T1', 'WALTER2017_READOUT.t_integration',
+                       'WALTER2017_READOUT.fidelity'],
         'key_claims': [
             "Mather's \"as much as 30 %\" is quoted with no stated convention; the PSD and "
             "amplitude readings differ by 21.5 points at gamma(2,4).",

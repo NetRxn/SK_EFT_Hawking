@@ -1840,17 +1840,16 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="d12_fig1_poisson_floor_vs_folklore",
         function="fig_d12_poisson_floor_vs_folklore",
         caption=(
-            "D12 — the folklore photon-counting floor exp(−N_diff) fails in TWO "
-            "directions, both plotted. (A) false-strict as a miss bound: the "
-            "realizable unit-threshold counter misses at exp(−N_a), under the "
-            "folklore value by exp(N_b) — certified 148× at (5,10). (B) "
-            "exponentially fail-open as an average-error screen beyond the "
-            "crossover N_a = 51.3959, where the gap exponent exceeds log 4."
+            "D12: photon counting. (A) miss probability against false-alarm "
+            "probability at (5,10), with the optimal rule, both proved floors and "
+            "the unit-threshold counter on the floor (1-alpha) exp(-(N_a-N_b)). "
+            "(B) average error at N_b = 50: past the crossover N_a = 51.3959 the "
+            "exponential lies below the proved average-error floor."
         ),
         needs_experiments=False,
-        expected_traces=10,
-        expected_axes={"xaxis": "source rate", "yaxis": "miss probability"},
-        physics_checks=["folklore_fails_both_directions", "shading_only_past_crossover"],
+        expected_traces=8,
+        expected_axes={"xaxis": "false-alarm probability", "yaxis": "miss probability"},
+        physics_checks=["optimal_rule_above_both_floors", "unit_counter_on_ratio_floor", "shading_only_past_crossover"],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
     FigureSpec(
@@ -1860,7 +1859,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "D12 — ENBW·T ≥ 1/2 realizability floor, saturated by the matched "
             "boxcar (the LEAST element, enbw_mul_window_isLeast) with the "
             "DC-matched ramp at 2/3. Right: the Gaussian tail Q(z) inside its "
-            "certified Chernoff/Mills upper and Birnbaum–Feller lower envelopes "
+            "Chernoff and Mills upper and Gordon lower bounds "
             "— upper curves are BOUNDS, not probabilities (Mills exceeds 1 for "
             "z ≲ 0.37, where it is vacuous)."
         ),
@@ -1884,8 +1883,23 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         ),
         needs_experiments=False,
         expected_traces=7,
-        expected_axes={"xaxis": "loop gain", "yaxis2": "true / naive"},
+        expected_axes={"xaxis": "loop gain", "yaxis2": "NEP / NEP without feedback"},
         physics_checks=["johnson_factor_two_at_loopgain_three", "stability_blind_pair"],
+        color_keys=["steel_blue", "amber", "carmine"],
+    ),
+    FigureSpec(
+        name="d12_fig4_energy_resolution",
+        function="fig_d12_energy_resolution",
+        caption=(
+            "D12: energy-resolution limit [x(gamma+x)]^(1/4) on one dimensionless "
+            "curve, with three published optical sensors placed at xi = 1 + 2 beta: "
+            "width from measured noise and width measured with photons. All points "
+            "lie above the curve."
+        ),
+        needs_experiments=False,
+        expected_traces=3,
+        expected_axes={"xaxis": "αℒ/ξ", "yaxis": "scaled energy width"},
+        physics_checks=["all_points_above_limit"],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
 ]

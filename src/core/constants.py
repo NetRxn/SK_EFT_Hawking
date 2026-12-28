@@ -3020,7 +3020,7 @@ COUNT_LITERAL_CEILING = 71       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 63
+SPELLED_CENSUS_CEILING = 62
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -7247,3 +7247,25 @@ def get_all_experiments():
         bg = solve_transonic_background(params)
         results[name] = (params, bg)
     return results
+
+
+# Superconducting-qubit readout of Walter et al., Phys. Rev. Applied 7, 054020 (2017):
+# relaxation time, longest integration time, and F = 1 - P(e|g) - P(g|e) at that time.
+WALTER2017_READOUT = {'T1': 7.6e-6, 't_integration': 88e-9, 'fidelity': 0.992}
+
+
+# Optical transition-edge sensors of Swordy et al., arXiv:2611.17350v1, Table I
+# (bias points of footnote d; bath 50 mK). alpha, beta and the loop gain are at
+# constant current. Widths are FWHM in meV at a photon energy of 0.8 eV.
+OPTICAL_TES_BATH_TEMPERATURE = 0.050  # K
+OPTICAL_TES_DEVICES = {
+    'TES_MC': {'T': 0.114, 'n': 4.16, 'C': 0.183e-15, 'alpha': 237.0, 'beta': 1.43,
+           'loop_gain': 54.2, 'fwhm_device_model': 19.0, 'fwhm_from_noise': 21.0,
+           'fwhm_measured': 34.0},
+    'TES_M': {'T': 0.109, 'n': 4.04, 'C': 0.204e-15, 'alpha': 200.0, 'beta': 1.73,
+          'loop_gain': 47.3, 'fwhm_device_model': 21.0, 'fwhm_from_noise': 28.0,
+          'fwhm_measured': 40.0},
+    'TES_S': {'T': 0.105, 'n': 4.8, 'C': 0.219e-15, 'alpha': 205.0, 'beta': 1.18,
+          'loop_gain': 41.4, 'fwhm_device_model': 20.0, 'fwhm_from_noise': 30.0,
+          'fwhm_measured': 54.0},
+}

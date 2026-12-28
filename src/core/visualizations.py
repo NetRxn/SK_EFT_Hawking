@@ -13706,107 +13706,83 @@ def _d12_layout(fig, title, height=560, width=1080, legend_y=-0.30, bottom=170):
 
 
 def fig_d12_poisson_floor_vs_folklore() -> go.Figure:
-    """D12 (discrimination) — the folklore photon-counting floor fails in TWO directions,
-    and this figure plots BOTH (round-1 Stage 9 found only direction B drawn).
+    """D12 (photon counting): where exp(-(N_a - N_b)) stands against proved bounds.
 
-    Left (direction A, false-strict as a miss bound): at a bright baseline the
-    realizable unit-threshold counter misses with probability exactly e^{−N_a},
-    strictly BELOW the folklore value e^{−(N_a−N_b)} — undershooting it by the
-    factor e^{N_b}. Certified at 148× for (N_b,N_a) = (5,10).
+    (A) Miss probability against false-alarm probability at (N_b, N_a) = (5, 10):
+    the optimal randomized threshold rule, the two proved floors, and the
+    unit-threshold counter, which lies on the floor (1 - alpha) exp(-(N_a - N_b))
+    and below exp(-(N_a - N_b)).
 
-    Middle (direction B, fail-open as an average-error screen): beyond the
-    crossover the folklore value drops BELOW the true Le Cam floor, so a screen
-    built on it admits configurations the true floor forbids. Below the
-    crossover the folklore form is merely conservative — NOT direction A.
-
-    Right: the exact exponent gap 2√N_b(√N_a−√N_b) with its log 4 threshold."""
+    (B) Average error at N_b = 50: beyond the crossover the exponential lies below
+    the proved average-error floor, so it is not the binding bound there."""
+    from scipy.stats import poisson
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
-    fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.125, subplot_titles=(
-        "(A) false-strict miss bound, N_b = 5",
-        "(B) fail-open screen, N_b = 50",
-        "(C) exact exponent gap"))
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=(
+        "(A) miss probability, N<sub>b</sub> = 5, N<sub>a</sub> = 10",
+        "(B) average error, N<sub>b</sub> = 50"))
 
-    # ── (A) miss-bound refutation ──────────────────────────────────────────
-    nb_a = 5.0
-    na_a = np.linspace(5.0, 14.0, 300)
-    realizable = np.array([F.poisson_dark_baseline_miss_optimum(x) for x in na_a])
-    folk_a = np.array([F.folklore_miss_floor(x, nb_a) for x in na_a])
+    nb, na = 5.0, 10.0
+    # Optimal rule: the lower convex hull of (false alarm, miss) over thresholds;
+    # randomizing between neighbouring thresholds is linear interpolation.
+    k = np.arange(0, 60)
+    fa, miss = poisson.sf(k - 1, nb), poisson.cdf(k - 1, na)
+    alpha = np.linspace(0.0, 0.9999, 1200)
+    optimal = np.interp(alpha, fa[::-1], miss[::-1])
     fig.add_trace(go.Scatter(
-        x=np.concatenate([na_a, na_a[::-1]]),
-        y=np.concatenate([folk_a, realizable[::-1]]),
-        fill="toself", fillcolor="rgba(46, 134, 171, 0.16)", line=dict(width=0),
-        name="(A) the folklore value is NOT a miss lower bound", hoverinfo="skip"),
-        row=1, col=1)
+        x=alpha, y=optimal, mode="lines", line=dict(color=blue, width=3.5),
+        name="(A) optimal count rule"), row=1, col=1)
     fig.add_trace(go.Scatter(
-        x=na_a, y=folk_a, mode="lines", line=dict(color=amber, width=2.5, dash="dash"),
-        name="(A,B) folklore  exp(−(N_a−N_b))  — NOT a bound"), row=1, col=1)
+        x=alpha, y=[F.poisson_miss_floor(na, nb, a) for a in alpha], mode="lines",
+        line=dict(color=blue, width=2, dash="dash"),
+        name="(A) floor (1−α) exp[−(N<sub>a</sub>−N<sub>b</sub>)]"), row=1, col=1)
     fig.add_trace(go.Scatter(
-        x=na_a, y=realizable, mode="lines", line=dict(color=blue, width=3),
-        name="(A) realizable unit-threshold miss  exp(−N_a)"), row=1, col=1)
+        x=alpha, y=[F.poisson_miss_floor_relative_entropy(na, nb, a) for a in alpha],
+        mode="lines", line=dict(color=blue, width=2, dash="dot"),
+        name="(A) relative-entropy floor"), row=1, col=1)
     fig.add_trace(go.Scatter(
-        x=[10.0], y=[F.poisson_dark_baseline_miss_optimum(10.0)], mode="markers",
-        marker=dict(color=carmine, size=12, symbol="diamond"),
-        name="(A) certified 148× at (N_b,N_a) = (5,10)"), row=1, col=1)
-    fig.update_yaxes(type="log", exponentformat="power", showexponent="all",
-                     title_text="miss probability", title_standoff=4,
+        x=[0.0, 1.0], y=[F.folklore_miss_floor(na, nb)] * 2, mode="lines",
+        line=dict(color=amber, width=2.5, dash="longdash"),
+        name="(A, B) exp[−(N<sub>a</sub>−N<sub>b</sub>)]"), row=1, col=1)
+    a_unit = 1.0 - float(np.exp(-nb))
+    fig.add_trace(go.Scatter(
+        x=[a_unit], y=[F.poisson_dark_baseline_miss_optimum(na)], mode="markers",
+        marker=dict(color=carmine, size=12, symbol="diamond"), cliponaxis=False,
+        name="(A) unit-threshold counter, α = 0.993"), row=1, col=1)
+    fig.update_xaxes(title_text="false-alarm probability α", range=[0.0, 1.02], row=1, col=1)
+    fig.update_yaxes(type="log", exponentformat="power", showexponent="all", dtick=1,
+                     range=[-5, 0.1], title_text="miss probability", title_standoff=4,
                      automargin=True, row=1, col=1)
-    fig.update_xaxes(title_text="source rate  N_a  (counts)", row=1, col=1)
 
-    # ── (B) average-error screen ───────────────────────────────────────────
     nb = 50.0
     n_a = np.linspace(50.0, 75.0, 500)
-    true_floor = np.array([F.poisson_avg_error_floor(x, nb) for x in n_a])
-    folk = np.array([F.folklore_miss_floor(x, nb) for x in n_a])
-    open_mask = folk < true_floor
-    if open_mask.any():
-        n_open = n_a[open_mask]
-        fig.add_trace(go.Scatter(
-            x=np.concatenate([n_open, n_open[::-1]]),
-            y=np.concatenate([true_floor[open_mask], folk[open_mask][::-1]]),
-            fill="toself", fillcolor="rgba(241, 143, 1, 0.22)", line=dict(width=0),
-            name="(B) fail-open: folklore admits what the true floor forbids",
-            hoverinfo="skip"), row=1, col=2)
-    # analytic crossover: gap exponent == log 4  (not the sampled grid point)
-    xover = ((np.log(4.0) / (2.0 * np.sqrt(nb))) + np.sqrt(nb)) ** 2
-    fig.add_vline(x=float(xover), line=dict(color=carmine, width=1.5, dash="dot"),
-                  annotation_text=f"crossover N_a = {xover:.2f}",
-                  annotation_position="bottom right", row=1, col=2)
+    floor = np.array([F.poisson_avg_error_floor(x, nb) for x in n_a])
+    expo = np.array([F.folklore_miss_floor(x, nb) for x in n_a])
+    # analytic crossover: gap exponent equals log 4
+    xover = float(((np.log(4.0) / (2.0 * np.sqrt(nb))) + np.sqrt(nb)) ** 2)
+    m = n_a >= xover
     fig.add_trace(go.Scatter(
-        x=n_a, y=true_floor, mode="lines", line=dict(color=blue, width=3),
-        name="(B) Le Cam floor  (1/4)·exp(−(√N_a−√N_b)²)"), row=1, col=2)
+        x=np.concatenate([n_a[m], n_a[m][::-1]]),
+        y=np.concatenate([floor[m], expo[m][::-1]]),
+        fill="toself", fillcolor="rgba(241, 143, 1, 0.20)", line=dict(width=0),
+        name="(B) excluded only by the average-error floor", hoverinfo="skip"),
+        row=1, col=2)
     fig.add_trace(go.Scatter(
-        x=n_a, y=folk, mode="lines", line=dict(color=amber, width=2.5, dash="dash"),
+        x=n_a, y=floor, mode="lines", line=dict(color=blue, width=3, dash="dashdot"),
+        name="(B) floor ¼ exp[−(√N<sub>a</sub>−√N<sub>b</sub>)²]"), row=1, col=2)
+    fig.add_trace(go.Scatter(
+        x=n_a, y=expo, mode="lines", line=dict(color=amber, width=2.5, dash="longdash"),
         showlegend=False), row=1, col=2)
-    fig.add_trace(go.Scatter(
-        x=[60.0], y=[F.poisson_avg_error_floor(60.0, 50.0)], mode="markers",
-        marker=dict(color=carmine, size=12, symbol="diamond"),
-        name="(B) certified ratio > 1000 at (N_b,N_a) = (50,60)"), row=1, col=2)
-    fig.update_yaxes(type="log", exponentformat="power", showexponent="all",
-                     title_text="avg. error floor", title_standoff=4,
+    fig.add_vline(x=xover, line=dict(color=carmine, width=1.5, dash="dot"),
+                  annotation_text=f"crossover {xover:.2f}",
+                  annotation_position="bottom right", row=1, col=2)
+    fig.update_xaxes(title_text="signal mean count N<sub>a</sub>", row=1, col=2)
+    fig.update_yaxes(type="log", exponentformat="power", showexponent="all", dtick=2,
+                     title_text="average error", title_standoff=4,
                      automargin=True, row=1, col=2)
-    fig.update_xaxes(title_text="source rate  N_a  (counts)", row=1, col=2)
-
-    # ── exponent gap ───────────────────────────────────────────────────────
-    gap = np.array([F.folklore_gap_exponent(x, nb) for x in n_a])
-    fig.add_trace(go.Scatter(
-        x=n_a, y=gap, mode="lines", line=dict(color=blue, width=3),
-        showlegend=False), row=1, col=3)
-    fig.add_hline(y=float(np.log(4.0)), line=dict(color=carmine, width=2, dash="dot"),
-                  annotation_text="log 4 = 1.386<br>fail-open threshold",
-                  annotation_position="top right", row=1, col=3)
-    fig.add_trace(go.Scatter(
-        x=[60.0], y=[F.folklore_gap_exponent(60.0, 50.0)], mode="markers+text",
-        marker=dict(color=carmine, size=12, symbol="diamond"),
-        text=["9.5445"], textposition="top left", cliponaxis=False,
-        showlegend=False), row=1, col=3)
-    fig.update_xaxes(title_text="source rate  N_a  (counts)", row=1, col=3)
-    fig.update_yaxes(title_text="gap exponent (nats)", title_standoff=4,
-                     automargin=True, row=1, col=3)
-
     return _bundle_layout(
-        fig, "The folklore photon-counting floor fails in two directions",
-        width=1040, height=520, legend_y=-0.21, bottom=150)
+        fig, "Photon counting over a bright background",
+        width=880, height=520, legend_y=-0.24, bottom=175)
 
 
 def fig_d12_enbw_matched_filter() -> go.Figure:
@@ -13831,13 +13807,13 @@ def fig_d12_enbw_matched_filter() -> go.Figure:
     ramp = np.array([F.enbw_ramp(t) * t for t in T])
     fig.add_trace(go.Scatter(
         x=T, y=box, mode="lines", line=dict(color=blue, width=7),
-        name="(left) matched boxcar — saturates the floor at 1/2"), row=1, col=1)
+        name="(left) matched boxcar, equal to 1/2"), row=1, col=1)
     fig.add_trace(go.Scatter(
         x=T, y=ramp, mode="lines", line=dict(color=amber, width=2.5, dash="dash"),
-        name="(left) DC-matched ramp — 2/3 (one admissible point above)"), row=1, col=1)
+        name="(left) DC-matched ramp, equal to 2/3"), row=1, col=1)
     fig.add_hline(y=F.enbw_window_product_floor(),
                   line=dict(color=carmine, width=2, dash="dot"),
-                  annotation_text="floor 1/2 — IsLeast, sharp",
+                  annotation_text="floor 1/2",
                   annotation_position="top right", row=1, col=1)
     fig.update_xaxes(title_text="integration window  T  (arb. time units)", row=1, col=1)
     fig.update_yaxes(title_text="ENBW · T  (dimensionless)", range=[0.0, 1.0],
@@ -13851,17 +13827,17 @@ def fig_d12_enbw_matched_filter() -> go.Figure:
     fig.add_trace(go.Scatter(
         x=np.concatenate([z, z[::-1]]), y=np.concatenate([np.minimum(ch, mi), bf[::-1]]),
         fill="toself", fillcolor="rgba(241, 143, 1, 0.16)", line=dict(width=0),
-        name="(right) certified sandwich", hoverinfo="skip"), row=1, col=2)
+        name="(right) region between the bounds", hoverinfo="skip"), row=1, col=2)
     # Unicode superscripts only — kaleido renders ^{} literally.
     fig.add_trace(go.Scatter(
         x=z, y=ch, mode="lines", line=dict(color=amber, width=2, dash="dash"),
         name="(right) Chernoff upper  (1/2)·exp(−z²/2)"), row=1, col=2)
     fig.add_trace(go.Scatter(
         x=z, y=mi, mode="lines", line=dict(color=amber, width=2, dash="dot"),
-        name="(right) Mills upper  φ(z)/z  (vacuous for small z)"), row=1, col=2)
+        name="(right) Mills upper  φ(z)/z  (above 1 for small z)"), row=1, col=2)
     fig.add_trace(go.Scatter(
         x=z, y=bf, mode="lines", line=dict(color=blue, width=2, dash="dashdot"),
-        name="(right) Birnbaum–Feller lower  z·φ(z)/(1+z²)"), row=1, col=2)
+        name="(right) Gordon lower  z·φ(z)/(1+z²)"), row=1, col=2)
     fig.add_trace(go.Scatter(
         x=z, y=q, mode="lines", line=dict(color=blue, width=3.5), name="(right) Q(z)"),
         row=1, col=2)
@@ -13870,7 +13846,7 @@ def fig_d12_enbw_matched_filter() -> go.Figure:
                      title_text="tail prob. / bound", dtick=1, row=1, col=2)
 
     return _bundle_layout(
-        fig, "Filtered-readout realizability floor and the Gaussian tail sandwich",
+        fig, "Noise-bandwidth floor and Gaussian tail bounds",
         width=880, height=500, legend_y=-0.30, bottom=170)
 
 
@@ -13889,7 +13865,7 @@ def fig_d12_etf_stability() -> go.Figure:
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
     fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.12, subplot_titles=(
-        "(left) stability dichotomy  τ_eff = τ/(1+ℒ)",
+        "(left) time constant  τ<sub>eff</sub> = τ/(1+ℒ)",
         "(right) Johnson noise by source: load |1 − ℒ|, detector = 1"))
 
     stable = np.linspace(-0.94, 6.0, 400)
@@ -13901,22 +13877,22 @@ def fig_d12_etf_stability() -> go.Figure:
     fig.add_trace(go.Scatter(
         x=unstable, y=[F.etf_effective_time_constant(1.0, 1.0, L) for L in unstable],
         mode="lines", line=dict(color=amber, width=3, dash="dash"),
-        name="(left) unstable branch  ℒ < −1  (τ_eff < 0, divergent)"), row=1, col=1)
+        name="(left) unstable branch  ℒ < −1  (τ<sub>eff</sub> < 0, growing)"), row=1, col=1)
     fig.add_vline(x=-1.0, line=dict(color=carmine, width=2, dash="dot"),
                   annotation_text="ℒ = −1 marginal",
                   annotation_position="top left", row=1, col=1)
     fig.add_trace(go.Scatter(
         x=[3.0], y=[F.etf_effective_time_constant(1.0, 1.0, 3.0)], mode="markers",
         marker=dict(color=carmine, size=12, symbol="diamond"),
-        name="(left) speed-up witness  ℒ = 3:  τ_eff = τ/4"), row=1, col=1)
+        name="(left) example  ℒ = 3:  τ<sub>eff</sub> = τ/4"), row=1, col=1)
     fig.update_xaxes(title_text="loop gain  ℒ  (dimensionless)", row=1, col=1)
-    fig.update_yaxes(title_text="τ_eff  (units of τ)", range=[-4.0, 4.0],
+    fig.update_yaxes(title_text="τ<sub>eff</sub>  (units of τ)", range=[-4.0, 4.0],
                      row=1, col=1)
 
     L = np.linspace(-4.0, 6.0, 600)
     corr = np.array([F.johnson_nep_correction_factor(x) for x in L])
     fig.add_vrect(x0=0.0, x1=2.0, fillcolor="rgba(241, 143, 1, 0.18)", line_width=0,
-                  annotation_text="naive overstates load", annotation_position="top left",
+                  annotation_text="load factor below 1", annotation_position="top left",
                   annotation_textangle=270, layer="below", row=1, col=2,
                   exclude_empty_subplots=False)
     fig.add_trace(go.Scatter(
@@ -13931,25 +13907,64 @@ def fig_d12_etf_stability() -> go.Figure:
                   annotation_position="bottom left", row=1, col=2)
     for Lv, lab, pos in ((3.0, "ℒ = 3 → 2", "bottom right"),
                          (5.0, "ℒ = 5 → 4<br>(stable)", "top left"),
-                         (-3.0, "ℒ = −3 → 4<br>(UNSTABLE)", "bottom left")):
+                         (-3.0, "ℒ = −3 → 4<br>(unstable)", "bottom left")):
         fig.add_trace(go.Scatter(
             x=[Lv], y=[F.johnson_nep_correction_factor(Lv)], mode="markers+text",
             marker=dict(color=carmine, size=11, symbol="diamond"),
             text=[lab], textposition=pos, textfont=dict(size=11),
             cliponaxis=False, showlegend=False), row=1, col=2)
     fig.update_xaxes(title_text="loop gain  ℒ  (dimensionless)", row=1, col=2)
-    fig.update_yaxes(title_text="true / naive",
+    fig.update_yaxes(title_text="NEP / NEP without feedback",
                      range=[0.0, 5.6], row=1, col=2)
 
     return _bundle_layout(
         fig,
-        "Electrothermal feedback — stability dichotomy and Johnson noise by source",
+        "Electrothermal feedback: time constant and Johnson noise by source",
         width=880, height=440, legend_y=-0.20, bottom=118)
 
 
 # ============================================================
 # D11 — Topological band theory & metamaterials (6CA/6CB/6CD/6CE/6ED)
 # ============================================================
+
+
+def fig_d12_energy_resolution() -> go.Figure:
+    """D12 (energy resolution): the limit [x (gamma + x)]^(1/4), x = xi/(alpha L), on
+    one dimensionless curve, with three published optical sensors placed at
+    xi = 1 + 2 beta. Widths are FWHM / (2 sqrt(2 ln 2) sqrt(4 k_B T^2 C))."""
+    from src.core import formulas as F
+    from src.core.constants import OPTICAL_TES_BATH_TEMPERATURE, OPTICAL_TES_DEVICES
+    k_b, e = 1.380649e-23, 1.602176634e-19
+    blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
+    gammas = {n: F.link_factor_long_mean_free_path(
+        d["T"] / OPTICAL_TES_BATH_TEMPERATURE, d["n"]) for n, d in OPTICAL_TES_DEVICES.items()}
+    g = sum(gammas.values()) / len(gammas)
+    inv_x = np.logspace(2.7, 4.5, 200)
+    curve = [np.sqrt(F.calorimeter_energy_variance_floor(0.25, 1.0, 1.0, g, 1.0, v)) for v in inv_x]
+    fig = go.Figure(go.Scatter(x=inv_x, y=curve, mode="lines",
+                               line=dict(color=blue, width=3.5),
+                               name=f"limit, γ = {g:.2f}"))
+    names = list(OPTICAL_TES_DEVICES)
+    devs = [OPTICAL_TES_DEVICES[n] for n in names]
+    px = [d["alpha"] * d["loop_gain"] / (1.0 + 2.0 * d["beta"]) for d in devs]
+
+    def scaled(key: str) -> list[float]:
+        return [d[key] * 1e-3 * e / (2.0 * np.sqrt(2.0 * np.log(2.0)))
+                / np.sqrt(4.0 * k_b * d["T"] ** 2 * d["C"]) for d in devs]
+
+    fig.add_trace(go.Scatter(x=px, y=scaled("fwhm_from_noise"), mode="markers",
+                             marker=dict(color=amber, size=12, symbol="square"),
+                             name="from measured noise"))
+    fig.add_trace(go.Scatter(x=px, y=scaled("fwhm_measured"), mode="markers+text",
+                             text=[n.removeprefix("TES_") for n in names],
+                             textposition="top center",
+                             marker=dict(color=carmine, size=13, symbol="diamond"),
+                             name="measured with photons"))
+    fig.update_xaxes(type="log", title_text="αℒ/ξ", tickvals=[1000, 3000, 10000],
+                     ticktext=["1000", "3000", "10 000"])
+    fig.update_yaxes(title_text="scaled energy width", rangemode="tozero")
+    return _bundle_layout(fig, "Energy resolution of three optical sensors",
+                          width=430, height=400, legend_y=-0.24, bottom=125)
 
 
 def fig_d11_phononic_band_gap() -> go.Figure:
