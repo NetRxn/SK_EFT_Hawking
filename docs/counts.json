@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-28T11:17:06.618546",
+  "generated": "2026-12-28T05:17:46.096161",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59307,
-    "theorems_total": 33277,
-    "theorems_substantive": 33251,
+    "total_declarations": 59359,
+    "theorems_total": 33314,
+    "theorems_substantive": 33288,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33184,
+    "theorems_kernel_substantive": 33221,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2625,
+    "modules": 2626,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -2588,6 +2588,7 @@
       "SKEFTHawking.TopologicalBand.WilsonDiracTrivial",
       "SKEFTHawking.ToricCodeCenter",
       "SKEFTHawking.TorusAngularPeriod",
+      "SKEFTHawking.TorusBundleLayerPath",
       "SKEFTHawking.TorusBundlePump",
       "SKEFTHawking.TorusChartVelocity",
       "SKEFTHawking.TorusCliffordClosing",
@@ -2643,7 +2644,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17671,
+    "definitions": 17681,
     "structures": 604,
     "instances": 1102,
     "inductives": 136,
@@ -2657,8 +2658,8 @@
   },
   "python": {
     "python_modules": 143,
-    "test_files": 239,
-    "pytest_cases": 8590,
+    "test_files": 238,
+    "pytest_cases": 8581,
     "notebooks": 91,
     "papers": 42,
     "figures": 167
