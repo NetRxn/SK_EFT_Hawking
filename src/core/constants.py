@@ -4153,7 +4153,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'External lattice-positivity input giving α_ADW > 0 in the broken phase.',
     },
     'H_PMNSAnglesFromExactSubstrate': {
-        'statement': 'A PMNS matrix exhibits exact substrate μ-τ row symmetry (holds at θ₂₃ = π/4; NuFit-6.0 best fit 49.1° does NOT satisfy it — row magnitudes differ by ≈0.1).',
+        'statement': 'The rows of the PMNS matrix for μ and τ have equal magnitudes. This holds when θ₂₃ = π/4 and either θ₁₃ = 0 or cos δ = 0. The NuFit-6.0 best fit for normal ordering (θ₂₃ = 43.3°, δ = 212°) does not satisfy it: the magnitudes differ by up to 0.13.',
         'status': 'active', 'tier': 'headline', 'eliminability': 'hard',
         'module': 'NeutrinoMixing',
         'elimination_path': 'WAVE2-OPEN-2: derive exact μ-τ symmetry from the substrate (vs assume); gates the PMNS prediction (paper40).',
@@ -5920,7 +5920,8 @@ EW_PARAMS = {
 # hypothesis (open in primary literature).
 #
 # Oscillation parameters: NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216,
-# arXiv:2410.05380), normal ordering (NO), 2024 update.
+# arXiv:2410.05380), Table 1, the variant that includes the IceCube and
+# Super-Kamiokande atmospheric data (IC24 with SK-atm).
 # 0νββ bounds: KamLAND-Zen 800 (arXiv:2406.11438), LEGEND-1000 PCDR
 # (arXiv:2107.11462).
 #
@@ -5929,28 +5930,30 @@ EW_PARAMS = {
 # ════════════════════════════════════════════════════════════════════
 
 MAJORANA_PARAMS = {
-    # ── Type-I seesaw scale (Embedding III: M_R = Λ_ADW open hypothesis) ─
-    'M_R_FIDUCIAL_GEV': 1.0e14,           # Fiducial heavy Majorana mass (Type-I seesaw central)
-    'M_R_LOWER_BOUND_GEV': 1.0e9,         # Lower edge with y ≈ y_e electron-like Yukawa
-    'M_R_UPPER_BOUND_GEV': 1.0e15,        # Upper edge with O(1) Yukawa
-    # ── NuFit-6.0 oscillation parameters (NO; 2024 global fit) ──────
-    'DELTA_M_SQ_21_EV2': 7.42e-5,         # Δm²_solar (eV²)
-    'DELTA_M_SQ_31_EV2': 2.515e-3,        # |Δm²_atm| (eV², NO)
-    'THETA_12_DEG': 33.41,                # Solar mixing angle (deg)
-    'THETA_13_DEG': 8.54,                 # Reactor mixing angle (deg)
-    'THETA_23_DEG': 49.1,                 # Atmospheric mixing angle (deg, NO)
-    'DELTA_CP_DEG': 197.0,                # Dirac CP-violating phase (deg)
+    # ── Type-I seesaw scale ─────────────────────────────────────────
+    'M_R_FIDUCIAL_GEV': 1.0e14,           # Reference heavy Majorana mass
+    'M_R_LOWER_BOUND_GEV': 1.0e9,         # Lower end of the scan (y ≈ 1.3e-3 for m₃)
+    'M_R_UPPER_BOUND_GEV': 1.0e15,        # Upper end of the scan (y ≈ 1.3 for m₃)
+    # ── NuFit-6.0, Table 1, IC24 with SK atmospheric data ───────────
+    'DELTA_M_SQ_21_EV2': 7.49e-5,         # Δm²_21 (eV²), both orderings
+    'DELTA_M_SQ_31_EV2': 2.513e-3,        # Δm²_31 (eV², NO)
+    'DELTA_M_SQ_32_IO_EV2': 2.484e-3,     # |Δm²_32| (eV², IO)
+    'THETA_12_DEG': 33.68,                # Solar mixing angle (deg), both orderings
+    'THETA_13_DEG': 8.56,                 # Reactor mixing angle (deg, NO)
+    'THETA_13_IO_DEG': 8.59,              # Reactor mixing angle (deg, IO)
+    'THETA_23_DEG': 43.3,                 # Atmospheric mixing angle (deg, NO)
+    'DELTA_CP_DEG': 212.0,                # Dirac CP-violating phase (deg, NO)
     # ── 0νββ bounds (existing + projected) ───────────────────────────
-    'M_BB_KAMLAND_ZEN_MEV_LOWER': 28.0,   # Most-stringent NME bound (meV)
-    'M_BB_KAMLAND_ZEN_MEV_UPPER': 122.0,  # Conservative NME bound (meV)
-    'M_BB_LEGEND_MEV_LOWER': 9.0,         # LEGEND-1000 99.7% CL discovery sensitivity (meV)
-    'M_BB_LEGEND_MEV_UPPER': 21.0,        # LEGEND-1000 conservative-NME discovery (meV)
+    'M_BB_KAMLAND_ZEN_MEV_LOWER': 28.0,   # Limit with the largest NME (meV)
+    'M_BB_KAMLAND_ZEN_MEV_UPPER': 122.0,  # Limit with the smallest NME (meV)
+    'M_BB_LEGEND_MEV_LOWER': 9.0,         # LEGEND-1000 99.7% CL discovery sensitivity, largest NME (meV)
+    'M_BB_LEGEND_MEV_UPPER': 21.0,        # The same with the smallest NME (meV)
     # ── Wave 2 fiducial Yukawa range for seesaw m_ν predictions ──────
-    'Y_NU_LOWER': 1.0e-3,                 # Electron-Yukawa-like neutrino Yukawa
+    'Y_NU_LOWER': 1.0e-3,                 # Lower end of the Yukawa scan
     'Y_NU_UPPER': 1.0,                    # O(1) "natural" neutrino Yukawa
     # ── Light neutrino mass scale anchors (from Δm² + lightest = 0) ──
     'M_NU_HEAVIEST_EV': 0.0501,           # √|Δm²_31| ≈ 0.05 eV (NO, m_lightest → 0)
-    'M_NU_NEXT_EV': 0.00861,              # √Δm²_21 ≈ 8.61 meV
+    'M_NU_NEXT_EV': 0.00865,              # √Δm²_21 ≈ 8.65 meV
     # ── Wave 4: Symmetric-Mass-Generation (SMG) substrate-bridge parameters ─
     # Deep-research-anchored values per Lit-Search/Phase-5z/Phase 5z Wave 4 —
     # SMG Substrate Phase Diagram.md §2 (verdict 2026-04-27).

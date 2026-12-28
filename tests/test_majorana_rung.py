@@ -19,65 +19,74 @@ from src.core.formulas import (
     m_nu_heaviest_from_atmospheric_splitting,
     pmns_unitary_matrix,
     m_beta_beta_effective,
+    m_beta_beta_range,
     majorana_rung_z16_compatibility_index,
     majorana_decoupling_suppression,
     weinberg_induced_neutrino_mass,
 )
+
+V_HIGGS = EW_PARAMS['V_EW_GEV'] / math.sqrt(2)  # ⟨H⁰⟩, 174.1 GeV
 
 
 class TestSeesawNeutrinoMass:
     """Type-I seesaw m_ν = y² v² / M_R — algebraic invariants."""
 
     def test_central_fiducial(self):
-        # y = 1, v = 246 GeV, M_R = 1e14 GeV → m_ν ≈ 0.6 eV
-        m_nu_gev = seesaw_neutrino_mass(1.0, 246.22, 1.0e14)
-        m_nu_ev = m_nu_gev * 1.0e9
-        assert 0.5 < m_nu_ev < 0.7
+        # y = 1, v = 174.1 GeV, M_R = 1e14 GeV → m_ν ≈ 0.30 eV
+        m_nu_ev = seesaw_neutrino_mass(1.0, V_HIGGS, 1.0e14) * 1.0e9
+        assert m_nu_ev == pytest.approx(0.3031, abs=1e-4)
+
+    def test_same_convention_as_the_top_yukawa(self):
+        # y v is the Dirac mass. For the top quark it must be the top mass.
+        assert EW_PARAMS['Y_TOP'] * V_HIGGS == pytest.approx(EW_PARAMS['M_TOP_GEV'], rel=1e-3)
+
+    def test_eigenvalue_of_the_mass_matrix(self):
+        # The light eigenvalue of [[0, m_D], [m_D, M_R]] is m_D²/M_R up to (m_D/M_R)²
+        y, m_r = 0.3, 1.0e6
+        light = min(abs(np.linalg.eigvalsh([[0, y * V_HIGGS], [y * V_HIGGS, m_r]])))
+        assert seesaw_neutrino_mass(y, V_HIGGS, m_r) == pytest.approx(light, rel=1e-6)
+
+    def test_top_yukawa_at_1e16_gev_is_below_both_splittings(self):
+        m_nu_ev = seesaw_neutrino_mass(EW_PARAMS['Y_TOP'], V_HIGGS, 1.0e16) * 1e9
+        assert m_nu_ev == pytest.approx(0.00298, abs=1e-5)
+        assert m_nu_ev < MAJORANA_PARAMS['M_NU_NEXT_EV']
 
     def test_M_R_upper_band_matches_observed_with_O1_yukawa(self):
-        # With y = 1 and m_ν = 0.05 eV, M_R should be ~1.2e15 GeV (upper band)
-        m_r = seesaw_m_r_from_observed(1.0, 246.22, 0.05e-9)
-        assert 1.0e15 < m_r < 2.0e15
+        m_r = seesaw_m_r_from_observed(1.0, V_HIGGS, 0.05e-9)
+        assert m_r == pytest.approx(6.06e14, rel=1e-3)
 
-    def test_M_R_lower_band_matches_observed_with_electron_yukawa(self):
-        # With y = 3e-6 (electron-Yukawa-like) and m_ν = 0.05 eV,
-        # M_R should be roughly 1e1 GeV — way too small to be heavy seesaw.
-        # The lower band 1e9 GeV corresponds to y ~ 0.03 (deep research band).
-        # Validate algebraic relation, not deep-research bounds:
-        y_low = math.sqrt(MAJORANA_PARAMS['M_R_LOWER_BOUND_GEV'] *
-                          MAJORANA_PARAMS['M_NU_HEAVIEST_EV'] * 1e-9 /
-                          EW_PARAMS['V_EW_GEV'] ** 2)
-        m_r = seesaw_m_r_from_observed(y_low, EW_PARAMS['V_EW_GEV'],
-                                       MAJORANA_PARAMS['M_NU_HEAVIEST_EV'] * 1e-9)
-        # Round-trip must reproduce the lower bound
-        assert m_r == pytest.approx(MAJORANA_PARAMS['M_R_LOWER_BOUND_GEV'],
-                                    rel=1e-9)
+    @pytest.mark.parametrize('bound, y', [('M_R_LOWER_BOUND_GEV', 1.29e-3),
+                                          ('M_R_UPPER_BOUND_GEV', 1.29)])
+    def test_yukawa_at_the_ends_of_the_scan(self, bound, y):
+        # The values quoted in the provenance of the two ends
+        m_r = seesaw_m_r_from_observed(y, V_HIGGS, MAJORANA_PARAMS['M_NU_HEAVIEST_EV'] * 1e-9)
+        assert m_r == pytest.approx(MAJORANA_PARAMS[bound], rel=1e-2)
 
     def test_seesaw_inversion_round_trip(self):
         # m_ν → M_R → m_ν round-trip
-        y, v, m_nu = 0.5, 246.22, 0.05e-9
+        y, v, m_nu = 0.5, V_HIGGS, 0.05e-9
         m_r = seesaw_m_r_from_observed(y, v, m_nu)
         m_nu_back = seesaw_neutrino_mass(y, v, m_r)
         assert m_nu_back == pytest.approx(m_nu, rel=1e-12, abs=0)
 
     def test_seesaw_monotonicity_in_M_R(self):
         # Larger M_R → smaller m_ν (Type-I seesaw signature)
-        m_nu_1 = seesaw_neutrino_mass(1.0, 246.22, 1.0e13)
-        m_nu_2 = seesaw_neutrino_mass(1.0, 246.22, 1.0e14)
-        m_nu_3 = seesaw_neutrino_mass(1.0, 246.22, 1.0e15)
+        m_nu_1 = seesaw_neutrino_mass(1.0, V_HIGGS, 1.0e13)
+        m_nu_2 = seesaw_neutrino_mass(1.0, V_HIGGS, 1.0e14)
+        m_nu_3 = seesaw_neutrino_mass(1.0, V_HIGGS, 1.0e15)
         assert m_nu_1 > m_nu_2 > m_nu_3
         # Factor-of-10 in M_R should give factor-of-10 in m_ν (linear)
         assert m_nu_1 == pytest.approx(10 * m_nu_2, rel=1e-12, abs=0)
         assert m_nu_2 == pytest.approx(10 * m_nu_3, rel=1e-12, abs=0)
 
     def test_zero_yukawa_gives_zero_mass(self):
-        assert seesaw_neutrino_mass(0.0, 246.22, 1e14) == 0.0
+        assert seesaw_neutrino_mass(0.0, V_HIGGS, 1e14) == 0.0
 
     def test_negative_or_zero_M_R_raises(self):
         with pytest.raises(ValueError):
-            seesaw_neutrino_mass(1.0, 246.22, 0.0)
+            seesaw_neutrino_mass(1.0, V_HIGGS, 0.0)
         with pytest.raises(ValueError):
-            seesaw_neutrino_mass(1.0, 246.22, -1e14)
+            seesaw_neutrino_mass(1.0, V_HIGGS, -1e14)
 
     def test_zero_or_negative_v_raises(self):
         with pytest.raises(ValueError):
@@ -90,14 +99,14 @@ class TestNeutrinoMassFromOscillations:
     def test_m_nu_heaviest_NO_value(self):
         m3 = m_nu_heaviest_from_atmospheric_splitting(
             MAJORANA_PARAMS['DELTA_M_SQ_31_EV2'])
-        # NuFit-6.0 best fit |Δm²_31| → m₃ ≈ 0.0501 eV
+        # NuFit-6.0 best fit Δm²_31 → m₃ ≈ 0.0501 eV
         assert m3 == pytest.approx(MAJORANA_PARAMS['M_NU_HEAVIEST_EV'],
                                    rel=1e-3)
 
     def test_m_nu_next_value_consistency(self):
         m2 = m_nu_heaviest_from_atmospheric_splitting(
             MAJORANA_PARAMS['DELTA_M_SQ_21_EV2'])
-        # m₂ ≈ √Δm²_21 ≈ 8.61 meV
+        # m₂ ≈ √Δm²_21 ≈ 8.65 meV
         assert m2 == pytest.approx(MAJORANA_PARAMS['M_NU_NEXT_EV'],
                                    rel=1e-3)
 
@@ -125,8 +134,8 @@ class TestPMNSUnitarity:
 
     def test_unitarity_with_majorana_phases(self):
         U = pmns_unitary_matrix(
-            np.deg2rad(33.41), np.deg2rad(8.54), np.deg2rad(49.1),
-            np.deg2rad(197), alpha_1=0.7, alpha_2=1.3,
+            np.deg2rad(33.68), np.deg2rad(8.56), np.deg2rad(43.3),
+            np.deg2rad(212), alpha_1=0.7, alpha_2=1.3,
         )
         I = U @ U.conj().T
         assert np.allclose(I, np.eye(3), atol=1e-12)
@@ -146,8 +155,8 @@ class TestPMNSUnitarity:
         # row magnitudes squared (per element) should match Dirac case
         U_dirac = self._u_at_nufit()
         U_majorana = pmns_unitary_matrix(
-            np.deg2rad(33.41), np.deg2rad(8.54), np.deg2rad(49.1),
-            np.deg2rad(197), alpha_1=0.7, alpha_2=1.3,
+            np.deg2rad(33.68), np.deg2rad(8.56), np.deg2rad(43.3),
+            np.deg2rad(212), alpha_1=0.7, alpha_2=1.3,
         )
         # For each entry, |U_dirac[i,j]| == |U_majorana[i,j]|
         assert np.allclose(np.abs(U_dirac), np.abs(U_majorana), atol=1e-12)
@@ -157,25 +166,61 @@ class TestEffectiveMajoranaMass:
     """0νββ amplitude m_ββ — embedding-agnostic algebraic content."""
 
     def test_m_bb_NO_with_massless_lightest(self):
-        # NuFit-6.0, NO, m_lightest = 0:
-        # m_ββ ≈ 1-4 meV (out of LEGEND-1000 reach per deep research §4.2)
+        # Below the LEGEND-1000 sensitivity for every choice of phases
         U = pmns_unitary_matrix(
-            np.deg2rad(33.41), np.deg2rad(8.54), np.deg2rad(49.1),
-            np.deg2rad(197),
+            np.deg2rad(33.68), np.deg2rad(8.56), np.deg2rad(43.3),
+            np.deg2rad(212),
         )
         m_bb = m_beta_beta_effective(U, [
             0.0,
             MAJORANA_PARAMS['M_NU_NEXT_EV'],
             MAJORANA_PARAMS['M_NU_HEAVIEST_EV'],
         ])
-        # Expect 1-4 meV in NO
-        assert 1e-3 < m_bb < 4e-3
+        assert 1.4e-3 < m_bb < 3.8e-3
 
-    def test_m_bb_QD_excluded_by_KamLAND_Zen(self):
-        # Quasi-degenerate hierarchy: all masses ~ 0.2 eV
+    def test_equal_masses_are_not_excluded_for_every_matrix_element(self):
+        # At 0.2 eV the phases can lower m_ββ below the weakest KamLAND-Zen limit.
+        s12, s13 = (math.sin(math.radians(MAJORANA_PARAMS[k])) ** 2
+                    for k in ('THETA_12_DEG', 'THETA_13_DEG'))
+        lo, hi = m_beta_beta_range(s12, s13, [200.0] * 3)
+        assert MAJORANA_PARAMS['M_BB_KAMLAND_ZEN_MEV_LOWER'] < lo
+        assert lo < MAJORANA_PARAMS['M_BB_KAMLAND_ZEN_MEV_UPPER'] < hi
+
+    def test_legend_covers_inverted_ordering_only_for_most_matrix_elements(self):
+        dm32, dm21 = (MAJORANA_PARAMS[k] for k in ('DELTA_M_SQ_32_IO_EV2', 'DELTA_M_SQ_21_EV2'))
+        s12, s13 = (math.sin(math.radians(MAJORANA_PARAMS[k])) ** 2
+                    for k in ('THETA_12_DEG', 'THETA_13_IO_DEG'))
+        lo, hi = m_beta_beta_range(s12, s13, [math.sqrt(dm32 - dm21) * 1e3,
+                                              math.sqrt(dm32) * 1e3, 0.0])
+        assert lo == pytest.approx(18.4, abs=1.3)  # arXiv:2107.11462
+        assert MAJORANA_PARAMS['M_BB_LEGEND_MEV_LOWER'] < lo
+        assert lo < MAJORANA_PARAMS['M_BB_LEGEND_MEV_UPPER']
+        assert hi == pytest.approx(48.2, abs=0.1)
+
+    @pytest.mark.parametrize('m1', [0.0, 3.0, 40.0])
+    def test_range_is_the_envelope_over_the_phases(self, m1):
+        p = MAJORANA_PARAMS
+        masses = [m1, math.hypot(m1, 1e3 * math.sqrt(p['DELTA_M_SQ_21_EV2'])),
+                  math.hypot(m1, 1e3 * math.sqrt(p['DELTA_M_SQ_31_EV2']))]
+        angles = [math.radians(p[k]) for k in ('THETA_12_DEG', 'THETA_13_DEG', 'THETA_23_DEG',
+                                               'DELTA_CP_DEG')]
+        phases = np.linspace(0, 2 * np.pi, 72, endpoint=False)
+        values = [m_beta_beta_effective(pmns_unitary_matrix(*angles, a, b), masses)
+                  for a in phases for b in phases]
+        lo, hi = m_beta_beta_range(math.sin(angles[0]) ** 2, math.sin(angles[1]) ** 2, masses)
+        assert lo - 1e-9 <= min(values) <= lo + 0.05 * hi
+        assert 0.995 * hi <= max(values) <= hi + 1e-9
+
+    def test_range_rejects_bad_input(self):
+        with pytest.raises(ValueError):
+            m_beta_beta_range(1.2, 0.02, [0, 1, 2])
+        with pytest.raises(ValueError):
+            m_beta_beta_range(0.3, 0.02, [-1, 1, 2])
+
+    def test_m_bb_at_equal_masses_without_majorana_phases(self):
         U = pmns_unitary_matrix(
-            np.deg2rad(33.41), np.deg2rad(8.54), np.deg2rad(49.1),
-            np.deg2rad(197),
+            np.deg2rad(33.68), np.deg2rad(8.56), np.deg2rad(43.3),
+            np.deg2rad(212),
         )
         m_bb = m_beta_beta_effective(U, [0.2, 0.2, 0.2])
         # m_ββ should be substantially above the 28 meV most-stringent bound
@@ -206,8 +251,7 @@ class TestZ16Compatibility:
         assert majorana_rung_z16_compatibility_index(0) == 0
 
     def test_index_periodic_mod_16(self):
-        # Embedding III with N = 19 (next bounded solution from
-        # HiddenSectorClassification.all_singlet_solutions_bounded)
+        # N = 19 is the next solution in HiddenSectorClassification.all_singlet_solutions_bounded
         assert majorana_rung_z16_compatibility_index(19) == 3
         assert majorana_rung_z16_compatibility_index(35) == 3
 
@@ -241,19 +285,14 @@ class TestWave2bDecouplingHelpers:
         assert d6 < d5  # at E < Λ, (E/Λ)² < (E/Λ)
 
     def test_weinberg_induced_neutrino_mass_at_canonical(self):
-        # Paper 21 §6: Weinberg op at v = 246.22 GeV, Λ_ADW = 10^14 GeV
-        # gives m_ν ≈ 0.0606 eV — atmospheric mass scale
-        m_nu_gev = weinberg_induced_neutrino_mass(246.22, 1.0e14)
-        m_nu_ev = m_nu_gev * 1e9
-        assert m_nu_ev == pytest.approx(0.0606, rel=1e-3)
+        # c = 0.1 and Λ = 10^14 GeV give 0.030 eV
+        m_nu_ev = weinberg_induced_neutrino_mass(V_HIGGS, 1.0e14) * 1e9
+        assert m_nu_ev == pytest.approx(0.0303, rel=1e-3)
 
-    def test_weinberg_at_canonical_within_LEGEND_reach_band(self):
-        # Cross-check: 0.0606 eV is within the inverted-ordering m_ββ
-        # band that LEGEND-1000 will probe
-        m_nu_ev = weinberg_induced_neutrino_mass(246.22, 1.0e14) * 1e9
-        # Atmospheric mass scale ≈ 50 meV; Weinberg estimate gives 60 meV
-        # — within an O(1) factor of √Δm²_atm
-        assert 0.04 < m_nu_ev < 0.08
+    def test_weinberg_operator_agrees_with_the_seesaw(self):
+        # Integrating out ν_R gives c/Λ = y²/M_R
+        assert weinberg_induced_neutrino_mass(V_HIGGS, 2.0e13, c_wilson=0.09) == pytest.approx(
+            seesaw_neutrino_mass(0.3, V_HIGGS, 2.0e13), rel=1e-12, abs=0)
 
     def test_decoupling_suppression_invalid_k_raises(self):
         with pytest.raises(ValueError):
@@ -271,7 +310,7 @@ class TestWave2bDecouplingHelpers:
         with pytest.raises(ValueError):
             weinberg_induced_neutrino_mass(0.0, 1.0e14)
         with pytest.raises(ValueError):
-            weinberg_induced_neutrino_mass(246.22, -1.0)
+            weinberg_induced_neutrino_mass(V_HIGGS, -1.0)
 
 
 class TestMajoranaRungParametersConsistency:
@@ -296,9 +335,12 @@ class TestMajoranaRungParametersConsistency:
         assert MAJORANA_PARAMS['THETA_13_DEG'] < MAJORANA_PARAMS['THETA_12_DEG']
         assert MAJORANA_PARAMS['THETA_13_DEG'] < MAJORANA_PARAMS['THETA_23_DEG']
 
-    def test_theta_23_near_maximal(self):
-        # NuFit-6.0 best fit ≈ 49.1° (very close to 45°)
-        assert abs(MAJORANA_PARAMS['THETA_23_DEG'] - 45.0) < 10.0
+    def test_angles_reproduce_the_sines_in_the_nufit_table(self):
+        # NuFit-6.0, Table 1, IC24 with SK atmospheric data: the sin² column
+        for key, sin2 in [('THETA_12_DEG', 0.308), ('THETA_13_DEG', 0.02215),
+                          ('THETA_13_IO_DEG', 0.02231), ('THETA_23_DEG', 0.470)]:
+            assert math.sin(math.radians(MAJORANA_PARAMS[key])) ** 2 == pytest.approx(
+                sin2, rel=3e-3)
 
     def test_kamland_zen_bound_brackets_legend_reach(self):
         # KamLAND-Zen current bound is above LEGEND-1000 projected reach

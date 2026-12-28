@@ -1252,35 +1252,27 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         name="fig_seesaw_y_m_r_band",
         function="fig_seesaw_y_m_r_band",
         caption=(
-            "Phase 5z Wave 2 — Type-I seesaw (y, M_R) plane. Three diagonal "
-            "contours mark fixed light-neutrino masses m_ν via "
-            "m_ν = y² v² / M_R: m₃ ≈ 0.0501 eV (atmospheric anchor, NO), "
-            "m₂ ≈ 8.61 meV (solar anchor), and m_ν = 0.1 eV (cosmology cap). "
-            "Shaded band: natural seesaw region between m₃ and the 0.1 eV cap. "
-            "Star: top-Yukawa anchor at GUT scale (canonical seesaw point). "
-            "Diamond: Wave-2 lower scan anchor (Y_NU_LOWER × M_R_LOWER_BOUND). "
-            "Lean: MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R."
+            "Heavy Majorana mass M_R = y² v²/m_ν against the Yukawa coupling y, with v = "
+            "174.1 GeV, for m_ν = 0.050 eV (√Δm²₃₁, solid) and 0.0087 eV (√Δm²₂₁, dashed). "
+            "Dotted line: the top-quark Yukawa coupling in the same convention. Lean: "
+            "MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R."
         ),
-        needs_experiments=False, expected_traces=6,
+        needs_experiments=False, expected_traces=2,
         expected_axes={"xaxis": "y", "yaxis": "M_R"},
-        physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
+        physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
         name="fig_m_beta_beta_vs_m_lightest",
         function="fig_m_beta_beta_vs_m_lightest",
         caption=(
-            "Phase 5z Wave 2 — m_ββ vs m_lightest 'lobster plot' at NuFit-6.0 "
-            "best-fit angles. Both NO and IO bands shown, swept over the full "
-            "Majorana-phase Monte Carlo. Horizontal bands: KamLAND-Zen 800 "
-            "current bound (28-122 meV at 90% CL, NME spread) and LEGEND-1000 "
-            "projected discovery reach (9-21 meV). Wave-2 conclusion (deep "
-            "research §4): IO is fully discoverable by LEGEND-1000; most of "
-            "NO is out of reach. Embedding-agnostic across I/II/III. "
-            "Lean: NeutrinoMixing.PMNSMatrix."
+            "Range of m_ββ over all Majorana phases against the lightest neutrino mass, for "
+            "normal and inverted ordering at the best fit of NuFit-6.0. Grey bands: spread "
+            "over nuclear matrix elements of the KamLAND-Zen upper limit (28 to 122 meV, 90% "
+            "CL) and of the LEGEND-1000 discovery sensitivity (9 to 21 meV, 99.7% CL)."
         ),
         needs_experiments=False, expected_traces=2,
         expected_axes={"xaxis": "m_lightest", "yaxis": "m_ββ"},
-        physics_checks=[], color_keys=["amber", "steel_blue", "cross"],
+        physics_checks=[], color_keys=["amber", "steel_blue"],
     ),
     FigureSpec(
         name="fig_G_N_emerg_parameter_scan",

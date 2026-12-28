@@ -2600,8 +2600,8 @@ CITATION_REGISTRY = {
                     'src/core/provenance.py'],
         'provides': [],
         'notes': 'LEGEND-1000 PCDR. Projected 99.7% CL discovery sensitivity '
-                 'T_{1/2} = 1.3 × 10²⁸ yr; m_ββ = 9-21 meV reach. Covers full '
-                 'inverted-ordering parameter space at 10 yr live time. '
+                 'T_{1/2} = 1.3 × 10²⁸ yr; m_ββ = 9-21 meV reach at 10 yr '
+                 'live time. The smallest m_ββ for inverted ordering is 18.4 ± 1.3 meV. '
                  'Source for MAJORANA.M_BB_LEGEND_*. Verified via arXiv abstract '
                  'page 2026-04-25.',
     },

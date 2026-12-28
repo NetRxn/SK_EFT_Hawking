@@ -1624,16 +1624,12 @@ PARAMETER_PROVENANCE = {
     },
 
     # ════════════════════════════════════════════════════════════════
-    # Phase 5z Wave 2: Majorana Rung — Sterile-Neutrino + PMNS
+    # Neutrino masses and mixing
     # ════════════════════════════════════════════════════════════════
-    # Embedding III per Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-
-    # Neutrino Embedding for the Majorana Rung.md (verdict 2026-04-25).
-    # Oscillation values from NuFit-6.0 global fit (Esteban et al. JHEP
-    # 12 (2024) 216, arXiv:2410.05380). 0νββ bounds: KamLAND-Zen 800
-    # (arXiv:2406.11438) and LEGEND-1000 PCDR (arXiv:2107.11462).
-    # Citations verified 2026-04-25 in CITATION_REGISTRY (NuFit60 +
-    # KamLANDZen800 + LEGEND1000 all doi_verified=True after CrossRef +
-    # arXiv WebFetch round).
+    # Oscillation values: NuFit-6.0 (arXiv:2410.05380), Table 1, the variant
+    # with the IceCube and Super-Kamiokande atmospheric data. 0νββ: KamLAND-Zen
+    # (arXiv:2406.11438) and the LEGEND-1000 design report (arXiv:2107.11462).
+    # In m_ν = y² v²/M_R, v = V_EW/√2 = 174.1 GeV.
     # ════════════════════════════════════════════════════════════════
 
     'MAJORANA.M_R_FIDUCIAL_GEV': {
@@ -1641,273 +1637,268 @@ PARAMETER_PROVENANCE = {
         'unit': 'GeV',
         'tier': 'PROJECTED',
         'source': 'Type-I seesaw central scale (Mohapatra & Smirnov, Annu. Rev. Nucl. Part. Sci. 56, 569 (2006), hep-ph/0603118)',
-        'detail': 'Fiducial heavy-Majorana mass M_R for Type-I seesaw with O(1) Yukawa: '
-                  'm_ν ~ y² v² / M_R ⇒ M_R ~ y² · 246² / 0.05e-9 ≈ 1.2e15 GeV at y=1; '
-                  'M_R ≈ 1e14 GeV is the central fiducial taken across canonical reviews. '
-                  'In Embedding III, M_R is the Z₁₆-invariant ADW condensate scale Λ_ADW; '
-                  'the derivation Λ_ADW → M_R is OPEN in primary literature (WAVE2-OPEN-1).',
+        'detail': 'Reference value of the heavy Majorana mass. With m_ν = y² v²/M_R and v = 174.1 '
+                  'GeV, y = 1 and m_ν = 0.050 eV give M_R = 6.0 × 10¹⁴ GeV, and y = 1 with M_R = 10¹⁴'
+                  ' GeV gives m_ν = 0.30 eV.',
         'doi': '10.1146/annurev.nucl.56.080805.140534',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — fiducial Type-I seesaw scale. Used as anchor for '
-                              'the Wave 2 m_ν prediction scan in src/majorana_rung/. Per '
-                              'feedback_citation_verification_required, primary-source '
-                              'WebFetch verification of the Mohapatra-Smirnov review is '
-                              'deferred to Stage 10 paper-21 citation round.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, not a measured value.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'WAVE2-OPEN-1: M_R = Λ_ADW is a tracked-hypothesis, not a derived theorem. '
-                 'Substrate parameters (Λ_UV, N_f, G_c) leave M_R as a fit parameter in all '
-                 'current ADW / Wetterich / Volovik sources. See deep research Block §2.',
+        'notes': 'M_R is an input. No derivation from the substrate parameters is known to us '
+                 '(hypothesis H_MR_FromPairingGap).',
     },
     'MAJORANA.M_R_LOWER_BOUND_GEV': {
         'value': 1.0e9,
         'unit': 'GeV',
-        'tier': 'DERIVED',
-        'source': 'Type-I seesaw with electron-Yukawa-like ν Yukawa (deep research Block 2.2)',
-        'detail': 'Lower edge of the seesaw band: with y ≈ y_e ≈ 3e-6 (electron-Yukawa-like) '
-                  'and m_ν ≈ 0.05 eV, the seesaw relation m_ν = y² v² / M_R gives '
-                  'M_R ≈ 9e-12 · 246² / 0.05e-9 GeV ≈ 1e9 GeV. Sets the lower envelope of '
-                  'M_R in the (y, M_R) plane consistent with NuFit-6.0 mass splittings.',
-        'doi': '10.1007/JHEP08(2024)217',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'DERIVED — algebraic from y_lower + m_ν_heaviest. Cross-check '
-                              'against Fang et al. JHEP 08 (2024) 217 confirms 10⁹ GeV is '
-                              'standard low-y endpoint. WebFetch deferred per Stage 10.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Used in Wave 2 phenomenological scan as the lower band of the (y, M_R) '
-                 'plane that reproduces observed Δm²_atm.',
+        'tier': 'PROJECTED',
+        'source': 'Lower end of the scan in M_R',
+        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this mass needs y = 1.3 × 10⁻³. It is not a '
+                  'physical lower bound: a smaller Yukawa coupling allows a smaller M_R.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, recomputed with formulas.seesaw_m_r_from_observed.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Lower end of the scan.',
     },
     'MAJORANA.M_R_UPPER_BOUND_GEV': {
         'value': 1.0e15,
         'unit': 'GeV',
-        'tier': 'DERIVED',
-        'source': 'Type-I seesaw with O(1) Yukawa (deep research Block 2.2)',
-        'detail': 'Upper edge of the seesaw band: with y ≈ 1 (top-Yukawa-like) and '
-                  'm_ν ≈ 0.05 eV, M_R ≈ 1.2e15 GeV. Sets the upper envelope; consistent '
-                  'with cosmological-inflation/leptogenesis fits (Kawasaki & Yanagida, '
-                  'JHEP 11 (2023) 106, arXiv:2304.10100, reheating ~ 10⁸–10¹⁰ GeV with '
-                  'right-handed leptons living at higher M_R).',
-        'doi': '10.1007/JHEP08(2024)217',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'DERIVED — algebraic from y_upper + m_ν_heaviest.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Upper band of the Wave 2 (y, M_R) phenomenological plane.',
+        'tier': 'PROJECTED',
+        'source': 'Upper end of the scan in M_R',
+        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this mass needs y = 1.3. For y = 1 the mass is'
+                  ' 6.0 × 10¹⁴ GeV.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, recomputed with formulas.seesaw_m_r_from_observed.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Upper end of the scan.',
     },
     'MAJORANA.DELTA_M_SQ_21_EV2': {
-        'value': 7.42e-5,
+        'value': 7.49e-05,
         'unit': 'eV²',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Solar mass-squared splitting Δm²_21 = (7.42 ± 0.21) × 10⁻⁵ eV² from the '
-                  'NuFit-6.0 global three-flavor oscillation fit (KamLAND reactor + solar '
-                  'experiments dominant). Normal ordering best fit.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'Δm²₂₁ = (7.49 ± 0.19) × 10⁻⁵ eV², the same for both mass orderings.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit value, reported in deep research Block 2.3 '
-                              'and Wikipedia PMNS summary. Primary-source WebFetch deferred '
-                              'to Stage 10 paper-21 citation round.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 2 oscillation anchor. Enters m_ν_next via √Δm²_21 ≈ 8.6 meV.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': '√Δm²₂₁ = 8.65 meV is the mass m₂ for normal ordering with a massless lightest '
+                 'neutrino.',
     },
     'MAJORANA.DELTA_M_SQ_31_EV2': {
-        'value': 2.515e-3,
+        'value': 0.002513,
         'unit': 'eV²',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Atmospheric mass-squared splitting |Δm²_31| = (2.515 ± 0.028) × 10⁻³ eV² '
-                  '(NO best fit). T2K + NOvA + IceCube DeepCore + reactor dominant.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'Δm²₃₁ = (2.513 +0.021 −0.019) × 10⁻³ eV², normal ordering.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit value, normal ordering.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 2 oscillation anchor. Enters m_ν_heaviest via √|Δm²_31| ≈ 50 meV (NO).',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': '√Δm²₃₁ = 50.1 meV is the mass m₃ for normal ordering with a massless lightest '
+                 'neutrino.',
     },
     'MAJORANA.THETA_12_DEG': {
-        'value': 33.41,
+        'value': 33.68,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Solar mixing angle θ₁₂ = 33.41° (NO best fit; sin²θ₁₂ = 0.303 ± 0.012). '
-                  'Reactor + solar.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₁₂ = 33.68° (+0.73 −0.70), sin²θ₁₂ = 0.308, the same for both orderings.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit angle.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'PMNS standard-parameterization angle. Wave 2 NeutrinoMixing.lean records.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Solar mixing angle.',
     },
     'MAJORANA.THETA_13_DEG': {
-        'value': 8.54,
+        'value': 8.56,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Reactor mixing angle θ₁₃ = 8.54° (NO; sin²θ₁₃ = 0.02203 ± 0.00056). '
-                  'Daya Bay, RENO, Double Chooz dominant.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₁₃ = 8.56° ± 0.11°, sin²θ₁₃ = 0.02215, normal ordering.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit angle.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Smallness of θ₁₃ unexplained in either Wave 2 embedding (deep research §3.1).',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Reactor mixing angle.',
     },
     'MAJORANA.THETA_23_DEG': {
-        'value': 49.1,
+        'value': 43.3,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Atmospheric mixing angle θ₂₃ = 49.1° (NO; sin²θ₂₃ = 0.572). T2K + NOvA. '
-                  'Near-maximal; whether truly maximal vs slightly off is the leading '
-                  'open phenomenological question for the next-generation T2HK / DUNE.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₂₃ = 43.3° (+1.0 −0.8), sin²θ₂₃ = 0.470, normal ordering. The 3σ range is 41.3° '
+                  'to 49.9°. The variant without the Super-Kamiokande atmospheric data gives 48.5°, '
+                  'so the octant is not settled.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit angle (NO; IO has slightly different '
-                              'central value but inside 1σ).',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Near-maximal θ₂₃ unexplained in Embedding I/III; "predicted ≈ π/4 from '
-                 'composite μ-τ symmetry" claim under Embedding II is unrealized in any '
-                 'primary source (deep research §3.2). Wave 2 marks as fit, not derived.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Atmospheric mixing angle. An input, not derived.',
     },
     'MAJORANA.DELTA_CP_DEG': {
-        'value': 197.0,
+        'value': 212.0,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Dirac CP-violating phase δ_CP = 197° (NO best fit, ~1σ around 195–230°). '
-                  'CP-conservation (δ_CP = 0 or π) disfavored at ~2.4σ in NO.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'δ_CP = 212° (+26 −41), normal ordering. The 3σ range is 124° to 364°.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit phase. Substantial uncertainty remains; '
-                              'Wave 2 NeutrinoMixing.lean records the value as a free parameter.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Free parameter in Embedding I/III; predicted near ±π/2 only under full '
-                 'μ-τ reflection symmetry (not realized in any primary source).',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Dirac CP phase. An input, not derived.',
+    },
+    'MAJORANA.DELTA_M_SQ_32_IO_EV2': {
+        'value': 0.002484,
+        'unit': 'eV²',
+        'tier': 'MEASURED',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': '|Δm²₃₂| = (2.484 ± 0.020) × 10⁻³ eV², inverted ordering. The table lists Δm²₃₂ = '
+                  '−2.484 × 10⁻³ eV².',
+        'doi': '10.1007/JHEP12(2024)216',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used for the inverted-ordering region of the m_ββ figure.',
+    },
+    'MAJORANA.THETA_13_IO_DEG': {
+        'value': 8.59,
+        'unit': 'deg',
+        'tier': 'MEASURED',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₁₃ = 8.59° ± 0.11°, sin²θ₁₃ = 0.02231, inverted ordering.',
+        'doi': '10.1007/JHEP12(2024)216',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used for the inverted-ordering region of the m_ββ figure.',
     },
     'MAJORANA.M_BB_KAMLAND_ZEN_MEV_LOWER': {
         'value': 28.0,
         'unit': 'meV',
         'tier': 'MEASURED',
-        'source': 'KamLAND-Zen Collaboration, arXiv:2406.11438 (v2 March 2026)',
-        'detail': 'Most-stringent NME bound on m_ββ (effective Majorana mass) from the full '
-                  'KamLAND-Zen 800 dataset: m_ββ < 28 meV (90% CL) using the most-favored '
-                  'NME calculation. Half-life T_{1/2} > 3.8 × 10²⁶ yr.',
-        'doi': '10.48550/arXiv.2406.11438',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'Deep research Block 4.1: bounds 28-122 meV; lower edge '
-                              'corresponds to the most-favorable NME (shell-model). '
-                              'Primary-source WebFetch deferred to Stage 10 paper-21 round.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Excludes the quasi-degenerate (QD) mass-hierarchy region for any embedding '
-                 '— embedding-agnostic bound.',
+        'source': 'KamLAND-Zen Collaboration, Phys. Rev. Lett. 135, 262501 (2025), arXiv:2406.11438',
+        'detail': '90% CL upper limit on m_ββ with the largest of the phenomenological nuclear matrix'
+                  ' elements in Table II (4.77, energy-density functional). Eq. (2): m_ββ < 28 to 122'
+                  ' meV, from T₁/₂ > 3.8 × 10²⁶ yr.',
+        'doi': '10.1103/jkf6-48j8',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Eq. (2) and Table II of the PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'With this matrix element the limit reaches the inverted-ordering region. It does '
+                 'not exclude nearly equal masses for every matrix element: the paper gives '
+                 'm_lightest < 84 to 353 meV.',
     },
     'MAJORANA.M_BB_KAMLAND_ZEN_MEV_UPPER': {
         'value': 122.0,
         'unit': 'meV',
         'tier': 'MEASURED',
-        'source': 'KamLAND-Zen Collaboration, arXiv:2406.11438 (v2 March 2026)',
-        'detail': 'Conservative-NME bound on m_ββ from KamLAND-Zen 800: m_ββ < 122 meV '
-                  '(90% CL) using the least-favorable NME calculation. Half-life same as '
-                  'above (T_{1/2} > 3.8 × 10²⁶ yr); the spread is purely NME-theoretic.',
-        'doi': '10.48550/arXiv.2406.11438',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NME spread covers full QRPA / IBM-2 / shell-model band.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Conservative complement to the 28 meV bound; reports the full NME envelope.',
+        'source': 'KamLAND-Zen Collaboration, Phys. Rev. Lett. 135, 262501 (2025), arXiv:2406.11438',
+        'detail': 'The same limit with the smallest matrix element in Table II (1.11, quasiparticle '
+                  'random-phase approximation).',
+        'doi': '10.1103/jkf6-48j8',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Eq. (2) and Table II of the PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'The spread from 28 to 122 meV is that of the matrix elements.',
     },
     'MAJORANA.M_BB_LEGEND_MEV_LOWER': {
         'value': 9.0,
         'unit': 'meV',
         'tier': 'PROJECTED',
         'source': 'LEGEND-1000 PCDR, arXiv:2107.11462',
-        'detail': 'LEGEND-1000 99.7% CL discovery sensitivity at most-favored NME: '
-                  'm_ββ ≈ 9 meV after 10 years live time. Covers the entire inverted-ordering '
-                  '(IO) parameter space.',
+        'detail': 'm_ββ that corresponds to the 99.7% CL discovery sensitivity T₁/₂ = 1.3 × 10²⁸ yr '
+                  'after 10 years, with the largest nuclear matrix element.',
         'doi': '10.48550/arXiv.2107.11462',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — experiment under construction; design report '
-                              'specifies sensitivity range 9–21 meV.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the PDF: "9 − 21 meV in 10 yr of live time".',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Reach: discovers IO if real. Embedding-agnostic experimental target.',
+        'notes': 'The smallest m_ββ for inverted ordering is 18.4 ± 1.3 meV in the same report.',
     },
     'MAJORANA.M_BB_LEGEND_MEV_UPPER': {
         'value': 21.0,
         'unit': 'meV',
         'tier': 'PROJECTED',
         'source': 'LEGEND-1000 PCDR, arXiv:2107.11462',
-        'detail': 'LEGEND-1000 99.7% CL discovery sensitivity at conservative NME: '
-                  'm_ββ ≈ 21 meV. Conservative complement to the 9 meV reach.',
+        'detail': 'The same sensitivity with the smallest nuclear matrix element. It is above the '
+                  'smallest m_ββ for inverted ordering, 18.4 ± 1.3 meV, so the inverted ordering is '
+                  'covered for most matrix elements but not for all.',
         'doi': '10.48550/arXiv.2107.11462',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — design report range upper end.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the PDF. The report says that the sensitivity "comes within a few '
+                              'standard deviations of covering the inverted ordering parameter space for all four'
+                              ' of the primary many-body methods".',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Conservative-NME LEGEND-1000 reach.',
+        'notes': 'Compare the limits in M_BB_KAMLAND_ZEN_MEV_*, which have the same kind of spread.',
     },
     'MAJORANA.Y_NU_LOWER': {
         'value': 1.0e-3,
         'unit': 'dimensionless',
         'tier': 'PROJECTED',
-        'source': 'Type-I seesaw natural-Yukawa range (deep research Block 2.2)',
-        'detail': 'Lower edge of the Wave 2 neutrino-Yukawa scan: y ≈ 10⁻³ (much smaller '
-                  'than electron Yukawa y_e ≈ 3e-6 but still in the "natural" envelope '
-                  'used as the lower fiducial in canonical seesaw reviews). Pairs with '
-                  'M_R_LOWER_BOUND_GEV to reproduce m_ν_heaviest.',
+        'source': 'Lower end of the scan in the Yukawa coupling',
+        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this coupling needs M_R = 6.0 × 10⁸ GeV. The '
+                  'electron Yukawa coupling is about 3 × 10⁻⁶.',
         'doi': None,
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — operational scan choice. Not a measured value.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, not a measured value.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Wave 2 Yukawa-overlap scan lower bound.',
+        'notes': 'Lower end of the scan.',
     },
     'MAJORANA.Y_NU_UPPER': {
         'value': 1.0,
         'unit': 'dimensionless',
         'tier': 'PROJECTED',
-        'source': 'Type-I seesaw O(1) upper anchor (deep research Block 2.2)',
-        'detail': 'Upper edge of the Wave 2 neutrino-Yukawa scan: y ~ 1 (top-Yukawa-like). '
-                  'Pairs with M_R_UPPER_BOUND_GEV.',
+        'source': 'Upper end of the scan in the Yukawa coupling',
+        'detail': 'Close to the top-quark Yukawa coupling. At m_ν = 0.050 eV it needs M_R = 6.0 × '
+                  '10¹⁴ GeV.',
         'doi': None,
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — O(1) upper anchor.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, not a measured value.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Wave 2 Yukawa-overlap scan upper bound.',
+        'notes': 'Upper end of the scan.',
     },
     'MAJORANA.M_NU_HEAVIEST_EV': {
         'value': 0.0501,
         'unit': 'eV',
         'tier': 'DERIVED',
-        'source': 'Derived from |Δm²_31| (NuFit-6.0) at m_lightest → 0',
-        'detail': 'Heaviest light-neutrino mass m₃ ≈ √|Δm²_31| ≈ 0.0501 eV in the normal-'
-                  'ordering massless-lightest limit. Used as the seesaw target m_ν.',
+        'source': '√Δm²₃₁ from NuFit-6.0 with a massless lightest neutrino',
+        'detail': 'm₃ = √(Δm²₃₁ + m_lightest²) = 0.0501 eV for normal ordering and m_lightest = 0.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'Standard derivation: m₃ = √(Δm²_31 + m_lightest²) ≈ √Δm²_31 '
-                              'at m_lightest = 0.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 2 seesaw target. m_ν = y² v² / M_R must reproduce this value.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from DELTA_M_SQ_31_EV2.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'A lower bound on the heaviest mass for normal ordering.',
     },
     'MAJORANA.M_NU_NEXT_EV': {
-        'value': 0.00861,
+        'value': 0.00865,
         'unit': 'eV',
         'tier': 'DERIVED',
-        'source': 'Derived from Δm²_21 (NuFit-6.0) at m_lightest → 0',
-        'detail': 'Next-heaviest light-neutrino mass m₂ ≈ √Δm²_21 ≈ 8.61 meV in the NO '
-                  'massless-lightest limit.',
+        'source': '√Δm²₂₁ from NuFit-6.0 with a massless lightest neutrino',
+        'detail': 'm₂ = √(Δm²₂₁ + m_lightest²) = 8.65 meV for normal ordering and m_lightest = 0.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'Standard derivation: m₂ = √(Δm²_21 + m_lightest²) ≈ √Δm²_21.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from DELTA_M_SQ_21_EV2.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used as the next mass anchor for the seesaw scan; less constraining than m₃.',
     },
 
