@@ -1,40 +1,30 @@
 # D11 — Prior Art & Novelty Record
 
 **Bundle:** D11 — Kernel-Verified Topological Band Theory & Metamaterial Substrate
-**Compiled:** 2026-07-30, at first content-lift.
-**Method:** `skeft-qa:research-scout` sweep over whitelisted scholarly sources
-(arXiv API, DOI resolution, official project documentation), **plus direct
-grep/read of the pinned local Mathlib and PhysLib checkouts** — the latter is
-the strongest evidence class here and is exempt from the query-coverage caveats
-in §5.
+**Compiled:** 2026-07-30 at first content-lift; §1, §3 and §5 replaced 2026-12-27.
+**Method:** literature search, public code search (Lean, Rocq, Isabelle, Agda) and direct reading of
+the pinned Mathlib and PhysLib sources. The query list and dates are on issue #527.
 
-**Pin at time of survey:** toolchain `leanprover/lean4:v4.32.0`, Mathlib rev
-`81a5d257`, PhysLib rev `c4843367`.
+**Pin:** toolchain `leanprover/lean4:v4.36.0`, Mathlib `fc4f59e5`, PhysLib `75b21373`.
 
-> **Standing rule for every claim below.** Novelty is stated *to our knowledge*
-> and scoped to the checks actually performed. This bundle's sibling precedent
-> is not hypothetical: Phase 6BD's novelty claim was **refuted** by QBlue
-> (Rocq, arXiv:2509.18583), and Phase 6EA's original novelty claim was
-> **refuted inside our own dependency tree**. Unhedged "first in any prover"
-> language is a Stage-13 finding, not a stylistic preference.
+> **Standing rule.** The paper makes no claim of priority. A search that finds nothing is reported as
+> a search, with its terms, and never as evidence of absence. Code repositories are part of every
+> search.
 
 ---
 
-## 1. What is genuinely novel (claim-ready)
+## 1. What exists and what the paper adds
 
-For all six surveyed areas, **no prior formalization of the target physics was
-found in any interactive theorem prover**. The defensible claims, in descending
-order of evidential strength:
-
-| # | Claim | Strength |
+| Topic | Existing formal work (all Lean 4) | What the paper says |
 |---|---|---|
-| N1 | **We are aware of no PRIOR formalization, in any proof assistant, of a Chern number or Chern class OF A VECTOR BUNDLE** (the topological invariant). ⚠️ Carve-out, mirrored from the paper 2026-07-31 (D11 Stage-13 4.1): this group's own `ChernBridge.lean` defines a categorical Chebyshev *marker* (`categoricalChernExpansion`, `realSpaceChernAt`) that a companion bundle describes in Chern language. It is a real-valued Chebyshev evaluation, not an integer bundle invariant, so it does not falsify N1 — but the claim must not stand unqualified against our own tree. In Mathlib all 14 occurrences of the string `Chern` are `Chernoff`; a case-insensitive sweep for `ChernClass\|PontryaginClass\|StiefelWhitney\|EulerClass\|characteristic class` returns no matches. | **Highest** — direct read of the pinned artifact |
-| N2 | **The Chern–Weil route is structurally unavailable in Mathlib**, not merely unformalized: it needs (a) differential forms on manifolds, (b) integration of forms over manifolds, (c) de Rham cohomology, (d) characteristic classes — and Mathlib has none of the four. | **Highest** — direct read; and a *stronger* statement than N1 |
-| N3 | **No FHS-style / lattice / discretized-Brillouin-zone Chern computation exists in any prover.** | High |
-| N4 | **No acoustic or phononic band structure exists in any prover** — no mass-spring lattice, acoustic Bloch operator, or band-gap existence result. An arXiv sweep pairing "theorem prover" with phononic / acoustic-metamaterial / effective-medium returned **zero** results. | High |
-| N5 | **No exceptional points, PT symmetry, or non-Hermitian topology in any prover.** A 25-result arXiv sweep pairing "formalization" with "non-Hermitian" returned physics-formalism papers exclusively — zero proof-assistant papers. | High, with the AFP caveat in §5 |
-| N6 | **No Maxwell–Garnett, Hashin–Shtrikman, or periodic-homogenization formalization in any prover.** | Medium-high |
-| N7 | **No Bloch's theorem for periodic Schrödinger operators, band gap, honeycomb/graphene, or Haldane model in any prover.** | High |
+| Lattice value = continuum value | `hyllios/lean_dft` `Band.quantization`: every C¹ periodic rank-one projector, all sufficiently fine grids, existential threshold | cited as the general theorem; ours names the grid for one model |
+| Haldane Chern number −1 | `google-deepmind/formal-papers-2023`, arXiv:2311.00918: Berry integral and Hall conductance at zero staggered mass, second-neighbour amplitude in (0,1] | not new; ours is at masses 1, 5 and 6 with t = t₂ = 1 |
+| Integer Hall conductance, other Chern values | `Kuprel/quantum`; `LionSR/TNLean`; `rdlnmrn/purelib` | cited |
+| Chern classes | `TauCetiProject/TauCeti`; `FormalCommons/symplectic-geometry` | cited |
+| A named grid certified for a named model; a named grid proved to fail | none found | reported as the outcome of a search |
+| Phononic gaps, exceptional points and PT symmetry, Maxwell–Garnett, honeycomb bands | `google-deepmind/formal-papers`: arXiv:2401.06689, 2202.02554, 2206.02926, 2211.09282 | cited; ours are not presented as first formalizations |
+
+The coarse-grid effect is known: the source of the construction estimates a critical mesh size.
 
 ---
 
@@ -54,13 +44,13 @@ hopping `t`; a localized-state orthonormal basis; the Hamiltonian
 `energyEigenstate k`; `energyEigenvalue k = E0 − 2t·cos(ka)`; and the
 time-independent Schrödinger equation.
 
-**Carve-out wording:** it is **1D, single-band, and gapless**, its Brillouin
+**What the file covers:** it is **1D, single-band, and gapless**, its Brillouin
 zone is a *real interval* — not a torus, not a manifold — and it carries no
 multi-band matrix Bloch Hamiltonian, no band gap, no Berry connection or
 curvature, no topological invariant, no vector bundle over the BZ, no
-honeycomb, no Haldane model, and no non-Hermitian content. D11's diatomic
-two-band model was built precisely *because* a gap cannot exist in a single
-band.
+honeycomb, no Haldane model, and no non-Hermitian content. This describes that
+file only: `PhyslibAlpha` has multi-band Bloch matrices and a honeycomb crystal (§3), and other
+libraries have the topological invariants (§1).
 
 **Also:** the only `Berry` string in PhysLib is a bibliography line citing
 Berry 1984 next to a solid-angle definition in
@@ -77,41 +67,12 @@ the cohomology rings of spheres, the torus, the Klein bottle, the real and
 complex projective **planes**, and infinite **real** projective space.
 Related: arXiv:2212.04182 (cohomology rings), arXiv:2504.08664 (Steenrod squares).
 
-> ⚠️ **CORRECTED 2026-07-31 (D11 Stage-13 round-9 BLOCKER 1.1).** Three earlier
-> drafts of this entry, and the carve-out below, said **ℂP^∞**. The development
-> contains no ℂP^∞: the abstract reads "real/complex projective *planes*, and
-> infinite *real* projective space", so its infinite projective space is ℝP^∞,
-> whose ring H\*(ℝP^∞;ℤ/2) is the Stiefel–Whitney substrate — **not** the
-> ℤ[c₁] = H\*(ℂP^∞) from which Chern classes are defined. The substitution was
-> load-bearing in the wrong direction: it made our own carve-out concede more
-> than the source supports.
+Its infinite projective space is the real one. It does not contain the cohomology ring of ℂP^∞.
 
-**Carve-out wording (the paper's own, verbatim — `paper_draft.tex` §Novelty).**
-That development's §4.4 is "The Thom isomorphism and the Gysin sequence", and its
-Gysin map is stated as $(-)\smile e$ with $e$ constructed per fibration: the Euler
-class in substance, though the words "Euler" and "Chern" do not appear in it. Our
-claim is therefore narrower than "the machinery is absent": it is that no assistant
-**defines the Chern classes of a vector bundle**, which is a different object from a
-per-fibration Euler class. That development does not contain the cohomology ring of
-ℂP^∞: its infinite projective space is the *real* one, whose ring is the
-Stiefel–Whitney substrate H\*(ℝP^∞;ℤ/2), not the ℤ[c₁] from which Chern classes are
-defined, so the carve-out claims no more than the source supports.
-
-**Scope of the verification.** Confirmed against the **full v2 PDF** (40 pages,
-text-extracted), not only the abstract: `Euler` 0 occurrences, `Chern` 0,
-`characteristic class` 0; `Thom` 6 and `Gysin` 16. The development **does** formalize
-the Thom isomorphism (§4.4, generalizing Brunerie 2016), stated as
-$\varphi_i : H^i(B,R) \cong \tilde H^{i+n}(\tilde E,R)$.
-
-> ⚠️ **CORRECTED 2026-08-14 (D11 Stage-13 findings `1951:1.2` and `0009:N4`).** This
-> block previously read "*no proof assistant defines Chern classes or Chern numbers*"
-> — dropping **of a vector bundle**, the qualifier the paper retains and on which the
-> whole `ChernBridge` carve-out depends, so this file stated a strictly stronger
-> novelty claim than the paper it backs and contradicted its own N1 record sixty lines
-> above. It also closed with "*Verified by direct fetch — the abstract does not mention
-> … Thom class*": true of the abstract, but positioned as the evidential basis for the
-> carve-out's **scope**, where §4.4 contradicts it. The claim is now the paper's
-> wording and the verification is stated at the scope the evidence was gathered at.
+**How the paper uses it.** §4.4 of that development is "The Thom isomorphism and the Gysin
+sequence". Its Gysin map is a cup product with a class constructed for each fibration, which plays
+the role of an Euler class; the words "Euler" and "Chern" do not occur in it. The paper says this and
+draws no conclusion about Chern classes in other assistants: Tau Ceti defines them (§1).
 
 ### C3 — Isabelle/HOL winding numbers
 
@@ -172,10 +133,11 @@ forms with exterior derivative and `d∘d = 0` — **on normed spaces only**, wi
 the manifold version an explicit in-source TODO; the Poincaré lemma **for
 1-forms on convex sets**; the divergence theorem; curve integrals.
 
-**Version-pinning is mandatory.** State the Mathlib claim as *"as of Mathlib
-rev `81a5d257` (v4.32.0)"*. Mathlib moves fast and has *recently* gained
-differential forms on normed spaces and covariant derivatives; an unpinned
-"Mathlib has no X" could be falsified between submission and review.
+**Version-pinning is mandatory.** State Mathlib claims at revision `fc4f59e5` (v4.36.0). That
+revision has no string `Chern` other than `Chernoff`, no differential forms on manifolds, no
+characteristic classes and no Jordan normal form. PhysLib `75b21373` has Bloch's theorem for general
+hopping matrices and the honeycomb crystal in `PhyslibAlpha`; its topological-band module is a
+placeholder.
 
 ---
 
@@ -215,27 +177,15 @@ Supporting: F. Bloch, Z. Physik **52**, 555 (1929); Hasan & Kane,
 
 ## 5. Honest coverage gaps — read before asserting any absence
 
-1. **The Isabelle AFP was not directly searchable.** `isa-afp.org` is outside
-   the research agent's fetch whitelist and the arXiv API indexes metadata
-   only, so AFP entries without an arXiv preprint are **invisible to this
-   survey** — and AFP is exactly where Isabelle linear-algebra and topology
-   formalizations live. Claims N5 and the bulk–boundary/index-theorem negative
-   should be read as **medium-high, not high**, until a direct AFP search is
-   run for at least: `Jordan_Normal_Form`, `Perron_Frobenius`, `Winding_Number`,
-   `Simplicial_Complexes`, `Ordinary_Differential_Equations`.
-2. **AFP `Jordan_Normal_Form` is UNVERIFIED.** It is believed to exist but
-   could not be tied to a resolvable whitelisted source. **Do not cite it**
-   without an independent check — this is precisely the class of claim that
-   becomes a review BLOCKER.
+1. **Isabelle, Rocq and Agda** were searched by keyword only. The AFP entry `Jordan_Normal_Form`
+   (Thiemann and Yamada, 2015) exists and is cited.
+2. **The external Lean repositories** are known from search excerpts and READMEs. None was rebuilt.
 3. **HOL4 and PVS have the weakest coverage in this survey.** Neither publishes
    much on arXiv. Nothing relevant was found, but confidence is materially
    lower than for Lean/Agda/Coq. Soften to *"we are not aware of"* rather than
    *"there is no"* for those two specifically.
-4. **Negative results are bounded by query coverage.** Each "nothing found"
-   rests on arXiv abstract/metadata search plus direct inspection of the local
-   checkouts. Formalization work living only in an unpublished repository would
-   not surface. The Mathlib/PhysLib claims are **exempt** — those are direct
-   reads of the artifact.
+4. **Negative results are bounded by query coverage**, and large collections of machine-written
+   formalizations change quickly. Repeat the search before submission.
 5. **APS pages return HTTP 403 to automated fetches.** For TKNN and Haldane,
    verification was (a) DOI registration and resolution to APS, and (b) the
    full citation string read from the Hasan–Kane RMP PDF bibliography. The APS

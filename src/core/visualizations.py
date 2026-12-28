@@ -2553,13 +2553,13 @@ def fig_adw_effective_potential() -> go.Figure:
     fig.add_hline(y=0, line=dict(color="rgba(0,0,0,0.2)", width=1))
 
     fig.update_xaxes(title_text="C / \u039B", range=[0, 1])
-    fig.update_yaxes(title_text="V<sub>eff</sub> / \u039B\u2074")
+    fig.update_yaxes(title_text="V<sub>eff</sub> / \u039B\u2074", range=[-0.0025, 0.01])
 
     apply_layout(fig,
         height=450, width=700,
         title=dict(text="<b>ADW Effective Potential: Phase Transition</b>",
                    font=TITLE_FONT),
-        legend=dict(x=0.35, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
+        legend=dict(x=0.02, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
     )
 
     return fig
@@ -2609,7 +2609,10 @@ def fig_adw_phase_diagram() -> go.Figure:
                        showarrow=False, font=dict(size=13, color=COLORS["dissipative"]))
 
     fig.update_xaxes(title_text="G / G<sub>c</sub>")
-    fig.update_yaxes(title_text="C / \u039B (tetrad VEV)", range=[0, 1.0])
+    # Above the cutoff the sharp-cutoff model is not reliable.
+    fig.add_hline(y=1.0, line=dict(color="rgba(0,0,0,0.4)", width=1, dash="dot"),
+                  annotation_text="cutoff", annotation_position="top left")
+    fig.update_yaxes(title_text="C / \u039B (tetrad VEV)", range=[0, 1.45])
 
     apply_layout(fig,
         height=450, width=700,
@@ -3445,7 +3448,7 @@ def fig_vestigial_effective_potential():
     N_f = 4
     G_c = adw_critical_coupling(Lambda, N_f)
 
-    C_range = np.linspace(0, 0.6 * Lambda, 200)
+    C_range = np.linspace(0, 0.9 * Lambda, 200)
 
     ratios = [0.5, 0.9, 2.0]
     labels = [
@@ -3474,7 +3477,7 @@ def fig_vestigial_effective_potential():
         title=dict(text="<b>Effective Potential V<sub>eff</sub>(C)</b>", font=TITLE_FONT),
         xaxis_title="C / \u039b",
         yaxis_title="V<sub>eff</sub>(C)",
-        legend=dict(x=0.35, y=0.98, bgcolor="rgba(255,255,255,0.9)"),
+        legend=dict(x=0.98, y=0.55, xanchor="right", bgcolor="rgba(255,255,255,0.9)"),
     )
     fig.update_yaxes(range=[-0.002, 0.005])
 
@@ -5054,7 +5057,7 @@ def fig_drinfeld_equivalence_structure() -> go.Figure:
 
 
 def fig_modular_invariance_phase() -> go.Figure:
-    """Modular T-transformation phase vs number of SM generations.
+    """Conjugate of the modular T-transformation phase vs number of SM generations.
 
     Shows e^{2πi·c₋/24} for c₋ = 8N_f. The phase is 1 (modular invariant)
     only when N_f is a multiple of 3. Visualizes WHY N_f = 3 is special.
@@ -5132,16 +5135,16 @@ def fig_modular_invariance_phase() -> go.Figure:
 
     # Constraint annotation
     fig.add_annotation(
-        x=1.25, y=0.25,
+        x=1.04, y=0.12,
         text="<b>24 | c₋</b><br>N<sub>f</sub> ≡ 0 mod 3",
         showarrow=True, arrowhead=2, arrowcolor=COLORS["Rb87"],
-        ax=40, ay=-30,
+        ax=30, ay=-70,
         font=dict(size=13, color=COLORS["Rb87"], family=FONT['family']),
         align='left',
     )
 
     fig.update_layout(
-        title=dict(text="Framing Anomaly: T-Phase e<sup>2πi·c₋/24</sup> vs Generation Count",
+        title=dict(text="Framing Anomaly: Conjugate T-Phase e<sup>2πi·c₋/24</sup> vs Generation Count",
                    font=TITLE_FONT),
         xaxis=dict(title="Re(phase)", range=[-1.4, 1.6], scaleanchor="y",
                    showgrid=True, gridcolor="rgba(0,0,0,0.08)",
@@ -7097,150 +7100,92 @@ def fig_graphene_snr_frequency():
     return fig
 
 
-def fig_sfdm_velocity_threshold_step():
-    """Fig 106: Paper 17 money-plot left panel — DM-galaxy offset vs
-    v_infall/c_s for SFDM, SIDM, and CDM.
+def fig_sfdm_merger_compression():
+    """Density excess behind a front in the Berezhiani-Khoury condensate.
 
-    The defining SFDM smoking-gun observable: a step function at M=1.
-    SIDM predicts a smooth monotonic rise; CDM predicts zero offset at
-    all Mach numbers. This comparison is unique to SFDM and motivates
-    the 5-target Euclid/Roman stacking strategy.
+    Against the infall speed over the sound speed. The lower curve is adiabatic
+    with two equal bodies. The upper curve has a much denser partner and loses
+    all heat. Five merging clusters are marked.
+
+    Lean: ``SFDMMergerForecast.excess_of_driven_speed``, ``compression_bound_driven``.
     """
     from src.dark_sector.sfdm_merger_forecast import (
         CANONICAL_MERGERS,
-        MERGER_A520,
-        MERGER_BULLET,
-        MERGER_EL_GORDO,
-        MERGER_MACS_J0025,
-        MERGER_PANDORA,
-        cdm_dm_galaxy_offset_kpc,
-        mach_number,
-        sfdm_dm_galaxy_offset_kpc,
-        sidm_dm_galaxy_offset_kpc,
+        DRIVEN_FRACTION_DENSE,
+        DRIVEN_FRACTION_EQUAL,
+        adiabatic_excess,
+        maximum_excess,
+        speed_ratio,
     )
-    from src.dark_sector.sfdm_sk_eft import C_S_KMS_FIDUCIAL, HaloMassClass
 
-    c_s = C_S_KMS_FIDUCIAL[HaloMassClass.SUBCLUSTER]
-    mach_range = np.linspace(0.3, 3.0, 300)
+    def low(x):
+        return 100 * adiabatic_excess(DRIVEN_FRACTION_EQUAL * float(x))
 
-    sfdm_offsets = [sfdm_dm_galaxy_offset_kpc(M) for M in mach_range]
-    sidm_offsets = [sidm_dm_galaxy_offset_kpc(M, sigma_over_m=1.0) for M in mach_range]
-    cdm_offsets = [cdm_dm_galaxy_offset_kpc(M) for M in mach_range]
+    def high(x):
+        return 100 * maximum_excess(DRIVEN_FRACTION_DENSE * float(x))
 
+    ratios = np.linspace(1.0, 2.8, 181)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=sfdm_offsets,
-        name='SFDM (velocity-threshold step)',
-        line=dict(color=COLORS['steel_blue'], width=3),
-    ))
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=sidm_offsets,
-        name='SIDM (σ/m = 1 cm²/g, smooth rise)',
-        line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
-    ))
-    fig.add_trace(go.Scatter(
-        x=mach_range, y=cdm_offsets,
-        name='CDM (null)',
-        line=dict(color='grey', width=1.5, dash='dot'),
-    ))
-
-    # Overlay canonical merger Mach numbers as markers (y at 150 kpc).
-    merger_names_short = {
-        MERGER_BULLET.name: "Bullet",
-        MERGER_EL_GORDO.name: "El Gordo",
-        MERGER_PANDORA.name: "Pandora",
-        MERGER_A520.name: "A520",
-        MERGER_MACS_J0025.name: "MACS J0025",
-    }
-    x_marker = []
-    labels = []
-    for merger in CANONICAL_MERGERS:
-        M = mach_number(merger.v_infall_kms, c_s)
-        x_marker.append(M)
-        labels.append(merger_names_short.get(merger.name, merger.name))
-    fig.add_trace(go.Scatter(
-        x=x_marker, y=[160.0] * len(x_marker),
-        mode='markers+text',
-        text=labels,
-        textposition='top center',
-        marker=dict(size=10, color=COLORS['dissipative'], symbol='diamond'),
-        name='Canonical mergers (BK fiducial)',
-        showlegend=True,
-    ))
-
-    # Mark M = 1 threshold.
-    fig.add_vline(x=1.0, line_dash='solid', line_color=COLORS['horizon'],
-                  line_width=1.5, annotation_text='M = 1 (Landau threshold)',
-                  annotation_position='top right')
-
+    fig.add_trace(go.Scatter(x=ratios, y=[low(x) for x in ratios],
+                             name='Adiabatic, equal bodies',
+                             line=dict(color=COLORS['steel_blue'], width=2.5)))
+    fig.add_trace(go.Scatter(x=ratios, y=[high(x) for x in ratios],
+                             name='Upper bound, dense partner',
+                             line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
+                             fill='tonexty', fillcolor='rgba(46,134,171,0.12)'))
+    for m in CANONICAL_MERGERS:
+        x = speed_ratio(m)
+        fig.add_trace(go.Scatter(x=[x, x], y=[low(x), high(x)],
+                                 mode='lines+markers', showlegend=False,
+                                 line=dict(color='#444444', width=1.5),
+                                 marker=dict(size=8, color='#444444')))
+        fig.add_annotation(x=x, y=low(x), text=m.name, showarrow=False, textangle=-45,
+                           xanchor='right', yanchor='top', xshift=6, yshift=-6)
     apply_layout(fig,
-        xaxis=dict(title='Mach number M = v_infall / c_s',
-                   range=[0.3, 3.0]),
-        yaxis=dict(title='DM–galaxy offset (kpc)', range=[-10, 220]),
-        title=dict(text='Money Plot Left — Velocity-Threshold DM–Galaxy Offset',
-                   font=TITLE_FONT),
-        height=500, width=750,
-        showlegend=True,
+        xaxis={**LAYOUT_TEMPLATE['xaxis'], 'title': 'Infall speed / sound speed',
+               'range': [1.0, 2.8]},
+        yaxis={**LAYOUT_TEMPLATE['yaxis'], 'title': 'Density excess (%)', 'range': [0, 250]},
+        legend=dict(x=0.02, y=0.98, bgcolor='white'),
+        margin=dict(l=70, r=30, t=20, b=60), height=450, width=700,
     )
     return fig
 
 
-def fig_sfdm_stacked_kappa_profile():
-    """Fig 107: Paper 17 money-plot right panel — stacked κ profile for
-    N = 30 and N = 50 mergers across Euclid and Roman.
+def fig_sfdm_merger_count():
+    """Merging clusters needed for 3 sigma against the size of the compressed region.
 
-    Shows the expected SFDM convergence-amplitude sensitivity as a
-    function of stacking depth, with the 3σ and 5σ thresholds marked.
-    Demonstrates the "conditional GO" verdict: first 3σ achievable by
-    ~2028, 5σ by ~2029-2030.
+    A cube of compressed condensate, shape noise only. Each band runs from the
+    lower to the upper end of the compression.
+
+    Lean: ``SFDMMergerForecast.lensing_snr_scales``, ``three_sigma_iff``.
     """
-    from src.dark_sector.sfdm_merger_forecast import (
-        EUCLID_WIDE,
-        MERGER_BULLET,
-        ROMAN_HLSS,
-        forecast_single_merger,
-        stacked_snr,
-    )
+    from src.dark_sector.sfdm_merger_forecast import SURVEYS, cube, forecast_all
 
-    bullet = forecast_single_merger(MERGER_BULLET)
-    N_range = np.arange(1, 151)
-
-    stacked_euclid = [stacked_snr(bullet.snr_euclid, int(N)) for N in N_range]
-    stacked_roman = [stacked_snr(bullet.snr_roman, int(N)) for N in N_range]
-
+    sides = np.geomspace(60.0, 400.0, 60)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=N_range, y=stacked_euclid,
-        name=f'Euclid (n_gal={EUCLID_WIDE.n_gal_arcmin2:.0f}/arcmin², σ_γ={EUCLID_WIDE.shape_noise:.2f})',
-        line=dict(color=COLORS['steel_blue'], width=2.5),
-    ))
-    fig.add_trace(go.Scatter(
-        x=N_range, y=stacked_roman,
-        name=f'Roman HLSS (n_gal={ROMAN_HLSS.n_gal_arcmin2:.0f}/arcmin², σ_γ={ROMAN_HLSS.shape_noise:.2f})',
-        line=dict(color=COLORS['amber'], width=2.5, dash='dash'),
-    ))
-
-    # 3σ and 5σ thresholds.
-    fig.add_hline(y=3.0, line_dash='dot', line_color='green',
-                  annotation_text='3σ', annotation_position='top right')
-    fig.add_hline(y=5.0, line_dash='dot', line_color='purple',
-                  annotation_text='5σ', annotation_position='top right')
-
-    # Mark N = 30 and N = 50 from W1b stacking strategy.
-    fig.add_vline(x=30.0, line_dash='dashdot', line_color='grey',
-                  annotation_text='N = 30', annotation_position='bottom left')
-    fig.add_vline(x=50.0, line_dash='dashdot', line_color='grey',
-                  annotation_text='N = 50', annotation_position='bottom')
-
+    styles = ((COLORS['steel_blue'], 'rgba(46,134,171,0.22)', 'solid'),
+              (COLORS['amber'], 'rgba(241,143,1,0.22)', 'dash'))
+    for survey, (color, fill, dash) in zip(SURVEYS, styles):
+        bounds = []
+        for attr in ('snr_max', 'snr'):
+            row = []
+            for side in sides:
+                values = [getattr(r, attr)[survey.name] for r in forecast_all(cube(float(side)))]
+                row.append(9.0 / np.mean(np.square(values)))
+            bounds.append(row)
+        for k, row in enumerate(bounds):
+            fig.add_trace(go.Scatter(x=sides, y=row, name=survey.name, showlegend=k == 1,
+                                     line=dict(color=color, width=2, dash=dash),
+                                     fill='tonexty' if k else None, fillcolor=fill))
+    log = {'type': 'log', 'zeroline': False}
     apply_layout(fig,
-        xaxis=dict(title='Number of stacked mergers N', type='log',
-                   range=[np.log10(1), np.log10(200)]),
-        yaxis=dict(title='Stacked SNR (Bullet-referenced)',
-                   range=[0, 10]),
-        title=dict(text='Money Plot Right — Stacked SFDM Sonic-Boom S/N vs N',
-                   font=TITLE_FONT),
-        height=500, width=750,
-        showlegend=True,
+        xaxis={**LAYOUT_TEMPLATE['xaxis'], **log, 'title': 'Side of the compressed region (kpc)',
+               'tickvals': [60, 100, 200, 300, 400], 'range': [np.log10(60), np.log10(400)]},
+        yaxis={**LAYOUT_TEMPLATE['yaxis'], **log, 'title': 'Clusters needed for 3σ',
+               'tickvals': [1, 10, 100, 1000, 10000],
+               'ticktext': ['1', '10', '100', '1000', '10000'], 'range': [0, 4]},
+        legend=dict(x=0.98, y=0.98, xanchor='right', bgcolor='white'),
+        margin=dict(l=70, r=30, t=20, b=60), height=450, width=700,
     )
     return fig
 
@@ -7285,8 +7230,8 @@ def fig_phase5x_candidate_viability_matrix():
             title='Basic viability verdict',
             tickmode='array',
             tickvals=[0, 1],
-            ticktext=['NOT VIABLE', 'VIABLE'],
-            range=[-0.2, 5.5],
+            ticktext=['not viable', 'viable'],
+            range=[-0.2, 5.2],
         ),
         yaxis=dict(title='', automargin=True),
         title=dict(
@@ -7294,82 +7239,8 @@ def fig_phase5x_candidate_viability_matrix():
                   '(Lean: <i>phase5x_candidates_viability_matrix</i>)'),
             font=TITLE_FONT,
         ),
-        height=480, width=1500,
-        margin=dict(l=80, r=560, t=60, b=70),
-    )
-    return fig
-
-
-def fig_phase5x_empirical_hook_ranking():
-    """Fig 109: Paper 17 §9 — Five empirical hooks ranked by Phase 5x
-    detectability + timeline.
-
-    Visual of Lean theorem ``empirical_hook_ranking_strict``. The merger
-    sonic boom is the top-priority Phase 5x observable; direct nuclear
-    recoil is last because every candidate is invisible (CC2).
-
-    Cross-refs:
-        Lean: ``DarkSectorSynthesis.empirical_hook_ranking_strict``
-        Python: ``src.dark_sector.synthesis.HOOK_PRIORITY``
-    """
-    from src.dark_sector.synthesis import (
-        HOOK_PRIORITY,
-        EmpiricalHook,
-        ranked_empirical_hooks,
-    )
-
-    labels = {
-        EmpiricalHook.MERGER_SONIC_BOOM:
-            "SFDM cluster-merger sonic boom (Euclid/Roman, first 3σ ~2028)",
-        EmpiricalHook.FRACTON_CORE_CUSP:
-            "Fracton DM core-cusp resolution (next-gen dwarf kinematics)",
-        EmpiricalHook.EP_VIOLATION_STEP:
-            "EP violation η ~ 1e-18 (STEP, Phase 6 vestigial)",
-        EmpiricalHook.DESI_DR3:
-            "DESI DR3 w(z) evolution (2026-2027)",
-        EmpiricalHook.DIRECT_NUCLEAR_RECOIL:
-            "Direct nuclear recoil (DARWIN — predicted null)",
-    }
-    waves = {
-        EmpiricalHook.MERGER_SONIC_BOOM: "W5 (PROMOTED, money plot)",
-        EmpiricalHook.FRACTON_CORE_CUSP: "W7 (Drilldown)",
-        EmpiricalHook.EP_VIOLATION_STEP: "Phase 6 (W6 gated)",
-        EmpiricalHook.DESI_DR3: "W3 (KV reframed)",
-        EmpiricalHook.DIRECT_NUCLEAR_RECOIL: "All kinds (CC2)",
-    }
-
-    hooks = ranked_empirical_hooks()
-    priorities = [HOOK_PRIORITY[h] for h in hooks]
-    texts = [labels[h] for h in hooks]
-    wave_tags = [waves[h] for h in hooks]
-
-    # Colour top hook differently (it is the Paper 17 money plot).
-    colors = [COLORS['steel_blue'] if i == 0 else COLORS['amber']
-              for i in range(len(hooks))]
-
-    fig = go.Figure()
-    fig.add_trace(go.Bar(
-        x=priorities,
-        y=texts,
-        orientation='h',
-        marker=dict(color=colors),
-        text=wave_tags,
-        textposition='outside',
-        showlegend=False,
-    ))
-    # Reverse so that rank 1 appears at the top.
-    fig.update_yaxes(autorange="reversed")
-
-    apply_layout(fig,
-        xaxis=dict(title='Phase 5x hook priority score (5 = top)',
-                   range=[0, 7]),
-        yaxis=dict(title='', automargin=True),
-        title=dict(
-            text=('Phase 5x empirical hook ranking '
-                  '(Lean: <i>empirical_hook_ranking_strict</i>)'),
-            font=TITLE_FONT,
-        ),
-        height=460, width=900,
+        height=480, width=980,
+        margin=dict(l=80, r=30, t=60, b=70),
     )
     return fig
 
@@ -8473,7 +8344,7 @@ def fig_c_GW_vs_ligo_constraint():
         marker=dict(symbol="star", size=18,
                     color=COLORS["amber"],
                     line=dict(width=1, color="black")),
-        text=["GW170817-compatible<br>(χ_vest = 1 ± 3×10⁻¹⁵)"],
+        text=["GW170817-compatible<br>(χ_vest = 1 ± 6×10⁻¹⁵)"],
         textposition="bottom right",
         textfont=dict(size=10),
         showlegend=False,
@@ -9382,144 +9253,72 @@ def fig_polyakov_loop_deconfinement():
 
 
 def fig_zhitnitsky_de_theta_scan():
-    """Phase 6c Wave 1: Zhitnitsky DE prediction across Λ_QCD with
-    correctness-push falsification of both-mechanism activation.
+    """The QCD topological density against the observed vacuum density.
 
-    Left panel: ρ_DE (Zhitnitsky) vs Λ_QCD on log scale, with horizontal
-    band at observed ρ_DE = (2.3 meV)^4 ≈ 2.8e-11 eV⁴; the predicted
-    curve crosses the observed band near Λ_QCD ≈ 40 MeV (close to the
-    PDG Λ_QCD ≈ 100 MeV — at the PDG value the Zhitnitsky prediction
-    6.71e-9 eV⁴ sits a factor ≈240 above the observed 2.8e-11 eV⁴, i.e.
-    within ~3 orders without free parameters).
+    Left: `c_H² (8π/3) Λ_QCD⁶/M_P²` against Λ_QCD for three values of the coefficient.
+    Right: its ratio to the observed density against c_H at Λ_QCD = 0.1 GeV.
 
-    Right panel: bar chart showing the cosmological-constant problem
-    suppression — the Zhitnitsky-predicted ρ_DE sits ~120 orders of
-    magnitude below the Planck-natural M_P^4 estimate, demonstrating
-    the QCD-topological-sector mechanism's solution to the hierarchy.
-
-    Lean: StrongCPTopologicalDE.zhitnitsky_DE_at_lambda_qcd_within_3_orders,
-          zhitnitsky_DE_far_below_planck,
-          combined_zhitnitsky_qtheory_exceeds_observation.
-    Source: Van Waerbeke-Zhitnitsky arXiv:2506.14182 (2025);
-            Klinkhamer-Volovik JETP Lett. 91 (2010);
-            Pendlebury PRD 92 (2015) neutron-EDM bound.
+    Lean: StrongCPTopologicalDE.deSitter_selfconsistent_iff,
+          topologicalDE_at_quark_mass_suppression, coefficient_of_observed.
+    Source: Van Waerbeke and Zhitnitsky, arXiv:2506.14182, Eqs. (2) and (3).
     viz-ref: Phase 6c Paper 32 §3
     """
     import numpy as np
-    import plotly.graph_objects as go
     from plotly.subplots import make_subplots
 
     from src.strong_cp_de import (
         LAMBDA_QCD_GEV,
+        QUARK_MASS_COEFFICIENT,
         RHO_DE_OBSERVED_EV4,
-        zhitnitsky_de_eV4,
+        coefficient_for_observed_density,
+        topological_de_eV4,
     )
 
-    fig = make_subplots(
-        rows=1, cols=2,
-        subplot_titles=(
-            "Zhitnitsky ρ_DE prediction vs Λ_QCD (no free parameters)",
-            "Cosmological-constant-problem suppression (~120 orders)",
-        ),
-        column_widths=[0.55, 0.45],
-        horizontal_spacing=0.18,
-    )
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=(
+        "Density against the QCD scale",
+        f"Ratio to observation at \u039b<sub>QCD</sub> = {LAMBDA_QCD_GEV * 1000:.0f} MeV"))
+    fitted = coefficient_for_observed_density()
 
-    # ---------- Left: rho_DE vs Lambda_QCD log-log ----------
-    lambda_grid = np.logspace(-3, 0, 100)  # 1 MeV to 1 GeV
-    rho_predicted = np.array([zhitnitsky_de_eV4(L) for L in lambda_grid])
-    fig.add_trace(
-        go.Scatter(
-            x=lambda_grid * 1000,  # MeV
-            y=rho_predicted,
-            mode="lines",
-            line=dict(color=COLORS["steel_blue"], width=2.5),
-            name="Zhitnitsky ρ_DE",
-            hovertemplate="Λ_QCD = %{x:.1f} MeV<br>ρ = %{y:.3e} eV⁴<extra></extra>",
-        ),
-        row=1, col=1,
-    )
-    # Observed band
-    fig.add_shape(
-        type="rect",
-        x0=1, x1=1000,
-        y0=RHO_DE_OBSERVED_EV4 * 0.3, y1=RHO_DE_OBSERVED_EV4 * 3,
-        fillcolor=COLORS["amber"], opacity=0.25,
-        line=dict(width=0),
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=2, y=RHO_DE_OBSERVED_EV4,
-        text=f"observed<br>ρ_DE ≈ {RHO_DE_OBSERVED_EV4:.1e} eV⁴",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["amber"]),
-        xanchor="left",
-        row=1, col=1,
-    )
-    # PDG Lambda_QCD vertical reference
-    fig.add_shape(
-        type="line",
-        x0=LAMBDA_QCD_GEV * 1000, x1=LAMBDA_QCD_GEV * 1000,
-        y0=1e-15, y1=1e-2,
-        line=dict(color=COLORS["horizon"], width=1.5, dash="dot"),
-        row=1, col=1,
-    )
-    fig.add_annotation(
-        x=LAMBDA_QCD_GEV * 1000 * 1.1, y=1e-13,
-        text="PDG Λ_QCD<br>≈ 100 MeV",
-        showarrow=False,
-        font=dict(size=10, color=COLORS["horizon"]),
-        xanchor="left",
-        row=1, col=1,
-    )
-    fig.update_xaxes(
-        title_text="Λ_QCD [MeV]", type="log",
-        range=[0, 3],  # 1 MeV (10^0) to 1 GeV (10^3)
-        row=1, col=1,
-    )
-    fig.update_yaxes(
-        title_text="ρ_DE [eV⁴]", type="log",
-        range=[-15, -2],  # 10^-15 to 10^-2 eV⁴
-        row=1, col=1,
-    )
+    scales = np.logspace(1, 3, 100)  # MeV
+    for c_h, label, color, dash in (
+        (1.0, "c<sub>H</sub> = 1", COLORS["cross"], "dash"),
+        (QUARK_MASS_COEFFICIENT, f"c<sub>H</sub> = {QUARK_MASS_COEFFICIENT:g} (quark-mass factor)",
+         COLORS["steel_blue"], "solid"),
+        (fitted, f"c<sub>H</sub> = {fitted:.3f} (matches observation)", COLORS["dissipative"], "dot"),
+    ):
+        fig.add_trace(go.Scatter(
+            x=scales, y=[topological_de_eV4(c_h, m / 1000) for m in scales],
+            mode="lines", name=label, line=dict(color=color, width=2.5, dash=dash)), row=1, col=1)
+    fig.add_hline(y=RHO_DE_OBSERVED_EV4, line=dict(color=COLORS["horizon"], width=1.5), row=1, col=1)
+    fig.add_annotation(x=1.03, y=np.log10(RHO_DE_OBSERVED_EV4), text="observed", showarrow=False,
+                       xanchor="left", yanchor="bottom", row=1, col=1)
+    fig.add_vline(x=LAMBDA_QCD_GEV * 1000, line=dict(color="rgba(0,0,0,0.35)", width=1, dash="dot"),
+                  row=1, col=1)
 
-    # ---------- Right: CC-problem suppression bar chart ----------
-    labels = [
-        "Planck-natural<br>M_P⁴",
-        "Zhitnitsky<br>(QCD topological)",
-        "Observed<br>(2.3 meV)⁴",
-    ]
-    values = [1.0e112, zhitnitsky_de_eV4(LAMBDA_QCD_GEV), RHO_DE_OBSERVED_EV4]
-    colors_right = [COLORS["amber"], COLORS["steel_blue"], COLORS["dissipative"]]
+    coefficients = np.logspace(-2.5, 0, 100)
+    fig.add_trace(go.Scatter(
+        x=coefficients, y=[topological_de_eV4(c) / RHO_DE_OBSERVED_EV4 for c in coefficients],
+        mode="lines", showlegend=False, line=dict(color=COLORS["steel_blue"], width=2.5)), row=1, col=2)
+    fig.add_trace(go.Scatter(
+        x=[fitted, QUARK_MASS_COEFFICIENT],
+        y=[1.0, topological_de_eV4(QUARK_MASS_COEFFICIENT) / RHO_DE_OBSERVED_EV4],
+        mode="markers+text", showlegend=False, textposition="bottom right",
+        text=[f"{fitted:.3f}", f"{QUARK_MASS_COEFFICIENT:g}"],
+        marker=dict(size=10, color=[COLORS["dissipative"], COLORS["steel_blue"]],
+                    line=dict(color="black", width=1))), row=1, col=2)
+    fig.add_hline(y=1.0, line=dict(color=COLORS["horizon"], width=1.5), row=1, col=2)
 
-    fig.add_trace(
-        go.Bar(
-            x=labels,
-            y=values,
-            marker_color=colors_right,
-            text=[f"{v:.2e}" for v in values],
-            textposition="outside",
-            textfont=dict(size=10),
-            showlegend=False,
-            hovertemplate="<b>%{x}</b><br>ρ = %{y:.3e} eV⁴<extra></extra>",
-        ),
-        row=1, col=2,
-    )
-    fig.update_yaxes(title_text="ρ [eV⁴]", type="log", row=1, col=2)
-
-    apply_layout(
-        fig,
-        title=dict(
-            text=(
-                "Phase 6c Wave 1 — Zhitnitsky topological dark-energy "
-                "prediction (no free parameters) vs observed ρ_DE"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=580,
-        width=1300,
-        margin=dict(t=110, b=80),
-    )
+    apply_layout(fig, height=480, width=1200, margin=dict(l=80, r=30, t=60, b=130),
+                 legend=dict(orientation="h", x=0, y=-0.2))
+    axis = dict(type="log", dtick=1, exponentformat="power", showline=True, linecolor="black",
+                mirror=True, ticks="outside", showgrid=True, gridcolor="rgba(0,0,0,0.08)")
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
+    fig.update_yaxes(dtick=3, row=1, col=1)
+    fig.update_xaxes(title_text="\u039b<sub>QCD</sub> [MeV]", row=1, col=1)
+    fig.update_yaxes(title_text="\u03c1 [eV\u2074]", row=1, col=1)
+    fig.update_xaxes(title_text="Coefficient c<sub>H</sub>", row=1, col=2)
+    fig.update_yaxes(title_text="\u03c1 / \u03c1<sub>observed</sub>", row=1, col=2)
     return fig
 
 
@@ -13438,604 +13237,63 @@ def fig_i1_chirality_wall_tree() -> "go.Figure":
 
 
 # ════════════════════════════════════════════════════════════════════════
-# Paper I2 — Verified statistical estimators + lean-tensor-categories
+# Paper I2 — Modular data of SU(2)_k
 # ════════════════════════════════════════════════════════════════════════
 
 
-def fig_i2_categorical_hierarchy() -> "go.Figure":
-    """I2-FIG-1 — Categorical hierarchy poset (paper I2 §3).
+def _i2_axis(title, lim):
+    return dict(title=title, range=[-lim, lim], showgrid=False, zeroline=True,
+                zerolinecolor="rgba(0,0,0,0.25)", showline=True, linecolor="black",
+                mirror=True, ticks="outside")
 
-    Hasse-diagram-style schematic of the chain
-    Monoidal -> Braided -> Balanced -> Pivotal -> Ribbon -> Fusion -> Modular.
-    Mathlib substrate (steel blue) at the bottom; library-original
-    additions (amber) at successively higher levels. File-path
-    annotations anchor each node to the lean-tensor-categories source.
+
+def fig_i2_gauss_partial_sums(M: int = 60) -> "go.Figure":
+    """Partial sums of the even quadratic Gauss sum in the complex plane.
+
+    The sum of exp(pi i r^2 / M) over 0 <= r < M equals exp(pi i / 4) sqrt(M) for
+    even M > 0. Lean: SKEFTHawking.GaussSumEven.gaussSum_even.
     """
-    nodes = [
-        ("MonoidalCategory",  0.30, 0.05, "mathlib", "Mathlib (substrate)"),
-        ("BraidedCategory",   0.30, 0.20, "mathlib", "Mathlib (substrate)"),
-        ("BalancedCategory",  0.30, 0.38, "library", "RibbonCategory.lean"),
-        ("PivotalCategory",   0.30, 0.56, "library", "RibbonCategory.lean"),
-        ("RibbonCategory",    0.30, 0.74, "library", "RibbonCategory.lean"),
-        ("FusionCategory",    0.72, 0.56, "library", "FusionCategory.lean"),
-        ("ModularTensorData", 0.51, 0.92, "library", "RibbonCategory.lean"),
-    ]
-    edges = [
-        ("MonoidalCategory",  "BraidedCategory"),
-        ("BraidedCategory",   "BalancedCategory"),
-        ("BalancedCategory",  "PivotalCategory"),
-        ("PivotalCategory",   "RibbonCategory"),
-        ("BraidedCategory",   "FusionCategory"),
-        ("RibbonCategory",    "ModularTensorData"),
-        ("FusionCategory",    "ModularTensorData"),
-    ]
-    label_to_xy = {n[0]: (n[1], n[2]) for n in nodes}
-
+    z = np.concatenate([[0], np.cumsum(np.exp(1j * np.pi * np.arange(M) ** 2 / M))])
+    end = np.sqrt(M) * np.exp(1j * np.pi / 4)
+    lim = 0.95 * np.sqrt(M)
     fig = go.Figure()
-    for src, dst in edges:
-        x0, y0 = label_to_xy[src]
-        x1, y1 = label_to_xy[dst]
-        fig.add_annotation(
-            x=x1, y=y1, ax=x0, ay=y0,
-            xref="x", yref="y", axref="x", ayref="y",
-            showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=1.6,
-            arrowcolor=COLORS["cross"],
-        )
-
-    xs = [n[1] for n in nodes]
-    ys = [n[2] for n in nodes]
-    labels = [n[0] for n in nodes]
-    files = [n[4] for n in nodes]
-    colors = [
-        COLORS["dispersive"] if n[3] == "mathlib" else COLORS["amber"]
-        for n in nodes
-    ]
-    sizes = [54 if n[3] == "mathlib" else 62 for n in nodes]
-    hover = [f"<b>{lab}</b><br>{f}" for lab, f in zip(labels, files)]
-
-    fig.add_trace(go.Scatter(
-        x=xs, y=ys,
-        mode="markers+text",
-        marker=dict(size=sizes, color=colors,
-                    line=dict(color="black", width=1.4)),
-        text=labels,
-        textposition="middle right",
-        textfont=dict(family=FONT["family"], size=12, color="black"),
-        hovertext=hover, hoverinfo="text",
-        showlegend=False,
-        name="categorical-hierarchy",
-    ))
-
-    fig.add_annotation(
-        x=0.02, y=0.13, xref="x", yref="y", showarrow=False,
-        text="<b>Mathlib substrate</b>",
-        font=dict(size=12, color=COLORS["dispersive"]),
-        align="left",
-    )
-    fig.add_annotation(
-        x=0.02, y=0.74, xref="x", yref="y", showarrow=False,
-        text="<b>Library originals</b><br>(this work)",
-        font=dict(size=12, color=COLORS["amber"]), align="left",
-    )
-
-    fig.update_xaxes(range=[-0.05, 1.05], visible=False)
-    fig.update_yaxes(range=[-0.05, 1.05], visible=False)
-    fig.update_layout(
-        height=620, width=900,
-        plot_bgcolor="white", paper_bgcolor="white",
-        font=FONT,
-        title=dict(
-            text=(
-                "<b>Categorical hierarchy: Monoidal -> ... -> Modular</b><br>"
-                "<sub>Mathlib substrate (steel blue) extended with "
-                "library-original additions (amber); paper I2 §3</sub>"
-            ),
-            x=0.5, xanchor="center", font=TITLE_FONT,
-        ),
-        margin=dict(l=20, r=20, t=100, b=20),
-    )
-    return fig
+    fig.add_trace(go.Scatter(x=z.real, y=z.imag, mode="lines+markers", name="partial sums",
+                             line=dict(color=COLORS["steel_blue"], width=2), marker=dict(size=6)))
+    fig.add_trace(go.Scatter(x=[0, end.real], y=[0, end.imag], mode="lines+markers",
+                             name="e<sup>\u03c0i/4</sup>\u221aM",
+                             line=dict(color=COLORS["amber"], width=3, dash="dash"),
+                             marker=dict(size=[0, 12], symbol="diamond")))
+    ax = _i2_axis("real part", lim)
+    ay = {**_i2_axis("imaginary part", lim), "scaleanchor": "x"}
+    ax["range"] = ay["range"] = [-0.1 * lim, lim]
+    return apply_layout(fig, xaxis=ax, yaxis=ay, width=640, height=600, font={**FONT, "size": 21},
+                        margin=dict(l=85, r=20, t=20, b=75),
+                        legend=dict(x=0.03, y=0.98, bgcolor="rgba(255,255,255,0.9)"))
 
 
-def fig_i2_module_dependencies() -> "go.Figure":
-    """I2-FIG-2 — Module dependency Sankey (paper I2 §7).
+def fig_i2_ising_twist_circle() -> "go.Figure":
+    """Middle twists allowed by the numerical conditions for the Ising S-matrix.
 
-    28-module lean-tensor-categories library grouped into four tiers:
-    categorical hierarchy (4), Hopf algebra (4), number fields (9), MTC
-    instances (11). Sankey flows go from MTC instances into the layers
-    they depend on.
+    exp(2 pi i c / 8) satisfies them for every rational c (Lean: SKEFTHawking.isingAny);
+    modular categories realize c = nu/2 mod 8 with nu odd (Drinfeld et al. 2010, App. B).
     """
-    instances = [
-        "SU(2)_1 / SU2kFusion", "SU(2)_2 / SU2kMTC",
-        "SU(2)_3 / SU2kSMatrix", "SU(2)_4", "SU(2)_5",
-        "SU(3)_2 (Fusion)", "SU(3)_2 (S-matrix)", "SU(3)_2 (F-symbols)",
-        "Ising (Braiding)", "Ising (Gates)",
-        "Fibonacci (Braiding+MTC)",
-    ]
-    number_fields = [
-        "QSqrt2", "QSqrt3", "QSqrt5", "QCyc3", "QCyc5",
-        "QCyc5Ext", "QCyc15", "QCyc15SqrtPhi", "QCyc16",
-    ]
-    hopf = [
-        "QuantumGroupHopf", "Uqsl2Hopf", "Uqsl2AffineHopf", "Uqsl3Hopf",
-    ]
-    categorical = [
-        "KLinearCategory", "FusionCategory",
-        "SphericalCategory", "RibbonCategory",
-    ]
-    nodes = instances + number_fields + hopf + categorical
-    idx = {name: i for i, name in enumerate(nodes)}
-    node_colors = (
-        [COLORS["amber"]] * len(instances)
-        + [COLORS["Rb87"]] * len(number_fields)
-        + [COLORS["Na23"]] * len(hopf)
-        + [COLORS["steel_blue"]] * len(categorical)
-    )
-
-    deps = [
-        ("SU(2)_1 / SU2kFusion",      "FusionCategory"),
-        ("SU(2)_2 / SU2kMTC",         "QSqrt2"),
-        ("SU(2)_2 / SU2kMTC",         "RibbonCategory"),
-        ("SU(2)_3 / SU2kSMatrix",     "QCyc5"),
-        ("SU(2)_3 / SU2kSMatrix",     "Uqsl2Hopf"),
-        ("SU(2)_4",                   "QCyc16"),
-        ("SU(2)_4",                   "RibbonCategory"),
-        ("SU(2)_5",                   "QCyc15"),
-        ("SU(2)_5",                   "Uqsl2AffineHopf"),
-        ("SU(3)_2 (Fusion)",          "FusionCategory"),
-        ("SU(3)_2 (S-matrix)",        "QCyc15"),
-        ("SU(3)_2 (S-matrix)",        "Uqsl3Hopf"),
-        ("SU(3)_2 (F-symbols)",       "QCyc15SqrtPhi"),
-        ("Ising (Braiding)",          "QSqrt2"),
-        ("Ising (Braiding)",          "RibbonCategory"),
-        ("Ising (Gates)",             "QCyc16"),
-        ("Fibonacci (Braiding+MTC)",  "QCyc5Ext"),
-        ("Fibonacci (Braiding+MTC)",  "QuantumGroupHopf"),
-        ("Fibonacci (Braiding+MTC)",  "RibbonCategory"),
-        ("QSqrt2",          "KLinearCategory"),
-        ("QSqrt5",          "KLinearCategory"),
-        ("QCyc5",           "KLinearCategory"),
-        ("QCyc16",          "KLinearCategory"),
-        ("Uqsl2Hopf",        "SphericalCategory"),
-        ("Uqsl3Hopf",        "SphericalCategory"),
-        ("QuantumGroupHopf", "SphericalCategory"),
-        ("Uqsl2AffineHopf",  "FusionCategory"),
-    ]
-    src = [idx[s] for s, _ in deps]
-    dst = [idx[d] for _, d in deps]
-    val = [1] * len(deps)
-    link_colors = [
-        "rgba(244,143,1,0.35)" if nodes[s] in instances
-        else "rgba(46,134,171,0.35)" if nodes[s] in number_fields
-        else "rgba(162,59,114,0.35)"
-        for s in src
-    ]
-
-    fig = go.Figure(go.Sankey(
-        arrangement="snap",
-        node=dict(
-            label=nodes, color=node_colors,
-            pad=14, thickness=16,
-            line=dict(color="black", width=0.6),
-        ),
-        link=dict(source=src, target=dst, value=val, color=link_colors),
-    ))
-    fig.update_layout(
-        height=720, width=1100,
-        plot_bgcolor="white", paper_bgcolor="white",
-        font=FONT,
-        title=dict(
-            text=(
-                "<b>lean-tensor-categories: 28-module dependency graph</b>"
-                "<br><sub>MTC instances (amber) -> number fields "
-                "(steel blue) + Hopf layer (berry) -> categorical core "
-                "(steel blue, foundation); paper I2 §7</sub>"
-            ),
-            x=0.5, xanchor="center", font=TITLE_FONT,
-        ),
-        margin=dict(l=20, r=20, t=100, b=20),
-    )
-    return fig
-
-
-def fig_i2_mtc_instances() -> "go.Figure":
-    """I2-FIG-3 — MTC instances comparison table (paper I2 §6).
-
-    Plotly ``go.Table`` listing 8 MTC instances with shipped components:
-    simple-object count, q-dimensions, S/T/F-symbols, Verlinde-formula
-    verification, and underlying number field.
-    """
-    headers = [
-        "<b>Instance</b>",
-        "<b># simples</b>",
-        "<b>q-dimensions (representative)</b>",
-        "<b>S-matrix</b>",
-        "<b>T-matrix</b>",
-        "<b>F-symbols</b>",
-        "<b>Verlinde verified</b>",
-        "<b>Number field</b>",
-    ]
-    instances = [
-        "SU(2)_1", "SU(2)_2", "SU(2)_3", "SU(2)_4", "SU(2)_5",
-        "SU(3)_2", "Ising", "Fibonacci",
-    ]
-    n_simples = ["2", "3", "4", "5", "6", "6", "3", "2"]
-    qdims = [
-        "(1, 1)",
-        "(1, √2, 1)",
-        "(1, φ, φ, 1)",
-        "(1, √(2+√2), √2, √(2+√2), 1)",
-        "(1, ..., 1) [partial]",
-        "(1, 3, 3, 8, ...) [SU(3) simples]",
-        "(1, √2, 1)",
-        "(1, φ)",
-    ]
-    s_mat = ["✓", "✓", "✓", "✓", "✓", "✓", "✓", "✓"]
-    t_mat = ["✓", "✓", "✓", "✓", "✗", "✓", "✓", "✓"]
-    f_sym = ["partial", "partial", "✗", "✗", "✗", "✓", "✓", "✓"]
-    verlinde = ["✓", "✓", "✗", "✗", "✗", "✗", "✓", "partial"]
-    nf = [
-        "ℚ", "ℚ(√2)", "ℚ(ζ₅)",
-        "ℚ(ζ₁₆)", "ℚ(ζ₇)",
-        "ℚ(ζ₃, ζ₅)",
-        "ℚ(√2, e^{iπ/8})",
-        "ℚ(ζ₅)[√φ]",
-    ]
-
-    def _cell_color(v: str) -> str:
-        if v == "✓":
-            return "rgba(70,130,180,0.20)"
-        if v == "partial":
-            return "rgba(244,143,1,0.30)"
-        if v == "✗":
-            return "rgba(141,153,174,0.25)"
-        return "white"
-
-    fill_default = "rgba(255,255,255,1)"
-    cell_columns = [instances, n_simples, qdims, s_mat, t_mat,
-                    f_sym, verlinde, nf]
-    fill_columns = [
-        [fill_default] * len(instances),
-        [fill_default] * len(instances),
-        [fill_default] * len(instances),
-        [_cell_color(v) for v in s_mat],
-        [_cell_color(v) for v in t_mat],
-        [_cell_color(v) for v in f_sym],
-        [_cell_color(v) for v in verlinde],
-        [fill_default] * len(instances),
-    ]
-
-    fig = go.Figure(go.Table(
-        header=dict(
-            values=headers,
-            fill_color=COLORS["dispersive"],
-            font=dict(family=FONT["family"], size=12, color="white"),
-            align="center", height=34,
-        ),
-        cells=dict(
-            values=cell_columns,
-            fill_color=fill_columns,
-            font=dict(family=FONT["family"], size=11, color="black"),
-            align="center", height=28,
-        ),
-        columnwidth=[55, 40, 110, 35, 35, 45, 55, 75],
-    ))
-    fig.update_layout(
-        height=420, width=1180,
-        plot_bgcolor="white", paper_bgcolor="white",
-        font=FONT,
-        title=dict(
-            text=(
-                "<b>MTC instances: shipped components</b><br>"
-                "<sub>Steel-blue cells = shipped (✓); amber = partial; "
-                "grey = not yet (✗); paper I2 §6</sub>"
-            ),
-            x=0.5, xanchor="center", font=TITLE_FONT,
-        ),
-        margin=dict(l=15, r=15, t=90, b=15),
-    )
-    return fig
-
-
-def fig_i2_jackknife_dependencies() -> "go.Figure":
-    """I2-FIG-4 — VerifiedJackknife theorem dependency graph
-    (paper I2 §2).
-
-    Network of the four ``VerifiedJackknife`` theorems and their Mathlib-
-    lemma dependencies. Project theorems (amber) are annotated with the
-    ``test_*`` function in ``tests/test_jackknife.py`` that exercises
-    each (per Stage-9 advisory I2-ADV-2). Mathlib lemmas (steel blue)
-    and the ``autocovariance`` definition node (cool grey) form the
-    leaves.
-    """
-    nodes = [
-        ("jackknifeVariance_nonneg",       0.18, 0.85, "thm",
-         "test_jackknife_variance_nonneg"),
-        ("autocovariance_zero_nonneg",     0.50, 0.85, "thm",
-         "test_autocov_zero_nonneg"),
-        ("intAutocorrTime_uncorrelated",   0.78, 0.85, "thm",
-         "test_tau_int_iid"),
-        ("intAutocorrTime_ge_half",        0.50, 0.55, "thm",
-         "test_tau_int_ge_half"),
-        ("mul_nonneg",                     0.05, 0.30, "lib",  None),
-        ("Finset.sum_nonneg",              0.25, 0.20, "lib",  None),
-        ("sq_nonneg",                      0.18, 0.05, "lib",  None),
-        ("mul_self_nonneg",                0.42, 0.30, "lib",  None),
-        ("autocovariance (def)",           0.78, 0.55, "def",  None),
-    ]
-    edges = [
-        ("jackknifeVariance_nonneg",     "mul_nonneg"),
-        ("jackknifeVariance_nonneg",     "Finset.sum_nonneg"),
-        ("jackknifeVariance_nonneg",     "sq_nonneg"),
-        ("autocovariance_zero_nonneg",   "mul_self_nonneg"),
-        ("autocovariance_zero_nonneg",   "Finset.sum_nonneg"),
-        ("intAutocorrTime_uncorrelated", "autocovariance (def)"),
-        ("intAutocorrTime_ge_half",      "autocovariance_zero_nonneg"),
-    ]
-
-    label_to_xy = {n[0]: (n[1], n[2]) for n in nodes}
-    kind_color = {
-        "thm": COLORS["amber"],
-        "lib": COLORS["dispersive"],
-        "def": COLORS["cross"],
-    }
-
+    t = np.linspace(0, 2 * np.pi, 361)
+    nu = np.arange(1, 16, 2)
+    w = np.exp(1j * np.pi * nu / 8)
     fig = go.Figure()
-    for src, dst in edges:
-        x0, y0 = label_to_xy[src]
-        x1, y1 = label_to_xy[dst]
-        fig.add_annotation(
-            x=x1, y=y1, ax=x0, ay=y0,
-            xref="x", yref="y", axref="x", ayref="y",
-            showarrow=True, arrowhead=2, arrowsize=1.0, arrowwidth=1.4,
-            arrowcolor=COLORS["cross"],
-        )
-
-    xs = [n[1] for n in nodes]
-    ys = [n[2] for n in nodes]
-    labels = [n[0] for n in nodes]
-    colors = [kind_color[n[3]] for n in nodes]
-    sizes = [40 if n[3] != "thm" else 52 for n in nodes]
-    hover = []
-    for n in nodes:
-        if n[3] == "thm":
-            hover.append(
-                f"<b>{n[0]}</b><br>kind: project theorem<br>"
-                f"test (tests/test_jackknife.py): {n[4]}"
-            )
-        elif n[3] == "lib":
-            hover.append(f"<b>{n[0]}</b><br>kind: Mathlib lemma")
-        else:
-            hover.append(f"<b>{n[0]}</b><br>kind: project definition")
-
-    fig.add_trace(go.Scatter(
-        x=xs, y=ys,
-        mode="markers+text",
-        marker=dict(size=sizes, color=colors,
-                    line=dict(color="black", width=1.4)),
-        text=labels,
-        textposition="bottom center",
-        textfont=dict(family=FONT["family"], size=11, color="black"),
-        hovertext=hover, hoverinfo="text",
-        showlegend=False,
-        name="jackknife-deps",
-    ))
-
-    fig.add_annotation(
-        x=0.97, y=0.98, xref="paper", yref="paper",
-        showarrow=False, align="left", xanchor="right", yanchor="top",
-        text=(
-            f"<span style='color:{COLORS['amber']}'>●</span> project theorem"
-            f"&nbsp;&nbsp;<span style='color:{COLORS['dispersive']}'>●</span> Mathlib lemma"
-            f"&nbsp;&nbsp;<span style='color:{COLORS['cross']}'>●</span> project def"
-        ),
-        font=dict(size=11),
-        bgcolor="rgba(255,255,255,0.85)",
-        bordercolor="black", borderwidth=0.5,
-    )
-
-    fig.update_xaxes(range=[-0.05, 1.05], visible=False)
-    fig.update_yaxes(range=[-0.05, 1.0], visible=False)
-    fig.update_layout(
-        height=560, width=900,
-        plot_bgcolor="white", paper_bgcolor="white",
-        font=FONT,
-        title=dict(
-            text=(
-                "<b>VerifiedJackknife: 4 theorems and their dependencies</b>"
-                "<br><sub>Project theorems (amber) lean on Mathlib lemmas "
-                "(steel blue) and a project definition (grey); each theorem "
-                "annotated with its <tt>tests/test_jackknife.py</tt> test "
-                "(paper I2 §2)</sub>"
-            ),
-            x=0.5, xanchor="center", font=TITLE_FONT,
-        ),
-        margin=dict(l=20, r=20, t=100, b=40),
-    )
-    return fig
-
-
-def fig_i2_mathlib_upstream_flow() -> "go.Figure":
-    """I2-FIG-5 — Mathlib R1/R2/R3 + atomic-PR flow (paper I2 §7).
-
-    Three sequential R-gates flow into a chain of four atomic Mathlib
-    PRs. A separate cool-grey branch shows the software-only fallback
-    if the gate is delayed past 6 months.
-
-    Layout uses short in-node labels (R1/R2/R3, PR-1/2/3/4, F1/F2)
-    rendered inside text-fitted rectangles; the long descriptions
-    appear in a side-table legend below the diagram.
-    """
-    # (label, x, y, kind, full_description)
-    nodes = [
-        ("R1",   0.08, 0.80, "gate", "Mathlib Zulip introduction"),
-        ("R2",   0.21, 0.80, "gate", "AI-tool-assistance disclosure"),
-        ("R3",   0.34, 0.80, "gate", "PR-strategy discussion"),
-        ("PR-1", 0.49, 0.80, "pr",
-         "QSqrt2 + ComputableAdjoinRoot bridge"),
-        ("PR-2", 0.64, 0.80, "pr",
-         "PivotalCategory + RibbonCategory"),
-        ("PR-3", 0.79, 0.80, "pr",
-         "QuasitriangularBialgebra + RibbonHopfAlgebra"),
-        ("PR-4+", 0.94, 0.80, "pr",
-         "MTC instances (SU(2)_k, Ising, Fibonacci)"),
-        ("F1",   0.49, 0.30, "fb",
-         "Software-only release (JOSS, this paper)"),
-        ("F2",   0.79, 0.30, "fb",
-         "Later: JOSS update (retrofit upstream PRs)"),
-    ]
-    edges = [
-        ("R1",   "R2",   "gate"),
-        ("R2",   "R3",   "gate"),
-        ("R3",   "PR-1", "pr"),
-        ("PR-1", "PR-2", "pr"),
-        ("PR-2", "PR-3", "pr"),
-        ("PR-3", "PR-4+", "pr"),
-        ("R3",   "F1",   "fb"),
-        ("F1",   "F2",   "fb"),
-    ]
-    kind_color = {
-        "gate": COLORS["dispersive"],
-        "pr":   COLORS["amber"],
-        "fb":   COLORS["cross"],
-    }
-    label_to_xy = {n[0]: (n[1], n[2]) for n in nodes}
-    label_to_kind = {n[0]: n[3] for n in nodes}
-
-    fig = go.Figure()
-
-    # Half-extent (in normalized x/y units) for node rectangles.
-    # Rectangles are wider than tall to accommodate the short labels.
-    rect_hx, rect_hy = 0.045, 0.06
-
-    # Draw shapes (text-fitted rectangles) instead of fixed-radius
-    # markers so the in-node label always fits.
-    for label, x, y, kind, _desc in nodes:
-        c = kind_color[kind]
-        fig.add_shape(
-            type="rect",
-            x0=x - rect_hx, x1=x + rect_hx,
-            y0=y - rect_hy, y1=y + rect_hy,
-            line=dict(color="black", width=1.4),
-            fillcolor=c,
-            xref="x", yref="y",
-            layer="below",
-        )
-        fig.add_annotation(
-            x=x, y=y, xref="x", yref="y",
-            text=f"<b>{label}</b>",
-            showarrow=False,
-            font=dict(family=FONT["family"], size=14, color="white"),
-            xanchor="center", yanchor="middle",
-        )
-
-    # Draw arrows between rectangles. Start/end at rectangle borders
-    # rather than centers so the arrowheads are visible.
-    for src, dst, kind in edges:
-        x0, y0 = label_to_xy[src]
-        x1, y1 = label_to_xy[dst]
-        # Adjust endpoints to land on rectangle borders.
-        if y0 == y1:  # horizontal
-            sgn = 1 if x1 > x0 else -1
-            sx0 = x0 + sgn * rect_hx
-            sx1 = x1 - sgn * rect_hx
-            sy0 = y0
-            sy1 = y1
-        else:  # vertical (R3 -> F1)
-            sx0, sx1 = x0, x1
-            sy0 = y0 - rect_hy if y1 < y0 else y0 + rect_hy
-            sy1 = y1 + rect_hy if y1 < y0 else y1 - rect_hy
-        fig.add_annotation(
-            x=sx1, y=sy1, ax=sx0, ay=sy0,
-            xref="x", yref="y", axref="x", ayref="y",
-            showarrow=True, arrowhead=3, arrowsize=1.4, arrowwidth=1.8,
-            arrowcolor=kind_color[kind], opacity=0.9,
-        )
-
-    # Hidden scatter trace so the figure has at least one trace
-    # (required by some Plotly export configurations) and to enable
-    # hover info.
-    fig.add_trace(go.Scatter(
-        x=[n[1] for n in nodes],
-        y=[n[2] for n in nodes],
-        mode="markers",
-        marker=dict(size=1, color="rgba(0,0,0,0)"),
-        hovertext=[f"<b>{n[0]}</b><br>{n[4]}" for n in nodes],
-        hoverinfo="text",
-        showlegend=False,
-        name="upstream-flow",
-    ))
-
-    # Top-right legend: kind ↔ shape color.
-    fig.add_annotation(
-        x=0.99, y=0.98, xref="paper", yref="paper",
-        showarrow=False, xanchor="right", yanchor="top",
-        text=(
-            f"<span style='color:{COLORS['dispersive']}'>■</span> "
-            f"R-gate (relationship-building)"
-            f"&nbsp;&nbsp;<span style='color:{COLORS['amber']}'>■</span> "
-            f"atomic Mathlib PR"
-            f"&nbsp;&nbsp;<span style='color:{COLORS['cross']}'>■</span> "
-            f"software-only fallback"
-        ),
-        font=dict(size=11),
-        bgcolor="rgba(255,255,255,0.92)",
-        bordercolor="black", borderwidth=0.5,
-    )
-
-    # Side-table legend (below the diagram) mapping abbreviations
-    # to their full descriptions. Two columns to fit everything.
-    legend_lines_left = [
-        f"<b>R1</b> Mathlib Zulip introduction",
-        f"<b>R2</b> AI-tool-assistance disclosure",
-        f"<b>R3</b> PR-strategy discussion",
-        f"<b>PR-1</b> QSqrt2 + ComputableAdjoinRoot bridge",
-        f"<b>PR-2</b> PivotalCategory + RibbonCategory",
-    ]
-    legend_lines_right = [
-        f"<b>PR-3</b> QuasitriangularBialgebra + RibbonHopfAlgebra",
-        f"<b>PR-4+</b> MTC instances (SU(2)_k, Ising, Fibonacci)",
-        f"<b>F1</b> Software-only release (JOSS, this paper)",
-        f"<b>F2</b> JOSS update (retrofit upstream PRs)",
-        f"<i>Fallback if Mathlib AI-content acceptance &gt; 6 mo</i>",
-    ]
-    fig.add_annotation(
-        x=0.04, y=0.05, xref="paper", yref="paper",
-        showarrow=False, xanchor="left", yanchor="bottom",
-        text="<br>".join(legend_lines_left),
-        font=dict(size=10, family=FONT["family"]),
-        align="left",
-        bgcolor="rgba(245,245,245,0.95)",
-        bordercolor="black", borderwidth=0.4,
-    )
-    fig.add_annotation(
-        x=0.55, y=0.05, xref="paper", yref="paper",
-        showarrow=False, xanchor="left", yanchor="bottom",
-        text="<br>".join(legend_lines_right),
-        font=dict(size=10, family=FONT["family"]),
-        align="left",
-        bgcolor="rgba(245,245,245,0.95)",
-        bordercolor="black", borderwidth=0.4,
-    )
-
-    fig.update_xaxes(range=[0.0, 1.0], visible=False)
-    fig.update_yaxes(range=[0.0, 1.0], visible=False)
-    fig.update_layout(
-        height=560, width=1200,
-        plot_bgcolor="white", paper_bgcolor="white",
-        font=FONT,
-        title=dict(
-            text=(
-                "<b>Mathlib upstream coordination: R1/R2/R3 gates → "
-                "atomic-PR chain</b><br><sub>Steel-blue gates → amber "
-                "PR sequence; cool-grey fallback for software-only release "
-                "(paper I2 §7).</sub>"
-            ),
-            x=0.5, xanchor="center", font=TITLE_FONT,
-        ),
-        margin=dict(l=20, r=20, t=100, b=20),
-    )
-    return fig
+    fig.add_trace(go.Scatter(x=np.cos(t), y=np.sin(t), mode="lines", name="conditions hold (rational c)",
+                             line=dict(color=COLORS["steel_blue"], width=4)))
+    fig.add_trace(go.Scatter(x=w.real, y=w.imag, mode="markers", name="realized by a category",
+                             marker=dict(color=COLORS["amber"], size=17, line=dict(color="black", width=1))))
+    for v, label in ((1, "Ising, c = 1/2"), (3, "SU(2)<sub>2</sub>, c = 3/2")):
+        q = np.exp(1j * np.pi * v / 8)
+        fig.add_annotation(x=q.real, y=q.imag, text=label, showarrow=True, arrowhead=0, standoff=9,
+                           ax=-95, ay=65, font=dict(size=21))
+    ax = _i2_axis("real part of the middle twist", 1.2)
+    ay = {**_i2_axis("imaginary part", 1.2), "scaleanchor": "x"}
+    return apply_layout(fig, xaxis=ax, yaxis=ay, width=640, height=690, font={**FONT, "size": 21},
+                        margin=dict(l=85, r=20, t=95, b=75),
+                        legend=dict(x=0, y=1.02, yanchor="bottom"))
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -14950,15 +14208,17 @@ def fig_d12_etf_stability() -> go.Figure:
     Left: the stability dichotomy τ_eff = τ/(1+ℒ), an iff at ℒ = −1, with the
     unstable branch shown NEGATIVE (reading it through |·| inverts the physics).
 
-    Right: the Johnson NEP correction |1 − ℒ| — an EQUALITY, not a direction.
+    Right: true over feedback-unaware Johnson NEP for each resistance in the
+    bias circuit. The detector's own noise sits at exactly 1 for every ℒ; the
+    noise of a series load resistor follows |1 − ℒ| — an EQUALITY, not a direction.
     The stability boundary ℒ = −1 is drawn here too, so that the equal-valued
-    pair (ℒ = 5, ℒ = −3) is visibly on OPPOSITE sides of it: the correction is
+    pair (ℒ = 5, ℒ = −3) is visibly on OPPOSITE sides of it: the load factor is
     stability-blind."""
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
     fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.12, subplot_titles=(
         "(left) stability dichotomy  τ_eff = τ/(1+ℒ)",
-        "(right) Johnson correction |1 − ℒ| — stability-blind"))
+        "(right) Johnson noise by source: load |1 − ℒ|, detector = 1"))
 
     stable = np.linspace(-0.94, 6.0, 400)
     unstable = np.linspace(-6.0, -1.06, 400)
@@ -14984,14 +14244,14 @@ def fig_d12_etf_stability() -> go.Figure:
     L = np.linspace(-4.0, 6.0, 600)
     corr = np.array([F.johnson_nep_correction_factor(x) for x in L])
     fig.add_vrect(x0=0.0, x1=2.0, fillcolor="rgba(241, 143, 1, 0.18)", line_width=0,
-                  annotation_text="naive overstates", annotation_position="top left",
+                  annotation_text="naive overstates load", annotation_position="top left",
                   annotation_textangle=270, layer="below", row=1, col=2,
                   exclude_empty_subplots=False)
     fig.add_trace(go.Scatter(
         x=L, y=corr, mode="lines", line=dict(color=blue, width=3),
         showlegend=False), row=1, col=2)
     fig.add_hline(y=1.0, line=dict(color=carmine, width=1.5, dash="dot"),
-                  annotation_text="naive exact", annotation_position="top right",
+                  annotation_text="detector's own noise: 1", annotation_position="top left",
                   row=1, col=2)
     # the stability boundary, so the equal-4 pair is visibly on opposite sides
     fig.add_vline(x=-1.0, line=dict(color=carmine, width=2, dash="dash"),
@@ -15011,7 +14271,7 @@ def fig_d12_etf_stability() -> go.Figure:
 
     return _bundle_layout(
         fig,
-        "Electrothermal feedback — stability dichotomy and the |1−ℒ| Johnson correction",
+        "Electrothermal feedback — stability dichotomy and Johnson noise by source",
         width=880, height=440, legend_y=-0.20, bottom=118)
 
 
@@ -15072,7 +14332,7 @@ def fig_d11_phononic_band_gap() -> go.Figure:
 
 
 def fig_d11_pt_exceptional_point() -> go.Figure:
-    """D11 (non-Hermitian) — the PT-symmetric non-Hermitian Bloch Hamiltonian.
+    """D11 (non-Hermitian) — the two-level PT-symmetric model.
 
     Eigenvalues ±√(1−g²) are real for g² ≤ 1 and purely imaginary beyond; the
     transition is a SHARP BICONDITIONAL, and at g = 1 the splitting vanishes at
@@ -15088,7 +14348,7 @@ def fig_d11_pt_exceptional_point() -> go.Figure:
 
     fig = go.Figure()
     fig.add_vrect(x0=0.0, x1=1.0, fillcolor="rgba(46, 134, 171, 0.12)", line_width=0,
-                  annotation_text="PT-unbroken — spectrum real",
+                  annotation_text="PT-unbroken: spectrum real",
                   annotation_position="top left", layer="below")
     fig.add_trace(go.Scatter(x=g_real, y=lam, mode="lines",
                              line=dict(color=blue, width=3),
@@ -15118,26 +14378,25 @@ def fig_d11_pt_exceptional_point() -> go.Figure:
 
 
 def fig_d11_haldane_chern() -> go.Figure:
-    """D11 (Haldane) — the Chern witness and its retracted classification.
+    """D11 (Haldane) — the 4×4 lattice value against the continuum Chern number.
 
     Left: Dirac-point gaps at K and K' versus the Semenoff mass m; the cones
     acquire OPPOSITE masses and the analytic inversion window is |m| < 3√3.
 
-    Right: the certified lattice Chern number at t = t₂ = 1, φ = π/2 on a 4×4
-    torus — C = −1 at m = 1, C = 0 at m = 5 and m = 6. The m = 5 point is INSIDE
-    the analytic window yet reads 0, which is why the earlier 'nonzero exactly
-    where the masses invert' classification was retracted.
+    Right: proved values at t = t₂ = 1, φ = π/2 and m = 1, 5, 6. Diamonds are the
+    lattice value on a 4×4 grid (−1, 0, 0); open circles are the continuum Chern
+    number (−1, −1, 0; `haldanePauliChern_one/_five/_six`). They differ at m = 5
+    (`haldane_four_grid_ne_continuum_five`).
 
     Scope note: only `not sufficient` is theorem-backed
-    (`haldane_massInversion_not_sufficient_at_N4`). Necessity is NOT certified —
-    it rests on the single sample m = 6 — so the title claims only the certified
-    half. The flip location ≈3.3177 is numerical, not certified, and is labelled
+    (`haldane_massInversion_not_sufficient_at_N4`). Necessity is NOT certified;
+    it rests on the single sample m = 6. The flip location ≈3.3177 is numerical, not certified, and is labelled
     as such."""
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
     fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.13, subplot_titles=(
         "(left) Dirac-point gaps, t₂ = 1, φ = π/2",
-        "(right) certified C, t = t₂ = 1, φ = π/2, 4×4 torus"))
+        "(right) proved values at t = t₂ = 1, φ = π/2"))
 
     m = np.linspace(-8.0, 8.0, 600)
     gaps = [F.haldane_dirac_masses(x, 1.0, np.pi / 2) for x in m]
@@ -15172,15 +14431,20 @@ def fig_d11_haldane_chern() -> go.Figure:
         x=[-999.0], y=[-999.0], mode="markers",
         marker=dict(color="rgba(46, 134, 171, 0.45)", size=14, symbol="square"),
         name="shaded: analytic inversion window |m| < 3√3"), row=1, col=2)
-    pts = [(1.0, -1.0, "m = 1:  C = −1", "top center"),
-           (5.0, 0.0, "m = 5:  C = 0<br>inside the window", "bottom left"),
-           (6.0, 0.0, "m = 6:  C = 0", "top right")]
+    pts = [(1.0, -1.0, "m = 1", "top center"),
+           (5.0, 0.0, "m = 5", "top left"),
+           (6.0, 0.0, "m = 6", "top right")]
+    fig.add_trace(go.Scatter(
+        x=[1.0, 5.0, 6.0], y=[-1.0, -1.0, 0.0], mode="markers",
+        marker=dict(color=blue, size=22, symbol="circle-open", line=dict(width=3)),
+        name="continuum Chern number (proved)"), row=1, col=2)
     for mm, cc, lab, pos in pts:
         fig.add_trace(go.Scatter(
             x=[mm], y=[cc], mode="markers+text",
             marker=dict(color=carmine, size=14, symbol="diamond"),
             text=[lab], textposition=pos, textfont=dict(size=12),
-            cliponaxis=False, showlegend=False), row=1, col=2)
+            cliponaxis=False, name="4×4 lattice value (proved)",
+            showlegend=mm == 1.0), row=1, col=2)
     # Computed, not hardcoded (D11 Stage-13 round-7 finding 5.7): the literal
     # 3.3177 used to live only here and in two docstrings, with nothing that
     # produced it. `haldane_flip_location` bisects the ported FHS invariant and
@@ -15192,12 +14456,12 @@ def fig_d11_haldane_chern() -> go.Figure:
                   annotation_position="top right", row=1, col=2)
     fig.update_xaxes(title_text="Semenoff mass  m  (units of t)", range=[-0.5, 8.5],
                      row=1, col=2)
-    fig.update_yaxes(title_text="lattice Chern number  C", range=[-1.55, 0.75],
+    fig.update_yaxes(title_text="Chern number", range=[-1.55, 0.75],
                      dtick=1, row=1, col=2)
 
     return _bundle_layout(
         fig,
-        "Haldane Chern witness — mass inversion is NOT sufficient at fixed N",
+        "Haldane model: lattice value on a 4×4 grid and continuum Chern number",
         width=900, height=430, legend_y=-0.19, bottom=104)
 
 

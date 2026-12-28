@@ -189,7 +189,7 @@ DM_CANDIDATE_MATRIX: dict[str, DMCandidate] = {
         dm_types=("topological",),
         detection_notes=(
             "K-gauge TQFT with zero particle content. Does not cancel the SM index: "
-            "a symmetric gapped phase with topological order has an even index, and "
+            "a symmetric topological field theory has an even index, and "
             "3 is needed (arXiv:1912.13069; arXiv:2006.16996, Sec. 5.2)"
         ),
         singlet_cancellation=False,
@@ -277,8 +277,8 @@ def sector_cancels_sm_index(x_charges: tuple[int, ...] | list[int]) -> bool:
 def some_even_index_cancels_sm() -> bool:
     """Whether any even index cancels the SM ℤ₁₆ index.
 
-    Topological order alone needs this, because a gapped phase that preserves
-    the symmetry has an even index.
+    Topological order alone needs this, because a symmetric topological field
+    theory has an even index.
 
     Lean: ``DarkSectorSynthesis.topological_order_alone_not_cancels``.
     """
