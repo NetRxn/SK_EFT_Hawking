@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from datetime import datetime, timezone
 import os
+import plistlib
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -22,9 +23,44 @@ class FreshnessDeferred(SlotError):
 OPERATOR_PATHS = ("scripts/lean_slots/", "scripts/slotctl.py", "config/lean-slots.", "lean/lean-toolchain")
 
 
+def _registry(controller: Controller) -> Path | None:
+    return next((p / ".lean-coordinators" for p in controller.repo.parents
+                 if os.path.lexists(p / ".lean-coordinators")), None)
+
+
 def managed(controller: Controller) -> bool:
     """Managed-workspace roots have an explicit coordinator selection."""
-    return any((p / ".lean-coordinators").exists() for p in controller.repo.parents)
+    return _registry(controller) is not None
+
+
+def _validate_selection(controllers: list[Controller]) -> None:
+    registry = _registry(controllers[0])
+    if registry is None:
+        return
+    roles = {c.inventory.repo_role for c in controllers}
+    marker_roles = {p.name.removesuffix("-primary.json")
+                    for p in registry.glob("*-primary.json")}
+    if roles != marker_roles:
+        raise SlotError("selected coordinator markers do not match paired inventories")
+    pins = set()
+    pair = controllers[0].repo.parent
+    for c in controllers:
+        marker = registry / f"{c.inventory.repo_role}-primary.json"
+        data = read_json(marker)
+        name, pin = data.get("coordinator"), data.get("toolchain")
+        if (not isinstance(name, str) or name in {"", ".", ".."}
+                or Path(name).name != name or not isinstance(pin, str)
+                or not pin.startswith("leanprover/lean4:v")):
+            raise SlotError("invalid selected coordinator marker")
+        if (registry / name).resolve() != pair or c.repo.parent != pair:
+            raise SlotError("paired selected coordinator roots disagree")
+        if (c.repo / "lean/lean-toolchain").read_text().strip() != pin:
+            raise SlotError("selected coordinator toolchain mismatch")
+        if c.inventory.state_root != (pair / ".lean-slots").resolve():
+            raise SlotError("selected coordinator runtime state root mismatch")
+        pins.add(pin)
+    if len(pins) != 1:
+        raise SlotError("paired selected coordinator toolchains disagree")
 
 
 def _controllers(controller: Controller) -> list[Controller]:
@@ -53,16 +89,18 @@ def _controllers(controller: Controller) -> list[Controller]:
         raise SlotError("configured downstream inventory is not a discoverable sibling")
     if len(candidates) > 1:
         raise SlotError("ambiguous downstream sibling coordinator inventories")
-    return results + [Controller(c) for c in candidates]
+    controllers = results + [Controller(c) for c in candidates]
+    _validate_selection(controllers)
+    return controllers
 
 
-def _epoch(controller: Controller) -> tuple[bool, str | None]:
+def _epoch(controller: Controller, head: str | None = None) -> tuple[bool, str | None, str | None]:
     try:
-        head = _git(controller.repo, "rev-parse", "HEAD")
+        head = head or _git(controller.repo, "rev-parse", "HEAD")
         epoch = controller._matching_epoch(head)
-        return True, epoch.get("epoch_id")
+        return True, epoch.get("epoch_id"), epoch["fingerprint"].get("public_dependency_sha")
     except (SlotError, OSError, ValueError):
-        return False, None
+        return False, None, None
 
 
 def _ref(controller: Controller) -> str:
@@ -75,12 +113,12 @@ def _ref(controller: Controller) -> str:
     return ref
 
 
-def _cached(previous: dict[str, Any], role: str, source: str, ref_sha: str) -> str | None:
+def _cached(previous: dict[str, Any], role: str, source: str,
+            ref_sha: str) -> dict[str, Any] | None:
     for item in previous.get("repositories", []):
         checked = item.get("checked_at")
         if (item.get("repo_role") != role or item.get("inventory_source") != source
-                or item.get("upstream_sha") != ref_sha
-                or item.get("upstream_status") != "known" or not checked):
+                or item.get("tracking_sha") != ref_sha or not checked):
             continue
         try:
             age = (datetime.now(timezone.utc) -
@@ -88,27 +126,34 @@ def _cached(previous: dict[str, Any], role: str, source: str, ref_sha: str) -> s
         except (ValueError, TypeError):
             continue
         if 0 <= age < MAX_AGE_SECONDS:
-            return checked
+            return item
     return None
 
 
 def _observe(c: Controller, previous: dict[str, Any], force: bool = False) -> dict[str, Any]:
     head = _git(c.repo, "rev-parse", "HEAD")
     branch = _git(c.repo, "branch", "--show-current")
-    epoch_ok, epoch_id = _epoch(c)
+    epoch_ok, epoch_id, dependency = _epoch(c, head)
     report: dict[str, Any] = {
         "repo_role": c.inventory.repo_role, "inventory_source": str(c.inventory.source),
         "primary_sha": head,
         "primary_branch": branch, "dirty": c._dirty(c.repo),
         "epoch_matches": epoch_ok, "epoch_id": epoch_id,
-        "upstream_status": "unknown", "upstream_sha": None,
+        "public_dependency_sha": dependency, "observation_consistent": True,
+        "upstream_status": "unknown", "upstream_sha": None, "tracking_sha": None,
         "checked_at": now_iso(), "ahead": None, "behind": None,
         "changed_paths": [], "source_equivalent": False,
     }
     try:
         ref = _ref(c)
         cached_sha = _git(c.repo, "rev-parse", ref, check=False)
-        checked = None if force else _cached(previous, c.inventory.repo_role, str(c.inventory.source), cached_sha)
+        report["tracking_sha"] = cached_sha
+        cached = None if force else _cached(previous, c.inventory.repo_role, str(c.inventory.source), cached_sha)
+        if cached and cached["upstream_status"] == "unknown":
+            report.update(checked_at=cached["checked_at"],
+                          reason="recent upstream failure; no current-upstream claim")
+            return report
+        checked = cached["checked_at"] if cached else None
         if checked is None:
             result = _run(["git", "fetch", "--no-tags", "origin",
                            "refs/heads/main:refs/remotes/origin/main"], cwd=c.repo, check=False,
@@ -123,19 +168,26 @@ def _observe(c: Controller, previous: dict[str, Any], force: bool = False) -> di
         # NUL-separated names prevent unusual filenames from hiding build inputs.
         changed = _run(["git", "diff", "--name-only", "--no-renames", "-z", head, upstream], cwd=c.repo).stdout
         paths = sorted(set(changed.rstrip("\0").split("\0"))) if changed else []
-        report.update(upstream_status="known", upstream_sha=upstream, checked_at=checked,
+        report.update(upstream_status="known", upstream_sha=upstream, tracking_sha=upstream, checked_at=checked,
                       ahead=ahead, behind=behind, changed_paths=paths,
                       source_equivalent=not ahead and all(
                           p in NON_BUILD_FILES or p.split("/", 1)[0] in NON_BUILD_DIRS
                           for p in paths))
     except (SlotError, OSError, ValueError, subprocess.TimeoutExpired):
         report["reason"] = "upstream observation unavailable; no current-upstream claim"
+    if (_git(c.repo, "rev-parse", "HEAD") != head
+            or _git(c.repo, "branch", "--show-current") != branch
+            or c._dirty(c.repo) != report["dirty"]):
+        report.update(observation_consistent=False, epoch_matches=False, epoch_id=None,
+                      reason="local primary changed during observation")
     return report
 
 
 def _reason(reports: list[dict[str, Any]]) -> str | None:
     for r in reports:
         role = r["repo_role"]
+        if not r["observation_consistent"]:
+            return f"{role} local primary changed during observation"
         if r["primary_branch"] != "main" or r["dirty"]:
             return f"{role} primary is not clean main"
         if r["upstream_status"] != "known":
@@ -152,7 +204,7 @@ def _needs_refresh(reports: list[dict[str, Any]]) -> bool:
                for r in reports)
 
 
-def _idle(controllers: list[Controller]) -> None:
+def _host_idle(controllers: list[Controller]) -> None:
     # Only a managed live refresh inspects host activity; never scan the host
     # on a heartbeat or cached no-change observation. Standalone gate clones
     # and test fixtures have no shared live workspace to inspect.
@@ -165,6 +217,11 @@ def _idle(controllers: list[Controller]) -> None:
         if any(Path(line.strip()).name in {"lake", "lean", "rsync", "ditto", "cp"}
                for line in processes.splitlines()):
             raise FreshnessDeferred("host Lean build or cache-copy process active")
+
+
+def _idle(controllers: list[Controller]) -> None:
+    _validate_selection(controllers)
+    _host_idle(controllers)
     for c in controllers:
         inv = c.inventory
         for n in (1, 2, 3):
@@ -241,7 +298,7 @@ def check(controller: Controller, *, refresh: bool = False,
                             # Public before downstream. Reuse any exact matching
                             # epoch; a changed dependency invalidates downstream.
                             for c in controllers:
-                                ok, _ = _epoch(c)
+                                ok, _, _ = _epoch(c)
                                 if not ok:
                                     epoch = c._build_locked()
                                     result["builds"].append({"repo_role": c.inventory.repo_role,
@@ -277,3 +334,97 @@ def check(controller: Controller, *, refresh: bool = False,
         return {"schema_version": 1, "observed_at": now_iso(),
                 "disposition": "deferred", "reason": "another freshness caller holds the lock",
                 "repositories": [], "builds": []}
+
+
+def admission_snapshot(controller: Controller, *, allow_pinned: bool) -> dict[str, Any]:
+    """Freeze exact observed source/epoch; Controller.acquire rechecks under locks."""
+    result = check(controller, refresh=True)
+    disposition = result["disposition"]
+    role = controller.inventory.repo_role
+    report = next((r for r in result["repositories"] if r["repo_role"] == role), None)
+    if disposition in {"current", "source-equivalent-pinned", "refreshed"}:
+        if (not report or not report["observation_consistent"]
+                or not report["epoch_matches"] or not report["epoch_id"]):
+            raise SlotError("freshness receipt has no exact matching local epoch")
+        return {"base_sha": report["primary_sha"], "epoch_id": report["epoch_id"],
+                "public_dependency_sha": report["public_dependency_sha"],
+                "upstream_sha": report["upstream_sha"], "disposition": disposition,
+                "checked_at": report["checked_at"]}
+    reason = result.get("reason", disposition)
+    if allow_pinned and (disposition in {"deferred", "refresh-needed"}
+                         or "upstream freshness unknown" in reason):
+        # A concurrent refresh can yield no receipt at all. Capture a distinct
+        # explicit local snapshot, not a fictitious current-upstream observation.
+        _controllers(controller)
+        head = _git(controller.repo, "rev-parse", "HEAD")
+        if controller._branch(controller.repo) != "main" or controller._dirty(controller.repo):
+            raise SlotError("explicit pinned admission requires a clean main primary")
+        epoch = controller._matching_epoch(head)
+        return {"base_sha": head, "epoch_id": epoch["epoch_id"],
+                "public_dependency_sha": epoch["fingerprint"].get("public_dependency_sha"),
+                "upstream_sha": None, "disposition": "explicit-pinned",
+                "checked_at": now_iso()}
+    raise SlotError(f"freshness {reason}; retry or explicitly select --allow-pinned")
+
+
+def verify_admission(controller: Controller, snapshot: dict[str, Any], *,
+                     base_sha: str, public_dependency_sha: str | None) -> None:
+    """Called only with integration, slot and build locks held."""
+    _controllers(controller)
+    if (base_sha != snapshot["base_sha"]
+            or public_dependency_sha != snapshot["public_dependency_sha"]
+            or controller._branch(controller.repo) != "main"
+            or controller._dirty(controller.repo)
+            or (snapshot["upstream_sha"] is not None and
+                _git(controller.repo, "rev-parse", _ref(controller)) != snapshot["upstream_sha"])):
+        raise SlotError("primary/dependency/upstream changed after freshness admission; retry")
+    epoch = controller._matching_epoch(base_sha, public_dependency_sha=public_dependency_sha)
+    if epoch["epoch_id"] != snapshot["epoch_id"]:
+        raise SlotError("build epoch changed after freshness admission; retry")
+
+
+def absorption_snapshot(controller: Controller) -> dict[str, Any]:
+    """Do not integrate onto a known stale or divergent upstream parent."""
+    value = check(controller, refresh=False, force_fetch=True)
+    role = controller.inventory.repo_role
+    report = next((r for r in value["repositories"] if r["repo_role"] == role), None)
+    if (not report or report["upstream_status"] != "known"
+            or not report["observation_consistent"] or report["dirty"]
+            or report["primary_branch"] != "main" or not report["epoch_matches"]
+            or report["ahead"] or report["behind"]):
+        local = report.get("primary_sha") if report else None
+        upstream = report.get("upstream_sha") if report else None
+        raise SlotError("absorb deferred: upstream main differs or is unknown "
+                        f"(local={local}, fetched={upstream}); preserve READY_TO_ABSORB "
+                        "and arrange an owner-reviewed remote integration/rebase handoff")
+    return {"base_sha": report["primary_sha"], "upstream_sha": report["upstream_sha"]}
+
+
+def verify_absorption(controller: Controller, snapshot: dict[str, Any]) -> None:
+    _controllers(controller)
+    if (_git(controller.repo, "rev-parse", "HEAD") != snapshot["base_sha"]
+            or _git(controller.repo, "rev-parse", _ref(controller)) != snapshot["upstream_sha"]
+            or controller._branch(controller.repo) != "main" or controller._dirty(controller.repo)):
+        raise SlotError("absorb deferred: primary/upstream moved after observation; "
+                        "preserve READY_TO_ABSORB and retry")
+
+
+def launch_agent(controller: Controller, *, interval_seconds: int = 600) -> bytes:
+    """Generate the one-shot periodic operator job; never install or start it."""
+    if not managed(controller) or controller.inventory.repo_role != "public":
+        raise SlotError("periodic freshness job must be generated by the selected managed public primary")
+    _controllers(controller)
+    if not 60 <= interval_seconds <= 3600:
+        raise SlotError("freshness interval must be between 60 and 3600 seconds")
+    root = controller.repo
+    log = controller.inventory.state_root / "logs" / "freshness.log"
+    return plistlib.dumps({
+        "Label": "local.leanslots.freshness",
+        "ProgramArguments": [str(root / ".venv/bin/python"),
+                             str(root / "scripts/slotctl.py"), "freshness", "--refresh", "--quiet"],
+        "WorkingDirectory": str(root),
+        "RunAtLoad": True, "StartInterval": interval_seconds,
+        "EnvironmentVariables": {"PATH": str(Path.home() / ".elan/bin")
+                                 + ":/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"},
+        "StandardOutPath": str(log), "StandardErrorPath": str(log),
+    })

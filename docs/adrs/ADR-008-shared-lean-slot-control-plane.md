@@ -426,3 +426,13 @@ observed snapshot instead of duplicating the build. Live leases remain pinned;
 an explicit pinned admission is not a statement about current upstream. Do not
 advance for documentation/experiment-only drift if the existing exact epoch
 still matches, and do not silently adopt controller or toolchain transitions.
+
+Managed acquisition binds the observed local commit, epoch, and dependency
+inside the controller's integration/slot/build exclusion before lease
+publication. Observation and mutation are distinct operations; even explicit
+pinned admission must survive exact revalidation. Both selected coordinator
+markers and toolchains are part of the guard. A stale or unknown upstream
+parent prevents local absorption and preserves the READY lease for the owner
+to reconcile. Periodic idle checking is a separate one-shot operator
+invocation sharing the same receipt and locks, not a worker heartbeat or proxy
+build role; generated host scheduling requires deliberate local activation.

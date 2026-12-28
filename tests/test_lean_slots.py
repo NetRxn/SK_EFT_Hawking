@@ -2470,6 +2470,9 @@ def test_freshness_real_cli_admission_and_release_boundary(slot_repo, tmp_path, 
     writer = _fresh_upstream(repo, tmp_path, "public")
     c.build()
     monkeypatch.setattr(cli, "managed_workspace", lambda _: True)
+    from scripts.lean_slots import freshness as f
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
     inv = str(c.inventory.source)
     target = _fresh_commit(writer, "lean/Test.lean", "-- new\n")
     args = ["--inventory", inv]
@@ -2494,12 +2497,18 @@ def test_freshness_explicit_pinned_cli_only_with_exact_clean_local_epoch(slot_re
     old = run(repo, "git", "rev-parse", "HEAD")
     c.build()
     monkeypatch.setattr(cli, "managed_workspace", lambda _: True)
+    from scripts.lean_slots import freshness as f
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
     run(repo, "git", "remote", "set-url", "origin", str(tmp_path / "missing.git"))
     args = ["--inventory", str(c.inventory.source), "acquire",
             "--slot", "1", "--client", "codex", "--base-ref", "main"]
     assert cli.main(args) == 2
     assert cli.main(args + ["--allow-pinned"]) == 0
     assert c.inventory.lease(1)["base_sha"] == old
+    admitted = c.inventory.lease(1)["freshness_admission"]
+    assert admitted["base_sha"] == old and admitted["disposition"] == "explicit-pinned"
+    assert admitted["upstream_sha"] is None and admitted["epoch_id"]
     c.release(1)
     (repo / "README.md").write_text("dirty primary")
     assert cli.main(args + ["--allow-pinned"]) == 2
@@ -2606,3 +2615,217 @@ def test_freshness_non_lean_manifest_is_real_build_input(slot_repo, tmp_path):
     new_epoch = read_json(c.inventory.epoch_path())
     assert new_epoch["epoch_id"] != epoch["epoch_id"]
     assert new_epoch["fingerprint"]["files"]["lean/lake-manifest.json"] != epoch["fingerprint"]["files"]["lean/lake-manifest.json"]
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+def test_freshness_controller_rejects_changed_base_after_preflight(slot_repo, tmp_path, monkeypatch, pinned):
+    from scripts.lean_slots import freshness as f
+    c, repo, _ = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    if pinned:
+        monkeypatch.setattr(f, "check", lambda *a, **kw: {
+            "disposition": "deferred", "repositories": [], "reason": "test concurrent refresh"})
+    original = f.admission_snapshot
+
+    def moved(controller, *, allow_pinned):
+        snapshot = original(controller, allow_pinned=allow_pinned)
+        if pinned:
+            assert snapshot["disposition"] == "explicit-pinned"
+            assert snapshot["upstream_sha"] is None
+        (repo / "README.md").write_text("another integration completed")
+        run(repo, "git", "add", "README.md")
+        run(repo, "git", "commit", "-m", "advance between observation and lease")
+        c.build()
+        return snapshot
+
+    monkeypatch.setattr(f, "admission_snapshot", moved)
+    with pytest.raises(SlotError, match="changed after freshness admission"):
+        c.acquire(1, client="codex", base_ref="main", allow_pinned=pinned)
+    assert c.inventory.lease(1, required=False) is None
+    with pytest.raises(SlotError, match="canonical"):
+        c.acquire(1, client="codex", base_ref="refs/heads/main", allow_pinned=True)
+    assert c.inventory.lease(1, required=False) is None
+
+
+def test_freshness_controller_rejects_changed_epoch_on_same_commit(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    from scripts.lean_slots import controller as controller_module
+    c, repo, _ = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    original = f.admission_snapshot
+
+    def rebuilt(controller, *, allow_pinned):
+        snapshot = original(controller, allow_pinned=allow_pinned)
+        monkeypatch.setattr(controller_module, "now_iso", lambda: "2099-01-01T00:00:00Z")
+        assert c.build()["epoch_id"] != snapshot["epoch_id"]
+        return snapshot
+
+    monkeypatch.setattr(f, "admission_snapshot", rebuilt)
+    with pytest.raises(SlotError, match="epoch changed"):
+        c.acquire(1, client="codex", base_ref="main")
+    assert c.inventory.lease(1, required=False) is None
+
+
+def test_freshness_observation_never_mixes_old_head_and_new_epoch(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, _ = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    old = run(repo, "git", "rev-parse", "HEAD")
+    original = f._epoch
+
+    def after_integration(controller, head=None):
+        (repo / "README.md").write_text("new local head")
+        run(repo, "git", "add", "README.md")
+        run(repo, "git", "commit", "-m", "advance during observe")
+        c.build()
+        return original(controller, head)
+
+    monkeypatch.setattr(f, "_epoch", after_integration)
+    report = f._observe(c, {}, True)
+    assert report["primary_sha"] == old
+    assert not report["observation_consistent"]
+    assert not report["epoch_matches"]
+    assert report["epoch_id"] is None
+
+
+def test_freshness_absorb_preserves_ready_when_remote_main_moves(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, worktrees = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    old = run(repo, "git", "rev-parse", "HEAD")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    c.acquire(1, client="codex", base_ref="main")
+    c.prepare(1)
+    (worktrees[0] / "proof.txt").write_text("committed proof candidate")
+    run(worktrees[0], "git", "add", "proof.txt")
+    run(worktrees[0], "git", "commit", "-m", "new proof")
+    ready = c.ready(1)
+    _fresh_commit(writer, "docs/remote.md", "remote moved")
+    with pytest.raises(SlotError, match="preserve READY_TO_ABSORB"):
+        c.absorb(1)
+    lease = c.inventory.lease(1)
+    assert lease["state"] == "READY_TO_ABSORB"
+    assert lease["ready_head"] == ready["ready_head"]
+    assert run(worktrees[0], "git", "rev-parse", "HEAD") == ready["ready_head"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old
+    assert not run(worktrees[0], "git", "status", "--porcelain")
+
+
+def _actual_paired_wrapper(tmp_path: Path) -> tuple[Path, Path, Path]:
+    import shutil
+    root = Path(__file__).resolve().parents[1]
+    registry = tmp_path / ".lean-coordinators"
+    pair = registry / "selected"
+    public, downstream = pair / "SK_EFT_Hawking", pair / "Downstream"
+    for path in (public, downstream):
+        (path / "config").mkdir(parents=True)
+        (path / "lean").mkdir()
+        (path / "lean/lean-toolchain").write_text("leanprover/lean4:v4.36.0\n")
+    (public / "scripts").mkdir()
+    shutil.copyfile(root / "scripts/slotctl.py", public / "scripts/slotctl.py")
+    shutil.copytree(root / "scripts/lean_slots", public / "scripts/lean_slots",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    base = json.loads((root / "config/lean-slots.public.json").read_text())
+    (public / "config/lean-slots.public.json").write_text(json.dumps(base))
+    base["repo_role"] = "downstream"
+    base["paired_dependency"] = {"inventory": "../../SK_EFT_Hawking/config/lean-slots.public.json"}
+    (downstream / "config/lean-slots.downstream.json").write_text(json.dumps(base))
+    marker = {"coordinator": "selected", "toolchain": "leanprover/lean4:v4.36.0"}
+    (registry / "public-primary.json").write_text(json.dumps(marker))
+    (registry / "downstream-primary.json").write_text(json.dumps(marker))
+    return public, downstream, registry
+
+
+@pytest.mark.parametrize("mismatch", ["root", "toolchain", "missing"])
+def test_freshness_actual_wrapper_refuses_mismatched_paired_selection(tmp_path, mismatch):
+    public, downstream, registry = _actual_paired_wrapper(tmp_path)
+    marker = registry / "downstream-primary.json"
+    if mismatch == "root":
+        marker.write_text(json.dumps({"coordinator": "other", "toolchain": "leanprover/lean4:v4.36.0"}))
+    elif mismatch == "toolchain":
+        (downstream / "lean/lean-toolchain").write_text("leanprover/lean4:v4.32.0\n")
+    else:
+        marker.unlink()
+    result = subprocess.run([sys.executable, "scripts/slotctl.py", "freshness", "--refresh"],
+                            cwd=public, capture_output=True, text=True,
+                            env={k: v for k, v in os.environ.items() if not k.startswith("LEAN_SLOT_")})
+    assert result.returncode == 2
+    assert "coordinator" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not (public.parent / ".lean-slots/freshness.json").exists()
+
+
+def test_freshness_actual_wrapper_generates_single_periodic_job_without_install(tmp_path):
+    import plistlib
+    public, _, _ = _actual_paired_wrapper(tmp_path)
+    result = subprocess.run([sys.executable, "scripts/slotctl.py", "freshness", "--launch-agent"],
+                            cwd=public, capture_output=True, text=True,
+                            env={k: v for k, v in os.environ.items() if not k.startswith("LEAN_SLOT_")})
+    assert result.returncode == 0, result.stderr
+    job = plistlib.loads(result.stdout.encode())
+    assert job["StartInterval"] == 600 and job["RunAtLoad"]
+    assert job["ProgramArguments"][-3:] == ["freshness", "--refresh", "--quiet"]
+    assert job["WorkingDirectory"] == str(public.resolve())
+    assert not (public.parent / ".lean-slots/freshness.json").exists()
+
+
+def test_freshness_absorb_rechecks_fetched_target_after_observation(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, worktrees = slot_repo
+    writer = _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    old = run(repo, "git", "rev-parse", "HEAD")
+    monkeypatch.setattr(f, "managed", lambda _: True)
+    monkeypatch.setattr(f, "_host_idle", lambda _: None)
+    c.acquire(1, client="codex", base_ref="main")
+    c.prepare(1)
+    (worktrees[0] / "proof.txt").write_text("candidate")
+    run(worktrees[0], "git", "add", "proof.txt")
+    run(worktrees[0], "git", "commit", "-m", "new proof")
+    ready = c.ready(1)
+    original = f.absorption_snapshot
+
+    def changed(controller):
+        snapshot = original(controller)
+        _fresh_commit(writer, "docs/incoming.md", "incoming")
+        run(repo, "git", "fetch", "origin", "main")
+        return snapshot
+
+    monkeypatch.setattr(f, "absorption_snapshot", changed)
+    with pytest.raises(SlotError, match="moved after observation"):
+        c.absorb(1)
+    assert c.inventory.lease(1)["state"] == "READY_TO_ABSORB"
+    assert c.inventory.lease(1)["ready_head"] == ready["ready_head"]
+    assert run(repo, "git", "rev-parse", "HEAD") == old
+
+
+def test_freshness_offline_retry_coalesces_unknown_not_known(slot_repo, tmp_path, monkeypatch):
+    from scripts.lean_slots import freshness as f
+    c, repo, _ = slot_repo
+    _fresh_upstream(repo, tmp_path, "public")
+    c.build()
+    run(repo, "git", "remote", "set-url", "origin", str(tmp_path / "missing.git"))
+    calls = []
+    original = f._run
+
+    def counted(command, **kwargs):
+        if command[:2] == ["git", "fetch"]:
+            calls.append(command)
+        return original(command, **kwargs)
+
+    monkeypatch.setattr(f, "_run", counted)
+    first = f.check(c, refresh=True, force_fetch=True)
+    second = f.check(Controller(c.inventory), refresh=True)
+    assert first["disposition"] == second["disposition"] == "blocked"
+    assert second["repositories"][0]["upstream_status"] == "unknown"
+    assert second["repositories"][0]["upstream_sha"] is None
+    assert len(calls) == 1

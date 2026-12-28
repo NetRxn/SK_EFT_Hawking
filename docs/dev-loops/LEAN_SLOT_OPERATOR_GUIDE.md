@@ -411,3 +411,58 @@ identifies a frozen fetched snapshot, not a promise of a stationary remote.
   worktree or copies caches from another candidate. Any external build or cache
   copy into the selected primary must take the shared authoritative-build lock;
   uncoordinated manual changes are outside the controller contract.
+
+An admission is frozen to its observed primary SHA, matching epoch and paired
+dependency at the controller authority, including direct controller calls.
+Only canonical `main` is accepted in a managed workspace. Before lease
+publication the controller takes integration, slot and build exclusions and
+revalidates that exact snapshot. A concurrent primary or epoch change retries
+without creating a lease. Explicit pinned admission records no invented
+upstream SHA. Both selected coordinator markers and toolchains must agree.
+
+Before absorbing a ready lease, fetch the current upstream parent. If that
+parent differs or cannot be verified, preserve the clean READY lease and its
+branch instead of integrating onto stale local main. The owner must reconcile
+the branch through reviewed remote integration/rebase, using a coordinated safe
+boundary for primary advancement; do not reset or reclaim the unresolved
+worktree. This is an explicit handoff, not automatic divergence repair.
+
+For a managed macOS operator who wants freshness even while no local workers
+are admitting or releasing, generate the periodic one-shot job from the
+selected public primary:
+
+```bash
+.venv/bin/python scripts/slotctl.py freshness --launch-agent
+```
+
+The emitted user LaunchAgent invokes the same `freshness --refresh --quiet` at login
+and every ten minutes (quiet output on unchanged checks; the local receipt is complete). It can be installed alongside the existing login
+supervisor by the operator after reviewed local activation. There is one
+label for the paired controller, not one job per proxy, worker or provider;
+launchd does not overlap invocations of the same job, and ordinary admission
+calls share the same freshness lock and receipt. Make the existing runtime
+logs directory available, save the emitted plist under the user's
+LaunchAgents directory, and bootstrap it in the user's launchd domain using
+the normal host operator process. Check one actual scheduled receipt and
+offline behavior before declaring activation complete. Generation itself
+does not install, bootstrap, change credentials, or make any network call.
+
+At the planned idle activation boundary (not during a proof lease), the
+operator's explicit installation is the following from the selected public
+primary. These are deployment steps, not actions performed by the generator:
+
+```bash
+plist="$HOME/Library/LaunchAgents/local.leanslots.freshness.plist"
+mkdir -p "$HOME/Library/LaunchAgents" "../.lean-slots/logs"
+.venv/bin/python scripts/slotctl.py freshness --launch-agent > "$plist"
+plutil -lint "$plist"
+launchctl bootstrap "gui/$(id -u)" "$plist"
+launchctl print "gui/$(id -u)/local.leanslots.freshness"
+```
+
+Check for an existing label before bootstrap rather than replacing a running
+job. To stop the periodic trigger, the operator uses
+`launchctl bootout "gui/$(id -u)/local.leanslots.freshness"`; ordinary direct
+freshness and slot commands remain available. The job shares the selected
+coordinator's authoritative scope and cannot activate an old or mismatched
+pair.

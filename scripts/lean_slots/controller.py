@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from contextlib import ExitStack
 import os
 import shlex
 import shutil
@@ -311,8 +312,23 @@ class Controller:
             # reclaim would make the next one fail too — forever.
             self.inventory.save_lease(number, lease, touch_heartbeat=False)
 
-    def acquire(self, number: int, *, client: str, base_ref: str) -> dict[str, Any]:
-        with self._slot_lock(number):
+    def acquire(self, number: int, *, client: str, base_ref: str,
+                allow_pinned: bool = False) -> dict[str, Any]:
+        from .freshness import admission_snapshot, managed, verify_admission
+
+        snapshot = None
+        if managed(self):
+            if base_ref != "main":
+                raise SlotError("managed freshness admission requires canonical --base-ref main")
+            snapshot = admission_snapshot(self, allow_pinned=allow_pinned)
+        with ExitStack() as stack:
+            if snapshot is not None:
+                # Exclude concurrent absorb/build between observation and lease
+                # publication. Nonblocking conflicts never create a lease.
+                stack.enter_context(self._integration_lock())
+            stack.enter_context(self._slot_lock(number))
+            if snapshot is not None:
+                stack.enter_context(self._authoritative_build_lock())
             if self.inventory.lease(number, required=False) is not None:
                 existing = self.inventory.lease(number)
                 raise SlotError(
@@ -322,6 +338,9 @@ class Controller:
             worktree, slot = self._assert_worktree_identity(number)
             base_sha = self._primary_sha(base_ref)
             public_dependency_sha = self._assert_paired_dependency(number)
+            if snapshot is not None:
+                verify_admission(self, snapshot, base_sha=base_sha,
+                                 public_dependency_sha=public_dependency_sha)
             lease: dict[str, Any] = {
                 "schema_version": SCHEMA_VERSION,
                 "slot": number,
@@ -338,6 +357,8 @@ class Controller:
                 "heartbeat_at": now_iso(),
                 **self._owner(),
             }
+            if snapshot is not None:
+                lease["freshness_admission"] = snapshot
             if self.inventory.client_auth_mode == "bearer":
                 lease["token_hash"] = token_hash(self.inventory.token(client))
             if public_dependency_sha is not None:
@@ -825,9 +846,14 @@ class Controller:
             self._reconcile_backend(number)
 
     def absorb(self, number: int) -> dict[str, Any]:
+        from .freshness import absorption_snapshot, managed, verify_absorption
+
+        snapshot = absorption_snapshot(self) if managed(self) else None
         with self._integration_lock():
             with self._slot_lock(number):
                 lease = self._lease_for_command(number, states={"READY_TO_ABSORB"})
+                if snapshot is not None:
+                    verify_absorption(self, snapshot)
                 worktree, _ = self._assert_worktree_identity(number)
                 if self._dirty(worktree):
                     self._quarantine(
