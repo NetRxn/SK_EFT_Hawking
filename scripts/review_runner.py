@@ -5,7 +5,7 @@ review_runner.py — Phase 6i Wave 7.2 bundle-aware review orchestrator
 
 Orchestrates a bundle-level Stage-13 review by walking the lifted
 source material (per `docs/PAPER_DRAFT_MAPPING.md` §2 + the per-bundle
-anchor list at `docs/agents/claims-reviewer-bundle-prompts.md`) and
+review guide at `docs/agents/claims-reviewer-bundle-prompts.md`) and
 producing a per-bundle review document at
 `papers/AutomatedReviews/<DATE>-bundle-stage13/<bundle>.md`.
 
@@ -15,7 +15,7 @@ which accept a `bundle_target` argument. This script is the thin
 orchestration layer that:
 
   1. Resolves a bundle's lifted source set from `PAPER_DRAFT_MAPPING.md`.
-  2. Looks up the bundle's anchor list from
+  2. Looks up the bundle's section of the review guide,
      `docs/agents/claims-reviewer-bundle-prompts.md`.
   3. Emits a per-bundle review-prep brief that the agent consumes.
   4. After the agent runs, validates the produced review document
@@ -102,8 +102,8 @@ def emit_prep_brief(bundle: str) -> str:
             "architectural-scope sidebar correctly slice-restricted."),
         2: ("Tier 2 — PRL splash (single-paper depth, stand-alone)",
             "Stand-alone review; reviewer does NOT penalize the absence "
-            "of broader-scope content. Carry the bundle-specific "
-            "Stage-13 anchor."),
+            "of broader-scope content. Apply the bundle's section of "
+            "the review guide."),
         3: ("Tier 3 — Infrastructure (software / methodology paper)",
             "Software-paper review pattern; reproducibility checks; "
             "each worked case traces to a reproducible Aristotle run ID "
@@ -129,7 +129,7 @@ def emit_prep_brief(bundle: str) -> str:
         lines.append(f"- `papers/{src}/paper_draft.tex`")
     lines.extend([
         "",
-        "**Anchor list:** see `docs/agents/claims-reviewer-bundle-prompts.md`"
+        "**Review guide:** see `docs/agents/claims-reviewer-bundle-prompts.md`"
         f" §`{bundle}`.",
         "",
         "**Required reads (in order):**",
@@ -137,11 +137,12 @@ def emit_prep_brief(bundle: str) -> str:
         "2. `docs/PAPER_STRATEGY.md` — bundle architecture",
         "3. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment",
         "4. `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle "
-        "anchor list",
+        "review guide: what to examine and where the truth is recorded. "
+        "It states no answers",
         "5. `docs/WAVE_EXECUTION_PIPELINE.md` Stage 13 — adversarial review",
         "",
-        "**Cross-bundle consistency:** for any anchor cited as a"
-        " cross-bridge in `claims-reviewer-bundle-prompts.md`, run"
+        "**Cross-bundle consistency:** for any bundle listed under"
+        " Bridges in `claims-reviewer-bundle-prompts.md`, run"
         " `validate.py --check bundle_consistency` (Wave 7.3) to confirm"
         " the cross-bridge claim agrees across bundle boundaries.",
         "",

@@ -360,7 +360,7 @@ off the author's rules would pass anything the author produced.
 
 **Multi-bundle parallelism is fine** — two `claims-reviewer` invocations against *different* bundles (e.g., I1 + I2 simultaneously) run independently. Same-bundle invocations must be sequential. Verified during Phase 7a sub-waves 7a.2 + 7a.3 (user-confirmed: *"oh i see - good job scoping - multi-paper is fine."*).
 
-**Anchor list:** `docs/agents/claims-reviewer-bundle-prompts.md` row for `<X>` (per-bundle anchor of load-bearing claims + citations the bundle's review must verify).
+**Review guide:** `docs/agents/claims-reviewer-bundle-prompts.md` §`<X>` (what to examine and where the truth is recorded; it states no answers).
 
 **Output:**
 - `papers/<X>/claims_review.json`
@@ -385,7 +385,7 @@ off the author's rules would pass anything the author produced.
 **Per-bundle profile (`docs/agents/claims-reviewer-bundle-prompts.md`):**
 - Tier 0 (F): review-paper style — verify cited published L*/D* claims against citation cache.
 - Tier 1 (D1–D5): intra-bundle consistency across lifted sections + cross-bundle cross-bridge checks.
-- Tier 2 (L1–L3): stand-alone PRL depth; carry the bundle-specific anchor.
+- Tier 2 (L1–L3): stand-alone PRL depth; apply the bundle's section of the review guide.
 - Tier 3 (I1, I2): software/methodology review — each worked case must trace to a reproducible Aristotle run ID or commit-pinned counterexample.
 - Tier 4 (E1, E2): lightweight letter review + device-parameter audit pass.
 
@@ -491,7 +491,7 @@ All four must succeed before bundle close. Commit the regenerated `docs/BUNDLE_R
   Phase-7+ implementation of itself. "Stage 10" throughout this document is that gate.
 - `WAVE_EXECUTION_PIPELINE.md` Stage 13 ↔ §10 (adversarial review)
 - `docs/BUNDLE_DIRECTORY_SCHEMA.md` — `bundle_metadata.json` + `append_log.json` schemas
-- `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle Stage-13 anchor list
+- `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle review guide
 - `docs/PAPER_STRATEGY.md` §2 — bundle profiles
 - `docs/PAPER_DRAFT_MAPPING.md` — per-source → per-bundle assignment table
 - `docs/LATE_PHASE6_ABSORPTION_PROTOCOL.md` — re-uses §3 / §4 / §10 / §11 / §13 for late absorption
