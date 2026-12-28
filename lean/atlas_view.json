@@ -19879,10 +19879,19 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.BHEntropyMicroscopic.doubledFibonacci_horizonBC",
+      "module": "SKEFTHawking.HorizonModularWitness",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.BHEntropyMicroscopic.doubledFibonacci_witness",
       "module": "SKEFTHawking.HorizonModularWitness",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -306525,7 +306534,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33153,
+    "theorem_nodes": 33154,
     "unknown_nodes": 49,
     "implies_edges": 73,
     "apex_nodes": 1,
@@ -306536,7 +306545,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 623,
-      "TRUE:PROVED": 32530,
+      "TRUE:PROVED": 32531,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 21,
