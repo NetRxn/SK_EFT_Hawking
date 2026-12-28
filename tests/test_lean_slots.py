@@ -3704,3 +3704,402 @@ def test_small_extract_project_admits_each_command_and_preserves_env(tmp_path, m
     with pytest.raises(subprocess.CalledProcessError) as exc:
         project.lean(tmp_path, "fail")
     assert exc.value.returncode == 7 and not lock.exists()
+
+
+# --- Paired on-demand lifecycle: isolated clocks, kernel admission and neutral CLI ---
+
+def test_runtime_idle_clock_counts_continuous_idle_and_short_demands():
+    from scripts.lean_slots.runtime import IdleClock
+
+    clock = IdleClock()
+    assert not clock.observe(now=0, idle=True, generation=1)
+    assert not clock.observe(now=7199, idle=True, generation=1)
+    # A command completed entirely between observations.
+    assert not clock.observe(now=7200, idle=True, generation=2)
+    assert not clock.observe(now=14399, idle=True, generation=2)
+    assert clock.observe(now=14400, idle=True, generation=2)
+    assert not clock.observe(now=14401, idle=False, generation=2)
+    assert not clock.observe(now=14402, idle=True, generation=2)
+    assert clock.observe(now=21602, idle=True, generation=2)
+
+
+def test_runtime_kernel_activity_lock_is_shared_and_crash_releases(tmp_path):
+    from scripts.lean_slots.runtime import Runtime, RuntimeBusy
+
+    runtime = Runtime.__new__(Runtime)
+    runtime.root = tmp_path / "runtime"
+    marker = tmp_path / "child-held"
+    script = (
+        "import fcntl,os,sys,time\n"
+        "fd=os.open(sys.argv[1],os.O_RDWR)\n"
+        "fcntl.flock(fd,fcntl.LOCK_SH)\n"
+        "open(sys.argv[2],'w').close()\n"
+        "time.sleep(60)\n"
+    )
+    with runtime._lock("activity.lock", shared=True):
+        child = subprocess.Popen([sys.executable, "-B", "-c", script,
+                                  str(runtime.root / "activity.lock"), str(marker)])
+        try:
+            import time
+            deadline = time.monotonic() + 5
+            while not marker.exists() and time.monotonic() < deadline:
+                time.sleep(.01)
+            assert marker.exists(), "a second shared caller was not admitted"
+            with pytest.raises(RuntimeBusy):
+                with runtime._lock("activity.lock", nonblocking=True):
+                    pytest.fail("exclusive shutdown passed shared activity")
+        finally:
+            child.kill()
+            child.wait(timeout=5)
+    inode = (runtime.root / "activity.lock").stat().st_ino
+    with runtime._lock("activity.lock", nonblocking=True):
+        assert (runtime.root / "activity.lock").stat().st_ino == inode
+
+
+def test_runtime_generation_tracks_short_commands_and_stop_refuses_pending(tmp_path, monkeypatch):
+    from scripts.lean_slots.runtime import Runtime, RuntimeBusy
+
+    runtime = Runtime.__new__(Runtime)
+    runtime.root = tmp_path / "runtime"
+    wakes = []
+    monkeypatch.setattr(runtime, "_ensure_awake_locked", lambda: wakes.append(True))
+    monkeypatch.setattr(runtime, "_resolve", lambda: pytest.fail("non-wake command resolved pair"))
+    assert runtime._generation() == 0 and not runtime.root.exists()
+    with runtime.activity(wake=True):
+        assert wakes == [True] and runtime._generation() == 1
+        with pytest.raises(RuntimeBusy):
+            runtime.stop()
+    assert runtime._generation() == 2
+    with runtime.activity():
+        assert wakes == [True] and runtime._generation() == 3
+    assert runtime._generation() == 4
+
+
+def test_runtime_daemon_self_expires_without_idle_fetch(tmp_path, monkeypatch):
+    from scripts.lean_slots import runtime as module
+
+    runtime = module.Runtime.__new__(module.Runtime)
+    runtime.root = tmp_path / "runtime"
+    runtime.root.mkdir(mode=0o700)
+    fake_inventory = SimpleNamespace(repo_role="public")
+    runtime.controller = runtime.public = SimpleNamespace(inventory=fake_inventory)
+    runtime.controllers = [runtime.public]
+    value = {"pid": os.getpid(), "signature": "fixture", "nonce": "fixture",
+             "fingerprint": "fixture"}
+    atomic_json(runtime.root / "daemon.json", value)
+    monkeypatch.setattr(runtime, "_resolve", lambda: None)
+    monkeypatch.setattr(runtime, "_alive", lambda _: True)
+    monkeypatch.setattr(runtime, "_owns", lambda _: True)
+    monkeypatch.setattr(runtime, "_fingerprint", lambda: "fixture")
+    monkeypatch.setattr(runtime, "_busy_reason", lambda: None)
+    monkeypatch.setattr(runtime, "_leases", lambda: 0)
+    monkeypatch.setattr(runtime, "_ensure_quiescent", lambda: None)
+    monkeypatch.setattr(runtime, "_assert_current_inventories", lambda: None)
+    monkeypatch.setattr(module, "_controllers", lambda *a, **kw: runtime.controllers)
+    stopped = []
+    monkeypatch.setattr(runtime, "_stop_endpoints", lambda: stopped.append(True))
+    now = [0.]
+    monkeypatch.setattr(module.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds))
+    monkeypatch.setattr(module, "check", lambda *a, **kw: pytest.fail("idle fetch"))
+    runtime.run("fixture")
+    assert now[0] == 7200 and stopped == [True]
+    assert not (runtime.root / "daemon.json").exists()
+    assert not (runtime.root / "ready.json").exists()
+    assert (runtime.root / "activity.lock").is_file()
+
+
+def test_runtime_proxy_interpreters_and_shared_fingerprint(tmp_path, monkeypatch):
+    public, downstream, _ = _actual_paired_wrapper(tmp_path)
+    monkeypatch.setenv("LEAN_SLOT_STATE_DIR", str(public.parent / ".lean-slots"))
+    for path in (public, downstream):
+        (path / ".venv/bin").mkdir(parents=True)
+        (path / ".venv/bin/python").symlink_to(sys.executable)
+    up = Supervisor(Inventory.load(public / "config/lean-slots.public.json"))
+    down = Supervisor(Inventory.load(downstream / "config/lean-slots.downstream.json"))
+    assert up.proxy_command(1)[0] == str(public / ".venv/bin/python")
+    assert down.proxy_command(1)[0] == str(downstream / ".venv/bin/python")
+    old = down._runtime_fingerprint("proxy", 1)
+    path = public / "scripts/lean_slots/runtime.py"
+    path.write_text(path.read_text() + "\n# changed shared implementation\n")
+    assert down._runtime_fingerprint("proxy", 1) != old
+
+
+def test_runtime_cli_wakes_only_acquire_and_preserves_standalone(slot_repo, monkeypatch):
+    from contextlib import contextmanager
+    from scripts.lean_slots import cli
+
+    controller, _, _ = slot_repo
+    calls = []
+
+    class FixtureRuntime:
+        @staticmethod
+        def enabled(_):
+            return True
+
+        def __init__(self, inventory):
+            assert inventory.source == controller.inventory.source
+
+        @contextmanager
+        def activity(self, *, wake=False):
+            calls.append(("begin", wake))
+            try:
+                yield
+            finally:
+                calls.append(("end", wake))
+
+    monkeypatch.setattr(cli, "Runtime", FixtureRuntime)
+    monkeypatch.setattr(cli, "_execute", lambda args, *_: calls.append(args.command) or 0)
+    args = ["--inventory", str(controller.inventory.source)]
+    assert cli.main(args + ["acquire", "--slot", "1", "--client", "codex", "--base-ref", "main"]) == 0
+    assert calls == [("begin", True), "acquire", ("end", True)]
+    calls.clear()
+    assert cli.main(args + ["build"]) == 0
+    assert calls == [("begin", False), "build", ("end", False)]
+    calls.clear()
+    assert cli.main(args + ["status"]) == 0
+    assert calls == ["status"]
+    calls.clear()
+    monkeypatch.setattr(FixtureRuntime, "enabled", lambda _: False)
+    assert cli.main(args + ["acquire", "--slot", "1", "--client", "codex", "--base-ref", "main"]) == 0
+    assert calls == ["acquire"]
+
+
+def test_runtime_refuses_corrupt_receipt_for_unrelated_live_pid(tmp_path, monkeypatch):
+    from scripts.lean_slots.runtime import Runtime
+
+    runtime = Runtime.__new__(Runtime)
+    runtime.public = SimpleNamespace(repo=tmp_path / "selected")
+    command = ["/selected/role python", "/selected/slotctl.py", "_runtime", "--nonce", "unrelated"]
+    monkeypatch.setattr(runtime, "_daemon_command", lambda _: command)
+    date = "Sun Dec 28 12:34:56 2026 "
+    assert runtime._owns({"signature": date + " ".join(command), "nonce": "unrelated"})
+    assert not runtime._owns({"signature": date + "unrelated-wrapper " + " ".join(command),
+                              "nonce": "unrelated"})
+    value = {"pid": os.getpid(), "signature": process_start_signature(os.getpid()),
+             "nonce": "unrelated", "fingerprint": "fixture"}
+    assert value["signature"]
+    monkeypatch.setattr(os, "kill", lambda *_: pytest.fail("signal to unrelated PID"))
+    with pytest.raises(SlotError, match="unrelated live process"):
+        runtime._terminate(value)
+
+
+def test_runtime_nonwake_preserves_existing_transition_preconditions(tmp_path, monkeypatch):
+    from scripts.lean_slots.runtime import Runtime
+
+    public, _, registry = _actual_paired_wrapper(tmp_path)
+    monkeypatch.setenv("LEAN_SLOT_STATE_DIR", str(public.parent / ".lean-slots"))
+    marker = registry / "downstream-primary.json"
+    marker.write_text(json.dumps({"coordinator": "other", "toolchain": "leanprover/lean4:v4.36.0"}))
+    runtime = Runtime(Inventory.load(public / "config/lean-slots.public.json"))
+    # The existing non-wake command owns its own staged-transition checks.
+    with runtime.activity():
+        assert runtime._generation() == 1
+    assert runtime._generation() == 2
+    with pytest.raises(SlotError, match="coordinator"):
+        runtime.start()
+    assert not (runtime.root / "daemon.json").exists()
+
+
+def test_runtime_warm_wake_and_cold_harvest_use_distinct_admission(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from scripts.lean_slots import runtime as module
+
+    runtime = module.Runtime.__new__(module.Runtime)
+    runtime.root = tmp_path / "runtime"
+    runtime.controllers = [SimpleNamespace(inventory="public"), SimpleNamespace(inventory="companion")]
+    monkeypatch.setattr(runtime, "_resolve", lambda: None)
+    monkeypatch.setattr(runtime, "_assert_current_inventories", lambda: None)
+    monkeypatch.setattr(runtime, "_assert_shared_tool_cache", lambda: None)
+    monkeypatch.setattr(runtime, "_record", lambda: None)
+    monkeypatch.setattr(runtime, "_paired_busy_reason", lambda: None)
+    monkeypatch.setattr(runtime, "_assert_known_proxies", lambda: None)
+    calls = []
+    caches = {"public": True, "companion": False}
+    heavy = [False]
+    busy = [False]
+
+    @contextmanager
+    def admission():
+        if busy[0]:
+            raise DirectoryLockBusy("fixture heavy admission busy")
+        heavy[0] = True
+        calls.append("heavy-enter")
+        try:
+            yield
+        finally:
+            calls.append("heavy-exit")
+            heavy[0] = False
+
+    class FixtureSupervisor:
+        def __init__(self, inventory):
+            self.role = inventory
+
+        def cached_tool_list(self):
+            return [{"name": "lean_hover"}] if caches[self.role] else None
+
+        def process_state(self, kind, n):
+            # Public slot one was already known/live; do not roll it back.
+            return "running" if self.role == "public" and n == 1 else "down"
+
+        def start(self, *, cached_only=False):
+            assert cached_only == caches[self.role]
+            assert heavy[0] is not cached_only
+            calls.append((self.role, cached_only))
+            caches[self.role] = True
+
+        def stop_proxy(self, n):
+            calls.append(("rollback", self.role, n))
+
+    monkeypatch.setattr(module, "Supervisor", FixtureSupervisor)
+    monkeypatch.setattr(module, "heavy_lock", admission)
+    monkeypatch.setattr(runtime, "_spawn_daemon", lambda: calls.append("daemon"))
+    runtime._ensure_awake_locked()
+    assert calls == [("public", True), "heavy-enter", ("companion", False), "heavy-exit", "daemon"]
+
+    # Both roles warm: unrelated heavy work cannot block a cached wake.
+    calls.clear()
+    busy[0] = True
+    runtime._ensure_awake_locked()
+    assert calls == [("public", True), ("companion", True), "daemon"]
+
+    # Cold first role busy: no proxy or daemon mutation.
+    calls.clear()
+    caches["public"] = False
+    with pytest.raises(DirectoryLockBusy):
+        runtime._ensure_awake_locked()
+    assert not calls
+
+    # A later cold role busy rolls back only prior newly started endpoints.
+    caches["public"] = True
+    caches["companion"] = False
+    with pytest.raises(DirectoryLockBusy):
+        runtime._ensure_awake_locked()
+    assert calls == [("public", True), ("rollback", "public", 3), ("rollback", "public", 2)]
+
+
+def test_supervisor_cached_only_never_falls_through_to_harvest(slot_repo, monkeypatch):
+    controller, _, _ = slot_repo
+    supervisor = Supervisor(controller.inventory)
+    monkeypatch.setattr(supervisor, "cached_tool_list", lambda: None)
+    monkeypatch.setattr(supervisor, "_start_proxy_unlocked", lambda *_: pytest.fail("warm cache missing but started"))
+    monkeypatch.setattr(supervisor, "_harvest_tool_list_unlocked", lambda: pytest.fail("unguarded cold harvest"))
+    with pytest.raises(SlotError, match="tool cache changed"):
+        supervisor.start(cached_only=True)
+
+
+def test_runtime_dead_daemon_with_leases_is_not_dormant(tmp_path, monkeypatch):
+    from scripts.lean_slots import runtime as module
+
+    runtime = module.Runtime.__new__(module.Runtime)
+    runtime.root = tmp_path / "runtime"
+    runtime.controllers = []
+    monkeypatch.setattr(runtime, "_resolve", lambda: None)
+    monkeypatch.setattr(runtime, "_record", lambda: None)
+    monkeypatch.setattr(runtime, "_leases", lambda: 1)
+    assert runtime.status()["state"] == "orphaned"
+
+
+def test_runtime_stale_daemon_does_not_mutate_periodic_freshness(tmp_path, monkeypatch):
+    from scripts.lean_slots import runtime as module
+
+    runtime = module.Runtime.__new__(module.Runtime)
+    runtime.root = tmp_path / "runtime"
+    runtime.root.mkdir(mode=0o700)
+    fake_inventory = SimpleNamespace(repo_role="public")
+    runtime.controller = runtime.public = SimpleNamespace(inventory=fake_inventory)
+    runtime.controllers = [runtime.public]
+    value = {"pid": os.getpid(), "signature": "fixture", "nonce": "fixture",
+             "fingerprint": "fixture"}
+    now = [0.]
+    monkeypatch.setattr(runtime, "_resolve", lambda: None)
+    monkeypatch.setattr(runtime, "_record", lambda: value if now[0] < 615 else None)
+    monkeypatch.setattr(runtime, "_alive", lambda _: True)
+    monkeypatch.setattr(runtime, "_owns", lambda _: True)
+    monkeypatch.setattr(runtime, "_fingerprint", lambda: "fixture" if now[0] < 600 else "changed")
+    monkeypatch.setattr(runtime, "_busy_reason", lambda: "active")
+    monkeypatch.setattr(runtime, "_leases", lambda: 1)
+    monkeypatch.setattr(module, "_controllers", lambda *a, **kw: runtime.controllers)
+    monkeypatch.setattr(module.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds))
+    monkeypatch.setattr(module, "check", lambda *a, **kw: pytest.fail("stale daemon mutated freshness"))
+    runtime.run("fixture")
+    assert now[0] == 615
+
+
+def test_runtime_public_only_inventory_edit_defers_periodic_refresh(tmp_path, monkeypatch):
+    import shutil
+    from scripts.lean_slots import runtime as module
+
+    public, downstream, registry = _actual_paired_wrapper(tmp_path)
+    shutil.rmtree(downstream)
+    (registry / "downstream-primary.json").unlink()
+    (registry / "live-checkouts.json").write_text(json.dumps({"checkouts": [
+        ".lean-coordinators/*/SK_EFT_Hawking"]}))
+    monkeypatch.setenv("LEAN_SLOT_STATE_DIR", str(public.parent / ".lean-slots"))
+    source = public / "config/lean-slots.public.json"
+    runtime = module.Runtime(Inventory.load(source))
+    runtime._resolve()
+    assert len(runtime.controllers) == 1
+    original = runtime._fingerprint()
+    runtime.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    value = {"pid": os.getpid(), "signature": "fixture", "nonce": "fixture",
+             "fingerprint": original}
+    now = [0.]
+    checked = []
+    monkeypatch.setattr(runtime, "_record", lambda: value if now[0] < 1215 else None)
+    monkeypatch.setattr(runtime, "_alive", lambda _: True)
+    monkeypatch.setattr(runtime, "_owns", lambda _: True)
+    monkeypatch.setattr(runtime, "_busy_reason", lambda: "active")
+    monkeypatch.setattr(runtime, "_leases", lambda: 1)
+    monkeypatch.setattr(module.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(module, "check", lambda *a, **kw: checked.append(now[0]) or {
+        "builds": [], "disposition": "current"})
+    # First scheduled refresh must succeed on unchanged inventory; subsequent
+    # refresh is refused even though _controllers returns the same loaded object.
+    # Defer the edit until immediately after the first check.
+    old_check = module.check
+    def check_then_edit(*args, **kwargs):
+        result = old_check(*args, **kwargs)
+        raw = json.loads(source.read_text())
+        raw["server"]["disabled_tools"].append("fixture_changed_tool")
+        source.write_text(json.dumps(raw))
+        return result
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds))
+    monkeypatch.setattr(module, "check", check_then_edit)
+    runtime.run("fixture")
+    assert now[0] == 1215 and checked == [600]
+    with pytest.raises(SlotError, match="inventory changed on disk"):
+        runtime._fingerprint()
+    # A new invocation observes the updated configuration, not the stale one.
+    current = module.Runtime(Inventory.load(source))
+    current._resolve()
+    assert current._fingerprint() != original
+
+
+def test_runtime_divergent_shared_tool_cache_refuses_only_wake(tmp_path, monkeypatch):
+    from scripts.lean_slots import runtime as module
+
+    public, downstream, _ = _actual_paired_wrapper(tmp_path)
+    monkeypatch.setenv("LEAN_SLOT_STATE_DIR", str(public.parent / ".lean-slots"))
+    source = downstream / "config/lean-slots.downstream.json"
+    raw = json.loads(source.read_text())
+    raw["server"]["disabled_tools"].append("fixture_divergent_tool")
+    source.write_text(json.dumps(raw))
+    runtime = module.Runtime(Inventory.load(public / "config/lean-slots.public.json"))
+    monkeypatch.setattr(runtime, "_record", lambda: None)
+    monkeypatch.setattr(runtime, "_paired_busy_reason", lambda: pytest.fail("wake touched endpoint state"))
+    with pytest.raises(SlotError, match="different shared tool-cache keys"):
+        runtime.start()
+    assert not (runtime.root / "daemon.json").exists()
+
+    # Both diagnosis and the existing safe explicit stop remain available.
+    monkeypatch.setattr(runtime, "_leases", lambda: 0)
+    monkeypatch.setattr(module, "_port_open", lambda *_: False)
+    monkeypatch.setattr(module.Supervisor, "status", lambda _: {"slots": []})
+    stopped = []
+    monkeypatch.setattr(runtime, "_ensure_quiescent", lambda: None)
+    monkeypatch.setattr(runtime, "_stop_endpoints", lambda: stopped.append(True))
+    assert runtime.status()["state"] == "dormant"
+    assert runtime.stop()["state"] == "dormant"
+    assert stopped == [True]

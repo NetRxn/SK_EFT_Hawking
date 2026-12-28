@@ -27,15 +27,24 @@ Plus skills you invoke, a mechanical-sync layer, and an off-hot-loop System-2 "w
 
 ---
 
-## 2. Where to launch — anywhere; the harness resolves its repo cwd-robustly
+## 2. Ordinary skill resolution and managed native launch roots
 
-You can launch Claude Code from **wherever suits your setup** — the skills and hooks all resolve `SK_EFT_Hawking` via the harness `repo_root()` (`find_workspace()/REPO_DIR_NAME`, with a `git rev-parse` fallback), so you never have to think about cwd:
+Ordinary non-Lean skills/hooks resolve the repository via the harness
+`repo_root()` (`find_workspace()/REPO_DIR_NAME`, with a Git-root fallback).
+For ordinary research, an in-repo or workspace launch may resolve the same
+project, and an explicitly assigned provider worktree may also resolve via
+its Git root. Verify the actual assigned root, revision and scope; a resolved
+skill path does not establish native MCP registration or a lease.
 
-- **Standalone / public use — launch from inside the repo** (`cd /path/to/SK_EFT_Hawking && claude`). This is the **normal case**: a clone of just this repo, no parent workspace. Resolution uses the cwd git-root. **You do not need anything "one level up."**
-- **Multi-repo dev setup — launch from the workspace root.** If this repo lives under a workspace dir that also holds `.mcp.json` (which auto-loads **lean-lsp**, the primary Lean dev loop) one level up, launch from that root so lean-lsp loads — there is no `SK_EFT_Hawking/.mcp.json`, so an in-repo launch wouldn't auto-load it. The harness resolves `SK_EFT_Hawking` from the workspace root via `find_workspace()`, so `/skeft-qa:*` still works without `cd`-ing in. (This is a core requirement of *this project's* local setup; a public user won't have it.)
-- **Worktrees** also work (git-root fallback).
-
-The only `UNRESOLVED` case is launching from somewhere with no path to the repo at all. (Historically the skills used a bare `git rev-parse`, which broke at the workspace root — a build defect, now fixed: every skill + review agent uses `repo_root()`.)
+**Managed Lean roles are different.** Use the host operator's selected,
+actually verified native launch folder for the correct repository role, with
+the reviewed installed profile and its matching HTTP MCP registration.
+Do not assume the workspace root or arbitrary worktree exposes the required
+tools just because skill resolution works. Verify actual role, native root and
+tool list before dispatch. The lead uses the selected coordinator primary for
+controller commands, and the fixed worker uses the exact assigned absolute
+managed worktree, without an extra provider worktree. Stop on a wrong root,
+stale registration or missing role; do not start another Lean instance.
 
 ---
 
@@ -176,8 +185,10 @@ Notebooks remain gitignored and machine-local. They may contain absolute paths a
 
 ## 9. Parallel Lean apparatus (persistent worktree slots)
 
-For a `lead` orchestrating **independent** Lean sub-chains, fan out to the **`lean-worker`** project
-agent (`skeft-qa:lean-worker`, in `.claude/plugins/skeft-qa/agents/`), one per **persistent worktree slot** (`wt1/2/3`). Each slot has
+Ordinary provider research worktrees are deliberately separate: verify the assigned root and isolation explicitly. Never wrap a managed leased slot in another provider worktree, start another Lean instance or copy caches. Native local dispatch is authorized only after operator commissioning; use the fixed role and exact lease assignment in the parallel-worktrees reference.
+
+For a `lead` orchestrating **independent** Lean sub-chains, fan out to the fixed slot-specific project
+agent (`skeft-qa:lean-worker-wtN`, in `.claude/plugins/skeft-qa/agents/`), one per **persistent worktree slot** (`wt1/2/3`). Each slot has
 its **own** build-isolated Lean LSP behind a shared loopback endpoint (`mcp__skeft_wt1/2/3__*`, generated
 into the workspace `.mcp.json`), so up to 3 workers run **fully in parallel with no coordination**.
 
@@ -198,20 +209,22 @@ Lead flow, per task: **`slotctl acquire --slot N --client claude --base-ref main
 --slot N`** (resets the slot to the base and installs a `.lake` matching the published successful-build
 epoch; refuses on a dirty or unabsorbed slot, quarantining rather than discarding — **never** hand-type
 `git reset --hard`/`git clean`, which the auto-mode permission classifier denies on a slot) → **dispatch**
-`Agent(subagent_type="skeft-qa:lean-worker", prompt="SLOT N=2, path=<abs …/wt2>, use
+`Agent(subagent_type="skeft-qa:lean-worker-wt2", prompt="SLOT N=2, path=<abs …/wt2>, use
 mcp__skeft_wt2__*. <brick>")` → worker proves MCP-first via its own `mcp__skeft_wtN__*`, kernel-pure,
-commits on `worktree-wtN` → **`slotctl ready --slot N`** then **`slotctl absorb --slot N`**, which rebases,
+returns scoped changes and proof evidence; lead commits under ACTIVE lease and maintains heartbeat → **`slotctl ready --slot N`** then **`slotctl absorb --slot N`**, which rebases,
 fast-forwards (never cherry-picks), runs the authoritative gate under an integration lock, publishes the
 epoch, rewarms and releases. The slot **stays** for the next task — don't delete. **Fan out only when the
 proof DAG has genuinely branched**, and only to slots `slotctl status` reports FREE.
-**`/skeft-qa:reset-slot N`** remains the path for a slot driven **outside** a lease.
+Do not use the legacy reset command to prepare or repair a managed slot; the lead uses the selected controller only.
 ⚠️ Run `slotctl` from the primary checkout: it resolves its inventory and lease directory from the cwd,
 so invoking it inside a slot addresses a different control plane and reports every slot FREE.
 
 **Cost, measured.** A slot's Lean server (`lake serve` + `lean --server` + `lean --worker`) is spawned
-lazily on the first tool call and costs ~4.4 GB; `release`/`absorb` reclaim it automatically, so an idle
-slot costs nothing and you never need `supervisor stop` to get memory back. Peak for a full fan-out is
-that per active slot — budget accordingly, and prefer two well-chosen slots over three contended ones.
+lazily on the first tool call and previously measured ~4.4 GB per active slot;
+`release`/`absorb` reclaim that backend. This measurement is not a claim that
+every idle paired front door or on-demand transition costs nothing. Inspect
+the actual selected runtime and current operator guide; do not stop a supervisor
+merely to reclaim a released slot's memory. Budget active slots accordingly.
 
 ⚠️ **Run `slotctl doctor` before a full fan-out.** A swarm is bounded by kernel **vnodes**, not file
 descriptors — a Lean server memory-maps ~10k `.olean` files, which never appear in `ulimit -n` — and
@@ -219,9 +232,13 @@ descriptors — a Lean server memory-maps ~10k `.olean` files, which never appea
 reboot; the persistence recipe is in
 [LEAN_SLOT_OPERATOR_GUIDE.md](LEAN_SLOT_OPERATOR_GUIDE.md).
 
-⚠️ **Editing `scripts/lean_slots/*` invalidates the running endpoints.** The supervisor fingerprints the
-loaded implementation, so `doctor` reports `proxy=False` while the port is still serving, and the next
-`prepare` quarantines the slot. Run `supervisor stop && supervisor start` after any such edit.
+⚠️ **A changed selected controller implementation may invalidate running endpoint
+fingerprints.** The authorized host operator verifies the actual selected source,
+native runtime and current lease/lock state, and follows the reviewed operator
+transition at a safe idle boundary if a lifecycle change is required. Never
+restart from a worker, on a mere edit in an isolated checkout, or when the
+selected runtime is already current. Follow the current operator guide; do not
+substitute an unconditional stop/start for qualification.
 Full convention: **`parallel-worktrees.md`** in the
 `goal-dev` skill (`.claude/plugins/skeft-qa/skills/goal-dev/references/parallel-worktrees.md`).
 

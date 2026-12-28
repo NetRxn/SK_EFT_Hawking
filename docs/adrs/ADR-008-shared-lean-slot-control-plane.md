@@ -472,6 +472,54 @@ publication. Observation and mutation are distinct operations; even explicit
 pinned admission must survive exact revalidation. Both selected coordinator
 markers and toolchains are part of the guard. A stale or unknown upstream
 parent prevents local absorption and preserves the READY lease for the owner
-to reconcile. Periodic idle checking is a separate one-shot operator
-invocation sharing the same receipt and locks, not a worker heartbeat or proxy
-build role; generated host scheduling requires deliberate local activation.
+to reconcile. Periodic observation shares the same receipt and locks, not a worker heartbeat or proxy
+build role. For the managed on-demand lifecycle below, use its awake-time cadence;
+the historical generated one-shot host schedule is not installed alongside it.
+
+
+### S-S — Paired on-demand runtime and idle drain
+
+A selected managed workspace uses one runtime across the public role and any
+registered downstream role. It owns three shared numbered leases and each role's
+three proxy endpoints; the number of heavy slots remains three. An ordinary
+valid `slotctl acquire` or explicit `slotctl lifecycle start` from the selected
+role wakes the pair locally, without an agent, model or API. Normal S-R
+freshness/epoch checks and lease publication remain authoritative. Standalone
+unmanaged checkouts retain their existing role-local supervisor controls.
+
+A shared kernel activity lock covers cooperating controlled CLI requests,
+including pending acquisitions; startup receipt publication is serialized by
+a separate exclusive lock. The exclusive activity side admits shutdown only
+when no request is pending/active; all existing narrower freshness, slot,
+integration, build and supervisor locks still apply. An activity generation
+covers brief commands between observations. The two-hour idle grace is
+monotonic and conservative; after it the runtime stops its exact known
+endpoints and exits, keeping caches, epochs and worktrees. There is no
+always-on listener or timer after dormancy. While work is active the runtime
+checks freshness at the existing ten-minute cadence only on its exact loaded
+source and selected inventories. A stale runtime defers mutation until an
+idle restart. Warm cached front doors do not take host-heavy admission; an
+existing cold tool harvest takes the existing heavy lock before role startup.
+Passive status cannot
+start anything; explicit stop refuses leases, pending commands, existing
+locks and unknown listeners. Never unlink a live activity/startup flock
+inode, revive an unexplained lease, or signal a mismatched process identity.
+
+S-P/S-N/S-Q apply while a front door is present. Backend-idle and runtime-dormant
+are distinct. S-Q still preserves a client session across backend lifecycle
+events, not across proxy shutdown; a session started while the runtime is
+dormant may need a reconnect or a fresh worker launch. A legitimate neutral
+CLI acquisition or manual start occurs before launching a provider worker
+that requires the MCP tool surface. An arbitrary raw HTTP request to an
+absent socket cannot wake it, and must not be represented as automatically
+recovering a client that failed MCP registration before acquisition.
+
+Transition from the historical periodic job and login supervisor requires
+a verified idle boundary and independent source/test review. The operator
+guide documents migration and rollback. A live daemon lost with leases is
+abnormal and preserves their ownership; existing owner recovery remains
+required. Idle reboot with no lease can start normally through the same
+selected role wrapper. The source mechanism is locally cooperative, not
+an enforcement boundary for ad hoc controller APIs or unwrapped host
+processes; host commissioning and actual idle-resource verification are
+separate acceptance evidence.

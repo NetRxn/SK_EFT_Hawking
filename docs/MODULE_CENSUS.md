@@ -261,6 +261,7 @@ Nothing else belongs here.
 | `scripts/lean_dep_store.py` | Read and publish the canonical Lean dependency graph as verified text shards. |
 | `scripts/lean_heavy.py` | Admit a known foreground Lean command cooperatively. |
 | `scripts/lean_slots/__init__.py` | ADR-008 shared Lean slot control plane. |
+| `scripts/lean_slots/admission.py` | Workspace-wide fair admission for the shared numbered lease slots. |
 | `scripts/lean_slots/claude_config.py` | Claude MCP configuration for the ADR-008 slot endpoints (spec P4-1..P4-3). |
 | `scripts/lean_slots/cli.py` | Command-line contract for the ADR-008 Lean slot controller. |
 | `scripts/lean_slots/controller.py` | Fail-closed lease, build-epoch, and integration controller for ADR-008. |
@@ -268,6 +269,7 @@ Nothing else belongs here.
 | `scripts/lean_slots/freshness.py` | Coalesced upstream freshness and conservative idle-boundary refresh. |
 | `scripts/lean_slots/host_limits.py` | Declared host kernel limits for the slot control plane. |
 | `scripts/lean_slots/proxy.py` | Lease-gated reverse proxy for one fixed, loopback-only Lean endpoint. |
+| `scripts/lean_slots/runtime.py` | On-demand, paired Lean endpoint lifecycle for selected managed workspaces. |
 | `scripts/lean_slots/state.py` | Configuration and durable-state primitives for the Lean slot controller. |
 | `scripts/lean_slots/supervisor.py` | Deterministic local process lifecycle for fixed-root Lean MCP endpoints. |
 | `scripts/lean_version_check.py` | Report any live checkout, compiled file, server or process off the pinned Lean version. |

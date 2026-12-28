@@ -239,6 +239,39 @@ def test_a_bare_directory_is_not_a_usable_lean_slot(tmp_path, monkeypatch):
         "somewhere it cannot build")
 
 
+def test_managed_candidate_discovery_excludes_extra_structural_worktrees(tmp_path, monkeypatch):
+    # Structural standalone discovery remains useful (see preceding test).
+    # Managed selection never upgrades an arbitrary wtN directory into a lane.
+    root = tmp_path / ".lean-coordinators" / "candidate" / "SK_EFT_Hawking"
+    for name in ("wt1", "wt3", "wt7"):
+        slot = root / ".claude" / "worktrees" / name
+        (slot / "lean").mkdir(parents=True)
+        (slot / ".git").write_text("gitdir: ...")
+    monkeypatch.setattr(orch, "PROJECT_ROOT", root)
+    assert orch.lean_slots() == ["wt1", "wt3"]
+
+
+def test_fixed_role_candidate_plan_does_not_grant_lease_or_change_ordinary_isolation(monkeypatch):
+    groups = [
+        {"lane": lane, "files": [f"file{i}"], "target": f"file{i}",
+         "findings": [str(i)], "closable": [], "unverifiable": [], "spans_lanes": []}
+        for i, lane in enumerate(["lean", "substrate", "lean", "lean", "pyrust"])
+    ]
+    monkeypatch.setattr(orch, "_load_open_findings", lambda: ([{}], set(), set()))
+    monkeypatch.setattr(orch, "classify", lambda *a: {"dispatchable": [{}], "blocked": [], "unrouted": []})
+    monkeypatch.setattr(orch, "target_groups", lambda *a: (groups, []))
+    monkeypatch.setattr(orch, "lean_slots", lambda: ["wt1", "wt2", "wt3", "wt7"])
+    plan = orch.plan(slots=5)
+    lean = [g for g in plan["dispatch"] if g["isolation"] == "worktree-slot"]
+    assert [g["agent"] for g in lean] == [f"skeft-qa:lean-worker-wt{i}" for i in (1, 2, 3)]
+    assert all(g["requires_lease"] and g["slot_state"] == "candidate-unverified" for g in lean)
+    assert plan["queued"] == 1 and plan["queued_groups"][0]["lane"] == "lean"
+    assert "planned now" in orch.render(plan) and "dispatched now" not in orch.render(plan)
+    ordinary = next(g for g in plan["dispatch"] if g["lane"] == "pyrust")
+    assert ordinary["agent"] == "general-purpose" and ordinary["isolation"] == "worktree"
+    assert "slot" not in ordinary and "requires_lease" not in ordinary
+
+
 def test_registry_writing_lanes_carry_the_one_writer_rule():
     """⚠️ THE GUARANTEE THIS PLANNER ADVERTISES DOES NOT COVER WHAT A FIX WRITES.
 
@@ -332,6 +365,10 @@ def test_active_target_aliases_preserve_lane_and_concurrent_file_partition(activ
     monkeypatch.setattr(orch, "lean_slots", lambda: ["wt1"])
     result = orch.plan(slots=10)
     alias = next(g for g in result["dispatch"] if "alias" in g["findings"])
+    assert alias["slot"] == "wt1"
+    assert alias["slot_state"] == "candidate-unverified" and alias["requires_lease"] is True
+    assert alias["agent"] == "skeft-qa:lean-worker-wt1"
+    assert alias["isolation"] == "worktree-slot"
     assert set(alias["findings"]) == {"alias", "lean"}
     assert alias["lane"] == "lean"
     assert alias["gates"] == orch.LANE_PROFILE["lean"]["gates"]

@@ -4,83 +4,61 @@ Loaded on demand when a `/goal` proof program **branches into independent sub-ch
 wants to fan bricks out. (A tightly-coupled single-file chain stays **solo** with one fast MCP — fan out
 only when the DAG has genuinely branched.)
 
-Each brick goes to the **`lean-worker` subagent** (`skeft-qa:lean-worker`), one per **persistent worktree
-slot**. Each slot has its **own** build-isolated lean-lsp server, so several workers run **fully in parallel
-with zero coordination**.
+Ordinary non-Lean workers use the provider's ordinary isolated Git worktree
+or another explicitly assigned research checkout when appropriate. The lead
+verifies its actual absolute root, base and file scope. A worktree name or an
+Agent call does not establish isolation. Ordinary worktrees are not Lean
+slots: no independent Lean service, scratch Lean cache copy or numbered slot.
 
-| Slot | Worktree (gitignored) | Its endpoint |
+For managed public Lean proof work there are exactly three persistent physical
+slots, shared under ADR-008. A lead checks the selected primary and actual
+inventory, current base/toolchain/epoch, leases, locks, role-native client and
+matching endpoint. No extra provider worktree wrapping a leased slot.
+Do not treat a plan's slot candidate or a connected MCP registration as authority.
+
+| Slot | Native Claude role | Matching endpoint |
 |---|---|---|
-| `wt1` | `SK_EFT_Hawking/.claude/worktrees/wt1/lean` | `mcp__skeft_wt1__*` |
-| `wt2` | `…/wt2/lean` | `mcp__skeft_wt2__*` |
-| `wt3` | `…/wt3/lean` | `mcp__skeft_wt3__*` |
+| wt1 | `skeft-qa:lean-worker-wt1` | `mcp__skeft_wt1__*` |
+| wt2 | `skeft-qa:lean-worker-wt2` | `mcp__skeft_wt2__*` |
+| wt3 | `skeft-qa:lean-worker-wt3` | `mcp__skeft_wt3__*` |
 
-**Why persistent static slots (not inline per-subagent MCP):** inline `mcpServers` in subagent frontmatter
-**do not surface** via the Agent tool in this environment (verified empirically). Only **inherited**
-`.mcp.json` servers surface to subagents, and those attach at **session start** — so the slot worktrees must
-already exist when you launch. Pre-create the slots once, keep them. Disk is cheap — each slot's `.lake` is an
-APFS `cp -c` clone (copy-on-write): 3 slots ≈ **~500 MB real** (`du` shows ~43 GB *logical* — COW-blind).
-
-**One-time setup:** `scripts/setup_lean_worktree_slots.sh` creates `wt1/2/3`. The three `skeft_wtN`
-endpoints are shared streamable-HTTP front doors on loopback, generated into the workspace `.mcp.json` by
-`slotctl config render --client claude` and served by `slotctl supervisor start` — one process per slot for
-the whole workstation, not one per client or per subagent. **Restart after first setup** so they attach.
-
-⛔ **The endpoints are lease-gated.** Every tool call is rejected unless slot `N` holds an ACTIVE lease whose
-`client` is `claude`. A connected server with no lease is not a working slot — it fails every call. Acquire
-first (step 1); this is why a dispatch without a lease fails immediately rather than degrading.
-
-**A leased slot gives a worker the FULL tool surface** — 21 tools, everything the MCP-first loop
-needs. The only removal anywhere is `lean_build`. An *unleased* endpoint advertises no tools, which
-is the "there is nothing here yet" signal, not a restriction on workers: a worker is only dispatched
-into a slot already leased and prepared.
-
-**A slot's Lean server is a consequence of its lease.** `prepare` starts the backend; the Lean server itself
-spawns lazily on the first tool call and costs **~4.4 GB** (`lake serve` + `lean --server` + `lean --worker`,
-measured). `release` / `absorb` reclaim it automatically. So an idle slot costs nothing, a full swarm costs
-~13 GB at peak, and you never need to remember `supervisor stop` to get the memory back.
-
-⚠️ **Before a full swarm, run `slotctl doctor`.** A concurrent swarm memory-maps thousands of `.olean` files
-per slot, which consumes kernel **vnodes** — not file descriptors, so `ulimit -n` will tell you everything is
-fine while the real ceiling binds. `doctor` asserts the declared floor and prints the exact command to fix a
-shortfall. Persistence (it is a runtime setting, lost on reboot) is in the slot operator guide.
+The existing operator guide owns setup, selected roots, predicates and command
+syntax. Use the reviewed installed plugin from the actual native launch
+folder, not a stale cached role. A host operator must authorize local native
+commissioning; in a hosted environment do not assume laptop endpoints or
+leases are available.
 
 ## Lead's flow (per independent sub-chain)
 
-1. **Acquire and prepare the slot — IMMEDIATELY before dispatching *this* slot's worker**, per task, **not
-   as a batch up front.** A slot prepared early goes stale the moment `main` advances (e.g. you merged an
-   earlier worker).
-   ```bash
-   uv run python scripts/slotctl.py acquire --slot N --client claude --base-ref main
-   uv run python scripts/slotctl.py prepare --slot N
-   ```
-   `prepare` resets the worktree to the base, installs a `.lake` matching the **published successful-build
-   epoch**, and brings the slot's backend up — so the slot's LSP always matches its git tree. It refuses on
-   a dirty slot or unabsorbed commits, moving the slot to `QUARANTINED` rather than discarding work.
-   - ⚠️ **Do NOT reach for `git reset --hard` / `git clean`** on a slot. Those are denied by the auto-mode
-     permission classifier on a worktree the agent didn't create this session.
-   - **`/reset-slot N`** remains for a slot you are driving **outside** a lease. It does the guardrail-safe
-     `checkout -B` and re-clones `.lake` staleness-gated on main's HEAD SHA, but it cannot check the build
-     epoch — prefer `prepare` whenever the slot is leased.
-2. **Dispatch** `Agent(subagent_type="skeft-qa:lean-worker", prompt="SLOT N=2, path=<abs …/wt2>, use
-   mcp__skeft_wt2__*. <the one independent brick + its Lit-Search refs + acceptance>")`.
-3. The worker proves MCP-first via **its own `mcp__skeft_wtN__*`** (never write→`lake build`), kernel-pure,
-   and **commits on `worktree-wtN`**. **The worker runs no builds — you do** (next section).
-4. **Harvest:**
-   ```bash
-   uv run python scripts/slotctl.py ready  --slot N     # audits: clean, committed, on the lease's base
-   uv run python scripts/slotctl.py absorb --slot N     # rebase → ff-only → build → epoch → rewarm → release
-   ```
-   `absorb` holds an integration lock, so two slots finishing together are serialized rather than racing.
-   It **rebases and fast-forwards, never cherry-picks** — a cherry-pick mints a new SHA, leaving the slot's
-   original commit content-merged but not a SHA-ancestor of `main`, which makes the next reset's
-   ancestry guard refuse the slot. For a worker that finished with no commits, use `release --slot N`.
-   The slot stays for the next task — never delete it.
+1. From the assigned primary use the neutral controller to acquire and prepare
+   the selected slot for the actual client, immediately before launching that
+   worker. Check the returned ACTIVE lease, role/client, owner, exact path,
+   branch and base SHA, toolchain, successful-build epoch and endpoint. Never
+   reset a dirty, foreign-owned, stale or quarantined slot or copy caches by hand.
+2. Select the fixed slot-specific native worker role above. Supply the absolute
+   assigned worktree, slot, live lease file path and status receipt, owner evidence,
+   base and prepared epoch, actual epoch file/fingerprint and assigned worktree
+   toolchain file as separate pin evidence, endpoint name plus actual registered
+   URL/client receipt, owned paths, references and acceptance.
+   No provider worktree isolation around the leased slot. Verify actual native
+   tool registration; a wrong root, missing tool or stale lease stops dispatch.
+   The worker reads the live lease and compares the assignment before any proof
+   or edit. It has no Bash, Git, Skill, Agent, other-slot or `lean_build` tools.
+3. The lead owns heartbeat during the assignment. The worker verifies its
+   assigned proof via matching MCP tools, returns changed paths and evidence,
+   and never stages or commits. The lead verifies the diff and scoped paths,
+   commits under the ACTIVE lease, then follows ready/absorb and the authoritative
+   build/release. Clean no-change work is released directly. Preserve all
+   findings/work on failure; no raw Git integration or replacement instance.
 
-Dispatch up to 3 workers concurrently (one per slot) for genuinely independent bricks.
-
-**Capacity is whatever `slotctl status` says is FREE.** A slot showing `QUARANTINED` — including one held by
-another repository against the same slot number — is not available, and acquiring it fails closed. Run
-`slotctl doctor` before a fan-out.
+The lead's controller and endpoint admission, role tool allowlist, and source
+scope review are distinct controls. A file-tool allowlist is not an OS sandbox.
+Before authorized native production work, prove a no-change positive and adverse
+canary at the actual launch root: wrong/extra worktree, absent or wrong client
+lease, incorrect role/endpoint and denied shell/build/controller/other-slot
+tools; successful bounded assigned diagnostics, then clean owner handback and
+post-release refusal. Do not test against another owner's lease. The current
+operator guide governs the exact controller commands and qualification.
 
 ## ⛔ Build concurrency: the LEAD owns `lake build`. Workers do not. (binding)
 
@@ -97,11 +75,9 @@ diagnosis time before anyone suspects load.
 **The contract:**
 - **Workers run no builds.** Their gate is `lean_diagnostic_messages` + `lean_goal` + `lean_verify` —
   per-file, near-free, and sufficient for "does this elaborate / close / stay kernel-pure". This is
-  written into `agents/lean-worker.md` as a binding rule; **say it again in the dispatch brief** if a
+  written into the fixed slot worker profiles as a binding rule; **say it again in the dispatch brief** if a
   worker is likely to add a module.
-- **The lead runs `lake build` / `lake build SKEFTHawking.ExtractDeps` / `validate.py`** — on `main`,
-  after the merge, or through `slotctl absorb`, which serializes it under the integration lock and
-  publishes the epoch the next `prepare` installs. That is the run that counts; a slot's green build
+- **The lead runs the authoritative gate through the selected controller and existing verification lane**, which publishes the epoch the next preparation installs. That is the run that counts; a slot's green build
   proves nothing about `main`.
 - **A worker that needs a NEW module importable reports the module name; the lead builds it.** There is
   no worker-side build, capped or otherwise.
@@ -131,11 +107,3 @@ asserts both deny the same command set.
 > **not** make that gate always-run: in a worktree it stitches a cloned dependency's top-level `.github/*`
 > blobs (absent from SK's object store) into the slot's commit tree → `invalid object … Error building trees`,
 > blocking every slot commit.
-
-> **Launch note:** works from **either** launch point — the workspace root (where `.mcp.json` lives) or inside
-> `SK_EFT_Hawking/`. The lead manages slots with plain `git -C <slot>` (no `isolation: worktree`), so there is
-> no non-git-cwd problem; the endpoints are loopback URLs and serve regardless of the lead's cwd.
->
-> ⚠️ **Run `slotctl` from the primary checkout.** It resolves its inventory, state root and lease directory
-> from the current working directory, so invoking it from inside a slot silently addresses a different
-> control plane and reports every slot FREE.
