@@ -221,7 +221,7 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
 
 ## Wave 3 — `MajoranaRungSMG.lean` extension + PMNS via Catterall-Pati-Salam [6h.3] [Pipeline: Stages 1–8 + 10]
 
-**Goal:** Promote the Phase 5z Wave 4 `MajoranaRungSMG.lean` and extend it with PMNS structure via Catterall mirror-decoupling Pati-Salam SU(4) × SU(2)_L × SU(2)_R representation theory. Provides the first formal-verification PMNS prediction from a substrate mechanism.
+**Goal:** Promote the Phase 5z Wave 4 `MajoranaRungSMG.lean` and extend it with the Pati–Salam matter content SU(4) × SU(2)_L × SU(2)_R that Catterall's mirror decoupling would give. That content does not predict the PMNS matrix. A prediction needs a symmetry that acts on the generations, and finding one is part of this wave.
 
 **Prerequisites:**
 - Wave 1 + Wave 2 (Phase 6h) complete
@@ -234,17 +234,12 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
   - `structure PatiSalamFermionContent` — the (4,2,1) ⊕ (4̄,1,2) representation under SU(4) × SU(2)_L × SU(2)_R from Catterall mirror decoupling
   - `def H_CatterallMirrorDecoupling (s : SubstrateCouplings) : Prop` — tracked hypothesis: Catterall's mirror-decoupling-via-SMG yields Pati-Salam matter content. **Conjectural in 4D** (proven only in 2D via Fidkowski-Kitaev for 8 Majorana per Catterall arXiv:2311.02487 §4).
   - **Pati-Salam emergence theorem:** `theorem catterall_decoupling_yields_pati_salam` — under `H_CatterallMirrorDecoupling`, the light fermion content is exactly (4,2,1) ⊕ (4̄,1,2). Cross-bridge to `Wave2.NeutrinoMixing.PMNSMatrix` via the SU(2)_L doublet structure.
-  - **PMNS-from-Pati-Salam theorem:** `theorem pmns_emerges_from_pati_salam_structure` — the PMNS rotation between flavor and mass eigenstates emerges from the SU(4) × SU(2)_L × SU(2)_R rotation between Pati-Salam basis and Standard Model basis.
-  - **μ-τ symmetry from Pati-Salam:** `theorem pmns_mu_tau_symmetry_from_pati_salam_su4` — the substrate μ-τ symmetry hypothesis (`NeutrinoMixing.H_PMNSAnglesFromExactSubstrate` from Phase 5z W2) is inherited from the Pati-Salam SU(4) symmetry under specific decoupling assumptions. **This addresses the Phase 5z Wave 2a accuracy round's WAVE2-OPEN-2** (PMNS-from-substrate-symmetry derivation): Pati-Salam SU(4) is the substrate symmetry, μ-τ row equality follows from SU(4)-block structure.
-  - **NuFit-6.0 quantitative anchor:** `theorem catterall_pati_salam_predicts_theta_23_near_45` — under exact Pati-Salam SU(4) (idealized limit), θ_23 = π/4 exactly; with the Wave 2a tolerance-parameterized form (`H_PMNSAnglesFromSubstrate_eps`), the empirical θ_23 = 49.1° is recovered for documented `ε ≈ 0.07`.
-  - **Falsifiability:** `theorem pati_salam_falsified_if_theta_23_far_from_pi_4` — if NuFit data ever shifts to θ_23 ≪ 45° or θ_23 ≫ 60°, Pati-Salam-via-SMG is falsified.
+  - **Mixing from a substrate symmetry (OPEN, no Lean statement).** SU(4) of Pati–Salam unifies quarks and leptons within one generation and commutes with generation space. It places no constraint on the PMNS matrix, so it gives neither equal μ and τ rows nor θ₂₃ = 45°. A symmetry that acts on generations is needed. The wave must name one before it states a theorem.
+  - **What is proved about equal rows (`NeutrinoMixing.lean`):** `equalRows_standard_iff` gives the condition on the angles and the phase of the standard parametrisation, and `abs_sin_sub_cos_le_of_eps` bounds θ₂₃ − 45° when the rows agree within ε. For the best fit with normal ordering the largest difference between the rows is 0.13.
 - Target: **14–18 substantive theorems** (across both modules), 0 sorry, 0 new axioms
 
 **Python side:**
-- `src/majorana_rung/smg.py` extension — Pati-Salam predicted PMNS angles
-- `src/neutrino_mixing/pati_salam.py` — Pati-Salam representation theory + PMNS rotation
-- `src/core/formulas.py` additions: `pati_salam_pmns_prediction(decoupling_data)`, `theta_23_from_su4_block(epsilon)`
-- `tests/test_pmns_pati_salam.py` — ~12 pytest
+- To be fixed once a generation symmetry is chosen.
 
 **Bridges:**
 - Promotes Phase 5z W4
@@ -255,16 +250,13 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
 **Deliverables:**
 - 2 Lean modules: promoted `MajoranaRungSMG.lean` + new `NeutrinoMixingSMG.lean`
 - 14–18 theorems total
-- Python `src/neutrino_mixing/pati_salam.py` + `src/majorana_rung/smg.py` extension
-- ~12 pytest in `tests/test_pmns_pati_salam.py`
-- Figure: `fig_pmns_pati_salam_prediction` — predicted vs NuFit-6.0 mixing angles with Pati-Salam-band overlay
-- Paper: `papers/paper40_smg_pmns_majorana/paper_draft.tex` — "PMNS Mixing and Majorana Mass from Symmetric Mass Generation on the SK-EFT Substrate" (PRD format, target 6–8 pages)
+- Paper: `papers/paper40_smg_pmns_majorana/paper_draft.tex` — on Majorana masses from symmetric mass generation, and on the mixing angles only if a generation symmetry is found (PRD format, target 6–8 pages)
 - Inventory update: +14–18 theorems, +1 new Lean module + 1 promoted, +1 Python subpackage, +1 paper, +1 figure
 
 **Estimated LOE:** **4–6 person-months**
 **Risk:** Medium-high. The Pati-Salam-via-Catterall-mirror-decoupling bridge depends on the conjectural 4D mirror decoupling. Wave 3 ships under tracked-hypothesis `H_CatterallMirrorDecoupling`; if a future result proves or disproves 4D mirror decoupling, the wave's quantitative predictions land or fail accordingly.
 
-**Correctness-push.** First formal-verification PMNS prediction from substrate symmetry. Closes (under tracked hypothesis) Phase 5z Wave 2's WAVE2-OPEN-2.
+**Open question.** Phase 5z Wave 2's WAVE2-OPEN-2, the origin of the PMNS angles, stays open. Pati–Salam matter content alone does not answer it.
 
 ---
 
@@ -283,7 +275,7 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
   - **Hierarchy-from-distance theorem:** `theorem hierarchy_quantitative_from_fixed_point_distance` — under `H_HierarchyFromFixedPointProximity` with documented `δ_f` for each SM fermion, the predicted m_f's land within an order of magnitude of PDG values. Quantitative `norm_num` comparisons with PDG 2024.
   - **Top-as-natural theorem:** `theorem top_yukawa_natural_in_smg_window` — m_t ~ Λ_UV / strong_coupling_factor ≈ O(100 GeV) is the *natural* outcome when the top fermion sits near the SMG-window center (δ_t ≈ 0). Cross-bridge to Phase 5z Wave 1's correctness-push framing of m_H prediction.
   - **Electron-as-edge theorem:** `theorem electron_yukawa_from_smg_window_edge` — m_e ~ Λ_UV · exp(-δ_e / α_∗) ≈ O(0.5 MeV) for documented δ_e at the edge of the SMG window. Recovers Froggatt-Nielsen-like exponential suppression as a *consequence* of fixed-point proximity rather than as a fitted U(1)_FN charge.
-  - **Quark-lepton asymmetry theorem:** `theorem quark_lepton_mass_asymmetry_from_pati_salam` — under Wave 3's Pati-Salam structure, the m_t/m_τ ≈ 100 ratio emerges from SU(4) breaking by SMG ordering. Cross-bridge to Wave 3.
+  - **Quark-lepton asymmetry (OPEN, no Lean statement).** Unbroken SU(4) relates the quark and lepton masses of one generation, so m_t/m_τ ≈ 100 needs SU(4) breaking. How SMG ordering would break it, and by how much, is not known. Cross-bridge to Wave 3.
   - **Falsifiability:** `theorem hierarchy_falsified_if_smg_window_inaccessible` — if Wave 1 returns no SMG window, this Wave 4 prediction is structurally falsified (cascade no-go from earlier waves).
 - Target: **10–14 substantive theorems**, 0 sorry, 0 new axioms
 
@@ -367,7 +359,7 @@ Any combination of (F-b-1)+(F-b-2) plus one of (F-a-1)/(F-a-3)/(F-c-1) would con
 
 **Gate H.3 — after Wave 2 (`SymmetricMassGeneration`) ships:** Are the cross-bridges to Phase 5x ℤ₁₆ infrastructure clean (Catterall-KD ↔ Z16AnomalyComputation)? If YES → proceed to W3-W5. If NO → re-scope or file deep-research task on Catterall-Phase-5x bridge before W3.
 
-**Gate H.4 — after Wave 3 (`MajoranaRungSMG` extension + PMNS) ships:** Is the Catterall mirror-decoupling-Pati-Salam bridge load-bearing (i.e., does the PMNS prediction depend on the conjectural 4D mirror decoupling)? Document explicitly. If 4D mirror decoupling is proven elsewhere during W3 execution → upgrade tracked hypothesis to theorem; if disproven → W3 retracts to structural-only.
+**Gate H.4 — after Wave 3 (`MajoranaRungSMG` extension + PMNS) ships:** Is the Catterall mirror-decoupling-Pati-Salam bridge load-bearing (i.e., which statements depend on the conjectural 4D mirror decoupling)? Document explicitly. If 4D mirror decoupling is proven elsewhere during W3 execution → upgrade tracked hypothesis to theorem; if disproven → W3 retracts to structural-only.
 
 **Gate H.5 — after Wave 4 (`LightFermionHierarchyFromSMG`) ships:** Does the substrate parameter map reproduce the SM hierarchy quantitatively (within an order of magnitude per fermion)? If YES → flagship paper. If NO → ship structural-only and flag hierarchy-derivation as continuing open question.
 
@@ -437,7 +429,7 @@ Parallelism:
 **Per wave:**
 - 6h.1: Substrate phase-diagram partition + SMG-window identification; cross-bridges to BCS-and-SMG branches of Phase 5z W2/W4
 - 6h.2: SMG mechanism formalized with cross-bridges to Phase 5x ℤ₁₆ infrastructure; first formalization across all proof assistants
-- 6h.3: PMNS prediction from substrate Pati-Salam structure; flagship paper 40
+- 6h.3: Pati–Salam matter content from the substrate, and a generation symmetry that constrains the PMNS matrix (open); flagship paper 40
 - 6h.4: SM mass hierarchy quantitatively from fixed-point proximity (within an order of magnitude per fermion) OR documented structural-only fallback
 - 6h.5: Closes Phase 6c W2 with SMG-routed leptogenesis as the microscopic baryogenesis mechanism
 

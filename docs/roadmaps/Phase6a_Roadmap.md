@@ -249,10 +249,10 @@ FLRW follows as a symmetry reduction — once linearized EFE are proved, the Fri
 - `src/bh_entropy/`: 4 Python modules + 43 pytest cases.
 - `papers/paper26_bh_entropy/`: PRD draft, 5 pages, 596 KB, compiles clean, 16 bibitems.
 - Two figures shipped: `fig_entropy_coefficient_vs_spectrum` (κ_leading(γ) Immirzi tuning scan + DL/Meissner anchors + MTC zoo log d_max overlay) + `fig_log_correction_signature` (-3/2 anchor bar chart + Sen non-universality witness annotation).
-- **Outcome-3 tracked-hypothesis bundle** `H_HorizonBoundaryCondition` with five falsifier theorems for the general MTC case (positivity, areaLeading, secondLaw, modularInvariance placeholder, anomalyMatch placeholder).
+- **Outcome-3 tracked-hypothesis bundle** `H_HorizonBoundaryCondition` with five requirements (positivity, areaLeading, areaLaw, secondLaw, modularInvariant). Its present form is described under Wave 8.
 - **Outcome-2 sub-corollary** specialized to SU(2)_k: Kaul-Majumdar closed form derived under `gaussianSaddleAsymptotic` axiom + Immirzi `γ_immirzi` tuning hypothesis.
-- **Three structural results.** (1) `kaul_majumdar_log_decomposition`: -3/2 = (-1/2 Gaussian saddle) + (-1 SU(2) singlet projection); (2) Immirzi γ as TUNING (Domagala-Lewandowski 0.2375 vs Meissner 0.2739 yield same -3/2); (3) `sen_4d_disagrees_with_kaul_majumdar` non-universality witness (Sen 1205.0971: c_log = +(212/45-3) ≈ +1.71 ≠ -3/2).
-- **MTC zoo falsifier-instance status.** Fibonacci/Ising/D(S₃)/SU(2)_k pass F1+F3+F4 (modular invariance via formalized S-matrix); F5 (Walker-Wang anomaly inflow) uniformly conjectural. **Toric code FAILS F2** (abelian: log d_max = 0 ⇒ κ_C = 0).
+- **Three structural results.** (1) `kaul_majumdar_log_decomposition`: -3/2 = (-1/2 Gaussian saddle) + (-1 SU(2) singlet projection); (2) Immirzi γ as TUNING (Domagala-Lewandowski 0.2375 vs Meissner 0.2739 yield same -3/2); (3) `sen_4d_gap` non-universality witness. Sen (1205.0971) gives (212/45 − 3) ln a for the entropy at fixed mass. In the same variable the loop-gravity value is −2 ln a, and the difference is 167/45.
+- **MTC zoo falsifier-instance status.** Fibonacci, its double and SU(2)_k with k ≥ 2 satisfy the condition. **Toric code FAILS F2** (abelian: log d_max = 0 ⇒ κ_C = 0).
 - 15 new bibkeys (KaulMajumdar2000, Kaul2012Review, DomagalaLewandowski2004, Meissner2004, EngleNouiPerez2010, Carlip2000HorizonCFT, Sen2013Schwarzschild, Solodukhin2011LivingRev, WalkerWang2012, BombelliKoulLeeSorkin1986, JacobsonInducedGravity1994, KitaevHonest2006, Mitra2014LogVanish, McGoughVerlinde2013, GovindarajanKaulSuneeta2001) — all `doi_verified: None`; awaiting WebFetch round.
 - Validate.py 22/22 PASS in 1006s.
 - Stages 9 (LLM figure review) and 13 (adversarial review) deferred per pipeline policy (user-triggered).
@@ -264,7 +264,7 @@ FLRW follows as a symmetry reduction — once linearized EFE are proved, the Fri
 - **Wave 5 corrected (re-ship target 2026-04-26-2230):** rewrite around the acoustic time-evolution (Balbinot 2005) as primary anchor + Schwarzschild Hawking 1975 contrast. **Regime partition shifts from sign-of-`dT_H/dM` to sign-of-`dT_H/dt` under evaporation** — Schwarzschild dT/dt > 0 (heats, finite t-evap), acoustic dT/dt < 0 (cools, infinite t-evap). Both regime sides primary-source-grounded. M_c remains project-original ansatz `(N_f·Λ_UV)/(12π·α_ADW)`. JK 2002 cited as the **explicit contrast case** per Balbinot's own §"Fate of the acoustic black hole". ⚠️ **Superseded 2026-08-15:** JV 1998 was grouped here in error and is a COOLING case, not a contrast case — see the attribution correction below. Lean module ~80% rewrite, paper27 substantial revision, figure replace, citations + tests + memory updates. Stage-14 process review filed at `papers/AutomatedReviews/2026-04-26-2230-wave5-process/deep_research_analog_conflation.md` documenting the deep-research-conflation failure mode (severity: critical; surfaces QI candidate `qi-deep-research-analog-conflation`). New memory `feedback_deep_research_analog_conflation.md` captures the lesson: TeX-verify every load-bearing primary source before integrating; cross-check existing project Python anchors.
 
 **Phase 6a downstream dependencies registered:**
-- The Walker-Wang anomaly-inflow conjecture is the natural next step for tying the abstract `H_HorizonBoundaryCondition` to a derived MTC at the ADW horizon (Phase 6e or future Wave).
+- No requirement of `H_HorizonBoundaryCondition` ties its entropy function to the category. A statement that derives both from one microscopic model is the natural next step.
 - The `gaussianSaddleAsymptotic` axiom is `eliminability: hard` — Mathlib PR candidate for `MeasureTheory.Asymptotic.LaplaceMethod` is registered as a future-Mathlib opportunity, not blocking Phase 6a.
 
 ### Wave 3 — `BHEntropyMicroscopic.lean` (6a.3) [Pipeline: Stages 1–12]
@@ -546,96 +546,35 @@ a conditional.
 
 ### Wave 8 — `BHEntropyMicroscopic.lean` consistency-condition discharge (6a.8) [center-bridge A] [Pipeline: Stages 1–13]
 
-**Goal:** Replace `H_HorizonBoundaryCondition.modularInvariant : True` and `.anomalyMatch : True`
-(line ~383–384) with genuine, falsifiable Props, and strengthen the F4 falsifier
-`H_HorizonBoundaryCondition_falsifier_quarterCoefficient` (currently `rw [← h_match]; exact h_fail`
-— a P5 identity-wrapper tautology) into a real quantitative comparison. This is the
-well-posedness layer of the center bridge; the −3/2 log is already proven, this makes the bundle
-non-vacuous. Resolves the deferred half of **O.2** (the placeholders flagged "future Wave").
+**Goal:** State the horizon boundary condition with five requirements that are genuine propositions,
+with a witness whose data come from one category and with a counterexample for each requirement.
 
-**Key insight — the two fields are ONE anomaly.** `(ST)³ = e^{2πi c₋/8}·S²` (Gauss–Milgram:
-`Σ_a d_a² θ_a = D·e^{2πi c₋/8}`). The phase obstructing `(ST)³ = S²` *is* `c₋ mod 8` — exactly the
-Walker–Wang Z₂ inflow that `anomalyMatch` checks. Build **one** chiral-central-charge-mod-8 /
-Gauss–Milgram object; derive both fields + the F4 strengthening from it.
+**Present form (`BHEntropyMicroscopic.lean`).** `H_HorizonBoundaryCondition` takes the horizon
+record, the modular data `M : HorizonModularData`, an entropy function and an area `A₀`:
+1. `positivity`: the entropy is non-negative at positive areas.
+2. `areaLeading`: the logarithm of the largest quantum dimension is positive.
+3. `areaLaw`: the entropy divided by the area tends to a positive constant.
+4. `secondLaw`: the entropy is monotone from `A₀` on.
+5. `modularInvariant`: the S-matrix is non-degenerate.
 
-**Reuse (already built & proven — this is mostly wiring):**
-- `RibbonCategory.PreModularData` + `.modular` (S non-degenerate); witnesses
-  `FibonacciMTC.fib_modular`, `RibbonCategory.su2k1_modular` / `su2k2_modular`.
-- `ModularInvarianceConstraint.lean` (`24 ∣ c₋`, framing-anomaly chain), `WangBridge` (`c₋ = 8 N_f`),
-  `KMatrixAnomaly.lean` (gapped-boundary / Lagrangian-sublattice condition).
-- `HolographicCFunctionMTC.lean` — the **template**: real Props on `HorizonMTCBC`, proven per
-  concrete instance (Fib / Ising / toric).
+**Witnesses and counterexamples (`HorizonModularWitness.lean`).** `su2k_kaulMajumdar_horizonBC` covers
+SU(2)_k for every `k ≥ 2` with the Kaul–Majumdar entropy. `doubledFibonacci_witness` covers the double
+of the Fibonacci category. `abelian_MTC_falsifies_H_HorizonBoundaryCondition` shows that every abelian
+category fails.
 
-**Module structure:**
-- **A1 — modularInvariant.** Parameterize `H_HorizonBoundaryCondition` with the instance's
-  `PreModularData ℝ` (`md`); set `modularInvariant := md.modular`. **DO NOT add S/T fields to
-  `HorizonMTCBC`** — it has external consumers (`HolographicCFunctionMTC`). `(ST)³ = S²` is a
-  *derived* MTC property; formalizing the literal SL(2,ℤ) relation with the T-matrix is an
-  **optional strengthening** only if the core lands clean. Falsifier: a premodular non-modular
-  instance (degenerate S).
-- **A2 — anomalyMatch.** An honest Gauss–Milgram / chiral-`c₋`-mod-8 inflow-matching Prop
-  referencing the `c₋` machinery. **Get the physics honest** (a T-invariant bulk forces a specific
-  `c₋ mod 8`; Fibonacci alone is chiral, `c₋ = 14/5` — use a non-chiral/doubled instance, or state
-  the bulk inflow value as the matching target). Ship a satisfying instance AND a falsifier
-  (chiral `c₋ ≢` matching value). No `True`-dressed-vacuous field.
-- **A3 — F4 strengthening.** Real quantitative falsifier tying the leading coefficient to
-  `1/(4 G)` (`norm_num`-backed). Do **not** derive `κ = 1/4G` here (that is the C-spike) — make the
-  *falsifier* substantive.
-- **A4 — consumers + instances + paper.** The parameterization changes the bundle signature →
-  update ALL consumers (the 5 in-file falsifiers F1–F5 + `QECHolographyBridge` + any grep hits;
-  Stage-2 dependency grep first). Prove the upgraded bundle for Fibonacci + su2k₂(Ising). Update
-  paper26 prose (conditions real, not placeholders) — bundle-aware.
+**The central charge is a separate condition.** `HorizonModularData.anomalyMatch` is `8 ∣ c₋`. It is
+necessary for a gapped edge and not sufficient. It fails for Fibonacci (`c₋ = 14/5`) and for SU(2)_k
+at every level (`c₋ = 3k/(k+2) < 3`), so it must not be a requirement of the condition: with it, the
+category behind the −3/2 count would be excluded. Whether another argument requires it is open.
+`S` non-degenerate and `8 ∣ c₋` are two different statements. The relation `(ST)³ = e^{2πi c₋/8} S²`
+holds for every modular category.
 
-**Discipline:** preemptive-strengthening checklist (esp. #4 trivial-discharge, #5
-defining-the-conclusion) before EVERY statement; no new axioms (sign-off rule); no `native_decide`;
-no `maxHeartbeats` in proof bodies; kernel-pure; `lean_verify` on every new theorem.
+**Limits.** No requirement ties the entropy function to the category. At a fixed level the count of
+spin-1/2 punctures has no logarithm (`HorizonFixedLevelCount.lean`), and the −3/2 with a bounded
+remainder holds exactly when `√n = O(k)` (`HorizonLevelGrowth.lean`).
 
-**Risk:** Medium. (1) getting `anomalyMatch` physics honest (which instance genuinely matches a
-T-invariant bulk); (2) consumer blast radius from the signature change.
-
-**Cross-link:** high-value slice of the **Vacuous Statement Sweep** (de-vacuizes 2 `True`s + 1
-tautology in a paper-headline module). **Goal prompt:** `Phase6a_Wave8_goal_prompt.md`.
-
-**▶ PROGRESS 2026-06-14 (Lean core COMPLETE + verified, kernel-pure).** Shipped in
-`BHEntropyMicroscopic.lean` (builds clean, 8269 jobs; `lean_verify` → axioms exactly
-`{propext, Classical.choice, Quot.sound}`):
-- §3.7 NEW: `HorizonModularData` companion carrier (S-matrix + `c₋`, kept off
-  `HorizonMTCBC` to spare its consumers); `chiralAnomalyVanishesMod8 (c₋) := ∃k:ℤ, c₋=8k`;
-  `HorizonModularData.modularInvariant := M.md.modular`, `.anomalyMatch := 8∣c₋`.
-- Witnesses: `fibonacci_satisfies_modularInvariant` (via `fib_modular`),
-  `adw_chiral_charge_vanishes_mod8` (c₋=8N_f). Falsifiers: `fibonacci_chiral_violates_mod8`
-  (14/5∉8ℤ), `ising_chiral_violates_mod8` (1/2∉8ℤ). Bridge:
-  `horizon_anomalyMatch_modular_forces_three_generations` (calls
-  `ModularInvarianceConstraint.modular_generation_constraint`).
-- §4 bundle `H_HorizonBoundaryCondition` parameterized with `(M : HorizonModularData)`;
-  the two `True` fields → `M.modularInvariant` / `M.anomalyMatch` (REAL). All §5 falsifiers
-  (F1/F2/F3/F5 + abelian) updated to the new signature.
-- §6.7: F4 `_quarterCoefficient` de-tautologized → substantive `κ·(4G) ≠ kaulMajumdarS (4G) G 0`
-  (invokes `kaulMajumdar_S_at_4GN`); `fibonacci_horizon_satisfies_H_HorizonBoundaryCondition`
-  full-bundle non-vacuity witness (coherence modeling-note re doubled-Fib documented).
-- Consumer `QECHolographyBridge.horizon_BC_implies_HP_admissible` updated (+`M` param); builds clean.
-- §4/§8 docstrings de-placeholdered.
-**▶ Wave-8 closure status (2026-06-14):**
-- ✅ Full `lake build SKEFTHawking.ExtractDeps` clean (9259 jobs, 0 sorry); all downstream
-  modules (HolographicCFunctionMTC, QEC, …) compile with the parameterized bundle.
-- ✅ `validate.py` **43/43 PASS** (179 advisory citation warnings, pre-existing/unrelated);
-  `prose_theorem_reference_coverage` 0-unresolved (F4 name preserved), `tracked_hypotheses`
-  matches registry, `counts_fresh` green.
-- ✅ counts.json refreshed (12518 thm, 0 sorry); Inventory_Index autogen refreshed.
-- ✅ `HYPOTHESIS_REGISTRY['H_HorizonBoundaryCondition']` updated (Wave-8 hardening) +
-  `PERMANENT_TRACKED_HYPOTHESES.md` re-rendered (31 entries).
-- ✅ paper26 prose (8 edits: verbatim block, primary disclosure, F4 item, envelope, table
-  caption, F4 para, F5 para, conclusion) — fields now real, F4 substantive, physical
-  MTC-at-horizon identification honestly still flagged conjectural.
-- ✅ D4 bundle prose (2 edits: §qec-mtc + §tracked-Props) de-placeholdered.
-- ✅ Stage-13 fresh-context adversarial sweep done → 1 IMPORTANT (the `8∣c₋` "iff bounds a
-  Z₂-WW bulk" overclaim — reframed to *vanishing perturbative grav. anomaly mod 8*, the mod-8
-  factor of 24=8×3, in all 3 sites; 3F model = c₋≡4 counterexample) + 3 MINOR (added
-  `degenerate_S_violates_modularInvariant` falsifier; D4 "three/five" fragment; witness
-  Frankenstein-pairing caveat) — ALL remediated; re-validated 43/43.
-- ✅ **COMMITTED `9c12cd34`** (main, NOT pushed; 12 source paths only — autogen
-  counts.json/lean_deps.json/Inventory_Index/counts.tex deliberately excluded: the concurrent
-  Phase 5qE agent's `CommonOrigin.lean` is entangled in them, reconcile at session close).
+**Discipline:** no new axioms, no `native_decide`, kernel-pure. Consumers of the condition outside the
+two modules: `QECHolographyBridge.horizon_BC_implies_HP_admissible`. Record: issues #630 and #647.
 
 **▶ WAVE 8 CLOSED 2026-06-14.** Per chain control-flow → now **Wave 7B** (decision gate first:
 Hardy–Ramanujan vs direct Watson/Laplace saddle; recheck Mathlib for a landed Laplace lemma).
@@ -932,13 +871,11 @@ previously called "low-utility/high-effort":
   asymptotic on conical geometry — an open-ended geometric-analysis subfield (Mathlib-absent, no
   bounded path, explicitly project-scoped-out as `DiracHeatKernelAsymptotic`) with **zero new
   physics** (standard input + falsifier). Correctly carried as a tracked hypothesis.
-- **(B) Walker–Wang `anomalyMatch` sufficiency: was over-pessimistic — DONE.** The repo already has
-  the SymTFT bulk-boundary stack, so `lean/SKEFTHawking/HorizonWittBoundary.lean` sharpens Wave 8's
-  `anomalyMatch` (`8∣c₋`, which is **vacuous** for the ADW horizon: `8∣8N_f` always) to
-  `WittTrivial(8N_f) ⟺ 3∣N_f` (`24∣c₋`, unconditional) with a de-vacuization falsifier
-  (`N_f=1` passes `8∣c₋`, fails `24∣c₋`) — unifying the horizon BC with the 3-generation Witt
-  result; gapped-boundary sufficiency is the cited DMNO correspondence (DMNO-conditional). Leaf
-  module → root import added at the session-close reconcile.
+- **(B) Divisibility for the substrate's own fermions.** `lean/SKEFTHawking/HorizonWittBoundary.lean`
+  proves that `24 ∣ 8 N_f` holds exactly when `3 ∣ N_f`, and that `8 ∣ 8 N_f` always holds, with `N_f = 1`
+  as the case that separates the two. This is arithmetic of `c₋ = 8 N_f`, the central charge of the
+  substrate's fermions and not of the horizon category. The predicate `WittTrivial c` means `24 ∣ c`. It
+  is not triviality in the Witt group of modular categories.
 
 ---
 
@@ -1003,7 +940,7 @@ previously called "low-utility/high-effort":
 
 **O.1 — RESOLVED 2026-04-25.** Second-sound-graviton identification is not derived as a propagating DOF per Phase 5y H1. Wave 2 shipped in "use-as-identified" mode with explicit caveat theorem `second_sound_graviton_not_derived_DOF`. The natural-range falsification result is the load-bearing finding: Wave 2 *negatively* resolves the identification at leading order, opening Phase 6e (full nonlinear emergent action) or a Phase 5y H1 follow-up wave to provide a derived-DOF χ_vest = 1 mechanism.
 
-**O.2 — RESOLVED 2026-04-26.** MTC horizon BC for 6a.3 ships in Outcome-3 tracked-hypothesis mode (`H_HorizonBoundaryCondition` Lean Prop bundle with five falsifier theorems) + Outcome-2 SU(2)_k sub-corollary (Kaul-Majumdar -3/2 closed form under `gaussianSaddleAsymptotic` axiom + Immirzi γ tuning). Per the deep-research return verdict: no published derivation pins a specific MTC at a 4D BH horizon in an ADW substrate, so the choice is a research-level conjecture flagged in the module + paper. The Walker-Wang anomaly-inflow conjecture (Z₂ time-reversal bulk → boundary chiral c_- mod 8) is the natural derivation path for future work.
+**O.2 — RESOLVED 2026-04-26.** MTC horizon BC for 6a.3 ships in Outcome-3 tracked-hypothesis mode (`H_HorizonBoundaryCondition` Lean Prop bundle with five requirements) + Outcome-2 SU(2)_k sub-corollary (Kaul-Majumdar -3/2 closed form under `gaussianSaddleAsymptotic` axiom + Immirzi γ tuning). Per the deep-research return verdict: no published derivation pins a specific MTC at a 4D BH horizon in an ADW substrate, so the choice is a research-level conjecture flagged in the module + paper. The Walker-Wang anomaly-inflow conjecture (Z₂ time-reversal bulk → boundary chiral c_- mod 8) is the natural derivation path for future work.
 
 **O.3 — RESOLVED 2026-04-26 (rewrite).** 6a.5 regime separation framing: the genuine partition is **sign-of-`dT_H/dt` under Hawking evaporation**, not sign-of-`dT_H/dM`. Above M_c (Schwarzschild regime, Hawking 1975): `dT/dt > 0` (heats), finite t-evap. Below M_c (acoustic / near-extremal-RN regime, Balbinot 2005 PRD 71, 064019): `dT/dt < 0` (cools), infinite t-evap. M_c is project-original ansatz; both regime sides have primary-source grounding. JK 2002 (³He-A THIN-FILM moving wall) is explicitly NOT the cooling-regime anchor — Balbinot's own paper documents the contrast. ⚠️ **Corrected 2026-08-15:** JV 1998 (bulk moving soliton) is on the COOLING side and was grouped with JK 2002 in error.
 
