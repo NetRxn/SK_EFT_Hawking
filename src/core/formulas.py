@@ -2938,7 +2938,7 @@ def fracton_total_charges(max_order, spatial_dim):
     By the Hockey Stick identity: Σ_{n=0}^{N} C(n+d-1,n) = C(N+d,d)
 
     Lean: hockey_stick_charge_count (FractonFormulas.lean)
-    Aristotle: 4528aa2b
+    Aristotle: manual
     Source: Glorioso et al., JHEP 05, 022 (2023)
 
     Args:
