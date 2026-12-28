@@ -137,3 +137,10 @@ _Initial bookkeeping created 2026-05-01T04:18:23Z by `scripts/bundle_source_mani
 - Second independent read (Ext passage and the merged text): all findings on D2 applied. The S law for the characters rests on the product identity for every n, not only for odd n. The Z16 group is credited to Tachikawa and Yonekura and to Campbell, not to Garcia-Etxebarria and Montero, who apply it. The list of unformalized steps gains H1, the Thom isomorphism and the detection of multiplication by 2. The differential argument is written out. The falsifier is an observation, not an internal-consistency statement.
 - Declared results: six Ext theorems and three cited in the text are added, three from the Schellekens chain are removed because no section uses them, and two claims that said more than their theorem are corrected.
 - Review of the pull request: H1 to H4 are described as published results that nothing in the paper is conditional on, because the Lean declarations with those labels carry no content (`ExtBordismBridge.lean`). H2 needs the freeness of A over A(1) as well as the adjunction. Garcia-Etxebarria and Montero take the bordism group from Tachikawa and Yonekura only. The Lean dimension behind the Ext groups is spelled out.
+
+## 2026-12-28 — Deregister-lean-modules
+
+- Modules deregistered: `A1Ext`, `A1Resolution`, `A1Ring`, `SpinBordism`, `Schellekens.HolomorphicVOAc24`, `Schellekens.NiemeierLattice`
+- Stage-13 redo required: no (no content changed — this records a dependency the
+  draft already does not have)
+- Rationale: The rewritten draft cites no declaration that reaches these modules. The Ext section uses the graded minimal resolution instead of the A1 modules, and the text no longer uses the Schellekens list or the Niemeier lattices.
