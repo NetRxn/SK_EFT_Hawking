@@ -28,12 +28,11 @@ cooling at the critical mass `M_c` of `BHThermodynamicsFourLaws`.
   absorbs. Graviton loops are left out of `N`, as subleading in `1/N`; the
   graviton thresholds of §2 sit at `N ≈ 24`, where that is a rough guide.
   All content statements assume `N > 0`.
-* **Fermion counting.** Fermion figures below use the two-component count.
-  `LinearizedEFE.G_N_sakharov` and `ADWParams.N_f` document `N_f` as a Dirac
-  flavour count; read that way with the same formula for `G`, `ζ = 7α/90`,
-  and at `α = 1` the correction at `M_c` is `7/60`, the maximum is at
-  `0.59 M_c`, and the bound on `α` is `20/7`
-  (`heating_above_critical_dirac_iff`).
+* **Fermion counting.** Fermion figures below use the two-component count, as
+  `LinearizedEFE.G_N_sakharov` and `ADWParams.N_f` do. `N` Dirac fields are
+  `2 N` two-component fermions, with `G Λ² = 6π α / N` and the same
+  `ζ = 7α/180`. Using `12π α / N` with a Dirac count `N` would double `G` and
+  `ζ` (`heating_above_critical_dirac_iff`).
 * **The critical mass.** `G M_c = 1/Λ` (`G_N_emerg_eval_mul_M_c_eq_inv_cutoff`).
 
 ## Derived here
@@ -347,10 +346,10 @@ theorem heating_above_critical_fermion_iff (α : ℝ) :
   rw [heating_above_critical_iff]
   constructor <;> intro h <;> linarith
 
-/-- Counting `N_f` Dirac flavours with `G Λ² = 12π α / N_f` taken as given
-(the convention documented on `LinearizedEFE.G_N_sakharov`): each flavour is
-two two-component fermions in `σ`, so `ζ = 7α/90` and the no-go holds exactly
-for `α ≤ 20/7`. -/
+/-- The case `ζ = 7α/90`, for which the no-go holds exactly for `α ≤ 20/7`. It
+arises if `G Λ² = 12π α / N` is used with a count `N` of Dirac fields. Each Dirac
+field is two two-component fermions in `σ`, so this is twice the induced value of
+`G`: `LinearizedEFE.G_N_sakharov` takes the two-component count. -/
 theorem heating_above_critical_dirac_iff (α : ℝ) :
     StrictAntiOn (reducedTemp (α * (7 / 90))) (Ici 2) ↔ α ≤ 20 / 7 := by
   rw [heating_above_critical_iff]
@@ -435,8 +434,8 @@ theorem firstOrderTemp_strictAntiOn (p : ADWParams) (σ : ℝ)
 
 /-- The no-go for a substrate whose `N_f` is the induced-coupling count
 `n₀ + nh − 4 n₁` of a matter content of spin at most one (two-component
-fermion count, no graviton loop), for every `α_ADW ≤ 40/7`. For `N_f`
-counting Dirac flavours see `heating_above_critical_dirac_iff`. -/
+fermion count, no graviton loop), for every `α_ADW ≤ 40/7`. A Dirac field
+adds two to `nh`. -/
 theorem firstOrderTemp_strictAntiOn_of_content (p : ADWParams) {n₀ nh n₁ : ℝ}
     (h₀ : 0 ≤ n₀) (h₁ : 0 ≤ n₁) (hN : p.N_f = effectiveSpecies n₀ nh n₁)
     (hα : p.α_ADW ≤ 40 / 7) :
