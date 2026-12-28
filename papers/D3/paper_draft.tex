@@ -1109,8 +1109,9 @@ $\beta = \beta_0\log 2$ immediately before their Eq.~(16), and it is that choice
 normalises the area term. The logarithmic coefficient is not tuned with it; their
 concluding discussion states that the coefficient of the $\log A_H$ term is independent of
 $\beta$ and is unaffected by the inclusion of punctures with spin above one half. They
-suggest that finite $k$ does not affect it either. For spin-$\tfrac12$ punctures at large
-area this requires $k$ to grow at least as fast as the square root of the area, as shown at the end of
+suggest that finite $k$ does not affect it either. For spin-$\tfrac12$ punctures that fails at
+fixed $k$ and large area. The level has to grow at least as fast as the square root of the
+area, by the estimate at the end of
 \S\ref{sec:entropy-count}. \S\ref{sec:entropy-quarter} removes the tuning from the leading term by a
 route that never introduces $\beta$ at all.
 
@@ -1176,7 +1177,11 @@ At fixed $k$ this is a finite sum of exponentials with non-negative terms. The t
 and $j=k+1$ dominate, so
 $\log N_k(m) = 2m\log\bigl(2\cos\tfrac{\pi}{k+2}\bigr) + O(1)$. There is no logarithm, and
 the area coefficient per puncture is smaller than $\log 2$. When $k$ grows at least as fast as
-$\sqrt m$, the sum stays within a constant factor of $C_m$ and the $-3/2$ returns. A level
+$\sqrt m$, the sum stays within a constant factor of $C_m$ and the $-3/2$ returns. The upper
+bound $N_k(m)\le C_m$ holds because $N_k(m)$ counts the Dyck paths of height at most $k$. For
+the lower bound, a number of terms of order $k/\sqrt m$ have $\theta_j$ of order $1/\sqrt m$,
+and each is of order $4^m/m$, which gives a total of order $4^m m^{-3/2}$. This estimate is not
+machine-checked. A level
 proportional to the area meets this condition. A fixed horizon category with
 finitely many simple objects does not produce the logarithm of \eqref{eq:km-closed-form} from
 a count of distinguishable punctures that all carry one label $X$. For $n$ punctures that
