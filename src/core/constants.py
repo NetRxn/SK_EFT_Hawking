@@ -6874,11 +6874,12 @@ EINSTEIN_CARTAN_PARAMS = {
     # Looser than Kostelecky but cross-channel-independent.
     'TORSION_BOUND_HUGHES_DREVER_GEV': 1.0e-29,
     # ── Cosmological background spin density ─────────────────────────
-    # Degenerate spinor bath at T ≃ T_CMB = 2.725 K = 2.35×10⁻¹³ GeV
-    # gives n_s ~ T_CMB³ ≃ 1.3×10⁻³⁹ GeV³ (each Weyl species, summed
-    # over SM Dirac species). Used as the ambient-bath spin density
-    # for the Wave 6 torsion-amplitude prediction.
-    'COSMOLOGICAL_SPIN_DENSITY_GEV3': 1.3e-39,
+    # The scale T_CMB³ at T_CMB = 2.725 K = 2.35×10⁻¹³ GeV. It is an
+    # upper estimate, not the density of one species: the relic
+    # neutrinos and antineutrinos of three flavours have number density
+    # 6·(3/4)·ζ(3)/π²·(4/11)·T_CMB³ ≃ 0.20 T_CMB³, and an unpolarized
+    # bath has no net spin density.
+    'COSMOLOGICAL_SPIN_DENSITY_GEV3': 1.3e-38,
     'T_CMB_GEV': 2.35e-13,
     # ── α_EC (Einstein-Cartan dimensionless coefficient) ─────────────
     # Inherited from the Wave 1–5 ADW Sakharov-Adler calibration:

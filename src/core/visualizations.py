@@ -8148,8 +8148,9 @@ def fig_c_GW_vs_ligo_constraint():
             ),
             font=TITLE_FONT,
         ),
-        height=620,
+        height=660,
         width=920,
+        margin=dict(l=70, r=40, t=120, b=70),
     )
     return fig
 
@@ -8369,6 +8370,61 @@ def fig_T_H_evolution_regime_partition():
     fig.update_xaxes(title_font_size=23, tickfont_size=21)
     fig.update_yaxes(title_font_size=23, tickfont_size=21)
     fig.update_annotations(font_size=23)
+    return fig
+
+
+def fig_first_order_evaporation_law():
+    """First-order temperature law of a hole on an induced-gravity substrate.
+
+    Plots ``first_order_evaporation_temperature`` in units of Λ_UV/4π against
+    M/M_c at α_ADW = 1, for minimally coupled real scalars (ζ = 1/45) and
+    fermions (ζ = 7/180) without the graviton loop, with Hawking's law (ζ = 0)
+    for reference. Markers sit at the maxima M/M_c = √(18ζ)/2.
+
+    Lean: EvaporationTurnoverNoGo.reducedTemp_lt_max, zeta_scalar, zeta_fermion.
+    Source: Fursaev, PRD 51, 5352 (1995), Eq. (24).
+    """
+    import plotly.graph_objects as go
+
+    from src.core.formulas import first_order_evaporation_temperature
+
+    m = np.linspace(0.12, 2.5, 600)
+    fig = go.Figure()
+    curves = (
+        (0.0, "Hawking", "#777777", "dot"),
+        (1.0 / 45.0, "Scalars, ζ = 1/45", COLORS["steel_blue"], "solid"),
+        (7.0 / 180.0, "Fermions, ζ = 7/180", COLORS["amber"], "dash"),
+    )
+    for zeta, name, color, dash in curves:
+        fig.add_trace(go.Scatter(
+            x=m, y=first_order_evaporation_temperature(2.0 * m, zeta),
+            mode="lines", name=name, line=dict(color=color, width=3, dash=dash)))
+        if zeta > 0:
+            x_max = np.sqrt(18.0 * zeta)
+            fig.add_trace(go.Scatter(
+                x=[x_max / 2.0],
+                y=[first_order_evaporation_temperature(x_max, zeta)],
+                mode="markers", showlegend=False,
+                marker=dict(color=color, size=13, symbol="diamond")))
+    fig.add_vrect(x0=0.0, x1=1.0, fillcolor="#999999", opacity=0.12,
+                  line_width=0, layer="below")
+    fig.add_vline(x=1.0, line_dash="dot", line_color="#555")
+    fig.add_annotation(x=0.72, y=1.85, text="sign of dT/dM<br>not determined",
+                       showarrow=False)
+    fig.add_annotation(x=1.5, y=0.75, text="heats as it loses mass",
+                       showarrow=False)
+    apply_layout(
+        fig,
+        title=dict(text="First-order temperature law near the critical mass",
+                   font=TITLE_FONT),
+        height=600, width=1000, margin=dict(t=90, b=130),
+        legend=dict(orientation="h", x=0.0, y=-0.2, font=dict(size=20)),
+    )
+    fig.update_xaxes(title_text="Mass M / M<sub>c</sub>", range=[0, 2.5],
+                     title_font_size=23, tickfont_size=21)
+    fig.update_yaxes(title_text="4πT / Λ<sub>UV</sub>", range=[0, 2.2],
+                     title_font_size=23, tickfont_size=21)
+    fig.update_annotations(font_size=20)
     return fig
 
 
@@ -10200,7 +10256,7 @@ def fig_T_emerg_vs_matter():
 
 
 def fig_lambda_emerg_parameter_scan():
-    """Phase 6e Wave 5: Λ^emerg parameter scan + Decision Gate E.4 verdict.
+    """Phase 6e Wave 5: Λ^emerg parameter scan.
 
     Left panel: log-log Λ^emerg vs Λ_UV at fixed N_f curves (N_f ∈
     {1, 4, 16, 100}).  Λ_obs (Planck 2018) drawn as horizontal anchor;
@@ -10209,7 +10265,7 @@ def fig_lambda_emerg_parameter_scan():
     — the SM N_f=16 curve at Λ_UV=M_Pl exceeds Λ_obs by 122 orders of
     magnitude (CC problem reproduced in emergent form).
 
-    Right panel: Decision-Gate-E.4 verdict band map.  log10(Λ^emerg/Λ_obs)
+    Right panel: ratio map.  log10(Λ^emerg/Λ_obs)
     over the (Λ_UV, N_f) plane, with three verdict bands shaded:
     ``cc_resolved`` (|log10 ratio| < 1, narrow band near the resolution
     locus), ``cc_intermediate`` (intermediate band), ``cc_reproduced``
@@ -10231,7 +10287,7 @@ def fig_lambda_emerg_parameter_scan():
     fig = make_subplots(
         rows=1, cols=2,
         subplot_titles=(
-            "Λ^emerg(Λ_UV, N_f) — natural cutoff CC problem reproduction",
+            "Λ^emerg(Λ_UV, N_f)",
             "log₁₀(Λ^emerg / Λ_obs) over the (Λ_UV, N_f) plane",
         ),
         column_widths=[0.5, 0.5],
@@ -10280,9 +10336,13 @@ def fig_lambda_emerg_parameter_scan():
     fig.add_hline(
         y=Lambda_obs,
         line=dict(color="black", dash="dot", width=2),
-        annotation_text=f"Λ_obs ≃ {Lambda_obs:.1e} GeV⁴ (Planck 2018)",
-        annotation_position="top right",
         row=1, col=1,
+    )
+    # On a log axis an annotation takes the base-ten logarithm of its position.
+    fig.add_annotation(
+        x=6.0, y=float(np.log10(Lambda_obs)), yanchor="bottom",
+        text=f"Λ_obs ≃ {Lambda_obs:.1e} GeV⁴ (Planck 2018)",
+        showarrow=False, row=1, col=1,
     )
     # M_Pl anchor (palette-safe: berry, not red)
     fig.add_vline(
@@ -10361,7 +10421,7 @@ def fig_lambda_emerg_parameter_scan():
             ),
             line=dict(color=COLORS["steel_blue"], width=2),
             showscale=False,
-            name="resolution band boundary",
+            name="|log₁₀ ratio| = 1",
             hoverinfo="skip",
         ),
         row=1, col=2,
@@ -10378,7 +10438,7 @@ def fig_lambda_emerg_parameter_scan():
             ),
             line=dict(color=COLORS["amber"], width=2),
             showscale=False,
-            name="reproduction band boundary",
+            name="log₁₀ ratio = 60",
             hoverinfo="skip",
         ),
         row=1, col=2,
@@ -10404,8 +10464,7 @@ def fig_lambda_emerg_parameter_scan():
     fig.update_layout(
         title=dict(
             text=(
-                "<b>The emergent cosmological constant over the (Λ_UV, N_f) plane:<br>"
-                "the cosmological-constant problem, reproduced</b>"
+                "<b>One-loop vacuum energy over the (Λ_UV, N_f) plane</b>"
             ),
             font=TITLE_FONT,
         ),
@@ -10427,7 +10486,7 @@ def fig_torsion_obs_bound():
     drawn as horizontal anchors.  M_Pl drawn as a vertical anchor where
     the natural-cutoff prediction lands.  Lean witness:
     ``torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky``
-    — at (Λ_UV, N_f, α_EC) = (M_Pl, 16, 1) the prediction sits ~46 orders
+    — at (Λ_UV, N_f, α_EC) = (M_Pl, 16, 1) the prediction sits ~45 orders
     of magnitude below Kostelecky.
 
     Right panel: log10(bound / |T_EC|) — orders of magnitude of headroom
@@ -10565,13 +10624,13 @@ def fig_torsion_obs_bound():
             marker=dict(color="white", size=11, symbol="star",
                         line=dict(color="black", width=1.5)),
             text=["natural (M_Pl, 16)"],
-            textposition="middle right",
-            textfont=dict(color="white", size=11),
+            textposition="middle left",
+            textfont=dict(color="black", size=11),
             showlegend=False,
             hovertemplate=(
                 "natural point<br>"
                 "Λ_UV=M_Pl, N_f=16, α_EC=1<br>"
-                "|T_EC| ≃ 2×10⁻⁷⁷ GeV<extra></extra>"
+                "|T_EC| ≃ 1×10⁻⁷⁶ GeV<extra></extra>"
             ),
         ),
         row=1, col=2,

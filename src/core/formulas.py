@@ -846,7 +846,8 @@ def adw_critical_coupling(Lambda, N_f):
 
     Args:
         Lambda: UV cutoff
-        N_f: Number of Dirac fermion species
+        N_f: Number of two-component fermions; a Dirac field counts twice,
+            so N Dirac fields have G_c = 4π²/(N · Λ²)
 
     Returns:
         G_c (positive)
@@ -10380,8 +10381,8 @@ def torsion_amplitude_ec(Lambda_UV, N_f, alpha_EC, n_spin):
 
     with `N_f` a count of Dirac fields.  For every `α_EC` this equals
     `G_N^emerg(Λ_UV, N_f, α_EC/2) · n_spin` (cross-bridge to Phase 6a.1,
-    Lean `torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n`).  The cosmological-background-bath
-    spin density is `n_s ~ T_CMB³ ≃ 1.3×10⁻³⁹ GeV³` (from
+    Lean `torsionAmplitude_eq_G_N_emerg_at_half_alpha_times_n`).  The spin-density scale is
+    `n_s = T_CMB³ ≃ 1.3×10⁻³⁸ GeV³`, an upper estimate (from
     EINSTEIN_CARTAN_PARAMS).
 
     Lean: EinsteinCartanExtension.torsionAmplitude
@@ -10440,8 +10441,8 @@ def torsion_observational_bound_satisfied(Lambda_UV, N_f, alpha_EC=1.0,
         Lammerzahl, PRD 64, 084014 (2001)).
 
     At the natural microscopic point `(Λ_UV, N_f, α_EC) = (M_Pl, 16, 1)`
-    the predicted amplitude `|T_EC| ≃ 1.3×10⁻³⁹ × 6π/(16·(1.221e19)²)
-    ≃ 1.0×10⁻⁷⁷ GeV` sits ~46 orders of magnitude below Kostelecky —
+    the predicted amplitude `|T_EC| ≃ 1.3×10⁻³⁸ × 6π/(16·(1.221e19)²)
+    ≃ 1.0×10⁻⁷⁶ GeV` sits ~45 orders of magnitude below Kostelecky —
     i.e. trivially satisfied at all natural parameter points.
 
     Lean: EinsteinCartanExtension.torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky
@@ -13410,3 +13411,23 @@ def d8_compilation_length_bounds(epsilon, k):
         "kmm_length": 50400 * k + 812,
         "kmm_squared_error": 9 * (2 * np.exp2(-2 * k) + 2 * np.sqrt(2) * np.exp2(-k)),
     }
+
+
+def first_order_evaporation_temperature(x, zeta):
+    """First-order temperature of a hole on an induced-gravity substrate.
+
+    ``4πT/Λ_UV = (1 − 6ζ/x²)/x`` with ``x = 2 G_N M Λ_UV = 2M/M_c``. The leading
+    term is Hawking's ``1/(8π G_N M)`` and ζ is the one-loop coefficient,
+    1/45 for minimally coupled real scalars and 7/180 for fermions at α_ADW = 1
+    without the graviton loop. The law decreases on x ≥ 2 exactly for ζ ≤ 2/9.
+
+    Lean: SKEFTHawking.EvaporationTurnoverNoGo.reducedTemp,
+      SKEFTHawking.EvaporationTurnoverNoGo.heating_above_critical_iff,
+      SKEFTHawking.EvaporationTurnoverNoGo.reducedTemp_lt_max
+    Aristotle: manual
+    Source: Fursaev, Phys. Rev. D 51, 5352 (1995), hep-th/9412161, Eq. (24).
+    """
+    x = np.asarray(x, dtype=float)
+    if np.any(~(x > 0)):
+        raise ValueError("x = 2M/M_c must be positive")
+    return (1.0 - 6.0 * zeta / x**2) / x

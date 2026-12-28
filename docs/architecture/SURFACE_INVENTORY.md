@@ -218,7 +218,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
 | `provenance.PARAMETER_PROVENANCE` | 213 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 747 |
+| `citations.CITATION_REGISTRY` | 750 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
@@ -227,7 +227,7 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `F` | 0 | 30 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
 | `D2` | 1 | 59 | Anomaly constraints on SM particle content |
-| `D3` | 1 | 92 | Emergent gravity through BH thermodynamics |
+| `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |
 | `D4` | 1 | 54 | Topological quantum computation foundations |
 | `D5` | 1 | 29 | Dark sector under substrate constraints |
 | `D6` | 1 | 30 | Formally Verified Fault-Tolerant Quantum Computation Substra |

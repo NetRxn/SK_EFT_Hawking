@@ -3682,22 +3682,20 @@ PARAMETER_PROVENANCE = {
                  'to canonical 10.1016/S0375-9601(97)00127-8.',
     },
     'EINSTEIN_CARTAN.COSMOLOGICAL_SPIN_DENSITY_GEV3': {
-        'value': 1.3e-39,
+        'value': 1.3e-38,
         'unit': 'GeV^3',
         'tier': 'DERIVED',
-        'source': 'CMB temperature scaling: n_s ~ T_CMB³ at degenerate-spinor bath',
-        'detail': 'Cosmological background spin density at T = T_CMB = 2.725 K '
-                  '= 2.35×10⁻¹³ GeV: n_s ≃ T_CMB³ ≃ 1.3×10⁻³⁹ GeV³ (per Weyl '
-                  'species, summed over SM Dirac species at the photon-decoupling '
-                  'epoch).  Derived from the Stefan-Boltzmann-like phase-space '
-                  'density estimate (Kolb-Turner Eq. 3.59) with no thermal '
-                  'redshift correction (current-epoch CMB).',
+        'source': 'The scale T_CMB³ at T_CMB = 2.725 K = 2.35×10⁻¹³ GeV',
+        'detail': 'n_s = T_CMB³ = (2.35×10⁻¹³ GeV)³ = 1.3×10⁻³⁸ GeV³. An upper '
+                  'estimate, not the density of one species: the relic neutrinos '
+                  'and antineutrinos of three flavours have number density '
+                  '6·(3/4)·ζ(3)/π²·(4/11)·T_CMB³ ≃ 0.20 T_CMB³, and an unpolarized '
+                  'bath has no net spin density.',
         'doi': None,
-        'llm_verified_date': '2026-04-28',
-        'llm_verified_notes': 'Standard cosmological-background-fermion phase-'
-                              'space estimate; no fine-tuned parameter dependence.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from T_CMB: (2.35×10⁻¹³)³ = 1.298×10⁻³⁸.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used in EINSTEIN_CARTAN_PARAMS["COSMOLOGICAL_SPIN_DENSITY_GEV3"]. '
                  'Order-of-magnitude estimate; the load-bearing physics is the '
                  'parametric scaling, not the prefactor.',
