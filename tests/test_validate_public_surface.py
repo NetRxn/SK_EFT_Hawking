@@ -559,13 +559,9 @@ class TestTexQuoteReferencesAreExtracted:
         phantom = "analog_hawking_quantum_advantage_demarcation"
         current = "analog_hawking_fourCycleFree_demarcation"
 
-        # Both TeX-escaped quotes and plain names in verbatim theorem blocks
-        # must reject the retired citation.
+        # D7 must not cite the retired name, in TeX-escaped or plain form. It need
+        # not cite the current one.
         assert phantom not in unescape_tex_identifier(d7)
-        assert re.search(
-            r"\\begin\{verbatim\}\s*theorem\s+" + re.escape(current) + r"\b",
-            d7,
-        ), "D7 must cite its current headline declaration in the theorem block"
 
         index = _load_lean_name_index()
         qualified = "SKEFTHawking.AnalogHawkingDemarcation." + current

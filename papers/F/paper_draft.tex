@@ -239,18 +239,19 @@ verdict.
 \section{Gauge erasure}
 \label{sec:gauge-erasure}
 
-A fluid does not support non-Abelian gauge fields as slow modes. D3 \S 2 states this as a
-dichotomy: a continuous gauge group, without matter, leaves a hydrodynamic mode exactly when it is Abelian
-(\texttt{GaugeErasure.erasure\_dichotomy}). The two directions are
-\texttt{GaugeErasure.gauge\_erasure} and \texttt{GaugeErasure.u1\_survival}. The setting is the
+Symmetry protects a slow mode of a $U(1)$ gauge field in a fluid. It does not protect one for $\mathrm{SU}(N)$.
+D3 \S 2 calls this gauge erasure. The formal layer records it as a rule that assigns a continuous group a hydrodynamic mode
+exactly when the group is Abelian (\texttt{GaugeErasure.erasure\_dichotomy}). The rule holds for $\mathrm{SU}(N)$ and
+for $U(1)$. It does not cover $U(N)$ with $N\ge2$, which is non-Abelian and has a $U(1)$ factor whose photon survives. The setting is the
 Schwinger--Keldysh effective theory of slow variables~\cite{GloriosoLiu2018}.
 
 \subsection{Mechanism}
 
 A gauge theory can have a one-form symmetry, which acts on Wilson lines. A hydrodynamic mode of the gauge
-field needs a continuous symmetry of this kind. The symmetry is Abelian for every gauge group. For a
-non-Abelian group such as $\mathrm{SU}(N)$ it is the centre $\mathbb{Z}_N$, which is discrete, and
+field needs a continuous symmetry of this kind. The symmetry is Abelian for every gauge group. It comes from the centre of the group. For $\mathrm{SU}(N)$ the centre is $\mathbb{Z}_N$, which is discrete, and
 breaking a discrete symmetry gives no gapless mode. For $U(1)$ it is continuous, and its Goldstone mode is the photon.
+What decides is whether the centre is continuous. The argument concerns modes that a global symmetry protects. It does not exclude
+other fluid descriptions with non-Abelian charge.
 The physical input is this link between modes and symmetries. The Lean theorems start from it and do not derive it.
 
 For the gauge group of the Standard Model, $\mathrm{SU}(3)$ and $\mathrm{SU}(2)$ are erased. The
@@ -260,7 +261,7 @@ information about a tetrad.
 
 \subsection{Matter fields}
 
-The dichotomy holds for gauge fields without matter. Matter in the fundamental representation breaks the
+The argument holds for gauge fields without matter. Matter in the fundamental representation breaks the
 centre symmetry explicitly. The photon mode is then protected by the magnetic one-form symmetry (D3 \S 2).
 The statement does not apply to the analog platforms of \S\ref{sec:analog-hawking}, which contain no
 non-Abelian gauge field.
@@ -540,7 +541,7 @@ third confines a parameter. Together they do not prove that tetrad condensation
 is the only route.
 
 \paragraph{Limit 1: Gauge erasure (D3 \S 2).} In a hydrodynamic layer without matter
-only an Abelian gauge field survives. A slow non-Abelian gauge field is therefore not available there as a carrier
+no global symmetry protects a slow $\mathrm{SU}(N)$ gauge field. Such a protected field is therefore not available there as a carrier
 of gravity. See \S\ref{sec:gauge-erasure}.
 
 \paragraph{Limit 2: The coupling induced by Wen's construction (D3 \S 2).}
@@ -578,7 +579,7 @@ the band, around $\chi_{\mathrm{vest}} = 1$, and is narrower by more than fourte
 (\texttt{natural\_endpoints\_violate\_ligo\_window},
 \texttt{vestigial\_natural\_range\_violates\_ligo}).
 
-The three limits have different reach. Gauge erasure removes non-Abelian
+The three limits have different reach. Gauge erasure removes protected $\mathrm{SU}(N)$
 gauge fields without matter. The coupling comparison is an estimate for a tetrad that acts
 as a mass gap. GW170817 leaves this vestigial graviton viable only if some mechanism
 holds $\chi_{\mathrm{vest}}$ at unity to within about $6\times10^{-15}$.
@@ -1044,7 +1045,7 @@ These mechanisms fail for a reason that does not depend on the size of the effec
 \item \textbf{A vacuum variable with only potential energy.} It has $p=-\rho$, so $w=-1$ wherever $\rho\ne0$
   (\texttt{GibbsDuhemTheorem.lean}). When the variable oscillates and couples to gravity,
   the average of the coupled system can behave like matter instead (D5 \S 2).
-\item \textbf{Non-Abelian gauge fields as slow modes of a fluid.} Without matter they are erased
+\item \textbf{$\mathrm{SU}(N)$ gauge fields as protected slow modes of a fluid.} Without matter no continuous symmetry protects them
   (\S\ref{sec:gauge-erasure}).
 \item \textbf{Abelian horizon categories.} They fail the horizon boundary condition by its definition. The condition does not
   select one of the others (\S\ref{sec:emergent-gravity}).
