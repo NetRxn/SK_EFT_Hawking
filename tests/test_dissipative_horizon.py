@@ -1,0 +1,82 @@
+"""The Hawking temperature of a damped field, against the published curves and the first-order formula."""
+import numpy as np
+import pytest
+
+from src.core.formulas import dissipative_temperature_shift
+from src.wkb.dissipative_horizon import low_frequency_temperature, tanh_profile
+
+
+def slope(profile, t_env=0.0):
+    """Derivative with respect to gamma at gamma = 0, from two values."""
+    a, b = (
+        (low_frequency_temperature(profile, g, t_env, points=2**13) - 1) / g for g in (1e-3, 2e-3)
+    )
+    return 2 * a - b
+
+
+def occupation_change(temperature, omega=0.011):
+    """(n - n_H)/n_H at omega/kappa, the quantity plotted, from n + 1/2 = T/(T_H) (n_H + 1/2)."""
+    n_hawking = 1 / np.expm1(2 * np.pi * omega)
+    return (temperature * (n_hawking + 0.5) - 0.5) / n_hawking - 1
+
+
+def test_no_damping_gives_the_hawking_temperature():
+    assert low_frequency_temperature(tanh_profile(0.5), 1e-5) == pytest.approx(1, abs=1e-4)
+
+
+@pytest.mark.parametrize("height", [0.5, 0.8])
+@pytest.mark.parametrize("t_env", [0.0, 1.0, 3.0])
+def test_first_order_formula_for_a_step(height, t_env):
+    expected = dissipative_temperature_shift(1, 1, 1, w3=-2 / height**2, t_env=t_env)
+    assert slope(tanh_profile(height), t_env) == pytest.approx(expected, abs=0.02)
+
+
+@pytest.mark.parametrize("w2, w3", [(0.857, -4.08), (-1.5, -3.125), (0.0, 0.0)])
+def test_first_order_formula_for_other_profiles(w2, w3):
+    def profile(x):
+        return x + w2 * x**2 / 2 + w3 * x**3 / 6
+
+    a, b = (
+        (low_frequency_temperature(profile, g, half_width=9 * np.sqrt(g)) - 1) / g for g in (2.5e-4, 5e-4)
+    )
+    assert 2 * a - b == pytest.approx(dissipative_temperature_shift(1, 1, 1, w2=w2, w3=w3), abs=0.02)
+
+
+@pytest.mark.parametrize("lambda_sq, published", [(0.1, -0.065), (0.2, -0.125), (0.3, -0.178), (0.4, -0.227)])
+def test_cold_environment_matches_robertson_parentani_fig_6(lambda_sq, published):
+    """D = 0.5 and gamma kappa = lambda^2 D^2. The published values are read from the plot."""
+    value = low_frequency_temperature(tanh_profile(0.5), lambda_sq * 0.25, t_env=2 * np.pi * 0.01)
+    assert occupation_change(value) == pytest.approx(published, abs=0.005)
+
+
+@pytest.mark.parametrize("lambda_sq, published", [(0.1, 0.285), (0.2, 0.49), (0.3, 0.63), (0.4, 0.76)])
+def test_warm_environment_matches_robertson_parentani_fig_9(lambda_sq, published):
+    """The environment has T = pi kappa/2, which is pi^2 Hawking temperatures."""
+    value = low_frequency_temperature(tanh_profile(0.5), lambda_sq * 0.25, t_env=np.pi**2)
+    assert occupation_change(value) == pytest.approx(published, abs=0.015)
+
+
+def test_sign_changes_at_the_stated_environment_temperature():
+    height = 0.5
+    t = 2 / height * np.sqrt(1 - height**2 / 8)
+    w3 = -2 / height**2
+    assert dissipative_temperature_shift(1, 1, 1, w3=w3, t_env=t) == pytest.approx(0, abs=1e-12)
+    assert slope(tanh_profile(height), 0.9 * t) < 0 < slope(tanh_profile(height), 1.1 * t)
+
+
+def test_shift_has_no_dimension():
+    """Lengths scaled by 10 and times by 7 leave the shift unchanged."""
+    a = dissipative_temperature_shift(2e-9, 5.0, 1e-3, w3=-8, t_env=2)
+    b = dissipative_temperature_shift(2e-9 * 100 / 7, 5.0 / 7, 1e-3 * 10 / 7, w3=-8, t_env=2)
+    assert a == pytest.approx(b, rel=1e-12)
+
+
+def test_rejects_bad_input():
+    with pytest.raises(ValueError):
+        tanh_profile(1.2)
+    with pytest.raises(ValueError):
+        low_frequency_temperature(tanh_profile(0.5), -1)
+    with pytest.raises(ValueError):
+        low_frequency_temperature(tanh_profile(0.5), 0.01, t_env=-1)
+    with pytest.raises(ValueError):
+        low_frequency_temperature(tanh_profile(0.5), 0.1, half_width=0.1)

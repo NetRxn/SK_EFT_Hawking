@@ -689,6 +689,37 @@ def conformal_kinematic_viscosity(eta_over_sT, c_s):
     return 2.0 * eta_over_sT * c_s ** 2
 
 
+def dissipative_temperature_shift(gamma, kappa, c, w2=0.0, w3=0.0, t_env=0.0):
+    """First-order change of the Hawking temperature by damping with Gamma = gamma k^2.
+
+    T_eff/T_H - 1 = (gamma kappa/c^2) [1/12 - w2/3 - w2^2/2 + w3/3 + (T_env/T_H)^2/6]
+
+    T_eff is the temperature of the outgoing quanta at low frequency. The profile at the horizon is
+    v + c = c [y + w2 y^2/2 + w3 y^3/6 + ...] with y = kappa x/c. The environment falls freely with the flow.
+    For v + c = c D tanh(y/D), w2 = 0 and w3 = -2/D^2. A cold environment then lowers the temperature, and an
+    environment warmer than (2 T_H/D) sqrt(1 - D^2/8) raises it.
+
+    Valid for gamma kappa/c^2 << min(1, D^2) and (gamma kappa/c^2)(T_env/T_H)^2/6 << 1.
+    It does not hold for damping linear in k or independent of k.
+
+    Lean: Not formalized.
+    Aristotle: N/A
+    Source: expansion of the low-frequency limit of Robertson and Parentani, PRD 92, 044043 (2015), Eq. (46).
+        The integral itself is src/wkb/dissipative_horizon.py.
+
+    Args:
+        gamma: coefficient of the amplitude rate Gamma = gamma k^2 [m^2/s]
+        kappa: surface gravity [1/s]
+        c: speed of sound at the horizon [m/s]
+        w2, w3: second and third derivative of (v + c)/c with respect to y at the horizon
+        t_env: temperature of the environment divided by the Hawking temperature
+
+    Returns:
+        T_eff/T_H - 1
+    """
+    return gamma * kappa / c**2 * (1 / 12 - w2 / 3 - w2**2 / 2 + w3 / 3 + t_env**2 / 6)
+
+
 def turning_point_shift(Gamma_H, kappa, c_s):
     """
     Imaginary part of WKB turning point shift due to dissipation.
@@ -1006,6 +1037,104 @@ def beliaev_transport_coefficients(n_1D, a_s, kappa, c_s, xi):
         'Gamma_Bel': Gamma_Bel,
         'k_H': k_H,
     }
+
+
+# ════════════════════════════════════════════════════════════════════
+# Phonon damping in a uniform dilute Bose gas
+# ════════════════════════════════════════════════════════════════════
+
+def beliaev_rate(n_3D, m, k):
+    """
+    Damping rate of a phonon at zero temperature (decay of one phonon into two).
+
+    Γ = 3ħk⁵ / (640π m n)
+
+    Γ is the amplitude rate: the frequency is ck - iΓ, and the number of quanta decays with
+    2Γ. The gas is uniform, dilute and three-dimensional, and kξ ≪ 1. In a trap that is
+    narrow enough for one-dimensional motion this decay is forbidden (Ristivojevic and
+    Matveev, PRB 89, 180507 (2014)), so the value is an upper estimate there.
+
+    Lean: beliaevRate, beliaev_ratio_eq (KappaScaling.lean)
+    Aristotle: manual
+    Source: Giorgini, PRA 57, 2949 (1998), Eq. (57), arXiv:cond-mat/9709259
+
+    Args:
+        n_3D: density [m⁻³]
+        m: atomic mass [kg]
+        k: wave number [m⁻¹]
+
+    Returns:
+        Γ [s⁻¹]
+    """
+    from src.core.constants import HBAR
+    return 3 * HBAR * k**5 / (640 * np.pi * m * n_3D)
+
+
+def landau_damping_function(tau):
+    """
+    Temperature dependence F(τ) of Landau damping, with τ = k_B T / (m c²).
+
+    F(τ) = (4√π/τ) ∫₀^∞ dx (1 - 1/(2u) - 1/(2u²))² / (e^{x/2τ} - e^{-x/2τ})²,
+    u = √(1 + x²)
+
+    F → (3/4)π^{3/2} τ for τ ≫ 1 and F → (3/5)π^{9/2} τ⁴ for τ ≪ 1. At τ = 1 the linear law
+    is too large by about a factor of two.
+
+    Lean: Not formalized. The linear law is landauRate (KappaScaling.lean).
+    Aristotle: manual
+    Source: Pitaevskii and Stringari, Phys. Lett. A 235, 398 (1997), Eq. (20),
+        arXiv:cond-mat/9708104
+
+    Args:
+        tau: temperature in units of m c²/k_B [dimensionless], positive
+
+    Returns:
+        F(τ) [dimensionless]
+    """
+    from scipy.integrate import quad
+
+    # y = x/τ keeps the thermal weight at y ~ 1 for every τ.
+    def integrand(y):
+        u = np.sqrt(1 + (tau * y)**2)
+        # (1 - 1/(2u) - 1/(2u²)) written so that it keeps its digits for small x
+        bracket = (tau * y)**2 * (2 * u + 1) / (2 * u**2 * (u + 1))
+        return (bracket / (2 * np.sinh(y / 2)))**2
+
+    value, _ = quad(integrand, 0, 80, limit=200)
+    return 4 * np.sqrt(np.pi) * value
+
+
+def landau_rate(n_3D, a_s, m, T, k):
+    """
+    Damping rate of a phonon by the thermal excitations of the gas (Landau damping).
+
+    Γ = ck · √(n a³) · F(k_B T / mc²),   mc² = 4πħ²a n/m
+
+    For k_B T ≫ mc² this is Γ = (3π/8) (k_B T a / ħc) · ck. Γ is the amplitude rate, as in
+    `beliaev_rate`. It is linear in k, so Γ/κ at k = κ/c does not depend on κ.
+
+    The gas is uniform, dilute, three-dimensional and collisionless at the frequency ck. The
+    density n is that of the condensate. In a narrow trap the damping is weaker: Yuen et al.,
+    New J. Phys. 17, 093041 (2015), measured about half of the three-dimensional coefficient.
+
+    Lean: landauRate, landau_ratio_eq (KappaScaling.lean), for k_B T ≫ mc²
+    Aristotle: manual
+    Source: Pitaevskii and Stringari, Phys. Lett. A 235, 398 (1997), Eqs. (18)-(20)
+
+    Args:
+        n_3D: condensate density [m⁻³]
+        a_s: s-wave scattering length [m]
+        m: atomic mass [kg]
+        T: temperature of the gas [K]
+        k: wave number [m⁻¹]
+
+    Returns:
+        Γ [s⁻¹]
+    """
+    from src.core.constants import HBAR, K_B
+    mc2 = 4 * np.pi * HBAR**2 * a_s * n_3D / m
+    c = np.sqrt(mc2 / m)
+    return c * k * np.sqrt(n_3D * a_s**3) * landau_damping_function(K_B * T / mc2)
 
 
 # ════════════════════════════════════════════════════════════════════
