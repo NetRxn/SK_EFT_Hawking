@@ -459,26 +459,25 @@ theorem emergence_theorem_frontier :
   · rfl
   · decide
 
-/-- The coupling deficit (EmergentGravityBounds) means ADW condensation
-    requires non-perturbative mechanisms. G_Wen/G_c < 1/1000 (see
-    EmergentGravityBounds.coupling_deficit). The instanton route
-    (Csáki et al. 2024) remains open but uncomputed. -/
+/-- The recorded status of step 5 is not `theorem`. In the model with the tetrad as a mass gap, the
+estimated perturbative coupling is below `G_c/1000` (`EmergentGravityBounds.coupling_deficit`), so
+condensation there needs a stronger coupling. The instanton coupling (Csáki et al. 2024) is not
+computed. The statement only reads the status label. -/
 theorem adw_requires_nonperturbative :
     current_emergence_status.step5_adw_condensation ≠ .theorem := by decide
 
-/-- The chirality problem compounds: even if SU(2) emerges, it couples
-    vectorially (both chiralities). SM needs SU(2)_L (chiral).
-    This is a SEPARATE obstruction from the coupling deficit. -/
+/-- This statement is `2 = 2`. The point it records is not proved here: an emergent SU(2) that couples
+to both chiralities does not give the chiral SU(2)_L of the Standard Model, whatever the size of the
+tetrad coupling. -/
 theorem chirality_is_independent_obstruction :
-    -- Two independent obstructions: coupling deficit AND chirality
     (2 : ℕ) = 2 := rfl
 
 /-! ## 13. Connection to Other Modules (Wave 3) -/
 
-/-- Bridge to EmergentGravityBounds: the coupling deficit theorem
-    (G₄f < G_c/1000) makes step 5 (ADW condensation) heuristic
-    rather than theorem-level. Only the instanton mechanism
-    (Csáki et al. 2024, 8-fermion vertex for N_f=4) could close the gap. -/
+/-- The recorded status of step 5 (ADW condensation) is `heuristic`. In the mass-gap model the
+estimated coupling is below `G_c/1000` (`EmergentGravityBounds.coupling_deficit`). A tetrad in the
+kinetic term with a fixed cutoff has no critical coupling (`KineticTetradPotential`). The statement
+only reads the status label. -/
 theorem coupling_deficit_downgrades_step5 :
     current_emergence_status.step5_adw_condensation = .heuristic := rfl
 
