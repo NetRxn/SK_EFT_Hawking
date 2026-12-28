@@ -10,15 +10,13 @@ PYTHON-SIDE mirror of constants declared in:
     (solovayKitaev_dawson_nielsen_quantitative_fibonacci headline)
   - lean/SKEFTHawking/FKLW/FibonacciEpsilonNet.lean (ε₀-net ε₀ = 1/8388608)
 
-The Wave 7 reference-compiler native-extraction smoke test (running
-`lake env lean --run scripts/SKCompilerCLI.lean` and asserting braid-word
-outputs match the worked-example corpus) is GATED on the deferred
-Wave 7 closeout (constructive F,G extraction + closed-form SU(2) exp).
-Until that ships, this file exercises only the polylogarithmic length
-formula and Dawson-Nielsen exponent properties.
+The compilers themselves are noncomputable in Lean, so no test runs them on example
+gates. Issue #620 describes what is missing and the test to write then.
 """
 
 import math
+import re
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -31,6 +29,8 @@ from src.core.visualizations import (
     fig_fibonacci_braid_word_t_gate_example,
     fig_sk_length_bound_curve,
 )
+
+LEAN_FKLW = Path(__file__).resolve().parent.parent / "lean" / "SKEFTHawking" / "FKLW"
 
 
 class TestDawsonNielsenExponent:
@@ -152,39 +152,16 @@ class TestSKFigures:
         assert len(fig.data) == 19
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Wave 7 native-extraction reference-compiler smoke test (DEFERRED).
-#
-# The roadmap (§3.Wave 8 Stage 6) prescribes invocation of
-# `lake env lean --run scripts/SKCompilerCLI.lean` on a worked-example corpus
-# (T-gate, H-gate, S-gate, π-rotations + stress-test) and asserting:
-#   - error bound ‖ρ_Fib(output) - target‖ < ε numerically
-#   - length(output) ≤ skLengthConst · (log(1/ε))^skLengthExponent
-#
-# This test is GATED on the Wave 7 native-extraction closeout, which in turn
-# requires:
-#   (1) constructive (F, G) extraction (no Classical.choose) in
-#       SU2BalancedCommutator.balanced_commutator_general_axis_lie_traceless
-#   (2) closed-form SU(2) exponential exp(iθ·n̂·σ̄) = cos(θ)·I + i·sin(θ)·n̂·σ̄
-#       to make `expIsu2 F` computable
-# Both items are deferred (cf. memory: project_phase6t_path_a_active_2026_05_22).
-# ─────────────────────────────────────────────────────────────────────────────
-
-
-@pytest.mark.slow
-@pytest.mark.skip(
-    reason=(
-        "Wave 7 native-extraction smoke test gated on constructive (F, G) "
-        "extraction + closed-form SU(2) exp; not yet shipped. See roadmap "
-        "§17.2 #5."
+@pytest.mark.parametrize("module, compiler", [
+    ("SolovayKitaevQuantitative", "solovayKitaev_compile"),
+    ("SolovayKitaevRecursion", "solovayKitaev_compile_strict"),
+    ("SolovayKitaevPathA", "solovayKitaev_compile_strict_constructive"),
+])
+def test_sk_compilers_cannot_be_run_yet(module, compiler):
+    """Lean can run none of the compilers, so their output on example gates is untested."""
+    source = (LEAN_FKLW / f"{module}.lean").read_text()
+    declared = re.findall(rf"^(.*)\bdef {compiler}(?!\w)", source, re.MULTILINE)
+    assert len(declared) == 1, f"{compiler} is not defined once in {module}.lean"
+    assert "noncomputable" in declared[0], (
+        f"{compiler} may now be runnable. Replace this test with the one described in issue #620."
     )
-)
-def test_sk_compiler_native_corpus_smoke():
-    """Wave 8 Stage 6 reference-compiler corpus smoke test (DEFERRED).
-
-    When unblocked, runs ``lake env lean --run scripts/SKCompilerCLI.lean``
-    on the T/H/S/π-rotation worked-example corpus and asserts output braid
-    words satisfy both error and length bounds. See roadmap §3.Wave 8
-    Stage 6 for the full specification.
-    """
-    raise NotImplementedError
