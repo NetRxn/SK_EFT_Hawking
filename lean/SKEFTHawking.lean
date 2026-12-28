@@ -44,6 +44,7 @@ import SKEFTHawking.ADW.FiniteGrassmannComplementaryMinor
 import SKEFTHawking.ADW.FiniteDeterminantSubsetDP
 import SKEFTHawking.ADW.FiniteDeterminantRawJet
 import SKEFTHawking.ADW.FiniteDiracExecutableAssembly
+import SKEFTHawking.ADW.FiniteDeterminantRankScreen
 import SKEFTHawking.ADW.FiniteDiracQuaternionSpecialization
 import SKEFTHawking.ADW.QuaternionSU2Sphere
 import SKEFTHawking.ADW.QuaternionSU2Haar
