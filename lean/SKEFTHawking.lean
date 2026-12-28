@@ -30,6 +30,7 @@ import SKEFTHawking.ADW.BerezinSiteProduct
 import SKEFTHawking.ADW.CosmologicalIncidence
 import SKEFTHawking.ADW.MarkedDefect
 import SKEFTHawking.ADW.MarkedComponent
+import SKEFTHawking.ADW.MarkedCut
 import SKEFTHawking.ADW.SimplicialScalarRoot
 import SKEFTHawking.ADW.SimplicialScalarScale
 import SKEFTHawking.ADW.SimplicialScalarResidue
