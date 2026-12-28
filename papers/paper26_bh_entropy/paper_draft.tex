@@ -60,10 +60,10 @@ We bundle the general-MTC tracked hypothesis as
 modular invariance, Walker-Wang anomaly match) and provide
 falsifier-instance status reports for the Fibonacci, Ising,
 $D(S_3)$, and toric-code MTCs (the abelian toric code immediately
-fails F2 since $\log\dmax = 0$). The synthesis ``SU(2)$_k$ MTC at the
-horizon of a 4D ADW substrate with Walker-Wang anomaly inflow from
-$\mathbb{Z}_2$ time-reversal symmetry'' is unpublished as of April~2026
-and is novelty-flagged accordingly.
+fails F2 since $\log\dmax = 0$). The anomaly match requires a
+chiral central charge that is a multiple of 8. SU(2)$_k$ has $3k/(k+2)<3$ and violates it at
+every level, so the category of the entropy count does not meet all five conditions. Which
+category describes the horizon of a 4D ADW substrate is open.
 \end{abstract}
 
 \maketitle
@@ -379,20 +379,20 @@ status across the Wave~3 MTC zoo:
 \toprule
 MTC & F1 & F2 & F3 & F4 & F5 \\
 \midrule
-Fibonacci & \checkmark & \checkmark & \checkmark & \checkmark & ? \\
-Ising & \checkmark & \checkmark & \checkmark & \checkmark & ? \\
-$D(S_3)$ & \checkmark & \checkmark & \checkmark & \checkmark & ? \\
-Toric code & \checkmark & \textbf{FAIL} & \checkmark & \checkmark & ? \\
-SU(2)$_k$, $k\geq 2$ & \checkmark & \checkmark & \checkmark & \checkmark & ? \\
+Fibonacci & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{FAIL} \\
+Ising & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{FAIL} \\
+$D(S_3)$ & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+Toric code & \checkmark & \textbf{FAIL} & \checkmark & \checkmark & \checkmark \\
+SU(2)$_k$, $k\geq 2$ & \checkmark & \checkmark & \checkmark & \checkmark & \textbf{FAIL} \\
 \bottomrule
 \end{tabular}
 \caption{F1-F5 falsifier-instance status across the Wave~3 MTC zoo.
 \checkmark = structurally compatible (no published $d_a$ data triggers
-the corresponding F-falsifier); ? = the full per-MTC bundle discharge is
-conjectural at the abstract level (as of Wave~8 \texttt{modularInvariant} and
-\texttt{anomalyMatch} are real Props, but a single fully-coherent non-abelian
-\emph{and} non-anomalous instance is a data-construction follow-up); \textbf{FAIL}
-= falsifier theorem triggered. With the exception of the toric-code
+the corresponding F-falsifier); \textbf{FAIL} = the requirement is violated.
+F5 requires a chiral central charge that is a multiple of 8. It is $14/5$ for Fibonacci, $1/2$ for Ising
+and $3k/(k+2)$ for SU(2)$_k$, which lies between 0 and 3, so F5 fails for these three. The Drinfeld
+centers have $c_-=0$. The two F5 failures of Fibonacci and Ising are proved in Lean. With the exception of
+these, the toric-code
 F2 \textbf{FAIL} (theorem-discharged via
 \texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}) and the
 Fibonacci F2 \checkmark (theorem-discharged via
@@ -584,7 +584,7 @@ research-level conjectures:
 
 The leading $1/4$ coefficient need not be an Immirzi tuning. In the ADW Sakharov
 induced-gravity substrate (where Newton's constant is fully induced by the $N_f$
-Dirac fermion loops, $G_N = 12\pi/(N_f \Lambda^2)$ (no bare gravitational action)),
+two-component fermion loops, $G_N = 12\pi/(N_f \Lambda^2)$ (no bare gravitational action)),
 the $1/4$ is derived $\Imm$-independently. The mechanism (Frolov--Fursaev--Zelnikov,
 Nucl.\ Phys.\ B 486 (1997), hep-th/9607104; Susskind--Uglum, hep-th/9401070) is that the
 \emph{same} Seeley--DeWitt $a_2$ heat-kernel coefficient fixes both the induced $G_N$

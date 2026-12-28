@@ -13,8 +13,8 @@ too many histories end there. Steps of equal conformal time are an option.
 The completed fraction depends on the kind and number of steps. The published fractions
 (`PUBLISHED_COMPLETED`) are reproduced by 3000 logarithmic steps and also by 10000 conformal ones
 (`CONFORMAL_COMPLETED`), so neither agreement is a test. Above an amplitude of about 0.009 the
-fraction falls with finer logarithmic steps. With conformal steps it rises, levels off near 10000
-steps and then falls slowly. The share of completed histories that fit does not change with the
+fraction rises with finer steps, reaches a maximum and then falls. The maximum is near 700
+logarithmic (`LOGARITHMIC_COMPLETED`) or 10000 conformal steps. The share of completed histories that fit does not change with the
 step (`STEP_CHECK`).
 
 Rates are in units of 100 km/s/Mpc. The comparison uses the shape of the distances only: one
@@ -210,7 +210,7 @@ STEP_CHECK = (
     Series(0.01, 3000, 207, 15, 96413, 15.271, 0, 2, 9, 325),
     Series(0.01, 10000, 208, 15, 78842, 18.6904, 0, 1, 4, 237),
 )
-"""Two amplitudes with 1000, 3000 and 10000 steps. Finer steps end more histories, but the share
+"""Three amplitudes with 1000, 3000 and 10000 steps. Finer steps end more histories, but the share
 of the completed ones that fit does not change within the counting error."""
 
 CONFORMAL_STEPS = (1000, 3000, 10000, 30000, 100000)
@@ -222,3 +222,7 @@ CONFORMAL_COMPLETED = {
 }
 """Completed histories out of `CONFORMAL_BATCHES * BATCH` with `CONFORMAL_STEPS` steps of equal
 conformal time. Batch `b` at position `i, j` of the table uses `default_rng([300 + 10 * i + j, b])`."""
+
+LOGARITHMIC_COMPLETED = {100: 15213, 300: 33806, 700: 37239, 1000: 36669}
+"""Completed histories out of `CONFORMAL_BATCHES * BATCH` at amplitude 0.01, by number of logarithmic
+steps. Batch `b` at position `j` uses `default_rng([340 + j, b])`."""

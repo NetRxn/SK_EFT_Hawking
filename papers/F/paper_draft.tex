@@ -35,7 +35,7 @@ A Formally Verified Survey}
 %% Synthesis-claim history note (NEW to F, per SYNTHESIS_BRIEF.md):
 %%   The same antisymmetric-tetrad-bilinear (ADW) substrate that drives
 %%   the emergent-gravity content of Bundle D3 (single heat-kernel
-%%   coefficient $G_N^{a_2} = 3\pi/(N_f \Lambda_{\rm UV}^2)$ propagating
+%%   coefficient $G_N^{a_2} = 6\pi/(N_f \Lambda_{\rm UV}^2)$ propagating
 %%   across six observables) also drives the SK-EFT analog-Hawking content of
 %%   Bundle D1 (across BEC, polariton, graphene; 93\% Lean-theorem reuse),
 %%   the chirality-wall + modular-invariance content of Bundle D2
@@ -55,14 +55,14 @@ sibling threads. The synthesis claim, NEW to this flagship and absent
 from any individual sibling, is that the same antisymmetric-tetrad-bilinear
 (ADW) substrate that drives the emergent-gravity content of
 Bundle~D3 (a single heat-kernel coefficient
-$G_N^{a_2} = 3\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
+$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
 propagating across six observables) also drives the SK--EFT analog-Hawking
 content of Bundle~D1 (across BEC, polariton, and graphene Dirac-fluid
 platforms; $93\%$ Lean-theorem reuse), the chirality-wall and
 modular-invariance content of Bundle~D2 (whose generation count is
 tied to D3's flavour count by a fixed ratio; see \S\ref{sec:synthesis-claim}), the emergent-gravity candidates for the dark sector in
-Bundle~D5, and the topological
-quantum-computation foundations of Bundle~D4.
+Bundle~D5. Bundle~D4 treats the topological foundations of quantum
+computation, which do not depend on this substrate.
 The substrate is one object; its faces are the sibling bundles'
 worth of predictive register. NO-GO results are reported as
 first-class predictive content rather than absences: GW170817 falsifies
@@ -76,8 +76,8 @@ depends on the horizon and on the supernova sample.
 The cosmological-constant problem is \emph{reproduced} (not solved) at
 $\Lambda_{\mathrm{emerg}}/\Lambda_{\mathrm{obs}} \gtrsim 10^{100}$
 (the rigorous Lean lower bound; heuristically $\sim 10^{122}$). The Lean~4 library behind this survey has no \texttt{sorry} and no project-local axioms.
-The 4+1D gapped-interface conjecture, on which a lattice construction of chiral gauge theories
-rests, is stated there and is neither proved nor refuted.
+A lattice construction of chiral gauge theories rests on a conjecture about a gapped interface
+in 4+1 dimensions. The general principle behind it is stated there and is neither proved nor refuted.
 \end{abstract}
 
 \maketitle
@@ -101,7 +101,7 @@ Diakonov2011}: an
 antisymmetric-tetrad-bilinear order parameter that condenses below a
 microscopic scale $\Lambda_{\mathrm{UV}}$ and produces a Sakharov-style
 emergent gravitational coupling
-$G_N^{a_2} = 3\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
+$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
 through the heat-kernel $a_2$ coefficient of an
 $N_f$-flavour Dirac fermion bundle~\cite{Sakharov1968,Adler1980,
 Vassilevich2003}. The sibling bundles in this series build on that
@@ -220,25 +220,24 @@ program's sibling threads. Concretely:
 
 \begin{itemize}
 \item The single heat-kernel coefficient
-  $G_N^{a_2} = 3\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
+  $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
   derived from the heat-kernel $a_2$ coefficient on the substrate's
   $N_f$-flavour Dirac fermion bundle (D3 \S\ref{sec:emergent-gravity})
   and the modular-invariance argument (D2
-  \S\ref{sec:chirality-wall-modular} with L2) both use the fermion content of the Standard
-  Model. They count different things. The Sakharov $N_f$ counts Dirac species in a
+  \S\ref{sec:chirality-wall-modular} with L2) can be compared if the species in the heat-kernel expansion are the fermions of the
+  Standard Model. That is an assumption. The two numbers count different things. The Sakharov $N_f$ counts Dirac species in a
   heat-kernel expansion and is real-valued; the modular-invariance $N_f$
   counts generations and is the natural number constrained by
-  $3 \mid N_f$. Both are read off a single fermion content, and the
-  relation between them is fixed by the per-generation Weyl count:
+  $3 \mid N_f$. For a given fermion content the
+  relation between them is fixed by the number of Weyl fields per generation:
   \texttt{SakharovGenerationBridge.diracFlavourNf\_eq\_scaled\_generationNf}.
   At Standard-Model content the two are $24$ and $3$
   (\texttt{sm\_counts\_differ}), and they coincide only for two Weyl
   fields per generation
-  (\texttt{counts\_agree\_iff\_two\_weyl\_per\_generation}). If the framing constraint $3 \mid \text{generations}$ holds, it also constrains the Sakharov-side
-  species count (\texttt{generation\_constraint\_transfers}) and with it the emergent Newton
-  constant. \emph{That} is the
-  substrate-identity content (one fermion content, two derived counts),
-  and it is what this flagship claims.
+  (\texttt{counts\_agree\_iff\_two\_weyl\_per\_generation}). If the framing constraint $3 \mid \text{generations}$ holds and each generation has sixteen Weyl
+  fields, it also constrains the Sakharov-side
+  species count (\texttt{generation\_constraint\_transfers\_iff}) and with it the emergent Newton
+  constant.
 \item The same SK--EFT axioms, KMS condition, and
   fluctuation-dissipation relation that close the analog-Hawking
   spectrum on the BEC platform (D1 \S\ref{sec:analog-hawking})
@@ -246,9 +245,9 @@ program's sibling threads. Concretely:
   platforms with $\sim 93\%$ Lean-theorem reuse. The substrate is
   platform-agnostic at the formal level; the platforms supply only
   the dispersion data.
-\item The horizon category in the count of black-hole entropy (D3
-  \S\ref{sec:emergent-gravity}) is also the input of D4's results on topological
-  entanglement entropy (\S\ref{sec:topological-qc}).
+\item D3's count of black-hole entropy (\S\ref{sec:emergent-gravity}) and D4's results on
+  topological entanglement entropy (\S\ref{sec:topological-qc}) use the same formal description of a
+  horizon category. They evaluate it for different categories.
 \item The estimate of the vacuum energy comes from the same heat-kernel expansion as the
   induced Newton constant, with the same $N_f$ and cutoff. The coefficient $a_0$ gives the
   first and $a_2$ the second. In superfluid
@@ -399,7 +398,7 @@ that the hydrodynamic layer \emph{erases} non-Abelian one-form gauge
 symmetry: only $U(1)$ survives the fluid-cell coarse-graining as a
 continuous one-form. Non-Abelian gauge fields survive only as discrete
 centre symmetries that re-enter through the deconfinement transition
-(Bundle~D3 \S 14, with cross-bridge to D4 \S 4 below). The erasure
+(Bundle~D3 \S 14). The erasure
 theorem (\texttt{GaugeErasure.gauge\_erasure},
 \texttt{GaugeErasure.u1\_survival}) is the first of three
 predictive-boundary cuts that force the ADW substrate route to the
@@ -678,7 +677,8 @@ positive solution is $N_f=3$, but $N_f=6$ is a solution as well. The arithmetic 
 reduction is a hypothesis about the Standard Model.
 
 Without $\nu_R$ there are fifteen Weyl fermions in each generation and $c_-=15N_f/2$. The same
-constraint then requires $16 \mid N_f$, which excludes three generations.
+constraint then requires $16 \mid N_f$, which excludes three generations unless another sector
+supplies the missing $c_-=3/2$, as Wang proposes.
 
 \subsection{The Standard-Model $\mathbb{Z}_{16}$ anomaly}
 
@@ -698,7 +698,7 @@ supply the $\mathbb{Z}_{16}$ classification.
 
 \subsection{The chirality wall: three-pillar synthesis}
 
-The chirality-wall construction synthesises three independent pillars:
+The chirality-wall construction has three separate parts:
 
 \paragraph{Pillar 1 (Golterman--Shamir conditional constraints and
 TPF evasion).} The nine Golterman--Shamir conditions delimit the
@@ -706,10 +706,10 @@ applicability of the Nielsen--Ninomiya obstruction: a chiral lattice
 gauge theory with manifest gauge invariance satisfying all nine
 kinematical conditions must be vector-like. The substrate's chirality
 wall exits this applicability scope (rather than contradicting a
-theorem) through the construction of Thorngren, Preskill and Fidkowski (TPF), whose
+theorem) through the construction of Thorngren, Preskill and Fidkowski (TPF)~\cite{TPF2026}, whose
 rotors have infinite-dimensional local spaces (D2 \S 4).
 
-\paragraph{Pillar 2 (Gioia--Thorngren construction).} Gioia and Thorngren give a
+\paragraph{Pillar 2 (Gioia--Thorngren construction).} Gioia and Thorngren~\cite{GioiaThorngrenPRL2026} give a
 three-dimensional lattice Hamiltonian with an exact chiral symmetry. That the Hamiltonian
 commutes with the chiral charge for all parameters is proved in Lean
 (\texttt{gt\_commutation\_4x4}, D2).
@@ -731,7 +731,7 @@ topological order. Its authors argue that it exists and call this a conjecture. 
 motivate it by a general principle, by which two models in the same symmetry-protected phase
 should have such an interface (D2). The Lean statement of this principle for lattice
 Hamiltonians is \texttt{FreeCommutingInterface}. The library neither proves nor refutes it, and
-no theorem in this survey assumes it. An older proposition, \texttt{TPFConjecture}, leaves
+no theorem in this survey assumes it. A separate proposition, \texttt{TPFConjecture}, leaves
 locality, symmetry and the ground state as free propositions. It is provable without a
 construction (\texttt{tpfConjecture\_holds}), so it is not a form of the conjecture, and
 theorems that assume it say nothing about chiral gauge theories.
@@ -749,10 +749,10 @@ $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$ from the literat
 
 The substrate-identity synthesis claim of this flagship leans on the
 observation that the number of generations in D2 and the $N_f$ in the heat-kernel coefficient
-$G_N^{a_2} = 3\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$ derived
+$G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$ derived
 in D3 \S 17 (heat-kernel calibration on the substrate's Dirac-fermion
-bundle) are two readings of ONE fermion content, related by a fixed
-proportionality rather than identical. They are not the same number:
+bundle) are related by a fixed factor if both describe the fermions of the Standard Model. This is an
+assumption about the species in the heat-kernel expansion. The two are not the same number:
 \texttt{SakharovGenerationBridge.sm\_counts\_differ} proves that at
 Standard-Model content the anomaly-side count is $3$ and the
 Sakharov-side count is $24$, and
@@ -760,10 +760,10 @@ Sakharov-side count is $24$, and
 condition under which they would coincide (two Weyl fields per
 generation, which the Standard Model does not satisfy). What is
 substantive, and what
-\texttt{SakharovGenerationBridge.generation\_constraint\_transfers}
+\texttt{SakharovGenerationBridge.generation\_constraint\_transfers\_iff}
 proves, is the transfer: the modular-invariance constraint
 $3 \mid N_{\mathrm{gen}}$, which holds under Wang's hypotheses, carries onto the
-Sakharov-side species count and so constrains the coefficient of the emergent
+Sakharov-side species count for sixteen Weyl fields per generation and so constrains the coefficient of the emergent
 Newton constant. This is one of the four substrate-identity
 threads listed in \S\ref{sec:strategic-frame} and is the F-unique
 synthesis content that none of the sibling bundles report individually.
@@ -938,6 +938,7 @@ $M > M_c$ where the regime-partition mass is
 \begin{equation}
   M_c \;=\; \frac{N_f\,\Lambda_{\mathrm{UV}}}{12\pi\,\alpha_{\mathrm{ADW}}}\,,
 \end{equation}
+in which $N_f$ counts two-component fermions,
 the strong-form four laws hold cleanly (zeroth law: uniform $\kappa$;
 first law: $dM = (\kappa/8\pi)\,dA + \dots$; second law: $dA \geq 0$;
 third law: $\kappa \to 0$ unattainable in finite advanced
@@ -982,14 +983,16 @@ pure gravity Sen obtains $(212/45-3)\log a$ for the Schwarzschild
 rotation-singlet ensemble and compares it with $-2\log a$ after
 converting the loop-gravity result to the same variable and ensemble
 (Eq.~(1.5) and footnote~3 of Ref.~\cite{Sen2013Schwarzschild}).
-The comparison gives opposite signs. The substrate's choice of MTC is structurally
-selected by the abelian-MTC falsifier
-(\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}). D4 uses the same boundary
-condition (\S\ref{sec:topological-qc}).
+The comparison gives opposite signs.
 
-The MTC choice is therefore a substrate-level prediction, not a
-phenomenological choice: SU(2)$_k$ is the unique MTC consistent with
-both the entropy count of D3 \S 7 and the QEC structure of D4 \S 7.
+The horizon boundary condition of D3 excludes every abelian category, because it requires a
+positive area-law coefficient
+(\texttt{abelian\_MTC\_falsifies\_H\_HorizonBoundaryCondition}). It does not select a category.
+It also requires a chiral central charge $c_-$ that is a multiple of $8$. For $\mathrm{SU}(2)_k$ the
+central charge is $3k/(k+2)$, which lies between $0$ and $3$, so no level satisfies this
+requirement. The Fibonacci category, with $c_-=14/5$, fails it as well
+(\texttt{fibonacci\_chiral\_violates\_mod8}). The entropy count takes $\mathrm{SU}(2)_k$ as an input
+and does not use the boundary condition. Which category describes the horizon is open.
 
 \subsection{Cosmological constant: reproduced, not solved}
 
@@ -1067,7 +1070,7 @@ network:
   in the Phase~7c.8 review pass.
 \item \textbf{D3 \S 8 $\leftrightarrow$ L3 (BCH four laws regime
   partition).} The regime-partition mass $M_c = N_f \Lambda_{\mathrm{UV}}/
-  (12\pi\,\alpha_{\mathrm{ADW}})$ is shared character-for-character;
+  (12\pi\,\alpha_{\mathrm{ADW}})$, with $N_f$ two-component fermions, is shared character-for-character;
   L3 PRL splash extracts the regime partition as a four-page
   submission. Cross-bridge verified in the Phase~7c.8 review pass.
 \item \textbf{D3 \S 7, 9 $\leftrightarrow$ D4 \S 7 (horizon
@@ -1099,9 +1102,9 @@ Witten--Reshetikhin--Turaev partition function on
 $S^{2}\times S^{1}$ and surgery formula on three-manifolds, the
 doublon-SWAP gate as a substrate symmetry-protected
 topological quantum gate, two quantities on a horizon category that are named after the
-distance and the scrambling time of a code~\cite{HaydenPreskill2007}, and the Ryu--Takayanagi /
-Casini--Huerta knife-edge biconditional that distinguishes
-generic-MTC from BH-entropy-yielding boundary conditions
+distance and the scrambling time of a code~\cite{HaydenPreskill2007}, and a statement about an
+assumed form of the entropy, by which it saturates the Casini--Huerta bound exactly when the
+category is trivial
 (\cite{ReshetikhinTuraev1991,Witten1989,
 NayakSimonSternFreedmanDasSarma2008,FreedmanLarsenWang2002,Kitaev2003,
 WalkerWang2012,PastawskiYoshidaHarlowPreskill2015}).
@@ -1114,16 +1117,16 @@ identifies them.
 \begin{itemize}
 \item \textbf{Toric code.} The Drinfeld centre $\mathcal{Z}(\mathrm{Vec}_{\mathbb{Z}_2})$ has four
   abelian anyons.
-\item \textbf{Ising category.} Its braiding gives the partition function
-  $Z(S^{2}\times S^{1}) = \mathrm{rk}\,\mathcal{C}$~\cite{ReshetikhinTuraev1991,Witten1989}, the
-  surgery formula on $S^{3}$ and the trefoil invariant
-  $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$.
+\item \textbf{Ising category.} Its braiding gives the trefoil value
+  $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$. The values of the Witten--Reshetikhin--Turaev
+  partition function on $S^{2}\times S^{1}$ and $S^{3}$~\cite{ReshetikhinTuraev1991,Witten1989} are
+  fixed by definition, and their invariance is not proved.
 \item \textbf{$\mathrm{SU}(2)_k$ and the Fibonacci category.} Fibonacci is the even part of
   $\mathrm{SU}(2)_3$. The $\mathrm{SU}(2)$ Chern--Simons count of horizon states gives the
   logarithmic correction to the black-hole entropy (D3 \S 7).
 \end{itemize}
 
-Two results hold for any horizon category. Its topological entanglement entropy depends on the
+One result and one definition apply to any horizon category. Its topological entanglement entropy depends on the
 category and not on the area, so it is not the logarithmic correction to the black-hole entropy.
 Its code distance and scrambling time are defined as logarithms of quantum dimensions. No
 error-correcting code or recovery map is constructed from them.
@@ -1140,8 +1143,8 @@ topological-quantum-computation register:
   and ribbon equations, plus the closed-form trefoil invariant
   $\langle\mathrm{trefoil}\rangle = -\sqrt{2}$ and the Hopf-link
   $S$-matrix match.
-\item WRT TQFT partition function on $S^{2}\times S^{1}$ and the
-  Lickorish surgery formula on three-manifolds; the figure-eight knot
+\item The definitions of the Witten--Reshetikhin--Turaev partition function on
+  $S^{2}\times S^{1}$ and of the surgery formula, without a proof of invariance; the figure-eight knot
   invariant ships closed at zero \texttt{sorry} via
   \texttt{FigureEightKnot.figure\_eight\_trace\_neg\_one} and
   \texttt{figure\_eight\_normalized} (\texttt{native\_decide}).
@@ -1157,13 +1160,13 @@ topological-quantum-computation register:
 
 \subsection{Inheritance and axiom budget}
 
-D4 introduces no axioms, and its theorems do not use the gapped-interface conjecture of
+D4 introduces no project-local axioms. Some of its identities are checked by compiled evaluation
+(\texttt{native\_decide}). Its theorems do not use the gapped-interface conjecture of
 \S\ref{sec:chirality-wall-modular}. The
-\texttt{H\_HorizonBoundaryCondition} structure is a tracked-hypothesis
-Prop record (three substantive fields: \texttt{positivity},
-\texttt{areaLeading}, \texttt{secondLaw}; two \texttt{True}-placeholder
-fields: \texttt{modularInvariant}, \texttt{anomalyMatch}), not an
-axiom. It is defined for D3 \S 7 and used in D4 \S 7. The doublon-SWAP gate's Berry-phase signature is
+\texttt{H\_HorizonBoundaryCondition} structure is a
+proposition with five requirements: a non-negative entropy, a positive area-law coefficient, an
+entropy that does not decrease with the area, a non-degenerate $S$-matrix, and a chiral central charge
+that is a multiple of $8$. It is not an axiom. It is defined for D3 \S 7 and used in D4 \S 7. The doublon-SWAP gate's Berry-phase signature is
 documented via \texttt{FermiHubbardDimer.lean} (\texttt{darkVec},
 \texttt{dark\_state\_in\_kernel}, $U_{\rm SWAP}\cdot\mathrm{darkVec} =
 -\mathrm{darkVec}$); the Berry-phase / SWAP-equivalence layer is
@@ -1178,12 +1181,12 @@ network:
 \item \textbf{D4 $\leftrightarrow$ D2 (toric code).} Both use the Drinfeld centre
   $\mathcal{Z}(\mathrm{Vec}_{\mathbb{Z}_2})$. D4 also treats the group $S_3$.
 \item \textbf{D4 \S 7 $\leftrightarrow$ D3 \S 7, \S 9 (horizon
-  boundary condition).} D4 uses D3's \texttt{H\_HorizonBoundaryCondition} and shows that the
-  Fibonacci category satisfies it.
-\item \textbf{D4 \S 8 $\leftrightarrow$ D3 \S 7 (RT/CH knife-edge).}
-  The Casini--Huerta knife-edge biconditional distinguishes
-  generic-MTC boundary conditions from BH-entropy-yielding conditions
-  on the same horizon MTC that anchors D3's BH entropy.
+  boundary condition).} D4 uses D3's \texttt{H\_HorizonBoundaryCondition}. The five requirements can
+  be met together, but the example combines the $S$-matrix of the Fibonacci category with a central
+  charge that is not its own.
+\item \textbf{D4 \S 8 $\leftrightarrow$ D3 \S 7 (Casini--Huerta bound).}
+  For an assumed form of the entropy, D4 proves that the bound is saturated exactly when the
+  total quantum dimension is one, that is, for the trivial category.
 \end{itemize}
 
 The cross-bridge network closes self-consistently: all three sibling
@@ -1521,10 +1524,11 @@ locations:
   substrate's tracked-hypothesis Prop record bundle (D3
   \S\ref{sec:emergent-gravity} with Bundle~D3 \S 2).
 \item \textbf{Decision Gate~E.2 (heat-kernel calibration).} The
-  heat-kernel coefficient $G_N^{a_2} = 3\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
+  heat-kernel coefficient $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
   follows from Vassilevich Eq.~(4.27)~\cite{Vassilevich2003} with the
-  Dirac fibre trace, and is exactly one quarter of the Sakharov--Adler
-  $12\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$. The same coefficient propagates
+  Dirac fibre trace, and is half of the Sakharov--Adler
+  $12\pi/(N\Lambda_{\mathrm{UV}}^{2})$ at the same number of fields, because that form counts
+  two-component fermions. The same coefficient propagates
   across six observables in D3 without an additional dial.
 \item \textbf{Decision Gate~E.3 (diff invariance through $a_4$).}
   The path-(b) order-by-order invariance failure
@@ -1598,15 +1602,13 @@ following locations:
   $(\alpha,\beta,\gamma)$ live (D3 \S 4).
 \item \textbf{Abelian-MTC Bekenstein--Hawking falsifier.} The
   substrate's MTC-derived $-3/2 \log A$ correction to the
-  Bekenstein--Hawking entropy~\cite{KaulMajumdar2000} is falsified
-  on abelian MTC choices (the falsifier pinpoints SU(2)$_k$ as the
-  unique MTC consistent with both the entropy count and the QEC
-  structure of D4). D3 \S 7 with D4 \S\ref{sec:topological-qc}.
-\item \textbf{Sen $-45/2$ disagreement with Kaul--Majumdar.} The
-  Sen 4D Schwarzschild logarithmic-correction coefficient $-45/2$
-  disagrees with the Kaul--Majumdar SU(2)$_k$ $-3/2$ at quantitative
-  precision; the substrate's choice of MTC is structurally selected
-  by the falsifier (D3 \S 7).
+  Bekenstein--Hawking entropy~\cite{KaulMajumdar2000} needs a
+  category with a positive area-law coefficient, which no abelian category has. This does not
+  single out $\mathrm{SU}(2)_k$ (\S\ref{sec:emergent-gravity}).
+\item \textbf{Sen's logarithm in pure gravity.} For the Schwarzschild rotation-singlet
+  ensemble Sen obtains $(212/45-3)\log a$, where the loop-gravity count gives $-2\log a$ in the
+  same variable and ensemble~\cite{Sen2013Schwarzschild}. The signs are opposite
+  (\S\ref{sec:emergent-gravity}).
 \item \textbf{EWBG doubly-forbidden.} The substrate's electroweak
   baryogenesis pathway is doubly forbidden by the chirality-wall
   + sphaleron-rate combination (D3 \S 13 with~\cite{KlinkhamerManton1984,
@@ -1707,7 +1709,8 @@ Total program output at flagship close-out:
 $\sim \substantivetheorems$ substantive Lean theorems across
 \leanmodules{} modules with \axiomcount{} project-local axioms and
 $\sorrycount$ \texttt{sorry}.
-The gapped-interface conjecture (\texttt{FreeCommutingInterface}) is stated there and not proved.
+The general principle behind the gapped-interface conjecture (\texttt{FreeCommutingInterface})
+is stated there and not proved.
 
 \subsection{Submission roll-out}
 
@@ -1792,8 +1795,9 @@ horizons:
   groups is on the roadmap.
 \item \textbf{Does the gapped interface exist?} The lattice construction of chiral gauge
   theories by Thorngren, Preskill and Fidkowski needs a gapped symmetric interface in 4+1
-  dimensions. \texttt{FreeCommutingInterface} states the general principle behind it. A proof or a
-  counterexample would settle whether that route is open.
+  dimensions. \texttt{FreeCommutingInterface} states the general principle behind it. A proof would
+  reduce the question to whether the two models of the construction satisfy its hypotheses. A
+  counterexample would remove the general argument but would not exclude this interface.
 \item \textbf{Do $f(R)$ models survive a joint test?} We know of no
   work that combines the fits to distances with the tests of gravity between galaxies for
   the exponential and hyperbolic-tangent forms.
@@ -1821,21 +1825,22 @@ the F-unique synthesis content:
 
 \begin{itemize}
 \item The $N_f$ in
-  $G_N^{a_2} = 3\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
+  $G_N^{a_2} = 6\pi/(N_f\,\Lambda_{\mathrm{UV}}^{2})$
   (D3 \S\ref{sec:emergent-gravity}) and the number of generations in the modular argument (D2
-  \S\ref{sec:chirality-wall-modular} with L2) are two readings of one
-  fermion content, related by the per-generation Weyl count and NOT
-  equal: the anomaly-side and Sakharov-side counts are $3$ and $24$
+  \S\ref{sec:chirality-wall-modular} with L2) are related by the number of Weyl fields per generation if the species are the fermions of
+  the Standard Model, which is an assumption. They are not equal: the anomaly-side and Sakharov-side counts are $3$ and $24$
   at Standard-Model content
   (\texttt{SakharovGenerationBridge.sm\_counts\_differ}). If the framing
-  constraint holds, it also limits the number of species in the Sakharov coefficient.
+  constraint holds and each generation has sixteen Weyl fields, it also limits the number of species
+  in the Sakharov coefficient.
 \item The SK--EFT axioms, KMS condition, and fluctuation-dissipation
   relation that close the BEC analog Hawking spectrum (D1
   \S\ref{sec:analog-hawking}) re-close on polariton (E1) and
   graphene Dirac-fluid (E2) platforms with $\sim 93\%$ Lean-theorem
   reuse: the substrate is platform-agnostic at the formal level.
-\item The horizon category of D3's entropy count is also the input of D4's results on
-  topological entanglement entropy (D4 \S\ref{sec:topological-qc}).
+\item D3's entropy count and D4's results on topological entanglement entropy use the same
+  formal description of a horizon category, evaluated for different categories
+  (\S\ref{sec:topological-qc}).
 \item The heat-kernel expansion that gives the induced Newton constant ($a_2$) also gives the
   estimate of the vacuum energy ($a_0$). Two fluids with a known microscopic theory show that this
   estimate need not be the cosmological term (\S\ref{sec:f-two-fluids}).
@@ -1881,8 +1886,8 @@ flagship review (Bundle~F) integrates the twenty sibling threads
 into a single survey with substrate-identity synthesis claim. NO-GO results are reported as first-class predictive
 content rather than absences. All load-bearing claims ship with Lean
 4 modules at zero \texttt{sorry} and \axiomcount{} project-local
-axioms. The 4+1D gapped-interface conjecture is stated and not
-proved. The architecture is
+axioms. The general principle behind the gapped-interface conjecture in 4+1
+dimensions is stated and not proved. The architecture is
 intentionally append-friendly: new
 Tier-2 PRL splashes can be added if a future Phase 6X wave produces
 a 4-page-PRL-shaped headline.
@@ -1912,6 +1917,16 @@ J.~G.~Roehm,
 ``Analog Hawking radiation across three platforms (Bundle D1),''
 in preparation (2026).
 
+\bibitem{GioiaThorngrenPRL2026}
+L.~Gioia and R.~Thorngren,
+\emph{Exact Chiral Symmetries of 3+1D Hamiltonian Lattice Fermions},
+Phys.~Rev.~Lett.~\textbf{136}, 061601 (2026), arXiv:2503.07708.
+
+\bibitem{TPF2026}
+R.~Thorngren, J.~Preskill, and L.~Fidkowski,
+\emph{Chiral Lattice Gauge Theories from Symmetry Disentanglers},
+arXiv:2601.04304 (2026).
+
 \bibitem{Roehm2026D2}
 J.~G.~Roehm,
 ``Anomaly constraints on Standard Model particle content (Bundle D2),''
@@ -1924,8 +1939,8 @@ in preparation (2026).
 
 \bibitem{Roehm2026D4}
 J.~G.~Roehm,
-``Topological quantum-computation foundations: Drinfeld centre,
-Hayden--Preskill, and the longest verified mathematical chain
+``Machine-checked universality of the Fibonacci braid representation, with a graded verification
+of the surrounding modular-tensor-category apparatus
 (Bundle D4),''
 in preparation (2026).
 

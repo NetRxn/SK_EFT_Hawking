@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from src.dark_sector.everpresent_lambda import (BATCH, CONFORMAL_BATCHES, CONFORMAL_COMPLETED,
-                                                CONFORMAL_STEPS, PUBLISHED_COMPLETED, RESULTS, STEP_CHECK,
+                                                CONFORMAL_STEPS, LOGARITHMIC_COMPLETED, PUBLISHED_COMPLETED, RESULTS, STEP_CHECK,
                                                 STEPS, bao_chi_squared, bao_redshifts, simulate)
 
 LCDM_CHI2 = 10.539
@@ -81,6 +81,13 @@ def test_the_fraction_with_conformal_steps_rises_and_then_falls():
     assert [round(100 * n / (CONFORMAL_BATCHES * BATCH)) for n in CONFORMAL_COMPLETED[0.01]] == [16, 28, 32, 29, 25]
     logarithmic = [s for s in STEP_CHECK if s.alpha == 0.01]
     assert [round(100 * s.completed / (BATCH * s.batches)) for s in logarithmic] == [37, 32, 26]
+
+
+def test_the_fraction_rises_for_coarse_logarithmic_steps():
+    started = CONFORMAL_BATCHES * BATCH
+    assert [round(100 * n / started) for n in LOGARITHMIC_COMPLETED.values()] == [15, 34, 37, 37]
+    count = simulate(0.01, BATCH, np.random.default_rng([340, 0]), (), 100).completed
+    assert count / BATCH == pytest.approx(LOGARITHMIC_COMPLETED[100] / started, abs=0.01)
 
 
 def test_one_conformal_batch_is_reproduced():

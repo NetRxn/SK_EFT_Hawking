@@ -32,12 +32,12 @@ sign of the fermions at one site can be absorbed in the field, so the mean tetra
 at every coupling, mass and volume, and tetrads on different links in one direction are
 uncorrelated if the lattice has more than two sites in that direction. Second, the coupling only rescales the field. Every Binder ratio depends on
 the coupling $g$ and the mass $m$ through $m/\sqrt g$ alone, so the massless model has no
-critical coupling. A nonzero mean metric is no signal either, because every even state has
-one. Two invariant quantities can still show order, the diagonal part of the traceless metric
-and products of the field on one link.
+critical coupling. A nonzero mean metric is no signal either, because every even state with a
+tetrad that is not identically zero has one. Among the invariant quantities that can still show order are
+the diagonal part of the traceless metric and products of the field on one link.
 Neither shows order in our simulations on $4^4$ and $8^4$ sites at small $m/\sqrt g$.
 The critical coupling of the mean-field theory comes from treating the tetrad as a mass
-gap, which this lattice model does not do. The exact statements are proved in Lean~4.
+gap, which this lattice model does not do. The two exact statements are proved in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -46,7 +46,7 @@ gap, which this lattice model does not do. The exact statements are proved in Le
 \label{sec:intro}
 
 In the approach of Akama, Diakonov and Wetterich~\cite{Akama1978,Diakonov2011,Wetterich2004}
-gravity has no fields of its own. The tetrad is the mean value of a fermion bilinear
+the tetrad and the metric are not fundamental fields. The tetrad is the mean value of a fermion bilinear
 $\hat E^a_\mu$. Volovik~\cite{Volovik2024} pointed out that the metric is then a product of
 four fermion fields and suggested that it can be nonzero on its own,
 \begin{equation}
@@ -85,10 +85,12 @@ The antisymmetric matrix $A$ has the block $\sum_ah^a_{x\mu}K^a_{x\mu}$ on the l
 $x$ to $x+\hat\mu$. At $m=0$ the second factor is the absolute value of the Pfaffian of
 $A$, and the absolute value changes nothing. On a lattice of even extent $A$ connects
 even to odd sites through a real matrix $B$, and $\mathrm{Pf}\,A=\det B$. This determinant is
-never negative (\texttt{frozen\_tetrad\_det\_nonneg}). A real matrix $J$ with $J^2=-1$
-anticommutes with every $K^a_{x\mu}$. Multiplied by a second such matrix that anticommutes
-with $J$, $B$ commutes with $J$ and is a complex matrix in disguise, so its real determinant
-is the squared modulus of a complex one~\cite{WeiEtAl2016MajoranaJ2}. The mass is a
+never negative (\texttt{frozen\_tetrad\_det\_nonneg} for links equal to one,
+\texttt{tetrad\_det\_nonneg} for links that commute with the matrix $J$ below). A real matrix $J$ with $J^2=-1$
+anticommutes with every $K^a_{x\mu}$. Let $J'$ be a second real matrix with $J'^2=-1$
+that anticommutes with $J$. Then $BJ'$ commutes with $J$ and is a complex matrix in disguise, so its
+real determinant is the squared modulus of a complex one. Since $\det J'=1$, this is $\det B$. A
+related argument is in Ref.~\cite{WeiEtAl2016MajoranaJ2}. The mass is a
 regulator. The field $h$ is the lattice tetrad, and
 $h^a_{x\mu}h^a_{x\nu}$ is its metric at the site $x$.
 
@@ -127,7 +129,9 @@ The mean square of the averaged tetrad is then fixed,
 \end{equation}
 where $\vev{h^2}$ is the mean square of one component
 (\texttt{tetrad\_\allowbreak{}signal\_\allowbreak{}eq}, for each component). This is the value for independent
-links. It holds in every phase, so the averaged tetrad carries no information on order.
+links. It holds in every phase, so neither the mean nor the mean square of the averaged tetrad carries
+information on order. Its fourth moment contains the products on one link of
+Sec.~\ref{sec:observables}.
 
 The off-diagonal elements of the metric and the determinant of $h_x$ have zero mean for the
 same reason, since each contains links that end at different neighbors of $x$. The diagonal
@@ -197,7 +201,8 @@ traceless part,
 \end{equation}
 is nonzero for an isotropic tetrad, which $Q_\mu$ cannot see. It measures order of the internal
 index, as in a spin nematic. For independent Gaussian links
-$\vev{\sum_{\mu ab}(N_\mu^{ab})^2}=72\vev{h^2}^2/V$. Closed loops of $h$ are also
+$\vev{\sum_{\mu ab}(N_\mu^{ab})^2}=72\vev{h^2}^2/V$. This holds for fixed links. With dynamical
+spin links a local rotation changes $N_\mu^{ab}$. Closed loops of $h$ are also
 invariant. We do not use them.
 
 \section{Simulations}
@@ -209,9 +214,10 @@ lattice sizes.
 For $L=8$ and $m=0.05$ we use runs of a rational hybrid Monte Carlo program at $g=3$, 4, 5, 6
 and 8, with 16 independent replicas and 400 measured trajectories each. By
 Eq.~\eqref{eq:binder} they are five nearby values of $m/\sqrt g$ between $0.018$ and $0.029$.
-The mean square of the field approaches its value in Eq.~\eqref{eq:hsq} from below, and we
-drop the first 200 trajectories. The slowest correlation times of $Q_\mu$ are about 70
-trajectories, so we take all errors from the spread of the replicas.
+After $100$ trajectories for thermalization the mean square of the field still approaches its
+value in Eq.~\eqref{eq:hsq} from below, and we drop the first 200 measured trajectories as well. The
+correlation times of $Q_\mu$ grow from about 30 trajectories at $g=3$ to about 90 at $g=8$, so we take
+all errors from the spread of the replicas.
 
 For $L=4$ and $m/\sqrt g=0.025$ we use a hybrid Monte Carlo program that evaluates the
 determinant in Eq.~\eqref{eq:weight} directly. It needs no rational approximation. There are eight independent chains. Four
@@ -233,19 +239,22 @@ the products on one link are taken from the final states of the replicas.}
 \end{table}
 
 Neither quantity shows order. At $L=4$ the diagonal part lies $7\%$ above the value for
-independent links, with an error of $1\%$, so tetrads on different links are weakly correlated.
+independent links, with an error of $1\%$, so the squares $\sum_a(h^a_{x\mu})^2$ at different sites are weakly correlated.
 If long-range order caused this excess, it would be 16 times larger at $L=8$, and the ratio
 would be about $2.2$. The mean over the five couplings is $1.02\pm0.05$. The product on one link agrees with the
 value for independent links at $L=8$ and is half a percent below it at $L=4$.
 
 The exact statements hold in the same runs. The ratio $\vev{h^2}/2g$, which
 Eq.~\eqref{eq:hsq} fixes at $1.25$ for $m=0$, is $1.2498\pm0.0002$ at $L=4$ and between $1.247$ and
-$1.250$ at $L=8$. The two sides of Eq.~\eqref{eq:tetradsignal} have the ratio $1.00\pm0.02$ at
+$1.250$ at $L=8$, with an error of about $0.001$. The two sides of Eq.~\eqref{eq:tetradsignal} have the ratio $1.00\pm0.02$ at
 $L=8$. The mean of $e^{-\Delta H}$, where $\Delta H$ is the energy error of a trajectory, must be 1
-and is $0.995\pm0.007$ at $L=4$.
+and is $0.995\pm0.007$ at $L=4$. At $L=8$ only the mean of $\Delta H$ over the replicas was stored. Its
+mean and variance give estimates that fall from $0.99$ at $g=3$ to $0.92$ at $g=8$, with errors of
+$0.004$. These runs therefore have a systematic error. In $\vev{h^2}$ it is about $0.2\%$ or less, and
+the errors in Table~\ref{tab:sim} do not include it.
 
 The runs do not exclude a first-order transition that the program could not reach from a
-disordered start, order at larger $m/\sqrt g$, or order in closed loops of $h$.
+disordered start at $L=8$, order at larger $m/\sqrt g$, or order in closed loops of $h$.
 
 \section{Comparison with mean-field theory}
 \label{sec:mf}
@@ -290,7 +299,8 @@ attractive~\cite{Fernandes2019}. We do not have this calculation for either mode
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig1_effective_potential.png}
-\caption{Mean-field potential $\Veff(C)$ of the mass-gap model at three values of $G/\Gc$.
+\caption{Mean-field potential $\Veff(C)$ of the mass-gap model at three values of $G/\Gc$
+for $\Nf=4$ and $\Lambda=1$.
 Below $\Gc$ the only minimum is at $C=0$. At $G=2\Gc$ it is at
 $C\approx0.63\,\Lambda$.}
 \label{fig:veff}
@@ -303,8 +313,8 @@ The constraints come from the absence of any term besides the composite tetrad. 
 changes each avoid at least one of them. A hopping term without $h$ removes both the sign symmetry of
 Eq.~\eqref{eq:signs} and the rescaling. An action with several couplings has ratios of
 couplings that no rescaling removes. The lattice theory of Vladimirov and
-Diakonov~\cite{VladimirovDiakonov2012} is of this kind, and its mean-field phases are
-separated by surfaces in the space of couplings. A field that belongs to a site and couples
+Diakonov~\cite{VladimirovDiakonov2012} is of this kind. In two dimensions its mean-field theory has a
+phase with broken chiral symmetry, bounded by a surface in the space of couplings. A field that belongs to a site and couples
 to several links does not have the sign symmetry in the form used here, but this has to be
 checked for each action. With dynamical spin links, local rotations still make its mean zero.
 
@@ -321,17 +331,17 @@ depend on the lattice results here.
 \label{sec:conclusions}
 
 In a lattice model whose only term is the composite tetrad, the mean tetrad is zero by a
-local symmetry, and the coupling can be removed by a change of scale. Neither the averaged
+local symmetry, and the coupling can be removed by a change of scale. Neither the mean square of the averaged
 tetrad nor a scan in the coupling at $m=0$ can reveal a transition, and a nonzero mean
 metric is present in every even state. The two invariant quantities that we measured show no
 order at small $m/\sqrt g$.
 A scan for a transition needs a model with a second scale and an order
-parameter that vanishes in the symmetric state. The traceless metric is one, and the
+parameter that vanishes in the symmetric state. The traceless metric is one, and for fixed links the
 traceless product on one link is another.
 
 Statements marked with a theorem name are proved in
-\texttt{VestigialLatticeWeight.lean} and \texttt{VestigialOrderParameter.lean}, for finite
-lattices. The others are derived by hand or cited.
+\texttt{VestigialLatticeWeight.lean}, \texttt{VestigialOrderParameter.lean} and
+\texttt{LatticeWeightSign.lean}, for finite lattices. The others are derived by hand or cited.
 
 \begin{acknowledgments}
 Structural results formalized in Lean~4 (v\leantoolchain) with Mathlib.

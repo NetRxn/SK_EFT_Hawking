@@ -71,7 +71,7 @@ physical global anomaly of the Weyl doublet remain separate obligations.
 
 A master synthesis theorem assembles all three pillars with explicit bridge
 connections, providing a complete machine-checked map of what is proved,
-what is axiomatized, and what remains open in the chirality wall problem.
+what is assumed, and what remains open in the chirality wall problem.
 \end{abstract}
 
 \maketitle
@@ -109,8 +109,8 @@ across $\leanmodules{}$~Lean modules, of which $\aristotleproved{}$ are proved b
 automated theorem prover~\cite{Aristotle2025}. Phase~2 (3+1D extension) adds
 \texttt{GaugingStep.lean} (14~theorems: gauging obstruction, SMG phases,
 not-on-site symmetry formalization) and \texttt{GappedInterfaceStatement.lean},
-which states the gapped-interface conjecture for lattice Hamiltonians and
-does not prove it. The work is organized
+which states, for lattice Hamiltonians, the general principle behind the gapped-interface
+conjecture and does not prove it. The work is organized
 around three pillars: the no-go (Sec.~\ref{sec:pillar1}), the positive
 construction (Sec.~\ref{sec:pillar2}), and the algebraic framework
 (Sec.~\ref{sec:pillar3}). Bridge theorems connecting the pillars are
@@ -440,23 +440,26 @@ and gauge erasure universality are proved as theorems. The $\mathbb{Z}_{16}$
 cobordism algebraic core is machine-checked (Ext computation). The project
 declares $\axiomcount{}$~axioms of its own.
 
-\noindent\textbf{What is stated and not proved:} The gapped-interface
-conjecture is the proposition \texttt{FreeCommutingInterface}. A
+\noindent\textbf{What is stated and not proved:} The general principle
+behind the gapped-interface conjecture is the proposition \texttt{FreeCommutingInterface}. A
 free-fermion model and a commuting-projector model in the same phase, both
 with a unique gapped ground state, have an interface with a unique gapped
-ground state. The library neither proves nor refutes it. No theorem about
-chiral gauge theories in this paper rests on it. The older proposition
-\texttt{TPFConjecture} leaves locality, symmetry and the ground state as free
+ground state. The library neither proves nor refutes it. It also does not show
+that the two models of the source satisfy its hypotheses. No theorem about
+chiral gauge theories in this paper rests on it. A separate proposition,
+\texttt{TPFConjecture}, leaves locality, symmetry and the ground state as free
 propositions and is provable without a construction
 (\texttt{tpfConjecture\_holds}), so theorems that assume it have no physical
 content.
 
 \noindent\textbf{Results in lower dimensions:}
 Two related computations are machine-checked. They do not prove the
-conjecture in any dimension:
-(i) the $K$-matrix of the 3450 model has two independent, mutually local null
-vectors, which is the algebraic condition for gapping its edge
-(\texttt{k3450\_gappable} in \texttt{VillainHamiltonian.lean}), and (ii) the
+conjecture in any dimension.
+(i) The $K$-matrix of the 3450 model has two mutually local null
+vectors, which is the null-vector condition for a gapped edge
+(\texttt{k3450\_gappable} in \texttt{VillainHamiltonian.lean}). These vectors are not
+primitive, so a unique ground state does not follow from them.
+(ii) The
 Fidkowski-Kitaev quartic interaction of 8~Majorana modes at one site is a
 $16\times16$ matrix with a single lowest eigenvalue $-14$ and all others at
 $0$ or $2$, in units of the coupling (\texttt{FKGappedInterface.lean}). The
@@ -482,7 +485,7 @@ This work establishes several firsts:
 \item First machine-checked analysis of the GS-TPF compatibility question
 \item First three-pillar synthesis connecting no-go, positive construction,
       and anomaly classification in a unified formal framework
-\item First machine-checked spectrum of the Fidkowski-Kitaev interaction of
+\item Machine-checked spectrum of the Fidkowski-Kitaev interaction of
       eight Majorana modes at one site, with a gap of 14 in units of the
       coupling~\cite{FK2010,FK2011}
 \item First machine-checked Ext computation over any Steenrod subalgebra

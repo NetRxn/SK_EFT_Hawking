@@ -46,7 +46,7 @@ invariance via Brillouin zone compactness, fermion-only fields via
 proved by the Aristotle automated theorem prover via graded decomposition),
 relativistic spectrum via spectral gap, and Hamiltonian evolution via
 matrix exponential. The remaining two encode physics conjectures as
-well-typed axioms. The Thorngren-Preskill-Fidkowski (TPF) construction is
+propositions that are assumed where they are used. The Thorngren-Preskill-Fidkowski (TPF) construction is
 shown to violate five of the nine conditions: smoothness (round function
 discontinuous at $1/2$), fermion-only (bosonic rotor ancillas), finite
 local dimension ($\ell^2(\mathbb{Z})$ proved infinite-dimensional),
@@ -272,8 +272,8 @@ automated theorem prover.}
 \includegraphics[width=\columnwidth]{figures/fig54_lean_theorem_summary.png}
 \caption{Theorem counts per Phase~5 Lean module. Blue: manual proofs.
   Amber: proofs filled by the Aristotle automated theorem prover.
-  The chirality modules (\texttt{LatticeHamiltonian},
-  \texttt{GoltermanShamir}, \texttt{TPFEvasion}) contribute 54 theorems.}
+  The chirality modules are \texttt{LatticeHamiltonian},
+  \texttt{GoltermanShamir} and \texttt{TPFEvasion}.}
 \label{fig:theorem_summary}
 \end{figure}
 
@@ -314,7 +314,7 @@ object/fusion/braiding correspondence) and is matched at the level of the
 anyon count for $G = S_3$ ($|Z(\mathrm{Vec}_{S_3})| = 8 = |\mathrm{Irr}(D(S_3))|$);
 the general-$G$ statement is formalized at the statement level, with the
 abstract braided-monoidal functor deferred to future work. The broader
-project comprises 4049 theorems across 170 modules spanning categorical
+project comprises \totaltheorems{} theorems across \leanmodules{} modules spanning categorical
 Layer~1 through gauge Layer~2 to hydrodynamic Layer~3.
 
 %═══════════════════════════════════════════════════════════════════

@@ -3,6 +3,7 @@
 \usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{braket}
+\input{../../docs/counts.tex}
 
 \newcommand{\lean}[1]{\texttt{#1}}
 
@@ -45,7 +46,8 @@ generation~\cite{GrossJackiw1972}. Less appreciated is the \emph{global}
 (non-perturbative) anomaly classified by the bordism group
 $\Omega_5^{\mathrm{Spin}^{\mathbb{Z}_4}} \cong \mathbb{Z}_{16}$~\cite{GarciaEtxebarria2019}.
 This anomaly connects to the chirality wall in condensed matter~\cite{GioiaThorngrenPRL2026}
-and constrains the SM's generation count~\cite{Wang2024}.
+and constrains the fermion content. A separate argument from modular invariance
+constrains the number of generations under further hypotheses~\cite{Wang2024}.
 
 In this Letter, we present three results:
 
@@ -60,9 +62,8 @@ $Z(\mathrm{Vec}_{\mathbb{Z}/2})$ (toric code) and $Z(\mathrm{Vec}_{S_3})$
 category (Sec.~\ref{sec:drinfeld}).
 \end{enumerate}
 
-The same $\mathbb{Z}_{16}$ that classifies the chirality wall also constrains
-the SM's generation count and requires either right-handed neutrinos or
-additional beyond-SM content to cancel the anomaly, all formally verified.
+If the $\mathbb{Z}_4$ symmetry is gauged, the $\mathbb{Z}_{16}$ anomaly requires either right-handed
+neutrinos or another sector to cancel it. It does not fix the number of generations.
 
 %% ══════════════════════════════════════════════════════════════════
 \section{SM Fermion Data and $\mathbb{Z}_4$ Charges}
@@ -278,12 +279,10 @@ the generator gives the identity). 8 copies \emph{cannot} be gapped
 (proved: $8 \neq 0$ in $\mathbb{Z}_{16}$). This is the
 Fidkowski-Kitaev result~\cite{fidkowski2010} elevated to 3+1D.
 
-\textbf{Anomaly matching and interfaces.} Two SPT phases can be
-connected by a gapped interface if and only if their anomaly indices
-match: $\nu(P_1) = \nu(P_2)$ iff $P_1 + (-P_2) = 0$ in
-$\mathbb{Z}_{16}$ (proved). This is the mathematical content of the
-TPF conjecture~\cite{tpf2026}: when anomalies match, the stacked
-system is trivial, so a gapped boundary exists.
+\textbf{Anomaly matching and interfaces.} The library proves that
+$\nu(P_1) = \nu(P_2)$ exactly when $P_1 + (-P_2) = 0$ in
+$\mathbb{Z}_{16}$. That a gapped interface then exists is a conjecture~\cite{tpf2026} and is
+not proved.
 
 The module also formalizes the 1+1D analog ($\mathbb{Z}_8$
 classification) and verifies anomaly matching for the 3450 model
@@ -306,8 +305,8 @@ concrete gauge emergence.
 \item $D(G)$ as a Mathlib \texttt{Ring} and $k$-\texttt{Algebra}, with Hopf
 algebra structure (coproduct, counit, involutive antipode), establishing the
 algebraic foundation for $Z(\mathrm{Vec}_G) \cong \mathrm{Rep}(D(G))$. This
-equivalence is not yet proven here for a general group $G$. For $\mathbb{Z}/2$ and
-$S_3$ the numbers of anyons on the two sides are computed.
+equivalence is not proved here. For $\mathbb{Z}/2$ the anyons are matched with their fusion and
+braiding data. For $S_3$ the eight anyons are entered as a table and their number is compared.
 \end{enumerate}
 
 All modules referenced
@@ -316,16 +315,15 @@ its own.
 The broader project includes Hopf algebra, quantum group fusion rule,
 and modular tensor category definitions in Lean~4 with Mathlib.
 
-The same $\mathbb{Z}_{16}$ that classifies the chirality wall~\cite{GioiaThorngrenPRL2026}
-also constrains the SM's generation count, requiring either right-handed
-neutrinos or additional beyond-SM content to cancel the anomaly, consistent
+If the $\mathbb{Z}_4$ symmetry is gauged, the $\mathbb{Z}_{16}$ anomaly requires either
+right-handed neutrinos or another sector to cancel it, consistent
 with Garcia-Etxebarria and Montero~\cite{GarciaEtxebarria2019}.
 The Drinfeld center bridge connects microscopic categorical data to macroscopic
 gauge emergence through Mathlib's verified infrastructure, establishing a
 formally verified path from topological order to gauge theory.
 
 \begin{acknowledgments}
-Lean~4 proofs verified by \texttt{lake build} (v4.29.0, Mathlib \texttt{8850ed93}).
+Lean~4 proofs verified by \texttt{lake build} (v\leantoolchain).
 Automated proofs by the Aristotle theorem prover (Harmonic).
 \end{acknowledgments}
 

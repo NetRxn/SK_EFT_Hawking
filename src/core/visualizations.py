@@ -3435,11 +3435,9 @@ def fig_he3_comparison_table():
 # ════════════════════════════════════════════════════════════════
 
 def fig_vestigial_effective_potential():
-    """Paper 6 native V_eff figure: effective potential at three coupling ratios
-    showing the transition from pre-geometric (stable origin) through vestigial
-    (small curvature) to full tetrad (Mexican hat).
+    """Mean-field potential of the mass-gap model at G/G_c = 0.5, 0.9 and 2.0.
 
-    Uses G/G_c = 0.5 (pre-geometric), 0.9 (vestigial), 1.5 (full tetrad).
+    Below G_c the only minimum is at C = 0.
     """
     from src.adw.gap_equation import effective_potential
     from src.core.formulas import adw_critical_coupling, adw_curvature_at_origin
@@ -3452,9 +3450,9 @@ def fig_vestigial_effective_potential():
 
     ratios = [0.5, 0.9, 2.0]
     labels = [
-        f"G/G<sub>c</sub> = 0.5 (pre-geometric)",
-        f"G/G<sub>c</sub> = 0.9 (vestigial)",
-        f"G/G<sub>c</sub> = 2.0 (full tetrad)",
+        "G/G<sub>c</sub> = 0.5",
+        "G/G<sub>c</sub> = 0.9",
+        "G/G<sub>c</sub> = 2.0",
     ]
     colors_list = [COLORS['dispersive'], COLORS['Trento'], COLORS['Steinhauer']]
 

@@ -20,9 +20,9 @@ A fermion bootstrap test at Level~2}
 \begin{abstract}
 We investigate whether the Akama-Diakonov-Wetterich (ADW) mechanism for
 emergent gravity can operate with emergent Dirac fermions from Wen's
-string-net condensation. Starting from the ADW 8-fermion cosmological
-term, we perform a Hubbard-Stratonovich decomposition with the tetrad
-$e^a_\mu$ as auxiliary field. We then model the fermion loop by treating the
+string-net condensation. Motivated by the ADW 8-fermion cosmological
+term, we take a model with the tetrad $e^a_\mu$ as auxiliary field and a quadratic
+potential. We then model the fermion loop by treating the
 tetrad magnitude $C$ as a mass gap, which gives an effective potential
 $V_{\rm eff}(C)$ and a gap equation. This mass-gap model is not derived from the
 kinetic coupling of the tetrad. It has a second-order phase transition
@@ -78,17 +78,18 @@ H = U \sum_{\rm links} \hat{n}_{ij}^2
     - t \sum_\square \cos(\Delta \hat{\theta}_\square)
     + g \sum_{\rm vertices} ({\rm div}\, \hat{n})^2.
 \end{equation}
-In the Coulomb (deconfined) phase ($t > U$), string-net condensation
-produces an emergent U(1) gauge field. With a further hopping term that has
-$\pi$ flux through each plaquette, the low-energy theory is QED$_{3+1}$ with
-four massless four-component Dirac fermions~\cite{LevinWen2006}.
+Deep in the deconfined phase ($g \gg t \gg U$), string-net condensation
+produces an emergent U(1) gauge field. In a modified model, whose plaquette term carries a
+sign that makes the charges fermions and whose hopping term gives $\pi$ flux through each doubled
+plaquette, the low-energy theory is QED$_{3+1}$ with four massless four-component Dirac
+fermions~\cite{LevinWen2006}.
 
 Bare lattice anisotropy breaks Lorentz symmetry, but the Herbut velocity
 equalization mechanism~\cite{Roy2016} drives all velocities ($v_F$, $v_B$,
 $c$) toward a common terminal velocity under RG flow, restoring emergent
 Lorentz invariance in the deep IR.
 
-\section{ADW Interaction and Hubbard-Stratonovich Decomposition}
+\section{ADW Interaction and Auxiliary-Field Model}
 
 The ADW cosmological term is an 8-fermion interaction:
 \begin{equation}
@@ -280,8 +281,8 @@ DOF and 4 diffeomorphism gauge DOF, 6 physical modes remain:
 
 The 6 Nambu-Goldstone modes are absorbed by the spin connection (which
 becomes massive). The remaining Higgs sector contains 2 massless spin-2
-graviton polarizations and 4 massive modes. This confirms Vergeles's
-prediction~\cite{Vergeles2025} (Fig.~\ref{fig:modes}).
+graviton polarizations and 4 massive modes. This is the mode
+count of Vergeles~\cite{Vergeles2025}, which we take as an input (Fig.~\ref{fig:modes}).
 
 \textbf{Gravitons are Higgs bosons} of the tetrad order parameter. They
 are \emph{not} Nambu-Goldstone bosons.
@@ -425,7 +426,7 @@ emergent QED is about $1/3{,}100$ of the critical coupling, so perturbation theo
 does not reach condensation there. A model in which the tetrad multiplies the
 kinetic term has no such threshold at a fixed cutoff, so for it the other
 obstacles decide. The missing spin connection remains in both cases. Two
-non-perturbative routes to a stronger coupling remain open: (1)~Abelian instantons
+non-perturbative routes remain open: (1)~Abelian instantons
 in monopole backgrounds generating unsuppressed 8-fermion vertices~\cite{Csaki2024}, and (2)~the Volovik
 Fermi-point route where topology rather than coupling strength drives gauge
 emergence.
