@@ -474,8 +474,8 @@ a chosen D_max for an enhancement up to D_max/D
 At given transport coefficients the largest dissipative correction with D ≤ D_max does
 not depend on the speed of sound (`KappaScaling.dissipative_le_of_adiabaticity_le`).
 The transport coefficients of the spin mode are not known to equal those of density
-sound. A damping rate ∝ k^p is enhanced by (c_density/c_spin)^p
-(`KappaScaling.powerLaw_enhancement`).
+sound. At equal κ and equal amplitude a damping rate ∝ k^p is enhanced by
+(c_density/c_spin)^p (`KappaScaling.powerLaw_enhancement`).
 -/
 
 /-- The square of the ratio of the two speeds of sound: the factor between the

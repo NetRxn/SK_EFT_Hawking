@@ -531,7 +531,8 @@ theorem bogoliubov_correction_bounded
 /-- The dissipative correction is bounded by Γ_H/κ, establishing that
     the modification to the Hawking spectrum is perturbatively controlled
     when Γ_H ≪ κ. `KappaScaling.beliaev_ratio_eq` and `KappaScaling.landau_ratio_eq`
-    give Γ_H/κ for the two known damping mechanisms of a uniform dilute gas.
+    give half of Γ_H/κ for Beliaev damping at T = 0 and for Landau damping at k_BT ≫ mc²
+    in a uniform dilute one-component gas.
 
     **Audit note:** `h21` and `h22` were removed — `firstOrderCorrection = dampingRate / kappa`
     depends only on the total damping rate bound, not the individual coefficients. -/

@@ -595,14 +595,18 @@ theorem dispersive_eq_adiabaticity_mul_dissipative (mat : MaterialParams)
 
 A damping rate `Γ = A·k^p` gives `Γ/κ` at the wave number `k = κ/c` of the Hawking
 phonon. The exponent decides what slower sound does. The transport terms of the
-first-order action have `p = 2`. In a uniform dilute gas in three dimensions the decay
-of one phonon into two at zero temperature (Beliaev) has `p = 5`, and Landau damping by
-the thermal excitations at `k_B T ≫ m c²` has `p = 1`
+first-order action have `p = 2`. In a uniform dilute one-component gas in three
+dimensions the decay of one phonon into two at zero temperature (Beliaev) has `p = 5`,
+and Landau damping by the thermal excitations at `k_B T ≫ m c²` has `p = 1`
 (Giorgini, PRA 57, 2949 (1998), Eqs. (57) and (51)). A collisional gas has `p = 2`.
 
+`beliaevRate` and `landauRate` are damping rates of the amplitude, `ω = ω₀ - iΓ`
+(Giorgini, Eq. (37)). The rate in `WKBAnalysis`, defined by `ω² = c²k² + iΓω`, is twice
+this. They are not rates for the spin mode of a two-component gas.
+
 In a trap so narrow that the motion is one-dimensional the decay of one phonon into two
-is forbidden, and the zero-temperature rate goes with `k⁷`
-(Ristivojevic and Matveev, PRB 89, 180507 (2014)). The definitions below are for the
+is forbidden. The zero-temperature rate then goes with `k⁷`, and it vanishes for a pure
+contact interaction (Ristivojevic and Matveev, PRB 89, 180507 (2014)). The definitions below are for the
 uniform gas.
 -/
 
@@ -629,8 +633,9 @@ theorem powerLaw_enhancement (A kappa cs cs' : ℝ) (p : ℕ) (hcs : cs ≠ 0) :
   rw [h, mul_pow]
   ring
 
-/-- Beliaev damping rate at zero temperature, `Γ = 3ℏk⁵/(640π m n)`, written with
-    `ν = ℏ/m` and the density `n` of the gas in three dimensions. -/
+/-- Beliaev damping rate of the amplitude at zero temperature, `Γ = 3ℏk⁵/(640π m n)`,
+    written with `ν = ℏ/m` and the density `n` of the gas in three dimensions. The law
+    holds for `kξ ≪ 1`. -/
 noncomputable def beliaevRate (nu n k : ℝ) : ℝ := 3 * nu * k ^ 5 / (640 * π * n)
 
 /-- **Beliaev damping in terms of the adiabaticity.** With `ξ·c = ν`,
@@ -650,7 +655,8 @@ theorem beliaev_ratio_eq (mat : MaterialParams) (kappa nu n : ℝ) (hkappa : kap
   · field_simp
 
 /-- **Bound on zero-temperature damping.** For `D ≤ 1`
-    and a gas with `n ξ³ ≥ 1`, `Γ/κ ≤ 3/(640π) ≈ 0.0015`, for every speed of sound. -/
+    and a gas with `n ξ³ ≥ 1`, `Γ/κ ≤ 3/(640π) ≈ 0.0015`, whatever the speed of sound of
+    that gas. The `k⁵` law holds for `D ≪ 1`, so the bound extrapolates it near `D = 1`. -/
 theorem beliaev_ratio_le (mat : MaterialParams) (kappa nu n : ℝ) (hkappa : 0 < kappa)
     (hnu : mat.xi * mat.cs = nu)
     (hD : HawkingUniversality.adiabaticityParam kappa mat.cs (1 / mat.xi) ≤ 1)
@@ -663,13 +669,14 @@ theorem beliaev_ratio_le (mat : MaterialParams) (kappa nu n : ℝ) (hkappa : 0 <
   rw [beliaev_ratio_eq mat kappa nu n hkappa.ne' hnu, div_le_iff₀ (by linarith)]
   exact mul_le_mul_of_nonneg_left ((pow_le_one₀ hD0 hD).trans hdilute) hc
 
-/-- Landau damping rate at `k_B T ≫ m c²`, `Γ = (3π/8)(θ a/(ℏc))·c k`, with the
+/-- Landau damping rate of the amplitude at `k_B T ≫ m c²`, `Γ = (3π/8)(θ a/(ℏc))·c k`, with the
     temperature `θ = k_B T` and the scattering length `a`. -/
 noncomputable def landauRate (theta a hbar cs k : ℝ) : ℝ :=
   3 * π / 8 * (theta * a / (hbar * cs)) * (cs * k)
 
 /-- **Landau damping at the horizon.** `Γ/κ = (3π/8)·θa/(ℏc)`. It does not depend
-    on κ, and it is larger for slower sound by `c/c'`. -/
+    on κ. At equal temperature and scattering length it is larger for slower sound by
+    `c/c'`. -/
 theorem landau_ratio_eq (theta a hbar cs kappa : ℝ) (hcs : cs ≠ 0) (hkappa : kappa ≠ 0) :
     landauRate theta a hbar cs (kappa / cs) / kappa
       = 3 * π / 8 * (theta * a / (hbar * cs)) := by
