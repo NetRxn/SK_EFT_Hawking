@@ -1,4 +1,6 @@
-import SKEFTHawking.MagnetizedTorus.MaxwellExterior
+module
+
+public import SKEFTHawking.MagnetizedTorus.MaxwellExterior
 
 /-!
 # Weighted amplitude recovery and the physical azimuthal load
@@ -10,7 +12,7 @@ solution. In static orthonormal variables the density per unit azimuth is 4π N 
 where m is the meridional conformal exponent and jφ includes the particle charges.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open MeasureTheory Set InnerProductSpace
 open scoped RealInnerProductSpace ENNReal
@@ -123,7 +125,7 @@ private theorem hardy_one (a : tests) : ‖ampMap a‖ ≤ 1 * ‖embedding a‖
   simpa only [one_mul] using hardy a
 
 /-- Recovery of √r a in L² for every completed energy vector. -/
-def recover : energySpace →L[ℝ] Lp ℝ 2 μ := ampMap.extendOfNorm embedding
+@[no_expose] def recover : energySpace →L[ℝ] Lp ℝ 2 μ := ampMap.extendOfNorm embedding
 
 theorem recover_bound (u : energySpace) : ‖recover u‖ ≤ ‖u‖ := by
   simpa only [recover, one_mul] using (LinearMap.norm_extendOfNorm_apply_le (f := ampMap)

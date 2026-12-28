@@ -1,4 +1,6 @@
-import SKEFTHawking.MagnetizedTorus.MaxwellAxis
+module
+
+public import SKEFTHawking.MagnetizedTorus.MaxwellAxis
 
 /-!
 # Conditional inverse for the static azimuthal Maxwell form
@@ -9,7 +11,7 @@ reference magnetic energy norm. Lax–Milgram then supplies a solution for every
 load. This result does not construct the completion or the extension.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open MeasureTheory InnerProductSpace
 open scoped RealInnerProductSpace

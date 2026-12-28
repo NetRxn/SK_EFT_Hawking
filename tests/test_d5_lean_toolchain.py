@@ -39,6 +39,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 SK_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(SK_ROOT / "scripts"))
 sys.path.insert(0, str(SK_ROOT))
@@ -695,6 +697,14 @@ class TestLeanModulesInBuildGraph:
         """`B` reached only via `A` is reachable — the closure, not the direct list."""
         src = self._tree(tmp_path, monkeypatch, ["A", "B"], ["A"])
         (src / "A.lean").write_text("import SKEFTHawking.B\n")
+        monkeypatch.setattr(lt, "UNREACHABLE_MODULE_EXCEPTIONS", {})
+        assert lt.check_lean_modules_in_build_graph().passed is True
+
+    @pytest.mark.parametrize("form", [
+        "public import", "meta import", "public meta import", "import all"])
+    def test_module_system_imports_count_as_reachable(self, tmp_path, monkeypatch, form):
+        src = self._tree(tmp_path, monkeypatch, ["A", "B"], ["A"])
+        (src / "A.lean").write_text(f"module\n\n{form} SKEFTHawking.B\n")
         monkeypatch.setattr(lt, "UNREACHABLE_MODULE_EXCEPTIONS", {})
         assert lt.check_lean_modules_in_build_graph().passed is True
 

@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-28T10:53:15.413359",
+  "generated": "2026-12-28T11:31:48.436536",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59687,
+    "total_declarations": 59689,
     "theorems_total": 33469,
     "theorems_substantive": 33443,
     "theorems_placeholder": 26,
@@ -2653,7 +2653,7 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17771,
+    "definitions": 17773,
     "structures": 606,
     "instances": 1104,
     "inductives": 144,
@@ -2668,7 +2668,7 @@
   "python": {
     "python_modules": 143,
     "test_files": 240,
-    "pytest_cases": 8674,
+    "pytest_cases": 8679,
     "notebooks": 91,
     "papers": 42,
     "figures": 169

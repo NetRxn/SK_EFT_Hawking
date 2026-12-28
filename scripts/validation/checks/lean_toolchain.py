@@ -920,7 +920,9 @@ def check_lean_docstring_refs_resolve() -> CheckResult:
 # cases then in evidence; a derived allowlist cannot go stale when a root is added.
 # ═══════════════════════════════════════════════════════════════════════
 
-_LEAN_IMPORT_RE = re.compile(r"^import\s+(SKEFTHawking[\w.]*)", re.M)
+#: Matches plain imports and the module-system forms (`public import`, `meta import`, `import all`).
+_LEAN_IMPORT_RE = re.compile(
+    r"^(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?(SKEFTHawking[\w.]*)", re.M)
 
 #: Modules deliberately outside the library, each with a stated reason. This is a
 #: RATCHET: it may only shrink. Adding a name here needs the reason in the same commit.
