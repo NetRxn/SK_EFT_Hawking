@@ -206,12 +206,6 @@ theorem vacuumStable_self (p : EWPhaseTransition.EWFiniteTParams) :
 theorem not_vergelesPositivity : ¬ LinearizedEFE.H_VergelesPositivity fun _ => 0 :=
   fun h => lt_irrefl _ (h 2 (by norm_num))
 
-/-- The pointlike limit is satisfiable. -/
-theorem exists_bilocalPointlikeLimit : ∃ b, BHLGaugeEmbedding.H_BilocalPointlikeLimit b :=
-  ⟨⟨1, 1, one_pos, one_pos⟩, by
-    unfold BHLGaugeEmbedding.H_BilocalPointlikeLimit BHLGaugeEmbedding.bilocalDilution
-    norm_num⟩
-
 /-- The dimension-six bound can fail, whenever an energy of 80 GeV is in the decoupling regime. -/
 theorem not_decouplingBoundDim6 (s : MajoranaRungDecoupling.SubstrateData)
     (h : MajoranaRungDecoupling.DecouplingRegime 80 s.Λ_ADW) :

@@ -153,7 +153,7 @@ noncomputable def toricCodeMTC : HorizonMTCBC where
   d_max_attained := ⟨⟨0, by decide⟩, rfl⟩
   d_max_upper := fun _ => le_refl _
   dominant_obj := ⟨0, by decide⟩
-  γ_immirzi := 0.27392803876474
+  γ_immirzi := 0.27406685823283
   γ_pos := by norm_num
 
 /-- Toric-code total quantum dimension squared `D²(toric) = 4`. -/
@@ -206,7 +206,7 @@ noncomputable def isingMTC_horizonBC : HorizonMTCBC where
     · simp [h]
     · simp [h]
   dominant_obj := ⟨1, by decide⟩
-  γ_immirzi := 0.27392803876474
+  γ_immirzi := 0.27406685823283
   γ_pos := by norm_num
 
 /-- Ising total quantum dimension squared `D²(Ising) = 4`. -/
