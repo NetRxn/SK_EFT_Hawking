@@ -7734,269 +7734,120 @@ def fig_ewbg_allowed_region():
 # Phase 5z Wave 2: Majorana-rung seesaw figures
 # ============================================================
 
+def _neutrino_axes(xtitle, ytitle, xaxis, yaxis):
+    """Layout for a column-width neutrino figure: 24 pt axes, white ground, axis lines."""
+    font = dict(family=FONT["family"], size=24, color="black")
+    axis = dict(type="log", showgrid=False, zeroline=False, showline=True, linecolor="black",
+                linewidth=2, mirror=True, ticks="inside", ticklen=8, tickwidth=2, tickfont=font)
+    return dict(xaxis=dict(axis, title=dict(text=xtitle, font=dict(font, size=28)), **xaxis),
+                yaxis=dict(axis, title=dict(text=ytitle, font=dict(font, size=28)), **yaxis),
+                plot_bgcolor="white", showlegend=False, height=600, width=800,
+                margin=dict(l=115, r=25, t=25, b=95))
+
+
 def fig_seesaw_y_m_r_band():
-    """Phase 5z Wave 2: Type-I seesaw (y, M_R) plane with NuFit-6.0 m_ν band.
+    """Heavy Majorana mass against the Yukawa coupling for two light-neutrino masses.
 
-    Each diagonal line in log-log (y, M_R) corresponds to a fixed light-neutrino
-    mass m_ν via m_ν = y² v² / M_R. Three contours mark:
-      - m_ν = m₃ ≈ 0.0501 eV (NuFit-6.0 atmospheric anchor, NO)
-      - m_ν = m₂ ≈ 8.61 meV (NuFit-6.0 solar anchor)
-      - m_ν = 0.1 eV upper-cosmology bound (illustrative)
+    The lines are M_R = y² v²/m_ν with v = V_EW/√2 = 174.1 GeV, for
+    m_ν = √Δm²₃₁ = 0.050 eV and m_ν = √Δm²₂₁ = 0.0087 eV (NuFit-6.0). The dotted line marks the
+    top-quark Yukawa coupling √2 m_t/V_EW in the same convention.
 
-    Vertical dashed line at y = y_top ≈ 0.99 marks the natural Yukawa anchor;
-    horizontal dashed line at M_R = Λ_GUT ≈ 1e16 GeV. The intersection
-    (y_top, Λ_GUT) sits NEAR the m_ν = 0.05 eV contour — the canonical
-    seesaw region under Embedding III with Λ_ADW ~ Λ_GUT.
-
-    viz-ref: Phase5z Paper 21 §seesaw-y-m-r-plane
+    Lean: MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R
+    Source: NuFit-6.0, arXiv:2410.05380, Table 1
+    viz-ref: paper 21, section on the seesaw relation
     """
     import plotly.graph_objects as go
     from src.core.constants import EW_PARAMS, MAJORANA_PARAMS
     from src.core.formulas import seesaw_m_r_from_observed
 
-    v_ew = EW_PARAMS["V_EW_GEV"]
-    y_grid = np.logspace(-6, 0.5, 200)         # y ∈ [1e-6, ~3]
-
-    # m_ν contours (eV → GeV)
-    m_nu_targets = {
-        "m₃ ≈ √|Δm²_31| (NO)": MAJORANA_PARAMS["M_NU_HEAVIEST_EV"] * 1e-9,
-        "m₂ ≈ √Δm²_21": MAJORANA_PARAMS["M_NU_NEXT_EV"] * 1e-9,
-        "m_ν = 0.1 eV (cosmology cap)": 0.1 * 1e-9,
-    }
-    contour_colors = {
-        "m₃ ≈ √|Δm²_31| (NO)": COLORS["amber"],
-        "m₂ ≈ √Δm²_21": COLORS["steel_blue"],
-        "m_ν = 0.1 eV (cosmology cap)": COLORS["cross"],
-    }
-
+    v = EW_PARAMS["V_EW_GEV"] / np.sqrt(2)
+    y_grid = np.logspace(-6, 0.5, 100)
+    curves = [
+        ("m<sub>ν</sub> = 0.0087 eV", MAJORANA_PARAMS["DELTA_M_SQ_21_EV2"], COLORS["amber"], "dash",
+         -3.3, "right", 0.5),
+        ("m<sub>ν</sub> = 0.050 eV", MAJORANA_PARAMS["DELTA_M_SQ_31_EV2"], COLORS["steel_blue"],
+         "solid", -2.7, "left", -0.5),
+    ]
     fig = go.Figure()
-
-    # Light-shaded "natural seesaw band" between m₃ and 0.1 eV
-    m_r_top = np.array([
-        seesaw_m_r_from_observed(y, v_ew, 0.1 * 1e-9) for y in y_grid
-    ])
-    m_r_bot = np.array([
-        seesaw_m_r_from_observed(y, v_ew, MAJORANA_PARAMS["M_NU_HEAVIEST_EV"] * 1e-9)
-        for y in y_grid
-    ])
-    fig.add_trace(go.Scatter(
-        x=np.concatenate([y_grid, y_grid[::-1]]),
-        y=np.concatenate([m_r_bot, m_r_top[::-1]]),
-        fill="toself",
-        fillcolor="rgba(241, 143, 1, 0.10)",
-        line=dict(color="rgba(0,0,0,0)"),
-        name="Natural seesaw band",
-        hoverinfo="skip",
-        showlegend=True,
-    ))
-
-    # m_ν contours
-    for label, m_nu in m_nu_targets.items():
-        m_r_curve = np.array([seesaw_m_r_from_observed(y, v_ew, m_nu) for y in y_grid])
+    for label, splitting, color, dash, lx, anchor, shift in curves:
+        m_nu = np.sqrt(splitting) * 1e-9
         fig.add_trace(go.Scatter(
-            x=y_grid,
-            y=m_r_curve,
-            mode="lines",
-            line=dict(color=contour_colors[label], width=2.5),
-            name=label,
-        ))
-
-    # Reference markers: (y_top, Λ_GUT) and Λ_ADW fiducial
+            x=y_grid, y=[seesaw_m_r_from_observed(y, v, m_nu) for y in y_grid], mode="lines",
+            name=label, line=dict(color=color, width=4, dash=dash, simplify=False)))
+        fig.add_annotation(x=lx, y=np.log10(seesaw_m_r_from_observed(10 ** lx, v, m_nu)) + shift,
+                           text=label, showarrow=False, xanchor=anchor,
+                           font=dict(size=26, color="black"))
     y_top = EW_PARAMS["Y_TOP"]
-    fig.add_trace(go.Scatter(
-        x=[y_top], y=[1e16],
-        mode="markers+text",
-        marker=dict(symbol="star", size=18, color=COLORS["amber"],
-                    line=dict(color="black", width=1.5)),
-        text=["(y_top, Λ_GUT)"],
-        textposition="top center",
-        textfont=dict(size=11),
-        name="Top-Yukawa @ GUT scale",
-    ))
-    fig.add_trace(go.Scatter(
-        x=[1e-3], y=[MAJORANA_PARAMS["M_R_LOWER_BOUND_GEV"]],
-        mode="markers+text",
-        marker=dict(symbol="diamond", size=14, color=COLORS["steel_blue"],
-                    line=dict(color="black", width=1.0)),
-        text=["Y_NU_LOWER × M_R_LOWER"],
-        textposition="bottom right",
-        textfont=dict(size=10),
-        name="Wave-2 lower scan anchor",
-    ))
-
-    apply_layout(
-        fig,
-        xaxis=dict(
-            title="Dirac neutrino Yukawa y",
-            type="log",
-            tickmode="array",
-            tickvals=[1e-6, 1e-4, 1e-2, 1.0],
-            ticktext=["10⁻⁶", "10⁻⁴", "10⁻²", "1"],
-        ),
-        yaxis=dict(
-            title="Heavy Majorana mass M_R [GeV]",
-            type="log",
-            tickmode="array",
-            tickvals=[1e3, 1e6, 1e9, 1e12, 1e15, 1e18],
-            ticktext=["10³", "10⁶", "10⁹", "10¹²", "10¹⁵", "10¹⁸"],
-        ),
-        title=dict(
-            text=(
-                "Phase 5z Wave 2 — Type-I seesaw (y, M_R) plane<br>"
-                "<sub>Contours of m_ν via m_ν = y² v² / M_R; NuFit-6.0 anchors. "
-                "Lean: <i>MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=600,
-        width=850,
-    )
+    fig.add_shape(type="line", x0=y_top, x1=y_top, y0=0, y1=1, yref="paper",
+                  line=dict(color="#5B6470", width=2, dash="dot"))
+    fig.add_annotation(x=np.log10(y_top) - 0.08, y=4.0, text="top quark", showarrow=False,
+                       xanchor="right", font=dict(size=26, color="black"))
+    apply_layout(fig, **_neutrino_axes(
+        "Yukawa coupling y", "M<sub>R</sub> (GeV)",
+        dict(range=[-6, 0.5], tickvals=[1e-6, 1e-4, 1e-2, 1],
+             ticktext=["10<sup>−6</sup>", "10<sup>−4</sup>", "10<sup>−2</sup>", "1"]),
+        dict(range=[2.5, 17], tickvals=[1e3, 1e6, 1e9, 1e12, 1e15],
+             ticktext=["10<sup>3</sup>", "10<sup>6</sup>", "10<sup>9</sup>", "10<sup>12</sup>",
+                       "10<sup>15</sup>"])))
     return fig
 
 
 def fig_m_beta_beta_vs_m_lightest():
-    """Phase 5z Wave 2: m_ββ vs m_lightest with KamLAND-Zen + LEGEND-1000 bands.
+    """Range of m_ββ over all Majorana phases against the lightest neutrino mass.
 
-    The two-axis 0νββ "lobster plot": effective Majorana mass m_ββ as a
-    function of the lightest neutrino mass m_lightest, separately for normal
-    ordering (NO) and inverted ordering (IO). Both orderings are computed at
-    NuFit-6.0 best-fit angles; Majorana phases swept over the full unit
-    circle to produce the lobster envelopes.
+    One region for each mass ordering, at the best-fit angles and splittings of NuFit-6.0. The
+    grey bands are the spread of one experimental number over nuclear matrix elements: the
+    KamLAND-Zen upper limit (28 to 122 meV, 90% CL) and the LEGEND-1000 discovery sensitivity
+    (9 to 21 meV, 99.7% CL).
 
-    Two horizontal experimental bands:
-      - KamLAND-Zen 800 (current 90% CL): 28-122 meV (NME spread)
-      - LEGEND-1000 (projected 99.7% CL discovery): 9-21 meV
-
-    Wave 2 conclusion (deep research §4.2): IO is fully discoverable by
-    LEGEND-1000; NO is largely out of reach. Embedding-agnostic — same
-    bands apply to Embeddings I/II/III.
-
-    viz-ref: Phase5z Paper 21 §0nubb-money-plot
+    Not formalized: see `formulas.m_beta_beta_range`.
+    Source: arXiv:2410.05380, Table 1; arXiv:2406.11438, Eq. (2); arXiv:2107.11462
+    viz-ref: paper 21, section on neutrinoless double beta decay
     """
     import plotly.graph_objects as go
-    from src.core.constants import MAJORANA_PARAMS
-    from src.core.formulas import pmns_unitary_matrix
+    from src.core.constants import MAJORANA_PARAMS as P
+    from src.core.formulas import m_beta_beta_range
 
-    # NuFit-6.0 best fit angles in radians
-    t12 = np.deg2rad(MAJORANA_PARAMS["THETA_12_DEG"])
-    t13 = np.deg2rad(MAJORANA_PARAMS["THETA_13_DEG"])
-    t23 = np.deg2rad(MAJORANA_PARAMS["THETA_23_DEG"])
-    dcp = np.deg2rad(MAJORANA_PARAMS["DELTA_CP_DEG"])
+    lightest = np.logspace(-4, 0, 400)
+    dm21, s12 = P["DELTA_M_SQ_21_EV2"], np.sin(np.deg2rad(P["THETA_12_DEG"])) ** 2
 
-    dm21 = MAJORANA_PARAMS["DELTA_M_SQ_21_EV2"]
-    dm31 = MAJORANA_PARAMS["DELTA_M_SQ_31_EV2"]
+    def normal(m):
+        return m, np.sqrt(m ** 2 + dm21), np.sqrt(m ** 2 + P["DELTA_M_SQ_31_EV2"])
 
-    n_lightest = 200
-    n_phase = 32  # Majorana-phase Monte Carlo grid
-    m_light_grid = np.logspace(-5, -0.5, n_lightest)  # 10 μeV to ~316 meV
-    alpha_grid = np.linspace(0.0, 2 * np.pi, n_phase, endpoint=False)
-
-    def lobster_envelope(ordering):
-        """Return (m_lightest, m_bb_lower, m_bb_upper) for NO or IO ordering."""
-        m_bb_lo = np.zeros_like(m_light_grid)
-        m_bb_hi = np.zeros_like(m_light_grid)
-        for ix, m_l in enumerate(m_light_grid):
-            if ordering == "NO":
-                m1, m2, m3 = m_l, np.sqrt(m_l ** 2 + dm21), np.sqrt(m_l ** 2 + dm31)
-            else:  # IO
-                m3 = m_l
-                m2 = np.sqrt(m_l ** 2 + dm31)
-                m1 = np.sqrt(m_l ** 2 + dm31 - dm21)
-            vals = []
-            for a1 in alpha_grid:
-                for a2 in alpha_grid:
-                    U = pmns_unitary_matrix(t12, t13, t23, dcp,
-                                            alpha_1=a1, alpha_2=a2)
-                    val = abs(U[0, 0] ** 2 * m1 + U[0, 1] ** 2 * m2 + U[0, 2] ** 2 * m3)
-                    vals.append(val)
-            m_bb_lo[ix] = float(np.min(vals))
-            m_bb_hi[ix] = float(np.max(vals))
-        return m_bb_lo, m_bb_hi
-
-    no_lo, no_hi = lobster_envelope("NO")
-    io_lo, io_hi = lobster_envelope("IO")
+    def inverted(m):
+        m2_sq = m ** 2 + P["DELTA_M_SQ_32_IO_EV2"]
+        return np.sqrt(m2_sq - dm21), np.sqrt(m2_sq), m
 
     fig = go.Figure()
-
-    # IO band
-    fig.add_trace(go.Scatter(
-        x=np.concatenate([m_light_grid * 1e3, m_light_grid[::-1] * 1e3]),
-        y=np.concatenate([io_lo * 1e3, io_hi[::-1] * 1e3]),
-        fill="toself",
-        fillcolor="rgba(241, 143, 1, 0.30)",
-        line=dict(color=COLORS["amber"], width=1),
-        name="Inverted ordering (IO)",
-    ))
-    # NO band
-    fig.add_trace(go.Scatter(
-        x=np.concatenate([m_light_grid * 1e3, m_light_grid[::-1] * 1e3]),
-        y=np.concatenate([no_lo * 1e3, no_hi[::-1] * 1e3]),
-        fill="toself",
-        fillcolor="rgba(46, 134, 171, 0.30)",
-        line=dict(color=COLORS["steel_blue"], width=1),
-        name="Normal ordering (NO)",
-    ))
-
-    # KamLAND-Zen band (excluded region) — amber per project colorblind-
-    # accessible blue/amber convention (CLAUDE.md), distinguishing the
-    # current excluded band (amber) from the LEGEND-1000 projected reach
-    # band (light blue) below.
-    kz_lo = MAJORANA_PARAMS["M_BB_KAMLAND_ZEN_MEV_LOWER"]
-    kz_hi = MAJORANA_PARAMS["M_BB_KAMLAND_ZEN_MEV_UPPER"]
-    fig.add_shape(type="rect",
-                  x0=1e-2, x1=1e3,
-                  y0=kz_lo, y1=kz_hi,
-                  fillcolor="rgba(241, 143, 1, 0.30)",
-                  line=dict(color=COLORS["amber"], width=1, dash="dash"),
-                  layer="below")
-    fig.add_annotation(x=200, y=np.sqrt(kz_lo * kz_hi),
-                       text="KamLAND-Zen 800 (28–122 meV)",
-                       showarrow=False, font=dict(size=10),
-                       bgcolor="rgba(255,255,255,0.7)")
-
-    # LEGEND-1000 reach band
-    lg_lo = MAJORANA_PARAMS["M_BB_LEGEND_MEV_LOWER"]
-    lg_hi = MAJORANA_PARAMS["M_BB_LEGEND_MEV_UPPER"]
-    fig.add_shape(type="rect",
-                  x0=1e-2, x1=1e3,
-                  y0=lg_lo, y1=lg_hi,
-                  fillcolor="rgba(218, 226, 248, 0.55)",
-                  line=dict(color=COLORS["steel_blue"], width=1, dash="dot"),
-                  layer="below")
-    fig.add_annotation(x=200, y=np.sqrt(lg_lo * lg_hi),
-                       text="LEGEND-1000 reach (9–21 meV)",
-                       showarrow=False, font=dict(size=10),
-                       bgcolor="rgba(255,255,255,0.7)")
-
-    apply_layout(
-        fig,
-        xaxis=dict(
-            title="Lightest neutrino mass m_lightest [meV]",
-            type="log",
-            tickmode="array",
-            tickvals=[1e-2, 1e-1, 1, 10, 100, 1000],
-            ticktext=["0.01", "0.1", "1", "10", "100", "1000"],
-            range=[-2, 2.5],
-        ),
-        yaxis=dict(
-            title="Effective Majorana mass m_ββ [meV]",
-            type="log",
-            tickmode="array",
-            tickvals=[1e-1, 1, 10, 100, 1000],
-            ticktext=["0.1", "1", "10", "100", "1000"],
-            range=[-1.5, 3],
-        ),
-        title=dict(
-            text=(
-                "Phase 5z Wave 2 — m_ββ vs m_lightest (NuFit-6.0 angles, Majorana phases swept)<br>"
-                "<sub>NO + IO bands; KamLAND-Zen 800 (existing) + LEGEND-1000 (projected reach). "
-                "Embedding-agnostic. Lean: <i>NeutrinoMixing.PMNSMatrix</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=600,
-        width=900,
-    )
+    for lo, hi, text in [
+        (P["M_BB_KAMLAND_ZEN_MEV_LOWER"], P["M_BB_KAMLAND_ZEN_MEV_UPPER"], "KamLAND-Zen limit"),
+        (P["M_BB_LEGEND_MEV_LOWER"], P["M_BB_LEGEND_MEV_UPPER"], "LEGEND-1000"),
+    ]:
+        fig.add_shape(type="rect", x0=0, x1=1, xref="paper", y0=lo, y1=hi, layer="below",
+                      fillcolor="rgba(91, 100, 112, 0.22)", line=dict(width=0))
+        fig.add_annotation(x=-0.92, y=np.log10(hi) - 0.18, text=text, showarrow=False,
+                           xanchor="left", font=dict(size=24, color="black"))
+    floor = 1e-3
+    for name, masses, theta13, line, fill in [
+        ("inverted ordering", inverted, P["THETA_13_IO_DEG"], COLORS["amber"],
+         "rgba(241, 143, 1, 0.35)"),
+        ("normal ordering", normal, P["THETA_13_DEG"], COLORS["steel_blue"],
+         "rgba(46, 134, 171, 0.35)"),
+    ]:
+        s13 = np.sin(np.deg2rad(theta13)) ** 2
+        lo, hi = np.array([m_beta_beta_range(s12, s13, masses(m)) for m in lightest]).T * 1e3
+        fig.add_trace(go.Scatter(
+            x=np.concatenate([lightest, lightest[::-1]]) * 1e3,
+            y=np.concatenate([np.maximum(lo, floor), hi[::-1]]), name=name, mode="lines",
+            fill="toself", fillcolor=fill, line=dict(color=line, width=3, simplify=False)))
+    for x, y, text in [(0.0, 1.55, "inverted"), (-0.55, 0.36, "normal")]:
+        fig.add_annotation(x=x, y=y, text=text, showarrow=False, font=dict(size=26, color="black"))
+    apply_layout(fig, **_neutrino_axes(
+        "Lightest neutrino mass (meV)", "m<sub>ββ</sub> (meV)",
+        dict(range=[-1, 3], tickvals=[0.1, 1, 10, 100, 1000],
+             ticktext=["0.1", "1", "10", "10<sup>2</sup>", "10<sup>3</sup>"]),
+        dict(range=[-1, 3], tickvals=[0.1, 1, 10, 100, 1000],
+             ticktext=["0.1", "1", "10", "10<sup>2</sup>", "10<sup>3</sup>"])))
     return fig
 
 

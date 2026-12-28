@@ -2552,7 +2552,8 @@ CITATION_REGISTRY = {
                     'src/core/provenance.py'],
         'provides': [],
         'notes': 'NuFit-6.0 global three-flavor oscillation fit; source for '
-                 'MAJORANA.DELTA_M_SQ_21 / DELTA_M_SQ_31 / THETA_12 / THETA_13 / '
+                 'MAJORANA.DELTA_M_SQ_21 / DELTA_M_SQ_31 / DELTA_M_SQ_32_IO / '
+                 'THETA_12 / THETA_13 / THETA_13_IO / '
                  'THETA_23 / DELTA_CP. Verified via CrossRef DOI lookup '
                  '2026-04-25 (corrected: arXiv 2601.14386 was a hallucination — '
                  'pointed to a different paper; correct ID is 2410.05380; '
@@ -2598,8 +2599,8 @@ CITATION_REGISTRY = {
                     'src/core/provenance.py'],
         'provides': [],
         'notes': 'LEGEND-1000 PCDR. Projected 99.7% CL discovery sensitivity '
-                 'T_{1/2} = 1.3 × 10²⁸ yr; m_ββ = 9-21 meV reach. Covers full '
-                 'inverted-ordering parameter space at 10 yr live time. '
+                 'T_{1/2} = 1.3 × 10²⁸ yr; m_ββ = 9-21 meV reach at 10 yr '
+                 'live time. The smallest m_ββ for inverted ordering is 18.4 ± 1.3 meV. '
                  'Source for MAJORANA.M_BB_LEGEND_*. Verified via arXiv abstract '
                  'page 2026-04-25.',
     },
@@ -8662,12 +8663,11 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/KamLANDZen2024.pdf',
-        'used_in': ['src/core/provenance.py'],
-        'provides': [
-            'MAJORANA.M_BB_KAMLAND_ZEN_MEV_LOWER (effective Majorana mass lower bound)',
-            'MAJORANA.M_BB_KAMLAND_ZEN_MEV_UPPER (effective Majorana mass upper bound)',
-        ],
-        'notes': 'KamLAND-Zen 0νββ effective Majorana mass <m_ββ> band. arXiv-DOI form (no journal DOI at this writing).',
+        'used_in': [],
+        'provides': [],
+        'notes': 'arXiv entry of the paper registered as KamLANDZen800 (Phys. Rev. Lett. 135, 262501). '
+                 'Cite KamLANDZen800. The values 28 and 122 meV are the upper limits on m_ββ for the '
+                 'largest and the smallest nuclear matrix element.',
     },
 
     'TypeISeesawJHEP2024': {
@@ -8682,12 +8682,9 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/TypeISeesawJHEP2024.abstract.txt',
-        'used_in': ['src/core/provenance.py'],
-        'provides': [
-            'MAJORANA.M_R_LOWER_BOUND_GEV (Type-I seesaw Yukawa-bounded)',
-            'MAJORANA.M_R_UPPER_BOUND_GEV (Type-I seesaw O(1) Yukawa)',
-        ],
-        'notes': 'Type-I seesaw RH-neutrino-mass bounds consumed by Phase 5z Wave 2/2b deep research blocks 2.2.',
+        'used_in': [],
+        'provides': [],
+        'notes': 'Not the source of the scan limits in M_R. Those are choices.',
     },
 
     'LucasFong2018Graphene': {

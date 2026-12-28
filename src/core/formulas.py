@@ -7533,8 +7533,8 @@ def pagels_stokar_vev_sq(n_c, m_t, lambda_uv):
 # Phase 5z Wave 2: Majorana-rung interpretation (MajoranaRung.lean +
 #                  NeutrinoMixing.lean)
 # ════════════════════════════════════════════════════════════════════
-# Embedding III per Lit-Search/Phase-5z O.3 verdict: fundamental ν_R,
-# M_R as Z₁₆-invariant condensate scale (open derivation flagged).
+# The right-handed neutrino is a fundamental field and M_R is an input.
+# A Majorana mass breaks the ℤ₄ symmetry behind the count modulo 16.
 # ════════════════════════════════════════════════════════════════════
 
 
@@ -7543,10 +7543,11 @@ def seesaw_neutrino_mass(y, v, m_r):
 
         m_ν = y² v² / M_R
 
-    where y is the Dirac neutrino Yukawa, v is the EW VEV, and M_R is the
-    heavy Majorana mass. In Embedding III (Phase 5z Wave 2), M_R is a
-    Z₁₆-invariant condensate scale; the substrate-bridge derivation
-    M_R = Λ_ADW is a tracked-hypothesis (informal).
+    where y is the Dirac neutrino Yukawa in L = −y ℓ̄ H̃ ν_R + h.c., M_R is the
+    heavy Majorana mass, and v = ⟨H⁰⟩ = 174.1 GeV is the expectation value of
+    the neutral Higgs component, so that the Dirac mass is m_D = y v. In terms
+    of the usual 246 GeV this is v = V_EW/√2, the convention in which the
+    top-quark Yukawa coupling is √2 m_t/V_EW ≈ 0.99.
 
     Lean: MajoranaRung.seesawNeutrinoMass_def
     Aristotle: pending
@@ -7559,7 +7560,7 @@ def seesaw_neutrino_mass(y, v, m_r):
     y : float
         Dirac neutrino Yukawa coupling (dimensionless).
     v : float
-        EW vacuum expectation value [GeV].
+        Expectation value ⟨H⁰⟩ = V_EW/√2 [GeV].
     m_r : float
         Heavy Majorana mass M_R [GeV]. Must be positive.
 
@@ -7580,7 +7581,7 @@ def seesaw_m_r_from_observed(y, v, m_nu):
 
         M_R = y² v² / m_ν
 
-    Used by Wave 2 to map (y, m_ν_observed) → M_R prediction band.
+    The convention for v is that of `seesaw_neutrino_mass`: v = V_EW/√2 = 174.1 GeV.
 
     Lean: (no current grounding theorem — FormulaRefSweep DROP 2026-06-13) (no current grounding theorem — FormulaRefSweep DROP 2026-06-13)
     Aristotle: pending
@@ -7591,7 +7592,7 @@ def seesaw_m_r_from_observed(y, v, m_nu):
     y : float
         Dirac neutrino Yukawa coupling.
     v : float
-        EW VEV [GeV].
+        Expectation value ⟨H⁰⟩ = V_EW/√2 [GeV].
     m_nu : float
         Observed light neutrino mass [GeV]. Must be positive.
 
@@ -7610,7 +7611,7 @@ def m_nu_heaviest_from_atmospheric_splitting(delta_m_sq_31_ev2):
 
         m₃ = √|Δm²_31|
 
-    With NuFit-6.0 |Δm²_31| ≈ 2.515e-3 eV² this gives m₃ ≈ 0.0501 eV.
+    With NuFit-6.0 |Δm²_31| ≈ 2.513e-3 eV² this gives m₃ ≈ 0.0501 eV.
 
     Lean: (no current grounding theorem — FormulaRefSweep DROP 2026-06-13) (no current grounding theorem — FormulaRefSweep DROP 2026-06-13)
     Aristotle: pending
@@ -7636,13 +7637,14 @@ def pmns_unitary_matrix(theta_12, theta_13, theta_23, delta_cp,
     """PMNS matrix in PDG standard parameterization (radians input).
 
     Returns the 3×3 complex unitary matrix
-        U = R₂₃(θ₂₃) · diag(1, 1, e^{−iδ_CP}) · R₁₃(θ₁₃) · diag(1, 1, e^{iδ_CP})
+        U = R₂₃(θ₂₃) · diag(1, 1, e^{iδ_CP}) · R₁₃(θ₁₃) · diag(1, 1, e^{−iδ_CP})
             · R₁₂(θ₁₂) · diag(e^{iα₁/2}, e^{iα₂/2}, 1)
     in the canonical PDG factorization. Charged-lepton phase shifts are
     not absorbed here (they would act as left-multiplication by another
-    diagonal phase matrix). The Majorana phases α₁, α₂ default to 0 to
-    yield the Dirac-only PMNS matrix; supplying them gives the full
-    Majorana-extended form.
+    diagonal phase matrix). The Majorana phases α₁, α₂ default to 0.
+    That is the CP-conserving choice of Majorana phases. It does not turn
+    Majorana neutrinos into Dirac neutrinos, for which these phases are
+    unphysical.
 
     Lean: NeutrinoMixing.star_mul_self_eq_one (structure-level)
     Aristotle: pending
@@ -7657,7 +7659,7 @@ def pmns_unitary_matrix(theta_12, theta_13, theta_23, delta_cp,
     delta_cp : float
         Dirac CP-violating phase in radians.
     alpha_1, alpha_2 : float
-        Majorana phases in radians. Default 0 for Dirac-only PMNS.
+        Majorana phases in radians. Default 0.
 
     Returns
     -------
@@ -7722,6 +7724,44 @@ def m_beta_beta_effective(pmns_matrix, m_nu_diag):
     return float(np.abs(np.sum(pmns_matrix[0, :] ** 2 * m_nu)))
 
 
+def m_beta_beta_range(sin2_theta_12, sin2_theta_13, m_nu_diag):
+    """Smallest and largest m_ββ over all Majorana phases.
+
+    The three terms |U_ei|² m_i of m_ββ = |Σ U_ei² m_i| have free relative
+    phases, so with their sum S and the largest one M
+
+        max(0, 2M − S) ≤ m_ββ ≤ S,
+
+    and both ends are reached. The moduli are |U_e1|² = c₁₂² c₁₃²,
+    |U_e2|² = s₁₂² c₁₃² and |U_e3|² = s₁₃².
+
+    Not formalized. It is the triangle inequality for three complex numbers.
+    Aristotle: pending
+    Source: LEGEND-1000 design report, arXiv:2107.11462, Eq. (5) for m_ββ.
+
+    Parameters
+    ----------
+    sin2_theta_12, sin2_theta_13 : float
+        sin²θ₁₂ and sin²θ₁₃.
+    m_nu_diag : array-like
+        The masses (m_1, m_2, m_3), in any unit.
+
+    Returns
+    -------
+    tuple of float
+        (minimum, maximum) of m_ββ in the unit of the masses.
+    """
+    if not (0 <= sin2_theta_12 <= 1 and 0 <= sin2_theta_13 <= 1):
+        raise ValueError("sin² of an angle must be in [0, 1].")
+    m_nu = np.asarray(m_nu_diag, dtype=float)
+    if m_nu.shape != (3,) or np.any(m_nu < 0):
+        raise ValueError("m_nu_diag must hold three non-negative masses.")
+    c13_sq = 1 - sin2_theta_13
+    terms = m_nu * np.array([(1 - sin2_theta_12) * c13_sq, sin2_theta_12 * c13_sq, sin2_theta_13])
+    total = float(np.sum(terms))
+    return max(0.0, 2 * float(np.max(terms)) - total), total
+
+
 def majorana_decoupling_suppression(energy_gev, lambda_adw_gev, k):
     """Appelquist-Carazzone decoupling suppression factor (E/Λ_ADW)^k.
 
@@ -7768,15 +7808,14 @@ def weinberg_induced_neutrino_mass(v_ew_gev, lambda_adw_gev, c_wilson=0.1):
 
         m_ν ≈ c_wilson · v² / Λ_ADW
 
-    where ``c_wilson`` is the Weinberg-operator Wilson coefficient. The default
+    where v = ⟨H⁰⟩ = V_EW/√2 = 174.1 GeV and ``c_wilson`` is the coefficient in
+    L = (c/2Λ)(ℓH)(ℓH) + h.c. The default
     ``c_wilson = 0.1`` matches the SILH natural value
     `C ~ N_f / (16π²) ~ 0.1` adopted in `MajoranaRungDecoupling.naturalC`
     (Phase 5z Wave 2a deep research, Hill 2024 Entropy + Giudice-Grojean-
-    Pomarol-Rattazzi 2007 transplant). At v = 246.22 GeV, Λ_ADW = 10^14 GeV,
-    and c_wilson = 0.1: m_ν ≈ 0.0606 eV — the atmospheric mass scale.
-
-    Setting ``c_wilson = 1`` recovers the bare order-of-magnitude estimate
-    `v² / Λ_ADW ≈ 0.6 eV`.
+    Pomarol-Rattazzi 2007 transplant). At Λ_ADW = 10^14 GeV and
+    c_wilson = 0.1 this gives m_ν ≈ 0.030 eV, and with c_wilson = 1 it gives
+    0.30 eV. The mass scale of atmospheric oscillations is 0.050 eV.
 
     Lean: NeutrinoMixing.PMNSMatrix (structural)
     Aristotle: pending
@@ -7786,7 +7825,7 @@ def weinberg_induced_neutrino_mass(v_ew_gev, lambda_adw_gev, c_wilson=0.1):
     Parameters
     ----------
     v_ew_gev : float
-        Electroweak VEV v [GeV]. Must be positive.
+        Expectation value ⟨H⁰⟩ = V_EW/√2 [GeV]. Must be positive.
     lambda_adw_gev : float
         Substrate scale Λ_ADW [GeV]. Must be positive.
     c_wilson : float
@@ -7812,10 +7851,11 @@ def majorana_rung_z16_compatibility_index(n_nu_r):
 
         index = (N mod 16)
 
-    Each ν_R Weyl carries Z₁₆ charge +1; for N_gen = 3 the total +3
-    saturates the SM-without-ν_R hidden-sector requirement (45 ≡ -3 mod 16
-    + 3 ν_R contributions = 48 ≡ 0 mod 16). Embedding III (Phase 5z Wave 2)
-    locks this branch.
+    Each ν_R Weyl fermion counts +1. Three of them cancel the index of the
+    45 other fermions of the Standard Model, since 45 + 3 = 48 ≡ 0 mod 16.
+    The index is an obstruction only if the Z₄ symmetry with charge
+    X = 5(B − L) − 4Y (with Q = T₃ + Y) is imposed as an exact symmetry that may be gauged.
+    A Majorana mass for ν_R breaks this symmetry.
 
     Lean: MajoranaRung.majorana_rung_compatible_with_hidden_singlet (Z₁₆ bridge)
     Aristotle: pending
