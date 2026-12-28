@@ -189,7 +189,9 @@
 
 ### Wave 3 — `NonlinearDiffInvariance.lean` (6e.3) [SHIPPED 2026-04-28 — Stages 1–13 closed + cross-wave strengthened]
 
-**Status:** SHIPPED end-to-end. Decision Gate E.3 returns **PASS** through order a₄ — Wave 4 NonlinearEFE.lean and Waves 5–6 proceed at full scope. Path-(a) symmetry-enhancement remains backlogged per O.3 (no need to promote). Stage 13 adversarial-reviewer 1 BLOCKER + 3 REQUIRED + 3 RECOMMENDED all addressed; cross-wave strengthening pass added 3 substantive theorems (10 → 13).
+**Scope of the result:** `DiffInvariantAt` tests whether coefficients equal the Dirac values in Stelle's basis. It does not test diffeomorphism invariance: every constant combination of the scalars is invariant, and a scalar field fails the predicate (`exists_stelle_coefficients`, `scalar_not_diffInvariantAt_four`). Decision Gate E.3 is therefore not decided by this module.
+
+**Status:** SHIPPED end-to-end. Wave 4 NonlinearEFE.lean and Waves 5–6 proceed at full scope. Path-(a) symmetry-enhancement remains backlogged per O.3 (no need to promote). Stage 13 adversarial-reviewer 1 BLOCKER + 3 REQUIRED + 3 RECOMMENDED all addressed; cross-wave strengthening pass added 3 substantive theorems (10 → 13).
 
 **Final state:**
 - Lean module `lean/SKEFTHawking/NonlinearDiffInvariance.lean`: **13 substantive theorems** / 0 sorry / 0 new axioms (10 originally shipped + 3 strengthening additions: bundle-generic biconditional, generalized linearity falsifier, Lean↔Python tolerance bridge).
@@ -253,6 +255,8 @@
 
 ### Wave 4 — `NonlinearEFE.lean` (6e.4) [Pipeline: Stages 1–8]
 
+**Scope of the result:** the linearized equation has one coupling, so γ = 1 for every nonzero `α_ADW` and the static field depends only on `G·M` (`StaticSource.lean`). `deflectionRatio`, `precessionRatio`, `ringdownRatio` and `efeResidualTrace` are functions of `α_ADW` and not observables. The planned figure and `observable_prediction.py` are withdrawn.
+
 **Goal:** Variation of effective action w.r.t. `e^a_μ` produces `G_μν + α · R_μνρσ R^μνρσ g_μν + … = 8π G^emerg_N T_μν^emerg`, with computed higher-curvature coefficients.
 
 **Prerequisites:** Waves 1, 2, 3 complete (path-b diff invariance confirmed or path-a promoted).
@@ -269,7 +273,7 @@
 - `src/nonlinear_efe/` new subpackage
   - `efe_solver.py` — nonlinear EFE numerical solver at representative backgrounds
   - `T_emerg_vs_matter.py` — explicit comparison `T_μν^emerg` vs matter `T_μν`
-  - `observable_prediction.py` — observable signatures (deflection / precession / ringing) from `T_emerg` corrections
+  - `static_source.py` — static solution and γ
 
 **Bridges:**
 - Depends on Waves 1, 2, 3
@@ -280,7 +284,6 @@
 - Module zero-sorry, building clean
 - `tests/test_nonlinear_efe.py`
 - PRD paper `papers/paper42_nonlinear_efe/paper_draft.tex`
-- Figure: `fig_T_emerg_vs_matter` — observable deviation predictions
 - Inventory update: +10–14 theorems, +1 Lean module, +1 Python subpackage, +1 paper
 
 **Estimated LOE:** 3–5 person-months
@@ -416,7 +419,7 @@ Parallelism:
 - 6 new Lean modules — all built clean, zero sorry, zero new axioms (verified `propext, Classical.choice, Quot.sound` only). Cumulative theorem count: **78 substantive theorems** (target was 62–88; landed in range).
 - 6 new Python subpackages: `src/heat_kernel/`, `src/higher_curvature/`, `src/diff_invariance/`, `src/nonlinear_efe/`, `src/micro_macro_match/`, `src/einstein_cartan/`.
 - 6 paper drafts: paper39 (Wave 1), paper40 (Wave 2), paper41 (Wave 3), paper42 (Wave 4), paper42b (Wave 5), paper43 (Wave 6). All registered in `docs/PAPER_DRAFT_MAPPING.md` → D3 §17–§22 + paper42b cross-bridge to D5 §7.
-- 6 figures (`fig_a2_vs_linearized_G_N`, `fig_higher_curvature_obs_bounds`, `fig_diff_invariance_order_check`, `fig_T_emerg_vs_matter`, `fig_lambda_emerg_parameter_scan`, `fig_torsion_obs_bound`).
+- 5 figures (`fig_a2_vs_linearized_G_N`, `fig_higher_curvature_obs_bounds`, `fig_diff_invariance_order_check`, `fig_lambda_emerg_parameter_scan`, `fig_torsion_obs_bound`).
 - 12 notebooks (Technical + Stakeholder per wave).
 - 235 pytest method definitions (~360+ parametrized cases) — all passing.
 

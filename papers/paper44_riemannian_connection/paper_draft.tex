@@ -69,32 +69,25 @@ $\mathrm{cov}\,\sigma\,x$ slot), plus a commuting-vector-fields
 specialisation and zero-degeneracies for the section and the X-slot
 on Bonn's \texttt{IsCovariantDerivativeOn.zero};
 \texttt{BundleRiemann.lean} ships pointwise cyclic Jacobi for
-$\mathrm{mlieBracket}$ (Mathlib has only the Leibniz form), the
+$\mathrm{mlieBracket}$ (a restatement of Mathlib's Leibniz form), the
 abstract bundle-level first Bianchi identity for $V :=
 \mathrm{TangentSpace}\,I$ under torsion-freeness, and root-namespace
 $\texttt{IsCovariantDerivativeOn.neg}$ / $\texttt{.sub}$ Mathlib-style
 helpers that discharge the abstract section-additivity hypothesis when
-the connection comes from Bonn; and \texttt{LeviCivita.lean} ships the
-substantive bundle-level Levi-Civita uniqueness theorem via the
-Wald \S 3.1 / Kobayashi-Nomizu IV.2.2 Koszul-bilinear-form derivation
+the connection comes from Bonn; and \texttt{LeviCivita.lean} proves that a
+non-degenerate symmetric form of any signature has at most one
+torsion-free connection preserving it, on vector fields differentiable at
+the point. The proof is the Koszul argument of
+Wald \S 3.1 and Kobayashi-Nomizu IV.2.2,
 $2\,g(\nabla_{X}Y, Z) = X g(Y,Z) + Y g(Z,X) - Z g(X,Y)
 + g([X,Y], Z) - g([X,Z], Y) - g([Y,Z], X)$ from
 $\mathrm{IsCovariantDerivativeOn} + \mathrm{torsion\text{-}free}
 + \mathrm{metric\text{-}symmetric} + \mathrm{metric\text{-}compatible}$
-(plus $\mathrm{char}(\mathbb{K}) \neq 2$ for the $2$-cancellation in
-the composition uniqueness theorem), plus the algebraic uniqueness
-kernel routing via bilinearity non-degeneracy and
-\texttt{FiberBundle.extend}. To our knowledge no proof assistant has
-previously formalized cyclic Jacobi for the manifold Lie bracket
-(Mathlib4 ships only the Leibniz form), bundle-level first Bianchi
-torsion-free for $V := \mathrm{TangentSpace}\,I$, or substantive
-bundle-level Levi-Civita uniqueness via the Koszul-bilinear-form
-derivation; per-system search of Mathlib4, Mathcomp-Analysis,
-HOL Light Multivariate, HOL4, Isabelle/AFP, Mizar MML, and
-Agda agda-categories / agda-unimath (via web search +
-Phase 6f deep-research audit \S 3E) found no positive prior art
-through 2026-04-30, but the survey is not exhaustive and a per-system
-appendix is queued for Wave 8 closure. The library
+with $2 \neq 0$ in the field. Mathlib already contains existence and
+uniqueness of the Levi-Civita connection for finite-dimensional real
+Riemannian manifolds, and the Jacobi identity for the manifold Lie bracket
+in Leibniz form. A text search of its sources at the pinned revision finds
+no curvature tensor of a connection and no Bianchi identity. The library
 follows Mathlib upstream conventions for an eventual upstream port;
 \texttt{BundleRiemannAux.lean} + \texttt{BundleRiemann.lean} +
 \texttt{LeviCivita.lean} together ship the bundle-Riemann +
@@ -160,14 +153,11 @@ All cuts retired predicate-level trivial-trans / corollary patterns
 that had no downstream consumers and whose substantive content lives
 elsewhere in the library.
 
-As of W8 Sessions 5 + 5b (Section~\ref{sec:levi-civita}) we now
-claim the substantive bundle-level Levi-Civita uniqueness theorem
-itself: every torsion-free metric-compatible covariant derivative on
-the tangent bundle agrees pointwise with every other such connection,
-under $\mathrm{IsCovariantDerivativeOn} +
-\mathrm{torsion\text{-}free} + \mathrm{metric\text{-}symmetric}
-+ \mathrm{metric\text{-}compatible}$ and
-$\mathrm{char}(\mathbb{K}) \neq 2$. The proof routes via the Wald
+Section~\ref{sec:levi-civita} proves uniqueness at bundle scope: two
+torsion-free connections that preserve the same non-degenerate symmetric
+form agree on every vector field differentiable at the point, provided the
+form is differentiable there and $\mathrm{char}(\mathbb{K}) \neq 2$.
+The proof routes via the Wald
 \S 3.1 / Kobayashi-Nomizu IV.2.2 Koszul-bilinear-form derivation
 (Section~\ref{sec:levi-civita}.3), the algebraic uniqueness kernel
 (Section~\ref{sec:levi-civita}.1), and a $2$-cancellation step. We
@@ -798,9 +788,8 @@ $c = (-1 : \mathbb{K})$ plus $\texttt{neg\_one\_smul}$. The slot-1
 sibling \texttt{mlieBracket\_neg\_left\_apply} ships in parallel as a
 Mathlib-PR-shaped helper.
 
-To our knowledge no proof assistant has previously formalised cyclic
-Jacobi for the manifold Lie bracket; Mathlib's Leibniz form is the
-closest precedent.
+The identity is equivalent to Mathlib's Leibniz form, so only the cyclic
+statement is added here.
 
 \subsection{Abstract bundle first Bianchi (Session 4a)}
 
@@ -869,136 +858,67 @@ discipline, when there is no immediate consumer and the substantive
 content is reachable through another lemma, the corollary is cut and
 re-added at Mathlib-PR-submission time.
 
-\section{Bundle-level Levi-Civita uniqueness via the Koszul
-bilinear-form argument (Sessions 5 + 5b)}\label{sec:levi-civita}
+\section{Levi-Civita uniqueness for a non-degenerate symmetric form}
+\label{sec:levi-civita}
 
-\texttt{LeviCivita.lean} ships the substantive bundle-level
-Levi-Civita uniqueness theorem (Wald \S 3.1 / Kobayashi-Nomizu Thm
-IV.2.2): every torsion-free metric-compatible connection on the
-tangent bundle of a Riemannian (or non-degenerate Lorentzian) manifold
-agrees pointwise with every other such connection, and the equality
-follows from the Koszul-bilinear-form identity rather than from a
-predicate-level def-as-equality. Two layers ship: the algebraic
-uniqueness kernel (Session 5) and the substantive
-\texttt{IsLeviCivita} predicate plus Koszul-derivation +
-composition-uniqueness theorem (Session 5b).
+\texttt{LeviCivita.lean} proves the uniqueness half of the fundamental
+theorem of pseudo-Riemannian geometry (Wald \S 3.1, Kobayashi-Nomizu Thm
+IV.2.2) at bundle scope. Mathlib proves both existence and uniqueness for
+finite-dimensional real Riemannian manifolds. The theorem here has no
+existence half. It needs no positivity, so it covers Lorentzian metrics, and
+it holds over any nontrivially normed field with $2 \neq 0$ and in infinite
+dimension.
 
-\subsection{Algebraic uniqueness kernel (Session 5)}
+\subsection{The predicate}
 
-The kernel theorem
-\begin{equation*}
-\texttt{leviCivita\_pointwise\_unique\_of\_koszul}
-\end{equation*}
-takes two abstract connections $\mathrm{cov}, \mathrm{cov}'$ on the
-tangent bundle and a non-degenerate bilinear form $g$, plus the
-hypothesis that for every test section triple $(X, Y, Z)$ at the
-chosen point $x$,
-\begin{equation*}
-g_x(\mathrm{cov}\,Y\,x\,(X\,x), Z\,x) = g_x(\mathrm{cov}'\,Y\,x\,(X\,x), Z\,x).
-\end{equation*}
-The conclusion is that $\mathrm{cov}\,Y\,x\,(X\,x) =
-\mathrm{cov}'\,Y\,x\,(X\,x)$ pointwise. The proof routes via
-bilinearity of $g_x$ ($g_x(v, w) = 0$ for all $w$ implies
-$v = 0$ at non-degenerate $g_x$) plus
-$\texttt{FiberBundle.extend}\,E\,w$ to realise an arbitrary tangent
-vector $w \in T_xM$ as the value at $x$ of some section $Z$. The
-non-degeneracy hypothesis is encoded as the auxiliary def
-$\texttt{IsNondegenerateAt}\,g\,x$.
-
-\subsection{Substantive $\mathrm{IsLeviCivita}$ predicate (Session 5b)}
-
-The Levi-Civita predicate ships as a four-conjunct \texttt{structure}
-on $(\mathrm{cov}, g)$:
+\texttt{IsLeviCivita} asks four things of a connection $\mathrm{cov}$ and a
+fibrewise bilinear form $g$:
 \begin{itemize}
-\item $\mathrm{is\_cov}$: $\mathrm{cov}$ is a covariant derivative
-  ($\texttt{IsCovariantDerivativeOn}\,E\,\mathrm{cov}\,\mathrm{Set.univ}$).
-\item $\mathrm{torsion\_free}$:
-  $\mathrm{cov}\,W\,x\,(V\,x) - \mathrm{cov}\,V\,x\,(W\,x) = [V, W]_x$
-  for all section pairs.
-\item $\mathrm{metric\_symm}$: $g_x(u, v) = g_x(v, u)$.
-\item $\mathrm{metric\_compatible}$: under sufficient smoothness of
-  the test sections and the scalar pairing
-  $y \mapsto g_y(Y\,y, Z\,y)$,
-  \[\mathrm{extDerivFun}\,(y \mapsto g_y(Y\,y, Z\,y))\,x\,(X\,x)
-  = g_x(\mathrm{cov}\,Y\,x\,(X\,x), Z\,x) + g_x(Y\,x, \mathrm{cov}\,Z\,x\,(X\,x)).\]
+\item $\mathrm{cov}$ is a covariant derivative in Mathlib's sense
+  (\texttt{IsCovariantDerivativeOn}).
+\item $\mathrm{cov}\,W\,x\,(V\,x) - \mathrm{cov}\,V\,x\,(W\,x) = [V, W]_x$
+  for vector fields $V$, $W$ differentiable at $x$.
+\item $g_x(u, v) = g_x(v, u)$.
+\item When $Y$, $Z$ and $y \mapsto g_y(Y\,y, Z\,y)$ are differentiable at $x$,
+  the derivative of $g(Y, Z)$ along $X$ is
+  $g_x(\mathrm{cov}\,Y\,x\,(X\,x), Z\,x)
+  + g_x(Y\,x, \mathrm{cov}\,Z\,x\,(X\,x))$.
 \end{itemize}
-The metric-compat condition uses Mathlib's $\mathrm{extDerivFun}$
-(clean $\mathbb{K}$-valued exterior derivative wrapper) rather than
-$\mathrm{mfderiv}$ directly, which avoids the
-$\mathrm{TangentSpace}\,\mathcal{I}(\mathbb{K},\mathbb{K})\,v$
-type-elaboration friction at small cost in surface area.
 
-An in-session reflective strengthening cut earlier in Session 5
-removed an initial three-conjunct draft whose $\mathrm{metric\_symm}$
-conjunct was the only one constraining the $\mathrm{cov}$-$g$
-relationship; the substantive metric-compat conjunct was added in 5b.
+\subsection{The Koszul identity}
 
-\subsection{Koszul identity from $\mathrm{IsLeviCivita}$ (Wald \S 3.1
-derivation)}
-
-The wave-headline theorem
-\begin{equation*}
-\texttt{koszul\_identity\_of\_isLeviCivita}
-\end{equation*}
-derives the Koszul bilinear-form identity from $\texttt{IsLeviCivita}$:
+\texttt{koszul\_identity\_of\_isLeviCivita} derives, for $X$, $Y$, $Z$ and
+their three pairings differentiable at the point,
 \begin{align*}
-2 \cdot g_x(\mathrm{cov}\,Y\,x\,(X\,x), Z\,x)
-\;=\;& \;\mathrm{extDerivFun}\,(g(Y, Z))\,x\,(X\,x) \\
-& + \mathrm{extDerivFun}\,(g(Z, X))\,x\,(Y\,x) \\
-& - \mathrm{extDerivFun}\,(g(X, Y))\,x\,(Z\,x) \\
-& + g_x([X, Y]_x, Z\,x) - g_x([X, Z]_x, Y\,x) - g_x([Y, Z]_x, X\,x).
+2\,g(\nabla_{X}Y, Z) ={}& X g(Y,Z) + Y g(Z,X) - Z g(X,Y) \\
+ & + g([X,Y], Z) - g([X,Z], Y) - g([Y,Z], X).
 \end{align*}
-The proof applies the metric-compat conjunct at three cyclic shifts
-$(X,Y,Z)$, $(Y,Z,X)$, $(Z,X,Y)$; rewrites the slot-2 connection terms
-to slot-1 via three metric-symmetry instances; and substitutes
-torsion-free at three cross-pairs to fold the $g(\nabla_\cdot \cdot,
-\cdot) - g(\nabla_\cdot \cdot, \cdot)$ differences into bracket
-pairings. The combined step closes via
-\texttt{linear\_combination} with derived coefficients $[-1, -1,
-+1, -1, -1, +1, -1, -1, +1]$ across the nine hypotheses (three
-metric-compat, three symmetry rewrites, three torsion-free
-substitutions). The right-hand side depends only on $g$, $X$, $Y$, $Z$
-(not on $\mathrm{cov}$), so any two $\texttt{IsLeviCivita}$
-connections produce equal $g$-pairings of $\mathrm{cov}\,Y\,x\,(X\,x)$
-against $Z\,x$.
+The proof uses the metric condition at the three cyclic shifts of
+$(X, Y, Z)$, the symmetry of $g$, and the torsion condition for the three
+pairs. The right-hand side does not contain the connection.
 
-\subsection{Composition uniqueness theorem (Session 5b)}
+\subsection{Uniqueness}
 
-Composing the Koszul identity (Session 5b) with the algebraic
-uniqueness kernel (Session 5) gives the full uniqueness:
-\begin{equation*}
-\texttt{leviCivita\_unique\_of\_isLeviCivita}.
-\end{equation*}
-For any two $\texttt{IsLeviCivita}$ connections $\mathrm{cov}$ and
-$\mathrm{cov}'$ of the same metric $g$, at any non-degenerate point
-$x$, $\mathrm{cov}\,Y\,x\,(X\,x) = \mathrm{cov}'\,Y\,x\,(X\,x)$. The
-$(2 : \mathbb{K}) \neq 0$ hypothesis is unavoidable: the Koszul
-derivation yields a factor of $2$ on the left-hand side, so two
-connections satisfying the same Koszul identity differ by an element
-annihilated by $2$, which is $0$ iff $\mathrm{char}(\mathbb{K}) \neq
-2$. The cancellation step uses $\texttt{mul\_left\_cancel}_0$.
+\texttt{leviCivita\_unique\_of\_isLeviCivita} concludes
+$\mathrm{cov}\,Y\,x = \mathrm{cov}'\,Y\,x$ for two connections satisfying
+\texttt{IsLeviCivita} with the same $g$. It assumes that $g$ is
+non-degenerate at $x$, that $g$ pairs fields differentiable at $x$ to
+functions differentiable at $x$, and that $Y$ is differentiable at $x$. The
+proof extends two tangent vectors at $x$ to differentiable fields $X$ and
+$Z$, applies the Koszul identity to both connections, cancels the factor of
+two and uses non-degeneracy.
 
-This is the substantive Wald \S 3.1 / Kobayashi-Nomizu IV.2.2
-uniqueness theorem at bundle level, deferred from
-$\texttt{RiemannianConnection.lean}$'s coordinate-scope predicate-level
-form (which was a P5 trivial-trans on the def-as-equality
-$\Christoffel = \texttt{christoffelKoszul}$ and was retroactively cut
-at the W7+W8(S1-3) reflexive strengthening pass). To our knowledge no
-proof assistant has previously formalised bundle-level Levi-Civita
-uniqueness via the substantive Koszul-bilinear-form derivation.
+A connection is not constrained on fields that are not differentiable, so
+the hypothesis on $Y$ is needed. It would not do to assume that all vector
+fields are differentiable at $x$: \texttt{exists\_not\_mdifferentiableAt}
+gives one that is not, at every non-isolated point in positive dimension.
 
-\subsection{Strengthening cut (Session 5 + 5b ruthless audit)}
+\subsection{The hypotheses can be met}
 
-The section-level $\texttt{leviCivita\_unique}$ theorem
-($\texttt{FiberBundle.extend}$ lift of the pointwise kernel from
-``section $X$ with $X\,x = w$'' to ``arbitrary tangent vector $V \in
-T_xM$'') was retroactively cut at the post-wave audit as P3 plumbing.
-Substantive content lives in
-$\texttt{leviCivita\_pointwise\_unique\_of\_koszul}$ (the kernel,
-X-form) and in $\texttt{leviCivita\_unique\_of\_isLeviCivita}$ (the
-composition theorem, which routes through the X-form). The V-form
-lift had no internal/external consumer; per audit discipline, cut and
-re-add at Mathlib-PR-submission time if needed.
+\texttt{flatConnection\_isLeviCivita} shows that the ordinary derivative on
+a vector space satisfies \texttt{IsLeviCivita} for every constant symmetric
+form, and \texttt{isDifferentiableFormAt\_const} supplies the
+differentiability of the form. The Minkowski form is one case.
 
 \section{What this unblocks}\label{sec:unblocks}
 
@@ -1087,7 +1007,7 @@ follow-on briefly:
   \texttt{IsLorentzianBundle} (symmetric + non-degenerate fiber
   bilinear form) with the wave-headline bridge
   \texttt{leviCivita\_unique\_for\_lorentzianBundle} composing this
-  paper's \S~\ref{sec:bundle-leviCivita} composition theorem
+  paper's \S~\ref{sec:levi-civita} composition theorem
   \texttt{leviCivita\_unique\_of\_isLeviCivita}; bundle-level
   Riemannian-vs-Lorentzian falsifier
   \texttt{riemannianBundle\_not\_lorentzianBundle\_with\_negative\_self\_pairing}.
@@ -1096,7 +1016,7 @@ follow-on briefly:
   congruence with substantive metric-compatibility-driven preservation
   of the null self-pairing along the flow
   (\texttt{autoparallel\_self\_metric\_compat\_dir\_deriv\_zero}
-  consumes \S~\ref{sec:bundle-leviCivita}'s \texttt{IsLeviCivita.metric\_compatible}
+  consumes \S~\ref{sec:levi-civita}'s \texttt{IsLeviCivita.metric\_compatible}
   directly).
 \item \textbf{RaychaudhuriEquation.lean} (5 substantive theorems +
   1 structure): the substantive Raychaudhuri focusing inequality
@@ -1294,13 +1214,13 @@ A parallel \texttt{Lorentzian.lean} sibling of
 algebraic-precedent witness here lifts directly.
 
 \subsection{Comparison with HoTT / HOL Light / Coq prior art}
-We are unaware of a Levi-Civita Christoffel formalization in any
-proof assistant. HOL Light's geometric-algebra library provides
-Riemannian inner-product spaces but no Christoffel/connection.
-Isabelle's AFP has nothing in this space. Coq's MathComp has
-neither Riemannian nor Lorentzian metric infrastructure. PhysLean
-ports physics formulas but has no curvature library. The HALF-ERC
-audit report's no-prior-art finding therefore stands.
+Mathlib contains the Koszul formula, existence and uniqueness of the
+Levi-Civita connection for finite-dimensional real Riemannian manifolds. It
+does not contain a Lorentzian version, a curvature tensor of a connection or
+a Bianchi identity at the pinned revision, as far as a text search of its
+sources shows. We found no Christoffel or connection library in the HOL
+Light, Isabelle AFP and MathComp material we searched. That search was not
+exhaustive.
 
 \subsection{Multi-session plan and open work}
 The bundle-level upgrade is an explicit five-session plan tracked
@@ -1333,8 +1253,7 @@ $\texttt{.neg}$/$\texttt{.sub}$ root-namespace helpers.
 Sessions 5 + 5b (\S\ref{sec:levi-civita}) ship
 \texttt{LeviCivita.lean}: the algebraic uniqueness kernel
 ($\texttt{leviCivita\_pointwise\_unique\_of\_koszul}$), the
-substantive 4-conjunct $\texttt{IsLeviCivita}$ predicate using
-Mathlib's $\texttt{extDerivFun}$, the wave-headline
+$\texttt{IsLeviCivita}$ predicate, the
 $\texttt{koszul\_identity\_of\_isLeviCivita}$ derivation closed via
 $\texttt{linear\_combination}$, and the composition uniqueness
 theorem $\texttt{leviCivita\_unique\_of\_isLeviCivita}$ via

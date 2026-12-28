@@ -1,32 +1,16 @@
-"""Phase 6e Wave 3: Nonlinear diffeomorphism invariance (path-b).
+"""The Dirac ``a_4`` coefficients compared with their form in Stelle's basis.
 
 Numerical companion to ``lean/SKEFTHawking/NonlinearDiffInvariance.lean``.
 
-Path-(b) direct check that the Seeley-DeWitt heat-kernel effective
-Lagrangian is **diffeomorphism-invariant order-by-order** in the
-asymptotic expansion at orders ``a_0, a_2, a_4``.
-
-For a scalar density ``L`` built from polynomial scalar curvature
-invariants, the variation under ``x^μ → x^μ + ξ^μ`` is a total
-divergence, so the action ``∫ √g L`` is diff-invariant on closed
-manifolds (Wald 1984 §E.1).  The "anomaly residual" at order ``n`` is
-the algebraic mismatch between the same density expressed in two
-equivalent scalar-invariant bases — for the Wave 1 Christensen-Duff
-Dirac coefficient bundle this residual vanishes identically (Wave 2
-main theorem ``a4_density_eq_a4_density_in_RC2GB_basis``).
+The comparison checks the arithmetic of the change of basis.  It is not a test
+of diffeomorphism invariance: every constant combination of ``R²``, ``R_μν²``
+and ``R_μνρσ²`` is a scalar density with an invariant action.  Shifted
+coefficients fail the comparison because they are not the Dirac values.
 
 Submodules:
 
-- ``variational_check`` — order-by-order anomaly-residual evaluators
-  + canonical / perturbed coefficient bundles
-- ``anomaly_hunt`` — automated parameter-grid scan for diff-anomalies
-  at ``a_4``; falsifier with deliberately broken bundle
-
-Correctness-push: at SM-relevant fermion counts ``N_f ∈ [1, 27]`` and
-realistic curvature inputs, the Wave 1 Christensen-Duff Dirac bundle
-satisfies path-b diff invariance to machine precision.  A
-deliberately perturbed bundle (single coefficient shifted by an
-arbitrary ``δ``) is detected as non-invariant.
+- ``variational_check`` — coefficient bundles and the difference at each order
+- ``anomaly_hunt`` — the largest difference on a grid of curvature values
 """
 
 from src.diff_invariance.variational_check import (

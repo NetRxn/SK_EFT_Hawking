@@ -1,28 +1,20 @@
-"""Phase 6e Wave 4: Nonlinear Einstein Field Equations from ADW.
+"""Static limit of the emergent field equation and bookkeeping of ``α_ADW``.
 
-Numerical companion to ``lean/SKEFTHawking/NonlinearEFE.lean``.
+Numerical companion to ``lean/SKEFTHawking/StaticSource.lean`` and
+``lean/SKEFTHawking/NonlinearEFE.lean``.
 
-At the trace level of the variational EFE
-``δS/δe^a_μ = 0  →  R + α_HC · 𝒜₄ + 8π G_N · T = 0``,
-the Wave-1 Christensen-Duff Dirac calibration absorbs the Einstein +
-matter trace into the Sakharov-Adler baseline at ``α_ADW = 1``, so the
-trace-level residual is the deviation
-``8π G_N · ρ_ADW · (α_ADW − 1)``.
-
-The Wave 4 **load-bearing correctness-push** is a Decision-Gate-style
-biconditional: under positive Newton constant and non-zero matter
-source, this residual vanishes iff ``α_ADW = 1``.
+The linearized field equation has one coupling for every component of the
+metric.  A static source therefore gives equal spatial and temporal
+potentials, so the post-Newtonian parameter ``γ`` is 1 for every nonzero
+``α_ADW``, and the field depends on the coupling and the density only through
+their product.
 
 Submodules:
 
-- ``efe_solver`` — trace-level EFE residual evaluator at
-  representative-background scans (Schwarzschild, de Sitter,
-  FLRW radiation)
-- ``T_emerg_vs_matter`` — emergent vs bare-matter stress-energy trace
-  comparator with linear-in-(α-1) deviation channel
-- ``observable_prediction`` — PPN-style observable ratios (deflection,
-  perihelion precession, ringdown frequency) under the ADW α_ADW
-  rescaling, plus VLBI / MESSENGER / GWTC-3 floor checks
+- ``static_source`` — the static solution and ``γ``
+- ``efe_solver`` — ``8πG ρ (α − 1)``, the difference of two source terms, and
+  curvature invariants of three backgrounds
+- ``T_emerg_vs_matter`` — the sources ``αρ`` and ``ρ`` compared
 """
 
 from src.nonlinear_efe.efe_solver import (
@@ -40,13 +32,9 @@ from src.nonlinear_efe.T_emerg_vs_matter import (
     deviation_channel,
     deviation_detectable_at_floor,
 )
-from src.nonlinear_efe.observable_prediction import (
-    ObservableSignature,
-    deflection_signature,
-    precession_signature,
-    ringdown_signature,
-    deviation_below_observation_floor,
-    cross_channel_signature_table,
+from src.nonlinear_efe.static_source import (
+    static_perturbation,
+    ppn_gamma,
 )
 
 __all__ = [
@@ -61,10 +49,6 @@ __all__ = [
     "compare_emergent_vs_matter",
     "deviation_channel",
     "deviation_detectable_at_floor",
-    "ObservableSignature",
-    "deflection_signature",
-    "precession_signature",
-    "ringdown_signature",
-    "deviation_below_observation_floor",
-    "cross_channel_signature_table",
+    "static_perturbation",
+    "ppn_gamma",
 ]

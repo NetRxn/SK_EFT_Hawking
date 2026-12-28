@@ -2946,33 +2946,6 @@ CITATION_REGISTRY = {
                  '`inprep: True` discriminator marks this entry as '
                  'exempt from primary-source-cache requirement.',
     },
-    'DiffInvariance2026': {
-        'authors': 'Roehm, J. G.',
-        'title': 'Path-(b) order-by-order diffeomorphism invariance of '
-                 'the Seeley-DeWitt heat-kernel effective action',
-        'journal': 'in preparation',
-        'volume': None,
-        'page': None,
-        'year': 2026,
-        'doi': None,
-        'arxiv': None,
-        'doi_verified': True,
-        'inprep': True,
-        'primary_source_path': None,
-        'used_in': ['papers/paper42_nonlinear_efe/paper_draft.tex'],
-        'provides': ['Phase 6e Wave 3 NonlinearDiffInvariance.lean Lean '
-                     'formalization + Decision Gate E.3 PASS verdict '
-                     '(companion of paper41, in preparation 2026)'],
-        'notes': 'In-preparation self-cite to companion paper41 '
-                 '(`papers/paper41_diff_invariance/paper_draft.tex`). The '
-                 '`NonlinearDiffInvariance` Lean module exists and is '
-                 'verified (Phase 6e Wave 3 SHIPPED 2026-04-28). Registry '
-                 'entry created to satisfy Gate 1 CitationIntegrity binary '
-                 'criterion. Flag as `year: 2026, journal: in preparation` '
-                 'until paper41 is submitted and a journal venue is assigned. '
-                 '`inprep: True` discriminator marks this entry as exempt '
-                 'from primary-source-cache requirement.',
-    },
     'BertiCardosoStarinets2009': {
         'authors': 'Berti, E., Cardoso, V., Starinets, A. O.',
         'title': 'Quasinormal modes of black holes and black branes',
@@ -3022,8 +2995,8 @@ CITATION_REGISTRY = {
     },
     'Roehm2026Wave4': {
         'authors': 'Roehm, J. G.',
-        'title': 'Variational nonlinear Einstein field equations from '
-                 'the ADW emergent-gravity programme',
+        'title': 'The static limit of an induced gravitational field '
+                 'equation with one coupling',
         'journal': 'in preparation',
         'volume': None,
         'page': None,
@@ -3034,11 +3007,9 @@ CITATION_REGISTRY = {
         'inprep': True,
         'primary_source_path': None,
         'used_in': ['papers/paper42b_cc_emergent/paper_draft.tex'],
-        'provides': ['Phase 6e Wave 4 NonlinearEFE.lean Lean formalization '
-                     '+ trace-level Decision-Gate-style biconditional '
-                     '(efeResidualTrace = 0 iff α_ADW = 1) + multi-channel '
-                     'PPN observable predictions (companion of paper42, in '
-                     'preparation 2026)'],
+        'provides': ['Static solution of the linearized field equation '
+                     '(StaticSource.lean): gamma = 1 for every nonzero '
+                     'alpha_ADW, field depends on G*rho only'],
         'notes': 'In-preparation self-cite to companion paper42 '
                  '(`papers/paper42_nonlinear_efe/paper_draft.tex`). The '
                  '`NonlinearEFE` Lean module exists and is verified '
@@ -3354,8 +3325,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6e/primary-sources/Berti2015.pdf',
-        'used_in': ['papers/paper40_higher_curvature/paper_draft.tex',
-                    'papers/paper42_nonlinear_efe/paper_draft.tex'],
+        'used_in': ['papers/paper40_higher_curvature/paper_draft.tex'],
         'provides': ['Comprehensive review of GR tests including binary-pulsar '
                      'period-decay precision (Hulse-Taylor, Damour-Taylor 1991; '
                      'Weisberg-Huang 2016) and projected sensitivities for '

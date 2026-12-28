@@ -107,7 +107,7 @@ We work entirely in momentum-space de Donder gauge, where the
 linearized Einstein tensor takes the simple form
 \begin{equation}
 \label{eq:gone-deDonder}
-G^{(1)}_{\mu\nu}(k) = -\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
+G^{(1)}_{\mu\nu}(k) = \tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
 \end{equation}
 with $\bar{h}_{\mu\nu} = h_{\mu\nu} - \tfrac{1}{2}\,\eta_{\mu\nu}\,h$
 the trace-reversed perturbation~\cite{Carroll2004,MTW1973}. This
@@ -206,7 +206,7 @@ Eq.~\eqref{eq:gone-deDonder}~\cite{Carroll2004,MTW1973}. We formalize
 this as
 \begin{equation}
 \label{eq:linEinsteinDeDonder}
-G^{(1)}_{\mu\nu}(k) = -\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
+G^{(1)}_{\mu\nu}(k) = \tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu},
 \end{equation}
 a function of $(k^{2}, \bar{h})$ that is purely algebraic. The
 properties
@@ -219,7 +219,7 @@ $G^{(1)}(k, h_{1}+h_{2}) = G^{(1)}(k, h_{1}) + G^{(1)}(k, h_{2})$
 \item Symmetry inheritance: if $\bar{h}$ is symmetric, so is
 $G^{(1)}$ (Lean: \texttt{linEinstein\_symm}).
 \item Trace identity:
-$\eta^{\mu\nu} G^{(1)}_{\mu\nu}(k, \bar{h}) = \tfrac{1}{2}\,k^{2}\,h$
+$\eta^{\mu\nu} G^{(1)}_{\mu\nu}(k, \bar{h}) = -\tfrac{1}{2}\,k^{2}\,h$
 when $\bar{h}$ is the trace-reverse of $h$ (Lean:
 \texttt{linEinstein\_trace\_eq}).
 \end{enumerate}
@@ -229,7 +229,7 @@ In de Donder gauge, the linearized Einstein equations
 $G^{(1)}_{\mu\nu} = 8\pi\,\GNemerg\,T_{\mu\nu}$ become
 \begin{equation}
 \label{eq:gw-eom}
--\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu}(k) = 8\pi\,\GNemerg\,T_{\mu\nu}(k),
+\tfrac{1}{2}\,k^{2}\,\bar{h}_{\mu\nu}(k) = 8\pi\,\GNemerg\,T_{\mu\nu}(k),
 \end{equation}
 i.e.\ the Klein--Gordon wave equation with source $T_{\mu\nu}$ for
 spin-2 fluctuations, identifying $\GNemerg$ as the gravitational

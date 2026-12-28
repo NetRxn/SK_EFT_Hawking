@@ -8345,14 +8345,15 @@ def G_N_emergent_matches_observed(lambda_uv_gev, n_f, alpha_adw=1.0,
 def linearized_einstein_de_donder(k_sq, h_bar_munu):
     """Linearized Einstein tensor in momentum space, de Donder gauge.
 
-    G^(1)_μν(k) = -(1/2) k² h̄_μν
+    G^(1)_μν(k) = (1/2) k² h̄_μν
 
     where k² = η^αβ k_α k_β is the Minkowski-squared momentum and h̄_μν =
     h_μν - (1/2) η_μν · trace(h) is the trace-reversed perturbation. In
     de Donder (harmonic) gauge ∂^μ h̄_μν = 0, the off-diagonal terms
     in the full G^(1) expression vanish, leaving the simple wave-
-    operator form. This is the canonical "spin-2 wave equation" of
-    linearized GR.
+    operator form G^(1)_μν = -(1/2) □ h̄_μν, with □ → -k² in Fourier
+    space. A static positive mass then gives h_00 > 0, which is an
+    attractive potential.
 
     Lean: LinearizedEFE.linEinsteinDeDonder
     Aristotle: manual
@@ -8373,7 +8374,34 @@ def linearized_einstein_de_donder(k_sq, h_bar_munu):
     h_bar = np.asarray(h_bar_munu, dtype=float)
     if h_bar.shape != (4, 4):
         raise ValueError("h_bar_munu must be 4x4.")
-    return -0.5 * float(k_sq) * h_bar
+    return 0.5 * float(k_sq) * h_bar
+
+
+def static_dust_potential(G, rho, k_sq):
+    """Diagonal entry ``8πGρ/k²`` of the field of static dust.
+
+    The linearized equation ``(1/2) k² h̄_μν = 8πG T_μν`` with
+    ``T_00 = ρ`` has the solution ``h_μν = (8πGρ/k²) δ_μν``.
+
+    Lean: StaticSource.solvesStatic_iff
+    Aristotle: manual
+    Source: Carroll, "Spacetime and Geometry" (2004) §7.2 (Newtonian limit).
+
+    Parameters
+    ----------
+    G, rho : float
+        Newton constant and mass density in natural units.
+    k_sq : float
+        Square of the spatial wave vector; nonzero.
+
+    Returns
+    -------
+    float
+        Common value of ``h_00``, ``h_11``, ``h_22`` and ``h_33``.
+    """
+    if k_sq == 0:
+        raise ValueError("k_sq must be nonzero.")
+    return 8.0 * np.pi * float(G) * float(rho) / float(k_sq)
 
 
 def trace_reverse_perturbation(h_munu):
@@ -9641,11 +9669,7 @@ def higher_curvature_predicted_in_observational_band(N_f, bound_value):
 # ════════════════════════════════════════════════════════════════════
 
 def diff_invariance_anomaly_residual_a0(N_f):
-    """Path-b anomaly residual at order a_0.
-
-    a_0 is a constant scalar (= 4 N_f / (4π)²); its variation under
-    any infinitesimal coordinate transformation is identically zero,
-    so the residual is exactly 0 by construction.
+    """The constant 0: no comparison is made at order a_0.
 
     Lean: NonlinearDiffInvariance.pathB_residual_a0
     Aristotle: manual
@@ -9657,11 +9681,7 @@ def diff_invariance_anomaly_residual_a0(N_f):
 
 
 def diff_invariance_anomaly_residual_a2(N_f, R):
-    """Path-b anomaly residual at order a_2.
-
-    a_2 = c_R(N_f) · R is a polynomial in the scalar invariant R; under
-    any diff transformation R transforms as a scalar, so a_2 transforms
-    covariantly and the residual vanishes for any R.
+    """The constant 0: no comparison is made at order a_2.
 
     Lean: NonlinearDiffInvariance.pathB_residual_a2
     Aristotle: manual
@@ -9673,9 +9693,10 @@ def diff_invariance_anomaly_residual_a2(N_f, R):
 
 
 def diff_invariance_anomaly_residual_a4(N_f, R, R_sq, Ricci_sq, Riemann_sq):
-    """Path-b anomaly residual at order a_4.
+    """Difference between two forms of the Dirac a_4 density.
 
-    Computes the basis-change residual:
+    It checks the change of basis and is not a test of diffeomorphism
+    invariance, which holds for every constant combination of the scalars:
 
         residual_a4 = a_4 in {R², R_μν², R_μνρσ²} basis
                     − a_4 in Stelle {R², C², 𝒢} basis
@@ -9700,9 +9721,9 @@ def diff_invariance_anomaly_residual_a4(N_f, R, R_sq, Ricci_sq, Riemann_sq):
 
 def diff_invariance_holds_at_order(order, N_f, R, R_sq, Ricci_sq,
                                      Riemann_sq):
-    """Boolean wrapper: path-b residual at given order is below tolerance.
+    """True if the difference at the given order is below tolerance.
 
-    Returns True iff the order-n anomaly residual is below
+    Compares the residual with
     ``DIFF_INVARIANCE_PARAMS['PATH_B_RESIDUAL_TOLERANCE']``.
 
     Lean: NonlinearDiffInvariance.DiffInvariantAt,
@@ -9730,17 +9751,10 @@ def diff_invariance_holds_at_order(order, N_f, R, R_sq, Ricci_sq,
 
 def diff_invariance_holds_order_by_order(N_f, R, R_sq, Ricci_sq,
                                            Riemann_sq):
-    """Path-(b) order-by-order diff-invariance check.
+    """True if the difference is below tolerance at the orders 0, 2 and 4.
 
-    Returns True iff the path-b anomaly residual vanishes at all canonical
-    orders ``DIFF_INVARIANCE_PARAMS['ORDER_LIST'] = (0, 2, 4)``. For the
-    Wave 1 Christensen-Duff Dirac bundle this is True identically by
-    Wave 2's basis-change identity at order a_4 plus structural
-    triviality at orders a_0 and a_2.
-
-    This is the **Wave 3 correctness-push anchor**: if False at any
-    order, the ADW emergent-gravity claim is falsified at the nonlinear
-    level (see roadmap §Track C).
+    Only order 4 has content: the Dirac a_4 density agrees with its form in
+    Stelle's basis.  This does not test diffeomorphism invariance.
 
     Lean: NonlinearDiffInvariance.H_NonlinearDiffInvariance,
           NonlinearDiffInvariance.dirac_H_NonlinearDiffInvariance
@@ -9757,19 +9771,10 @@ def diff_invariance_holds_order_by_order(N_f, R, R_sq, Ricci_sq,
 # ════════════════════════════════════════════════════════════════════
 # Phase 6e Wave 4 — Nonlinear Einstein Field Equations from ADW
 # ════════════════════════════════════════════════════════════════════
-# At the trace level of the variational EFE
-#   δS/δe^a_μ = 0  →  R + α_HC · 𝒜₄(R, R_μν², R_μνρσ²) = 8π G_N · T_emerg_trace
-# the Wave-1 Christensen-Duff Dirac calibration absorbs the Einstein
-# + matter trace into the Sakharov-Adler baseline at α_ADW = 1, so the
-# residual is the deviation `8π G_N · ρ_ADW · (α_ADW − 1)`.
-#
-# This Python module mirrors the Lean module
-# ``SKEFTHawking.NonlinearEFE`` and supplies numerical evaluators for:
-#   - emergent vs matter stress-energy traces and their deviation
-#   - trace-level EFE residual + closed-form (α_ADW − 1) channel
-#   - PPN-style observable ratios (deflection / precession / ringdown)
-#     under the ADW α_ADW rescaling
-#   - higher-curvature correction at representative backgrounds
+# Functions of the coefficient α_ADW that mirror ``SKEFTHawking.NonlinearEFE``.
+# They are not observables of the model: the static field has γ = 1 for every
+# nonzero α_ADW and depends on G and the mass only through their product
+# (``SKEFTHawking.StaticSource``).
 # ════════════════════════════════════════════════════════════════════
 
 def emergent_stress_energy_trace(rho_ADW, alpha_ADW):
@@ -9797,10 +9802,7 @@ def matter_stress_energy_trace(rho_ADW):
 
 
 def emergent_minus_matter_stress_energy_trace(rho_ADW, alpha_ADW):
-    """Linear deviation channel: ``T_emerg − T_matter = (α_ADW − 1) · ρ_ADW``.
-
-    The load-bearing observable channel of Wave 4: any non-zero
-    deviation indicates ``α_ADW ≠ 1`` (and conversely).
+    """Difference of the two sources, ``(α_ADW − 1) · ρ_ADW``.
 
     Lean: NonlinearEFE.emergentStressEnergyTrace_minus_matter_eq
     Aristotle: manual
@@ -9810,13 +9812,11 @@ def emergent_minus_matter_stress_energy_trace(rho_ADW, alpha_ADW):
 
 
 def efe_residual_trace(G_N, rho_ADW, alpha_ADW):
-    """Trace-level EFE residual under ADW α_ADW rescaling.
+    """The function ``8π G_N · ρ_ADW · (α_ADW − 1)``.
 
-    ``residual = 8π G_N · ρ_ADW · (α_ADW − 1)``.
-
-    The residual vanishes iff ``α_ADW = 1`` (under positive G_N,
-    non-zero ρ_ADW).  This is the Wave 4 Decision-Gate biconditional
-    (nonlinear analogue of Wave 1's Decision Gate E.2).
+    It is the difference between the source terms ``8πG(αρ)`` and
+    ``8πGρ``.  It vanishes at ``α_ADW = 1`` because of the factor in its
+    definition, and does not constrain the model.
 
     Lean: NonlinearEFE.efeResidualTrace,
           NonlinearEFE.efeResidualTrace_eq_zero_iff_alpha_unity
@@ -9828,12 +9828,12 @@ def efe_residual_trace(G_N, rho_ADW, alpha_ADW):
 
 
 def deflection_ratio(alpha_ADW):
-    """Light-deflection observable ratio ``δθ_ADW / δθ_GR = α_ADW``.
+    """The function ``α_ADW``: deflection at fixed Lagrangian mass, in units
+    of its value for ``G_N_sakharov``.
 
-    Linearized PPN under direct G_N rescaling.  Multiplicative factor
-    by which the ADW model rescales solar-deflection observations
-    relative to the Eddington/GR baseline (1.751 arcsec at the solar
-    limb; Will 2018 §4.1).
+    Orbits measure the product ``G·M``.  At fixed ``G·M`` the ratio is 1 for
+    every ``α_ADW``, so this is not an observable of the model
+    (Lean: StaticSource.static_field_eq_of_mul_eq).
 
     Lean: NonlinearEFE.deflectionRatio
     Aristotle: manual
@@ -9843,13 +9843,12 @@ def deflection_ratio(alpha_ADW):
 
 
 def precession_ratio(alpha_ADW):
-    """Perihelion-precession observable ratio ``(2 α_ADW + 1) / 3``.
+    """The function ``(2 α_ADW + 1) / 3``.
 
-    PPN formula ``δφ/δφ_GR = (2 + 2γ − β)/3`` with ``γ = α_ADW``,
-    ``β = 1`` under the ADW substrate-rescaling model (Will 2018
-    Eq. 4.31).  Equals 1 iff ``α_ADW = 1``; deviation is ``2(α-1)/3``
-    (substantively *non-trivial* coefficient — the cross-channel
-    multi-observation prediction).
+    It is the PPN factor ``(2 + 2γ − β)/3`` at ``γ = α_ADW``, ``β = 1``.  The
+    linearized equation of the model gives ``γ = 1`` for every nonzero
+    ``α_ADW`` (Lean: StaticSource.gamma_eq_one_emergent), so this is not the
+    perihelion advance of the model.
 
     Lean: NonlinearEFE.precessionRatio,
           NonlinearEFE.precessionRatio_eq_one_iff_alpha_unity,
@@ -9861,10 +9860,10 @@ def precession_ratio(alpha_ADW):
 
 
 def ringdown_ratio(alpha_ADW):
-    """Ringdown-frequency ratio ``ω_ADW / ω_GR = α_ADW`` (linearized).
+    """The function ``α_ADW``.  It is not a ringdown frequency.
 
-    Linearized rescaling of the Schwarzschild fundamental ℓ=2 mode
-    under ADW G_N → α_ADW · G_N_sakharov.
+    A Schwarzschild frequency is proportional to ``1/(G·M)``, which does not
+    change at fixed ``G·M``.
 
     Lean: NonlinearEFE.ringdownRatio
     Aristotle: manual

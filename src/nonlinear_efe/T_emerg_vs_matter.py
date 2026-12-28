@@ -1,10 +1,9 @@
-"""Emergent vs bare-matter stress-energy trace comparator.
+"""The sources ``αρ`` and ``ρ`` compared.
 
 Mirrors ``emergentStressEnergyTrace``, ``matterStressEnergyTrace``, and
 ``emergentStressEnergyTrace_minus_matter_eq`` in
-``lean/SKEFTHawking/NonlinearEFE.lean``.  The deviation channel
-``T_emerg − T_matter = (α_ADW − 1) · ρ_ADW`` is the linear-response
-content of Wave 4.
+``lean/SKEFTHawking/NonlinearEFE.lean``.  Their
+difference is ``(α_ADW − 1) · ρ_ADW``.
 """
 
 from __future__ import annotations

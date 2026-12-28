@@ -404,3 +404,14 @@ AttributionContentSweep I1 visit).
 - Stage-13 redo required: no (no content changed — this records a dependency the
   draft already does not have)
 - Rationale: Retire the unused planned names from the active I1 roster. They correspond to the registered Curvature, KerrSchild, ExactSolutions and TetradFormalism modules respectively. The original Phase 6f record remains in the append log, and the draft cites the shipped sources.
+
+## 2026-12-28: Levi-Civita uniqueness restated (issue 640)
+
+- Lift action: text correction; no source or module registration changes.
+- Sections: "Levi-Civita uniqueness without positivity" and "What is claimed".
+- `leviCivita_unique_of_isLeviCivita` now assumes differentiability only of the form and of the field
+  being differentiated. The passage that called the earlier statement vacuous is replaced by the new
+  hypotheses, the theorem that refutes the old one and the flat example.
+- The novelty statement now credits the pinned Mathlib with the Koszul formula, Riemannian existence
+  and uniqueness, and the Leibniz form of the Jacobi identity.
+- Stage-13 redo required: yes, for these two subsections.

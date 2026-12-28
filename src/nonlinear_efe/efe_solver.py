@@ -1,10 +1,8 @@
-"""Trace-level EFE residual evaluator at representative backgrounds.
+"""The function ``8πG ρ (α − 1)`` and curvature invariants of three backgrounds.
 
 Mirrors ``efeResidualTrace`` and the at-Dirac-balanced calibration
-theorem in ``lean/SKEFTHawking/NonlinearEFE.lean``.  Numerical
-companion: closes the Lean ↔ Python bridge for
-``efeResidualTrace_at_dirac_calibration_vanishes`` and the
-linear-in-(α-1) deviation form.
+theorem in ``lean/SKEFTHawking/NonlinearEFE.lean``.  The
+function is a difference of two source terms and does not constrain the model.
 """
 
 from __future__ import annotations

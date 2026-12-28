@@ -1,9 +1,9 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 APR 2026 10:46
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.3.22)  28 DEC 2026 02:41
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
-**papers/paper42b_cc_emergent/paper_draft.tex
-(./papers/paper42b_cc_emergent/paper_draft.tex
+**paper_draft.tex
+(./paper_draft.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
 (/usr/local/texlive/2026/texmf-dist/tex/latex/revtex/revtex4-2.cls
@@ -395,7 +395,7 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 \Hy@SectionHShift=\skip59
 )
 \c@theorem=\count319
- (papers/paper42b_cc_emergent/../../docs/counts.tex)
+ (../../docs/counts.tex)
 Class revtex4-2 Info: Unrecognized LaTeX tabular. Please update this document c
 lass! (Proceeding with fingers crossed.) on input line 23.
 Class revtex4-2 Info: cite was not loaded (OK!) on input line 23.
@@ -406,7 +406,7 @@ Class revtex4-2 Info: multicol was not loaded (OK!) on input line 23.
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count320
 )
-(papers/paper42b_cc_emergent/paper_draft.aux)
+(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.aux)
 \openout1 = `paper_draft.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 23.
@@ -452,8 +452,8 @@ e
 ))
 Package hyperref Info: Link coloring OFF on input line 23.
 
-(papers/paper42b_cc_emergent/paper_draft.out)
-(papers/paper42b_cc_emergent/paper_draft.out)
+(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.out)
+(/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.out)
 \@outlinefile=\write4
 \openout4 = `paper_draft.out'.
 
@@ -472,23 +472,23 @@ LaTeX Font Info:    Trying to load font information for U+msb on input line 38.
 (/usr/local/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Underfull \hbox (badness 1292) in paragraph at lines 123--125
+Underfull \hbox (badness 1292) in paragraph at lines 129--131
 \OT1/cmr/m/n/10 The mi-cro-scopic New-ton con-stant un-der the ADW
  []
 
 
-Underfull \hbox (badness 1082) in paragraph at lines 129--134
+Underfull \hbox (badness 1082) in paragraph at lines 135--140
 \OT1/cmr/m/n/10 at the Sakharov-Adler cal-i-bra-tion $\OML/cmm/m/it/10 [] \OT1
 /cmr/m/n/10 = 1$ this
  []
 
 
-Underfull \hbox (badness 1194) in paragraph at lines 129--134
+Underfull \hbox (badness 1194) in paragraph at lines 135--140
 \OT1/cmr/m/n/10 matches the Phase 6a.1 emer-gent New-ton con-stant
  []
 
 
-Overfull \hbox (7.42348pt too wide) detected at line 142
+Overfull \hbox (7.42348pt too wide) detected at line 148
 [][][]\OML/cmm/m/it/10 ^^NG[]\OT1/cmr/m/n/10 (^^C[]\OML/cmm/m/it/10 ; N[]; []\
 OT1/cmr/m/n/10 )  =  (\OML/cmm/m/it/10 [] \OMS/cmsy/m/n/10 ^^@ \OT1/cmr/m/n/10
  1) \OMS/cmsy/m/n/10 ^^A \OML/cmm/m/it/10 G[]\OT1/cmr/m/n/10 (^^C[]\OML/cmm/m/i
@@ -496,255 +496,255 @@ t/10 ; N[]\OT1/cmr/m/n/10 )\OML/cmm/m/it/10 :
  []
 
 [1{/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}]
-Underfull \hbox (badness 10000) in paragraph at lines 151--155
+Underfull \hbox (badness 10000) in paragraph at lines 157--161
 \OT1/cmr/m/n/10 encoded in our Lean mod-ule as the ra-tio-nal
  []
 
 
-Underfull \hbox (badness 1320) in paragraph at lines 151--155
+Underfull \hbox (badness 1320) in paragraph at lines 157--161
 \OT1/cmr/m/n/10 ^^C[] = 26\OML/cmm/m/it/10 =\OT1/cmr/m/n/10 10[] [][]$ and in t
 he Python pipeline
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 171--179
+Underfull \hbox (badness 10000) in paragraph at lines 177--185
 []\OT1/cmr/m/n/10 The proof uses the stan-dard $\OML/cmm/m/it/10 ^^Y < \OT1/cmr
 /m/n/10 3\OML/cmm/m/it/10 :\OT1/cmr/m/n/10 15$
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 171--179
+Underfull \hbox (badness 10000) in paragraph at lines 177--185
 \OT1/cmr/m/n/10 bound (Math-lib \OT1/cmtt/m/n/10 Real.pi[]lt[]d2\OT1/cmr/m/n/10
  ) to es-tab-lish
  []
 
 
-Underfull \hbox (badness 2689) in paragraph at lines 171--179
+Underfull \hbox (badness 2689) in paragraph at lines 177--185
 \OT1/cmr/m/n/10 (4\OML/cmm/m/it/10 ^^Y\OT1/cmr/m/n/10 )[] \OML/cmm/m/it/10 < \O
 T1/cmr/m/n/10 160$, hence $\OML/cmm/m/it/10 a[]\OT1/cmr/m/n/10 (16) \OML/cmm/m/
 it/10 > \OT1/cmr/m/n/10 4\OML/cmm/m/it/10 =\OT1/cmr/m/n/10 10$; com-bined
  []
 
 
-Underfull \hbox (badness 3029) in paragraph at lines 171--179
+Underfull \hbox (badness 3029) in paragraph at lines 177--185
 \OT1/cmr/m/n/10 with $\OML/cmm/m/it/10 M[] \OMS/cmsy/m/n/10 ' \OT1/cmr/m/n/10 2
 \OML/cmm/m/it/10 :\OT1/cmr/m/n/10 07 \OMS/cmsy/m/n/10 ^^B \OT1/cmr/m/n/10 10[]$
  this yields $^^C[] \OML/cmm/m/it/10 >
  []
 
 
-Overfull \hbox (7.6777pt too wide) in paragraph at lines 171--179
+Overfull \hbox (7.6777pt too wide) in paragraph at lines 177--185
 \OT1/cmtt/m/n/10 Microscopic[]at[]planck[]natural[]far[]exceeds[]observed
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 171--179
+Underfull \hbox (badness 10000) in paragraph at lines 177--185
 \OT1/cmr/m/n/10 is closed via this chain in
  []
 
 
-Overfull \hbox (19.2755pt too wide) in paragraph at lines 171--179
+Overfull \hbox (19.2755pt too wide) in paragraph at lines 177--185
 \OT1/cmtt/m/n/10 lean/SKEFTHawking/MicroscopicCoefficientMatch.lean\OT1/cmr/m/n
 /10 . 
  []
 
 
-Underfull \hbox (badness 1418) in paragraph at lines 206--207
+Underfull \hbox (badness 1418) in paragraph at lines 212--213
  []\OT1/cmtt/m/n/10 cc[]intermediate\OT1/cmr/m/n/10 : nei-ther re-solved nor re
 -pro-
  []
 
-<figures/fig_lambda_emerg_parameter_scan.png, id=112, 1405.25pt x 602.25pt>
+<figures/fig_lambda_emerg_parameter_scan.png, id=113, 1405.25pt x 602.25pt>
 File: figures/fig_lambda_emerg_parameter_scan.png Graphic file (type png)
 <use figures/fig_lambda_emerg_parameter_scan.png>
 Package pdftex.def Info: figures/fig_lambda_emerg_parameter_scan.png  used on i
-nput line 219.
+nput line 225.
 (pdftex.def)             Requested size: 510.0pt x 218.57423pt.
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 235.
+(hyperref)                removing `math shift' on input line 241.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\delta' on input line 235.
+(hyperref)                removing `\delta' on input line 241.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 235.
+(hyperref)                removing `subscript' on input line 241.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 235.
+(hyperref)                removing `math shift' on input line 241.
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 254--264
+Underfull \hbox (badness 10000) in paragraph at lines 260--270
 []\OT1/cmr/m/n/10 The sub-stan-tive cross-bridge to
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 254--264
+Underfull \hbox (badness 10000) in paragraph at lines 260--270
 \OT1/cmr/m/n/10 Phase 6a.1 is the cal-i-bra-tion wit-ness
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 254--264
+Underfull \hbox (badness 10000) in paragraph at lines 260--270
 \OT1/cmtt/m/n/10 gNMicroscopic[]at[]alpha[]one[]eq[]G[]N[]emerg\OT1/cmr/m/n/10 
 : at
  []
 
 
-Underfull \hbox (badness 1275) in paragraph at lines 254--264
+Underfull \hbox (badness 1275) in paragraph at lines 260--270
 \OML/cmm/m/it/10 G[]\OT1/cmr/m/n/10 (^^C[]\OML/cmm/m/it/10 ; N[]; \OT1/cmr/m/n/
 10 1)$. The Lean proof body in-vokes
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 254--264
+Underfull \hbox (badness 10000) in paragraph at lines 260--270
 \OT1/cmtt/m/n/10 HeatKernelExpansion.G[]N[]from[]a2[]eq[]G[]N[]sakharov
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 278--285
+Underfull \hbox (badness 10000) in paragraph at lines 284--291
 \OT1/cmr/m/n/10 established by the Lean the-o-rem
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 278--285
+Underfull \hbox (badness 10000) in paragraph at lines 284--291
 \OT1/cmtt/m/n/10 higherCurvature[]stelle[]sum[]eq\OT1/cmr/m/n/10 . Com-bin-ing
  []
 
 
-Underfull \hbox (badness 1194) in paragraph at lines 278--285
+Underfull \hbox (badness 1194) in paragraph at lines 284--291
 \OT1/cmr/m/n/10 with $\OML/cmm/m/it/10 N[] > \OT1/cmr/m/n/10 0$ gives the stric
 t-negativity ag-gre-gate
  []
 
 [2{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc
 }]
-Underfull \hbox (badness 10000) in paragraph at lines 294--301
+Underfull \hbox (badness 10000) in paragraph at lines 300--307
 \OT1/cmr/m/n/10 encoding the Wave 5 microscopic-macroscopic
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 294--301
+Underfull \hbox (badness 10000) in paragraph at lines 300--307
 \OT1/cmr/m/n/10 match as a sin-gle Prop con-sum-able down-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 294--301
+Underfull \hbox (badness 10000) in paragraph at lines 300--307
 \OT1/cmr/m/n/10 stream. The Dirac wit-ness the-o-rem
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 294--301
+Underfull \hbox (badness 10000) in paragraph at lines 300--307
 \OT1/cmtt/m/n/10 dirac[]H[]MicroscopicCoefficientMatch[]at[]alpha[]one
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 294--301
+Underfull \hbox (badness 10000) in paragraph at lines 300--307
 \OT1/cmr/m/n/10 closes it un-der pos-i-tive $(^^C[]\OML/cmm/m/it/10 ; N[]\OT1/c
 mr/m/n/10 )$
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 294--301
+Underfull \hbox (badness 10000) in paragraph at lines 300--307
 \OT1/cmr/m/n/10 at $\OML/cmm/m/it/10 [] \OT1/cmr/m/n/10 = 1$; the fal-si-fier
  []
 
 
-Overfull \hbox (5.36775pt too wide) in paragraph at lines 294--301
+Overfull \hbox (5.36775pt too wide) in paragraph at lines 300--307
 \OT1/cmtt/m/n/10 perturbed[]alpha[]not[]H[]MicroscopicCoefficientMatch
  []
 
 
-Underfull \hbox (badness 2626) in paragraph at lines 304--314
+Underfull \hbox (badness 2626) in paragraph at lines 310--320
 []\OT1/cmr/m/n/10 A com-mon mo-ti-va-tion for emergent-gravity pro-
  []
 
 
-Overfull \hbox (80.10892pt too wide) in paragraph at lines 328--339
+Overfull \hbox (80.10892pt too wide) in paragraph at lines 332--343
 []\OT1/cmr/m/n/10 The mod-ule \OT1/cmtt/m/n/10 lean/SKEFTHawking/MicroscopicCoe
 fficientMatch.lean
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 340--352
+Underfull \hbox (badness 10000) in paragraph at lines 344--356
 \OT1/cmr/m/n/10 in-vokes \OT1/cmtt/m/n/10 LinearizedEFE.G[]N[]emerg[]at[]alpha[
 ]one\OT1/cmr/m/n/10 ;
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 340--352
+Underfull \hbox (badness 10000) in paragraph at lines 344--356
 \OT1/cmr/m/n/10 the cross-bridge to Wave 1 in-vokes
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 340--352
+Underfull \hbox (badness 10000) in paragraph at lines 344--356
 \OT1/cmtt/m/n/10 HeatKernelExpansion.G[]N[]from[]a2[]eq[]G[]N[]sakharov\OT1/cmr
 /m/n/10 ;
  []
 
 
-Underfull \hbox (badness 3158) in paragraph at lines 340--352
+Underfull \hbox (badness 3158) in paragraph at lines 344--356
 \OT1/cmr/m/n/10 the cross-bridge to Wave 2 un-folds the Wave 2
  []
 
 
-Underfull \hbox (badness 1824) in paragraph at lines 340--352
+Underfull \hbox (badness 1824) in paragraph at lines 344--356
 \OT1/cmr/m/n/10 def-i-ni-tions \OT1/cmtt/m/n/10 a4[]alpha\OT1/cmr/m/n/10 , \OT1
 /cmtt/m/n/10 a4[]beta\OT1/cmr/m/n/10 , \OT1/cmtt/m/n/10 a4[]gamma \OT1/cmr/m/n/
 10 (P6 drift-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 340--352
+Underfull \hbox (badness 10000) in paragraph at lines 344--356
 \OT1/cmr/m/n/10 corol-lary \OT1/cmtt/m/n/10 higherCurvature[]stelle[]sum[]negat
 ive
  []
 
-[3 <papers/paper42b_cc_emergent/figures/fig_lambda_emerg_parameter_scan.png>]
-Underfull \hbox (badness 1622) in paragraph at lines 355--367
+[3 <./figures/fig_lambda_emerg_parameter_scan.png>]
+Underfull \hbox (badness 1622) in paragraph at lines 359--371
 []\OT1/cmr/m/n/10 Wave 5 closes De-ci-sion Gate E.4 with the ver-
  []
 
 
-Underfull \hbox (badness 5388) in paragraph at lines 355--367
+Underfull \hbox (badness 5388) in paragraph at lines 359--371
 \OT1/cmr/m/n/10 the ADW heat-kernel pro-gramme re-pro-duces the
  []
 
 
-Underfull \hbox (badness 1024) in paragraph at lines 355--367
+Underfull \hbox (badness 1024) in paragraph at lines 359--371
 \OT1/cmr/m/n/10 cal-i-bra-tion $\OML/cmm/m/it/10 [] \OT1/cmr/m/n/10 = 1$, pro-
 vid-ing the Wave 5 ex-
  []
 
 
-Underfull \hbox (badness 2142) in paragraph at lines 355--367
+Underfull \hbox (badness 2142) in paragraph at lines 359--371
 \OT1/cmr/m/n/10 pres-sion of the De-ci-sion Gate E.2 clo-sure at the
  []
 
 
-Underfull \hbox (badness 1122) in paragraph at lines 371--374
+Underfull \hbox (badness 1122) in paragraph at lines 375--378
  []\OT1/cmr/m/n/9 A. D. Sakharov, ``Vac-uum quan-tum fluc-tu-a-tions in
  []
 
 No file paper_draft.bbl.
-[4] (papers/paper42b_cc_emergent/paper_draft.aux)
+[4] (/private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_draft.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `paper_draft.out' has not changed.
-(rerunfilecheck)             Checksum: 3DC9E17A88D5ED53DC73C7D3706F7EDE;3717.
+(rerunfilecheck)             Checksum: A3F58562ABBB0B0D5A68AD0450192FFD;3719.
  ) 
 Here is how much of TeX's memory you used:
- 12377 strings out of 467525
- 184153 string characters out of 5418982
- 634528 words of memory out of 5000000
- 41097 multiletter control sequences out of 15000+600000
+ 12432 strings out of 467525
+ 185347 string characters out of 5418982
+ 636777 words of memory out of 5000000
+ 41153 multiletter control sequences out of 15000+600000
  635776 words of font info for 73 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,13n,79p,1082b,523s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,13n,79p,1054b,523s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx9.pfb></
@@ -765,12 +765,13 @@ xmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2026/tex
 mf-dist/fonts/type1/public/amsfonts/cm/cmti9.pfb></usr/local/texlive/2026/texmf
 -dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2026/texmf-
 dist/fonts/type1/public/amsfonts/cm/cmtt9.pfb></usr/local/texlive/2026/texmf-di
-st/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on papers/paper42b_cc_emergent/paper_draft.pdf (4 pages, 356537 
-bytes).
+st/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2026/texm
+f-dist/fonts/type1/public/cm-super/sfrm1000.pfb>
+Output written on /private/tmp/claude-501/s/979239003121/scratchpad/tx/paper_dr
+aft.pdf (4 pages, 357807 bytes).
 PDF statistics:
- 251 PDF objects out of 1000 (max. 8388607)
- 198 compressed objects within 2 object streams
+ 257 PDF objects out of 1000 (max. 8388607)
+ 201 compressed objects within 3 object streams
  46 named destinations out of 1000 (max. 500000)
  134 words of extra memory for PDF output out of 10000 (max. 10000000)
 

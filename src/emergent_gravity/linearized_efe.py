@@ -77,7 +77,7 @@ def trace_reversed_perturbation_array(h_munu: np.ndarray) -> np.ndarray:
 def linearized_einstein_de_donder_array(k_sq: float, h_bar_munu: np.ndarray) -> np.ndarray:
     """Linearized Einstein tensor in momentum space, de Donder gauge.
 
-    ``G^(1)_μν(k) = -(1/2) k² h̄_μν``
+    ``G^(1)_μν(k) = (1/2) k² h̄_μν``
 
     Wraps ``src.core.formulas.linearized_einstein_de_donder`` for the
     package-level API.
