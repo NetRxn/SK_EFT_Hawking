@@ -2594,31 +2594,27 @@ PARAMETER_PROVENANCE = {
         'value': -0.838,
         'unit': 'dimensionless',
         'tier': 'MEASURED',
-        'source': 'DESI Collaboration, DESI DR2 (DESI 2024.III + 2024.IV), arXiv:2404.03002',
-        'detail': 'DESI DR2 best-fit dark-energy equation-of-state at z=0: w₀ = -0.838 from '
-                  'CPL parameterization w(z) = w₀ + w_a · z/(1+z) combined with CMB + SN. '
-                  'Indicates ~3σ tension with w = -1 (cosmological constant).',
-        'doi': '10.48550/arXiv.2404.03002',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'DESI DR2 result. Phase 5y QTheoryNoGoTheorem proved no Volovik-'
-                              'family q-theory mechanism produces this time-evolving w(z); see '
-                              'DESIComparison.lean for the formal incompatibility theorem.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
+        'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Eq. (26)',
+        'detail': 'w₀ = -0.838 ± 0.055 in w(z) = w₀ + w_a · z/(1+z), from DESI DR2, CMB and '
+                  'Pantheon+ data.',
+        'doi': '10.1103/tr6y-kpc6',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached DESI DR2 PDF, Eq. (26).',
+        'human_verified_date': None,
+        'human_verified_notes': '',
         'notes': 'Phase 5y W4 / Phase 6a W4 cross-reference anchor for FLRW DE comparison.',
     },
     'FLRW.W_A_DESI_DR2': {
         'value': -0.62,
         'unit': 'dimensionless',
         'tier': 'MEASURED',
-        'source': 'DESI Collaboration, DESI DR2, arXiv:2404.03002',
-        'detail': 'DESI DR2 best-fit CPL slope at z=0: w_a ≈ -0.62 (dark energy weakening with '
-                  'time). Combined with w₀ = -0.838 gives the canonical "evolving DE" picture.',
-        'doi': '10.48550/arXiv.2404.03002',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'DESI DR2 result. See Phase 5y DESIComparison.lean.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
+        'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Eq. (26)',
+        'detail': 'w_a = -0.62 (+0.22, -0.19), from the same fit as w₀ = -0.838.',
+        'doi': '10.1103/tr6y-kpc6',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached DESI DR2 PDF, Eq. (26).',
+        'human_verified_date': None,
+        'human_verified_notes': '',
         'notes': 'Phase 5y W4 cross-reference.',
     },
     'FLRW.FLRW_NUMERICAL_TOLERANCE': {

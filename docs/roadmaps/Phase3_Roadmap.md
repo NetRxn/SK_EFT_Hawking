@@ -64,7 +64,7 @@
 **Key references to synthesize:**
 - Grozdanov-Hofman-Iqbal: photonization theorem, U(1) survival
 - Torrieri (2020): non-Abelian obstruction in fluids
-- Nastase-Sonnenschein (2025): non-Abelian Clebsch closure
+- Nastase-Sonnenschein (2025): a Lagrangian Euler-Yang-Mills equation for fluids with one velocity per color component. Direct non-Abelian versions of the Clebsch construction fail
 - Hofman-Iqbal: higher-form symmetry hydrodynamics framework
 - N=4 SYM holographic results (multiple sources)
 

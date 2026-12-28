@@ -1579,7 +1579,7 @@ LEGACY_DRAFT_DANGLING_REF_CEILING = 1
 #: on work nobody was asked to do. Inherited drift is frozen and itemised; a NEW drifted
 #: title fails the submission gate. **Lower this as titles are corrected; raising it
 #: needs a stated reason in the same commit.**
-BIBITEM_TITLE_DRIFT_CEILING = 6
+BIBITEM_TITLE_DRIFT_CEILING = 5
 
 #: Cited bibkeys with NO identifiers (`primary_source_path`/`doi`/`arxiv` all None) and NO
 #: declared `citation_class` — read by `citation_primary_sources_present` (ADR-014 D7).
@@ -1603,7 +1603,7 @@ BIBITEM_TITLE_DRIFT_CEILING = 6
 #: pushes the count over this ceiling, turning the check red. **Lower this as entries are
 #: established; back-filling `citation_class` onto the residue to lower it reproduces the very
 #: defect it records.**
-CITATION_UNDECLARED_CLASS_CEILING = 74
+CITATION_UNDECLARED_CLASS_CEILING = 73
 
 # ═══════════════════════════════════════════════════════════════════════
 # Axiom metadata — historical record (all axioms now removed)
@@ -3008,7 +3008,7 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
 # 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
-COUNT_LITERAL_CEILING = 71       # hardcoded "N theorems/modules/sorry" in paper prose
+COUNT_LITERAL_CEILING = 69       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -6106,8 +6106,8 @@ FLRW_PARAMS = {
     'W_LAMBDA': -1.0,                     # cosmological constant
     # ── DESI DR2 dark-energy fit anchor (for Phase 5y cross-reference) ─
     # See Phase 5y QTheoryNoGoTheorem.lean / DESIComparison.lean
-    'W_DE_DESI_DR2_TODAY': -0.838,        # w₀ from DESI DR2 (DR2 + CMB + SN)
-    'W_A_DESI_DR2': -0.62,                # w_a = dw/dz at z=0 (DESI DR2)
+    'W_DE_DESI_DR2_TODAY': -0.838,        # w₀, DESI DR2 + CMB + Pantheon+, arXiv:2503.14738 Eq. (26)
+    'W_A_DESI_DR2': -0.62,                # w_a of the same fit, w = w₀ + w_a z/(1+z)
     # ── Friedmann tolerance (Wave 4 correctness checks) ──────────────
     'FLRW_NUMERICAL_TOLERANCE': 1.0e-9,   # Friedmann ODE residual tolerance
 }
