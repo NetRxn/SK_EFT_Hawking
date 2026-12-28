@@ -252,15 +252,15 @@ Content: Why machine verification changes what theoretical physics can do — by
 
 Source: Paper 15 + WAVE_EXECUTION_PIPELINE.md + a curated trace of representative reviewer-driven corrections.
 
-**Paper I2: Verified Statistical Estimators and the lean-tensor-categories Library**
+**Paper I2: Modular Data of SU(2)_k at Every Level in Lean 4**
 
-Target: *Journal of Open Source Software* or *Computer Physics Communications* (software paper) plus companion Mathlib upstream PRs (Phase 5o Wave 5).
+Target: a formalization venue (ITP, CPP or *Annals of Formalized Mathematics*). The registered *JOSS* / *CPC* target fits the earlier software paper and needs a decision before submission.
 
-Audience: lattice physics, formal-verification community, mathematical-physics readers needing infrastructure.
+Audience: the formal-verification community; mathematical physicists who compute with modular data.
 
-Content: First verified jackknife and autocorrelation estimators (with the jackknife-variance-non-negative theorem); the 114-theorem lean-tensor-categories library covering the categorical hierarchy (Pivotal → Spherical → Balanced → Ribbon → Semisimple → Fusion → Modular), Hopf-algebra extensions (QuasitriangularBialgebra, RibbonHopfAlgebra), decidable algebraic number fields (Q(√2), Q(√5), Q(ζ₅), Q(ζ₁₆), Q(ζ₅) extensions, ComputableAdjoinRoot), and concrete instances (SU(2)_k fusion at k=1..5, Ising MTC, Fibonacci MTC, SU(3)_k k=1, 2). Mathlib upstream coordination memo. Reusable for any project needing verified MTC infrastructure (downstream: TPF construction, fault-tolerant-quantum-computing certification, anyonic-gate verification, conformal-field-theory partition functions).
+Content: the sine S-matrix, Verlinde formula, fusion associativity and modular relation for every level k, with the even quadratic Gauss sum; what these conditions leave open, shown on the Ising family, and the Frobenius-Schur condition that closes it; pentagon and hexagon equations for Ising and Fibonacci. The conditions are necessary and no category is constructed. No priority claim. The quantum-group modules and the jackknife and autocorrelation theorems stay in the library and are not part of the paper.
 
-Source: Phase 5c VerifiedJackknife + Phase 5o Wave 5 lean-tensor-categories work.
+Source: `QuadraticGaussSumEven`, `SU2kSineSMatrix`, `SU2kSMatrixSine`, `SelfDualModularData`, `FrobeniusSchurIndicator`; issue #428.
 
 **Paper I3: Verified Stochastic Calculus for Mathlib4 — Stochastic Integral, Quadratic Variation, Itô's Lemma, and Large-Deviation Foundations**
 
@@ -268,7 +268,9 @@ Target: *Journal of Open Source Software* (primary) or *Computer Physics Communi
 
 Audience: the Mathlib probability working group (Degenne / Marion / Ledvinka / Pfaffelhuber); formal-verification community (Lean / ITP / CPP / FSCD); mathematical-probability-meets-formalization readers; the program's downstream physics consumers (D3 / D5 / E1) that will invoke the `LDPCompatibleSKEFT` typeclass.
 
-Content: First formalization in any proof assistant of (i) the stochastic integral against semi-martingales (`StochasticIntegral`, `ItoIsometry`); (ii) quadratic variation and covariation (`QuadraticVariation`, `Semimartingale`); (iii) Itô's lemma for vector semimartingales (`ItoLemma`); (iv) Novikov's condition and Girsanov sketch (`Novikov`); (v) the foundational large-deviation framework — Cramér-iid + Sanov via method-of-types + contraction principle (`CramerIID`, `Sanov`, `Contraction`); (vi) Cramér lower bound via Esscher tilting + Varadhan-style upper bound (`CramerLowerBound`, `Varadhan`); plus (vii) the `LDPCompatibleSKEFT` typeclass that surfaces LDP-rate-function content in the program's existing SK-EFT Glorioso-Liu monotonicity statements (cross-bridge to D3 / D5 / E1). Companion Mathlib upstream coordination memo documents PR cadence and the coordination plan with the Mathlib probability-theory community (Degenne et al. on Brownian motion + Markov kernels). Builds on the recently-completed Mathlib Brownian-motion (Degenne, Ledvinka, Marion, Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118, 2025), Doob martingales (Ying–Degenne 2022), and Markov kernels (Degenne, "Markov kernels in Mathlib's probability library", arXiv:2510.04070, 2025) substrates — the latter primary-source-verified Phase 7 absorption Session 5 2026-05-08, superseding the carry-forward "Marion arXiv:2510.04070" misattribution; closes the four-to-five-module gap (stochastic integral / semimartingale / Itô / Novikov / Stratonovich) those substrates leave.
+Status: under review for retirement (#429). The predicates below do not state the classical theorems they are named for, and other Lean libraries already contain the large-deviation foundations and Itô calculus, so no priority claim holds.
+
+Content: Structural predicates in Lean 4 for (i) the stochastic integral against semi-martingales (`StochasticIntegral`, `ItoIsometry`); (ii) quadratic variation and covariation (`QuadraticVariation`, `Semimartingale`); (iii) Itô's lemma for vector semimartingales (`ItoLemma`); (iv) Novikov's condition and Girsanov sketch (`Novikov`); (v) the foundational large-deviation framework — Cramér-iid + Sanov via method-of-types + contraction principle (`CramerIID`, `Sanov`, `Contraction`); (vi) Cramér lower bound via Esscher tilting + Varadhan-style upper bound (`CramerLowerBound`, `Varadhan`); plus (vii) the `LDPCompatibleSKEFT` typeclass that surfaces LDP-rate-function content in the program's existing SK-EFT Glorioso-Liu monotonicity statements (cross-bridge to D3 / D5 / E1). Companion Mathlib upstream coordination memo documents PR cadence and the coordination plan with the Mathlib probability-theory community (Degenne et al. on Brownian motion + Markov kernels). Builds on the recently-completed Mathlib Brownian-motion (Degenne, Ledvinka, Marion, Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118, 2025), Doob martingales (Ying–Degenne 2022), and Markov kernels (Degenne, "Markov kernels in Mathlib's probability library", arXiv:2510.04070, 2025) substrates — the latter primary-source-verified Phase 7 absorption Session 5 2026-05-08, superseding the carry-forward "Marion arXiv:2510.04070" misattribution; closes the four-to-five-module gap (stochastic integral / semimartingale / Itô / Novikov / Stratonovich) those substrates leave.
 
 Source: Phase 6n Session 4 I3 bundle authorization (Pipeline Invariant #14) + Phase 6o.ζ Lean module synthesis (no per-paper substrate; analogous to I2's lean-tensor-categories framing). Source manifest at `temporary/working-docs/phase6n/i3_bundle_scoping.md`.
 
@@ -403,7 +405,7 @@ Two lessons are worth keeping over the number itself. First, the note aged into 
 | 1 | D11 | Topological & metamaterial band theory (**finite-lattice FHS Chern** — bulk-boundary DEFERRED, see §2.2 — + phononic gaps + non-Herm/EP + Maxwell–Garnett + graphene band structure) | PRD/PRX-Q/PRB | ~40pp | (after phase exec) | Phases 6CA/6CB/6CD/6CE (+6CC→D2 or here); **authorized 2026-06-29**; +6ED (graphene/Haldane) **2026-07-27**; scaffolding at first-lift |
 | 1 | D12 | Detector & readout metrology (Poisson/Gaussian floors + ENBW/NEP/matched filter + electrothermal + control + composite ceilings) | PRX-Q/Quantum/PRApplied | ~35pp | (after phase exec) | Phases 6EA/6EB/6EC/6EE; **authorized 2026-07-27**, scaffolding at first-lift |
 | 3 | I1 | Methodology | CPC/Phys Rep | ~25pp | Month 4–6 | (none) |
-| 3 | I2 | Verified estimators + lean-tensor-categories | JOSS/CPC | ~15pp | Month 4–6 | Phase 5o W5 |
+| 3 | I2 | Modular data of SU(2)_k at every level | JOSS/CPC | ~15pp | Month 4–6 | Phase 5o W5 |
 | 3 | I3 | Verified stochastic calculus + LDP foundations for Mathlib4 | JOSS/CPC | ~15pp | Month 5–7 | Phase 6n W2c IsLDPRateFunction + Phase 6o W3b lift |
 | 4 | E1 | Polariton experimental letter | PRL/PRR | 2–3pp | Month 3–4 | D1 ready + Phase 5u W21 |
 | 4 | E2 | Graphene Dirac-fluid letter | PRL/PRR | 2–3pp | Month 3–4 | D1 ready |

@@ -195,7 +195,7 @@ Plus: WAVE_EXECUTION_PIPELINE.md content; curated reviewer-driven-correction tra
 **+Phase 6n D.3 GATE 1:** `_phase6n_W2a_lean_only` (substantive §3 reframing: FirstOrderKMS as first-order projection of CGL/CGL II/Glorioso-Liu II 2017 axiomatic skeleton; 4-of-9/5-of-9 partition recovered as theorem of first-order projection; pedagogical punchline preserved 100%; 5 new bibitems; user-auth required).
 **+Phase 6n + 6o D.2 sidebars:** `_phase6n_W2b_lean_only` (typeclass-connections cross-bridge methodology case; I1 §8 sidebar); `_phase6o_W2a_lean_only` (substrate-discovery methodology case: predicate-level operationalization + per-substrate concrete computation pattern; I1 §11 sidebar); `_phase6o_W3a_lean_only` (parallel-axiomatization productive-value Aristotle-driven tableau pattern; I1 sidebar).
 
-**I2. Verified statistical estimators + lean-tensor-categories**
+**I2. Modular data of SU(2)_k at every level in Lean 4**
 Source: Phase 5c VerifiedJackknife material; Phase 5o Wave 4 lean-tensor-categories library + Wave 5 Mathlib upstream cycle (when first PR in review).
 **+Phase 6n D.2 sidebar:** `_phase6n_W1b_lean_only` (lean-tensor-categories cross-bridge: SymTFTAudit substrate is Mathlib-grade in-program build; Phase 5o W5 companion sidebar).
 

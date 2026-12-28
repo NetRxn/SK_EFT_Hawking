@@ -7056,13 +7056,13 @@
     "rowell2009": {
       "bibkey": "rowell2009",
       "phase": "Phase-5o",
-      "tier_achieved": null,
-      "primary_source_path": null,
-      "verdict": "no-source",
-      "fetched_at": "2026-08-14T04:03:05+00:00",
-      "size_bytes": 0,
-      "url_used": null,
-      "note": "no arxiv id and no doi; manual fill required (no arxiv id)"
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-5o/primary-sources/rowell2009.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 496141,
+      "url_used": "https://arxiv.org/pdf/0712.1377",
+      "note": null
     },
     "rt1991": {
       "bibkey": "rt1991",
@@ -7216,6 +7216,94 @@
       "fetched_at": "2026-12-27T00:22:00+00:00",
       "size_bytes": 537745,
       "url_used": "https://arxiv.org/pdf/2312.02292v16",
+      "note": null
+    },
+    "DGNO2010": {
+      "bibkey": "DGNO2010",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/DGNO2010.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 1223374,
+      "url_used": "https://arxiv.org/pdf/0906.0620",
+      "note": null
+    },
+    "Nayak2008": {
+      "bibkey": "Nayak2008",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Nayak2008.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 1608725,
+      "url_used": "https://arxiv.org/pdf/0707.1889",
+      "note": null
+    },
+    "LoefflerStoll2025": {
+      "bibkey": "LoefflerStoll2025",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/LoefflerStoll2025.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 1079850,
+      "url_used": "https://arxiv.org/pdf/2503.00959",
+      "note": null
+    },
+    "Pous2026": {
+      "bibkey": "Pous2026",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Pous2026.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 595774,
+      "url_used": "https://arxiv.org/pdf/2602.19806",
+      "note": null
+    },
+    "Carlier2026": {
+      "bibkey": "Carlier2026",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Carlier2026.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 483203,
+      "url_used": "https://arxiv.org/pdf/2603.00896",
+      "note": null
+    },
+    "ViCAR2025": {
+      "bibkey": "ViCAR2025",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/ViCAR2025.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 2284890,
+      "url_used": "https://arxiv.org/pdf/2404.08163",
+      "note": null
+    },
+    "KacPeterson1984": {
+      "bibkey": "KacPeterson1984",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "crossref-json",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/KacPeterson1984.json",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 13780,
+      "url_used": "https://api.crossref.org/works/10.1016/0001-8708(84)90032-X",
+      "note": "no arxiv id"
+    },
+    "Bantay1997": {
+      "bibkey": "Bantay1997",
+      "phase": "Phase-1-and-Background",
+      "tier_achieved": "arxiv-pdf",
+      "primary_source_path": "Lit-Search/Phase-1-and-Background/primary-sources/Bantay1997.pdf",
+      "verdict": "success",
+      "fetched_at": "2026-12-27T08:20:00+00:00",
+      "size_bytes": 45770,
+      "url_used": "https://arxiv.org/pdf/hep-th/9610192",
       "note": null
     }
   }

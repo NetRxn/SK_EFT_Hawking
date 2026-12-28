@@ -1650,90 +1650,28 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         physics_checks=[],
         color_keys=["steel_blue", "amber", "carmine"],
     ),
-    # ─── Paper I2 — verified estimators + lean-tensor-categories ──────
+    # ─── Paper I2 — modular data of SU(2)_k ──────
     FigureSpec(
-        name="i2_fig1_categorical_hierarchy",
-        function="fig_i2_categorical_hierarchy",
+        name="i2_fig1_gauss_partial_sums",
+        function="fig_i2_gauss_partial_sums",
         caption=(
-            "Categorical hierarchy poset (paper I2 §3). Hasse-diagram "
-            "of Monoidal -> Braided -> Balanced -> Pivotal -> Ribbon -> "
-            "Fusion -> Modular: Mathlib substrate (steel blue) extended "
-            "with the four library-original classes (amber) — "
-            "BalancedCategory, PivotalCategory, RibbonCategory, "
-            "FusionCategory — that culminate in ModularTensorData."
+            "Partial sums of exp(pi i r^2/M) for M = 60 end at exp(pi i/4) sqrt(M)."
         ),
-        needs_experiments=False, expected_traces=1,
+        needs_experiments=False, expected_traces=2,
         expected_axes={},
         physics_checks=[],
-        color_keys=["steel_blue", "dispersive", "amber", "cross"],
+        color_keys=["steel_blue", "amber"],
     ),
     FigureSpec(
-        name="i2_fig2_module_dependencies",
-        function="fig_i2_module_dependencies",
+        name="i2_fig2_ising_twist_circle",
+        function="fig_i2_ising_twist_circle",
         caption=(
-            "lean-tensor-categories module dependency graph (paper I2 §7). "
-            "28 modules organized in 4 tiers — categorical hierarchy (4), "
-            "Hopf algebra (4), number fields (9), MTC instances (11) — "
-            "with Sankey flows from instances down through number fields "
-            "and the Hopf layer to the categorical core."
+            "Middle twists allowed for the Ising S-matrix, and the eight that are realized."
         ),
-        needs_experiments=False, expected_traces=1,
+        needs_experiments=False, expected_traces=2,
         expected_axes={},
         physics_checks=[],
-        color_keys=["amber", "Rb87", "Na23", "steel_blue"],
-    ),
-    FigureSpec(
-        name="i2_fig3_mtc_instances",
-        function="fig_i2_mtc_instances",
-        caption=(
-            "MTC instances comparison (paper I2 §6). Eight concrete "
-            "modular-tensor-category instances (SU(2)_1..5, SU(3)_2, "
-            "Ising, Fibonacci) with shipped-component status: simple-"
-            "object count, representative q-dimensions, S-matrix, "
-            "T-matrix, F-symbols, Verlinde verification, and number "
-            "field of definition."
-        ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={},
-        physics_checks=[],
-        color_keys=["dispersive", "amber", "cross"],
-    ),
-    FigureSpec(
-        name="i2_fig4_jackknife_dependencies",
-        function="fig_i2_jackknife_dependencies",
-        caption=(
-            "VerifiedJackknife theorem dependency graph (paper I2 §2). "
-            "Four project theorems "
-            "(jackknifeVariance_nonneg, autocovariance_zero_nonneg, "
-            "intAutocorrTime_uncorrelated, intAutocorrTime_ge_half) "
-            "and the Mathlib lemmas they invoke (mul_nonneg, "
-            "Finset.sum_nonneg, sq_nonneg, mul_self_nonneg). Each "
-            "project theorem is annotated with its corresponding test "
-            "in tests/test_jackknife.py."
-        ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={},
-        physics_checks=[],
-        color_keys=["amber", "dispersive", "cross"],
-    ),
-    FigureSpec(
-        name="i2_fig5_mathlib_upstream_flow",
-        function="fig_i2_mathlib_upstream_flow",
-        caption=(
-            "Mathlib upstream coordination flow (paper I2 §7). The three "
-            "relationship-building gates (R1 Zulip introduction, R2 AI-"
-            "tool-assistance disclosure, R3 PR-strategy discussion) feed "
-            "into the four-PR atomic chain (PR-1 QSqrt2/"
-            "ComputableAdjoinRoot bridge, PR-2 PivotalCategory/"
-            "RibbonCategory, PR-3 QuasitriangularBialgebra/"
-            "RibbonHopfAlgebra, PR-4+ MTC instances). A separate cool-"
-            "grey branch shows the software-only / JOSS-update fallback "
-            "if Mathlib AI-content acceptance is delayed past six months."
-        ),
-        needs_experiments=False, expected_traces=1,
-        expected_axes={},
-        physics_checks=[],
-        color_keys=["dispersive", "amber", "cross"],
+        color_keys=["steel_blue", "amber"],
     ),
     # ─── Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev figures ───
     FigureSpec(
@@ -2126,11 +2064,8 @@ def generate_figures() -> dict[str, Path]:
         fig_i1_gap_counterexample,
         fig_i1_chirality_wall_tree,
         # Paper I2 — verified estimators + lean-tensor-categories
-        fig_i2_categorical_hierarchy,
-        fig_i2_module_dependencies,
-        fig_i2_mtc_instances,
-        fig_i2_jackknife_dependencies,
-        fig_i2_mathlib_upstream_flow,
+        fig_i2_gauss_partial_sums,
+        fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         fig_sk_length_bound_curve,
         fig_fibonacci_braid_word_t_gate_example,
@@ -2298,11 +2233,8 @@ def generate_figures() -> dict[str, Path]:
         "fig_i1_gap_counterexample": fig_i1_gap_counterexample,
         "fig_i1_chirality_wall_tree": fig_i1_chirality_wall_tree,
         # Paper I2
-        "fig_i2_categorical_hierarchy": fig_i2_categorical_hierarchy,
-        "fig_i2_module_dependencies": fig_i2_module_dependencies,
-        "fig_i2_mtc_instances": fig_i2_mtc_instances,
-        "fig_i2_jackknife_dependencies": fig_i2_jackknife_dependencies,
-        "fig_i2_mathlib_upstream_flow": fig_i2_mathlib_upstream_flow,
+        "fig_i2_gauss_partial_sums": fig_i2_gauss_partial_sums,
+        "fig_i2_ising_twist_circle": fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         "fig_sk_length_bound_curve": fig_sk_length_bound_curve,
         "fig_fibonacci_braid_word_t_gate_example":
@@ -2520,11 +2452,8 @@ def run_structural_checks() -> list[CheckIssue]:
         fig_i1_gap_counterexample,
         fig_i1_chirality_wall_tree,
         # Paper I2 — verified estimators + lean-tensor-categories
-        fig_i2_categorical_hierarchy,
-        fig_i2_module_dependencies,
-        fig_i2_mtc_instances,
-        fig_i2_jackknife_dependencies,
-        fig_i2_mathlib_upstream_flow,
+        fig_i2_gauss_partial_sums,
+        fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         fig_sk_length_bound_curve,
         fig_fibonacci_braid_word_t_gate_example,
@@ -2690,11 +2619,8 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_i1_gap_counterexample": fig_i1_gap_counterexample,
         "fig_i1_chirality_wall_tree": fig_i1_chirality_wall_tree,
         # Paper I2
-        "fig_i2_categorical_hierarchy": fig_i2_categorical_hierarchy,
-        "fig_i2_module_dependencies": fig_i2_module_dependencies,
-        "fig_i2_mtc_instances": fig_i2_mtc_instances,
-        "fig_i2_jackknife_dependencies": fig_i2_jackknife_dependencies,
-        "fig_i2_mathlib_upstream_flow": fig_i2_mathlib_upstream_flow,
+        "fig_i2_gauss_partial_sums": fig_i2_gauss_partial_sums,
+        "fig_i2_ising_twist_circle": fig_i2_ising_twist_circle,
         # Phase 6t Wave 8 Stage 8 — Quantitative Solovay-Kitaev
         "fig_sk_length_bound_curve": fig_sk_length_bound_curve,
         "fig_fibonacci_braid_word_t_gate_example":
