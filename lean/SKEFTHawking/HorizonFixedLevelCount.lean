@@ -20,9 +20,9 @@ term. Kaul and Majumdar take `k` and the number of punctures `p` to infinity tog
 `-(3/2) log p`. After their Eq. (16) they say that the coefficient appears to be unaffected when `k` is
 away from its asymptotic value. For fixed `k` and `p → ∞` it is affected: it is 0.
 
-An estimate, not proved here: `p log d` differs from `p log 2` by about `p π²/(2k²)`, so the count without a
-level is a good approximation when `k` grows faster than `√p`. The count without a level is the Catalan
-number, with the rate in `LaplaceMethodAsymptotic.log_singletCount_sub_rate`.
+`HorizonLevelGrowth.log_spinHalfCount_iff` gives the rate: the `-3/2` holds up to a bounded term if and only
+if `k` grows at least like `√p`. The count without a level is the Catalan number, with the rate in
+`LaplaceMethodAsymptotic.log_singletCount_sub_rate`.
 -/
 
 open Finset Filter Asymptotics
