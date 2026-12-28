@@ -8632,7 +8632,7 @@ def fig_c_GW_vs_ligo_constraint():
         marker=dict(symbol="star", size=18,
                     color=COLORS["amber"],
                     line=dict(width=1, color="black")),
-        text=["GW170817-compatible<br>(χ_vest = 1 ± 3×10⁻¹⁵)"],
+        text=["GW170817-compatible<br>(χ_vest = 1 ± 6×10⁻¹⁵)"],
         textposition="bottom right",
         textfont=dict(size=10),
         showlegend=False,
@@ -8689,8 +8689,9 @@ def fig_c_GW_vs_ligo_constraint():
             ),
             font=TITLE_FONT,
         ),
-        height=620,
+        height=660,
         width=920,
+        margin=dict(l=70, r=40, t=120, b=70),
     )
     return fig
 
@@ -11002,7 +11003,7 @@ def fig_T_emerg_vs_matter():
 
 
 def fig_lambda_emerg_parameter_scan():
-    """Phase 6e Wave 5: Λ^emerg parameter scan + Decision Gate E.4 verdict.
+    """Phase 6e Wave 5: Λ^emerg parameter scan.
 
     Left panel: log-log Λ^emerg vs Λ_UV at fixed N_f curves (N_f ∈
     {1, 4, 16, 100}).  Λ_obs (Planck 2018) drawn as horizontal anchor;
@@ -11011,7 +11012,7 @@ def fig_lambda_emerg_parameter_scan():
     — the SM N_f=16 curve at Λ_UV=M_Pl exceeds Λ_obs by 122 orders of
     magnitude (CC problem reproduced in emergent form).
 
-    Right panel: Decision-Gate-E.4 verdict band map.  log10(Λ^emerg/Λ_obs)
+    Right panel: ratio map.  log10(Λ^emerg/Λ_obs)
     over the (Λ_UV, N_f) plane, with three verdict bands shaded:
     ``cc_resolved`` (|log10 ratio| < 1, narrow band near the resolution
     locus), ``cc_intermediate`` (intermediate band), ``cc_reproduced``
@@ -11033,7 +11034,7 @@ def fig_lambda_emerg_parameter_scan():
     fig = make_subplots(
         rows=1, cols=2,
         subplot_titles=(
-            "Λ^emerg(Λ_UV, N_f) — natural cutoff CC problem reproduction",
+            "Λ^emerg(Λ_UV, N_f)",
             "log₁₀(Λ^emerg / Λ_obs) over the (Λ_UV, N_f) plane",
         ),
         column_widths=[0.5, 0.5],
@@ -11082,9 +11083,13 @@ def fig_lambda_emerg_parameter_scan():
     fig.add_hline(
         y=Lambda_obs,
         line=dict(color="black", dash="dot", width=2),
-        annotation_text=f"Λ_obs ≃ {Lambda_obs:.1e} GeV⁴ (Planck 2018)",
-        annotation_position="top right",
         row=1, col=1,
+    )
+    # On a log axis an annotation takes the base-ten logarithm of its position.
+    fig.add_annotation(
+        x=6.0, y=float(np.log10(Lambda_obs)), yanchor="bottom",
+        text=f"Λ_obs ≃ {Lambda_obs:.1e} GeV⁴ (Planck 2018)",
+        showarrow=False, row=1, col=1,
     )
     # M_Pl anchor (palette-safe: berry, not red)
     fig.add_vline(
@@ -11163,7 +11168,7 @@ def fig_lambda_emerg_parameter_scan():
             ),
             line=dict(color=COLORS["steel_blue"], width=2),
             showscale=False,
-            name="resolution band boundary",
+            name="|log₁₀ ratio| = 1",
             hoverinfo="skip",
         ),
         row=1, col=2,
@@ -11180,7 +11185,7 @@ def fig_lambda_emerg_parameter_scan():
             ),
             line=dict(color=COLORS["amber"], width=2),
             showscale=False,
-            name="reproduction band boundary",
+            name="log₁₀ ratio = 60",
             hoverinfo="skip",
         ),
         row=1, col=2,
@@ -11206,8 +11211,7 @@ def fig_lambda_emerg_parameter_scan():
     fig.update_layout(
         title=dict(
             text=(
-                "<b>The emergent cosmological constant over the (Λ_UV, N_f) plane:<br>"
-                "the cosmological-constant problem, reproduced</b>"
+                "<b>One-loop vacuum energy over the (Λ_UV, N_f) plane</b>"
             ),
             font=TITLE_FONT,
         ),
@@ -11229,7 +11233,7 @@ def fig_torsion_obs_bound():
     drawn as horizontal anchors.  M_Pl drawn as a vertical anchor where
     the natural-cutoff prediction lands.  Lean witness:
     ``torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky``
-    — at (Λ_UV, N_f, α_EC) = (M_Pl, 16, 1) the prediction sits ~46 orders
+    — at (Λ_UV, N_f, α_EC) = (M_Pl, 16, 1) the prediction sits ~45 orders
     of magnitude below Kostelecky.
 
     Right panel: log10(bound / |T_EC|) — orders of magnitude of headroom

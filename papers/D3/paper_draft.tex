@@ -33,15 +33,16 @@ what one heat-kernel coefficient is forced to do}
 
 \begin{abstract}
 One Seeley--DeWitt coefficient of the Dirac operator on an
-antisymmetric-tetrad-bilinear substrate fixes Newton's constant in the
+antisymmetric-tetrad-bilinear substrate fixes the ungapped induced Newton constant in the
 Sakharov--Adler closed form $G_N = 6\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$ for $N_f$
 Dirac fields. When the tetrad acts on the fermions as a mass gap, the induced
 constant above the condensation threshold is $3/(2\pi)$ times the four-fermion
 coupling, for every coupling and every regulator of the class considered. The
 same coefficient enters the linearised Einstein equations, the
-Bekenstein--Hawking area law, the critical mass above which a hole heats to first
-order as it evaporates, and the Einstein--Cartan torsion amplitude, and the same
-expansion gives the quadratic-curvature couplings and the vacuum energy. The
+Bekenstein--Hawking area law, the critical mass and the Einstein--Cartan torsion
+amplitude, and the same expansion gives the quadratic-curvature couplings and the
+vacuum energy. If the inducing fields are massless and the coupling is moderate, a hole
+above the critical mass heats to first order as it evaporates. The
 post-Newtonian parameters take their general-relativistic values whatever the
 coefficient, so solar-system tests do not measure it. The heat-kernel expansion
 that gives $G_N$ also gives a vacuum energy whose magnitude exceeds the observed
@@ -54,10 +55,11 @@ fourteen orders of magnitude, which is a fine-tuning statement rather than an
 exclusion. The subleading logarithm of the horizon entropy is derived from an
 $SU(2)_k$ state count rather than fitted. The horizon boundary condition excludes
 every abelian category and does not determine which non-abelian one the horizon
-carries. The calibration $\alpha_{\mathrm{ADW}} = 1$ is an
+carries. As formalised, it is not met by this entropy or by $SU(2)_k$ alone. The calibration $\alpha_{\mathrm{ADW}} = 1$ is an
 assumption. In the mass-gap model the coefficient equals the coupling in units of
 its critical value, so it is one only at the threshold, where the gap vanishes; its
-value beyond that model is open. Every identity below holds whatever value the coefficient takes.
+value beyond that model is open. The linearised equations hold for every positive
+value, and results that need a particular value say so.
 Machine-checked Lean~4 statements are cited by name throughout, with the reach
 of each stated wherever it falls short of the classical theorem it is named for.
 \end{abstract}
@@ -99,17 +101,17 @@ condenses in the first place. The other inputs are the coefficient
 $\alpha_{\mathrm{ADW}}$ introduced below, the field content of the black-hole
 section and the spin density of the torsion section.
 
-The manuscript is organised so that the coefficient is derived before it is
-spent. \S\ref{sec:substrate} constructs the substrate, obtains
+The coefficient is derived first and then used.
+\S\ref{sec:substrate} constructs the substrate, obtains
 Eq.~\eqref{eq:intro-sakharov} from the heat-kernel data, compares the coupling
 estimated for a perturbative route with the mass-gap condensation threshold, and
 shows that coarse-graining to a hydrodynamic layer erases the non-Abelian gauge
-structure. \S\ref{sec:efe} through \S\ref{sec:regime} spend it inside that
+structure. \S\ref{sec:efe} through \S\ref{sec:regime} treat the gravitational
 sector: the field equations and the post-Newtonian limit, the phase of the
 substrate that carries a metric but no tetrad, the horizon entropy, and the
-temperature of an evaporating hole down to the critical mass. \S\ref{sec:tests} spends it outside
-the sector it was calibrated against, in the quadratic-curvature, cosmological
-and spin channels. \S\ref{sec:bh-theorems} states what the formal layer carries
+temperature of an evaporating hole down to the critical mass. \S\ref{sec:tests} compares the
+quadratic-curvature couplings, the vacuum energy and the torsion amplitude with
+observation. \S\ref{sec:bh-theorems} states what the formal layer carries
 without using the coefficient, and how far that layer
 reaches. \S\ref{sec:qcd} reports what the same construction says about the QCD
 vacuum, a sector that fixed nothing used earlier. \S\ref{sec:scope} states the
@@ -160,7 +162,7 @@ two-component fermions. A Dirac field contains two of them, so $N = 2N_f$; the
 loop integrals of the gap equation and several of the formal statements are
 written in $N$. $N_g$ is
 the generation count, a positive integer, and it appears only in the
-horizon Witt-invariant sharpening of \S\ref{sec:entropy}. At
+modular-invariance sharpening of \S\ref{sec:entropy}. At
 Standard-Model content, $N_g$ generations of $16$ Weyl fields each, $N_g$ and $N_f$
 take the values $N_g = 3$ and $N_f = 24$, both discharged by
 \texttt{Sakharov\lb{}Generation\lb{}Bridge.\lb{}sm\_\lb{}counts\_\lb{}differ}. They coincide only in
@@ -188,19 +190,19 @@ and Diakonov records that a composite frame field of this type was also
 taken up by Wetterich (\cite{Diakonov2011}, Sec.~IV, p.~10); we refer to
 the construction as the ADW substrate.
 
-What makes the substrate a four-fermion problem is the index structure of
-the invariant volume. The cosmological term
+The invariant volume gives an eight-fermion operator. The cosmological term
 $\int d^{4}x\,\epsilon^{\kappa\lambda\mu\nu}\epsilon_{ABCD}\,
 e^{A}_{\kappa}e^{B}_{\lambda}e^{C}_{\mu}e^{D}_{\nu}/4!$
 is antisymmetric in both the tangent-space and the spacetime index pairs,
 so substituting \eqref{eq:composite-tetrad} makes it quartic in $\psi$ and
 quartic in $\psi^{\dagger}$, while the Einstein--Hilbert--Cartan term
 becomes quadratic in each (\cite{Diakonov2011}, Secs.~II and V,
-Eqs.~(1), (2) and (12)). The quartic term is a contact interaction of
-strength $G$ in the tetrad channel, and it is the object a
+Eqs.~(1), (2) and (12)). The model used here is a four-fermion contact
+interaction of strength $G$ in the tetrad channel. It is an assumption and is not
+derived from either term. It is the object a
 Hubbard--Stratonovich transformation decouples: one inserts a Gaussian
 integral over an auxiliary field carrying the tetrad's index structure,
-which trades the quartic vertex for a Yukawa coupling plus a quadratic
+which trades the four-fermion vertex for a Yukawa coupling plus a quadratic
 penalty $C^{2}/(2G)$, after which the $N = 2N_f$ two-component fermions are
 integrated exactly at one loop.
 
@@ -296,11 +298,10 @@ that a metric exists without a tetrad
 identified with a nonzero $C$, irrespective of the
 fluctuations (\texttt{ADWMechanism.\lb{}pos\_\lb{}C\_\lb{}gives\_\lb{}full\_\lb{}tetrad}). A
 supercritical gap solution lands in the last of these
-(\texttt{Tetrad\lb{}Gap\lb{}Equation.\lb{}gap\_\lb{}implies\_\lb{}full\_\lb{}tetrad}). Classical gravity
-requires a tetrad, so the full-tetrad phase is the only candidate;
-\S\ref{sec:efe} develops it, and
-\S\ref{sec:vestigial} disposes of the vestigial alternative
-against the gravitational-wave speed.
+(\texttt{Tetrad\lb{}Gap\lb{}Equation.\lb{}gap\_\lb{}implies\_\lb{}full\_\lb{}tetrad}). Coupling gravity
+to fermions requires a tetrad, so \S\ref{sec:efe} develops the full-tetrad phase, and
+\S\ref{sec:vestigial} shows how narrowly the gravitational-wave speed confines the
+vestigial one.
 
 \subsection{The heat-kernel coefficient that fixes Newton's constant}
 \label{sec:substrate-heat-kernel}
@@ -421,7 +422,7 @@ That condition is a matching requirement, not a derivation of the one-loop
 coefficient.
 
 At the next order the expansion supplies the higher-curvature basis, which
-this manuscript states here and spends in \S\ref{sec:tests}. In the
+this manuscript states here and uses in \S\ref{sec:tests}. In the
 $\{R^{2},\,R_{\mu\nu}R^{\mu\nu},\,R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}\}$
 basis the Dirac $a_{4}$ coefficients are
 \begin{equation}
@@ -433,19 +434,6 @@ with signs fixed independently of the species count
 (\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}R\_\lb{}sq\_\lb{}coef\_\lb{}pos},
 \texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}Ricci\_\lb{}sq\_\lb{}coef\_\lb{}neg},
 \texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}Riemann\_\lb{}sq\_\lb{}coef\_\lb{}neg}).
-The Gauss--Bonnet combination of these coefficients is
-\begin{equation}
-\label{eq:a4-gauss-bonnet}
-c_{R^{2}} - 4\,c_{\mathrm{Ric}^{2}} + c_{\mathrm{Riem}^{2}}
-= \frac{30\,N_f}{360\,(4\pi)^{2}}
-= \frac{N_f}{12\,(4\pi)^{2}},
-\end{equation}
-which is not zero
-(\texttt{Heat\lb{}Kernel\lb{}Expansion.\lb{}a4\_\lb{}gauss\_\lb{}bonnet\_\lb{}combination}). The
-topological identity is a statement about the integrated density on a
-closed four-manifold, not about the local coefficients, and
-\eqref{eq:a4-gauss-bonnet} is the local algebra; conflating the two is the
-standard way to lose a finite higher-curvature contribution.
 
 \subsection{A power-counting estimate for a perturbative route}
 \label{sec:substrate-wen}
@@ -505,7 +493,7 @@ is, the case in which the group is Abelian
 the centre is a proper subgroup, which is discrete when the group is simple
 (\texttt{Gauge\lb{}Erasure.\lb{}not\_\lb{}survives\lb{}Hydro\_\lb{}of\_\lb{}noncomm},
 \texttt{Gauge\lb{}Erasure.\lb{}dihedral3\_\lb{}erased}), and breaking a discrete symmetry
-produces domain walls rather than Goldstone modes, so the non-Abelian gauge
+gives no Goldstone mode, so the non-Abelian gauge
 sector contributes no hydrodynamic mode at all. An Abelian continuous group
 does survive, its one-form symmetry photonising into a gapless mode
 (\texttt{Gauge\lb{}Erasure.\lb{}circle\_\lb{}survives}). The two cases exhaust the
@@ -514,10 +502,9 @@ if the group is Abelian (\texttt{Gauge\lb{}Erasure.\lb{}erasure\_\lb{}dichotomy}
 
 Applied to the Standard-Model gauge group, $\mathrm{SU}(3)_c$ and
 $\mathrm{SU}(2)_L$ are erased and only $U(1)$ survives
-(\texttt{Gauge\lb{}Erasure.\lb{}sm\_\lb{}only\_\lb{}u1\_\lb{}survives}). The colour and weak sectors
-retain their centre symmetries, which re-enter through the deconfinement
-order parameter rather than as fluid modes, so no measurement in those
-sectors constrains the substrate's coarse-grained description. The
+(\texttt{Gauge\lb{}Erasure.\lb{}sm\_\lb{}only\_\lb{}u1\_\lb{}survives}). This holds for the gauge
+groups without matter. Fundamental matter breaks the centre symmetries explicitly, and
+the photon mode is then protected by the magnetic one-form symmetry. The
 $U(1)$ that survives is the photon and carries no information about the tetrad
 channel.
 
@@ -530,11 +517,18 @@ channel.
 The substrate gives the linearised Einstein equations on a Minkowski background
 with one coupling, $G_N^{\mathrm{emerg}} = \alpha_{\mathrm{ADW}} G_N^{\mathrm{Sak}}$.
 They hold for every positive $\alpha_{\mathrm{ADW}}$. The value of
-$\alpha_{\mathrm{ADW}}$ decides which cutoff and which four-fermion coupling
-correspond to the observed Newton constant. Tests of general relativity that use
-only the measured constant do not determine it.
+$\alpha_{\mathrm{ADW}}$ decides which cutoff corresponds to the observed Newton
+constant. Tests of general relativity that use only the measured constant do not
+determine it.
 
-One dependency has to be stated before any of it is read. The substrate does
+These equations are expanded about flat space, which assumes that the vacuum energy
+of \S\ref{sec:cc} has been cancelled. The construction supplies no such cancellation.
+Without it the proper-time cutoff gives
+$H^{2} = \alpha_{\mathrm{ADW}}\Lambda_{\mathrm{UV}}^{2}$, so the curvature is of the
+order of the cutoff and the expansion fails. The post-Newtonian, black-hole and
+cosmological results below are conditional on that cancellation.
+
+The substrate does
 not derive the value of $\alpha_{\mathrm{ADW}}$. What it records instead are
 structural conditions on $\alpha_{\mathrm{ADW}}$ as a function of the
 four-fermion coupling ratio $x = G/G_c$: strict positivity throughout the broken
@@ -633,14 +627,15 @@ perturbation $\bar{h}_{\mu\nu} = h_{\mu\nu} - \tfrac12
 \Box\,\bar{h}_{\mu\nu} \;=\; -16\pi\,G_N^{\mathrm{emerg}}\,
   T^{\mathrm{matter}}_{\mu\nu}\,,
 \qquad
-G^{(1)}_{\mu\nu}(k) \;=\; -\tfrac12 k^{2}\,\bar{h}_{\mu\nu}\,.
+G^{(1)}_{\mu\nu} \;=\; -\tfrac12\,q\,\bar{h}_{\mu\nu}\,,
 \end{equation}
+where $q = -k_\mu k^\mu$ is the symbol of $\Box$.
 Trace reversal is an involution and negates the trace in four dimensions,
 $\mathrm{tr}(\bar{h}) = -\,\mathrm{tr}(h)$
 (\texttt{Linearized\lb{}EFE.\lb{}trace\_\lb{}reverse\_\lb{}negates\_\lb{}trace},
 \texttt{Linearized\lb{}EFE.\lb{}trace\_\lb{}reverse\_\lb{}involutive}), which is what lets the trace
 of the linearised Einstein tensor be written back in terms of the untraced
-perturbation, $\mathrm{tr}\bigl(G^{(1)}\bigr) = \tfrac12 k^{2}\,\mathrm{tr}(h)$
+perturbation, $\mathrm{tr}\bigl(G^{(1)}\bigr) = \tfrac12\, q\,\mathrm{tr}(h)$
 (\texttt{Linearized\lb{}EFE.\lb{}lin\lb{}Einstein\_\lb{}trace\_\lb{}eq}). The coupling in
 \eqref{eq:linearized} is \eqref{eq:g-n-emerg} and nothing else, so every
 consequence drawn below inherits the single parameter
@@ -662,7 +657,8 @@ whenever cutoff, species count, coefficient and density are positive
 (\texttt{FLRWDynamics.\lb{}hubble\lb{}Squared\_\lb{}ADW\_\lb{}pos}). This is the point at which the
 positivity hypothesis on $\alpha_{\mathrm{ADW}}$ does real work: without it the
 substrate admits a wrong-sign emergent coupling and no
-Friedmann--Lema\^{i}tre--Robertson--Walker solution at all.
+spatially flat Friedmann--Lema\^{i}tre--Robertson--Walker solution with positive
+density.
 
 The pair is closed rather than independent. Differentiating
 \eqref{eq:friedmann-i} in the flat case and substituting the conservation law
@@ -699,12 +695,9 @@ reference constant and is not a violation of the field equations.
 
 Two scope statements belong with \eqref{eq:efe-residual}. It is the trace of the
 field equations, not the full tensor system, which the present formalisation does
-not construct. And the higher-curvature terms
-generated at the same order in the heat-kernel expansion are retained rather
-than dropped: their trace-level contribution inherits the bound established for
-the individual Seeley--DeWitt coefficients, so it does not disturb the residual
-\eqref{eq:efe-residual} at the orders at issue
-(\texttt{Nonlinear\lb{}EFE.\lb{}higher\lb{}Curvature\lb{}Correction\_\lb{}abs\_\lb{}bound}).
+not construct. And the quadratic-curvature terms do not contribute to it at this order:
+the $C^2$ term is traceless, the $R^2$ coefficient vanishes, and the Gauss--Bonnet term
+is a total derivative.
 
 \subsection{Post-Newtonian tests do not measure the coefficient}
 \label{sec:efe-ppn}
@@ -728,9 +721,15 @@ with general relativity since the 1919 eclipse measurements~\cite{Eddington1919}
 These measurements are consistent with the substrate and place no bound on
 $\alpha_{\mathrm{ADW}}$.
 
-The coefficient enters only when $G_N$ is compared with independently known
-microscopic quantities, namely $N_f$, $\Lambda_{\mathrm{UV}}$ and the four-fermion
-coupling. A deviation of the post-Newtonian parameters at this order would need a
+Within the gravitational sector the coefficient enters through the cutoff,
+$\alpha_{\mathrm{ADW}} = N_f\Lambda_{\mathrm{UV}}^{2}G_N/(6\pi)$, so an independent
+lower limit on $\Lambda_{\mathrm{UV}}$ bounds it from below. The vacuum energy is a
+second relation. With the proper-time cutoff it is
+$G_N^{2}\rho_{\mathrm{vac}} = 9\alpha_{\mathrm{ADW}}^{2}/(4N_f)$, in which the cutoff
+cancels. If nothing cancelled that energy, the observed value would require
+$\alpha_{\mathrm{ADW}} \sim 10^{-61}$ and a cutoff of a few meV, which is excluded. If
+an unspecified contribution cancels it, the relation gives no information.
+A deviation of the post-Newtonian parameters at this order would need a
 second long-range field, such as a light scalar, which this construction does not
 derive.
 
@@ -747,8 +746,8 @@ restates the definition.
 The value of $\alpha_{\mathrm{ADW}}$ is not derived on the substrate. Of the three
 conditions above, two fail in the mass-gap model. They are not contradictory in
 themselves: the function $1 - 1/x$ satisfies all three
-(\texttt{Linearized\lb{}EFE.\lb{}alpha\lb{}ADW\_\lb{}linear\_\lb{}satisfies\_\lb{}vergeles}), and the constant functions $0$
-and $1$ each fail one
+(\texttt{Linearized\lb{}EFE.\lb{}alpha\lb{}ADW\_\lb{}linear\_\lb{}satisfies\_\lb{}vergeles}), and neither constant function $0$
+nor $1$ satisfies all three
 (\texttt{Linearized\lb{}EFE.\lb{}vergeles\_\lb{}fails\_\lb{}at\_\lb{}constant\_\lb{}zero},
 \texttt{Linearized\lb{}EFE.\lb{}vergeles\_\lb{}fails\_\lb{}at\_\lb{}constant\_\lb{}one}). The mass-gap calculation gives $x$
 instead of $1 - 1/x$.
@@ -778,8 +777,9 @@ The linearised equations, the cosmological dynamics
 \eqref{eq:friedmann-i}--\eqref{eq:friedmann-ii} and the post-Newtonian parameters
 hold for every positive $\alpha_{\mathrm{ADW}}$. What the missing calculation would
 supply is the cutoff at which the substrate has the observed Newton constant, through
-\eqref{eq:match-locus}, and in the mass-gap model the four-fermion coupling that goes
-with it.
+\eqref{eq:match-locus}. In the mass-gap model the four-fermion coupling is already
+fixed, $G = (2\pi/3)\,G_N^{\mathrm{obs}}$. What is open is the ratio $G/G_c$, and hence
+the cutoff.
 
 %% =====================================================================
 %% S4
@@ -787,9 +787,9 @@ with it.
 \section{The vestigial mode is confined, not excluded}
 \label{sec:vestigial}
 
-The tetrad channel of \S\ref{sec:efe} does not condense in a single step.
-Between the disordered vacuum and the condensed tetrad lies an
-intermediate branch in which a metric already exists as a fermion
+The tetrad channel of \S\ref{sec:efe} may not condense in a single step.
+In the scenario of Ref.~\cite{Volovik2024Vestigial} there lies between the disordered
+vacuum and the condensed tetrad an intermediate branch in which a metric already exists as a fermion
 bilinear while the tetrad expectation still vanishes. This section
 develops that branch, derives the propagation speed it would assign to a
 spin-two disturbance, and confronts that speed with the multi-messenger
@@ -1041,12 +1041,8 @@ rests on the propagation-speed datum alone and does not depend on any lattice re
 \section{Black-hole entropy from the horizon category}
 \label{sec:entropy}
 
-The vestigial branch having been confined and the full-tetrad branch having
-produced the field equations of \S\ref{sec:efe}, the coefficient now falls due
-in the place where it is hardest to hide. Black-hole entropy is the one
-gravitational observable whose leading term is a pure function of Newton's
-constant, so the emergent $G_N$ enters the Bekenstein--Hawking area law with no
-intermediate step at which a discrepancy could be absorbed. The subleading term
+The leading term of the black-hole entropy is $A/4G_N$ with the emergent constant. In
+terms of the measured constant it does not depend on $\alpha_{\mathrm{ADW}}$. The subleading term
 is the sharper test. It is a logarithm whose coefficient is fixed by a
 microscopic state count rather than by the area law, and this section reports
 both what fixes that coefficient and what would refute it.
@@ -1076,7 +1072,7 @@ The coefficient splits into two contributions of independent origin,
 \label{eq:log-decomposition}
 -\tfrac{3}{2} \;=\; \underbrace{-\tfrac{1}{2}}_{\text{Laplace step}} \;+\; \underbrace{(-1)}_{\text{singlet projection}} ,
 \end{equation}
-machine-checked as
+whose arithmetic is
 \texttt{BHEntropy\lb{}Microscopic.\lb{}kaul\_\lb{}majumdar\_\lb{}log\_\lb{}decomposition}. The $-1/2$ is the
 Gaussian, or Laplace, evaluation of the conformal-block sum: Kaul and Majumdar replace the
 $\nu$-sum of their Eq.~(12) by an integral in the large-$k$, large-puncture-number limit
@@ -1163,7 +1159,8 @@ Concretely, the induced constant is $G_N = 6\pi/(N_f\Lambda^2)$ for $N_f$ Dirac 
 cutoff $\Lambda$, and the conical-singularity method gives the horizon entanglement entropy
 $S_{\mathrm{ent}} = \bigl(N_f\Lambda^2/24\pi\bigr)A$. Both follow from the heat-kernel
 coefficients of Frolov, Fursaev and Zelnikov, in which a Dirac field counts as minus two
-minimally coupled scalars both in the bulk curvature term and in the horizon term
+minimally coupled scalars in the traces, both in the bulk curvature term and in the
+horizon term, and hence as plus two in the effective action after the fermion sign
 (\cite{FrolovFursaevZelnikov1997}, Eqs.~(2.18) and (3.6)). The product
 $4\cdot 6\pi$ equals $24\pi$, so
 \begin{equation}
@@ -1205,7 +1202,8 @@ it is the same $G_N^{\mathrm{emerg}} = \alpha_{\mathrm{ADW}}\,6\pi/(N_f\Lambda^2
 in \S\ref{sec:efe}, and
 \texttt{BHEntropy\lb{}Microscopic.\lb{}kaul\_\lb{}majumdar\_\lb{}leading\_\lb{}matches\_\lb{}G\_\lb{}N\_\lb{}emerg} evaluates the
 closed form at that value, certifying $G_N^{\mathrm{emerg}} > 0$ and fixing the
-normalisation $S(4G_N^{\mathrm{emerg}}) = 1$ at the area where the logarithm vanishes.
+normalisation $S(4G_N^{\mathrm{emerg}}) = 1$ at the area where the logarithm vanishes, with
+$c_0 = 0$.
 
 \subsection{What refutes the horizon boundary condition}
 \label{sec:entropy-falsifiers}
@@ -1262,12 +1260,12 @@ the same ensemble the two coefficients of $\log a$ are $77/45$ and $-2$
 (Sen's Eqs.~(1.5) and (4.3)). They have opposite signs and differ by $167/45$. The
 formal layer records only that the two published numbers, $212/45 - 3$ and $-3/2$,
 are unequal (\texttt{BHEntropy\lb{}Microscopic.\lb{}sen\_\lb{}4d\_\lb{}disagrees\_\lb{}with\_\lb{}kaul\_\lb{}majumdar}). Nothing in
-this section resolves the conflict. It is stated because it is the sharpest available test:
+this section resolves the conflict. It is stated because it is a direct test:
 a horizon category is a claim about a microscopic state count, and a competing macroscopic
 computation of the same coefficient for the same black hole is exactly the datum that can
 kill it.
 
-\subsection{The Witt-invariant sharpening}
+\subsection{A modular-invariance sharpening}
 \label{sec:entropy-witt}
 
 The anomaly-matching conjunct above admits a strengthening that ties the horizon boundary
@@ -1276,29 +1274,24 @@ denotes the Dirac species count entering the coefficient chain and is a real par
 while $N_g$ denotes the generation count and is a natural number; the statements of this
 subsection are about $N_g$.
 
-For the substrate the horizon chiral central charge is $c_- = 8N_g$. The elementary
+Suppose that the further boundary degrees of freedom bring the total chiral central
+charge to $c_- = 8N_g$. This is an assumption. The elementary
 condition $8 \mid c_-$ then holds for every generation count, with witness $k = N_g$
 (\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}horizon\_\lb{}wave8\_\lb{}anomaly\lb{}Match\_\lb{}always}), so on its own it
-constrains nothing at all and cannot be banked as evidence. The genuine condition is
-Witt-triviality of the boundary, equivalently $24 \mid c_-$, and
-\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}horizon\_\lb{}witt\lb{}Trivial\_\lb{}iff\_\lb{}three\_\lb{}generations} states the
-unconditional biconditional
+constrains nothing. A stronger condition is $24 \mid c_-$, which invariance of a
+holomorphic partition function under the modular $T$ transformation requires. It gives
 \begin{equation}
 \label{eq:witt-iff}
-\mathrm{WittTrivial}\,(8N_g) \;\Longleftrightarrow\; 3 \mid N_g .
+24 \mid 8N_g \;\Longleftrightarrow\; 3 \mid N_g
 \end{equation}
-The mod-$8$ condition is exactly the necessary shadow of \eqref{eq:witt-iff}, since
-$24 \mid c_-$ implies $8 \mid c_-$
-(\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}witt\lb{}Trivial\_\lb{}implies\_\lb{}mod8}), and the gap between the two is
-strict: $N_g = 1$ satisfies the mod-$8$ condition and fails Witt-triviality, because
-$24 \nmid 8$ (\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}horizon\_\lb{}anomaly\lb{}Match\_\lb{}strictly\_\lb{}weaker\_\lb{}than\_\lb{}witt}).
-The same invariant carries the modular-invariance route to three generations of the
-companion paper~\cite{Roehm2026Modular}, which is what makes \eqref{eq:witt-iff} a link
-rather than a coincidence of divisors. The physical reading of Witt-triviality, that it is
-equivalent to the boundary admitting a gapped Lagrangian-algebra boundary, is the
-bulk-boundary correspondence of Davydov, M\"uger, Nikshych and Ostrik
-(arXiv:1009.2117); it is imported here and not reproved, and only its necessary
-perturbative part is what the mod-$8$ condition expresses.
+(\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}horizon\_\lb{}witt\lb{}Trivial\_\lb{}iff\_\lb{}three\_\lb{}generations}). It implies the
+mod-$8$ condition (\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}witt\lb{}Trivial\_\lb{}implies\_\lb{}mod8}) and is strictly
+stronger, since $N_g = 1$ satisfies the second and not the first
+(\texttt{Horizon\lb{}Witt\lb{}Boundary.\lb{}horizon\_\lb{}anomaly\lb{}Match\_\lb{}strictly\_\lb{}weaker\_\lb{}than\_\lb{}witt}). The formal
+layer calls it \texttt{WittTrivial}. It is not triviality in the Witt group of modular
+categories, which fixes $c_-$ only modulo $8$. The same condition appears in the
+modular-invariance route to three generations of the companion
+paper~\cite{Roehm2026Modular}.
 
 A category admitted by \S\ref{sec:entropy-falsifiers} is also the object that carries the
 horizon's error-correcting structure, and the link between them is an identification this
@@ -1447,7 +1440,9 @@ from them.
 These values assume that the fields that induce $G_N$ are massless. In the mass-gap
 model the fermions carry the gap $\Delta$ and give no logarithm for holes larger than
 $1/\Delta$, so the values above and the limits on $\alpha_{\mathrm{ADW}}$ below do not
-apply to that model.
+apply to that model. If only the graviton loop is kept there,
+$\zeta = 212\,x/(45N)$ with $N = 2N_f$, and $\zeta \le 2/9$ requires $x \le 1.51$ at
+$N_f = 16$.
 
 \paragraph{Dependence on how the first-order result is written.}
 The value $2/9$ belongs to the form \eqref{eq:first-order-temperature}. Two other
@@ -1543,7 +1538,7 @@ exactly when $\rho \le 210(1 + 6\zeta)$, which is $259$ at $\alpha_{\mathrm{ADW}
 For large enough $\rho$ such content gives the truncated law a minimum mass, with
 a second, hotter branch on which the hole cools as it loses mass. For pure fermion
 content at $\alpha_{\mathrm{ADW}} = 1$ we find numerically that this minimum is
-present for $\rho \gtrsim 8.6$ and reaches $M_c$ only at
+at positive mass for $\rho \gtrsim 8.6$ and reaches $M_c$ only at
 $\rho \approx 1.4\times10^{3}$; at $\rho = 1500$ the law is proved to turn over above
 $M_c$ (\texttt{Evaporation\lb{}Cutoff\lb{}Term.\lb{}fermion\_\lb{}broad\_\lb{}regulator\_\lb{}turnover}). The hotter branch ends at the minimum mass at a
 non-zero temperature, so it is not the second law of \eqref{eq:two-completions}.
@@ -1731,16 +1726,12 @@ what the reader should weigh.
 %% =====================================================================
 %% S7
 %% =====================================================================
-\section{Where the coefficient is tested}
+\section{Other terms of the expansion, and torsion}
 \label{sec:tests}
 
-Everything from \S\ref{sec:efe} to \S\ref{sec:regime} has spent the coefficient
-inside the sector it was calibrated against. What follows spends it outside that
-sector. The single coefficient derived in \S\ref{sec:substrate} was fixed by one
-requirement: that the heat-kernel $a_2$ term reproduce the Newton constant. It
-was not fixed by anything measured at short distance, in the cosmological
-sector, or in the spin sector. This section takes that coefficient, unchanged,
-into each of those sectors and reports what comes back. The
+The expansion that gives $G_N$ through $a_2$ also gives the quadratic-curvature
+couplings through $a_4$ and the vacuum energy through $a_0$. The torsion amplitude uses
+$G_N$ itself. This section compares each with observation. The
 quadratic-curvature and torsion predictions lie far below the existing bounds, which
 therefore do not test them. The outcome
 is unfavourable in the cosmological-constant sector, where the same computation
@@ -1787,19 +1778,13 @@ vanishes for every species count
 a massless Dirac field, whose action is invariant under local rescalings of the
 metric. The numbers $1/20$ and $11/360$ are the two trace-anomaly coefficients of
 that field. The $C^2$ coefficient is negative and the topological one positive for
-every positive species count, and their sum closes negative,
-\begin{equation}
-\label{eq:stelle-aggregate}
-\alpha + \beta + \gamma \;=\; -\,\frac{7 N_f}{360}\,(4\pi)^{-2} \;<\; 0 ,
-\end{equation}
-in closed form
-(\texttt{Microscopic\lb{}Coefficient\lb{}Match.\lb{}higher\lb{}Curvature\_\lb{}stelle\_\lb{}sum\_\lb{}eq}) and as a
-sign statement for all $N_f > 0$
-(\texttt{Microscopic\lb{}Coefficient\lb{}Match.\lb{}higher\lb{}Curvature\_\lb{}stelle\_\lb{}sum\_\lb{}negative}).
+every positive species count.
 
 Against observation these numbers are tiny. The formal comparison is drawn
 against a ceiling of $10^{59}$ on the dimensionless quadratic-curvature
-couplings, and
+couplings, an order-of-magnitude value adopted here. The coefficients multiply
+$\tfrac12\ln(\Lambda_{\mathrm{UV}}^2/\mu^2)$ at the scale $\mu$ of the observation, which
+is at most a few hundred and does not change the comparison. The theorem
 \texttt{Higher\lb{}Curvature\lb{}Structure.\lb{}higher\_\lb{}curvature\_\lb{}below\_\lb{}pulsar\_\lb{}bound}
 discharges it for every species count in the window $0 < N_f \le 100$: each
 coefficient in the natural curvature basis is smaller in absolute value than
@@ -1848,10 +1833,11 @@ quartically divergent momentum volume it delivers
 \end{equation}
 which is positive by its definition whenever the cutoff and the species count are
 (\texttt{Microscopic\lb{}Coefficient\lb{}Match.\lb{}lambda\lb{}Emerg\lb{}Microscopic\_\lb{}pos}). The sign depends on the
-regulator. With the proper-time cutoff of \S\ref{sec:substrate-heat-kernel} the term
-is one quarter of Eq.~\eqref{eq:lambda-emerg}, while the sum over Dirac modes up to a
-momentum cutoff is negative. Only the magnitude, of order $\Lambda_{\mathrm{UV}}^4$, is
-common to them, and the factor $1/4$ lowers the base-ten logarithm below by $0.6$. Nothing in the construction supplies a counterterm or a symmetry that would cancel a
+regulator. It is positive for every non-negative
+proper-time regulator. A cutoff on the three-momentum gives a negative energy of the
+same order, but it is not Lorentz invariant. With the proper-time cutoff of
+\S\ref{sec:substrate-heat-kernel} the term is one quarter of
+Eq.~\eqref{eq:lambda-emerg}, and the factor $1/4$ lowers the base-ten logarithm below by $0.6$. Nothing in the construction supplies a counterterm or a symmetry that would cancel a
 term of this size. The same $a_0$ that reproduces the problem is not
 adjustable, because it is fixed by the same species count that fixed $G_N$.
 
@@ -1905,8 +1891,8 @@ logarithm of the ratio to the observed value over the
 $(\Lambda_{\mathrm{UV}}, N_f)$ plane, with the contour marking a ratio of
 $10^{60}$. What the reader should take from the figure is that the overshoot is
 a property of the quartic cutoff dependence and not of the operating point:
-reaching agreement would require a cutoff far below the electroweak scale, where
-the construction has no induced Einstein--Hilbert term to offer. The
+reaching agreement would require a cutoff of a few meV, where the induced Newton
+constant at $\alpha_{\mathrm{ADW}} = 1$ would be about $10^{61}$ times the observed one. The
 kernel-checked statement plotted at the natural point is
 \texttt{Microscopic\lb{}Coefficient\lb{}Match.\lb{}lambda\lb{}Emerg\lb{}Microscopic\_\lb{}at\_\lb{}planck\_\lb{}natural\_\lb{}far\_\lb{}exceeds\_\lb{}observed},
 the lower bound of Eq.~\eqref{eq:cc-bound}; the surface itself is the evaluation
@@ -1930,7 +1916,10 @@ an identification made structurally rather than by hand, so that any change to
 the emergent coupling propagates into the torsion prediction by definition
 (\texttt{Einstein\lb{}Cartan\lb{}Extension.\lb{}torsion\lb{}Amplitude\_\lb{}eq\_\lb{}G\_\lb{}N\_\lb{}emerg\_\lb{}at\_\lb{}half\_\lb{}alpha\_\lb{}times\_\lb{}n},
 where the formal emergent constant takes the two-component normalisation at the
-Dirac count and so carries $\alpha_{\mathrm{EC}}/2$).
+Dirac count and so carries $\alpha_{\mathrm{EC}}/2$). Here $\alpha_{\mathrm{EC}}$ is the
+same coefficient in the torsion channel. Local Lorentz invariance with the
+Einstein--Cartan action sets $\alpha_{\mathrm{EC}} = \alpha_{\mathrm{ADW}}$, and we keep the
+formal name.
 The amplitude is strictly positive under positive cutoff, species count,
 coupling and spin density
 (\texttt{Einstein\lb{}Cartan\lb{}Extension.\lb{}torsion\lb{}Amplitude\_\lb{}pos}).
@@ -1956,7 +1945,8 @@ constant-background approximation constrains $19$ of the $24$ independent
 torsion components, with the sharpest sensitivities reaching the level of
 $\input{tables/torsion_bound_kostelecky_gev.tex}\unskip\ \mathrm{GeV}$
 \cite[abstract, Table~I and Eqs.~(4)--(6)]{KosteleckyRussellTasson2008}; the
-weakest of the axial components in the same analysis is bounded at
+weakest of the three spatial axial components, which a spin density sources, is bounded
+at
 $\input{tables/torsion_bound_hughes_drever_gev.tex}\unskip\ \mathrm{GeV}$
 \cite[Eq.~(6)]{KosteleckyRussellTasson2008}. The substrate is tested against
 both. Equation~\eqref{eq:torsion-value} sits
@@ -1997,14 +1987,9 @@ The margin is too large for the existing bounds to test the prediction.
 \section{What the formal substrate carries independently of the calibration}
 \label{sec:bh-theorems}
 
-Nothing in this section spends the heat-kernel coefficient. Every calibrated
-statement so far has drawn on the same single piece of short-distance data, and a
-reader arriving here after seven sections of that accounting is entitled to ask
-where the budget has gone. It has not been touched. The singularity, area and
+Nothing in this section uses the heat-kernel coefficient. The singularity, area and
 horizon-uniqueness content below is classical geometry formalised on its own
-terms, and it stands whatever value the calibration takes. It earns its space
-because it is the geometric ground on which the preceding thermodynamic
-statements are read: an area law presupposes a horizon whose area is monotone, a
+terms, and it stands whatever value the calibration takes. A
 temperature is assigned to a horizon whose causal structure is fixed, and a
 microscopic entropy is counted on a surface whose existence is a geometric
 hypothesis. Machine-checking that layer, and stating exactly how far the machine
@@ -2055,8 +2040,10 @@ The mathematical content of the focusing argument sits elsewhere, and it is a
 genuine derivation. The substrate carries the closed-form Riccati solution
 $\theta(\lambda) = \theta_0 / (1 + \theta_0 \lambda / 3)$ of
 $\mathrm{d}\theta/\mathrm{d}\lambda = -\theta^2/3$ with $\theta(0) = \theta_0$,
-which is the four-dimensional shear-free, curvature-suppressed form of the
-focusing equation for the expansion of a null congruence. For $\theta_0 < 0$ the
+the shear-free, curvature-free focusing equation of a timelike congruence. A null
+congruence obeys $\mathrm{d}\theta/\mathrm{d}\lambda \le -\theta^2/2$, hence also
+$\le -\theta^2/3$, so it focuses no later than $-3/\theta_0$, and the sharp value is
+$-2/\theta_0$. For $\theta_0 < 0$ the
 denominator is strictly positive on $[0, -3/\theta_0)$, so the solution stays
 strictly negative on that interval
 (\texttt{Penrose\lb{}Singularity.\lb{}riccati\lb{}Solution\_\lb{}neg}), and the focal parameter
@@ -2065,7 +2052,7 @@ $-3/\theta_0$ is itself strictly positive
 full trapped-surface hypothesis rather than half of it is
 \texttt{Penrose\lb{}Singularity.\lb{}penrose\_\lb{}both\_\lb{}focal\_\lb{}times\_\lb{}pos}: at any point of a
 trapped surface, both the outgoing and the ingoing focal parameters are strictly
-positive, so both null normal congruences focus at finite affine parameter. The
+positive. That the congruences focus there is not formalised. The
 step from a finite focal parameter to failure of geodesic extension is the
 curve-theoretic step, and it is not present. The conclusion predicate
 \texttt{Penrose\lb{}Singularity.\lb{}Penrose\lb{}Conclusion} is defined, and the incompleteness
@@ -2080,11 +2067,10 @@ kind can be made vacuous by accident. On the concrete one-dimensional causal
 order used as the substrate's witness spacetime, a trapped surface cannot exist
 once the expansion fields are non-negative
 (\texttt{Penrose\lb{}Singularity.\lb{}real\lb{}Line\lb{}Spacetime\_\lb{}no\_\lb{}trapped\lb{}Surface\_\lb{}for\_\lb{}nonneg\_\lb{}expansion}),
-so the trapped-surface predicate genuinely distinguishes the witness from a
-four-dimensional geometry rather than holding everywhere.
+so the predicate is not satisfied by every choice of expansion fields. It does not
+distinguish one spacetime from another, since the expansions are free functions.
 
-\subsection{The strong-energy-condition variant is unavailable, and this follows
-from the same number}
+\subsection{The strong-energy variant fails for a positive net cosmological constant}
 \label{sec:bh-theorems-hp}
 
 The strong-energy variant associated with Hawking and
@@ -2112,8 +2098,9 @@ stress-energy.
 If the net cosmological constant of the substrate is positive, as the observed one is,
 its cosmological sector therefore violates the strong energy condition. Singularity
 formation then has to be argued on the null energy condition alone, by the route of
-\S\ref{sec:bh-theorems-penrose}. The one-loop term \eqref{eq:lambda-emerg} does not
-settle the sign, because its sign depends on the regulator.
+\S\ref{sec:bh-theorems-penrose}. The one-loop term \eqref{eq:lambda-emerg}
+does not settle the sign of the net constant, which also contains a bare term and the
+contributions of other fields.
 
 \subsection{The area theorem on the Schwarzschild family}
 \label{sec:bh-theorems-area}
@@ -2148,12 +2135,10 @@ follows rigorously.
 The bridge to the thermodynamic reading is a positive rescaling. In units with
 $G_N = 1$, a non-decreasing area function yields a non-decreasing
 Bekenstein--Hawking entropy $S(t) = A(t)/4$
-(\texttt{Area\lb{}Theorem.\lb{}area\_\lb{}theorem\_\lb{}implies\_\lb{}bh\_\lb{}entropy\_\lb{}monotone}). This gives
-the geometric route to the second law of black-hole
-mechanics~\cite{BardeenCarterHawking1973} independently of the dissipative
-entropy-current argument and of the microscopic counting used earlier in this
-paper, so the three routes converge on the same substrate without sharing an
-input.
+(\texttt{Area\lb{}Theorem.\lb{}area\_\lb{}theorem\_\lb{}implies\_\lb{}bh\_\lb{}entropy\_\lb{}monotone}). This is
+a statement about a non-decreasing area and is conditional on the non-negative
+expansion above. It is not a derivation of the second
+law~\cite{BardeenCarterHawking1973}.
 
 \subsection{The Kerr family and the sub-extremality bound}
 \label{sec:bh-theorems-nohair}
@@ -2219,8 +2204,8 @@ preceding thermodynamics is stated are written down precisely and are mutually
 consistent, since the predicates are inhabited by an explicit witness and are not
 satisfied vacuously. They license the focusing and monotonicity facts as
 theorems, because those are real-analysis derivations with no gap. They license
-the structural claim of \S\ref{sec:bh-theorems-hp}, which is a consequence of a
-verified positivity and a verified counterexample. They do not license any claim
+the statement of \S\ref{sec:bh-theorems-hp} that a positive cosmological term violates
+the strong energy condition. Whether the net term is positive is an input. They do not license any claim
 that the classical singularity, area or uniqueness theorems have been reproved by
 machine; the curve-theoretic and elliptic steps that carry those theorems are
 absent, and the predicate layer is not a substitute for them.
@@ -2406,10 +2391,7 @@ the strong-coupling statements here concern the $\mathrm{SU}(3)_1$ data. What is
 shared is the classifier and the arithmetic of the centre, and a substrate whose
 higher-form data were wrong in that respect would fail on both sides at once.
 Agreement therefore does not confirm the horizon results, and we do not offer it
-as confirmation. It removes a way those results could have been wrong, in a
-regime where an error would have had nowhere to hide, and it does so on facts
-that were fixed by measurement long before any of this machinery existed.
-
+as confirmation. 
 %% =====================================================================
 %% S10
 %% =====================================================================
@@ -2446,7 +2428,8 @@ The magnitude of the one-loop vacuum energy exceeds the observed value by more t
 hundred orders of magnitude at the fiducial point. It arises from
 the leading heat-kernel coefficient, which is fixed by the same species count
 that fixes $G_N$ and is therefore not adjustable. Nothing in the construction
-supplies a counterterm or a symmetry that would cancel it. This answers, in the
+supplies a counterterm or a symmetry that would cancel it. The results of
+\S\ref{sec:efe} to \S\ref{sec:regime} assume that it is cancelled. This answers, in the
 negative, the question of
 whether obtaining the gravitational coupling from matter loops relieves the
 vacuum-energy problem, and it answers it inside the computation that produced
@@ -2496,7 +2479,8 @@ has been derived to coincide with the vacuum theory's centre.
 \subsection{What would falsify the construction}
 \label{sec:scope-falsifiers}
 
-No existing measurement tests the value of $\alpha_{\mathrm{ADW}}$. A confirmed offset
+Tests of general relativity do not determine $\alpha_{\mathrm{ADW}}$. The vacuum energy
+would determine it if nothing cancelled that energy (\S\ref{sec:efe-ppn}). A confirmed offset
 between the speeds of gravitational and electromagnetic waves in another event would
 conflict with GW170817 if $\chi_{\mathrm{vest}}$ is universal, and it would conflict
 equally with the full-tetrad value $c$.
@@ -2505,7 +2489,7 @@ The horizon entropy can be tested by theory. Its
 logarithmic coefficient is derived from the state count of a non-abelian
 category, and a macroscopic computation of the same coefficient for the same
 black hole disagrees with it in sign. That disagreement is unresolved here and
-is stated because it is the sharpest available test of the horizon category. An
+is stated because it is a direct test of the horizon category. An
 abelian horizon category fails the boundary condition before the subleading term
 is reached, so a demonstration that the substrate's horizon must carry abelian
 fusion data would remove the entropy account entirely.
@@ -2513,7 +2497,7 @@ fusion data would remove the entropy account entirely.
 The quadratic-curvature couplings clear the ceiling they
 are compared against by many tens of orders of magnitude, and any construction
 whose quadratic couplings come from a one-loop determinant would clear it
-equally. The torsion amplitude lies about 45 orders of magnitude below the existing
+equally. The torsion amplitude lies 44 to 45 orders of magnitude below the existing
 bounds. Passing in either case is the absence of an exclusion and is not evidence.
 
 \subsection{What the paper does not claim}
@@ -2524,21 +2508,22 @@ claim that the classical singularity, area or uniqueness theorems have been
 reproved by machine. It does not claim that the observed Newton constant is
 predicted; what is fixed is the relation among $N_f$, $\Lambda_{\mathrm{UV}}$,
 $\alpha_{\mathrm{ADW}}$ and $G_N$, and the matching places the cutoff at an order-unity multiple of the
-Planck mass rather than at a tuned value. It does not claim that the
+Planck mass if $\alpha_{\mathrm{ADW}}$ is of order one. It does not claim that the
 cosmological-constant problem is solved, or softened, or made more tractable by
 being emergent. And it does not claim that the agreement of \S\ref{sec:qcd}
 confirms the gravitational results, because the categories involved are not the
-same object; what that agreement removes is a way the higher-form data could
-have been wrong, in a regime where an error would have had nowhere to hide.
+same object.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
 One heat-kernel coefficient fixes the induced Newton constant at
 $G_N = 6\pi/(N_f\Lambda_{\mathrm{UV}}^{2})$ for $N_f$ Dirac fields, up to the
-coefficient $\alpha_{\mathrm{ADW}}$. The linearised equations and the area law follow
-in terms of that constant for every positive $\alpha_{\mathrm{ADW}}$, and the
-post-Newtonian parameters are those of general relativity. The magnitude of the vacuum
+coefficient $\alpha_{\mathrm{ADW}}$. Once the vacuum energy is cancelled, the
+linearised equations follow in terms of that constant for every positive
+$\alpha_{\mathrm{ADW}}$, and the post-Newtonian parameters are those of general
+relativity. The area law is derived without a gap and with a constant gap in the same
+regulator. For other sources of $\alpha_{\mathrm{ADW}}$ it is assumed. The magnitude of the vacuum
 energy from the same expansion does not agree with observation.
 
 The value of $\alpha_{\mathrm{ADW}}$ is open. In the mass-gap model it is $G/G_c$,
@@ -2567,8 +2552,8 @@ and where the boundary of the proof lies.
 At the matrix level, \texttt{Lorentzian\lb{}Metric.\lb{}Is\lb{}Lorentzian\lb{}Signature} asserts of a
 $4 \times 4$ real array that the time-time entry is $-1$, the remaining diagonal
 entries are $+1$, and the off-diagonal entries vanish;
-\texttt{Lorentzian\lb{}Metric.\lb{}Is\lb{}Lorentzian\lb{}Metric} adds symmetry and non-degeneracy, and
-the Minkowski array is verified to satisfy it. The separation from the
+\texttt{Lorentzian\lb{}Metric.\lb{}Is\lb{}Lorentzian\lb{}Metric} adds symmetry. The signature predicate holds only for the Minkowski array itself, so
+this level fixes a frame and does not describe a general metric. The separation from the
 positive-definite case is proved rather than asserted: a positive-definite form
 cannot satisfy the Lorentzian signature predicate
 (\texttt{Lorentzian\lb{}Metric.\lb{}riemannian\_\lb{}not\_\lb{}lorentzian\_\lb{}signature}). At the bundle
@@ -2586,27 +2571,22 @@ defined with the metric partial derivatives supplied as explicit inputs rather
 than computed, which makes the resulting identities independent of any coordinate
 apparatus, and it is proved symmetric in its lower indices
 (\texttt{Riemannian\lb{}Connection.\lb{}christoffel\lb{}Koszul\_\lb{}is\lb{}Torsion\lb{}Free}). At the bundle
-level the substantive uniqueness argument is carried in full. The predicate
+level the predicate
 \texttt{Levi\lb{}Civita.\lb{}Is\lb{}Levi\lb{}Civita} conjoins the covariant-derivative interface,
 torsion-freeness, symmetry of the fibre metric, and metric compatibility
 expressed through the exterior derivative of the scalar pairing. From it the
-Koszul identity is derived
-(\texttt{Levi\lb{}Civita.\lb{}koszul\_\lb{}identity\_\lb{}of\_\lb{}is\lb{}Levi\lb{}Civita}), and two connections
-satisfying the predicate for the same metric are shown to agree pointwise
-(\texttt{Levi\lb{}Civita.\lb{}levi\lb{}Civita\_\lb{}unique\_\lb{}of\_\lb{}is\lb{}Levi\lb{}Civita}). The specialisation to
-the indefinite-signature case is
-\texttt{Lorentzian\lb{}Bundle.\lb{}levi\lb{}Civita\_\lb{}unique\_\lb{}for\_\lb{}lorentzian\lb{}Bundle}, which supplies
-the non-degeneracy input from the symmetric non-degenerate fibre metric directly.
+Koszul identity is derived for fields that are differentiable at the point
+(\texttt{Levi\lb{}Civita.\lb{}koszul\_\lb{}identity\_\lb{}of\_\lb{}is\lb{}Levi\lb{}Civita}). Uniqueness of the connection is not
+claimed here, because the statement in the library assumes that every section is
+differentiable, which fails in positive dimension.
 
 \paragraph{The algebraic first Bianchi identity.}
 For a covariant derivative on the tangent bundle that is torsion-free in the
 sense that the antisymmetrised derivative of two sections equals their Lie
 bracket, the cyclic sum of the curvature operator vanishes:
 $R(X,Y)Z + R(Y,Z)X + R(Z,X)Y = 0$
-(\texttt{Bundle\lb{}Riemann.\lb{}bundle\lb{}Riemann\lb{}Aux\_\lb{}first\_\lb{}bianchi\_\lb{}torsionfree\_\lb{}apply}, with
-the variant \texttt{bundle\lb{}Riemann\lb{}Aux\_\lb{}first\_\lb{}bianchi\_\lb{}torsionfree\_\lb{}of\_\lb{}is\lb{}Covariant\lb{}Derivative\lb{}On}
-that consumes the library's covariant-derivative interface in place of an
-abstract additivity hypothesis). The proof runs through a pointwise cyclic Jacobi
+(\texttt{Bundle\lb{}Riemann.\lb{}bundle\lb{}Riemann\lb{}Aux\_\lb{}first\_\lb{}bianchi\_\lb{}torsionfree\_\lb{}of\_\lb{}is\lb{}Covariant\lb{}Derivative\lb{}On}),
+stated with the library's covariant-derivative interface. The proof runs through a pointwise cyclic Jacobi
 identity for the manifold Lie bracket
 (\texttt{Bundle\lb{}Riemann.\lb{}mlie\lb{}Bracket\_\lb{}cyclic\_\lb{}jacobi\_\lb{}apply}), which is derived from
 the library's Leibniz form together with antisymmetry and pointwise negation
@@ -2659,11 +2639,12 @@ The tetrad-induced metric $g_{\mu\nu} = \eta_{ab} e^a{}_\mu e^b{}_\nu$ is define
 by explicit contraction and proved symmetric for every tetrad configuration
 (\texttt{Tetrad\lb{}Formalism.\lb{}tetrad\lb{}Induced\lb{}Metric\_\lb{}symm}), and the canonical frame
 $e^a{}_\mu = \delta^a{}_\mu$ recovers the flat metric exactly
-(\texttt{Tetrad\lb{}Formalism.\lb{}minkowski\lb{}Tetrad\_\lb{}induces\_\lb{}minkowski\_\lb{}metric}). The
-reduction of the tetrad formulation to the metric formulation is tied to the
-vanishing of the torsion residual, which happens exactly at unit Einstein--Cartan
-parameter (\texttt{Tetrad\lb{}Formalism.\lb{}tetrad\_\lb{}levi\_\lb{}civita\_\lb{}iff\_\lb{}alpha\_\lb{}unity}). The
-converse direction, recovery of a tetrad from a metric up to local Lorentz
+(\texttt{Tetrad\lb{}Formalism.\lb{}minkowski\lb{}Tetrad\_\lb{}induces\_\lb{}minkowski\_\lb{}metric}). The formal
+layer also records the difference between the torsion amplitude at
+$\alpha_{\mathrm{EC}}$ and at one, which vanishes at one
+(\texttt{Tetrad\lb{}Formalism.\lb{}tetrad\_\lb{}levi\_\lb{}civita\_\lb{}iff\_\lb{}alpha\_\lb{}unity}). This compares two
+normalisations. The torsion itself vanishes when the spin density does. The
+recovery of a tetrad from a metric up to local Lorentz
 transformation, is not formalised.
 
 \paragraph{Canonical constraints.}
@@ -2722,9 +2703,8 @@ consequences are signature-agnostic and phrased over an arbitrary nontrivially
 normed field. The pointwise cyclic Jacobi identity for the manifold Lie bracket
 and the pointwise negation-distribution lemmas it rests on fill an identified gap
 beside the library's existing Leibniz form. The algebraic first Bianchi identity
-for torsion-free covariant derivatives on the tangent bundle, and the
-Koszul-formula derivation and Levi-Civita uniqueness theorem for any
-non-degenerate symmetric fibre metric, are stated over the same generality and
+for torsion-free covariant derivatives on the tangent bundle and the
+Koszul identity for any symmetric fibre metric are stated over the same generality and
 depend on the library's covariant-derivative interface rather than on anything
 specific to this paper. The predicate layers that are specialised to four
 dimensions or to a fixed index set, in particular the matrix-level signature

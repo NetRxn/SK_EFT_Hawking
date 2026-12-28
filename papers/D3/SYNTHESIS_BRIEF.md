@@ -13,8 +13,10 @@
 >
 > - Post-Newtonian parameters are those of general relativity for every α_ADW, so §20 has no PPN prediction (#637).
 > - The order-a₄ comparison checks a change of basis. It is not a diffeomorphism or fracton no-go (#638).
-> - The horizon condition as formalised is not met by the closed-form entropy or by chiral SU(2)_k (#639).
+> - The horizon condition as formalised is not met by the closed-form entropy or by chiral SU(2)_k (#630).
 > - The string-net estimate has an uncomputed coefficient, and its comparison with the threshold is indicative.
+> - Levi-Civita uniqueness and one Bianchi theorem have hypotheses that cannot hold (#640).
+> - The flat-space expansion assumes that the vacuum energy is cancelled.
 > - α_ADW = 1 is a convention for quoting numbers. In the mass-gap model α_ADW = G/G_c.
 
 ---

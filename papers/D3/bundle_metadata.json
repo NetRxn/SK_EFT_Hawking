@@ -223,22 +223,22 @@
     },
     {
       "name": "SKEFTHawking.HorizonWittBoundary.horizon_wittTrivial_iff_three_generations",
-      "claims": "§7.3 — the Witt-invariant SHARPENING: boundary Witt-triviality (24 | c_-) holds iff 3 | N_f, tying the horizon boundary condition to the three-generation result through the SAME Witt invariant",
+      "claims": "§5: 24 divides 8 N_g exactly when 3 divides N_g",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.HorizonWittBoundary.horizon_wave8_anomalyMatch_always",
-      "claims": "§7.3 — the elementary mod-8 condition holds for EVERY N_f, so on its own it constrains nothing — the draft says so rather than banking it",
+      "claims": "§5: with chiral central charge 8 N_g the mod-8 condition holds for every N_g",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.HorizonWittBoundary.wittTrivial_implies_mod8",
-      "claims": "§7.3 — mod-8 is exactly the necessary shadow of Witt-triviality",
+      "claims": "§5: 24 dividing the chiral central charge implies that 8 divides it",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.HorizonWittBoundary.horizon_anomalyMatch_strictly_weaker_than_witt",
-      "claims": "§7.3 — and the gap is strict: N_f = 1 passes mod-8 and fails Witt",
+      "claims": "§5: one generation meets the mod-8 condition and not the mod-24 condition",
       "declared": "2026-08-07"
     },
     {
@@ -302,11 +302,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.HeatKernelExpansion.a4_gauss_bonnet_combination",
-      "claims": "§17.3 + §18.1 — the a4 Gauss-Bonnet combination the Stelle basis is read off",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.CrooksAnalogHawking.horizonCrooks_substrate_partition",
       "claims": "§17.5 — the substrate-class partition: 3He-A is horizon-Crooks-passable, the FLS acoustic BEC fails universal coupling. ⚠️ Stage-1 only — the draft states the detailed-balance witnesses are placeholders and the Sakharov-iff-Crooks bridge is DEFERRED",
       "declared": "2026-08-07"
@@ -337,16 +332,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.MicroscopicCoefficientMatch.higherCurvature_stelle_sum_negative",
-      "claims": "§21.5 — the Stelle higher-curvature aggregate closes negative on the Dirac bundle",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.MicroscopicCoefficientMatch.higherCurvature_stelle_sum_eq",
-      "claims": "§21.5 — the closed-form algebraic sum",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.EinsteinCartanExtension.torsionAmplitude_pos",
       "claims": "§22.1 — positivity of the torsion amplitude",
       "declared": "2026-08-07"
@@ -364,11 +349,6 @@
     {
       "name": "SKEFTHawking.EinsteinCartanExtension.torsionBoundKostelecky_lt_hughesDrever",
       "claims": "§22.3 — the chained ordering of the two published bounds",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.BundleRiemann.bundleRiemannAux_first_bianchi_torsionfree_apply",
-      "claims": "§22.5 — the algebraic first Bianchi identity on the indefinite-signature bundle; a Phase-8 Mathlib-upstream target",
       "declared": "2026-08-07"
     },
     {
