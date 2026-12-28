@@ -49,11 +49,11 @@ negligible to ~7×.
 > down by weakening a statement, or by moving a decision out of the checked surface, is not.
 > Every conversion keeps the statement byte-identical.
 
-> **KNOWN NEGATIVE — does not generalize to the private braid-word corpus.** `decide +kernel` was
-> tested on `NetRxnRD.TopologicalQC.SU2_3FibBraidWordsTGate`'s chunk identities (5×5 matrix
+> **KNOWN NEGATIVE — does not generalize to all braid-word identities.** `decide +kernel` was
+> tested on the chunk identities of another braid word (5×5 matrix
 > products over `QCyc5Ext`) and **fails** — the tactic errors out after 147s where `native_decide`
-> succeeds in 73s. Do not open a private counterpart to this phase on the strength of these
-> public numbers.
+> succeeds in 73s. Do not extend this phase to such identities on the strength of the
+> numbers here.
 
 > **AGENT INSTRUCTIONS — READ BEFORE ANY WORK.**
 > 1. **Bootstrap reads:** workspace `../../CLAUDE.md` + `SK_EFT_Hawking/CLAUDE.md` →

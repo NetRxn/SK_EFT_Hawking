@@ -14,15 +14,10 @@ The SU(3)_k fusion verification is particularly significant: SU(3) is the gauge 
 | Paper 15 (Methodology) | JAR (rolling) | Q3 2026 | First draft complete |
 | Mathlib PR (PivotalCategory) | Mathlib4 | After Paper 14 published | Zulip engagement pending |
 
-## IP and Priority
+## Scientific Priority
 
 The "first rank-2 quantum group" and "first SU(3)_k fusion" claims are time-sensitive. No competing group is known to be working on quantum group formalization in any proof assistant. The CPP 2027 submission (estimated deadline September 2026) establishes priority in the formalization community.
 
-## Consulting Applications
+## Methodology Transfer
 
-The decidable number field technique and the 12-stage verification pipeline have direct applications to:
-- **Pharmaceutical algorithmic validation** (FDA SaMD)
-- **Financial model verification** (regulatory compliance)
-- **Safety-critical systems** (formal methods for medical devices)
-
-The Phase 5i results demonstrate the pipeline's ability to rapidly formalize complex mathematical structures (209 new theorems in one session), which is directly relevant to consulting proposals for verified computational pipelines.
+The decidable-number-field technique generalizes beyond this project: constructing the exact field and checking identities by decision procedure applies wherever finite-dimensional algebraic claims need machine-checked proof. The Phase 5i results also show the pipeline's throughput on complex mathematical structures (209 new theorems in one session).

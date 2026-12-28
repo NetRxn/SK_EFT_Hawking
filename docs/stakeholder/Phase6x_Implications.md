@@ -76,7 +76,7 @@ T-A1 ships the Mølmer-Sørensen `MS(θ) := exp(-iθ X⊗X / 2)` gate matrix in 
 
   - **DEFAULT path: option (c)**, KAK 2-qubit-subspace factorization.
   - **FALLBACK: option (b)**, SU(4) substrate extension.
-  - **REJECTED: option (a)**, single-qubit-only (commercially useless without the entangling MS gate).
+  - **REJECTED: option (a)**, single-qubit-only (not universal without the entangling MS gate).
 
 T-A2 ships the Clifford+CCZ alphabet at SU(8): the doubly-controlled-Z gate matrix and basic diagonal-entry identities.
 
@@ -194,7 +194,7 @@ The D4 paper bundle's §9.8 multi-alphabet showcase extends from `{Fibonacci, Cl
 
 ---
 
-**Phase 6x demonstrates that adding new universal quantum alphabets to the kernel-verified compiler chain is, by Phase 6u's design, an *instantiation problem* and not a re-derivation problem.** The two Read-Rezayi alphabets shipped UNCONDITIONAL on the first attempt of the autonomous-loop session, validating the abstraction at the second-instance scale. The Mathlib-upstream-PR presentations close the substrate gap for community-citizenship work. The trapped-ion and Clifford+CCZ substrates are the foundation for downstream commercial and research applications, with the substrate-extension paths explicitly documented and yielded for user sign-off per project discipline.
+**Phase 6x demonstrates that adding new universal quantum alphabets to the kernel-verified compiler chain is, by Phase 6u's design, an *instantiation problem* and not a re-derivation problem.** The two Read-Rezayi alphabets shipped UNCONDITIONAL on the first attempt of the autonomous-loop session, validating the abstraction at the second-instance scale. The Mathlib-upstream-PR presentations close the substrate gap for community-citizenship work. The trapped-ion and Clifford+CCZ substrates are the foundation for downstream research, with the substrate-extension paths explicitly documented and yielded for user sign-off per project discipline.
 
 ---
 

@@ -130,7 +130,7 @@ Headline "first-verified-X" theorems (consume library lemmas, aren't library con
 
 ## 4. Release posture (public repo)
 
-This repo is public and consists of pure-mathematics and physics-formalization results. Pure mathematical content is not patentable subject matter, so there is no IP cost to openness; upstreaming to Mathlib/physlib is consistent with — and a stronger form of — the repo's existing open posture. Both Mathlib and physlib are **Apache-2.0**, matching this repo's existing file headers, so no relicensing is needed. (Revisit the `Authors: …, Claude (Anthropic)` co-author line against upstream authorship norms before any actual PR.)
+This repo is public and consists of pure-mathematics and physics-formalization results. Upstreaming to Mathlib/physlib is consistent with — and a stronger form of — the repo's existing open posture. Both Mathlib and physlib are **Apache-2.0**, matching this repo's existing file headers, so no relicensing is needed. (Revisit the `Authors: …, Claude (Anthropic)` co-author line against upstream authorship norms before any actual PR.)
 
 Under the scouting framing, physlib/Mathlib upstreaming is a *long-term* option, not a now-action. The near-term value is the remediation track below.
 

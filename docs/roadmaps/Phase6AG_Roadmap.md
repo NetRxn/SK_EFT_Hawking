@@ -1,17 +1,11 @@
 # Phase 6AG — Operational quantum-network certification layer
 
-**Status:** OPEN (2026-06-02). Bundle-target **D6 §6**. Public repo `SK_EFT_Hawking`,
-namespace `SKEFTHawking.QuantumNetwork.*`. Makes the shipped 6AE/6AF functional-analytic QI
+**Status:** OPEN (2026-06-02). Bundle-target **D6 §6**. Namespace `SKEFTHawking.QuantumNetwork.*`. Makes the shipped 6AE/6AF functional-analytic QI
 bricks (`traceNorm`/`traceDist`/`fidelity`/FvdG/`diamondDist`/`choiMatrix`/`maxEntangled`/
 `krausMap`) **operational**: a two-sided diamond envelope, named-channel diamond bounds,
 general-state network monotonicity, gate-fidelity↔diamond bridges.
 
-**Source spec (asks — reference only, NOT a dependency):**
-`temporary/working-docs/20260602-public-substrate-asks-general-state-QN-certification.md`.
-
-**LEAK DISCIPLINE:** build PURE public QI theorems only. NEVER write the hyphenated private-repo
-directory name, any private identifier, or any oracle/harness/cert/product framing into public
-Lean or public docs — frame everything as standard quantum-information mathematics.
+**Framing:** state everything as standard quantum-information mathematics.
 
 **Inherited invariants:** pin v4.29.1/`5e932f97`; kernel-pure `{propext, Classical.choice,
 Quot.sound}`; NO sorry / new project-local axiom / `maxHeartbeats` / `native_decide`; Stage-9 per
@@ -31,7 +25,7 @@ increment (root-import + ExtractDeps + `update_counts.py`); preemptive-strengthe
 
 ## 🎯 Ask-2 TIGHT-UPPER FENCE KNOCKED DOWN (2026-06-02, fence-reframe — weak vs strong duality)
 - ✅ **Watrous weak-dual upper bound `diamondDist_le_dual_witness`** (`DiamondNormDual.lean`, commit `40fabe52`, kernel-pure): for any Hermitian `W` with `W ≥ 0` and `W ≥ C = J₁−J₂` (Loewner), `diamondDist ≤ ‖ptrace2 W‖`. **KEY REFRAME:** the Ask-2 fence was on *strong* duality (primal=dual, needs absent Slater/minimax/Fenchel); the tight UPPER bound needs only *weak* duality (any feasible W ⟹ upper bound), which needs none of that. Verified the shipped `diamondDist_le_choi_opNorm` (`n‖C‖`) is the trivial-witness `W=‖C‖·1` special case (`ptrace2(‖C‖·1)=n‖C‖·1`) ⟹ this strictly GENERALIZES it. Linchpin: `choiContraction 1 ρ = inMarginal ρ ⊗ₖ 1` + partial-trace identity `tr(W·(G⊗1))=tr(ptrace2 W·G)`; Loewner monotonicity `re_trace_mul_le_of_loewner`; the `P≤1` step.
-- ✅ **EXACT named-channel diamond distances via optimal dual witness** (`NamedChannelDiamondExact.lean`, commits `fe92dd3a`+`c5a4d8ea`+`53da20c2`, kernel-pure): `posSemidef_smul_outer` (γ-scaled real rank-1 outer is PSD). **`diamondDist_dephasing_eq = γ`** (witness `γ·v vᵀ`, `v=e₀₀−e₁₁`; `ptrace2 W=γ·1`) — first two-sided EXACT for a named channel, NO twirl. **`diamondDist_depolarizing_eq = p`** (witness `C₊=(2p/3)P₊` = sum of 3 rank-1 projectors onto the +2/3 eigenspace; `ptrace2 W=p·1`). **`diamondDist_ampDamp_le ≤ γ+1−√(1−γ)`** (non-covariant ⟹ clean non-optimal witness; correct-direction two-sided bracket `γ/2 ≤ ◇ ≤ γ+1−√(1−γ)` — answers the private "wrong-direction" flag). Counts now **783 mod/10338 thm/0 axiom/0 sorry**; D6 §6(v)+preprint extended.
+- ✅ **EXACT named-channel diamond distances via optimal dual witness** (`NamedChannelDiamondExact.lean`, commits `fe92dd3a`+`c5a4d8ea`+`53da20c2`, kernel-pure): `posSemidef_smul_outer` (γ-scaled real rank-1 outer is PSD). **`diamondDist_dephasing_eq = γ`** (witness `γ·v vᵀ`, `v=e₀₀−e₁₁`; `ptrace2 W=γ·1`) — first two-sided EXACT for a named channel, NO twirl. **`diamondDist_depolarizing_eq = p`** (witness `C₊=(2p/3)P₊` = sum of 3 rank-1 projectors onto the +2/3 eigenspace; `ptrace2 W=p·1`). **`diamondDist_ampDamp_le ≤ γ+1−√(1−γ)`** (non-covariant ⟹ clean non-optimal witness; correct-direction two-sided bracket `γ/2 ≤ ◇ ≤ γ+1−√(1−γ)` — settles the direction of the bound). Counts now **783 mod/10338 thm/0 axiom/0 sorry**; D6 §6(v)+preprint extended.
 - 🔑 LESSONS: (a) `simp only` (not full `simp`) to fire `Matrix.smul_apply` on `(c:ℂ)•namedDef` — full simp prematurely unfolds the def to a raw lambda (Pi-smul); (b) define witnesses via a real `s : ι→ℝ` with casts so `posSemidef_smul_outer` matches syntactically (ℂ-valued `if`s cause a whnf-defeq blowup on `exact`); (c) `Real.sqrt_le_sqrt` via `calc` not `rw [show 1 = √1]` (rewrites ALL `1`s).
 - ✅ **RESOLVED 2026-06-02: Ask-4 Haar `avgGateFidelity_eq` PROVEN.** The toehold was correct — the Gaussian→sphere route bypassed the absent Weingarten machinery. It took FIVE bricks (not one lemma) — the degree-4 complex sphere moment needed the full 1-D-moments → Wick-tensor → polar-reduction → ℂ^d≅ℝ^{2d} chain plus the Kraus contraction + CPTP collapse — but it is a discrete build, no wall. NO public fences remain in Phase 6AG (all 4 asks done).
 

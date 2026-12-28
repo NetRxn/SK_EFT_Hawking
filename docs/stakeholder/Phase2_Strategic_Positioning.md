@@ -134,9 +134,9 @@ This is the signature of a research program, not a one-off calculation.
 | Competitor publishes second-order analysis first | Low | High | Our formal verification is unique; no competitor has Lean infrastructure |
 | Phase 2 results too small to detect | High (likely) | Low | Theoretical value (counting, parity) stands independently |
 
-### CGL Derivation as a Key Differentiator
+### CGL Derivation as a Distinguishing Scientific Result
 
-The CGL dynamical KMS derivation (Direction D, completed March 25, 2026) is a significant competitive advantage:
+The CGL dynamical KMS derivation (Direction D, completed March 25, 2026) stands out scientifically for four reasons:
 
 1. **First-principles foundation.** No other analog gravity program has derived the FDR from the CGL transformation and formally verified the derivation in Lean 4. The master formula K_N = −i·[K_R(ω)−K_R(−ω)]/(β₀ω) provides a general-order result, not just a case-by-case check.
 
