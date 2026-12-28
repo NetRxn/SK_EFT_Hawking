@@ -33,6 +33,23 @@
       "bundle_section_inserted": "§1, §2 (new), §7 (new)",
       "lean_modules_referenced": [],
       "notes": "D.3 revision (LATE_PHASE6_ABSORPTION_PROTOCOL Stage D.3). 6EA-6EE all closed 2026-08-01; the bundle is lifted once from complete sources rather than absorbing each wave. Reframed to the authorized constructive through-line: the two-layer posture + rational-enclosure certification moved out of §1 into its own §2; the refutations returned to their layers (§3/§4/§5) instead of headlining; a stack-position and roadmap paragraph added to §1; composite ceilings consolidated from two subsections scattered across §5 and §6 into a real §7 (sec:composite). Scope §8 updated with the prior-art finding that the Poisson floor is the classical Le Cam two-point bound instantiated at Poisson (Fuchs-van de Graaf) - the formalization and framing are ours, the inequality is not."
+    },
+    {
+      "date": "2026-12-28T09:05:21Z",
+      "source_paper": "(none — deregistration)",
+      "lift_action": "Deregister-lean-modules",
+      "bundle_section_inserted": "(n/a — deregistration)",
+      "lean_modules_referenced": [],
+      "lean_modules_deregistered": [
+        "Control.BanachAveraging",
+        "Control.DriveCalibration",
+        "Control.RotatingWave"
+      ],
+      "deregistration_rationale": "The rotating-wave section was cut, because no other result of the paper uses it. The Lean modules stay in the library.",
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-deregister-2026-12-28T09:05:21Z",
+      "notes": "The rotating-wave section was cut, because no other result of the paper uses it. The Lean modules stay in the library."
     }
   ]
 }

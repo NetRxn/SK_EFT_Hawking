@@ -216,9 +216,9 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 | `constants.KERNEL_NOGO_REGISTRY` | 66 |
 | `constants.MODELING_ASSUMPTION_THEOREMS` | 20 |
 | `constants.TRACKED_HYPOTHESIS_NON_LOAD_BEARING` | 1 |
-| `provenance.PARAMETER_PROVENANCE` | 211 |
+| `provenance.PARAMETER_PROVENANCE` | 216 |
 | `provenance.PAPER_DEPENDENCIES` | 17 |
-| `citations.CITATION_REGISTRY` | 747 |
+| `citations.CITATION_REGISTRY` | 758 |
 
 ## Publication roster — 21 bundles, 21 with declared apexes
 
@@ -226,21 +226,21 @@ check compares against reality. Sizes are recorded so a silent shrink is visible
 |---|---:|---:|---|
 | `F` | 0 | 30 | Fluid-Based Approaches to Fundamental Physics — A Formally V |
 | `D1` | 1 | 40 | Analog Hawking across three platforms |
-| `D2` | 1 | 59 | Anomaly constraints on SM particle content |
-| `D3` | 1 | 92 | Emergent gravity through BH thermodynamics |
-| `D4` | 1 | 54 | Topological quantum computation foundations |
+| `D2` | 1 | 58 | Anomaly constraints on SM particle content |
+| `D3` | 1 | 89 | Emergent gravity through BH thermodynamics |
+| `D4` | 1 | 64 | Topological quantum computation foundations |
 | `D5` | 1 | 29 | Dark sector under substrate constraints |
 | `D6` | 1 | 30 | Formally Verified Fault-Tolerant Quantum Computation Substra |
 | `D7` | 1 | 28 | Classical Simulability and Quantum Advantage via Tensor Netw |
 | `D8` | 1 | 41 | Kernel-Verified Universal Quantum Gate Compilation — Alphabe |
-| `D9` | 1 | 37 | Kernel-Verified Quantum-Network and Device-Characterization  |
+| `D9` | 1 | 41 | Kernel-Verified Quantum-Network and Device-Characterization  |
 | `D10` | 1 | 49 | Kernel-Verified Foundations of Computational Quantum Chemist |
 | `D11` | 1 | 88 | Kernel-Verified Topological Band Theory & Metamaterial Subst |
-| `D12` | 1 | 11 | Kernel-Verified Detector & Readout Metrology — From Photon S |
+| `D12` | 1 | 12 | Kernel-Verified Detector & Readout Metrology — From Photon S |
 | `L1` | 2 | 14 | GW170817 / vestigial-graviton |
 | `L2` | 2 | 8 | Three generations from modular invariance |
 | `L3` | 2 | 13 | BCH four laws by regime |
-| `I1` | 3 | 6 | Verification methodology with worked cases |
+| `I1` | 3 | 7 | Verification methodology with worked cases |
 | `I2` | 3 | 12 | Modular data of SU(2)_k at every level in Lean 4 |
 | `I3` | 3 | 12 | Verified Stochastic Calculus for Mathlib4 — Stochastic Integ |
 | `E1` | 4 | 4 | Paris-LKB polariton letter |
