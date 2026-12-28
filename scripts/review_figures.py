@@ -994,7 +994,7 @@ FIGURE_REGISTRY: list[FigureSpec] = [
             "natural-parameter prediction lands. Right panel: 2D headroom "
             "heatmap of log10(Kostelecky / |T_EC|) over the (Λ_UV, N_f) "
             "plane at α_EC = 1; the natural point (M_Pl, N_f=16) is marked "
-            "with a star — the prediction sits ~46 orders of magnitude "
+            "with a star — the prediction sits ~45 orders of magnitude "
             "below Kostelecky. Wave 6 correctness-push: torsion-bound "
             "matched at all natural microscopic parameter points. Lean: "
             "torsionAtCosmologicalBackground_at_planck_natural_below_kostelecky, "

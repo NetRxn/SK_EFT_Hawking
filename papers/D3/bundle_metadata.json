@@ -32,18 +32,13 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.EmergentGravityBounds.coupling_deficit",
-      "claims": "§4.1 — CLOSURE 2: the four-fermion coupling is below G_c/1000 across the natural ranges",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.EmergentGravityBounds.coupling_ratio_small",
       "claims": "§2: the certified instance at alpha = 1/5 and N = 4 two-component fermions, the two Dirac families of the string-net model",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.EmergentGravityBounds.wen_adw_ratio_eq",
-      "claims": "§2: closed form of the ratio of the estimated string-net coupling to the mass-gap threshold, for N two-component fermions; the cutoff cancels",
+      "claims": "§2: closed form of the ratio of the estimated string-net coupling, with the convention alpha^2/(4 pi Lambda^2), to the mass-gap threshold for N two-component fermions; the cutoff cancels",
       "declared": "2026-08-07"
     },
     {
@@ -52,13 +47,8 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.EmergentGravityBounds.wen_adw_factor_6000",
-      "claims": "§2: at alpha = 1/5 and N = 4 two-component fermions, 1/6202 < G_Wen/G_c < 1/6000 for every nonzero cutoff, where G_Wen = alpha^2/(4 pi Lambda^2) is a power-counting estimate and G_c the mass-gap threshold",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.LinearizedEFE.G_N_emerg_match_locus",
-      "claims": "§5.2 — DECISION GATE E.1: the matching locus for the emergent Newton constant. At G_N_obs = G_N^Sak this is the alpha_ADW = 1 condition the prose states. ⚠️ Its closure REQUIRES the three Vergeles Props, which §5.4 and §28.3 both record as OPEN",
+      "claims": "§3: the cutoff at which G_N^emerg equals the observed constant, for every positive alpha_ADW",
       "declared": "2026-08-07"
     },
     {
@@ -207,11 +197,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.BHEntropyMicroscopic.sen_4d_quantitative_disagreement_bound",
-      "claims": "§7.4 — the quantitative size of that disagreement",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.BHEntropyMicroscopic.H_HorizonBoundaryCondition_falsifier_positivity",
       "claims": "§7.2 — boundary-condition falsifier 1 of 4 (positivity)",
       "declared": "2026-08-07"
@@ -312,11 +297,6 @@
       "declared": "2026-08-07"
     },
     {
-      "name": "SKEFTHawking.HeatKernelExpansion.a2_matches_GNemerg_iff_alpha_ADW_half",
-      "claims": "§17.2 — DECISION GATE E.2: the heat-kernel-calibrated G_N for N_f Dirac fields matches the two-component Sakharov form evaluated at the same count iff alpha_ADW = 1/2 (at twice the count iff alpha_ADW = 1: a2_matches_GNemerg_two_component_iff_alpha_ADW_unity)",
-      "declared": "2026-08-07"
-    },
-    {
       "name": "SKEFTHawking.HeatKernelExpansion.a0_dirac_linear",
       "claims": "Linearity of a_0 in the species count: a0_dirac (k * N_f) = k * a0_dirac N_f. It is a SCALING law, not a value — the value is a0_dirac N_f = 4 * N_f * (4pi)^-2, where the 4 is the Dirac-spinor index trace tr(1_4) per species. The coefficient is the one whose Lambda^4-divergent integral sets the emergent cosmological-constant scale.",
       "declared": "2026-08-07"
@@ -333,27 +313,17 @@
     },
     {
       "name": "SKEFTHawking.NonlinearDiffInvariance.pathB_residual_a4_dirac_eq_zero",
-      "claims": "§19.1 — the path-(b) residual vanishes through a4 on the Dirac bundle",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.NonlinearDiffInvariance.diff_invariance_a4_iff_dirac_basis_consistent",
-      "claims": "ABSTRACT + §19.2 — DECISION GATE E.3, and the fracton no-go's teeth: the biconditional closes for the Dirac bundle and fails for any mobility-constrained one",
+      "claims": "§7: consistency of the change of basis; the Dirac density agrees in the two curvature bases",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.NonlinearDiffInvariance.perturbed_pathB_residual_a4_eq_delta_R_sq",
-      "claims": "§19.2 — the failure made CONSTRUCTIVE: any perturbation introduces a residual proportional to delta R^2",
+      "claims": "§7: consistency of the change of basis; a shift delta in the R^2 coefficient changes the density by delta R^2",
       "declared": "2026-08-07"
     },
     {
       "name": "SKEFTHawking.NonlinearEFE.efeResidualTrace_eq_zero_iff_alpha_unity",
-      "claims": "§20.1 — the trace-level Einstein-equation residual vanishes iff alpha_ADW = 1",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.NonlinearEFE.precessionRatio_eq_one_iff_alpha_unity",
-      "claims": "ABSTRACT + §20.3 — DECISION GATE E.4': the multi-channel PPN observables collapse onto a ONE-parameter family where generic PPN carries three independent dials",
+      "claims": "§3: the mismatch from the trace equation at reference alpha_ADW = 1, a definition, vanishes for a nonzero source only at alpha_ADW = 1",
       "declared": "2026-08-07"
     },
     {
@@ -364,11 +334,6 @@
     {
       "name": "SKEFTHawking.MicroscopicCoefficientMatch.lambdaEmergMicroscopic_at_planck_natural_far_exceeds_observed",
       "claims": "ABSTRACT + §21.2 — the REPRODUCED-register headline: the overshoot exceeds 10^100 at the natural point. The rigorous Lean lower bound; the ~10^122 is heuristic and the draft distinguishes them every time",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.MicroscopicCoefficientMatch.matchResidual_eq_zero_iff_alpha_unity",
-      "claims": "§21.4 — DECISION GATE E.4: the microscopic-macroscopic match closes iff alpha_ADW = 1",
       "declared": "2026-08-07"
     },
     {
@@ -384,11 +349,6 @@
     {
       "name": "SKEFTHawking.EinsteinCartanExtension.torsionAmplitude_pos",
       "claims": "§22.1 — positivity of the torsion amplitude",
-      "declared": "2026-08-07"
-    },
-    {
-      "name": "SKEFTHawking.EinsteinCartanExtension.ecResidual_eq_zero_iff_alpha_unity",
-      "claims": "§22.1 — the torsion match-residual vanishes iff alpha_EC = 1",
       "declared": "2026-08-07"
     },
     {
@@ -539,7 +499,7 @@
     "ceiling": 75,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 69,
+  "compiled_pages": 64,
   "compile_gate_ok": true,
   "critical_open": 5
 }

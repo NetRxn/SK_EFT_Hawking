@@ -316,3 +316,15 @@ All recorded in `docs/review_finding_supersessions.json`. Post-remediation: D3 o
 - The Finazzi-Liberati-Sindoni paragraph names the two compared quantities as the condensate's grand-canonical and total ground-state energy densities, and states the acoustic geometry's range as wavelengths larger than the healing length. Checked against arXiv:1103.4841v2.
 - The error-correction paragraph no longer attributes a developed recovery dynamics to the D4 companion, which defines no recovery map.
 - No equation, number, figure or theorem reference changed. The bundle's review and freshness fields are unchanged.
+
+## 2026-12-28: Corrections after an independent physics read
+
+- Post-Newtonian section replaced. The linearised equation has one coupling, so γ = 1 for every α_ADW and solar-system tests do not measure it (#637). The matching falsifier was removed.
+- The order-a₄ comparison is kept as a check of the change of basis. The no-go and the fracton paragraphs were removed, with the Pretko-Radzihovsky reference (#638).
+- The horizon section states which two parts of the formal boundary condition the closed form and chiral SU(2)_k do not meet (#639).
+- The string-net estimate is written with an uncomputed coefficient, and the number was removed from the abstract.
+- α_ADW = 1 is described as a convention. The section on the field equations no longer presents it as a condition for general relativity.
+- The gap reaches the cutoff at G_c/(1 - ln 2); the statement that it stays below the cutoff was removed.
+- The sign of the vacuum energy is stated to depend on the regulator. The strong-energy statement is conditional on a positive net constant.
+- The critical-mass limits are stated to need massless inducing fields. Lattice, Sen comparison and gravitational-wave wording corrected.
+- Eight apex declarations that supported removed statements were deleted, and five claim descriptions were rewritten.

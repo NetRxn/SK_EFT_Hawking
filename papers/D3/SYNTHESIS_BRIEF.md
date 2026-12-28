@@ -9,6 +9,16 @@
 
 ---
 
+> **Corrections that govern this brief.** Where a section below disagrees, these statements win.
+>
+> - Post-Newtonian parameters are those of general relativity for every α_ADW, so §20 has no PPN prediction (#637).
+> - The order-a₄ comparison checks a change of basis. It is not a diffeomorphism or fracton no-go (#638).
+> - The horizon condition as formalised is not met by the closed-form entropy or by chiral SU(2)_k (#639).
+> - The string-net estimate has an uncomputed coefficient, and its comparison with the threshold is indicative.
+> - α_ADW = 1 is a convention for quoting numbers. In the mass-gap model α_ADW = G/G_c.
+
+---
+
 ## Top-level synthesis paragraph (NEW to D3, absent from any individual source)
 
 D3 is the architectural unification of 22 source papers around a single thesis: **the BEC analog → ADW emergent gravity → BH thermodynamics → QCD strong-coupling closure are facets of one substrate predictive boundary, anchored by the heat-kernel calibration `G_N^Sak = 6π/(N_f Λ_UV²)` for `N_f` Dirac fields.** No source paper makes this claim end-to-end — paper25 (L1 splash) reports the GW170817 falsifier as a stand-alone negative result; paper27 (L3 splash) reports the BCH four-laws regime partition as a stand-alone first-of-its-kind formalization; paper42b reports the cosmological-constant reproduction in isolation; paper42 reports nonlinear EFE + multi-channel PPN as a self-contained Decision Gate. **D3 is the first paper that exhibits these as five faces of a single 16-fold ADW substrate** (the same `N_f = 16` that anchors L2's modular-invariance "three generations" derivation), with the perturbative Wen-ADW deficit `G_Wen/G_c ≈ 1/6000` and the fracton-hydrodynamics → full-GR no-go positioned as the predictive-boundary closures that *force* the ADW route, not as alternatives. The QCD strong-coupling thread (papers 36-38) appears in D3 as the cross-bridge that proves the substrate carries the correct higher-form-symmetry data (CFL ℤ_3 ≡ QCD center-ℤ_3), legitimating the same substrate's gravity-emergence claim. The classical-GR backbone (Phase 6f-6g substrate roster, paper44 → I1 sidebar) supplies the missing piece: until 2026-04-29, no proof assistant had verified algebraic-first-Bianchi or Levi-Civita-Christoffel-uniqueness on indefinite-signature metrics; D3 §22.5–§27 is the first paper to consume these as a *ground floor* for the singularity / area / no-hair content shipped on the same machine-checked substrate as the emergent-gravity content above it.
