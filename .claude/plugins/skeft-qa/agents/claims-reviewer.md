@@ -79,8 +79,8 @@ mirrored by `scripts/sentence_state.py::_VALID_BUNDLE_TARGETS`. Read it; do not
 work from a list written into this prompt, which goes stale on every
 authorization), additionally read:
 
-8. `docs/PAPER_STRATEGY.md` — canonical bundle architecture
-9. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment
+8. `docs/PAPER_STRATEGY.md` — canonical bundle architecture. Scope only: its descriptions of results can be older than the proofs, so never review a sentence against them
+9. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment, under the same limit
 10. `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle review guide: what to examine, the mistakes that recur, and where the truth is recorded. It states no answers. Read each answer from the source it names, including the correction issues
 11. `papers/cluster_bundle_index.json` — cross-bundle cluster index built by `scripts/bundle_clusters.py`
 
@@ -120,7 +120,7 @@ Do NOT walk:
 **Lazy sub-unit splitting — finer guidance.** If a sentence carries multiple claims whose verdicts would diverge, split into sub-units `id:_a` / `id:_b` with one record each. **Specific cases to split eagerly:**
 - **Long table captions mixing finding-classes** (e.g., a caption that has a label-drift Class SD finding AND distinct numeric claims). Split into one sub-unit per claim so each finding_class lands on the right anchor.
 - **Itemized list items where verdicts diverge across items** — each `\item` whose claim resolves differently from siblings becomes its own sub-unit. If all `\item`s share the same type AND same verdict, keep as one record (the item structure is presentational).
-- **Multi-clause numeric sentences** like "G_c = 8π²/(N_f Λ²) [numeric] is NLO-exact [formal-claim]" — split into `_a` (numeric) + `_b` (formal-claim).
+- **Multi-clause numeric sentences** like "X = <value> [numeric] holds to all orders [formal-claim]" — split into `_a` (numeric) + `_b` (formal-claim).
 
 **Cases NOT to split:** sub-clauses sharing same type AND same verdict; methodology prose with embedded but qualitatively-equivalent statements; transitions with embedded reference like "as shown in Eq. (3) above" (one TRANSITION record).
 

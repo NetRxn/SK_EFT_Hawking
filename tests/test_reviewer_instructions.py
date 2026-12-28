@@ -23,7 +23,7 @@ _BUNDLE_REF = re.compile(rf"\b(?:{'|'.join(sorted(BUNDLE_CODES, key=len, reverse
 _STATED = {
     "digit": re.compile(r"\d"),
     "mathematical relation": re.compile(r"[=<>≈≃≅≡≠≤≥∝±×√∣|⁰¹²³⁴-⁹₀-₉ℤℝ]|\\(?:frac|sim|approx|mid|le|ge)\b"),
-    "verdict": re.compile(r"\bBLOCKERS?\b|\bfindings?\b|\bPASS\b|\bFAIL\b|\brefuted by\b|\bmust "
+    "verdict": re.compile(r"\bBLOCKERS?\b|\bfindings?\b|\bPASS\b|\bFAIL\b|\brefuted by\b|\breject\b|\bis (?:an error|wrong|false)\b|\bmust "
                           r"(?:match|equal|read|say|state)\b", re.IGNORECASE),
 }
 
@@ -78,6 +78,7 @@ def test_bundle_sections_point_at_things_that_exist(known_names):
     "- Newton constant 12π/(N_f Λ²).",
     "- Any prose claiming a continuum Chern integral is a **BLOCKER**.",
     "- D3 and L1 must match on the bound.",
+    "- Reject any claim of priority.",
     "- See `lean/SKEFTHawking/NoSuchModule.lean`.",
 ])
 def test_a_stated_answer_in_the_real_guide_is_caught(line, known_names):

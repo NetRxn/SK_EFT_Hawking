@@ -6,8 +6,9 @@ the next correction to the proof would be reported as an error in the paper. Rea
 at review time, from the sources in § Where the truth lives.
 
 Read by `skeft-qa:claims-reviewer` and `skeft-qa:figure-reviewer` under a `bundle_target`, and
-listed in the Stage-13 brief from `scripts/review_runner.py`. Companions:
-`docs/PAPER_STRATEGY.md` and `docs/PAPER_DRAFT_MAPPING.md`.
+listed in the Stage-13 brief from `scripts/review_runner.py`. `docs/PAPER_STRATEGY.md`,
+`docs/PAPER_DRAFT_MAPPING.md` and `docs/RESEARCH_STATUS_OVERVIEW.md` give scope, assignment and
+history. They also describe results, often in older wording. Never review a sentence against them.
 
 ## Editing this guide
 
@@ -16,7 +17,8 @@ look. It holds no number, formula, sign, expected sentence, verdict or severity.
 teaches something, add the question that would have found it, and record the answer in the
 theorem, the source, the paper or the issue. `tests/test_reviewer_instructions.py` fails on
 digits, mathematical relations and verdict words in the bundle sections, and on a path or Lean
-name that does not resolve. It cannot see a fact written in plain words, so read for those.
+name that does not resolve. Cite a paper by its subject or author there, not by its number. The
+test cannot see a fact written in plain words, so read for those.
 
 ---
 
@@ -26,26 +28,29 @@ Read in this order. A higher row wins over a lower one.
 
 | Question | Read | Do not rely on |
 |---|---|---|
-| What is proved, under which hypotheses | the statement of the declaration, with every definition and structure it mentions unfolded | its name, docstring, module header, the `claims` text in `bundle_metadata.json`, a roadmap, this guide |
+| What is proved, under which hypotheses | the statement of the declaration, with every definition and structure it mentions unfolded | its name, docstring, module header, the `claims` text in `bundle_metadata.json`, a strategy or status document, a roadmap, this guide |
 | What a source says | the source at the page or equation, from `Lit-Search/` in the workspace, or the arXiv copy if that is absent. Name the version, since equation numbers move | an abstract, a registry entry, another paper's account of it |
 | What a number is | the canonical function in `src/core/formulas.py`, run with the inputs the sentence names, and compared with the theorem behind it | a value in a figure, a review, a draft or an issue |
 | What was recently corrected, or is being corrected | the correction issues and pull requests that name the bundle, with their comments | silence: an issue you could not open is not an issue that does not exist |
 | What is settled as false | `KERNEL_NOGO_REGISTRY` in `src/core/constants.py`, and the theorem each entry names | the prose summary alone |
-| What was searched for prior art | `prior_art_novelty.md` or `first_claims.md` in the bundle directory, then your own search | the draft |
+| What was searched for prior art | the newest search, whether in `prior_art_novelty.md` or `first_claims.md` in the bundle directory or on a correction issue, then your own search | the draft, or a search file that a later search has overtaken |
 
 Print live statements for the declarations a bundle leans on. Start from `apex_theorems` in its
 `bundle_metadata.json` and every Lean name in its draft, then read the neighbours in the same
 modules, because a correction often arrives as a new declaration beside an old one, or in a new
-module. Match on a module or a full name, since a broad pattern prints a great deal:
+module. The pattern is matched against the module and the full name. A broad one prints a great deal:
 
 ```bash
 uv run --no-sync python - 'REGEX' <<'PY'
 import re, sys
 from pathlib import Path
 from scripts.lean_dep_store import read
-for d in read(Path("lean/lean_deps.json")):
-    if re.search(sys.argv[1], d["name"]) and not d["autogen"]:
-        print(d["kind"], d["name"], "\n  ", d["type"], "\n   project axioms:", d["axiom_deps_project"])
+hits = [d for d in read(Path("lean/lean_deps.json"))
+        if not d["autogen"] and re.search(sys.argv[1], f'{d["module"]} {d["name"]}')]
+for d in hits:
+    print(d["kind"], d["name"], "\n  ", d["type"], "\n   fields:", d["structure_fields"],
+          "\n   project axioms:", d["axiom_deps_project"])
+sys.exit(0 if hits else "No declaration or module matches. Check the pattern.")
 PY
 ```
 
@@ -62,7 +67,7 @@ for kind in issue pull-request; do
     -f per_page=100 --jq '.items[] | "\(.number) \(.state) \(.title)"'
 done
 gh api repos/NetRxn/SK_EFT_Hawking/issues/<N>
-gh api repos/NetRxn/SK_EFT_Hawking/issues/<N>/comments
+gh api --paginate repos/NetRxn/SK_EFT_Hawking/issues/<N>/comments
 ```
 
 **An issue tells you where to look. It is not a verdict.** Check its argument against the
@@ -97,7 +102,7 @@ an earlier draft.
    predicted or explained. A theorem that returns its own hypothesis derives nothing.
 3. **Hypotheses, both ways.** List the hypotheses in the signature, including those inside
    structures and definitions, and the physical content assumed before the formal statement
-   begins. The sentence must state each one that matters. The reverse is also an error: calling
+   begins, such as what is held fixed or set to one. The sentence must state each one that matters. The reverse is also an error: calling
    a theorem conditional when its signature no longer carries the condition.
 4. **Is the hypothesis or structure empty.** Ask whether anything satisfies it, and whether
    everything does. Either makes the theorem say less than the sentence.
@@ -123,7 +128,7 @@ an earlier draft.
 11. **Cited or proved.** Split each chain into the steps Lean proves and the steps the literature
     supplies. The text must not let a proved step lend its standing to a cited one.
 12. **Priority.** For every sentence that says or implies "first", "only" or "no prover has",
-    read the recorded search, then search again, code repositories included. A library that has a
+    read the newest recorded search and its date, then search again, code repositories included. A library that has a
     more general theorem counts. Failure to find is reported as the outcome of a dated search. A
     result taken from another project is credited where it is used.
 13. **Weight.** Ask whether an elementary fact is presented as a main result, and whether the
@@ -157,15 +162,14 @@ points, not limits.
 ### F. Fluid-Based Approaches to Fundamental Physics — A Formally Verified Survey
 
 **Where to look:** the current draft and correction issues of every bundle F cites;
-`docs/RESEARCH_STATUS_OVERVIEW.md`; `docs/ARCHITECTURE_SCOPE.md`.
+`docs/ARCHITECTURE_SCOPE.md` for the text F takes from it.
 
 **Examine:**
 - Whether each claim taken from another bundle matches what that bundle's proof supports today.
   F inherits errors, and keeps them after the source bundle is corrected.
 - Whether F states a hypothesis that the source bundle states, or drops it for brevity.
 - Whether each mechanism F calls a prediction of the substrate is derived in it.
-- Whether each no-go for a physical scenario rests on the reason given. Separate conditions on
-  the matter content from conditions on the dynamics.
+- Whether each no-go for a physical scenario rests on the reason given.
 - Whether F relies on a bundle that is still in preparation, and says so.
 
 ### D1. Analog Hawking across three platforms
@@ -204,12 +208,12 @@ spectral convention.
 - Whether each condition is imposed on a fermionic theory or on a bosonised one, and whether the
   text compares two conditions on the same footing. Recompute any combined minimum.
 - For signature divisibility: which factor is proved, for which class of forms, and which factor
-  comes from geometry. Read the hypothesis that carries the rest.
+  is cited or assumed.
 - Whether the bordism and Ext steps are computed, cited or posited. Unfold the carrier types, and
   confirm that the Ext computation belongs to the group the text uses it for.
 - Whether the gapped-interface hypothesis has physical content as stated. Try to prove it.
 - The names behind each evasion mechanism, against the source papers.
-- Whether motivation from spinor structure is worded as motivation.
+- Whether a theorem derives anything from the spinor structure, or it only motivates.
 
 **Bridges:** L2 for the generation condition, D4 for the Drinfeld centre.
 
@@ -217,6 +221,8 @@ spectral convention.
 
 **Where to look:** `lean/SKEFTHawking/InducedNewtonConstant.lean`,
 `lean/SKEFTHawking/HeatKernelExpansion.lean`, `lean/SKEFTHawking/LinearizedEFE.lean`,
+`lean/SKEFTHawking/NonlinearEFE.lean`, `lean/SKEFTHawking/HigherCurvatureStructure.lean`,
+`lean/SKEFTHawking/ADWMechanism.lean`, `lean/SKEFTHawking/TetradGapEquation.lean`,
 `lean/SKEFTHawking/EinsteinCartanExtension.lean`, `lean/SKEFTHawking/GravitationalWaves.lean`,
 `lean/SKEFTHawking/BHThermodynamicsFourLaws.lean`,
 `lean/SKEFTHawking/EvaporationTurnoverNoGo.lean`,
@@ -226,6 +232,8 @@ spectral convention.
 - Every form of the induced Newton constant: what kind of field is counted, how many components
   it has, and which cutoff is used. Recompute the coefficient from those. Do the same for each
   number derived from it.
+- The gap equation: which action and channel it comes from, whether a critical coupling is derived
+  or assumed, how species are counted in it, and what each bifurcation statement covers.
 - The torsion scale: the field count behind it, and the experimental bound at its source.
 - The black-hole regimes: where the sign on each side of the critical mass comes from, and what
   the evaporation law determines at the order used.
@@ -261,15 +269,17 @@ A shared result has one home and is cited from the others.
 `lean/SKEFTHawking/DeSitterVacuumScale.lean`,
 `lean/SKEFTHawking/JacobsonThermoGRDarkEnergy.lean`,
 `lean/SKEFTHawking/DarkSectorClassificationExtension.lean`, `lean/SKEFTHawking/BBN.lean`,
-`lean/SKEFTHawking/EquivalencePrinciple.lean`; the source paper of each dark-energy mechanism.
+`lean/SKEFTHawking/SFDMMergerForecast.lean`, `lean/SKEFTHawking/EquivalencePrinciple.lean`; the source paper of each dark-energy mechanism.
 
 **Examine:**
 - For each dark-energy estimate: the complete source formula, every coefficient in it, and which
   of them the source calculates. Compute the ratio to the observed density with the value and
   data release named.
-- Whether a mechanism reproduces a magnitude or restates a relation that already contains it.
+- For each magnitude a mechanism is said to reproduce, what was put in and what came out.
   Convert any temperature or energy scale to common units before accepting a comparison.
 - Whether two mechanisms are shown to exclude each other, or only not to add.
+- For each dark-matter mechanism: whether its classification follows from a computation or is
+  assigned, and which inputs the merger forecast uses.
 - The anomaly count of each hidden sector, redone.
 - The nucleosynthesis bounds at their source, and which mechanisms the partition assigns where.
 
@@ -332,7 +342,7 @@ tensor-network source papers.
   claimed beyond it.
 - Scope: implementation, tuning, certificate formats and other projects stay out of the draft.
 
-**Bridges:** D4 for the Fibonacci anchor, D6 as consumer, D9 for the channel-distance conversion.
+**Bridges:** D4 for the Fibonacci anchor, D6 for fault tolerance, D9 for the channel-distance conversion.
 
 ### D9. Kernel-Verified Quantum-Network and Device-Characterization Certification Substrate
 
@@ -349,11 +359,10 @@ tensor-network source papers.
   consistent.
 - The regime hypothesis of each entropy inequality.
 - Which results come from PhysLib, and whether they are described as used or as re-derived.
-- What is cited only: asymptotic distillation, optimality conjectures, channel converses.
+- For each asymptotic, optimality or converse statement, whether it is proved, cited or open.
 - Whether a numerical threshold is proved or quoted.
 
-**Bridges:** D8 for compiled gates, D6 for the logical layer, I3 for large deviations, D12 as
-consumer of the readout envelopes.
+**Bridges:** D8 for compiled gates, D6 for the logical layer, I3 for large deviations, D12 for the readout envelopes.
 
 ### D10. Kernel-Verified Foundations of Computational Quantum Chemistry & Open-System Dynamics
 
@@ -375,6 +384,7 @@ consumer of the readout envelopes.
   list of disclosed inputs.
 - The energy bound: which interactions and symmetries it uses or discards, the units, and whether
   the energy is shown to be attained.
+- Each statement about a domain: equality of subspaces, or equivalence of norms as well.
 - The density-functional layer: whether any instance of its structures exists, and what that does
   to a statement about a molecule.
 - Positivity: whether it is shown for the dissipator, the generator or the semigroup.
@@ -422,10 +432,11 @@ between band structure and hydrodynamics.
   magnitude is used.
 - Spectral conventions: one- or two-sided, and incident or absorbed power.
 - Definitions that contain physics, such as a noise theorem or flatness of a spectrum built into a
-  predicate. The text must disclose them as modelling assumptions.
+  predicate, and whether the text says so.
 - Whether an identity between spectral densities is a derivation or a resemblance.
 - Each worked example: whether it has signal, and whether the ceiling it illustrates binds.
-- Refuted rules of thumb: who is said to hold them, and whether a source shows that.
+- Any rule of thumb the text argues against: who holds it, whether a source shows that, and under
+  which conditions it fails.
 - Which composite ceilings consume which floors, read from the dependency data.
 
 **Bridges:** D9 for readout envelopes and binary measurement, D1 for the noise spectral convention.
@@ -525,7 +536,7 @@ pin in `lean/lakefile.toml`.
 - Claimed uses in other bundles, traced to a declaration that uses the class.
 - Claims of coordination with maintainers, traced to a public record.
 
-**Bridges:** D7 and D9 as consumers.
+**Bridges:** D7 and D9.
 
 ### E1. Paris-LKB polariton letter
 

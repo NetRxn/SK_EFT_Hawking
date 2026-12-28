@@ -54,7 +54,8 @@ _INPUTS = {
         "tests/test_d5_mutation_obligation.py",
     ),
     "plugin": (".claude/plugins/*", ".claude-plugin/*", "tests/test_plugin*.py"),
-    "reviewer-guide": ("docs/agents/claims-reviewer-bundle-prompts.md",),
+    "reviewer-guide": ("docs/agents/claims-reviewer-bundle-prompts.md", "scripts/bundle_registry.py",
+                       "lean/lean_deps.json"),
     "slots": (
         "scripts/slotctl.py", "scripts/lean_slots/*", "scripts/setup_lean_worktree_slots.sh",
         "config/lean-slots*.json", ".codex/*", "AGENTS.md", "tests/test_lean_slots.py",

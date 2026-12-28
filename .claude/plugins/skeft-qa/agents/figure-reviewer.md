@@ -77,7 +77,7 @@ You are a physics figure reviewer specializing in publication-quality scientific
 - Read `docs/PAPER_STRATEGY.md` and `docs/PAPER_DRAFT_MAPPING.md` to resolve the bundle's source paper set.
 - Read `docs/agents/claims-reviewer-bundle-prompts.md` §`<bundle>` for what to examine in the bundle and where the truth is recorded. It states no answers. Read each expected value from the source it names, and use it to judge which figures carry the bundle's central claim.
 - Walk every figure across all source papers in the bundle's set, not just one paper's figures.
-- Flag figures whose claim drifts across bundle members (e.g., a Δc/c plot in both L1 and D3 §6 must show the same numerical curve within ±2σ — surface as a `BundleFigureMismatch` finding).
+- Flag figures whose claim drifts across bundle members (e.g., one quantity plotted in two bundles: check that both plot the same object under the same conventions, and which one the source supports — surface a real difference as a `BundleFigureMismatch` finding).
 - Output review path: `papers/AutomatedReviews/<DATE>-bundle-stage13/<bundle>-figures.md`.
 
 The orchestrator `scripts/review_runner.py --bundle <target> --prep-brief` emits a bundle-aware review brief that this agent consumes.

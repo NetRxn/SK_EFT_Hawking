@@ -19,14 +19,14 @@ orchestration layer that:
      `docs/agents/claims-reviewer-bundle-prompts.md`.
   3. Emits a per-bundle review-prep brief that the agent consumes.
   4. After the agent runs, validates the produced review document
-     against the bundle anchor list (anchor coverage check).
+     for its sources and bundle code.
 
 Usage
 -----
     uv run python scripts/review_runner.py --list-bundles
     uv run python scripts/review_runner.py --bundle L1 --prep-brief
     uv run python scripts/review_runner.py --bundle L1 --review-doc <path>
-                                              # validates anchor coverage
+                                              # checks sources are mentioned
 """
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def list_bundles() -> dict[str, dict]:
 
 def emit_prep_brief(bundle: str) -> str:
     """Emit a markdown review-prep brief for the given bundle: tier,
-    sources, anchor list pointer, scope guidance."""
+    sources, review-guide pointer, scope guidance."""
     if bundle not in _VALID_BUNDLE_TARGETS:
         raise ValueError(
             f"unknown bundle {bundle!r}; must be one of "
@@ -134,7 +134,8 @@ def emit_prep_brief(bundle: str) -> str:
         "",
         "**Required reads (in order):**",
         "1. `CLAUDE.md` — project conventions",
-        "2. `docs/PAPER_STRATEGY.md` — bundle architecture",
+        "2. `docs/PAPER_STRATEGY.md` — bundle architecture. Scope only: its "
+        "descriptions of results can be older than the proofs",
         "3. `docs/PAPER_DRAFT_MAPPING.md` — per-draft → per-bundle assignment",
         "4. `docs/agents/claims-reviewer-bundle-prompts.md` — per-bundle "
         "review guide: what to examine and where the truth is recorded. "
@@ -153,9 +154,8 @@ def emit_prep_brief(bundle: str) -> str:
 
 
 def validate_review_doc(bundle: str, doc_path: Path) -> tuple[bool, list[str]]:
-    """Validate that a bundle review document exists and references all
-    of the bundle's anchor list items at least once. Returns (ok,
-    issues)."""
+    """Validate that a bundle review document exists and names every
+    source paper and the bundle code. Returns (ok, issues)."""
     if not doc_path.exists():
         return (False, [f"review document not found: {doc_path}"])
     text = doc_path.read_text()
