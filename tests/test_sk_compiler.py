@@ -11,15 +11,13 @@ PYTHON-SIDE mirror of constants declared in:
   - lean/SKEFTHawking/FKLW/FibonacciEpsilonNet.lean (ε₀-net ε₀ = 1/8388608)
 
 The compilers themselves are noncomputable in Lean, so no test runs them on example
-gates. Issue #620 describes what is missing and the test to write then.
+gates. `test_fibonacci_compilers_cannot_be_run_yet` in `test_lean_integrity.py` fails when that
+changes, and issue #620 describes the test to write then.
 """
 
 import math
-import re
-from pathlib import Path
 
 import numpy as np
-import pytest
 
 from src.core.visualizations import (
     SK_BALANCED_DECOMP_COST,
@@ -29,8 +27,6 @@ from src.core.visualizations import (
     fig_fibonacci_braid_word_t_gate_example,
     fig_sk_length_bound_curve,
 )
-
-LEAN_FKLW = Path(__file__).resolve().parent.parent / "lean" / "SKEFTHawking" / "FKLW"
 
 
 class TestDawsonNielsenExponent:
@@ -150,18 +146,3 @@ class TestSKFigures:
         assert fig is not None
         # 3 strand baselines + 8 letters × 2 arcs each = 19 traces
         assert len(fig.data) == 19
-
-
-@pytest.mark.parametrize("module, compiler", [
-    ("SolovayKitaevQuantitative", "solovayKitaev_compile"),
-    ("SolovayKitaevRecursion", "solovayKitaev_compile_strict"),
-    ("SolovayKitaevPathA", "solovayKitaev_compile_strict_constructive"),
-])
-def test_sk_compilers_cannot_be_run_yet(module, compiler):
-    """Lean can run none of the compilers, so their output on example gates is untested."""
-    source = (LEAN_FKLW / f"{module}.lean").read_text()
-    declared = re.findall(rf"^(.*)\bdef {compiler}(?!\w)", source, re.MULTILINE)
-    assert len(declared) == 1, f"{compiler} is not defined once in {module}.lean"
-    assert "noncomputable" in declared[0], (
-        f"{compiler} may now be runnable. Replace this test with the one described in issue #620."
-    )
