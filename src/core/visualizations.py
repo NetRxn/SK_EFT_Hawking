@@ -7418,236 +7418,132 @@ def fig_doublon_gate_spectrum():
 # ============================================================
 
 def fig_higgs_mass_parameter_scan():
-    """Phase 5z Wave 1: microscopic m_H prediction over (Λ_UV, G_c) at fiducial
-    N_f and λ_4. Highlights the 125 GeV contour and the
-    M_H_MATCH_TOLERANCE-defined viable region.
-
-    The correctness-push anchor: any region where the prediction lies within
-    50% of the observed 125.25 GeV is a candidate quantitative-EWSB region
-    (Gate Z.1 GO). Absence over a wide natural parameter range is a
-    structural-only verdict (Gate Z.1 NO-GO).
+    """Excess (G − G_c)/G_c of the four-fermion coupling over its critical value at which the
+    mean-field scalar mass m_H = 2m equals the Higgs mass, against the cutoff. The band is
+    m_H within EW.M_H_MATCH_TOLERANCE of the measured mass.
 
     viz-ref: Phase5z Paper 20 §scalar-rung-microscopic
     """
     import plotly.graph_objects as go
     from src.core.constants import EW_PARAMS
-    from src.core.formulas import higgs_mass_from_condensate
+    from src.scalar_rung.higgs_prediction import required_excess_coupling
 
-    # Fiducial scan: Λ_UV ∈ [10², 10¹⁹] GeV (EW scale to GUT scale),
-    #                G_c ∈ [10⁻², 10] (sub-critical to super-critical)
-    n_lam = 80
-    n_gc = 80
-    lam_uv_grid = np.logspace(2, 19, n_lam)    # GeV
-    gc_grid = np.logspace(-2, 1, n_gc)         # dimensionless
-    n_f = EW_PARAMS["N_F_FIDUCIAL"]
-    lam4 = EW_PARAMS["LAMBDA_4_FIDUCIAL"]
-    m_h_obs = EW_PARAMS["M_H_GEV"]
-    tol = EW_PARAMS["M_H_MATCH_TOLERANCE"]
-
-    M, G = np.meshgrid(lam_uv_grid, gc_grid, indexing="ij")
-    Z = np.zeros_like(M)
-    for i in range(n_lam):
-        for j in range(n_gc):
-            Z[i, j] = higgs_mass_from_condensate(
-                M[i, j], n_f, G[i, j], lam4
-            )
-
-    log10_Z = np.log10(np.maximum(Z, 1e-300))   # avoid log(0)
+    m_h, tol = EW_PARAMS["M_H_GEV"], EW_PARAMS["M_H_MATCH_TOLERANCE"]
+    lam = np.logspace(3, 19, 161)
+    lower = required_excess_coupling(lam, m_h * (1 - tol))
+    upper = required_excess_coupling(lam, m_h * (1 + tol))
 
     fig = go.Figure()
-    fig.add_trace(go.Heatmap(
-        x=np.log10(lam_uv_grid),
-        y=np.log10(gc_grid),
-        z=log10_Z.T,
-        colorscale="Viridis",
-        colorbar=dict(title="log₁₀ m_H [GeV]"),
-        showscale=True,
-    ))
+    fig.add_trace(go.Scatter(x=lam, y=lower, mode="lines", line=dict(width=0),
+                             showlegend=False, hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=lam, y=upper, mode="lines", line=dict(width=0), fill="tonexty",
+                             fillcolor="rgba(46, 134, 171, 0.22)",
+                             name=f"m<sub>H</sub> within {tol:.0%} of {m_h:.1f} GeV"))
+    fig.add_trace(go.Scatter(x=lam, y=required_excess_coupling(lam), mode="lines",
+                             line=dict(color=COLORS["steel_blue"], width=4),
+                             name=f"m<sub>H</sub> = {m_h:.1f} GeV"))
+    marks = np.array([1e3, 1e4, 1e16])
+    y = required_excess_coupling(marks)
 
-    # Highlight the 125 GeV target contour and tolerance band
-    log10_target = np.log10(m_h_obs)
-    log10_lower = np.log10(m_h_obs * (1 - tol))
-    log10_upper = np.log10(m_h_obs * (1 + tol))
+    def _sci(v):
+        exp = int(np.floor(np.log10(v)))
+        return f"{v / 10.0 ** exp:.1f} × 10<sup>{exp}</sup>"
 
-    fig.add_trace(go.Contour(
-        x=np.log10(lam_uv_grid),
-        y=np.log10(gc_grid),
-        z=log10_Z.T,
-        contours=dict(
-            start=log10_target,
-            end=log10_target,
-            size=0.1,
-            coloring="lines",
-            showlabels=False,
-        ),
-        line=dict(color=COLORS["amber"], width=3, dash="solid"),
-        showscale=False,
-        name=f"m_H = {m_h_obs:.2f} GeV",
-    ))
-    fig.add_trace(go.Contour(
-        x=np.log10(lam_uv_grid),
-        y=np.log10(gc_grid),
-        z=log10_Z.T,
-        contours=dict(
-            start=log10_lower,
-            end=log10_upper,
-            size=log10_upper - log10_lower,
-            coloring="lines",
-            showlabels=False,
-        ),
-        line=dict(color=COLORS["amber"], width=1.5, dash="dot"),
-        showscale=False,
-        name=f"±{int(tol*100)}% tolerance band",
-    ))
-
+    fig.add_trace(go.Scatter(x=marks, y=y, mode="markers+text",
+                             marker=dict(color=COLORS["steel_blue"], size=13),
+                             text=[_sci(v) for v in y[:2]] + [""],
+                             textposition="top right", textfont=dict(size=24),
+                             showlegend=False))
+    fig.add_annotation(x=16, y=float(np.log10(y[2])), text=_sci(y[2]), showarrow=False,
+                       xanchor="right", yanchor="top", xshift=-12, font=dict(size=24))
     apply_layout(
         fig,
-        xaxis=dict(
-            title="log₁₀ Λ_UV [GeV]",
-            tickmode="array",
-            tickvals=[2, 5, 8, 11, 14, 17],
-            ticktext=["10²", "10⁵", "10⁸", "10¹¹", "10¹⁴", "10¹⁷"],
-        ),
-        yaxis=dict(
-            title="log₁₀ G_c (dimensionless 4-fermion coupling)",
-            tickmode="array",
-            tickvals=[-2, -1, 0, 1],
-            ticktext=["10⁻²", "10⁻¹", "1", "10"],
-        ),
-        title=dict(
-            text=(
-                f"Phase 5z Wave 1 — microscopic m_H prediction over (Λ_UV, G_c)<br>"
-                f"<sub>Fiducial N_f={n_f}, λ_4={lam4:.2f}; gold contour = 125.25 GeV target ± "
-                f"{int(tol*100)}% (Lean: <i>scalar_rung_quantitative_EWSB_iff_m_H_matches</i>)</sub>"
-            ),
-            font=TITLE_FONT,
-        ),
+        xaxis=dict(title="Cutoff Λ [GeV]", type="log", dtick=4, range=[2.8, 19.3],
+                   exponentformat="power"),
+        yaxis=dict(title="(G − G<sub>c</sub>)/G<sub>c</sub>", type="log", dtick=5, range=[-34.5, 2.8],
+                   exponentformat="power"),
+        title=None,
+        legend=dict(x=0.03, y=0.05, xanchor="left", yanchor="bottom", font=dict(size=24)),
         height=600,
-        width=900,
+        width=800,
+        margin=dict(l=120, r=20, t=20, b=95),
     )
+    axis = dict(showline=True, linecolor="black", linewidth=1.5, mirror=True, ticks="outside",
+                tickwidth=1.5, ticklen=7, tickfont=dict(size=25), title_font=dict(size=28),
+                showgrid=False)
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
     return fig
 
 
-def fig_bhl_bilocal_correction():
-    """Phase 5z Wave 1b: BHL gap problem + Hill 2025 bilocal correction.
-
-    Shows the BHL leading-order m_H = sqrt(2)*m_t prediction overshooting
-    the PDG observed m_H = 125.20 GeV at the BHL benchmark m_t = 220 GeV
-    (the Pendleton-Ross IR fixed point), and the Hill 2025 bilocal
-    correction recovering 125 GeV at dilution phi(0)/phi(infty) ~ 0.402.
-
-    Two panels:
-    - Left: bilocal-corrected m_H as function of dilution, with PDG band
-      and BHL benchmark marked
-    - Right: required dilution to match arbitrary m_H_target as function
-      of m_t (highlighting the m_t = 220 GeV BHL benchmark + range
-      m_t = 165-185 GeV (covers PDG ± several sigma))
+def fig_top_condensation_masses():
+    """Top-quark condensation. Left: top and Higgs masses of the minimal model against the cutoff,
+    with the values of Table I in Cvetič (1999), and the measured masses. Right: tuning of the
+    coupling to its critical value in the pointlike model and in Hill's extended bound state,
+    against the scale of the new interaction.
 
     viz-ref: Phase5z Paper 20 §bhl-extension
     """
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
-    from src.core.formulas import bhl_higgs_mass, bilocal_corrected_higgs_mass
     from src.core.constants import EW_PARAMS
+    from src.scalar_rung import (
+        bilocal_excess, bilocal_scale, compositeness_masses, required_excess_coupling)
 
-    m_h_pdg = EW_PARAMS["M_H_GEV"]
+    m_h, m_t = EW_PARAMS["M_H_GEV"], EW_PARAMS["M_TOP_GEV"]
+    table = np.array([[1e19, 218, 239], [1e17, 223, 246], [1e15, 229, 256], [1e13, 237, 268],
+                      [1e11, 248, 285], [1e9, 264, 310], [1e7, 293, 354], [1e5, 360, 455],
+                      [1e4, 455, 605]])
+    cutoffs = np.concatenate([np.logspace(4, 7, 60, endpoint=False), np.logspace(7, 19, 49)])
+    masses = np.array([compositeness_masses(c) for c in cutoffs])
+    blue, amber = COLORS["steel_blue"], COLORS["amber"]
 
-    # Panel 1: corrected m_H vs dilution at m_t = 220 GeV (BHL benchmark)
-    dilutions = np.linspace(0.01, 1.0, 200)
-    m_t_bhl = 220.0
-    m_h_corrected = np.array(
-        [bilocal_corrected_higgs_mass(d, m_t_bhl) for d in dilutions]
-    )
-    bhl_minimal = bhl_higgs_mass(m_t_bhl)
-    dilution_at_pdg = m_h_pdg / bhl_minimal
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.13, subplot_titles=(
+        "Minimal model: masses against the cutoff", "Tuning of the coupling"))
+    for col, color, name in ((1, blue, "m<sub>H</sub>"), (0, amber, "m<sub>t</sub>")):
+        fig.add_trace(go.Scatter(x=cutoffs, y=masses[:, col], mode="lines",
+                                 line=dict(color=color, width=2.5, simplify=False), name=name,
+                                 showlegend=False), row=1, col=1)
+        fig.add_trace(go.Scatter(x=table[:, 0], y=table[:, col + 1], mode="markers",
+                                 marker=dict(color=color, size=8, line=dict(color="white", width=1)),
+                                 name=name + " (Table I)", showlegend=False), row=1, col=1)
+    fig.add_annotation(x=5.2, y=505, text="m<sub>H</sub>", showarrow=False, row=1, col=1)
+    fig.add_annotation(x=5.0, y=290, text="m<sub>t</sub>", showarrow=False, row=1, col=1)
+    fig.add_annotation(x=10.5, y=560, text="points: published table", showarrow=False, row=1, col=1)
+    for value, color, label in ((m_h, blue, "m<sub>H</sub> measured"),
+                                (m_t, amber, "m<sub>t</sub> measured")):
+        fig.add_hline(y=value, line=dict(color=color, width=1.5, dash="dash"),
+                      annotation_text=label, annotation_position="bottom right", row=1, col=1)
 
-    # Panel 2: required dilution as function of m_t for fixed m_H = 125 GeV
-    m_t_range = np.linspace(150.0, 250.0, 100)
-    bhl_at_mt = np.array([bhl_higgs_mass(mt) for mt in m_t_range])
-    dilution_required = m_h_pdg / bhl_at_mt
+    scales = np.logspace(3, 5, 41)
+    mu = m_h / np.sqrt(2.0)
+    fig.add_trace(go.Scatter(x=scales, y=[bilocal_excess(mu / s) for s in scales], mode="lines",
+                             line=dict(color=blue, width=2.5), name="Extended bound state",
+                             showlegend=False), row=1, col=2)
+    fig.add_trace(go.Scatter(x=scales, y=required_excess_coupling(scales), mode="lines",
+                             line=dict(color=COLORS["cross"], width=2.5), name="Pointlike model",
+                             showlegend=False), row=1, col=2)
+    m0 = bilocal_scale()
+    fig.add_trace(go.Scatter(x=[m0], y=[bilocal_excess(mu / m0)], mode="markers",
+                             marker=dict(color=blue, size=11), showlegend=False,
+                             name="g<sub>Y</sub> = 1"), row=1, col=2)
+    fig.add_annotation(x=np.log10(m0), y=np.log10(bilocal_excess(mu / m0)), ax=45, ay=-42,
+                       text=f"g<sub>Y</sub> = 1 at {m0 / 1e3:.1f} TeV", arrowwidth=1,
+                       row=1, col=2)
+    fig.add_annotation(x=4.45, y=-3.15, text="Extended<br>bound state", showarrow=False,
+                       row=1, col=2)
+    fig.add_annotation(x=3.55, y=-3.95, text="Pointlike<br>model", showarrow=False, row=1, col=2)
 
-    fig = make_subplots(
-        rows=1, cols=2,
-        subplot_titles=(
-            "Hill bilocal: corrected m_H vs dilution at BHL benchmark",
-            "Required dilution to match PDG m_H, vs top mass",
-        ),
-        horizontal_spacing=0.13,
-    )
-
-    # Panel 1 — main curve
-    fig.add_trace(go.Scatter(
-        x=dilutions,
-        y=m_h_corrected,
-        mode="lines",
-        line=dict(color=COLORS["steel_blue"], width=3),
-        name="m_H corrected",
-        showlegend=False,
-    ), row=1, col=1)
-    # PDG band: dotted horizontal line at 125.20 GeV (annotation moved off corner)
-    fig.add_hline(y=m_h_pdg, line=dict(color=COLORS["amber"], width=2, dash="dash"),
-                  annotation_text=f"PDG m_H = {m_h_pdg:.2f} GeV",
-                  annotation_position="top",
-                  annotation_x=0.4,
-                  row=1, col=1)
-    # BHL benchmark: marker only; label below to avoid top-edge clip
-    fig.add_trace(go.Scatter(
-        x=[1.0], y=[bhl_minimal],
-        mode="markers+text",
-        marker=dict(color=COLORS["cross"], size=12, symbol="circle"),
-        text=[f"BHL benchmark {bhl_minimal:.0f} GeV"],
-        textposition="middle left",
-        showlegend=False,
-    ), row=1, col=1)
-    # Hill recovery point — label to the left so it doesn't collide with PDG line
-    fig.add_trace(go.Scatter(
-        x=[dilution_at_pdg], y=[m_h_pdg],
-        mode="markers+text",
-        marker=dict(color=COLORS["amber"], size=12, symbol="diamond"),
-        text=[f"Hill recovery (dilution = {dilution_at_pdg:.3f})"],
-        textposition="middle right",
-        showlegend=False,
-    ), row=1, col=1)
-
-    # Panel 2 — main curve
-    fig.add_trace(go.Scatter(
-        x=m_t_range,
-        y=dilution_required,
-        mode="lines",
-        line=dict(color=COLORS["steel_blue"], width=3),
-        name="dilution required",
-        showlegend=False,
-    ), row=1, col=2)
-    fig.add_vline(x=220.0, line=dict(color=COLORS["cross"], width=2, dash="dash"),
-                  annotation_text="m_t = 220 (BHL)",
-                  annotation_position="top right",
-                  row=1, col=2)
-    fig.add_vline(x=172.57, line=dict(color=COLORS["amber"], width=2, dash="dot"),
-                  annotation_text="m_t PDG = 172.57",
-                  annotation_position="bottom right",
-                  row=1, col=2)
-
-    fig.update_xaxes(title_text="dilution φ(0)/φ(∞)", range=[0, 1.05], row=1, col=1)
-    # Explicit y-range pinned to data: 50–400 GeV brackets PDG (125), Hill, BHL (311)
-    fig.update_yaxes(title_text="m_H corrected [GeV]", type="log",
-                     range=[np.log10(50), np.log10(400)], row=1, col=1)
-    fig.update_xaxes(title_text="m_t [GeV]", row=1, col=2)
-    fig.update_yaxes(title_text="dilution required for PDG match", row=1, col=2)
-
-    apply_layout(
-        fig,
-        margin=dict(t=110, b=70, l=80, r=40),
-        title=dict(
-            text=(
-                "Phase 5z Wave 1b — BHL gap problem and Hill 2025 bilocal correction<br>"
-                "<sub>Lean: <i>bhl_minimal_overshoots_pdg</i>, "
-                "<i>bilocal_correction_can_match_pdg</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=520,
-        width=1100,
-    )
+    apply_layout(fig, title=None, margin=dict(t=45, b=70, l=80, r=40), height=470, width=1100)
+    grid = dict(showgrid=True, gridcolor="rgba(0,0,0,0.08)", exponentformat="power",
+                showline=True, linecolor="black", linewidth=1, mirror=True)
+    fig.update_xaxes(title_text="Cutoff Λ [GeV]", type="log", dtick=3, range=[3.8, 19.3],
+                     row=1, col=1, **grid)
+    fig.update_yaxes(title_text="Mass [GeV]", range=[0, 640], row=1, col=1, **grid)
+    fig.update_xaxes(title_text="Scale of the new interaction [GeV]", type="log", dtick=1,
+                     range=[2.97, 5.03], row=1, col=2, **grid)
+    fig.update_yaxes(title_text="(g² − g<sub>c</sub>²)/g<sub>c</sub>²", type="log", dtick=1,
+                     range=[-5.8, -0.8], row=1, col=2, **grid)
     return fig
 
 
@@ -7838,269 +7734,120 @@ def fig_ewbg_allowed_region():
 # Phase 5z Wave 2: Majorana-rung seesaw figures
 # ============================================================
 
+def _neutrino_axes(xtitle, ytitle, xaxis, yaxis):
+    """Layout for a column-width neutrino figure: 24 pt axes, white ground, axis lines."""
+    font = dict(family=FONT["family"], size=24, color="black")
+    axis = dict(type="log", showgrid=False, zeroline=False, showline=True, linecolor="black",
+                linewidth=2, mirror=True, ticks="inside", ticklen=8, tickwidth=2, tickfont=font)
+    return dict(xaxis=dict(axis, title=dict(text=xtitle, font=dict(font, size=28)), **xaxis),
+                yaxis=dict(axis, title=dict(text=ytitle, font=dict(font, size=28)), **yaxis),
+                plot_bgcolor="white", showlegend=False, height=600, width=800,
+                margin=dict(l=115, r=25, t=25, b=95))
+
+
 def fig_seesaw_y_m_r_band():
-    """Phase 5z Wave 2: Type-I seesaw (y, M_R) plane with NuFit-6.0 m_ν band.
+    """Heavy Majorana mass against the Yukawa coupling for two light-neutrino masses.
 
-    Each diagonal line in log-log (y, M_R) corresponds to a fixed light-neutrino
-    mass m_ν via m_ν = y² v² / M_R. Three contours mark:
-      - m_ν = m₃ ≈ 0.0501 eV (NuFit-6.0 atmospheric anchor, NO)
-      - m_ν = m₂ ≈ 8.61 meV (NuFit-6.0 solar anchor)
-      - m_ν = 0.1 eV upper-cosmology bound (illustrative)
+    The lines are M_R = y² v²/m_ν with v = V_EW/√2 = 174.1 GeV, for
+    m_ν = √Δm²₃₁ = 0.050 eV and m_ν = √Δm²₂₁ = 0.0087 eV (NuFit-6.0). The dotted line marks the
+    top-quark Yukawa coupling √2 m_t/V_EW in the same convention.
 
-    Vertical dashed line at y = y_top ≈ 0.99 marks the natural Yukawa anchor;
-    horizontal dashed line at M_R = Λ_GUT ≈ 1e16 GeV. The intersection
-    (y_top, Λ_GUT) sits NEAR the m_ν = 0.05 eV contour — the canonical
-    seesaw region under Embedding III with Λ_ADW ~ Λ_GUT.
-
-    viz-ref: Phase5z Paper 21 §seesaw-y-m-r-plane
+    Lean: MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R
+    Source: NuFit-6.0, arXiv:2410.05380, Table 1
+    viz-ref: paper 21, section on the seesaw relation
     """
     import plotly.graph_objects as go
     from src.core.constants import EW_PARAMS, MAJORANA_PARAMS
     from src.core.formulas import seesaw_m_r_from_observed
 
-    v_ew = EW_PARAMS["V_EW_GEV"]
-    y_grid = np.logspace(-6, 0.5, 200)         # y ∈ [1e-6, ~3]
-
-    # m_ν contours (eV → GeV)
-    m_nu_targets = {
-        "m₃ ≈ √|Δm²_31| (NO)": MAJORANA_PARAMS["M_NU_HEAVIEST_EV"] * 1e-9,
-        "m₂ ≈ √Δm²_21": MAJORANA_PARAMS["M_NU_NEXT_EV"] * 1e-9,
-        "m_ν = 0.1 eV (cosmology cap)": 0.1 * 1e-9,
-    }
-    contour_colors = {
-        "m₃ ≈ √|Δm²_31| (NO)": COLORS["amber"],
-        "m₂ ≈ √Δm²_21": COLORS["steel_blue"],
-        "m_ν = 0.1 eV (cosmology cap)": COLORS["cross"],
-    }
-
+    v = EW_PARAMS["V_EW_GEV"] / np.sqrt(2)
+    y_grid = np.logspace(-6, 0.5, 100)
+    curves = [
+        ("m<sub>ν</sub> = 0.0087 eV", MAJORANA_PARAMS["DELTA_M_SQ_21_EV2"], COLORS["amber"], "dash",
+         -3.3, "right", 0.5),
+        ("m<sub>ν</sub> = 0.050 eV", MAJORANA_PARAMS["DELTA_M_SQ_31_EV2"], COLORS["steel_blue"],
+         "solid", -2.7, "left", -0.5),
+    ]
     fig = go.Figure()
-
-    # Light-shaded "natural seesaw band" between m₃ and 0.1 eV
-    m_r_top = np.array([
-        seesaw_m_r_from_observed(y, v_ew, 0.1 * 1e-9) for y in y_grid
-    ])
-    m_r_bot = np.array([
-        seesaw_m_r_from_observed(y, v_ew, MAJORANA_PARAMS["M_NU_HEAVIEST_EV"] * 1e-9)
-        for y in y_grid
-    ])
-    fig.add_trace(go.Scatter(
-        x=np.concatenate([y_grid, y_grid[::-1]]),
-        y=np.concatenate([m_r_bot, m_r_top[::-1]]),
-        fill="toself",
-        fillcolor="rgba(241, 143, 1, 0.10)",
-        line=dict(color="rgba(0,0,0,0)"),
-        name="Natural seesaw band",
-        hoverinfo="skip",
-        showlegend=True,
-    ))
-
-    # m_ν contours
-    for label, m_nu in m_nu_targets.items():
-        m_r_curve = np.array([seesaw_m_r_from_observed(y, v_ew, m_nu) for y in y_grid])
+    for label, splitting, color, dash, lx, anchor, shift in curves:
+        m_nu = np.sqrt(splitting) * 1e-9
         fig.add_trace(go.Scatter(
-            x=y_grid,
-            y=m_r_curve,
-            mode="lines",
-            line=dict(color=contour_colors[label], width=2.5),
-            name=label,
-        ))
-
-    # Reference markers: (y_top, Λ_GUT) and Λ_ADW fiducial
+            x=y_grid, y=[seesaw_m_r_from_observed(y, v, m_nu) for y in y_grid], mode="lines",
+            name=label, line=dict(color=color, width=4, dash=dash, simplify=False)))
+        fig.add_annotation(x=lx, y=np.log10(seesaw_m_r_from_observed(10 ** lx, v, m_nu)) + shift,
+                           text=label, showarrow=False, xanchor=anchor,
+                           font=dict(size=26, color="black"))
     y_top = EW_PARAMS["Y_TOP"]
-    fig.add_trace(go.Scatter(
-        x=[y_top], y=[1e16],
-        mode="markers+text",
-        marker=dict(symbol="star", size=18, color=COLORS["amber"],
-                    line=dict(color="black", width=1.5)),
-        text=["(y_top, Λ_GUT)"],
-        textposition="top center",
-        textfont=dict(size=11),
-        name="Top-Yukawa @ GUT scale",
-    ))
-    fig.add_trace(go.Scatter(
-        x=[1e-3], y=[MAJORANA_PARAMS["M_R_LOWER_BOUND_GEV"]],
-        mode="markers+text",
-        marker=dict(symbol="diamond", size=14, color=COLORS["steel_blue"],
-                    line=dict(color="black", width=1.0)),
-        text=["Y_NU_LOWER × M_R_LOWER"],
-        textposition="bottom right",
-        textfont=dict(size=10),
-        name="Wave-2 lower scan anchor",
-    ))
-
-    apply_layout(
-        fig,
-        xaxis=dict(
-            title="Dirac neutrino Yukawa y",
-            type="log",
-            tickmode="array",
-            tickvals=[1e-6, 1e-4, 1e-2, 1.0],
-            ticktext=["10⁻⁶", "10⁻⁴", "10⁻²", "1"],
-        ),
-        yaxis=dict(
-            title="Heavy Majorana mass M_R [GeV]",
-            type="log",
-            tickmode="array",
-            tickvals=[1e3, 1e6, 1e9, 1e12, 1e15, 1e18],
-            ticktext=["10³", "10⁶", "10⁹", "10¹²", "10¹⁵", "10¹⁸"],
-        ),
-        title=dict(
-            text=(
-                "Phase 5z Wave 2 — Type-I seesaw (y, M_R) plane<br>"
-                "<sub>Contours of m_ν via m_ν = y² v² / M_R; NuFit-6.0 anchors. "
-                "Lean: <i>MajoranaRung.seesawNeutrinoMass_strictMono_inv_M_R</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=600,
-        width=850,
-    )
+    fig.add_shape(type="line", x0=y_top, x1=y_top, y0=0, y1=1, yref="paper",
+                  line=dict(color="#5B6470", width=2, dash="dot"))
+    fig.add_annotation(x=np.log10(y_top) - 0.08, y=4.0, text="top quark", showarrow=False,
+                       xanchor="right", font=dict(size=26, color="black"))
+    apply_layout(fig, **_neutrino_axes(
+        "Yukawa coupling y", "M<sub>R</sub> (GeV)",
+        dict(range=[-6, 0.5], tickvals=[1e-6, 1e-4, 1e-2, 1],
+             ticktext=["10<sup>−6</sup>", "10<sup>−4</sup>", "10<sup>−2</sup>", "1"]),
+        dict(range=[2.5, 17], tickvals=[1e3, 1e6, 1e9, 1e12, 1e15],
+             ticktext=["10<sup>3</sup>", "10<sup>6</sup>", "10<sup>9</sup>", "10<sup>12</sup>",
+                       "10<sup>15</sup>"])))
     return fig
 
 
 def fig_m_beta_beta_vs_m_lightest():
-    """Phase 5z Wave 2: m_ββ vs m_lightest with KamLAND-Zen + LEGEND-1000 bands.
+    """Range of m_ββ over all Majorana phases against the lightest neutrino mass.
 
-    The two-axis 0νββ "lobster plot": effective Majorana mass m_ββ as a
-    function of the lightest neutrino mass m_lightest, separately for normal
-    ordering (NO) and inverted ordering (IO). Both orderings are computed at
-    NuFit-6.0 best-fit angles; Majorana phases swept over the full unit
-    circle to produce the lobster envelopes.
+    One region for each mass ordering, at the best-fit angles and splittings of NuFit-6.0. The
+    grey bands are the spread of one experimental number over nuclear matrix elements: the
+    KamLAND-Zen upper limit (28 to 122 meV, 90% CL) and the LEGEND-1000 discovery sensitivity
+    (9 to 21 meV, 99.7% CL).
 
-    Two horizontal experimental bands:
-      - KamLAND-Zen 800 (current 90% CL): 28-122 meV (NME spread)
-      - LEGEND-1000 (projected 99.7% CL discovery): 9-21 meV
-
-    Wave 2 conclusion (deep research §4.2): IO is fully discoverable by
-    LEGEND-1000; NO is largely out of reach. Embedding-agnostic — same
-    bands apply to Embeddings I/II/III.
-
-    viz-ref: Phase5z Paper 21 §0nubb-money-plot
+    Not formalized: see `formulas.m_beta_beta_range`.
+    Source: arXiv:2410.05380, Table 1; arXiv:2406.11438, Eq. (2); arXiv:2107.11462
+    viz-ref: paper 21, section on neutrinoless double beta decay
     """
     import plotly.graph_objects as go
-    from src.core.constants import MAJORANA_PARAMS
-    from src.core.formulas import pmns_unitary_matrix
+    from src.core.constants import MAJORANA_PARAMS as P
+    from src.core.formulas import m_beta_beta_range
 
-    # NuFit-6.0 best fit angles in radians
-    t12 = np.deg2rad(MAJORANA_PARAMS["THETA_12_DEG"])
-    t13 = np.deg2rad(MAJORANA_PARAMS["THETA_13_DEG"])
-    t23 = np.deg2rad(MAJORANA_PARAMS["THETA_23_DEG"])
-    dcp = np.deg2rad(MAJORANA_PARAMS["DELTA_CP_DEG"])
+    lightest = np.logspace(-4, 0, 400)
+    dm21, s12 = P["DELTA_M_SQ_21_EV2"], np.sin(np.deg2rad(P["THETA_12_DEG"])) ** 2
 
-    dm21 = MAJORANA_PARAMS["DELTA_M_SQ_21_EV2"]
-    dm31 = MAJORANA_PARAMS["DELTA_M_SQ_31_EV2"]
+    def normal(m):
+        return m, np.sqrt(m ** 2 + dm21), np.sqrt(m ** 2 + P["DELTA_M_SQ_31_EV2"])
 
-    n_lightest = 200
-    n_phase = 32  # Majorana-phase Monte Carlo grid
-    m_light_grid = np.logspace(-5, -0.5, n_lightest)  # 10 μeV to ~316 meV
-    alpha_grid = np.linspace(0.0, 2 * np.pi, n_phase, endpoint=False)
-
-    def lobster_envelope(ordering):
-        """Return (m_lightest, m_bb_lower, m_bb_upper) for NO or IO ordering."""
-        m_bb_lo = np.zeros_like(m_light_grid)
-        m_bb_hi = np.zeros_like(m_light_grid)
-        for ix, m_l in enumerate(m_light_grid):
-            if ordering == "NO":
-                m1, m2, m3 = m_l, np.sqrt(m_l ** 2 + dm21), np.sqrt(m_l ** 2 + dm31)
-            else:  # IO
-                m3 = m_l
-                m2 = np.sqrt(m_l ** 2 + dm31)
-                m1 = np.sqrt(m_l ** 2 + dm31 - dm21)
-            vals = []
-            for a1 in alpha_grid:
-                for a2 in alpha_grid:
-                    U = pmns_unitary_matrix(t12, t13, t23, dcp,
-                                            alpha_1=a1, alpha_2=a2)
-                    val = abs(U[0, 0] ** 2 * m1 + U[0, 1] ** 2 * m2 + U[0, 2] ** 2 * m3)
-                    vals.append(val)
-            m_bb_lo[ix] = float(np.min(vals))
-            m_bb_hi[ix] = float(np.max(vals))
-        return m_bb_lo, m_bb_hi
-
-    no_lo, no_hi = lobster_envelope("NO")
-    io_lo, io_hi = lobster_envelope("IO")
+    def inverted(m):
+        m2_sq = m ** 2 + P["DELTA_M_SQ_32_IO_EV2"]
+        return np.sqrt(m2_sq - dm21), np.sqrt(m2_sq), m
 
     fig = go.Figure()
-
-    # IO band
-    fig.add_trace(go.Scatter(
-        x=np.concatenate([m_light_grid * 1e3, m_light_grid[::-1] * 1e3]),
-        y=np.concatenate([io_lo * 1e3, io_hi[::-1] * 1e3]),
-        fill="toself",
-        fillcolor="rgba(241, 143, 1, 0.30)",
-        line=dict(color=COLORS["amber"], width=1),
-        name="Inverted ordering (IO)",
-    ))
-    # NO band
-    fig.add_trace(go.Scatter(
-        x=np.concatenate([m_light_grid * 1e3, m_light_grid[::-1] * 1e3]),
-        y=np.concatenate([no_lo * 1e3, no_hi[::-1] * 1e3]),
-        fill="toself",
-        fillcolor="rgba(46, 134, 171, 0.30)",
-        line=dict(color=COLORS["steel_blue"], width=1),
-        name="Normal ordering (NO)",
-    ))
-
-    # KamLAND-Zen band (excluded region) — amber per project colorblind-
-    # accessible blue/amber convention (CLAUDE.md), distinguishing the
-    # current excluded band (amber) from the LEGEND-1000 projected reach
-    # band (light blue) below.
-    kz_lo = MAJORANA_PARAMS["M_BB_KAMLAND_ZEN_MEV_LOWER"]
-    kz_hi = MAJORANA_PARAMS["M_BB_KAMLAND_ZEN_MEV_UPPER"]
-    fig.add_shape(type="rect",
-                  x0=1e-2, x1=1e3,
-                  y0=kz_lo, y1=kz_hi,
-                  fillcolor="rgba(241, 143, 1, 0.30)",
-                  line=dict(color=COLORS["amber"], width=1, dash="dash"),
-                  layer="below")
-    fig.add_annotation(x=200, y=np.sqrt(kz_lo * kz_hi),
-                       text="KamLAND-Zen 800 (28–122 meV)",
-                       showarrow=False, font=dict(size=10),
-                       bgcolor="rgba(255,255,255,0.7)")
-
-    # LEGEND-1000 reach band
-    lg_lo = MAJORANA_PARAMS["M_BB_LEGEND_MEV_LOWER"]
-    lg_hi = MAJORANA_PARAMS["M_BB_LEGEND_MEV_UPPER"]
-    fig.add_shape(type="rect",
-                  x0=1e-2, x1=1e3,
-                  y0=lg_lo, y1=lg_hi,
-                  fillcolor="rgba(218, 226, 248, 0.55)",
-                  line=dict(color=COLORS["steel_blue"], width=1, dash="dot"),
-                  layer="below")
-    fig.add_annotation(x=200, y=np.sqrt(lg_lo * lg_hi),
-                       text="LEGEND-1000 reach (9–21 meV)",
-                       showarrow=False, font=dict(size=10),
-                       bgcolor="rgba(255,255,255,0.7)")
-
-    apply_layout(
-        fig,
-        xaxis=dict(
-            title="Lightest neutrino mass m_lightest [meV]",
-            type="log",
-            tickmode="array",
-            tickvals=[1e-2, 1e-1, 1, 10, 100, 1000],
-            ticktext=["0.01", "0.1", "1", "10", "100", "1000"],
-            range=[-2, 2.5],
-        ),
-        yaxis=dict(
-            title="Effective Majorana mass m_ββ [meV]",
-            type="log",
-            tickmode="array",
-            tickvals=[1e-1, 1, 10, 100, 1000],
-            ticktext=["0.1", "1", "10", "100", "1000"],
-            range=[-1.5, 3],
-        ),
-        title=dict(
-            text=(
-                "Phase 5z Wave 2 — m_ββ vs m_lightest (NuFit-6.0 angles, Majorana phases swept)<br>"
-                "<sub>NO + IO bands; KamLAND-Zen 800 (existing) + LEGEND-1000 (projected reach). "
-                "Embedding-agnostic. Lean: <i>NeutrinoMixing.PMNSMatrix</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=600,
-        width=900,
-    )
+    for lo, hi, text in [
+        (P["M_BB_KAMLAND_ZEN_MEV_LOWER"], P["M_BB_KAMLAND_ZEN_MEV_UPPER"], "KamLAND-Zen limit"),
+        (P["M_BB_LEGEND_MEV_LOWER"], P["M_BB_LEGEND_MEV_UPPER"], "LEGEND-1000"),
+    ]:
+        fig.add_shape(type="rect", x0=0, x1=1, xref="paper", y0=lo, y1=hi, layer="below",
+                      fillcolor="rgba(91, 100, 112, 0.22)", line=dict(width=0))
+        fig.add_annotation(x=-0.92, y=np.log10(hi) - 0.18, text=text, showarrow=False,
+                           xanchor="left", font=dict(size=24, color="black"))
+    floor = 1e-3
+    for name, masses, theta13, line, fill in [
+        ("inverted ordering", inverted, P["THETA_13_IO_DEG"], COLORS["amber"],
+         "rgba(241, 143, 1, 0.35)"),
+        ("normal ordering", normal, P["THETA_13_DEG"], COLORS["steel_blue"],
+         "rgba(46, 134, 171, 0.35)"),
+    ]:
+        s13 = np.sin(np.deg2rad(theta13)) ** 2
+        lo, hi = np.array([m_beta_beta_range(s12, s13, masses(m)) for m in lightest]).T * 1e3
+        fig.add_trace(go.Scatter(
+            x=np.concatenate([lightest, lightest[::-1]]) * 1e3,
+            y=np.concatenate([np.maximum(lo, floor), hi[::-1]]), name=name, mode="lines",
+            fill="toself", fillcolor=fill, line=dict(color=line, width=3, simplify=False)))
+    for x, y, text in [(0.0, 1.55, "inverted"), (-0.55, 0.36, "normal")]:
+        fig.add_annotation(x=x, y=y, text=text, showarrow=False, font=dict(size=26, color="black"))
+    apply_layout(fig, **_neutrino_axes(
+        "Lightest neutrino mass (meV)", "m<sub>ββ</sub> (meV)",
+        dict(range=[-1, 3], tickvals=[0.1, 1, 10, 100, 1000],
+             ticktext=["0.1", "1", "10", "10<sup>2</sup>", "10<sup>3</sup>"]),
+        dict(range=[-1, 3], tickvals=[0.1, 1, 10, 100, 1000],
+             ticktext=["0.1", "1", "10", "10<sup>2</sup>", "10<sup>3</sup>"])))
     return fig
 
 
@@ -8408,222 +8155,88 @@ def fig_c_GW_vs_ligo_constraint():
     return fig
 
 
+def _horizon_axes(xtitle, ytitle, **xaxis):
+    """Axes of the two horizon figures, legible at the width of one journal column."""
+    line = dict(showline=True, linecolor="black", linewidth=1.5, ticks="outside", tickwidth=1.5,
+                ticklen=7, tickfont=dict(size=26), showgrid=False, zeroline=False)
+    return dict(xaxis=dict(title=dict(text=xtitle, font=dict(size=28)), **line, **xaxis),
+                yaxis=dict(title=dict(text=ytitle, font=dict(size=28)), **line),
+                title=None, width=800, height=600, margin=dict(l=105, r=20, t=20, b=95))
+
+
 def fig_entropy_coefficient_vs_spectrum():
-    """Phase 6a Wave 3: BH-entropy leading coefficient over the Immirzi γ
-    scan + per-MTC d_max/anyon-spectrum overlay.
+    """Leading coefficient of the horizon entropy against the Immirzi parameter.
 
-    Demonstrates the Wave 3 deep-research verdict: the 1/4 prefactor is
-    a γ tuning, not a derivation. Distinct counting prescriptions
-    (Domagala-Lewandowski γ ≈ 0.237, Meissner γ ≈ 0.274) both 'tune' to 1/4
-    under their own normalizations; the universal piece is the −3/2 log
-    coefficient, NOT the 1/4 leading coefficient.
+    Two counts of the states of a puncture, each of which gives 1/4 at its own parameter.
 
-    Lean: BHEntropyMicroscopic.kaul_majumdar_log_coefficient
-    Source: Kaul SIGMA 8, 005 (2012), arXiv:1201.6102 §5.
-    viz-ref: Phase 6a Paper 26 §3
+    Lean: BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi
+    Source: Domagala-Lewandowski gr-qc/0407051; Meissner gr-qc/0407052; Mitra arXiv:1406.5524
+    viz-ref: paper 26, Sec. "The 1/4"
     """
     import plotly.graph_objects as go
-    from src.bh_entropy import (
-        falsifier_status_table,
-        leading_coefficient_vs_immirzi,
-    )
+    from src.bh_entropy import leading_coefficient_vs_immirzi
 
-    γs, κs, anchors = leading_coefficient_vs_immirzi(
-        gamma_lower=0.05, gamma_upper=1.0, n_points=300
-    )
-    table = falsifier_status_table()
-
+    gammas, curves = leading_coefficient_vs_immirzi(0.1, 0.6, 300)
     fig = go.Figure()
-
-    # Main κ(γ) curve
-    fig.add_trace(go.Scatter(
-        x=γs, y=κs,
-        mode="lines",
-        line=dict(color=COLORS["steel_blue"], width=3),
-        name="κ_leading(γ) = γ_DL/γ · 1/4",
-    ))
-
-    # 1/4 horizontal line
-    fig.add_shape(
-        type="line",
-        x0=γs[0], x1=γs[-1], y0=0.25, y1=0.25,
-        line=dict(color="black", width=1, dash="dot"),
-    )
-    fig.add_annotation(
-        x=γs[-1], y=0.25,
-        text="1/4 (Bekenstein-Hawking)",
-        showarrow=False, xanchor="right", yanchor="bottom",
-        font=dict(size=10),
-    )
-
-    # Domagala-Lewandowski + Meissner anchors
-    fig.add_trace(go.Scatter(
-        x=[anchors["DL"]],
-        y=[0.25],
-        mode="markers+text",
-        marker=dict(symbol="star", size=18,
-                    color=COLORS["amber"],
-                    line=dict(width=1, color="black")),
-        text=[f"γ_DL ≈ {anchors['DL']:.4f}"],
-        textposition="top center",
-        textfont=dict(size=10),
-        name="Domagala-Lewandowski",
-    ))
-    κ_M = 0.25 * anchors["DL"] / anchors["Meissner"]
-    fig.add_trace(go.Scatter(
-        x=[anchors["Meissner"]],
-        y=[κ_M],
-        mode="markers+text",
-        marker=dict(symbol="star", size=16,
-                    color=COLORS["steel_blue"],
-                    line=dict(width=1, color="black")),
-        text=[f"γ_M ≈ {anchors['Meissner']:.4f}<br>(κ ≈ {κ_M:.3f})"],
-        textposition="bottom right",
-        textfont=dict(size=9),
-        name="Meissner",
-    ))
-
-    # Annotate MTC zoo via right-side text (log d_max bar)
-    zoo_names = ["Fibonacci", "Ising", "DS3", "ToricCode"]
-    annotation_text = "<b>MTC zoo (log d_max):</b><br>" + "<br>".join(
-        f"  {name}: log d_max = {table[name]['log_d_max']:.3f}"
-        + (" (abelian — F2 falsifier)" if table[name]['is_abelian'] else "")
-        for name in zoo_names
-    )
-    fig.add_annotation(
-        x=0.98, y=0.05,
-        xref="paper", yref="paper",
-        text=annotation_text,
-        showarrow=False,
-        align="left",
-        bgcolor="rgba(255,255,255,0.85)",
-        bordercolor="black", borderwidth=1,
-        font=dict(size=9),
-    )
-
-    apply_layout(
-        fig,
-        xaxis=dict(title="Immirzi γ (dimensionless)"),
-        yaxis=dict(
-            title="κ_leading (BH-entropy leading coefficient)",
-            range=[0, max(κs.max() * 1.1, 0.6)],
-        ),
-        title=dict(
-            text=(
-                "Phase 6a Wave 3 — BH-entropy leading coefficient as Immirzi γ tuning<br>"
-                "<sub>The 1/4 prefactor is a TUNING, not a derivation; "
-                "DL & Meissner are distinct counting prescriptions; "
-                "Lean: <i>BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=620,
-        width=920,
-    )
+    fig.add_hline(y=0.25, line=dict(color="black", width=1.5, dash="dot"))
+    fig.add_annotation(x=0.6, y=0.25, text="1/4", showarrow=False, xanchor="right",
+                       yanchor="bottom", font=dict(size=26, color="black"))
+    for key, color, label, y0, ax, ay in (
+            ("all_states", COLORS["amber"], "2j + 1 states", 0.25, 60, -95),
+            ("two_states", COLORS["steel_blue"], "2 states", 0.25, -30, 110)):
+        g0, y = curves[key]
+        fig.add_trace(go.Scatter(x=gammas, y=y, mode="lines", showlegend=False, name=label,
+                                 line=dict(color=color, width=4, simplify=False)))
+        fig.add_trace(go.Scatter(x=[g0], y=[y0], mode="markers", showlegend=False, name=label,
+                                 marker=dict(size=15, color=color, line=dict(width=2, color="white"))))
+        fig.add_annotation(x=g0, y=y0, text=f"{label}<br>γ = {g0:.4f}", ax=ax, ay=ay, arrowhead=0,
+                           arrowwidth=1.5, arrowcolor="black", align="left",
+                           xanchor="left" if ax > 0 else "center",
+                           font=dict(size=26, color="black"))
+    apply_layout(fig, **_horizon_axes("Immirzi parameter γ", "S / (A/G)", range=[0.09, 0.61]))
+    fig.update_yaxes(range=[0, 0.72])
     return fig
 
 
 def fig_log_correction_signature():
-    """Phase 6a Wave 3: −3/2 log-correction structural anchor + per-MTC zoo +
-    Sen 4D Schwarzschild non-universality witness.
+    """ln N - p ln d for an even number p of equal punctures.
 
-    Three structural facts displayed:
-    1. The Kaul-Majumdar SU(2)_k value: c_log = −3/2 (½ Gaussian + 1 singlet).
-    2. The Sen 4D heat-kernel disagreement: c_log = +1.71 (universality fails).
-    3. The per-MTC tracked-hypothesis status (Fib/Ising/DS3 = conjectural,
-       Toric code = F2 falsifier).
+    d is the quantum dimension of the puncture. In one fixed category the quantity tends to
+    a constant, so there is no logarithm. For SU(2) with a level equal to p it falls like
+    -(3/2) ln p.
 
-    Lean: BHEntropyMicroscopic.sen_4d_disagrees_with_kaul_majumdar
-    Source: Kaul-Majumdar gr-qc/0002040 + Sen 1205.0971 + deep-research §4.
-    viz-ref: Phase 6a Paper 26 §4
+    Lean: HorizonFixedLevelCount.log_levelCount_coefficients,
+        HorizonLevelGrowth.log_spinHalfCount_iff
+    Source: Verlinde formula, evaluated in floating point
+    viz-ref: paper 26, Sec. "The logarithm needs a growing level"
     """
     import plotly.graph_objects as go
-    from src.bh_entropy import log_correction_zoo, sen_disagreement_witness
+    from src.bh_entropy import (ds3_S_matrix, fibonacci_S_matrix, log_count_minus_leading,
+                                su2_log_count_minus_leading, su2k_S_matrix)
 
-    zoo = log_correction_zoo()
-    witness = sen_disagreement_witness()
-
-    # x-axis: ordered status categories
-    categories = [
-        ("SU2k", -1.5, "known\n(Kaul-Majumdar)"),
-        ("Sen4DSchwarzschild", witness.c_log_sen_4d, "known\n(Sen heat-kernel)"),
-        ("Fibonacci", 0.0, "conjectural"),
-        ("Ising", 0.0, "conjectural"),
-        ("DS3", 0.0, "conjectural"),
-        ("ToricCode", 0.0, "F2 falsifier\n(abelian)"),
+    p = np.unique(2 * np.round(np.logspace(np.log10(2), 4, 90)).astype(int))
+    grey, blue, amber = "#5B6470", COLORS["steel_blue"], COLORS["amber"]
+    curves = [
+        ("Ising", grey, "dash", [log_count_minus_leading(su2k_S_matrix(2), 1, n) for n in p]),
+        ("Fibonacci", grey, "dot", [log_count_minus_leading(fibonacci_S_matrix(), 1, n) for n in p]),
+        ("D(S<sub>3</sub>)", grey, "longdashdot",
+         [log_count_minus_leading(ds3_S_matrix(), 3, n) for n in p]),
+        ("level 30", amber, "solid", [su2_log_count_minus_leading(30, n) for n in p]),
+        ("level p", blue, "solid", [su2_log_count_minus_leading(n, n) for n in p]),
     ]
-    names = [c[0] for c in categories]
-    values = [c[1] for c in categories]
-    statuses = [c[2] for c in categories]
-    bar_colors = [
-        COLORS["steel_blue"],     # KM known
-        COLORS["amber"],          # Sen disagreement
-        "rgba(180,180,180,0.5)",  # Fib conj
-        "rgba(180,180,180,0.5)",  # Ising conj
-        "rgba(180,180,180,0.5)",  # DS3 conj
-        "rgba(90,90,90,0.6)",     # Toric F2 (abelian falsifier; palette-compliant dark grey, not red)
-    ]
-
+    shift = {"Ising": 0.35, "Fibonacci": -0.45}
     fig = go.Figure()
-    fig.add_trace(go.Bar(
-        x=names, y=values,
-        marker_color=bar_colors,
-        text=[
-            (f"{v:+.3f}" if statuses[i].startswith("known") else statuses[i])
-            for i, v in enumerate(values)
-        ],
-        textposition="outside",
-        showlegend=False,
-    ))
-
-    # −3/2 anchor line
-    fig.add_shape(
-        type="line",
-        x0=-0.5, x1=len(names) - 0.5,
-        y0=-1.5, y1=-1.5,
-        line=dict(color=COLORS["steel_blue"], width=1, dash="dash"),
-    )
-    fig.add_annotation(
-        x=len(names) - 0.5, y=-1.5,
-        text="−3/2 anchor (Kaul-Majumdar SU(2)_k)",
-        showarrow=False, xanchor="right", yanchor="bottom",
-        font=dict(size=10, color=COLORS["steel_blue"]),
-    )
-
-    # Sen disagreement annotation
-    fig.add_annotation(
-        x="Sen4DSchwarzschild", y=witness.c_log_sen_4d,
-        text=(
-            f"Disagrees with KM:<br>"
-            f"|Δc_log| = {abs(witness.disagreement):.2f}<br>"
-            f"⇒ universality fails"
-        ),
-        showarrow=True, arrowhead=2,
-        ax=80, ay=-40,
-        font=dict(size=9, color=COLORS["amber"]),
-        bgcolor="rgba(255,255,255,0.85)",
-        bordercolor=COLORS["amber"], borderwidth=1,
-    )
-
-    apply_layout(
-        fig,
-        xaxis=dict(title="MTC / counting scheme"),
-        yaxis=dict(title="c_log (log-A correction coefficient)",
-                   range=[-2.2, witness.c_log_sen_4d * 1.6]),
-        title=dict(
-            text=(
-                "Phase 6a Wave 3 — Log-correction signature: "
-                "Kaul-Majumdar −3/2 anchor + Sen 4D non-universality + MTC zoo<br>"
-                "<sub>−3/2 = (−1/2 Gaussian saddle) + (−1 SU(2) singlet projection); "
-                "Sen 1205.0971 disagrees; "
-                "Fib/Ising/DS3 conjectural; toric-code F2 falsifier; "
-                "Lean: <i>sen_4d_disagrees_with_kaul_majumdar</i></sub>"
-            ),
-            font=TITLE_FONT,
-        ),
-        height=600,
-        width=900,
-    )
+    for name, color, dash, y in curves:
+        fig.add_trace(go.Scatter(x=p, y=y, mode="lines", showlegend=False, name=name,
+                                 line=dict(color=color, width=4, dash=dash, simplify=False)))
+        fig.add_annotation(x=np.log10(p[-1]) + 0.05, y=y[-1] + shift.get(name, 0), text=name,
+                           showarrow=False, xanchor="left", font=dict(size=26, color="black"))
+    fig.add_annotation(x=2.6, y=-1.5 * np.log(10 ** 2.6) + 0.3, text="slope −3/2",
+                       showarrow=False, xanchor="right", yanchor="top",
+                       font=dict(size=26, color="black"))
+    apply_layout(fig, **_horizon_axes(
+        "Number of punctures p", "ln N − p ln d", type="log", tickvals=[10, 100, 1000, 10000],
+        ticktext=["10", "10<sup>2</sup>", "10<sup>3</sup>", "10<sup>4</sup>"], range=[0.55, 5.45]))
     return fig
 
 
@@ -13275,10 +12888,7 @@ def fig_i1_chirality_wall_tree() -> "go.Figure":
         height=560, width=1100,
         title=dict(
             text=(
-                "<b>Chirality-wall exclusion: decomposition tree</b><br>"
-                "<sub>Every node is a declaration of "
-                "EWBaryogenesisChiralityWall and every edge a dependency it "
-                "actually has; no prover outcome is asserted</sub>"
+                "<b>Dependencies of the exclusion theorem</b>"
             ),
             x=0.5, xanchor="center", font=TITLE_FONT,
         ),
@@ -14093,107 +13703,83 @@ def _d12_layout(fig, title, height=560, width=1080, legend_y=-0.30, bottom=170):
 
 
 def fig_d12_poisson_floor_vs_folklore() -> go.Figure:
-    """D12 (discrimination) — the folklore photon-counting floor fails in TWO directions,
-    and this figure plots BOTH (round-1 Stage 9 found only direction B drawn).
+    """D12 (photon counting): where exp(-(N_a - N_b)) stands against proved bounds.
 
-    Left (direction A, false-strict as a miss bound): at a bright baseline the
-    realizable unit-threshold counter misses with probability exactly e^{−N_a},
-    strictly BELOW the folklore value e^{−(N_a−N_b)} — undershooting it by the
-    factor e^{N_b}. Certified at 148× for (N_b,N_a) = (5,10).
+    (A) Miss probability against false-alarm probability at (N_b, N_a) = (5, 10):
+    the optimal randomized threshold rule, the two proved floors, and the
+    unit-threshold counter, which lies on the floor (1 - alpha) exp(-(N_a - N_b))
+    and below exp(-(N_a - N_b)).
 
-    Middle (direction B, fail-open as an average-error screen): beyond the
-    crossover the folklore value drops BELOW the true Le Cam floor, so a screen
-    built on it admits configurations the true floor forbids. Below the
-    crossover the folklore form is merely conservative — NOT direction A.
-
-    Right: the exact exponent gap 2√N_b(√N_a−√N_b) with its log 4 threshold."""
+    (B) Average error at N_b = 50: beyond the crossover the exponential lies below
+    the proved average-error floor, so it is not the binding bound there."""
+    from scipy.stats import poisson
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
-    fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.125, subplot_titles=(
-        "(A) false-strict miss bound, N_b = 5",
-        "(B) fail-open screen, N_b = 50",
-        "(C) exact exponent gap"))
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=(
+        "(A) miss probability, N<sub>b</sub> = 5, N<sub>a</sub> = 10",
+        "(B) average error, N<sub>b</sub> = 50"))
 
-    # ── (A) miss-bound refutation ──────────────────────────────────────────
-    nb_a = 5.0
-    na_a = np.linspace(5.0, 14.0, 300)
-    realizable = np.array([F.poisson_dark_baseline_miss_optimum(x) for x in na_a])
-    folk_a = np.array([F.folklore_miss_floor(x, nb_a) for x in na_a])
+    nb, na = 5.0, 10.0
+    # Optimal rule: the lower convex hull of (false alarm, miss) over thresholds;
+    # randomizing between neighbouring thresholds is linear interpolation.
+    k = np.arange(0, 60)
+    fa, miss = poisson.sf(k - 1, nb), poisson.cdf(k - 1, na)
+    alpha = np.linspace(0.0, 0.9999, 1200)
+    optimal = np.interp(alpha, fa[::-1], miss[::-1])
     fig.add_trace(go.Scatter(
-        x=np.concatenate([na_a, na_a[::-1]]),
-        y=np.concatenate([folk_a, realizable[::-1]]),
-        fill="toself", fillcolor="rgba(46, 134, 171, 0.16)", line=dict(width=0),
-        name="(A) the folklore value is NOT a miss lower bound", hoverinfo="skip"),
-        row=1, col=1)
+        x=alpha, y=optimal, mode="lines", line=dict(color=blue, width=3.5),
+        name="(A) optimal count rule"), row=1, col=1)
     fig.add_trace(go.Scatter(
-        x=na_a, y=folk_a, mode="lines", line=dict(color=amber, width=2.5, dash="dash"),
-        name="(A,B) folklore  exp(−(N_a−N_b))  — NOT a bound"), row=1, col=1)
+        x=alpha, y=[F.poisson_miss_floor(na, nb, a) for a in alpha], mode="lines",
+        line=dict(color=blue, width=2, dash="dash"),
+        name="(A) floor (1−α) exp[−(N<sub>a</sub>−N<sub>b</sub>)]"), row=1, col=1)
     fig.add_trace(go.Scatter(
-        x=na_a, y=realizable, mode="lines", line=dict(color=blue, width=3),
-        name="(A) realizable unit-threshold miss  exp(−N_a)"), row=1, col=1)
+        x=alpha, y=[F.poisson_miss_floor_relative_entropy(na, nb, a) for a in alpha],
+        mode="lines", line=dict(color=blue, width=2, dash="dot"),
+        name="(A) relative-entropy floor"), row=1, col=1)
     fig.add_trace(go.Scatter(
-        x=[10.0], y=[F.poisson_dark_baseline_miss_optimum(10.0)], mode="markers",
-        marker=dict(color=carmine, size=12, symbol="diamond"),
-        name="(A) certified 148× at (N_b,N_a) = (5,10)"), row=1, col=1)
-    fig.update_yaxes(type="log", exponentformat="power", showexponent="all",
-                     title_text="miss probability", title_standoff=4,
+        x=[0.0, 1.0], y=[F.folklore_miss_floor(na, nb)] * 2, mode="lines",
+        line=dict(color=amber, width=2.5, dash="longdash"),
+        name="(A, B) exp[−(N<sub>a</sub>−N<sub>b</sub>)]"), row=1, col=1)
+    a_unit = 1.0 - float(np.exp(-nb))
+    fig.add_trace(go.Scatter(
+        x=[a_unit], y=[F.poisson_dark_baseline_miss_optimum(na)], mode="markers",
+        marker=dict(color=carmine, size=12, symbol="diamond"), cliponaxis=False,
+        name="(A) unit-threshold counter, α = 0.993"), row=1, col=1)
+    fig.update_xaxes(title_text="false-alarm probability α", range=[0.0, 1.02], row=1, col=1)
+    fig.update_yaxes(type="log", exponentformat="power", showexponent="all", dtick=1,
+                     range=[-5, 0.1], title_text="miss probability", title_standoff=4,
                      automargin=True, row=1, col=1)
-    fig.update_xaxes(title_text="source rate  N_a  (counts)", row=1, col=1)
 
-    # ── (B) average-error screen ───────────────────────────────────────────
     nb = 50.0
     n_a = np.linspace(50.0, 75.0, 500)
-    true_floor = np.array([F.poisson_avg_error_floor(x, nb) for x in n_a])
-    folk = np.array([F.folklore_miss_floor(x, nb) for x in n_a])
-    open_mask = folk < true_floor
-    if open_mask.any():
-        n_open = n_a[open_mask]
-        fig.add_trace(go.Scatter(
-            x=np.concatenate([n_open, n_open[::-1]]),
-            y=np.concatenate([true_floor[open_mask], folk[open_mask][::-1]]),
-            fill="toself", fillcolor="rgba(241, 143, 1, 0.22)", line=dict(width=0),
-            name="(B) fail-open: folklore admits what the true floor forbids",
-            hoverinfo="skip"), row=1, col=2)
-    # analytic crossover: gap exponent == log 4  (not the sampled grid point)
-    xover = ((np.log(4.0) / (2.0 * np.sqrt(nb))) + np.sqrt(nb)) ** 2
-    fig.add_vline(x=float(xover), line=dict(color=carmine, width=1.5, dash="dot"),
-                  annotation_text=f"crossover N_a = {xover:.2f}",
-                  annotation_position="bottom right", row=1, col=2)
+    floor = np.array([F.poisson_avg_error_floor(x, nb) for x in n_a])
+    expo = np.array([F.folklore_miss_floor(x, nb) for x in n_a])
+    # analytic crossover: gap exponent equals log 4
+    xover = float(((np.log(4.0) / (2.0 * np.sqrt(nb))) + np.sqrt(nb)) ** 2)
+    m = n_a >= xover
     fig.add_trace(go.Scatter(
-        x=n_a, y=true_floor, mode="lines", line=dict(color=blue, width=3),
-        name="(B) Le Cam floor  (1/4)·exp(−(√N_a−√N_b)²)"), row=1, col=2)
+        x=np.concatenate([n_a[m], n_a[m][::-1]]),
+        y=np.concatenate([floor[m], expo[m][::-1]]),
+        fill="toself", fillcolor="rgba(241, 143, 1, 0.20)", line=dict(width=0),
+        name="(B) excluded only by the average-error floor", hoverinfo="skip"),
+        row=1, col=2)
     fig.add_trace(go.Scatter(
-        x=n_a, y=folk, mode="lines", line=dict(color=amber, width=2.5, dash="dash"),
+        x=n_a, y=floor, mode="lines", line=dict(color=blue, width=3, dash="dashdot"),
+        name="(B) floor ¼ exp[−(√N<sub>a</sub>−√N<sub>b</sub>)²]"), row=1, col=2)
+    fig.add_trace(go.Scatter(
+        x=n_a, y=expo, mode="lines", line=dict(color=amber, width=2.5, dash="longdash"),
         showlegend=False), row=1, col=2)
-    fig.add_trace(go.Scatter(
-        x=[60.0], y=[F.poisson_avg_error_floor(60.0, 50.0)], mode="markers",
-        marker=dict(color=carmine, size=12, symbol="diamond"),
-        name="(B) certified ratio > 1000 at (N_b,N_a) = (50,60)"), row=1, col=2)
-    fig.update_yaxes(type="log", exponentformat="power", showexponent="all",
-                     title_text="avg. error floor", title_standoff=4,
+    fig.add_vline(x=xover, line=dict(color=carmine, width=1.5, dash="dot"),
+                  annotation_text=f"crossover {xover:.2f}",
+                  annotation_position="bottom right", row=1, col=2)
+    fig.update_xaxes(title_text="signal mean count N<sub>a</sub>", row=1, col=2)
+    fig.update_yaxes(type="log", exponentformat="power", showexponent="all", dtick=2,
+                     title_text="average error", title_standoff=4,
                      automargin=True, row=1, col=2)
-    fig.update_xaxes(title_text="source rate  N_a  (counts)", row=1, col=2)
-
-    # ── exponent gap ───────────────────────────────────────────────────────
-    gap = np.array([F.folklore_gap_exponent(x, nb) for x in n_a])
-    fig.add_trace(go.Scatter(
-        x=n_a, y=gap, mode="lines", line=dict(color=blue, width=3),
-        showlegend=False), row=1, col=3)
-    fig.add_hline(y=float(np.log(4.0)), line=dict(color=carmine, width=2, dash="dot"),
-                  annotation_text="log 4 = 1.386<br>fail-open threshold",
-                  annotation_position="top right", row=1, col=3)
-    fig.add_trace(go.Scatter(
-        x=[60.0], y=[F.folklore_gap_exponent(60.0, 50.0)], mode="markers+text",
-        marker=dict(color=carmine, size=12, symbol="diamond"),
-        text=["9.5445"], textposition="top left", cliponaxis=False,
-        showlegend=False), row=1, col=3)
-    fig.update_xaxes(title_text="source rate  N_a  (counts)", row=1, col=3)
-    fig.update_yaxes(title_text="gap exponent (nats)", title_standoff=4,
-                     automargin=True, row=1, col=3)
-
     return _bundle_layout(
-        fig, "The folklore photon-counting floor fails in two directions",
-        width=1040, height=520, legend_y=-0.21, bottom=150)
+        fig, "Photon counting over a bright background",
+        width=880, height=520, legend_y=-0.24, bottom=175)
 
 
 def fig_d12_enbw_matched_filter() -> go.Figure:
@@ -14218,13 +13804,13 @@ def fig_d12_enbw_matched_filter() -> go.Figure:
     ramp = np.array([F.enbw_ramp(t) * t for t in T])
     fig.add_trace(go.Scatter(
         x=T, y=box, mode="lines", line=dict(color=blue, width=7),
-        name="(left) matched boxcar — saturates the floor at 1/2"), row=1, col=1)
+        name="(left) matched boxcar, equal to 1/2"), row=1, col=1)
     fig.add_trace(go.Scatter(
         x=T, y=ramp, mode="lines", line=dict(color=amber, width=2.5, dash="dash"),
-        name="(left) DC-matched ramp — 2/3 (one admissible point above)"), row=1, col=1)
+        name="(left) DC-matched ramp, equal to 2/3"), row=1, col=1)
     fig.add_hline(y=F.enbw_window_product_floor(),
                   line=dict(color=carmine, width=2, dash="dot"),
-                  annotation_text="floor 1/2 — IsLeast, sharp",
+                  annotation_text="floor 1/2",
                   annotation_position="top right", row=1, col=1)
     fig.update_xaxes(title_text="integration window  T  (arb. time units)", row=1, col=1)
     fig.update_yaxes(title_text="ENBW · T  (dimensionless)", range=[0.0, 1.0],
@@ -14238,17 +13824,17 @@ def fig_d12_enbw_matched_filter() -> go.Figure:
     fig.add_trace(go.Scatter(
         x=np.concatenate([z, z[::-1]]), y=np.concatenate([np.minimum(ch, mi), bf[::-1]]),
         fill="toself", fillcolor="rgba(241, 143, 1, 0.16)", line=dict(width=0),
-        name="(right) certified sandwich", hoverinfo="skip"), row=1, col=2)
+        name="(right) region between the bounds", hoverinfo="skip"), row=1, col=2)
     # Unicode superscripts only — kaleido renders ^{} literally.
     fig.add_trace(go.Scatter(
         x=z, y=ch, mode="lines", line=dict(color=amber, width=2, dash="dash"),
         name="(right) Chernoff upper  (1/2)·exp(−z²/2)"), row=1, col=2)
     fig.add_trace(go.Scatter(
         x=z, y=mi, mode="lines", line=dict(color=amber, width=2, dash="dot"),
-        name="(right) Mills upper  φ(z)/z  (vacuous for small z)"), row=1, col=2)
+        name="(right) Mills upper  φ(z)/z  (above 1 for small z)"), row=1, col=2)
     fig.add_trace(go.Scatter(
         x=z, y=bf, mode="lines", line=dict(color=blue, width=2, dash="dashdot"),
-        name="(right) Birnbaum–Feller lower  z·φ(z)/(1+z²)"), row=1, col=2)
+        name="(right) Gordon lower  z·φ(z)/(1+z²)"), row=1, col=2)
     fig.add_trace(go.Scatter(
         x=z, y=q, mode="lines", line=dict(color=blue, width=3.5), name="(right) Q(z)"),
         row=1, col=2)
@@ -14257,7 +13843,7 @@ def fig_d12_enbw_matched_filter() -> go.Figure:
                      title_text="tail prob. / bound", dtick=1, row=1, col=2)
 
     return _bundle_layout(
-        fig, "Filtered-readout realizability floor and the Gaussian tail sandwich",
+        fig, "Noise-bandwidth floor and Gaussian tail bounds",
         width=880, height=500, legend_y=-0.30, bottom=170)
 
 
@@ -14276,7 +13862,7 @@ def fig_d12_etf_stability() -> go.Figure:
     from src.core import formulas as F
     blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
     fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.12, subplot_titles=(
-        "(left) stability dichotomy  τ_eff = τ/(1+ℒ)",
+        "(left) time constant  τ<sub>eff</sub> = τ/(1+ℒ)",
         "(right) Johnson noise by source: load |1 − ℒ|, detector = 1"))
 
     stable = np.linspace(-0.94, 6.0, 400)
@@ -14288,22 +13874,22 @@ def fig_d12_etf_stability() -> go.Figure:
     fig.add_trace(go.Scatter(
         x=unstable, y=[F.etf_effective_time_constant(1.0, 1.0, L) for L in unstable],
         mode="lines", line=dict(color=amber, width=3, dash="dash"),
-        name="(left) unstable branch  ℒ < −1  (τ_eff < 0, divergent)"), row=1, col=1)
+        name="(left) unstable branch  ℒ < −1  (τ<sub>eff</sub> < 0, growing)"), row=1, col=1)
     fig.add_vline(x=-1.0, line=dict(color=carmine, width=2, dash="dot"),
                   annotation_text="ℒ = −1 marginal",
                   annotation_position="top left", row=1, col=1)
     fig.add_trace(go.Scatter(
         x=[3.0], y=[F.etf_effective_time_constant(1.0, 1.0, 3.0)], mode="markers",
         marker=dict(color=carmine, size=12, symbol="diamond"),
-        name="(left) speed-up witness  ℒ = 3:  τ_eff = τ/4"), row=1, col=1)
+        name="(left) example  ℒ = 3:  τ<sub>eff</sub> = τ/4"), row=1, col=1)
     fig.update_xaxes(title_text="loop gain  ℒ  (dimensionless)", row=1, col=1)
-    fig.update_yaxes(title_text="τ_eff  (units of τ)", range=[-4.0, 4.0],
+    fig.update_yaxes(title_text="τ<sub>eff</sub>  (units of τ)", range=[-4.0, 4.0],
                      row=1, col=1)
 
     L = np.linspace(-4.0, 6.0, 600)
     corr = np.array([F.johnson_nep_correction_factor(x) for x in L])
     fig.add_vrect(x0=0.0, x1=2.0, fillcolor="rgba(241, 143, 1, 0.18)", line_width=0,
-                  annotation_text="naive overstates load", annotation_position="top left",
+                  annotation_text="load factor below 1", annotation_position="top left",
                   annotation_textangle=270, layer="below", row=1, col=2,
                   exclude_empty_subplots=False)
     fig.add_trace(go.Scatter(
@@ -14318,25 +13904,64 @@ def fig_d12_etf_stability() -> go.Figure:
                   annotation_position="bottom left", row=1, col=2)
     for Lv, lab, pos in ((3.0, "ℒ = 3 → 2", "bottom right"),
                          (5.0, "ℒ = 5 → 4<br>(stable)", "top left"),
-                         (-3.0, "ℒ = −3 → 4<br>(UNSTABLE)", "bottom left")):
+                         (-3.0, "ℒ = −3 → 4<br>(unstable)", "bottom left")):
         fig.add_trace(go.Scatter(
             x=[Lv], y=[F.johnson_nep_correction_factor(Lv)], mode="markers+text",
             marker=dict(color=carmine, size=11, symbol="diamond"),
             text=[lab], textposition=pos, textfont=dict(size=11),
             cliponaxis=False, showlegend=False), row=1, col=2)
     fig.update_xaxes(title_text="loop gain  ℒ  (dimensionless)", row=1, col=2)
-    fig.update_yaxes(title_text="true / naive",
+    fig.update_yaxes(title_text="NEP / NEP without feedback",
                      range=[0.0, 5.6], row=1, col=2)
 
     return _bundle_layout(
         fig,
-        "Electrothermal feedback — stability dichotomy and Johnson noise by source",
+        "Electrothermal feedback: time constant and Johnson noise by source",
         width=880, height=440, legend_y=-0.20, bottom=118)
 
 
 # ============================================================
 # D11 — Topological band theory & metamaterials (6CA/6CB/6CD/6CE/6ED)
 # ============================================================
+
+
+def fig_d12_energy_resolution() -> go.Figure:
+    """D12 (energy resolution): the limit [x (gamma + x)]^(1/4), x = xi/(alpha L), on
+    one dimensionless curve, with three published optical sensors placed at
+    xi = 1 + 2 beta. Widths are FWHM / (2 sqrt(2 ln 2) sqrt(4 k_B T^2 C))."""
+    from src.core import formulas as F
+    from src.core.constants import OPTICAL_TES_BATH_TEMPERATURE, OPTICAL_TES_DEVICES
+    k_b, e = 1.380649e-23, 1.602176634e-19
+    blue, amber, carmine = COLORS["steel_blue"], COLORS["amber"], COLORS["carmine"]
+    gammas = {n: F.link_factor_long_mean_free_path(
+        d["T"] / OPTICAL_TES_BATH_TEMPERATURE, d["n"]) for n, d in OPTICAL_TES_DEVICES.items()}
+    g = sum(gammas.values()) / len(gammas)
+    inv_x = np.logspace(2.7, 4.5, 200)
+    curve = [np.sqrt(F.calorimeter_energy_variance_floor(0.25, 1.0, 1.0, g, 1.0, v)) for v in inv_x]
+    fig = go.Figure(go.Scatter(x=inv_x, y=curve, mode="lines",
+                               line=dict(color=blue, width=3.5),
+                               name=f"limit, γ = {g:.2f}"))
+    names = list(OPTICAL_TES_DEVICES)
+    devs = [OPTICAL_TES_DEVICES[n] for n in names]
+    px = [d["alpha"] * d["loop_gain"] / (1.0 + 2.0 * d["beta"]) for d in devs]
+
+    def scaled(key: str) -> list[float]:
+        return [d[key] * 1e-3 * e / (2.0 * np.sqrt(2.0 * np.log(2.0)))
+                / np.sqrt(4.0 * k_b * d["T"] ** 2 * d["C"]) for d in devs]
+
+    fig.add_trace(go.Scatter(x=px, y=scaled("fwhm_from_noise"), mode="markers",
+                             marker=dict(color=amber, size=12, symbol="square"),
+                             name="from measured noise"))
+    fig.add_trace(go.Scatter(x=px, y=scaled("fwhm_measured"), mode="markers+text",
+                             text=[n.removeprefix("TES_") for n in names],
+                             textposition="top center",
+                             marker=dict(color=carmine, size=13, symbol="diamond"),
+                             name="measured with photons"))
+    fig.update_xaxes(type="log", title_text="αℒ/ξ", tickvals=[1000, 3000, 10000],
+                     ticktext=["1000", "3000", "10 000"])
+    fig.update_yaxes(title_text="scaled energy width", rangemode="tozero")
+    return _bundle_layout(fig, "Energy resolution of three optical sensors",
+                          width=430, height=400, legend_y=-0.24, bottom=125)
 
 
 def fig_d11_phononic_band_gap() -> go.Figure:

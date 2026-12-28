@@ -31,7 +31,7 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 **Length target:** 3 pp | **Lift from:** new D3-original synthesis (no single-source lift); cross-cite all 22 sources.
 **Key claims to land:**
 - The 16-fold ADW substrate (`N_f = 16`) unifies five threads: emergent G_N (paper23), GW propagation (paper25 / L1), BH entropy (paper26), BCH four laws (paper27 / L3), and CC reproduction (paper42b).
-- D3 reports both **cleared gates** (Decision Gates E.2/E.3/E.4 biconditionals, multi-channel PPN, EC torsion below Kostelecky-Russell-Tasson) and **predictive-boundary closures** (vestigial-graviton GW170817 falsification, estimated string-net coupling below the mass-gap threshold (ratio about 1/6200), fracton → full-GR no-go, abelian-MTC F2 falsifier, EWBG-doubly-forbidden).
+- D3 reports both **cleared gates** (Decision Gates E.2/E.3/E.4 biconditionals, multi-channel PPN, EC torsion below Kostelecky-Russell-Tasson) and **predictive-boundary closures** (vestigial-graviton GW170817 falsification, estimated string-net coupling below the mass-gap threshold (ratio about 1/6200), fracton → full-GR no-go, abelian-MTC F2 falsifier, no standard electroweak baryogenesis in the Standard Model).
 - NO-GOs are first-class results, not footnotes (per `PAPER_STRATEGY.md` §3.5 line 259).
 **Citations carried:** Volovik2024Vestigial; Sakharov1968; Adler1980; Vassilevich2003; Akama1979; Diakonov2011; Wetterich2017; Wen2003; Bardeen-Carter-Hawking1973; Bekenstein1972/1973; Hawking1975; Kaul-Majumdar1998; Abbott2017GW170817; Kostelecky-Russell-Tasson2008.
 **Synthesis-thread (NEW to D3):** The substrate is one object; the program's predictive content is the boundary partition (cleared / falsified / structurally-blocked) on a single observable lattice.
@@ -202,32 +202,29 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 
 ---
 
-## §13: Electroweak phase transition order — crossover excludes baryogenesis
-**Length target:** 2 pp | **Lift from:** `paper22_ew_phase_transition` (7 sections).
+## §13: Electroweak transition: strength at leading order and the lattice endpoint
+**Length target:** 2 pp | **Lift from:** `paper22_ew_phase_transition`.
 **Key claims to land:**
-- Finite-T effective potential and order parameter.
-- High-T expansion + transition-order classifier + latent-heat consequence.
-- SM benchmark and lattice crossover threshold (Kajantie-Laine-Rummukainen-Shaposhnikov 1996 — SM is crossover at the physical Higgs mass).
-- EW baryogenesis viability — **negative**: SM crossover excludes EWBG.
-- Vacuum stability and hierarchy tracked hypotheses.
-- Bridge to Wave 1b BHL embedding (§11 cross-ref).
-**Citations carried:** Kajantie-Laine-Rummukainen-Shaposhnikov1996; Sakharov1967 (baryogenesis conditions); Cohen-Kaplan-Nelson1991 (EWBG).
-**Synthesis-thread (NEW to D3):** §13 + §13.5 together are **two doubly-forbidden no-gos** (the Sakharov-condition route to baryogenesis fails in two independent ways).
-**Risks / open hypotheses:** None major; classifier is well-bounded.
+- Leading-order potential; the minima are degenerate exactly at φ/T = 2E/(3λ) (`degenerate_iff`), a pure number.
+- A transition exists for E > 0 and 2E² < 9λc_T (`isMinOn_zero_iff_le`, `not_isMinOn_zero`); latent heat μ²φ² (`latentHeat_eq`).
+- Standard Model: strength below 0.15 (`strength_sm_lt`); a strong transition needs m_H < 49 GeV (`higgs_mass_lt_of_strong`).
+- Lattice: no transition above m_H = 72.4 ± 1.7 GeV. It enters as the hypothesis `H_LatticeEndpoint` and implies the exclusion (`sm_ewbg_forbidden_of_lattice_endpoint`).
+- The leading-order potential is not reliable at 125 GeV and cannot describe a crossover. E = 0 is a continuous transition, not a crossover.
+**Citations carried:** KLRS1996; CsikorFodorHeitger1999; DOnofrioRummukainen2016; CohenKaplanNelson1993; ProfumoRamsey2007.
+**Risks / open hypotheses:** the lattice endpoint is an external input.
 **Cross-bundle bridge:** **F §6, §10**.
 
 ---
 
-## §13.5: EWBG doubly-forbidden bridge — chirality wall × crossover
-**Length target:** 1 pp | **Lift from:** `paper33_ewbg_chirality_wall` (6 sections).
+## §13.5: Baryogenesis: what fails, what is separate, and what still works
+**Length target:** 1 pp | **Lift from:** `paper33_ewbg_chirality_wall`.
 **Key claims to land:**
-- Sphaleron suppression and decoupling.
-- Chirality-wall predicate.
-- Bridge theorem and load-bearing biconditional.
-- SM verdict: **doubly forbidden** (§13 crossover × chirality wall).
-**Citations carried:** Manton1983 (sphaleron); Klinkhamer-Manton1984; Arnold-McLerran1987.
-**Synthesis-thread (NEW to D3):** §13.5 makes the second forbidden-ness explicit alongside §13's crossover — paper33 reports it as a stand-alone PRL; D3 wires it into the §13 EWPT chain.
-**Risks / open hypotheses:** None major.
+- The standard scenario fails because of the transition (§13). Published work gives too little CP violation as a second reason.
+- The ℤ₁₆ anomaly is a condition on models that gauge ℤ₄. It is not a condition for baryogenesis, and cancelling it does not make the transition stronger.
+- Sphaleron equilibrium: B/(B−L) = 28/79 in the symmetric phase (`baryon_eq_sm`), in (12/37, 28/79] for every φ/T (`fraction_sm_mem`), so B = 0 exactly when B−L = 0.
+- A B−L asymmetry, for example from heavy Majorana neutrinos, needs no transition. Its generation is assumed, not derived.
+**Citations carried:** Gavela1994; Huet1994; WangWanYou2022; CohenKaplanNelson1993.
+**Risks / open hypotheses:** gauging ℤ₄ is an assumption beyond the Standard Model.
 **Cross-bundle bridge:** **F §6, §10**.
 
 ---

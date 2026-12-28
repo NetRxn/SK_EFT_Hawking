@@ -14,8 +14,8 @@ from 2, hence (`exists_word`) for every such `A`, from two inputs taken from tha
 
 * the table `Move.phase`, in sixteenths of a turn relative to the periodic sector. The entries for
   the shear, its inverse and the quarter turn are floating-point output rounded to the nearest
-  multiple of `1/16`, not derived here; the inverse quarter turn is fixed by the composition law
-  (`Move.phase_quarterInv`);
+  multiple of `1/16`, not derived here (a written derivation is recorded on the issue); the inverse
+  quarter turn is fixed by the composition law (`Move.phase_quarterInv`);
 * the composition law `γ_{BA}(s) = γ_A(s) + γ_B(A s)`, which is the definition of `wordPhase`.
 
 Results:

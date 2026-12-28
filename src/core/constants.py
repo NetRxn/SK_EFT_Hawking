@@ -1460,7 +1460,7 @@ ARISTOTLE_REGISTRY_UNRESOLVED_CEILING = 14
 #: strictly worse than a dangling reference. The bundle drafts that supersede them (D3,
 #: F) are corrected and carry ZERO unresolved references. Lower this ceiling when the
 #: legacy corpus is retired or rewritten.
-LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 87
+LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 86
 
 #: Provenance entries with no comparable value in code (`_lookup_provenance_value`
 #: returns None, or the value is non-numeric). Frozen 2026-08-05 at the live count.
@@ -1515,7 +1515,7 @@ LEGACY_DRAFT_UNRESOLVED_REF_CEILING = 87
 #: the signal — I1 finding 2.1 added three well-sourced entries and the honest response
 #: under the old resolver was to raise the limit. Read a forced raise as evidence about
 #: the instrument before accepting it as evidence about the corpus.
-PROVENANCE_UNRESOLVABLE_CEILING = 55
+PROVENANCE_UNRESOLVABLE_CEILING = 51
 
 #: Population FLOOR for `seed_residue_absent`'s corpus scan: the number of
 #: `papers/AutomatedReviews/*/*.md` documents it must reach before a "no residue" verdict
@@ -1540,8 +1540,8 @@ REVIEW_CORPUS_DOC_FLOOR = 404
 #:
 #: A RATCHET: bundles hard-fail, legacy drafts are frozen and may only shrink. A NEW
 #: broken legacy draft FAILS; raising this needs a stated reason in the same commit.
-#: PR #252 restored compilation for legacy papers 7 and 8.
-LEGACY_DRAFT_LATEX_BROKEN_CEILING = 8
+#: PR #252 restored compilation for legacy papers 7 and 8, and PR #668 for paper 22.
+LEGACY_DRAFT_LATEX_BROKEN_CEILING = 7
 
 #: Legacy (non-bundle) drafts carrying a `\ref` whose `\label` exists nowhere in the
 #: draft's input closure — each renders as a literal `??` to a reader.
@@ -3008,7 +3008,7 @@ NATIVE_DECIDE_BUNDLE_DEBT = {
 # asserted these literals "slip past count_literals"; measured against the
 # check they did not — all twelve matched, and removing them is the -12 here.
 # 2026-12-27: 72, the live count. The D5, F, I2 and paper 17 drafts no longer print any.
-COUNT_LITERAL_CEILING = 72       # hardcoded "N theorems/modules/sorry" in paper prose
+COUNT_LITERAL_CEILING = 71       # hardcoded "N theorems/modules/sorry" in paper prose
 
 #: Census figures written in WORDS ("fourteen stages") rather than digits. **MAY ONLY
 #: FALL.** Measured 2026-08-15 over every `papers/*/paper_draft.tex`: 72 across 23 drafts,
@@ -3020,7 +3020,7 @@ COUNT_LITERAL_CEILING = 72       # hardcoded "N theorems/modules/sorry" in paper
 #: ratchet would push it far past 95 and force a re-baseline of a shared constant across
 #: drafts nobody is remediating, which is how a ceiling ends up raised to whatever a
 #: widened pattern produced. Two kinds, two constants, neither absorbing the other's debt.
-SPELLED_CENSUS_CEILING = 63
+SPELLED_CENSUS_CEILING = 62
                                  # 107 -> 106 on 2026-08-11: the I1 restructuring deleted a
                                  # count literal from prose. Lowered in the same commit, per
                                  # the rule above — a ratchet that keeps headroom stops being one.
@@ -4017,7 +4017,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
             'SKEFTHawking.ScalarRungInterpretation.bridge_excludes_super_uv_vev',
         ],
         'module': 'ScalarRungInterpretation',
-        'source': 'Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Disclosed in paper20 (papers/paper20_scalar_rung/paper_draft.tex L181, L368). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.',
+        'source': 'Tracked external hypothesis pending Open Question O.2 (deep-research-gated). Project precedent: same tracked-hypothesis pattern in HiddenSectorMixedCharge.H_MixedChannelZ16Cancels and DarkSectorSynthesis.H_VestigialRelicCarriesZ16Charge.',
         'risk': 'Low — the kinematic constraint √(μ²/λ) ≤ Λ_UV is a generic effective-field-theory consistency requirement (no super-UV condensates) and is expected to hold for any ScalarChannel that genuinely emerges from the tetrad gap-equation supercritical branch. The hypothesis is genuinely non-trivial (can fail for super-UV scalar channels) but is structurally aligned with EFT validity. The contrapositive `bridge_excludes_super_uv_vev` provides explicit falsifiability.',
         'circularity_note': 'None. The hypothesis cleanly separates the qualitative bifurcation-output identification (currently external) from the algebraic Mexican-hat consequences (proved in Lean). No circular dependency on any downstream theorem.',
         'tier': 'discharge_future',
@@ -4120,7 +4120,7 @@ HYPOTHESIS_REGISTRY: dict[str, dict] = {
         'circularity_note': 'None.', 'prose': 'External lattice-positivity input giving α_ADW > 0 in the broken phase.',
     },
     'H_PMNSAnglesFromExactSubstrate': {
-        'statement': 'A PMNS matrix exhibits exact substrate μ-τ row symmetry (holds at θ₂₃ = π/4; NuFit-6.0 best fit 49.1° does NOT satisfy it — row magnitudes differ by ≈0.1).',
+        'statement': 'The rows of the PMNS matrix for μ and τ have equal magnitudes. This holds when θ₂₃ = π/4 and either θ₁₃ = 0 or cos δ = 0. The NuFit-6.0 best fit for normal ordering (θ₂₃ = 43.3°, δ = 212°) does not satisfy it: the magnitudes differ by up to 0.13.',
         'status': 'active', 'tier': 'headline', 'eliminability': 'hard',
         'module': 'NeutrinoMixing',
         'elimination_path': 'WAVE2-OPEN-2: derive exact μ-τ symmetry from the substrate (vs assume); gates the PMNS prediction (paper40).',
@@ -5851,73 +5851,80 @@ SM_ANOMALY = {
 EW_PARAMS = {
     # ── Measured SM electroweak parameters (PDG 2024) ───────────────
     'M_W_GEV': 80.3692,           # W boson mass (GeV/c²), PDG 2024
-    'M_Z_GEV': 91.1876,           # Z boson mass (GeV/c²), PDG 2024
+    'M_Z_GEV': 91.1880,           # Z boson mass (GeV/c²), PDG 2024
     'M_H_GEV': 125.20,            # Higgs boson mass (GeV/c²), PDG 2024 (S. Navas et al., PRD 110, 030001)
     'M_TOP_GEV': 172.57,          # Top quark mass (GeV/c²), PDG 2024 single canonical entry
     'V_EW_GEV': 246.21965,        # EW vacuum expectation value (GeV)
-    'SIN2_THETA_W': 0.23121,      # On-shell weak mixing angle sin²θ_W
+    'SIN2_THETA_W': 0.23129,      # Weak mixing angle, MS-bar at M_Z (PDG 2024)
     'G_FERMI_GEV_M2': 1.1663787e-5,  # Fermi constant (GeV⁻²)
     'ALPHA_EM_INV': 137.035999084,   # Fine structure constant⁻¹ (low-E)
-    # Canonical SM dimensionless couplings at M_Z (PDG)
-    'G_SU2': 0.6536,              # g = e/sin θ_W at M_Z
-    'G_U1Y': 0.3489,              # g' = e/cos θ_W at M_Z (hypercharge)
+    # Gauge couplings at M_Z from α⁻¹(M_Z) = 127.930 and sin²θ_W, MS-bar (PDG 2024)
+    'G_SU2': 0.6517,              # g = e/sin θ_W
+    'G_U1Y': 0.3575,              # g' = e/cos θ_W (hypercharge)
     # SM Higgs sector phenomenology (tree level)
     'LAMBDA_SM_HIGGS': 0.129,     # λ_SM = m_H²/(2v²) at tree level
     'Y_TOP': 0.9912,              # y_t = √2 m_t/v with m_t = 172.57 GeV (PDG 2024)
-    # ── ADW-substrate fiducial values (Wave 1 parameter sweep) ──────
-    # These are PROJECTED — not measured, but used as the natural
-    # Wetterich / ADW substrate scale choices for the m_H microscopic
-    # prediction scan in src/scalar_rung/higgs_prediction.py.
-    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV)
+    # ── Substrate reference values, not read by the Higgs-mass scan ──
+    'LAMBDA_UV_FIDUCIAL_GEV': 1.0e16,  # GUT-like UV cutoff (GeV), chosen
     'N_F_FIDUCIAL': 15,               # SM Weyl fermion count / generation (no ν_R)
     'N_F_WITH_NU_R': 16,              # With ν_R — matches ℤ₁₆ classification
-    'G_C_FIDUCIAL': 1.0,              # Critical 4-fermion coupling (dimensionless)
-    'LAMBDA_4_FIDUCIAL': 0.13,        # Scalar-channel quartic (near λ_SM_HIGGS)
     # Correctness-push threshold: order-of-magnitude match to m_H = 125 GeV
     'M_H_MATCH_TOLERANCE': 0.5,       # ±50% = "quantitative match"
+}
+
+
+# Squared gauge couplings at M_Z that Bardeen, Hill and Lindner used (1990), g₁ = g′.
+# Quoted from Cvetič, Rev. Mod. Phys. 71, 513 (1999), after Eq. (2.20).
+TOP_CONDENSATION = {
+    'G1_SQ_MZ': 0.127,
+    'G2_SQ_MZ': 0.446,
+    'G3_SQ_MZ': 1.44,
 }
 
 
 # ════════════════════════════════════════════════════════════════════
 # Phase 5z Wave 2: Majorana Rung — Sterile-Neutrino + PMNS parameters
 #
-# Embedding III (Hybrid) per Lit-Search/Phase-5z O.3 verdict:
-# fundamental Lean ν_R : SterileNeutrino with M_R as a Z₁₆-invariant
-# condensate scale; Λ_ADW → M_R derivation flagged as a tracked
-# hypothesis (open in primary literature).
+# The right-handed neutrino is a fundamental field and M_R is an input.
+# A Majorana mass breaks the ℤ₄ symmetry behind the count modulo 16. That
+# M_R comes from pairing in the substrate is the hypothesis
+# H_MR_FromPairingGap.
 #
 # Oscillation parameters: NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216,
-# arXiv:2410.05380), normal ordering (NO), 2024 update.
+# arXiv:2410.05380), Table 1, the variant that includes the IceCube and
+# Super-Kamiokande atmospheric data (IC24 with SK-atm).
 # 0νββ bounds: KamLAND-Zen 800 (arXiv:2406.11438), LEGEND-1000 PCDR
 # (arXiv:2107.11462).
 #
-# Phase 5z Wave 2 (MajoranaRung.lean, NeutrinoMixing.lean) consumes
-# these via src/majorana_rung/.
+# Used by the seesaw and mixing functions in src/core/formulas.py, which
+# mirror MajoranaRung.lean and NeutrinoMixing.lean.
 # ════════════════════════════════════════════════════════════════════
 
 MAJORANA_PARAMS = {
-    # ── Type-I seesaw scale (Embedding III: M_R = Λ_ADW open hypothesis) ─
-    'M_R_FIDUCIAL_GEV': 1.0e14,           # Fiducial heavy Majorana mass (Type-I seesaw central)
-    'M_R_LOWER_BOUND_GEV': 1.0e9,         # Lower edge with y ≈ y_e electron-like Yukawa
-    'M_R_UPPER_BOUND_GEV': 1.0e15,        # Upper edge with O(1) Yukawa
-    # ── NuFit-6.0 oscillation parameters (NO; 2024 global fit) ──────
-    'DELTA_M_SQ_21_EV2': 7.42e-5,         # Δm²_solar (eV²)
-    'DELTA_M_SQ_31_EV2': 2.515e-3,        # |Δm²_atm| (eV², NO)
-    'THETA_12_DEG': 33.41,                # Solar mixing angle (deg)
-    'THETA_13_DEG': 8.54,                 # Reactor mixing angle (deg)
-    'THETA_23_DEG': 49.1,                 # Atmospheric mixing angle (deg, NO)
-    'DELTA_CP_DEG': 197.0,                # Dirac CP-violating phase (deg)
+    # ── Type-I seesaw scale ─────────────────────────────────────────
+    'M_R_FIDUCIAL_GEV': 1.0e14,           # Reference heavy Majorana mass
+    'M_R_LOWER_BOUND_GEV': 1.0e9,         # Lower end of the scan (y ≈ 1.3e-3 for m₃)
+    'M_R_UPPER_BOUND_GEV': 1.0e15,        # Upper end of the scan (y ≈ 1.3 for m₃)
+    # ── NuFit-6.0, Table 1, IC24 with SK atmospheric data ───────────
+    'DELTA_M_SQ_21_EV2': 7.49e-5,         # Δm²_21 (eV²), both orderings
+    'DELTA_M_SQ_31_EV2': 2.513e-3,        # Δm²_31 (eV², NO)
+    'DELTA_M_SQ_32_IO_EV2': 2.484e-3,     # |Δm²_32| (eV², IO)
+    'THETA_12_DEG': 33.68,                # Solar mixing angle (deg), both orderings
+    'THETA_13_DEG': 8.56,                 # Reactor mixing angle (deg, NO)
+    'THETA_13_IO_DEG': 8.59,              # Reactor mixing angle (deg, IO)
+    'THETA_23_DEG': 43.3,                 # Atmospheric mixing angle (deg, NO)
+    'DELTA_CP_DEG': 212.0,                # Dirac CP-violating phase (deg, NO)
     # ── 0νββ bounds (existing + projected) ───────────────────────────
-    'M_BB_KAMLAND_ZEN_MEV_LOWER': 28.0,   # Most-stringent NME bound (meV)
-    'M_BB_KAMLAND_ZEN_MEV_UPPER': 122.0,  # Conservative NME bound (meV)
-    'M_BB_LEGEND_MEV_LOWER': 9.0,         # LEGEND-1000 99.7% CL discovery sensitivity (meV)
-    'M_BB_LEGEND_MEV_UPPER': 21.0,        # LEGEND-1000 conservative-NME discovery (meV)
+    'M_BB_KAMLAND_ZEN_MEV_LOWER': 28.0,   # Limit with the largest NME (meV)
+    'M_BB_KAMLAND_ZEN_MEV_UPPER': 122.0,  # Limit with the smallest NME (meV)
+    'M_BB_LEGEND_MEV_LOWER': 9.0,         # LEGEND-1000 99.7% CL discovery sensitivity, largest NME (meV)
+    'M_BB_LEGEND_MEV_UPPER': 21.0,        # The same with the smallest NME (meV)
     # ── Wave 2 fiducial Yukawa range for seesaw m_ν predictions ──────
-    'Y_NU_LOWER': 1.0e-3,                 # Electron-Yukawa-like neutrino Yukawa
+    'Y_NU_LOWER': 1.0e-3,                 # Lower end of the Yukawa scan
     'Y_NU_UPPER': 1.0,                    # O(1) "natural" neutrino Yukawa
     # ── Light neutrino mass scale anchors (from Δm² + lightest = 0) ──
     'M_NU_HEAVIEST_EV': 0.0501,           # √|Δm²_31| ≈ 0.05 eV (NO, m_lightest → 0)
-    'M_NU_NEXT_EV': 0.00861,              # √Δm²_21 ≈ 8.61 meV
+    'M_NU_NEXT_EV': 0.00865,              # √Δm²_21 ≈ 8.65 meV
     # ── Wave 4: Symmetric-Mass-Generation (SMG) substrate-bridge parameters ─
     # Deep-research-anchored values per Lit-Search/Phase-5z/Phase 5z Wave 4 —
     # SMG Substrate Phase Diagram.md §2 (verdict 2026-04-27).
@@ -6290,8 +6297,7 @@ GW_PARAMS = {
 # closed form yielding the −3/2 log coefficient (½ Gaussian saddle +
 # 1 SU(2)-singlet projection); the leading 1/4 prefactor is a tuning
 # (Immirzi parameter γ), not a derivation. Sen 2013 (arXiv:1205.0971)
-# explicitly disagrees with −3/2 for 4D Schwarzschild pure gravity, so
-# −3/2 universality is restricted to the Cardy-saddle subfamily.
+# finds a logarithm of the opposite sign for 4D Schwarzschild in pure gravity.
 #
 # Phase 6a Wave 3 (BHEntropyMicroscopic.lean) consumes these via
 # src/bh_entropy/.
@@ -6323,21 +6329,21 @@ BH_ENTROPY_PARAMS = {
     # NOT as a derived theorem.
     'BH_ENTROPY_LEADING_COEFFICIENT': 0.25,
     # ── Immirzi parameter values (Kaul-Majumdar / LQG literature) ────
-    # Distinct counting prescriptions yield distinct γ with the same
-    # −3/2 log coefficient. Per arXiv:1201.6102 §5 the −3/2 is structural
-    # while γ is scheme-dependent.
-    'IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI': 0.23753295796592,  # gr-qc/0407051
-    'IMMIRZI_GAMMA_MEISSNER': 0.27392803876474,              # gr-qc/0407052
-    'IMMIRZI_GAMMA_DEFAULT': 0.27392803876474,               # Meissner (recent)
+    # Value at which S = A/(4 G_N) + O(ln A). It depends on how many states a
+    # puncture contributes, see formulas.immirzi_from_counting.
+    'IMMIRZI_GAMMA_TWO_STATES': 0.23753295796592,  # Meissner, gr-qc/0407052, Eq. (8)
+    'IMMIRZI_GAMMA_ALL_STATES': 0.27406685823283,  # 2j+1 states, arXiv:1406.5524, Eq. (23)
     # ── Log-correction structural coefficient ────────────────────────
     # c_log = −1/2 (Gaussian saddle) − 1 (SU(2) singlet projection from
     # I_0 − I_1 cancellation) = −3/2. Universal within the Cardy-saddle
-    # / single-CFT / microcanonical / A-independent-c family. Sen 2013
-    # (arXiv:1205.0971) heat-kernel result for 4D Schwarzschild gives
-    # +(212/45 − 3) ln a ≈ +1.71 ln a — explicit disagreement.
+    # / single-CFT / microcanonical / A-independent-c family. These are
+    # coefficients of ln(A).
     'LOG_CORRECTION_KAUL_MAJUMDAR_SU2K': -1.5,
     'LOG_CORRECTION_GAUSSIAN_SADDLE': -0.5,
     'LOG_CORRECTION_SINGLET_PROJECTION': -1.0,
+    # Sen (arXiv:1205.0971), 4D Schwarzschild: coefficient of ln(a) with A ∝ a²,
+    # singlet states per unit of mass. The loop-gravity value in this variable
+    # and ensemble is −2.
     'LOG_CORRECTION_SEN_4D_SCHWARZSCHILD': 1.7111111,        # 212/45 - 3
     # ── MTC zoo (formalized in SU2kFusion / IsingBraiding / ...) ─────
     # Quantum dimensions + global dim D² used by the area-law leading
@@ -6351,7 +6357,7 @@ BH_ENTROPY_PARAMS = {
     'ISING_D_SIGMA': 1.4142135623730951,                     # √2
     'ISING_LOG_D_MAX': 0.34657359027997264,                  # (1/2) log 2
     'ISING_EDGE_C_MOD8': 0.5,                                # chiral c_-
-    # Toric code (abelian — falsifier instance: d_a = 1 ∀a)
+    # Toric code (abelian: d_a = 1 ∀a)
     'TORIC_CODE_GLOBAL_DIM_SQ': 4.0,
     'TORIC_CODE_LOG_D_MAX': 0.0,                             # all d_a = 1
     # D(S₃) (S3CenterAnyons.lean): 8 anyons, d = 1,1,2,3,3,2,2,2; D² = 36
@@ -6359,20 +6365,6 @@ BH_ENTROPY_PARAMS = {
     'DS3_LOG_D_MAX': 1.0986122886681098,                     # log 3
     # SU(2)_k for k ∈ {2, 3, 4} — k=2 reproduces Ising via SU(2)/Z₂.
     # D²(SU(2)_k) = (k+2)/(2 sin²(π/(k+2))). Computed inline in tests.
-    # ── Falsifier thresholds ─────────────────────────────────────────
-    # F2 (area-law leading scaling): κ > 0 required. Abelian MTCs all
-    # have d_max = 1 ⇒ log d_max = 0 ⇒ κ = 0 ⇒ F2 falsifies.
-    'AREA_LAW_KAPPA_MIN_POSITIVE': 1.0e-12,                  # numerical pos cap
-    # F4 (modular invariance): horizon S, T must satisfy (ST)³ = S² and
-    # S² = (charge conjugation). Tested per-MTC via SU2kFusion.
-    # F5 (anomaly-match mod 8): bulk-Z₂ → boundary chiral c_- mod 8.
-    # ── Correctness-push tolerance ───────────────────────────────────
-    # Coefficient match: |κ_leading − 1/(4 G_N^emerg)| / [1/(4 G_N)] < tol.
-    # 0.10 = ±10% to absorb Immirzi-tuning O(1) ambiguity (DL vs Meissner).
-    'BH_ENTROPY_COEFFICIENT_MATCH_TOLERANCE': 0.10,
-    # Log-correction match: tolerance on c_log against −3/2 anchor.
-    # Tighter (0.01) because c_log is structural, not tuned.
-    'LOG_CORRECTION_MATCH_TOLERANCE': 0.01,
     # ── Horizon-area natural anchors (for the asymptotic regime) ─────
     # A/(4 ℓ_P²) ≫ 1 is required for the Kaul-Majumdar saddle to apply.
     # Solar-mass Schwarzschild: r_s = 2.95 km, A ≈ 1.09e8 m², A/(4 ℓ_P²) ≈ 1.04e77.
@@ -7255,3 +7247,25 @@ def get_all_experiments():
         bg = solve_transonic_background(params)
         results[name] = (params, bg)
     return results
+
+
+# Superconducting-qubit readout of Walter et al., Phys. Rev. Applied 7, 054020 (2017):
+# relaxation time, longest integration time, and F = 1 - P(e|g) - P(g|e) at that time.
+WALTER2017_READOUT = {'T1': 7.6e-6, 't_integration': 88e-9, 'fidelity': 0.992}
+
+
+# Optical transition-edge sensors of Swordy et al., arXiv:2611.17350v1, Table I
+# (bias points of footnote d; bath 50 mK). alpha, beta and the loop gain are at
+# constant current. Widths are FWHM in meV at a photon energy of 0.8 eV.
+OPTICAL_TES_BATH_TEMPERATURE = 0.050  # K
+OPTICAL_TES_DEVICES = {
+    'TES_MC': {'T': 0.114, 'n': 4.16, 'C': 0.183e-15, 'alpha': 237.0, 'beta': 1.43,
+           'loop_gain': 54.2, 'fwhm_device_model': 19.0, 'fwhm_from_noise': 21.0,
+           'fwhm_measured': 34.0},
+    'TES_M': {'T': 0.109, 'n': 4.04, 'C': 0.204e-15, 'alpha': 200.0, 'beta': 1.73,
+          'loop_gain': 47.3, 'fwhm_device_model': 21.0, 'fwhm_from_noise': 28.0,
+          'fwhm_measured': 40.0},
+    'TES_S': {'T': 0.105, 'n': 4.8, 'C': 0.219e-15, 'alpha': 205.0, 'beta': 1.18,
+          'loop_gain': 41.4, 'fwhm_device_model': 20.0, 'fwhm_from_noise': 30.0,
+          'fwhm_measured': 54.0},
+}

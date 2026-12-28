@@ -87,7 +87,7 @@ Black-hole information theory has matured into a quantum-error-correction pictur
 
 ### What we found
 
-Classical Ryu-Takayanagi (Phys. Rev. Lett. 96, 181602, 2006): $S_{\rm ent} = A / (4 G_N)$, no log term. Phase 6a Wave 3 microscopic Kaul-Majumdar derivation: $S = A/(4 G_N) - (3/2)\log(A/(4 G_N))$, with the universal $-3/2$ log coefficient. Sen 4D Schwarzschild (arXiv:1205.0971): $+77/45 \approx +1.71$ log coefficient — *different* microscopic answer, $|\Delta| = 289/90 \approx 3.21$.
+Classical Ryu-Takayanagi (Phys. Rev. Lett. 96, 181602, 2006): $S_{\rm ent} = A / (4 G_N)$, no log term. Phase 6a Wave 3 microscopic Kaul-Majumdar derivation: $S = A/(4 G_N) - (3/2)\log(A/(4 G_N))$, with the $-3/2$ of a level that grows with the area. Sen (arXiv:1205.0971) finds $+77/45 \approx +1.71$ times $\log a$ for a 4D Schwarzschild black hole, where $A \propto a^2$. The loop-gravity count gives $-2\log a$ in the same ensemble, so the signs are opposite and the difference is $167/45 \approx 3.71$.
 
 Lean theorem `rt_eq_kaulMajumdar_iff_trivial_reduced_area`: classical RT and Kaul-Majumdar agree iff reduced area $A/(4 G_N) = 1$. Anywhere else, the gap is exactly $(3/2)\log(A/(4 G_N))$. At reduced area 2, the gap is $(3/2)\log 2 \approx 1.040$ exactly (Lean: `rt_kaulMajumdar_gap_at_reduced_area_two`).
 

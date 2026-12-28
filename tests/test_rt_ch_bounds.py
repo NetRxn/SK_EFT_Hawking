@@ -19,6 +19,7 @@ from src.rt_ch_bounds import (
     kaul_majumdar_entropy,
     rt_kaul_majumdar_gap,
     saturated_ch_entropy,
+    kaul_majumdar_log_coeff_radius,
     sen_4d_log_coeff,
 )
 
@@ -122,30 +123,21 @@ class TestRTKaulMajumdarGap:
 
 
 # ---------------------------------------------------------------------------
-# §4 — Sen 4D non-universality witness
+# §4 — Sen's coefficient in one variable
 # ---------------------------------------------------------------------------
 
 
 class TestSenNonUniversality:
-    """Cross-bridge to W3 `sen_4d_disagrees_with_kaul_majumdar`."""
+    """Coefficients of ln(a), singlet states per unit of mass."""
 
     def test_sen_log_coeff_value(self) -> None:
-        # 212/45 - 3 = 77/45 ≈ 1.711
         assert sen_4d_log_coeff() == pytest.approx(77.0 / 45.0)
 
-    def test_sen_disagrees_with_kaul_majumdar(self) -> None:
-        """Sen value ≠ -3/2 (W3 universality witness)."""
-        assert not math.isclose(sen_4d_log_coeff(), -1.5)
+    def test_loop_gravity_value_in_the_same_variable(self) -> None:
+        assert kaul_majumdar_log_coeff_radius() == -2.0
 
-    def test_sen_kaul_majumdar_gap_value(self) -> None:
-        # Gap = 77/45 - (-3/2) = 289/90 ≈ 3.211
-        assert SEN_KAUL_MAJUMDAR_COEFF_GAP == pytest.approx(289.0 / 90.0)
-
-    def test_sen_kaul_majumdar_gap_consistent(self) -> None:
-        # Computed gap matches formula
-        assert SEN_KAUL_MAJUMDAR_COEFF_GAP == pytest.approx(
-            sen_4d_log_coeff() - (-1.5)
-        )
+    def test_gap(self) -> None:
+        assert SEN_KAUL_MAJUMDAR_COEFF_GAP == pytest.approx(167.0 / 45.0)
 
 
 # ---------------------------------------------------------------------------

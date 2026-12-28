@@ -28,6 +28,102 @@ import numpy as np
 
 PARAMETER_PROVENANCE = {
 
+    'TES_MC.fwhm_measured': {
+        'value': 34.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES MC at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'TES_M.fwhm_measured': {
+        'value': 40.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES M at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'TES_S.fwhm_measured': {
+        'value': 54.0,
+        'unit': 'meV',
+        'tier': 'LITERATURE',
+        'source': 'Swordy et al., arXiv:2611.17350v1, Table I',
+        'detail': ('Measured single-photon energy resolution (FWHM) of sensor TES S at 1550 nm. '
+                   'The other parameters of the device used by D12 (Tc, n, C, alpha, beta, loop '
+                   'gain) come from the same column of the same table and are held in '
+                   'constants.py::OPTICAL_TES_DEVICES. The preprint has not been peer reviewed '
+                   'as far as was checked.'),
+        'doi': None,
+        'llm_verified_date': '2026-12-27',
+        'llm_verified_notes': 'Read from the text of the PDF, version 1.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Compared with formulas.py::calorimeter_energy_variance_floor in the D12 table energy_resolution.',
+    },
+
+    'WALTER2017_READOUT.T1': {
+        'value': 7.6e-6,
+        'unit': 's',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Relaxation time of the qubit, 7.6 microseconds.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
+    'WALTER2017_READOUT.t_integration': {
+        'value': 88e-9,
+        'unit': 's',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Integration time at which the highest fidelity is reported.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
+    'WALTER2017_READOUT.fidelity': {
+        'value': 0.992,
+        'unit': 'dimensionless',
+        'tier': 'LITERATURE',
+        'source': 'Walter et al., Phys. Rev. Applied 7, 054020 (2017)',
+        'detail': 'Reported readout fidelity 1 - P(e|g) - P(g|e) at 88 ns integration.',
+        'doi': '10.1103/PhysRevApplied.7.054020',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the text of the cached PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in the D12 paragraph on the relaxation hypothesis.',
+    },
+
     # ── Fundamental constants ──────────────────────────────────────
 
     'MATHER_1982_GRADIENT_REDUCTION': {
@@ -1257,7 +1353,7 @@ PARAMETER_PROVENANCE = {
         'source': 'Particle Data Group, Review of Particle Physics (2024)',
         'detail': 'W boson mass: m_W = 80.3692 ± 0.0133 GeV (PDG 2024 world average). '
                   'Dominant input from CDF II, ATLAS, LHCb tensions handled via PDG scale factor.',
-        'doi': '10.1093/ptep/ptae163',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PDG 2024 values. Used in EW.ew_mass_matrix_from_scalar_vev Lean '
                               'theorem (ScalarRungInterpretation.lean).',
@@ -1267,16 +1363,16 @@ PARAMETER_PROVENANCE = {
                  'a tight consistency test for the scalar-rung Anderson-Higgs prediction.',
     },
     'EW.M_Z_GEV': {
-        'value': 91.1876,
+        'value': 91.1880,
         'unit': 'GeV/c²',
         'tier': 'MEASURED',
-        'source': 'Particle Data Group, Review of Particle Physics (2024)',
-        'detail': 'Z boson mass: m_Z = 91.1876 ± 0.0021 GeV (PDG 2024, LEP/SLD combined).',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PDG 2024 values. Definitional Z-pole mass.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
+        'source': 'Particle Data Group, Review of Particle Physics (2024), Table 1.1',
+        'detail': 'Z boson mass: m_Z = 91.1880 ± 0.0020 GeV.',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in Table 1.1, Physical Constants, 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Phase 5z Wave 1 canonical value. Enters Anderson-Higgs consistency check '
                  'M_W/M_Z = cos θ_W.',
     },
@@ -1391,7 +1487,7 @@ PARAMETER_PROVENANCE = {
         'source': 'Derived from Fermi constant G_F via v = (√2·G_F)^{-1/2}',
         'detail': 'EW vacuum expectation value v = 246.21965 ± 0.00014 GeV. Computed as '
                   'v = (√2 · G_F)^{-1/2} with G_F = 1.1663787 × 10⁻⁵ GeV⁻² (muon lifetime).',
-        'doi': '10.1093/ptep/ptae163',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'Standard EW-sector derived quantity. Value consistent '
                               'with PDG 2024 Electroweak Model review.',
@@ -1401,29 +1497,28 @@ PARAMETER_PROVENANCE = {
                  'M_Z = √(g²+g\'²)·v/2.',
     },
     'EW.SIN2_THETA_W': {
-        'value': 0.23121,
+        'value': 0.23129,
         'unit': 'dimensionless',
         'tier': 'MEASURED',
-        'source': 'Particle Data Group, Review of Particle Physics (2024), on-shell scheme',
-        'detail': 'On-shell weak mixing angle sin²θ_W = 1 − M_W²/M_Z² = 0.22337 tree-level, '
-                  '0.23121 with PDG 2024 effective-scheme value at M_Z.',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PDG 2024 effective-scheme value. Two schemes exist (on-shell '
-                              'vs MS-bar); we use the effective-scheme on-shell for the '
-                              'scalar-rung matrix-element derivation.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Fixes g / g\' ratio. Enters Anderson-Higgs M_W/M_Z consistency theorem.',
+        'source': 'Particle Data Group, Review of Particle Physics (2024), Table 1.1, MS-bar scheme',
+        'detail': 'sin²θ_W(M_Z) = 0.23129 ± 0.00004 in the MS-bar scheme. The on-shell value, '
+                  '1 − M_W²/M_Z², is 0.22348 ± 0.00010, and the effective leptonic value is '
+                  '0.23161 ± 0.00004.',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in Table 1.1 and in Table 10.2 of the electroweak review, 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Fixes the ratio of g and g\', and with α(M_Z) their values.',
     },
     'EW.G_FERMI_GEV_M2': {
         'value': 1.1663787e-5,
         'unit': 'GeV⁻²',
         'tier': 'MEASURED',
         'source': 'Particle Data Group, Review of Particle Physics (2024), from muon lifetime',
-        'detail': 'Fermi constant G_F = 1.1663787(6) × 10⁻⁵ GeV⁻², from muon lifetime with '
-                  'full radiative corrections (MuLan 2011 experiment + theory).',
-        'doi': '10.1093/ptep/ptae163',
+        'detail': 'Fermi constant G_F = 1.1663787(6) × 10⁻⁵ GeV⁻², from the muon lifetime. Table 1.1 of '
+                  'the 2024 edition prints 1.1663788(6).',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PDG 2024 tabulated value, MuLan final result.',
         'human_verified_date': '2026-04-28',
@@ -1431,44 +1526,43 @@ PARAMETER_PROVENANCE = {
         'notes': 'Sets v via v = (√2 G_F)^{-1/2}. Fundamental low-energy EW parameter.',
     },
     'EW.G_SU2': {
-        'value': 0.6536,
+        'value': 0.6517,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
-        'source': 'Derived from α_EM(M_Z) and sin²θ_W via g = e/sin θ_W',
-        'detail': 'SU(2)_L gauge coupling at M_Z: g ≈ 0.6536, using α_EM(M_Z)⁻¹ = 127.934 '
-                  '(running value) and sin²θ_W = 0.23121.',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Standard PDG-derived value. Used in Anderson-Higgs M_W theorem.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Enters M_W = g v / 2 via the scalar-rung W/Z mass-matrix theorem.',
+        'source': 'Derived from α(M_Z) and sin²θ_W, both in the MS-bar scheme, via g = e/sin θ_W',
+        'detail': 'SU(2)_L gauge coupling at M_Z: g = 0.6517, from α(M_Z)⁻¹ = 127.930 ± 0.008 and '
+                  'sin²θ_W = 0.23129 (PDG 2024, Section 10.2.2 and Table 1.1).',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from the two inputs, read in the 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Tree-level M_W = g v / 2 gives 80.23 GeV, 0.2% below the measured mass.',
     },
     'EW.G_U1Y': {
-        'value': 0.3489,
+        'value': 0.3575,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
-        'source': 'Derived from α_EM(M_Z) and sin²θ_W via g\' = e/cos θ_W',
-        'detail': 'U(1)_Y hypercharge gauge coupling at M_Z: g\' ≈ 0.3489. '
-                  'Satisfies tan θ_W = g\'/g.',
-        'doi': '10.1093/ptep/ptae163',
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Standard PDG-derived value.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Enters M_Z = √(g² + g\'²) v / 2 via the Anderson-Higgs theorem.',
+        'source': 'Derived from α(M_Z) and sin²θ_W, both in the MS-bar scheme, via g\' = e/cos θ_W',
+        'detail': 'U(1)_Y hypercharge gauge coupling at M_Z: g\' = 0.3575, from the same inputs as '
+                  'EW.G_SU2.',
+        'doi': '10.1103/PhysRevD.110.030001',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from the two inputs, read in the 2024 edition.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Tree-level M_Z = √(g² + g\'²) v / 2 gives 91.51 GeV, 0.35% above the measured mass.',
     },
     'EW.LAMBDA_SM_HIGGS': {
         'value': 0.129,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
         'source': 'Derived from m_H and v via λ = m_H²/(2 v²) at tree level',
-        'detail': 'Tree-level SM Higgs quartic: λ = m_H²/(2 v²) = (125.25)²/(2·246.22²) ≈ 0.129. '
+        'detail': 'Tree-level SM Higgs quartic: λ = m_H²/(2 v²) = (125.20)²/(2·246.22²) ≈ 0.129. '
                   'Running λ(M_H) differs by a few percent from tree value.',
-        'doi': '10.1093/ptep/ptae163',
+        'doi': '10.1103/PhysRevD.110.030001',
         'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'Standard tree-level derivation. Used as comparison to '
-                              'Wetterich scalar-channel quartic in the microscopic m_H scan.',
+        'llm_verified_notes': 'Standard tree-level derivation.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
         'notes': 'Target value for the scalar-rung Mexican-hat quartic at the matching scale.',
@@ -1484,14 +1578,13 @@ PARAMETER_PROVENANCE = {
         'llm_verified_date': '2026-04-26',
         'llm_verified_notes': 'PDG 2024 single canonical value: m_t = 172.57 ± 0.29. '
                               'Added 2026-04-26 to resolve prior coexistence of 172.57 / '
-                              '172.69 / 172.76 across paper 20, EW.Y_TOP derivation, and '
-                              'fig_bhl_bilocal_correction. This value is now the project-'
+                              '172.69 / 172.76 across paper 20 and the EW.Y_TOP '
+                              'derivation. This value is now the project-'
                               'wide canonical entry.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Phase 5z Wave 1b reference value for the bilocal-correction figure '
-                  '(fig_bhl_bilocal_correction right-panel PDG marker) and Wave 1b §6 '
-                  'BHL benchmark comparison (m_t_BHL = 220 GeV vs PDG 172.57 GeV).',
+        'notes': 'Compared with the top mass of the minimal top-condensation model in '
+                 'fig_top_condensation_masses.',
     },
     'EW.Y_TOP': {
         'value': 0.9912,
@@ -1511,8 +1604,49 @@ PARAMETER_PROVENANCE = {
                               'EW.M_TOP_GEV = 172.57.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Top-Yukawa near-unity is a key input to the m_H microscopic prediction '
-                 'via the RG running of λ.',
+        'notes': 'Tree-level value from the top mass and v.',
+    },
+    'TOP_CONDENSATION.G1_SQ_MZ': {
+        'value': 0.127,
+        'unit': 'dimensionless',
+        'tier': 'EXTRACTED',
+        'source': 'Cvetic, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, text after Eq. (2.20)',
+        'detail': "Squared hypercharge coupling g'^2 at M_Z that Bardeen, Hill and Lindner used "
+                  'for the values in Table I of the review.',
+        'doi': '10.1103/RevModPhys.71.513',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached PDF: g_1^2(M_Z) = 0.127.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Input of 1990, kept to reproduce the published table.',
+    },
+    'TOP_CONDENSATION.G2_SQ_MZ': {
+        'value': 0.446,
+        'unit': 'dimensionless',
+        'tier': 'EXTRACTED',
+        'source': 'Cvetic, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, text after Eq. (2.20)',
+        'detail': 'Squared SU(2) coupling g_2^2 at M_Z that Bardeen, Hill and Lindner used for '
+                  'the values in Table I of the review.',
+        'doi': '10.1103/RevModPhys.71.513',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached PDF: g_2^2(M_Z) = 0.446.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Input of 1990, kept to reproduce the published table.',
+    },
+    'TOP_CONDENSATION.G3_SQ_MZ': {
+        'value': 1.44,
+        'unit': 'dimensionless',
+        'tier': 'EXTRACTED',
+        'source': 'Cvetic, Rev. Mod. Phys. 71, 513 (1999), hep-ph/9702381, text after Eq. (2.20)',
+        'detail': 'Squared strong coupling g_3^2 at M_Z that Bardeen, Hill and Lindner used for '
+                  'the values in Table I of the review.',
+        'doi': '10.1103/RevModPhys.71.513',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in the cached PDF: g_3^2(M_Z) = 1.44.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Input of 1990, kept to reproduce the published table.',
     },
     'EW.LAMBDA_UV_FIDUCIAL_GEV': {
         'value': 1.0e16,
@@ -1522,17 +1656,15 @@ PARAMETER_PROVENANCE = {
         'detail': 'Fiducial UV cutoff Λ_UV for the ADW / Wetterich 4-fermion substrate. '
                   'Chosen at the GUT scale (10^16 GeV) as the natural anchor for a condensate-'
                   'based EWSB in which the scalar-rung VEV v ≈ 246 GeV is ~14 orders of '
-                  'magnitude below the substrate scale. Phase 5z Wave 1 m_H scan sweeps '
-                  'over (10^10 — 10^19) GeV.',
+                  'magnitude below the substrate scale. The Higgs-mass scan does not read this value.',
         'doi': None,
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PROJECTED — no primary source pins this to a unique value. '
                               'Choice is motivated by GUT-adjacent substrate + Planck '
-                              'hierarchy. Full scan in src/scalar_rung/higgs_prediction.py.',
+                              'hierarchy.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Parameter sweep variable; fiducial value only for point predictions. '
-                 'All paper 20 claims derive from the full scan, not this one value.',
+        'notes': 'Reference scale. GRAV.LAMBDA_UV_GUT_GEV refers to it.',
     },
     'EW.N_F_FIDUCIAL': {
         'value': 15,
@@ -1540,8 +1672,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'SM Weyl fermion content per generation (García-Etxebarria & Montero)',
         'detail': 'Without ν_R: 15 Weyl components per generation (6+3+3+2+1). '
-                  'SMFermionData.lean encodes this. Used as default N_f for the m_H scan '
-                  'absent Embedding I resolution of O.3.',
+                  'SMFermionData.lean encodes this.',
         'doi': '10.1007/JHEP08(2019)003',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'Matches SM_FERMION_DATA in constants.py and the 15 ≡ -1 mod 16 '
@@ -1557,8 +1688,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'THEORETICAL',
         'source': 'ℤ₁₆-anomaly-preferred extension (García-Etxebarria & Montero)',
         'detail': 'With right-handed neutrino ν_R: 16 Weyl components per generation. '
-                  'Matches the ℤ₁₆ period exactly — 16 ≡ 0 mod 16, anomaly-free per generation. '
-                  'Alternative N_f value for the m_H scan under seesaw Embedding I (O.3).',
+                  'Matches the ℤ₁₆ period exactly — 16 ≡ 0 mod 16, anomaly-free per generation. ',
         'doi': '10.1007/JHEP08(2019)003',
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'Consistent with one_gen_anomaly_with_nuR and ℤ₁₆-period '
@@ -1568,50 +1698,14 @@ PARAMETER_PROVENANCE = {
         'notes': 'Theoretical extension; ν_R itself is not observed. Used only under '
                  'Embedding I in Phase 5z Wave 2 follow-up.',
     },
-    'EW.G_C_FIDUCIAL': {
-        'value': 1.0,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'ADW / NJL tetrad gap-equation critical-coupling nominal unit',
-        'detail': 'Fiducial dimensionless 4-fermion coupling G_c for the scalar channel. '
-                  'Phase 5z Wave 1 m_H scan sweeps G_c over (0.1 — 10) at fixed Λ_UV; '
-                  'G_c = 1.0 is the order-unity anchor point. Maps to physical g_EH via '
-                  'the NJL-ADW correspondence (WetterichNJL.lean: g_EH = 16 g_njl).',
-        'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PROJECTED; no primary source. Order-unity choice motivated by '
-                              'ADW critical-coupling calculations and TetradGapEquation bifurcation point.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Parameter sweep variable. Correctness-push conclusions depend on range, '
-                 'not this single value.',
-    },
-    'EW.LAMBDA_4_FIDUCIAL': {
-        'value': 0.13,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Tuned to tree-level SM quartic λ_SM_HIGGS for baseline m_H scan',
-        'detail': 'Fiducial scalar-channel quartic λ_4 matched to λ_SM_HIGGS = 0.129 at the '
-                  'matching scale, giving the "expected" microscopic value under the '
-                  'scalar-rung identification. Phase 5z Wave 1 scan sweeps 0.01 — 1.0.',
-        'doi': None,
-        'llm_verified_date': '2026-04-24',
-        'llm_verified_notes': 'PROJECTED; baseline value only. Full scan in '
-                              'src/scalar_rung/higgs_prediction.py.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Deliberately chosen near SM value to highlight deviations from the '
-                 'substrate-driven microscopic prediction.',
-    },
     'EW.M_H_MATCH_TOLERANCE': {
         'value': 0.5,
         'unit': 'dimensionless (fractional)',
         'tier': 'PROJECTED',
         'source': 'Phase 5z Wave 1 correctness-push operational threshold',
         'detail': 'Order-of-magnitude match tolerance for the Higgs microscopic prediction. '
-                  'If |m_H_predicted − 125.25 GeV| / 125.25 < 0.5 over a natural parameter range, '
-                  'the scalar-rung framing is "quantitatively compatible" with 125 GeV. '
-                  'Otherwise the framing is structural-only. Defines Gate Z.1 activation.',
+                  'A mean-field m_H within this fraction of EW.M_H_GEV counts as a match in '
+                  'quantitative_match_grid and sets the band of fig_higgs_mass_parameter_scan.',
         'doi': None,
         'llm_verified_date': '2026-04-24',
         'llm_verified_notes': 'PROJECTED — operational choice for the falsifiability anchor. '
@@ -1624,290 +1718,281 @@ PARAMETER_PROVENANCE = {
     },
 
     # ════════════════════════════════════════════════════════════════
-    # Phase 5z Wave 2: Majorana Rung — Sterile-Neutrino + PMNS
+    # Neutrino masses and mixing
     # ════════════════════════════════════════════════════════════════
-    # Embedding III per Lit-Search/Phase-5z/Phase 5z, Wave 2 — Sterile-
-    # Neutrino Embedding for the Majorana Rung.md (verdict 2026-04-25).
-    # Oscillation values from NuFit-6.0 global fit (Esteban et al. JHEP
-    # 12 (2024) 216, arXiv:2410.05380). 0νββ bounds: KamLAND-Zen 800
-    # (arXiv:2406.11438) and LEGEND-1000 PCDR (arXiv:2107.11462).
-    # Citations verified 2026-04-25 in CITATION_REGISTRY (NuFit60 +
-    # KamLANDZen800 + LEGEND1000 all doi_verified=True after CrossRef +
-    # arXiv WebFetch round).
+    # Oscillation values: NuFit-6.0 (arXiv:2410.05380), Table 1, the variant
+    # with the IceCube and Super-Kamiokande atmospheric data. 0νββ: KamLAND-Zen
+    # (arXiv:2406.11438) and the LEGEND-1000 design report (arXiv:2107.11462).
+    # In m_ν = y² v²/M_R, v = V_EW/√2 = 174.1 GeV.
     # ════════════════════════════════════════════════════════════════
 
     'MAJORANA.M_R_FIDUCIAL_GEV': {
         'value': 1.0e14,
         'unit': 'GeV',
         'tier': 'PROJECTED',
-        'source': 'Type-I seesaw central scale (Mohapatra & Smirnov, Annu. Rev. Nucl. Part. Sci. 56, 569 (2006), hep-ph/0603118)',
-        'detail': 'Fiducial heavy-Majorana mass M_R for Type-I seesaw with O(1) Yukawa: '
-                  'm_ν ~ y² v² / M_R ⇒ M_R ~ y² · 246² / 0.05e-9 ≈ 1.2e15 GeV at y=1; '
-                  'M_R ≈ 1e14 GeV is the central fiducial taken across canonical reviews. '
-                  'In Embedding III, M_R is the Z₁₆-invariant ADW condensate scale Λ_ADW; '
-                  'the derivation Λ_ADW → M_R is OPEN in primary literature (WAVE2-OPEN-1).',
+        'source': 'Reference value (a choice). Mohapatra and Smirnov, Annu. Rev. Nucl. Part. Sci. 56, 569 (2006), hep-ph/0603118, estimate about 5 × 10¹⁴ GeV in Eq. (76)',
+        'detail': 'Reference value of the heavy Majorana mass. With m_ν = y² v²/M_R and v = 174.1 '
+                  'GeV, y = 1 and m_ν = 0.050 eV give M_R = 6.1 × 10¹⁴ GeV, and y = 1 with M_R = 10¹⁴'
+                  ' GeV gives m_ν = 0.30 eV.',
         'doi': '10.1146/annurev.nucl.56.080805.140534',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — fiducial Type-I seesaw scale. Used as anchor for '
-                              'the Wave 2 m_ν prediction scan in src/majorana_rung/. Per '
-                              'feedback_citation_verification_required, primary-source '
-                              'WebFetch verification of the Mohapatra-Smirnov review is '
-                              'deferred to Stage 10 paper-21 citation round.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, not a measured value.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'WAVE2-OPEN-1: M_R = Λ_ADW is a tracked-hypothesis, not a derived theorem. '
-                 'Substrate parameters (Λ_UV, N_f, G_c) leave M_R as a fit parameter in all '
-                 'current ADW / Wetterich / Volovik sources. See deep research Block §2.',
+        'notes': 'M_R is an input. No derivation from the substrate parameters is known to us '
+                 '(hypothesis H_MR_FromPairingGap).',
     },
     'MAJORANA.M_R_LOWER_BOUND_GEV': {
         'value': 1.0e9,
         'unit': 'GeV',
-        'tier': 'DERIVED',
-        'source': 'Type-I seesaw with electron-Yukawa-like ν Yukawa (deep research Block 2.2)',
-        'detail': 'Lower edge of the seesaw band: with y ≈ y_e ≈ 3e-6 (electron-Yukawa-like) '
-                  'and m_ν ≈ 0.05 eV, the seesaw relation m_ν = y² v² / M_R gives '
-                  'M_R ≈ 9e-12 · 246² / 0.05e-9 GeV ≈ 1e9 GeV. Sets the lower envelope of '
-                  'M_R in the (y, M_R) plane consistent with NuFit-6.0 mass splittings.',
-        'doi': '10.1007/JHEP08(2024)217',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'DERIVED — algebraic from y_lower + m_ν_heaviest. Cross-check '
-                              'against Fang et al. JHEP 08 (2024) 217 confirms 10⁹ GeV is '
-                              'standard low-y endpoint. WebFetch deferred per Stage 10.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Used in Wave 2 phenomenological scan as the lower band of the (y, M_R) '
-                 'plane that reproduces observed Δm²_atm.',
+        'tier': 'PROJECTED',
+        'source': 'Lower end of the scan in M_R',
+        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this mass needs y = 1.3 × 10⁻³. It is not a '
+                  'physical lower bound: a smaller Yukawa coupling allows a smaller M_R.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, recomputed with formulas.seesaw_m_r_from_observed.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Lower end of the scan.',
     },
     'MAJORANA.M_R_UPPER_BOUND_GEV': {
         'value': 1.0e15,
         'unit': 'GeV',
-        'tier': 'DERIVED',
-        'source': 'Type-I seesaw with O(1) Yukawa (deep research Block 2.2)',
-        'detail': 'Upper edge of the seesaw band: with y ≈ 1 (top-Yukawa-like) and '
-                  'm_ν ≈ 0.05 eV, M_R ≈ 1.2e15 GeV. Sets the upper envelope; consistent '
-                  'with cosmological-inflation/leptogenesis fits (Kawasaki & Yanagida, '
-                  'JHEP 11 (2023) 106, arXiv:2304.10100, reheating ~ 10⁸–10¹⁰ GeV with '
-                  'right-handed leptons living at higher M_R).',
-        'doi': '10.1007/JHEP08(2024)217',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'DERIVED — algebraic from y_upper + m_ν_heaviest.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Upper band of the Wave 2 (y, M_R) phenomenological plane.',
+        'tier': 'PROJECTED',
+        'source': 'Upper end of the scan in M_R',
+        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this mass needs y = 1.3. For y = 1 the mass is'
+                  ' 6.1 × 10¹⁴ GeV.',
+        'doi': None,
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, recomputed with formulas.seesaw_m_r_from_observed.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Upper end of the scan.',
     },
     'MAJORANA.DELTA_M_SQ_21_EV2': {
-        'value': 7.42e-5,
+        'value': 7.49e-05,
         'unit': 'eV²',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Solar mass-squared splitting Δm²_21 = (7.42 ± 0.21) × 10⁻⁵ eV² from the '
-                  'NuFit-6.0 global three-flavor oscillation fit (KamLAND reactor + solar '
-                  'experiments dominant). Normal ordering best fit.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'Δm²₂₁ = (7.49 ± 0.19) × 10⁻⁵ eV², the same for both mass orderings.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit value, reported in deep research Block 2.3 '
-                              'and Wikipedia PMNS summary. Primary-source WebFetch deferred '
-                              'to Stage 10 paper-21 citation round.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 2 oscillation anchor. Enters m_ν_next via √Δm²_21 ≈ 8.6 meV.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': '√Δm²₂₁ = 8.65 meV is the mass m₂ for normal ordering with a massless lightest '
+                 'neutrino.',
     },
     'MAJORANA.DELTA_M_SQ_31_EV2': {
-        'value': 2.515e-3,
+        'value': 0.002513,
         'unit': 'eV²',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Atmospheric mass-squared splitting |Δm²_31| = (2.515 ± 0.028) × 10⁻³ eV² '
-                  '(NO best fit). T2K + NOvA + IceCube DeepCore + reactor dominant.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'Δm²₃₁ = (2.513 +0.021 −0.019) × 10⁻³ eV², normal ordering.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit value, normal ordering.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 2 oscillation anchor. Enters m_ν_heaviest via √|Δm²_31| ≈ 50 meV (NO).',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': '√Δm²₃₁ = 50.1 meV is the mass m₃ for normal ordering with a massless lightest '
+                 'neutrino.',
     },
     'MAJORANA.THETA_12_DEG': {
-        'value': 33.41,
+        'value': 33.68,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Solar mixing angle θ₁₂ = 33.41° (NO best fit; sin²θ₁₂ = 0.303 ± 0.012). '
-                  'Reactor + solar.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₁₂ = 33.68° (+0.73 −0.70), sin²θ₁₂ = 0.308, the same for both orderings.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit angle.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'PMNS standard-parameterization angle. Wave 2 NeutrinoMixing.lean records.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Solar mixing angle.',
     },
     'MAJORANA.THETA_13_DEG': {
-        'value': 8.54,
+        'value': 8.56,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Reactor mixing angle θ₁₃ = 8.54° (NO; sin²θ₁₃ = 0.02203 ± 0.00056). '
-                  'Daya Bay, RENO, Double Chooz dominant.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₁₃ = 8.56° ± 0.11°, sin²θ₁₃ = 0.02215, normal ordering.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit angle.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Smallness of θ₁₃ unexplained in either Wave 2 embedding (deep research §3.1).',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Reactor mixing angle.',
     },
     'MAJORANA.THETA_23_DEG': {
-        'value': 49.1,
+        'value': 43.3,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Atmospheric mixing angle θ₂₃ = 49.1° (NO; sin²θ₂₃ = 0.572). T2K + NOvA. '
-                  'Near-maximal; whether truly maximal vs slightly off is the leading '
-                  'open phenomenological question for the next-generation T2HK / DUNE.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₂₃ = 43.3° (+1.0 −0.8), sin²θ₂₃ = 0.470, normal ordering. The 3σ range is 41.3° '
+                  'to 49.9°. The variant without the Super-Kamiokande atmospheric data gives 48.5°, '
+                  'so the octant is not settled.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit angle (NO; IO has slightly different '
-                              'central value but inside 1σ).',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Near-maximal θ₂₃ unexplained in Embedding I/III; "predicted ≈ π/4 from '
-                 'composite μ-τ symmetry" claim under Embedding II is unrealized in any '
-                 'primary source (deep research §3.2). Wave 2 marks as fit, not derived.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Atmospheric mixing angle. An input, not derived.',
     },
     'MAJORANA.DELTA_CP_DEG': {
-        'value': 197.0,
+        'value': 212.0,
         'unit': 'deg',
         'tier': 'MEASURED',
-        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380)',
-        'detail': 'Dirac CP-violating phase δ_CP = 197° (NO best fit, ~1σ around 195–230°). '
-                  'CP-conservation (δ_CP = 0 or π) disfavored at ~2.4σ in NO.',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'δ_CP = 212° (+26 −41), normal ordering. The 3σ range is 124° to 364°.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NuFit-6.0 best-fit phase. Substantial uncertainty remains; '
-                              'Wave 2 NeutrinoMixing.lean records the value as a free parameter.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Free parameter in Embedding I/III; predicted near ±π/2 only under full '
-                 'μ-τ reflection symmetry (not realized in any primary source).',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Dirac CP phase. An input, not derived.',
+    },
+    'MAJORANA.DELTA_M_SQ_32_IO_EV2': {
+        'value': 0.002484,
+        'unit': 'eV²',
+        'tier': 'MEASURED',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': '|Δm²₃₂| = (2.484 ± 0.020) × 10⁻³ eV², inverted ordering. The table lists Δm²₃₂ = '
+                  '−2.484 × 10⁻³ eV².',
+        'doi': '10.1007/JHEP12(2024)216',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used for the inverted-ordering region of the m_ββ figure.',
+    },
+    'MAJORANA.THETA_13_IO_DEG': {
+        'value': 8.59,
+        'unit': 'deg',
+        'tier': 'MEASURED',
+        'source': 'NuFit-6.0 (Esteban et al., JHEP 12 (2024) 216, arXiv:2410.05380), Table 1',
+        'detail': 'θ₁₃ = 8.59° ± 0.11°, sin²θ₁₃ = 0.02231, inverted ordering.',
+        'doi': '10.1007/JHEP12(2024)216',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Table 1 of the PDF, variant "IC24 with SK atmospheric data".',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used for the inverted-ordering region of the m_ββ figure.',
     },
     'MAJORANA.M_BB_KAMLAND_ZEN_MEV_LOWER': {
         'value': 28.0,
         'unit': 'meV',
         'tier': 'MEASURED',
-        'source': 'KamLAND-Zen Collaboration, arXiv:2406.11438 (v2 March 2026)',
-        'detail': 'Most-stringent NME bound on m_ββ (effective Majorana mass) from the full '
-                  'KamLAND-Zen 800 dataset: m_ββ < 28 meV (90% CL) using the most-favored '
-                  'NME calculation. Half-life T_{1/2} > 3.8 × 10²⁶ yr.',
-        'doi': '10.48550/arXiv.2406.11438',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'Deep research Block 4.1: bounds 28-122 meV; lower edge '
-                              'corresponds to the most-favorable NME (shell-model). '
-                              'Primary-source WebFetch deferred to Stage 10 paper-21 round.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Excludes the quasi-degenerate (QD) mass-hierarchy region for any embedding '
-                 '— embedding-agnostic bound.',
+        'source': 'KamLAND-Zen Collaboration, Phys. Rev. Lett. 135, 262501 (2025), arXiv:2406.11438',
+        'detail': '90% CL upper limit on m_ββ with the largest of the phenomenological nuclear matrix'
+                  ' elements in Table II (4.77, energy-density functional). Eq. (2): m_ββ < 28 to 122'
+                  ' meV, from T₁/₂ > 3.8 × 10²⁶ yr.',
+        'doi': '10.1103/jkf6-48j8',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Eq. (2) and Table II of the PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'With this matrix element the limit reaches the inverted-ordering region. It does '
+                 'not exclude nearly equal masses for every matrix element: the paper gives '
+                 'm_lightest < 84 to 353 meV.',
     },
     'MAJORANA.M_BB_KAMLAND_ZEN_MEV_UPPER': {
         'value': 122.0,
         'unit': 'meV',
         'tier': 'MEASURED',
-        'source': 'KamLAND-Zen Collaboration, arXiv:2406.11438 (v2 March 2026)',
-        'detail': 'Conservative-NME bound on m_ββ from KamLAND-Zen 800: m_ββ < 122 meV '
-                  '(90% CL) using the least-favorable NME calculation. Half-life same as '
-                  'above (T_{1/2} > 3.8 × 10²⁶ yr); the spread is purely NME-theoretic.',
-        'doi': '10.48550/arXiv.2406.11438',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'NME spread covers full QRPA / IBM-2 / shell-model band.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
-        'notes': 'Conservative complement to the 28 meV bound; reports the full NME envelope.',
+        'source': 'KamLAND-Zen Collaboration, Phys. Rev. Lett. 135, 262501 (2025), arXiv:2406.11438',
+        'detail': 'The same limit with the smallest matrix element in Table II (1.11, quasiparticle '
+                  'random-phase approximation).',
+        'doi': '10.1103/jkf6-48j8',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from Eq. (2) and Table II of the PDF.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'The spread from 28 to 122 meV is that of the matrix elements.',
     },
     'MAJORANA.M_BB_LEGEND_MEV_LOWER': {
         'value': 9.0,
         'unit': 'meV',
         'tier': 'PROJECTED',
         'source': 'LEGEND-1000 PCDR, arXiv:2107.11462',
-        'detail': 'LEGEND-1000 99.7% CL discovery sensitivity at most-favored NME: '
-                  'm_ββ ≈ 9 meV after 10 years live time. Covers the entire inverted-ordering '
-                  '(IO) parameter space.',
+        'detail': 'm_ββ that corresponds to the 99.7% CL discovery sensitivity T₁/₂ = 1.3 × 10²⁸ yr '
+                  'after 10 years, with the largest nuclear matrix element.',
         'doi': '10.48550/arXiv.2107.11462',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — experiment under construction; design report '
-                              'specifies sensitivity range 9–21 meV.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the PDF: "9 − 21 meV in 10 yr of live time".',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Reach: discovers IO if real. Embedding-agnostic experimental target.',
+        'notes': 'The smallest m_ββ for inverted ordering is 18.4 ± 1.3 meV in the same report.',
     },
     'MAJORANA.M_BB_LEGEND_MEV_UPPER': {
         'value': 21.0,
         'unit': 'meV',
         'tier': 'PROJECTED',
         'source': 'LEGEND-1000 PCDR, arXiv:2107.11462',
-        'detail': 'LEGEND-1000 99.7% CL discovery sensitivity at conservative NME: '
-                  'm_ββ ≈ 21 meV. Conservative complement to the 9 meV reach.',
+        'detail': 'The same sensitivity with the smallest nuclear matrix element. It is above the '
+                  'smallest m_ββ for inverted ordering, 18.4 ± 1.3 meV, so the inverted ordering is '
+                  'covered for most matrix elements but not for all.',
         'doi': '10.48550/arXiv.2107.11462',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — design report range upper end.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read from the PDF. The report says that the sensitivity "comes within a few '
+                              'standard deviations of covering the inverted ordering parameter space for all four'
+                              ' of the primary many-body methods".',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Conservative-NME LEGEND-1000 reach.',
+        'notes': 'Compare the limits in M_BB_KAMLAND_ZEN_MEV_*, which have the same kind of spread.',
     },
     'MAJORANA.Y_NU_LOWER': {
         'value': 1.0e-3,
         'unit': 'dimensionless',
         'tier': 'PROJECTED',
-        'source': 'Type-I seesaw natural-Yukawa range (deep research Block 2.2)',
-        'detail': 'Lower edge of the Wave 2 neutrino-Yukawa scan: y ≈ 10⁻³ (much smaller '
-                  'than electron Yukawa y_e ≈ 3e-6 but still in the "natural" envelope '
-                  'used as the lower fiducial in canonical seesaw reviews). Pairs with '
-                  'M_R_LOWER_BOUND_GEV to reproduce m_ν_heaviest.',
+        'source': 'Lower end of the scan in the Yukawa coupling',
+        'detail': 'At m_ν = 0.050 eV and v = 174.1 GeV this coupling needs M_R = 6.1 × 10⁸ GeV. The '
+                  'electron Yukawa coupling is about 3 × 10⁻⁶.',
         'doi': None,
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — operational scan choice. Not a measured value.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, not a measured value.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Wave 2 Yukawa-overlap scan lower bound.',
+        'notes': 'Lower end of the scan.',
     },
     'MAJORANA.Y_NU_UPPER': {
         'value': 1.0,
         'unit': 'dimensionless',
         'tier': 'PROJECTED',
-        'source': 'Type-I seesaw O(1) upper anchor (deep research Block 2.2)',
-        'detail': 'Upper edge of the Wave 2 neutrino-Yukawa scan: y ~ 1 (top-Yukawa-like). '
-                  'Pairs with M_R_UPPER_BOUND_GEV.',
+        'source': 'Upper end of the scan in the Yukawa coupling',
+        'detail': 'Close to the top-quark Yukawa coupling. At m_ν = 0.050 eV it needs M_R = 6.1 × '
+                  '10¹⁴ GeV.',
         'doi': None,
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'PROJECTED — O(1) upper anchor.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'A choice, not a measured value.',
         'human_verified_date': None,
         'human_verified_notes': None,
-        'notes': 'Wave 2 Yukawa-overlap scan upper bound.',
+        'notes': 'Upper end of the scan.',
     },
     'MAJORANA.M_NU_HEAVIEST_EV': {
         'value': 0.0501,
         'unit': 'eV',
         'tier': 'DERIVED',
-        'source': 'Derived from |Δm²_31| (NuFit-6.0) at m_lightest → 0',
-        'detail': 'Heaviest light-neutrino mass m₃ ≈ √|Δm²_31| ≈ 0.0501 eV in the normal-'
-                  'ordering massless-lightest limit. Used as the seesaw target m_ν.',
+        'source': '√Δm²₃₁ from NuFit-6.0 with a massless lightest neutrino',
+        'detail': 'm₃ = √(Δm²₃₁ + m_lightest²) = 0.0501 eV for normal ordering and m_lightest = 0.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'Standard derivation: m₃ = √(Δm²_31 + m_lightest²) ≈ √Δm²_31 '
-                              'at m_lightest = 0.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 2 seesaw target. m_ν = y² v² / M_R must reproduce this value.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from DELTA_M_SQ_31_EV2.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'A lower bound on the heaviest mass for normal ordering.',
     },
     'MAJORANA.M_NU_NEXT_EV': {
-        'value': 0.00861,
+        'value': 0.00865,
         'unit': 'eV',
         'tier': 'DERIVED',
-        'source': 'Derived from Δm²_21 (NuFit-6.0) at m_lightest → 0',
-        'detail': 'Next-heaviest light-neutrino mass m₂ ≈ √Δm²_21 ≈ 8.61 meV in the NO '
-                  'massless-lightest limit.',
+        'source': '√Δm²₂₁ from NuFit-6.0 with a massless lightest neutrino',
+        'detail': 'm₂ = √(Δm²₂₁ + m_lightest²) = 8.65 meV for normal ordering and m_lightest = 0.',
         'doi': '10.1007/JHEP12(2024)216',
-        'llm_verified_date': '2026-04-26',
-        'llm_verified_notes': 'Standard derivation: m₂ = √(Δm²_21 + m_lightest²) ≈ √Δm²_21.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Recomputed from DELTA_M_SQ_21_EV2.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used as the next mass anchor for the seesaw scan; less constraining than m₃.',
     },
 
@@ -2124,7 +2209,7 @@ PARAMETER_PROVENANCE = {
         'source': 'GUT-adjacent canonical anchor for ADW substrate scale',
         'detail': 'Canonical anchor at 10¹⁶ GeV (gauge-coupling unification scale in SM + '
                   'minimal SUSY-extension fits). Mirrors EW.LAMBDA_UV_FIDUCIAL_GEV = 1e16 GeV '
-                  'used in Phase 5z Wave 1 m_H scan; same physical anchor.',
+                  'in the electroweak parameters; same physical anchor.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'PROJECTED — same anchor as EW.LAMBDA_UV_FIDUCIAL_GEV. Order-unity '
@@ -2433,7 +2518,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
         'detail': 'Row BGS: effective redshift, D_V/r_d and its error.',
-        'doi': '10.48550/arXiv.2503.14738',
+        'doi': '10.1103/tr6y-kpc6',
         'llm_verified_date': '2026-12-27',
         'llm_verified_notes': 'Read in the cached DESI DR2 PDF.',
         'human_verified_date': None,
@@ -2453,7 +2538,7 @@ PARAMETER_PROVENANCE = {
         'tier': 'MEASURED',
         'source': 'DESI Collaboration, DR2 results II, arXiv:2503.14738, Table IV',
         'detail': 'Rows LRG1, LRG2, LRG3+ELG1, ELG2, QSO and Lya: effective redshift, D_M/r_d, error, D_H/r_d, error, correlation.',
-        'doi': '10.48550/arXiv.2503.14738',
+        'doi': '10.1103/tr6y-kpc6',
         'llm_verified_date': '2026-12-27',
         'llm_verified_notes': 'Read in the cached DESI DR2 PDF. The D_M/D_H column is reproduced from these values in tests/test_bao_consistency.py.',
         'human_verified_date': None,
@@ -3074,47 +3159,39 @@ PARAMETER_PROVENANCE = {
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
         'notes': 'Encoded in Lean as `BHEntropyMicroscopic.HorizonMTCBC.γ_immirzi`.',
     },
-    'BH.IMMIRZI_GAMMA_DOMAGALA_LEWANDOWSKI': {
+    'BH.IMMIRZI_GAMMA_TWO_STATES': {
         'value': 0.23753295796592,
         'unit': 'dimensionless',
         'tier': 'EXTRACTED',
-        'source': 'Domagala-Lewandowski, CQG 21, 5233 (2004), arXiv:gr-qc/0407051',
-        'detail': 'Immirzi parameter chosen so the Verlinde-counted leading coefficient '
-                  'equals 1/4. Distinct counting prescription from Meissner; same −3/2 '
-                  'log coefficient.',
-        'doi': '10.1088/0264-9381/21/22/014',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Standard LQG literature value; arXiv:1201.6102 Table 2.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Wave 3 ships both DL and Meissner γ; chooses Meissner as default.',
-    },
-    'BH.IMMIRZI_GAMMA_MEISSNER': {
-        'value': 0.27392803876474,
-        'unit': 'dimensionless',
-        'tier': 'EXTRACTED',
-        'source': 'Meissner, CQG 21, 5245 (2004), arXiv:gr-qc/0407052',
-        'detail': 'Immirzi parameter from Meissner counting prescription. Recent LQG '
-                  'literature default. Same −3/2 log coefficient as Domagala-Lewandowski.',
+        'source': 'Meissner, CQG 21, 5245 (2004), arXiv:gr-qc/0407052, Eqs. (7)-(11)',
+        'detail': 'Immirzi parameter at which the count of Domagala and Lewandowski, with two '
+                  'states per puncture, gives 1/4. They state the bounds ln 2/π and ln 3/π and '
+                  'refer to Meissner for the value. The logarithm of this count is −1/2 ln A '
+                  '(their Eq. (5)).',
         'doi': '10.1088/0264-9381/21/22/015',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Verified via arXiv:1201.6102 Table 2.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Default Wave 3 value.',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in both papers and recomputed with '
+                              'formulas.immirzi_from_counting.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in fig_entropy_coefficient_vs_spectrum.',
     },
-    'BH.IMMIRZI_GAMMA_DEFAULT': {
-        'value': 0.27392803876474,
+    'BH.IMMIRZI_GAMMA_ALL_STATES': {
+        'value': 0.27406685823283,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
-        'source': 'Alias for BH.IMMIRZI_GAMMA_MEISSNER',
-        'detail': 'Default Immirzi γ used by Wave 3 numerics.',
-        'doi': '10.1088/0264-9381/21/22/015',
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Convention alias.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Convention alias.',
+        'source': 'Mitra, Nucl. Phys. B Proc. Suppl. 251-252, 87 (2014), arXiv:1406.5524, '
+                  'Eqs. (21)-(23)',
+        'detail': 'Immirzi parameter at which a count of all 2j+1 states of a puncture of spin j '
+                  'gives 1/4. The paper prints 0.274. The digits are from '
+                  'formulas.immirzi_from_counting. Meissner remarks on the same count and '
+                  'prints 0.273985635, which does not solve the equation (residual 7e-4).',
+        'doi': '10.1016/j.nuclphysbps.2014.04.016',
+        'llm_verified_date': '2026-12-28',
+        'llm_verified_notes': 'Read in both papers and recomputed.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
+        'notes': 'Used in fig_entropy_coefficient_vs_spectrum.',
     },
     'BH.LOG_CORRECTION_KAUL_MAJUMDAR_SU2K': {
         'value': -1.5,
@@ -3124,8 +3201,9 @@ PARAMETER_PROVENANCE = {
         'detail': 'c_log = −1/2 (Gaussian saddle) + (−1) (SU(2)-singlet projection from '
                   'the I₀ − I₁ cancellation that removes the constant-Fourier-mode) = −3/2. '
                   'Universal within the Cardy-saddle / single-CFT / microcanonical / '
-                  'A-independent-c family. Sen 2013 (arXiv:1205.0971) heat-kernel result '
-                  'for 4D Schwarzschild pure gravity DISAGREES (gives +(212/45 − 3) ln a).',
+                  'A-independent-c family. Coefficient of ln(A) per unit of area. In Sen\'s '
+                  'variable and ensemble (arXiv:1205.0971, Eq. (4.3)) it is −2 ln(a), against '
+                  'his +(212/45 − 3) ln(a) for 4D Schwarzschild.',
         'doi': '10.1103/PhysRevLett.84.5255',
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Reproduced in arXiv:1201.6102, Engle-Noui-Perez '
@@ -3133,7 +3211,7 @@ PARAMETER_PROVENANCE = {
                               'gives same coefficient via independent Cardy-CFT route.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'Encoded in Lean as `BHEntropyMicroscopic.kaulMajumdarLogCoefficient`.',
+        'notes': 'Lean: BHEntropyMicroscopic.kaul_majumdar_log_coefficient.',
     },
     'BH.LOG_CORRECTION_GAUSSIAN_SADDLE': {
         'value': -0.5,
@@ -3173,16 +3251,16 @@ PARAMETER_PROVENANCE = {
         'unit': 'dimensionless',
         'tier': 'EXTRACTED',
         'source': 'Sen, JHEP 04, 156 (2013), arXiv:1205.0971',
-        'detail': '212/45 − 3 ≈ +1.711 from heat-kernel computation for 4D Schwarzschild '
-                  'pure gravity. Explicitly disagrees with the Cardy-saddle / Kaul-Majumdar '
-                  '−3/2. Sen flags the LQG disagreement in §1 of the cited paper. '
-                  'Wave 3 documents this as a non-universality witness in the paper.',
+        'detail': '212/45 − 3 ≈ +1.711 for 4D Schwarzschild in pure gravity, Eq. (1.5). It '
+                  'multiplies ln(a), where the horizon area is proportional to a², and counts '
+                  'singlet states per unit of mass. The loop-gravity count gives −2 in the same '
+                  'variable and ensemble, Eq. (4.3), so the difference is 167/45.',
         'doi': '10.1007/JHEP04(2013)156',
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Verified via deep-research return §4 Table.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI cross-references a CITATION_REGISTRY bibkey with verified metadata and (per Phase 6i Wave 1) a primary-source cache file under Lit-Search/Phase-*/primary-sources/.',
-        'notes': 'NOT used in core Wave 3 derivation; used as a falsifiability anchor.',
+        'notes': 'Compared with the loop-gravity count in bh_entropy.sen_disagreement_witness.',
     },
     'BH.FIBONACCI_PHI': {
         'value': 1.6180339887498948,
@@ -3196,7 +3274,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Fibonacci falsifier-instance check.',
+        'notes': 'Fibonacci category data.',
     },
     'BH.FIBONACCI_GLOBAL_DIM_SQ': {
         'value': 3.6180339887498949,
@@ -3210,7 +3288,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Fibonacci falsifier-instance check.',
+        'notes': 'Fibonacci category data.',
     },
     'BH.FIBONACCI_LOG_D_MAX': {
         'value': 0.4812118250596034,
@@ -3224,7 +3302,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Fibonacci falsifier-instance F2 check.',
+        'notes': 'Fibonacci category data.',
     },
     'BH.ISING_GLOBAL_DIM_SQ': {
         'value': 4.0,
@@ -3237,7 +3315,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Ising falsifier-instance check.',
+        'notes': 'Ising category data.',
     },
     'BH.ISING_D_SIGMA': {
         'value': 1.4142135623730951,
@@ -3250,7 +3328,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Ising falsifier-instance check.',
+        'notes': 'Ising category data.',
     },
     'BH.ISING_LOG_D_MAX': {
         'value': 0.34657359027997264,
@@ -3263,48 +3341,48 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Pure algebra.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in Ising F2 check.',
+        'notes': 'Ising category data.',
     },
     'BH.ISING_EDGE_C_MOD8': {
         'value': 0.5,
         'unit': 'dimensionless (mod 8)',
         'tier': 'EXTRACTED',
         'source': 'Standard Ising MTC chiral central charge c_- = 1/2',
-        'detail': 'Boundary chiral central charge for the Ising MTC. Used in F5 '
-                  'anomaly-match falsifier.',
+        'detail': 'Boundary chiral central charge for the Ising MTC. It is not '
+                  'a multiple of 8.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Standard reference: Kitaev cond-mat/0506438.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in F5 anomaly-match falsifier.',
+        'notes': 'Ising category data.',
     },
     'BH.TORIC_CODE_GLOBAL_DIM_SQ': {
         'value': 4.0,
         'unit': 'dimensionless',
         'tier': 'DERIVED',
         'source': 'D² = |G|² for D(Z₂); 4 anyons {1, e, m, ψ} all d_a = 1',
-        'detail': 'Toric code is abelian: all d_a = 1. log d_max = 0 ⇒ no area-law in '
-                  'the Kitaev counting ansatz. Used as a F2 (area-law) falsifier instance.',
+        'detail': 'Toric code is abelian: all d_a = 1. a fixed label '
+                  'contributes at most one state.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Standard.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Abelian-MTC F2 falsifier.',
+        'notes': 'Toric code data.',
     },
     'BH.TORIC_CODE_LOG_D_MAX': {
         'value': 0.0,
         'unit': 'dimensionless (log)',
         'tier': 'DERIVED',
         'source': 'log 1 = 0 (all anyons d_a = 1)',
-        'detail': 'Triggers F2 falsifier: abelian MTC cannot source non-trivial area law.',
+        'detail': 'The conditions on the horizon category require log d_max > 0.',
         'doi': None,
         'llm_verified_date': '2026-04-25',
         'llm_verified_notes': 'Algebraic.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'F2 falsifier.',
+        'notes': 'Toric code data.',
     },
     'BH.DS3_GLOBAL_DIM_SQ': {
         'value': 36.0,
@@ -3317,7 +3395,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Verified in S3CenterAnyons.lean (proven, zero sorry).',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in S3 falsifier-instance check.',
+        'notes': 'D(S₃) category data.',
     },
     'BH.DS3_LOG_D_MAX': {
         'value': 1.0986122886681098,
@@ -3330,49 +3408,7 @@ PARAMETER_PROVENANCE = {
         'llm_verified_notes': 'Algebraic.',
         'human_verified_date': '2026-04-28',
         'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. No primary-source DOI required: value is an algebraic identity, a downstream derivation from already-verified registry entries, or Phase-X deep-research output that is cross-referenced in code and Lean. LLM-verified against the cited derivation.',
-        'notes': 'Used in D(S₃) F2 check.',
-    },
-    'BH.AREA_LAW_KAPPA_MIN_POSITIVE': {
-        'value': 1.0e-12,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Numerical positivity threshold for the F2 falsifier',
-        'detail': 'Below this κ value the area-law leading scaling is treated as '
-                  'numerically zero (F2 falsifier triggered).',
-        'doi': None,
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Convention; consistent with double-precision noise floor.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Convention.',
-    },
-    'BH.BH_ENTROPY_COEFFICIENT_MATCH_TOLERANCE': {
-        'value': 0.10,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Wave 3 correctness-push tolerance (Immirzi tuning O(1) ambiguity)',
-        'detail': '±10% on the leading coefficient absorbs the Domagala-Lewandowski vs '
-                  'Meissner γ ambiguity (γ ∈ [0.237, 0.274]).',
-        'doi': None,
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Set wide enough to cover the published γ range.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Used in Wave 3 coefficient cross-check tests.',
-    },
-    'BH.LOG_CORRECTION_MATCH_TOLERANCE': {
-        'value': 0.01,
-        'unit': 'dimensionless',
-        'tier': 'PROJECTED',
-        'source': 'Wave 3 correctness-push tolerance (structural coefficient)',
-        'detail': 'Tighter than the leading-coefficient tolerance because c_log is '
-                  'structural (½ Gaussian + 1 singlet projection) and not γ-dependent.',
-        'doi': None,
-        'llm_verified_date': '2026-04-25',
-        'llm_verified_notes': 'Convention.',
-        'human_verified_date': None,
-        'human_verified_notes': None,
-        'notes': 'Used in Wave 3 log-correction cross-check tests.',
+        'notes': 'D(S₃) category data.',
     },
     'BH.HORIZON_AREA_LOG_LOWER': {
         'value': 10.0,
@@ -3853,10 +3889,12 @@ PAPER_DEPENDENCIES = {
             'gaussian_tail_birnbaum_lower', 'gaussian_tail_chernoff_upper',
             'gaussian_tail_mills_upper',
             'johnson_current_psd', 'johnson_nep_correction_factor',
+            'calorimeter_energy_variance_floor', 'link_factor_long_mean_free_path',
             'matched_budget', 'nep_quadrature',
             'phonon_psd', 'phonon_psd_gamma', 'phonon_psd_gradient_factor',
             'poisson_avg_error_floor', 'poisson_bhattacharyya_coefficient',
             'poisson_dark_baseline_miss_optimum',
+            'poisson_miss_floor', 'poisson_miss_floor_relative_entropy',
             # Completed 2026-08-01 (D12 round-13 A21). The list was 23 of 27 while the
             # paragraph describing it said "the full 23-formula domain surface" — so the
             # description was of the curation again, one round after that same defect was
@@ -3881,7 +3919,10 @@ PAPER_DEPENDENCIES = {
         'platforms': [],
         # Explicit — D12 depends on no BEC platform, so the platform mechanism reaches
         # nothing here. Registered 2026-07-31 (round-8 finding 2.4).
-        'parameters': ['MATHER_1982_GRADIENT_REDUCTION'],
+        'parameters': ['MATHER_1982_GRADIENT_REDUCTION', 'TES_MC.fwhm_measured',
+                       'TES_M.fwhm_measured', 'TES_S.fwhm_measured',
+                       'WALTER2017_READOUT.T1', 'WALTER2017_READOUT.t_integration',
+                       'WALTER2017_READOUT.fidelity'],
         'key_claims': [
             "Mather's \"as much as 30 %\" is quoted with no stated convention; the PSD and "
             "amplitude readings differ by 21.5 points at gamma(2,4).",
@@ -4370,15 +4411,11 @@ PAPER_DEPENDENCIES = {
         ],
     },
     'paper26_bh_entropy': {
-        'title': 'Paper 26: Bekenstein-Hawking Entropy from MTC State Counting — '
-                 'Kaul-Majumdar SU(2)_k Closed Form, Tracked-Hypothesis Bundle for '
-                 'the General MTC, and Walker-Wang Anomaly Match for ADW Substrates',
+        'title': 'Paper 26: Bekenstein-Hawking Entropy from MTC State Counting',
         'topic': 'S = A/(4 G_N) − (3/2) log(A/(4 G_N)) + c_0 closed form under SU(2)_k '
-                 'specialization (Kaul-Majumdar gr-qc/0002040), Outcome-3 tracked-'
-                 'hypothesis bundle H_HorizonBoundaryCondition with five falsifier '
-                 'theorems for the general MTC case, falsifier-instance status table '
-                 'for FibonacciMTC + IsingBraiding + S3CenterAnyons + Toric code, '
-                 'novelty flagging for the Walker-Wang anomaly-match conjecture',
+                 'specialization (Kaul-Majumdar gr-qc/0002040), conditions on a general '
+                 'category at the horizon, and the growth of the level that the '
+                 'logarithm needs',
         'formulas': [
             'verlinde_dim_horizon',
             'bh_entropy_kaul_majumdar',
@@ -4402,24 +4439,23 @@ PAPER_DEPENDENCIES = {
                 'gaussianSaddleAsymptotic theorem post-Wave 6a.7) + −1 (singlet '
                 'projection, Lean: kaul_majumdar_log_decomposition) = −3/2 total. '
                 'Universal within the Cardy-saddle subfamily (Carlip gr-qc/0005017, '
-                'Engle-Noui-Perez 0905.3168), DISAGREES with Sen 4D Schwarzschild '
-                'heat-kernel arXiv:1205.0971 (+1.71 ln a)',
+                'Engle-Noui-Perez 0905.3168). Sen (arXiv:1205.0971) finds +1.71 ln(a) for '
+                '4D Schwarzschild, where the loop-gravity count gives −2 ln(a)',
             'Leading 1/4 coefficient is a TUNING (Immirzi γ), not a derivation. Lean '
                 'encodes via `HorizonMTCBC.γ_immirzi` field + `immirziTuned` discharge',
-            'Tracked-hypothesis bundle H_HorizonBoundaryCondition: positivity ∧ areaLeading '
-                '∧ secondLaw ∧ modularInvariant ∧ anomalyMatch. Five falsifier '
-                'theorems (Lean: H_HorizonBoundaryCondition.falsifier_*).',
-            'Falsifier-instance status: Fibonacci passes F1/F3/F4 (positivity, monotonicity, '
-                'modular invariance via formalized F-symbols); F2 (area-law κ_F = c·log φ) '
-                'is conjectural — no published derivation. Ising same. S3 same. Toric code '
-                'FAILS F2 (abelian: log d_max = 0)',
-            'Walker-Wang anomaly match: bulk Z₂ time-reversal of ADW substrate ↔ boundary '
-                'chiral c_- mod 8 of horizon MTC. Anomaly-inflow conjecture, novelty-flagged',
+            'H_HorizonBoundaryCondition: positivity, a non-abelian category, an area law, '
+                'monotonicity from a stated area on, and a non-degenerate S-matrix',
+            'SU(2)_k with the Kaul-Majumdar entropy meets the five conditions for k ≥ 2 (Lean: '
+                'su2k_kaulMajumdar_horizonBC). The toric code is abelian and does not',
+            'Spin-1/2 punctures at a fixed level: no logarithm (Lean: '
+                'log_levelCount_coefficients). For a level k(n) and 2n punctures, −3/2 with a '
+                'bounded remainder holds iff √n = O(k(n)) (Lean: log_spinHalfCount_iff)',
+            'Divisibility of c_- by 8 is a separate requirement. SU(2)_k, Fibonacci and Ising '
+                'do not meet it',
             'Bridge to Wave 1 G_N^emerg: the immirziTuning hypothesis discharges to '
                 '`leadingCoeff = 1/(4 G_N^emerg)` via the Wave 1 Sakharov-Adler closed form',
             'Quantitative MTC zoo: D²(Fib) ≈ 3.618, D²(Ising) = 4, D²(D(S₃)) = 36 '
-                '(formalized in Lean modules). Per-MTC log d_max sets the κ_C predicted '
-                'value if F2 ever discharges',
+                '(formalized in Lean modules)',
         ],
     },
 }
