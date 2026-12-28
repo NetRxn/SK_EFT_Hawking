@@ -33,10 +33,10 @@ formalization base (\texttt{WetterichNJL.lean}, \texttt{TetradGapEquation.lean},
 \texttt{ADWMechanism.lean}, \texttt{FermiPointTopology.lean}). The
 identification is structural in the flavor-singlet frame (an electroweak
 $SU(2)_L\times U(1)_Y$ index dressing remains deep-research-gated) and
-yields three formal consequences: (i)~the Mexican-hat potential
+has three parts: (i)~the vacuum value and the tree-level mass of the Mexican-hat potential
 $V(\HiggsField) = -\tfrac{1}{2}\mu^2|\HiggsField|^2 +
-\tfrac{1}{4}\lambda|\HiggsField|^4$ arises as a specialization of the
-supercritical branch of the tetrad gap equation; (ii)~the Anderson-Higgs
+\tfrac{1}{4}\lambda|\HiggsField|^4$, whose parameters are inputs and are not derived from the
+tetrad gap equation; (ii)~the Anderson-Higgs
 $W$/$Z$ mass matrix $M_W = gv/2$, $M_Z = \sqrt{g^2+g'^2}\,v/2$ follows
 directly from the scalar-channel VEV $v = \sqrt{\mu^2/\lambda}$ with
 $\cos\theta_W = M_W/M_Z$; and (iii)~Yukawa couplings reduce to overlap
@@ -50,12 +50,9 @@ $m_H = 125.20$~GeV only along a one-parameter curve in the
 $(\Lambda_{\rm UV},\,G_c)$ plane, requiring tuning rather than emerging
 from a generic substrate, a structural-only verdict at the current
 formalization scope. The complete formalization lives in a single new
-Lean module (\texttt{ScalarRungInterpretation.lean}), consisting of
-$20$~theorems with zero sorry, zero new axioms, and a Python
-cross-validation layer covering every theorem (the Lean module replaces
-three vacuous Props with substantive ones during a project-required
-anti-tautology audit; the audit also adds a tracked-hypothesis bridge
-for the TetradGapEquation identification, in line with project precedent).
+Lean module (\texttt{ScalarRungInterpretation.lean}), which contains no \texttt{sorry} and no
+project-local axiom, with a Python cross-validation layer. The connection to the tetrad gap equation
+enters as an assumption, which states only that the vacuum value lies below the cutoff.
 The deliberate scope boundary is Wave~1 of the Phase~5z roadmap;
 the Majorana rung (\texttt{MajoranaRung.lean}) and the electroweak phase
 transition (\texttt{EWPhaseTransition.lean}) are addressed in subsequent
@@ -76,13 +73,13 @@ project formalizes a Landau hierarchy of fermion-bilinear condensates
 on a single fermionic substrate~\cite{ADW,WetterichSpinor2013,WetterichSpinor2022,Volovik2024}.
 Two rungs of this hierarchy have been formalized in prior phases:
 the disordered $\to$ vestigial-metric transition
-(\texttt{VestigialSusceptibility.lean}, $24$ theorems) and the
+(\texttt{VestigialSusceptibility.lean}) and the
 vestigial-metric $\to$ tetrad transition
-(\texttt{TetradGapEquation.lean}, $24$ theorems;
-\texttt{ADWMechanism.lean}, $21$ theorems). Both rungs share the
+(\texttt{TetradGapEquation.lean},
+\texttt{ADWMechanism.lean}). Both rungs share the
 Wetterich-NJL four-fermion infrastructure
-(\texttt{WetterichNJL.lean}, $18$ theorems) and the FermiPointTopology
-emergent-Weyl substrate (\texttt{FermiPointTopology.lean}, $29$ theorems).
+(\texttt{WetterichNJL.lean}) and the FermiPointTopology
+emergent-Weyl substrate (\texttt{FermiPointTopology.lean}).
 
 In this paper we add a third rung: the \emph{scalar rung}, identified
 with the Higgs bilinear of the electroweak Standard Model. The
@@ -109,9 +106,9 @@ follow-up gated on Open Question O.2 in the Phase 5z roadmap
 \textbf{Contributions.} (i)~A formal-verification-grade identification of
 the Higgs bilinear with a Wetterich-NJL scalar channel,
 formalized in Lean~4 in the flavor-singlet frame
-(\texttt{ScalarRungInterpretation.lean}, $20$ theorems, zero sorry).
-(ii)~Three formal consequences of the identification: the Mexican-hat
-$\leftrightarrow$ tetrad-bifurcation bridge, the Anderson-Higgs $W$/$Z$
+(\texttt{ScalarRungInterpretation.lean}).
+(ii)~Three formal statements for the identified channel: the bounds on its vacuum value under the
+assumption that it lies below the cutoff, the Anderson-Higgs $W$/$Z$
 mass-matrix theorem, and the Yukawa-overlap-linear lemma.
 (iii)~A decidable Lean predicate
 \texttt{ScalarRungQuantitativeMatch} encoding the Phase 5z Gate~Z.1
@@ -170,28 +167,21 @@ The Mexican-hat potential
 V(\HiggsField) = -\tfrac{1}{2}\mu^2 |\HiggsField|^2 +
 \tfrac{1}{4}\lambda |\HiggsField|^4
 \end{equation}
-arises as a specialization of the supercritical branch of the tetrad
-gap equation. The full quantitative bridge (mapping $\mu^2$ and $\lambda$
-to GL-expansion coefficients of the tetrad gap-equation bifurcation) is
-deep-research-gated on Open Question O.2. Pending its resolution the
-bridge is encoded as a *tracked external hypothesis* carrying the
-kinematic constraint that the scalar-channel VEV is bounded above by
-the UV cutoff:
+has the parameters $\mu^2$ and $\lambda$ as inputs. We have not derived them from the tetrad gap
+equation, which would need the coefficients of its Ginzburg--Landau expansion (Open Question O.2).
+Only one property of such a derivation is stated, as an assumption: the vacuum value lies below
+the UV cutoff,
 \begin{equation}
 \texttt{H\_ScalarChannelIsTetradBifurcationOutput}(\WetterichScalar, \Lambda_{\rm UV}) \iff
 \sqrt{\mu^2/\lambda} \le \Lambda_{\rm UV}.
 \end{equation}
-The hypothesis is genuinely non-trivial. It can fail for super-UV
-condensates. The load-bearing consequence theorem
+The assumption does not refer to the gap equation, although its name suggests that it does. It fails
+for a condensate above the cutoff. The theorem
 \texttt{ScalarRungInterpretation.mexican\_hat\_vev\_under\_supercritical\_bridge}
 derives, under the hypothesis, both $0 < v_{\rm cond}$ \emph{and}
 $v_{\rm cond} \le \Lambda_{\rm UV}$. The sharp contrapositive
-\texttt{bridge\_excludes\_super\_uv\_vev} establishes structural
-falsifiability. The same tracked-hypothesis pattern is used elsewhere
-in the project for cross-pillar bridges where the quantitative coefficient
-matching is not yet formalized, for example
-\texttt{DarkSectorSynthesis.H\_VestigialRelicCarriesZ16Charge}. The
-underlying NJL-supercritical-existence theorem is
+\texttt{bridge\_excludes\_super\_uv\_vev} excludes a vacuum value above the cutoff. That the tetrad gap
+equation has a nonzero solution above its critical coupling is a separate theorem,
 \texttt{TetradGapEquation.gap\_nontrivial\_exists}~\cite{NJL61,GiesScherer}.
 
 The vacuum expectation value $v = \sqrt{\mu^2/\lambda}$
@@ -378,16 +368,13 @@ $68$, not the document's stated $66$). The tracked hypothesis
 \texttt{H\_FierzCompletenessExtended (cfg) (dim\_fn)} parameterizes
 over an abstract dimension function and asserts
 $\texttt{dim\_fn cfg} = \texttt{fierzBlockSum} \cdot (n_d \cdot n_s
-\cdot n_c \cdot n_g)$. The witness theorem
-\texttt{fierz\_completeness\_holds\_for\_bhl\_dim} discharges this for
-the canonical \texttt{bhlBilinearBasisDim}; the falsifier
-\texttt{fierz\_completeness\_fails\_for\_zero\_dim} confirms the
-hypothesis is non-vacuous (the all-zero dim function fails it).
-The Hubbard-Stratonovich covariance hypothesis
-\texttt{H\_HSCovariantBosonisation} asserts that the auxiliary field
-inherits hypercharge $+1/2$ (the $\bar\psi_R \psi_L^i$ source current);
-\texttt{not\_higgs\_bilinear\_of\_wrong\_hypercharge} confirms its
-falsifiability.
+\cdot n_c \cdot n_g)$. It compares two entered numbers. The canonical count
+\texttt{bhlBilinearBasisDim} satisfies it
+(\texttt{fierz\_completeness\_holds\_for\_bhl\_dim}), and a count of zero does not. It is a check of
+the dimension of the basis and does not prove a Fierz identity for the extended operators.
+The hypothesis \texttt{H\_HSCovariantBosonisation} states that the auxiliary field has
+hypercharge $+1/2$ and a nonzero component. It is the definition of a Higgs bilinear used here,
+and the covariance of the Hubbard--Stratonovich transformation is not proved.
 
 \subsection{BHL leading-order $m_H$ and the gap problem}
 
@@ -419,11 +406,10 @@ falsifiability when $\phi(0) < \phi(\infty)$.
 
 The load-bearing existential
 \texttt{bilocal\_correction\_can\_match\_pdg} provides a concrete
-witness: at dilution $\phi(0)/\phi(\infty) \approx 0.402$ with the BHL
-benchmark $m_t = 220$~GeV, the corrected Higgs mass matches PDG within
-$1$~GeV. This is the quantitative-branch recovery of $m_H = 125$~GeV
-from the BHL minimal overshoot, without abandoning the substrate
-identification of the scalar rung.
+witness: at dilution $\phi(0)/\phi(\infty) = 0.402$ with the BHL
+benchmark $m_t = 220$~GeV, the corrected Higgs mass is within
+$1$~GeV of $125$~GeV. The dilution is chosen to give this value. The theorem shows that the
+extension can accommodate the observed mass, and it does not predict it.
 
 \begin{figure}[htbp]
 \centering
@@ -454,12 +440,10 @@ quantitatively is a Phase~6 deliverable.
 
 \subsection{Updated Gate Z.1 verdict}
 
-With Wave 1b in place, the Gate Z.1 verdict refines from
-\emph{structural-only} to \emph{structural at the minimal-BHL scope,
-quantitative under the Hill 2025 bilocal mechanism}. The minimal BHL
+The Gate Z.1 verdict remains structural. The minimal BHL
 embedding is excluded by $m_H^{\rm BHL} \approx 311$~GeV; the bilocal
-extension recovers 125~GeV at a single dilution value, which, like the
-Wave 1 1-D tuning curve, is a falsifiable narrowness rather than
+extension reaches 125~GeV at one fitted dilution value, which, like the
+Wave 1 1-D tuning curve, is tuning rather than
 generic emergence. The Wave 1b transplant is a strict refinement of
 Wave 1 (theorem
 \texttt{bhl\_compatible\_with\_scalar\_rung} certifies that any
@@ -522,8 +506,7 @@ Three subsequent program elements address related questions:
 \textbf{Wave~2 (\texttt{MajoranaRung.lean})} formalizes a Majorana
 bilinear as a $\mathbb{Z}_2$-graded rung on the same Landau hierarchy,
 bridging sterile-neutrino seesaw phenomenology to the proved $\mathbb{Z}_{16}$
-hidden-sector classification (\texttt{HiddenSectorClassification.lean},
-$8$ theorems). The
+hidden-sector classification (\texttt{HiddenSectorClassification.lean}). The
 \texttt{NeutrinoMixing.lean} module ships PMNS structure parallel to
 HepLean's CKM treatment without full PMNS phenomenology.
 
@@ -557,9 +540,9 @@ presented here is at structural scope in the
 \emph{condensate-as-Higgs-bilinear} sense.
 \label{sec:conclusion}
 
-The Wetterich-NJL scalar channel, the Mexican-hat potential, the
-Anderson-Higgs $W$/$Z$ mass matrix, and Yukawa couplings as overlap
-integrals are formal consequences of a single structural identification:
+The vacuum value of the Mexican-hat potential, the
+Anderson-Higgs $W$/$Z$ mass matrix, and the linearity of the Yukawa coupling in an overlap density
+are formalized under a single structural identification:
 that the Higgs bilinear sits at the same rung of the Landau hierarchy
 as the tetrad and (in subsequent work) Majorana condensates. The
 identification is at structural scope in the flavor-singlet frame; we
@@ -567,15 +550,10 @@ have established the corresponding decidable falsifiability predicate
 and reported a structural-only Gate Z.1 verdict at the current
 formalization scope.
 
-The Lean module \texttt{ScalarRungInterpretation.lean} ships $20$
-theorems, zero sorry, zero new axioms, and integrates cleanly with the
-existing Wetterich-NJL / TetradGapEquation / ADWMechanism /
-FermiPointTopology infrastructure. Three formal consequences (the
-Mexican-hat $\leftrightarrow$ tetrad-bifurcation bridge, the
-Anderson-Higgs $W$/$Z$ mass-matrix theorem, and the Yukawa-overlap
-linearity lemma) constitute, in the sense delimited above, a
-formal-verification-grade identification of the Higgs bilinear with a
-four-fermion-substrate condensate. The deep-research-gated extensions to the
+The Lean module \texttt{ScalarRungInterpretation.lean} contains no \texttt{sorry} and no project-local axiom. The
+identification of the Higgs bilinear with a condensate of the four-fermion substrate is an
+assumption of these statements. A derivation needs the Ginzburg--Landau coefficients of the
+gap equation. The deep-research-gated extensions to the
 $SU(2)_L \times U(1)_Y$-dressed scalar channel and the canonical
 overlap-integral form remain the natural next steps.
 
