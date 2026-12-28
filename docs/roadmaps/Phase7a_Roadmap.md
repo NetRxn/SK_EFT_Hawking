@@ -1,5 +1,7 @@
 # Phase 7a: Pre-Flight Cleanup + Workflow Hardening + Robustness Infrastructure + Infrastructure Bundles (I1, I2)
 
+> Superseded (checked 2026-12-28). This plan is kept as a record of how the paper bundles were set up. Current structure and process: [PAPER_STRATEGY.md](../PAPER_STRATEGY.md) and [BUNDLE_LIFT_PROCEDURE.md](../BUNDLE_LIFT_PROCEDURE.md).
+
 **Created:** 2026-04-30. **Parent:** `Phase7_Roadmap.md` (umbrella; 16-wave drafting roadmap). **Scope:** First sub-phase of Phase 7, executing Phase 7 umbrella Waves 0 + 1 + 2 plus a *new* robustness-infrastructure sub-wave inserted between them.
 
 ## Strategic Summary

@@ -1,6 +1,6 @@
 # Phase 6AG — Operational quantum-network certification layer
 
-**Status:** OPEN (2026-06-02). Bundle-target **D6 §6**. Namespace `SKEFTHawking.QuantumNetwork.*`. Makes the shipped 6AE/6AF functional-analytic QI
+**Status:** COMPLETE (2026-06-02). Settled by `diamondDist_ge_choi_traceNorm`, `diamondDist_dephasing_eq`, `diamondDist_depolarizing_eq`, `traceDist_applyChain_le` and `avgGateFidelity_eq`. Bundle-target **D6 §6**. Namespace `SKEFTHawking.QuantumNetwork.*`. Makes the shipped 6AE/6AF functional-analytic QI
 bricks (`traceNorm`/`traceDist`/`fidelity`/FvdG/`diamondDist`/`choiMatrix`/`maxEntangled`/
 `krausMap`) **operational**: a two-sided diamond envelope, named-channel diamond bounds,
 general-state network monotonicity, gate-fidelity↔diamond bridges.

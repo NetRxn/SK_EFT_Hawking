@@ -1,6 +1,6 @@
 # Phase 6AM — Adopt PhysLib (DPI / Lieb / SSA / REE) + close the 6AN/6AL substrate residuals (quantum-FDT floor · Ross–Selinger optimal synthesis · sharp Fannes–Audenaert)
 
-**Status: REVISED 2026-06-09 — scope expanded. (a) Adopt PhysLib for the entropy/capacity cluster
+**Status: COMPLETE (2026-06-09; see "PHASE 6AM CLOSED" below).** **Scope as revised 2026-06-09: (a) Adopt PhysLib for the entropy/capacity cluster
 (was the 2026-06-04 revision); (b) ADD waves closing the Phase-6AN residuals — the quantum-FDT
 (Callen–Welton) amplifier/detector floor (W4) and the Ross–Selinger O(log 1/ε) optimal Clifford+T
 synthesis (W5); (c) ADD the 6AL Gap-1 cleanup — the sharp Fannes–Audenaert `log(d−1)` constant (W6),
