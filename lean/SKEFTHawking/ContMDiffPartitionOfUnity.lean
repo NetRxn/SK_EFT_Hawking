@@ -21,6 +21,13 @@ regularity-agnostic already. The work is threading a finite regularity through t
 
 The regularity is `n : ℕ∞`, not `n : WithTop ℕ∞`: analytic bump functions do not exist, so the
 analytic grade `ω` is excluded by mathematics, not by a gap in the formalisation.
+
+## Source
+
+Several proofs are adapted from Mathlib (Apache-2.0), files
+`Mathlib/Geometry/Manifold/PartitionOfUnity.lean` and `Mathlib/Geometry/Manifold/BumpFunction.lean`,
+at commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Both are copyright (c) 2021 Yury Kudryashov.
+Changed here: smoothness of class `C^∞` is replaced by class `C^n`.
 -/
 
 open Set Function Filter

@@ -16,6 +16,13 @@ Scope: a fixed periodic lattice at strong coupling `0 < β < 1 / (32 n (d − 1)
 No continuum limit and no weak coupling: this is not the continuum Yang–Mills
 mass gap. The window and the constants are those of `U(n)`; nothing here uses
 `det = 1` to improve them.
+
+## Source
+
+Proof steps and statements are adapted from `LGT/MassGap/StrongCoupling.lean` in
+`mrdouglasny/lgt` (Apache-2.0, copyright (c) 2026 Michael R. Douglas), at commit
+`b8793ccf6a51e00e9e2b1685ba191b8626e37137`. Changed here: the gauge group is
+a general compact group with a trace bound, with `SU(n)` as an instance.
 -/
 
 namespace SKEFTHawking.LatticeGauge

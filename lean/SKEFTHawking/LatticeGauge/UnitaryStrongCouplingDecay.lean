@@ -15,6 +15,13 @@ Scope: Wilson action for `U(n)` on the finite periodic lattice `(ℤ/Nℤ)^d`, `
 connected two-point function of plaquette traces `Re Tr U_p`. This is a
 fixed-lattice statement. It contains no continuum limit and no statement about
 weak coupling, so it is not the continuum Yang–Mills mass gap problem.
+
+## Source
+
+Proof steps and statements are adapted from `LGT/MassGap/StrongCoupling.lean` in
+`mrdouglasny/lgt` (Apache-2.0, copyright (c) 2026 Michael R. Douglas), at commit
+`b8793ccf6a51e00e9e2b1685ba191b8626e37137`. Changed here: the instances are
+the canonical ones, and the rate and prefactor do not depend on the lattice side.
 -/
 
 namespace SKEFTHawking.LatticeGauge
