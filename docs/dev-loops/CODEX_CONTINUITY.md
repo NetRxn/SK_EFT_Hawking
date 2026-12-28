@@ -8,6 +8,16 @@ Each assignment records the task and parent, objective, assigned files, exact ca
 
 Before dispatch, after interruption or compaction, and before accepting a returned result, compare the packet with live repository and governing-file state. Changed state means reconcile: read current owners, inspect the change and refresh the assignment deliberately. A matching packet is not proof that tests passed, a lease remains active, or a task is complete. Read the existing live probe and atlas for structural orientation; leaf workers must not act on root-only build or repair suggestions.
 
+In the existing pre-dispatch review, the lead checks relevant accepted negative
+results in the owning roadmap/issue, notebook DECISIONS & DEAD-ENDS and, for
+public eligible records, SETTLED_FORKS and derived negative frontier. Include
+only matching fork IDs, exact evidence links, hypotheses/escape boundaries and
+any concrete transferable structural lemma in the assignment. Workers check
+those constraints before repeating a formerly excluded path; new evidence or
+changed premises are returned to the lead for scoped review, not silent
+reopening. Follow PRE_DECISIONS.md, Full, “Negative results: record, reuse, and
+reopen.” The handoff remains a pointer, not a new no-go ledger.
+
 Root verifies live slot admission through the current controller before leasing or delegating Lean work. Leaf workers do not integrate, repair caches, build, or write shared registries/notebooks. Reviewers receive the candidate and original acceptance requirement and report independently. A new research result can reopen affected work; do not silently treat a returned result for an old contract as current.
 
 A source-level check or synthetic event does not establish native lifecycle delivery. Until native compaction recovery is demonstrated, the explicit recovery procedure remains mandatory and unattended compaction continuity is unverified. Record rehearsal evidence and residual requirements in the process increment's owning record.
