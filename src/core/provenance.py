@@ -1005,17 +1005,17 @@ PARAMETER_PROVENANCE = {
     'Monolayer_100nm.c_s': {
         'value': 7.1e5,
         'unit': 'm/s',
-        'tier': 'MEASURED',
+        'tier': 'THEORETICAL',
         'source': 'Zhao et al., Nature 614, 688 (2023)',
         'detail': 'Sound speed in monolayer graphene Dirac fluid: c_s = v_F/√2 ≈ 710 km/s. '
                   'Zhao et al. observe the energy wave near charge neutrality and give '
                   'v_F/√2 as its characteristic speed.',
         'doi': '10.1038/s41586-022-05619-8',
-        'llm_verified_date': '2026-04-16',
+        'llm_verified_date': '2026-12-28',
         'llm_verified_notes': 'Agrees with the abstract of Zhao 2023, which gives v_F/√2 and '
                               'no measured number.',
-        'human_verified_date': '2026-04-28',
-        'human_verified_notes': 'Phase 6i Wave 2 closure: auto-flipped after categorization sweep. DOI populated and LLM-verified against the primary source. Bibkey not yet present in CITATION_REGISTRY; queued for Phase 6i Wave 4 (Lean-substance / paper-cited-bibkey audit) sweep.',
+        'human_verified_date': None,
+        'human_verified_notes': None,
         'notes': 'Used for Monolayer_100nm, Monolayer_50nm, PN_junction_10nm.',
     },
     'Majumdar.sigma_Q': {
