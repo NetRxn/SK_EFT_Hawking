@@ -3,26 +3,12 @@
 \usepackage{graphicx}
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{mathtools}
-\usepackage{physics}
 \usepackage{xcolor}
-\usepackage{comment}
 \usepackage{natbib}
-
-% Define custom commands
-\newcommand{\bec}{BEC}
-\newcommand{\sk}{SK}
-\newcommand{\eft}{EFT}
-\newcommand{\cgl}{CGL}
-\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
-\newcommand{\pdd}[2]{\frac{\partial^2 #1}{\partial #2^2}}
-\newcommand{\todo}[1]{{\color{red}\textbf{[TODO: #1]}}}
-\newcommand{\stub}[1]{{\color{blue}\textbf{[STUB: #1]}}}
 
 \begin{document}
 
-\title{Second-Order Dissipative EFT and Frequency-Dependent Corrections\\
-to Analog Hawking Radiation in BEC Sonic Black Holes}
+\title{Hawking temperature of a sonic horizon in a gas that moves relative to the condensate}
 
 \author{John Roehm}
 \affiliation{Theoretical Physics}
@@ -30,11 +16,11 @@ to Analog Hawking Radiation in BEC Sonic Black Holes}
 \date{\today}
 
 \begin{abstract}
-We extend the Schwinger--Keldysh effective field theory analysis of dissipative corrections to Hawking radiation in Bose--Einstein condensate sonic black holes to second order in the derivative expansion. The first-order analysis (Paper~I) established a constant dissipative correction $\delta_{\text{diss}} = O(\Gamma_H/\kappa)$ parameterized by two transport coefficients $(\gamma_1, \gamma_2)$. Here we show that at second order, exactly \textbf{two} new transport coefficients $(\gamma_{2,1}, \gamma_{2,2})$ appear, both requiring broken spatial parity (background flow). These generate a frequency-dependent correction $\delta^{(2)}(\omega)$ to the Hawking spectrum, producing a non-trivial spectral shape beyond the constant shift. A systematic monomial enumeration, verified in Lean~4 and stress-tested by the Aristotle automated theorem prover, confirms the counting formula $\text{count}(N) = \lfloor(N+1)/2\rfloor + 1$ at each EFT order. The positivity constraint from the Schwinger--Keldysh axioms forces $\gamma_{2,1} + \gamma_{2,2} = 0$ at this truncation, reducing the independent second-order parameters to one. The correction then vanishes for acoustic modes, and with Bogoliubov dispersion it grows as $\omega^5$. WKB mode analysis with dissipative turning-point shift provides the connection formula for the modified Bogoliubov coefficients, yielding the full effective temperature
+The thermal gas around a Bose--Einstein condensate need not move with it. We calculate how such a gas changes the temperature of the Hawking radiation of a sonic horizon. The gas has the temperature $T_{\rm gas}$ and a constant velocity $u$ in the frame of the horizon, and it damps sound at the rate $\gamma k^2$ if there is no relative motion. To first order in $\gamma$ the thermal part of the relative correction is
 \begin{equation*}
-T_{\text{eff}}(\omega) = T_H \left(1 + \delta_{\text{disp}} + \delta_{\text{diss}} + \delta^{(2)}(\omega) + \delta_{\text{cross}}\right),
+\frac{\gamma\kappa}{c^2}\,\frac{c}{|u|}\,\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2 ,
 \end{equation*}
-where $\delta^{(2)}(\omega)$ is the new frequency-dependent term absent at first order.
+with the surface gravity $\kappa$, the speed of sound $c$ and the Hawking temperature $T_H$. The part that remains for a cold gas scales with $|u|/c$. A slow gas therefore disturbs the radiation more, although it damps the outgoing sound less. Landau's criterion limits the effect: a gas slower than the condensate by more than $c$ makes sound grow. For three model flows the factor $c/|u|$ is at most $1.7$. If the gas moves with the condensate, the correction does not depend on how the damping is divided between its two possible forms. We also count the damping terms to every order in derivatives. There are none with an even number.
 \end{abstract}
 
 \maketitle
@@ -42,412 +28,189 @@ where $\delta^{(2)}(\omega)$ is the new frequency-dependent term absent at first
 \section{Introduction}
 \label{sec:intro}
 
-In Paper~I~\cite{PaperI}, we computed the first dissipative corrections to analog Hawking radiation in BEC sonic black holes using the Schwinger--Keldysh (SK) effective field theory framework. The main result was a constant shift $\delta_{\text{diss}} = O(\Gamma_H/\kappa)$ to the Hawking temperature, parameterized by two transport coefficients $(\gamma_1, \gamma_2)$ that characterize leading-order dissipation in the superfluid.
+Sound in a fluid whose flow passes through the speed of sound behaves like a field near a black hole, and the horizon radiates at the temperature $T_H=\hbar\kappa/(2\pi k_B)$ \cite{Unruh1981,Hawking1974}. Experiments with condensates of $^{87}$Rb have observed this radiation and measured its temperature \cite{deNova2019}. Any gas of thermal atoms around the condensate damps the sound and adds noise. How this changes the spectrum has been calculated for an environment that falls freely with the fluid \cite{Adamek2013,RobertsonParentani2015}. In that case the first correction to the temperature has two parts \cite{PaperI}. One is set by the shape of the flow, the other grows with the square of the gas temperature.
 
-However, the first-order analysis leaves several questions open:
-\begin{enumerate}
-\item How many new transport coefficients appear at each subsequent EFT order?
-\item Do higher-order corrections introduce \textit{frequency dependence} in the Hawking spectrum, or does the correction remain a simple temperature shift?
-\item What role does spatial parity breaking (from the background flow) play in the dissipative structure?
-\item How does the positivity axiom constrain the second-order parameters?
-\end{enumerate}
+An environment that moves with the fluid is the natural model for a black hole in general relativity. For a condensate it is one case among several. Adamek, Busch and Parentani point out that their choice can be relaxed \cite{Adamek2013}. In the experiment of Ref.~\cite{Steinhauer2014} a potential step is swept through a condensate that is at rest in its trap. In the frame of the horizon the condensate moves at one velocity before the step and at a higher one behind it. A gas that is in equilibrium with the trap has the first of these velocities on both sides.
 
-This paper addresses all four questions. The key results are:
+We treat a gas with a constant velocity. We know of no earlier treatment of this case for a sonic horizon.
 
-\begin{itemize}
-\item At EFT order $N$, the number of independent dissipative transport coefficients is $\lfloor(N+1)/2\rfloor + 1$, giving 2 at first order and 2 new at second order (4 cumulative).
-\item The two new second-order coefficients \textit{both require broken spatial parity}. In a homogeneous system with preserved $x \to -x$ symmetry, there are zero new coefficients at second order.
-\item The frequency-dependent correction $\delta^{(2)}(\omega)$, which grows as $\omega^5$ for Bogoliubov modes, generates a spectral distortion that is in principle distinguishable from a simple temperature shift.
-\item The SK positivity axiom forces the constraint $\gamma_{2,1} + \gamma_{2,2} = 0$, reducing the effective number of new parameters to one.
-\end{itemize}
+\section{Damping in a moving gas}
+\label{sec:damping}
 
-All counting results and the algebraic KMS structure are formalized in Lean~4 and stress-tested by the Aristotle automated theorem prover.
+\subsection{Classification}
 
-\section{Second-Order SK-EFT: Monomial Enumeration}
-\label{sec:counting}
+We use the Schwinger--Keldysh effective action for the sound field, with the average $\psi_r$ and the difference $\psi_a$ of the two branches of the time contour \cite{Crossley2017}. Terms linear in $\psi_a$ give the equation of motion, and $i$ times a non-negative quadratic form in $\psi_a$ describes noise. In the rest frame of a gas at temperature $1/\beta$ the action is invariant under the dynamical KMS map \cite{Crossley2017II,GloriosoLiu2018TASI}. The map reverses time, and in the classical limit it shifts $\psi_a$ by $i\beta\,\partial_t\psi_r$. If the condensate moves through the gas, neither the reversal of time nor that of space alone is a symmetry of the state. We use the map with both reversed, and the rate of change in the shift is the one seen by the gas.
 
-\subsection{Derivative Expansion and Monomial Classification}
-
-At EFT order $N$, the dissipative SK action receives contributions from monomials of the form $\psi_a \cdot \partial_t^m \partial_x^n \psi_r$ (real sector) and $(\partial^{\alpha} \psi_a)(\partial^{\beta} \psi_a)$ (imaginary sector) at derivative level $L = N+1$.
-
-The three SK axioms constrain these monomials:
-
-\textbf{Normalization:} Each monomial must contain at least one $\psi_a$ factor. This eliminates pure $\psi_r$ terms.
-
-\textbf{KMS symmetry (time reversal):} The CGL dynamical KMS transformation includes $t \to -t$, which requires the number of time derivatives $m$ to be even.
-
-\textbf{Fluctuation-dissipation relation:} The CGL dynamical KMS condition pairs each noise coefficient with an odd-in-$\omega$ (dissipative) retarded coefficient via the master formula $K_N(\omega,k) = -i[K_R(\omega) - K_R(-\omega)]/(\beta_0\omega)$. Even-in-$\omega$ (conservative) retarded terms are unconstrained by the FDR. The noise sector introduces no new free parameters.
-
-After imposing these constraints, the surviving real monomials at level $L = N+1$ are indexed by pairs $(m, n)$ with $m + n = N+1$ and $m$ even. The number of such pairs is
+Let $K(\omega,k)$ be the kernel of the linear part and $iN(\omega,k)$ that of the noise on waves $e^{-i\omega t+ikx}$. In the rest frame of the gas invariance holds exactly if
 \begin{equation}
-\label{eq:counting_formula}
-\text{count}(N) = \left\lfloor \frac{N+1}{2} \right\rfloor + 1.
+\label{eq:fdr}
+K(\omega,k)-K(-\omega,-k)=2i\beta\omega\,N(\omega,k).
+\end{equation}
+Damping is the left side. Every damping term is therefore a noise term times the frequency in the frame of the gas. Two consequences follow.
+
+\paragraph*{Counting.}
+A damping term $\psi_a\partial_t^m\partial_x^n\psi_r$ has $m\ge1$, and $m+n$ is odd. With $L=m+n$ derivatives there are $L$ such terms for odd $L$. If the gas moves with the condensate, invariance under the reversal of $x$ removes the terms with odd $n$, and $(L+1)/2$ remain. For even $L$ there are none in either case. The terms with four derivatives change the frequency of sound and do not damp it. Damping beyond the leading order starts with five derivatives.
+
+\paragraph*{Leading order.}
+Constant shifts of $\psi_r$ and of $\psi_a$ are symmetries, so at least one derivative acts on each field. This leaves three noise terms: $(\partial_x\psi_a)^2$, $(\partial_t\psi_a)^2$ and $\partial_t\psi_a\,\partial_x\psi_a$. The third is allowed only if the gas moves relative to the condensate. We set it to zero below and describe the other two by one coefficient $\gamma$ and the share $s$ of the second, with $0\le s\le1$.
+
+\subsection{Rate of damping}
+
+Let $v$ be the velocity of the condensate and $u$ that of the gas. A sound wave along $\pm x$ has the frequency $\pm ck$ in the frame of the condensate and $\pm ck+(v-u)k$ in the frame of the gas. The noise does not depend on the relative velocity, and the damping is proportional to the second frequency. The amplitude therefore decays at the rate
+\begin{equation}
+\label{eq:direction}
+\Gamma_\pm=\gamma k^2\left(1\pm\frac{v-u}{c}\right).
+\end{equation}
+Sound against the relative motion of the condensate lives longer than sound along it. If $|v-u|>c$, one of the rates is negative and the wave grows [Fig.~\ref{fig:moving}(a)]. This is Landau's criterion. A calculation of the damping of a condensate in an optical lattice by a gas at rest finds the same change of sign at the critical velocity \cite{Iigaya2006}.
+
+At a horizon $v=-c$ for a flow towards $-x$. The outgoing wave moves along $+x$ relative to the condensate, and
+\begin{equation}
+\label{eq:horizon_rate}
+\Gamma_+=\gamma k^2\,\frac{|u|}{c}\qquad(u<0).
 \end{equation}
 
-\subsection{First Order ($N=1$, Level $L=2$)}
+\section{Temperature of the horizon}
+\label{sec:temperature}
 
-The surviving pairs are $(m,n) \in \{(0,2), (2,0)\}$, giving 2 transport coefficients:
+\subsection{Method}
+
+We take $c$ constant and write the flow near the horizon as
+\begin{equation}
+\label{eq:profile}
+v+c=c\left[y+\tfrac12w_2y^2+\tfrac16w_3y^3+\dots\right],\qquad y=\frac{\kappa x}{c}.
+\end{equation}
+In this section $c=\kappa=\hbar=k_B=1$. Outgoing waves of low frequency stay near the horizon for a long time and are damped there. What escapes is the noise. At zero frequency the wave equation becomes an equation for $P=\partial_x\phi$ alone,
+\begin{equation}
+\label{eq:static}
+(v^2-1)P-2AP'-A'P=\mathcal A-J,\qquad A=\gamma u\left[(1-s)+sv^2\right],
+\end{equation}
+where $J$ is the noise current and $\mathcal A$ is a constant of integration. For $A<0$ the solution is bounded on both sides only if $\mathcal A$ is the average of $J$ with the normalized weight
+\begin{equation}
+\label{eq:weight}
+p(x)\propto|A|^{-1/2}\exp\left(-\int_0^x\frac{v^2-1}{2A}\,dx'\right).
+\end{equation}
+Near the horizon this is a Gaussian of width $\sqrt{\gamma|u|}$. The constant $\mathcal A$ is the amplitude of the outgoing wave. The noise at a point of the gas is that of a thermal bath of the temperature $T_{\rm gas}$, with a frequency $\Omega$ measured along the motion of the gas. This gives
 \begin{align}
-\gamma_1 &: \quad \psi_a \cdot \partial_x^2 \psi_r \quad (m=0, n=2) \\
-\gamma_2 &: \quad \psi_a \cdot \partial_t^2 \psi_r \quad (m=2, n=0)
+\label{eq:integral}
+\frac{T_{\rm eff}}{T_H}=\gamma\int_{-\infty}^\infty\!d\Omega\,&|\Omega|\coth\frac{|\Omega|}{2T_{\rm gas}}\nonumber\\
+\times\Bigl[(1-s)&|I_0(\Omega)|^2+s\,|I_1(\Omega)|^2\Bigr],\\
+I_n(\Omega)=\int\!dx\,\frac{v^n\,p(x)}{\sqrt{|u|}}&\,\exp\left(-i\Omega\int_0^x\frac{dx'}{u}\right).
 \end{align}
-This matches the result of Paper~I.
+For a gas that moves with the condensate $u$ is replaced by $v(x)$ in Eqs.~\eqref{eq:static}--\eqref{eq:integral}.
 
-\subsection{Second Order ($N=2$, Level $L=3$)}
+\subsection{Result}
 
-The surviving pairs are $(m,n) \in \{(0,3), (2,1)\}$, giving 2 new transport coefficients:
+For small $\gamma$ the weight is narrow. We expand Eq.~\eqref{eq:integral} around the horizon and restore the units:
 \begin{align}
-\gamma_{2,1} &: \quad \psi_a \cdot \partial_x^3 \psi_r \quad (m=0, n=3) \\
-\gamma_{2,2} &: \quad \psi_a \cdot \partial_t^2 \partial_x \psi_r \quad (m=2, n=1)
+\label{eq:main}
+\frac{T_{\rm eff}}{T_H}&=1+\frac{\gamma\kappa}{c^2}\left[\frac{|u|}{c}\,C_u+\frac{c}{|u|}\,\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2\right],\\
+\label{eq:cu}
+C_u&=\frac{w_3}3-\frac{w_2^2}2-\frac12+s .
 \end{align}
+The thermal term and the scaling with $|u|$ do not depend on $s$. The constant $C_u$ does. It is negative for a smooth step $v+c=cD_s\tanh(y/D_s)$, for which $w_2=0$ and $w_3=-2/D_s^2$ with $D_s<1$. We evaluated Eq.~\eqref{eq:integral} for steps with equal and with unequal sides, for several velocities and values of $s$, and the results agree with Eq.~\eqref{eq:main} [Fig.~\ref{fig:moving}(b)].
 
-\textbf{Critical observation:} Both new monomials have \textit{odd} spatial derivative count $n$. Under spatial parity $x \to -x$, these terms change sign. Therefore, in a system preserving spatial parity, $\gamma_{2,1} = \gamma_{2,2} = 0$ and there are \textit{no new dissipative corrections} at second order.
-
-In a BEC with transonic background flow $v(x)$, the $x \to -x$ symmetry \textit{is} broken by the flow profile, enabling both coefficients. This is a key physical insight: the frequency-dependent correction to the Hawking spectrum is a direct signature of the background flow breaking spatial parity.
-
-\subsection{Formal Verification}
-
-The counting formula~\eqref{eq:counting_formula} and the specific counts at first and second order are formalized as Lean~4 theorems:
-\begin{itemize}
-\item \texttt{firstOrder\_count}: Card of filter on $\text{Icc}(0,2) \times \text{Icc}(0,2)$ with $m+n=2$, $m$ even, equals 2.
-\item \texttt{secondOrder\_count}: Card of analogous filter with $m+n=3$ equals 2.
-\item \texttt{secondOrder\_count\_with\_parity}: With the additional constraint $n$ even (spatial parity), the count is 0.
-\end{itemize}
-
-All four counting lemmas have been formally verified by the Aristotle automated theorem prover (run \texttt{d61290fd}):
-\begin{itemize}
-\item \texttt{transport\_coefficient\_count}: General formula for all $N \geq 1$, proved via bijection with \texttt{Finset.range}.
-\item \texttt{firstOrder\_count}: Verified by \texttt{native\_decide} (finite decidable).
-\item \texttt{secondOrder\_count}: Verified by \texttt{native\_decide}.
-\item \texttt{secondOrder\_count\_with\_parity}: Verified by \texttt{native\_decide}; confirms zero coefficients survive spatial parity at second order.
-\end{itemize}
-These transport-coefficient counts are formally machine-verified in Lean~4.
-
-\section{Full Algebraic KMS at Second Order}
-\label{sec:kms}
-
-\subsection{The 14-Parameter General Action}
-
-The most general SK action through second derivative order has 14 independent coefficients: 9 from first order (Paper~I) and 5 new at level 3 (4 real + 1 imaginary cross-term).
-
-The complete algebraic KMS condition imposes 10 constraints:
-\begin{enumerate}
-\item Level $\leq 1$ real monomials killed: $r_3 = r_4 = r_5 = r_6 = 0$ (4 constraints)
-\item First-order FDR: $i_1 \cdot \beta = -r_2$, $i_2 \cdot \beta = r_1 + r_2$, $i_3 = 0$ (3 constraints)
-\item Level 3 time-reversal: $s_2 = 0$, $s_4 = 0$ (2 constraints)
-\item Second-order FDR: $j_{tx} \cdot \beta = s_1 + s_3$ (1 constraint)
-\end{enumerate}
-
-After imposing all 10 constraints, $14 - 10 = 4$ free parameters remain, corresponding to $(\gamma_1, \gamma_2, \gamma_{2,1}, \gamma_{2,2})$.
-
-\subsection{Strong Uniqueness Theorem}
-
-The analog of Paper~I's first-order uniqueness result:
-
-\textbf{Theorem} (\texttt{fullSecondOrder\_uniqueness}). \textit{Any general SK action (parameterized by 14 real coefficients) satisfying positivity and the full algebraic KMS condition is determined by exactly 4 transport coefficients $(\gamma_1, \gamma_2, \gamma_{2,1}, \gamma_{2,2})$ with $\gamma_1, \gamma_2 \geq 0$.}
-
-Aristotle (run \texttt{c4d73ca8}) proved this theorem in full. The proof constructs
-\texttt{CombinedDissipativeCoeffs} with $\gamma_1 = -c_{r2}$, $\gamma_2 = c_{r1} + c_{r2}$,
-$\gamma_{2,1} = c_{s1}$, $\gamma_{2,2} = c_{s3}$. Non-negativity of $\gamma_1$ and $\gamma_2$
-follows from positivity at specific field configurations combined with the FDR relations.
-Lagrangian equality is verified by substituting the KMS constraints and applying
-\texttt{field\_simp}/\texttt{ring}. This confirms that the second-order FDR relation
-$j_{tx} \cdot \beta = s_1 + s_3$ is correct. Aristotle found no counterexample.
-
-This theorem serves as a stress test of the KMS condition. In Paper~I, Aristotle discovered that the original KMS formulation was too weak (counterexample $c = (0,\ldots,0,1,0)$). The same could happen here: if Aristotle finds a counterexample to \texttt{fullSecondOrder\_uniqueness}, it would reveal that the second-order FDR relation $j_{tx} \cdot \beta = s_1 + s_3$ is incorrect and needs revision.
-
-\subsection{Positivity Constraint}
-
-The imaginary part of the combined action through second order takes the quadratic form
-\begin{equation}
-\text{Im}\, \mathcal{L} = \frac{\gamma_1}{\beta} \psi_a^2 + \frac{\gamma_2}{\beta} (\partial_t \psi_a)^2 + \frac{\gamma_{2,1} + \gamma_{2,2}}{\beta} (\partial_t \psi_a)(\partial_x \psi_a).
-\end{equation}
-
-For this to be non-negative definite for all field configurations, the associated matrix
-\begin{equation}
-M = \frac{1}{\beta} \begin{pmatrix} \gamma_1 & 0 & 0 \\ 0 & \gamma_2 & \tfrac{1}{2}(\gamma_{2,1} + \gamma_{2,2}) \\ 0 & \tfrac{1}{2}(\gamma_{2,1} + \gamma_{2,2}) & 0 \end{pmatrix}
-\end{equation}
-must be positive semidefinite. With the $(3,3)$ entry equal to zero, the only way for the $2 \times 2$ lower-right submatrix to be PSD is if the off-diagonal vanishes:
-\begin{equation}
-\label{eq:positivity_constraint}
-\gamma_{2,1} + \gamma_{2,2} = 0.
-\end{equation}
-
-This is a \textit{strong} constraint: at this truncation order, positivity forces $\gamma_{2,2} = -\gamma_{2,1}$, reducing the independent second-order parameters to one.
-
-\textbf{Physical interpretation:} The vanishing of $\gamma_{2,1} + \gamma_{2,2}$ means the second-order noise cross-term $(\partial_t \psi_a)(\partial_x \psi_a)$ has zero coefficient. This suggests that at second order, the noise structure remains diagonal in the derivative basis, a non-trivial consistency check from the positivity axiom.
-
-Aristotle (run \texttt{c4d73ca8}) proved this constraint by contradiction: if $\gamma_{2,1} + \gamma_{2,2} \neq 0$, one constructs a field configuration with $\partial_t \psi_a = 1$ and $\partial_x \psi_a = -(\gamma_2 + 1)/(\gamma_{2,1} + \gamma_{2,2})$, yielding $\text{Im}\,\mathcal{L} = -1/\beta < 0$, contradicting positivity. This formally establishes Eq.~\eqref{eq:positivity_constraint}.
-
-\subsection{Derivation from the CGL Dynamical KMS Transformation}
-\label{sec:cgl}
-
-The algebraic FDR constraints in \S\ref{sec:kms} (items 2 and 4) were initially adopted as axioms, with the second-order relation $j_{tx} \cdot \beta = s_1 + s_3$ conjectured from first-order pattern matching and validated by Aristotle stress tests. We now derive these constraints from the Crossley-Glorioso-Liu (CGL) dynamical KMS transformation~\cite{Crossley:2017}.
-
-\textbf{The CGL transformation.} In the classical limit of the Schwinger-Keldysh formalism, thermal equilibrium is encoded as a $\mathbb{Z}_2$ symmetry acting on the doubled fields as
-\begin{equation}
-\label{eq:cgl_transform}
-\tilde{\psi}_r(x) = \Theta\,\psi_r(x), \qquad
-\tilde{\psi}_a(x) = \Theta\!\left(\psi_a(x) + i\beta_0\,\partial_t\,\psi_r(x)\right),
-\end{equation}
-where $\Theta$ is time reversal ($t \to -t$). The effective action must satisfy $I_{\mathrm{EFT}}[\psi_r, \psi_a] = I_{\mathrm{EFT}}[\tilde\psi_r, \tilde\psi_a]$.
-
-\textbf{The master FDR formula.} The retarded kernel $K_R(\omega, k) = \sum_{m,n} c_{m,n}\,(-i\omega)^m\,(ik)^n$ decomposes into conservative (even-$\omega$) and dissipative (odd-$\omega$) parts. In Fourier space, the CGL invariance condition determines the noise kernel:
-\begin{equation}
-\label{eq:cgl_fdr}
-K_N(\omega, k) = \frac{-i}{\beta_0\,\omega}\left[K_R(\omega, k) - K_R(-\omega, k)\right] = \frac{2}{\beta_0\,\omega}\,\mathrm{Im}\!\left[K_R^{\mathrm{odd}}(\omega, k)\right].
-\end{equation}
-Even-in-$\omega$ terms cancel identically: a purely non-dissipative system correctly produces \textit{zero} noise.
-
-\textbf{Einstein relation.} At the simplest level ($L = 1$), a single dissipative monomial $-\gamma\,\psi_a\,\partial_t\psi_r$ gives $K_R = i\gamma\omega$, and the FDR yields $K_N = 2\gamma/\beta_0$, recovering the Einstein relation $\sigma = \gamma T$. This is formalized as \texttt{einstein\_relation} in \texttt{CGLTransform.lean} (Aristotle run \texttt{dab8cfc1}).
-
-\textbf{General-order pairing.} At each derivative level $L = 2j+1$ (odd), every dissipative coefficient $b_{2j_t+1, 2j_x}$ with $2j_t + 2j_x + 1 = L$ is paired with a noise bilinear $(\partial_t^{j_t}\partial_x^{j_x}\psi_a)^2$ via
-\begin{equation}
-\label{eq:general_fdr}
-i_{j_t, j_x} = -\frac{b_{2j_t+1, 2j_x}}{\beta_0}.
-\end{equation}
-Conservative (even-$\omega$) coefficients at even $L$ are unconstrained by the FDR. They derive from the free-energy functional. This is formalized as \texttt{cgl\_fdr\_general} and \texttt{cgl\_fdr\_spatial} (Aristotle run \texttt{2ca3e7e6}).
-
-\textbf{Connection to the algebraic FDR.} The CGL relation Eq.~\eqref{eq:general_fdr} determines noise from \textit{odd-$\omega$ dissipative} retarded terms, not from the even-$\omega$ conservative terms $r_1, r_2$ that appear in the algebraic FDR of \S\ref{sec:kms}. The connection proceeds through three steps:
-\begin{enumerate}
-\item \textit{CGL FDR}: $i_1 = \gamma_{\mathrm{diss}} / \beta_0$ (noise paired with odd-$\omega$ friction)
-\item \textit{Time-reversal cancellation}: the total odd-$\omega$ retarded coefficient vanishes ($b_{\mathrm{diss}} + c_{\mathrm{conservative}} = 0$), so $b_{\mathrm{diss}} = -c_{\mathrm{conservative}}$
-\item \textit{Model identification}: for the BEC acoustic metric, $c_{\mathrm{conservative}} = -r_2$ (the conservative odd-$m$ coefficient at level 1 is related to the spatial coefficient $r_2$)
-\end{enumerate}
-Chaining: $i_1 \cdot \beta = -b_{\mathrm{diss}} = c_{\mathrm{conservative}} = -r_2$, reproducing the algebraic relation $i_1\beta = -r_2$. At second order, the same chain gives $j_{tx} \cdot \beta = s_1 + s_3$ (formalized as \texttt{cgl\_implies\_secondOrderKMS}, Aristotle run \texttt{2ca3e7e6}). The model identification in step 3 is specific to the BEC system; the CGL FDR (steps 1--2) is universal.
-
-\textbf{Noise count pattern.} The FDR produces noise bilinears only at even EFT orders ($N = 0, 2, 4, \ldots$). At odd orders ($N = 1, 3, \ldots$), the dissipative terms generate an imaginary $K_N$ with no real noise bilinears. The number of independent noise coefficients at even order $N = 2n$ is $n + 1$, matching the transport coefficient counting formula $\mathrm{count}(N)$.
-
-\section{WKB Mode Analysis with Dissipative Corrections}
-\label{sec:wkb}
-
-\subsection{Dissipative Dispersion Relation}
-
-Including second-order terms, the dispersion relation in natural units ($\kappa = 1$, $c_s = 1$) becomes
-\begin{equation}
-(\omega - kv)^2 = k^2\left(1 + \tfrac{1}{4}D^2 k^2\right) - i\omega \Gamma(k, \omega),
-\end{equation}
-where $D = \xi \kappa / c_s$ is the dimensionless adiabaticity parameter (so the
-Bogoliubov quartic term carries the coefficient $D^2/4$ for $\xi = \hbar/(m c_s)$) and
-\begin{equation}
-\Gamma(k, \omega) = \gamma_1 k^2 + \gamma_2 \frac{\omega^2}{c_s^2} + \gamma_{2,1} k^3 + \gamma_{2,2} \omega^2 k
-\end{equation}
-is the full damping rate through second order.
-
-\subsection{Turning Point Shift}
-
-The WKB turning point (where the local wavenumber diverges) shifts into the complex $x$-plane by
-\begin{equation}
-\delta x_{\text{imag}} = \frac{c_s\,\Gamma_H}{2\kappa^2},
-\end{equation}
-where $\Gamma_H = (\gamma_1 + \gamma_2)(\kappa/c_s)^2$ is the first-order damping rate evaluated at $k = \kappa/c_s$ and $\omega = \kappa$, the scale set by the horizon. The connection formula across the complex turning point gives the modified Bogoliubov coefficient:
-\begin{equation}
-|\beta_\omega|^2 = \frac{1}{\exp\!\left\{2\pi\omega/[\kappa(1 + \delta_{\text{total}}(\omega))]\right\} - 1},
-\end{equation}
-where the total correction decomposes as
-\begin{equation}
-\delta_{\text{total}}(\omega) = \underbrace{\delta_{\text{disp}}}_{\text{const.}} + \underbrace{\delta_{\text{diss}}}_{\text{const.}} + \underbrace{\delta^{(2)}(\omega)}_{\text{freq.-dep.}} + \underbrace{\delta_{\text{cross}}}_{\text{small}}.
-\end{equation}
-
-\subsection{Frequency-Dependent Correction}
-
-The second-order contribution to the effective temperature is
-\begin{equation}
-\label{eq:delta2}
-\delta^{(2)}(\omega) = \frac{1}{\kappa}\left(\gamma_{2,1}\, k_H^3 + \gamma_{2,2}\, \frac{\omega^2 k_H}{c_s^2}\right),
-\end{equation}
-where $k_H(\omega)$ is the wavenumber at the horizon of a mode with frequency $\omega$.
-
-Using the positivity constraint $\gamma_{2,2} = -\gamma_{2,1}$, this simplifies to
-\begin{equation}
-\delta^{(2)}(\omega) = \frac{\gamma_{2,1}\, k_H}{\kappa} \left(k_H^2 - \frac{\omega^2}{c_s^2}\right).
-\end{equation}
-
-A key consequence of the positivity constraint is that $\delta^{(2)}(\omega)$ \textit{vanishes identically} for on-shell acoustic modes ($k = \omega/c_s$), since the factor $k_H^2 - \omega^2/c_s^2$ is then zero. The correction becomes nonzero only when the Bogoliubov dispersion relation shifts the horizon wavenumber off the acoustic shell:
-\begin{equation}
-k_H \approx \frac{\omega}{c_s}\left(1 - \tfrac{1}{8}\frac{\omega^2 \xi^2}{c_s^2}\right),
-\end{equation}
-so that $\gamma_{2,1} k_H (k_H^2 - \omega^2/c_s^2) \approx -\tfrac{1}{4}\gamma_{2,1}\xi^2\omega^5/c_s^5$. We estimate $\gamma_{2,1} \sim \gamma_1 \xi$, one more derivative at the cutoff $1/\xi$, with $\gamma_1 = \gamma_2$ from Beliaev damping. This gives
-\begin{equation}
-\delta^{(2)}(\omega) \approx -\frac{D^3}{8}\,\frac{\Gamma_{\text{Bel}}}{\kappa}\left(\frac{\omega}{\kappa}\right)^5 ,
-\end{equation}
-or $|\delta^{(2)}| \sim 10^{-12}$--$10^{-6}$ at $\omega = \kappa$--$5\kappa$ (Table~\ref{tab:corrections}), far below the first-order $\delta_{\text{diss}} \sim 10^{-5}$--$10^{-3}$.
-
-\subsection{Spectral Distortion}
-
-Unlike the constant first-order correction, $\delta^{(2)}(\omega)$ produces a \textit{spectral distortion}: the occupation number $n(\omega) = |\beta_\omega|^2$ deviates from a Planckian shape. The spectral distortion function
-\begin{equation}
-\Delta n(\omega) \equiv n(\omega) - n_{\text{Planck}}(\omega, T_1) \approx \frac{\omega}{T_1}\,\delta^{(2)}(\omega)\, n_{\text{Planck}}(1 + n_{\text{Planck}})
-\end{equation}
-is taken relative to the Planck spectrum at the temperature $T_1 = T_H(1 + \delta_{\text{disp}} + \delta_{\text{diss}})$, which already contains the constant first-order shift. It depends on frequency through $\delta^{(2)} \propto \omega^5$, which distinguishes it from a simple temperature shift.
-
-\section{Results: Corrected Hawking Spectrum}
-\label{sec:results}
-
-\subsection{Effective Temperature}
-
-The full effective temperature through second order is
-\begin{equation}
-T_{\text{eff}}(\omega) = T_H \left(1 + \delta_{\text{disp}} + \delta_{\text{diss}} + \delta^{(2)}(\omega)\right),
-\end{equation}
-where the frequency dependence enters only at second order and beyond.
-
-\begin{table*}
+\begin{figure*}[htb]
 \centering
-% Autogenerated by scripts/render_paper_tables.py from
-% papers/paper2_second_order/tables.py.
-\input{tables/table1_corrections.tex}
-\caption{Correction hierarchy for three BEC configurations. The potassium and sodium rows are projections, and the sodium row is a condensate in one spin state. The first-order corrections $\delta_{\text{disp}}$ and $\delta_{\text{diss}} = \Gamma_{\text{Bel}}/\kappa$ are evaluated at $\omega = \kappa$. The second-order correction $\delta^{(2)}$ uses the Bogoliubov-corrected horizon wavenumber $k_H$; it vanishes on the acoustic shell ($k = \omega/c_s$) due to the positivity constraint $\gamma_{2,1} + \gamma_{2,2} = 0$. The adiabaticity $D = \kappa\xi/c_s$ takes the healing length of the upstream condensate and the speed of sound at the horizon. All transport coefficients are estimated from Beliaev damping.}
-\label{tab:corrections}
-\end{table*}
+\includegraphics[width=0.9\textwidth]{figures/fig1_moving_gas_temperature.png}
+\caption{(a)~Damping rate of sound along $+x$ (solid) and $-x$ (dashed), Eq.~\eqref{eq:direction}. One of the waves grows in the shaded ranges. (b)~Change of the temperature of the outgoing sound for the step $v+c=cD_s\tanh(y/D_s)$ with $D_s=0.5$, $\gamma\kappa/c^2=10^{-3}$ and $s=0$, for three temperatures of the gas. Lines are Eq.~\eqref{eq:main} and symbols the integral~\eqref{eq:integral}. In the shaded range sound grows on the supersonic side.}
+\label{fig:moving}
+\end{figure*}
 
-\subsection{Hierarchy of Corrections}
+The two terms scale in opposite ways for a simple reason. Reducing $|u|$ reduces the damping of the outgoing wave, narrows the region near the horizon that contributes, and so reduces the effect of the shape of the flow. Thermal noise behaves differently. A slow gas stays longer in this region, its noise keeps its phase for longer, and it adds to a larger amplitude.
+
+If the thermal term is large, Eq.~\eqref{eq:integral} gives
+\begin{equation}
+\label{eq:hot}
+T_{\rm eff}\to T_{\rm gas}\sqrt{\frac{\gamma\kappa}{\pi c|u|}} .
+\end{equation}
+
+\subsection{A gas that moves with the condensate}
+
+For $u=v(x)$ the same calculation gives
+\begin{equation}
+\label{eq:comoving}
+\frac{T_{\rm eff}}{T_H}=1+\frac{\gamma\kappa}{c^2}\left[\frac1{12}-\frac{w_2}3-\frac{w_2^2}2+\frac{w_3}3+\frac16\left(\frac{T_{\rm gas}}{T_H}\right)^2\right].
+\end{equation}
+Ref.~\cite{PaperI} found this expression from the model of Robertson and Parentani \cite{RobertsonParentani2015}. That model corresponds to $s=0$ and contains a dispersive term $\gamma^2k^4$, chosen such that the wave equation factorizes. Numerically, Eq.~\eqref{eq:comoving} holds without this term and for every $s$ we tried between 0 and 1. In a uniform fluid the two forms of damping cannot be told apart at this order \cite{PaperI}. Near a horizon they cannot be told apart either, as long as the gas moves with the condensate.
+
+\subsection{Range of validity}
+
+Equation~\eqref{eq:main} requires that both terms are small and that the weight~\eqref{eq:weight} lies inside the region where the expansion~\eqref{eq:profile} holds. It describes frequencies far below $|u|k$ at the wavenumber $k\sim\sqrt{\kappa/(\gamma|u|/c)}$ of the damping. Both conditions fail for $u\to0$ at fixed $\gamma$ and $T_{\rm gas}$.
+
+Stability sets a stronger limit. On the supersonic side Eq.~\eqref{eq:direction} requires
+\begin{equation}
+\label{eq:stable}
+|u|\ge|v|-c .
+\end{equation}
+A gas at rest relative to the horizon violates this for every supersonic flow. Sound on that side then grows at the rate $\gamma k^2(|v|/c-1)$. Such a flow can exist for a limited time only, and Eq.~\eqref{eq:main} does not describe it.
+
+The model leaves out dispersion, a density that varies with $x$, and damping that is not proportional to $k^2$. In a dilute gas without collisions the damping is linear in $k$ \cite{PitaevskiiStringari1997Landau}, and the result does not carry over.
+
+\section{Condensate flows}
+\label{sec:flows}
 
 \begin{table}
 \centering
-% Autogenerated by scripts/render_paper_tables.py from
-% papers/paper2_second_order/tables.py.
-\input{tables/table2_hierarchy.tex}
-\caption{Correction hierarchy through second EFT order. The second-order correction is the first to introduce both frequency dependence and sensitivity to spatial parity breaking.}
-\label{tab:hierarchy}
+\input{tables/table1_gas_velocity.tex}
+\caption{Velocity of the gas in units of the speed of sound $c$ at the horizon, and the factor $c/|u|$ by which the thermal term exceeds that for $|u|=c$. The model flows are those of Ref.~\cite{PaperI}. The first case is a gas with the upstream velocity of the condensate. The second is the slowest gas allowed by Eq.~\eqref{eq:stable} with the local speed of sound far downstream.}
+\label{tab:flows}
 \end{table}
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig1_transonic.pdf}
-\caption{Transonic BEC background profiles for three experimental setups. Panel~(a) shows flow velocity $v(x)$ (solid) and sound speed $c_s(x)$ (dashed). Panel~(b) shows the Mach number $M = v/c_s$, with the sonic horizon at $M=1$. Panel~(c) shows the density profile from continuity.}
-\label{fig:transonic}
-\end{figure}
+Table~\ref{tab:flows} applies the result to three model flows in which the speed of sound changes with the density. The thermal term contains only values at the horizon and can be used there. The constant $C_u$ would need the coupling to the density, and we do not give it.
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig2_correction_hierarchy.pdf}
-\caption{Correction hierarchy for the Hawking temperature. The dispersive correction $\delta_{\text{disp}}$ (blue) is the known result; the dissipative correction $\delta_{\text{diss}}$ (gold) is the new result of this work. Dashed lines show experimental sensitivity thresholds.}
-\label{fig:correction_hierarchy}
-\end{figure}
+If a step is swept through a trapped condensate and the gas is at rest in the trap, the gas has the upstream velocity of the condensate. It is slower than $c$ at the horizon, and the thermal term is about a fifth to a quarter larger than for a gas that moves along. The limit of stability allows a factor of at most $1.7$ in these flows. A larger factor needs a shallower step. For the smooth step above the limit is $1/D_s$.
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig3_parameter_space.pdf}
-\caption{Parameter space of corrections in the $(D, \gamma/\kappa)$ plane. Star markers show experimental configurations. The EFT is valid for $D < 1$.}
-\label{fig:parameter_space}
-\end{figure}
+If the obstacle is at rest in the trap together with the gas and the condensate is driven through it, the supersonic side is unstable.
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig4_cgl_fdr_pattern.pdf}
-\caption{CGL FDR monomial counting at each EFT order $N$. Dissipative (odd-$\omega$) terms are paired with noise via the CGL condition. Conservative (even-$\omega$) terms are unconstrained. The counting formula $\mathrm{count}(N) = \lfloor(N+1)/2\rfloor + 1$ is overlaid.}
-\label{fig:cgl_pattern}
-\end{figure}
+Relative motion can be controlled in an experiment, for instance by moving the obstacle at a different speed and driving the condensate accordingly. At fixed flow relative to the horizon and fixed gas temperature, $T_{\rm eff}-T_H$ then changes with $|u|$ according to Eq.~\eqref{eq:main}, while $T_H$ does not. This separates the effect of the gas from the Hawking temperature without any change of $\kappa$.
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig5_even_odd_kernel.pdf}
-\caption{Decomposition of $K_R$ into even-$\omega$ (conservative) and odd-$\omega$ (dissipative) components. The CGL FDR extracts only the odd part; even terms cancel and produce zero noise.}
-\label{fig:even_odd}
-\end{figure}
+\section{Statements proved in Lean}
+\label{sec:lean}
 
-\begin{figure}[htb]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig6_on_shell_vanishing.pdf}
-\caption{On-shell vanishing of $\delta^{(2)}$. With the positivity constraint $\gamma_{2,2} = -\gamma_{2,1}$, the correction vanishes exactly at $k = \omega/c_s$ and is nonzero only via Bogoliubov off-shell dispersion ($\sim 10^{-12}$--$10^{-6}$, Table~\ref{tab:corrections}).}
-\label{fig:on_shell}
-\end{figure}
-
-\subsection{Formal Verification Status}
-
-The Phase~2 Lean~4 formalization extends Paper~I with two new modules:
-
-\texttt{SecondOrderSK.lean}: Monomial enumeration, full algebraic KMS, strong uniqueness theorem, and positivity constraint. All 6 sorry gaps proved by Aristotle across two runs (\texttt{d61290fd} for counting lemmas, \texttt{c4d73ca8} for stress tests).
-
-\texttt{WKBAnalysis.lean}: Dissipative dispersion relation, turning point structure, and WKB connection. The turning point shift proved by witness construction (Aristotle run \texttt{c4d73ca8}).
-
-\textbf{Verification status: 22/22 sorry gaps filled} across the combined Phase~1+2 formalization. \textbf{Zero sorry remaining.} All proofs compile with standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
-
-\subsubsection{Robustness Stress Tests (Aristotle Round 4), COMPLETE}
-
-We subjected the framework to systematic stress tests, deliberate modifications of the axioms designed to test \textit{whether} (not just that) the results are correct. All 9 gaps were proved by Aristotle (run \texttt{3eedcabb}, March 24, 2026).
-
-\subsubsection{Gap Closure (Aristotle Round 5), TOTAL-DIVISION STRENGTHENING, COMPLETE}
-
-Round 5 closed three final sorry gaps targeting the remaining gap between "proof is valid" and "proof exercises all the physics" (Aristotle run 518636d7, March 24, 2026). The key insight: Lean~4's total division (0/0 = 0) meant that earlier theorems with $\kappa > 0$ hypotheses were satisfied vacuously when those hypotheses went unused. Round 5 adds three theorems where $\kappa > 0$ is genuinely load-bearing:
+The module \texttt{QuadraticDynamicalKMS} of the library \texttt{SKEFTHawking} contains, in Lean~4 with Mathlib:
 \begin{itemize}
-\item \texttt{turning\_point\_shift\_nonzero}: Nonzero damping $\Gamma_H > 0$ implies nonzero turning point shift $\delta x_{\text{imag}} > 0$ (requires $\kappa > 0$). \textbf{\ensuremath{\checkmark} PROVED}. One-liner div\_ne\_zero.
-\item \texttt{firstOrder\_correction\_zero\_iff}: True biconditional: $\delta_{\text{diss}} = 0 \iff \Gamma_H = 0$ (requires $\kappa > 0$ to distinguish cases). \textbf{\ensuremath{\checkmark} PROVED}. Via div\_eq\_iff hk.ne'.
-\item \texttt{dampingRate\_eq\_zero\_iff}: True biconditional: $\Gamma(k, \omega) = 0$ for all $k, \omega \iff$ all $\gamma_i = 0$ (requires $c_s \neq 0$ to avoid 0/0). \textbf{\ensuremath{\checkmark} PROVED}. Forward direction evaluates at 4 specific $(k,\omega)$ pairs.
+\item \texttt{isMovingKMS\_iff}: for actions quadratic in the fields, invariance under the combined reversal is equivalent to Eq.~\eqref{eq:fdr}, with the frequency in the frame of the gas.
+\item \texttt{isMovingKMS\_cubic\_iff}: the relations between all damping and noise coefficients with up to three derivatives, for every relative velocity.
+\item \texttt{damping\_count\_moving}, \texttt{damping\_count} and \texttt{damping\_count\_even}: the numbers of index pairs $(m,n)$ in Sec.~\ref{sec:damping}.
 \end{itemize}
-All three gaps were submitted to Aristotle and proved, closing the gap between what was provable and what captures the full physics. Combined cleanup: removed unused \texttt{hN} from transport coefficient count, stripped unused simp arguments. \textbf{Status: 40/40 ALL PROVED, 14 Phase 1 + 8 Phase 2 core + 10 Round 4 + 3 Round 5 + 5 Direction D CGL. ZERO SORRY REMAINING.}
-
-\textbf{FDR sign sensitivity.} The second-order FDR $j_{tx} \cdot \beta = s_1 + s_3$, originally conjectured from first-order pattern matching and now understood as arising from the CGL dynamical KMS condition applied to the odd-in-$\omega$ dissipative sector (Direction~D, \texttt{CGLTransform.lean}), was tested against the alternative $j_{tx} \cdot \beta = s_1 - s_3$ (\texttt{altFDR\_uniqueness\_test}). Aristotle proved this test as a \textbf{negation}, that is, proved $\neg(\forall...)$ via explicit counterexample $c = \langle 1,-1,0,0,0,0,1,0,0,1,0,1,0,0 \rangle$, $\beta=1$. This is the \textbf{correct outcome}, confirming the FDR sign is physically meaningful and uniquely determined by the SK framework. An analogous test at first order (\texttt{firstOrder\_altSign\_uniqueness\_test}) replacing $i_1 \cdot \beta = -r_2$ with $i_1 \cdot \beta = +r_2$ similarly proved as negation via counterexample $c = \langle 1,1,0,0,0,0,1,2,0 \rangle$, $\beta=1$.
-
-\textbf{Relaxed positivity.} Dropping the $i_3 = 0$ constraint introduces a fifth free parameter $\gamma_x$ controlling $(\partial_x \psi_a)^2$ noise. The test \texttt{relaxed\_positivity\_weakens} verified that the strict constraint $\gamma_{2,1} + \gamma_{2,2} = 0$ relaxes to the predicted inequality $(\gamma_{2,1} + \gamma_{2,2})^2 \leq 4\gamma_2 \gamma_x \beta$, confirming the PSD condition on the extended $4 \times 4$ imaginary quadratic form.
-
-\textbf{KMS optimality.} Test \texttt{firstOrder\_KMS\_optimal} proved the biconditional: positivity under \texttt{FirstOrderKMS} is equivalent to $i_1 \geq 0 \wedge i_2 \geq 0$, with no additional hidden relations. This confirms the first-order constraint is optimal.
-
-\textbf{No-dissipation limit.} Tests \texttt{no\_dissipation\_zero\_damping}, \texttt{turning\_point\_no\_shift}, and \texttt{firstOrder\_correction\_zero\_iff\_no\_dissipation} verify that all corrections vanish cleanly when all transport coefficients equal zero, strengthening the WKB and dissipative correction analysis.
-
-\textbf{Third-order count.} Test \texttt{thirdOrder\_count} proved by \texttt{native\_decide} that count(3) = 3, extending the counting formula to the next order.
-
-\textbf{Key discovery:} WKB analysis revealed that the damping rate $\Gamma_H$ depends on all four gammas $(\gamma_1, \gamma_2, \gamma_{2,1}, \gamma_{2,2})$, not just the first-order coefficients. This is an important finding: the second-order transport coefficients modify the dissipative dispersion relation in a non-trivial way.
-
-\textbf{Status:} All proofs complete. Combined tally: $40/40$ across 8 Aristotle runs (14 Phase~1 core $+$ 8 Phase~2 core $+$ 10 Round~4 stress tests $+$ 3 Round~5 total-division strengthening $+$ 5 Direction~D CGL derivation). Zero sorry remaining.
+Equations~\eqref{eq:direction}--\eqref{eq:comoving} are not formalized. They rest on the derivation above and on the numerical evaluation of Eq.~\eqref{eq:integral}.
 
 \section{Discussion}
 \label{sec:discussion}
 
-\subsection{Parity as a Probe of Background Flow}
+The motion of the gas enters the temperature of the horizon at the same order as the damping itself. An estimate that uses only the damping rate of the outgoing wave gets the thermal part wrong. The rate falls with $|u|$ and the thermal disturbance rises.
 
-The striking result that all second-order corrections require broken spatial parity provides a clean experimental signature: if one could prepare a BEC with a spatially symmetric sonic horizon (flow profile invariant under $x \to -x$), the second-order corrections would vanish identically. Any observed frequency dependence in the Hawking spectrum would then be a direct probe of the flow asymmetry.
-
-\subsection{Comparison with Dispersive Corrections}
-
-Unlike the dispersive correction $\delta_{\text{disp}} = O(D^2)$ which arises from the Bogoliubov quartic dispersion, the second-order dissipative correction, $\delta^{(2)} \propto \omega^5$ for Bogoliubov modes, has different frequency scaling and opposite parity behavior. At low frequencies $\omega \ll \Lambda$, the dispersive correction dominates; at frequencies approaching the EFT cutoff, the dissipative second-order correction may become comparable. This provides a diagnostic for separating the two effects experimentally.
-
-\subsection{Implications for Trans-Planckian Physics}
-
-The positivity constraint $\gamma_{2,1} + \gamma_{2,2} = 0$ is a non-trivial consequence of the microscopic unitarity encoded in the SK axioms. It reduces the number of free parameters from 4 to 3 through second order, consistent with the general expectation that unitarity constraints become progressively more restrictive at higher orders. This pattern has implications for the trans-Planckian problem: the space of allowed dissipative UV completions is smaller than naive parameter counting suggests.
-
-\subsection{Resolved Questions}
-
-All four theoretical questions raised during the Phase~2 development have been resolved:
-
-\begin{enumerate}
-\item \textbf{Relaxed positivity (RESOLVED).} When the $(\partial_x \psi_a)^2$ monomial is included, the strict constraint $\gamma_{2,1} + \gamma_{2,2} = 0$ relaxes to $(\gamma_{2,1} + \gamma_{2,2})^2 \leq 4\gamma_2 \gamma_x \beta$ (Aristotle: \texttt{relaxed\_positivity\_weakens}). The CGL derivation shows this FDR pairs noise with odd-$\omega$ dissipation via $K_N = -i[K_R(\omega) - K_R(-\omega)]/(\beta_0\omega)$.
-
-\item \textbf{Experimental observability.} The spectral distortion is set by $|\delta^{(2)}| \sim 10^{-12}$--$10^{-6}$ for the three configurations (Table~\ref{tab:corrections}), which is out of reach of current experiments.
-
-\item \textbf{Boundary terms near horizon (RESOLVED).} IBP with position-dependent $\gamma(x)$ generates gradient corrections proportional to $\partial_x\gamma$. Relative to the leading noise term their magnitude is $O(D) = O(\kappa\xi/c_s)$, between $1.2\%$ and $1.5\%$ for the three configurations. The extra monomial is already captured by the relaxed framework (Aristotle: \texttt{relaxed\_uniqueness\_test}).
-
-\item \textbf{KMS optimality (RESOLVED).} The first-order FDR is optimal: positivity $\Leftrightarrow (i_1 \geq 0 \wedge i_2 \geq 0)$ with no additional hidden relations (Aristotle: \texttt{firstOrder\_KMS\_optimal}).
-\end{enumerate}
-
-\section{Conclusion}
-
-We have extended the SK-EFT analysis of dissipative Hawking radiation to second order in the derivative expansion, establishing the counting formula for transport coefficients, the role of spatial parity, the positivity constraint, and the frequency-dependent spectral distortion. A key finding is that the positivity constraint $\gamma_{2,1} + \gamma_{2,2} = 0$ causes the second-order correction $\delta^{(2)}(\omega)$ to vanish on the acoustic shell, making it observable only through Bogoliubov dispersion at the level of $10^{-12}$--$10^{-6}$ for the three configurations. The formal verification program comprises 40 Lean~4 theorems proved across 8 Aristotle runs, including stress tests of FDR sign sensitivity, relaxed positivity, KMS optimality, the no-dissipation limit, and a first-principles CGL dynamical KMS derivation of the fluctuation-dissipation relation at arbitrary derivative order (Direction~D). This provides the theoretical framework for precision measurements of the Hawking spectrum in next-generation BEC experiments.
+Three steps are open. The coefficient $\gamma$ and the share $s$ need a kinetic calculation for a trapped gas. The third noise term, which exists only with relative motion, adds a further constant to $C_u$ and has to be determined with them. The linear damping of a gas without collisions needs a treatment of its own.
 
 \begin{acknowledgments}
-We thank the developers of Lean~4 and Mathlib for the formal verification infrastructure, and the Harmonic team for access to the Aristotle automated theorem prover.
+Numerical work used Python with NumPy and Plotly. We thank the developers of Lean~4 and Mathlib.
 \end{acknowledgments}
 
 \begin{thebibliography}{99}
 
-\bibitem{PaperI} J.~Roehm, ``Dissipative EFT Corrections to Analog Hawking Radiation in BEC Sonic Black Holes,'' (2026). [Paper~I of this series.]
+\bibitem{PaperI} J.~Roehm, ``Dissipative EFT Corrections to Analog Hawking Radiation in BEC Sonic Black Holes'' (2026), companion paper.
 
-\bibitem{Hawking:1974} S.~W.~Hawking, \textit{Nature} \textbf{248}, 30 (1974).
+\bibitem{Hawking1974} S.~W.~Hawking, \textit{Nature} \textbf{248}, 30 (1974).
 
-\bibitem{Unruh:1981} W.~G.~Unruh, \textit{Phys.\ Rev.\ Lett.} \textbf{46}, 1351 (1981).
+\bibitem{Unruh1981} W.~G.~Unruh, \textit{Phys.\ Rev.\ Lett.} \textbf{46}, 1351 (1981).
 
-\bibitem{Son:2002} D.~T.~Son, \emph{Low-Energy Quantum Effective Action for Relativistic Superfluids}, hep-ph/0204199; see also S.~Endlich, A.~Nicolis, R.~A.~Porto, and J.~Wang, \textit{Phys.\ Rev.\ D} \textbf{88}, 105001 (2013) for the non-relativistic adaptation used here.
+\bibitem{deNova2019} J.~R.~Mu\~noz de Nova, K.~Golubkov, V.~I.~Kolobov, and J.~Steinhauer, \textit{Nature} \textbf{569}, 688 (2019).
 
-\bibitem{Crossley:2017} M.~Crossley, P.~Glorioso, and H.~Liu, \textit{JHEP} \textbf{1709}, 095 (2017).
+\bibitem{Steinhauer2014} J.~Steinhauer, \textit{Nat.\ Phys.} \textbf{10}, 864 (2014).
 
-\bibitem{Jana:2020} S.~Jana, R.~Loganayagam, and M.~Rangamani, \textit{JHEP} \textbf{2005}, 064 (2020).
+\bibitem{Adamek2013} J.~Adamek, X.~Busch, and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{87}, 124039 (2013); arXiv:1301.3011.
 
-\bibitem{Coutant:2014} O.~Coutant and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{90}, 121501(R) (2014).
+\bibitem{RobertsonParentani2015} S.~Robertson and R.~Parentani, \textit{Phys.\ Rev.\ D} \textbf{92}, 044043 (2015); arXiv:1506.02287.
 
-\bibitem{Steinhauer:2019} J.~R.~Mu\~noz de Nova, K.~Golubkov, V.~I.~Kolobov, and J.~Steinhauer, \textit{Nature} \textbf{569}, 688 (2019).
+\bibitem{Crossley2017} M.~Crossley, P.~Glorioso, and H.~Liu, \textit{JHEP} \textbf{09}, 095 (2017).
 
-\bibitem{Berti:2025} A.~Berti, L.~Fernandes, S.~Butera, A.~Recati, M.~Wouters, and I.~Carusotto, Comptes Rendus Physique \textbf{25} (S2), 181--216 (2024 volume; online 2025); arXiv:2408.17292; DOI: 10.5802/crphys.226.
+\bibitem{Crossley2017II} P.~Glorioso, M.~Crossley, and H.~Liu, \textit{JHEP} \textbf{09}, 096 (2017).
+
+\bibitem{GloriosoLiu2018TASI} P.~Glorioso and H.~Liu, \textit{Proc.\ Sci.} \textbf{TASI2017}, 008 (2018); arXiv:1805.09331.
+
+\bibitem{Iigaya2006} K.~Iigaya, S.~Konabe, I.~Danshita, and T.~Nikuni, \textit{Phys.\ Rev.\ A} \textbf{74}, 053611 (2006); arXiv:cond-mat/0606398.
+
+\bibitem{PitaevskiiStringari1997Landau} L.~P.~Pitaevskii and S.~Stringari, \textit{Phys.\ Lett.\ A} \textbf{235}, 398 (1997).
 
 \end{thebibliography}
 

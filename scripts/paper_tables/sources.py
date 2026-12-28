@@ -85,79 +85,28 @@ def _table_prose(text: str) -> str:
     return _escape_latex_text(text)
 
 
-def correction_types() -> list[dict]:
-    """The EFT correction hierarchy (Paper 2 Table 2). Each correction's
-    scaling / frequency-dependence / spatial-parity. Static reference;
-    encoded here so the paper inherits the authoritative taxonomy if
-    future work adds new correction types.
+def moving_gas_rows(platforms: list[str]) -> list[dict]:
+    """Table 1 of Paper 2: the velocity of the gas in the frame of the horizon, for the model flows.
+
+    In units of the upstream speed of sound the velocity is ``M`` upstream and ``1/M`` downstream, where the speed
+    of sound is ``M``. At the horizon both are ``M**(1/3)``.
     """
-    return [
-        {
-            'correction': r'$\delta_{\text{disp}}$',
-            'scaling':    r'$D^2$',
-            'omega_dep':  'No',
-            'parity':     'Even',
-        },
-        {
-            'correction': r'$\delta_{\text{diss}}$',
-            'scaling':    r'$\Gamma_H/\kappa$',
-            'omega_dep':  'No',
-            'parity':     'Even',
-        },
-        {
-            'correction': r'$\delta^{(2)}(\omega)$',
-            'scaling':    r'$D^3 (\Gamma_H/\kappa)(\omega/\kappa)^5$',
-            'omega_dep':  r'\textbf{Yes}',
-            'parity':     r'\textbf{Odd}',
-        },
-        {
-            'correction': r'$\delta_{\text{cross}}$',
-            'scaling':    r'$D^2 \cdot \Gamma_H/\kappa$',
-            'omega_dep':  'No',
-            'parity':     'Even',
-        },
-    ]
+    import src.core.transonic_background as tb
 
-
-def second_order_corrections(platform: str) -> dict[str, float]:
-    """First- and second-order corrections of one BEC configuration.
-
-    Units with κ = c = 1 at the horizon, so ξ = D. δ^(2) is taken at the
-    wavenumber that solves the Bogoliubov relation ω² = k²(1 + D²k²/4). It is
-    zero at k = ω.
-    """
-    import math
-
-    import src.wkb.spectrum as spectrum
-    from src.core.formulas import dispersive_correction, second_order_correction
-
-    p = getattr(spectrum, _WKB_PLATFORM_FACTORIES[platform])()
-
-    def second(omega: float) -> float:
-        k = omega * math.sqrt(2.0 / (1.0 + math.sqrt(1.0 + (p.D * omega) ** 2)))
-        return second_order_correction(k, omega, p.c_s, p.gamma_2_1, p.gamma_2_2, p.kappa)
-
-    return {
-        'D': p.D,
-        'disp': dispersive_correction(p.D),
-        'diss': p.gamma_dim,
-        'second': second(1.0),
-        'second_5': second(5.0),
-    }
-
-
-def second_order_rows(platforms: list[str]) -> list[dict]:
-    """Rows of Table 1 of Paper 2: one configuration per row."""
-    labels = {
-        'Steinhauer': r'Steinhauer ${}^{87}$Rb',
-        'Heidelberg': r'Heidelberg ${}^{39}$K',
-        'Trento': r'Trento ${}^{23}$Na',
-    }
-    rows = []
+    rows = [{'parameter': name} for name in (
+        'Mach number upstream',
+        r'$|u|/c$ at upstream velocity',
+        r'\quad factor $c/|u|$ of the thermal term',
+        r'Smallest stable $|u|/c$',
+        r'\quad factor $c/|u|$ of the thermal term',
+    )]
     for p in platforms:
-        v = second_order_corrections(p)
-        rows.append({'label': labels[p], 'D': f"{v['D']:.3f}",
-                     **{k: _format_sci(v[k]) for k in ('disp', 'diss', 'second', 'second_5')}})
+        params = getattr(tb, _PLATFORM_FACTORIES[p])()
+        mach = params.velocity_upstream / params.sound_speed_upstream
+        horizon = mach ** (1 / 3)
+        upstream, slowest = mach / horizon, (1 / mach - mach) / horizon
+        for row, value in zip(rows, (mach, upstream, 1 / upstream, slowest, 1 / slowest)):
+            row[p] = f'{value:.2f}'
     return rows
 
 

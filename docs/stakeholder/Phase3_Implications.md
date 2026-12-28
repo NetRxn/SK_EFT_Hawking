@@ -13,7 +13,7 @@
 
 Phase 3 delivered three waves of results that fundamentally reshape the research program's scope and strategic position:
 
-1. **The EFT is systematically complete through third order** with a parity alternation theorem proving that even-order corrections require broken symmetry while odd-order corrections are universal.
+1. **Damping terms are counted at every order.** Terms with an even number of derivatives do not damp sound, so after the leading terms the next ones have five derivatives.
 
 2. **Non-Abelian gauge structure is universally erased by hydrodynamization** — a structural theorem closing the most important question about whether fluid systems can carry the Standard Model's strong and weak forces. Only electromagnetism survives.
 

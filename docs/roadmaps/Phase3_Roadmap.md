@@ -11,7 +11,7 @@
 **What Phases 1+2 established:**
 - SK-EFT dissipative corrections to analog Hawking radiation through second order
 - 40/40 Lean 4 theorems (zero sorry), Aristotle automated prover, 64/64 Python tests, 11/11 validation checks
-- Key results: δ_diss = Γ_H/κ (first order), δ^(2)(ω) ∝ ω³ spectral distortion (second order), counting formula count(N) = ⌊(N+1)/2⌋ + 1, CGL FDR derivation, positivity constraint γ_{2,1}+γ_{2,2}=0, on-shell vanishing
+- Key results: δ_diss = Γ_H/κ (first order), CGL FDR derivation, on-shell vanishing. The second-order results of Phase 2 do not hold, see `Phase2_Roadmap.md` §2
 - All 4 open questions resolved (FDR correctness, relaxed positivity, boundary terms O(D)~1.3%, KMS optimality)
 - Two paper drafts with 6 figures each: `papers/paper1_first_order/paper_draft.tex` (PRL), `papers/paper2_second_order/paper_draft.tex` (PRD)
 - Presentation work **COMPLETE**: 12 Plotly figures (6 Phase 1 + 6 Phase 2), 4 notebooks execute cleanly (47 code cells), all docs synced
@@ -100,11 +100,10 @@
 - [x] Update enumeration.py with third-order support + parity alternation analysis
 - [x] Tests (36 new tests, 100/100 total)
 
-**Key finding:** The **parity alternation theorem** is a new qualitative result:
-- At odd EFT order N (1, 3, 5, ...): all monomials are parity-preserving → corrections exist universally
-- At even EFT order N (2, 4, 6, ...): all monomials require broken parity → corrections only with background flow
+**Status of the finding:** the parity alternation is a statement about derivative monomials. It does not describe damping, because terms with an even number of derivatives do not damp (`Phase2_Roadmap.md` §2, issue #763). As a statement about monomials:
+- At odd EFT order N (1, 3, 5, ...): all monomials are parity-preserving
+- At even EFT order N (2, 4, 6, ...): all monomials are odd in x
 - The ∂⁴_x monomial mirrors the Bogoliubov superluminal dispersion ℏ²k⁴/4m², connecting EFT to UV physics
-- Spectral correction δ^(3)(ω) ∝ ω⁴ is EVEN in frequency (unlike odd ω³ at second order)
 
 **Estimated LOE:** 1-2 days
 **Risk:** Very low. Same methodology, proven infrastructure.
@@ -478,7 +477,7 @@ When modifying physics results or proof counts, these must stay synced:
 | **Code** | `src/core/constants.py` (ARISTOTLE_THEOREMS, TOTAL_THEOREMS), `src/__init__.py`, `scripts/validate.py` (expected counts, forbidden set), `src/core/formulas.py`,  |
 | **Papers** | `papers/paper1_first_order/paper_draft.tex`, `papers/paper2_second_order/paper_draft.tex`, `papers/paper3_gauge_erasure/paper_draft.tex`, `papers/paper4_wkb_connection/paper_draft.tex` |
 | **Notebooks** | All 10 `.ipynb` files (summary cells, verification sections) |
-| **Stakeholder docs** | `docs/stakeholder/Phase2_companion_guide.md`, `Phase2_Strategic_Positioning.md`, `Phase2_Implications.md`, `Phase1_Implications.md`, `companion_guide.md` |
+| **Stakeholder docs** | `docs/stakeholder/Phase2_Implications.md`, `Phase1_Implications.md`, `companion_guide.md` |
 | **Roadmaps** | `docs/roadmaps/Phase2_Roadmap.md`, `docs/roadmaps/Phase3_Roadmap.md` |
 | **Root** | `SK_EFT_Hawking_Inventory.md`, `README.md` | 
 | **Top-level** | `README.md`, `CLAUDE.md`, `Fluid-Based Approach to Fundamental Physics  Feasibility Study.md`, `Fluid-Based Approach to Fundamental Physics- Consolidated Critical Review v3.md` |

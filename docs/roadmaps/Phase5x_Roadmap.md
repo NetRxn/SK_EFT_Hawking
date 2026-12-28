@@ -420,7 +420,7 @@ Lean Formalization Targets:
   1. **MOND force with FDR noise** (Rank 1 payoff): irreducible scatter in RAR at ~10⁻⁵-10⁻³ level from phonon FDR
   2. **Cluster merger sonic boom** (Rank 1 observable): Landau criterion threshold — subsonic (pass-through) vs supersonic (friction); a compressed layer of unknown size
   3. **Backreaction → core-cusp**: Hawking emission extracts energy from condensate, reducing μ and c_s, flattening density profile (acoustic BH extremality direction)
-  4. **Two-fluid transport coefficients**: SK-EFT counting formula for superfluid-normal 2-fluid SFDM gives N_coeff = ⌊(N+1)/2⌋ + 1 + N_v
+  4. **Two-fluid transport coefficients**: the count of damping terms for a superfluid and a normal fluid with relative motion is L at odd derivative order L, and (L+1)/2 without relative motion
 - **SFDM vs Fuzzy DM discriminator**: healing length ξ_SFDM ~ sub-mm vs ξ_FDM ~ 1 kpc — SK-EFT dispersive correction δ_disp ∝ (κξ/c_s)² is negligible for SFDM but O(1) for FDM at galactic scales
 
 **Cluster mergers.** The current estimate, its assumptions and its limits are in

@@ -26,7 +26,7 @@
 **What Phases 1-4 established (verified 2026-03-28, 14/14 validation checks):**
 - 216 theorems + 1 axiom (zero sorry, 56 Aristotle-proved across 18 runs)
 - 822 tests, 16 modules, 14/14 validation checks, 45 figures, 6 papers, 16 notebooks
-- SK-EFT dissipative corrections through second order, parity alternation theorem
+- SK-EFT damping at leading order (`Phase2_Roadmap.md` §2 for the higher orders)
 - Exact WKB connection formula, platform-specific prediction tables
 - Non-Abelian gauge erasure: universal structural theorem
 - ADW gap equation: qualified positive, vestigial gravity numerically confirmed (3-phase structure)

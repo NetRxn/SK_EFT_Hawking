@@ -470,6 +470,51 @@ def fig_damped_horizon_temperature() -> go.Figure:
     return fig
 
 
+def fig_moving_gas_temperature() -> go.Figure:
+    """Damping and horizon temperature for a gas whose velocity differs from that of the condensate.
+
+    Left: the damping rate of waves along +x and -x in units of gamma k^2, against the relative velocity.
+    Right: the change of the temperature for the step ``v + c = c D tanh(y/D)`` with D = 0.5 at
+    gamma kappa/c^2 = 1e-3, against the speed of the gas in the frame of the horizon. Lines are the first-order
+    formula, symbols the numerical solution. Shaded: one of the waves grows.
+    """
+    from src.core.formulas import moving_gas_temperature_shift
+    from src.wkb.dissipative_horizon import local_friction_temperature, tanh_profile
+
+    gamma, height = 1e-3, 0.5
+    colors = [COLORS["Steinhauer"], COLORS["Heidelberg"], COLORS["Trento"]]
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.14, subplot_titles=("(a)", "(b)"))
+    relative = np.array([-1.5, 1.5])
+    for sign, name, color, dash in ((1, "along +x", colors[0], "solid"), (-1, "along -x", colors[1], "dash")):
+        fig.add_trace(go.Scatter(x=relative, y=1 + sign * relative, mode="lines", name=name, showlegend=False,
+                                 line=dict(color=color, width=2.5, dash=dash)), row=1, col=1)
+    speeds, points = np.linspace(height, 1.5, 101), np.linspace(height, 1.5, 6)
+    for t_gas, color, dash, symbol in zip((0, 3, 6), colors, ("solid", "dash", "dashdot"),
+                                          ("circle", "square", "diamond")):
+        first = moving_gas_temperature_shift(gamma, 1.0, 1.0, -speeds, w3=-2 / height**2, t_gas=t_gas)
+        exact = [local_friction_temperature(tanh_profile(height), gamma, t_gas, gas_velocity=-u) - 1 for u in points]
+        name = f"{t_gas} T<sub>H</sub>"
+        fig.add_trace(go.Scatter(x=speeds, y=1e3 * first, mode="lines", name=name,
+                                 line=dict(color=color, width=2.5, dash=dash)), row=1, col=2)
+        fig.add_trace(go.Scatter(x=points, y=1e3 * np.array(exact), mode="markers", name=name, showlegend=False,
+                                 marker=dict(color=color, size=8, symbol=symbol)), row=1, col=2)
+    for x0, x1, col in ((-1.6, -1, 1), (1, 1.6, 1), (0, height, 2)):
+        fig.add_vrect(x0=x0, x1=x1, fillcolor="#999999", opacity=0.25, line_width=0, row=1, col=col)
+    for x, y, text, col in ((0.45, 1.85, "along +x", 1), (-0.45, 1.85, "along -x", 1), (0.25, 9, "unstable", 2)):
+        fig.add_annotation(x=x, y=y, text=text, showarrow=False, font=dict(size=13), row=1, col=col)
+    axis = {k: v for k, v in LAYOUT_TEMPLATE["xaxis"].items() if not k.startswith("zero")}
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis, zeroline=True, zerolinecolor="black")
+    fig.update_xaxes(title_text="(v - u) / c", range=[-1.6, 1.6], row=1, col=1)
+    fig.update_xaxes(title_text="|u| / c", range=[0, 1.55], row=1, col=2)
+    fig.update_yaxes(title_text="\u0393 / (\u03b3k<sup>2</sup>)", row=1, col=1)
+    fig.update_yaxes(title_text="10<sup>3</sup> (T<sub>eff</sub>/T<sub>H</sub> - 1)", row=1, col=2)
+    fig.update_layout(font=FONT, plot_bgcolor="white", paper_bgcolor="white", height=380, width=900,
+                      margin=dict(l=70, r=20, t=35, b=60),
+                      legend=dict(title="T<sub>gas</sub>", x=0.99, y=0.97, xanchor="right", bgcolor="white"))
+    return fig
+
+
 # ============================================================
 # Figure 5: Effective Temperature Decomposition
 # ============================================================

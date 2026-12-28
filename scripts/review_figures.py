@@ -104,6 +104,16 @@ FIGURE_REGISTRY: list[FigureSpec] = [
         color_keys=["Steinhauer", "Heidelberg", "Trento"],
     ),
     FigureSpec(
+        name="fig_moving_gas_temperature",
+        function="fig_moving_gas_temperature",
+        caption="Damping of sound and temperature of a horizon in a gas with its own velocity.",
+        needs_experiments=False,
+        expected_traces=8,   # two directions, then line and points for three gas temperatures
+        expected_axes={"xaxis": "u", "yaxis": "k"},
+        physics_checks=[],
+        color_keys=["Steinhauer", "Heidelberg", "Trento"],
+    ),
+    FigureSpec(
         name="fig5_temperature_decomposition",
         function="fig_temperature_decomposition",
         caption="Temperature decomposition: T_eff = T_H(1 + δ_disp + δ_diss + δ_cross).",
@@ -1903,7 +1913,7 @@ def generate_figures() -> dict[str, Path]:
     """Generate all figures as PNG. Returns {name: path}."""
     from src.core.visualizations import (
         fig_transonic_profiles, fig_correction_hierarchy,
-        fig_parameter_space, fig_damped_horizon_temperature,
+        fig_parameter_space, fig_damped_horizon_temperature, fig_moving_gas_temperature,
         fig_temperature_decomposition, fig_kappa_scaling,
         fig_cgl_fdr_pattern, fig_even_vs_odd_kernel,
         fig_boundary_term_suppression, fig_positivity_constraint,
@@ -2088,6 +2098,7 @@ def generate_figures() -> dict[str, Path]:
         "fig_correction_hierarchy": fig_correction_hierarchy,
         "fig_parameter_space": fig_parameter_space,
         "fig_damped_horizon_temperature": fig_damped_horizon_temperature,
+        "fig_moving_gas_temperature": fig_moving_gas_temperature,
         "fig_temperature_decomposition": fig_temperature_decomposition,
         "fig_kappa_scaling": fig_kappa_scaling,
         "fig_cgl_fdr_pattern": fig_cgl_fdr_pattern,
@@ -2293,7 +2304,7 @@ def run_structural_checks() -> list[CheckIssue]:
     """Run automated structural checks on generated figures."""
     from src.core.visualizations import (
         fig_transonic_profiles, fig_correction_hierarchy,
-        fig_parameter_space, fig_damped_horizon_temperature,
+        fig_parameter_space, fig_damped_horizon_temperature, fig_moving_gas_temperature,
         fig_temperature_decomposition, fig_kappa_scaling,
         fig_cgl_fdr_pattern, fig_even_vs_odd_kernel,
         fig_boundary_term_suppression, fig_positivity_constraint,
@@ -2477,6 +2488,7 @@ def run_structural_checks() -> list[CheckIssue]:
         "fig_correction_hierarchy": fig_correction_hierarchy,
         "fig_parameter_space": fig_parameter_space,
         "fig_damped_horizon_temperature": fig_damped_horizon_temperature,
+        "fig_moving_gas_temperature": fig_moving_gas_temperature,
         "fig_temperature_decomposition": fig_temperature_decomposition,
         "fig_kappa_scaling": fig_kappa_scaling,
         "fig_cgl_fdr_pattern": fig_cgl_fdr_pattern,

@@ -81,7 +81,7 @@ The Consolidated Critical Review v3 organizes the research program into tiers. H
 
 **Extension to backreaction (Balbinot et al. 2025).** Acoustic black holes cool and approach extremality (opposite of Schwarzschild). Our SK-EFT framework provides the natural language for computing the interplay between dissipative corrections and backreaction — a second paper waiting to be written.
 
-**Second-order SK-EFT.** The first-order calculation (this paper) determines the leading dissipative correction. The second-order calculation would access thermal noise correlators and the full fluctuation-dissipation structure, providing a richer experimental signature.
+**A gas with its own velocity.** This paper treats a gas that moves with the condensate. Paper 2 treats one that does not, which is the case when a horizon is swept through a trapped cloud.
 
 ### What This Paper Enables at Tier 2 (18–36 months)
 

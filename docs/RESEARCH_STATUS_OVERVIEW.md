@@ -27,18 +27,15 @@ Thirteen proof chains address different aspects of this question. Chains 1–6 a
 
 ## Chain 1: Dissipative Hawking Radiation
 
-**Status: SOLID. Fully machine-verified.**
+**Status: UNDER CORRECTION (issue #415). The classification of damping terms is being replaced, see #763.**
 
 **The chain:**
-SK-EFT axioms (Crossley-Glorioso-Liu) → transport coefficient counting [count(N) = floor((N+1)/2)+1] → dissipative correction delta_diss = Gamma_H/kappa → frequency-dependent correction delta^(2)(omega) proportional to omega^3 → parity alternation at all EFT orders → CGL FDR derivation from first principles → exact WKB connection formula → modified Bogoliubov coefficients → observable Hawking spectrum with noise floor → platform-specific predictions (Steinhauer/Heidelberg/Trento/polariton)
+Dynamical KMS condition for quadratic actions → damping terms at every derivative order → temperature of a damped horizon, for a gas that moves with the condensate (paper 1) and for one with its own velocity (paper 2) → exact WKB connection formula → modified Bogoliubov coefficients → observable Hawking spectrum with noise floor → platform-specific predictions (Steinhauer/Heidelberg/Trento/polariton)
 
 **What's proved:**
-- The counting formula tells you exactly how many free transport parameters appear at each EFT order. Proved for general N.
-- The CGL fluctuation-dissipation relation pairs noise with odd-frequency dissipative terms. The sign is unique — Aristotle found explicit counterexamples disproving alternatives (negation proofs).
-- The parity alternation theorem: even-order corrections require broken spatial parity (background flow), odd-order exist universally. Structural prediction, not parameter-dependent.
+- The number of damping terms at each derivative order L: none for even L, (L+1)/2 for odd L if gas and condensate move together, L if they do not.
+- The fluctuation-dissipation relation pairs noise with the terms that are odd in frequency.
 - The exact WKB connection formula reveals three non-perturbative effects beyond the perturbative EFT: (1) broken unitarity |alpha|^2 - |beta|^2 < 1 via the decoherence parameter delta_k = 2*Gamma_H/kappa, (2) an FDR-mandated noise floor n_noise = delta_k/2, and (3) a spectral floor where noise dominates Hawking radiation above ~6*T_H.
-- The positivity constraint forces gamma_{2,1} + gamma_{2,2} = 0 at second order — a non-trivial consequence of unitarity.
-- KMS optimality: the first-order constraint is the strongest possible (positivity if and only if both noise coefficients non-negative).
 - Polariton platforms are ~10^10 x hotter than BEC systems. Tier 1 predictions computed with regime classification by cavity lifetime.
 
 **Phase 5w extension (April 2026): Graphene Dirac fluid.**

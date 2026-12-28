@@ -378,10 +378,8 @@ Nothing else belongs here.
 | `notebooks/D12_DetectorReadoutMetrology_Technical.ipynb` | D12 — Kernel-Verified Detector & Readout Metrology (Technical) — Companion to `papers/D12/paper_draft.tex`. |
 | `notebooks/Phase1_Stakeholder.ipynb` | Does friction change the glow of a sonic black hole? — **Paper 1, in plain language** |
 | `notebooks/Phase1_Technical.ipynb` | Temperature of a damped sonic horizon — **Paper 1, technical notebook** |
-| `notebooks/Phase2_Stakeholder.ipynb` | Does the Black Hole's Hiss Have a Melody? — *A stakeholder guide to Phase 2: when friction gives Hawking radiation a frequency-dependent twist* |
-| `notebooks/Phase2_Technical.ipynb` | Second-Order SK-EFT: Frequency-Dependent Corrections to Analog Hawking Radiation — **Authors:** John Roehm **Date:** March 2026 **Phase:** 2 of the SK-EFT Hawking Paper series |
-| `notebooks/Phase3a_ThirdOrder_Stakeholder.ipynb` | Third-Order SK-EFT: A Pattern Emerges — **Authors:** John Roehm **Date:** March 2026 **Audience:** Collaborators, reviewers, and experimentalists |
-| `notebooks/Phase3a_ThirdOrder_Technical.ipynb` | Third-Order SK-EFT: Parity Alternation and the Bogoliubov Connection — **Authors:** John Roehm **Date:** March 2026 **Phase:** 3 of the SK-EFT Hawking Paper series |
+| `notebooks/Phase2_Stakeholder.ipynb` | A black hole for sound, in a wind — **Paper 2, for readers outside the field** |
+| `notebooks/Phase2_Technical.ipynb` | A sonic horizon in a gas that moves relative to the condensate — **Paper 2, technical notebook** |
 | `notebooks/Phase3b_GaugeErasure_Stakeholder.ipynb` | Why Can't Fluids Carry Color Charge? — **Paper 3 -- Stakeholder Notebook** |
 | `notebooks/Phase3b_GaugeErasure_Technical.ipynb` | Non-Abelian Gauge Erasure: A Universal Structural Theorem — **Paper 3 — Technical Notebook** |
 | `notebooks/Phase3c_WKBConnection_Stakeholder.ipynb` | From Microscopic BEC Physics to the Observable Hawking Spectrum — **Paper 4 -- Stakeholder Notebook (Phase 3, Wave 2, Item 2D)** |

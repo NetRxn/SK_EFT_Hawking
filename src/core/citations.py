@@ -119,16 +119,18 @@ def paper_phase(used_in_path: str) -> str | None:
 
 
 def bibkey_phase(entry: dict) -> str | None:
-    """Return the canonical phase for a CITATION_REGISTRY entry.
+    """Folder of `Lit-Search/` that holds the primary source of a registry entry.
 
-    Walks `used_in` in order and returns the first paper-source path's
-    phase. Returns None for entries that are only used in `src/`, `docs/`,
-    or other non-paper locations (those don't need a primary-source cache
-    keyed to a phase). In-prep entries (`inprep: True`) are also returned
-    as None — they have no primary source to cache.
+    A declared `primary_source_path` names the folder. Without one, the first
+    paper in `used_in` that has a phase decides. The result is None if neither
+    gives a folder, and for entries in preparation, which have no source to
+    store.
     """
     if entry.get('inprep'):
         return None
+    parts = (entry.get('primary_source_path') or '').split('/')
+    if len(parts) > 2 and parts[0] == 'Lit-Search':
+        return parts[1]
     for path in entry.get('used_in', []):
         phase = paper_phase(path)
         if phase is not None:
@@ -273,7 +275,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Adamek2013.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex'],
         'provides': ['Damped field with a Gaussian environment in de Sitter space and near a black hole horizon.'],
         'notes': 'Published record from INSPIRE. The stored file is the arXiv version.',
     },
@@ -305,7 +307,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/PitaevskiiStringari1997Landau.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'src/core/formulas.py'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex', 'src/core/formulas.py'],
         'provides': ['Landau damping of phonons in a uniform dilute gas.'],
         'notes': 'The stored file is the arXiv version.',
     },
@@ -325,6 +327,24 @@ CITATION_REGISTRY = {
         'provides': ['In one dimension a quasiparticle cannot decay into two. The leading decay is into three.'],
         'notes': 'The stored file is the arXiv version.',
     },
+    'Iigaya2006': {
+        'authors': 'Iigaya, K., Konabe, S., Danshita, I., Nikuni, T.',
+        'title': 'Landau damping: Instability mechanism of superfluid Bose gases moving in optical lattices',
+        'journal': 'Physical Review A',
+        'volume': 74,
+        'page': '053611',
+        'year': 2006,
+        'doi': '10.1103/PhysRevA.74.053611',
+        'arxiv': 'cond-mat/0606398',
+        'doi_verified': True,
+        'inprep': False,
+        'primary_source_path': 'Lit-Search/Phase-2/primary-sources/Iigaya2006.pdf',
+        'used_in': ['papers/paper2_second_order/paper_draft.tex'],
+        'provides': ['The Landau damping rate of a condensate that moves through a static thermal cloud changes sign '
+                     'at the critical velocity of the Landau criterion (optical lattice).'],
+        'notes': 'Published record from the arXiv listing.',
+    },
+
     'Steinhauer2014': {
         'authors': 'Steinhauer, J.',
         'title': 'Observation of self-amplifying Hawking radiation in an analogue black-hole laser',
@@ -337,7 +357,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Steinhauer2014.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex'],
         'provides': ['No thermal atoms seen in the condensate used for the horizon experiment.'],
         'notes': 'Published record from INSPIRE. The stored file is the arXiv version, whose title says "analog black hole laser".',
     },
@@ -1113,8 +1133,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Hawking1974.json',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex',
-                    'papers/paper2_second_order/paper_draft.tex'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex'],
         'provides': [],
         'notes': 'Original Hawking radiation prediction.',
     },
@@ -1130,7 +1149,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Unruh1981.json',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex',
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex',
                     'papers/paper3_gauge_erasure/paper_draft.tex',
                     'papers/paper4_wkb_connection/paper_draft.tex'],
         'provides': [],
@@ -1170,8 +1189,7 @@ CITATION_REGISTRY = {
         'doi_verified': None,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Crossley2017.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex',
-                    'papers/paper2_second_order/paper_draft.tex',
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex',
                     'src/second_order/cgl_derivation.py'],
         'provides': [],
         'notes': 'SK-EFT framework (paper I), dynamical KMS transformation. Paper II of the CGL series is registered separately as Crossley2017II.',
@@ -1188,7 +1206,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/Crossley2017II.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/D1/paper_draft.tex'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex', 'papers/D1/paper_draft.tex'],
         'provides': [],
         'notes': 'CGL paper II: classical limit, dynamical KMS symmetry and entropy current. Glorioso lead author. JHEP 09, 096 (2017), DOI 10.1007/JHEP09(2017)096. Registry entry added 2026-05-11 (D1 Stage-13 fix-pass: D1 paper had previously used `Crossley2017` bibkey collision with registry paper-I entry; bibkey renamed to `Crossley2017II` to disambiguate).',
     },
@@ -4005,7 +4023,6 @@ CITATION_REGISTRY = {
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/CrossleyGloriosoLiu2017.pdf',
         'used_in': ['papers/paper25_gravitational_waves/paper_draft.tex',
                     'papers/paper27_bh_thermodynamics_four_laws/paper_draft.tex',
-                    'papers/paper2_second_order/paper_draft.tex',
                     'papers/I1/paper_draft.tex'],
         'provides': ['SK-EFT dissipative-fluid framework (Γ_H, dynamical KMS), '
                      'foundation of the SecondOrderSK.lean Γ_H bridge; cited by '
@@ -4542,7 +4559,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-1-and-Background/primary-sources/GloriosoLiu2018TASI.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/I1/paper_draft.tex'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex', 'papers/I1/paper_draft.tex'],
         'provides': ['Pedagogical exposition of the Glorioso-Liu / CGL / CGL II '
                      'axiomatic for non-equilibrium effective field theories: '
                      'CTP doubled-contour structure, dynamical KMS Z₂ symmetry, '
@@ -6352,22 +6369,6 @@ CITATION_REGISTRY = {
         'notes': 'Auto-generated stub from \\bibitem block in `papers/paper8_chirality_master/paper_draft.tex`. Title not present in source bibitem.',
     },
 
-    'Crossley:2017': {
-        'authors': 'M.~Crossley, P.~Glorioso, and H.~Liu',
-        'title': 'JHEP',
-        'journal': None,
-        'volume': 1709,
-        'page': None,
-        'year': 2017,
-        'doi': None,
-        'arxiv': None,
-        'doi_verified': False,
-        'inprep': False,
-        'primary_source_path': None,
-        'used_in': ['papers/paper2_second_order/paper_draft.tex'],
-        'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper2_second_order/paper_draft.tex`.',
-    },
 
     'Csaki2024': {
         'authors': "C.~Cs\'aki, R.~Ovadia, O.~Telem, J.~Terning, and A.~Yankielowicz, JHEP , 165 (2024); arXiv:2406.13738",
@@ -6729,7 +6730,7 @@ CITATION_REGISTRY = {
         'arxiv': '2503.07708',
         'doi_verified': True,
         'inprep': False,
-        'primary_source_path': 'Lit-Search/Phase-5e/primary-sources/GioiaTh2026.pdf',
+        'primary_source_path': 'Lit-Search/Phase-5b/primary-sources/GioiaThorngrenPRL2026.pdf',
         'used_in': ['papers/paper9_sm_anomaly_drinfeld/paper_draft.tex',
                     'papers/D2/paper_draft.tex'],
         'provides': [],
@@ -7442,8 +7443,8 @@ CITATION_REGISTRY = {
     },
 
     'PaperI': {
-        'authors': "J.~Roehm, ``Dissipative EFT Corrections to Analog Hawking Radiation in BEC Sonic Black Holes,'' (2026). [Paper~I of this series.]",
-        'title': '',
+        'authors': 'Roehm, J.',
+        'title': 'Dissipative EFT Corrections to Analog Hawking Radiation in BEC Sonic Black Holes',
         'journal': None,
         'volume': None,
         'page': None,
@@ -7451,11 +7452,11 @@ CITATION_REGISTRY = {
         'doi': None,
         'arxiv': None,
         'doi_verified': False,
-        'inprep': False,
+        'inprep': True,
         'primary_source_path': None,
         'used_in': ['papers/paper2_second_order/paper_draft.tex'],
-        'provides': [],
-        'notes': 'Auto-generated stub from \\bibitem block in `papers/paper2_second_order/paper_draft.tex`. Title not present in source bibitem.',
+        'provides': ['Temperature of a damped horizon in a gas that moves with the condensate.'],
+        'notes': 'Companion paper: papers/paper1_first_order.',
     },
 
     'Phase6bRoadmap': {
@@ -9523,7 +9524,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-4/primary-sources/RobertsonParentani2015.pdf',
-        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/D1/paper_draft.tex', 'papers/paper4_wkb_connection/paper_draft.tex'],
+        'used_in': ['papers/paper1_first_order/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex', 'papers/D1/paper_draft.tex', 'papers/paper4_wkb_connection/paper_draft.tex'],
         'provides': ['Analytic dissipative-Hawking results; mode propagation through a high-momentum-dissipating horizon at the WKB level.'],
         'notes': 'Crossref-verified 2026-05-11 (D1 Stage-13 fix-pass): actual published title is `Hawking radiation in the presence of high-momentum DISSIPATION` (not `dispersion: analytical results from cubic dispersion`). Prior registry arXiv 1503.04047 was wrong (math.CO paper); Crossref carries no arXiv for this PRD record. arXiv field set to None pending separate identification.',
     },
@@ -9660,7 +9661,7 @@ CITATION_REGISTRY = {
         'doi_verified': True,
         'inprep': True,
         'primary_source_path': None,
-        'used_in': ['papers/D1/paper_draft.tex', 'papers/paper2_second_order/paper_draft.tex'],
+        'used_in': ['papers/D1/paper_draft.tex'],
         'provides': ['Second-order SK-EFT counting; KMS optimality biconditional via SKDoubling.firstOrder_KMS_optimal; parity-classification of dispersive vs dissipative coefficients.'],
         'notes': 'In-preparation D1 source paper2 self-cite. Inprep exemption per Pipeline Invariant #11.',
     },

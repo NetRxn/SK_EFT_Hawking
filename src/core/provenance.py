@@ -3935,19 +3935,16 @@ PAPER_DEPENDENCIES = {
         ],
     },
     'paper2_second_order': {
-        'title': 'Paper 2: Second-Order SK-EFT (PRD)',
-        'topic': 'Frequency-dependent second-order correction, counting formula, CGL FDR',
-        'formulas': [
-            'count_coefficients', 'enumerate_monomials',
-            'second_order_correction', 'damping_rate',
-        ],
-        'lean_modules': ['SecondOrderSK', 'WKBAnalysis', 'CGLTransform', 'ThirdOrderSK'],
+        'title': 'Paper 2: Sonic horizon in a gas that moves relative to the condensate (PRD)',
+        'topic': 'Damping terms and Hawking temperature for a thermal gas with its own velocity',
+        'formulas': ['moving_gas_temperature_shift', 'dissipative_temperature_shift'],
+        'lean_modules': ['QuadraticDynamicalKMS'],
         'platforms': ['Steinhauer', 'Heidelberg', 'Trento'],
         'key_claims': [
-            'count(N) = ⌊(N+1)/2⌋ + 1 (transport coefficient counting)',
-            'δ^(2)(ω) ∝ ω⁵ for Bogoliubov modes (frequency-dependent spectral distortion)',
-            'Positivity: (γ_{2,1}+γ_{2,2})² ≤ 4γ₂γ_x β',
-            'CGL FDR derivation at arbitrary order',
+            'T_eff/T_H = 1 + (γκ/c²)[(|u|/c) C_u + (c/|u|)(T_gas/T_H)²/6] for a gas of constant velocity u',
+            'Γ_± = γk²[1 ± (v−u)/c], with growth beyond the Landau criterion',
+            'Damping terms with L derivatives: none for even L, L for odd L, (L+1)/2 if gas and condensate move together',
+            'The constant of paper 1 does not depend on the form of the damping',
         ],
     },
     'paper3_gauge_erasure': {

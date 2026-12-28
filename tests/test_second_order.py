@@ -144,16 +144,6 @@ class TestSecondOrderEstimate:
         want = tc["Gamma_Bel"] / kappa * (kappa * xi / c) / 2
         assert got == pytest.approx(want, rel=1e-12, abs=0)
 
-    @pytest.mark.parametrize("platform", ["Steinhauer", "Heidelberg", "Trento"])
-    def test_table_follows_the_leading_term(self, platform):
-        """δ⁽²⁾(ω) ≈ -(D³/8)(Γ/κ)(ω/κ)⁵ for Bogoliubov modes."""
-        from scripts.paper_tables.sources import second_order_corrections
-
-        v = second_order_corrections(platform)
-        lead = -v["D"] ** 3 / 8 * v["diss"]
-        assert v["second"] == pytest.approx(lead, rel=1e-3, abs=0)
-        assert v["second_5"] == pytest.approx(lead * 5**5, rel=1e-2, abs=0)
-
     def test_default_dispersion_is_bogoliubov(self):
         """ħ²ω² = c²ħ²k² + (ħ²k²/2m)² for ξ = ħ/(mc)."""
         from src.second_order.wkb_analysis import dispersion_relation

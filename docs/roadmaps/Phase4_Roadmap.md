@@ -9,7 +9,7 @@
 ## 0. Entry State
 
 **What Phase 3 established:**
-- SK-EFT dissipative corrections through third order, parity alternation theorem
+- SK-EFT damping at leading order (`Phase2_Roadmap.md` §2 for the higher orders)
 - Non-Abelian gauge erasure: universal structural theorem (Paper 3)
 - Exact WKB connection formula: modified unitarity, FDR noise floor, spectral floor (Paper 4)
 - ADW mean-field gap equation: qualified positive — nontrivial Lorentzian solution for G > G_c, 2 massless spin-2 graviton modes as Higgs bosons, 4 structural obstacles for emergent fermion bootstrap (Paper 5)
@@ -537,7 +537,6 @@ Paper 6 figures, both Vestigial notebooks, visualizations.py fig_vestigial_phase
 **The problem:** ExperimentalPredictions notebooks had "within reach" text contradicted by 10^12 shot requirements. Vestigial notebook had wrong phase ordering description. Other Phase 3-4 notebooks have not been audited for similar issues.
 
 **Notebooks to audit:**
-- [ ] Phase3a_ThirdOrder_Technical + _Stakeholder
 - [ ] Phase3b_GaugeErasure_Technical + _Stakeholder
 - [ ] Phase3c_WKBConnection_Technical + _Stakeholder
 - [ ] Phase3d_ADW_Technical + _Stakeholder

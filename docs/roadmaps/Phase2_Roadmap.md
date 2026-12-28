@@ -21,23 +21,17 @@ Phase 1 (completed March 23, 2026) derived the **first-order** dissipative corre
 
 ## 2. What Phase 2 Delivers
 
-### The Four Key Results
+### Results that hold
 
-**Result 1: Counting Formula.**
-At EFT order N, the number of independent dissipative transport coefficients is:
+**Result 1: Counting.** A damping term is a noise term times the frequency in the frame of the gas. With an odd number L of derivatives there are L damping terms if the gas moves relative to the condensate, and (L+1)/2 if it does not. With an even number there are none. (`QuadraticDynamicalKMS.damping_count_moving`, `damping_count`, `damping_count_even`)
 
-count(N) = ⌊(N+1)/2⌋ + 1
+**Result 2: Direction.** In a gas with velocity u, sound along ±x is damped at γk²[1 ± (v−u)/c]. It grows beyond Landau's criterion.
 
-giving count(1) = 2 (first order) and count(2) = 2 new (4 cumulative).
+**Result 3: Temperature.** T_eff/T_H = 1 + (γκ/c²)[(|u|/c) C_u + (c/|u|)(T_gas/T_H)²/6] for a gas with constant velocity u in the frame of the horizon (`src/wkb/dissipative_horizon.py::local_friction_temperature`).
 
-**Result 2: Parity Breaking.**
-Both second-order coefficients (γ_{2,1}, γ_{2,2}) require broken spatial parity. In a system with x → -x symmetry, there are ZERO new corrections at second order. The background flow in a BEC sonic black hole breaks this parity.
+### Results that do not hold
 
-**Result 3: Frequency Dependence.**
-The second-order correction δ^(2)(ω) ∝ ω³ introduces a spectral distortion — the Hawking spectrum deviates from Planckian shape. This is qualitatively new physics absent at first order.
-
-**Result 4: Positivity Constraint.**
-The SK positivity axiom forces γ_{2,1} + γ_{2,2} = 0, reducing the free second-order parameters to one. This is a non-trivial consequence of unitarity at the quantum level.
+The relation `FirstOrderKMS` and its extensions pair noise with terms that do not damp. The following rest on them and must not be used: count(N) = ⌊(N+1)/2⌋ + 1 as a count of damping coefficients, the statement that second-order damping needs broken parity, the correction δ^(2)(ω) at any power of ω, and γ_{2,1} + γ_{2,2} = 0 as a consequence of unitarity. The Lean theorems about them are correct algebra about the wrong object (issues #763 and #766). Sections 3 onwards describe the work on these statements.
 
 ---
 
