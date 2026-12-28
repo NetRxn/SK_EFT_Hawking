@@ -74,7 +74,7 @@
 
 ### `H_KLRS_SM_Crossover`
 
-**Statement.** The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.01). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.
+**Statement.** The cubic coefficient of the leading-order finite-temperature potential p is zero. The Higgs mass does not occur in the predicate, and it fails for smBenchmarkParams (E = 0.029). The lattice result about the full theory, with the Higgs mass, is EWBaryogenesisChiralityWall.H_LatticeEndpoint.
 
 - status `active` · eliminability `hard` · module `EWBaryogenesisChiralityWall`
 - **Discharge path.** Not dischargeable for the Standard Model, because it fails at the benchmark. Theorems about the Standard Model take H_LatticeEndpoint instead (sm_ewbg_forbidden_of_lattice_endpoint).
