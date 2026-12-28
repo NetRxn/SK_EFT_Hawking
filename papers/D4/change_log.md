@@ -166,3 +166,11 @@ All four recorded in `docs/review_finding_supersessions.json`. Post-remediation:
 - Insertion point: (n/a)
 - Stage-13 redo required: no
 - Notes: States the horizon boundary condition in its present form, with SU(2)_k and Fibonacci as examples, and the separate condition on the central charge (#630, #647).
+
+## 2026-12-28 — Prose-revision-bookkeeping (bookkeeping)
+
+- Source: (none — bookkeeping event)
+- Lift action: Prose-revision-bookkeeping
+- Insertion point: (n/a)
+- Stage-13 redo required: no
+- Notes: Unitarity and the Verlinde formula of SU(2)_k are stated at every level.

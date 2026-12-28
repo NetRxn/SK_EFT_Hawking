@@ -256,6 +256,19 @@
       "stage13_redo_required": false,
       "agent_run_id": "bundle_append-bookkeeping-2026-12-28T11:31:49Z",
       "notes": "States the horizon boundary condition in its present form, with SU(2)_k and Fibonacci as examples, and the separate condition on the central charge (#630, #647)."
+    },
+    {
+      "date": "2026-12-28T11:42:39Z",
+      "source_paper": "(none — bookkeeping)",
+      "lift_action": "Prose-revision-bookkeeping",
+      "bundle_section_inserted": "(n/a — bookkeeping)",
+      "lean_modules_referenced": [
+        "SU2kSineSMatrix"
+      ],
+      "citation_count_added": 0,
+      "stage13_redo_required": false,
+      "agent_run_id": "bundle_append-bookkeeping-2026-12-28T11:42:39Z",
+      "notes": "Unitarity and the Verlinde formula of SU(2)_k are stated at every level."
     }
   ]
 }

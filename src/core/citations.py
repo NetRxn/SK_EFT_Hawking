@@ -3888,7 +3888,8 @@ CITATION_REGISTRY = {
         'inprep': False,
         'primary_source_path': 'Lit-Search/Phase-6a/primary-sources/KaulMajumdar2000.pdf',
         'used_in': ['papers/paper26_bh_entropy/paper_draft.tex',
-                    'papers/D3/paper_draft.tex'],
+                    'papers/D3/paper_draft.tex',
+                    'papers/D4/paper_draft.tex'],
         'provides': ['SU(2)_k Verlinde-formula derivation of S = A/(4G) − (3/2)logA + c0',
                      'I₀ − I₁ singlet-projection cancellation (Lean: '
                      'singletProjectionGivesExtraInverseHessian)'],

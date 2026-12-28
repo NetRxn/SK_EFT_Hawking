@@ -252,6 +252,31 @@
       "declared": "2026-12-28"
     },
     {
+      "name": "SKEFTHawking.HorizonFixedLevelCount.abs_log_levelCount_sub_le",
+      "claims": "The logarithm of the number of states of 2n spin-1/2 punctures at a fixed level is linear in n up to a bounded term",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.su2k_one_not_horizonBC",
+      "claims": "SU(2)_1 fails the horizon boundary condition for every entropy function",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.BHEntropyMicroscopic.fibonacci_not_anomalyMatch",
+      "claims": "The central charge 14/5 of the Fibonacci category is not a multiple of 8",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.SU2kSine.sineS_mul_transpose",
+      "claims": "The S-matrix of SU(2)_k is orthogonal at every level k",
+      "declared": "2026-12-28"
+    },
+    {
+      "name": "SKEFTHawking.SU2kSine.sineS_verlinde",
+      "claims": "The Verlinde formula for the S-matrix of SU(2)_k gives the truncated Clebsch-Gordan rule at every level k, for every triple of labels",
+      "declared": "2026-12-28"
+    },
+    {
       "name": "SKEFTHawking.RTCasiniHuertaBounds.rt_entropy_pos",
       "claims": "§8.1 — RT entropy positivity on the MTC substrate",
       "declared": "2026-08-07"
@@ -306,8 +331,8 @@
   "stage13_status": "pending",
   "stage13_redo_required": true,
   "freshness_stale": false,
-  "source_manifest_last_regen": "2026-12-28T11:31:49Z",
-  "last_lift": "2026-12-28T11:31:49Z",
+  "source_manifest_last_regen": "2026-12-28T11:42:39Z",
+  "last_lift": "2026-12-28T11:42:39Z",
   "stage10E_status": "shipped",
   "last_stage10E_authoring": "2026-05-23",
   "last_stage9_review": "2026-05-23T09:00:00Z",
@@ -331,7 +356,7 @@
     "ceiling": 60,
     "source": "PAPER_STRATEGY.md §6"
   },
-  "compiled_pages": 31,
+  "compiled_pages": 32,
   "compile_gate_ok": true,
   "critical_open": 4
 }

@@ -16,7 +16,7 @@
 | `_phase6p_W2cd_lean_only` | §9.1-9.2 | (unspecified) | (see mapping) | (missing) |
 | `_phase6w_W5_lean_only` | §"Categorical-Chern ↔ real-space-Chern bridge" | (unspecified) | (see mapping) | (missing) |
 | `note_rt_ch_bounds` | §8 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
-| `paper11_quantum_group` | §2 | Lift-section | (see mapping) | 2026-12-28T10:33:37Z |
+| `paper11_quantum_group` | §2 | Lift-section | (see mapping) | 2026-12-28T11:32:35Z |
 | `paper14_braided_mtc` | §3 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
 | `paper16_wrt_tqft` | §5 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
 | `paper18_doublon_gate` | §6 | Lift-section | (see mapping) | 2026-12-28T10:00:24Z |
