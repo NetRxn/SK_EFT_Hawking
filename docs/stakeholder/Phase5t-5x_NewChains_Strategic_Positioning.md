@@ -8,7 +8,7 @@
 
 **Experimental platforms (Chain 8 / Paper 16a).** The Dean group at Columbia (Geurs *et al.* 2509.16321, Sept 2025) realized the first electronic sonic horizon in bilayer graphene. That is the single most actionable new analog-gravity experimental fact since Steinhauer's BEC horizon. Andrew Lucas (CU Boulder, co-author) has deep SK-EFT engagement — he co-authored the original Crossley–Glorioso–Liu papers this project's EFT framework is built on. Nobody else is combining **SK-EFT + graphene analog gravity + formal verification**. Carusotto (Trento), Snoke (Pittsburgh), and the LKB Paris group are active on the polariton side; none of them has a graphene extension. Paper 16a claims the **first graphene-Dirac-fluid analog-Hawking formalization with a current-noise formula**. The 92% theorem-reuse from the 1+1D WKB machinery means this lead is defensible: anyone replicating the result has to redo the entire `WKBConnection.lean` / `HawkingUniversality.lean` pipeline first.
 
-**Dark sector (Chain 9 / Paper 17).** Machine-checked Gibbs–Duhem-type structural obstructions on emergent-vacuum dark-energy frameworks are new (the Phase 5y closure, cross-referenced by Chain 9). The SFDM cluster-merger forecast fills a confirmed literature gap: Berezhiani–Khoury's 2025 Physics Reports review (arXiv:2505.23900, 118 pages) has no quantitative merger forecast — Paper 17 supplies one.
+**Dark sector (Chain 9 / Paper 17).** Machine-checked Gibbs–Duhem-type structural obstructions on emergent-vacuum dark-energy frameworks are new (the Phase 5y closure, cross-referenced by Chain 9). Berezhiani–Khoury's 2025 review (arXiv:2505.23900) has no quantitative merger forecast. Paper 17 gives an estimate whose main unknown is the size of the compressed region, so it cannot yet serve as a forecast.
 
 ---
 
@@ -30,7 +30,7 @@ Venues and submission dates are not yet locked down in any roadmap source consul
 
 **Paper 18** is timely given 2025–2026 quantum-computing hardware activity around symmetry-protected gates; Kiefer *et al.*'s Nature 2026 experimental paper is the reference benchmark, and the formal-verification companion is a natural co-citation. No competing formalization exists in any proof assistant (as best determined).
 
-**Paper 17** priority is more externally gated. The SFDM merger forecast is time-decoupled from submission timing — the predictions land against Euclid × Roman data that accumulates over years. The **DESI DR3 release (2026–2027)** is the decisive external milestone for the DE obstruction side: the paper is structured to accommodate either DR3 outcome (strengthening-away-from or retreat-toward `(w₀, wₐ) = (−1, 0)`), so submission timing is flexible.
+**Paper 17** priority is more externally gated. The SFDM merger estimate needs a simulated feature size before it can be compared with Euclid or Roman data. The **DESI DR3 release (2026–2027)** is the decisive external milestone for the DE obstruction side: the paper is structured to accommodate either DR3 outcome (strengthening-away-from or retreat-toward `(w₀, wₐ) = (−1, 0)`), so submission timing is flexible.
 
 ---
 
@@ -41,7 +41,7 @@ Venues and submission dates are not yet locked down in any roadmap source consul
 - **Kim group (Harvard, noise thermometry)** — has the current-noise instrument required to read `ΔS_I(ω)` predicted by `GrapheneNoiseFormula.lean`
 - **Falque / LKB Paris (polariton programmable horizons)** — Chain 1 polariton track, reservoir-corrected predictions from Paper 12 remain actionable; referenced here for cross-platform context
 - **Kiefer group (ETH, Fermi-Hubbard dimer)** — experimental referent for Paper 18 (arXiv:2507.22112); collaboration motivation is methodological (their experiment, our formal verification) rather than joint-experiment
-- **Euclid + Roman weak-lensing consortia (SFDM cluster-merger stacking)** — observational partner for the Paper 17 money plot; stacking ≥ 30 canonical radio-relic mergers is the stated 3.5–5.7σ target
+- **Euclid + Roman weak-lensing consortia (SFDM cluster-merger stacking)** — possible partner once a simulation supplies the size of the compressed region; no signal-to-noise target is supported before that
 - **DESI DR3 analysis team** — relevant for the dark-energy obstruction sub-chain cross-referenced from Phase 5y
 
 ---

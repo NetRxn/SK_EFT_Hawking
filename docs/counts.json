@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-27T23:59:21.363139",
+  "generated": "2026-12-28T02:14:22.824632",
   "lean_deps_source": "lean/lean_deps.json",
   "lean": {
-    "total_declarations": 59071,
-    "theorems_total": 33132,
-    "theorems_substantive": 33106,
+    "total_declarations": 59163,
+    "theorems_total": 33189,
+    "theorems_substantive": 33163,
     "theorems_placeholder": 26,
-    "theorems_kernel_substantive": 33039,
+    "theorems_kernel_substantive": 33096,
     "theorems_tracked_vacuity_debt": 67,
     "theorems_vacuity_baseline": 47,
     "theorems_vacuous_proxy": 5,
@@ -15,7 +15,7 @@
     "axiom_names": [],
     "sorry_declarations": 0,
     "sorry_theorems": 0,
-    "modules": 2615,
+    "modules": 2620,
     "module_names": [
       "SKEFTHawking.A1Algebra",
       "SKEFTHawking.A1Exactness",
@@ -269,11 +269,13 @@
       "SKEFTHawking.DarkSectorSynthesis",
       "SKEFTHawking.DeSitterHorizonEntropy",
       "SKEFTHawking.DeSitterVacuumScale",
+      "SKEFTHawking.Detection.ColoredMatchedFilter",
       "SKEFTHawking.Detection.FilterFloors",
       "SKEFTHawking.Detection.GaussianThreshold",
       "SKEFTHawking.Detection.MatchedFilter",
       "SKEFTHawking.Detection.NEPAlgebra",
       "SKEFTHawking.Detection.PoissonDiscrimination",
+      "SKEFTHawking.Detection.PoissonFalseAlarm",
       "SKEFTHawking.Detection.ShotNoise",
       "SKEFTHawking.DiracFluidMetric",
       "SKEFTHawking.DiracFluidSK",
@@ -321,6 +323,9 @@
       "SKEFTHawking.Electrothermal.BolometricFloors",
       "SKEFTHawking.Electrothermal.ETFModel",
       "SKEFTHawking.Electrothermal.ETFResponsivity",
+      "SKEFTHawking.Electrothermal.EnergyResolution",
+      "SKEFTHawking.Electrothermal.GeneralLinkFloors",
+      "SKEFTHawking.Electrothermal.InductiveStability",
       "SKEFTHawking.ElectroweakTransitionStrength",
       "SKEFTHawking.EmergentGravityBounds",
       "SKEFTHawking.EmergentVacuumEnergy",
@@ -2633,8 +2638,8 @@
       "SKEFTHawking.Z16AnomalyForcesThetaBar",
       "SKEFTHawking.Z16Classification"
     ],
-    "definitions": 17614,
-    "structures": 601,
+    "definitions": 17634,
+    "structures": 603,
     "instances": 1102,
     "inductives": 136,
     "native_decide_decl_closure": 420,
@@ -2646,12 +2651,12 @@
     }
   },
   "python": {
-    "python_modules": 138,
-    "test_files": 231,
-    "pytest_cases": 8393,
+    "python_modules": 143,
+    "test_files": 237,
+    "pytest_cases": 8507,
     "notebooks": 91,
     "papers": 42,
-    "figures": 171
+    "figures": 167
   },
   "aristotle": {
     "aristotle_proved": 313,

@@ -88,4 +88,16 @@ theorem not_deepGapReducesToAdler (hρ : ∀ s > 0, 0 ≤ ρ s) (hM : 0 < moment
       (gappedCoefficient_eq hρ hM hn hC hx).symm)
   exact not_tendsto_nhds_of_tendsto_atTop h 1
 
+/-- For the sharp cutoff and `N` two-component fermions, the Newton constant at the gap `C x` is
+`LinearizedEFE.G_N_emerg_at_coupling` evaluated with `gappedCoefficient`. -/
+theorem newtonG_eq_emerg_at_coupling {N Λ : ℝ} (hN : 0 < N) (hΛ : 0 < Λ) (x : ℝ) :
+    newtonG (sharp Λ) (2 * N) (C x)
+      = G_N_emerg_at_coupling Λ N (gappedCoefficient (sharp Λ) (2 * N) C) x := by
+  have h : newtonG (sharp Λ) (2 * N) 0 = G_N_sakharov Λ N := by
+    rw [newtonG_sharp (by positivity) hΛ]
+    unfold InducedNewtonConstant.inducedG G_N_sakharov; field_simp
+  have h0 : G_N_sakharov Λ N ≠ 0 := by unfold G_N_sakharov; positivity
+  unfold G_N_emerg_at_coupling gappedCoefficient
+  rw [h, div_mul_cancel₀ _ h0]
+
 end SKEFTHawking.GappedPhaseCoefficient

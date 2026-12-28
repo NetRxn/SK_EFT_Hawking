@@ -27673,7 +27673,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_causalFuture_eq",
@@ -27709,7 +27709,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_isChronological",
@@ -27719,6 +27719,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_isGloballyHyperbolic",
+      "module": "SKEFTHawking.CausalStructure",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.CausalStructure.Spacetime.realLineSpacetime_isStablyCausal",
@@ -33325,7 +33334,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.CondensationGravityRatio.newtonG_zero_eq",
@@ -33559,7 +33568,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.Control.avgAssignmentError_mono",
@@ -33848,6 +33857,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Control.detector_chain_load_ceiling",
+      "module": "SKEFTHawking.Control.CompositeReadoutCeilings",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.Control.diagonalExactPropagator_factor",
@@ -47869,7 +47887,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.Detection.binaryAffinity_sq_le_two_mul_add",
@@ -47928,6 +47946,33 @@
     {
       "fqn": "SKEFTHawking.Detection.brightGap_5060",
       "module": "SKEFTHawking.Detection.PoissonDiscrimination",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.colored_error_floor",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.colored_signal_sq_eq",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.colored_signal_sq_le",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -48067,7 +48112,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.Detection.error_floor_twoBoxcar_closed",
@@ -48104,6 +48149,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.falseAlarm_unit",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Detection.falseAlarm_zero",
@@ -48292,7 +48346,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 8
     },
     {
       "fqn": "SKEFTHawking.Detection.gaussianQ_eq_half_sub",
@@ -48364,7 +48418,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.Detection.gaussianQ_sub",
@@ -48484,13 +48538,22 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Detection.hasSum_correctReject",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
       "fqn": "SKEFTHawking.Detection.hasSum_falseAlarm",
       "module": "SKEFTHawking.Detection.PoissonDiscrimination",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 4
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.Detection.hasSum_missProb",
@@ -48499,7 +48562,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 7
     },
     {
       "fqn": "SKEFTHawking.Detection.hasSum_poissonMeasureReal",
@@ -48508,7 +48571,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 10
+      "frontier_impact": 13
     },
     {
       "fqn": "SKEFTHawking.Detection.hasSum_poissonPMFReal_mul_descFactorial",
@@ -48529,6 +48592,15 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Detection.hasSum_poisson_mean",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.Detection.hasSum_poisson_thinning",
       "module": "SKEFTHawking.Detection.ShotNoise",
       "atlas_kind": "TRUE",
@@ -48545,6 +48617,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.integrableOn_inv_thermalSensorPSD",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.Detection.integrable_mul_gaussianPDF",
@@ -48572,6 +48653,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 6
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.integral_inv_thermalSensorPSD",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
     },
     {
       "fqn": "SKEFTHawking.Detection.integral_sub_const_sq",
@@ -48643,7 +48733,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Detection.johnsonNyquist_filteredVariance_floor",
@@ -48661,7 +48751,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.Detection.matchedBudget_antitone_psd_S0_hypothesis_load_bearing",
@@ -48733,7 +48823,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Detection.missProb_mem_Icc",
@@ -48832,7 +48922,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.Detection.nep_quadrature_two",
@@ -48976,7 +49066,43 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.poisson_miss_ge",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.poisson_miss_ge_relEntropy",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.poisson_miss_unit_eq",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.poisson_ratio",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Detection.poisson_thinning",
@@ -49040,6 +49166,42 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.ratio_le_relEntropy_iff",
+      "module": "SKEFTHawking.Detection.PoissonFalseAlarm",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.resolution_variance_attained",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.resolution_variance_ge",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.resolution_variance_ge_of_psd_ge",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Detection.responsivity_incident_eq",
@@ -49319,6 +49481,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Detection.thermalSensorPSD_pos",
+      "module": "SKEFTHawking.Detection.ColoredMatchedFilter",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
     },
     {
       "fqn": "SKEFTHawking.Detection.thinnedMean_eq_eta_mul",
@@ -52462,6 +52633,42 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance.heat",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.SolvesCoupledNoiseBalance.loop",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.SolvesHarmonicBalance.heat",
+      "module": "SKEFTHawking.Electrothermal.EnergyResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.SolvesHarmonicBalance.loop",
+      "module": "SKEFTHawking.Electrothermal.EnergyResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.absLoopGain_criterion_unsound",
       "module": "SKEFTHawking.Electrothermal.ETFModel",
       "atlas_kind": "TRUE",
@@ -52516,6 +52723,15 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.bolometer_load_error_floor",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.bolometer_nep_floor",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
@@ -52531,7 +52747,34 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 1
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.coupledNoiseBalance_current",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 4
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.coupledNoiseBalance_inputReferred",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.coupledNoiseBalance_signal_eq_responsivityETF",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.effectiveConductance_pos_iff",
@@ -52554,6 +52797,15 @@
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.effectiveTimeConstant_neg_of_unstable",
       "module": "SKEFTHawking.Electrothermal.ETFModel",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.energy_resolution_floor",
+      "module": "SKEFTHawking.Electrothermal.EnergyResolution",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -52603,7 +52855,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 8
+      "frontier_impact": 9
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.etf_timeConstant_slowdown",
@@ -52622,6 +52874,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.exists_solvesCoupledNoiseBalance",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.gammaOne_phononFloor_overstates",
@@ -52649,6 +52910,24 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.gaussianQ_matchedBudget_lt_iff",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.harmonicBalance_inputReferred",
+      "module": "SKEFTHawking.Electrothermal.EnergyResolution",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.hasDerivAt_current",
@@ -52687,6 +52966,24 @@
       "frontier_impact": 1
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.inductive_stable_iff",
+      "module": "SKEFTHawking.Electrothermal.InductiveStability",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.inductive_stable_iff_of_loadless",
+      "module": "SKEFTHawking.Electrothermal.InductiveStability",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.isThermalFluctuationLimitedGamma_one_iff",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
@@ -52696,13 +52993,22 @@
       "frontier_impact": 0
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.isWhite_loadPSDGamma",
+      "module": "SKEFTHawking.Electrothermal.GeneralLinkFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.isWhite_of_thermalFluctuationLimited",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 4
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonCurrentPSD_eq_johnsonNyquist",
@@ -52741,31 +53047,13 @@
       "frontier_impact": 1
     },
     {
-      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEPNaive_lt_johnsonNEP_iff",
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_naive",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
-      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_correction_magnitude_loses_stability_information",
-      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
-      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_abs_one_sub_loopGain_mul_naive",
-      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 2
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_eq_nepOfPSD",
@@ -52777,7 +53065,16 @@
       "frontier_impact": 1
     },
     {
-      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_naive_overstates_at_unit_loopGain",
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_eq",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnsonNEP_sq_tendsto_zero",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -52795,8 +53092,8 @@
       "frontier_impact": 1
     },
     {
-      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnson_transfer_eq",
-      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.johnson_inputReferred_sq",
+      "module": "SKEFTHawking.Electrothermal.EnergyResolution",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -52811,6 +53108,114 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEPNaive_lt_loadJohnsonNEP_iff",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_correction_magnitude_loses_stability_information",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_eq_abs_one_sub_loopGain_mul_naive",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_null_at_unit_loopGain",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_sq_eq",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadJohnsonNEP_sq_tendsto",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadJohnson_transfer_eq",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadPSDGamma_pos",
+      "module": "SKEFTHawking.Electrothermal.GeneralLinkFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_gt_iff",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.loadTransfer_misassigned_floor_lt_iff",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.load_error_floor_gamma",
+      "module": "SKEFTHawking.Electrothermal.GeneralLinkFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.load_error_floor_gamma_attained",
+      "module": "SKEFTHawking.Electrothermal.GeneralLinkFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.loopGain_R_hypothesis_load_bearing",
@@ -52930,6 +53335,15 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.ownJohnson_transfer_eq",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.perturbation_eq_exp_neg_div_effectiveTimeConstant",
       "module": "SKEFTHawking.Electrothermal.ETFModel",
       "atlas_kind": "TRUE",
@@ -52972,7 +53386,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 3
+      "frontier_impact": 5
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.phononPSDGamma_le_phononPSD",
@@ -52993,6 +53407,15 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.phononPSDGamma_pos",
+      "module": "SKEFTHawking.Electrothermal.GeneralLinkFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 3
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.phononPSD_eq_phononPSDGamma_one",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
@@ -53008,11 +53431,20 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 7
+      "frontier_impact": 10
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.phononPSD_strictMono_conductance",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.phonon_error_floor_gamma",
+      "module": "SKEFTHawking.Electrothermal.GeneralLinkFloors",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -53071,7 +53503,7 @@
       "atlas_status": "PROVED",
       "kernel_pure": true,
       "native_decide": false,
-      "frontier_impact": 5
+      "frontier_impact": 6
     },
     {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.responsivity_frequency_rolloff",
@@ -53137,8 +53569,26 @@
       "frontier_impact": 3
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.solvesCoupledNoiseBalance_of_circuit",
+      "module": "SKEFTHawking.Electrothermal.BolometricFloors",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.solvesDrivenBalance_iff_linearized",
       "module": "SKEFTHawking.Electrothermal.ETFResponsivity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.solvesHarmonicBalance_zero_iff",
+      "module": "SKEFTHawking.Electrothermal.EnergyResolution",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
       "kernel_pure": true,
@@ -53155,6 +53605,15 @@
       "frontier_impact": 2
     },
     {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.solvesInductive_iff",
+      "module": "SKEFTHawking.Electrothermal.InductiveStability",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
       "fqn": "SKEFTHawking.Electrothermal.ETFModel.speedupWitness_bare_overstates_fourfold",
       "module": "SKEFTHawking.Electrothermal.ETFResponsivity",
       "atlas_kind": "TRUE",
@@ -53164,7 +53623,7 @@
       "frontier_impact": 0
     },
     {
-      "fqn": "SKEFTHawking.Electrothermal.ETFModel.speedupWitness_johnsonNEP_double",
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.speedupWitness_loadJohnsonNEP_double",
       "module": "SKEFTHawking.Electrothermal.BolometricFloors",
       "atlas_kind": "TRUE",
       "atlas_status": "PROVED",
@@ -53351,6 +53810,33 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.ETFModel.unstable_of_large_inductance",
+      "module": "SKEFTHawking.Electrothermal.InductiveStability",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.exists_solvesPlanar",
+      "module": "SKEFTHawking.Electrothermal.InductiveStability",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Electrothermal.planar_decay_iff",
+      "module": "SKEFTHawking.Electrothermal.InductiveStability",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 1
     },
     {
       "fqn": "SKEFTHawking.ElectroweakTransitionStrength.degenerate_iff",
@@ -104059,6 +104545,15 @@
       "frontier_impact": 3
     },
     {
+      "fqn": "SKEFTHawking.GappedPhaseCoefficient.newtonG_eq_emerg_at_coupling",
+      "module": "SKEFTHawking.GappedPhaseCoefficient",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.GappedPhaseCoefficient.not_criticalLimitCollapse",
       "module": "SKEFTHawking.GappedPhaseCoefficient",
       "atlas_kind": "TRUE",
@@ -153406,15 +153901,6 @@
       "frontier_impact": 1
     },
     {
-      "fqn": "SKEFTHawking.Metamaterial.effectiveMedium_hashinShtrikman_enclosure",
-      "module": "SKEFTHawking.EffectiveMediumBounds",
-      "atlas_kind": "TRUE",
-      "atlas_status": "PROVED",
-      "kernel_pure": true,
-      "native_decide": false,
-      "frontier_impact": 0
-    },
-    {
       "fqn": "SKEFTHawking.Metamaterial.effectiveMedium_worked_point_strict",
       "module": "SKEFTHawking.EffectiveMediumBounds",
       "atlas_kind": "TRUE",
@@ -153485,6 +153971,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 1
+    },
+    {
+      "fqn": "SKEFTHawking.Metamaterial.maxwellGarnett_one_four_half_eq_two",
+      "module": "SKEFTHawking.EffectiveMediumBounds",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.Metamaterial.mg_denom_pos",
@@ -156502,6 +156997,15 @@
       "frontier_impact": 5
     },
     {
+      "fqn": "SKEFTHawking.PenroseSingularity.penroseHypothesis_inhabited",
+      "module": "SKEFTHawking.PenroseSingularity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
+    },
+    {
       "fqn": "SKEFTHawking.PenroseSingularity.penrose_both_focal_times_pos",
       "module": "SKEFTHawking.PenroseSingularity",
       "atlas_kind": "TRUE",
@@ -156536,6 +157040,15 @@
       "kernel_pure": true,
       "native_decide": false,
       "frontier_impact": 2
+    },
+    {
+      "fqn": "SKEFTHawking.PenroseSingularity.riccatiSolution_hasDerivAt",
+      "module": "SKEFTHawking.PenroseSingularity",
+      "atlas_kind": "TRUE",
+      "atlas_status": "PROVED",
+      "kernel_pure": true,
+      "native_decide": false,
+      "frontier_impact": 0
     },
     {
       "fqn": "SKEFTHawking.PenroseSingularity.riccatiSolution_neg",
@@ -306336,7 +306849,7 @@
     }
   },
   "summary": {
-    "theorem_nodes": 33132,
+    "theorem_nodes": 33189,
     "unknown_nodes": 49,
     "implies_edges": 73,
     "apex_nodes": 1,
@@ -306347,7 +306860,7 @@
     "registered_obstructions": 66,
     "by_kind_status": {
       "OBSTRUCTION:OBSTRUCTION": 623,
-      "TRUE:PROVED": 32509,
+      "TRUE:PROVED": 32566,
       "UNKNOWN:DISCHARGED": 7,
       "UNKNOWN:PLANNED": 16,
       "UNKNOWN:STATED": 21,

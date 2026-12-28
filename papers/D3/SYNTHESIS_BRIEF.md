@@ -182,18 +182,18 @@ D3 is the architectural unification of 22 source papers around a single thesis: 
 
 ---
 
-## §12: Majorana rung — type-I seesaw + BCS no-go
+## §12: Majorana rung — type-I seesaw + pairing gap equation
 **Length target:** 2 pp | **Lift from:** `paper21_majorana_rung` (10 sections incl. Wave 2b decoupling bound).
 **Key claims to land:**
 - ℤ_16 singlet-branch bridge (anchors substrate to L2's modular-invariance derivation; same N_f = 16).
 - Type-I seesaw on the Majorana rung.
-- WAVE2-OPEN-1: BCS-exponential substrate bridge with ℤ_16 (open hypothesis, tracked).
+- The heavy mass from the pairing gap equation. The interaction conserves lepton number and the condensate breaks it. The couplings are not computed (open).
 - PMNS structure note.
 - Effective Majorana mass and 0νββ outlook.
 - Wave 2b quantitative decoupling bound for Embedding I vs III.
 **Citations carried:** Mohapatra-Senjanovic1980 (seesaw); 0νββ KamLAND-Zen + LEGEND limits.
 **Synthesis-thread (NEW to D3):** §12 is the substrate's **lepton-sector closure** — same N_f = 16 that fixes G_N (§5), Λ_emerg (§21), |T_EC| (§22), and L2's three generations.
-**Risks / open hypotheses:** Multiple open hypotheses tracked in paper21 (PMNS structure, BCS no-go, Embedding I vs III). Preserve as tracked-hypothesis bundle, do not over-derive.
+**Risks / open hypotheses:** Multiple open hypotheses tracked in paper21 (PMNS structure, pairing couplings, Embedding I vs III). Preserve as tracked-hypothesis bundle, do not over-derive.
 **Cross-bundle bridge:** **F §6, §10**; **L2** (same N_f = 16 as modular-invariance anchor).
 
 ---
