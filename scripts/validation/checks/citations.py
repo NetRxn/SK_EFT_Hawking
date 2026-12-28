@@ -4,7 +4,7 @@
 Invariant #8), `citation_primary_sources_present` (every cited bibkey has a cached
 primary source, and its header AGREES with the registry),
 `provenance_doi_in_registry`, and `bibitem_title_primary_source` (registry title vs
-the cached PDF's page-1 form).
+the cached PDF's page-1 form, and whether the cache is that paper at all).
 
 WHAT THIS MODULE IS FOR, in one line: it is the layer that stops a hallucinated
 citation from surviving in the artifact the pipeline calls its strongest evidence.
@@ -45,7 +45,9 @@ Import rules as elsewhere: framework from `validation._registry`, paths as
 from __future__ import annotations
 
 import ast
+import json
 import re
+import unicodedata
 from typing import List
 
 import validate_helpers as _H
@@ -1226,6 +1228,56 @@ def check_provenance_doi_in_registry() -> CheckResult:
 #  "in relativistic" Bose-Einstein condensate. Default: advisory WARN.)
 # ═══════════════════════════════════════════════════════════════════════
 
+_TITLE_GREEK = {
+    "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "θ": "theta",
+    "λ": "lambda", "ν": "nu", "σ": "sigma", "φ": "phi", "ω": "omega",
+    "Γ": "gamma", "Δ": "delta", "Λ": "lambda", "Σ": "sigma", "Φ": "phi",
+    "Ω": "omega", "ł": "l", "ø": "o", "ß": "ss",
+}
+
+
+def _title_fold(s: str) -> str:
+    """Lower case, without TeX commands, accents or ligatures, Greek spelled out."""
+    s = re.sub(r"\\(l|L|o|O|ss)(?![a-zA-Z])\s*", r"\1", s)
+    s = re.sub(r"\\[a-zA-Z]+\s*|\\.|[{}$]", "", s)
+    # Accents that extraction leaves as separate characters: "D¨ur" for "Dür".
+    s = re.sub("[\u00a8\u00b4\u00b8\u02c6-\u02dd]", "", s)
+    for k, v in _TITLE_GREEK.items():
+        s = s.replace(k, v)
+    s = unicodedata.normalize("NFKD", s)
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+def _title_coverage(title: str, text: str) -> tuple[int, int]:
+    """How many of the title's words with four or more letters occur in `text`.
+
+    Returns `(found, total)`. The text is searched without spaces or punctuation,
+    because PDF extraction splits and joins words. A paper on another subject shares
+    a few such words with a title, not nine in ten: measured on 8,328 random wrong
+    pairs of the live registry, 97.7 % fall below `TITLE_COVERAGE_MIN`.
+    """
+    words = [w for w in re.findall(r"[a-z]+", _title_fold(title)) if len(w) > 3]
+    flat = re.sub(r"[^a-z]", "", _title_fold(text))
+    return sum(w in flat for w in words), len(words)
+
+
+def _first_author_found(authors: str, text: str) -> bool | None:
+    """Whether the surname of the first author occurs in `text`; None if none is given.
+
+    Reads both forms the registry holds, "Kos, F., Poland, D." and "E.~Zaremba". A name
+    with up to four letters must occur as a word, alone or with one affiliation letter
+    after it ("Kosa"), a longer one anywhere, because extraction joins and splits words.
+    """
+    first = re.split(r",|;|\band\b|\bet al\b", _title_fold(authors.replace("~", " ")))[0]
+    names = [w for w in re.findall(r"[a-z]{2,}", first)]
+    if not names:
+        return None
+    folded = re.sub(r"\d", " ", _title_fold(text))
+    name, words = names[-1], set(re.findall(r"[a-z]+", folded))
+    return any(w[:len(name)] == name and len(w) <= len(name) + 1 for w in words) or (
+        len(name) > 4 and name in re.sub(r"[^a-z]", "", folded))
+
+
 @register_check("bibitem_title_primary_source",
                 "Registry titles match primary-source cache PDF page-1 titles (drift detector)")
 def check_bibitem_title_primary_source() -> CheckResult:
@@ -1259,16 +1311,29 @@ def check_bibitem_title_primary_source() -> CheckResult:
     7 DROP-WORD. That contradiction was inert only while nothing passed
     `--strict`; the submission gate became that caller the day before.
 
-    ⚠️ MEASURED LIMITATION. DROP-WORD requires the REST of the title to match
-    page 1, so an entry already flagged NOT-FOUND absorbs further drift without
-    raising anything. 58 live entries are in that state, and this check must not
-    be quoted as covering them.
+    ⚠️ DROP-WORD requires the REST of the title to match page 1, so an entry flagged
+    NOT-FOUND absorbs further word-level drift without raising anything.
+
+    WRONG-SOURCE leg. It fails in both modes when fewer than `TITLE_COVERAGE_MIN` of
+    the title's words with four or more letters occur on the first three pages of the
+    cached PDF, or in the title of a cached Crossref record. That is the signature of a
+    record or a cache that belongs to another paper. Where the preprint in the cache
+    has another title than the published paper, the entry states it as
+    `preprint_title`, and both comparisons use that field. A cache whose own title is
+    unreadable is itemised in `TITLE_UNREADABLE_IN_CACHE` with the reason; an entry
+    that has become readable fails there. The leg cannot see a wrong volume or
+    identifier, nor a wrong paper with nearly the same title.
+
+    WRONG-AUTHOR leg. It fails in both modes when the surname of the first author does
+    not occur on the first three pages of the cached PDF. Papers whose pages do not name
+    the first author are itemised in `FIRST_AUTHOR_NOT_PRINTED`. The leg cannot see an
+    error in a later author.
 
     Skips:
     - Entries with `inprep: True` (no external primary source).
     - Entries with `primary_source_path: None` (textbook / pre-DOI exempt
       per Pipeline Invariant #11).
-    - Entries whose cache is non-PDF (`.json`, `.abstract.txt`, `.tex`).
+    - Entries whose cache is neither a PDF nor a Crossref record. They are counted.
     - Entries whose cache file does not exist on disk (separately
       enforced by `citation_primary_sources_present`).
 
@@ -1331,7 +1396,37 @@ def check_bibitem_title_primary_source() -> CheckResult:
         s = re.sub(r"\s+", " ", s).strip()
         return s
 
+    from src.core.constants import (
+        FIRST_AUTHOR_NOT_PRINTED, TITLE_COVERAGE_FLOOR, TITLE_COVERAGE_MIN,
+        TITLE_UNREADABLE_IN_CACHE)
+
     details: List[Detail] = []
+    wrong_source: list[tuple[str, str]] = []
+    wrong_author: list[tuple[str, str]] = []
+    readable_again: list[tuple[str, str]] = []
+    compared = 0
+    not_comparable: list[str] = []
+
+    def _judge(bibkey: str, title: str, texts) -> None:
+        """Record the coverage verdict. `texts` yields ever longer extracts."""
+        nonlocal compared
+        found = total = 0
+        for text in texts:
+            found, total = _title_coverage(title, text)
+            if total < 3:
+                not_comparable.append(bibkey)
+                return
+            if found == total:
+                break
+        compared += 1
+        good = found >= TITLE_COVERAGE_MIN * total
+        if bibkey in TITLE_UNREADABLE_IN_CACHE:
+            if good:
+                readable_again.append((bibkey, "TITLE_UNREADABLE_IN_CACHE"))
+        elif not good:
+            wrong_source.append((
+                bibkey, f"{found} of {total} title words found — title={title!r}"))
+
     flagged: list[tuple[str, str, str]] = []  # (key, registry_title, pdf_excerpt)
     checked = 0
     skipped_no_pdf = 0
@@ -1345,7 +1440,7 @@ def check_bibitem_title_primary_source() -> CheckResult:
         if entry.get("inprep"):
             skipped_inprep += 1
             continue
-        title = (entry.get("title") or "").strip()
+        title = (entry.get("preprint_title") or entry.get("title") or "").strip()
         if not title:
             skipped_no_title += 1
             continue
@@ -1355,10 +1450,20 @@ def check_bibitem_title_primary_source() -> CheckResult:
             if entry.get("doi") is None and entry.get("arxiv") is None:
                 skipped_textbook += 1
             continue
+        cache_file = PROJECT_ROOT_LOCAL / ps_path
         if not str(ps_path).endswith(".pdf"):
             skipped_no_pdf += 1
+            if str(ps_path).endswith(".json") and cache_file.is_file():
+                try:
+                    record = json.loads(cache_file.read_text(encoding="utf-8"))
+                    cached_title = " ".join(record["message"]["title"])
+                except (ValueError, KeyError, TypeError):
+                    not_comparable.append(bibkey)
+                else:
+                    _judge(bibkey, title, [cached_title])
+            else:
+                not_comparable.append(bibkey)
             continue
-        cache_file = PROJECT_ROOT_LOCAL / ps_path
         if not cache_file.is_file() or cache_file.stat().st_size == 0:
             skipped_missing_cache += 1
             continue
@@ -1376,6 +1481,19 @@ def check_bibitem_title_primary_source() -> CheckResult:
             continue
 
         checked += 1
+        _judge(bibkey, title, (
+            page1_text if n == 1 else extract_text(str(cache_file), maxpages=n) or ""
+            for n in (1, 3)))
+        authors = entry.get("authors") or ""
+        named = _first_author_found(authors, page1_text)
+        if named is False:
+            named = _first_author_found(
+                authors, extract_text(str(cache_file), maxpages=3) or "")
+        if bibkey in FIRST_AUTHOR_NOT_PRINTED:
+            if named:
+                readable_again.append((bibkey, "FIRST_AUTHOR_NOT_PRINTED"))
+        elif named is False:
+            wrong_author.append((bibkey, f"first author not found — authors={authors[:80]!r}"))
 
         # Primary signal: substring containment after normalization.
         # If the normalized registry title appears verbatim in the
@@ -1498,41 +1616,50 @@ def check_bibitem_title_primary_source() -> CheckResult:
         warning=(n_drop_word > 0 or n_not_found > 0) and summary_passed,
     ))
 
+    # WRONG-SOURCE leg. The floor guards the population: a changed cache layout or a
+    # broken extractor would otherwise compare nothing and report agreement. A checkout
+    # without the source library has nothing to compare and is not judged.
+    too_few = checked > 0 and compared < TITLE_COVERAGE_FLOOR
+    details.append(Detail(
+        "title_coverage",
+        not (wrong_source or wrong_author or readable_again or too_few),
+        f"compared the title words of {compared} caches (floor "
+        f"{TITLE_COVERAGE_FLOOR}) — {len(wrong_source)} belong to another paper / "
+        f"{len(wrong_author)} without the first author / "
+        f"{len(TITLE_UNREADABLE_IN_CACHE)} itemised as unreadable / "
+        f"{len(not_comparable)} not comparable (no title in the cache, or fewer than "
+        f"three words)"
+        + (" — FEWER THAN THE FLOOR, the measurement is not valid" if too_few else ""),
+    ))
+    for bibkey, msg in wrong_source:
+        details.append(Detail(f"wrong_source:{bibkey}", False, msg))
+    for bibkey, msg in wrong_author:
+        details.append(Detail(f"wrong_author:{bibkey}", False, msg))
+    for bibkey, constant in readable_again:
+        details.append(Detail(
+            f"readable_again:{bibkey}", False,
+            f"the entry now matches its cache; remove the key from {constant}"))
+
     # DROP-WORD findings: high-confidence drift (the BLOCKER class)
-    for bibkey, msg, pdf_excerpt in drop_word_flags[:20]:
+    for bibkey, msg, pdf_excerpt in drop_word_flags:
         details.append(Detail(
             f"drop_word:{bibkey}",
             not over_ceiling or not _cfg.STRICT_MODE,
             f"{msg} — pdf-page1≈{pdf_excerpt!r}",
             warning=not (_cfg.STRICT_MODE and over_ceiling),
         ))
-    if len(drop_word_flags) > 20:
-        details.append(Detail(
-            "drop_word:overflow",
-            True,
-            f"({len(drop_word_flags) - 20} more DROP-WORD flags omitted)",
-            warning=True,
-        ))
 
     # NOT-FOUND findings: advisory (title not on page 1; often false-positive
     # for cached PDFs whose page-1 is a journal cover or chapter intro).
-    # Show only first 10 in default output.
-    for bibkey, msg, pdf_excerpt in not_found_flags[:10]:
+    for bibkey, msg, pdf_excerpt in not_found_flags:
         details.append(Detail(
             f"not_found:{bibkey}",
             True,  # advisory only
             f"{msg} (advisory — verify manually)",
             warning=True,
         ))
-    if len(not_found_flags) > 10:
-        details.append(Detail(
-            "not_found:overflow",
-            True,
-            f"({len(not_found_flags) - 10} more NOT-FOUND advisory flags omitted)",
-            warning=True,
-        ))
 
-    for bibkey, err in extract_failed[:10]:
+    for bibkey, err in extract_failed:
         details.append(Detail(
             f"extract_failed:{bibkey}",
             True,  # extract failures are advisory
@@ -1548,6 +1675,8 @@ def check_bibitem_title_primary_source() -> CheckResult:
         ))
 
     return CheckResult(
-        passed=summary_passed,
+        passed=summary_passed and not (
+            wrong_source or wrong_author or readable_again or too_few),
+        measured=not too_few,
         details=details,
     )

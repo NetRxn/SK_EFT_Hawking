@@ -376,7 +376,11 @@ is that coverage is **per-artifact and partial** rather than corpus-wide:
   prose.
 - **Citation content is verified, for cached PDFs.** `bibitem_title_primary_source` extracts
   page-1 text from the primary-source cache and compares it to the registry title, catching
-  word-level drift. Entries with no cached PDF are outside its reach.
+  word-level drift. Two further legs fail in both modes: the title words of the entry must occur
+  in the first three pages of the cached PDF or in the title of a cached Crossref record, and the
+  pages must name the first author. An entry whose preprint has another title states it as
+  `preprint_title`. `TITLE_COVERAGE_FLOOR` guards the number of caches compared. Later authors,
+  journal data, abstracts and entries without a title are outside its reach.
 - **A cited theorem's STATEMENT is still unverified.** `prose_theorem_reference_coverage`
   reads canonical bundle drafts and strict renderer-owned outputs. It
   resolves the *name* against the dependency snapshot; nothing checks that the theorem's statement

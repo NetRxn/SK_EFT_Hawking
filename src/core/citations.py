@@ -1496,6 +1496,7 @@ CITATION_REGISTRY = {
     'Volovik2021CombinedLorentz': {
         'authors': 'Volovik, G. E.',
         'title': 'Combined Lorentz Symmetry: Lessons from Superfluid 3He',
+        'preprint_title': 'Combined Lorentz symmetry',
         'journal': 'J. Low Temp. Phys.',
         'volume': 206,
         'page': '1-15',
@@ -2106,6 +2107,7 @@ CITATION_REGISTRY = {
         'authors': 'Altland, A., Zirnbauer, M. R.',
         'title': 'Nonstandard symmetry classes in mesoscopic '
                  'normal-superconducting hybrid structures',
+        'preprint_title': 'Novel Symmetry Classes in Mesoscopic Normalconducting-Superconducting Hybrid Structures',
         'journal': 'Phys. Rev. B',
         'volume': 55,
         'page': '1142',
@@ -7744,6 +7746,7 @@ CITATION_REGISTRY = {
     'Torrieri2020': {
         'authors': 'G.~Torrieri',
         'title': 'The ideal hydrodynamic limit and non-Abelian gauge symmetries',
+        'preprint_title': 'Swimming and swirling colorful ghosts',
         'journal': 'Eur. Phys. J. A',
         'volume': 56,
         'page': '121',
@@ -9839,6 +9842,7 @@ CITATION_REGISTRY = {
     'AdamsonWallden2025BDG': {
         'authors': 'Adamson, A., Wallden, P.',
         'title': 'Benincasa-Dowker-Glaser causal set actions by quantum counting',
+        'preprint_title': 'Benincasa–Dowker causal set actions by quantum counting',
         'journal': 'Phys. Rev. Research',
         'volume': 8,
         'page': '023188',
@@ -10516,6 +10520,7 @@ CITATION_REGISTRY = {
     'DaiStojkovic2017': {
         'authors': 'Dai, D.-C., Stojkovic, D.',
         'title': "Comment on 'Covariant version of Verlinde's emergent gravity'",
+        'preprint_title': "A note on a covariant version of Verlinde's emergent gravity",
         'journal': 'Phys. Rev. D',
         'volume': 96,
         'page': '108501',
@@ -12773,6 +12778,7 @@ CITATION_REGISTRY = {
     'Audenaert2007': {
         'authors': 'K.~M.~R. Audenaert',
         'title': 'A sharp continuity estimate for the von Neumann entropy',
+        'preprint_title': 'A Sharp Fannes-type Inequality for the von Neumann Entropy',
         'journal': 'J. Phys. A',
         'volume': 40,
         'page': '8127-8136',
@@ -12828,6 +12834,7 @@ CITATION_REGISTRY = {
     'BDCZ1998': {
         'authors': 'H.-J. Briegel, W.~D\\"ur, J.~I. Cirac, and P.~Zoller',
         'title': 'Quantum repeaters: the role of imperfect local operations in quantum communication',
+        'preprint_title': 'Quantum repeaters for communication',
         'journal': 'Phys. Rev. Lett.',
         'volume': 81,
         'page': '5932',

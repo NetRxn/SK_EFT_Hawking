@@ -642,7 +642,9 @@ MUTATION_VERIFIED: dict[str, tuple[str, str]] = {
         "red (8 vs the frozen ceiling 7). ⚠️ Measured limitation, from a probe that "
         "came back MISSED first: DROP-WORD only fires when the REST of the title "
         "matches page 1, so an entry already flagged NOT-FOUND absorbs further drift "
-        "silently — 58 live entries are in that state",
+        "silently. The WRONG-SOURCE and WRONG-AUTHOR legs have fixtures for each branch "
+        "and one PRODUCTION seed: a wrong author and a wrong title written into "
+        "`src/core/citations.py` both fail in the default mode",
     ),
     # bundles_readiness.py: 28 tests / 14 mutations — the LAST module. This is where
     # false green lives: five separate handlers here were converted from fail-open to
