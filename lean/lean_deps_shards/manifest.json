@@ -1,15 +1,15 @@
 {
-  "canonical_sha256": "0738bd0f8b3459c9a77a6a76d8d422af1e95936adc309d50ee4d0e277ea17338",
-  "rows": 59188,
+  "canonical_sha256": "e25b08c3f57d94b921fcbb2d71aad87952f9cb339504f77f1cf21fd8b315a7fc",
+  "rows": 59211,
   "schema": 1,
   "shards": {
     "0": {
-      "rows": 3653,
-      "sha256": "d68e5d31712b2887ba581e31d7cfb7357b514c49d93062fbc7a93948d64841d0"
+      "rows": 3665,
+      "sha256": "98846f431d8f798baf7699a9705821204c1022ed0aa4339091d82ccaf934b994"
     },
     "1": {
-      "rows": 3167,
-      "sha256": "aa16b26688bce8ff830380771017574138a9f26fe4c4ae57c81e0429c0fa02c3"
+      "rows": 3177,
+      "sha256": "02b8157cc5a19fd1afefd7975407b25b99a4b12102a656ae5eec1d9bca6c1c5a"
     },
     "2": {
       "rows": 3442,
@@ -24,8 +24,8 @@
       "sha256": "25e4f0cd07e9b7cab7e6a7b5b0806c7cf31cc1f7da04f8ddb2117f54528596c8"
     },
     "5": {
-      "rows": 3416,
-      "sha256": "4d092b9e452c47aab539623e6ad8ff46cd2b7db1e444db9252a9f6719255a280"
+      "rows": 3434,
+      "sha256": "ad5f758f5a0b97bb6f3ca650c1894584f338fd3c8f7201e6f5d470a2c9a2038f"
     },
     "6": {
       "rows": 3348,
@@ -40,12 +40,12 @@
       "sha256": "2488e50f6ad7f018eb848dcdef0c6bdbbaac0b117c2818302d57998c64508b1b"
     },
     "9": {
-      "rows": 3999,
-      "sha256": "5f5e6cbb86e9b58fdb7a08b6b0cfb047cfe65d70a6f2b8921f9bb8baba509e9d"
+      "rows": 3969,
+      "sha256": "ef1da3c9a627712ad6c3c3d8ae3496f7a26c9cc26472232776a0790bb8194138"
     },
     "a": {
-      "rows": 5109,
-      "sha256": "3b3b20d9180f417ad090df26e06f8e9c5eb278eceae45ea69dd104fb708f696c"
+      "rows": 5108,
+      "sha256": "268a9a25e9e50e77c1002bd0b1081269984dd57339578e90429dc63b15468c47"
     },
     "b": {
       "rows": 3345,
@@ -56,8 +56,8 @@
       "sha256": "c9c020c47fb1512d55d6edef3ecaf3f4a12298e69c4392cc6c77ee91b5070b18"
     },
     "d": {
-      "rows": 3315,
-      "sha256": "4f9a844c34263207c28ad9de060e2576b93c831fce29332259cff9a2eae0b745"
+      "rows": 3329,
+      "sha256": "f48ddd93e1247e8d52a7150cec5610a38f03fe8ef84446b298eca61771bd40e1"
     },
     "e": {
       "rows": 4179,
@@ -68,5 +68,5 @@
       "sha256": "2ea441a767246432c68c3df97d8db0d6f272798526e7d4e0be2e210893b6341d"
     }
   },
-  "source_fingerprint": "87b4ae920c18ba49"
+  "source_fingerprint": "92a6b4b3b9508474"
 }
